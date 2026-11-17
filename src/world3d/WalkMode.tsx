@@ -12,6 +12,7 @@ import { artBlocker, artCooldown, beltArt, burstCost } from '../engine/systems/h
 import { ELEMENT_COLOR } from '../data/palette';
 import { MANUALS } from '../data/manuals';
 import { CombatFx } from './CombatFx';
+import { canvasShadows } from './sunShadows';
 import { ambience, ELEMENT_PITCH, playSfx, playStep } from '../audio/engine';
 import { ambienceLevels, strideFor, surfaceAt, waterPoints } from './walkSound';
 import { lifeAt } from './life';
@@ -882,6 +883,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
             camera={{ fov: 55, near: 0.1, far: 900 }}
             dpr={light || !sharp ? 1 : touch ? [1, 2] : [1, 1.5]}
             gl={{ antialias: !light }}
+            shadows={canvasShadows(!light)}
             fallback={<NoWebgl />}
             onCreated={({ gl }) => {
               if (!gl.getContext()) setWebgl(false);

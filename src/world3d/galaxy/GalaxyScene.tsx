@@ -59,7 +59,8 @@ const STAR_FRAG = /* glsl */ `
   varying float vFade;
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    float a = exp(-d * d * 22.0) * vFade * uOpacity;
+    // A bright point with a soft glow round it, faded to nothing before the square's edge.
+    float a = (exp(-d * d * 60.0) * 0.75 + exp(-d * d * 14.0) * 0.4) * smoothstep(0.5, 0.32, d) * vFade * uOpacity;
     if (a < 0.004) discard;
     gl_FragColor = vec4(vTint * a, a);
   }
@@ -121,7 +122,7 @@ const WORLD_FRAG = /* glsl */ `
     float d = length(gl_PointCoord - 0.5);
     float core = exp(-d * d * 60.0);
     // Lit worlds glow; grown ones, with settlements on them, glow wider.
-    float halo = exp(-d * d * 9.0) * (vLit > 0.5 ? 0.4 + 0.15 * vLit : 0.15);
+    float halo = exp(-d * d * 9.0) * (vLit > 0.5 ? 0.4 + 0.15 * vLit : 0.15) * smoothstep(0.5, 0.3, d);
     float a = (core + halo) * vAlpha;
     if (a < 0.004) discard;
     gl_FragColor = vec4(vTint * a + vec3(core * 0.35 * vAlpha), a);

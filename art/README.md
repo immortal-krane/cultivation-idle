@@ -13,8 +13,9 @@ Finished so far: the interface kit, every page and profession header, the 12 pro
 portraits, and the world map, regions, sect emblems and storm.
 
 - [MONSTER-PROMPTS.txt](MONSTER-PROMPTS.txt) - the monsters and bosses still to paint.
-- [SKILL-PROMPTS.txt](SKILL-PROMPTS.txt) - an icon for every technique.
-- [MODEL-PROMPTS.txt](MODEL-PROMPTS.txt) - reference pictures for 3D models (player, cast,
+- [TECHNIQUE-PROMPTS.txt](TECHNIQUE-PROMPTS.txt) - an icon for every technique.
+- [OTHER-ART-PROMPTS.txt](OTHER-ART-PROMPTS.txt) - everything else still to make, part by part: scenes, regions, portraits,
+  the interface kit, profession icons, and reference pictures for 3D models (player, cast,
   buildings, monsters), with the steps from picture to model.
 
 ## Naming
@@ -37,14 +38,14 @@ image **is**, not where it came from or when.
 | `world/world-map.png` | The painted world map. The game draws its towns, roads and sects on top at measured spots, so a new map is only shipped once `src/data/worldMap.ts` has been re-measured on it: its fingerprint must match `src/data/worldMapChart.json`. |
 | `sects/<sect-id>.png` | One emblem per sect, a round crest on a transparent background. |
 | `scenes/tribulation.png` | The storm behind the heavenly tribulation. |
-| `loading/<any name>.png` | Scenes of a cultivator’s life (art/SCENE-PROMPTS.txt), shown while a walk or a room loads. Any number, any names; a different one each time. Wide paintings suit it best (about 16 by 9). |
-| `meetings/<castId>.png` | Meeting one of the cast, behind the card when you talk to them and on their opportunities. Prompts in art/SCENE-PROMPTS.txt. |
+| `loading/<any name>.png` | Scenes of a cultivator’s life (art/OTHER-ART-PROMPTS.txt), shown while a walk or a room loads. Any number, any names; a different one each time. Wide paintings suit it best (about 16 by 9). |
+| `meetings/<castId>.png` | Meeting one of the cast, behind the card when you talk to them and on their opportunities. Prompts in art/OTHER-ART-PROMPTS.txt. |
 | `battlegrounds/<regionId>.png` | A band across the top of a fight in that land. No fighters: the game shows them. |
 | `moments/<opportunityId>.png` | A band across the top of that opportunity. |
 | `ui/<piece>.png` | The interface kit: frames, plaques, buttons, textures. Trimmed to their painted edges and handed to the stylesheet as `--ui-<piece>`; a missing piece falls back to a drawn stand-in. |
 | `headers/<page-id>.png`, `headers/skill-<skill-id>.png` | The painting at the head of each page. `headers/cultivation.png` is also the title screen's backdrop. |
-| `skills/<skill-id>.png`, `techniques/<technique-id>.png` | Profession and technique icons (SKILL-PROMPTS.txt). The profession icons show on each profession's page. |
-| `models/cast/<id>.glb`, `models/buildings/<id>.glb`, `models/monsters/<id>.glb` | 3D models for the walk (MODEL-PROMPTS.txt), taken in as each kind is wired up. |
+| `skills/<skill-id>.png`, `techniques/<technique-id>.png` | Profession and technique icons (OTHER-ART-PROMPTS.txt and TECHNIQUE-PROMPTS.txt). The profession icons show on each profession's page. |
+| `models/cast/<id>.glb`, `models/buildings/<id>.glb`, `models/monsters/<id>.glb` | 3D models for the walk (OTHER-ART-PROMPTS.txt), taken in as each kind is wired up. |
 | `models/player-male.glb`, `models/player-female.glb` | The 3D player for the walking mode: made from the player portrait with an image-to-3D generator, rigged and animated in Mixamo, clips named "Idle", "Walk", "Run", "Attack", one binary glTF under 6 MB. Steps in docs/SPEC.md (M19). Until one is here the stand-in figure walks. |
 
 The eight region ids, exactly:

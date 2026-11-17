@@ -2992,7 +2992,7 @@ nothing else changes. As with the portraits, you make it and the game takes it i
    old woman (the townsfolk whose names make them old), a porter (the men in straw hats), the
    four keepers (stallholder, auctioneer, restaurant host, tea master), a disciple of each sex and
    the gate guard. Each is `art/models/townsfolk/<id>.glb`, made from the owner's picture in
-   `art/model-refs/townsfolk/` (prompts in `art/MODEL-PROMPTS.txt`, part 5), and drawn as soon as
+   `art/model-refs/townsfolk/` (prompts in `art/OTHER-ART-PROMPTS.txt`, the 3D model part), and drawn as soon as
    it ships; until then the drawn figure. The disciples' models are one plain training dress for
    every sect, so a sect's colours show on its buildings rather than its disciples.
 
@@ -3052,11 +3052,11 @@ game that looks crafted and amazing, not a web page.
 
 The owner makes the art in ChatGPT, and the game takes it in with `npm run art`. The prompts are written from the game's data by `npm run prompts` (`scripts/design-prompts.test.ts`, with looks in `scripts/design-looks.ts`):
 
-- `art/UI-PROMPTS.txt`:
+- `art/OTHER-ART-PROMPTS.txt`:
   - the interface kit (panel frame, corner ornament, plaque, buttons, brush stroke, divider, parchment, rice paper, silk, scroll roller, seal, medallion, bar frame, cloud motif, ink mountains);
   - a cinematic header for every page and every skill.
-- `art/SKILL-PROMPTS.txt`: an icon for each of the 12 skills and each of the 443 techniques, in the order a player meets them.
-- `art/MODEL-PROMPTS.txt`:
+- `art/TECHNIQUE-PROMPTS.txt`: an icon for each technique, in the order a player meets them (the skill icons are a part of `art/OTHER-ART-PROMPTS.txt`).
+- `art/OTHER-ART-PROMPTS.txt`:
   - reference pictures for 3D models: the player, the 28 cast, 20 buildings, and the 36 monsters of the walkable regions;
   - the steps from picture to model (Meshy or Tripo, then Mixamo, then Blender to one GLB).
 
@@ -6305,7 +6305,7 @@ can never drift out of date with the build.
 (transparent) for laying over cover art.
 
 For generated art, the prompts are in [`art/`](../art/README.md): MONSTER-, PORTRAIT- and
-WORLD-PROMPTS.txt, each written by `npm run prompts` with the filename every result must be saved
+OTHER-ART-PROMPTS.txt, each written by `npm run prompts` with the filename every result must be saved
 as. (The cover, background and header prompts lived in a file since retired; the finished images
 are in art/.)
 
@@ -8001,3 +8001,52 @@ Tests: `src/engine/travellers.test.ts`.
   life changes.
 
 Tests: `src/engine/storyPlay.test.ts`.
+
+## The 3D pass, part 1: lighter, faster models (2026-11-17)
+
+The owner's choices: speed first, then a looks pass model by model in Blender; the players and the
+buildings at 2048 px textures, everything else at 1024 (trees and undergrowth stay at 512). The buildings
+turned out to need ordinary pictures (below), so they stay at 1024; the players have 2048.
+
+- **`npm run art` compresses every model** (`scripts/compress-glb.mjs`). The buildings keep ordinary 1024 px
+  pictures, because their paint is recoloured for each land from its pixels and a recoloured copy is full
+  colour in video memory anyway. Every other model has its textures scaled to fit and
+  stored as KTX2 (Basis Universal ETC1S, quality 160, with mipmaps), which the graphics card reads
+  without decoding to full colour first; geometry welded, quantized and meshopt-compressed. Each
+  result is cached by the master's fingerprint and the settings (`COMPRESS_VERSION`) in
+  `node_modules/.cache/compressed-models`, so only new or changed models are encoded again.
+- **Far copies.** The cast, townsfolk, monsters and tamed beasts carry a second mesh, `<mesh>_far`,
+  simplified to about 30% (meshoptimizer, 1% shape error), sharing the material and, for a rigged
+  figure, the skin. `world3d/gltf.ts`, `farSwitch`, puts each mesh and its outline hull with its far
+  copy in a `THREE.LOD`, switched at `FAR_DISTANCE` (22 units). Buildings, furniture, trees and the
+  players have none: they are instanced or seen close.
+- **One loader** (`world3d/gltf.ts`, `gltfLoader`) for every model, with three.js's meshopt decoder
+  and KTX2 loader. The Basis transcoder is three.js's own, copied to `public/basis/`
+  (`scripts/basis-copy.test.ts` keeps it in step). Texture support is read from a small WebGL2
+  context of its own, so the loader needs no renderer.
+- **Security policy**: `script-src 'self' 'wasm-unsafe-eval'` and `worker-src 'self' blob:` (owner's
+  approval, SECURITY.md, `scripts/headers.test.ts`). JavaScript `eval` stays blocked.
+
+## The 3D pass, part 2: the models checked, and light with shadows (2026-11-17)
+
+**The models.** Blender opened all 165 masters and checked each one: every model imports, and
+Meshy's shells are open (most have over 1% of their edges bordering a single face), so the models
+stay drawn from both sides. A bump map made from each model's paint was tried and rendered before
+and after in Blender, and dropped: Meshy cuts its pictures into hundreds of small pieces, and the
+bumps drew seams across roofs and patches on cloth. One model was fixed: the Yeti Elder came fully
+metallic, which draws dark with no reflections to show (`scripts/compress-glb.mjs`, finishMaterials).
+
+**Shadows.** The walk's sun casts real shadows in a square 80 across that moves with the player
+(`src/world3d/sunShadows.ts`), held to whole shadow-map texels so their edges do not crawl. Solid,
+lit shapes cast and take them; flat-painted things (sky, glow, cards), see-through things, the ink
+outlines and fields of grass do not. The cave abode is lit from the window side with soft shadows on
+a clear sheet over its painted floor, warm lamplight and a cool bounce from below. Lighter drawing
+turns shadows off, and a browser drawing in software (no graphics card, as the test browsers do)
+never has them. The canvas owns the setting (`shadows`): react-three-fiber sets it back on every render.
+
+**The Three Thousand.** A world up close (`src/world3d/galaxy/WorldPlanet.tsx`) works out its
+ground's slope at every pixel from the same heights its shape is made from, so hills and seas are
+smooth where the mesh's faces used to show (a sea caught the sun as a flat white diamond), and day
+fades into night over a narrow band. Lighter drawing keeps the old, cheaper shading. In the galaxy,
+each star is a bright point in a soft glow that fades out before the edge of its square, and a lit
+world's halo does the same.

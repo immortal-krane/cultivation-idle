@@ -1,5 +1,5 @@
 /**
- * The loading scroll's scenes, for their prompts (art/SCENE-PROMPTS.txt).
+ * The loading scroll's scenes, for their prompts (art/OTHER-ART-PROMPTS.txt).
  *
  * Moments of a cultivator's life, shown while a walk or a room loads (src/ui/LoadingScroll.tsx).
  * None of them is from the story being planned outside the game: they show what the game already

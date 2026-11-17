@@ -158,7 +158,7 @@ export const guAwaitingArt = () => GU_LIST.filter((g) => g.rank > 5).map((g) => 
  * merely plain rather than broken.
  */
 /**
- * The paths of roadmap stage 41 wait on the owner's brush (art/icons/path-<id>.png, art/UI-PROMPTS.txt)
+ * The paths of roadmap stage 41 wait on the owner's brush (art/icons/path-<id>.png, art/OTHER-ART-PROMPTS.txt)
  * and show their emoji until then; every path before them is held to having its icon.
  */
 const PATHS_AWAITING_ART = new Set(['gong', 'kuilei', 'hua', 'shu']);
@@ -188,7 +188,7 @@ const techniques = import.meta.glob('../../assets/art/techniques/*.webp', { eage
 
 const fileName = (path: string) => path.slice(path.lastIndexOf('/') + 1, -'.webp'.length);
 
-/** A piece of the interface kit (art/UI-PROMPTS.txt), by its file name: `panel-frame`, `seal`. */
+/** A piece of the interface kit (art/OTHER-ART-PROMPTS.txt), by its file name: `panel-frame`, `seal`. */
 export const uiArt = (name: string) => byName(ui, name);
 
 /** Every kit piece that has been added. */
@@ -203,7 +203,7 @@ export const headerArt = (pageKey: string) => byName(headers, pageKey.replace(/^
 /** Every header painting that has been added, by file name. */
 export const headerArtIds = () => Object.keys(headers).map(fileName);
 
-/** A profession's painted icon (art/SKILL-PROMPTS.txt), by skill id. The line glyph stands in. */
+/** A profession's painted icon (art/OTHER-ART-PROMPTS.txt), by skill id. The line glyph stands in. */
 export const skillArt = (id: string) => byName(skills, id);
 
 /** A technique's painted icon, by technique id. Its path's icon stands in. */

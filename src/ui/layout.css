@@ -1840,7 +1840,7 @@ details > summary { transition: color 0.15s; }
 
 /* A boss card leads with its painting, edge to edge across the top. */
 .boss-card { border-color: rgba(216, 180, 74, 0.55); padding-top: 0; overflow: hidden; }
-/* A painted scene across the top of a panel (art/SCENE-PROMPTS.txt): an opportunity's moment, a
+/* A painted scene across the top of a panel (art/OTHER-ART-PROMPTS.txt): an opportunity's moment, a
    fight's battleground. Above the words, never under them, and fading into the panel at its foot. */
 .scene-band {
   display: block;

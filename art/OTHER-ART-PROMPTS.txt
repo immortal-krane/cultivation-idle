@@ -1,0 +1,688 @@
+ASCENDANT DAO - EVERYTHING STILL TO MAKE, EXCEPT THE MONSTERS AND THE TECHNIQUES
+=================================================================================
+
+Written by `npm run prompts` from the game data. Do not edit by hand. The monsters are in
+MONSTER-PROMPTS.txt and the technique icons in TECHNIQUE-PROMPTS.txt.
+
+Each part below is its own NEW ChatGPT conversation, starting with that part’s STYLE block.
+Run `npm run art` when you have some done; a finished piece drops out the next time this is written.
+
+WHAT IS IN HERE, IN ORDER
+
+PART A  The painted scenes: story moments, battlegrounds, encounters, towns and loading scenes. 5 pictures.
+PART B  Character portraits and the meridian body. 8 pictures.
+PART C  The interface kit and the page headers. 1 picture.
+PART D  The profession icons. 1 picture.
+PART E  Reference pictures for the 3D models. 15 pictures.
+
+
+
+###############################################################################
+# PART A - THE PAINTED SCENES: STORY MOMENTS, BATTLEGROUNDS, ENCOUNTERS, TOWNS AND LOADING SCENES
+###############################################################################
+
+ASCENDANT DAO - PAINTED SCENES
+=============================
+
+Written by `npm run prompts` from the game data. Do not edit by hand: the loading scenes are in
+scripts/scene-looks.ts and the template in scripts/art-prompts.test.ts.
+
+HOW TO USE
+
+1. Start a NEW ChatGPT conversation. Paste the STYLE block below on its own, WITH
+   art/scene-reference.png attached: the sheet of twelve you chose, which sets the style for
+   every scene. Every prompt after it goes into that SAME conversation, one per message.
+   Ask for one picture at a time: a sheet of several comes out too small for the game.
+2. For a meeting, attach that character’s portrait to the message too, so they look the same.
+3. If one drifts (a grid of pictures, a border, a glossy 3D look, text in the picture), paste the
+   STYLE block again and ask for that one again.
+4. Download each as PNG and save it under the exact file name shown. The name must match
+   letter for letter, capitals included.
+5. Run `npm run art`. Each one shows in the game as soon as its file exists, and nothing
+   changes where there is none yet, so make them in any order and as many as you like.
+
+Where each kind goes in the game:
+- Loading scenes (art/loading/) show on the scroll while a walk or a room loads, one at random.
+- Meetings (art/meetings/) fill the screen behind the card when you talk to one of the cast,
+  and top that person’s opportunities.
+- Battlegrounds (art/battlegrounds/) are a band across the top of a fight in that land.
+- Moments (art/moments/) are a band across the top of that opportunity.
+- The story (art/story/) fills the screen behind its words, one painting for each moment of it.
+- The towns (art/towns/) open a town as its painting, each place named on its building: one each for a village, a town and a city.
+  Until one is painted, the painting of the land you are in stands in.
+
+There are 12 loading scenes, 16 meetings, 68 battlegrounds, 91 moments and 132 moments of the story.
+
+
+
+===============================================================================
+STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making painted scenes for a Chinese xianxia cultivation video game called Ascendant Dao.
+I have attached a sheet of twelve scenes in the style I want. Every scene I ask for must look like
+it belongs on that sheet: the same hand, the same line, the same colour and light.
+
+THE STYLE, as on the sheet: a hand-painted xianxia illustration, ink and colour.
+- Confident black ink outlines that swell and thin like a brush, with fine ink detail in faces,
+  robes, wood, stone and leaves.
+- Rich colour laid over the ink: warm lamp-light golds and ambers indoors and at sunset, cold
+  greys and blues in snow, storm and night, jade green for qi, violet for heaven's lightning.
+- Dramatic, cinematic composition: a clear subject, layered depth with mountains and mist behind,
+  movement in hair, sleeves and qi.
+- Adults, Han-style robes, hair worn up or tied in the Chinese manner.
+- THE PLAYER: when a scene says "you", draw a cultivator seen from behind or from a distance, face
+  not shown, in plain dark robes, so any player can be them.
+
+ONE scene per picture, filling the whole image edge to edge: never a sheet or a grid of several,
+and no frame or border around it.
+
+NEVER: text, letters, calligraphy, labels, speech bubbles, red seal stamps, signatures,
+watermarks, frames, borders, photorealism, 3D rendering, Japanese motifs, chibi, gore.
+
+These are invented characters in a fantasy setting, not real people. Confirm you understand and
+wait for my first request.
+
+
+===============================================================================
+PART 3 - BATTLEGROUNDS, IN THE ORDER A PLAYER REACHES THEM
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/battlegrounds/theGapsBetween.png
+-------------------------------------------------------------------------------
+
+The battleground of The Gaps Between. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+Where fights in this land happen, seen close at ground level: The space between one universe and the next. Nothing was ever meant to be here, and a great deal is.
+An open patch of ground in the middle, as if something is about to happen there. No people and no creatures at all: the game shows the fighters itself.
+
+
+===============================================================================
+PART 4 - MOMENTS, EARLIEST FIRST
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/steleInTheRain.png
+-------------------------------------------------------------------------------
+
+A Stele in the Rain. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: On a hillside a stone stele stands in the rain, its characters worn almost smooth. Almost: where the rain runs down them, the strokes fill with water, and for a moment you can read them.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/unfinishedScroll.png
+-------------------------------------------------------------------------------
+
+An Unfinished Scroll. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: In a hermit’s empty hut a landscape is pinned to the wall, finished but for one bare corner. The ink on the brush beside it is still wet, and something in the painting is watching that corner.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/puppetAtTheTable.png
+-------------------------------------------------------------------------------
+
+A Puppet Left at the Table. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: In an empty teahouse a wooden puppet sits at a table set for two, its threads trailing to a cross-bar on the other chair. The tea in both cups is still warm.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/quiverInTheReeds.png
+-------------------------------------------------------------------------------
+
+A Quiver in the Reeds. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: Half sunk in a reed bed, a quiver of lacquered wood holds a single arrow. Across the water a target is nailed to a dead tree, and every arrow in it has struck the same hole.
+Show the moment as the text describes it, before any choice is made.
+
+
+###############################################################################
+# PART B - CHARACTER PORTRAITS AND THE MERIDIAN BODY
+###############################################################################
+
+ASCENDANT DAO - CHARACTER PORTRAITS AND THE MERIDIAN BODY
+=========================================================
+
+Written by `npm run prompts` from the game data. Do not edit by hand: the looks are in
+scripts/portrait-looks.ts and the template in scripts/art-prompts.test.ts.
+
+HOW TO USE
+
+1. Paste the STYLE block below on its own, WITH one of your finished monster images
+   attached (moonshadowWolfKing.png is a good one) as the style to match. A picture
+   holds the style far better than words. Best of all, use the conversation you made the
+   monsters in. Every prompt after it goes into that SAME conversation, one per message.
+   If a portrait still comes back looking like a fine, realistic illustration, reply
+   "Too realistic and too fine. Redraw it animated like the monsters: thick outlines,
+   bold simple shapes, stronger colour, more energy." and use the second try.
+2. Make them all in one sitting if you can. They are one cast, and a face made next week
+   is the one that will not match.
+3. Download each as PNG and save it under the exact file name shown, replacing the old
+   one if there is one. The name is the character's id in the game, letter for letter.
+4. Run `npm run art`. Portraits appear in the game straight away: the build crops each
+   one to the face by itself.
+5. The meridian body is ALREADY DONE and in the game. Skip Part 1 unless you want a new
+   one: every acupoint is measured onto it, so a new body needs Claude to re-measure it
+   (the game draws its own figure until then, so nothing breaks).
+6. Check each face against who it is before you save it. If a woman comes back looking
+   like a man (or a man like a woman), reply "She must be clearly a woman: a woman's face
+   and build. Redraw her." (or the same for him) and use the second try.
+
+REDO THESE FIRST
+
+- art/portraits/guWenshu.png - not made yet
+- art/portraits/xueMochi.png - not made yet
+- art/portraits/meiQingshan.png - not made yet
+- art/portraits/baiYunxiu.png - not made yet
+- art/portraits/luoJiyuan.png - not made yet
+- art/portraits/qinMuyao.png - not made yet
+- art/portraits/yeLingxi.png - not made yet
+- art/portraits/lanFeiyu.png - not made yet
+
+The game shows its own drawn stand-in for each until a new file is saved over it.
+
+There is 1 meridian body and 38 portraits: 20 rivals, 16 wanderers, and you (one of each).
+
+
+===============================================================================
+STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making character art for a Chinese xianxia cultivation video game called Ascendant Dao.
+I will ask for one portrait per message, many of them. They must look like they come from the SAME
+animated game as the monster art I have attached (or that you made earlier in this conversation):
+the same hand, the same line, the same energy - just people instead of monsters.
+
+THE STYLE: animated game character art, drawn with a Chinese ink brush.
+- Like a character from an animated film or a stylised game, not a book illustration. Stylised
+  proportions: a slightly larger head, strong simple features, big clear shapes.
+- THICK, bold black ink outlines, the same weight as the monsters, swelling and thinning like
+  calligraphy. Never thin, fine or sketchy lines.
+- Hair drawn as a few big sculpted ink shapes with a clean highlight - never hundreds of fine
+  individual strands.
+- Faces simple and expressive: bold brows, clear eyes with a highlight, an expression you can read
+  from across a room, pushed a little further than life.
+- Lively: a pose with energy - a turn of the head, a gesture, sleeves and ribbons caught
+  mid-movement, and a swirl of qi or ink in their own colour curling around the shoulders, the way
+  the monsters have one.
+- Colour: strong and confident, like the monsters - each person's own colour carries their robes
+  clearly. Ink-wash shading and a little rice-paper grain, but never pale or washed out.
+- Adults, dignified, Han-style robes, hair worn up or tied in the Chinese manner.
+
+AVOID - this is the look I do NOT want: delicate manhua or webtoon illustration, fine hairline
+linework, realistic anatomy and faces, pale washed-out colour, stiff still poses, a plain white or
+empty-looking figure. If one comes out like that, it is wrong.
+
+THE BACKGROUND: transparent. Nothing behind the figure at all - no scenery, no floor, no circle,
+no frame, no border, no glow filling the corners. (If you cannot make it transparent, use one
+flat, even colour, #1a2024, with nothing else on it.)
+
+NEVER: text, letters, calligraphy, red seal stamps, signatures, watermarks, frames, borders,
+3D rendering, glossy plastic highlights, Japanese motifs, chibi or kawaii.
+
+These are invented characters in a fantasy setting, not real people. Confirm you understand and
+wait for my first request.
+
+
+===============================================================================
+PART 2 - THE 20 RIVALS
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/guWenshu.png
+-------------------------------------------------------------------------------
+
+Gu Wenshu, "the Iron Hand".
+HE IS A MAN and must read as one at first glance: a man’s face, features and build. Do not reuse the face from the portrait before this one.
+Man. A calligrapher, stern and exact. Plain dark-grey scholar robes, ink-stained cuffs, a long writing brush held like a blade, a column of glowing black characters hanging in the air beside him. A severe face with the hint of a dry smile.
+His colour - Metal: bright polished steel and silver with aged-gold trim - crisp and bright, never pale.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in his colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/xueMochi.png
+-------------------------------------------------------------------------------
+
+Xue Mochi, "the Red Decree".
+SHE IS A WOMAN and must read as one at first glance: a woman’s face, features and build - not a young man with long hair. A stern or warlike woman is still plainly a woman. Do not reuse the face from the portrait before this one.
+Woman. A demonic calligrapher, imperious and unhurried. Black court robes with cinnabar-red trim, hair pinned high with a red brush, a scroll of red characters unrolling from her hand. A cool, unhurried, superior look; nothing gory.
+Her colour - Fire: cinnabar red and ember orange.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in her colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/meiQingshan.png
+-------------------------------------------------------------------------------
+
+Mei Qingshan, "the Living Landscape".
+HE IS A MAN and must read as one at first glance: a man’s face, features and build. Do not reuse the face from the portrait before this one.
+Man. A painter, absent-minded and kind. Loose pale-blue scholar robes spotted with ink, a long brush tucked behind one ear and another in his hand, a half-unrolled landscape scroll under his arm with a small ink tiger stepping out of it. A distracted, warm smile.
+His colour - Water: deep azure and teal.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in his colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/baiYunxiu.png
+-------------------------------------------------------------------------------
+
+Bai Yunxiu, "the Crane Scroll".
+SHE IS A WOMAN and must read as one at first glance: a woman’s face, features and build - not a young man with long hair. A stern or warlike woman is still plainly a woman. Do not reuse the face from the portrait before this one.
+Woman. A painter, precise and proud. Crisp white and grey robes, hair in a high knot pinned with a brush, holding a scroll from which two ink cranes are lifting into the air. A cool, appraising look.
+Her colour - Wood: rich jade and leaf green.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in her colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/luoJiyuan.png
+-------------------------------------------------------------------------------
+
+Luo Jiyuan, "the Hundred Hands".
+HE IS A MAN and must read as one at first glance: a man’s face, features and build. Do not reuse the face from the portrait before this one.
+Man. A puppeteer, polite, tireless and a little lonely. Plain blue-grey workshop robes with many small pockets, fine threads looped round every finger, a small jointed wooden puppet perched on one shoulder. A gentle, tired smile.
+His colour - Metal: bright polished steel and silver with aged-gold trim - crisp and bright, never pale.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in his colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/qinMuyao.png
+-------------------------------------------------------------------------------
+
+Qin Muyao, "the Lacquer Doll".
+SHE IS A WOMAN and must read as one at first glance: a woman’s face, features and build - not a young man with long hair. A stern or warlike woman is still plainly a woman. Do not reuse the face from the portrait before this one.
+Woman. A demonic puppeteer, sweet-voiced and cold. Black and lacquer-red robes, hair pinned with red lacquer sticks, a porcelain-faced doll held at her side whose face looks a little like a real person. A sweet smile that does not reach her eyes; nothing gory.
+Her colour - Wood: rich jade and leaf green.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in her colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/yeLingxi.png
+-------------------------------------------------------------------------------
+
+Ye Lingxi, "the Moon Bow".
+SHE IS A WOMAN and must read as one at first glance: a woman’s face, features and build - not a young man with long hair. A stern or warlike woman is still plainly a woman. Do not reuse the face from the portrait before this one.
+Woman. A bow cultivator, proud, exact and fair. Pale blue and silver robes, hair bound high with a silver crescent pin, a long white bow across her back. A level, appraising gaze, as if correcting your stance.
+Her colour - Water: deep azure and teal.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in her colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/portraits/lanFeiyu.png
+-------------------------------------------------------------------------------
+
+Lan Feiyu, "the Falling Feather".
+HE IS A MAN and must read as one at first glance: a man’s face, features and build. Do not reuse the face from the portrait before this one.
+Man. A bow cultivator, quiet and impossible to hurry. Plain grey-green hunting robes, a lacquered quiver at the hip, a horn recurve bow held unstrung at his side. Calm, far-looking eyes that seem to be measuring the distance to you.
+His colour - Wood: rich jade and leaf green.
+Square 1024x1024, animated like the monsters: thick ink outline, bold simple shapes, strong colour, a lively pose with a swirl of qi in his colour. A bust - head and shoulders, three-quarter view, the head near the top of the frame, nothing rising above the head. Transparent background.
+
+
+===============================================================================
+IF IT REFUSES OR SOFTENS ONE
+===============================================================================
+
+Xue Wuhen, Hei Yao, Yan Hongluan and Du Zhanhun are the likeliest to be sanitised into
+something bland because of the words around them. If that happens, drop the adjective and
+describe the picture instead: "a still, composed man in dark crimson robes". The menace is
+meant to come from stillness, not from anything violent, so nothing is lost.
+
+
+###############################################################################
+# PART C - THE INTERFACE KIT AND THE PAGE HEADERS
+###############################################################################
+
+ASCENDANT DAO - THE INTERFACE KIT AND THE PAGE HEADERS
+=======================================================
+
+Written by `npm run prompts` from the game data. Do not edit by hand: the pieces are in
+scripts/design-prompts.test.ts and the page scenes in scripts/design-looks.ts.
+The look was agreed on the World mockup: https://claude.ai/artifact/2RvFUWzcGrjV7U4pfCWSgg
+
+HOW TO USE
+
+1. Open a NEW ChatGPT conversation. Paste the KIT STYLE block below on its own and wait for
+   it to confirm. Every kit piece after it goes into that SAME conversation, one per message.
+2. Download each as PNG and save it under the exact file name shown (make the folder if it
+   is not there). Ask again if a piece has text in it, a shadow outside it, or a background
+   where it should be transparent.
+3. After the kit, paste the HEADER STYLE block into the same conversation, then the headers.
+4. Run `npm run art`, and tell Claude which pieces you added: the game uses each one as it
+   arrives, and draws its own stand-in until then.
+
+Pieces marked STRETCH are stretched by the game in the middle, keeping the corners: if one
+comes back with ornament in the middle of an edge, ask for it again with the middle plain.
+Pieces marked TILE are repeated side by side: if a seam or a dark edge shows, ask again.
+
+
+===============================================================================
+KIT STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making the interface art for a Chinese xianxia cultivation video game called Ascendant Dao.
+I will ask for many pieces, one per message, and every one must share the style below exactly, so
+they fit together as one set.
+
+THE LOOK: a blend of Tale of Immortal (鬼谷八荒) and Where Winds Meet.
+- Materials: dark lacquered wood, thin lines of aged gold, cloud-scroll (xiangyun) ornaments,
+  aged parchment and rice paper, silk brocade, red cinnabar seal stamps, touches of jade.
+- Elegant and restrained, never busy: most of each piece is plain, and ornament lives at the
+  corners and the ends, the way a fine scroll mounting or a lacquer box is decorated.
+- Palette, exactly: lacquer black #111617 to #1b2122; aged gold #c9a24a, highlights #f1d68a;
+  jade #4fae8a; cinnabar red #a8342a; parchment #e6d9bb; ink black #0b0d0e.
+- Drawn crisp and flat, straight on, with no perspective and no tilt, lit evenly from the top
+  left. Fine detail in the gold, a little wear and grain in the lacquer and paper.
+
+TECHNICAL, for every piece unless I say otherwise:
+- Transparent background around the piece: nothing outside its edge.
+- No text, letters, numbers or calligraphy of any kind (the game writes its own).
+- No drop shadow outside the piece; the game adds its own.
+- Square corners on the canvas; the piece itself fills the canvas edge to edge unless I say.
+
+NEVER: text, watermarks, signatures, photographs, 3D renders, glossy plastic, neon, Japanese or
+Western motifs, gems stuck everywhere.
+
+Confirm you understand and wait for my first piece.
+
+
+===============================================================================
+HEADER STYLE - PASTE THIS ON ITS OWN BEFORE THE HEADERS
+===============================================================================
+
+A second set now, in the SAME conversation but a different style: wide cinematic paintings for the
+top of each page of the game.
+
+THE LOOK: Where Winds Meet and Naraka: Bladepoint, painted as Chinese ink-wash meets cinematic
+concept art.
+- Layered mountains, cliffs and architecture in mist; depth through layers of haze.
+- Dramatic light: warm sunlight, lanterns or qi-glow against cool blue-grey mist.
+- Rich detail at the focal point, dissolving into loose ink wash and bare paper at the edges.
+- Colours rich but never saturated or neon; the game's palette is dark ink, aged gold, jade and
+  cinnabar red, so let those colours lead.
+
+FRAMING, for every one:
+- Landscape, 1536x1024. The game shows a wide band across the top of a page: roughly the middle
+  45% of the picture's height, full width. Keep the subject inside that middle band.
+- The page title sits over the LEFT third, so keep the left third quieter (sky, mist, soft forms)
+  and put the focal point in the centre or right.
+- Figures, where there are any, are small in the scene and seen from behind or at a distance: no
+  faces in close-up.
+
+NEVER: text, letters, calligraphy, signatures, watermarks, frames, borders, UI, photorealism,
+Japanese motifs.
+
+Confirm you understand and wait for my first header.
+
+
+===============================================================================
+PART 2 - THE PAGE HEADERS (24 pages, then 13 skills)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/headers/skill-enchanting.png
+WHERE: the top of the Enchanting page
+-------------------------------------------------------------------------------
+
+Header for "Enchanting". Same style and framing as the others.
+An enchanter’s table: glyphs glowing on jade discs, a gauntlet and a sword laid out with empty sockets, ink, crushed ore and herbs, candlelight.
+
+
+###############################################################################
+# PART D - THE PROFESSION ICONS
+###############################################################################
+
+HOW TO USE: the same as the technique icons (art/TECHNIQUE-PROMPTS.txt). A NEW ChatGPT conversation,
+the STYLE block first, then one prompt per message; save each as PNG under the name shown and run
+`npm run art`.
+
+===============================================================================
+STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making the icons for skills and martial techniques in a Chinese xianxia cultivation video game
+called Ascendant Dao. I will ask for one per message, hundreds of them, and every one must share
+this style exactly so they read as one set.
+
+THE STYLE: a square painted skill icon, like the skill icons of Tale of Immortal or Where Winds
+Meet, painted in Chinese ink wash.
+- One bold subject that reads at a glance at 40 pixels: a weapon mid-move, a hand, a beast, a
+  flame. Never a whole scene, never several small things.
+- A confident black ink outline that swells and thins like calligraphy; shading in ink washes.
+- Behind the subject, a soft circular glow of its aura colour fading into a dark ink ground
+  (#0e1213) at the edges. The whole square is painted: NO border, no frame, no rounded corners
+  (the game adds its own frame).
+- Palette: dark ink, aged gold #c9a24a, jade #4fae8a, cinnabar #a8342a, bone white #e4e0d4, plus
+  the aura colour I give you.
+- Square, 1024x1024, subject centred and filling about 70%.
+
+NEVER: text, letters, calligraphy, seals, signatures, watermarks, borders, frames, photorealism,
+3D renders, Japanese motifs.
+
+Confirm you understand and wait for my first icon.
+
+
+===============================================================================
+PART 1 - THE 13 PROFESSIONS
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/skills/enchanting.png
+-------------------------------------------------------------------------------
+
+The skill "Enchanting": Inscribe glyphs and set them into the sockets of your weapon, robe and treasure. They stay with the slot, whatever you wear there.
+Show: a glowing glyph on a round jade disc, fitted into a socket on a sword guard. Aura: aged gold.
+
+
+###############################################################################
+# PART E - REFERENCE PICTURES FOR THE 3D MODELS
+###############################################################################
+
+ASCENDANT DAO - REFERENCE PICTURES FOR 3D MODELS
+=================================================
+
+Written by `npm run prompts` from the game data. Do not edit by hand: the looks are in
+scripts/design-looks.ts and scripts/portrait-looks.ts, the template in
+scripts/design-prompts.test.ts.
+
+HOW IT WORKS: ChatGPT paints a clean reference picture; an image-to-3D tool turns it into a
+textured model; characters are then given a skeleton and animations. You make every step;
+the game takes the finished file in.
+
+STEP BY STEP
+
+1. PICTURE. Open a NEW ChatGPT conversation, paste the STYLE block on its own, then one
+   prompt per message. Save each picture (PNG) anywhere; it is only the input for step 2.
+   If a picture has scenery, a shadow on the ground, or a cut-off hand or foot, ask again:
+   the 3D tool copies whatever is in the picture.
+2. MODEL. In Meshy (meshy.ai) or Tripo (tripo3d.ai), choose Image to 3D and upload the
+   picture. Settings, where the tool offers them:
+     - Style or art style: stylised / cartoon rather than realistic.
+     - Polygon count: low or medium: about 15,000 for a character, 8,000 for a building,
+       10,000 for a monster. More does not look better at the size the game shows them.
+     - Texture: 1024 or 2048 px, with the colours painted in (PBR can stay off).
+     - For characters and monsters, turn on "A-pose" or "T-pose" if offered.
+   Check the model from every side. A bad back or a melted hand: generate again, or ask
+   ChatGPT for a clearer picture.
+3. BONES AND MOVES (anything shaped like a person: the player, the cast, and the human
+   monsters). Export from Meshy or Tripo as FBX. Upload it to Mixamo
+   (mixamo.com, free with an Adobe account), place the markers it asks for (chin, wrists,
+   elbows, knees, groin), and let it rig. Then download these animations, each as FBX,
+   "With Skin", 30 fps: an idle, a walk, a run and one strike (a sword slash).
+   Meshy and Tripo can also rig and animate a humanoid themselves, which saves this step.
+4. ONE FILE. Put the model and its animations together in one GLB: in Blender (free), import
+   the FBX files, rename each action to "Idle", "Walk", "Run" and "Attack", and export as
+   glTF Binary (.glb). Buildings and anything that does not move skip steps 3 and 4: export
+   straight from Meshy or Tripo as GLB.
+   ANIMAL MONSTERS (four legs, no legs, many legs) skip steps 3 and 4 too: Mixamo only rigs
+   people. Export them straight as GLB, standing still; the game moves them itself (a
+   prowl, a lunge, a coil), so no bones are needed.
+5. SAVE it under the exact file name shown below, keep it under 6 MB, and run `npm run art`.
+   Tell Claude which ones you have added.
+
+WHERE THINGS STAND: the game takes in the player models, the cast, the buildings, the
+monsters and the townsfolk, each used as soon as it is in art/models/ and `npm run art` has
+shipped it; until then the game draws its own. Anything already made is left out of this list.
+
+
+===============================================================================
+STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making reference pictures for 3D models, for a Chinese xianxia cultivation video game called
+Ascendant Dao. Each picture will be turned into a 3D model by an image-to-3D tool, so it must be
+drawn the way those tools need. I will ask for one per message.
+
+THE LOOK: stylised hand-painted game art, like a stylised action RPG (think a simplified Where
+Winds Meet): clear, readable shapes, rich but not busy, painted textures with visible brushwork.
+
+WHAT THE 3D TOOL NEEDS, for every picture:
+- ONE subject, whole and in frame, with a little space around it. Nothing cut off.
+- A plain, flat, light grey background (#d8d8d8). No scenery, no floor, no shadow on the ground.
+- Even, soft, flat lighting from the front. No dramatic shadows, no rim light, no glow.
+- Straight on or three-quarter as I say, from eye height, no perspective distortion.
+- Solid shapes: few thin loose parts. Ribbons, tassels, single strands of hair, smoke, flames
+  and floating things cannot be rebuilt in 3D, so keep them short, thick and attached, or leave
+  them out.
+
+NEVER: text, letters, calligraphy, watermarks, frames, photorealism, multiple views in one
+picture unless I ask, Japanese motifs.
+
+Confirm you understand and wait for my first subject.
+
+
+===============================================================================
+PART 2 - THE CAST (36)
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/guWenshu.glb
+PICTURE FROM: art/portraits/guWenshu.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Gu Wenshu, the Iron Hand.
+Man. A calligrapher, stern and exact. Plain dark-grey scholar robes, ink-stained cuffs, a long writing brush held like a blade, a column of glowing black characters hanging in the air beside him. A severe face with the hint of a dry smile.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/xueMochi.glb
+PICTURE FROM: art/portraits/xueMochi.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Xue Mochi, the Red Decree.
+Woman. A demonic calligrapher, imperious and unhurried. Black court robes with cinnabar-red trim, hair pinned high with a red brush, a scroll of red characters unrolling from her hand. A cool, unhurried, superior look; nothing gory.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/meiQingshan.glb
+PICTURE FROM: art/portraits/meiQingshan.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Mei Qingshan, the Living Landscape.
+Man. A painter, absent-minded and kind. Loose pale-blue scholar robes spotted with ink, a long brush tucked behind one ear and another in his hand, a half-unrolled landscape scroll under his arm with a small ink tiger stepping out of it. A distracted, warm smile.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/baiYunxiu.glb
+PICTURE FROM: art/portraits/baiYunxiu.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Bai Yunxiu, the Crane Scroll.
+Woman. A painter, precise and proud. Crisp white and grey robes, hair in a high knot pinned with a brush, holding a scroll from which two ink cranes are lifting into the air. A cool, appraising look.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/luoJiyuan.glb
+PICTURE FROM: art/portraits/luoJiyuan.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Luo Jiyuan, the Hundred Hands.
+Man. A puppeteer, polite, tireless and a little lonely. Plain blue-grey workshop robes with many small pockets, fine threads looped round every finger, a small jointed wooden puppet perched on one shoulder. A gentle, tired smile.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/qinMuyao.glb
+PICTURE FROM: art/portraits/qinMuyao.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Qin Muyao, the Lacquer Doll.
+Woman. A demonic puppeteer, sweet-voiced and cold. Black and lacquer-red robes, hair pinned with red lacquer sticks, a porcelain-faced doll held at her side whose face looks a little like a real person. A sweet smile that does not reach her eyes; nothing gory.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/yeLingxi.glb
+PICTURE FROM: art/portraits/yeLingxi.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Ye Lingxi, the Moon Bow.
+Woman. A bow cultivator, proud, exact and fair. Pale blue and silver robes, hair bound high with a silver crescent pin, a long white bow across her back. A level, appraising gaze, as if correcting your stance.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/cast/lanFeiyu.glb
+PICTURE FROM: art/portraits/lanFeiyu.png if you have it (attach it: "the same person, full body")
+-------------------------------------------------------------------------------
+
+Lan Feiyu, the Falling Feather.
+Man. A bow cultivator, quiet and impossible to hurry. Plain grey-green hunting robes, a lacquered quiver at the hip, a horn recurve bow held unstrung at his side. Calm, far-looking eyes that seem to be measuring the distance to you.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and angled down, legs slightly apart, facing the viewer straight on. Sleeves and robe hems not trailing past the knees or wrists by much, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+
+===============================================================================
+PART 6 - THE TAMED BEASTS (22)
+===============================================================================
+
+The beasts you hatch and raise, who walk with you. The first 12 are big enough to ride (R in the walk),
+and riding waits on their models, so make those first. Save each picture as
+art/model-refs/beasts/<name>.png and tell Claude: no bones are needed, the game moves them itself.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/beasts/netherHound.glb
+PICTURE: art/model-refs/beasts/netherHound.png
+-------------------------------------------------------------------------------
+
+Nether Hound Pup (a mount).
+A nether hound pup grown big enough to ride, the size of a pony: a lean black hound (#1e1e24) with a coat like smoke at the edges, ember-red eyes, a long muzzle, a ridge of stiff dark fur along its back, long legs planted firmly. Bare-backed, no saddle. Solid fur, no real smoke.
+The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/beasts/boneWyvern.glb
+PICTURE: art/model-refs/beasts/boneWyvern.png
+-------------------------------------------------------------------------------
+
+Bone Wyvern Hatchling (a mount).
+A bone wyvern hatchling grown as big as a horse, standing on two legs with its wings folded: a body of pale bone plates (#d8d0bc) over dark grey hide (#3a3a40), a long horned skull-like head, bony wing ribs with grey membranes folded tight, a short tail. Bare-backed, no saddle.
+The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/beasts/bloodJiao.glb
+PICTURE: art/model-refs/beasts/bloodJiao.png
+-------------------------------------------------------------------------------
+
+Blood Jiao (a mount).
+A blood jiao, a young flood dragon with no horns, long and serpentine with four short legs, its body held low and level so it could be ridden: deep crimson scales (#7a1e24) with a darker back and a paler belly, a long finned crest along its spine, whiskers, clawed feet on the ground. Its tail curls beside it.
+The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/beasts/baize.glb
+PICTURE: art/model-refs/beasts/baize.png
+-------------------------------------------------------------------------------
+
+Moonlit Bai Ze (a mount).
+A moonlit bai ze, a sacred beast the size of a horse: a white ox-like body with a lion-like mane of silver hair (#e8ecf0, #b8c4d0), two short curved horns, calm wise eyes, cloven hooves, a long tufted tail. Bare-backed, no saddle.
+The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/beasts/chaosTaotie.glb
+PICTURE: art/model-refs/beasts/chaosTaotie.png
+-------------------------------------------------------------------------------
+
+Taotie Whelp (a mount).
+A taotie whelp grown as big as an ox and broad enough to ride: a heavy horned beast with a huge wide mouth full of blunt teeth, a body of dark bronze hide (#5a4a32) patterned with swirling cloud-and-mask markings like the ones on ancient bronze vessels, thick short legs with clawed feet, small fierce eyes. Bare-backed, no saddle.
+The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/beasts/lanternMoth.glb
+PICTURE: art/model-refs/beasts/lanternMoth.png
+-------------------------------------------------------------------------------
+
+Lantern Moth.
+A lantern moth about the size of a cat: a plump furry moth with broad dusk-orange wings (#c9702a) marked with pale rings like lantern paper, a soft cream body, feathery antennae kept short and thick, its wings spread flat. Solid wings, no glow effects.
+The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/models/beasts/yinYangKoi.glb
+PICTURE: art/model-refs/beasts/yinYangKoi.png
+-------------------------------------------------------------------------------
+
+Yin-Yang Koi.
+A yin-yang koi: two koi the size of a cat each, one black (#1e1e24) and one white (#ece9e1), curled nose to tail in a circle as if swimming round each other, each with a single dot of the other colour by its eye, propped on their fins. Solid fins, no water.
+The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.

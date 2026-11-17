@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { glowing } from './glow';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { gltfLoader } from './gltf';
 import type { Plaque } from './architecture';
 import { afloat, changesColour, eavesOf, fitBuilding, GLOW_OF, GLOWING_PAINT_OF, glowingPaint, groupKey, keepsGilt, keptColours, paintedIn, paintZones, plinthOf, recolour, SIGN_AT, signOn, turnOf, type Box } from './buildingModels';
 import { hullMaterial } from './kit';
@@ -48,7 +48,7 @@ const loading = new Map<string, Promise<Model>>();
 function loadModel(url: string, name: string): Promise<Model> {
   let hit = loading.get(url);
   if (!hit) {
-    hit = new GLTFLoader().loadAsync(url).then((gltf) => {
+    hit = gltfLoader().loadAsync(url).then((gltf) => {
       gltf.scene.updateMatrixWorld(true);
       let found: THREE.Mesh | null = null;
       gltf.scene.traverse((o) => {

@@ -20,6 +20,7 @@ wrong even if it works.
 | `npm run deploy` then `npm run headers` | ship the web build to Cloudflare Pages, then prove the security headers arrived |
 | `npm run itch-check` | build, zip and test the itch build. Writes `ascendant-dao-itch.zip` |
 | `npm run balance` / `npm run pacing` | progression reports into `docs/` |
+| `npm run prompts` | write the art still to make: `art/MONSTER-PROMPTS.txt`, `art/TECHNIQUE-PROMPTS.txt`, and everything else in `art/OTHER-ART-PROMPTS.txt` |
 | `npm run art` | ship the masters in `art/` (images to WebP, `art/models/*.glb` into `src/assets/models`) |
 
 `/ship` runs the whole release (verify, commit, push, deploy, headers); `/ship itch` adds the zip.
@@ -74,8 +75,8 @@ or the "new page" popup covers every browser test.
   generation spends the owner's credits, so say what will be made and roughly what it costs before
   starting. Don't use Meshy's image tools for 2D art.
 - The owner's reference pictures for Meshy are in `art/model-refs/` (`player/`, `cast/`,
-  `buildings/`), each named after the model it becomes; `art/MODEL-PROMPTS.txt` lists every model,
-  its file name under `art/models/`, and the settings to use. The art build does not ship them.
+  `buildings/`), each named after the model it becomes; the 3D model part of `art/OTHER-ART-PROMPTS.txt`
+  lists every model still to make, its file name under `art/models/`, and the settings to use. The art build does not ship them.
 - Ask for low-poly, game-ready models (`smart-topology`, a set polycount). A model must be a `.glb`
   under 6 MB or `npm run art` refuses it. Meshy downloads to `meshy_output/` (ignored by git); the
   chosen model is copied into `art/models/`, then `npm run art` ships it.
@@ -94,6 +95,18 @@ or the "new page" popup covers every browser test.
 **The story**
 - A story is being planned outside the repo (`../story/ascendant-dao-story-outline.md`). Do not
   add any of it to the game until the owner says it is ready.
+
+## Subagents
+
+Routine work goes to the project agents in `.claude/agents/` without being asked:
+- `check-runner` (haiku): running verify, tests, lint, typecheck or builds.
+- `itch-packager` (haiku): building and testing the itch zip. It never uploads.
+- `small-fix` (sonnet): a clearly scoped bug. It hands back anything unclear, security, save-shape
+  or balance work.
+
+Give each a focused task and take back its short summary, not logs. Run each check once: don't
+rerun what an agent just reported, and don't spawn an agent for a single quick command. Releases
+still go through `/ship`, which keeps its own checks.
 
 ## Writing for the owner
 

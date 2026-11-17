@@ -3,7 +3,7 @@ import { ageText, lessonBlocker } from '../engine/systems/clan';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { gltfLoader } from './gltf';
 import { BEAST_BY_ID } from '../data/beasts';
 import { CROP_BY_ID } from '../data/farming';
 import { SKILL_ACTIONS } from '../data/skills';
@@ -20,6 +20,7 @@ import { itemCount } from '../engine/systems/inventory';
 import { canPerform } from '../engine/systems/skills';
 import { currentMaster, guidanceReady, timeBlocker } from '../engine/systems/lineage';
 import { useSettings } from '../platform/settings';
+import { canvasShadows, useShadows } from './sunShadows';
 import { ConfirmButton, ModifierList } from '../ui/components';
 import { useGame } from '../ui/useGame';
 import { angleDelta, step, type Ground, type Held, type Mover } from './controller';
@@ -151,7 +152,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   return createPortal(
     <div className="walk-mode room-mode" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div ref={stage} className="walk-stage" tabIndex={0} role="application" aria-label={`${roomName(room)}, in your cave abode. Walk with W A S D or the arrows.`}>
-        <Canvas camera={{ fov: 40, near: 0.1, far: 200 }} dpr={[1, 1.5]}>
+        <Canvas camera={{ fov: 40, near: 0.1, far: 200 }} dpr={[1, 1.5]} shadows={canvasShadows(!settings.lightWalk)}>
           {/* Keyed by the room, so stepping into another starts you at its door. */}
           <RoomScene
             key={room}
@@ -480,8 +481,7 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
   return (
     <>
       <color attach="background" args={['#0b0e10']} />
-      <ambientLight intensity={0.9} />
-      <directionalLight position={[-6, 12, -8]} intensity={1.6} />
+      <RoomLight />
       <Shell ramp={ramp} sky={sky} garden={garden} colours={colours} still={still} />
       {/* The floor, for the pointer while arranging: where a held piece would go down. */}
       {arranging && (
@@ -805,6 +805,45 @@ export interface RoomColours {
   pillar: string;
 }
 
+/**
+ * The abode's light (the owner's lighting pass, 2026-11-17): daylight from the window side casting
+ * soft shadows across the floor, warm lamplight filling the room, and a cool bounce from below, in
+ * place of the flat even light that left every piece looking pasted on. The floor is painted, not
+ * lit (its colours are the room's own), so the shadows fall on a clear sheet laid just above it.
+ */
+function RoomLight() {
+  const key = useRef<THREE.DirectionalLight>(null);
+  const casting = useShadows(key, fitRoomShadow);
+  return (
+    <>
+      <hemisphereLight args={['#fff1dc', '#3a3f4a', 0.6]} />
+      <directionalLight ref={key} castShadow={casting} position={[-6, 12, -8]} intensity={2} color="#fff4e2" />
+      <pointLight position={[2.5, 3.2, 1.5]} intensity={4} distance={14} decay={1.6} color="#ffc98a" />
+      {casting && (
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]} receiveShadow userData={{ shadowRole: true }} renderOrder={1}>
+          <planeGeometry args={[ROOM_W, ROOM_D]} />
+          <shadowMaterial opacity={0.32} color="#1a1008" depthWrite={false} />
+        </mesh>
+      )}
+    </>
+  );
+}
+
+/** The window light's shadow box: the whole room, which is small, so the map is sharp. */
+function fitRoomShadow(light: THREE.DirectionalLight, size: number) {
+  const cam = light.shadow.camera;
+  cam.left = cam.bottom = -ROOM_W * 0.75;
+  cam.right = cam.top = ROOM_W * 0.75;
+  cam.near = 1;
+  cam.far = 40;
+  cam.updateProjectionMatrix();
+  light.shadow.mapSize.set(Math.min(size, 1024), Math.min(size, 1024));
+  light.shadow.bias = -0.0005;
+  light.shadow.normalBias = 0.04;
+  light.target.position.set(0, 0, 0);
+  light.target.updateMatrixWorld();
+}
+
 function Shell({ ramp, sky, garden, colours, still = false }: { ramp: THREE.Texture; sky: WindowView | null; garden: boolean; colours?: RoomColours; still?: boolean }) {
   const mats = useMemo(
     () => ({
@@ -1016,7 +1055,7 @@ const loading = new Map<FurnitureKind, Promise<ModelMesh[]>>();
 function loadModel(kind: FurnitureKind, url: string): Promise<ModelMesh[]> {
   let hit = loading.get(kind);
   if (!hit) {
-    hit = new GLTFLoader().loadAsync(url).then((gltf) => {
+    hit = gltfLoader().loadAsync(url).then((gltf) => {
       gltf.scene.updateMatrixWorld(true);
       const meshes: ModelMesh[] = [];
       gltf.scene.traverse((o) => {

@@ -82,6 +82,8 @@ const BODY_VERT = /* glsl */ `
 
 const BODY_FRAG = /* glsl */ `
   uniform vec3 uDeep;
+  uniform float uRelief;
+  uniform float uRidge;
   uniform vec3 uLow;
   uniform vec3 uHigh;
   uniform vec3 uGlowC;
@@ -100,12 +102,33 @@ const BODY_FRAG = /* glsl */ `
   varying vec3 vBase;
   varying float vH;
   ${NOISE}
+  float height(vec3 n) {
+    float h = fbm(n * uNoise + uSeed);
+    float r = 1.0 - abs(2.0 * h - 1.0);
+    return mix(h, 0.2 + r * r * 0.78, uRidge);
+  }
   void main() {
-    // The sphere's own normal, bent by the ground's slopes.
     vec3 base = normalize(vBase);
+  #ifdef SMOOTH
+    // The ground's slopes, worked out at every pixel from the same heights the shape was made from
+    // (the owner's 3D pass, 2026-11-17): smooth hills and sharp ridges, where the faces of the mesh
+    // used to show as facets.
+    float thr0 = 0.3 + uSea * 0.35;
+    vec3 n = normalize(vDir);
+    vec3 t1 = normalize(cross(n, abs(n.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0)));
+    vec3 t2 = cross(n, t1);
+    float e = 0.0025;
+    float h0 = max(height(n), thr0);
+    float d1 = (max(height(normalize(n + t1 * e)), thr0) - h0) / e;
+    float d2 = (max(height(normalize(n + t2 * e)), thr0) - h0) / e;
+    vec3 local = normalize(n - (d1 * t1 + d2 * t2) * uRelief * 2.0);
+    vec3 N = normalize(mat3(modelMatrix) * local);
+  #else
+    // The sphere's own normal, bent by the ground's slopes.
     vec3 slope = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
     if (dot(slope, base) < 0.0) slope = -slope;
     vec3 N = normalize(mix(base, slope, 0.55));
+  #endif
     float h = vH + (fbm(vDir * uNoise * 5.0 + uSeed) - 0.5) * 0.07;
     float thr = 0.3 + uSea * 0.35;
     vec3 col;
@@ -121,7 +144,8 @@ const BODY_FRAG = /* glsl */ `
       col = mix(col, mix(uLow, uHigh, 0.5 + 0.5 * b), uBands);
     }
     float day = dot(N, uSun);
-    float lit = 0.1 + max(day, 0.0) * 0.95;
+    // Day fades into night over a narrow band, as light does over a horizon, not at a hard line.
+    float lit = 0.1 + clamp((day + 0.06) / 1.06, 0.0, 1.0) * 0.95;
     // A sea catches the sun.
     vec3 V = normalize(cameraPosition - vWorld);
     float spec = sea * pow(max(dot(reflect(-uSun, N), V), 0.0), 40.0) * 0.6;
@@ -213,13 +237,14 @@ const RING_FRAG = /* glsl */ `
 
 const colour = (hex: string) => new THREE.Color(hex);
 
-function Body({ look, detail }: { look: PlanetLook; detail: number }) {
+function Body({ look, detail, smooth }: { look: PlanetLook; detail: number; smooth: boolean }) {
   const geo = useMemo(() => new THREE.IcosahedronGeometry(1, detail), [detail]);
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
         vertexShader: BODY_VERT,
         fragmentShader: BODY_FRAG,
+        defines: smooth ? { SMOOTH: '' } : {},
         transparent: look.solid < 1,
         depthWrite: look.solid >= 1,
         uniforms: {
@@ -241,7 +266,7 @@ function Body({ look, detail }: { look: PlanetLook; detail: number }) {
           uTime: { value: 0 },
         },
       }),
-    [look],
+    [look, smooth],
   );
   useEffect(() => () => material.dispose(), [material]);
   useEffect(() => () => geo.dispose(), [geo]);
@@ -411,7 +436,7 @@ function Planet({ look, light, still }: { look: PlanetLook; light: boolean; stil
   return (
     <group scale={look.scale}>
       <group ref={spin} rotation={[0.25, 0, 0.08]}>
-        <Body look={look} detail={light ? 5 : 7} />
+        <Body look={look} detail={light ? 5 : 7} smooth={!light} />
         <Clouds look={look} />
       </group>
       <Air hex={look.atmosphere} size={1.14 + look.relief * 0.3} strength={look.kind === 'radiant' ? 1.6 : 1} />

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { farSwitch, gltfLoader } from './gltf';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { hullMaterial } from './kit';
 import { clipFor, clipForMove, fitToHeight, outlinedTriangles, pickClips, type Clips } from './playerModel';
@@ -40,7 +40,7 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
 
   useEffect(() => {
     let alive = true;
-    new GLTFLoader().load(
+    gltfLoader().load(
       url,
       (gltf) => {
         if (!alive) return;
@@ -97,8 +97,11 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
           hull.position.copy(mesh.position);
           hull.quaternion.copy(mesh.quaternion);
           hull.scale.copy(mesh.scale);
+          hull.userData.hullOf = mesh.uuid;
           mesh.parent?.add(hull);
         });
+        // The lighter copy for distance, with its outline, switched in by three.js (gltf.ts).
+        farSwitch(root);
         const mixer = new THREE.AnimationMixer(root);
         const actions = Object.fromEntries(gltf.animations.map((c) => [c.name, mixer.clipAction(c)]));
         setLoaded({ root, mixer, actions, clips: pickClips(gltf.animations.map((c) => c.name)), bend });

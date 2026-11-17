@@ -5,7 +5,7 @@
 // is done, so it is left out; a part left with no pieces is left out with it; and a file with
 // nothing left to make is not written at all, so a finished list stops coming back every time
 // `npm run prompts` runs. The style blocks and the instructions, which name no file, always stay.
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 
 const isRule = (line: string | undefined, ch: string) => !!line && line.length >= 20 && line === ch.repeat(line.length);
 const savePath = (line: string) => line.slice('SAVE AS: '.length).trim().split(/\s+/)[0];
@@ -55,5 +55,22 @@ export function writePromptFile(file: string, lines: string[]): number {
   const { lines: kept, left } = withoutMade(lines, (p) => existsSync(p));
   if (left > 0) writeFileSync(file, kept.join('\n') + '\n');
   else console.log(`prompts: every piece in ${file} has been made; not written.`);
+  return left;
+}
+
+/**
+ * Everything that is neither a monster nor a technique goes into one file, art/OTHER-ART-PROMPTS.txt
+ * (the owner, 2026-11-17). Each writer leaves its part here, less what is made, and
+ * scripts/join-prompts.mjs puts the parts together, in order, once every writer has run.
+ */
+export const PARTS_DIR = 'node_modules/.cache/art-prompt-parts';
+
+/** Write one part of the everything-else file. With nothing left to make, the part is removed. */
+export function writePromptPart(name: string, lines: string[]): number {
+  const { lines: kept, left } = withoutMade(lines, (p) => existsSync(p));
+  mkdirSync(PARTS_DIR, { recursive: true });
+  const file = `${PARTS_DIR}/${name}.txt`;
+  if (left > 0) writeFileSync(file, kept.join('\n') + '\n');
+  else rmSync(file, { force: true });
   return left;
 }

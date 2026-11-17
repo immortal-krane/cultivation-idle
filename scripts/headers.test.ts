@@ -15,8 +15,16 @@ describe('the content security policy', () => {
     expect(directive('connect-src')).toContain('blob:');
   });
 
+  it('lets the models’ decoders run: WebAssembly, and the texture transcoder’s worker from a blob: address', () => {
+    // The owner's 3D pass (2026-11-17): three.js's meshopt and Basis decoders (world3d/gltf.ts).
+    // 'wasm-unsafe-eval' lets WebAssembly compile; it does not let JavaScript eval run.
+    expect(directive('script-src')).toContain("'wasm-unsafe-eval'");
+    expect(directive('script-src')).not.toContain("'unsafe-eval'");
+    expect(directive('worker-src')).toEqual(["'self'", 'blob:']);
+  });
+
   it('still lets no script, frame or object in from anywhere else', () => {
-    expect(directive('script-src')).toEqual(["'self'"]);
+    expect(directive('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'"]);
     expect(directive('frame-src')).toEqual(["'none'"]);
     expect(directive('object-src')).toEqual(["'none'"]);
   });

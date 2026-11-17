@@ -1,5 +1,5 @@
-ASCENDANT DAO - THE SKILL AND TECHNIQUE ICONS
-==============================================
+ASCENDANT DAO - THE TECHNIQUE ICONS
+===================================
 
 Written by `npm run prompts` from the game data. Do not edit by hand: the looks are in
 scripts/design-looks.ts and the template in scripts/design-prompts.test.ts.
@@ -14,9 +14,9 @@ HOW TO USE
 3. Run `npm run art`. A technique with no icon yet shows its path’s icon, so you can do
    them in any order and stop whenever you like.
 
-There are 13 skills and 1643 techniques. The order below is the order a player meets them:
-the skills first, then each path’s techniques from the first learned to the last, so the
-icons a new player sees are the ones made first.
+There are 1643 techniques. The order below is the order a player meets them:
+each path’s techniques from the first learned to the last, so the icons a new player sees are
+the ones made first.
 
 
 ===============================================================================
@@ -46,19 +46,7 @@ Confirm you understand and wait for my first icon.
 
 
 ===============================================================================
-PART 1 - THE 13 SKILLS
-===============================================================================
-
--------------------------------------------------------------------------------
-SAVE AS: art/skills/enchanting.png
--------------------------------------------------------------------------------
-
-The skill "Enchanting": Inscribe glyphs and set them into the sockets of your weapon, robe and treasure. They stay with the slot, whatever you wear there.
-Show: a glowing glyph on a round jade disc, fitted into a socket on a sword guard. Aura: aged gold.
-
-
-===============================================================================
-PART 2 - JIAN CULTIVATION (112 techniques)
+PART 1 - JIAN CULTIVATION (112 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -1071,7 +1059,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 3 - DAO CULTIVATION (108 techniques)
+PART 2 - DAO CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -2048,7 +2036,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 4 - QIANG CULTIVATION (108 techniques)
+PART 3 - QIANG CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -3025,7 +3013,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 5 - GUN CULTIVATION (108 techniques)
+PART 4 - GUN CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -4002,7 +3990,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 6 - BIAN CULTIVATION (108 techniques)
+PART 5 - BIAN CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -4979,7 +4967,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 7 - SHAN CULTIVATION (108 techniques)
+PART 6 - SHAN CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -5956,7 +5944,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 8 - GONG CULTIVATION (108 techniques)
+PART 7 - GONG CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -6933,7 +6921,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 9 - KUILEI CULTIVATION (108 techniques)
+PART 8 - KUILEI CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -7910,7 +7898,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 10 - HUA CULTIVATION (108 techniques)
+PART 9 - HUA CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -8887,7 +8875,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 11 - SHU CULTIVATION (108 techniques)
+PART 10 - SHU CULTIVATION (108 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -9864,7 +9852,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 12 - QUAN CULTIVATION (112 techniques)
+PART 11 - QUAN CULTIVATION (112 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -10877,7 +10865,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 13 - SOUL CULTIVATION (109 techniques)
+PART 12 - SOUL CULTIVATION (109 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -11863,7 +11851,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 14 - FIVE ELEMENTS SPELLCRAFT (116 techniques)
+PART 13 - FIVE ELEMENTS SPELLCRAFT (116 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -12912,7 +12900,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 15 - POISON & GU ARTS (111 techniques)
+PART 14 - POISON & GU ARTS (111 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------
@@ -13916,7 +13904,7 @@ Aura: a quiet unchanging glow, the same at dawn and dusk, with no shadow at all.
 
 
 ===============================================================================
-PART 16 - FORMATION COMBAT (111 techniques)
+PART 15 - FORMATION COMBAT (111 techniques)
 ===============================================================================
 
 -------------------------------------------------------------------------------

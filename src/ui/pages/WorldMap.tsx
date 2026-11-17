@@ -27,7 +27,7 @@ import type { Opened } from './PlaceSheet';
  * are not, the sect, the hunting grounds.
  *
  * It draws itself entirely in SVG, so it works before any painting exists. When
- * `art/world/world-map.png` is made (see art/WORLD-PROMPTS.txt) it goes underneath as the ground, and the
+ * `art/world/world-map.png` is made (see art/OTHER-ART-PROMPTS.txt) it goes underneath as the ground, and the
  * roads, towns and markers stay on top where they can be clicked.
  *
  * Every place is a real button — reached by Tab, named for a screen reader, and pressed with Enter.

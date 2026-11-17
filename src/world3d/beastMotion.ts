@@ -4,7 +4,7 @@ import { ALERT_SEC, type FoeMode } from './herd';
  * How a beast's model moves in the hunt (docs/SPEC.md (M19), M19.6; Roadmap stage 1).
  *
  * The beasts' models are made standing still: Mixamo only rigs people, so a wolf or a spider has no
- * bones (art/MODEL-PROMPTS.txt). The game moves them itself, the way a puppeteer moves a carved
+ * bones (art/OTHER-ART-PROMPTS.txt). The game moves them itself, the way a puppeteer moves a carved
  * figure: it breathes, its stride bobs and rocks it, it rears back as it winds up, lunges as the
  * blow comes down, and topples when it dies. A rigged model (a cultivator, a revenant) plays its
  * own clips instead and takes only the lunge and the fall from here.

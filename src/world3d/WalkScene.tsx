@@ -13,6 +13,7 @@ import { PeopleScene } from './PeopleScene';
 import { seatHeight } from './riding';
 import { WildsScene } from './WildsScene';
 import { DAY_REAL_SEC } from '../data/time';
+import { fitShadow, setUpShadow, useShadows } from './sunShadows';
 import { InkPass, NO_INK_LAYER } from './InkPass';
 import { ModelFigure } from './ModelFigure';
 import { modelFor } from './playerModel';
@@ -29,7 +30,7 @@ import { grassAt, grassColours, grassFor } from './grass';
 import type { SeasonId } from '../data/types';
 import { bulkOf, groveFor, sortGrove, standTree, TREE_HEIGHT, TREE_TINT, treeModelUrl, type TreeModel } from './trees';
 import { GROUND_HEIGHT, groundModelUrl, STONES, undergrowthFor, type GroundModel } from './undergrowth';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { gltfLoader } from './gltf';
 import { toonRamp } from './toon';
 import type { Npc, People } from './people';
 import { STRIKE_SWING, type Walker } from './walker';
@@ -279,7 +280,7 @@ interface ModelPart {
  * one part; a kit's tree is its bark and its leaves, each with a picture of its own.
  */
 function loadParts(url: string, height: number): Promise<{ parts: ModelPart[]; size: { width: number; depth: number; height: number } }> {
-  return new GLTFLoader().loadAsync(url).then((gltf) => {
+  return gltfLoader().loadAsync(url).then((gltf) => {
     gltf.scene.updateMatrixWorld(true);
     const parts: ModelPart[] = [];
     gltf.scene.traverse((o) => {
@@ -544,12 +545,14 @@ function Stars({ land, worldSec }: { land: LandProfile; worldSec: () => number }
  * moon) is, how bright the day is, and the colour of everything distant. Night is blue, not black.
  * A storm lights the whole sky for a moment now and then, never under reduced motion.
  */
-function DayLight({ land, worldSec, storm, still, sky }: { land: LandProfile; worldSec: () => number; storm: boolean; still: boolean; sky: React.RefObject<THREE.MeshBasicMaterial | null> }) {
+function DayLight({ land, worldSec, storm, still, sky, focus }: { land: LandProfile; worldSec: () => number; storm: boolean; still: boolean; sky: React.RefObject<THREE.MeshBasicMaterial | null>; focus: () => { x: number; y: number; z: number } }) {
   const hemi = useRef<THREE.HemisphereLight>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   const disc = useRef<THREE.Mesh>(null);
   const { scene, camera } = useThree();
   const flash = useRef({ next: 6, left: 0 });
+  // The sun's shadows (sunShadows.ts), when the canvas has them on.
+  const casting = useShadows(sun, setUpShadow);
   const c = land.colours;
   const fog = useMemo(() => new THREE.Color(), []);
   useEffect(() => {
@@ -578,7 +581,10 @@ function DayLight({ land, worldSec, storm, still, sky }: { land: LandProfile; wo
     if (sun.current) {
       sun.current.intensity = 1.35 * k * light.sun;
       sun.current.color.set(light.colour);
-      sun.current.position.set(light.dir.x * 100, light.dir.y * 100, light.dir.z * 100);
+      if (casting) {
+        const p = focus();
+        fitShadow(sun.current, new THREE.Vector3(p.x, p.y, p.z), new THREE.Vector3(light.dir.x, light.dir.y, light.dir.z));
+      } else sun.current.position.set(light.dir.x * 100, light.dir.y * 100, light.dir.z * 100);
     }
     fog.set(tint(c.fog, light));
     if (scene.fog) (scene.fog as THREE.Fog).color.copy(fog);
@@ -594,7 +600,7 @@ function DayLight({ land, worldSec, storm, still, sky }: { land: LandProfile; wo
   return (
     <>
       <hemisphereLight ref={hemi} args={[c.skyTop, c.low, 0.55 * (land.light ?? 1)]} />
-      <directionalLight ref={sun} position={[70, 55, 30]} intensity={1.35 * (land.light ?? 1)} color={c.sun} />
+      <directionalLight ref={sun} castShadow={casting} position={[70, 55, 30]} intensity={1.35 * (land.light ?? 1)} color={c.sun} />
       <mesh ref={disc} renderOrder={-1} layers={NO_INK_LAYER}>
         <circleGeometry args={[9, 24]} />
         <meshBasicMaterial color={c.sun} fog={false} depthWrite={false} toneMapped={false} />
@@ -825,7 +831,7 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
       <fog attach="fog" args={[c.fog, 30, fogFar]} />
       {/* Lit from the hour's sun, low and from one side most of the day, so the banded shading
           shows the land's shape. Brighter light washed every slope the same chalky green. */}
-      <DayLight land={land} worldSec={worldSec} storm={weather.kind === 'storm'} still={still} sky={skyMaterial} />
+      <DayLight land={land} worldSec={worldSec} storm={weather.kind === 'storm'} still={still} sky={skyMaterial} focus={() => walker.mover} />
       <Sky land={land} material={skyMaterial} />
       <Stars land={land} worldSec={worldSec} />
       <FarMountains land={land} worldSec={worldSec} />

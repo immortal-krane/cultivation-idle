@@ -1,5 +1,5 @@
 /**
- * What the world's places and sects look like, for their prompts (art/WORLD-PROMPTS.txt).
+ * What the world's places and sects look like, for their prompts (art/OTHER-ART-PROMPTS.txt).
  *
  * Written by hand, one per region on the world map and one per sect. The prompt adds the name, the
  * style and the framing. A test fails if a region or a sect is added without one.

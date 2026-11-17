@@ -16,7 +16,7 @@ import sharp from 'sharp';
 import { cleanSpecks } from './clean-specks.mjs';
 import { headCrop } from './head-crop.mjs';
 import { keyFlatBackground } from './key-background.mjs';
-import { shrinkGlb } from './shrink-glb.mjs';
+import { compressGlb, COMPRESS_VERSION } from './compress-glb.mjs';
 
 const repo = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const OUT = repo('src/assets/art');
@@ -39,7 +39,7 @@ const JOBS = [
   // Scenes from the story, shown while a walk or a room loads (src/ui/LoadingScroll.tsx), mounted
   // as a handscroll most of the screen wide.
   { from: 'art/loading', to: 'loading', width: 1600, height: 1600, quality: 74, alpha: false },
-  // Painted scenes (art/SCENE-PROMPTS.txt). A meeting fills the screen behind the talk sheet, a
+  // Painted scenes (art/OTHER-ART-PROMPTS.txt). A meeting fills the screen behind the talk sheet, a
   // moment is a band across the top of an opportunity, a battleground a band across the top of a
   // fight: all painted wide and cropped by the page, so 1600 wide is what any of them needs.
   { from: 'art/meetings', to: 'meetings', width: 1600, height: 1600, quality: 74, alpha: false },
@@ -60,11 +60,11 @@ const JOBS = [
   // the whole painting into a 56px circle leaves a face the size of a grain of rice. The crop is
   // a fraction of the image, so a master at any resolution crops the same way.
   //
-  // The newer portraits are busts on a transparent ground (art/PORTRAIT-PROMPTS.txt), and those are
+  // The newer portraits are busts on a transparent ground (art/OTHER-ART-PROMPTS.txt), and those are
   // cropped to the head they actually have rather than to fixed fractions: see `headCrop`. A flat
   // background ChatGPT painted instead of transparency is taken out first, as for the monsters.
   { from: 'art/portraits', to: 'portraits', width: 256, height: 256, quality: 80, alpha: true, key: true, crop: { left: 0.2, top: 0.02, size: 0.6 } },
-  // The interface kit (art/UI-PROMPTS.txt): frames, buttons, seals and the paper textures, drawn by
+  // The interface kit (art/OTHER-ART-PROMPTS.txt): frames, buttons, seals and the paper textures, drawn by
   // the stylesheet round panels and behind pages. Painted at 1-2k and shown far smaller, so each is
   // cut to what its largest use needs: a frame's corner is ~40px on screen, a tile ~200-400px.
   // The kit is painted on a transparent ground, so nothing is keyed out; it is trimmed to its edges.
@@ -75,7 +75,7 @@ const JOBS = [
   // The cinematic band across the top of each page (and each profession). Seen full width, so it
   // keeps the most pixels of anything here; each page downloads only its own.
   { from: 'art/headers', to: 'headers', width: 1600, height: 1600, quality: 72, alpha: false },
-  // Profession and technique icons (art/SKILL-PROMPTS.txt), on a transparent ground like the rest.
+  // Profession and technique icons (art/OTHER-ART-PROMPTS.txt, art/TECHNIQUE-PROMPTS.txt), on a transparent ground like the rest.
   { from: 'art/skills', to: 'skills', width: 160, height: 160, quality: 86, alpha: true, key: true },
   { from: 'art/techniques', to: 'techniques', width: 128, height: 128, quality: 86, alpha: true, key: true },
 ];
@@ -186,14 +186,14 @@ for (const job of JOBS) {
   if (job.key && cleaned.length) console.log(`build-art: took stray marks (a signature, a speck) off ${cleaned.length}: ${cleaned.join(', ')}`);
 }
 if (heldBack.length) {
-  console.log(`build-art: held back ${heldBack.length}, redo them (listed at the top of art/PORTRAIT-PROMPTS.txt):`);
+  console.log(`build-art: held back ${heldBack.length}, redo them (listed at the top of art/OTHER-ART-PROMPTS.txt):`);
   for (const h of heldBack) console.log(`           ${h}`);
 }
 
 // ── The meridian body ────────────────────────────────────────────────────────────────────────
 //
 // The body map draws this painting as the cultivator's body, with the channels and acupoints on
-// top. It is painted on a transparent ground (art/PORTRAIT-PROMPTS.txt, part 1), so the panel
+// top. It is painted on a transparent ground (art/OTHER-ART-PROMPTS.txt, the portrait part), so the panel
 // shows around it and there is nothing to cut out.
 //
 // The acupoints are placed on it by landmarks measured off this one painting (src/ui/bodyArt.ts),
@@ -236,9 +236,23 @@ if (chartSha && chartSha !== measured.sha256) {
 // generator paints 2048, most of the file, for things the walk draws a few hundred pixels tall.
 // Until a model exists the game draws its own (the stand-in figure, the buildings from shapes, a
 // monster's painted card). A tree is seen smaller still, hundreds at a time, so 512 px is plenty.
+//
+// The owner's 3D pass (2026-11-17): every model is now compressed for the game (scripts/compress-glb.mjs):
+// KTX2 textures the graphics card reads as they are, meshopt geometry, and for the figures that move
+// about the walk in numbers (the cast, townsfolk, monsters and tamed beasts) a lighter copy for
+// distance. The players, seen biggest and closest, keep 2048 px textures. Encoding
+// is slow (seconds a model), so each result is kept by the master's fingerprint and its settings in
+// node_modules/.cache/compressed-models, and only a new or changed model is encoded again.
 const MODEL_LIMIT = 6 * 1024 * 1024;
+const MODEL_CACHE = repo('node_modules/.cache/compressed-models');
+const FAR_FOLDERS = new Set(['cast', 'townsfolk', 'monsters', 'beasts']);
 for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk', 'trees', 'nature', 'furniture']) {
-  const max = folder === 'trees' || folder === 'nature' ? 512 : 1024;
+  const max = folder === 'trees' || folder === 'nature' ? 512 : folder === '' ? 2048 : 1024;
+  const far = FAR_FOLDERS.has(folder);
+  // The buildings' paint is recoloured for each land from its pixels (world3d/BuildingScene.tsx), so it
+  // stays an ordinary picture, and at 1024: a recoloured copy is full colour in video memory whatever it
+  // was shipped as, and 2048 would be four times as much of it.
+  const ktx = folder !== 'buildings';
   const models = repo(`art/models/${folder}`);
   if (!existsSync(models)) continue;
   for (const name of readdirSync(models).filter((f) => f.endsWith('.glb'))) {
@@ -255,11 +269,19 @@ for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk'
     }
     mkdirSync(repo(`src/assets/models/${folder}`), { recursive: true });
     const dest = repo(`src/assets/models/${file}`);
-    const { glb, shrunk } = await shrinkGlb(buf, { max });
+    const key = createHash('sha256').update(buf).update(`${COMPRESS_VERSION}:${max}:${far}:${ktx}`).digest('hex').slice(0, 32);
+    const cached = join(MODEL_CACHE, `${key}.glb`);
+    let glb;
+    if (existsSync(cached)) glb = readFileSync(cached);
+    else {
+      glb = await compressGlb(buf, { max, far, ktx });
+      mkdirSync(MODEL_CACHE, { recursive: true });
+      writeFileSync(cached, glb);
+    }
     writeFileSync(dest, glb);
     total += glb.length;
     count++;
-    console.log(`build-art: model ${file} -> ${(glb.length / 1024).toFixed(0)} KB${shrunk ? ` (${shrunk} texture${shrunk > 1 ? 's' : ''} scaled to ${max} px)` : ''}`);
+    console.log(`build-art: model ${file} -> ${(glb.length / 1024).toFixed(0)} KB (${max} px${ktx ? ' KTX2' : ''}${far ? ', far copy' : ''})`);
   }
 }
 

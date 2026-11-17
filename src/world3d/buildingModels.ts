@@ -6,7 +6,7 @@ import { TOWN_STYLE } from './site';
  * Buildings made as 3D models (docs/SPEC.md (M19)): which model draws which piece, how it is fitted
  * to the piece's footprint, and how its paint is turned into each region's and sect's colours.
  *
- * The models are made outside the game from reference pictures (art/MODEL-PROMPTS.txt), saved as
+ * The models are made outside the game from reference pictures (art/OTHER-ART-PROMPTS.txt), saved as
  * art/models/buildings/<name>.glb and shipped by `npm run art`. A kind with no model is drawn from
  * shapes as before (architecture.ts), so they can arrive one at a time.
  */

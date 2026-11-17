@@ -1,9 +1,10 @@
 // Writes the redesign's prompt files from the game's data (docs/SPEC.md ("The redesign")):
 //
-//   art/UI-PROMPTS.txt     the interface kit (panels, plaques, buttons, parchment, silk, seals) and
+//   art/OTHER-ART-PROMPTS.txt     the interface kit (panels, plaques, buttons, parchment, silk, seals) and
 //                          a painted header for every page and every skill
-//   art/SKILL-PROMPTS.txt  an icon for every skill and every technique
-//   art/MODEL-PROMPTS.txt  reference pictures for 3D models: the player, the cast, the buildings, the
+//   art/TECHNIQUE-PROMPTS.txt  an icon for every technique (the profession icons go into
+//                          art/OTHER-ART-PROMPTS.txt, with the parts below; scripts/join-prompts.mjs)
+//   art/OTHER-ART-PROMPTS.txt  reference pictures for 3D models: the player, the cast, the buildings, the
 //                          monsters of the walkable regions, with the steps from picture to model
 //
 //   npm run prompts
@@ -18,7 +19,7 @@ import { BUILDING_LOOKS, GRADE_LOOKS, PAGE_SCENES, PATH_LOOKS, PLAYER_LOOKS, SKI
 import { LOOKS } from './portrait-looks';
 import { TOWNSFOLK_MODELS } from '../src/world3d/people';
 import { BEAST_BY_ID, BEAST_SPECIES } from '../src/data/beasts';
-import { writePromptFile } from './prompt-files';
+import { writePromptFile, writePromptPart } from './prompt-files';
 
 const RUN = import.meta.env.MODE === 'prompts';
 const rule = (ch: string) => ch.repeat(79);
@@ -177,7 +178,7 @@ describe('design looks', () => {
 });
 
 describe.skipIf(!RUN)('design prompts', () => {
-  it('writes art/UI-PROMPTS.txt', () => {
+  it('writes the interface part of art/OTHER-ART-PROMPTS.txt', () => {
     const out: string[] = [
       'ASCENDANT DAO - THE INTERFACE KIT AND THE PAGE HEADERS',
       '=======================================================',
@@ -223,15 +224,15 @@ describe.skipIf(!RUN)('design prompts', () => {
     for (const id of SKILL_ORDER) {
       out.push('', rule('-'), `SAVE AS: art/headers/skill-${id}.png`, `WHERE: the top of the ${SKILLS[id].name} page`, rule('-'), '', `Header for "${SKILLS[id].name}". Same style and framing as the others.`, SKILL_SCENES[id]);
     }
-    writePromptFile('art/UI-PROMPTS.txt', out);
+    writePromptPart('UI', out);
     expect(out.length).toBeGreaterThan(100);
   });
 
-  it('writes art/SKILL-PROMPTS.txt', () => {
+  it('writes art/TECHNIQUE-PROMPTS.txt, and the skill icons into the everything-else file', () => {
     const paths = Object.keys(PATHS);
     const out: string[] = [
-      'ASCENDANT DAO - THE SKILL AND TECHNIQUE ICONS',
-      '==============================================',
+      'ASCENDANT DAO - THE TECHNIQUE ICONS',
+      '===================================',
       '',
       'Written by `npm run prompts` from the game data. Do not edit by hand: the looks are in',
       'scripts/design-looks.ts and the template in scripts/design-prompts.test.ts.',
@@ -246,10 +247,22 @@ describe.skipIf(!RUN)('design prompts', () => {
       '3. Run `npm run art`. A technique with no icon yet shows its path’s icon, so you can do',
       '   them in any order and stop whenever you like.',
       '',
-      `There are ${SKILL_ORDER.length} skills and ${TECHNIQUE_LIST.length} techniques. The order below is the order a player meets them:`,
-      'the skills first, then each path’s techniques from the first learned to the last, so the',
-      'icons a new player sees are the ones made first.',
+      `There are ${TECHNIQUE_LIST.length} techniques. The order below is the order a player meets them:`,
+      'each path’s techniques from the first learned to the last, so the icons a new player sees are',
+      'the ones made first.',
       '',
+      '',
+      rule('='),
+      'STYLE - PASTE THIS FIRST, ON ITS OWN',
+      rule('='),
+      '',
+      ICON_STYLE,
+    ];
+    // The profession icons share the style, and go into the everything-else file (writePromptPart).
+    const skills: string[] = [
+      'HOW TO USE: the same as the technique icons (art/TECHNIQUE-PROMPTS.txt). A NEW ChatGPT conversation,',
+      'the STYLE block first, then one prompt per message; save each as PNG under the name shown and run',
+      '`npm run art`.',
       '',
       rule('='),
       'STYLE - PASTE THIS FIRST, ON ITS OWN',
@@ -259,15 +272,15 @@ describe.skipIf(!RUN)('design prompts', () => {
       '',
       '',
       rule('='),
-      `PART 1 - THE ${SKILL_ORDER.length} SKILLS`,
+      `PART 1 - THE ${SKILL_ORDER.length} PROFESSIONS`,
       rule('='),
     ];
     for (const id of SKILL_ORDER) {
-      out.push('', rule('-'), `SAVE AS: art/skills/${id}.png`, rule('-'), '', `The skill "${SKILLS[id].name}": ${SKILLS[id].description}`, `Show: ${SKILL_ICONS[id]}. Aura: aged gold.`);
+      skills.push('', rule('-'), `SAVE AS: art/skills/${id}.png`, rule('-'), '', `The skill "${SKILLS[id].name}": ${SKILLS[id].description}`, `Show: ${SKILL_ICONS[id]}. Aura: aged gold.`);
     }
     for (const [n, path] of paths.entries()) {
       const list = TECHNIQUE_LIST.filter((t) => t.path === path).sort((a, b) => a.pathLevel - b.pathLevel);
-      out.push('', '', rule('='), `PART ${n + 2} - ${PATHS[path as keyof typeof PATHS].name.toUpperCase()} (${list.length} techniques)`, rule('='));
+      out.push('', '', rule('='), `PART ${n + 1} - ${PATHS[path as keyof typeof PATHS].name.toUpperCase()} (${list.length} techniques)`, rule('='));
       for (const t of list) {
         out.push(
           '',
@@ -282,11 +295,12 @@ describe.skipIf(!RUN)('design prompts', () => {
         );
       }
     }
-    writePromptFile('art/SKILL-PROMPTS.txt', out);
+    writePromptFile('art/TECHNIQUE-PROMPTS.txt', out);
+    writePromptPart('SKILL', skills);
     expect(out.length).toBeGreaterThan(TECHNIQUE_LIST.length * 6);
   });
 
-  it('writes art/MODEL-PROMPTS.txt', () => {
+  it('writes the 3D model part of art/OTHER-ART-PROMPTS.txt', () => {
     const monsters = WALKABLE.flatMap((r) => (REGIONS.find((x) => x.id === r)?.monsters ?? []).map((id) => ({ id, region: REGIONS.find((x) => x.id === r)!.name })));
     const out: string[] = [
       'ASCENDANT DAO - REFERENCE PICTURES FOR 3D MODELS',
@@ -380,7 +394,7 @@ describe.skipIf(!RUN)('design prompts', () => {
       const def = BEAST_BY_ID[b.id];
       out.push('', rule('-'), `SAVE AS: art/models/beasts/${b.id}.glb`, `PICTURE: art/model-refs/beasts/${b.id}.png`, rule('-'), '', `${def.name}${def.mount ? ' (a mount)' : ''}.`, b.look, 'The whole creature standing in a neutral pose, side-on three-quarter view, mouth closed (except anything it holds), limbs apart from the body so they can move. Nothing on its back, no rider, no harness.');
     }
-    writePromptFile('art/MODEL-PROMPTS.txt', out);
+    writePromptPart('MODEL', out);
     expect(out.length).toBeGreaterThan(100);
   });
 });

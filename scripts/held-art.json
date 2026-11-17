@@ -1,5 +1,5 @@
 {
-  "note": "Masters that are kept but not shipped, each by its exact fingerprint: the game shows its own drawn stand-in instead. Replace the file and the new one ships by itself (the fingerprint no longer matches). Read by scripts/build-art.mjs; listed as REDO in art/PORTRAIT-PROMPTS.txt.",
+  "note": "Masters that are kept but not shipped, each by its exact fingerprint: the game shows its own drawn stand-in instead. Replace the file and the new one ships by itself (the fingerprint no longer matches). Read by scripts/build-art.mjs; listed as REDO in art/OTHER-ART-PROMPTS.txt.",
   "held": {
     "portraits/player-female.png": {
       "why": "came out as a young man, a near-copy of player-male.png",

@@ -1,6 +1,5 @@
 /**
- * What the redesign's art should show (art/UI-PROMPTS.txt, art/SKILL-PROMPTS.txt,
- * art/MODEL-PROMPTS.txt): the scene at the head of each page, what each skill and each martial path
+ * What the redesign's art should show (art/OTHER-ART-PROMPTS.txt and art/TECHNIQUE-PROMPTS.txt): the scene at the head of each page, what each skill and each martial path
  * looks like as an icon, and the buildings and the player for the 3D walk. Written by hand; the
  * prompts are written from these by scripts/design-prompts.test.ts, and a test there fails if a
  * skill or a path is added without one.

@@ -1,4 +1,4 @@
-// Writes art/MONSTER-PROMPTS.txt, art/PORTRAIT-PROMPTS.txt, art/WORLD-PROMPTS.txt and art/SCENE-PROMPTS.txt from the game's data, so every
+// Writes art/MONSTER-PROMPTS.txt, and the portrait, world and scene parts of art/OTHER-ART-PROMPTS.txt, from the game's data, so every
 // portrait gets a prompt written from the same template and nothing is left to be typed by hand.
 //
 //   npm run prompts
@@ -25,7 +25,7 @@ import { LOADING_SCENES } from './scene-looks';
 import { OPPORTUNITIES } from '../src/data/opportunities';
 import { RIVALS } from '../src/data/rivals';
 import { ORIGINS, STORY_BEATS, type StoryBeat } from '../src/data/story';
-import { writePromptFile } from './prompt-files';
+import { writePromptFile, writePromptPart } from './prompt-files';
 import { TOWN_LOOKS } from '../src/data/townView';
 
 const RUN = import.meta.env.MODE === 'prompts';
@@ -281,7 +281,7 @@ describe('portrait looks', () => {
 });
 
 describe.skipIf(!RUN)('portrait prompts', () => {
-  it('writes art/PORTRAIT-PROMPTS.txt', () => {
+  it('writes the portrait part of art/OTHER-ART-PROMPTS.txt', () => {
     const rivals = COMPANIONS.filter((c) => c.kind === 'rival');
     const wanderers = COMPANIONS.filter((c) => c.kind !== 'rival');
     const rule = (ch: string) => ch.repeat(79);
@@ -363,7 +363,7 @@ describe.skipIf(!RUN)('portrait prompts', () => {
       'describe the picture instead: "a still, composed man in dark crimson robes". The menace is',
       'meant to come from stillness, not from anything violent, so nothing is lost.',
     );
-    writePromptFile('art/PORTRAIT-PROMPTS.txt', out);
+    writePromptPart('PORTRAIT', out);
     expect(rivals.length + wanderers.length).toBe(Object.keys(LOOKS).length);
   });
 });
@@ -463,7 +463,7 @@ describe('world looks', () => {
 });
 
 describe.skipIf(!RUN)('world prompts', () => {
-  it('writes art/WORLD-PROMPTS.txt', () => {
+  it('writes the world part of art/OTHER-ART-PROMPTS.txt', () => {
     const rule = (ch: string) => ch.repeat(79);
     const out: string[] = [
       'ASCENDANT DAO - THE WORLD MAP, THE REGIONS, THE SECT EMBLEMS AND THE STORM',
@@ -517,7 +517,7 @@ describe.skipIf(!RUN)('world prompts', () => {
     out.push('', '', rule('='), `PART 3 - THE ${SECTS.length} SECT EMBLEMS`, rule('='));
     for (const sect of SECTS) out.push('', rule('-'), `SAVE AS: art/sects/${sect.id}.png`, rule('-'), '', emblemPrompt(sect.id));
     out.push('', '', rule('='), 'PART 4 - THE STORM', rule('='), '', rule('-'), 'SAVE AS: art/scenes/tribulation.png', rule('-'), '', STORM_PROMPT);
-    writePromptFile('art/WORLD-PROMPTS.txt', out);
+    writePromptPart('WORLD', out);
     expect(out.length).toBeGreaterThan(40);
   });
 });
@@ -627,7 +627,7 @@ function storyPrompt(b: StoryBeat): string {
 }
 
 describe.skipIf(!RUN)('scene prompts', () => {
-  it('writes art/SCENE-PROMPTS.txt', () => {
+  it('writes the scene part of art/OTHER-ART-PROMPTS.txt', () => {
     const rule = (ch: string) => ch.repeat(79);
     const piece = (path: string, prompt: string) => ['', rule('-'), `SAVE AS: ${path}`, rule('-'), '', prompt];
     const part = (title: string) => ['', '', rule('='), title, rule('=')];
@@ -714,7 +714,7 @@ describe.skipIf(!RUN)('scene prompts', () => {
         ),
       );
     }
-    writePromptFile('art/SCENE-PROMPTS.txt', out);
+    writePromptPart('SCENE', out);
     expect(out.length).toBeGreaterThan(100);
   });
 });

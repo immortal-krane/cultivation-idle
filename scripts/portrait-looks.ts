@@ -1,5 +1,5 @@
 /**
- * What each character of the cast looks like, for their portrait prompt (art/PORTRAIT-PROMPTS.txt).
+ * What each character of the cast looks like, for their portrait prompt (art/OTHER-ART-PROMPTS.txt).
  *
  * Written by hand, one per companion id in src/data/companions.ts, from the character's title,
  * personality and the scene where you meet them. The prompt adds the name, the style and the
