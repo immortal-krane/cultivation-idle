@@ -24,6 +24,7 @@ import { ConfirmButton, ModifierList } from '../ui/components';
 import { useGame } from '../ui/useGame';
 import { angleDelta, step, type Ground, type Held, type Mover } from './controller';
 import { useRoomKeys } from './roomKeys';
+import { isCoarsePointer, RoomTouch } from './TouchControls';
 import { InkPass } from './InkPass';
 import type { Walker } from './walker';
 import { startPlay, type HandPlay } from './handGames';
@@ -77,6 +78,8 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   const titleId = useId();
   const stage = useRef<HTMLDivElement>(null);
   const held = useRef<Held>({ forward: 0, right: 0, sprint: false, jump: false });
+  // A finger: the stick, as on the walk (TouchControls.tsx).
+  const [touch] = useState(isCoarsePointer);
   const pieces = roomPieces(s, room);
   const residents = residentsOf(s, room);
   const talkingTo = residents.find((r) => r.key === talking) ?? null;
@@ -378,6 +381,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
           return <HandWork play={play} onDone={done} onCancel={() => setWorking(null)} />;
         })()
       )}
+      {touch && <RoomTouch held={held} hidden={working !== null} />}
       {!arranging && !talking && working === null && (
         <aside className="walk-hud walk-help">
           <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk · <kbd>Shift</kbd> to run</span>

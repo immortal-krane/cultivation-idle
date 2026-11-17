@@ -194,6 +194,23 @@ export function breakthroughPills(state: GameState): string[] {
   });
 }
 
+/**
+ * The pills an attempt takes in: those it may take, and of each pill only its finest grade. Every
+ * grade of one pill used to stack (seven High-Grade and three Peak-Grade Clear Mind, and three grades
+ * of Soul Condensation, in one try), and a player begged for it to stop (2026-11-16).
+ */
+export function pillsTaken(state: GameState, pillIds: string[]): string[] {
+  const allowed = breakthroughPills(state);
+  const best = new Map<string, string>();
+  for (const id of new Set(pillIds)) {
+    if (!allowed.includes(id)) continue;
+    const base = ITEMS[id].baseId ?? id;
+    const had = best.get(base);
+    if (!had || (ITEMS[id].pill!.breakthroughBonus ?? 0) > (ITEMS[had].pill!.breakthroughBonus ?? 0)) best.set(base, id);
+  }
+  return [...best.values()];
+}
+
 export interface BreakthroughPreview {
   chance: number;
   /** What earlier failed tries add to `chance`. They steady the attempt, not what it builds. */
@@ -229,12 +246,9 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   const p = s.player;
   const mods = g.mods();
   const target = REALMS[p.realm + 1];
-  const allowed = breakthroughPills(s);
   const parts: { label: string; value: number }[] = [{ label: `Base (${target.name})`, value: target.breakthroughChance }];
 
-  for (const id of new Set(pillIds)) {
-    if (allowed.includes(id)) parts.push({ label: ITEMS[id].name, value: ITEMS[id].pill!.breakthroughBonus! });
-  }
+  for (const id of pillsTaken(s, pillIds)) parts.push({ label: ITEMS[id].name, value: ITEMS[id].pill!.breakthroughBonus! });
   if (mods.breakthroughChance) parts.push({ label: 'Bonuses', value: mods.breakthroughChance / 100 });
   parts.push({ label: `Dao Heart (${Math.round(p.daoHeart)})`, value: (p.daoHeart - 50) * 0.002 });
   const luck = effectiveLuck(s, mods);
@@ -494,9 +508,8 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson:
   const preview = breakthroughChance(g, pillIds);
   if (preview.requirements.some((r) => !r.met)) return null;
 
-  const allowed = breakthroughPills(s);
-  for (const id of new Set(pillIds)) {
-    if (allowed.includes(id) && removeItem(s, id, 1)) s.player.toxicity += (ITEMS[id].pill?.toxicity ?? 0) * (1 - abilityValue(s, 'medicine') / 100);
+  for (const id of pillsTaken(s, pillIds)) {
+    if (removeItem(s, id, 1)) s.player.toxicity += (ITEMS[id].pill?.toxicity ?? 0) * (1 - abilityValue(s, 'medicine') / 100);
   }
   addStat(s, 'breakthroughAttempts');
 

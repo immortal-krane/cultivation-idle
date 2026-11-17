@@ -67,12 +67,15 @@ describe('a better grade', () => {
     expect(formationOf(heaven)!.name).toMatch(/^Heaven-Made /);
   });
 
-  it('makes a puppet stronger, and a worker quicker but never quicker than your own hands', () => {
+  it('makes a puppet stronger, and a worker quicker by the grade, past your own hands at the top', () => {
     const blade = puppetItemId('bladePuppet');
     expect(PUPPET_BY_ITEM[blade + '_exquisite'].modifiers![0].value).toBeCloseTo(PUPPET_BY_ITEM[blade].modifiers![0].value * 1.3);
     const miner = puppetItemId('ironMiner');
     expect(PUPPET_BY_ITEM[miner + '_masterwork'].speed).toBeCloseTo(0.75);
-    expect(PUPPET_BY_ITEM[puppetItemId('starIronWorker') + '_heavenmade'].speed).toBe(1);
+    expect(PUPPET_BY_ITEM[puppetItemId('starIronWorker') + '_heavenmade'].speed).toBeCloseTo(1.75);
+    // A Masterwork and a Heaven-Made Spirit Jade worker both ran at 1 (2026-11-16).
+    const jade = puppetItemId('spiritJadeWorker');
+    expect(PUPPET_BY_ITEM[jade + '_heavenmade'].speed!).toBeGreaterThan(PUPPET_BY_ITEM[jade + '_masterwork'].speed!);
     // Every graded puppet has its item.
     for (const id of Object.keys(PUPPET_BY_ITEM)) expect(ITEMS[id], id).toBeDefined();
   });

@@ -1,3 +1,4 @@
+import { karmaHeartDemonBonus, karmaTribulationMult } from '../../engine/systems/karma';
 import { effectiveLuck } from '../../engine/systems/luck';
 import { RealmTrialPanel } from './RealmTrial';
 import { HandStorm } from '../HandStorm';
@@ -540,7 +541,10 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
   const ready = preview.requirements.every((r) => r.met);
   // The tribulation can be met out in the walk (Roadmap stage 2) by anyone who walks at all.
   const inPerson = !!onStorm && !!next.tribulation && walkOn && isUnlocked(s, 'world') && !inPersonBlocker(s);
-  const toggle = (id: string) => setSelected(active.includes(id) ? active.filter((x) => x !== id) : [...active, id]);
+  // One grade of each pill: ticking one sets down any other grade of the same pill (pillsTaken).
+  const baseOf = (id: string) => ITEMS[id]?.baseId ?? id;
+  const toggle = (id: string) =>
+    setSelected(active.includes(id) ? active.filter((x) => x !== id) : [...active.filter((x) => baseOf(x) !== baseOf(id)), id]);
   const trib = next.tribulation;
   const estimate = trib ? estimateTribulation(game, next.index) : null;
   const needs = trib ? tribulationNeeds(game, next.index) : null;
@@ -576,6 +580,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
       {pills.length > 0 && (
         <fieldset className="col stack-1 breakthrough-pills">
           <legend className="muted">Pills to consume during the attempt</legend>
+          <span className="faint text-xs">One grade of each pill helps a try; the finest you tick is the one taken.</span>
           {pills.map((id) => (
             <label key={id} className="row" style={{ cursor: 'pointer' }}>
               <input type="checkbox" checked={active.includes(id)} onChange={() => toggle(id)} />
@@ -726,6 +731,14 @@ function TribulationOutlook({
       {/* What the storm wants, in one sentence: the later tribulations are passed by stacking
           resistance, and nothing used to say how much (docs/SPEC.md, "Tribulations with odds"). Out
           of the fold, because it is the advice. */}
+      {/* A wicked name makes heaven angrier and the heart demon hungrier, and a demonic player at 4%
+          could not see why (2026-11-16): said out of the fold, with the two numbers. */}
+      {s.player.karma < 0 && (
+        <div className="warning-text text-sm">
+          Your karma ({Math.round(s.player.karma)}) makes this storm {pct(karmaTribulationMult(s.player.karma) - 1)} fiercer
+          {trib.heartDemon ? ` and the heart demon ${Math.round(karmaHeartDemonBonus(s.player.karma))} hungrier` : ''}. Good deeds bring karma back toward nothing.
+        </div>
+      )}
       {needs && needs.resistForSure === 0 && estimate.lightning >= 0.9 && (
         <div className="jade text-sm">Your preparation should carry you through almost any storm heaven sends.</div>
       )}

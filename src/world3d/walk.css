@@ -654,14 +654,35 @@
   .walk-touch-arts {
     left: calc(12px + env(safe-area-inset-left));
     right: calc(12px + env(safe-area-inset-right));
-    bottom: calc(188px + env(safe-area-inset-bottom));
+    /* The buttons stand three rows high (Ride and Jump, Roll and Strike, Burst): the arts go above
+       the top row, not across it, where Ride and Jump lay over them. */
+    bottom: calc(254px + env(safe-area-inset-bottom));
     flex-direction: row;
     justify-content: center;
     gap: 6px;
   }
   .walk-touch-art { flex: 1 1 0; min-width: 0; max-width: 96px; width: auto; }
-  .walk-mode:has(.walk-touch-arts) .walk-by { bottom: calc(238px + env(safe-area-inset-bottom)); }
+  .walk-mode:has(.walk-touch-arts) .walk-by { bottom: calc(304px + env(safe-area-inset-bottom)); }
   .walk-mode:has(.walk-touch-arts) .walk-door,
-  .walk-mode:has(.walk-touch-arts) .walk-gathering { bottom: calc(266px + env(safe-area-inset-bottom)); }
-  .walk-mode:has(.walk-touch-arts) .walk-toast { bottom: calc(316px + env(safe-area-inset-bottom)); }
+  .walk-mode:has(.walk-touch-arts) .walk-gathering { bottom: calc(332px + env(safe-area-inset-bottom)); }
+  .walk-mode:has(.walk-touch-arts) .walk-toast { bottom: calc(382px + env(safe-area-inset-bottom)); }
+  /* A storm or a raid on a phone: under the whole header (its controls, the bars and the corner map),
+     not across them, full width and in the smaller type; what is in reach goes under it. */
+  .walk-mode:has(.walk-touch) .walk-storm {
+    top: calc(166px + var(--clear-top));
+    left: calc(12px + env(safe-area-inset-left));
+    right: calc(12px + env(safe-area-inset-right));
+    transform: none;
+    max-width: none;
+    padding: 6px 10px;
+    font-size: var(--text-sm);
+  }
+  .walk-mode:has(.walk-touch):has(.walk-storm) .walk-target { top: calc(296px + var(--clear-top)); }
 }
+
+/* A room on a phone (RoomMode.tsx, InteriorMode.tsx): the stick bottom left, so the note on walking
+   and the card of whoever you talk to sit above it, and the keys, meaningless to a thumb, go. */
+.walk-mode:has(.room-touch) .walk-help > span:first-child { display: none; }
+.walk-mode:has(.room-touch) .walk-help:not(:has(> span + span)) { display: none; }
+.walk-mode:has(.room-touch) .walk-help,
+.walk-mode:has(.room-touch) .room-card { bottom: calc(186px + env(safe-area-inset-bottom)); }

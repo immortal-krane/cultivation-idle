@@ -67,18 +67,22 @@ export function powerCeiling(realm: number): number {
 
 /**
  * The base of the wealth ceiling. It was 2e8 (migration 016), and real players passed it: a first-life
- * Golden Immortal held 271 quadrillion against 947 trillion, and the board showed them stuck there
- * (Aaru, Mostnongenericname, 2026-11-14). Ten thousand times higher since migration 018.
+ * Golden Immortal held 271 quadrillion against 947 trillion (Aaru, Mostnongenericname, 2026-11-14).
+ * Migration 018 made it 2e12 * 3.6^realm, and by the Immortal realms that pinned the board again: two
+ * Immortal Kings both showed 122.7 quintillion, one of them holding 1.5 sextillion (2026-11-15). Since
+ * migration 023 it is 2e16 and grows WEALTH_CEILING_GROWTH a realm, as a monster's purse does.
  */
-export const WEALTH_CEILING_BASE = 2e12;
+export const WEALTH_CEILING_BASE = 2e16;
+/** How much the ceiling grows from one realm to the next: about what a monster's purse grows (data/combat.ts). */
+export const WEALTH_CEILING_GROWTH = 4.7;
 
 /**
  * The most spirit stones a cultivator of this realm can show on the board. The database refuses more
- * (supabase/migrations/018_ranking_wealth_room.sql, 2e12 * 3.6^realm); this stays a hair under it, so
- * rounding can never make the game send a number it would refuse.
+ * (supabase/migrations/023_ranking_wealth_keeps_up.sql, 2e16 * 4.7^realm); this stays a hair under it,
+ * so rounding can never make the game send a number it would refuse.
  */
 export function wealthCeiling(realm: number): number {
-  return Math.floor(WEALTH_CEILING_BASE * Math.pow(3.6, Math.max(0, realm)) * 0.999);
+  return Math.floor(WEALTH_CEILING_BASE * Math.pow(WEALTH_CEILING_GROWTH, Math.max(0, realm)) * 0.999);
 }
 
 /** The ceiling as the migration writes it: three figures and a power of ten, "1.23e21". */

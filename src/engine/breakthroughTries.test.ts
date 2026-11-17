@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { REALMS } from '../data/realms';
-import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, breakthroughChance, failedTries, foundationGradeFor, gradeOutlook } from './systems/cultivation';
+import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, breakthroughChance, failedTries, foundationGradeFor, gradeOutlook, pillsTaken } from './systems/cultivation';
+import { ITEMS } from '../data/items';
 import { luckyMedian, luckyRoll } from './systems/luck';
 import { FOUNDATION_GRADES } from '../data/realms';
 
@@ -111,5 +112,22 @@ describe('the grade a breakthrough would give (DavidWWolf)', () => {
       expect(at(got)).toBeGreaterThanOrEqual(at(o.worst));
       expect(at(got)).toBeLessThanOrEqual(at(o.best));
     }
+  });
+});
+
+describe('one grade of each pill (2026-11-16)', () => {
+  it('counts and spends only the finest grade of a pill, and different pills still add up', () => {
+    const g = game();
+    const pills = Object.values(ITEMS).filter((i) => i.pill?.breakthroughBonus && i.pill.breakthroughRealm === undefined && !i.baseId);
+    const [a, b] = pills;
+    const high = `${a.id}_high`;
+    const peak = `${a.id}_peak`;
+    for (const id of [a.id, high, peak, b.id]) g.state.bank[id] = 3;
+    const parts = breakthroughChance(g, [a.id, high, peak, b.id]).parts.map((p) => p.label);
+    expect(parts).toContain(ITEMS[peak].name);
+    expect(parts).toContain(b.name);
+    expect(parts).not.toContain(ITEMS[high].name);
+    expect(parts).not.toContain(a.name);
+    expect(pillsTaken(g.state, [high, peak, a.id])).toEqual([peak]);
   });
 });

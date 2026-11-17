@@ -174,7 +174,9 @@ export function duelBlocker(state: GameState, rivalId: string, stake: StakeKind,
   const r = RIVAL_BY_ID[rivalId];
   const rec = state.rivals[rivalId];
   if (!r || !rec) return 'No such cultivator.';
-  if (state.action) return 'Finish what you are doing first.';
+  // A challenge cut against you is answered where you stand: it is over in a moment, and blocking it
+  // while you meditated spent the challenge and gave nothing (2026-11-16).
+  if (state.action && !answering) return 'Finish what you are doing first.';
   const today = dayIndex(state);
   if (rec.brokenUntilDay > today) return `${r.name} is still mending, and will not fight anyone for ${rec.brokenUntilDay - today} more days.`;
   if (!answering) {
@@ -563,8 +565,16 @@ export function answerChallenge(ctx: GameContext, accept: boolean): DuelOutcome 
     return 'You do not answer. They take your place on the stele by default, and the story goes round.';
   }
 
-  s.stele.answered++;
   // Answering is never blocked by the ten days you would wait to challenge them yourself.
   const stake = pending.stake === 'stones' && duelBlocker(s, pending.rivalId, 'stones', true) ? 'nothing' : pending.stake;
+  const blocked = duelBlocker(s, pending.rivalId, stake, true);
+  if (blocked) {
+    // Never spent for nothing: say why there is no bout, and the challenge lapses with no harm done.
+    const text = `The challenge lapses: ${blocked}`;
+    ctx.log(`📜 ${text}`, 'info');
+    ctx.invalidate();
+    return text;
+  }
+  s.stele.answered++;
   return challenge(ctx, pending.rivalId, stake, true);
 }

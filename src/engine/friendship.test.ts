@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { TECHNIQUE_LIST } from '../data/combat';
 import { COMPANIONS } from '../data/companions';
 import { CLOSE_FRIEND_AFFINITY, FRIEND_AFFINITY, FRIEND_GIFT, MAX_FRIEND_BONUSES, TRADE_EVERY_DAYS } from '../data/friendship';
+import { ITEMS } from '../data/items';
+import { MANUALS } from '../data/manuals';
 import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { collectSources } from './modifiers';
@@ -77,6 +80,28 @@ describe('friendship', () => {
     expect(tradeBlocker(game.state, wanderer.id)).toMatch(/will trade again/);
     game.state.time.worldSec += TRADE_EVERY_DAYS * DAY_REAL_SEC;
     expect(tradeBlocker(game.state, wanderer.id)).toBeNull();
+  });
+
+  it('never hands over a scroll or a manual for a realm far above you (2026-11-16)', () => {
+    // An Earth Immortal was given Primordial Giant's Body, a realm-25 scroll, and sold it for a
+    // hundred trillion stones: once the low scrolls of a path are learned, the cheapest one left was
+    // far out of reach. Learn every scroll at or below the next realm and the friend gives a Dao seed.
+    const game = newGame();
+    game.state.player.realm = 9;
+    for (const c of COMPANIONS) {
+      befriend(game, c.id, CLOSE_FRIEND_AFFINITY);
+      if (game.state.rivals[c.id]) game.state.rivals[c.id].relation = 100;
+      for (let i = 0; i < 400; i++) {
+        const offer = tradeOffer(game.state, c.id);
+        if (!offer) break;
+        const item = ITEMS[offer.gives.itemId];
+        const realm = item.teaches?.kind === 'technique' ? TECHNIQUE_LIST.find((t) => t.id === item.teaches!.id)?.realm : item.teaches?.kind === 'manual' ? MANUALS[item.teaches.id]?.realm : undefined;
+        expect(realm ?? 0, `${c.name} offers ${item.name}`).toBeLessThanOrEqual(10);
+        if (!item.teaches) break;
+        // Held, so the next offer is the next one along.
+        game.state.bank[item.id] = 1;
+      }
+    }
   });
 
   it('a stranger does not trade', () => {

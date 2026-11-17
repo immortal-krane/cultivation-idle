@@ -60,6 +60,35 @@ export function friendModifierSources(state: GameState): { source: string; modif
 
 const dayNow = (state: GameState) => state.time.worldSec / DAY_REAL_SEC;
 
+/**
+ * What a friend could hand over, by path (scrolls) and by element (manuals), cheapest first, each with
+ * the realm it belongs to. Worked out once: finding them anew meant every item against every one of a
+ * thousand arts, for each friend on the page, on every tick, and the Dao Companion page crawled.
+ */
+let shelves: Map<string, { id: string; realm: number }[]> | null = null;
+function shelf(key: string): { id: string; realm: number }[] {
+  if (!shelves) {
+    shelves = new Map();
+    const techniques = new Map(TECHNIQUE_LIST.map((t) => [t.id, t]));
+    const put = (k: string, id: string, realm: number) => {
+      const list = shelves!.get(k) ?? [];
+      list.push({ id, realm });
+      shelves!.set(k, list);
+    };
+    const items = Object.values(ITEMS).sort((a, b) => a.sellPrice - b.sellPrice);
+    for (const i of items) {
+      if (i.teaches?.kind === 'technique') {
+        const t = techniques.get(i.teaches.id);
+        if (t) put(`path:${t.path}`, i.id, t.realm ?? 0);
+      } else if (i.teaches?.kind === 'manual') {
+        const m = MANUALS[i.teaches.id];
+        if (m?.element) put(`element:${m.element}`, i.id, m.realm ?? 0);
+      }
+    }
+  }
+  return shelves.get(key) ?? [];
+}
+
 export interface TradeOffer {
   /** What they ask for: something they treasure. */
   wants: string;
@@ -70,7 +99,8 @@ export interface TradeOffer {
 /**
  * What a friend offers this week. They ask for one thing they treasure, the cheapest you hold if you
  * hold any, and give back what their path has to teach you: a scroll of their path you have not
- * learned, a manual of their element you do not know, or failing those a seed of their Dao. Worked
+ * learned, a manual of their element you do not know (either for your realm or the next at most), or
+ * failing those a seed of their Dao. Worked
  * out from what you know and hold rather than rolled, so the offer does not change on a reload.
  */
 export function tradeOffer(state: GameState, id: string): TradeOffer | null {
@@ -83,18 +113,16 @@ export function tradeOffer(state: GameState, id: string): TradeOffer | null {
   if (!loves.length) return null;
   const wants = loves.find((l) => itemCount(state, l) > 0) ?? loves[0];
   const fresh = (itemId: string) => !alreadyKnows(state, itemId) && itemCount(state, itemId) <= 0;
+  // Only what you could use soon: your realm's or the next. Past those, the cheapest scroll left of a
+  // path was one for a realm far above you, worth more than your whole purse to sell (an Earth
+  // Immortal was handed a hundred trillion stones' worth of Primordial Giant's Body every week).
+  const within = (realm: number | undefined) => (realm ?? 0) <= state.player.realm + 1;
 
-  const scroll = Object.values(ITEMS)
-    .filter((i) => i.teaches?.kind === 'technique' && TECHNIQUE_LIST.find((t) => t.id === i.teaches!.id)?.path === def.path)
-    .sort((a, b) => a.sellPrice - b.sellPrice)
-    .find((i) => fresh(i.id));
+  const scroll = shelf(`path:${def.path}`).find((i) => within(i.realm) && fresh(i.id));
   if (scroll) return { wants, gives: { itemId: scroll.id, qty: 1 } };
 
   if (def.element) {
-    const manual = Object.values(ITEMS)
-      .filter((i) => i.teaches?.kind === 'manual' && MANUALS[i.teaches.id]?.element === def.element)
-      .sort((a, b) => a.sellPrice - b.sellPrice)
-      .find((i) => fresh(i.id));
+    const manual = shelf(`element:${def.element}`).find((i) => within(i.realm) && fresh(i.id));
     if (manual) return { wants, gives: { itemId: manual.id, qty: 1 } };
   }
 

@@ -56,14 +56,16 @@ export const puppetItemId = (id: string) => `puppet_${id}`;
 
 /**
  * A puppet at a better grade (Stage 15): its bonuses and its share of your attack larger by the
- * grade's share, and a worker quicker by it, up to your own pace and never past it.
+ * grade's share, and a worker quicker by it. It was held to your own pace, so a Masterwork and a
+ * Heaven-Made Spirit Jade worker both ran at it and the grade meant nothing (2026-11-16): a better
+ * grade now works past your hands by its share, as every other graded thing is stronger by it.
  */
 function gradedPuppet(p: PuppetDef, g: GradeDef): PuppetDef {
   const m = g.mult;
   return {
     ...p,
     name: `${g.name} ${p.name}`,
-    speed: p.speed === undefined ? undefined : Math.min(1, Math.round(p.speed * m * 1000) / 1000),
+    speed: p.speed === undefined ? undefined : Math.round(p.speed * m * 1000) / 1000,
     modifiers: p.modifiers?.map((x) => ({ key: x.key, value: Math.round(x.value * m * 1000) / 1000 })),
     combatPower: p.combatPower === undefined ? undefined : Math.round(p.combatPower * m * 1000) / 1000,
   };

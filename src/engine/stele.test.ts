@@ -56,3 +56,45 @@ describe('the slab', () => {
     expect(order.indexOf(byPower[byPower.length - 1])).toBeLessThan(order.indexOf('you'));
   });
 });
+
+describe('a challenge cut against you (2026-11-16)', () => {
+  // A player answered a stone challenge while meditating: the counter went up and nothing else, no
+  // bout, no stones and nothing in the log, because a duel is refused while you are busy.
+  const pendingStones = (g: Game) => {
+    const s = g.state;
+    const rivalId = s.stele.order?.find((id) => id !== 'you') ?? RIVALS[0].id;
+    g.answerSteleChallenge(false); // clear any left from setup
+    s.rivals[rivalId].brokenUntilDay = -1;
+    s.rivals[rivalId].purse = 1e15;
+    s.spiritStones = 1e15;
+    s.stele.pending = { rivalId, stake: 'stones', atDay: 0 };
+    return rivalId;
+  };
+
+  it('is fought while you meditate, and the stones change hands', () => {
+    const g = game();
+    g.state.stele.order = ['you', ...RIVALS.map((r) => r.id)];
+    pendingStones(g);
+    g.state.action = { type: 'meditate' } as typeof g.state.action;
+    const before = g.state.spiritStones;
+    const answered = g.state.stele.answered;
+    const r = g.answerSteleChallenge(true);
+    expect(r && typeof r !== 'string').toBe(true);
+    expect(g.state.spiritStones).not.toBe(before);
+    expect(g.state.stele.answered).toBe(answered + 1);
+    expect(g.state.log.some((l) => /defeat/.test(l.text))).toBe(true);
+  });
+
+  it('when no bout can be fought, says why and is not counted as answered', () => {
+    const g = game();
+    g.state.stele.order = ['you', ...RIVALS.map((r) => r.id)];
+    const rivalId = pendingStones(g);
+    g.state.rivals[rivalId].brokenUntilDay = 1e9;
+    const answered = g.state.stele.answered;
+    const r = g.answerSteleChallenge(true);
+    expect(typeof r).toBe('string');
+    expect(r).toMatch(/lapses/);
+    expect(g.state.stele.answered).toBe(answered);
+    expect(g.state.stele.pending).toBeNull();
+  });
+});

@@ -9,6 +9,7 @@ import type { Npc } from './people';
 import type { Resident } from './residents';
 import { RoomScene, type RoomColours } from './RoomMode';
 import { useRoomKeys } from './roomKeys';
+import { isCoarsePointer, RoomTouch } from './TouchControls';
 import './walk.css';
 
 /**
@@ -52,6 +53,7 @@ export default function InteriorMode({ venue, title, town, keeper, folk, colours
   const stage = useRef<HTMLDivElement>(null);
   const held = useRef<Held>({ forward: 0, right: 0, sprint: false, jump: false });
   const [talking, setTalking] = useState<string | null>(null);
+  const [touch] = useState(isCoarsePointer);
   const room = INTERIORS[venue];
   const residents = useMemo<Resident[]>(
     () => [
@@ -111,6 +113,7 @@ export default function InteriorMode({ venue, title, town, keeper, folk, colours
           Leave <kbd>Esc</kbd>
         </button>
       </header>
+      {touch && <RoomTouch held={held} />}
       {who ? (
         <TownsfolkCard key={who.key} who={who} serve={who.key === 'keeper' ? (serveLabel ?? SERVE[venue]) : null} onServe={onServe} onClose={() => setTalking(null)} />
       ) : (

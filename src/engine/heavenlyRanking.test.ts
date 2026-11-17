@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../data/achievements';
-import { powerCeiling, WEALTH_CEILING_BASE, wealthCeiling } from '../data/heavenlyRanking';
+import { powerCeiling, WEALTH_CEILING_BASE, WEALTH_CEILING_GROWTH, wealthCeiling } from '../data/heavenlyRanking';
+import { MONSTERS } from '../data/combat';
 import { RACES } from '../data/races';
 import { REALMS } from '../data/realms';
 import { gearUp } from './balance/sim';
@@ -159,12 +160,13 @@ describe('the list of who looks wrong', () => {
 
 describe('the ceiling on wealth', () => {
   it('stays under what the database allows, at every realm', () => {
-    for (let realm = 0; realm < REALMS.length; realm++) expect(wealthCeiling(realm)).toBeLessThan(WEALTH_CEILING_BASE * Math.pow(3.6, realm));
+    for (let realm = 0; realm < REALMS.length; realm++) expect(wealthCeiling(realm)).toBeLessThan(WEALTH_CEILING_BASE * Math.pow(WEALTH_CEILING_GROWTH, realm));
   });
 
   it('is the number the newest migration writes', () => {
-    const sql = readFileSync('supabase/migrations/018_ranking_wealth_room.sql', 'utf8');
-    expect(sql).toContain(`check (wealth <= ${WEALTH_CEILING_BASE} * power(3.6::numeric, realm::numeric))`);
+    const sql = readFileSync('supabase/migrations/023_ranking_wealth_keeps_up.sql', 'utf8');
+    expect(sql).toContain(`check (wealth <= ${WEALTH_CEILING_BASE} * power(${WEALTH_CEILING_GROWTH}::numeric, realm::numeric))`);
+    expect(sql).toContain(`0.9 * ${WEALTH_CEILING_BASE} * power(${WEALTH_CEILING_GROWTH}::numeric, c.realm::numeric)`);
   });
 
   it('holds what real players hold (2026-11-14)', () => {
@@ -177,5 +179,20 @@ describe('the ceiling on wealth', () => {
     expect(wealthCeiling(28)).toBeGreaterThan(56.6e18 * 100);
     expect(wealthCeiling(36)).toBeGreaterThan(7.3e24 * 100);
     expect(wealthCeiling(8)).toBeLessThan(1e200);
+  });
+
+  it('does not pin the Immortal realms at one number (2026-11-15)', () => {
+    // An Immortal King (realm 14) with 1.5 sextillion showed 122.7 quintillion, as did another; a
+    // Heaven Immortal and a Golden Immortal sat on their ceilings too.
+    expect(wealthCeiling(14)).toBeGreaterThan(1.5e21 * 1000);
+    expect(wealthCeiling(10)).toBeGreaterThan(730.5e15 * 1000);
+    expect(wealthCeiling(12)).toBeGreaterThan(9.5e18 * 1000);
+  });
+
+  it('grows at least as fast as a monster purse, realm to realm', () => {
+    const purse: number[] = [];
+    for (const m of Object.values(MONSTERS)) purse[m.realm] = Math.max(purse[m.realm] ?? 0, m.spiritStones[1]);
+    // Each realm's ceiling stays at least a hundred million of its richest monster's purses.
+    purse.forEach((p, r) => p && expect(wealthCeiling(r) / p, `realm ${r}`).toBeGreaterThan(1e8));
   });
 });

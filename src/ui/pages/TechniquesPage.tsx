@@ -480,7 +480,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
           )}
           {beltable &&
             (onBelt ? (
-              <span className="muted text-xs">On your belt</span>
+              <span className="jade text-xs">On your belt</span>
             ) : (
               <button className="small" disabled={beltFull} onClick={() => game.beltTechnique(t.id)}>
                 {beltFull ? 'Belt is full' : 'Belt it'}

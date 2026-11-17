@@ -1,6 +1,80 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type RefObject } from 'react';
+import type { Held } from './controller';
 import { STICK, stickToHeld } from './touch';
 import type { Walker } from './walker';
+
+/** Whether the screen is worked with a finger rather than a mouse (M19.8). */
+export function isCoarsePointer(): boolean {
+  try {
+    return window.matchMedia('(pointer: coarse)').matches;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The thumbstick on its own: a push sets which way to walk, a release stops. The walk passes it the
+ * walker; the abode's rooms and a town's buildings (RoomMode.tsx, InteriorMode.tsx) their `held`.
+ */
+export function MoveStick({ onHold }: { onHold: (h: Held) => void }) {
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+  const held = useRef<number | null>(null);
+  const centre = useRef({ x: 0, y: 0 });
+
+  const push = (clientX: number, clientY: number) => {
+    let dx = clientX - centre.current.x;
+    let dy = clientY - centre.current.y;
+    const d = Math.hypot(dx, dy);
+    if (d > STICK) {
+      dx = (dx / d) * STICK;
+      dy = (dy / d) * STICK;
+    }
+    setKnob({ x: dx, y: dy });
+    onHold({ ...stickToHeld(clientX - centre.current.x, clientY - centre.current.y), jump: false });
+  };
+  const release = () => {
+    held.current = null;
+    setKnob({ x: 0, y: 0 });
+    onHold({ forward: 0, right: 0, sprint: false, jump: false });
+  };
+
+  return (
+    <div
+      className="walk-stick"
+      role="application"
+      aria-label="Walk: push the stick the way to go, all the way to run"
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        const r = e.currentTarget.getBoundingClientRect();
+        centre.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        held.current = e.pointerId;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        push(e.clientX, e.clientY);
+      }}
+      onPointerMove={(e) => {
+        if (held.current !== e.pointerId) return;
+        e.stopPropagation();
+        push(e.clientX, e.clientY);
+      }}
+      onPointerUp={(e) => {
+        if (held.current === e.pointerId) release();
+      }}
+      onPointerCancel={release}
+    >
+      <span className="walk-stick-knob" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
+    </div>
+  );
+}
+
+/** Walking about a room on a phone: the stick alone, into the room's `held` (no jumping or fighting indoors). */
+export function RoomTouch({ held, hidden }: { held: RefObject<Held>; hidden?: boolean }) {
+  if (hidden) return null;
+  return (
+    <div className="walk-hud walk-touch room-touch">
+      <MoveStick onHold={(h) => (held.current = h)} />
+    </div>
+  );
+}
 
 /**
  * Walking with a finger (docs/SPEC.md (M19), M19.8). A thumbstick at the bottom left walks the figure
@@ -27,27 +101,6 @@ export function TouchControls({ walker, busy, onStrike, burstCost, riding, onRid
   riding: boolean | null;
   onRide: () => void;
 }) {
-  const [knob, setKnob] = useState({ x: 0, y: 0 });
-  const held = useRef<number | null>(null);
-  const centre = useRef({ x: 0, y: 0 });
-
-  const push = (clientX: number, clientY: number) => {
-    let dx = clientX - centre.current.x;
-    let dy = clientY - centre.current.y;
-    const d = Math.hypot(dx, dy);
-    if (d > STICK) {
-      dx = (dx / d) * STICK;
-      dy = (dy / d) * STICK;
-    }
-    setKnob({ x: dx, y: dy });
-    walker.hold({ ...stickToHeld(clientX - centre.current.x, clientY - centre.current.y), jump: false });
-  };
-  const release = () => {
-    held.current = null;
-    setKnob({ x: 0, y: 0 });
-    walker.hold({ forward: 0, right: 0, sprint: false, jump: false });
-  };
-
   const jump = () => {
     walker.hold({ ...walker.held, jump: true });
     window.setTimeout(() => walker.hold({ ...walker.held, jump: false }), 150);
@@ -56,30 +109,7 @@ export function TouchControls({ walker, busy, onStrike, burstCost, riding, onRid
   if (busy) return null;
   return (
     <div className="walk-hud walk-touch">
-      <div
-        className="walk-stick"
-        role="application"
-        aria-label="Walk: push the stick the way to go, all the way to run"
-        onPointerDown={(e) => {
-          e.stopPropagation();
-          const r = e.currentTarget.getBoundingClientRect();
-          centre.current = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-          held.current = e.pointerId;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          push(e.clientX, e.clientY);
-        }}
-        onPointerMove={(e) => {
-          if (held.current !== e.pointerId) return;
-          e.stopPropagation();
-          push(e.clientX, e.clientY);
-        }}
-        onPointerUp={(e) => {
-          if (held.current === e.pointerId) release();
-        }}
-        onPointerCancel={release}
-      >
-        <span className="walk-stick-knob" style={{ transform: `translate(${knob.x}px, ${knob.y}px)` }} />
-      </div>
+      <MoveStick onHold={(h) => walker.hold(h)} />
       {arts.some((a) => a) && (
         <div className="walk-touch-arts">
           {arts.map((a, i) =>
