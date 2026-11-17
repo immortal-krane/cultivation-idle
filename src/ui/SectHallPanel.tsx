@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { realmTitle } from '../data/realms';
 import { hallLevel } from '../data/sectHalls';
-import { disbandHall, foundHall, HALL_MOTTO_MAX, HALL_NAME_MAX, hallCode, HallsClosed, hallStanding, joinHall, leaveHall, myHall, openHalls, removeMember, updateHall, type HallStanding, type MyHall, type OpenHall } from '../platform/sectHalls';
+import { disbandHall, foundHall, HALL_MOTTO_MAX, HALL_NAME_MAX, hallCode, HallsClosed, hallStanding, joinHall, hallWork, leaveHall, myHall, openHalls, removeMember, updateHall, type HallStanding, type HallWork, type MyHall, type OpenHall } from '../platform/sectHalls';
 import { HallStandingView } from './HallStanding';
+import { HallWorkView } from './HallWork';
 import { useSession } from './auth/useSession';
 import { ConfirmButton } from './components';
 import { useGame } from './useGame';
@@ -22,6 +23,7 @@ export function SectHallPanel() {
   const [hall, setHall] = useState<MyHall | null | undefined>(undefined);
   const [open, setOpen] = useState<OpenHall[] | null>(null);
   const [standing, setStanding] = useState<HallStanding | null>(null);
+  const [work, setWork] = useState<HallWork | null>(null);
   const [closed, setClosed] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -35,7 +37,9 @@ export function SectHallPanel() {
       .then(async (mine) => {
         const list = mine ? null : await openHalls();
         const stood = mine ? await hallStanding() : null;
+        const doing = mine ? await hallWork() : null;
         if (!live) return;
+        setWork(doing);
         setHall(mine);
         setOpen(list);
         setStanding(stood);
@@ -84,7 +88,7 @@ export function SectHallPanel() {
       {hall === undefined ? (
         <span className="muted text-sm">Reading the halls…</span>
       ) : hall ? (
-        <HallView hall={hall} standing={standing} busy={busy} act={act} />
+        <HallView hall={hall} standing={standing} work={work} busy={busy} act={act} />
       ) : (
         <NoHall open={open} busy={busy} act={act} name={name} realm={realm} />
       )}
@@ -166,7 +170,7 @@ function NoHall({ open, busy, act, name, realm }: { open: OpenHall[] | null; bus
   );
 }
 
-function HallView({ hall, standing, busy, act }: { hall: MyHall; standing: HallStanding | null; busy: boolean; act: Act }) {
+function HallView({ hall, standing, work, busy, act }: { hall: MyHall; standing: HallStanding | null; work: HallWork | null; busy: boolean; act: Act }) {
   const [code, setCode] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [hallName, setHallName] = useState(hall.name);
@@ -182,6 +186,7 @@ function HallView({ hall, standing, busy, act }: { hall: MyHall; standing: HallS
       </div>
 
       {standing && <HallStandingView standing={standing} founder={hall.mine} busy={busy} act={act} />}
+      {work && <HallWorkView work={work} busy={busy} act={act} />}
 
       {hall.mine && (
         <div className="col" style={{ gap: 6 }}>

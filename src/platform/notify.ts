@@ -4,10 +4,9 @@ import { getSettings } from './settings';
  * Notifications, for the moments the game needs you back: your base is ready to break through, a
  * seclusion has ended, you were driven out of a fight.
  *
- * Only while the game is open - in a background tab, or as the installed app. A web page cannot
- * wake itself once it is closed; that would take a push server, which this game does not have, and
- * the setting says so plainly rather than promising what it cannot do. And only while the game is
- * out of sight: a notification about something already on your screen is noise.
+ * Only while the game is open - in a background tab, or as the installed app. A closed game is
+ * reached by push reminders instead (platform/push.ts, roadmap stage 44), which the server sends. And
+ * only while the game is out of sight: a notification about something already on your screen is noise.
  */
 
 export function notificationsSupported(): boolean {

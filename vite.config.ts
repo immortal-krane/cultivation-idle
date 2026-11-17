@@ -52,6 +52,8 @@ export default defineConfig(({ mode }) => {
       // The wiki is its own pages (wiki/, written by `npm run wiki`). Handed the game instead, a
       // returning player would never see them.
       navigateFallbackDenylist: [/^\/wiki(\/|$)/],
+      // Reminders when the game is closed (roadmap stage 44, release 4): the push and click handlers.
+      importScripts: ['push-sw.js'],
       runtimeCaching: [
         {
           urlPattern: ({ url }) => /\/assets\/WalkMode-/.test(url.pathname),

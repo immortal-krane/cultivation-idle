@@ -109,6 +109,11 @@ import { answerRiddle, keepRite, rowRace, tickFestivals } from './systems/festiv
 import { belowBlocker } from './systems/worldBelow';
 import { challengeCultivator, setRanked, type RankingEntry } from './systems/heavenlyRanking';
 import { giftSent, receiveGift } from './systems/gifts';
+import { payReceipt, type Receipt } from './systems/receipts';
+import { handIn, roleStrength } from './systems/sectWork';
+import { strikeCalamity, type CalamityStrike } from './systems/heavenBoss';
+import type { CalamityForm } from '../data/heavenBoss';
+import type { ExpeditionRole } from '../data/sectWork';
 import { beginEpoch, chooseShape, remakeShape, tickUniverse } from './systems/universe';
 import type { UniverseKey } from '../data/universe';
 import { claimTerritory, collectLandTribute, cutThread, defendTerritory, dissolveLaw, enterRift, fuseLaw, giveLecture, growCaveHeaven, issueEdict, recruitGuard, sendOnCampaign, setAvatar, strengthenThread, tickAvatar, welcomeBack, writeArt, type Edict } from './systems/immortal';
@@ -2464,6 +2469,39 @@ export class Game implements GameContext {
     this.commit();
     this.save();
     return said;
+  }
+
+  /**
+   * Server receipts paid into this save, each once (systems/receipts.ts), and the save written: what
+   * each said, and whether the save was written, so the caller settles them only then.
+   */
+  payReceipts(receipts: Receipt[]): { said: string[]; saved: boolean } {
+    const now = Date.now();
+    const said = receipts.map((r) => payReceipt(this, r, now)).filter((x): x is string => x !== null);
+    this.commit();
+    return { said, saved: this.saveNow() };
+  }
+
+  /** A strike on Heaven's Calamity, fought here (systems/heavenBoss.ts); the server counts its points. */
+  strikeCalamity(form: CalamityForm): CalamityStrike | null {
+    const r = strikeCalamity(this, form);
+    if (r) {
+      this.commit();
+      this.save();
+    }
+    return r;
+  }
+
+  /** What this cultivator brings to a place in a sect expedition, 0 to 1 (systems/sectWork.ts). */
+  roleStrength(role: ExpeditionRole): number {
+    return roleStrength(this, role);
+  }
+
+  /** Pieces the server counted toward the sect hall's weekly order: out of storage, and saved. */
+  handInToOrder(itemId: string, qty: number): void {
+    handIn(this, itemId, qty);
+    this.commit();
+    this.save();
   }
 
   /** A gift sent to a friend, for the count. */

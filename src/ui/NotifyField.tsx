@@ -43,7 +43,7 @@ export function NotifyField() {
           Notify me when something needs me
           <div className="faint text-xs">
             When your base is ready to break through, a seclusion ends, or you are driven out of a fight. Only while the game is open (in a tab or as the app) and
-            you are looking at something else: a closed game cannot send anything.
+            you are looking at something else. For a closed game, see the reminders below.
           </div>
         </span>
         <input type="checkbox" checked={on} onChange={(e) => void toggle(e.target.checked)} />

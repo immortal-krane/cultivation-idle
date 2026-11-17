@@ -1,3 +1,4 @@
+import type { ReminderKind } from '../engine/systems/reminders';
 import { useSyncExternalStore } from 'react';
 import type { DetailLevel } from '../data/detail';
 import { isAccent, isTheme, type AccentId, type ThemeId } from '../data/themes';
@@ -44,6 +45,10 @@ export interface DeviceSettings {
   textSize: TextSize;
   /** Which notifications to send, when notifications are on (ui/useNotifyEvents.ts). */
   alerts: Partial<Record<AlertKind, boolean>>;
+  /** Reminders when the game is closed, sent as pushes to this device (platform/push.ts, roadmap stage 44). */
+  reminders: boolean;
+  /** Which reminders, when they are on: every kind unless switched off. */
+  reminderKinds: Partial<Record<ReminderKind, boolean>>;
   /** The sound each kind of Chronicle event makes, where the player chose one (ui/fx/GameFeedback.tsx). */
   sounds: Partial<Record<SoundCue, CueSound>>;
   /** On a wide screen, the Chronicle folded to a narrow strip beside the page (App.tsx, a review 2026-11-10). */
@@ -123,6 +128,9 @@ const DEFAULTS: DeviceSettings = {
   logFilter: 'all',
   textSize: 'normal',
   alerts: {},
+  // Off until asked for, as notifications are: the browser's permission must come from a click.
+  reminders: false,
+  reminderKinds: {},
   sounds: {},
   chronicleFolded: false,
   compactHeader: false,
@@ -156,6 +164,8 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   if (!TEXT_SIZES.includes(merged.textSize)) merged.textSize = DEFAULTS.textSize;
   if (!DUEL_PLAYBACKS.includes(merged.duelPlayback)) merged.duelPlayback = DEFAULTS.duelPlayback;
   if (!merged.alerts || typeof merged.alerts !== 'object') merged.alerts = {};
+  if (typeof merged.reminders !== 'boolean') merged.reminders = false;
+  if (!merged.reminderKinds || typeof merged.reminderKinds !== 'object') merged.reminderKinds = {};
   if (!Array.isArray(merged.navOrder) || merged.navOrder.some((x) => typeof x !== 'string')) merged.navOrder = [];
   if (!Array.isArray(merged.navFolded) || merged.navFolded.some((x) => typeof x !== 'string')) merged.navFolded = [];
   if (!merged.sounds || typeof merged.sounds !== 'object') merged.sounds = {};

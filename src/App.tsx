@@ -22,6 +22,7 @@ import { GoContext } from './ui/go';
 import { duelPower } from './engine/systems/power';
 import { playerDuelStats } from './engine/systems/rivals';
 import { GameFeedback } from './ui/fx/GameFeedback';
+import { useReminderSchedule } from './ui/useReminderSchedule';
 import { AchievementsPage } from './ui/pages/AchievementsPage';
 import { CodexPage } from './ui/pages/CodexPage';
 import { LegacyPage } from './ui/pages/LegacyPage';
@@ -138,6 +139,7 @@ const UniversePage = lazy(() => import('./ui/pages/UniversePage').then((m) => ({
 export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const game = useGame();
   useNotifyEvents();
+  useReminderSchedule();
   useCompactTopbar();
   const settings = useSettings();
   // The sidebar's groups being moved about (renderGroups): their up and down arrows showing.

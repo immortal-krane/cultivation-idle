@@ -14,6 +14,7 @@ import { currentRealm, entryRequirements, floorChoices, realmSchedule, sealBlock
 import { itemCount } from '../../engine/systems/inventory';
 import { festivalNow } from '../../engine/systems/festivals';
 import { FestivalsPanel } from '../FestivalsPanel';
+import { CalamityPanel } from '../CalamityPanel';
 import { attemptsLeft, currentWorldBoss, playerShare, rewardTier } from '../../engine/systems/worldBoss';
 import { Bar, PageTabs, RealClock } from '../components';
 import { InvasionPanel } from '../InvasionPanel';
@@ -24,8 +25,8 @@ import './overview.css';
 import { duration, fmt, fmtInt, pct, fmtBar } from '../format';
 import { useGame } from '../useGame';
 
-type EventTab = 'overview' | 'realms' | 'boss' | 'invasions' | 'festivals';
-const EVENT_TABS: EventTab[] = ['overview', 'realms', 'boss', 'invasions', 'festivals'];
+type EventTab = 'overview' | 'realms' | 'boss' | 'calamity' | 'invasions' | 'festivals';
+const EVENT_TABS: EventTab[] = ['overview', 'realms', 'boss', 'calamity', 'invasions', 'festivals'];
 
 /**
  * World events, a section of the Combat page (roadmap stage 38): secret realms, the world boss,
@@ -46,6 +47,7 @@ export function WorldEventsPanel({ opening }: { opening?: string } = {}) {
           ['overview', 'Overview'],
           ['realms', '🌀 Secret Realms'],
           ['boss', '🐉 World Boss'],
+          ['calamity', '⚡ Heaven’s Calamity'],
           ['invasions', '🏯 Invasions'],
           ['festivals', on ? `${on.def.icon} ${on.def.name}` : '🏮 Festivals'],
         ]}
@@ -55,6 +57,7 @@ export function WorldEventsPanel({ opening }: { opening?: string } = {}) {
       {tab === 'overview' && <EventsOverview onOpen={setTab} />}
       {tab === 'realms' && <SecretRealms />}
       {tab === 'boss' && <WorldBoss />}
+      {tab === 'calamity' && <CalamityPanel habit={(h) => <BossHabit habit={h} />} />}
       {tab === 'invasions' && <Invasions />}
       {tab === 'festivals' && <FestivalsPanel />}
     </div>

@@ -1,4 +1,5 @@
 import type { WarOutcome } from '../data/sectHalls';
+import type { ExpeditionPlace, ExpeditionRole, OrderKind } from '../data/sectWork';
 import { supabase } from './supabase';
 
 /**
@@ -59,6 +60,16 @@ const SAID: Record<string, string> = {
   'already claimed': 'You have already claimed that.',
   'no war this week': 'Your sect is not at war this week.',
   'already struck': 'You have struck once today already.',
+  'expedition under way': 'Your sect already has a party gathering or on the road.',
+  'no expedition': 'No party is gathering now.',
+  'already set out': 'The party has already set out.',
+  'already in the party': 'You already have a place in this party.',
+  'place taken': 'Someone took that place a moment ago.',
+  'not in the party': 'Only a member of the party can send it off.',
+  'party too small': 'A party needs at least two to set out.',
+  "not this week's order": 'The week has turned, and the order with it.',
+  'no pieces left today': 'You have handed in all you can today.',
+  'order not filled': 'The order is not filled yet.',
 };
 
 /** Whether the halls are not there yet: the owner has not run 013. */
@@ -128,3 +139,37 @@ export const enterHallWar = () => call<string>('enter_sect_war');
 export const strikeInHallWar = () => call<number>('strike_in_sect_war');
 /** Your share of last week's war: null when there was nothing to claim. */
 export const claimHallWar = () => call<WarOutcome | null>('claim_sect_war');
+
+// Expeditions and the weekly order (supabase/migrations/020_sect_expeditions_and_orders.sql).
+
+export interface PartyMember {
+  role: ExpeditionRole;
+  name: string;
+  strength: number;
+  me: boolean;
+}
+
+export interface HallWork {
+  /** The party gathering or out on the road; null when none is. */
+  expedition: { place: ExpeditionPlace; hours: number; set_out_at: string | null; returns_at: string | null; score: number | null; party: PartyMember[] } | null;
+  /** Returned expeditions you went on whose share you have not claimed. */
+  shares_waiting: number;
+  order: { kind: OrderKind; target: number; pieces: number; mine: number; today: number; to_claim: boolean };
+}
+
+/** The hall's expedition and order; null when the owner has not run 020 yet, or you are in no sect. */
+export async function hallWork(): Promise<HallWork | null> {
+  try {
+    return await call<HallWork | null>('sect_hall_work');
+  } catch (e) {
+    if (e instanceof HallsClosed) return null;
+    throw e;
+  }
+}
+/** Take a place in the gathering party, or with `place` start one there. */
+export const joinExpedition = (place: ExpeditionPlace | null, role: ExpeditionRole, strength: number, name: string) =>
+  call<void>('join_sect_expedition', { to_place: place, party_role: role, member_strength: strength, as_name: clip(name, 24) || 'A cultivator' });
+export const leaveExpedition = () => call<void>('leave_sect_expedition');
+export const setOutExpedition = () => call<void>('set_out_sect_expedition');
+/** Pieces counted toward the week's order: how many you have handed in today, back. */
+export const handInToOrder = (kind: OrderKind, pieces: number) => call<number>('hand_in_to_sect_order', { wanted_kind: kind, count_in: pieces });

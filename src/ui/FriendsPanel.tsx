@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { GIFT_KINDS, LETTER_LINES, type GiftKind } from '../data/gifts';
 import { giftContents, giftsLeftToday } from '../engine/systems/gifts';
 import { answerFriend, myFriendCode, myFriends, myGifts, openGift, removeFriend, requestFriend, sendGift, type Friend, type WaitingGift } from '../platform/friends';
+import { claimGift, collect, ReceiptsMissing } from '../platform/receipts';
 import { session } from '../platform/session';
 import { useSession } from './auth/useSession';
 import { ConfirmButton } from './components';
+import { OnlineHistory } from './OnlineHistory';
 import { ITEMS } from '../data/items';
 import { useGame } from './useGame';
 
@@ -138,6 +140,13 @@ export function FriendsPanel() {
                   disabled={busy || left <= 0}
                   onClick={() =>
                     void act(async () => {
+                      try {
+                        // A receipt first, so the gift cannot be lost between the server and the save.
+                        const r = await claimGift(g.id, me.slot);
+                        return r ? ((await collect(game, [r]))[0] ?? 'Already in your save.') : 'That one was opened already.';
+                      } catch (e) {
+                        if (!(e instanceof ReceiptsMissing)) throw e;
+                      }
                       const k = await openGift(g.id);
                       return k ? game.receiveGift(k, g.line, g.from_name) : 'That one was opened already.';
                     })
@@ -195,6 +204,8 @@ export function FriendsPanel() {
           ))
         )}
       </section>
+
+      <OnlineHistory />
     </div>
   );
 }

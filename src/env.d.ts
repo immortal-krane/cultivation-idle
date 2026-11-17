@@ -6,6 +6,8 @@ interface ImportMetaEnv {
   readonly VITE_SUPABASE_ANON_KEY?: string;
   /** The Supporter Pack's checkout page (platform/supporter.ts). Unset, the pack shows no buy button. */
   readonly VITE_SUPPORTER_CHECKOUT_URL?: string;
+  /** The VAPID public key for reminders when the game is closed (platform/push.ts). Unset, there are none. */
+  readonly VITE_PUSH_PUBLIC_KEY?: string;
 }
 
 interface ImportMeta {

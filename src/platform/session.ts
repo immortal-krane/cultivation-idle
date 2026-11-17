@@ -23,6 +23,7 @@ import {
 import type { AuthFailure } from './authErrors';
 import { cloudConfigured, supabase } from './supabase';
 import { clearSyncBase, readSyncBase, resolveOpening, sameStamp, writeSyncBase, type SyncBase } from './syncRules';
+import { collectWaiting } from './receipts';
 
 const UPDATE_MS = 100;
 export const AUTOSAVE_MS = 15_000;
@@ -591,6 +592,8 @@ export class SessionController {
     this.timers.push(setInterval(() => game.update(Date.now()), UPDATE_MS));
     this.timers.push(setInterval(() => game.save(), AUTOSAVE_MS));
     if (this.snap.mode === 'cloud') this.timers.push(setInterval(() => void this.pushIfDirty(), CLOUD_SYNC_MS));
+    // A gift or sect share claimed but never saved (the tab closed in between) arrives now (platform/receipts.ts).
+    if (this.snap.mode === 'cloud' && slot !== null) void collectWaiting(game, slot);
     // The running game, for the console in development and for the browser tests, which build in
     // 'a11y' mode (playwright.config.ts) and use it to stage moments that are too random to reach
     // by playing, such as a tribulation. Never in a build that is deployed.

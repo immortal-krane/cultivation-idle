@@ -1,5 +1,86 @@
 [
   {
+    "date": "2026-11-16",
+    "title": "Every page is calmer",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "One clear button",
+        "items": [
+          "Every panel now has one gold button: the thing you came to do. Fight on a beast, Challenge on a rival, Attempt at a Dao's bottleneck.",
+          "A button that is waiting on something stays plain until you can press it. Gold now means \"ready\": a mission to claim, a promotion you have earned, a trial you can face.",
+          "Choices with no right answer, like a story's last chapter or a moment behind the seclusion door, are no longer gold."
+        ]
+      },
+      {
+        "heading": "Less to read at once",
+        "items": [
+          "Long explanations fold behind a line you can open, or show from Standard detail up. Nothing was removed.",
+          "Colour is kept for what matters: ready, met or dangerous. Ordinary numbers and labels are plain."
+        ]
+      },
+      {
+        "heading": "Combat",
+        "items": [
+          "A beast's card leads with its realm, its power against yours, its habit and Fight. Its stats sit under \"About it\".",
+          "Hunting grounds and dungeons well below you fold away, so the ones worth your time come first.",
+          "Your path's level bar says how far it is to the next level, and the queue's settings fold into one line.",
+          "Preparation starts with your auto-heal, talisman belt and gear sets."
+        ]
+      },
+      {
+        "heading": "Other pages",
+        "items": [
+          "Storage Ring: each slot shows what you wear. Runes and the natal treasure are one click away.",
+          "Character: choosing a gender is a simple toggle.",
+          "Dao: the top of the page leads with what your next realm needs.",
+          "Martial Stage: the duel rules fold under \"How a duel works\".",
+          "The Codex has proper tabs."
+        ]
+      }
+    ],
+    "next": "online, together."
+  },
+  {
+    "date": "2026-11-16",
+    "title": "Combat that shows what happened",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Every blow, when it lands",
+        "items": [
+          "Before each plain attack, the foe draws back and brightens, then lunges as the blow lands. You draw back before your own strike too.",
+          "Every hit leaves its own mark, up to four at once, set a little apart. Blows that land together no longer replace one another.",
+          "The killing blow stays on screen: its mark and number remain, and the foe dissolves a moment later."
+        ]
+      },
+      {
+        "heading": "A look for every path",
+        "items": [
+          "Each of the fifteen paths leaves its own mark on the foe: the sword a bright crescent, the saber a heavy cleave, the spear a straight thrust, the staff a sweeping ring, the whip a curling lash, the fan three gusts, the fist a shockwave.",
+          "The bow looses an arrow, the puppeteer drops threads, the painter splashes ink, and the calligrapher stamps a word on the foe: break, bind, seal or sever.",
+          "Soul, spells, venom and arrays each have their own too, and you move your own way to strike with each."
+        ]
+      },
+      {
+        "heading": "Duels you can watch",
+        "items": [
+          "Martial Stage duels now play out blow by blow: both sides' vitality falling, the last few blows in words, and the result at the end.",
+          "Choose Watch, Fast or Instant. Fast is the default, and your choice is remembered. Skip to the end at any time.",
+          "What you watch is the real duel, and watching it changes nothing about who wins.",
+          "The Stele and the Upper Slab now say how a duel works: plain blows only, no arts, qi or healing, and the first below half their vitality concedes."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "Reduced motion and effects off still quiet all of it."
+        ]
+      }
+    ],
+    "next": "online, together."
+  },
+  {
     "date": "2026-11-15",
     "title": "The Three Thousand",
     "intro": "",
@@ -1150,47 +1231,5 @@
       }
     ],
     "next": "professions past level 99."
-  },
-  {
-    "date": "2026-10-30",
-    "title": "Friends and Gifts",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Martial Stage",
-        "items": [
-          "A Friends tab beside the Heavenly Ranking. Share your friend code or enter someone else's, then accept or decline their request.",
-          "Send each friend one gift a day: a red envelope, healing pills, a feast, beast feed, or a letter with a few kind words and a little luck.",
-          "What a gift holds is chosen for whoever opens it, by their own realm, so every gift is worth opening.",
-          "Open up to ten gifts a day; the rest wait for tomorrow.",
-          "A new achievement, Open-Handed, for sending 30 gifts.",
-          "Friends need a cloud save on ascendantdao.com. The itch.io version has no accounts, so it is not there."
-        ]
-      }
-    ],
-    "next": "Beyond Dao Ancestor."
-  },
-  {
-    "date": "2026-10-30",
-    "title": "The Heavenly Ranking",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Martial Stage",
-        "items": [
-          "The Heavenly Ranking: real players on shared boards for realm, combat power, beasts slain, achievements and wealth, with your own place on each.",
-          "Nobody is on it until they choose to be, shown by their cultivator's name and never their email. Take yourself off any time.",
-          "Challenge anyone on the ranking once a day, fought by the build they last published. A win counts toward the new achievement Known Under Heaven.",
-          "Joining needs a cloud save on ascendantdao.com. The itch.io version has no accounts, so it is not there."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "A natal treasure tempered to Dao Ancestor no longer offers to temper it to Body Tempering."
-        ]
-      }
-    ],
-    "next": "Friends and gifts."
   }
 ]

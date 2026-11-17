@@ -205,6 +205,11 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  118: (raw) => {
+    // Rewards that can never go missing (roadmap stage 44, release 1): no server receipts paid yet.
+    if (raw.online) raw.online.receipts ??= [];
+    return raw;
+  },
   117: (raw) => {
     // Sanctuaries, stewards and expeditions (roadmap stage 42, release 4): none chosen, none out.
     if (raw.legacy) {

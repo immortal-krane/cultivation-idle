@@ -1,11 +1,32 @@
 import { HALL_GIFTS_A_DAY, HALL_MAX_LEVEL, HALL_PERKS, hallGiftCost, hallGoalReward, hallLevel, hallWarReward, xpForHallLevel } from '../data/sectHalls';
 import { hallGiftBlocker } from '../engine/systems/sectHall';
 import { claimHallGoal, claimHallWar, enterHallWar, giveToHall, strikeInHallWar, type HallStanding } from '../platform/sectHalls';
+import { claimGoalShare, claimWarShare, collect, ReceiptsMissing } from '../platform/receipts';
+import { session } from '../platform/session';
+import type { Game } from '../engine/game';
+import type { Receipt } from '../engine/systems/receipts';
 import { Bar } from './components';
 import { fmt } from './format';
 import { useGame } from './useGame';
 
 type Act = (what: () => Promise<unknown>, done?: string) => Promise<void>;
+
+/**
+ * Claim a share with a receipt, so it cannot be lost between the server and the save
+ * (platform/receipts.ts). False when the server has no receipts yet and the old claim should run.
+ */
+async function claimedWithReceipt(game: Game, claim: (slot: number) => Promise<Receipt | null>): Promise<boolean> {
+  const me = session.account;
+  if (!me) return false;
+  try {
+    const r = await claim(me.slot);
+    if (r) await collect(game, [r]);
+    return true;
+  } catch (e) {
+    if (e instanceof ReceiptsMissing) return false;
+    throw e;
+  }
+}
 
 /** A sect hall's level and perks, the day's gift, the week's goal and the week's war. */
 export function HallStandingView({ standing: t, founder, busy, act }: { standing: HallStanding; founder: boolean; busy: boolean; act: Act }) {
@@ -62,6 +83,7 @@ export function HallStandingView({ standing: t, founder, busy, act }: { standing
             disabled={busy}
             onClick={() =>
               void act(async () => {
+                if (await claimedWithReceipt(game, (slot) => claimGoalShare(slot))) return;
                 await claimHallGoal();
                 game.earnHallReward(hallGoalReward(realm));
               }, 'The goal is met, and you have your share.')
@@ -117,6 +139,7 @@ export function HallStandingView({ standing: t, founder, busy, act }: { standing
             disabled={busy}
             onClick={() =>
               void act(async () => {
+                if (await claimedWithReceipt(game, (slot) => claimWarShare(slot))) return;
                 const outcome = await claimHallWar();
                 if (outcome) game.earnHallReward(hallWarReward(realm, outcome));
               }, 'Last week\'s war is settled.')

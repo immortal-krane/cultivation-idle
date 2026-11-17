@@ -23,7 +23,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 118;
+export const SAVE_VERSION = 119;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -1641,9 +1641,10 @@ export interface GameState {
   /**
    * Playing with others (systems/heavenlyRanking.ts): whether this cultivator has chosen to be on
    * the Heavenly Ranking, the real date each other cultivator was last fought, and the gifts from
-   * friends opened today (systems/gifts.ts).
+   * friends opened today (systems/gifts.ts), and the server receipts this save has already paid
+   * (systems/receipts.ts), newest last, so a reward handed back again is never paid twice.
    */
-  online: { ranked: boolean; duels: Record<string, string>; gifts: { day: string; opened: number } };
+  online: { ranked: boolean; duels: Record<string, string>; gifts: { day: string; opened: number }; receipts: number[] };
   /**
    * What the realms past Dao Ancestor have of their own (systems/beyond.ts): the Daos seated on the
    * Dao Throne and the day it was last seated, and your Supreme Dao and how far past the last level;
@@ -1971,7 +1972,7 @@ export function createInitialState(seed: number, now: number): GameState {
     curseMonth: -1,
     festivals: { seen: [], kept: [], rite: {}, riddles: { day: -1, done: 0, seen: [] }, keepsakes: [] },
     clan: newClan(),
-    online: { ranked: false, duels: {}, gifts: { day: '', opened: 0 } },
+    online: { ranked: false, duels: {}, gifts: { day: '', opened: 0 }, receipts: [] },
     beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0, principles: [], principleDay: '', remakeDay: '', acrossDay: '', voidDay: '', voidWalk: null, voidBest: 0, pact: null, pactDay: '', unbound: null, unboundDay: '', being: null, lastFailure: null, unwritten: false, ladder: { rung: 0, shutDay: '' } },
     immortal: { riftDay: '', riftsDone: [], avatar: { actionId: null, progressSec: 0 }, lectureDay: '', caveHeaven: 0, caveDay: '', threadDay: '', laws: [], goldenDay: '', territory: { regionId: null, tributeDay: '', answeredDay: '', plunderedUntil: '' }, retinue: [], edictDay: '', art: null, artAt: -1 },
     talismanBelt: [null, null, null],

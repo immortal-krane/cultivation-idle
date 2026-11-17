@@ -6,6 +6,7 @@ import { playSfx } from '../../audio/engine';
 import { AUTOSAVE_MS, CLOUD_SYNC_MS, session } from '../../platform/session';
 import { DeviceSettingsFields } from '../DeviceSettingsFields';
 import { NotifyField } from '../NotifyField';
+import { ReminderField } from '../ReminderField';
 import { StatsField } from '../StatsField';
 import { emitFx } from '../fx/bus';
 import { LEGAL_SECTIONS, type LegalSection } from '../../data/legal';
@@ -277,6 +278,7 @@ function NoticesSection() {
     <section className="panel col">
       <Head title="Notifications" scope="device" />
       <NotifyField />
+      <ReminderField />
     </section>
   );
 }

@@ -7794,3 +7794,129 @@ panel (or per card in a grid of like cards), shows its gold only where something
 folds its explanations rather than removing them.
 
 Checks: `npx tsc -b --noEmit`; `npm run lint`; `npm run verify`.
+
+## Stage 44: online, together
+
+From the plan of 2026-11-10 (old stage 36). The owner's choices (2026-11-16): four releases, each with
+one SQL file the owner runs in Supabase. Release 1 rewards that can never go missing and a history;
+release 2 sect expeditions with roles and sect goals the professions feed; release 3 a weekly world
+boss every signed-in player fights together (the solo world bosses stay); release 4 opt-in push
+reminders when the game is closed. Web only: the itch build has no server.
+
+### Release 1: rewards that can never go missing, and a history (2026-11-16)
+
+- **The problem.** A friend's gift, the sect hall's weekly goal and last week's sect war were marked
+  claimed on the server first and put into the save after. A tab closed, a dropped connection or a
+  save that failed in between lost the reward for good, since the server never gives one twice.
+- **Receipts** (`supabase/migrations/019_reward_receipts.sql`). `claim_gift`, `claim_sect_goal_share`
+  and `claim_sect_war_share` claim through the old rules and leave a receipt for the cultivator (save
+  slot) that claimed. The game pays it into the save (`systems/receipts.ts`, `Game.payReceipts`),
+  writes the save, and only then calls `settle_receipts`. `open_receipts` hands back any receipt left
+  unsettled, and the game collects them as that cultivator opens (`platform/receipts.ts`
+  `collectWaiting`, from `session.ready`). The save keeps the last 200 receipt ids it paid
+  (`online.receipts`, save 119, carried through rebirth), so a receipt handed back twice is paid once.
+  Gifts still follow the receiver's realm when paid.
+- **Before 019 is run** every claim falls back to the old calls (`ReceiptsMissing`), and the old
+  functions stay for a game still open from before the update.
+- **History.** The Friends tab of Fellow Daoists ends with a folded History (`ui/OnlineHistory.tsx`,
+  `online_history`): the last 90 days, newest first, 60 at most: gifts sent and whether they were
+  opened, gifts and sect shares received and whether the save has them, and gifts to your sect hall
+  (`sect_hall_gift_log`, written by `give_to_sect_hall`). Settled receipts and the log clear after 90 days.
+- Tests: `engine/receipts.test.ts`.
+
+### Release 2: sect expeditions and the weekly order (2026-11-16)
+
+Both on the sect hall panel under the hall's standing (`ui/HallWork.tsx`), numbers in
+`data/sectWork.ts` and `supabase/migrations/020_sect_expeditions_and_orders.sql` (change both together).
+
+- **Expeditions.** Any member gathers a party for one of three places: the Near Ridges (4 hours), the
+  Old Battlefield (8) or the Sunken Palace (16). The party has five places: alchemist (goes by
+  Alchemy), formation master (Formations), scout (Divination) and two fighters (combat power). A
+  member takes one place; the game sends their strength in it, 0 to 1 (`systems/sectWork.ts`
+  `roleStrength`): a profession's level over how high it can climb at their realm, or a fighter's power
+  over five times their realm's bare strength (a new cultivator about 0.3, the browser tests' mid-game
+  save about 0.95). Five set out by themselves; any member of a party of two or more can send it off
+  sooner, and nobody has to be online together. The party scores the sum of its strengths over five,
+  so an empty place costs a fifth. One party at a time to a hall.
+- **The share** (receipt `expedition`): each member who went claims it once the party is back, paid by
+  their own realm: a quarter of a hall gift's price for every hour, rising to the whole price for a
+  full, able party (`expeditionReward`). The same by the hour wherever it goes; a longer road only asks
+  less often. The first claim raises the hall up to 2 experience an hour.
+- **The weekly order.** Each week the hall is asked for one kind of crafted piece, in turn: pills,
+  talismans, formation flags, dishes, or weapons and robes. Members hand in up to ten pieces a day
+  from storage (taken only once the server counts them); ten for every member seen in the last
+  fortnight fills it, as the gift goal. Everyone who handed in a piece claims a share that week or the
+  next (receipt `sect_order`), the same as the gift goal's, and the first claim raises the hall 100.
+- Until 020 is run the panel shows neither. The history lists both shares.
+- Tests: `engine/sectWork.test.ts`.
+
+### Release 3: Heaven's Calamity, a foe every player fights together (2026-11-16)
+
+A tab of its own in World events (`ui/CalamityPanel.tsx`), apart from the world boss, whose other
+cultivators are the game's own: the page says these are real players. Numbers in `data/heavenBoss.ts`
+and `supabase/migrations/021_heaven_calamity.sql` (change both together).
+
+- **One foe a week** (Monday to Sunday, UTC), one of six forms in turn, each with an element and a
+  boss habit (venom tide, stone shell or last stand). One vitality for everyone: a pool of points.
+- **A strike** (`systems/heavenBoss.ts`): up to three a day, from Qi Refining, at half vitality or
+  more. The game fights it here for up to a minute against the form at your own realm (the world boss
+  of that realm, in the form's element and habit, your Dao companion beside you) and sends the share
+  of its vitality you took, in hundredths; the server counts at most 10 a strike. The browser tests'
+  mid-game save deals about 3. So every realm counts the same. It costs vitality as an assault does.
+- **The pool follows the players:** 600 the first week; half as much again after a week it fell; a
+  tenth more than was dealt after a week it stood, never under 300.
+- **Shares** (receipt `calamity`), claimed once it falls or the week ends, for two weeks: five hall
+  gifts' price for turning up and one more a point (up to 30 counted), by the striker's realm; twice
+  that and a Dao Fruit of the realm when it fell (`calamityReward`).
+- **The list** of the ten who dealt most names only players on the Heavenly Ranking; the rest show as
+  "A cultivator". Signed out or on itch the tab says it needs a cloud account; before 021 is run, that
+  it has not come yet. The history lists the share.
+- Tests: `engine/heavenBoss.test.ts`.
+
+### Release 4: reminders when the game is closed (2026-11-16)
+
+Off unless a player switches them on, in Settings, Notifications, below the notifications for an open
+game (`ui/ReminderField.tsx`). One device at a time, signed in, web only.
+
+- **What can come:** the queue done, a seclusion over, the base steady for the breakthrough (the last
+  stage steadying while meditating), a gift waiting, the sect's expedition back, and a sect war with
+  no strike made today (from 18:00 UTC, once a day). Each can be switched off.
+- **How:** switching on asks the browser, subscribes this device to push with the game's VAPID public
+  key, and stores the subscription and kinds (`save_push_subscription`, migration 022, at most five
+  devices an account). As the game goes out of sight it works out the first three
+  (`systems/reminders.ts`, `foreseeReminders`: a running queue whose every job has a time and nothing
+  missing, the seclusion's real time left, the breakthrough's wait), up to a day ahead since the game
+  catches up at most a day, and hands them over with a `keepalive` request (`platform/push.ts`,
+  `ui/useReminderSchedule.ts`); coming back into sight clears them. The other three the server finds
+  for itself. Every five minutes the Edge Function `send-reminders` takes what is due
+  (`take_due_reminders`, which marks it sent) and pushes it; `public/push-sw.js`, loaded into the
+  service worker, shows it and opens the game when tapped. Gone subscriptions are dropped.
+- A push holds a title, a line and a tag: nothing about the account.
+- Unset `VITE_PUSH_PUBLIC_KEY`, the setting is not shown. The itch build has none.
+
+**Setting it up (the owner, once):**
+
+1. Run `supabase/migrations/022_push_reminders.sql` (after 019 to 021).
+2. Make a VAPID key pair: `npx web-push generate-vapid-keys`.
+3. Put the keys into Supabase and deploy the function. `REMINDERS_SECRET` is any long random string;
+   `VAPID_SUBJECT` is a `mailto:` address push services can reach you at:
+   `supabase secrets set VAPID_PUBLIC_KEY=... VAPID_PRIVATE_KEY=... VAPID_SUBJECT=mailto:... REMINDERS_SECRET=...`
+   then `supabase functions deploy send-reminders --no-verify-jwt`.
+4. In the SQL editor, switch on the `pg_cron` and `pg_net` extensions and schedule it (put in your
+   project ref and the same secret; do not commit them):
+
+   ```sql
+   create extension if not exists pg_cron;
+   create extension if not exists pg_net;
+   select cron.schedule('send-reminders', '*/5 * * * *', $$
+     select net.http_post(
+       url := 'https://<project-ref>.supabase.co/functions/v1/send-reminders',
+       headers := jsonb_build_object('Content-Type', 'application/json', 'x-reminders-secret', '<REMINDERS_SECRET>'),
+       body := '{}'::jsonb);
+   $$);
+   ```
+
+5. Put the public key in `.env.local` as `VITE_PUSH_PUBLIC_KEY=...`, build and deploy. The private key
+   never goes in the game.
+
+- Tests: `engine/reminders.test.ts`.
