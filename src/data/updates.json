@@ -1,6 +1,62 @@
 [
   {
     "date": "2026-11-17",
+    "title": "Fixes from the Discord, and a faster world",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "The 3D world",
+        "items": [
+          "Models are smaller and load faster, in the walk, the cave abode, the towns and the galaxy.",
+          "The sun casts real shadows when you walk and in your abode."
+        ]
+      },
+      {
+        "heading": "Phones",
+        "items": [
+          "You can walk around the cave abode and inside town buildings, with the same stick as the walk.",
+          "In a sect raid, the raid card sits under the bars and the map instead of over them.",
+          "Your belt arts sit above Ride and Jump, not under them."
+        ]
+      },
+      {
+        "heading": "Breakthroughs",
+        "items": [
+          "Only one grade of each pill counts in an attempt, the finest you tick. Different pills still add up.",
+          "With bad karma, the tribulation panel tells you how much fiercer the storm is and how much hungrier the heart demon."
+        ]
+      },
+      {
+        "heading": "Heavenly Ranking",
+        "items": [
+          "Wealth shows your real spirit stones again. Players in the Immortal realms were all stuck at the same number."
+        ]
+      },
+      {
+        "heading": "Friends and the stele",
+        "items": [
+          "Friends now trade scrolls and manuals for your realm or the next, not ones far above it.",
+          "The Dao Companion page no longer lags.",
+          "Answering a stele challenge works while you meditate or do anything else, and the stones change hands."
+        ]
+      },
+      {
+        "heading": "Puppets",
+        "items": [
+          "Better-grade worker puppets now work faster than your own hands. A Heaven-Made puppet beats a Masterwork one."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "\"On your belt\" is green again on the Techniques page."
+        ]
+      }
+    ],
+    "next": "a life worth remembering."
+  },
+  {
+    "date": "2026-11-17",
     "title": "The story in the world",
     "intro": "",
     "sections": [
@@ -1075,77 +1131,5 @@
       }
     ],
     "next": "Enchanting, a new profession."
-  },
-  {
-    "date": "2026-11-06",
-    "title": "The Path Beyond, and Daos That Stay With You",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "The Path Beyond the Dao",
-        "items": [
-          "Six more realms past the Nameless One, up to True Eternity, with new creatures, gear, dungeons, secret realms, masters and encounters.",
-          "Void Walker: walk the gaps between universes once a day. Each fight is harder and the purse richer. Go home with all of it, or half if you lose.",
-          "Abyssal Origin: swear a pact, giving up part of one bonus for more of another.",
-          "Unbound Existence: untie one rule for one more technique, treasure or companion.",
-          "Beyond Creation: make a named being that fights beside you and grows with the parts of great beasts.",
-          "The Unwritten: once a life, undo a failed breakthrough or tribulation, or lift a curse.",
-          "True Eternity: your years stop counting, and an endless ladder of fights gets its own board on the Heavenly Ranking."
-        ]
-      },
-      {
-        "heading": "The Dao",
-        "items": [
-          "Your Daos now stay with you from life to life. Your levels come back as your realm rises, each a realm later than it could first be learned, and past lives count.",
-          "Dao Seed now gives an ability of its own: 34 combat abilities to start, from a lingering burn to a painted beast that fights beside you. Dao Intent and Dao Domain make them stronger.",
-          "Pick which abilities are awake: one slot at first, two at Earth Immortal, three at Dao Ancestor. Your picks carry into your next life.",
-          "The immortal realms ask for your own Dao, or now enough Daos at Unity instead: 3 for Earth Immortal, up to 11 at the top. It's the longer road.",
-          "Imprints pay in full only for Dao levels a life added, and a quarter for the ones it kept.",
-          "Dao Memory is now a plain Dao insight bonus, since Daos no longer need catching up."
-        ]
-      },
-      {
-        "heading": "Your universe",
-        "items": [
-          "The Three Thousand Daos: as your universe grows, thousands of named Daos take their places in it, adding to your attack, vitality and cultivation.",
-          "Forging an epoch now counts every hour, whatever you're doing, even away."
-        ]
-      },
-      {
-        "heading": "Your sect",
-        "items": [
-          "Outer disciples: they come by the dozen, guard the gate, work the lower realms you hold and march on the next one.",
-          "A ranking of players' sects, with one bout a day (web only).",
-          "A sect that submits to you now pays a monthly tribute, teaches your sect, sends gear to your shelves, offers an elite disciple each month, and no longer raids you.",
-          "Disciple lists can be counted and filtered by duty and sorted, and your gate can turn away weak roots."
-        ]
-      },
-      {
-        "heading": "Family and disciples",
-        "items": [
-          "Give a gift each day to a personal disciple, a sect disciple or your child."
-        ]
-      },
-      {
-        "heading": "Clans",
-        "items": [
-          "Buy a town for good, or rent one for a month's trade."
-        ]
-      },
-      {
-        "heading": "The world",
-        "items": [
-          "Teleport anywhere your realm allows, more cheaply. A place you've never been costs double.",
-          "Readings of the stars: more uses for divination, each once a day, and star mansions go further past level 99."
-        ]
-      },
-      {
-        "heading": "Getting around",
-        "items": [
-          "Hover cards, the codex and the sects' shelves now show what items do: gear stats, set bonuses, pill effects, food, tools and what a scroll teaches."
-        ]
-      }
-    ],
-    "next": "more Dao abilities, for crafting, gathering and travel."
   }
 ]
