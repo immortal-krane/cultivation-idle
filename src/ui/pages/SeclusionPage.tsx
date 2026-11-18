@@ -1,7 +1,7 @@
 import { DAY_REAL_SEC, DAYS_PER_YEAR } from '../../data/time';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { Term } from '../Term';
-import { soulRate } from '../../engine/systems/soul';
+import { soulOpen, soulRate } from '../../engine/systems/soul';
 import { useState } from 'react';
 import { SECLUSION_TERMS, EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, type SeclusionFocus } from '../../data/seclusion';
 import { ALL_DAO_ORDER, DAOS, MAX_DAO_LEVEL, daoOpen, type DaoId } from '../../data/daos';
@@ -66,7 +66,7 @@ const FOCUS: Record<SeclusionFocus, { name: string; description: string }> = {
   },
   soul: {
     name: 'Nurture the soul',
-    description: 'The soul is nurtured behind the door at the term’s pace, while your qi circulates at its ordinary rate. Once the soul has woken.',
+    description: 'The soul is nurtured behind the door at the term’s pace, while your qi circulates at its ordinary rate. From the Nascent Soul on; a soul not yet woken wakes behind the door.',
   },
   heart: {
     name: 'Settle the heart',
@@ -108,7 +108,7 @@ function Choose() {
       <section className="panel col mb-4">
         <h3>What the term is for</h3>
         <div className="segmented">
-          {(Object.keys(FOCUS) as SeclusionFocus[]).filter((id) => id !== 'soul' || s.soul.rank > 0).map((id) => (
+          {(Object.keys(FOCUS) as SeclusionFocus[]).filter((id) => id !== 'soul' || soulOpen(s)).map((id) => (
             <button key={id} className={focus === id ? 'active' : ''} aria-pressed={focus === id} onClick={() => setFocus(id)}>
               {FOCUS[id].name}
             </button>
@@ -127,7 +127,7 @@ function Choose() {
 
       <div className="grid">
         {SECLUSION_TERMS.map((term) => {
-          const blocked = seclusionBlocker(s, game, term.id);
+          const blocked = seclusionBlocker(s, game, term.id, focus);
           const years = term.days / DAYS_PER_YEAR;
           const outlook = seclusionOutlook(game, term, focus);
           return (

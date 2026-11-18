@@ -158,11 +158,22 @@ export function checkDailyReset(g: GameContext, now: number): boolean {
   return true;
 }
 
+/**
+ * A task's target as it stands now. The day's tasks are kept across a reincarnation, so one rolled in
+ * a far realm would stay at that realm's size in a new life; the target never exceeds what the
+ * current realm asks, which also repairs a task already stored too high.
+ */
+export function dailyTaskTarget(state: GameState, task: { id: string; target: number }): number {
+  const def = DAILY_TASKS.find((t) => t.id === task.id);
+  return def ? Math.min(task.target, def.target(state.player.realm)) : task.target;
+}
+
 export function dailyTaskProgress(state: GameState, index: number): { value: number; target: number; done: boolean } {
   const task = state.daily.tasks[index];
   const def = DAILY_TASKS.find((t) => t.id === task.id)!;
+  const target = dailyTaskTarget(state, task);
   const value = Math.max(0, (state.stats[def.stat] ?? 0) - task.base);
-  return { value: Math.min(value, task.target), target: task.target, done: value >= task.target };
+  return { value: Math.min(value, target), target, done: value >= target };
 }
 
 export function claimDailyTask(g: GameContext, index: number): boolean {

@@ -57,13 +57,16 @@ function chooseMaker(state: GameState, itemId: string, seen: Set<string>): Skill
   return open[0] ?? [...all].sort((a, b) => a.level - b.level)[0];
 }
 
-/** The plan for making this recipe `runs` times. What you hold is counted once, however often it is asked for. */
-export function planBatch(state: GameState, actionId: string, runs: number): BatchPlan {
+/**
+ * The plan for making this recipe `runs` times. What you hold is counted once, however often it is
+ * asked for, and `keep` of each item is left alone (the queue's "Keep at least"), as the queued jobs will.
+ */
+export function planBatch(state: GameState, actionId: string, runs: number, keep = 0): BatchPlan {
   const lines: PlanLine[] = [];
   const jobs: { actionId: string; qty: number }[] = [];
   const pool = new Map<string, number>();
   const take = (itemId: string, need: number) => {
-    if (!pool.has(itemId)) pool.set(itemId, haveForCost(state, itemId));
+    if (!pool.has(itemId)) pool.set(itemId, Math.max(0, haveForCost(state, itemId) - keep));
     const got = Math.min(pool.get(itemId)!, need);
     pool.set(itemId, pool.get(itemId)! - got);
     return got;

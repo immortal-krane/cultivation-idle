@@ -657,7 +657,7 @@ function BattlePanel() {
             <span>{pct(hitChance(enemy.accuracy, stats.evasion))}</span>
           </div>
           <div className="kv detail-3">
-            <span>Damage dealt (total)</span>
+            <span>Damage dealt (every life)</span>
             <span>{fmt(s.stats.damageDealt ?? 0)}</span>
           </div>
         </div>

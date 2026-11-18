@@ -8,6 +8,7 @@ import { StoryLines, StoryReplay, StoryScene } from '../StoryWindow';
 import { STORY_BEAT_BY_ID } from '../../data/story';
 import { sceneArt, storyArt } from '../art/gameArt';
 import { bonds, keepsakes, travelling } from '../../engine/systems/travellers';
+import { metPastLife, pastLifeMeeting } from '../../engine/systems/pastLifeMeeting';
 import type { BondDef } from '../../data/travellers';
 import { useState } from 'react';
 import { GameIcon } from '../art/GameIcon';
@@ -487,6 +488,12 @@ function StoryTab() {
             {line}
           </span>
         ))}
+        {/* The figure that stepped forward at the Hall of Past Lives this life, and what was said. */}
+        {metPastLife(s) && (
+          <span className="muted text-sm">
+            <strong>At the Hall of Past Lives:</strong> {pastLifeMeeting(s)?.text}
+          </span>
+        )}
         {waitingNow > 0 && s.story.aside && (
           <div className="spread wrap">
             <span>

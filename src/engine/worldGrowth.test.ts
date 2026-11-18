@@ -9,7 +9,7 @@ import { upgradeRaw } from './save';
 import { createInitialState } from './state';
 import { addItem, itemCount } from './systems/inventory';
 import {
-  canStoreTide, currentPaces, monumentSwords, stewardShare, offeringFor, smallWorldKey, stepBlocker, stepProgress, tendingPace, tickTending, tideLevel, worldDev, worldStage,
+  canStoreTide, currentPaces, monumentSwords, stewardLedger, stewardShare, offeringFor, smallWorldKey, stepBlocker, stepProgress, tendingPace, tickTending, tideLevel, worldDev, worldStage,
 } from './systems/worldGrowth';
 
 // The worlds up close (roadmap stage 42, release 3): a lit world grows seed to sanctuary by tending,
@@ -257,6 +257,44 @@ describe('sanctuaries, stewards and expeditions (release 4)', () => {
     g.state.lineage.disciples = [];
     g.stopAction();
     tickTending(g, 100);
+    expect(worldDev(g.state, 'wood')!.steward).toBeUndefined();
+  });
+
+  it('the steward ledger names each steward, their world and what it waits on, those waiting on you first', () => {
+    const g = game();
+    g.state.daos.wood.level = WORLD_LIT_LEVEL;
+    g.state.daos.fire.level = WORLD_LIT_LEVEL;
+    for (const [uid, name] of [[7, 'Little Pine'], [8, 'Red Ember']] as const) {
+      g.state.lineage.disciples.push({ uid, name, gender: 'female', grade: 'common', realm: 2, progress: 0, taughtCount: 0, takenAt: 0, background: '', closeness: 0, read: 0, choice: null, timeDate: null } as never);
+    }
+    expect(stewardLedger(g.state)).toEqual([]);
+    expect(g.setSteward('wood', 'Wood & Forests', 7)).toBe(true);
+    expect(g.setSteward('fire', FIRE, 8)).toBe(true);
+    pay(g, 'wood', 'Wood & Forests');
+    const ledger = stewardLedger(g.state);
+    // Fire has no offering yet, so it waits on you and comes first; Wood is being tended.
+    expect(ledger.map((l) => [l.name, l.key, l.waiting])).toEqual([['Red Ember', 'fire', true], ['Little Pine', 'wood', false]]);
+    expect(ledger[0].status).toMatch(/^Waiting for an offering: /);
+    expect(ledger[0]).toMatchObject({ world: DAOS.fire.name, stage: 'Seed' });
+    expect(ledger[1].status).toMatch(/^Tending, 0% of the way to Forming\.$/);
+  });
+
+  it('a steward comes home when the world becomes a sanctuary, named in the news, and one already left on a sanctuary is freed', () => {
+    const g = game();
+    g.state.daos.wood.level = WORLD_LIT_LEVEL;
+    g.state.lineage.disciples.push({ uid: 7, name: 'Little Pine', gender: 'female', grade: 'common', realm: 2, progress: 0, taughtCount: 0, takenAt: 0, background: '', closeness: 0, read: 0, choice: null, timeDate: null } as never);
+    grow(g, 'wood', 'Wood & Forests', SANCTUARY - 1);
+    expect(g.setSteward('wood', 'Wood & Forests', 7)).toBe(true);
+    pay(g, 'wood', 'Wood & Forests');
+    g.meditate();
+    expect(stepBlocker(g.state, 'wood')).toBeNull();
+    for (let i = 0; i < 400 && worldStage(g.state, 'wood') < SANCTUARY; i++) tickTending(g, 3600);
+    expect(worldStage(g.state, 'wood')).toBe(SANCTUARY);
+    expect(worldDev(g.state, 'wood')!.steward).toBeUndefined();
+    expect(g.state.log.some((l) => /Little Pine, who tended it, comes home/.test(l.text))).toBe(true);
+    // A save from before: a steward still standing on a finished world goes free at the next tick.
+    worldDev(g.state, 'wood')!.steward = 7;
+    tickTending(g, 1);
     expect(worldDev(g.state, 'wood')!.steward).toBeUndefined();
   });
 

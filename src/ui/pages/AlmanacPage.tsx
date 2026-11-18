@@ -4,7 +4,7 @@ import { almanacFor, SEASONS } from '../../data/time';
 import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
 import { calendar, dailyTaskProgress, dayNightCultivation, seasonCultivation } from '../../engine/systems/time';
 import { Bar, RealClock } from '../components';
-import { duration, fmt } from '../format';
+import { duration, fmt, fmtBar } from '../format';
 import { useGame } from '../useGame';
 
 
@@ -82,8 +82,8 @@ export function AlmanacPanel() {
                       </button>
                     )}
                   </div>
-                  <div className="muted text-sm">{def.description(task.target)}</div>
-                  <Bar value={prog.value} max={prog.target} label={`${Math.floor(prog.value).toLocaleString()} / ${prog.target.toLocaleString()}`} />
+                  <div className="muted text-sm">{def.description(prog.target)}</div>
+                  <Bar value={prog.value} max={prog.target} label={`${fmtBar(prog.value)} / ${fmtBar(prog.target)}`} />
                 </div>
               );
             })}

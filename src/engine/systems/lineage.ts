@@ -1,7 +1,7 @@
 import { earnStones } from '../state';
 import { abilityValue, atUnity } from './daoAbilities';
 import { pupilsHeld } from './curse';
-import { ALL_DAO_ORDER, daoOpen, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
+import { ALL_DAO_ORDER, DAO_PERCENT_MAX, daoOpen, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { favourAtOnce } from './favours';
 import { markMaster } from './lifeMarks';
 import { ITEMS } from '../../data/items';
@@ -54,7 +54,7 @@ import { localDateKey } from './time';
 import type { GameContext, GameState, PersonalDiscipleState } from '../state';
 import { addItem, removeItem } from './inventory';
 import { GIFT_WARMTH, isNurturing, nurtureStep } from './nurture';
-import { daoLevel, giveInsight, uniqueDaoDef } from './dao';
+import { addComprehension, daoLevel, giveInsight, uniqueDaoDef } from './dao';
 import { computeTotals } from '../modifiers';
 import { playerStats } from '../stats';
 import { addKarma } from './karma';
@@ -309,11 +309,17 @@ export function takeDisciple(ctx: GameContext, uid: number): boolean {
 type LessonSource = { kind: 'dao'; id: DaoId } | { kind: 'own' } | { kind: 'qi' };
 
 function lessonSource(state: GameState): LessonSource {
-  const ownOpen = !!uniqueDaoDef(state) && state.uniqueDao.level < MAX_DAO_LEVEL;
+  const ownOpen = !!uniqueDaoDef(state) && state.uniqueDao.level < MAX_DAO_LEVEL && state.uniqueDao.percent < DAO_PERCENT_MAX;
   // From the Daos you have begun and not yet mastered: of eighty-two, nearly all wait untouched, and
   // a lesson asked of one of those had nothing to give and stood in the way of your own Dao and qi.
+  // A Dao full at its bottleneck is waiting on a breakthrough and holds nothing to give away: a lesson
+  // drawn from it dropped it to 94% and lost what it had banked, so it is not a source.
   const begun = ALL_DAO_ORDER.filter(
-    (id) => daoOpen(state.player.realm, id) && daoLevel(state, id) < MAX_DAO_LEVEL && (daoLevel(state, id) > 0 || state.daos[id].percent > 0),
+    (id) =>
+      daoOpen(state.player.realm, id) &&
+      daoLevel(state, id) < MAX_DAO_LEVEL &&
+      state.daos[id].percent < DAO_PERCENT_MAX &&
+      (daoLevel(state, id) > 0 || state.daos[id].percent > 0),
   ).sort((a, b) => daoLevel(state, b) - daoLevel(state, a) || state.daos[b].percent - state.daos[a].percent);
   if (begun.length) {
     const id = begun[0];
@@ -374,7 +380,9 @@ export function teach(ctx: GameContext, uid: number): string | null {
     gainCloseness(ctx, d, CLOSENESS_BREAKTHROUGH);
     // You get back more than the lessons cost, which is the whole point of teaching.
     if (held) {
-      held.percent = Math.min(100, held.percent + TEACH_PERCENT_RETURN);
+      // Past 100% it waits in the bank for the next level rather than vanishing.
+      if (from.kind === 'dao') addComprehension(s, from.id, TEACH_PERCENT_RETURN);
+      else held.percent = Math.min(DAO_PERCENT_MAX, held.percent + TEACH_PERCENT_RETURN);
       text = `${d.name} breaks through. Teaching it clarified it for you as well: +${TEACH_PERCENT_RETURN}% comprehension.`;
       ctx.log(`🎓 Your disciple ${d.name} breaks through. +${TEACH_PERCENT_RETURN}% comprehension to you.`, 'realm');
     } else {

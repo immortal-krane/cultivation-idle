@@ -85,6 +85,24 @@ describe('a challenge cut against you (2026-11-16)', () => {
     expect(g.state.log.some((l) => /defeat/.test(l.text))).toBe(true);
   });
 
+  it('logs what changed hands, win or lose', () => {
+    const g = game();
+    g.state.stele.order = ['you', ...RIVALS.map((r) => r.id)];
+    pendingStones(g);
+    g.answerSteleChallenge(true);
+    expect(g.state.log.some((l) => /spirit stones/.test(l.text) && /(defeat)/.test(l.text))).toBe(true);
+  });
+
+  it('says so when the stones cannot be staked, instead of paying nothing in silence', () => {
+    const g = game();
+    g.state.stele.order = ['you', ...RIVALS.map((r) => r.id)];
+    pendingStones(g);
+    g.state.spiritStones = 0;
+    const r = g.answerSteleChallenge(true);
+    expect(r && typeof r !== 'string' && /No stones were staked/.test(r.text)).toBe(true);
+    expect(g.state.log.some((l) => /friendly bout with no stones/.test(l.text))).toBe(true);
+  });
+
   it('when no bout can be fought, says why and is not counted as answered', () => {
     const g = game();
     g.state.stele.order = ['you', ...RIVALS.map((r) => r.id)];

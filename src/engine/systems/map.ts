@@ -12,6 +12,7 @@ import { addItem } from './inventory';
 import { awareness } from './sense';
 import { playerStats } from '../stats';
 import { greetArrival, nothingDares } from './recognition';
+import { meetPastLife } from './pastLifeMeeting';
 
 // The region map. See docs/SPEC.md (M15) §1.
 
@@ -91,6 +92,47 @@ export function travelTo(ctx: GameContext, toId: string): boolean {
   return true;
 }
 
+/** A way there over several roads: the stops in order (not counting where you stand), its days and its supplies. */
+export interface Route {
+  stops: string[];
+  days: number;
+  supplies: number;
+}
+
+/**
+ * The quickest way to a place with no road straight there (a review, 2026-11-18): by days on the road
+ * at your realm, through places you can survive. The last stop may still be beyond you; the road says
+ * so when you get there. Null when there is no way at all.
+ */
+export function planRoute(state: GameState, toId: string, fromId = currentRegionId(state)): Route | null {
+  if (!REGION_MAP_BY_ID[toId] || fromId === toId) return null;
+  const best = new Map<string, number>([[fromId, 0]]);
+  const came = new Map<string, string>();
+  const open = new Set([fromId]);
+  while (open.size) {
+    let here = '';
+    for (const id of open) if (!here || best.get(id)! < best.get(here)!) here = id;
+    open.delete(here);
+    if (here === toId) break;
+    for (const nb of neighboursOf(here)) {
+      const def = REGION_MAP_BY_ID[nb];
+      if (!def) continue;
+      // Only the destination may want more than your realm: a road through it would kill you.
+      if (nb !== toId && state.player.realm < def.realmReq) continue;
+      const d = best.get(here)! + roadDaysTo(state, nb);
+      if (d < (best.get(nb) ?? Infinity)) {
+        best.set(nb, d);
+        came.set(nb, here);
+        open.add(nb);
+      }
+    }
+  }
+  if (!came.has(toId)) return null;
+  const stops: string[] = [];
+  for (let at = toId; at !== fromId; at = came.get(at)!) stops.unshift(at);
+  return { stops, days: best.get(toId)!, supplies: stops.reduce((n, id) => n + roadSupplies(roadDaysTo(state, id)), 0) };
+}
+
 // ── Teleportation arrays ─────────────────────────────────────────────
 
 /** Roads between here and there, the fewest. */
@@ -161,9 +203,11 @@ export function teleportTo(ctx: GameContext, toId: string): boolean {
   s.action = { type: 'meditate' };
   s.combat = null;
   s.map.regionId = toId;
-  if (!s.map.visited.includes(toId)) s.map.visited.push(toId);
+  const first = !s.map.visited.includes(toId);
+  if (first) s.map.visited.push(toId);
   ctx.log(`🌀 The array blazes and folds the distance shut: you stand in ${regionName(toId)}. (−${cost.toLocaleString()} spirit stones)`, 'info');
   greetArrival(ctx, toId);
+  meetPastLife(ctx, toId, first);
   ctx.invalidate();
   return true;
 }
@@ -181,7 +225,8 @@ export function tickTravel(ctx: GameContext): void {
   const to = REGION_MAP_BY_ID[toId];
   s.map.travellingTo = null;
   s.map.regionId = toId;
-  if (!s.map.visited.includes(toId)) s.map.visited.push(toId);
+  const first = !s.map.visited.includes(toId);
+  if (first) s.map.visited.push(toId);
   s.map.journeys++;
 
   // Nothing on the roads of a land well below you dares it (systems/recognition.ts). The roll is
@@ -202,6 +247,7 @@ export function tickTravel(ctx: GameContext): void {
 
   ctx.log(`🗺️ You arrive at ${regionName(toId)}. ${to.atmosphere}`, 'realm');
   greetArrival(ctx, toId);
+  meetPastLife(ctx, toId, first);
   feedDaos(ctx, ['space', 'freedom'], 30 * (1 + s.player.realm));
   ctx.invalidate();
 }

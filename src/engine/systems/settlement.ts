@@ -1,7 +1,7 @@
 import { earnStones, spendStones } from '../state';
 import { REFINING_STONE } from '../../data/crafting';
 import { chance } from '../rng';
-import { CORE_MARKUP, coreBelow } from '../../data/beastCores';
+import { CORE_MARKUP, coresBelow } from '../../data/beastCores';
 import { abilityValue, atUnity } from './daoAbilities';
 import { ITEMS } from '../../data/items';
 import {
@@ -50,10 +50,12 @@ export function stallsHere(state: GameState) {
   // on gear: the Dao of Destruction's To Unmake sells gear back for up to 60% more, and a courtesy
   // price on it would all but pay for buying it back and forth.
   const off = courtesyHere(state);
-  // The core one tier below your realm's, whatever the market's shelves usually reach (data/beastCores.ts).
-  const core = coreBelow(state.player.realm);
+  // Every core below your realm's, whatever the market's shelves usually reach (data/beastCores.ts).
   const shelf = marketStock(town);
-  const stock = core && !shelf.some((e) => e.itemId === core) ? [...shelf, { itemId: core, price: Math.round(ITEMS[core].sellPrice * CORE_MARKUP), local: false }] : shelf;
+  const cores = coresBelow(state.player.realm)
+    .filter((core) => ITEMS[core] && !shelf.some((e) => e.itemId === core))
+    .map((core) => ({ itemId: core, price: Math.round(ITEMS[core].sellPrice * CORE_MARKUP), local: false }));
+  const stock = cores.length ? [...shelf, ...cores] : shelf;
   return off ? stock.map((e) => (ITEMS[e.itemId]?.equip ? e : { ...e, price: Math.max(1, Math.round(e.price * (1 - off))) })) : stock;
 }
 

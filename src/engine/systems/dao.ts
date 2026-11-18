@@ -230,6 +230,19 @@ function bankInsight(state: GameState, id: DaoId, gained: number): void {
   addStat(state, 'insightGained', ((d.banked - before) / DAO_PERCENT_MAX) * bar);
 }
 
+/**
+ * Add comprehension points (of 100 for the level) to a Dao without losing any: what fits fills this
+ * level, and what would pass 100% waits in the bank for the next one, as other insight does.
+ */
+export function addComprehension(state: GameState, id: DaoId, points: number): void {
+  const d = state.daos[id];
+  if (!d || points <= 0) return;
+  const room = Math.max(0, DAO_PERCENT_MAX - d.percent);
+  const fit = Math.min(room, points);
+  d.percent += fit;
+  if (points > fit) bankInsight(state, id, ((points - fit) / DAO_PERCENT_MAX) * daoInsightBar(id, d.level + 1));
+}
+
 export function grantEpiphany(g: GameContext, id: DaoId): void {
   const d = g.state.daos[id];
   if (d.level >= MAX_DAO_LEVEL) return;

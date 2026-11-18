@@ -26,7 +26,11 @@ export interface SaveTarget {
 
 /** Keep what is there now as an earlier copy, then put the new one in its place. */
 async function replaceKeepingCopy(target: SaveTarget, state: GameState): Promise<string | null> {
-  if (target.current?.created) await keepBackup(target.key, target.current, true);
+  // The confirmation promised this can be undone: if the earlier copy could not be kept (the browser
+  // refused the storage), nothing is replaced. The cultivator stays as it is, ready to save as a file.
+  if (target.current?.created && !(await keepBackup(target.key, target.current, true))) {
+    return 'this browser would not keep a copy of the cultivator there now, so nothing was replaced. Save that one as a file first, then try again.';
+  }
   return target.replace(state);
 }
 

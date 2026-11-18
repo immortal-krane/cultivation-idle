@@ -3,6 +3,7 @@ import { playSfx } from '../audio/engine';
 import { DAILY_TASKS, dailyReward } from '../data/daily';
 import { ITEMS } from '../data/items';
 import { almanacFor } from '../data/time';
+import { dailyTaskTarget } from '../engine/systems/time';
 import { useSettings } from '../platform/settings';
 import { fmt } from './format';
 import { useGame } from './useGame';
@@ -119,7 +120,7 @@ export function DailyFortune() {
           if (!def) return null;
           return (
             <li key={t.id}>
-              <strong>{def.name}</strong> <span className="muted">{def.description(t.target)}</span>
+              <strong>{def.name}</strong> <span className="muted">{def.description(dailyTaskTarget(s, t))}</span>
             </li>
           );
         })}

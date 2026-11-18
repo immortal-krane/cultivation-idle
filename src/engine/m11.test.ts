@@ -321,7 +321,7 @@ describe('master and disciple', () => {
     // Teaching spends comprehension you actually have.
     const dao = game.state.daos[highestDaoId(game.state)];
     dao.level = 5;
-    dao.percent = 100;
+    dao.percent = 80;
     game.invalidate();
 
     const before = dao.percent;
@@ -331,6 +331,33 @@ describe('master and disciple', () => {
     // Teach until they break through; that repays more than a single lesson costs.
     for (let i = 0; i < 20; i++) game.teachDisciple(candidate.uid);
     expect(game.state.lineage.disciples[0].realm).toBeGreaterThan(0);
+  });
+
+  it('a lesson never lowers a Dao full at its bottleneck or drops its banked overflow, and the reward banks past 100%', () => {
+    const game = newGame();
+    game.state.player.realm = TAKE_DISCIPLE_REALM;
+    tickLineage(game);
+    const candidate = game.state.lineage.candidates[0];
+    game.takeDisciple(candidate.uid);
+    const full = game.state.daos.fire;
+    full.level = 3;
+    full.percent = 100;
+    full.banked = 40;
+    const other = game.state.daos.sword;
+    other.level = 2;
+    other.percent = 95;
+    other.banked = 0;
+    game.invalidate();
+    expect(game.teachDisciple(candidate.uid)).toBeTruthy();
+    expect(full.percent).toBe(100);
+    expect(full.banked).toBe(40);
+    expect(other.percent).toBeLessThan(95);
+    // The 18% a breakthrough gives back goes past 100% into the bank, not nowhere.
+    other.percent = 90;
+    game.state.lineage.disciples[0].progress = 0.999;
+    game.teachDisciple(candidate.uid);
+    expect(other.percent).toBe(100);
+    expect(other.banked ?? 0).toBeGreaterThan(0);
   });
 
   it('a Dao at Unity does not stop you teaching: the lesson comes from your best Dao below it', () => {

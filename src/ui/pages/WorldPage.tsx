@@ -95,10 +95,11 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
       ? town.name
       : regionName(currentRegionId(s));
 
-  const go = (page: 'sect' | 'combat' | 'walk' | 'martial') => {
+  // `at`: the place a sheet's button names, so "Hunt here" opens Combat on that hunting ground.
+  const go = (page: 'sect' | 'combat' | 'walk' | 'martial', at?: string) => {
     setSheet(null);
     if (page === 'walk') setWalking(true);
-    else onGo?.(page);
+    else onGo?.(page, at);
   };
 
   return (

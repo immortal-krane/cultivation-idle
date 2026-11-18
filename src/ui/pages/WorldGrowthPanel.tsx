@@ -9,7 +9,7 @@ import {
 import { realmTitle } from '../../data/realms';
 import { itemCount } from '../../engine/systems/inventory';
 import {
-  canStoreTide, currentPaces, MONUMENT_SWORD_REALM, monumentSwords, stewardOf, stewardShare, offeringFor, smallWorldKey, stepBlocker, stepProgress, tendingPace, tideLevel, worldDev, worldRule, worldStage,
+  canStoreTide, currentPaces, MONUMENT_SWORD_REALM, monumentSwords, stewardOf, stewardShare, offeringFor, smallWorldKey, stepBlocker, stepProgress, stewardLedger, tendingPace, tideLevel, worldDev, worldName, worldRule, worldStage,
 } from '../../engine/systems/worldGrowth';
 import { useSettings } from '../../platform/settings';
 import type { WorldEntry } from '../../world3d/galaxy/catalogue';
@@ -183,7 +183,8 @@ function destinations(s: ReturnType<typeof useGame>['state'], from: string): { k
   for (const id of ALL_DAO_ORDER) if (id !== from && mainWorldLit(s, id)) out.push({ key: id, name: DAOS[id].name, region: MAIN_DAO_REGION[id] });
   for (const [k, d] of Object.entries(s.legacy.worlds ?? {})) {
     if (k === from || k in DAOS || d.stage <= 0) continue;
-    out.push({ key: k, name: `A grown world of ${d.region}`, region: d.region });
+    // Its own name, so two grown worlds of one region are told apart (a review, 2026-11-18).
+    out.push({ key: k, name: worldName(k), region: d.region });
   }
   return out;
 }
@@ -213,7 +214,7 @@ function Harbour({ worldKey: key, now }: { worldKey: string; now: number }) {
               <select aria-label="Where the ship goes" value={target?.key ?? ''} onChange={(e) => setPick(e.target.value)}>
                 {options.map((o) => (
                   <option key={o.key} value={o.key}>
-                    {o.name}
+                    {o.name} · {o.region} · {expeditionHours(home, o.region)} h there and back
                   </option>
                 ))}
               </select>
@@ -232,9 +233,13 @@ function Harbour({ worldKey: key, now }: { worldKey: string; now: number }) {
   );
 }
 
-/** Your sanctuaries and your ships, at the top of the page (release 4). */
-export function WorldsSummary() {
+/**
+ * Your sanctuaries, your ships and your stewards (release 4). `onWorld` opens a world by its key: the
+ * steward ledger's names are buttons to it, those waiting on you first.
+ */
+export function WorldsSummary({ onWorld }: { onWorld?: (key: string) => void } = {}) {
   const s = useGame().state;
+  const ledger = stewardLedger(s);
   const sanctuaries = activeSanctuaries(s);
   const ships = s.legacy.expeditions ?? [];
   const stewards = Object.values(s.legacy.worlds ?? {}).filter((d) => d.steward !== undefined).length;
@@ -254,6 +259,23 @@ export function WorldsSummary() {
           A ship to {e.toRegion}, home in {duration((e.back - now) / 1000)}.
         </span>
       ))}
+      {ledger.length > 0 && (
+        <ul className="steward-ledger col" aria-label="Your stewards" style={{ gap: 4, margin: 0, padding: 0, listStyle: 'none' }}>
+          {ledger.map((l) => (
+            <li key={l.uid} className="text-sm">
+              <strong>{l.name}</strong> ·{' '}
+              {onWorld ? (
+                <button type="button" className="link-button" onClick={() => onWorld(l.key)}>
+                  {l.world}
+                </button>
+              ) : (
+                l.world
+              )}{' '}
+              · {l.stage} · <span className={l.waiting ? 'warning-text' : 'muted'}>{l.status}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

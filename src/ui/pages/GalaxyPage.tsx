@@ -5,7 +5,8 @@ import { realmTitle } from '../../data/realms';
 import { WORLD_LIT_LEVEL, WORLD_REGIONS } from '../../data/worlds';
 import { myriadDaos, smallDaos } from '../../engine/systems/universe';
 import { bestDaoLevel, mainWorldLit } from '../../engine/systems/worlds';
-import { useSettings } from '../../platform/settings';
+import { smallWorldKey } from '../../engine/systems/worldGrowth';
+import { updateSettings, useSettings } from '../../platform/settings';
 import { WORLDS, type WorldEntry } from '../../world3d/galaxy/catalogue';
 
 /** A world's place in the galaxy's order, from its key (systems/worldGrowth.ts). */
@@ -41,9 +42,16 @@ type SortBy = 'galaxy' | 'name' | 'region';
 export function GalaxyPage() {
   const s = useGame().state;
   const go = useGo();
-  const { lightWalk, reducedMotion } = useSettings();
+  const { lightWalk, reducedMotion, galaxyList, pinnedWorlds } = useSettings();
   const [view, setView] = useState<GalaxyView>({ level: 'galaxy' });
-  const [drawn, setDrawn] = useState(() => canDrawGalaxy());
+  // "List only" is kept once chosen, so the galaxy is not drawn again on every visit (Atyi).
+  const [drawn, setDrawn] = useState(() => canDrawGalaxy() && !galaxyList);
+  const toggleDrawn = () => {
+    updateSettings({ galaxyList: drawn });
+    setDrawn(!drawn);
+  };
+  // Pinned worlds, the ones you are working on, first on the page (Aaru).
+  const pinned = pinnedWorlds.map((k) => worldIndexOf(k)).filter((i) => i >= 0).map((i) => WORLDS[i]);
   const small = smallDaos(s);
 
   // Lit worlds, one byte each in the galaxy's order. Only ever grows (engine/systems/worlds.ts).
@@ -110,6 +118,16 @@ export function GalaxyPage() {
               </>
             )}
           </nav>
+          {pinned.length > 0 && (
+            <nav aria-label="Pinned worlds" className="row wrap" style={{ gap: 6 }}>
+              <span className="text-sm muted">Pinned:</span>
+              {pinned.map((w) => (
+                <button key={w.index} type="button" className={`small ${chosen?.index === w.index ? 'primary' : ''}`} onClick={() => pickWorld(w.index)}>
+                  📌 {w.name}
+                </button>
+              ))}
+            </nav>
+          )}
           <span className="text-sm">
             <strong>{litCount.toLocaleString()}</strong> of {WORLDS.length.toLocaleString()} worlds lit · {mainLit} of your own Daos, {small.toLocaleString()} small
           </span>
@@ -123,7 +141,7 @@ export function GalaxyPage() {
         <div className="row wrap faint text-xs" style={{ gap: 12 }}>
           {drawn && <span>Drag to turn, scroll or pinch to zoom, click a light to visit it, a name to go to its region.</span>}
           {canDrawGalaxy() && (
-            <button type="button" className="small" onClick={() => setDrawn((d) => !d)}>
+            <button type="button" className="small" onClick={toggleDrawn}>
               {drawn ? 'List only' : 'Show the galaxy'}
             </button>
           )}
@@ -138,7 +156,14 @@ export function GalaxyPage() {
         </span>
       </section>
 
-      <WorldsSummary />
+      <WorldsSummary
+        onWorld={(key) => {
+          const i = worldIndexOf(key);
+          if (i < 0) return;
+          pickWorld(i);
+          document.querySelector('.galaxy-panel')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        }}
+      />
       <Collection lit={lit} onPick={pickWorld} />
     </div>
   );
@@ -147,6 +172,9 @@ export function GalaxyPage() {
 function WorldCard({ world, lit, small, onRegion, go }: { world: WorldEntry; lit: boolean; small: number; onRegion: (r: string) => void; go: (key: string, focus?: string) => void }) {
   const s = useGame().state;
   const level = world.daoId ? bestDaoLevel(s, world.daoId) : 0;
+  const { pinnedWorlds } = useSettings();
+  const key = world.daoId ?? smallWorldKey(world.small ?? 0);
+  const isPinned = pinnedWorlds.includes(key);
   return (
     <div className={`card col ${lit ? 'active' : ''}`} style={{ gap: 4 }} aria-live="polite">
       <div className="spread">
@@ -173,6 +201,9 @@ function WorldCard({ world, lit, small, onRegion, go }: { world: WorldEntry; lit
       <div className="row wrap" style={{ gap: 6 }}>
         <button type="button" className="small" onClick={() => onRegion(world.region)}>
           Back to {world.region}
+        </button>
+        <button type="button" className="small" aria-pressed={isPinned} onClick={() => updateSettings({ pinnedWorlds: isPinned ? pinnedWorlds.filter((k) => k !== key) : [...pinnedWorlds, key] })}>
+          {isPinned ? 'Unpin' : '📌 Pin this world'}
         </button>
         {world.daoId && (
           <button type="button" className="small" onClick={() => go('dao', `dao:${world.daoId}`)}>

@@ -23,6 +23,7 @@ import { attuneCheck, mansionCap, mansionRank, readingBlocker, readingCost, rero
 import { combatPuppetIn, combatPuppetSlots, EXTRA_PUPPET_SHARE, hasCombatPuppetSlot, PUPPETEER_SLOT_LEVELS, puppetPowerMult, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
 import { spiritualSense } from '../../engine/systems/sense';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
+import { eggCheck } from '../../engine/systems/beasts';
 import { Bar, ConfirmButton, ModifierList, SteadySelect } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -127,7 +128,6 @@ function Incubator({ index }: { index: number }) {
     );
   }
   const eggs = Object.keys(s.bank).filter((id) => SPECIES_BY_EGG[id] && s.bank[id] > 0);
-  const taming = skillLevel(s, 'beastTaming');
   return (
     <div className="card">
       <strong>Incubator {index + 1}</strong>
@@ -136,13 +136,16 @@ function Incubator({ index }: { index: number }) {
         <option value="">{eggs.length ? 'Choose an egg…' : 'No eggs in storage'}</option>
         {eggs.map((id) => {
           const sp = SPECIES_BY_EGG[id];
+          // Why an egg will not go in, on the egg itself: players missed it in the Chronicle.
+          const why = eggCheck(s, id);
           return (
-            <option key={id} value={id} disabled={taming < sp.tamingLevel}>
-              {sp.name} ({s.bank[id]}){taming < sp.tamingLevel ? `. Taming ${sp.tamingLevel}` : ''}
+            <option key={id} value={id} disabled={!why.ok}>
+              {sp.name} ({s.bank[id]}){why.ok ? '' : `. ${why.reason}`}
             </option>
           );
         })}
       </SteadySelect>
+      {eggs.some((id) => !eggCheck(s, id).ok) && <span className="faint text-xs">An egg that will not hatch for you yet says why.</span>}
       <button className="small primary" disabled={!choice} onClick={() => { game.placeEgg(index, choice); setChoice(''); }}>
         Incubate
       </button>

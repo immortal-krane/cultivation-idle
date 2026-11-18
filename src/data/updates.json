@@ -1,6 +1,44 @@
 [
   {
     "date": "2026-11-18",
+    "title": "Fixes from the Discord, and the road shown",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Fixes",
+        "items": [
+          "Teaching a disciple no longer drops a full Dao to 94%. Lessons take from a Dao still learning, and the rank-up reward past 100% waits for the next level.",
+          "Soul seclusion works from the Nascent Soul on, and wakes a soul never nurtured.",
+          "Answering a stele challenge always says who won and what stones changed hands, and why none did when the wager could not be staked.",
+          "A daily task carried over from a past life now asks your current realm's amount, and big numbers fit their bar.",
+          "Damage dealt on the fight card is all your lives' damage, and now says so.",
+          "An egg that will not hatch for you says why in the incubator.",
+          "A rival's card explains that affinity and the rivalry are two measures, and shows the rivalry the vow asks for.",
+          "The puppeteer's icon shows in Chrome on Windows.",
+          "The planet on a world's card in The Three Thousand draws again.",
+          "Queue the batch keeps your Keep at least reserve.",
+          "Hunt here opens the hunting ground you stand in.",
+          "A steward comes home when their world becomes a Sanctuary.",
+          "Replacing a save never goes ahead without its undo copy."
+        ]
+      },
+      {
+        "heading": "New",
+        "items": [
+          "A steward ledger on The Three Thousand: each steward, their world, and what it waits on, those waiting on you first.",
+          "Show the road: a place with no road straight there shows the way, its days and supplies, and the first road to take.",
+          "On your first visit to the Hall of Past Lives in a life, someone from your last life steps forward.",
+          "Pin worlds on The Three Thousand, and List only stays chosen.",
+          "Markets sell every beast core below your realm's.",
+          "Quick search offers an item in your storage ring and in the codex.",
+          "Expeditions and sanctuaries name each world."
+        ]
+      }
+    ],
+    "next": "the rest of the monster portraits and the technique pictures."
+  },
+  {
+    "date": "2026-11-18",
     "title": "The lands beyond the Dao",
     "intro": "",
     "sections": [
@@ -977,78 +1015,5 @@
       }
     ],
     "next": "bosses with habits you prepare for, and the Dao trials."
-  },
-  {
-    "date": "2026-11-10",
-    "title": "Rivals Who Keep Up, One Queue, and Safer Saves",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Martial Stage",
-        "items": [
-          "From Void Refinement up, rivals keep training as they climb. A rival of your realm is a real fight again, and gifted ones can beat you.",
-          "Past Dao Ancestor, rivals are finally armed for their realm.",
-          "Dao companions train the same way, so they no longer fall far behind.",
-          "Duel odds update whenever your build or theirs changes."
-        ]
-      },
-      {
-        "heading": "One queue for every activity",
-        "items": [
-          "The work queue and the combat queue are now one list of up to 20 jobs, on every profession page and the Combat page.",
-          "Add meditation, body tempering, nurturing the soul, refining the dantian or contemplating a Dao, for a number of hours or until it stops by itself.",
-          "Move a job earlier with the arrow. Your old queues moved into the new one."
-        ]
-      },
-      {
-        "heading": "Beasts",
-        "items": [
-          "The Iron-Shell Tortoise, Frost Soul Serpent and Lantern Moth now give a share of their stat that grows with their level, so they stay useful past Core Formation.",
-          "The Spirit Spring regains a share of your vitality as well."
-        ]
-      },
-      {
-        "heading": "A harder late game",
-        "items": [
-          "Tribulations from Void Refinement up are much harder. Full preparation clears one most of the time, not every time.",
-          "Region lords keep growing past Dao Ancestor.",
-          "Each stage from Core Formation strains the meridians a little more."
-        ]
-      },
-      {
-        "heading": "Saves",
-        "items": [
-          "If your browser can't save, the game now tells you and offers an export.",
-          "An earlier copy of your cultivator is kept every hour, the last three, with Restore in Settings.",
-          "A save that names something the game no longer has is put right instead of breaking.",
-          "Opening the same cultivator in a second tab makes the first one step aside, so the two can't overwrite each other.",
-          "If the game can't start, the page says so and offers a reload instead of staying blank."
-        ]
-      },
-      {
-        "heading": "The story",
-        "items": [
-          "Kill Xue Wuhen in Act II and he stays dead for that life: off the Martial Stage, out of challenges, and no longer someone you can court."
-        ]
-      },
-      {
-        "heading": "Smaller things",
-        "items": [
-          "Rename your cultivator from the Character page. Children carrying the family name follow.",
-          "Secret realm floors now count the arts you carry.",
-          "Higher forging sets ask for more skill than the set below them.",
-          "A puppet's rare find goes to the Chronicle without a popup.",
-          "Spare beasts bind into the next of their kind when there is room."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "Formation, staff, fan and soul refilled their resource twice between beasts. It now refills once, so they gather a little less between kills.",
-          "Dao suppression in duels between players now works both ways."
-        ]
-      }
-    ],
-    "next": "more of your suggestions from the Discord."
   }
 ]

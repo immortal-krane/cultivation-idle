@@ -297,7 +297,7 @@ function WorkQueue({ skill }: { skill: SkillId }) {
           <span className="muted">of each ingredient</span>
         </label>
       )}
-      {chosen && <BatchPlan actionId={chosen} qty={mode === 'times' ? qty : null} hold={mode === 'until' ? qty : null} />}
+      {chosen && <BatchPlan actionId={chosen} qty={mode === 'times' ? qty : null} hold={mode === 'until' ? qty : null} keep={hasInputs ? keep : 0} />}
     </div>
   );
   return <ActivityQueue adder={adder} />;

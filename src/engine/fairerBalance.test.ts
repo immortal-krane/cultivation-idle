@@ -127,6 +127,19 @@ describe('release 3: the late game', () => {
     expect(core?.price).toBe(Math.max(1, Math.round(Math.round(ITEMS.beast_core_5.sellPrice * CORE_MARKUP) * (1 - courtesyHere(s)))));
   });
 
+  it('and every tier below that too: past Dao Ancestor the fifth and sixth are for sale (Inirlan)', async () => {
+    const { coresBelow } = await import('../data/beastCores');
+    expect(coresBelow(0)).toEqual([]);
+    expect(coresBelow(30)).toEqual(['beast_core_1', 'beast_core_2', 'beast_core_3', 'beast_core_4', 'beast_core_5', 'beast_core_6', 'beast_core_7']);
+    const { stallsHere } = await import('./systems/settlement');
+    const game = newSimGame(5);
+    game.state.player.realm = 30;
+    const shelf = stallsHere(game.state);
+    if (!shelf.length) return; // The test cultivator stands outside any market.
+    for (const tier of [5, 6, 7]) expect(shelf.some((e) => e.itemId === `beast_core_${tier}`), `tier ${tier}`).toBe(true);
+    expect(shelf.some((e) => e.itemId === 'beast_core_8')).toBe(false);
+  });
+
   it('every realm past Dao Ancestor has a lord of its own, and beasts enough', async () => {
     const { MONSTERS, realmLords } = await import('../data/combat');
     for (let r = 18; r <= LAST_OPEN_REALM; r++) {

@@ -22,6 +22,15 @@ export function coreBelow(realm: number): string | null {
   return tier >= 1 ? coreId(tier) : null;
 }
 
+/**
+ * Every core below your realm's, which every market keeps for you (Inirlan, 2026-11-18): past Dao
+ * Ancestor the sect sends seventh-tier cores by the cartload, but four Gu eat fifth-tier ones, and the
+ * one tier below yours was the only one for sale.
+ */
+export function coresBelow(realm: number): string[] {
+  return Array.from({ length: Math.max(0, coreTierOf(realm) - 1) }, (_, i) => coreId(i + 1));
+}
+
 /** A market's price for that core, times its worth: well above any market's usual mark-up. */
 export const CORE_MARKUP = 3;
 

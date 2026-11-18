@@ -2,11 +2,11 @@ import { useState, type CSSProperties } from 'react';
 import { TOWN_VIEW_SPOTS } from '../../data/townView';
 import { LANDMARKS, SECRETS } from '../../data/explore';
 import { ITEMS } from '../../data/items';
-import { daysText, mapLayerOf, REGION_MAP_BY_ID, regionDanger, roadSupplies } from '../../data/map';
+import { daysText, mapLayerOf, neighboursOf, REGION_MAP_BY_ID, regionDanger, roadSupplies } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION, TIERS, type VenueKind } from '../../data/settlements';
-import { currentRegionId, isTravelling, journeyDays, regionName, roadDaysTo, teleportBlocker, teleportCost, teleportMinutes, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
+import { currentRegionId, isTravelling, journeyDays, planRoute, regionName, roadDaysTo, type Route, teleportBlocker, teleportCost, teleportMinutes, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { tradeBlocker } from '../../engine/systems/place';
 import { regionArt, townArt } from '../art/gameArt';
@@ -30,7 +30,7 @@ import { MarketVenue, RestaurantVenue, TeahouseVenue } from './SettlementPanel';
 
 export type Opened = { kind: 'place'; region: string } | { kind: 'sect'; sect: string; region: string };
 
-export function PlaceSheet({ opened, onClose, onGo }: { opened: Opened; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk') => void }) {
+export function PlaceSheet({ opened, onClose, onGo }: { opened: Opened; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk', at?: string) => void }) {
   if (opened.kind === 'sect') return <SectSheet sectId={opened.sect} region={opened.region} onClose={onClose} onGo={onGo} />;
   return <RegionSheet regionId={opened.region} onClose={onClose} onGo={onGo} />;
 }
@@ -43,7 +43,7 @@ const VENUE: Record<VenueKind, { icon: string; name: string }> = {
 };
 const VENUE_LABEL = (v: VenueKind) => `${VENUE[v].icon} ${VENUE[v].name}`;
 
-function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk') => void }) {
+function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk', at?: string) => void }) {
   const game = useGame();
   const walkOn = useSettings().walking;
   const s = game.state;
@@ -54,6 +54,8 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
   const isHere = regionId === currentRegionId(s) && !travelling;
   const known = isHere || s.map.visited.includes(regionId);
   const blocker = travelBlocker(s, regionId);
+  // No road straight there: the way over several, if there is one.
+  const route = !isHere && !travelling && !neighboursOf(currentRegionId(s)).includes(regionId) ? planRoute(s, regionId) : null;
   const [venue, setVenue] = useState<VenueKind | null>(town?.venues[0] ?? null);
 
   return (
@@ -84,7 +86,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
         <div className="row wrap">
           <span className="tag jade">You are here</span>
           {isUnlocked(s, 'combat') && (
-            <button className="small" onClick={() => onGo('combat')}>
+            <button className="small" onClick={() => onGo('combat', regionId)}>
               Hunt here
             </button>
           )}
@@ -98,6 +100,10 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
         <OnTheRoad />
       ) : (
         <section className="panel col stack-2">
+          {route ? (
+            <RouteThere regionId={regionId} route={route} onDone={onClose} />
+          ) : (
+          <>
           <div className="spread wrap">
             <strong>The road there</strong>
             <span className="muted text-sm">
@@ -119,6 +125,8 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
             >
               Travel here
             </ConfirmButton>
+          )}
+          </>
           )}
           <TeleportOffer regionId={regionId} onDone={onClose} />
         </section>
@@ -241,6 +249,49 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
 }
 
 /**
+ * Show the road (a review, 2026-11-18): a place with no road straight there gets the quickest way over
+ * several (systems/map.ts, planRoute), its stops, its days and supplies, and the first leg to take.
+ */
+function RouteThere({ regionId, route, onDone }: { regionId: string; route: Route | null; onDone: () => void }) {
+  const game = useGame();
+  const s = game.state;
+  if (!route) return null;
+  const first = route.stops[0];
+  const blocker = travelBlocker(s, first);
+  const end = REGION_MAP_BY_ID[regionId];
+  const tooHigh = s.player.realm < end.realmReq;
+  return (
+    <>
+      <div className="spread wrap">
+        <strong>The road there</strong>
+        <span className="muted text-sm">
+          {route.stops.length} {route.stops.length === 1 ? 'road' : 'roads'} · {daysText(route.days)} in all · 💠 {route.supplies.toLocaleString()} in supplies · needs {realmTitle(end.realmReq)}
+        </span>
+      </div>
+      <span className="text-sm">
+        No road runs straight there. The way: {[currentRegionId(s), ...route.stops].map((id) => regionName(id)).join(' → ')}.
+      </span>
+      {tooHigh && <span className="warning-text text-sm">The last road would kill you until you reach {realmTitle(end.realmReq)}.</span>}
+      {blocker ? (
+        <span className="faint text-sm">{blocker}</span>
+      ) : (
+        <ConfirmButton
+          className="primary"
+          question={`Set out for ${regionName(first)}, the first stop? ${daysText(roadDaysTo(s, first))} on the road, and you cannot act until you arrive.`}
+          confirm="Set out"
+          onConfirm={() => {
+            game.travelTo(first);
+            onDone();
+          }}
+        >
+          Take the first road, to {regionName(first)}
+        </ConfirmButton>
+      )}
+    </>
+  );
+}
+
+/**
  * The teleportation array: anywhere your realm can bear, dearer where you have never stood, reached at once, for
  * spirit stones (systems/map.ts). Offered beside the road, so the two prices can be compared.
  */
@@ -301,7 +352,7 @@ function OnTheRoad() {
 }
 
 /** Also opened from the sect's hall while walking (src/world3d), where the scene is its picture already. */
-export function SectSheet({ sectId, region, onClose, onGo, painted = true }: { sectId: string; region: string; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk') => void; painted?: boolean }) {
+export function SectSheet({ sectId, region, onClose, onGo, painted = true }: { sectId: string; region: string; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk', at?: string) => void; painted?: boolean }) {
   const game = useGame();
   const sect = SECT_BY_ID[sectId];
   const town = SETTLEMENT_BY_REGION[region];

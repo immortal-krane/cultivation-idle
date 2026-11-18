@@ -9,19 +9,21 @@ import { useGame } from './useGame';
  * is missing and how to make it, and a button that queues the crafts that feed it before the batch.
  * Folded, under the recipe adder: it is there for the batch that needs it.
  */
-export function BatchPlan({ actionId, qty, hold }: { actionId: string; qty: number | null; hold: number | null }) {
+export function BatchPlan({ actionId, qty, hold, keep = 0 }: { actionId: string; qty: number | null; hold: number | null; keep?: number }) {
   const game = useGame();
   const s = game.state;
   const def = SKILL_ACTIONS[actionId];
   if (!def || def.inputs.length === 0) return null;
   const runs = hold !== null ? runsToHold(s, actionId, hold) : Math.max(0, Math.floor(qty ?? 0));
-  const plan = planBatch(s, actionId, runs);
+  const plan = planBatch(s, actionId, runs, keep);
   const short = plan.lines.filter((l) => l.short > 0 && l.depth === 0);
   const room = queueRoom(s);
   const queueAll = () => {
-    for (const j of plan.jobs) game.queueCraft(j.actionId, j.qty);
-    if (hold !== null) game.queueCraft(actionId, 1, { until: hold });
-    else game.queueCraft(actionId, runs);
+    // The reserve goes with every job, so the crafts that feed the batch keep it too.
+    const reserve = keep > 0 ? { keep } : {};
+    for (const j of plan.jobs) game.queueCraft(j.actionId, j.qty, reserve);
+    if (hold !== null) game.queueCraft(actionId, 1, { until: hold, ...reserve });
+    else game.queueCraft(actionId, runs, reserve);
   };
   return (
     <details className="text-sm">

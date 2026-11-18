@@ -81,6 +81,9 @@ const BODY_VERT = /* glsl */ `
 `;
 
 const BODY_FRAG = /* glsl */ `
+  // three.js gives the model matrix to the vertex shader only; the smooth ground below turns its
+  // slopes by it here too, and without this the planet's shader did not compile (2026-11-18).
+  uniform mat4 modelMatrix;
   uniform vec3 uDeep;
   uniform float uRelief;
   uniform float uRidge;

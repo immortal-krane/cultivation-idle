@@ -1,10 +1,12 @@
 import { ACHIEVEMENTS } from '../data/achievements';
-import { MONSTERS } from '../data/combat';
+import { MONSTERS, PATHS } from '../data/combat';
+import { ROOMS } from '../data/abode';
+import { RIVALS } from '../data/rivals';
 import { DAOS } from '../data/daos';
 import { CROPS } from '../data/farming';
 import { ITEMS } from '../data/items';
 import { PUPPETS } from '../data/puppets';
-import { SKILL_ACTIONS } from '../data/skills';
+import { SKILL_ACTIONS, SKILLS } from '../data/skills';
 
 /**
  * Emoji newer than Emoji 12 (2019), each with an older one that says nearly the same.
@@ -16,7 +18,7 @@ import { SKILL_ACTIONS } from '../data/skills';
 export const OLDER_EMOJI: Record<string, string> = {
   '🪨': '⛰️', '🪷': '🌸', '🪢': '➰', '🪵': '🌲', '🪶': '🍃', '🪞': '🔮', '🫧': '💧', '🪱': '🐛',
   '🪭': '🎐', '🪡': '📍', '🫀': '❤️', '🫙': '🏺', '🫚': '🥕', '🪽': '🕊️', '🪖': '⛑️', '🪬': '🧿',
-  '🪙': '💰', '🪆': '🎎', '🫖': '🍵', '🪜': '🧗', '🪻': '💐', '🫗': '🥛', '🩵': '💙', '🥷': '👤',
+  '🪙': '💰', '🪆': '🧵', '🫖': '🍵', '🪜': '🧗', '🪻': '💐', '🫗': '🥛', '🩵': '💙', '🥷': '👤',
   '🫳': '✋', '🪸': '🐚', '🦣': '🐘', '🪣': '🧺', '🫕': '🍲', '🪟': '🖼️', '🪴': '🌱', '🪿': '🦢',
   '🪲': '🐞', '🪮': '✨', '🩴': '👡', '🪄': '✨',
 };
@@ -80,6 +82,11 @@ export function applyEmojiFallback(): void {
     Object.values(MONSTERS),
     ACHIEVEMENTS,
     PUPPETS,
+    // The paths too: the puppeteer's doll was blank on the Paths page and the belt in Chrome on Windows (2026-11-18).
+    Object.values(PATHS),
+    Object.values(SKILLS),
+    RIVALS,
+    ROOMS,
   ];
   for (const list of lists) {
     for (const def of list) {

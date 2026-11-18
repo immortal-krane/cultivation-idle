@@ -346,7 +346,7 @@ export function CharacterPage() {
               <span>{fmtInt(s.stats.kills ?? 0)}</span>
               <span>Defeats</span>
               <span>{fmtInt(s.stats.defeats ?? 0)}</span>
-              <span>Damage dealt</span>
+              <span>Damage dealt (every life)</span>
               <span>{fmt(s.stats.damageDealt ?? 0)}</span>
               <span>Damage taken</span>
               <span>{fmt(s.stats.damageTaken ?? 0)}</span>

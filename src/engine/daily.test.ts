@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { DAILY_TASKS } from '../data/daily';
 import { Game } from './game';
 import { createInitialState } from './state';
-import { checkDailyReset } from './systems/time';
+import { checkDailyReset, dailyTaskProgress } from './systems/time';
 
 // The day's fortune sticks (ui/DailyFortune.tsx) rest on three rules kept here: a new day brings
 // a new draw, the first day has none (it has the tutorial), and the streak counts days in a row.
@@ -51,5 +52,16 @@ describe('the day’s fortune', () => {
     expect(g.state.daily.streak).toBe(3);
     checkDailyReset(g, noon + 5 * DAY);
     expect(g.state.daily.streak).toBe(1);
+  });
+});
+
+describe('a day’s task kept into a new life', () => {
+  it('never asks more than the current realm does', () => {
+    const g = newcomer(new Date(2026, 8, 20, 12).getTime());
+    g.state.player.realm = 3;
+    g.state.daily.tasks = [{ id: 'qi', target: 1.2e24, base: 0, claimed: false }];
+    const { target } = dailyTaskProgress(g.state, 0);
+    expect(target).toBeLessThan(1e8);
+    expect(target).toBe(DAILY_TASKS.find((t) => t.id === 'qi')!.target(3));
   });
 });

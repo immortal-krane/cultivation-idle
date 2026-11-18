@@ -11,6 +11,7 @@ import {
   COMPANION_BY_ID,
   COMPANIONS,
   MAX_BOND_LEVEL,
+  RIVAL_VOW_RELATION,
   TASTES_REVEALED_AT,
   VOW_AFFINITY,
   type CompanionDef,
@@ -376,7 +377,12 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
       <div className="muted text-sm detail-2">{def.personality}</div>
       <div className="spread">
         <span style={{ color: stage.color }}>{stage.name}</span>
-        <span className="faint detail-2">{aff} / 100</span>
+        {/* A rival has a second measure, the rivalry, which the vow also asks for: named on the same
+            line, so the two numbers are not read as one (a player at 97 affinity read 48 as a bug). */}
+        <span className="faint detail-2" title={def.kind === 'rival' ? `Affinity is how warm ${def.name} is to you. The rivalry is a second measure; the vow asks ${RIVAL_VOW_RELATION}.` : undefined}>
+          affinity {aff} / 100
+          {def.kind === 'rival' && s.rivals[def.id] ? ` · rivalry ${s.rivals[def.id].relation} / ${RIVAL_VOW_RELATION}` : ''}
+        </span>
       </div>
       <div className="bar">
         <div className="fill" style={{ width: `${aff}%`, background: stage.color }} />

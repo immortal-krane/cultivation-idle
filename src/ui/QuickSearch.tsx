@@ -70,7 +70,10 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: st
     for (const p of PAGES) if (isUnlocked(s, p.key) && has(p.name)) hits.push({ key: `page:${p.key}`, label: p.name, kind: 'Page', page: p.key });
     for (const id of Object.keys(s.codex.items)) {
       const def = ITEMS[id];
-      if (def && !def.baseId && has(def.name)) hits.push({ key: `item:${id}`, label: `${def.icon} ${def.name}`, kind: 'In your ring or codex', page: s.bank[id] ? 'bank' : 'codex', focus: `item:${id}` });
+      if (!def || def.baseId || !has(def.name)) continue;
+      // Both, when you hold it: the ring to use it, the codex to read where it comes from (Summer Leon).
+      if (s.bank[id]) hits.push({ key: `item:${id}`, label: `${def.icon} ${def.name}`, kind: 'In your storage ring', page: 'bank', focus: `item:${id}` });
+      hits.push({ key: `codex:${id}`, label: `${def.icon} ${def.name}`, kind: 'In the codex', page: 'codex', focus: `item:${id}` });
     }
     for (const a of Object.values(SKILL_ACTIONS)) {
       const page = `skill:${a.skill}`;

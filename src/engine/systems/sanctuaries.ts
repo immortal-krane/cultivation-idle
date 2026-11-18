@@ -3,7 +3,7 @@ import type { Modifier } from '../../data/types';
 import { FORBIDDEN_SANCTUARY, SANCTUARY, SANCTUARY_LEVELS, SANCTUARY_SLOTS, slotsAt, SMALL_SANCTUARY_LEVELS } from '../../data/worldGrowth';
 import { MAIN_DAO_REGION } from '../../data/worlds';
 import type { GameContext, GameState } from '../state';
-import { worldDev, worldStage } from './worldGrowth';
+import { worldDev, worldName, worldStage } from './worldGrowth';
 
 /**
  * Sanctuaries (roadmap stage 42, release 4; the owner's choice of 2026-11-15): a world grown whole can
@@ -45,8 +45,8 @@ export function sanctuaryBonus(s: GameState, key: string): Modifier[] {
   return great ? scale(DAOS[great].perLevel, SMALL_SANCTUARY_LEVELS) : [{ ...FORBIDDEN_SANCTUARY }];
 }
 
-export function sanctuaryName(s: GameState, key: string): string {
-  return key in DAOS ? `${DAOS[key as DaoId].name} sanctuary` : `A sanctuary of ${worldDev(s, key)?.region ?? 'the small Daos'}`;
+export function sanctuaryName(_s: GameState, key: string): string {
+  return `${worldName(key)} sanctuary`;
 }
 
 export function sanctuarySources(s: GameState): { source: string; modifiers: Modifier[] }[] {

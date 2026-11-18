@@ -123,6 +123,20 @@ describe('knowing what a job will take', () => {
     s.bank[out.itemId] = 0;
     expect(runsToHold(s, fed.id, out.qty * 3)).toBe(3);
   });
+
+  it('a batch planned with "Keep at least" leaves the reserve alone, and its queued jobs keep it too', () => {
+    const game = newSimGame(3);
+    const s = game.state;
+    const input = fed.inputs[0];
+    // Exactly enough for five, plus nothing to spare: with ten kept, all five are short.
+    s.bank[input.itemId] = input.qty * 5;
+    expect(planBatch(s, fed.id, 5).lines[0].short).toBe(0);
+    const kept = planBatch(s, fed.id, 5, 10);
+    expect(kept.lines[0]).toMatchObject({ have: input.qty * 5 - 10, short: 10 });
+    // Fewer than the reserve held: none of it counts.
+    s.bank[input.itemId] = 4;
+    expect(planBatch(s, fed.id, 1, 10).lines[0].have).toBe(0);
+  });
 });
 
 describe('going to the exact thing', () => {

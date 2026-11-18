@@ -66,6 +66,10 @@ export interface DeviceSettings {
   navFolded: string[];
   /** How a Martial Stage duel plays out (ui/DuelReplay.tsx): in its own time, four times as fast, or the result at once. */
   duelPlayback: DuelPlayback;
+  /** The Three Thousand as a list, the galaxy not drawn: kept once chosen (Atyi, 2026-11-18). */
+  galaxyList: boolean;
+  /** Worlds pinned to the top of The Three Thousand, by key (engine/systems/worldGrowth.ts), newest last (Aaru, 2026-11-18). */
+  pinnedWorlds: string[];
 }
 
 export type DuelPlayback = 'watch' | 'fast' | 'instant';
@@ -138,6 +142,8 @@ const DEFAULTS: DeviceSettings = {
   navOrder: [],
   navFolded: [],
   duelPlayback: 'fast',
+  galaxyList: false,
+  pinnedWorlds: [],
 };
 
 /**
@@ -167,6 +173,8 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   if (typeof merged.reminders !== 'boolean') merged.reminders = false;
   if (!merged.reminderKinds || typeof merged.reminderKinds !== 'object') merged.reminderKinds = {};
   if (!Array.isArray(merged.navOrder) || merged.navOrder.some((x) => typeof x !== 'string')) merged.navOrder = [];
+  if (typeof merged.galaxyList !== 'boolean') merged.galaxyList = false;
+  if (!Array.isArray(merged.pinnedWorlds) || merged.pinnedWorlds.some((x) => typeof x !== 'string')) merged.pinnedWorlds = [];
   if (!Array.isArray(merged.navFolded) || merged.navFolded.some((x) => typeof x !== 'string')) merged.navFolded = [];
   if (!merged.sounds || typeof merged.sounds !== 'object') merged.sounds = {};
   // A sound this version does not have plays its kind's own instead.

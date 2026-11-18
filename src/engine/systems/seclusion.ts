@@ -1,4 +1,4 @@
-import { addSoulForce, soulRate } from './soul';
+import { addSoulForce, nurtureBlocker, soulRate } from './soul';
 import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
 import { DAY_REAL_SEC } from '../../data/time';
 import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, momentsFor, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type MomentKind, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
@@ -86,7 +86,7 @@ export function seclusionProgress(state: GameState): { served: number; total: nu
 }
 
 /** Why you cannot seal the door on this term, or null when you can. */
-export function seclusionBlocker(state: GameState, ctx: GameContext, termId: string): string | null {
+export function seclusionBlocker(state: GameState, ctx: GameContext, termId: string, focus: SeclusionFocus = 'insight'): string | null {
   const term = SECLUSION_BY_ID[termId];
   if (!term) return 'No such term.';
   if (inSeclusion(state)) return 'You are already sealed in.';
@@ -94,6 +94,11 @@ export function seclusionBlocker(state: GameState, ctx: GameContext, termId: str
     return 'A body that has not reached Qi Refining cannot be left alone that long.';
   }
   if (state.action && state.action.type !== 'meditate') return 'Finish what you are doing first.';
+  // Sealed in for the soul only helps a soul that can still be nurtured.
+  if (focus === 'soul') {
+    const soulBlock = nurtureBlocker(state);
+    if (soulBlock) return soulBlock;
+  }
 
   // The game refuses to let you sleepwalk into dying in the cave.
   const years = term.days / 365;
@@ -109,7 +114,7 @@ export function seclusionBlocker(state: GameState, ctx: GameContext, termId: str
 
 export function enterSeclusion(ctx: GameContext, termId: string, focus: SeclusionFocus = 'insight', daoId: DaoId | null = null): boolean {
   const s = ctx.state;
-  if (seclusionBlocker(s, ctx, termId)) return false;
+  if (seclusionBlocker(s, ctx, termId, focus)) return false;
   const term = SECLUSION_BY_ID[termId];
   // The term's moments, spread evenly through it (data/seclusion.ts).
   const n = momentsFor(term.days);
@@ -249,6 +254,13 @@ export function tickSeclusion(ctx: GameContext): void {
     // Sealed in to settle the heart: it comes a little nearer whole each day (data/seclusion.ts).
     if (s.seclusion.focus === 'heart' && !facingWall(s)) s.player.daoHeart = Math.min(100, heartAfter(s.player.daoHeart, days));
     // Sealed in for the soul: it is nurtured behind the door at the term's pace (systems/soul.ts).
+    // A soul never nurtured before wakes behind the door, as it does when nurtured by hand.
+    if (s.seclusion.focus === 'soul' && !facingWall(s) && s.soul.rank === 0 && !nurtureBlocker(s)) {
+      s.soul.rank = 1;
+      s.soul.stage = 0;
+      ctx.log('👁️ Your soul wakes behind the sealed door, and knows itself for the first time: Awakened Soul.', 'realm');
+      ctx.invalidate();
+    }
     if (s.seclusion.focus === 'soul' && !facingWall(s) && s.soul.rank > 0) addSoulForce(ctx, soulRate(s) * term.cultivationMult * DAY_REAL_SEC * days);
   }
 
@@ -277,7 +289,7 @@ export function tickSeclusion(ctx: GameContext): void {
     // A report not yet read is added to, not written over (review F34).
     if (report) s.seclusion.pendingReport = unread && unread.karmaBefore === undefined && report.karmaBefore === undefined ? addReports(unread, report) : report;
     // Sealed again at once, for a cultivator away for long stretches, if they asked for it.
-    if (report && !report.early && !wall && s.seclusion.repeat && !seclusionBlocker(s, ctx, termId)) {
+    if (report && !report.early && !wall && s.seclusion.repeat && !seclusionBlocker(s, ctx, termId, focus)) {
       const pending = s.seclusion.pendingReport;
       if (enterSeclusion(ctx, termId, focus, daoId)) s.seclusion.pendingReport = pending;
     }

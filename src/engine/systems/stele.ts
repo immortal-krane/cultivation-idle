@@ -261,7 +261,8 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, a
 
   const rankAfter = playerRank(s);
   s.stele.bestRank = Math.min(s.stele.bestRank ?? 99, rankAfter);
-  ctx.log(result.won ? `⚔️ You defeat ${rival.name}.` : `⚔️ ${rival.name} defeats you.`, result.won ? 'success' : 'danger');
+  // The log names what changed hands (or that nothing did), so a bout never ends in silence.
+  ctx.log(`⚔️ ${result.won ? `You defeat ${rival.name}.` : `${rival.name} defeats you.`} ${detail}`, result.won ? 'success' : 'danger');
   ctx.invalidate();
   const margin = result.won
     ? `You end it on ${Math.round(result.playerHpPct * 100)}% of your vitality.`
@@ -566,7 +567,8 @@ export function answerChallenge(ctx: GameContext, accept: boolean): DuelOutcome 
   }
 
   // Answering is never blocked by the ten days you would wait to challenge them yourself.
-  const stake = pending.stake === 'stones' && duelBlocker(s, pending.rivalId, 'stones', true) ? 'nothing' : pending.stake;
+  const stonesBlocker = pending.stake === 'stones' ? duelBlocker(s, pending.rivalId, 'stones', true) : null;
+  const stake = stonesBlocker ? 'nothing' : pending.stake;
   const blocked = duelBlocker(s, pending.rivalId, stake, true);
   if (blocked) {
     // Never spent for nothing: say why there is no bout, and the challenge lapses with no harm done.
@@ -576,5 +578,10 @@ export function answerChallenge(ctx: GameContext, accept: boolean): DuelOutcome 
     return text;
   }
   s.stele.answered++;
-  return challenge(ctx, pending.rivalId, stake, true);
+  // The stones were named on the stele, but cannot change hands now (too few on either side): it is
+  // fought as a friendly bout, and it says so instead of paying nothing in silence.
+  if (stonesBlocker) ctx.log(`📜 The stone wager is off, so this is a friendly bout with no stones staked: ${stonesBlocker}`, 'info');
+  const out = challenge(ctx, pending.rivalId, stake, true);
+  if (out && stonesBlocker) out.text = `No stones were staked (${stonesBlocker}) ${out.text}`;
+  return out;
 }

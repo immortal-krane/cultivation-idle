@@ -10,6 +10,7 @@ import {
   TIDE_STORE_AT, TIDE_STORES_MAX, TIME_LANDS, VENT_RATES, VENT_SEC_PER_POINT, WORLD_STAGES, type GatherSkill, type WorldRule, type WorldStage,
 } from '../../data/worldGrowth';
 import { realmTitle } from '../../data/realms';
+import { smallDaoAt } from '../../data/smallDaos';
 import { spendStones, type GameContext, type GameState, type WorldDev } from '../state';
 import { gainInsightSpilling } from './dao';
 import { addItem, itemCount, removeItem } from './inventory';
@@ -22,6 +23,13 @@ import { bestDaoLevel, mainWorldLit, smallWorldLit } from './worlds';
  */
 
 export const smallWorldKey = (n: number) => `s${n}`;
+
+/** A world's own name, as the galaxy shows it: its great Dao, or the small Dao it was lit for. */
+export function worldName(key: string): string {
+  if (key in DAOS) return DAOS[key as DaoId].name;
+  const n = key.startsWith('s') ? Number(key.slice(1)) : NaN;
+  return Number.isInteger(n) && n >= 0 ? smallDaoAt(n).name : 'A world of yours';
+}
 
 function daoOfKey(key: string): DaoId | null {
   return key in DAOS ? (key as DaoId) : null;
@@ -223,9 +231,16 @@ function completeStep(g: GameContext, key: string): void {
   if (wandering > 0) addItem(s, goodsAt(REGION_GOODS[dev.region] ?? 'mining', STEP_GOODS_LEVEL[Math.min(reached, 3)]), wandering);
   if (reached === SANCTUARY) addItem(s, daoFruitFor(s.player.realm), 1);
   if (s.action?.type === 'tendWorld' && s.action.world === key) s.action = null;
+  // A sanctuary needs no more tending: its steward comes home, free for other work.
+  let home = '';
+  if (reached === SANCTUARY && dev.steward !== undefined) {
+    const steward = s.lineage.disciples.find((d) => d.uid === dev.steward);
+    delete dev.steward;
+    if (steward) home = ` ${steward.name}, who tended it, comes home.`;
+  }
   g.log(
     reached === SANCTUARY
-      ? '🌏 The world you have tended is whole: a sanctuary. Something of it comes back to you, and a Dao Fruit with it.'
+      ? `🌏 The world you have tended is whole: a sanctuary. Something of it comes back to you, and a Dao Fruit with it.${home}`
       : `🌏 The world you have tended grows: it is ${WORLD_STAGES[reached]} now.${dao ? ` Its Dao opens a little further to you.` : ''}`,
     'success',
   );
@@ -295,6 +310,46 @@ export function assignSteward(g: GameContext, key: string, uid: number, region: 
   return true;
 }
 
+/** One steward's line in the ledger: who, where, how far the world has grown, and what it waits on. */
+export interface StewardLine {
+  uid: number;
+  name: string;
+  key: string;
+  world: string;
+  region: string;
+  stage: string;
+  /** What the player can see at a glance: tending, or what it needs from them. */
+  status: string;
+  /** True when the world waits on the player (an offering, a realm), not on time. */
+  waiting: boolean;
+}
+
+/**
+ * The steward ledger (a review, 2026-11-18): every disciple tending a world, with what that world
+ * needs. Those waiting on you come first, so coming back says at once which world needs you.
+ */
+export function stewardLedger(s: GameState): StewardLine[] {
+  const out: StewardLine[] = [];
+  for (const [key, dev] of Object.entries(s.legacy.worlds ?? {})) {
+    if (dev.steward === undefined || dev.stage >= SANCTUARY) continue;
+    const d = s.lineage.disciples.find((x) => x.uid === dev.steward);
+    if (!d) continue;
+    const blocker = stepBlocker(s, key);
+    const offering = !dev.paid ? offeringFor(s, key, dev.region) : null;
+    let status: string;
+    if (blocker) status = blocker;
+    else if (offering) {
+      const goods = `${offering.qty.toLocaleString()} ${ITEMS[offering.itemId]?.name ?? offering.itemId}`;
+      status = `Waiting for an offering: ${goods} and ${offering.stones.toLocaleString()} spirit stones.`;
+    } else {
+      const { done, need } = stepProgress(s, key);
+      status = `Tending, ${Math.floor((done / Math.max(1, need)) * 100)}% of the way to ${WORLD_STAGES[dev.stage + 1]}.`;
+    }
+    out.push({ uid: d.uid, name: d.name, key, world: worldName(key), region: dev.region, stage: WORLD_STAGES[dev.stage], status, waiting: !!blocker || !!offering });
+  }
+  return out.sort((a, b) => Number(b.waiting) - Number(a.waiting) || a.world.localeCompare(b.world));
+}
+
 export function recallSteward(g: GameContext, key: string): boolean {
   const dev = worldDev(g.state, key);
   if (dev?.steward === undefined) return false;
@@ -318,8 +373,9 @@ export function tickTending(g: GameContext, dt: number, now = Date.now()): void 
   }
   for (const [key, dev] of Object.entries(s.legacy.worlds ?? {})) {
     if (dev.steward === undefined || key === yours) continue;
-    // A disciple of a past life is gone with it.
-    if (!s.lineage.disciples.some((d) => d.uid === dev.steward)) {
+    // A disciple of a past life is gone with it; one left on a sanctuary (before stewards came home
+    // at the last step) is free again.
+    if (!s.lineage.disciples.some((d) => d.uid === dev.steward) || dev.stage >= SANCTUARY) {
       delete dev.steward;
       continue;
     }
