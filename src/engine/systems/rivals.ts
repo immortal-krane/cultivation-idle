@@ -1,5 +1,5 @@
 import { daoPress } from './beyond';
-import { PATHS } from '../../data/combat';
+import { PATHS, TECHNIQUES } from '../../data/combat';
 import { MANUALS } from '../../data/manuals';
 import { geniusEdge } from '../../data/cast';
 import { PACE_REF_MULT, PACE_REF_ROOT, REALMS, stageRequirement } from '../../data/realms';
@@ -173,7 +173,7 @@ export function rivalCultivation(state: GameState, rival: RivalDef): { realm: nu
 }
 
 export interface DuelStats {
-  /** Secret realm floors only: how much the arts you carry add to your blows (ARTS_FORM_PER_SLOT). */
+  /** How much the arts you carry add to your blows: whole on a secret realm's floor, a share elsewhere (duelArts). */
   arts?: number;
   realm: number;
   maxHp: number;
@@ -251,9 +251,45 @@ export function statsAtProgress(progress: number, talent: number, element: BaseE
  */
 export const ARTS_FORM_PER_SLOT = 0.4;
 
-/** You as you fight on a secret realm's floor: your arts counted. */
+/**
+ * What an ordinary damaging art adds in a second, as a share of a plain blow: damage × hits ÷ cooldown,
+ * the middle of every art in the game. An art that strikes this hard is worth ARTS_FORM_PER_SLOT; a
+ * stronger or weaker one more or less, within ART_WORTH_RANGE (roadmap stage 47, Fairer balance: a
+ * technique build should pay off in every fight, and a better art more than a worse one).
+ */
+export const ART_MEDIAN_PER_SEC = 0.35;
+export const ART_WORTH_RANGE: [number, number] = [0.5, 2];
+
+/** What one slotted art adds to your blows in a quick fight. Arts that guard, heal or stun count as ordinary. */
+export function artWorth(id: string): number {
+  const t = TECHNIQUES[id];
+  if (!t?.damageMult) return ARTS_FORM_PER_SLOT;
+  const raw = (t.damageMult * (t.hits ?? 1)) / Math.max(1, t.cooldownSec) / ART_MEDIAN_PER_SEC;
+  return ARTS_FORM_PER_SLOT * Math.min(ART_WORTH_RANGE[1], Math.max(ART_WORTH_RANGE[0], raw));
+}
+
+/** Your arts as a multiplier on your blows, whole: 1 with none slotted, 2.6 with four ordinary ones. */
+export function artsForm(state: GameState): number {
+  return 1 + state.player.loadout.reduce((sum, id) => sum + (id ? artWorth(id) : 0), 0);
+}
+
+/**
+ * How much of your arts every other quick fight counts (world bosses, rivals, tournaments, sect wars
+ * and the rest). Their foes were set against a cultivator's plain blows, so the count is measured from
+ * a full loadout of the arts a path teaches itself (TYPICAL_ARTS, a form of about 2.2 at every realm):
+ * that fighter stands where it always stood, one with no arts slotted fights at about four fifths, and
+ * one with the strongest arts at about a third more.
+ */
+export const DUEL_ARTS_SHARE = 0.2;
+export const TYPICAL_ARTS = 1.2;
+
+export function duelArts(form: number): number {
+  return (1 + DUEL_ARTS_SHARE * (form - 1)) / (1 + DUEL_ARTS_SHARE * TYPICAL_ARTS);
+}
+
+/** You as you fight on a secret realm's floor: your arts counted in full. */
 export function floorFighter(g: GameContext): DuelStats {
-  return { ...playerDuelStats(g), arts: 1 + ARTS_FORM_PER_SLOT * g.state.player.loadout.filter(Boolean).length };
+  return { ...playerDuelStats(g), arts: artsForm(g.state) };
 }
 
 export function playerDuelStats(g: GameContext): DuelStats {
@@ -274,6 +310,8 @@ export function playerDuelStats(g: GameContext): DuelStats {
     presses: daoPress(s),
     mastered: masteredElements(s.player.root),
     mastery: giftShare(rootCount(s.player.root)),
+    // Your slotted arts, in the share a quick fight counts (DUEL_ARTS_SHARE).
+    arts: duelArts(artsForm(s)),
   };
 }
 
@@ -348,13 +386,13 @@ export function simulateDuel(rng: RngState, player: DuelStats, rival: DuelStats,
     if (pt <= 0) {
       pt += player.attackIntervalSec;
       // Each side's suppression softens the other's blows (systems/beyond.ts): it was the player's alone.
-      const dmg = strike(rng, player, rival, playerForm * (1 - (rival.presses ?? 0)), out);
+      const dmg = strike(rng, player, rival, playerForm * (player.arts ?? 1) * (1 - (rival.presses ?? 0)), out);
       rhp -= dmg;
       note('you', dmg);
     }
     if (rt <= 0 && rhp > rFloor) {
       rt += rival.attackIntervalSec;
-      const dmg = strike(rng, rival, player, rivalForm * (1 - (player.presses ?? 0)), out);
+      const dmg = strike(rng, rival, player, rivalForm * (rival.arts ?? 1) * (1 - (player.presses ?? 0)), out);
       php -= dmg;
       note('them', dmg);
     }

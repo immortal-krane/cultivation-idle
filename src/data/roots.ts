@@ -116,8 +116,12 @@ export const PHYSIQUE_CHANCE = 0.1;
 /** How many elements a root of each grade holds. */
 export const ROOT_COUNT: Record<RootGrade, number> = { heavenly: 1, variant: 1, earth: 2, human: 3, mixed: 4, pseudo: 5 };
 
-/** Each root beyond the first adds this share to the time every stage takes (1, 1.5, 2, 2.5, 3x). */
-export const EXTRA_ROOT_TIME = 0.5;
+/**
+ * Each root beyond the first adds this share to the time every stage takes (1, 1.4, 1.8, 2.2, 2.6x).
+ * It was half (to 3x for five), and a Pseudo Root took 1.7 times a Human Root's hours to Nascent Soul,
+ * its worst roll never reaching Spirit Severing in 160 (docs/FAIRNESS_REPORT.md, roadmap stage 47).
+ */
+export const EXTRA_ROOT_TIME = 0.4;
 
 /** Cultivation speed from the number of roots alone: 1 for a single root, 1/3 for five. */
 export function rootPace(count: number): number {

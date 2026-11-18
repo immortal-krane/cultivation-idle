@@ -1,6 +1,61 @@
 [
   {
     "date": "2026-11-17",
+    "title": "A life worth remembering",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "A record of each life",
+        "items": [
+          "The Legacy page shows what this life will be remembered by: your first master, the strongest foe you brought down, the rival you crossed most, your narrowest escape and the weapon you carried furthest.",
+          "When a life ends, its record is kept with it under Past Lives, and the end-of-life screen reads it out."
+        ]
+      },
+      {
+        "heading": "Weapons that earn a name",
+        "items": [
+          "The weapon in your hand counts its kills, bosses and tribulations. Enough of them and it earns a name, like Kingsbane or Stormborn, and the name grows four more times.",
+          "A named weapon gives a little more of its own stats. Rename it from its slot in the Storage Ring."
+        ]
+      },
+      {
+        "heading": "What past lives leave behind",
+        "items": [
+          "In a later life you may find a named weapon from an earlier one lying in a tomb, made over for your realm, its name and deeds kept.",
+          "The family of a disciple you were close to may send a descendant to your door to be taught.",
+          "The art you knew best may still be taught in a sect courtyard, and your hands remember part of it.",
+          "The Legacy page lists what is still waiting to be found."
+        ]
+      },
+      {
+        "heading": "The world knows who you are",
+        "items": [
+          "The Character page says what the world calls you, from young friend to ancestor.",
+          "In lands far below your realm the guards bow, nothing on the roads dares an ambush, and the market keeps a courtesy price on its goods."
+        ]
+      },
+      {
+        "heading": "Many ways past a lord",
+        "items": [
+          "An immortal breakthrough's lord can now be won over without a fight: offer a gift of your finest crafted work, or have your Dao companion, a close disciple or your sect vouch for you. Fighting is still the quickest."
+        ]
+      },
+      {
+        "heading": "Rare finds in the walk",
+        "items": [
+          "Now and then something glints in a land's wilds, to be picked up by hand. Bosses sometimes leave one too.",
+          "An old map fragment marks a hidden place in one of sixteen lands, found by walking to it.",
+          "A torn recipe page teaches a lost recipe no master sells.",
+          "A sealed key opens a sealed vault with a guardian of its own.",
+          "A hermit's token brings a wandering master who teaches an art early or gives a Dao lesson.",
+          "Some days a traveller waits in the wilds: a tea seller, a lost child, a swordsman who asks for three exchanges."
+        ]
+      }
+    ],
+    "next": "fairer balance."
+  },
+  {
+    "date": "2026-11-17",
     "title": "Fixes from the Discord, and a faster world",
     "intro": "",
     "sections": [
@@ -1063,73 +1118,5 @@
       }
     ],
     "next": "the supporter pack and player-run sects."
-  },
-  {
-    "date": "2026-11-07",
-    "title": "A Power for Every Dao, and Real Models on Itch",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Utility abilities",
-        "items": [
-          "48 new abilities for crafting, gathering, travel and time away, so every one of the 82 Daos now has an ability at Dao Seed.",
-          "They have slots of their own, so you never give up a combat ability to brew a pill: one at first, two at Earth Immortal, three at Dao Ancestor.",
-          "Time speeds up crafting, crops, eggs and seclusion. Wind shortens roads, and Space makes teleporting cheaper.",
-          "Freedom runs a gathering job of your choice beside whatever you're doing, at a share of its speed.",
-          "Spacetime moves your longest egg or crop wait ahead once a day.",
-          "Dreams teaches you Dao insight while you're away, and Fate turns a failed opportunity check into a pass once a day.",
-          "Samsara adds cultivation speed for every life you've lived, less each time. Origin speeds up the start of a new life. Both work from birth once that Dao has reached Dao Seed in any life."
-        ]
-      },
-      {
-        "heading": "Unity",
-        "items": [
-          "At Unity, every Dao's ability gains one new named effect of its own, shown on its card and in the guide.",
-          "Fire's burns pass to the next foe. Rain harvests your crops by itself. Sword's techniques at full intent ignore half the foe's armour. Time stops a foe once an hour of fighting.",
-          "The Moon doubles on the nights around a real full moon."
-        ]
-      },
-      {
-        "heading": "Your own Dao",
-        "items": [
-          "A fused Dao now holds the abilities of both its parents, with no slot needed.",
-          "Each of the 12 adds one effect only it has, like a volley of falling blades or rising from the ash."
-        ]
-      },
-      {
-        "heading": "The 3D world on itch",
-        "items": [
-          "If you play on itch, the 3D world now shows its real models. A bug had been drawing plain stand-ins for every character, building, tree and beast there."
-        ]
-      },
-      {
-        "heading": "Techniques",
-        "items": [
-          "Every technique card now says what it does in real numbers: how hard it hits, how long a stance lasts, and what it costs. Mastery is counted in.",
-          "The same details show on your belt and in the Codex."
-        ]
-      },
-      {
-        "heading": "Beasts",
-        "items": [
-          "Beasts now grow with your Beast Taming past level 99, up to 120. If you're past 99, you can feed them again.",
-          "Your beasts are a quarter smaller when they walk with you in the 3D world. The one you ride stays full size."
-        ]
-      },
-      {
-        "heading": "Heavenly Ranking",
-        "items": [
-          "A player's build now loads when you weigh them up or challenge them, not with the whole board.",
-          "Boards are kept for 3 minutes, and Refresh can fetch one again after 30 seconds."
-        ]
-      },
-      {
-        "heading": "Cloud saves",
-        "items": [
-          "Cloud saves now go up every 5 minutes instead of every minute, and still when you close or hide the game. Your device keeps saving every 15 seconds."
-        ]
-      }
-    ],
-    "next": "Enchanting, a new profession."
   }
 ]

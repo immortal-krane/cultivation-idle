@@ -25,6 +25,9 @@ import { addItem } from './inventory';
 import { birthPerks } from './legacy';
 
 
+/** The lowest purity a Human, Mixed or Pseudo Root rolls (it was 15). */
+export const COMMON_PURITY_FLOOR = 30;
+
 export function rollSpiritRoot(rng: RngState, purityBonus = 0): SpiritRoot {
   const grades = Object.keys(ROOT_GRADES) as RootGrade[];
   const grade = weightedPick(rng, grades, (g) => ROOT_GRADES[g].weight);
@@ -41,8 +44,9 @@ export function rollSpiritRoot(rng: RngState, purityBonus = 0): SpiritRoot {
     }
   }
 
-  // Fewer roots → higher purity on average.
-  const purityFloor = grade === 'heavenly' || grade === 'variant' ? 55 : grade === 'earth' ? 35 : 15;
+  // Fewer roots → higher purity on average. The common grades rolled from 15, and a root of many
+  // elements that also rolled low was a wall rather than a slow road (roadmap stage 47).
+  const purityFloor = grade === 'heavenly' || grade === 'variant' ? 55 : grade === 'earth' ? 35 : COMMON_PURITY_FLOOR;
   return {
     grade,
     elements: elements.map((element) => ({ element, purity: Math.min(100, randInt(rng, purityFloor, 100) + purityBonus) })),

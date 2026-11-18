@@ -13,6 +13,7 @@ import {
   hallUpgradeCost,
   hallUpgradeInputs,
   discipleRealmCap,
+  DISCIPLE_LAG,
   groundsCost,
   hallCap,
   MAX_GROUNDS,
@@ -447,7 +448,7 @@ function Grounds() {
       </div>
       <span className="muted text-sm">
         Halls rise to level {hallCap(done)}, the sect houses {done * 2} more disciples, and they climb as far as{' '}
-        {realmTitle(discipleRealmCap(done, s.player.realm))}, never past you.
+        {realmTitle(discipleRealmCap(done, s.player.realm))}, never past you. Once you outgrow the grounds they follow {DISCIPLE_LAG} realms behind.
       </span>
       <span className="faint text-xs detail-2">
         What the sect&rsquo;s work brings in follows its strongest disciple&rsquo;s realm: now {yields.join(', ')}.

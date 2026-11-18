@@ -49,7 +49,7 @@ import { duration, fmt, fmtBar, pct } from '../format';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
 import { isUnlocked } from '../../engine/systems/tutorial';
-import { inPersonBlocker, type BreakthroughPreview } from '../../engine/systems/cultivation';
+import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, failedTries, inPersonBlocker, type BreakthroughPreview } from '../../engine/systems/cultivation';
 import { summonDemons, trialDifficulty, trialResolve } from '../../engine/systems/heartDemon';
 import { GRAZE } from '../../engine/systems/tribulation';
 import { useSettings } from '../../platform/settings';
@@ -769,7 +769,13 @@ function AfterAFailure({ target, preview, pills, active }: { target: number; pre
   if (!last || last.outcome === 'success' || last.realm !== target) return null;
   const lines: string[] = [];
   const steadied = preview.parts.find((p) => p.label.startsWith('Earlier attempts'));
-  if (steadied) lines.push(`Each failure steadies the next try: ${pct(steadied.value, 1)} of your chance now comes from the attempts behind you.`);
+  // The rule in plain numbers (roadmap stage 47): a bad run of luck has an end.
+  const retry = REALMS[target].retry ?? { perTry: BREAKTHROUGH_PER_TRY, cap: BREAKTHROUGH_TRY_CAP };
+  const tries = failedTries(s, target);
+  lines.push(
+    `Every failed try adds ${pct(retry.perTry)} to the next, up to ${pct(retry.cap)}, until you break through.` +
+      (steadied ? ` Your ${tries} ${tries === 1 ? 'failure adds' : 'failures add'} ${pct(steadied.value)} now${steadied.value >= retry.cap - 1e-9 ? ', the most it can' : ''}.` : ''),
+  );
   const unticked = pills.filter((id) => !active.includes(id) && (ITEMS[id]?.pill?.breakthroughBonus ?? 0) > 0);
   if (unticked.length) lines.push(`You hold ${unticked.map((id) => `${ITEMS[id].name} (+${pct(ITEMS[id].pill!.breakthroughBonus!)})`).join(', ')}: tick them below to take them in.`);
   const heart = preview.parts.find((p) => p.label.startsWith('Dao Heart'));

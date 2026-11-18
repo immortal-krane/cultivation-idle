@@ -294,9 +294,19 @@ export function discipleCap(discipleHallLevel: number, grounds = 0): number {
   return discipleHallLevel * 4 + grounds * DISCIPLES_PER_GROUND;
 }
 
-/** How far a disciple climbs: Spirit Severing, a realm further for each expansion, never past you. */
+/**
+ * How close behind you a disciple can climb once the grounds no longer hold them back (roadmap stage
+ * 47, review F23: they stopped at Spirit Severing plus the grounds, ten realms at most, while their
+ * master went on for thirty more).
+ */
+export const DISCIPLE_LAG = 2;
+
+/**
+ * How far a disciple climbs: Spirit Severing, a realm further for each expansion, and past that up
+ * to DISCIPLE_LAG realms behind you, never past you.
+ */
 export function discipleRealmCap(grounds: number, playerRealm: number): number {
-  return Math.min(DISCIPLE_MAX_REALM + grounds, Math.max(DISCIPLE_MAX_REALM, playerRealm));
+  return Math.min(Math.max(DISCIPLE_MAX_REALM + grounds, playerRealm - DISCIPLE_LAG), Math.max(DISCIPLE_MAX_REALM, playerRealm));
 }
 
 /** Days between recruits, before reputation shortens the wait. */

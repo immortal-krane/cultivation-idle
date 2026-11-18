@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   discipleCap,
   discipleRealmCap,
-  DISCIPLE_MAX_REALM,
+  DISCIPLE_LAG, DISCIPLE_MAX_REALM,
   FOUND_COST,
   groundsCost,
   hallCap,
@@ -117,14 +117,18 @@ describe('the grounds', () => {
 
   it('houses more disciples and lets them climb further, never past you', () => {
     expect(discipleCap(5, 2)).toBe(discipleCap(5) + 4);
-    expect(discipleRealmCap(0, 12)).toBe(DISCIPLE_MAX_REALM);
-    expect(discipleRealmCap(3, 12)).toBe(DISCIPLE_MAX_REALM + 3);
+    // A master two realms past the ceiling: the grounds are what hold the disciples back.
+    expect(discipleRealmCap(0, DISCIPLE_MAX_REALM + DISCIPLE_LAG)).toBe(DISCIPLE_MAX_REALM);
+    expect(discipleRealmCap(3, DISCIPLE_MAX_REALM + 5)).toBe(DISCIPLE_MAX_REALM + 3);
+    // Past the grounds they follow their master DISCIPLE_LAG realms behind (roadmap stage 47).
+    expect(discipleRealmCap(0, 12)).toBe(12 - DISCIPLE_LAG);
     expect(discipleRealmCap(5, DISCIPLE_MAX_REALM + 1)).toBe(DISCIPLE_MAX_REALM + 1);
   });
 
   it('a disciple at the old ceiling breaks through once the grounds allow it', () => {
-    const game = sect([disciple(1, { realm: DISCIPLE_MAX_REALM, progress: 0.99, duty: 'cultivating' })], 10);
-    // A gate no raid breaks: this is about the grounds, and at realm 10 the Upper Lands' raids come too.
+    // The master only two realms past the ceiling, so the grounds and not the master hold them back.
+    const game = sect([disciple(1, { realm: DISCIPLE_MAX_REALM, progress: 0.99, duty: 'cultivating' })], DISCIPLE_MAX_REALM + DISCIPLE_LAG);
+    // A gate no raid breaks: this is about the grounds.
     game.state.ownSect.halls.guardianFormation = 99;
     live(game, 30);
     expect(game.state.ownSect.disciples[0].realm).toBe(DISCIPLE_MAX_REALM);

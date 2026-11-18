@@ -376,12 +376,12 @@ export const BEYOND_OPEN = 24;
 // spirit root has by then while meditating normally. That multiplier is the root (PACE_REF_ROOT: one
 // root at purity 80) times everything else (PACE_REF_MULT: manual, abode, the bonuses of the realm;
 // the test save at Spirit Severing measures 2.7). Every root beyond the first makes each stage take
-// half as long again (data/roots.ts, rootPace). Seclusion is on top, and deliberately worth at most
+// two fifths as long again (data/roots.ts, rootPace). Seclusion is on top, and deliberately worth at most
 // double (data/seclusion.ts). The rivals walk the same road on the same clock (engine/systems/rivals.ts).
 
 /**
  * Game days an average stage of each realm takes a well-built single root; null keeps the realm as
- * written (scaled by EARLY_REALM_SCALE). Foundation's two days are four for a typical three roots.
+ * written (scaled by EARLY_REALM_SCALE). Foundation's two days are 3.6 for a typical three roots.
  */
 export const PACE_STAGE_DAYS: (number | null)[] = [null, null, 2, 30, 120, 360, 720, 1080, 1440, 1800, 2160, 2520, 2880, 3240, 3600, 4320, 5040, 5760,
   // Past Dao Ancestor, the climb keeps slowing at the immortal ladder's last step.

@@ -1,12 +1,15 @@
 import { daoStillWaking } from '../systems/memory';
-import type { MartialPathId } from '../../data/types';
-import { MONSTERS, REGIONS, TECHNIQUE_LIST, TECHNIQUE_SLOTS } from '../../data/combat';
+import type { MartialPathId, PathId } from '../../data/types';
+import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST, TECHNIQUE_SLOTS } from '../../data/combat';
 import { TURBULENCE_WARNING } from '../../data/cycles';
 import { ALL_DAO_ORDER, DAO_BARRIER_LEVELS, daoOpen } from '../../data/daos';
 import { ITEM_LIST } from '../../data/items';
 import { REALMS, realmStageName, stageRequirement } from '../../data/realms';
 import type { EquipSlot, ItemDef } from '../../data/types';
+import { AMMO_TIERS } from '../../data/ammo';
+import { PUPPETS, puppetItemId } from '../../data/puppets';
 import { Game } from '../game';
+import { combatPuppetIn, combatPuppetSlots, setCombatPuppet } from '../systems/puppets';
 import { createInitialState, type SpiritRoot } from '../state';
 import { playerStats, toxicityThreshold } from '../stats';
 import { availableRoutes } from '../systems/circulation';
@@ -124,19 +127,35 @@ const COMBAT_TREASURE_KEYS = new Set(['attackFlat', 'critChancePct', 'maxHpPct',
  * treasure the realm allows, sword path at ~60% of the realm's skill cap with every technique it unlocks, and healing
  * pills on auto-consume.
  */
-export function gearUp(game: Game, realm: number): void {
+export function gearUp(game: Game, realm: number, path: PathId = 'jian'): void {
   const s = game.state;
+  // A path's own weapon; the paths that hold none (soul, spell, poison, formation) keep the sword.
+  const kinds: string[] = PATHS[path].weapons?.length ? PATHS[path].weapons! : ['jian'];
+  const ownWeapon = (i: ItemDef) => (path === 'jian' ? i.id.includes('jian') : kinds.includes(i.equip!.weaponType ?? ''));
   s.equipment = {
-    weapon: bestEquip('weapon', realm, (i) => i.id.includes('jian')),
+    weapon: bestEquip('weapon', realm, ownWeapon) ?? bestEquip('weapon', realm, (i) => i.id.includes('jian')),
     robe: bestEquip('robe', realm),
     treasure: bestEquip('treasure', realm, (i) => i.equip!.modifiers.some((m) => COMBAT_TREASURE_KEYS.has(m.key))),
   };
   const level = Math.max(1, Math.round(REALMS[realm].skillCap * 0.6));
-  if (levelFromXp(s.paths.jian.xp) < level) s.paths.jian.xp = xpForLevel(level);
-  const techniques = TECHNIQUE_LIST.filter((t) => t.path === 'jian' && t.pathLevel <= level).map((t) => t.id);
+  if (levelFromXp(s.paths[path].xp) < level) s.paths[path].xp = xpForLevel(level);
+  const techniques = TECHNIQUE_LIST.filter((t) => t.path === path && t.pathLevel <= level).map((t) => t.id);
   s.player.learnedTechniques = [...new Set([...s.player.learnedTechniques, ...techniques])];
-  s.player.activePath = 'jian';
+  s.player.activePath = path;
   s.player.loadout = Array.from({ length: TECHNIQUE_SLOTS }, (_, i) => techniques.slice(-TECHNIQUE_SLOTS)[i] ?? null);
+  // The paths that fight with what they make (data/ammo.ts) carry plenty of the best made for the realm,
+  // and a puppeteer fields its strongest combat puppets for the realm in every slot it has.
+  const ammo = AMMO_TIERS.filter((t) => t.path === path && t.realm <= realm).sort((a, b) => b.realm - a.realm)[0];
+  if (ammo && itemCount(s, ammo.id) < 500) addItem(s, ammo.id, 500 - itemCount(s, ammo.id));
+  if (path === 'kuilei') {
+    const combat = PUPPETS.filter((p) => p.kind === 'combat').sort((a, b) => (a.combatPower ?? 0) - (b.combatPower ?? 0));
+    const pick = combat[Math.min(combat.length - 1, Math.floor((realm * combat.length) / 18))];
+    for (let slot = 0; slot < combatPuppetSlots(s); slot++) {
+      if (combatPuppetIn(s, slot)) continue;
+      addItem(s, puppetItemId(pick.id), 1);
+      setCombatPuppet(game, puppetItemId(pick.id), slot);
+    }
+  }
   const heal = healFor(realm);
   if (itemCount(s, heal) < 20) addItem(s, heal, 20 - itemCount(s, heal));
   s.autoHeal = { itemId: heal, thresholdPct: 50, heldDay: -1 };

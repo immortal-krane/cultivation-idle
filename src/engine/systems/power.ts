@@ -39,9 +39,11 @@ export function powerOf(s: {
   attackIntervalSec: number;
   critChance: number;
   critMult?: number;
+  /** What slotted arts add to blows in a quick fight (rivals.ts, duelArts). */
+  arts?: number;
 }): PowerParts {
   const base = realmAt(s.realm).stats;
-  const offence = (s.attack * (1 + (Math.min(100, s.critChance) / 100) * (critMultOf(s) - 1))) / Math.max(0.2, s.attackIntervalSec);
+  const offence = ((s.attack * (1 + (Math.min(100, s.critChance) / 100) * (critMultOf(s) - 1))) / Math.max(0.2, s.attackIntervalSec)) * (s.arts ?? 1);
   const toughness = s.maxHp / (1 - damageReduction(s.defense, s.realm));
   const agility = Math.max(0.25, (s.accuracy / Math.max(1, base.accuracy) + s.evasion / Math.max(1, base.evasion)) / 2);
   return { power: Math.round(Math.sqrt(offence * toughness) * Math.sqrt(agility)), offence, toughness, agility };
@@ -68,6 +70,7 @@ export function matchupPower(a: DuelStats, b: DuelStats): { mine: number; theirs
       masteryMultiplier(x, y, x.element) *
       realmSuppression(x.realm, y.realm) *
       2 * hitChance(x.accuracy, y.evasion) *
+      (x.arts ?? 1) *
       // A Dao Emperor's suppression takes its share off whatever strikes them (systems/beyond.ts).
       (1 - (y.presses ?? 0));
     const toughness = x.maxHp / (1 - damageReduction(x.defense[y.damageType], x.realm, x.ward));

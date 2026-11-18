@@ -8050,3 +8050,41 @@ smooth where the mesh's faces used to show (a sea caught the sun as a flat white
 fades into night over a narrow band. Lighter drawing keeps the old, cheaper shading. In the galaxy,
 each star is a bright point in a soft glow that fades out before the edge of its square, and a lit
 world's halo does the same.
+
+## Fairer balance (roadmap stage 47, 2026-11-17)
+
+Measure first, then fix what the owner picks. `npm run fairness` writes `docs/FAIRNESS_REPORT.md`
+(about six minutes; `FAIR_ONLY=paths` or another comma list of roots, luck, prep, paths, arts, life,
+content runs only those parts, into `FAIRNESS_REPORT.partial.md`). It plays every root grade, 40
+seeds for bad luck, prepared against unprepared play, all 15 fighting paths (each with its own weapon,
+ammunition and combat puppets, `gearUp(game, realm, path)` in `engine/balance/sim.ts`), arts in each
+kind of fight, a second life after a short and a long first, and counts each realm's content.
+
+What it found, and what changed:
+
+- **Roots.** A rare root may be up to about twice as fast as a common one; none may be a wall. Each
+  root past the first adds 0.4 of a stage's time (it was 0.5: five roots took 3 times as long, now
+  2.6), and Human, Mixed and Pseudo Roots roll purity from 30 (it was 15; `COMMON_PURITY_FLOOR`).
+- **Bad luck.** Already guarded: every failed try adds 5% to the next, up to 25% (the Foundation wall
+  its own rule), and a success resets it. Over 40 seeds the unluckiest run took 1.2 to 1.6 times the
+  median. Unchanged; the panel after a failure now says the rule in plain numbers.
+- **Arts in every fight.** Hunts and dungeons cast them; the quick fights (world bosses, rivals,
+  tournaments, sect wars and about twenty more) read only stats, and a secret realm's floor counted
+  40% a filled slot whatever the art. Now each slotted art is worth `artWorth`: 40% for an art of
+  middling strength (damage × hits ÷ cooldown = 0.35), from half that to double by its strength.
+  A floor counts them whole (`artsForm`). Every other quick fight counts a fifth of them, measured
+  from a full set of the arts a path teaches itself (`duelArts`, `TYPICAL_ARTS` 1.2): that fighter
+  stands where it always did, one with none slotted at about four fifths, the strongest arts about a
+  third ahead. Combat power counts them the same way (`power.ts`).
+- **Paths.** Damage a minute against the middle path: Poison & Gu was 1.77, now about 1.4 (venom
+  0.03 of attack a stack a second, was 0.05); staff 0.37 and fist 0.55, now about 0.65 and 0.7
+  (attack 1.5% and 1.2% a level), still the two that die least. Formation then led every boss fight
+  by a fifth: its charge is 0.37 a second (the least that still feeds all four arrays) and its attack
+  0.75% a level, so it leads by under a tenth.
+- **The daily pill** keeps changing: Bodhi Insight from Spirit Severing, Cloudsea Marrow from Great
+  Ascension, Heavenly Dao from Golden Immortal (review F48). Never a breakthrough pill.
+- **Disciples** climb to Spirit Severing plus one realm a grounds expansion, and past that to
+  `DISCIPLE_LAG` (2) realms behind you, never past you (review F23).
+- **Late content.** Realms with no new recipe sit between forged tiers made to last two realms
+  (`data/highCrafting.ts`), and the three realms past the Dao with no boss have their own activity;
+  neither is a gap. Generic high-grade breakthrough pills carry every realm past Void Refinement.

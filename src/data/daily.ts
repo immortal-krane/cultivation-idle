@@ -23,8 +23,28 @@ export const DAILY_TASKS: DailyTaskDef[] = [
 
 export const DAILY_TASK_COUNT = 3;
 
+/**
+ * The day's pill, by realm. It stopped at the Heart-Calming Pill from Nascent Soul to the end (review
+ * F48); past it, a pill of the realm's own that helps the day's work (insight, then cultivation and
+ * insight) without standing in for what a breakthrough asks you to make (roadmap stage 47).
+ */
+const DAILY_PILLS: [fromRealm: number, itemId: string][] = [
+  [0, 'qi_gathering_pill'],
+  [1, 'base_consolidation_pill'],
+  [2, 'purity_refining_pill'],
+  [3, 'thunder_warding_pill'],
+  [4, 'heart_calming_pill'],
+  [5, 'bodhi_insight_pill'],
+  [8, 'cloudsea_marrow_pill'],
+  [12, 'heaven_dao_pill'],
+];
+
+export function dailyPill(realm: number): string {
+  return [...DAILY_PILLS].reverse().find(([from]) => realm >= from)![1];
+}
+
 export function dailyReward(realm: number): { spiritStones: number; items: ItemQty[] } {
-  const pill = ['qi_gathering_pill', 'base_consolidation_pill', 'purity_refining_pill', 'thunder_warding_pill', 'heart_calming_pill'][Math.min(realm, 4)];
+  const pill = dailyPill(realm);
   return { spiritStones: 30 * Math.pow(4, realm), items: [{ itemId: pill, qty: realm === 0 ? 3 : 1 }] };
 }
 

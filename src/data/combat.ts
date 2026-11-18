@@ -94,6 +94,7 @@ export const PATHS: Record<PathId, PathDef> = {
       { key: 'maxHpPct', value: 1.2 },
       { key: 'qiShieldFlat', value: 3 },
       { key: 'physiqueFlat', value: 0.8 },
+      { key: 'attackPct', value: 1.5 },
     ],
   },
   bian: {
@@ -257,7 +258,7 @@ export const PATHS: Record<PathId, PathDef> = {
     perLevel: [
       { key: 'maxHpPct', value: 1.5 },
       { key: 'physiqueFlat', value: 1.5 },
-      { key: 'attackPct', value: 0.6 },
+      { key: 'attackPct', value: 1.2 },
     ],
   },
 
@@ -331,14 +332,16 @@ export const PATHS: Record<PathId, PathDef> = {
     // belt slots, so the player cannot choose to leave the cheap ones off and the economy has to
     // carry the whole set. 0.4 lets the capstone land about four times in that fight rather than
     // zero, and leaves Formation a little ahead of Poison on a boss — which it pays for in flags,
-    // roughly eleven hundred an hour, a treadmill no other path runs.
-    resourceRegenPerSec: 0.4,
+    // roughly eleven hundred an hour, a treadmill no other path runs. When Poison was trimmed (roadmap
+    // stage 47, it dealt twice the middle path's damage in a hunt) Formation led every boss fight by a
+    // fifth; 0.37 (the least that still feeds all four arrays) and a smaller attack per level keep it the boss path by under a tenth.
+    resourceRegenPerSec: 0.37,
     basicGain: 0,
     damageType: 'physical',
     description: 'The battlefield is your array. Ambush every foe as it appears, bind it in place, and grind bosses to dust, at the cost of array flags.',
     perLevel: [
       { key: 'physiqueFlat', value: 1 },
-      { key: 'attackPct', value: 0.8 },
+      { key: 'attackPct', value: 0.75 },
     ],
   },
 };
