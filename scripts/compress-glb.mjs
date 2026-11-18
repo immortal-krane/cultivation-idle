@@ -1,8 +1,10 @@
 // Compresses a binary glTF (.glb) for the game, for `npm run art` (the owner's 3D pass, 2026-11-17).
 //
-//   - Textures are scaled to fit `max` and stored as KTX2 (Basis Universal), which the graphics card
-//     reads as it is: a 1024 px texture takes about a sixth of the video memory a JPEG decoded to
-//     RGBA does, and uploads without a stall.
+//   - Textures are scaled to fit `max` and stored as WebP (EXT_texture_webp), which the browser
+//     decodes itself, like any picture on the page. (KTX2 was tried first, 2026-11-17, and broke
+//     every model on the live site: three.js's Basis transcoder builds code from text as it starts,
+//     which the site's security policy forbids, and its worker then waited forever. A player found
+//     it the same day. See docs/SPEC.md, M19.)
 //   - A lighter copy of the mesh is added for distance, as a second mesh named "<mesh>_far" on the
 //     same node's parent, with the same material and (for a rigged figure) the same skin, so the
 //     game can swap one for the other by distance (world3d/farModels.ts) and the clips play on both.
@@ -11,14 +13,13 @@
 //
 // The master in art/models/ is left as it was.
 import { NodeIO } from '@gltf-transform/core';
-import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { ALL_EXTENSIONS, EXTMeshoptCompression, EXTTextureWebP } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, simplifyPrimitive, weld } from '@gltf-transform/functions';
-import { ktx2 } from 'ktx2-encoder/gltf-transform';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
 
 /** Changed whenever the settings below change, so `npm run art` encodes every model again. */
-export const COMPRESS_VERSION = 2;
+export const COMPRESS_VERSION = 3;
 
 /** How much of the mesh the far copy keeps, and how far its shape may drift (a share of its size). */
 export const FAR_RATIO = 0.3;
@@ -33,11 +34,6 @@ async function getIO() {
   return io;
 }
 
-const imageDecoder = async (buffer) => {
-  const { data, info } = await sharp(buffer).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-  return { data: new Uint8Array(data), width: info.width, height: info.height };
-};
-
 /**
  * No model is bare metal: with no reflections in the scenes to show, metal draws black (one Meshy
  * model came that way). Every model stays two-sided: Blender's check (2026-11-17) found Meshy's
@@ -50,15 +46,26 @@ function finishMaterials(doc) {
     if (mat.getMetallicFactor() > 0.2 && !mat.getMetallicRoughnessTexture()) mat.setMetallicFactor(0);
 }
 
-/** Scale every texture to fit within `max` px, keeping its format; the KTX2 step reads the result. */
-async function fitTextures(doc, max) {
+/**
+ * Scale every texture to fit within `max` px; with `webp`, store it as WebP (lossless for a
+ * picture with see-through parts, so leaves and hair keep clean edges), otherwise keep its format.
+ */
+async function fitTextures(doc, max, webp) {
   for (const tex of doc.getRoot().listTextures()) {
     const img = tex.getImage();
     if (!img) continue;
     const meta = await sharp(img).metadata();
-    if ((meta.width ?? 0) <= max && (meta.height ?? 0) <= max) continue;
-    const out = sharp(img).resize(max, max, { fit: 'inside' });
-    tex.setImage(new Uint8Array(tex.getMimeType() === 'image/png' ? await out.png().toBuffer() : await out.jpeg({ quality: 92 }).toBuffer()));
+    const fits = (meta.width ?? 0) <= max && (meta.height ?? 0) <= max;
+    if (fits && !webp) continue;
+    const out = fits ? sharp(img) : sharp(img).resize(max, max, { fit: 'inside' });
+    if (webp) {
+      const cut = meta.hasAlpha && !(await sharp(img).stats()).isOpaque;
+      tex.setImage(new Uint8Array(await out.webp(cut ? { nearLossless: true, quality: 80 } : { quality: 86 }).toBuffer())).setMimeType('image/webp');
+      const uri = tex.getURI();
+      if (uri) tex.setURI(uri.replace(/.w+$/, '.webp'));
+    } else {
+      tex.setImage(new Uint8Array(tex.getMimeType() === 'image/png' ? await out.png().toBuffer() : await out.jpeg({ quality: 92 }).toBuffer()));
+    }
   }
 }
 
@@ -90,9 +97,9 @@ function addFarCopies(doc) {
 
 /**
  * The game's copy of a model. `max` is the texture size (1024, or 2048 for the players); `far` adds
- * the distance copy; `ktx` stores the textures as KTX2 (off for the buildings, whose paint is read).
+ * the distance copy; `webp` stores the textures as WebP (off for the buildings, whose paint is read).
  */
-export async function compressGlb(buf, { max = 1024, far = true, ktx = true } = {}) {
+export async function compressGlb(buf, { max = 1024, far = true, webp = true } = {}) {
   const io = await getIO();
   const doc = await io.readBinary(new Uint8Array(buf));
   await doc.transform(dedup(), weld());
@@ -102,13 +109,10 @@ export async function compressGlb(buf, { max = 1024, far = true, ktx = true } = 
       for (const prim of m.listPrimitives()) simplifyPrimitive(prim, { simplifier: MeshoptSimplifier, ratio: FAR_RATIO, error: FAR_ERROR, lockBorder: false });
   }
   finishMaterials(doc);
-  await fitTextures(doc, max);
+  await fitTextures(doc, max, webp);
   // A model whose paint the game reads pixel by pixel (the buildings, recoloured for each land in
-  // world3d/BuildingScene.tsx) keeps an ordinary picture: a graphics-card texture cannot be read back.
-  if (ktx)
-    await doc.transform(
-      ktx2({ isUASTC: false, qualityLevel: 160, compressionLevel: 2, generateMipmap: true, isKTX2File: true, enableDebug: false, imageDecoder }),
-    );
+  // world3d/BuildingScene.tsx) keeps its pictures as they came.
+  if (webp && doc.getRoot().listTextures().length) doc.createExtension(EXTTextureWebP).setRequired(true);
   await doc.transform(
     prune(),
     meshopt({ encoder: MeshoptEncoder, level: 'medium' }),

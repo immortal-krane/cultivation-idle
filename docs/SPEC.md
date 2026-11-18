@@ -8011,8 +8011,9 @@ turned out to need ordinary pictures (below), so they stay at 1024; the players 
 - **`npm run art` compresses every model** (`scripts/compress-glb.mjs`). The buildings keep ordinary 1024 px
   pictures, because their paint is recoloured for each land from its pixels and a recoloured copy is full
   colour in video memory anyway. Every other model has its textures scaled to fit and
-  stored as KTX2 (Basis Universal ETC1S, quality 160, with mipmaps), which the graphics card reads
-  without decoding to full colour first; geometry welded, quantized and meshopt-compressed. Each
+  stored as WebP (`EXT_texture_webp`; near-lossless where a picture has see-through parts); geometry
+  welded, quantized and meshopt-compressed. (The first build stored KTX2 instead, and every model
+  on the live site stopped loading: see "The models that never arrived" below.) Each
   result is cached by the master's fingerprint and the settings (`COMPRESS_VERSION`) in
   `node_modules/.cache/compressed-models`, so only new or changed models are encoded again.
 - **Far copies.** The cast, townsfolk, monsters and tamed beasts carry a second mesh, `<mesh>_far`,
@@ -8020,12 +8021,24 @@ turned out to need ordinary pictures (below), so they stay at 1024; the players 
   figure, the skin. `world3d/gltf.ts`, `farSwitch`, puts each mesh and its outline hull with its far
   copy in a `THREE.LOD`, switched at `FAR_DISTANCE` (22 units). Buildings, furniture, trees and the
   players have none: they are instanced or seen close.
-- **One loader** (`world3d/gltf.ts`, `gltfLoader`) for every model, with three.js's meshopt decoder
-  and KTX2 loader. The Basis transcoder is three.js's own, copied to `public/basis/`
-  (`scripts/basis-copy.test.ts` keeps it in step). Texture support is read from a small WebGL2
-  context of its own, so the loader needs no renderer.
+- **One loader** (`world3d/gltf.ts`, `loadGltf`) for every model, with three.js's meshopt decoder.
+  A load that fails, or is still waiting after `MODEL_PATIENCE` (60 s), is written to the console as
+  `[model] … could not be loaded` and counted in `modelLoads`; the caller then draws its own figure.
 - **Security policy**: `script-src 'self' 'wasm-unsafe-eval'` and `worker-src 'self' blob:` (owner's
   approval, SECURITY.md, `scripts/headers.test.ts`). JavaScript `eval` stays blocked.
+
+**The models that never arrived (fixed 2026-11-17, reported by a player on Discord).** After the
+first build of this pass, the live site showed no models at all: the player and the townsfolk as the
+stand-in figure, the beasts as a bare shadow, no companions, in every browser. three.js's Basis
+transcoder (for the KTX2 textures) builds part of itself from text with `new Function` as it starts,
+which the site's policy rightly forbids (`'unsafe-eval'` is not allowed). The failure happened
+inside the transcoder's worker, where nothing reported it, so every textured model waited for an
+answer that never came, and the game kept drawing its stand-ins. The dev server sends no policy, so
+it worked there. The fix: WebP textures, which need no decoder of ours; the loader now fails out
+loud and gives up after a minute; and the browser tests run the built game under the live policy
+(`vite.config.ts`, `preview.headers`, read from `public/_headers`) and check that the walk's
+models load (`e2e/models.spec.ts`). Allowing `'unsafe-eval'` was the other way out, and was not
+taken: it would let any injected text run as code.
 
 ## The 3D pass, part 2: the models checked, and light with shadows (2026-11-17)
 

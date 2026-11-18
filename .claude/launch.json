@@ -35,7 +35,7 @@
       "runtimeArgs": [
         "scripts/e2e-serve.mjs",
         "4173",
-        "npx vite preview --outDir dist-a11y --port 4173 --strictPort"
+        "npx vite preview --mode a11y --outDir dist-a11y --port 4173 --strictPort"
       ],
       "port": 4173
     }

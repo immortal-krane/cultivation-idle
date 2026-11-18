@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { farSwitch, gltfLoader } from './gltf';
+import { farSwitch, loadGltf } from './gltf';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { hullMaterial } from './kit';
 import { clipFor, clipForMove, fitToHeight, outlinedTriangles, pickClips, type Clips } from './playerModel';
@@ -40,8 +40,7 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
 
   useEffect(() => {
     let alive = true;
-    gltfLoader().load(
-      url,
+    loadGltf(url).then(
       (gltf) => {
         if (!alive) return;
         const root = cloneSkinned(gltf.scene);
@@ -107,7 +106,6 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
         setLoaded({ root, mixer, actions, clips: pickClips(gltf.animations.map((c) => c.name)), bend });
         ready.current?.();
       },
-      undefined,
       () => {
         if (alive) fail.current();
       },

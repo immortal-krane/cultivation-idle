@@ -238,7 +238,7 @@ if (chartSha && chartSha !== measured.sha256) {
 // monster's painted card). A tree is seen smaller still, hundreds at a time, so 512 px is plenty.
 //
 // The owner's 3D pass (2026-11-17): every model is now compressed for the game (scripts/compress-glb.mjs):
-// KTX2 textures the graphics card reads as they are, meshopt geometry, and for the figures that move
+// WebP textures, meshopt geometry, and for the figures that move
 // about the walk in numbers (the cast, townsfolk, monsters and tamed beasts) a lighter copy for
 // distance. The players, seen biggest and closest, keep 2048 px textures. Encoding
 // is slow (seconds a model), so each result is kept by the master's fingerprint and its settings in
@@ -252,7 +252,7 @@ for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk'
   // The buildings' paint is recoloured for each land from its pixels (world3d/BuildingScene.tsx), so it
   // stays an ordinary picture, and at 1024: a recoloured copy is full colour in video memory whatever it
   // was shipped as, and 2048 would be four times as much of it.
-  const ktx = folder !== 'buildings';
+  const webp = folder !== 'buildings';
   const models = repo(`art/models/${folder}`);
   if (!existsSync(models)) continue;
   for (const name of readdirSync(models).filter((f) => f.endsWith('.glb'))) {
@@ -269,19 +269,19 @@ for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk'
     }
     mkdirSync(repo(`src/assets/models/${folder}`), { recursive: true });
     const dest = repo(`src/assets/models/${file}`);
-    const key = createHash('sha256').update(buf).update(`${COMPRESS_VERSION}:${max}:${far}:${ktx}`).digest('hex').slice(0, 32);
+    const key = createHash('sha256').update(buf).update(`${COMPRESS_VERSION}:${max}:${far}:${webp}`).digest('hex').slice(0, 32);
     const cached = join(MODEL_CACHE, `${key}.glb`);
     let glb;
     if (existsSync(cached)) glb = readFileSync(cached);
     else {
-      glb = await compressGlb(buf, { max, far, ktx });
+      glb = await compressGlb(buf, { max, far, webp });
       mkdirSync(MODEL_CACHE, { recursive: true });
       writeFileSync(cached, glb);
     }
     writeFileSync(dest, glb);
     total += glb.length;
     count++;
-    console.log(`build-art: model ${file} -> ${(glb.length / 1024).toFixed(0)} KB (${max} px${ktx ? ' KTX2' : ''}${far ? ', far copy' : ''})`);
+    console.log(`build-art: model ${file} -> ${(glb.length / 1024).toFixed(0)} KB (${max} px${webp ? ' WebP' : ''}${far ? ', far copy' : ''})`);
   }
 }
 

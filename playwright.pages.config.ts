@@ -12,7 +12,7 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: `http://localhost:${PORT}`, trace: 'off', ...devices['Desktop Chrome'] },
   webServer: {
-    command: `node scripts/e2e-serve.mjs ${PORT} "npx vite build --mode a11y --outDir dist-a11y --emptyOutDir && npx vite preview --outDir dist-a11y --port ${PORT} --strictPort"`,
+    command: `node scripts/e2e-serve.mjs ${PORT} "npx vite build --mode a11y --outDir dist-a11y --emptyOutDir && npx vite preview --mode a11y --outDir dist-a11y --port ${PORT} --strictPort"`,
     port: PORT,
     reuseExistingServer: ownsServer(PORT),
     timeout: 180_000,

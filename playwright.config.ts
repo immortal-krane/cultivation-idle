@@ -26,7 +26,7 @@ export default defineConfig({
     { name: 'phone-walk', testMatch: WALKING, workers: 1, use: { ...devices['Pixel 7'] } },
   ],
   webServer: {
-    command: `node scripts/e2e-serve.mjs ${PORT} "npx vite build --mode a11y --outDir dist-a11y --emptyOutDir && npx vite preview --outDir dist-a11y --port ${PORT} --strictPort"`,
+    command: `node scripts/e2e-serve.mjs ${PORT} "npx vite build --mode a11y --outDir dist-a11y --emptyOutDir && npx vite preview --mode a11y --outDir dist-a11y --port ${PORT} --strictPort"`,
     port: PORT,
     reuseExistingServer: !process.env.CI && ownsServer(PORT),
     timeout: 120_000,

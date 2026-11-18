@@ -22,7 +22,7 @@ There is no bounty; there is a thank-you and a fix.
 | --- | --- | --- |
 | A player can only ever read or write their own saves | Postgres row-level security | `supabase/migrations/001_saves.sql` |
 | No third-party script can run in the game | `Content-Security-Policy: script-src 'self'` | gate G9, `scripts/check-dist.mjs` |
-| The 3D models' decoders may run, and nothing else new | `script-src 'self' 'wasm-unsafe-eval'` and `worker-src 'self' blob:`: three.js's meshopt and Basis (KTX2) decoders are WebAssembly, the texture one in a worker made from a blob. `'wasm-unsafe-eval'` lets WebAssembly compile and does not allow JavaScript `eval`. Added 2026-11-17 for the owner's 3D pass (world3d/gltf.ts), with the owner's approval | `scripts/headers.test.ts` |
+| The 3D models' decoders may run, and nothing else new | `script-src 'self' 'wasm-unsafe-eval'` and `worker-src 'self' blob:`: three.js's meshopt decoder is WebAssembly. `'wasm-unsafe-eval'` lets WebAssembly compile and does not allow JavaScript `eval`. Added 2026-11-17 for the owner's 3D pass (world3d/gltf.ts), with the owner's approval. The KTX2 texture transcoder that came with it needed `eval` and was blocked on the live site (no models loaded); it was removed rather than allow `'unsafe-eval'`. `worker-src blob:` was for that transcoder and nothing uses it now | `scripts/headers.test.ts` |
 | Nothing can embed the game in a frame | `frame-ancestors 'none'` + `X-Frame-Options: DENY` | gate G9 |
 | HTTPS only | `Strict-Transport-Security`, `upgrade-insecure-requests` | `scripts/check-dist.mjs` |
 | No camera, microphone, location or ad-topics access | `Permissions-Policy` | gate G9 |

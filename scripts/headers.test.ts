@@ -15,9 +15,11 @@ describe('the content security policy', () => {
     expect(directive('connect-src')).toContain('blob:');
   });
 
-  it('lets the models’ decoders run: WebAssembly, and the texture transcoder’s worker from a blob: address', () => {
-    // The owner's 3D pass (2026-11-17): three.js's meshopt and Basis decoders (world3d/gltf.ts).
-    // 'wasm-unsafe-eval' lets WebAssembly compile; it does not let JavaScript eval run.
+  it('lets the models’ decoder run: WebAssembly, and never JavaScript built from text', () => {
+    // The owner's 3D pass (2026-11-17): three.js's meshopt decoder (world3d/gltf.ts).
+    // 'wasm-unsafe-eval' lets WebAssembly compile; it does not let JavaScript eval run. (The KTX2
+    // transcoder needed eval, was blocked on the live site, and every model stopped loading: it was
+    // replaced by WebP textures, docs/SPEC.md, "The models that never arrived".)
     expect(directive('script-src')).toContain("'wasm-unsafe-eval'");
     expect(directive('script-src')).not.toContain("'unsafe-eval'");
     expect(directive('worker-src')).toEqual(["'self'", 'blob:']);

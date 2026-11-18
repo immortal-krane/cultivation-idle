@@ -3,7 +3,7 @@ import { ageText, lessonBlocker } from '../engine/systems/clan';
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import * as THREE from 'three';
-import { gltfLoader } from './gltf';
+import { loadGltf } from './gltf';
 import { BEAST_BY_ID } from '../data/beasts';
 import { CROP_BY_ID } from '../data/farming';
 import { SKILL_ACTIONS } from '../data/skills';
@@ -1055,7 +1055,7 @@ const loading = new Map<FurnitureKind, Promise<ModelMesh[]>>();
 function loadModel(kind: FurnitureKind, url: string): Promise<ModelMesh[]> {
   let hit = loading.get(kind);
   if (!hit) {
-    hit = gltfLoader().loadAsync(url).then((gltf) => {
+    hit = loadGltf(url).then((gltf) => {
       gltf.scene.updateMatrixWorld(true);
       const meshes: ModelMesh[] = [];
       gltf.scene.traverse((o) => {

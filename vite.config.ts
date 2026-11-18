@@ -1,7 +1,20 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 import { VitePWA } from 'vite-plugin-pwa'
+import { readFileSync } from 'node:fs'
 import pkg from './package.json' with { type: 'json' }
+
+/**
+ * The live site's security policy, read from public/_headers, for the browser tests' preview: the
+ * built game is tested under the same rules the players get. Without it, the 3D pass's texture
+ * decoder passed every test and broke every model on the live site (docs/SPEC.md, "The models that
+ * never arrived"). upgrade-insecure-requests is left out: the preview is plain http on localhost.
+ */
+function livePolicy(): string {
+  const line = readFileSync('public/_headers', 'utf8').split(/\r?\n/).find((l) => /^\s*Content-Security-Policy:/.test(l))
+  if (!line) throw new Error('public/_headers has no Content-Security-Policy')
+  return line.replace(/^\s*Content-Security-Policy:\s*/, '').split(';').map((d) => d.trim()).filter((d) => d && d !== 'upgrade-insecure-requests').join('; ')
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -108,6 +121,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     base: itch ? './' : '/',
+    // The browser tests serve their build with `vite preview --mode a11y` (playwright.config.ts).
+    preview: mode === 'a11y' ? { headers: { 'Content-Security-Policy': livePolicy() } } : undefined,
     // The itch build is one classic script, and vite works out an asset's address from that script as
     // the code that needs it first runs. For anything opened later, like the walk, document.currentScript
     // is gone by then, it fell back to the page's folder, and every 3D model was asked for in the wrong

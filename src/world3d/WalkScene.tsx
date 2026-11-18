@@ -30,7 +30,7 @@ import { grassAt, grassColours, grassFor } from './grass';
 import type { SeasonId } from '../data/types';
 import { bulkOf, groveFor, sortGrove, standTree, TREE_HEIGHT, TREE_TINT, treeModelUrl, type TreeModel } from './trees';
 import { GROUND_HEIGHT, groundModelUrl, STONES, undergrowthFor, type GroundModel } from './undergrowth';
-import { gltfLoader } from './gltf';
+import { loadGltf } from './gltf';
 import { toonRamp } from './toon';
 import type { Npc, People } from './people';
 import { STRIKE_SWING, type Walker } from './walker';
@@ -280,7 +280,7 @@ interface ModelPart {
  * one part; a kit's tree is its bark and its leaves, each with a picture of its own.
  */
 function loadParts(url: string, height: number): Promise<{ parts: ModelPart[]; size: { width: number; depth: number; height: number } }> {
-  return gltfLoader().loadAsync(url).then((gltf) => {
+  return loadGltf(url).then((gltf) => {
     gltf.scene.updateMatrixWorld(true);
     const parts: ModelPart[] = [];
     gltf.scene.traverse((o) => {

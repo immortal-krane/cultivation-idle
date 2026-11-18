@@ -1,47 +1,55 @@
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 // The one loader every 3D model goes through (the owner's 3D pass, 2026-11-17). `npm run art`
-// ships each model meshopt-compressed with KTX2 textures (scripts/compress-glb.mjs): this loader
-// can read both. The texture transcoder is three.js's own, copied to public/basis/ (kept in step
-// with the installed three by scripts/basis-copy.test.ts). Both decoders are WebAssembly, which the
-// site's security policy allows ('wasm-unsafe-eval', blob: workers; SECURITY.md).
+// ships each model meshopt-compressed with WebP textures (scripts/compress-glb.mjs). The meshopt
+// decoder is WebAssembly run on the page itself, which the site's security policy allows
+// ('wasm-unsafe-eval'); the pictures are decoded by the browser like any other.
+//
+// Never again a decoder that waits quietly. The first pass shipped KTX2 textures, whose transcoder
+// builds code from text as it starts: the live site's policy forbids that, the transcoder's worker
+// failed where nobody heard, and every model waited for it forever. Players saw the stand-in figures
+// and the beasts' bare shadows, and nothing said why (Discord, 2026-11-17). So every load here says
+// when it fails, gives up after MODEL_PATIENCE instead of waiting forever, and is counted in
+// `modelLoads`, which the browser tests read (e2e/models.spec.ts).
 
-let ktx2: KTX2Loader | null = null;
+/** How long a model may take before the game draws its own figure instead, and says so. */
+export const MODEL_PATIENCE = 60_000;
 
-/**
- * Asks what compressed textures this graphics card can take of a small context of its own, so the
- * loader does not need the scene's renderer (the answer is the same for every canvas on one card).
- * The loader reads both `has` and `get` (for ASTC's profiles, which software rendering offers), so
- * the context stays alive until it has asked, then is let go.
- */
-function detectTextureSupport(loader: KTX2Loader) {
-  const gl = document.createElement('canvas').getContext('webgl2');
-  const found = new Set(gl?.getSupportedExtensions() ?? []);
-  const extensions = {
-    has: (name: string) => found.has(name),
-    get: (name: string) => (found.has(name) ? gl?.getExtension(name) : null),
-  };
-  try {
-    loader.detectSupport({ extensions } as unknown as THREE.WebGLRenderer);
-  } finally {
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  }
-}
-
-function ktx2Loader(): KTX2Loader {
-  if (!ktx2) {
-    ktx2 = new KTX2Loader().setTranscoderPath(`${import.meta.env.BASE_URL}basis/`);
-    detectTextureSupport(ktx2);
-  }
-  return ktx2;
-}
+/** Every model load of this visit, by address: the browser tests check that none failed. */
+export const modelLoads: { loaded: string[]; failed: { url: string; why: string }[] } = { loaded: [], failed: [] };
+if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') (window as unknown as { __models: typeof modelLoads }).__models = modelLoads;
 
 /** A glTF loader that reads the game's compressed models. */
 export function gltfLoader(): GLTFLoader {
-  return new GLTFLoader().setKTX2Loader(ktx2Loader()).setMeshoptDecoder(MeshoptDecoder);
+  return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+}
+
+/**
+ * Loads a model, or fails out loud: a failure (or a load still waiting after MODEL_PATIENCE) is
+ * written to the console and counted in `modelLoads`, then the promise rejects so the caller draws
+ * its own figure.
+ */
+export function loadGltf(url: string, patience = MODEL_PATIENCE): Promise<GLTF> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`still not loaded after ${patience / 1000} s`)), patience);
+  });
+  return Promise.race([gltfLoader().loadAsync(url), late]).then(
+    (gltf) => {
+      clearTimeout(timer);
+      modelLoads.loaded.push(url);
+      return gltf;
+    },
+    (error: unknown) => {
+      clearTimeout(timer);
+      const why = error instanceof Error ? error.message : String(error);
+      modelLoads.failed.push({ url, why });
+      console.error(`[model] ${url} could not be loaded, so the game draws its own figure: ${why}`);
+      throw error;
+    },
+  );
 }
 
 /** How far away, in the walk's units, a figure is drawn with its lighter copy (scripts/compress-glb.mjs). */
