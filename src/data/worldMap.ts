@@ -105,11 +105,15 @@ export const PLACE_LAYOUT: Record<string, { sect: MapPoint; align: 'centre' | 'l
  * sinkhole for the road down; at the foot of the Upper Lands' stair beside the Sundered Monastery;
  * and in the roots beside the Ghost Gate at the top of the world below.
  */
-export const GATE_TAG: { mortal: MapPoint; mortalDown: MapPoint; upper: MapPoint; below: MapPoint } = {
+export const GATE_TAG: { mortal: MapPoint; mortalDown: MapPoint; upper: MapPoint; upperOn: MapPoint; below: MapPoint; beyond: MapPoint } = {
   mortal: { x: 925, y: 96 },
   mortalDown: { x: 115, y: 470 },
   upper: { x: 190, y: 628 },
   below: { x: 70, y: 60 },
+  // Above the Origin's tree at the top of the Upper Lands painting (clear of the map's corner buttons), and
+  // beside the Hall of Ruled Daos at the foot of the chart beyond the Dao (data/beyondMap.ts).
+  upperOn: { x: 700, y: 28 },
+  beyond: { x: 75, y: 505 },
 };
 
 /**

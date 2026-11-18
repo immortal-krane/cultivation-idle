@@ -101,6 +101,7 @@ export const upperMapArt = () => byName(world, 'upper-map');
 
 /** The painted world below. Its map is shown only once it is painted. */
 export const belowMapArt = () => byName(world, 'below-map');
+export const beyondMapArt = () => byName(world, 'beyond-map');
 
 /** A sect's painted emblem, by the sect's id, if one has been made. */
 export const sectArt = (id: string) => byName(sects, id);

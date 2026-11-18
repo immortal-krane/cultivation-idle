@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { daysText, REGION_MAP } from '../../data/map';
 import { UPPER_GATE, UPPER_LOOK, UPPER_MAP, UPPER_POS } from '../../data/upperMap';
 import { BELOW_GATE, BELOW_LANDMARKS, BELOW_LOOK, BELOW_MAP, BELOW_POS } from '../../data/belowMap';
+import { BEYOND_GATE, BEYOND_LANDMARKS, BEYOND_LOOK, BEYOND_MAP, BEYOND_POS } from '../../data/beyondMap';
 import type { MapLayer } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
@@ -10,7 +11,7 @@ import { GATE_TAG, GROUND_POS, MAP_HEIGHT, MAP_LANDMARKS, MAP_WIDTH, PLACE_LAYOU
 import { currentRegionId, isTravelling, regionName, travelDaysLeft } from '../../engine/systems/map';
 import { allMerchants } from '../../engine/systems/merchants';
 import { RIFT_REALM, riftRegions } from '../../engine/systems/immortal';
-import { belowMapArt, upperMapArt, worldMapArt } from '../art/gameArt';
+import { belowMapArt, beyondMapArt, upperMapArt, worldMapArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
 import { MAP_SEAL } from '../han';
 import { useGame } from '../useGame';
@@ -44,7 +45,8 @@ import type { Opened } from './PlaceSheet';
  * animating unseen under the 3D scene and taking the processor from it.
  */
 /**
- * `layer`: the mortal world, the Upper Lands (data/upperMap.ts) or the world below (data/belowMap.ts),
+ * `layer`: the mortal world, the Upper Lands (data/upperMap.ts), the world below (data/belowMap.ts) or
+ * the lands beyond the Dao (data/beyondMap.ts),
  * each on its painting. `onLayer` turns to another map from the gate road that joins them, for the
  * maps `open` says are open.
  */
@@ -55,8 +57,12 @@ const GATES: Record<MapLayer, { from: string; tag: MapPoint; to: MapLayer; name:
     { from: UPPER_GATE.mortal, tag: GATE_TAG.mortal, to: 'upper', name: 'The Road Up', leads: 'to the Upper Lands' },
     { from: BELOW_GATE.mortal, tag: GATE_TAG.mortalDown, to: 'below', name: 'The Ghost Gate', leads: 'to the world below' },
   ],
-  upper: [{ from: UPPER_GATE.upper, tag: GATE_TAG.upper, to: 'mortal', name: 'The Road Down', leads: 'to the Mortal Lands' }],
+  upper: [
+    { from: UPPER_GATE.upper, tag: GATE_TAG.upper, to: 'mortal', name: 'The Road Down', leads: 'to the Mortal Lands' },
+    { from: BEYOND_GATE.upper, tag: GATE_TAG.upperOn, to: 'beyond', name: 'The Road Beyond', leads: 'past the Dao' },
+  ],
   below: [{ from: BELOW_GATE.below, tag: GATE_TAG.below, to: 'mortal', name: 'The Road Up', leads: 'to the Mortal Lands' }],
+  beyond: [{ from: BEYOND_GATE.beyond, tag: GATE_TAG.beyond, to: 'upper', name: 'The Road Down', leads: 'to the Upper Lands' }],
 };
 /** How close the map must be before the land's small names are lettered on it. */
 const LANDMARK_ZOOM = 1.5;
@@ -86,13 +92,14 @@ export function WorldMap({
   const goingTo = s.map.travellingTo;
   const upper = layer === 'upper';
   const below = layer === 'below';
-  const art = upper ? upperMapArt() : below ? belowMapArt() : worldMapArt();
-  const regions = upper ? UPPER_MAP : below ? BELOW_MAP : REGION_MAP;
+  const beyond = layer === 'beyond';
+  const art = upper ? upperMapArt() : below ? belowMapArt() : beyond ? beyondMapArt() : worldMapArt();
+  const regions = upper ? UPPER_MAP : below ? BELOW_MAP : beyond ? BEYOND_MAP : REGION_MAP;
   // What is where today, marked on each town (Fĕr: where the merchants, the rifts and the auctions are).
   const merchantTowns = new Set(allMerchants(s).filter((m) => m.here).map((m) => m.town.id));
   const rifts = new Set(s.player.realm >= RIFT_REALM ? riftRegions(s, Date.now()) : []);
-  const POS = upper ? UPPER_POS : below ? BELOW_POS : REGION_POS;
-  const LOOK = upper ? UPPER_LOOK : below ? BELOW_LOOK : REGION_LOOK;
+  const POS = upper ? UPPER_POS : below ? BELOW_POS : beyond ? BEYOND_POS : REGION_POS;
+  const LOOK = upper ? UPPER_LOOK : below ? BELOW_LOOK : beyond ? BEYOND_LOOK : REGION_LOOK;
   // The gate roads that leave this map for one that is open, and where each leads.
   const gates = onLayer ? GATES[layer].filter((g) => open?.[g.to] && POS[g.from]) : [];
 
@@ -109,7 +116,7 @@ export function WorldMap({
   }, [width, focus, POS, hereId]);
   // Close up, each region's hunting grounds are named where they lie on the painting (GROUND_POS).
   const detail = zoom.detail;
-  const grounds = upper || below ? [] : HUNTING_GROUNDS.filter((g) => POS[g.regionId]);
+  const grounds = upper || below || beyond ? [] : HUNTING_GROUNDS.filter((g) => POS[g.regionId]);
 
   // Every road once, not twice: neighbours are listed from both ends.
   const roads: [string, string][] = [];
@@ -124,9 +131,9 @@ export function WorldMap({
       <div className="map-silk">
       <div
         ref={zoom.box}
-        className={`world-map ${art ? 'painted' : ''} ${upper ? 'upper' : ''} ${below ? 'below' : ''} ${zoom.z > 1 ? 'zoomed' : ''}`}
+        className={`world-map ${art ? 'painted' : ''} ${upper ? 'upper' : ''} ${below ? 'below' : ''} ${beyond ? 'beyond' : ''} ${zoom.z > 1 ? 'zoomed' : ''}`}
         role="group"
-        aria-label={upper ? 'Map of the Upper Lands' : below ? 'Map of the world below' : 'World map'}
+        aria-label={upper ? 'Map of the Upper Lands' : below ? 'Map of the world below' : beyond ? 'Chart of the lands beyond the Dao' : 'World map'}
         {...zoom.handlers}
       >
         {/* Everything that lies on the land moves and scales together, the names with it: they are
@@ -258,8 +265,9 @@ export function WorldMap({
           );
         })}
         {gates.map(({ from, tag, to, name, leads }) => {
-          // Up to the Upper Lands or out of the world below, down to the mortal world or below it.
-          const down = to === 'below' || (upper && to === 'mortal');
+          // Up to the Upper Lands, out of the world below or on past the Dao; down to the mortal world,
+          // below it, or back off the chart.
+          const down = to === 'below' || (upper && to === 'mortal') || (beyond && to === 'upper');
           return (
             // Lettered like a place: a seal on the road's end and its name, with where it leads.
             <button
@@ -281,7 +289,7 @@ export function WorldMap({
           );
         })}
         {/* The land's own names (data/worldMap.ts): the great ones always, the small ones closer. */}
-        {(upper ? UPPER_LANDMARKS : below ? BELOW_LANDMARKS : MAP_LANDMARKS)
+        {(upper ? UPPER_LANDMARKS : below ? BELOW_LANDMARKS : beyond ? BEYOND_LANDMARKS : MAP_LANDMARKS)
           .filter((l) => l.kind !== 'minor' || zoom.z >= LANDMARK_ZOOM)
           .map((l) => (
             <span key={l.name} className={`wm-landmark ${l.kind}`} style={{ left: `${(l.x / MAP_WIDTH) * 100}%`, top: `${(l.y / MAP_HEIGHT) * 100}%` }}>

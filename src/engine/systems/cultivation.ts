@@ -5,7 +5,7 @@ import { ownDaoGateMet, unityDaoCount } from './dao';
 import { awakenDaos } from './memory';
 import { noteFailure } from './beyondPath';
 import { epochsToEnter } from '../../data/universe';
-import { mapLayerOf } from '../../data/map';
+import { MAP_LAYER_NAME, mapLayerOf } from '../../data/map';
 import { DAOS, type DaoId, ownDaoRequirement, unityInPlaceOfOwn } from '../../data/daos';
 import { condensePrimordial, fillWell } from './beyond';
 import { feedDaos } from './dao';
@@ -499,7 +499,7 @@ export function inPersonBlocker(state: GameState): string | null {
   if (!REALMS[state.player.realm + 1]?.tribulation) return 'There is no tribulation at this breakthrough.';
   if (state.map.travellingTo) return 'You are on the road. Heaven can wait until you arrive somewhere.';
   const layer = mapLayerOf(state.map.regionId);
-  if (layer !== 'mortal') return `Nobody walks ${layer === 'upper' ? 'the Upper Lands' : 'the world below'} yet, so the storm cannot be met in person here.`;
+  if (layer !== 'mortal') return `Nobody walks ${MAP_LAYER_NAME[layer]} yet, so the storm cannot be met in person here.`;
   return null;
 }
 

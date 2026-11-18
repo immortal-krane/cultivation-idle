@@ -181,7 +181,7 @@ export const BELOW_SPECIES: BeastSpeciesDef[] = [
     perLevel: [{ key: 'attackPct', value: 0.25 }, { key: 'lifestealPct', value: 0.04 }], combatPower: 0.55,
     eggSource: { monsterId: 'netherHound', chance: 0.012 }, eggPrice: 12000,
     description: 'It runs the banks of the Yellow Springs grown, and your heels now. It never forgets a scent.',
-    mount: { height: 1.7, seat: 0.95 },
+    mount: { height: 2, seat: 0.7 },
   },
   {
     id: 'lanternMoth', name: 'Lantern Moth', icon: '🦋', eggItem: 'egg_lanternMoth', tamingLevel: 48, hatchSec: 18000,
@@ -194,7 +194,7 @@ export const BELOW_SPECIES: BeastSpeciesDef[] = [
     perLevel: [{ key: 'critChancePct', value: 0.12 }, { key: 'maxHpPct', value: 0.25 }], combatPower: 0.7,
     eggSource: { monsterId: 'boneWyvern', chance: 0.008 }, eggPrice: 60000,
     description: 'All bone and no fear. It grows its wings from whatever it is fed, so feed it well.',
-    mount: { height: 3, seat: 0.6 },
+    mount: { height: 2.7, seat: 0.72 },
   },
   {
     id: 'bloodJiao', name: 'Blood Jiao', icon: '🐉', eggItem: 'egg_bloodJiao', tamingLevel: 66, hatchSec: 43200, bindableBy: 'demonic',

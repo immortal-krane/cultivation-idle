@@ -8,8 +8,9 @@ import { Modal, PageHeader, PageTabs } from '../components';
 import { duration, purseText } from '../format';
 import { INVASION_KINDS } from '../../data/invasions';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
-import { mapLayerOf, REGION_MAP_BY_ID, type MapLayer } from '../../data/map';
+import { MAP_LAYER_NAME, mapLayerOf, REGION_MAP_BY_ID, type MapLayer } from '../../data/map';
 import { BELOW_MAP } from '../../data/belowMap';
+import { BEYOND_FROM, BEYOND_MAP } from '../../data/beyondMap';
 import { foundTheGate } from '../../engine/systems/worldBelow';
 import { BELOW_OPENS } from '../../data/worldBelow';
 import { UPPER_MAP, UPPER_OPENS } from '../../data/upperMap';
@@ -53,7 +54,9 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
   // sees it whatever their realm. The page opens on the map you are standing in (or walking to).
   const upperOpen = s.player.realm >= UPPER_OPENS || UPPER_MAP.some((r) => s.map.visited.includes(r.id));
   const belowOpen = (s.player.realm >= BELOW_OPENS && foundTheGate(s)) || BELOW_MAP.some((r) => s.map.visited.includes(r.id));
-  const open: Record<MapLayer, boolean> = { mortal: true, upper: upperOpen, below: belowOpen };
+  // The chart beyond the Dao, once the road past the Unspoken Name would let you on (Dao Sovereign).
+  const beyondOpen = s.player.realm >= BEYOND_FROM || BEYOND_MAP.some((r) => s.map.visited.includes(r.id));
+  const open: Record<MapLayer, boolean> = { mortal: true, upper: upperOpen, below: belowOpen, beyond: beyondOpen };
   const where0 = s.map.travellingTo ?? currentRegionId(s);
   const whereLayer = open[mapLayerOf(where0)] ? mapLayerOf(where0) : 'mortal';
   // Opened on a place (a Go button), the page turns to that place's map if it is open to you.
@@ -84,7 +87,7 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
   const walkName = travelling
     ? 'Walk (not while on the road)'
     : upperHere
-      ? `Walk (not in ${awayLayer === 'upper' ? 'the Upper Lands' : 'the world below'} yet)`
+      ? `Walk (not in ${MAP_LAYER_NAME[awayLayer]} yet)`
       : `Walk ${regionName(currentRegionId(s))}`;
   const where = travelling
     ? `On the road · ${travelDaysLeft(s)} days left`
@@ -142,6 +145,7 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
               ['mortal', 'The Mortal Lands'],
               ['upper', 'The Upper Lands'],
               ['below', 'The World Below'],
+              ['beyond', 'Beyond the Dao'],
             ] as [MapLayer, string][]
           ).filter(([id]) => open[id])}
           value={layer}

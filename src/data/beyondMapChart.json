@@ -1,4 +1,4 @@
 {
-  "note": "The Beyond the Dao chart (art/world/beyond-map.png). Not painted yet: the sha256 is empty, so scripts/build-art.mjs ships no painting until the spots in src/data/beyondMap.ts (BEYOND_POS) have been measured onto it and this fingerprint set.",
-  "sha256": ""
+  "note": "The Beyond the Dao painting the positions in src/data/beyondMap.ts (BEYOND_POS) and GATE_TAG.beyond in worldMap.ts were measured on. scripts/build-art.mjs only ships art/world/beyond-map.png when it has this fingerprint, so a new painting never shows with the old painting's dots on it. Re-measure beyondMap.ts on a new one, then update the fingerprint.",
+  "sha256": "239172d1707e4cad2eea029f4298b67359e4686db2878eeeb4841b8b56d7b91f"
 }

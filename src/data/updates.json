@@ -1,5 +1,90 @@
 [
   {
+    "date": "2026-11-18",
+    "title": "The lands beyond the Dao",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "A chart past Dao Ancestor",
+        "items": [
+          "The thirty hunting grounds past Dao Ancestor now have a painted chart of their own, on a new Beyond the Dao tab on the World page.",
+          "The Road Beyond runs from the Unspoken Name at the top of the Upper Lands to the Hall of Ruled Daos, from Dao Sovereign on. The Road Down leads back.",
+          "Each place has its own land and weather, and opens at its realm. Gathering there turns up the highest herbs and ores, never a realm's rare drops."
+        ]
+      },
+      {
+        "heading": "New art",
+        "items": [
+          "137 more monsters have their portraits, and 16 chance meetings have their scenes.",
+          "The eight newest cast members have portraits, and Enchanting and the Gaps Between have their pictures."
+        ]
+      },
+      {
+        "heading": "New faces in the walk",
+        "items": [
+          "The eight newest cast members walk in 3D.",
+          "The Nether Hound, Bone Wyvern, Blood Jiao, Bai Ze, Taotie, Lantern Moth and Yin-Yang Koi walk with you as models of their own.",
+          "The Nether Hound is a little bigger, and you now sit on its back, not above it."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "3D models load again on the live site, and the player's sword hangs from his hip.",
+          "Signed in, you can still play a guest cultivator kept on this device."
+        ]
+      }
+    ],
+    "next": "the rest of the monster portraits and the technique pictures."
+  },
+  {
+    "date": "2026-11-17",
+    "title": "Fairer balance, the late game",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Sect ranks you can reach",
+        "items": [
+          "Sect missions pay more the higher your realm, from Core Formation up.",
+          "Grand Elder to Sect Ancestor each took 300 to 650 missions. Now each takes about 150."
+        ]
+      },
+      {
+        "heading": "A soul worth nurturing",
+        "items": [
+          "Every soul rank now gives twice the vitality and heart-demon resistance it did, and every soul method's focus counts twice as much."
+        ]
+      },
+      {
+        "heading": "Beast cores you can get",
+        "items": [
+          "Every market now sells the beast core one tier below your realm's. It costs well over what it is worth, so hunting stays the cheap way.",
+          "Dungeon chests now and then hold cores of their lord's realm, and a secret realm's guardian leaves a few of its own.",
+          "The sect treasury sells sixth-, seventh- and eighth-tier cores to its highest ranks."
+        ]
+      },
+      {
+        "heading": "A lord for every realm",
+        "items": [
+          "Void Walker, Unbound Existence and The Unwritten each have a lord of their own now: the Keeper of the Last Gap, the Last Binding and the Last Correction."
+        ]
+      },
+      {
+        "heading": "Healing that keeps up",
+        "items": [
+          "Past Heavenly Transcendent, no pill or dish could heal you for more than a scratch. From Dao Emperor up, every forged tier now brews a Mending Pill and cooks a Banquet that heal by the realm they are made for, and brews a Qi-Gathering Pill for cultivation and insight."
+        ]
+      },
+      {
+        "heading": "A chart of the realms beyond",
+        "items": [
+          "The hunting grounds past Dao Ancestor are getting a painted chart of their own. Until it is finished they stay in Combat."
+        ]
+      }
+    ],
+    "next": "your say in what comes next."
+  },
+  {
     "date": "2026-11-17",
     "title": "Fairer balance, part one",
     "intro": "",
@@ -965,120 +1050,5 @@
       }
     ],
     "next": "more of your suggestions from the Discord."
-  },
-  {
-    "date": "2026-11-09",
-    "title": "New Lives, Sect Wars and Realm Trials",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Rebirth",
-        "items": [
-          "Before you reincarnate, the game now lists what you gain, keep and lose for your own cultivator.",
-          "Every life that climbs near your best turns the wheel: 4% more cultivation and skill XP in every life after, up to 40%.",
-          "From your 3rd life, choose an Echo at each birth: one gift from six branches.",
-          "From your 5th life, swear a Vow: a hardship for one life that pays more imprints if you reach your furthest realm again."
-        ]
-      },
-      {
-        "heading": "Realm trials",
-        "items": [
-          "Every realm from Core Formation to Dao Ancestor has a trial of three tasks on the Cultivation page.",
-          "Each one passed gives 2% cultivation for that life and more imprints when it ends.",
-          "The trials of Spirit Severing and Earth Immortal each let you bind another natal treasure."
-        ]
-      },
-      {
-        "heading": "Sect halls",
-        "items": [
-          "Give up to three gifts a day to raise your hall through ten levels. Every level gives all members a small bonus.",
-          "A weekly goal pays every member who claims it.",
-          "Founders can enter next week's sect war. Each member gets one strike a day, and turning up counts for far more than your realm."
-        ]
-      },
-      {
-        "heading": "The first hours",
-        "items": [
-          "Techniques, Mining and Meridians now open one at a time during Body Tempering.",
-          "The Next goal says exactly what a breakthrough is missing.",
-          "It also turns red in the last two weeks of a lifespan, and the away report warns you too.",
-          "Expelling a disciple, letting an opportunity pass and moving your abode now ask first."
-        ]
-      },
-      {
-        "heading": "Imprint Tree",
-        "items": [
-          "One size on every screen, with the imprints spaced apart.",
-          "Zooming moves them further apart and no longer makes them or their names bigger."
-        ]
-      },
-      {
-        "heading": "Phones",
-        "items": [
-          "The top bar is shorter and folds away as you scroll down.",
-          "Dragging from the top bar now scrolls the page.",
-          "Your name and the walk's labels sit clear of the iPhone's blur at the top of the screen.",
-          "The Imprint Tree and body chart are easier to read, and Switch Cultivator no longer slides sideways.",
-          "In the walk, the buttons have room and pets walk beside you."
-        ]
-      },
-      {
-        "heading": "The world",
-        "items": [
-          "Thirteen town buildings have clean new paint.",
-          "The Qiongqi Cub, Taowu Calf and Hundun Hatchling now have real 3D models."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "The \"Ready to break through\" alert waits until you can really try it.",
-          "Blood Jade pills show on the Cultivation page, puppet jobs choose a profession first, and the sect shop says why you cannot buy something.",
-          "The rankings have new limits against impossible scores, and the fake ones are gone."
-        ]
-      }
-    ],
-    "next": "harder late tribulations, and more of what you have been asking for."
-  },
-  {
-    "date": "2026-11-08",
-    "title": "Sect Halls and the Supporter Pack",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Sect halls",
-        "items": [
-          "Found a sect with other players, from the sect you built yourself (My Sect). Fellow Daoists, then Sects.",
-          "Up to 20 members. Share your 8-letter invite code, or open the hall so anyone can join from the list.",
-          "The founder can change the name and motto, make a new invite code, send members away, or disband the hall.",
-          "One sect per account. Donations, sect levels and a weekly sect goal come next, then sect wars."
-        ]
-      },
-      {
-        "heading": "Supporter Pack",
-        "items": [
-          "A one-time purchase that keeps the game going. It sells no power.",
-          "8 cultivators on your account instead of 6, and twice the room for gear sets, formation layouts, the work queue and the combat queue.",
-          "The Plum Blossom theme, deep plum with blossom-pink light.",
-          "An optional mark beside your name on the Heavenly Ranking, and your name on the supporters list.",
-          "In Settings on ascendantdao.com, signed in. It belongs to your account, so it works on every device."
-        ]
-      },
-      {
-        "heading": "Tribulations",
-        "items": [
-          "Heaven now measures the one who calls it. If your body has far outgrown your realm, the lightning grows with you.",
-          "A cultivator in their realm's gear meets the same storm as before.",
-          "Resistance, warding talismans, healing pills and your companion matter again at every realm."
-        ]
-      },
-      {
-        "heading": "Enchanting",
-        "items": [
-          "Crafting puppets can now inscribe glyphs: the Brush-Holding Puppet and every puppet that works all crafts."
-        ]
-      }
-    ],
-    "next": "sect donations, sect levels and a weekly sect goal."
   }
 ]

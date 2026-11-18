@@ -1,5 +1,6 @@
 import type { ItemQty } from './types';
 import { BELOW_GATE, BELOW_MAP } from './belowMap';
+import { BEYOND_GATE, BEYOND_MAP } from './beyondMap';
 import { UPPER_GATE, UPPER_MAP } from './upperMap';
 
 // The region map. See docs/SPEC.md (M15) §1.
@@ -290,10 +291,11 @@ export const REGION_MAP: RegionMapDef[] = [
 
 /**
  * Every region on any map: the mortal world, the Upper Lands (data/upperMap.ts) that open at Spirit
- * Severing, and the world below (data/belowMap.ts) through the Ghost Gate. REGION_MAP stays the
+ * Severing, the world below (data/belowMap.ts) through the Ghost Gate, and the chart beyond the Dao
+ * (data/beyondMap.ts) on from the top of the Upper Lands. REGION_MAP stays the
  * mortal world alone, since the walk and everything drawn in 3D is the mortal world's.
  */
-export const ALL_MAP_REGIONS: RegionMapDef[] = [...REGION_MAP, ...UPPER_MAP, ...BELOW_MAP];
+export const ALL_MAP_REGIONS: RegionMapDef[] = [...REGION_MAP, ...UPPER_MAP, ...BELOW_MAP, ...BEYOND_MAP];
 
 export const REGION_MAP_BY_ID: Record<string, RegionMapDef> = Object.fromEntries(
   ALL_MAP_REGIONS.map((r) => [r.id, r]),
@@ -307,6 +309,8 @@ export function neighboursOf(id: string): string[] {
   if (id === UPPER_GATE.upper) gates.push(UPPER_GATE.mortal);
   if (id === BELOW_GATE.mortal) gates.push(BELOW_GATE.below);
   if (id === BELOW_GATE.below) gates.push(BELOW_GATE.mortal);
+  if (id === BEYOND_GATE.upper) gates.push(BEYOND_GATE.beyond);
+  if (id === BEYOND_GATE.beyond) gates.push(BEYOND_GATE.upper);
   return [...own, ...gates];
 }
 
@@ -320,12 +324,20 @@ export function isBelow(id: string): boolean {
   return BELOW_MAP.some((r) => r.id === id);
 }
 
-/** Which map a region is on. */
-export function mapLayerOf(id: string): MapLayer {
-  return isUpper(id) ? 'upper' : isBelow(id) ? 'below' : 'mortal';
+/** Whether a region is past Dao Ancestor, on the chart beyond the Dao. */
+export function isBeyond(id: string): boolean {
+  return BEYOND_MAP.some((r) => r.id === id);
 }
 
-export type MapLayer = 'mortal' | 'upper' | 'below';
+/** Which map a region is on. */
+export function mapLayerOf(id: string): MapLayer {
+  return isUpper(id) ? 'upper' : isBelow(id) ? 'below' : isBeyond(id) ? 'beyond' : 'mortal';
+}
+
+export type MapLayer = 'mortal' | 'upper' | 'below' | 'beyond';
+
+/** What each map is called, where a player reads it. */
+export const MAP_LAYER_NAME: Record<MapLayer, string> = { mortal: 'the Mortal Lands', upper: 'the Upper Lands', below: 'the world below', beyond: 'the lands beyond the Dao' };
 
 /** Where everyone starts. */
 export const HOME_REGION = 'azureFoothills';

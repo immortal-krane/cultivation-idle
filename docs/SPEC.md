@@ -3691,6 +3691,14 @@ Roadmap stage 1, the last of it. `src/world3d/riding.ts`, pure:
   3 m tall, seat at 0.55; the tortoise 1.8 m, on top of its shell; the roc 3.2 m, seat 0.62 (above
   its folded wings); the phoenix 3.2 m, seat 0.52; the dragon 2.8 m, seat 0.58. Each was checked
   with a rider from the side.
+- **The world below's beasts and the Taotie** (2026-11-18, Meshy t2.5 + n1, 12,000 faces, from
+  `art/model-refs/beasts/`): the nether hound, bone wyvern, blood jiao, bai ze, Taotie, lantern moth
+  and yin-yang koi, each with its body plan (`bodyBend.ts`). The Taotie came out turned 45° and was
+  turned back; it and the jiao (whose tail curls to one side) were moved so the rider sits on the
+  back (`meshy_output/glbtools/shift.mjs`). Seats measured on the models: the hound 2 m tall, seat
+  0.7 (it was 1.7 m at 0.95, which put you above its back); the wyvern 2.7 m, seat 0.72. The eight
+  cast added with their portraits (Gu Wenshu to Lan Feiyu) are rigged models with Walk, Run and
+  Stand, like the rest of the cast.
 
 ## The tribulation, in person (2026-10-09)
 
@@ -8152,3 +8160,13 @@ Release 3 filled the late game's gaps:
   owner for the painting (art/world/beyond-map.png) with every place at its spot. The build ships it
   only once the spots are measured onto it (`beyondMapChart.json`, empty until then); until then the
   hunting grounds stay in Combat, and the chart is wired as the world below's map was.
+- **The chart is painted and on the World page** (2026-11-18). The owner's painting followed the
+  road exactly, with a blank plaque in front of each island; `BEYOND_POS` was measured onto the
+  plaques (a shape match on the painting, checked by eye) and the fingerprint set. The 30 places are
+  map regions now (`BEYOND_MAP`, layer `beyond`, tab "Beyond the Dao"): one road in climbing order,
+  each with its own land, weather and arrival line, eight days a road, danger 5, open at its band's
+  lowest realm. The road on leaves the Unspoken Name at the top of the Upper Lands ("The Road
+  Beyond", at the top of that painting, `GATE_TAG.upperOn`) and comes back by "The Road Down" at the
+  chart's foot. Gathering there turns up one of the highest herbs, ores or woods (Heavenly Dao
+  Grass, Chaos Gold, Primordial Ginseng and the like), never a band's rare drop. Nobody walks there,
+  so a storm cannot be met in person (`MAP_LAYER_NAME`). Tests in `engine/beyondWorld.test.ts`.

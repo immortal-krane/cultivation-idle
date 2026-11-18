@@ -70,7 +70,7 @@ describe('a monster with bones', () => {
 describe('a beast without bones', () => {
   it('bends by a body that is really its own: every one named is a monster or a tamed beast with a model', () => {
     for (const id of Object.keys(BODY_PLAN)) {
-      const known = id in MONSTERS ? monsterModelFor(id) : beastModelFor(id);
+      const known = (id in MONSTERS ? monsterModelFor(id) : null) ?? beastModelFor(id);
       expect(known, id).not.toBeNull();
     }
   });

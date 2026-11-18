@@ -3,6 +3,8 @@ import { CODEX_ITEMS, itemSources, itemUses } from './systems/codex';
 import { ITEM_LIST } from '../data/items';
 import { SKILL_ACTIONS } from '../data/skills';
 import { REGIONS } from '../data/combat';
+import { ALL_MAP_REGIONS } from '../data/map';
+import { regionName } from './systems/map';
 
 // The complete codex (the roadmap): every item says where it comes from. An item added without a
 // way to get it would have an empty card, and a player hunting for it would have nowhere to look.
@@ -23,9 +25,11 @@ describe('where things come from', () => {
   it('gives an unfound item a hint of where to look, not the full line that names the recipe or beast', () => {
     // A hint is a kind of place ("Made in Alchemy", "Dropped by beasts in the Ember Wastes"): drawn
     // from a short list, never the recipe, the beasts or the towns the full line names.
-    // One for each hunting ground, which grow with the world, and a short list besides.
+    // Each place has its own ("Dropped by beasts in…", "Grows wild in…"), and they grow with the world;
+    // the rest are a short list. Counted by what they name, since a place can have one of each.
     const hints = new Set(CODEX_ITEMS.flatMap((i) => itemSources(i.id).map((x) => x.hint)));
-    expect(hints.size - REGIONS.length).toBeLessThan(70);
+    const places = [...new Set([...REGIONS.map((r) => r.id), ...ALL_MAP_REGIONS.map((r) => r.id)])].map(regionName);
+    expect([...hints].filter((h) => !places.some((p) => h.endsWith(p))).length).toBeLessThan(40);
     for (const i of CODEX_ITEMS) for (const x of itemSources(i.id)) expect(x.hint === x.text && x.page !== null).toBe(false);
   });
 

@@ -58,6 +58,14 @@ export const BODY_PLAN: Record<string, BodyPlan> = {
   qilin: 'legs',
   thunderRoc: 'wings',
   vermilionPhoenix: 'wings',
+  // The world below's beasts and the Taotie (models 2026-11-18).
+  baize: 'legs',
+  bloodJiao: 'slither',
+  boneWyvern: 'wings',
+  chaosTaotie: 'legs',
+  lanternMoth: 'wings',
+  netherHound: 'legs',
+  yinYangKoi: 'slither',
 };
 
 /** The bend, in GLSL, on `transformed` (the model's own space): uLo is its box's corner, uSize its size. */
