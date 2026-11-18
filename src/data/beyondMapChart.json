@@ -1,0 +1,4 @@
+{
+  "note": "The Beyond the Dao chart (art/world/beyond-map.png). Not painted yet: the sha256 is empty, so scripts/build-art.mjs ships no painting until the spots in src/data/beyondMap.ts (BEYOND_POS) have been measured onto it and this fingerprint set.",
+  "sha256": ""
+}

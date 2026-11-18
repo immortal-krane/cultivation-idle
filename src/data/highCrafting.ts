@@ -218,9 +218,56 @@ function pillFor(tier: HighTier): ItemDef {
   };
 }
 
+/**
+ * What you swallow and eat past Dao Sovereign (roadmap stage 47, Fairer balance). The last healing
+ * anything made was the Primordial Feast's six trillion, under 3% of a Heavenly Transcendent's
+ * vitality and nothing at all by Primordial Emperor, and past Dao Sovereign the only pills a cauldron
+ * made were for breakthroughs. Each forged tier from here makes a healing pill and a cultivation pill
+ * at Alchemy and a feast at Cuisine, their healing drawn from the vitality of the realm they are for.
+ */
+export const LATE_CONSUMABLES_FROM = 19;
+/** A Mending Pill restores this share of its realm's vitality; a feast this share. */
+export const LATE_HEAL_SHARE = 0.4;
+export const LATE_FEAST_HEAL_SHARE = 0.25;
+
+function lateConsumablesFor(tier: HighTier): ItemDef[] {
+  if (tier.realm < LATE_CONSUMABLES_FROM) return [];
+  const hp = REALMS[tier.realm].stats.hp;
+  const worth = worthOf(tier.realm);
+  return [
+    {
+      id: `hg_${tier.realm}_mending`,
+      name: `${tier.epithet} Mending Pill`,
+      category: 'pill',
+      icon: '💊',
+      sellPrice: Math.round(worth / 8),
+      description: `Closes wounds a ${realmTitle(tier.realm)} takes. (Restores about ${Math.round(LATE_HEAL_SHARE * 100)}% of that realm's vitality.)`,
+      pill: { toxicity: 8, heal: round3(hp * LATE_HEAL_SHARE) },
+    },
+    {
+      id: `hg_${tier.realm}_gathering`,
+      name: `${tier.epithet} Qi-Gathering Pill`,
+      category: 'pill',
+      icon: '🌀',
+      sellPrice: Math.round(worth / 6),
+      description: 'Qi of the realm it was brewed in, held in one pill. (+60% cultivation and +20% insight for 60 min)',
+      pill: { toxicity: 25, buff: { id: 'lateGathering', name: `${tier.epithet} Qi-Gathering`, modifiers: [{ key: 'cultivationPct', value: 60 }, { key: 'insightPct', value: 20 }], durationSec: 3600 } },
+    },
+    {
+      id: `hg_${tier.realm}_feast`,
+      name: `${tier.epithet} Banquet`,
+      category: 'food',
+      icon: '🍲',
+      sellPrice: Math.round(worth / 10),
+      description: 'A feast for those who have stopped needing to eat, and come to the table anyway.',
+      food: { heal: round3(hp * LATE_FEAST_HEAL_SHARE), buff: { name: `${tier.epithet} Banquet`, modifiers: [{ key: 'attackPct', value: 45 }, { key: 'maxHpPct', value: 45 }, { key: 'cultivationPct', value: 25 }], durationSec: 1800 } },
+    },
+  ];
+}
+
 /** Every piece of immortal equipment and every immortal pill, for `items.ts` to take in. */
 export function highGear(): ItemDef[] {
-  return HIGH_TIERS.flatMap((t) => [...weaponsFor(t), robeFor(t), charmFor(t), pillFor(t)]);
+  return HIGH_TIERS.flatMap((t) => [...weaponsFor(t), robeFor(t), charmFor(t), pillFor(t), ...lateConsumablesFor(t)]);
 }
 
 /** How many of a monster's part a piece asks for: two of an ordinary part, one of a boss's. */
@@ -320,6 +367,26 @@ export function highRecipes(): SkillActionDef[] {
       inputs: [{ itemId: tier.rare, qty: 2 }, { itemId: tier.core, qty: 1 }, ...(parts[`brew_hg_${tier.realm}_pill`] ?? []).map((p) => ({ ...p, qty: 1 }))],
       outputs: [{ itemId: `hg_${tier.realm}_pill`, qty: 1 }],
     });
+
+    // The late tier's healing, cultivation pill and feast (lateConsumablesFor), from its own materials.
+    if (tier.realm >= LATE_CONSUMABLES_FROM) {
+      const make = (id: string, skill: 'alchemy' | 'cuisine', name: string, icon: string, qty: number) =>
+        out.push({
+          id: `${skill === 'alchemy' ? 'brew' : 'cook'}_hg_${tier.realm}_${id}`,
+          skill,
+          name,
+          icon,
+          level: tier.level,
+          intervalSec: Math.round(tier.secs * 0.5),
+          xp: Math.round(xp * 0.6),
+          realmReq: tier.realm,
+          inputs: [{ itemId: tier.rare, qty: 1 }, { itemId: tier.core, qty: 1 }],
+          outputs: [{ itemId: `hg_${tier.realm}_${id}`, qty }],
+        });
+      make('mending', 'alchemy', `${tier.epithet} Mending Pill`, '💊', 3);
+      make('gathering', 'alchemy', `${tier.epithet} Qi-Gathering Pill`, '🌀', 1);
+      make('feast', 'cuisine', `${tier.epithet} Banquet`, '🍲', 2);
+    }
   }
 
   return out;

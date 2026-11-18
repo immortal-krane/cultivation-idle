@@ -20,6 +20,7 @@ import {
   MISSION_REPOST_MS,
   MISSION_REROLL_COST,
   MISSION_CONTRIBUTION_MULT,
+  missionRealmScale,
   MISSION_SLOTS,
   SECT_BY_ID,
   SECT_JOIN_REALM,
@@ -344,7 +345,7 @@ export function generateMission(g: GameContext): MissionState {
   const posted = (m: Omit<MissionState, 'uid'>): MissionState => ({
     ...m,
     uid: s.sect.nextMissionUid++,
-    contribution: Math.round(m.contribution * MISSION_CONTRIBUTION_MULT),
+    contribution: Math.round(m.contribution * MISSION_CONTRIBUTION_MULT * missionRealmScale(s.player.realm)),
   });
   // One perilous mission on the board at a time.
   if (s.sect.rank >= 1 && !s.sect.missions.some((m) => m.perilous) && chance(s.rng, PERIL_CHANCE)) {

@@ -21,6 +21,7 @@ import { ELEMENT_INFO } from '../src/data/roots';
 import type { MonsterDef } from '../src/data/types';
 import { LOOKS } from './portrait-looks';
 import { REGION_SCENES, SECT_EMBLEMS } from './world-looks';
+import { BEYOND_POS, BEYOND_REGIONS } from '../src/data/beyondMap';
 import { LOADING_SCENES } from './scene-looks';
 import { OPPORTUNITIES } from '../src/data/opportunities';
 import { RIVALS } from '../src/data/rivals';
@@ -422,6 +423,22 @@ function worldMapPrompt(): string {
   ].join('\n');
 }
 
+/** The chart of the realms past Dao Ancestor (src/data/beyondMap.ts, roadmap stage 47). */
+function beyondMapPrompt(): string {
+  const lines = BEYOND_REGIONS.map((id) => {
+    const r = REGIONS.find((x) => x.id === id)!;
+    return `- ${r.name} (${r.realmBand}): ${mapSpot(BEYOND_POS[id])}. ${r.description.split('.')[0]}.`;
+  });
+  return [
+    'The chart of the realms beyond the Dao. Landscape, 1536x1024, same style.',
+    'Not a continent: a chart of the places past heaven, floating in a deep night of stars and drifting nebula, seen from far off. Islands of land, ruined halls, broken stairs, seas without shores, pages, workshops and impossible things, each a small floating place of its own, joined by a faint road of light that climbs from the bottom left, winds back and forth across the chart, and ends at the top.',
+    `${BEYOND_REGIONS.length} places, each in EXACTLY this spot (the game draws its markers and names on top of these spots, so they must match):`,
+    ...lines,
+    'Keep a small flat patch at each of those spots for the game’s marker. Lower on the chart the places are still almost like worlds; higher up they grow stranger, emptier and more abstract, and the topmost are hardly places at all.',
+    'No text, no labels, no borders, no compass, no frame - the game draws all of those itself.',
+  ].join('\n');
+}
+
 function regionPrompt(id: string): string {
   const r = REGIONS.find((x) => x.id === id);
   return [
@@ -489,6 +506,8 @@ describe.skipIf(!RUN)('world prompts', () => {
       '- The sect emblems appear on the Sects page, on each sect’s pennant on the map, and when',
       '  you open a sect from the map.',
       '- The storm fills the sky behind the heavenly tribulation.',
+      '- The chart beyond the Dao shows every hunting ground past Dao Ancestor. After you save it,',
+      '  tell Claude: its spots get measured onto it, and until then those places stay in Combat.',
       '',
       '',
       rule('='),
@@ -517,6 +536,8 @@ describe.skipIf(!RUN)('world prompts', () => {
     out.push('', '', rule('='), `PART 3 - THE ${SECTS.length} SECT EMBLEMS`, rule('='));
     for (const sect of SECTS) out.push('', rule('-'), `SAVE AS: art/sects/${sect.id}.png`, rule('-'), '', emblemPrompt(sect.id));
     out.push('', '', rule('='), 'PART 4 - THE STORM', rule('='), '', rule('-'), 'SAVE AS: art/scenes/tribulation.png', rule('-'), '', STORM_PROMPT);
+    // The chart past Dao Ancestor: after you save it, tell Claude, and its spots get measured onto it.
+    out.push('', '', rule('='), 'PART 5 - THE CHART BEYOND THE DAO', rule('='), '', rule('-'), 'SAVE AS: art/world/beyond-map.png', rule('-'), '', beyondMapPrompt());
     writePromptPart('WORLD', out);
     expect(out.length).toBeGreaterThan(40);
   });

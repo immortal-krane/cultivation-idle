@@ -59,10 +59,15 @@ export const SOUL_MENDING: Record<string, { to: string; realmReq: number; items:
   radiant: { to: 'divine', realmReq: 13, items: [{ itemId: 'soul_essence', qty: 200 }, { itemId: 'dao_fragment', qty: 10 }], stones: 400 },
 };
 
-/** What every rank gives, before the method: a share per rank. */
+/**
+ * What every rank gives, before the method: a share per rank. Vitality and heart-demon resistance
+ * were doubled in roadmap stage 47 (a rank takes 1 to 5% of its realm's time and gave too little to
+ * be worth it, docs/FAIRNESS_REPORT.md section 9); tribulation resistance was not, as the late
+ * tribulations are tuned to fail now and then even when you come prepared.
+ */
 export const SOUL_RANK_BONUS: [ModifierKey, number][] = [
-  ['maxHpPct', 2],
-  ['heartDemonResist', 3],
+  ['maxHpPct', 4],
+  ['heartDemonResist', 6],
   ['tribulationResistPct', 2],
 ];
 
@@ -184,11 +189,12 @@ export const SOUL_TRIAL_TO: Record<number, SoulTrialDef> = Object.fromEntries(SO
 
 export type SoulFocus = 'war' | 'craft' | 'sight' | 'dao';
 
+/** A method's focus, per rank. Doubled in roadmap stage 47, with the rank bonus above. */
 export const SOUL_FOCUS: Record<SoulFocus, { name: string; perRank: [ModifierKey, number][]; line: string }> = {
-  war: { name: 'War', perRank: [['attackPct', 2.5], ['critChancePct', 0.8]], line: 'The soul sharpened into a weapon.' },
-  craft: { name: 'Craft', perRank: [['craftQualityFlat', 0.6], ['skillSpeedPct', 2.5]], line: 'The soul turned to the work of the hands.' },
-  sight: { name: 'Sight', perRank: [['opportunityChancePct', 3], ['lootChancePct', 2]], line: 'The soul turned outward, to see what is there to be found.' },
-  dao: { name: 'Dao', perRank: [['insightPct', 3], ['heartDemonResist', 2]], line: 'The soul turned inward, toward understanding.' },
+  war: { name: 'War', perRank: [['attackPct', 5], ['critChancePct', 1.6]], line: 'The soul sharpened into a weapon.' },
+  craft: { name: 'Craft', perRank: [['craftQualityFlat', 1.2], ['skillSpeedPct', 5]], line: 'The soul turned to the work of the hands.' },
+  sight: { name: 'Sight', perRank: [['opportunityChancePct', 6], ['lootChancePct', 4]], line: 'The soul turned outward, to see what is there to be found.' },
+  dao: { name: 'Dao', perRank: [['insightPct', 6], ['heartDemonResist', 4]], line: 'The soul turned inward, toward understanding.' },
 };
 
 /**

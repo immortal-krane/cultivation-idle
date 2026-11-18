@@ -176,7 +176,9 @@ describe('the world treats you as your realm deserves', () => {
     const before = new Map(stallsHere(plain).map((e) => [e.itemId, e.price]));
     if (!before.size) return; // No market where the test stands.
     for (const e of stallsHere(known)) {
-      const was = before.get(e.itemId)!;
+      // A market keeps the core a tier below each buyer's realm (data/beastCores.ts), so not every shelf is shared.
+      const was = before.get(e.itemId);
+      if (was === undefined) continue;
       if (ITEMS[e.itemId].equip) expect(e.price).toBe(was);
       else expect(e.price).toBe(Math.max(1, Math.round(was * 0.85)));
     }

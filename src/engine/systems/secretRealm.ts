@@ -34,6 +34,7 @@ import { festivalGuardianBeaten, festivalRealmFor, festivalRealmSchedule } from 
 import { OWN_REALM_ID, ownRealmDef } from './beyond';
 import { pathLevel } from '../modifiers';
 import { chance, randInt, weightedPick } from '../rng';
+import { coreId, coreTierOf, GUARDIAN_CORE_QTY } from '../../data/beastCores';
 import { addStat, type FloorEvent, type GameContext, type GameState, type SecretRealmRun, earnStones } from '../state';
 import { pillEfficacy, playerStats } from '../stats';
 import { purityCap } from './circulation';
@@ -329,8 +330,12 @@ function resolveFight(g: GameContext, def: SecretRealmDef, run: SecretRealmRun, 
   if (guardian) {
     const prize = rollWeighted(g, def.guardianLoot);
     giveBag(run, prize.itemId, prize.qty);
+    // And the core of its realm (roadmap stage 47, data/beastCores.ts).
+    const core = coreId(coreTierOf(m.realm));
+    const cores = randInt(s.rng, GUARDIAN_CORE_QTY[0], GUARDIAN_CORE_QTY[1]);
+    giveBag(run, core, cores);
     run.bagStones += Math.round(m.spiritStones[1] * 2);
-    run.event.result = `The guardian falls! Its treasure is yours: ${prize.qty}× ${ITEMS[prize.itemId].name}.`;
+    run.event.result = `The guardian falls! Its treasure is yours: ${prize.qty}× ${ITEMS[prize.itemId].name}, and ${cores}× ${ITEMS[core].name}.`;
   } else {
     const bonus = 1 + 0.05 * run.floor;
     const found: string[] = [];

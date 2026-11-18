@@ -3322,12 +3322,12 @@ An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/monsters/seamCrawler.png
+SAVE AS: art/monsters/hollowTide.png
 -------------------------------------------------------------------------------
 
-"Seam Crawler", a monster from the The Gaps Between.
-What it is: It lives in the join between two universes, and has never had to choose one.
-Colours - Earth: ochre and stone grey, heavy and rooted.
+"Hollow Tide", a monster from the The Gaps Between.
+What it is: A tide with no sea under it, coming in from nowhere and going back to the same place.
+Colours - Water: deep blue and teal, ripples and mist.
 Strength: Void Walker realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
@@ -3344,23 +3344,12 @@ An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/monsters/stillbornWorld.png
+SAVE AS: art/monsters/starlessPike.png
 -------------------------------------------------------------------------------
 
-"Stillborn World", a monster from the The Gaps Between.
-What it is: A universe that never started. It is very small now, and very heavy.
-Colours - Earth: ochre and stone grey, heavy and rooted.
-Strength: Void Walker realm. The higher the realm, the more otherworldly it looks.
-An ordinary monster. Keep it simple: one clear pose, few details.
-Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
-
--------------------------------------------------------------------------------
-SAVE AS: art/monsters/roadlessWanderer.png
--------------------------------------------------------------------------------
-
-"Roadless Wanderer", a monster from the The Gaps Between.
-What it is: A walker who came too far to turn round. It will ask whether you know the way, and then it will take yours.
-Colours - Fire: cinnabar red and orange, embers and flame tips.
+"Starless Pike", a monster from the The Gaps Between.
+What it is: It hunts by the light it does not have, and you have light.
+Colours - Metal: silver-white and pale grey, edges like blades.
 Strength: Void Walker realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
@@ -3388,12 +3377,12 @@ An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/monsters/hollowTide.png
+SAVE AS: art/monsters/seamCrawler.png
 -------------------------------------------------------------------------------
 
-"Hollow Tide", a monster from the The Gaps Between.
-What it is: A tide with no sea under it, coming in from nowhere and going back to the same place.
-Colours - Water: deep blue and teal, ripples and mist.
+"Seam Crawler", a monster from the The Gaps Between.
+What it is: It lives in the join between two universes, and has never had to choose one.
+Colours - Earth: ochre and stone grey, heavy and rooted.
 Strength: Abyssal Origin realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
@@ -3410,12 +3399,23 @@ An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/monsters/starlessPike.png
+SAVE AS: art/monsters/stillbornWorld.png
 -------------------------------------------------------------------------------
 
-"Starless Pike", a monster from the The Gaps Between.
-What it is: It hunts by the light it does not have, and you have light.
-Colours - Metal: silver-white and pale grey, edges like blades.
+"Stillborn World", a monster from the The Gaps Between.
+What it is: A universe that never started. It is very small now, and very heavy.
+Colours - Earth: ochre and stone grey, heavy and rooted.
+Strength: Abyssal Origin realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/roadlessWanderer.png
+-------------------------------------------------------------------------------
+
+"Roadless Wanderer", a monster from the The Gaps Between.
+What it is: A walker who came too far to turn round. It will ask whether you know the way, and then it will take yours.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
 Strength: Abyssal Origin realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
@@ -3432,12 +3432,12 @@ An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/monsters/upwardStone.png
+SAVE AS: art/monsters/unruledFlame.png
 -------------------------------------------------------------------------------
 
-"Upward Stone", a monster from the Where the Rules Came Undone.
-What it is: It fell off the ground some time ago and is still going. It stops for nothing but you.
-Colours - Earth: ochre and stone grey, heavy and rooted.
+"Unruled Flame", a monster from the Where the Rules Came Undone.
+What it is: It burns water and it burns cold, and it has started on the idea of burning.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
 Strength: Unbound Existence realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
@@ -3454,23 +3454,12 @@ An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/monsters/slippedChain.png
+SAVE AS: art/monsters/twoWayArrow.png
 -------------------------------------------------------------------------------
 
-"Slipped Chain", a monster from the Where the Rules Came Undone.
-What it is: It held something once. What it held is the reason this place is like this.
+"Two-Way Arrow", a monster from the Where the Rules Came Undone.
+What it is: It hits before it is loosed, and again after.
 Colours - Metal: silver-white and pale grey, edges like blades.
-Strength: Unbound Existence realm. The higher the realm, the more otherworldly it looks.
-An ordinary monster. Keep it simple: one clear pose, few details.
-Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
-
--------------------------------------------------------------------------------
-SAVE AS: art/monsters/uncountedCat.png
--------------------------------------------------------------------------------
-
-"Uncounted Cat", a monster from the Where the Rules Came Undone.
-What it is: There is one of it, or none, or nine, and it is not telling.
-Colours - Wood: spring green, bark and leaves, vines.
 Strength: Unbound Existence realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
@@ -3498,12 +3487,12 @@ An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/monsters/unruledFlame.png
+SAVE AS: art/monsters/upwardStone.png
 -------------------------------------------------------------------------------
 
-"Unruled Flame", a monster from the Where the Rules Came Undone.
-What it is: It burns water and it burns cold, and it has started on the idea of burning.
-Colours - Fire: cinnabar red and orange, embers and flame tips.
+"Upward Stone", a monster from the Where the Rules Came Undone.
+What it is: It fell off the ground some time ago and is still going. It stops for nothing but you.
+Colours - Earth: ochre and stone grey, heavy and rooted.
 Strength: Beyond Creation realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
@@ -3520,12 +3509,23 @@ An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/monsters/twoWayArrow.png
+SAVE AS: art/monsters/slippedChain.png
 -------------------------------------------------------------------------------
 
-"Two-Way Arrow", a monster from the Where the Rules Came Undone.
-What it is: It hits before it is loosed, and again after.
+"Slipped Chain", a monster from the Where the Rules Came Undone.
+What it is: It held something once. What it held is the reason this place is like this.
 Colours - Metal: silver-white and pale grey, edges like blades.
+Strength: Beyond Creation realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/uncountedCat.png
+-------------------------------------------------------------------------------
+
+"Uncounted Cat", a monster from the Where the Rules Came Undone.
+What it is: There is one of it, or none, or nine, and it is not telling.
+Colours - Wood: spring green, bark and leaves, vines.
 Strength: Beyond Creation realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
@@ -3542,12 +3542,12 @@ An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/monsters/struckOutHero.png
+SAVE AS: art/monsters/unlivedDay.png
 -------------------------------------------------------------------------------
 
-"Struck-Out Hero", a monster from the The Struck-Out Pages.
-What it is: The story wanted a hero once, and then thought better of it. The hero did not.
-Colours - Metal: silver-white and pale grey, edges like blades.
+"Unlived Day", a monster from the The Struck-Out Pages.
+What it is: A day cut from the calendar before anyone had it. It wants one of yours.
+Colours - Wood: spring green, bark and leaves, vines.
 Strength: The Unwritten realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
@@ -3564,23 +3564,12 @@ An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/monsters/spreadingBlot.png
+SAVE AS: art/monsters/crossedOutEnding.png
 -------------------------------------------------------------------------------
 
-"Spreading Blot", a monster from the The Struck-Out Pages.
-What it is: One slip of a pen, and it has been getting larger ever since.
-Colours - Water: deep blue and teal, ripples and mist.
-Strength: The Unwritten realm. The higher the realm, the more otherworldly it looks.
-An ordinary monster. Keep it simple: one clear pose, few details.
-Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
-
--------------------------------------------------------------------------------
-SAVE AS: art/monsters/handlessScribe.png
--------------------------------------------------------------------------------
-
-"Handless Scribe", a monster from the The Struck-Out Pages.
-What it is: It was paid to copy the world out. It lost the hands and kept the job.
-Colours - Earth: ochre and stone grey, heavy and rooted.
+"Crossed-Out Ending", a monster from the The Struck-Out Pages.
+What it is: It was how everything was going to finish. It would still like to.
+Colours - Fire: cinnabar red and orange, embers and flame tips.
 Strength: The Unwritten realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
@@ -3608,12 +3597,12 @@ An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/monsters/unlivedDay.png
+SAVE AS: art/monsters/struckOutHero.png
 -------------------------------------------------------------------------------
 
-"Unlived Day", a monster from the The Struck-Out Pages.
-What it is: A day cut from the calendar before anyone had it. It wants one of yours.
-Colours - Wood: spring green, bark and leaves, vines.
+"Struck-Out Hero", a monster from the The Struck-Out Pages.
+What it is: The story wanted a hero once, and then thought better of it. The hero did not.
+Colours - Metal: silver-white and pale grey, edges like blades.
 Strength: True Eternity realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
@@ -3630,12 +3619,23 @@ An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
 
 -------------------------------------------------------------------------------
-SAVE AS: art/monsters/crossedOutEnding.png
+SAVE AS: art/monsters/spreadingBlot.png
 -------------------------------------------------------------------------------
 
-"Crossed-Out Ending", a monster from the The Struck-Out Pages.
-What it is: It was how everything was going to finish. It would still like to.
-Colours - Fire: cinnabar red and orange, embers and flame tips.
+"Spreading Blot", a monster from the The Struck-Out Pages.
+What it is: One slip of a pen, and it has been getting larger ever since.
+Colours - Water: deep blue and teal, ripples and mist.
+Strength: True Eternity realm. The higher the realm, the more otherworldly it looks.
+An ordinary monster. Keep it simple: one clear pose, few details.
+Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/monsters/handlessScribe.png
+-------------------------------------------------------------------------------
+
+"Handless Scribe", a monster from the The Struck-Out Pages.
+What it is: It was paid to copy the world out. It lost the hands and kept the job.
+Colours - Earth: ochre and stone grey, heavy and rooted.
 Strength: True Eternity realm. The higher the realm, the more otherworldly it looks.
 An ordinary monster. Keep it simple: one clear pose, few details.
 Square 1024x1024, same style as the others: flat icon shapes, ink-brush outline, ink-wash shading, transparent background.

@@ -28,6 +28,7 @@ import { pathLevel } from '../modifiers';
 import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from '../../data/roots';
 import type { BaseElement, DamageType, LootEntry, Modifier, MonsterDef, PathId, TechniqueDef } from '../../data/types';
 import { chance, randInt, randRange } from '../rng';
+import { CHEST_CORE_CHANCE, CHEST_CORE_QTY, coreId, coreTierOf } from '../../data/beastCores';
 import { addStat, type CombatState, type DaoFight, type HabitFight, type DefeatReport, type EnemyEffects, type GameContext, type GameState, type ModifierTotals, earnStones, spendStones } from '../state';
 import { matchupPower } from './power';
 import { monsterDuelStats } from './quickFight';
@@ -975,6 +976,13 @@ function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void 
   const stones = randInt(s.rng, d.chest.stones[0], d.chest.stones[1]);
   earnStones(s, stones, 'Dungeons');
   rollLoot(g, d.chest.loot, `The ${d.name} chest`);
+  // And now and then a core of its lord's realm (roadmap stage 47, data/beastCores.ts).
+  if (chance(s.rng, CHEST_CORE_CHANCE)) {
+    const core = coreId(coreTierOf(boss.realm));
+    const n = randInt(s.rng, CHEST_CORE_QTY[0], CHEST_CORE_QTY[1]);
+    addItem(s, core, n);
+    g.log(`The ${d.name} chest also holds ${n}× ${ITEMS[core].name}.`, 'loot');
+  }
   rollLoot(g, boss.loot, boss.name);
   rollRealmSeal(g);
   rollTreatise(g, boss);

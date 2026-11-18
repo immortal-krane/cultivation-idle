@@ -8088,3 +8088,39 @@ What it found, and what changed:
 - **Late content.** Realms with no new recipe sit between forged tiers made to last two realms
   (`data/highCrafting.ts`), and the three realms past the Dao with no boss have their own activity;
   neither is a gap. Generic high-grade breakthrough pills carry every realm past Void Refinement.
+
+Release 2 measured three more things (report sections 8 to 10) and changed two:
+
+- **Sect contribution.** Missions refill as soon as one is done, so a rank costs missions. Grand
+  Elder to Sect Ancestor took 300 to 650 average missions each. A mission now pays
+  `missionRealmScale` more, (1 + realm) / 3 from Core Formation up (×2.7 at Void Refinement,
+  ×4.7 at Immortal Lord), so every late rank takes roughly 140 to 180.
+- **Soul cultivation.** A rank's nurturing is 1 to 5% of the time spent in the realm it asks for,
+  and it gave +2% vitality a rank. Vitality, heart-demon resistance and every method focus now give
+  twice as much a rank; tribulation resistance is unchanged, since the late tribulations are tuned.
+- **Later lives.** With imprints spent, a tenth life reaches Spirit Severing in about a third of a
+  first life's hours (22.6 h against 67.5 h). Left as it is.
+
+Release 3 filled the late game's gaps:
+
+- **Beast cores** (`data/beastCores.ts`). A market's shelves stop at goods worth 3,000, so no core
+  past the fourth tier could be bought. Every market now keeps the core one tier below your realm's
+  at three times its worth (`stallsHere`), a dungeon's chest holds 1 to 2 of its lord's realm's core
+  40% of the time, a secret realm's guardian leaves 1 to 3, and the sect treasury sells the sixth to
+  eighth tiers at 40,000, 80,000 and 160,000 contribution.
+- **A lord for every realm.** Past the Nameless One two hunting grounds share each pair of realms,
+  and both bosses sat on the higher one, so Void Walker, Unbound Existence and The Unwritten had no
+  lord. One boss of each pair now keeps the lower realm (`lower` on the denizen, `data/highRealms.ts`):
+  the Keeper of the Last Gap, the Last Binding and the Last Correction, with the ordinary beasts
+  leaning the other way so both realms keep six.
+- **Late healing and pills** (`lateConsumablesFor`, `data/highCrafting.ts`). The best heal was the
+  Primordial Feast's six trillion, under 3% of a Heavenly Transcendent's vitality, and past Dao
+  Sovereign a cauldron made only breakthrough pills. Each forged tier from Dao Emperor makes a
+  Mending Pill (40% of its realm's vitality, three a brew), a Qi-Gathering Pill (+60% cultivation,
+  +20% insight for an hour) and a Banquet (25% of its realm's vitality, +45% attack and vitality,
+  +25% cultivation for half an hour), from the tier's own materials.
+- **The chart beyond the Dao** (`data/beyondMap.ts`). The 30 hunting grounds past Dao Ancestor were
+  on no map. Each has a spot on a winding road up a 1000 × 667 chart, and `npm run prompts` asks the
+  owner for the painting (art/world/beyond-map.png) with every place at its spot. The build ships it
+  only once the spots are measured onto it (`beyondMapChart.json`, empty until then); until then the
+  hunting grounds stay in Combat, and the chart is wired as the world below's map was.

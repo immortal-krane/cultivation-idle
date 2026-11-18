@@ -38,6 +38,12 @@ export interface Blueprint {
   /** Harder or softer hitting than the rank's baseline. */
   bite?: number;
   boss?: boolean;
+  /**
+   * A boss that keeps the lower of the region's two ranks. Past the Nameless One two regions share each
+   * pair of ranks and both bosses sat at the top, so Void Walker, Unbound Existence and The Unwritten had
+   * no lord of their own (roadmap stage 47); one boss of each pair now holds the lower rank.
+   */
+  lower?: boolean;
   description: string;
 }
 
@@ -705,7 +711,7 @@ const REGIONS_HIGH: HighRegion[] = [
       { name: 'Stillborn World', icon: '🌑', element: 'earth', damageType: 'qi', bulk: 1.5, description: 'A universe that never started. It is very small now, and very heavy.' },
       { name: 'Hollow Tide', icon: '🌊', element: 'water', damageType: 'qi', description: 'A tide with no sea under it, coming in from nowhere and going back to the same place.' },
       { name: 'Roadless Wanderer', icon: '🚶', element: 'fire', damageType: 'soul', description: 'A walker who came too far to turn round. It will ask whether you know the way, and then it will take yours.' },
-      { name: 'Keeper of the Last Gap', icon: '🕳️', element: null, damageType: 'qi', boss: true, bulk: 1.6, bite: 1.3, description: 'Something has to stand at the far end of the gaps. It has never once asked why.' },
+      { name: 'Keeper of the Last Gap', icon: '🕳️', element: null, damageType: 'qi', boss: true, lower: true, bulk: 1.6, bite: 1.3, description: 'Something has to stand at the far end of the gaps. It has never once asked why.' },
     ],
   },
   {
@@ -735,7 +741,7 @@ const REGIONS_HIGH: HighRegion[] = [
       { name: 'Slipped Chain', icon: '🔗', element: 'metal', damageType: 'qi', description: 'It held something once. What it held is the reason this place is like this.' },
       { name: 'Unruled Flame', icon: '🔥', element: 'fire', damageType: 'qi', description: 'It burns water and it burns cold, and it has started on the idea of burning.' },
       { name: 'Uncounted Cat', icon: '🐈', element: 'wood', damageType: 'soul', description: 'There is one of it, or none, or nine, and it is not telling.' },
-      { name: 'The Last Binding', icon: '🪢', element: 'earth', damageType: 'physical', boss: true, bulk: 1.6, bite: 1.3, description: 'The only rule left here, and it knows it. It would very much like to hold something again.' },
+      { name: 'The Last Binding', icon: '🪢', element: 'earth', damageType: 'physical', boss: true, lower: true, bulk: 1.6, bite: 1.3, description: 'The only rule left here, and it knows it. It would very much like to hold something again.' },
     ],
   },
   {
@@ -765,7 +771,7 @@ const REGIONS_HIGH: HighRegion[] = [
       { name: 'Spreading Blot', icon: '💧', element: 'water', damageType: 'qi', bulk: 1.5, description: 'One slip of a pen, and it has been getting larger ever since.' },
       { name: 'Unlived Day', icon: '📅', element: 'wood', damageType: 'soul', description: 'A day cut from the calendar before anyone had it. It wants one of yours.' },
       { name: 'Handless Scribe', icon: '🪶', element: 'earth', damageType: 'soul', description: 'It was paid to copy the world out. It lost the hands and kept the job.' },
-      { name: 'The Last Correction', icon: '✒️', element: null, damageType: 'soul', boss: true, bulk: 1.6, bite: 1.3, description: 'It offers to fix everything you have ever regretted. It does not stop at those.' },
+      { name: 'The Last Correction', icon: '✒️', element: null, damageType: 'soul', boss: true, lower: true, bulk: 1.6, bite: 1.3, description: 'It offers to fix everything you have ever regretted. It does not stop at those.' },
     ],
   },
   {
@@ -883,7 +889,9 @@ export function highRealmMonsters(): MonsterDef[] {
     const [lo, hi] = region.realms;
     region.denizens.forEach((b, i) => {
       // Spread the denizens across the two ranks the place covers, bosses at the top.
-      const realm = b.boss ? hi : lo + (i % 2 === 1 ? hi - lo : 0);
+      // Where the boss keeps the lower rank, the ordinary ones lean the other way, so both ranks stay full.
+      const lowered = region.denizens.some((d) => d.lower);
+      const realm = b.boss ? (b.lower ? lo : hi) : lo + ((i % 2 === 1) !== lowered ? hi - lo : 0);
       out.push(monsterFor(b, realm, b.boss ? 6 : (i % 3) * 3));
     });
   }

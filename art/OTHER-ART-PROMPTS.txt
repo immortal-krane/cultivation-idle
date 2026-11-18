@@ -9,11 +9,12 @@ Run `npm run art` when you have some done; a finished piece drops out the next t
 
 WHAT IS IN HERE, IN ORDER
 
-PART A  The painted scenes: story moments, battlegrounds, encounters, towns and loading scenes. 5 pictures.
-PART B  Character portraits and the meridian body. 8 pictures.
-PART C  The interface kit and the page headers. 1 picture.
-PART D  The profession icons. 1 picture.
-PART E  Reference pictures for the 3D models. 15 pictures.
+PART A  The painted scenes: story moments, battlegrounds, encounters, towns and loading scenes. 17 pictures.
+PART B  The world map, the regions, the sect emblems and the storm. 1 picture.
+PART C  Character portraits and the meridian body. 8 pictures.
+PART D  The interface kit and the page headers. 1 picture.
+PART E  The profession icons. 1 picture.
+PART F  Reference pictures for the 3D models. 15 pictures.
 
 
 
@@ -51,7 +52,7 @@ Where each kind goes in the game:
 - The towns (art/towns/) open a town as its painting, each place named on its building: one each for a village, a town and a city.
   Until one is painted, the painting of the land you are in stands in.
 
-There are 12 loading scenes, 16 meetings, 68 battlegrounds, 91 moments and 132 moments of the story.
+There are 12 loading scenes, 16 meetings, 68 battlegrounds, 103 moments and 132 moments of the story.
 
 
 
@@ -102,6 +103,102 @@ PART 4 - MOMENTS, EARLIEST FIRST
 ===============================================================================
 
 -------------------------------------------------------------------------------
+SAVE AS: art/moments/hermitColdSpring.png
+-------------------------------------------------------------------------------
+
+The Hermit of the Cold Spring. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: An old man in a wet robe is waiting by your door, holding the feather you read. “You called,” he says, though you did not. “I have one thing to give. Choose.”
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/hermitSweeper.png
+-------------------------------------------------------------------------------
+
+The Woman Who Sweeps the Peak. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A woman with a broom has swept a path to where you sit. She has your feather tucked behind her ear. “I sweep,” she says, “and sometimes I teach. Not often.”
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/hermitBlindFerryman.png
+-------------------------------------------------------------------------------
+
+The Blind Ferryman. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A blind man has rowed up a river that is not there and moored at your feet. “The feather was mine,” he says. “I lend it out. It always comes back with someone attached.”
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/wanderTeaSeller.png
+-------------------------------------------------------------------------------
+
+A Tea Seller on the Path. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: An old woman has set a stove on a flat rock and is selling tea to nobody. "Sit," she says. "You walk like someone who has not sat down in a year."
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/wanderLostChild.png
+-------------------------------------------------------------------------------
+
+A Child Who Is Lost. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A child is sitting under a tree, not crying, very deliberately not crying. They have walked too far after a bird.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/wanderPainter.png
+-------------------------------------------------------------------------------
+
+A Painter of Mountains. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A man is painting the mountain in front of him, and the mountain in his painting is not the one in front of him. "This is how it looks," he says, "from the inside."
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/wanderPilgrim.png
+-------------------------------------------------------------------------------
+
+A Pilgrim Going the Other Way. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A pilgrim with a bundle of incense is walking toward a shrine you have just come from. "Is it far?" she asks. "I have been walking since spring."
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/wanderHerbalist.png
+-------------------------------------------------------------------------------
+
+An Herbalist Who Knows This Land. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A herbalist with a basket full of things you have walked past all day stops to show you which of them you should not have walked past.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/wanderDuellist.png
+-------------------------------------------------------------------------------
+
+A Wandering Swordsman. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A swordsman in a straw hat blocks the path, not unkindly. "I ask everyone the same thing," he says. "Three exchanges. Nobody dies."
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/echoHeirloom.png
+-------------------------------------------------------------------------------
+
+A Blade You Have Held. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A tomb by the road has fallen in, and across the stone bier inside lies a {weaponKind} under the dust of a lifetime. You know its weight before you touch it: {weapon}, which {pastName} carried in {pastLife}.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/echoArt.png
+-------------------------------------------------------------------------------
+
+Still Taught. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: In a sect courtyard, rows of disciples drill {art}, and their instructor calls each form as {pastName} first taught it in {pastLife}. Their form is close. Not quite right.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/moments/echoLine.png
+-------------------------------------------------------------------------------
+
+Of the {line} Line. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+The scene: A young cultivator stops you on the road and bows far too low. Their family keeps a tablet to {disciple}, who was taught by {pastName} in {pastLife}, and the teaching is still told at the New Year. They know your face from a painting in the ancestral hall.
+Show the moment as the text describes it, before any choice is made.
+
+-------------------------------------------------------------------------------
 SAVE AS: art/moments/steleInTheRain.png
 -------------------------------------------------------------------------------
 
@@ -135,7 +232,108 @@ Show the moment as the text describes it, before any choice is made.
 
 
 ###############################################################################
-# PART B - CHARACTER PORTRAITS AND THE MERIDIAN BODY
+# PART B - THE WORLD MAP, THE REGIONS, THE SECT EMBLEMS AND THE STORM
+###############################################################################
+
+ASCENDANT DAO - THE WORLD MAP, THE REGIONS, THE SECT EMBLEMS AND THE STORM
+==========================================================================
+
+Written by `npm run prompts` from the game data. Do not edit by hand: the looks are in
+scripts/world-looks.ts and the template in scripts/art-prompts.test.ts.
+
+HOW TO USE
+
+1. Paste the STYLE block below on its own, WITH one of your finished monster images attached
+   as the style to match (or use the conversation you made the monsters in). Every prompt
+   after it goes into that SAME conversation, one per message.
+2. Download each as PNG and save it under the exact file name shown, replacing the old one.
+3. Run `npm run art`.
+
+Where each one goes in the game:
+- The world map is the page you see under The World. The game places its towns, sect
+  pennants and roads on top of it at measured spots, so after you save a new map, tell
+  Claude: the spots get re-measured onto it. Until then the game keeps drawing its own map,
+  so nothing lands in the wrong place meanwhile.
+- The eight regions are the pictures faded behind a town or region when you open it.
+- The sect emblems appear on the Sects page, on each sect’s pennant on the map, and when
+  you open a sect from the map.
+- The storm fills the sky behind the heavenly tribulation.
+- The chart beyond the Dao shows every hunting ground past Dao Ancestor. After you save it,
+  tell Claude: its spots get measured onto it, and until then those places stay in Combat.
+
+
+===============================================================================
+STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making art for a Chinese xianxia cultivation video game called Ascendant Dao: its world map,
+its regions, its sect emblems and one stormy sky. Every one must match the monster art I have
+attached (or that you made earlier in this conversation) - the same animated game style, applied
+to places.
+
+THE STYLE: a painted background from an animated film or a stylised game, drawn with a Chinese ink
+brush.
+- Bold, simple, readable shapes: mountains, trees, rocks and water as big clear forms, not a
+  thousand fine details.
+- THICK confident black ink outlines, the same weight as the monsters, swelling and thinning like
+  calligraphy.
+- Strong, confident colour in big flat areas, shaded with ink wash and a little rice-paper grain.
+  Never pale or washed out, never neon.
+- Depth by layers: a clear foreground, middle ground and background, with mist between them.
+
+NEVER: text, letters, calligraphy, labels, signatures, watermarks, frames, borders, photorealism,
+3D rendering, people in the foreground, Japanese motifs.
+
+Confirm you understand and wait for my first request.
+
+
+===============================================================================
+PART 5 - THE CHART BEYOND THE DAO
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/world/beyond-map.png
+-------------------------------------------------------------------------------
+
+The chart of the realms beyond the Dao. Landscape, 1536x1024, same style.
+Not a continent: a chart of the places past heaven, floating in a deep night of stars and drifting nebula, seen from far off. Islands of land, ruined halls, broken stairs, seas without shores, pages, workshops and impossible things, each a small floating place of its own, joined by a faint road of light that climbs from the bottom left, winds back and forth across the chart, and ends at the top.
+30 places, each in EXACTLY this spot (the game draws its markers and names on top of these spots, so they must match):
+- The Hall of Ruled Daos (Dao Sovereign): bottom left (about 10% across, 88% down). Every Dao there is kneels here in its own alcove, waiting for a sovereign.
+- The Throne Steps (Dao Sovereign – Dao Emperor): bottom left (about 26% across, 88% down). A stair of thrones, each a step on the way up to the next.
+- The Emperor’s Dao Court (Dao Emperor – Dao Supreme): bottom centre (about 42% across, 88% down). A court where the Daos of whole worlds come to be judged, and are sometimes reshaped before they are sent home.
+- The Summit Where Roads End (Dao Supreme): bottom centre-right (about 58% across, 88% down). Every road the Dao has comes up here and stops.
+- The Breach in Heaven (Heavenly Transcendent): bottom centre-right (about 74% across, 88% down). Where the first cultivator who refused heaven tore its restrictions open.
+- The Sky of Broken Restrictions (Heavenly Transcendent – Fate Severing): bottom right (about 90% across, 88% down). Every rule heaven ever set lies broken here like hail, and the things that kept those rules are looking for someone to blame.
+- The Loom of Fate (Fate Severing – Eternal Sovereign): bottom right (about 90% across, 69% down). Where the thread of every life is woven, and cut.
+- The River Outside Time (Eternal Sovereign): bottom centre-right (about 74% across, 69% down). A river that runs beside time rather than in it.
+- The Primordial Expanse (Primordial Monarch): bottom centre-right (about 58% across, 69% down). The country from before heaven and earth were parted: no up, no down, and forces with no names yet drifting about like weather.
+- The Clay of Unmade Realms (Primordial Monarch – Primordial Emperor): bottom centre (about 42% across, 69% down). A plain of wet grey clay where realms are shaped and left to dry.
+- The Sea of Chaos (Primordial Emperor – Chaos Sovereign): bottom left (about 26% across, 69% down). A churning sea that universes are drawn up out of like buckets from a well.
+- The Womb of Universes (Chaos Sovereign): bottom left (about 10% across, 69% down). Where universes come out of the chaos, still curled up and dreaming.
+- The Lawgiver’s Reach (Chaos Emperor): middle left (about 10% across, 50% down). Chaos with laws set down in it, as stones are set in a river.
+- The Edge of Chaos (Chaos Emperor – Chaos Supreme): middle left (about 26% across, 50% down). Even chaos ends.
+- Past the Edge (Chaos Supreme – Origin Lord): middle centre (about 42% across, 50% down). What lies past the edge of chaos: not nothing, which would be simpler, but the place everything came from before it was even chaos.
+- The Spring of Origin (Origin Lord): middle centre-right (about 58% across, 50% down). Where everything begins, welling up out of the ground as clear water.
+- The Library of First Principles (Origin Sovereign): middle centre-right (about 74% across, 50% down). Every principle the world runs on, shelved in a library with no walls.
+- The Second Dawn (Origin Sovereign – Origin Emperor): middle right (about 90% across, 50% down). The edge of a universe being made beside the first, where the light is new and nothing has yet decided what it is.
+- The Field of Unmaking (Origin Emperor – Genesis Supreme): middle right (about 90% across, 31% down). Where the shapes of worlds are taken apart to be made again.
+- The Forge of Genesis (Genesis Supreme): middle centre-right (about 74% across, 31% down). Where universes are made, hammered out of nothing on an anvil the size of a sky.
+- The Rooms Beyond Space (Boundless Transcendent): middle centre-right (about 58% across, 31% down). Space, time and cause, walked out of like rooms.
+- The Gap Between Universes (Boundless Transcendent – Eternal Origin): middle centre (about 42% across, 31% down). The thin dark between one universe and the next, where travellers cross and things wait for them.
+- The Hall of Past Lives (Eternal Origin – Nameless One): middle left (about 26% across, 31% down). Every life you have lived stands in this hall, and every life anyone has lived.
+- The Unwritten Page (Nameless One): middle left (about 10% across, 31% down). The last page of the Dao, still blank.
+- The Gaps Between (Void Walker – Abyssal Origin): top left (about 10% across, 12% down). The space between one universe and the next.
+- The Abyss Under the Origin (Void Walker – Abyssal Origin): top left (about 26% across, 12% down). Everything came up from the Origin.
+- Where the Rules Came Undone (Unbound Existence – Beyond Creation): top centre (about 42% across, 12% down). A country where the laws have been untied.
+- The Maker’s Workshop (Unbound Existence – Beyond Creation): top centre-right (about 58% across, 12% down). Where whatever made the worlds left its tools lying and its trial pieces unburned.
+- The Struck-Out Pages (The Unwritten – True Eternity): top centre-right (about 74% across, 12% down). Every page the world was drafted on before the one that stayed.
+- The Hour That Stays (The Unwritten – True Eternity): top right (about 90% across, 12% down). There are no more years here.
+Keep a small flat patch at each of those spots for the game’s marker. Lower on the chart the places are still almost like worlds; higher up they grow stranger, emptier and more abstract, and the topmost are hardly places at all.
+No text, no labels, no borders, no compass, no frame - the game draws all of those itself.
+
+
+###############################################################################
+# PART C - CHARACTER PORTRAITS AND THE MERIDIAN BODY
 ###############################################################################
 
 ASCENDANT DAO - CHARACTER PORTRAITS AND THE MERIDIAN BODY
@@ -318,7 +516,7 @@ meant to come from stillness, not from anything violent, so nothing is lost.
 
 
 ###############################################################################
-# PART C - THE INTERFACE KIT AND THE PAGE HEADERS
+# PART D - THE INTERFACE KIT AND THE PAGE HEADERS
 ###############################################################################
 
 ASCENDANT DAO - THE INTERFACE KIT AND THE PAGE HEADERS
@@ -417,7 +615,7 @@ An enchanter’s table: glyphs glowing on jade discs, a gauntlet and a sword lai
 
 
 ###############################################################################
-# PART D - THE PROFESSION ICONS
+# PART E - THE PROFESSION ICONS
 ###############################################################################
 
 HOW TO USE: the same as the technique icons (art/TECHNIQUE-PROMPTS.txt). A NEW ChatGPT conversation,
@@ -463,7 +661,7 @@ Show: a glowing glyph on a round jade disc, fitted into a socket on a sword guar
 
 
 ###############################################################################
-# PART E - REFERENCE PICTURES FOR THE 3D MODELS
+# PART F - REFERENCE PICTURES FOR THE 3D MODELS
 ###############################################################################
 
 ASCENDANT DAO - REFERENCE PICTURES FOR 3D MODELS

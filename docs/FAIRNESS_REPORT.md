@@ -2,7 +2,7 @@
 
 > **Generated file.** Produced by `npm run fairness` (roadmap stage 47, Fairer balance). Do not edit by hand.
 
-Generated 2026-11-18T01:05:44.227Z (533 s simulating). It measures; nothing in the game is changed by it.
+Generated 2026-11-18T03:31:20.350Z (438 s simulating). It measures; nothing in the game is changed by it.
 
 The bot is the balance bot (src/engine/balance/sim.ts): it meditates on the best route, pushes Dao bottlenecks, waits out injuries and toxicity, and tries each breakthrough at the peak. It keeps its starter manual and never hunts, crafts or joins a sect, so read hours against each other, not as a player's.
 
@@ -15,8 +15,10 @@ The bot is the balance bot (src/engine/balance/sim.ts): it meditates on the best
 - Paths in a hunt: weakest Gun Cultivation ×0.66 of the median, strongest Kuilei Cultivation ×1.54.
 - Arts: slotted arts add 170% to a hunt on average, 24% to a world boss assault, 120% to a blow on a secret realm's floor.
 - No thin realm: every realm has 3 or more beasts and a dungeon, and none goes two realms running without a new recipe.
-- Realms with no boss of their own (their immortal breakthrough then asks no lord): Void Walker, Unbound Existence, The Unwritten.
 - The daily pill last changes at Golden Immortal (Heavenly Dao Pill); disciples reach Beyond Creation behind a cultivator at True Eternity.
+- Sect contribution: the slowest rank is Grand Elder, about 181 missions from the rank below.
+- Soul cultivation: all nine ranks take about 341 hours of nurturing; section 9 gives each rank's share of its realm and what it gives.
+- Later lives: Core Formation took 4.6 h in a first life and 1.6 h in a tenth (×0.34).
 
 ## 1. Spirit roots
 
@@ -181,28 +183,70 @@ What each open realm has to do. Recipes count those that open at the realm (by r
 | Immortal Venerate | 7 | 1 | 1 | 1 | 1 | 0 | Heavenly Dao Pill | Immortal King |
 | Dao Ancestor | 10 | 2 | 1 | 1 | 1 | 18 | Heavenly Dao Pill | Immortal Emperor |
 | Dao Sovereign | 9 | 1 | 1 | 1 | 0 | 29 | Heavenly Dao Pill | Immortal Venerate |
-| Dao Emperor | 7 | 1 | 1 | 1 | 1 | 18 | Heavenly Dao Pill | Dao Ancestor |
-| Dao Supreme | 8 | 2 | 1 | 1 | 0 | 18 | Heavenly Dao Pill | Dao Sovereign |
+| Dao Emperor | 7 | 1 | 1 | 1 | 1 | 21 | Heavenly Dao Pill | Dao Ancestor |
+| Dao Supreme | 8 | 2 | 1 | 1 | 0 | 21 | Heavenly Dao Pill | Dao Sovereign |
 | Heavenly Transcendent | 9 | 1 | 1 | 1 | 0 | 0 | Heavenly Dao Pill | Dao Emperor |
-| Fate Severing | 7 | 1 | 1 | 1 | 1 | 18 | Heavenly Dao Pill | Dao Supreme |
-| Eternal Sovereign | 8 | 2 | 1 | 1 | 0 | 18 | Heavenly Dao Pill | Heavenly Transcendent |
+| Fate Severing | 7 | 1 | 1 | 1 | 1 | 21 | Heavenly Dao Pill | Dao Supreme |
+| Eternal Sovereign | 8 | 2 | 1 | 1 | 0 | 21 | Heavenly Dao Pill | Heavenly Transcendent |
 | Primordial Monarch | 9 | 1 | 1 | 1 | 0 | 0 | Heavenly Dao Pill | Fate Severing |
-| Primordial Emperor | 7 | 1 | 2 | 1 | 1 | 18 | Heavenly Dao Pill | Eternal Sovereign |
-| Chaos Sovereign | 8 | 2 | 1 | 1 | 0 | 18 | Heavenly Dao Pill | Primordial Monarch |
+| Primordial Emperor | 7 | 1 | 2 | 1 | 1 | 21 | Heavenly Dao Pill | Eternal Sovereign |
+| Chaos Sovereign | 8 | 2 | 1 | 1 | 0 | 21 | Heavenly Dao Pill | Primordial Monarch |
 | Chaos Emperor | 9 | 1 | 1 | 1 | 0 | 0 | Heavenly Dao Pill | Primordial Emperor |
-| Chaos Supreme | 7 | 1 | 1 | 1 | 1 | 18 | Heavenly Dao Pill | Chaos Sovereign |
-| Origin Lord | 8 | 2 | 1 | 1 | 0 | 18 | Heavenly Dao Pill | Chaos Emperor |
+| Chaos Supreme | 7 | 1 | 1 | 1 | 1 | 21 | Heavenly Dao Pill | Chaos Sovereign |
+| Origin Lord | 8 | 2 | 1 | 1 | 0 | 21 | Heavenly Dao Pill | Chaos Emperor |
 | Origin Sovereign | 9 | 1 | 1 | 1 | 0 | 0 | Heavenly Dao Pill | Chaos Supreme |
-| Origin Emperor | 7 | 1 | 1 | 1 | 1 | 18 | Heavenly Dao Pill | Origin Lord |
-| Genesis Supreme | 8 | 2 | 1 | 1 | 0 | 18 | Heavenly Dao Pill | Origin Sovereign |
+| Origin Emperor | 7 | 1 | 1 | 1 | 1 | 21 | Heavenly Dao Pill | Origin Lord |
+| Genesis Supreme | 8 | 2 | 1 | 1 | 0 | 21 | Heavenly Dao Pill | Origin Sovereign |
 | Boundless Transcendent | 9 | 1 | 1 | 1 | 0 | 0 | Heavenly Dao Pill | Origin Emperor |
-| Eternal Origin | 7 | 1 | 1 | 1 | 1 | 18 | Heavenly Dao Pill | Genesis Supreme |
-| Nameless One | 8 | 2 | 1 | 1 | 0 | 18 | Heavenly Dao Pill | Boundless Transcendent |
-| Void Walker | 6 | 0 | 1 | 1 | 0 | 0 | Heavenly Dao Pill | Eternal Origin |
-| Abyssal Origin | 4 | 2 | 1 | 1 | 1 | 18 | Heavenly Dao Pill | Nameless One |
-| Unbound Existence | 6 | 0 | 1 | 1 | 0 | 18 | Heavenly Dao Pill | Void Walker |
-| Beyond Creation | 4 | 2 | 1 | 1 | 0 | 0 | Heavenly Dao Pill | Abyssal Origin |
-| The Unwritten | 6 | 0 | 1 | 1 | 1 | 18 | Heavenly Dao Pill | Unbound Existence |
-| True Eternity | 4 | 2 | 1 | 1 | 0 | 18 | Heavenly Dao Pill | Beyond Creation |
+| Eternal Origin | 7 | 1 | 1 | 1 | 1 | 21 | Heavenly Dao Pill | Genesis Supreme |
+| Nameless One | 8 | 2 | 1 | 1 | 0 | 21 | Heavenly Dao Pill | Boundless Transcendent |
+| Void Walker | 5 | 1 | 1 | 1 | 0 | 0 | Heavenly Dao Pill | Eternal Origin |
+| Abyssal Origin | 5 | 1 | 1 | 1 | 1 | 21 | Heavenly Dao Pill | Nameless One |
+| Unbound Existence | 5 | 1 | 1 | 1 | 0 | 21 | Heavenly Dao Pill | Void Walker |
+| Beyond Creation | 5 | 1 | 1 | 1 | 0 | 0 | Heavenly Dao Pill | Abyssal Origin |
+| The Unwritten | 5 | 1 | 1 | 1 | 1 | 21 | Heavenly Dao Pill | Unbound Existence |
+| True Eternity | 5 | 1 | 1 | 1 | 0 | 21 | Heavenly Dao Pill | Beyond Creation |
 
 Disciples: ordinary disciples climb to Spirit Severing plus one realm for each expansion of the grounds (three expansions shown), and past that to 2 realms behind you, never past you. The daily pill last changes at Golden Immortal.
+
+## 8. Sect contribution
+
+Missions refill the moment one is done, so what a rank costs is missions. The average mission pays by the realm you are at, over the board's mix (hunts, gathering, deliveries, cultivation, dungeons). Measured at the realm each rank first asks for.
+
+| Rank | Realm it asks | Contribution from the rank below | Average mission pays | Missions |
+|---|---|---|---|---|
+| Outer Disciple | Body Tempering | 200 | 83 | 3 |
+| Inner Disciple | Qi Refining | 800 | 141 | 6 |
+| Core Disciple | Foundation Establishment | 4,000 | 200 | 21 |
+| Elder | Core Formation | 20,000 | 344 | 59 |
+| Grand Elder | Nascent Soul | 95,000 | 527 | 181 |
+| Supreme Elder | Body Integration | 230,000 | 1,310 | 176 |
+| Sect Protector | Heaven Immortal | 400,000 | 2,443 | 164 |
+| Sect Ancestor | Immortal Lord | 550,000 | 3,926 | 141 |
+
+## 9. Soul cultivation
+
+Hours of Soul Nurturing for each rank (four stages, a Stable soul, no method), against the hours a well-built cultivator with a Human Root spends cultivating the realm the rank asks for (data/realms.ts, PACE_STAGE_DAYS). Nurturing takes meditation's place, so its hours are hours off qi. What it gives is at the rank's peak, with the War method's focus as an example.
+
+| Rank | Realm it asks | Nurturing | That realm | Share | Vitality and tribulation resistance | War focus attack |
+|---|---|---|---|---|---|---|
+| Awakened Soul | Nascent Soul | 40 min | 65.1 h | 1% | +7% | +9% |
+| Condensed Soul | Spirit Severing | 1.3 h | 195.3 h | 1% | +11% | +14% |
+| Soul Lamp | Body Integration | 2.7 h | 586.0 h | 0% | +15% | +19% |
+| Divine Soul | Great Ascension | 5.3 h | 781.4 h | 1% | +19% | +24% |
+| Primordial Spirit | Heaven Immortal | 10.7 h | 1172.0 h | 1% | +23% | +29% |
+| Yang Spirit | Golden Immortal | 21.3 h | 1562.7 h | 1% | +27% | +34% |
+| Immortal Soul | Immortal King | 42.7 h | 1953.4 h | 2% | +31% | +39% |
+| Dao Soul | Immortal Emperor | 85.3 h | 2344.1 h | 4% | +35% | +44% |
+| Eternal Soul | Dao Ancestor | 170.7 h | 3125.4 h | 5% | +39% | +49% |
+
+## 10. Later lives
+
+Human Root, 4 seeds, prepared bot. Every earlier life ends at late Void Refinement with a built abode, skills in the sixties and Daos at level 3, and its imprints are bought in the order a reviewing player gave (the abode first, then what carries skills over). Median hours of the life to each realm.
+
+| Life | Qi Refining | Foundation Establishment | Core Formation | Nascent Soul | Spirit Severing |
+|---|---|---|---|---|---|
+| Life 1 | 15 min | 1.2 h | 4.6 h | 28.4 h | 67.5 h |
+| Life 2 | 18 min | 59 min | 2.5 h | 17.8 h | 46.3 h |
+| Life 5 | 11 min | 38 min | 2.4 h | 11.1 h | 23.8 h |
+| Life 10 | 10 min | 41 min | 1.6 h | 9.2 h | 22.6 h |

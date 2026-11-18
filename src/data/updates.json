@@ -1,6 +1,46 @@
 [
   {
     "date": "2026-11-17",
+    "title": "Fairer balance, part one",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Every root a real road",
+        "items": [
+          "Human, Mixed and Pseudo Roots now roll purity from 30, never lower.",
+          "Each root past the first slows cultivation less than before, so a five-element root is a slower road, not a wall.",
+          "Rare roots still lead, at up to nearly twice the speed."
+        ]
+      },
+      {
+        "heading": "Your arts count in every fight",
+        "items": [
+          "World bosses, secret realms, rivals, the Martial Stage, tournaments, sect wars and the other quick fights now weigh the arts on your belt, and a stronger art counts for more.",
+          "A full belt of your path's own arts fights as it always did. An empty belt fights a little weaker, and the strongest arts come out ahead.",
+          "Secret realm floors count your arts in full, and combat power counts them too."
+        ]
+      },
+      {
+        "heading": "Paths evened out",
+        "items": [
+          "Poison & Gu's venom bites less hard, so it no longer deals twice what the other paths do.",
+          "The staff and the fist gain attack as the path grows. They are still the hardest paths to kill.",
+          "Formation Combat stays the best path against bosses, by a smaller margin."
+        ]
+      },
+      {
+        "heading": "Smaller things",
+        "items": [
+          "After a failed breakthrough the panel says plainly how much your earlier tries add and how high it goes.",
+          "The daily pill keeps changing past Nascent Soul: a Bodhi Insight Pill from Spirit Severing, a Cloudsea Marrow Pill from Great Ascension, a Heavenly Dao Pill from Golden Immortal.",
+          "Your sect's disciples no longer stop at the grounds' limit: once you climb past it, they follow two realms behind you."
+        ]
+      }
+    ],
+    "next": "the rest of fairer balance."
+  },
+  {
+    "date": "2026-11-17",
     "title": "A life worth remembering",
     "intro": "",
     "sections": [
@@ -1040,83 +1080,5 @@
       }
     ],
     "next": "sect donations, sect levels and a weekly sect goal."
-  },
-  {
-    "date": "2026-11-07",
-    "title": "Enchanting, and a Real Fight for Immortals",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Enchanting",
-        "items": [
-          "A new profession, opening at Core Formation once you have Artifact Forging. Inscribe glyphs from ore and herbs.",
-          "Weapon, robe and treasure each have two sockets, and a third at Enchanting 99. A glyph stays with the slot whatever you wear there.",
-          "13 kinds of glyph in 8 grades: attack, accuracy, critical chance, attack speed and lifesteal for weapons; health, evasion, regeneration and soul defence for robes; qi, qi regeneration, loot and profession speed for treasures.",
-          "One of each kind per slot. Setting a glyph over another replaces it."
-        ]
-      },
-      {
-        "heading": "Gathering tools",
-        "items": [
-          "Forge an axe, a pickaxe or a sickle, in 8 grades. Set them up on the Woodcutting, Mining and Herb Gathering pages.",
-          "Each makes its own gathering faster and gives more chances of a double haul.",
-          "Tools take glyphs too: Swift Swing for speed and Bountiful for double hauls."
-        ]
-      },
-      {
-        "heading": "Combat",
-        "items": [
-          "From Spirit Severing on, armour no longer blocks almost everything. Enemies past Nascent Soul hit as hard for their realm as they did at Core Formation.",
-          "Region lords from Earth Immortal up are stronger each realm, and pay more path XP and spirit stones for the longer fight.",
-          "Every immortal breakthrough now asks you to defeat a lord of your own realm. The Cultivation page names them.",
-          "Losing a fight, even while you're away, just sends you back to meditating. Nothing is lost.",
-          "Combat queue: queue up kills of several beasts in a row from the + on each beast's card.",
-          "Search the beast list by name."
-        ]
-      },
-      {
-        "heading": "Professions",
-        "items": [
-          "Levels 99 to 120 take about half the experience they did.",
-          "Professions far below your realm learn twice as fast.",
-          "Treatise on the Crafts: double profession experience for 30 minutes, found now and then in dungeons near your realm.",
-          "Late Ascension Pills no longer give far more experience than other recipes."
-        ]
-      },
-      {
-        "heading": "Sects",
-        "items": [
-          "Sect missions pay half as much contribution again."
-        ]
-      },
-      {
-        "heading": "Formations",
-        "items": [
-          "Save your formation layouts under names and swap between them."
-        ]
-      },
-      {
-        "heading": "Character and guide",
-        "items": [
-          "The Character page says what each grade gives you.",
-          "A new guide page explains every stat."
-        ]
-      },
-      {
-        "heading": "Look and feel",
-        "items": [
-          "Buildings in the 3D world have softer light and lost their green tint.",
-          "Progress bars move more smoothly."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "Dao of the World's timer and egg timers now show the real time left.",
-          "A new profession could jump to level 33 in a minute for immortals. Fixed, and anyone who got the levels keeps them."
-        ]
-      }
-    ],
-    "next": "the supporter pack and player-run sects."
   }
 ]

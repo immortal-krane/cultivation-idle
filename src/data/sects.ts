@@ -85,6 +85,14 @@ export const MISSION_REROLL_COST = 20;
 /** Half as much again on every mission (flawzz): the higher ranks took days of nothing else. */
 export const MISSION_CONTRIBUTION_MULT = 1.5;
 /**
+ * And more the higher your realm (roadmap stage 47): from Core Formation up a mission pays a third
+ * more for each realm past the third, so every late rank takes about 150 missions, where Grand Elder
+ * to Sect Ancestor took 300 to 650 each (docs/FAIRNESS_REPORT.md, section 8).
+ */
+export function missionRealmScale(realm: number): number {
+  return Math.max(1, (1 + realm) / 3);
+}
+/**
  * How long an abandoned mission's place stays empty (real ms). Abandoning was free and instant, so a
  * player could turn the whole board over for nothing and the paid New Board was pointless. Now it
  * is still free, but the next mission takes an hour to be posted; New Board is the way to have one
@@ -127,6 +135,11 @@ export const COMMON_TREASURY: ShopEntry[] = [
   { itemId: 'starlight_nectar', cost: 9000, rank: 8 },
   { itemId: 'immortal_peach_nectar', cost: 16000, rank: 8 },
   { itemId: 'starfall_core', cost: 18000, rank: 8 },
+  // The cores of the realms the top ranks are reached in (roadmap stage 47), each dearer than the
+  // tier below as the fifth is: a mission there pays 2,000 to 4,000 contribution.
+  { itemId: 'beast_core_6', cost: 40000, rank: 7 },
+  { itemId: 'beast_core_7', cost: 80000, rank: 8 },
+  { itemId: 'beast_core_8', cost: 160000, rank: 8 },
 ];
 
 export const SECTS: SectDef[] = [

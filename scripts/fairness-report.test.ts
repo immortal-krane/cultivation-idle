@@ -19,6 +19,12 @@ import type { SpiritRoot } from '../src/engine/state';
 import { manualCompatibility } from '../src/engine/systems/cultivation';
 import { endLife } from '../src/engine/systems/legacy';
 import { TALISMAN_ID } from '../src/engine/systems/tribulation';
+import { MISSION_CONTRIBUTION_MULT, missionRealmScale, SECT_RANKS } from '../src/data/sects';
+import { SOUL_FOCUS, SOUL_RANK_BONUS, SOUL_RANKS, SOUL_STAGES, stageForce } from '../src/data/soul';
+import { PACE_REF_ROOT, PACE_STAGE_DAYS } from '../src/data/realms';
+import { DAY_REAL_SEC } from '../src/data/time';
+import { perkBuyCheck } from '../src/engine/systems/legacy';
+import { xpForLevel } from '../src/engine/xp';
 import { monsterDuelStats, simulateFight } from '../src/engine/systems/quickFight';
 import { artsForm, playerDuelStats } from '../src/engine/systems/rivals';
 import { playerStats } from '../src/engine/stats';
@@ -155,7 +161,7 @@ describe.skipIf(!RUN)('fairness report', () => {
     const LIFE_SEEDS = env('FAIR_LIFE_SEEDS', 4);
     const md: string[] = [];
     const finds: string[] = [];
-    // FAIR_ONLY=paths (or a comma list of roots,luck,prep,paths,arts,life,content) runs only those parts.
+    // FAIR_ONLY=paths (or a comma list of roots,luck,prep,paths,arts,life,content,sect,soul,lives) runs only those parts.
     const only = process.env.FAIR_ONLY?.split(',');
     const want = (part: string) => !only || only.includes(part);
 
@@ -335,6 +341,100 @@ describe.skipIf(!RUN)('fairness report', () => {
     finds.push(`The daily pill last changes at ${REALMS[lastPill].name} (${ITEMS[dailyReward(lastPill).items[0].itemId].name}); disciples reach ${REALMS[discipleRealmCap(MAX_GROUNDS, LAST_OPEN_REALM)].name} behind a cultivator at ${REALMS[LAST_OPEN_REALM].name}.`);
 
     }
+    // ── 8. Sect contribution ─────────────────────────────────────────────────────────────────
+    if (want('sect')) {
+      // Missions refill the moment one is done (systems/sect.ts), so a rank costs missions, not days on a board.
+      const missionPay = (r: number) => {
+        const kinds: [number, number][] = [
+          [3, 20 * (1 + r) + 14], // hunt, 8 to 20 beasts
+          [2, 15 * (1 + r) + 20], // gather, 20 to 60
+          [2, 40 * (1 + r) + 33], // deliver, 3 to 10 crafted
+          [1, 30 * (1 + r)], // cultivate
+          [1, 150 * (1 + r)], // a dungeon
+        ];
+        return (kinds.reduce((sum, [w, c]) => sum + w * c, 0) / kinds.reduce((sum, [w]) => sum + w, 0)) * MISSION_CONTRIBUTION_MULT * missionRealmScale(r);
+      };
+      md.push('', '## 8. Sect contribution', '', 'Missions refill the moment one is done, so what a rank costs is missions. The average mission pays by the realm you are at, over the board\'s mix (hunts, gathering, deliveries, cultivation, dungeons). Measured at the realm each rank first asks for.', '', '| Rank | Realm it asks | Contribution from the rank below | Average mission pays | Missions |', '|---|---|---|---|---|');
+      let worst = { rank: '', missions: 0 };
+      SECT_RANKS.forEach((rank, i) => {
+        if (i === 0) return;
+        const step = rank.contribution - SECT_RANKS[i - 1].contribution;
+        const pay = missionPay(rank.realm);
+        const missions = Math.ceil(step / pay);
+        if (missions > worst.missions) worst = { rank: rank.name, missions };
+        md.push(`| ${rank.name} | ${REALMS[rank.realm].name} | ${step.toLocaleString()} | ${Math.round(pay).toLocaleString()} | ${missions.toLocaleString()} |`);
+      });
+      finds.push(`Sect contribution: the slowest rank is ${worst.rank}, about ${worst.missions.toLocaleString()} missions from the rank below.`);
+    }
+
+    // ── 9. Soul cultivation ──────────────────────────────────────────────────────────────────
+    if (want('soul')) {
+      const humanHours = (realm: number) => {
+        const days = PACE_STAGE_DAYS[realm];
+        if (days == null) return null;
+        return ((days * REALMS[realm].stageNames.length * DAY_REAL_SEC) / 3600) * (PACE_REF_ROOT / rootMultiplier(HUMAN));
+      };
+      md.push('', '## 9. Soul cultivation', '', 'Hours of Soul Nurturing for each rank (four stages, a Stable soul, no method), against the hours a well-built cultivator with a Human Root spends cultivating the realm the rank asks for (data/realms.ts, PACE_STAGE_DAYS). Nurturing takes meditation\'s place, so its hours are hours off qi. What it gives is at the rank\'s peak, with the War method\'s focus as an example.', '', '| Rank | Realm it asks | Nurturing | That realm | Share | Vitality and tribulation resistance | War focus attack |', '|---|---|---|---|---|---|---|');
+      let totalSoul = 0;
+      for (const r of SOUL_RANKS) {
+        const hours = (stageForce(r.rank) * SOUL_STAGES.length) / 3600;
+        totalSoul += hours;
+        const realmH = humanHours(r.realmReq);
+        const depth = r.rank + (SOUL_STAGES.length - 1) / SOUL_STAGES.length;
+        const hp = (SOUL_RANK_BONUS.find(([k]) => k === 'maxHpPct')?.[1] ?? 0) * depth;
+        const atk = (SOUL_FOCUS.war.perRank.find(([k]) => k === 'attackPct')?.[1] ?? 0) * depth;
+        md.push(`| ${r.name} | ${REALMS[r.realmReq].name} | ${fmtH(hours)} | ${fmtH(realmH)} | ${realmH ? pct(hours / realmH) : '—'} | +${hp.toFixed(0)}% | +${atk.toFixed(0)}% |`);
+      }
+      finds.push(`Soul cultivation: all nine ranks take about ${Math.round(totalSoul)} hours of nurturing; section 9 gives each rank's share of its realm and what it gives.`);
+    }
+
+    // ── 10. Later lives ──────────────────────────────────────────────────────────────────────
+    if (want('lives')) {
+      const LIVES = [1, 2, 5, 10];
+      const LIVES_SEEDS = env('FAIR_LIVES_SEEDS', 4);
+      const PRIORITY = ['soulBoundAbode', 'skillRetention', 'rememberedTechniques', 'rememberedManuals', 'cultivationMemory', 'daoMemory', 'craftMemory', 'innateLuck', 'rootPurity', 'longLife', 'heavensFavor', 'inheritedWealth'];
+      const lifeRuns = LIVES.map((n) => ({
+        n,
+        runs: Array.from({ length: LIVES_SEEDS }, (_, i) => {
+          const seed = i + 1;
+          const game = newSimGame(seed, HUMAN, bestStarter(HUMAN));
+          for (let life = 1; life < n; life++) {
+            // Each earlier life ends where a reviewing player's first did: late Void Refinement, a built abode,
+            // skills in the sixties and Daos at level 3, its imprints spent as that player said they would.
+            const st = game.state;
+            st.player.realm = 6;
+            st.player.stage = REALMS[6].stageNames.length - 1;
+            st.abode = { ...st.abode, location: 'dragonVein', rooms: { ...st.abode.rooms, spiritVein: 8, meditation: 4, scriptureHall: 3, alchemyRoom: 3, beastPen: 3 } };
+            for (const k of Object.keys(st.skills) as (keyof typeof st.skills)[]) st.skills[k].xp = Math.max(st.skills[k].xp, xpForLevel(60));
+            for (const d of Object.values(st.daos)) d.level = Math.max(d.level, 3);
+            endLife(game, 'voluntary');
+            for (let bought = true; bought; ) {
+              bought = false;
+              for (const id of PRIORITY) {
+                if (perkBuyCheck(game.state, id).ok) {
+                  game.buyPerk(id);
+                  bought = true;
+                  break;
+                }
+              }
+            }
+            game.reincarnate();
+            game.state.created = false;
+            game.createCharacter({ name: 'Simulated Disciple', root: HUMAN, physique: null, luck: 50, manual: bestStarter(HUMAN), path: 'jian' });
+            game.save = () => {};
+          }
+          return play(seed, 80, 5, HUMAN, 'prepared', game);
+        }),
+      }));
+      const shown = [1, 2, 3, 4, 5];
+      md.push('', '## 10. Later lives', '', `Human Root, ${LIVES_SEEDS} seeds, prepared bot. Every earlier life ends at late Void Refinement with a built abode, skills in the sixties and Daos at level 3, and its imprints are bought in the order a reviewing player gave (the abode first, then what carries skills over). Median hours of the life to each realm.`, '', '| Life | ' + shown.map((r) => REALMS[r].name).join(' | ') + ' |', '|---|' + shown.map(() => '---').join('|') + '|');
+      for (const row of lifeRuns) md.push(`| Life ${row.n} | ${shown.map((r) => fmtH(median(row.runs.map((x) => x.realmHours[r]).filter((h): h is number => h !== null)))).join(' | ')} |`);
+      const at = (n: number, r: number) => median(lifeRuns.find((x) => x.n === n)!.runs.map((x) => x.realmHours[r]).filter((h): h is number => h !== null));
+      const first = at(1, 3);
+      const tenth = at(10, 3);
+      if (first && tenth) finds.push(`Later lives: Core Formation took ${fmtH(first)} in a first life and ${fmtH(tenth)} in a tenth (×${(tenth / first).toFixed(2)}).`);
+    }
+
     const head = [
       '# Fairness Report',
       '',
