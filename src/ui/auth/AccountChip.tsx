@@ -15,7 +15,8 @@ const SYNC_LABEL: Record<SyncState, { icon: string; text: string; className: str
 export function AccountChip() {
   const snap = useSession();
   const [open, setOpen] = useState(false);
-  const label = SYNC_LABEL[snap.sync.state];
+  // A guest cultivator says so wherever the save's home is shown (platform/session.ts, playGuest).
+  const label = snap.guest ? { icon: '📱', text: 'Guest', className: 'muted' } : SYNC_LABEL[snap.sync.state];
 
   return (
     <div className="account-chip">
@@ -24,7 +25,7 @@ export function AccountChip() {
       </button>
       {open && (
         <div className="account-menu panel col" onMouseLeave={() => setOpen(false)}>
-          <div className="faint text-xs">{snap.mode === 'cloud' ? 'Signed in as' : 'Playing without an account'}</div>
+          <div className="faint text-xs">{snap.guest ? 'A guest cultivator, on this device only, not in' : snap.mode === 'cloud' ? 'Signed in as' : 'Playing without an account'}</div>
           {snap.email && <div style={{ wordBreak: 'break-all' }}>{snap.email}</div>}
           {snap.sync.lastSyncedAt && <div className="faint text-xs">Last synced {new Date(snap.sync.lastSyncedAt).toLocaleTimeString()}</div>}
           {snap.sync.error && <div className="danger-text text-xs">{snap.sync.error}</div>}

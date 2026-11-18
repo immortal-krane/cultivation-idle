@@ -76,6 +76,12 @@ function AccountSection() {
           <span>Last synced</span>
           <span>{sync.lastSyncedAt ? new Date(sync.lastSyncedAt).toLocaleString() : '·'}</span>
         </div>
+      ) : snap.guest ? (
+        <div className="muted text-sm">
+          A guest cultivator: kept on this device only, never in your account{snap.email ? ` (${snap.email})` : ''}, and
+          takes no part in anything online. Main menu brings you back to your account&apos;s cultivators; Start over
+          there lets this one go.
+        </div>
       ) : (
         <div className="muted text-sm">
           Playing without an account, this save lives only in this browser. Clearing your browsing data, a private

@@ -3,13 +3,13 @@ import { LEGAL_SECTIONS, OPERATOR, isPlaceholder, type LegalSection } from '../.
 import { DISCORD_INVITE } from '../../data/links';
 import { realmStageName } from '../../data/realms';
 import { maxSlots, type SaveMeta } from '../../platform/cloudSaves';
-import { DEVICE_SAVE_KEY, deviceClaimedBy, deviceSave, session, type SessionSnapshot } from '../../platform/session';
+import { DEVICE_SAVE_KEY, deviceClaimedBy, deviceSave, guestSave, session, type SessionSnapshot } from '../../platform/session';
 import { saveToStorage } from '../../engine/save';
 import { EarlierCopies, ExportTools, ImportTools, SaveCard, type SaveTarget } from '../saves/SaveTools';
 import { summarize } from '../../platform/savePreview';
 import { useSettings } from '../../platform/settings';
 import { localMeta } from '../../platform/cloudSaves';
-import { Modal } from '../components';
+import { ConfirmButton, Modal } from '../components';
 import { RealmEmblem, Wordmark } from '../art/Art';
 import { DeviceSettingsFields } from '../DeviceSettingsFields';
 import { LegalBody } from '../pages/LegalPage';
@@ -100,7 +100,7 @@ let autoTried = false;
 export function TitleScreen() {
   const snap = useSession();
   const settings = useSettings();
-  const [panel, setPanel] = useState<'settings' | 'about' | 'updates' | 'account' | 'saves' | null>(null);
+  const [panel, setPanel] = useState<'settings' | 'about' | 'updates' | 'account' | 'saves' | 'guest' | null>(null);
   const [policy, setPolicy] = useState<LegalSection | null>(null);
   const [unread] = useState(updateUnread);
   const target = continueTarget(snap);
@@ -153,6 +153,12 @@ export function TitleScreen() {
           {(signedIn || snap.status === 'signedOut') && (
             <button className="title-action" onClick={() => (signedIn ? session.closeMenu() : setPanel('saves'))}>
               Cultivators &amp; saves
+            </button>
+          )}
+          {/* A throwaway cultivator on this device, to try things without touching the account's own. */}
+          {signedIn && (
+            <button className="title-action" onClick={() => setPanel('guest')}>
+              Guest cultivator
             </button>
           )}
           {snap.cloudConfigured && (
@@ -210,6 +216,12 @@ export function TitleScreen() {
       {panel === 'saves' && (
         <Modal title="Cultivators & saves" onClose={() => setPanel(null)}>
           <DeviceSaves />
+        </Modal>
+      )}
+
+      {panel === 'guest' && (
+        <Modal title="Guest cultivator" onClose={() => setPanel(null)}>
+          <GuestCultivator onPlay={() => setPanel(null)} />
         </Modal>
       )}
 
@@ -306,6 +318,49 @@ function DeviceSaves() {
           {message}
         </span>
       )}
+    </div>
+  );
+}
+
+/**
+ * A guest cultivator, signed in (a player's idea, Discord 2026-11-17): a throwaway cultivator kept on
+ * this device alone, to try a path or a build without touching the account's own. It never goes to
+ * the account, the ranking or anything online, and Start over lets it go for a fresh one.
+ */
+function GuestCultivator({ onPlay }: { onPlay: () => void }) {
+  const [, setVersion] = useState(0);
+  const guest = guestSave();
+  const play = () => {
+    onPlay();
+    session.closeMenu();
+    session.playGuest();
+  };
+  return (
+    <div className="col stack-3">
+      <span className="muted text-sm">
+        A cultivator to try things with, kept on this device only. It is not in your account, never syncs, and takes
+        no part in the ranking, gifts or anything online. Your account&apos;s cultivators are not touched. Main menu
+        brings you back to them.
+      </span>
+      {guest ? <SaveCard summary={summarize(guest)} label="Guest, on this device" /> : <span className="faint text-sm">No guest yet.</span>}
+      <div className="row wrap">
+        <button className="primary" onClick={play}>
+          {guest ? 'Play the guest' : 'Begin a guest'}
+        </button>
+        {guest && (
+          <ConfirmButton
+            className="danger"
+            question="Let this guest cultivator go? It is kept nowhere else, so it cannot be brought back. Your account's cultivators are not touched."
+            confirm="Let it go"
+            onConfirm={() => {
+              session.forgetGuest();
+              setVersion((v) => v + 1);
+            }}
+          >
+            Start over
+          </ConfirmButton>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { forgetSupporter, refreshSupporter, restoreSupporter } from './supporter';
 import { keepUniverseShared } from './friends';
-import { keepBackup } from './backups';
+import { forgetBackups, keepBackup } from './backups';
 import { keepStandingFresh } from './heavenlyRanking';
 import type { User } from '@supabase/supabase-js';
 import { Game } from '../engine/game';
@@ -70,10 +70,28 @@ export interface SessionSnapshot {
    * menu comes back to it without signing out. The session goes on resolving behind it.
    */
   menu: boolean;
+  /**
+   * A guest cultivator is being played (a player's idea, Discord 2026-11-17): signed in, but playing
+   * a throwaway cultivator kept on this device alone. The mode is 'local' meanwhile, so nothing of it
+   * reaches the account, the ranking or any online feature; the account stays signed in behind it.
+   */
+  guest: boolean;
 }
 
 /** Where the device's own cultivator is kept: played without an account, or on itch. */
 export const DEVICE_SAVE_KEY = storageKeyFor(LOCAL_ACCOUNT_ID);
+
+/**
+ * Where a signed-in player's guest cultivator is kept: its own place on the device, apart from the
+ * device's own cultivator, so it can never overwrite that one, and never be offered to an account.
+ */
+export const GUEST_SAVE_KEY = storageKeyFor('guest');
+
+/** The guest cultivator on this device, if one has been begun. */
+export function guestSave(): GameState | null {
+  const state = loadFromStorage(GUEST_SAVE_KEY);
+  return state?.created ? state : null;
+}
 
 /** The save kept on this device without an account (or from before accounts), if there is one. */
 export function deviceSave(): GameState | null {
@@ -129,6 +147,7 @@ export class SessionController {
     rosterError: null,
     catchUp: null,
     menu: true,
+    guest: false,
   };
   private listeners = new Set<() => void>();
   private user: User | null = null;
@@ -268,7 +287,9 @@ export class SessionController {
 
   async signOut(): Promise<void> {
     this.set({ menu: true });
-    if (this.snap.mode === 'local') {
+    // Without an account there is nothing to sign out of. (A guest cultivator is played signed in,
+    // so signing out from it goes on below: its device save is kept, nothing is pushed.)
+    if (this.snap.mode === 'local' && !this.user) {
       this.teardown('signedOut');
       return;
     }
@@ -302,9 +323,33 @@ export class SessionController {
     // Out of 'ready' in the same step as the game goes: while the roster loads behind the menu, 'ready'
     // with no game drew the game with nothing in it, and it fell over (a player's error on returning
     // to the menu, 2026-11-15).
-    this.set({ menu: true, status: 'loading', game: null, slot: null, sync: { state: 'local', lastSyncedAt: null, error: null } });
-    if (this.user && this.snap.mode === 'cloud') await this.loadRoster();
-    else this.set({ status: 'signedOut', mode: cloudConfigured ? 'cloud' : 'local' });
+    this.set({ menu: true, status: 'loading', game: null, slot: null, guest: false, sync: { state: 'local', lastSyncedAt: null, error: null } });
+    // From a guest cultivator too: the account was signed in all along, and its cultivators come back.
+    if (this.user) {
+      this.set({ mode: 'cloud' });
+      await this.loadRoster();
+    } else this.set({ status: 'signedOut', mode: cloudConfigured ? 'cloud' : 'local' });
+  }
+
+  /**
+   * Play the guest cultivator, signed in (a player's idea, Discord 2026-11-17): a throwaway cultivator
+   * kept on this device alone, to try things out without touching the account's own. The account
+   * stays signed in; Main menu goes back to its cultivators.
+   */
+  playGuest(): void {
+    if (!this.user) return;
+    const state = loadFromStorage(GUEST_SAVE_KEY) ?? createInitialState(newSeed(), Date.now());
+    this.set({ mode: 'local', guest: true, status: 'resolving', slot: null, message: null });
+    this.base = { stamp: null, touched: false };
+    this.enterAfterSplash(() => this.begin(state, GUEST_SAVE_KEY, false, null));
+  }
+
+  /** Let the guest cultivator go, so the next guest begins anew. Its earlier copies go too. */
+  forgetGuest(): void {
+    if (this.key === GUEST_SAVE_KEY) return;
+    clearStorage(GUEST_SAVE_KEY);
+    forgetBackups(GUEST_SAVE_KEY);
+    this.set({});
   }
 
   /** Play without an account: the one cultivator kept on this device. */
@@ -343,7 +388,7 @@ export class SessionController {
   private async startForUser(user: User): Promise<void> {
     this.teardown('resolving');
     this.user = user;
-    this.set({ status: 'resolving', mode: 'cloud', email: user.email ?? null, message: null });
+    this.set({ status: 'resolving', mode: 'cloud', guest: false, email: user.email ?? null, message: null });
     // The Supporter Pack's room, as this device last knew it, then as the server says (platform/supporter.ts).
     restoreSupporter(user.id);
     void refreshSupporter(user.id).then(() => this.set({}));
@@ -814,6 +859,9 @@ export class SessionController {
       slot: null,
       roster: status === 'signedOut' ? [] : this.snap.roster,
       sync: { state: 'local', lastSyncedAt: null, error: null },
+      guest: false,
+      // Signed out from a guest cultivator (played in 'local' mode), the menu is the account one again.
+      ...(status === 'signedOut' && this.snap.guest ? { mode: cloudConfigured ? ('cloud' as const) : ('local' as const) } : {}),
     });
   }
 }

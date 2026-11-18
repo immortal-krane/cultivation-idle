@@ -114,6 +114,22 @@ export async function listBackups(key: string): Promise<BackupInfo[]> {
   }
 }
 
+/** Let every copy of this cultivator go (a guest cultivator started over). Never throws. */
+export async function forgetBackups(key: string): Promise<void> {
+  lastAt.delete(key);
+  try {
+    const db = await open();
+    const tx = db.transaction(STORE, 'readwrite');
+    const store = tx.objectStore(STORE);
+    const req = store.index('key').getAllKeys(key);
+    await done(req);
+    for (const id of req.result) store.delete(id);
+    await done(tx);
+  } catch {
+    // Nothing to do: the copies stay listed under the guest's earlier copies until they age out.
+  }
+}
+
 /** A copy's export string, to restore with the game's import. */
 export async function backupData(id: string): Promise<string | null> {
   try {

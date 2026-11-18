@@ -6834,6 +6834,21 @@ a player without an account and on itch; signed in, that button opens the accoun
 - Whatever an import or a restore replaces is kept as an earlier copy first, so it can be undone;
   the browser now keeps five copies (`BACKUPS_KEPT`) so these do not push out the hourly ones.
 
+## A front door: the guest cultivator (2026-11-18, a player's idea on Discord)
+
+Signed in, the main menu has **Guest cultivator**: one throwaway cultivator kept on this device only, to try a
+path or a build without touching the account's own (`platform/session.ts`, `playGuest`, `GUEST_SAVE_KEY`).
+
+- It has its own place on the device (`ascendant-dao:guest:0`), apart from the device's own cultivator, so it
+  never overwrites that one and is never offered to an account to bring in.
+- It is played in 'local' mode with the account still signed in: nothing syncs, and `session.account` is null,
+  so the ranking, gifts, sect features and reminders leave it out. The Supporter Pack's room is not shown.
+- Main menu goes back to the account's cultivators. **Start over** (with a question first) lets the guest and
+  its earlier copies go, so the next one begins anew.
+- Tests: `platform/sync.test.ts`, "a guest cultivator, signed in".
+- A sandbox ("Ascendant Dao Lite": faster time, pages open, a chosen realm) is a bigger, later idea and is not
+  part of this.
+
 ## A front door, release 3: the Cultivator Overview (2026-11-13, roadmap stage 37)
 
 A page of its own (`ui/pages/OverviewPage.tsx`, `overview` in `UNLOCKS`, opening at Qi Refining,

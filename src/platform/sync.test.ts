@@ -234,3 +234,58 @@ describe('opening a character on the device that last saved it', () => {
     s.getSnapshot().game?.dispose();
   });
 });
+
+
+describe('a guest cultivator, signed in', () => {
+  it('is kept on this device alone: never in the account, the roster or the ranking, and the account comes back after', async () => {
+    await newCharacter();
+    const before = account.get(0)!.stamp;
+    const n = writes;
+    const s = await device();
+    s.playGuest();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(s.getSnapshot()).toMatchObject({ status: 'ready', guest: true, mode: 'local' });
+    // Nothing online can see it: the ranking, gifts and sect features all ask for the account.
+    expect(s.account).toBeNull();
+    s.getSnapshot().game!.createCharacter({
+      name: 'Test',
+      root: { grade: 'human', elements: [{ element: 'fire', purity: 100 }] },
+      physique: null,
+      luck: 50,
+      manual: 'azureWoodScripture',
+      path: 'jian',
+    });
+    playOn(s, 600);
+    await s.syncNow();
+    expect(writes, 'the guest was written to the account').toBe(n);
+    expect(account.get(0)!.stamp).toBe(before);
+    const { GUEST_SAVE_KEY, guestSave } = await import('./session');
+    expect(store.has(GUEST_SAVE_KEY)).toBe(true);
+    expect(guestSave()?.player.name).toBe('Test');
+
+    await s.returnToMenu();
+    expect(s.getSnapshot()).toMatchObject({ status: 'roster', guest: false, mode: 'cloud' });
+    expect(s.getSnapshot().roster.map((r) => r.name)).toEqual(['Xiao']);
+
+    // Start over: the next guest begins anew.
+    s.forgetGuest();
+    expect(guestSave()).toBeNull();
+  }, 20_000);
+
+  it('is never offered to an empty account as the device’s cultivator', async () => {
+    const s = await device();
+    s.playGuest();
+    await vi.advanceTimersByTimeAsync(1000);
+    s.getSnapshot().game!.createCharacter({
+      name: 'Test',
+      root: { grade: 'human', elements: [{ element: 'fire', purity: 100 }] },
+      physique: null,
+      luck: 50,
+      manual: 'azureWoodScripture',
+      path: 'jian',
+    });
+    await s.returnToMenu();
+    expect(s.getSnapshot().status).toBe('roster');
+    expect(s.getSnapshot().claim).toBeNull();
+  }, 20_000);
+});
