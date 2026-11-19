@@ -6,6 +6,23 @@ import { fmt } from './format';
 import { HoverCard } from './HoverCard';
 import { itemStatLines } from './itemStats';
 import { useGame } from './useGame';
+import { useSettings } from '../platform/settings';
+
+/**
+ * A green tick on an item already in the codex, when the player has asked for it (settings,
+ * codexTick): where things are bought or bid for, so the ones not yet had stand out.
+ */
+export function CodexTick({ id }: { id: string }) {
+  const s = useGame().state;
+  const on = useSettings().codexTick;
+  const base = ITEMS[id]?.baseId ?? id;
+  if (!on || !s.codex.items[base]) return null;
+  return (
+    <span className="jade codex-tick" title="In your codex">
+      {' '}✓<span className="sr-only"> in your codex</span>
+    </span>
+  );
+}
 
 /**
  * An item's name with its card on hover (the roadmap's item cards on hover and what-uses-this):

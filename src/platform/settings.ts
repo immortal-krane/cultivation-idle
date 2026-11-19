@@ -57,6 +57,8 @@ export interface DeviceSettings {
   compactHeader: boolean;
   /** Open straight into the last cultivator instead of the main menu (roadmap stage 37). */
   skipMenu: boolean;
+  /** A green tick on items already in the codex, where things are bought or bid for (a player's ask, 2026-11-18). */
+  codexTick: boolean;
   /**
    * The sidebar's groups in the order you put them (roadmap stage 40, Haru: "move these around and
    * rearrange it like with discord servers"); groups not named here keep their own place after them.
@@ -141,6 +143,7 @@ const DEFAULTS: DeviceSettings = {
   chronicleFolded: false,
   compactHeader: false,
   skipMenu: false,
+  codexTick: false,
   navOrder: [],
   navFolded: [],
   duelPlayback: 'fast',

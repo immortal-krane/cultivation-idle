@@ -27,7 +27,7 @@ export function DeviceSettingsFields({ group = 'all' }: { group?: DeviceGroup })
     </label>
   );
 
-  const toggle = (label: string, key: 'muted' | 'visualEffects' | 'reducedMotion' | 'lightWalk' | 'walking' | 'compactHeader' | 'skipMenu', hint: string) => (
+  const toggle = (label: string, key: 'muted' | 'visualEffects' | 'reducedMotion' | 'lightWalk' | 'walking' | 'compactHeader' | 'skipMenu' | 'codexTick', hint: string) => (
     <label className="setting-row" key={key}>
       <span>
         {label}
@@ -47,6 +47,7 @@ export function DeviceSettingsFields({ group = 'all' }: { group?: DeviceGroup })
       {show('motion') && toggle('Reduced motion', 'reducedMotion', 'Replaces movement with gentle fades.')}
       {show('display') && toggle('Compact page headers', 'compactHeader', 'Each page’s painting as a shorter band, so more of the page fits on the first screen.')}
       {show('motion') && toggle('Walking the world', 'walking', 'A Walk button on the map and in each town, to walk the region you stand in, in 3D. Off, the world is the map alone.')}
+      {show('display') && toggle('Tick items you have had', 'codexTick', 'A green ✓ beside items already in your codex, in markets, the auction and the travelling merchants, so the new ones stand out.')}
       {show('start') && toggle('Open straight into the game', 'skipMenu', 'Skip the main menu and carry on with your last cultivator. Return to main menu still brings it back.')}
       {show('motion') && settings.walking && toggle('Lighter walking mode', 'lightWalk', 'Walking the world in 3D: fewer trees, no ink lines and lighter weather, for a phone or a slower computer.')}
     </>

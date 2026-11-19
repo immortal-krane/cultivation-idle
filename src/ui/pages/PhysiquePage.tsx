@@ -602,7 +602,8 @@ function MethodCard({ def }: { def: AcquiredPhysiqueDef }) {
 }
 
 /**
- * The fused body (data/physiques.ts, FUSED_BODIES): once taken, its card; before that, the fusions
+ * The fused body (data/physiques.ts, FUSED_BODIES): once taken, its card, with the other fusions
+ * listed for a later life (a player who fused could no longer see what else there was); before that, the fusions
  * within reach, shown only when some element body has reached Grade 3 so it is never a wall of
  * locked cards to somebody just starting.
  */
@@ -627,6 +628,18 @@ function FusedPanel() {
           {fused.description} Fused from the {ACQUIRED_BY_ID[fused.parents[0]].name} and the {ACQUIRED_BY_ID[fused.parents[1]].name}; yours for this life.
         </div>
         {source && <ModifierList modifiers={source.modifiers} />}
+        <details className="detail-2">
+          <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
+            The other fusions, for a later life
+          </summary>
+          <ul className="faint text-xs">
+            {FUSED_BODIES.filter((f) => f.id !== fused.id).map((f) => (
+              <li key={f.id}>
+                {f.icon} {f.name}: {ACQUIRED_BY_ID[f.parents[0]].name} + {ACQUIRED_BY_ID[f.parents[1]].name}
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     );
   }

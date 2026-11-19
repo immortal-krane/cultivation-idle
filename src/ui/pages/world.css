@@ -791,6 +791,8 @@
      transform: scale(0.97) (index.css), and a transform here was replaced by it, so a door jumped half
      its own size as it was pressed and the click landed beside it (Fish, Jade Court Bazaar). */
   translate: -50% -50%;
+  /* On its building (--x), held inside the painting by half its own width (--half, PlaceSheet). */
+  left: clamp(var(--half, 0px), var(--x, 50%), calc(100% - var(--half, 0px)));
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--gold-line);

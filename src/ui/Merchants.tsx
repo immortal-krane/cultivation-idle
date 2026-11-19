@@ -2,6 +2,7 @@ import { ITEMS } from '../data/items';
 import { allMerchants, merchantBlocker, merchantsHere, merchantStock, type MerchantWhere } from '../engine/systems/merchants';
 import { duration } from './format';
 import { useGame } from './useGame';
+import { CodexTick } from './ItemTip';
 import { useRecordSpend } from './purseTally';
 
 /**
@@ -38,6 +39,7 @@ export function MerchantStalls() {
                     <span>
                       {ITEMS[o.itemId].icon} {o.qty > 1 ? `${o.qty} ` : ''}
                       {ITEMS[o.itemId].name}
+                      <CodexTick id={o.itemId} />
                     </span>
                     {o.sold ? (
                       <span className="faint text-sm">Yours</span>

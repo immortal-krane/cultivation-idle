@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from 'react';
 import { TOWN_VIEW_SPOTS } from '../../data/townView';
 import { LANDMARKS, SECRETS } from '../../data/explore';
+import { MONSTERS } from '../../data/combat';
+import { HUNTING_GROUNDS } from '../../data/hunt';
 import { ITEMS } from '../../data/items';
 import { daysText, mapLayerOf, neighboursOf, REGION_MAP_BY_ID, regionDanger, roadSupplies } from '../../data/map';
 import { realmTitle } from '../../data/realms';
@@ -9,6 +11,7 @@ import { SETTLEMENT_BY_REGION, TIERS, type VenueKind } from '../../data/settleme
 import { currentRegionId, isTravelling, journeyDays, planRoute, regionName, roadDaysTo, type Route, teleportBlocker, teleportCost, teleportMinutes, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { tradeBlocker } from '../../engine/systems/place';
+import { wandererToday, wandererWaiting } from '../../engine/systems/roads';
 import { regionArt, townArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
 import { Bar, ConfirmButton, Modal } from '../components';
@@ -154,7 +157,10 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
                     role="tab"
                     aria-selected={venue === v}
                     className={`town-door ${venue === v ? 'active' : ''}`}
-                    style={{ left: `${at.x * 100}%`, top: `${at.y * 100}%` }}
+                    // On its building, but never hanging off the painting: half its own width is the
+                    // nearest it comes to either side (world.css, .town-door).
+                    ref={(b) => b?.style.setProperty('--half', `${b.offsetWidth / 2 + 2}px`)}
+                    style={{ '--x': `${at.x * 100}%`, top: `${at.y * 100}%` } as CSSProperties}
                     onClick={() => setVenue(v)}
                   >
                     <span aria-hidden="true">{VENUE[v].icon}</span> {VENUE[v].name}
@@ -245,6 +251,15 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
                 {LANDMARKS.filter((l) => l.regionId === regionId && s.walk.landmarks.includes(l.id)).length} of {LANDMARKS.filter((l) => l.regionId === regionId).length} landmarks ·{' '}
                 {SECRETS.filter((x) => x.regionId === regionId && s.walk.secrets.includes(x.id)).length} of {SECRETS.filter((x) => x.regionId === regionId).length} secrets, on foot
               </span>}
+              {/* Asked for by players (2026-11-18): the king, which an achievement counts, and today's traveller. */}
+              {mapLayerOf(regionId) === 'mortal' &&
+                HUNTING_GROUNDS.filter((h) => h.regionId === regionId && h.king).map((h) => (
+                  <KingLine key={h.id} name={MONSTERS[h.king!]?.name ?? h.king!} slain={(s.stats[`hunted_${h.king}`] ?? 0) > 0} />
+                ))}
+              {mapLayerOf(regionId) === 'mortal' && <span>Wanderer</span>}
+              {mapLayerOf(regionId) === 'mortal' && <span>
+                {!wandererToday(s, regionId) ? 'Nobody out in the wilds today' : wandererWaiting(s, regionId) ? 'A wandering cultivator is out in the wilds today' : 'You met today’s wanderer'}
+              </span>}
             </div>
           </>
         ) : (
@@ -252,6 +267,18 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
         )}
       </section>
     </Modal>
+  );
+}
+
+/** A region king's line: slain on foot or not, as the kings' achievement counts it. */
+function KingLine({ name, slain }: { name: string; slain: boolean }) {
+  return (
+    <>
+      <span>Region king</span>
+      <span>
+        {name} · {slain ? '✓ slain on foot' : 'not yet slain on foot'}
+      </span>
+    </>
   );
 }
 

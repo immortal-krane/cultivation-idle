@@ -8,7 +8,7 @@ import { AmountSlider, ModifierList } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
 import { PurseBar } from '../Purse';
-import { ItemName } from '../ItemTip';
+import { CodexTick, ItemName } from '../ItemTip';
 import { Num } from '../Num';
 import { useRecordSpend } from '../purseTally';
 import { ITEM_GROUPS, itemGroup } from '../itemGroups';
@@ -151,6 +151,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
               <span>
                 <FavStar fav={base(e.itemId)} name={item.name} />
                 {item.icon} <ItemName id={e.itemId} />
+                <CodexTick id={e.itemId} />
                 {e.local && <span className="jade text-xs"> · local</span>}
                 {own > 0 && <span className="faint text-xs"> (own <Num n={own} />)</span>}
               </span>
@@ -298,6 +299,7 @@ function Dish({ dish }: { dish: DishEntry }) {
         <span>
           <FavStar fav={`item:${item.baseId ?? dish.itemId}`} name={item.name} />
           {item.icon} {item.name}
+          <CodexTick id={dish.itemId} />
         </span>
         <span className="faint text-xs">
           Restores {fmt(food.heal)} vitality

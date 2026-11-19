@@ -1,0 +1,118 @@
+ASCENDANT DAO - REFERENCE PICTURES FOR YOUR CHILDREN IN THE WALK
+================================================================
+
+Roadmap stage 11 left one thing: your children in the walk. These are the reference pictures for
+their 3D models. Written by hand (not by `npm run prompts`), so nothing overwrites it.
+
+WHO NEEDS A MODEL
+- A child under 6 stays at home and is not walked, so needs no model.
+- A child of 6 to 11 (starts to cultivate at 6): CHILD models, a boy and a girl.
+- A child of 12 to 15: YOUTH models, a young man and a young woman.
+- A grown child (16 and up) walks as the sect disciple models already in the game
+  (art/models/townsfolk/discipleMale.glb and discipleFemale.glb), so needs nothing new.
+Four models in all. Paint the sash plain: the game can then tint it with each child's own root
+element when the walk is built.
+
+STEP BY STEP (the same as every other model)
+1. PICTURE. Open a NEW ChatGPT conversation, paste the STYLE block on its own, then one prompt per
+   message. If a picture has scenery, a shadow on the ground, or a cut-off hand or foot, ask again.
+2. SAVE each picture as art/model-refs/children/<name>.png (the name after SAVE AS below) and tell
+   Claude. Claude makes and rigs the models with Meshy (about 15-20 credits each, ~70 for all four,
+   said before starting).
+3. The game picks them up from art/models/children/<name>.glb once `npm run art` ships them.
+
+
+==========================================================================================
+STYLE - PASTE THIS FIRST, ON ITS OWN
+==========================================================================================
+
+I am making reference pictures for 3D models, for a Chinese xianxia cultivation video game called
+Ascendant Dao. Each picture will be turned into a 3D model by an image-to-3D tool, so it must be
+drawn the way those tools need. I will ask for one per message.
+
+THE LOOK: stylised hand-painted game art, like a stylised action RPG (think a simplified Where
+Winds Meet): clear, readable shapes, rich but not busy, painted textures with visible brushwork.
+
+WHAT THE 3D TOOL NEEDS, for every picture:
+- ONE subject, whole and in frame, with a little space around it. Nothing cut off.
+- A plain, flat, light grey background (#d8d8d8). No scenery, no floor, no shadow on the ground.
+- Even, soft, flat lighting from the front. No dramatic shadows, no rim light, no glow.
+- Straight on or three-quarter as I say, from eye height, no perspective distortion.
+- Solid shapes: few thin loose parts. Ribbons, tassels, single strands of hair, smoke, flames
+  and floating things cannot be rebuilt in 3D, so keep them short, thick and attached, or leave
+  them out.
+
+NEVER: text, letters, calligraphy, watermarks, frames, photorealism, multiple views in one
+picture unless I ask, Japanese motifs.
+
+Confirm you understand and wait for my first subject.
+
+
+==========================================================================================
+PART 1 - CHILDREN, AGE 6 TO 11 (2)
+==========================================================================================
+
+------------------------------------------------------------------------------------------
+SAVE AS: art/models/children/childBoy.glb
+PICTURE: art/model-refs/children/childBoy.png
+------------------------------------------------------------------------------------------
+
+Child cultivator (boy).
+Boy, about eight. The son of a cultivator, just begun to cultivate: a small cross-collared robe of
+warm cream (#e6dcc8) cut to the knee, a plain pale grey sash tied in a short flat knot, loose
+trousers bound at the ankle, small cloth shoes. Round cheeks, bright curious eyes, black hair in two
+small buns on top of his head, each tied with a short cloth band. Child proportions: a big head, short
+limbs, about half an adult's height. Lively and a little mischievous.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and
+angled down, legs slightly apart, facing the viewer straight on. Sleeves end at the wrist and the
+robe at the knee, so the arms and legs can move. Hands empty, nothing carried.
+
+------------------------------------------------------------------------------------------
+SAVE AS: art/models/children/childGirl.glb
+PICTURE: art/model-refs/children/childGirl.png
+------------------------------------------------------------------------------------------
+
+Child cultivator (girl).
+Girl, about eight. The daughter of a cultivator, just begun to cultivate: a small cross-collared
+jacket of soft peach (#e3c2a8) over a knee-length skirt of pale sage (#b8c4ae), a plain pale grey
+sash tied in a short flat knot, trousers bound at the ankle under the skirt, small cloth shoes. Round
+face, bright eyes, black hair in two short pigtails tied close to the head with cloth bands. Child
+proportions: a big head, short limbs, about half an adult's height. Earnest and eager to learn.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and
+angled down, legs slightly apart, facing the viewer straight on. Sleeves end at the wrist and the
+skirt at the knee, so the arms and legs can move. Hands empty, nothing carried.
+
+
+==========================================================================================
+PART 2 - YOUTHS, AGE 12 TO 15 (2)
+==========================================================================================
+
+------------------------------------------------------------------------------------------
+SAVE AS: art/models/children/youthMale.glb
+PICTURE: art/model-refs/children/youthMale.png
+------------------------------------------------------------------------------------------
+
+Young cultivator (young man).
+Boy, about fourteen. A cultivator's son nearly grown, training hard: a fitted cross-collared
+training robe of light ash blue (#c4ccd4) cut short at the knee, a plain pale grey sash, close-fitting
+trousers bound at the shin, cloth boots, a short wooden practice sword sheathed at the left hip. Lean,
+a little gangly, black hair in a neat high topknot with a plain band, a few short strands at the
+brow. Proud, determined, trying to look older than he is. About four-fifths of an adult's height.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and
+angled down, legs slightly apart, facing the viewer straight on. Sleeves end at the wrist and the
+robe at the knee, so the arms and legs can move. Any weapon sheathed at the hip, not held.
+
+------------------------------------------------------------------------------------------
+SAVE AS: art/models/children/youthFemale.glb
+PICTURE: art/model-refs/children/youthFemale.png
+------------------------------------------------------------------------------------------
+
+Young cultivator (young woman).
+Girl, about fourteen. A cultivator's daughter nearly grown, training hard: a fitted cross-collared
+training robe of light rose grey (#d4c4c4) cut short at the knee, a plain pale grey sash,
+close-fitting trousers bound at the shin, cloth boots, a short wooden practice sword sheathed at the
+left hip. Slim and quick, black hair in a high ponytail bound with a plain band, short side fringe.
+Calm, sharp-eyed, quietly confident. About four-fifths of an adult's height.
+Full body, head to feet, standing in a relaxed A-pose: arms held a little away from the body and
+angled down, legs slightly apart, facing the viewer straight on. Sleeves end at the wrist and the
+robe at the knee, so the arms and legs can move. Any weapon sheathed at the hip, not held.

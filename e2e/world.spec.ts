@@ -334,3 +334,24 @@ test.describe('the world', () => {
     await expect(page.getByText('Sell at a market, under The World.')).toBeVisible();
   });
 });
+
+// Asked for by players (2026-11-18): whether a land's king is down, which an achievement counts,
+// and whether its wandering cultivator is out today, both beside what walking it has turned up.
+test("a place says whether its king is slain and whether today's wanderer is out", async ({ page }) => {
+  const save = JSON.parse(saveIn('azureFoothills'));
+  save.stats = { ...save.stats, hunted_moonshadowWolfKing: 1 };
+  await openPlace(page, JSON.stringify(save), /^Cloudrest Town/);
+  await expect(page.getByText(/· ✓ slain on foot$/)).toBeVisible();
+  await expect(page.getByText(/^(Nobody out in the wilds today|A wandering cultivator is out in the wilds today|You met today’s wanderer)$/)).toBeVisible();
+});
+
+test('items already in the codex carry a tick in the market, when the player asks for it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const k = 'ascendant-dao:settings:v1';
+    const was = JSON.parse(localStorage.getItem(k) ?? '{}');
+    localStorage.setItem(k, JSON.stringify({ ...was, codexTick: true }));
+  });
+  await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
+  await page.getByRole('tablist', { name: 'Places in Cloudrest Town' }).getByRole('tab', { name: /Market/ }).click();
+  await expect(page.locator('.codex-tick').first()).toBeVisible();
+});

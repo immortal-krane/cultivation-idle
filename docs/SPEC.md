@@ -8170,3 +8170,20 @@ Release 3 filled the late game's gaps:
   chart's foot. Gathering there turns up one of the highest herbs, ores or woods (Heavenly Dao
   Grass, Chaos Gold, Primordial Ginseng and the like), never a band's rare drop. Nobody walks there,
   so a storm cannot be met in person (`MAP_LAYER_NAME`). Tests in `engine/beyondWorld.test.ts`.
+
+## Players' ideas waiting for a stage (2026-11-18)
+
+Raised on Discord by Fordal while asking about forged bodies. Not built.
+
+- **Quan hits harder with Physique** (the owner said yes to the idea, 2026-11-18). Quan is the body
+  cultivator's path, yet its damage never reads the body: Physique feeds only physical defence and
+  Max vitality only HP (`engine/stats.ts`), so the bodies a fist cultivator forges add nothing to
+  their blows. The idea: Quan's attack takes a share of Physique, so tempering the body is also
+  how a fist cultivator hits harder. Needs a balance pass (`npm run balance`) so Quan does not
+  outpace the other paths, and a line on the path's card saying so.
+- **Fusing found-method bodies** (raised, not yet decided). A rare scroll that lets two found-method
+  bodies fuse, for example Golden Blood with Iron Bone. Still one fusion a life, so it is a choice
+  against an element fusion, not an extra.
+- **A body cultivator's capstone** (raised, not yet decided). Several Grade 6 bodies given up for one
+  great body at the end of the Body path, with a trial of its own. A Grade 7 would apply to every
+  body or none, so it belongs with a balance stage.

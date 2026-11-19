@@ -7,13 +7,14 @@ import type { SettlementTier, VenueKind } from './settlements';
  * its towns keep their row of venue tabs (ui/pages/PlaceSheet.tsx).
  *
  * Where each venue's building stands on the painting, as a share of its width and height: the
- * prompts (scripts/art-prompts.test.ts, TOWN_PROMPTS) ask for them there, and once a painting is in
- * these are moved onto the buildings it actually drew.
+ * prompts (scripts/art-prompts.test.ts, TOWN_PROMPTS) asked for them there; these are measured on
+ * the buildings the owner's paintings actually drew (2026-11-18). A plaque near the edge is kept
+ * inside the painting by the page (PlaceSheet), so these stay on the building itself.
  */
 export const TOWN_VIEW_SPOTS: Record<SettlementTier, Partial<Record<VenueKind, { x: number; y: number }>>> = {
-  village: { market: { x: 0.3, y: 0.58 }, restaurant: { x: 0.68, y: 0.62 }, teahouse: { x: 0.5, y: 0.78 } },
-  town: { market: { x: 0.26, y: 0.55 }, auction: { x: 0.72, y: 0.42 }, restaurant: { x: 0.32, y: 0.78 }, teahouse: { x: 0.7, y: 0.76 } },
-  city: { market: { x: 0.24, y: 0.56 }, auction: { x: 0.5, y: 0.36 }, restaurant: { x: 0.3, y: 0.8 }, teahouse: { x: 0.74, y: 0.74 } },
+  village: { market: { x: 0.17, y: 0.48 }, restaurant: { x: 0.84, y: 0.47 }, teahouse: { x: 0.53, y: 0.73 } },
+  town: { market: { x: 0.17, y: 0.37 }, auction: { x: 0.83, y: 0.28 }, restaurant: { x: 0.21, y: 0.7 }, teahouse: { x: 0.81, y: 0.65 } },
+  city: { market: { x: 0.22, y: 0.39 }, auction: { x: 0.51, y: 0.18 }, restaurant: { x: 0.2, y: 0.65 }, teahouse: { x: 0.82, y: 0.63 } },
 };
 
 /** What each kind of town looks like, for its painting's prompt. */
