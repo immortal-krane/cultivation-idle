@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 // Go to the exact thing (the roadmap's stage 33, a review, 2026-11-10): the Next goal and search took
 // you to a page and left you to find the Dao, recipe or beast on it. Now a target goes with the page,
@@ -22,7 +22,10 @@ const asked = new Set<(key: string) => void>();
  */
 export function useFocusRequest(pick: (key: string) => void): void {
   const latest = useRef(pick);
-  latest.current = pick;
+  // Kept current after each draw, never during one (React's rule for refs).
+  useLayoutEffect(() => {
+    latest.current = pick;
+  });
   useEffect(() => {
     const fn = (key: string) => latest.current(key);
     if (pending) fn(pending);
@@ -39,10 +42,14 @@ export function peekFocus(): string | null {
 /** Find the waiting target after the page changes. Tries for a couple of seconds, while lazy parts load. */
 export function useFocusTarget(page: unknown): void {
   useEffect(() => {
-    if (!pending) return;
     const key = pending;
     let tries = 0;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    const stop = () => {
+      if (timer) clearTimeout(timer);
+    };
+    // Nothing to find: the same cleanup all the same, so every path of the effect hands one back.
+    if (!key) return stop;
     const find = () => {
       const el = document.querySelector<HTMLElement>(`[data-focus="${CSS.escape(key)}"]`);
       if (!el) {
@@ -62,8 +69,6 @@ export function useFocusTarget(page: unknown): void {
       timer = setTimeout(() => el.classList.remove('focus-flash'), 2400);
     };
     find();
-    return () => {
-      if (timer) clearTimeout(timer);
-    };
+    return stop;
   }, [page]);
 }
