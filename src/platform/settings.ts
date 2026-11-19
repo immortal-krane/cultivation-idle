@@ -70,6 +70,8 @@ export interface DeviceSettings {
   galaxyList: boolean;
   /** Worlds pinned to the top of The Three Thousand, by key (engine/systems/worldGrowth.ts), newest last (Aaru, 2026-11-18). */
   pinnedWorlds: string[];
+  /** Items to watch for at auction, by id: the Overview says when one is on a board (a review, 2026-11-18). */
+  auctionWatch: string[];
 }
 
 export type DuelPlayback = 'watch' | 'fast' | 'instant';
@@ -144,6 +146,7 @@ const DEFAULTS: DeviceSettings = {
   duelPlayback: 'fast',
   galaxyList: false,
   pinnedWorlds: [],
+  auctionWatch: [],
 };
 
 /**
@@ -175,6 +178,7 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   if (!Array.isArray(merged.navOrder) || merged.navOrder.some((x) => typeof x !== 'string')) merged.navOrder = [];
   if (typeof merged.galaxyList !== 'boolean') merged.galaxyList = false;
   if (!Array.isArray(merged.pinnedWorlds) || merged.pinnedWorlds.some((x) => typeof x !== 'string')) merged.pinnedWorlds = [];
+  if (!Array.isArray(merged.auctionWatch) || merged.auctionWatch.some((x) => typeof x !== 'string')) merged.auctionWatch = [];
   if (!Array.isArray(merged.navFolded) || merged.navFolded.some((x) => typeof x !== 'string')) merged.navFolded = [];
   if (!merged.sounds || typeof merged.sounds !== 'object') merged.sounds = {};
   // A sound this version does not have plays its kind's own instead.

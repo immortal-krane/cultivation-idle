@@ -432,12 +432,17 @@ export function abandonMission(g: GameContext, uid: number): void {
   if (!s.sect.nextPostAt) s.sect.nextPostAt = s.lastUpdate + MISSION_REPOST_MS;
 }
 
+/** A new board keeps a mission you accepted under peril, and any finished one still waiting to be claimed. */
+export function rerollKeeps(state: GameState, m: MissionState): boolean {
+  return (!!m.perilous && !awaitingAcceptance(m)) || missionProgress(state, m).done;
+}
+
 export function rerollMissions(g: GameContext): boolean {
   const s = g.state;
   if (!s.sect.id || s.sect.contribution < MISSION_REROLL_COST) return false;
   s.sect.contribution -= MISSION_REROLL_COST;
-  // A perilous mission you accepted stays yours: a new board is not a way out of it.
-  s.sect.missions = s.sect.missions.filter((m) => m.perilous && !awaitingAcceptance(m));
+  // A perilous mission you accepted stays yours, and a finished one keeps its reward until claimed.
+  s.sect.missions = s.sect.missions.filter((m) => rerollKeeps(s, m));
   fillMissions(g);
   return true;
 }

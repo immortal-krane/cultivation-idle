@@ -28,7 +28,7 @@ export function OpportunitiesPage() {
           <span className="faint"> (luck raises it)</span>
         </span>
         <span className="muted">
-          {inbox.length} / {OPPORTUNITY_INBOX_MAX} waiting · {s.stats.opportunitiesFound ?? 0} found in this life
+          {inbox.length} / {OPPORTUNITY_INBOX_MAX} waiting · {s.stats.opportunitiesFound ?? 0} found across every life
         </span>
       </section>
 
@@ -106,7 +106,7 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
         ))}
       </div>
       <div style={{ alignSelf: 'flex-end' }}>
-        <ConfirmButton className="small" question="Let this opportunity pass? It will not come again." confirm="Let it pass" onConfirm={() => game.dismissOpportunity(inst.uid)}>
+        <ConfirmButton className="small" question="Let this encounter pass? It may come your way again, or it may not." confirm="Let it pass" onConfirm={() => game.dismissOpportunity(inst.uid)}>
           Let it pass
         </ConfirmButton>
       </div>

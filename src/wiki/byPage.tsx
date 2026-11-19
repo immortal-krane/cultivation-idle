@@ -1459,7 +1459,7 @@ export function LegacyGuide() {
 
       <PageSection page="universe" title="Your Universe">
         <p>
-          Past {realmTitle(UNIVERSE_REALM)} there is nothing left to climb, so you make something: a universe of your own, in{' '}
+          At {realmTitle(UNIVERSE_REALM)} you can begin a universe of your own, and shape it as you go on climbing, in{' '}
           {EPOCHS.length} epochs of genesis, from {EPOCHS[0].name} to {EPOCHS[EPOCHS.length - 1].name}. Each asks for levels in its
           own Daos and for Dao Fragments to begin, then takes shape on its own, whatever you are doing, a few days at a time.
           When it is whole you choose how it formed, from three shapes, each a different bonus.

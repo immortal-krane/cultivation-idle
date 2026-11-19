@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 // Go to the exact thing (the roadmap's stage 33, a review, 2026-11-10): the Next goal and search took
 // you to a page and left you to find the Dao, recipe or beast on it. Now a target goes with the page,
@@ -10,6 +10,30 @@ let pending: string | null = null;
 /** The card to find once the next page has drawn. */
 export function focusNext(key: string | null | undefined): void {
   pending = key ?? null;
+  if (pending) for (const fn of asked) fn(pending);
+}
+
+const asked = new Set<(key: string) => void>();
+
+/**
+ * A page with tabs hears a target meant for it: the waiting one as it opens, and any later one while
+ * it is already open (going to the Codex from the Codex kept the old tab). `pick` opens the tab that
+ * holds the card; the card itself is found after (useFocusTarget).
+ */
+export function useFocusRequest(pick: (key: string) => void): void {
+  const latest = useRef(pick);
+  latest.current = pick;
+  useEffect(() => {
+    const fn = (key: string) => latest.current(key);
+    if (pending) fn(pending);
+    asked.add(fn);
+    return () => void asked.delete(fn);
+  }, []);
+}
+
+/** The waiting target, without taking it: a page with tabs opens the tab that holds it (the card is found after). */
+export function peekFocus(): string | null {
+  return pending;
 }
 
 /** Find the waiting target after the page changes. Tries for a couple of seconds, while lazy parts load. */

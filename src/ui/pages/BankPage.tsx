@@ -487,7 +487,7 @@ export function BankPage() {
                 </span>
               </div>
               <ItemOrigins id={sel.id} />
-              <TrackGoal id={sel.id} />
+              <TrackGoal key={sel.id} id={sel.id} />
             </>
           )}
         </section>

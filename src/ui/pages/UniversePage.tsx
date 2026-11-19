@@ -41,7 +41,7 @@ export function UniversePage() {
       <PageHeader
         icon={<PageGlyph name="universe" size={32} />}
         title="Your Universe"
-        subtitle="Past the last realm there is nothing left to climb, so you make something to stand on: a world of your own, epoch by epoch. It is kept through every life you live."
+        subtitle="At Dao Ancestor you can begin a universe of your own, and shape it epoch by epoch as you go on climbing. It is kept through every life you live."
       />
       {s.player.realm >= REMAKE_REALM && (
         <section className="panel col mb-4" style={{ gap: 4 }}>

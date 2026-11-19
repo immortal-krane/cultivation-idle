@@ -85,6 +85,12 @@ export function GalaxyPage() {
   const bonus = Math.floor(myriadDaos(s) / MYRIAD_BONUS_EVERY) * MYRIAD_BONUS_PCT;
 
   const pickWorld = (index: number) => setView({ level: 'world', index });
+  // From further down the page (the list, the ledger): the world's card is at the top, so go to it,
+  // or the click seemed to do nothing (a review: Dao of Infinity's card 821 pixels above the screen).
+  const showWorld = (index: number) => {
+    pickWorld(index);
+    document.querySelector('.galaxy-panel')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  };
   const pickRegion = (region: string) => setView({ level: 'region', region });
   const chosen = view.level === 'world' ? WORLDS[view.index] : null;
   const region = view.level === 'region' ? view.region : chosen?.region ?? null;
@@ -160,11 +166,10 @@ export function GalaxyPage() {
         onWorld={(key) => {
           const i = worldIndexOf(key);
           if (i < 0) return;
-          pickWorld(i);
-          document.querySelector('.galaxy-panel')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+          showWorld(i);
         }}
       />
-      <Collection lit={lit} onPick={pickWorld} />
+      <Collection lit={lit} onPick={showWorld} />
     </div>
   );
 }

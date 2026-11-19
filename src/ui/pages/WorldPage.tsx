@@ -126,7 +126,7 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
           </strong>
           <span className="muted text-sm">
             {duration(Math.max(0, (s.invasion.active.endsAt - Date.now()) / 1000))} before it falls. Meet them from the Combat page.{' '}
-            <button className="small" onClick={() => onGo?.('combat')}>
+            <button className="small" onClick={() => onGo?.('combat', 'events-invasions')}>
               To the Combat page
             </button>
           </span>

@@ -11,7 +11,7 @@ import { cropUnlocked, growthRate, growthTarget, isPlotReady, plotCount } from '
 import type { GameState } from '../../engine/state';
 import { roomLevel } from '../../engine/systems/abode';
 import { formationOf, formationSlotCount, upkeepPerHour } from '../../engine/systems/formations';
-import { Bar, ModifierList, SteadySelect } from '../components';
+import { Bar, ConfirmButton, ModifierList, SteadySelect } from '../components';
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import './cultivation.css';
@@ -204,9 +204,21 @@ export function PlotCard({ index }: { index: number }) {
             Fertilize ({s.bank[FERTILIZER]})
           </button>
         )}
-        <button className="small danger" onClick={() => game.clearPlot(index)} title="Dig up the crop. The seed is lost.">
-          Clear
-        </button>
+        {ready ? (
+          <ConfirmButton
+            className="small danger"
+            question={`Dig up the ripe ${crop.name}? It is lost.`}
+            confirm="Dig it up"
+            onConfirm={() => game.clearPlot(index)}
+            title="Dig up the crop. The harvest is lost."
+          >
+            Clear
+          </ConfirmButton>
+        ) : (
+          <button className="small danger" onClick={() => game.clearPlot(index)} title="Dig up the crop. The seed is lost.">
+            Clear
+          </button>
+        )}
       </div>
     </div>
   );

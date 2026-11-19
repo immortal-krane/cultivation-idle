@@ -1,5 +1,9 @@
+import { dailyTaskProgress } from '../../engine/systems/time';
 import { useRef } from 'react';
 import { ITEMS } from '../../data/items';
+import { SETTLEMENT_BY_ID } from '../../data/settlements';
+import { auctionClosesIn, watchedLots } from '../../engine/systems/auction';
+import { getSettings } from '../../platform/settings';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { realmStageName } from '../../data/realms';
 import type { PageKey } from '../../data/unlocks';
@@ -49,7 +53,8 @@ function activityPage(s: GameState): string {
     case 'dungeon':
       return 'combat';
     case 'invasion':
-      return 'world';
+      // Straight to the siege, as the alert below goes, not the World page and its banner (a review).
+      return 'combat:events-invasions';
     case 'tendWorld':
       return 'galaxy';
     default:
@@ -63,6 +68,8 @@ interface Waiting {
   page: PageKey | 'ownSect';
   /** Where on the page, when it is a section of one (a Go target, ui/go.ts). */
   at?: string;
+  /** The card to find on that page (ui/focus.ts). */
+  focus?: string;
 }
 
 /** Everything waiting for you, said in words, each on a page you already have. */
@@ -70,10 +77,13 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   const s = game.state;
   const { wants, claimable, openRealms } = attention(game, Date.now());
   const out: Waiting[] = [];
-  const add = (on: boolean, key: string, text: string, page: Waiting['page'], at?: string) => {
-    if (on && isUnlocked(s, page)) out.push({ key, text, page, at });
+  // The first finished daily task is on the Almanac tab of Character.
+  const doneAt = s.daily.tasks.findIndex((t, i) => !t.claimed && dailyTaskProgress(s, i).done);
+  const firstDone = doneAt >= 0 ? `daily:${s.daily.tasks[doneAt].id}` : undefined;
+  const add = (on: boolean, key: string, text: string, page: Waiting['page'], at?: string, focus?: string) => {
+    if (on && isUnlocked(s, page)) out.push({ key, text, page, at, focus });
   };
-  add(claimable > 0, 'daily', `${claimable} of today’s tasks ${claimable === 1 ? 'is' : 'are'} done: claim ${claimable === 1 ? 'it' : 'them'}`, 'character');
+  add(claimable > 0, 'daily', `${claimable} of today’s tasks ${claimable === 1 ? 'is' : 'are'} done: claim ${claimable === 1 ? 'it' : 'them'}`, 'character', undefined, firstDone);
   add(wants.sect, 'sect', 'A sect mission is done: claim its reward', 'sect');
   add(wants.martial, 'martial', 'A challenge or a bout waits on the Martial Stage', 'martial');
   add(wants.gu, 'gu', 'A Gu is starving: feed it before it dies', 'gu');
@@ -85,6 +95,14 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   add(s.invasion.active !== null && s.action?.type !== 'invasion', 'invasion', 'A town is besieged, and nobody holds its gate', 'combat', 'events-invasions');
   add(openRealms > 0, 'realms', `${openRealms} secret ${openRealms === 1 ? 'realm is' : 'realms are'} open to you now`, 'combat', 'events-realms');
   add(s.worldBoss.slainAt !== null && !s.worldBoss.claimed, 'worldBoss', 'The world boss has fallen: claim your share', 'combat', 'events-boss');
+  // Something you watch for at auction is on the board (a review, 2026-11-18): where, and how long the
+  // hall stays open. The trip and the bid are still yours to judge.
+  const watched = watchedLots(s, getSettings().auctionWatch);
+  const hall = s.auction.townId ? SETTLEMENT_BY_ID[s.auction.townId] : undefined;
+  if (watched.length && hall) {
+    const what = watched.length === 1 ? `The ${ITEMS[watched[0].defId]?.name ?? 'lot'} you are watching is` : `${watched.length} lots you are watching are`;
+    add(true, 'auctionWatch', `${what} on the board at ${hall.name}. The hall closes in ${duration(auctionClosesIn(s))}.`, 'world', hall.regionId, 'venue:auction');
+  }
   return out;
 }
 
@@ -114,8 +132,8 @@ export function OverviewPage() {
   // What is hurting you, and what you took that is about to wear off: the few that matter now.
   const injuries = s.buffs.filter((b) => b.kind === 'injury' && b.remainingSec > 0);
   const fading = s.buffs.filter((b) => b.kind === 'pill' && b.remainingSec > 0 && b.remainingSec <= 15 * 60).sort((a, b) => a.remainingSec - b.remainingSec).slice(0, 4);
-  const link = (key: string, label: string) => (
-    <button className="small" onClick={() => go(key)}>
+  const link = (key: string, label: string, focus?: string) => (
+    <button className="small" onClick={() => go(key, focus)}>
       {label}
     </button>
   );
@@ -193,7 +211,7 @@ export function OverviewPage() {
                 {waiting.map((w) => (
                   <li key={w.key} className="spread wrap">
                     <span className="text-sm">{w.text}</span>
-                    {link(w.at ? `${w.page}:${w.at}` : w.page, 'Open')}
+                    {link(w.at ? `${w.page}:${w.at}` : w.page, 'Open', w.focus)}
                   </li>
                 ))}
               </ul>

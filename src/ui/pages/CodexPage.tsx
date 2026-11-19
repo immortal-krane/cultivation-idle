@@ -9,8 +9,12 @@ import { STORY_BEAT_BY_ID } from '../../data/story';
 import { sceneArt, storyArt } from '../art/gameArt';
 import { bonds, keepsakes, travelling } from '../../engine/systems/travellers';
 import { metPastLife, pastLifeMeeting } from '../../engine/systems/pastLifeMeeting';
+import { auctionBand } from '../../engine/systems/auction';
+import { LAST_OPEN_REALM, realmTitle } from '../../data/realms';
+import { updateSettings, useSettings } from '../../platform/settings';
 import type { BondDef } from '../../data/travellers';
 import { useState } from 'react';
+import { useFocusRequest } from '../focus';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
 import { BEAST_SPECIES } from '../../data/beasts';
@@ -44,6 +48,12 @@ export function CodexPage() {
   const s = game.state;
   // The tab last open is remembered on this device, so coming back lands where you were.
   const [tab, setTab] = usePageTab('codex', TAB_IDS, 'items');
+  // A focus target (search "In the codex") opens the tab that holds it, not the one last viewed.
+  useFocusRequest((key) => {
+    const to: Partial<Record<string, Tab>> = { item: 'items', traveller: 'beasts', lead: 'story' };
+    const t = to[key.split(':')[0]];
+    if (t) setTab(t);
+  });
   const completion = codexCompletion(s);
 
   return (
@@ -206,6 +216,29 @@ function ItemCard({ id }: { id: string }) {
       </span>
       <LinkList title="Comes from" lines={sources} noun={['place', 'places']} />
       <LinkList title="Used in" lines={uses} noun={['use', 'uses']} />
+      <AuctionWatch id={id} />
+    </div>
+  );
+}
+
+/**
+ * Watch for an item at auction (a review, 2026-11-18): the town crier keeps an ear out, and the
+ * Overview says when it is on a board. Only for what a hall ever sells, and kept on this device.
+ */
+function AuctionWatch({ id }: { id: string }) {
+  const { auctionWatch } = useSettings();
+  const band = auctionBand(id);
+  if (!band) return null;
+  const on = auctionWatch.includes(id);
+  return (
+    <div className="spread wrap text-xs" style={{ gap: 6 }}>
+      <span className="faint">
+        Comes up at auction from {realmTitle(band.minRealm)}
+        {band.maxRealm < LAST_OPEN_REALM ? ` to ${realmTitle(band.maxRealm)}` : ' on'}
+      </span>
+      <button className="small" aria-pressed={on} onClick={() => updateSettings({ auctionWatch: on ? auctionWatch.filter((x) => x !== id) : [...auctionWatch, id] })}>
+        {on ? 'Stop watching' : '🔔 Watch for it'}
+      </button>
     </div>
   );
 }

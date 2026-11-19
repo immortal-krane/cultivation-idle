@@ -133,9 +133,12 @@ describe('knowing what a job will take', () => {
     expect(planBatch(s, fed.id, 5).lines[0].short).toBe(0);
     const kept = planBatch(s, fed.id, 5, 10);
     expect(kept.lines[0]).toMatchObject({ have: input.qty * 5 - 10, short: 10 });
-    // Fewer than the reserve held: none of it counts.
+    // Fewer than the reserve held: none of it counts, and the gap to the reserve is gathered too.
     s.bank[input.itemId] = 4;
-    expect(planBatch(s, fed.id, 1, 10).lines[0].have).toBe(0);
+    expect(planBatch(s, fed.id, 1, 10).lines[0]).toMatchObject({ have: 0, short: input.qty + 6 });
+    // None held, keeping 10: enough to spend and to keep (a review: 3 gathered where 13 were needed).
+    s.bank[input.itemId] = 0;
+    expect(planBatch(s, fed.id, 1, 10).lines[0].short).toBe(input.qty + 10);
   });
 });
 

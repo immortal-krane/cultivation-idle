@@ -25,6 +25,7 @@ import { elementCompatibility } from '../../engine/systems/cultivation';
 import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader, PageTabs } from '../components';
 import { BIO_MAX } from '../../engine/state';
 import { usePageTab } from '../usePageTab';
+import { useFocusRequest } from '../focus';
 import { AlmanacPanel } from './AlmanacPage';
 import { describeModifier, duration, fmt, fmtBar, fmtInt } from '../format';
 import { useGame } from '../useGame';
@@ -63,6 +64,10 @@ export function CharacterPage() {
   const titles = earnedTitles(s);
   const worn = wornTitle(s);
   const [tab, setTab] = usePageTab('character', CHARACTER_TAB_IDS, 'self');
+  // A done daily task (Overview "Open") lives on the Almanac tab.
+  useFocusRequest((key) => {
+    if (key.startsWith('daily:')) setTab('almanac');
+  });
   const gender = (
       <section className={`panel col ${p.gender ? '' : 'gender-prompt mb-4'}`}>
         <div className="spread wrap">

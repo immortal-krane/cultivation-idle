@@ -33,7 +33,7 @@ import { ACQUIRED_PHYSIQUES } from '../data/physiques';
 import { actionsForSkill, SKILL_ACTIONS, SKILL_ORDER, SKILLS } from '../data/skills';
 import { acupointCost, canForceAdvance, firstBlockedIndex, guideQi } from './systems/circulation';
 import { daoBreakthroughPreview, daoRealmBlocker, gainInsight } from './systems/dao';
-import { attemptBreach, breachChance, gateCost, gateDef, startAssault } from './systems/gates';
+import { assaultSwitchLoss, attemptBreach, breachChance, gateCost, gateDef, startAssault } from './systems/gates';
 import { checkDifficulty, discoverOpportunity, luckCheckOdds } from './systems/opportunities';
 import { breakthroughChance, cultivationRate, foundationGradeFor, isAtBottleneck } from './systems/cultivation';
 import { damageReduction, elementMultiplier, hitChance, realmSuppression } from './systems/combat';
@@ -390,6 +390,7 @@ describe('meridians, gates, dao bottlenecks, opportunities & physiques', () => {
     expect(game.mods().stabilityPct).toBeGreaterThanOrEqual(15);
   });
 
+ it('switching gates reports the pressure it would lose, and nothing when there is none', () => { const game = newGame(); atPeak(game, 1); startAssault(game, 'weilu'); expect(assaultSwitchLoss(game.state, 'shenque')).toBeNull(); game.state.gates.assault!.pressure = 25.7; expect(assaultSwitchLoss(game.state, 'weilu')).toBeNull(); expect(assaultSwitchLoss(game.state, 'shenque')).toEqual({ gate: gateDef('weilu')!.name, pressure: 25 }); }); 
   it('qi is diverted into gate pressure while meditating', () => {
     const game = newGame();
     atPeak(game, 1);
@@ -934,6 +935,26 @@ describe('sects, rivals & karma', () => {
     expect(game.state.sect.missions).toHaveLength(3);
     expect(game.state.sect.contribution).toBe(0);
     expect(game.state.sect.nextPostAt).toBe(0);
+  });
+
+  it('a new board keeps a finished mission until it is claimed', () => {
+    const game = newGame();
+    game.state.player.realm = 1;
+    game.joinSect('hundredPills');
+    const done = game.state.sect.missions.find((m) => m.type === 'cultivate' && !m.perilous) ?? game.state.sect.missions.find((m) => !m.perilous)!;
+    done.type = 'cultivate';
+    done.stat = 'qiCultivated';
+    done.base = 0;
+    done.qty = 1;
+    game.state.stats.qiCultivated = 5;
+    expect(missionProgress(game.state, done).done).toBe(true);
+    game.state.sect.contribution = MISSION_REROLL_COST;
+    game.rerollMissions();
+    expect(game.state.sect.contribution).toBe(0);
+    expect(game.state.sect.missions.some((m) => m.uid === done.uid)).toBe(true);
+    const before = game.state.sect.totalContribution;
+    game.claimMission(done.uid);
+    expect(game.state.sect.totalContribution).toBeGreaterThan(before);
   });
 
   it('promotion needs contribution and realm; the treasury is rank-gated', () => {
@@ -1775,6 +1796,16 @@ describe('dao companions', () => {
     // A rival is known from the stele, and is not "met".
     game.meetInPerson('linTian');
     expect(s.companions.met).not.toContain('linTian');
+  });
+
+  it('a gift of zero, a negative or a fraction is refused and takes nothing', () => {
+    const game = newGame();
+    const s = game.state;
+    meetCompanion(game, 'huaLian');
+    s.bank.hundred_year_ginseng = 3;
+    for (const q of [0, -1, 1.5, NaN]) expect(giveGift(game, 'huaLian', 'hundred_year_ginseng', NOW, q)).toBeNull();
+    expect(s.bank.hundred_year_ginseng).toBe(3);
+    expect(giveGift(game, 'huaLian', 'hundred_year_ginseng', NOW)).not.toBeNull();
   });
 
   it('gifts follow each candidate’s tastes and are limited to one a day', () => {

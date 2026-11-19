@@ -5,6 +5,7 @@ import { ALL_MAP_REGIONS } from '../data/map';
 import { SKILL_ACTIONS, SKILL_ORDER, SKILLS } from '../data/skills';
 import { skillLevel } from '../engine/systems/skills';
 import { regionName } from '../engine/systems/place';
+import { knowsRecipe } from '../engine/systems/roads';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { Modal } from './components';
 import { PAGE_SHORTCUTS } from './shortcuts';
@@ -77,6 +78,8 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: st
     }
     for (const a of Object.values(SKILL_ACTIONS)) {
       const page = `skill:${a.skill}`;
+      // A lost recipe only once a torn page has taught it, as on the profession's page (SkillPage.tsx).
+      if (a.lost && !knowsRecipe(s, a.id)) continue;
       if (isUnlocked(s, page) && skillLevel(s, a.skill) >= a.level && has(a.name)) hits.push({ key: `recipe:${a.id}`, label: a.name, kind: SKILLS[a.skill].name, page, focus: `recipe:${a.id}` });
     }
     if (isUnlocked(s, 'combat')) {
@@ -88,7 +91,7 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: st
       }
     }
     if (isUnlocked(s, 'world')) {
-      for (const r of ALL_MAP_REGIONS) if (s.map.visited.includes(r.id) && has(regionName(r.id))) hits.push({ key: `region:${r.id}`, label: regionName(r.id), kind: 'Region', page: 'world' });
+      for (const r of ALL_MAP_REGIONS) if (s.map.visited.includes(r.id) && has(regionName(r.id))) hits.push({ key: `region:${r.id}`, label: regionName(r.id), kind: 'Region', page: `world:${r.id}` });
     }
   }
   const shown = hits.slice(0, 30);

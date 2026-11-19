@@ -4,6 +4,7 @@ import { ActivityQueue } from '../ActivityQueue';
 import type { Blow } from '../../engine/state';
 import { belowBlocker } from '../../engine/systems/worldBelow';
 import { useState, type CSSProperties } from 'react';
+import { practiceFight, type PracticeResult } from '../../engine/practice';
 import { GearSets } from '../GearSets';
 import { wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
@@ -241,9 +242,12 @@ function InsideRealmNote({ onOpen, hidden }: { onOpen: () => void; hidden: boole
   );
 }
 
+const FOE_HITS_PAGE = 24;
+
 /** Find a beast by name in every place open to you, and set how many kills the + on a card asks for. */
 function FoeSearch({ regions, perJob, setPerJob, keepHeal, setKeepHeal }: { regions: typeof REGIONS; perJob: number; setPerJob: (n: number) => void; keepHeal: number; setKeepHeal: (n: number) => void }) {
   const [query, setQuery] = useState('');
+  const [shown, setShown] = useState(FOE_HITS_PAGE);
   const q = query.trim().toLowerCase();
   const hits = q ? regions.flatMap((r) => r.monsters.filter((id) => MONSTERS[id].name.toLowerCase().includes(q)).map((id) => ({ regionId: r.id, regionName: r.name, id }))) : [];
   return (
@@ -251,7 +255,7 @@ function FoeSearch({ regions, perJob, setPerJob, keepHeal, setKeepHeal }: { regi
       <div className="row wrap" style={{ gap: 12, alignItems: 'center' }}>
         <label className="row text-sm" style={{ gap: 6 }}>
           <span className="muted">Find a beast</span>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(FOE_HITS_PAGE); }} />
         </label>
         {/* What the + on each card queues: set once, so it folds (quieter panels, roadmap stage 34). */}
         <details className="queue-options">
@@ -271,11 +275,21 @@ function FoeSearch({ regions, perJob, setPerJob, keepHeal, setKeepHeal }: { regi
       </div>
       {q && (
         hits.length ? (
-          <div className="grid">
-            {hits.slice(0, 24).map((h) => (
-              <MonsterCard key={`${h.regionId}:${h.id}`} regionId={h.regionId} monsterId={h.id} perJob={perJob} keepHeal={keepHeal} place={h.regionName} />
-            ))}
-          </div>
+          <>
+            <div className="grid">
+              {hits.slice(0, shown).map((h) => (
+                <MonsterCard key={`${h.regionId}:${h.id}`} regionId={h.regionId} monsterId={h.id} perJob={perJob} keepHeal={keepHeal} place={h.regionName} />
+              ))}
+            </div>
+            {hits.length > shown && (
+              <div className="row wrap" style={{ gap: 12, alignItems: 'center' }}>
+                <span className="muted text-sm">Showing {shown} of {hits.length}</span>
+                <button type="button" className="small" onClick={() => setShown((n) => n + FOE_HITS_PAGE)}>
+                  Show more
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <span className="muted text-sm">No beast by that name in the places open to you.</span>
         )
@@ -955,7 +969,71 @@ function DefeatPanel() {
           </li>
         ))}
       </ul>
+      {m && <PracticePanel monsterId={r.monsterId} />}
     </section>
+  );
+}
+
+/**
+ * Practice against it (engine/practice.ts): the fight fought again on a copy of you, as you are or
+ * in a saved set, two side by side against the same opening blows. Free, and nothing changes.
+ */
+function PracticePanel({ monsterId }: { monsterId: string }) {
+  const game = useGame();
+  const s = game.state;
+  const sets = s.gearSets.map((set, i) => ({ i, name: set.name })).filter((x) => x.name);
+  // -1 is "as you are"; the second side starts on the first saved set, if there is one.
+  const [a, setA] = useState(-1);
+  const [b, setB] = useState(sets[0]?.i ?? -1);
+  const [results, setResults] = useState<PracticeResult[] | null>(null);
+  const run = () => {
+    const sides = a === b ? [a] : [a, b];
+    setResults(sides.map((i) => practiceFight(s, monsterId, i < 0 ? null : i)).filter((x): x is PracticeResult => !!x));
+  };
+  const pick = (value: number, set: (n: number) => void, label: string) => (
+    <SteadySelect aria-label={label} value={String(value)} onChange={(e) => { set(Number(e.target.value)); setResults(null); }}>
+      <option value="-1">As you are</option>
+      {sets.map((x) => (
+        <option key={x.i} value={String(x.i)}>
+          {x.name}
+        </option>
+      ))}
+    </SteadySelect>
+  );
+  return (
+    <div className="col stack-2 practice">
+      <strong className="text-sm">Practise against {MONSTERS[monsterId].name}</strong>
+      <span className="faint text-xs">Fought again on a copy of you, by the usual rules and with the same opening blows for both. Free: nothing is spent, gained or changed.</span>
+      <div className="row wrap">
+        {pick(a, setA, 'First way to fight')}
+        <span className="faint text-sm">against</span>
+        {pick(b, setB, 'Second way to fight')}
+        <button className="small primary" onClick={run}>
+          Practise
+        </button>
+      </div>
+      {sets.length === 0 && <span className="faint text-xs">Save a set under Saved sets to try another way of fighting it.</span>}
+      {results && (
+        <div className="grid practice-results">
+          {results.map((p) => (
+            <div key={p.label} className="card col" style={{ gap: 3 }}>
+              <strong>{p.label}</strong>
+              <span className={p.outcome === 'won' ? 'jade text-sm' : p.outcome === 'lost' ? 'warning-text text-sm' : 'text-sm'}>
+                {p.outcome === 'won' ? `Won in ${duration(p.seconds)}` : p.outcome === 'lost' ? `Fell after ${duration(p.seconds)}` : `Still standing after ${duration(p.seconds)}`}
+              </span>
+              <span className="text-xs">
+                It had {Math.round(p.foeLeft * 100)}% of its vitality left · you had {Math.round(p.hpLeft * 100)}%
+              </span>
+              {p.damage.slice(0, 3).map((d) => (
+                <span key={d.source} className="faint text-xs">
+                  {d.source}: {fmt(d.amount)} ({Math.round((d.amount / Math.max(1, p.total)) * 100)}%)
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 

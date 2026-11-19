@@ -16,6 +16,7 @@ import { useSettings } from '../../platform/settings';
 import { PLACE_SEAL, REGION_HAN } from '../han';
 import { MerchantsInTown } from '../Merchants';
 import { useGame } from '../useGame';
+import { peekFocus } from '../focus';
 import { AuctionHall } from './AuctionPage';
 import { MarketVenue, RestaurantVenue, TeahouseVenue } from './SettlementPanel';
 
@@ -56,7 +57,9 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
   const blocker = travelBlocker(s, regionId);
   // No road straight there: the way over several, if there is one.
   const route = !isHere && !travelling && !neighboursOf(currentRegionId(s)).includes(regionId) ? planRoute(s, regionId) : null;
-  const [venue, setVenue] = useState<VenueKind | null>(town?.venues[0] ?? null);
+  // A Go target names the venue to open on ('venue:auction', from the Overview's auction watch).
+  const asked = /^venue:(.+)$/.exec(peekFocus() ?? '')?.[1] as VenueKind | undefined;
+  const [venue, setVenue] = useState<VenueKind | null>(asked && town?.venues.includes(asked) ? asked : (town?.venues[0] ?? null));
 
   return (
     <Modal
@@ -189,7 +192,11 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               {venue === 'teahouse' && <TeahouseVenue />}
             </div>
           )}
-          {venue === 'auction' && <AuctionHall />}
+          {venue === 'auction' && (
+            <div data-focus="venue:auction">
+              <AuctionHall />
+            </div>
+          )}
         </section>
       )}
       {town && !isHere && (

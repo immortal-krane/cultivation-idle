@@ -80,6 +80,28 @@ export function daysUntilAuction(state: GameState): number {
   return Math.max(0, state.auction.nextDay - dayIndex(state));
 }
 
+/**
+ * The realms an item can come up at auction in, widest band across its lots, or null if no hall ever
+ * sells it: what the Codex's "Watch for it at auction" is offered on (a review, 2026-11-18).
+ */
+export function auctionBand(itemId: string): { minRealm: number; maxRealm: number } | null {
+  const lots = LOT_POOL.filter((l) => l.kind === 'item' && l.id === itemId);
+  if (!lots.length) return null;
+  return { minRealm: Math.min(...lots.map((l) => l.minRealm)), maxRealm: Math.max(...lots.map((l) => l.maxRealm)) };
+}
+
+/** Lots you are watching for that stand on the open board, unsold. Empty while the hall is shut. */
+export function watchedLots(state: GameState, watching: readonly string[]): AuctionLotState[] {
+  if (!watching.length || !auctionOpen(state)) return [];
+  return state.auction.lots.filter((l) => !l.settled && l.kind === 'item' && watching.includes(l.defId));
+}
+
+/** Seconds until the open hall closes (it closes at the end of its day), or 0 while it is shut. */
+export function auctionClosesIn(state: GameState): number {
+  if (!auctionOpen(state)) return 0;
+  return Math.max(0, (state.auction.openedDay + AUCTION_OPEN_DAYS) * DAY_REAL_SEC - state.time.worldSec);
+}
+
 function eligibleLots(realm: number): LotDef[] {
   return LOT_POOL.filter((l) => realm >= l.minRealm && realm <= l.maxRealm);
 }

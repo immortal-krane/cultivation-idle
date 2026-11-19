@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { peekFocus, useFocusRequest } from '../focus';
 import { Term } from '../Term';
 import { GameIcon } from '../art/GameIcon';
 import { daoArt } from '../art/gameArt';
@@ -44,7 +45,17 @@ export function DaoPage() {
   const u = s.uniqueDao;
   // A tab for each category: the one holding the Dao you contemplate, else the first.
   const contemplating = s.action?.type === 'contemplate' ? s.action.daoId : null;
-  const [tab, setTab] = useState<DaoCategory>(() => (contemplating ? DAOS[contemplating].category : 'elemental'));
+  const [tab, setTab] = useState<DaoCategory>(() => {
+    // A focus target `dao:<id>` (Three Thousand, search) opens the category that Dao is in.
+    const m = /^dao:(.+)$/.exec(peekFocus() ?? '');
+    const d = m ? DAOS[m[1] as DaoId] : undefined;
+    return d ? d.category : contemplating ? DAOS[contemplating].category : 'elemental';
+  });
+  // And while already open: a Dao asked for later opens its category too.
+  useFocusRequest((key) => {
+    const d = key.startsWith('dao:') ? DAOS[key.slice(4) as DaoId] : undefined;
+    if (d) setTab(d.category);
+  });
   const begun = (id: DaoId) => s.daos[id].level > 0 || s.daos[id].percent > 0;
 
   return (

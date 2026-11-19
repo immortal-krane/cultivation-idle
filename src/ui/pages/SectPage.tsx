@@ -20,7 +20,7 @@ import { sourcePageOf } from '../../engine/systems/skills';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { Num } from '../Num';
-import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, awaitingAcceptance, PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, rankTrialBlocker, rankTrialJudge, RANK_TRIAL_SHARE, missionProgress, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
+import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, awaitingAcceptance, PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, rankTrialBlocker, rankTrialJudge, RANK_TRIAL_SHARE, missionProgress, rerollKeeps, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
@@ -211,6 +211,10 @@ function MemberView({ sect }: { sect: SectDef }) {
   const game = useGame();
   const s = game.state;
   const [shop, setShop] = useState<'treasury' | 'library'>('treasury');
+  // What a new board would throw away: a counted mission's progress (a delivery's goods stay with you).
+  const lostOnReroll = s.sect.missions
+    .filter((m) => !rerollKeeps(s, m) && m.type !== 'deliver' && missionProgress(s, m).value > 0)
+    .map((m) => `${missionLabel(m)} (${fmt(missionProgress(s, m).value)} of ${fmt(m.qty)})`);
   const rank = SECT_RANKS[s.sect.rank];
   const promo = promotionRequirements(s);
   const source = sectModifierSource(s);
@@ -234,9 +238,21 @@ function MemberView({ sect }: { sect: SectDef }) {
           <section className="panel col">
             <div className="spread">
               <h3>Mission Board</h3>
-              <button className="small" disabled={s.sect.contribution < MISSION_REROLL_COST} onClick={() => game.rerollMissions()}>
-                New board ({MISSION_REROLL_COST} 🎖️)
-              </button>
+              {lostOnReroll.length ? (
+                <ConfirmButton
+                  className="small"
+                  disabled={s.sect.contribution < MISSION_REROLL_COST}
+                  question={`A new board loses the progress on ${lostOnReroll.join('; ')}. Finished missions stay.`}
+                  confirm="New board"
+                  onConfirm={() => game.rerollMissions()}
+                >
+                  New board ({MISSION_REROLL_COST} 🎖️)
+                </ConfirmButton>
+              ) : (
+                <button className="small" disabled={s.sect.contribution < MISSION_REROLL_COST} onClick={() => game.rerollMissions()}>
+                  New board ({MISSION_REROLL_COST} 🎖️)
+                </button>
+              )}
             </div>
             {s.sect.missions.map((m) => {
               const prog = missionProgress(s, m);

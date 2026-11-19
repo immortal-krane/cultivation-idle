@@ -11,6 +11,12 @@ export function AchievementsPage() {
   const s = game.state;
   const unlocked = ACHIEVEMENTS.filter((a) => s.legacy.achievements[a.id]);
   const imprintsEarned = unlocked.reduce((sum, a) => sum + a.imprints, 0);
+  // The three unfinished deeds you are nearest, by share done: a goal to come back to (a review).
+  const closest = ACHIEVEMENTS.filter((a) => !s.legacy.achievements[a.id])
+    .map((a) => ({ a, prog: achievementProgress(s, a) }))
+    .filter(({ prog }) => prog.target > 0 && prog.value > 0 && prog.value < prog.target)
+    .sort((x, y) => y.prog.value / y.prog.target - x.prog.value / x.prog.target)
+    .slice(0, 3);
 
   return (
     <div>
@@ -28,6 +34,26 @@ export function AchievementsPage() {
           {earnedTitles(s).length} of {TITLES.length} titles earned. The deeds marked with a title earn one, worn from your Character page.
         </span>
       </section>
+
+      {closest.length > 0 && (
+        <section className="panel col mb-4" aria-labelledby="ach-closest">
+          <h3 id="ach-closest">Closest to completion</h3>
+          {closest.map(({ a, prog }) => (
+            <div key={a.id} className="col" style={{ gap: 2 }}>
+              <div className="spread">
+                <strong>
+                  {a.icon} {a.name}
+                </strong>
+                <span className="faint text-xs">
+                  {fmtInt(prog.value)} / {fmtInt(prog.target)} · +{fmt(a.imprints)} Dao Imprints
+                </span>
+              </div>
+              <span className="faint text-sm">{a.description}</span>
+              <Bar kind="violet" value={prog.value} max={prog.target} />
+            </div>
+          ))}
+        </section>
+      )}
 
       {ACHIEVEMENT_CATEGORIES.map((cat) => {
         const list = ACHIEVEMENTS.filter((a) => a.category === cat.id);

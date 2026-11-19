@@ -71,7 +71,7 @@ export function AlmanacPanel() {
               if (!def) return null;
               const prog = dailyTaskProgress(s, i);
               return (
-                <div key={task.id} className="card">
+                <div key={task.id} className="card" data-focus={`daily:${task.id}`}>
                   <div className="spread">
                     <strong>{def.name}</strong>
                     {task.claimed ? (

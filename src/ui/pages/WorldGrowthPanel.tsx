@@ -244,7 +244,8 @@ export function WorldsSummary({ onWorld }: { onWorld?: (key: string) => void } =
   const ships = s.legacy.expeditions ?? [];
   const stewards = Object.values(s.legacy.worlds ?? {}).filter((d) => d.steward !== undefined).length;
   const grown = Object.values(s.legacy.worlds ?? {}).filter((d) => d.stage > 0).length;
-  if (!grown && !ships.length) return null;
+  // Shown from the first steward on, Seed worlds and all: that is when a player most needs to find it (a review).
+  if (!grown && !ships.length && !ledger.length) return null;
   const now = Date.now();
   return (
     <div className="card col" style={{ gap: 4 }}>

@@ -214,7 +214,8 @@ export function giftOnStage(state: GameState, id: string): boolean {
 export function giveGift(g: GameContext, id: string, itemId: string, now: number, qty = 1): number | null {
   const s = g.state;
   const def = COMPANION_BY_ID[id];
-  const amount = Math.max(1, Math.min(Math.floor(qty), itemCount(s, itemId), MAX_GIFT_QTY));
+  if (!Number.isInteger(qty) || qty < 1) return null;
+  const amount = Math.min(qty, itemCount(s, itemId), MAX_GIFT_QTY);
   if (!giftCheck(s, id, now).ok || itemCount(s, itemId) < amount) return null;
   const peace = isPeaceOffering(s, id);
   removeItem(s, itemId, amount);

@@ -520,7 +520,7 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
         />
         <button
           className={gift.ok && itemId ? 'small primary' : 'small'}
-          disabled={!gift.ok || !itemId}
+          disabled={!gift.ok || !itemId || !Number.isInteger(qty) || qty < 1}
           title={gift.reason}
           onClick={() => {
             game.giveCompanionGift(def.id, itemId, qty);

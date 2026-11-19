@@ -1,6 +1,7 @@
 import { roomFor } from '../engine/supporter';
 import { useState } from 'react';
 import { ITEMS } from '../data/items';
+import { DAOS } from '../data/daos';
 import { TECHNIQUES } from '../data/combat';
 import { BEAST_BY_ID } from '../data/beasts';
 import { COMPANION_BY_ID } from '../data/companions';
@@ -43,6 +44,11 @@ export function GearSets() {
         const extras = [
           ...(on.title ? [set.title ? `Title: ${titleName(set.title, s.player.gender)}` : 'No title'] : []),
           ...(on.friends && set.friends.length ? [`Friends: ${set.friends.map((id) => COMPANION_BY_ID[id]?.name ?? id).join(', ')}`] : []),
+          // The Daos and the formation too, or two sets that differ only there looked the same (a review).
+          ...(on.daos && set.daos
+            ? [`Daos: ${[...set.daos.combat, ...set.daos.utility].filter(Boolean).map((id) => DAOS[id!]?.name.replace(/^Dao of (the )?/, '') ?? id).join(', ') || 'none'}`]
+            : []),
+          ...(on.formation && set.formation ? [`Formation: ${set.formation.filter(Boolean).map((id) => ITEMS[id!]?.name ?? id).join(', ') || 'none'}`] : []),
         ];
         return (
           <div key={i} className={`card col ${worn ? 'active' : ''}`} style={{ gap: 4 }} aria-current={worn ? 'true' : undefined}>

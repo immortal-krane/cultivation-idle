@@ -6,7 +6,7 @@ import { ROOT_GRADES } from '../../data/roots';
 import { bornGenius, currentBody } from '../../engine/systems/ascent';
 import { acupointCost, availableRoutes, lapSeconds, qiPerLap, routeDef } from '../../engine/systems/circulation';
 import { realmTitle } from '../../data/realms';
-import { breachChance, breachPills, gateCost, gateRequirements, isGateOpen, refineBlocker, refineCost, refinedRank, talentMultiplier } from '../../engine/systems/gates';
+import { assaultSwitchLoss, breachChance, breachPills, gateCost, gateRequirements, isGateOpen, refineBlocker, refineCost, refinedRank, talentMultiplier } from '../../engine/systems/gates';
 import { BodyMap } from '../BodyMap';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { describeModifier, duration, fmt, pct } from '../format';
@@ -160,6 +160,7 @@ function GateCard({ gateId }: { gateId: string }) {
   const reqs = gateRequirements(s, gate);
   const unlocked = reqs.every((r) => r.met);
   const assault = s.gates.assault?.target === gate.id ? s.gates.assault : null;
+  const switchLoss = assaultSwitchLoss(s, gate.id);
   const cost = gateCost(gate);
   const available = breachPills(s);
   const chosen = pills.filter((p) => available.includes(p));
@@ -186,9 +187,20 @@ function GateCard({ gateId }: { gateId: string }) {
       )}
       {!open && unlocked && !assault && (
         <div className="row wrap">
-          <button className="small primary" onClick={() => game.startAssault(gate.id)}>
-            Begin assault
-          </button>
+          {switchLoss ? (
+            <ConfirmButton
+              className="small primary"
+              question={`Begin the assault on ${gate.name}? ${switchLoss.gate} loses its ${fmt(switchLoss.pressure)} pressure.`}
+              confirm="Begin assault"
+              onConfirm={() => game.startAssault(gate.id)}
+            >
+              Begin assault
+            </ConfirmButton>
+          ) : (
+            <button className="small primary" onClick={() => game.startAssault(gate.id)}>
+              Begin assault
+            </button>
+          )}
           <span className="faint text-xs detail-2">Pressure needed: {fmt(cost)} qi · breach chance now {pct(preview.chance)}</span>
         </div>
       )}

@@ -65,17 +65,21 @@ export function planBatch(state: GameState, actionId: string, runs: number, keep
   const lines: PlanLine[] = [];
   const jobs: { actionId: string; qty: number }[] = [];
   const pool = new Map<string, number>();
+  // What can be spent of each item: held less the reserve. Below the reserve it is negative, and the
+  // gap is made up first: a craft keeping 10 with none held needs 13 gathered to spend 3, not 3 (a
+  // review, 2026-11-18). The gap is counted once, the first time the item is asked for.
   const take = (itemId: string, need: number) => {
-    if (!pool.has(itemId)) pool.set(itemId, Math.max(0, haveForCost(state, itemId) - keep));
-    const got = Math.min(pool.get(itemId)!, need);
-    pool.set(itemId, pool.get(itemId)! - got);
-    return got;
+    if (!pool.has(itemId)) pool.set(itemId, haveForCost(state, itemId) - keep);
+    const p = pool.get(itemId)!;
+    const got = Math.max(0, Math.min(p, need));
+    pool.set(itemId, Math.max(0, p - need));
+    return { got, short: need - got + Math.max(0, -p) };
   };
   const walk = (def: SkillActionDef, times: number, depth: number, seen: Set<string>) => {
     for (const input of def.inputs) {
       const need = input.qty * times;
-      const got = take(input.itemId, need);
-      const line: PlanLine = { itemId: input.itemId, need, have: got, short: need - got, depth };
+      const { got, short } = take(input.itemId, need);
+      const line: PlanLine = { itemId: input.itemId, need, have: got, short, depth };
       lines.push(line);
       if (line.short <= 0) continue;
       const maker = depth < MAX_DEPTH ? chooseMaker(state, input.itemId, seen) : null;

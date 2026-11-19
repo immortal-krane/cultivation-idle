@@ -96,6 +96,13 @@ export function usefulBreachPills(g: GameContext, def: MajorAcupointDef, pillIds
   return out;
 }
 
+/** What starting an assault on `id` would throw away: the pressure held on a different gate. */
+export function assaultSwitchLoss(s: GameState, id: string): { gate: string; pressure: number } | null {
+  const a = s.gates.assault;
+  if (!a || a.target === id || a.pressure <= 0) return null;
+  return { gate: gateDef(a.target)?.name ?? 'another gate', pressure: Math.floor(a.pressure) };
+}
+
 export function startAssault(g: GameContext, id: string): boolean {
   const s = g.state;
   const def = gateDef(id);
