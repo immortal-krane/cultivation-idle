@@ -13,6 +13,7 @@ import { itemCount, removeItem } from './inventory';
 import { addKarma } from './karma';
 import { isUnlocked } from './tutorial';
 import { tickTravellers } from './travellers';
+import { amount } from '../numText';
 
 // The story (data/story.ts): watching for each beat's moment, queueing it, and remembering it.
 
@@ -99,6 +100,10 @@ function waiting(state: GameState, b: StoryBeat): boolean {
 /** Whether a beat belongs to this cultivator and its moment, and what comes before it, has come. */
 function due(state: GameState, b: StoryBeat): boolean {
   if (!waiting(state, b)) return false;
+  // While the opening tour runs, only the chapters a life begins with are told: one that waited on play
+  // (the first qi cycle, which the tour itself asks for) would cut into the tour, since the story always
+  // comes first (App.tsx). It is told the moment the tour is done or skipped.
+  if (b.when.kind !== 'start' && !state.tutorial.opened) return false;
   if (b.before !== undefined && state.player.realm >= b.before) return false;
   return triggered(state, b.when);
 }
@@ -148,7 +153,7 @@ export function fill(state: GameState, text: string): string {
 
 /** Why a choice cannot be made, or null. Only the spending ones can be refused. */
 export function choiceBlocker(state: GameState, effect: StoryEffect | undefined): string | null {
-  if (effect?.stones && effect.stones < 0 && state.spiritStones < -effect.stones) return `You have ${Math.floor(state.spiritStones).toLocaleString()} spirit stones.`;
+  if (effect?.stones && effect.stones < 0 && state.spiritStones < -effect.stones) return `You have ${amount(Math.floor(state.spiritStones))} spirit stones.`;
   return null;
 }
 

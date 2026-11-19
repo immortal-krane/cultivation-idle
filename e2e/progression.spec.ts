@@ -32,16 +32,16 @@ async function enter(page: Page, save?: string) {
   if (await local.isVisible().catch(() => false)) await local.click();
 }
 
-/** Make a cultivator, answering the detail question and stepping past the creation tour. */
+/** Make a cultivator, answering the detail question. */
 async function createCharacter(page: Page) {
   await enter(page);
   await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
   await readStory(page);
   await page.getByRole('button', { name: /^Continue with/ }).click();
-  await page.getByRole('button', { name: 'Skip the tour' }).click();
   await fillCreation(page);
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
-  // The origin's opening and Body Tempering, before the game's own tour.
+  // The origin's opening, before the game's own tour. Body Tempering waits for the first qi cycle
+  // after the tour (data/story.ts, a1_body).
   await readStory(page);
 }
 
@@ -95,7 +95,6 @@ test.describe('the game opens as you do', () => {
     await prologue.getByRole('button', { name: 'Continue' }).click();
     await expect(page.getByText('How much do you want to see?')).toBeVisible();
     await page.getByRole('button', { name: /^Continue with/ }).click();
-    await page.getByRole('button', { name: 'Skip the tour' }).click();
     await fillCreation(page);
     // Then, the moment they begin, their own origin's opening, before the game's tour. The prologue
     // read on the creation screen is not told twice.
@@ -124,33 +123,19 @@ test.describe('the game opens as you do', () => {
     expect(await page.evaluate(() => document.documentElement.dataset.detail)).toBe('simple');
   });
 
-  test('character creation walks you through its four steps, race included, and waits for a choice', async ({ page }) => {
+  test('character creation has no tour of its own: the steps name themselves, and Begin waits for every choice', async ({ page }) => {
+    // The tour was taken out (an audit, 2026-11-19): a new player met seven windows before their first press.
     await enter(page);
     await readStory(page);
     await page.getByRole('button', { name: /^Continue with/ }).click();
-    await expect(page.getByText('Before your first breath')).toBeVisible();
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await expect(page.getByText('Four steps', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-
-    // The gender step waits for a choice: picking the real one, under the dim, is what moves on.
-    await expect(page.getByText('Who are you?', { exact: true })).toBeVisible();
-    await page.locator('[data-tour="gender"] button.card').first().click();
-    await expect(page.getByText('And your name')).toBeVisible();
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-    // Race, which the old tour skipped (review F49).
-    await expect(page.getByText('What you were born as')).toBeVisible();
-
-    // And the choice it waited for was actually made.
-    await expect(page.locator('[data-tour="gender"] button.card[aria-pressed="true"]')).toHaveCount(1);
-  });
-
-  test('the creation tour does not come back once it is done', async ({ page }) => {
-    await enter(page);
-    await readStory(page);
-    await page.getByRole('button', { name: /^Continue with/ }).click();
-    await page.getByRole('button', { name: 'Skip the tour' }).click();
     await expect(page.locator('.spotlight')).toHaveCount(0);
+    const steps = page.getByRole('navigation', { name: 'Steps' });
+    for (const name of [/Who you are/, /Heaven/, /Your path/, /A last look/]) await expect(steps.getByRole('button', { name })).toBeVisible();
+    // Race is on the first step, where the review asked for it to be seen (F49).
+    await expect(page.getByRole('heading', { name: 'What Were You Born As?' })).toBeVisible();
+    await steps.getByRole('button', { name: /A last look/ }).click();
+    await expect(page.getByRole('button', { name: 'Begin cultivating' })).toBeDisabled();
+    await expect(page.locator('.creation-missing')).toContainText('Still to choose');
   });
 
   test('the tour points at things, and the thing it points at still works', async ({ page }) => {

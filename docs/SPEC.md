@@ -8187,3 +8187,42 @@ Raised on Discord by Fordal while asking about forged bodies. Not built.
 - **A body cultivator's capstone** (raised, not yet decided). Several Grade 6 bodies given up for one
   great body at the end of the Body path, with a trial of its own. A Grade 7 would apply to every
   body or none, so it belongs with a balance stage.
+
+
+## The whole-game audit (2026-11-19)
+
+The owner asked for the whole game to be gone through for bugs, fixes and things to remove or add.
+Measured with a random-action stress test over three saves, a sweep of every page on a mid-game and
+a maxed save, an economy loop check, a check that every counter an achievement, daily task or unlock
+waits on is written somewhere, and a profile of the catch-up after time away.
+
+Fixed:
+- **Late numbers.** Chronicle lines, reasons on buttons and the away report wrote every digit, thirty
+  of them late in the game. They use `amount` (engine/numText.ts) now, the short form from a million;
+  `fmtInt` (ui/format.ts) takes the short form from a trillion, as the purse does.
+- **The away report** says a repeated moment once, with how many times (`awayMoments` in game.ts).
+- **The privacy page** (data/legal.ts) lists players' sects, Heaven's Calamity, reminders and reward
+  receipts, which it had left out.
+- **A fight that could not end.** An unknown Dao trial made every defeat throw before it finished, and
+  the fight went on below zero vitality. Trials and paces the build does not know are refused or
+  ended cleanly (systems/daoTrials.ts, systems/circulation.ts).
+- **Catch-up.** Time away is stepped half a second at a time outside fights and storms
+  (`OFFLINE_CALM_STEP_SEC`), a quarter in them, and the Dao ability and formation upkeep checks build
+  no lists: a third faster to load. Fights keep the finer step because a foe that appears partway
+  through a step is given all of it: three hours on the developer's save killed 6,369 ticking live,
+  6,813 at a quarter second, 7,338 at a half and 5,538 at a whole one (what balance/sim.ts steps).
+  Making fights step-true is left to a balance stage, since it moves every measured number.
+- **itch.** The itch zip holds at most 1,000 files. Its build carries the hundred monster portraits a
+  player meets first (scripts/itch-art.test.ts, run by `npm run build:itch`; vite.config.ts,
+  `itchArtCap`), and scripts/pack-itch.mjs refuses a zip over the limit.
+
+Trimmed, with the owner's yes:
+- **The opening.** The creation screen's own tour is gone: the four steps name themselves. A chapter
+  that waits on play is held until the opening tour is done or skipped (systems/story.ts, `due`), and
+  Body Tempering waits for the first qi cycle, so the tour is never cut in half.
+- **The ladder.** Path of Ascension stops at Dao Ancestor until a life has stood there
+  (`legacy.highestRealm`): the prologue says there are eighteen rungs and nobody has seen the top.
+- **The fortune sticks** show on Overview and Cultivation only, not above every page.
+- **Story pictures** can come as `art/story/<beat>-male.png` and `<beat>-female.png` (ui/art/gameArt.ts,
+  `storyArt`); the plain one stands in. The opening chapters are asked for in
+  art/OTHER-ART-PROMPTS.txt, because the burned village's "Ash" showed a girl to a man.

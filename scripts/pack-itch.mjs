@@ -40,6 +40,15 @@ if (!names.includes('index.html')) {
   console.error('pack-itch: index.html is not at the root of the zip, so itch would not find the game.');
   process.exit(1);
 }
+// itch takes at most 1,000 files in a game played in the browser (the owner hit it, 2026-11-19, at
+// 1,038). The monster portraits are capped for this build (vite.config.ts, itchArtCap); if the rest of
+// the art grows past the limit too, this says so before the upload page does.
+const ITCH_MAX_FILES = 1000;
+const files = names.filter((n) => !n.endsWith('/')).length;
+if (files > ITCH_MAX_FILES) {
+  console.error(`pack-itch: the zip holds ${files} files, and itch takes at most ${ITCH_MAX_FILES}. Leave more art out of the itch build (vite.config.ts, itchArtCap).`);
+  process.exit(1);
+}
 
 const mb = (statSync(OUT).size / 1024 / 1024).toFixed(1);
 console.log(`pack-itch: ${OUT} written (${mb} MB, ${entries} files, every path with a forward slash). Upload it to itch and tick "This file will be played in the browser".`);

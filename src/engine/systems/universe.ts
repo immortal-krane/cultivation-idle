@@ -7,6 +7,7 @@ import { MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, MYRIAD_FROM_UNITY, MYRIAD_PER_EPO
 import { addStat, type GameContext, type GameState } from '../state';
 import { itemCount, removeItem } from './inventory';
 import { localDateKey } from './time';
+import { amount } from '../numText';
 
 // Your universe (data/universe.ts): kept in the legacy, so it outlives every life. Begun epoch by
 // epoch at Dao Ancestor, shaped by the hours you cultivate, and finished by choosing how it formed.
@@ -169,7 +170,7 @@ export function remakeShape(ctx: GameContext, which: UniverseKey, index: number,
 export function universeSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
   const myriad = myriadDaos(state);
   const pct = Math.floor(myriad / MYRIAD_BONUS_EVERY) * MYRIAD_BONUS_PCT;
-  const small = pct > 0 ? [{ source: `The small Daos of your universe (${myriad.toLocaleString()})`, modifiers: MASTERY_KEYS.map((key) => ({ key, value: pct })) }] : [];
+  const small = pct > 0 ? [{ source: `The small Daos of your universe (${amount(myriad)})`, modifiers: MASTERY_KEYS.map((key) => ({ key, value: pct })) }] : [];
   return [...small, ...(Object.keys(UNIVERSES) as UniverseKey[]).flatMap((which) => {
     const shapes = chosenShapes(state, which);
     if (!shapes.length) return [];

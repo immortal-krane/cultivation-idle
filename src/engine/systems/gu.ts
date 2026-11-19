@@ -22,6 +22,7 @@ import type { BonusLayer, Modifier } from '../../data/types';
 import type { GameContext, GameState, GuInstance } from '../state';
 import { haveForCost, payCost } from './inventory';
 import { skillLevel } from './skills';
+import { amount } from '../numText';
 
 // Gu cultivation. See docs/SPEC.md (M15) §2.
 
@@ -100,7 +101,7 @@ export function refineBlocker(state: GameState, defId: string): string | null {
   if (used(state) + def.rank > capacity(state)) {
     return `Your aperture has no room. It needs ${def.rank}, and ${capacity(state) - used(state)} is free.`;
   }
-  if (state.spiritStones < def.refineCost) return `Needs ${def.refineCost.toLocaleString()} spirit stones.`;
+  if (state.spiritStones < def.refineCost) return `Needs ${amount(def.refineCost)} spirit stones.`;
   for (const i of def.refineInputs) {
     if (haveForCost(state, i.itemId) < i.qty) return `Needs ${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}.`;
   }
@@ -136,7 +137,7 @@ export function upwardBlocker(state: GameState, uid: number): string | null {
   if (inst.hungryDays > 0) return 'Feed it first: a dormant Gu takes nothing in.';
   if (used(state) + 1 > capacity(state)) return 'Your aperture has no room for it to grow.';
   const cost = upwardCost(inst);
-  if (state.spiritStones < cost.stones) return `Needs ${cost.stones.toLocaleString()} spirit stones.`;
+  if (state.spiritStones < cost.stones) return `Needs ${amount(cost.stones)} spirit stones.`;
   for (const i of cost.items) if (haveForCost(state, i.itemId) < i.qty) return `Needs ${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}.`;
   return null;
 }

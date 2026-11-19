@@ -39,6 +39,7 @@ import { playerDuelStats, playerProgress, simulateDuel, statsAtProgress, type Du
 import { localDateKey } from './time';
 import { companionSlotCount } from './beasts';
 import { slotCount } from './treasures';
+import { amount } from '../numText';
 
 /**
  * The Path Beyond the Dao: the power of each of the six realms past the Nameless One.
@@ -409,12 +410,12 @@ export function climbLadder(ctx: GameContext, now = Date.now()): WalkStep | null
   if (!won) {
     ladder.shutDay = localDateKey(now);
     ctx.invalidate();
-    return { won: false, text: `Rung ${(ladder.rung + 1).toLocaleString()} beats you. It will still be there tomorrow.` };
+    return { won: false, text: `Rung ${amount(ladder.rung + 1)} beats you. It will still be there tomorrow.` };
   }
   ladder.rung++;
   addStat(s, 'ladderRungs');
   ctx.invalidate();
-  return { won: true, text: `You stand on rung ${ladder.rung.toLocaleString()}. It goes on up.` };
+  return { won: true, text: `You stand on rung ${amount(ladder.rung)}. It goes on up.` };
 }
 
 export const ladderBonus = (rung: number) => Math.min(LADDER_BONUS_MAX, Math.round(rung * LADDER_BONUS_PER_RUNG * 10) / 10);
@@ -429,7 +430,7 @@ export function beyondPathSources(state: GameState): { source: string; modifiers
   const rung = state.beyond.ladder.rung;
   if (rung > 0 && state.player.realm >= ETERNITY_REALM) {
     const v = ladderBonus(rung);
-    out.push({ source: `The endless ladder, rung ${rung.toLocaleString()}`, modifiers: [{ key: 'attackPct', value: v }, { key: 'maxHpPct', value: v }] });
+    out.push({ source: `The endless ladder, rung ${amount(rung)}`, modifiers: [{ key: 'attackPct', value: v }, { key: 'maxHpPct', value: v }] });
   }
   return out;
 }

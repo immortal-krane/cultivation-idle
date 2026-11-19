@@ -721,6 +721,25 @@ describe.skipIf(!RUN)('scene prompts', () => {
       out.push(...part(`PART 5 - THE STORY: ${o.name.toUpperCase()}`));
       for (const b of told.filter((x) => x.origin === o.id)) out.push(...piece(`art/story/${b.id}.png`, storyPrompt(b)));
     }
+    // The cultivator in the first pictures a life meets, as a man and as a woman (an audit, 2026-11-19:
+    // the burned village's "Ash" showed a girl to a man). The plain painting stands in until these
+    // exist (src/ui/art/gameArt.ts, storyArt).
+    out.push(...part('PART 5 - THE STORY: YOUR OWN FACE, AS A MAN AND AS A WOMAN'));
+    for (const b of told.filter((x) => x.id === 'a1_body' || (x.origin && x.when.kind === 'start'))) {
+      for (const g of ['male', 'female'] as const) {
+        const who = g === 'male' ? 'a young man' : 'a young woman';
+        out.push(
+          ...piece(
+            `art/story/${b.id}-${g}.png`,
+            [
+              storyPrompt(b),
+              `The cultivator in it ("you") is ${who}. Attach art/story/${b.id}.png and paint the same moment, the same place and light, with only the cultivator changed.`,
+              `If art/story/${b.id}.png already shows ${who}, copy it to this name instead of painting it again.`,
+            ].join('\n'),
+          ),
+        );
+      }
+    }
     // The towns as paintings (data/townView.ts): one of each kind, its venues where the game letters them.
     out.push(...part('PART 6 - THE TOWNS, ONE PAINTING FOR EACH KIND'));
     for (const tier of ['village', 'town', 'city'] as const) {

@@ -25,6 +25,7 @@ import { haveForCost, itemCount, payCost, removeItem } from './inventory';
 import { hallLevel } from './ownSect';
 import { senseTreasureSlots } from './sense';
 import { skillLevel } from './skills';
+import { amount } from '../numText';
 
 // Heaven and Earth Treasures. See docs/SPEC.md (M9) §1.
 
@@ -328,7 +329,7 @@ export function temperBlocker(state: GameState, uid: number): string | null {
   if (inst.temperedDay === treasureDay(state)) return 'Tempered today already. Tomorrow.';
   const cost = temperCost(state, inst);
   if (itemCount(state, cost.core) < cost.cores) return `Needs ${cost.cores} ${ITEMS[cost.core].name}s.`;
-  if (state.spiritStones < cost.stones) return `Needs ${cost.stones.toLocaleString()} spirit stones.`;
+  if (state.spiritStones < cost.stones) return `Needs ${amount(cost.stones)} spirit stones.`;
   return null;
 }
 
@@ -437,7 +438,7 @@ export function refineBlocker(state: GameState, element: Element): string | null
   if (alchemy < recipe.skillLevel || forging < recipe.skillLevel) {
     return `Needs Alchemy and Artifact Forging ${recipe.skillLevel}. You have ${alchemy} and ${forging}.`;
   }
-  if (state.spiritStones < recipe.stones) return `Needs ${recipe.stones.toLocaleString()} spirit stones.`;
+  if (state.spiritStones < recipe.stones) return `Needs ${amount(recipe.stones)} spirit stones.`;
   for (const i of recipe.inputs) {
     if (haveForCost(state, i.itemId) < i.qty) return `Needs ${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}.`;
   }

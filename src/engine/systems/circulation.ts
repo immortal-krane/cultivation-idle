@@ -304,5 +304,7 @@ export function setRoute(g: GameContext, routeId: string): boolean {
 }
 
 export function setPace(g: GameContext, pace: PaceId): void {
+  // An unknown pace would stop circulation for the session (lapSeconds reads its speed).
+  if (!PACES[pace]) return;
   g.state.circulation.pace = pace;
 }

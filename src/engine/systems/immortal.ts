@@ -24,6 +24,7 @@ import { monsterDuelStats, simulateFight } from './quickFight';
 import { changeRelation, livingRivals, playerDuelStats } from './rivals';
 import { canPerform, effectiveInterval, gainSkillXp, skillLevel } from './skills';
 import { localDateKey } from './time';
+import { amount } from '../numText';
 
 // What the immortal realms have of their own (the owner's plan of 2026-10-30), from Void Refinement
 // to Immortal Venerate: something for each, as the realms past Dao Ancestor have (systems/beyond.ts).
@@ -246,7 +247,7 @@ export function giveLecture(ctx: GameContext, dao: DaoId, now: number): boolean 
   earnStones(s, stones, 'Immortal powers');
   if (s.ownSect.founded) s.ownSect.lectures = (s.ownSect.lectures ?? 0) + 1;
   addStat(s, 'lecturesGiven');
-  ctx.log(`📜 You lecture on the ${DAOS[dao].name} to ${crowd.toLocaleString()} cultivators. They argue, and you understand it better for it; they leave donations behind.`, 'success');
+  ctx.log(`📜 You lecture on the ${DAOS[dao].name} to ${amount(crowd)} cultivators. They argue, and you understand it better for it; they leave donations behind.`, 'success');
   ctx.invalidate();
   return true;
 }
@@ -275,7 +276,7 @@ export function caveHeavenBlocker(state: GameState, now: number): string | null 
   if (state.immortal.caveDay === localDateKey(now)) return 'It is still settling from today’s growth. Tomorrow.';
   const cost = caveHeavenCost(level);
   if (itemCount(state, JADE) < cost.jade) return `Needs ${cost.jade} ${ITEMS[JADE].name}; you have ${itemCount(state, JADE)}.`;
-  if (state.spiritStones < cost.stones) return `Needs ${cost.stones.toLocaleString()} spirit stones.`;
+  if (state.spiritStones < cost.stones) return `Needs ${amount(cost.stones)} spirit stones.`;
   return null;
 }
 
@@ -555,7 +556,7 @@ export function recruitBlocker(state: GameState): string | null {
   if (n >= RETINUE_MAX) return `Your retinue is ${RETINUE_MAX} strong, as many as answer to one king.`;
   const cost = guardCost(n);
   if (itemCount(state, FRAGMENT) < cost.fragments) return `Needs ${cost.fragments} ${ITEMS[FRAGMENT].name}s; you have ${itemCount(state, FRAGMENT)}.`;
-  if (state.spiritStones < cost.stones) return `Needs ${cost.stones.toLocaleString()} spirit stones.`;
+  if (state.spiritStones < cost.stones) return `Needs ${amount(cost.stones)} spirit stones.`;
   return null;
 }
 

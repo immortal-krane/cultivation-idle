@@ -4,6 +4,7 @@ import { chance } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { campaignMight, outerTotal } from './lowerRealms';
 import { localDateKey } from './time';
+import { amount } from '../numText';
 
 /**
  * Bouts between players' sects (Aprix: raids grow easy, so a sect ranking and bouts between players'
@@ -67,7 +68,7 @@ export function fightBout(ctx: GameContext, them: SectEntry, mine: { userId: str
     const purse = Math.round(wagerFor(s.player.realm) * BOUT_PURSE_WAGERS);
     s.ownSect.pending.stones += purse;
     addStat(s, 'sectBoutsWon');
-    text = `${s.ownSect.name} carries the day against ${them.name}: ${purse.toLocaleString()} spirit stones to your stores.`;
+    text = `${s.ownSect.name} carries the day against ${them.name}: ${amount(purse)} spirit stones to your stores.`;
   }
   ctx.log(`🏵️ ${text}`, won ? 'success' : 'warning');
   ctx.invalidate();

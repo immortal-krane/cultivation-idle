@@ -42,7 +42,7 @@ import {
 import { GiftPicker } from '../GiftPicker';
 import { PageGlyph } from '../art/Art';
 import { Bar, ModifierList, PageHeader } from '../components';
-import { duration, pct, fmt } from '../format';
+import { duration, pct, fmt, fmtInt } from '../format';
 import { DuelMatchup } from '../Power';
 import { useGame } from '../useGame';
 
@@ -245,7 +245,7 @@ function Clan() {
           <TownSelect label="Seat" value={town} onChange={setTown} />
           <div>
             <button className={blocked ? '' : 'primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.foundClan(town, name)}>
-              Found the clan ({foundCost(s).toLocaleString()} spirit stones)
+              Found the clan ({fmtInt(foundCost(s))} spirit stones)
             </button>
           </div>
           {blocked && <span className="muted text-sm">{blocked}</span>}
@@ -315,7 +315,7 @@ function MoveSeat() {
           title={busy ? 'Not while caravans are on the road.' : undefined}
           onClick={() => game.moveClanSeat(town)}
         >
-          Move ({moveCost(s).toLocaleString()} spirit stones)
+          Move ({fmtInt(moveCost(s))} spirit stones)
         </button>
       </div>
     </details>
@@ -368,7 +368,7 @@ function TradingHouse() {
               return (
                 <li key={cv.id} className="spread text-sm">
                   <span>
-                    🐫 To {townOf(cv.to).name}, {cv.stake.toLocaleString()} stones of goods{rode ? `, with ${rode.name}` : ''}
+                    🐫 To {townOf(cv.to).name}, {fmtInt(cv.stake)} stones of goods{rode ? `, with ${rode.name}` : ''}
                   </span>
                   <span className="muted">back in {duration(left * DAY_REAL_SEC)}</span>
                 </li>
@@ -383,7 +383,7 @@ function TradingHouse() {
             <select value={size} onChange={(e) => setSize(e.target.value as CaravanSize)}>
               {CARAVAN_SIZES.map((x) => (
                 <option key={x.id} value={x.id}>
-                  {x.name} ({caravanStake(s, x.id).toLocaleString()})
+                  {x.name} ({fmtInt(caravanStake(s, x.id))})
                 </option>
               ))}
             </select>

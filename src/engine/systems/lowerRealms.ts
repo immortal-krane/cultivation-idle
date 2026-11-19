@@ -11,6 +11,7 @@ import { addStat, type GameContext, type GameState } from '../state';
 import { addItem } from './inventory';
 import { hallLevel, sectRealm } from './ownSect';
 import { sectMight, yourVeins } from './veins';
+import { amount } from '../numText';
 
 /**
  * Outer disciples and the lower realms (O_foR_LiL_olD: disciples as a number by level, put to work and
@@ -153,7 +154,7 @@ export function campaign(ctx: GameContext): CampaignResult | null {
   if (won) {
     sect.conquered = (sect.conquered ?? 0) + 1;
     addStat(s, 'lowerRealmsTaken');
-    text = `Lower realm ${sect.conquered.toLocaleString()} of ${LOWER_REALMS_TOTAL.toLocaleString()} bends the knee to ${sect.name}. ${lost.toLocaleString()} did not come home.`;
+    text = `Lower realm ${amount(sect.conquered)} of ${amount(LOWER_REALMS_TOTAL)} bends the knee to ${sect.name}. ${amount(lost)} did not come home.`;
     if (sect.conquered % SCRIPTURE_EVERY === 0) {
       const id = scriptureFound(s);
       if (id) {
@@ -163,7 +164,7 @@ export function campaign(ctx: GameContext): CampaignResult | null {
     }
     ctx.log(`🏴 ${text}`, 'success');
   } else {
-    text = `The next lower realm throws your disciples back. ${lost.toLocaleString()} did not come home.`;
+    text = `The next lower realm throws your disciples back. ${amount(lost)} did not come home.`;
     ctx.log(`🏴 ${text}`, 'warning');
   }
   ctx.invalidate();

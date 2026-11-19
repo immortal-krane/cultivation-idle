@@ -24,7 +24,7 @@ import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, ItemQty, ModifierList, PageHeader, PageTabs } from '../components';
 import { ItemName } from '../ItemTip';
 import { usePageTab } from '../usePageTab';
-import { duration, fmt } from '../format';
+import { duration, fmt, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { haveForCost } from '../../engine/systems/inventory';
 
@@ -236,7 +236,7 @@ function Refinery() {
                 </>
               )}
               <span>Spirit stones</span>
-              <span>{def.refineCost.toLocaleString()}</span>
+              <span>{fmtInt(def.refineCost)}</span>
             </div>
             <div className="row wrap">
               {def.refineInputs.map((i) => (

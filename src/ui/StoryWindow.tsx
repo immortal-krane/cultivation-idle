@@ -27,7 +27,7 @@ export function StoryWindow() {
       beat={beat}
       state={s}
       chosen={s.story.choices[beat.id]}
-      art={storyArt(beat.id) ?? regionArt(s.map.regionId) ?? sceneArt('cultivation')}
+      art={storyArt(beat.id, s.player.gender) ?? regionArt(s.map.regionId) ?? sceneArt('cultivation')}
       onChoose={(id) => game.chooseStory(id)}
       onDone={() => game.dismissStoryBeat()}
       onLater={() => game.setStoryAside(true)}
@@ -58,7 +58,7 @@ export function StoryReplay({ beat, onDone }: { beat: StoryBeat; onDone: () => v
       beat={beat}
       state={s}
       chosen={choiceMade(s, beat.id) ?? undefined}
-      art={storyArt(beat.id) ?? regionArt(s.map.regionId) ?? sceneArt('cultivation')}
+      art={storyArt(beat.id, s.player.gender) ?? regionArt(s.map.regionId) ?? sceneArt('cultivation')}
       onDone={onDone}
     />
   );

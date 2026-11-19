@@ -50,7 +50,7 @@ function lastPlayed(at: number): string {
   return new Date(at).toLocaleDateString();
 }
 
-export function continueTarget(snap: SessionSnapshot): ContinueTarget {
+function continueTarget(snap: SessionSnapshot): ContinueTarget {
   const enter = (then?: () => void) => () => {
     session.closeMenu();
     then?.();

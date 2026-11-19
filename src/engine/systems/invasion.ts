@@ -18,6 +18,7 @@ import { addStat, type GameContext, type GameState, earnStones } from '../state'
 import { playerStats } from '../stats';
 import { newCombatState, rollLoot } from './combat';
 import { regionName } from './place';
+import { amount } from '../numText';
 
 // Invasions (data/invasions.ts): a town besieged now and then, held by fighting its line of
 // invaders on the Combat page, or lost.
@@ -152,7 +153,7 @@ export function invasionHeld(g: GameContext): void {
   addStat(s, 'invasionsRepelled');
   inv.active = null;
   g.log(
-    `${INVASION_KINDS[a.kind].icon} ${fill(INVASION_KINDS[a.kind].held, a.townId)} The town pays ${purse.toLocaleString()} spirit stones, and the leader’s spoils are yours.`,
+    `${INVASION_KINDS[a.kind].icon} ${fill(INVASION_KINDS[a.kind].held, a.townId)} The town pays ${amount(purse)} spirit stones, and the leader’s spoils are yours.`,
     'success',
   );
   s.action = { type: 'meditate' };

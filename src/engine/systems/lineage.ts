@@ -59,6 +59,7 @@ import { computeTotals } from '../modifiers';
 import { playerStats } from '../stats';
 import { addKarma } from './karma';
 import { forget } from './sectLife';
+import { amount } from '../numText';
 
 // Master and Disciple. See docs/SPEC.md (M11) §3.
 
@@ -134,9 +135,9 @@ export function askGuidance(ctx: GameContext): string | null {
     ctx.invalidate();
     return `${m.guidance} (Every Dao you hold is full at its bottleneck, so there is nowhere for the insight to go: break through on the Dao page. Your qi settles.)`;
   }
-  ctx.log(`${m.name}: guidance received. +${taken.toLocaleString()} insight to ${gave.where}.`, 'success');
+  ctx.log(`${m.name}: guidance received. +${amount(taken)} insight to ${gave.where}.`, 'success');
   ctx.invalidate();
-  return `${m.guidance} (+${taken.toLocaleString()} insight to ${gave.where}, and your qi settles.)`;
+  return `${m.guidance} (+${amount(taken)} insight to ${gave.where}, and your qi settles.)`;
 }
 
 export function callFavour(ctx: GameContext): string | null {

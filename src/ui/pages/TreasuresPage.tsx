@@ -38,7 +38,7 @@ import type { TreasureInstance } from '../../engine/state';
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { useGame } from '../useGame';
-import { describeModifier, fmt, modifierLabel } from '../format';
+import { describeModifier, fmt, modifierLabel, fmtInt } from '../format';
 import { REGIONS } from '../../data/combat';
 import { realmTitle } from '../../data/realms';
 import { leadBlocker, leadCandidates, leadPrice, lookingFor, MAX_LEADS } from '../../engine/systems/treasureLeads';
@@ -726,7 +726,7 @@ function Refine({ onMessage }: { onMessage: (m: string | null) => void }) {
               <ModifierList modifiers={def.modifiers} />
               <div className="kv detail-2">
                 <span>Spirit stones</span>
-                <span>{r.stones.toLocaleString()}</span>
+                <span>{fmtInt(r.stones)}</span>
                 <span>Skill</span>
                 <span>Alchemy and Forging {r.skillLevel}</span>
               </div>

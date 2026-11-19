@@ -9,6 +9,7 @@ import {
 } from '../../data/resistance';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { GameContext, GameState } from '../state';
+import { amount } from '../numText';
 
 // Pill resistance. See docs/SPEC.md (M13) §1.
 
@@ -59,7 +60,7 @@ export function tickResistance(ctx: GameContext): void {
 export function purgeBlocker(state: GameState): string | null {
   if (!resistedPills(state).length) return 'Your body answers every medicine you own. Nothing to purge.';
   if (state.spiritStones < purgeCost(state.player.realm)) {
-    return `Needs ${purgeCost(state.player.realm).toLocaleString()} spirit stones of reagents.`;
+    return `Needs ${amount(purgeCost(state.player.realm))} spirit stones of reagents.`;
   }
   return null;
 }

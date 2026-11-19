@@ -17,7 +17,7 @@ export const OPERATOR = {
   companyNumber: '',
   /** The country whose law governs the terms, e.g. "England and Wales". */
   jurisdiction: 'Ontario',
-  lastUpdated: '2026-11-07',
+  lastUpdated: '2026-11-19',
 } as const;
 
 export const isPlaceholder = (value: string) => value.startsWith('TODO');
@@ -82,6 +82,34 @@ export const DATA_WE_STORE = [
     keptFor: 'As long as your account exists, so the pack stays yours. Change or remove the mark and the name in Settings at any time.',
   },
   {
+    what: 'A players’ sect, only if you found or join one: the sect’s name, motto, joining code and realm, its founder’s cultivator name, each member’s cultivator name and realm and when they joined, and what each member gives it: gifts to the hall, pieces handed in for the weekly order, and a place taken on an expedition with the strength the game sent for it',
+    where: 'Supabase. An open sect’s name, motto, founder’s name, realm and size can be seen by players looking for one to join; the members and what they gave only by the sect’s own members.',
+    why: 'So a sect can be found, joined and run together, its expeditions and orders shared out fairly.',
+    basis: 'Necessary to provide a feature you chose to use (contract).',
+    keptFor: 'Until you leave the sect or it is disbanded, or you delete your account.',
+  },
+  {
+    what: 'Heaven’s Calamity, only if you strike it: how many times you struck it each week and the share of it you took, under your cultivator’s name if you are on the Heavenly Ranking and as “A cultivator” if not',
+    where: 'Supabase. The list of strikers can be seen by every signed-in player.',
+    why: 'So everyone fighting the same foe shares one tally, and each striker’s reward can be paid.',
+    basis: 'Necessary to provide a feature you chose to use (contract).',
+    keptFor: 'The weeks it is fought and claimed, or until you delete your account.',
+  },
+  {
+    what: 'Reminders, only if you switch them on: the address your browser gives for sending this device a notification, with its keys, which reminders you chose, and the reminders waiting to be sent (when, and their short text)',
+    where: 'Supabase, which hands each reminder to your browser’s own push service (run by the company that makes your browser) to deliver. The reminder is encrypted for your device on the way.',
+    why: 'So the game can tell you a queue, a seclusion or a breakthrough is ready while it is closed.',
+    basis: 'Your consent, given by switching reminders on. Switch them off in Settings at any time.',
+    keptFor: 'Until you switch reminders off on that device, the push service says the address is gone, or you delete your account.',
+  },
+  {
+    what: 'Receipts for rewards: a short record of each gift, sect goal or sect war reward claimed (its kind, who sent a gift, the week) and which of your cultivators claimed it',
+    where: 'Supabase. Only you can see them, through the game.',
+    why: 'So a reward is never lost when a tab closes and never paid twice, and so the game can show you a history of what you gave and got.',
+    basis: 'Necessary to provide the service (contract).',
+    keptFor: 'Until you delete your account.',
+  },
+  {
     what: 'Sound, music and motion preferences',
     where: 'Your browser only. These never leave your device.',
     why: 'To remember how you like the game to behave.',
@@ -92,7 +120,7 @@ export const DATA_WE_STORE = [
 
 /** Third parties that can see data, and what they do. Keep this list honest and short. */
 export const SUBPROCESSORS = [
-  { name: 'Supabase', role: 'Accounts, cloud saves, the Heavenly Ranking, friends and gifts, and the anonymous play statistics', link: 'https://supabase.com/privacy' },
+  { name: 'Supabase', role: 'Accounts, cloud saves, the Heavenly Ranking, friends and gifts, players’ sects, Heaven’s Calamity, reminders, and the anonymous play statistics', link: 'https://supabase.com/privacy' },
   { name: 'Cloudflare', role: 'Serves the website files', link: 'https://www.cloudflare.com/privacypolicy/' },
   { name: 'Stripe', role: 'Sells the Supporter Pack as the merchant of record (Managed Payments): takes the payment and handles tax and refunds', link: 'https://stripe.com/privacy' },
 ] as const;

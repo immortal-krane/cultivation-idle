@@ -30,7 +30,7 @@
     "itch-push": "npm run itch-check && node scripts/push-itch.mjs",
     "shots": "vitest run scripts/shot-save.test.ts --mode shots && playwright test --config playwright.shots.config.ts && node scripts/make-gif.mjs",
     "postbuild": "node scripts/check-dist.mjs",
-    "build:itch": "tsc -b && vite build --mode itch --outDir dist-itch --emptyOutDir",
+    "build:itch": "vitest run scripts/itch-art.test.ts --mode itchart && tsc -b && vite build --mode itch --outDir dist-itch --emptyOutDir",
     "postbuild:itch": "node scripts/check-itch.mjs && node scripts/pack-itch.mjs",
     "headers": "node scripts/check-live-headers.mjs",
     "auth-check": "node scripts/check-auth-settings.mjs",

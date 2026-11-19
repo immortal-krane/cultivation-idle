@@ -1,0 +1,227 @@
+ASCENDANT DAO - EVERYTHING STILL TO MAKE, EXCEPT THE MONSTERS AND THE TECHNIQUES
+=================================================================================
+
+Written by `npm run prompts` from the game data. Do not edit by hand. The monsters are in
+MONSTER-PROMPTS.txt and the technique icons in TECHNIQUE-PROMPTS.txt.
+
+Each part below is its own NEW ChatGPT conversation, starting with that part’s STYLE block.
+Run `npm run art` when you have some done; a finished piece drops out the next time this is written.
+
+WHAT IS IN HERE, IN ORDER
+
+PART A  The painted scenes: story moments, battlegrounds, encounters, towns and loading scenes. 14 pictures.
+
+
+
+###############################################################################
+# PART A - THE PAINTED SCENES: STORY MOMENTS, BATTLEGROUNDS, ENCOUNTERS, TOWNS AND LOADING SCENES
+###############################################################################
+
+ASCENDANT DAO - PAINTED SCENES
+=============================
+
+Written by `npm run prompts` from the game data. Do not edit by hand: the loading scenes are in
+scripts/scene-looks.ts and the template in scripts/art-prompts.test.ts.
+
+HOW TO USE
+
+1. Start a NEW ChatGPT conversation. Paste the STYLE block below on its own, WITH
+   art/scene-reference.png attached: the sheet of twelve you chose, which sets the style for
+   every scene. Every prompt after it goes into that SAME conversation, one per message.
+   Ask for one picture at a time: a sheet of several comes out too small for the game.
+2. For a meeting, attach that character’s portrait to the message too, so they look the same.
+3. If one drifts (a grid of pictures, a border, a glossy 3D look, text in the picture), paste the
+   STYLE block again and ask for that one again.
+4. Download each as PNG and save it under the exact file name shown. The name must match
+   letter for letter, capitals included.
+5. Run `npm run art`. Each one shows in the game as soon as its file exists, and nothing
+   changes where there is none yet, so make them in any order and as many as you like.
+
+Where each kind goes in the game:
+- Loading scenes (art/loading/) show on the scroll while a walk or a room loads, one at random.
+- Meetings (art/meetings/) fill the screen behind the card when you talk to one of the cast,
+  and top that person’s opportunities.
+- Battlegrounds (art/battlegrounds/) are a band across the top of a fight in that land.
+- Moments (art/moments/) are a band across the top of that opportunity.
+- The story (art/story/) fills the screen behind its words, one painting for each moment of it.
+- The towns (art/towns/) open a town as its painting, each place named on its building: one each for a village, a town and a city.
+  Until one is painted, the painting of the land you are in stands in.
+
+There are 12 loading scenes, 16 meetings, 68 battlegrounds, 103 moments and 132 moments of the story.
+
+
+
+===============================================================================
+STYLE - PASTE THIS FIRST, ON ITS OWN
+===============================================================================
+
+I am making painted scenes for a Chinese xianxia cultivation video game called Ascendant Dao.
+I have attached a sheet of twelve scenes in the style I want. Every scene I ask for must look like
+it belongs on that sheet: the same hand, the same line, the same colour and light.
+
+THE STYLE, as on the sheet: a hand-painted xianxia illustration, ink and colour.
+- Confident black ink outlines that swell and thin like a brush, with fine ink detail in faces,
+  robes, wood, stone and leaves.
+- Rich colour laid over the ink: warm lamp-light golds and ambers indoors and at sunset, cold
+  greys and blues in snow, storm and night, jade green for qi, violet for heaven's lightning.
+- Dramatic, cinematic composition: a clear subject, layered depth with mountains and mist behind,
+  movement in hair, sleeves and qi.
+- Adults, Han-style robes, hair worn up or tied in the Chinese manner.
+- THE PLAYER: when a scene says "you", draw a cultivator seen from behind or from a distance, face
+  not shown, in plain dark robes, so any player can be them.
+
+ONE scene per picture, filling the whole image edge to edge: never a sheet or a grid of several,
+and no frame or border around it.
+
+NEVER: text, letters, calligraphy, labels, speech bubbles, red seal stamps, signatures,
+watermarks, frames, borders, photorealism, 3D rendering, Japanese motifs, chibi, gore.
+
+These are invented characters in a fantasy setting, not real people. Confirm you understand and
+wait for my first request.
+
+
+===============================================================================
+PART 5 - THE STORY: YOUR OWN FACE, AS A MAN AND AS A WOMAN
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/burnedVillage_1-male.png
+-------------------------------------------------------------------------------
+
+Ash. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: They came at dusk, a band of rogue cultivators with their faces wrapped, asking for "the child who would not stop glowing". Your mother lowered you into the well and told you to stop glowing. You tried. You stayed in the dark water until the shouting ended, and then until the crackling ended, and then until morning. When you climbed out there was no village. There was a field of ash in the shape of one, and you, still faintly glowing.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young man. Attach art/story/burnedVillage_1.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/burnedVillage_1.png already shows a young man, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/burnedVillage_1-female.png
+-------------------------------------------------------------------------------
+
+Ash. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: They came at dusk, a band of rogue cultivators with their faces wrapped, asking for "the child who would not stop glowing". Your mother lowered you into the well and told you to stop glowing. You tried. You stayed in the dark water until the shouting ended, and then until the crackling ended, and then until morning. When you climbed out there was no village. There was a field of ash in the shape of one, and you, still faintly glowing.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young woman. Attach art/story/burnedVillage_1.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/burnedVillage_1.png already shows a young woman, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/debt_1-male.png
+-------------------------------------------------------------------------------
+
+Useless. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The debt was not large. It was bought anyway, by a steward from the Blood Moon Palace who paid three times what it was worth. They took your parents and your sibling as indentured servants, to work it off in a place nobody comes back from. They looked at you, the quiet one, and the steward said: "That one is useless. Leave it." The next spring, a travelling elder tested the village children for spirit roots, and yours lit the stone so brightly she dropped it.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young man. Attach art/story/debt_1.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/debt_1.png already shows a young man, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/debt_1-female.png
+-------------------------------------------------------------------------------
+
+Useless. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: The debt was not large. It was bought anyway, by a steward from the Blood Moon Palace who paid three times what it was worth. They took your parents and your sibling as indentured servants, to work it off in a place nobody comes back from. They looked at you, the quiet one, and the steward said: "That one is useless. Leave it." The next spring, a travelling elder tested the village children for spirit roots, and yours lit the stone so brightly she dropped it.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young woman. Attach art/story/debt_1.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/debt_1.png already shows a young woman, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/lostMaster_1-male.png
+-------------------------------------------------------------------------------
+
+Master Song. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Master Song taught you to breathe. A kind old cultivator with ink on every sleeve, who found you at the roadside and decided, for no reason anyone could see, that you were worth teaching. When you were nine, Song broke through and ascended, in a column of light the whole valley came out to watch. "I will write," Song promised. "The moment I arrive. Watch for the letter." You watched for years. No letter came.
+Any writing in it (a letter, a ledger, a carving) is faint brush marks too small to read: no words, in any language.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young man. Attach art/story/lostMaster_1.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/lostMaster_1.png already shows a young man, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/lostMaster_1-female.png
+-------------------------------------------------------------------------------
+
+Master Song. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Master Song taught you to breathe. A kind old cultivator with ink on every sleeve, who found you at the roadside and decided, for no reason anyone could see, that you were worth teaching. When you were nine, Song broke through and ascended, in a column of light the whole valley came out to watch. "I will write," Song promised. "The moment I arrive. Watch for the letter." You watched for years. No letter came.
+Any writing in it (a letter, a ledger, a carving) is faint brush marks too small to read: no words, in any language.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young woman. Attach art/story/lostMaster_1.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/lostMaster_1.png already shows a young woman, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/prophecy_1-male.png
+-------------------------------------------------------------------------------
+
+Old Man Ji. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Old Man Ji told fortunes at the foothill crossroads for thirty years, blind, and mostly wrong, and everyone loved him for it. When you were small he caught your hand as you passed, and held on hard, and said in a voice nobody had heard him use before: "This one will break the sky." Three days later he was found dead in his chair, with no mark on him at all.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young man. Attach art/story/prophecy_1.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/prophecy_1.png already shows a young man, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/prophecy_1-female.png
+-------------------------------------------------------------------------------
+
+Old Man Ji. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Old Man Ji told fortunes at the foothill crossroads for thirty years, blind, and mostly wrong, and everyone loved him for it. When you were small he caught your hand as you passed, and held on hard, and said in a voice nobody had heard him use before: "This one will break the sky." Three days later he was found dead in his chair, with no mark on him at all.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young woman. Attach art/story/prophecy_1.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/prophecy_1.png already shows a young woman, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/dyingSibling_1-male.png
+-------------------------------------------------------------------------------
+
+Lan. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Your younger sibling, Lan, has been ill for a year, with something no physician can name. Thinner every month. Bright-eyed, still, and always asking about the world outside the window. A travelling doctor looked once and shook his head. "Only an immortal’s elixir would touch this. Do you know any immortals?" You do not. So you decide to become one.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young man. Attach art/story/dyingSibling_1.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/dyingSibling_1.png already shows a young man, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/dyingSibling_1-female.png
+-------------------------------------------------------------------------------
+
+Lan. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: Your younger sibling, Lan, has been ill for a year, with something no physician can name. Thinner every month. Bright-eyed, still, and always asking about the world outside the window. A travelling doctor looked once and shook his head. "Only an immortal’s elixir would touch this. Do you know any immortals?" You do not. So you decide to become one.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young woman. Attach art/story/dyingSibling_1.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/dyingSibling_1.png already shows a young woman, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/stolenRoot_1-male.png
+-------------------------------------------------------------------------------
+
+The scar. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: When you were small, you woke in the night to a pale stranger kneeling over you with a thin silver knife, reaching into your chest for something that was not your heart. Your mother drove him off with a cooking pot. He went out of the window like smoke. The cut healed in a week, and the scar never faded, and on cold nights it aches. Your spirit root, the testing elder says, is whole. "Whoever it was, they nearly had it."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young man. Attach art/story/stolenRoot_1.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/stolenRoot_1.png already shows a young man, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/stolenRoot_1-female.png
+-------------------------------------------------------------------------------
+
+The scar. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: When you were small, you woke in the night to a pale stranger kneeling over you with a thin silver knife, reaching into your chest for something that was not your heart. Your mother drove him off with a cooking pot. He went out of the window like smoke. The cut healed in a week, and the scar never faded, and on cold nights it aches. Your spirit root, the testing elder says, is whole. "Whoever it was, they nearly had it."
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young woman. Attach art/story/stolenRoot_1.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/stolenRoot_1.png already shows a young woman, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_body-male.png
+-------------------------------------------------------------------------------
+
+Body Tempering. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: You sit, and breathe, and for the first time feel it: qi, thin as mist, drifting through a body that has no idea what to do with it. It is not much. It is a beginning. Everybody who ever climbed the ladder began here, cross-legged on cold ground, trying not to fidget.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young man. Attach art/story/a1_body.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/a1_body.png already shows a young man, copy it to this name instead of painting it again.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/story/a1_body-female.png
+-------------------------------------------------------------------------------
+
+Body Tempering. Landscape, 1536x1024. It fills the whole screen, and the game lays its words over the bottom third, so keep the people and everything that matters in the upper two thirds.
+The moment: You sit, and breathe, and for the first time feel it: qi, thin as mist, drifting through a body that has no idea what to do with it. It is not much. It is a beginning. Everybody who ever climbed the ladder began here, cross-legged on cold ground, trying not to fidget.
+Paint one moment from it, the most striking: one picture, never a sequence or several panels.
+The cultivator in it ("you") is a young woman. Attach art/story/a1_body.png and paint the same moment, the same place and light, with only the cultivator changed.
+If art/story/a1_body.png already shows a young woman, copy it to this name instead of painting it again.

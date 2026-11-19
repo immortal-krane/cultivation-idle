@@ -15,10 +15,9 @@ async function makeCharacter(page: Page, g: FrameLocator, name: string) {
   await g.getByRole('button', { name: /^(Continue|Begin your journey)$/ }).click();
   await expect(g.getByRole('heading', { name: 'Who Are You?' })).toBeVisible({ timeout: 30_000 });
 
-  // The story's opening first, then the detail question and the creation tour (src/ui/Guidance.tsx).
+  // The story's opening first, then the detail question (src/ui/Guidance.tsx).
   await readStory(page, g);
   await g.getByRole('button', { name: /^Continue with/ }).click();
-  await g.getByRole('button', { name: 'Skip the tour' }).click();
   await fillCreation(g, name);
   await expect(g.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
   // The origin's opening comes up over the game the moment it begins.

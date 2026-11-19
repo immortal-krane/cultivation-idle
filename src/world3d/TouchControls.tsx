@@ -3,15 +3,6 @@ import type { Held } from './controller';
 import { STICK, stickToHeld } from './touch';
 import type { Walker } from './walker';
 
-/** Whether the screen is worked with a finger rather than a mouse (M19.8). */
-export function isCoarsePointer(): boolean {
-  try {
-    return window.matchMedia('(pointer: coarse)').matches;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * The thumbstick on its own: a push sets which way to walk, a release stops. The walk passes it the
  * walker; the abode's rooms and a town's buildings (RoomMode.tsx, InteriorMode.tsx) their `held`.

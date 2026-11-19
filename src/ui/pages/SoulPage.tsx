@@ -273,7 +273,7 @@ function SensePanel() {
       ) : (
         <div className="row">
           <button className="small" onClick={() => game.temperSense()}>
-            Temper the sense ({cost.toLocaleString()} stones)
+            Temper the sense ({fmtInt(cost)} stones)
           </button>
         </div>
       )}

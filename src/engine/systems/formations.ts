@@ -33,7 +33,15 @@ export function installedFormations(state: GameState): FormationDef[] {
 }
 
 export function upkeepPerHour(state: GameState): number {
-  return installedFormations(state).reduce((sum, f) => sum + f.upkeepPerHour, 0);
+  // Asked every tick (tickFormations), so no lists are built; a disc's grade leaves its upkeep alone.
+  const count = formationSlotCount(state);
+  let sum = 0;
+  for (let i = 0; i < count; i++) {
+    const id = state.formations.slots[i];
+    const def = id ? FORMATIONS[ITEMS[id]?.formation ?? ''] : undefined;
+    if (def) sum += def.upkeepPerHour;
+  }
+  return sum;
 }
 
 export function formationModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {

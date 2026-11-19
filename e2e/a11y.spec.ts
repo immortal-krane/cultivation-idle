@@ -36,7 +36,8 @@ async function createCharacter(page: Page) {
   await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
 
   // Before anything else on the creation screen: the story's opening scene, the first thing anybody
-  // sees, so audited and not trusted. Then how much to show, and a walk through the five choices.
+  // sees, so audited and not trusted. Then how much to show, and the creation screen itself (its
+  // tour was taken out, 2026-11-19: the four steps name themselves).
   await expect(page.locator('.story-stage')).toBeVisible();
   await audit(page, 'opening story scene');
   await readStory(page);
@@ -44,12 +45,7 @@ async function createCharacter(page: Page) {
   await expect(picker).toBeVisible();
   await audit(page, 'detail question');
   await picker.click();
-  await expect(page.getByText('Before your first breath')).toBeVisible();
-  await audit(page, 'creation tour');
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(page.locator('.spotlight-ring')).toBeVisible();
-  await audit(page, 'creation tour, pointing at the spirit root');
-  await page.getByRole('button', { name: 'Skip the tour' }).click();
+  await expect(page.locator('.spotlight')).toHaveCount(0);
   await audit(page, 'character creation');
 
   await fillCreation(page);

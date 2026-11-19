@@ -9,7 +9,8 @@ import type { Npc } from './people';
 import type { Resident } from './residents';
 import { RoomScene, type RoomColours } from './RoomMode';
 import { useRoomKeys } from './roomKeys';
-import { isCoarsePointer, RoomTouch } from './TouchControls';
+import { RoomTouch } from './TouchControls';
+import { isCoarsePointer } from './pointer';
 import './walk.css';
 
 /**

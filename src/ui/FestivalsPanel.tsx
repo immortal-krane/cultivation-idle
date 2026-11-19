@@ -3,7 +3,7 @@ import { RACE_STROKES, RIDDLES_PER_DAY, type FestivalDef, type RiddleDef } from 
 import { currentRiddle, festivalNow, festivalRealmFor, riddlesToday, riteBlocker, upcomingFestivals, type FestivalTime } from '../engine/systems/festivals';
 import { useSettings } from '../platform/settings';
 import { RealClock } from './components';
-import { describeModifier } from './format';
+import { describeModifier, fmtInt } from './format';
 import { useGame } from './useGame';
 
 /**
@@ -193,7 +193,7 @@ function BoatRace() {
   const finish = (strokes: number) => {
     const r = game.rowBoatRace(strokes);
     setPhase('done');
-    if (r) setResult(`Your boat comes in ${['first', 'second', 'third', 'last'][r.place - 1]}. The purse: ${r.purse.toLocaleString()} spirit stones.`);
+    if (r) setResult(`Your boat comes in ${['first', 'second', 'third', 'last'][r.place - 1]}. The purse: ${fmtInt(r.purse)} spirit stones.`);
   };
 
   // The mark sweeps once a beat; each beat is a stroke, pulled or missed.

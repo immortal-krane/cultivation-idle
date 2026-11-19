@@ -33,11 +33,10 @@ test('a new life is offered the bow', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Steps' })).toBeVisible({ timeout: 30_000 });
   for (let i = 0; i < 12; i++) {
     if (await page.locator('.story-stage').isVisible().catch(() => false)) await readStory(page);
+    // The detail question is the last thing before the four steps (there is no creation tour now).
     const picker = page.getByRole('button', { name: /^Continue with/ });
-    if (await picker.isVisible().catch(() => false)) await picker.click();
-    const skip = page.getByRole('button', { name: 'Skip the tour' });
-    if (await skip.isVisible().catch(() => false)) {
-      await skip.click();
+    if (await picker.isVisible().catch(() => false)) {
+      await picker.click();
       break;
     }
     await page.waitForTimeout(300);

@@ -28,7 +28,6 @@ import { DetailChoice } from '../Guidance';
 import { StoryScene } from '../StoryWindow';
 import { STORY_BEAT_BY_ID } from '../../data/story';
 import { sceneArt, storyArt } from '../art/gameArt';
-import { Spotlight, type SpotlightStep } from '../Spotlight';
 import { useSettings } from '../../platform/settings';
 import { introSeen } from '../../engine/systems/tutorial';
 import './creation.css';
@@ -72,7 +71,7 @@ interface Draft {
 const EMPTY: Draft = { step: 'identity', name: '', gender: null, race: 'human', manual: null, path: null };
 
 /** A draft read back from the device, each field kept only if this build still knows it. */
-export function readDraft(v: unknown): Draft {
+function readDraft(v: unknown): Draft {
   const d = (v ?? {}) as Partial<Record<keyof Draft, unknown>>;
   return {
     step: STEPS.some((x) => x.id === d.step) ? (d.step as Step) : EMPTY.step,
@@ -410,58 +409,23 @@ function ReviewStep({ fate, draft, missing, goTo }: { fate: Fate; draft: Draft; 
 }
 
 /**
- * The walk through character creation.
+ * What comes before the four steps: the story's opening painting (the owner, 2026-10-27), then how
+ * much of the game's detail to show, because it changes what this very screen looks like.
  *
- * The first screen of the game is also its most consequential, and it used to be handed over with no
- * explanation at all. It is four steps now (roadmap stage 39); this shows the steps, then the first
- * step's choices, race among them (the review found the tour skipped it), and each later step
- * explains itself.
+ * There used to be a five-step tour of the creation screen here as well. The four steps name
+ * themselves and the last look says what is still to choose, and a new player met seven windows
+ * before their first press (an audit, 2026-11-19), so it was taken out.
  *
- * Asked first: how much of the game's detail to show, because it changes what this very screen
- * looks like. Skipped entirely in a second life (they have done this before) and when guidance is
- * switched off.
+ * Skipped entirely in a second life (they have done this before).
  */
 function CreationGuide({ reborn }: { reborn: boolean }) {
   const game = useGame();
   const { detailChosen } = useSettings();
   const [asked, setAsked] = useState(detailChosen);
-  if (reborn || introSeen(game.state, 'creation')) return null;
-  // The story's opening painting before anything else (the owner, 2026-10-27), then how much to show.
+  if (reborn) return null;
   if (!introSeen(game.state, 'prologue')) {
     return <StoryScene beat={STORY_BEAT_BY_ID.p0} state={game.state} art={storyArt('p0') ?? sceneArt('cultivation')} onDone={() => game.dismissIntro('prologue')} />;
   }
   if (!asked) return <DetailChoice onChosen={() => setAsked(true)} />;
-  return <Spotlight steps={CREATION_TOUR} onDone={() => game.dismissIntro('creation')} doneLabel="Got it" />;
+  return null;
 }
-
-const CREATION_TOUR: SpotlightStep[] = [
-  {
-    title: 'Before your first breath',
-    body: 'Four steps make a cultivator: who you are, what heaven gave you, the path you walk, and a last look before you begin. Go back to any of them and nothing is lost, even if the page reloads. Only the martial path is kept for the whole of this life.',
-  },
-  {
-    target: ['[data-tour="steps"]'],
-    scroll: true,
-    title: 'Four steps',
-    body: 'Move between them here, or with Back and Next at the bottom.',
-  },
-  {
-    target: ['[data-tour="gender"]'],
-    scroll: true,
-    advance: 'click',
-    title: 'Who are you?',
-    body: 'Your cultivator. This decides how the world speaks of you, and who you might one day walk the Dao beside.',
-  },
-  {
-    target: ['[data-tour="name"]'],
-    scroll: true,
-    title: 'And your name',
-    body: 'Type a name. Both can be changed later from the Character page.',
-  },
-  {
-    target: ['[data-tour="race"]'],
-    scroll: true,
-    title: 'What you were born as',
-    body: 'Each race has a strength and a price. This life keeps it, and you choose again at every rebirth. Then Next shows what heaven gave you, your manual and martial path, and a last look before you begin.',
-  },
-];

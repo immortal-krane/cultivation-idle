@@ -485,7 +485,7 @@ const ORIGIN_BEATS: StoryBeat[] = [
 
 const ACT_ONE: StoryBeat[] = [
   {
-    id: 'a1_body', act: 1, mark: 'scene', title: 'Body Tempering', when: { kind: 'start' }, after: ['p0'],
+    id: 'a1_body', act: 1, mark: 'scene', title: 'Body Tempering', when: { kind: 'cycles', min: 1 }, after: ['p0'],
     lines: [
       tell('You sit, and breathe, and for the first time feel it: qi, thin as mist, drifting through a body that has no idea what to do with it.'),
       tell('It is not much. It is a beginning. Everybody who ever climbed the ladder began here, cross-legged on cold ground, trying not to fidget.'),

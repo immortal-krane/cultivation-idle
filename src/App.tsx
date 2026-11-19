@@ -522,8 +522,9 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           scroll it with the arrow keys. A page whose content is all locked has no other focusable
           child, and then -1 leaves the region unreachable entirely. */}
       <main className="main" id="main" tabIndex={0} ref={mainRef}>
-        {/* The day's fortune sticks, on the first visit of each day (ui/DailyFortune.tsx). */}
-        <DailyFortune />
+        {/* The day's fortune sticks, on the first visit of each day (ui/DailyFortune.tsx): on the two
+            pages a day begins on, not above every page down to Settings and the Policies. */}
+        {(page.id === 'overview' || page.id === 'cultivation') && <DailyFortune />}
         {/* Only on ascendant-dao.pages.dev: the game's own address is ascendantdao.com now. */}
         <MovedNotice />
         {/* The save could not be written to this device: said until it can (ui/SaveWarning.tsx). */}

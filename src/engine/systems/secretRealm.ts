@@ -45,6 +45,7 @@ import { effectiveLuck, luckyRoll } from './luck';
 import { luckCheckOdds } from './opportunities';
 import { fightOdds, monsterDuelStats, simulateFight } from './quickFight';
 import { changeRelation, duelOdds, livingRivals, duelRival, floorFighter, playerDuelStats, playerProgress, rivalCultivation, statsAtProgress } from './rivals';
+import { amount } from '../numText';
 
 // Secret realms & inheritance trials. See docs/SPEC.md (M5) §1–2.
 
@@ -456,7 +457,7 @@ function finishRun(g: GameContext, run: SecretRealmRun, reason: string, kind: 's
   earnStones(s, run.securedStones, 'Secret realms');
   s.player.hp = Math.max(1, Math.min(maxHp(g), run.hp));
   const haul = Object.entries(run.secured).map(([id, qty]) => `${qty}× ${ITEMS[id].name}`);
-  g.log(`${reason} Haul: ${run.securedStones.toLocaleString()} spirit stones${haul.length ? `, ${haul.join(', ')}` : ''}.`, kind);
+  g.log(`${reason} Haul: ${amount(run.securedStones)} spirit stones${haul.length ? `, ${haul.join(', ')}` : ''}.`, kind);
   s.secretRealms.run = null;
 }
 

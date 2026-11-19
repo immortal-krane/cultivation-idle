@@ -20,7 +20,8 @@ import { AUTO_HEAL_DESPERATE, beastLore, elementMultiplier, hitChance, monsterCo
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ConfirmButton, ElementTag, PageHeader, PageTabs, SteadySelect } from '../components';
-import { eventsWaiting, WorldEventsPanel } from './WorldEventsPage';
+import { WorldEventsPanel } from './WorldEventsPage';
+import { eventsWaiting } from './eventsWaiting';
 import { currentRealm } from '../../engine/systems/secretRealm';
 import { describeModifier, duration, fmt, fmtInt, pct, fmtBar } from '../format';
 import { useGame } from '../useGame';

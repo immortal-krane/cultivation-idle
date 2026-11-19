@@ -18,6 +18,7 @@ import { partnerAssaultAttack } from './companions';
 import { monsterDuelStats, simulateFight } from './quickFight';
 import { playerDuelStats } from './rivals';
 import { localDateKey } from './time';
+import { amount } from '../numText';
 
 // World bosses. See docs/SPEC.md (M5) §3.
 
@@ -114,7 +115,7 @@ export function assaultWorldBoss(g: GameContext, now: number): WorldBossAssault 
   addStat(s, 'worldBossAssaults');
   feedDaos(g, ['destruction'], 100 * (1 + s.player.realm));
   addStat(s, 'worldBossDamage', r.damageDealt);
-  g.log(`You strike the ${def.name} for ${Math.round(r.damageDealt).toLocaleString()} damage${r.died ? ' before it smashes you aside' : ''}.`, r.died ? 'warning' : 'info');
+  g.log(`You strike the ${def.name} for ${amount(Math.round(r.damageDealt))} damage${r.died ? ' before it smashes you aside' : ''}.`, r.died ? 'warning' : 'info');
   if (wb.hp <= 0) slay(g, now);
   return { damage: r.damageDealt, seconds: r.seconds, died: r.died, slain: wb.slainAt !== null };
 }
@@ -133,7 +134,7 @@ export function claimWorldBoss(g: GameContext): string[] | null {
   const gained: string[] = [];
   const stones = Math.round(def.stones * tier.stoneMult);
   earnStones(s, stones, 'World bosses');
-  gained.push(`💠 ${stones.toLocaleString()} spirit stones`);
+  gained.push(`💠 ${amount(stones)} spirit stones`);
   const tables = tier.id === 'gold' ? [def.silver, def.gold] : tier.id === 'silver' ? [def.silver] : [];
   for (const table of tables) {
     const pick = weightedPick(s.rng, table, (e) => e.weight);

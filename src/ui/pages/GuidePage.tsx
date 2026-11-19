@@ -25,11 +25,16 @@ export function GuidePage({ open, asked }: { open?: string; asked?: number }) {
   // second request on an open Guide scrolled within the old tab and never switched: the tab is
   // chosen first, and `asked` makes the same request again count as a new one.
   const pending = useRef<string | null>(open ?? null);
-  useLayoutEffect(() => {
-    if (!open) return;
-    pending.current = open;
-    const want = GUIDE_PAGE_OF[open];
+  // A new request switches the tab in the same render, not in an effect after it (React's way of
+  // following a prop: https://react.dev/learn/you-might-not-need-an-effect).
+  const [request, setRequest] = useState({ open, asked });
+  if (request.open !== open || request.asked !== asked) {
+    setRequest({ open, asked });
+    const want = open ? GUIDE_PAGE_OF[open] : undefined;
     if (want) setPath(want);
+  }
+  useLayoutEffect(() => {
+    if (open) pending.current = open;
   }, [open, asked]);
   useEffect(() => {
     const key = pending.current;

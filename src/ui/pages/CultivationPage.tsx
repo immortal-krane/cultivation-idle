@@ -8,7 +8,7 @@ import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../dat
 import { ITEM_LIST, ITEMS } from '../../data/items';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
 import { sourcesOf } from '../../data/techniqueSources';
-import { REALMS, realmTitle } from '../../data/realms';
+import { DAO_ANCESTOR, REALMS, realmTitle } from '../../data/realms';
 import { toxicityThreshold } from '../../engine/stats';
 import {
   acupointCost,
@@ -830,10 +830,14 @@ function BreakthroughRecordPanel() {
 function AscensionPanel() {
   const game = useGame();
   const p = game.state.player;
+  // The prologue's ladder has eighteen rungs and nobody has seen the top (data/story.ts, p0): the realms
+  // past Dao Ancestor stay unnamed until a life of yours has stood at its foot (an audit, 2026-11-19).
+  const shownTo = Math.max(DAO_ANCESTOR, p.realm + 1, game.state.legacy.highestRealm + 1);
+  const unseen = REALMS.length - 1 - shownTo;
   return (
     <section className="panel col">
       <h3>Path of Ascension</h3>
-      {REALMS.map((r) => {
+      {REALMS.filter((r) => r.index <= shownTo).map((r) => {
         const status = r.index < p.realm ? 'done' : r.index === p.realm ? 'current' : 'future';
         return (
           <div key={r.id} className={`spread ${status === 'future' ? 'realm-future' : ''} ${r.index > p.realm + 1 ? 'detail-2' : ''}`}>
@@ -848,6 +852,7 @@ function AscensionPanel() {
           </div>
         );
       })}
+      {unseen > 0 && <span className="faint text-xs detail-2">· And above that? Nobody has come back to say.</span>}
     </section>
   );
 }

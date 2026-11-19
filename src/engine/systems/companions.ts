@@ -49,6 +49,7 @@ import { itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckyRoll } from './luck';
 import { changeRelation, cultivationAt, npcProgress, rivalGone, rivalProgress, rivalStats, statsAtProgress, type DuelStats } from './rivals';
 import { localDateKey } from './time';
+import { amount } from '../numText';
 
 // Dao companions. See docs/SPEC.md ("Dao Companions").
 
@@ -298,7 +299,7 @@ export function vowRequirements(state: GameState, id: string): { label: string; 
     { label: 'No current Dao companion', met: !state.companions.partner },
     { label: 'No broken vow between you', met: !state.companions.exes.includes(id) },
     { label: `Within ${VOW_REALM_GAP} realm of each other`, met: Math.abs(cult.realm - state.player.realm) <= VOW_REALM_GAP },
-    { label: `💠 ${vowCost(state).toLocaleString()} spirit stones for the ceremony`, met: state.spiritStones >= vowCost(state) },
+    { label: `💠 ${amount(vowCost(state))} spirit stones for the ceremony`, met: state.spiritStones >= vowCost(state) },
   ];
   if (def.alignment === 'righteous') reqs.push({ label: `Karma above −${VOW_KARMA_CLASH} (${def.name} walks the righteous path)`, met: karma > -VOW_KARMA_CLASH });
   if (def.alignment === 'demonic') reqs.push({ label: `Karma below ${VOW_KARMA_CLASH} (${def.name} walks the demonic path)`, met: karma < VOW_KARMA_CLASH });

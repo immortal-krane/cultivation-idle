@@ -24,6 +24,7 @@ import { effectiveLuck } from './luck';
 import { changeRelation, duelRival, npcProgress, rivalGone, playerDuelStats, rivalStats, simulateDuel, statsAtProgress, type DuelStats } from './rivals';
 import { addContribution, currentSect, treasuryEntries } from './sect';
 import { localDateKey } from './time';
+import { amount } from '../numText';
 
 // Sect wars. See docs/SPEC.md (M5) §4.
 
@@ -127,7 +128,7 @@ export function tickSectWar(g: GameContext, now: number): void {
     const prizes = treasuryEntries(sect).filter((e) => e.rank <= s.sect.rank);
     const prize = prizes[randInt(s.rng, 0, prizes.length - 1)];
     addItem(s, prize.itemId, prize.qty ?? 1);
-    g.log(`The week’s war is over. For ${s.sectWar.weekMerit} merit the sect awards ${stones.toLocaleString()} spirit stones and ${ITEMS[prize.itemId].name}.`, 'loot');
+    g.log(`The week’s war is over. For ${s.sectWar.weekMerit} merit the sect awards ${amount(stones)} spirit stones and ${ITEMS[prize.itemId].name}.`, 'loot');
   }
   s.sectWar = { ...s.sectWar, week, weekMerit: 0, bestRealm: -1 };
 }

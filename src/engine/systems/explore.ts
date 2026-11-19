@@ -8,6 +8,7 @@ import { gainInsight } from './dao';
 import { addItem } from './inventory';
 import { currentRegionId, isTravelling } from './place';
 import { canPerform, completeAction } from './skills';
+import { amount } from '../numText';
 
 /**
  * What you find walking a region yourself (docs/SPEC.md (M19), M19.5; the finds are in
@@ -117,7 +118,7 @@ export function claimSecret(g: GameContext, id: string): boolean {
   earnStones(s, def.spiritStones, 'Exploring');
   for (const it of def.items) addItem(s, it.itemId, it.qty);
   addStat(s, 'secretsFound');
-  g.log(`🔍 ${def.name}: ${def.spiritStones.toLocaleString()} spirit stones, ${def.items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`).join(', ')}.`, 'loot');
+  g.log(`🔍 ${def.name}: ${amount(def.spiritStones)} spirit stones, ${def.items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`).join(', ')}.`, 'loot');
   g.invalidate();
   return true;
 }

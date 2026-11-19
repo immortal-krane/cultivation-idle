@@ -33,7 +33,7 @@ import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
 import { Portrait } from '../art/Portrait';
 import { Bar, ConfirmButton, Modal, PageHeader, SteadySelect } from '../components';
-import { fmt, pct } from '../format';
+import { fmt, pct, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { useSettings } from '../../platform/settings';
 import { DuelPlaybackChoice, DuelReplay, DuelRules, type DuelShow } from '../DuelReplay';
@@ -397,7 +397,7 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
               {rival && theirs && <DuelMatchup me={me} them={theirs} odds={duelOdds(game, rival.id, 80)} />}
               {rival && (stake === 'stones' || duelCooldown(s, rival.id) > 0) && (
                 <span className="faint text-xs">
-                  {stake === 'stones' && `Purse ${Math.floor(rivalPurse(s, rival.id)).toLocaleString()}, wager ${Math.floor(wagerAgainst(s, rival.id)).toLocaleString()}`}
+                  {stake === 'stones' && `Purse ${fmtInt(Math.floor(rivalPurse(s, rival.id)))}, wager ${fmtInt(Math.floor(wagerAgainst(s, rival.id)))}`}
                   {stake === 'stones' && duelCooldown(s, rival.id) > 0 && ' · '}
                   {duelCooldown(s, rival.id) > 0 && `Ready in ${duelCooldown(s, rival.id)} days`}
                 </span>

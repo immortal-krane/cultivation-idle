@@ -122,7 +122,7 @@ export function sectModifierSource(state: GameState): { source: string; modifier
 export function promotionRequirements(state: GameState): { label: string; met: boolean }[] | null {
   const next = SECT_RANKS[state.sect.rank + 1];
   if (!state.sect.id || !next) return null;
-  const reqs = [{ label: `${next.contribution.toLocaleString()} total contribution`, met: state.sect.totalContribution >= next.contribution }];
+  const reqs = [{ label: `${amount(next.contribution)} total contribution`, met: state.sect.totalContribution >= next.contribution }];
   if (next.realm > 0) reqs.push({ label: `Realm: ${realmTitle(next.realm)}`, met: state.player.realm >= next.realm });
   return reqs;
 }
@@ -148,7 +148,7 @@ export function rankTrialBlocker(state: GameState): string | null {
   if (state.player.realm < next.realm) return `The rank asks for ${realmTitle(next.realm)}.`;
   if (state.sect.totalContribution >= next.contribution) return 'Your contribution already earns it: ask for it.';
   const need = Math.ceil(next.contribution * RANK_TRIAL_SHARE);
-  if (state.sect.totalContribution < need) return `A trial asks for half the rank's contribution: ${need.toLocaleString()}.`;
+  if (state.sect.totalContribution < need) return `A trial asks for half the rank's contribution: ${amount(need)}.`;
   if (state.sect.trialDay === dayOf(state)) return 'You stood a trial today. Tomorrow.';
   return null;
 }
@@ -216,7 +216,7 @@ export function tickSect(g: GameContext): void {
     const stones = stipendAmount(s) * months;
     earnStones(s, stones, 'Sect');
     s.sect.stipendMonth = month;
-    g.log(`The sect pays your stipend: ${stones.toLocaleString()} spirit stones.`, 'loot');
+    g.log(`The sect pays your stipend: ${amount(stones)} spirit stones.`, 'loot');
   }
   // A perilous mission not done in time is failed.
   for (const m of s.sect.missions) {
@@ -248,7 +248,7 @@ function failPerilous(g: GameContext, m: MissionState, why: string): void {
   s.buffs.push({ id: 'perilFailed', name: 'Wounded on a perilous mission', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -20 }, { key: 'maxHpPct', value: -15 }], remainingSec: PERIL_INJURY_SEC });
   s.sect.missions = s.sect.missions.filter((x) => x.uid !== m.uid);
   if (!s.sect.nextPostAt) s.sect.nextPostAt = s.lastUpdate + MISSION_REPOST_MS;
-  g.log(`☠️ The perilous mission is failed. ${why} You lose ${lost.toLocaleString()} contribution and come back hurt.`, 'danger');
+  g.log(`☠️ The perilous mission is failed. ${why} You lose ${amount(lost)} contribution and come back hurt.`, 'danger');
   g.invalidate();
 }
 
@@ -413,7 +413,7 @@ export function claimMission(g: GameContext, uid: number): boolean {
   addKarma(g, sect.missionKarma);
   addStat(s, 'sectMissions');
   s.sect.missions = s.sect.missions.map((x) => (x.uid === uid ? generateMission(g) : x));
-  g.log(`Mission complete: +${amount(m.contribution)} contribution, +${m.stones.toLocaleString()} spirit stones.`, 'success');
+  g.log(`Mission complete: +${amount(m.contribution)} contribution, +${amount(m.stones)} spirit stones.`, 'success');
   return true;
 }
 

@@ -27,6 +27,7 @@ import { veinAssaultRequired } from '../../data/veins';
 import { chance, randInt, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState, type SectRelation, spendStones } from '../state';
 import { sectLog } from './sectChronicle';
+import { amount } from '../numText';
 
 /**
  * Your sect and the six old sects (data/diplomacy.ts): how each regards you, the alliances you
@@ -111,7 +112,7 @@ export function giftBlocker(state: GameState, sectId: string): string | null {
   const r = relationOf(state, sectId);
   if (r.pact === 'war') return 'They would send it back.';
   if (r.giftDay === today(state)) return 'A gift has gone to them today.';
-  if (state.spiritStones < giftPrice(state)) return `A gift worth sending costs ${giftPrice(state).toLocaleString()} spirit stones.`;
+  if (state.spiritStones < giftPrice(state)) return `A gift worth sending costs ${amount(giftPrice(state))} spirit stones.`;
   return null;
 }
 
@@ -227,7 +228,7 @@ export function strikeAt(ctx: GameContext, sectId: string, might: number): { won
   if (prize) s.ownSect.pending.items[prize] = (s.ownSect.pending.items[prize] ?? 0) + 1;
   const stones = Math.round(raidPower(s.ownSect.reputation) * 10);
   s.ownSect.pending.stones += stones;
-  let text = `You strike at the ${sect.name} and carry off ${stones.toLocaleString()} spirit stones${prize ? ` and ${ITEMS[prize]?.name ?? prize}` : ''}.`;
+  let text = `You strike at the ${sect.name} and carry off ${amount(stones)} spirit stones${prize ? ` and ${ITEMS[prize]?.name ?? prize}` : ''}.`;
   if (r.wins >= WINS_FOR_PEACE) {
     r.pact = null;
     addStat(s, 'warsWon');
@@ -254,7 +255,7 @@ export function peacePrice(state: GameState): number {
 
 export function peaceBlocker(state: GameState, sectId: string): string | null {
   if (relationOf(state, sectId).pact !== 'war') return 'You are not at war with them.';
-  if (state.spiritStones < peacePrice(state)) return `Peace costs ${peacePrice(state).toLocaleString()} spirit stones in reparations.`;
+  if (state.spiritStones < peacePrice(state)) return `Peace costs ${amount(peacePrice(state))} spirit stones in reparations.`;
   return null;
 }
 

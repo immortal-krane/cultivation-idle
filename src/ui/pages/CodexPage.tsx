@@ -418,7 +418,7 @@ function OtherRoad({ beatId, onDone }: { beatId: string; onDone: () => void }) {
       beat={beat}
       state={s}
       chosen={chosen[beat.id]}
-      art={storyArt(beat.id) ?? sceneArt('cultivation')}
+      art={storyArt(beat.id, s.player.gender) ?? sceneArt('cultivation')}
       onChoose={(id) => setChosen((c) => ({ ...c, [beat.id]: id }))}
       onDone={() => (step + 1 < beats.length ? setStep(step + 1) : onDone())}
     />

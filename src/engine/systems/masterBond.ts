@@ -29,6 +29,7 @@ import { currentMaster } from './lineage';
 import { effectiveLuck } from './luck';
 import { currentRegionId, regionName } from './place';
 import { duelOddsAgainst, playerDuelStats, simulateDuel, statsAtProgress, type DuelStats } from './rivals';
+import { amount } from '../numText';
 
 // Sparring, tasks and the trial with your master (data/lineage.ts). S3chultzz asked for things to do
 // together that make the bond matter; the owner chose these two, and the trial they lead to.
@@ -71,7 +72,7 @@ export function spar(ctx: GameContext): { won: boolean; text: string } | null {
     const gave = giveInsight(ctx, insight);
     const taken = Math.round(gave.taken);
     text = taken > 0
-      ? `${m.name} puts you on the ground and shows you why. +${taken.toLocaleString()} insight to ${gave.where}.`
+      ? `${m.name} puts you on the ground and shows you why. +${amount(taken)} insight to ${gave.where}.`
       : `${m.name} puts you on the ground and shows you why, but every Dao you hold is full at its bottleneck: break through on the Dao page.`;
   }
   ctx.log(`🥋 ${text}`, r.won ? 'success' : 'info');

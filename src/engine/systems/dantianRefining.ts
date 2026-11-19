@@ -14,6 +14,7 @@ import { nextFloat } from '../rng';
 import { addStat, type GameContext, type GameState, spendStones } from '../state';
 import { haveForCost, payCost } from './inventory';
 import { effectiveLuck } from './luck';
+import { amount } from '../numText';
 
 // Refining the dantian (data/dantianRefining.ts): a Foundation or a Golden Core raised one grade at
 // a time, by hours of refining in the meditation slot and then a trial that can fail.
@@ -135,7 +136,7 @@ export function refineTrial(g: GameContext): RefineTrial | null {
   if (!reason) {
     const short = cost.find((x) => x.have < x.qty);
     if (short) reason = `Needs ${short.qty} ${ITEMS[short.itemId]?.name ?? short.itemId} (you have ${short.have}).`;
-    else if (s.spiritStones < stones) reason = `Needs 💠 ${stones.toLocaleString()} spirit stones.`;
+    else if (s.spiritStones < stones) reason = `Needs 💠 ${amount(stones)} spirit stones.`;
   }
   return { chance, parts, cost, stones, ready: reason === null, reason };
 }

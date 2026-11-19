@@ -61,6 +61,7 @@ import { roadsBetween } from './map';
 import { playerDuelStats, playerProgress, rivalStatsAt, simulateDuel, type DuelStats } from './rivals';
 import { enemySect } from './sectWar';
 import { localDateKey } from './time';
+import { amount } from '../numText';
 
 // The family, the clan, its trading house and the towns it takes (data/clan.ts).
 
@@ -359,7 +360,7 @@ export function foundBlocker(state: GameState, townId: string): string | null {
   if (state.clan.founded) return 'Your clan stands already.';
   if (!state.clan.children.length) return 'A clan begins with a child of your blood.';
   if (!SETTLEMENTS.some((t) => t.id === townId)) return 'Choose a town for its seat.';
-  if (state.spiritStones < foundCost(state)) return `A seat costs ${foundCost(state).toLocaleString()} spirit stones.`;
+  if (state.spiritStones < foundCost(state)) return `A seat costs ${amount(foundCost(state))} spirit stones.`;
   return null;
 }
 
@@ -428,7 +429,7 @@ export function caravanBlocker(state: GameState, townId: string, size: CaravanSi
   if (state.clan.caravans.length >= caravanSlots(state)) return 'Every caravan the house runs is on the road.';
   if (townId === state.clan.seat) return 'That is home.';
   if (!SETTLEMENTS.some((t) => t.id === townId) || !Number.isFinite(roadsTo(state, townId))) return 'No road goes there.';
-  if (state.spiritStones < caravanStake(state, size)) return `It carries ${caravanStake(state, size).toLocaleString()} spirit stones of goods.`;
+  if (state.spiritStones < caravanStake(state, size)) return `It carries ${amount(caravanStake(state, size))} spirit stones of goods.`;
   if (escortUid !== null) {
     const c = state.clan.children.find((x) => x.uid === escortUid);
     if (!c || !isGrown(state, c)) return 'Only a grown child can ride as escort.';
@@ -466,11 +467,11 @@ function caravanHome(ctx: GameContext, cv: CaravanState): void {
   let text: string;
   if (chance(s.rng, terms.bandits)) {
     back = Math.round(cv.stake * (1 - BANDIT_TAKE));
-    text = `🐫 Bandits caught the caravan on the road to ${town.name}${escort ? `, and ${escort.name} saved what could be saved` : ''}. It comes home with ${back.toLocaleString()} spirit stones.`;
+    text = `🐫 Bandits caught the caravan on the road to ${town.name}${escort ? `, and ${escort.name} saved what could be saved` : ''}. It comes home with ${amount(back)} spirit stones.`;
   } else {
     s.clan.caravansHome++;
     addStat(s, 'caravansHome');
-    text = `🐫 The caravan is home from ${town.name}, its goods sold: ${back.toLocaleString()} spirit stones.`;
+    text = `🐫 The caravan is home from ${town.name}, its goods sold: ${amount(back)} spirit stones.`;
   }
   earnStones(s, back, 'Clan');
   if (escort) escort.duty = 'cultivate';
@@ -497,7 +498,7 @@ export function townDealBlocker(state: GameState, townId: string, deal: 'buy' | 
   if (deal === 'rent' && (state.clan.leases ?? []).some((l) => l.id === townId)) return 'You rent it already.';
   if (state.player.realm < (REGION_MAP_BY_ID[townOf(townId).regionId]?.realmReq ?? 0)) return 'Nobody there will deal with one of your realm.';
   const price = deal === 'buy' ? townBuyPrice(state, townId) : townRentPrice(state, townId);
-  if (state.spiritStones < price) return `Needs ${price.toLocaleString()} spirit stones.`;
+  if (state.spiritStones < price) return `Needs ${amount(price)} spirit stones.`;
   return null;
 }
 

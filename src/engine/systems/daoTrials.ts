@@ -27,6 +27,7 @@ export function daoTrialPassed(state: GameState, id: DaoTrialId): boolean {
 /** Why this trial cannot be begun now, or null. */
 export function daoTrialBlocker(g: GameContext, id: DaoTrialId): string | null {
   const s = g.state;
+  if (!DAO_TRIAL_BY_ID[id]) return 'No such trial.';
   if (s.player.realm < DAO_TRIAL_REALM) return `The Dao trials open at ${realmTitle(DAO_TRIAL_REALM)}.`;
   if (daoTrialPassed(s, id)) return 'Passed.';
   if (s.combat?.trial) return 'You are in a trial already.';
@@ -74,9 +75,11 @@ export function judgeDaoTrial(g: GameContext, m: MonsterDef): void {
   const t = s.combat?.trial;
   if (!t) return;
   const def = DAO_TRIAL_BY_ID[t.id];
-  const broken = ruleKept(s);
-  if (broken) {
-    g.log(`${def.name} is not passed. ${broken} Try again when you are ready.`, 'warning');
+  // A trial this version does not know (renamed or gone since the save began it) just ends: it must
+  // never stop the kill from settling.
+  const broken = def ? ruleKept(s) : 'That trial is no longer held.';
+  if (broken || !def) {
+    g.log(`${def?.name ?? 'The trial'} is not passed. ${broken} Try again when you are ready.`, 'warning');
   } else {
     s.legacy.daoTrials = [...new Set([...(s.legacy.daoTrials ?? []), t.id])];
     g.log(`${def.name} passed against ${m.name}! You earn the title “${def.title}”, and a bonus that stays with you in every life.`, 'realm');
@@ -89,7 +92,8 @@ export function judgeDaoTrial(g: GameContext, m: MonsterDef): void {
 /** A trial lost in the fight. Called from the defeat (systems/combat.ts). */
 export function failDaoTrial(g: GameContext): void {
   const t = g.state.combat?.trial;
-  if (t) g.log(`${DAO_TRIAL_BY_ID[t.id].name} is not passed: the lord was too much for you this time.`, 'warning');
+  // Read safely: a defeat that threw here never finished, and the fight went on below zero vitality.
+  if (t) g.log(`${DAO_TRIAL_BY_ID[t.id]?.name ?? 'The trial'} is not passed: the lord was too much for you this time.`, 'warning');
 }
 
 /** The trials' lasting bonuses, as a source of modifiers. */

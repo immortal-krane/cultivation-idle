@@ -8,10 +8,18 @@ import { collectSources } from './modifiers';
 
 // The story (data/story.ts): the prologue, six origins and Act I.
 
-function newGame(origin?: OriginId): Game {
+/**
+ * A new cultivator. `begun`: the opening tour is done and the first qi cycle drawn, as for anyone who
+ * has started to play; the chapters that wait on play are held until then (systems/story.ts, due).
+ */
+function newGame(origin?: OriginId, begun = true): Game {
   const game = new Game(createInitialState(8, 0), 'test');
   game.createCharacter({ name: 'Lin Mo', gender: 'female', root: { grade: 'human', elements: [{ element: 'wood', purity: 60 }] }, physique: null, luck: 50, manual: 'basicBreathing', path: 'jian' });
   if (origin) game.state.story.origin = origin;
+  if (begun) {
+    game.state.tutorial.opened = true;
+    game.state.stats.cycles = 1;
+  }
   return game;
 }
 
@@ -103,8 +111,14 @@ describe('the story', () => {
   });
 
   it('a new cultivator draws an origin and opens with the prologue, then their own opening', () => {
-    const game = newGame('debt');
-    expect(readAll(game)).toEqual(['p0', 'debt_1', 'a1_body']);
+    const game = newGame('debt', false);
+    expect(readAll(game)).toEqual(['p0', 'debt_1']);
+    // The first breath is told after the first qi cycle, and never over the opening tour, which asks for
+    // that very cycle: the story always comes first, and would cut the tour in half (an audit, 2026-11-19).
+    game.state.stats.cycles = 1;
+    expect(readAll(game)).toEqual([]);
+    game.state.tutorial.opened = true;
+    expect(readAll(game)).toEqual(['a1_body']);
   });
 
   it('a new realm tells its chapter before the origin’s beat for it', () => {

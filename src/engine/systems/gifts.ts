@@ -5,6 +5,7 @@ import { wagerFor } from '../../data/stele';
 import { addStat, type GameContext, type GameState, earnStones } from '../state';
 import { addItem } from './inventory';
 import { localDateKey } from './time';
+import { amount } from '../numText';
 
 // Gifts between friends (data/gifts.ts): what one holds for the cultivator who opens it. The
 // server keeps only the kind; everything here is decided from the receiver's own realm.
@@ -57,7 +58,7 @@ export function receiveGift(ctx: GameContext, kind: GiftKind, line: number, from
     said = `${from} writes: “${LETTER_LINES[line] ?? LETTER_LINES[0]}”`;
   } else if (c.stones) {
     earnStones(s, c.stones, 'Friends’ gifts');
-    said = `${from} sends a red envelope: ${c.stones.toLocaleString()} spirit stones.`;
+    said = `${from} sends a red envelope: ${amount(c.stones)} spirit stones.`;
   } else {
     addItem(s, c.itemId!, c.qty);
     said = `${from} sends ${GIFT_BY_KIND[kind].name.toLowerCase()}: ${c.qty} ${ITEMS[c.itemId!].name}.`;

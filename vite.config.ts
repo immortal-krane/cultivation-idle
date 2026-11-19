@@ -119,10 +119,40 @@ export default defineConfig(({ mode }) => {
     },
   }
 
+  /**
+   * itch.io takes at most 1,000 files in a browser game's zip, and the monster portraits alone had
+   * grown to 251 (the owner, 2026-11-19: "have the monster images only go up to 100"). Only the
+   * hundred a player meets first go in; scripts/itch-art.test.ts writes which, and `npm run
+   * build:itch` runs it before building. Every other portrait resolves to nothing here, so its file is
+   * never emitted, and ui/art/gameArt.ts drops it: that monster shows its emoji, as before it had art.
+   */
+  const itchArtCap = {
+    name: 'itch-monster-art-cap',
+    enforce: 'pre' as const,
+    buildStart() {
+      try {
+        itchMonsters = new Set(JSON.parse(readFileSync('src/assets/art/itch-monsters.json', 'utf8')))
+      } catch {
+        throw new Error('src/assets/art/itch-monsters.json is missing: build the itch zip with `npm run build:itch`, which writes it first.')
+      }
+    },
+    resolveId(source: string) {
+      const m = /assets\/art\/monsters\/([^/?]+)\.webp\?url$/.exec(source)
+      return m && !itchMonsters.has(m[1]) ? '\0itch-no-portrait' : null
+    },
+    load(id: string) {
+      return id === '\0itch-no-portrait' ? 'export default undefined' : null
+    },
+  }
+  let itchMonsters = new Set<string>()
+
   return {
     base: itch ? './' : '/',
     // The browser tests serve their build with `vite preview --mode a11y` (playwright.config.ts).
     preview: mode === 'a11y' ? { headers: { 'Content-Security-Policy': livePolicy() } } : undefined,
+    // The dev server leaves the builds and generated folders alone: a browser test's build writing
+    // dist-a11y/index.html reloaded every open dev tab in the middle of play.
+    server: { watch: { ignored: ['**/dist*/**', '**/graphify-out/**', '**/meshy_output/**', '**/test-results/**', '**/playwright-report/**'] } },
     // The itch build is one classic script, and vite works out an asset's address from that script as
     // the code that needs it first runs. For anything opened later, like the walk, document.currentScript
     // is gone by then, it fell back to the page's folder, and every 3D model was asked for in the wrong
@@ -183,6 +213,6 @@ export default defineConfig(({ mode }) => {
     },
     // Playwright owns e2e/ and e2e-shots/, vitest owns src/ and scripts/.
     test: { exclude: ['e2e/**', 'e2e-shots/**', 'e2e-pages/**', 'e2e-itch/**', 'node_modules/**', 'dist/**', 'dist-itch/**', 'dist-itch-nest/**', '.claude/**'] },
-    plugins: [react(), pwa, ...(itch ? [classicScript] : [])],
+    plugins: [react(), pwa, ...(itch ? [classicScript, itchArtCap] : [])],
   }
 })

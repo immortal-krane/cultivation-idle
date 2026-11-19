@@ -18,6 +18,7 @@ import { playerStats } from '../stats';
 import { inSeclusion } from './seclusion';
 import { festivalDish } from './festivals';
 import { courtesyHere } from './recognition';
+import { amount } from '../numText';
 
 // Where you are standing lives in `place`, which imports nothing else in the engine, because the
 // storage ring has to ask it too and half the engine reaches the ring.
@@ -73,7 +74,7 @@ export function buyFromMarket(g: GameContext, itemId: string, qty = 1): boolean 
 
   spendStones(s, cost, 'Markets');
   addItem(s, itemId, n);
-  g.log(`You buy ${n}× ${ITEMS[itemId].name} for ${cost.toLocaleString()} spirit stones.`, 'info');
+  g.log(`You buy ${n}× ${ITEMS[itemId].name} for ${amount(cost)} spirit stones.`, 'info');
   g.invalidate();
   return true;
 }
@@ -100,7 +101,7 @@ export function sellToMarket(g: GameContext, itemId: string, qty = 1): boolean {
   if (ITEMS[itemId]?.equip && atUnity(g.state, 'destruction') && chance(g.state.rng, 0.2)) addItem(g.state, REFINING_STONE, 1);
   if (!removeItem(s, itemId, n)) return false;
   earnStones(s, paid, 'Markets');
-  g.log(`You sell ${n}× ${ITEMS[itemId].name} for ${paid.toLocaleString()} spirit stones.`, 'info');
+  g.log(`You sell ${n}× ${ITEMS[itemId].name} for ${amount(paid)} spirit stones.`, 'info');
   g.invalidate();
   return true;
 }
@@ -173,7 +174,7 @@ export function sellJunkToPedlar(g: GameContext): number {
     kinds++;
   }
   if (kinds) {
-    g.log(`A pedlar takes your junk, ${kinds} ${kinds === 1 ? 'kind' : 'kinds'} of it, for ${total.toLocaleString()} spirit stones. A market would have paid twice that.`, 'info');
+    g.log(`A pedlar takes your junk, ${kinds} ${kinds === 1 ? 'kind' : 'kinds'} of it, for ${amount(total)} spirit stones. A market would have paid twice that.`, 'info');
     g.invalidate();
   }
   return total;
@@ -191,7 +192,7 @@ export function sellJunk(g: GameContext): number {
     kinds++;
   }
   if (kinds) {
-    g.log(`You sell your junk, ${kinds} ${kinds === 1 ? 'kind' : 'kinds'} of it, for ${total.toLocaleString()} spirit stones.`, 'info');
+    g.log(`You sell your junk, ${kinds} ${kinds === 1 ? 'kind' : 'kinds'} of it, for ${amount(total)} spirit stones.`, 'info');
     g.invalidate();
   }
   return total;

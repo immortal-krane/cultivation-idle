@@ -6,8 +6,13 @@ export function fmt(n: number, digits = 1): string {
   return shortNumber(n, digits);
 }
 
+/**
+ * A whole number with every digit, up to a trillion. Past that the late game's amounts ran to thirty
+ * digits, the last dozen of them float noise ("1,543,880,824,525,066,600,000,000,000"), so it takes the
+ * short form there, as the purse does (purseText).
+ */
 export function fmtInt(n: number): string {
-  return Math.floor(n).toLocaleString();
+  return Math.abs(n) < 1e12 ? Math.floor(n).toLocaleString() : fmt(n);
 }
 
 export function pct(n: number, digits = 0): string {

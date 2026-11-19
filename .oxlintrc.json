@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["**/.obsidian/**"],
+  "ignorePatterns": ["**/.obsidian/**", ".agents/**", ".claude/**", ".github/skills/**", "cultivation-idle/**"],
   "plugins": ["react", "typescript", "oxc"],
   "rules": {
     "react/rules-of-hooks": "error",
@@ -12,6 +12,10 @@
     {
       "files": ["src/engine/**", "src/data/**", "src/audio/**", "src/platform/**"],
       "rules": { "react/rules-of-hooks": "off" }
+    },
+    {
+      "files": ["src/world3d/**"],
+      "rules": { "react/immutability": "off" }
     }
   ]
 }

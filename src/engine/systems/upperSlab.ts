@@ -17,6 +17,7 @@ import { realmTitle } from '../../data/realms';
 import { addStat, type GameContext, type GameState, earnStones } from '../state';
 import { cultivationAt, duelOddsAgainst, playerDuelStats, referenceProgressAt, referenceSecAt, simulateDuel, statsAtProgress, type DuelBlow, type DuelStats } from './rivals';
 import { effectiveLuck } from './luck';
+import { amount } from '../numText';
 
 // The Upper Slab (data/upperSlab.ts): thirty names of the immortal realms, climbed by duels. Your
 // place moves only when you fight or are fought; the names around it keep growing on their own clock.
@@ -167,7 +168,7 @@ export function tickUpperSlab(ctx: GameContext): void {
     const purse = upperPurse(s);
     if (purse > 0) {
       earnStones(s, purse, 'Duels and wagers');
-      ctx.log(`📜 The Upper Slab's purse for ${upperTier(upperPlace(s)).name}: ${purse.toLocaleString()} spirit stones.`, 'loot');
+      ctx.log(`📜 The Upper Slab's purse for ${upperTier(upperPlace(s)).name}: ${amount(purse)} spirit stones.`, 'loot');
     }
   }
   if (today - u.defendDay < UPPER_DEFEND_DAYS) return;

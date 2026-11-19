@@ -22,6 +22,7 @@ import { useGame } from '../useGame';
 import { peekFocus } from '../focus';
 import { AuctionHall } from './AuctionPage';
 import { MarketVenue, RestaurantVenue, TeahouseVenue } from './SettlementPanel';
+import { fmtInt } from '../format';
 
 /**
  * A place on the world map, opened in front of it.
@@ -341,7 +342,7 @@ export function TeleportOffer({ regionId, onDone, bare = false }: { regionId: st
       <div className="spread wrap">
         {/* Standing on the array, the list is all arrays: it needs no heading of its own. */}
         {!bare && <strong>The teleportation array</strong>}
-        <span className="muted text-sm">At once · 💠 {cost.toLocaleString()}</span>
+        <span className="muted text-sm">At once · 💠 {fmtInt(cost)}</span>
       </div>
       {/* The stones in a number that means something: what it would take to hunt them at your realm. */}
       <span className="faint text-xs">About {minutes} {minutes === 1 ? 'minute' : 'minutes'} of hunting at your realm.</span>
@@ -349,7 +350,7 @@ export function TeleportOffer({ regionId, onDone, bare = false }: { regionId: st
         <span className="faint text-sm">{blocked}</span>
       ) : (
         <ConfirmButton
-          question={`Burn ${cost.toLocaleString()} spirit stones to stand in ${regionName(regionId)} at once?`}
+          question={`Burn ${fmtInt(cost)} spirit stones to stand in ${regionName(regionId)} at once?`}
           confirm="Teleport"
           onConfirm={() => {
             game.teleportTo(regionId);

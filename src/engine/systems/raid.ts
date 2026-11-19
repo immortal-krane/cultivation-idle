@@ -8,6 +8,7 @@ import { addStat, type GameContext, type GameState, type IncomingRaid } from '..
 import { blowAt, blowFrom, damageReduction, hitChance, killExperience, killSpoils, realmSuppression } from './combat';
 import { burstCost, type HandBlow } from './hunt';
 import { settleRaid } from './ownSect';
+import { amount } from '../numText';
 
 /**
  * A raid met at the gate in person (Roadmap stage 3). A raiding party is sighted on the road and
@@ -187,7 +188,7 @@ export function cutDown(g: GameContext, i: number): { stones: number; left: numb
   addStat(s, 'raidersCut');
   r.cut.push(i);
   const stones = s.spiritStones - before;
-  g.log(`⚔️ ${m.name} falls at your gate: ${stones.toLocaleString()} spirit stones.`, 'loot');
+  g.log(`⚔️ ${m.name} falls at your gate: ${amount(stones)} spirit stones.`, 'loot');
   if (r.cut.length >= r.party) settleRaid(g, s.lastUpdate);
   g.invalidate();
   return { stones, left: r.party - r.cut.length };

@@ -73,7 +73,7 @@ import { HALL_BY_ID } from '../../data/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { PageGlyph } from '../art/Art';
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
-import { fmt, pct } from '../format';
+import { fmt, pct, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { SECT_TOURNAMENT_MIN, sectTournamentBlocker, sectTournamentPurse, type SectTournamentReport } from '../../engine/systems/sectTournament';
 import { VEINS, veinAssaultRequired } from '../../data/veins';
@@ -120,7 +120,7 @@ function FoundSect() {
             <span className={s.player.realm >= 4 ? 'jade' : 'danger-text'}>{realmTitle(4)}</span>
             <span>Cost</span>
             <span className={s.spiritStones >= FOUND_COST ? 'jade' : 'danger-text'}>
-              {FOUND_COST.toLocaleString()} spirit stones
+              {fmtInt(FOUND_COST)} spirit stones
             </span>
           </div>
 
@@ -291,7 +291,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
           {hasPending ? (
             <>
               {sect.pending.stones > 0 && (
-                <strong>{Math.floor(sect.pending.stones).toLocaleString()} spirit stones</strong>
+                <strong>{fmtInt(Math.floor(sect.pending.stones))} spirit stones</strong>
               )}
               <div className="row wrap">
                 {pendingItems.map(([id, qty]) => (
@@ -907,13 +907,13 @@ function SixSects() {
                     Strike at them ({Math.round(strikeOdds(might) * 100)}%)
                   </button>
                   <button className="small" disabled={!!peace} title={peace ?? undefined} onClick={() => game.makePeace(sect.id)}>
-                    Make peace ({peacePrice(s).toLocaleString()} stones)
+                    Make peace ({fmtInt(peacePrice(s))} stones)
                   </button>
                 </div>
               ) : (
                 <div className="row wrap">
                   <button className="small" disabled={!!gift} title={gift ?? undefined} onClick={() => game.sendSectGift(sect.id)}>
-                    Send a gift ({giftPrice(s).toLocaleString()} stones)
+                    Send a gift ({fmtInt(giftPrice(s))} stones)
                   </button>
                   {r.pact === 'ally' ? (
                     <ConfirmButton className="small" question={`End the alliance with the ${sect.name}? They will remember it.`} confirm="End it" onConfirm={() => game.endAlliance(sect.id)}>
@@ -1090,7 +1090,7 @@ function Veins() {
                 <span>Held by</span>
                 <span className={mine ? 'jade' : ''}>{holderName(s, v.id)}</span>
                 <span>Yields daily</span>
-                <span className="gold">{Math.floor(v.stonesPerDay).toLocaleString()} stones</span>
+                <span className="gold">{fmtInt(Math.floor(v.stonesPerDay))} stones</span>
                 <span>Your cultivation</span>
                 <span className="jade">+{v.cultivationPct}%</span>
               </div>

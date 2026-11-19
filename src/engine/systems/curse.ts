@@ -10,6 +10,7 @@ import { itemCount, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
 import { playerDuelStats, playerProgress, rivalStatsAt, simulateDuel, type DuelResult, type DuelStats } from './rivals';
 import { RIVAL_BY_ID } from '../../data/rivals';
+import { amount } from '../numText';
 
 // Trouble from a higher realm (data/curses.ts): laid now and then once you are within reach of the
 // sky, and lifted only by your own hand, in three steps.
@@ -125,7 +126,7 @@ export function faceCaster(ctx: GameContext): DuelResult | null {
     earnStones(s, purse, 'Curses');
     s.curse = null;
     addStat(s, 'cursesLifted');
-    ctx.log(`🕯️ You beat ${c.caster}, and the ${c.name} lifts. What they carried is yours: ${purse.toLocaleString()} spirit stones.`, 'loot');
+    ctx.log(`🕯️ You beat ${c.caster}, and the ${c.name} lifts. What they carried is yours: ${amount(purse)} spirit stones.`, 'loot');
   } else {
     ctx.log(`🕯️ ${c.caster[0].toUpperCase()}${c.caster.slice(1)} throws you back down the mountain. The ${c.name} holds. Tomorrow.`, 'warning');
   }

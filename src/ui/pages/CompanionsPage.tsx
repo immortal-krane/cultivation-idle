@@ -41,7 +41,7 @@ import {
   vowRequirements,
 } from '../../engine/systems/companions';
 import { Bar, ConfirmButton, PageHeader, SteadySelect } from '../components';
-import { describeModifier, fmt, pct } from '../format';
+import { describeModifier, fmt, pct, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
@@ -415,7 +415,7 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
           <ConfirmButton
             className={canVow ? 'primary' : ''}
             disabled={!canVow}
-            question={`Swear the Dao vow with ${def.name} for ${vowCost(s).toLocaleString()} spirit stones? You may have only one Dao companion.`}
+            question={`Swear the Dao vow with ${def.name} for ${fmtInt(vowCost(s))} spirit stones? You may have only one Dao companion.`}
             confirm="Swear the vow"
             onConfirm={() => game.proposeVow(def.id)}
           >

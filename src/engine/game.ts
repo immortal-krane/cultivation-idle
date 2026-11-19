@@ -200,7 +200,17 @@ import { DUNGEON_BY_ID } from '../data/dungeons';
 import { toggleFavourite } from './systems/presets';
 
 export const TICK_SEC = 0.05;
+/** The step time away is caught up in while a fight is going on. */
 export const OFFLINE_STEP_SEC = 0.25;
+/**
+ * The step for the rest of time away: meditation, crafting and the like carry their spare time from
+ * one step to the next, so a coarser step gives the same result for half the work (a day away on a
+ * late cultivator took about twelve seconds to load; an audit, 2026-11-19). Fights stay at the finer
+ * step: a foe that appears partway through a step is given the whole of it, so the coarser the step
+ * the more is killed (measured, three hours on the developer's save: 6,369 kills ticking live, 6,813
+ * at a quarter second, 7,338 at a half).
+ */
+export const OFFLINE_CALM_STEP_SEC = 0.5;
 
 /** Time away being caught up (Game.startCatchUp): run it in slices, and see how far it has come. */
 export interface CatchUpRun {
@@ -246,10 +256,15 @@ export interface OfflineSummary {
 function awayMoments(entries: LogEntry[]): string[] {
   const routine = /advance to|base holds firm|fills|settles|stabilize|A new day dawns|Daily task/i;
   const score = (e: LogEntry) => (e.kind === 'realm' ? 3 : e.kind === 'loot' ? 2 : e.kind === 'success' && e.text.startsWith('Achievement') ? 1 : 0);
-  return entries
+  const lines = entries
     .filter((e) => score(e) > 0 && !routine.test(e.text))
     .sort((a, b) => score(b) - score(a) || b.id - a.id)
     .map((e) => e.text);
+  // A month's purse paid three times over a long absence was told three times, word for word: the
+  // same line is told once, with how many times it happened.
+  const counts = new Map<string, number>();
+  for (const t of lines) counts.set(t, (counts.get(t) ?? 0) + 1);
+  return [...counts].map(([t, n]) => (n > 1 ? `${t.replace(/[.!]$/, '')} (×${n})` : t));
 }
 
 export class Game implements GameContext {
@@ -570,15 +585,18 @@ export class Game implements GameContext {
     let logMark = before.logId;
     let done = 0;
     let finished = false;
+    let sinceClock = 0;
     const advance = (budgetMs: number): boolean => {
       if (finished) return true;
       const until = performance.now() + budgetMs;
       this.replayClock = now - (simulated - done) * 1000;
       try {
         while (done < simulated) {
-          const dt = Math.min(OFFLINE_STEP_SEC, simulated - done);
+          const fighting = s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion' || !!s.storm;
+          const dt = Math.min(fighting ? OFFLINE_STEP_SEC : OFFLINE_CALM_STEP_SEC, simulated - done);
           this.step(dt, true);
           done += dt;
+          sinceClock += dt;
           const now2 = activityKey(s.action);
           if (now2 !== key) {
             const why = [...s.log].reverse().find((e) => e.id > logMark && (e.kind === 'warning' || e.kind === 'danger' || /^Queue:|stopped|ran out|out of/i.test(e.text)));
@@ -589,7 +607,10 @@ export class Game implements GameContext {
             logMark = s.log.reduce((m, e) => Math.max(m, e.id), 0);
           }
           // Checked every so many steps: reading the clock every step costs more than the step.
-          if (done % 64 < OFFLINE_STEP_SEC && performance.now() >= until) break;
+          if (sinceClock >= 64) {
+            sinceClock = 0;
+            if (performance.now() >= until) break;
+          }
         }
       } finally {
         this.replayClock = null;

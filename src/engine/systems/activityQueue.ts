@@ -17,6 +17,7 @@ import { canPerform, effectiveInterval } from './skills';
 import { nurtureBlocker } from './soul';
 import { belowBlocker } from './worldBelow';
 import { realmFightBlocker } from './secretRealm';
+import { amount } from '../numText';
 
 // One queue for every activity (El [FATE], 2026-11-09). The work queue (crafts, a player's
 // suggestion) and the combat queue (Fěr, XjoeCZ) were two lists on two pages; now crafts, fights and
@@ -55,9 +56,9 @@ export function jobName(job: QueueJob): string {
 
 /** How far along a job is, in a few words. */
 export function jobProgress(job: QueueJob): string {
-  if (job.kind === 'craft' && job.until !== undefined) return `${job.made.toLocaleString()} made, until you hold ${job.until.toLocaleString()}`;
-  if (job.kind === 'craft') return `${job.made.toLocaleString()} / ${job.qty.toLocaleString()}`;
-  if (job.kind === 'fight') return `${job.done.toLocaleString()} / ${job.qty.toLocaleString()} kills`;
+  if (job.kind === 'craft' && job.until !== undefined) return `${amount(job.made)} made, until you hold ${amount(job.until)}`;
+  if (job.kind === 'craft') return `${amount(job.made)} / ${amount(job.qty)}`;
+  if (job.kind === 'fight') return `${amount(job.done)} / ${amount(job.qty)} kills`;
   const h = (sec: number) => `${Math.round((sec / 3600) * 10) / 10}h`;
   return job.sec > 0 ? `${h(job.spent)} / ${h(job.sec)}` : `${h(job.spent)}, until it stops`;
 }
@@ -228,11 +229,11 @@ function heldBack(state: GameState, job: QueueJob): string | null {
   if (job.kind === 'craft' && job.keep) {
     const def = SKILL_ACTIONS[job.actionId];
     const short = def?.inputs.find((i) => haveForCost(state, i.itemId) - i.qty < job.keep!);
-    if (short) return `Keeping ${job.keep.toLocaleString()} of ${ITEMS[short.itemId]?.name ?? 'an ingredient'}`;
+    if (short) return `Keeping ${amount(job.keep)} of ${ITEMS[short.itemId]?.name ?? 'an ingredient'}`;
   }
   if (job.kind === 'fight' && job.keepHeal !== undefined) {
     const heal = state.autoHeal.itemId;
-    if (heal && itemCount(state, heal) <= job.keepHeal) return `Keeping your last ${job.keepHeal.toLocaleString()} ${ITEMS[heal]?.name ?? 'healing items'}`;
+    if (heal && itemCount(state, heal) <= job.keepHeal) return `Keeping your last ${amount(job.keepHeal)} ${ITEMS[heal]?.name ?? 'healing items'}`;
   }
   return null;
 }
@@ -249,7 +250,7 @@ export function runQueue(g: GameContext): boolean {
     const job = q[0];
     if (satisfied(g.state, job)) {
       q.shift();
-      g.log(`Queue: ${jobName(job)} done: you hold ${job.kind === 'craft' ? job.until!.toLocaleString() : ''}.`, 'success');
+      g.log(`Queue: ${jobName(job)} done: you hold ${job.kind === 'craft' ? amount(job.until!) : ''}.`, 'success');
       tries++;
       continue;
     }
@@ -374,7 +375,7 @@ export function queueKill(g: GameContext): void {
   const job = runningJob(g.state);
   if (job?.kind !== 'fight') return;
   if (++job.done >= job.qty) {
-    finishJob(g, `${jobName(job)} done, ${job.qty.toLocaleString()} ${job.qty === 1 ? 'kill' : 'kills'}.`);
+    finishJob(g, `${jobName(job)} done, ${amount(job.qty)} ${job.qty === 1 ? 'kill' : 'kills'}.`);
     return;
   }
   // Down to the healing it was told to keep: it waits, and goes on once there is more.

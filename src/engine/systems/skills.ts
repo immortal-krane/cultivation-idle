@@ -21,6 +21,7 @@ import { addItem, haveForCost, payCost } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { gatherTimeBonusPct } from './time';
 import { skillCatchUp } from './memory';
+import { amount } from '../numText';
 
 /** How high a profession can climb at your realm (data/skills.ts, professionCap): past 99 in the immortal realms. */
 export function skillCap(state: GameState): number {
@@ -288,7 +289,7 @@ export function tickSkill(g: GameContext, dt: number): void {
     if (job) {
       const check = craftJobCheck(g.state, job);
       if (check === 'done') {
-        finishJob(g, `${def.name} done: you hold ${job.until!.toLocaleString()}.`);
+        finishJob(g, `${def.name} done: you hold ${amount(job.until!)}.`);
         return;
       }
       if (check) {
@@ -308,7 +309,7 @@ export function tickSkill(g: GameContext, dt: number): void {
       return;
     }
     if (job && ++job.made >= job.qty) {
-      finishJob(g, `${def.name} done, ${job.qty.toLocaleString()} times.`);
+      finishJob(g, `${def.name} done, ${amount(job.qty)} times.`);
       return;
     }
     interval = effectiveInterval(g, def);

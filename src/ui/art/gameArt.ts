@@ -13,7 +13,11 @@ import { ELEMENT_INFO } from '../../data/roots';
 
 const icons = import.meta.glob('../../assets/art/icons/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const regions = import.meta.glob('../../assets/art/regions/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const monsters = import.meta.glob('../../assets/art/monsters/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+// The itch build carries only the first hundred portraits (vite.config.ts, itchArtCap): the rest come
+// back undefined and are dropped here, so those monsters keep their emoji.
+const monsters = Object.fromEntries(
+  Object.entries(import.meta.glob('../../assets/art/monsters/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string | undefined>).filter(([, url]) => url),
+) as Record<string, string>;
 const scenes = import.meta.glob('../../assets/art/scenes/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const world = import.meta.glob('../../assets/art/world/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const sects = import.meta.glob('../../assets/art/sects/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -40,7 +44,12 @@ export const momentArt = (opportunityId: string) => byName(moments, opportunityI
 /** Where a region's fights happen (art/battlegrounds/), a band across the top of the fight. */
 export const battlegroundArt = (regionId: string) => byName(battlegrounds, regionId);
 /** A moment of the story (art/story/<beatId>), filling the screen behind its words. */
-export const storyArt = (beatId: string) => byName(story, beatId);
+/**
+ * A moment of the story as a painting: `art/story/<beat>.png`, or, where the cultivator is in the
+ * picture, `<beat>-male.png` and `<beat>-female.png`, so a man is not shown as a girl (an audit,
+ * 2026-11-19: the burned village's "Ash"). The plain one stands in until a version is painted.
+ */
+export const storyArt = (beatId: string, gender?: 'male' | 'female' | null) => (gender ? byName(story, `${beatId}-${gender}`) : undefined) ?? byName(story, beatId);
 /** A kind of town as a painting (art/towns/<village|town|city>), its venues lettered on it (data/townView.ts). */
 export const townArt = (tier: string) => byName(towns, tier);
 

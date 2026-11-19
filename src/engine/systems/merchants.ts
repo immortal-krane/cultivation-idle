@@ -5,6 +5,7 @@ import { DAY_REAL_SEC } from '../../data/time';
 import { addStat, type GameContext, type GameState, spendStones } from '../state';
 import { addItem } from './inventory';
 import { currentRegionId, isTravelling } from './place';
+import { amount } from '../numText';
 
 /**
  * Travelling merchants (data/merchants.ts). Where each one is comes from the world's clock alone,
@@ -103,7 +104,7 @@ export function merchantBlocker(state: GameState, merchantId: string, itemId: st
   const offer = merchantStock(state, m, where.visit).find((o) => o.itemId === itemId);
   if (!offer) return 'Not among their goods this time.';
   if (offer.sold) return 'Sold to you already. They will have more next time round.';
-  if (state.spiritStones < offer.price) return `${offer.price.toLocaleString()} spirit stones.`;
+  if (state.spiritStones < offer.price) return `${amount(offer.price)} spirit stones.`;
   return null;
 }
 
@@ -119,7 +120,7 @@ export function buyFromMerchant(ctx: GameContext, merchantId: string, itemId: st
   const record = s.merchants[m.id];
   if (!record || record.visit !== where.visit) s.merchants[m.id] = { visit: where.visit, bought: [itemId] };
   else record.bought.push(itemId);
-  ctx.log(`🛒 You buy ${offer.qty > 1 ? `${offer.qty} ` : ''}${ITEMS[itemId].name} from ${m.name}, ${m.title}, for ${offer.price.toLocaleString()} spirit stones.`, 'loot');
+  ctx.log(`🛒 You buy ${offer.qty > 1 ? `${offer.qty} ` : ''}${ITEMS[itemId].name} from ${m.name}, ${m.title}, for ${amount(offer.price)} spirit stones.`, 'loot');
   ctx.invalidate();
   return true;
 }

@@ -28,7 +28,10 @@ export function abilityTier(state: GameState, id: DaoId): 0 | 1 | 2 | null {
 
 /** How many slots of each kind your realm holds. */
 export function abilitySlotCount(state: GameState): number {
-  return ABILITY_SLOT_REALMS.filter((r) => state.player.realm >= r).length;
+  // Counted without building a list: this is asked many times a tick (abilityAwake).
+  let n = 0;
+  for (const r of ABILITY_SLOT_REALMS) if (state.player.realm >= r) n++;
+  return n;
 }
 
 /** Whether this Dao's ability is working now: at Dao Seed, and in a slot your realm holds or on the Dao Throne. */
@@ -38,7 +41,8 @@ export function abilityAwake(state: GameState, id: DaoId): boolean {
   if (state.beyond?.throne?.includes(id)) return true;
   // Your own Dao holds both its parents' abilities, with no slot of its own.
   if (state.uniqueDao?.id && UNIQUE_DAO_BY_ID[state.uniqueDao.id]?.parents.includes(id)) return true;
-  return state.legacy.daoBuild[def.slot].slice(0, abilitySlotCount(state)).includes(id);
+  const at = state.legacy.daoBuild[def.slot].indexOf(id);
+  return at >= 0 && at < abilitySlotCount(state);
 }
 
 /** Whether an awake ability has gone on to its Unity effect (data/daoUnity.ts). */

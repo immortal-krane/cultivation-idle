@@ -18,7 +18,6 @@ import { CalamityPanel } from '../CalamityPanel';
 import { attemptsLeft, currentWorldBoss, playerShare, rewardTier } from '../../engine/systems/worldBoss';
 import { Bar, PageTabs, RealClock } from '../components';
 import { InvasionPanel } from '../InvasionPanel';
-import { attention } from '../attention';
 import { INVASION_EVERY_H, INVASION_KINDS } from '../../data/invasions';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
 import './overview.css';
@@ -62,13 +61,6 @@ export function WorldEventsPanel({ opening }: { opening?: string } = {}) {
       {tab === 'festivals' && <FestivalsPanel />}
     </div>
   );
-}
-
-/** Whether anything among the world events is waiting for you: for the dot on the Combat page's tab. */
-export function eventsWaiting(game: ReturnType<typeof useGame>): boolean {
-  const s = game.state;
-  const { openRealms } = attention(game, Date.now());
-  return openRealms > 0 || (s.worldBoss.slainAt !== null && !s.worldBoss.claimed) || (s.invasion.active !== null && s.action?.type !== 'invasion');
 }
 
 interface EventLine {

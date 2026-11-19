@@ -16,6 +16,7 @@ import {
 } from '../../data/sense';
 import type { Modifier } from '../../data/types';
 import type { GameContext, GameState } from '../state';
+import { amount } from '../numText';
 
 // Spiritual Sense. See docs/SPEC.md (M11) §2.
 
@@ -85,7 +86,7 @@ export function temperBlocker(state: GameState): string | null {
     return `Your realm will not hold more than ${cap} points of tempered sense. Advance first.`;
   }
   if (state.spiritStones < temperCost(state.sense.tempered)) {
-    return `Needs ${temperCost(state.sense.tempered).toLocaleString()} spirit stones.`;
+    return `Needs ${amount(temperCost(state.sense.tempered))} spirit stones.`;
   }
   return null;
 }

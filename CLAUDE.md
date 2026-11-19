@@ -50,7 +50,7 @@ or the "new page" popup covers every browser test.
 ## Rules
 
 **Saves**
-- Changing the shape of `GameState` means bumping `SAVE_VERSION` (22, in `src/engine/state.ts`) and adding a migration in
+- Changing the shape of `GameState` means bumping `SAVE_VERSION` (in `src/engine/state.ts`) and adding a migration in
   `src/engine/save.ts`.
 - Never hard-reset or overwrite the owner's real "xiao feng" save while testing.
 

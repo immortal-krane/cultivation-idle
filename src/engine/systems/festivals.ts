@@ -24,6 +24,7 @@ import { addStat, type GameContext, type GameState, earnStones } from '../state'
 import { playerStats } from '../stats';
 import { gainBond, partnerDef } from './companions';
 import { addKarma } from './karma';
+import { amount } from '../numText';
 
 // Festivals of the calendar (data/festivals.ts): when one is on, by the date on the player's own
 // wall, and what is done at it. Everything here takes the real time (`now`), as the secret realms
@@ -184,7 +185,7 @@ export function keepRite(g: GameContext, now: number): string | null {
   if (kind === 'firecrackers') {
     const envelope = Math.round(wager * ENVELOPE_WAGERS);
     earnStones(s, envelope, 'Festivals');
-    said = `The firecrackers crack all down the street, and the Nian keeps to the hills. Your elders press a red envelope on you: ${envelope.toLocaleString()} spirit stones.`;
+    said = `The firecrackers crack all down the street, and the Nian keeps to the hills. Your elders press a red envelope on you: ${amount(envelope)} spirit stones.`;
   } else if (kind === 'graves') {
     s.player.daoHeart = Math.min(100, s.player.daoHeart + GRAVES_DAO_HEART);
     const lives = s.legacy.pastLives.length;
@@ -258,7 +259,7 @@ export function answerRiddle(g: GameContext, riddleId: string, answer: string, n
     const pay = Math.round(wagerFor(s.player.realm) * RIDDLE_WAGERS);
     earnStones(s, pay, 'Festivals');
     addStat(s, 'riddlesGuessed');
-    g.log(`🏮 “${r.answers[0]}.” The lantern-keeper laughs and pays you ${pay.toLocaleString()} spirit stones.`, 'success');
+    g.log(`🏮 “${r.answers[0]}.” The lantern-keeper laughs and pays you ${amount(pay)} spirit stones.`, 'success');
   } else {
     g.log(`🏮 Not “${answer}”: the answer was “${r.answers[0]}”.`, 'info');
   }
@@ -286,7 +287,7 @@ export function rowRace(g: GameContext, strokes: number, now: number): { place: 
   if (place === 1) addStat(s, 'boatRacesWon');
   markKept(g, on, now);
   const placeName = ['first', 'second', 'third', 'last'][place - 1];
-  g.log(`🐉 ${hits} of ${RACE_STROKES} strokes in time with the drum, and your boat comes in ${placeName}. The purse: ${purse.toLocaleString()} spirit stones.`, place === 1 ? 'success' : 'info');
+  g.log(`🐉 ${hits} of ${RACE_STROKES} strokes in time with the drum, and your boat comes in ${placeName}. The purse: ${amount(purse)} spirit stones.`, place === 1 ? 'success' : 'info');
   g.invalidate();
   return { place, purse };
 }

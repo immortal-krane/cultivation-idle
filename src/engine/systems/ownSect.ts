@@ -64,6 +64,7 @@ import { localDateKey } from './time';
 import { stonesPerKill } from './map';
 import { inSeclusion, noteMissed } from './seclusion';
 import { breakThrough, dutyWorth, forget, guardWorth, lifeDay, newLife, noteMoment, sectLog, traitOf } from './sectLife';
+import { amount } from '../numText';
 
 // Founding your own sect. See docs/SPEC.md (M9) §2.
 
@@ -88,7 +89,7 @@ export function foundBlocker(state: GameState): string | null {
     return 'Only a Nascent Soul cultivator can raise a sect that anyone will take seriously.';
   }
   if (state.sect.id) return 'Leave your current sect first. You cannot serve and lead.';
-  if (state.spiritStones < FOUND_COST) return `You need ${FOUND_COST.toLocaleString()} spirit stones.`;
+  if (state.spiritStones < FOUND_COST) return `You need ${amount(FOUND_COST)} spirit stones.`;
   return null;
 }
 
@@ -450,7 +451,7 @@ export function ownShelfBlocker(state: GameState, itemId: string, times = 1): st
   const e = ownShelves(state).find((x) => x.itemId === itemId);
   if (!state.ownSect.founded || !e) return 'Not on your shelves.';
   if (hallLevel(state, e.hall) < e.level) return `Your ${HALL_BY_ID[e.hall].name} stocks it from level ${e.level}.`;
-  if (state.spiritStones < e.price * times) return `Needs ${(e.price * times).toLocaleString()} spirit stones.`;
+  if (state.spiritStones < e.price * times) return `Needs ${amount(e.price * times)} spirit stones.`;
   return null;
 }
 
@@ -500,7 +501,7 @@ export function takeTerms(ctx: GameContext, sectId: string, term: PeaceTerm, now
   if (term === 'tribute') {
     const tribute = peaceTribute(s);
     s.ownSect.pending.stones += tribute;
-    text = `The ${sect.name} pays ${tribute.toLocaleString()} spirit stones for peace.`;
+    text = `The ${sect.name} pays ${amount(tribute)} spirit stones for peace.`;
   } else if (term === 'disciples') {
     const room = discipleCap(hallLevel(s, 'discipleHall'), s.ownSect.grounds ?? 0) - s.ownSect.disciples.length;
     const ceiling = discipleRealmCap(s.ownSect.grounds ?? 0, s.player.realm);
@@ -645,7 +646,7 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
   if (day % DAYS_PER_MONTH === 0 && (sect.submitted ?? []).length) {
     const paid = submittedTribute(s) * sect.submitted.length;
     sect.pending.stones += paid;
-    if (today) sectLog(ctx, `The sects under yours send their tribute: ${paid.toLocaleString()} spirit stones.`);
+    if (today) sectLog(ctx, `The sects under yours send their tribute: ${amount(paid)} spirit stones.`);
   }
 
   // ── Disciples cultivate ──────────────────────────────────────────
@@ -862,8 +863,8 @@ function resolveRaid(ctx: GameContext, now: number, raid: IncomingRaid): void {
     const spoils = Math.round(raid.attack * 6);
     sect.pending.stones += spoils;
     const text = met
-      ? `${yours}${cut === raid.party ? '' : 'The guards turn back the rest. '}The sect takes ${spoils.toLocaleString()} spirit stones from what they dropped.`
-      : `A raiding party is turned back at the gate. The sect takes ${spoils.toLocaleString()} spirit stones from what they dropped.`;
+      ? `${yours}${cut === raid.party ? '' : 'The guards turn back the rest. '}The sect takes ${amount(spoils)} spirit stones from what they dropped.`
+      : `A raiding party is turned back at the gate. The sect takes ${amount(spoils)} spirit stones from what they dropped.`;
     sect.lastRaid = { at: now, won: true, text };
     noteMissed(s, `${sect.name} turned back a raid while you were sealed in.`);
     sectLog(ctx, text);
@@ -887,7 +888,7 @@ function resolveRaid(ctx: GameContext, now: number, raid: IncomingRaid): void {
       if (!d.away) noteMoment(d, day, MOMENTS.gateBroke, from);
     }
     const text =
-      `${met ? `${yours}The rest break through. ` : 'The gate is broken. '}${lostStones.toLocaleString()} spirit stones are carried off` +
+      `${met ? `${yours}The rest break through. ` : 'The gate is broken. '}${amount(lostStones)} spirit stones are carried off` +
       (lostName ? `, and ${lostName} does not survive the night.` : '.');
     sect.lastRaid = { at: now, won: false, text };
     noteMissed(s, `${sect.name} was raided while you were sealed in.`);

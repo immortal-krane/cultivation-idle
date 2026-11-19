@@ -13,6 +13,7 @@ import { awareness } from './sense';
 import { playerStats } from '../stats';
 import { greetArrival, nothingDares } from './recognition';
 import { meetPastLife } from './pastLifeMeeting';
+import { amount } from '../numText';
 
 // The region map. See docs/SPEC.md (M15) §1.
 
@@ -67,7 +68,7 @@ export function travelBlocker(state: GameState, toId: string): string | null {
     return `The road there would kill you. It wants ${realmTitle(to.realmReq)}.`;
   }
   const cost = roadSupplies(roadDaysTo(state, toId));
-  if (state.spiritStones < cost) return `Supplies for the road cost ${cost.toLocaleString()} spirit stones.`;
+  if (state.spiritStones < cost) return `Supplies for the road cost ${amount(cost)} spirit stones.`;
   if (state.action) return 'Finish what you are doing first.';
   return null;
 }
@@ -190,7 +191,7 @@ export function teleportBlocker(state: GameState, toId: string): string | null {
   if (toId === currentRegionId(state)) return 'You are already here.';
   if (state.player.realm < to.realmReq) return `The far array would tear you apart. It wants ${realmTitle(to.realmReq)}.`;
   const cost = teleportCost(state, toId);
-  if (state.spiritStones < cost) return `The array burns ${cost.toLocaleString()} spirit stones. You have ${Math.floor(state.spiritStones).toLocaleString()}.`;
+  if (state.spiritStones < cost) return `The array burns ${amount(cost)} spirit stones. You have ${amount(Math.floor(state.spiritStones))}.`;
   return null;
 }
 
@@ -205,7 +206,7 @@ export function teleportTo(ctx: GameContext, toId: string): boolean {
   s.map.regionId = toId;
   const first = !s.map.visited.includes(toId);
   if (first) s.map.visited.push(toId);
-  ctx.log(`🌀 The array blazes and folds the distance shut: you stand in ${regionName(toId)}. (−${cost.toLocaleString()} spirit stones)`, 'info');
+  ctx.log(`🌀 The array blazes and folds the distance shut: you stand in ${regionName(toId)}. (−${amount(cost)} spirit stones)`, 'info');
   greetArrival(ctx, toId);
   meetPastLife(ctx, toId, first);
   ctx.invalidate();

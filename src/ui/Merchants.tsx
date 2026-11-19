@@ -1,6 +1,6 @@
 import { ITEMS } from '../data/items';
 import { allMerchants, merchantBlocker, merchantsHere, merchantStock, type MerchantWhere } from '../engine/systems/merchants';
-import { duration } from './format';
+import { duration, fmtInt } from './format';
 import { useGame } from './useGame';
 import { CodexTick } from './ItemTip';
 import { useRecordSpend } from './purseTally';
@@ -45,7 +45,7 @@ export function MerchantStalls() {
                       <span className="faint text-sm">Yours</span>
                     ) : (
                       <button className="small" disabled={!!blocked} onClick={() => game.buyFromMerchant(m.id, o.itemId) && record(o.price)}>
-                        Buy · {o.price.toLocaleString()} stones
+                        Buy · {fmtInt(o.price)} stones
                       </button>
                     )}
                   </div>

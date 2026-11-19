@@ -5,6 +5,7 @@ import { realmStageName } from '../../data/realms';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { ActionState } from '../state';
+import { amount } from '../numText';
 
 /**
  * What happened while you were away, told as a short passage rather than a table.
@@ -33,7 +34,7 @@ export interface AwayFacts {
 }
 
 const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const say = (n: number) => (n < NUMBER_WORDS.length ? NUMBER_WORDS[n] : n.toLocaleString());
+const say = (n: number) => (n < NUMBER_WORDS.length ? NUMBER_WORDS[n] : amount(n));
 const plural = (n: number, one: string, many = `${one}s`) => `${say(n)} ${n === 1 ? one : many}`;
 const capital = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
@@ -52,7 +53,7 @@ function bestHaul(items: Record<string, number>): string | null {
   gains.sort((a, b) => b[1] - a[1]);
   const [id, n] = gains[0];
   const more = gains.length > 1 ? ', among other things' : '';
-  return `${n.toLocaleString()}× ${ITEMS[id].name}${more}`;
+  return `${amount(n)}× ${ITEMS[id].name}${more}`;
 }
 
 export function awayStory(f: AwayFacts): string[] {
@@ -98,7 +99,7 @@ export function awayStory(f: AwayFacts): string[] {
     out.push('You did nothing in particular, and a little qi found its way to you all the same.');
   }
   if (gained > 0 && a?.type !== 'meditate') out.push(`You are now at ${where}.`);
-  if (f.spiritStones > 0 && a?.type !== 'skill') out.push(`Your purse is ${Math.floor(f.spiritStones).toLocaleString()} spirit stones heavier.`);
+  if (f.spiritStones > 0 && a?.type !== 'skill') out.push(`Your purse is ${amount(Math.floor(f.spiritStones))} spirit stones heavier.`);
 
   // What happened along the way.
   if (f.moments.length) out.push(`Along the way: ${f.moments.slice(0, 3).map((m) => m.replace(/[.!]$/, '')).join('; ')}.`);

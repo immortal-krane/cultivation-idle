@@ -24,7 +24,7 @@ import type { AuctionLotState } from '../../engine/state';
 import { AmountSlider, ModifierList } from '../components';
 import { itemGroup } from '../itemGroups';
 import { Shelves, type Order } from './SettlementPanel';
-import { fmt, purseText } from '../format';
+import { fmt, purseText, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { CodexTick } from '../ItemTip';
 
@@ -164,7 +164,7 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
 
       <div className="kv">
         <span>Standing bid</span>
-        <span>{lot.bid.toLocaleString()}</span>
+        <span>{fmtInt(lot.bid)}</span>
         <span>Held by</span>
         <span className={leading ? 'jade' : ''}>{lot.leader ? bidderName(lot.leader) : 'Nobody yet'}</span>
         <span>Still bidding</span>
@@ -172,7 +172,7 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
       </div>
 
       <label className="col stack-1">
-        <span className="muted text-sm">Your bid (at least {floor.toLocaleString()})</span>
+        <span className="muted text-sm">Your bid (at least {fmtInt(floor)})</span>
         <input
           type="number"
           min={floor}
@@ -193,7 +193,7 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
             if (next && !next.settled) setBid(minimumRaise(next.bid));
           }}
         >
-          Bid {bid.toLocaleString()}
+          Bid {fmtInt(bid)}
         </button>
         <button
           onClick={() => {

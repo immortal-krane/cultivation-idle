@@ -29,6 +29,7 @@ import { currentRegionId, roadsBetween } from './map';
 import { here, tradeBlocker } from './settlement';
 import { grantTreasure } from './treasures';
 import { noteMissed } from './seclusion';
+import { amount, amount as stones } from '../numText';
 
 // The Auction House. See docs/SPEC.md (M10).
 
@@ -188,7 +189,7 @@ function openAuction(ctx: GameContext): void {
     const total = due.reduce((sum, c) => sum + c.payout, 0);
     earnStones(s, total, 'Auctions');
     a.consignments = a.consignments.filter((c) => c.readyAt > a.number);
-    ctx.log(`💰 The auction house settles your consignments: ${total.toLocaleString()} spirit stones.`, 'loot');
+    ctx.log(`💰 The auction house settles your consignments: ${amount(total)} spirit stones.`, 'loot');
   }
 
   noteMissed(s, `Auction ${a.number} opened and closed without you.`);
@@ -244,7 +245,7 @@ export function placeBid(ctx: GameContext, uid: number, amount: number): BidResu
   if (away) return { text: away, won: false, outbid: false };
 
   const floor = lot.leader === null ? lot.bid : minimumRaise(lot.bid);
-  if (amount < floor) return { text: `The auctioneer ignores you. The bid stands at ${lot.bid.toLocaleString()}.`, won: false, outbid: false };
+  if (amount < floor) return { text: `The auctioneer ignores you. The bid stands at ${stones(lot.bid)}.`, won: false, outbid: false };
   if (amount > s.spiritStones) return { text: 'You do not have that many spirit stones.', won: false, outbid: false };
 
   lot.bid = amount;
@@ -273,7 +274,7 @@ export function placeBid(ctx: GameContext, uid: number, amount: number): BidResu
 
   ctx.invalidate();
   return answered
-    ? { text: `${bidderName(lot.leader!)} raises to ${lot.bid.toLocaleString()}.`, won: false, outbid: true }
+    ? { text: `${bidderName(lot.leader!)} raises to ${stones(lot.bid)}.`, won: false, outbid: true }
     : { text: 'The room goes quiet. Nobody answers you.', won: false, outbid: false };
 }
 
@@ -305,7 +306,7 @@ function settleLot(ctx: GameContext, lot: AuctionLotState, forceWin: boolean): v
 
   if (!playerWins) {
     lot.outcome = lot.leader
-      ? `${bidderName(lot.leader)} takes ${lotName(lot)} for ${lot.bid.toLocaleString()}.`
+      ? `${bidderName(lot.leader)} takes ${lotName(lot)} for ${amount(lot.bid)}.`
       : `${lotName(lot)} goes unsold.`;
     ctx.invalidate();
     return;
@@ -324,8 +325,8 @@ function settleLot(ctx: GameContext, lot: AuctionLotState, forceWin: boolean): v
     addItem(s, lot.defId, lot.qty);
   }
 
-  lot.outcome = `Yours, for ${price.toLocaleString()} spirit stones.`;
-  ctx.log(`🔨 You win ${lotName(lot)} for ${price.toLocaleString()} spirit stones.`, 'loot');
+  lot.outcome = `Yours, for ${amount(price)} spirit stones.`;
+  ctx.log(`🔨 You win ${lotName(lot)} for ${amount(price)} spirit stones.`, 'loot');
   if (rollAuctionAmbush(ctx)) followedHome(ctx, price);
   ctx.invalidate();
 }
@@ -353,12 +354,12 @@ function followedHome(ctx: GameContext, price: number): void {
   if (fight.won) {
     const purse = Math.round(price * ROBBER_PURSE_SHARE);
     earnStones(s, purse, 'Ambushes');
-    ctx.log(`⚔️ Somebody followed you from the auction house and tried their luck in an alley. You left them there, and their purse of ${purse.toLocaleString()} spirit stones came with you.`, 'loot');
+    ctx.log(`⚔️ Somebody followed you from the auction house and tried their luck in an alley. You left them there, and their purse of ${amount(purse)} spirit stones came with you.`, 'loot');
   } else {
     const taken = Math.min(s.spiritStones, Math.round(price * ROBBED_SHARE));
     spendStones(s, taken, 'Ambushes');
     s.player.hp = Math.max(1, Math.round(s.player.hp * 0.5));
-    ctx.log(`⚔️ Somebody followed you from the auction house and caught you in an alley. They took ${taken.toLocaleString()} spirit stones and left you bleeding. Your new prize, they never found.`, 'danger');
+    ctx.log(`⚔️ Somebody followed you from the auction house and caught you in an alley. They took ${amount(taken)} spirit stones and left you bleeding. Your new prize, they never found.`, 'danger');
   }
   addStat(s, 'auctionAmbushes');
 }

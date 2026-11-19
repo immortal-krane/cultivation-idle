@@ -5,6 +5,7 @@ import { randInt } from '../rng';
 import { addStat, type GameContext, type GameState, earnStones } from '../state';
 import { effectiveLuck } from './luck';
 import { changeRelation, playerDuelStats, playerProgress, rivalProgress, rivalsNearPlayer, rivalStatsAt, simulateDuel, type DuelResult, type DuelStats } from './rivals';
+import { amount } from '../numText';
 
 // The Open Tournament (the Martial Stage pass, approved 2026-10-29): once a week, a bracket of eight
 // on the Martial Stage, open to anyone with a name worth fighting, a sect or none. You and the seven
@@ -105,10 +106,10 @@ export function runOpenTournament(g: GameContext, now: number): OpenTournamentRe
   addStat(s, 'openTournaments');
   if (report.winner === 'you') {
     addStat(s, 'openTournamentsWon');
-    g.log(`🏆 You win the Open Tournament on the Martial Stage: ${report.stones.toLocaleString()} spirit stones, and every name on the stele heard it.`, 'loot');
+    g.log(`🏆 You win the Open Tournament on the Martial Stage: ${amount(report.stones)} spirit stones, and every name on the stele heard it.`, 'loot');
   } else {
     g.log(
-      `🏆 The Open Tournament: you go out in the ${OPEN_ROUND_NAMES[Math.min(report.finish, 2)].toLowerCase()}, with ${report.stones.toLocaleString()} spirit stones. ${RIVAL_BY_ID[report.winner]?.name ?? 'Somebody'} takes it.`,
+      `🏆 The Open Tournament: you go out in the ${OPEN_ROUND_NAMES[Math.min(report.finish, 2)].toLowerCase()}, with ${amount(report.stones)} spirit stones. ${RIVAL_BY_ID[report.winner]?.name ?? 'Somebody'} takes it.`,
       'info',
     );
   }

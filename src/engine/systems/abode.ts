@@ -32,6 +32,7 @@ import { addStat, type AbodeRaid, type GameContext, type GameState, type Persona
 import { addItem, haveForCost, payCost, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
 import { playerDuelStats, playerProgress, simulateDuel, statsAtProgress, type DuelStats } from './rivals';
+import { amount } from '../numText';
 
 // Cave abode. See docs/SPEC.md (M6) §1.
 
@@ -252,7 +253,7 @@ function plundered(g: GameContext): void {
     removeItem(s, id, n);
     taken.push(`${n} ${ITEMS[id].name}`);
   }
-  const what = [stones > 0 ? `${stones.toLocaleString()} spirit stones` : null, ...taken].filter(Boolean).join(', ');
+  const what = [stones > 0 ? `${amount(stones)} spirit stones` : null, ...taken].filter(Boolean).join(', ');
   const text = `The ${raiderKind(raid).party} left your abode with ${what || 'nothing worth the trouble'}. Your rooms stand as they were.`;
   g.log(`🏚️ ${text}`, 'warning');
   s.abode.raidsLost = (s.abode.raidsLost ?? 0) + 1;

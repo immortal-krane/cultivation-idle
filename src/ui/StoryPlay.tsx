@@ -4,7 +4,8 @@ import type { StoryFightResult } from '../engine/systems/storyPlay';
 import { fireBand, fireDone, fireScore, fireStep, startFire, FIRE_SECONDS, type FireGame } from '../world3d/handGames';
 import { useSettings } from '../platform/settings';
 import { Bar } from './components';
-import { DUEL_SPEED, DuelPlaybackChoice } from './DuelReplay';
+import { DuelPlaybackChoice } from './DuelReplay';
+import { DUEL_SPEED } from './duelSpeed';
 import { fmt } from './format';
 
 /**

@@ -3,6 +3,7 @@ import { DUEL_CONCEDE_AT, DUEL_FORM_SWING, DUEL_MAX_SEC, type DuelBlow } from '.
 import { DUEL_PLAYBACKS, updateSettings, useSettings, type DuelPlayback } from '../platform/settings';
 import { Bar, Modal } from './components';
 import { fmt } from './format';
+import { DUEL_SPEED } from './duelSpeed';
 
 /**
  * A Martial Stage duel played back from its own record (roadmap stage 43, release 3; the outside
@@ -18,8 +19,6 @@ export interface DuelShow {
   text: string;
 }
 
-/** How fast each choice plays a duel's seconds. Instant is never played. */
-export const DUEL_SPEED: Record<DuelPlayback, number> = { watch: 1, fast: 4, instant: Infinity };
 const LABEL: Record<DuelPlayback, string> = { watch: 'Watch', fast: 'Fast', instant: 'Instant' };
 
 /** The rules a duel is fought by, said where it is offered and while it plays (F24). */

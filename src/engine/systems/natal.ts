@@ -10,6 +10,7 @@ import { forgeMult } from './beyond';
 import { refinementMult } from './refinement';
 import { nameBonusPct } from './lifeMarks';
 import { bondsOpen } from './trials';
+import { amount } from '../numText';
 
 // The natal treasure (本命法宝; El's ask, approved 2026-10-29): gear that grows with you. Bind one
 // piece you own, and at every realm you reach, temper it to follow you there. Its flat numbers grow
@@ -142,7 +143,7 @@ export function temperBlocker(state: GameState, bond = 0): string | null {
   if (held.realm >= state.player.realm) return 'It has followed you as far as you have come. Reach the next realm first.';
   const cost = temperCost(state, bond);
   if (itemCount(state, REFINING_STONE) < cost.refiningStones) return `Needs ${cost.refiningStones} Refining Stones.`;
-  if (state.spiritStones < cost.stones) return `Needs ${cost.stones.toLocaleString()} spirit stones.`;
+  if (state.spiritStones < cost.stones) return `Needs ${amount(cost.stones)} spirit stones.`;
   return null;
 }
 

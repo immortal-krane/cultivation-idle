@@ -15,6 +15,7 @@ import { spendStones, type GameContext, type GameState, type WorldDev } from '..
 import { gainInsightSpilling } from './dao';
 import { addItem, itemCount, removeItem } from './inventory';
 import { bestDaoLevel, mainWorldLit, smallWorldLit } from './worlds';
+import { amount } from '../numText';
 
 /**
  * Growing a lit world, seed to sanctuary, by tending it (roadmap stage 42, release 3; the numbers and
@@ -110,7 +111,7 @@ export function makeWorldOffering(g: GameContext, key: string, region: string): 
   removeItem(s, o.itemId, o.qty);
   spendStones(s, o.stones, 'worlds');
   devFor(s, key, region).paid = true;
-  g.log(`You leave ${o.qty} ${ITEMS[o.itemId]?.name ?? o.itemId} and ${o.stones.toLocaleString()} spirit stones on the world. It takes them in.`, 'info');
+  g.log(`You leave ${o.qty} ${ITEMS[o.itemId]?.name ?? o.itemId} and ${amount(o.stones)} spirit stones on the world. It takes them in.`, 'info');
   return true;
 }
 
@@ -339,8 +340,8 @@ export function stewardLedger(s: GameState): StewardLine[] {
     let status: string;
     if (blocker) status = blocker;
     else if (offering) {
-      const goods = `${offering.qty.toLocaleString()} ${ITEMS[offering.itemId]?.name ?? offering.itemId}`;
-      status = `Waiting for an offering: ${goods} and ${offering.stones.toLocaleString()} spirit stones.`;
+      const goods = `${amount(offering.qty)} ${ITEMS[offering.itemId]?.name ?? offering.itemId}`;
+      status = `Waiting for an offering: ${goods} and ${amount(offering.stones)} spirit stones.`;
     } else {
       const { done, need } = stepProgress(s, key);
       status = `Tending, ${Math.floor((done / Math.max(1, need)) * 100)}% of the way to ${WORLD_STAGES[dev.stage + 1]}.`;

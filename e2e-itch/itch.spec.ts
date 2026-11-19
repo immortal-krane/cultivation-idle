@@ -41,10 +41,9 @@ test.describe('the itch build, nested and framed', () => {
     // Character creation, then into the game proper.
     await expect(g.getByRole('heading', { name: 'Who Are You?' })).toBeVisible({ timeout: 30_000 });
 
-    // The story's opening first, then the detail question and the creation tour (src/ui/Guidance.tsx).
+    // The story's opening first, then the detail question (src/ui/Guidance.tsx).
     await readStory(page, g);
     await g.getByRole('button', { name: /^Continue with/ }).click();
-    await g.getByRole('button', { name: 'Skip the tour' }).click();
     await fillCreation(g, 'Frame Test');
     await expect(g.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
 
@@ -83,7 +82,6 @@ test.describe('the itch build, nested and framed', () => {
     await expect(g.getByRole('heading', { name: 'Who Are You?' })).toBeVisible({ timeout: 30_000 });
     await readStory(page, g);
     await g.getByRole('button', { name: /^Continue with/ }).click();
-    await g.getByRole('button', { name: 'Skip the tour' }).click();
     const frame = page.frames()[1];
     expect(await frame.evaluate(() => document.documentElement.classList.contains('itch-frame'))).toBe(true);
     await page.mouse.move(640, 400);

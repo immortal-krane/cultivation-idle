@@ -12,6 +12,7 @@ import { gainTreasureLead, leadBlocker } from './treasureLeads';
 import { effectiveLuck, luckyRoll } from './luck';
 import { skillLevel } from './skills';
 import { localDateKey } from './time';
+import { amount } from '../numText';
 
 // Divination. See docs/SPEC.md (M6) §4.
 
@@ -40,7 +41,7 @@ export function readingBlocker(state: GameState, id: string, now: number): strin
   if (skillLevel(state, 'divination') < r.level) return `Requires Divination ${r.level}.`;
   if (state.divination.readings?.[id] === localDateKey(now)) return 'Cast today already. The stars move on by tomorrow.';
   const cost = readingCost(state, id);
-  if (itemCount(state, 'fate_thread') < cost.threads) return `Needs ${cost.threads.toLocaleString()} Fate Threads.`;
+  if (itemCount(state, 'fate_thread') < cost.threads) return `Needs ${amount(cost.threads)} Fate Threads.`;
   if (itemCount(state, 'star_fragment') < cost.fragments) return `Needs ${cost.fragments} Star Fragment${cost.fragments === 1 ? '' : 's'}.`;
   if (id === 'fatedMeeting' && state.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return 'Too many opportunities wait on you already.';
   if (id === 'hiddenTreasure' && leadBlocker(state)) return leadBlocker(state);

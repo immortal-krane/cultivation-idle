@@ -436,11 +436,11 @@ function ResistancePanel() {
       ) : (
         <ConfirmButton
           className="danger"
-          question={`Purge? It costs ${purgeCost(s.player.realm).toLocaleString()} spirit stones, ${PURGE_CULTIVATION_LOSS_PCT}% of your current stage's qi, and ${PURGE_PURITY_COST} purity.`}
+          question={`Purge? It costs ${fmtInt(purgeCost(s.player.realm))} spirit stones, ${PURGE_CULTIVATION_LOSS_PCT}% of your current stage's qi, and ${PURGE_PURITY_COST} purity.`}
           confirm="Purge"
           onConfirm={() => setMessage(game.purgeResistance())}
         >
-          Purge the residue ({purgeCost(s.player.realm).toLocaleString()} stones)
+          Purge the residue ({fmtInt(purgeCost(s.player.realm))} stones)
         </ConfirmButton>
       )}
     </section>

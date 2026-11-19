@@ -41,6 +41,7 @@ import { regionName } from './place';
 import { envoyReceived, relationOf } from './diplomacy';
 import { REGION_MAP_BY_ID } from '../../data/map';
 import { sectLog } from './sectChronicle';
+import { amount } from '../numText';
 
 export { sectLog };
 
@@ -208,7 +209,7 @@ function comeBack(ctx: GameContext, d: DiscipleState, day: number): void {
     changeDiscipleLoyalty(d, ANSWER_LOYALTY.leave);
     s.ownSect.pending.stones += 200 * (d.realm + 1);
     noteMoment(d, day, MOMENTS.home);
-    sectLog(ctx, `${d.name} is back from home, with ${(200 * (d.realm + 1)).toLocaleString()} spirit stones' worth of thanks.`);
+    sectLog(ctx, `${d.name} is back from home, with ${amount(200 * (d.realm + 1))} spirit stones' worth of thanks.`);
     return;
   }
   const region = away.regionId ? regionName(away.regionId) : 'the wilds';
@@ -224,7 +225,7 @@ function comeBack(ctx: GameContext, d: DiscipleState, day: number): void {
   if (away.kind === 'escort') {
     const pay = Math.round(discipleOutput(d.realm, d.grade) * ESCORT_PAY_PER_WORTH * more);
     s.ownSect.pending.stones += pay;
-    const what = `${pay.toLocaleString()} spirit stones`;
+    const what = `${amount(pay)} spirit stones`;
     noteMoment(d, day, MOMENTS.escorted, { region, what });
     sectLog(ctx, `${d.name} is back from escorting a caravan through ${region}: ${what}.`);
     ctx.log(`🐎 ${d.name} is back from ${region} with ${what} for the sect.`, 'loot');
@@ -262,7 +263,7 @@ function hunt(s: GameState, d: DiscipleState, regionId: string, more: number): {
     .slice(0, 2)
     .map(([id, qty]) => `${qty} ${ITEMS[id]?.name ?? id}`);
   const rest = Object.keys(items).length - top.length;
-  return { summary: [`${stones.toLocaleString()} spirit stones`, ...top, ...(rest > 0 ? [`${rest} other things`] : [])].join(', ') };
+  return { summary: [`${amount(stones)} spirit stones`, ...top, ...(rest > 0 ? [`${rest} other things`] : [])].join(', ') };
 }
 
 // ── Requests ─────────────────────────────────────────────────────────
