@@ -97,7 +97,8 @@ export function BodyMap({ seated: wantSeated = false }: { seated?: boolean } = {
   // body. The build only writes it for the painting bodyArt.ts was measured on (meridianChart.json),
   // so a new chart that has not been measured yet leaves the drawn figure in place rather than
   // putting the old chart's points on a new body.
-  const k = seated ? 0.85 : art ? ART_SCALE : 1;
+  // Markers on the seated painting drawn a size larger, to read at the panel's size.
+  const k = seated ? 1.3 : art ? ART_SCALE : 1;
   const view = seated ? '-8 -18 376 386' : art ? `${ART_VIEW.x} ${ART_VIEW.y} ${ART_VIEW.width} ${ART_VIEW.height}` : '-6 -42 212 414';
   const dantian = P({ x: 100, y: 196 });
   // What the dantian holds at this realm (data/dantian.ts), and the frame for the light that

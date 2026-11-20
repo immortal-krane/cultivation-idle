@@ -9,6 +9,11 @@
  */
 export const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qn', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd', 'Td', 'Qad', 'Qid', 'Sxd', 'Spd', 'Ocd', 'Nod', 'Vg'];
 
+/** "the Frost Wyrm Sinew", but "The Last Abbot's Blood" alone: a name that already begins with The keeps it. */
+export function theName(name: string): string {
+  return /^the /i.test(name) ? name : `the ${name}`;
+}
+
 /** A short form from a thousand up: 270.0B. */
 export function shortNumber(n: number, digits = 1): string {
   if (!Number.isFinite(n)) return '∞';

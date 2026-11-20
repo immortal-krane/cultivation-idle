@@ -1,3 +1,4 @@
+import { theName } from '../numText';
 import { BEAST_SPECIES } from '../../data/beasts';
 import { BODY_REALMS, TRIAL_PILL_SHARE } from '../../data/bodyRoad';
 import { MONSTERS, REGIONS, TECHNIQUE_LIST } from '../../data/combat';
@@ -158,7 +159,7 @@ function buildSources(): Record<string, ItemSource[]> {
   add(TREATISE_ITEM, { text: 'Now and then in the chest of a dungeon at your own level', hint: 'In a dungeon’s chest', page: 'combat' });
   // The Body Road's rare materials (data/bodyRoad.ts): won from a king, once a life, never bought.
   for (const r of BODY_REALMS) {
-    if (r.rare) add(r.rare.itemId, { text: `Won from the ${MONSTERS[r.rare.holder]?.name ?? 'king that holds it'}, once a life, when your body walks the road to ${r.name}`, hint: 'Won from a king, once a life', page: 'physique' });
+    if (r.rare) add(r.rare.itemId, { text: `Won from ${theName(MONSTERS[r.rare.holder]?.name ?? 'king that holds it')}, once a life, when your body walks the road to ${r.name}`, hint: 'Won from a king, once a life', page: 'physique' });
   }
 
   // One line per place: a recipe listed twice, or two sects' identical shelves, read as one.

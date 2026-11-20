@@ -65,7 +65,7 @@ import { ITEMS } from '../../data/items';
 import { MONSTERS } from '../../data/combat';
 import { realmTitle } from '../../data/realms';
 import type { Modifier } from '../../data/types';
-import { amount } from '../numText';
+import { amount, theName } from '../numText';
 import { nextFloat } from '../rng';
 import { addStat, spendStones, type BodyTrialRun, type GameContext, type GameState, type GuardQuality, type TrialBlow } from '../state';
 import { playerStats } from '../stats';
@@ -366,7 +366,7 @@ function inheritanceSpoils(g: GameContext, monsterId: string): void {
     if (nextFloat(s.rng) >= INHERITANCE_CHANCE) continue;
     lb.inheritances = [...lb.inheritances, d.id];
     if (practisedInheritances(s).length < inheritanceSlots(s.bodyRoad.realm)) lb.practised = [...(lb.practised ?? []), d.id];
-    g.log(`📜 Where the ${MONSTERS[monsterId]?.name ?? 'king'} fell, you find an inheritance: the ${d.name}. It is yours in every life.`, 'realm');
+    g.log(`📜 Where ${theName(MONSTERS[monsterId]?.name ?? 'king')} fell, you find an inheritance: ${theName(d.name)}. It is yours in every life.`, 'realm');
     g.invalidate();
   }
 }
@@ -471,7 +471,7 @@ export function roadSpoils(g: GameContext, monsterId: string): void {
   if (!next?.open || !rare || rare.holder !== monsterId) return;
   if (s.bodyRoad.absorbed || haveForCost(s, rare.itemId) > 0) return;
   addItem(s, rare.itemId, 1);
-  g.log(`The ${MONSTERS[monsterId]?.name ?? 'king'} leaves its ${ITEMS[rare.itemId].name}: what your ${next.name} needs.`, 'loot');
+  g.log(`${theName(MONSTERS[monsterId]?.name ?? 'king').replace(/^t/, 'T')} leaves ${theName(ITEMS[rare.itemId].name)}: what your ${next.name} needs.`, 'loot');
 }
 
 // ── Injury ──────────────────────────────────────────────────────────────────────────────────────
@@ -758,7 +758,7 @@ export function trialBlocker(state: GameState): string | null {
   if (state.player.realm < next.qiRealm) return `Needs ${realmTitle(next.qiRealm)}`;
   if (r.injurySec > 0) return 'Your injury has to heal first';
   if (next.rare && !r.absorbed && haveForCost(state, next.rare.itemId) < 1) {
-    return `Needs the ${ITEMS[next.rare.itemId].name}, won from the ${MONSTERS[next.rare.holder]?.name ?? 'king that holds it'}`;
+    return `Needs ${theName(ITEMS[next.rare.itemId].name)}, won from ${theName(MONSTERS[next.rare.holder]?.name ?? 'king that holds it')}`;
   }
   const stones = trialStones(next.realm);
   if (state.spiritStones < stones) return `Needs ${amount(stones)} spirit stones`;
@@ -788,7 +788,7 @@ export function beginTrial(g: GameContext, played: boolean): boolean {
   if (def.rare && !r.absorbed) {
     payCost(s, def.rare.itemId, 1);
     r.absorbed = true;
-    g.log(`You absorb the ${ITEMS[def.rare.itemId].name}. Its strength stays in your ${def.part} for the rest of this life.`, 'realm');
+    g.log(`You absorb ${theName(ITEMS[def.rare.itemId].name)}. Its strength stays in your ${def.part} for the rest of this life.`, 'realm');
   }
   r.attempts++;
   addStat(s, 'temperingTrials');

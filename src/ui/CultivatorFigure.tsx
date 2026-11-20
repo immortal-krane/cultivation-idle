@@ -29,7 +29,7 @@ interface Frame {
 function Stage({ art, label, still, children }: { art: string | undefined; label: string; still: boolean; children: (f: Frame) => ReactNode }) {
   const uid = useId().replace(/:/g, '');
   const P = (p: Pt): Pt => (art ? seatedPoint(p) : p);
-  const k = art ? 0.85 : 1;
+  const k = art ? 1.1 : 1;
   const view = art ? '-8 -18 376 386' : '-6 -42 212 414';
   return (
     <svg className={`cultivator-figure ${art ? 'seated' : ''} ${still ? 'still' : ''}`} viewBox={view} role="img" aria-label={label}>
@@ -105,8 +105,9 @@ export function BodyFigure() {
             <>
               <ellipse {...aura} className={`body-aura ${has(8) ? 'golden' : has(1) ? 'skin' : ''} ${working === 'skin' || working === 'whole' ? 'working' : ''} ${tempering ? 'breath-body' : ''}`} filter={`url(#${uid}-soft)`} />
               <Painted art={art} uid={uid} />
-              {/* Flesh: the torso warms under the robe. */}
-              <ellipse cx={chest.x} cy={chest.y} rx={34 * k} ry={52 * k} className={`${layer('flesh', 2)} ${tempering ? 'breath-body' : ''}`} filter={`url(#${uid}-blur)`} />
+              {/* Flesh: the torso warms under the robe. It breathes only once it is tempered or being
+                  tempered: the breath's own opacity would otherwise show it at Skin Tempering. */}
+              <ellipse cx={chest.x} cy={chest.y} rx={34 * k} ry={52 * k} className={`${layer('flesh', 2)} ${tempering && (has(2) || working === 'flesh') ? 'breath-body' : ''}`} filter={`url(#${uid}-blur)`} />
               {/* Sinew: cords down the arms, where the painting wraps the forearms, and through the crossed legs. */}
               {[ARM_L, ARM_R, LEG_L, LEG_R].map((pts, i) => (
                 <polyline key={i} points={line(P, pts)} className={layer('sinew', 3)} strokeWidth={2.4 * k} />

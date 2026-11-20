@@ -1,7 +1,7 @@
 /* The cultivator on the Body Road and Soul pages (CultivatorFigure.tsx), sized as the Cultivation
    page's figure is (cultivation.css, .bodymap). Colour carries no meaning alone: the caption says
    what is tempered, tempering, soaking or nurtured. */
-.cultivator-figure-wrap { margin: 0 auto; width: 100%; max-width: 280px; min-width: 0; }
+.cultivator-figure-wrap { margin: 0 auto; width: 100%; max-width: 420px; min-width: 0; }
 .cultivator-figure { width: 100%; height: clamp(260px, 44svh, 400px); display: block; }
 /* The seated paintings are square: they take their width, not a tall stage. */
 .cultivator-figure.seated { height: auto; aspect-ratio: 376 / 386; }
@@ -19,6 +19,8 @@
 .body-layer.tempered { opacity: 0.85; }
 .body-layer.working { opacity: 1; }
 ellipse.body-layer.flesh { fill: color-mix(in srgb, var(--crimson) 45%, transparent); }
+/* Once tempered, the flesh is a warmth under the robe, not a colour on it; brighter only while tempered. */
+ellipse.body-layer.flesh.tempered:not(.working) { opacity: 0.4; }
 polyline.body-layer.sinew { stroke: var(--gold); stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 3px var(--gold)); }
 circle.body-layer.bone { fill: var(--gold); stroke: var(--bg); stroke-width: 2; }
 circle.body-layer.blood { fill: var(--crimson); }
@@ -54,6 +56,9 @@ polyline.body-layer.marrow { stroke: var(--jade); stroke-linecap: round; filter:
 @media (prefers-reduced-motion: reduce) {
   .cultivator-figure * { animation: none !important; }
 }
+
+/* The figure above what it shows, large in its own panel. */
+.figure-above { display: flex; flex-direction: column; gap: var(--space-4); }
 
 /* The figure beside what it shows. */
 .figure-beside { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: var(--space-4); align-items: start; }

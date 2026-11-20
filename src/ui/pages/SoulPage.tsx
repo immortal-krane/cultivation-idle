@@ -48,7 +48,7 @@ export function SoulPage() {
       ) : (
         <div className="col stack-4">
           {/* The cultivator, as the Cultivation page shows them, with the soul drawn out of the body. */}
-          <div className="figure-beside">
+          <div className="figure-above">
             <section className="panel" aria-label="Your soul">
               <SoulFigure />
             </section>

@@ -32,7 +32,7 @@ export function MeridiansPage() {
         <div className="col stack-4">
           <section className="panel circulation-panel">
             <div className="circulation-grid">
-              <BodyMap />
+              <BodyMap seated />
               <div className="col text-sm">
                 <span><span className="jade">●</span> Open minor acupoint</span>
                 <span><span className="danger-text">●</span> Seal being hammered open</span>

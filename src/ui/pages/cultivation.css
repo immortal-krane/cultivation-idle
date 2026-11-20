@@ -1,6 +1,6 @@
 .circulation-grid {
   display: grid;
-  grid-template-columns: minmax(180px, 280px) minmax(0, 36rem);
+  grid-template-columns: minmax(220px, 420px) minmax(0, 36rem);
   gap: var(--space-4);
   align-items: center;
   justify-content: center;
@@ -21,6 +21,8 @@
 }
 
 .bodymap-figure { margin: 0 auto; width: 100%; max-width: 280px; min-width: 0; position: relative; }
+/* The seated painting is square: it takes a wider column than the standing chart did. */
+.bodymap-figure:has(.bodymap.seated) { max-width: 420px; }
 .circulation-controls { gap: var(--space-3); min-width: 0; }
 .circulation-settings .segmented { flex: 0 0 auto; }
 .circulation-settings .segmented button { white-space: nowrap; }
@@ -530,3 +532,8 @@
 }
 
 .bodymap.seated { height: auto; aspect-ratio: 376 / 386; }
+/* On the seated painting, the routes and points drawn thick enough to read at the panel's size. */
+.bodymap.seated .route-seg { stroke-width: 3.4; }
+.bodymap.seated .route-seg.closed { stroke-dasharray: 5 6; }
+.bodymap.seated .acupoint circle { stroke-width: 2.4; }
+.bodymap.seated .gate polygon { stroke-width: 2.4; }

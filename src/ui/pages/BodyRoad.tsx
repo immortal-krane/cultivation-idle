@@ -65,6 +65,7 @@ import { canTemper, progressPerSession, TEMPER_RESUME_HP_PCT } from '../../engin
 import { SKILL_ACTIONS } from '../../data/skills';
 import { skillLevel } from '../../engine/systems/skills';
 import { useGo } from '../go';
+import { theName } from '../../engine/numText';
 import { bodyRoadHeaderArt, trialArt } from '../art/gameArt';
 import { TemperFood } from './TemperFood';
 import { BodyFigure } from '../CultivatorFigure';
@@ -87,8 +88,8 @@ export function BodyRoadTab() {
   return (
     <ReturnToTrial.Provider value={() => setHidden(false)}>
       <div className="col stack-4">
-        {/* The cultivator, as the Cultivation page shows them, beside the road they walk. */}
-        <div className="figure-beside">
+        {/* The cultivator, as the Cultivation page shows them, above the road they walk. */}
+        <div className="figure-above">
           <section className="panel" aria-label="Your body">
             <BodyFigure />
           </section>
@@ -428,12 +429,12 @@ function Rare() {
     <div className="text-sm">
       <span className="faint">Rare material: </span>
       {rare.absorbed ? (
-        <span className="jade">the {item.name} is in your body for this life.</span>
+        <span className="jade">{theName(item.name)} is in your body for this life.</span>
       ) : rare.have ? (
-        <span className="jade">you hold the {item.name}. It is absorbed when you face the trial.</span>
+        <span className="jade">you hold {theName(item.name)}. It is absorbed when you face the trial.</span>
       ) : (
         <span>
-          the {item.name}, won from {holder}. Never sold: beat it while you walk toward this realm, and it leaves it, once a life.
+          {theName(item.name)}, won from {theName(holder)}. Never sold: beat it while you walk toward this realm, and it leaves it, once a life.
         </span>
       )}
     </div>
@@ -936,7 +937,8 @@ function Impact() {
     // Pressed while still breathing, or pressed already: nothing. Pressed too early: the guard drops.
     if (breath || pressedRef.current) return;
     const left = TRIAL_WINDUP_SEC - (performance.now() - start.current) / 1000;
-    const q: GuardQuality = left <= PERFECT_WINDOW_SEC ? 'perfect' : left <= GOOD_WINDOW_SEC ? 'good' : 'miss';
+    // After the impact has landed (a press the next frame had not yet resolved), it is too late, not perfect.
+    const q: GuardQuality = left < 0 ? 'miss' : left <= PERFECT_WINDOW_SEC ? 'perfect' : left <= GOOD_WINDOW_SEC ? 'good' : 'miss';
     pressedRef.current = q;
     setPressed(q);
   }

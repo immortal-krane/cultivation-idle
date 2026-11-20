@@ -54,9 +54,12 @@ test('the full character and immortal halo fit on both pages without stretching 
       };
     });
     expect(metrics.haloFits, `${name}: the crown is clipped`).toBe(true);
-    if (metrics.imageRatio !== null) expect(metrics.imageRatio).toBeCloseTo(2 / 3);
+    // The seated painting (art/cultivators/qi.png) is square and shown up to 420 wide; without the
+    // art, the standing chart (2:3) or the drawn figure keeps the narrower column.
+    const seated = await figure.locator('svg.bodymap.seated').count();
+    if (metrics.imageRatio !== null) expect(metrics.imageRatio).toBeCloseTo(seated ? 1 : 2 / 3);
     expect(metrics.height).toBeLessThanOrEqual(480);
-    expect(metrics.width).toBeLessThanOrEqual(280);
+    expect(metrics.width).toBeLessThanOrEqual(seated ? 420 : 280);
     expect(metrics.overflow).toBeLessThanOrEqual(1);
     await figure.locator('svg.bodymap').scrollIntoViewIfNeeded();
     await page.locator('.circulation-panel').first().screenshot({ path: info.outputPath(`${name.toLowerCase()}.png`), animations: 'disabled' });
