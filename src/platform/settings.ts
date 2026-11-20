@@ -70,7 +70,7 @@ export interface DeviceSettings {
   duelPlayback: DuelPlayback;
   /** The Three Thousand as a list, the galaxy not drawn: kept once chosen (Atyi, 2026-11-18). */
   galaxyList: boolean;
-  /** Worlds pinned to the top of The Three Thousand, by key (engine/systems/worldGrowth.ts), newest last (Aaru, 2026-11-18). */
+  /** Pins this device kept before they moved into the save (legacy.pinnedWorlds). Carried in once by The Three Thousand, then empty. */
   pinnedWorlds: string[];
   /** Items to watch for at auction, by id: the Overview says when one is on a board (a review, 2026-11-18). */
   auctionWatch: string[];

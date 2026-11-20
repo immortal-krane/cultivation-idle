@@ -21,7 +21,7 @@ import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { breakthroughChance } from './systems/cultivation';
-import { contemplateBlocker, feedDaos, isDaoAtBottleneck, isDaoReady, masteredDaos, masteryModifierSources, tickContemplation, timeToBottleneck } from './systems/dao';
+import { contemplateBlocker, contemplationGainPerSec, contemplationRate, feedDaos, isDaoAtBottleneck, isDaoReady, masteredDaos, masteryModifierSources, tickContemplation, timeToBottleneck } from './systems/dao';
 
 // The Daos (the owner's list): eighty-four in four kinds, each fed by what it is about; your own Dao
 // asked by the immortal realms; Dao Mastery; and the Dao page's pass.
@@ -142,6 +142,19 @@ describe('Dao Mastery', () => {
     const names = masteryModifierSources(g.state).map((x) => x.source);
     expect(names).toContain('Dao Mastery (18 mastered)');
     expect(names).toContain(DAO_CATEGORIES.find((c) => c.id === 'elemental')!.set.name);
+  });
+});
+
+describe('the contemplation rate the Dao page shows', () => {
+  it('counts insight bonuses, as the real gain does (hentaiko)', () => {
+    const g = game();
+    const real = g.mods();
+    g.mods = () => ({ ...real, insightPct: (real.insightPct ?? 0) + 50 });
+    expect(contemplationGainPerSec(g)).toBeCloseTo(contemplationRate(g) * (1 + g.mods().insightPct / 100));
+    g.contemplate('wood');
+    const before = g.state.stats.insightGained ?? 0;
+    tickContemplation(g, 1);
+    expect((g.state.stats.insightGained ?? 0) - before).toBeCloseTo(contemplationGainPerSec(g));
   });
 });
 

@@ -52,6 +52,14 @@ export function breachPills(state: GameState): string[] {
   return Object.keys(state.bank).filter((id) => ITEMS[id]?.pill?.breachBonus && itemCount(state, id) > 0);
 }
 
+/**
+ * Each failed breach of a gate steadies the next, to a ceiling, as a failed breakthrough does
+ * (hentaiko; engine/systems/cultivation.ts, BREAKTHROUGH_PER_TRY). Still under BREACH_MAX_CHANCE, and
+ * a failure still costs the injury and most of the pressure, so it only shortens a long bad run.
+ */
+export const BREACH_PER_TRY = 0.05;
+export const BREACH_TRY_CAP = 0.25;
+
 /** Talent: spirit root quality, with a bonus for an innate physique. 1.0 ≈ an average Human Root. */
 export function talentMultiplier(state: GameState): number {
   return (rootTalent(state.player.root) / 1.2) * (bornGenius(state) ? INNATE_TALENT_MULT : 1);
@@ -75,6 +83,8 @@ export function breachChance(g: GameContext, def: MajorAcupointDef, pillIds: str
   for (const id of new Set(pillIds)) {
     if (allowed.includes(id)) parts.push({ label: ITEMS[id].name, value: ITEMS[id].pill!.breachBonus! });
   }
+  const tries = s.gates.failed?.[def.id] ?? 0;
+  if (tries > 0) parts.push({ label: `Earlier tries (${tries})`, value: Math.min(BREACH_TRY_CAP, tries * BREACH_PER_TRY) });
   const raw = parts.reduce((sum, p) => sum + p.value, 0);
   return { chance: Math.max(BREACH_MIN_CHANCE, Math.min(BREACH_MAX_CHANCE, raw)), raw, capped: raw >= BREACH_MAX_CHANCE, parts };
 }
@@ -150,6 +160,7 @@ export function attemptBreach(g: GameContext, pillIds: string[]): { success: boo
 
   if (nextFloat(s.rng) < chance) {
     s.gates.opened.push(def.id);
+    if (s.gates.failed) delete s.gates.failed[def.id];
     s.gates.assault = null;
     addStat(s, 'gatesOpened');
     g.log(`The ${def.name} bursts open! Heaven and earth qi roar through a gate few mortals ever open.`, 'realm');
@@ -158,6 +169,8 @@ export function attemptBreach(g: GameContext, pillIds: string[]): { success: boo
   }
 
   a.pressure *= BREACH_FAIL_PRESSURE_KEPT;
+  s.gates.failed ??= {};
+  s.gates.failed[def.id] = (s.gates.failed[def.id] ?? 0) + 1;
   s.buffs = s.buffs.filter((b) => b.id !== 'meridianInjury');
   s.buffs.push({ id: 'meridianInjury', name: 'Meridian Injury', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -50 }], remainingSec: 900 });
   g.log(`The ${def.name} holds. The rebound tears your meridians.`, 'danger');

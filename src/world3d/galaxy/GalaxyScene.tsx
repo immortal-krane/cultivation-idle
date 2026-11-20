@@ -419,11 +419,19 @@ function Worlds({ lit, grown, positions, view, hover }: { lit: Uint8Array; grown
  */
 const SHIPS_MAX = 8;
 const SHIP_ARC = 24;
+/** A ship's mote: its size in the galaxy, and the most pixels it may cover however close you are. */
+const SHIP_SIZE = 0.9;
+const SHIP_MAX_PX = 14;
 
 function Ships({ ships, positions, still }: { ships: GalaxyProps['ships']; positions: Float32Array; still: boolean }) {
   const motes = useMemo(() => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SHIPS_MAX * 3), 3));
+    g.setAttribute('size', new THREE.BufferAttribute(new Float32Array(SHIPS_MAX).fill(SHIP_SIZE), 1));
+    const tint = new THREE.Color('#ffe6a6');
+    const tints = new Float32Array(SHIPS_MAX * 3);
+    for (let i = 0; i < SHIPS_MAX; i++) tints.set([tint.r, tint.g, tint.b], i * 3);
+    g.setAttribute('tint', new THREE.BufferAttribute(tints, 3));
     return g;
   }, []);
   const courses = useMemo(() => {
@@ -442,11 +450,17 @@ function Ships({ ships, positions, still }: { ships: GalaxyProps['ships']; posit
     g.setDrawRange(0, o / 3);
     return g;
   }, [ships, positions]);
-  const moteMat = useMemo(() => new THREE.PointsMaterial({ color: '#ffe6a6', size: 2.6, sizeAttenuation: true, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }), []);
+  // A soft round mote no wider than a lit world. It was a plain PointsMaterial, a hard square 2.6
+  // units across: close on its home world (a ship back from its voyage) it filled the view as a
+  // cream square inside the gold ring (unknownMM13).
+  const moteMat = useMemo(() => pointsMaterial(STAR_FRAG, THREE.AdditiveBlending, 1, SHIP_MAX_PX), []);
+  const { size, camera } = useThree();
   const lineMat = useMemo(() => new THREE.LineBasicMaterial({ color: '#e3c479', transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }), []);
   useEffect(() => () => { motes.dispose(); moteMat.dispose(); lineMat.dispose(); }, [motes, moteMat, lineMat]);
   useEffect(() => () => courses.dispose(), [courses]);
   useFrame(({ clock }) => {
+    const cam = camera as THREE.PerspectiveCamera;
+    moteMat.uniforms.uScale.value = size.height / (2 * Math.tan(((cam.fov ?? 50) * Math.PI) / 360));
     const attr = motes.getAttribute('position') as THREE.BufferAttribute;
     const now = Date.now();
     const list = ships.slice(0, SHIPS_MAX);

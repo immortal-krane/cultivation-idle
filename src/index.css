@@ -208,6 +208,15 @@ button.danger {
   border-color: #c4574a;
   border-image: var(--ui-button-cinnabar) 40 fill / 7px stretch;
 }
+/* A toggle that is on (the Dao Throne's seats, a filter, a playback speed) looks on. Without this, a
+   pressed button outside a tab bar looked exactly like one that was not, and players could not see
+   which Daos they had picked (flawzz). Rules of their own (tabs, the wheel, a chosen card) still win. */
+button[aria-pressed='true']:not(.primary):not(.danger):not(.card) {
+  color: var(--text);
+  background: var(--jade-button);
+  border-color: var(--jade);
+  border-image: var(--ui-button-jade) 40 fill / 7px stretch;
+}
 button.small {
   padding: 3px 9px;
   font-size: var(--text-xs);

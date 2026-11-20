@@ -428,6 +428,15 @@ export function contemplationRate(g: GameContext): number {
   return CONTEMPLATION_BASE_PER_SEC * (1 + s.player.realm) * (0.5 + effectiveLuck(s, g.mods()) / 100);
 }
 
+/**
+ * Insight a second of contemplation actually lands, with the insight bonuses gainInsight adds on top
+ * of contemplationRate. The Dao page showed the bare rate, so a +50% insight treasure looked like it
+ * did nothing (hentaiko).
+ */
+export function contemplationGainPerSec(g: GameContext): number {
+  return contemplationRate(g) * (1 + g.mods().insightPct / 100);
+}
+
 export function tickDaos(g: GameContext, dt: number): void {
   // Every Dao's confusion clears with time: this counted down only the first eight, and a new Dao
   // that failed a breakthrough stayed clouded for good (a player's Dao of Gu).
@@ -480,7 +489,7 @@ function moveOn(g: GameContext, from: DaoId): void {
 export function timeToBottleneck(g: GameContext, id: DaoId): number | null {
   const d = g.state.daos[id];
   if (!d || d.level >= MAX_DAO_LEVEL || d.percent >= DAO_PERCENT_MAX) return null;
-  const perSec = contemplationRate(g) * (1 + g.mods().insightPct / 100);
+  const perSec = contemplationGainPerSec(g);
   if (perSec <= 0) return null;
   return (((DAO_PERCENT_MAX - d.percent) / DAO_PERCENT_MAX) * daoInsightBar(id, d.level)) / perSec;
 }

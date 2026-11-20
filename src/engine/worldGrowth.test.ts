@@ -331,3 +331,26 @@ describe('sanctuaries, stewards and expeditions (release 4)', () => {
     expect(up.legacy.expeditions).toEqual([]);
   });
 });
+
+describe('pinned worlds', () => {
+  it('are kept in the save, so they follow a cloud sync to another device (Aaru)', () => {
+    const g = game();
+    g.pinWorld('fire', true);
+    g.pinWorld('water', true);
+    g.pinWorld('fire', true);
+    expect(g.state.legacy.pinnedWorlds).toEqual(['water', 'fire']);
+    const back = upgradeRaw(JSON.parse(JSON.stringify(g.state)));
+    expect(back.legacy.pinnedWorlds).toEqual(['water', 'fire']);
+    g.pinWorld('water', false);
+    expect(g.state.legacy.pinnedWorlds).toEqual(['fire']);
+  });
+
+  it('a save from before pins were kept starts with none, and junk is cleared', () => {
+    const raw = JSON.parse(JSON.stringify(createInitialState(1, 0)));
+    raw.version = 125;
+    delete raw.legacy.pinnedWorlds;
+    expect(upgradeRaw(raw).legacy.pinnedWorlds).toEqual([]);
+    raw.legacy.pinnedWorlds = ['fire', 3, 'fire', null];
+    expect(upgradeRaw(raw).legacy.pinnedWorlds).toEqual(['fire']);
+  });
+});

@@ -25,7 +25,7 @@ import {
 import { MANUALS } from '../../data/manuals';
 import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
-import { contemplateBlocker, contemplationRate, daoBreakthroughPreview, daoCatalysts, daoForElement, daoPower, daoRealmBlocker, highestDaoLevel, isDaoAtBottleneck, isDaoReady, masteredCategories, masteredDaos, timeToBottleneck } from '../../engine/systems/dao';
+import { contemplateBlocker, contemplationGainPerSec, daoBreakthroughPreview, daoCatalysts, daoForElement, daoPower, daoRealmBlocker, highestDaoLevel, isDaoAtBottleneck, isDaoReady, masteredCategories, masteredDaos, timeToBottleneck } from '../../engine/systems/dao';
 import { ownDaoGateMet, unityDaoCount } from '../../engine/systems/dao';
 import { Bar, PageHeader } from '../components';
 import { describeModifier, duration, pct } from '../format';
@@ -75,8 +75,8 @@ export function DaoPage() {
             </span>
           )}
           <span className="text-sm">
-            Contemplation: {contemplationRate(game).toFixed(2)} insight/s
-            <span className="faint detail-2"> (scales with realm and luck)</span>
+            Contemplation: {contemplationGainPerSec(game).toFixed(2)} insight/s
+            <span className="faint detail-2"> (scales with realm, luck and insight bonuses)</span>
           </span>
         </div>
         {ownNeed > 0 && (

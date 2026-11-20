@@ -154,7 +154,7 @@ import { isTravelling, teleportTo, tickTravel, travelTo } from './systems/map';
 import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
 import { castByHand, huntTarget, kill as huntKill, strike as huntStrike, struck as huntStruck, type HandArt, type HandBlow } from './systems/hunt';
 import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck, raidTarget } from './systems/raid';
-import { answerRequest, sendOnErrand } from './systems/sectLife';
+import { answerRequest, sendOnErrand, setErrandRepeat } from './systems/sectLife';
 import { buyFromMerchant } from './systems/merchants';
 import { declareWar, endAlliance, makePeace, proposeAlliance, sendGift, strikeAt } from './systems/diplomacy';
 import type { ErrandKind } from '../data/sectLife';
@@ -963,6 +963,13 @@ export class Game implements GameContext {
     this.invalidate();
     this.commit();
     return ok;
+  }
+
+  /** Pin a world to the top of The Three Thousand, or unpin it (Aaru). Kept in the save, newest last. */
+  pinWorld(key: string, pinned: boolean): void {
+    const pins = this.state.legacy.pinnedWorlds.filter((k) => k !== key);
+    this.state.legacy.pinnedWorlds = pinned ? [...pins, key] : pins;
+    this.commit();
   }
 
   /** Send a ship from one of your worlds to another (release 4). */
@@ -2569,6 +2576,12 @@ export class Game implements GameContext {
     if (ok) this.save();
     this.commit();
     return ok;
+  }
+
+  /** Whether a disciple sets out on their last errand again by themselves when back (Fordal). */
+  setErrandRepeat(uid: number, repeat: boolean): void {
+    setErrandRepeat(this.state, uid, repeat);
+    this.commit();
   }
 
   collectSectIncome(): { stones: number; items: Record<string, number> } | null {

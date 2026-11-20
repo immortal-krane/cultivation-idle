@@ -110,6 +110,6 @@ describe('a save from before', () => {
     raw.gates = { opened: ['weilu'], assault: null };
     const up = upgradeRaw(raw);
     expect(up.version).toBe(SAVE_VERSION);
-    expect(up.gates).toEqual({ opened: ['weilu'], assault: null, refined: {}, refining: null });
+    expect(up.gates).toEqual({ opened: ['weilu'], assault: null, refined: {}, refining: null, failed: {} });
   });
 });

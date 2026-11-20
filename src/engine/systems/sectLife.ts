@@ -163,7 +163,11 @@ export function lifeDay(ctx: GameContext, day: number): void {
   const sect = s.ownSect;
 
   for (const d of sect.disciples) {
-    if (d.away && day >= d.away.untilDay) comeBack(ctx, d, day);
+    if (d.away && day >= d.away.untilDay) {
+      const was = d.away.kind;
+      comeBack(ctx, d, day);
+      if (was !== 'leave') setOutAgain(ctx, d);
+    }
   }
 
   for (const d of sect.disciples) {
@@ -478,9 +482,29 @@ export function sendOnErrand(ctx: GameContext, uid: number, kind: ErrandKind, re
   if (errandBlocker(s, uid, kind, regionId)) return false;
   const d = s.ownSect.disciples.find((x) => x.uid === uid)!;
   d.away = { kind, regionId, untilDay: today(s) + ERRANDS[kind].days };
+  d.errand = { kind, regionId, repeat: d.errand?.repeat ?? false };
   sectLog(ctx, `${d.name} sets out to ${kind === 'hunt' ? 'hunt in' : kind === 'escort' ? 'escort a caravan through' : 'carry your word to'} ${regionName(regionId)}.`);
   ctx.invalidate();
   return true;
+}
+
+/** Set a disciple's errand to go out again by themselves when they are back, or not (Fordal). */
+export function setErrandRepeat(state: GameState, uid: number, repeat: boolean): void {
+  const d = state.ownSect.disciples.find((x) => x.uid === uid);
+  if (d?.errand) d.errand.repeat = repeat;
+}
+
+/**
+ * Back from an errand set to repeat: out on it again, as if sent. What it brings is no more than being
+ * sent by hand; it only spares the click. Kept home, with the reason in the sect's record, when it
+ * cannot be done now (the hall's places taken, the region no longer fit).
+ */
+function setOutAgain(ctx: GameContext, d: DiscipleState): void {
+  const e = d.errand;
+  if (!e?.repeat || d.away) return;
+  const why = errandBlocker(ctx.state, d.uid, e.kind, e.regionId);
+  if (why) sectLog(ctx, `${d.name} stays at the sect rather than set out again: ${why}`);
+  else sendOnErrand(ctx, d.uid, e.kind, e.regionId);
 }
 
 /** A disciple is gone from the sect (expelled, walked off, lost in a raid): nobody is bound to them. */

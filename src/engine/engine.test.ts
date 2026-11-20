@@ -33,7 +33,8 @@ import { ACQUIRED_PHYSIQUES } from '../data/physiques';
 import { actionsForSkill, SKILL_ACTIONS, SKILL_ORDER, SKILLS } from '../data/skills';
 import { acupointCost, canForceAdvance, firstBlockedIndex, guideQi } from './systems/circulation';
 import { daoBreakthroughPreview, daoRealmBlocker, gainInsight } from './systems/dao';
-import { assaultSwitchLoss, attemptBreach, breachChance, gateCost, gateDef, startAssault } from './systems/gates';
+import { BREACH_MAX_CHANCE } from '../data/cycles';
+import { assaultSwitchLoss, attemptBreach, BREACH_PER_TRY, BREACH_TRY_CAP, breachChance, gateCost, gateDef, startAssault } from './systems/gates';
 import { checkDifficulty, discoverOpportunity, luckCheckOdds } from './systems/opportunities';
 import { breakthroughChance, cultivationRate, foundationGradeFor, isAtBottleneck } from './systems/cultivation';
 import { damageReduction, elementMultiplier, hitChance, realmSuppression } from './systems/combat';
@@ -388,6 +389,35 @@ describe('meridians, gates, dao bottlenecks, opportunities & physiques', () => {
     }
     expect(game.state.gates.opened).toContain('weilu');
     expect(game.mods().stabilityPct).toBeGreaterThanOrEqual(15);
+  });
+
+  it('each failed breach steadies the next, to a ceiling, until the gate opens (hentaiko)', () => {
+    const game = newGame();
+    atPeak(game, 1);
+    startAssault(game, 'weilu');
+    const def = gateDef('weilu')!;
+    const base = breachChance(game, def, []).raw;
+    game.state.gates.failed = { weilu: 2 };
+    expect(breachChance(game, def, []).raw).toBeCloseTo(base + 2 * BREACH_PER_TRY, 5);
+    game.state.gates.failed = { weilu: 40 };
+    expect(breachChance(game, def, []).raw).toBeCloseTo(base + BREACH_TRY_CAP, 5);
+    expect(breachChance(game, def, []).chance).toBeLessThanOrEqual(BREACH_MAX_CHANCE);
+    // A failure counts; opening clears the count.
+    game.state.gates.failed = {};
+    const cost = gateCost(def);
+    let fails = 0;
+    for (let i = 0; i < 400 && !game.state.gates.opened.includes('weilu'); i++) {
+      game.state.gates.assault = { target: 'weilu', pressure: cost };
+      game.state.buffs = [];
+      game.state.circulation.turbulence = 0;
+      const r = attemptBreach(game, []);
+      if (r && !r.success) {
+        fails++;
+        expect(game.state.gates.failed.weilu).toBe(fails);
+      }
+    }
+    expect(game.state.gates.opened).toContain('weilu');
+    expect(game.state.gates.failed.weilu).toBeUndefined();
   });
 
  it('switching gates reports the pressure it would lose, and nothing when there is none', () => { const game = newGame(); atPeak(game, 1); startAssault(game, 'weilu'); expect(assaultSwitchLoss(game.state, 'shenque')).toBeNull(); game.state.gates.assault!.pressure = 25.7; expect(assaultSwitchLoss(game.state, 'weilu')).toBeNull(); expect(assaultSwitchLoss(game.state, 'shenque')).toEqual({ gate: gateDef('weilu')!.name, pressure: 25 }); }); 

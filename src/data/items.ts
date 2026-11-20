@@ -310,7 +310,7 @@ const list: ItemDef[] = [
   { id: 'manual_water_fire', name: 'Scroll: Water and Fire Dual Canon', category: 'manual', icon: '📙', sellPrice: 2500, description: 'A Spiritual-grade manual for a water and fire root, held at once.', teaches: { kind: 'manual', id: 'waterFireDualCanon' } },
   { id: 'manual_metal_wood', name: 'Scroll: Metal and Wood Shearing Art', category: 'manual', icon: '📙', sellPrice: 2500, description: 'A Spiritual-grade manual for a metal and wood root, held at once.', teaches: { kind: 'manual', id: 'metalWoodShearArt' } },
   { id: 'manual_three_talent', name: 'Scroll: Three Talent Scripture', category: 'manual', icon: '📗', sellPrice: 9000, description: 'An Earth-grade manual for earth, water and wood, all three at once.', teaches: { kind: 'manual', id: 'threeTalentScripture' } },
-  { id: 'manual_five_elements', name: 'Jade Slip: Five Elements Primordial Sutra', category: 'manual', icon: '🟨', sellPrice: 40000, description: 'A Heaven-grade manual for all five elements. Only a root that holds every one can read it.', teaches: { kind: 'manual', id: 'fiveElementsPrimordialSutra' } },
+  { id: 'manual_five_elements', name: 'Jade Slip: Five Elements Primordial Sutra', category: 'manual', icon: '📜', sellPrice: 40000, description: 'A Heaven-grade manual for all five elements. Only a root that holds every one can read it.', teaches: { kind: 'manual', id: 'fiveElementsPrimordialSutra' } },
   { id: 'manual_mountain_sea', name: 'Scroll: Mountain and Sea Canon', category: 'manual', icon: '📙', sellPrice: 1500, description: 'A Spiritual-grade earth cultivation manual.', teaches: { kind: 'manual', id: 'mountainSeaCanon' } },
   { id: 'manual_azure_wood', name: 'Scroll: Azure Wood Scripture', category: 'manual', icon: '📜', sellPrice: 50, description: 'A Mortal-grade wood cultivation manual.', teaches: { kind: 'manual', id: 'azureWoodScripture' } },
   { id: 'manual_blazing_sun', name: 'Scroll: Blazing Sun Art', category: 'manual', icon: '📜', sellPrice: 50, description: 'A Mortal-grade fire cultivation manual.', teaches: { kind: 'manual', id: 'blazingSunArt' } },
@@ -343,7 +343,8 @@ const list: ItemDef[] = [
     id,
     name: `Jade Slip: ${name}`,
     category: 'manual',
-    icon: '🟨',
+    // A scroll, as every other manual is: a plain yellow square read as a missing picture (AaruOP).
+    icon: '📜',
     sellPrice: 30000,
     description: 'A Heaven-grade cultivation manual left behind by an ancient inheritance.',
     teaches: { kind: 'manual', id: manual },

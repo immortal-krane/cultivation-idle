@@ -14,9 +14,14 @@ export function useFlip(container: RefObject<HTMLElement | null>, ms = 180): voi
     if (!root) return;
     const still = document.documentElement.dataset.motion === 'reduced' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const now = new Map<string, number>();
+    const origin = layoutTop(root);
     for (const el of root.querySelectorAll<HTMLElement>('[data-flip]')) {
       const key = el.dataset.flip!;
-      const top = el.getBoundingClientRect().top;
+      // Where layout put it within the list, not where it is drawn: getBoundingClientRect counts the
+      // glide still running and the page's scroll, so every render (the game's, each tick) saw a row
+      // that had "moved" and sent it further the other way, and the queue shook harder and harder and
+      // the page jumped (Penguin, unknownMM13). Within the list, so a panel above it growing moves no row.
+      const top = layoutTop(el) - origin;
       now.set(key, top);
       const was = last.current.get(key);
       if (still || was === undefined || Math.abs(was - top) < 1 || typeof el.animate !== 'function') continue;
@@ -24,4 +29,11 @@ export function useFlip(container: RefObject<HTMLElement | null>, ms = 180): voi
     }
     last.current = now;
   });
+}
+
+/** An element's top as laid out, from the page's: no transform, no scroll, no glide in flight. */
+function layoutTop(el: HTMLElement): number {
+  let top = 0;
+  for (let e: HTMLElement | null = el; e; e = e.offsetParent as HTMLElement | null) top += e.offsetTop;
+  return top;
 }

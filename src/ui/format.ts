@@ -15,6 +15,16 @@ export function fmtInt(n: number): string {
   return Math.abs(n) < 1e12 ? Math.floor(n).toLocaleString() : fmt(n);
 }
 
+/**
+ * A small bonus with its sign, rounded so sums of fractional effects read "+18.9", not
+ * "+18.919999999999998". Whole numbers stay whole ("+3", "-1").
+ */
+export function signed(n: number, digits = 1): string {
+  const f = Math.pow(10, digits);
+  const r = Math.round(n * f) / f || 0;
+  return `${r >= 0 ? '+' : ''}${Number.isInteger(r) ? r : r.toFixed(digits)}`;
+}
+
 export function pct(n: number, digits = 0): string {
   return `${(n * 100).toFixed(digits)}%`;
 }

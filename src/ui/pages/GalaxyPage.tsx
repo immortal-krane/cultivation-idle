@@ -1,4 +1,4 @@
-import { lazy, Suspense, useDeferredValue, useMemo, useState } from 'react';
+import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { ALL_DAO_ORDER, DAO_LEVEL_NAMES } from '../../data/daos';
 import { MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, UNIVERSE_REALM } from '../../data/universe';
 import { realmTitle } from '../../data/realms';
@@ -40,9 +40,17 @@ type SortBy = 'galaxy' | 'name' | 'region';
  * reads without the galaxy (a screen reader, or a browser that cannot draw it).
  */
 export function GalaxyPage() {
-  const s = useGame().state;
+  const game = useGame();
+  const s = game.state;
   const go = useGo();
-  const { lightWalk, reducedMotion, galaxyList, pinnedWorlds } = useSettings();
+  const { lightWalk, reducedMotion, galaxyList, pinnedWorlds: devicePins } = useSettings();
+  // Pins used to be kept on the device. Carry this device's into the save once, so they sync (Aaru).
+  useEffect(() => {
+    if (devicePins.length === 0) return;
+    for (const k of devicePins) if (!game.state.legacy.pinnedWorlds.includes(k)) game.pinWorld(k, true);
+    updateSettings({ pinnedWorlds: [] });
+  }, [devicePins, game]);
+  const pinnedWorlds = s.legacy.pinnedWorlds;
   const [view, setView] = useState<GalaxyView>({ level: 'galaxy' });
   // "List only" is kept once chosen, so the galaxy is not drawn again on every visit (Atyi).
   const [drawn, setDrawn] = useState(() => canDrawGalaxy() && !galaxyList);
@@ -175,11 +183,11 @@ export function GalaxyPage() {
 }
 
 function WorldCard({ world, lit, small, onRegion, go }: { world: WorldEntry; lit: boolean; small: number; onRegion: (r: string) => void; go: (key: string, focus?: string) => void }) {
-  const s = useGame().state;
+  const game = useGame();
+  const s = game.state;
   const level = world.daoId ? bestDaoLevel(s, world.daoId) : 0;
-  const { pinnedWorlds } = useSettings();
   const key = world.daoId ?? smallWorldKey(world.small ?? 0);
-  const isPinned = pinnedWorlds.includes(key);
+  const isPinned = s.legacy.pinnedWorlds.includes(key);
   return (
     <div className={`card col ${lit ? 'active' : ''}`} style={{ gap: 4 }} aria-live="polite">
       <div className="spread">
@@ -207,7 +215,7 @@ function WorldCard({ world, lit, small, onRegion, go }: { world: WorldEntry; lit
         <button type="button" className="small" onClick={() => onRegion(world.region)}>
           Back to {world.region}
         </button>
-        <button type="button" className="small" aria-pressed={isPinned} onClick={() => updateSettings({ pinnedWorlds: isPinned ? pinnedWorlds.filter((k) => k !== key) : [...pinnedWorlds, key] })}>
+        <button type="button" className="small" aria-pressed={isPinned} onClick={() => game.pinWorld(key, !isPinned)}>
           {isPinned ? 'Unpin' : '📌 Pin this world'}
         </button>
         {world.daoId && (

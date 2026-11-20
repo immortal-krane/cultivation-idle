@@ -24,7 +24,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 125;
+export const SAVE_VERSION = 126;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -226,6 +226,11 @@ export interface LegacyState {
   worlds: Record<string, WorldDev>;
   /** The sanctuaries whose Dao you draw on now, by world key (release 4), as many as your realm allows. */
   sanctuaries: string[];
+  /**
+   * Worlds pinned to the top of The Three Thousand, by key, newest last (Aaru). In the save, not the
+   * device's settings, so a pin made on a phone is there on the tablet after a cloud sync.
+   */
+  pinnedWorlds: string[];
   /** Ships out between your worlds (release 4), by real time. */
   expeditions: Expedition[];
   /**
@@ -944,6 +949,8 @@ export interface GateState {
   refined: Record<string, number>;
   /** The acupoint being refined, and the pressure built toward its next rank. */
   refining: { point: string; pressure: number } | null;
+  /** Failed breaches of each gate not yet opened, which steady the next try (hentaiko; systems/gates.ts). */
+  failed: Record<string, number>;
 }
 
 export interface DaoProgress {
@@ -1282,6 +1289,11 @@ export interface DiscipleState {
   bond: { uid: number; kind: 'sworn' | 'rival' } | null;
   /** The real date of your last gift to them (systems/nurture.ts). */
   giftDate?: string | null;
+  /**
+   * The last errand they were sent on, so their card offers it again, and whether they set out on it
+   * again by themselves when they are back (Fordal).
+   */
+  errand?: { kind: 'hunt' | 'escort' | 'envoy'; regionId: string; repeat: boolean } | null;
 }
 
 /** One old sect's regard for your sect, and any pact between you (data/diplomacy.ts). */
@@ -2211,7 +2223,7 @@ export function createInitialState(seed: number, now: number): GameState {
       resonance: 0,
       guided: [],
     },
-    gates: { opened: [], assault: null, refined: {}, refining: null },
+    gates: { opened: [], assault: null, refined: {}, refining: null, failed: {} },
     uniqueDao: { id: null, level: 0, percent: 0, epiphany: false, confusionSec: 0 },
     daos: Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, newDao()])) as Record<DaoId, DaoProgress>,
     daoQueue: [],
@@ -2348,7 +2360,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], worlds: {}, sanctuaries: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null } },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], worlds: {}, sanctuaries: [], pinnedWorlds: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null } },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1, lift: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

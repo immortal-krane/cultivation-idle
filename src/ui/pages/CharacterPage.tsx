@@ -27,11 +27,11 @@ import { BIO_MAX } from '../../engine/state';
 import { usePageTab } from '../usePageTab';
 import { useFocusRequest } from '../focus';
 import { AlmanacPanel } from './AlmanacPage';
-import { describeModifier, duration, fmt, fmtBar, fmtInt } from '../format';
+import { describeModifier, duration, fmt, fmtBar, fmtInt, modifierLabel } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
-import { earnedTitles, titleBonus, titleName, titleTier, TITLES, wornTitle } from '../../data/titles';
+import { earnedTitles, groupTitles, titleBonus, titleName, TITLES, wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { LIFE_BURNS, burnYears } from '../../data/lifespan';
 import { burnBlocker, lifeStatus, yearsLeft, type LifeStatus } from '../../engine/systems/legacy';
@@ -52,6 +52,13 @@ const CHARACTER_TABS = [
   ['almanac', 'Almanac'],
 ] as const;
 
+const TITLE_SORT_KEY = 'ascendant-dao:title-sort';
+/** What a title gives, by kind ("Attack", "Luck"), for grouping and sorting the list. */
+const titleEffect = (id: string) => {
+  const b = titleBonus(id);
+  return b ? modifierLabel(b.key) : 'No bonus';
+};
+
 export function CharacterPage() {
   const game = useGame();
   const s = game.state;
@@ -63,6 +70,22 @@ export function CharacterPage() {
   const activeMods = (Object.keys(mods) as ModifierKey[]).filter((k) => mods[k] !== 0);
   const titles = earnedTitles(s);
   const worn = wornTitle(s);
+  // The title list grouped by rarity or by what they give, remembered on this device as a convenience.
+  const [titleSort, setTitleSortState] = useState<'rarity' | 'effect'>(() => {
+    try {
+      return localStorage.getItem(TITLE_SORT_KEY) === 'effect' ? 'effect' : 'rarity';
+    } catch {
+      return 'rarity';
+    }
+  });
+  const setTitleSort = (v: 'rarity' | 'effect') => {
+    setTitleSortState(v);
+    try {
+      localStorage.setItem(TITLE_SORT_KEY, v);
+    } catch {
+      // Private windows refuse storage; the choice just is not remembered.
+    }
+  };
   const [tab, setTab] = usePageTab('character', CHARACTER_TAB_IDS, 'self');
   // A done daily task (Overview "Open") lives on the Almanac tab.
   useFocusRequest((key) => {
@@ -190,16 +213,29 @@ export function CharacterPage() {
                   {titles.length} of {TITLES.length} earned
                 </span>
               </div>
+              {titles.length > 1 && (
+                <div className="segmented row" role="group" aria-label="Group titles by">
+                  {(['rarity', 'effect'] as const).map((k) => (
+                    <button key={k} type="button" className={`small ${titleSort === k ? 'active' : ''}`} aria-pressed={titleSort === k} onClick={() => setTitleSort(k)}>
+                      By {k}
+                    </button>
+                  ))}
+                </div>
+              )}
               {titles.length ? (
                 <label className="row wrap">
                   <span className="muted">Known as</span>
                   <select aria-label="Your title" style={{ maxWidth: '100%' }} value={worn ? (p.title ?? '') : ''} onChange={(e) => game.setTitle(e.target.value || null)}>
                     <option value="">No title</option>
-                    {titles.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        the {titleName(t.id, p.gender)} ({t.achievement.name}){titleTier(t.id) === 'gold' ? ', legendary' : titleTier(t.id) === 'violet' ? ', rare' : titleTier(t.id) === 'jade' ? ', uncommon' : ''}
-                        {titleBonus(t.id) ? `: ${describeModifier(titleBonus(t.id)!.key, titleBonus(t.id)!.value)}` : ''}
-                      </option>
+                    {groupTitles(titles, titleSort, titleEffect).map((g) => (
+                      <optgroup key={g.label} label={g.label}>
+                        {g.titles.map((t) => (
+                          <option key={t.id} value={t.id}>
+                            the {titleName(t.id, p.gender)} ({t.achievement.name})
+                            {titleBonus(t.id) ? `: ${describeModifier(titleBonus(t.id)!.key, titleBonus(t.id)!.value)}` : ''}
+                          </option>
+                        ))}
+                      </optgroup>
                     ))}
                   </select>
                 </label>

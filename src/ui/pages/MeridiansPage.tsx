@@ -6,7 +6,7 @@ import { ROOT_GRADES } from '../../data/roots';
 import { bornGenius, currentBody } from '../../engine/systems/ascent';
 import { acupointCost, availableRoutes, lapSeconds, qiPerLap, routeDef } from '../../engine/systems/circulation';
 import { realmTitle } from '../../data/realms';
-import { assaultSwitchLoss, breachChance, breachPills, gateCost, gateRequirements, isGateOpen, refineBlocker, refineCost, refinedRank, talentMultiplier } from '../../engine/systems/gates';
+import { assaultSwitchLoss, BREACH_PER_TRY, BREACH_TRY_CAP, breachChance, breachPills, gateCost, gateRequirements, isGateOpen, refineBlocker, refineCost, refinedRank, talentMultiplier } from '../../engine/systems/gates';
 import { BodyMap } from '../BodyMap';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { describeModifier, duration, fmt, pct } from '../format';
@@ -258,7 +258,7 @@ function GateCard({ gateId }: { gateId: string }) {
               Abandon assault
             </ConfirmButton>
           </div>
-          <div className="faint text-xs detail-2">Failure keeps 40% of the pressure, tears your meridians and spikes turbulence.</div>
+          <div className="faint text-xs detail-2">Failure keeps 40% of the pressure, tears your meridians and spikes turbulence, and steadies the next try at this gate: +{pct(BREACH_PER_TRY)} a try, up to +{pct(BREACH_TRY_CAP)}.</div>
         </div>
       )}
     </div>

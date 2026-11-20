@@ -557,13 +557,28 @@ function SectRequest() {
   );
 }
 
-/** Sending a disciple on an errand: where, and how long they will be gone. One line on their card. */
+/**
+ * Sending a disciple on an errand: where, and how long they will be gone. One line on their card. It
+ * offers the last errand they went on, and can send them out on it again by themselves (Fordal: the
+ * place had to be chosen again every time).
+ */
 function Errand({ uid }: { uid: number }) {
   const game = useGame();
+  const d = game.state.ownSect.disciples.find((x) => x.uid === uid);
   const choices = errandChoices(game.state, uid);
-  const [pick, setPick] = useState(0);
+  const last = d?.errand ? choices.findIndex((x) => x.kind === d.errand!.kind && x.regionId === d.errand!.regionId) : -1;
+  const [pick, setPick] = useState<number | null>(null);
+  if (!d) return null;
+  const repeat = d.errand && (
+    <label className="row text-sm" style={{ gap: 6 }}>
+      <input type="checkbox" checked={d.errand.repeat} onChange={(e) => game.setErrandRepeat(uid, e.target.checked)} />
+      Set out on it again when back
+    </label>
+  );
+  // Away on an errand: only whether they go out again.
+  if (d.away) return d.away.kind === 'leave' ? null : repeat || null;
   if (!choices.length) return null;
-  const i = Math.min(pick, choices.length - 1);
+  const i = Math.min(pick ?? Math.max(0, last), choices.length - 1);
   const c = choices[i];
   return (
     <div className="col stack-1">
@@ -580,6 +595,7 @@ function Errand({ uid }: { uid: number }) {
         </button>
       </div>
       {c.blocker && <span className="muted text-sm">{c.blocker}</span>}
+      {i === last && repeat}
     </div>
   );
 }
@@ -788,7 +804,7 @@ function Disciples() {
               </select>
             </label>
             <span className="muted text-sm">{DUTIES.find((x) => x.id === d.duty)?.description}</span>
-            {!d.away && <Errand uid={d.uid} />}
+            <Errand uid={d.uid} />
             {!d.away && <GiftPicker who={d.name} blocker={(id) => discipleGiftBlocker(s, d.uid, id, Date.now())} onGive={(id) => game.giveToDisciple(d.uid, id)} />}
             {d.story.length > 0 && (
               <details>

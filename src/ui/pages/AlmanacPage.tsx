@@ -4,7 +4,7 @@ import { almanacFor, SEASONS } from '../../data/time';
 import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
 import { calendar, dailyTaskProgress, dayNightCultivation, seasonCultivation } from '../../engine/systems/time';
 import { Bar, RealClock } from '../components';
-import { duration, fmt, fmtBar } from '../format';
+import { duration, fmt, fmtBar, signed } from '../format';
 import { useGame } from '../useGame';
 
 
@@ -96,14 +96,13 @@ export function AlmanacPanel() {
             <div className="muted">{almanac.verdict}</div>
             <div className="kv detail-2">
               <span>Innate fortune</span>
-              <span>{s.player.luck}</span>
+              <span>{Math.round(s.player.luck)}</span>
               <span>Today’s fortune</span>
               <span style={{ color: almanac.color }}>
-                {s.daily.fortune >= 0 ? '+' : ''}
-                {s.daily.fortune}
+                {signed(s.daily.fortune)}
               </span>
               <span>Treasures & effects</span>
-              <span>{mods.luckFlat >= 0 ? '+' : ''}{mods.luckFlat}</span>
+              <span>{signed(mods.luckFlat)}</span>
               <span>Effective luck</span>
               <span className="gold">
                 {Math.round(luck)}, {luckLabel(luck)}

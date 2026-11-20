@@ -209,6 +209,17 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  125: (raw) => {
+    // Pinned worlds move from the device's settings into the save, so they follow a cloud sync
+    // (Aaru). The device's old pins are carried in the first time The Three Thousand opens.
+    if (raw.legacy) raw.legacy.pinnedWorlds ??= [];
+    // A disciple remembers their last errand, and may go out on it again by themselves (Fordal).
+    for (const d of raw.ownSect?.disciples ?? []) d.errand ??= null;
+    // A failed gate breach steadies the next, as a failed breakthrough does (hentaiko). Nothing is
+    // known of tries before this, so every gate starts at none.
+    if (raw.gates) raw.gates.failed ??= {};
+    return raw;
+  },
   124: (raw) => {
     // The Soul Road (roadmap stage 50): three realms before Awakened Soul, so every woken soul moves up
     // three and keeps its realm's name, stage, force and manual. The bonuses, Sense and Imprints are
@@ -1171,6 +1182,9 @@ function repair(state: GameState): void {
   if (road.trial && (!Array.isArray(road.trial.forces) || road.trial.index >= road.trial.forces.length)) road.trial = null;
   // A sect disciple's lists are read with spreads on the My Sect page. One that came without them
   // (built by hand, or carried from a device that never had them) took the page down.
+  // Pinned worlds are only ever keys, read with .includes and .map.
+  const pins = state.legacy.pinnedWorlds;
+  state.legacy.pinnedWorlds = Array.isArray(pins) ? [...new Set(pins.filter((k): k is string => typeof k === 'string'))] : [];
   for (const d of state.ownSect?.disciples ?? []) {
     d.trait ??= TRAITS[Math.abs(Number(d.uid) || 0) % TRAITS.length].id;
     if (!Array.isArray(d.story)) d.story = [];

@@ -207,6 +207,26 @@ describe('errands', () => {
     expect(d.story.at(-1)?.text).toMatch(/Hunted in/);
   });
 
+  it('remembers the last errand, and sets out on it again when back only if asked to (Fordal)', () => {
+    const game = sect([disciple(1, { realm: 2 }), disciple(2)]);
+    const region = game.state.map.visited.find((r) => huntableBy(r, 2).length > 0)!;
+    expect(game.sendOnErrand(1, 'hunt', region)).toBe(true);
+    const d = () => game.state.ownSect.disciples[0];
+    expect(d().errand).toEqual({ kind: 'hunt', regionId: region, repeat: false });
+    live(game, ERRANDS.hunt.days);
+    expect(d().away).toBeNull();
+    expect(d().errand?.regionId).toBe(region);
+    game.setErrandRepeat(1, true);
+    expect(game.sendOnErrand(1, 'hunt', region)).toBe(true);
+    live(game, ERRANDS.hunt.days);
+    expect(d().away).toMatchObject({ kind: 'hunt', regionId: region });
+    expect(game.state.stats.errandsDone).toBe(2);
+    // Stopped: back, and stays.
+    game.setErrandRepeat(1, false);
+    live(game, ERRANDS.hunt.days);
+    expect(d().away).toBeNull();
+  });
+
   it('only somewhere you have been, only what they can face, and only as many as the hall can spare', () => {
     const game = sect([disciple(1, { realm: 0 }), disciple(2), disciple(3), disciple(4), disciple(5)]);
     game.state.ownSect.halls.discipleHall = 1;

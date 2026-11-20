@@ -99,3 +99,29 @@ export function titleBonus(id: string): Modifier | null {
   const tier = titleTier(id);
   return { key, value: key === 'luckFlat' ? LUCK_SIZE[tier] : TITLE_SIZE[tier] };
 }
+
+/** A title tier's name in the picker, rarest first. */
+export const TITLE_TIER_NAMES: [TitleTier, string][] = [
+  ['gold', 'Legendary'],
+  ['violet', 'Rare'],
+  ['jade', 'Uncommon'],
+  ['plain', 'Common'],
+];
+
+/**
+ * The titles in groups for the picker (hentaiko: sixty in one list was too many; flawzz: by what they
+ * give). By rarity, rarest first, each sorted by what it gives; or by what they give, each rarest
+ * first. `effect` names a bonus's kind (ui/format.ts modifierLabel), kept out of here as UI wording.
+ */
+export function groupTitles(titles: TitleDef[], by: 'rarity' | 'effect', effect: (id: string) => string): { label: string; titles: TitleDef[] }[] {
+  const rank = (id: string) => TITLE_TIER_NAMES.findIndex(([t]) => t === titleTier(id));
+  const byName = (a: TitleDef, b: TitleDef) => a.names[0].localeCompare(b.names[0]);
+  if (by === 'rarity') {
+    return TITLE_TIER_NAMES.map(([tier, label]) => ({
+      label,
+      titles: titles.filter((t) => titleTier(t.id) === tier).sort((a, b) => effect(a.id).localeCompare(effect(b.id)) || byName(a, b)),
+    })).filter((g) => g.titles.length > 0);
+  }
+  const labels = [...new Set(titles.map((t) => effect(t.id)))].sort((a, b) => a.localeCompare(b));
+  return labels.map((label) => ({ label, titles: titles.filter((t) => effect(t.id) === label).sort((a, b) => rank(a.id) - rank(b.id) || byName(a, b)) }));
+}

@@ -475,9 +475,11 @@ function resolveTrial(g: GameContext, def: SecretRealmDef, run: SecretRealmRun):
     return;
   }
   const prize = rollWeighted(g, def.inheritance);
-  // An inheritance can never be lost.
-  run.secured[prize.itemId] = (run.secured[prize.itemId] ?? 0) + prize.qty;
-  run.event.result = `${name}: you are deemed worthy and receive ${ITEMS[prize.itemId].name}.`;
+  // An inheritance can never be lost, so it goes straight to the storage ring. It waited with the
+  // secured haul until the realm was left, and a player looking for it in the ring meanwhile thought
+  // it was gone (AaruOP).
+  addItem(s, prize.itemId, prize.qty);
+  run.event.result = `${name}: you are deemed worthy and receive ${ITEMS[prize.itemId].name}. It is in your storage ring.`;
   g.log(`Inheritance received: ${ITEMS[prize.itemId].name}!`, 'loot');
 }
 
