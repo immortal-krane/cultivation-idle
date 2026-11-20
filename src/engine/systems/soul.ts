@@ -1,4 +1,5 @@
 import { spendStones } from '../state';
+import { METHOD_RANKS_PER_REALM } from '../../data/bodyRoad';
 import { abilityValue } from './daoAbilities';
 import { BODY_METHOD_BY } from '../../data/bodyMethods';
 import { TECHNIQUES } from '../../data/combat';
@@ -236,7 +237,8 @@ export function soulModifiers(state: GameState): Modifier[] {
 export function bodyMethodModifiers(state: GameState): Modifier[] {
   const def = state.bodyMethod ? BODY_METHOD_BY[state.bodyMethod] : null;
   if (!def) return [];
-  const rank = currentBody(state).rank;
+  // It grows with the body's rank, and with each body realm on the Body Road (data/bodyRoad.ts).
+  const rank = currentBody(state).rank + (state.bodyRoad?.realm ?? 0) * METHOD_RANKS_PER_REALM;
   return def.perRank.map(([key, v]) => ({ key, value: Math.round(v * rank * methodPower(def.techniqueId) * 10) / 10 }));
 }
 

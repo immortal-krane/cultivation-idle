@@ -528,3 +528,5 @@
   from { opacity: 1; }
   to { opacity: 0; }
 }
+
+.bodymap.seated { height: auto; aspect-ratio: 376 / 386; }

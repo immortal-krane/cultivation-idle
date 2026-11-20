@@ -1,4 +1,5 @@
 import { BEAST_SPECIES } from '../../data/beasts';
+import { BODY_REALMS, TRIAL_PILL_SHARE } from '../../data/bodyRoad';
 import { MONSTERS, REGIONS, TECHNIQUE_LIST } from '../../data/combat';
 import { LOT_POOL } from '../../data/auction';
 import { RUINED_OUTPUT } from '../../data/crafting';
@@ -155,6 +156,10 @@ function buildSources(): Record<string, ItemSource[]> {
   for (const r of SECRET_REALMS) add(sealItemId(r.id), { text: 'Now and then in a cleared dungeon’s chest', hint: 'In a dungeon’s chest', page: 'combat' });
 
   add(TREATISE_ITEM, { text: 'Now and then in the chest of a dungeon at your own level', hint: 'In a dungeon’s chest', page: 'combat' });
+  // The Body Road's rare materials (data/bodyRoad.ts): won from a king, once a life, never bought.
+  for (const r of BODY_REALMS) {
+    if (r.rare) add(r.rare.itemId, { text: `Won from the ${MONSTERS[r.rare.holder]?.name ?? 'king that holds it'}, once a life, when your body walks the road to ${r.name}`, hint: 'Won from a king, once a life', page: 'physique' });
+  }
 
   // One line per place: a recipe listed twice, or two sects' identical shelves, read as one.
   for (const id of Object.keys(out)) {
@@ -200,6 +205,12 @@ function buildUses(): Record<string, ItemUse[]> {
     if (item.equip) add(item.id, { text: `Worn as your ${item.equip.slot}`, page: 'bank' });
     if (item.teaches) add(item.id, { text: 'Read to learn what it teaches', page: 'bank' });
   }
+  for (const r of BODY_REALMS) {
+    if (r.bath) add(r.bath, { text: `A stage of ${r.name}, on the Body Road`, page: 'physique' });
+    if (r.rare) add(r.rare.itemId, { text: `Absorbed at the trial into ${r.name}, on the Body Road`, page: 'physique' });
+    for (const m of r.materials ?? []) add(m.itemId, { text: `Tempering toward ${r.name}, on the Body Road`, page: 'physique' });
+  }
+  for (const id of Object.keys(TRIAL_PILL_SHARE)) add(id, { text: 'Brought into an endurance trial on the Body Road', page: 'physique' });
   return out;
 }
 

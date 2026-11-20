@@ -222,7 +222,7 @@ function CirculationPanel() {
         <span className="faint text-xs detail-2">{route.points.length} acupoints</span>
       </div>
       <div className="circulation-grid">
-        <BodyMap />
+        <BodyMap seated />
         <div className="col circulation-controls">
           {blockedPoint ? (
             <div className="warning-text text-sm">

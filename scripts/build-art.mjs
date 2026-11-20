@@ -35,6 +35,7 @@ const JOBS = [
   // (Not the meridian chart: that is built on its own, below, only once it has been measured.)
   // 1600, not 1200: the backdrop behind every page and the tribulation's storm fill the whole
   // screen, and their ink outlines went soft stretched across a wide monitor.
+  { from: 'art/cultivators', to: 'cultivators', width: 768, height: 768, quality: 85, alpha: true },
   { from: 'art/scenes', to: 'scenes', width: 1600, height: 1600, quality: 72, alpha: false, skip: ['meridians.png'] },
   // Scenes from the story, shown while a walk or a room loads (src/ui/LoadingScroll.tsx), mounted
   // as a handscroll most of the screen wide.
@@ -49,6 +50,9 @@ const JOBS = [
   { from: 'art/story', to: 'story', width: 1600, height: 1600, quality: 74, alpha: false },
   // A town as a painting of its kind (data/townView.ts): the town sheet's width, its venues lettered on it.
   { from: 'art/towns', to: 'towns', width: 1600, height: 1600, quality: 76, alpha: false },
+  // The Body Road (data/bodyRoad.ts): each realm's trial of endurance, behind its dialog, and the
+  // road's own band at the top of its tab.
+  { from: 'art/body-road', to: 'body-road', width: 1600, height: 1600, quality: 74, alpha: false },
   // The painted world map. It zooms to four times the panel's width, so it keeps far more pixels
   // than any other painting: 3072 wide stays sharp at full zoom on a desktop panel.
   // Shipped only if it is the painting the map's dots were measured on (src/data/worldMapChart.json).

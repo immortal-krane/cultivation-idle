@@ -1,3 +1,4 @@
+import { bodyMight } from '../data/bodyRoad';
 import { ITEMS } from '../data/items';
 import { REALMS } from '../data/realms';
 import type { DamageType } from '../data/types';
@@ -27,6 +28,8 @@ export interface CombatStats {
   /** A crit's damage, ×: 1.5, and more once crit chance passes 100%. */
   critMult?: number;
   lifesteal: number;
+  /** Body Might (data/bodyRoad.ts): already in `attack`, shown on its own. */
+  might?: number;
 }
 
 export function stageMult(stage: number): number {
@@ -45,15 +48,19 @@ export function playerStats(state: GameState, mods: ModifierTotals): CombatStats
   const maxQi = (base.maxQi * sm + mods.maxQiFlat) * pct(mods.maxQiPct);
   // Blood Burning (data/lifespan.ts) multiplies on its own, as Life Fire does for qi.
   const maxHp = Math.round((base.hp * sm + mods.maxHpFlat) * pct(mods.maxHpPct) * pct(Math.max(0, mods.maxHpMorePct)));
+  const physical = (base.defense * sm + mods.physiqueFlat) * pct(mods.physiquePct);
+  // Body Might (the Body Road, from Bone Forging): added to Attack once, after every multiplier, so
+  // nothing that reads Attack gets it twice.
+  const might = bodyMight(state.bodyRoad?.realm ?? 0, p.activePath === 'quan', physical, maxHp, base);
 
   return {
     realm: p.realm,
     maxHp,
-    attack: (base.attack * sm + mods.attackFlat) * (1 + mods.attackPct / 100) * pct(Math.max(0, mods.attackMorePct)),
+    attack: (base.attack * sm + mods.attackFlat) * (1 + mods.attackPct / 100) * pct(Math.max(0, mods.attackMorePct)) + might,
     accuracy: (base.accuracy * sm + mods.accuracyFlat) * pct(mods.accuracyPct),
     evasion: (base.evasion * sm + mods.evasionFlat) * pct(mods.evasionPct),
     defense: {
-      physical: (base.defense * sm + mods.physiqueFlat) * pct(mods.physiquePct),
+      physical,
       qi: (base.defense * 0.6 * sm + mods.qiShieldFlat) * pct(mods.qiShieldPct),
       soul: (base.defense * 0.3 * sm + mods.soulDefenseFlat) * pct(mods.soulDefensePct),
     },
@@ -64,6 +71,7 @@ export function playerStats(state: GameState, mods: ModifierTotals): CombatStats
     critChance: Math.min(100, BASE_CRIT_CHANCE + mods.critChancePct),
     critMult: CRIT_MULT + Math.max(0, BASE_CRIT_CHANCE + mods.critChancePct - 100) / 100,
     lifesteal: mods.lifestealPct,
+    ...(might ? { might } : {}),
   };
 }
 

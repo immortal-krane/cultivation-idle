@@ -18,6 +18,7 @@ import { companionModifierSources } from './systems/companions';
 import { friendModifierSources } from './systems/friendship';
 import { puppetModifierSources } from './systems/puppets';
 import { acquiredModifierSources } from './systems/physique';
+import { bodyRoadModifierSources } from './systems/bodyRoad';
 import { rootModifierSources } from './systems/character';
 import { worldSource } from '../data/story';
 import { titleBonus, titleName, wornTitleId } from '../data/titles';
@@ -207,6 +208,8 @@ export function collectSources(state: GameState): ModifierSource[] {
     if (gate) sources.push({ source: gate.name, modifiers: gate.modifiers });
   }
   sources.push(...acquiredModifierSources(state));
+  // The Body Road (data/bodyRoad.ts): each realm reached, the stance worn, a trial's injury.
+  sources.push(...bodyRoadModifierSources(state));
 
   const sect = sectModifierSource(state);
   if (sect) sources.push(sect);

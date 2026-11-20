@@ -15,6 +15,7 @@ import { MAX_COMPANIONS, MAX_INCUBATORS } from '../data/beasts';
 import { FORMATION_SLOTS_MAX } from '../data/formations';
 import { WORKER_ROOM } from '../data/puppets';
 import type { Gender } from '../data/pronouns';
+import type { StanceId, TrialGifts } from '../data/bodyRoad';
 import type { Duty } from '../data/ownSect';
 import { HOME_REGION } from '../data/map';
 import { RIVALS } from '../data/rivals';
@@ -23,7 +24,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 123;
+export const SAVE_VERSION = 124;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -227,6 +228,23 @@ export interface LegacyState {
   sanctuaries: string[];
   /** Ships out between your worlds (release 4), by real time. */
   expeditions: Expedition[];
+  /**
+   * The Body Road across lives (roadmap stage 49): the highest body realm any life reached, which a new
+   * life retrains faster, and the realms whose rare material a life won, whose trials it meets readier.
+   */
+  bodyRoad: {
+    highest: number;
+    won: number[];
+    /** Every inheritance found, and the ones practised (release 2). */
+    inheritances: string[];
+    practised: string[];
+    /** Each stance's mastery experience. */
+    mastery: Partial<Record<StanceId, number>>;
+    /** The bloodline a past life awakened, regained free at Blood Refining (release 3). */
+    bloodline: string | null;
+    /** A trait carried from birth: a child of the clan you were born into had it. */
+    bornTrait: string | null;
+  };
 }
 
 /** One expedition (systems/expeditions.ts): from a grown world to another lit one and home again. */
@@ -823,6 +841,14 @@ export interface DaoFight {
   /** What the Unity effects count. The first three start again with each foe. */
   frozen?: boolean;
   walled?: boolean;
+  /** Skin Tempering has softened this foe's first physical blow (data/bodyRoad.ts). */
+  skin?: boolean;
+  /** The Body Road's bloodlines and late realms (data/bodyRoad.ts): Thunder Roc's first miss seen, a
+   *  Tortoise's stored force, a strike charged by thunder, and the Indestructible Body's stand spent. */
+  rocFirst?: boolean;
+  roadStored?: boolean;
+  roadCharge?: number;
+  unbroken?: boolean;
   vanish?: boolean;
   blows?: number;
   casts?: number;
@@ -908,6 +934,92 @@ export interface OpportunityState {
   record: Record<string, { met: number; chose: Record<string, number> }>;
   /** Encounters coming back, due at a world time (data/lateOpportunities.ts, FOLLOW_UPS). */
   pending: { id: string; dueSec: number; realm: number; rivalId?: string | null; companionId?: string | null }[];
+}
+
+/** How a guard met an impact in the endurance trial (systems/bodyRoad.ts). */
+export type GuardQuality = 'perfect' | 'good' | 'miss';
+
+/** One impact of an endurance trial, as it landed. */
+export interface TrialBlow {
+  /** What it would have dealt, before any guard. */
+  force: number;
+  taken: number;
+  guard: GuardQuality | 'dodge';
+  hpAfter: number;
+  /** Vitality a River guard gave back. */
+  restored?: number;
+}
+
+/** An endurance trial under way: the impacts rolled when it began, and how far through you are. */
+export interface BodyTrialRun {
+  /** The body realm it leads into. */
+  realm: number;
+  /** Each impact's force, before any guard: rolled when the trial began. */
+  forces: number[];
+  /** Which impacts Swallow slips, rolled when the trial began. */
+  dodges: boolean[];
+  /** Which impacts land as heavy blows, for the page to warn of. */
+  heavy?: boolean[];
+  /** What the run was begun with (release 2 on): its guard, River's restore, a pill's share, the gifts. */
+  guard?: { perfect: number; good: number };
+  restore?: number;
+  pillShare?: number;
+  gifts?: TrialGifts;
+  /** The once-a-trial gift has been spent. */
+  secondUsed?: boolean;
+  index: number;
+  hp: number;
+  maxHp: number;
+  stance: StanceId | null;
+  /** The pill brought, and how many are left of those brought. */
+  pill: string | null;
+  pills: number;
+  blows: TrialBlow[];
+  /** Played by hand, or left to the automatic strategy. */
+  played: boolean;
+}
+
+/** What the last trial came to, said plainly on the page. */
+export interface BodyTrialReport {
+  realm: number;
+  won: boolean;
+  lines: string[];
+}
+
+/** The Body Road (data/bodyRoad.ts, systems/bodyRoad.ts): body refining as a second road. */
+export interface BodyRoadState {
+  /** Body realms reached: 0 before Skin Tempering. */
+  realm: number;
+  /** Stages of the next realm finished, 0 to 3. At 3 its trial waits. */
+  stage: number;
+  /** Tempering toward the stage under way. */
+  progress: number;
+  /** The stage under way has its medicinal bath. It lasts until the stage ends. */
+  bath: boolean;
+  /** The next realm's rare material is absorbed: its trial is open for the rest of this life. */
+  absorbed: boolean;
+  /** Real seconds left of a failed trial's injury, and how long it was. */
+  injurySec: number;
+  injuryFullSec: number;
+  stance: StanceId | null;
+  /** Chosen at Blood Refining: its trait is yours at once. */
+  bloodline: string | null;
+  /** The chosen bloodline is awakened (release 3). */
+  awakened: boolean;
+  /** A reserve of each material that a session never spends. */
+  keep: Record<string, number>;
+  /** The healing pill a trial brings, and how many (up to TRIAL_PILLS_MAX). */
+  trialPill: string | null;
+  trialPills: number;
+  trial: BodyTrialRun | null;
+  last: BodyTrialReport | null;
+  /** Attempts at the next realm's trial this life. */
+  attempts: number;
+}
+
+/** A body that has not set foot on the Body Road. */
+export function newBodyRoad(): BodyRoadState {
+  return { realm: 0, stage: 0, progress: 0, bath: false, absorbed: false, injurySec: 0, injuryFullSec: 0, stance: null, bloodline: null, awakened: false, keep: {}, trialPill: null, trialPills: 0, trial: null, last: null, attempts: 0 };
 }
 
 export interface PhysiqueState {
@@ -1296,6 +1408,8 @@ export interface EmergeReportState {
 export interface ChildState {
   uid: number;
   name: string;
+  /** The bloodline whose trait they carry, from birth (data/bodyRoad.ts). */
+  trait?: string | null;
   gender: 'male' | 'female';
   grade: RootGrade;
   elements: BaseElement[];
@@ -1892,6 +2006,8 @@ export interface GameState {
   soul: { rank: number; stage: number; force: number; method: string | null; shakenUntil: number };
   /** The body method held (data/bodyMethods.ts), a learned body refinement art. */
   bodyMethod: string | null;
+  /** The Body Road (data/bodyRoad.ts): body realms, Skin Tempering to Dao Body. */
+  bodyRoad: BodyRoadState;
   /** Invasions (data/invasions.ts): the town besieged now, the ones fallen, and when the next comes (real ms). */
   invasion: {
     active: { kind: 'beasts' | 'demons'; townId: string; regionId: string; force: string[]; startedAt: number; endsAt: number } | null;
@@ -2181,7 +2297,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], worlds: {}, sanctuaries: [], expeditions: [] },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], worlds: {}, sanctuaries: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null } },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1, lift: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },
@@ -2193,6 +2309,7 @@ export function createInitialState(seed: number, now: number): GameState {
     locked: [],
     soul: { rank: 0, stage: 0, force: 0, method: null, shakenUntil: 0 },
     bodyMethod: null,
+    bodyRoad: newBodyRoad(),
     dantianWork: { target: null, progress: 0, retryAt: 0 },
     invasion: { active: null, nextAt: 0, fallen: {}, repelled: 0, lost: 0 },
     story: { origin: null, seen: [], queue: [], choices: {}, world: null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {} },

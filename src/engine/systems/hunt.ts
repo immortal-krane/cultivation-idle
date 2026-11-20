@@ -10,6 +10,7 @@ import { itemCount, payCost } from './inventory';
 import { currentRegionId, huntableHere, isTravelling, regionName } from './map';
 import { amount } from '../numText';
 import { ammoHeld, spendAmmo } from './ammo';
+import { skinSoftens } from './bodyRoad';
 import { AMMO } from '../../data/ammo';
 
 /**
@@ -39,7 +40,17 @@ export interface HandBlow {
   hit: boolean;
   amount: number;
   crit: boolean;
+  /** What Skin Tempering took off the first physical blow from this foe (data/bodyRoad.ts). */
+  absorbed?: number;
 }
+
+/**
+ * The foes whose first physical blow your tempered skin has met, by foe and when (play seconds), so
+ * Skin Tempering softens the first blow of each encounter on foot as it does each idle fight. Kept off
+ * the save: a foe met again after a minute's quiet, or after a reload, is a new encounter.
+ */
+const skinMet = new WeakMap<GameState, Map<string, number>>();
+const SKIN_ENCOUNTER_SEC = 60;
 
 /**
  * Your blow. A strike comes every STRIKE_SEC and carries that share of an idle strike, so the two
@@ -63,11 +74,23 @@ export function strike(g: GameContext, monsterId: string, burst = false): HandBl
  * Its blow, landing on you. At no health you are driven off: left on your feet with one point of
  * it, as a defeat in the idle fight leaves you, and whatever you were doing idle goes on.
  */
-export function struck(g: GameContext, monsterId: string): (HandBlow & { fell: boolean }) | null {
+export function struck(g: GameContext, monsterId: string, foe?: string): (HandBlow & { fell: boolean }) | null {
   const s = g.state;
   if (huntBlocker(s, monsterId)) return null;
   const m = MONSTERS[monsterId];
-  const r = blowFrom(g, m);
+  const r: HandBlow = blowFrom(g, m);
+  const skin = skinSoftens(s);
+  if (r.hit && skin && m.damageType === 'physical') {
+    const met = skinMet.get(s) ?? new Map<string, number>();
+    skinMet.set(s, met);
+    const key = foe ?? monsterId;
+    const last = met.get(key);
+    if (last === undefined || s.playSec - last > SKIN_ENCOUNTER_SEC) {
+      r.absorbed = Math.round(r.amount * skin);
+      r.amount = Math.max(1, r.amount - r.absorbed);
+    }
+    met.set(key, s.playSec);
+  }
   if (r.hit) {
     s.player.hp -= r.amount;
     addStat(s, 'damageTaken', r.amount);

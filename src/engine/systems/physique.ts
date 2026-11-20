@@ -23,6 +23,18 @@ import {
 } from '../../data/physiques';
 import { rankDef } from '../../data/physiqueRanks';
 import { ascentBlocker, ascentProgressTarget, ascentTarget, CORE_BODY } from './ascent';
+import {
+  completeRoadStage,
+  nextRoadRealm,
+  roadCanTemper,
+  roadDrainMult,
+  roadSessionCost,
+  roadSessionsCovered,
+  roadStageTarget,
+  roadTemperingMult,
+  ROAD_BODY,
+  gainRoad,
+} from './bodyRoad';
 import { realmTitle } from '../../data/realms';
 import { ELEMENT_INFO, VARIANT_BASE } from '../../data/roots';
 import type { Modifier } from '../../data/types';
@@ -220,6 +232,7 @@ export function abandonBody(g: GameContext, id: string): boolean {
 
 export function progressTarget(state: GameState, id: string | null = state.physique.focus): number {
   if (id === CORE_BODY) return ascentProgressTarget(state);
+  if (id === ROAD_BODY) return roadStageTarget(state);
   const b = bodyOf(state, id);
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
   if (!b || !def || b.stage >= PHYSIQUE_TOP) return 0;
@@ -229,12 +242,14 @@ export function progressTarget(state: GameState, id: string | null = state.physi
 /** Tempering done toward the next trial: a forged body's, or your own body's toward its next rank. */
 export function progressOf(state: GameState, id: string | null): number {
   if (id === CORE_BODY) return state.physique.ascent.progress;
+  if (id === ROAD_BODY) return state.bodyRoad.progress;
   return bodyOf(state, id)?.progress ?? 0;
 }
 
 /** What a session spends: a forged body's materials. Your own body pays at its trial instead. */
 export function sessionCost(state: GameState, id: string | null): { itemId: string; qty: number }[] {
   if (id === CORE_BODY) return [];
+  if (id === ROAD_BODY) return roadSessionCost(state);
   const b = bodyOf(state, id);
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
   return b && def ? sessionMaterials(def, b.stage) : [];
@@ -242,6 +257,8 @@ export function sessionCost(state: GameState, id: string | null): { itemId: stri
 
 /** Sessions your materials cover for this body, or Infinity when it spends none. */
 export function sessionsCovered(state: GameState, id: string | null): number {
+  // The road keeps a reserve of each material that no session spends.
+  if (id === ROAD_BODY) return roadSessionsCovered(state);
   const cost = sessionCost(state, id);
   if (!cost.length) return Infinity;
   return Math.min(...cost.map((m) => Math.floor(haveForCost(state, m.itemId) / m.qty)));
@@ -250,7 +267,8 @@ export function sessionsCovered(state: GameState, id: string | null): number {
 export function progressPerSession(g: GameContext): number {
   const s = g.state;
   // The Tempering Pool in your abode (data/abode.ts) speeds every body's tempering.
-  return (1 + s.player.realm * 0.5) * (1 + pathLevel(s, 'quan') / 50) * (1 + g.mods().temperingPct / 100);
+  // Marrow Washing quickens every tempering; a trial's injury slows it (data/bodyRoad.ts).
+  return (1 + s.player.realm * 0.5) * (1 + pathLevel(s, 'quan') / 50) * (1 + g.mods().temperingPct / 100) * roadTemperingMult(s);
 }
 
 export function canTemper(g: GameContext, id: string | null = g.state.physique.focus): { ok: boolean; reason?: string } {
@@ -259,6 +277,7 @@ export function canTemper(g: GameContext, id: string | null = g.state.physique.f
     const blocked = ascentBlocker(s);
     return blocked ? { ok: false, reason: blocked } : { ok: true };
   }
+  if (id === ROAD_BODY) return roadCanTemper(s);
   const b = bodyOf(s, id);
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
   if (!b || !def) return { ok: false, reason: 'No body being forged' };
@@ -273,6 +292,7 @@ export function canTemper(g: GameContext, id: string | null = g.state.physique.f
 /** The name of what is being tempered, for the chronicle. */
 function temperedName(s: GameState, id: string | null): string {
   if (id === CORE_BODY) return 'your own body';
+  if (id === ROAD_BODY) return `the Body Road (${nextRoadRealm(s)?.name ?? 'the road'})`;
   return `your ${ACQUIRED_BY_ID[bodyOf(s, id)?.id ?? '']?.name ?? 'body'}`;
 }
 
@@ -297,6 +317,16 @@ export function tickTempering(g: GameContext, dt: number): void {
   action.progressSec += dt;
   while (action.progressSec >= TEMPER_SESSION_SEC) {
     action.progressSec -= TEMPER_SESSION_SEC;
+    // Whether this session can run at all comes first: food eaten for a session that then stops for
+    // want of a tusk or a bath was food thrown away (a review, 2026-11-19). A body chosen to follow is
+    // turned to here, before anything is eaten for it.
+    const check = canTemper(g);
+    if (!check.ok) {
+      if (moveOnToNext(g)) continue;
+      g.log(`Tempering stopped: ${check.reason}.`, check.reason?.startsWith('Ready') ? 'success' : 'warning');
+      s.action = null;
+      return;
+    }
     // Food chosen to keep tempering: one at the start of a session at most, below the chosen share
     // (XjoeCZ ate by hand every fifty seconds rather than wait out the rest). Food only: a pill a
     // session would bury a long tempering in toxicity. Food too weak to keep up still ends in a rest.
@@ -307,18 +337,14 @@ export function tickTempering(g: GameContext, dt: number): void {
       action.progressSec = 0;
       return;
     }
-    const check = canTemper(g);
-    if (!check.ok) {
-      if (moveOnToNext(g)) continue;
-      g.log(`Tempering stopped: ${check.reason}.`, check.reason?.startsWith('Ready') ? 'success' : 'warning');
-      s.action = null;
-      return;
-    }
     const focus = s.physique.focus;
     for (const m of sessionCost(s, focus)) payCost(s, m.itemId, m.qty);
-    s.player.hp -= (maxHp * TEMPER_HP_DRAIN_PCT) / 100;
+    // Tempered organs feel the drain less (Organ Tempering, data/bodyRoad.ts).
+    s.player.hp -= ((maxHp * TEMPER_HP_DRAIN_PCT) / 100) * roadDrainMult(s);
     const gain = progressPerSession(g);
-    if (focus === CORE_BODY) {
+    if (focus === ROAD_BODY) {
+      gainRoad(g, gain);
+    } else if (focus === CORE_BODY) {
       s.physique.ascent.progress = Math.min(ascentProgressTarget(s), s.physique.ascent.progress + gain);
     } else {
       const b = focusBody(s)!;
@@ -326,6 +352,15 @@ export function tickTempering(g: GameContext, dt: number): void {
     }
     addStat(s, 'temperingSessions');
     feedDaos(g, ['strength', 'blood'], 15 * (1 + s.player.realm));
+    if (focus === ROAD_BODY && progressOf(s, focus) >= progressTarget(s, focus)) {
+      // A stage done: the next goes on by itself when it can (Skin Tempering needs no bath); a new
+      // bath, or the trial, waits for you.
+      completeRoadStage(g);
+      if (canTemper(g).ok) continue;
+      if (moveOnToNext(g)) continue;
+      s.action = null;
+      return;
+    }
     if (progressOf(s, focus) >= progressTarget(s, focus)) {
       if (focus === CORE_BODY) {
         const t = ascentTarget(s);
@@ -349,7 +384,7 @@ function moveOnToNext(g: GameContext): boolean {
   const s = g.state;
   const next = s.physique.next;
   if (!next || next === s.physique.focus) return false;
-  if (next !== CORE_BODY && !bodyOf(s, next)) return false;
+  if (next !== CORE_BODY && next !== ROAD_BODY && !bodyOf(s, next)) return false;
   if (!canTemper(g, next).ok) return false;
   s.physique.focus = next;
   g.log(`Tempering moves on to ${temperedName(s, next)}.`, 'info');
@@ -359,8 +394,15 @@ function moveOnToNext(g: GameContext): boolean {
 /** Choose the body tempering moves on to (`CORE_BODY` for your own), or none. */
 export function setNextBody(g: GameContext, id: string | null): void {
   const s = g.state;
-  if (id !== null && id !== CORE_BODY && !bodyOf(s, id)) return;
+  if (id !== null && id !== CORE_BODY && id !== ROAD_BODY && !bodyOf(s, id)) return;
   s.physique.next = id;
+}
+
+/** Make the Body Road the one tempered. */
+export function focusRoad(g: GameContext): void {
+  const s = g.state;
+  if (s.physique.focus !== ROAD_BODY && s.action?.type === 'temper') s.action = null;
+  s.physique.focus = ROAD_BODY;
 }
 
 /** Make your own body the one tempered. */

@@ -64,6 +64,9 @@ import { usePageTab } from '../usePageTab';
 import { duration, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
+import { BloodlineTab, BodyRoadTab } from './BodyRoad';
+import { TemperFood } from './TemperFood';
+import { roadOpen, traitBloodline } from '../../engine/systems/bodyRoad';
 
 /**
  * Physiques: your own body, which climbs thirteen ranks (data/physiqueRanks.ts), and the bodies you
@@ -73,19 +76,38 @@ import { PageGlyph } from '../art/Art';
  * time, your own among them. The element bodies come with your spirit root; the others are methods
  * found in the world.
  */
-const PHYSIQUE_TAB_IDS = ['body', 'forged'] as const;
+const PHYSIQUE_TAB_IDS = ['body', 'road', 'bloodline', 'forged'] as const;
 const PHYSIQUE_TABS = [
   ['body', 'Your body'],
+  ['road', 'Body Road'],
+  ['bloodline', 'Bloodlines'],
   ['forged', 'Forged bodies'],
 ] as const;
 
 export function PhysiquePage() {
-  const [tab, setTab] = usePageTab('physique', PHYSIQUE_TAB_IDS, 'body');
+  const game = useGame();
+  const [chosen, setTab] = usePageTab('physique', PHYSIQUE_TAB_IDS, 'body');
+  // The Body Road shows once your qi realm reaches its first realm's (data/bodyRoad.ts).
+  const road = roadOpen(game.state);
+  // Bloodlines show once the road is walked toward Blood Refining, or a bloodline is already in you.
+  const blood = road && (game.state.bodyRoad.realm >= 4 || !!traitBloodline(game.state) || !!game.state.legacy.bodyRoad?.bloodline);
+  const tab = (chosen === 'road' && !road) || (chosen === 'bloodline' && !blood) ? 'body' : chosen;
   return (
     <div>
-      <PageHeader icon={<PageGlyph name="physique" size={32} />} title="Physiques" subtitle="Your body climbs from Mortal to Transcendent. The bodies you forge are carried beside it." />
+      <PageHeader
+        icon={<PageGlyph name="physique" size={32} />}
+        title="Physiques"
+        subtitle={
+          road
+            ? 'Your body is the physique you were born with, climbing thirteen ranks. The Body Road is how deeply it is tempered. Forged bodies are more physiques carried beside it.'
+            : 'Your body climbs from Mortal to Transcendent. The bodies you forge are carried beside it.'
+        }
+      />
 
-      <PageTabs label="Physique" tabs={PHYSIQUE_TABS} value={tab} onChange={setTab} />
+      <PageTabs label="Physique" tabs={PHYSIQUE_TABS.filter(([id]) => (id !== 'road' || road) && (id !== 'bloodline' || blood))} value={tab} onChange={setTab} />
+
+      {tab === 'road' && <BodyRoadTab />}
+      {tab === 'bloodline' && <BloodlineTab />}
 
       {tab === 'body' && (
         <div className="col stack-4">
@@ -114,47 +136,6 @@ function timeToTrial(game: ReturnType<typeof useGame>, id: string): number {
   const s = game.state;
   const left = Math.max(0, progressTarget(s, id) - progressOf(s, id));
   return Math.ceil(left / progressPerSession(game)) * TEMPER_SESSION_SEC;
-}
-
-/** "About 25 minutes to the trial", and whether the materials last that long. For either kind of body. */
-/**
- * Food eaten while tempering instead of resting (XjoeCZ ate by hand every fifty seconds): one at the
- * start of a session when vitality is below the share chosen. Food only, so it adds no toxicity.
- */
-function TemperFood() {
-  const game = useGame();
-  const s = game.state;
-  const eat = s.physique.autoEat ?? { itemId: null, thresholdPct: 50 };
-  const foods = Object.keys(s.bank).filter((id) => ITEMS[id]?.food && s.bank[id] > 0);
-  if (!foods.length && !eat.itemId) return null;
-  return (
-    <section className="panel row wrap">
-      <strong>Eat while tempering</strong>
-      <select aria-label="Food to eat while tempering" value={eat.itemId ?? ''} onChange={(e) => game.setTemperFood(e.target.value || null, eat.thresholdPct)}>
-        <option value="">Nothing: rest instead</option>
-        {eat.itemId && !foods.includes(eat.itemId) && <option value={eat.itemId}>{ITEMS[eat.itemId]?.name} (0)</option>}
-        {foods.map((id) => (
-          <option key={id} value={id}>
-            {ITEMS[id].name} ({s.bank[id]})
-          </option>
-        ))}
-      </select>
-      <span className="muted">below</span>
-      <input
-        aria-label="Eat below this share of vitality"
-        type="number"
-        min={10}
-        max={95}
-        value={eat.thresholdPct}
-        onChange={(e) => game.setTemperFood(eat.itemId, Number(e.target.value))}
-        style={{ width: 70 }}
-      />
-      <span className="muted">% vitality</span>
-      <span className="faint text-xs" style={{ flexBasis: '100%' }}>
-        One at the start of a session, at most. Food adds no toxicity; if it cannot keep up, tempering still rests below {TEMPER_MIN_HP_PCT}%.
-      </span>
-    </section>
-  );
 }
 
 function TemperOutlook({ id }: { id: string }) {

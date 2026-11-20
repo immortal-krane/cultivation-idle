@@ -23,6 +23,7 @@ import { PageGlyph } from '../art/Art';
 import { Bar, ModifierList, PageHeader } from '../components';
 import { duration, fmt, fmtBar, fmtInt } from '../format';
 import { useGame } from '../useGame';
+import { SoulFigure } from '../CultivatorFigure';
 
 // Soul cultivation (data/soul.ts, systems/soul.ts): the third cultivation, from Nascent Soul.
 
@@ -46,7 +47,13 @@ export function SoulPage() {
         </section>
       ) : (
         <div className="col stack-4">
-          <SoulPanel />
+          {/* The cultivator, as the Cultivation page shows them, with the soul drawn out of the body. */}
+          <div className="figure-beside">
+            <section className="panel" aria-label="Your soul">
+              <SoulFigure />
+            </section>
+            <SoulPanel />
+          </div>
           <TrialPanel />
           <div className="beside">
             <MethodPanel />

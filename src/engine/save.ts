@@ -13,7 +13,10 @@ import { ITEMS } from '../data/items';
 import { MAX_WORKERS } from '../data/puppets';
 import { ALL_DAO_ORDER, DAOS, daoLevelFromInsight, insightForLevel, insightToNext } from '../data/daos';
 import { REALMS } from '../data/realms';
-import { createInitialState, newClan, SAVE_VERSION, type GameState, type PastLife } from './state';
+import { createInitialState, newBodyRoad, newClan, SAVE_VERSION, type GameState, type PastLife } from './state';
+import { RANKED_BY_ID } from '../data/physiqueRanks';
+import { BODY_STAGES, BODY_TOP } from '../data/bodyRoad';
+import { creditedBodyRealm } from './systems/bodyRoad';
 
 /** Pre-accounts save key (a single anonymous save per device). */
 export const LEGACY_STORAGE_KEY = 'ascendant-dao-save';
@@ -203,6 +206,16 @@ const migrations: Record<number, Migration> = {
       raw.crafting.wok ??= null;
       raw.crafting.knife ??= null;
     }
+    return raw;
+  },
+  123: (raw) => {
+    // The Body Road (roadmap stage 49): a body already climbing the ranks starts on the road, one body
+    // realm for every two ranks, up to Bone Forging, and never past what its qi realm opens. A realm
+    // credited this way gives what reaching it gives (the softened blow, the stances, Body Might).
+    const rank = RANKED_BY_ID[raw.player?.physique]?.rank ?? 1;
+    const road = { ...newBodyRoad(), ...(raw.bodyRoad ?? {}) };
+    road.realm = Math.max(road.realm ?? 0, creditedBodyRealm(rank, raw.player?.realm ?? 0));
+    raw.bodyRoad = road;
     return raw;
   },
   122: (raw) => {
@@ -1130,6 +1143,11 @@ function repair(state: GameState): void {
   const p = state.player;
   p.realm = clampIndex(p.realm, REALMS.length);
   p.stage = clampIndex(p.stage, REALMS[p.realm].stageNames.length);
+  // The Body Road's realm and stage index its tables.
+  const road = state.bodyRoad;
+  road.realm = clampIndex(road.realm, BODY_TOP + 1);
+  road.stage = clampIndex(road.stage, BODY_STAGES + 1);
+  if (road.trial && (!Array.isArray(road.trial.forces) || road.trial.index >= road.trial.forces.length)) road.trial = null;
   // A sect disciple's lists are read with spreads on the My Sect page. One that came without them
   // (built by hand, or carried from a device that never had them) took the page down.
   for (const d of state.ownSect?.disciples ?? []) {

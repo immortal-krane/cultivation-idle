@@ -747,6 +747,41 @@
 .rank-ladder span.passed { color: var(--gold); border-color: var(--gold); }
 .rank-ladder span.current { color: var(--gold); border-color: var(--gold); font-weight: 700; box-shadow: inset 0 0 0 1px var(--gold); }
 
+/* The Body Road's painted band (art/body-road/header), cropped to a strip across the top. */
+.road-band { width: 100%; height: 120px; object-fit: cover; border-radius: 2px; border: 1px solid var(--border); }
+
+/* The Body Road's three stages (BodyRoad.tsx): words carry the state, the border repeats it. */
+.stage-pips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.stage-pips li {
+  padding: 2px var(--space-2);
+  font-size: var(--text-xs);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-dim);
+}
+.stage-pips li.done { color: var(--jade); border-color: var(--jade); }
+.stage-pips li.current { color: var(--gold); border-color: var(--gold); }
+
+/* The endurance trial's windup (BodyRoad.tsx): the impact lands when it fills. The two zones at the
+   end are the guard windows, named in words beneath. */
+.trial-windup {
+  position: relative;
+  height: 18px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.trial-windup .zone { position: absolute; top: 0; bottom: 0; right: 0; }
+.trial-windup .zone.good { background: color-mix(in srgb, var(--jade) 22%, transparent); }
+.trial-windup .zone.perfect { background: color-mix(in srgb, var(--gold) 40%, transparent); border-left: 1px solid var(--gold); }
+.trial-windup .fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: color-mix(in srgb, var(--crimson) 70%, transparent);
+}
+
 /* A forged body's name in brush, after its English name (PhysiquePage). */
 .body-han { font-size: 16px; }
 /* Giving a body up is a small, deliberate act at the foot of its card, not a bar across it. */

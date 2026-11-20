@@ -1,4 +1,5 @@
 import { STORY_BEAT_BY_ID } from '../../data/story';
+import { roadLegacy } from './bodyRoad';
 import { IMPRINTS_PER_SOUL_RANK } from '../../data/soul';
 import { TRIAL_IMPRINTS } from '../../data/trials';
 import { abilityFromBirth, atUnity } from './daoAbilities';
@@ -349,6 +350,8 @@ export function rebirthState(old: GameState): GameState | null {
       remembered: rememberLife(old),
       // A clan founded this life is the one the next is born into; one founded in none, the last.
       clanLine: old.clan.founded && old.clan.seat ? { name: old.clan.name, seat: old.clan.seat, tier: clanTierIndex(old) } : (old.legacy.clanLine ?? null),
+      // The Body Road starts again with the body; the highest realm, and the materials won, are kept.
+      bodyRoad: roadLegacy(old),
     },
   };
   // Born into the clan: its name and seat stand, founded already. The children, towns and caravans

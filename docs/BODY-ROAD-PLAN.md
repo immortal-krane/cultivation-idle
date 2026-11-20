@@ -1,6 +1,6 @@
 # The Body Road: body refining as a second cultivation (plan, 2026-11-18)
 
-Not built. Roadmap stage 49, after the Discord votes. This is the second draft. It takes in a review
+Built 2026-11-19, all four releases (docs/SPEC.md, "Stage 49"). Roadmap stage 49. This is the second draft. It takes in a review
 of the first draft (owner, 2026-11-18): each rare material earned once, one clear purpose for each
 cost, the trial won by playing it, Body Might counted once, rewards in the first release, and a
 rule for rebirth.
@@ -173,3 +173,63 @@ They open at Sinew Tempering. You switch outside a fight, and each grows with us
 
 - The exact rare material for each realm, and which region king or realm holds it.
 - How long a stage's supplies should take to gather in each band of realms (the pacing targets).
+
+## Bloodlines: the owner's list (2026-11-19)
+
+Twenty-four bloodlines in four families, each with a named trait a child can inherit and an ability the
+cultivator awakens. They get a tab of their own on the Physique page, built like the body ranks: cards
+by family, how each is found, the trait and the ability; ones not yet found show only their family and a
+hint. A child's card names the trait it inherited ("Lan inherited Steady Pulse from her mother").
+
+**The first six** (in the game from release 1 as the Blood Refining choice, awakened in release 3):
+Iron-Shell Tortoise, Thunder Roc, Willowmere Reed, Red Dust Physician, Frost Soul Serpent, Blood Jiao.
+One for each stance, a family for recovery, a link from body to soul, and an aggressive fist choice.
+Willowmere Reed is reworked: nothing staggers the player, so its trait and counter answer a heavy hit
+(a quarter of your vitality or more) instead.
+
+| Family | Bloodline | Inherited trait | Awakened ability |
+| --- | --- | --- | --- |
+| Sacred beast | Iron-Shell Tortoise | Steady Pulse: a crushing blow takes less vitality against a raised guard | Mountain: guarding a heavy blow stores its force; the next fist art releases it as a stagger |
+| Sacred beast | Thunder Roc | Stormstep: the first dodge hastens the next strike | Swallow: slipping a heavy attack charges the next physical art with thunder |
+| Sacred beast | Azure Dragon | Dragonbreath: a steady breathing rhythm improves vitality recovery | River: a full breathing cycle grows a jade scale that breaks to absorb part of the next heavy hit |
+| Sacred beast | Vermilion Phoenix | Warm Ash: the first healing pill at low vitality restores a little extra | Once a battle, below a critical threshold, an ember kindles; survive until it burns down and recover part of the missing vitality |
+| Sacred beast | Jade Qilin | Auspicious Step: sense danger a moment earlier entering an ambush | Foreseeing an ambush gives you and your spirit beast a guarded opening |
+| Sacred beast | Kun-Peng | Deep Breath: hold a breath longer in endurance trials | Gather force braced in Mountain; change to Swallow to release it in one diving strike |
+| Mortal family | Yellow Springs Ferryman | Far-Bank Sight: sense which crossing in the World Below holds restless dead | In a soul trial, a false passage's reflection moves against the current |
+| Mortal family | Willowmere Reed | Yielding Sinew (reworked): a heavy hit takes a little less | River: a heavy hit opens a brief counter, stronger the heavier the blow |
+| Mortal family | Red Dust Physician | Pulse Reader: see which treatment shortens an injury most | Once for each failed body trial, diagnose the injury and use a matching herb to shorten it |
+| Mortal family | Southern Wilds Beastcaller | Shared Breath: a newly hatched beast bonds faster | Guarding a heavy hit gives your beast an opening; its strike restores some of your guard |
+| Mortal family | Frostpeak Bellkeeper | Clear Note: a warning when an illusion imitates a familiar voice | The first time a foe suppresses your attack, an inner bell shortens it and exposes the foe to one soul strike |
+| Mortal family | Nine-Kiln Family | Furnace Hands: tell when a bath is at its best temperature | Brew a bath hotter for faster tempering or gentler for less vitality drain |
+| Soul and underworld | Frost Soul Serpent | Cold Mind: hostile soul pressure takes longer to disturb meditation | A soul attack your ward absorbs leaves frost; your next soul art spends it to weaken their next blow |
+| Soul and underworld | Nine-Tailed Cloud Fox | Second Reflection: Spiritual Sense tells the living from an illusion at close range | The first dodge of a marked attack leaves an afterimage that draws the follow-up |
+| Soul and underworld | Ghost Lantern | Wick-Sight: see which fallen spirits still carry a memory | After a spirit elite falls, light its memory to reveal one property of a nearby soul trial |
+| Soul and underworld | Mirror Lake | Still Reflection: still water shows whether an influence is your own | A well-timed Soul Ward reflects part of one soul art; the mirror clouds after |
+| Soul and underworld | Dream Butterfly | Lucid Dreamer: remember one reliable clue after a failed dream trial | Once a dream trial, return to the last decision with the clue |
+| Soul and underworld | Ancestral Soul Bell | Kin-Echo: a child knows an ancestor's spiritual signature | After rebirth, ring the bell in meditation to practise a soul art mastered last life |
+| Ancient and forbidden | Taotie | Essence Hunger: sense usable essence in a shattered beast core | In a body trial, devour a core to replenish vitality; its impurities make the next phase harder |
+| Ancient and forbidden | Hundun | Formless Pulse: an enemy reads your opening stance more slowly | Once a fight, shifting stance carries the old stance's defence through the next hit |
+| Ancient and forbidden | Qiongqi | Defiant Heart: the first counter against a higher-realm foe builds extra stagger | Mark a stronger foe; interrupting its signature art opens a window to pierce its armour |
+| Ancient and forbidden | Blood Jiao | Crimson Tide: the pulse quickens as vitality falls, recovering faster between physical attacks | A fist finisher spends a share of current vitality to crack armour |
+| Ancient and forbidden | Star-Swallowing Whale | Deep Reservoir: carry a little more Soul Energy into a finisher | Store Soul Energy that would overflow; the next Heavenly Soul Execution draws on it |
+| Ancient and forbidden | Unwritten Ancestor | Missing Name: a fate-reading enemy struggles to place your clan | In a fate trial, erase one predicted response and choose another (late fate storyline) |
+
+The ancient and forbidden ones are found through specific encounters. Before building, each needs:
+- **Numbers**, set against the trial calibration, which leaves room for the bloodline.
+- **A fight version** where it speaks of guarding, since only the endurance trial has a guard.
+- **Mechanics that do not exist yet** (checked 2026-11-19), reworked or waited for: the player being
+  staggered, dream trials, a breathing rhythm, foreseeing an ambush, soul trials and Spiritual Sense
+  as a power (with the Soul Road), and fate trials. Soul Ward, Soul Energy and Heavenly Soul
+  Execution already exist on the soul path.
+
+
+### Notes for the eighteen still to come (a review, 2026-11-19)
+
+- **Kun-Peng and Hundun** both need a stance changed in the middle of a fight, which the game forbids.
+  Give each one automatic change a fight instead: Kun-Peng starts in Mountain, braces against the
+  first heavy hit, then turns to Swallow and spends the stored force on its next strike; Hundun carries
+  the old stance's defence through that one change. Both then work in idle fights too.
+- **Dream Butterfly** should mean something different on each road. The bloodline carries a clue
+  through the family (a child knows an illusion a parent once met); the Soul Road's type gives the
+  living cultivator one lucid return to an earlier choice. Someone with both would know the danger
+  and get the chance to act on it.

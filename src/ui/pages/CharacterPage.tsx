@@ -233,6 +233,15 @@ export function CharacterPage() {
               <div className="kv">
                 <span>Attack</span>
                 <span>{fmt(stats.attack)}</span>
+                {/* Body Might (the Body Road, from Bone Forging): already counted in Attack, once. */}
+                {stats.might ? (
+                  <>
+                    <span>Body Might</span>
+                    <span>
+                      {fmt(stats.might)} <span className="faint text-xs">of that Attack, from your Physique and vitality</span>
+                    </span>
+                  </>
+                ) : null}
                 <span>Accuracy</span>
                 <span>{fmt(stats.accuracy)}</span>
                 <span>Attack interval</span>

@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import { BODY_REALMS } from '../data/bodyRoad';
 import { MONSTERS } from '../data/combat';
 import { DUNGEONS } from '../data/dungeons';
 import { SKILL_ACTIONS } from '../data/skills';
@@ -83,6 +84,12 @@ it('every material that can be had is used by something', () => {
   for (const r of PHYSIQUE_RANKS) for (const c of r.trialCost) used.add(c.itemId);
   for (const d of ALL_PHYSIQUES) for (let st = 0; st < 6; st++) for (const m of sessionMaterials(d, st)) used.add(m.itemId);
   HIGH_GRADE_TRIAL_COST.forEach((cost) => cost.forEach((c) => used.add(c.itemId)));
+  // The Body Road (data/bodyRoad.ts): every session's materials, each stage's bath, each realm's rare material.
+  for (const r of BODY_REALMS) {
+    for (const m of r.materials ?? []) used.add(m.itemId);
+    if (r.bath) used.add(r.bath);
+    if (r.rare) used.add(r.rare.itemId);
+  }
   for (const room of ROOMS) for (let lv = 1; lv <= room.maxLevel; lv++) for (const i of roomUpgradeCost(room, lv).items) used.add(i.itemId);
   for (const g of GU_LIST) {
     for (const i of g.refineInputs) used.add(i.itemId);

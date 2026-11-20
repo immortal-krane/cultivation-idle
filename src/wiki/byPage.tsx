@@ -488,6 +488,24 @@ export function CultivationGuide() {
           Tempering takes vitality and does not let you rest: below 30% it pauses, recovers, and carries on by itself. Choose a
           body to move on to, and tempering turns to it when the one in hand is ready for its trial.
         </p>
+        <p>
+          <strong>The Body Road.</strong> From Qi Refining, a second road beside the qi realms: twelve body realms, Skin
+          Tempering to Dao Body, each tied to a qi realm. Each is tempered in three stages, with bulk materials every session
+          and, from Flesh Tempering on, a medicinal bath brewed at alchemy for every stage. Each realm&apos;s trial needs one rare
+          material, won from the king that holds it, once a life. The trial of endurance is a run of impacts you guard against
+          by hand, or leave to an automatic guard; its percentage is how often that automatic guard survives with what you
+          bring. A failure keeps every stage and leaves an injury that heals in real time. Each realm hardens the body, Sinew
+          Tempering opens the three stances, and Bone Forging adds Body Might to your Attack, twice over on the fist path. A
+          new life walks the road again, faster through the realms a past life reached.
+        </p>
+        <p>
+          Stances grow with use, and keep their mastery from life to life. Kings guard inheritances: body arts that may
+          be left where one falls, once your body can understand them, kept in every life and practised one at a time
+          (two from Golden Body, three from the Saint Body). At Blood Refining you choose a bloodline: its trait is
+          yours at once, and awakening it gives the rest. Your children may carry its trait, and a life born into
+          your clan carries it from birth. Past Marrow Washing the body turns to gold, cannot be destroyed, heals as
+          you watch, shrugs off qi and soul, and at last becomes a Dao Body.
+        </p>
         <Scroll label="The ranks of the body">
           <table>
             <caption>The ranks of the body</caption>

@@ -1,4 +1,5 @@
 import type { SkillActionDef, SkillDef, SkillId } from './types';
+import { BATH_RECIPES } from './bodyRoad';
 import { REALMS } from './realms';
 import { MAX_LEVEL } from '../engine/xp';
 import { pastNinetyNineActions } from './pastNinetyNine';
@@ -517,6 +518,8 @@ actions.push(...glyphActions());
 actions.push(...gatherToolActions());
 // Lost recipes, taught only by a torn recipe page (roadmap stage 46, data/roads.ts).
 actions.push(...LOST_RECIPES);
+// The Body Road's medicinal baths, one a stage from Flesh Tempering on (roadmap stage 49, data/bodyRoad.ts).
+actions.push(...BATH_RECIPES);
 
 export const SKILL_ACTIONS: Record<string, SkillActionDef> = Object.fromEntries(actions.map((a) => [a.id, a]));
 

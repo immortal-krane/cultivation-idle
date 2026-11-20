@@ -58,6 +58,8 @@ import { COMPANION_STRIKE_SEC } from '../../data/beasts';
 import { amount } from '../numText';
 import { markFightWon, markKill, markTalismanEscape } from './lifeMarks';
 import { bossRoadFind } from './roads';
+import { activeStance, hasAwakened, hasTrait, indestructible, masteryOnKill, roadPierce, roadSpoils, saintTurns, skinSoftens, staggerOnStrike } from './bodyRoad';
+import { BLOODLINE_NUMBERS as BLOOD } from '../../data/bodyRoad';
 
 export const RESPAWN_SEC = 1.5;
 export const IN_COMBAT_HP_REGEN_PCT = 0.3;
@@ -125,6 +127,8 @@ interface Combatant {
   // What Dao abilities change about a blow (data/daoAbilities.ts). All of them yours, none a foe's.
   /** Share of a defender's armour this blow ignores. */
   pierce?: number;
+  /** Share of armour a physical blow ignores: the Body Road from Golden Body (data/bodyRoad.ts). */
+  bodyPierce?: number;
   /** Share of a blow that simply misses this defender. */
   fade?: number;
   /** A blow's extra share when its element overcomes the defender's. */
@@ -177,6 +181,8 @@ function playerCombatant(state: GameState, stats: CombatStats): Combatant {
   const me: Combatant = { ...stats, ward: true, element: MANUALS[state.player.manual]?.element ?? null, mastered: masteredElements(root), mastery: giftShare(rootCount(root)) };
   const metal = abilityValue(state, 'metal');
   if (metal) me.pierce = metal / 100;
+  const body = roadPierce(state);
+  if (body) me.bodyPierce = body;
   const mist = abilityValue(state, 'mist');
   if (mist) me.fade = mist / 100;
   const crystal = abilityValue(state, 'crystal');
@@ -296,7 +302,7 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
   if (a.overcome && elementMultiplier(element, d.element) > 1) mult *= 1 + a.overcome;
   // Before Names: what would yield no longer does.
   if (a.noYield && elementMultiplier(element, d.element) < 1) mult /= elementMultiplier(element, d.element);
-  const pierce = Math.max(a.pierce ?? 0, a.flawPierce && elementMultiplier(element, d.element) > 1 ? a.flawPierce : 0);
+  const pierce = Math.max(a.pierce ?? 0, a.flawPierce && elementMultiplier(element, d.element) > 1 ? a.flawPierce : 0, type === 'physical' ? (a.bodyPierce ?? 0) : 0);
   if (type === 'soul') mult *= (1 + (a.soulDealt ?? 0)) * (1 - (d.soulTaken ?? 0));
   const amount =
     randRange(rng, 0.7, 1) *
@@ -820,7 +826,7 @@ function useTalismans(g: GameContext, stats: CombatStats, m: MonsterDef): void {
 
 function spawn(g: GameContext, monsterId: string): void {
   const c = g.state.combat!;
-  const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0, frozen: false, walled: false } : undefined;
+  const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0, frozen: false, walled: false, skin: false, rocFirst: false, roadStored: false, roadCharge: 0, unbroken: false } : undefined;
   const keep = { cooldowns: c.cooldowns, resource: c.resource, chain: c.chain, lastElement: c.lastElement, dungeonElapsed: c.dungeonElapsed, dao };
   // Wildfire: the burns go with you.
   const burns = atUnity(g.state, 'fire') ? c.effects.dots.filter((d) => d.burn) : [];
@@ -1059,6 +1065,8 @@ export function killSpoils(g: GameContext, m: MonsterDef): void {
   const s = g.state;
   earnStones(s, randInt(s.rng, m.spiritStones[0], m.spiritStones[1]), 'Hunting');
   rollLoot(g, m.loot, m.name);
+  // A king that holds the rare material your next body realm needs leaves it, once a life.
+  roadSpoils(g, m.id);
 }
 
 function onKill(g: GameContext, m: MonsterDef): void {
@@ -1072,6 +1080,8 @@ function onKill(g: GameContext, m: MonsterDef): void {
   const painted = s.daoPowers.painted ? MONSTERS[s.daoPowers.painted] : null;
   if (abilityValue(s, 'painting') && (!painted || m.attack >= painted.attack)) s.daoPowers.painted = m.id;
   killExperience(g, m);
+  // A kill in a stance teaches it (data/bodyRoad.ts).
+  masteryOnKill(g);
   // How near the end this fight came, for the record of this life (systems/lifeMarks.ts).
   markFightWon(s, m, s.player.hp / Math.max(1, playerStats(s, g.mods()).maxHp));
   gainSupremeMastery(g, !!m.boss);
@@ -1363,8 +1373,9 @@ export function tickCombat(g: GameContext, dt: number): void {
       // The Trial of the Unbroken: it strikes twice as hard (data/daoTrials.ts).
       const r = roll(g, pressed(s, monsterCombatant(m, c.effects)), defender, c.trial?.id === 'unbroken' ? UNBROKEN_MULT : 1, m.damageType);
       if (r.hit) {
-        r.amount = Math.max(1, Math.round(struckFor(g, r.amount, stats)));
+        r.amount = Math.max(1, Math.round(struckFor(g, r.amount, stats, m.damageType)));
         p.hp -= r.amount;
+        bloodAnswers(g, r.amount, stats, m);
         if (c.trial) c.trial.landed++;
         if (c.tally) c.tally.biggestHit = Math.max(c.tally.biggestHit, r.amount);
         addStat(s, 'damageTaken', r.amount);
@@ -1374,6 +1385,16 @@ export function tickCombat(g: GameContext, dt: number): void {
       } else {
         // Vanish: it passed through you, and you are already behind it.
         if (r.faded && atUnity(s, 'mist')) fightOf(c).vanish = true;
+        // Thunder Roc (data/bodyRoad.ts): the first miss a fight quickens the next strike; awakened, in
+        // Swallow, every miss charges it with thunder.
+        if (hasTrait(s, 'thunderRoc')) {
+          const roc = fightOf(c);
+          if (hasAwakened(s, 'thunderRoc') && activeStance(s) === 'swallow') roc.roadCharge = Math.max(roc.roadCharge ?? 0, BLOOD.rocAwakenedMult);
+          else if (!roc.rocFirst) {
+            roc.rocFirst = true;
+            roc.roadCharge = Math.max(roc.roadCharge ?? 0, BLOOD.rocTraitMult);
+          }
+        }
         // A Breath of Air: the fan takes back what the miss stirred up; The Wind Sent Back returns it.
         const fan = abilityValue(s, 'fan');
         if (fan) p.qi = Math.min(stats.maxQi, p.qi + stats.maxQi * (fan / 100));
@@ -1381,6 +1402,12 @@ export function tickCombat(g: GameContext, dt: number): void {
         g.blow?.({ kind: 'miss', by: 'foe' });
       }
       if (p.hp <= 0) {
+        // The Indestructible Body stands once a fight on its last breath (data/bodyRoad.ts).
+        if (indestructible(s) && !fightOf(c).unbroken) {
+          fightOf(c).unbroken = true;
+          p.hp = 1;
+          continue;
+        }
         // The Widow of the Ash Gate holds the line once (systems/favours.ts); then an Escape Talisman.
         if (supremeRebirthSaves(g)) return;
         // A Golden Immortal's body turns one killing blow a day (systems/immortal.ts).
@@ -1551,10 +1578,26 @@ function plainStrike(g: GameContext, me: Combatant, stats: CombatStats): { me: C
   const s = g.state;
   const c = s.combat!;
   const m = MONSTERS[c.monsterId];
-  const still = atUnity(s, 'balance') && Math.abs(s.player.hp / stats.maxHp - s.player.qi / Math.max(1, stats.maxQi)) <= 0.1 ? 1.1 : 1;
+  let still = atUnity(s, 'balance') && Math.abs(s.player.hp / stats.maxHp - s.player.qi / Math.max(1, stats.maxQi)) <= 0.1 ? 1.1 : 1;
   const vanished = c.dao?.vanish;
   if (vanished) c.dao!.vanish = false;
-  const base = vanished ? { ...me, critChance: Math.max(me.critChance, 100) } : me;
+  let base = vanished ? { ...me, critChance: Math.max(me.critChance, 100) } : me;
+  // The Body Road's bloodlines (data/bodyRoad.ts): a Tortoise's stored force, a strike charged by
+  // thunder, and the Blood Jiao's strike paid for in vitality.
+  if (c.dao?.roadStored) {
+    c.dao.roadStored = false;
+    still *= BLOOD.tortoiseMult;
+    c.enemyStunSec = Math.max(c.enemyStunSec, BLOOD.tortoiseStun);
+  }
+  if (c.dao?.roadCharge) {
+    still *= c.dao.roadCharge;
+    c.dao.roadCharge = 0;
+  }
+  if (hasAwakened(s, 'bloodJiao') && s.player.activePath === 'quan' && s.player.hp < stats.maxHp * BLOOD.jiaoBelow) {
+    s.player.hp -= (s.player.hp * BLOOD.jiaoCostPct) / 100;
+    still *= BLOOD.jiaoMult;
+    base = { ...base, pierce: Math.max(base.pierce ?? 0, BLOOD.jiaoPierce) };
+  }
   const darkness = abilityValue(s, 'darkness');
   const bow = abilityValue(s, 'bow');
   const saber = abilityValue(s, 'saber');
@@ -1641,6 +1684,11 @@ function afterBlow(g: GameContext, amount: number, crit: boolean, stats: CombatS
 function afterPlainStrike(g: GameContext, stats: CombatStats): void {
   const s = g.state;
   const c = s.combat!;
+  // Blood Jiao's Crimson Tide: below half your vitality, a strike that lands heals a little.
+  if (hasTrait(s, 'bloodJiao') && s.player.hp < stats.maxHp * BLOOD.jiaoBelow) s.player.hp = Math.min(stats.maxHp, s.player.hp + (stats.maxHp * BLOOD.jiaoHealPct) / 100);
+  // The Mountain stance's blows stagger (data/bodyRoad.ts).
+  const stagger = staggerOnStrike(s);
+  if (stagger && chance(s.rng, stagger.chance)) c.enemyStunSec = Math.max(c.enemyStunSec, stagger.sec);
   const ice = abilityValue(s, 'ice');
   if (ice) {
     const f = fightOf(c);
@@ -1676,10 +1724,19 @@ function afterPlainStrike(g: GameContext, stats: CombatStats): void {
 }
 
 /** How much of a blow reaches you, after what your abilities take from it. */
-function struckFor(g: GameContext, amount: number, stats: CombatStats): number {
+function struckFor(g: GameContext, amount: number, stats: CombatStats, type: DamageType): number {
   const s = g.state;
   const c = s.combat!;
   let taken = amount;
+  // Skin Tempering: the first physical blow of the fight is softened (data/bodyRoad.ts).
+  const skin = skinSoftens(s);
+  if (skin && type === 'physical') {
+    const f = fightOf(c);
+    if (!f.skin) {
+      f.skin = true;
+      taken *= 1 - skin;
+    }
+  }
   // The Full Spring.
   if (fusedIs(s, 'endlessSpring') && s.player.hp >= stats.maxHp) taken *= 0.5;
   // Fire Under Water.
@@ -1715,7 +1772,32 @@ function struckFor(g: GameContext, amount: number, stats: CombatStats): number {
   }
   // The Summit.
   if (fusedIs(s, 'immovableMountain') && (c.dao?.rootedSec ?? 0) >= ROOTED_AFTER_SEC) taken = Math.min(taken, stats.maxHp / 4);
+  // The Body Road (data/bodyRoad.ts): Willowmere Reed yields under a heavy hit, the Frost Soul
+  // Serpent's cold mind turns soul blows, and the Saint Body turns qi and soul blows.
+  if (hasTrait(s, 'willowmereReed') && taken >= stats.maxHp * BLOOD.reedHeavyAt) taken *= 1 - BLOOD.reedTurns;
+  if (type === 'soul' && hasTrait(s, 'frostSoulSerpent')) taken *= 1 - BLOOD.serpentSoulTurns;
+  const saint = saintTurns(s);
+  if (saint && type !== 'physical') taken *= 1 - saint;
   return taken;
+}
+
+/** A blow has landed on you: what the awakened bloodlines make of it (data/bodyRoad.ts). */
+function bloodAnswers(g: GameContext, amount: number, stats: CombatStats, m: MonsterDef): void {
+  const s = g.state;
+  const c = s.combat!;
+  const stance = activeStance(s);
+  const share = amount / Math.max(1, stats.maxHp);
+  // Iron-Shell Tortoise: a heavy blow taken in Mountain is stored, for the next strike.
+  if (stance === 'mountain' && share >= BLOOD.tortoiseStoreAt && hasAwakened(s, 'ironShellTortoise')) fightOf(c).roadStored = true;
+  // Willowmere Reed: a heavy hit in River opens a counter, stronger the heavier the blow.
+  if (stance === 'river' && share >= BLOOD.reedHeavyAt && hasAwakened(s, 'willowmereReed') && c.enemyHp > 0) {
+    dealDirect(g, stats.attack * (BLOOD.reedCounterBase + BLOOD.reedCounterPerShare * share));
+  }
+  // Frost Soul Serpent: a soul blow leaves frost on the one who struck it.
+  if (m.damageType === 'soul' && hasAwakened(s, 'frostSoulSerpent')) {
+    c.effects.suppressPct = Math.max(c.effects.suppressSec > 0 ? c.effects.suppressPct : 0, BLOOD.serpentFrostPct);
+    c.effects.suppressSec = Math.max(c.effects.suppressSec, BLOOD.serpentFrostSec);
+  }
 }
 
 /** You have been struck: Karma returns a share, and a Firm Stand may strike back. */

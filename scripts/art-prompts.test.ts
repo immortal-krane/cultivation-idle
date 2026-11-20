@@ -9,6 +9,7 @@
 // The order is the order to paint them in: every boss first — they are the fights a player
 // remembers, and there are only 23 — then each region's ordinary monsters, lowest realm first, so
 // the art a new player meets is the art that exists earliest.
+import { BODY_REALMS } from '../src/data/bodyRoad';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -751,6 +752,31 @@ describe.skipIf(!RUN)('scene prompts', () => {
             TOWN_LOOKS[tier],
             'Each of those buildings clearly its own, with open ground around it, because the game letters its name on it: keep them where they are asked for. No text, no signs with writing, no people close to the viewer.',
           ].join(' '),
+        ),
+      );
+    }
+    // The Body Road (data/bodyRoad.ts): its band, and each realm's trial of endurance, behind the trial's dialog.
+    out.push(...part('PART 7 - THE BODY ROAD: ITS BAND, AND EACH REALM\'S TRIAL'));
+    out.push(
+      ...piece(
+        'art/body-road/header.png',
+        [
+          `The Body Road. ${BAND}`,
+          'A body cultivator tempering the body, seen from behind: you, seated low and cross-legged in a carved stone medicinal bath in a dark stone hall, knees wide, palms pressed on the thighs, steam rising, warm copper lamp-light, bone-white robe folded on the rim. Mountains and mist through an opening behind.',
+          'Calm, strained, disciplined: the moment between two breaths.',
+        ].join('\n'),
+      ),
+    );
+    for (const d of BODY_REALMS) {
+      if (!d.trial) continue;
+      out.push(
+        ...piece(
+          `art/body-road/trial-${d.realm}.png`,
+          [
+            `${d.trial.name}: the trial into ${d.name}. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.`,
+            `The trial: ${d.trial.line}`,
+            'You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.',
+          ].join('\n'),
         ),
       );
     }

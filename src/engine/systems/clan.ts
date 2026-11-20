@@ -1,3 +1,4 @@
+import { childTrait } from './bodyRoad';
 import {
   BANDIT_CHANCE_PER_DANGER,
   BANDIT_TAKE,
@@ -182,6 +183,9 @@ function arrive(ctx: GameContext): void {
     timeDate: null,
     named: false,
   };
+  // A bloodline's trait, carried from birth now and then (data/bodyRoad.ts).
+  const trait = childTrait(s, nextFloat(s.rng));
+  if (trait) child.trait = trait;
   s.clan.children.push(child);
   s.clan.expecting = null;
   s.clan.lastBirthDay = due.dueDay;

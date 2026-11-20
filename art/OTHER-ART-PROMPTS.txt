@@ -9,7 +9,7 @@ Run `npm run art` when you have some done; a finished piece drops out the next t
 
 WHAT IS IN HERE, IN ORDER
 
-PART A  The painted scenes: story moments, battlegrounds, encounters, towns and loading scenes. 14 pictures.
+PART A  The painted scenes: story moments, battlegrounds, encounters, towns and loading scenes. 27 pictures.
 
 
 
@@ -225,3 +225,112 @@ The moment: You sit, and breathe, and for the first time feel it: qi, thin as mi
 Paint one moment from it, the most striking: one picture, never a sequence or several panels.
 The cultivator in it ("you") is a young woman. Attach art/story/a1_body.png and paint the same moment, the same place and light, with only the cultivator changed.
 If art/story/a1_body.png already shows a young woman, copy it to this name instead of painting it again.
+
+
+===============================================================================
+PART 7 - THE BODY ROAD: ITS BAND, AND EACH REALM'S TRIAL
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/header.png
+-------------------------------------------------------------------------------
+
+The Body Road. Landscape, 1536x1024. The game shows it as a wide band (about 16:5) cut across the middle, so keep everything that matters in the middle half of the height: nothing important in the top or bottom fifth.
+A body cultivator tempering the body, seen from behind: you, seated low and cross-legged in a carved stone medicinal bath in a dark stone hall, knees wide, palms pressed on the thighs, steam rising, warm copper lamp-light, bone-white robe folded on the rim. Mountains and mist through an opening behind.
+Calm, strained, disciplined: the moment between two breaths.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/trial-1.png
+-------------------------------------------------------------------------------
+
+The Hundred Switches: the trial into Skin Tempering. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
+The trial: Willow switches soaked in brine, struck faster than you can count.
+You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/trial-2.png
+-------------------------------------------------------------------------------
+
+The Millstone: the trial into Flesh Tempering. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
+The trial: A millstone rolled across you, back and forth, until the flesh stops giving.
+You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/trial-3.png
+-------------------------------------------------------------------------------
+
+The Falling Bell: the trial into Sinew Tempering. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
+The trial: A bronze bell dropped on you from the tower, and hauled up again.
+You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/trial-4.png
+-------------------------------------------------------------------------------
+
+The Anvil: the trial into Bone Forging. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
+The trial: Laid on the anvil and struck as iron is, until the bones ring.
+You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/trial-5.png
+-------------------------------------------------------------------------------
+
+The Blood Tide: the trial into Blood Refining. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
+The trial: Your own blood turned against you, wave after wave, until it learns who rules it.
+You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/trial-6.png
+-------------------------------------------------------------------------------
+
+The Hail of Stones: the trial into Organ Tempering. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
+The trial: Stones flung from every side at once, aimed where the organs sit.
+You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/trial-7.png
+-------------------------------------------------------------------------------
+
+The Washing Fire: the trial into Marrow Washing. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
+The trial: A slow fire inside the bones, burning out everything that is not marrow.
+You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/trial-8.png
+-------------------------------------------------------------------------------
+
+The Gold Furnace: the trial into Golden Body. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
+The trial: Struck in a furnace of molten gold until the gold, and not you, gives way.
+You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/trial-9.png
+-------------------------------------------------------------------------------
+
+The Thousand Blades: the trial into Indestructible Body. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
+The trial: A thousand blades thrown at once, and the body asked only not to break.
+You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/trial-10.png
+-------------------------------------------------------------------------------
+
+The Long Night: the trial into Immortal Body. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
+The trial: Struck through a whole night without end, the body made to outlast the dark.
+You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/trial-11.png
+-------------------------------------------------------------------------------
+
+The Falling Stars: the trial into Saint Body. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
+The trial: Stars brought down one after another, and each must be stood under.
+You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/body-road/trial-12.png
+-------------------------------------------------------------------------------
+
+Heaven’s Hammer: the trial into Dao Body. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
+The trial: Heaven itself takes up the hammer, to see whether a body can be a Dao.
+You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.

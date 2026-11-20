@@ -1,3 +1,4 @@
+import { BLOODLINE_BY_ID } from '../../data/bodyRoad';
 import { useState } from 'react';
 import { CARAVAN_PRESTIGE_CAP, CARAVAN_SIZES, CHILD_BOND_LEVEL, CLAN_TIERS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN, PRESTIGE_PER_CARAVAN, PRESTIGE_PER_CHILD_REALM, PRESTIGE_PER_TOWN, type CaravanSize } from '../../data/clan';
 import { realmTitle } from '../../data/realms';
@@ -131,6 +132,12 @@ function ChildCard({ c }: { c: ChildState }) {
         </strong>
         <span className="muted text-sm">{ageText(s, c)}</span>
       </div>
+      {c.trait && BLOODLINE_BY_ID[c.trait] && (
+        <div className="text-sm">
+          Inherited <span className="gold">{BLOODLINE_BY_ID[c.trait].trait.name}</span>
+          <span className="faint"> from the {BLOODLINE_BY_ID[c.trait].name} bloodline</span>
+        </div>
+      )}
       {!c.named && (
         <form
           className="row"

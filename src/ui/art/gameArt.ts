@@ -28,6 +28,8 @@ const moments = import.meta.glob('../../assets/art/moments/*.webp', { eager: tru
 const battlegrounds = import.meta.glob('../../assets/art/battlegrounds/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const story = import.meta.glob('../../assets/art/story/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const towns = import.meta.glob('../../assets/art/towns/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const bodyRoad = import.meta.glob('../../assets/art/body-road/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const cultivators = import.meta.glob('../../assets/art/cultivators/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 
 /** The story's scenes painted for the loading scroll (art/loading/), any names; none until painted. */
 export const loadingPaintings = (): string[] => Object.values(loading);
@@ -50,6 +52,15 @@ export const battlegroundArt = (regionId: string) => byName(battlegrounds, regio
  * 2026-11-19: the burned village's "Ash"). The plain one stands in until a version is painted.
  */
 export const storyArt = (beatId: string, gender?: 'male' | 'female' | null) => (gender ? byName(story, `${beatId}-${gender}`) : undefined) ?? byName(story, beatId);
+/**
+ * The seated cultivator of each cultivation (art/cultivators/<qi|body|soul>): Cultivation, the Body
+ * Road and Soul pages, drawn over in seatedPoint.ts's frame. Undefined until painted, as every other.
+ */
+export const cultivatorArt = (kind: 'qi' | 'body' | 'soul') => byName(cultivators, kind);
+/** A Body Road trial (art/body-road/trial-<realm>), behind its dialog; none until painted. */
+export const trialArt = (realm: number) => byName(bodyRoad, `trial-${realm}`);
+/** The Body Road's band (art/body-road/header), across the top of its tab. */
+export const bodyRoadHeaderArt = () => byName(bodyRoad, 'header');
 /** A kind of town as a painting (art/towns/<village|town|city>), its venues lettered on it (data/townView.ts). */
 export const townArt = (tier: string) => byName(towns, tier);
 

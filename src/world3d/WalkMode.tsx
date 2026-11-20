@@ -562,7 +562,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       }
       return;
     }
-    const r = game.huntStruck(e.monsterId);
+    const r = game.huntStruck(e.monsterId, `${e.monsterId}#${e.uid}`);
     field.took(me, r, false);
     if (r?.fell) {
       field.calm();

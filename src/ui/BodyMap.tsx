@@ -4,7 +4,8 @@ import { acupointCost, firstBlockedIndex, lapSeconds, routeDef } from '../engine
 import { useSettings } from '../platform/settings';
 import { isDualCultivating } from '../engine/systems/companions';
 import { useGame } from './useGame';
-import { sceneArt } from './art/gameArt';
+import { seatedPoint } from './seatedPoint';
+import { cultivatorArt, sceneArt } from './art/gameArt';
 import { ART_SCALE, ART_VIEW, CHART, pointOnRoute, toArt, type Pt } from './bodyArt';
 import { dantianLook } from '../data/dantian';
 import { DantianAura, DantianCore, QiMotes, RisingHalo } from './art/Dantian';
@@ -45,7 +46,7 @@ export function Figure() {
   );
 }
 
-export function BodyMap() {
+export function BodyMap({ seated: wantSeated = false }: { seated?: boolean } = {}) {
   const game = useGame();
   const settings = useSettings();
   const s = game.state;
@@ -59,8 +60,11 @@ export function BodyMap() {
   // timing feels caught where the eye was rather than only named in words under the figure.
   const struck = game.lastGuide?.point && settings.visualEffects && Date.now() - game.lastGuide.at < 400 ? game.lastGuide : null;
   const display = useDisplayProgress(c.lapProgress, lapSeconds(s), meditating);
-  const art = sceneArt('meridians-figure');
-  const P = (p: Pt): Pt => (art ? toArt(p) : p);
+  // The seated qi painting (art/cultivators/qi.png) where it is asked for and there; else the standing chart.
+  const qiArt = wantSeated ? cultivatorArt('qi') : undefined;
+  const seated = !!qiArt;
+  const art = qiArt ?? sceneArt('meridians-figure');
+  const P = (p: Pt): Pt => (seated ? seatedPoint(p, true) : art ? toArt(p) : p);
   const coords = route.points.map((id) => P(ACUPOINTS[id]));
 
   // Pulse position. A blocked route sends qi out to the blockage and back.
@@ -93,8 +97,8 @@ export function BodyMap() {
   // body. The build only writes it for the painting bodyArt.ts was measured on (meridianChart.json),
   // so a new chart that has not been measured yet leaves the drawn figure in place rather than
   // putting the old chart's points on a new body.
-  const k = art ? ART_SCALE : 1;
-  const view = art ? `${ART_VIEW.x} ${ART_VIEW.y} ${ART_VIEW.width} ${ART_VIEW.height}` : '-6 -42 212 414';
+  const k = seated ? 0.85 : art ? ART_SCALE : 1;
+  const view = seated ? '-8 -18 376 386' : art ? `${ART_VIEW.x} ${ART_VIEW.y} ${ART_VIEW.width} ${ART_VIEW.height}` : '-6 -42 212 414';
   const dantian = P({ x: 100, y: 196 });
   // What the dantian holds at this realm (data/dantian.ts), and the frame for the light that
   // spreads over the whole body in the higher realms.
@@ -114,7 +118,7 @@ export function BodyMap() {
   return (
     <figure className="bodymap-figure">
     <svg
-      className={`bodymap ${meditating ? 'meditating' : ''} ${art ? 'painted' : ''}`}
+      className={`bodymap ${seated ? 'seated' : ''} ${meditating ? 'meditating' : ''} ${art ? 'painted' : ''}`}
       viewBox={view}
       role="img"
       aria-label={`${route.name} circulation map. In your dantian: ${look.title}.`}
@@ -148,7 +152,7 @@ export function BodyMap() {
       {look.rings === 0 && <RisingHalo realm={s.player.realm} bodyRank={currentRank(s)} head={head} u={k} uid={`${uid}-rh`} />}
       <DantianAura look={look} head={head} body={body} u={k} uid={`${uid}-dt`} />
       {art ? (
-        <image href={art} x="0" y="0" width={CHART.width} height={CHART.height} className="bodymap-art" />
+        <image href={art} x="0" y="0" width={seated ? 360 : CHART.width} height={seated ? 360 : CHART.height} className="bodymap-art" />
       ) : (
         <>
           <g className="silhouette-aura" filter={`url(#${uid}-aura)`}>

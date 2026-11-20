@@ -148,6 +148,8 @@ export class HuntField {
   took(me: { x: number; z: number }, blow: HandBlow | null, dodged: boolean) {
     if (dodged) this.float('dodged', 'dodged', me.x, 2.6, me.z);
     else if (blow) this.float(blow.hit ? `−${blow.amount}` : 'miss', blow.hit ? 'taken' : 'miss', me.x, 2.6, me.z);
+    // Skin Tempering's payoff, where you can see it (data/bodyRoad.ts).
+    if (blow?.absorbed) this.float(`tempered skin absorbed ${blow.absorbed}`, 'dodged', me.x, 3.1, me.z);
   }
 
   /** Everything goes home: you were driven off, or left. */

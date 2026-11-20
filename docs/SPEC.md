@@ -8226,3 +8226,141 @@ Trimmed, with the owner's yes:
 - **Story pictures** can come as `art/story/<beat>-male.png` and `<beat>-female.png` (ui/art/gameArt.ts,
   `storyArt`); the plain one stands in. The opening chapters are asked for in
   art/OTHER-ART-PROMPTS.txt, because the burned village's "Ash" showed a girl to a man.
+
+## Stage 49: the Body Road, release 1 (2026-11-19)
+
+The plan is docs/BODY-ROAD-PLAN.md. Release 1 opens the road to Marrow Washing with its first rewards.
+Data in `data/bodyRoad.ts`, the engine in `engine/systems/bodyRoad.ts`, the page in
+`ui/pages/BodyRoad.tsx` (a "Body Road" tab on Physique, shown from Qi Refining). Save 124.
+
+- **The road.** Twelve body realms, each tied to a qi realm (Skin at Qi Refining up to Dao Body at Dao
+  Ancestor). Seven are open: Skin, Flesh, Sinew, Bone Forging, Blood Refining, Organ Tempering and
+  Marrow Washing. Golden Body onward is named and shut until release 4.
+- **Tempering.** The same 20 s sessions as every body (`ROAD_BODY` as the tempering focus in
+  systems/physique.ts), three stages to a realm, each about `minutes` of sessions at its qi realm.
+  Each session spends the realm's bulk materials, moving to higher-tier ingredients each realm rather
+  than more of them. A reserve the player keeps is never spent (`bodyRoad.keep`).
+- **Baths.** From Flesh Tempering on, every stage needs a medicinal bath, brewed at alchemy
+  (`BATH_RECIPES`). It lasts the whole stage; the third stage's lasts through the trial and any
+  failures, until the realm is won.
+- **The rare material.** One per realm, held by a king (`rare.holder`): the Moonshadow Wolf King's hide
+  for Skin, up to the Margin's marrow for Marrow Washing. The king leaves it only while it is the next
+  realm's, and only once a life (`roadSpoils`, from `killSpoils`). Sells for nothing, sold nowhere. It
+  is absorbed at the first attempt and stays for the rest of the life.
+- **The endurance trial.** Six to ten impacts of a kind (crushing, a hail, a grind), rising in force as
+  shares of Max vitality, rolled with the game's random when it begins. Played by hand (a windup bar;
+  a guard pressed in the last 0.5 s turns some, in the last 0.2 s more) or run by the automatic
+  strategy. The percentage is the automatic strategy's survival rate over 600 seeded runs
+  (`forecastOf`), the same number every time it is drawn. Unprepared: about 40% at Skin falling to
+  about 15% at Marrow; with the right stance, a body method and two pills, about 75% to 90%.
+  Spirit stones per attempt (`TRIAL_STONES`). A heavy blow (15% of impacts, ×1.6) is shown coming.
+- **Failure** keeps every stage, the bath and the material. It says what happened and what would
+  have helped, and leaves an injury in real time (10 to 75 minutes): Max vitality −20%, tempering at
+  half pace, no new attempt. Resting heals it twice as fast; a healing pill cuts it.
+- **What each realm gives.** +5% Physique and +3% Max vitality a realm; Skin softens the first
+  physical blow of each fight by half; Flesh +20% Max vitality; Sinew opens the stances; Bone Forging
+  starts Body Might; Blood Refining chooses one of six bloodlines, the first of the owner's twenty-four (Iron-Shell Tortoise, Thunder Roc, Willowmere Reed, Red Dust Physician, Frost Soul Serpent, Blood Jiao), awakened in release 3; Organ Tempering
+  heals injuries 1.5× faster and drains 35% less vitality a session; Marrow Washing tempers 25% faster.
+  The body method grows by half a rank for each body realm.
+- **Body Might.** Physique and Max vitality, each turned into Attack by how they compare at your qi
+  realm, times a share (5% at Bone Forging, 11% at Marrow, 21% at the Dao Body), added to Attack once
+  in `playerStats`, after every multiplier, so nothing reading Attack gets it twice. The fist path
+  doubles it. Shown on the Character sheet. (Release 4 changed it from a plain share of Physique and
+  vitality, which outgrew Attack late: see below.)
+- **Stances.** Mountain (+12% Attack, −10% speed, 12% of plain strikes stagger), River (+4% Attack,
+  +5% evasion, +6% vitality), Swallow (−8% Attack, +15% speed, +12% evasion). Changed outside a
+  fight. In a trial each is strongest in the kind it suits: Mountain's guard against crushing blows,
+  River's restoring guard in a grind, Swallow's slip in a hail (`stanceInTrial`).
+- **Rebirth.** The road starts again with the body. `legacy.bodyRoad` keeps the highest realm (its
+  stages retrain on half the tempering) and the realms whose material was won (their trials turn 8%).
+- **Migration (save 124).** One body realm for every two ranks the body had, up to Bone Forging and
+  never past what the qi realm opens.
+
+Still for the owner: the realm and material names are working names, and the pacing targets for
+each band of realms are measured in release 4.
+
+From a review of release 1 (2026-11-19):
+- **Skin Tempering on foot.** A hunt by hand softens the first physical blow from each foe too
+  (systems/hunt.ts, `struck`, keyed by the foe; a foe met again after a minute's quiet is a new
+  encounter), and shows "tempered skin absorbed N" over your head.
+- **Food only for a session that runs.** Tempering checks that the session can run (materials, a
+  bath), or turns to the body chosen to follow, before it eats (systems/physique.ts, `tickTempering`).
+- **The Body Road tab** says when tempering is resting ("Resting · 33% → 95% vitality") instead of
+  showing a still session bar, has Eat while tempering beside its button (ui/pages/TemperFood.tsx),
+  shows the rest of the stage's materials as a farming goal, and shows a bath's alchemy level,
+  ingredients and a link to the recipe, from the last stage of the realm before it.
+- **The Physique page** says under its title what each tab is: the body you were born with, how
+  deeply it is tempered, and the bodies carried beside it.
+
+
+## Stage 49: the Body Road, releases 2 to 4 (2026-11-19)
+
+The owner asked to finish the body cultivation and to go with the recommended answer to any question.
+Save 124 still: release 1 had not shipped, so the new fields arrive as defaults.
+
+**Release 2: mastery and inheritances.**
+- **Stance mastery.** Each stance grows with use: a kill in it counts one, an impact guarded in it in a
+  trial two (`MASTERY_XP`: 40, 150, 400, 1,000 and 2,500 for Practised to Perfected). Each level adds
+  10% to the stance's own bonuses, 2% to its guard, half a percent to River's restore, 1% to
+  Swallow's slip and Mountain's stagger. Kept from life to life (`legacy.bodyRoad.mastery`); a new
+  level is said in the Chronicle.
+- **Inheritances.** Eight body arts (`INHERITANCES`), each guarded by a king: a kill leaves it 4% of
+  the time once the body realm can understand it. Each gives a body art (modifiers while practised)
+  and a skill of its own in a trial: 15% less from heavy blows, 10% more vitality, 6% slip, 5% more
+  to every guard, a second wind once a trial, 4% more from each pill, 30% less from the first two
+  impacts, 20% less below 30% vitality. One practised at a time, two from Golden Body, three from the
+  Saint Body. Found once, kept in every life (`legacy.bodyRoad.inheritances`, `practised`).
+
+**Release 3: bloodlines.**
+- **A Bloodlines tab** on the Physique page (`BloodlineTab`), from Bone Forging or once a bloodline is in
+  you: the six, the one chosen and its awakening, a trait carried from birth, and the children who
+  carry yours. More of the owner's twenty-four come in later updates.
+- **The trait** is yours as soon as you choose at Blood Refining; **awakening** spends 20 Blood
+  Essence, 3 Dragon Blood Grass and 2 Fourth-Tier Beast Cores, and is free in a later life for the
+  bloodline a past life awakened (`legacy.bodyRoad.bloodline`). What each does, in a fight and a trial,
+  is in `BLOODLINE_NUMBERS` and each bloodline's `traitGifts` and `awakenedGifts`:
+  - Iron-Shell Tortoise: guarded heavy blows take 10% less; awakened, a blow of a fifth of your
+    vitality taken in Mountain is stored, and the next strike lands half again as hard and staggers.
+  - Thunder Roc: the first miss a fight makes the next strike a quarter harder; awakened, in Swallow,
+    every miss charges the next strike 60% harder.
+  - Willowmere Reed: a hit of a quarter of your vitality takes 10% less; awakened, in River, it opens a
+    counter of Attack times one plus four times the share it took.
+  - Red Dust Physician: injuries heal a quarter faster; awakened, a failure's injury lasts half as long.
+  - Frost Soul Serpent: soul blows take 10% less; awakened, a soul blow frosts its attacker (20% weaker
+    for 5 seconds).
+  - Blood Jiao: below half vitality, a landed strike heals 1%; awakened, on the fist path, a strike
+    below half spends 2% of what is left to land 30% harder and pierce a quarter of the armour.
+- **Children.** A child born to a cultivator with a bloodline carries its trait 60% of the time, shown
+  on their clan card. A life born into that clan carries the trait from birth (`legacy.bodyRoad.bornTrait`),
+  so a family keeps its blood; a player without children regains their own at Blood Refining.
+
+**Release 4: the late road.**
+- **Golden Body to the Dao Body** are open, at Earth Immortal, True Immortal, Immortal Lord, Immortal
+  Emperor and Dao Ancestor, with materials from the professions past 99, baths from Alchemy 100 to 116,
+  and rare materials from the Thing That Waits Above, the Marshal of the Jade Court, the Undefeated,
+  an Immortal King and a Dao Ancestor.
+- **What they do.** Golden Body: physical blows pierce 15% of armour, 5% more each realm to 35%
+  (every physical blow, by its damage type, rather than tagging arts one by one). Indestructible:
+  once a fight, a killing blow leaves you on 1 vitality. Immortal: 30% of Max vitality back a minute.
+  Saint: qi and soul blows take 15% less. Dao Body: no stance is off its kind in a trial, and the
+  stance worn gives half again as much.
+- **Trials** calibrated as before: unprepared about 14% at Golden Body falling to 9% at the Dao Body,
+  prepared (stance, body method, two pills) 64% to 89% before inheritances, a bloodline and mastery.
+  Each costs fifteen times the qi realm's Max qi in spirit stones (`trialStoneCost`).
+- **Balance.** Body Might now measures your body against your qi realm, because late Physique and
+  vitality outgrow Attack by orders of magnitude: measured on a bare cultivator, a plain share made a
+  fist cultivator's Attack five times what it was at the Dao Body (+445%). Now it adds +27% at Bone
+  Forging, rising to +141% at the Dao Body for the fist path and half that for the others, before gear
+  and arts dilute it. Pacing over 30 to 40 seeds is not measured: the simulator does not walk the road.
+- **Art.** `npm run prompts` writes a band for the road and a painting for each realm's trial
+  (art/body-road/), shown behind the trial dialog and across the tab as soon as each is painted.
+
+**The cultivator on the Body Road and Soul pages** (2026-11-19, `ui/CultivatorFigure.tsx`): the
+owner's painted figure from the Cultivation page (art/scenes/meridians.png, or the drawn one until it is
+there), with each road drawn over it on the acupoints' 200 × 360 body. The body: a sheen from Skin, the
+torso warmed at Flesh, cords down the limbs at Sinew, the joints lit at Bone, a beating heart at Blood,
+the organs at Organ, a line down the spine at Marrow, gold from Golden Body; the part being tempered
+bright and breathing (8 s), steam from a bath, a mark for an injury. The soul: a pale second self
+drifting out of the body on a 10 s breath while it is nurtured, ripples, the Soul Lamp's flame from the
+third rank, standing further out from the fifth, a halo from the eighth. Reduced motion keeps every layer
+and stills the movement.

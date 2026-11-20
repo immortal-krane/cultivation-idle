@@ -42,8 +42,26 @@ import { laterRuleAct, type LaterRuleAct, assignSteward, recallSteward, chooseLa
 import { attemptDaoBreakthrough, attemptUniqueBreakthrough, contemplateBlocker, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
 import { attemptBreach, cancelAssault, startAssault, startRefine, cancelRefine } from './systems/gates';
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
-import { abandonBody, attemptTrial, beginForging, canTemper, focusOwnBody, fuseBodies, setNextBody, tickTempering } from './systems/physique';
+import { abandonBody, attemptTrial, beginForging, canTemper, focusOwnBody, focusRoad, fuseBodies, setNextBody, tickTempering } from './systems/physique';
 import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
+import {
+  awakenBloodline,
+  beginTrial,
+  chooseBloodline,
+  ROAD_BODY,
+  runTrialOut,
+  setRoadKeep,
+  setStance,
+  setTrialPills,
+  takeBath,
+  tickBodyRoad,
+  togglePractise,
+  treatInjury,
+  trialGuard,
+  trialTakePill,
+} from './systems/bodyRoad';
+import type { StanceId } from '../data/bodyRoad';
+import type { GuardQuality } from './state';
 import { buyTreasureLead, dropTreasureLead, setWanted } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion } from './systems/invasion';
@@ -452,6 +470,8 @@ export class Game implements GameContext {
     // Your worlds: tended by you, by your stewards, and ships coming home (systems/worldGrowth.ts, expeditions.ts).
     this.guard('tickTending', () => tickTending(this, dt));
     this.guard('tickExpeditions', () => tickExpeditions(this));
+    // A failed endurance trial's injury heals in real time (systems/bodyRoad.ts).
+    this.guard('tickBodyRoad', () => tickBodyRoad(this, dt));
     const queueWasRunning = queueRunning(s);
     this.guard('the current activity', () => {
       if (s.action?.type === 'skill') tickSkill(this, dt);
@@ -1380,6 +1400,7 @@ export class Game implements GameContext {
   temper(physiqueId?: string): void {
     if (this.sealedIn()) return;
     if (physiqueId === CORE_BODY) focusOwnBody(this);
+    else if (physiqueId === ROAD_BODY) focusRoad(this);
     else if (physiqueId && physiqueId !== this.state.physique.focus && !beginForging(this, physiqueId)) {
       this.emit();
       return;
@@ -1393,6 +1414,93 @@ export class Game implements GameContext {
     this.stopCombat();
     this.state.action = { type: 'temper', progressSec: 0 };
     this.commit();
+  }
+
+  // The Body Road (data/bodyRoad.ts, systems/bodyRoad.ts).
+
+  /** Soak in a medicinal bath for the stage of the Body Road under way. */
+  takeBath(): boolean {
+    const ok = takeBath(this);
+    this.commit();
+    return ok;
+  }
+
+  /** Keep a reserve of a material that the road's sessions never spend. */
+  setRoadKeep(itemId: string, qty: number): void {
+    setRoadKeep(this, itemId, qty);
+    this.commit();
+  }
+
+  /** Wear a stance (Mountain, River or Swallow), outside a fight. */
+  setStance(id: StanceId | null): boolean {
+    const ok = setStance(this, id);
+    this.commit();
+    return ok;
+  }
+
+  /** Choose the bloodline to awaken, at Blood Refining. */
+  chooseBloodline(id: string): boolean {
+    const ok = chooseBloodline(this, id);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  /** Practise an inheritance of the body, or set it down (data/bodyRoad.ts). */
+  togglePractise(id: string): boolean {
+    const ok = togglePractise(this, id);
+    this.commit();
+    return ok;
+  }
+
+  /** Awaken the bloodline chosen at Blood Refining. */
+  awakenBloodline(): boolean {
+    const ok = awakenBloodline(this);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  /** The healing pill an endurance trial brings, and how many. */
+  setTrialPills(itemId: string | null, count: number): void {
+    setTrialPills(this, itemId, count);
+    this.commit();
+  }
+
+  /** Face the endurance trial: played by hand, or left to the automatic strategy. */
+  beginBodyTrial(played: boolean): boolean {
+    const ok = beginTrial(this, played);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  /** The impact under way lands, met with a guard timed this well. */
+  bodyTrialGuard(quality: GuardQuality): void {
+    trialGuard(this, quality);
+    this.commit();
+    if (!this.state.bodyRoad.trial) this.save();
+  }
+
+  /** Take one of the pills brought, in the middle of the trial. */
+  bodyTrialPill(): boolean {
+    const ok = trialTakePill(this);
+    this.commit();
+    return ok;
+  }
+
+  /** Let the automatic strategy run the rest of the trial. */
+  bodyTrialAuto(): void {
+    runTrialOut(this);
+    this.commit();
+    this.save();
+  }
+
+  /** A healing pill taken for a trial's injury. */
+  treatInjury(itemId: string): boolean {
+    const ok = treatInjury(this, itemId);
+    this.commit();
+    return ok;
   }
 
   /** Choose the next rank's physique your own body tempers toward (data/physiqueRanks.ts). */
@@ -1837,8 +1945,9 @@ export class Game implements GameContext {
     return r;
   }
 
-  huntStruck(monsterId: string): (HandBlow & { fell: boolean }) | null {
-    const r = huntStruck(this, monsterId);
+  /** `foe`: which one struck, so Skin Tempering meets each foe's first blow (systems/hunt.ts). */
+  huntStruck(monsterId: string, foe?: string): (HandBlow & { fell: boolean }) | null {
+    const r = huntStruck(this, monsterId, foe);
     if (r?.fell) this.save();
     this.commit();
     return r;
