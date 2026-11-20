@@ -370,10 +370,10 @@ export const UNLOCKS: Unlock[] = [
   {
     key: 'soul',
     name: 'Soul Cultivation',
-    when: realmStage(4, 0),
-    requirement: `Reach ${realmTitle(4)}`,
-    blurb: 'The third cultivation, beside qi and the body: the soul, nurtured and tried through nine ranks.',
-    first: 'Wake it, then nurture it. It takes the slot meditation would, so choose when.',
+    when: realmStage(3, 0),
+    requirement: `Reach ${realmTitle(3)}`,
+    blurb: 'The third cultivation, beside qi and the body: the Soul Road, twelve soul realms, sat with in stillness or paid for with Soul Essence.',
+    first: 'Sit with it, Still for free or Deep with Soul Essence. It takes the slot meditation would, so choose when.',
   },
   {
     key: 'seclusion',

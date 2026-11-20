@@ -1,3 +1,4 @@
+import { palaceArtMult } from '../../data/soul';
 import { turnDefeatAside } from './favours';
 import { BURST, STRIKE_SEC } from '../../data/hunt';
 import { ITEMS } from '../../data/items';
@@ -67,7 +68,35 @@ export function strike(g: GameContext, monsterId: string, burst = false): HandBl
     s.player.qi -= cost;
   }
   const mult = (STRIKE_SEC / Math.max(STRIKE_SEC, stats.attackIntervalSec)) * (burst ? BURST.mult : 1);
-  return blowAt(g, MONSTERS[monsterId], mult);
+  const blow = blowAt(g, MONSTERS[monsterId], mult);
+  if (blow.hit && handSoulPath(s)) setHandSoul(s, handSoulEnergy(s) + (PATHS.soul.basicGain ?? 0));
+  return blow;
+}
+
+// ── Soul Energy by hand (the Soul Road, release 2) ──────────────────
+// The hunt by hand keeps the soul path's Soul Energy as the idle fight does: it fills by the second
+// and by each blow that lands, and arts spend it, Heavenly Soul Execution all of it, only from half.
+
+function handSoulPath(state: GameState): boolean {
+  return PATHS[state.player.activePath]?.resource === 'soulEnergy';
+}
+
+/** Soul Energy held in the hunt now (it fills while you are away from it too, to the full pool). */
+export function handSoulEnergy(state: GameState, now = Date.now()): number {
+  const h = state.handSoul;
+  const max = PATHS.soul.resourceMax;
+  if (!h) return max;
+  return Math.min(max, h.energy + ((now - h.at) / 1000) * (PATHS.soul.resourceRegenPerSec ?? 0));
+}
+
+function setHandSoul(state: GameState, energy: number, now = Date.now()): void {
+  state.handSoul = { energy: Math.max(0, Math.min(PATHS.soul.resourceMax, energy)), at: now };
+}
+
+/** What an art asks of Soul Energy by hand: its cost, or half the pool for one that takes it all. */
+function handSoulCost(t: TechniqueDef, costMult: number): number {
+  if (t.resourceCost === 'all') return PATHS.soul.resourceMax / 2;
+  return typeof t.resourceCost === 'number' ? t.resourceCost * costMult : 0;
 }
 
 /**
@@ -159,6 +188,7 @@ export function artBlocker(g: GameContext, slot: number, target: MonsterDef | nu
     const a = AMMO[t.path]!;
     return `${t.name} needs ${t.ammo} ${t.ammo === 1 ? a.one : a.many}. Make them at ${a.skillName}.`;
   }
+  if (t.path === 'soul' && handSoulPath(s) && handSoulEnergy(s) < handSoulCost(t, costMult)) return `${t.name} needs ${Math.ceil(handSoulCost(t, costMult))} Soul Energy.`;
   if (t.damageMult && !target) return 'Nothing in reach.';
   return null;
 }
@@ -201,9 +231,16 @@ export function castByHand(g: GameContext, slot: number, target: MonsterDef | nu
     s.buffs.push({ id: t.buff.id, name: t.buff.name, kind: 'technique', modifiers: t.buff.modifiers, remainingSec: t.buff.durationSec });
     g.invalidate();
   }
+  // Soul Energy spent as the idle fight spends it: Heavenly Soul Execution all of it, for more.
+  let consumed = 0;
+  if (t.path === 'soul' && handSoulPath(s) && t.resourceCost !== undefined) {
+    const held = handSoulEnergy(s);
+    consumed = t.resourceCost === 'all' ? held : handSoulCost(t, masteryCostMult(tier));
+    setHandSoul(s, held - consumed);
+  }
   const blows: HandBlow[] = [];
   if (t.damageMult && target) {
-    const mult = t.damageMult * eff * (target.boss && t.bossMult ? t.bossMult : 1) * arrowMult;
+    const mult = (t.damageMult + (t.damagePerResource ?? 0) * consumed) * eff * (target.boss && t.bossMult ? t.bossMult : 1) * arrowMult * (t.id === s.soul.palaceArt ? palaceArtMult(s.soul.rank) : 1);
     const type = t.damageType ?? PATHS[t.path].damageType;
     for (let i = 0; i < (t.hits ?? 1); i++) blows.push(artBlowAt(g, target, mult, type, t.element ?? null, t.cannotMiss));
   }

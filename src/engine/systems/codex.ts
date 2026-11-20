@@ -1,3 +1,5 @@
+import { ESSENCE_GRADES, INCENSE_ID, REMNANT_FROM, remnantId, SOUL_RANK_BY, SOUL_RANKS } from '../../data/soul';
+import { remnantHolder } from './soul';
 import { theName } from '../numText';
 import { BEAST_SPECIES } from '../../data/beasts';
 import { BODY_REALMS, TRIAL_PILL_SHARE } from '../../data/bodyRoad';
@@ -162,6 +164,13 @@ function buildSources(): Record<string, ItemSource[]> {
     if (r.rare) add(r.rare.itemId, { text: `Won from ${theName(MONSTERS[r.rare.holder]?.name ?? 'king that holds it')}, once a life, when your body walks the road to ${r.name}`, hint: 'Won from a king, once a life', page: 'physique' });
   }
 
+  // The Soul Road's remnants (data/soul.ts): won from a king, once a life.
+  for (const r of SOUL_RANKS) {
+    if (r.rank < REMNANT_FROM) continue;
+    const king = MONSTERS[remnantHolder(r.rank) ?? ''];
+    add(remnantId(r.rank), { text: `Won from ${king ? theName(king.name) : 'a king'}, once a life, when your soul is ready for the trial into ${r.name}`, hint: 'Won from a king, once a life', page: 'soul' });
+  }
+
   // One line per place: a recipe listed twice, or two sects' identical shelves, read as one.
   for (const id of Object.keys(out)) {
     const seen = new Set<string>();
@@ -212,6 +221,10 @@ function buildUses(): Record<string, ItemUse[]> {
     for (const m of r.materials ?? []) add(m.itemId, { text: `Tempering toward ${r.name}, on the Body Road`, page: 'physique' });
   }
   for (const id of Object.keys(TRIAL_PILL_SHARE)) add(id, { text: 'Brought into an endurance trial on the Body Road', page: 'physique' });
+  // The Soul Road (data/soul.ts).
+  add(INCENSE_ID, { text: 'Lit for a stage of the soul: it burns the whole stage', page: 'soul' });
+  for (const g of ESSENCE_GRADES) add(g.id, { text: `Spent by Deep Contemplation${g.from > 1 ? ` from ${SOUL_RANK_BY[g.from].name}` : ''}`, page: 'soul' });
+  for (const r of SOUL_RANKS) if (r.rank >= REMNANT_FROM) add(remnantId(r.rank), { text: `Bound at the trial into ${r.name}`, page: 'soul' });
   return out;
 }
 

@@ -1,5 +1,74 @@
 [
   {
+    "date": "2026-11-20",
+    "title": "The Soul Road",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "The Soul Road (Soul page)",
+        "items": [
+          "Soul cultivation is now a full road beside qi and the body: eighteen soul realms, from Soul Sensing to the True Self.",
+          "It opens at Core Formation. Soul Sensing, Spirit Gathering and Sea Opening come first and go on by themselves; Awakened Soul forms at the Nascent Soul.",
+          "Spirit Gathering gives everyone Still Pond Meditation, a first Soul Manual, and Soul Essence for a first deep sitting.",
+          "At Sea Opening you place one memory in the Sea of Consciousness: your master's words, someone you protected, or your own name.",
+          "Your soul keeps its realm by name: a Soul Lamp is still a Soul Lamp."
+        ]
+      },
+      {
+        "heading": "Sitting with the soul",
+        "items": [
+          "Still Contemplation is free and slower, works offline and behind a sealed door, and restores Clarity.",
+          "Deep Contemplation is the full pace, spends Soul Essence, and clouds Clarity. A reserve you set is never spent.",
+          "Deeper realms sit on refined essence and then soul dew, brewed at alchemy.",
+          "Soul-calming incense burns through a stage: the soul goes faster and deep sitting stops clouding the Sea.",
+          "Each realm now takes about the same share of its qi realm's time, and gives more to match."
+        ]
+      },
+      {
+        "heading": "Trials of the self",
+        "items": [
+          "An answer you do not meet can no longer be clicked, and luck answers show the real chance.",
+          "The memory you placed opens a fourth, personal answer in every trial.",
+          "A failed trial keeps every stage. Steady the soul with Still sitting or a Soul Nourishing Pill instead of waiting an hour.",
+          "From Condensed Soul each trial asks for a remnant, won once a life from a king.",
+          "Filling the Eternal Soul's last bar earns Eternal Memory: one answer carried into every life after.",
+          "Six new realms past the Eternal Soul, each with a trial of its own, lead to the True Self."
+        ]
+      },
+      {
+        "heading": "What your soul can do",
+        "items": [
+          "Soul blows strike harder as the soul climbs, and golems, revenants and statues take more of them.",
+          "Soul Ward now turns soul blows, and the soul guard arts give soul defence.",
+          "The later realms each give something: read a soul blow before it lands, scout a place you have been, survive a killing soul blow, imprint a Dao on your avatar, carry an art through rebirth, place a soul art at the palace's centre.",
+          "Each kind of Soul Manual brings an ability: War catches a soul blow, Sight reads an echo, Craft catches a slip at the bench, Dao steadies you against heart demons."
+        ]
+      },
+      {
+        "heading": "Spiritual Sense",
+        "items": [
+          "Sense is no longer bought with spirit stones. What you bought is kept.",
+          "It grows with every soul stage, and the Soul page shows what the next stage adds.",
+          "Sense far beyond a foe's realm lets you see a boss's blow coming."
+        ]
+      },
+      {
+        "heading": "Secret realms",
+        "items": [
+          "The way sometimes forks into two passages, each hiding a floor of its own.",
+          "The Soul Lamp, a Sight manual, or strong enough Sense shows what lies down a passage."
+        ]
+      },
+      {
+        "heading": "The hunt by hand",
+        "items": [
+          "The soul path keeps Soul Energy in the walk, with a meter under your qi, and Heavenly Soul Execution strikes as it does in an idle fight."
+        ]
+      }
+    ],
+    "next": "your say in what comes next."
+  },
+  {
     "date": "2026-11-19",
     "title": "The Body Road",
     "intro": "",
@@ -952,59 +1021,5 @@
       }
     ],
     "next": "a front door and a home, with a main menu and one page that shows where you stand."
-  },
-  {
-    "date": "2026-11-13",
-    "title": "Boss Habits, Dao Trials and a Clearer Cultivation Page",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Bosses and realm lords",
-        "items": [
-          "Every boss and realm lord now has a habit you can prepare for: Venom Tide, Stone Shell, Soul Backlash or Last Stand.",
-          "Their cards name the habit and what answers it, the fight shows it, and a lost fight's report says which habit beat you.",
-          "A well-prepared cultivator still wins every fight. One barely strong enough may need to prepare."
-        ]
-      },
-      {
-        "heading": "Dao trials",
-        "items": [
-          "Four trials on the Combat page from Core Formation, against the toughest lord of your realm: Stillness, Unbroken, Thrift and Swiftness.",
-          "Each earns a title and a small bonus that lasts through every life."
-        ]
-      },
-      {
-        "heading": "Cultivation page",
-        "items": [
-          "A strip at the top shows your stage, the bar filling now and when it fills.",
-          "When your breakthrough opens, the strip says so, and Prepare It takes you straight to it.",
-          "The breakthrough panel now sits right under your cultivation base and reads in the order you decide: what it asks, the grade you'd likely get, the storm in one line, your pills, then Attempt.",
-          "Facing the storm in person or by hand is its own choice, each explained beside its button.",
-          "Route and pace fold into one line. When turbulence runs high, its warning offers a gentler pace in one tap.",
-          "Force Advance asks you to confirm, since the flaw is permanent.",
-          "A well-timed Guide Qi rings its acupoint in gold.",
-          "The body's dantian art rests while you aren't meditating, so movement means your qi is flowing.",
-          "Bigger buttons on phones, and screen readers now hear the bars and the chosen pace."
-        ]
-      },
-      {
-        "heading": "Saves",
-        "items": [
-          "A save an older page couldn't read can be restored in one click from Settings.",
-          "Saves can be exported to a file and imported from one.",
-          "Copy now works on itch."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "Feeding Gu in a later life no longer breaks.",
-          "Waterfalls in the world draw their edges the same on every graphics card.",
-          "Ink outlines in the world now keep their proper widths.",
-          "A monster painting or sect plaque that fails to load shows its icon or name instead of an empty square."
-        ]
-      }
-    ],
-    "next": "numbers you can trust, fixes for lifespan vows, saving, world bosses and more."
   }
 ]

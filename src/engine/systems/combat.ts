@@ -1,3 +1,5 @@
+import { CHAOS_SOUL_RANK, CHAOS_TURNS, DIVINE_READ_RANK, DIVINE_READ_TURNS, MARGIN_SEE_BLOW, MARGIN_SEE_TURNS, ORIGIN_SOUL_RANK, ORIGIN_WARNING, palaceArtMult, SOUL_WARD_TURNS, SOUL_WEAK_CAP, soulDamageBonusPct, soulWeak } from '../../data/soul';
+import { senseMargin } from './sense';
 import { daoPress } from './beyond';
 import { queueKill } from './activityQueue';
 import { abilityExtra, abilityTier, abilityValue, atUnity, fusedIs } from './daoAbilities';
@@ -55,7 +57,8 @@ import { onCompanionKill } from './beasts';
 import { onPartnerKill } from './companions';
 import { onDiscipleKill } from './lineage';
 import { COMPANION_STRIKE_SEC } from '../../data/beasts';
-import { amount } from '../numText';
+import { amount, theName } from '../numText';
+import { anchorHolds, soulGuardHeld, soulSpoils } from './soul';
 import { markFightWon, markKill, markTalismanEscape } from './lifeMarks';
 import { bossRoadFind } from './roads';
 import { activeStance, hasAwakened, hasTrait, indestructible, masteryOnKill, roadPierce, roadSpoils, saintTurns, skinSoftens, staggerOnStrike } from './bodyRoad';
@@ -135,6 +138,8 @@ interface Combatant {
   overcome?: number;
   soulDealt?: number;
   soulTaken?: number;
+  /** Spiritual weakness: armour turns at most SOUL_WEAK_CAP of a soul blow. */
+  soulWeak?: boolean;
   /** Share of evasion taken from foes, and from bosses. */
   ground?: number;
   groundBoss?: number;
@@ -165,6 +170,8 @@ export function monsterCombatant(m: MonsterDef, effects?: EnemyEffects): Combata
     element: m.element,
     critChance: 0,
     boss: !!m.boss,
+    // Spiritual weakness (data/soul.ts): armour that turns less of a soul blow.
+    soulWeak: soulWeak(m.name),
     // A Stone shell hardening (data/bossHabits.ts).
     shell: (effects?.shellSec ?? 0) > 0,
   };
@@ -189,11 +196,16 @@ function playerCombatant(state: GameState, stats: CombatStats): Combatant {
   if (crystal) me.overcome = crystal / 100;
   if (crystal && atUnity(state, 'crystal')) me.flawPierce = 0.25;
   if (atUnity(state, 'primordial')) me.noYield = true;
+  // Soul blows: the Soul Dao, and the soul's own realm (the Soul Road), each once, multiplied.
   const soul = abilityValue(state, 'soul');
-  if (soul) {
-    me.soulDealt = soul / 100;
-    me.soulTaken = abilityExtra(state, 'soul') / 100;
-  }
+  const road = soulDamageBonusPct(state.soul.rank, state.soul.stage);
+  if (soul || road) me.soulDealt = (1 + soul / 100) * (1 + road / 100) - 1;
+  const ward =
+    (state.buffs.some((b) => b.id === 'soulWard') ? SOUL_WARD_TURNS : 0) +
+    (state.soul.rank >= DIVINE_READ_RANK ? DIVINE_READ_TURNS : 0) +
+    (state.soul.rank >= CHAOS_SOUL_RANK ? CHAOS_TURNS : 0);
+  const daoTaken = soul ? abilityExtra(state, 'soul') / 100 : 0;
+  if (daoTaken || ward) me.soulTaken = 1 - (1 - daoTaken) * (1 - ward);
   const gravity = abilityValue(state, 'gravity');
   if (gravity) {
     me.ground = gravity / 100;
@@ -256,11 +268,11 @@ export function realmSuppression(attackerRealm: number, defenderRealm: number): 
  * counts and the cap is out of reach. A monster's stays on the old yardstick, so how fast you kill, and
  * what that pays, is as it was.
  */
-export function damageReduction(defense: number, defenderRealm: number, ward = false): number {
+export function damageReduction(defense: number, defenderRealm: number, ward = false, cap = 0.75): number {
   const d = Math.max(0, defense);
   const plain = 60 * (1 + 2 * defenderRealm);
   const yardstick = ward ? Math.max(plain, PLAYER_ARMOUR_SCALE * (REALMS[defenderRealm]?.stats.defense ?? 0)) : plain;
-  return Math.min(0.75, d / (d + yardstick));
+  return Math.min(cap, d / (d + yardstick));
 }
 
 /**
@@ -314,7 +326,7 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
     elementMultiplier(element, d.element) *
     masteryMultiplier(a, d, element) *
     realmSuppression(a.realm, d.realm) *
-    (1 - damageReduction(d.defense[type] * (1 - pierce), d.realm, d.ward)) *
+    (1 - damageReduction(d.defense[type] * (1 - pierce), d.realm, d.ward, type === 'soul' && d.soulWeak ? SOUL_WEAK_CAP : 0.75)) *
     (d.shell ? SHELL_TAKES[type] : 1);
   return { hit: true, amount: Math.max(1, Math.round(amount)), crit };
 }
@@ -729,7 +741,9 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
       chainMult *
       bossMult *
       arrowMult *
-      readMult;
+      readMult *
+      // The soul art at the palace's centre (the Soul Road).
+      (t.id === s.soul.palaceArt ? palaceArtMult(s.soul.rank) : 1);
     // A technique may strike more than once. Each blow is rolled on its own, so a five-strike art
     // can partly miss, and the technique counts as landed if any of them did.
     const me = playerCombatant(s, stats);
@@ -1060,6 +1074,11 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   onDiscipleKill(g);
 }
 
+/** How much less a boss's blow takes, seen coming (the Soul Road): the Sense margin, and the Origin Soul. */
+export function bossForewarned(state: GameState, bossRealm: number): number {
+  return (senseMargin(state, bossRealm) >= MARGIN_SEE_BLOW ? MARGIN_SEE_TURNS : 0) + (state.soul.rank >= ORIGIN_SOUL_RANK ? ORIGIN_WARNING : 0);
+}
+
 /** What a monster leaves when it falls outside a dungeon: its spirit stones and its loot. */
 export function killSpoils(g: GameContext, m: MonsterDef): void {
   const s = g.state;
@@ -1067,6 +1086,8 @@ export function killSpoils(g: GameContext, m: MonsterDef): void {
   rollLoot(g, m.loot, m.name);
   // A king that holds the rare material your next body realm needs leaves it, once a life.
   roadSpoils(g, m.id);
+  // And one that holds the next soul realm's remnant (the Soul Road).
+  soulSpoils(g, m.id);
 }
 
 function onKill(g: GameContext, m: MonsterDef): void {
@@ -1372,9 +1393,24 @@ export function tickCombat(g: GameContext, dt: number): void {
       const defender = playerCombatant(s, playerStats(s, g.mods()));
       // The Trial of the Unbroken: it strikes twice as hard (data/daoTrials.ts).
       const r = roll(g, pressed(s, monsterCombatant(m, c.effects)), defender, c.trial?.id === 'unbroken' ? UNBROKEN_MULT : 1, m.damageType);
+      // Soul Guard (the Soul Road): a War manual from Condensed Soul catches the first soul blow of a fight.
+      if (r.hit && m.damageType === 'soul' && !c.soulGuarded && soulGuardHeld(s)) {
+        c.soulGuarded = true;
+        g.log(`👁️ Soul Guard catches ${theName(m.name)}’s soul blow: ${amount(Math.round(struckFor(g, r.amount, stats, m.damageType)))} absorbed.`, 'info');
+        g.blow?.({ kind: 'miss', by: 'foe' });
+        continue;
+      }
+      // A boss's blow seen coming: a Sense margin of 150 over its realm, and the Origin Soul's warning.
+      if (r.hit && m.boss) r.amount *= 1 - bossForewarned(s, m.realm);
       if (r.hit) {
         r.amount = Math.max(1, Math.round(struckFor(g, r.amount, stats, m.damageType)));
         p.hp -= r.amount;
+        // The Immortal Soul's anchor holds, once a fight, against the soul blow that would end you.
+        if (p.hp <= 0 && m.damageType === 'soul' && !c.anchorHeld && anchorHolds(s)) {
+          c.anchorHeld = true;
+          p.hp = 1;
+          g.log('👁️ The memory in your Sea holds. The soul blow that should have ended you leaves you standing.', 'info');
+        }
         bloodAnswers(g, r.amount, stats, m);
         if (c.trial) c.trial.landed++;
         if (c.tally) c.tally.biggestHit = Math.max(c.tally.biggestHit, r.amount);

@@ -1,3 +1,5 @@
+import { ILLUSION_RESOLVE_PER_ANSWER } from '../../data/soul';
+import { focusHeld } from './soul';
 import { defyFactor, defying, heavenDefied } from './beyond';
 import { abilityValue, atUnity } from './daoAbilities';
 import { noteFailure } from './beyondPath';
@@ -254,6 +256,8 @@ export function heartDemonParts(state: GameState, resistMod: number): { resolve:
       { label: `Dao Heart ${Math.round(p.daoHeart)}`, value: p.daoHeart * 0.6 },
       { label: `Qi purity ${Math.round(c.purity)}`, value: c.purity * 0.2 },
       { label: 'Heart demon resistance', value: resistMod },
+      // Recognize the Illusion (a Dao Soul Manual, the Soul Road): each trial of the self answered this life.
+      { label: 'Recognize the Illusion', value: focusHeld(state, 'dao') ? Object.keys(state.soul?.answers ?? {}).length * ILLUSION_RESOLVE_PER_ANSWER : 0 },
     ].filter((x) => x.value > 0),
     demon: [
       { label: 'Its own hunger', value: 35 },

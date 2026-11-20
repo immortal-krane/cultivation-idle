@@ -1,6 +1,6 @@
 # The Soul Road: the soul as a third full cultivation (plan, 2026-11-19)
 
-Not built. Roadmap stage 50, after the Body Road (stage 49). First draft. It takes in design notes
+Built 2026-11-20 (releases 1 to 4, uncommitted; see docs/SPEC.md "Stage 50"). Roadmap stage 50, after the Body Road (stage 49). First draft. It takes in design notes
 from an outside review that the owner asked to have "put all into the plan", and every claim in
 those notes about today's game was checked against the code first (see "What was checked").
 

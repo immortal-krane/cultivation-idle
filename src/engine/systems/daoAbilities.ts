@@ -8,7 +8,7 @@ import type { GameContext, GameState } from '../state';
 import { bondLevel } from './companions';
 import { focusDao, gainInsightSpilling, grantEpiphany, highestOpenDaoId } from './dao';
 import { addItem } from './inventory';
-import { addSoulForce, soulRate } from './soul';
+import { addSoulForce, sitForce } from './soul';
 import { chance } from '../rng';
 import { growthTarget } from './farming';
 import { isTravelling } from './place';
@@ -160,7 +160,7 @@ export function tickDaoUtility(ctx: GameContext, dt: number, offline: boolean, n
     ctx.log('🌠 A Star Fragment falls, and you are standing where it lands.', 'loot');
   }
   // Beyond the Body: not while you are doing it already.
-  if (atUnity(s, 'astral') && s.soul?.rank > 0 && s.action?.type !== 'nurtureSoul') addSoulForce(ctx, soulRate(s, now) * dt * ASTRAL_SHARE);
+  if (atUnity(s, 'astral') && s.soul?.rank > 0 && s.action?.type !== 'nurtureSoul') addSoulForce(ctx, sitForce(ctx, dt * ASTRAL_SHARE));
   // No Master: the job beside whatever you are doing. The road and a sealed door stop it.
   const freedom = abilityValue(s, 'freedom');
   const side = powers.side ? SKILL_ACTIONS[powers.side] : null;

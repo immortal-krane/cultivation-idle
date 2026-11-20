@@ -33,20 +33,6 @@ export const SENSE_PER_REALM = 45;
 /** And a little for each stage inside a realm. */
 export const SENSE_PER_STAGE = 4;
 
-/**
- * Tempering the sense directly: a meditation that costs spirit stones and gives a permanent point.
- * The cost climbs so it never replaces cultivating, only supplements it.
- */
-export function temperCost(currentTempered: number): number {
-  return Math.round(600 * Math.pow(1.14, currentTempered));
-}
-
-export const TEMPER_GAIN = 3;
-/** You cannot temper past what your realm can support. */
-export function temperCap(realmIndex: number): number {
-  return (realmIndex + 1) * 12;
-}
-
 /** An extra treasure slot for every this many points of sense, on top of the realm's own. */
 export const SENSE_PER_TREASURE_SLOT = 250;
 /** Opportunities come more often as your reach grows, up to a ceiling. */

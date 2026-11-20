@@ -8369,3 +8369,108 @@ bright and breathing (8 s), steam from a bath, a mark for an injury. The soul: a
 drifting out of the body on a 10 s breath while it is nurtured, ripples, the Soul Lamp's flame from the
 third rank, standing further out from the fifth, a halo from the eighth. Reduced motion keeps every layer
 and stills the movement.
+
+## Stage 50: the Soul Road, releases 1 and 2 (2026-11-20)
+
+The plan is docs/SOUL-ROAD-PLAN.md. Save 125.
+
+**Release 1, the first road and the fixes.**
+- **Twelve realms.** Three new ones share Core Formation's Early, Middle and Late stages: Soul
+  Sensing, Spirit Gathering and Sea Opening (`SOUL_RANKS`, `stageReq`). They have no trial and go on
+  by themselves once the qi stage allows; Awakened Soul (rank 4) forms at the Nascent Soul. The nine
+  old realms are ranks 4 to 12, their trials renumbered by three. The Soul page opens at Core
+  Formation (`SOUL_REALM` 3, `data/unlocks.ts`).
+- **Counted by realm, not rank number.** Stage costs are a table (300, 450, 600, then 600 doubling to
+  153,600 at the Eternal Soul, as before). The rank bonus and the manual's focus go by `soulDepth`
+  (1 at Awakened Early, as the old rank 1 was; the front climbs from 0 to 0.75), Sense by `soulSense`
+  (8 a front realm and 2 a stage, so Sea Opening's Peak meets Awakened Soul's Early at 30), Imprints by
+  `soulImprints` (4 a realm from Awakened Soul). Talent ceilings move up three; Divine reaches 18.
+- **Sitting.** Still Contemplation is free, 40% of the pace, restores Clarity 20 every 10 minutes,
+  and works offline and in seclusion. Deep Contemplation is the full pace, spends Soul Essence
+  (`essencePerStage`: 2 a front stage, 6 at Awakened Soul, ×1.5 a realm) a whole one at a time, and
+  clouds Clarity 10 every 10 minutes. Nothing spends below the reserve (`soul.reserve`); without
+  Essence above it the sitting is Still (`sitForce`, used by hand, by seclusion and by the Astral Dao).
+- **Spirit Gathering** gives everyone Still Pond Meditation, held at once, and 6 Soul Essence.
+  **Sea Opening** asks for one anchor memory (`SOUL_ANCHORS`) before Awakened Soul; a soul already
+  awake chooses it the next time the page opens.
+- **Trials.** An answer you do not meet cannot be chosen (`trialChance` 0); Luck shows its real
+  chance (`luckChance`, from luckyRoll's best or worst of several draws). A trial asks for Clarity
+  50. A failed chance keeps every stage, empties Clarity and says why (`soul.shaken`); Still
+  Contemplation or a Soul Nourishing Pill (+25 Clarity) steadies it. The hour's lock and the false
+  "half pace" are gone.
+- **Eternal Memory.** Filling the Eternal Soul's last Peak earns it once (`legacy.soulMemory`); the
+  player chooses one trial answer, which passes in every later life. A save already at a full Eternal
+  Peak earns it in the migration.
+- **Sense.** Buying Sense with stones is gone; Sense bought is kept as "Trained by hand" (it still
+  widens the Gu aperture). Each completed stage feeds the Soul Dao what buying once did. Mending costs
+  soul supplies and Soul Nourishing Pills, never stones. The Soul page shows what the next stage adds
+  and the next tier.
+- **The seated soul** ripples pale violet each time Sense grows (motion settings respected); the
+  lamp, ripple and halo moved with the renumbering. Sea of Consciousness prompts are in PART 8 of the
+  scene prompts.
+- **Migration 124 -> 125:** a woken soul moves up three and keeps stage, force and manual; Clarity
+  full; Still Pond Meditation learned; Eternal Memory for a full Eternal Peak.
+
+**Release 2, soul combat** (tuned on the hit formula, `systems/combat.ts`, never the sim).
+- **Soul-damage bonus by realm** (`soulDamageBonusPct`): +5% Awakened Soul, +15% Soul Lamp, rising to
+  +27% at the Eternal Soul and +30% at its Peak, by realm and stage only. Multiplied once with the Soul
+  Dao's, on soul blows only.
+- **Spiritual weakness** (`soulWeak`, by name: golems, revenants, statues, sentinels and the like,
+  30 of 447 foes): armour turns at most 70% of a soul blow instead of 75%, ×1.2 at the cap. Shown on
+  the beast's card.
+- **Soul Ward** turns 10% of soul blows for 8 s (it gave a flat soul defence worth nothing late).
+  The soul path's guard arts (Seven Bells and the two later) give soul defence instead of a qi shield.
+- **Soul Energy by hand** (`handSoulEnergy`): the hunt keeps it as the idle fight does (8 a second,
+  3 a landed strike, 100 at most), shown under qi in the walk; arts spend it, Heavenly Soul Execution
+  all of it from half, at the idle rule's damage.
+- **Soul Guard** (`soulGuardHeld`): a War Soul Manual from Condensed Soul catches the first soul blow
+  of each fight, and the Chronicle says what it absorbed.
+
+## Stage 50: the Soul Road, releases 3 and 4 (2026-11-20)
+
+**Forks in the secret realms** (the owner chose to build them). A new floor, `fork` (weight 1.2, never
+on the first floor, the floor before the guardian, or straight after another fork): the way splits
+into two passages, each hiding a different floor rolled when the fork is found (`routes`). Taking one
+makes it the next floor (`run.next`). Nothing is known of either until seen into: the Soul Lamp (from
+Soul Lamp) spends 20 Clarity to light one passage; a Sight Soul Manual (from Condensed Soul) reads one
+echo free a fork; a Sense margin of 300 over the realm's beasts sees down both at once.
+
+**Release 3, the middle road.**
+- **Remnants.** From Condensed Soul each trial asks for its realm's remnant (`soul_remnant_<rank>`,
+  sells for nothing), left once a life by a king: a hunting-ground boss of the two qi realms below the
+  one the soul realm asks, one that strikes the soul if there is one (`remnantHolder`). Bound at the
+  first attempt, kept through failures.
+- **The personal answer.** The anchor placed at Sea Opening opens a fourth answer in every trial
+  (`PERSONAL_ANSWERS`, drafts for the owner), passing on Clarity 70.
+- **Incense** (alchemy, 2 Soul-Calming Orchid and 1 Soul-Nurturing Wood): lit once a stage, it burns
+  the stage; Deep sitting no longer clouds the Sea, and the soul goes ×1.2.
+- **Essence grades.** Deep sitting spends Soul Essence to the Soul Lamp, Refined Soul Essence (5 of
+  it, alchemy 70) from the Divine Soul, Primordial Soul Dew (5 refined and a Dao Fragment, alchemy 100)
+  from the Immortal Soul.
+- **What each realm does:** Soul Lamp shows where each trial answer leads and lights fork passages;
+  Divine Soul turns 15% of soul blows; Primordial Spirit's avatar makes the manual's focus ×1.25; Yang
+  Spirit scouts a place you have been once a day for a beast's spoils; Immortal Soul's anchor holds
+  once a fight against a soul blow that would end you; Dao Soul imprints a Dao that learns ×1.3; the
+  Eternal Soul carries one learned art through rebirth (`legacy.soulKept`).
+- **Focus abilities:** War, Soul Guard (release 2); Sight, Read the Echo at forks; Craft, Sense the
+  Flaw (a quarter of a slip in hand crafting caught); Dao, Recognize the Illusion (each trial answered
+  this life adds 4 to resolve against a heart demon).
+- Not yet: the painted Sea of Consciousness at the page's centre waits for the owner's three
+  paintings (PART 8 of the scene prompts).
+
+**Release 4, past the Eternal Soul and the balance.**
+- **Six realms after the Eternal Soul:** Soul Palace (Dao Sovereign), World Soul (Primordial
+  Monarch), Chaos Soul (Chaos Sovereign), Origin Soul (Origin Lord), Unbound Soul (Boundless
+  Transcendent), True Self (True Eternity), each with a trial, personal answers and a remnant (words
+  for the owner to approve). 4 Imprints and +30 Sense a realm; soul damage holds at +30%.
+- **Their powers:** a soul art placed at the palace's centre strikes ×1.25, ×1.875 with the Unbound
+  Soul's echo, ×2.5 at the True Self (idle and by hand); the World Soul draws a chance encounter once a
+  day; Chaos Soul turns another 10% of soul blows; Origin Soul turns 10% of a boss's blows.
+- **The Sense margin** (`senseMargin`: Sense less 45 a realm of the foe): 150 sees a boss's blow
+  coming (10% less), 300 sees behind both doors of a fork.
+- **Every realm about 7% of its qi realm** (`npm run soulroad`, docs/SOUL_ROAD_REPORT.md, failing
+  outside 6-8%): stage costs set per realm (4,100 at Awakened Soul to 196,900 at the Eternal Soul,
+  200,000 to 900,000 after); the front three 9% of Core Formation. Rewards to match: the rank bonus
+  and every manual focus half again (vitality 6, heart demon 9 a realm). Deep costs one Essence a 100
+  force at Awakened Soul, each realm after a quarter cheaper per force, in its grade. The qi pacing is
+  untouched: the simulator never sits with the soul.

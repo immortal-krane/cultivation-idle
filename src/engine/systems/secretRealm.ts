@@ -11,6 +11,9 @@ import {
   ENTRY_MIN_HP_PCT,
   EXPULSION_INJURY_SEC,
   FLOOR_WEIGHTS,
+  FORK_HINTS,
+  FORK_PASSAGES,
+  LAMP_CLARITY,
   GUARDIAN_SCALE,
   HERB_FAIL_DAMAGE,
   MONSTER_SCALE_PER_FLOOR,
@@ -46,6 +49,9 @@ import { luckCheckOdds } from './opportunities';
 import { fightOdds, monsterDuelStats, simulateFight } from './quickFight';
 import { changeRelation, duelOdds, livingRivals, duelRival, floorFighter, playerDuelStats, playerProgress, rivalCultivation, statsAtProgress } from './rivals';
 import { amount } from '../numText';
+import { MARGIN_SEE_DOOR, SOUL_LAMP_RANK } from '../../data/soul';
+import { senseMargin } from './sense';
+import { sightManualHeld } from './soul';
 
 // Secret realms & inheritance trials. See docs/SPEC.md (M5) §1–2.
 
@@ -189,24 +195,53 @@ function beginRun(g: GameContext, def: SecretRealmDef, openingId: number, closes
 
 // ── Floors ───────────────────────────────────────────────
 
-function pickFloor(g: GameContext, def: SecretRealmDef, run: SecretRealmRun): FloorEvent {
+function pickFloor(g: GameContext, def: SecretRealmDef, run: SecretRealmRun, floor = run.floor): FloorEvent {
   const s = g.state;
   const base = { resolved: false, result: null, success: null };
-  if (run.floor >= def.floors) return { type: 'guardian', monsterId: def.guardian, ...base };
+  if (floor >= def.floors) return { type: 'guardian', monsterId: def.guardian, ...base };
   const rivals = livingRivals(s).filter((r) => {
     const c = rivalCultivation(s, r);
     return c.realm >= def.minRealm && c.realm <= def.maxRealm;
   });
   const types = (Object.keys(FLOOR_WEIGHTS) as Exclude<FloorType, 'guardian'>[]).filter((t) => {
-    if (t === 'spring') return run.floor > 1;
-    if (t === 'stele') return run.floor >= STELE_MIN_FLOOR && !run.steleUsed;
+    if (t === 'spring') return floor > 1;
+    if (t === 'stele') return floor >= STELE_MIN_FLOOR && !run.steleUsed;
     if (t === 'rival') return rivals.length > 0;
+    // A fork leads on to a floor of its own on each side, so never on the floor before the guardian,
+    // and never straight into another fork.
+    if (t === 'fork') return floor > 1 && floor + 1 < def.floors && run.event?.type !== 'fork';
     return true;
   });
   const type = weightedPick(s.rng, types, (t) => FLOOR_WEIGHTS[t]);
   if (type === 'beast') return { type, monsterId: def.monsters[randInt(s.rng, 0, def.monsters.length - 1)], ...base };
   if (type === 'rival') return { type, rivalId: rivals[randInt(s.rng, 0, rivals.length - 1)].id, ...base };
+  if (type === 'fork') {
+    // Two passages to two different floors, rolled now, so seeing into one shows what is truly there.
+    const routes: FloorEvent[] = [];
+    for (let tries = 0; routes.length < FORK_PASSAGES.length && tries < 20; tries++) {
+      const r = pickFloor(g, def, { ...run, event: { type: 'fork', ...base } }, floor + 1);
+      if (r.type !== 'fork' && !routes.some((x) => x.type === r.type)) routes.push(r);
+    }
+    while (routes.length < FORK_PASSAGES.length) routes.push({ type: 'beast', monsterId: def.monsters[0], ...base });
+    // A Sense margin of 300 over the realm's beasts sees behind both doors at once.
+    const door = senseMargin(s, def.maxRealm) >= MARGIN_SEE_DOOR;
+    return { type, routes, seen: routes.map(() => door), ...base };
+  }
   return { type, ...base };
+}
+
+/** What can be told of a fork's passage now: the faint hint, once seen into. */
+export function passageHint(ev: FloorEvent, i: number): string | null {
+  const r = ev.routes?.[i];
+  if (!r || !ev.seen?.[i] || r.type === 'fork' || r.type === 'guardian') return null;
+  if (r.type === 'beast' && r.monsterId) return `${FORK_HINTS.beast}: a ${realmBeast(r.monsterId).name}`;
+  if (r.type === 'rival' && r.rivalId) return `${FORK_HINTS.rival}: ${RIVAL_BY_ID[r.rivalId]?.name ?? 'a rival'}`;
+  return FORK_HINTS[r.type];
+}
+
+/** The Soul Lamp lights a passage (Soul Lamp on, for Clarity); a Sight Soul Manual reads one echo free a fork. */
+export function forkSight(state: GameState): { lamp: boolean; echo: boolean } {
+  return { lamp: state.soul.rank >= SOUL_LAMP_RANK, echo: sightManualHeld(state) };
 }
 
 export function currentRealm(state: GameState): SecretRealmDef | null {
@@ -284,6 +319,22 @@ export function floorChoices(g: GameContext): FloorChoice[] {
         { id: 'duel', label: `Duel ${RIVAL_BY_ID[ev.rivalId!].name} for ${pronouns(RIVAL_BY_ID[ev.rivalId!].gender).their} haul`, odds: duelOdds(g, ev.rivalId!) },
         { id: 'skip', label: `Avoid ${pronouns(RIVAL_BY_ID[ev.rivalId!].gender).them}`, odds: null },
       ];
+    case 'fork': {
+      const sight = forkSight(s);
+      const echoUsed = ev.seen?.some(Boolean) ?? false;
+      const out: FloorChoice[] = FORK_PASSAGES.map((name, i) => ({
+        id: `take${i}`,
+        label: `Take ${name}`,
+        odds: null,
+        detail: passageHint(ev, i) ?? 'you cannot tell what lies beyond',
+      }));
+      FORK_PASSAGES.forEach((name, i) => {
+        if (ev.seen?.[i]) return;
+        if (sight.echo && !echoUsed) out.push({ id: `echo${i}`, label: `Read the echo of ${name}`, odds: null, detail: 'your Sight manual, once a fork' });
+        else if (sight.lamp) out.push({ id: `lamp${i}`, label: `Light the Soul Lamp down ${name}`, odds: null, detail: `${LAMP_CLARITY} Clarity, you have ${Math.floor(s.soul.clarity)}` });
+      });
+      return out;
+    }
     case 'guardian':
       return [
         { id: 'fight', label: `Challenge the guardian, ${realmBeast(ev.monsterId!).name}`, odds: fight(ev.monsterId!, true) },
@@ -497,11 +548,29 @@ export function chooseFloor(g: GameContext, choiceId: string, now: number): void
   }
   const ev = run.event;
 
+  // At a fork, seeing down a passage does not take it: by the Soul Lamp's light, or the Sight manual's echo.
+  if (ev.type === 'fork' && !ev.resolved && /^(lamp|echo)\d$/.test(choiceId)) {
+    const i = Number(choiceId.slice(-1));
+    const sight = forkSight(s);
+    if (!ev.seen || ev.seen[i]) return;
+    if (choiceId.startsWith('echo')) {
+      if (!sight.echo || ev.seen.some(Boolean)) return;
+    } else {
+      if (!sight.lamp || s.soul.clarity < LAMP_CLARITY) return;
+      s.soul.clarity -= LAMP_CLARITY;
+    }
+    ev.seen = ev.seen.map((x, j) => x || j === i);
+    ev.result = `Down ${FORK_PASSAGES[i]}: ${passageHint(ev, i)}.`;
+    ev.success = true;
+    return;
+  }
+
   if (ev.resolved) {
     if (choiceId === 'leave') exitRealm(g, `You step out of the ${def.name}.`);
     if (choiceId === 'deeper' && run.floor < def.floors) {
       run.floor++;
-      run.event = pickFloor(g, def, run);
+      run.event = run.next ?? pickFloor(g, def, run);
+      run.next = undefined;
       const best = s.secretRealms.bestFloor;
       best[def.id] = Math.max(best[def.id] ?? 0, run.floor);
     }
@@ -573,6 +642,13 @@ export function chooseFloor(g: GameContext, choiceId: string, now: number): void
         exitRealm(g, `${ev.result} The ${def.name} is conquered.`);
         return;
       }
+      break;
+    }
+    case 'fork:take0':
+    case 'fork:take1': {
+      const i = Number(choiceId.slice(-1));
+      run.next = ev.routes?.[i];
+      ev.result = `You take ${FORK_PASSAGES[i]}.`;
       break;
     }
     case 'guardian:leave':

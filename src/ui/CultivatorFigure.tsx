@@ -1,7 +1,8 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { bodyRealmDef, BODY_STAGES, STANCE_BY_ID } from '../data/bodyRoad';
 import { SOUL_RANK_BY } from '../data/soul';
 import { activeStance, nextRoadRealm, roadRealmDef } from '../engine/systems/bodyRoad';
+import { spiritualSense } from '../engine/systems/sense';
 import { useSettings } from '../platform/settings';
 import { cultivatorArt } from './art/gameArt';
 import type { Pt } from './bodyArt';
@@ -155,7 +156,15 @@ export function SoulFigure() {
   const def = SOUL_RANK_BY[rank];
   const nurturing = s.action?.type === 'nurtureSoul';
   const motion = settings.visualEffects && !settings.reducedMotion;
-  const label = `Your soul: ${def ? def.name : 'not yet awakened'}${nurturing ? ', being nurtured' : ''}.`;
+  const label = `Your soul: ${def ? def.name : 'not yet sensed'}${nurturing ? ', being nurtured' : ''}.`;
+  // The Soul Road: a pale violet ripple, once, each time your Sense grows.
+  const sense = spiritualSense(s);
+  const lastSense = useRef(sense);
+  const [ripple, setRipple] = useState(0);
+  useEffect(() => {
+    if (sense > lastSense.current) setRipple((n) => n + 1);
+    lastSense.current = sense;
+  }, [sense]);
   return (
     <figure className="cultivator-figure-wrap">
       <Stage art={cultivatorArt('soul')} label={label} still={!motion}>
@@ -170,20 +179,21 @@ export function SoulFigure() {
               {/* Before the soul wakes, the painting's pale self is only a breath of mist. */}
               {rank < 1 && art && <ellipse {...ghost} className="soul-veil" filter={`url(#${uid}-blur)`} />}
               {/* The soul, glowing, swelling on a slow breath while it is nurtured. */}
-              {rank >= 1 && <ellipse {...ghost} className={`soul-glow ${rank >= 5 ? 'bright' : ''} ${nurturing && motion ? 'breath-soul' : ''}`} filter={`url(#${uid}-blur)`} />}
+              {rank >= 1 && <ellipse {...ghost} className={`soul-glow ${rank >= 8 ? 'bright' : ''} ${nurturing && motion ? 'breath-soul' : ''}`} filter={`url(#${uid}-blur)`} />}
               {/* Ripples over the mat while it is nurtured. */}
-              {rank >= 2 && nurturing && motion && [0, 1, 2].map((i) => <ellipse key={i} cx={mat.x} cy={mat.y - 8 * k} rx={150 * k} ry={18 * k} className="soul-ripple" style={{ animationDelay: `${i * 3.3}s` }} />)}
+              {rank >= 5 && nurturing && motion && [0, 1, 2].map((i) => <ellipse key={i} cx={mat.x} cy={mat.y - 8 * k} rx={150 * k} ry={18 * k} className="soul-ripple" style={{ animationDelay: `${i * 3.3}s` }} />)}
+              {ripple > 0 && motion && <ellipse key={`sense-${ripple}`} cx={head.x} cy={head.y + 40 * k} rx={90 * k} ry={110 * k} className="sense-ripple" />}
               {/* The Soul Lamp: a flame above the soul's head that burns without oil. */}
-              {rank >= 3 && <ellipse cx={head.x} cy={head.y - 52 * k} rx={6 * k} ry={11 * k} className={`soul-lamp ${motion ? 'flicker' : ''}`} filter={`url(#${uid}-blur)`} />}
-              {rank >= 3 && <ellipse cx={head.x} cy={head.y - 52 * k} rx={2.4 * k} ry={6 * k} className="soul-lamp core" />}
+              {rank >= 6 && <ellipse cx={head.x} cy={head.y - 52 * k} rx={6 * k} ry={11 * k} className={`soul-lamp ${motion ? 'flicker' : ''}`} filter={`url(#${uid}-blur)`} />}
+              {rank >= 6 && <ellipse cx={head.x} cy={head.y - 52 * k} rx={2.4 * k} ry={6 * k} className="soul-lamp core" />}
               {/* The Dao Soul and after: a ring of light behind the soul's head. */}
-              {rank >= 8 && <circle cx={head.x} cy={head.y} r={30 * k} className="soul-halo" />}
+              {rank >= 11 && <circle cx={head.x} cy={head.y} r={30 * k} className="soul-halo" />}
             </>
           );
         }}
       </Stage>
       <figcaption className="dantian-caption">
-        <span className="gold">{def ? def.name : 'A soul not yet awakened'}</span>
+        <span className="gold">{def ? def.name : 'A soul not yet sensed'}</span>
         <span className="faint">{nurturing ? ' · being nurtured' : ''}</span>
       </figcaption>
     </figure>

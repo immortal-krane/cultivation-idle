@@ -340,6 +340,7 @@ const FLOOR_INFO: Record<FloorType, { icon: string; title: string; text: string 
   spring: { icon: '⛲', title: 'Spirit Spring', text: 'A pool of pure qi, untouched by the realm’s dangers.' },
   stele: { icon: '🪨', title: 'Inheritance Stele', text: 'A stele pulses with the will of whoever sealed this realm. It will test you.' },
   rival: { icon: '⚔️', title: 'A Rival Within', text: 'Another cultivator has come this far, with a heavy bag.' },
+  fork: { icon: '🔀', title: 'A Fork', text: 'The way splits in two. Each passage leads to a floor of its own, and you cannot see down either.' },
   guardian: { icon: '👑', title: 'The Guardian', text: 'The realm’s final guardian rises before its treasure.' },
 };
 
@@ -368,7 +369,9 @@ function RunPanel() {
   const maxHp = playerStats(s, game.mods()).maxHp;
   const hpKey = Math.round(run.hp);
   // Fight odds run simulations, only recompute when the floor situation changes.
-  const choices = useMemo(() => floorChoices(game), [game, run.floor, ev.type, ev.resolved, hpKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const seenKey = ev.seen?.join() ?? '';
+  const clarityKey = Math.floor(s.soul.clarity);
+  const choices = useMemo(() => floorChoices(game), [game, run.floor, ev.type, ev.resolved, hpKey, seenKey, clarityKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="two-col">

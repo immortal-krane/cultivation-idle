@@ -1,3 +1,5 @@
+import { FLAW_CAUGHT } from '../../data/soul';
+import { focusHeld } from './soul';
 import { SKILL_ACTIONS } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
 import type { GameContext, GameState } from '../state';
@@ -60,6 +62,8 @@ export function tendByHand(g: GameContext, skill: SkillId, score: number): { qua
   const s = g.state;
   if (handBlocker(s, skill)) return null;
   const def = batchInHand(s, skill)!;
+  // Sense the Flaw (a Craft Soul Manual, the Soul Road): a quarter of every slip is caught.
+  if (focusHeld(g.state, 'craft')) score = score + (1 - score) * FLAW_CAUGHT;
   // Better quality where what it makes has grades; otherwise (paper, ink, flags) a chance of two.
   const graded = isQualitySkill(skill) && def.outputs.some((o) => o.chance === undefined && isGraded(o.itemId));
   const quality = graded ? handQuality(score) : 0;

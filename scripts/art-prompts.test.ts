@@ -780,6 +780,17 @@ describe.skipIf(!RUN)('scene prompts', () => {
         ),
       );
     }
+    // The Soul Road (docs/SOUL-ROAD-PLAN.md): the Sea of Consciousness at the heart of the Soul page,
+    // one painting for each turn of the road, shown from release 3.
+    out.push(...part('PART 8 - THE SOUL ROAD: THE SEA OF CONSCIOUSNESS'));
+    const SEA = 'The Sea of Consciousness: a dark, still inner sea under no sky, a low shore of pale stone, mist on the water, quiet and vast. Landscape, 1536x1024. The game sets text beside it, so keep what matters to the middle and the left half.';
+    for (const [file, moment] of [
+      ['sea-awakened', 'Awakened Soul: one reflection on the dark water, your own seated figure, faint and startled, and nothing else on the sea.'],
+      ['sea-lamp', 'Soul Lamp: a small flame floats above the water and its light goes down into it, showing shapes beneath the surface: half-sunk memories, a gate, the outline of a face.'],
+      ['sea-yang', 'Yang Spirit: the reflection has stood up out of the water and steps onto the shore in daylight, casting a shadow, while the seated body stays on the stone behind it.'],
+    ] as const) {
+      out.push(...piece(`art/soul-road/${file}.png`, [SEA, moment, 'No text, no other people.'].join('\n')));
+    }
     writePromptPart('SCENE', out);
     expect(out.length).toBeGreaterThan(100);
   });

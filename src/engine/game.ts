@@ -74,7 +74,7 @@ import { challengeUpper, tickUpperSlab, type UpperOutcome } from './systems/uppe
 import { answerAsk, declineAsk, startOuting, tickCompanionAsks } from './systems/companionAsks';
 import { tickCast } from './systems/cast';
 import { reportTask, spar, takeTrial, tickMasterBond } from './systems/masterBond';
-import { attemptSoulTrial, mendSoul, nurtureBlocker, setBodyMethod, setSoulMethod, tickSoul } from './systems/soul';
+import { attemptSoulTrial, chooseAnchor, chooseMemory, lightIncense, mendSoul, nurtureBlocker, reachWithSoul, scoutWithSoul, setBodyMethod, setImprint, setKeptArt, setPalaceArt, setSoulDeep, setSoulMethod, setSoulReserve, steadySoul, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, itemCount, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
 import { ALL_PARTS, addGoal, deleteGearSet, gearSetMissing, removeGoal, saveGearSet, setGearSetPart } from './systems/presets';
@@ -162,7 +162,6 @@ import type { TournamentTier } from '../data/sects';
 import { buyFromMarket, dine, drinkTea, sellJunk, sellJunkToPedlar, sellToMarket, toggleJunk, toggleLock } from './systems/settlement';
 import { assaultVein, sectMight, tickVeins, type AssaultResult } from './systems/veins';
 import type { StakeKind } from '../data/stele';
-import { temperSense } from './systems/sense';
 import type { Duty } from '../data/ownSect';
 import type { Alignment } from '../data/sects';
 import type { Element as SpiritElement } from '../data/types';
@@ -828,6 +827,83 @@ export class Game implements GameContext {
   setSoulMethod(id: string | null): void {
     setSoulMethod(this, id);
     this.commit();
+  }
+
+  /** Sit Deep (paid with Soul Essence) or Still (free) on the Soul Road. */
+  setSoulDeep(deep: boolean): void {
+    setSoulDeep(this, deep);
+    this.commit();
+  }
+
+  /** Soul Essence that sittings, seclusion and the Astral Dao never spend below. */
+  setSoulReserve(qty: number): void {
+    setSoulReserve(this, qty);
+    this.commit();
+  }
+
+  /** Place a memory in the Sea of Consciousness, at Sea Opening. */
+  chooseSoulAnchor(id: string): boolean {
+    const ok = chooseAnchor(this, id);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  /** Light soul-calming incense for the stage of the soul under way. */
+  lightIncense(): boolean {
+    const ok = lightIncense(this);
+    this.commit();
+    return ok;
+  }
+
+  /** Yang Spirit: the soul walks out to scout a place you have been, once a day. */
+  scoutWithSoul(): string | null {
+    const r = scoutWithSoul(this);
+    this.commit();
+    this.save();
+    return r;
+  }
+
+  /** Soul Palace: the soul art placed at the palace's centre. */
+  setSoulPalaceArt(id: string | null): void {
+    setPalaceArt(this, id);
+    this.commit();
+  }
+
+  /** World Soul: reach out into the world for a chance encounter, once a day. */
+  reachWithSoul(): boolean {
+    const ok = reachWithSoul(this);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  /** Dao Soul: imprint a Dao on the avatar. */
+  setSoulImprint(id: string | null): void {
+    setImprint(this, id);
+    this.commit();
+  }
+
+  /** The Eternal Soul: the art carried through rebirth. */
+  setSoulKeptArt(id: string | null): void {
+    setKeptArt(this, id);
+    this.commit();
+    this.save();
+  }
+
+  /** Steady the soul with a Soul Nourishing Pill after a failed trial. */
+  steadySoul(): boolean {
+    const ok = steadySoul(this);
+    this.commit();
+    return ok;
+  }
+
+  /** Choose the trial answer Eternal Memory carries into every life after. */
+  chooseSoulMemory(toRank: number, choice: number): boolean {
+    const ok = chooseMemory(this, toRank, choice);
+    this.commit();
+    this.save();
+    return ok;
   }
 
   setBodyMethod(id: string | null): void {
@@ -2124,13 +2200,6 @@ export class Game implements GameContext {
   /** A disciple of your lineage joins the sect you founded (systems/ownSect.ts). */
   graduateDisciple(uid: number): boolean {
     const ok = graduateDisciple(this, uid);
-    this.commit();
-    return ok;
-  }
-
-  // ── Spiritual Sense (docs/SPEC.md (M11) §2) ────────────────────
-  temperSense(): boolean {
-    const ok = temperSense(this);
     this.commit();
     return ok;
   }

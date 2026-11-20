@@ -13,9 +13,10 @@ import { ITEMS } from '../data/items';
 import { MAX_WORKERS } from '../data/puppets';
 import { ALL_DAO_ORDER, DAOS, daoLevelFromInsight, insightForLevel, insightToNext } from '../data/daos';
 import { REALMS } from '../data/realms';
-import { createInitialState, newBodyRoad, newClan, SAVE_VERSION, type GameState, type PastLife } from './state';
+import { createInitialState, newBodyRoad, newClan, newSoulState, SAVE_VERSION, type GameState, type PastLife } from './state';
 import { RANKED_BY_ID } from '../data/physiqueRanks';
 import { BODY_STAGES, BODY_TOP } from '../data/bodyRoad';
+import { ETERNAL_RANK, GATHERING_MANUAL, SOUL_STAGES } from '../data/soul';
 import { creditedBodyRealm } from './systems/bodyRoad';
 
 /** Pre-accounts save key (a single anonymous save per device). */
@@ -205,6 +206,26 @@ const migrations: Record<number, Migration> = {
       raw.crafting.compass ??= null;
       raw.crafting.wok ??= null;
       raw.crafting.knife ??= null;
+    }
+    return raw;
+  },
+  124: (raw) => {
+    // The Soul Road (roadmap stage 50): three realms before Awakened Soul, so every woken soul moves up
+    // three and keeps its realm's name, stage, force and manual. The bonuses, Sense and Imprints are
+    // counted by name, so nothing jumps. The fixed hour of being shaken goes, with full Clarity. A soul
+    // already awake has passed the front realms: it is given Still Pond Meditation, and chooses its
+    // anchor memory the next time the page opens. A full Eternal Peak has earned Eternal Memory.
+    const old = raw.soul ?? {};
+    const soul = { ...newSoulState(), rank: old.rank ?? 0, stage: old.stage ?? 0, force: old.force ?? 0, method: old.method ?? null };
+    if (soul.rank > 0) {
+      soul.rank += 3;
+      const learned: string[] = raw.player?.learnedTechniques ?? [];
+      if (raw.player && !learned.includes(GATHERING_MANUAL)) raw.player.learnedTechniques = [...learned, GATHERING_MANUAL];
+    }
+    raw.soul = soul;
+    // The Eternal Peak was full at 153,600 before the Soul Road (its stage now asks more).
+    if (raw.legacy && soul.rank === ETERNAL_RANK && soul.stage === SOUL_STAGES.length - 1 && soul.force >= 153_600) {
+      raw.legacy.soulMemory ??= { earned: true, toRank: null, choice: null };
     }
     return raw;
   },

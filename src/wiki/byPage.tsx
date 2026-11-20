@@ -66,6 +66,7 @@ import { CATALOGUE_MANUALS, catalogueTechniques } from '../data/catalogueArts';
 import { SUPREME_ARTS } from '../data/supremeArts';
 import { SECT_GEAR_BANDS } from '../data/sectGear';
 import { SOUL_RANKS, SOUL_REALM, SOUL_STAGES } from '../data/soul';
+import { rankNeeds } from '../engine/systems/soul';
 import { DEVOURS_PER_RANK, IMMORTAL_RANKED, LEAD_KILLS, MAX_LEADS, RANKED_TREASURES, treasureSlots } from '../data/treasures';
 import { WANTED_PRICE_MULT } from '../engine/systems/treasureLeads';
 import { TEMPER_CORES, TEMPER_POINTS } from '../engine/systems/treasures';
@@ -598,29 +599,43 @@ export function CultivationGuide() {
 
       <PageSection page="soul">
         <p>
-          The third cultivation, beside qi and the body, from {realmTitle(SOUL_REALM)}. Wake the soul, then nurture it: Soul
-          Nurturing takes the slot meditation would, so time on the soul is time off qi, and a sealed door can nurture it too.
-          It climbs {SOUL_RANKS.length} ranks of {SOUL_STAGES.length} stages; the peak of each ends in a soul trial, a short scene in
-          the Sea of Consciousness whose answers read your Dao Heart, your karma or your luck. Fail one and the soul is shaken
-          for an hour.
+          The third cultivation, beside qi and the body, from {realmTitle(SOUL_REALM)}: the Soul Road, {SOUL_RANKS.length} realms
+          of {SOUL_STAGES.length} stages. Sit with the soul in Still Contemplation, free and slower, which works offline and
+          restores Clarity, or in Deep Contemplation at the full pace, paid with Soul Essence, which clouds it. A reserve you set
+          is never spent. Either takes the slot meditation would, and a sealed door can nurture it too.
         </p>
         <p>
-          Your Nascent Soul&rsquo;s strength sets the pace and how high it can climb before it must be mended: a Frail soul to
-          the fourth rank, a Stable one to the sixth, a Radiant one to the eighth, a Divine one all the way. A soul method, one
-          of the Soul Arts you have learned, turns it to war, craft, sight or the Dao. Its rank is carried into your next life
-          as Dao Imprints.
+          The first three realms share Core Formation and go on by themselves: Spirit Gathering gives everyone Still Pond
+          Meditation, and at Sea Opening you place one memory in the Sea of Consciousness. Awakened Soul forms at the Nascent Soul,
+          and from there each realm ends in a trial of the self whose answers read your Dao Heart, your karma or your luck, with
+          the real chance shown. An answer you do not meet cannot be chosen. A failed chance keeps every stage but spends your
+          Clarity, and the trial waits until it is back to half. Filling the Eternal Soul&rsquo;s last bar earns Eternal Memory: one
+          answer carried into every life after.
+        </p>
+        <p>
+          From Condensed Soul each trial also asks for a remnant, won once a life from a king, and the memory you placed opens a
+          fourth answer that asks a clear Sea. Incense, brewed at alchemy, burns through a stage; deeper realms sit on refined
+          essence and then soul dew. Each realm from the Divine Soul gives the soul something to do, from reading a soul blow
+          before it lands to carrying one art through rebirth, and six realms past the Eternal Soul lead to the True Self. In a
+          secret realm the way sometimes forks: the Soul Lamp, a Sight manual, or Sense far beyond the realm&rsquo;s beasts shows
+          what lies down a passage.
+        </p>
+        <p>
+          Your Nascent Soul&rsquo;s strength sets the pace and how high it climbs before it must be mended, with soul supplies and
+          Soul Nourishing Pills. A Soul Manual turns it to war, craft, sight or the Dao. Each realm from Awakened Soul is carried
+          into your next life as Dao Imprints.
         </p>
         <p>
           <strong>Spiritual sense</strong> is the soul reaching out, and it lives on this page: what it is made of (your realm,
-          your Nascent Soul, each soul rank, and what you have tempered with stones), and what it buys: extra treasure slots,
-          more opportunities, soul defence and the chance to notice an ambush.
+          your Nascent Soul, each soul stage, and any Sense trained before the Soul Road), and what it buys: extra treasure slots,
+          more opportunities, soul defence and the chance to notice an ambush. It is never bought with spirit stones.
         </p>
-        <Scroll label="Soul ranks">
+        <Scroll label="Soul realms">
           <table>
-            <caption>The ranks of the soul</caption>
+            <caption>The realms of the soul</caption>
             <thead>
               <tr>
-                <th scope="col">Rank</th>
+                <th scope="col">Realm</th>
                 <th scope="col">From</th>
                 <th scope="col">What it is like</th>
               </tr>
@@ -629,7 +644,7 @@ export function CultivationGuide() {
               {SOUL_RANKS.map((r) => (
                 <tr key={r.rank}>
                   <th scope="row">{r.name}</th>
-                  <td>{realmTitle(r.realmReq)}</td>
+                  <td>{rankNeeds(r.rank)}</td>
                   <td>{r.trait}</td>
                 </tr>
               ))}

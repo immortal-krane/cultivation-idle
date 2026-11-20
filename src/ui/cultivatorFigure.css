@@ -38,6 +38,8 @@ polyline.body-layer.marrow { stroke: var(--jade); stroke-linecap: round; filter:
 .soul-glow.bright { fill: color-mix(in srgb, var(--azure) 50%, transparent); }
 .breath-soul { animation: figure-soul 10s ease-in-out infinite; transform-box: fill-box; transform-origin: center bottom; }
 .soul-ripple { fill: none; stroke: color-mix(in srgb, var(--azure) 60%, transparent); stroke-width: 3; animation: figure-ripple 10s ease-out infinite; transform-box: fill-box; transform-origin: center; opacity: 0; }
+/* The Soul Road: a pale violet ripple, once, when your Sense grows. */
+.sense-ripple { fill: none; stroke: color-mix(in srgb, var(--violet) 65%, transparent); stroke-width: 3; animation: figure-ripple 2.6s ease-out 1 forwards; transform-box: fill-box; transform-origin: center; opacity: 0; }
 .soul-lamp { fill: color-mix(in srgb, var(--gold) 70%, transparent); }
 .soul-lamp.core { fill: var(--gold); }
 .flicker { animation: figure-flicker 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: bottom center; }

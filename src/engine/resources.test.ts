@@ -1,3 +1,4 @@
+import { ESSENCE_GRADES, INCENSE_ID } from '../data/soul';
 import { expect, it } from 'vitest';
 import { BODY_REALMS } from '../data/bodyRoad';
 import { MONSTERS } from '../data/combat';
@@ -90,6 +91,9 @@ it('every material that can be had is used by something', () => {
     if (r.bath) used.add(r.bath);
     if (r.rare) used.add(r.rare.itemId);
   }
+  // The Soul Road (data/soul.ts): incense lit for a stage, and every grade of essence a Deep sitting spends.
+  used.add(INCENSE_ID);
+  for (const g of ESSENCE_GRADES) used.add(g.id);
   for (const room of ROOMS) for (let lv = 1; lv <= room.maxLevel; lv++) for (const i of roomUpgradeCost(room, lv).items) used.add(i.itemId);
   for (const g of GU_LIST) {
     for (const i of g.refineInputs) used.add(i.itemId);

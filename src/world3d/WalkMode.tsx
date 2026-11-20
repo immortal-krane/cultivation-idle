@@ -1,14 +1,14 @@
 import { Canvas } from '@react-three/fiber';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { MONSTERS } from '../data/combat';
+import { MONSTERS, PATHS } from '../data/combat';
 import { SECRET_BY_ID } from '../data/explore';
 import { REALMS } from '../data/realms';
 import { ITEMS } from '../data/items';
 import { SETTLEMENT_BY_REGION } from '../data/settlements';
 import { SKILL_ACTIONS } from '../data/skills';
 import { hasFoundLandmark, hasFoundSecret, spotBlocker, spotRegrowsIn } from '../engine/systems/explore';
-import { artBlocker, artCooldown, beltArt, burstCost } from '../engine/systems/hunt';
+import { artBlocker, artCooldown, beltArt, burstCost, handSoulEnergy } from '../engine/systems/hunt';
 import { ELEMENT_COLOR } from '../data/palette';
 import { MANUALS } from '../data/manuals';
 import { CombatFx } from './CombatFx';
@@ -1063,6 +1063,10 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
         <div className="walk-vitals">
           <Bar kind="hp" value={hpShown} max={stats.maxHp} label={`${fmtBar(hpShown)} / ${fmtBar(stats.maxHp)}`} ariaLabel="Health" />
           <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)}`} ariaLabel="Qi" />
+          {/* The soul path's Soul Energy, kept by hand as the idle fight keeps it (systems/hunt.ts). */}
+          {PATHS[s.player.activePath]?.resource === 'soulEnergy' && (
+            <Bar kind="violet" value={handSoulEnergy(s)} max={PATHS.soul.resourceMax} label={`Soul Energy ${Math.floor(handSoulEnergy(s))}`} ariaLabel="Soul Energy" />
+          )}
         </div>
         <button className="walk-map-button" onClick={() => setMapOpen(true)}>
           Map <kbd>M</kbd>

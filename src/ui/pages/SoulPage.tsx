@@ -2,33 +2,66 @@ import { Fragment, useState } from 'react';
 import { TECHNIQUES } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { realmTitle, SOUL_STRENGTHS } from '../../data/realms';
-import { SOUL_FOCUS, SOUL_METHOD_BY, SOUL_RANK_BY, SOUL_RANKS, SOUL_REALM, SOUL_STAGES, SOUL_TRIAL_TO, stageForce } from '../../data/soul';
 import {
+  AWAKENED_RANK,
+  CLARITY_FOR_TRIAL,
+  CLARITY_MAX,
+  SOUL_ANCHORS,
+  INCENSE_ID,
+  SOUL_FOCUS,
+  SOUL_METHOD_BY,
+  MARGIN_SEE_BLOW,
+  MARGIN_SEE_DOOR,
+  palaceArtMult,
+  SOUL_LAMP_RANK,
+  SOUL_PILL,
+  SOUL_RANK_BY,
+  SOUL_RANKS,
+  SOUL_REALM,
+  SOUL_STAGES,
+  SOUL_TRIAL_TO,
+  soulDamageBonusPct,
+  soulSense,
+  stageForce,
+  STILL_PACE,
+} from '../../data/soul';
+import {
+  atPeak,
+  deepHoursFunded,
   knownSoulMethods,
   mendBlocker,
   mendingCost,
+  needsAnchor,
   nurtureBlocker,
+  rankNeeds,
+  sittingDeep,
+  sittingRate,
+  soulFuel,
+  soulGuardHeld,
+  scoutBlocker,
+  worldBlocker,
+  trialChoices,
   soulModifiers,
   soulOpen,
   soulRankName,
-  soulRate,
   soulStageName,
   soulTalent,
   soulTrialBlocker,
+  trialChance,
   trialCheckLine,
 } from '../../engine/systems/soul';
-import { opportunityBonusPct, senseTier, soulDefenceFromSense } from '../../data/sense';
-import { awareness, senseBreakdown, senseTreasureSlots, spiritualSense, temperBlocker, temperCap, temperCost } from '../../engine/systems/sense';
+import { haveForCost } from '../../engine/systems/inventory';
+import { ALL_DAO_ORDER, DAOS } from '../../data/daos';
+import { opportunityBonusPct, SENSE_TIERS, senseTier, soulDefenceFromSense } from '../../data/sense';
+import { awareness, senseBreakdown, senseMargin, senseTreasureSlots, spiritualSense } from '../../engine/systems/sense';
 import { PageGlyph } from '../art/Art';
 import { Bar, ModifierList, PageHeader } from '../components';
 import { duration, fmt, fmtBar, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { SoulFigure } from '../CultivatorFigure';
 
-// Soul cultivation (data/soul.ts, systems/soul.ts): the third cultivation, from Nascent Soul.
-
-// One page, as the Cultivation page shows its realms beside your qi: the ranks had a tab of their
-// own and left both halves looking empty (Max4).
+// The Soul Road (data/soul.ts, systems/soul.ts, docs/SOUL-ROAD-PLAN.md): the third cultivation,
+// from Core Formation. One page, as the Cultivation page shows its realms beside your qi.
 
 export function SoulPage() {
   const game = useGame();
@@ -38,23 +71,25 @@ export function SoulPage() {
       <PageHeader
         icon={<PageGlyph name="soul" size={32} />}
         title="Soul Cultivation"
-        subtitle="The third cultivation, beside qi and the body. The soul is nurtured as qi is, and climbs nine ranks, each ending in a trial of the self."
+        subtitle="The third cultivation, beside qi and the body: twelve soul realms, sat with in stillness for free or deeply with Soul Essence, each from Awakened Soul on ending in a trial of the self."
       />
       {!soulOpen(s) ? (
         <section className="panel col">
           <h3>Not yet</h3>
-          <span className="muted">The soul is yours to cultivate once the Nascent Soul forms, at {realmTitle(SOUL_REALM)}.</span>
+          <span className="muted">The soul is yours to sit with from {realmTitle(SOUL_REALM)}.</span>
         </section>
       ) : (
         <div className="col stack-4">
-          {/* The cultivator, as the Cultivation page shows them, with the soul drawn out of the body. */}
           <div className="figure-above">
             <section className="panel" aria-label="Your soul">
               <SoulFigure />
             </section>
             <SoulPanel />
           </div>
+          <AnchorPanel />
           <TrialPanel />
+          <MemoryPanel />
+          <PowersPanel />
           <div className="beside">
             <MethodPanel />
             <MendPanel />
@@ -77,7 +112,10 @@ function SoulPanel() {
   const blocked = nurtureBlocker(s);
   const nurturing = s.action?.type === 'nurtureSoul';
   const need = stageForce(Math.max(1, soul.rank));
-  const shaken = Date.now() < soul.shakenUntil;
+  const deep = sittingDeep(s);
+  const fuel = soulFuel(s);
+  const essence = haveForCost(s, fuel);
+  const incense = haveForCost(s, INCENSE_ID);
   const strength = SOUL_STRENGTHS.find((x) => x.id === talent.strength)?.name ?? 'Stable Nascent Soul';
   return (
     <section className="panel col" style={{ gap: 8 }}>
@@ -87,9 +125,47 @@ function SoulPanel() {
       </div>
       {soul.rank > 0 && <span className="muted text-sm">{SOUL_RANK_BY[soul.rank].trait}</span>}
       {soul.rank > 0 && <Bar tall kind="violet" value={soul.force} max={need} label={`${fmtBar(soul.force)} / ${fmtBar(need)} soul force`} />}
+      <Bar value={soul.clarity} max={CLARITY_MAX} label={`Clarity ${Math.floor(soul.clarity)} / ${CLARITY_MAX}`} />
+      <div className="row wrap" aria-label="How you sit">
+        <button className={`small ${!soul.deep ? 'primary' : ''}`} aria-pressed={!soul.deep} onClick={() => game.setSoulDeep(false)}>
+          Still Contemplation
+        </button>
+        <button className={`small ${soul.deep ? 'primary' : ''}`} aria-pressed={soul.deep} onClick={() => game.setSoulDeep(true)}>
+          Deep Contemplation
+        </button>
+      </div>
       <span className="faint text-xs">
-        {fmt(soulRate(s), 2)} soul force a second while nurturing
-        {shaken && <span className="warning-text"> · shaken for {duration((soul.shakenUntil - Date.now()) / 1000)}, at half pace</span>}
+        {deep
+          ? `Deep: the full pace, paid with Soul Essence, and it clouds Clarity. Your Essence above the reserve pays for about ${duration(deepHoursFunded(s) * 3600)}.`
+          : soul.deep
+            ? `No Soul Essence above your reserve: sitting Still, at ${Math.round(STILL_PACE * 100)}% of the pace, until there is.`
+            : `Still: free, at ${Math.round(STILL_PACE * 100)}% of the full pace, and it restores Clarity. It works offline and behind a sealed door.`}
+      </span>
+      <label className="row wrap text-xs faint">
+        Keep in reserve
+        <input
+          type="number"
+          min={0}
+          style={{ width: 80 }}
+          aria-label="Soul Essence kept in reserve"
+          value={soul.reserve}
+          onChange={(e) => game.setSoulReserve(Number(e.target.value))}
+        />
+        of {fmtInt(essence)} {ITEMS[fuel]?.name ?? 'Soul Essence'}: sittings, seclusion and the Astral Dao never spend below it.
+      </label>
+      {soul.rank > 0 && (
+        <div className="row wrap">
+          {soul.incense ? (
+            <span className="text-xs jade">🪔 Incense burns through this stage: Deep sitting no longer clouds the Sea, and the soul goes a fifth faster.</span>
+          ) : (
+            <button className="small" disabled={incense < 1} title={incense < 1 ? `No ${ITEMS[INCENSE_ID]?.name}: brew it at alchemy` : undefined} onClick={() => game.lightIncense()}>
+              Light {ITEMS[INCENSE_ID]?.name} ({fmtInt(incense)} held)
+            </button>
+          )}
+        </div>
+      )}
+      <span className="faint text-xs">
+        {fmt(sittingRate(s), 2)} soul force a second as you sit now
         <span className="detail-2"> · pace ×{talent.pace} from your soul&rsquo;s strength, which takes it as high as {soulRankName(talent.ceiling)}</span>
       </span>
       <div className="row wrap">
@@ -99,14 +175,42 @@ function SoulPanel() {
           </button>
         ) : (
           <button className={blocked ? 'small' : 'small primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.nurtureSoul()}>
-            {soul.rank === 0 ? 'Wake the soul' : 'Nurture the soul'}
+            {soul.rank === 0 ? 'Sit with the soul' : 'Nurture the soul'}
           </button>
         )}
         <span className="faint text-xs detail-2">It takes the slot meditation would: time on the soul is time off qi. A sealed door can nurture it too.</span>
       </div>
       {blocked && !nurturing && <span className="faint text-xs">{blocked}</span>}
-      <span className="faint text-xs detail-2">Each rank widens your spiritual sense, below, and is carried into your next life as Dao Imprints.</span>
+      <span className="faint text-xs detail-2">Each stage widens your spiritual sense, below; each realm from Awakened Soul is carried into your next life as Dao Imprints.</span>
+      {soulDamageBonusPct(soul.rank, soul.stage) > 0 && (
+        <span className="text-sm">
+          Soul blows strike <span className="violet">+{soulDamageBonusPct(soul.rank, soul.stage)}%</span> harder, by your soul&rsquo;s realm.
+          {soulGuardHeld(s) ? ' Soul Guard catches the first soul blow of every fight.' : ''}
+        </span>
+      )}
       <ModifierList modifiers={soulModifiers(s)} />
+    </section>
+  );
+}
+
+/** Sea Opening: the memory placed in the Sea, once. A soul awake before the Soul Road places it here too. */
+function AnchorPanel() {
+  const game = useGame();
+  if (!needsAnchor(game.state)) return null;
+  return (
+    <section className="panel col" style={{ gap: 8 }}>
+      <h3>The Sea of Consciousness</h3>
+      <p className="muted">Behind your eyes, a sea, dark and very still. Place one memory in it, to stand on. The trials ahead will answer from it.</p>
+      <div className="col stack-2">
+        {SOUL_ANCHORS.map((a) => (
+          <div key={a.id} className="spread wrap">
+            <button className="small" onClick={() => game.chooseSoulAnchor(a.id)}>
+              {a.name}
+            </button>
+            <span className="muted text-xs">{a.line}</span>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -116,11 +220,14 @@ function TrialPanel() {
   const s = game.state;
   // The last answer is kept with the rank it was for, so a pass does not show it under the next trial.
   const [result, setResult] = useState<{ ok: boolean; text: string; toRank: number } | null>(null);
-  const atPeak = s.soul.rank > 0 && s.soul.stage === SOUL_STAGES.length - 1 && s.soul.force >= stageForce(s.soul.rank);
-  const shown = result && (!atPeak || result.toRank === s.soul.rank + 1) ? result : null;
+  const full = s.soul.rank >= AWAKENED_RANK && atPeak(s);
+  const shown = result && (!full || result.toRank === s.soul.rank + 1) ? result : null;
   const trial = SOUL_TRIAL_TO[shown ? shown.toRank : s.soul.rank + 1];
   const blocked = soulTrialBlocker(s);
-  if (!trial || (!atPeak && !shown)) return null;
+  if (!trial || (!full && !shown)) return null;
+  const unsteady = s.soul.clarity < CLARITY_FOR_TRIAL;
+  const pills = haveForCost(s, SOUL_PILL);
+  const pillName = ITEMS[SOUL_PILL]?.name ?? 'Soul Nourishing Pill';
   return (
     <section className="panel col" style={{ gap: 8 }}>
       <h3>
@@ -128,28 +235,159 @@ function TrialPanel() {
       </h3>
       <p className="muted">{trial.text}</p>
       {shown && <span className={shown.ok ? 'jade' : 'warning-text'}>{shown.text}</span>}
-      {atPeak && !shown?.ok && (
+      {full && !shown?.ok && (
         <>
           {blocked && <span className="faint text-sm">{blocked}</span>}
+          {unsteady && (
+            <div className="row wrap">
+              <span className="faint text-xs">Still Contemplation restores Clarity, about 20 every 10 minutes.</span>
+              <button className="small" disabled={pills < 1} title={pills < 1 ? `No ${pillName}` : undefined} onClick={() => game.steadySoul()}>
+                Steady the soul ({pillName}, {fmtInt(pills)} held)
+              </button>
+            </div>
+          )}
           <div className="col stack-2">
-            {trial.choices.map((c, i) => {
+            {trialChoices(s, trial.toRank).map((c, i) => {
               const line = trialCheckLine(game, c);
+              const chance = trialChance(game, trial.toRank, i);
+              const remembered = s.legacy.soulMemory?.toRank === trial.toRank && s.legacy.soulMemory?.choice === i;
+              const said = remembered
+                ? 'Remembered from another life: it passes'
+                : `${line.text}${line.met === false ? ', not met' : line.met ? ', met' : `: a ${Math.round(chance * 100)}% chance`}`;
               return (
                 <div key={c.label} className="spread wrap">
-                  <button className="small" disabled={!!blocked} onClick={() => setResult({ ...game.attemptSoulTrial(i), toRank: trial.toRank })}>
+                  <button className="small" disabled={!!blocked || chance <= 0} onClick={() => setResult({ ...game.attemptSoulTrial(i), toRank: trial.toRank })}>
                     {c.label}
                   </button>
-                  <span className={`text-xs ${line.met === false ? 'danger-text' : line.met ? 'jade' : 'muted'}`}>
-                    {line.text}
-                    {line.met === false ? ', not met' : line.met ? ', met' : ', a chance'}
-                  </span>
+                  <span className={`text-xs ${chance <= 0 ? 'danger-text' : chance >= 1 ? 'jade' : 'muted'}`}>{said}</span>
+                  {/* The Soul Lamp's light shows where each answer leads. */}
+                  {s.soul.rank >= SOUL_LAMP_RANK && <span className="faint text-xs detail-2">By the lamp&rsquo;s light: {c.pass}</span>}
                 </div>
               );
             })}
           </div>
-          <span className="faint text-xs detail-2">Fail it, and the soul is shaken for an hour: half its pace, and the trial waits.</span>
+          {s.soul.shaken && <span className="faint text-xs">Last time: {s.soul.shaken}</span>}
+          <span className="faint text-xs detail-2">
+            An answer you do not meet cannot be chosen. A failed chance keeps every stage but spends your Clarity: the trial waits until it is back to {CLARITY_FOR_TRIAL}.
+          </span>
         </>
       )}
+    </section>
+  );
+}
+
+/** What the realms from Condensed Soul let the soul do, with the choices some of them ask. */
+function PowersPanel() {
+  const game = useGame();
+  const s = game.state;
+  const reached = SOUL_RANKS.filter((r) => r.rank >= 5 && r.rank <= s.soul.rank && r.gives);
+  if (!reached.length) return null;
+  const scout = scoutBlocker(s);
+  const daos = ALL_DAO_ORDER.filter((id) => (s.daos[id]?.level ?? 0) > 0 || (s.daos[id]?.percent ?? 0) > 0);
+  const arts = s.player.learnedTechniques.filter((id) => TECHNIQUES[id] && !TECHNIQUES[id].innate);
+  const soulArts = s.player.learnedTechniques.filter((id) => TECHNIQUES[id]?.path === 'soul');
+  const world = worldBlocker(s);
+  return (
+    <section className="panel col" style={{ gap: 8 }}>
+      <h3>What your soul can do</h3>
+      {reached.map((r) => (
+        <span key={r.rank} className="text-sm">
+          <span className="violet">{r.name}:</span> <span className="muted">{r.gives}</span>
+        </span>
+      ))}
+      {s.soul.rank >= 9 && (
+        <div className="row wrap">
+          <button className="small" disabled={!!scout} title={scout ?? undefined} onClick={() => game.scoutWithSoul()}>
+            Walk out of the body and scout
+          </button>
+          {scout && <span className="faint text-xs">{scout}</span>}
+        </div>
+      )}
+      {s.soul.rank >= 13 && (
+        <label className="row wrap text-sm">
+          The art at the palace&rsquo;s centre
+          <select aria-label="The soul art at the palace's centre" value={s.soul.palaceArt ?? ''} onChange={(e) => game.setSoulPalaceArt(e.target.value || null)}>
+            <option value="">· None ·</option>
+            {soulArts.map((id) => (
+              <option key={id} value={id}>
+                {TECHNIQUES[id].name}
+              </option>
+            ))}
+          </select>
+          <span className="faint text-xs">×{fmt(palaceArtMult(s.soul.rank), 2)} its strike</span>
+        </label>
+      )}
+      {s.soul.rank >= 14 && (
+        <div className="row wrap">
+          <button className="small" disabled={!!world} title={world ?? undefined} onClick={() => game.reachWithSoul()}>
+            Reach out into the world
+          </button>
+          {world && <span className="faint text-xs">{world}</span>}
+        </div>
+      )}
+      {s.soul.rank >= 11 && (
+        <label className="row wrap text-sm">
+          The Dao on your avatar
+          <select aria-label="The Dao imprinted on your avatar" value={s.soul.imprint ?? ''} onChange={(e) => game.setSoulImprint(e.target.value || null)}>
+            <option value="">· None ·</option>
+            {daos.map((id) => (
+              <option key={id} value={id}>
+                {DAOS[id]?.name ?? id}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {s.soul.rank >= 12 && (
+        <label className="row wrap text-sm">
+          The art carried through rebirth
+          <select aria-label="The art your Eternal Soul carries through rebirth" value={s.legacy.soulKept ?? ''} onChange={(e) => game.setSoulKeptArt(e.target.value || null)}>
+            <option value="">· None ·</option>
+            {arts.map((id) => (
+              <option key={id} value={id}>
+                {TECHNIQUES[id].name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+    </section>
+  );
+}
+
+/** Eternal Memory: the Eternal Soul's last bar, one answer carried into every life after. */
+function MemoryPanel() {
+  const game = useGame();
+  const m = game.state.legacy.soulMemory;
+  if (!m?.earned) return null;
+  const trials = Object.values(SOUL_TRIAL_TO);
+  const chosen = m.toRank != null ? SOUL_TRIAL_TO[m.toRank] : null;
+  return (
+    <section className="panel col" style={{ gap: 8 }}>
+      <h3>Eternal Memory</h3>
+      <span className="muted text-sm">
+        {chosen && m.choice != null
+          ? `You carry “${chosen.choices[m.choice].label}” from ${chosen.title} into every life: that trial passes on that answer.`
+          : 'The Eternal Soul is whole. Choose one answer to carry into every life after: that trial will pass on it.'}
+      </span>
+      <select
+        aria-label="The answer Eternal Memory carries"
+        value={m.toRank != null && m.choice != null ? `${m.toRank}:${m.choice}` : ''}
+        onChange={(e) => {
+          if (!e.target.value) return;
+          const [r, c] = e.target.value.split(':').map(Number);
+          game.chooseSoulMemory(r, c);
+        }}
+      >
+        <option value="">· Choose an answer ·</option>
+        {trials.map((t) =>
+          t.choices.map((c, i) => (
+            <option key={`${t.toRank}:${i}`} value={`${t.toRank}:${i}`}>
+              {soulRankName(t.toRank)}, {t.title}: {c.label}
+            </option>
+          )),
+        )}
+      </select>
     </section>
   );
 }
@@ -161,12 +399,12 @@ function MethodPanel() {
   const method = s.soul.method ? SOUL_METHOD_BY[s.soul.method] : null;
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3>Soul method</h3>
+      <h3>Soul Manual</h3>
       {known.length === 0 ? (
-        <span className="muted text-sm">None learned. The Soul Arts are found as scrolls on the bosses of their realm; each teaches an art for the soul path and the method to hold.</span>
+        <span className="muted text-sm">None yet. Everyone is given Still Pond Meditation at Spirit Gathering; the other Soul Arts are found as scrolls on the bosses of their realm, each teaching an art and the manual to hold.</span>
       ) : (
         <>
-          <select aria-label="Soul method" value={s.soul.method ?? ''} onChange={(e) => game.setSoulMethod(e.target.value || null)}>
+          <select aria-label="Soul Manual" value={s.soul.method ?? ''} onChange={(e) => game.setSoulMethod(e.target.value || null)}>
             <option value="">· None ·</option>
             {known.map((id) => (
               <option key={id} value={id}>
@@ -198,7 +436,7 @@ function MendPanel() {
             Yours is {talent.strength}: it goes no higher than {soulRankName(talent.ceiling)}. Mended, it becomes {cost.to}: a faster pace and a higher rank.
           </span>
           <span className="faint text-xs">
-            Asks for {realmTitle(cost.realmReq)}, 💠 {fmt(cost.stones)}, and {cost.items.map((i) => `${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}`).join(', ')}.
+            Asks for {realmTitle(cost.realmReq)} and {cost.items.map((i) => `${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}`).join(', ')}.
           </span>
           <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.mendSoul()}>
             Mend it
@@ -216,30 +454,39 @@ function RanksPanel() {
   const ceiling = soulTalent(s).ceiling;
   return (
     <section className="panel col" style={{ gap: 6 }}>
-      <h3>The nine ranks</h3>
+      <h3>The {SOUL_RANKS.length} realms</h3>
       {SOUL_RANKS.map((r) => (
-        <div key={r.rank} className="spread wrap">
-          <span className={s.soul.rank >= r.rank ? 'jade' : r.rank > ceiling ? 'faint' : ''}>
-            {r.rank}. {r.name} <span className="faint text-xs">{r.han}</span>
-          </span>
-          <span className="faint text-xs">
-            {realmTitle(r.realmReq)}
-            {r.rank > ceiling ? ' · needs a mended soul' : ''}
-          </span>
+        <div key={r.rank} className="col">
+          <div className="spread wrap">
+            <span className={s.soul.rank >= r.rank ? 'jade' : r.rank > ceiling ? 'faint' : ''}>
+              {r.rank}. {r.name} <span className="faint text-xs">{r.han}</span>
+            </span>
+            <span className="faint text-xs">
+              {rankNeeds(r.rank)}
+              {r.rank > ceiling ? ' · needs a mended soul' : ''}
+            </span>
+          </div>
+          {r.gives && <span className="faint text-xs detail-2">{r.gives}</span>}
         </div>
       ))}
     </section>
   );
 }
 
-/** Spiritual Sense is the soul reaching out, so it lives with the soul (it was on the Character page). */
+/** Spiritual Sense is the soul reaching out, so it lives with the soul. It grows with the road, never bought. */
 function SensePanel() {
   const game = useGame();
   const s = game.state;
   const sense = spiritualSense(s);
-  const blocked = temperBlocker(s);
-  const cost = temperCost(s.sense.tempered);
-
+  const soul = s.soul;
+  const last = soul.stage === SOUL_STAGES.length - 1;
+  const nextGain =
+    soul.rank === 0
+      ? soulSense(1, 0)
+      : last
+        ? soulSense(soul.rank + 1, 0) - soulSense(soul.rank, soul.stage)
+        : soulSense(soul.rank, soul.stage + 1) - soulSense(soul.rank, soul.stage);
+  const nextTier = SENSE_TIERS.find((t) => t.min > sense);
   return (
     <section className="panel col">
       <h3>Spiritual Sense</h3>
@@ -248,6 +495,10 @@ function SensePanel() {
         <span className="muted">{senseTier(sense).name}</span>
       </div>
       <span className="muted text-sm">{senseTier(sense).description}</span>
+      <span className="faint text-xs">
+        {nextGain > 0 && SOUL_RANK_BY[soul.rank + (last || soul.rank === 0 ? 1 : 0)] ? `The next ${last || soul.rank === 0 ? 'realm' : 'stage'} adds ${nextGain}.` : ''}
+        {nextTier ? ` ${nextTier.name} at ${fmtInt(nextTier.min)}.` : ''}
+      </span>
 
       <div className="kv detail-3">
         {senseBreakdown(s).map((b) => (
@@ -268,22 +519,13 @@ function SensePanel() {
         <span>+{fmtInt(soulDefenceFromSense(sense))}</span>
         <span>Notice an ambush</span>
         <span>{Math.round(awareness(s) * 100)}%</span>
+        <span>Margin over a foe of your realm</span>
+        <span>{fmtInt(senseMargin(s, s.player.realm))}</span>
       </div>
-
-      <div className="section-title">Tempering</div>
-      <span className="muted text-sm detail-2">
-        Sitting with the sense alone widens it a little, permanently. The cost climbs each time, so it
-        adds to cultivation rather than replacing it. Tempered {s.sense.tempered} of {temperCap(s.player.realm)}.
+      <span className="faint text-xs detail-2">
+        Your margin is your Sense less what a cultivator of the foe&rsquo;s realm has from realm alone; only the soul builds it. At {MARGIN_SEE_BLOW} you see a boss&rsquo;s blow coming, and it takes 10% less; at {MARGIN_SEE_DOOR} you see behind both doors of a secret realm&rsquo;s fork.
       </span>
-      {blocked ? (
-        <span className="muted text-sm">{blocked}</span>
-      ) : (
-        <div className="row">
-          <button className="small" onClick={() => game.temperSense()}>
-            Temper the sense ({fmtInt(cost)} stones)
-          </button>
-        </div>
-      )}
+      <span className="faint text-xs detail-2">Sense grows with your realm and with the soul, a stage at a time. It is no longer bought with spirit stones; what you trained that way is kept.</span>
     </section>
   );
 }

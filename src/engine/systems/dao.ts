@@ -1,3 +1,4 @@
+import { IMPRINT_INSIGHT_MULT, IMPRINT_RANK } from '../../data/soul';
 import {
   CONTEMPLATION_BASE_PER_SEC,
   DAO_AUTO_MAX_LEVEL,
@@ -170,6 +171,8 @@ export function isDaoReady(state: GameState, id: DaoId): boolean {
 export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
   if (amount <= 0) return;
   const s = g.state;
+  // The Dao Soul's imprint (the Soul Road): the Dao on the avatar learns faster.
+  if (s.soul?.imprint === id && s.soul.rank >= IMPRINT_RANK) amount *= IMPRINT_INSIGHT_MULT;
   const d = s.daos[id];
   // A Dao at Unity can hold no more: what it would have learned goes on into your own Dao, if you
   // have taken one this life (the unique Daos, below).

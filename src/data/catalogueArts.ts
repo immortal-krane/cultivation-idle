@@ -514,8 +514,9 @@ function build(path: PathId, row: Row, realm: number): TechniqueDef {
       return {
         ...base,
         cooldownSec: 26,
-        buff: { id: base.id, name: row.name, durationSec, modifiers: [{ key: 'physiqueFlat', value: physique }, { key: 'qiShieldFlat', value: shield }] },
-        description: say(`+${physique} physique and +${shield} qi shield for ${durationSec}s.`),
+        // A soul path's guard guards the soul (the Soul Road): its shield goes to soul defence.
+        buff: { id: base.id, name: row.name, durationSec, modifiers: [{ key: 'physiqueFlat', value: physique }, { key: path === 'soul' ? 'soulDefenseFlat' : 'qiShieldFlat', value: shield }] },
+        description: say(`+${physique} physique and +${shield} ${path === 'soul' ? 'soul defence' : 'qi shield'} for ${durationSec}s.`),
       };
     }
     case 'mend': {

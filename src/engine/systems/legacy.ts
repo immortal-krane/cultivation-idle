@@ -1,6 +1,7 @@
 import { STORY_BEAT_BY_ID } from '../../data/story';
 import { roadLegacy } from './bodyRoad';
-import { IMPRINTS_PER_SOUL_RANK } from '../../data/soul';
+import { soulImprints } from '../../data/soul';
+import { soulRankName } from './soul';
 import { TRIAL_IMPRINTS } from '../../data/trials';
 import { abilityFromBirth, atUnity } from './daoAbilities';
 import { MAX_DAO_LEVEL } from '../../data/daos';
@@ -131,7 +132,7 @@ export function lifeImprintBreakdown(state: GameState): { label: string; value: 
   if (soul >= 0) parts.push({ label: SOUL_STRENGTHS[soul].name, value: (SOUL_STRENGTHS.length - 1 - soul) * 2 });
   parts.push({ label: `Heavenly Gates (${state.gates.opened.length})`, value: state.gates.opened.length * 3 });
   // The soul is the cultivation that reaches across lives (data/soul.ts).
-  if ((state.soul?.rank ?? 0) > 0) parts.push({ label: `Soul cultivation (rank ${state.soul.rank})`, value: state.soul.rank * IMPRINTS_PER_SOUL_RANK });
+  if (soulImprints(state.soul?.rank ?? 0) > 0) parts.push({ label: `Soul cultivation (${soulRankName(state.soul.rank)})`, value: soulImprints(state.soul.rank) });
   // A Dao is kept from life to life, so only the levels this life added pay in full.
   const most: Partial<Record<string, number>> = state.legacy.remembered?.daos ?? {};
   let freshDao = 0;
@@ -367,6 +368,9 @@ export function rebirthState(old: GameState): GameState | null {
     next.player.learnedManuals = [...new Set([...next.player.learnedManuals, ...old.player.learnedManuals])];
   }
   if (perkRank(old, 'rememberedTechniques')) next.player.learnedTechniques = [...old.player.learnedTechniques];
+  // The art the Eternal Soul carries through rebirth (the Soul Road).
+  const kept = old.legacy.soulKept;
+  if (kept && !next.player.learnedTechniques.includes(kept)) next.player.learnedTechniques = [...next.player.learnedTechniques, kept];
   // The place, its rooms and its grounds carry over; not raiders at the door, nor a disciple of the old life on guard.
   if (perkRank(old, 'soulBoundAbode')) next.abode = { ...old.abode, guard: null, raid: null, nextRaidAt: -1 };
   // Eternal Vow: a partner of bond level 10 seeks you out again in the next life.

@@ -1,7 +1,5 @@
-import { spendStones } from '../state';
 import { SOUL_STRENGTHS } from '../../data/realms';
-import { SENSE_PER_SOUL_RANK, SENSE_PER_SOUL_STAGE } from '../../data/soul';
-import { feedDaos } from './dao';
+import { MARGIN_PER_REALM, soulSense } from '../../data/soul';
 import {
   ambushAwareness,
   opportunityBonusPct,
@@ -10,19 +8,15 @@ import {
   SENSE_PER_TREASURE_SLOT,
   senseTier,
   soulDefenceFromSense,
-  TEMPER_GAIN,
-  temperCap,
-  temperCost,
 } from '../../data/sense';
 import type { Modifier } from '../../data/types';
-import type { GameContext, GameState } from '../state';
-import { amount } from '../numText';
+import type { GameState } from '../state';
 
 // Spiritual Sense. See docs/SPEC.md (M11) §2.
 
 /**
- * Your total reach. Realm is most of it, your soul's strength adds to it, and tempering is the
- * part you choose to buy.
+ * Your total reach. Realm is most of it; your soul's strength and the Soul Road add to it, and Sense
+ * trained by hand before the Soul Road is kept.
  */
 export function spiritualSense(state: GameState): number {
   const fromRealm = state.player.realm * SENSE_PER_REALM + state.player.stage * SENSE_PER_STAGE;
@@ -40,8 +34,7 @@ function strengthSense(state: GameState): number {
 
 /** What soul cultivation adds (data/soul.ts): the sense grows with the soul. */
 function soulRankSense(state: GameState): number {
-  const s = state.soul;
-  return s && s.rank > 0 ? s.rank * SENSE_PER_SOUL_RANK + s.stage * SENSE_PER_SOUL_STAGE : 0;
+  return state.soul ? soulSense(state.soul.rank, state.soul.stage) : 0;
 }
 
 export function senseBreakdown(state: GameState): { label: string; value: number }[] {
@@ -51,7 +44,7 @@ export function senseBreakdown(state: GameState): { label: string; value: number
   ];
   if (soulIndex >= 0) out.push({ label: SOUL_STRENGTHS[soulIndex].name, value: strengthSense(state) });
   if (soulRankSense(state) > 0) out.push({ label: 'Soul cultivation', value: soulRankSense(state) });
-  if (state.sense.tempered > 0) out.push({ label: 'Tempered by hand', value: state.sense.tempered });
+  if (state.sense.tempered > 0) out.push({ label: 'Trained by hand', value: state.sense.tempered });
   return out;
 }
 
@@ -80,29 +73,10 @@ export function awareness(state: GameState): number {
   return ambushAwareness(spiritualSense(state));
 }
 
-export function temperBlocker(state: GameState): string | null {
-  const cap = temperCap(state.player.realm);
-  if (state.sense.tempered >= cap) {
-    return `Your realm will not hold more than ${cap} points of tempered sense. Advance first.`;
-  }
-  if (state.spiritStones < temperCost(state.sense.tempered)) {
-    return `Needs ${amount(temperCost(state.sense.tempered))} spirit stones.`;
-  }
-  return null;
+/**
+ * The Sense margin (the Soul Road): your Sense against what a cultivator of the foe's realm has from
+ * realm alone. Only the soul builds it.
+ */
+export function senseMargin(state: GameState, foeRealm: number): number {
+  return spiritualSense(state) - MARGIN_PER_REALM * foeRealm;
 }
-
-/** Buy a permanent point of reach. Deliberately expensive, so it supplements rather than replaces. */
-export function temperSense(ctx: GameContext): boolean {
-  const s = ctx.state;
-  if (temperBlocker(s)) return false;
-  const cost = temperCost(s.sense.tempered);
-  spendStones(s, cost, 'Spiritual sense');
-  s.sense.tempered += TEMPER_GAIN;
-  s.sense.temperCount++;
-  feedDaos(ctx, ['soul'], 40 * (1 + s.player.realm));
-  ctx.log(`🧠 Your spiritual sense reaches a little further. (+${TEMPER_GAIN})`, 'success');
-  ctx.invalidate();
-  return true;
-}
-
-export { temperCost, temperCap };

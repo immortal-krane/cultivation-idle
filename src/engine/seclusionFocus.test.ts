@@ -69,9 +69,9 @@ describe('every seclusion focus does its work', () => {
 });
 
 describe('sealing for the soul', () => {
-  it('is refused before the Nascent Soul forms, and when the soul is full', () => {
+  it('is refused before Core Formation, and allowed from it', () => {
     const g = game();
-    g.state.player.realm = 3;
+    g.state.player.realm = 2;
     expect(g.beginSeclusion('short', 'soul')).toBe(false);
     g.state.player.realm = 5;
     expect(g.beginSeclusion('short', 'soul')).toBe(true);

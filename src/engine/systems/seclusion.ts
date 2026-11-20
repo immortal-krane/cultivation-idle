@@ -1,4 +1,4 @@
-import { addSoulForce, nurtureBlocker, soulRate } from './soul';
+import { addSoulForce, nurtureBlocker, sitForce } from './soul';
 import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
 import { DAY_REAL_SEC } from '../../data/time';
 import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, momentsFor, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type MomentKind, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
@@ -253,15 +253,15 @@ export function tickSeclusion(ctx: GameContext): void {
     s.circulation.turbulence = Math.max(0, s.circulation.turbulence - term.calmPerDay * days);
     // Sealed in to settle the heart: it comes a little nearer whole each day (data/seclusion.ts).
     if (s.seclusion.focus === 'heart' && !facingWall(s)) s.player.daoHeart = Math.min(100, heartAfter(s.player.daoHeart, days));
-    // Sealed in for the soul: it is nurtured behind the door at the term's pace (systems/soul.ts).
-    // A soul never nurtured before wakes behind the door, as it does when nurtured by hand.
+    // Sealed in for the soul: it sits behind the door at the term's pace (systems/soul.ts), Deep while
+    // Essence above your reserve lasts, Still after. A soul never sensed before is sensed there.
     if (s.seclusion.focus === 'soul' && !facingWall(s) && s.soul.rank === 0 && !nurtureBlocker(s)) {
       s.soul.rank = 1;
       s.soul.stage = 0;
-      ctx.log('👁️ Your soul wakes behind the sealed door, and knows itself for the first time: Awakened Soul.', 'realm');
+      ctx.log('👁️ Behind the sealed door, under your pulse, a second one: Soul Sensing.', 'realm');
       ctx.invalidate();
     }
-    if (s.seclusion.focus === 'soul' && !facingWall(s) && s.soul.rank > 0) addSoulForce(ctx, soulRate(s) * term.cultivationMult * DAY_REAL_SEC * days);
+    if (s.seclusion.focus === 'soul' && !facingWall(s) && s.soul.rank > 0) addSoulForce(ctx, sitForce(ctx, DAY_REAL_SEC * days) * term.cultivationMult);
   }
 
   // Moments behind the door: one comes when its day arrives; unanswered by the next, it passes.

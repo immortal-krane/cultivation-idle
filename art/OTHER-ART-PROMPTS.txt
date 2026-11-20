@@ -9,7 +9,7 @@ Run `npm run art` when you have some done; a finished piece drops out the next t
 
 WHAT IS IN HERE, IN ORDER
 
-PART A  The painted scenes: story moments, battlegrounds, encounters, towns and loading scenes. 27 pictures.
+PART A  The painted scenes: story moments, battlegrounds, encounters, towns and loading scenes. 30 pictures.
 
 
 
@@ -334,3 +334,32 @@ SAVE AS: art/body-road/trial-12.png
 Heaven’s Hammer: the trial into Dao Body. Landscape, 1536x1024. The game sets its trial dialog over the middle, so keep what matters to the left and right thirds.
 The trial: Heaven itself takes up the hammer, to see whether a body can be a Dao.
 You, the cultivator, seen from behind or at a distance, braced to take the blow, in plain dark robes. Show the moment just before the impact lands.
+
+
+===============================================================================
+PART 8 - THE SOUL ROAD: THE SEA OF CONSCIOUSNESS
+===============================================================================
+
+-------------------------------------------------------------------------------
+SAVE AS: art/soul-road/sea-awakened.png
+-------------------------------------------------------------------------------
+
+The Sea of Consciousness: a dark, still inner sea under no sky, a low shore of pale stone, mist on the water, quiet and vast. Landscape, 1536x1024. The game sets text beside it, so keep what matters to the middle and the left half.
+Awakened Soul: one reflection on the dark water, your own seated figure, faint and startled, and nothing else on the sea.
+No text, no other people.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/soul-road/sea-lamp.png
+-------------------------------------------------------------------------------
+
+The Sea of Consciousness: a dark, still inner sea under no sky, a low shore of pale stone, mist on the water, quiet and vast. Landscape, 1536x1024. The game sets text beside it, so keep what matters to the middle and the left half.
+Soul Lamp: a small flame floats above the water and its light goes down into it, showing shapes beneath the surface: half-sunk memories, a gate, the outline of a face.
+No text, no other people.
+
+-------------------------------------------------------------------------------
+SAVE AS: art/soul-road/sea-yang.png
+-------------------------------------------------------------------------------
+
+The Sea of Consciousness: a dark, still inner sea under no sky, a low shore of pale stone, mist on the water, quiet and vast. Landscape, 1536x1024. The game sets text beside it, so keep what matters to the middle and the left half.
+Yang Spirit: the reflection has stood up out of the water and steps onto the shore in daylight, casting a shadow, while the seated body stays on the stone behind it.
+No text, no other people.

@@ -11656,7 +11656,7 @@ SAVE AS: art/techniques/soulWard.png
 -------------------------------------------------------------------------------
 
 "Soul Ward", a mortal-grade technique of Soul Cultivation.
-What it does: 30 Soul Energy: +60 soul defense and +60 evasion for 8s.
+What it does: 30 Soul Energy: soul blows take 10% less, and +60 evasion, for 8s.
 Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
 Aura: plain and earthy, with a faint grey-brown aura.
 
@@ -11683,7 +11683,7 @@ SAVE AS: art/techniques/cat_soul_sevenBellsSoulGuard.png
 -------------------------------------------------------------------------------
 
 "Seven Bells Soul Guard", a earth-grade technique of Soul Cultivation.
-What it does: Raises successive mental barriers against spiritual attacks. +66 physique and +110 qi shield for 15s.
+What it does: Raises successive mental barriers against spiritual attacks. +66 physique and +110 soul defence for 15s.
 Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
 Aura: a rich gold aura, a little more detail.
 
@@ -11764,7 +11764,7 @@ SAVE AS: art/techniques/cat_soul_venerableMindPalaceCanon.png
 -------------------------------------------------------------------------------
 
 "Venerable Mind Palace Canon", a divine-grade technique of Soul Cultivation.
-What it does: Builds a palace of will around the soul, every gate barred from within. +2800000000 physique and +4400000000 qi shield for 28s.
+What it does: Builds a palace of will around the soul, every gate barred from within. +2800000000 physique and +4400000000 soul defence for 28s.
 Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
 Aura: a blazing violet aura with stars caught in it.
 
@@ -11827,7 +11827,7 @@ SAVE AS: art/techniques/cat_soul_boundlessSoulSky.png
 -------------------------------------------------------------------------------
 
 "Boundless Soul Sky", a boundless-grade technique of Soul Cultivation.
-What it does: Spreads the soul so wide that a blow finds nothing to strike. +79000000000000000000 physique and +120000000000000000000 qi shield for 29s.
+What it does: Spreads the soul so wide that a blow finds nothing to strike. +79000000000000000000 physique and +120000000000000000000 soul defence for 29s.
 Its path is the soul: pale spirit flames, a ghostly second self, eyes of light, drifting souls. Show THIS technique as one bold subject from that world.
 Aura: an aura with no edge, fading into the page as if the painting continues past its frame.
 

@@ -151,31 +151,14 @@ describe('closed-door seclusion', () => {
 });
 
 describe('spiritual sense', () => {
-  it('grows with realm, and tempering adds to it permanently', () => {
+  it('grows with realm, and Sense trained before the Soul Road is kept', () => {
     const game = newGame();
     const before = spiritualSense(game.state);
     expect(before).toBeGreaterThan(0);
-
-    expect(game.temperSense()).toBe(true);
-    expect(spiritualSense(game.state)).toBeGreaterThan(before);
-    expect(game.state.sense.tempered).toBeGreaterThan(0);
-  });
-
-  it('tempering costs more each time and stops at the realm cap', () => {
-    const game = newGame();
-    let last = 0;
-    for (let i = 0; i < 4; i++) {
-      const stones = game.state.spiritStones;
-      game.temperSense();
-      const spent = stones - game.state.spiritStones;
-      expect(spent).toBeGreaterThan(last);
-      last = spent;
-    }
-    // Push past the cap and it refuses rather than draining the purse.
-    for (let i = 0; i < 40; i++) game.temperSense();
-    const capped = game.state.sense.tempered;
-    game.temperSense();
-    expect(game.state.sense.tempered).toBe(capped);
+    game.state.sense.tempered = 30;
+    expect(spiritualSense(game.state)).toBe(before + 30);
+    // Nothing buys Sense with spirit stones any more.
+    expect('temperSense' in game).toBe(false);
   });
 
   it('hardens the soul and draws opportunity through the modifier system', () => {

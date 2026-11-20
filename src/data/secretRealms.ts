@@ -1,6 +1,6 @@
 // Secret realms. See docs/SPEC.md (M5) §1–2.
 
-export type FloorType = 'beast' | 'herbs' | 'treasure' | 'spring' | 'stele' | 'rival' | 'guardian';
+export type FloorType = 'beast' | 'herbs' | 'treasure' | 'spring' | 'stele' | 'rival' | 'fork' | 'guardian';
 
 export interface WeightedItem {
   itemId: string;
@@ -272,7 +272,23 @@ export const FLOOR_WEIGHTS: Record<Exclude<FloorType, 'guardian'>, number> = {
   spring: 1,
   stele: 0.6,
   rival: 0.8,
+  // A fork (the Soul Road, release 3): the way splits in two, each passage hiding the floor beyond it.
+  fork: 1.2,
 };
+
+/** A fork's two passages, as the game names them. */
+export const FORK_PASSAGES = ['the left passage', 'the right passage'] as const;
+/** What a passage gives away, faintly, about the floor beyond it, once it is seen into. */
+export const FORK_HINTS: Record<Exclude<FloorType, 'fork' | 'guardian'>, string> = {
+  beast: 'something breathing in the dark',
+  herbs: 'the green smell of spirit herbs',
+  treasure: 'a sealed door, and dust nobody has walked in',
+  spring: 'running water, and qi rising off it',
+  stele: 'a stele humming with an old will',
+  rival: 'another cultivator’s footprints',
+};
+/** The Soul Lamp's light, spent at a fork to see down one passage: this much Clarity. */
+export const LAMP_CLARITY = 20;
 
 export const SUPPLY_USES = 5;
 export const SAFE_POINT_EVERY = 3;

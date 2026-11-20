@@ -417,8 +417,10 @@ const techniques: TechniqueDef[] = [
   {
     id: 'soulWard', path: 'soul', name: 'Soul Ward', grade: 'mortal', shelf: 'spiritual', pathLevel: 20, realm: 0,
     cooldownSec: 25, qiCost: 0, resourceCost: 30,
-    buff: { id: 'soulWard', name: 'Soul Ward', durationSec: 8, modifiers: [{ key: 'soulDefenseFlat', value: 60 }, { key: 'evasionFlat', value: 60 }] },
-    description: '30 Soul Energy: +60 soul defense and +60 evasion for 8s.',
+    // Soul blows take 10% less while it lasts (systems/combat.ts): the flat soul defence it gave was
+    // worth 3% at Nascent Soul and nothing from Heaven Immortal (docs/SOUL-ROAD-PLAN.md).
+    buff: { id: 'soulWard', name: 'Soul Ward', durationSec: 8, modifiers: [{ key: 'evasionFlat', value: 60 }] },
+    description: '30 Soul Energy: soul blows take 10% less, and +60 evasion, for 8s.',
   },
   {
     id: 'soulExecution', path: 'soul', name: 'Heavenly Soul Execution', grade: 'spiritual', shelf: 'earth', pathLevel: 32, realm: 1,

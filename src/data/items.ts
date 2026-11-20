@@ -1,5 +1,6 @@
 import { BEAST_SPECIES } from './beasts';
 import { BODY_ROAD_ITEMS } from './bodyRoad';
+import { SOUL_ROAD_ITEMS } from './soul';
 import { CRAFT_GRADES, EQUIP_GRADES, PILL_GRADES, type GradeDef } from './crafting';
 import { catalogueScrolls } from './catalogueArts';
 import { highGear } from './highCrafting';
@@ -750,6 +751,7 @@ list.push(...sectGear());
 list.push(...ROAD_ITEMS);
 // The Body Road's baths and the rare materials its trials take (roadmap stage 49, data/bodyRoad.ts).
 list.push(...BODY_ROAD_ITEMS);
+list.push(...SOUL_ROAD_ITEMS);
 
 const variants: ItemDef[] = [];
 for (const base of list) {

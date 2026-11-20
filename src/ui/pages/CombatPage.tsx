@@ -46,6 +46,7 @@ import { duelSide } from '../powerTone';
 import { domainFor, domainState } from '../../engine/systems/domain';
 import { beltedSupreme, stageName } from '../../engine/systems/supreme';
 import { HABITS, habitOf, LAST_STAND_BELOW } from '../../data/bossHabits';
+import { soulWeak } from '../../data/soul';
 import { DAO_TRIAL_REALM, DAO_TRIALS } from '../../data/daoTrials';
 import { daoTrialBlocker, daoTrialPassed, trialFoeName } from '../../engine/systems/daoTrials';
 import { DropChance } from '../DropChance';
@@ -339,6 +340,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
         <PowerTag power={powerAgainst(me, monsterDuelStats(m), true).theirs} mine={myPower} />
       </div>
       <HabitLine monsterId={m.id} />
+      {soulWeak(m.name) && <div className="text-xs violet">Spiritually weak: its armour turns less of a soul blow.</div>}
       <LoreLine monsterId={m.id} />
       {/* Quieter panels (roadmap stage 34): the card leads with what decides the fight (its realm,
           its power against yours, a boss's habit) and its Fight button; the figures and the

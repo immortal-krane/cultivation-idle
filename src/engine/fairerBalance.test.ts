@@ -103,9 +103,10 @@ describe('release 2: sect ranks and the soul', () => {
 
   it('a soul rank gives twice what it did, but no more tribulation resistance', () => {
     const v = (k: string) => SOUL_RANK_BONUS.find(([key]) => key === k)![1];
-    expect(v('maxHpPct')).toBe(4);
+    // Doubled here, then half again in the Soul Road (stage 50, release 4), with each realm's longer sitting.
+    expect(v('maxHpPct')).toBe(6);
     expect(v('tribulationResistPct')).toBe(2);
-    expect(SOUL_FOCUS.war.perRank.find(([k]) => k === 'attackPct')![1]).toBe(5);
+    expect(SOUL_FOCUS.war.perRank.find(([k]) => k === 'attackPct')![1]).toBe(7.5);
   });
 });
 

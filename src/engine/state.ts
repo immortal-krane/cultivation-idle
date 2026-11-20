@@ -24,7 +24,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 124;
+export const SAVE_VERSION = 125;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -245,6 +245,46 @@ export interface LegacyState {
     /** A trait carried from birth: a child of the clan you were born into had it. */
     bornTrait: string | null;
   };
+  /**
+   * The Soul Road's Eternal Memory (data/soul.ts): earned by filling the Eternal Soul's last Peak bar,
+   * then one trial's answer carried into every life after, which passes that trial.
+   */
+  soulMemory?: { earned: boolean; toRank: number | null; choice: number | null };
+  /** The art the Eternal Soul carries through rebirth. */
+  soulKept?: string | null;
+}
+
+/** Soul cultivation (data/soul.ts, systems/soul.ts): rank 0 until the soul first wakes. */
+export interface SoulState {
+  rank: number;
+  stage: number;
+  force: number;
+  /** The Soul Manual held. */
+  method: string | null;
+  /** 0 to 100: how steady the self is. A trial asks for 50; failing one empties it. */
+  clarity: number;
+  /** Deep Contemplation chosen (paid with Soul Essence) rather than Still. */
+  deep: boolean;
+  /** Soul Essence that sittings, seclusion and the Astral Dao never spend below. */
+  reserve: number;
+  /** Essence owed for Deep sittings, paid a whole one at a time. */
+  owed: number;
+  /** The memory placed in the Sea at Sea Opening (SOUL_ANCHORS), or null. */
+  anchor: string | null;
+  /** The answer given to each trial passed this life, by the rank it opened. */
+  answers: Record<number, number>;
+  /** What unsettled the soul at its last failed trial, for the page. */
+  shaken: string | null;
+  /** Soul-calming incense lit for the stage under way. */
+  incense: boolean;
+  /** The next realm's remnant, bound at its first trial, kept through failures. */
+  remnant: boolean;
+  /** The Dao imprinted on the avatar (Dao Soul), and the day the soul last walked out (Yang Spirit). */
+  imprint: string | null;
+  scoutDay: string | null;
+  /** The soul art at the palace's centre (Soul Palace on), and the day the World Soul last reached out. */
+  palaceArt: string | null;
+  worldDay: string | null;
 }
 
 /** One expedition (systems/expeditions.ts): from a grown world to another lit one and home again. */
@@ -403,6 +443,9 @@ export interface FloorEvent {
   type: FloorType;
   monsterId?: string;
   rivalId?: string;
+  /** A fork: the floor beyond each passage, rolled when the fork is found, and which are seen into. */
+  routes?: FloorEvent[];
+  seen?: boolean[];
   resolved: boolean;
   result: string | null;
   success: boolean | null;
@@ -422,6 +465,8 @@ export interface SecretRealmRun {
   securedStones: number;
   steleUsed: boolean;
   event: FloorEvent;
+  /** The floor beyond the passage taken at a fork, which the next step deeper leads to. */
+  next?: FloorEvent;
 }
 
 export interface SecretRealmsState {
@@ -785,6 +830,10 @@ export interface CombatState {
   respawnSec: number;
   cooldowns: Record<string, number>;
   resource: number;
+  /** Soul Guard (the Soul Road) has caught this fight's soul blow. */
+  soulGuarded?: boolean;
+  /** The Immortal Soul's anchor has held against this fight's decisive soul blow. */
+  anchorHeld?: boolean;
   effects: EnemyEffects;
   /** Spellcraft: current generating chain length and the last element cast. */
   chain: number;
@@ -2003,7 +2052,9 @@ export interface GameState {
    */
   locked: string[];
   /** Soul cultivation (data/soul.ts, systems/soul.ts): rank 0 until the soul first wakes. */
-  soul: { rank: number; stage: number; force: number; method: string | null; shakenUntil: number };
+  soul: SoulState;
+  /** Soul Energy in the hunt by hand (systems/hunt.ts): what it held, and when (real ms). */
+  handSoul?: { energy: number; at: number };
   /** The body method held (data/bodyMethods.ts), a learned body refinement art. */
   bodyMethod: string | null;
   /** The Body Road (data/bodyRoad.ts): body realms, Skin Tempering to Dao Body. */
@@ -2307,7 +2358,7 @@ export function createInitialState(seed: number, now: number): GameState {
     bank: {},
     junk: [],
     locked: [],
-    soul: { rank: 0, stage: 0, force: 0, method: null, shakenUntil: 0 },
+    soul: newSoulState(),
     bodyMethod: null,
     bodyRoad: newBodyRoad(),
     dantianWork: { target: null, progress: 0, retryAt: 0 },
@@ -2391,4 +2442,8 @@ export function spendStones(s: GameState, amount: number, kind: string): void {
   if (!amount) return;
   const h = ledgerHour(s);
   h.spent[kind] = (h.spent[kind] ?? 0) + amount;
+}
+
+export function newSoulState(): SoulState {
+  return { rank: 0, stage: 0, force: 0, method: null, clarity: 100, deep: false, reserve: 0, owed: 0, anchor: null, answers: {}, shaken: null, incense: false, remnant: false, imprint: null, scoutDay: null, palaceArt: null, worldDay: null };
 }
