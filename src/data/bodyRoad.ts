@@ -93,7 +93,7 @@ export const BODY_REALMS: BodyRealmDef[] = [
   {
     realm: 5, name: 'Blood Refining', han: '血', qiRealm: 5, part: 'blood',
     effect: 'Body Might grows, and you choose the bloodline you will awaken.',
-    open: true, minutes: 60,
+    open: true, minutes: 92,
     materials: [{ itemId: 'dragon_blood_grass', qty: 1 }, { itemId: 'coiling_dragon_root', qty: 1 }, { itemId: 'blood_essence', qty: 2 }],
     bath: 'blood_refining_bath',
     rare: { itemId: 'abbot_blood', holder: 'theLastAbbot' },
@@ -103,7 +103,7 @@ export const BODY_REALMS: BodyRealmDef[] = [
   {
     realm: 6, name: 'Organ Tempering', han: '脏', qiRealm: 6, part: 'organs',
     effect: 'Injuries heal faster, and tempering drains less vitality.',
-    open: true, minutes: 75,
+    open: true, minutes: 197,
     materials: [{ itemId: 'starfall_iron', qty: 1 }, { itemId: 'blood_jade_ginseng', qty: 1 }],
     bath: 'organ_cleansing_bath',
     rare: { itemId: 'colossus_heartstone', holder: 'heavenTornColossus' },
@@ -113,7 +113,7 @@ export const BODY_REALMS: BodyRealmDef[] = [
   {
     realm: 7, name: 'Marrow Washing', han: '髓', qiRealm: 7, part: 'marrow',
     effect: 'Tempering itself goes faster.',
-    open: true, minutes: 90,
+    open: true, minutes: 281,
     materials: [{ itemId: 'sky_mending_stone', qty: 1 }, { itemId: 'immortal_peach_blossom', qty: 1 }],
     bath: 'marrow_washing_bath',
     rare: { itemId: 'margin_marrow', holder: 'theMarginItself' },
@@ -123,7 +123,7 @@ export const BODY_REALMS: BodyRealmDef[] = [
   {
     realm: 8, name: 'Golden Body', han: '金身', qiRealm: 9, part: 'whole body',
     effect: 'Your physical blows pierce part of an enemy’s armour, more with each realm after, and a second inheritance can be practised.',
-    open: true, minutes: 110,
+    open: true, minutes: 530,
     materials: [{ itemId: 'cloud_silver', qty: 1 }, { itemId: 'cloudsea_lingzhi', qty: 1 }],
     bath: 'golden_body_bath',
     rare: { itemId: 'gate_gold_leaf', holder: 'theThingThatWaitsAbove' },
@@ -133,7 +133,7 @@ export const BODY_REALMS: BodyRealmDef[] = [
   {
     realm: 9, name: 'Indestructible Body', han: '不灭', qiRealm: 11, part: 'whole body',
     effect: 'Once a fight, a blow that would end you leaves you standing on your last breath.',
-    open: true, minutes: 130,
+    open: true, minutes: 609,
     materials: [{ itemId: 'cloud_silver', qty: 2 }, { itemId: 'cloudsea_pine_heart', qty: 1 }],
     bath: 'indestructible_bath',
     rare: { itemId: 'unbroken_plate', holder: 'marshalOfTheJadeCourt' },
@@ -143,7 +143,7 @@ export const BODY_REALMS: BodyRealmDef[] = [
   {
     realm: 10, name: 'Immortal Body', han: '仙躯', qiRealm: 13, part: 'whole body',
     effect: 'Wounds close as you watch: a share of your Max vitality returns every minute.',
-    open: true, minutes: 150,
+    open: true, minutes: 980,
     materials: [{ itemId: 'star_core_ore', qty: 1 }, { itemId: 'heaven_dao_grass', qty: 1 }],
     bath: 'immortal_body_bath',
     rare: { itemId: 'undefeated_blood', holder: 'theUndefeated' },
@@ -153,7 +153,7 @@ export const BODY_REALMS: BodyRealmDef[] = [
   {
     realm: 11, name: 'Saint Body', han: '圣躯', qiRealm: 15, part: 'whole body',
     effect: 'Qi and soul blows meet the body as a saint’s: they take less from you. A third inheritance can be practised.',
-    open: true, minutes: 170,
+    open: true, minutes: 1260,
     materials: [{ itemId: 'dao_pattern_ore', qty: 1 }, { itemId: 'nine_turn_lotus', qty: 1 }],
     bath: 'saint_body_bath',
     rare: { itemId: 'kings_relic', holder: 'anImmortalKing' },
@@ -163,7 +163,7 @@ export const BODY_REALMS: BodyRealmDef[] = [
   {
     realm: 12, name: 'Dao Body', han: '道体', qiRealm: 17, part: 'whole body',
     effect: 'Every stance is whole in every trial, and the stance you wear gives half again as much.',
-    open: true, minutes: 200,
+    open: true, minutes: 1005,
     materials: [{ itemId: 'dao_pattern_ore', qty: 2 }, { itemId: 'nine_turn_lotus', qty: 1 }, { itemId: 'immortal_bodhi_wood', qty: 1 }],
     bath: 'dao_body_bath',
     rare: { itemId: 'ancestor_heart', holder: 'aDaoAncestor' },

@@ -19,7 +19,7 @@ wrong even if it works.
 | `npx tsc -b --noEmit` | typecheck. Plain `tsc --noEmit` checks nothing (solution file) |
 | `npm run deploy` then `npm run headers` | ship the web build to Cloudflare Pages, then prove the security headers arrived |
 | `npm run itch-check` | build, zip and test the itch build. Writes `ascendant-dao-itch.zip` |
-| `npm run balance` / `npm run pacing` | progression reports into `docs/` |
+| `npm run balance` / `npm run pacing` / `npm run bodyroad` | progression reports into `docs/` (`bodyroad`: each body realm's time against its qi realm) |
 | `npm run prompts` | write the art still to make: `art/MONSTER-PROMPTS.txt`, `art/TECHNIQUE-PROMPTS.txt`, and everything else in `art/OTHER-ART-PROMPTS.txt` |
 | `npm run art` | ship the masters in `art/` (images to WebP, `art/models/*.glb` into `src/assets/models`) |
 

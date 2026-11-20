@@ -8240,6 +8240,11 @@ Data in `data/bodyRoad.ts`, the engine in `engine/systems/bodyRoad.ts`, the page
   systems/physique.ts), three stages to a realm, each about `minutes` of sessions at its qi realm.
   Each session spends the realm's bulk materials, moving to higher-tier ingredients each realm rather
   than more of them. A reserve the player keeps is never spent (`bodyRoad.keep`).
+  Measured by `npm run bodyroad` (docs/BODY_ROAD_REPORT.md): from Blood Refining on, `minutes` is set
+  so a realm (tempering, gathering its supplies and baths, and the injuries of failed trials) takes
+  about 7% of its qi realm's time for a Human Root, the share the Soul Road aims at; the report fails
+  outside 6-8%. The first four are left heavier (172%, 104%, 30%, 10%), as the first steps of a road.
+  The owner's choice, 2026-11-20; before it the late realms took 1-3%.
 - **Baths.** From Flesh Tempering on, every stage needs a medicinal bath, brewed at alchemy
   (`BATH_RECIPES`). It lasts the whole stage; the third stage's lasts through the trial and any
   failures, until the realm is won.

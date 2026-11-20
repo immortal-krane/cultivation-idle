@@ -1,6 +1,72 @@
 [
   {
     "date": "2026-11-19",
+    "title": "The Body Road",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "The Body Road (Physique page)",
+        "items": [
+          "A second road beside your qi realms: twelve body realms, from Skin Tempering to the Dao Body, each tied to a qi realm. It opens at Qi Refining.",
+          "Each realm is tempered in three stages. Sessions spend materials, and from Flesh Tempering on every stage needs a medicinal bath brewed at alchemy.",
+          "Each realm's trial needs one rare material, won from a king once a life. It is never sold.",
+          "The trial of endurance is played: guard each impact as the bar fills, take pills, or let it run. The percentage shown is a forecast, and good timing beats it.",
+          "A failed trial keeps every stage and leaves an injury that heals in real time.",
+          "Every realm gives something you notice. The first physical blow of a fight is softened, and Body Might adds to your Attack (double on the fist path). Golden Body pierces armour, and the Indestructible Body stands once a fight on its last breath.",
+          "The panel shows when you are resting, what the rest of a stage needs, and where to brew the next bath.",
+          "Existing bodies start a few realms along the road, by their rank."
+        ]
+      },
+      {
+        "heading": "Stances and inheritances",
+        "items": [
+          "Mountain, River and Swallow open at Sinew Tempering, and each suits a different kind of trial.",
+          "Stances grow with use, and keep their mastery from life to life.",
+          "Kings guard eight inheritances: body arts with a skill of their own in a trial, kept in every life."
+        ]
+      },
+      {
+        "heading": "Bloodlines (new tab)",
+        "items": [
+          "Six bloodlines: Iron-Shell Tortoise, Thunder Roc, Willowmere Reed, Red Dust Physician, Frost Soul Serpent and Blood Jiao.",
+          "Choose one at Blood Refining for its trait, then awaken it for the rest.",
+          "Your children can carry its trait, and a life born into your clan has it from birth."
+        ]
+      },
+      {
+        "heading": "Seated cultivators",
+        "items": [
+          "Cultivation, Meridians, the Body Road and Soul pages show a new seated painting of your cultivator, larger, with qi routes, tempered body and soul drawn on it."
+        ]
+      },
+      {
+        "heading": "The world map and markets",
+        "items": [
+          "Each land's card says whether its king is slain and whether a wanderer is out today.",
+          "A new setting puts a tick on items you have already had, in markets, the restaurant, the auction and merchants."
+        ]
+      },
+      {
+        "heading": "A smoother start",
+        "items": [
+          "A shorter opening: the creation screen's tour is gone, and the fortune sticks show only on Overview and Cultivation.",
+          "Big numbers in the Chronicle and the away report read as 270.0B, not thirty digits.",
+          "Coming back after time away loads about a third faster."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "An unknown trial or pace can no longer leave a fight going below zero vitality.",
+          "Tempering no longer eats food for a session that cannot run.",
+          "A fused body's card still lists the other fusions for a later life."
+        ]
+      }
+    ],
+    "next": "the Soul Road."
+  },
+  {
+    "date": "2026-11-19",
     "title": "Practice against a boss, and the auction watchlist",
     "intro": "",
     "sections": [
@@ -940,73 +1006,5 @@
       }
     ],
     "next": "numbers you can trust, fixes for lifespan vows, saving, world bosses and more."
-  },
-  {
-    "date": "2026-11-12",
-    "title": "The Technique Overhaul",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Techniques",
-        "items": [
-          "Every art now shows the realm it opens at, and its hint says truly where it is learned.",
-          "Grades follow the whole road in fifteen bands, from Mortal to Eternal. Nothing past Dao Ancestor is stuck at Chaos any more.",
-          "Past Dao Ancestor, a newer art always beats an older one. Slower arts hit harder for their wait.",
-          "Each path's signature arts now use what the path builds: sword intent, blood qi, venom, the element chain, array flags and the rest.",
-          "Stances grow stronger with mastery, as strikes already did.",
-          "Names with a doubled word (\"Sword Sword\") are gone."
-        ]
-      },
-      {
-        "heading": "Families and mastery",
-        "items": [
-          "Every art belongs to a family: its path and its role, such as strikes, finishers or stances.",
-          "A newer art in a family starts with half the mastery of the best one before it, so moving up no longer means starting from nothing."
-        ]
-      },
-      {
-        "heading": "New arts and methods",
-        "items": [
-          "121 new named arts, one per path for Golden Immortal, Immortal Venerate and every band past Dao Ancestor.",
-          "The new fist and soul arts are also new body and soul methods.",
-          "Eight new cultivation scriptures, one for each band past Dao Ancestor."
-        ]
-      },
-      {
-        "heading": "Techniques page",
-        "items": [
-          "Browse every art by realm, and filter by path, role, and what you have: learned, on a belt, open to you now, or at your next realm."
-        ]
-      },
-      {
-        "heading": "Breakthroughs and companions",
-        "items": [
-          "Before a breakthrough, the panel names the heart demons you'll meet on entering the realm.",
-          "Seeing your Dao companion through a breakthrough now really moves them up.",
-          "With every natal bond full, a new piece replaces the one in its own slot.",
-          "Treasure ranks give more the higher they stand."
-        ]
-      },
-      {
-        "heading": "Storage and crafting",
-        "items": [
-          "The Storage Ring has Glyphs and Seals & Tallies tabs, and glyphs can be sold at auction.",
-          "Tools and other crafts without grades show their ruin chance.",
-          "Drops show how many you already hold."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "Loading no longer sticks at 0% after time away.",
-          "Switching manuals while a level is stabilizing no longer loses qi.",
-          "A higher-level attack talisman always does more damage than a lower one.",
-          "The Dao of Body Refinement at Unity now also spares you the injury from a failed body trial.",
-          "If one part of a save breaks, the rest of the game keeps running, and the Chronicle says what broke.",
-          "The rebirth screen now says your own sect does not follow you to a new life."
-        ]
-      }
-    ],
-    "next": "bosses with habits you prepare for, and the Dao trials."
   }
 ]

@@ -16,6 +16,7 @@
     "prompts": "vitest run scripts/art-prompts.test.ts scripts/design-prompts.test.ts --mode prompts && node scripts/join-prompts.mjs",
     "pacing": "vitest run scripts/pacing-report.test.ts --mode pacing",
     "fairness": "vitest run scripts/fairness-report.test.ts --mode fairness",
+    "bodyroad": "vitest run scripts/body-road-report.test.ts --mode bodyroad",
     "rebirth": "vitest run scripts/rebirth-report.test.ts --mode rebirth",
     "wiki": "vitest run scripts/wiki.test.ts --mode wiki",
     "icons": "node scripts/generate-icons.mjs",
