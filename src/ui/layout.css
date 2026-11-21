@@ -2744,7 +2744,7 @@ textarea.bio {
 .queue-row.drop-over { border-color: var(--gold-line); }
 /* The queue from anywhere: a button on the top bar opens it over the page. */
 .queue-drawer {
-  position: fixed; z-index: 60; right: 12px; top: 64px; width: min(480px, calc(100vw - 24px));
+  position: fixed; z-index: 60; right: 12px; left: auto; top: 64px; margin: 0; color: var(--text); width: min(480px, calc(100vw - 24px));
   max-height: calc(100dvh - 80px); overflow: auto; background: var(--panel);
   border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
 }

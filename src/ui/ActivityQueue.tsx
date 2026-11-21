@@ -38,14 +38,16 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
   // Jobs ticked for taking out together, by their row's id so a reorder keeps the ticks.
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const pickedIdx = q.map((job, i) => (picked.has(jobId(job)) ? i : -1)).filter((i) => i >= 0);
-  const toggle = (job: QueueJob) =>
+  const toggle = (job: QueueJob) => {
+    // The row's id is fixed before the update: naming a job is not the updater's business.
+    const id = jobId(job);
     setPicked((p) => {
       const n = new Set(p);
-      const id = jobId(job);
       if (n.has(id)) n.delete(id);
       else n.add(id);
       return n;
     });
+  };
   // Drag and drop on a pointer; the arrows do the same for a keyboard or a touch screen.
   const [dragFrom, setDragFrom] = useState<number | null>(null);
   const known = estimates.reduce((sum, e) => sum + (e.sec ?? 0), 0);
@@ -274,7 +276,10 @@ function TimedAdder() {
             step={0.5}
             max={TIMED_JOB_MAX_HOURS}
             value={hours}
-            onChange={(e) => setHours(Number(e.target.value))}
+            onChange={(e) => {
+              const h = Number.parseFloat(e.target.value);
+              setHours(Number.isFinite(h) ? h : 0);
+            }}
             style={{ width: '5em' }}
           />
           <span className="muted">hours</span>
@@ -301,7 +306,7 @@ export function QueueButton() {
   const game = useGame();
   const s = game.state;
   const [open, setOpen] = useState(false);
-  const panel = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDialogElement>(null);
   useDialogFocus(panel, () => setOpen(false), open);
   const n = s.activityQueue.length;
   const running = queueRunning(s);
@@ -318,14 +323,15 @@ export function QueueButton() {
         📜 {n}
       </button>
       {open && (
-        <div className="queue-drawer" role="dialog" aria-label="The queue" ref={panel}>
+        // A native dialog, shown without a backdrop so the page stays usable beside it.
+        <dialog open className="queue-drawer" aria-label="The queue" ref={panel}>
           <div className="row" style={{ justifyContent: 'flex-end', marginBottom: 4 }}>
             <button type="button" className="small" aria-label="Close the queue" onClick={() => setOpen(false)}>
               ✕
             </button>
           </div>
           <ActivityQueue startOpen />
-        </div>
+        </dialog>
       )}
     </>
   );

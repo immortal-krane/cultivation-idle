@@ -81,7 +81,7 @@ function PieceWork({ itemId, onSaid }: { itemId: string; onSaid: (m: string) => 
                 <strong>{o.name}</strong>
                 {o.kind === 'family'
                   ? `: +${o.values[0]} to +${o.values[1]}${o.what} (bands ${BAND_NAMES[o.bands[0]]}-${BAND_NAMES[o.bands[1]]})`
-                  : `: ${GEAR_TRAITS.find((t) => t.id === o.id)!.piece[def.equip!.slot]!.map((m) => describeModifier(m.key, m.value)).join(', ')} and its set`}
+                  : `: ${(GEAR_TRAITS.find((t) => t.id === o.id)?.piece[def.equip!.slot] ?? []).map((m) => describeModifier(m.key, m.value)).join(', ')} and its set`}
               </span>
               <span className="faint text-xs">
                 {o.qty} {ITEMS[o.material]?.name} (you hold {o.held})
