@@ -801,7 +801,7 @@ export const DEVOURS_PER_RANK = 3;
 /** A devoured treasure of the same element is worth this much more. */
 export const SAME_ELEMENT_DEVOUR_BONUS = 2;
 
-/** Each treasure eaten raises potency by this fraction of the base. */
+/** Each full meal eaten raises potency by this fraction of the base; a lesser one by its share (systems/treasures.ts). */
 export const DEVOUR_POTENCY_STEP = 0.06;
 
 /**

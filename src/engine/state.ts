@@ -1239,7 +1239,11 @@ export interface TreasureInstance {
   subdued: boolean;
   /** Devour progress toward the next place on the Ranking. */
   devourPoints: number;
-  /** How many treasures this one has eaten, for flavour and achievements. */
+  /**
+   * How much this one has eaten, in full meals: each treasure devoured counts by its worth, at most
+   * one (a scrap worth 0.1 counts 0.1). Its potency grows with it (systems/treasures.ts). Saves
+   * from before 2026-11-20 counted every treasure as one, and keep what that gave them.
+   */
   devoured: number;
   foundAt: number;
   /** The in-game day it was last tempered with materials (systems/treasures.ts, temperTreasure), or -1. */

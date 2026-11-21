@@ -52,7 +52,11 @@ export function attunedTreasures(state: GameState): TreasureInstance[] {
     .filter((t): t is TreasureInstance => !!t && t.subdued);
 }
 
-/** Potency grows with every devour, so a low treasure fed well outgrows a high one left alone. */
+/**
+ * Potency grows with what a treasure has devoured, so a low treasure fed well outgrows a high one
+ * left alone. It grows by the worth of each meal (devour), never by the count of them: fed scraps
+ * worth a tenth each, it grows a tenth as much a scrap (Laughterer, 2026-11-18).
+ */
 export function effectivePotency(inst: TreasureInstance): number {
   const def = treasureDef(inst);
   return def.potency * (1 + inst.devoured * DEVOUR_POTENCY_STEP);
@@ -372,7 +376,9 @@ export function devour(ctx: GameContext, eaterUid: number, foodUid: number): Dev
   const worth = devourWorth(eaterDef, foodDef);
   // Fractions, so a lesser treasure still counts for something. Rounded so they never drift.
   eater.devourPoints = Math.round((eater.devourPoints + worth) * 100) / 100;
-  eater.devoured++;
+  // Its potency grows by what the meal was worth, a full meal at most (effectivePotency): thirty
+  // scraps worth a tenth each grew it thirty times, while moving it one place (Laughterer).
+  eater.devoured = Math.round((eater.devoured + Math.min(1, worth)) * 100) / 100;
 
   // The devoured treasure is gone, and must leave any slot it occupied. If it was attuned and the
   // one that ate it was not, the eater takes the slot: with two of a kind, feeding the attuned copy

@@ -14,6 +14,7 @@ import {
   lowestEdibleRank,
   DEVOUR_ONLY_TOP,
   WEAK_DEVOUR_WORTH,
+  DEVOUR_POTENCY_STEP,
   type TreasureDef,
 } from '../../data/treasures';
 import { ITEMS } from '../../data/items';
@@ -467,8 +468,8 @@ function TreasureCard({
         <span>{fmt(effectivePotency(inst))}</span>
         {inst.devoured > 0 && (
           <>
-            <span>Devoured</span>
-            <span>{inst.devoured}</span>
+            <span>Grown by feeding</span>
+            <span>+{Math.round(inst.devoured * DEVOUR_POTENCY_STEP * 100)}% potency</span>
           </>
         )}
         {inst.subdued && !def.artificial && def.rank > 1 && (
