@@ -30,6 +30,7 @@ export function FxLayer() {
   const [toasts, setToasts] = useState<Toast[]>([]);
   // When each toast goes, by its id: a merged one's time starts again with each that joins it.
   const expiry = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const shown = useRef<Toast[]>([]);
   const [breakthrough, setBreakthrough] = useState<(FxEvent & { type: 'breakthrough'; id: number }) | null>(null);
   const [flash, setFlash] = useState<{ id: number; tone: 'white' | 'crimson' } | null>(null);
   // One burst on screen at a time. Two blooming over each other read as neither.
@@ -48,18 +49,23 @@ export function FxLayer() {
         const id = ++seq;
         if (e.type === 'toast') {
           const max = window.matchMedia?.('(max-width: 760px)').matches ? MAX_TOASTS_NARROW : MAX_TOASTS;
-          setToasts((list) => {
-            const { list: next, merged } = mergeToast(list, { id, icon: e.icon, title: e.title, text: e.text, tone: e.tone }, max);
-            // A merged toast keeps its place on screen until the newest of its kind has had its time.
-            const keep = merged ?? id;
-            const timers = expiry.current;
-            clearTimeout(timers.get(keep));
-            timers.set(keep, setTimeout(() => {
+          // Merged against the toasts showing now (kept in a ref beside the state), and the timer set
+          // here, outside the state's updater, which React may run twice.
+          const { list: next, merged } = mergeToast(shown.current, { id, icon: e.icon, title: e.title, text: e.text, tone: e.tone }, max);
+          shown.current = next;
+          setToasts(next);
+          // A merged toast keeps its place on screen until the newest of its kind has had its time.
+          const keep = merged ?? id;
+          const timers = expiry.current;
+          clearTimeout(timers.get(keep));
+          timers.set(
+            keep,
+            setTimeout(() => {
               timers.delete(keep);
-              setToasts((l) => l.filter((t) => t.id !== keep));
-            }, TOAST_MS));
-            return next;
-          });
+              shown.current = shown.current.filter((t) => t.id !== keep);
+              setToasts(shown.current);
+            }, TOAST_MS),
+          );
         } else if (e.type === 'burst') {
           setBursts((q) => (q.length > MAX_BURST_QUEUE ? q : [...q, { id, icon: e.icon, title: e.title, subtitle: e.subtitle, tone: e.tone }]));
         } else if (e.type === 'breakthrough') {
