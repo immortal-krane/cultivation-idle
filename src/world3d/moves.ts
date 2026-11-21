@@ -1,3 +1,5 @@
+import type { FormId } from './swordForms';
+
 /**
  * What the figure does with its body in a fight (Roadmap: combat moves): a strike, a heavy blow,
  * an art cast, a roll out of the way, a flinch when something lands. Pure: the walker keeps the move
@@ -21,6 +23,8 @@ export interface Move {
   seq: number;
   /** For a strike, its place in the combo (0, 1, 2). */
   combo: number;
+  /** For an art with a form of its own (swordForms.ts): which. */
+  form?: FormId;
 }
 
 /** How long each move takes to play. A strike fits between two blows (STRIKE_SEC, data/hunt.ts). */
@@ -40,7 +44,8 @@ export const DODGE_COOLDOWN = 1.1;
  */
 export interface FxEvent {
   id: number;
-  kind: 'arc' | 'heavy' | 'cast' | 'spark' | 'dust';
+  /** The sword arts' forms add a thrust's streak, a thrown crescent, petals and a ring of water (swordForms.ts). */
+  kind: 'arc' | 'heavy' | 'cast' | 'spark' | 'dust' | 'streak' | 'crescent' | 'petal' | 'ripple';
   x: number;
   y: number;
   z: number;
@@ -52,7 +57,7 @@ export interface FxEvent {
 }
 
 /** How long each effect lasts, in seconds. */
-export const FX_SEC: Record<FxEvent['kind'], number> = { arc: 0.28, heavy: 0.55, cast: 0.7, spark: 0.3, dust: 0.45 };
+export const FX_SEC: Record<FxEvent['kind'], number> = { arc: 0.28, heavy: 0.55, cast: 0.7, spark: 0.3, dust: 0.45, streak: 0.35, crescent: 0.55, petal: 0.45, ripple: 0.9 };
 
 /** Which moves a flinch does not interrupt: you do not flinch out of a roll or a heavy blow. */
 export function flinchable(m: Move | null): boolean {

@@ -74,6 +74,25 @@ export interface DeviceSettings {
   pinnedWorlds: string[];
   /** Items to watch for at auction, by id: the Overview says when one is on a board (a review, 2026-11-18). */
   auctionWatch: string[];
+  /** The walk's Draw/Sheathe key, as a KeyboardEvent code (world3d/sword.ts): the first key the walk lets you change. */
+  swordKey: string;
+}
+
+/** The walk's own keys, which the Draw/Sheathe key may not take (world3d/WalkMode.tsx). */
+export const WALK_KEYS_TAKEN = [
+  'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'Space',
+  'KeyQ', 'KeyE', 'KeyF', 'Enter', 'KeyJ', 'KeyK', 'KeyL', 'KeyR', 'KeyM', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Escape', 'Tab',
+];
+
+/** Whether a key may be the Draw/Sheathe key: a letter, a digit or a function key the walk does not use. */
+export function freeSwordKey(code: string): boolean {
+  return /^(Key[A-Z]|Digit[0-9]|F([1-9]|1[0-2])|Backquote|Minus|Equal|BracketLeft|BracketRight|Semicolon|Quote|Comma|Period|Slash|Backslash)$/.test(code) && !WALK_KEYS_TAKEN.includes(code);
+}
+
+/** How a key is written for a player: X, 5, F2, `. */
+export function keyName(code: string): string {
+  const named: Record<string, string> = { Backquote: '`', Minus: '-', Equal: '=', BracketLeft: '[', BracketRight: ']', Semicolon: ';', Quote: "'", Comma: ',', Period: '.', Slash: '/', Backslash: '\\' };
+  return named[code] ?? code.replace(/^Key|^Digit/, '');
 }
 
 export type DuelPlayback = 'watch' | 'fast' | 'instant';
@@ -150,6 +169,7 @@ const DEFAULTS: DeviceSettings = {
   galaxyList: false,
   pinnedWorlds: [],
   auctionWatch: [],
+  swordKey: 'KeyX',
 };
 
 /**
@@ -183,6 +203,7 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   if (!Array.isArray(merged.pinnedWorlds) || merged.pinnedWorlds.some((x) => typeof x !== 'string')) merged.pinnedWorlds = [];
   if (!Array.isArray(merged.auctionWatch) || merged.auctionWatch.some((x) => typeof x !== 'string')) merged.auctionWatch = [];
   if (!Array.isArray(merged.navFolded) || merged.navFolded.some((x) => typeof x !== 'string')) merged.navFolded = [];
+  if (typeof merged.swordKey !== 'string' || !freeSwordKey(merged.swordKey)) merged.swordKey = DEFAULTS.swordKey;
   if (!merged.sounds || typeof merged.sounds !== 'object') merged.sounds = {};
   // A sound this version does not have plays its kind's own instead.
   else merged.sounds = Object.fromEntries(Object.entries(merged.sounds).filter(([, v]) => CUE_SOUNDS.includes(v as CueSound)));

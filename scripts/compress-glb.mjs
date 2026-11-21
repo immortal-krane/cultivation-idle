@@ -76,6 +76,9 @@ function addFarCopies(doc) {
   for (const node of root.listNodes()) {
     const mesh = node.getMesh();
     if (!mesh || mesh.getName().endsWith('_far')) continue;
+    // Something the figure carries (the sword and its scabbard, world3d/sword.ts) is small, and the
+    // game shows or hides it by name: one copy, never two.
+    if (node.getExtras()?.carried) continue;
     // The game pairs the copy with its mesh by name (world3d/gltf.ts, farSwitch): an unnamed node is named first.
     if (!node.getName()) node.setName(mesh.getName() || 'model');
     const far = doc.createMesh(`${mesh.getName() || node.getName()}_far`);

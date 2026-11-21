@@ -75,3 +75,18 @@ describe('device settings', () => {
     expect(DETAIL_OPTIONS.map((o) => o.id)).toEqual(['simple', 'standard', 'full']);
   });
 });
+
+describe('the Draw/Sheathe key', () => {
+  it('is X until changed, and only takes a key the walk does not use', async () => {
+    const { reconcile, freeSwordKey, keyName } = await import('./settings');
+    expect(reconcile(null).swordKey).toBe('KeyX');
+    expect(reconcile({ swordKey: 'KeyG' }).swordKey).toBe('KeyG');
+    // A key the walk already uses, or nonsense, falls back to X.
+    expect(reconcile({ swordKey: 'KeyJ' }).swordKey).toBe('KeyX');
+    expect(reconcile({ swordKey: 'Banana' }).swordKey).toBe('KeyX');
+    expect(freeSwordKey('Digit1')).toBe(false);
+    expect(freeSwordKey('Digit5')).toBe(true);
+    expect(keyName('KeyX')).toBe('X');
+    expect(keyName('Digit7')).toBe('7');
+  });
+});

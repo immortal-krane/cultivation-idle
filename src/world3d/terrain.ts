@@ -80,6 +80,8 @@ export interface Pad {
   r: number;
   h: number;
   falloff?: number;
+  /** A square pad, turned `rot`, `r` from its middle to each side: a raised courtyard (sets.ts). */
+  square?: number;
 }
 
 /** A road: a strip of ground graded evenly from one end's height to the other's. */
@@ -102,6 +104,8 @@ export interface River {
   bank: number;
   /** The height of its bed. */
   bed: number;
+  /** A terrace's channel has water of its own, at this height (channels.ts); a river is filled by the region's water. */
+  surface?: number;
   /** Its bounds, widened by its banks, so most of the land can skip it at once. */
   box: { x0: number; x1: number; z0: number; z1: number };
 }
@@ -113,6 +117,11 @@ export interface Lake {
   r: number;
   bank: number;
   bed: number;
+  /**
+   * A pond up on a terrace has water of its own, at this height, above the region's water line
+   * (site.ts, pondSpots); a lake without it is filled by the region's water.
+   */
+  surface?: number;
 }
 
 /** The land shaped by what stands on it (site.ts): its rivers and lakes, its pads, then its roads over them. */
@@ -157,7 +166,7 @@ export function heightAt(land: LandProfile & Shaped, x: number, z: number): numb
   const wet = wetness(land, x, z);
   if (wet.w > 0 && h > wet.bed) h += (wet.bed - h) * wet.w;
   for (const p of land.pads ?? []) {
-    const d = Math.hypot(x - p.x, z - p.z);
+    const d = p.square === undefined ? Math.hypot(x - p.x, z - p.z) : squareDistance(p.square, x - p.x, z - p.z);
     const w = 1 - smoothstep(p.r, p.r + (p.falloff ?? 10), d);
     if (w > 0) h += (p.h - h) * w;
   }
@@ -174,6 +183,13 @@ export function heightAt(land: LandProfile & Shaped, x: number, z: number): numb
   return h;
 }
 
+/** How far a point is from a square's middle, side-on: its larger distance along the square's own two axes. */
+function squareDistance(rot: number, dx: number, dz: number): number {
+  const c = Math.cos(rot);
+  const s = Math.sin(rot);
+  return Math.max(Math.abs(dx * c - dz * s), Math.abs(dx * s + dz * c));
+}
+
 /** How far along a segment the nearest point is (0..1), and how far away it is. */
 export function alongSegment(x: number, z: number, a: { x: number; z: number }, b: { x: number; z: number }) {
   const dx = b.x - a.x;
@@ -183,6 +199,17 @@ export function alongSegment(x: number, z: number, a: { x: number; z: number }, 
   return { t, d: Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t)) };
 }
 
+/**
+ * The hills alone: smooth, before the foothills are cut into terraces, the clearing is levelled and
+ * the rim raised. A terrace's steps follow its contours, so the channels along them do too (channels.ts).
+ */
+export function hillHeight(land: LandProfile, x: number, z: number): number {
+  const wx = x + (fbm(x * 0.012, z * 0.012, land.seed + 211) - 0.5) * WARP;
+  const wz = z + (fbm(x * 0.012, z * 0.012, land.seed + 223) - 0.5) * WARP;
+  const n = Math.min(1, Math.max(0, (fbm(wx * land.scale, wz * land.scale, land.seed) - 0.3) / 0.45));
+  return land.amp * Math.pow(n, 1.3);
+}
+
 /** The land alone, before anything is built on it. */
 export function baseHeight(land: LandProfile, x: number, z: number): number {
   // Fractal noise bunches between 0.3 and 0.7 (measured over every region), which made shallow,
@@ -190,10 +217,7 @@ export function baseHeight(land: LandProfile, x: number, z: number): number {
   // is broad and the high ground rarer.
   // The noise is sampled through a gentle warp of itself, so ridges bend and valleys wander the way
   // land worn by water does, instead of sitting in the round blobs plain noise makes.
-  const wx = x + (fbm(x * 0.012, z * 0.012, land.seed + 211) - 0.5) * WARP;
-  const wz = z + (fbm(x * 0.012, z * 0.012, land.seed + 223) - 0.5) * WARP;
-  const n = Math.min(1, Math.max(0, (fbm(wx * land.scale, wz * land.scale, land.seed) - 0.3) / 0.45));
-  let h = land.amp * Math.pow(n, 1.3);
+  let h = hillHeight(land, x, z);
   if (land.terrace > 0) {
     const q = h / land.terrace;
     const f = q - Math.floor(q);
@@ -223,6 +247,9 @@ export interface Placed {
   y: number;
   scale: number;
   turn: number;
+  /** Bent by the wind (placement.ts, windBent): how far its top leans, in radians, and which way. */
+  lean?: number;
+  leanTo?: number;
 }
 
 /**

@@ -2,7 +2,7 @@ import { Birds, FloatingIsles, MistBand } from './Vista';
 import { FollowersScene } from './FollowersScene';
 import type { Follower } from './followers';
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Mover } from './controller';
@@ -19,17 +19,23 @@ import { ModelFigure } from './ModelFigure';
 import { modelFor } from './playerModel';
 import { skyAt, tint, type Weather } from './sky';
 import { WaterfallScene } from './WaterfallScene';
-import { Clouds, FarMountains, HorizonGlow, KeepSmooth, ReflectiveWater } from './Scenery';
+import { Clouds, FarMountains, HorizonGlow, KeepSmooth, NotMirrored, ReflectiveWater } from './Scenery';
 import { WeatherScene } from './WeatherScene';
 import { LifeScene } from './LifeScene';
 import type { LifeKind } from './life';
 import { LANDMARK_SIZE } from './wilds';
 import { inTheWay, TREE_BULK, type TreeBulk } from './clearView';
 import { GrassScene } from './GrassScene';
+import { KoiScene } from './KoiScene';
+import { koiOf } from './koi';
 import { grassAt, grassColours, grassFor } from './grass';
 import type { SeasonId } from '../data/types';
 import { bulkOf, groveFor, sortGrove, standTree, TREE_HEIGHT, TREE_TINT, treeModelUrl, type TreeModel } from './trees';
-import { GROUND_HEIGHT, groundModelUrl, STONES, undergrowthFor, type GroundModel } from './undergrowth';
+import { GROUND_HEIGHT, groundModelUrl, growRule, undergrowthFor, type GroundModel } from './undergrowth';
+import { besideTrunks, keepTo, patches, windBent } from './placement';
+import { nextFrame, shadowFrame } from './alternate';
+import { inChannel } from './channels';
+import { walkSkipped } from './skipped';
 import { loadGltf } from './gltf';
 import { toonRamp } from './toon';
 import type { Npc, People } from './people';
@@ -122,6 +128,8 @@ float bayer4(vec2 a) { return bayer2(0.5 * a) * 0.25 + bayer2(a); }`,
 function setInstance(body: THREE.InstancedMesh | null, ink: THREE.InstancedMesh | null, p: ReturnType<typeof scatter>[number], tallness: number, i: number, gone: boolean) {
   const m = new THREE.Matrix4();
   const q = new THREE.Quaternion().setFromAxisAngle(UP, p.turn);
+  // A tree the wind has bent (placement.ts) tips about the level line across the wind's way.
+  if (p.lean) q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(Math.sin(p.leanTo!), 0, -Math.cos(p.leanTo!)), p.lean));
   const s = gone ? 0 : p.scale;
   m.compose(new THREE.Vector3(p.x, p.y - 0.15, p.z), q, new THREE.Vector3(s, s * tallness, s));
   body?.setMatrixAt(i, m);
@@ -143,7 +151,7 @@ function setInstance(body: THREE.InstancedMesh | null, ink: THREE.InstancedMesh 
  */
 const FADING_MAX = 24;
 
-function Scattered({ geometry, map = null, cutOut = false, tint, placed, ramp, outline, tallness = 1, clearFor, bulk, still = false }: {
+function Scattered({ geometry, map = null, cutOut = false, tint, placed, ramp, outline, tallness = 1, clearFor, bulk, still = false, cull = false }: {
   geometry: THREE.BufferGeometry;
   /** A model's paint (trees.ts), in place of the shapes' colour per corner; its leaves seen from both sides. */
   map?: THREE.Texture | null;
@@ -158,6 +166,8 @@ function Scattered({ geometry, map = null, cutOut = false, tint, placed, ramp, o
   clearFor?: Walker;
   bulk?: TreeBulk | null;
   still?: boolean;
+  /** One patch of a region (placement.ts, patches): skipped by the renderer when out of view. */
+  cull?: boolean;
 }) {
   const body = useRef<THREE.InstancedMesh>(null);
   const ink = useRef<THREE.InstancedMesh>(null);
@@ -188,6 +198,11 @@ function Scattered({ geometry, map = null, cutOut = false, tint, placed, ramp, o
     placed.forEach((p, i) => setInstance(body.current, ink.current, p, tallness, i, false));
     if (body.current) body.current.instanceMatrix.needsUpdate = true;
     if (ink.current) ink.current.instanceMatrix.needsUpdate = true;
+    // Its bounds, from where its trees stand, so the renderer can tell when it is out of view.
+    if (cull) {
+      body.current?.computeBoundingSphere();
+      ink.current?.computeBoundingSphere();
+    }
     amount.current = new Float32Array(placed.length);
     slotOf.current = new Int16Array(placed.length).fill(-1);
     free.current = Array.from({ length: FADING_MAX }, (_, i) => i);
@@ -211,7 +226,7 @@ function Scattered({ geometry, map = null, cutOut = false, tint, placed, ramp, o
     return () => {
       delete forests[forestKey];
     };
-  }, [placed, tallness, seeThrough, fading, forestKey]);
+  }, [placed, tallness, seeThrough, fading, forestKey, cull]);
 
   useFrame(({ camera }, dt) => {
     const attr = hideAttr.current;
@@ -251,19 +266,35 @@ function Scattered({ geometry, map = null, cutOut = false, tint, placed, ramp, o
     }
     if (!changed) return;
     attr.needsUpdate = true;
+    // The fading copy is drawn only while something is fading in it: most of the time nothing is.
+    const fadingNow = free.current.length < FADING_MAX;
+    if (fadeBody.current) fadeBody.current.visible = fadingNow;
+    if (fadeInk.current) fadeInk.current.visible = fadingNow;
     for (const mesh of [body.current, ink.current, fadeBody.current, fadeInk.current]) if (mesh) mesh.instanceMatrix.needsUpdate = true;
   });
 
   return (
     <>
-      <instancedMesh ref={body} args={[geometry, material, placed.length]} frustumCulled={false} />
-      {outline && <instancedMesh ref={ink} args={[geometry, INK, placed.length]} frustumCulled={false} />}
+      <instancedMesh ref={body} args={[geometry, material, placed.length]} frustumCulled={cull} />
+      {outline && <instancedMesh ref={ink} args={[geometry, INK, placed.length]} frustumCulled={cull} />}
       {fading && (
         <>
-          <instancedMesh ref={fadeBody} args={[fading.geometry, fading.body, FADING_MAX]} frustumCulled={false} />
-          {outline && <instancedMesh ref={fadeInk} args={[fading.geometry, fading.ink, FADING_MAX]} frustumCulled={false} />}
+          <instancedMesh ref={fadeBody} args={[fading.geometry, fading.body, FADING_MAX]} frustumCulled={false} visible={false} />
+          {outline && <instancedMesh ref={fadeInk} args={[fading.geometry, fading.ink, FADING_MAX]} frustumCulled={false} visible={false} />}
         </>
       )}
+    </>
+  );
+}
+
+/** A Scattered split into patches of the world (placement.ts, patches), each skipped when out of view. */
+function Patches(props: Parameters<typeof Scattered>[0]) {
+  const split = useMemo(() => patches(props.placed), [props.placed]);
+  return (
+    <>
+      {split.map((list, i) => (
+        <Scattered key={i} {...props} placed={list} cull />
+      ))}
     </>
   );
 }
@@ -352,7 +383,7 @@ function Forest({ land, regionId, placed, ramp, walker, still, light }: {
   const sorted = useMemo(() => sortGrove(grove, placed), [grove, placed]);
   const ready = !light && models?.region === regionId ? models.loaded : null;
   if (!ready) {
-    return shapes && <Scattered geometry={shapes} placed={placed} ramp={ramp} outline clearFor={walker} bulk={TREE_BULK[land.trees.kind]} still={still} />;
+    return shapes && <Patches geometry={shapes} placed={placed} ramp={ramp} outline clearFor={walker} bulk={TREE_BULK[land.trees.kind]} still={still} />;
   }
   return (
     <>
@@ -361,7 +392,7 @@ function Forest({ land, regionId, placed, ramp, walker, still, light }: {
         // No hull of ink: a model's leaves are thin, and the ink pass outlines the forest. Each part
         // stands on the same trees, so its bark and its leaves dissolve together.
         return t.parts.map((part, i) => (
-          <Scattered key={`${model}-${i}`} geometry={part.geometry} map={part.map} cutOut={part.cut} tint={TREE_TINT[model]} placed={list} ramp={ramp} outline={false} clearFor={walker} bulk={t.bulk} still={still} />
+          <Patches key={`${model}-${i}`} geometry={part.geometry} map={part.map} cutOut={part.cut} tint={TREE_TINT[model]} placed={list} ramp={ramp} outline={false} clearFor={walker} bulk={t.bulk} still={still} />
         ));
       })}
     </>
@@ -375,12 +406,14 @@ const groundLoading = new Map<GroundModel, Promise<ModelPart[]>>();
  * What grows and lies under the trees (undergrowth.ts): the region's bushes, ferns, flowers,
  * mushrooms and stones, once all of them have arrived. Not in the lighter drawing.
  */
-function Undergrowth({ land, regionId, ramp, clear, many }: {
+function Undergrowth({ land, regionId, ramp, clear, many, trees }: {
   land: LandProfile & Shaped;
   regionId: string;
   ramp: THREE.Texture;
   clear: (p: { x: number; z: number }) => boolean;
   many: number;
+  /** The region's trees, for what grows in their shade or on their trunks (placement.ts). */
+  trees: ReturnType<typeof scatter>;
 }) {
   const mix = useMemo(() => undergrowthFor(regionId), [regionId]);
   const [loaded, setLoaded] = useState<{ region: string; parts: Map<GroundModel, ModelPart[]> } | null>(null);
@@ -405,17 +438,27 @@ function Undergrowth({ land, regionId, ramp, clear, many }: {
       live = false;
     };
   }, [mix, regionId]);
-  // Each kind on its own scatter, so a bush and a fern never land on the same spot.
+  // Each kind on its own scatter, so a bush and a fern never land on the same spot, then kept to
+  // where that kind grows (undergrowth.ts, GROW): more are tried than wanted, and the first that
+  // keep the rule stand.
   const placed = useMemo(
-    () => mix.map(([model, count], i) => scatter(land, Math.round(count * many), 300 + i * 7, { maxSlope: STONES.has(model) ? 1.6 : 0.7 }).filter(clear)),
-    [mix, land, clear, many],
+    () =>
+      mix.map(([model, count], i) => {
+        const want = Math.round(count * many);
+        const rule = growRule(regionId, model);
+        const ctx = { land, trunks: trees };
+        if (rule.onTrunk) return besideTrunks(trees, want, 300 + i * 7, 0.45, ctx, rule, 1.4).filter(clear);
+        const tried = scatter(land, want * 4, 300 + i * 7, { maxSlope: 1.6, inWater: (rule.aboveWater?.[0] ?? 0) < 0.2 });
+        return keepTo(rule, ctx, tried).filter(clear).slice(0, want);
+      }),
+    [mix, land, clear, many, trees, regionId],
   );
   if (loaded?.region !== regionId) return null;
   return (
     <>
       {mix.flatMap(([model], i) =>
         loaded.parts.get(model)!.map((part, k) => (
-          <Scattered key={`${model}-${k}`} geometry={part.geometry} map={part.map} cutOut={part.cut} placed={placed[i]} ramp={ramp} outline={false} />
+          <Patches key={`${model}-${k}`} geometry={part.geometry} map={part.map} cutOut={part.cut} placed={placed[i]} ramp={ramp} outline={false} />
         )),
       )}
     </>
@@ -464,6 +507,79 @@ function Land({ land, ramp }: { land: LandProfile & Shaped; ramp: THREE.Texture 
       <meshToonMaterial vertexColors gradientMap={ramp} />
     </mesh>
   );
+}
+
+/**
+ * The water of the ponds up on the terraces (site.ts, pondSpots), each at its own height: a disc a
+ * little inside where its banks meet it, in the region's water colour.
+ */
+function PondWater({ land, ramp }: { land: LandProfile & Shaped; ramp: THREE.Texture }) {
+  const ponds = useMemo(() => (land.lakes ?? []).filter((l) => l.surface !== undefined), [land]);
+  // A rim of stones round each, as a garden pond is kept: one shape for them all, drawn many times.
+  const rim = useMemo(() => {
+    const out: ReturnType<typeof scatter> = [];
+    ponds.forEach((l, k) => {
+      const reach = l.r + l.bank * 0.42;
+      const n = Math.round(reach * 3.2);
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + k;
+        const x = l.x + Math.cos(a) * reach;
+        const z = l.z + Math.sin(a) * reach;
+        out.push({ x, z, y: l.surface! - 0.05, scale: 0.32 + ((i * 7 + k) % 5) * 0.06, turn: a * 3.1 });
+      }
+    });
+    return out;
+  }, [ponds]);
+  const stone = useMemo(() => {
+    const g = colourGeometry(new THREE.DodecahedronGeometry(0.9, 0), land.rocks.colour);
+    g.computeVertexNormals();
+    return g;
+  }, [land]);
+  // The terraces' channels (channels.ts): a ribbon of water along each, at its own height.
+  const channels = useMemo(() => (land.rivers ?? []).filter((r) => r.surface !== undefined).map((r) => ribbon(r.pts, r.hw + r.bank * 0.35, r.surface!)), [land]);
+  useEffect(() => () => channels.forEach((g) => g.dispose()), [channels]);
+  if (!ponds.length && !channels.length) return null;
+  return (
+    <>
+      {channels.map((g, i) => (
+        <mesh key={`c${i}`} geometry={g}>
+          <meshToonMaterial color={land.colours.water} gradientMap={ramp} />
+        </mesh>
+      ))}
+      {ponds.map((l, i) => (
+        <mesh key={i} position={[l.x, l.surface!, l.z]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[l.r + l.bank * 0.42, 40]} />
+          <meshToonMaterial color={land.colours.water} gradientMap={ramp} />
+        </mesh>
+      ))}
+      <Scattered geometry={stone} placed={rim} ramp={ramp} outline tallness={0.6} />
+    </>
+  );
+}
+
+/** A flat strip `half` wide either side of a line of points, at height `y`, its ends rounded off. */
+function ribbon(pts: { x: number; z: number }[], half: number, y: number): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const idx: number[] = [];
+  pts.forEach((p, i) => {
+    const a = pts[Math.max(0, i - 1)];
+    const b = pts[Math.min(pts.length - 1, i + 1)];
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const l = Math.hypot(dx, dz) || 1;
+    // Narrowing to a point at each end, as the channel's own banks close round it.
+    const w = i === 0 || i === pts.length - 1 ? half * 0.35 : half;
+    pos.push(p.x - (dz / l) * w, y, p.z + (dx / l) * w, p.x + (dz / l) * w, y, p.z - (dx / l) * w);
+    if (i) {
+      const k = i * 2;
+      idx.push(k - 2, k, k - 1, k - 1, k, k + 1);
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }
 
 function Water({ land }: { land: LandProfile }) {
@@ -723,14 +839,14 @@ function Cultivator({ walker, gender, still, ramp }: { walker: Walker; gender: '
  * You: the 3D model, if one has been made (M19.7), and the stand-in figure until then. The model is
  * a few megabytes, so the stand-in also walks while it downloads, rather than nobody at all.
  */
-export function PlayerFigure({ walker, gender, still, ramp }: { walker: Walker; gender: 'male' | 'female'; still: boolean; ramp: THREE.Texture }) {
+export function PlayerFigure({ walker, gender, still, ramp, sword = true }: { walker: Walker; gender: 'male' | 'female'; still: boolean; ramp: THREE.Texture; sword?: boolean }) {
   const url = modelFor(gender);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
   const model = url && !failed;
   return (
     <>
-      {model && <ModelFigure url={url} walker={walker} ramp={ramp} still={still} onReady={() => setReady(true)} onFail={() => setFailed(true)} />}
+      {model && <ModelFigure url={url} walker={walker} ramp={ramp} still={still} sword={sword} onReady={() => setReady(true)} onFail={() => setFailed(true)} />}
       {!(model && ready) && <Cultivator walker={walker} gender={gender} still={still} ramp={ramp} />}
     </>
   );
@@ -738,10 +854,24 @@ export function PlayerFigure({ walker, gender, still, ramp }: { walker: Walker; 
 
 /** Moves the figure on each frame, and eases the camera to where the walker says it should be. */
 function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onMove?: (m: Mover) => void }) {
-  const { camera } = useThree();
+  const { camera, gl, scene } = useThree();
+  // For the frame-time test (e2e-frametime): the renderer and the scene, to switch parts off.
+  useEffect(() => {
+    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __three: { gl, scene } });
+  }, [gl, scene]);
   const look = useRef(new THREE.Vector3());
   const first = useRef(true);
+  // The shadows are drawn every other frame, turn about with the water's mirror (alternate.ts).
+  useEffect(() => {
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    return () => {
+      gl.shadowMap.autoUpdate = true;
+    };
+  }, [gl]);
   useFrame((_, raw) => {
+    nextFrame();
+    if (shadowFrame() || walkSkipped('shadow turns')) gl.shadowMap.needsUpdate = true;
     const c = walker.tick(raw);
     const k = first.current || still ? 1 : Math.min(1, raw * 8);
     first.current = false;
@@ -753,12 +883,14 @@ function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onM
   return null;
 }
 
-export function WalkScene({ walker, people, followers = [], gender, still, ready, found, hunt, worldSec, weather, light, glow = true, life = [], water, mist = 0, season = 'summer', onMove, onNear, onSharpness, onLighter }: {
+export function WalkScene({ walker, people, followers = [], gender, sword = true, still, ready, found, hunt, worldSec, weather, light, glow = true, life = [], water, mist = 0, season = 'summer', onMove, onNear, onSharpness, onLighter }: {
   walker: Walker;
   people: People;
   /** Who walks with you: your companion, a disciple, your beasts (followers.ts). */
   followers?: Follower[];
   gender: 'male' | 'female';
+  /** Carries the jian at the hip (sword.ts): on the sword path. */
+  sword?: boolean;
   still: boolean;
   /** Which gathering spots can be picked now, and which secrets are found (M19.5). */
   ready: boolean[];
@@ -797,16 +929,25 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
       ...site.waystones.map((x) => ({ x: x.x, z: x.z, r: 6 })),
       // A landmark stands in a glade of its own, so it can be seen from the path to it.
       ...site.landmarks.map((x) => ({ x: x.x, z: x.z, r: LANDMARK_SIZE[x.kind] + 10 })),
+      // Nothing grows in a terrace pond (site.ts, pondSpots).
+      ...(site.land.lakes ?? []).filter((l) => l.surface !== undefined).map((l) => ({ x: l.x, z: l.z, r: l.r + l.bank })),
       // A hunting ground is open ground, where you can see what is coming (M19.6).
       ...site.grounds.map((g) => ({ x: g.x, z: g.z, r: g.r * 0.8 })),
     ];
-    return (p: { x: number; z: number }) => !keep.some((k) => Math.hypot(p.x - k.x, p.z - k.z) < k.r);
+    // Nor in a terrace's channel (channels.ts).
+    const channels = (site.land.rivers ?? []).filter((r) => r.surface !== undefined);
+    return (p: { x: number; z: number }) => !keep.some((k) => Math.hypot(p.x - k.x, p.z - k.z) < k.r) && !inChannel(channels, p.x, p.z, 0.6);
   }, [site]);
   const ramp = useMemo(() => toonRamp(), []);
+  const focus = useCallback(() => walker.mover, [walker]);
   // The land is wider than the first walks' (M19.2), so there is more of it to grow on.
   const many = light ? 0.9 : 1.6;
   // A marsh's dead trees stand in its water; nothing stands in lava.
-  const trees = useMemo(() => scatter(land, Math.round(land.trees.count * many), 1, { inWater: land.trees.kind === 'dead' && !land.lava }).filter(clear), [land, clear, many]);
+  // On a windy region's ridges the trees lean one way (placement.ts, windBent).
+  const trees = useMemo(
+    () => windBent(site.regionId, { land }, scatter(land, Math.round(land.trees.count * many), 1, { inWater: land.trees.kind === 'dead' && !land.lava }).filter(clear)),
+    [land, clear, many, site.regionId],
+  );
   const rock = useMemo(() => {
     // Faceted: every face its own normal, as a hewn stone reads in ink.
     const g = colourGeometry(new THREE.DodecahedronGeometry(0.9, 0), land.rocks.colour);
@@ -815,14 +956,24 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
   }, [land]);
   const rocks = useMemo(() => scatter(land, Math.round(land.rocks.count * many), 2, { maxSlope: 1.6 }).filter(clear), [land, clear, many]);
   const c = land.colours;
-  const grass = grassFor(site.regionId, season);
+  // Koi in the ponds (koi.ts): fewer in the lighter drawing.
+  const koi = useMemo(() => koiOf(site, light ? 7 : 14), [site, light]);
+  const grass = useMemo(() => grassFor(site.regionId, season), [site.regionId, season]);
   const grassTint = useMemo(() => grassColours(c, season, !!grass?.reeds), [c, season, grass?.reeds]);
   // Grass grows where nothing else is kept clear: not on a find, a waystone or a landmark's glade.
   const grows = useMemo(() => {
-    const keep = [...site.spots.map((x) => ({ x: x.x, z: x.z, r: 1.6 })), ...site.waystones.map((x) => ({ x: x.x, z: x.z, r: 3 })), ...site.landmarks.map((x) => ({ x: x.x, z: x.z, r: LANDMARK_SIZE[x.kind] }))];
-    return (x: number, z: number) => grassAt(site, x, z, keep);
+    const keep = [
+      ...site.spots.map((x) => ({ x: x.x, z: x.z, r: 1.6 })),
+      ...site.waystones.map((x) => ({ x: x.x, z: x.z, r: 3 })),
+      ...site.landmarks.map((x) => ({ x: x.x, z: x.z, r: LANDMARK_SIZE[x.kind] })),
+      ...(site.land.lakes ?? []).filter((l) => l.surface !== undefined).map((l) => ({ x: l.x, z: l.z, r: l.r + l.bank * 0.5 })),
+    ];
+    const channels = (site.land.rivers ?? []).filter((r) => r.surface !== undefined);
+    return (x: number, z: number) => grassAt(site, x, z, keep) && !inChannel(channels, x, z);
   }, [site]);
   const skyMaterial = useRef<THREE.MeshBasicMaterial>(null);
+  const sceneWeather = useMemo(() => (light ? { ...weather, strength: weather.strength * 0.5 } : weather), [light, weather]);
+  const lifeWater = useMemo(() => water && { points: water, level: land.waterLevel, colour: c.fog }, [water, land.waterLevel, c.fog]);
   // Mist and weather are thicker fog: they close the distance in.
   const fogFar = land.fogFar * (weather.kind === 'mist' ? 1 - weather.strength * 0.45 : weather.kind === 'storm' || weather.kind === 'dust' ? 0.75 : 1);
   return (
@@ -831,45 +982,91 @@ export function WalkScene({ walker, people, followers = [], gender, still, ready
       <fog attach="fog" args={[c.fog, 30, fogFar]} />
       {/* Lit from the hour's sun, low and from one side most of the day, so the banded shading
           shows the land's shape. Brighter light washed every slope the same chalky green. */}
-      <DayLight land={land} worldSec={worldSec} storm={weather.kind === 'storm'} still={still} sky={skyMaterial} focus={() => walker.mover} />
-      <Sky land={land} material={skyMaterial} />
-      <Stars land={land} worldSec={worldSec} />
-      <FarMountains land={land} worldSec={worldSec} />
-      <MistBand land={land} worldSec={worldSec} />
-      <FloatingIsles land={land} worldSec={worldSec} />
-      <Birds land={land} worldSec={worldSec} still={still} />
-      <HorizonGlow land={land} worldSec={worldSec} />
-      <Clouds land={land} worldSec={worldSec} cover={light ? 0.6 : 1} />
-      <Land land={land} ramp={ramp} />
+      <M.DayLight land={land} worldSec={worldSec} storm={weather.kind === 'storm'} still={still} sky={skyMaterial} focus={focus} />
+      <M.Sky land={land} material={skyMaterial} />
+      <M.Stars land={land} worldSec={worldSec} />
+      <M.FarMountains land={land} worldSec={worldSec} />
+      <M.MistBand land={land} worldSec={worldSec} />
+      <M.FloatingIsles land={land} worldSec={worldSec} />
+      <M.Birds land={land} worldSec={worldSec} still={still} />
+      <M.HorizonGlow land={land} worldSec={worldSec} />
+      <M.Clouds land={land} worldSec={worldSec} cover={light ? 0.6 : 1} />
+      <M.Land land={land} ramp={ramp} />
       {/* Mirrored water costs a second drawing of the scene, so the lighter setting keeps it flat. */}
-      {land.lava || light || !reflecting ? <Water land={land} /> : <ReflectiveWater land={land} />}
+      {land.lava || light || !reflecting ? <M.Water land={land} /> : <M.ReflectiveWater land={land} />}
+      <NotMirrored name="ponds">
+        <M.PondWater land={land} ramp={ramp} />
+        <M.KoiScene koi={koi} waterColour={c.water} still={still} ramp={ramp} />
+      </NotMirrored>
       <KeepSmooth light={light} reflecting={!land.lava && !light && reflecting} onSharpness={() => onSharpness?.()} onReflections={() => setReflecting(false)} onLighter={() => onLighter?.()} />
-      <Forest land={land} regionId={site.regionId} placed={trees} ramp={ramp} walker={walker} still={still} light={light} />
-      {!light && <Undergrowth land={land} regionId={site.regionId} ramp={ramp} clear={clear} many={many} />}
-      {grass && (
-        <GrassScene
-          look={grass}
-          colours={grassTint}
-          walker={walker}
-          ramp={ramp}
-          still={still}
-          light={light}
-          wind={weather.kind === 'storm' ? 2.2 : weather.kind === 'snow' || weather.kind === 'dust' ? 1.5 : 1}
-          allowed={grows}
-        />
-      )}
-      <Scattered geometry={rock} placed={rocks} ramp={ramp} outline tallness={land.rocks.tall ? 2.6 : 1} />
-      <SiteScene site={walker.site} ramp={ramp} />
-      <WildsScene site={walker.site} walker={walker} ramp={ramp} ready={ready} found={found} still={still} />
-      {hunt?.(ramp)}
-      <PeopleScene site={walker.site} npcs={people.npcs} props={people.props} walker={walker} still={still} ramp={ramp} worldSec={worldSec} onNear={onNear} />
-      <FollowersScene followers={followers} walker={walker} still={still} ramp={ramp} />
-      <PlayerFigure walker={walker} gender={gender} still={still} ramp={ramp} />
-      {site.fall && <WaterfallScene fall={site.fall} still={still} water={c.water} />}
-      <WeatherScene weather={light ? { ...weather, strength: weather.strength * 0.5 } : weather} still={still} fog={c.fog} ground={walker.rough} />
-      <LifeScene life={life} still={still} light={light} ground={walker.rough} water={water && { points: water, level: land.waterLevel, colour: c.fog }} mist={mist} />
+      <group name="forest">
+        <M.Forest land={land} regionId={site.regionId} placed={trees} ramp={ramp} walker={walker} still={still} light={light} />
+      </group>
+      {/* The small things the water does not mirror (Scenery.tsx, NotMirrored). */}
+      <NotMirrored name="small">
+        {!light && <M.Undergrowth land={land} regionId={site.regionId} ramp={ramp} clear={clear} many={many} trees={trees} />}
+        {grass && (
+          <M.GrassScene
+            look={grass}
+            colours={grassTint}
+            walker={walker}
+            ramp={ramp}
+            still={still}
+            light={light}
+            wind={weather.kind === 'storm' ? 2.2 : weather.kind === 'snow' || weather.kind === 'dust' ? 1.5 : 1}
+            allowed={grows}
+          />
+        )}
+        <Patches geometry={rock} placed={rocks} ramp={ramp} outline tallness={land.rocks.tall ? 2.6 : 1} />
+      </NotMirrored>
+      <M.SiteScene site={walker.site} ramp={ramp} />
+      <NotMirrored name="people">
+        <M.WildsScene site={walker.site} walker={walker} ramp={ramp} ready={ready} found={found} still={still} />
+        {hunt?.(ramp)}
+        <M.PeopleScene site={walker.site} npcs={people.npcs} props={people.props} walker={walker} still={still} ramp={ramp} worldSec={worldSec} onNear={onNear} />
+        <M.FollowersScene followers={followers} walker={walker} still={still} ramp={ramp} />
+      </NotMirrored>
+      <M.PlayerFigure walker={walker} gender={gender} still={still} ramp={ramp} sword={sword} />
+      {site.fall && <M.WaterfallScene fall={site.fall} still={still} water={c.water} />}
+      <NotMirrored name="weather">
+        <M.WeatherScene weather={sceneWeather} still={still} fog={c.fog} ground={walker.rough} />
+        <M.LifeScene life={life} still={still} light={light} ground={walker.rough} water={lifeWater} mist={mist} />
+      </NotMirrored>
       <Follow walker={walker} still={still} onMove={onMove} />
       {!light && <InkPass glow={glow} />}
     </>
   );
 }
+
+/**
+ * The scene's parts, each drawn up again only when what it is given changes. The game ticks ten
+ * times a second and the walk's page with it; without these, every tick drew the whole world up
+ * again in React, and those frames were twice as slow (docs/FRAME_TIME_REPORT.md, 2026-11-20).
+ */
+const M = {
+  DayLight: memo(DayLight),
+  Sky: memo(Sky),
+  Stars: memo(Stars),
+  FarMountains: memo(FarMountains),
+  MistBand: memo(MistBand),
+  FloatingIsles: memo(FloatingIsles),
+  Birds: memo(Birds),
+  HorizonGlow: memo(HorizonGlow),
+  Clouds: memo(Clouds),
+  Land: memo(Land),
+  Water: memo(Water),
+  ReflectiveWater: memo(ReflectiveWater),
+  PondWater: memo(PondWater),
+  KoiScene: memo(KoiScene),
+  Forest: memo(Forest),
+  Undergrowth: memo(Undergrowth),
+  GrassScene: memo(GrassScene),
+  SiteScene: memo(SiteScene),
+  WildsScene: memo(WildsScene),
+  PeopleScene: memo(PeopleScene),
+  FollowersScene: memo(FollowersScene),
+  PlayerFigure: memo(PlayerFigure),
+  WaterfallScene: memo(WaterfallScene),
+  WeatherScene: memo(WeatherScene),
+  LifeScene: memo(LifeScene),
+};

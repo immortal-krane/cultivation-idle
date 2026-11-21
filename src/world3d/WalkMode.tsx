@@ -26,7 +26,9 @@ import { DAY_REAL_SEC } from '../data/time';
 import { skyAt, weatherAt, type WeatherKind } from './sky';
 import { pinchZoom } from './touch';
 import { TouchControls } from './TouchControls';
-import { updateSettings, useSettings } from '../platform/settings';
+import { keyName, updateSettings, useSettings } from '../platform/settings';
+import { carriesSword } from './sword';
+import { FORM_COLOUR, FORM_OF, formFx } from './swordForms';
 import { Bar, Modal } from '../ui/components';
 import { AuctionHall } from '../ui/pages/AuctionPage';
 import { SectSheet, TeleportOffer } from '../ui/pages/PlaceSheet';
@@ -145,6 +147,10 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const game = useGame();
   const s = game.state;
   const settings = useSettings();
+  // The jian at your hip, on the sword path (sword.ts), and the key that draws it.
+  const carries = carriesSword(s.player.activePath);
+  const swordKeyRef = useRef({ code: settings.swordKey, carries });
+  swordKeyRef.current = { code: settings.swordKey, carries };
   const regionId = home ? OWN_SECT_REGION : currentRegionId(s);
   // One walk per opening: the place cannot change while you are in it. Your sect is built from its
   // halls as they stand when you set out.
@@ -378,6 +384,10 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   raiseRef.current = raise;
   useDialogFocus(dialog, leave, !busy);
 
+  // Inside a building the sword is put away (sword.ts), however you came in.
+  useEffect(() => {
+    if (inside) walker.sheatheNow();
+  }, [inside, walker]);
   const enter = (d: Door | null) => {
     if (!d) return;
     // Stop where you stand: nothing is held while you are inside.
@@ -467,7 +477,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       } else {
         walker.strike(t);
         const combo = walker.move?.combo ?? 0;
-        walker.addFx('arc', m.x, m.z, 0, walker.mover.facing, myColor, combo);
+        // Under Flowing Water Sword every cut trails water (swordForms.ts).
+        walker.addFx('arc', m.x, m.z, 0, walker.mover.facing, walker.flowing ? FORM_COLOUR.water : myColor, combo);
         // Each cut of the combo rings a little differently.
         playSfx('slash', [1, 1.12, 0.9][combo]);
       }
@@ -513,12 +524,20 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       return;
     }
     const color = tech.element ? (ELEMENT_COLOR[tech.element] ?? myColor) : myColor;
-    walker.cast(t);
+    // A sword art with a form of its own (swordForms.ts), drawn with the sword in hand.
+    const form = carries ? FORM_OF[tech.id] : undefined;
+    walker.cast(t, form, still);
     const element = tech.element ?? MANUALS[game.state.player.manual]?.element;
     playSfx('spell', element && element in ELEMENT_PITCH ? ELEMENT_PITCH[element as keyof typeof ELEMENT_PITCH] : 1);
     if (done.blows.some((b) => b.crit)) playSfx('crit');
     const where = t ?? walker.mover;
-    walker.addFx('cast', where.x, where.z, 0, 0, color);
+    if (form) {
+      const me = walker.mover;
+      for (const f of formFx(form, !!t)) {
+        const at = f.at === 'target' && t ? t : me;
+        walker.addFxLater(f.after, f.kind, at.x, at.z, 0, f.at === 'target' && t ? Math.atan2(me.x - t.x, me.z - t.z) : me.facing, f.colour ?? color);
+      }
+    } else walker.addFx('cast', where.x, where.z, 0, 0, color);
     if (t && done.blows.some((b) => b.hit)) sparkAt(t, color);
     const killed = field.artHit(t, done, artCooldown(game.state, tech));
     setFought(`${tech.name}${done.healed > 0 ? `: +${fmtBar(done.healed)} vitality` : done.blows.length ? '' : '.'}`);
@@ -653,6 +672,12 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       if (e.code === 'KeyL') {
         e.preventDefault();
         if (!e.repeat) rollRef.current();
+        return;
+      }
+      // Draw or sheathe the sword (sword.ts): on the sword path, by the key set in Settings.
+      if (e.code === swordKeyRef.current.code) {
+        e.preventDefault();
+        if (!e.repeat && swordKeyRef.current.carries) walker.toggleSword();
         return;
       }
       if (e.code === 'KeyR') {
@@ -842,12 +867,27 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   // The small life of the place (life.ts), by the hour, the season and the weather.
   const night = skyAt((s.time.worldSec % DAY_REAL_SEC) / DAY_REAL_SEC, site.land).night;
   // Mist lies on the water from dusk to dawn (thickest before first light), and in any mist.
-  const mist = Math.min(1, night * 1.1 + (weather.kind === 'mist' ? 0.5 : 0));
-  const life = lifeAt(site, {
-    night,
+  // In twentieths: the night deepens a hair every tick, and nobody can see a smaller step.
+  const mist = Math.round(Math.min(1, night * 1.1 + (weather.kind === 'mist' ? 0.5 : 0)) * 20) / 20;
+  const lifeNow = lifeAt(site, {
+    night: Math.round(night * 20) / 20,
     season: cal.season,
     weather: storm ? 'storm' : weather.kind,
   });
+  const lifeKey = JSON.stringify(lifeNow);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const life = useMemo(() => lifeNow, [lifeKey]);
+  const sceneWeather = useMemo(
+    () => (storm ? { kind: 'storm' as const, strength: 1, label: 'Heaven’s storm' } : weather),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [!!storm, weather.kind, weather.strength, weather.label],
+  );
+  const worldSec = useCallback(() => game.state.time.worldSec, [game]);
+  const onNear = useCallback((n: Npc | null) => {
+    npcRef.current = n;
+    setNpc(n);
+  }, []);
+  const noLife = useMemo(() => [], []);
   // The sound of the place (walkSound.ts): footfalls by the ground underfoot, and its ambience,
   // each loop as loud as it is where you stand, eased as you move and as the day turns.
   const heard = useRef<{ kind: WeatherKind; strength: number }>(weather);
@@ -884,8 +924,12 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     };
   }, [site, walker, game, water]);
   // What the wilds look like now: which spots have grown back, which secrets are found.
-  const ready = site.spots.map((x) => spotRegrowsIn(s, regionId, x.i) === 0);
-  const found = new Set(s.walk.secrets);
+  // Kept the same between the game's ticks unless they change, so the scene is not drawn up again
+  // ten times a second for nothing (docs/FRAME_TIME_REPORT.md, 2026-11-20).
+  const readyKey = site.spots.map((x) => (spotRegrowsIn(s, regionId, x.i) === 0 ? '1' : '0')).join('');
+  const ready = useMemo(() => readyKey.split('').map((c) => c === '1'), [readyKey]);
+  const foundKey = s.walk.secrets.join('|');
+  const found = useMemo(() => new Set(foundKey ? foundKey.split('|') : []), [foundKey]);
   // A gathering note fades on its own: it is also in the game's log. So does a fight's.
   useEffect(() => {
     if (!gathered) return;
@@ -921,6 +965,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           <span><kbd>M</kbd> for the map of the region</span>
           <span><kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst · <kbd>L</kbd> to roll</span>
           <span><kbd>1</kbd>–<kbd>4</kbd> for the arts on your belt</span>
+          {carries && <span><kbd>{keyName(settings.swordKey)}</kbd> to draw or sheathe your sword</span>}
           {mount && <span><kbd>R</kbd> to ride your {mount.name}</span>}
           <LightSwitch light={light} />
         </>
@@ -952,7 +997,10 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
             frameloop={inside ? 'never' : 'always'}
             camera={{ fov: 55, near: 0.1, far: 900 }}
             dpr={light || !sharp ? 1 : touch ? [1, 2] : [1, 1.5]}
-            gl={{ antialias: !light }}
+            // No edge smoothing: the ink pass and the banded light already soften every edge, side by
+            // side the two pictures could hardly be told apart, and it cost seven frames a second on
+            // the owner's machine (docs/FRAME_TIME_REPORT.md, speed pass 2026-11-20).
+            gl={{ antialias: false }}
             shadows={canvasShadows(!light)}
             fallback={<NoWebgl />}
             onCreated={({ gl }) => {
@@ -964,14 +1012,15 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
               people={people}
               followers={followers}
               gender={s.player.gender === 'female' ? 'female' : 'male'}
+              sword={carries}
               still={still}
               ready={ready}
               found={found}
-              worldSec={() => game.state.time.worldSec}
-              weather={storm ? { kind: 'storm', strength: 1, label: 'Heaven’s storm' } : weather}
+              worldSec={worldSec}
+              weather={sceneWeather}
               light={light}
               glow={settings.visualEffects}
-              life={settings.visualEffects ? life : []}
+              life={settings.visualEffects ? life : noLife}
               water={water}
               mist={settings.visualEffects ? mist : 0}
               season={cal.season}
@@ -1028,10 +1077,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
                 </>
               )}
               onMove={onMove}
-              onNear={(n) => {
-                npcRef.current = n;
-                setNpc(n);
-              }}
+              onNear={onNear}
             />
           </Canvas>
         ) : (

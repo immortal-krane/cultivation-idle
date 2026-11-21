@@ -5,6 +5,7 @@ import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js
 import { hullMaterial } from './kit';
 import { clipFor, clipForMove, fitToHeight, outlinedTriangles, pickClips, type Clips } from './playerModel';
 import type { Move } from './moves';
+import { FORM_LOOK } from './swordForms';
 import { bendMaterial, type BendUniforms, type BodyPlan } from './bodyBend';
 
 /**
@@ -129,13 +130,15 @@ export function playMove(loaded: Loaded, playing: { current: string | null }, se
   if (seen.current !== move.seq) {
     seen.current = move.seq;
     const prev = playing.current && playing.current !== clip ? loaded.actions[playing.current] : null;
+    // Five points are the cut five times over in the move's time (swordForms.ts).
+    const times = move.form ? FORM_LOOK[move.form].repeat : 1;
     action.reset();
-    action.setLoop(THREE.LoopOnce, 1);
+    action.setLoop(times > 1 ? THREE.LoopRepeat : THREE.LoopOnce, times);
     action.clampWhenFinished = true;
     action.fadeIn(0.06).play();
     prev?.fadeOut(0.06);
     playing.current = clip;
-    action.setEffectiveTimeScale(action.getClip().duration / move.total);
+    action.setEffectiveTimeScale((action.getClip().duration * times) / move.total);
   }
   loaded.mixer.update(dt);
   return true;

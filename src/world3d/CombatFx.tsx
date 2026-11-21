@@ -27,6 +27,12 @@ const BIG_ARC = new THREE.RingGeometry(1.5, 2.45, 36, 1, -0.6, 2.4);
 const GROUND_RING = new THREE.RingGeometry(0.85, 1, 48);
 const COLUMN = new THREE.CylinderGeometry(0.55, 0.75, 4.5, 20, 1, true);
 const SPARK = new THREE.PlaneGeometry(0.08, 0.7);
+// The sword arts' forms (swordForms.ts): a long thin streak, a crescent stood on its side to be
+// thrown, a petal, and a ring of water about you.
+const STREAK = new THREE.PlaneGeometry(0.16, 4.2);
+const CRESCENT = new THREE.RingGeometry(1.1, 1.6, 32, 1, Math.PI / 2 - 1.1, 2.2);
+const PETAL = new THREE.CircleGeometry(0.09, 5);
+const RIPPLE = new THREE.TorusGeometry(1.25, 0.06, 6, 40);
 
 function glow(color: string, opacity = 0.9): THREE.MeshBasicMaterial {
   return new THREE.MeshBasicMaterial({
@@ -106,6 +112,41 @@ function build(e: FxEvent): Live {
       }
       break;
     }
+    case 'streak': {
+      // Cloud-Piercing Thrust: straight out ahead at the height of the blade.
+      add(STREAK, glow(e.color), (m) => {
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(0, 1.15, 2.4);
+      });
+      break;
+    }
+    case 'crescent': {
+      // Sword Qi Crescent: a crescent of light stood upright, thrown ahead.
+      add(CRESCENT, glow(e.color), (m) => {
+        m.rotation.y = -Math.PI / 2;
+        m.position.set(0, 1.1, 0.6);
+      });
+      break;
+    }
+    case 'petal': {
+      // Plum Blossom Sword: a burst of petals where a point lands.
+      for (let i = 0; i < 9; i++) {
+        add(PETAL, glow(e.color, 0.95), (m) => {
+          m.position.set(0, 1.1, 0.9);
+          m.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
+          m.userData.dir = new THREE.Vector3(Math.random() - 0.5, Math.random() * 0.7, Math.random() - 0.5).normalize();
+        });
+      }
+      break;
+    }
+    case 'ripple': {
+      // Flowing Water Sword: a ring of water circling about you as you flourish.
+      add(RIPPLE, glow(e.color, 0.8), (m) => {
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(0, 0.9, 0);
+      });
+      break;
+    }
     case 'dust': {
       add(GROUND_RING, glow(e.color, 0.45), (m) => {
         m.rotation.x = -Math.PI / 2;
@@ -144,6 +185,28 @@ function animate(l: Live, k: number) {
       break;
     case 'dust':
       meshes[0].scale.setScalar(0.6 + k * 1.8);
+      break;
+    case 'streak':
+      // Shooting out: it reaches its length at once and thins as it goes.
+      meshes[0].scale.set(1 - k * 0.7, 0.6 + k * 0.6, 1);
+      meshes[0].position.z = 2.4 + k * 1.2;
+      break;
+    case 'crescent':
+      // Thrown: out ahead six metres over its life, widening.
+      meshes[0].position.z = 0.6 + k * 6;
+      meshes[0].scale.setScalar(1 + k * 0.5);
+      break;
+    case 'petal':
+      for (const m of meshes) {
+        m.position.copy((m.userData.dir as THREE.Vector3).clone().multiplyScalar(k * 1.1)).add(new THREE.Vector3(0, 1.1 - k * 0.4, 0.9));
+        m.rotation.z += 0.15;
+      }
+      break;
+    case 'ripple':
+      // Circling about you, rising and opening out.
+      meshes[0].rotation.z = k * Math.PI * 2;
+      meshes[0].position.y = 0.5 + k * 0.9;
+      meshes[0].scale.setScalar(0.7 + k * 0.6);
       break;
   }
 }

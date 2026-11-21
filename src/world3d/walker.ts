@@ -2,9 +2,11 @@ import { cameraAt, clampOrbit, inside, startAt, step, type Ground, type Held, ty
 import { COMBO_WINDOW, DODGE_COOLDOWN, DODGE_DIST, flinchable, FX_SEC, MOVE_SEC, type FxEvent, type Move, type MoveKind } from './moves';
 import { WALK_RADIUS } from './terrain';
 import { RIDE_PACE, seatHeight, type Ride } from './riding';
-import type { Site } from './site';
+import { deckHeight, type Site } from './site';
 import { HALF, heightAt, type Shaped } from './terrain';
 import type { LandProfile } from './regions';
+import { SHEATHED, swordAway, swordFight, swordStep, swordToggle, type Sword } from './sword';
+import { FLOWING_SEC, FORM_LOOK, type FormId } from './swordForms';
 
 /**
  * One walk through a region: the figure, the camera's orbit and the keys held, and the only things
@@ -25,7 +27,7 @@ export function standHeight(site: Site, x: number, z: number): number {
     const s = Math.sin(d.rot);
     const lx = (x - d.x) * c - (z - d.z) * s;
     const lz = (x - d.x) * s + (z - d.z) * c;
-    if (Math.abs(lx) <= d.hw && Math.abs(lz) <= d.hd) h = Math.max(h, d.h);
+    if (Math.abs(lx) <= d.hw && Math.abs(lz) <= d.hd) h = Math.max(h, deckHeight(d, lz));
   }
   return h;
 }
@@ -99,6 +101,14 @@ export class Walker {
   threatened = false;
   /** How many times you have been put down by a fight, for the walk to say so. */
   throws = 0;
+  /** The sword you carry (sword.ts): at the hip, in the hand, or on its way between. */
+  sword: Sword = SHEATHED;
+  /** Until when your cuts trail water (Flowing Water Sword, swordForms.ts), on the walk's clock. */
+  flowingUntil = -Infinity;
+  /** A sword art's lunge under way: which way, how fast, and for how much longer. */
+  private lunge: { x: number; z: number; speed: number; left: number } | null = null;
+  /** Effects a form leaves a moment into its move (swordForms.ts, formFx), drawn when their time comes. */
+  private later: { due: number; fx: Omit<FxEvent, 'id' | 'born' | 'y'> & { y: number } }[] = [];
 
   /** The ground's height near enough for the people, beasts and weather (heightField); the figure uses `ground`. */
   readonly rough: (x: number, z: number) => number;
@@ -153,9 +163,33 @@ export class Walker {
     this.begin('heavy', at);
   }
 
-  /** An art from your belt, cast at what is in front of you (or at nothing, for one that needs nothing). */
-  cast(at: { x: number; z: number } | null) {
+  /**
+   * An art from your belt, cast at what is in front of you (or at nothing, for one that needs
+   * nothing). A sword art with a form of its own (swordForms.ts) plays it: a lunge, five points, a
+   * flourish. `still` (Reduced motion): no lunge.
+   */
+  cast(at: { x: number; z: number } | null, form?: FormId, still = false) {
     this.begin('cast', at);
+    if (!form || !this.move) return;
+    this.move = { ...this.move, form };
+    this.last = this.move;
+    const look = FORM_LOOK[form];
+    if (look.lunge > 0 && !still) {
+      const f = this.mover.facing;
+      this.lunge = { x: Math.sin(f), z: Math.cos(f), speed: look.lunge / 0.25, left: 0.25 };
+    }
+    if (form === 'flowing') this.flowingUntil = this.clock + FLOWING_SEC;
+  }
+
+  /** Your cuts trail water now (Flowing Water Sword). */
+  get flowing(): boolean {
+    return this.clock < this.flowingUntil;
+  }
+
+  /** An effect `after` seconds from now, at (x, z) and `y` above the ground there. */
+  addFxLater(after: number, kind: FxEvent['kind'], x: number, z: number, y: number, facing: number, color: string) {
+    if (after <= 0) this.addFx(kind, x, z, y, facing, color);
+    else this.later.push({ due: this.clock + after, fx: { kind, x, z, y, facing, color, combo: 0 } });
   }
 
   /** Struck: a flinch, unless you are in the middle of something a blow does not stop. */
@@ -202,6 +236,8 @@ export class Walker {
     if (kind === 'strike' || kind === 'heavy' || kind === 'cast') {
       this.striking = STRIKE_SWING;
       this.swings++;
+      // A cut drawn from the scabbard is the draw itself: in the hand at once.
+      this.sword = swordFight(this.sword);
     }
     if (at) this.mover = { ...this.mover, facing: Math.atan2(at.x - this.mover.x, at.z - this.mover.z) };
   }
@@ -210,6 +246,16 @@ export class Walker {
   home() {
     this.mover = { ...startAt(this.ground, this.site.spawn.x, this.site.spawn.z), facing: this.site.spawn.facing };
     this.orbit = { ...this.orbit, yaw: this.site.spawn.facing };
+  }
+
+  /** The Draw/Sheathe key. */
+  toggleSword() {
+    this.sword = swordToggle(this.sword);
+  }
+
+  /** Into a building: the sword is put away at once. */
+  sheatheNow() {
+    this.sword = swordAway();
   }
 
   hold(held: Held) {
@@ -238,6 +284,22 @@ export class Walker {
     this.mover = { ...this.mover, x, z, y: g.height(x, z), vx: this.dodgeDir.x * speed, vz: this.dodgeDir.z * speed, grounded: true };
   }
 
+  /** One step of a sword art's lunge: forward, stopping at a wall, the region's edge, water or lava. */
+  private lungeStep(h: number) {
+    const l = this.lunge!;
+    l.left -= h;
+    if (l.left <= 1e-6) this.lunge = null;
+    const x = this.mover.x + l.x * l.speed * h;
+    const z = this.mover.z + l.z * l.speed * h;
+    const g = this.ground;
+    const blocked = Math.hypot(x, z) > WALK_RADIUS || (g.solids && inside(x, z, g.solids, 0.4)) || g.height(x, z) < g.waterLevel;
+    if (blocked) {
+      this.lunge = null;
+      return;
+    }
+    this.mover = { ...this.mover, x, z, y: g.height(x, z), vx: 0, vz: 0, grounded: true };
+  }
+
   /** Out of anybody the figure has walked into, to the edge of the space they stand in. */
   private stepAround() {
     const others = [...this.crowd.map((c) => ({ ...c, r: PERSON_RADIUS })), ...this.beasts];
@@ -261,6 +323,12 @@ export class Walker {
   tick(dt: number) {
     this.striking = Math.max(0, this.striking - dt);
     this.clock += dt;
+    this.sword = swordStep(this.sword, Math.min(dt, 0.25), this.threatened);
+    if (this.later.length) {
+      const due = this.later.filter((l) => l.due <= this.clock);
+      this.later = this.later.filter((l) => l.due > this.clock);
+      for (const { fx } of due) this.addFx(fx.kind, fx.x, fx.z, fx.y, fx.facing, fx.color, fx.combo);
+    }
     if (this.fx.length) this.fx = this.fx.filter((f) => this.clock - f.born < FX_SEC[f.kind]);
     // What is left of a roll is rolled before the move's time is counted down, so one long frame
     // (a slow machine) does not use up a roll that never moved you.
@@ -278,6 +346,8 @@ export class Walker {
       if (rolling > 0) {
         this.roll(Math.min(h, rolling));
         rolling -= h;
+      } else if (this.lunge) {
+        this.lungeStep(Math.min(h, this.lunge.left));
       } else this.mover = step(this.mover, held, this.orbit.yaw, h, this.ground);
       this.stepAround();
       left -= h;

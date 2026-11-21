@@ -204,7 +204,9 @@ function build(group: BuildingGroup, model: Model): Built {
       solid.getMatrixAt(i, m);
       glow.setMatrixAt(i, m);
     }
-    glow.frustumCulled = false;
+    // Culled with its bounds, unlike the buildings: the glow pass is skipped while nothing that
+    // shines is in view (InkPass), and a shrine's incense out of sight should not keep it going.
+    glow.computeBoundingSphere();
     // Lanterns and lit windows shine (InkPass): a soft halo round each.
     glowing(glow);
     return glow;

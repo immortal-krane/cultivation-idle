@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { FOOTBRIDGE_RISE } from './channels';
+import { GALLERY, STAIR_RUN, TERRACE_WALL, UNIT } from './sets';
 import { Kit, roofGeometry } from './kit';
 import { BUILD_SCALE, type Piece, type Site } from './site';
 
@@ -251,6 +253,165 @@ function bridge(out: Out, p: Piece, water: number) {
   for (const side of [-1, 1]) {
     body.box(0.3, 0.65, p.d, dark, side * (p.w / 2 - 0.15), 0.67, 0);
     for (const end of [-1, 1]) body.box(0.45, 0.95, 0.45, dark, side * (p.w / 2 - 0.15), 0.8, end * (half - 0.25));
+  }
+}
+
+/**
+ * A footbridge over a terrace's channel (channels.ts): one stone arch, humped up over the water as
+ * the deck you walk on is (site.ts, deckHeight), its ends on the field either side, and a low kerb
+ * along each edge following the same curve.
+ */
+function footbridge(out: Out, p: Piece) {
+  const { body } = out;
+  const stone = p.style.base;
+  const dark = darker(stone);
+  const half = p.d / 2;
+  // The piece stands 0.35 under the deck's ends (site.ts); the deck's top is 0.35 above it.
+  const top = (z: number) => 0.35 + FOOTBRIDGE_RISE * (1 - (z / half) ** 2);
+  const curve = (thick: number, lift: number) => {
+    const s = new THREE.Shape();
+    const n = 12;
+    for (let i = 0; i <= n; i++) {
+      const z = -half + (2 * half * i) / n;
+      if (i === 0) s.moveTo(z, top(z) + lift);
+      else s.lineTo(z, top(z) + lift);
+    }
+    for (let i = n; i >= 0; i--) {
+      const z = -half + (2 * half * i) / n;
+      s.lineTo(z, top(z) + lift - thick);
+    }
+    s.closePath();
+    return s;
+  };
+  const across = (shape: THREE.Shape, width: number, x: number, colour: string) => {
+    const g = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false, curveSegments: 1 });
+    g.rotateY(-Math.PI / 2);
+    g.translate(width / 2 + x, 0, 0);
+    g.computeVertexNormals();
+    body.add(g, colour);
+  };
+  // The arch itself, deep at the ends where it sits on the field, and the kerbs on it.
+  across(curve(0.5, 0), p.w, 0, stone);
+  for (const side of [-1, 1]) across(curve(0.2, 0.2), 0.2, side * (p.w / 2 - 0.1), dark);
+}
+
+// ── The building sets (sets.ts) ─────────────────────────────────────────────────────────────────
+
+const PLANKS = '#6b4a32';
+
+/**
+ * A gable roof along a run, `len` long and `width` across, its ridge `rise` above its eaves, which
+ * sit at y = 0. No hips at its ends: bay after bay, the roof runs on unbroken.
+ */
+function gableRoof(len: number, width: number, rise: number, overhang = 0.55): THREE.BufferGeometry {
+  const W = width / 2 + overhang;
+  const L = len / 2 + 0.02;
+  const e = (x: number, z: number) => [x, 0, z];
+  const r = (z: number) => [0, rise, z];
+  const tris = [
+    e(-W, L), r(L), r(-L), e(-W, L), r(-L), e(-W, -L),
+    e(W, -L), r(-L), r(L), e(W, -L), r(L), e(W, L),
+    // Underneath, so it is not hollow seen from below.
+    e(-W, -L), e(W, -L), e(W, L), e(-W, -L), e(W, L), e(-W, L),
+  ];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(tris.flat(), 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+/**
+ * A bay of the covered gallery, one unit long along +z: a stone floor topped with planks, red
+ * pillars at its near end (the next bay or corner brings the far ones), beams, a rail along its
+ * outer side, and a tiled gable roof. An end bay has pillars at both ends and a gable closing one.
+ */
+function galleryBay(out: Out, p: Piece) {
+  const { body } = out;
+  const st = p.style;
+  const g = GALLERY.width / 2;
+  const L = UNIT / 2;
+  const floor = GALLERY.floor;
+  const up = GALLERY.eaves - floor;
+  body.box(GALLERY.width, floor - 0.06, UNIT, st.base, 0, (floor - 0.06) / 2, 0);
+  body.box(GALLERY.width - 0.1, 0.06, UNIT, PLANKS, 0, floor - 0.03, 0);
+  const ends = p.kind === 'galleryEnd' ? [-L + 0.15, L - 0.15] : [-L + 0.15];
+  for (const z of ends) for (const x of [-g + 0.15, g - 0.15]) body.cylinder(0.13, 0.15, up, st.pillar, x, floor + up / 2, z, 8);
+  // Beams along both eaves, and a tie across at each pillared end.
+  for (const x of [-g + 0.15, g - 0.15]) body.box(0.22, 0.24, UNIT, st.pillar, x, GALLERY.eaves - 0.12, 0);
+  for (const z of ends) body.box(GALLERY.width - 0.1, 0.2, 0.2, st.pillar, 0, GALLERY.eaves - 0.12, z);
+  // The rail along the outer side (the -x side, away from the yard), at sitting height.
+  body.box(0.1, 0.08, UNIT, st.pillar, -g + 0.15, floor + 0.55, 0);
+  body.box(0.08, 0.5, 0.08, st.pillar, -g + 0.15, floor + 0.3, 0);
+  body.add(gableRoof(UNIT, GALLERY.width, 1.1), st.roof, Kit.at(0, GALLERY.eaves, 0));
+  body.box(0.18, 0.18, UNIT + 0.04, darker(st.roof), 0, GALLERY.eaves + 1.12, 0);
+  if (p.gable) {
+    // The gable: the triangle under the roof's end, in the town's white wall, at the closed end.
+    const z = p.gable === 'in' ? -L : L;
+    const tri = new THREE.Shape();
+    tri.moveTo(-g - 0.2, 0);
+    tri.lineTo(g + 0.2, 0);
+    tri.lineTo(0, 1.05);
+    tri.closePath();
+    const geo = new THREE.ExtrudeGeometry(tri, { depth: 0.12, bevelEnabled: false });
+    geo.translate(0, 0, -0.06);
+    body.add(geo, st.wall, Kit.at(0, GALLERY.eaves, z));
+  }
+}
+
+/** The gallery's corner: a square of floor its width, a pillar at each corner, a hipped roof over it. */
+function galleryCorner(out: Out, p: Piece) {
+  const { body } = out;
+  const st = p.style;
+  const g = GALLERY.width / 2;
+  const floor = GALLERY.floor;
+  const up = GALLERY.eaves - floor;
+  body.box(GALLERY.width, floor - 0.06, GALLERY.width, st.base, 0, (floor - 0.06) / 2, 0);
+  body.box(GALLERY.width - 0.1, 0.06, GALLERY.width - 0.1, PLANKS, 0, floor - 0.03, 0);
+  for (const x of [-g + 0.15, g - 0.15]) for (const z of [-g + 0.15, g - 0.15]) body.cylinder(0.13, 0.15, up, st.pillar, x, floor + up / 2, z, 8);
+  for (const x of [-g + 0.15, g - 0.15]) body.box(0.22, 0.24, GALLERY.width, st.pillar, x, GALLERY.eaves - 0.12, 0);
+  for (const z of [-g + 0.15, g - 0.15]) body.box(GALLERY.width, 0.24, 0.22, st.pillar, 0, GALLERY.eaves - 0.12, z);
+  body.add(roofGeometry(GALLERY.width, GALLERY.width, 1.1, 0.55, 0.25), st.roof, Kit.at(0, GALLERY.eaves, 0));
+}
+
+/**
+ * A length of terrace wall, or its corner: the stone parapet and coping above the yard's floor. The
+ * wall below, down to the ground it holds back, is its foundation (`foot`, drawn by buildSite).
+ */
+function terraceWall(out: Out, p: Piece) {
+  const { body } = out;
+  const st = p.style;
+  const corner = p.kind === 'terraceCorner';
+  const len = corner ? TERRACE_WALL.thick : UNIT;
+  const h = TERRACE_WALL.parapet;
+  body.box(TERRACE_WALL.thick, h, len + (corner ? 0 : 0.02), st.base, 0, h / 2, 0);
+  body.box(TERRACE_WALL.thick + 0.16, 0.12, len + (corner ? 0.16 : 0.02), darker(st.base), 0, h + 0.06, 0);
+  if (corner) body.box(TERRACE_WALL.thick + 0.24, 0.5, TERRACE_WALL.thick + 0.24, darker(st.base), 0, h + 0.37, 0);
+}
+
+/**
+ * The stairs up the courtyard's front: broad stone steps from the ground in front (the -x side)
+ * up to the yard, between low cheek walls. The walk climbs the graded road under them (site.ts).
+ */
+function terraceStair(out: Out, p: Piece) {
+  const { body } = out;
+  const st = p.style;
+  const drop = Math.max(0.3, (p.steps?.to ?? 0) - (p.steps?.from ?? 0));
+  const n = Math.max(2, Math.ceil(drop / 0.2));
+  const width = UNIT - 0.6;
+  const back = TERRACE_WALL.thick / 2;
+  for (let i = 0; i < n; i++) {
+    // Step i from the top: its tread i steps down and out, its block down to below the ground.
+    const tread = -(drop * i) / n;
+    const depth = STAIR_RUN / n;
+    const h = tread + drop + 0.2;
+    body.box(depth + 0.02, h, width, i % 2 ? st.base : darker(st.base, 0.9), back - depth * i - depth / 2, tread - h / 2, 0);
+  }
+  // The cheek walls: a sloping coping either side, from the parapet down to the ground in front.
+  const len = Math.hypot(STAIR_RUN, drop);
+  const tilt = Math.atan2(drop, STAIR_RUN);
+  for (const side of [-1, 1]) {
+    body.box(len, 0.35, 0.3, darker(st.base), back - STAIR_RUN / 2, -drop / 2 + 0.2, side * (width / 2 + 0.15), 0, 0, tilt);
+    body.box(0.3, drop + 0.3, 0.3, darker(st.base), back - STAIR_RUN + 0.15, -drop / 2 - 0.05, side * (width / 2 + 0.15));
   }
 }
 
@@ -587,8 +748,10 @@ function tallBanner(out: Out) {
 function foundation(out: Out, p: Piece) {
   const depth = (p.foot ?? 0) + 0.4;
   // A wall's footing is its own width; a building's sits just inside its eaves.
-  const w = p.kind === 'wall' ? p.w : p.w * 0.94;
-  const d = p.kind === 'wall' ? p.d * 1.1 : p.d * 0.94;
+  // A wall's footing is its own width, and runs on into the next length's; a building's sits inside.
+  const walled = p.kind === 'wall' || p.kind === 'terraceWall' || p.kind === 'terraceCorner';
+  const w = walled ? p.w : p.w * 0.94;
+  const d = walled ? p.d * 1.1 : p.d * 0.94;
   out.body.box(w, depth, d, p.style.base, 0, 0.05 - depth / 2, 0);
 }
 
@@ -658,6 +821,14 @@ export function buildSite(site: Site, elsewhere: (p: Piece) => boolean = () => f
       case 'pier': pier(out, p); break;
       case 'boat': boat(out, p, site.land.waterLevel); break;
       case 'bridge': bridge(out, p, site.land.waterLevel); break;
+      case 'footbridge': footbridge(out, p); break;
+      case 'galleryRun':
+      case 'galleryEnd':
+      case 'galleryStair': galleryBay(out, p); break;
+      case 'galleryCorner': galleryCorner(out, p); break;
+      case 'terraceWall':
+      case 'terraceCorner': terraceWall(out, p); break;
+      case 'terraceStair': terraceStair(out, p); break;
       case 'chimney': chimney(out, p); break;
       case 'shrine': shrine(out, p); break;
       case 'sword': sword(out); break;

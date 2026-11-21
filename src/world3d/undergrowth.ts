@@ -7,6 +7,8 @@
  * Only in the fuller drawing: the lighter one leaves them out, so a slow machine walks as it did.
  */
 
+import type { PlaceRule } from './placement';
+
 export type GroundModel =
   | 'bush' | 'bushFlowers' | 'fern' | 'plant' | 'plantBroad' | 'flowers' | 'flowersTall'
   | 'mushrooms' | 'shelfFungus' | 'clover' | 'rock1' | 'rock2' | 'rock3' | 'pebbles';
@@ -57,6 +59,41 @@ export const UNDERGROWTH: Record<string, Mix> = {
   cloudpiercer: [['rock1', 18], ['rock3', 16], ['bush', 14], ['pebbles', 20]],
   southernWilds: [...WOODLAND, ['plantBroad', 50], ['shelfFungus', 30]],
 };
+
+/**
+ * Where each kind grows (placement.ts), unless its region says otherwise: flowers and clover on the
+ * level ground of a terrace or a meadow, bushes on banks and slopes off the path, ferns and
+ * mushrooms in a tree's shade, shelf fungus on the trunks themselves, stones on the steeper ground.
+ */
+export const GROW: Record<GroundModel, PlaceRule & { onTrunk?: boolean }> = {
+  bush: { aboveWater: [0.3, 60], slope: [0.08, 0.75], roadGap: 1.5 },
+  bushFlowers: { aboveWater: [0.3, 60], slope: [0.05, 0.6], roadGap: 1.5 },
+  fern: { aboveWater: [0, 60], slope: [0, 0.8], nearTrunk: 5 },
+  plant: { aboveWater: [0.1, 60], slope: [0, 0.7], roadGap: 0.8 },
+  plantBroad: { aboveWater: [0, 60], slope: [0, 0.6], roadGap: 0.8 },
+  flowers: { aboveWater: [0.4, 60], slope: [0, 0.3], roadGap: 0.6 },
+  flowersTall: { aboveWater: [0.4, 60], slope: [0, 0.35], roadGap: 0.6 },
+  mushrooms: { aboveWater: [0.1, 60], slope: [0, 0.7], nearTrunk: 3 },
+  shelfFungus: { aboveWater: [-0.4, 60], onTrunk: true },
+  clover: { aboveWater: [0.3, 60], slope: [0, 0.25], roadGap: 0.5 },
+  rock1: { slope: [0.15, 1.6] },
+  rock2: { slope: [0.1, 1.6] },
+  rock3: { slope: [0.3, 1.6], roadGap: 2 },
+  pebbles: { slope: [0, 1.6] },
+};
+
+/** A region's own rule for a kind, where its painting asks something different. */
+const GROW_IN: Record<string, Partial<Record<GroundModel, PlaceRule & { onTrunk?: boolean }>>> = {
+  // The marsh: broad leaves at the water's edge and in the shallows, never out in open water.
+  blackwindMarsh: { plantBroad: { aboveWater: [-0.15, 0.9] }, fern: { aboveWater: [0, 3], nearTrunk: 6 } },
+  ghostlightFens: { plantBroad: { aboveWater: [-0.15, 0.9] } },
+  // Willowmere and the isles: flowers along the water.
+  willowmere: { flowersTall: { aboveWater: [0.1, 1.8], slope: [0, 0.4] } },
+};
+
+export function growRule(regionId: string, model: GroundModel): PlaceRule & { onTrunk?: boolean } {
+  return GROW_IN[regionId]?.[model] ?? GROW[model];
+}
 
 export function undergrowthFor(regionId: string): Mix {
   return UNDERGROWTH[regionId] ?? UNDERGROWTH.azureFoothills;

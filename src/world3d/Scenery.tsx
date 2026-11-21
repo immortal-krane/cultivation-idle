@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { DAY_REAL_SEC } from '../data/time';
@@ -8,6 +8,8 @@ import type { LandProfile } from './regions';
 import { skyAt, tint } from './sky';
 import { nextEase, SETTLE_SEC, WINDOW_SEC } from './smooth';
 import { fbm, HALF } from './terrain';
+import { walkSkipped } from './skipped';
+import { mirrorFrame } from './alternate';
 
 /**
  * The land made a little more real (docs/SPEC.md, "The land, made more real"): water that holds
@@ -70,6 +72,25 @@ const waterFragment = /* glsl */ `
   }
 `;
 
+/** What the water's mirror leaves out (NotMirrored). */
+const NOT_MIRRORED = new Set<THREE.Object3D>();
+
+/** Wraps what the water does not mirror: drawn as usual everywhere else. */
+export function NotMirrored({ children, name }: { children: ReactNode; name?: string }) {
+  const group = useRef<THREE.Group>(null);
+  useEffect(() => {
+    const g = group.current;
+    if (!g) return;
+    NOT_MIRRORED.add(g);
+    return () => {
+      NOT_MIRRORED.delete(g);
+    };
+  }, []);
+  // Named for the frame-time test (e2e-frametime), which hides each in turn to see what it costs.
+  return <group ref={group} name={name}>{children}</group>;
+}
+
+
 /**
  * A region's water, mirroring what stands round it. The reflection is the scene drawn again from
  * below, small and every other frame, and skipped on the lighter setting; lava never has one.
@@ -103,9 +124,29 @@ export function ReflectiveWater({ land }: { land: LandProfile }) {
     // Mirrored every other frame: the reflection is the whole scene drawn again, and on rippled
     // water a frame-old mirror cannot be told from a fresh one.
     const mirror = r.onBeforeRender;
-    let frame = 0;
     r.onBeforeRender = function (...args: Parameters<typeof mirror>) {
-      if ((frame++ & 1) === 0) mirror.apply(this, args);
+      // On the frames the shadows are not drawn on (alternate.ts).
+      if (!mirrorFrame() || walkSkipped('mirror')) return;
+      // The small things (grass, undergrowth, people, koi) are left out of the mirror: at a third of
+      // the screen's size, on rippled water, nobody can find them in it, and drawing them twice made
+      // every other frame twice as slow (docs/FRAME_TIME_REPORT.md, 2026-11-20).
+      const hidden: THREE.Object3D[] = [];
+      for (const o of NOT_MIRRORED) {
+        if (o.visible) {
+          o.visible = false;
+          hidden.push(o);
+        }
+      }
+      // The picture's drawing has just worked out where everything is: the mirror reuses that.
+      const scene = args[1];
+      const autoWas = scene.matrixWorldAutoUpdate;
+      if (!walkSkipped('matrices once')) scene.matrixWorldAutoUpdate = false;
+      try {
+        mirror.apply(this, args);
+      } finally {
+        scene.matrixWorldAutoUpdate = autoWas;
+        for (const o of hidden) o.visible = true;
+      }
     };
     return r;
   }, [land]);

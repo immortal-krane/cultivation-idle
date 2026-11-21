@@ -1,6 +1,6 @@
 # The 3D world: a real cultivation world to walk (plan, 2026-11-19)
 
-Not built. Not on the roadmap yet: where it goes is the owner's call (below). It comes from a long
+Not built. On the roadmap as stage 51, Next (owner, 2026-11-20), before the votes (stage 48). It comes from a long
 conversation the owner had with another assistant about the walk mode. Every claim that conversation
 made about the code was checked against the repo on 2026-11-19; where it was wrong, this says so.
 
@@ -272,6 +272,32 @@ scene on its own.
 
 ## Releases
 
+**Progress on release 1 (2026-11-20, uncommitted):** the frame-time test
+(`playwright.frametime.config.ts`, results in `docs/FRAME_TIME_REPORT.md`); placement rules
+(`world3d/placement.ts`: flowers on level ground, ferns and mushrooms in a tree's shade, shelf fungus
+up the trunks, bushes off the paths, the marsh's broad leaves at the water line); wind-bent pines on
+the foothills' ridges; three white farmhouses on the terraces; two terrace ponds with water of their
+own, a stone rim and koi (`world3d/koi.ts`, `KoiScene.tsx`); trees, undergrowth and rocks drawn in
+patches the renderer can skip. **Not yet:** the irrigation channels and arch bridges over them, the
+gallery and terrace sets. **The carried sword is built:** cut out of the male model in Blender
+(`scripts/blender/carried-sword.py`, originals in `art/archive/before-sword-2026-11-20/`), a black
+lacquer scabbard with bronze fittings, the same on the female model; the sword skinned twice, at the
+hips and in the right hand, and shown by state (`world3d/sword.ts`): X draws and sheathes (rebind in
+Settings), a cut or an art draws at once, it goes back by itself six seconds after the fight, and
+inside a building; the right arm reaches to the hilt in code rather than in a clip. On the sword
+path only. The four arts' forms (`world3d/swordForms.ts`): the thrust's lunge and streak, the
+crescent thrown, Flowing Water's ring and water-trailing cuts for eight seconds, Plum Blossom's
+five points and petals. No sitting exists yet, so "sitting sheathes" waits for the seated figure. **Channels done:** five irrigation channels along the terraces with their own water
+(`world3d/channels.ts`), each with a humped stone footbridge you walk over. **Sets built:** the covered
+gallery (bay, corner, end, stair) and the stone terrace (wall, corner, stairs) as parts with snap
+points (`world3d/sets.ts`, drawn in `architecture.ts`), tested to join with no gap; the Sword
+Courtyard built from them on a Foothills terrace: a raised square yard, stairs up its front, solid
+walls, gallery floors you stand on and pillars you walk round. Built in the game's own kit rather
+than Blender: the joins test exactly and the sets draw in one batch with the town.
+**Speed pass done:** the fuller drawing averages 60 a
+second on the owner's machine (was 53), with about 6% of frames still slow (was 12%); see the report.
+
+
 One playable release at a time, each with a walk you can take to see it.
 
 1. **A sword courtyard in Azure Foothills** (first milestone).
@@ -297,18 +323,20 @@ One playable release at a time, each with a walk you can take to see it.
    release of a few regions.
 8. **Frostpeak and Willowmere,** and **the saber, spear and staff,** one weapon a release.
 
-## For the owner to decide
+## Decided by the owner (2026-11-20)
 
-1. **Where this goes on the roadmap.** After the Soul Road (stage 50), or the first release sooner?
-2. **Steam.** Is a separate 3D client on Steam wanted at all? The plan assumes the web game only.
-3. **The seated figure on the pages:** the 3D figure, or your painting (as the Soul Road plan says),
-   with the 3D figure only in the walk and abode?
-4. **Hands:** "palms on thighs, hands nested" (this conversation) or "palms on knees, hands
-   together" (the Soul Road plan)?
-5. **Sheathing:** does the sword put itself away after some seconds out of a fight, or only when you
-   press the key or sit?
-6. **The instructor:** a feel-only practice, or a small daily reward? If a reward, what?
-7. **The three sect landscapes:** the look of each alignment's mountain.
-8. **The frame-time target** for your machine and for phones.
-9. **Credits:** the first batch's Meshy pieces come to about 45 credits (lotus, reeds, roots), plus
-   shrubs if no free kit fits. Each is confirmed before it is made.
+1. **Roadmap:** stage 51, next, before the votes (stage 48).
+2. **Steam:** web only. No separate 3D client; Steam stays the later stage 61, the same game.
+3. **Seated figure on the pages:** the owner's painting, as the Soul Road plan says. The 3D seated
+   figure is for the walk, the abode and the baths.
+4. **Hands:** Body, palms on the thighs; Soul, hands nested in the lap.
+5. **Sheathing:** the sword puts itself away a few seconds after a fight ends, and also on the key,
+   on sitting and on entering a building.
+6. **Instructor:** a small daily reward, once a day and capped like the walk's other daily finds
+   (for example a little technique mastery). The exact amount goes to the owner with release 5.
+7. **Sect landscapes:** as proposed. Righteous on terraced peaks with white halls, neutral in a
+   valley of workshops and gardens, demonic on black rock with red lanterns.
+8. **Frame-time target:** a smooth 60 frames a second in the fuller drawing on the owner's AMD 780M,
+   30 on a phone in the lighter drawing. A release that misses it does not ship.
+9. **Credits:** yes to about 45 for the lotus, reeds and roots. Each piece is still confirmed with
+   the owner, with its cost, just before it is made.

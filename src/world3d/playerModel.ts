@@ -1,4 +1,5 @@
 import type { Move } from './moves';
+import { FORM_LOOK } from './swordForms';
 
 /**
  * The 3D player model, when there is one (docs/SPEC.md (M19), M19.7).
@@ -71,8 +72,14 @@ export function clipForMove(clips: Clips, move: Move): string | null {
       return clips.combo.length ? clips.combo[move.combo % clips.combo.length] : clips.strike;
     case 'heavy':
       return clips.heavy ?? clips.strike;
-    case 'cast':
+    case 'cast': {
+      // A sword art with a form plays the cut that is its form (swordForms.ts).
+      const look = move.form ? FORM_LOOK[move.form] : null;
+      if (look?.clip === 'strike') return clips.strike ?? clips.cast;
+      if (look?.clip === 'heavy') return clips.heavy ?? clips.strike;
+      if (look?.clip === 'slash2') return clips.combo[1] ?? clips.strike;
       return clips.cast ?? clips.strike;
+    }
     case 'dodge':
       return clips.dodge;
     case 'flinch':

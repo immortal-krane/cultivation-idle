@@ -7,6 +7,8 @@ import type { Solid } from './controller';
 import { landFor, type LandProfile } from './regions';
 import { alongSegment, baseHeight, CLEARING, clearingHeight, heightAt, type Lake, type Pad, type River, type Road, type Shaped } from './terrain';
 import { bridgeRoads, layLake, layLavaFlow, layRiver, roadKeep } from './water';
+import { FOOTBRIDGE_RISE, fieldCrossings, footbridges, layChannels } from './channels';
+import { courtyard, GALLERY, STAIR_RUN, UNIT, type PartKind } from './sets';
 import { GROUND_RADIUS } from '../data/hunt';
 import { HIDDEN_PLACES } from '../data/hiddenPlaces';
 import { fallFor, groundsOf, groundSpot, LANDMARK_SIZE, landmarksOf, landmarkSpot, placeSecrets, placeSpots, roadOut, WAYSTONE_RADIUS, wayBearings, type Fall, type GatherSpot, type GroundSpot, type Keep, type LandmarkSpot, type SecretSpot, type Waystone } from './wilds';
@@ -43,6 +45,10 @@ export type PieceKind =
   | 'swords' | 'jaw' | 'tideBell' | 'furnace' | 'tallBanner'
   /** A stone bridge carrying a road over a river (water.ts). */
   | 'bridge'
+  /** A small arched footbridge carrying a road over a terrace's channel (channels.ts). */
+  | 'footbridge'
+  /** The building sets (sets.ts): the covered gallery's parts and the stone terrace's. */
+  | PartKind
   /** The stairs up to a sect's gate. */
   | 'stairs'
   /** Solid but not drawn: the feet of a gate's pillars, a gatehouse's towers, drawn by their gate. */
@@ -82,6 +88,10 @@ export interface Piece {
   mark?: string;
   /** A bridge's deck height, which the land under it does not decide. */
   top?: number;
+  /** A footbridge's water, under its arch (channels.ts): the channel's own, not the region's. */
+  water?: number;
+  /** A gallery's end bay (sets.ts): which of its ends its gable closes. */
+  gable?: 'in' | 'out';
   /** Stairs: the height at their foot (the end towards +z) and at their head. */
   steps?: { from: number; to: number };
   /** How far the ground falls away under it, at its lowest: a stone foundation is drawn that deep. */
@@ -127,6 +137,14 @@ export interface Deck {
   rot: number;
   /** The height of its top. */
   h: number;
+  /** A humped deck (a footbridge, channels.ts): this much higher in the middle, easing to `h` at each end. */
+  rise?: number;
+}
+
+/** A deck's height at `lz` along it (from its middle): its top, raised by its hump. */
+export function deckHeight(d: Deck, lz: number): number {
+  const k = Math.min(1, Math.abs(lz) / d.hd);
+  return d.h + (d.rise ?? 0) * (1 - k * k);
 }
 
 export interface Site {
@@ -402,7 +420,9 @@ function layLandmark(kind: LandmarkSpot['kind'], mark: string, x: number, z: num
 }
 
 /** Pieces that stand on posts, on water or over a river, or are flat on the ground already. */
-const NO_FOUNDATION = new Set<PieceKind>(['pier', 'boat', 'bridge', 'post', 'stairs', 'pool', 'crater', 'stones', 'swords', 'lantern']);
+/** The building sets' parts, which stand at their courtyard's floor (sets.ts). */
+const SET_KINDS = new Set<PieceKind>(['galleryRun', 'galleryCorner', 'galleryEnd', 'galleryStair', 'terraceWall', 'terraceCorner', 'terraceStair']);
+const NO_FOUNDATION = new Set<PieceKind>(['pier', 'boat', 'bridge', 'footbridge', 'terraceStair', 'galleryRun', 'galleryCorner', 'galleryEnd', 'galleryStair', 'post', 'stairs', 'pool', 'crater', 'stones', 'swords', 'lantern']);
 
 /** The lowest ground under a piece's footprint, sampled across it. */
 export function lowestUnder(land: LandProfile & Shaped, p: Pick<Piece, 'x' | 'z' | 'w' | 'd' | 'rot'>): number {
@@ -426,13 +446,119 @@ function placed(p: Piece, ox: number, oz: number): Piece {
 
 /** The footprint a piece blocks. Walls and posts use their own size; buildings a little inside theirs. */
 function footprint(p: Piece): Solid {
-  const inset = p.kind === 'wall' || p.kind === 'stall' || p.kind === 'post' ? 0 : 0.3;
+  const inset = p.kind === 'wall' || p.kind === 'stall' || p.kind === 'post' || p.kind === 'terraceWall' || p.kind === 'terraceCorner' ? 0 : 0.3;
   return { x: p.x, z: p.z, hw: p.w / 2 - inset, hd: p.d / 2 - inset, rot: p.rot };
 }
 
 const cache = new Map<string, Site>();
 
 /** A region's layout. The same every visit, and worked out once. */
+/** The regions with a sword courtyard, and how many units a side (sets.ts). */
+const COURTYARD: Record<string, number> = { azureFoothills: 5 };
+
+/**
+ * Where the sword courtyard stands: on a slope gentle enough to raise it on one terrace wall's
+ * height, its front (and stairs) facing down the hill toward the town, off the roads and clear of
+ * everything kept. Its floor a little above the highest ground under it. Seeded by the land.
+ */
+export function courtyardSpot(land: LandProfile & Shaped, keep: Keep[], roads: Road[]): { x: number; z: number; rot: number; floor: number } | null {
+  const half = (COURTYARD.azureFoothills * UNIT) / 2 + 1;
+  for (let i = 0; i < 1500; i++) {
+    const a = i * 2.39996 + land.seed * 0.31;
+    const r = 34 + ((i * 29) % 100);
+    const x = Math.sin(a) * r;
+    const z = Math.cos(a) * r;
+    if (keep.some((k) => Math.hypot(x - k.x, z - k.z) < k.r + half * 1.1)) continue;
+    if (roads.some((rd) => alongSegment(x, z, rd.a, rd.b).d < rd.width / 2 + half * 1.42 + 2)) continue;
+    // Facing the town.
+    const rot = Math.atan2(-x, -z);
+    const c = Math.cos(rot);
+    const s = Math.sin(rot);
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let u = -1; u <= 1; u += 0.25) {
+      for (let v = -1; v <= 1; v += 0.25) {
+        const lx = u * half;
+        const lz = v * half;
+        const h = heightAt(land, x + lx * c + lz * s, z - lx * s + lz * c);
+        lo = Math.min(lo, h);
+        hi = Math.max(hi, h);
+      }
+    }
+    if (lo < land.waterLevel + 0.6 || hi - lo > 3.4) continue;
+    const floor = hi + 0.3;
+    // The front must stand clear of the ground before it: a wall to climb, and room for the stairs.
+    const front = heightAt(land, x + (half + 2) * s, z + (half + 2) * c);
+    if (floor - front < 0.9 || floor - front > 3.8) continue;
+    return { x, z, rot, floor };
+  }
+  return null;
+}
+
+/** How many farmhouses stand out on a region's terraces. */
+const FARMSTEADS: Record<string, number> = { azureFoothills: 3 };
+
+/**
+ * Where a terrace farmhouse may stand: level ground well above the water, on one terrace (not
+ * straddling a step), off the roads and clear of everything else, and apart from the others.
+ * Seeded by the land, so the same farms stand there every visit.
+ */
+export function farmsteadSpots(land: LandProfile & Shaped, count: number, keep: Keep[], solids: Solid[]): { x: number; z: number; h: number }[] {
+  const out: { x: number; z: number; h: number }[] = [];
+  for (let i = 0; i < 2400 && out.length < count; i++) {
+    const a = i * 2.39996 + land.seed;
+    const r = 44 + ((i * 37) % 104);
+    const x = Math.sin(a) * r;
+    const z = Math.cos(a) * r;
+    if (keep.some((k) => Math.hypot(x - k.x, z - k.z) < k.r + 6)) continue;
+    if (out.some((o) => Math.hypot(x - o.x, z - o.z) < 28)) continue;
+    if ((land.roads ?? []).some((rd) => alongSegment(x, z, rd.a, rd.b).d < rd.width / 2 + 7)) continue;
+    if (solids.some((s) => Math.hypot(x - s.x, z - s.z) < 12)) continue;
+    const h = heightAt(land, x, z);
+    if (h - land.waterLevel < 2.2) continue;
+    // Level: the ground round it within a hand's breadth of its middle, all the way round.
+    let level = true;
+    for (let k = 0; k < 8 && level; k++) {
+      const b = (k / 8) * Math.PI * 2;
+      if (Math.abs(heightAt(land, x + Math.cos(b) * 4, z + Math.sin(b) * 4) - h) > 0.6) level = false;
+    }
+    if (level) out.push({ x, z, h });
+  }
+  return out;
+}
+
+/** How many koi ponds lie on a region's low terraces. */
+const PONDS: Record<string, number> = { azureFoothills: 3, ownSect: 1 };
+
+/**
+ * Where a koi pond may lie: on a terrace's level ground, well inside one step so its rim is whole
+ * all the way round, clear of everything kept and of the other ponds. A pond has water of its own
+ * (Lake.surface), a hand below the terrace, so it lies in the terrace as the painting's do.
+ * Seeded by the land.
+ */
+export function pondSpots(land: LandProfile & Shaped, count: number, keep: Keep[]): Lake[] {
+  const out: Lake[] = [];
+  for (let i = 0; i < 3000 && out.length < count; i++) {
+    const a = i * 2.39996 + land.seed * 0.7;
+    const d = 34 + ((i * 53) % 110);
+    const x = Math.sin(a) * d;
+    const z = Math.cos(a) * d;
+    const r = 4.5 + ((i * 7) % 3);
+    const bank = 3;
+    if (keep.some((k) => Math.hypot(x - k.x, z - k.z) < k.r + r + 6)) continue;
+    if (out.some((o) => Math.hypot(x - o.x, z - o.z) < o.r + r + 24)) continue;
+    const h = heightAt(land, x, z);
+    if (h - land.waterLevel < 0.8) continue;
+    let level = true;
+    for (let k = 0; k < 12 && level; k++) {
+      const b = (k / 12) * Math.PI * 2;
+      if (Math.abs(heightAt(land, x + Math.cos(b) * (r + bank + 1), z + Math.sin(b) * (r + bank + 1)) - h) > 0.3) level = false;
+    }
+    if (level) out.push({ x, z, r, bank, bed: h - 1.1, surface: h - 0.2 });
+  }
+  return out;
+}
+
 export function siteFor(regionId: string): Site {
   const hit = cache.get(regionId);
   if (hit) return hit;
@@ -581,6 +707,8 @@ export function siteFor(regionId: string): Site {
     const lake = layLake(regionId, land, river, [...waterKeep, ...roadKeep(roads)]);
     if (lake) lakes.push(lake);
   }
+  // Koi ponds on the low terraces (docs/3D-WORLD-PLAN.md, release 1; koi.ts), where the painting has them.
+  for (const pond of pondSpots(shapedSoFar(), PONDS[regionId] ?? 0, [...waterKeep, ...roadKeep(roads)])) lakes.push(pond);
 
   // Bridges where the roads cross the river. Lava cannot be waded, so a lava river would cut the
   // land in two, bridged or not, and leave whatever lies off the roads beyond it out of reach: a
@@ -601,7 +729,24 @@ export function siteFor(regionId: string): Site {
       decks.push({ x: b.x, z: b.z, hw: b.width / 2, hd: b.half + 1, rot: b.rot, h: b.h });
       pieces.push(piece('bridge', b.x, b.z, b.rot, b.width, (b.half + 1) * 2, style, { solid: false, top: b.h }));
     }
+    // The terraces' channels (channels.ts), clear of everything laid so far, and a footbridge
+    // wherever a road crosses one, its deck at the road's height before the channel was cut.
+    const channels = layChannels(regionId, land, [
+      ...waterKeep,
+      ...lakes.map((l) => ({ x: l.x, z: l.z, r: l.r + l.bank + 4 })),
+      ...bridged.bridges.map((b) => ({ x: b.x, z: b.z, r: b.half + 8 })),
+    ]);
+    const before = shapedSoFar();
+    const onRoads = footbridges(roads, channels, (x, z) => heightAt(before, x, z));
+    const cut = { ...before, rivers: [...rivers, ...channels] };
+    for (const f of [...onRoads, ...fieldCrossings(channels, onRoads, (x, z) => heightAt(cut, x, z))]) {
+      decks.push({ x: f.x, z: f.z, hw: f.width / 2, hd: f.length / 2, rot: f.rot, h: f.deck, rise: FOOTBRIDGE_RISE });
+      pieces.push(piece('footbridge', f.x, f.z, f.rot, f.width, f.length, style, { solid: false, top: f.deck, water: f.water }));
+    }
+    rivers.push(...channels);
   }
+  // What stands later keeps off the channels: points along them, kept clear.
+  const channelKeep: Keep[] = rivers.filter((r) => r.surface !== undefined).flatMap((r) => r.pts.filter((_, i) => i % 2 === 0).map((p) => ({ x: p.x, z: p.z, r: 2.5 })));
 
   // The battlefield's swords and banners are older than its roads: none stand in one.
   for (let i = pieces.length - 1; i >= 0; i--) {
@@ -616,6 +761,7 @@ export function siteFor(regionId: string): Site {
     ...bridged.bridges.map((b) => ({ x: b.x, z: b.z, r: b.half + 6 })),
     ...waystones.map((w) => ({ x: w.x, z: w.z, r: 10 })),
     { x: 0, z: spawnZ, r: 20 },
+    ...channelKeep.map((k) => ({ ...k, r: k.r + 6 })),
   ];
   for (const def of landmarksOf(regionId)) {
     if (def.kind === 'pier' || def.kind === 'fallenGod') {
@@ -644,10 +790,86 @@ export function siteFor(regionId: string): Site {
       ...waystones.map((w) => ({ x: w.x, z: w.z, r: GROUND_RADIUS * 0.6 })),
       ...grounds.map((g) => ({ x: g.x, z: g.z, r: GROUND_RADIUS * 1.6 })),
       { x: 0, z: spawnZ, r: GROUND_RADIUS + 10 },
+      ...channelKeep,
     ];
     const at = groundSpot(shapedSoFar(), def, solidsSoFar, keepOut);
     grounds.push({ id: def.id, name: def.name, x: at.x, z: at.z, r: GROUND_RADIUS });
     places.push({ name: def.name, x: at.x, z: at.z, r: GROUND_RADIUS });
+  }
+
+  // The sword courtyard (sets.ts; docs/3D-WORLD-PLAN.md, release 1): a raised square of level ground
+  // on a terrace, walled, with stairs up its front and a covered gallery round three sides.
+  if (COURTYARD[regionId]) {
+    const spot = courtyardSpot(shapedSoFar(), [
+      ...landmarks.map((l) => ({ x: l.x, z: l.z, r: LANDMARK_SIZE[l.kind] + 6 })),
+      ...waystones.map((w) => ({ x: w.x, z: w.z, r: 8 })),
+      ...bridged.bridges.map((b) => ({ x: b.x, z: b.z, r: b.half + 4 })),
+      ...channelKeep,
+      { x: 0, z: spawnZ, r: 14 },
+      ...grounds.map((g) => ({ x: g.x, z: g.z, r: g.r })),
+      ...(sect ? [{ x: sect.x, z: sect.z, r: SECT_RADIUS + 12 }] : []),
+      ...lakes.map((l) => ({ x: l.x, z: l.z, r: l.r + l.bank + 3 })),
+      { x: 0, z: 0, r: R + 18 },
+    ], roads);
+    if (spot) {
+      const { parts, half } = courtyard(COURTYARD[regionId]);
+      const c = Math.cos(spot.rot);
+      const sn = Math.sin(spot.rot);
+      const world = (x: number, z: number) => ({ x: spot.x + x * c + z * sn, z: spot.z - x * sn + z * c });
+      pads.push({ x: spot.x, z: spot.z, r: half, h: spot.floor, falloff: 0.6, square: spot.rot });
+      for (const part of parts) {
+        const at = world(part.x, part.z);
+        const rot = spot.rot + part.rot;
+        const gallery = part.kind.startsWith('gallery');
+        const corner = part.kind === 'terraceCorner' || part.kind === 'galleryCorner';
+        const across = part.kind === 'galleryCorner' ? GALLERY.width : part.kind.startsWith('gallery') ? GALLERY.width : 0.6;
+        const along = corner ? across : UNIT;
+        if (part.kind === 'terraceStair') {
+          // The stairs: from the ground in front of the wall up to the yard, on a graded road.
+          const out = (d: number) => world(part.x + (-Math.cos(part.rot)) * d, part.z + Math.sin(part.rot) * d);
+          const foot = out(STAIR_RUN - 0.3);
+          const ground = heightAt(shapedSoFar(), foot.x, foot.z);
+          const head = out(-1.2);
+          roads.push({ a: { ...foot, h: ground }, b: { ...head, h: spot.floor }, width: UNIT - 0.8, stairs: true });
+          pieces.push(piece('terraceStair', at.x, at.z, rot, across, along, style, { solid: false, top: spot.floor, steps: { from: ground, to: spot.floor } }));
+          continue;
+        }
+        pieces.push(piece(part.kind, at.x, at.z, rot, across, along, style, { solid: !gallery, top: spot.floor, gable: part.gable }));
+        if (gallery) {
+          // You walk the gallery's floor, and round its pillars.
+          decks.push({ x: at.x, z: at.z, hw: across / 2, hd: along / 2, rot, h: spot.floor + GALLERY.floor });
+          const g = GALLERY.width / 2 - 0.15;
+          const ends = part.kind === 'galleryCorner' ? [-g, g] : part.kind === 'galleryEnd' ? [-UNIT / 2 + 0.15, UNIT / 2 - 0.15] : [-UNIT / 2 + 0.15];
+          for (const lz of ends) {
+            for (const lx of [-g, g]) {
+              const pc = world(part.x + lx * Math.cos(part.rot) + lz * Math.sin(part.rot), part.z - lx * Math.sin(part.rot) + lz * Math.cos(part.rot));
+              pieces.push(piece('post', pc.x, pc.z, rot, 0.3, 0.3, style));
+            }
+          }
+        }
+      }
+      places.push({ name: 'The Sword Courtyard', x: spot.x, z: spot.z, r: half + 2 });
+    }
+  }
+
+  // The foothills' terraces are farmed (docs/3D-WORLD-PLAN.md, release 1): white-walled farmhouses
+  // out on their level ground, as in the painting, each facing down towards the town.
+  const farms = FARMSTEADS[regionId] ?? 0;
+  if (farms) {
+    const keepOut: Keep[] = [
+      ...keep(),
+      ...grounds.map((g) => ({ x: g.x, z: g.z, r: g.r + 6 })),
+      ...(sect ? [{ x: sect.x, z: sect.z, r: SECT_RADIUS + 16 }] : []),
+      { x: 0, z: 0, r: R + 26 },
+      ...lakes.map((l) => ({ x: l.x, z: l.z, r: l.r + l.bank + 4 })),
+    ];
+    const solidsSoFar = pieces.filter((p) => p.solid).map(footprint);
+    for (const at of farmsteadSpots(shapedSoFar(), farms, keepOut, solidsSoFar)) {
+      pads.push({ x: at.x, z: at.z, r: 5.5, h: at.h, falloff: 5 });
+      const rot = Math.atan2(-at.x, -at.z);
+      pieces.push(piece('house', at.x, at.z, rot, 6.5, 5, style, { storeys: 1 }));
+      places.push({ name: 'A terrace farmhouse', x: at.x, z: at.z, r: 6 });
+    }
   }
 
   // The doors: just in front of each venue's building (and of the sect's main hall), and the
@@ -661,7 +883,7 @@ export function siteFor(regionId: string): Site {
   }
   if (town?.venues.includes('market')) doors.push({ x: 0, z: 0, r: town.tier === 'village' ? 3.5 : 3, venue: 'market', name: `${town.name} Market` });
   const shaped: LandProfile & Shaped = { ...land, rivers, lakes, pads, roads };
-  for (const p of pieces) p.y = p.kind === 'pier' ? decks[0].h - 0.5 : p.kind === 'bridge' ? p.top! - 0.35 : p.steps ? p.steps.from : heightAt(shaped, p.x, p.z);
+  for (const p of pieces) p.y = p.kind === 'pier' ? decks[0].h - 0.5 : p.kind === 'bridge' || p.kind === 'footbridge' ? p.top! - 0.35 : SET_KINDS.has(p.kind) ? p.top! : p.steps ? p.steps.from : heightAt(shaped, p.x, p.z);
   // Nothing stands over open air: where the ground falls away under a piece, its foundation goes
   // down to meet it (a wall along a slope showed a gap of five metres under it).
   for (const p of pieces) {
@@ -672,6 +894,7 @@ export function siteFor(regionId: string): Site {
   const solids = pieces.filter((p) => p.solid).map(footprint);
   // Last, what is found out in the wilds, on the land as it now is.
   const around: Keep[] = [
+    ...channelKeep,
     ...landmarks.map((l) => ({ x: l.x, z: l.z, r: LANDMARK_SIZE[l.kind] + 3 })),
     ...waystones.map((w) => ({ x: w.x, z: w.z, r: 8 })),
     { x: 0, z: spawnZ, r: 14 },

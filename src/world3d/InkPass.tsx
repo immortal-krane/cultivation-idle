@@ -1,7 +1,8 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { GLOW_LAYER, NO_INK_LAYER } from './glow';
+import { walkSkipped } from './skipped';
 
 /**
  * The whole-frame ink pass (docs/SPEC.md (M19), M19.7): brush lines where the land's silhouettes
@@ -88,6 +89,43 @@ const fragmentShader = /* glsl */ `
 `;
 
 const clearWas = new THREE.Color();
+/** How far the ink's depth is drawn: a little past where its lines have faded out. */
+const INK_FAR = 200;
+
+const viewFrustum = new THREE.Frustum();
+const viewMatrix = new THREE.Matrix4();
+const GLOW_BIT = 1 << GLOW_LAYER;
+
+/**
+ * Whether anything that shines (glow.ts) is drawn and in view. The shining things are looked for in
+ * the scene twice a second (they come and go as lanterns light and fireflies rise); each frame only
+ * those few are checked against the view.
+ */
+function shinesInView(scene: THREE.Scene, camera: THREE.Camera, scan: { list: THREE.Object3D[]; frames: number }): boolean {
+  if (scan.frames-- <= 0) {
+    scan.frames = 30;
+    scan.list = [];
+    scene.traverse((o) => {
+      if (o.layers.mask & GLOW_BIT && ((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite || (o as THREE.Line).isLine)) scan.list.push(o);
+    });
+  }
+  if (!scan.list.length) return false;
+  viewFrustum.setFromProjectionMatrix(viewMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  return scan.list.some((o) => {
+    for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
+    return !o.frustumCulled || viewFrustum.intersectsObject(o);
+  });
+}
+
+/** The glow's pictures, half the depth's size (or the same, under the frame-time test's 'quarter glow' switch). */
+function sizeGlow(t: { a: THREE.WebGLRenderTarget; b: THREE.WebGLRenderTarget }, w: number, h: number): void {
+  const k = walkSkipped('quarter glow') ? 1 : 0.5;
+  const gw = Math.max(1, Math.round(w * k));
+  const gh = Math.max(1, Math.round(h * k));
+  if (t.a.width === gw && t.a.height === gh) return;
+  t.a.setSize(gw, gh);
+  t.b.setSize(gw, gh);
+}
 
 /** Sets a shader's input, for a pass made once and reused every frame. */
 function feed(material: THREE.ShaderMaterial, name: string, value: unknown): void {
@@ -96,6 +134,8 @@ function feed(material: THREE.ShaderMaterial, name: string, value: unknown): voi
 
 export function InkPass({ strength = 1, glow = true }: { strength?: number; glow?: boolean }) {
   const size = useThree((st) => st.size);
+  const glowDrawn = useRef(false);
+  const scan = useMemo(() => ({ list: [] as THREE.Object3D[], frames: 0 }), []);
   // The glow: the shining things drawn into a half-size picture that shares the solid world's depth
   // (so a lantern behind a hill stays behind it), blurred back and forth, and added over the frame.
   const glowTargets = useMemo(() => {
@@ -143,8 +183,10 @@ export function InkPass({ strength = 1, glow = true }: { strength?: number; glow
     const w = Math.max(1, Math.round(size.width * 0.5));
     const h = Math.max(1, Math.round(size.height * 0.5));
     target.setSize(w, h);
-    glowTargets.a.setSize(w, h);
-    glowTargets.b.setSize(w, h);
+    // The glow is blurred at half the depth's size again (a quarter of the screen's): it is soft
+    // through and through, so the smaller picture cannot be told apart, and the blur's passes over
+    // a picture this size were a sixth of the whole frame's time (docs/FRAME_TIME_REPORT.md).
+    sizeGlow(glowTargets, w, h);
     (overlay.material.uniforms.texel.value as THREE.Vector2).set(1 / w, 1 / h);
   }, [size, target, overlay, glowTargets]);
   useEffect(
@@ -163,11 +205,27 @@ export function InkPass({ strength = 1, glow = true }: { strength?: number; glow
   // Priority 1: after everything has moved, this draws the frame itself (the picture, then the ink).
   useFrame(({ gl, scene, camera }) => {
     const cam = camera as THREE.PerspectiveCamera;
-    (overlay.material.uniforms.clip.value as THREE.Vector2).set(cam.near, cam.far);
+    // 'old ink' (the frame-time test's switch): the depth drawn all the way out, as before.
+    const inkFar = walkSkipped('new ink') ? cam.far : Math.min(cam.far, INK_FAR);
+    (overlay.material.uniforms.clip.value as THREE.Vector2).set(cam.near, inkFar);
     gl.autoClear = true;
     gl.setRenderTarget(null);
     gl.render(scene, camera);
-    // The depth of the solid world alone.
+    if (walkSkipped('ink')) {
+      gl.autoClear = false;
+      return;
+    }
+    // Every object's place in the world is worked out by the picture's drawing just now: the depth
+    // and the glow reuse it rather than work it all out again (docs/FRAME_TIME_REPORT.md).
+    const autoWas = scene.matrixWorldAutoUpdate;
+    if (!walkSkipped('matrices once')) scene.matrixWorldAutoUpdate = false;
+    // The depth of the solid world alone, only as far as a line can still be seen: the lines fade
+    // out by 190 m, and drawing the depth out to the camera's 900 cost the world a second time over.
+    const far = cam.far;
+    if (far > inkFar) {
+      cam.far = inkFar;
+      cam.updateProjectionMatrix();
+    }
     const layers = camera.layers.mask;
     camera.layers.set(0);
     const was = scene.overrideMaterial;
@@ -176,13 +234,22 @@ export function InkPass({ strength = 1, glow = true }: { strength?: number; glow
     scene.overrideMaterial = depthOnly;
     scene.background = null;
     scene.fog = null;
+    // The frame-time test's switch: the undergrowth and stones left out of the depth.
+    const small = walkSkipped('small in ink') ? scene.getObjectByName('small') : undefined;
+    if (small) small.visible = false;
     gl.setRenderTarget(target);
     gl.clear(true, true, false);
     gl.render(scene, camera);
+    if (small) small.visible = true;
     scene.overrideMaterial = was;
     // The shining things, over that depth: into the depth target itself (its colour is never read),
     // then blurred out into the glow targets.
-    if (glow) {
+    // Only when something that shines is in view: by day on open ground nothing is, and the glow's
+    // drawing and blur cost a sixth of the frame for a picture of nothing (FRAME_TIME_REPORT.md).
+    const glowing = glow && !walkSkipped('glow') && (walkSkipped('glow always') || shinesInView(scene, camera, scan));
+    glowDrawn.current = glowing;
+    if (glowing) {
+      sizeGlow(glowTargets, target.width, target.height);
       camera.layers.set(GLOW_LAYER);
       gl.setRenderTarget(target);
       gl.getClearColor(clearWas);
@@ -210,11 +277,16 @@ export function InkPass({ strength = 1, glow = true }: { strength?: number; glow
     }
     scene.background = background;
     scene.fog = fog;
+    scene.matrixWorldAutoUpdate = autoWas;
     camera.layers.mask = layers;
+    if (cam.far !== far) {
+      cam.far = far;
+      cam.updateProjectionMatrix();
+    }
     gl.setRenderTarget(null);
     gl.autoClear = false;
     gl.render(overlay.scene, overlay.camera);
-    if (glow) {
+    if (glowDrawn.current) {
       feed(glowPasses.add, 'tGlow', glowTargets.b.texture);
       gl.render(glowPasses.addScene, overlay.camera);
     }

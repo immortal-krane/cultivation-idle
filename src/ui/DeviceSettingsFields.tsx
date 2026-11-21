@@ -1,4 +1,5 @@
-import { updateSettings, useSettings, type DeviceSettings } from '../platform/settings';
+import { useEffect, useState } from 'react';
+import { freeSwordKey, keyName, updateSettings, useSettings, type DeviceSettings } from '../platform/settings';
 
 /**
  * The device presentation settings, as controls.
@@ -50,6 +51,55 @@ export function DeviceSettingsFields({ group = 'all' }: { group?: DeviceGroup })
       {show('display') && toggle('Tick items you have had', 'codexTick', 'A green ✓ beside items already in your codex, in markets, the auction and the travelling merchants, so the new ones stand out.')}
       {show('start') && toggle('Open straight into the game', 'skipMenu', 'Skip the main menu and carry on with your last cultivator. Return to main menu still brings it back.')}
       {show('motion') && settings.walking && toggle('Lighter walking mode', 'lightWalk', 'Walking the world in 3D: fewer trees, no ink lines and lighter weather, for a phone or a slower computer.')}
+      {show('motion') && settings.walking && <SwordKeyRow />}
     </>
+  );
+}
+
+/**
+ * The walk's Draw/Sheathe key (world3d/sword.ts): press the button, then the key you want. A key
+ * the walk already uses is refused, with which it is; Escape leaves it as it was.
+ */
+function SwordKeyRow() {
+  const { swordKey } = useSettings();
+  const [listening, setListening] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => {
+    if (!listening) return;
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.code === 'Escape') {
+        setListening(false);
+        setNote(null);
+        return;
+      }
+      if (!freeSwordKey(e.code)) {
+        setNote(`${keyName(e.code) || e.key} is taken by the walk, or cannot be used. Try another key.`);
+        return;
+      }
+      updateSettings({ swordKey: e.code });
+      setNote(`Draw or sheathe is now ${keyName(e.code)}.`);
+      setListening(false);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [listening]);
+  return (
+    <div className="setting-row">
+      <span>
+        Draw or sheathe your sword
+        <div className="faint text-xs">The key that draws your sword in the walk, or puts it away. On the sword path; a cut draws it too.</div>
+        <div className="faint text-xs" role="status" aria-live="polite">
+          {note}
+        </div>
+      </span>
+      <button type="button" className="small" onClick={() => {
+        setNote(listening ? null : 'Press the key you want, or Escape to keep this one.');
+        setListening(!listening);
+      }}>
+        {listening ? 'Press a key…' : keyName(swordKey)}
+      </button>
+    </div>
   );
 }

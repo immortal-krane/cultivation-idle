@@ -1,9 +1,10 @@
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { seatHeight } from './riding';
 import { playFor, playMove, useRiggedModel } from './riggedModel';
 import type { Walker } from './walker';
+import { inHand, reach } from './sword';
 
 /**
  * The player as a 3D model, when one has been made (docs/SPEC.md (M19), M19.7; the rules are
@@ -12,8 +13,18 @@ import type { Walker } from './walker';
  * fast the figure is moving. If it fails to load, the stand-in figure is drawn instead.
  */
 
-export function ModelFigure({ url, walker, ramp, still, onReady, onFail }: { url: string; walker: Walker; ramp: THREE.Texture; still: boolean; onReady?: () => void; onFail: () => void }) {
+export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, onFail }: {
+  url: string;
+  walker: Walker;
+  ramp: THREE.Texture;
+  still: boolean;
+  /** Carries the jian (sword.ts): on the sword path. Otherwise the sword and scabbard are not drawn. */
+  sword?: boolean;
+  onReady?: () => void;
+  onFail: () => void;
+}) {
   const loaded = useRiggedModel(url, ramp, onReady, onFail);
+  const carried = useMemo(() => (loaded ? swordParts(loaded.root) : null), [loaded]);
   const holder = useRef<THREE.Group>(null);
   const playing = useRef<string | null>(null);
   // The last fighting move started (moves.ts), so a new one restarts its clip.
@@ -37,6 +48,24 @@ export function ModelFigure({ url, walker, ramp, still, onReady, onFail }: { url
     if (hips.current === null) hips.current = hipsHeight(loaded.root, h);
     // A bone the clip does not move keeps what was done to it last frame: put it back first.
     undo();
+    if (carried) {
+      // At the hip or in the hand (sword.ts): it changes hands halfway through a draw or a sheathe.
+      const held = sword && inHand(walker.sword);
+      carried.scabbard.visible = sword;
+      carried.atHip.visible = sword && !held;
+      carried.inHand.visible = held;
+      // Drawing or sheathing: the right hand goes across to the hilt at the left hip and back.
+      const r = sword && !ride ? reach(walker.sword) : 0;
+      if (r > 0) {
+        h.updateMatrixWorld(true);
+        h.getWorldQuaternion(rootQ);
+        const root = loaded.root;
+        turn(root.getObjectByName('RightArm'), Z, 0.75 * r);
+        turn(root.getObjectByName('RightArm'), X, -0.45 * r);
+        turn(root.getObjectByName('RightForeArm'), X, -0.9 * r);
+        turn(root.getObjectByName('Spine01'), Y, 0.25 * r);
+      }
+    }
     if (ride && hips.current !== null) {
       h.position.y = m.y + seatHeight(ride) - hips.current;
       seated(loaded.root, h);
@@ -53,6 +82,30 @@ const rootQ = new THREE.Quaternion();
 const axis = new THREE.Vector3();
 const X = new THREE.Vector3(1, 0, 0);
 const Y = new THREE.Vector3(0, 1, 0);
+const Z = new THREE.Vector3(0, 0, 1);
+
+/**
+ * The scabbard and the sword twice over, at the hip and in the right hand, each skinned to its bone
+ * (scripts/blender/carried-sword.py), or null on a model without them. A part is found with its ink
+ * outline, which is drawn as a copy beside it (riggedModel.ts).
+ */
+function swordParts(root: THREE.Object3D) {
+  const part = (name: string) => {
+    const mesh = root.getObjectByName(name);
+    if (!mesh) return null;
+    const hull = mesh.parent?.children.find((c) => c.userData.hullOf === mesh.uuid) ?? null;
+    return {
+      set visible(on: boolean) {
+        mesh.visible = on;
+        if (hull) hull.visible = on;
+      },
+    };
+  };
+  const atHip = part('Jian');
+  const inHand = part('JianInHand');
+  const scabbard = part('Scabbard');
+  return atHip && inHand && scabbard ? { atHip, inHand, scabbard } : null;
+}
 
 /** The hips' height above the figure's feet, or null if the model has no hips bone. */
 function hipsHeight(root: THREE.Object3D, holder: THREE.Object3D): number | null {

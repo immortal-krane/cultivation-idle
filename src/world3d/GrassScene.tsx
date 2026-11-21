@@ -17,6 +17,8 @@ import type { Walker } from './walker';
 
 const REACH = 26;
 const BOX = REACH * 2;
+/** How many tufts a frame moves to a new spot, at most, while walking. */
+const PER_FRAME = 40;
 
 /** One tuft, a metre tall: blades fanned about its root, each a thin triangle, dark at the root. */
 function tuft(root: string, tip: string, reeds: boolean): THREE.BufferGeometry {
@@ -117,6 +119,8 @@ export function GrassScene({ look, colours, walker, ramp, still, light, wind, al
     placedAt.current = new Float32Array(seeds.length * 2).fill(NaN);
   }, [seeds, allowed]);
   const clock = useRef(0);
+  // Where the next frame's share starts, so every tuft gets its turn.
+  const turn = useRef(0);
   useFrame((_, raw) => {
     const m = mesh.current;
     if (!m) return;
@@ -130,11 +134,29 @@ export function GrassScene({ look, colours, walker, ramp, still, light, wind, al
     const at = placedAt.current;
     if (at.length !== seeds.length * 2) return;
     let moved = false;
+    // Working out where a tuft may grow and how high the ground is costs: walking, a whole row of
+    // them crosses the square's edge at once, and doing the row in one frame made every few frames
+    // twice as slow (docs/FRAME_TIME_REPORT.md, 2026-11-20). So a frame does a share of them and
+    // leaves the rest for the next: they are at the square's far edge, where the grass has shrunk
+    // to nothing, so a frame or two late is never seen. All at once only when most are out of
+    // place (arriving, or carried somewhere), when the grass round you is wanted now.
+    let stale = 0;
     for (let i = 0; i < seeds.length; i++) {
       const s = seeds[i];
       const x = cx - REACH + ((((s.x - cx + REACH) % BOX) + BOX) % BOX);
       const z = cz - REACH + ((((s.z - cz + REACH) % BOX) + BOX) % BOX);
+      if (at[i * 2] !== x || at[i * 2 + 1] !== z) stale++;
+    }
+    if (!stale) return;
+    let budget = stale > seeds.length / 4 ? stale : PER_FRAME;
+    const from = turn.current++ % seeds.length;
+    for (let n = 0; n < seeds.length && budget > 0; n++) {
+      const i = (from + n) % seeds.length;
+      const s = seeds[i];
+      const x = cx - REACH + ((((s.x - cx + REACH) % BOX) + BOX) % BOX);
+      const z = cz - REACH + ((((s.z - cz + REACH) % BOX) + BOX) % BOX);
       if (at[i * 2] === x && at[i * 2 + 1] === z) continue;
+      budget--;
       at[i * 2] = x;
       at[i * 2 + 1] = z;
       const grows = allowed(x, z);
