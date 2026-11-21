@@ -15,6 +15,8 @@ import { isTravelling } from './place';
 import { inSeclusion } from './seclusion';
 import { canPerform, completeAction, effectiveInterval } from './skills';
 import { localDateKey } from './time';
+import { UNIVERSE_REALM } from '../../data/universe';
+import { realmTitle } from '../../data/realms';
 
 // Dao abilities (data/daoAbilities.ts): which are awake, and how strong. What each one does in a fight
 // is at the moment it happens, in systems/combat.ts.
@@ -86,6 +88,43 @@ export function abilitySlotBlocker(state: GameState, slot: DaoAbilitySlot, index
   if (!def || def.slot !== slot) return `The ${DAOS[id]?.name ?? 'Dao'} has no ability for that slot.`;
   if (abilityTier(state, id) === null) return `The ${DAOS[id].name} needs ${DAO_LEVEL_NAMES[ABILITY_LEVEL]}.`;
   return null;
+}
+
+/**
+ * Where a Dao's ability stands, in words a player can act on (a player, 2026-11-21): working and how
+ * much, or why not, and what the next level brings. The numbers are the ones gameplay reads
+ * (abilityValue, DAO_ABILITY_BY_DAO), so the page cannot disagree with the game.
+ */
+export function abilityStatus(state: GameState, id: DaoId): { active: boolean; value: number; why: string | null; next: string | null; note: string | null } {
+  const def = DAO_ABILITY_BY_DAO[id];
+  if (!def) return { active: false, value: 0, why: 'This Dao has no ability of its own.', next: null, note: null };
+  const tier = abilityTier(state, id);
+  const level = state.daos[id]?.level ?? 0;
+  const next =
+    // Asleep, the ability's own line already says what Dao Seed brings.
+    tier === null
+      ? null
+      : tier < 2
+        ? `At ${DAO_LEVEL_NAMES[ABILITY_LEVEL + tier + 1]}: ${def.says(def.values[tier + 1], def.extra?.[tier + 1] ?? 0)}`
+        : level < MAX_DAO_LEVEL
+          ? `At ${DAO_LEVEL_NAMES[MAX_DAO_LEVEL]}, its Unity effect.`
+          : null;
+  // Abilities that wait on a realm even when slotted.
+  const note = id === 'world' && state.player.realm < UNIVERSE_REALM ? `Its universe half waits for ${realmTitle(UNIVERSE_REALM)}; the worlds half works now.` : null;
+  if (abilityAwake(state, id)) return { active: true, value: abilityValue(state, id), why: null, next, note };
+  let why: string;
+  if (tier === null) why = `Asleep: the ${DAOS[id].name} needs ${DAO_LEVEL_NAMES[ABILITY_LEVEL]} (now ${DAO_LEVEL_NAMES[level] ?? 'not begun'}).`;
+  else {
+    const at = state.legacy.daoBuild[def.slot].indexOf(id);
+    const slots = abilitySlotCount(state);
+    why =
+      at >= slots
+        ? `In ${def.slot} slot ${at + 1}, which your realm does not hold yet (${realmTitle(ABILITY_SLOT_REALMS[at] ?? 0)} opens it).`
+        : slots === 0
+          ? 'No ability slots yet.'
+          : `Not in a ${def.slot} slot: put it in one of your ${slots} on the Dao page to wake it.`;
+  }
+  return { active: false, value: 0, why, next, note };
 }
 
 /** Put an ability in a slot. Already in another of them, the two change places. */

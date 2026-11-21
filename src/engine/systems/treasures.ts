@@ -11,6 +11,7 @@ import {
   TREASURE_BY_ID,
   devourWorth,
   lowestEdibleRank,
+  potencyCap,
   treasureSlots,
   type TreasureDef,
 } from '../../data/treasures';
@@ -59,7 +60,19 @@ export function attunedTreasures(state: GameState): TreasureInstance[] {
  */
 export function effectivePotency(inst: TreasureInstance): number {
   const def = treasureDef(inst);
-  return def.potency * (1 + inst.devoured * DEVOUR_POTENCY_STEP);
+  return Math.min(potencyCap(def), uncappedPotency(inst));
+}
+
+/** What feeding would have made it with no ceiling: shown beside the cap, so excess is visible. */
+export function uncappedPotency(inst: TreasureInstance): number {
+  return treasureDef(inst).potency * (1 + inst.devoured * DEVOUR_POTENCY_STEP);
+}
+
+/** How many full meals it would take to reach its cap from here, or 0 when it is there. */
+export function mealsToCap(inst: TreasureInstance): number {
+  const def = treasureDef(inst);
+  const gap = potencyCap(def) - uncappedPotency(inst);
+  return gap <= 0 ? 0 : gap / (def.potency * DEVOUR_POTENCY_STEP);
 }
 
 /**
@@ -399,6 +412,117 @@ export function devour(ctx: GameContext, eaterUid: number, foodUid: number): Dev
         : `${eaterDef.name} devours ${foodDef.name} and becomes ${after.name}, rank ${after.rank} on the ${after.tier === 'immortal' ? 'Immortal' : 'Heavenly'} Ranking. It will not stoop to rank ${lowestEdibleRank(after.rank) + 1} or worse again.`
       : `${after.name} devours ${foodDef.name}. ${more} more of that calibre and it climbs.`,
   };
+}
+
+// ── Feeding several at once (a player, 2026-11-21) ──
+//
+// A checklist like the breakthrough pills': tick the treasures to feed, see what the meal will do
+// before anything is spent, confirm once. Each is fed in turn, checked again as it goes: a treasure
+// that climbs stops recognising lesser food, so what would be refused partway is said beforehand and
+// left uneaten.
+
+export interface FeedPreview {
+  /** Fed in this order, each with what it is worth when its turn comes. */
+  eaten: { uid: number; worth: number }[];
+  /** Left uneaten, with why: refused when its turn came, or nothing to gain at the top. */
+  wasted: { uid: number; reason: string }[];
+  /** Eaten, but worth less by its turn than now, since the treasure climbed past it: better kept for later. */
+  cheapened: { uid: number; now: number; then: number }[];
+  /** Where it will stand, and how far toward the next place. */
+  rankFrom: number;
+  rankTo: number;
+  pointsTo: number;
+  potencyFrom: number;
+  potencyTo: number;
+  /** The most it can reach by feeding, where it stands at the end (potencyCap). */
+  cap: number;
+  /** Potency the meal would have given past the cap: kept on the treasure, but adding nothing now. */
+  pastCap: number;
+}
+
+/** What feeding these treasures to this one, in this order, would do. Nothing is spent. */
+export function previewFeed(state: GameState, eaterUid: number, foodUids: number[]): FeedPreview | null {
+  const eater = findTreasure(state, eaterUid);
+  if (!eater) return null;
+  const sim: TreasureInstance = { ...eater };
+  const eaten: FeedPreview['eaten'] = [];
+  const wasted: FeedPreview['wasted'] = [];
+  const cheapened: FeedPreview['cheapened'] = [];
+  const startDef = treasureDef(sim);
+  for (const uid of foodUids) {
+    const food = findTreasure(state, uid);
+    if (!food) {
+      wasted.push({ uid, reason: 'Gone.' });
+      continue;
+    }
+    // The same checks the meal itself makes, against the treasure as it will be by then.
+    const blocked = (() => {
+      if (uid === eaterUid) return 'It cannot eat itself.';
+      if (!food.subdued) return 'Not subdued.';
+      if (state.treasures.attuned.includes(uid)) return 'Attuned: protected.';
+      const d = treasureDef(sim);
+      if (sim.defId === rankingOf(d)[0].id) return 'It already stands first: nothing more to gain.';
+      if (devourWorth(d, treasureDef(food)) <= 0) return `Beneath it by then (it will take nothing worse than rank ${lowestEdibleRank(d.rank)}).`;
+      return null;
+    })();
+    if (blocked) {
+      wasted.push({ uid, reason: blocked });
+      continue;
+    }
+    const d = treasureDef(sim);
+    const worth = devourWorth(d, treasureDef(food));
+    const now = devourWorth(startDef, treasureDef(food));
+    if (worth < now) cheapened.push({ uid, now, then: worth });
+    sim.devourPoints = Math.round((sim.devourPoints + worth) * 100) / 100;
+    sim.devoured = Math.round((sim.devoured + Math.min(1, worth)) * 100) / 100;
+    if (sim.devourPoints >= DEVOURS_PER_RANK && d.rank > 1) {
+      const next = rankingOf(d).find((t) => t.rank === d.rank - 1);
+      if (next) {
+        sim.devourPoints = Math.round((sim.devourPoints - DEVOURS_PER_RANK) * 100) / 100;
+        sim.defId = next.id;
+      }
+    }
+    eaten.push({ uid, worth });
+  }
+  return {
+    eaten,
+    wasted,
+    cheapened,
+    rankFrom: startDef.rank,
+    rankTo: treasureDef(sim).rank,
+    pointsTo: sim.devourPoints,
+    potencyFrom: effectivePotency(eater),
+    potencyTo: effectivePotency(sim),
+    cap: potencyCap(treasureDef(sim)),
+    pastCap: Math.max(0, uncappedPotency(sim) - Math.max(uncappedPotency(eater), potencyCap(treasureDef(sim)))),
+  };
+}
+
+/**
+ * Feed several treasures to one, in order, each checked again as its turn comes. Only those that
+ * pass are eaten; the rest are kept. Returns what happened, said once.
+ */
+export function devourMany(ctx: GameContext, eaterUid: number, foodUids: number[]): { eaten: number; kept: number; text: string } {
+  const before = findTreasure(ctx.state, eaterUid);
+  if (!before) return { eaten: 0, kept: foodUids.length, text: 'It is gone.' };
+  const fromName = treasureDef(before).name;
+  let eaten = 0;
+  let climbs = 0;
+  for (const uid of foodUids) {
+    if (canDevour(ctx.state, eaterUid, uid)) continue;
+    const r = devour(ctx, eaterUid, uid);
+    if (!r) continue;
+    eaten++;
+    if (r.climbed) climbs++;
+  }
+  const inst = findTreasure(ctx.state, eaterUid)!;
+  const after = treasureDef(inst);
+  const kept = foodUids.length - eaten;
+  const text =
+    eaten === 0
+      ? 'Nothing was eaten: each was refused when its turn came.'
+      : `${fromName} devours ${eaten} ${eaten === 1 ? 'treasure' : 'treasures'}${climbs ? ` and climbs ${climbs} ${climbs === 1 ? 'place' : 'places'}, to ${after.name}, rank ${after.rank}` : ''}. ${Math.round(inst.devourPoints * 10) / 10} of ${DEVOURS_PER_RANK} toward its next place.${kept ? ` ${kept} refused and kept.` : ''}`;
+  return { eaten, kept, text };
 }
 
 /**

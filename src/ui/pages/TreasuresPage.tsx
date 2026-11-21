@@ -14,7 +14,8 @@ import {
   lowestEdibleRank,
   DEVOUR_ONLY_TOP,
   WEAK_DEVOUR_WORTH,
-  DEVOUR_POTENCY_STEP,
+  potencyCap,
+  POTENCY_CAP,
   type TreasureDef,
 } from '../../data/treasures';
 import { ITEMS } from '../../data/items';
@@ -23,7 +24,10 @@ import {
   attunedTreasures,
   canDevour,
   devourValue,
+  previewFeed,
   effectivePotency,
+  mealsToCap,
+  uncappedPotency,
   refineBlocker,
   slotCount,
   subdueOdds,
@@ -272,6 +276,12 @@ function Vault({ onMessage }: { onMessage: (m: string | null) => void }) {
             place it climbs, the next place demands better food than the last, and the top{' '}
             {DEVOUR_ONLY_TOP.mortal} places of the Ranking are reached only by feeding it something you raised yourself.
           </p>
+          <p className="muted text-sm">
+            Each meal also grows its potency, up to a ceiling: {POTENCY_CAP.heaven} on the Heavenly Ranking (what its first place
+            is), {POTENCY_CAP.immortal} on the Immortal Ranking. Past that, a meal still moves it up the Ranking but adds no
+            potency; what was eaten is kept on the treasure. The ceiling keeps a full set of treasures strong without leaving
+            your manuals, body, soul and gear behind.
+          </p>
           </details>
           <p className="muted text-sm">
             Failed subdues so far: <strong>{s.treasures.failures}</strong>
@@ -437,16 +447,6 @@ function TreasureCard({
   const el = ELEMENT_INFO[def.element];
 
   const choosingFood = devourFor === inst.uid;
-  // Everything else you hold, refused ones included, so the rank wall is visible rather than silent.
-  // An attuned one is said to be, and comes last: with two of a kind the names alone did not say
-  // which copy was which.
-  const attunedNow = new Set(s.treasures.attuned.filter((u): u is number => u !== null && u !== undefined));
-  // Attuned treasures are left out entirely: one tap too many fed a player's equipped treasure.
-  const food = s.treasures.owned
-    .filter((t) => t.uid !== inst.uid && !attunedNow.has(t.uid))
-    .map((t) => ({ t, blocked: canDevour(s, inst.uid, t.uid), worth: devourValue(s, inst.uid, t.uid), inSlot: attunedNow.has(t.uid) }))
-    .sort((a, b) => Number(a.inSlot) - Number(b.inSlot) || b.worth - a.worth || treasureDef(a.t).rank - treasureDef(b.t).rank);
-  const edible = food.filter((f) => !f.blocked);
 
   return (
     <section className={`card${attuned ? ' active' : ''}`}>
@@ -465,11 +465,21 @@ function TreasureCard({
         <span>Rank</span>
         <span>{def.rank ? `${def.rank} of ${rankingOf(def).length}${def.tier === 'immortal' ? ', Immortal Ranking' : ''}` : 'Unranked'}</span>
         <span>Potency</span>
-        <span>{fmt(effectivePotency(inst))}</span>
+        <span>
+          {fmt(effectivePotency(inst))} <span className="faint text-xs">of {fmt(potencyCap(def))} at most</span>
+        </span>
         {inst.devoured > 0 && (
           <>
             <span>Grown by feeding</span>
-            <span>+{Math.round(inst.devoured * DEVOUR_POTENCY_STEP * 100)}% potency</span>
+            <span>
+              +{Math.round((effectivePotency(inst) / def.potency - 1) * 100)}% potency
+              {uncappedPotency(inst) > potencyCap(def) + 0.5 && (
+                <span className="faint text-xs">
+                  {' '}
+                  · at its cap; {fmt(uncappedPotency(inst) - potencyCap(def))} more was eaten and is kept, adding nothing unless the cap rises
+                </span>
+              )}
+            </span>
           </>
         )}
         {inst.subdued && !def.artificial && def.rank > 1 && (
@@ -490,43 +500,7 @@ function TreasureCard({
           {attuned && <span className="muted text-sm">Attuned.</span>}
           <NextPlace inst={inst} />
           {choosingFood ? (
-            <div className="col stack-1">
-              <span className="muted text-sm">
-                Progress {Math.round(inst.devourPoints * 10) / 10} of {DEVOURS_PER_RANK}. It takes nothing worse than rank{' '}
-                {lowestEdibleRank(def.rank)}.
-              </span>
-              {food.length ? (
-                food.map(({ t: f, blocked, worth, inSlot }) => (
-                  <button
-                    key={f.uid}
-                    className="small"
-                    disabled={!!blocked}
-                    title={blocked ?? undefined}
-                    onClick={() => {
-                      const r = game.devourTreasure(inst.uid, f.uid);
-                      onMessage(r?.text ?? null);
-                      setDevourFor(null);
-                    }}
-                  >
-                    {blocked
-                      ? `${treasureDef(f).name}: ${blocked}`
-                      : `Feed it ${treasureDef(f).name}${inSlot ? ', the attuned one' : ''} (worth ${worth})`}
-                  </button>
-                ))
-              ) : (
-                <span className="muted text-sm">You hold nothing else. Subdue another first.</span>
-              )}
-              {attunedNow.size > 0 && <span className="faint text-xs">Attuned treasures are not listed. Release one from its slot to feed it.</span>}
-              {food.length > 0 && edible.length === 0 && (
-                <span className="warning-text text-sm">
-                  Everything you hold is beneath it. It needs rank {lowestEdibleRank(def.rank)} or
-                  better before it will climb again.
-                </span>
-              )}
-              <button className="small" onClick={() => setDevourFor(null)}>
-                Cancel
-              </button>
-            </div>
+            <FeedList inst={inst} onMessage={onMessage} onClose={() => setDevourFor(null)} />
           ) : (
             !def.artificial &&
             def.rank !== 1 && (
@@ -571,6 +545,144 @@ function TreasureCard({
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * Choosing what a treasure eats (a player, 2026-11-21). It stays open after each meal, with its filter,
+ * its ticks and its place on the page; several can be ticked and fed at once, with what the meal will
+ * do shown first (previewFeed) and one confirmation, since what is eaten is gone.
+ */
+function FeedList({ inst, onMessage, onClose }: { inst: TreasureInstance; onMessage: (m: string | null) => void; onClose: () => void }) {
+  const game = useGame();
+  const s = game.state;
+  const def = treasureDef(inst);
+  const [text, setText] = useState('');
+  const [edibleOnly, setEdibleOnly] = useState(true);
+  const [ticked, setTicked] = useState<number[]>([]);
+  const [confirming, setConfirming] = useState(false);
+  const attunedNow = new Set(s.treasures.attuned.filter((u): u is number => u !== null && u !== undefined));
+  const all = s.treasures.owned
+    .filter((t) => t.uid !== inst.uid)
+    .map((t) => ({ t, blocked: attunedNow.has(t.uid) ? 'Attuned: protected. Release it from its slot to feed it.' : canDevour(s, inst.uid, t.uid), worth: devourValue(s, inst.uid, t.uid) }))
+    .sort((a, b) => Number(!!a.blocked) - Number(!!b.blocked) || b.worth - a.worth || treasureDef(a.t).rank - treasureDef(b.t).rank);
+  const needle = text.trim().toLowerCase();
+  const shown = all.filter((f) => (!edibleOnly || !f.blocked) && (!needle || treasureDef(f.t).name.toLowerCase().includes(needle)));
+  const edible = all.filter((f) => !f.blocked);
+  // Ticks for treasures since eaten or gone fall away by themselves.
+  const live = ticked.filter((u) => all.some((f) => f.t.uid === u && !f.blocked));
+  const preview = live.length ? previewFeed(s, inst.uid, live) : null;
+  const toggle = (uid: number) => {
+    setConfirming(false);
+    setTicked((t) => (t.includes(uid) ? t.filter((u) => u !== uid) : [...t, uid]));
+  };
+  const name = (uid: number) => {
+    const t = s.treasures.owned.find((o) => o.uid === uid);
+    return t ? treasureDef(t).name : 'a treasure';
+  };
+  return (
+    <div className="col stack-1">
+      <span className="muted text-sm">
+        Progress {Math.round(inst.devourPoints * 10) / 10} of {DEVOURS_PER_RANK}. It takes nothing worse than rank {lowestEdibleRank(def.rank)}.
+        Potency {fmt(effectivePotency(inst))} of {fmt(potencyCap(def))} at most
+        {mealsToCap(inst) > 0 ? `, about ${Math.ceil(mealsToCap(inst))} full meals from its cap` : ': at its cap, so meals now only move it up the Ranking'}.
+      </span>
+      <div className="row wrap" style={{ gap: 6 }}>
+        <input type="search" aria-label="Find a treasure to feed" placeholder="Find by name" value={text} onChange={(e) => setText(e.target.value)} />
+        <label className="row text-sm" style={{ gap: 4 }}>
+          <input type="checkbox" checked={edibleOnly} onChange={(e) => setEdibleOnly(e.target.checked)} />
+          <span className="muted">Only what it will eat</span>
+        </label>
+      </div>
+      {all.length === 0 && <span className="muted text-sm">You hold nothing else. Subdue another first.</span>}
+      {all.length > 0 && edible.length === 0 && (
+        <span className="warning-text text-sm">
+          Everything you hold is beneath it or protected. It needs rank {lowestEdibleRank(def.rank)} or better before it will climb again.
+        </span>
+      )}
+      <div className="col" style={{ gap: 4 }}>
+        {shown.map(({ t: f, blocked, worth }) => (
+          <div key={f.uid} className="row wrap" style={{ gap: 6 }}>
+            <label className="row text-sm" style={{ gap: 4, flex: '1 1 200px' }}>
+              <input type="checkbox" disabled={!!blocked} checked={live.includes(f.uid)} onChange={() => toggle(f.uid)} aria-label={`Tick ${treasureDef(f).name}`} />
+              <span>
+                {treasureDef(f).icon} {treasureDef(f).name}
+                {treasureDef(f).rank ? ` · rank ${treasureDef(f).rank}` : ''}
+                {blocked ? <span className="faint"> · {blocked}</span> : <span className="faint"> · worth {worth}</span>}
+              </span>
+            </label>
+            {!blocked && (
+              <button
+                className="small"
+                onClick={() => {
+                  const r = game.devourTreasure(inst.uid, f.uid);
+                  onMessage(r?.text ?? null);
+                  setTicked((t) => t.filter((u) => u !== f.uid));
+                  setConfirming(false);
+                }}
+              >
+                Feed now
+              </button>
+            )}
+          </div>
+        ))}
+      </div>
+      {preview && (
+        <div className="col stack-1 panel" style={{ padding: 8 }}>
+          <span className="text-sm">
+            Feeding {preview.eaten.length} of {live.length} ticked:{' '}
+            {preview.rankTo !== preview.rankFrom ? `rank ${preview.rankFrom} → ${preview.rankTo}` : `stays rank ${preview.rankFrom}`}, {Math.round(preview.pointsTo * 10) / 10} of {DEVOURS_PER_RANK} toward the next place,
+            potency {fmt(preview.potencyFrom)} → {fmt(preview.potencyTo)} (cap {fmt(preview.cap)}).
+          </span>
+          {preview.pastCap > 0.5 && (
+            <span className="warning-text text-xs">
+              {fmt(preview.pastCap)} potency of this meal falls past the cap and adds nothing now (it is kept on the treasure). The climb up the Ranking still counts.
+            </span>
+          )}
+          {preview.wasted.length > 0 && (
+            <span className="warning-text text-xs">
+              Would be refused and kept: {preview.wasted.map((w) => `${name(w.uid)} (${w.reason.replace(/\.$/, '')})`).join('; ')}.
+            </span>
+          )}
+          {preview.cheapened.length > 0 && (
+            <span className="warning-text text-xs">
+              Worth less by their turn, once it has climbed: {preview.cheapened.map((c) => `${name(c.uid)} (${c.now} now, ${c.then} then)`).join('; ')}. Feed
+              them first, or keep them for another.
+            </span>
+          )}
+          {!confirming ? (
+            <div>
+              <button className="small primary" disabled={preview.eaten.length === 0} onClick={() => setConfirming(true)}>
+                Feed {preview.eaten.length} ticked
+              </button>
+            </div>
+          ) : (
+            <div className="row wrap" style={{ gap: 6 }}>
+              <span className="warning-text text-sm">Those eaten are gone for good.</span>
+              <button
+                className="small danger"
+                onClick={() => {
+                  const r = game.devourTreasures(inst.uid, live);
+                  onMessage(r.text);
+                  setTicked([]);
+                  setConfirming(false);
+                }}
+              >
+                Confirm: feed {preview.eaten.length}
+              </button>
+              <button className="small" onClick={() => setConfirming(false)}>
+                Back
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      <div>
+        <button className="small" onClick={onClose}>
+          Done feeding
+        </button>
+      </div>
+    </div>
   );
 }
 

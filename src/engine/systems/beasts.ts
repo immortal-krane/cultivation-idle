@@ -22,6 +22,7 @@ import type { Modifier, MonsterDef } from '../../data/types';
 import { addStat, type BeastInstance, type GameContext, type GameState } from '../state';
 import { roomLevel } from './abode';
 import { addItem, itemCount, removeItem } from './inventory';
+import { MAX_DAO_LEVEL } from '../../data/daos';
 import { gainSkillXp, skillLevel } from './skills';
 
 // Beast Taming. See docs/SPEC.md (M6) §2.
@@ -47,13 +48,64 @@ export function findBeast(state: GameState, uid: number): BeastInstance | undefi
   return state.beasts.owned.find((b) => b.uid === uid);
 }
 
+/**
+ * The bonding conditions the Dao of Beast Taming may set aside, once mastered and slotted (players,
+ * 2026-11-21): a beast that would bond only with a demonic cultivator (the Blood Jiao, karma -50 or
+ * lower) or only with a heavenly root (the Yin-Yang Koi) bonds with its master instead. Being born
+ * divine, and the Chaos Sovereign's beasts, are not set aside: those are what the beast is.
+ */
+export const DAO_WAIVES_BOND: ReadonlySet<string> = new Set(['demonic', 'heavenly']);
+
+/** Whether the Dao of Beast Taming sets aside a waivable bond now: at its highest level, and slotted. */
+export function beastDaoWaives(state: GameState): boolean {
+  return atUnity(state, 'beastTaming');
+}
+
+export interface EggRequirement {
+  label: string;
+  /** Met by you as you are, set aside by the Dao, or still to meet. */
+  status: 'met' | 'waived' | 'outstanding';
+  note?: string;
+}
+
+/** Every condition on hatching this egg, and where each stands. */
+export function eggRequirements(state: GameState, eggItem: string): EggRequirement[] {
+  const species = SPECIES_BY_EGG[eggItem];
+  if (!species) return [];
+  const out: EggRequirement[] = [];
+  const level = skillLevel(state, 'beastTaming');
+  out.push({ label: `Beast Taming ${species.tamingLevel}`, status: level >= species.tamingLevel ? 'met' : 'outstanding', note: level < species.tamingLevel ? `you are ${level}` : undefined });
+  if (species.bindableBy) {
+    const why = bindableReason(species, { race: raceOf(state).id, karma: state.player.karma, rootGrade: state.player.root.grade, realm: state.player.realm });
+    const label = BOND_LABEL[species.bindableBy] ?? species.bindableBy;
+    if (!why) out.push({ label, status: 'met' });
+    else if (DAO_WAIVES_BOND.has(species.bindableBy) && beastDaoWaives(state)) out.push({ label, status: 'waived', note: 'set aside by your mastered Dao of Beast Taming' });
+    else {
+      const daoLevel = state.daos.beastTaming?.level ?? 0;
+      const hint = !DAO_WAIVES_BOND.has(species.bindableBy)
+        ? 'nothing sets this aside'
+        : daoLevel < MAX_DAO_LEVEL
+          ? `the Dao of Beast Taming at its highest level, slotted, would set it aside (now level ${daoLevel} of ${MAX_DAO_LEVEL})`
+          : 'your Dao of Beast Taming is mastered: slot its ability to set this aside';
+      out.push({ label, status: 'outstanding', note: `${why}; ${hint}` });
+    }
+  }
+  return out;
+}
+
+const BOND_LABEL: Record<string, string> = {
+  demonic: 'A demonic cultivator (born a demon, or karma -50 or lower)',
+  heavenly: 'A heavenly root',
+  divine: 'One born divine',
+  chaos: 'A Chaos Sovereign',
+};
+
 export function eggCheck(state: GameState, eggItem: string): { ok: boolean; reason?: string } {
   const species = SPECIES_BY_EGG[eggItem];
   if (!species) return { ok: false, reason: 'Not an egg' };
   if (itemCount(state, eggItem) <= 0) return { ok: false, reason: 'You have no such egg' };
-  if (skillLevel(state, 'beastTaming') < species.tamingLevel) return { ok: false, reason: `Requires Beast Taming ${species.tamingLevel}` };
-  const choosy = bindableReason(species, { race: raceOf(state).id, karma: state.player.karma, rootGrade: state.player.root.grade, realm: state.player.realm });
-  if (choosy) return { ok: false, reason: choosy };
+  const short = eggRequirements(state, eggItem).find((r) => r.status === 'outstanding');
+  if (short) return { ok: false, reason: short.label.startsWith('Beast Taming') ? `Requires ${short.label}` : short.note?.split(';')[0] ?? short.label };
   return { ok: true };
 }
 

@@ -1,6 +1,8 @@
 import { BELOW_OPENS } from '../../data/worldBelow';
-import { COMBAT_JOB_MAX, queueRoom } from '../../engine/systems/activityQueue';
+import { COMBAT_JOB_MAX } from '../../engine/systems/activityQueue';
 import { ActivityQueue } from '../ActivityQueue';
+import { FightQueueControl } from '../CardQueue';
+import { ProvingGrounds } from '../ProvingGrounds';
 import type { Blow } from '../../engine/state';
 import { belowBlocker } from '../../engine/systems/worldBelow';
 import { useState, type CSSProperties } from 'react';
@@ -138,6 +140,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
       {section === 'dungeons' && (
         <>
           <DaoTrials />
+          <ProvingGrounds />
           <DungeonList />
         </>
       )}
@@ -332,6 +335,8 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
       <div className={`${gap > 0 ? 'danger-text' : gap < 0 ? 'jade' : 'muted'} text-sm`}>
         {realmTitle(m.realm)}, {REALMS[m.realm].stageNames[m.stage]}
       </div>
+      {/* The matchup both ways, in numbers, before the fight (players, 2026-11-21). */}
+      <MatchupLine mine={myElement ?? null} foe={m.element ?? null} damageType={m.damageType} />
       {/* Which of your belted arts its element yields to, and which it shrugs off (ElOP: counters). */}
       {m.element && <ElementEdge foe={m.element} loadout={s.player.loadout} />}
       {/* Its strength against yours, in one number, and the stats behind it on request. */}
@@ -393,16 +398,8 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
         <button style={{ flex: 1 }} className={fighting ? 'danger' : 'primary'} onClick={() => (fighting ? game.stopAction() : game.startCombat(regionId, monsterId))}>
           {fighting ? 'Retreat' : 'Fight'}
         </button>
-        <button
-          className="small"
-          disabled={queueRoom(s) <= 0}
-          aria-label={`Add ${perJob} kills of ${m.name} to the queue`}
-          title={`Add ${perJob} kills to the queue`}
-          onClick={() => game.queueFight(regionId, monsterId, perJob, keepHeal > 0 ? { keepHeal } : {})}
-        >
-          +
-        </button>
       </div>
+      <FightQueueControl regionId={regionId} monsterId={monsterId} name={m.name} perJob={perJob} keepHeal={keepHeal} />
     </div>
   );
 }
@@ -1230,6 +1227,30 @@ function LoreLine({ monsterId }: { monsterId: string }) {
 }
 
 /** The arts on your belt whose element overcomes this foe's, and those its element overcomes. */
+/**
+ * Your strikes and its, element against element, in numbers. A plain strike carries your manual's
+ * element; an art carries its own when it has one, otherwise the manual's (the rule in combat.ts,
+ * roll). Its blows meet your manual's element the same way.
+ */
+function MatchupLine({ mine, foe, damageType }: { mine: BaseElement | null; foe: BaseElement | null; damageType: string }) {
+  if (!mine && !foe) return null;
+  const out = elementMultiplier(mine, foe);
+  const inn = elementMultiplier(foe, mine);
+  const word = (x: number) => (x > 1 ? 'overcomes' : x < 1 ? 'feeds' : 'even');
+  const name = (e: BaseElement | null) => (e ? e[0].toUpperCase() + e.slice(1) : 'none');
+  return (
+    <div className="text-xs">
+      <span className={out > 1 ? 'jade' : out < 1 ? 'warning-text' : 'muted'}>
+        Your strikes ({name(mine)}): ×{out.toFixed(2)} ({word(out)})
+      </span>
+      <span className="faint"> · </span>
+      <span className={inn > 1 ? 'warning-text' : inn < 1 ? 'jade' : 'muted'}>
+        its {damageType} blows ({name(foe)}) on you: ×{inn.toFixed(2)}
+      </span>
+    </div>
+  );
+}
+
 function ElementEdge({ foe, loadout }: { foe: BaseElement; loadout: (string | null)[] }) {
   const arts = loadout.map((id) => (id ? TECHNIQUES[id] : null)).filter((t): t is NonNullable<typeof t> => !!t?.element);
   const strong = arts.filter((t) => elementMultiplier(t.element!, foe) > 1);

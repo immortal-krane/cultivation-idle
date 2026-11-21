@@ -1,0 +1,160 @@
+import { useState } from 'react';
+import { BAND_NAMES, BAND_SHARE, forgeBandRange, GEAR_TRAITS, MERGE_MAX } from '../data/gearAffixes';
+import { ITEMS } from '../data/items';
+import { realmTitle } from '../data/realms';
+import { itemSources } from '../engine/systems/codex';
+import { forgeBlocker, forgedParts, forgeOptions, forgeStones, mergePreview, wornTraits } from '../engine/systems/gearForge';
+import { skillLevel } from '../engine/systems/skills';
+import { ConfirmButton, ModifierList } from './components';
+import { describeModifier, fmt } from './format';
+import { useGame } from './useGame';
+
+// The forge's gear work (players, 2026-11-21; engine/systems/gearForge.ts): choose a stat by the
+// material you bring, see the range your Forging level reaches before you spend anything, forge
+// traits from bosses' and secret realms' materials into sets, and merge weapons at long odds.
+
+export function GearForge() {
+  const game = useGame();
+  const s = game.state;
+  const gear = Object.keys(s.bank)
+    .filter((id) => (s.bank[id] ?? 0) > 0 && ITEMS[id]?.equip)
+    .sort((a, b) => (ITEMS[b].equip!.realmReq - ITEMS[a].equip!.realmReq) || ITEMS[a].name.localeCompare(ITEMS[b].name));
+  const [pick, setPick] = useState('');
+  const chosen = gear.includes(pick) ? pick : (gear[0] ?? '');
+  const [said, setSaid] = useState<string | null>(null);
+  const level = skillLevel(s, 'forging');
+  const [lo, hi] = forgeBandRange(level);
+  return (
+    <section className="panel col stack-2" aria-labelledby="gear-forge-h">
+      <h3 id="gear-forge-h">Gear work</h3>
+      <span className="faint text-xs">
+        Bring a material and a piece from your ring: the material chooses the stat, your Forging level how well it takes. At level {level} you land
+        bands {BAND_NAMES[lo]} to {BAND_NAMES[hi]} ({Math.round(BAND_SHARE[lo] * 100)}% to {Math.round(BAND_SHARE[hi] * 100)}% of the material&rsquo;s best),
+        rolled evenly. One stat or trait to a piece: forging again replaces it. Runes (+15) stay with the slot as always.
+      </span>
+      {gear.length === 0 ? (
+        <span className="muted text-sm">No gear in your Storage Ring. What you wear is not worked here; take it off first.</span>
+      ) : (
+        <>
+          <select aria-label="Piece to work" value={chosen} onChange={(e) => { setPick(e.target.value); setSaid(null); }}>
+            {gear.map((id) => (
+              <option key={id} value={id}>
+                {ITEMS[id].name} ×{s.bank[id]} ({realmTitle(ITEMS[id].equip!.realmReq)})
+              </option>
+            ))}
+          </select>
+          {chosen && <PieceWork itemId={chosen} onSaid={setSaid} />}
+          {said && (
+            <span className="text-sm jade" role="status">
+              {said}
+            </span>
+          )}
+        </>
+      )}
+      <SetsNote />
+    </section>
+  );
+}
+
+function PieceWork({ itemId, onSaid }: { itemId: string; onSaid: (m: string) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const def = ITEMS[itemId];
+  const blocked = forgeBlocker(s, itemId);
+  const options = forgeOptions(s, itemId);
+  const parts = forgedParts(itemId);
+  const merge = mergePreview(s, itemId);
+  return (
+    <div className="col stack-2">
+      <div className="col" style={{ gap: 2 }}>
+        <span className="text-sm">Now: {def.name}</span>
+        <ModifierList modifiers={def.equip!.modifiers} />
+      </div>
+      {blocked && <span className="warning-text text-sm">{blocked}</span>}
+      <span className="faint text-xs">Each costs {fmt(forgeStones(itemId))} spirit stones beside its material.</span>
+      <div className="col" style={{ gap: 6 }}>
+        {options.map((o) => (
+          <div key={`${o.kind}:${o.id}:${o.material}`} className="spread wrap" style={{ gap: 6 }}>
+            <span className="col text-sm" style={{ gap: 0, flex: '1 1 240px' }}>
+              <span>
+                {o.kind === 'trait' ? '✦ ' : ''}
+                <strong>{o.name}</strong>
+                {o.kind === 'family'
+                  ? `: +${o.values[0]} to +${o.values[1]}${o.what} (bands ${BAND_NAMES[o.bands[0]]}-${BAND_NAMES[o.bands[1]]})`
+                  : `: ${GEAR_TRAITS.find((t) => t.id === o.id)!.piece[def.equip!.slot]!.map((m) => describeModifier(m.key, m.value)).join(', ')} and its set`}
+              </span>
+              <span className="faint text-xs">
+                {o.qty} {ITEMS[o.material]?.name} (you hold {o.held})
+                {o.held < o.qty && ` · found: ${o.source ?? itemSources(o.material)[0]?.hint ?? 'unknown yet'}`}
+                {parts.family || parts.trait ? ' · replaces what it has now' : ''}
+              </span>
+            </span>
+            <button
+              className="small"
+              disabled={!!o.blocked}
+              title={o.blocked ?? undefined}
+              onClick={() => {
+                const out = game.forgeAffix(itemId, o.kind, o.id, o.material);
+                if (out) onSaid(`Forged: ${ITEMS[out].name}.`);
+              }}
+            >
+              Forge
+            </button>
+          </div>
+        ))}
+      </div>
+      {merge && def.equip!.slot === 'weapon' && (
+        <div className="panel col stack-1" style={{ padding: 8 }}>
+          <strong className="text-sm">Merge two of this weapon (tier {merge.tier} of {MERGE_MAX})</strong>
+          <span className="text-sm">
+            {Math.round(merge.chance * 100)}% to hold. Costs two of this exact piece, {fmt(merge.stones)} spirit stones and {merge.catalystQty}{' '}
+            {ITEMS[merge.catalyst]?.name}. <span className="warning-text">On failure both weapons, the stones and the cores are lost.</span>
+          </span>
+          {merge.after.length > 0 && (
+            <span className="col text-xs" style={{ gap: 0 }}>
+              <span className="faint">If it holds, {ITEMS[merge.output]?.name}:</span>
+              <ModifierList modifiers={merge.after} />
+              <span className="faint">
+                Its own numbers ×{merge.tier === 1 ? '1.35' : '1.7 (from the unmerged piece)'}, not doubled; the forged stat or trait carries over as it is.
+                Two holds at most.
+              </span>
+            </span>
+          )}
+          {merge.blocked ? (
+            <span className="faint text-xs">{merge.blocked}</span>
+          ) : (
+            <ConfirmButton
+              className="small danger"
+              question={`Merge two ${def.name}? At ${Math.round(merge.chance * 100)}%, both are lost if it fails.`}
+              confirm="Merge them"
+              onConfirm={() => {
+                const r = game.mergeWeapons(itemId);
+                if (r !== null) onSaid(r ? `The merge holds: ${ITEMS[merge.output].name}.` : `The merge fails: both ${def.name} are lost.`);
+              }}
+            >
+              Merge
+            </ConfirmButton>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Each trait's set, and how many pieces of it you wear now. */
+function SetsNote() {
+  const worn = wornTraits(useGame().state);
+  return (
+    <details className="text-sm">
+      <summary className="muted">Traits and their sets</summary>
+      <div className="col stack-1" style={{ marginTop: 6 }}>
+        {GEAR_TRAITS.map((t) => (
+          <span key={t.id} className="text-xs">
+            <strong>{t.name}</strong> from {ITEMS[t.itemId]?.name} ({t.source}). Worn: {worn[t.id] ?? 0}.{' '}
+            {t.sets.map((set) => `${set.pieces} pieces: ${set.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}`).join('; ')}.
+          </span>
+        ))}
+      </div>
+    </details>
+  );
+}

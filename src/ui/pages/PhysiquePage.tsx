@@ -22,6 +22,9 @@ import {
   FUSED_BODIES,
   FUSED_BY_ID,
   PHYSIQUE_TOP,
+  SPEC_MAX,
+  SPEC_STEP,
+  LAID_DOWN_START,
 } from '../../data/physiques';
 import { HEAVEN_RANK, PHYSIQUE_RANKS, RANKED_BY_ID, rankDef, TOP_RANK } from '../../data/physiqueRanks';
 import { REALMS, realmTitle } from '../../data/realms';
@@ -45,6 +48,8 @@ import {
   slotCount,
   slotsUsed,
   trialPreview,
+  expectedTries,
+  specPreview,
 } from '../../engine/systems/physique';
 import {
   ascentPreview,
@@ -61,7 +66,7 @@ import { effectiveLuck } from '../../engine/systems/luck';
 import type { GameState } from '../../engine/state';
 import { Bar, ConfirmButton, ItemQty, ModifierList, PageHeader, PageTabs } from '../components';
 import { usePageTab } from '../usePageTab';
-import { duration, pct } from '../format';
+import { describeModifier, duration, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { BloodlineTab, BodyRoadTab } from './BodyRoad';
@@ -480,17 +485,28 @@ function BodyCard({ id }: { id: string }) {
                   ))}
                 </div>
               )}
-              <div className="faint text-xs">Requires {realmTitle(trial.realmReq)}. Luck and Dao Heart shift the odds.</div>
+              <div className="faint text-xs">
+                Requires {realmTitle(trial.realmReq)}. Luck and Dao Heart shift the odds. About {expectedTries(trial.chance, b.stage).toFixed(1)} tries
+                {b.stage >= 3 ? ', each failure steadying the next (+5%, up to +20%)' : ''}.
+                {(b.fails ?? 0) > 0 ? ` ${b.fails} failed so far at this grade: +${Math.round(Math.min(0.2, (b.fails ?? 0) * 0.05) * 100)}% now.` : ''}
+              </div>
+              <div className="faint text-xs">
+                If it holds: {PHYSIQUE_STAGE_NAMES[b.stage + 1]}, {Math.round(STAGE_BONUS_FRACTION[b.stage + 1] * aff * 100)}% of the body&rsquo;s full bonuses
+                (from {Math.round(STAGE_BONUS_FRACTION[b.stage] * aff * 100)}%).
+              </div>
               {trial.reason && <div className="warning-text text-sm">{trial.reason}</div>}
               <button className="primary" disabled={!trial.ready} onClick={() => game.attemptTrial(id)}>
                 Face the trial
               </button>
-              <div className="faint text-xs">Failure unravels half your progress and inflicts Tempering Backlash for 30 minutes.</div>
+              <div className="faint text-xs">
+                Failure unravels {b.stage >= 3 ? 'a quarter' : 'half'} of your progress and inflicts Tempering Backlash for 30 minutes.
+              </div>
             </div>
           )}
         </>
       )}
       {done && <div className="gold">{PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]}. This body has been wholly reforged.</div>}
+      {done && <BeyondGradeSix id={id} />}
       <ConfirmButton
         className="small danger"
         question={`Abandon the ${def.name}? Everything tempered into it fades, and its slot is free.`}
@@ -713,5 +729,57 @@ function BodyMethodPanel() {
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * At Grade 6 the body goes one of two ways (players, 2026-11-21): specialise one bonus a step at a
+ * time, or lay the body down so the next one starts ahead. Odds, cost, loss and gain said first.
+ */
+function BeyondGradeSix({ id }: { id: string }) {
+  const game = useGame();
+  const s = game.state;
+  const b = bodyOf(s, id)!;
+  const def = ACQUIRED_BY_ID[id];
+  const keys = b.spec ? [b.spec.key] : def.fullModifiers.map((m) => m.key);
+  return (
+    <div className="card col stack-1" style={{ background: 'var(--bg-2)' }}>
+      <strong className="text-sm">Specialise it{b.spec ? `: ${b.spec.steps} of ${SPEC_MAX}` : ''}</strong>
+      <span className="faint text-xs">
+        Deepen one of its bonuses, a body you keep for its cultivation speed say: each step adds {Math.round(SPEC_STEP * 100)}% of that bonus at full
+        strength. One bonus per body. A failed step spends its materials and nothing else.
+      </span>
+      {keys.map((k) => {
+        const p = specPreview(s, id, k);
+        if (!p) return null;
+        return (
+          <div key={k} className="spread wrap" style={{ gap: 6 }}>
+            <span className="text-sm" style={{ flex: '1 1 220px' }}>
+              {describeModifier(k, p.now)} → {describeModifier(k, p.next)} · {pct(p.chance)}
+              <span className="faint text-xs">
+                {' '}
+                ·{' '}
+                {p.cost.map((c) => `${c.qty} ${ITEMS[c.itemId].name} (have ${c.have})`).join(', ')}
+              </span>
+            </span>
+            <button className="small" disabled={!!p.blocked} title={p.blocked ?? undefined} onClick={() => game.specialiseBody(id, k)}>
+              Step {p.step}
+            </button>
+          </div>
+        );
+      })}
+      <strong className="text-sm">Or lay it down</strong>
+      <span className="faint text-xs">
+        Its bonuses go and its slot is free; the next body you begin starts at {PHYSIQUE_STAGE_NAMES[LAID_DOWN_START]}, its first two trials behind it.
+      </span>
+      <ConfirmButton
+        className="small"
+        question={`Lay down the ${def.name}? Its bonuses${b.spec ? ' and its specialisation' : ''} go; the next body starts at ${PHYSIQUE_STAGE_NAMES[LAID_DOWN_START]}.`}
+        confirm="Lay it down"
+        onConfirm={() => game.layDownBody(id)}
+      >
+        Lay it down for a new body
+      </ConfirmButton>
+    </div>
   );
 }

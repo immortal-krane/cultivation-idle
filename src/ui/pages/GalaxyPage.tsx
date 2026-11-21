@@ -5,7 +5,8 @@ import { realmTitle } from '../../data/realms';
 import { WORLD_LIT_LEVEL, WORLD_REGIONS } from '../../data/worlds';
 import { myriadDaos, smallDaos } from '../../engine/systems/universe';
 import { bestDaoLevel, mainWorldLit } from '../../engine/systems/worlds';
-import { smallWorldKey } from '../../engine/systems/worldGrowth';
+import { resumeBlocker, smallWorldKey, worldWork } from '../../engine/systems/worldGrowth';
+import { WORLD_STAGES } from '../../data/worldGrowth';
 import { updateSettings, useSettings } from '../../platform/settings';
 import { WORLDS, type WorldEntry } from '../../world3d/galaxy/catalogue';
 
@@ -28,7 +29,7 @@ const GalaxyScene = lazy(() => import('../../world3d/galaxy/GalaxyScene'));
 /** How many rows of the collection show at first, and each time you ask for more. */
 const PAGE_ROWS = 60;
 
-type LitFilter = 'all' | 'lit' | 'unlit';
+type LitFilter = 'all' | 'lit' | 'unlit' | 'worked';
 type KindFilter = 'all' | 'main' | 'small';
 type SortBy = 'galaxy' | 'name' | 'region';
 
@@ -259,6 +260,18 @@ function RegionCard({ region, lit, onWorld }: { region: string; lit: Uint8Array;
 
 /** All three thousand, to search, sort and filter; picking one flies the galaxy to it. */
 function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => void }) {
+  const game = useGame();
+  const s = game.state;
+  // What you have done in each world, from the save: the Worked on filter and each row's progress.
+  const keyOf = (w: WorldEntry) => w.daoId ?? smallWorldKey(w.small ?? 0);
+  // Read fresh each render: only lit worlds are asked, and a tended world's progress moves.
+  const worked = new Map<number, ReturnType<typeof worldWork>>();
+  for (const w of WORLDS) {
+    if (!lit[w.index]) continue;
+    const work = worldWork(s, keyOf(w));
+    if (work.worked) worked.set(w.index, work);
+  }
+  const workedIds = [...worked.keys()].join(',');
   const [query, setQuery] = useState('');
   const [litFilter, setLit] = useState<LitFilter>('all');
   const [kind, setKind] = useState<KindFilter>('all');
@@ -270,14 +283,15 @@ function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => v
     const list = WORLDS.filter(
       (w) =>
         (!q || w.name.toLowerCase().includes(q) || w.region.toLowerCase().includes(q)) &&
-        (litFilter === 'all' || (litFilter === 'lit') === !!lit[w.index]) &&
+        (litFilter === 'all' || (litFilter === 'worked' ? worked.has(w.index) : (litFilter === 'lit') === !!lit[w.index])) &&
         (kind === 'all' || (kind === 'main') === !!w.daoId) &&
         (!region || w.region === region),
     );
     if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === 'region') list.sort((a, b) => a.region.localeCompare(b.region) || a.index - b.index);
     return list;
-  }, [q, litFilter, kind, region, sort, lit]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, litFilter, kind, region, sort, lit, workedIds]);
   return (
     <section className="panel col" style={{ gap: 8 }} aria-labelledby="collection-title">
       <h3 id="collection-title" style={{ margin: 0 }}>
@@ -289,6 +303,7 @@ function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => v
           <option value="all">Lit and not yet</option>
           <option value="lit">Lit</option>
           <option value="unlit">Not yet lit</option>
+          <option value="worked">Worked on ({worked.size.toLocaleString()})</option>
         </select>
         <select aria-label="Great or small" value={kind} onChange={(e) => { setKind(e.target.value as KindFilter); setShown(PAGE_ROWS); }}>
           <option value="all">Great and small</option>
@@ -324,7 +339,9 @@ function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => v
                 <span className="sr-only">{lit[w.index] ? ', lit' : ', not yet lit'}</span>
               </span>
               <span className="faint text-xs">{w.region}</span>
+              {worked.has(w.index) && <WorkNote work={worked.get(w.index)!} />}
             </button>
+            {worked.has(w.index) && <ResumeWorld worldKey={keyOf(w)} work={worked.get(w.index)!} />}
           </li>
         ))}
       </ul>
@@ -334,5 +351,29 @@ function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => v
         </button>
       )}
     </section>
+  );
+}
+
+/** A world's progress, on its row: its step, how far toward the next, and who tends it. */
+function WorkNote({ work }: { work: ReturnType<typeof worldWork> }) {
+  const pct = work.need > 0 ? Math.min(100, Math.floor((work.done / work.need) * 100)) : 100;
+  return (
+    <span className="faint text-xs">
+      {WORLD_STAGES[work.stage]}
+      {work.stage < WORLD_STAGES.length - 1 ? `, ${pct}% toward ${WORLD_STAGES[work.stage + 1]}` : ''}
+      {work.tending ? ' · tending now' : work.steward ? ' · a steward tends it' : ''}
+    </span>
+  );
+}
+
+/** Take up tending a world again, straight from the list, or say why it cannot be. */
+function ResumeWorld({ worldKey, work }: { worldKey: string; work: ReturnType<typeof worldWork> }) {
+  const game = useGame();
+  if (work.tending) return null;
+  const blocked = resumeBlocker(game.state, worldKey);
+  return (
+    <button type="button" className="small" disabled={!!blocked} title={blocked ?? 'Tend this world now'} onClick={() => game.tendWorld(worldKey)}>
+      {blocked ? `Resume: ${blocked.replace(/\.$/, '')}` : 'Resume tending'}
+    </button>
   );
 }

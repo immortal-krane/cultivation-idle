@@ -23,7 +23,7 @@ import { attuneCheck, mansionCap, mansionRank, readingBlocker, readingCost, rero
 import { combatPuppetIn, combatPuppetSlots, EXTRA_PUPPET_SHARE, hasCombatPuppetSlot, PUPPETEER_SLOT_LEVELS, puppetPowerMult, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
 import { spiritualSense } from '../../engine/systems/sense';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
-import { eggCheck } from '../../engine/systems/beasts';
+import { eggCheck, eggRequirements } from '../../engine/systems/beasts';
 import { Bar, ConfirmButton, ModifierList, SteadySelect } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -146,6 +146,17 @@ function Incubator({ index }: { index: number }) {
         })}
       </SteadySelect>
       {eggs.some((id) => !eggCheck(s, id).ok) && <span className="faint text-xs">An egg that will not hatch for you yet says why.</span>}
+      {choice && (
+        <ul className="col text-xs" style={{ gap: 2, margin: 0, paddingLeft: 16 }} aria-label="What this egg asks">
+          {eggRequirements(s, choice).map((r) => (
+            <li key={r.label} className={r.status === 'outstanding' ? 'warning-text' : r.status === 'waived' ? 'gold' : 'jade'}>
+              {r.status === 'met' ? 'Met: ' : r.status === 'waived' ? 'Set aside: ' : 'Still to meet: '}
+              {r.label}
+              {r.note ? ` (${r.note})` : ''}
+            </li>
+          ))}
+        </ul>
+      )}
       <button className="small primary" disabled={!choice} onClick={() => { game.placeEgg(index, choice); setChoice(''); }}>
         Incubate
       </button>

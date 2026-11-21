@@ -23,6 +23,7 @@ import { rootModifierSources } from './systems/character';
 import { worldSource } from '../data/story';
 import { titleBonus, titleName, wornTitleId } from '../data/titles';
 import { gearModifiers, isNatal } from './systems/natal';
+import { gearSetSources } from './systems/gearForge';
 import { weaponLabel } from './systems/lifeMarks';
 import { enchantmentSources } from './systems/enchanting';
 import { curseSources } from './systems/curse';
@@ -104,7 +105,7 @@ const KEYS: ModifierKey[] = [
   'lifestealPct', 'pathXpPct', 'swordIntentGainPct', 'bloodQiGainPct', 'toxicityThreshold', 'lootChancePct',
   'luckFlat', 'tribulationResistPct', 'insightPct', 'stabilityPct', 'heartDemonResist',
   'turbulenceDecayPct', 'toxicityDecayPct', 'acupointChancePct', 'opportunityChancePct', 'purityCapFlat',
-  'farmingSpeedPct', 'farmingYieldPct', 'temperingPct', 'craftQualityFlat', 'lifespanFlat', 'lifespanPct', 'skillSpeedMorePct',
+  'farmingSpeedPct', 'farmingYieldPct', 'temperingPct', 'soulPacePct', 'craftQualityFlat', 'lifespanFlat', 'lifespanPct', 'skillSpeedMorePct',
   'physiquePct', 'qiShieldPct', 'soulDefensePct', 'accuracyPct', 'evasionPct', 'maxQiPct', 'qiRegenPct', 'hpRegenPct',
 ];
 
@@ -125,6 +126,8 @@ export function collectSources(state: GameState): ModifierSource[] {
 
   // Your master, and the disciples you teach (docs/SPEC.md (M11) §3).
   for (const src of lineageSources(state)) sources.push(src);
+  // Forged traits worn together (systems/gearForge.ts).
+  sources.push(...gearSetSources(state));
   for (const src of partingLessonSources(state)) sources.push(src);
 
   // Whatever is living in your aperture (docs/SPEC.md (M15) §2).

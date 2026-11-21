@@ -805,6 +805,26 @@ export const SAME_ELEMENT_DEVOUR_BONUS = 2;
 export const DEVOUR_POTENCY_STEP = 0.06;
 
 /**
+ * The most potency feeding can bring a treasure to, by its group (players, 2026-11-21). Feeding had no
+ * ceiling: a rank-24 treasure fed to rank 1 of the Heavenly Ranking reached about 5.1 times its base,
+ * and every attuned slot stacked it, so one strategy outgrew every other source of power. One unit of
+ * potency is the number on the card: a treasure's numbers scale with it from its own base.
+ * - The Heavenly Ranking tops out at 100, its first place's own base: feeding raises a lesser treasure
+ *   toward what the best is, and climbing the Ranking is the way past that.
+ * - The Immortal Ranking, the late game, tops out at 200: about 1.5 times its first place's 135.
+ * - A founder's treasure may grow a quarter past its base; one refined by hand does not eat.
+ * A treasure is never capped below its own base. What was eaten past the cap is kept (`devoured`), so
+ * nothing is taken from a save, and it would count again if a cap were ever raised.
+ */
+export const POTENCY_CAP = { heaven: 100, immortal: 200 } as const;
+
+export function potencyCap(def: TreasureDef): number {
+  if (def.artificial) return def.potency;
+  if (def.founderOf) return Math.round(def.potency * 1.25);
+  return Math.max(def.potency, def.tier === 'immortal' ? POTENCY_CAP.immortal : POTENCY_CAP.heaven);
+}
+
+/**
  * How far beneath itself a treasure will stoop to eat. A rank 9 treasure will take rank 11 and
  * better; climb it to rank 8 and that same rank 11 is now beneath it and gives nothing. Every
  * place you climb raises the calibre of food the next place demands, which is the point of the

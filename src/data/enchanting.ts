@@ -43,6 +43,9 @@ export const GLYPH_KINDS: GlyphKind[] = [
   { id: 'well', slot: 'treasure', name: 'Deep Well', icon: '🌊', key: 'maxQiPct', value: 5, offset: 0.05, what: 'maximum qi' },
   { id: 'clear', slot: 'treasure', name: 'Clear Stream', icon: '🫧', key: 'qiRegenPct', value: 5, offset: 0.35, what: 'qi regeneration' },
   { id: 'fortune', slot: 'treasure', name: 'Lucky Find', icon: '🍀', key: 'lootChancePct', value: 2, offset: 0.55, what: 'loot chance' },
+  // Worn help for the slower roads (players, 2026-11-21).
+  { id: 'hide', slot: 'robe', name: 'Tempered Hide', icon: '🦴', key: 'temperingPct', value: 3, offset: 0.9, what: 'tempering speed' },
+  { id: 'still', slot: 'treasure', name: 'Still Spirit', icon: '🪷', key: 'soulPacePct', value: 3, offset: 0.9, what: 'soul cultivation speed' },
   { id: 'craft', slot: 'treasure', name: 'Steady Hands', icon: '🤲', key: 'skillSpeedPct', value: 2, offset: 0.75, what: 'profession speed' },
   // On a gathering tool, for that tool's work alone (systems/enchanting.ts, gatherToolBonus).
   { id: 'swing', slot: 'tool', name: 'Swift Swing', icon: '💨', key: 'skillSpeedPct', value: 3, offset: 0.15, what: 'speed at that tool’s work' },

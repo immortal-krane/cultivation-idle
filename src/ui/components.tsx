@@ -404,3 +404,20 @@ export function PageTabs<T extends string>({ label, tabs, value, onChange }: { l
     </div>
   );
 }
+
+/**
+ * Pill toxicity, read at a glance (a player, 2026-11-21): a green accent with the word and the number,
+ * never the colour alone. `limit` adds "of" your limit; over it, the warning colour says so too.
+ */
+export function ToxicityTag({ value, limit, prefix = '+' }: { value: number; limit?: number; prefix?: string }) {
+  const over = limit !== undefined && value > limit;
+  const shown = Number.isInteger(value) ? value.toLocaleString() : value.toFixed(1);
+  return (
+    <span className={`tox-tag${over ? ' over' : ''}`}>
+      <span aria-hidden>☣</span> Toxicity {prefix}
+      {shown}
+      {limit !== undefined ? ` / ${limit.toLocaleString()}` : ''}
+      {over ? ' (over the limit)' : ''}
+    </span>
+  );
+}

@@ -210,6 +210,10 @@ const migrations: Record<number, Migration> = {
     return raw;
   },
   127: (raw) => {
+    // (Keyed by the version it upgrades from: this runs for 127 -> 128, and catches 126 saves too.)
+    // A default activity for when nothing is scheduled (a player, 2026-11-21): meditation, as the
+    // queue always returned to.
+    raw.idleActivity ??= 'meditate';
     // Karma remembers its last changes and why (Mui): nothing is known of those before.
     if (raw.player) raw.player.karmaLog ??= [];
     // Pills and talismans kept up while meditating (Durendal): none marked yet.

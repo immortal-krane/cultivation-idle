@@ -228,6 +228,26 @@ export function healAmount(itemId: string | null): number {
   return def?.pill?.heal ?? def?.food?.heal ?? 0;
 }
 
+/** How long a dish's blessing lasts when you eat it: its own time, lengthened by the Dao of Cooking. */
+export function mealDuration(state: GameState, durationSec: number): number {
+  return durationSec * (1 + abilityValue(state, 'cooking') / 100);
+}
+
+/** The meal's blessing now holding, if any: one at a time, from food or tea. */
+export function activeMeal(state: GameState) {
+  return state.buffs.find((b) => b.id === MEAL_BUFF_ID) ?? null;
+}
+
+/**
+ * What ordering this would do to the meal you have (a player, 2026-11-21): nothing held yet, the same
+ * blessing refreshed to its full time, or another's taken away and replaced.
+ */
+export function mealOutcome(state: GameState, name: string, durationSec: number): { kind: 'new' | 'refresh' | 'replace'; current: string | null; leftSec: number; newSec: number } {
+  const cur = activeMeal(state);
+  if (!cur) return { kind: 'new', current: null, leftSec: 0, newSec: durationSec };
+  return { kind: cur.name === name ? 'refresh' : 'replace', current: cur.name, leftSec: cur.remainingSec, newSec: durationSec };
+}
+
 /** Food heals without toxicity and grants one meal buff at a time. */
 export function consumeFood(g: GameContext, itemId: string, silent = false): boolean {
   const s = g.state;
@@ -242,7 +262,7 @@ export function consumeFood(g: GameContext, itemId: string, silent = false): boo
   const before = s.buffs.find((b) => b.id === MEAL_BUFF_ID);
   if (food.buff) {
     s.buffs = s.buffs.filter((b) => b.id !== MEAL_BUFF_ID);
-    s.buffs.push({ id: MEAL_BUFF_ID, name: food.buff.name, kind: 'pill', modifiers: food.buff.modifiers, remainingSec: food.buff.durationSec * (1 + abilityValue(s, 'cooking') / 100) });
+    s.buffs.push({ id: MEAL_BUFF_ID, name: food.buff.name, kind: 'pill', modifiers: food.buff.modifiers, remainingSec: mealDuration(s, food.buff.durationSec) });
     g.invalidate();
   }
   const replaced = food.buff && before && before.name !== food.buff.name ? ` ${food.buff.name} takes the place of ${before.name}: one meal's blessing holds at a time.` : '';

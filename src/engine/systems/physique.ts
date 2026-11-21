@@ -18,6 +18,14 @@ import {
   TEMPER_SESSION_SEC,
   TRIAL_CHANCE,
   TRIAL_FAIL_PROGRESS_KEPT,
+  HIGH_TRIAL_FAIL_KEPT,
+  TRIAL_STEADY_PER_FAIL,
+  TRIAL_STEADY_MAX,
+  SPEC_MAX,
+  SPEC_STEP,
+  SPEC_CHANCE,
+  LAID_DOWN_START,
+  specCost,
   VARIANT_VIA_BASE,
   type AcquiredPhysiqueDef,
 } from '../../data/physiques';
@@ -176,9 +184,13 @@ export function acquiredModifierSources(state: GameState): { source: string; mod
     if (!def || b.stage <= 0) continue;
     const f = STAGE_BONUS_FRACTION[b.stage] * affinity(state, def);
     if (f <= 0) continue;
+    const spec = b.spec;
     out.push({
-      source: `${def.name} (${PHYSIQUE_STAGE_NAMES[b.stage]})`,
-      modifiers: def.fullModifiers.map((m) => ({ key: m.key, value: m.value * f })),
+      source: `${def.name} (${PHYSIQUE_STAGE_NAMES[b.stage]}${spec ? `, specialised ${spec.steps}` : ''})`,
+      modifiers: def.fullModifiers.map((m) => ({
+        key: m.key,
+        value: m.value * f + (spec && spec.key === m.key ? m.value * affinity(state, def) * SPEC_STEP * spec.steps : 0),
+      })),
     });
   }
   return out;
@@ -203,8 +215,10 @@ export function beginForging(g: GameContext, id: string): boolean {
   if (beginBlocker(s, id)) return false;
   const def = ACQUIRED_BY_ID[id];
   if (!bodyOf(s, id)) {
-    s.physique.bodies.push({ id, stage: 0, progress: 0 });
-    g.log(`You begin forging the ${def.name} with the ${def.methodName}.`, 'info');
+    const start = s.physique.laidDown ?? 0;
+    s.physique.bodies.push({ id, stage: start, progress: 0 });
+    delete s.physique.laidDown;
+    g.log(`You begin forging the ${def.name} with the ${def.methodName}${start ? `, at ${PHYSIQUE_STAGE_NAMES[start]}: the body you laid down taught yours the way` : ''}.`, 'info');
   }
   if (s.physique.focus !== id && s.action?.type === 'temper') s.action = null;
   s.physique.focus = id;
@@ -412,6 +426,80 @@ export function focusOwnBody(g: GameContext): void {
   s.physique.focus = CORE_BODY;
 }
 
+// ── Past Grade 6: specialise, or lay it down (players, 2026-11-21) ─────────────────────────────
+
+export interface SpecPreview {
+  key: string;
+  step: number;
+  chance: number;
+  cost: { itemId: string; qty: number; have: number }[];
+  /** The bonus now and if the step holds, at your affinity. */
+  now: number;
+  next: number;
+  blocked: string | null;
+}
+
+/** What deepening this bonus of this body one step would take and give. Only the materials are lost if it fails. */
+export function specPreview(state: GameState, id: string, key: string): SpecPreview | null {
+  const b = bodyOf(state, id);
+  const def = b ? ACQUIRED_BY_ID[b.id] : null;
+  const mod = def?.fullModifiers.find((m) => m.key === key);
+  if (!b || !def || !mod) return null;
+  const steps = b.spec?.key === key ? b.spec.steps : 0;
+  const per = mod.value * affinity(state, def);
+  const now = per * STAGE_BONUS_FRACTION[b.stage] + per * SPEC_STEP * steps;
+  const cost = specCost(steps).map((c) => ({ ...c, have: haveForCost(state, c.itemId) }));
+  let blocked: string | null = null;
+  if (b.stage < PHYSIQUE_TOP) blocked = `Reach ${PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]} first.`;
+  else if (b.spec && b.spec.key !== key) blocked = 'This body is specialised in another bonus already: one per body.';
+  else if (steps >= SPEC_MAX) blocked = `Specialised as far as it goes (${SPEC_MAX} steps).`;
+  else {
+    const short = cost.find((c) => c.have < c.qty);
+    if (short) blocked = `Needs ${short.qty} ${ITEMS[short.itemId].name} (you have ${short.have})`;
+  }
+  return { key, step: steps + 1, chance: SPEC_CHANCE[Math.min(steps, SPEC_MAX - 1)], cost, now, next: now + per * SPEC_STEP, blocked };
+}
+
+/** Try one step of specialisation: the materials are spent either way; on success the bonus deepens. */
+export function specialiseBody(g: GameContext, id: string, key: string): boolean | null {
+  const s = g.state;
+  const p = specPreview(s, id, key);
+  const b = bodyOf(s, id);
+  if (!p || p.blocked || !b) return null;
+  for (const c of p.cost) payCost(s, c.itemId, c.qty);
+  if (nextFloat(s.rng) < p.chance) {
+    b.spec = { key, steps: p.step };
+    g.log(`Your ${ACQUIRED_BY_ID[id].name} deepens: specialised ${p.step} of ${SPEC_MAX}.`, 'realm');
+    g.invalidate();
+    return true;
+  }
+  g.log('The specialisation does not take. The materials are spent; nothing else is lost.', 'warning');
+  g.invalidate();
+  return false;
+}
+
+/** Lay a Grade 6 body down: its slot is free, and the next body begun starts at LAID_DOWN_START. */
+export function layDownBody(g: GameContext, id: string): boolean {
+  const b = bodyOf(g.state, id);
+  if (!b || b.stage < PHYSIQUE_TOP) return false;
+  abandonBody(g, id);
+  g.state.physique.laidDown = LAID_DOWN_START;
+  g.log(`What it taught you stays: the next body you begin starts at ${PHYSIQUE_STAGE_NAMES[LAID_DOWN_START]}.`, 'info');
+  return true;
+}
+
+/** About how many tries a trial takes from its chance now, each failure past Grade 3 steadying the next. */
+export function expectedTries(chance: number, stage: number): number {
+  let left = 1;
+  let tries = 0;
+  for (let i = 0; i < 80 && left > 1e-5; i++) {
+    const steady = stage >= 3 ? Math.min(TRIAL_STEADY_MAX, i * TRIAL_STEADY_PER_FAIL) : 0;
+    tries += left;
+    left *= 1 - Math.min(0.95, chance + steady);
+  }
+  return tries;
+}
+
 // ── Trials, one body at a time ──────────────────────────────────────────────────────────────────
 
 export interface TrialPreview {
@@ -429,7 +517,8 @@ export function trialPreview(g: GameContext, id: string | null = g.state.physiqu
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
   if (!b || !def || b.stage >= PHYSIQUE_TOP) return { chance: 0, realmReq: 0, ready: false, reason: 'Nothing to trial', cost: [] };
   const luck = effectiveLuck(s, g.mods());
-  const raw = TRIAL_CHANCE[b.stage] + (luck - 50) * 0.002 + (s.player.daoHeart - 50) * 0.002;
+  const steady = b.stage >= 3 ? Math.min(TRIAL_STEADY_MAX, (b.fails ?? 0) * TRIAL_STEADY_PER_FAIL) : 0;
+  const raw = TRIAL_CHANCE[b.stage] + (luck - 50) * 0.002 + (s.player.daoHeart - 50) * 0.002 + steady;
   const realmReq = gradeRealm(def, b.stage);
   const cost = gradeTrialCost(b.stage).map((c) => ({ ...c, have: haveForCost(s, c.itemId) }));
   let reason: string | null = null;
@@ -453,11 +542,13 @@ export function attemptTrial(g: GameContext, id: string | null = g.state.physiqu
   if (nextFloat(s.rng) < preview.chance) {
     b.stage++;
     b.progress = 0;
+    delete b.fails;
     g.log(`Your body is reforged: ${def.name}, ${PHYSIQUE_STAGE_NAMES[b.stage]}!`, 'realm');
     g.invalidate();
     return true;
   }
-  b.progress *= TRIAL_FAIL_PROGRESS_KEPT;
+  b.progress *= b.stage >= 3 ? HIGH_TRIAL_FAIL_KEPT : TRIAL_FAIL_PROGRESS_KEPT;
+  if (b.stage >= 3) b.fails = (b.fails ?? 0) + 1;
   s.buffs = s.buffs.filter((x) => x.id !== 'temperingBacklash');
   // The Unbroken Vessel: it was honoured only on a rank's ascent, never on a grade's trial
   // (DavidWWolf and Inirlan, 2026-11-12).

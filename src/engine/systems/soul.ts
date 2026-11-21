@@ -34,7 +34,8 @@ import {
   type SoulTrialChoice,
 } from '../../data/soul';
 import type { Modifier } from '../../data/types';
-import type { GameContext, GameState } from '../state';
+import type { GameContext, GameState, ModifierTotals } from '../state';
+import { computeTotals } from '../modifiers';
 import type { ModifierSource } from '../modifiers';
 import { currentBody } from './ascent';
 import { feedDaos } from './dao';
@@ -89,9 +90,12 @@ export function soulStageName(state: GameState): string {
 }
 
 /** The full pace of Deep Contemplation, a second: strength, manual and the Astral Dao. */
-export function soulRate(state: GameState): number {
+export function soulRate(state: GameState, mods?: ModifierTotals): number {
   const method = state.soul.method ? SOUL_METHOD_BY[state.soul.method] : null;
-  return soulTalent(state).pace * (method?.pace ?? 1) * (1 + abilityValue(state, 'astral') / 100) * (state.soul.incense ? INCENSE_PACE : 1);
+  // Soul cultivation speed (players, 2026-11-21): a pill for a session, an array for a specialist, a
+  // glyph and forged gear (systems/gearForge.ts). Read from the same totals every number on the page uses.
+  const pace = 1 + Math.max(-90, (mods ?? computeTotals(state)).soulPacePct) / 100;
+  return soulTalent(state).pace * (method?.pace ?? 1) * (1 + abilityValue(state, 'astral') / 100) * (state.soul.incense ? INCENSE_PACE : 1) * pace;
 }
 
 /** The grade of Soul Essence a Deep sitting spends at this realm (refined from the Divine Soul, dew from the Immortal Soul). */
@@ -135,10 +139,11 @@ export function deepHoursFunded(state: GameState): number {
 export function sitForce(g: GameContext, seconds: number): number {
   const s = g.state;
   const soul = s.soul;
-  if (!sittingDeep(s)) return soulRate(s) * STILL_PACE * seconds;
+  const mods = g.mods();
+  if (!sittingDeep(s)) return soulRate(s, mods) * STILL_PACE * seconds;
   const rank = Math.max(1, soul.rank);
   // As far as the Essence above the reserve goes; the rest of the time is Still.
-  const perSec = soulRate(s) * essencePerForce(rank);
+  const perSec = soulRate(s, mods) * essencePerForce(rank);
   const deepSec = Math.min(seconds, perSec > 0 ? Math.max(0, spendableEssence(s) - soul.owed) / perSec : seconds);
   soul.owed += perSec * deepSec;
   const pay = Math.min(Math.floor(soul.owed), spendableEssence(s));
@@ -146,7 +151,7 @@ export function sitForce(g: GameContext, seconds: number): number {
     payCost(s, soulFuel(s), pay);
     soul.owed -= pay;
   }
-  return soulRate(s) * (deepSec + (seconds - deepSec) * STILL_PACE);
+  return soulRate(s, mods) * (deepSec + (seconds - deepSec) * STILL_PACE);
 }
 
 // ── Where the road goes next ────────────────────────────────────────

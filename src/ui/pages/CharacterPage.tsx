@@ -10,6 +10,8 @@ import { Term } from '../Term';
 import { MANUALS } from '../../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, SOUL_STRENGTHS } from '../../data/realms';
 import { pillEfficacy, toxicityThreshold } from '../../engine/stats';
+import { LoadoutPanel } from '../Loadout';
+import { attunedTreasures, treasureDef } from '../../engine/systems/treasures';
 import { effectiveLifespan } from '../../engine/systems/legacy';
 import { toxicityDecayPerSec } from '../../engine/systems/cultivation';
 import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
@@ -23,7 +25,7 @@ import { breakdown, LAYER_NAMES } from '../../engine/modifiers';
 import { critMultOf, playerStats } from '../../engine/stats';
 import { rootMultiplier } from '../../engine/systems/character';
 import { elementCompatibility } from '../../engine/systems/cultivation';
-import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader, PageTabs } from '../components';
+import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader, PageTabs, ToxicityTag } from '../components';
 import { BIO_MAX } from '../../engine/state';
 import { usePageTab } from '../usePageTab';
 import { useFocusRequest } from '../focus';
@@ -239,6 +241,7 @@ export function CharacterPage() {
               )}
             </section>
             <CultivatorPanel />
+            <LoadoutPanel />
             <BioPanel />
           </div>
           <div className="col stack-4">
@@ -381,6 +384,7 @@ export function CharacterPage() {
                   <div className="kv" style={{ margin: '4px 10px 8px' }}>
                     {/* What each really adds beside what it says (modifiers.ts, breakdown): a layer
                         multiplies, and a bonus on a big pile adds less than its number. */}
+                    <TreasureShare k={k} rows={breakdown(s, k)} />
                     {breakdown(s, k).map((b) => (
                       <Fragment key={b.source}>
                         <span>
@@ -597,8 +601,8 @@ function CultivatorPanel() {
         <span><Term k="daoHeart" /></span>
         <span>{Math.round(p.daoHeart)}</span>
         <span>Pill toxicity</span>
-        <span className={p.toxicity > limit ? 'danger-text' : ''}>
-          {p.toxicity.toFixed(1)} / {limit}
+        <span>
+          <ToxicityTag value={Math.round(p.toxicity * 10) / 10} limit={limit} prefix="" />
           {efficacy < 0.995 ? `, pills at ${Math.round(efficacy * 100)}%` : ''}
         </span>
       </div>
@@ -825,4 +829,24 @@ function GlancePanel() {
 function daysAgo(sec: number): string {
   const d = Math.floor(Math.max(0, sec) / DAY_REAL_SEC);
   return d === 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`;
+}
+
+/**
+ * How much of a bonus your attuned treasures give, beside everything else (players, 2026-11-21), so
+ * a build leaning on treasures can see it, and see the potency cap at work.
+ */
+function TreasureShare({ k, rows }: { k: string; rows: { source: string; value: number }[] }) {
+  const s = useGame().state;
+  const names = new Set(attunedTreasures(s).map((t) => treasureDef(t).name));
+  const from = rows.filter((r) => names.has(r.source)).reduce((a, r) => a + r.value, 0);
+  const all = rows.reduce((a, r) => a + r.value, 0);
+  if (!from || !all) return null;
+  return (
+    <>
+      <span className="muted">From your treasures</span>
+      <span className="muted">
+        {describeModifier(k as never, from).split(' ')[0]} of {describeModifier(k as never, all).split(' ')[0]} ({Math.round((from / all) * 100)}%)
+      </span>
+    </>
+  );
 }

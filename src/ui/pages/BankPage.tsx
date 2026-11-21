@@ -15,7 +15,7 @@ import { inSeclusion } from '../../engine/systems/seclusion';
 import { canRefine, refineChance } from '../../engine/systems/refinement';
 import { slotGlyphs } from '../../engine/systems/enchanting';
 import { bindBlocker, bondIndex, bonds, bondsSummary, bondToFill, fullyTempered, gearModifiers, isNatal, temperBlocker, temperCost } from '../../engine/systems/natal';
-import { ConfirmButton, ModifierList, PageHeader } from '../components';
+import { ConfirmButton, ModifierList, PageHeader, ToxicityTag } from '../components';
 import { fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { Num } from '../Num';
@@ -425,7 +425,7 @@ export function BankPage() {
                   <ModifierList modifiers={sel.pill.buff.modifiers} />
                 </div>
               )}
-              {sel.pill && <div className="faint">Toxicity +{sel.pill.toxicity}</div>}
+              {sel.pill && <div><ToxicityTag value={sel.pill.toxicity} /></div>}
               {sel.food && (
                 <div className="faint">
                   Heals {sel.food.heal}, no toxicity

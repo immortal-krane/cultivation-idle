@@ -45,7 +45,7 @@ import { RealmEmblem } from '../art/Art';
 import { BodyMap } from '../BodyMap';
 import { collectSources } from '../../engine/modifiers';
 import { DantianRefiningPanel } from '../DantianRefining';
-import { Bar, ModifierList, PageHeader, RealClock } from '../components';
+import { Bar, ModifierList, PageHeader, RealClock, ToxicityTag } from '../components';
 import { duration, fmt, fmtBar, pct } from '../format';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
@@ -991,7 +991,7 @@ function PillsPanel() {
               </span>
               <span className="muted text-xs">{fx.lines.join(' · ')}</span>
               <span className="faint text-xs">
-                Toxicity +{fx.toxicity}
+                <ToxicityTag value={fx.toxicity} />
                 {fx.efficacy < 0.995 && <span className="warning-text"> · works at {Math.round(fx.efficacy * 100)}% now (toxicity or resistance)</span>}
               </span>
               <KeepUp itemId={id} />

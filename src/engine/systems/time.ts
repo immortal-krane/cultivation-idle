@@ -22,6 +22,7 @@ import {
   YEAR_REAL_SEC,
   YIN_ELEMENTS,
 } from '../../data/time';
+import { ERAS, ERA_YEARS, type EraDef } from '../../data/eras';
 import type { SeasonId, SkillActionDef } from '../../data/types';
 import { randInt } from '../rng';
 import type { GameContext, GameState } from '../state';
@@ -105,6 +106,23 @@ function hourCultivation(state: GameState): { pct: number; label: string } {
 
 const SEASON_ELEMENT: Partial<Record<SeasonId, string>> = { summer: 'fire', autumn: 'metal', winter: 'water' };
 
+/** The era the world is in at this world time, and how long it has left (data/eras.ts). */
+export function eraAt(worldSec: number): { era: EraDef; leftSec: number; next: EraDef } {
+  const span = ERA_YEARS * YEAR_REAL_SEC;
+  const n = Math.floor(Math.max(0, worldSec) / span);
+  return { era: ERAS[n % ERAS.length], leftSec: span - (Math.max(0, worldSec) % span), next: ERAS[(n + 1) % ERAS.length] };
+}
+
+export function currentEra(state: GameState) {
+  return eraAt(state.time.worldSec);
+}
+
+/** What the era adds to cultivation now. */
+export function eraCultivation(state: GameState): { pct: number; label: string } {
+  const { era } = currentEra(state);
+  return { pct: era.cultivationPct, label: era.name };
+}
+
 export function seasonCultivation(state: GameState): { pct: number; label: string } {
   const { season } = calendar(state);
   const element = MANUALS[state.player.manual]?.element;
@@ -122,6 +140,8 @@ export function gatherTimeBonusPct(state: GameState, def: SkillActionDef): numbe
   if (pct > 0) pct *= 1 + abilityValue(state, 'celestialCycle') / 100;
   if (def.skill === 'herbGathering' && cal.season === 'winter') pct -= 10;
   if (def.skill === 'mining' && cal.season === 'autumn') pct += 10;
+  // The era (data/eras.ts): ore in an Era of Iron Veins, herbs in one of Rising Qi.
+  pct += currentEra(state).era.gather[def.skill] ?? 0;
   // The Turning Year: nothing taken.
   if (pct < 0 && atUnity(state, 'celestialCycle')) return 0;
   return pct;

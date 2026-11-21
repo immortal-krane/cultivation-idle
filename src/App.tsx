@@ -46,6 +46,7 @@ import { SettingsPage } from './ui/pages/SettingsPage';
 import { SkillPage } from './ui/pages/SkillPage';
 import { TechniquesPage } from './ui/pages/TechniquesPage';
 import { TimeWidget } from './ui/TimeWidget';
+import { QueueButton } from './ui/ActivityQueue';
 import { NextGoal } from './ui/NextGoal';
 import { focusNext, useFocusTarget } from './ui/focus';
 import { DailyFortune } from './ui/DailyFortune';
@@ -508,6 +509,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           🔍
         </button>
         <div className="current">
+          <QueueButton />
           <span>{currentLabel}</span>
           {action && (
             <button className="small danger" onClick={() => game.stopAction()}>

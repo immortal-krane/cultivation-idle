@@ -1,3 +1,5 @@
+import { buildCreatedArt, CREATED_ART_REALM } from './createdArts';
+import { DAOS } from './daos';
 import { REALMS } from './realms';
 import { BEAST_SPECIES } from './beasts';
 import { highRealmMonsters, highRealmRegions } from './highRealms';
@@ -574,7 +576,27 @@ for (const t of techniques) {
   t.ammo = t.resourceCost === 'all' ? 3 : typeof t.resourceCost === 'number' ? 2 : 1;
 }
 
-export const TECHNIQUES: Record<string, TechniqueDef> = Object.fromEntries(techniques.map((t) => [t.id, t]));
+const TECHNIQUE_TABLE: Record<string, TechniqueDef> = Object.fromEntries(techniques.map((t) => [t.id, t]));
+/** A path's own best plain art at Dao Ancestor: what an art made from Daos is measured against (data/createdArts.ts). */
+function createdBaseline(path: PathId): TechniqueDef | undefined {
+  return TECHNIQUE_TABLE[`lad_${path}_17_s`] ?? techniques.filter((t) => t.path === path && (t.realm ?? 0) <= CREATED_ART_REALM).sort((a, b) => (b.realm ?? 0) - (a.realm ?? 0))[0];
+}
+const CREATED = new Map<string, TechniqueDef | undefined>();
+/**
+ * Every art by id. An art made from two mastered Daos (`dao:qiang:lightning+spear`) is built the first
+ * time it is asked for and kept apart, so the catalogue's lists never take it in.
+ */
+export const TECHNIQUES: Record<string, TechniqueDef> = new Proxy(TECHNIQUE_TABLE, {
+  get(t, k) {
+    const v = t[k as string];
+    if (v !== undefined || typeof k !== 'string' || !k.startsWith('dao:')) return v;
+    if (!CREATED.has(k)) CREATED.set(k, buildCreatedArt(k, createdBaseline, (d) => DAOS[d]?.name ?? d, (d) => DAOS[d]?.perLevel[0]));
+    return CREATED.get(k);
+  },
+  has(t, k) {
+    return k in t || (typeof k === 'string' && k.startsWith('dao:') && !!buildCreatedArt(k, createdBaseline, (d) => DAOS[d]?.name ?? d, (d) => DAOS[d]?.perLevel[0]));
+  },
+});
 
 export const TECHNIQUE_LIST = techniques;
 export const STARTER_TECHNIQUES = ['cloudPiercingThrust', 'ironFist'];

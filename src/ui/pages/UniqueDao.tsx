@@ -98,7 +98,7 @@ function OwnDao() {
     <div className="panel col" style={{ borderColor: 'var(--gold)' }}>
       <div className="spread wrap">
         <h3>
-          {def.name}{' '}
+          {u.name ?? def.name}{' '}
           <span className="han gold" aria-hidden="true" style={{ fontSize: 22 }}>
             {def.han}
           </span>

@@ -1,0 +1,246 @@
+import { coreOfRealm } from '../../data/highRealms';
+import {
+  AFFIX_FAMILIES,
+  AFFIX_MATERIAL_QTY,
+  BAND_NAMES,
+  familyValue,
+  forgeBandRange,
+  forgedId,
+  GEAR_TRAITS,
+  MERGE_CHANCE,
+  MERGE_MAX,
+  MERGE_MULT,
+  parseForged,
+  TRAIT_BY_ID,
+  TRAIT_MATERIAL_QTY,
+  type AffixFamilyId,
+  type ForgedParts,
+  type TraitId,
+} from '../../data/gearAffixes';
+import { ITEMS } from '../../data/items';
+import type { EquipSlot, Modifier } from '../../data/types';
+import { nextFloat } from '../rng';
+import { spendStones, type GameContext, type GameState } from '../state';
+import { amount } from '../numText';
+import { addItem, itemCount, removeItem } from './inventory';
+import { isNatal } from './natal';
+import { isLocked } from './settlement';
+import { skillLevel } from './skills';
+
+// Gear you build toward, and weapons merged (players, 2026-11-21; data/gearAffixes.ts).
+
+/** What a forged piece is made of: the piece itself, unforged and unmerged, and how. */
+export function forgedParts(itemId: string): ForgedParts {
+  return parseForged(itemId) ?? { base: itemId, merge: 0 };
+}
+
+const realmOf = (itemId: string) => ITEMS[itemId]?.equip?.realmReq ?? 0;
+
+/** Spirit stones forging a stat into a piece takes, by the piece's realm. */
+export function forgeStones(itemId: string): number {
+  return Math.round(50 * Math.pow(4, Math.max(0, realmOf(itemId))));
+}
+
+export interface ForgeOption {
+  kind: 'family' | 'trait';
+  id: AffixFamilyId | TraitId;
+  name: string;
+  material: string;
+  materialRealm: number;
+  qty: number;
+  held: number;
+  /** The bands your Forging level reaches, and the value at the lowest and highest. */
+  bands: [number, number];
+  values: [number, number];
+  what: string;
+  /** For a trait: where its material is found, and its set. */
+  source?: string;
+  blocked: string | null;
+}
+
+/** Why this piece cannot be worked at the forge now, or null. */
+export function forgeBlocker(state: GameState, itemId: string): string | null {
+  const def = ITEMS[itemId];
+  if (!def?.equip) return 'Only gear can be forged.';
+  if (itemCount(state, itemId) <= 0) return 'It must be in your Storage Ring, not worn.';
+  if (isNatal(state, itemId)) return 'It is bound as your natal treasure; forging it would break the bond.';
+  return null;
+}
+
+/** Every stat and trait this piece could take, with what each costs and how well it would take. */
+export function forgeOptions(state: GameState, itemId: string): ForgeOption[] {
+  const def = ITEMS[itemId];
+  if (!def?.equip) return [];
+  const slot = def.equip.slot;
+  const bands = forgeBandRange(skillLevel(state, 'forging'));
+  const stones = forgeStones(itemId);
+  const base = forgeBlocker(state, itemId);
+  const out: ForgeOption[] = [];
+  for (const f of AFFIX_FAMILIES.filter((x) => x.slot === slot)) {
+    for (const m of f.materials) {
+      const held = itemCount(state, m.itemId);
+      out.push({
+        kind: 'family',
+        id: f.id,
+        name: f.name,
+        material: m.itemId,
+        materialRealm: m.realm,
+        qty: AFFIX_MATERIAL_QTY,
+        held,
+        bands,
+        values: [familyValue(f, bands[0], m.realm), familyValue(f, bands[1], m.realm)],
+        what: `% ${f.what}`,
+        blocked: base ?? (held < AFFIX_MATERIAL_QTY ? `Needs ${AFFIX_MATERIAL_QTY} ${ITEMS[m.itemId]?.name}` : state.spiritStones < stones ? `Needs ${amount(stones)} spirit stones` : null),
+      });
+    }
+  }
+  for (const t of GEAR_TRAITS) {
+    const mods = t.piece[slot as EquipSlot] ?? [];
+    if (!mods.length) continue;
+    const held = itemCount(state, t.itemId);
+    out.push({
+      kind: 'trait',
+      id: t.id,
+      name: t.name,
+      material: t.itemId,
+      materialRealm: t.realm,
+      qty: TRAIT_MATERIAL_QTY,
+      held,
+      bands: [4, 4],
+      values: [mods[0].value, mods[0].value],
+      what: '',
+      source: t.source,
+      blocked: base ?? (held < TRAIT_MATERIAL_QTY ? `Needs ${TRAIT_MATERIAL_QTY} ${ITEMS[t.itemId]?.name} (${t.source})` : state.spiritStones < stones ? `Needs ${amount(stones)} spirit stones` : null),
+    });
+  }
+  return out;
+}
+
+/**
+ * Forge a stat or a trait into one piece from the ring: the material and stones are spent, the band
+ * rolled within your Forging level's range, and the piece becomes the forged one. Whatever it had been
+ * forged with before is replaced; a merge it has is kept.
+ */
+export function forgeAffix(g: GameContext, itemId: string, kind: 'family' | 'trait', id: string, material: string): string | null {
+  const s = g.state;
+  const opt = forgeOptions(s, itemId).find((o) => o.kind === kind && o.id === id && o.material === material);
+  if (!opt || opt.blocked) return null;
+  const was = forgedParts(itemId);
+  const band = kind === 'trait' ? 4 : opt.bands[0] + Math.floor(nextFloat(s.rng) * (opt.bands[1] - opt.bands[0] + 1));
+  const next: ForgedParts =
+    kind === 'family'
+      ? { base: was.base, family: id as AffixFamilyId, band, matRealm: opt.materialRealm, merge: was.merge }
+      : { base: was.base, trait: id as TraitId, merge: was.merge };
+  const out = forgedId(next);
+  if (!ITEMS[out]) return null;
+  removeItem(s, opt.material, opt.qty);
+  spendStones(s, forgeStones(itemId), 'Forging');
+  removeItem(s, itemId, 1);
+  addItem(s, out, 1);
+  g.log(`🔨 You forge ${ITEMS[out].name}${kind === 'family' ? `, band ${BAND_NAMES[band]}` : ''}.`, 'success');
+  g.invalidate();
+  return out;
+}
+
+// ── Merging weapons ──
+
+export interface MergePreview {
+  input: string;
+  output: string;
+  tier: number;
+  chance: number;
+  stones: number;
+  catalyst: string;
+  catalystQty: number;
+  /** The piece's own numbers before and after; the forged stat or trait is carried as it is. */
+  before: Modifier[];
+  after: Modifier[];
+  blocked: string | null;
+}
+
+export function mergePreview(state: GameState, itemId: string): MergePreview | null {
+  const def = ITEMS[itemId];
+  if (!def?.equip) return null;
+  const p = forgedParts(itemId);
+  const tier = p.merge + 1;
+  const realm = realmOf(itemId);
+  const stones = Math.round(2000 * Math.pow(4, Math.max(0, realm)) * tier);
+  const catalyst = coreOfRealm(Math.max(2, realm));
+  const catalystQty = 3 * tier;
+  const output = forgedId({ ...p, merge: Math.min(MERGE_MAX, tier) });
+  const blocked =
+    def.equip.slot !== 'weapon'
+      ? 'Only weapons can be merged, for now.'
+      : p.merge >= MERGE_MAX
+        ? `Merged ${MERGE_MAX} times already: as far as merging goes.`
+        : isNatal(state, itemId)
+          ? 'Bound as your natal treasure: it is never sacrificed.'
+          : isLocked(state, itemId)
+            ? 'Locked in your Storage Ring: unlock it to merge it.'
+            : itemCount(state, itemId) < 2
+              ? 'Needs two of exactly this piece in your Storage Ring (the one you wear is not counted).'
+              : state.spiritStones < stones
+                ? `Needs ${amount(stones)} spirit stones.`
+                : itemCount(state, catalyst) < catalystQty
+                  ? `Needs ${catalystQty} ${ITEMS[catalyst]?.name}.`
+                  : null;
+  return {
+    input: itemId,
+    output,
+    tier,
+    chance: MERGE_CHANCE[Math.min(MERGE_MAX, tier) - 1] ?? 0,
+    stones,
+    catalyst,
+    catalystQty,
+    before: ITEMS[itemId].equip!.modifiers,
+    after: ITEMS[output]?.equip?.modifiers ?? [],
+    blocked,
+  };
+}
+
+/**
+ * Merge two identical weapons. Both are spent, with the stones and the catalyst, whatever happens; on
+ * success the merged weapon is given, once. Returns whether it held, or null if it could not be tried.
+ */
+export function mergeWeapons(g: GameContext, itemId: string): boolean | null {
+  const s = g.state;
+  const p = mergePreview(s, itemId);
+  if (!p || p.blocked || !ITEMS[p.output]) return null;
+  removeItem(s, itemId, 2);
+  spendStones(s, p.stones, 'Forging');
+  removeItem(s, p.catalyst, p.catalystQty);
+  const held = nextFloat(s.rng) < p.chance;
+  if (held) {
+    addItem(s, p.output, 1);
+    g.log(`⚒️ The merge holds: ${ITEMS[p.output].name}.`, 'success');
+  } else {
+    g.log(`⚒️ The merge fails. Both ${ITEMS[itemId].name}s are lost.`, 'warning');
+  }
+  g.invalidate();
+  return held;
+}
+
+/** What a merged weapon's own numbers are multiplied by, for the page. */
+export const mergeMult = (tier: number) => MERGE_MULT[tier] ?? 1;
+
+// ── Sets ──
+
+/** The traits on what you wear, and how many pieces carry each. */
+export function wornTraits(state: GameState): Partial<Record<TraitId, number>> {
+  const out: Partial<Record<TraitId, number>> = {};
+  for (const id of Object.values(state.equipment)) {
+    const t = id ? parseForged(id)?.trait : undefined;
+    if (t) out[t] = (out[t] ?? 0) + 1;
+  }
+  return out;
+}
+
+/** The set bonuses that hold now, for collectSources. */
+export function gearSetSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
+  const out: { source: string; modifiers: Modifier[] }[] = [];
+  for (const [id, n] of Object.entries(wornTraits(state)) as [TraitId, number][]) {
+    const t = TRAIT_BY_ID[id];
+    for (const set of t.sets) if (n >= set.pieces) out.push({ source: `${t.name} set (${set.pieces} pieces)`, modifiers: set.modifiers });
+  }
+  return out;
+}

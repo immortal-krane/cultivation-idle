@@ -13,6 +13,7 @@ import { realmTitle } from '../../data/realms';
 import { smallDaoAt } from '../../data/smallDaos';
 import { spendStones, type GameContext, type GameState, type WorldDev } from '../state';
 import { gainInsightSpilling } from './dao';
+import { abilityValue } from './daoAbilities';
 import { addItem, itemCount, removeItem } from './inventory';
 import { bestDaoLevel, mainWorldLit, smallWorldLit } from './worlds';
 import { amount } from '../numText';
@@ -115,6 +116,28 @@ export function makeWorldOffering(g: GameContext, key: string, region: string): 
   return true;
 }
 
+/**
+ * What you have done in a world, read from the save (a player, 2026-11-21): a world merely opened
+ * has no record, or an empty one; a world worked on has grown a step, has tending toward the next,
+ * its offering made, a steward, or any of its own work begun. Saves from before this read the same.
+ */
+export function worldWork(s: GameState, key: string): { worked: boolean; stage: number; done: number; need: number; paid: boolean; steward: boolean; tending: boolean } {
+  const dev = worldDev(s, key);
+  const { done, need } = stepProgress(s, key);
+  const tending = s.action?.type === 'tendWorld' && s.action.world === key;
+  if (!dev) return { worked: false, stage: 0, done, need, paid: false, steward: false, tending };
+  const own = [dev.vents?.some((v) => v > 0), (dev.restored ?? 0) > 0, dev.lands?.some((l) => l > 0), (dev.beds ?? 0) > 0, (dev.bound ?? 0) > 0, (dev.dreams ?? 0) > 0, (dev.drifted ?? 0) > 0, (dev.tides ?? 0) > 0];
+  const worked = dev.stage > 0 || done > 0 || dev.paid || dev.steward !== undefined || own.some(Boolean) || tending;
+  return { worked, stage: dev.stage, done, need, paid: dev.paid, steward: dev.steward !== undefined, tending };
+}
+
+/** Whether you can take up tending a world again now, or why not. */
+export function resumeBlocker(s: GameState, key: string): string | null {
+  const dev = worldDev(s, key);
+  if (!dev?.paid) return 'Its offering for this step is not made yet';
+  return stepBlocker(s, key);
+}
+
 /** Begin tending a world whose offering is made. */
 export function startTending(g: GameContext, key: string): boolean {
   const s = g.state;
@@ -155,6 +178,20 @@ export function canStoreTide(dev: WorldDev, now: number): boolean {
 
 /** How fast tending this world goes now. */
 export function tendingPace(s: GameState, key: string, now: number): number {
+  return rulePace(s, key, now) * heldWholePace(s);
+}
+
+/**
+ * Held Whole, the Dao of the World's ability (data/daoAbilities.ts), quickens tending your worlds as it
+ * quickens a universe taking shape. It used to reach only the universe, at Dao Ancestor, so a Dao
+ * slotted from its first Dao Seed did nothing for most of a life (a player, 2026-11-21).
+ */
+export function heldWholePace(s: GameState): number {
+  return 1 + abilityValue(s, 'world') / 100;
+}
+
+/** A world's own pace, from its rule: currents, tides, gardens and the rest. */
+function rulePace(s: GameState, key: string, now: number): number {
   const dev = worldDev(s, key);
   if (!dev) return 1;
   switch (worldRule(key)) {

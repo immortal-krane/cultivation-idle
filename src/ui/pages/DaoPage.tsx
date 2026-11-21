@@ -32,6 +32,7 @@ import { describeModifier, duration, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { DaoAbilitySlots, DaoCardAbility } from './DaoAbilities';
+import { CreatedArtsSection } from './CreatedArts';
 import { UniqueDaoSection } from './UniqueDao';
 import { BeyondDaos } from '../BeyondDaos';
 
@@ -159,6 +160,7 @@ export function DaoPage() {
       <DaoCategoryPanel category={tab} />
 
       <UniqueDaoSection />
+      <CreatedArtsSection />
       <MasteryPanel />
     </div>
   );

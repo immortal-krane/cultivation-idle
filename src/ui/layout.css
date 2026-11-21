@@ -2737,3 +2737,19 @@ textarea.bio {
   100% { opacity: 0; }
 }
 .duel-blows { list-style: none; margin: 0; padding: 0; min-height: 7.5em; display: grid; align-content: end; gap: 2px; }
+
+/* The queue's rows: dragged to a new place, or moved with their arrows (ui/ActivityQueue.tsx). */
+.queue-row { border: 1px solid transparent; border-radius: var(--radius); padding: 2px 4px; }
+.queue-row.dragging { border-style: dashed; border-color: var(--border-strong); }
+.queue-row.drop-over { border-color: var(--gold-line); }
+/* The queue from anywhere: a button on the top bar opens it over the page. */
+.queue-drawer {
+  position: fixed; z-index: 60; right: 12px; top: 64px; width: min(480px, calc(100vw - 24px));
+  max-height: calc(100dvh - 80px); overflow: auto; background: var(--panel);
+  border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 8px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+}
+.card-queue { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.card-queue input[type='number'] { width: 6em; }
+/* Toxicity's own accent: green, always with its label and number (ui/components.tsx, ToxicityTag). */
+.tox-tag { color: var(--jade); border-left: 3px solid var(--jade); padding-left: 4px; white-space: nowrap; }
+.tox-tag.over { color: var(--warning); border-left-color: var(--warning); }

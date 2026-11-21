@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { TIERS, type DishEntry, type SettlementDef, type StallEntry, type TeaDef } from '../../data/settlements';
 import { itemCount } from '../../engine/systems/inventory';
+import { activeMeal, mealDuration, mealOutcome } from '../../engine/systems/inventory';
 import { isJunk, isLocked, junkForSale, menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
 import { courtesyHere } from '../../engine/systems/recognition';
 import { AmountSlider, ModifierList } from '../components';
@@ -263,6 +264,46 @@ function SellList() {
   );
 }
 
+// ── The meal you have (a player, 2026-11-21) ──
+
+/** The meal's blessing holding now, what it gives and how long it has left, and the one-meal rule. */
+function CurrentMeal() {
+  const game = useGame();
+  const meal = activeMeal(game.state);
+  return (
+    <div className="panel col stack-1" style={{ padding: 8 }}>
+      {meal ? (
+        <>
+          <span className="text-sm">
+            Your meal now: <strong>{meal.name}</strong>, {duration(meal.remainingSec)} left
+          </span>
+          <ModifierList modifiers={meal.modifiers} />
+        </>
+      ) : (
+        <span className="text-sm muted">No meal's blessing holds on you now.</span>
+      )}
+      <span className="faint text-xs">
+        One meal at a time, food or tea alike. Ordering the same again starts its time afresh; anything else takes its place, and what is left of
+        the old one is lost.
+      </span>
+    </div>
+  );
+}
+
+/** What ordering this would do to the meal you have, said beside its price. */
+function MealEffect({ name, durationSec }: { name: string; durationSec: number }) {
+  const game = useGame();
+  const o = mealOutcome(game.state, name, durationSec);
+  if (o.kind === 'new') return null;
+  return o.kind === 'refresh' ? (
+    <span className="jade text-xs">Refreshes it: {duration(o.leftSec)} left becomes {duration(o.newSec)}</span>
+  ) : (
+    <span className="warning-text text-xs">
+      Replaces {o.current} ({duration(o.leftSec)} left)
+    </span>
+  );
+}
+
 // ── The restaurant ───────────────────────────────────────
 
 export function RestaurantVenue({ town }: { town: SettlementDef }) {
@@ -277,6 +318,7 @@ export function RestaurantVenue({ town }: { town: SettlementDef }) {
         The kitchen in {town.name} charges a great deal more than the ingredients are worth, because you are buying the
         part you did not have to do. Cooking it yourself is always cheaper, and always slower.
       </div>
+      <CurrentMeal />
       <div className="col stack-1">
         {menu.map((d) => (
           <Dish key={d.itemId} dish={d} />
@@ -303,9 +345,10 @@ function Dish({ dish }: { dish: DishEntry }) {
         </span>
         <span className="faint text-xs">
           Restores {fmt(food.heal)} vitality
-          {food.buff && ` · ${food.buff.name} for ${duration(food.buff.durationSec)}`}
+          {food.buff && ` · ${food.buff.name} for ${duration(mealDuration(s, food.buff.durationSec))}`}
         </span>
         {food.buff && <ModifierList modifiers={food.buff.modifiers} />}
+        {food.buff && <MealEffect name={food.buff.name} durationSec={mealDuration(s, food.buff.durationSec)} />}
       </span>
       <span className="row">
         <span>💠 {fmt(dish.price)}</span>
@@ -331,6 +374,7 @@ export function TeahouseVenue() {
         A pot sits with you for as long as it lasts. You can have eaten or you can have drunk, not both, so the cup is a
         decision about what the next hour is for.
       </div>
+      <CurrentMeal />
       <div className="col stack-1">
         {teas.map((t) => (
           <Tea key={t.id} tea={t} />
@@ -352,6 +396,7 @@ function Tea({ tea }: { tea: TeaDef }) {
         <span className="muted text-xs">{tea.description}</span>
         <span className="faint text-xs">Lasts {duration(tea.durationSec)}</span>
         <ModifierList modifiers={tea.modifiers} />
+        <MealEffect name={tea.name} durationSec={tea.durationSec} />
       </span>
       <span className="row">
         <span>💠 {fmt(tea.price)}</span>

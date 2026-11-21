@@ -249,10 +249,16 @@ export function hitChance(accuracy: number, evasion: number): number {
   return accuracy < evasion ? (0.5 * accuracy) / evasion : 1 - (0.5 * evasion) / accuracy;
 }
 
+/** Fire against Wood: not the full cycle's overcoming, but more than even. */
+export const FIRE_BURNS_WOOD = 1.1;
+
 export function elementMultiplier(att: BaseElement | null, def: BaseElement | null): number {
   if (!att || !def) return 1;
   if (OVERCOMES[att] === def) return 1.3;
   if (GENERATES[att] === def) return 0.8;
+  // Fire takes the wood that feeds it (players, 2026-11-21): a Fire cultivator's strikes burn a Wood
+  // foe, as a Wood foe's blows only feed the fire (0.8 above).
+  if (att === 'fire' && def === 'wood') return FIRE_BURNS_WOOD;
   return 1;
 }
 
@@ -1707,6 +1713,11 @@ function afterBlow(g: GameContext, amount: number, crit: boolean, stats: CombatS
   if (crit && fusedIs(s, 'heavenSplitting') && (c.cooldowns.skyDivided ?? 0) <= 0) {
     c.cooldowns.skyDivided = 8;
     dealDirect(g, amount * 1.5);
+  }
+  // Before the Guard Rises: the Thunder-Piercing Spear's crit arrives with the bolt (2026-11-21).
+  if (crit && fusedIs(s, 'thunderSpear') && (c.cooldowns.guardRises ?? 0) <= 0) {
+    c.cooldowns.guardRises = 6;
+    c.enemyStunSec = Math.max(c.enemyStunSec, 0.5);
   }
   // The Inner Wound.
   if (atUnity(s, 'palm')) {

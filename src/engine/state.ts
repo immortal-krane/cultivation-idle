@@ -24,7 +24,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 127;
+export const SAVE_VERSION = 128;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -775,15 +775,21 @@ export interface TimedJob {
 
 export type QueueJob = CraftJob | FightJob | TimedJob;
 
-/** queued: started by the activity queue, so it counts toward the queue's first job and moves on when that is done. */
+/**
+ * What you do when nothing else is asked of you (a player, 2026-11-21): when the queue is done, while
+ * every job in it waits, or when an activity stops by itself. Each as it opens; meditation always.
+ */
+export type IdleActivity = 'meditate' | 'nurtureSoul' | 'temper';
+
+/** idle: started as the default activity (systems/activityQueue.ts, startIdle), not by you or a job. queued: started by the activity queue, so it counts toward the queue's first job and moves on when that is done. */
 export type ActionState =
-  | { type: 'meditate'; queued?: boolean }
-  | { type: 'nurtureSoul'; queued?: boolean }
+  | { type: 'meditate'; queued?: boolean; idle?: boolean }
+  | { type: 'nurtureSoul'; queued?: boolean; idle?: boolean }
   | { type: 'refineDantian'; queued?: boolean }
   | { type: 'contemplate'; daoId: DaoId; queued?: boolean }
   | { type: 'comprehendUnique'; queued?: boolean }
   | { type: 'tendWorld'; world: string; queued?: boolean }
-  | { type: 'temper'; progressSec: number; resting?: boolean; queued?: boolean }
+  | { type: 'temper'; progressSec: number; resting?: boolean; queued?: boolean; idle?: boolean }
   | { type: 'skill'; actionId: string; progressSec: number; queued?: boolean }
   | { type: 'combat'; regionId: string; monsterId: string; queued?: boolean }
   | {
@@ -1083,7 +1089,13 @@ export interface PhysiqueState {
   /** Forging methods comprehended from scrolls. The element bodies need none (data/physiques.ts). */
   learned: string[];
   /** Every body being forged or forged, one to a slot (`bodySlots`), in the order begun. */
-  bodies: { id: string; stage: number; progress: number }[];
+  /**
+   * `fails`: failed trials at its current grade, which steady the next. `spec`: at Grade 6, the one
+   * bonus deepened and how many steps (data/physiques.ts, SPEC_*).
+   */
+  bodies: { id: string; stage: number; progress: number; fails?: number; spec?: { key: string; steps: number } }[];
+  /** A Grade 6 body laid down: the next body begun starts at this grade. */
+  laidDown?: number;
   /** The body the tempering action works on. */
   focus: string | null;
   /** The fused body taken this life, if any (data/physiques.ts, FUSED_BODIES). It takes a slot. */
@@ -1855,6 +1867,8 @@ export interface GameState {
   daoAuto: number;
   /** Crafts, fights and timed activities to do in turn, first first (systems/activityQueue.ts). */
   activityQueue: QueueJob[];
+  /** What you do when nothing is scheduled: the default activity (systems/activityQueue.ts). */
+  idleActivity: IdleActivity;
   /** Named sets of gear and belt to change into at once (systems/presets.ts). */
   gearSets: GearSet[];
   /** Things you are working toward, shown in the sidebar (systems/presets.ts). */
@@ -1866,7 +1880,8 @@ export interface GameState {
    */
   favourites: string[];
   /** The unique Dao chosen this life, fused from two Daos at level 9 (data/daos.ts). */
-  uniqueDao: { id: string | null; level: number; percent: number; epiphany: boolean; confusionSec: number };
+  /** `name`: what you call it, given at Dao Ancestor (systems/createdArts.ts, nameOwnDao). */
+  uniqueDao: { id: string | null; level: number; percent: number; epiphany: boolean; confusionSec: number; name?: string };
   opportunities: OpportunityState;
   sect: SectState;
   rivals: Record<string, RivalState>;
@@ -1892,6 +1907,8 @@ export interface GameState {
    * the day you last faced the caster.
    */
   curse: { id: CurseId; since: number; step: number; base: number; tryDay: number } | null;
+  /** The Proving Grounds (systems/challenges.ts): by realm, clears and the day last faced. */
+  challenges?: Record<number, { cleared: number; day?: number }>;
   /** The in-game month last rolled for one, or -1. */
   curseMonth: number;
   /**
@@ -2239,6 +2256,7 @@ export function createInitialState(seed: number, now: number): GameState {
     daoQueue: [],
     daoAuto: 0,
     activityQueue: [],
+    idleActivity: 'meditate',
     gearSets: [],
     goals: [],
     favourites: [],

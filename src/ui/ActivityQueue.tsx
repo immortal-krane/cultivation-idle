@@ -3,14 +3,16 @@ import { useFlip } from './useFlip';
 import { DAOS, type DaoId } from '../data/daos';
 import { MONSTERS } from '../data/combat';
 import { SKILL_ACTIONS, SKILLS } from '../data/skills';
-import type { QueueJob, TimedActivity } from '../engine/state';
-import { jobEstimate, jobName, jobProgress, QUEUE_MAX, queueRunning, queueWaiting, TIMED_ACTIVITIES, TIMED_JOB_MAX_HOURS } from '../engine/systems/activityQueue';
+import type { IdleActivity, QueueJob, TimedActivity } from '../engine/state';
+import { queueShortages } from '../engine/systems/batchPlan';
+import { IDLE_ACTIVITIES, idleBlocker, jobEstimate, jobName, jobProgress, QUEUE_MAX, queueRunning, queueWaiting, TIMED_ACTIVITIES, TIMED_JOB_MAX_HOURS } from '../engine/systems/activityQueue';
 import { ITEMS } from '../data/items';
 import { about } from './format';
 import { contemplateBlocker, uniqueDaoDef } from '../engine/systems/dao';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { roomFor } from '../engine/supporter';
 import { Bar } from './components';
+import { useDialogFocus } from './useDialogFocus';
 import { useGame } from './useGame';
 
 /**
@@ -31,6 +33,21 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
   useFlip(list);
   // What can be told of how long it all takes: the jobs whose time is known.
   const estimates = q.map((job) => jobEstimate(game, job));
+  // What each craft will be short of when its turn comes, after the jobs before it (a reorder shows here).
+  const shortages = queueShortages(s);
+  // Jobs ticked for taking out together, by their row's id so a reorder keeps the ticks.
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const pickedIdx = q.map((job, i) => (picked.has(jobId(job)) ? i : -1)).filter((i) => i >= 0);
+  const toggle = (job: QueueJob) =>
+    setPicked((p) => {
+      const n = new Set(p);
+      const id = jobId(job);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  // Drag and drop on a pointer; the arrows do the same for a keyboard or a touch screen.
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
   const known = estimates.reduce((sum, e) => sum + (e.sec ?? 0), 0);
   const unknown = estimates.some((e) => e.sec === null);
   return (
@@ -51,9 +68,44 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
           begins; one that cannot go on yet waits at the back with its reason, and is tried again every minute. With none left you return
           to meditation. Starting anything by hand, or losing a fight, pauses the queue. Times are estimates.
         </span>
+        {q.length > 1 && (
+          <span className="faint text-xs">Drag a job to move it, or use its arrows. Tick jobs to take several out at once.</span>
+        )}
         {q.map((job, i) => (
-          <JobRow key={jobId(job)} job={job} index={i} estimate={estimates[i]} />
+          <JobRow
+            key={jobId(job)}
+            job={job}
+            index={i}
+            last={i === q.length - 1}
+            estimate={estimates[i]}
+            short={shortages[i] ?? []}
+            picked={picked.has(jobId(job))}
+            onPick={() => toggle(job)}
+            dragging={dragFrom === i}
+            onDragStart={() => setDragFrom(i)}
+            onDrop={() => {
+              if (dragFrom !== null && dragFrom !== i) game.moveQueued(dragFrom, i);
+              setDragFrom(null);
+            }}
+            onDragEnd={() => setDragFrom(null)}
+          />
         ))}
+        {pickedIdx.length > 0 && (
+          <div className="row wrap" style={{ gap: 6 }}>
+            <button
+              className="small danger"
+              onClick={() => {
+                game.unqueueMany(pickedIdx);
+                setPicked(new Set());
+              }}
+            >
+              Take out {pickedIdx.length} ticked {pickedIdx.length === 1 ? 'job' : 'jobs'}
+            </button>
+            <button className="small" onClick={() => setPicked(new Set())}>
+              Untick all
+            </button>
+          </div>
+        )}
         {q.length > 0 && (
           <div>
             <button className={running || waiting ? 'small' : 'primary'} onClick={() => (running || waiting ? game.meditate() : game.runQueue())}>
@@ -67,6 +119,7 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
             <TimedAdder />
           </>
         )}
+        <DefaultActivity />
       </div>
     </details>
   );
@@ -85,7 +138,21 @@ function started(job: QueueJob): boolean {
   return job.kind === 'craft' ? job.made > 0 : job.kind === 'fight' ? job.done > 0 : job.spent > 0;
 }
 
-function JobRow({ job, index, estimate }: { job: QueueJob; index: number; estimate: ReturnType<typeof jobEstimate> }) {
+interface RowProps {
+  job: QueueJob;
+  index: number;
+  last: boolean;
+  estimate: ReturnType<typeof jobEstimate>;
+  short: { itemId: string; qty: number }[];
+  picked: boolean;
+  onPick: () => void;
+  dragging: boolean;
+  onDragStart: () => void;
+  onDrop: () => void;
+  onDragEnd: () => void;
+}
+
+function JobRow({ job, index, last, estimate, short, picked, onPick, dragging, onDragStart, onDrop, onDragEnd }: RowProps) {
   const game = useGame();
   const name = jobName(job);
   const where =
@@ -93,10 +160,33 @@ function JobRow({ job, index, estimate }: { job: QueueJob; index: number; estima
   const icon = job.kind === 'craft' ? SKILLS[SKILL_ACTIONS[job.actionId]?.skill]?.icon : job.kind === 'fight' ? MONSTERS[job.monsterId]?.icon ?? '⚔️' : '';
   const value = job.kind === 'craft' ? job.made : job.kind === 'fight' ? job.done : job.spent;
   const max = job.kind === 'craft' || job.kind === 'fight' ? job.qty : job.sec;
+  const [over, setOver] = useState(false);
   return (
-    <div className="spread wrap" data-flip={jobId(job)}>
+    <div
+      className={`spread wrap queue-row${dragging ? ' dragging' : ''}${over ? ' drop-over' : ''}`}
+      data-flip={jobId(job)}
+      draggable
+      onDragStart={(e) => {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', String(index));
+        onDragStart();
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setOver(true);
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setOver(false);
+        onDrop();
+      }}
+      onDragEnd={onDragEnd}
+    >
+      <input type="checkbox" aria-label={`Tick ${name}`} checked={picked} onChange={onPick} />
       <span className="col" style={{ gap: 2, flex: '1 1 200px', minWidth: 0 }}>
         <span>
+          <span aria-hidden className="faint" style={{ cursor: 'grab' }}>⠿ </span>
           {index + 1}. {icon} {name} <span className="faint text-xs">· {where}</span>
         </span>
         {max > 0 && !(job.kind === 'craft' && job.until !== undefined) ? (
@@ -109,17 +199,22 @@ function JobRow({ job, index, estimate }: { job: QueueJob; index: number; estima
           {job.kind === 'craft' && job.keep ? `${estimate.sec ? ' · ' : ''}keeps ${job.keep.toLocaleString()} of each ingredient` : ''}
           {job.kind === 'fight' && job.keepHeal ? `${estimate.sec ? ' · ' : ''}stops at your last ${job.keepHeal.toLocaleString()} healing` : ''}
         </span>
-        {estimate.missing.length > 0 && (
+        {short.length > 0 && (
           <span className="warning-text text-xs">
-            Missing {estimate.missing.map((m) => `${m.qty.toLocaleString()} ${ITEMS[m.itemId]?.name ?? m.itemId}`).join(', ')}
+            Short when its turn comes: {short.map((m) => `${m.qty.toLocaleString()} ${ITEMS[m.itemId]?.name ?? m.itemId}`).join(', ')}
           </span>
         )}
         {job.waiting && <span className="warning-text text-xs">Waiting: {job.waiting}.</span>}
       </span>
       <span className="row" style={{ gap: 4 }}>
         {index > 0 && (
-          <button className="small" aria-label={`Move ${name} earlier`} onClick={() => game.moveQueuedEarlier(index)}>
+          <button className="small" aria-label={`Move ${name} earlier`} onClick={() => game.moveQueued(index, index - 1)}>
             ↑
+          </button>
+        )}
+        {!last && (
+          <button className="small" aria-label={`Move ${name} later`} onClick={() => game.moveQueued(index, index + 1)}>
+            ↓
           </button>
         )}
         <button className="small" aria-label={`Take ${name} out of the queue`} onClick={() => game.unqueue(index)}>
@@ -194,6 +289,76 @@ function TimedAdder() {
       <button disabled={!ok} onClick={() => game.queueTimed(activity, toEnd ? 0 : hours, activity === 'contemplate' ? chosenDao : undefined)}>
         Add the activity
       </button>
+    </div>
+  );
+}
+
+/**
+ * The queue from any page (a player, 2026-11-21): a button on the top bar with how many jobs wait,
+ * opening the same panel over whatever you are browsing, on a phone as on a desktop.
+ */
+export function QueueButton() {
+  const game = useGame();
+  const s = game.state;
+  const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  useDialogFocus(panel, () => setOpen(false), open);
+  const n = s.activityQueue.length;
+  const running = queueRunning(s);
+  return (
+    <>
+      <button
+        type="button"
+        className={`small${running ? ' jade' : ''}`}
+        aria-expanded={open}
+        aria-label={`Queue: ${n} ${n === 1 ? 'job' : 'jobs'}${running ? ', running' : ''}`}
+        title="The queue"
+        onClick={() => setOpen((o) => !o)}
+      >
+        📜 {n}
+      </button>
+      {open && (
+        <div className="queue-drawer" role="dialog" aria-label="The queue" ref={panel}>
+          <div className="row" style={{ justifyContent: 'flex-end', marginBottom: 4 }}>
+            <button type="button" className="small" aria-label="Close the queue" onClick={() => setOpen(false)}>
+              ✕
+            </button>
+          </div>
+          <ActivityQueue startOpen />
+        </div>
+      )}
+    </>
+  );
+}
+
+/**
+ * What you do when nothing is scheduled: when the queue is done, while every job in it waits its
+ * turn, or when an activity stops by itself. Pausing the queue, Stop, and anything you start by hand
+ * are yours and are left alone. Away or not, the same.
+ */
+function DefaultActivity() {
+  const game = useGame();
+  const s = game.state;
+  const open = IDLE_ACTIVITIES.filter((a) => a.id === 'meditate' || (a.id === 'nurtureSoul' ? isUnlocked(s, 'soul') : isUnlocked(s, 'physique')));
+  const chosen = s.idleActivity ?? 'meditate';
+  const blocked = idleBlocker(game, chosen);
+  return (
+    <div className="col stack-1">
+      <label className="row wrap text-sm" style={{ gap: 6 }}>
+        <span className="muted">When nothing is scheduled</span>
+        <select aria-label="Default activity" value={chosen} onChange={(e) => game.setIdleActivity(e.target.value as IdleActivity)}>
+          {open.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <span className="faint text-xs">
+        Done when the queue finishes, while every job in it waits to try again, and when an activity stops by itself. Pause, Stop and
+        anything you start by hand are left as you chose. The same away as here.
+        {chosen !== 'meditate' && (blocked ? ` Now it cannot be done (${blocked.replace(/\.$/, '')}), so you would meditate instead.` : ' If it cannot be done when the time comes, you meditate instead.')}
+      </span>
     </div>
   );
 }

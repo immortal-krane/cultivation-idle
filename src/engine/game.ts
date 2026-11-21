@@ -1,6 +1,11 @@
 import { stageRequirement } from '../data/realms';
 import { tendByHand } from './systems/handcraft';
-import { moveEarlier, queueCraft, queueFight, queueRunning, queueTimed, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
+import { planBatch, queuePlan } from './systems/batchPlan';
+import { forgeAffix, mergeWeapons } from './systems/gearForge';
+import { createArt, nameOwnDao } from './systems/createdArts';
+import { faceChallenge } from './systems/challenges';
+import { layDownBody, specialiseBody } from './systems/physique';
+import { moveEarlier, moveJob, unqueueMany, setIdleActivity, startIdle, queueWaiting, queueCraft, queueFight, queueRunning, queueTimed, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
 import { abilityValue, atUnity } from './systems/daoAbilities';
 import type { DaoAbilitySlot } from '../data/daoAbilities';
 import { setAbilitySlot, setSideJob, stepAhead, tickDaoUtility } from './systems/daoAbilities';
@@ -20,7 +25,7 @@ import type { EquipSlot, PathId, RootGrade, SkillId } from '../data/types';
 import { computeTotals, pathLevel } from './modifiers';
 import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
-import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals, type TimedActivity, type ArtRule } from './state';
+import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals, type TimedActivity, type IdleActivity, type ArtRule } from './state';
 import { activityKey, activityLabel, awayStory, WORK_STRETCHES_MAX, type WorkStretch } from './systems/away';
 import { playerStats, toxicityThreshold } from './stats';
 import { RESISTANCE_CAP } from '../data/resistance';
@@ -180,6 +185,7 @@ import { installWorker, removeWorker, setCombatPuppet, setWorkerAction, tickPupp
 import {
   attune,
   devour,
+  devourMany,
   findTreasure,
   refineNascent,
   slotCount,
@@ -474,6 +480,8 @@ export class Game implements GameContext {
     // A failed endurance trial's injury heals in real time (systems/bodyRoad.ts).
     this.guard('tickBodyRoad', () => tickBodyRoad(this, dt));
     const queueWasRunning = queueRunning(s);
+    const before = s.action?.type;
+    const waitingBefore = queueWaiting(s);
     this.guard('the current activity', () => {
       if (s.action?.type === 'skill') tickSkill(this, dt);
       else if (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') tickCombat(this, dt);
@@ -484,6 +492,17 @@ export class Game implements GameContext {
       else if (s.action?.type === 'refineDantian') tickRefining(this, dt);
     });
     this.guard('tickQueue', () => tickQueue(this, dt, queueWasRunning));
+    // An activity that stopped by itself (a body tempered as far as it goes, a soul at its peak, a
+    // craft out of ingredients) gives way to the default activity, not to nothing. A fight lost, or
+    // Stop pressed, is left as it is.
+    // (Most systems drop back to plain meditation when they stop; that is the same thing.)
+    const stoppedBySelf = !s.action || (s.action.type === 'meditate' && !s.action.queued && !s.action.idle);
+    if (stoppedBySelf && before && before !== 'meditate' && before !== 'combat' && before !== 'dungeon' && before !== 'invasion') {
+      this.guard('the default activity', () => {
+        startIdle(this, waitingBefore && s.activityQueue.length > 0);
+        if (s.action && s.action.type !== 'meditate') this.log(`You turn to ${s.action.type === 'temper' ? 'tempering your body' : 'nurturing your soul'}, your default activity.`, 'info');
+      });
+    }
     s.playSec += dt;
     if (this.replayClock !== null) this.replayClock += dt * 1000;
   }
@@ -1050,6 +1069,17 @@ export class Game implements GameContext {
     return ok;
   }
 
+  /**
+   * Plan and queue a batch whole (systems/batchPlan.ts): the crafts that feed it, counting what the jobs
+   * already queued will leave, then the batch. Nothing is added unless all of it fits. Returns the jobs added.
+   */
+  queueBatchPlan(actionId: string, runs: number, opts: { until?: number; keep?: number } = {}): number {
+    const plan = planBatch(this.state, actionId, runs, opts.keep ?? 0);
+    const added = queuePlan(this.state, actionId, plan, { qty: opts.until !== undefined ? 1 : runs, ...opts });
+    if (added) this.commit();
+    return added;
+  }
+
   /** Add a fight to the queue: so many kills of this beast. */
   queueFight(regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number } = {}): boolean {
     const ok = queueFight(this.state, regionId, monsterId, qty, opts);
@@ -1067,6 +1097,23 @@ export class Game implements GameContext {
   /** Take a job out of the queue. Taking out the one under way moves on to the next. */
   unqueue(index: number): void {
     if (unqueue(this.state, index)) this.carryOnQueue();
+    this.commit();
+  }
+
+  /** Choose what you do when nothing is scheduled (systems/activityQueue.ts). */
+  setIdleActivity(id: IdleActivity): void {
+    if (setIdleActivity(this.state, id)) this.commit();
+  }
+
+  /** Move a job to another place in the queue; it keeps what it has done. */
+  moveQueued(from: number, to: number): void {
+    if (moveJob(this.state, from, to)) this.carryOnQueue();
+    this.commit();
+  }
+
+  /** Take several jobs out of the queue at once. */
+  unqueueMany(indices: number[]): void {
+    if (unqueueMany(this.state, indices)) this.carryOnQueue();
     this.commit();
   }
 
@@ -1474,6 +1521,21 @@ export class Game implements GameContext {
     const ok = fuseBodies(this, id);
     this.commit();
     return ok;
+  }
+
+  /** At Grade 6, deepen one bonus of a body a step (systems/physique.ts). */
+  specialiseBody(physiqueId: string, key: string): boolean | null {
+    const r = specialiseBody(this, physiqueId, key);
+    this.commit();
+    this.save();
+    return r;
+  }
+
+  /** At Grade 6, lay a body down: its slot is free and the next body begun starts ahead. */
+  layDownBody(physiqueId: string): boolean {
+    const r = layDownBody(this, physiqueId);
+    this.commit();
+    return r;
   }
 
   abandonBody(physiqueId: string): void {
@@ -2340,6 +2402,49 @@ export class Game implements GameContext {
   attuneTreasure(slot: number, uid: number | null): void {
     attune(this, slot, uid);
     this.commit();
+  }
+
+  /** Face a realm's elite in the Proving Grounds, once a day (systems/challenges.ts). */
+  faceChallenge(realm: number): boolean | null {
+    const r = faceChallenge(this, realm);
+    this.commit();
+    this.save();
+    return r;
+  }
+
+  /** Make an art of your own from two mastered Daos (systems/createdArts.ts). */
+  createArt(a: DaoId, b: DaoId): string | null {
+    const r = createArt(this, a, b);
+    this.commit();
+    return r;
+  }
+
+  /** Name your own Dao, at Dao Ancestor. */
+  nameOwnDao(name: string): boolean {
+    const r = nameOwnDao(this, name);
+    this.commit();
+    return r;
+  }
+
+  /** Forge a stat (from a material) or a trait into a piece from the ring (systems/gearForge.ts). */
+  forgeAffix(itemId: string, kind: 'family' | 'trait', id: string, material: string): string | null {
+    const r = forgeAffix(this, itemId, kind, id, material);
+    this.commit();
+    return r;
+  }
+
+  /** Merge two identical weapons: both spent, the merged one given on success. */
+  mergeWeapons(itemId: string): boolean | null {
+    const r = mergeWeapons(this, itemId);
+    this.commit();
+    return r;
+  }
+
+  /** Feed several treasures to one, each checked again as its turn comes (systems/treasures.ts). */
+  devourTreasures(eaterUid: number, foodUids: number[]): { eaten: number; kept: number; text: string } {
+    const r = devourMany(this, eaterUid, foodUids);
+    this.commit();
+    return r;
   }
 
   devourTreasure(eaterUid: number, foodUid: number): DevourResult | null {

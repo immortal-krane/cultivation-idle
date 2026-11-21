@@ -424,7 +424,8 @@ describe('the review of 2026-11-19', () => {
     s.player.hp = playerStats(s, game.mods()).maxHp * 0.5;
     game.step(TEMPER_SESSION_SEC + 1);
     expect(itemCount(s, 'steamed_spirit_rice')).toBe(1);
-    expect(s.action).toBeNull();
+    // Tempering stops; the default activity (meditation unless chosen otherwise) takes over (2026-11-21).
+    expect(s.action).toMatchObject({ type: 'meditate', idle: true });
   });
 });
 

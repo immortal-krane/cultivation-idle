@@ -25,7 +25,7 @@ import { addCultivatedQi, isLastStage, PERMANENT_SEC, UNSETTLED_BUFF_ID } from '
 import { highestDaoLevel } from './dao';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckBreakthroughBonus, luckyMedian, luckyRoll } from './luck';
-import { dayNightCultivation, seasonCultivation } from './time';
+import { dayNightCultivation, seasonCultivation, eraCultivation } from './time';
 import { beginStorm, runTribulation, stormUnattended, strikeStorm, type StormStrike, type TribulationReport } from './tribulation';
 import { seclusionMultiplier } from './seclusion';
 import { runTrial } from './heartDemon';
@@ -107,7 +107,8 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   const compat = elementCompatibility(state);
   const hour = dayNightCultivation(state);
   const season = seasonCultivation(state);
-  const pct = Math.max(-90, mods.cultivationPct + hour.pct + season.pct);
+  const era = eraCultivation(state);
+  const pct = Math.max(-90, mods.cultivationPct + hour.pct + season.pct + era.pct);
   const withering = p.ageYears > effectiveLifespan(state, mods) ? 0.5 : 1;
   const density = qiDensity(state);
   // A sealed door is worth more than any bonus in the game, and costs you everything outside it.
@@ -129,6 +130,8 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
     { label: compat.label, value: `×${+compat.mult.toFixed(2)}` },
     { label: `Abode: ${currentLocation(state).name}`, value: `×${density}` },
   ];
+  // The era (data/eras.ts), in with the bonuses: said on its own so a change of era is seen.
+  if (era.pct) parts.push({ label: era.label, value: `${era.pct > 0 ? '+' : ''}${era.pct}%` });
   // The pile of bonuses, then each layer that multiplies it (modifiers.ts, LAYERED).
   const { pile, layers } = layersOf(mods, 'cultivationPct');
   parts.push({ label: 'Bonuses & effects', value: `${pile >= 0 ? '+' : ''}${Math.round(pile)}%` });

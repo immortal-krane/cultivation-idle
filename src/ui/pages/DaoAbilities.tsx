@@ -2,7 +2,7 @@ import { ABILITY_LEVEL, ABILITY_SLOT_REALMS, ABILITY_SLOTS_MAX, DAO_ABILITY_BY_D
 import { DAO_LEVEL_NAMES, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { DAO_UNITY } from '../../data/daoUnity';
 import { realmTitle } from '../../data/realms';
-import { abilitiesOpen, abilityAwake, atUnity, abilitySlotBlocker, abilitySlotCount, abilityText, abilityValue, sideJobs, stepAheadBlocker } from '../../engine/systems/daoAbilities';
+import { abilitiesOpen, abilityAwake, atUnity, abilitySlotBlocker, abilitySlotCount, abilityText, abilityStatus, abilityValue, sideJobs, stepAheadBlocker } from '../../engine/systems/daoAbilities';
 import { useGame } from '../useGame';
 
 const SLOT_NAMES: Record<DaoAbilitySlot, string> = { combat: 'Combat', utility: 'Utility' };
@@ -33,8 +33,8 @@ function SlotRow({ slot, index }: { slot: DaoAbilitySlot; index: number }) {
       {def && (
         <div className={`text-sm ${abilityAwake(s, def.dao) ? '' : 'faint'}`}>
           {abilityText(s, def)}
-          {!abilityAwake(s, def.dao) && ` Wakes when the ${DAOS[def.dao].name} reaches ${DAO_LEVEL_NAMES[ABILITY_LEVEL]}.`}
           {atUnity(s, def.dao) && ` ${DAO_UNITY[def.dao].name}: ${DAO_UNITY[def.dao].says}`}
+          <AbilityStatusLine id={def.dao} />
         </div>
       )}
     </div>
@@ -122,7 +122,7 @@ export function DaoCardAbility({ id }: { id: DaoId }) {
         {!reached && ` (at ${DAO_LEVEL_NAMES[ABILITY_LEVEL]})`}:
       </span>{' '}
       {abilityText(s, def)}
-      {reached && !abilityAwake(s, id) && <span className="faint"> Not in a slot.</span>}
+      <AbilityStatusLine id={id} />
       <div>
         <span className={s.daos[id].level >= MAX_DAO_LEVEL ? 'gold' : 'faint'}>
           {DAO_UNITY[id].name}
@@ -131,5 +131,17 @@ export function DaoCardAbility({ id }: { id: DaoId }) {
         {DAO_UNITY[id].says}
       </div>
     </div>
+  );
+}
+
+/** Working and how much, or why not, and what the next level brings (engine/systems/daoAbilities.ts, abilityStatus). */
+function AbilityStatusLine({ id }: { id: DaoId }) {
+  const st = abilityStatus(useGame().state, id);
+  return (
+    <span className="col text-xs" style={{ gap: 0 }}>
+      {st.active ? <span className="jade">Working now.</span> : <span className="warning-text">{st.why}</span>}
+      {st.note && <span className="faint">{st.note}</span>}
+      {st.next && <span className="faint">Next: {st.next}</span>}
+    </span>
   );
 }

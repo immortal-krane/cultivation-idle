@@ -97,7 +97,7 @@ export const DAO_UNITY: Record<DaoId, UnityEffect> = {
   formation: { name: 'Laid in Advance', says: 'On any path, a small array greets each new foe for half your attack.' },
   talisman: { name: 'The Living Script', says: 'An Escape Talisman saves you and is not used up.' },
   medicine: { name: 'The Open Body', says: 'Your body stops answering a pill half as fast.' },
-  beastTaming: { name: 'The Pack', says: 'Your beasts can grow 10 levels past your Beast Taming.' },
+  beastTaming: { name: 'The Pack', says: 'Your beasts can grow 10 levels past your Beast Taming, and the Blood Jiao and the Yin-Yang Koi bond with you whatever your karma or root.' },
   puppet: { name: 'The Self-Moving', says: 'A puppet can fight beside you however small your workshop.' },
   gu: { name: 'The Queen', says: 'An unfed Gu goes dormant and never dies.' },
   strength: { name: 'The Unbroken Vessel', says: 'A failed tempering trial leaves no injury.' },
@@ -117,6 +117,7 @@ export const FUSED_EFFECTS: Record<string, UnityEffect> = {
   coldMoon: { name: 'The Cold Edge', says: 'A crit lowers the foe\'s defence by a fifth for 5 seconds.' },
   goldAndStone: { name: 'The Rich Seam', says: 'A 5% chance that mining also turns up a Refining Stone.' },
   tribulationFire: { name: 'Heaven\'s Own Fire', says: 'Each new foe starts burning, the more for each bolt you took in your last storm.' },
+  thunderSpear: { name: 'Before the Guard Rises', says: 'A crit stuns the foe for half a second, at most once every 6 seconds.' },
   boundlessSea: { name: 'The Deep Reserve', says: 'Below a quarter of your qi, it regenerates twice as fast in a fight.' },
   myriadGrowth: { name: 'Everything Returns', says: 'Harvested plots grow back 25% more often.' },
 };

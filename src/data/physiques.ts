@@ -297,6 +297,32 @@ export const TEMPER_SESSION_SEC = 20;
 export const TEMPER_HP_DRAIN_PCT = 6;
 export const TEMPER_MIN_HP_PCT = 30;
 export const TRIAL_FAIL_PROGRESS_KEPT = 0.5;
+/**
+ * Past Grade 3 a failed trial keeps more, and steadies the next (players, 2026-11-21). The tempering a
+ * grade asks doubles each time and the materials are paid at every try, so losing half of it at 25%
+ * odds made a top grade cost several grades' worth of tempering in expectation. Now a failure keeps
+ * three quarters, and each failure at a grade adds to the next try's chance, up to a limit.
+ */
+export const HIGH_TRIAL_FAIL_KEPT = 0.75;
+export const TRIAL_STEADY_PER_FAIL = 0.05;
+export const TRIAL_STEADY_MAX = 0.2;
+
+/**
+ * At Grade 6 a body can go further one of two ways. Specialise it: choose one of its bonuses (a body
+ * kept for its cultivation speed, say) and deepen it a step at a time, each step +SPEC_STEP of that
+ * bonus at full strength, to SPEC_MAX steps. Or lay it down: its slot is free, and the next body you
+ * begin starts at LAID_DOWN_START, its first trials behind it.
+ */
+export const SPEC_MAX = 5;
+export const SPEC_STEP = 0.15;
+export const SPEC_CHANCE = [0.6, 0.5, 0.4, 0.32, 0.25];
+export const LAID_DOWN_START = 2;
+export function specCost(step: number): ItemQty[] {
+  return [
+    { itemId: 'beast_core_5', qty: 3 + step * 2 },
+    { itemId: 'immortal_jade', qty: 2 + step },
+  ];
+}
 
 /**
  * Spirit roots that can awaken into an innate physique, if heaven is feeling generous. See

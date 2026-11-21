@@ -52,6 +52,8 @@ export type ModifierKey =
   | 'farmingSpeedPct'
   | 'farmingYieldPct'
   | 'temperingPct'
+  /** Soul cultivation speed: the pace of nurturing the soul (systems/soul.ts, soulRate). */
+  | 'soulPacePct'
   | 'craftQualityFlat'
   | 'lifespanFlat'
   | 'lifespanPct'

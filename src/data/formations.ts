@@ -21,6 +21,10 @@ const list: FormationDef[] = [
     // a gathering array would have, so clearing faster is paid for in cultivation.
     { id: 'bodyCleansing', name: 'Body Cleansing Array', icon: '💧', description: 'Spring water and frost orchid on the array lines. What the pills left in you leaves twice as fast.', modifiers: [{ key: 'toxicityDecayPct', value: 100 }], upkeepPerHour: 300 },
     { id: 'killing', name: 'Five Elements Killing Array', icon: '⚔️', description: 'Sharpens killing intent in all who train within it.', modifiers: [{ key: 'attackPct', value: 10 }, { key: 'critChancePct', value: 3 }], upkeepPerHour: 400 },
+    // A specialist's lasting help (players, 2026-11-21): it holds a slot, and its upkeep, for as long as
+    // the body or soul is your work. A pill is the half-hour push instead.
+    { id: 'ironFurnace', name: 'Iron Furnace Array', icon: '🔥', description: 'Heat drawn up through the floor into whoever is tempering on it.', modifiers: [{ key: 'temperingPct', value: 20 }], upkeepPerHour: 90 },
+    { id: 'soulStilling', name: 'Soul Stilling Array', icon: '🪷', description: 'Lotus lines that hush the world around a sitting soul.', modifiers: [{ key: 'soulPacePct', value: 20 }], upkeepPerHour: 150 },
     { id: 'tribulationWarding', name: 'Tribulation Warding Array', icon: '🌩️', description: 'A lightning rod the size of a mountain.', modifiers: [{ key: 'tribulationResistPct', value: 15 }], upkeepPerHour: 1200 },
     { id: 'greaterGathering', name: 'Greater Spirit Gathering Array', icon: '💠', description: 'Qi so dense it condenses into dew on the walls.', modifiers: [{ key: 'cultivationPct', value: 20 }], upkeepPerHour: 1500 },
     { id: 'heavensFavour', name: 'Heaven’s Favour Array', icon: '🌟', description: 'Bends fate itself a hair toward its master.', modifiers: [{ key: 'luckFlat', value: 8 }, { key: 'opportunityChancePct', value: 20 }], upkeepPerHour: 8000 },

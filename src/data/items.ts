@@ -1,3 +1,4 @@
+import { buildForgedItem } from './gearAffixes';
 import { BEAST_SPECIES } from './beasts';
 import { BODY_ROAD_ITEMS } from './bodyRoad';
 import { SOUL_ROAD_ITEMS } from './soul';
@@ -101,6 +102,18 @@ const list: ItemDef[] = [
     id: 'body_tempering_pill', name: 'Body Tempering Pill', category: 'pill', icon: '🟠', sellPrice: 30,
     description: 'Burns through the flesh, leaving it harder than before.',
     pill: { toxicity: 6, buff: { id: 'bodyTempering', name: 'Tempered Body', modifiers: [{ key: 'maxHpPct', value: 15 }, { key: 'physiqueFlat', value: 10 }], durationSec: 600 } },
+  },
+  // A training session's push (players, 2026-11-21): half an hour, toxicity like any pill. The arrays
+  // (data/formations.ts) are the lasting, slot-costly kind; glyphs and forged gear the kind you wear.
+  {
+    id: 'iron_marrow_pill', name: 'Iron Marrow Pill', category: 'pill', icon: '🦴', sellPrice: 60,
+    description: 'Drives medicine into the marrow: for half an hour, a tempered body takes the hammer faster.',
+    pill: { toxicity: 8, buff: { id: 'ironMarrow', name: 'Iron Marrow', modifiers: [{ key: 'temperingPct', value: 40 }], durationSec: 1800 } },
+  },
+  {
+    id: 'still_soul_pill', name: 'Still Soul Pill', category: 'pill', icon: '🪷', sellPrice: 140,
+    description: 'Quiets the mind around the soul: for half an hour, nurturing it goes faster.',
+    pill: { toxicity: 8, buff: { id: 'stillSoul', name: 'Still Soul', modifiers: [{ key: 'soulPacePct', value: 40 }], durationSec: 1800 } },
   },
   {
     id: 'spirit_condensing_pill', name: 'Spirit Condensing Pill', category: 'pill', icon: '🔵', sellPrice: 70,
@@ -466,6 +479,8 @@ const list: ItemDef[] = [
       ['tribulationWarding', 'Tribulation Warding Array', 3000],
       ['greaterGathering', 'Greater Spirit Gathering Array', 4000],
       ['heavensFavour', 'Heaven’s Favour Array', 20000],
+      ['ironFurnace', 'Iron Furnace Array', 900],
+      ['soulStilling', 'Soul Stilling Array', 1500],
       ['fiveElementsHarvest', 'Five Elements Harvest Array', 30000],
       ['ninePalaces', 'Nine Palaces Refining Array', 45000],
       ['heavenEarthGathering', 'Heaven and Earth Great Gathering Array', 80000],
@@ -769,7 +784,26 @@ for (const base of list) {
 
 const all = [...list, ...variants];
 
-export const ITEMS: Record<string, ItemDef> = Object.fromEntries(all.map((i) => [i.id, i]));
+const ITEM_TABLE: Record<string, ItemDef> = Object.fromEntries(all.map((i) => [i.id, i]));
+/**
+ * Every item by id. A forged or merged piece of gear (`iron_sword@edge3r2+m1`, data/gearAffixes.ts) is
+ * built from the piece it was made from the first time it is asked for, so a save needs only its
+ * name and nothing has to know them in advance. Plain ids are a plain lookup.
+ */
+// Kept apart from the table, so a list of every item (Object.values) never takes in forged pieces.
+const FORGED = new Map<string, ItemDef | undefined>();
+export const ITEMS: Record<string, ItemDef> = new Proxy(ITEM_TABLE, {
+  get(t, k) {
+    const v = t[k as string];
+    if (v !== undefined || typeof k !== 'string' || !k.includes('@')) return v;
+    if (!FORGED.has(k)) FORGED.set(k, buildForgedItem(k, (id) => t[id]));
+    return FORGED.get(k);
+  },
+  has(t, k) {
+    if (k in t) return true;
+    return typeof k === 'string' && k.includes('@') && !!buildForgedItem(k, (id) => t[id]);
+  },
+});
 export const ITEM_LIST = all;
 
 /** The item id produced at a given quality tier (0..3). */

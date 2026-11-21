@@ -9,7 +9,8 @@ import {
 import { realmTitle } from '../../data/realms';
 import { itemCount } from '../../engine/systems/inventory';
 import {
-  canStoreTide, currentPaces, MONUMENT_SWORD_REALM, monumentSwords, stewardOf, stewardShare, offeringFor, smallWorldKey, stepBlocker, stepProgress, stewardLedger, tendingPace, tideLevel, worldDev, worldName, worldRule, worldStage,
+  canStoreTide, currentPaces, MONUMENT_SWORD_REALM, monumentSwords, stewardOf, stewardShare, offeringFor, smallWorldKey, stepBlocker, stepProgress, stewardLedger, tendingPace,
+  heldWholePace, tideLevel, worldDev, worldName, worldRule, worldStage,
 } from '../../engine/systems/worldGrowth';
 import { useSettings } from '../../platform/settings';
 import type { WorldEntry } from '../../world3d/galaxy/catalogue';
@@ -94,6 +95,12 @@ export function WorldGrowthPanel({ world }: { world: WorldEntry }) {
                   {tending ? 'Stop tending' : 'Tend this world'}
                 </button>
                 {pace !== 1 && <span className="text-sm muted">Pace now: ×{pace.toFixed(2)}</span>}
+                {/* The Dao of the World, at the place it works (a player, 2026-11-21). */}
+                <span className="faint text-xs">
+                  {heldWholePace(s) > 1
+                    ? `Dao of the World, Held Whole: ×${heldWholePace(s).toFixed(2)} of that pace.`
+                    : 'The Dao of the World, slotted at Dao Seed or beyond, would quicken this (Held Whole).'}
+                </span>
               </div>
             </>
           )}

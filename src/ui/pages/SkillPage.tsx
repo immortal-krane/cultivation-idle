@@ -9,6 +9,7 @@ import type { GameState } from '../../engine/state';
 import type { SkillActionDef, SkillId } from '../../data/types';
 import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATime, nextLevelEta, skillCap, skillLevel } from '../../engine/systems/skills';
 import { ActivityQueue } from '../ActivityQueue';
+import { CraftQueueControl } from '../CardQueue';
 import { BatchPlan } from '../BatchPlan';
 import { levelProgress, MAX_COMPREHENSION, MAX_LEVEL, xpForLevel } from '../../engine/xp';
 import { Bar, ItemQty, PageHeader } from '../components';
@@ -26,6 +27,7 @@ import { recipeKind, recipeKinds, recipeMatches } from '../recipeFind';
 import { CraftingSetup, FarmPanel, FormationSlots, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
 import { EnchantingPanel, GatherToolPanel } from '../EnchantingPanel';
+import { GearForge } from '../GearForge';
 import { GATHER_TOOLS } from '../../data/gatheringTools';
 import { FavStar } from '../FavStar';
 import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
@@ -91,6 +93,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
       {skill === 'puppetry' && <PuppetPanel />}
       {skill === 'divination' && <DivinationPanel />}
       {skill === 'enchanting' && <EnchantingPanel />}
+      {skill === 'forging' && <GearForge />}
 
       {/* Every profession in the same level sections, so each page reads the same way (the owner
           asked for Woodcutting to look like Herb Gathering). Short lists were once shown whole; since
@@ -512,10 +515,18 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       <FavStar fav={`recipe:${a.id}`} name={a.name} />
     </div>
   );
-  if (!tried || !missing || !from || from.page === `skill:${skill}` || !isUnlocked(s, from.page)) return starred;
+  const queueIt = <CraftQueueControl actionId={a.id} />;
+  if (!tried || !missing || !from || from.page === `skill:${skill}` || !isUnlocked(s, from.page))
+    return (
+      <div className="col stack-1">
+        {starred}
+        {queueIt}
+      </div>
+    );
   return (
     <div className="col stack-1">
       {starred}
+      {queueIt}
       <button className="small" onClick={() => go(from.page)}>
         Get {ITEMS[missing.itemId]?.name ?? missing.itemId}: {from.name}
       </button>

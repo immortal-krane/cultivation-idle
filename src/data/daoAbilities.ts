@@ -148,7 +148,7 @@ DAO_ABILITIES.push(
   utility('star', 'Ten Thousand Lamps', [25, 50, 75], (v) => `Star Fragments come ${v}% more often.`),
   utility('constellation', 'What They Mean', [10, 20, 30], (v) => `A reading of the stars costs ${v}% fewer threads.`),
   utility('celestialCycle', 'The Wheel of Heaven', [50, 75, 100], (v) => `What the hour and the season add to your gathering is ${v}% more.`),
-  utility('world', 'Held Whole', [5, 10, 15], (v) => `Your universe takes shape ${v}% faster.`),
+  utility('world', 'Held Whole', [5, 10, 15], (v) => `Your worlds in the Three Thousand are tended ${v}% faster, and your universe takes shape ${v}% faster.`),
   utility('astral', 'Between the Stars', [10, 20, 30], (v) => `Your soul is nurtured ${v}% faster.`),
   // Specialized
   utility('alchemy', 'True to All of Them', [5, 8, 12], (v) => `A ${v}% chance that a pill comes out as two.`),

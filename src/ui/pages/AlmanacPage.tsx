@@ -6,6 +6,10 @@ import { calendar, dailyTaskProgress, dayNightCultivation, seasonCultivation } f
 import { Bar, RealClock } from '../components';
 import { duration, fmt, fmtBar, signed } from '../format';
 import { useGame } from '../useGame';
+import { ERA_YEARS } from '../../data/eras';
+import { SKILLS } from '../../data/skills';
+import type { SkillId } from '../../data/types';
+import { currentEra } from '../../engine/systems/time';
 
 
 function untilLocalMidnight(now: number): number {
@@ -55,6 +59,7 @@ export function AlmanacPanel() {
               <span className={season.pct > 0 ? 'jade' : ''}>{season.pct ? `+${season.pct}%` : '·'}</span>
             </div>
             <div className="faint text-sm">{SEASONS[cal.season].description}</div>
+            <EraLine />
             <div className="faint text-xs">One day passes every 4 minutes; a year every 24 hours. Time flows while you are away.</div>
           </section>
 
@@ -113,6 +118,24 @@ export function AlmanacPanel() {
           {/* Time records moved to the Character page, with the rest of the cultivator's sheet. */}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** The era the world is in (data/eras.ts): what it gives now, and how long until the next. */
+function EraLine() {
+  const s = useGame().state;
+  const { era, leftSec, next } = currentEra(s);
+  const gather = Object.entries(era.gather).map(([k, v]) => `${v! > 0 ? '+' : ''}${v}% double haul at ${SKILLS[k as SkillId]?.name ?? k}`);
+  return (
+    <div className="col" style={{ gap: 2 }}>
+      <span className="text-sm">
+        {era.icon} <strong>{era.name}</strong>: {era.cultivationPct ? `${era.cultivationPct > 0 ? '+' : ''}${era.cultivationPct}% cultivation` : 'cultivation as usual'}
+        {gather.length ? `, ${gather.join(', ')}` : ''}.
+      </span>
+      <span className="faint text-xs">
+        {era.says} Each era lasts {ERA_YEARS} years of the world ({ERA_YEARS} real days); the {next.name} comes in {duration(leftSec)}, away or not.
+      </span>
     </div>
   );
 }

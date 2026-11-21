@@ -3,7 +3,7 @@ import { MONSTERS, REGIONS } from '../../data/combat';
 import { DAOS, type DaoId } from '../../data/daos';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { roomFor } from '../supporter';
-import type { ActionState, GameContext, GameState, QueueJob, TimedActivity } from '../state';
+import type { ActionState, GameContext, GameState, IdleActivity, QueueJob, TimedActivity } from '../state';
 import { damageReduction, hitChance, newCombatState, RESPAWN_SEC } from './combat';
 import { critMultOf } from '../stats';
 import { ITEMS } from '../../data/items';
@@ -101,6 +101,8 @@ export function queueTimed(state: GameState, activity: TimedActivity, hours: num
 
 function matches(job: QueueJob | undefined, a: ActionState | null): boolean {
   if (!job || !a || !('queued' in a) || !a.queued) return false;
+  // The default activity, done while the queue waits, is not the queue's job even when it is the same activity.
+  if ('idle' in a && a.idle) return false;
   if (job.kind === 'craft') return a.type === 'skill' && a.actionId === job.actionId;
   if (job.kind === 'fight') return a.type === 'combat' && a.monsterId === job.monsterId;
   // A Dao queue on the Dao page may move contemplation on to the next Dao: still the same job.
@@ -131,6 +133,30 @@ export function moveEarlier(state: GameState, index: number): boolean {
   if (index <= 0 || index >= q.length) return false;
   const wasRunning = index === 1 && queueRunning(state);
   [q[index - 1], q[index]] = [q[index], q[index - 1]];
+  return wasRunning;
+}
+
+/**
+ * Move a job from one place to another (drag and drop, or the arrows). The job keeps what it has done.
+ * Returns whether the job under way left the front, so the queue must start what is there now.
+ */
+export function moveJob(state: GameState, from: number, to: number): boolean {
+  const q = state.activityQueue;
+  if (from < 0 || from >= q.length || to < 0 || to >= q.length || from === to) return false;
+  const wasRunning = queueRunning(state);
+  const front = q[0];
+  const [job] = q.splice(from, 1);
+  q.splice(to, 0, job);
+  return wasRunning && q[0] !== front;
+}
+
+/** Take several jobs out at once. Returns whether the one under way was among them. */
+export function unqueueMany(state: GameState, indices: number[]): boolean {
+  const q = state.activityQueue;
+  const drop = new Set(indices.filter((i) => i >= 0 && i < q.length));
+  if (!drop.size) return false;
+  const wasRunning = drop.has(0) && queueRunning(state);
+  state.activityQueue = q.filter((_, i) => !drop.has(i));
   return wasRunning;
 }
 
@@ -271,21 +297,70 @@ export function runQueue(g: GameContext): boolean {
 /** Whether the queue holds jobs but none can start, and you meditate while it waits to try again. */
 export function queueWaiting(state: GameState): boolean {
   const a = state.action;
-  return state.activityQueue.length > 0 && a?.type === 'meditate' && !!a.queued && !queueRunning(state);
+  if (!a || !('queued' in a) || !a.queued || state.activityQueue.length === 0 || queueRunning(state)) return false;
+  // Meditation was the only way to wait before the default activity; a save from then waits so still.
+  return ('idle' in a && !!a.idle) || a.type === 'meditate';
+}
+
+// ── The default activity (a player, 2026-11-21) ──
+
+export const IDLE_ACTIVITIES: { id: IdleActivity; name: string; opens: string }[] = [
+  { id: 'meditate', name: 'Meditate (Qi cultivation)', opens: 'Always open.' },
+  { id: 'nurtureSoul', name: 'Nurture your soul', opens: 'Opens with the Soul page.' },
+  { id: 'temper', name: 'Temper your body', opens: 'Opens with the Body page.' },
+];
+
+/** Why the default activity cannot be done now, or null. Meditation always can. */
+export function idleBlocker(g: GameContext, id: IdleActivity): string | null {
+  const s = g.state;
+  if (id === 'nurtureSoul') return nurtureBlocker(s);
+  if (id === 'temper') {
+    const check = canTemper(g);
+    return check.ok ? null : (check.reason ?? 'Your body cannot be tempered now');
+  }
+  return null;
+}
+
+/**
+ * Do the default activity, or meditate when it cannot be done now (and say why, once per reason).
+ * `waiting`: the queue holds jobs that cannot start yet, and tries again every minute meanwhile.
+ */
+export function startIdle(g: GameContext, waiting: boolean): void {
+  const s = g.state;
+  leaveCombat(s);
+  const want = s.idleActivity ?? 'meditate';
+  const blocked = idleBlocker(g, want);
+  const mark = { ...(waiting ? { queued: true } : {}), idle: true };
+  if (want === 'nurtureSoul' && !blocked) s.action = { type: 'nurtureSoul', ...mark };
+  else if (want === 'temper' && !blocked) s.action = { type: 'temper', progressSec: 0, ...mark };
+  else s.action = { type: 'meditate', ...mark };
+  if (blocked && lastIdleBlock.get(s) !== blocked) {
+    const name = IDLE_ACTIVITIES.find((a) => a.id === want)?.name ?? 'Your default activity';
+    g.log(`${name} cannot be done now: ${tidy(blocked)}. You meditate instead.`, 'info');
+  }
+  lastIdleBlock.set(s, blocked);
+}
+const lastIdleBlock = new WeakMap<GameState, string | null>();
+
+/** Choose the default activity. Meditation is always allowed; the others once their page is open. */
+export function setIdleActivity(state: GameState, id: IdleActivity): boolean {
+  if (!IDLE_ACTIVITIES.some((a) => a.id === id)) return false;
+  state.idleActivity = id;
+  return true;
 }
 
 /** Start the queue's next job, or meditate while it waits for one to become possible. */
 export function startOrWait(g: GameContext): boolean {
   const s = g.state;
   if (runQueue(g)) return true;
-  leaveCombat(s);
+  const idleName = () => (s.action?.type === 'meditate' ? 'meditate' : s.action?.type === 'temper' ? 'temper your body' : 'nurture your soul');
   if (s.activityQueue.length) {
-    s.action = { type: 'meditate', queued: true };
+    startIdle(g, true);
     waitedSec.set(s, 0);
-    g.log(`Queue: nothing in it can start now. You meditate, and it tries again every minute.`, 'info');
+    g.log(`Queue: nothing in it can start now. You ${idleName()}, and it tries again every minute.`, 'info');
   } else {
-    s.action = { type: 'meditate' };
-    g.log('Queue: all done. You return to meditation.', 'success');
+    startIdle(g, false);
+    g.log(`Queue: all done. You ${idleName()}, your default activity.`, 'success');
   }
   g.invalidate();
   return false;
