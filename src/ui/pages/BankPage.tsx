@@ -1,8 +1,9 @@
+import { KeepUp } from '../KeepUp';
 import { useEffect, useRef, useState } from 'react';
 import { finalStatChanges, type FinalStatChange } from '../../engine/systems/gearCompare';
 import { GearSets } from '../GearSets';
 import { gradesOf, ITEMS } from '../../data/items';
-import { realmTitle } from '../../data/realms';
+import { REALMS, realmTitle } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
 import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
 import { alreadyKnows, isBreakthroughOnly, usesStack } from '../../engine/systems/inventory';
@@ -13,7 +14,7 @@ import { isJunk, isLocked, junkForSale, pedlarPays } from '../../engine/systems/
 import { inSeclusion } from '../../engine/systems/seclusion';
 import { canRefine, refineChance } from '../../engine/systems/refinement';
 import { slotGlyphs } from '../../engine/systems/enchanting';
-import { bindBlocker, bondIndex, bonds, bondToFill, fullyTempered, gearModifiers, isNatal, temperBlocker, temperCost } from '../../engine/systems/natal';
+import { bindBlocker, bondIndex, bonds, bondsSummary, bondToFill, fullyTempered, gearModifiers, isNatal, temperBlocker, temperCost } from '../../engine/systems/natal';
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
 import { fmt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -111,14 +112,17 @@ function NatalControl({ itemId }: { itemId: string }) {
     const replaced = bonds(s)[bondToFill(s, itemId)].itemId;
     const other = replaced ? ITEMS[replaced]?.name : null;
     return (
-      <ConfirmButton
-        className="small"
-        question={`Bind ${ITEMS[itemId].name} to your soul as your natal treasure? It will grow with you as you temper it.${other ? ` ${other} stops being your natal treasure, and what it had grown is lost.` : ''}`}
-        confirm="Bind it"
-        onConfirm={() => game.bindNatal(itemId)}
-      >
-        Bind as natal treasure
-      </ConfirmButton>
+      <div className="col" style={{ gap: 4 }}>
+        <ConfirmButton
+          className="small"
+          question={`Bind ${ITEMS[itemId].name} to your soul as your natal treasure? It will grow with you as you temper it.${other ? ` ${other} stops being your natal treasure, and what it had grown is lost.` : ''}`}
+          confirm="Bind it"
+          onConfirm={() => game.bindNatal(itemId)}
+        >
+          Bind as natal treasure
+        </ConfirmButton>
+        <NatalBonds />
+      </div>
     );
   }
   const bond = bondIndex(s, itemId);
@@ -137,7 +141,21 @@ function NatalControl({ itemId }: { itemId: string }) {
           {blocked && <span className="faint text-xs">{blocked}</span>}
         </>
       )}
+      <NatalBonds />
     </div>
+  );
+}
+
+/** How many natal treasures are bound of how many this life holds, and which trials open more. */
+function NatalBonds() {
+  const s = useGame().state;
+  const { bound, open, more } = bondsSummary(s);
+  const names = more.map((r) => `${REALMS[r].name} trial`);
+  return (
+    <span className="faint text-xs">
+      Natal treasures bound: {bound} of {open}.{' '}
+      {names.length ? `Passing the ${names.join(' and the ')} each lets you bind one more.` : 'Your soul holds as many as it ever can.'}
+    </span>
   );
 }
 
@@ -437,6 +455,7 @@ export function BankPage() {
                     Use
                   </button>
                 )}
+                <KeepUp itemId={sel.id} />
                 {/* Several at once, only where they add up: a buff only refreshes. */}
                 {usesStack(sel.id) === 'pill' && s.bank[sel.id] >= 2 &&
                   [5, 10].filter((n) => s.bank[sel.id] >= n).map((n) => (

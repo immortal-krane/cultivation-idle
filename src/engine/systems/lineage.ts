@@ -164,7 +164,7 @@ export function leaveMaster(ctx: GameContext): void {
   s.lineage.ack = 0;
   s.lineage.favourPts = 0;
   s.lineage.task = null;
-  addKarma(ctx, ABANDON_MASTER_KARMA);
+  addKarma(ctx, ABANDON_MASTER_KARMA, 'Left your master');
   s.player.daoHeart = Math.max(0, s.player.daoHeart + ABANDON_MASTER_DAO_HEART);
   ctx.log(`You leave ${m.name} without a word. It is remembered.`, 'warning');
   ctx.invalidate();
@@ -432,7 +432,7 @@ export function dismissDisciple(ctx: GameContext, uid: number): void {
   if (!d) return;
   s.lineage.disciples = s.lineage.disciples.filter((x) => x.uid !== uid);
   if (s.lineage.atSide === uid) s.lineage.atSide = null;
-  addKarma(ctx, -5);
+  addKarma(ctx, -5, `Turned away your disciple ${d.name}`);
   ctx.log(`You send ${d.name} away.`, 'warning');
   ctx.invalidate();
 }
@@ -593,7 +593,7 @@ function tickGifts(ctx: GameContext): void {
 function applyChoice(ctx: GameContext, e: DiscipleChoiceEffect): void {
   const s = ctx.state;
   const p = s.player;
-  if (e.karma) addKarma(ctx, e.karma);
+  if (e.karma) addKarma(ctx, e.karma, 'A choice for a disciple');
   if (e.luck) p.luck = Math.max(0, Math.min(100, p.luck + e.luck));
   if (e.daoHeart) p.daoHeart = Math.max(0, Math.min(100, p.daoHeart + e.daoHeart));
   // Scaled by realm the way an opportunity's stones are.

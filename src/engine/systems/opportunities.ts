@@ -296,7 +296,7 @@ function applyOutcome(g: GameContext, outcome: Outcome, inst: OpportunityInstanc
     gained.push(`${outcome.daoHeart > 0 ? '+' : ''}${outcome.daoHeart} Dao Heart`);
   }
   if (outcome.karma) {
-    addKarma(g, outcome.karma);
+    addKarma(g, outcome.karma, OPPORTUNITY_BY_ID[inst.id]?.title ?? 'An opportunity');
     gained.push(`${outcome.karma > 0 ? '+' : ''}${outcome.karma} karma`);
   }
   const rival = inst.rivalId ? RIVAL_BY_ID[inst.rivalId] : undefined;

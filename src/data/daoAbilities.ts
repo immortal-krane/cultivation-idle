@@ -84,7 +84,7 @@ export const DAO_ABILITIES: DaoAbilityDef[] = [
   combat('tribulation', 'Taken In', [0.5, 0.75, 1], (v) => `Each bolt you came through in your last storm adds ${v}% attack, up to +${STORM_ATTACK_MAX_PCT}%, until the next storm.`),
   // Specialized
   combat('sword', 'One Edge', [25, 40, 60], (v) => `On the Sword path, sword intent starts each foe at ${v}% at least.`),
-  combat('saber', 'All the Weight', [100, 150, 200], (v) => `A strike after ${SABER_PAUSE_SEC} seconds without one of these does ${v}% more damage.`),
+  combat('saber', 'All the Weight', [100, 150, 200], (v) => `Once every ${SABER_PAUSE_SEC} seconds, your next strike lands with all its weight: ${v}% more damage.`),
   combat('spear', 'The Straightest Line', [5, 4, 3], (v) => `Every ${v === 3 ? 'third' : v === 4 ? 'fourth' : 'fifth'} plain strike ignores all armour.`),
   combat('bow', 'The Only Moment', [40, 55, 70], (v, x) => `Your first strike against each foe has +${v}% crit chance and +${x}% crit damage.`, [25, 35, 50]),
   combat('whip', 'The Crack at the End', [20, 30, 40], (v) => `When a plain strike crits, your next comes ${v}% of its time sooner.`),

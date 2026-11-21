@@ -24,7 +24,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 126;
+export const SAVE_VERSION = 127;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -908,7 +908,8 @@ export interface DaoFight {
   casts?: number;
 }
 
-export type LogKind = 'info' | 'success' | 'warning' | 'danger' | 'loot' | 'realm';
+/** `craft`: a craft at Perfection or better, its own kind so it can be kept out of the way (WhirlyKing). */
+export type LogKind = 'info' | 'success' | 'warning' | 'danger' | 'loot' | 'realm' | 'craft';
 
 export interface LogEntry {
   id: number;
@@ -1140,6 +1141,8 @@ export interface PlayerState {
   ageYears: number;
   daoHeart: number;
   karma: number;
+  /** The last changes of karma, with when (world seconds) and why (systems/karma.ts, addKarma). */
+  karmaLog: { at: number; delta: number; why: string }[];
   toxicity: number;
   hp: number;
   qi: number;
@@ -1988,6 +1991,8 @@ export interface GameState {
     keepsakes: FestivalId[];
   };
   talismanBelt: (string | null)[];
+  /** Pills and talismans taken again as their bonus runs out while you meditate (systems/autoBuffs.ts). */
+  autoBuffs: string[];
   /** Casts per technique, driving mastery tiers. */
   techniqueMastery: Record<string, number>;
   dungeonRecords: Record<string, DungeonRecord>;
@@ -2174,6 +2179,7 @@ export function createInitialState(seed: number, now: number): GameState {
       ageYears: 16,
       daoHeart: 50,
       karma: 0,
+      karmaLog: [],
       race: 'human',
       toxicity: 0,
       hp: 60,
@@ -2258,6 +2264,7 @@ export function createInitialState(seed: number, now: number): GameState {
     beyond: { throne: [], throneDay: '', supreme: null, supremeLevel: 0, defy: false, fateRewritten: null, timeDay: '', condenseSec: 0, forged: {}, ownRealm: null, tributeDay: '', stormDay: '', chaosTempered: 0, wellSec: 0, principles: [], principleDay: '', remakeDay: '', acrossDay: '', voidDay: '', voidWalk: null, voidBest: 0, pact: null, pactDay: '', unbound: null, unboundDay: '', being: null, lastFailure: null, unwritten: false, ladder: { rung: 0, shutDay: '' } },
     immortal: { riftDay: '', riftsDone: [], avatar: { actionId: null, progressSec: 0 }, lectureDay: '', caveHeaven: 0, caveDay: '', threadDay: '', laws: [], goldenDay: '', territory: { regionId: null, tributeDay: '', answeredDay: '', plunderedUntil: '' }, retinue: [], edictDay: '', art: null, artAt: -1 },
     talismanBelt: [null, null, null],
+    autoBuffs: [],
     techniqueMastery: {},
     dungeonRecords: {},
     formations: { slots: Array.from({ length: FORMATION_SLOTS_MAX }, () => null), powered: true, presets: [] },

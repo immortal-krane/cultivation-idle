@@ -894,7 +894,8 @@ export function startDungeon(g: GameContext, dungeonId: string, runs?: number): 
   const s = g.state;
   const d = DUNGEON_BY_ID[dungeonId];
   if (!d) return false;
-  // A sealed vault (roadmap stage 46, data/roads.ts): a key turned in its door, one run a key.
+  // A sealed vault (roadmap stage 46, data/roads.ts): a key turned in its door for each run. Run
+  // again as any dungeon is, while the keys last (Laughterer: it stopped after one, keys or not).
   if (d.key) {
     const v = MONSTERS[d.monsters[d.monsters.length - 1]];
     if (v && v.realm > s.player.realm) {
@@ -905,7 +906,6 @@ export function startDungeon(g: GameContext, dungeonId: string, runs?: number): 
       g.log(`The ${d.name} opens only to a ${ITEMS[d.key]?.name ?? 'key'}.`, 'warning');
       return false;
     }
-    runs = 1;
   }
   if (s.spiritStones < d.entryStones) {
     g.log(`Entering the ${d.name} costs ${amount(d.entryStones)} spirit stones.`, 'warning');
@@ -987,7 +987,7 @@ export function rollTreatise(g: GameContext, boss: MonsterDef): void {
   g.log(`📜 In the chest, under the rest: a ${ITEMS[TREATISE_ITEM].name}.`, 'loot');
 }
 
-function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void {
+export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void {
   const s = g.state;
   const c = s.combat!;
   const rec = (s.dungeonRecords[d.id] ??= { clears: 0, fastestSec: null, firstClearClaimed: false });
@@ -1015,15 +1015,20 @@ function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef): void 
   addStat(s, `dungeon_${d.id}`);
   g.log(`${d.name} cleared in ${Math.round(c.dungeonElapsed)}s. The chest holds ${amount(stones)} spirit stones.`, 'success');
 
-  // A sealed vault is one run a key: out once its guardian falls.
-  const left = d.key ? 0 : s.action?.type === 'dungeon' ? s.action.runs : undefined;
+  const left = s.action?.type === 'dungeon' ? s.action.runs : undefined;
   if (left === 0) {
     // The runs asked for are done: out, with no new entry paid.
     g.log(`You leave the ${d.name}: the runs you set are done.`, 'info');
     s.action = { type: 'meditate' };
     s.combat = null;
+  } else if (d.key && itemCount(s, d.key) <= 0) {
+    // A sealed vault takes a key a run: out when the keys are gone.
+    g.log(`You leave the ${d.name}: you have no ${ITEMS[d.key]?.name ?? 'key'} left to open it again.`, 'info');
+    s.action = { type: 'meditate' };
+    s.combat = null;
   } else if (s.spiritStones >= d.entryStones && s.action?.type === 'dungeon') {
     spendStones(s, d.entryStones, 'Dungeons');
+    if (d.key) removeItem(s, d.key, 1);
     if (left !== undefined) s.action.runs = left - 1;
     s.action.index = 0;
     c.nextMonsterId = d.monsters[0];

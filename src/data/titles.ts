@@ -125,3 +125,14 @@ export function groupTitles(titles: TitleDef[], by: 'rarity' | 'effect', effect:
   const labels = [...new Set(titles.map((t) => effect(t.id)))].sort((a, b) => a.localeCompare(b));
   return labels.map((label) => ({ label, titles: titles.filter((t) => effect(t.id) === label).sort((a, b) => rank(a.id) - rank(b.id) || byName(a, b)) }));
 }
+
+/**
+ * Of titles that give the same kind of bonus, only those that give the most of it (hentaiko, 2026-11-20:
+ * the lesser ones of each effect crowd the list). `keep` stays whatever it gives: the one you wear.
+ */
+export function strongestTitles(titles: TitleDef[], effect: (id: string) => string, keep: string | null = null): TitleDef[] {
+  const size = (id: string) => titleBonus(id)?.value ?? 0;
+  const best = new Map<string, number>();
+  for (const t of titles) best.set(effect(t.id), Math.max(best.get(effect(t.id)) ?? 0, size(t.id)));
+  return titles.filter((t) => t.id === keep || size(t.id) >= (best.get(effect(t.id)) ?? 0));
+}

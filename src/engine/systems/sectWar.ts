@@ -100,8 +100,8 @@ export function fightWarBattle(g: GameContext, now: number): WarBattleResult | n
     earnStones(s, stones, 'Sect war');
     addContribution(s, merit);
     s.sectWar.wins++;
-    if (sect.alignment === 'righteous' && enemy.alignment === 'demonic') addKarma(g, 1);
-    if (sect.alignment === 'demonic' && enemy.alignment === 'righteous') addKarma(g, -1);
+    if (sect.alignment === 'righteous' && enemy.alignment === 'demonic') addKarma(g, 1, `Fought the ${enemy.name} in a sect war`);
+    if (sect.alignment === 'demonic' && enemy.alignment === 'righteous') addKarma(g, -1, `Fought the ${enemy.name} in a sect war`);
     if (opponent.rivalId) changeRelation(g, opponent.rivalId, -5);
   } else {
     s.player.hp = Math.max(1, s.player.hp - playerStats(s, g.mods()).maxHp * WAR_LOSS_DAMAGE_PCT);

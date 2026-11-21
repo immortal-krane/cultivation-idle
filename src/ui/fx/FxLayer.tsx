@@ -3,14 +3,10 @@ import { useFlip } from '../useFlip';
 import { useSettings } from '../../platform/settings';
 import { onFx, type FxEvent, type FxTone } from './bus';
 import './fx.css';
+import { mergeToast, type Toast } from './toasts';
 
-interface Toast {
-  id: number;
-  icon: string;
-  title: string;
-  text?: string;
-  tone: FxTone;
-}
+/** At most this many on a phone's narrow screen, where they cover what you are reading. */
+const MAX_TOASTS_NARROW = 2;
 
 const TOAST_MS = 3800;
 const MAX_TOASTS = 4;
@@ -32,6 +28,8 @@ let seq = 0;
 export function FxLayer() {
   const settings = useSettings();
   const [toasts, setToasts] = useState<Toast[]>([]);
+  // When each toast goes, by its id: a merged one's time starts again with each that joins it.
+  const expiry = useRef(new Map<number, ReturnType<typeof setTimeout>>());
   const [breakthrough, setBreakthrough] = useState<(FxEvent & { type: 'breakthrough'; id: number }) | null>(null);
   const [flash, setFlash] = useState<{ id: number; tone: 'white' | 'crimson' } | null>(null);
   // One burst on screen at a time. Two blooming over each other read as neither.
@@ -49,8 +47,19 @@ export function FxLayer() {
       onFx((e) => {
         const id = ++seq;
         if (e.type === 'toast') {
-          setToasts((list) => [...list.slice(-(MAX_TOASTS - 1)), { id, icon: e.icon, title: e.title, text: e.text, tone: e.tone }]);
-          setTimeout(() => setToasts((list) => list.filter((t) => t.id !== id)), TOAST_MS);
+          const max = window.matchMedia?.('(max-width: 760px)').matches ? MAX_TOASTS_NARROW : MAX_TOASTS;
+          setToasts((list) => {
+            const { list: next, merged } = mergeToast(list, { id, icon: e.icon, title: e.title, text: e.text, tone: e.tone }, max);
+            // A merged toast keeps its place on screen until the newest of its kind has had its time.
+            const keep = merged ?? id;
+            const timers = expiry.current;
+            clearTimeout(timers.get(keep));
+            timers.set(keep, setTimeout(() => {
+              timers.delete(keep);
+              setToasts((l) => l.filter((t) => t.id !== keep));
+            }, TOAST_MS));
+            return next;
+          });
         } else if (e.type === 'burst') {
           setBursts((q) => (q.length > MAX_BURST_QUEUE ? q : [...q, { id, icon: e.icon, title: e.title, subtitle: e.subtitle, tone: e.tone }]));
         } else if (e.type === 'breakthrough') {
@@ -106,11 +115,16 @@ export function FxLayer() {
 
       <div className="fx-toasts" ref={stack}>
         {toasts.map((t) => (
-          <div key={t.id} data-flip={t.id} className={`fx-toast ${t.tone}`}>
+          // Keyed by the count too, so a toast that another joins plays its arrival again.
+          <div key={`${t.id}:${t.count}`} data-flip={t.id} className={`fx-toast ${t.tone}`}>
             <span className="fx-toast-icon">{t.icon}</span>
             <div>
-              <div className="fx-toast-title">{t.title}</div>
+              <div className="fx-toast-title">
+                {t.title}
+                {t.count > 1 && <span className="fx-toast-count"> ×{t.count}</span>}
+              </div>
               {t.text && <div className="fx-toast-text">{t.text}</div>}
+              {t.count > 1 && <div className="fx-toast-text">and {t.count - 1} more like it, in the Chronicle</div>}
             </div>
           </div>
         ))}

@@ -14,7 +14,7 @@ export interface DungeonDef {
   entryStones: number;
   chest: { stones: [number, number]; loot: LootEntry[] };
   firstClear: ItemQty[];
-  /** A sealed vault (data/roads.ts): opened by this item, used up, one run a key. */
+  /** A sealed vault (data/roads.ts): opened by this item, one used up for each run. */
   key?: string;
 }
 

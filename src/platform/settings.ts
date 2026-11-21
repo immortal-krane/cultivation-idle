@@ -74,6 +74,11 @@ export interface DeviceSettings {
   pinnedWorlds: string[];
   /** Items to watch for at auction, by id: the Overview says when one is on a board (a review, 2026-11-18). */
   auctionWatch: string[];
+  /**
+   * Fine crafts (Perfection, Beyond Peak) in the Chronicle: a crafter making them every batch found
+   * they filled it (WhirlyKing, 2026-11-20).
+   */
+  chronicleCrafts: boolean;
   /** The walk's Draw/Sheathe key, as a KeyboardEvent code (world3d/sword.ts): the first key the walk lets you change. */
   swordKey: string;
 }
@@ -170,6 +175,7 @@ const DEFAULTS: DeviceSettings = {
   pinnedWorlds: [],
   auctionWatch: [],
   swordKey: 'KeyX',
+  chronicleCrafts: true,
 };
 
 /**

@@ -97,7 +97,7 @@ export function leaveSect(g: GameContext): void {
   if (blessed) {
     g.log(`The ${sect.name} sends you up the long stair with its blessing. Its gates stay shut behind you, as they do for every disciple who ascends.`, 'realm');
   } else {
-    addKarma(g, LEAVE_SECT_KARMA);
+    addKarma(g, LEAVE_SECT_KARMA, `Left the ${sect.name}`);
     g.log(`You leave the ${sect.name}. Its gates will never open to you again.`, 'warning');
   }
   g.invalidate();
@@ -410,7 +410,7 @@ export function claimMission(g: GameContext, uid: number): boolean {
   }
   addContribution(s, m.contribution);
   earnStones(s, m.stones, 'Sect');
-  addKarma(g, sect.missionKarma);
+  addKarma(g, sect.missionKarma, `A mission for the ${sect.name}`);
   addStat(s, 'sectMissions');
   s.sect.missions = s.sect.missions.map((x) => (x.uid === uid ? generateMission(g) : x));
   g.log(`Mission complete: +${amount(m.contribution)} contribution, +${amount(m.stones)} spirit stones.`, 'success');

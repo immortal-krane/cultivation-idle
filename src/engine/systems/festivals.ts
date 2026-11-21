@@ -201,7 +201,7 @@ export function keepRite(g: GameContext, now: number): string | null {
       said = 'You cross the bridge alone and make a wish on the Weaver Girl’s star. She has been known to grant them.';
     }
   } else if (kind === 'lanterns') {
-    addKarma(g, LANTERN_KARMA);
+    addKarma(g, LANTERN_KARMA, 'Lit a lantern at the festival');
     said = 'Your lotus lanterns drift down the dark river, and the wandering dead follow them home. Something in you is lighter for it.';
   } else if (kind === 'moon') {
     said = 'You sit under the full moon, and its yin qi pours down on you like water.';

@@ -8,7 +8,7 @@ import { SKILL_ACTIONS } from '../data/skills';
 import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { createInitialState } from './state';
-import { startDungeon } from './systems/combat';
+import { completeDungeon, startDungeon } from './systems/combat';
 import { addItem, itemCount } from './systems/inventory';
 import { canPerform } from './systems/skills';
 import { resolveOpportunity, arriveFollowUps } from './systems/opportunities';
@@ -126,19 +126,48 @@ describe('the four roads', () => {
     expect(canPerform(g.state, SKILL_ACTIONS[r.id]).reason ?? '').not.toMatch(/lost recipe/);
   });
 
-  it('a key opens a sealed vault of your realm or below, once, and is used up', () => {
+  it('a key opens a sealed vault of your realm or below, and is used up', () => {
     const g = made(VAULTS[0].realm);
     const vault = VAULT_DUNGEONS[0];
     g.state.player.hp = 1e12;
     expect(startDungeon(g, vault.id)).toBe(false);
     addItem(g.state, 'sealed_key', 1);
-    expect(startDungeon(g, vault.id)).toBe(true);
+    expect(startDungeon(g, vault.id, 1)).toBe(true);
     expect(itemCount(g.state, 'sealed_key')).toBe(0);
     expect(g.state.action).toMatchObject({ type: 'dungeon', dungeonId: vault.id, runs: 0 });
     const deep = made(0);
     addItem(deep.state, 'sealed_key', 1);
     deep.state.player.hp = 1e12;
     expect(startDungeon(deep, VAULT_DUNGEONS[VAULT_DUNGEONS.length - 1].id)).toBe(false);
+  });
+
+  it('a sealed vault runs again while the keys last, a key a run (Laughterer)', () => {
+    const g = made(VAULTS[0].realm);
+    // Its chest and guardian with nothing in them: a key found inside would muddle the count.
+    const vault = { ...VAULT_DUNGEONS[0], chest: { ...VAULT_DUNGEONS[0].chest, loot: [] }, firstClear: [] };
+    const guardian = MONSTERS[vault.monsters[vault.monsters.length - 1]];
+    const boss = { ...guardian, loot: [] };
+    g.state.player.hp = 1e12;
+    g.state.spiritStones = vault.entryStones * 10;
+    addItem(g.state, 'sealed_key', 3);
+    expect(startDungeon(g, vault.id)).toBe(true);
+    expect(itemCount(g.state, 'sealed_key')).toBe(2);
+    completeDungeon(g, vault, boss);
+    expect(g.state.action?.type).toBe('dungeon');
+    expect(itemCount(g.state, 'sealed_key')).toBe(1);
+    completeDungeon(g, vault, boss);
+    expect(itemCount(g.state, 'sealed_key')).toBe(0);
+    expect(g.state.action?.type).toBe('dungeon');
+    // The third run was the last key's: out when it is done.
+    completeDungeon(g, vault, boss);
+    expect(g.state.action?.type).toBe('meditate');
+    // A run count set lower than the keys still stops there.
+    addItem(g.state, 'sealed_key', 3);
+    expect(startDungeon(g, vault.id, 2)).toBe(true);
+    completeDungeon(g, vault, boss);
+    completeDungeon(g, vault, boss);
+    expect(g.state.action?.type).toBe('meditate');
+    expect(itemCount(g.state, 'sealed_key')).toBe(1);
   });
 
   it('the vaults stand apart from the ordinary dungeons, and their guardians are no realm’s lord', () => {

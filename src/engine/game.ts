@@ -125,6 +125,7 @@ import { purge, tickResistance } from './systems/resistance';
 import { answerChallenge, challenge, placeBet, tickStele, withdrawBet, type DuelOutcome } from './systems/stele';
 import { tickRivalChase, type DuelResult } from './systems/rivals';
 import { bindNatal, temperNatal } from './systems/natal';
+import { tickAutoBuffs, toggleAutoBuff } from './systems/autoBuffs';
 import { renameWeapon } from './systems/lifeMarks';
 import { askForWord, offerGift } from './systems/lordNod';
 import { followRoad, meetWanderer, pickGlint, reachHiddenPlace } from './systems/roads';
@@ -436,6 +437,7 @@ export class Game implements GameContext {
       return;
     }
     this.guard('tickCultivation', () => tickCultivation(this, dt));
+    this.guard('tickAutoBuffs', () => tickAutoBuffs(this));
     this.guard('tickCirculation', () => tickCirculation(this, dt));
     this.guard('tickDaos', () => tickDaos(this, dt));
     this.guard('tickOpportunities', () => tickOpportunities(this, dt));
@@ -1666,6 +1668,11 @@ export class Game implements GameContext {
       this.commit();
       this.save();
     }
+  }
+
+  /** Keep a pill or talisman up while meditating, or stop (systems/autoBuffs.ts). */
+  toggleAutoBuff(itemId: string): void {
+    if (toggleAutoBuff(this, itemId)) this.commit();
   }
 
   /** Use a pill, food or buff talisman. */

@@ -1,3 +1,4 @@
+import { DAY_REAL_SEC } from '../../data/time';
 import { raceOf } from '../../data/races';
 import { CHARACTER_NAME_MAX } from '../../engine/systems/character';
 import { LIGHTNING_REFINEMENT_HP_PCT } from '../../engine/modifiers';
@@ -31,7 +32,7 @@ import { describeModifier, duration, fmt, fmtBar, fmtInt, modifierLabel } from '
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
-import { earnedTitles, groupTitles, titleBonus, titleName, TITLES, wornTitle } from '../../data/titles';
+import { earnedTitles, groupTitles, strongestTitles, titleBonus, titleName, TITLES, wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { LIFE_BURNS, burnYears } from '../../data/lifespan';
 import { burnBlocker, lifeStatus, yearsLeft, type LifeStatus } from '../../engine/systems/legacy';
@@ -86,6 +87,23 @@ export function CharacterPage() {
       // Private windows refuse storage; the choice just is not remembered.
     }
   };
+  // Grouped by effect, only the strongest of each (strongestTitles), remembered on this device too.
+  const [strongest, setStrongestState] = useState(() => {
+    try {
+      return localStorage.getItem(TITLE_SORT_KEY + ':strongest') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const setStrongest = (v: boolean) => {
+    setStrongestState(v);
+    try {
+      localStorage.setItem(TITLE_SORT_KEY + ':strongest', v ? '1' : '0');
+    } catch {
+      // Private windows refuse storage; the choice just is not remembered.
+    }
+  };
+  const listed = titleSort === 'effect' && strongest ? strongestTitles(titles, titleEffect, worn ? (p.title ?? null) : null) : titles;
   const [tab, setTab] = usePageTab('character', CHARACTER_TAB_IDS, 'self');
   // A done daily task (Overview "Open") lives on the Almanac tab.
   useFocusRequest((key) => {
@@ -176,6 +194,25 @@ export function CharacterPage() {
                   {ALIGNMENT_INFO[alignmentOf(p.karma)].name} · tribulations ×{karmaTribulationMult(p.karma).toFixed(2)}
                 </span>
               </div>
+              {(p.karmaLog ?? []).length > 0 && (
+                // What moved your karma, the latest first (systems/karma.ts): it went below zero for
+                // a player with nothing to say what did it (Mui, 2026-11-20).
+                <details>
+                  <summary className="muted text-xs">What moved your karma</summary>
+                  <ul className="text-xs" style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+                    {[...p.karmaLog].reverse().map((k, i) => (
+                      <li key={`${k.at}-${i}`}>
+                        <span style={{ color: k.delta > 0 ? 'var(--jade)' : 'var(--crimson)' }}>
+                          {k.delta > 0 ? '+' : ''}
+                          {k.delta}
+                        </span>{' '}
+                        {k.why}
+                        <span className="faint"> · {daysAgo(s.time.worldSec - k.at)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
               {foundation && (
                 <div>
                   <span>🏛️ {foundation.name}</span>
@@ -220,6 +257,11 @@ export function CharacterPage() {
                       By {k}
                     </button>
                   ))}
+                  {titleSort === 'effect' && (
+                    <label className="row text-xs" style={{ gap: 4, marginLeft: 8 }}>
+                      <input type="checkbox" checked={strongest} onChange={(e) => setStrongest(e.target.checked)} /> Strongest only
+                    </label>
+                  )}
                 </div>
               )}
               {titles.length ? (
@@ -227,7 +269,7 @@ export function CharacterPage() {
                   <span className="muted">Known as</span>
                   <select aria-label="Your title" style={{ maxWidth: '100%' }} value={worn ? (p.title ?? '') : ''} onChange={(e) => game.setTitle(e.target.value || null)}>
                     <option value="">No title</option>
-                    {groupTitles(titles, titleSort, titleEffect).map((g) => (
+                    {groupTitles(listed, titleSort, titleEffect).map((g) => (
                       <optgroup key={g.label} label={g.label}>
                         {g.titles.map((t) => (
                           <option key={t.id} value={t.id}>
@@ -777,4 +819,10 @@ function GlancePanel() {
       </div>
     </section>
   );
+}
+
+/** How long ago, in the world's days: today, yesterday, 12 days ago. */
+function daysAgo(sec: number): string {
+  const d = Math.floor(Math.max(0, sec) / DAY_REAL_SEC);
+  return d === 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`;
 }

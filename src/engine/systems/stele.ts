@@ -212,7 +212,7 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, a
   rec.lastDuelDay = dayIndex(s);
 
   // Demanding blood is on you; answering a challenge somebody else cut into the stele is not.
-  if (def.karma && !answering) addKarma(ctx, def.karma);
+  if (def.karma && !answering) addKarma(ctx, def.karma, `Challenged a rival to ${def.name}`);
   const result = duelRival(ctx, rivalId);
 
   let detail: string;
@@ -559,7 +559,7 @@ export function answerChallenge(ctx: GameContext, accept: boolean): DuelOutcome 
   if (!accept) {
     // Refusing is allowed, and it is remembered: they take your place by default.
     changeRelation(ctx, pending.rivalId, -5);
-    addKarma(ctx, -3);
+    addKarma(ctx, -3, 'Refused a challenge on the stele');
     takePlace(ctx, pending.rivalId, 'you');
     s.stele.refused++;
     ctx.log('You let the challenge stand unanswered. They take your place on the stele by default.', 'warning');

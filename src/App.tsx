@@ -239,7 +239,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   if (!game.state.created) return <CharacterCreation />;
 
   const s = game.state;
-  const { logFilter } = settings;
+  const { logFilter, chronicleCrafts } = settings;
   const stats = playerStats(s, game.mods());
   const action = s.action;
   /**
@@ -611,7 +611,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         <ChronicleFilter />
         {[...s.log]
           .reverse()
-          .filter((e) => logShown(logFilter, e.kind))
+          .filter((e) => logShown(logFilter, e.kind, chronicleCrafts))
           .slice(0, 80)
           .map((e) => (
             <div key={e.id} className={`log-entry ${e.kind}`}>

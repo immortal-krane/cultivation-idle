@@ -190,7 +190,7 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
     const target = early ? Math.round(wall.karma * (1 - served / term.days)) : 0;
     // Toward nothing, never past it, and never back the way you came if karma moved meanwhile.
     const after = Math.abs(target) < Math.abs(before) ? target : before;
-    addKarma(ctx, after - before);
+    addKarma(ctx, after - before, 'Faced your deeds in seclusion');
     const text = early
       ? `You turn from the wall after ${served} of ${term.days} days. Heaven has let go of some of it, and you have broken a promise to yourself.`
       : `You turn from the wall after ${term.days} ${term.days === 1 ? 'day' : 'days'}. What you did is still done, but heaven has stopped keeping count.`;

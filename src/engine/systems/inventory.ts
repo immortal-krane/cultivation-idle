@@ -250,7 +250,7 @@ export function consumeFood(g: GameContext, itemId: string, silent = false): boo
   return true;
 }
 
-export function useTalismanBuff(g: GameContext, itemId: string): boolean {
+export function useTalismanBuff(g: GameContext, itemId: string, silent = false): boolean {
   const s = g.state;
   const def = ITEMS[itemId];
   const buff = def?.talisman?.buff;
@@ -258,7 +258,7 @@ export function useTalismanBuff(g: GameContext, itemId: string): boolean {
   removeItem(s, itemId, 1);
   s.buffs = s.buffs.filter((b) => b.id !== buff.id);
   s.buffs.push({ id: buff.id, name: buff.name, kind: 'pill', modifiers: buff.modifiers, remainingSec: buff.durationSec });
-  g.log(`The ${def.name} burns away in a swirl of light.`, 'info');
+  if (!silent) g.log(`The ${def.name} burns away in a swirl of light.`, 'info');
   g.invalidate();
   return true;
 }
@@ -277,7 +277,7 @@ export function useItem(g: GameContext, itemId: string, silent = false): boolean
   if (def?.pill?.heal || def?.food?.heal) healedInFight(g.state);
   if (def?.pill) return consumePill(g, itemId, silent);
   if (def?.food) return consumeFood(g, itemId, silent);
-  if (def?.talisman?.buff) return useTalismanBuff(g, itemId);
+  if (def?.talisman?.buff) return useTalismanBuff(g, itemId, silent);
   return false;
 }
 

@@ -59,6 +59,9 @@ function classify(entry: LogEntry, realmLabel: string): Feedback {
     }
     case 'danger':
       return { cue: 'danger', sfx: 'danger', priority: 3, fx: null };
+    // A fine craft: no toast of its own, every batch (WhirlyKing). Its burst is throttled below.
+    case 'craft':
+      return NONE;
     default:
       return NONE;
   }

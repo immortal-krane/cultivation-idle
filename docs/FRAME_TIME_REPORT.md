@@ -107,3 +107,5 @@ Options: `FRAMETIME_PARTS=1` (each part off in turn), `FRAMETIME_STILL=1` (stand
 | 2026-11-21 | release 1: channels, footbridges, sword, courtyard (2) | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1613 | 16.6 | 34.7 | 36.7 | 55 | 50.0% | 7.4% |
 | 2026-11-21 | release 1 complete (machine busy: Blender, other apps) | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1127 | 23.6 | 35.8 | 49.5 | 43 | 78.6% | 16.6% |
 | 2026-11-21 | release 1 complete (machine busy: Blender, other apps) | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2511 | 10.4 | 16.6 | 32.0 | 89 | 4.9% | 0.8% |
+| 2026-11-21 | unlabelled | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1115 | 22.5 | 46.3 | 52.7 | 42 | 74.2% | 20.6% |
+| 2026-11-21 | unlabelled | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2651 | 10.2 | 16.3 | 31.2 | 90 | 4.4% | 0.6% |

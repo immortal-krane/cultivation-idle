@@ -1,3 +1,4 @@
+import { KeepUp } from '../KeepUp';
 import { karmaHeartDemonBonus, karmaTribulationMult } from '../../engine/systems/karma';
 import { effectiveLuck } from '../../engine/systems/luck';
 import { RealmTrialPanel } from './RealmTrial';
@@ -993,6 +994,7 @@ function PillsPanel() {
                 Toxicity +{fx.toxicity}
                 {fx.efficacy < 0.995 && <span className="warning-text"> · works at {Math.round(fx.efficacy * 100)}% now (toxicity or resistance)</span>}
               </span>
+              <KeepUp itemId={id} />
             </span>
             <span className="row" style={{ gap: 6 }}>
               <button className="small" onClick={() => game.usePill(id)}>

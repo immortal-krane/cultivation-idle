@@ -28,6 +28,7 @@ import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { usePageTab } from '../usePageTab';
 import { Bar, ConfirmButton, GradeTag, PageHeader } from '../components';
+import { describeModifier } from '../format';
 import { fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
@@ -388,6 +389,8 @@ function BeastsTab() {
                 {b.icon} {b.name}
               </strong>
               <span className="faint text-xs">{b.description}</span>
+              {/* What it gives at level 1, the base it grows from (hentaiko, 2026-11-20). */}
+              {b.perLevel.length > 0 && <span className="text-xs">At level 1: {b.perLevel.map((m) => describeModifier(m.key, m.value)).join(', ')}</span>}
               <span className="faint text-xs">Hatched {fmtInt(s.codex.beasts[b.id])}×</span>
             </div>
           ) : (

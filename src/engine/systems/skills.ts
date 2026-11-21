@@ -217,10 +217,10 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
       itemId = gradedItemId(out.itemId, tier);
       addStat(s, `quality_${def.skill}_${tier}`, qty);
       if (tier === 3) {
-        g.log(`Perfection! You craft ${ITEMS[itemId].name}.`, 'loot');
+        g.log(`Perfection! You craft ${ITEMS[itemId].name}.`, 'craft');
         feedDaos(g, ['creation'], 50 * qty * (1 + s.player.realm));
       } else if (tier >= 4) {
-        g.log(`Beyond Peak! Heaven itself would keep ${ITEMS[itemId].name}.`, 'loot');
+        g.log(`Beyond Peak! Heaven itself would keep ${ITEMS[itemId].name}.`, 'craft');
         feedDaos(g, ['creation'], 150 * qty * (1 + s.player.realm));
       }
     }

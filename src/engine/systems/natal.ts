@@ -10,6 +10,7 @@ import { forgeMult } from './beyond';
 import { refinementMult } from './refinement';
 import { nameBonusPct } from './lifeMarks';
 import { bondsOpen } from './trials';
+import { TRIAL_BOND_REALMS } from '../../data/trials';
 import { amount } from '../numText';
 
 // The natal treasure (本命法宝; El's ask, approved 2026-10-29): gear that grows with you. Bind one
@@ -46,6 +47,16 @@ function madeFor(itemId: string): number {
 /** Every natal treasure this life can hold; the first is `state.natal`. */
 export function bonds(state: GameState): GameState['natal'][] {
   return [state.natal, ...state.natalExtra].slice(0, bondsOpen(state));
+}
+
+/**
+ * How many natal treasures are bound and how many this life can hold, and the realm trials still to
+ * pass that each open one more (data/trials.ts). Players could not see it anywhere, and passing
+ * other trials left them wondering why no second bond opened (CannonVulcan, 2026-11-20).
+ */
+export function bondsSummary(state: GameState): { bound: number; open: number; more: number[] } {
+  const all = bonds(state);
+  return { bound: all.filter((b) => b.itemId).length, open: all.length, more: TRIAL_BOND_REALMS.filter((r) => !state.trials.done.includes(r)) };
 }
 
 /** Which bond holds this item, or -1. */

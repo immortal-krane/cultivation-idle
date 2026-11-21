@@ -86,7 +86,7 @@ export function assaultVein(ctx: GameContext, veinId: string): AssaultResult | n
   const held = holderName(s, veinId);
 
   const odds = Math.min(0.92, Math.max(0.05, might / (might + need)));
-  addKarma(ctx, SEIZE_KARMA);
+  addKarma(ctx, SEIZE_KARMA, `Seized a spirit vein${held ? ` from ${held}` : ''}`);
 
   if (!chance(s.rng, odds)) {
     // A failed assault costs you the people you sent.

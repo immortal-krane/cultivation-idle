@@ -93,7 +93,7 @@ export const LOST_RECIPES: SkillActionDef[] = [
   },
 ];
 
-/** A sealed vault: a dungeon opened only by a sealed key, one run a key, with a guardian of its own. */
+/** A sealed vault: a dungeon opened only by a sealed key, a key for each run, with a guardian of its own. */
 export interface VaultDef {
   id: string;
   name: string;

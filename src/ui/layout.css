@@ -349,14 +349,16 @@
 .log-entry.success { color: var(--jade); }
 .log-entry.warning { color: var(--warning); }
 .log-entry.danger { color: var(--crimson); }
-.log-entry.loot { color: var(--gold); }
+.log-entry.loot,
+.log-entry.craft { color: var(--gold); }
 .log-entry.realm { color: var(--violet); font-weight: 700; }
 /* On the parchment: dark inks, each measured against the paper (4.5:1 and more). A step on the road
    (a realm, a deed the heavens remember) takes the cinnabar of a scroll's headings. */
 .log-panel .log-entry.success { color: #1d5a42; }
 .log-panel .log-entry.warning { color: #7a3d06; }
 .log-panel .log-entry.danger { color: #8f261c; }
-.log-panel .log-entry.loot { color: #6b4c08; }
+.log-panel .log-entry.loot,
+.log-panel .log-entry.craft { color: #6b4c08; }
 .log-panel .log-entry.realm { color: #7a2a1f; }
 
 /* ── Tablet & phone (docs/SPEC.md (M8) §1) ── */

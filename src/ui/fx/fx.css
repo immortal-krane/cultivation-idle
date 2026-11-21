@@ -139,13 +139,17 @@
 @keyframes fx-shimmer {
   to { transform: translateX(100%); }
 }
+/* On a phone, at the top over the bar, small, and two at most (FxLayer.tsx): in the middle of the
+   page they covered what you were reading (Aaru, 2026-11-20). */
 @media (max-width: 760px) {
   .fx-toasts {
-    top: auto;
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    top: calc(6px + env(safe-area-inset-top));
     right: 50%;
     transform: translateX(50%);
+    gap: 6px;
   }
+  .fx-toast { padding: 7px 10px; }
+  .fx-toast-icon { font-size: 18px; }
 }
 
 /* ── Tribulation lightning ─────────────── */

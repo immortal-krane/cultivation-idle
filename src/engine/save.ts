@@ -209,6 +209,13 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  127: (raw) => {
+    // Karma remembers its last changes and why (Mui): nothing is known of those before.
+    if (raw.player) raw.player.karmaLog ??= [];
+    // Pills and talismans kept up while meditating (Durendal): none marked yet.
+    raw.autoBuffs ??= [];
+    return raw;
+  },
   125: (raw) => {
     // Pinned worlds move from the device's settings into the save, so they follow a cloud sync
     // (Aaru). The device's old pins are carried in the first time The Three Thousand opens.
