@@ -1,4 +1,6 @@
 import { useState, type ComponentType } from 'react';
+import { masteryTier, masteryUses } from '../../engine/systems/combat';
+import { MASTERY_TIERS } from '../../data/combat';
 import { PATHS, TECHNIQUE_LIST } from '../../data/combat';
 import { gradeForRealm } from '../../data/grades';
 import { REALMS } from '../../data/realms';
@@ -19,6 +21,8 @@ const SHOW = [
   ['belt', 'On a belt'],
   ['now', 'Open to you now'],
   ['next', 'At your next realm'],
+  // Arts a little practice from their next mastery (roadmap stage 52).
+  ['close', 'Close to next mastery'],
 ] as const;
 type Show = (typeof SHOW)[number][0];
 
@@ -39,14 +43,43 @@ function shows(s: GameState, t: TechniqueDef, show: Show): boolean {
       return !learnedOf(s, t) && realm <= s.player.realm;
     case 'next':
       return realm === s.player.realm + 1;
+    case 'close': {
+      if (!learnedOf(s, t)) return false;
+      const tier = masteryTier(s, t.id);
+      const next = MASTERY_TIERS[tier + 1];
+      if (!next) return false;
+      const from = MASTERY_TIERS[tier].uses;
+      return (masteryUses(s, t.id) - from) / Math.max(1, next.uses - from) >= 0.75;
+    }
+  }
+}
+
+// The filters you last used are kept on this device (roadmap stage 52), so the list opens as you left it.
+const FILTER_KEY = 'ascendant-dao:art-filters';
+function savedFilters(): { path?: string; role?: string; show?: string } {
+  try {
+    return JSON.parse(localStorage.getItem(FILTER_KEY) ?? '{}') as { path?: string; role?: string; show?: string };
+  } catch {
+    return {};
+  }
+}
+function saveFilters(f: { path: string; role: string; show: string }): void {
+  try {
+    localStorage.setItem(FILTER_KEY, JSON.stringify(f));
+  } catch {
+    // Private windows refuse storage; the filters are simply not kept.
   }
 }
 
 export function ArtBrowser({ order, Card }: { order: PathId[]; Card: ComponentType<{ t: TechniqueDef }> }) {
   const s = useGame().state;
-  const [path, setPath] = useState<PathId | 'all'>(s.player.activePath);
-  const [role, setRole] = useState<TechniqueRole | 'all'>('all');
-  const [show, setShow] = useState<Show>('all');
+  const saved = savedFilters();
+  const [path, setPathState] = useState<PathId | 'all'>(saved.path === 'all' || (saved.path && saved.path in PATHS) ? (saved.path as PathId | 'all') : s.player.activePath);
+  const [role, setRoleState] = useState<TechniqueRole | 'all'>(saved.role === 'all' || (saved.role && saved.role in ROLES) ? (saved.role as TechniqueRole | 'all') : 'all');
+  const [show, setShowState] = useState<Show>(SHOW.some(([id]) => id === saved.show) ? (saved.show as Show) : 'all');
+  const setPath = (v: PathId | 'all') => (setPathState(v), saveFilters({ path: v, role, show }));
+  const setRole = (v: TechniqueRole | 'all') => (setRoleState(v), saveFilters({ path, role: v, show }));
+  const setShow = (v: Show) => (setShowState(v), saveFilters({ path, role, show: v }));
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
 

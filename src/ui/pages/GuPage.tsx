@@ -338,7 +338,10 @@ function KillerMoves() {
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(240px, 100%), 1fr))' }}>
         {shown.map((k) => (
           <div key={k.id} className={`card ${active.has(k.id) ? 'active' : 'locked'}`}>
-            <strong className={active.has(k.id) ? 'gold' : ''}>{k.name}</strong>
+            <strong className={active.has(k.id) ? 'gold' : ''}>
+              {k.name}
+              {active.has(k.id) && <span className="tag state-tag"> Ready</span>}
+            </strong>
             <span className="muted text-xs">{k.description}</span>
             <ModifierList modifiers={k.modifiers} />
             <span className="text-xs">

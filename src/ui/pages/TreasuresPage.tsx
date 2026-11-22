@@ -677,6 +677,7 @@ function FeedList({ inst, onMessage, onClose }: { inst: TreasureInstance; onMess
           )}
           {!confirming ? (
             <div>
+              <span className="faint text-xs detail-simple-only">Feeding is for good: the treasures eaten are gone, and only this one grows. </span>
               <button className="small primary" disabled={preview.eaten.length === 0} onClick={() => setConfirming(true)}>
                 Feed {preview.eaten.length} ticked
               </button>

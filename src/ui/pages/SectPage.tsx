@@ -255,6 +255,7 @@ function MemberView({ sect }: { sect: SectDef }) {
                 </button>
               )}
             </div>
+            <ClaimFinished />
             {s.sect.missions.map((m) => {
               const prog = missionProgress(s, m);
               return (
@@ -650,5 +651,35 @@ function MissionGoThere({ m }: { m: MissionState }) {
     <button className="small" onClick={() => go(target.page)}>
       Go to {target.name}
     </button>
+  );
+}
+
+/** Claim every finished mission that only pays, in one press (roadmap stage 52); deliveries stay one by one. */
+function ClaimFinished() {
+  const game = useGame();
+  const s = game.state;
+  const [said, setSaid] = useState<string | null>(null);
+  const ready = s.sect.missions.filter((m) => m.type !== 'deliver' && !awaitingAcceptance(m) && missionProgress(s, m).done).length;
+  if (ready < 2 && !said) return null;
+  return (
+    <div className="row wrap text-sm" style={{ gap: 6 }}>
+      {ready >= 2 && (
+        <button
+          className="small primary"
+          onClick={() => {
+            const n = game.claimFinishedMissions();
+            setSaid(n ? `Claimed ${n} finished ${n === 1 ? 'mission' : 'missions'}.` : 'Nothing was ready.');
+          }}
+        >
+          Claim the {ready} finished missions
+        </button>
+      )}
+      {ready >= 2 && <span className="faint text-xs">Deliveries hand over items, so each stays yours to hand in.</span>}
+      {said && (
+        <span className="jade text-xs" role="status">
+          {said}
+        </span>
+      )}
+    </div>
   );
 }

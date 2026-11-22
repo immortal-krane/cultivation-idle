@@ -613,6 +613,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
       <AfterAFailure target={next.index} preview={preview} pills={pills} active={active} />
 
       <div className="col stack-1">
+        <span className="faint text-xs detail-simple-only">A failed try loses part of your cultivation, collapses your base and injures your meridians for a while. The pills you tick are used either way.</span>
         <button
           className="primary breakthrough-attempt"
           disabled={!ready}

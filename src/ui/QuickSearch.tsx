@@ -94,9 +94,12 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: st
       for (const r of ALL_MAP_REGIONS) if (s.map.visited.includes(r.id) && has(regionName(r.id))) hits.push({ key: `region:${r.id}`, label: regionName(r.id), kind: 'Region', page: `world:${r.id}` });
     }
   }
-  const shown = hits.slice(0, 30);
+  // An empty search offers where you went lately (roadmap stage 52), still only what is open to you.
+  const recent = query ? [] : recentHits().filter((h) => isUnlocked(s, h.page.split(':')[0] === 'skill' ? h.page : h.page.split(':')[0]));
+  const shown = query ? hits.slice(0, 30) : recent;
   const pick = (h: Hit | undefined) => {
     if (!h) return;
+    rememberHit(h);
     onGo(h.page, h.focus);
     onClose();
   };
@@ -127,7 +130,8 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: st
         }}
       />
       {query && shown.length === 0 && <span className="faint text-sm">Nothing you have found goes by that name.</span>}
-      <div className="col quick-results" role="listbox" aria-label="Results">
+      {!query && recent.length > 0 && <span className="faint text-xs">Lately</span>}
+      <div className="col quick-results" role="listbox" aria-label={query ? 'Results' : 'Where you went lately'}>
         {shown.map((h, i) => (
           <button key={h.key} type="button" role="option" aria-selected={i === at} className={`quick-hit ${i === at ? 'active' : ''}`} onClick={() => pick(h)}>
             <span>{h.label}</span>
@@ -147,4 +151,25 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: st
       )}
     </Modal>
   );
+}
+
+const RECENT_KEY = 'ascendant-dao:recent-search';
+const RECENT_MAX = 6;
+
+/** Where quick search last took you, newest first, on this device. */
+function recentHits(): Hit[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]') as unknown;
+    return Array.isArray(list) ? (list as Hit[]).filter((h) => h && typeof h.key === 'string' && typeof h.page === 'string').slice(0, RECENT_MAX) : [];
+  } catch {
+    return [];
+  }
+}
+
+function rememberHit(h: Hit): void {
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify([h, ...recentHits().filter((x) => x.key !== h.key)].slice(0, RECENT_MAX)));
+  } catch {
+    // Private windows refuse storage; nothing is remembered.
+  }
 }

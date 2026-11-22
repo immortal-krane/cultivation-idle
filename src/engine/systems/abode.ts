@@ -328,3 +328,18 @@ export function defendAbode(g: GameContext): boolean | null {
   plundered(g);
   return false;
 }
+
+/**
+ * The room you can build up next (roadmap stage 52): the first you can afford now, else the one
+ * closest to it and what it lacks. Null when every room is as high as it can go here.
+ */
+export function nextRoomUpgrade(state: GameState): { id: RoomId; ok: boolean; reason?: string } | null {
+  let blocked: { id: RoomId; reason: string; stones: number } | null = null;
+  for (const room of ROOMS) {
+    const check = roomUpgradeCheck(state, room.id);
+    if (check.ok) return { id: room.id, ok: true };
+    if (!check.cost || check.reason === 'Fully upgraded' || roomLevel(state, room.id) >= roomCap(state, room)) continue;
+    if (!blocked || check.cost.stones < blocked.stones) blocked = { id: room.id, reason: check.reason ?? '', stones: check.cost.stones };
+  }
+  return blocked ? { id: blocked.id, ok: false, reason: blocked.reason } : null;
+}

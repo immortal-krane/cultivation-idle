@@ -1,4 +1,5 @@
 import { lazy, useState } from 'react';
+import { nextRoomUpgrade } from '../../engine/systems/abode';
 import { haveForCost } from '../../engine/systems/inventory';
 import { useSettings } from '../../platform/settings';
 import { ABODE_LOCATIONS, expansionCost, MAX_EXPANSIONS, RAID_MIN_REALM, roomCapAt, ROOMS, type RoomDef } from '../../data/abode';
@@ -99,6 +100,7 @@ export function AbodePage() {
       <RaidPanel />
 
       <div className="section-title">Rooms</div>
+      <NextRoom />
       <div className="grid">
         {ROOMS.map((room) => (
           <RoomCard key={room.id} room={room} />
@@ -271,6 +273,27 @@ function Breach() {
       <button className={blocked ? 'small' : 'primary small'} disabled={!!blocked} onClick={() => game.defendAbode()} style={{ alignSelf: 'flex-start' }}>
         Go home and drive them out
       </button>
+    </div>
+  );
+}
+
+/** The room you can build up next, named first (roadmap stage 52), with its one press. */
+function NextRoom() {
+  const game = useGame();
+  const next = nextRoomUpgrade(game.state);
+  if (!next) return null;
+  const room = ROOMS.find((r) => r.id === next.id)!;
+  return (
+    <div className="row wrap text-sm mb-3" style={{ gap: 6 }}>
+      <span className="muted">Next to build up:</span>
+      <strong>{room.name}</strong>
+      {next.ok ? (
+        <button className="small primary" onClick={() => game.upgradeRoom(next.id)}>
+          Upgrade it
+        </button>
+      ) : (
+        <span className="faint text-xs">{next.reason}</span>
+      )}
     </div>
   );
 }

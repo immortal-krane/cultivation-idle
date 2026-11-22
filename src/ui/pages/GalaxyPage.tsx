@@ -1,4 +1,5 @@
 import { lazy, Suspense, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { nextWorldStep, worldName } from '../../engine/systems/worldGrowth';
 import { ALL_DAO_ORDER, DAO_LEVEL_NAMES } from '../../data/daos';
 import { MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, UNIVERSE_REALM } from '../../data/universe';
 import { realmTitle } from '../../data/realms';
@@ -297,6 +298,7 @@ function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => v
       <h3 id="collection-title" style={{ margin: 0 }}>
         Every Dao
       </h3>
+      <NextWorld />
       <div className="row wrap" style={{ gap: 8 }}>
         <input type="search" aria-label="Search the Daos" placeholder="Search by name or region" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE_ROWS); }} />
         <select aria-label="Lit or not" value={litFilter} onChange={(e) => { setLit(e.target.value as LitFilter); setShown(PAGE_ROWS); }}>
@@ -375,5 +377,34 @@ function ResumeWorld({ worldKey, work }: { worldKey: string; work: ReturnType<ty
     <button type="button" className="small" disabled={!!blocked} title={blocked ?? 'Tend this world now'} onClick={() => game.tendWorld(worldKey)}>
       {blocked ? `Resume: ${blocked.replace(/\.$/, '')}` : 'Resume tending'}
     </button>
+  );
+}
+
+/**
+ * The one world you can move forward now (roadmap stage 52), so a return after a day does not open a
+ * row of worlds to find it: tend it, make its offering, or what it is still short of.
+ */
+function NextWorld() {
+  const game = useGame();
+  const s = game.state;
+  const next = nextWorldStep(s);
+  if (!next) return null;
+  const dev = s.legacy.worlds[next.key];
+  return (
+    <div className="row wrap text-sm" style={{ gap: 6 }}>
+      <span className="muted">Next to move forward:</span>
+      <strong>{worldName(next.key)}</strong>
+      <span className={next.kind === 'short' ? 'faint text-xs' : 'text-xs'}>{next.text}</span>
+      {next.kind === 'tend' && (
+        <button className="small primary" onClick={() => game.tendWorld(next.key)}>
+          Tend it
+        </button>
+      )}
+      {next.kind === 'offer' && dev && (
+        <button className="small primary" onClick={() => game.offerToWorld(next.key, dev.region)}>
+          Make the offering
+        </button>
+      )}
+    </div>
   );
 }

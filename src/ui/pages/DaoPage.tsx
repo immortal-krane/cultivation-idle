@@ -190,6 +190,7 @@ function DaoCard({ id }: { id: DaoId }) {
         <strong>
           <GameIcon src={daoArt(dao.id)} fallback={dao.icon} size={22} /> {dao.name}
         </strong>
+        {active && <span className="tag state-tag">Contemplating</span>}
         <span className="tag">
           {d.level} / {MAX_DAO_LEVEL}
         </span>

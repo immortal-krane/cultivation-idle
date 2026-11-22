@@ -263,6 +263,7 @@ function BeastCard({ uid }: { uid: number }) {
           <FavStar fav={`beast:${uid}`} name={species.name} />
           {species.icon} {species.name}
         </strong>
+        {isCompanion && <span className="tag state-tag">At your side</span>}
         <span className="tag">{growthStage(level)}</span>
       </div>
       <div className="faint text-xs">{species.description}</div>
@@ -306,6 +307,7 @@ function BeastCard({ uid }: { uid: number }) {
           Bind into its kin
         </ConfirmButton>
       )}
+      {!isCompanion && bindTarget(s, uid) && <span className="faint text-xs detail-simple-only">Binding gives this beast up for good to make its kin stronger.</span>}
       {!isCompanion && bindTarget(s, uid) && bindBlocker(s, uid) && <span className="faint text-xs">{bindBlocker(s, uid)}</span>}
       <ConfirmButton
         className="small danger"

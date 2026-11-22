@@ -55,6 +55,8 @@ export interface DeviceSettings {
   chronicleFolded: boolean;
   /** Page paintings drawn as a shorter band, for more of the page on the first screen. */
   compactHeader: boolean;
+  /** Tighter spacing on every page, for players who know their way (roadmap stage 52). */
+  compactView: boolean;
   /** Open straight into the last cultivator instead of the main menu (roadmap stage 37). */
   skipMenu: boolean;
   /** A green tick on items already in the codex, where things are bought or bid for (a player's ask, 2026-11-18). */
@@ -166,6 +168,7 @@ const DEFAULTS: DeviceSettings = {
   sounds: {},
   chronicleFolded: false,
   compactHeader: false,
+  compactView: false,
   skipMenu: false,
   codexTick: false,
   navOrder: [],

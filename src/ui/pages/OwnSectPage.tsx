@@ -750,6 +750,7 @@ function Disciples() {
   return (
     <div className="grid">
       {gate}
+      <SendSeveral />
       {list.map((d) => {
         const grade = ROOT_GRADES[d.grade];
         const newcomer = isNewcomer(s, d);
@@ -1137,5 +1138,65 @@ function Veins() {
         })}
       </div>
     </div>
+  );
+}
+
+/**
+ * Send several disciples at home on the same errand (roadmap stage 52): tick who goes, choose the
+ * errand, and see who went and who could not, and why. One at a time stays on each card.
+ */
+function SendSeveral() {
+  const game = useGame();
+  const s = game.state;
+  const home = s.ownSect.disciples.filter((d) => !d.away);
+  const [ticked, setTicked] = useState<number[]>([]);
+  const [pick, setPick] = useState(0);
+  const [said, setSaid] = useState<string | null>(null);
+  if (home.length < 2) return null;
+  const live = ticked.filter((uid) => home.some((d) => d.uid === uid));
+  const choices = live.length ? errandChoices(s, live[0]) : [];
+  const c = choices[Math.min(pick, choices.length - 1)];
+  return (
+    <details className="card" style={{ gridColumn: '1 / -1' }}>
+      <summary className="text-sm">Send several on one errand</summary>
+      <div className="col stack-1" style={{ marginTop: 6 }}>
+        <div className="row wrap" style={{ gap: 8 }}>
+          {home.map((d) => (
+            <label key={d.uid} className="row text-sm" style={{ gap: 4 }}>
+              <input type="checkbox" checked={live.includes(d.uid)} onChange={() => setTicked(live.includes(d.uid) ? live.filter((x) => x !== d.uid) : [...live, d.uid])} />
+              {d.name}
+              {d.duty ? <span className="faint text-xs"> ({DUTIES.find((x) => x.id === d.duty)?.name ?? d.duty})</span> : null}
+            </label>
+          ))}
+        </div>
+        {live.length > 0 && c && (
+          <div className="row wrap" style={{ gap: 6 }}>
+            <select aria-label="Errand for all of them" value={Math.min(pick, choices.length - 1)} onChange={(e) => setPick(Number(e.target.value))}>
+              {choices.map((x, k) => (
+                <option key={`${x.kind}:${x.regionId}`} value={k}>
+                  {x.label}
+                </option>
+              ))}
+            </select>
+            <button
+              className="small primary"
+              onClick={() => {
+                const r = game.sendSeveralOnErrand(live, c.kind as ErrandKind, c.regionId);
+                setSaid(`${r.sent} sent${r.refused.length ? `; ${r.refused.join(', ')} could not go on it` : ''}.`);
+                setTicked([]);
+              }}
+            >
+              Send {live.length} ({ERRANDS[c.kind as ErrandKind].days} days)
+            </button>
+          </div>
+        )}
+        <span className="faint text-xs">Their duties at home pause while they are away, as for one.</span>
+        {said && (
+          <span className="faint text-xs" role="status">
+            {said}
+          </span>
+        )}
+      </div>
+    </details>
   );
 }

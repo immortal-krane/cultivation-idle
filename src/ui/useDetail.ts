@@ -21,7 +21,12 @@ export function useDetail(): DetailLevel {
  * every dialog live outside `.app`, and those are some of the densest screens in the game.
  */
 export function useDetailAttribute(): void {
-  const { detail: level, reducedMotion, theme, accent, textSize, compactHeader } = useSettings();
+  const { detail: level, reducedMotion, theme, accent, textSize, compactHeader, compactView } = useSettings();
+  // Tighter spacing everywhere (index.css, data-view), for a player who knows the pages.
+  useEffect(() => {
+    if (compactView) document.documentElement.dataset.view = 'compact';
+    else delete document.documentElement.dataset.view;
+  }, [compactView]);
   // A shorter band at the top of each page (layout.css, data-header).
   useEffect(() => {
     if (compactHeader) document.documentElement.dataset.header = 'compact';

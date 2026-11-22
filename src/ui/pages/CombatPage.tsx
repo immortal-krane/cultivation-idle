@@ -1280,6 +1280,10 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
   const s = game.state;
   const d = DUNGEON_BY_ID[dungeonId];
   const [runs, setRuns] = useState<number>(0);
+  // Stops besides the count (roadmap stage 52): a drop held, or the healing down to a reserve.
+  const [untilItem, setUntilItem] = useState('');
+  const [untilQty, setUntilQty] = useState(10);
+  const [keepHeal, setKeepHeal] = useState(0);
   const paused = s.dungeonRecords[dungeonId]?.paused;
   const action = s.action?.type === 'dungeon' ? s.action : null;
   if (running && action) {
@@ -1289,6 +1293,8 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
         <span className="faint text-xs">
           Floor {action.index + 1} of {d.monsters.length}
           {left === undefined ? ' · runs again while you can pay' : left === 0 ? ' · stops when this run ends' : ` · ${left} more ${left === 1 ? 'run' : 'runs'} after this`}
+          {action.until ? ` · or once you hold ${action.until.qty.toLocaleString()} ${ITEMS[action.until.itemId]?.name ?? ''}` : ''}
+          {action.keepHeal !== undefined ? ` · or at your last ${action.keepHeal.toLocaleString()} healing` : ''}
         </span>
         <div className="row wrap" style={{ gap: 6 }}>
           {left !== 0 && (
@@ -1330,9 +1336,42 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
           </option>
         ))}
       </select>
-      <button className="primary" style={{ flex: 1 }} disabled={s.spiritStones < d.entryStones} onClick={() => game.startDungeon(dungeonId, runs || undefined)}>
+      <button
+        className="primary"
+        style={{ flex: 1 }}
+        disabled={s.spiritStones < d.entryStones}
+        onClick={() =>
+          game.startDungeon(dungeonId, runs || undefined, {
+            ...(untilItem ? { until: { itemId: untilItem, qty: untilQty } } : {}),
+            ...(keepHeal > 0 ? { keepHeal } : {}),
+          })
+        }
+      >
         Enter dungeon
       </button>
+      <details className="text-sm" style={{ flexBasis: '100%' }}>
+        <summary className="muted">Stop early when…</summary>
+        <div className="col stack-1" style={{ marginTop: 4 }}>
+          <label className="row wrap" style={{ gap: 4 }}>
+            <span className="muted">I hold</span>
+            <input type="number" min={1} aria-label="How many of the drop to hold" value={untilQty} disabled={!untilItem} onChange={(e) => setUntilQty(Math.max(1, Number(e.target.value) || 1))} style={{ width: '5em' }} />
+            <select aria-label="Drop to stop at" value={untilItem} onChange={(e) => setUntilItem(e.target.value)}>
+              <option value="">(no drop)</option>
+              {[...new Set([...d.chest.loot.map((l) => l.itemId), ...(MONSTERS[d.monsters[d.monsters.length - 1]]?.loot ?? []).map((l) => l.itemId)])].map((id) => (
+                <option key={id} value={id}>
+                  {ITEMS[id]?.name ?? id}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="row wrap" style={{ gap: 4 }}>
+            <span className="muted">my healing is down to</span>
+            <input type="number" min={0} aria-label="Stop at this many healing items" value={keepHeal} onChange={(e) => setKeepHeal(Math.max(0, Number(e.target.value) || 0))} style={{ width: '5em' }} />
+            <span className="faint text-xs">{s.autoHeal.itemId ? ITEMS[s.autoHeal.itemId]?.name : 'no healing item chosen'} (0: never)</span>
+          </label>
+          <span className="faint text-xs">Checked as each run ends. A defeat always ends the runs.</span>
+        </div>
+      </details>
     </div>
   );
 }

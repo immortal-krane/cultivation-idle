@@ -600,3 +600,26 @@ button, input, select, textarea {
 
 /* A road's three answers (ui/RoadLine.tsx): one quiet band under the page header. */
 .road-line { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; }
+
+/* A card's state in words beside its coloured border (roadmap stage 52): never colour alone. */
+.state-tag { border-color: currentColor; font-weight: 600; }
+
+/* Compact view (Settings, roadmap stage 52): the same pages with less space between things. Only
+   spacing changes, never text size or what is shown, so nothing becomes harder to read or reach. */
+:root[data-view='compact'] {
+  --space-1: 2px;
+  --space-2: 5px;
+  --space-3: 8px;
+  --space-4: 10px;
+}
+:root[data-view='compact'] .panel { padding: 10px 12px; }
+:root[data-view='compact'] .card { padding: 8px 10px; }
+:root[data-view='compact'] .mb-3 { margin-bottom: 8px; }
+:root[data-view='compact'] .mb-4 { margin-bottom: 10px; }
+
+/* A short line beside a weighty choice, for a new player (roadmap stage 52): shown at Simple detail
+   only, where the longer explanations are folded away. */
+:root[data-detail='standard'] .detail-simple-only,
+:root[data-detail='full'] .detail-simple-only {
+  display: none !important;
+}

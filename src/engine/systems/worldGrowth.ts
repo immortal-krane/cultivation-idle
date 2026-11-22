@@ -602,3 +602,34 @@ export function releaseTide(g: GameContext, key: string): boolean {
 export function grownWorlds(s: GameState): number {
   return Object.values(s.legacy.worlds ?? {}).filter((d) => d.stage > 0).length;
 }
+
+/**
+ * The one world you can move forward now (roadmap stage 52): one whose offering is made and is not
+ * being tended (tend it), else one whose offering you can make (make it), else the nearest one still
+ * short, and of what. Null when no world you have worked on can grow.
+ */
+export function nextWorldStep(s: GameState): { key: string; kind: 'tend' | 'offer' | 'short'; text: string } | null {
+  let tend: { key: string; share: number } | null = null;
+  let offer: string | null = null;
+  let short: { key: string; text: string } | null = null;
+  for (const [key, dev] of Object.entries(s.legacy.worlds ?? {})) {
+    if (stepBlocker(s, key)) continue;
+    const tending = s.action?.type === 'tendWorld' && s.action.world === key;
+    if (dev.paid) {
+      if (tending) continue;
+      const { done, need } = stepProgress(s, key);
+      if (!tend || done / need > tend.share) tend = { key, share: done / need };
+      continue;
+    }
+    const o = offeringFor(s, key, dev.region);
+    if (!o) continue;
+    if (itemCount(s, o.itemId) >= o.qty && s.spiritStones >= o.stones) offer ??= `${key}|you hold its offering (${o.qty} ${ITEMS[o.itemId]?.name ?? o.itemId} and ${amount(o.stones)} spirit stones): make it to begin the next step`;
+    else short ??= { key, text: `its offering asks for ${o.qty} ${ITEMS[o.itemId]?.name ?? o.itemId} and ${amount(o.stones)} spirit stones` };
+  }
+  if (tend) return { key: tend.key, kind: 'tend', text: `its offering is made: tend it toward ${WORLD_STAGES[worldStage(s, tend.key) + 1]}` };
+  if (offer) {
+    const [key, text] = offer.split('|');
+    return { key, kind: 'offer', text };
+  }
+  return short ? { key: short.key, kind: 'short', text: short.text } : null;
+}

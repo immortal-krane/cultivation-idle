@@ -214,6 +214,8 @@ import {
   runTournament,
   tickSect,
   type TournamentReport,
+  awaitingAcceptance as missionAwaitsAcceptance,
+  missionProgress as missionDone,
 } from './systems/sect';
 import { announceRealms, checkRealmClosing, chooseFloor, enterSecretRealm, enterWithSeal, realmFightBlocker } from './systems/secretRealm';
 import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sectWar';
@@ -1283,12 +1285,12 @@ export class Game implements GameContext {
   }
 
   /** Enter a dungeon, for `runs` runs or (unset) for as long as you can pay. */
-  startDungeon(dungeonId: string, runs?: number): void {
+  startDungeon(dungeonId: string, runs?: number, stops: { until?: { itemId: string; qty: number }; keepHeal?: number } = {}): void {
     if (this.inSecretRealm()) return;
     const previous = { action: this.state.action, combat: this.state.combat };
     const left = pauseDungeon(this.state);
     this.stopCombat();
-    if (!startDungeon(this, dungeonId, runs)) {
+    if (!startDungeon(this, dungeonId, runs, stops)) {
       Object.assign(this.state, previous);
       // Still in the run it was going to leave: no place to keep.
       if (left && this.state.dungeonRecords[left]) this.state.dungeonRecords[left].paused = null;
@@ -1479,6 +1481,35 @@ export class Game implements GameContext {
     claimMission(this, uid);
     this.commit();
     this.save();
+  }
+
+  /**
+   * Claim every finished mission that only pays (roadmap stage 52), one receipt. Deliveries, which hand
+   * over items, stay yours to hand in one by one. Returns how many were claimed.
+   */
+  claimFinishedMissions(): number {
+    const ready = this.state.sect.missions.filter((m) => m.type !== 'deliver' && !missionAwaitsAcceptance(m) && missionDone(this.state, m).done);
+    let n = 0;
+    for (const m of ready) if (claimMission(this, m.uid)) n++;
+    if (n) {
+      this.commit();
+      this.save();
+    }
+    return n;
+  }
+
+  /** Send several disciples on the same errand. Returns who went, and who could not and why. */
+  sendSeveralOnErrand(uids: number[], kind: ErrandKind, regionId: string): { sent: number; refused: string[] } {
+    let sent = 0;
+    const refused: string[] = [];
+    for (const uid of uids) {
+      const d = this.state.ownSect.disciples.find((x) => x.uid === uid);
+      if (sendOnErrand(this, uid, kind, regionId)) sent++;
+      else if (d) refused.push(d.name);
+    }
+    if (sent) this.save();
+    this.commit();
+    return { sent, refused };
   }
 
   abandonMission(uid: number): void {

@@ -146,6 +146,7 @@ export function TechniquesPage() {
             <div key={m.id} className={`card ${active ? 'active' : ''} ${learned ? '' : 'locked'}`}>
               <div className="spread">
                 <strong>{learned ? m.name : '???'}</strong>
+                {active && <span className="tag state-tag">In use</span>}
                 <GradeTag grade={m.grade} />
               </div>
               {learned && (

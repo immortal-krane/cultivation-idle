@@ -845,6 +845,10 @@ export type ActionState =
       index: number;
       /** Runs still to go after this one (roadmap stage 40); unset repeats while you can pay. */
       runs?: number;
+      /** Stop once you hold this many of a drop (roadmap stage 52). */
+      until?: { itemId: string; qty: number };
+      /** Stop at the end of a run once your healing items are down to this many (roadmap stage 52). */
+      keepHeal?: number;
     }
   | { type: 'invasion'; index: number };
 

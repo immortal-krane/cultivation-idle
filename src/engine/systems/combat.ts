@@ -42,7 +42,7 @@ import { weaponMatches } from './weaponStyle';
 import { masteredElements, rootCount } from './character';
 import { feedDaos } from './dao';
 import { invasionHeld } from './invasion';
-import { addItem, itemCount, removeItem, useItem } from './inventory';
+import { addItem, haveForCost, itemCount, removeItem, useItem } from './inventory';
 import { ammoHeld, spendAmmo } from './ammo';
 import { paintCreature, paintedAllies, tickPaintings } from './paintings';
 import { readWords, tickWords, WORD_BLUNT, WORD_GUARD, wordsOn, writeWord } from './calligraphy';
@@ -896,7 +896,7 @@ export function rollLoot(g: GameContext, loot: LootEntry[], source: string): voi
  * runs you want"), each paid as it begins. Unset, it repeats while you can pay, as it always did.
  * A fresh run lets go of one left part-way there.
  */
-export function startDungeon(g: GameContext, dungeonId: string, runs?: number): boolean {
+export function startDungeon(g: GameContext, dungeonId: string, runs?: number, stops: { until?: { itemId: string; qty: number }; keepHeal?: number } = {}): boolean {
   const s = g.state;
   const d = DUNGEON_BY_ID[dungeonId];
   if (!d) return false;
@@ -925,6 +925,9 @@ export function startDungeon(g: GameContext, dungeonId: string, runs?: number): 
   if (d.key) removeItem(s, d.key, 1);
   const total = runs === undefined ? undefined : Math.max(1, Math.floor(runs));
   s.action = total === undefined ? { type: 'dungeon', dungeonId, index: 0 } : { type: 'dungeon', dungeonId, index: 0, runs: total - 1 };
+  // When to stop besides the count (roadmap stage 52): a drop held, or the healing down to a reserve.
+  if (stops.until && stops.until.qty >= 1) s.action.until = { itemId: stops.until.itemId, qty: Math.floor(stops.until.qty) };
+  if (stops.keepHeal !== undefined && stops.keepHeal >= 1) s.action.keepHeal = Math.floor(stops.keepHeal);
   s.combat = newCombatState(d.monsters[0]);
   const rec = s.dungeonRecords[dungeonId];
   if (rec) rec.paused = null;
@@ -1022,7 +1025,17 @@ export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef)
   g.log(`${d.name} cleared in ${Math.round(c.dungeonElapsed)}s. The chest holds ${amount(stones)} spirit stones.`, 'success');
 
   const left = s.action?.type === 'dungeon' ? s.action.runs : undefined;
-  if (left === 0) {
+  const run = s.action?.type === 'dungeon' ? s.action : null;
+  const heal = s.autoHeal.itemId;
+  if (run?.until && haveForCost(s, run.until.itemId) >= run.until.qty) {
+    g.log(`You leave the ${d.name}: you hold ${amount(run.until.qty)} ${ITEMS[run.until.itemId]?.name ?? ''}, as you set.`, 'info');
+    s.action = { type: 'meditate' };
+    s.combat = null;
+  } else if (run?.keepHeal !== undefined && heal && itemCount(s, heal) <= run.keepHeal) {
+    g.log(`You leave the ${d.name}: your ${ITEMS[heal]?.name ?? 'healing'} is down to the ${amount(run.keepHeal)} you keep.`, 'info');
+    s.action = { type: 'meditate' };
+    s.combat = null;
+  } else if (left === 0) {
     // The runs asked for are done: out, with no new entry paid.
     g.log(`You leave the ${d.name}: the runs you set are done.`, 'info');
     s.action = { type: 'meditate' };
