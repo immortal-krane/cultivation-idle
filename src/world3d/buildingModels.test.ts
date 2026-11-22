@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildingModelName, coloursFor, fitBuilding, glowingPaint, isGilt, keepsGilt, paintedIn, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, ZONE } from './buildingModels';
+import { buildingModelName, coloursFor, fitBuilding, glowingPaint, isGilt, keepsGilt, NO_PART, paintedIn, paintParts, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, ZONE } from './buildingModels';
 import { piece, SECT_STYLE, TOWN_STYLE, type Style } from './site';
 
 /** Buildings made as 3D models (buildingModels.ts): which, where, and in whose colours. */
@@ -190,6 +190,43 @@ describe('where on a model its paint lies', () => {
     const zones = paintZones(position, uv, [0, 1, 2, 3, 4, 5], 4, 2);
     expect(zones[0]).toBe(ZONE.low);
     expect(zones[3]).toBe(ZONE.high);
+  });
+});
+
+describe('which part of a building its paint is', () => {
+  const dark = [0x2a, 0x32, 0x3a, 255];
+  const bright = [0xc8, 0xc8, 0xc0, 255];
+  // A 4x4 picture, all dark roof tile but one lit edge.
+  const picture = () => {
+    const p = new Uint8ClampedArray(64);
+    for (let i = 0; i < 16; i++) p.set(dark, 4 * i);
+    p.set(bright, 4);
+    return p;
+  };
+  // A triangle on the ground (for the model's height), painted in the far corner.
+  const ground = { position: [0, 0, 0, 1, 0, 0, 0, 0.1, 0], uv: [1, 1, 1, 0.95, 0.95, 1] };
+
+  it('takes a sloping triangle of dark tiles for roof, lit edge and all', () => {
+    // Facing up, painted in the picture's near corner.
+    const position = [...ground.position, 0, 1, 0, 1, 1, 0, 0, 1.2, -1];
+    const uv = [...ground.uv, 0, 0, 0.75, 0, 0, 0.75];
+    const parts = paintParts(position, uv, [0, 1, 2, 3, 4, 5], picture(), 4, 4, PAINTED_IN);
+    expect(parts[0]).toBe(0);
+    expect(parts[1]).toBe(0);
+    // A pixel no triangle is painted with.
+    expect(parts[10]).toBe(NO_PART);
+    // Repainted by that, the lit edge takes the roof's colour, not the wall's.
+    const p = picture();
+    recolour(p, PAINTED_IN, SECT_STYLE.hundredPills, p, undefined, true, [], parts);
+    expect(p[5]).toBeGreaterThan(p[4] + 10);
+  });
+
+  it('never takes an upright triangle for roof, however dark', () => {
+    const position = [...ground.position, 0, 1, 0, 1, 1, 0, 0, 1.2, 0];
+    const uv = [...ground.uv, 0, 0, 0.75, 0, 0, 0.75];
+    const parts = paintParts(position, uv, [0, 1, 2, 3, 4, 5], picture(), 4, 4, PAINTED_IN);
+    expect(parts[0]).not.toBe(0);
+    expect(parts[0]).not.toBe(NO_PART);
   });
 });
 

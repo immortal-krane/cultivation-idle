@@ -3,10 +3,11 @@ import { glowing } from './glow';
 import * as THREE from 'three';
 import { loadGltf } from './gltf';
 import type { Plaque } from './architecture';
-import { afloat, changesColour, eavesOf, fitBuilding, GLOW_OF, GLOWING_PAINT_OF, glowingPaint, groupKey, keepsGilt, keptColours, paintedIn, paintZones, plinthOf, recolour, SIGN_AT, signOn, turnOf, type Box } from './buildingModels';
+import { afloat, changesColour, eavesOf, fitBuilding, GLOW_OF, GLOWING_PAINT_OF, glowingPaint, groupKey, keepsGilt, keptColours, paintedIn, paintParts, paintZones, plinthOf, recolour, SIGN_AT, signOn, turnOf, type Box } from './buildingModels';
 import { hullMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
 import { outlinedTriangles } from './playerModel';
+import { unpacked } from './unpacked';
 import type { Piece, Style } from './site';
 
 /**
@@ -38,6 +39,8 @@ interface Model {
   box: Box;
   /** Where on the model each pixel of its paint lies (paintZones), worked out when first needed. */
   zones: Uint8Array | null | undefined;
+  /** Which part each pixel of its paint is (paintParts), worked out when first repainted. */
+  parts: Int8Array | null | undefined;
   /** The light its paint gives (glowingPaint), worked out when first needed. */
   light: THREE.Texture | null | undefined;
 }
@@ -56,17 +59,27 @@ function loadModel(url: string, name: string): Promise<Model> {
       });
       if (!found) throw new Error(`${url} has no mesh`);
       const mesh = found as THREE.Mesh;
-      const geometry = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld).rotateY(turnOf(name));
+      const geometry = unpacked(mesh.geometry).applyMatrix4(mesh.matrixWorld).rotateY(turnOf(name));
       geometry.computeBoundingBox();
       const b = geometry.boundingBox!;
       const shell = geometry.clone();
       if (geometry.index) shell.setIndex(outlinedTriangles(geometry.attributes.position.array, geometry.index.array));
       const map = (mesh.material as THREE.MeshStandardMaterial).map ?? null;
-      return { name, geometry, shell, map, zones: undefined, light: undefined, box: { min: [b.min.x, b.min.y, b.min.z], max: [b.max.x, b.max.y, b.max.z] } };
+      return { name, geometry, shell, map, zones: undefined, parts: undefined, light: undefined, box: { min: [b.min.x, b.min.y, b.min.z], max: [b.max.x, b.max.y, b.max.z] } };
     });
     loading.set(url, hit);
   }
   return hit;
+}
+
+/** Which part each pixel of the model's paint is, a triangle at a time (paintParts), from its paint as made. */
+function partsOf(model: Model, pixels: Uint8ClampedArray, width: number, height: number): Int8Array | null {
+  if (model.parts === undefined) {
+    const { geometry, name } = model;
+    const uv = geometry.attributes.uv;
+    model.parts = uv && geometry.index ? paintParts(geometry.attributes.position.array, uv.array, geometry.index.array, pixels, width, height, paintedIn(name), plinthOf(name), keepsGilt(name)) : null;
+  }
+  return model.parts;
 }
 
 function zonesOf(model: Model): Uint8Array | null {
@@ -127,7 +140,8 @@ function paintFor(model: Model, style: Style): THREE.Texture | null {
   const guide = g.getImageData(0, 0, canvas.width, canvas.height);
   g.drawImage(image, 0, 0);
   const data = g.getImageData(0, 0, canvas.width, canvas.height);
-  if (!recolour(data.data, paintedIn(name), style, guide.data, zonesOf(model) ?? undefined, keepsGilt(name), keptColours(name))) return map;
+  const parts = partsOf(model, data.data, canvas.width, canvas.height) ?? undefined;
+  if (!recolour(data.data, paintedIn(name), style, guide.data, zonesOf(model) ?? undefined, keepsGilt(name), keptColours(name), parts)) return map;
   g.putImageData(data, 0, 0);
   const t = new THREE.CanvasTexture(canvas);
   t.flipY = map.flipY;

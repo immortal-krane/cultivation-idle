@@ -302,7 +302,14 @@ export function paintZones(position: ArrayLike<number>, uv: ArrayLike<number>, i
 }
 
 /** Marks every pixel whose centre a triangle (in pixels) covers, edges included. */
-function fillTriangle(out: Uint8Array, w: number, h: number, value: number, ax: number, ay: number, bx: number, by: number, cx: number, cy: number) {
+function fillTriangle(out: Uint8Array | Int8Array, w: number, h: number, value: number, ax: number, ay: number, bx: number, by: number, cx: number, cy: number) {
+  eachPixel(w, h, ax, ay, bx, by, cx, cy, (i) => {
+    out[i] = value;
+  });
+}
+
+/** Calls `on` with the index of every pixel whose centre a triangle (in pixels) covers, edges included. */
+function eachPixel(w: number, h: number, ax: number, ay: number, bx: number, by: number, cx: number, cy: number, on: (i: number) => void) {
   const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(w - 1, Math.ceil(Math.max(ax, bx, cx)));
   const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(h - 1, Math.ceil(Math.max(ay, by, cy)));
   const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
@@ -314,8 +321,151 @@ function fillTriangle(out: Uint8Array, w: number, h: number, value: number, ax: 
       const w1 = ((cx - px) * (ay - py) - (cy - py) * (ax - px)) / area;
       const w2 = 1 - w0 - w1;
       // A little slack, so a seam between two triangles leaves no pixel unclaimed.
-      if (w0 >= -0.02 && w1 >= -0.02 && w2 >= -0.02) out[y * w + x] = value;
+      if (w0 >= -0.02 && w1 >= -0.02 && w2 >= -0.02) on(y * w + x);
     }
+  }
+}
+
+/** No part decided for this pixel (`paintParts`): no triangle is painted with it. */
+export const NO_PART = -1;
+const ROOF = 0;
+/** How far up a triangle may face and still be upright, not roof: the y of its unit normal. */
+const STEEP = 0.3;
+
+/** A colour as lightness and two hue axes (red against green, yellow against blue). */
+function opponent(r: number, g: number, b: number): [number, number, number] {
+  return [lum(r, g, b), r - g, (r + g) / 2 - b];
+}
+
+/** The y of a triangle's unit normal: 1 facing straight up, 0 upright. */
+function upness(position: ArrayLike<number>, a: number, b: number, c: number): number {
+  const ux = position[3 * b] - position[3 * a], uy = position[3 * b + 1] - position[3 * a + 1], uz = position[3 * b + 2] - position[3 * a + 2];
+  const vx = position[3 * c] - position[3 * a], vy = position[3 * c + 1] - position[3 * a + 1], vz = position[3 * c + 2] - position[3 * a + 2];
+  const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+  const len = Math.hypot(nx, ny, nz);
+  return len > 0 ? ny / len : 0;
+}
+
+/**
+ * Which part of the building (in PARTS' order: roof, wall, pillar, base) each pixel of a model's paint
+ * belongs to, decided a triangle at a time rather than a pixel at a time. Judged alone, a tile's lit
+ * edge looked like wall and a shadowed one like roof, and a repainted roof came out blotched in two
+ * colours; a triangle's paint taken together is plainly roof. Each triangle takes the part nearest its
+ * average colour that its height allows (ZONE, `plinth` as paintZones), then follows its neighbours
+ * where most of them agree on another, so a stray bright triangle in a roof stays roof. Gilding is left
+ * out of the average (recolour keeps it as painted). A pixel no triangle uses is NO_PART.
+ */
+export function paintParts(position: ArrayLike<number>, uv: ArrayLike<number>, index: ArrayLike<number>, pixels: ArrayLike<number>, width: number, height: number, from: Style, plinth = PLINTH, gilt = true): Int8Array {
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (let i = 1; i < position.length; i += 3) {
+    lo = Math.min(lo, position[i]);
+    hi = Math.max(hi, position[i]);
+  }
+  const cut = lo + (hi - lo) * plinth;
+  // Told apart by hue more than by lightness: a model's paint is lighter or darker than the colours it
+  // is said to be painted in, and by lightness alone dark stone came out red pillar and dark wood roof.
+  const src = PARTS.map((k) => opponent(...rgb(from[k])));
+  const triangles = index.length / 3;
+  const part = new Int8Array(triangles);
+  const near = (r: number, g: number, b: number, zone: number, steep: boolean) => {
+    const [l, x, y] = opponent(r, g, b);
+    let best = 0;
+    let bestD = Infinity;
+    for (let k = 0; k < src.length; k++) {
+      if (!ALLOWED[zone][k]) continue;
+      // A wall, a door or a window is upright; a roof slopes. Its upright edges follow their neighbours.
+      if (steep && k === ROOF) continue;
+      const [sl, sx, sy] = src[k];
+      const d = (l - sl) ** 2 + 3 * ((x - sx) ** 2 + (y - sy) ** 2);
+      if (d < bestD) {
+        bestD = d;
+        best = k;
+      }
+    }
+    return best;
+  };
+  const zoneOf = new Uint8Array(triangles);
+  for (let t = 0; t < triangles; t++) {
+    const a = index[3 * t], b = index[3 * t + 1], c = index[3 * t + 2];
+    const zone = (position[3 * a + 1] + position[3 * b + 1] + position[3 * c + 1]) / 3 < cut ? ZONE.low : ZONE.high;
+    zoneOf[t] = zone;
+    const steep = Math.abs(upness(position, a, b, c)) < STEEP;
+    let r = 0, g = 0, bl = 0, n = 0;
+    eachPixel(width, height, uv[2 * a] * width, uv[2 * a + 1] * height, uv[2 * b] * width, uv[2 * b + 1] * height, uv[2 * c] * width, uv[2 * c + 1] * height, (i) => {
+      const p = 4 * i;
+      if (gilt && isGilt(pixels[p], pixels[p + 1], pixels[p + 2])) return;
+      r += pixels[p];
+      g += pixels[p + 1];
+      bl += pixels[p + 2];
+      n++;
+    });
+    if (n === 0) {
+      // Too small to cover a pixel's centre: its paint is the pixel at its middle.
+      const x = Math.min(width - 1, Math.max(0, Math.floor(((uv[2 * a] + uv[2 * b] + uv[2 * c]) / 3) * width)));
+      const y = Math.min(height - 1, Math.max(0, Math.floor(((uv[2 * a + 1] + uv[2 * b + 1] + uv[2 * c + 1]) / 3) * height)));
+      const p = 4 * (y * width + x);
+      r = pixels[p];
+      g = pixels[p + 1];
+      bl = pixels[p + 2];
+      n = 1;
+    }
+    part[t] = near(r / n, g / n, bl / n, zone, steep);
+  }
+  smoothParts(part, zoneOf, position, index);
+  const out = new Int8Array(width * height).fill(NO_PART);
+  for (let t = 0; t < triangles; t++) {
+    const a = index[3 * t], b = index[3 * t + 1], c = index[3 * t + 2];
+    fillTriangle(out, width, height, part[t], uv[2 * a] * width, uv[2 * a + 1] * height, uv[2 * b] * width, uv[2 * b + 1] * height, uv[2 * c] * width, uv[2 * c + 1] * height);
+  }
+  return out;
+}
+
+/**
+ * A triangle whose neighbours (sharing an edge in space, however the paint is cut) mostly agree on
+ * another part takes theirs, if its height allows it. Twice over, so a pair of strays goes too.
+ */
+function smoothParts(part: Int8Array, zoneOf: Uint8Array, position: ArrayLike<number>, index: ArrayLike<number>) {
+  // Corners at the same place are one corner, though a seam in the paint gives them two indices.
+  const corner = new Map<string, number>();
+  const id = (v: number) => {
+    const key = `${Math.round(position[3 * v] * 1e4)},${Math.round(position[3 * v + 1] * 1e4)},${Math.round(position[3 * v + 2] * 1e4)}`;
+    let hit = corner.get(key);
+    if (hit === undefined) {
+      hit = corner.size;
+      corner.set(key, hit);
+    }
+    return hit;
+  };
+  const triangles = part.length;
+  const ids = new Int32Array(index.length);
+  for (let i = 0; i < index.length; i++) ids[i] = id(index[i]);
+  const edges = new Map<number, number[]>();
+  const edgeKey = (p: number, q: number) => (p < q ? p * 4_194_304 + q : q * 4_194_304 + p);
+  for (let t = 0; t < triangles; t++) {
+    for (let e = 0; e < 3; e++) {
+      const k = edgeKey(ids[3 * t + e], ids[3 * t + ((e + 1) % 3)]);
+      const list = edges.get(k);
+      if (list) list.push(t);
+      else edges.set(k, [t]);
+    }
+  }
+  const neighbours: number[][] = Array.from({ length: triangles }, () => []);
+  for (const list of edges.values()) {
+    for (const t of list) for (const u of list) if (t !== u) neighbours[t].push(u);
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    const next = Int8Array.from(part);
+    for (let t = 0; t < triangles; t++) {
+      const ns = neighbours[t];
+      if (ns.length < 2) continue;
+      const votes = [0, 0, 0, 0];
+      for (const u of ns) votes[part[u]]++;
+      let best = part[t];
+      for (let k = 0; k < votes.length; k++) if (votes[k] > votes[best]) best = k;
+      if (best !== part[t] && votes[best] * 2 > ns.length && ALLOWED[zoneOf[t]][best]) next[t] = best;
+    }
+    part.set(next);
   }
 }
 
@@ -353,8 +503,12 @@ export function isGilt(r: number, g: number, b: number): boolean {
  * `zones`, one per pixel, says where on the model the pixel is painted (`ZONE`): low down, on the
  * plinth and the steps, it can only be stone or wood; above, never stone. Stone in shadow is as
  * dark as a roof, and colour alone took whole balustrades for roof.
+ *
+ * `parts`, one per pixel (paintParts), says outright which part a pixel belongs to where a triangle
+ * decided it; colour then only says whether it is gilding or a kept colour. Where it is NO_PART the
+ * pixel is judged by colour as above.
  */
-export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guide: Uint8ClampedArray = pixels, zones?: Uint8Array, gilt = true, keep: string[] = []): boolean {
+export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guide: Uint8ClampedArray = pixels, zones?: Uint8Array, gilt = true, keep: string[] = [], parts?: Int8Array): boolean {
   if (!changesColour(from, to)) return false;
   const kept = keep.map(rgb);
   const src = PARTS.map((k) => rgb(from[k]));
@@ -366,6 +520,7 @@ export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guid
     if (gilt && isGilt(pixels[i], pixels[i + 1], pixels[i + 2])) continue;
     const r = guide[i], g = guide[i + 1], b = guide[i + 2];
     const zone = zones ? zones[i >> 2] : ZONE.anywhere;
+    const decided = parts ? parts[i >> 2] : NO_PART;
     let best = 0;
     let bestD = Infinity;
     let keeps = false;
@@ -377,7 +532,7 @@ export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guid
       }
     }
     for (let k = 0; k < src.length; k++) {
-      if (!ALLOWED[zone][k]) continue;
+      if (decided !== NO_PART ? k !== decided : !ALLOWED[zone][k]) continue;
       const [sr, sg, sb] = src[k];
       // Weighted the way the eye weighs them, so a grey roof and a grey plinth are told apart by
       // how light they are.
