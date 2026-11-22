@@ -25,6 +25,7 @@ import {
   timeToNext,
   stageStrain,
 } from '../../engine/systems/circulation';
+import { secondsToNextStage } from '../../engine/systems/goals';
 import {
   breakthroughChance,
   breakthroughPills,
@@ -480,8 +481,12 @@ function TimeToNext() {
   const s = game.state;
   if (s.action?.type !== 'meditate') return null;
   const next = timeToNext(game);
-  if (!next || next.sec < 1) return null;
-  const when = duration(next.sec);
+  if (!next) return null;
+  // The same reckoning as the goal at the top of the page (goals.ts), lap by lap, so the two never
+  // say different times (Bubacz). Settling a new realm is only stability, which both count alike.
+  const sec = next.what === 'settled' ? next.sec : (secondsToNextStage(game) ?? next.sec);
+  if (sec < 1) return null;
+  const when = duration(sec);
   // Not a live region, for the same reason as RealmNotice: the time ticks down every second.
   return (
     <span className="text-sm jade">

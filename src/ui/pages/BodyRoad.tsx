@@ -14,6 +14,7 @@ import {
   BODY_STAGES,
   bodyRealmDef,
   GOOD_WINDOW_SEC,
+  MARROW_TEMPERING,
   MIGHT_REALM,
   PERFECT_WINDOW_SEC,
   STANCE_BY_ID,
@@ -61,7 +62,7 @@ import {
   trialStones,
 } from '../../engine/systems/bodyRoad';
 import { haveForCost } from '../../engine/systems/inventory';
-import { canTemper, progressPerSession, TEMPER_RESUME_HP_PCT } from '../../engine/systems/physique';
+import { canTemper, progressPerSession, TEMPER_RESUME_HP_PCT, temperingPace } from '../../engine/systems/physique';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { skillLevel } from '../../engine/systems/skills';
 import { useGo } from '../go';
@@ -365,6 +366,25 @@ function NextBath() {
   );
 }
 
+/** Why the tempering goes at the pace it does: each part of a session's progress (physique.ts). */
+function Pace() {
+  const game = useGame();
+  const p = temperingPace(game);
+  const times = (v: number) => `×${v.toFixed(2).replace(/\.?0+$/, '')}`;
+  const parts = [
+    `qi realm ${times(p.realm)}`,
+    `Body path level ${times(p.path)}`,
+    `tempering bonuses +${fmtInt(p.bonusPct)}%`,
+    ...(game.state.bodyRoad.realm >= 7 ? [`Marrow Washing ${times(MARROW_TEMPERING)}`] : []),
+    ...(game.state.bodyRoad.injurySec > 0 ? [`an injury ${times(p.road / (game.state.bodyRoad.realm >= 7 ? MARROW_TEMPERING : 1))}`] : []),
+  ];
+  return (
+    <div className="text-xs faint">
+      Pace: {p.perSession.toFixed(2)} a session ({parts.join(', ')}). The Vessel, the abode's Tempering Pool, pills and gear are the tempering bonuses.
+    </div>
+  );
+}
+
 function Materials() {
   const game = useGame();
   const s = game.state;
@@ -388,6 +408,7 @@ function Materials() {
           <span className="faint"> · supplies for all of it</span>
         )}
       </div>
+      <Pace />
       {sessions > 0 && (
         <div className="text-xs">
           <span className="faint">The rest of this stage needs, at your pace: </span>

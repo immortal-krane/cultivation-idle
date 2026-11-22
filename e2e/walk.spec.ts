@@ -130,6 +130,25 @@ test.describe('walking the world', () => {
     }
   });
 
+  // A building's inside and the abode are one room scene (RoomMode.tsx). Its figure once read a sword
+  // the room never gave it, and every frame threw: the keys were heard but nobody walked, and nothing
+  // could be set down while arranging.
+  test('inside a building, the keys walk you about the room', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    const door = await page.evaluate(() => (window as unknown as { __walker: { site: { doors: { name: string; venue?: string }[] } } }).__walker.site.doors.find((d) => d.venue === 'teahouse')!.name);
+    await standAt(page, door);
+    await page.locator('.walk-stage').focus();
+    await page.keyboard.press('KeyF');
+    await expect(page.locator('.room-mode')).toBeVisible();
+    const z = () => page.evaluate(() => (window as unknown as { __room?: { walker: { mover: { z: number } } } }).__room?.walker.mover.z ?? null);
+    await expect.poll(z, { timeout: 30_000 }).not.toBeNull();
+    const start = (await z())!;
+    await page.keyboard.down('KeyW');
+    await expect.poll(async () => Math.abs((await z())! - start), { timeout: 60_000, message: 'W did not walk the figure inside' }).toBeGreaterThan(0.5);
+    await page.keyboard.up('KeyW');
+  });
+
   test('inside the market, typing in its search walks nobody anywhere', async ({ page }) => {
     await openWorld(page);
     await walk(page);

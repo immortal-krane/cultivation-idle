@@ -1,3 +1,4 @@
+import { ASSAULT_DIVERT } from '../../data/cycles';
 import { REALMS, realmStageName, realmTitle, stageRequirement } from '../../data/realms';
 import { UNLOCKS, type PageKey, type Unlock } from '../../data/unlocks';
 import type { GameContext, GameState } from '../state';
@@ -53,7 +54,9 @@ export function secondsToNextStage(g: GameContext): number | null {
   const c = s.circulation;
   const route = routeDef(c.route);
   const points = route.points.length;
-  const lapQi = qiPerLap(g) / (1 + c.resonance);
+  // A gate under assault, or else an acupoint being refined, takes its share of every lap
+  // (completeLap): left out, this said 26 minutes where the base's own timer said 38 (Bubacz).
+  const lapQi = (qiPerLap(g) / (1 + c.resonance)) * (s.gates.assault || s.gates.refining ? 1 - ASSAULT_DIVERT : 1);
   const stabilityLap = stabilityPerLap(g);
   // In the settle phase the engine halves stability (stabilityPerLap reads the phase); once the
   // realm settles, the rest is at the full rate.

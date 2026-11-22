@@ -560,12 +560,13 @@ button, input, select, textarea {
   width: 100%;
   display: grid;
   grid-template-columns: 1.2em 1fr;
-  grid-template-rows: auto auto;
   column-gap: 6px;
   text-align: left;
   padding: 6px 8px;
 }
-.galaxy-row > :first-child { grid-row: span 2; }
+/* The dot down the left; the name, the region and any progress line stacked beside it. */
+.galaxy-row > :first-child { grid-row: span 3; }
+.galaxy-row > :not(:first-child) { grid-column: 2; }
 .galaxy-row-name { min-width: 0; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .galaxy-label { transition: none; } }
 /* A world up close (stage 42, release 3): the planet, its five steps, and its own rule. */

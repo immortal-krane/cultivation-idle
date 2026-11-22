@@ -1,5 +1,135 @@
 [
   {
+    "date": "2026-11-21",
+    "title": "Your feedback, built",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "The queue",
+        "items": [
+          "Planning a batch now counts what the jobs ahead will spend and make, so two recipes sharing an ingredient both get enough.",
+          "Queue a beast or a recipe straight from its card, with a count, from any page.",
+          "Drag jobs to reorder (or use the arrows), tick several and remove them at once. A reorder that leaves a job short says so.",
+          "Pick a default for when the queue runs out: meditate, train the Soul or temper the Body."
+        ]
+      },
+      {
+        "heading": "Treasures",
+        "items": [
+          "The devour menu stays open after each feed, with a checklist to feed several at once.",
+          "Potency is now capped by treasure group (Heavenly 100, Immortal 200). You see the cap and what a feed adds before you spend anything."
+        ]
+      },
+      {
+        "heading": "Your loadout",
+        "items": [
+          "One panel shows your weapon, robe, treasures, talismans and healing pills, with their rules.",
+          "Natal slots show used and total, and what opens the next one.",
+          "Toxicity has its own tag and value.",
+          "Restaurants and teahouses show your current meal and its time left, and whether ordering replaces it."
+        ]
+      },
+      {
+        "heading": "The Three Thousand",
+        "items": [
+          "A \"Worked on\" filter and a way to jump straight back into a world."
+        ]
+      },
+      {
+        "heading": "Daos",
+        "items": [
+          "Every Dao ability says whether it is working, and why not if it isn't.",
+          "Dao of the World now also speeds world tending.",
+          "Lightning and Spear can be fused.",
+          "At Dao Ancestor, make your own arts from two mastered Daos.",
+          "A mastered, slotted Dao of Beast Taming waives the Jiao's and the Koi's hatching conditions."
+        ]
+      },
+      {
+        "heading": "Gear",
+        "items": [
+          "The material you forge with chooses the stat; your Forging level sets how high it can roll.",
+          "Boss and secret-realm materials give traits that form sets.",
+          "Merge two matching weapons into a stronger one (30% for the first tier, 20% for the second). Both are lost if it fails, and you see that before you try."
+        ]
+      },
+      {
+        "heading": "Bodies, Soul and Body speed",
+        "items": [
+          "Steadier odds at the top forged-body trials, and a choice to specialise your body or lay it down for a new one.",
+          "Pills, arrays, glyphs and forged gear can now speed Soul training and Body tempering.",
+          "Three baths can now be brewed while they still help."
+        ]
+      },
+      {
+        "heading": "The world",
+        "items": [
+          "Eras turn every three world years and change qi and gathering. The current era shows where it matters.",
+          "Elemental matchups are shown both ways. Fire burns Wood.",
+          "The Proving Grounds: an optional elite at every realm for well-prepared builds."
+        ]
+      },
+      {
+        "heading": "The walk",
+        "items": [
+          "Town buildings take their region's colours cleanly. Roofs, walls and pillars no longer come out patchy."
+        ]
+      }
+    ],
+    "next": "Ice, Karmic and Death damage, and new routes and manuals for Qi, Body and Soul."
+  },
+  {
+    "date": "2026-11-20",
+    "title": "The Foothills come alive",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "The Azure Foothills (the walk)",
+        "items": [
+          "Pines on the ridges lean one way with the wind; the sheltered ones stand straight.",
+          "White farmhouses stand on the terraces, and two terrace ponds hold koi that swim slow loops.",
+          "Irrigation channels run along the terraces, each with a humped stone footbridge to walk over.",
+          "The Sword Courtyard: a walled terrace yard up a flight of stone stairs, with covered galleries round three sides. Climb the stairs, walk the galleries.",
+          "Flowers grow on level ground, ferns and mushrooms in the trees' shade, fungus up the trunks, bushes off the paths."
+        ]
+      },
+      {
+        "heading": "A sword you carry",
+        "items": [
+          "On the sword path your jian hangs at your hip in a lacquered scabbard.",
+          "Press X to draw or sheathe it (change the key in Settings). A cut or an art draws it in the same motion.",
+          "It goes back by itself a little after a fight, and when you step inside.",
+          "Cloud-Piercing Thrust lunges with a white streak, Sword Qi Crescent throws a crescent, Flowing Water Sword makes your cuts trail water for its eight seconds, and Plum Blossom Sword strikes five points in a burst of petals."
+        ]
+      },
+      {
+        "heading": "A smoother walk",
+        "items": [
+          "The full drawing runs faster: trees and stones are drawn in patches, and the glow and outlines cost less."
+        ]
+      },
+      {
+        "heading": "Treasures",
+        "items": [
+          "A treasure's potency now grows by what each meal is worth, not by how many it eats. Feeding scraps no longer beats feeding proper treasures. Treasures you already fed keep what they have."
+        ]
+      },
+      {
+        "heading": "From the Discord",
+        "items": [
+          "Sealed vaults keep going while your keys last, a key for each run.",
+          "\"Keep up while meditating\" on pills and talismans with a timed bonus: taken again as the bonus runs out, never past your toxicity limit.",
+          "The Character page keeps what moved your karma, and why.",
+          "Pop-ups of a kind merge into one (\"Rare find ×4\"), and on phones they sit small at the top.",
+          "Perfection and Beyond Peak crafts no longer pop up every batch, and the Chronicle can hide them.",
+          "The Storage Ring says how many natal treasures you can bind, and which trials open more.",
+          "The Codex shows a beast's level 1 bonuses, titles grouped by effect can show only the strongest, and the saber Dao's ability says plainly it comes once every 8 seconds."
+        ]
+      }
+    ],
+    "next": "Blackwind Marsh in the walk."
+  },
+  {
     "date": "2026-11-20",
     "title": "The Soul Road",
     "intro": "",
@@ -932,94 +1062,5 @@
       }
     ],
     "next": "every page says what it means, starting with Codex search that reaches every result and help links that open the right part of the Guide."
-  },
-  {
-    "date": "2026-11-13",
-    "title": "A Front Door and a Home",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "A main menu",
-        "items": [
-          "The game now opens on a main menu every time, not on the sign-in form.",
-          "Continue shows who it opens: your cultivator's name, realm, when you last played and where the save is kept. Press Enter and you're in.",
-          "New to the game? Begin your journey plays on this device, no account needed. Make an account whenever you like, and your cultivator comes with you.",
-          "Main menu in the game (Settings, or the save chip at the top) puts the game down without signing you out.",
-          "Prefer to skip the menu? Turn on Open straight into the game in Settings."
-        ]
-      },
-      {
-        "heading": "One place for your saves",
-        "items": [
-          "Cultivators & saves, from the menu or Settings: save your cultivator as a file, look at an earlier copy, or bring a save in from another device.",
-          "Before anything is replaced, you see who is coming in beside who is there now: name, realm, life, play time and when it was saved.",
-          "Whatever is replaced is kept as an earlier copy first, so a wrong choice can be undone. The game now keeps five earlier copies instead of three.",
-          "Settings shows separately what is saved on this device and what is in your account."
-        ]
-      },
-      {
-        "heading": "The Overview",
-        "items": [
-          "A new page at the top of the sidebar, from Qi Refining Level 3.",
-          "It shows who you are, what you're doing, the next thing to aim for, everything waiting for you, the queue and anything in it that stopped, and what is wearing off.",
-          "Every line takes you to the page where it's done."
-        ]
-      }
-    ],
-    "next": "world events move into Combat, with one dangerous encounter at a time and a look before you enter."
-  },
-  {
-    "date": "2026-11-13",
-    "title": "Numbers You Can Trust",
-    "intro": "An outside review went over every page looking for places where what a page says and what the game does drift apart. This update puts all of them right. Nothing you have earned is taken away.",
-    "sections": [
-      {
-        "heading": "Lifespan and past lives",
-        "items": [
-          "Burning years now costs exactly the years it says, however much bonus lifespan you have. At +100% lifespan, a 25-year burn used to take 50.",
-          "The Vow of Few Years now really shortens the life it pays for. If you are already living under it, that life keeps the lifespan it had.",
-          "The wheel's turnings, your furthest realm and your best climb now count every life, not only the last fifty."
-        ]
-      },
-      {
-        "heading": "Fights and events",
-        "items": [
-          "A world boss now comes back on time, even if you never claimed the last one. A share you left unclaimed is paid out as it goes.",
-          "Stepping into a secret realm breaks off your hunt, dungeon or invasion, and no fight can start while you are inside."
-        ]
-      },
-      {
-        "heading": "Pages that tell the truth",
-        "items": [
-          "The Storage Ring compares gear by your real stats before and after: vitality, attack, attacks a second, defense and more. Natal growth, tempering and attack speed all count now.",
-          "Gu food forecasts include the Gu Dao's saving.",
-          "The cave abode shows the qi density you really cultivate with, cave heaven included, and room caps no higher than a room can go.",
-          "A Dao only shows as ready to break through at a Dao Barrier if you hold a catalyst for it, or an epiphany assures it.",
-          "Seek the Dao counts insight that a full Dao saves up for its next level.",
-          "Save now only says Saved when your device really kept the save, and Settings gives the real timings: every 15 seconds here, every 5 minutes to your account."
-        ]
-      },
-      {
-        "heading": "Seclusion",
-        "items": [
-          "A term runs its full length from the moment you seal the door, and the countdown counts the River's Bank.",
-          "Terms follow the game's calendar: A year and a day is 361 days, ten years is 3,600, and the 30-day term is now A month sealed.",
-          "The report says how much insight your Daos really took in and where it went, or warns you when they were all full.",
-          "Repeated terms that ended while you were away add up in one report. If repeat has already sealed you in again, the report says so and offers to stop after this term."
-        ]
-      },
-      {
-        "heading": "Rules that hold",
-        "items": [
-          "A perilous sect mission now has Accept and Decline. Its day only starts when you accept, and declining costs nothing.",
-          "Tempering a treasure stops below the ranks only devouring can reach. A tempering that would make it climb asks first and names what it becomes.",
-          "A heaven body awakened later now counts as genius talent at the Heavenly Gates, just like one you were born with.",
-          "Fusing two bodies tells you the grade it is fixed at and what you lose.",
-          "A journey keeps the length it began with, even if you break through on the road.",
-          "A child is born of the companion you were with when you decided to have them."
-        ]
-      }
-    ],
-    "next": "a front door and a home, with a main menu and one page that shows where you stand."
   }
 ]

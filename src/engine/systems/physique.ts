@@ -278,11 +278,24 @@ export function sessionsCovered(state: GameState, id: string | null): number {
   return Math.min(...cost.map((m) => Math.floor(haveForCost(state, m.itemId) / m.qty)));
 }
 
-export function progressPerSession(g: GameContext): number {
+/**
+ * What a tempering session's progress is made of, part by part, so a page can say why one
+ * cultivator tempers faster than another: the qi realm, the Body (Fist) path's level, every
+ * tempering bonus together (The Vessel, the abode's Tempering Pool, pills, gear), and the road's
+ * own Marrow Washing and injury.
+ */
+export function temperingPace(g: GameContext): { realm: number; path: number; bonusPct: number; road: number; perSession: number } {
   const s = g.state;
-  // The Tempering Pool in your abode (data/abode.ts) speeds every body's tempering.
+  const realm = 1 + s.player.realm * 0.5;
+  const path = 1 + pathLevel(s, 'quan') / 50;
+  const bonusPct = g.mods().temperingPct;
   // Marrow Washing quickens every tempering; a trial's injury slows it (data/bodyRoad.ts).
-  return (1 + s.player.realm * 0.5) * (1 + pathLevel(s, 'quan') / 50) * (1 + g.mods().temperingPct / 100) * roadTemperingMult(s);
+  const road = roadTemperingMult(s);
+  return { realm, path, bonusPct, road, perSession: realm * path * (1 + bonusPct / 100) * road };
+}
+
+export function progressPerSession(g: GameContext): number {
+  return temperingPace(g).perSession;
 }
 
 export function canTemper(g: GameContext, id: string | null = g.state.physique.focus): { ok: boolean; reason?: string } {

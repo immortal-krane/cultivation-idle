@@ -43,6 +43,7 @@ import { BeastFollower, PersonFollower } from './FollowersScene';
 import type { Follower } from './followers';
 import { firstSpot, freeAt, residentsOf, residentSolids, wanderStep, type Resident, type Wander } from './residents';
 import { PlayerFigure } from './WalkScene';
+import { swordAway } from './sword';
 import './walk.css';
 import { windowView, type Weather, type WindowView } from './windowView';
 import { calendar } from '../engine/systems/time';
@@ -435,6 +436,8 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
         riding: null,
         move: null,
         striking: 0,
+        // Indoors the sword stays in its scabbard (sword.ts); the figure reads it every frame.
+        sword: swordAway(),
         ground,
       }) as unknown as Walker,
     [ground],
@@ -541,7 +544,7 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
       {at && play && <StationFx p={at} play={play} />}
       {/* Working by hand, you see through your own eyes: no figure of yours in the way. */}
       <group visible={!at}>
-        <PlayerFigure walker={walker} gender={gender} still={still} ramp={ramp} />
+        <PlayerFigure walker={walker} gender={gender} still={still} ramp={ramp} sword={false} />
       </group>
       <InkPass glow={false} />
     </>
