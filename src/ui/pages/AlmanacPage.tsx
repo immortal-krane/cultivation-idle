@@ -1,3 +1,4 @@
+import { HeavenLine } from '../HeavensWill';
 import { DAILY_TASKS, dailyReward } from '../../data/daily';
 import { ITEMS } from '../../data/items';
 import { almanacFor, SEASONS } from '../../data/time';
@@ -60,6 +61,7 @@ export function AlmanacPanel() {
             </div>
             <div className="faint text-sm">{SEASONS[cal.season].description}</div>
             <EraLine />
+            <HeavenLine />
             <div className="faint text-xs">One day passes every 4 minutes; a year every 24 hours. Time flows while you are away.</div>
           </section>
 

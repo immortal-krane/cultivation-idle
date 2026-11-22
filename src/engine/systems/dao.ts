@@ -1,3 +1,4 @@
+import { tideInsightMult } from './heavensWill';
 import { IMPRINT_INSIGHT_MULT, IMPRINT_RANK } from '../../data/soul';
 import {
   CONTEMPLATION_BASE_PER_SEC,
@@ -173,6 +174,8 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
   const s = g.state;
   // The Dao Soul's imprint (the Soul Road): the Dao on the avatar learns faster.
   if (s.soul?.imprint === id && s.soul.rank >= IMPRINT_RANK) amount *= IMPRINT_INSIGHT_MULT;
+  // Heaven's Will: a tide toward this Dao, or against it.
+  amount *= tideInsightMult(s, id);
   const d = s.daos[id];
   // A Dao at Unity can hold no more: what it would have learned goes on into your own Dao, if you
   // have taken one this life (the unique Daos, below).

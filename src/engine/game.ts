@@ -1,3 +1,5 @@
+import { faceHunters, tickJealousy } from './systems/jealousy';
+import { autoFetters, hideFromHeaven, standUnfettered, strikeFetter } from './systems/fetters';
 import { stageRequirement } from '../data/realms';
 import { tendByHand } from './systems/handcraft';
 import { planBatch, queuePlan } from './systems/batchPlan';
@@ -70,6 +72,7 @@ import type { GuardQuality } from './state';
 import { buyTreasureLead, dropTreasureLead, setWanted } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion } from './systems/invasion';
+import { markTidesSeen, tickHeaven } from './systems/heavensWill';
 import { buyFromOwnShelf, disbandSect, expandSectGrounds, giveToDisciple, holdBanquet, setGateRoot, setSectGate, takeElite, takeTerms, type PeaceTerm } from './systems/ownSect';
 import { holdSectTournament, type SectTournamentReport } from './systems/sectTournament';
 import { promoteDisciple } from './systems/lineage';
@@ -459,6 +462,8 @@ export class Game implements GameContext {
     this.guard('tickOwnSect', () => tickOwnSect(this, s.lastUpdate));
     this.guard('tickAuction', () => tickAuction(this));
     this.guard('tickInvasion', () => tickInvasion(this, this.replayClock ?? Date.now()));
+    this.guard('tickHeaven', () => tickHeaven(this, this.replayClock ?? Date.now()));
+    this.guard('tickJealousy', () => tickJealousy(this, dt));
     this.guard('tickSeclusion', () => tickSeclusion(this));
     this.guard('tickLineage', () => tickLineage(this));
     this.guard('tickResistance', () => tickResistance(this));
@@ -984,6 +989,12 @@ export class Game implements GameContext {
     this.invalidate();
     this.commit();
     return ok;
+  }
+
+  /** The map has stamped the tides of Heaven's Will that have begun: it does not stamp them again. */
+  seeTides(): void {
+    markTidesSeen(this.state);
+    this.commit();
   }
 
   /** Pin a world to the top of The Three Thousand, or unpin it (Aaru). Kept in the save, newest last. */
@@ -3100,6 +3111,29 @@ export class Game implements GameContext {
 
   rentTown(townId: string): boolean {
     return this.did(rentTown(this, townId));
+  }
+
+  // Heaven's Jealousy and its fetters (systems/jealousy.ts, fetters.ts; roadmap stage 52)
+  faceHunters(): ReturnType<typeof faceHunters> {
+    const r = faceHunters(this);
+    this.commit();
+    return r;
+  }
+
+  strikeFetter(): boolean {
+    return this.did(strikeFetter(this));
+  }
+
+  hideFromHeaven(): boolean {
+    return this.did(hideFromHeaven(this));
+  }
+
+  standUnfettered(): boolean {
+    return this.did(standUnfettered(this));
+  }
+
+  autoFetters(): boolean {
+    return this.did(autoFetters(this));
   }
 
   castReading(id: string): string | null {

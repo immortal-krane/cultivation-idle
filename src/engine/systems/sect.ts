@@ -1,3 +1,4 @@
+import { tideContributionMult } from './heavensWill';
 import { sectGearShelf } from '../../data/sectGear';
 import { MONSTERS, REGIONS } from '../../data/combat';
 import { DUNGEONS } from '../../data/dungeons';
@@ -192,9 +193,12 @@ export function promote(g: GameContext): boolean {
   return true;
 }
 
-export function addContribution(s: GameState, amount: number): void {
+/** Contribution earned, after any tide of Heaven's Will on the sects. Returns what was given. */
+export function addContribution(s: GameState, amount: number): number {
+  if (amount > 0) amount = Math.round(amount * tideContributionMult(s));
   s.sect.contribution += amount;
   s.sect.totalContribution += amount;
+  return amount;
 }
 
 // ── Stipend ──────────────────────────────────────────────
@@ -602,7 +606,7 @@ export function runTournament(g: GameContext, now: number, tier: TournamentTier 
     addStat(s, 'tournamentsWon');
     if (tier !== 'outer') addStat(s, `${tier}TournamentsWon`);
   }
-  addContribution(s, report.contribution);
+  report.contribution = addContribution(s, report.contribution);
   earnStones(s, report.stones, 'Sect');
   addStat(s, 'tournaments');
   const wins = report.rounds.filter((r) => r.won).length;

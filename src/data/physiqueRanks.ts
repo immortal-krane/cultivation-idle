@@ -79,6 +79,16 @@ export interface RankedPhysiqueDef {
   requires: BodyRequirement[];
   /** Given by heaven only: at birth, in an awakening, by an inheritance. Never chosen. */
   innateOnly?: boolean;
+  /** Heaven resents it: a step of the heavens' disfavour (systems/disfavour.ts). Every Chaos and Transcendent body is. */
+  heavenJealous?: boolean;
+}
+
+/** The rank from which every body is heaven-jealous. */
+export const HEAVEN_JEALOUS_RANK = 12;
+
+/** Whether heaven resents this body: the great ones, and a few heaven gave and regrets. */
+export function isHeavenJealous(def: RankedPhysiqueDef): boolean {
+  return !!def.heavenJealous || def.rank >= HEAVEN_JEALOUS_RANK;
 }
 
 /**
@@ -113,9 +123,9 @@ function p(id: string, rank: number, name: string, icon: string, description: st
 }
 
 /** The innate bodies of data/roots.ts at the Heaven rank, their numbers as they always were. */
-function innate(id: string, icon: string, requires: BodyRequirement[], innateOnly = false): RankedPhysiqueDef {
+function innate(id: string, icon: string, requires: BodyRequirement[], innateOnly = false, heavenJealous = false): RankedPhysiqueDef {
   const def = PHYSIQUES.find((x) => x.id === id)!;
-  return { id, name: def.name, rank: HEAVEN_RANK, icon, description: def.description, modifiers: def.modifiers, requires, innateOnly: innateOnly || undefined };
+  return { id, name: def.name, rank: HEAVEN_RANK, icon, description: def.description, modifiers: def.modifiers, requires, innateOnly: innateOnly || undefined, heavenJealous: heavenJealous || undefined };
 }
 
 export const RANKED_PHYSIQUES: RankedPhysiqueDef[] = [
@@ -151,6 +161,8 @@ export const RANKED_PHYSIQUES: RankedPhysiqueDef[] = [
   innate('innateSwordBody', '🗡️', [], true),
   innate('myriadPoisonBody', '🧪', [], true),
   innate('spiritPupil', '👁️', [], true),
+  // Heaven-jealous (stage 52): the Dao comes too easily to it, and heaven counts that against it.
+  innate('heavenSpeakingBody', '🗨️', [], true, true),
 
   // 6 · King
   p('stormKing', 6, 'Storm King Body', '🌪️', 'Wind and thunder answer it before it asks.', [['attackSpeedPct', 12], ['evasionFlat', 60], ['accuracyFlat', 40]]),

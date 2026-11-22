@@ -16,7 +16,7 @@ import { effectiveLifespan } from '../../engine/systems/legacy';
 import { toxicityDecayPerSec } from '../../engine/systems/cultivation';
 import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
-import { karmaTribulationMult } from '../../engine/systems/karma';
+import { disfavourWord } from '../../engine/systems/disfavour';
 import { ROOT_GRADES } from '../../data/roots';
 import { rankDef } from '../../data/physiqueRanks';
 import { currentBody } from '../../engine/systems/ascent';
@@ -193,7 +193,7 @@ export function CharacterPage() {
                   {Math.round(p.karma)}
                 </span>
                 <span className="muted text-sm detail-2">
-                  {ALIGNMENT_INFO[alignmentOf(p.karma)].name} · tribulations ×{karmaTribulationMult(p.karma).toFixed(2)}
+                  {ALIGNMENT_INFO[alignmentOf(p.karma)].name} · {disfavourWord(p.karma)}
                 </span>
               </div>
               {(p.karmaLog ?? []).length > 0 && (

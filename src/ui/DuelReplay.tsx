@@ -17,6 +17,9 @@ export interface DuelShow {
   won: boolean;
   /** What the duel's result said, shown once the bout ends. */
   text: string;
+  /** A fight that is not a sparring bout (heaven's hunters): its own title and rules line. */
+  title?: string;
+  rules?: string;
 }
 
 const LABEL: Record<DuelPlayback, string> = { watch: 'Watch', fast: 'Fast', instant: 'Instant' };
@@ -86,7 +89,7 @@ export function DuelReplay({ show, onDone }: { show: DuelShow; onDone: () => voi
   const themPct = last?.themPct ?? 1;
 
   return (
-    <Modal title={`The duel with ${show.them}`} onClose={onDone}>
+    <Modal title={show.title ?? `The duel with ${show.them}`} onClose={onDone}>
       <div className="duel-replay col">
         <div className="duel-sides">
           <div className="col duel-side">
@@ -115,7 +118,7 @@ export function DuelReplay({ show, onDone }: { show: DuelShow; onDone: () => voi
             </p>
           )}
         </div>
-        <DuelRules />
+        {show.rules ? <span className="faint text-xs">{show.rules}</span> : <DuelRules />}
         <div className="spread wrap">
           <DuelPlaybackChoice />
           {done ? (

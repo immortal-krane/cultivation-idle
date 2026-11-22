@@ -22,7 +22,8 @@ import { OPPORTUNITY_BY_ID } from '../data/opportunities';
 import { RIVAL_BY_ID, rivalLag, RIVALS } from '../data/rivals';
 import { alignmentOf, MISSION_REPOST_MS, MISSION_REROLL_COST, SECT_BY_ID, SECTS } from '../data/sects';
 import { DAYS_PER_MONTH } from '../data/time';
-import { addKarma, karmaTribulationMult } from './systems/karma';
+import { addKarma } from './systems/karma';
+import { disfavourSteps } from './systems/disfavour';
 import { duelOdds, eligibleRivals, playerProgress, rivalProgress } from './systems/rivals';
 import { missionProgress, stipendAmount, tickSect, tournamentBlocker } from './systems/sect';
 import type { PathId } from '../data/types';
@@ -879,8 +880,7 @@ describe('sects, rivals & karma', () => {
     addKarma(game, -500);
     expect(game.state.player.karma).toBe(-100);
     expect(alignmentOf(game.state.player.karma)).toBe('demonic');
-    expect(karmaTribulationMult(-100)).toBeCloseTo(1.2);
-    expect(karmaTribulationMult(100)).toBeCloseTo(0.8);
+    expect(disfavourSteps(game.state).filter((x) => x.reason.startsWith('Karma')).map((x) => x.name)).toEqual(['Heaven counts you wicked', 'Heaven counts you a scourge']);
   });
 
   it('sects require Qi Refining, test the spirit root, and enforce alignment', () => {

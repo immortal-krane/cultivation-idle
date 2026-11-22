@@ -1,3 +1,4 @@
+import { fetterModifierSources } from './systems/fetters';
 import { travellerSources } from './systems/travellers';
 import { beyondSources } from './systems/beyond';
 import { beyondPathSources } from './systems/beyondPath';
@@ -222,6 +223,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...beastModifierSources(state));
   sources.push(...puppetModifierSources(state));
   sources.push(...divinationModifierSources(state));
+  sources.push(...fetterModifierSources(state));
   sources.push(...legacyModifierSources(state));
   sources.push(...trialModifierSources(state));
   sources.push(...daoTrialModifierSources(state));

@@ -1,3 +1,4 @@
+import { HEAVENS_CALENDAR_LEVEL } from './heavensWill';
 import type { Modifier } from './types';
 
 // Divination: star mansions. See docs/SPEC.md (M6) §4.
@@ -106,6 +107,8 @@ export interface ReadingDef {
   buff?: { name: string; modifiers: Modifier[]; durationSec: number };
 }
 export const READINGS: ReadingDef[] = [
+  // Heaven's Will (data/heavensWill.ts): the one reading that tells you about the world, not yourself.
+  { id: 'heavensCalendar', name: 'Heaven’s Calendar', text: 'Which of heaven’s tides are its will and which only chance, when each ends, and what comes next.', threads: 2, fragments: 0, level: HEAVENS_CALENDAR_LEVEL },
   { id: 'fortunateHunt', name: 'The Hunter’s Star', text: 'Where the beasts will be careless: better drops for an hour.', threads: 2, fragments: 0, level: 10, buff: { name: 'The Hunter’s Star', modifiers: [{ key: 'lootChancePct', value: 25 }], durationSec: 3600 } },
   { id: 'auspiciousHour', name: 'The Auspicious Hour', text: 'An hour heaven looks away: breakthroughs and tribulations go easier.', threads: 3, fragments: 0, level: 20, buff: { name: 'The Auspicious Hour', modifiers: [{ key: 'breakthroughChance', value: 6 }, { key: 'tribulationResistPct', value: 10 }], durationSec: 3600 } },
   { id: 'fatedMeeting', name: 'A Fated Meeting', text: 'An opportunity comes to you, chosen by the stars.', threads: 4, fragments: 1, level: 30 },

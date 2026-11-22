@@ -1,5 +1,6 @@
 import type { CurseId } from '../data/curses';
 import type { FestivalId } from '../data/festivals';
+import type { Tide } from '../data/heavensWill';
 import type { RaceId } from '../data/races';
 import type { CaravanSize, ChildDuty } from '../data/clan';
 import type { Furnishing, RoomKey } from '../data/abodeRooms';
@@ -24,7 +25,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 128;
+export const SAVE_VERSION = 129;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -434,6 +435,25 @@ export interface PuppetsState {
    * more at each of PUPPETEER_SLOT_LEVELS. Empty for every other path.
    */
   extraCombat: (string | null)[];
+}
+
+export interface HeavenState {
+  /** The tides in force, as the tick last found them on the real calendar. */
+  tides: Tide[];
+  /** Tides whose beginning the map has stamped. */
+  seen: string[];
+  /** Tides a Heaven's Calendar has shown for what they are. */
+  read: string[];
+  /** Realms whose storm was stood through with heaven's disfavour on you (systems/disfavour.ts): its Dao Heart is given once. */
+  overcome: number[];
+  /** Heaven's Jealousy, 0 to 5 (systems/jealousy.ts), and the world time it last rose or cooled. */
+  jealousy: number;
+  quietSec: number;
+  /** When the next hunting party comes (world seconds), -1 for none planned; and the one waiting, if any. */
+  huntDueSec: number;
+  hunt: { arrivedSec: number; pip: number } | null;
+  /** Heaven's fetters before each realm from Dao Ancestor on (systems/fetters.ts), by target realm. */
+  fetters: Record<number, { broken: number; heat: number; tight: number; done: boolean }>;
 }
 
 export interface DivinationState {
@@ -2019,6 +2039,8 @@ export interface GameState {
   beasts: BeastsState;
   puppets: PuppetsState;
   divination: DivinationState;
+  /** Heaven's Will (systems/heavensWill.ts): the tides in force, and which the map and Heaven's Calendar have shown. */
+  heaven: HeavenState;
   legacy: LegacyState;
   /** Today's buried caches already dug up (systems/caches.ts): reset by a new day. */
   caches: { day: number; dug: string[] };
@@ -2294,6 +2316,7 @@ export function createInitialState(seed: number, now: number): GameState {
     beasts: { owned: [], nextUid: 1, incubators: Array.from({ length: MAX_INCUBATORS }, () => null), companions: Array.from({ length: MAX_COMPANIONS }, () => null) },
     puppets: { workers: Array.from({ length: WORKER_ROOM }, () => ({ puppet: null, actionId: null, progressSec: 0 })), combat: null, readTreatise: false, extraCombat: [null, null, null] },
     divination: { mansions: {}, rerollDate: '', readings: {} },
+    heaven: { tides: [], seen: [], read: [], overcome: [], jealousy: 0, quietSec: 0, huntDueSec: -1, hunt: null, fetters: {} },
     supreme: { owned: {}, belted: null, trials: {} },
     treasures: {
       owned: [],

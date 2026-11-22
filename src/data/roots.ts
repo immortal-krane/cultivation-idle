@@ -43,8 +43,9 @@ export const ROOT_GRADES: Record<
   RootGrade,
   { name: string; mult: number; tribulationMult: number; weight: number; description: string }
 > = {
-  heavenly: { name: 'Heavenly Root', mult: 3.0, tribulationMult: 1.5, weight: 2, description: 'A single pure element. Once in ten thousand.' },
-  variant: { name: 'Variant Root', mult: 2.6, tribulationMult: 1.4, weight: 3, description: 'A mutated element, lightning, ice or wind.' },
+  // A Heavenly or Variant Root's heavier lightning is a step of the heavens' disfavour now (systems/disfavour.ts), shown before every storm.
+  heavenly: { name: 'Heavenly Root', mult: 3.0, tribulationMult: 1, weight: 2, description: 'A single pure element. Once in ten thousand.' },
+  variant: { name: 'Variant Root', mult: 2.6, tribulationMult: 1, weight: 3, description: 'A mutated element, lightning, ice or wind.' },
   earth: { name: 'Earth Root', mult: 1.8, tribulationMult: 1.2, weight: 12, description: 'Two elements. Prized by every sect.' },
   human: { name: 'Human Root', mult: 1.2, tribulationMult: 1.0, weight: 30, description: 'Three elements. The common cultivator.' },
   mixed: { name: 'Mixed Root', mult: 0.8, tribulationMult: 0.9, weight: 30, description: 'Four elements. A slow, crowded path.' },
@@ -87,6 +88,16 @@ export const PHYSIQUES: PhysiqueDef[] = [
     name: 'Myriad Poison Body',
     description: 'No toxin takes root. Pill toxicity tolerance is doubled.',
     modifiers: [{ key: 'toxicityThreshold', value: 50 }],
+    weight: 1,
+  },
+  {
+    id: 'heavenSpeakingBody',
+    name: 'Heaven-Speaking Body',
+    description: 'The Dao is as plain to it as speech, and breakthroughs come easier. Heaven does not forgive that: it is a step of the heavens’ disfavour.',
+    modifiers: [
+      { key: 'insightPct', value: 30 },
+      { key: 'breakthroughChance', value: 5 },
+    ],
     weight: 1,
   },
   {

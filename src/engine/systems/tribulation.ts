@@ -1,3 +1,4 @@
+import { defiantBreakthrough } from './jealousy';
 import { ILLUSION_RESOLVE_PER_ANSWER } from '../../data/soul';
 import { focusHeld } from './soul';
 import { defyFactor, defying, heavenDefied } from './beyond';
@@ -19,7 +20,8 @@ import { damageReduction } from './combat';
 import { onPartnerTribulation, partnerDef, tribulationAbsorb } from './companions';
 import { feedDaos, gainInsight } from './dao';
 import { healAmount as itemHealAmount, itemCount, removeItem } from './inventory';
-import { karmaHeartDemonBonus, karmaTribulationMult } from './karma';
+import { karmaHeartDemonBonus } from './karma';
+import { DEMON_STEP, disfavourDemon, disfavourPowerMult, disfavourSteps, heavenFavour, overcomeDisfavour, stepBolts } from './disfavour';
 import { effectiveLuck, luckyRoll } from './luck';
 import { favourWaiting, HERMIT_CUT, MONK_SAVE_BELOW, spendFavour } from './favours';
 import { attunedTreasures, findTreasure, treasureDef } from './treasures';
@@ -139,6 +141,9 @@ interface Setup {
   heartCompany: boolean;
   /** Struck back at, by a Heavenly Transcendent (systems/beyond.ts). */
   defy: boolean;
+  /** Steps of the heavens' disfavour (systems/disfavour.ts), and whether they call a heart demon here. */
+  steps: number;
+  forcedDemon: boolean;
 }
 
 /** How much stronger heaven makes this storm for a body of this much health, at the realm it is leaving. */
@@ -157,6 +162,8 @@ function setup(g: GameContext, targetRealm: number): Setup {
   const drQi = damageReduction(stats.defense.qi, realm);
   const healId = itemHealAmount(s.autoHeal.itemId) > 0 ? s.autoHeal.itemId : null;
   const healEach = healId ? itemHealAmount(healId) * (ITEMS[healId].pill ? pillEfficacy(s.player.toxicity, mods) : 1) : 0;
+  const steps = disfavourSteps(s).length;
+  const baseBolts = Math.max(1, trib.bolts - abilityValue(s, 'heaven'));
   return {
     maxHp: stats.maxHp,
     hp: Math.max(1, s.player.hp),
@@ -170,14 +177,16 @@ function setup(g: GameContext, targetRealm: number): Setup {
     heals: healId ? Math.min(TRIBULATION_MAX_HEALS, itemCount(s, healId)) : 0,
     healThresholdPct: s.autoHeal.thresholdPct,
     luck: effectiveLuck(s, mods),
-    power: trib.power * (STORM_WEIGHT[targetRealm] ?? 1) * stormMeasure(stats.maxHp, targetRealm - 1) * karmaTribulationMult(s.player.karma),
-    bolts: Math.max(1, trib.bolts - abilityValue(s, 'heaven')),
+    power: trib.power * (STORM_WEIGHT[targetRealm] ?? 1) * stormMeasure(stats.maxHp, targetRealm - 1) * disfavourPowerMult(steps, heavenFavour(s)),
+    bolts: baseBolts + stepBolts(baseBolts, steps),
     companionAbsorb: tribulationAbsorb(s),
     hermitCut: favourWaiting(s, 'swordHermit') ? HERMIT_CUT : 0,
     monkSave: favourWaiting(s, 'skySealingMonk'),
     gentle: favourWaiting(s, 'theOneWhoReturned'),
     heartCompany: favourWaiting(s, 'wanderingMonk') || favourWaiting(s, 'theOneWhoReturned'),
     defy: defying(s),
+    steps,
+    forcedDemon: !trib.heartDemon && steps >= DEMON_STEP,
   };
 }
 
@@ -264,6 +273,7 @@ export function heartDemonParts(state: GameState, resistMod: number): { resolve:
       { label: `Flaws in your base (${c.flaws})`, value: c.flaws * 8 },
       { label: `Qi deviations (${p.deviations}${p.deviations > DEVIATIONS_COUNTED ? `, the last ${DEVIATIONS_COUNTED} count` : ''})`, value: deviations * 4 },
       { label: 'Dark karma', value: karmaHeartDemonBonus(p.karma) },
+      { label: 'The heavens’ disfavour', value: disfavourDemon(disfavourSteps(state).length) },
     ].filter((x) => x.value > 0),
   };
 }
@@ -331,7 +341,7 @@ export function estimateTribulation(g: GameContext, targetRealm: number, runs = 
     const sim = simulateLightning(rng, st);
     if (!sim.survived) continue;
     lightning++;
-    if (!trib.heartDemon || heartDemonCheck(rng, g.state, st.luck, g.mods().heartDemonResist, st.heartCompany).passed) overall++;
+    if ((!trib.heartDemon && !st.forcedDemon) || heartDemonCheck(rng, g.state, st.luck, g.mods().heartDemonResist, st.heartCompany).passed) overall++;
   }
   return { lightning: lightning / runs, overall: overall / runs };
 }
@@ -398,7 +408,7 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
   }
   p.hp = Math.max(1, sim.bolts[sim.bolts.length - 1]?.hpAfter ?? p.hp);
 
-  if (target.tribulation?.heartDemon) {
+  if (target.tribulation?.heartDemon || st.forcedDemon) {
     g.log('The lightning fades, and your heart demon steps out of the silence.', 'warning');
     report.heartDemon = heartDemonCheck(s.rng, s, st.luck, g.mods().heartDemonResist, st.heartCompany);
     spendFavour(g, 'wanderingMonk', 'he sat beside you while your heart demon spoke, and it had nothing to say.');
@@ -413,6 +423,8 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
 
   report.success = true;
   addStat(s, 'tribulationsSurvived');
+  overcomeDisfavour(g, targetRealm, st.steps);
+  defiantBreakthrough(g, targetRealm, st.steps, st.defy);
   // The storm is part of this life's record, and of the weapon in hand's (systems/lifeMarks.ts).
   markStormStood(g, target.name, p.hp / Math.max(1, st.maxHp));
   if (st.defy) heavenDefied(g);

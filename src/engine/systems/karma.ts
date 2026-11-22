@@ -29,11 +29,6 @@ export function addKarma(g: GameContext, delta: number, why = 'Your deeds'): voi
   }
 }
 
-/** Heaven punishes the wicked more harshly: ×0.8 at +100 karma, ×1.2 at −100. */
-export function karmaTribulationMult(karma: number): number {
-  return 1 - karma / 500;
-}
-
 export function karmaHeartDemonBonus(karma: number): number {
   return Math.max(0, -karma) / 5;
 }

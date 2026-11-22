@@ -12,6 +12,7 @@ import { gainTreasureLead, leadBlocker } from './treasureLeads';
 import { effectiveLuck, luckyRoll } from './luck';
 import { skillLevel } from './skills';
 import { localDateKey } from './time';
+import { readHeavensCalendar } from './heavensWill';
 import { amount } from '../numText';
 
 // Divination. See docs/SPEC.md (M6) §4.
@@ -63,6 +64,8 @@ export function castReading(g: GameContext, id: string, now: number): string | n
     const lead = gainTreasureLead(g);
     if (!lead) return 'The stars show nothing to follow today. Nothing is spent.';
     text = lead;
+  } else if (id === 'heavensCalendar') {
+    text = readHeavensCalendar(s, now);
   } else if (id === 'threadsToStars') {
     // Ten Thousand Lamps: now and then the weaving gives two.
     addItem(s, 'star_fragment', chance(s.rng, abilityValue(s, 'star') / 100) ? 2 : 1);

@@ -1,3 +1,4 @@
+import { TideMark } from './HeavensWill';
 import { SEASONS } from '../data/time';
 import { festivalNow } from '../engine/systems/festivals';
 import { calendar } from '../engine/systems/time';
@@ -22,6 +23,8 @@ export function TimeWidget() {
           {fest.def.icon}
         </span>
       )}
+      {/* Heaven's Will: a tide running (systems/heavensWill.ts). */}
+      <TideMark />
       {/* The double-hour, brushed: 子时, the hour of the Rat. Its English is in the tooltip. */}
       <span className="han" aria-hidden="true">
         {SHICHEN_HAN[Math.floor(((cal.hour + 1) % 24) / 2)]}

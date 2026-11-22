@@ -209,6 +209,18 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  128: (raw) => {
+    // Heaven's Will (roadmap stage 52): the tides are read from the calendar at the next tick.
+    raw.heaven ??= { tides: [], seen: [], read: [], overcome: [] };
+    raw.heaven.overcome ??= [];
+    // Heaven's Jealousy and its fetters (Release 3): nothing yet.
+    raw.heaven.jealousy ??= 0;
+    raw.heaven.quietSec ??= 0;
+    raw.heaven.huntDueSec ??= -1;
+    raw.heaven.hunt ??= null;
+    raw.heaven.fetters ??= {};
+    return raw;
+  },
   127: (raw) => {
     // (Keyed by the version it upgrades from: this runs for 127 -> 128, and catches 126 saves too.)
     // A default activity for when nothing is scheduled (a player, 2026-11-21): meditation, as the

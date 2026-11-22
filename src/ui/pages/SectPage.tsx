@@ -1,3 +1,4 @@
+import { tideContributionMult } from '../../engine/systems/heavensWill';
 import { useState, type CSSProperties } from 'react';
 import { itemStatLines } from '../itemStats';
 import { SECT_GEAR_BANDS, SECT_GEAR_IDS } from '../../data/sectGear';
@@ -281,7 +282,7 @@ function MemberView({ sect }: { sect: SectDef }) {
                   <Bar value={prog.value} max={m.qty} label={`${fmt(prog.value)} / ${fmt(m.qty)}`} />
                   <div className="spread wrap">
                     <span className="faint text-xs">
-                      Reward: 🎖️ {fmt(m.contribution)} · 💠 <Num n={m.stones} />
+                      Reward: 🎖️ {fmt(Math.round(m.contribution * tideContributionMult(s)))} · 💠 <Num n={m.stones} />
                       {sect.missionKarma !== 0 && ` · ${sect.missionKarma > 0 ? '+' : ''}${sect.missionKarma} karma`}
                     </span>
                     <span className="row">

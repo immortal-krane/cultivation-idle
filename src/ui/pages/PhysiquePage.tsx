@@ -26,7 +26,7 @@ import {
   SPEC_STEP,
   LAID_DOWN_START,
 } from '../../data/physiques';
-import { HEAVEN_RANK, PHYSIQUE_RANKS, RANKED_BY_ID, rankDef, TOP_RANK } from '../../data/physiqueRanks';
+import { HEAVEN_RANK, PHYSIQUE_RANKS, RANKED_BY_ID, rankDef, TOP_RANK, isHeavenJealous } from '../../data/physiqueRanks';
 import { REALMS, realmTitle } from '../../data/realms';
 import { INNATE_TALENT_MULT } from '../../data/cycles';
 import { ELEMENT_INFO } from '../../data/roots';
@@ -217,6 +217,7 @@ function OwnBodyPanel() {
           {body.icon} {body.name}
         </strong>
         <div className="muted text-sm">{body.description}</div>
+        {isHeavenJealous(body) && <HeavenJealous />}
         {body.modifiers.length ? <ModifierList modifiers={body.modifiers} /> : <div className="faint text-xs">No bonus at all: a body as heaven makes most of them.</div>}
         <div className="faint text-xs detail-2">{rank.trait}</div>
         {bornGenius(s) && (
@@ -253,6 +254,7 @@ function OwnBodyPanel() {
                     {chosen && <span className="muted text-xs">Chosen</span>}
                   </div>
                   <div className="muted text-xs">{d.description}</div>
+                  {isHeavenJealous(d) && <HeavenJealous />}
                   <ModifierList modifiers={d.modifiers} />
                   {open ? (
                     !chosen && (
@@ -782,4 +784,9 @@ function BeyondGradeSix({ id }: { id: string }) {
       </ConfirmButton>
     </div>
   );
+}
+
+/** A body heaven resents (data/physiqueRanks.ts): a step of the heavens' disfavour at every storm. */
+function HeavenJealous() {
+  return <div className="warning-text text-xs">Heaven-jealous: one step of the heavens’ disfavour at every tribulation.</div>;
 }

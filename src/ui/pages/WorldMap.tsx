@@ -1,3 +1,4 @@
+import { TideWash } from '../HeavensWill';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { daysText, REGION_MAP } from '../../data/map';
 import { UPPER_GATE, UPPER_LOOK, UPPER_MAP, UPPER_POS } from '../../data/upperMap';
@@ -197,6 +198,7 @@ export function WorldMap({
           <>
             <div className="map-mist" aria-hidden="true" />
             <div className="map-mist two" aria-hidden="true" />
+            <TideWash />
           </>
         )}
 

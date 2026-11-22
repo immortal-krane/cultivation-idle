@@ -537,3 +537,44 @@
 .bodymap.seated .route-seg.closed { stroke-dasharray: 5 6; }
 .bodymap.seated .acupoint circle { stroke-width: 2.4; }
 .bodymap.seated .gate polygon { stroke-width: 2.4; }
+
+/* Heaven's Jealousy (ui/HeavensJealousy.tsx): five pips, lit in the warning colour. */
+.jealousy-pips {
+  display: inline-flex;
+  gap: 5px;
+}
+.jealousy-pip {
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+  border: 1px solid var(--warning, var(--border));
+}
+.jealousy-pip.lit {
+  background: var(--warning, var(--gold));
+  animation: pip-lit 0.4s ease-out backwards;
+}
+@keyframes pip-lit {
+  from { transform: scale(1.6); }
+  to { transform: none; }
+}
+/* Heaven's fetters: a broken fetter springs apart; whole ones sit still. Transform only. */
+.fetter-row {
+  gap: 6px;
+  font-size: 20px;
+}
+.fetter {
+  display: inline-block;
+  width: 1.3em;
+  text-align: center;
+}
+.fetter.broken {
+  color: var(--text-faint, var(--muted));
+  animation: fetter-break 0.35s ease-out backwards;
+}
+@keyframes fetter-break {
+  from { transform: scale(1.5) rotate(-20deg); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jealousy-pip.lit, .fetter.broken { animation: none; }
+}

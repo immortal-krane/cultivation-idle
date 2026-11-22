@@ -26,6 +26,7 @@ import { highestDaoLevel } from './dao';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckBreakthroughBonus, luckyMedian, luckyRoll } from './luck';
 import { dayNightCultivation, seasonCultivation, eraCultivation } from './time';
+import { tideCultivation } from './heavensWill';
 import { beginStorm, runTribulation, stormUnattended, strikeStorm, type StormStrike, type TribulationReport } from './tribulation';
 import { seclusionMultiplier } from './seclusion';
 import { runTrial } from './heartDemon';
@@ -108,7 +109,8 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   const hour = dayNightCultivation(state);
   const season = seasonCultivation(state);
   const era = eraCultivation(state);
-  const pct = Math.max(-90, mods.cultivationPct + hour.pct + season.pct + era.pct);
+  const tide = tideCultivation(state);
+  const pct = Math.max(-90, mods.cultivationPct + hour.pct + season.pct + era.pct + tide.pct);
   const withering = p.ageYears > effectiveLifespan(state, mods) ? 0.5 : 1;
   const density = qiDensity(state);
   // A sealed door is worth more than any bonus in the game, and costs you everything outside it.
@@ -132,6 +134,8 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   ];
   // The era (data/eras.ts), in with the bonuses: said on its own so a change of era is seen.
   if (era.pct) parts.push({ label: era.label, value: `${era.pct > 0 ? '+' : ''}${era.pct}%` });
+  // Heaven's Will (systems/heavensWill.ts), said on its own for the same reason.
+  if (tide.pct) parts.push({ label: tide.label, value: `${tide.pct > 0 ? '+' : ''}${tide.pct}%` });
   // The pile of bonuses, then each layer that multiplies it (modifiers.ts, LAYERED).
   const { pile, layers } = layersOf(mods, 'cultivationPct');
   parts.push({ label: 'Bonuses & effects', value: `${pile >= 0 ? '+' : ''}${Math.round(pile)}%` });

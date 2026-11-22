@@ -607,6 +607,59 @@
 @media (prefers-reduced-motion: reduce) {
   .map-mist { animation: none; }
 }
+/* Heaven's Will (ui/HeavensWill.tsx): each tide a slow wash of its colour over the land, lane one
+   from the west, lane two from the east. Moves by transform only; still under Reduced motion. */
+.map-tide {
+  position: absolute;
+  inset: -10%;
+  pointer-events: none;
+  background: radial-gradient(ellipse 46% 40% at 32% 46%, color-mix(in srgb, var(--tide) 20%, transparent), transparent 72%);
+  animation: map-drift 70s ease-in-out infinite alternate;
+}
+.map-tide.lane-1 {
+  background: radial-gradient(ellipse 46% 40% at 68% 56%, color-mix(in srgb, var(--tide) 20%, transparent), transparent 72%);
+  animation-duration: 90s;
+  animation-direction: alternate-reverse;
+}
+/* The seal stamped when a tide begins: pressed down onto the map, then left lying there. */
+.tide-stamp {
+  position: absolute;
+  left: 50%;
+  top: 14%;
+  translate: -50% 0;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  max-width: min(92%, 460px);
+  padding: 8px 12px;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  animation: tide-stamp 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards;
+}
+.tide-seal {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  aspect-ratio: 1;
+  font-size: 17px;
+  line-height: 1;
+  writing-mode: vertical-rl;
+  color: var(--text);
+  border: 2px solid var(--tide);
+  rotate: -4deg;
+}
+@keyframes tide-stamp {
+  from { transform: scale(1.5) rotate(-6deg); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .map-tide, .tide-stamp { animation: none; }
+}
+
 /* The painting's edges, darkened into the silk as an old scroll's are. */
 .map-edge {
   position: absolute;

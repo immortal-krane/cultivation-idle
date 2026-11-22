@@ -1,5 +1,7 @@
+import { HeavensFetters, HeavensJealousyPanel } from '../HeavensJealousy';
 import { KeepUp } from '../KeepUp';
-import { karmaHeartDemonBonus, karmaTribulationMult } from '../../engine/systems/karma';
+import { karmaHeartDemonBonus } from '../../engine/systems/karma';
+import { DEMON_STEP, disfavourDemon, disfavourSteps, heavenFavour, OVERCOME_DAO_HEART, STEP_STRENGTH } from '../../engine/systems/disfavour';
 import { effectiveLuck } from '../../engine/systems/luck';
 import { RealmTrialPanel } from './RealmTrial';
 import { HandStorm } from '../HandStorm';
@@ -124,6 +126,7 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
       <div className="col stack-4 cultivation-column">
         <ProgressStrip />
         <RealmNotice />
+        <HeavensJealousyPanel />
         {s.playSec > 3600 && <StatsAsk />}
         <CirculationPanel />
         <BasePanel />
@@ -582,6 +585,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
       {trib && estimate && (
         <TribulationOutlook trib={trib} estimate={estimate} needs={needs} />
       )}
+      <HeavensFetters />
       <MindTrial />
 
       <RealmPillHint target={next.index} />
@@ -692,13 +696,17 @@ function TribulationOutlook({
 }) {
   const s = useGame().state;
   if (!estimate) return null;
-  const odds = trib.heartDemon ? estimate.overall : estimate.lightning;
+  // The heavens' disfavour (systems/disfavour.ts): more bolts, and from the second step a heart demon.
+  const steps = disfavourSteps(s);
+  const demon = !!trib.heartDemon || steps.length >= DEMON_STEP;
+  const bolts = needs?.bolts ?? trib.bolts;
+  const odds = demon ? estimate.overall : estimate.lightning;
   return (
     <div className="col stack-1">
       <details className="tribulation-fold">
         <summary>
           <strong className="warning-text">
-            ⚡ Heavenly Lightning Tribulation, {trib.bolts} bolts{trib.heartDemon ? ' + Heart Demon' : ''}
+            ⚡ Heavenly Lightning Tribulation, {bolts} bolts{demon ? ' + Heart Demon' : ''}
           </strong>
           {/* Standard shows chances (src/data/detail.ts), and your odds of surviving heaven are the one
               chance on this page that matters most. On the fold, so they show with it shut. */}
@@ -711,14 +719,14 @@ function TribulationOutlook({
           <div className="kv">
             <span>Estimated survival (lightning)</span>
             <span className={estimate.lightning < 0.5 ? 'danger-text' : 'jade'}>{pct(estimate.lightning)}</span>
-            {trib.heartDemon && (
+            {demon && (
               <>
                 <span>Estimated overall</span>
                 <span className={estimate.overall < 0.5 ? 'danger-text' : 'jade'}>{pct(estimate.overall)}</span>
               </>
             )}
           </div>
-          {trib.heartDemon && <HeartDemonOdds />}
+          {demon && <HeartDemonOdds />}
           <div className="kv detail-2">
             <span>Warding talismans</span>
             <span className={needs && needs.talismans < needs.bolts ? 'warning-text' : ''}>
@@ -741,12 +749,7 @@ function TribulationOutlook({
           of the fold, because it is the advice. */}
       {/* A wicked name makes heaven angrier and the heart demon hungrier, and a demonic player at 4%
           could not see why (2026-11-16): said out of the fold, with the two numbers. */}
-      {s.player.karma < 0 && (
-        <div className="warning-text text-sm">
-          Your karma ({Math.round(s.player.karma)}) makes this storm {pct(karmaTribulationMult(s.player.karma) - 1)} fiercer
-          {trib.heartDemon ? ` and the heart demon ${Math.round(karmaHeartDemonBonus(s.player.karma))} hungrier` : ''}. Good deeds bring karma back toward nothing.
-        </div>
-      )}
+      <HeavensDisfavour demon={demon} realmDemon={!!trib.heartDemon} />
       {needs && needs.resistForSure === 0 && estimate.lightning >= 0.9 && (
         <div className="jade text-sm">Your preparation should carry you through almost any storm heaven sends.</div>
       )}
@@ -760,6 +763,45 @@ function TribulationOutlook({
           Resistance alone cannot carry this storm: bring more vitality, a warding talisman for every bolt and stronger healing.
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * The heavens' disfavour (roadmap stage 52), out of the fold: each step heaven has taken against you
+ * and why, what the steps do to this storm, and heaven's favour for a good name. It replaced a hidden
+ * multiplier on a Heavenly or Variant Root and on dark karma.
+ */
+function HeavensDisfavour({ demon, realmDemon }: { demon: boolean; realmDemon: boolean }) {
+  const s = useGame().state;
+  const steps = disfavourSteps(s);
+  const favour = heavenFavour(s);
+  const hunger = Math.round(karmaHeartDemonBonus(s.player.karma));
+  if (!steps.length && !favour && !hunger) return null;
+  const n = steps.length;
+  return (
+    <div className="col" style={{ gap: 2 }} data-focus="disfavour">
+      {n > 0 && (
+        <>
+          <span className="warning-text text-sm">
+            <strong>The heavens’ disfavour, {n} step{n === 1 ? '' : 's'}:</strong> every bolt {Math.round(n * STEP_STRENGTH * 100)}% stronger, more bolts
+            {demon && !realmDemon ? ', and a heart demon this realm would not have sent' : ''}
+            {n > DEMON_STEP ? `, the heart demon ${disfavourDemon(n)} hungrier` : ''}.
+          </span>
+          <ul className="text-sm" style={{ margin: 0, paddingLeft: '1.2em' }}>
+            {steps.map((st, i) => (
+              <li key={i}>
+                {st.name} <span className="faint">({st.reason})</span>
+              </li>
+            ))}
+          </ul>
+          <span className="faint text-xs">
+            Stand through it and your Dao Heart steadies, {OVERCOME_DAO_HEART} for each step, once a realm.
+          </span>
+        </>
+      )}
+      {favour > 0 && <span className="jade text-sm">Heaven looks kindly on your name: every bolt {Math.round(favour * 100)}% weaker.</span>}
+      {hunger > 0 && realmDemon && <span className="warning-text text-sm">Your dark karma makes the heart demon {hunger} hungrier.</span>}
     </div>
   );
 }
