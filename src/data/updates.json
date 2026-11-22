@@ -74,6 +74,15 @@
         "items": [
           "Town buildings take their region's colours cleanly. Roofs, walls and pillars no longer come out patchy."
         ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "The cave abode works again: you can walk and arrange your rooms. Town buildings' insides walk again too.",
+          "The Three Thousand's list reads normally again; a world's progress no longer squeezes into a thin column.",
+          "The time to your next stage at the top of the page now matches the one on the Cultivation page.",
+          "The Body Road shows what sets your tempering pace (qi realm, Body path level, tempering bonuses), so you can see why two cultivators temper at different speeds."
+        ]
       }
     ],
     "next": "Ice, Karmic and Death damage, and new routes and manuals for Qi, Body and Soul."

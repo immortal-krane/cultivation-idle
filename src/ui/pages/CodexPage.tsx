@@ -32,8 +32,9 @@ import { describeModifier } from '../format';
 import { fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
+import { CONTRIBUTORS } from '../../data/contributors';
 
-type Tab = 'items' | 'monsters' | 'techniques' | 'beasts' | 'story';
+type Tab = 'items' | 'monsters' | 'techniques' | 'beasts' | 'story' | 'contributors';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'items', label: 'Items', icon: '🎒' },
@@ -41,6 +42,8 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'techniques', label: 'Techniques', icon: '📜' },
   { id: 'beasts', label: 'Spirit Beasts', icon: '🐾' },
   { id: 'story', label: 'Story', icon: '📜' },
+  // The Contributor Tablet: shown once a player who agreed to be named is on it (data/contributors.ts).
+  ...(CONTRIBUTORS.length ? [{ id: 'contributors' as const, label: 'Contributors', icon: '🏮' }] : []),
 ];
 const TAB_IDS = TABS.map((t) => t.id);
 
@@ -66,7 +69,7 @@ export function CodexPage() {
       <div className="tabs mb-4">
         {TABS.map((t) => {
           // The story is read, not collected, so it has no count toward completion.
-          const part = t.id === 'story' ? null : completion[t.id];
+          const part = t.id === 'story' || t.id === 'contributors' ? null : completion[t.id];
           return (
             <button key={t.id} className={tab === t.id ? 'active' : ''} aria-pressed={tab === t.id} onClick={() => setTab(t.id)}>
               {t.icon} {t.label}
@@ -81,7 +84,29 @@ export function CodexPage() {
       {tab === 'techniques' && <TechniquesTab />}
       {tab === 'beasts' && <BeastsTab />}
       {tab === 'story' && <StoryTab />}
+      {tab === 'contributors' && <ContributorsTab />}
     </div>
+  );
+}
+
+/** The Contributor Tablet: the players whose ideas are in the game, newest first, by the names they chose. */
+function ContributorsTab() {
+  const rows = [...CONTRIBUTORS].sort((a, b) => b.shipped.localeCompare(a.shipped));
+  return (
+    <section className="panel col" style={{ gap: 8 }}>
+      <h3 style={{ margin: 0 }}>The Contributor Tablet</h3>
+      <span className="muted text-sm">Players whose ideas are now part of the game, named as they asked to be. Suggest yours on the Discord.</span>
+      <ul className="col" style={{ gap: 6, listStyle: 'none', margin: 0, padding: 0 }}>
+        {rows.map((c) => (
+          <li key={`${c.name}:${c.idea}`} className="spread wrap">
+            <span>
+              <strong>{c.name}</strong> <span className="muted">· {c.idea}</span>
+            </span>
+            <span className="faint text-xs">{c.shipped}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
