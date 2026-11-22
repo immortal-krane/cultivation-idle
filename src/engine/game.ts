@@ -3,11 +3,12 @@ import { autoFetters, hideFromHeaven, standUnfettered, strikeFetter } from './sy
 import { stageRequirement } from '../data/realms';
 import { tendByHand } from './systems/handcraft';
 import { planBatch, queueFeeders, queuePlan } from './systems/batchPlan';
+import { deleteRoutine, loadPlanned, planRoutine, rememberJob, removeRestock, saveRoutine, setRestock } from './systems/routines';
 import { forgeAffix, mergeWeapons } from './systems/gearForge';
 import { createArt, nameOwnDao } from './systems/createdArts';
 import { faceChallenge } from './systems/challenges';
 import { layDownBody, specialiseBody } from './systems/physique';
-import { moveEarlier, moveJob, unqueueMany, setIdleActivity, startIdle, queueWaiting, queueCraft, queueFight, queueRunning, queueTimed, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
+import { editJob, finishJob, jobName, type JobEdit, moveEarlier, moveJob, unqueueMany, setIdleActivity, startIdle, queueWaiting, queueCraft, queueFight, queueRunning, queueTimed, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
 import { abilityValue, atUnity } from './systems/daoAbilities';
 import type { DaoAbilitySlot } from '../data/daoAbilities';
 import { setAbilitySlot, setSideJob, stepAhead, tickDaoUtility } from './systems/daoAbilities';
@@ -68,7 +69,7 @@ import {
   trialTakePill,
 } from './systems/bodyRoad';
 import type { StanceId } from '../data/bodyRoad';
-import type { GuardQuality } from './state';
+import type { GearSet, GuardQuality, QueueJob, RoutineJob } from './state';
 import { buyTreasureLead, dropTreasureLead, setWanted } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion } from './systems/invasion';
@@ -85,7 +86,7 @@ import { reportTask, spar, takeTrial, tickMasterBond } from './systems/masterBon
 import { attemptSoulTrial, chooseAnchor, chooseMemory, lightIncense, mendSoul, nurtureBlocker, reachWithSoul, scoutWithSoul, setBodyMethod, setImprint, setKeptArt, setPalaceArt, setSoulDeep, setSoulMethod, setSoulReserve, steadySoul, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { eatUntilFull, equipItem, itemCount, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
-import { ALL_PARTS, addGoal, deleteGearSet, gearSetMissing, removeGoal, saveGearSet, setGearSetPart } from './systems/presets';
+import { ALL_PARTS, addGoal, deleteGearSet, removeGoal, saveGearSet, setGearSetPart, setMissing, setWorn, snapshotSet } from './systems/presets';
 import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
 import { equipTool, setFireMode, setQualityCap, unequipTool } from './systems/crafting';
@@ -1076,7 +1077,10 @@ export class Game implements GameContext {
   /** Add a craft to the queue: this recipe, so many times. */
   queueCraft(actionId: string, qty: number, opts: { until?: number; keep?: number } = {}): boolean {
     const ok = queueCraft(this.state, actionId, qty, opts);
-    if (ok) this.commit();
+    if (ok) {
+      rememberJob(this.state, this.state.activityQueue[this.state.activityQueue.length - 1]);
+      this.commit();
+    }
     return ok;
   }
 
@@ -1087,7 +1091,10 @@ export class Game implements GameContext {
   queueBatchPlan(actionId: string, runs: number, opts: { until?: number; keep?: number } = {}): number {
     const plan = planBatch(this.state, actionId, runs, opts.keep ?? 0);
     const added = queuePlan(this.state, actionId, plan, { qty: opts.until !== undefined ? 1 : runs, ...opts });
-    if (added) this.commit();
+    if (added) {
+      rememberJob(this.state, this.state.activityQueue[this.state.activityQueue.length - 1]);
+      this.commit();
+    }
     return added;
   }
 
@@ -1103,10 +1110,65 @@ export class Game implements GameContext {
   }
 
   /** Add a fight to the queue: so many kills of this beast. */
-  queueFight(regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number } = {}): boolean {
+  queueFight(regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number; until?: { itemId: string; qty: number } } = {}): boolean {
     const ok = queueFight(this.state, regionId, monsterId, qty, opts);
+    if (ok) {
+      rememberJob(this.state, this.state.activityQueue[this.state.activityQueue.length - 1]);
+      this.commit();
+    }
+    return ok;
+  }
+
+  // ── Routines, Again and low-stock suggestions (systems/routines.ts, roadmap stage 52) ──
+
+  /** Keep the queue as it is now as routine `index` (a new one past the end). */
+  saveRoutine(name: string, index?: number): boolean {
+    const ok = saveRoutine(this.state, name, index);
     if (ok) this.commit();
     return ok;
+  }
+
+  deleteRoutine(index: number): void {
+    deleteRoutine(this.state, index);
+    this.commit();
+  }
+
+  /** Add a routine's jobs, its supplies worked out afresh, whole or not at all. Returns the jobs added. */
+  loadRoutine(index: number): number {
+    const r = this.state.routines[index];
+    return r ? this.loadJobs(r.jobs) : 0;
+  }
+
+  /** Queue again the last craft or fight you queued (the newer when not said). Returns the jobs added. */
+  repeatLast(kind?: 'craft' | 'fight'): number {
+    const which = kind ?? this.state.lastJobs.last;
+    const job = which ? this.state.lastJobs[which] : null;
+    if (!job) return 0;
+    const added = this.loadJobs([job]);
+    const name = jobName({ ...job, made: 0, done: 0, spent: 0 } as unknown as QueueJob);
+    this.log(added ? `Queued again: ${name}${added > 1 ? `, with ${added - 1} ${added === 2 ? 'job' : 'jobs'} to supply it` : ''}.` : `${name} could not be queued again now.`, added ? 'info' : 'warning');
+    this.emit();
+    return added;
+  }
+
+  private loadJobs(jobs: RoutineJob[]): number {
+    const added = loadPlanned(this.state, planRoutine(this.state, jobs));
+    if (added) {
+      if (queueWaiting(this.state)) this.runQueue();
+      else this.commit();
+    }
+    return added;
+  }
+
+  setRestock(itemId: string, below: number, to: number): boolean {
+    const ok = setRestock(this.state, itemId, below, to);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  removeRestock(itemId: string): void {
+    removeRestock(this.state, itemId);
+    this.commit();
   }
 
   /** Add an activity to the queue for so many hours, or until it stops by itself (0). */
@@ -1114,6 +1176,21 @@ export class Game implements GameContext {
     const ok = queueTimed(this.state, activity, hours, daoId);
     if (ok) this.commit();
     return ok;
+  }
+
+  /**
+   * Change a queued job's amounts in place (roadmap stage 52). A job lowered to what it has already
+   * done is finished: the one under way moves the queue on, any other just leaves it.
+   */
+  editQueued(index: number, edit: JobEdit): void {
+    const s = this.state;
+    const job = s.activityQueue[index];
+    if (!job) return;
+    const running = index === 0 && queueRunning(s);
+    const done = editJob(s, index, edit);
+    if (done && running) finishJob(this, `${jobName(job)} done: its count was lowered to what it had made.`);
+    else if (done) s.activityQueue.splice(index, 1);
+    this.commit();
   }
 
   /** Take a job out of the queue. Taking out the one under way moves on to the next. */
@@ -3475,8 +3552,35 @@ export class Game implements GameContext {
   wearGearSet(index: number): void {
     const set = this.state.gearSets[index];
     if (!set) return;
+    // Changing sets the ordinary way is changing by hand: nothing to put back any more.
+    this.state.gearBefore = null;
+    this.wearSet(set);
+  }
+
+  /**
+   * Wear a set for what you are about to do (roadmap stage 52): what you had on in the parts it
+   * changes is kept, and Put back returns to it until you change gear some other way.
+   */
+  wearGearSetFor(index: number): void {
+    const set = this.state.gearSets[index];
+    if (!set || setWorn(this.state, set)) return;
+    const before = snapshotSet(this.state, 'what you had on', set.parts ?? ALL_PARTS);
+    this.wearSet(set);
+    this.state.gearBefore = { name: set.name, set: before };
+    this.commit();
+  }
+
+  /** Put back what you had on before wearing a set for an activity. */
+  putBackGear(): void {
+    const before = this.state.gearBefore;
+    if (!before) return;
+    this.state.gearBefore = null;
+    this.wearSet(before.set);
+  }
+
+  private wearSet(set: GearSet): void {
     const parts = set.parts ?? ALL_PARTS;
-    const missing = gearSetMissing(this.state, index);
+    const missing = setMissing(this.state, set);
     // The path comes with the gear and the arts, which are the path's; a set of only a title leaves it.
     if ((parts.gear || parts.belt) && this.state.player.activePath !== set.path) this.setActivePath(set.path);
     if (parts.gear) {

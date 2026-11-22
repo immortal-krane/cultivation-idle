@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { RestockDue } from './Restock';
 import { onOpenQueueDrawer } from './queueDrawer';
+import { Routines } from './Routines';
 import { useFlip } from './useFlip';
 import { DAOS, type DaoId } from '../data/daos';
 import { MONSTERS } from '../data/combat';
@@ -115,6 +117,8 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
             </button>
           </div>
         )}
+        <Routines />
+        <RestockDue />
         {q.length > 0 && (
           <div>
             <button className={running || waiting ? 'small' : 'primary'} onClick={() => (running || waiting ? game.meditate() : game.runQueue())}>
@@ -170,11 +174,13 @@ function JobRow({ job, index, last, estimate, short, picked, onPick, dragging, o
   const value = job.kind === 'craft' ? job.made : job.kind === 'fight' ? job.done : job.spent;
   const max = job.kind === 'craft' || job.kind === 'fight' ? job.qty : job.sec;
   const [over, setOver] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const toGo = job.kind === 'craft' && job.until === undefined && job.made > 0 ? job.qty - job.made : job.kind === 'fight' && job.done > 0 ? job.qty - job.done : 0;
   return (
     <div
       className={`spread wrap queue-row${dragging ? ' dragging' : ''}${over ? ' drop-over' : ''}`}
       data-flip={jobId(job)}
-      draggable
+      draggable={!editing}
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = 'move';
         e.dataTransfer.setData('text/plain', String(index));
@@ -204,6 +210,7 @@ function JobRow({ job, index, last, estimate, short, picked, onPick, dragging, o
           <span className="faint text-xs">{jobProgress(job)}</span>
         )}
         <span className="faint text-xs">
+          {toGo > 0 ? `${toGo.toLocaleString()} to go · ` : ''}
           {estimate.sec !== null && estimate.sec > 0 ? `${about(estimate.sec)} left` : ''}
           {job.kind === 'craft' && job.keep ? `${estimate.sec ? ' · ' : ''}keeps ${job.keep.toLocaleString()} of each ingredient` : ''}
           {job.kind === 'fight' && job.keepHeal ? `${estimate.sec ? ' · ' : ''}stops at your last ${job.keepHeal.toLocaleString()} healing` : ''}
@@ -215,6 +222,7 @@ function JobRow({ job, index, last, estimate, short, picked, onPick, dragging, o
         )}
         {job.waiting && <span className="warning-text text-xs">Waiting: {job.waiting}.</span>}
         {(job.waiting || short.length > 0) && <StuckHelp job={job} index={index} />}
+        {editing && <JobEditor job={job} index={index} onDone={() => setEditing(false)} />}
       </span>
       <span className="row" style={{ gap: 4 }}>
         {index > 0 && (
@@ -227,11 +235,84 @@ function JobRow({ job, index, last, estimate, short, picked, onPick, dragging, o
             ↓
           </button>
         )}
+        <button className="small" aria-expanded={editing} aria-label={`Change ${name}`} onClick={() => setEditing((e) => !e)}>
+          ✎
+        </button>
         <button className="small" aria-label={`Take ${name} out of the queue`} onClick={() => game.unqueue(index)}>
           ✕
         </button>
       </span>
     </div>
+  );
+}
+
+/**
+ * Change a queued job without taking it out (roadmap stage 52): a craft's times, "until I hold" and
+ * reserve, a fight's kills, healing kept and the drop it hunts for, a timed job's hours. Saved only
+ * when you press Change, so typing never half-changes a job under way.
+ */
+function JobEditor({ job, index, onDone }: { job: QueueJob; index: number; onDone: () => void }) {
+  const game = useGame();
+  const [mode, setMode] = useState<'times' | 'until'>(job.kind === 'craft' && job.until !== undefined ? 'until' : 'times');
+  const [qty, setQty] = useState(job.kind === 'craft' ? (job.until ?? job.qty) : job.kind === 'fight' ? job.qty : Math.round((job.sec / 3600) * 10) / 10);
+  const [keep, setKeep] = useState(job.kind === 'craft' ? (job.keep ?? 0) : job.kind === 'fight' ? (job.keepHeal ?? 0) : 0);
+  const drops = job.kind === 'fight' ? (MONSTERS[job.monsterId]?.loot ?? []) : [];
+  const [huntItem, setHuntItem] = useState(job.kind === 'fight' ? (job.until?.itemId ?? '') : '');
+  const [huntQty, setHuntQty] = useState(job.kind === 'fight' ? (job.until?.qty ?? 10) : 10);
+  const num = (v: string) => Math.max(0, Number(v) || 0);
+  const save = () => {
+    if (job.kind === 'craft') game.editQueued(index, mode === 'until' ? { until: qty, keep } : { until: null, qty, keep });
+    else if (job.kind === 'fight') game.editQueued(index, { qty, keepHeal: keep, hunt: huntItem ? { itemId: huntItem, qty: huntQty } : null });
+    else game.editQueued(index, { hours: qty });
+    onDone();
+  };
+  const name = jobName(job);
+  return (
+    <span className="row wrap text-sm queue-edit" role="group" aria-label={`Change ${name}`} style={{ gap: 6 }}>
+      {job.kind === 'craft' && (
+        <select aria-label="How long" value={mode} onChange={(e) => setMode(e.target.value as 'times' | 'until')}>
+          <option value="times">times</option>
+          <option value="until">until I hold</option>
+        </select>
+      )}
+      <input
+        type="number"
+        min={job.kind === 'timed' ? 0 : 1}
+        step={job.kind === 'timed' ? 0.5 : 1}
+        aria-label={job.kind === 'craft' ? (mode === 'times' ? 'How many times' : 'How many to hold') : job.kind === 'fight' ? 'Kills at most' : 'Hours (0: until it stops by itself)'}
+        value={qty}
+        onChange={(e) => setQty(num(e.target.value))}
+        style={{ width: '6em' }}
+      />
+      <span className="muted">{job.kind === 'fight' ? 'kills' : job.kind === 'timed' ? 'hours' : ''}</span>
+      {job.kind !== 'timed' && (
+        <label className="row" style={{ gap: 4 }}>
+          <span className="muted">{job.kind === 'craft' ? 'keep at least' : 'stop at my last'}</span>
+          <input type="number" min={0} aria-label={job.kind === 'craft' ? 'Keep at least, of each ingredient' : 'Stop at my last healing items'} value={keep} onChange={(e) => setKeep(num(e.target.value))} style={{ width: '5em' }} />
+          <span className="muted">{job.kind === 'craft' ? 'of each ingredient' : 'healing'}</span>
+        </label>
+      )}
+      {job.kind === 'fight' && drops.length > 0 && (
+        <label className="row" style={{ gap: 4 }}>
+          <span className="muted">until I hold</span>
+          <input type="number" min={1} aria-label="How many of the drop to hold" value={huntQty} disabled={!huntItem} onChange={(e) => setHuntQty(Math.max(1, num(e.target.value)))} style={{ width: '5em' }} />
+          <select aria-label="Drop to hunt for" value={huntItem} onChange={(e) => setHuntItem(e.target.value)}>
+            <option value="">any drop (kills only)</option>
+            {drops.map((d) => (
+              <option key={d.itemId} value={d.itemId}>
+                {ITEMS[d.itemId]?.name ?? d.itemId}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <button className="small primary" onClick={save}>
+        Change
+      </button>
+      <button className="small" onClick={onDone}>
+        Cancel
+      </button>
+    </span>
   );
 }
 

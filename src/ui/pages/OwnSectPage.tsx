@@ -414,6 +414,7 @@ function OwnShelves() {
                     {/* As many as you like in one press (roadmap stage 40, flawzz). */}
                     <QtyBuy
                       name={ITEMS[e.itemId]?.name ?? e.itemId}
+                      itemId={e.itemId}
                       price={e.price}
                       unit="spirit stones"
                       most={e.price > 0 ? s.spiritStones / e.price : 0}

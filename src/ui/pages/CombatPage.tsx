@@ -1,4 +1,5 @@
 import { BELOW_OPENS } from '../../data/worldBelow';
+import { WearForThis } from '../WearForThis';
 import { COMBAT_JOB_MAX } from '../../engine/systems/activityQueue';
 import { ActivityQueue } from '../ActivityQueue';
 import { FightQueueControl } from '../CardQueue';
@@ -823,6 +824,7 @@ function DungeonList() {
           Fixed gauntlets ending in a boss. Vitality carries between fights, and only the final chest pays out loot. Choose how many runs, or keep going while you can pay the entry; leave part-way and your place is kept, with the vitality you left with.
         </div>
       </details>
+      <WearForThis what="dungeons" />
       <div className="grid">{near.map(card)}</div>
       {easier.length > 0 && (
         <details className="section-fold mt-3">

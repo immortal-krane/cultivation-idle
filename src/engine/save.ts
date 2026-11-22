@@ -209,6 +209,15 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  129: (raw) => {
+    // Small things that save time, release 2 (roadmap stage 52): queue routines, Again, the gear to
+    // put back after an activity, and low-stock suggestions. None yet.
+    raw.routines ??= [];
+    raw.lastJobs ??= { craft: null, fight: null, last: null };
+    raw.gearBefore ??= null;
+    raw.restock ??= [];
+    return raw;
+  },
   128: (raw) => {
     // Heaven's Will (roadmap stage 52): the tides are read from the calendar at the next tick.
     raw.heaven ??= { tides: [], seen: [], read: [], overcome: [] };

@@ -622,6 +622,7 @@ function ExchangeButtons({ shop, itemId, cost, locked }: { shop: 'treasury' | 'l
   return (
     <QtyBuy
       name={ITEMS[itemId].name}
+      itemId={itemId}
       price={cost}
       unit="contribution"
       most={cost > 0 ? s.sect.contribution / cost : 0}

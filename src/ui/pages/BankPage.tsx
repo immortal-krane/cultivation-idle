@@ -1,4 +1,5 @@
 import { KeepUp } from '../KeepUp';
+import { RestockRuleEditor } from '../Restock';
 import { GoalAction } from '../GoalAction';
 import { useEffect, useRef, useState } from 'react';
 import { finalStatChanges, type FinalStatChange } from '../../engine/systems/gearCompare';
@@ -526,6 +527,7 @@ export function BankPage() {
               </div>
               <ItemOrigins id={sel.id} />
               <TrackGoal key={sel.id} id={sel.id} />
+              <RestockRuleEditor key={`restock-${sel.id}`} itemId={sel.id} />
             </>
           )}
         </section>

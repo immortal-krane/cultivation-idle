@@ -594,3 +594,6 @@ button, input, select, textarea {
 
 /* The way back to a plan (ui/ReturnBar.tsx): a slim strip above the page, its buttons at the end. */
 .return-bar { justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 12px; }
+
+/* The number key for a choice (ui/choiceKeys.tsx): a small boxed digit before its words. */
+.choice-key { display: inline-block; min-width: 1.4em; margin-right: 6px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: 0.8em; text-align: center; }

@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import { CRAFT_JOB_MAX } from '../data/crafting';
 import { SKILL_ACTIONS } from '../data/skills';
-import { COMBAT_JOB_MAX, queueRoom } from '../engine/systems/activityQueue';
+import { COMBAT_JOB_MAX, jobEstimate, queueRoom } from '../engine/systems/activityQueue';
+import { MONSTERS } from '../data/combat';
+import { ITEMS } from '../data/items';
+import { dropOdds } from '../engine/systems/combat';
+import { haveForCost } from '../engine/systems/inventory';
+import { about } from './format';
 import { BatchPlan } from './BatchPlan';
 import { takeRestore } from './returnTrip';
 import { useGame } from './useGame';
@@ -25,6 +30,9 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
   const [typed, setTyped] = useState<number | null>(null);
   const qty = typed ?? perJob;
   const [said, setSaid] = useState<string | null>(null);
+  // Hunt until you hold enough of one drop (roadmap stage 52), the kills above being the most it takes.
+  const [huntFor, setHuntFor] = useState('');
+  const [holdQty, setHoldQty] = useState(10);
   const room = queueRoom(s);
   if (!open) {
     return (
@@ -34,22 +42,47 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
     );
   }
   const ok = qty >= 1 && qty <= COMBAT_JOB_MAX && room > 0;
+  const drops = MONSTERS[monsterId]?.loot ?? [];
+  const hunt = huntFor && drops.some((d) => d.itemId === huntFor) ? { itemId: huntFor, qty: holdQty } : null;
   return (
-    <div className="card-queue" role="group" aria-label={`Queue ${name}`}>
+    <div className="col stack-1" role="group" aria-label={`Queue ${name}`}>
+    <div className="card-queue">
       <input type="number" aria-label="Kills to queue" min={1} max={COMBAT_JOB_MAX} value={qty} onChange={(e) => setTyped(wholeNumber(e.target.value))} />
       <button
         className="small primary"
         disabled={!ok}
         onClick={() => {
-          const added = game.queueFight(regionId, monsterId, qty, keepHeal > 0 ? { keepHeal } : {});
-          setSaid(added ? `Queued ${qty.toLocaleString()} kills, place ${game.state.activityQueue.length} in the queue.` : 'The queue is full.');
+          const added = game.queueFight(regionId, monsterId, qty, { ...(keepHeal > 0 ? { keepHeal } : {}), ...(hunt ? { until: hunt } : {}) });
+          setSaid(
+            added
+              ? hunt
+                ? `Queued: hunt until you hold ${hunt.qty.toLocaleString()} ${ITEMS[hunt.itemId]?.name ?? ''}, ${qty.toLocaleString()} kills at most.`
+                : `Queued ${qty.toLocaleString()} kills, place ${game.state.activityQueue.length} in the queue.`
+              : 'The queue is full.',
+          );
         }}
       >
-        Add {qty >= 1 ? qty.toLocaleString() : ''} kills
+        {hunt ? `Hunt, ${qty >= 1 ? qty.toLocaleString() : ''} kills at most` : `Add ${qty >= 1 ? qty.toLocaleString() : ''} kills`}
       </button>
       <button className="small" aria-label="Close" onClick={() => setOpen(false)}>
         ✕
       </button>
+    </div>
+      {drops.length > 0 && (
+        <label className="row wrap text-sm" style={{ gap: 4 }}>
+          <span className="muted">until I hold</span>
+          <input type="number" min={1} aria-label="How many of the drop to hold" value={holdQty} disabled={!huntFor} onChange={(e) => setHoldQty(Math.max(1, wholeNumber(e.target.value)))} style={{ width: '5em' }} />
+          <select aria-label="Drop to hunt for" value={huntFor} onChange={(e) => setHuntFor(e.target.value)}>
+            <option value="">(any drop: kills only)</option>
+            {drops.map((d) => (
+              <option key={d.itemId} value={d.itemId}>
+                {ITEMS[d.itemId]?.name ?? d.itemId}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {hunt && <HuntOdds regionId={regionId} monsterId={monsterId} itemId={hunt.itemId} hold={hunt.qty} limit={qty} />}
       {keepHeal > 0 && <span className="faint text-xs">Stops at your last {keepHeal} healing items.</span>}
       {said && (
         <span className="faint text-xs" role="status">
@@ -57,6 +90,32 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
         </span>
       )}
     </div>
+  );
+}
+
+/**
+ * The real chance of the drop per kill and an estimate of the kills and time to hold enough, from your
+ * kill rate now: an estimate, said as one, since every kill is a fresh roll.
+ */
+function HuntOdds({ regionId, monsterId, itemId, hold, limit }: { regionId: string; monsterId: string; itemId: string; hold: number; limit: number }) {
+  const game = useGame();
+  const s = game.state;
+  const entry = MONSTERS[monsterId]?.loot.find((d) => d.itemId === itemId);
+  if (!entry) return null;
+  const odds = dropOdds(s, game.mods(), entry.chance).chance;
+  const need = Math.max(0, hold - haveForCost(s, itemId));
+  const each = (entry.min + entry.max) / 2;
+  const kills = need === 0 ? 0 : Math.ceil(need / Math.max(1e-9, odds * each));
+  const perKill = jobEstimate(game, { kind: 'fight', regionId, monsterId, qty: 1, done: 0 }).sec;
+  const pct = odds * 100;
+  return (
+    <span className="faint text-xs">
+      {pct >= 10 ? Math.round(pct) : pct >= 1 ? pct.toFixed(1) : pct.toPrecision(2)}% a kill, {entry.min === entry.max ? entry.min : `${entry.min}–${entry.max}`} each.{' '}
+      {need === 0
+        ? 'You hold that many already.'
+        : `An estimate: about ${kills.toLocaleString()} kills${perKill ? `, ${about(kills * perKill)}` : ''} for the ${need.toLocaleString()} more.`}
+      {kills > limit ? ` More than the ${limit.toLocaleString()} kills set, so it may stop short.` : ''}
+    </span>
   );
 }
 

@@ -25,7 +25,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 129;
+export const SAVE_VERSION = 130;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -776,6 +776,8 @@ export interface FightJob {
   done: number;
   /** Stop before the healing item you eat in a fight goes below this many. */
   keepHeal?: number;
+  /** Done once you hold this many of a drop, or at `qty` kills, whichever comes first (roadmap stage 52). */
+  until?: { itemId: string; qty: number };
   waiting?: string;
 }
 
@@ -794,6 +796,29 @@ export interface TimedJob {
 }
 
 export type QueueJob = CraftJob | FightJob | TimedJob;
+
+/**
+ * A queue job kept for later, without its progress (roadmap stage 52: routines and Again). `feeder`
+ * marks a gathering or craft whose output only fed a later craft in the routine: it is planned again
+ * from what you hold when the routine is loaded, rather than copied.
+ */
+export type RoutineJob =
+  | (Omit<CraftJob, 'made' | 'waiting'> & { feeder?: boolean })
+  | Omit<FightJob, 'done' | 'waiting'>
+  | Omit<TimedJob, 'spent' | 'waiting'>;
+
+/** A named set of queue jobs, loaded in one press (systems/routines.ts). */
+export interface Routine {
+  name: string;
+  jobs: RoutineJob[];
+}
+
+/** Suggest planning an item back up to `to` once it falls below `below` (systems/routines.ts). Never automatic. */
+export interface RestockRule {
+  itemId: string;
+  below: number;
+  to: number;
+}
 
 /**
  * What you do when nothing else is asked of you (a player, 2026-11-21): when the queue is done, while
@@ -1891,6 +1916,14 @@ export interface GameState {
   idleActivity: IdleActivity;
   /** Named sets of gear and belt to change into at once (systems/presets.ts). */
   gearSets: GearSet[];
+  /** Queue routines kept under a name (systems/routines.ts, roadmap stage 52). */
+  routines: Routine[];
+  /** The last craft and fight you queued, for Again and the repeat key; `last` is the newer. */
+  lastJobs: { craft: RoutineJob | null; fight: RoutineJob | null; last: 'craft' | 'fight' | null };
+  /** What you had on before wearing a set for an activity, for Put back; cleared once it is put back. */
+  gearBefore: { name: string; set: GearSet } | null;
+  /** Low-stock suggestions (systems/routines.ts). */
+  restock: RestockRule[];
   /** Things you are working toward, shown in the sidebar (systems/presets.ts). */
   goals: Goal[];
   /**
@@ -2280,6 +2313,10 @@ export function createInitialState(seed: number, now: number): GameState {
     activityQueue: [],
     idleActivity: 'meditate',
     gearSets: [],
+    routines: [],
+    lastJobs: { craft: null, fight: null, last: null },
+    gearBefore: null,
+    restock: [],
     goals: [],
     favourites: [],
     opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },

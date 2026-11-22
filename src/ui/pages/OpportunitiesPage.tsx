@@ -1,3 +1,4 @@
+import { ChoiceKey } from '../choiceKeys';
 import { useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { OPPORTUNITIES, OPPORTUNITY_BY_ID, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX, type Choice, type OpportunityDef } from '../../data/opportunities';
@@ -100,9 +101,9 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
         </span>
       </div>
       <div className="muted">{fillText(inst, def.text)}</div>
-      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(230px, 100%), 1fr))' }}>
-        {def.choices.map((choice) => (
-          <ChoiceCard key={choice.id} inst={inst} choice={choice} />
+      <div className="grid" data-choices="" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(230px, 100%), 1fr))' }}>
+        {def.choices.map((choice, i) => (
+          <ChoiceCard key={choice.id} inst={inst} choice={choice} n={i + 1} />
         ))}
       </div>
       <div style={{ alignSelf: 'flex-end' }}>
@@ -115,7 +116,7 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
 }
 
 /** One answer to an encounter, here and in the walk's meetings (world3d/WildsFinds.tsx). */
-export function ChoiceCard({ inst, choice }: { inst: OpportunityInstance; choice: Choice }) {
+export function ChoiceCard({ inst, choice, n }: { inst: OpportunityInstance; choice: Choice; n?: number }) {
   const game = useGame();
   const cost = choiceCost(choice, inst.realm);
   const afford = canAfford(game, choice, inst.realm);
@@ -128,7 +129,8 @@ export function ChoiceCard({ inst, choice }: { inst: OpportunityInstance; choice
 
   return (
     <div className="card">
-      <button className={afford.ok ? 'primary' : ''} disabled={!afford.ok} onClick={() => game.resolveOpportunity(inst.uid, choice.id)} style={{ textAlign: 'left' }}>
+      <button className={afford.ok ? 'primary' : ''} data-choice={n} disabled={!afford.ok} onClick={() => game.resolveOpportunity(inst.uid, choice.id)} style={{ textAlign: 'left' }}>
+        {n !== undefined && n < 10 && <ChoiceKey n={n} />}
         {fillText(inst, choice.label)}
       </button>
       {costParts.length > 0 && <div className="faint text-xs">Cost: {costParts.join(' · ')}</div>}

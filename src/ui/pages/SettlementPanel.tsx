@@ -6,6 +6,8 @@ import { activeMeal, mealDuration, mealOutcome } from '../../engine/systems/inve
 import { isJunk, isLocked, junkForSale, menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
 import { courtesyHere } from '../../engine/systems/recognition';
 import { AmountSlider, ModifierList } from '../components';
+import { stillNeeded } from '../AmountPicker';
+import { useReturnTrip } from '../returnTrip';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
 import { PurseBar } from '../Purse';
@@ -117,6 +119,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
   const [own, setOwn] = useState('');
   const mine = Math.min(BUY_MAX, Math.floor(Number(own)));
   const amounts = mine >= 1 && !BUY_AMOUNTS.includes(mine) ? [...BUY_AMOUNTS, mine] : BUY_AMOUNTS;
+  const trip = useReturnTrip();
   const needle = filter.trim().toLowerCase();
   const price = new Map(stock.map((e) => [e.itemId, e.price]));
   const base = (id: string) => `item:${ITEMS[id]?.baseId ?? id}`;
@@ -169,6 +172,22 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
                     ×{n}
                   </button>
                 ))}
+                {(() => {
+                  // What a tracked goal or the plan you left still needs (roadmap stage 52).
+                  const want = stillNeeded(s, e.itemId, trip);
+                  if (!want || amounts.includes(want.n) || want.n > BUY_MAX) return null;
+                  return (
+                    <button
+                      className="small primary"
+                      disabled={s.spiritStones < e.price * want.n}
+                      aria-label={`Buy ${want.n} ${item.name}, ${want.why}`}
+                      title={`${want.n.toLocaleString()} ${want.why}: 💠 ${fmt(e.price * want.n)}`}
+                      onClick={() => game.buyGoods(e.itemId, want.n) && record(e.price * want.n)}
+                    >
+                      ×{want.n.toLocaleString()} {want.why}
+                    </button>
+                  );
+                })()}
               </span>
             </div>
           );

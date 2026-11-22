@@ -1,3 +1,4 @@
+import { ChoiceKey } from './choiceKeys';
 import { Fragment, useEffect, useId, useRef, useState } from 'react';
 import { STORY_PLAYS, type Stance } from '../data/storyPlay';
 import type { StoryFightResult } from '../engine/systems/storyPlay';
@@ -155,16 +156,17 @@ export function StoryScene({
           ) : atPlay ? (
             <StoryPlayPanel play={play} onFight={(stance) => setFight(onFight!(stance))} onCraft={(score) => onCraft!(score)} />
           ) : asking ? (
-            <div className="col stack-2" role="group" aria-label="What do you do?">
+            <div className="col stack-2" role="group" aria-label="What do you do?" data-choices="">
               {onLater && (
                 <button className="small" style={{ alignSelf: 'flex-start' }} onClick={onLater} title="Put the story aside: it waits in the top bar until you open it">
                   Decide later
                 </button>
               )}
-              {beat.choices!.map((c) => {
+              {beat.choices!.map((c, i) => {
                 const blocked = choiceBlocker(state, c.effect);
                 return (
-                  <button key={c.id} className="primary story-choice" disabled={!!blocked} title={blocked ?? undefined} onClick={() => onChoose?.(c.id)}>
+                  <button key={c.id} className="primary story-choice" data-choice={i + 1} disabled={!!blocked} title={blocked ?? undefined} onClick={() => onChoose?.(c.id)}>
+                    {i < 9 && <ChoiceKey n={i + 1} />}
                     {fill(state, c.label)}
                     {blocked && <span className="text-xs"> ({blocked})</span>}
                   </button>

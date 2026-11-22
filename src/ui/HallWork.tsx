@@ -27,6 +27,28 @@ type Act = (what: () => Promise<unknown>, done?: string) => Promise<void>;
 const pctOf = (x: number) => `${Math.round(x * 100)}%`;
 
 /** Claim a share with a receipt, so it cannot be lost between the server and the save. */
+const LAST_EXPEDITION = 'ascendant-dao:last-expedition';
+
+/** Where and as what you last sent a party from this device, or null. */
+function lastExpedition(): { place: ExpeditionPlace; role: ExpeditionRole } | null {
+  try {
+    const raw = localStorage.getItem(LAST_EXPEDITION);
+    const last = raw ? (JSON.parse(raw) as { place: ExpeditionPlace; role: ExpeditionRole }) : null;
+    // A place since renamed or removed is not offered back.
+    return last && PLACE_BY_ID[last.place] ? last : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberExpedition(place: ExpeditionPlace, role: ExpeditionRole): void {
+  try {
+    localStorage.setItem(LAST_EXPEDITION, JSON.stringify({ place, role }));
+  } catch {
+    // Private windows refuse storage; the choice is simply not remembered.
+  }
+}
+
 async function claimShare(game: ReturnType<typeof useGame>, claim: (slot: number) => Promise<Parameters<typeof collect>[1][number] | null>): Promise<void> {
   const me = session.account;
   if (!me) throw new Error('Sign in to claim.');
@@ -51,8 +73,9 @@ function Expedition({ work, busy, act }: { work: HallWork; busy: boolean; act: A
   const game = useGame();
   const s = game.state;
   const name = s.player.name || 'A cultivator';
-  const [place, setPlace] = useState<ExpeditionPlace>('battlefield');
-  const [role, setRole] = useState<ExpeditionRole>('fighter1');
+  // The place and role you last set out with (roadmap stage 52: send the same again), on this device.
+  const [place, setPlace] = useState<ExpeditionPlace>(() => lastExpedition()?.place ?? 'battlefield');
+  const [role, setRole] = useState<ExpeditionRole>(() => lastExpedition()?.role ?? 'fighter1');
   const e = work.expedition;
   const mine = e?.party.find((p) => p.me);
   const holder = (r: ExpeditionRole) => e?.party.find((p) => p.role === r);
@@ -92,7 +115,10 @@ function Expedition({ work, busy, act }: { work: HallWork; busy: boolean; act: A
         <span className="text-xs">
           You would bring {pctOf(strength)} as {EXPEDITION_ROLES.find((r) => r.id === role)!.name.toLowerCase()}.
         </span>
-        <button className="small primary" disabled={busy} onClick={() => void act(() => joinExpedition(place, role, strength, name), `A party gathers for ${def.name}.`)}>
+        <button className="small primary" disabled={busy} onClick={() => {
+            rememberExpedition(place, role);
+            void act(() => joinExpedition(place, role, strength, name), `A party gathers for ${def.name}.`);
+          }}>
           Gather a party
         </button>
       </div>

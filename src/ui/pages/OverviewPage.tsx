@@ -1,4 +1,6 @@
 import { dailyTaskProgress } from '../../engine/systems/time';
+import { RestockDue } from '../Restock';
+import { restockDue } from '../../engine/systems/routines';
 import { ClaimAllDaily } from '../ClaimAllDaily';
 import { useRef } from 'react';
 import { ITEMS } from '../../data/items';
@@ -205,8 +207,9 @@ export function OverviewPage() {
 
           <section className="panel col" aria-labelledby="ov-waiting">
             <h3 id="ov-waiting">Waiting for you</h3>
+            <RestockDue />
             {waiting.length === 0 ? (
-              <span className="faint text-sm">Nothing is waiting for you right now.</span>
+              restockDue(s).length > 0 ? null : <span className="faint text-sm">Nothing is waiting for you right now.</span>
             ) : (
               <ul className="overview-list">
                 {waiting.map((w) => (

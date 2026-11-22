@@ -58,6 +58,7 @@ export function jobName(job: QueueJob): string {
 export function jobProgress(job: QueueJob): string {
   if (job.kind === 'craft' && job.until !== undefined) return `${amount(job.made)} made, until you hold ${amount(job.until)}`;
   if (job.kind === 'craft') return `${amount(job.made)} / ${amount(job.qty)}`;
+  if (job.kind === 'fight' && job.until) return `${amount(job.done)} / ${amount(job.qty)} kills at most, until you hold ${amount(job.until.qty)} ${ITEMS[job.until.itemId]?.name ?? ''}`;
   if (job.kind === 'fight') return `${amount(job.done)} / ${amount(job.qty)} kills`;
   const h = (sec: number) => `${Math.round((sec / 3600) * 10) / 10}h`;
   return job.sec > 0 ? `${h(job.spent)} / ${h(job.sec)}` : `${h(job.spent)}, until it stops`;
@@ -80,12 +81,15 @@ export function queueCraft(state: GameState, actionId: string, qty: number, opts
 }
 
 /** A fight: so many kills, waiting whenever the healing you eat is down to `keepHeal`. */
-export function queueFight(state: GameState, regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number } = {}): boolean {
+export function queueFight(state: GameState, regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number; until?: { itemId: string; qty: number } } = {}): boolean {
   const n = Math.min(COMBAT_JOB_MAX, Math.floor(qty));
   const region = REGIONS.find((r) => r.id === regionId);
   if (!region?.monsters.includes(monsterId) || !MONSTERS[monsterId] || !(n >= 1) || queueRoom(state) <= 0) return false;
   const keepHeal = count(opts.keepHeal);
-  state.activityQueue.push({ kind: 'fight', regionId, monsterId, qty: n, done: 0, ...(keepHeal !== undefined ? { keepHeal } : {}) });
+  // Hunting until you hold a drop: only one this beast can drop, and `qty` stays the kill limit.
+  const holdQty = count(opts.until?.qty);
+  const until = opts.until && holdQty && MONSTERS[monsterId].loot.some((l) => l.itemId === opts.until!.itemId) ? { itemId: opts.until.itemId, qty: holdQty } : undefined;
+  state.activityQueue.push({ kind: 'fight', regionId, monsterId, qty: n, done: 0, ...(keepHeal !== undefined ? { keepHeal } : {}), ...(until ? { until } : {}) });
   return true;
 }
 
@@ -97,6 +101,72 @@ export function queueTimed(state: GameState, activity: TimedActivity, hours: num
   if (activity === 'contemplate' && !(daoId && DAOS[daoId])) return false;
   state.activityQueue.push({ kind: 'timed', activity, ...(activity === 'contemplate' ? { daoId } : {}), sec: Math.round(hours * 3600), spent: 0 });
   return true;
+}
+
+/** A change to a queued job's amounts, from its row (roadmap stage 52): only what is given changes. */
+export interface JobEdit {
+  /** A craft's times or its most, a fight's kills. */
+  qty?: number;
+  /** A craft: hold so many of what it makes; null goes back to "times". */
+  until?: number | null;
+  /** A craft: keep at least so many of each ingredient; 0 or null keeps none. */
+  keep?: number | null;
+  /** A fight: stop at your last so many healing items; 0 or null does not. */
+  keepHeal?: number | null;
+  /** A fight: done once you hold so many of a drop; null hunts by kills only. */
+  hunt?: { itemId: string; qty: number } | null;
+  /** A timed job: hours; 0 runs until it stops by itself, where the activity can. */
+  hours?: number;
+}
+
+/**
+ * Change a queued job's amounts in place, without taking it out and adding it again. Nothing else in
+ * the queue moves. Returns whether the job is now already done (a count lowered to what it has made),
+ * for the caller to finish it; false when nothing was changed.
+ */
+export function editJob(state: GameState, index: number, edit: JobEdit): boolean | null {
+  const job = state.activityQueue[index];
+  if (!job) return null;
+  const whole = (n: number, max: number) => Math.max(1, Math.min(max, Math.floor(n)));
+  if (job.kind === 'craft') {
+    if (edit.until !== undefined) {
+      if (edit.until === null) {
+        delete job.until;
+        if (job.qty >= CRAFT_JOB_MAX && edit.qty === undefined) job.qty = Math.max(job.made + 1, 10);
+      } else if (edit.until >= 1) {
+        job.until = whole(edit.until, CRAFT_JOB_MAX);
+        job.qty = CRAFT_JOB_MAX;
+      }
+    }
+    if (edit.qty !== undefined && edit.qty >= 1 && job.until === undefined) job.qty = whole(edit.qty, CRAFT_JOB_MAX);
+    if (edit.keep !== undefined) {
+      if (edit.keep && edit.keep >= 1) job.keep = whole(edit.keep, CRAFT_JOB_MAX);
+      else delete job.keep;
+    }
+    delete job.waiting;
+    return job.made >= job.qty;
+  }
+  if (job.kind === 'fight') {
+    if (edit.qty !== undefined && edit.qty >= 1) job.qty = whole(edit.qty, COMBAT_JOB_MAX);
+    if (edit.keepHeal !== undefined) {
+      if (edit.keepHeal && edit.keepHeal >= 1) job.keepHeal = whole(edit.keepHeal, COMBAT_JOB_MAX);
+      else delete job.keepHeal;
+    }
+    if (edit.hunt !== undefined) {
+      if (edit.hunt && edit.hunt.qty >= 1) job.until = { itemId: edit.hunt.itemId, qty: whole(edit.hunt.qty, COMBAT_JOB_MAX) };
+      else delete job.until;
+    }
+    delete job.waiting;
+    return job.done >= job.qty;
+  }
+  if (edit.hours !== undefined && edit.hours >= 0 && edit.hours <= TIMED_JOB_MAX_HOURS) {
+    const def = TIMED_ACTIVITIES.find((a) => a.id === job.activity);
+    if (edit.hours === 0 && !def?.untilStops) return false;
+    job.sec = Math.round(edit.hours * 3600);
+    delete job.waiting;
+    return job.sec > 0 && job.spent >= job.sec;
+  }
+  return false;
 }
 
 function matches(job: QueueJob | undefined, a: ActionState | null): boolean {
@@ -274,6 +344,7 @@ const tidy = (reason: string) => reason.replace(/\.$/, '');
  * hold" that you already hold.
  */
 function satisfied(state: GameState, job: QueueJob): boolean {
+  if (job.kind === 'fight' && job.until) return haveForCost(state, job.until.itemId) >= job.until.qty;
   if (job.kind !== 'craft' || job.until === undefined) return false;
   const out = SKILL_ACTIONS[job.actionId]?.outputs[0];
   return !!out && itemCount(state, out.itemId) >= job.until;
@@ -305,7 +376,7 @@ export function runQueue(g: GameContext): boolean {
     const job = q[0];
     if (satisfied(g.state, job)) {
       q.shift();
-      g.log(`Queue: ${jobName(job)} done: you hold ${job.kind === 'craft' ? amount(job.until!) : ''}.`, 'success');
+      g.log(`Queue: ${jobName(job)} done: you hold ${job.kind === 'craft' ? amount(job.until!) : job.kind === 'fight' && job.until ? `${amount(job.until.qty)} ${ITEMS[job.until.itemId]?.name ?? ''}` : ''}.`, 'success');
       tries++;
       continue;
     }
@@ -484,6 +555,11 @@ export function queueKill(g: GameContext): void {
   if (job?.kind !== 'fight') return;
   if (++job.done >= job.qty) {
     finishJob(g, `${jobName(job)} done, ${amount(job.qty)} ${job.qty === 1 ? 'kill' : 'kills'}.`);
+    return;
+  }
+  // Hunting until you hold enough of a drop (roadmap stage 52): the first of the two to come stops it.
+  if (job.until && haveForCost(g.state, job.until.itemId) >= job.until.qty) {
+    finishJob(g, `${jobName(job)} done: you hold ${amount(job.until.qty)} ${ITEMS[job.until.itemId]?.name ?? ''}, after ${amount(job.done)} ${job.done === 1 ? 'kill' : 'kills'}.`);
     return;
   }
   // Down to the healing it was told to keep: it waits, and goes on once there is more.

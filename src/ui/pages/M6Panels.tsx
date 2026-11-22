@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { itemCount } from '../../engine/systems/inventory';
+import { AmountPicker } from '../AmountPicker';
+import { foodsToLevel } from '../../engine/systems/beasts';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { BEAST_BY_ID, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, READINGS } from '../../data/divination';
@@ -203,6 +206,40 @@ function CompanionSlot({ index }: { index: number }) {
   );
 }
 
+/**
+ * How much to feed (roadmap stage 52): to the next level or to your taming limit, worked out from the
+ * food's worth, or all you hold, with the food it will use said before you press. Nothing past the
+ * limit is eaten (systems/beasts.ts feeds one at a time).
+ */
+function FeedAmount({ uid, food, level, cap }: { uid: number; food: string; level: number; cap: number }) {
+  const game = useGame();
+  const s = game.state;
+  const have = itemCount(s, food);
+  const toNext = foodsToLevel(s, uid, food, level + 1);
+  const toCap = foodsToLevel(s, uid, food, cap);
+  const [n, setN] = useState(Math.max(1, Math.min(have, toNext)));
+  const qty = Math.max(1, Math.min(n, have));
+  return (
+    <div className="row wrap" style={{ gap: 6 }}>
+      <AmountPicker
+        label={`How many ${ITEMS[food]?.name ?? 'food'} to feed`}
+        value={qty}
+        max={have}
+        onChange={setN}
+        presets={[
+          { label: 'Next level', n: toNext, title: `Enough for level ${level + 1}` },
+          { label: 'To your limit', n: toCap, title: `Enough for level ${cap}, your taming limit` },
+          { label: 'All', n: have, title: 'All you hold' },
+        ]}
+      />
+      <button className="small primary" disabled={have < 1} onClick={() => game.feedBeast(uid, food, qty)}>
+        Feed {qty.toLocaleString()}
+      </button>
+      {toNext > have && <span className="faint text-xs">{toNext.toLocaleString()} would reach the next level; you hold {have.toLocaleString()}.</span>}
+    </div>
+  );
+}
+
 function BeastCard({ uid }: { uid: number }) {
   const game = useGame();
   const s = game.state;
@@ -254,13 +291,8 @@ function BeastCard({ uid }: { uid: number }) {
             </option>
           ))}
         </SteadySelect>
-        <button className="small primary" disabled={!food || capped} onClick={() => game.feedBeast(uid, food, 1)}>
-          ×1
-        </button>
-        <button className="small" disabled={!food || capped} onClick={() => game.feedBeast(uid, food, 10)}>
-          ×10
-        </button>
       </div>
+      {food && !capped && <FeedAmount key={food} uid={uid} food={food} level={level} cap={cap} />}
       {/* A spare: bound into one of its own kind, it makes that one stronger (systems/beasts.ts). */}
       {!isCompanion && bindTarget(s, uid) && (
         <ConfirmButton

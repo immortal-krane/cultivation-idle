@@ -8,6 +8,7 @@ import {
   BEAST_BY_ID,
   BEAST_MAX_LEVEL,
   beastLevelFromXp,
+  beastXpForLevel,
   FEED_TAMING_XP_MULT,
   FEED_XP,
   HATCH_TAMING_XP_PER_LEVEL,
@@ -176,6 +177,20 @@ export function feedValue(itemId: string): number {
   return food ? Math.round(food.heal / 10) : 0;
 }
 
+/** How much experience one of this food gives a beast now, with Beast Taming's ability and the tide. */
+export function feedEach(state: GameState, itemId: string): number {
+  return feedValue(itemId) * (1 + abilityValue(state, 'beastTaming') / 100) * tideBeastMult(state);
+}
+
+/** How many of a food bring a beast to `level` (at most your taming limit): what "to the next level" feeds. */
+export function foodsToLevel(state: GameState, uid: number, itemId: string, level: number): number {
+  const beast = findBeast(state, uid);
+  const each = feedEach(state, itemId);
+  if (!beast || each <= 0) return 0;
+  const target = beastXpForLevel(Math.min(level, beastLevelCap(state)));
+  return Math.max(0, Math.ceil((target - beast.xp) / each));
+}
+
 export function feedBeast(g: GameContext, uid: number, itemId: string, qty = 1): number {
   const s = g.state;
   const beast = findBeast(s, uid);
@@ -187,7 +202,7 @@ export function feedBeast(g: GameContext, uid: number, itemId: string, qty = 1):
   // Feed one at a time so nothing is wasted once the beast reaches its tamer's cap.
   while (fed < qty && itemCount(s, itemId) > 0 && beastLevelFromXp(beast.xp) < cap) {
     removeItem(s, itemId, 1);
-    beast.xp += value * (1 + abilityValue(s, 'beastTaming') / 100) * tideBeastMult(s);
+    beast.xp += feedEach(s, itemId);
     fed++;
   }
   if (fed === 0) {

@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { WearForThis } from '../WearForThis';
 import {
   BLOODLINE_FAMILIES,
   BLOODLINES,
@@ -483,6 +484,7 @@ function TrialCard() {
         </strong>
         <strong>{pct(chance)}</strong>
       </div>
+      <WearForThis what="the trial" />
       <div className="muted text-sm">{next.trial.line}</div>
       <div className="faint text-xs">
         {setup.base.length} impacts, {KIND_WORDS[next.trial.kind]}, rising in force. The percentage is a forecast: how often a fair, automatic guard survives with what

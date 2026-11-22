@@ -2,7 +2,7 @@ import { roomFor } from '../supporter';
 import { ITEMS } from '../../data/items';
 import { PATHS, TECHNIQUES } from '../../data/combat';
 import type { EquipSlot } from '../../data/types';
-import type { GearSetParts } from '../state';
+import type { GearSet, GearSetParts } from '../state';
 import type { GameState } from '../state';
 import { findBeast } from './beasts';
 import { itemCount } from './inventory';
@@ -43,9 +43,15 @@ export const PART_NAMES: [keyof GearSetParts, string][] = [
 export function saveGearSet(state: GameState, index: number, name: string, parts?: GearSetParts): boolean {
   const sets = state.gearSets;
   if (index < 0 || index > sets.length || index >= roomFor(GEAR_SETS_MAX)) return false;
+  sets[index] = snapshotSet(state, name.trim().slice(0, 24) || `Set ${index + 1}`, parts ?? sets[index]?.parts ?? ALL_PARTS);
+  return true;
+}
+
+/** What you have on now, as a set that changes `parts`: kept to put back after wearing a set for an activity. */
+export function snapshotSet(state: GameState, name: string, parts: GearSetParts): GearSet {
   const p = state.player;
-  sets[index] = {
-    name: name.trim().slice(0, 24) || `Set ${index + 1}`,
+  return {
+    name,
     path: p.activePath,
     gear: { ...state.equipment },
     belt: [...p.loadout],
@@ -55,9 +61,8 @@ export function saveGearSet(state: GameState, index: number, name: string, parts
     friends: [...(state.companions.bonusPick ?? [])],
     daos: { combat: [...state.legacy.daoBuild.combat], utility: [...state.legacy.daoBuild.utility] },
     formation: [...state.formations.slots],
-    parts: { ...(parts ?? sets[index]?.parts ?? ALL_PARTS) },
+    parts: { ...parts },
   };
-  return true;
 }
 
 /** Turn one part of a set on or off: what changing into it will change. */
@@ -73,7 +78,11 @@ export function deleteGearSet(state: GameState, index: number): void {
 /** What a set asks for that you no longer have: gear sold or broken, an art forgotten. */
 export function gearSetMissing(state: GameState, index: number): string[] {
   const set = state.gearSets[index];
-  if (!set) return [];
+  return set ? setMissing(state, set) : [];
+}
+
+/** What a set asks for that you no longer have. */
+export function setMissing(state: GameState, set: GearSet): string[] {
   const missing: string[] = [];
   const parts = set.parts ?? ALL_PARTS;
   if (parts.gear) {
@@ -98,7 +107,11 @@ const same = <T>(a: readonly T[] | null | undefined, b: readonly T[]) => !a || (
  */
 export function gearSetWorn(state: GameState, index: number): boolean {
   const set = state.gearSets[index];
-  if (!set) return false;
+  return set ? setWorn(state, set) : false;
+}
+
+/** Whether every part a set changes matches what you have on now. */
+export function setWorn(state: GameState, set: GearSet): boolean {
   const on = set.parts ?? ALL_PARTS;
   const p = state.player;
   if ((on.gear || on.belt) && set.path !== p.activePath) return false;

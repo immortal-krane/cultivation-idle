@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { WearForThis } from '../WearForThis';
 import { goalHave } from '../../engine/systems/presets';
 import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
@@ -84,6 +85,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
       </section>
 
       <NowWorking skill={skill} />
+      {def.kind !== 'passive' && <WearForThis what={def.name} />}
       {def.kind !== 'passive' && <WorkQueue skill={skill} />}
 
       {skill === 'farming' && <FarmPanel />}

@@ -54,6 +54,8 @@ import { MovedNotice } from './ui/MovedNotice';
 import { RaidWarning } from './ui/RaidWarning';
 import { SaveWarning } from './ui/SaveWarning';
 import { ReturnBar } from './ui/ReturnBar';
+import { ShortcutHints } from './ui/ShortcutHints';
+import { pressChoice } from './ui/choiceKeys';
 import { useNotifyEvents } from './ui/useNotifyEvents';
 import { Goals } from './ui/Goals';
 import { updateUnread } from './ui/updatesSeen';
@@ -203,6 +205,14 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         setSearching((o) => !o);
         return;
       }
+      // Number keys pick a choice, and R queues again the last thing you queued (roadmap stage 52).
+      if (pressChoice(e)) return;
+      if (e.key.toLowerCase() === 'r' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !typing(e)) {
+        // Not over a window or the walk, where R means something else (the 3D walk uses it).
+        const covered = [...document.querySelectorAll('dialog[open], [role="dialog"], .walk-mode')].some((el) => !el.classList.contains('queue-drawer'));
+        if (!covered && game.repeatLast()) e.preventDefault();
+        return;
+      }
       if (!e.altKey || e.ctrlKey || e.metaKey || typing(e)) return;
       const hit = PAGE_SHORTCUTS.find((p) => p.key === e.key || `Digit${p.key}` === e.code);
       if (!hit || !isUnlocked(unlockedRef.current, hit.page)) return;
@@ -211,7 +221,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [go]);
+  }, [go, game]);
 
   // Phone drawer and Chronicle sheet (only visible on narrow screens).
   const [navOpen, setNavOpen] = useState(false);
@@ -532,6 +542,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         <MovedNotice />
         {/* The way back to a plan after going for what it was missing (roadmap stage 52). */}
         <ReturnBar />
+        {/* Shortcuts already in the game, offered once where they would save clicks (roadmap stage 52). */}
+        <ShortcutHints />
         {/* The save could not be written to this device: said until it can (ui/SaveWarning.tsx). */}
         <SaveWarning onExport={() => setPage({ id: 'settings' })} />
         {/* Raiders on the road to your sect (Roadmap stage 3): go down to the gate and meet them. */}
