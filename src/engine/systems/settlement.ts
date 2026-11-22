@@ -1,4 +1,5 @@
 import { earnStones, spendStones } from '../state';
+import { SKILL_ACTIONS } from '../../data/skills';
 import { REFINING_STONE } from '../../data/crafting';
 import { chance } from '../rng';
 import { CORE_MARKUP, coresBelow } from '../../data/beastCores';
@@ -139,9 +140,39 @@ export function toggleLock(g: GameContext, itemId: string): void {
 
 /** What a market would take as junk right now, with what it pays. */
 export function junkForSale(state: GameState): { itemId: string; qty: number; paid: number }[] {
+  // What a goal, a low-stock suggestion or the queue still needs is kept back (roadmap stage 52):
+  // marked junk or not, it is never sold out from under them.
+  const keep = new Map<string, number>();
   return Object.entries(state.bank)
     .filter(([id, qty]) => qty > 0 && ITEMS[id] && marketPays(id) > 0 && isJunk(state, id))
-    .map(([itemId, qty]) => ({ itemId, qty, paid: marketPays(itemId) * qty }));
+    .map(([itemId, qty]) => {
+      const base = ITEMS[itemId].baseId ?? itemId;
+      if (!keep.has(base)) keep.set(base, keptFor(state, base).qty);
+      const held = Math.min(qty, keep.get(base)!);
+      keep.set(base, keep.get(base)! - held);
+      return { itemId, qty: qty - held, paid: marketPays(itemId) * (qty - held) };
+    })
+    .filter((j) => j.qty > 0);
+}
+
+/**
+ * How many of an item to keep out of any junk sale, and for what: a tracked goal, a low-stock
+ * suggestion, or crafts in the queue that will use it. 0 when nothing wants it.
+ */
+export function keptFor(state: GameState, itemId: string): { qty: number; why: string | null } {
+  const base = ITEMS[itemId]?.baseId ?? itemId;
+  const goal = state.goals.find((g) => g.itemId === base)?.qty ?? 0;
+  const restock = state.restock.find((r) => r.itemId === base)?.to ?? 0;
+  let queued = 0;
+  for (const job of state.activityQueue) {
+    if (job.kind !== 'craft') continue;
+    const def = SKILL_ACTIONS[job.actionId];
+    const inp = def?.inputs.find((i) => (ITEMS[i.itemId]?.baseId ?? i.itemId) === base);
+    if (inp) queued += inp.qty * Math.max(0, (job.until !== undefined ? 1 : job.qty - job.made)) + (job.keep ?? 0);
+  }
+  const qty = Math.max(goal, restock, queued);
+  const why = qty === 0 ? null : qty === queued ? 'the queue' : qty === goal ? 'your goal' : 'a low-stock suggestion';
+  return { qty, why };
 }
 
 export function toggleJunk(g: GameContext, itemId: string): void {

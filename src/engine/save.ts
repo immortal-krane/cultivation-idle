@@ -209,6 +209,13 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  130: (raw) => {
+    // Small things that save time, release 3 (roadmap stage 52): the breakthrough pills you ticked and
+    // each profession's last recipe, kept. None yet.
+    raw.breakthroughPicks ??= [];
+    raw.lastRecipe ??= {};
+    return raw;
+  },
   129: (raw) => {
     // Small things that save time, release 2 (roadmap stage 52): queue routines, Again, the gear to
     // put back after an activity, and low-stock suggestions. None yet.

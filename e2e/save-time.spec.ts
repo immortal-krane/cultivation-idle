@@ -135,3 +135,24 @@ test('a queued job changes in place', async ({ page }) => {
   const qty = await game(page, (g) => (g.state.activityQueue as { qty: number }[])[0].qty);
   expect(qty).toBe(9);
 });
+
+test('several things are marked as junk in a row, and every empty field is planted in one press', async ({ page }) => {
+  await enter(page, (save) => {
+    save.junk = [];
+    save.farming.plots = save.farming.plots.map(() => ({ crop: null, growthSec: 0, fertilized: false }));
+  });
+  await go(page, 'Storage Ring');
+  await page.getByRole('button', { name: 'Mark junk by pressing items' }).click();
+  const slots = page.locator('.bank-slot');
+  for (const i of [3, 4, 5]) await slots.nth(i).click();
+  const marked = await game(page, (g) => (g.state as unknown as { junk: string[] }).junk.length);
+  expect(marked).toBeGreaterThanOrEqual(3);
+  await page.getByRole('button', { name: 'Done marking junk' }).click();
+
+  await go(page, 'Spirit Farming');
+  const pick = page.getByLabel('Crop for every empty field');
+  await pick.selectOption({ index: 1 });
+  await page.getByRole('button', { name: /^Plant \d+ fields?$/ }).click();
+  const empty = await game(page, (g) => (g.state as unknown as { farming: { plots: { crop: string | null }[] } }).farming.plots.filter((p) => !p.crop).length);
+  expect(empty).toBeLessThan(2);
+});

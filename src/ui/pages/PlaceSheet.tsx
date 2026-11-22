@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { rememberPlace } from '../recentPlaces';
 import { TOWN_VIEW_SPOTS } from '../../data/townView';
 import { LANDMARKS, SECRETS } from '../../data/explore';
 import { MONSTERS } from '../../data/combat';
@@ -126,6 +127,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               question={`Set out for ${regionName(regionId)}? ${daysText(roadDaysTo(s, regionId))} on the road, and you cannot act until you arrive.`}
               confirm="Set out"
               onConfirm={() => {
+                rememberPlace(regionId);
                 game.travelTo(regionId);
                 onClose();
               }}
@@ -315,6 +317,7 @@ function RouteThere({ regionId, route, onDone }: { regionId: string; route: Rout
           question={`Set out for ${regionName(first)}, the first stop? ${daysText(roadDaysTo(s, first))} on the road, and you cannot act until you arrive.`}
           confirm="Set out"
           onConfirm={() => {
+            rememberPlace(regionId);
             game.travelTo(first);
             onDone();
           }}

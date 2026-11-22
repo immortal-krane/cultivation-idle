@@ -112,10 +112,29 @@ export function harvest(g: GameContext, index: number): boolean {
     s.farming.plots[index] = { crop: crop.id, growthSec: atUnity(s, 'wood') ? growthTarget(crop) / 2 : 0, fertilized: false };
     return true;
   }
-  if (s.farming.auto && itemCount(s, crop.seed) > 0 && plant(g, index, crop.id, true) && itemCount(s, FERTILIZER) > 0) {
-    fertilize(g, index);
+  if (s.farming.auto && itemCount(s, crop.seed) > 0 && plant(g, index, crop.id, true)) {
+    if (itemCount(s, FERTILIZER) > 0) fertilize(g, index);
+  } else if (s.farming.auto) {
+    // Left empty for want of seed: the field remembers what it grew, so it can say why it stopped.
+    s.farming.plots[index].last = crop.id;
   }
   return true;
+}
+
+/**
+ * Plant every empty field with one crop, as far as the seeds go (roadmap stage 52: several plots set
+ * up together). Pill Dregs go on each while they last, as auto-replant does. Returns how many were planted.
+ */
+export function plantEmpty(g: GameContext, cropId: string): number {
+  const s = g.state;
+  let n = 0;
+  for (let i = 0; i < plotCount(s); i++) {
+    if (s.farming.plots[i].crop) continue;
+    if (!plant(g, i, cropId, true)) break;
+    if (s.farming.auto && itemCount(s, FERTILIZER) > 0) fertilize(g, i);
+    n++;
+  }
+  return n;
 }
 
 export function tickFarming(g: GameContext, dt: number): void {

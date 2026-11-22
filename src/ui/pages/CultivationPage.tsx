@@ -1,4 +1,8 @@
 import { HeavensFetters, HeavensJealousyPanel } from '../HeavensJealousy';
+import { useGo } from '../go';
+import { setReturnTrip } from '../returnTrip';
+import { RoadLine } from '../RoadLine';
+import { qiOutlook } from '../../engine/systems/roadOutlook';
 import { KeepUp } from '../KeepUp';
 import { karmaHeartDemonBonus } from '../../engine/systems/karma';
 import { DEMON_STEP, disfavourDemon, disfavourSteps, heavenFavour, OVERCOME_DAO_HEART, STEP_STRENGTH } from '../../engine/systems/disfavour';
@@ -117,6 +121,7 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
           {meditating ? 'Stop meditating' : 'Enter meditation'}
         </button>
       </PageHeader>
+      <RoadLine outlook={qiOutlook(game)} />
 
       {/* One column, in the order the page is used: circulate, watch the base fill, then the
           breakthrough it fills toward, right under the base rather than below the pills and effects
@@ -532,7 +537,10 @@ function GradeOutlook({ chance, steadied }: { chance: number; steadied: number }
 function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
   const game = useGame();
   const s = game.state;
-  const [selected, setSelected] = useState<string[]>([]);
+  // The pills ticked are kept in the save (roadmap stage 52): leave to brew one and they are still
+  // ticked when you come back, a pill since used up simply drops out.
+  const selected = s.breakthroughPicks;
+  const setSelected = (ids: string[]) => game.setBreakthroughPicks(ids);
   const next = REALMS[s.player.realm + 1];
   const walkOn = useSettings().walking;
 
@@ -565,7 +573,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
   // explanations) is folded, with its one number on the fold, so nothing is lost and the button is
   // no longer at the bottom of a wall of text.
   return (
-    <section className="panel col breakthrough-panel" style={{ borderColor: 'var(--violet)' }}>
+    <section className="panel col breakthrough-panel" data-focus="breakthrough" style={{ borderColor: 'var(--violet)' }}>
       <div className="spread">
         <h3 id="breakthrough-heading" tabIndex={-1} style={{ color: 'var(--violet)' }}>
           Breakthrough: {next.name}
@@ -1084,6 +1092,7 @@ function PurityCapLine({ cap }: { cap: number }) {
 /** Where this realm's own breakthrough pill comes from, while you hold none of it. */
 function RealmPillHint({ target }: { target: number }) {
   const game = useGame();
+  const go = useGo();
   const s = game.state;
   const pill = ITEM_LIST.find((i) => !i.baseId && i.pill?.breakthroughRealm === target);
   if (!pill || ITEM_LIST.some((i) => (i.id === pill.id || i.baseId === pill.id) && (s.bank[i.id] ?? 0) > 0)) return null;
@@ -1104,6 +1113,20 @@ function RealmPillHint({ target }: { target: number }) {
         <span className="text-xs">
           It asks for {recipe.inputs.map((i) => `${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}`).join(', ')}. You still need:{' '}
           {missing.map((i) => `${ITEMS[i.itemId]?.name ?? i.itemId} (${whereFound(i.itemId)})`).join('; ')}.
+        </span>
+      )}
+      {level >= recipe.level && (
+        <span>
+          {/* Off to brew it, with the way back to this panel as you left it (roadmap stage 52). */}
+          <button
+            className="small"
+            onClick={() => {
+              setReturnTrip({ label: `the breakthrough to ${REALMS[target]?.name ?? 'the next realm'}`, page: 'cultivation', focus: 'breakthrough', itemId: pill.id, need: 1 });
+              go('skill:alchemy', `recipe:${recipe.id}`);
+            }}
+          >
+            Brew it
+          </button>
         </span>
       )}
     </div>

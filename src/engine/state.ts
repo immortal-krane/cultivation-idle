@@ -25,7 +25,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 130;
+export const SAVE_VERSION = 131;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -676,6 +676,8 @@ export interface PlotState {
   crop: string | null;
   growthSec: number;
   fertilized: boolean;
+  /** Auto-replant could not plant this field again: the crop it last grew (roadmap stage 52, to say why). */
+  last?: string;
 }
 
 export interface FormationState {
@@ -1924,6 +1926,10 @@ export interface GameState {
   gearBefore: { name: string; set: GearSet } | null;
   /** Low-stock suggestions (systems/routines.ts). */
   restock: RestockRule[];
+  /** The pills ticked for the next breakthrough, kept while you go and make one (roadmap stage 52). */
+  breakthroughPicks: string[];
+  /** Each profession's last recipe and amount in its queue adder, so it opens as you left it. */
+  lastRecipe: Record<string, { actionId: string; mode: 'times' | 'until'; qty: number; keep: number }>;
   /** Things you are working toward, shown in the sidebar (systems/presets.ts). */
   goals: Goal[];
   /**
@@ -2317,6 +2323,8 @@ export function createInitialState(seed: number, now: number): GameState {
     lastJobs: { craft: null, fight: null, last: null },
     gearBefore: null,
     restock: [],
+    breakthroughPicks: [],
+    lastRecipe: {},
     goals: [],
     favourites: [],
     opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },

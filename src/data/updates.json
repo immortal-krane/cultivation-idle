@@ -1,6 +1,55 @@
 [
   {
     "date": "2026-11-22",
+    "title": "Small things that save time (parts 1 and 2)",
+    "intro": "What you voted for most. Fewer clicks for the things you do every day.",
+    "sections": [
+      {
+        "heading": "Finish it where you see it",
+        "items": [
+          "A missing ingredient in a batch plan has a Go button that opens the exact beast, gathering spot or recipe it comes from. A bar at the top counts what you hold, and Back returns you to the same plan and amount.",
+          "A stuck queue job says what it lacks and how many. Plan the missing puts the crafts that make it just before it, and the job starts again the moment the ingredients arrive, not a minute later. A paused queue stays paused.",
+          "Tracked goals have a Plan button that opens the recipe with \"until I hold\" set, or says the queue already makes enough.",
+          "Claim every finished daily task at once, from the Almanac or straight from Overview, with one receipt."
+        ]
+      },
+      {
+        "heading": "Can I log off?",
+        "items": [
+          "The queue now leads with one line: what is running, what comes next, and the first thing that will stop it: done in, runs short in, or needs you. Only the last asks you to come back."
+        ]
+      },
+      {
+        "heading": "Set a routine up once",
+        "items": [
+          "Keep your queue as a named routine and load it again in two presses. It works out the gathering again from what you hold, so loading it twice never counts the same stock twice.",
+          "Again queues the last batch or hunt anew. R does the same from any page.",
+          "Change a queued job's amount, reserve or hours in place with the pencil, without taking it out."
+        ]
+      },
+      {
+        "heading": "Hunting and amounts",
+        "items": [
+          "A beast's card can hunt until you hold enough of one drop, with a kill limit, the real chance per kill and an estimate of how long.",
+          "Feed a beast to the next level or to your taming limit in one press.",
+          "Markets and sect vaults offer exactly what your goal or plan still needs."
+        ]
+      },
+      {
+        "heading": "Gear and small helps",
+        "items": [
+          "Dungeons, the Body trial and every profession page can put on a saved gear set, and Put back what you had afterwards.",
+          "Set a low-stock suggestion on any item in the Storage Ring: \"Refining Stone: 1 left. Back to 20?\" It never buys or queues by itself.",
+          "The devour list can tick the best meals that fit before the cap, and the Storage Ring moves to the next item when one runs out.",
+          "Number keys pick story and opportunity choices.",
+          "The game offers once to keep a pill up while meditating, to eat while tempering, and to keep your gear as a set, when each would have helped."
+        ]
+      }
+    ],
+    "next": "part 3 of small things that save time, shorter routines in every system."
+  },
+  {
+    "date": "2026-11-22",
     "title": "The heavens take notice",
     "intro": "",
     "sections": [
@@ -1007,73 +1056,5 @@
       }
     ],
     "next": "new paths, the bow, the puppeteer, painting and calligraphy."
-  },
-  {
-    "date": "2026-11-14",
-    "title": "Every page says what it means",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Codex",
-        "items": [
-          "Search now reaches every match. It shows 60 at a time with a Show more button, where before everything past the first 60 was out of reach.",
-          "Item cards say what each item is used in, as well as where it comes from.",
-          "Go opens the exact recipe, and Hunt it opens that beast in its own hunting ground."
-        ]
-      },
-      {
-        "heading": "Guide",
-        "items": [
-          "The Guide button on a page always opens the right tab and scrolls to its section."
-        ]
-      },
-      {
-        "heading": "Settings",
-        "items": [
-          "Five tabs: Appearance, Sound and motion, Guidance, Saves and Account.",
-          "Each section says whether it is kept on this device, with this cultivator or in your account.",
-          "The Full Chronicle folds away at the bottom of Saves."
-        ]
-      },
-      {
-        "heading": "Character",
-        "items": [
-          "A new At a glance panel: realm, path, manual, body, vitality, qi and age.",
-          "Your condition now: how your lifespan stands (good years, late in life, exhausted or ageless), toxicity over its limit, injuries and the effects helping you.",
-          "Attributes are grouped into Offence, Defence and Recovery, and now include vitality regained and lifesteal.",
-          "Your story saves itself after a pause in typing."
-        ]
-      },
-      {
-        "heading": "Legacy and the Imprint Tree",
-        "items": [
-          "Legacy bonuses now show what they really give. Past lives and the wheel multiply, so +50% and +4% show as +56%, not +54%.",
-          "Plan the way to any node: every engraving it needs, what each costs, and the total. Show the way on the tree marks the route in gold. Planning buys nothing.",
-          "Legacy shows what reaching the next stage or realm would pay, and when each part of a legacy counts."
-        ]
-      },
-      {
-        "heading": "Character creation",
-        "items": [
-          "Four steps: who you are, heaven's gift, your path, and a last look before you begin.",
-          "Every choice survives a reload, and going back loses nothing.",
-          "Test again says plainly that it rerolls your root, body and fortune together.",
-          "The manual that suits your root is marked Recommended."
-        ]
-      },
-      {
-        "heading": "From the Discord",
-        "items": [
-          "The Heavenly Ranking shows real fortunes instead of stopping at a cap that was set too low.",
-          "Outside Time, crossing universes, karmic threads and edicts last their full time instead of ending with a fight.",
-          "The teleport array reaches places you have never visited, so the Dao of Space's Unity works.",
-          "Farmed Ember Root Ginseng and Purple Cloud Lingzhi can give Hundred-Year Jade Ginseng.",
-          "The Dao of Rain's Unity waters your other crops when you harvest.",
-          "Items show a picture on older Windows and phones that cannot draw newer emoji.",
-          "A save your browser could not read can now be thrown away."
-        ]
-      }
-    ],
-    "next": "the things you asked for in November."
   }
 ]

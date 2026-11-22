@@ -137,6 +137,16 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
   const [query, setQuery] = useState('');
   const [kind, setKindState] = useState<string | null>(() => savedKind(skill, kinds));
   const [ready, setReady] = useState(false);
+  // Two more ways to narrow the list (roadmap stage 52): recipes one ingredient away, and recipes for
+  // something you are after (a tracked goal or a low-stock suggestion).
+  const [oneShort, setOneShort] = useState(false);
+  const [forGoal, setForGoal] = useState(false);
+  const wanted = new Set([...s.goals.map((g) => g.itemId), ...s.restock.map((r) => r.itemId)]);
+  const makesWanted = (a: SkillActionDef) => a.outputs.some((o) => wanted.has(ITEMS[o.itemId]?.baseId ?? o.itemId));
+  const isOneShort = (a: SkillActionDef) => {
+    const short = a.inputs.filter((i) => haveForCost(s, i.itemId) < i.qty).length;
+    return short === 1 && skillLevel(s, skill) >= a.level && (a.realmReq === undefined || s.player.realm >= a.realmReq);
+  };
   const setKind = (k: string | null) => {
     setKindState(k);
     try {
@@ -146,8 +156,17 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
       // Private windows refuse storage; the choice just is not remembered.
     }
   };
-  const asked = query.trim() !== '' || kind !== null || ready;
-  const found = asked ? all.filter((a) => recipeMatches(a, query) && (kind === null || recipeKind(a) === kind) && (!ready || canPerform(s, a).ok)) : [];
+  const asked = query.trim() !== '' || kind !== null || ready || oneShort || forGoal;
+  const found = asked
+    ? all.filter(
+        (a) =>
+          recipeMatches(a, query) &&
+          (kind === null || recipeKind(a) === kind) &&
+          (!ready || canPerform(s, a).ok) &&
+          (!oneShort || isOneShort(a)) &&
+          (!forGoal || makesWanted(a)),
+      )
+    : [];
   if (all.length === 0) return null;
 
   return (
@@ -165,6 +184,16 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
             <input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} />
             Only what I can make now
           </label>
+          <label className="row stack-1 text-sm">
+            <input type="checkbox" checked={oneShort} onChange={(e) => setOneShort(e.target.checked)} />
+            One ingredient short
+          </label>
+          {wanted.size > 0 && (
+            <label className="row stack-1 text-sm">
+              <input type="checkbox" checked={forGoal} onChange={(e) => setForGoal(e.target.checked)} />
+              For a goal
+            </label>
+          )}
         </div>
         {kinds.length > 0 && (
           <div className="tabs" role="group" aria-label="What it makes">
@@ -263,7 +292,10 @@ function WorkQueue({ skill }: { skill: SkillId }) {
   // Back from fetching what a plan was missing (ui/returnTrip.ts): the same recipe, amount and reserve.
   const [restore] = useState(() => {
     const r = takeRestore('adder');
-    return r && open.some((a) => a.id === r.actionId) ? r : null;
+    if (r && open.some((a) => a.id === r.actionId)) return { ...r, back: true };
+    // Else as you last left this profession's adder (roadmap stage 52), while you can still make it.
+    const last = s.lastRecipe[skill];
+    return last && open.some((a) => a.id === last.actionId) ? { ...last, where: 'adder' as const, back: false } : null;
   });
   const [pick, setPick] = useState(restore?.actionId ?? '');
   const [qty, setQty] = useState(restore?.qty ?? 10);
@@ -296,7 +328,10 @@ function WorkQueue({ skill }: { skill: SkillId }) {
         />
         <button
           disabled={!chosen || !(qty >= 1)}
-          onClick={() => game.queueCraft(chosen, qty, { ...(mode === 'until' ? { until: qty } : {}), ...(hasInputs && keep > 0 ? { keep } : {}) })}
+          onClick={() => {
+            game.queueCraft(chosen, qty, { ...(mode === 'until' ? { until: qty } : {}), ...(hasInputs && keep > 0 ? { keep } : {}) });
+            game.setLastRecipe(skill, { actionId: chosen, mode, qty, keep });
+          }}
         >
           Add the recipe
         </button>
@@ -308,7 +343,7 @@ function WorkQueue({ skill }: { skill: SkillId }) {
           <span className="muted">of each ingredient</span>
         </label>
       )}
-      {chosen && <BatchPlan actionId={chosen} qty={mode === 'times' ? qty : null} hold={mode === 'until' ? qty : null} keep={hasInputs ? keep : 0} startOpen={!!restore} />}
+      {chosen && <BatchPlan actionId={chosen} qty={mode === 'times' ? qty : null} hold={mode === 'until' ? qty : null} keep={hasInputs ? keep : 0} startOpen={!!restore?.back} />}
     </div>
   );
   return <ActivityQueue adder={adder} />;
@@ -521,6 +556,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
     <div className="recipe-wrap">
       {card}
       <FavStar fav={`recipe:${a.id}`} name={a.name} />
+      <OtherWays a={a} />
     </div>
   );
   const queueIt = <CraftQueueControl actionId={a.id} />;
@@ -540,4 +576,42 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       </button>
     </div>
   );
+}
+
+/**
+ * The other recipes that make the same thing (roadmap stage 52: compare the ways to one output),
+ * beside the card: each with its level, how many a run makes, the time each one takes you, and
+ * whether you can make it now. A line, not a fold, so the page's bands stay the only folds.
+ */
+function OtherWays({ a }: { a: SkillActionDef }) {
+  const game = useGame();
+  const s = game.state;
+  const out = a.outputs[0];
+  if (!out || (out.chance !== undefined && out.chance < 1)) return null;
+  const base = ITEMS[out.itemId]?.baseId ?? out.itemId;
+  const others = (makersByOutput()[base] ?? []).filter((b) => b.id !== a.id);
+  if (others.length === 0) return null;
+  const each = (b: SkillActionDef) => {
+    const o = b.outputs.find((x) => (ITEMS[x.itemId]?.baseId ?? x.itemId) === base)!;
+    const sec = effectiveInterval(game, b) / Math.max(1, o.qty);
+    const open = canPerform(s, b).ok;
+    return `${b.name} (${SKILLS[b.skill].name} ${b.level}, ${o.qty} a run, ${sec < 10 ? sec.toFixed(1) : Math.round(sec)}s each${open ? ', can make now' : ''})`;
+  };
+  return <span className="faint text-xs other-ways">Also made by: {others.slice(0, 3).map(each).join('; ')}{others.length > 3 ? ` and ${others.length - 3} more` : ''}.</span>;
+}
+
+let makers: Record<string, SkillActionDef[]> | null = null;
+/** Every recipe by what it surely makes (base item), worked out once: the recipe list is fixed. */
+function makersByOutput(): Record<string, SkillActionDef[]> {
+  if (makers) return makers;
+  const m: Record<string, SkillActionDef[]> = {};
+  for (const b of Object.values(SKILL_ACTIONS)) {
+    if (b.lost) continue;
+    for (const o of b.outputs) {
+      if (o.chance !== undefined && o.chance < 1) continue;
+      const k = ITEMS[o.itemId]?.baseId ?? o.itemId;
+      if (!(m[k] ??= []).includes(b)) m[k].push(b);
+    }
+  }
+  return (makers = m);
 }

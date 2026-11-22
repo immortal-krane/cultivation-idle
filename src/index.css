@@ -597,3 +597,6 @@ button, input, select, textarea {
 
 /* The number key for a choice (ui/choiceKeys.tsx): a small boxed digit before its words. */
 .choice-key { display: inline-block; min-width: 1.4em; margin-right: 6px; padding: 0 4px; border: 1px solid currentColor; border-radius: 3px; font-size: 0.8em; text-align: center; }
+
+/* A road's three answers (ui/RoadLine.tsx): one quiet band under the page header. */
+.road-line { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; }

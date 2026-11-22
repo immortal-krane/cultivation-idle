@@ -1,4 +1,7 @@
 import { KeepUp } from '../KeepUp';
+import { SPECIES_BY_EGG } from '../../data/beasts';
+import { eggCheck, incubatorCount } from '../../engine/systems/beasts';
+import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { RestockRuleEditor } from '../Restock';
 import { GoalAction } from '../GoalAction';
 import { useEffect, useRef, useState } from 'react';
@@ -8,17 +11,17 @@ import { gradesOf, ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
 import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
-import { alreadyKnows, isBreakthroughOnly, usesStack } from '../../engine/systems/inventory';
+import { alreadyKnows, isBreakthroughOnly, pillPreview, usesStack } from '../../engine/systems/inventory';
 import { compareEquip, setBonus, setCounts, setOf } from '../../engine/systems/equipSets';
 import type { EquipSetDef } from '../../data/equipSets';
 import { describeModifier } from '../format';
-import { isJunk, isLocked, junkForSale, pedlarPays } from '../../engine/systems/settlement';
+import { isJunk, isLocked, junkForSale, keptFor, pedlarPays } from '../../engine/systems/settlement';
 import { inSeclusion } from '../../engine/systems/seclusion';
 import { canRefine, refineChance } from '../../engine/systems/refinement';
 import { slotGlyphs } from '../../engine/systems/enchanting';
 import { bindBlocker, bondIndex, bonds, bondsSummary, bondToFill, fullyTempered, gearModifiers, isNatal, temperBlocker, temperCost } from '../../engine/systems/natal';
 import { ConfirmButton, ModifierList, PageHeader, ToxicityTag } from '../components';
-import { fmt, pct } from '../format';
+import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { Num } from '../Num';
 import { weaponMismatch } from '../../engine/systems/weaponStyle';
@@ -33,7 +36,7 @@ import { WeaponDeedsControl, WeaponNameLine } from './LifeRecord';
 import { roadBlocker } from '../../engine/systems/roads';
 import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
 
-const FILTERS: { id: 'all' | ItemCategory | 'equipment'; label: string }[] = [
+const FILTERS: { id: 'all' | ItemCategory | 'equipment' | 'learned'; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'herb', label: 'Herbs' },
   { id: 'ore', label: 'Ores' },
@@ -53,6 +56,8 @@ const FILTERS: { id: 'all' | ItemCategory | 'equipment'; label: string }[] = [
   // Glyphs and secret-realm seals showed only under All (Laughterer, 2026-11-10).
   { id: 'glyph', label: 'Glyphs' },
   { id: 'currency', label: 'Seals & Tallies' },
+  // Scrolls and recipes you already know, to sell or clear out (roadmap stage 52).
+  { id: 'learned', label: 'Already learned' },
 ];
 
 /**
@@ -197,6 +202,7 @@ export function BankPage() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('all');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
+  const [marking, setMarking] = useState(false);
   const [sort, setSortState] = useState<SortKey>(savedSort);
   const setSort = (v: SortKey) => {
     setSortState(v);
@@ -227,6 +233,7 @@ export function BankPage() {
       const cat = ITEMS[id].category;
       if (filter === 'all') return true;
       if (filter === 'equipment') return !!ITEMS[id].equip;
+      if (filter === 'learned') return (groups.get(id) ?? []).some((g) => alreadyKnows(s, g));
       return cat === filter;
     })
     .filter((id) => ITEMS[id].name.toLowerCase().includes(search.toLowerCase()))
@@ -358,6 +365,7 @@ export function BankPage() {
 
       <JunkPedlar />
 
+      <JunkMarking on={marking} setOn={setMarking} />
       <div className="tabs">
         {FILTERS.map((f) => (
           <button key={f.id} className={filter === f.id ? 'active' : ''} onClick={() => setFilter(f.id)}>
@@ -383,6 +391,15 @@ export function BankPage() {
                 data-focus-select=""
                 className={`bank-slot ${current === id ? 'active' : ''}`}
                 onClick={() => {
+                  // Marking junk (roadmap stage 52): each press marks or unmarks every grade of it.
+                  if (marking) {
+                    if (!locked && !known) {
+                      const all = groups.get(id) ?? [];
+                      const marked = all.every((g) => s.junk.includes(g));
+                      for (const g of all) if (s.junk.includes(g) === marked) game.toggleJunk(g);
+                    }
+                    return;
+                  }
                   setSelected(id);
                   setGrade(null);
                   if (!seen.has(id)) markSeen([id]);
@@ -464,6 +481,8 @@ export function BankPage() {
                 <span>Sell price</span>
                 <span>💠 <Num n={sel.sellPrice} /></span>
               </div>
+              <PillPreviewLine itemId={sel.id} />
+              <EggPlace itemId={sel.id} />
               <div className="row wrap">
                 {sel.equip && (
                   <button className="primary" onClick={() => game.equip(sel.id)}>
@@ -528,6 +547,10 @@ export function BankPage() {
               <ItemOrigins id={sel.id} />
               <TrackGoal key={sel.id} id={sel.id} />
               <RestockRuleEditor key={`restock-${sel.id}`} itemId={sel.id} />
+              {(() => {
+                const kept = keptFor(s, sel.id);
+                return kept.qty > 0 ? <span className="faint text-xs">{kept.qty.toLocaleString()} kept back from any junk sale for {kept.why}.</span> : null;
+              })()}
             </>
           )}
         </section>
@@ -706,6 +729,76 @@ function TrackGoal({ id }: { id: string }) {
       </button>
       {full && <span className="faint text-xs">{GOALS_MAX} goals already tracked.</span>}
       {current && <GoalAction itemId={base} qty={current.qty} />}
+    </div>
+  );
+}
+
+/**
+ * What one of this pill would do for you now (roadmap stage 52), worked as taking it works: what it
+ * gives in your numbers, toxicity before and after, and how much weaker the next one would be.
+ */
+function PillPreviewLine({ itemId }: { itemId: string }) {
+  const game = useGame();
+  const p = pillPreview(game, itemId);
+  if (!p || p.gives.length === 0) return null;
+  const weaker = p.efficacy > 0 ? 1 - p.nextEfficacy / p.efficacy : 0;
+  return (
+    <div className="col text-sm" style={{ gap: 2 }}>
+      <span>
+        <span className="muted">One now gives </span>
+        {p.gives.join(', ')}.
+      </span>
+      <span className="faint text-xs">
+        Toxicity {Math.round(p.toxicityFrom)} → {Math.round(p.toxicityTo)}
+        {p.efficacy < 0.995 ? `; it works at ${Math.round(p.efficacy * 100)}% now` : ''}
+        {weaker > 0.005 ? `; the next one at ${Math.round(p.nextEfficacy * 100)}%` : ''}.
+      </span>
+    </div>
+  );
+}
+
+/**
+ * An egg in the ring says where it can go (roadmap stage 52): the free incubator, put in from here, or
+ * when the next one frees; and why it will not hatch for you yet, if it will not.
+ */
+function EggPlace({ itemId }: { itemId: string }) {
+  const game = useGame();
+  const s = game.state;
+  const species = SPECIES_BY_EGG[itemId];
+  if (!species) return null;
+  const count = incubatorCount(s);
+  if (count === 0) return <span className="faint text-xs">Build a Beast Pen in your Cave Abode to incubate eggs.</span>;
+  const check = eggCheck(s, itemId);
+  if (!check.ok) return <span className="warning-text text-xs">{check.reason}</span>;
+  const free = s.beasts.incubators.slice(0, count).findIndex((inc) => inc === null);
+  if (free >= 0) {
+    return (
+      <span className="row text-sm" style={{ gap: 6 }}>
+        <span className="muted">Incubator {free + 1} is free.</span>
+        <button className="small" onClick={() => game.placeEgg(free, itemId)}>
+          Put it in
+        </button>
+      </span>
+    );
+  }
+  const soonest = Math.min(
+    ...s.beasts.incubators.slice(0, count).map((inc) => (inc ? Math.max(0, SPECIES_BY_EGG[inc.eggItem].hatchSec - inc.progressSec) / waitSpeed(s) : Infinity)),
+  );
+  return <span className="faint text-xs">Every incubator is busy; the first frees in {duration(soonest)}.</span>;
+}
+
+/**
+ * Mark several things as junk in a row (roadmap stage 52): while on, pressing a slot marks or unmarks
+ * it instead of opening it. Locked and already-learned things are left as they are, and whatever a
+ * goal, a low-stock suggestion or the queue needs is kept back from any sale.
+ */
+function JunkMarking({ on, setOn }: { on: boolean; setOn: (b: boolean) => void }) {
+  return (
+    <div className="row wrap text-sm mb-3" style={{ gap: 6 }}>
+      <button className={`small${on ? ' active' : ''}`} aria-pressed={on} onClick={() => setOn(!on)}>
+        {on ? 'Done marking junk' : 'Mark junk by pressing items'}
+      </button>
+      {on && <span className="faint text-xs">Press items to mark or unmark them. What a goal, a suggestion or the queue needs is never sold.</span>}
     </div>
   );
 }

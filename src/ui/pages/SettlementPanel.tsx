@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { lastMeal, rememberMeal } from '../recentPlaces';
 import { ITEMS } from '../../data/items';
 import { TIERS, type DishEntry, type SettlementDef, type StallEntry, type TeaDef } from '../../data/settlements';
 import { itemCount } from '../../engine/systems/inventory';
@@ -112,7 +113,13 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
   const game = useGame();
   const s = game.state;
   const record = useRecordSpend();
-  const [filter, setFilter] = useState('');
+  // Sent here for something a plan is short of (ui/returnTrip.ts): the shelves open on it (roadmap stage 52).
+  const tripFor = useReturnTrip();
+  const [filter, setFilter] = useState(() => {
+    const base = tripFor ? (ITEMS[tripFor.itemId]?.baseId ?? tripFor.itemId) : null;
+    // Only when these shelves carry it: otherwise the list would open empty.
+    return base && stock.some((e) => (ITEMS[e.itemId]?.baseId ?? e.itemId) === base) ? ITEMS[base].name : '';
+  });
   const [kind, setKind] = useState('All');
   const [order, setOrder] = useState<Order>('cheap');
   // An amount of your own beside ×1, ×10 and ×100 (ElOP: entering a purchase quantity by hand).
@@ -338,6 +345,18 @@ export function RestaurantVenue({ town }: { town: SettlementDef }) {
         part you did not have to do. Cooking it yourself is always cheaper, and always slower.
       </div>
       <CurrentMeal />
+      {(() => {
+        // Order again (roadmap stage 52): your last dish first, when this kitchen serves it, with what
+        // it would do to the meal you have now said on it as on every dish.
+        const again = lastMeal();
+        const dish = again ? menu.find((d) => d.itemId === again) : undefined;
+        return dish ? (
+          <div className="col stack-1" aria-label="Order again">
+            <span className="muted text-xs">Order again</span>
+            <Dish dish={dish} />
+          </div>
+        ) : null;
+      })()}
       <div className="col stack-1">
         {menu.map((d) => (
           <Dish key={d.itemId} dish={d} />
@@ -371,7 +390,7 @@ function Dish({ dish }: { dish: DishEntry }) {
       </span>
       <span className="row">
         <span>💠 {fmt(dish.price)}</span>
-        <button className="small" disabled={s.spiritStones < dish.price} onClick={() => game.eatOut(dish.itemId) && record(dish.price)}>
+        <button className="small" disabled={s.spiritStones < dish.price} onClick={() => game.eatOut(dish.itemId) && (rememberMeal(dish.itemId), record(dish.price))}>
           Order
         </button>
       </span>

@@ -166,6 +166,12 @@ export function PlotCard({ index }: { index: number }) {
       <div className="card">
         <strong>Plot {index + 1}</strong>
         <span className="faint">Empty field</span>
+        {/* Why auto-replant left it empty (roadmap stage 52). */}
+        {s.farming.auto && plot.last && CROP_BY_ID[plot.last] && (s.bank[CROP_BY_ID[plot.last].seed] ?? 0) <= 0 && (
+          <span className="warning-text text-xs">
+            Not replanted: no {ITEMS[CROP_BY_ID[plot.last].seed].name} left for the {CROP_BY_ID[plot.last].name}.
+          </span>
+        )}
         <SteadySelect aria-label={`Crop for field ${index + 1}`} value={choice} onChange={(e) => setChoice(e.target.value)}>
           <option value="">Choose a seed…</option>
           {options.map((c) => (
@@ -192,6 +198,9 @@ export function PlotCard({ index }: { index: number }) {
         </strong>
         {plot.fertilized && <span className="tag">Fertilized</span>}
       </div>
+      {s.farming.auto && !plot.fertilized && (s.bank[FERTILIZER] ?? 0) <= 0 && (
+        <span className="faint text-xs">Growing without {ITEMS[FERTILIZER].name}: none left to put on it.</span>
+      )}
       <Bar kind="gold" value={plot.growthSec} max={target} label={ready ? 'Ready' : duration(remaining)} />
       <div className="row wrap">
         {ready && (
@@ -241,6 +250,51 @@ function growthTime(min: number): string {
   return min % 60 ? `${h} h ${min % 60} min` : `${h} h`;
 }
 
+/**
+ * Plant every empty field with one crop in one press (roadmap stage 52), as far as its seeds go: the
+ * fields to fill and the seeds you hold are said on the button.
+ */
+function PlantEmpty() {
+  const game = useGame();
+  const s = game.state;
+  const [choice, setChoice] = useState('');
+  const [said, setSaid] = useState<string | null>(null);
+  const empty = s.farming.plots.slice(0, plotCount(s)).filter((p) => !p.crop).length;
+  if (empty < 2) return null;
+  const options = CROPS.filter((c) => cropUnlocked(s, c).ok && (s.bank[c.seed] ?? 0) > 0);
+  if (!options.length) return null;
+  const crop = CROP_BY_ID[choice];
+  const n = crop ? Math.min(empty, s.bank[crop.seed] ?? 0) : 0;
+  return (
+    <div className="row wrap text-sm" style={{ gap: 6 }}>
+      <span className="muted">{empty} empty fields:</span>
+      <SteadySelect aria-label="Crop for every empty field" value={choice} onChange={(e) => setChoice(e.target.value)}>
+        <option value="">Choose a seed…</option>
+        {options.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.icon} {c.name} ({s.bank[c.seed]})
+          </option>
+        ))}
+      </SteadySelect>
+      <button
+        className="small primary"
+        disabled={!crop}
+        onClick={() => {
+          const planted = game.plantEmpty(choice);
+          setSaid(planted ? `Planted ${planted} ${planted === 1 ? 'field' : 'fields'} with ${crop!.name}.` : 'Nothing was planted.');
+        }}
+      >
+        {crop ? `Plant ${n} ${n === 1 ? 'field' : 'fields'}` : 'Plant them all'}
+      </button>
+      {said && (
+        <span className="faint text-xs" role="status">
+          {said}
+        </span>
+      )}
+    </div>
+  );
+}
+
 export function FarmPanel() {
   const game = useGame();
   const s = game.state;
@@ -254,6 +308,7 @@ export function FarmPanel() {
             Auto-harvest & replant (uses seeds and Pill Dregs from storage)
           </label>
         </div>
+        <PlantEmpty />
         <div className="grid">
           {s.farming.plots.map((_, i) => (
             <PlotCard key={i} index={i} />

@@ -1,4 +1,6 @@
 import { Fragment, useState } from 'react';
+import { RoadLine } from '../RoadLine';
+import { soulOutlook } from '../../engine/systems/roadOutlook';
 import { TECHNIQUES } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { realmTitle, SOUL_STRENGTHS } from '../../data/realms';
@@ -73,6 +75,7 @@ export function SoulPage() {
         title="Soul Cultivation"
         subtitle="The third cultivation, beside qi and the body: twelve soul realms, sat with in stillness for free or deeply with Soul Essence, each from Awakened Soul on ending in a trial of the self."
       />
+      <RoadLine outlook={soulOutlook(game)} />
       {!soulOpen(s) ? (
         <section className="panel col">
           <h3>Not yet</h3>

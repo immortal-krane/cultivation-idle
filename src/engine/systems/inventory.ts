@@ -143,6 +143,45 @@ export function isBreakthroughOnly(pill: PillEffect): boolean {
 export const PILL_IMPURITY_PER_TOXICITY = 0.15;
 
 /** Consume a pill outside of breakthroughs. Returns false if it could not be used. */
+/**
+ * What one of a pill would do for you now, worked the way consumePill works it (the roadmap's stage
+ * 52: a pill that says what it will do before you take it): its strength after toxicity and your
+ * body's resistance to it, what it gives in your own numbers, and toxicity before and after. Also
+ * how strong the next one would be, since each dose dulls the one after. Null for what is not taken
+ * this way (a breakthrough pill, or nothing held).
+ */
+export interface PillPreview {
+  efficacy: number;
+  nextEfficacy: number;
+  toxicityFrom: number;
+  toxicityTo: number;
+  gives: string[];
+}
+
+export function pillPreview(g: GameContext, itemId: string): PillPreview | null {
+  const s = g.state;
+  const pill = ITEMS[itemId]?.pill;
+  if (!pill || isBreakthroughOnly(pill)) return null;
+  const resistance = pill.book ? 0 : (s.resistance.byPill[itemId] ?? 0);
+  const mods = g.mods();
+  const efficacy = pill.book ? 1 : pillEfficacy(s.player.toxicity, mods) * potency(resistance);
+  const toxicityTo = s.player.toxicity + pill.toxicity * (1 - abilityValue(s, 'medicine') / 100);
+  const nextResistance = pill.book ? 0 : Math.min(RESISTANCE_CAP, resistance + RESISTANCE_PER_DOSE * (atUnity(s, 'medicine') ? 0.5 : 1));
+  const nextEfficacy = pill.book ? 1 : pillEfficacy(toxicityTo, mods) * potency(nextResistance);
+  const gives: string[] = [];
+  if (pill.heal) gives.push(`${amountText(pill.heal * efficacy)} vitality`);
+  if (pill.cultivation) gives.push(`${amountText(pill.cultivation * efficacy * (1 + s.player.realm * 4))} qi`);
+  if (pill.stability) gives.push(`${amountText(pill.stability * efficacy)} stability`);
+  if (pill.purity) gives.push(`${amountText(pill.purity * efficacy)} purity`);
+  if (pill.rootPurity) gives.push(`+${pill.rootPurity} purity to every spirit root`);
+  if (pill.lifespan) {
+    const used = s.player.longevityPills[ITEMS[itemId].baseId ?? itemId] ?? 0;
+    gives.push(`${(pill.lifespan * efficacy * Math.pow(LONGEVITY_DIMINISH, used)).toFixed(1)} years of lifespan`);
+  }
+  if (pill.buff) gives.push(`${pill.buff.name} for ${Math.round((pill.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100)) / 60)} min, at ${Math.round(efficacy * 100)}% strength`);
+  return { efficacy, nextEfficacy, toxicityFrom: s.player.toxicity, toxicityTo, gives };
+}
+
 export function consumePill(g: GameContext, itemId: string, silent = false): boolean {
   const s = g.state;
   const c = s.circulation;

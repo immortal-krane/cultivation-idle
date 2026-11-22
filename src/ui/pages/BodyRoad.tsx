@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { RoadLine } from '../RoadLine';
+import { bodyOutlook } from '../../engine/systems/roadOutlook';
 import { WearForThis } from '../WearForThis';
 import {
   BLOODLINE_FAMILIES,
@@ -85,11 +87,13 @@ import './world.css';
 const ReturnToTrial = createContext<() => void>(() => {});
 
 export function BodyRoadTab() {
+  const game = useGame();
   // A trial stepped away from (Escape) waits under way; the page brings it back.
   const [hidden, setHidden] = useState(false);
   return (
     <ReturnToTrial.Provider value={() => setHidden(false)}>
       <div className="col stack-4">
+        <RoadLine outlook={bodyOutlook(game)} />
         {/* The cultivator, as the Cultivation page shows them, above the road they walk. */}
         <div className="figure-above">
           <section className="panel" aria-label="Your body">

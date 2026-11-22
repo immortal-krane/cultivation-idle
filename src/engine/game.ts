@@ -90,7 +90,7 @@ import { ALL_PARTS, addGoal, deleteGearSet, removeGoal, saveGearSet, setGearSetP
 import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
 import { equipTool, setFireMode, setQualityCap, unequipTool } from './systems/crafting';
-import { clearPlot, fertilize, harvest, plant, tickFarming } from './systems/farming';
+import { clearPlot, fertilize, harvest, plant, plantEmpty, tickFarming } from './systems/farming';
 import { applyFormationPreset, deleteFormationPreset, installFormation, layOut, removeFormation, saveFormationPreset, tickFormations } from './systems/formations';
 import { attemptRefine } from './systems/refinement';
 import { inscribeGlyph } from './systems/enchanting';
@@ -1160,6 +1160,19 @@ export class Game implements GameContext {
     return added;
   }
 
+  /** The pills ticked for the next breakthrough, kept until you change them (roadmap stage 52). */
+  setBreakthroughPicks(ids: string[]): void {
+    this.state.breakthroughPicks = ids.filter((id) => !!ITEMS[id]).slice(0, 32);
+    this.commit();
+  }
+
+  /** What a profession's queue adder opens on next time: the last recipe and amount you added. */
+  setLastRecipe(skill: string, last: { actionId: string; mode: 'times' | 'until'; qty: number; keep: number }): void {
+    if (!SKILL_ACTIONS[last.actionId]) return;
+    this.state.lastRecipe = { ...this.state.lastRecipe, [skill]: { ...last } };
+    this.commit();
+  }
+
   setRestock(itemId: string, below: number, to: number): boolean {
     const ok = setRestock(this.state, itemId, below, to);
     if (ok) this.commit();
@@ -1910,6 +1923,13 @@ export class Game implements GameContext {
   plant(plot: number, cropId: string): void {
     plant(this, plot, cropId);
     this.commit();
+  }
+
+  /** Plant every empty field with one crop, while the seeds last. Returns how many were planted. */
+  plantEmpty(cropId: string): number {
+    const n = plantEmpty(this, cropId);
+    if (n) this.commit();
+    return n;
   }
 
   harvest(plot: number): void {

@@ -1,4 +1,6 @@
 import { TallyExchange } from '../TallyExchange';
+import { recentPlaces } from '../recentPlaces';
+import { regionName as placeName } from '../../engine/systems/map';
 import { lazy, useEffect, useState } from 'react';
 import { isTravelling, regionName, travelDaysLeft, currentRegionId } from '../../engine/systems/map';
 import { upkeepPerHour } from '../../engine/systems/formations';
@@ -153,6 +155,7 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
           onChange={setLayer}
         />
       )}
+      <RecentPlaces onOpen={(region) => setSheet({ kind: 'place', region })} />
       <WorldMap onOpen={setSheet} hidden={walkingNow && walkOn} layer={open[layer] ? layer : 'mortal'} open={open} onLayer={setLayer}>
         {/* Named for a screen reader in full; on a narrow map the visible label folds away to the
             icon, so the buttons stop covering the northern towns. */}
@@ -212,6 +215,22 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
           />
         </LoadingThree>
       )}
+    </div>
+  );
+}
+
+/** The places you set out for lately (roadmap stage 52), each one press from its sheet. */
+function RecentPlaces({ onOpen }: { onOpen: (region: string) => void }) {
+  const list = recentPlaces().filter((id) => REGION_MAP_BY_ID[id]);
+  if (list.length === 0) return null;
+  return (
+    <div className="row wrap text-sm mb-3" style={{ gap: 6 }} aria-label="Recent places">
+      <span className="muted">Recent:</span>
+      {list.map((id) => (
+        <button key={id} className="small" onClick={() => onOpen(id)}>
+          {placeName(id)}
+        </button>
+      ))}
     </div>
   );
 }
