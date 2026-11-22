@@ -74,11 +74,11 @@ export function TideWash() {
         <div key={t.key} className={`map-tide lane-${t.lane}`} aria-hidden="true" style={{ ['--tide' as string]: tideColour(t) }} />
       ))}
       {stamping && (
-        <button type="button" className="tide-stamp" role="status" onClick={() => game.seeTides()} title="Dismiss">
+        <button type="button" className="tide-stamp" onClick={() => game.seeTides()} title="Dismiss">
           <span className="tide-seal han" aria-hidden="true" style={{ ['--tide' as string]: tideColour(fresh[0]) }}>
             天變
           </span>
-          <span className="col" style={{ gap: 2 }}>
+          <span className="col" style={{ gap: 2 }} aria-live="polite">
             <strong>{TIDE_TURN_LINE}</strong>
             {fresh.map((t) => (
               <span key={t.key} className="text-sm">
