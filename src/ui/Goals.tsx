@@ -1,6 +1,7 @@
 import { ITEMS } from '../data/items';
 import { goalHave } from '../engine/systems/presets';
 import { Bar } from './components';
+import { GoalAction } from './GoalAction';
 import { fmt } from './format';
 import { useGame } from './useGame';
 
@@ -32,6 +33,7 @@ export function Goals() {
               </button>
             </span>
             <Bar value={Math.min(have, g.qty)} max={g.qty} label={done ? 'Reached' : `${fmt(have)} / ${fmt(g.qty)}`} />
+            {!done && <GoalAction itemId={g.itemId} qty={g.qty} compact />}
           </div>
         );
       })}

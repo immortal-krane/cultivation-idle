@@ -572,6 +572,18 @@ function FeedList({ inst, onMessage, onClose }: { inst: TreasureInstance; onMess
   // Ticks for treasures since eaten or gone fall away by themselves.
   const live = ticked.filter((u) => all.some((f) => f.t.uid === u && !f.blocked));
   const preview = live.length ? previewFeed(s, inst.uid, live) : null;
+  // The best meals that still fit before the cap, in one press (the roadmap's stage 52): the most worth
+  // first, stopping before the first that would be refused or spill past the cap. Protected ones never.
+  const bestFit = (): number[] => {
+    const picked: number[] = [];
+    for (const f of edible) {
+      const p = previewFeed(s, inst.uid, [...picked, f.t.uid]);
+      if (!p || p.pastCap > 0.5 || p.wasted.length > 0 || p.cheapened.length > 0) break;
+      picked.push(f.t.uid);
+    }
+    return picked;
+  };
+  const canFit = mealsToCap(inst) > 0 && edible.length > 0;
   const toggle = (uid: number) => {
     setConfirming(false);
     setTicked((t) => (t.includes(uid) ? t.filter((u) => u !== uid) : [...t, uid]));
@@ -593,6 +605,19 @@ function FeedList({ inst, onMessage, onClose }: { inst: TreasureInstance; onMess
           <input type="checkbox" checked={edibleOnly} onChange={(e) => setEdibleOnly(e.target.checked)} />
           <span className="muted">Only what it will eat</span>
         </label>
+        {canFit && (
+          <button
+            className="small"
+            onClick={() => {
+              const best = bestFit();
+              setTicked(best);
+              setConfirming(false);
+              onMessage(best.length ? null : 'Even the best meal would spill past the cap. Tick one by hand if you want it anyway.');
+            }}
+          >
+            Tick the best that fit
+          </button>
+        )}
       </div>
       {all.length === 0 && <span className="muted text-sm">You hold nothing else. Subdue another first.</span>}
       {all.length > 0 && edible.length === 0 && (

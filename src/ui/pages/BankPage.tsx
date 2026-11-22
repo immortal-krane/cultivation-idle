@@ -1,4 +1,5 @@
 import { KeepUp } from '../KeepUp';
+import { GoalAction } from '../GoalAction';
 import { useEffect, useRef, useState } from 'react';
 import { finalStatChanges, type FinalStatChange } from '../../engine/systems/gearCompare';
 import { GearSets } from '../GearSets';
@@ -259,8 +260,26 @@ export function BankPage() {
   latest.current = () => markSeen(groups.keys());
   useEffect(() => () => latest.current(), []);
 
+  // A slot that empties while selected (the last scroll read, the last pill taken) hands the selection
+  // to the next slot in the list, or the one before at its end, never to "Select an item" (the roadmap's
+  // stage 52: routine work keeps your place). The list as it was is kept to find the neighbour.
+  // The neighbour is worked out once, when the slot empties, and kept while the emptied one stays chosen.
+  const shownBefore = useRef<string[]>([]);
+  const movedOn = useRef<{ from: string; to: string | null } | null>(null);
+  let current = selected;
+  if (selected && !groups.has(selected)) {
+    if (movedOn.current?.from !== selected) {
+      const before = shownBefore.current;
+      const k = before.indexOf(selected);
+      const to = (k >= 0 ? [...before.slice(k + 1), ...before.slice(0, k).reverse()].find((id) => ids.includes(id)) : undefined) ?? null;
+      movedOn.current = { from: selected, to };
+    }
+    current = movedOn.current.to !== null && groups.has(movedOn.current.to) ? movedOn.current.to : null;
+  }
+  shownBefore.current = ids;
+
   // The selected slot, and the grade chosen within it: the best held unless another was picked.
-  const held = selected ? (groups.get(selected) ?? []) : [];
+  const held = current ? (groups.get(current) ?? []) : [];
   const selId = held.includes(grade ?? '') ? grade! : held[held.length - 1];
   const sel = selId ? ITEMS[selId] : null;
   // A storage ring is a bag, not a shopfront. Say so here rather than letting the button do nothing.
@@ -361,7 +380,7 @@ export function BankPage() {
                 key={id}
                 data-focus={`item:${id}`}
                 data-focus-select=""
-                className={`bank-slot ${selected === id ? 'active' : ''}`}
+                className={`bank-slot ${current === id ? 'active' : ''}`}
                 onClick={() => {
                   setSelected(id);
                   setGrade(null);
@@ -684,6 +703,7 @@ function TrackGoal({ id }: { id: string }) {
         {current ? 'Change the goal' : 'Track as a goal'}
       </button>
       {full && <span className="faint text-xs">{GOALS_MAX} goals already tracked.</span>}
+      {current && <GoalAction itemId={base} qty={current.qty} />}
     </div>
   );
 }

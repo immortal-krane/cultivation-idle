@@ -1,11 +1,17 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { onOpenQueueDrawer } from './queueDrawer';
 import { useFlip } from './useFlip';
 import { DAOS, type DaoId } from '../data/daos';
 import { MONSTERS } from '../data/combat';
 import { SKILL_ACTIONS, SKILLS } from '../data/skills';
 import type { IdleActivity, QueueJob, TimedActivity } from '../engine/state';
-import { queueShortages } from '../engine/systems/batchPlan';
-import { IDLE_ACTIVITIES, idleBlocker, jobEstimate, jobName, jobProgress, QUEUE_MAX, queueRunning, queueWaiting, TIMED_ACTIVITIES, TIMED_JOB_MAX_HOURS } from '../engine/systems/activityQueue';
+import { feedPlan, queueShortages } from '../engine/systems/batchPlan';
+import { queueOutlook } from '../engine/systems/queueOutlook';
+import { usableSources } from '../engine/systems/codex';
+import { itemCount } from '../engine/systems/inventory';
+import { useGo } from './go';
+import { setReturnTrip } from './returnTrip';
+import { IDLE_ACTIVITIES, idleBlocker, queueRoom, jobEstimate, jobName, jobProgress, QUEUE_MAX, queueRunning, queueWaiting, TIMED_ACTIVITIES, TIMED_JOB_MAX_HOURS } from '../engine/systems/activityQueue';
 import { ITEMS } from '../data/items';
 import { about } from './format';
 import { contemplateBlocker, uniqueDaoDef } from '../engine/systems/dao';
@@ -65,9 +71,10 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
         </span>
       </summary>
       <div className="col stack-2" ref={list}>
+        <Outlook />
         <span className="faint text-xs">
           Up to {room} jobs, crafts, fights and activities alike, done in turn, away or not. When one is done, or can go no further, the next
-          begins; one that cannot go on yet waits at the back with its reason, and is tried again every minute. With none left you return
+          begins; one that cannot go on yet waits at the back with its reason, and is tried again as soon as what it needs arrives, or every minute. With none left you return
           to meditation. Starting anything by hand, or losing a fight, pauses the queue. Times are estimates.
         </span>
         {q.length > 1 && (
@@ -207,6 +214,7 @@ function JobRow({ job, index, last, estimate, short, picked, onPick, dragging, o
           </span>
         )}
         {job.waiting && <span className="warning-text text-xs">Waiting: {job.waiting}.</span>}
+        {(job.waiting || short.length > 0) && <StuckHelp job={job} index={index} />}
       </span>
       <span className="row" style={{ gap: 4 }}>
         {index > 0 && (
@@ -224,6 +232,96 @@ function JobRow({ job, index, last, estimate, short, picked, onPick, dragging, o
         </button>
       </span>
     </div>
+  );
+}
+
+/**
+ * Can you log off now (the roadmap's stage 52)? What runs now, what is next, and the first thing that
+ * will stop the queue, said by kind: work that finishes, a supply that runs short first, or a job that
+ * waits on you. Only the last asks you to come back. Times are estimates, as everywhere in the queue.
+ */
+function Outlook() {
+  const game = useGame();
+  const o = queueOutlook(game);
+  if (!o) return null;
+  const when = (sec: number | null) => (sec && sec > 0 ? `in ${about(sec)}` : 'now');
+  const { stop } = o;
+  const line =
+    stop.kind === 'done'
+      ? `Done ${when(stop.sec)}, then ${o.after.charAt(0).toLowerCase() + o.after.slice(1)}. Nothing here needs you.`
+      : stop.kind === 'runsOut'
+        ? stop.sec && stop.sec > 0
+          ? `Runs for ${about(stop.sec)}, then ${stop.text}. Plan it before you go.`
+          : `${stop.text.charAt(0).toUpperCase() + stop.text.slice(1)} now. Plan it before you go.`
+        : stop.kind === 'open'
+          ? `${stop.sec && stop.sec > 0 ? `In ${about(stop.sec)}, ` : ''}${stop.text}. Nothing here needs you.`
+          : o.paused
+            ? `${stop.text}.`
+            : `${stop.sec && stop.sec > 0 ? `In ${about(stop.sec)}: ` : ''}${stop.text}. This needs you.`;
+  const tone = stop.kind === 'done' || stop.kind === 'open' ? 'jade' : 'warning-text';
+  return (
+    <div className="col queue-outlook" style={{ gap: 2 }}>
+      {o.now && (
+        <span className="text-sm">
+          Now: {o.now.name}
+          {o.now.sec !== null && o.now.sec > 0 ? `, ${about(o.now.sec)} left` : ''}
+          {o.next ? ` · Next: ${o.next}` : ''}
+        </span>
+      )}
+      <span className={`text-sm ${tone}`}>{line}</span>
+    </div>
+  );
+}
+
+/**
+ * A stuck job mends itself from its row (the roadmap's stage 52): what it lacks and how many, the
+ * crafts that would make it queued just before it, the place a found or bought ingredient comes from,
+ * and a try now. A paused queue stays paused: nothing here starts it.
+ */
+function StuckHelp({ job, index }: { job: QueueJob; index: number }) {
+  const game = useGame();
+  const go = useGo();
+  const s = game.state;
+  const plan = job.kind === 'craft' ? feedPlan(s, index) : null;
+  const missing = plan ? plan.lines.filter((l) => l.depth === 0 && l.short > 0) : [];
+  const found = missing.find((l) => !l.recipe);
+  const source = found ? usableSources(s, found.itemId).find((src) => src.ok && src.page) : undefined;
+  const room = queueRoom(s);
+  const waiting = queueWaiting(s);
+  if (!plan?.jobs.length && !source && !(waiting && job.waiting)) return null;
+  return (
+    <span className="row wrap text-xs" style={{ gap: 6 }}>
+      {missing.length > 0 && (
+        <span className="faint">Missing: {missing.map((l) => `${l.short.toLocaleString()} ${ITEMS[l.itemId]?.name ?? l.itemId}`).join(', ')}</span>
+      )}
+      {plan && plan.jobs.length > 0 && (
+        <button
+          className="small"
+          disabled={room < plan.jobs.length}
+          title={room < plan.jobs.length ? `Needs ${plan.jobs.length} places, the queue has ${Math.max(0, room)}` : 'Queued just before this job'}
+          onClick={() => game.queueFeeders(index)}
+        >
+          Plan the missing ({plan.jobs.length} {plan.jobs.length === 1 ? 'job' : 'jobs'})
+        </button>
+      )}
+      {found && source && (
+        <button
+          className="small"
+          title={source.text}
+          onClick={() => {
+            setReturnTrip({ label: `${jobName(job)} in the queue`, queue: true, itemId: found.itemId, need: itemCount(s, found.itemId) + found.short });
+            go(source.to ?? source.page!, source.focus);
+          }}
+        >
+          Go: {source.hint}
+        </button>
+      )}
+      {waiting && job.waiting && (
+        <button className="small" onClick={() => game.runQueue()}>
+          Try now
+        </button>
+      )}
+    </span>
   );
 }
 
@@ -306,6 +404,7 @@ export function QueueButton() {
   const game = useGame();
   const s = game.state;
   const [open, setOpen] = useState(false);
+  useEffect(() => onOpenQueueDrawer(() => setOpen(true)), []);
   const panel = useRef<HTMLDialogElement>(null);
   useDialogFocus(panel, () => setOpen(false), open);
   const n = s.activityQueue.length;

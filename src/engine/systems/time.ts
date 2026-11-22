@@ -196,15 +196,39 @@ export function dailyTaskProgress(state: GameState, index: number): { value: num
   return { value: Math.min(value, target), target, done: value >= target };
 }
 
-export function claimDailyTask(g: GameContext, index: number): boolean {
-  const s = g.state;
+/** Give one task's reward and mark it claimed, without a log line. Whether it was claimable. */
+function giveDailyReward(s: GameState, index: number): boolean {
   const task = s.daily.tasks[index];
   if (!task || task.claimed || !dailyTaskProgress(s, index).done) return false;
   const reward = dailyReward(s.player.realm);
   earnStones(s, reward.spiritStones, 'Daily tasks');
   for (const it of reward.items) addItem(s, it.itemId, it.qty);
   task.claimed = true;
-  const itemText = reward.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ');
-  g.log(`Daily task complete: ${amount(reward.spiritStones)} spirit stones and ${itemText}.`, 'loot');
   return true;
+}
+
+/** What `count` daily rewards come to, in words: "900 spirit stones and 3× Qi Pill". */
+export function dailyRewardText(s: GameState, count: number): string {
+  const reward = dailyReward(s.player.realm);
+  const itemText = reward.items.map((i) => `${i.qty * count}× ${ITEMS[i.itemId].name}`).join(', ');
+  return `${amount(reward.spiritStones * count)} spirit stones${itemText ? ` and ${itemText}` : ''}`;
+}
+
+export function claimDailyTask(g: GameContext, index: number): boolean {
+  if (!giveDailyReward(g.state, index)) return false;
+  g.log(`Daily task complete: ${dailyRewardText(g.state, 1)}.`, 'loot');
+  return true;
+}
+
+/**
+ * Claim every finished daily task at once (the roadmap's stage 52): the same rewards as claiming each,
+ * said in one line. Every daily reward is the same fixed reward, with no choice to make. Returns how
+ * many were claimed.
+ */
+export function claimDailyTasks(g: GameContext): number {
+  const s = g.state;
+  let n = 0;
+  for (let i = 0; i < s.daily.tasks.length; i++) if (giveDailyReward(s, i)) n++;
+  if (n > 0) g.log(`${n} daily ${n === 1 ? 'task' : 'tasks'} claimed: ${dailyRewardText(s, n)}.`, 'loot');
+  return n;
 }

@@ -21,6 +21,9 @@ import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
 import { WORLD_BOSSES } from '../../data/worldBosses';
 import type { GameState } from '../state';
 import { regionName } from './place';
+import { isUnlocked } from './tutorial';
+import { skillLevel } from './skills';
+import { belowBlocker } from './worldBelow';
 
 // Cultivation Codex. See docs/SPEC.md (M7) §4.
 
@@ -89,9 +92,12 @@ function buildSources(): Record<string, ItemSource[]> {
   // Dropped by beasts, by the hunting region they roam.
   for (const region of REGIONS) {
     const byItem: Record<string, string[]> = {};
-    for (const id of region.monsters) for (const l of MONSTERS[id]?.loot ?? []) (byItem[l.itemId] ??= []).push(MONSTERS[id].name);
-    for (const [itemId, names] of Object.entries(byItem)) {
-      add(itemId, { text: `Dropped in ${region.name} by ${list([...new Set(names)])}`, hint: `Dropped by beasts in ${region.name}`, page: 'combat', to: `combat:${region.id}` });
+    for (const id of region.monsters) for (const l of MONSTERS[id]?.loot ?? []) (byItem[l.itemId] ??= []).push(id);
+    for (const [itemId, ids] of Object.entries(byItem)) {
+      const names = ids.map((id) => MONSTERS[id].name);
+      // Go lights the easiest beast that drops it (the roadmap's stage 52: land on the source, not the list).
+      const easiest = [...ids].sort((a, b) => MONSTERS[a].realm - MONSTERS[b].realm)[0];
+      add(itemId, { text: `Dropped in ${region.name} by ${list([...new Set(names)])}`, hint: `Dropped by beasts in ${region.name}`, page: 'combat', to: `combat:${region.id}`, focus: `beast:${easiest}` });
     }
   }
 
@@ -185,6 +191,41 @@ let sources: Record<string, ItemSource[]> | null = null;
 export function itemSources(itemId: string): ItemSource[] {
   sources ??= buildSources();
   return sources[ITEMS[itemId]?.baseId ?? itemId] ?? [];
+}
+
+/** A source of an item, and whether you can use it now (and if not, why). */
+export interface UsableSource extends ItemSource {
+  ok: boolean;
+  why?: string;
+}
+
+/**
+ * An item's sources with the ones you can use now first (the roadmap's stage 52: a shortage opens
+ * its source): the page open to you, a recipe or gathering action your level and realm allow, a
+ * hunting ground you can enter with a beast there no stronger than your realm.
+ */
+export function usableSources(state: GameState, itemId: string): UsableSource[] {
+  const judge = (src: ItemSource): UsableSource => {
+    if (!src.page) return { ...src, ok: false, why: 'Not a place you can go' };
+    const page = src.page.startsWith('skill:') ? src.page : src.page.split(':')[0];
+    if (!isUnlocked(state, page)) return { ...src, ok: false, why: 'A page you have not opened yet' };
+    if (src.focus?.startsWith('recipe:')) {
+      const def = SKILL_ACTIONS[src.focus.slice(7)];
+      if (def?.realmReq !== undefined && state.player.realm < def.realmReq) return { ...src, ok: false, why: 'Needs a higher realm' };
+      if (def && skillLevel(state, def.skill) < def.level) return { ...src, ok: false, why: `Needs ${SKILLS[def.skill].name} level ${def.level}` };
+      if (def?.lost && !state.roads.recipes.includes(def.id)) return { ...src, ok: false, why: 'A lost recipe you have not found' };
+    }
+    if (src.to?.startsWith('combat:') && src.focus?.startsWith('beast:')) {
+      const region = REGIONS.find((r) => r.id === src.to!.slice(7));
+      const blocked = region ? belowBlocker(state, region) : null;
+      if (blocked) return { ...src, ok: false, why: blocked };
+      if ((MONSTERS[src.focus.slice(6)]?.realm ?? 0) > state.player.realm) return { ...src, ok: false, why: 'Its beasts are above your realm' };
+    }
+    return { ...src, ok: true };
+  };
+  return itemSources(itemId)
+    .map(judge)
+    .sort((a, b) => Number(b.ok) - Number(a.ok));
 }
 
 

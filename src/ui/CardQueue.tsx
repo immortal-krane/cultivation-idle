@@ -3,6 +3,7 @@ import { CRAFT_JOB_MAX } from '../data/crafting';
 import { SKILL_ACTIONS } from '../data/skills';
 import { COMBAT_JOB_MAX, queueRoom } from '../engine/systems/activityQueue';
 import { BatchPlan } from './BatchPlan';
+import { takeRestore } from './returnTrip';
 import { useGame } from './useGame';
 
 // Queue straight from the card you are looking at (a player, 2026-11-21): a beast's card queues so
@@ -64,8 +65,10 @@ export function CraftQueueControl({ actionId }: { actionId: string }) {
   const game = useGame();
   const s = game.state;
   const def = SKILL_ACTIONS[actionId];
-  const [open, setOpen] = useState(false);
-  const [qty, setQty] = useState(10);
+  // Back from fetching what the plan was missing (ui/returnTrip.ts): open again, at the same count.
+  const [restore] = useState(() => takeRestore('card', actionId));
+  const [open, setOpen] = useState(!!restore);
+  const [qty, setQty] = useState(restore?.qty ?? 10);
   const [said, setSaid] = useState<string | null>(null);
   if (!def) return null;
   const room = queueRoom(s);
@@ -101,7 +104,7 @@ export function CraftQueueControl({ actionId }: { actionId: string }) {
         )}
       </div>
       {/* With ingredients: the plan shows what is held, what the queue ahead will leave, and queues it all or nothing. */}
-      {def.inputs.length > 0 && valid && <BatchPlan actionId={actionId} qty={qty} hold={null} startOpen />}
+      {def.inputs.length > 0 && valid && <BatchPlan actionId={actionId} qty={qty} hold={null} startOpen where="card" />}
     </div>
   );
 }

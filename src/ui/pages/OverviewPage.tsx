@@ -1,4 +1,5 @@
 import { dailyTaskProgress } from '../../engine/systems/time';
+import { ClaimAllDaily } from '../ClaimAllDaily';
 import { useRef } from 'react';
 import { ITEMS } from '../../data/items';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
@@ -211,7 +212,10 @@ export function OverviewPage() {
                 {waiting.map((w) => (
                   <li key={w.key} className="spread wrap">
                     <span className="text-sm">{w.text}</span>
-                    {link(w.at ? `${w.page}:${w.at}` : w.page, 'Open', w.focus)}
+                    <span className="row wrap" style={{ gap: 6 }}>
+                      {w.key === 'daily' && <ClaimAllDaily />}
+                      {link(w.at ? `${w.page}:${w.at}` : w.page, 'Open', w.focus)}
+                    </span>
                   </li>
                 ))}
               </ul>

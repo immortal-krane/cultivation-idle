@@ -227,3 +227,60 @@ export function runsToHold(state: GameState, actionId: string, hold: number): nu
   if (!out) return 0;
   return Math.max(0, Math.ceil((hold - haveForCost(state, out.itemId)) / out.qty));
 }
+
+/**
+ * What would feed a stuck craft in the queue (the roadmap's stage 52): the crafts and gathering for
+ * what it still has to make, counted after the jobs ahead of it. Null for a job that is not a craft or
+ * has nothing left to make.
+ */
+export function feedPlan(state: GameState, index: number): BatchPlan | null {
+  const job = state.activityQueue[index];
+  if (job?.kind !== 'craft' || !SKILL_ACTIONS[job.actionId]) return null;
+  const ahead = { ...state, activityQueue: state.activityQueue.slice(0, index) } as GameState;
+  let runs = Math.max(0, job.qty - job.made);
+  if (job.until !== undefined) runs = Math.min(runs, runsToHold(ahead, job.actionId, job.until));
+  if (runs <= 0) return null;
+  return planBatch(ahead, job.actionId, runs, job.keep ?? 0);
+}
+
+/**
+ * Queue what feeds a stuck craft just before it, so it does not wait behind everything else (the
+ * owner's choice, 2026-11-22). All or nothing, keeping the job's reserve as a batch plan does. Returns
+ * how many jobs were added.
+ */
+export function queueFeeders(state: GameState, index: number): number {
+  const job = state.activityQueue[index];
+  const plan = feedPlan(state, index);
+  if (!plan || plan.jobs.length === 0 || queueRoom(state) < plan.jobs.length || job.kind !== 'craft') return 0;
+  const reserve = job.keep && job.keep > 0 ? { keep: job.keep } : {};
+  const before = state.activityQueue.length;
+  for (const j of plan.jobs) queueCraft(state, j.actionId, j.qty, reserve);
+  const added = state.activityQueue.splice(before);
+  state.activityQueue.splice(index, 0, ...added);
+  return added.length;
+}
+
+/**
+ * The recipe to reach a goal with, among the ones your level and realm allow now (the roadmap's stage
+ * 52: a tracked goal you can act on): one whose ingredients you already hold for `left` more first,
+ * then the highest level. Null when nothing you can make now gives it.
+ */
+export function goalMaker(state: GameState, itemId: string, left = 1): SkillActionDef | null {
+  const affords = (a: SkillActionDef) => {
+    const out = a.outputs.find((o) => keyOf(o.itemId) === keyOf(itemId));
+    const runs = Math.ceil(Math.max(1, left) / Math.max(1, out?.qty ?? 1));
+    return a.inputs.every((i) => haveForCost(state, i.itemId) >= i.qty * runs);
+  };
+  return (
+    makersOf(itemId)
+      .filter((a) => skillLevel(state, a.skill) >= a.level && (a.realmReq === undefined || state.player.realm >= a.realmReq) && !(a.lost && !state.roads.recipes.includes(a.id)))
+      .sort((a, b) => Number(affords(b)) - Number(affords(a)) || b.level - a.level)[0] ?? null
+  );
+}
+
+/** How many of an item you will hold once the queue has run: what it surely makes counted, chance not. */
+export function heldAfterQueue(state: GameState, itemId: string): number {
+  const k = keyOf(itemId);
+  const { pool } = projectQueue(state);
+  return pool.has(k) ? pool.get(k)! : haveForCost(state, k);
+}

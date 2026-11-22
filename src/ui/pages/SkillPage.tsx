@@ -11,6 +11,7 @@ import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATi
 import { ActivityQueue } from '../ActivityQueue';
 import { CraftQueueControl } from '../CardQueue';
 import { BatchPlan } from '../BatchPlan';
+import { takeRestore } from '../returnTrip';
 import { levelProgress, MAX_COMPREHENSION, MAX_LEVEL, xpForLevel } from '../../engine/xp';
 import { Bar, ItemQty, PageHeader } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
@@ -257,14 +258,19 @@ function WorkQueue({ skill }: { skill: SkillId }) {
       .sort((a, b) => b.level - a.level),
     (a) => `recipe:${a.id}`,
   );
-  const [pick, setPick] = useState('');
-  const [qty, setQty] = useState(10);
-  const [mode, setMode] = useState<'times' | 'until'>('times');
-  const [keep, setKeep] = useState(0);
+  // Back from fetching what a plan was missing (ui/returnTrip.ts): the same recipe, amount and reserve.
+  const [restore] = useState(() => {
+    const r = takeRestore('adder');
+    return r && open.some((a) => a.id === r.actionId) ? r : null;
+  });
+  const [pick, setPick] = useState(restore?.actionId ?? '');
+  const [qty, setQty] = useState(restore?.qty ?? 10);
+  const [mode, setMode] = useState<'times' | 'until'>(restore?.mode ?? 'times');
+  const [keep, setKeep] = useState(restore?.keep ?? 0);
   const chosen = open.some((a) => a.id === pick) ? pick : (open[0]?.id ?? '');
   const hasInputs = (SKILL_ACTIONS[chosen]?.inputs.length ?? 0) > 0;
   const adder = open.length > 0 && (
-    <div className="col stack-1">
+    <div className="col stack-1" data-focus="queue-adder">
       <div className="row wrap">
         <select aria-label="Recipe to queue" value={chosen} onChange={(e) => setPick(e.target.value)}>
           {open.map((a) => (
@@ -300,7 +306,7 @@ function WorkQueue({ skill }: { skill: SkillId }) {
           <span className="muted">of each ingredient</span>
         </label>
       )}
-      {chosen && <BatchPlan actionId={chosen} qty={mode === 'times' ? qty : null} hold={mode === 'until' ? qty : null} keep={hasInputs ? keep : 0} />}
+      {chosen && <BatchPlan actionId={chosen} qty={mode === 'times' ? qty : null} hold={mode === 'until' ? qty : null} keep={hasInputs ? keep : 0} startOpen={!!restore} />}
     </div>
   );
   return <ActivityQueue adder={adder} />;

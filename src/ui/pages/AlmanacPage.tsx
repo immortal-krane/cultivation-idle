@@ -1,4 +1,5 @@
 import { HeavenLine } from '../HeavensWill';
+import { ClaimAllDaily } from '../ClaimAllDaily';
 import { DAILY_TASKS, dailyReward } from '../../data/daily';
 import { ITEMS } from '../../data/items';
 import { almanacFor, SEASONS } from '../../data/time';
@@ -73,6 +74,7 @@ export function AlmanacPanel() {
             <div className="faint text-sm">
               Reward each: 💠 {fmt(reward.spiritStones)} spirit stones + {reward.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}
             </div>
+            <ClaimAllDaily min={2} />
             {s.daily.tasks.map((task, i) => {
               const def = DAILY_TASKS.find((t) => t.id === task.id);
               if (!def) return null;

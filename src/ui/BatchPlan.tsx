@@ -3,6 +3,10 @@ import { SKILL_ACTIONS, SKILLS } from '../data/skills';
 import { queueRoom } from '../engine/systems/activityQueue';
 import { planBatch, runsToHold } from '../engine/systems/batchPlan';
 import { useState } from 'react';
+import { usableSources } from '../engine/systems/codex';
+import { itemCount } from '../engine/systems/inventory';
+import { useGo } from './go';
+import { setReturnTrip } from './returnTrip';
 import { useGame } from './useGame';
 
 /**
@@ -10,8 +14,24 @@ import { useGame } from './useGame';
  * is missing and how to make it, and a button that queues the crafts that feed it before the batch.
  * Folded, under the recipe adder: it is there for the batch that needs it.
  */
-export function BatchPlan({ actionId, qty, hold, keep = 0, startOpen = false }: { actionId: string; qty: number | null; hold: number | null; keep?: number; startOpen?: boolean }) {
+export function BatchPlan({
+  actionId,
+  qty,
+  hold,
+  keep = 0,
+  startOpen = false,
+  where = 'adder',
+}: {
+  actionId: string;
+  qty: number | null;
+  hold: number | null;
+  keep?: number;
+  startOpen?: boolean;
+  /** Where the plan is being made, so Back from a source returns to it (ui/returnTrip.ts). */
+  where?: 'adder' | 'card';
+}) {
   const game = useGame();
+  const go = useGo();
   const s = game.state;
   const def = SKILL_ACTIONS[actionId];
   const [added, setAdded] = useState<number | null>(null);
@@ -21,6 +41,19 @@ export function BatchPlan({ actionId, qty, hold, keep = 0, startOpen = false }: 
   const short = plan.lines.filter((l) => l.short > 0 && l.depth === 0);
   const room = queueRoom(s);
   const ahead = s.activityQueue.length;
+  // Off to where a missing ingredient comes from, with the way back to this plan as it stands.
+  const toSource = (itemId: string, short: number, src: { page: string | null; to?: string; focus?: string }) => {
+    const amountNow = hold ?? qty ?? 0;
+    setReturnTrip({
+      label: `${def.name} ×${amountNow.toLocaleString()}`,
+      page: `skill:${def.skill}`,
+      focus: where === 'card' ? `recipe:${actionId}` : 'queue-adder',
+      itemId,
+      need: itemCount(s, itemId) + short,
+      restore: { actionId, mode: hold !== null ? 'until' : 'times', qty: amountNow, keep, where },
+    });
+    go(src.to ?? src.page!, src.focus);
+  };
   const queueAll = () => {
     // The reserve goes with every job, so the crafts that feed the batch keep it too. All or nothing.
     setAdded(game.queueBatchPlan(actionId, runs, { ...(hold !== null ? { until: hold } : {}), ...(keep > 0 ? { keep } : {}) }));
@@ -45,12 +78,23 @@ export function BatchPlan({ actionId, qty, hold, keep = 0, startOpen = false }: 
               {l.short > 0 && <span className="warning-text"> · {l.short.toLocaleString()} missing</span>}
             </span>
             {l.recipe && (
-              <span className="faint text-xs">
-                Make it: {SKILL_ACTIONS[l.recipe].name} ({SKILLS[SKILL_ACTIONS[l.recipe].skill].name}, level {SKILL_ACTIONS[l.recipe].level}) ×
-                {l.runs!.toLocaleString()}
+              <span className="row wrap text-xs" style={{ gap: 6 }}>
+                <span className="faint">
+                  Make it: {SKILL_ACTIONS[l.recipe].name} ({SKILLS[SKILL_ACTIONS[l.recipe].skill].name}, level {SKILL_ACTIONS[l.recipe].level}) ×
+                  {l.runs!.toLocaleString()}
+                </span>
+                {l.short > 0 && l.depth === 0 && (
+                  <button
+                    className="small"
+                    aria-label={`Go to ${SKILL_ACTIONS[l.recipe].name} in ${SKILLS[SKILL_ACTIONS[l.recipe].skill].name}`}
+                    onClick={() => toSource(l.itemId, l.short, { page: `skill:${SKILL_ACTIONS[l.recipe!].skill}`, focus: `recipe:${l.recipe}` })}
+                  >
+                    Go
+                  </button>
+                )}
               </span>
             )}
-            {l.short > 0 && !l.recipe && <span className="faint text-xs">{l.source ? `Found: ${l.source}` : 'Nothing you make gives it.'}</span>}
+            {l.short > 0 && !l.recipe && <ShortSource itemId={l.itemId} short={l.short} onGo={(src) => toSource(l.itemId, l.short, src)} />}
             {l.uncertain && <span className="faint text-xs">A job already queued may give some by chance; that is not counted.</span>}
           </div>
         ))}
@@ -77,3 +121,49 @@ export function BatchPlan({ actionId, qty, hold, keep = 0, startOpen = false }: 
     </details>
   );
 }
+
+/** Where a missing ingredient comes from, with Go to the first source you can use now. */
+function ShortSource({ itemId, short, onGo }: { itemId: string; short: number; onGo: (src: { page: string | null; to?: string; focus?: string }) => void }) {
+  const game = useGame();
+  const all = usableSources(game.state, itemId);
+  if (all.length === 0) return <span className="faint text-xs">Nothing you make gives it, and no place hands it out.</span>;
+  const best = all[0];
+  const more = all.length - 1;
+  return (
+    <span className="row wrap text-xs" style={{ gap: 6 }}>
+      {best.ok && best.page ? (
+        <button className="small" title={best.text} onClick={() => onGo(best)}>
+          Go: {best.hint}
+        </button>
+      ) : (
+        <span className="faint">
+          {best.hint}
+          {best.why ? ` (${quiet(best.why)})` : ''}
+        </span>
+      )}
+      <span className="faint">for the {short.toLocaleString()} missing</span>
+      {more > 0 && (
+        <details className="faint">
+          <summary>{more} more {more === 1 ? 'source' : 'sources'}</summary>
+          <span className="col" style={{ gap: 2 }}>
+            {all.slice(1).map((src, i) =>
+              src.ok && src.page ? (
+                <button key={i} className="small" style={{ alignSelf: 'flex-start' }} title={src.text} onClick={() => onGo(src)}>
+                  Go: {src.hint}
+                </button>
+              ) : (
+                <span key={i}>
+                  {src.hint}
+                  {src.why ? ` (${quiet(src.why)})` : ''}
+                </span>
+              ),
+            )}
+          </span>
+        </details>
+      )}
+    </span>
+  );
+}
+
+/** A reason in the middle of a sentence: its first letter small, no full stop. Names keep their capitals. */
+const quiet = (why: string) => (why.charAt(0).toLowerCase() + why.slice(1)).replace(/\.$/, '');

@@ -53,6 +53,7 @@ import { DailyFortune } from './ui/DailyFortune';
 import { MovedNotice } from './ui/MovedNotice';
 import { RaidWarning } from './ui/RaidWarning';
 import { SaveWarning } from './ui/SaveWarning';
+import { ReturnBar } from './ui/ReturnBar';
 import { useNotifyEvents } from './ui/useNotifyEvents';
 import { Goals } from './ui/Goals';
 import { updateUnread } from './ui/updatesSeen';
@@ -529,6 +530,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         {(page.id === 'overview' || page.id === 'cultivation') && <DailyFortune />}
         {/* Only on ascendant-dao.pages.dev: the game's own address is ascendantdao.com now. */}
         <MovedNotice />
+        {/* The way back to a plan after going for what it was missing (roadmap stage 52). */}
+        <ReturnBar />
         {/* The save could not be written to this device: said until it can (ui/SaveWarning.tsx). */}
         <SaveWarning onExport={() => setPage({ id: 'settings' })} />
         {/* Raiders on the road to your sect (Roadmap stage 3): go down to the gate and meet them. */}

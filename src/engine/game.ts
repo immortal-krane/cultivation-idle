@@ -2,7 +2,7 @@ import { faceHunters, tickJealousy } from './systems/jealousy';
 import { autoFetters, hideFromHeaven, standUnfettered, strikeFetter } from './systems/fetters';
 import { stageRequirement } from '../data/realms';
 import { tendByHand } from './systems/handcraft';
-import { planBatch, queuePlan } from './systems/batchPlan';
+import { planBatch, queueFeeders, queuePlan } from './systems/batchPlan';
 import { forgeAffix, mergeWeapons } from './systems/gearForge';
 import { createArt, nameOwnDao } from './systems/createdArts';
 import { faceChallenge } from './systems/challenges';
@@ -218,7 +218,7 @@ import { announceRealms, checkRealmClosing, chooseFloor, enterSecretRealm, enter
 import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sectWar';
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault } from './systems/worldBoss';
 import { canPerform, tickSkill } from './systems/skills';
-import { checkDailyReset, claimDailyTask, tickTime } from './systems/time';
+import { checkDailyReset, claimDailyTask, claimDailyTasks, dailyRewardText, tickTime } from './systems/time';
 import { plantArray, raiseTreasure, type StormStrike, type TribulationReport } from './systems/tribulation';
 import { titleEarned } from '../data/titles';
 import { startDaoTrial } from './systems/daoTrials';
@@ -1091,6 +1091,17 @@ export class Game implements GameContext {
     return added;
   }
 
+  /**
+   * Queue what a stuck craft is missing just before it (the roadmap's stage 52). A queue that was
+   * waiting goes on at once with the first of them; a paused one stays paused. Returns how many were added.
+   */
+  queueFeeders(index: number): number {
+    const added = queueFeeders(this.state, index);
+    if (added && queueWaiting(this.state)) this.runQueue();
+    else if (added) this.commit();
+    return added;
+  }
+
   /** Add a fight to the queue: so many kills of this beast. */
   queueFight(regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number } = {}): boolean {
     const ok = queueFight(this.state, regionId, monsterId, qty, opts);
@@ -1741,6 +1752,15 @@ export class Game implements GameContext {
       this.commit();
       this.save();
     }
+  }
+
+  /** Claim every finished daily task, with one receipt. Returns the receipt, or null when none was ready. */
+  claimAllDaily(): string | null {
+    const n = claimDailyTasks(this);
+    if (n === 0) return null;
+    this.commit();
+    this.save();
+    return `Claimed ${n} daily ${n === 1 ? 'task' : 'tasks'}: ${dailyRewardText(this.state, n)}.`;
   }
 
   /** Keep a pill or talisman up while meditating, or stop (systems/autoBuffs.ts). */

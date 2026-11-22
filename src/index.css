@@ -591,3 +591,6 @@ button, input, select, textarea {
 .world-steps li.done { color: var(--jade); border-color: var(--jade); }
 .world-steps li.here { color: var(--gold); border-color: var(--gold); }
 .world-rule { background: transparent; }
+
+/* The way back to a plan (ui/ReturnBar.tsx): a slim strip above the page, its buttons at the end. */
+.return-bar { justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; margin-bottom: 12px; }

@@ -238,6 +238,35 @@ function tryStart(g: GameContext, job: QueueJob): string | null {
 export const QUEUE_RETRY_SEC = 60;
 const waitedSec = new WeakMap<GameState, number>();
 
+/** The items the queue's jobs use: each craft's ingredients, and the healing a fight keeps. */
+export function jobItems(state: GameState, job: QueueJob): string[] {
+  if (job.kind === 'craft') return (SKILL_ACTIONS[job.actionId]?.inputs ?? []).map((i) => i.itemId);
+  if (job.kind === 'fight' && job.keepHeal !== undefined && state.autoHeal.itemId) return [state.autoHeal.itemId];
+  return [];
+}
+
+/** How many of each item the waiting jobs use you hold, as last seen. */
+const neededSeen = new WeakMap<GameState, Record<string, number>>();
+
+function neededCounts(state: GameState): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const job of state.activityQueue) for (const id of jobItems(state, job)) out[id] ??= haveForCost(state, id);
+  return out;
+}
+
+/**
+ * Whether you hold more of anything a waiting job uses than when the queue last looked: then it tries
+ * again now rather than at the end of the minute. Only a rise counts, so a queue that spends nothing
+ * while it waits never tries twice for the same stock. The first look only takes the count.
+ */
+function suppliesArrived(state: GameState): boolean {
+  const now = neededCounts(state);
+  const before = neededSeen.get(state);
+  neededSeen.set(state, now);
+  if (!before) return false;
+  return Object.keys(now).some((id) => now[id] > (before[id] ?? 0));
+}
+
 const tidy = (reason: string) => reason.replace(/\.$/, '');
 
 /**
@@ -424,17 +453,21 @@ export function jobEstimate(g: GameContext, job: QueueJob): { sec: number | null
  */
 export function tickQueue(g: GameContext, dt: number, wasRunning: boolean): void {
   const s = g.state;
-  // Waiting for a job to become possible: try again every minute of play, away or not.
+  // Waiting for a job to become possible: try again every minute of play, away or not, and at once
+  // when something a waiting job uses arrives (bought, gathered or made by hand: the roadmap's stage
+  // 52, where the minute's wait after supplying it was the complaint).
   if (queueWaiting(s)) {
     const waited = (waitedSec.get(s) ?? 0) + dt;
-    if (waited < QUEUE_RETRY_SEC) {
+    if (waited < QUEUE_RETRY_SEC && !suppliesArrived(s)) {
       waitedSec.set(s, waited);
       return;
     }
     waitedSec.set(s, 0);
     runQueue(g);
+    neededSeen.set(s, neededCounts(s));
     return;
   }
+  neededSeen.delete(s);
   const job = s.activityQueue[0];
   if (!job || job.kind !== 'timed') return;
   if (queueRunning(s)) {
