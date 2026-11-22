@@ -1,5 +1,47 @@
 [
   {
+    "date": "2026-11-22",
+    "title": "The heavens take notice",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Heaven's Will",
+        "items": [
+          "For days at a time heaven favours or turns against something: a path, a Dao, the righteous or the demonic, the sects, or the beasts that cultivate. At most two tides run at once.",
+          "Tides follow the real calendar and are the same for every player.",
+          "A ☯ by the clock and a line in the Almanac say what heaven favours now, and whether it touches you.",
+          "The world map takes a slow wash of the tide's colour, and a seal stamps \"The Heavens Turn\" when one begins.",
+          "New Divination reading, Heaven's Calendar: whether each tide is heaven's will or only chance, when it ends, and what comes next."
+        ]
+      },
+      {
+        "heading": "Before every storm",
+        "items": [
+          "The breakthrough panel names each step of heaven's disfavour and why: dark karma, a Heavenly or Variant Root, a body heaven resents.",
+          "Each step means more bolts and stronger ones; two or more can call a heart demon where there was none.",
+          "A good name makes the bolts weaker.",
+          "Stand through a storm with heaven set against you and your Dao Heart steadies.",
+          "New birth body: the Heaven-Speaking Body, quick to insight and breakthroughs, and resented by heaven. Chaos and Transcendent bodies are resented too."
+        ]
+      },
+      {
+        "heading": "Heaven's Jealousy (from Earth Immortal)",
+        "items": [
+          "Breaking through with heaven against you, or striking back at its storm, raises heaven's jealousy, up to five pips.",
+          "From two pips heaven sends hunters, matched to you. Win for spirit stones and insight into the Dao of Heaven; lose and you are only wounded for a while. Nothing is taken.",
+          "Quiet years cool it, faster in seclusion, where the hunters cannot find you."
+        ]
+      },
+      {
+        "heading": "Heaven's fetters (from Dao Ancestor)",
+        "items": [
+          "Before each breakthrough, break heaven's fetters one by one for a lasting bonus, hide your strength to cool its notice, and stop before its hand closes. Or let it play itself."
+        ]
+      }
+    ],
+    "next": "more of the 3D world, Blackwind Marsh first."
+  },
+  {
     "date": "2026-11-21",
     "title": "Your feedback, built",
     "intro": "",
@@ -1033,43 +1075,5 @@
       }
     ],
     "next": "the things you asked for in November."
-  },
-  {
-    "date": "2026-11-14",
-    "title": "World Events in Combat",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Combat in four parts",
-        "items": [
-          "The Combat page now has four sections: Hunting, Dungeons, World Events and Preparation (talismans, auto-heal and gear sets).",
-          "Whatever you're in the middle of stays at the top: your fight, a besieged town, or the secret realm you're inside."
-        ]
-      },
-      {
-        "heading": "World Events",
-        "items": [
-          "Secret realms, the world boss, invasions and festivals have moved from the map's window into Combat. The map's World Events button takes you there.",
-          "An overview shows what's under way, what's ready to claim, what's open to you now, and which realms open next. A dot on the tab means something is waiting."
-        ]
-      },
-      {
-        "heading": "A look before you go in",
-        "items": [
-          "Secret realms: the beasts and how strong they are against you, the guardian, your supplies, what you can find and how long you have.",
-          "The world boss: its power against you, how much more damage you need for the next tier, and exactly what each tier pays.",
-          "Invasions: the whole line of invaders, wave by wave, each with its power against you."
-        ]
-      },
-      {
-        "heading": "World bosses",
-        "items": [
-          "Eight new world bosses past Dao Ancestor, one every three realms, from Qiongqi, the Winged Tiger to The Unwriting.",
-          "Each has a habit that changes how you fight it: a venom tide that wears you down, a stone shell that turns physical blows, or a last stand that gets faster near the end.",
-          "Every world boss can now be worn down far enough to earn a share. Before, past the first few bosses, nobody could reach even Bronze. A well-prepared cultivator of the boss's realm now deals about 2% per assault, and a strong one can reach Gold."
-        ]
-      }
-    ],
-    "next": "every page says what it means, starting with Codex search that reaches every result and help links that open the right part of the Guide."
   }
 ]
