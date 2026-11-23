@@ -316,6 +316,12 @@ function PendingChallenge({ onMessage, onDuel }: { onMessage: (m: string) => voi
           Refuse
         </ConfirmButton>
       </div>
+      {/* A standing answer (roadmap stage 52): accept the ones with no life-and-death stake by
+          themselves. Refusing costs karma, so it is never answered for you. */}
+      <label className="row text-sm" style={{ gap: 6 }}>
+        <input type="checkbox" checked={game.state.standing.stele === 'accept'} onChange={(e) => game.setStanding('stele', e.target.checked ? 'accept' : null)} />
+        Always accept challenges that do not stake a setback
+      </label>
     </section>
   );
 }

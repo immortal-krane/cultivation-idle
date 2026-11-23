@@ -25,7 +25,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 131;
+export const SAVE_VERSION = 132;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -1934,6 +1934,10 @@ export interface GameState {
   breakthroughPicks: string[];
   /** Each profession's last recipe and amount in its queue adder, so it opens as you left it. */
   lastRecipe: Record<string, { actionId: string; mode: 'times' | 'until'; qty: number; keep: number }>;
+  /** Openings you asked to be reminded of while the game is closed (systems/reminders.ts, roadmap stage 52). */
+  remindMe: { key: string; title: string; at: number }[];
+  /** Standing answers to prompts that keep coming back (systems/standing.ts, roadmap stage 52). */
+  standing: Record<string, string>;
   /** Things you are working toward, shown in the sidebar (systems/presets.ts). */
   goals: Goal[];
   /**
@@ -2329,6 +2333,8 @@ export function createInitialState(seed: number, now: number): GameState {
     restock: [],
     breakthroughPicks: [],
     lastRecipe: {},
+    remindMe: [],
+    standing: {},
     goals: [],
     favourites: [],
     opportunities: { inbox: [], nextUid: 1, record: {}, pending: [] },

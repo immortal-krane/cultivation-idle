@@ -209,6 +209,13 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  131: (raw) => {
+    // Small things that save time, release 4 (roadmap stage 52): openings to be reminded of, and
+    // standing answers. None yet.
+    raw.remindMe ??= [];
+    raw.standing ??= {};
+    return raw;
+  },
   130: (raw) => {
     // Small things that save time, release 3 (roadmap stage 52): the breakthrough pills you ticked and
     // each profession's last recipe, kept. None yet.

@@ -1,4 +1,6 @@
 import { faceHunters, tickJealousy } from './systems/jealousy';
+import { applyStanding, setStanding } from './systems/standing';
+import { toggleRemindMe } from './systems/reminders';
 import { autoFetters, hideFromHeaven, standUnfettered, strikeFetter } from './systems/fetters';
 import { stageRequirement } from '../data/realms';
 import { tendByHand } from './systems/handcraft';
@@ -29,7 +31,7 @@ import { computeTotals, pathLevel } from './modifiers';
 import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
 import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals, type TimedActivity, type IdleActivity, type ArtRule } from './state';
-import { activityKey, activityLabel, awayStory, WORK_STRETCHES_MAX, type WorkStretch } from './systems/away';
+import { activityKey, activityLabel, awayStory, stretchKind, stretchTotals, waitingReason, WORK_STRETCHES_MAX, type StretchKind, type WorkStretch } from './systems/away';
 import { playerStats, toxicityThreshold } from './stats';
 import { RESISTANCE_CAP } from '../data/resistance';
 import { ITEMS } from '../data/items';
@@ -276,6 +278,8 @@ export interface OfflineSummary {
   story: string[];
   /** What you were doing, stretch by stretch, and why each ended (systems/away.ts, WorkStretch). */
   work: WorkStretch[];
+  /** The absence in seconds of each kind: work, filling in, waiting, stopped (roadmap stage 52). */
+  workTotals?: Record<StretchKind, number>;
 }
 
 /**
@@ -474,6 +478,8 @@ export class Game implements GameContext {
     this.guard('tickCurse', () => tickCurse(this));
     this.guard('tickClan', () => tickClan(this));
     this.guard('tickStele', () => tickStele(this));
+    // Standing answers to prompts that keep coming back (systems/standing.ts, roadmap stage 52).
+    if (Object.keys(this.state.standing).length) this.guard('applyStanding', () => applyStanding(this));
     this.guard('tickUpperSlab', () => tickUpperSlab(this));
     this.guard('tickCompanionAsks', () => tickCompanionAsks(this));
     this.guard('tickCast', () => tickCast(this));
@@ -627,8 +633,12 @@ export class Game implements GameContext {
     this.replayClock = now - simulated * 1000;
     // Step by step rather than all at once, to see when the work changed and the Chronicle's word on why.
     const work: WorkStretch[] = [];
-    let key = activityKey(s.action);
+    // A change of work, or of what kind of time it is (filling in, waiting), starts a new stretch.
+    const stretchKey = () => `${activityKey(s.action)}|${stretchKind(s)}`;
+    let key = stretchKey();
     let label = activityLabel(s.action);
+    let kind = stretchKind(s);
+    let waitingFor = waitingReason(s);
     let since = 0;
     let logMark = before.logId;
     let done = 0;
@@ -645,12 +655,14 @@ export class Game implements GameContext {
           this.step(dt, true);
           done += dt;
           sinceClock += dt;
-          const now2 = activityKey(s.action);
+          const now2 = stretchKey();
           if (now2 !== key) {
             const why = [...s.log].reverse().find((e) => e.id > logMark && (e.kind === 'warning' || e.kind === 'danger' || /^Queue:|stopped|ran out|out of/i.test(e.text)));
-            work.push({ label, sec: done - since, why: why?.text ?? null });
+            work.push({ label, sec: done - since, why: why?.text ?? null, kind, waitingFor });
             key = now2;
             label = activityLabel(s.action);
+            kind = stretchKind(s);
+            waitingFor = waitingReason(s);
             since = done;
             logMark = s.log.reduce((m, e) => Math.max(m, e.id), 0);
           }
@@ -669,10 +681,12 @@ export class Game implements GameContext {
       return true;
     };
     const report = () => {
-    if (work.length) work.push({ label, sec: simulated - since, why: null });
+    // The last stretch is told too now, so the totals cover the whole absence.
+    work.push({ label, sec: simulated - since, why: null, kind, waitingFor });
+    const totals = stretchTotals(work);
     if (work.length > WORK_STRETCHES_MAX) {
       const rest = work.splice(WORK_STRETCHES_MAX - 1);
-      work.push({ label: `${rest.length} more changes, ending with ${rest[rest.length - 1].label.toLowerCase()}`, sec: rest.reduce((t, w) => t + w.sec, 0), why: null });
+      work.push({ label: `${rest.length} more changes, ending with ${rest[rest.length - 1].label.toLowerCase()}`, sec: rest.reduce((t, w) => t + w.sec, 0), why: null, kind: rest[rest.length - 1].kind });
     }
 
     const items: Record<string, number> = {};
@@ -706,6 +720,7 @@ export class Game implements GameContext {
         moments: awayMoments(s.log.filter((e) => e.id > before.logId)),
       })],
       work,
+      workTotals: totals,
       seconds,
       simulatedSeconds: simulated,
       cultivation: stat('qiCultivated') - before.cultivation,
@@ -1172,6 +1187,19 @@ export class Game implements GameContext {
   setLastRecipe(skill: string, last: { actionId: string; mode: 'times' | 'until'; qty: number; keep: number }): void {
     if (!SKILL_ACTIONS[last.actionId]) return;
     this.state.lastRecipe = { ...this.state.lastRecipe, [skill]: { ...last } };
+    this.commit();
+  }
+
+  /** Ask to be reminded when something opens, or take it back. Returns whether it is now asked for. */
+  toggleRemindMe(key: string, title: string, at: number): boolean {
+    const on = toggleRemindMe(this.state, key, title, at, Date.now());
+    this.commit();
+    return on;
+  }
+
+  /** Set or clear a standing answer (systems/standing.ts). */
+  setStanding(key: string, answer: string | null): void {
+    setStanding(this.state, key, answer);
     this.commit();
   }
 

@@ -56,12 +56,14 @@ import { SaveWarning } from './ui/SaveWarning';
 import { ReturnBar } from './ui/ReturnBar';
 import { ShortcutHints } from './ui/ShortcutHints';
 import { pressChoice } from './ui/choiceKeys';
+import { useAheadWarnings } from './ui/useAheadWarnings';
+import { openQueueDrawer } from './ui/queueDrawer';
 import { useNotifyEvents } from './ui/useNotifyEvents';
 import { Goals } from './ui/Goals';
 import { updateUnread } from './ui/updatesSeen';
 import { PAGE_SHORTCUTS, typing } from './ui/shortcuts';
 import { ChronicleFilter } from './ui/ChronicleFilter';
-import { logShown } from './ui/chronicleFilters';
+import { gatherRoutine, logShown } from './ui/chronicleFilters';
 import { updateSettings, useSettings } from './platform/settings';
 import { StoryWaiting, StoryWindow } from './ui/StoryWindow';
 import { currentBeat } from './engine/systems/story';
@@ -193,6 +195,9 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     else if (id === 'world') setPage({ id: 'world', region: at });
     else setPage({ id } as Page);
   }, []);
+
+  // Warnings ahead of time you switched on (roadmap stage 52, ui/useAheadWarnings.ts).
+  useAheadWarnings(game);
 
   // Quick search (Ctrl+K) and page shortcuts (Alt and a number): ui/QuickSearch.tsx, ui/shortcuts.ts.
   const [searching, setSearching] = useState(false);
@@ -626,15 +631,30 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           {unread > 0 && <span className="log-strip-count">{unread > 9 ? '9+' : unread}</span>}
         </button>
         <ChronicleFilter />
-        {[...s.log]
-          .reverse()
-          .filter((e) => logShown(logFilter, e.kind, chronicleCrafts))
-          .slice(0, 80)
-          .map((e) => (
-            <div key={e.id} className={`log-entry ${e.kind}`}>
-              {e.text}
+        {gatherRoutine(
+          [...s.log]
+            .reverse()
+            .filter((e) => logShown(logFilter, e.kind, chronicleCrafts))
+            .slice(0, 80),
+        ).map((row) =>
+          'one' in row ? (
+            <div key={row.one.id} className={`log-entry ${row.one.kind}`}>
+              {row.one.text}
             </div>
-          ))}
+          ) : (
+            // Routine results within a minute, one line (roadmap stage 52); every line is inside.
+            <details key={row.many[0].id} className="log-entry success log-gathered">
+              <summary>
+                {row.many.length} routine results · {row.many[0].text.replace(/^Queue: /, '')}
+              </summary>
+              {row.many.map((e) => (
+                <div key={e.id} className={`log-entry ${e.kind}`}>
+                  {e.text}
+                </div>
+              ))}
+            </details>
+          ),
+        )}
       </aside>
 
       {searching && (
@@ -824,12 +844,41 @@ function OfflineModal() {
       {o.work.length > 0 && (
         <div className="col stack-1 away-work">
           <span className="muted text-sm">What you did</span>
+          {/* Work, filling in and waiting told apart (roadmap stage 52): only waiting is time lost. */}
+          {o.workTotals && (o.workTotals.fillin > 0 || o.workTotals.waiting > 0 || o.workTotals.stopped > 0) && (
+            <span className="text-sm away-totals">
+              {[
+                o.workTotals.work > 0 ? `${duration(o.workTotals.work)} of work` : null,
+                o.workTotals.fillin > 0 ? `${duration(o.workTotals.fillin)} filling in, as nothing was scheduled` : null,
+                o.workTotals.waiting > 0 ? `${duration(o.workTotals.waiting)} with the queue waiting` : null,
+                o.workTotals.stopped > 0 ? `${duration(o.workTotals.stopped)} doing nothing` : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </span>
+          )}
           {o.work.map((w, i) => (
             <span key={i} className="text-sm">
-              {w.label} <span className="faint">· {duration(w.sec)}</span>
+              {w.label}
+              {w.kind === 'fillin' && <span className="faint"> (filling in)</span>}
+              {w.kind === 'waiting' && <span className="warning-text"> (the queue waiting{w.waitingFor ? `: ${w.waitingFor.replace(/\.$/, '')}` : ''})</span>}
+              <span className="faint"> · {duration(w.sec)}</span>
               {w.why && <span className="faint text-xs"> · {w.why}</span>}
             </span>
           ))}
+          {o.work.some((w) => w.kind === 'waiting') && game.state.activityQueue.some((j) => j.waiting) && (
+            <span>
+              <button
+                className="small"
+                onClick={() => {
+                  game.dismissOfflineSummary();
+                  openQueueDrawer();
+                }}
+              >
+                Open the queue to fix what it waits for
+              </button>
+            </span>
+          )}
         </div>
       )}
       <details className="detail-2 away-numbers">

@@ -1,4 +1,5 @@
 import { ChoiceKey } from '../choiceKeys';
+import { oppKey, standingOffered } from '../../engine/systems/standing';
 import { useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { OPPORTUNITIES, OPPORTUNITY_BY_ID, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX, type Choice, type OpportunityDef } from '../../data/opportunities';
@@ -143,6 +144,17 @@ export function ChoiceCard({ inst, choice, n }: { inst: OpportunityInstance; cho
       )}
       {!check && <div className="faint text-xs">No risk</div>}
       {!afford.ok && <div className="danger-text text-xs">{afford.reason}</div>}
+      {/* A standing answer, once you have made this free choice three times (roadmap stage 52). */}
+      {standingOffered(game.state, inst.id, choice.id) && (
+        <label className="row text-xs" style={{ gap: 4 }}>
+          <input
+            type="checkbox"
+            checked={game.state.standing[oppKey(inst.id)] === choice.id}
+            onChange={(e) => game.setStanding(oppKey(inst.id), e.target.checked ? choice.id : null)}
+          />
+          Always choose this when it comes again
+        </label>
+      )}
     </div>
   );
 }

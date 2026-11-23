@@ -4,7 +4,8 @@ import { ITEMS } from '../../data/items';
 import { realmStageName } from '../../data/realms';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { DAY_REAL_SEC } from '../../data/time';
-import type { ActionState } from '../state';
+import type { ActionState, GameState } from '../state';
+import { queueWaiting } from './activityQueue';
 import { amount } from '../numText';
 
 /**
@@ -116,6 +117,37 @@ export interface WorkStretch {
   label: string;
   sec: number;
   why: string | null;
+  /**
+   * What kind of time it was (roadmap stage 52, release 4): work you or the queue chose, the default
+   * activity filling in because nothing was scheduled, the queue waiting on jobs it could not start,
+   * or nothing at all. Absent in a report from before this was told.
+   */
+  kind?: StretchKind;
+  /** While waiting: the first reason a job gave, for the fix beside it. */
+  waitingFor?: string | null;
+}
+
+export type StretchKind = 'work' | 'fillin' | 'waiting' | 'stopped';
+
+/** What kind of time this moment is. */
+export function stretchKind(state: GameState): StretchKind {
+  const a = state.action;
+  if (!a) return 'stopped';
+  if (queueWaiting(state)) return 'waiting';
+  if ('idle' in a && a.idle) return 'fillin';
+  return 'work';
+}
+
+/** Why the queue is waiting, from its first waiting job, or null. */
+export function waitingReason(state: GameState): string | null {
+  return state.activityQueue.find((j) => j.waiting)?.waiting ?? null;
+}
+
+/** Seconds of each kind in an absence. Stretches from an older report count as work. */
+export function stretchTotals(work: WorkStretch[]): Record<StretchKind, number> {
+  const out: Record<StretchKind, number> = { work: 0, fillin: 0, waiting: 0, stopped: 0 };
+  for (const w of work) out[w.kind ?? 'work'] += w.sec;
+  return out;
 }
 
 /** What an action is, in a few words. */

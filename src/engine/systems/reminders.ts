@@ -10,11 +10,12 @@ import { inSeclusion, seclusionProgress } from './seclusion';
 // The rest (a gift waiting, a party back, a sect war strike) the server knows for itself.
 
 /** The kinds a player can switch on: the first three foreseen here, the rest by the server. */
-export type ReminderKind = 'queue' | 'seclusion' | 'breakthrough' | 'gift' | 'expedition' | 'sectWar';
+export type ReminderKind = 'queue' | 'seclusion' | 'breakthrough' | 'opening' | 'gift' | 'expedition' | 'sectWar';
 export const REMINDER_KINDS: { id: ReminderKind; label: string }[] = [
   { id: 'queue', label: 'Your queue is done' },
   { id: 'seclusion', label: 'Your seclusion has ended' },
   { id: 'breakthrough', label: 'Your base is steady for the breakthrough' },
+  { id: 'opening', label: 'Something you asked to be reminded of opens' },
   { id: 'gift', label: 'A friend sent you a gift' },
   { id: 'expedition', label: 'Your sect’s expedition is back' },
   { id: 'sectWar', label: 'Your sect is at war and you have not struck today' },
@@ -56,5 +57,15 @@ export function foreseeReminders(g: GameContext, now: number): Reminder[] {
   if (goal.kind === 'stabilize' && isLastStage(s) && s.action?.type === 'meditate') {
     add('breakthrough', goal.etaSec, 'Your base should be steady', 'The breakthrough is waiting on you now.');
   }
+  // Openings you asked about (roadmap stage 52): a secret realm, the world boss's return.
+  for (const r of s.remindMe) add('opening', (r.at - now) / 1000, r.title, 'It is open now.');
   return out.sort((a, b) => a.at - b.at);
+}
+
+/** Ask to be reminded when something opens; asking again for the same thing takes it back. Past ones fall away. */
+export function toggleRemindMe(state: GameContext['state'], key: string, title: string, at: number, now: number): boolean {
+  state.remindMe = state.remindMe.filter((r) => r.at > now);
+  const had = state.remindMe.some((r) => r.key === key);
+  state.remindMe = had ? state.remindMe.filter((r) => r.key !== key) : [...state.remindMe, { key, title, at }].slice(-20);
+  return !had;
 }

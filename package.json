@@ -17,6 +17,7 @@
     "pacing": "vitest run scripts/pacing-report.test.ts --mode pacing",
     "fairness": "vitest run scripts/fairness-report.test.ts --mode fairness",
     "bodyroad": "vitest run scripts/body-road-report.test.ts --mode bodyroad",
+    "waiting": "vitest run scripts/waiting-report.test.ts --mode waiting",
     "soulroad": "vitest run scripts/soul-road-report.test.ts --mode soulroad",
     "rebirth": "vitest run scripts/rebirth-report.test.ts --mode rebirth",
     "wiki": "vitest run scripts/wiki.test.ts --mode wiki",

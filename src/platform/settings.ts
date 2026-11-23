@@ -57,6 +57,8 @@ export interface DeviceSettings {
   compactHeader: boolean;
   /** Tighter spacing on every page, for players who know their way (roadmap stage 52). */
   compactView: boolean;
+  /** Warnings ahead of time, by kind, all off until chosen (systems/ahead.ts, roadmap stage 52). */
+  ahead: Partial<Record<string, boolean>>;
   /** Open straight into the last cultivator instead of the main menu (roadmap stage 37). */
   skipMenu: boolean;
   /** A green tick on items already in the codex, where things are bought or bid for (a player's ask, 2026-11-18). */
@@ -169,6 +171,7 @@ const DEFAULTS: DeviceSettings = {
   chronicleFolded: false,
   compactHeader: false,
   compactView: false,
+  ahead: {},
   skipMenu: false,
   codexTick: false,
   navOrder: [],
@@ -207,6 +210,7 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   if (!merged.alerts || typeof merged.alerts !== 'object') merged.alerts = {};
   if (typeof merged.reminders !== 'boolean') merged.reminders = false;
   if (!merged.reminderKinds || typeof merged.reminderKinds !== 'object') merged.reminderKinds = {};
+  if (!merged.ahead || typeof merged.ahead !== 'object') merged.ahead = {};
   if (!Array.isArray(merged.navOrder) || merged.navOrder.some((x) => typeof x !== 'string')) merged.navOrder = [];
   if (typeof merged.galaxyList !== 'boolean') merged.galaxyList = false;
   if (!Array.isArray(merged.pinnedWorlds) || merged.pinnedWorlds.some((x) => typeof x !== 'string')) merged.pinnedWorlds = [];

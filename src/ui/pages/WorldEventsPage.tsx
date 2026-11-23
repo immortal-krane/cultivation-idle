@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { RemindMe } from '../RemindMe';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
@@ -201,6 +202,7 @@ function SecretRealms() {
                       ? `Open · closes in ${duration((sched.closesAt - now) / 1000)}`
                       : `Opens in ${duration((sched.opensAt - now) / 1000)}`}{' '}
                   <RealClock />
+                  {!def.own && !sched.open && <RemindMe id={`realm:${def.id}:${sched.opensAt}`} title={`${def.name} is open`} at={sched.opensAt} />}
                 </span>
               </div>
               <div className="muted text-sm">{def.description}</div>
@@ -490,7 +492,8 @@ function WorldBoss() {
           </button>
         ) : (
           <span className="faint">
-            Claimed. A new world boss appears in {duration(Math.max(0, (wb.slainAt! + WORLD_BOSS_RESPAWN_HOURS * 3_600_000 - now) / 1000))} <RealClock />.
+            Claimed. A new world boss appears in {duration(Math.max(0, (wb.slainAt! + WORLD_BOSS_RESPAWN_HOURS * 3_600_000 - now) / 1000))} <RealClock />.{' '}
+            <RemindMe id={`boss:${wb.slainAt}`} title="A new world boss has appeared" at={wb.slainAt! + WORLD_BOSS_RESPAWN_HOURS * 3_600_000} />
           </span>
         )}
       </section>

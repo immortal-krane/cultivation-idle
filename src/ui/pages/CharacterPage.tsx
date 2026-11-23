@@ -1,4 +1,5 @@
 import { DAY_REAL_SEC } from '../../data/time';
+import { standingLabel } from '../../engine/systems/standing';
 import { raceOf } from '../../data/races';
 import { CHARACTER_NAME_MAX } from '../../engine/systems/character';
 import { LIGHTNING_REFINEMENT_HP_PCT } from '../../engine/modifiers';
@@ -361,6 +362,7 @@ export function CharacterPage() {
           </div>
           <div className="col stack-4">
             <ResistancePanel />
+            <StandingAnswers />
             {/* Sets here too: the title is one of the things a set keeps (flawzz, Haru). */}
             <GearSets />
           </div>
@@ -848,5 +850,26 @@ function TreasureShare({ k, rows }: { k: string; rows: { source: string; value: 
         {describeModifier(k as never, from).split(' ')[0]} of {describeModifier(k as never, all).split(' ')[0]} ({Math.round((from / all) * 100)}%)
       </span>
     </>
+  );
+}
+
+/** Standing answers you have set (roadmap stage 52), each undone in one press. Nothing when none. */
+function StandingAnswers() {
+  const game = useGame();
+  const list = Object.entries(game.state.standing);
+  if (list.length === 0) return null;
+  return (
+    <section className="panel col stack-1">
+      <h3>Standing answers</h3>
+      <span className="faint text-xs">Prompts answered for you when they come again. Undo one and it asks you again.</span>
+      {list.map(([key, answer]) => (
+        <span key={key} className="spread wrap text-sm">
+          <span>{standingLabel(key, answer)}</span>
+          <button className="small" onClick={() => game.setStanding(key, null)}>
+            Ask me again
+          </button>
+        </span>
+      ))}
+    </section>
   );
 }

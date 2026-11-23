@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AHEAD_KINDS } from '../engine/systems/ahead';
 import { notificationPermission, requestNotificationPermission } from '../platform/notify';
 import { alertWanted, updateSettings, useSettings, type AlertKind } from '../platform/settings';
 
@@ -63,9 +64,29 @@ export function NotifyField() {
           ))}
         </fieldset>
       )}
+      <AheadField />
       {permission === 'denied' && (
         <div className="warning-text text-xs">Your browser has blocked notifications for this game. To allow them, change it in the browser’s settings for this site.</div>
       )}
     </>
+  );
+}
+
+/**
+ * Warnings ahead of time (roadmap stage 52): each its own switch, off until chosen. Said once in the
+ * Chronicle as it comes into reach, while the game is open; nothing more.
+ */
+function AheadField() {
+  const settings = useSettings();
+  return (
+    <fieldset className="alert-choices">
+      <legend className="faint text-xs">Warn me ahead, in the Chronicle</legend>
+      {AHEAD_KINDS.map((a) => (
+        <label key={a.id} className="row text-sm">
+          <input type="checkbox" checked={settings.ahead[a.id] === true} onChange={(e) => updateSettings({ ahead: { ...settings.ahead, [a.id]: e.target.checked } })} />
+          {a.label}
+        </label>
+      ))}
+    </fieldset>
   );
 }
