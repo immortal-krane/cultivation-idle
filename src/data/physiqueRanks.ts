@@ -1,6 +1,7 @@
 import type { DaoId } from './daos';
 import { withShares } from './flatShares';
 import { PHYSIQUES } from './roots';
+import { SECRET_BODIES } from './secretBodies';
 import type { Element, ItemQty, Modifier, ModifierKey, PathId } from './types';
 
 // The body's ranks: the owner's thirteen, Mortal to Transcendent, four physiques to a rank.
@@ -81,6 +82,10 @@ export interface RankedPhysiqueDef {
   innateOnly?: boolean;
   /** Heaven resents it: a step of the heavens' disfavour (systems/disfavour.ts). Every Chaos and Transcendent body is. */
   heavenJealous?: boolean;
+  /** A born body's price (data/roots.ts, stage 54): shown beside its gift. */
+  price?: string;
+  /** A secret body (data/secretBodies.ts, stage 54): earned by a deed, then chosen at birth. */
+  secret?: boolean;
 }
 
 /** The rank from which every body is heaven-jealous. */
@@ -125,7 +130,7 @@ function p(id: string, rank: number, name: string, icon: string, description: st
 /** The innate bodies of data/roots.ts at the Heaven rank, their numbers as they always were. */
 function innate(id: string, icon: string, requires: BodyRequirement[], innateOnly = false, heavenJealous = false): RankedPhysiqueDef {
   const def = PHYSIQUES.find((x) => x.id === id)!;
-  return { id, name: def.name, rank: HEAVEN_RANK, icon, description: def.description, modifiers: def.modifiers, requires, innateOnly: innateOnly || undefined, heavenJealous: heavenJealous || undefined };
+  return { id, name: def.name, rank: HEAVEN_RANK, icon, description: def.description, modifiers: def.modifiers, requires, innateOnly: innateOnly || undefined, heavenJealous: heavenJealous || undefined, price: def.price };
 }
 
 export const RANKED_PHYSIQUES: RankedPhysiqueDef[] = [
@@ -163,6 +168,17 @@ export const RANKED_PHYSIQUES: RankedPhysiqueDef[] = [
   innate('spiritPupil', '👁️', [], true),
   // Heaven-jealous (stage 52): the Dao comes too easily to it, and heaven counts that against it.
   innate('heavenSpeakingBody', '🗨️', [], true, true),
+  // Bodies with a price (stage 54): born to, never chosen, and left behind with their price at King.
+  innate('candlewickBody', '🕯️', [], true),
+  innate('hairlineJadeMeridians', '🪨', [], true),
+  innate('dryRiverbedMeridians', '🏜️', [], true),
+  innate('openPoreBody', '🫧', [], true),
+  innate('illStarred', '🌑', [], true),
+  innate('tyrantsFrame', '🦬', [], true),
+  // Secret bodies (stage 54, Release 2): earned by a deed across lives, chosen at birth, never rolled.
+  ...SECRET_BODIES.map(
+    (b): RankedPhysiqueDef => ({ id: b.id, name: b.name, rank: HEAVEN_RANK, icon: b.icon, description: b.description, modifiers: withShares(b.modifiers, 18), requires: [], innateOnly: true, heavenJealous: b.heavenJealous || undefined, secret: true }),
+  ),
 
   // 6 · King
   p('stormKing', 6, 'Storm King Body', '🌪️', 'Wind and thunder answer it before it asks.', [['attackSpeedPct', 12], ['evasionFlat', 60], ['accuracyFlat', 40]]),

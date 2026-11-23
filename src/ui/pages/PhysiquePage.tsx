@@ -30,6 +30,8 @@ import { HEAVEN_RANK, PHYSIQUE_RANKS, RANKED_BY_ID, rankDef, TOP_RANK, isHeavenJ
 import { REALMS, realmTitle } from '../../data/realms';
 import { INNATE_TALENT_MULT } from '../../data/cycles';
 import { ELEMENT_INFO } from '../../data/roots';
+import { SECRET_BODIES, SECRET_BODY_BY_ID } from '../../data/secretBodies';
+import { deedProgress, earnedSecretBodies, isFallen } from '../../engine/systems/secretBodies';
 import {
   affinity,
   affinityNote,
@@ -66,7 +68,7 @@ import { effectiveLuck } from '../../engine/systems/luck';
 import type { GameState } from '../../engine/state';
 import { Bar, ConfirmButton, ItemQty, ModifierList, PageHeader, PageTabs } from '../components';
 import { usePageTab } from '../usePageTab';
-import { describeModifier, duration, pct } from '../format';
+import { describeModifier, duration, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { BloodlineTab, BodyRoadTab } from './BodyRoad';
@@ -88,6 +90,50 @@ const PHYSIQUE_TABS = [
   ['bloodline', 'Bloodlines'],
   ['forged', 'Forged bodies'],
 ] as const;
+
+/**
+ * Bodies nobody is born with (roadmap stage 54): each deed and how far along it is, counted across
+ * every life, and the ones earned, which a new life may be born with. Shown from a second life, or
+ * once one is earned, so a first life is not handed a list of goals it cannot use yet.
+ */
+function SecretBodiesPanel() {
+  const s = useGame().state;
+  const earned = earnedSecretBodies(s);
+  if (s.legacy.lives === 0 && earned.length === 0) return null;
+  return (
+    <section className="panel col" aria-labelledby="secret-bodies">
+      <div className="spread wrap">
+        <h3 id="secret-bodies">Bodies nobody is born with</h3>
+        <span className="text-sm">
+          {earned.length} of {SECRET_BODIES.length} earned
+        </span>
+      </div>
+      <div className="faint text-xs detail-2">Each is earned once, by a deed counted across all your lives. From then on, any new life may be born with it in place of heaven’s roll.</div>
+      <ul className="plain-list col stack-2">
+        {SECRET_BODIES.map((b) => {
+          const got = earned.includes(b.id);
+          const d = deedProgress(s, b.id);
+          return (
+            <li key={b.id} className="col stack-1">
+              <div className="spread wrap">
+                <strong className="text-sm">
+                  {b.icon} {b.name}
+                </strong>
+                <span className={got ? 'jade text-xs' : 'text-xs'}>{got ? '✓ Earned' : `${fmtInt(Math.min(d.have, d.need))} / ${fmtInt(d.need)}`}</span>
+              </div>
+              <div className="muted text-xs">
+                {b.deed}
+                {!got && d.also ? ` Still needs ${d.also}.` : ''}
+              </div>
+              <div className="faint text-xs detail-2">{b.description}</div>
+              {b.fallen && <div className="faint text-xs detail-2">It must be kept: {b.fallen.when} it falls, and gives less until you clean your karma.</div>}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 
 export function PhysiquePage() {
   const game = useGame();
@@ -118,6 +164,7 @@ export function PhysiquePage() {
         <div className="col stack-4">
           <TemperFood />
           <OwnBodyPanel />
+          <SecretBodiesPanel />
           <BodyMethodPanel />
         </div>
       )}
@@ -217,6 +264,16 @@ function OwnBodyPanel() {
           {body.icon} {body.name}
         </strong>
         <div className="muted text-sm">{body.description}</div>
+        {body.price && (
+          <div className="warning-text text-sm">
+            <strong>The price:</strong> {body.price} It goes with this body when you climb past the Heaven rank.
+          </div>
+        )}
+        {isFallen(s) && SECRET_BODY_BY_ID[body.id]?.fallen && (
+          <div className="warning-text text-sm">
+            <strong>Fallen:</strong> {SECRET_BODY_BY_ID[body.id].fallen!.description}
+          </div>
+        )}
         {isHeavenJealous(body) && <HeavenJealous />}
         {body.modifiers.length ? <ModifierList modifiers={body.modifiers} /> : <div className="faint text-xs">No bonus at all: a body as heaven makes most of them.</div>}
         <div className="faint text-xs detail-2">{rank.trait}</div>
@@ -226,6 +283,7 @@ function OwnBodyPanel() {
       </div>
 
       <Awakening />
+      {s.player.sleepingBody && <div className="muted text-xs">Something sleeps in your blood. It may wake at death’s door, in a tribulation or at a great breakthrough.</div>}
 
       {next ? (
         <div className="col stack-2">

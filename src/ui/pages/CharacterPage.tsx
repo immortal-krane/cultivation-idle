@@ -180,6 +180,11 @@ export function CharacterPage() {
                   {physique.icon} {physique.name} <span className="faint text-xs">· {rankDef(physique.rank).name} rank</span>
                 </div>
                 <div className="muted text-sm detail-2">{physique.description}</div>
+                {physique.price && (
+                  <div className="warning-text text-sm">
+                    <strong>The price:</strong> {physique.price}
+                  </div>
+                )}
                 {physique.modifiers.length > 0 && <ModifierList modifiers={physique.modifiers} />}
               </div>
               <div className="row">

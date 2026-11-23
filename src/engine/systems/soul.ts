@@ -1,4 +1,5 @@
 import { METHOD_RANKS_PER_REALM } from '../../data/bodyRoad';
+import { TYRANTS_FRAME_ID } from '../../data/roots';
 import { abilityValue } from './daoAbilities';
 import { BODY_METHOD_BY } from '../../data/bodyMethods';
 import { TECHNIQUES } from '../../data/combat';
@@ -71,7 +72,19 @@ import { discoverOpportunity } from './opportunities';
 // (data/bodyMethods.ts).
 
 export function soulOpen(state: GameState): boolean {
-  return state.player.realm >= SOUL_REALM;
+  return state.player.realm >= SOUL_REALM && !soulSealedByBody(state);
+}
+
+/** Tyrant's Frame (data/roots.ts, stage 54): the Soul Road stays closed while the body is yours. */
+export function soulSealedByBody(state: GameState): boolean {
+  return state.player.physique === TYRANTS_FRAME_ID;
+}
+
+/** Why the soul is closed to you, in a sentence. */
+export function soulClosedReason(state: GameState): string {
+  return soulSealedByBody(state)
+    ? 'Your Tyrant’s Frame keeps the soul shut. It opens if the body climbs past the Heaven rank.'
+    : `The soul is not yours to sit with until ${realmTitle(SOUL_REALM)}.`;
 }
 
 /** The soul's pace and how high it can climb, from the Nascent Soul's strength. */
@@ -212,7 +225,7 @@ function reachRank(g: GameContext, rank: number): void {
 
 /** Why Soul Nurturing cannot go on now, or null. */
 export function nurtureBlocker(state: GameState): string | null {
-  if (!soulOpen(state)) return `The soul is not yours to sit with until ${realmTitle(SOUL_REALM)}.`;
+  if (!soulOpen(state)) return soulClosedReason(state);
   const s = state.soul;
   if (s.rank >= SOUL_RANKS.length && atPeak(state)) return 'The Eternal Soul is complete. There is nothing further to nurture.';
   if (atPeak(state)) return frontBlocker(state) ?? (s.rank < AWAKENED_RANK ? null : 'Your soul is full at the peak of its rank. Its trial waits.');

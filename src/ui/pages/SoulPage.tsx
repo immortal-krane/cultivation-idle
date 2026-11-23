@@ -44,7 +44,9 @@ import {
   worldBlocker,
   trialChoices,
   soulModifiers,
+  soulClosedReason,
   soulOpen,
+  soulSealedByBody,
   soulRankName,
   soulStageName,
   soulTalent,
@@ -79,7 +81,7 @@ export function SoulPage() {
       {!soulOpen(s) ? (
         <section className="panel col">
           <h3>Not yet</h3>
-          <span className="muted">The soul is yours to sit with from {realmTitle(SOUL_REALM)}.</span>
+          <span className="muted">{soulSealedByBody(s) ? soulClosedReason(s) : `The soul is yours to sit with from ${realmTitle(SOUL_REALM)}.`}</span>
         </section>
       ) : (
         <div className="col stack-4">

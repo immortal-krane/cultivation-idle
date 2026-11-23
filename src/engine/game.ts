@@ -58,6 +58,7 @@ import {
   awakenBloodline,
   beginTrial,
   chooseBloodline,
+  foundBloodline,
   ROAD_BODY,
   runTrialOut,
   setRoadKeep,
@@ -99,6 +100,10 @@ import { inscribeGlyph } from './systems/enchanting';
 import type { RoomId } from '../data/abode';
 import type { Gender } from '../data/pronouns';
 import { checkAchievements } from './systems/achievements';
+import { noteSecretBodies } from './systems/secretBodies';
+import { graspIdea } from './systems/daoIdeas';
+import { beginRiddle, guessRiddle, leaveRiddle, type RiddleMark } from './systems/daoRiddle';
+import { tearDownPath } from './systems/cultivation';
 import { lifespanNotice } from './systems/goals';
 import { claimTrial } from './systems/trials';
 import { earnHallReward, payHallGift, setHallLevel } from './systems/sectHall';
@@ -577,6 +582,7 @@ export class Game implements GameContext {
     expireOpportunities(this, now);
     this.tickRealTime(now);
     checkAchievements(this, now);
+    noteSecretBodies(this);
     this.emit();
   }
 
@@ -1768,6 +1774,51 @@ export class Game implements GameContext {
   togglePractise(id: string): boolean {
     const ok = togglePractise(this, id);
     this.commit();
+    return ok;
+  }
+
+  /** Begin a Riddle of the Dao, for yourself or against someone who shares it (roadmap stage 54). */
+  beginDaoRiddle(dao: DaoId, against: string | null = null): boolean {
+    const ok = beginRiddle(this, dao, against);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  guessDaoRiddle(picks: number[]): RiddleMark[] | null {
+    const marks = guessRiddle(this, picks);
+    this.commit();
+    this.save();
+    return marks;
+  }
+
+  leaveDaoRiddle(): void {
+    leaveRiddle(this);
+    this.commit();
+    this.save();
+  }
+
+  /** Tear a flawed path down to its first stage, once a life (roadmap stage 54). */
+  tearDownPath(): boolean {
+    const ok = tearDownPath(this);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  /** Understand one of a Dao's five ideas (roadmap stage 54). */
+  graspIdea(id: DaoId, index: number): boolean {
+    const ok = graspIdea(this, id, index);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  /** Found a bloodline of your own (roadmap stage 54). */
+  foundBloodline(): boolean {
+    const ok = foundBloodline(this);
+    this.commit();
+    this.save();
     return ok;
   }
 

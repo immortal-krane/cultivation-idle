@@ -1,6 +1,6 @@
 
 import { RACE_BY_ID, type RaceId } from '../../data/races';
-import { rollBirthBody } from './ascent';
+import { rollBirthBody, rollSleepingBody } from './ascent';
 import { MANUALS } from '../../data/manuals';
 import { PATHS, TECHNIQUE_LIST } from '../../data/combat';
 import type { MartialPathId } from '../../data/types';
@@ -24,6 +24,9 @@ import { familyName } from './clan';
 import { addItem } from './inventory';
 import { birthPerks } from './legacy';
 
+
+/** Salts the sleeping body's own stream (stage 54), apart from the life's shared one. */
+const SLEEPING_SEED_SALT = 0x51ee9;
 
 /** The lowest purity a Human, Mixed or Pseudo Root rolls (it was 15). */
 export const COMMON_PURITY_FLOOR = 30;
@@ -137,6 +140,9 @@ export function createCharacter(
   p.gender = opts.gender ?? null;
   p.root = opts.root;
   p.physique = opts.physique;
+  // About one life in sixteen carries a body asleep in its blood (roadmap stage 54). Rolled from a
+  // stream of its own, so the life's other rolls come out as they would have without it.
+  p.sleepingBody = rollSleepingBody({ seed: (state.rng.seed ^ SLEEPING_SEED_SALT) | 0 }, opts.physique);
   p.race = RACE_BY_ID[opts.race ?? 'human'] ? (opts.race ?? 'human') : 'human';
   // A demon is born with heaven's suspicion, and the divine with its favour.
   p.karma = RACE_BY_ID[p.race].karma;

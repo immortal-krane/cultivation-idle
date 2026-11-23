@@ -1,3 +1,5 @@
+import { DAO_IDEAS, IDEA_LEVELS, WHOLE_DAO } from '../../data/daoIdeas';
+import { activeIdeas, isWhole, nextIdeaBlocker, understoodIdeas } from '../../engine/systems/daoIdeas';
 import { useState } from 'react';
 import { peekFocus, useFocusRequest } from '../focus';
 import { Term } from '../Term';
@@ -35,6 +37,7 @@ import { DaoAbilitySlots, DaoCardAbility } from './DaoAbilities';
 import { CreatedArtsSection } from './CreatedArts';
 import { UniqueDaoSection } from './UniqueDao';
 import { BeyondDaos } from '../BeyondDaos';
+import { DaoRiddlePanel } from './DaoRiddle';
 
 export function DaoPage() {
   const game = useGame();
@@ -144,6 +147,8 @@ export function DaoPage() {
         </details>
       </section>
 
+      <DaoRiddlePanel />
+
       <DaoAbilitySlots />
 
       <div className="tabs" role="tablist" aria-label="Kinds of Dao">
@@ -236,6 +241,7 @@ function DaoCard({ id }: { id: DaoId }) {
         </div>
       </div>
       <DaoCardAbility id={id} />
+      <DaoIdeasFold id={id} />
       <div className="faint text-xs detail-2">Passive insight: {dao.passiveSource}</div>
 
       {bottleneck && (
@@ -289,6 +295,60 @@ function DaoCard({ id }: { id: DaoId }) {
         {active ? 'Stop contemplating' : bottleneck ? 'At bottleneck' : 'Contemplate'}
       </button>
     </div>
+  );
+}
+
+/**
+ * The five ideas of a Dao (roadmap stage 54): folded, its summary saying how many are understood and
+ * whether one can be understood now. Each idea names its bonus; when there is room, choose which to
+ * understand next. Shown once the Dao reaches its first idea's level, or one is already understood.
+ */
+function DaoIdeasFold({ id }: { id: DaoId }) {
+  const game = useGame();
+  const s = game.state;
+  const ideas = DAO_IDEAS[id];
+  const have = understoodIdeas(s, id);
+  const counted = activeIdeas(s, id);
+  if (!have.length && (s.daos[id]?.level ?? 0) < IDEA_LEVELS[0]) return null;
+  const blocked = nextIdeaBlocker(s, id);
+  const ready = !blocked;
+  const whole = isWhole(s, id);
+  return (
+    <details className="dao-ideas">
+      <summary className="text-sm" style={{ cursor: 'pointer' }}>
+        Five ideas: {have.length} of {ideas.length} understood
+        {ready && <span className="gold"> · one can be understood now</span>}
+        {whole && <span className="jade"> · whole</span>}
+      </summary>
+      <ul className="plain-list col stack-1" style={{ marginTop: 6 }}>
+        {ideas.map((idea, i) => {
+          const got = have.includes(i);
+          const counts = counted.includes(i);
+          return (
+            <li key={idea.name} className="spread wrap text-sm">
+              <span>
+                <span className={got ? 'jade' : ''}>
+                  {got ? '✓ ' : ''}
+                  {idea.name}
+                </span>{' '}
+                <span className="muted text-xs">{describeModifier(idea.modifier.key, idea.modifier.value)}</span>
+                {got && !counts && <span className="faint text-xs"> · waits for a higher level or realm this life</span>}
+              </span>
+              {!got && ready && (
+                <button className="small" onClick={() => game.graspIdea(id, i)}>
+                  Understand
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {blocked && !whole && <div className="faint text-xs">{blocked}.</div>}
+      <div className="faint text-xs detail-2">
+        Each idea is understood once and kept in every life. With all five, the Dao is whole: once a fight, when a blow leaves you below a third of your vitality, your
+        blows land {WHOLE_DAO.perDaoPct}% harder for every whole Dao (at most {WHOLE_DAO.maxPct}%) for {WHOLE_DAO.sec} seconds, for a third of your qi.
+      </div>
+    </details>
   );
 }
 

@@ -8,6 +8,7 @@ import { MAX_DAO_LEVEL } from '../../data/daos';
 import { ageless } from './beyondPath';
 import { clanTierIndex } from './clan';
 import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID, burnYears } from '../../data/lifespan';
+import { PURITY_KEPT } from '../../data/bodyRoad';
 import {
   DEATH_AGE_MULT,
   OLD_AGE_IMPRINT_MULT,
@@ -360,6 +361,10 @@ export function rebirthState(old: GameState): GameState | null {
   if (next.legacy.clanLine) {
     next.clan = { ...next.clan, founded: true, name: next.legacy.clanLine.name, seat: next.legacy.clanLine.seat, foundedDay: -1 };
   }
+
+  // Blood carried from birth starts at half the purest an earlier life took it (stage 54).
+  const born = next.legacy.bodyRoad.bornTrait;
+  if (born) next.bodyRoad.purity = Math.floor((next.legacy.bodyRoad.purity?.[born] ?? 0) * PURITY_KEPT);
 
   // A title is earned by an achievement, and achievements outlive a life: so does the title worn.
   next.player.title = old.player.title;

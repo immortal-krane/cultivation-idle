@@ -382,6 +382,12 @@ select {
 button, input, select, textarea {
   border-color: var(--border-strong);
 }
+/* A list without bullets or indent, for lists laid out as rows (roadmap stage 54). */
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
 .sr-only {
   position: absolute;
   width: 1px;

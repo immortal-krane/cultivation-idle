@@ -16,7 +16,10 @@ import {
   type RankedPhysiqueDef,
 } from '../../data/physiqueRanks';
 import { realmTitle } from '../../data/realms';
-import { PHYSIQUE_CHANCE, PHYSIQUES, VARIANT_BASE } from '../../data/roots';
+import { SECRET_BODY_BY_ID } from '../../data/secretBodies';
+import { withShares } from '../../data/flatShares';
+import { isFallen } from './secretBodies';
+import { GIFT_PHYSIQUES, PHYSIQUE_CHANCE, PHYSIQUES, VARIANT_BASE } from '../../data/roots';
 import type { Modifier, SkillId } from '../../data/types';
 import { chance, nextFloat, weightedPick, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
@@ -58,6 +61,9 @@ export function bornGenius(state: GameState): boolean {
 /** The physique's bonuses, as a modifier source. None for an ordinary body, which gives nothing. */
 export function bodyModifierSource(state: GameState): { source: string; modifiers: Modifier[] } | null {
   const def = currentBody(state);
+  // The Upright Jade Body clouded by dark karma gives its fallen form (stage 54).
+  const fallen = isFallen(state) ? SECRET_BODY_BY_ID[def.id]?.fallen : undefined;
+  if (fallen) return { source: `${fallen.name} (${rankDef(def.rank).name})`, modifiers: withShares(fallen.modifiers, 18) };
   if (!def.modifiers.length) return null;
   return { source: `${def.name} (${rankDef(def.rank).name})`, modifiers: def.modifiers };
 }
@@ -227,6 +233,51 @@ export function awakenInnate(g: GameContext, id: string): boolean {
   if (currentRank(g.state) >= HEAVEN_RANK || !RANKED_BY_ID[id]) return false;
   becomeBody(g, id);
   if (PHYSIQUES.some((p) => p.id === id)) g.state.physique.awakened = true;
+  return true;
+}
+
+// ── Bodies asleep in the blood (roadmap stage 54) ─────────────────────────────────────────────────
+
+/** About one life in sixteen born below the Heaven rank carries a gifted body it does not know. */
+export const SLEEPING_BODY_CHANCE = 1 / 16;
+/** The chance a sleeping body wakes at each moment that can wake it. */
+export const WAKE_CHANCE: Record<WakeMoment, number> = { breakthrough: 1 / 3, tribulation: 1 / 3, deathsDoor: 1 / 4 };
+/** A fight won with less than this share of your vitality left is death's door. */
+export const DEATHS_DOOR_SHARE = 0.1;
+
+export type WakeMoment = 'breakthrough' | 'tribulation' | 'deathsDoor';
+
+const WAKE_TEXT: Record<WakeMoment, string> = {
+  breakthrough: 'As the new realm settles, something old stirs in your blood and wakes',
+  tribulation: 'The lightning reaches something asleep in your blood, and it wakes',
+  deathsDoor: 'At death’s door, something in your blood refuses to die. It wakes',
+};
+
+/** Whether a newborn with this body carries one asleep: only a body below the Heaven rank can. */
+export function rollSleepingBody(rng: RngState, bornBody: string | null): string | null {
+  const rank = RANKED_BY_ID[bornBody ?? ORDINARY_BODY]?.rank ?? 1;
+  if (rank >= HEAVEN_RANK || !chance(rng, SLEEPING_BODY_CHANCE)) return null;
+  return weightedPick(rng, GIFT_PHYSIQUES, (p) => p.weight).id;
+}
+
+/**
+ * A moment that can wake a sleeping body. True if it woke. A body that has since climbed to the Heaven
+ * rank or past it has no use for it: the sleeper is let go without a word.
+ */
+export function stirSleepingBody(g: GameContext, moment: WakeMoment): boolean {
+  const p = g.state.player;
+  const id = p.sleepingBody;
+  if (!id) return false;
+  if (currentRank(g.state) >= HEAVEN_RANK) {
+    p.sleepingBody = null;
+    return false;
+  }
+  if (!chance(g.state.rng, WAKE_CHANCE[moment])) return false;
+  p.sleepingBody = null;
+  if (!awakenInnate(g, id)) return false;
+  addStat(g.state, 'sleepingBodiesWoken');
+  g.log(`✨ ${WAKE_TEXT[moment]}: the ${RANKED_BY_ID[id].name}!`, 'realm');
+  g.invalidate();
   return true;
 }
 

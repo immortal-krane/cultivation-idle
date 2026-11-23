@@ -110,7 +110,86 @@ export const PHYSIQUES: PhysiqueDef[] = [
     ],
     weight: 1,
   },
+
+  // ── Bodies with a price (roadmap stage 54, the owner's choices 2026-11-23) ─────────────────────
+  // They share heaven's tenth of births with the six above, one to one, so a born body is as often a
+  // trade as a plain gift. Each gives more than a gifted body and asks something back. The price goes
+  // with the body once it climbs past the Heaven rank (data/physiqueRanks.ts).
+  {
+    id: 'candlewickBody',
+    name: 'Candlewick Body',
+    description: 'It burns bright and fast. Cultivation 50% faster.',
+    price: 'A quarter less lifespan.',
+    modifiers: [
+      { key: 'cultivationPct', value: 50 },
+      { key: 'lifespanPct', value: -25 },
+    ],
+    weight: 1,
+  },
+  {
+    id: 'hairlineJadeMeridians',
+    name: 'Hairline-Jade Meridians',
+    description: 'Meridians fine as cracked jade let qi through like water. Cultivation 45% faster.',
+    price: 'A failed breakthrough’s Meridian Injury lasts three times as long.',
+    modifiers: [{ key: 'cultivationPct', value: 45 }],
+    weight: 1,
+  },
+  {
+    id: 'dryRiverbedMeridians',
+    name: 'Dry Riverbed Meridians',
+    description: 'Little qi runs here, and the mind has room to think. Insight 80% faster.',
+    price: 'Cultivation 20% slower.',
+    modifiers: [
+      { key: 'insightPct', value: 80 },
+      { key: 'cultivationPct', value: -20 },
+    ],
+    weight: 1,
+  },
+  {
+    id: 'openPoreBody',
+    name: 'Open-Pore Body',
+    description: 'Every pore drinks in the world’s qi. Cultivation 30% faster.',
+    price: 'It drinks in poison too: pill toxicity overwhelms you at half the usual amount.',
+    modifiers: [
+      { key: 'cultivationPct', value: 30 },
+      { key: 'toxicityThreshold', value: -20 },
+    ],
+    weight: 1,
+  },
+  {
+    id: 'illStarred',
+    name: 'Ill-Starred',
+    description: 'Born under a bad star, and wiser for it. Insight 25% faster, breakthroughs 6% likelier.',
+    price: 'Luck 15 lower: worse drops, finds and chances.',
+    modifiers: [
+      { key: 'insightPct', value: 25 },
+      { key: 'breakthroughChance', value: 6 },
+      { key: 'luckFlat', value: -15 },
+    ],
+    weight: 1,
+  },
+  {
+    id: 'tyrantsFrame',
+    name: 'Tyrant’s Frame',
+    description: 'A body built to conquer. Body tempering 80% faster, and far tougher.',
+    price: 'The soul cannot be sat with in this body: the Soul Road stays closed.',
+    modifiers: [
+      { key: 'temperingPct', value: 80 },
+      { key: 'physiqueFlat', value: 60 },
+      { key: 'maxHpPct', value: 20 },
+    ],
+    weight: 1,
+  },
 ];
+
+/** The born bodies that ask nothing back: all heaven gives by awakening or inheritance. */
+export const GIFT_PHYSIQUES: PhysiqueDef[] = PHYSIQUES.filter((p) => !p.price);
+
+/** Hairline-Jade Meridians: how many times as long a failed breakthrough's Meridian Injury lasts. */
+export const HAIRLINE_INJURY_MULT = 3;
+export const HAIRLINE_JADE_ID = 'hairlineJadeMeridians';
+/** Tyrant's Frame: the Soul Road stays closed while you have it. */
+export const TYRANTS_FRAME_ID = 'tyrantsFrame';
 
 /** Each flat combat bonus of a born physique brings an 18% share of its stat (data/flatShares.ts), the Heaven rank's. */
 for (const p of PHYSIQUES) p.modifiers = withShares(p.modifiers, 18);

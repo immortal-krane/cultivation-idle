@@ -1,3 +1,4 @@
+import { ideaModifierSources } from './systems/daoIdeas';
 import { fetterModifierSources } from './systems/fetters';
 import { travellerSources } from './systems/travellers';
 import { beyondSources } from './systems/beyond';
@@ -263,6 +264,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   const unique = uniqueDaoModifierSource(state);
   if (unique) sources.push(unique);
   sources.push(...masteryModifierSources(state));
+  sources.push(...ideaModifierSources(state));
 
   for (const buff of state.buffs) sources.push({ source: buff.name, modifiers: buff.modifiers });
 

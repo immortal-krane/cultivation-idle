@@ -558,7 +558,49 @@ export interface BloodlineDef {
   /** In a trial: what the trait gives, and what awakening adds. */
   traitGifts: TrialGifts;
   awakenedGifts: TrialGifts;
+  /** What the blood gives as its purity rises (roadmap stage 54): at 30, 60 and 90. */
+  purityGifts: [Modifier[], Modifier[], Modifier[]];
 }
+
+// ── Purity, and a bloodline of your own (roadmap stage 54, Release 2) ─────────────────────────────
+
+/** The purities where a bloodline's gifts wake, and what each is called. */
+export const PURITY_STEPS = [30, 60, 90] as const;
+export const PURITY_STEP_NAMES = ['Stirring Blood', 'Surging Blood', 'Ancestral Blood'] as const;
+export const PURITY_MAX = 100;
+/**
+ * How the blood grows purer: by being awakened, by each stage of the road tempered in a bath, and by
+ * each body trial won while you carry it. A whole Body Road from Blood Refining with every bath takes
+ * an awakened line from 20 to about 90.
+ */
+export const PURITY_GAIN = { awaken: 20, bathStage: 2, trial: 4 };
+/** A new life starts at this share of the purest any life took the bloodline it carries. */
+export const PURITY_KEPT = 0.5;
+/** A child carries the parent's bloodline at this share of the parent's purity. */
+export const CHILD_PURITY_SHARE = 0.5;
+
+/** A bloodline of your own: founded from Golden Body, in an awakened bloodline at Ancestral purity. */
+export const FOUNDED_ID = 'founded';
+export const FOUND_REALM = 8;
+export const FOUND_PURITY = 90;
+export const FOUND_COST: ItemQty[] = [
+  { itemId: 'blood_essence', qty: 60 },
+  { itemId: 'dragon_blood_grass', qty: 10 },
+  { itemId: 'beast_core_5', qty: 3 },
+];
+/** The share of the body you found it in that a founded bloodline carries. */
+export const FOUNDED_BODY_SHARE = 0.2;
+/** A founded line's trait and awakening, by the stance it was founded in: what that stance's own bloodline gives. */
+export const FOUNDED_GIFTS: Record<StanceId, { trait: TrialGifts; awakened: TrialGifts; text: string }> = {
+  mountain: { trait: { heavyGuarded: 0.1 }, awakened: { guard: 0.05 }, text: 'In a trial, a heavy blow you guard takes 10% less; awakened, every guard turns 5% more.' },
+  river: { trait: { big: 0.1 }, awakened: { restore: 0.02 }, text: 'A heavy hit in a trial, a quarter of your vitality or more, takes 10% less; awakened, River’s guard gives back 2% more.' },
+  swallow: { trait: { dodge: 0.03 }, awakened: { dodge: 0.04 }, text: 'In a trial you slip 3% more; awakened, 4% more again.' },
+};
+export const FOUNDED_PURITY_GIFTS: [Modifier[], Modifier[], Modifier[]] = [
+  [{ key: 'maxHpPct', value: 5 }],
+  [{ key: 'attackPct', value: 6 }],
+  [{ key: 'cultivationPct', value: 5 }, { key: 'maxHpPct', value: 5 }],
+];
 
 /** Awakening a chosen bloodline: what it spends, once a life (nothing for one a past life awakened). */
 export const AWAKEN_COST: ItemQty[] = [
@@ -613,6 +655,7 @@ export const BLOODLINES: BloodlineDef[] = [
     awakened: 'In Mountain stance, a blow of a fifth of your vitality stores its force: your next strike lands half again as hard and staggers. In a trial, every guard turns 5% more.',
     traitGifts: { heavyGuarded: 0.1 },
     awakenedGifts: { guard: 0.05 },
+    purityGifts: [[{ key: 'maxHpPct', value: 6 }], [{ key: 'qiShieldPct', value: 10 }], [{ key: 'maxHpPct', value: 8 }, { key: 'hpRegenPct', value: 10 }]],
   },
   {
     id: 'thunderRoc', name: 'Thunder Roc', han: '雷鹏', family: 'beast',
@@ -620,6 +663,7 @@ export const BLOODLINES: BloodlineDef[] = [
     awakened: 'In Swallow stance, every blow that misses you charges your next strike with thunder: 60% harder. In a trial you slip 4% more again.',
     traitGifts: { dodge: 0.03 },
     awakenedGifts: { dodge: 0.04 },
+    purityGifts: [[{ key: 'evasionPct', value: 6 }], [{ key: 'attackSpeedPct', value: 5 }], [{ key: 'evasionPct', value: 8 }, { key: 'critChancePct', value: 3 }]],
   },
   {
     id: 'willowmereReed', name: 'Willowmere Reed', han: '柳泽苇', family: 'mortal',
@@ -627,6 +671,7 @@ export const BLOODLINES: BloodlineDef[] = [
     awakened: 'In River stance, a heavy hit opens a counter at once: the heavier the blow, the stronger it. River’s restoring guard gives back 2% more.',
     traitGifts: { big: 0.1 },
     awakenedGifts: { restore: 0.02 },
+    purityGifts: [[{ key: 'hpRegenPct', value: 8 }], [{ key: 'maxHpPct', value: 6 }], [{ key: 'hpRegenPct', value: 10 }, { key: 'lifespanFlat', value: 20 }]],
   },
   {
     id: 'redDustPhysician', name: 'Red Dust Physician', han: '红尘医', family: 'mortal',
@@ -634,6 +679,7 @@ export const BLOODLINES: BloodlineDef[] = [
     awakened: 'Each failed trial is diagnosed as it happens: its injury lasts half as long. Pills in a trial give back 2% more again.',
     traitGifts: { pill: 0.02 },
     awakenedGifts: { pill: 0.02 },
+    purityGifts: [[{ key: 'toxicityThreshold', value: 8 }], [{ key: 'hpRegenPct', value: 10 }], [{ key: 'toxicityDecayPct', value: 25 }, { key: 'lifespanFlat', value: 25 }]],
   },
   {
     id: 'frostSoulSerpent', name: 'Frost Soul Serpent', han: '霜魂蛇', family: 'soul',
@@ -641,6 +687,7 @@ export const BLOODLINES: BloodlineDef[] = [
     awakened: 'A soul blow that lands on you leaves frost on the attacker: its blows take 20% less for 5 seconds. In a trial, the first impact takes 15% less again.',
     traitGifts: { first: { count: 1, share: 0.15 } },
     awakenedGifts: { first: { count: 1, share: 0.15 } },
+    purityGifts: [[{ key: 'soulDefensePct', value: 8 }], [{ key: 'heartDemonResist', value: 10 }], [{ key: 'soulDefensePct', value: 10 }, { key: 'soulPacePct', value: 8 }]],
   },
   {
     id: 'bloodJiao', name: 'Blood Jiao', han: '血蛟', family: 'ancient',
@@ -648,6 +695,7 @@ export const BLOODLINES: BloodlineDef[] = [
     awakened: 'On the fist path, below half your vitality, each strike spends 2% of what you have left to land 30% harder and pierce a quarter of the armour: the aggressive choice.',
     traitGifts: { low: { below: 0.3, share: 0.1 } },
     awakenedGifts: { low: { below: 0.3, share: 0.05 } },
+    purityGifts: [[{ key: 'attackPct', value: 5 }], [{ key: 'lifestealPct', value: 2 }], [{ key: 'attackPct', value: 6 }, { key: 'bloodQiGainPct', value: 25 }]],
   },
 ];
 

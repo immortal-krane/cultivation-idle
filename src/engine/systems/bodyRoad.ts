@@ -9,7 +9,22 @@ import {
   BODY_REALMS,
   BODY_STAGES,
   bodyRealmDef,
+  CHILD_PURITY_SHARE,
   CHILD_TRAIT_CHANCE,
+  FOUND_COST,
+  FOUND_PURITY,
+  FOUND_REALM,
+  FOUNDED_BODY_SHARE,
+  FOUNDED_GIFTS,
+  FOUNDED_ID,
+  FOUNDED_PURITY_GIFTS,
+  PURITY_GAIN,
+  PURITY_KEPT,
+  PURITY_MAX,
+  PURITY_STEP_NAMES,
+  PURITY_STEPS,
+  BLOODLINES,
+  type BloodlineDef,
   DAO_BODY_REALM,
   DAO_STANCE_MULT,
   FLESH_MAX_HP_PCT,
@@ -62,6 +77,7 @@ import {
   type TrialGifts,
 } from '../../data/bodyRoad';
 import { ITEMS } from '../../data/items';
+import { ORDINARY_BODY, RANKED_BY_ID } from '../../data/physiqueRanks';
 import { MONSTERS } from '../../data/combat';
 import { realmTitle } from '../../data/realms';
 import type { Modifier } from '../../data/types';
@@ -179,6 +195,8 @@ export function completeRoadStage(g: GameContext): boolean {
   if (!next || r.progress < roadStageTarget(s)) return false;
   r.stage++;
   r.progress = 0;
+  // A stage tempered in a bath washes the blood purer (stage 54).
+  if (r.bath) raisePurity(g, PURITY_GAIN.bathStage, 'a stage tempered in its bath');
   if (r.stage >= BODY_STAGES) {
     // The third stage's bath soaks on through the trial, and through failed ones, until the realm is won.
     g.log(`Your ${next.part} have taken all the tempering they can. The trial into ${next.name} awaits.`, 'success');
@@ -375,7 +393,110 @@ function inheritanceSpoils(g: GameContext, monsterId: string): void {
 
 /** The bloodline whose trait you carry: the one chosen this life, or the one you were born into. */
 export function traitBloodline(state: GameState): string | null {
-  return state.bodyRoad.bloodline ?? state.legacy.bodyRoad?.bornTrait ?? null;
+  const id = state.bodyRoad.bloodline ?? state.legacy.bodyRoad?.bornTrait ?? null;
+  return id && bloodlineDef(state, id) ? id : null;
+}
+
+// ── Purity, and a bloodline of your own (roadmap stage 54, Release 2) ─────────────────────────────
+
+/** A bloodline by id: one of the six, or the one a life founded. */
+export function bloodlineDef(state: GameState, id: string | null | undefined): BloodlineDef | null {
+  if (!id) return null;
+  if (id !== FOUNDED_ID) return BLOODLINE_BY_ID[id] ?? null;
+  const f = state.legacy.bodyRoad?.founded;
+  if (!f) return null;
+  const g = FOUNDED_GIFTS[f.stance];
+  return {
+    id: FOUNDED_ID,
+    name: f.name,
+    han: '祖',
+    family: 'mortal',
+    trait: { name: `${STANCE_BY_ID[f.stance].name} Heritage`, text: g.text },
+    awakened: `Awakened, its trait grows, and every carrier keeps a share of the ${RANKED_BY_ID[f.body]?.name ?? 'body'} it was founded in.`,
+    traitGifts: g.trait,
+    awakenedGifts: g.awakened,
+    purityGifts: FOUNDED_PURITY_GIFTS,
+  };
+}
+
+/** The bloodlines you can choose at Blood Refining: the six, and your own once a life has founded it. */
+export function bloodlineChoices(state: GameState): BloodlineDef[] {
+  const own = bloodlineDef(state, FOUNDED_ID);
+  return own ? [...BLOODLINES, own] : BLOODLINES;
+}
+
+/** How pure the blood you carry runs, 0 to 100. */
+export function bloodPurity(state: GameState): number {
+  return traitBloodline(state) ? (state.bodyRoad.purity ?? 0) : 0;
+}
+
+/** How many of the purity gifts are awake (0 to 3). */
+export function purityStep(purity: number): number {
+  return PURITY_STEPS.filter((p) => purity >= p).length;
+}
+
+/** Where a life starts with a bloodline: half the purest any earlier life took it. */
+export function startPurity(state: GameState, id: string | null): number {
+  if (!id) return 0;
+  return Math.floor((state.legacy.bodyRoad?.purity?.[id] ?? 0) * PURITY_KEPT);
+}
+
+/** The blood grows purer. Each gift that wakes is said. */
+export function raisePurity(g: GameContext, amount: number, why: string): void {
+  const s = g.state;
+  const id = traitBloodline(s);
+  if (!id || amount <= 0) return;
+  const before = s.bodyRoad.purity ?? 0;
+  const after = Math.min(PURITY_MAX, before + amount);
+  if (after === before) return;
+  s.bodyRoad.purity = after;
+  const was = purityStep(before);
+  const now = purityStep(after);
+  if (now > was) g.log(`🩸 Your ${bloodlineDef(s, id)!.name} blood runs purer (${why}): ${PURITY_STEP_NAMES[now - 1]} wakes at purity ${after}.`, 'realm');
+  g.invalidate();
+}
+
+/** Why your own bloodline cannot be founded now, or null. */
+export function foundBlocker(state: GameState): string | null {
+  const r = state.bodyRoad;
+  if (state.legacy.bodyRoad?.founded) return 'Your bloodline is already founded';
+  if (r.realm < FOUND_REALM) return `Needs ${bodyRealmDef(FOUND_REALM)!.name}`;
+  if (!r.bloodline || !r.awakened) return 'Needs an awakened bloodline';
+  if ((r.purity ?? 0) < FOUND_PURITY) return `Needs purity ${FOUND_PURITY} (yours is ${r.purity ?? 0})`;
+  const short = FOUND_COST.find((c) => haveForCost(state, c.itemId) < c.qty);
+  if (short) return `Needs ${short.qty} ${ITEMS[short.itemId].name}`;
+  return null;
+}
+
+/** The stance your line is founded in: the one you have mastered furthest. */
+export function foundingStance(state: GameState): StanceId {
+  return [...STANCES].sort((a, b) => masteryXp(state, b.id) - masteryXp(state, a.id))[0].id;
+}
+
+/** The name your line will carry: your family name. */
+export function foundedName(state: GameState): string {
+  const first = (state.player.name || 'Your').trim().split(/\s+/)[0];
+  return `${first.charAt(0).toUpperCase()}${first.slice(1)} bloodline`;
+}
+
+/**
+ * Found a bloodline of your own: named for your family, its trait from the stance you have mastered
+ * furthest, carrying a share of the body you found it in. It replaces the bloodline you carry, already
+ * awakened, at the purity you reached, and your children and every later life may carry it.
+ */
+export function foundBloodline(g: GameContext): boolean {
+  const s = g.state;
+  if (foundBlocker(s)) return false;
+  for (const c of FOUND_COST) payCost(s, c.itemId, c.qty);
+  const body = s.player.physique && RANKED_BY_ID[s.player.physique] ? s.player.physique : ORDINARY_BODY;
+  const modifiers = RANKED_BY_ID[body].modifiers.map((m) => ({ key: m.key, value: Math.round(m.value * FOUNDED_BODY_SHARE * 10) / 10 })).filter((m) => m.value !== 0);
+  s.legacy.bodyRoad.founded = { name: foundedName(s), stance: foundingStance(s), modifiers, body };
+  s.bodyRoad.bloodline = FOUNDED_ID;
+  s.bodyRoad.awakened = true;
+  addStat(s, 'bloodlinesFounded');
+  g.log(`🩸 You found a bloodline of your own: the ${s.legacy.bodyRoad.founded.name}. Your children, and your later lives, may carry it.`, 'realm');
+  g.invalidate();
+  return true;
 }
 
 /** The bloodline awakened this life, if any. */
@@ -393,9 +514,13 @@ export function hasAwakened(state: GameState, id: string): boolean {
 
 export function chooseBloodline(g: GameContext, id: string): boolean {
   const s = g.state;
-  if (s.bodyRoad.realm < BLOODLINE_REALM || s.bodyRoad.bloodline || !BLOODLINE_BY_ID[id]) return false;
+  const def = bloodlineDef(s, id);
+  if (s.bodyRoad.realm < BLOODLINE_REALM || s.bodyRoad.bloodline || !def) return false;
+  // The blood you were born carrying keeps the purity it had; a new choice starts from what past lives left.
+  const born = s.legacy.bodyRoad?.bornTrait === id ? (s.bodyRoad.purity ?? 0) : 0;
   s.bodyRoad.bloodline = id;
-  g.log(`You choose the ${BLOODLINE_BY_ID[id].name} bloodline. Its trait is yours now; awaken it for the rest.`, 'realm');
+  s.bodyRoad.purity = Math.max(born, startPurity(s, id));
+  g.log(`You choose the ${def.name}${id === FOUNDED_ID ? '' : ' bloodline'}. Its trait is yours now; awaken it for the rest.`, 'realm');
   g.invalidate();
   return true;
 }
@@ -420,7 +545,8 @@ export function awakenBloodline(g: GameContext): boolean {
   if (awakenBlocker(s)) return false;
   for (const c of awakenCost(s)) payCost(s, c.itemId, c.qty);
   s.bodyRoad.awakened = true;
-  g.log(`🩸 Your ${BLOODLINE_BY_ID[s.bodyRoad.bloodline!].name} bloodline awakens.`, 'realm');
+  g.log(`🩸 Your ${bloodlineDef(s, s.bodyRoad.bloodline)!.name}${s.bodyRoad.bloodline === FOUNDED_ID ? '' : ' bloodline'} awakens.`, 'realm');
+  raisePurity(g, PURITY_GAIN.awaken, 'awakened');
   g.invalidate();
   return true;
 }
@@ -429,6 +555,11 @@ export function awakenBloodline(g: GameContext): boolean {
 export function childTrait(state: GameState, roll: number): string | null {
   const id = traitBloodline(state);
   return id && roll < CHILD_TRAIT_CHANCE ? id : null;
+}
+
+/** How pure the blood runs in a child born now: half yours. */
+export function childPurity(state: GameState): number {
+  return Math.floor(bloodPurity(state) * CHILD_PURITY_SHARE);
 }
 
 // ── What the road gives ─────────────────────────────────────────────────────────────────────────
@@ -452,6 +583,14 @@ export function bodyRoadModifierSources(state: GameState): { source: string; mod
     out.push({ source: `${STANCE_BY_ID[stance].name} stance`, modifiers: stanceModifiers(stance, f) });
   }
   for (const d of practisedInheritances(state)) out.push({ source: `${d.name} (inheritance)`, modifiers: d.modifiers });
+  // The blood's own gifts as its purity rises, and a founded line's share of its founding body (stage 54).
+  const blood = bloodlineDef(state, traitBloodline(state));
+  if (blood) {
+    const step = purityStep(bloodPurity(state));
+    for (let i = 0; i < step; i++) out.push({ source: `${PURITY_STEP_NAMES[i]} (${blood.name})`, modifiers: blood.purityGifts[i] });
+    const f = state.legacy.bodyRoad?.founded;
+    if (blood.id === FOUNDED_ID && f && f.modifiers.length) out.push({ source: `${f.name}, founded`, modifiers: f.modifiers });
+  }
   if (r.injurySec > 0) out.push({ source: 'Trial injury', modifiers: [{ key: 'maxHpPct', value: INJURY_HP_PCT }] });
   return out;
 }
@@ -576,7 +715,7 @@ export function trialGifts(state: GameState): { gifts: TrialGifts; sources: stri
     sources.push(`${d.name}: ${d.skill}`);
   }
   const trait = traitBloodline(state);
-  const b = trait ? BLOODLINE_BY_ID[trait] : null;
+  const b = bloodlineDef(state, trait);
   if (b) {
     gifts = addGifts(gifts, b.traitGifts);
     sources.push(`${b.trait.name} (${b.name})`);
@@ -909,6 +1048,7 @@ function endTrial(g: GameContext, won: boolean): void {
     r.attempts = 0;
     r.last = { realm: run.realm, won: true, lines: [`You stood through all ${COUNTS[run.forces.length] ?? run.forces.length} impacts with ${amount(run.hp)} vitality left.`, def.effect] };
     g.log(`✨ Your body reaches ${def.name}! ${def.effect}`, 'realm');
+    raisePurity(g, PURITY_GAIN.trial, `the trial into ${def.name}`);
     g.invalidate();
     return;
   }
@@ -935,7 +1075,11 @@ export function creditedBodyRealm(rank: number, qiRealm: number): number {
  * Blood Refining); and a trait carried from birth when a child of the clan you are born into had it.
  */
 export function roadLegacy(old: GameState): GameState['legacy']['bodyRoad'] {
-  const prev = old.legacy.bodyRoad ?? { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null };
+  const prev = old.legacy.bodyRoad ?? { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null, purity: {}, founded: null };
+  // The purest this life took the blood it carried, kept for the next (stage 54).
+  const carried = traitBloodline(old);
+  const purity = { ...(prev.purity ?? {}) };
+  if (carried) purity[carried] = Math.max(purity[carried] ?? 0, old.bodyRoad.purity ?? 0);
   const r = old.bodyRoad;
   const reached = Array.from({ length: r.realm }, (_, i) => i + 1).filter((n) => bodyRealmDef(n)?.rare);
   if (r.absorbed) reached.push(r.realm + 1);
@@ -949,5 +1093,7 @@ export function roadLegacy(old: GameState): GameState['legacy']['bodyRoad'] {
     mastery: prev.mastery ?? {},
     bloodline: r.awakened && r.bloodline ? r.bloodline : (prev.bloodline ?? null),
     bornTrait: childTraits[0] ?? prev.bornTrait ?? null,
+    purity,
+    founded: prev.founded ?? null,
   };
 }

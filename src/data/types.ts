@@ -127,6 +127,11 @@ export interface PhysiqueDef {
   description: string;
   modifiers: Modifier[];
   weight: number;
+  /**
+   * A body with a price (roadmap stage 54): what it costs, in one line beside the gift. Never given
+   * by an awakening or an inheritance, and gone with the body once it climbs past the Heaven rank.
+   */
+  price?: string;
 }
 
 export type ItemCategory =

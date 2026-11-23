@@ -52,12 +52,12 @@ import { RealmEmblem } from '../art/Art';
 import { BodyMap } from '../BodyMap';
 import { collectSources } from '../../engine/modifiers';
 import { DantianRefiningPanel } from '../DantianRefining';
-import { Bar, ModifierList, PageHeader, RealClock, ToxicityTag } from '../components';
+import { Bar, ConfirmButton, ModifierList, PageHeader, RealClock, ToxicityTag } from '../components';
 import { duration, fmt, fmtBar, pct } from '../format';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
 import { isUnlocked } from '../../engine/systems/tutorial';
-import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, failedTries, inPersonBlocker, type BreakthroughPreview } from '../../engine/systems/cultivation';
+import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, failedTries, inPersonBlocker, tearDownBlocker, type BreakthroughPreview } from '../../engine/systems/cultivation';
 import { summonDemons, trialDifficulty, trialResolve } from '../../engine/systems/heartDemon';
 import { GRAZE } from '../../engine/systems/tribulation';
 import { useSettings } from '../../platform/settings';
@@ -442,6 +442,17 @@ function BasePanel() {
         {/* A count of zero is a statistic and hides at Simple. A flaw you actually carry is
             permanent damage to this realm, and it stays on screen at every level. */}
         <span className={c.flaws ? 'warning-text' : 'faint detail-2'}>Foundation Flaws: {c.flaws}</span>
+        {/* Tear a flawed path down (roadmap stage 54): once a life, back to the realm's first stage, flaws gone. */}
+        {c.flaws > 0 && !tearDownBlocker(s) && (
+          <ConfirmButton
+            className="small"
+            question={`Tear your path down to the first stage of ${realmTitle(s.player.realm)}? Every flaw goes, and so does this realm's cultivation. Once a life.`}
+            confirm="Tear it down"
+            onConfirm={() => game.tearDownPath()}
+          >
+            Tear down and rebuild
+          </ConfirmButton>
+        )}
         {/* Two presses, because the flaw is permanent for this realm and the button sits beside
             others a thumb can catch. The same button asks, then confirms, so keyboard focus stays on it. */}
         {canForceAdvance(s) && (

@@ -9,6 +9,8 @@ import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
 import { ROOT_GRADES } from '../../data/roots';
 import { HEAVEN_RANK, RANKED_BY_ID, rankDef } from '../../data/physiqueRanks';
+import { SECRET_BODY_BY_ID } from '../../data/secretBodies';
+import { earnedSecretBodies } from '../../engine/systems/secretBodies';
 import { newSeed } from '../../engine/rng';
 import { ROOT_REROLLS, rollPhysique, rollSpiritRoot, rootMultiplier } from '../../engine/systems/character';
 import { manualCompatibility } from '../../engine/systems/cultivation';
@@ -66,9 +68,11 @@ interface Draft {
   race: RaceId;
   manual: string | null;
   path: MartialPathId | null;
+  /** A secret body earned by a deed (roadmap stage 54), chosen in place of heaven's roll; null for the roll. */
+  body: string | null;
 }
 
-const EMPTY: Draft = { step: 'identity', name: '', gender: null, race: 'human', manual: null, path: null };
+const EMPTY: Draft = { step: 'identity', name: '', gender: null, race: 'human', manual: null, path: null, body: null };
 
 /** A draft read back from the device, each field kept only if this build still knows it. */
 function readDraft(v: unknown): Draft {
@@ -80,6 +84,7 @@ function readDraft(v: unknown): Draft {
     race: RACES.some((r) => r.id === d.race) ? (d.race as RaceId) : 'human',
     manual: typeof d.manual === 'string' && STARTER_MANUALS.includes(d.manual) ? d.manual : null,
     path: (MARTIAL_PATHS as readonly string[]).includes(d.path as string) ? (d.path as MartialPathId) : null,
+    body: typeof d.body === 'string' && SECRET_BODY_BY_ID[d.body] ? d.body : null,
   };
 }
 
@@ -123,11 +128,14 @@ export function CharacterCreation() {
   const rerolls = ROOT_REROLLS + birthPerks(s).rerolls - used;
   const reborn = s.legacy.lives > 0;
   const { name, gender, race, manual, path, step } = draft;
+  // A secret body counts only if this account has earned it.
+  const secret = draft.body && earnedSecretBodies(s).includes(draft.body) ? draft.body : null;
+  const born: Fate = secret ? { ...fate, physique: secret } : fate;
   const missing = [!name.trim() && 'a name', !gender && 'who you are', !manual && 'a manual', !path && 'a martial path'].filter(Boolean) as string[];
   const at = STEPS.findIndex((x) => x.id === step);
   const begin = () => {
     if (missing.length || !manual || !gender || !path) return;
-    game.createCharacter({ name, gender, root: fate.root, physique: fate.physique, luck: fate.luck, manual, path, race });
+    game.createCharacter({ name, gender, root: fate.root, physique: born.physique, luck: fate.luck, manual, path, race });
     clearBirthRoll(game.storageKey, lives);
   };
 
@@ -160,9 +168,9 @@ export function CharacterCreation() {
         {step === 'identity' && (
           <IdentityStep name={name} gender={gender} race={race} element={manual ? MANUALS[manual].element : null} onChange={set} />
         )}
-        {step === 'gift' && <GiftStep fate={fate} rerolls={rerolls} reborn={reborn} onTestAgain={testAgain} />}
+        {step === 'gift' && <GiftStep fate={fate} rerolls={rerolls} reborn={reborn} onTestAgain={testAgain} secret={secret} onSecret={(body) => set({ body })} />}
         {step === 'path' && <PathStep fate={fate} manual={manual} path={path} onChange={set} />}
-        {step === 'review' && <ReviewStep fate={fate} draft={draft} missing={missing} goTo={goTo} />}
+        {step === 'review' && <ReviewStep fate={born} draft={draft} missing={missing} goTo={goTo} />}
 
         <div className="spread wrap creation-nav">
           <button type="button" disabled={at === 0} onClick={() => goTo(STEPS[at - 1].id)}>
@@ -234,7 +242,21 @@ function IdentityStep({ name, gender, race, element, onChange }: { name: string;
 }
 
 /** Step 2: the root, body and fortune the heavens rolled, and the tests left to roll them again. */
-function GiftStep({ fate, rerolls, reborn, onTestAgain }: { fate: Fate; rerolls: number; reborn: boolean; onTestAgain: () => void }) {
+function GiftStep({
+  fate,
+  rerolls,
+  reborn,
+  onTestAgain,
+  secret,
+  onSecret,
+}: {
+  fate: Fate;
+  rerolls: number;
+  reborn: boolean;
+  onTestAgain: () => void;
+  secret: string | null;
+  onSecret: (body: string | null) => void;
+}) {
   const s = useGame().state;
   const grade = ROOT_GRADES[fate.root.grade];
   const physique = RANKED_BY_ID[fate.physique] ?? null;
@@ -295,16 +317,22 @@ function GiftStep({ fate, rerolls, reborn, onTestAgain }: { fate: Fate; rerolls:
         {physique ? (
           <div className="physique">
             <div className={physique.rank >= HEAVEN_RANK ? 'gold' : physique.rank > 1 ? 'jade' : 'muted'}>
-              {physique.rank >= HEAVEN_RANK ? '✨ A body heaven gave you: ' : 'Your body: '}
+              {physique.price ? '✨ A body heaven gave you, at a price: ' : physique.rank >= HEAVEN_RANK ? '✨ A body heaven gave you: ' : 'Your body: '}
               {physique.name} <span className="faint text-xs">· {rankDef(physique.rank).name} rank</span>
             </div>
             <div className="muted">{physique.description}</div>
+            {physique.price && (
+              <div className="warning-text">
+                <strong>The price:</strong> {physique.price} <span className="faint text-xs">It goes with the body if it climbs past the Heaven rank.</span>
+              </div>
+            )}
             {physique.modifiers.length > 0 && <ModifierList modifiers={physique.modifiers} />}
             <div className="faint text-xs">It climbs as you do, rank by rank, on the Physiques page.</div>
           </div>
         ) : (
           <div className="faint text-xs">No special body this time: an ordinary one, which the Physiques page can still raise.</div>
         )}
+        <EarnedBodyChoice secret={secret} onSecret={onSecret} />
       </section>
     </>
   );
@@ -372,6 +400,38 @@ function PathStep({ fate, manual, path, onChange }: { fate: Fate; manual: string
         </div>
       </section>
     </>
+  );
+}
+
+/**
+ * A body a past deed earned (roadmap stage 54), to be born with in place of heaven's roll. Shown only
+ * once one is earned. Choosing heaven's roll again puts the rolled body back.
+ */
+function EarnedBodyChoice({ secret, onSecret }: { secret: string | null; onSecret: (body: string | null) => void }) {
+  const s = useGame().state;
+  const earned = earnedSecretBodies(s);
+  if (!earned.length) return null;
+  return (
+    <fieldset className="col stack-1">
+      <legend className="text-sm">
+        <strong>Or be born with a body you earned</strong>
+      </legend>
+      <label className="row text-sm">
+        <input type="radio" name="earned-body" checked={!secret} onChange={() => onSecret(null)} /> Heaven’s roll, above
+      </label>
+      {earned.map((id) => {
+        const def = RANKED_BY_ID[id];
+        if (!def) return null;
+        return (
+          <label key={id} className="col stack-1 text-sm">
+            <span className="row">
+              <input type="radio" name="earned-body" checked={secret === id} onChange={() => onSecret(id)} /> {def.icon} {def.name}
+            </span>
+            {secret === id && <span className="muted text-xs">{def.description}</span>}
+          </label>
+        );
+      })}
+    </fieldset>
   );
 }
 

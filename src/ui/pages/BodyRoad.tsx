@@ -4,13 +4,18 @@ import { bodyOutlook } from '../../engine/systems/roadOutlook';
 import { WearForThis } from '../WearForThis';
 import {
   BLOODLINE_FAMILIES,
-  BLOODLINES,
+  FOUND_COST,
+  FOUND_PURITY,
+  FOUND_REALM,
+  PURITY_GAIN,
+  PURITY_MAX,
+  PURITY_STEP_NAMES,
+  PURITY_STEPS,
   DAO_BODY_REALM,
   INHERITANCES,
   inheritanceSlots,
   MASTERY_NAMES,
   MASTERY_XP,
-  BLOODLINE_BY_ID,
   BLOODLINE_REALM,
   BODY_REALMS,
   BODY_STAGE_NAMES,
@@ -63,7 +68,16 @@ import {
   trialPillChoices,
   trialSetup,
   trialStones,
+  bloodlineChoices,
+  bloodlineDef,
+  bloodPurity,
+  foundBlocker,
+  foundedName,
+  foundingStance,
+  purityStep,
+  startPurity,
 } from '../../engine/systems/bodyRoad';
+import { RANKED_BY_ID } from '../../data/physiqueRanks';
 import { haveForCost } from '../../engine/systems/inventory';
 import { canTemper, progressPerSession, TEMPER_RESUME_HP_PCT, temperingPace } from '../../engine/systems/physique';
 import { SKILL_ACTIONS } from '../../data/skills';
@@ -74,7 +88,7 @@ import { bodyRoadHeaderArt, trialArt } from '../art/gameArt';
 import { TemperFood } from './TemperFood';
 import { BodyFigure } from '../CultivatorFigure';
 import { Bar, ConfirmButton, ItemQty, Modal, ModifierList } from '../components';
-import { duration, fmt, fmtInt, pct } from '../format';
+import { describeModifier, duration, fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import './world.css';
 
@@ -666,9 +680,11 @@ export function BloodlineTab() {
   const game = useGame();
   const s = game.state;
   const r = s.bodyRoad;
-  const chosen = r.bloodline ? BLOODLINE_BY_ID[r.bloodline] : null;
-  const born = s.legacy.bodyRoad?.bornTrait ? BLOODLINE_BY_ID[s.legacy.bodyRoad.bornTrait] : null;
-  const past = s.legacy.bodyRoad?.bloodline ? BLOODLINE_BY_ID[s.legacy.bodyRoad.bloodline] : null;
+  const chosen = bloodlineDef(s, r.bloodline);
+  const born = bloodlineDef(s, s.legacy.bodyRoad?.bornTrait);
+  const past = bloodlineDef(s, s.legacy.bodyRoad?.bloodline);
+  const carried = chosen ?? born;
+  const purity = bloodPurity(s);
   const carriers = s.clan.children.filter((c) => c.trait);
   const blocked = awakenBlocker(s);
   const cost = awakenCost(s);
@@ -721,13 +737,18 @@ export function BloodlineTab() {
         ) : r.realm < BLOODLINE_REALM ? (
           <div className="muted text-sm">You choose at Blood Refining. Your body stands at {roadRealmDef(s)?.name ?? 'the start of the road'}.</div>
         ) : null}
+        {carried && <PurityPanel b={carried} purity={purity} />}
+        <FoundPanel />
         {carriers.length > 0 && (
           <div className="col stack-1">
             <strong className="text-sm">Your children who carry it</strong>
             {carriers.map((c) => (
               <div key={c.uid} className="text-sm">
-                {c.name} inherited <span className="gold">{BLOODLINE_BY_ID[c.trait!]?.trait.name}</span>
-                <span className="faint"> from you</span>
+                {c.name} inherited <span className="gold">{bloodlineDef(s, c.trait)?.trait.name}</span>
+                <span className="faint">
+                  {' '}
+                  from you{c.traitPurity ? `, at purity ${c.traitPurity}` : ''}
+                </span>
               </div>
             ))}
           </div>
@@ -737,7 +758,7 @@ export function BloodlineTab() {
       <section className="panel col" aria-labelledby="bloodlines-all">
         <h3 id="bloodlines-all">The bloodlines</h3>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))' }}>
-          {BLOODLINES.map((b) => (
+          {bloodlineChoices(s).map((b) => (
             <BloodlineCard key={b.id} b={b}>
               {!chosen && r.realm >= BLOODLINE_REALM && (
                 <ConfirmButton
@@ -754,6 +775,82 @@ export function BloodlineTab() {
         </div>
         <div className="faint text-xs">More bloodlines are still to be found, in later updates.</div>
       </section>
+    </div>
+  );
+}
+
+/**
+ * How pure the blood runs (roadmap stage 54): the bar, the three gifts and what wakes them, and how
+ * it grows purer. The gifts not yet awake are shown as the goal they are.
+ */
+function PurityPanel({ b, purity }: { b: BloodlineDef; purity: number }) {
+  const s = useGame().state;
+  const step = purityStep(purity);
+  const kept = startPurity(s, b.id);
+  return (
+    <div className="col stack-1">
+      <strong className="text-sm">Purity</strong>
+      <Bar kind="hp" value={purity} max={PURITY_MAX} label={`Purity ${purity} of ${PURITY_MAX}`} />
+      <ul className="plain-list col stack-1">
+        {PURITY_STEPS.map((at, i) => (
+          <li key={at} className="text-xs">
+            <span className={i < step ? 'jade' : 'faint'}>
+              {i < step ? '✓ ' : ''}
+              {PURITY_STEP_NAMES[i]} at {at}:
+            </span>{' '}
+            <span className={i < step ? '' : 'muted'}>{b.purityGifts[i].map((m) => describeModifier(m.key, m.value)).join(', ')}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="faint text-xs detail-2">
+        The blood grows purer by {PURITY_GAIN.awaken} when awakened, {PURITY_GAIN.bathStage} for each stage of the road tempered in its bath, and {PURITY_GAIN.trial} for each body
+        trial won. Your next life starts at half the purest you reach{kept > 0 ? ` (this life began at ${kept})` : ''}, and a child carries half of yours.
+      </div>
+    </div>
+  );
+}
+
+/** Found a bloodline of your own (roadmap stage 54): what it asks, what it will be, and the button. */
+function FoundPanel() {
+  const game = useGame();
+  const s = game.state;
+  const founded = s.legacy.bodyRoad?.founded;
+  if (founded) {
+    return (
+      <div className="text-sm">
+        <span className="gold">The {founded.name}</span>{' '}
+        <span className="muted">is founded: its {STANCE_BY_ID[founded.stance].name} Heritage and a share of the {RANKED_BY_ID[founded.body]?.name ?? 'body'} it began in pass to your children and later lives.</span>
+      </div>
+    );
+  }
+  if (s.bodyRoad.realm < BLOODLINE_REALM) return null;
+  const blocked = foundBlocker(s);
+  return (
+    <div className="col stack-1">
+      <strong className="text-sm">A bloodline of your own</strong>
+      <div className="faint text-xs">
+        From {bodyRealmDef(FOUND_REALM)?.name}, with an awakened bloodline at purity {FOUND_PURITY}, found your own: the {foundedName(s)}, its trait from the stance you have
+        mastered furthest ({STANCE_BY_ID[foundingStance(s)].name}), carrying a fifth of your body. It takes the place of the blood you carry now, awakened, at the purity you
+        reached.
+      </div>
+      <div className="text-xs">
+        <span className="faint">Founding spends: </span>
+        {FOUND_COST.map((c) => (
+          <ItemQty key={c.itemId} itemId={c.itemId} qty={c.qty} have={haveForCost(s, c.itemId)} />
+        ))}
+      </div>
+      <div className="row wrap">
+        <ConfirmButton
+          className="small"
+          disabled={!!blocked}
+          question={`Found the ${foundedName(s)}? It takes the place of the bloodline you carry now, for this life and every life that chooses it.`}
+          confirm="Found it"
+          onConfirm={() => game.foundBloodline()}
+        >
+          Found the {foundedName(s)}
+        </ConfirmButton>
+        {blocked && <span className="warning-text text-xs">{blocked}</span>}
+      </div>
     </div>
   );
 }

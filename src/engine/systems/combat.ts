@@ -36,6 +36,8 @@ import { matchupPower } from './power';
 import { monsterDuelStats } from './quickFight';
 import { playerDuelStats } from './rivals';
 import { critMultOf, playerStats, toxicityThreshold, type CombatStats } from '../stats';
+import { DEATHS_DOOR_SHARE, stirSleepingBody } from './ascent';
+import { wholeDaoAnswers } from './daoIdeas';
 import { DAY_REAL_SEC } from '../../data/time';
 import { levelFromXp } from '../xp';
 import { weaponMatches } from './weaponStyle';
@@ -94,7 +96,7 @@ export function pathDaos(path: PathId): DaoId[] {
   return PATH_DAOS[path];
 }
 
-const PATH_DAOS: Record<PathId, DaoId[]> = {
+export const PATH_DAOS: Record<PathId, DaoId[]> = {
   jian: ['sword'],
   dao: ['saber'],
   qiang: ['spear'],
@@ -1089,6 +1091,8 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   feedDaos(g, ['death'], KILL_INSIGHT * (1 + m.realm) * 0.3);
   addStat(s, 'kills');
   addStat(s, `kill_${m.id}`);
+  // Won at death's door: a body asleep in the blood may wake (stage 54).
+  if (s.player.sleepingBody && s.player.hp < playerStats(s, mods).maxHp * DEATHS_DOOR_SHARE) stirSleepingBody(g, 'deathsDoor');
   if (m.realm > s.player.realm) addStat(s, 'killsAboveRealm');
   markKill(g, m);
   // Now and then a boss leaves a road behind (systems/roads.ts).
@@ -1461,6 +1465,8 @@ export function tickCombat(g: GameContext, dt: number): void {
         if (fan && atUnity(s, 'fan')) dealDirect(g, stats.attack * 0.5);
         g.blow?.({ kind: 'miss', by: 'foe' });
       }
+      // A whole Dao answers once a fight, when a blow leaves you low (stage 54).
+      if (p.hp > 0 && wholeDaoAnswers(g, !!c.dao?.wholeAnswered)) fightOf(c).wholeAnswered = true;
       if (p.hp <= 0) {
         // The Indestructible Body stands once a fight on its last breath (data/bodyRoad.ts).
         if (indestructible(s) && !fightOf(c).unbroken) {

@@ -1,3 +1,4 @@
+import type { RiddleState } from './systems/daoRiddle';
 import type { CurseId } from '../data/curses';
 import type { FestivalId } from '../data/festivals';
 import type { Tide } from '../data/heavensWill';
@@ -25,7 +26,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 132;
+export const SAVE_VERSION = 136;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -158,6 +159,17 @@ export interface LifeStory {
   passed: number;
 }
 
+/** A bloodline a cultivator founded (roadmap stage 54, data/bodyRoad.ts FOUNDED_ID). */
+export interface FoundedBloodline {
+  name: string;
+  /** The stance it was founded in, which shapes its trait in a trial. */
+  stance: StanceId;
+  /** A share of the body it was founded in, which it gives every carrier. */
+  modifiers: Modifier[];
+  /** The body it was founded in, for the page. */
+  body: string;
+}
+
 export interface LifetimeRecord {
   turned: number;
   furthest: number;
@@ -220,6 +232,13 @@ export interface LegacyState {
   clanLine: { name: string; seat: string; tier: number } | null;
   /** The Dao trials passed (data/daoTrials.ts), kept through every life. */
   daoTrials: string[];
+  /** Secret bodies earned by their deeds (data/secretBodies.ts, roadmap stage 54), chosen at any birth after. */
+  secretBodies: string[];
+  /**
+   * The ideas understood in each Dao (data/daoIdeas.ts, roadmap stage 54), by index, in the order
+   * understood. Kept in every life; each life counts as many as its Dao levels and realm allow.
+   */
+  daoIdeas: Partial<Record<DaoId, number[]>>;
   /**
    * The worlds you have grown (roadmap stage 42, release 3; systems/worldGrowth.ts), by key: a great
    * Dao's id, or "s" and a small Dao's place. Kept through every life, like the worlds' light.
@@ -250,6 +269,10 @@ export interface LegacyState {
     bloodline: string | null;
     /** A trait carried from birth: a child of the clan you were born into had it. */
     bornTrait: string | null;
+    /** The purest any life took each bloodline (roadmap stage 54): a new life starts at half of it. */
+    purity: Record<string, number>;
+    /** The bloodline a life founded of its own (stage 54), carried by its children and later lives. */
+    founded: FoundedBloodline | null;
   };
   /**
    * The Soul Road's Eternal Memory (data/soul.ts): earned by filling the Eternal Soul's last Peak bar,
@@ -960,6 +983,8 @@ export interface DaoFight {
   roadStored?: boolean;
   roadCharge?: number;
   unbroken?: boolean;
+  /** A whole Dao has answered in this fight (systems/daoIdeas.ts, stage 54). */
+  wholeAnswered?: boolean;
   vanish?: boolean;
   blows?: number;
   casts?: number;
@@ -1120,6 +1145,8 @@ export interface BodyRoadState {
   bloodline: string | null;
   /** The chosen bloodline is awakened (release 3). */
   awakened: boolean;
+  /** How pure the blood you carry runs, 0 to 100 (roadmap stage 54): gifts wake at 30, 60 and 90. */
+  purity: number;
   /** A reserve of each material that a session never spends. */
   keep: Record<string, number>;
   /** The healing pill a trial brings, and how many (up to TRIAL_PILLS_MAX). */
@@ -1133,7 +1160,7 @@ export interface BodyRoadState {
 
 /** A body that has not set foot on the Body Road. */
 export function newBodyRoad(): BodyRoadState {
-  return { realm: 0, stage: 0, progress: 0, bath: false, absorbed: false, injurySec: 0, injuryFullSec: 0, stance: null, bloodline: null, awakened: false, keep: {}, trialPill: null, trialPills: 0, trial: null, last: null, attempts: 0 };
+  return { realm: 0, stage: 0, progress: 0, bath: false, absorbed: false, injurySec: 0, injuryFullSec: 0, stance: null, bloodline: null, awakened: false, purity: 0, keep: {}, trialPill: null, trialPills: 0, trial: null, last: null, attempts: 0 };
 }
 
 export interface PhysiqueState {
@@ -1190,11 +1217,18 @@ export interface PlayerState {
   title: string | null;
   /** This life's breakthrough attempts, the newest last (BREAKTHROUGH_LOG_KEEP of them): the Cultivation page's record. */
   breakthroughLog: BreakthroughRecord[];
+  /** This life has torn its path down once already (systems/cultivation.ts, tearDownPath; roadmap stage 54). */
+  toreDown: boolean;
   /** Chosen at creation; null for saves from before genders existed until the player picks one. */
   gender: Gender | null;
   root: SpiritRoot;
   /** Innate physique rolled at birth. */
   physique: string | null;
+  /**
+   * A body asleep in the blood (roadmap stage 54): a gifted Heaven-rank body this life carries without
+   * knowing it, which may wake at death's door, a tribulation or a major breakthrough. Null for none.
+   */
+  sleepingBody: string | null;
   /** What this life was born as (data/races.ts). */
   race: RaceId;
   luck: number;
@@ -1541,6 +1575,8 @@ export interface ChildState {
   name: string;
   /** The bloodline whose trait they carry, from birth (data/bodyRoad.ts). */
   trait?: string | null;
+  /** How pure it runs in them: half the parent's at birth (roadmap stage 54). */
+  traitPurity?: number;
   gender: 'male' | 'female';
   grade: RootGrade;
   elements: BaseElement[];
@@ -1916,6 +1952,12 @@ export interface GameState {
   daoQueue: DaoId[];
   /** Break the early Dao levels through by themselves at this chance or better (data/daos.ts, DAO_AUTO_MAX_LEVEL); 0: off. */
   daoAuto: number;
+  /** A Riddle of the Dao under way or just finished (systems/daoRiddle.ts, roadmap stage 54). */
+  daoRiddle: RiddleState | null;
+  /** The real date of the last riddle answered for yourself. */
+  daoRiddleDate: string | null;
+  /** The real date each companion or rival was last debated, by id. */
+  debated: Record<string, string>;
   /** Crafts, fights and timed activities to do in turn, first first (systems/activityQueue.ts). */
   activityQueue: QueueJob[];
   /** What you do when nothing is scheduled: the default activity (systems/activityQueue.ts). */
@@ -2255,9 +2297,11 @@ export function createInitialState(seed: number, now: number): GameState {
       bio: '',
       title: null,
       breakthroughLog: [],
+      toreDown: false,
       gender: null,
       root: { grade: 'human', elements: [] },
       physique: null,
+      sleepingBody: null,
       luck: 50,
       realm: 0,
       stage: 0,
@@ -2324,6 +2368,9 @@ export function createInitialState(seed: number, now: number): GameState {
     daos: Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, newDao()])) as Record<DaoId, DaoProgress>,
     daoQueue: [],
     daoAuto: 0,
+    daoRiddle: null,
+    daoRiddleDate: null,
+    debated: {},
     activityQueue: [],
     idleActivity: 'meditate',
     gearSets: [],
@@ -2467,7 +2514,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], worlds: {}, sanctuaries: [], pinnedWorlds: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null } },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], secretBodies: [], daoIdeas: {}, worlds: {}, sanctuaries: [], pinnedWorlds: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null, purity: {}, founded: null } },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1, lift: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

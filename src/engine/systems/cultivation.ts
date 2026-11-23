@@ -13,7 +13,7 @@ import { ITEMS } from '../../data/items';
 import { spendFavour } from './favours';
 import { MANUALS } from '../../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, gradeForScore, REALMS, SOUL_STRENGTHS, stageRequirement, realmTitle } from '../../data/realms';
-import { BREAKTHROUGH_PER_ROOT, GENERATES, OVERCOMES, rootPace, VARIANT_BASE } from '../../data/roots';
+import { BREAKTHROUGH_PER_ROOT, GENERATES, HAIRLINE_INJURY_MULT, HAIRLINE_JADE_ID, OVERCOMES, rootPace, VARIANT_BASE } from '../../data/roots';
 import type { BaseElement, Element } from '../../data/types';
 import { nextFloat, randRange } from '../rng';
 import { addStat, type BreakthroughRecord, type GameContext, type GameState, type ModifierTotals, type SpiritRoot } from '../state';
@@ -32,6 +32,7 @@ import { seclusionMultiplier } from './seclusion';
 import { runTrial } from './heartDemon';
 import { learnAllReachedArts } from './combat';
 import { lordNod, lordNodMet } from './lordNod';
+import { stirSleepingBody } from './ascent';
 
 /** Fraction of full cultivation speed gained while not meditating (no cycles, no stability). */
 export const PASSIVE_CULTIVATION = 0.1;
@@ -445,6 +446,9 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
 
   p.realm++;
   p.stage = 0;
+  // A body asleep in the blood may wake at a tribulation survived or a major breakthrough (stage 54).
+  if (target.tribulation) stirSleepingBody(g, 'tribulation');
+  else if (target.id === 'foundation' || target.id === 'coreFormation' || target.id === 'nascentSoul') stirSleepingBody(g, 'breakthrough');
   const woke = awakenDaos(s);
   if (woke > 0) g.log(`What past lives understood wakes in you: ${woke} ${woke === 1 ? 'Dao rises' : 'Daos rise'}.`, 'success');
   p.cultivation = 0;
@@ -471,7 +475,38 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
   addStat(s, 'breakthroughs');
 }
 
-function failBreakthrough(g: GameContext): void {
+/**
+ * Tear a flawed path down (roadmap stage 54): once a life, back to the start of your realm with every
+ * foundation flaw gone, and the injuries of the last failure with them. The cultivation of the realm is
+ * lost; the record of your tries, which steadies the next, is kept.
+ */
+export function tearDownBlocker(state: GameState): string | null {
+  if (state.player.toreDown) return 'Your path has been torn down once this life';
+  if (state.circulation.flaws <= 0) return 'Your base has no flaws to tear out';
+  return null;
+}
+
+export function tearDownPath(g: GameContext): boolean {
+  const s = g.state;
+  if (tearDownBlocker(s)) return false;
+  const p = s.player;
+  const c = s.circulation;
+  const flaws = c.flaws;
+  p.toreDown = true;
+  p.stage = 0;
+  p.cultivation = 0;
+  c.flaws = 0;
+  c.stability = 0;
+  c.turbulence = 0;
+  c.phase = 'accumulate';
+  s.buffs = s.buffs.filter((b) => b.id !== 'meridianInjury' && b.id !== 'qiDeviation');
+  addStat(s, 'pathsTornDown');
+  g.log(`You tear your path down to its first stage and rebuild it clean: ${flaws === 1 ? 'the flaw is' : `all ${flaws} flaws are`} gone.`, 'warning');
+  g.invalidate();
+  return true;
+}
+
+export function failBreakthrough(g: GameContext): void {
   const s = g.state;
   const p = s.player;
   const c = s.circulation;
@@ -481,7 +516,7 @@ function failBreakthrough(g: GameContext): void {
   c.phase = 'accumulate';
   c.stability = 0;
   s.buffs = s.buffs.filter((b) => b.id !== 'meridianInjury');
-  s.buffs.push({ id: 'meridianInjury', name: 'Meridian Injury', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -50 }], remainingSec: BREAKTHROUGH_INJURY_SEC });
+  s.buffs.push({ id: 'meridianInjury', name: 'Meridian Injury', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -50 }], remainingSec: BREAKTHROUGH_INJURY_SEC * (p.physique === HAIRLINE_JADE_ID ? HAIRLINE_INJURY_MULT : 1) });
   g.log('The breakthrough fails! Your meridians tear and your base collapses, rebuild and stabilize it.', 'danger');
 
   // Still Water.

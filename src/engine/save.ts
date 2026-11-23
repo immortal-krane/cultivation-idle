@@ -209,6 +209,41 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  135: (raw) => {
+    // Bodies and Daos with depth, release 4 (roadmap stage 54): riddles of the Dao, debates, and tearing
+    // a path down once a life. None answered, none debated, none torn down yet.
+    raw.daoRiddle ??= null;
+    raw.daoRiddleDate ??= null;
+    raw.debated ??= {};
+    if (raw.player) raw.player.toreDown ??= false;
+    return raw;
+  },
+  134: (raw) => {
+    // Bodies and Daos with depth, release 3 (roadmap stage 54): the five ideas of every Dao. None are
+    // understood yet: each Dao's level already says how many can be, and the choice is the player's.
+    if (raw.legacy) raw.legacy.daoIdeas ??= {};
+    return raw;
+  },
+  133: (raw) => {
+    // Bodies and Daos with depth, release 2 (roadmap stage 54): secret bodies earned (the deeds are
+    // read again on load, from counts every life kept), and bloodline purity. A bloodline already
+    // awakened starts at 30, where its first purity gift wakes; one only chosen, at 10.
+    if (raw.legacy) {
+      raw.legacy.secretBodies ??= [];
+      if (raw.legacy.bodyRoad) {
+        raw.legacy.bodyRoad.purity ??= {};
+        raw.legacy.bodyRoad.founded ??= null;
+      }
+    }
+    if (raw.bodyRoad) raw.bodyRoad.purity ??= raw.bodyRoad.awakened ? 30 : raw.bodyRoad.bloodline ? 10 : 0;
+    return raw;
+  },
+  132: (raw) => {
+    // Bodies and Daos with depth, release 1 (roadmap stage 54): a body asleep in the blood. Lives
+    // already begun were born without one.
+    if (raw.player) raw.player.sleepingBody ??= null;
+    return raw;
+  },
   131: (raw) => {
     // Small things that save time, release 4 (roadmap stage 52): openings to be reminded of, and
     // standing answers. None yet.
