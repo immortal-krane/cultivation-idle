@@ -1,4 +1,5 @@
-import { powerCeiling, RANKING_NAME_MAX, rankingTierOf, wealthCeiling } from '../../data/heavenlyRanking';
+import { ACHIEVEMENT_BY_ID } from '../../data/achievements';
+import { achievementCeiling, killCeiling, powerCeiling, RANKING_NAME_MAX, rankingTierOf, wealthCeiling } from '../../data/heavenlyRanking';
 import { LADDER_MAX } from '../../data/beyondPath';
 import { PRESS_MAX, PRESS_REALM } from './beyond';
 import { raceOf, type RaceId } from '../../data/races';
@@ -32,6 +33,8 @@ export interface RankingEntry {
   lives: number;
   /** The rung of True Eternity's ladder (migration 011). */
   eternity: number;
+  /** Seconds played, across every life (migration 025): what `kills` is held against. Null from older clients. */
+  played?: number | null;
   /** Not read with the board: fetched when somebody weighs them up or challenges them. */
   build?: DuelStats | null;
   updated_at?: string;
@@ -43,6 +46,8 @@ export type PublishedRow = Omit<RankingEntry, 'user_id' | 'slot' | 'updated_at'>
 export function rankingRow(ctx: GameContext): PublishedRow {
   const s = ctx.state;
   const build = playerDuelStats(ctx);
+  const lives = s.legacy.lives + 1;
+  const playSec = Math.floor(Math.max(0, s.playSec || 0));
   return {
     name: (s.player.name || 'Nameless Cultivator').replace(/\s+/g, ' ').trim().slice(0, RANKING_NAME_MAX),
     title: wornTitle(s)?.slice(0, 40) ?? null,
@@ -51,11 +56,14 @@ export function rankingRow(ctx: GameContext): PublishedRow {
     realm: s.player.realm,
     stage: Math.min(9, s.player.stage),
     power: Math.min(duelPower(build).power, powerCeiling(s.player.realm)),
-    kills: Math.min(1_000_000_000, Math.floor(s.stats.kills ?? 0)),
-    achievements: Object.keys(s.legacy.achievements).length,
+    // Held to what the time played allows (migration 025), as power and wealth are to their ceilings.
+    kills: Math.min(1_000_000_000, killCeiling(playSec), Math.floor(s.stats.kills ?? 0)),
+    // Only achievements the game still has, and no more than this life and realm can hold (migration 025).
+    achievements: Math.min(achievementCeiling(s.player.realm, lives), Object.keys(s.legacy.achievements).filter((id) => ACHIEVEMENT_BY_ID[id]).length),
     // Numeric on the server since migration 007, so the richest past Dao Ancestor are not all tied.
     wealth: Math.min(Math.floor(s.spiritStones), wealthCeiling(s.player.realm)),
-    lives: s.legacy.lives + 1,
+    lives,
+    played: playSec,
     eternity: Math.min(LADDER_MAX, s.beyond.ladder.rung),
     build: { ...build, mastered: build.mastered ? [...build.mastered] : undefined },
   };

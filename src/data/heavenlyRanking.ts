@@ -1,3 +1,4 @@
+import { ACHIEVEMENTS } from './achievements';
 import { REALMS } from './realms';
 
 // The Heavenly Ranking (roadmap stage 9, the first of two releases): real players, on boards
@@ -83,6 +84,37 @@ export const WEALTH_CEILING_GROWTH = 4.7;
  */
 export function wealthCeiling(realm: number): number {
   return Math.floor(WEALTH_CEILING_BASE * Math.pow(WEALTH_CEILING_GROWTH, Math.max(0, realm)) * 0.999);
+}
+
+/**
+ * The most achievements a cultivator can hold in their `lives`-th life, standing at `realm`
+ * (supabase/migrations/025_ranking_true_counts.sql holds the same, and a test checks they agree).
+ * Some need lives (The Wheel Turns, Never Alone, Samsara: AchievementDef.needs), and in a first life
+ * no realm above the one you stand at has been reached, since a realm never falls within a life.
+ * Vrekar (2026-11-22) showed all 186 in a third life: two of those cannot be had before the fourth.
+ */
+export function achievementCeiling(realm: number, lives: number): number {
+  return ACHIEVEMENTS.filter((d) => {
+    const n = d.needs;
+    if (!n) return true;
+    if ((n.lives ?? 1) > lives) return false;
+    return lives > 1 || realm >= (n.realm ?? 0);
+  }).length;
+}
+
+/**
+ * The most monsters a second of play can bring down: the database holds `kills` to this times the
+ * seconds played (migration 025). The quickest the game allows is about one a second (a dungeon's
+ * next foe comes a second after the last, data/dungeons.ts; a field's after one and a half), and the
+ * hunt on foot and a raid at your gate can add to it, so twice that is a hard wall no real player
+ * comes near: a strong cultivator farming a weak monster takes 5 to 40 a minute (docs/BALANCE_REPORT.md).
+ */
+export const KILLS_PER_PLAYED_SEC = 2;
+/** Kills allowed before any play is counted (an old save's first minutes). */
+export const KILLS_FREE = 1000;
+
+export function killCeiling(playSec: number): number {
+  return Math.floor(KILLS_FREE + KILLS_PER_PLAYED_SEC * Math.max(0, playSec));
 }
 
 /** The ceiling as the migration writes it: three figures and a power of ten, "1.23e21". */

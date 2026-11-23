@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../data/achievements';
-import { powerCeiling, WEALTH_CEILING_BASE, WEALTH_CEILING_GROWTH, wealthCeiling } from '../data/heavenlyRanking';
+import { achievementCeiling, killCeiling, KILLS_FREE, KILLS_PER_PLAYED_SEC, powerCeiling, WEALTH_CEILING_BASE, WEALTH_CEILING_GROWTH, wealthCeiling } from '../data/heavenlyRanking';
 import { MONSTERS } from '../data/combat';
 import { RACES } from '../data/races';
 import { REALMS } from '../data/realms';
@@ -194,5 +194,88 @@ describe('the ceiling on wealth', () => {
     for (const m of Object.values(MONSTERS)) purse[m.realm] = Math.max(purse[m.realm] ?? 0, m.spiritStones[1]);
     // Each realm's ceiling stays at least a hundred million of its richest monster's purses.
     purse.forEach((p, r) => p && expect(wealthCeiling(r) / p, `realm ${r}`).toBeGreaterThan(1e8));
+  });
+});
+
+describe('achievements and kills the game could give (migration 025, Vrekar 2026-11-22)', () => {
+  const SQL_COUNTS = readFileSync('supabase/migrations/025_ranking_true_counts.sql', 'utf8');
+
+  /** The migration's achievement ceiling, worked out from the numbers it writes. */
+  function sqlCeiling(realm: number, lives: number): number {
+    const body = SQL_COUNTS.slice(SQL_COUNTS.indexOf('function public.ranking_achievement_ceiling'));
+    let n = Number(/select (\d+)/.exec(body)![1]);
+    for (const m of body.matchAll(/case when for_lives < (\d+) then (\d+) else 0 end/g)) if (lives < Number(m[1])) n -= Number(m[2]);
+    const top = Number(/greatest\(0, (\d+) - for_realm\)/.exec(body)![1]);
+    if (lives <= 1) n -= Math.max(0, top - realm);
+    return n;
+  }
+
+  it('holds the same achievement ceiling as the game, every realm and life', () => {
+    for (let lives = 1; lives <= 8; lives++) {
+      for (let realm = 0; realm < REALMS.length; realm++) expect(sqlCeiling(realm, lives), `realm ${realm}, life ${lives}`).toBe(achievementCeiling(realm, lives));
+    }
+    // Every achievement, from the sixth life on: a new one needs a new migration.
+    expect(achievementCeiling(REALMS.length - 1, 6)).toBe(ACHIEVEMENTS.length);
+  });
+
+  it('refuses every achievement in a third life', () => {
+    expect(ACHIEVEMENTS.length).toBe(186);
+    expect(achievementCeiling(40, 3)).toBe(184);
+    expect(186).toBeGreaterThan(sqlCeiling(40, 3));
+  });
+
+  it('marks the achievements that need lives truly: none of them can be earned sooner', () => {
+    for (const d of ACHIEVEMENTS.filter((x) => x.needs?.lives)) {
+      const g = cultivator(REALMS.length - 1);
+      const past = d.needs!.lives! - 2;
+      g.state.legacy.lives = past;
+      g.state.legacy.pastLives = Array.from({ length: past }, () => ({ ...g.state.legacy.pastLives[0], realm: 41 }) as never);
+      const [value, target] = d.progress(g.state);
+      expect(value, d.id).toBeLessThan(target);
+    }
+  });
+
+  it('marks the realms truly: a first life has none above the one it stands on', () => {
+    const g = cultivator(12);
+    for (const d of ACHIEVEMENTS.filter((x) => x.needs?.realm !== undefined && !x.needs.lives)) {
+      const [value, target] = d.progress(g.state);
+      expect(value >= target, d.id).toBe(d.needs!.realm! <= 12);
+    }
+  });
+
+  it('holds the same kill ceiling as the game', () => {
+    expect(SQL_COUNTS).toContain(`max_kills := ${KILLS_FREE} + ${KILLS_PER_PLAYED_SEC} * new.played;`);
+    expect(SQL_COUNTS).toContain(`new.kills > ${KILLS_FREE} + ${KILLS_PER_PLAYED_SEC} * new.played`);
+    expect(SQL_COUNTS).toMatch(/grant insert \(played\) on public\.cultivators to authenticated;/);
+    expect(SQL_COUNTS).toMatch(/grant update \(played\) on public\.cultivators to authenticated;/);
+  });
+
+  it('never sends more than the ceilings, nor achievements the game no longer has', () => {
+    const g = cultivator(3);
+    for (const d of ACHIEVEMENTS) g.state.legacy.achievements[d.id] = 1;
+    g.state.legacy.achievements['an_old_one_since_removed'] = 1;
+    g.state.stats.kills = 1_000_000;
+    g.state.playSec = 3600;
+    const row = rankingRow(g);
+    expect(row.achievements).toBe(achievementCeiling(3, 1));
+    expect(row.kills).toBe(killCeiling(3600));
+    expect(row.played).toBe(3600);
+  });
+
+  it('leaves a real player’s numbers as they are', () => {
+    const g = cultivator(8);
+    g.state.legacy.lives = 2;
+    g.state.legacy.achievements = { kills100: 1, realmQi: 1, rebirth: 1, an_old_one_since_removed: 1 };
+    // Two hundred hours played, a busy farmer's 60,000 kills.
+    g.state.playSec = 200 * 3600;
+    g.state.stats.kills = 60_000;
+    const row = rankingRow(g);
+    expect(row.achievements).toBe(3);
+    expect(row.kills).toBe(60_000);
+    expect(row.lives).toBe(3);
+  });
+
+  it('would need over five days of nonstop killing for Vrekar’s million', () => {
+    expect(killCeiling(5 * 86_400)).toBeLessThan(1_000_000);
   });
 });

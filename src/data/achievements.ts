@@ -47,6 +47,13 @@ export interface AchievementDef {
    * for a woman. Most achievements earn none; a title is for a deed worth being known by.
    */
   title?: string | [string, string];
+  /**
+   * What it cannot be earned without, for the Heavenly Ranking's achievement ceiling
+   * (data/heavenlyRanking.ts, achievementCeiling; migration 025 holds the same): `lives`, the life
+   * it can first be earned in (the ranking's count, the first life being 1); `realm`, the realm a
+   * first life must stand at, since a realm never falls within a life.
+   */
+  needs?: { lives?: number; realm?: number };
 }
 
 const stat = (s: GameState, key: string) => s.stats[key] ?? 0;
@@ -76,8 +83,12 @@ function a(
 const statA = (id: string, name: string, icon: string, category: AchievementCategory, imprints: number, description: string, key: string, target: number, title?: AchievementDef['title']) =>
   a(id, name, icon, category, imprints, description, (s) => [stat(s, key), target], title);
 
-const realmA = (id: string, realm: number, imprints: number, icon: string, title?: AchievementDef['title']) =>
-  a(id, realmTitle(realm), icon, 'cultivation', imprints, `Reach ${realmTitle(realm)} in any life.`, (s) => [highestRealm(s) >= realm ? 1 : 0, 1], title);
+const realmA = (id: string, realm: number, imprints: number, icon: string, title?: AchievementDef['title']): AchievementDef => ({
+  ...a(id, realmTitle(realm), icon, 'cultivation', imprints, `Reach ${realmTitle(realm)} in any life.`, (s) => [highestRealm(s) >= realm ? 1 : 0, 1], title),
+  needs: { realm },
+});
+/** An achievement with what it cannot be earned without (AchievementDef.needs). */
+const needing = (needs: AchievementDef['needs'], def: AchievementDef): AchievementDef => ({ ...def, needs });
 
 
 const LIST: AchievementDef[] = [
@@ -150,7 +161,7 @@ const LIST: AchievementDef[] = [
   statA('principleRewritten', 'Author of the World', '📝', 'dao', 10, 'Rewrite the principles the world runs on.', 'principlesRewritten', 1),
   statA('shapeRemade', 'Unmade and Remade', '🕳️', 'legacy', 10, 'Unmake an epoch of your universe and make it again.', 'shapesRemade', 1),
   statA('acrossUniverses', 'A Guest in Other Worlds', '🌐', 'fortune', 10, 'Walk into a friend’s universe and bring something of it back.', 'universesVisited', 1),
-  a('echoesBeside', 'Never Alone', '👥', 'combat', 10, 'Reach Eternal Origin with three past lives to fight beside you.', (s) => [s.player.realm >= 34 ? Math.min(3, s.legacy.pastLives.length) : 0, 3]),
+  needing({ lives: 4, realm: 34 }, a('echoesBeside', 'Never Alone', '👥', 'combat', 10, 'Reach Eternal Origin with three past lives to fight beside you.', (s) => [s.player.realm >= 34 ? Math.min(3, s.legacy.pastLives.length) : 0, 3])),
   statA('nameWritten', 'Written into the Dao', '✍️', 'dao', 25, 'Write your name into the Dao.', 'namesWritten', 1),
   statA('riftCleared', 'Through the Rift', '🕳️', 'combat', 8, 'Fight through a Void Rift to its warden.', 'riftsCleared', 1),
   statA('avatarWork', 'Two of You', '👤', 'artisan', 8, 'Let your avatar gather a thousand times.', 'avatarActions', 1000),
@@ -294,8 +305,8 @@ const LIST: AchievementDef[] = [
   ]),
 
   // Legacy
-  a('rebirth', 'The Wheel Turns', '☸️', 'legacy', 5, 'Complete a life and be reborn.', (s) => [s.legacy.lives, 1]),
-  a('samsara', 'Samsara', '♾️', 'legacy', 15, 'Be reborn five times.', (s) => [s.legacy.lives, 5]),
+  needing({ lives: 2 }, a('rebirth', 'The Wheel Turns', '☸️', 'legacy', 5, 'Complete a life and be reborn.', (s) => [s.legacy.lives, 1])),
+  needing({ lives: 6 }, a('samsara', 'Samsara', '♾️', 'legacy', 15, 'Be reborn five times.', (s) => [s.legacy.lives, 5])),
   a('codex100', 'Collector', '📚', 'legacy', 3, 'Discover 100 items in the codex.', (s) => [Object.keys(s.codex.items).length, 100]),
   a('codex250', 'Encyclopedist', '📜', 'legacy', 8, 'Discover 250 items in the codex.', (s) => [Object.keys(s.codex.items).length, 250]),
   a('achievements25', 'Accomplished', '🏅', 'legacy', 5, 'Unlock 25 other achievements.', (s) => [Object.keys(s.legacy.achievements).filter((k) => k !== 'achievements25').length, 25]),
