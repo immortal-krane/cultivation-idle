@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { wholeOrZero } from '../numberField';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { RoadLine } from '../RoadLine';
 import { bodyOutlook } from '../../engine/systems/roadOutlook';
 import { WearForThis } from '../WearForThis';
@@ -97,6 +98,9 @@ import './world.css';
  * qi realms. Its realms, the stage being tempered, the bath and the rare material, the trial of
  * endurance and its forecast, the stances and the bloodline.
  */
+/** The trial pill counts to choose from, nought up. */
+const PILL_COUNTS = Array.from({ length: TRIAL_PILLS_MAX + 1 }, (_, n) => n);
+
 /** Bring a trial under way back on screen, from the page. */
 const ReturnToTrial = createContext<() => void>(() => {});
 
@@ -104,8 +108,9 @@ export function BodyRoadTab() {
   const game = useGame();
   // A trial stepped away from (Escape) waits under way; the page brings it back.
   const [hidden, setHidden] = useState(false);
+  const bringBack = useCallback(() => setHidden(false), []);
   return (
-    <ReturnToTrial.Provider value={() => setHidden(false)}>
+    <ReturnToTrial.Provider value={bringBack}>
       <div className="col stack-4">
         <RoadLine outlook={bodyOutlook(game)} />
         {/* The cultivator, as the Cultivation page shows them, above the road they walk. */}
@@ -160,19 +165,18 @@ function RoadPanel() {
         A second road beside the qi realms: twelve body realms, each tempered in three stages and won by a trial of endurance. Your body&apos;s rank is the kind of body you
         have; the road is how deeply it is tempered.
       </div>
-      <div className="rank-ladder" role="list" aria-label="The realms of the Body Road">
+      <ul className="rank-ladder" aria-label="The realms of the Body Road">
         {BODY_REALMS.map((d) => (
-          <span
+          <li
             key={d.realm}
-            role="listitem"
             className={d.realm === r.realm ? 'current' : d.realm < r.realm ? 'passed' : ''}
             title={`${d.realm} · ${d.name}, from ${realmTitle(d.qiRealm)}${d.open ? '' : ' (a later update)'}`}
             aria-label={`${d.name}${d.realm === r.realm ? ', yours' : d.realm < r.realm ? ', passed' : d.open ? '' : ', in a later update'}`}
           >
             {d.realm}
-          </span>
+          </li>
         ))}
-      </div>
+      </ul>
 
       {reached.length > 0 && (
         <div className="card">
@@ -447,7 +451,7 @@ function Materials() {
                 type="number"
                 min={0}
                 value={s.bodyRoad.keep[m.itemId] ?? 0}
-                onChange={(e) => game.setRoadKeep(m.itemId, Number(e.target.value))}
+                onChange={(e) => game.setRoadKeep(m.itemId, wholeOrZero(e.target.value))}
                 style={{ width: 80 }}
               />
             </label>
@@ -530,9 +534,9 @@ function TrialCard() {
           <label className="row text-sm">
             <span>How many</span>
             <select aria-label="How many pills to bring" value={r.trialPills} onChange={(e) => game.setTrialPills(r.trialPill, Number(e.target.value))}>
-              {Array.from({ length: TRIAL_PILLS_MAX + 1 }, (_, i) => (
-                <option key={i} value={i}>
-                  {i}
+              {PILL_COUNTS.map((n) => (
+                <option key={n} value={n}>
+                  {n}
                 </option>
               ))}
             </select>
@@ -677,105 +681,149 @@ function StancePanel() {
  * awakening, a trait carried from birth, and the children who carry yours.
  */
 export function BloodlineTab() {
-  const game = useGame();
-  const s = game.state;
+  const s = useGame().state;
   const r = s.bodyRoad;
   const chosen = bloodlineDef(s, r.bloodline);
   const born = bloodlineDef(s, s.legacy.bodyRoad?.bornTrait);
-  const past = bloodlineDef(s, s.legacy.bodyRoad?.bloodline);
   const carried = chosen ?? born;
-  const purity = bloodPurity(s);
-  const carriers = s.clan.children.filter((c) => c.trait);
-  const blocked = awakenBlocker(s);
-  const cost = awakenCost(s);
   return (
     <div className="col stack-4">
       <section className="panel col" aria-labelledby="bloodline">
         <div className="spread wrap">
           <h3 id="bloodline">Bloodline</h3>
-          <span className="text-sm">{chosen ? `${chosen.name}${r.awakened ? ', awakened' : ', not yet awakened'}` : born ? `Born with ${born.trait.name}` : 'None yet'}</span>
+          <span className="text-sm">{bloodlineStatus(chosen, born, r.awakened)}</span>
         </div>
         <div className="faint text-xs detail-2">
           Blood Refining, the fifth realm of the Body Road, lets you choose a bloodline. Its trait is yours as soon as you choose; awakening it gives the rest. A child can
           carry its trait, and a life born into your clan carries it from birth.
         </div>
-        {born && !chosen && (
-          <div className="text-sm">
-            <span className="gold">{born.trait.name}</span> <span className="muted">is in your blood from birth: a child of the clan you were born into carried the {born.name}.</span>
-          </div>
-        )}
-        {past && !r.awakened && (
-          <div className="text-sm">
-            <span className="muted">A past life awakened the {past.name}. Choose it again at Blood Refining and it awakens for nothing.</span>
-          </div>
-        )}
-        {chosen ? (
-          <BloodlineCard b={chosen}>
-            {r.awakened ? (
-              <div className="jade text-xs">Awakened: all of it is yours for this life.</div>
-            ) : (
-              <div className="col stack-1">
-                {cost.length > 0 ? (
-                  <div className="text-xs">
-                    <span className="faint">Awakening spends: </span>
-                    {cost.map((c) => (
-                      <ItemQty key={c.itemId} itemId={c.itemId} qty={c.qty} have={haveForCost(s, c.itemId)} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="jade text-xs">A past life awakened it: awakening costs nothing.</div>
-                )}
-                <div className="row wrap">
-                  <button className="primary small" disabled={!!blocked} onClick={() => game.awakenBloodline()}>
-                    Awaken the {chosen.name}
-                  </button>
-                  {blocked && <span className="warning-text text-xs">{blocked}</span>}
-                </div>
-              </div>
-            )}
-          </BloodlineCard>
-        ) : r.realm < BLOODLINE_REALM ? (
-          <div className="muted text-sm">You choose at Blood Refining. Your body stands at {roadRealmDef(s)?.name ?? 'the start of the road'}.</div>
-        ) : null}
-        {carried && <PurityPanel b={carried} purity={purity} />}
+        <BloodlineNotes />
+        <ChosenBloodline />
+        {carried && <PurityPanel b={carried} purity={bloodPurity(s)} />}
         <FoundPanel />
-        {carriers.length > 0 && (
-          <div className="col stack-1">
-            <strong className="text-sm">Your children who carry it</strong>
-            {carriers.map((c) => (
-              <div key={c.uid} className="text-sm">
-                {c.name} inherited <span className="gold">{bloodlineDef(s, c.trait)?.trait.name}</span>
-                <span className="faint">
-                  {' '}
-                  from you{c.traitPurity ? `, at purity ${c.traitPurity}` : ''}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
+        <BloodCarriers />
       </section>
+      <AllBloodlines />
+    </div>
+  );
+}
 
-      <section className="panel col" aria-labelledby="bloodlines-all">
-        <h3 id="bloodlines-all">The bloodlines</h3>
-        <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))' }}>
-          {bloodlineChoices(s).map((b) => (
-            <BloodlineCard key={b.id} b={b}>
-              {!chosen && r.realm >= BLOODLINE_REALM && (
-                <ConfirmButton
-                  className="small"
-                  question={`Choose the ${b.name} bloodline for this life? It cannot be changed until your next life.`}
-                  confirm={`Choose the ${b.name}`}
-                  onConfirm={() => game.chooseBloodline(b.id)}
-                >
-                  Choose the {b.name}
-                </ConfirmButton>
-              )}
-            </BloodlineCard>
+/** The bloodline in a few words, beside the heading. */
+function bloodlineStatus(chosen: BloodlineDef | null, born: BloodlineDef | null, awakened: boolean): string {
+  if (chosen) return `${chosen.name}${awakened ? ', awakened' : ', not yet awakened'}`;
+  return born ? `Born with ${born.trait.name}` : 'None yet';
+}
+
+/** Blood carried from birth, and a bloodline a past life awakened. */
+function BloodlineNotes() {
+  const s = useGame().state;
+  const r = s.bodyRoad;
+  const chosen = bloodlineDef(s, r.bloodline);
+  const born = bloodlineDef(s, s.legacy.bodyRoad?.bornTrait);
+  const past = bloodlineDef(s, s.legacy.bodyRoad?.bloodline);
+  return (
+    <>
+      {born && !chosen && (
+        <div className="text-sm">
+          <span className="gold">{born.trait.name}</span> <span className="muted">is in your blood from birth: a child of the clan you were born into carried the {born.name}.</span>
+        </div>
+      )}
+      {past && !r.awakened && (
+        <div className="text-sm">
+          <span className="muted">A past life awakened the {past.name}. Choose it again at Blood Refining and it awakens for nothing.</span>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The bloodline chosen this life and its awakening, or when you can choose one. */
+function ChosenBloodline() {
+  const s = useGame().state;
+  const r = s.bodyRoad;
+  const chosen = bloodlineDef(s, r.bloodline);
+  if (!chosen) {
+    if (r.realm >= BLOODLINE_REALM) return null;
+    return <div className="muted text-sm">You choose at Blood Refining. Your body stands at {roadRealmDef(s)?.name ?? 'the start of the road'}.</div>;
+  }
+  return <BloodlineCard b={chosen}>{r.awakened ? <div className="jade text-xs">Awakened: all of it is yours for this life.</div> : <AwakenBloodline name={chosen.name} />}</BloodlineCard>;
+}
+
+/** What awakening the chosen bloodline spends, and the button. */
+function AwakenBloodline({ name }: { name: string }) {
+  const game = useGame();
+  const s = game.state;
+  const blocked = awakenBlocker(s);
+  const cost = awakenCost(s);
+  return (
+    <div className="col stack-1">
+      {cost.length > 0 ? (
+        <div className="text-xs">
+          <span className="faint">Awakening spends: </span>
+          {cost.map((c) => (
+            <ItemQty key={c.itemId} itemId={c.itemId} qty={c.qty} have={haveForCost(s, c.itemId)} />
           ))}
         </div>
-        <div className="faint text-xs">More bloodlines are still to be found, in later updates.</div>
-      </section>
+      ) : (
+        <div className="jade text-xs">A past life awakened it: awakening costs nothing.</div>
+      )}
+      <div className="row wrap">
+        <button className="primary small" disabled={!!blocked} onClick={() => game.awakenBloodline()}>
+          Awaken the {name}
+        </button>
+        {blocked && <span className="warning-text text-xs">{blocked}</span>}
+      </div>
     </div>
+  );
+}
+
+/** Your children who carry your blood, and how pure it runs in them. */
+function BloodCarriers() {
+  const s = useGame().state;
+  const carriers = s.clan.children.filter((c) => c.trait);
+  if (!carriers.length) return null;
+  return (
+    <div className="col stack-1">
+      <strong className="text-sm">Your children who carry it</strong>
+      {carriers.map((c) => (
+        <div key={c.uid} className="text-sm">
+          {c.name} inherited <span className="gold">{bloodlineDef(s, c.trait)?.trait.name}</span>
+          <span className="faint">
+            {' '}
+            from you{c.traitPurity ? `, at purity ${c.traitPurity}` : ''}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Every bloodline there is, each with its choice while you may still make one. */
+function AllBloodlines() {
+  const game = useGame();
+  const s = game.state;
+  const canChoose = !s.bodyRoad.bloodline && s.bodyRoad.realm >= BLOODLINE_REALM;
+  return (
+    <section className="panel col" aria-labelledby="bloodlines-all">
+      <h3 id="bloodlines-all">The bloodlines</h3>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))' }}>
+        {bloodlineChoices(s).map((b) => (
+          <BloodlineCard key={b.id} b={b}>
+            {canChoose && (
+              <ConfirmButton
+                className="small"
+                question={`Choose the ${b.name} bloodline for this life? It cannot be changed until your next life.`}
+                confirm={`Choose the ${b.name}`}
+                onConfirm={() => game.chooseBloodline(b.id)}
+              >
+                Choose the {b.name}
+              </ConfirmButton>
+            )}
+          </BloodlineCard>
+        ))}
+      </div>
+      <div className="faint text-xs">More bloodlines are still to be found, in later updates.</div>
+    </section>
   );
 }
 
@@ -1027,6 +1075,10 @@ function TrialPlay({ onHide }: { onHide: () => void }) {
 
 /** One impact: a breath, then its windup; it lands when the bar fills, met with the guard pressed. */
 function Impact() {
+  // Each impact's guard takes the focus as it begins, so Space or Enter answers the blow without a
+  // click; the button is never disabled, so the focus stays on it from one impact to the next.
+  const guardButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => guardButton.current?.focus(), []);
   const game = useGame();
   const run = game.state.bodyRoad.trial!;
   const [elapsed, setElapsed] = useState(0);
@@ -1095,7 +1147,7 @@ function Impact() {
       </div>
       <div className="row wrap">
         {/* Never disabled, so it keeps the focus from one impact to the next. */}
-        <button className="primary" autoFocus onClick={guard} aria-label={pressed ? GUARD_WORDS[pressed] : `Guard against impact ${run.index + 1}`}>
+        <button ref={guardButton} className="primary" onClick={guard} aria-label={pressed ? GUARD_WORDS[pressed] : `Guard against impact ${run.index + 1}`}>
           {pressed ? GUARD_WORDS[pressed] : breath ? 'Ready' : 'Guard'}
         </button>
         {run.pill && run.pills > 0 && (

@@ -815,7 +815,7 @@ function tickEnemyEffects(g: GameContext, dt: number, stats: CombatStats, m: Mon
 }
 
 /** Belt talismans: attack talismans fire off cooldown; shields trigger at low vitality. */
-function useTalismans(g: GameContext, stats: CombatStats, m: MonsterDef): void {
+function fireTalismans(g: GameContext, stats: CombatStats, m: MonsterDef): void {
   const s = g.state;
   const c = s.combat!;
   for (const id of s.talismanBelt) {
@@ -1392,7 +1392,7 @@ export function tickCombat(g: GameContext, dt: number): void {
       }
     }
   }
-  if (c.enemyHp > 0) useTalismans(g, stats, m);
+  if (c.enemyHp > 0) fireTalismans(g, stats, m);
   if (c.enemyHp > 0) tickEnemyEffects(g, dt, stats, m);
 
   if (c.enemyHp <= 0) {

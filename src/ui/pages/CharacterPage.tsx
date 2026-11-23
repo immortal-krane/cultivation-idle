@@ -1,3 +1,4 @@
+import { keyed } from '../keys';
 import { DAY_REAL_SEC } from '../../data/time';
 import { standingLabel } from '../../engine/systems/standing';
 import { raceOf } from '../../data/races';
@@ -67,73 +68,12 @@ export function CharacterPage() {
   const game = useGame();
   const s = game.state;
   const p = s.player;
-  const mods = game.mods();
-  const stats = playerStats(s, mods);
-  const [focus, setFocus] = useState<ModifierKey | null>(null);
-  const physique = currentBody(s);
-  const activeMods = (Object.keys(mods) as ModifierKey[]).filter((k) => mods[k] !== 0);
-  const titles = earnedTitles(s);
   const worn = wornTitle(s);
-  // The title list grouped by rarity or by what they give, remembered on this device as a convenience.
-  const [titleSort, setTitleSortState] = useState<'rarity' | 'effect'>(() => {
-    try {
-      return localStorage.getItem(TITLE_SORT_KEY) === 'effect' ? 'effect' : 'rarity';
-    } catch {
-      return 'rarity';
-    }
-  });
-  const setTitleSort = (v: 'rarity' | 'effect') => {
-    setTitleSortState(v);
-    try {
-      localStorage.setItem(TITLE_SORT_KEY, v);
-    } catch {
-      // Private windows refuse storage; the choice just is not remembered.
-    }
-  };
-  // Grouped by effect, only the strongest of each (strongestTitles), remembered on this device too.
-  const [strongest, setStrongestState] = useState(() => {
-    try {
-      return localStorage.getItem(TITLE_SORT_KEY + ':strongest') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const setStrongest = (v: boolean) => {
-    setStrongestState(v);
-    try {
-      localStorage.setItem(TITLE_SORT_KEY + ':strongest', v ? '1' : '0');
-    } catch {
-      // Private windows refuse storage; the choice just is not remembered.
-    }
-  };
-  const listed = titleSort === 'effect' && strongest ? strongestTitles(titles, titleEffect, worn ? (p.title ?? null) : null) : titles;
   const [tab, setTab] = usePageTab('character', CHARACTER_TAB_IDS, 'self');
   // A done daily task (Overview "Open") lives on the Almanac tab.
   useFocusRequest((key) => {
     if (key.startsWith('daily:')) setTab('almanac');
   });
-  const gender = (
-      <section className={`panel col ${p.gender ? '' : 'gender-prompt mb-4'}`}>
-        <div className="spread wrap">
-          <h3>{p.gender ? 'Gender' : 'Choose your cultivator’s gender'}</h3>
-          {/* A choice between two, not an action: a toggle pair rather than a gold button (quieter
-              panels, roadmap stage 34). */}
-          <div className="segmented" role="group" aria-label="Gender">
-            {(['male', 'female'] as const).map((g) => (
-              <button key={g} className={p.gender === g ? 'active' : ''} aria-pressed={p.gender === g} onClick={() => game.setGender(g)} style={{ whiteSpace: 'nowrap' }}>
-                {GENDER_INFO[g].icon} {GENDER_INFO[g].name}
-              </button>
-            ))}
-          </div>
-        </div>
-        {!p.gender && <span className="muted text-sm">Your cultivator was created before genders existed. Pick one, it sets your portrait and how the world speaks of you.</span>}
-      </section>
-  );
-
-  const foundation = FOUNDATION_GRADES.find((g) => g.id === p.foundationGrade);
-  const core = CORE_GRADES.find((g) => g.id === p.coreGrade);
-  const soul = SOUL_STRENGTHS.find((g) => g.id === p.soulStrength);
-
   return (
     <div>
       <PageHeader
@@ -148,315 +88,466 @@ export function CharacterPage() {
       />
 
       {/* A first visit asks for a gender before anything else. */}
-      {!p.gender && gender}
+      {!p.gender && <GenderPanel />}
 
       <PageTabs label="Character" tabs={CHARACTER_TABS} value={tab} onChange={setTab} />
 
-      {tab === 'self' && <GlancePanel />}
-      {tab === 'self' && (
-        <div className="two-col">
-          <div className="col stack-4">
-            <section className="panel col">
-              <div className="spread">
-                <h3>{ROOT_GRADES[p.root.grade].name}</h3>
-                <span>×{rootMultiplier(p.root).toFixed(2)} cultivation</span>
-              </div>
-              {p.root.elements.map((e) => (
-                <div key={e.element} className="row">
-                  <div style={{ width: 110 }}>
-                    <ElementTag element={e.element} />
-                  </div>
-                  <div style={{ flex: 1 }}>
-                    <Bar value={e.purity} max={100} label={`Purity ${e.purity}`} />
-                  </div>
-                </div>
-              ))}
-              <RootGifts root={p.root} />
-              <div className="muted text-sm detail-2">
-                {MANUALS[p.manual].name}: {elementCompatibility(s).label} (×{Math.round(elementCompatibility(s).mult * 100) / 100})
-              </div>
-              <div>
-                <div className={physique.rank > 1 ? '' : 'muted'}>
-                  {physique.icon} {physique.name} <span className="faint text-xs">· {rankDef(physique.rank).name} rank</span>
-                </div>
-                <div className="muted text-sm detail-2">{physique.description}</div>
-                {physique.price && (
-                  <div className="warning-text text-sm">
-                    <strong>The price:</strong> {physique.price}
-                  </div>
-                )}
-                {physique.modifiers.length > 0 && <ModifierList modifiers={physique.modifiers} />}
-              </div>
-              <div className="row">
-                <span className="tag">🍀 Fortune {p.luck}</span>
-                <span className="muted text-sm detail-2">
-                  {luckLabel(p.luck)} · effective today {Math.round(effectiveLuck(s, mods))}
-                </span>
-              </div>
-              <div className="row">
-                <span className="tag" style={{ color: ALIGNMENT_INFO[alignmentOf(p.karma)].color, borderColor: ALIGNMENT_INFO[alignmentOf(p.karma)].color }}>
-                  ☯ <Term k="karma" /> {p.karma > 0 ? '+' : ''}
-                  {Math.round(p.karma)}
-                </span>
-                <span className="muted text-sm detail-2">
-                  {ALIGNMENT_INFO[alignmentOf(p.karma)].name} · {disfavourWord(p.karma)}
-                </span>
-              </div>
-              {(p.karmaLog ?? []).length > 0 && (
-                // What moved your karma, the latest first (systems/karma.ts): it went below zero for
-                // a player with nothing to say what did it (Mui, 2026-11-20).
-                <details>
-                  <summary className="muted text-xs">What moved your karma</summary>
-                  <ul className="text-xs" style={{ margin: '4px 0 0', paddingLeft: 18 }}>
-                    {[...p.karmaLog].reverse().map((k, i) => (
-                      <li key={`${k.at}-${i}`}>
-                        <span style={{ color: k.delta > 0 ? 'var(--jade)' : 'var(--crimson)' }}>
-                          {k.delta > 0 ? '+' : ''}
-                          {k.delta}
-                        </span>{' '}
-                        {k.why}
-                        <span className="faint"> · {daysAgo(s.time.worldSec - k.at)}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-              {foundation && (
-                <div>
-                  <span>🏛️ {foundation.name}</span>
-                  {foundation.cultivationPct !== 0 && <span className="muted text-sm detail-2"> · {describeModifier('cultivationPct', foundation.cultivationPct)}</span>}
-                </div>
-              )}
-              {core && (
-                <div>
-                  <span>🌕 {core.name}</span>
-                  {core.modifiers.length > 0 && <span className="muted text-sm detail-2"> · {core.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}</span>}
-                </div>
-              )}
-              {soul && (
-                <div>
-                  <span>👁️ {soul.name}</span>
-                  {soul.modifiers.length > 0 && <span className="muted text-sm detail-2"> · {soul.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}</span>}
-                </div>
-              )}
-              {p.lightningRefinement > 0 && (
-                <div>
-                  <span>⚡ Lightning Refinement ×{p.lightningRefinement}</span>
-                  <span className="muted text-sm detail-2"> · {describeModifier('maxHpPct', p.lightningRefinement * LIGHTNING_REFINEMENT_HP_PCT)}, from each bolt you have survived this life</span>
-                </div>
-              )}
-            </section>
-            <CultivatorPanel />
-            <LoadoutPanel />
-            <BioPanel />
-          </div>
-          <div className="col stack-4">
-            {p.gender && gender}
-            <section className="panel col">
-              <div className="spread wrap">
-                <h3>Title</h3>
-                <span className="faint text-sm">
-                  {titles.length} of {TITLES.length} earned
-                </span>
-              </div>
-              {titles.length > 1 && (
-                <div className="segmented row" role="group" aria-label="Group titles by">
-                  {(['rarity', 'effect'] as const).map((k) => (
-                    <button key={k} type="button" className={`small ${titleSort === k ? 'active' : ''}`} aria-pressed={titleSort === k} onClick={() => setTitleSort(k)}>
-                      By {k}
-                    </button>
-                  ))}
-                  {titleSort === 'effect' && (
-                    <label className="row text-xs" style={{ gap: 4, marginLeft: 8 }}>
-                      <input type="checkbox" checked={strongest} onChange={(e) => setStrongest(e.target.checked)} /> Strongest only
-                    </label>
-                  )}
-                </div>
-              )}
-              {titles.length ? (
-                <label className="row wrap">
-                  <span className="muted">Known as</span>
-                  <select aria-label="Your title" style={{ maxWidth: '100%' }} value={worn ? (p.title ?? '') : ''} onChange={(e) => game.setTitle(e.target.value || null)}>
-                    <option value="">No title</option>
-                    {groupTitles(listed, titleSort, titleEffect).map((g) => (
-                      <optgroup key={g.label} label={g.label}>
-                        {g.titles.map((t) => (
-                          <option key={t.id} value={t.id}>
-                            the {titleName(t.id, p.gender)} ({t.achievement.name})
-                            {titleBonus(t.id) ? `: ${describeModifier(titleBonus(t.id)!.key, titleBonus(t.id)!.value)}` : ''}
-                          </option>
-                        ))}
-                      </optgroup>
-                    ))}
-                  </select>
-                </label>
-              ) : (
-                <span className="muted text-sm">No title yet. Titles are earned by deeds worth being known by; the Achievements page shows which.</span>
-              )}
-              {worn && (
-                <span className="text-sm">
-                  Worn: <TitleTag state={s} />
-                  {p.title && titleBonus(p.title) && <span className="muted"> · {describeModifier(titleBonus(p.title)!.key, titleBonus(p.title)!.value)}</span>}
-                </span>
-              )}
-              <span className="faint text-xs detail-2">
-                Worn under your name, in a fight and on the Martial Stage, and some of the people you walk past will know you by it. Its colour is its rarity: the hardest
-                deeds earn gold. The one you wear gives a bonus that fits its deed, larger the rarer it is.
-              </span>
-            </section>
-          </div>
-        </div>
-      )}
-
-      {tab === 'strength' && (
-        <div className="two-col">
-          <div className="col stack-4">
-            <PowerPanel />
-            <section className="panel col detail-2">
-              <h3>Combat Attributes</h3>
-              {/* In three groups, as a fight uses them (review topic 30): what you deal, what you
-                  turn aside, and what comes back to you. */}
-              <div className="section-title">Offence</div>
-              <div className="kv">
-                <span>Attack</span>
-                <span>{fmt(stats.attack)}</span>
-                {/* Body Might (the Body Road, from Bone Forging): already counted in Attack, once. */}
-                {stats.might ? (
-                  <>
-                    <span>Body Might</span>
-                    <span>
-                      {fmt(stats.might)} <span className="faint text-xs">of that Attack, from your Physique and vitality</span>
-                    </span>
-                  </>
-                ) : null}
-                <span>Accuracy</span>
-                <span>{fmt(stats.accuracy)}</span>
-                <span>Attack interval</span>
-                <span>{stats.attackIntervalSec.toFixed(2)}s, lower is faster</span>
-                <span>Crit chance</span>
-                <span>{stats.critChance.toFixed(1)}%</span>
-                {/* Crit chance stops at 100%; the rest goes here (stats.ts, critMultOf). */}
-                <span>Crit damage</span>
-                <span>×{critMultOf(stats).toFixed(2)}</span>
-              </div>
-              <div className="section-title">Defence</div>
-              <div className="kv">
-                <span>Max vitality</span>
-                <span>{fmtInt(stats.maxHp)}</span>
-                <span>Evasion</span>
-                <span>{fmt(stats.evasion)}</span>
-                <span>Physical defence</span>
-                <span>{fmt(stats.defense.physical)}</span>
-                <span>Qi shield (qi defence)</span>
-                <span>{fmt(stats.defense.qi)}</span>
-                <span>Soul defence</span>
-                <span>{fmt(stats.defense.soul)}</span>
-              </div>
-              <div className="section-title">Recovery</div>
-              <div className="kv">
-                <span>Max qi</span>
-                <span>{fmtInt(stats.maxQi)}</span>
-                <span>Qi regained</span>
-                <span>{stats.qiRegen < 1000 ? stats.qiRegen.toFixed(1) : fmt(stats.qiRegen)} a second</span>
-                <span>Vitality regained</span>
-                <span>{stats.hpRegen > 0 ? `${stats.hpRegen < 1000 ? stats.hpRegen.toFixed(1) : fmt(stats.hpRegen)} a second` : 'none'}</span>
-                <span>Lifesteal</span>
-                <span>{stats.lifesteal > 0 ? `${stats.lifesteal.toFixed(1)}% of damage dealt` : 'none'}</span>
-              </div>
-            </section>
-          </div>
-          <div className="col stack-4">
-            <ResistancePanel />
-            <StandingAnswers />
-            {/* Sets here too: the title is one of the things a set keeps (flawzz, Haru). */}
-            <GearSets />
-          </div>
-        </div>
-      )}
-
-      {tab === 'bonuses' && (
-        <div className="col stack-4">
-          <section className="panel col">
-            <h3>All Bonuses</h3>
-            <div className="faint text-xs">Click a bonus to see where it comes from.</div>
-            {activeMods.length === 0 && <div className="faint">None yet.</div>}
-            {activeMods.map((k) => (
-              <div key={k}>
-                <button className="bonus-row" onClick={() => setFocus(focus === k ? null : k)}>
-                  <span className={mods[k] < 0 ? 'danger-text' : ''}>{describeModifier(k, mods[k])}</span>
-                </button>
-                {/* Shown at every level of detail: it only appears when asked for. It was full-detail
-                    only, so on the default level a click showed nothing at all. */}
-                {focus === k && (
-                  <div className="kv" style={{ margin: '4px 10px 8px' }}>
-                    {/* What each really adds beside what it says (modifiers.ts, breakdown): a layer
-                        multiplies, and a bonus on a big pile adds less than its number. */}
-                    <TreasureShare k={k} rows={breakdown(s, k)} />
-                    {breakdown(s, k).map((b) => (
-                      <Fragment key={b.source}>
-                        <span>
-                          {b.source}
-                          {b.layer && <span className="faint"> · {LAYER_NAMES[b.layer].toLowerCase()}, multiplies</span>}
-                        </span>
-                        <span>
-                          {describeModifier(k, b.value).split(' ')[0]}
-                          {b.effect !== undefined && Math.abs(b.effect - b.value) >= 0.5 && (
-                            <span className="faint"> (really {describeModifier(k, b.effect).split(' ')[0]})</span>
-                          )}
-                        </span>
-                      </Fragment>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </section>
-        </div>
-      )}
-
+      {tab === 'self' && <SelfTab />}
+      {tab === 'strength' && <StrengthTab />}
+      {tab === 'bonuses' && <BonusesTab />}
       {/* The day's fortune, the calendar and the daily tasks: the cultivator's day, so it lives with
           the cultivator (the owner's call; it was a button in the corner of the world map). */}
       {tab === 'almanac' && <AlmanacPanel />}
+      {tab === 'records' && <RecordsTab />}
+    </div>
+  );
+}
 
-      {tab === 'records' && (
+/** Gender: asked first on a cultivator made before genders existed, and changeable after. */
+function GenderPanel() {
+  const game = useGame();
+  const p = game.state.player;
+  return (
+    <section className={`panel col ${p.gender ? '' : 'gender-prompt mb-4'}`}>
+      <div className="spread wrap">
+        <h3>{p.gender ? 'Gender' : 'Choose your cultivator’s gender'}</h3>
+        {/* A choice between two, not an action: a toggle pair rather than a gold button (quieter
+            panels, roadmap stage 34). */}
+        <div className="segmented" role="group" aria-label="Gender">
+          {(['male', 'female'] as const).map((g) => (
+            <button key={g} className={p.gender === g ? 'active' : ''} aria-pressed={p.gender === g} onClick={() => game.setGender(g)} style={{ whiteSpace: 'nowrap' }}>
+              {GENDER_INFO[g].icon} {GENDER_INFO[g].name}
+            </button>
+          ))}
+        </div>
+      </div>
+      {!p.gender && <span className="muted text-sm">Your cultivator was created before genders existed. Pick one, it sets your portrait and how the world speaks of you.</span>}
+    </section>
+  );
+}
+
+/** The You tab: who you are at a glance, then your root, body and nature beside your title. */
+function SelfTab() {
+  const p = useGame().state.player;
+  return (
+    <>
+      <GlancePanel />
+      <div className="two-col">
         <div className="col stack-4">
-          <StoneLedger />
           <section className="panel col">
-            <div className="spread wrap">
-              <h3>Records</h3>
-              <span className="faint text-xs">Across every life, except where it says this life</span>
-            </div>
-            <div className="kv">
-              <span>Time in the world</span>
-              <span>{duration(s.playSec)}</span>
-              <span>Qi cultivated</span>
-              <span>{fmt(s.stats.qiCultivated ?? 0)}</span>
-              <span>Breakthroughs</span>
-              <span>
-                {fmtInt(s.stats.breakthroughs ?? 0)} / {fmtInt(s.stats.breakthroughAttempts ?? 0)} attempts
-              </span>
-              <span>Qi cycles</span>
-              <span>{fmtInt(s.stats.cycles ?? 0)}</span>
-              <span>Resonances</span>
-              <span>{fmtInt(s.stats.resonances ?? 0)}</span>
-              <span>Qi deviations (this life)</span>
-              <span>{fmtInt(s.player.deviations)}</span>
-              <span>Tribulations survived</span>
-              <span>
-                {fmtInt(s.stats.tribulationsSurvived ?? 0)} / {fmtInt((s.stats.tribulationsSurvived ?? 0) + (s.stats.tribulationsFailed ?? 0))}
-              </span>
-              <span>Enemies slain</span>
-              <span>{fmtInt(s.stats.kills ?? 0)}</span>
-              <span>Defeats</span>
-              <span>{fmtInt(s.stats.defeats ?? 0)}</span>
-              <span>Damage dealt (every life)</span>
-              <span>{fmt(s.stats.damageDealt ?? 0)}</span>
-              <span>Damage taken</span>
-              <span>{fmt(s.stats.damageTaken ?? 0)}</span>
-            </div>
+            <RootSection />
+            <BodySummary />
+            <FortuneAndKarma />
+            <KarmaLog />
+            <CultivationGrades />
           </section>
+          <CultivatorPanel />
+          <LoadoutPanel />
+          <BioPanel />
+        </div>
+        <div className="col stack-4">
+          {p.gender && <GenderPanel />}
+          <TitlePanel />
+        </div>
+      </div>
+    </>
+  );
+}
+
+/** The spirit root: its grade, each element's purity, its gifts and how your manual suits it. */
+function RootSection() {
+  const s = useGame().state;
+  const p = s.player;
+  const fit = elementCompatibility(s);
+  return (
+    <>
+      <div className="spread">
+        <h3>{ROOT_GRADES[p.root.grade].name}</h3>
+        <span>×{rootMultiplier(p.root).toFixed(2)} cultivation</span>
+      </div>
+      {p.root.elements.map((e) => (
+        <div key={e.element} className="row">
+          <div style={{ width: 110 }}>
+            <ElementTag element={e.element} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <Bar value={e.purity} max={100} label={`Purity ${e.purity}`} />
+          </div>
+        </div>
+      ))}
+      <RootGifts root={p.root} />
+      <div className="muted text-sm detail-2">
+        {MANUALS[p.manual].name}: {fit.label} (×{Math.round(fit.mult * 100) / 100})
+      </div>
+    </>
+  );
+}
+
+/** The body you have, its price, and what it gives. */
+function BodySummary() {
+  const physique = currentBody(useGame().state);
+  return (
+    <div>
+      <div className={physique.rank > 1 ? '' : 'muted'}>
+        {physique.icon} {physique.name} <span className="faint text-xs">· {rankDef(physique.rank).name} rank</span>
+      </div>
+      <div className="muted text-sm detail-2">{physique.description}</div>
+      {physique.price && (
+        <div className="warning-text text-sm">
+          <strong>The price:</strong> {physique.price}
         </div>
       )}
+      {physique.modifiers.length > 0 && <ModifierList modifiers={physique.modifiers} />}
+    </div>
+  );
+}
+
+/** Fortune, and karma with what heaven makes of it. */
+function FortuneAndKarma() {
+  const game = useGame();
+  const s = game.state;
+  const p = s.player;
+  const align = ALIGNMENT_INFO[alignmentOf(p.karma)];
+  return (
+    <>
+      <div className="row">
+        <span className="tag">🍀 Fortune {p.luck}</span>
+        <span className="muted text-sm detail-2">
+          {luckLabel(p.luck)} · effective today {Math.round(effectiveLuck(s, game.mods()))}
+        </span>
+      </div>
+      <div className="row">
+        <span className="tag" style={{ color: align.color, borderColor: align.color }}>
+          ☯ <Term k="karma" /> {p.karma > 0 ? '+' : ''}
+          {Math.round(p.karma)}
+        </span>
+        <span className="muted text-sm detail-2">
+          {align.name} · {disfavourWord(p.karma)}
+        </span>
+      </div>
+    </>
+  );
+}
+
+/** What moved your karma, the latest first. */
+function KarmaLog() {
+  const s = useGame().state;
+  const p = s.player;
+  return (
+    <>
+    {(p.karmaLog ?? []).length > 0 && (
+      // What moved your karma, the latest first (systems/karma.ts): it went below zero for
+      // a player with nothing to say what did it (Mui, 2026-11-20).
+      <details>
+        <summary className="muted text-xs">What moved your karma</summary>
+        <ul className="text-xs" style={{ margin: '4px 0 0', paddingLeft: 18 }}>
+          {keyed([...p.karmaLog].reverse(), (k) => `${k.at}:${k.delta}:${k.why}`).map(({ item: k, key }) => (
+            <li key={key}>
+              <span style={{ color: k.delta > 0 ? 'var(--jade)' : 'var(--crimson)' }}>
+                {k.delta > 0 ? '+' : ''}
+                {k.delta}
+              </span>{' '}
+              {k.why}
+              <span className="faint"> · {daysAgo(s.time.worldSec - k.at)}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )}
+    </>
+  );
+}
+
+/** The foundation, core and soul your breakthroughs built, and the lightning your body drank. */
+function CultivationGrades() {
+  const p = useGame().state.player;
+  const foundation = FOUNDATION_GRADES.find((g) => g.id === p.foundationGrade);
+  const core = CORE_GRADES.find((g) => g.id === p.coreGrade);
+  const soul = SOUL_STRENGTHS.find((g) => g.id === p.soulStrength);
+  return (
+    <>
+    {foundation && (
+      <div>
+        <span>🏛️ {foundation.name}</span>
+        {foundation.cultivationPct !== 0 && <span className="muted text-sm detail-2"> · {describeModifier('cultivationPct', foundation.cultivationPct)}</span>}
+      </div>
+    )}
+    {core && (
+      <div>
+        <span>🌕 {core.name}</span>
+        {core.modifiers.length > 0 && <span className="muted text-sm detail-2"> · {core.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}</span>}
+      </div>
+    )}
+    {soul && (
+      <div>
+        <span>👁️ {soul.name}</span>
+        {soul.modifiers.length > 0 && <span className="muted text-sm detail-2"> · {soul.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ')}</span>}
+      </div>
+    )}
+    {p.lightningRefinement > 0 && (
+      <div>
+        <span>⚡ Lightning Refinement ×{p.lightningRefinement}</span>
+        <span className="muted text-sm detail-2"> · {describeModifier('maxHpPct', p.lightningRefinement * LIGHTNING_REFINEMENT_HP_PCT)}, from each bolt you have survived this life</span>
+      </div>
+    )}
+    </>
+  );
+}
+
+/** A choice kept on this device as a convenience: private windows refuse storage, and it is simply not remembered. */
+function useDeviceChoice<T>(key: string, read: (v: string | null) => T, write: (v: T) => string): [T, (v: T) => void] {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      return read(localStorage.getItem(key));
+    } catch {
+      return read(null);
+    }
+  });
+  const set = (v: T) => {
+    setValue(v);
+    try {
+      localStorage.setItem(key, write(v));
+    } catch {
+      // Private windows refuse storage; the choice just is not remembered.
+    }
+  };
+  return [value, set];
+}
+
+/** The title you are known by: the earned ones, grouped by rarity or by what they give. */
+function TitlePanel() {
+  const game = useGame();
+  const s = game.state;
+  const p = s.player;
+  const titles = earnedTitles(s);
+  const worn = wornTitle(s);
+  // The title list grouped by rarity or by what they give, remembered on this device as a convenience.
+  const [titleSort, setTitleSort] = useDeviceChoice<'rarity' | 'effect'>(TITLE_SORT_KEY, (v) => (v === 'effect' ? 'effect' : 'rarity'), (v) => v);
+  // Grouped by effect, only the strongest of each (strongestTitles), remembered on this device too.
+  const [strongest, setStrongest] = useDeviceChoice<boolean>(TITLE_SORT_KEY + ':strongest', (v) => v === '1', (v) => (v ? '1' : '0'));
+  const listed = titleSort === 'effect' && strongest ? strongestTitles(titles, titleEffect, worn ? (p.title ?? null) : null) : titles;
+  return (
+    <section className="panel col">
+      <div className="spread wrap">
+        <h3>Title</h3>
+        <span className="faint text-sm">
+          {titles.length} of {TITLES.length} earned
+        </span>
+      </div>
+      {titles.length > 1 && (
+        <div className="segmented row" role="group" aria-label="Group titles by">
+          {(['rarity', 'effect'] as const).map((k) => (
+            <button key={k} type="button" className={`small ${titleSort === k ? 'active' : ''}`} aria-pressed={titleSort === k} onClick={() => setTitleSort(k)}>
+              By {k}
+            </button>
+          ))}
+          {titleSort === 'effect' && (
+            <label className="row text-xs" style={{ gap: 4, marginLeft: 8 }}>
+              <input type="checkbox" checked={strongest} onChange={(e) => setStrongest(e.target.checked)} /> Strongest only
+            </label>
+          )}
+        </div>
+      )}
+      {titles.length ? (
+        <label className="row wrap">
+          <span className="muted">Known as</span>
+          <select aria-label="Your title" style={{ maxWidth: '100%' }} value={worn ? (p.title ?? '') : ''} onChange={(e) => game.setTitle(e.target.value || null)}>
+            <option value="">No title</option>
+            {groupTitles(listed, titleSort, titleEffect).map((g) => (
+              <optgroup key={g.label} label={g.label}>
+                {g.titles.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    the {titleName(t.id, p.gender)} ({t.achievement.name})
+                    {titleBonus(t.id) ? `: ${describeModifier(titleBonus(t.id)!.key, titleBonus(t.id)!.value)}` : ''}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+      ) : (
+        <span className="muted text-sm">No title yet. Titles are earned by deeds worth being known by; the Achievements page shows which.</span>
+      )}
+      {worn && (
+        <span className="text-sm">
+          Worn: <TitleTag state={s} />
+          {p.title && titleBonus(p.title) && <span className="muted"> · {describeModifier(titleBonus(p.title)!.key, titleBonus(p.title)!.value)}</span>}
+        </span>
+      )}
+      <span className="faint text-xs detail-2">
+        Worn under your name, in a fight and on the Martial Stage, and some of the people you walk past will know you by it. Its colour is its rarity: the hardest
+        deeds earn gold. The one you wear gives a bonus that fits its deed, larger the rarer it is.
+      </span>
+    </section>
+  );
+}
+
+/** The Strength tab: your power, your attributes, what turns blows aside, standing answers and gear sets. */
+function StrengthTab() {
+  return (
+    <div className="two-col">
+      <div className="col stack-4">
+        <PowerPanel />
+        <CombatAttributes />
+      </div>
+      <div className="col stack-4">
+        <ResistancePanel />
+        <StandingAnswers />
+        {/* Sets here too: the title is one of the things a set keeps (flawzz, Haru). */}
+        <GearSets />
+      </div>
+    </div>
+  );
+}
+
+/** Offence, defence and recovery, as a fight uses them. */
+function CombatAttributes() {
+  const game = useGame();
+  const stats = playerStats(game.state, game.mods());
+  return (
+    <section className="panel col detail-2">
+      <h3>Combat Attributes</h3>
+      {/* In three groups, as a fight uses them (review topic 30): what you deal, what you
+          turn aside, and what comes back to you. */}
+      <div className="section-title">Offence</div>
+      <div className="kv">
+        <span>Attack</span>
+        <span>{fmt(stats.attack)}</span>
+        {/* Body Might (the Body Road, from Bone Forging): already counted in Attack, once. */}
+        {stats.might ? (
+          <>
+            <span>Body Might</span>
+            <span>
+              {fmt(stats.might)} <span className="faint text-xs">of that Attack, from your Physique and vitality</span>
+            </span>
+          </>
+        ) : null}
+        <span>Accuracy</span>
+        <span>{fmt(stats.accuracy)}</span>
+        <span>Attack interval</span>
+        <span>{stats.attackIntervalSec.toFixed(2)}s, lower is faster</span>
+        <span>Crit chance</span>
+        <span>{stats.critChance.toFixed(1)}%</span>
+        {/* Crit chance stops at 100%; the rest goes here (stats.ts, critMultOf). */}
+        <span>Crit damage</span>
+        <span>×{critMultOf(stats).toFixed(2)}</span>
+      </div>
+      <div className="section-title">Defence</div>
+      <div className="kv">
+        <span>Max vitality</span>
+        <span>{fmtInt(stats.maxHp)}</span>
+        <span>Evasion</span>
+        <span>{fmt(stats.evasion)}</span>
+        <span>Physical defence</span>
+        <span>{fmt(stats.defense.physical)}</span>
+        <span>Qi shield (qi defence)</span>
+        <span>{fmt(stats.defense.qi)}</span>
+        <span>Soul defence</span>
+        <span>{fmt(stats.defense.soul)}</span>
+      </div>
+      <div className="section-title">Recovery</div>
+      <div className="kv">
+        <span>Max qi</span>
+        <span>{fmtInt(stats.maxQi)}</span>
+        <span>Qi regained</span>
+        <span>{stats.qiRegen < 1000 ? stats.qiRegen.toFixed(1) : fmt(stats.qiRegen)} a second</span>
+        <span>Vitality regained</span>
+        <span>{stats.hpRegen > 0 ? `${stats.hpRegen < 1000 ? stats.hpRegen.toFixed(1) : fmt(stats.hpRegen)} a second` : 'none'}</span>
+        <span>Lifesteal</span>
+        <span>{stats.lifesteal > 0 ? `${stats.lifesteal.toFixed(1)}% of damage dealt` : 'none'}</span>
+      </div>
+    </section>
+  );
+}
+
+/** The Bonuses tab: every bonus you have, each opening on where it comes from. */
+function BonusesTab() {
+  const game = useGame();
+  const s = game.state;
+  const mods = game.mods();
+  const [focus, setFocus] = useState<ModifierKey | null>(null);
+  const activeMods = (Object.keys(mods) as ModifierKey[]).filter((k) => mods[k] !== 0);
+  return (
+    <div className="col stack-4">
+      <section className="panel col">
+        <h3>All Bonuses</h3>
+        <div className="faint text-xs">Click a bonus to see where it comes from.</div>
+        {activeMods.length === 0 && <div className="faint">None yet.</div>}
+        {activeMods.map((k) => (
+          <div key={k}>
+            <button className="bonus-row" onClick={() => setFocus(focus === k ? null : k)}>
+              <span className={mods[k] < 0 ? 'danger-text' : ''}>{describeModifier(k, mods[k])}</span>
+            </button>
+            {/* Shown at every level of detail: it only appears when asked for. It was full-detail
+                only, so on the default level a click showed nothing at all. */}
+            {focus === k && (
+              <div className="kv" style={{ margin: '4px 10px 8px' }}>
+                {/* What each really adds beside what it says (modifiers.ts, breakdown): a layer
+                    multiplies, and a bonus on a big pile adds less than its number. */}
+                <TreasureShare k={k} rows={breakdown(s, k)} />
+                {breakdown(s, k).map((b) => (
+                  <Fragment key={b.source}>
+                    <span>
+                      {b.source}
+                      {b.layer && <span className="faint"> · {LAYER_NAMES[b.layer].toLowerCase()}, multiplies</span>}
+                    </span>
+                    <span>
+                      {describeModifier(k, b.value).split(' ')[0]}
+                      {b.effect !== undefined && Math.abs(b.effect - b.value) >= 0.5 && (
+                        <span className="faint"> (really {describeModifier(k, b.effect).split(' ')[0]})</span>
+                      )}
+                    </span>
+                  </Fragment>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+      </section>
+    </div>
+  );
+}
+
+/** The Records tab: where your stones went, and the counts every life has kept. */
+function RecordsTab() {
+  const s = useGame().state;
+  return (
+    <div className="col stack-4">
+      <StoneLedger />
+      <section className="panel col">
+        <div className="spread wrap">
+          <h3>Records</h3>
+          <span className="faint text-xs">Across every life, except where it says this life</span>
+        </div>
+        <div className="kv">
+          <span>Time in the world</span>
+          <span>{duration(s.playSec)}</span>
+          <span>Qi cultivated</span>
+          <span>{fmt(s.stats.qiCultivated ?? 0)}</span>
+          <span>Breakthroughs</span>
+          <span>
+            {fmtInt(s.stats.breakthroughs ?? 0)} / {fmtInt(s.stats.breakthroughAttempts ?? 0)} attempts
+          </span>
+          <span>Qi cycles</span>
+          <span>{fmtInt(s.stats.cycles ?? 0)}</span>
+          <span>Resonances</span>
+          <span>{fmtInt(s.stats.resonances ?? 0)}</span>
+          <span>Qi deviations (this life)</span>
+          <span>{fmtInt(s.player.deviations)}</span>
+          <span>Tribulations survived</span>
+          <span>
+            {fmtInt(s.stats.tribulationsSurvived ?? 0)} / {fmtInt((s.stats.tribulationsSurvived ?? 0) + (s.stats.tribulationsFailed ?? 0))}
+          </span>
+          <span>Enemies slain</span>
+          <span>{fmtInt(s.stats.kills ?? 0)}</span>
+          <span>Defeats</span>
+          <span>{fmtInt(s.stats.defeats ?? 0)}</span>
+          <span>Damage dealt (every life)</span>
+          <span>{fmt(s.stats.damageDealt ?? 0)}</span>
+          <span>Damage taken</span>
+          <span>{fmt(s.stats.damageTaken ?? 0)}</span>
+        </div>
+      </section>
     </div>
   );
 }

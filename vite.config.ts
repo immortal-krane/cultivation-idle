@@ -191,7 +191,13 @@ export default defineConfig(({ mode }) => {
       // The web build also carries the wiki (src/wiki/pages.tsx, written out by `npm run wiki`). The
       // itch build is the game alone: one page, inside itch's frame.
       rollupOptions: itch
-        ? { output: { format: 'iife', inlineDynamicImports: true } }
+        ? {
+            // A classic script has no `import.meta`; the bundler puts an empty object in its place,
+            // which is what the itch build wants (the lazy pages are inlined, and the preload helper
+            // falls back to plain paths). Said here so the build stops warning about it.
+            checks: { emptyImportMeta: false },
+            output: { format: 'iife', inlineDynamicImports: true },
+          }
         : {
             input: {
               main: 'index.html',

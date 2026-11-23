@@ -172,23 +172,10 @@ export function DaoPage() {
 }
 
 function DaoCard({ id }: { id: DaoId }) {
-  const game = useGame();
-  const s = game.state;
+  const s = useGame().state;
   const dao = DAOS[id];
-  const d = s.daos[id];
-  const [catalysts, setCatalysts] = useState<string[]>([]);
-  const maxed = d.level >= MAX_DAO_LEVEL;
-  const bottleneck = isDaoAtBottleneck(s, id);
-  const power = daoPower(s, id);
-  const realmBlock = daoRealmBlocker(s, id);
   const active = s.action?.type === 'contemplate' && s.action.daoId === id;
-  const available = daoCatalysts(s, id);
-  const chosen = catalysts.filter((c) => available.includes(c));
-  const preview = daoBreakthroughPreview(game, id, chosen);
-  const fed = daoForElement(MANUALS[s.player.manual]?.element);
-  const eta = active ? timeToBottleneck(game, id) : null;
-  const closed = contemplateBlocker(s, id);
-
+  const realmBlock = daoRealmBlocker(s, id);
   return (
     <div className={`card ${active ? 'active' : ''}`} data-focus={`dao:${id}`}>
       <div className="spread">
@@ -197,104 +184,167 @@ function DaoCard({ id }: { id: DaoId }) {
         </strong>
         {active && <span className="tag state-tag">Contemplating</span>}
         <span className="tag">
-          {d.level} / {MAX_DAO_LEVEL}
+          {s.daos[id].level} / {MAX_DAO_LEVEL}
         </span>
       </div>
-      <div className="row wrap" style={{ gap: 6 }}>
-        <span className={`${d.level > 0 ? '' : 'faint'} text-sm`}>{DAO_LEVEL_NAMES[d.level]}</span>
-        {d.epiphany && <span className="tag gold">✨ Epiphany</span>}
-        {bottleneck && <span className="tag violet"><Term k="bottleneck" /></span>}
-        {realmBlock && <span className="tag warning-text">Realm-locked</span>}
-        {d.confusionSec > 0 && <span className="tag danger-text">Confused, {duration(d.confusionSec)}</span>}
-        {fed === id && (
-          <span className="tag" title="Every lap you meditate feeds the Dao of your manual's element">
-            Fed as you meditate
-          </span>
-        )}
-      </div>
+      <DaoTags id={id} />
+      <DaoComprehension id={id} active={active} />
+      <div className="muted text-sm detail-2">{dao.description}</div>
+      {realmBlock && <div className="warning-text text-sm">{realmBlock}</div>}
+      <DaoPerLevel id={id} />
+      <DaoCardAbility id={id} />
+      <DaoIdeasFold id={id} />
+      <div className="faint text-xs detail-2">Passive insight: {dao.passiveSource}</div>
+      {isDaoAtBottleneck(s, id) && <DaoBreakthrough id={id} />}
+      <ContemplateButton id={id} active={active} />
+    </div>
+  );
+}
+
+/** The Dao's level name and its states: epiphany, bottleneck, realm-locked, confused, fed as you meditate. */
+function DaoTags({ id }: { id: DaoId }) {
+  const s = useGame().state;
+  const d = s.daos[id];
+  const fed = daoForElement(MANUALS[s.player.manual]?.element) === id;
+  return (
+    <div className="row wrap" style={{ gap: 6 }}>
+      <span className={`${d.level > 0 ? '' : 'faint'} text-sm`}>{DAO_LEVEL_NAMES[d.level]}</span>
+      {d.epiphany && <span className="tag gold">✨ Epiphany</span>}
+      {isDaoAtBottleneck(s, id) && (
+        <span className="tag violet">
+          <Term k="bottleneck" />
+        </span>
+      )}
+      {daoRealmBlocker(s, id) && <span className="tag warning-text">Realm-locked</span>}
+      {d.confusionSec > 0 && <span className="tag danger-text">Confused, {duration(d.confusionSec)}</span>}
+      {fed && (
+        <span className="tag" title="Every lap you meditate feeds the Dao of your manual's element">
+          Fed as you meditate
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** How far into the level, when the bottleneck comes, and what is learned and waiting at it. */
+function DaoComprehension({ id, active }: { id: DaoId; active: boolean }) {
+  const game = useGame();
+  const s = game.state;
+  const d = s.daos[id];
+  const maxed = d.level >= MAX_DAO_LEVEL;
+  const eta = active ? timeToBottleneck(game, id) : null;
+  const banked = isDaoAtBottleneck(s, id) ? (d.banked ?? 0) : 0;
+  return (
+    <>
       <Bar
         kind="violet"
         value={maxed ? 1 : d.percent}
         max={maxed ? 1 : 100}
         label={maxed ? 'Complete' : `${d.percent.toFixed(1)}% comprehended`}
-        ariaLabel={`${dao.name} comprehension`}
+        ariaLabel={`${DAOS[id].name} comprehension`}
       />
       {eta !== null && eta > 1 && <div className="muted text-sm">Bottleneck in about {duration(eta)}, contemplating.</div>}
-      {bottleneck && (d.banked ?? 0) > 0 && (
+      {banked > 0 && (
         <div className="muted text-sm">
-          {d.banked >= 100 ? 'A whole level' : `${d.banked.toFixed(1)}%`} of the next level learned and waiting: it is paid in when you break through.
+          {banked >= 100 ? 'A whole level' : `${banked.toFixed(1)}%`} of the next level learned and waiting: it is paid in when you break through.
         </div>
       )}
-      <div className="muted text-sm detail-2">{dao.description}</div>
-      {realmBlock && <div className="warning-text text-sm">{realmBlock}</div>}
-      <div className="text-sm detail-2">
-        <span className="faint">Per level: </span>
-        {dao.perLevel.map((m) => describeModifier(m.key, m.value)).join(', ')}
-        {power > 0 && (
-          <span>
-            {' '}
-            (now {dao.perLevel.map((m) => describeModifier(m.key, Math.round(m.value * power * 100) / 100)).join(', ')})
-          </span>
-        )}
-        <div className="faint text-xs">
-          Every 10% comprehended pays a tenth of a level straight away, so the climb is never a flat wait.
-        </div>
-      </div>
-      <DaoCardAbility id={id} />
-      <DaoIdeasFold id={id} />
-      <div className="faint text-xs detail-2">Passive insight: {dao.passiveSource}</div>
+    </>
+  );
+}
 
-      {bottleneck && (
-        <div className="col" style={{ gap: 6, borderTop: '1px solid var(--border)', paddingTop: 8 }}>
-          <div className="spread">
-            <strong className="text-sm">
-              Break into level {preview.targetLevel}
-              {preview.barrier && '. Dao Barrier'}
-            </strong>
-            <strong>{pct(preview.chance)}</strong>
-          </div>
-          {!preview.guaranteed && (
-            <div className="kv detail-3">
-              {preview.parts.map((p) => (
-                <span key={p.label} style={{ display: 'contents' }}>
-                  <span className="text-xs">{p.label}</span>
-                  <span className={`${p.value < 0 ? 'danger-text' : ''} text-xs`}>
-                    {p.value >= 0 ? '+' : ''}
-                    {pct(p.value, 1)}
-                  </span>
-                </span>
-              ))}
-            </div>
-          )}
-          {available.length > 0 ? (
-            available.map((c) => (
-              <label key={c} className="row text-sm" style={{ cursor: 'pointer' }}>
-                <input type="checkbox" checked={chosen.includes(c)} onChange={() => setCatalysts(chosen.includes(c) ? chosen.filter((x) => x !== c) : [...chosen, c])} />
-                {ITEMS[c].icon} {ITEMS[c].name} (+{pct(ITEMS[c].daoCatalyst!.bonus)}) <span className="faint">×{s.bank[c]}</span>
-              </label>
-            ))
-          ) : (
-            <div className="faint text-xs detail-2">No catalysts in your storage ring.</div>
-          )}
-          {preview.reason && <div className="warning-text text-sm">{preview.reason}</div>}
-          <button
-            className="primary"
-            disabled={!preview.ready}
-            onClick={() => {
-              game.attemptDaoBreakthrough(id, chosen);
-              setCatalysts([]);
-            }}
-          >
-            {preview.guaranteed ? 'Break through (assured)' : 'Attempt comprehension'}
-          </button>
-          <div className="faint text-xs detail-2">Failure loses a quarter of this level’s insight and brings 10 minutes of Dao Confusion.</div>
-        </div>
+/** What a level of the Dao gives, and what yours gives now. */
+function DaoPerLevel({ id }: { id: DaoId }) {
+  const s = useGame().state;
+  const dao = DAOS[id];
+  const power = daoPower(s, id);
+  return (
+    <div className="text-sm detail-2">
+      <span className="faint">Per level: </span>
+      {dao.perLevel.map((m) => describeModifier(m.key, m.value)).join(', ')}
+      {power > 0 && (
+        <span>
+          {' '}
+          (now {dao.perLevel.map((m) => describeModifier(m.key, Math.round(m.value * power * 100) / 100)).join(', ')})
+        </span>
       )}
-
-      <button className={active ? 'danger' : ''} disabled={!active && !!closed} onClick={() => (active ? game.stopAction() : game.contemplate(id))}>
-        {active ? 'Stop contemplating' : bottleneck ? 'At bottleneck' : 'Contemplate'}
-      </button>
+      <div className="faint text-xs">Every 10% comprehended pays a tenth of a level straight away, so the climb is never a flat wait.</div>
     </div>
+  );
+}
+
+/** At the bottleneck: the chance into the next level, the catalysts to add, and the attempt. */
+function DaoBreakthrough({ id }: { id: DaoId }) {
+  const game = useGame();
+  const s = game.state;
+  const [catalysts, setCatalysts] = useState<string[]>([]);
+  const available = daoCatalysts(s, id);
+  const held = new Set(available);
+  const chosen = catalysts.filter((c) => held.has(c));
+  const picked = new Set(chosen);
+  const preview = daoBreakthroughPreview(game, id, chosen);
+  return (
+    <div className="col" style={{ gap: 6, borderTop: '1px solid var(--border)', paddingTop: 8 }}>
+      <div className="spread">
+        <strong className="text-sm">
+          Break into level {preview.targetLevel}
+          {preview.barrier && '. Dao Barrier'}
+        </strong>
+        <strong>{pct(preview.chance)}</strong>
+      </div>
+      {!preview.guaranteed && <ChanceParts parts={preview.parts} />}
+      {available.length > 0 ? (
+        available.map((c) => (
+          <label key={c} className="row text-sm" style={{ cursor: 'pointer' }}>
+            <input type="checkbox" checked={picked.has(c)} onChange={() => setCatalysts(picked.has(c) ? chosen.filter((x) => x !== c) : [...chosen, c])} />
+            {ITEMS[c].icon} {ITEMS[c].name} (+{pct(ITEMS[c].daoCatalyst?.bonus ?? 0)}) <span className="faint">×{s.bank[c]}</span>
+          </label>
+        ))
+      ) : (
+        <div className="faint text-xs detail-2">No catalysts in your storage ring.</div>
+      )}
+      {preview.reason && <div className="warning-text text-sm">{preview.reason}</div>}
+      <button
+        className="primary"
+        disabled={!preview.ready}
+        onClick={() => {
+          game.attemptDaoBreakthrough(id, chosen);
+          setCatalysts([]);
+        }}
+      >
+        {preview.guaranteed ? 'Break through (assured)' : 'Attempt comprehension'}
+      </button>
+      <div className="faint text-xs detail-2">Failure loses a quarter of this level’s insight and brings 10 minutes of Dao Confusion.</div>
+    </div>
+  );
+}
+
+/** Where a Dao breakthrough's chance comes from, part by part. */
+function ChanceParts({ parts }: { parts: { label: string; value: number }[] }) {
+  return (
+    <div className="kv detail-3">
+      {parts.map((p) => (
+        <span key={p.label} style={{ display: 'contents' }}>
+          <span className="text-xs">{p.label}</span>
+          <span className={`${p.value < 0 ? 'danger-text' : ''} text-xs`}>
+            {p.value >= 0 ? '+' : ''}
+            {pct(p.value, 1)}
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** Contemplate this Dao, or stop. */
+function ContemplateButton({ id, active }: { id: DaoId; active: boolean }) {
+  const game = useGame();
+  const s = game.state;
+  const closed = contemplateBlocker(s, id);
+  return (
+    <button className={active ? 'danger' : ''} disabled={!active && !!closed} onClick={() => (active ? game.stopAction() : game.contemplate(id))}>
+      {active ? 'Stop contemplating' : isDaoAtBottleneck(s, id) ? 'At bottleneck' : 'Contemplate'}
+    </button>
   );
 }
 
@@ -309,6 +359,8 @@ function DaoIdeasFold({ id }: { id: DaoId }) {
   const ideas = DAO_IDEAS[id];
   const have = understoodIdeas(s, id);
   const counted = activeIdeas(s, id);
+  const haveSet = new Set(have);
+  const countedSet = new Set(counted);
   if (!have.length && (s.daos[id]?.level ?? 0) < IDEA_LEVELS[0]) return null;
   const blocked = nextIdeaBlocker(s, id);
   const ready = !blocked;
@@ -322,8 +374,8 @@ function DaoIdeasFold({ id }: { id: DaoId }) {
       </summary>
       <ul className="plain-list col stack-1" style={{ marginTop: 6 }}>
         {ideas.map((idea, i) => {
-          const got = have.includes(i);
-          const counts = counted.includes(i);
+          const got = haveSet.has(i);
+          const counts = countedSet.has(i);
           return (
             <li key={idea.name} className="spread wrap text-sm">
               <span>

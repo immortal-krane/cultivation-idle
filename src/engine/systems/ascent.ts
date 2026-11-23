@@ -90,9 +90,8 @@ export function requirementText(req: BodyRequirement): string {
 export function requirementMet(state: GameState, req: BodyRequirement): boolean {
   // A Lightning, Ice or Wind root counts as its base element too, as it does for manuals and in a fight.
   if ('root' in req) {
-    return state.player.root.elements.some(
-      (e) => req.root.includes(e.element) || req.root.includes(VARIANT_BASE[e.element as keyof typeof VARIANT_BASE]),
-    );
+    const wanted = new Set<string>(req.root);
+    return state.player.root.elements.some((e) => wanted.has(e.element) || wanted.has(VARIANT_BASE[e.element as keyof typeof VARIANT_BASE]));
   }
   if ('roots' in req) return state.player.root.elements.length >= req.roots;
   if ('path' in req) return state.player.activePath === req.path;
@@ -101,7 +100,8 @@ export function requirementMet(state: GameState, req: BodyRequirement): boolean 
   if ('beasts' in req) return state.beasts.owned.length >= req.beasts;
   if ('mastered' in req) return masteredDaos(state) >= req.mastered;
   if ('lives' in req) return state.legacy.lives >= req.lives;
-  return req.was.some((id) => state.physique.ascent.history.includes(id) || bodyId(state) === id);
+  const been = new Set([...state.physique.ascent.history, bodyId(state)]);
+  return req.was.some((id) => been.has(id));
 }
 
 /** Whether this physique fits you: any one of its requirements, or none at all. Heaven's own are never chosen. */

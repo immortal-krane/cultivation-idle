@@ -551,11 +551,12 @@ export function burnLife(g: GameContext, id: string): boolean {
 // Here, not in systems/story.ts: that one reaches the page unlocks, which reach back to this file.
 export function lifeStory(state: GameState): LifeStory {
   const st = state.story;
+  const passed = new Set(st.passed);
   return {
     origin: st.origin,
     world: st.world,
     choices: { ...st.choices },
-    told: st.seen.filter((id) => STORY_BEAT_BY_ID[id] && STORY_BEAT_BY_ID[id].mark !== 'chronicle' && !st.passed.includes(id)).length,
+    told: st.seen.filter((id) => STORY_BEAT_BY_ID[id] && STORY_BEAT_BY_ID[id].mark !== 'chronicle' && !passed.has(id)).length,
     passed: st.passed.length,
   };
 }

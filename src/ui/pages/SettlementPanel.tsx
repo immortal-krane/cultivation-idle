@@ -7,7 +7,7 @@ import { activeMeal, mealDuration, mealOutcome } from '../../engine/systems/inve
 import { isJunk, isLocked, junkForSale, menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
 import { courtesyHere } from '../../engine/systems/recognition';
 import { AmountSlider, ModifierList } from '../components';
-import { stillNeeded } from '../AmountPicker';
+import { stillNeeded } from '../stillNeeded';
 import { useReturnTrip } from '../returnTrip';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';

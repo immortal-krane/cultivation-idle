@@ -284,9 +284,10 @@ export function needsAnchor(state: GameState): boolean {
 }
 
 export function chooseAnchor(g: GameContext, id: string): boolean {
-  if (!needsAnchor(g.state) || !SOUL_ANCHORS.some((a) => a.id === id)) return false;
+  const anchor = SOUL_ANCHORS.find((a) => a.id === id);
+  if (!needsAnchor(g.state) || !anchor) return false;
   g.state.soul.anchor = id;
-  g.log(`👁️ You place a memory in the Sea of Consciousness: ${SOUL_ANCHORS.find((a) => a.id === id)!.name.toLowerCase()}. The water holds it.`, 'realm');
+  g.log(`👁️ You place a memory in the Sea of Consciousness: ${anchor.name.toLowerCase()}. The water holds it.`, 'realm');
   advanceFront(g);
   g.invalidate();
   return true;

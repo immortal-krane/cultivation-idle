@@ -1,9 +1,3 @@
-import type { GameState } from '../engine/state';
-import { goalHave } from '../engine/systems/presets';
-import { itemCount } from '../engine/systems/inventory';
-import { ITEMS } from '../data/items';
-import { useReturnTrip, type ReturnTrip } from './returnTrip';
-
 // One way to say how many (the roadmap's stage 52): the number itself, and only the presets that
 // mean something here: the most you can, what a tracked goal or the plan you left still needs, what
 // fits before a cap. Each preset names its number, so nothing is spent on a guess.
@@ -45,24 +39,3 @@ export function AmountPicker({ label, value, max, onChange, presets }: { label: 
   );
 }
 
-/**
- * How many more of an item you are after, and for what: a tracked goal, or the plan you left to fetch
- * it (ui/returnTrip.ts). Null when neither wants any.
- */
-export function stillNeeded(state: GameState, itemId: string, trip: ReturnTrip | null): { n: number; why: string } | null {
-  const base = ITEMS[itemId]?.baseId ?? itemId;
-  if (trip && (ITEMS[trip.itemId]?.baseId ?? trip.itemId) === base) {
-    const n = trip.need - itemCount(state, trip.itemId);
-    if (n > 0) return { n, why: 'for your plan' };
-  }
-  const goal = state.goals.find((g) => g.itemId === base);
-  if (goal) {
-    const n = goal.qty - goalHave(state, base);
-    if (n > 0) return { n, why: 'for your goal' };
-  }
-  return null;
-}
-
-export function useStillNeeded(state: GameState, itemId: string): { n: number; why: string } | null {
-  return stillNeeded(state, itemId, useReturnTrip());
-}

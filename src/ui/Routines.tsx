@@ -1,3 +1,4 @@
+import { keyed } from './keys';
 import { useState } from 'react';
 import type { RoutineJob, QueueJob } from '../engine/state';
 import { jobName } from '../engine/systems/activityQueue';
@@ -8,7 +9,7 @@ import { useGame } from './useGame';
 const nameOf = (r: RoutineJob) => jobName({ ...r, made: 0, done: 0, spent: 0 } as unknown as QueueJob);
 
 /** A routine job in a few words: "Healing Pill ×20", "Gate Lion ×50", "until you hold 200". */
-export function routineJobText(r: RoutineJob): string {
+function routineJobText(r: RoutineJob): string {
   if (r.kind === 'craft') return `${nameOf(r)} ${r.until !== undefined ? `until you hold ${r.until.toLocaleString()}` : `×${r.qty.toLocaleString()}`}`;
   if (r.kind === 'fight') return `${nameOf(r)} ×${r.qty.toLocaleString()}`;
   return `${nameOf(r)} ${r.sec > 0 ? `${Math.round((r.sec / 3600) * 10) / 10} h` : 'until it stops'}`;
@@ -96,8 +97,8 @@ export function Routines() {
         </summary>
         <div className="col stack-1" style={{ marginTop: 6 }}>
           {s.routines.length === 0 && <span className="faint text-xs">Keep the queue you have set up under a name, and load it again in two presses another day.</span>}
-          {s.routines.map((r, i) => (
-            <div key={`${r.name}-${i}`} className="col" style={{ gap: 4 }}>
+          {keyed(s.routines, (r) => r.name).map(({ item: r, key, index: i }) => (
+            <div key={key} className="col" style={{ gap: 4 }}>
               <span className="spread wrap" style={{ gap: 6 }}>
                 <span className="text-sm">
                   <strong>{r.name}</strong>{' '}

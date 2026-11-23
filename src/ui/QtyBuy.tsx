@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { fmt } from './format';
-import { useStillNeeded } from './AmountPicker';
+import { useStillNeeded } from './stillNeeded';
 import { useGame } from './useGame';
 
 /**

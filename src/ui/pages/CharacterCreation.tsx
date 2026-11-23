@@ -93,9 +93,52 @@ const NAME_MAX = 24;
 export function CharacterCreation() {
   const game = useGame();
   const s = game.state;
+  const { fate, rerolls, testAgain, draft, set } = useBirthDraft();
+  const top = useRef<HTMLDivElement>(null);
+  const goTo = (step: Step) => {
+    set({ step });
+    // The new step starts at its top, its heading read first.
+    requestAnimationFrame(() => top.current?.scrollIntoView({ block: 'start' }));
+  };
+  const reborn = s.legacy.lives > 0;
+  const { name, gender, race, manual, path, step } = draft;
+  // A secret body counts only if this account has earned it.
+  const secret = draft.body && earnedSecretBodies(s).includes(draft.body) ? draft.body : null;
+  const born: Fate = secret ? { ...fate, physique: secret } : fate;
+  const missing = missingChoices(draft);
+  const begin = () => {
+    if (missing.length || !manual || !gender || !path) return;
+    game.createCharacter({ name, gender, root: fate.root, physique: born.physique, luck: fate.luck, manual, path, race });
+    clearBirthRoll(game.storageKey, s.legacy.lives);
+  };
+
+  return (
+    <div className="creation">
+      {/* The cultivator on the cliff, as on the title screen: the same road, one step further. */}
+      {headerArt('cultivation') && <img className="creation-art" src={headerArt('cultivation')} alt="" aria-hidden="true" />}
+      <div className="creation-inner" ref={top}>
+        <CreationHeader lives={s.legacy.lives} step={step} goTo={goTo} />
+        {step === 'identity' && (
+          <IdentityStep name={name} gender={gender} race={race} element={manual ? MANUALS[manual].element : null} onChange={set} />
+        )}
+        {step === 'gift' && <GiftStep fate={fate} rerolls={rerolls} reborn={reborn} onTestAgain={testAgain} secret={secret} onSecret={(body) => set({ body })} />}
+        {step === 'path' && <PathStep fate={fate} manual={manual} path={path} onChange={set} />}
+        {step === 'review' && <ReviewStep fate={born} draft={draft} missing={missing} goTo={goTo} />}
+        <CreationNav step={step} missing={missing} goTo={goTo} begin={begin} />
+      </div>
+      <CreationGuide reborn={reborn} />
+    </div>
+  );
+}
+
+/**
+ * Heaven's roll and the choices so far. The first roll is kept on the device, so reloading the page
+ * does not roll again; the rest of the draft is kept beside it.
+ */
+function useBirthDraft() {
+  const game = useGame();
+  const s = game.state;
   const lives = s.legacy.lives;
-  // The first roll is kept on the device, so reloading the page does not roll again; the rest of
-  // the draft is kept beside it.
   const [start] = useState(() => {
     const saved = loadBirthRoll(game.storageKey, lives, isFate);
     if (saved) return saved;
@@ -112,84 +155,75 @@ export function CharacterCreation() {
   useEffect(() => {
     saveBirthRoll(game.storageKey, lives, { fate, seed: rng.seed, used, draft });
   }, [game.storageKey, lives, fate, rng, used, draft]);
-  const top = useRef<HTMLDivElement>(null);
-  const goTo = (step: Step) => {
-    set({ step });
-    // The new step starts at its top, its heading read first.
-    requestAnimationFrame(() => top.current?.scrollIntoView({ block: 'start' }));
-  };
-
   const testAgain = () => {
     setFate(roll(rng, birthPerks(game.state)));
     setUsed(used + 1);
     // The manuals that suit a root change with it, so the one picked for the old root is let go.
     set({ manual: null });
   };
-  const rerolls = ROOT_REROLLS + birthPerks(s).rerolls - used;
-  const reborn = s.legacy.lives > 0;
-  const { name, gender, race, manual, path, step } = draft;
-  // A secret body counts only if this account has earned it.
-  const secret = draft.body && earnedSecretBodies(s).includes(draft.body) ? draft.body : null;
-  const born: Fate = secret ? { ...fate, physique: secret } : fate;
-  const missing = [!name.trim() && 'a name', !gender && 'who you are', !manual && 'a manual', !path && 'a martial path'].filter(Boolean) as string[];
-  const at = STEPS.findIndex((x) => x.id === step);
-  const begin = () => {
-    if (missing.length || !manual || !gender || !path) return;
-    game.createCharacter({ name, gender, root: fate.root, physique: born.physique, luck: fate.luck, manual, path, race });
-    clearBirthRoll(game.storageKey, lives);
-  };
+  return { fate, rerolls: ROOT_REROLLS + birthPerks(s).rerolls - used, testAgain, draft, set };
+}
 
+/** What still has to be chosen before the life can begin. */
+function missingChoices(d: Draft): string[] {
+  const out: string[] = [];
+  if (!d.name.trim()) out.push('a name');
+  if (!d.gender) out.push('who you are');
+  if (!d.manual) out.push('a manual');
+  if (!d.path) out.push('a martial path');
+  return out;
+}
+
+/** The seal, the title, the wanderer's words and the four steps. */
+function CreationHeader({ lives, step, goTo }: { lives: number; step: Step; goTo: (s: Step) => void }) {
   return (
-    <div className="creation">
-      {/* The cultivator on the cliff, as on the title screen: the same road, one step further. */}
-      {headerArt('cultivation') && <img className="creation-art" src={headerArt('cultivation')} alt="" aria-hidden="true" />}
-      <div className="creation-inner" ref={top}>
-        <div style={{ display: 'grid', placeItems: 'center' }}>
-          <BrandRoundel size={84} label="Ascendant Dao" />
-        </div>
-        <h1 className="creation-title">Ascendant Dao</h1>
-        <p className="muted creation-lede">
-          {reborn
-            ? `Life ${s.legacy.lives + 1}. The old wanderer squints at you. “You again? Your soul has walked this road ${s.legacy.lives === 1 ? 'once' : `${s.legacy.lives} times`} before…”`
-            : 'An old wanderer presses a cold hand to your brow. “Let us see what the heavens gave you…”'}
-        </p>
-
-        <nav className="creation-steps" aria-label="Steps" data-tour="steps">
-          {STEPS.map((x, i) => (
-            <button key={x.id} type="button" className={step === x.id ? 'active' : ''} aria-current={step === x.id ? 'step' : undefined} onClick={() => goTo(x.id)}>
-              <span className="creation-step-num" aria-hidden="true">
-                {i + 1}
-              </span>{' '}
-              {x.label}
-            </button>
-          ))}
-        </nav>
-
-        {step === 'identity' && (
-          <IdentityStep name={name} gender={gender} race={race} element={manual ? MANUALS[manual].element : null} onChange={set} />
-        )}
-        {step === 'gift' && <GiftStep fate={fate} rerolls={rerolls} reborn={reborn} onTestAgain={testAgain} secret={secret} onSecret={(body) => set({ body })} />}
-        {step === 'path' && <PathStep fate={fate} manual={manual} path={path} onChange={set} />}
-        {step === 'review' && <ReviewStep fate={born} draft={draft} missing={missing} goTo={goTo} />}
-
-        <div className="spread wrap creation-nav">
-          <button type="button" disabled={at === 0} onClick={() => goTo(STEPS[at - 1].id)}>
-            ← Back
-          </button>
-          {step === 'review' ? (
-            <button className="primary" disabled={missing.length > 0} title={missing.length ? `Still to choose: ${missing.join(', ')}` : undefined} onClick={begin}>
-              Begin cultivating
-            </button>
-          ) : (
-            <button className="primary" onClick={() => goTo(STEPS[at + 1].id)}>
-              Next: {STEPS[at + 1].label} →
-            </button>
-          )}
-        </div>
-        {step === 'review' && missing.length > 0 && <span className="warning-text text-sm creation-missing">Still to choose: {missing.join(', ')}.</span>}
+    <>
+      <div style={{ display: 'grid', placeItems: 'center' }}>
+        <BrandRoundel size={84} label="Ascendant Dao" />
       </div>
-      <CreationGuide reborn={reborn} />
-    </div>
+      <h1 className="creation-title">Ascendant Dao</h1>
+      <p className="muted creation-lede">
+        {lives > 0
+          ? `Life ${lives + 1}. The old wanderer squints at you. “You again? Your soul has walked this road ${lives === 1 ? 'once' : `${lives} times`} before…”`
+          : 'An old wanderer presses a cold hand to your brow. “Let us see what the heavens gave you…”'}
+      </p>
+
+      <nav className="creation-steps" aria-label="Steps" data-tour="steps">
+        {STEPS.map((x, i) => (
+          <button key={x.id} type="button" className={step === x.id ? 'active' : ''} aria-current={step === x.id ? 'step' : undefined} onClick={() => goTo(x.id)}>
+            <span className="creation-step-num" aria-hidden="true">
+              {i + 1}
+            </span>{' '}
+            {x.label}
+          </button>
+        ))}
+      </nav>
+    </>
+  );
+}
+
+/** Back, and Next or Begin, with what is still missing on the last step. */
+function CreationNav({ step, missing, goTo, begin }: { step: Step; missing: string[]; goTo: (s: Step) => void; begin: () => void }) {
+  const at = STEPS.findIndex((x) => x.id === step);
+  const last = step === 'review';
+  return (
+    <>
+      <div className="spread wrap creation-nav">
+        <button type="button" disabled={at === 0} onClick={() => goTo(STEPS[at - 1].id)}>
+          ← Back
+        </button>
+        {last ? (
+          <button className="primary" disabled={missing.length > 0} title={missing.length ? `Still to choose: ${missing.join(', ')}` : undefined} onClick={begin}>
+            Begin cultivating
+          </button>
+        ) : (
+          <button className="primary" onClick={() => goTo(STEPS[at + 1].id)}>
+            Next: {STEPS[at + 1].label} →
+          </button>
+        )}
+      </div>
+      {last && missing.length > 0 && <span className="warning-text text-sm creation-missing">Still to choose: {missing.join(', ')}.</span>}
+    </>
   );
 }
 

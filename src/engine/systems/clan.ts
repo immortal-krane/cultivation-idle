@@ -136,16 +136,18 @@ function childElements(ctx: GameContext, grade: RootGrade, partnerElement: BaseE
   // parents' if they carry one, else whichever.
   if (grade === 'variant') {
     const can = Object.values(VARIANT_BASE) as BaseElement[];
-    const theirs = parents.filter((e) => can.includes(e));
+    const variantBases = new Set(can);
+    const theirs = parents.filter((e) => variantBases.has(e));
     const from = theirs.length ? theirs : can;
     return [from[randInt(s.rng, 0, from.length - 1)]];
   }
   const pool = [...new Set([...parents, ...ALL_ELEMENTS])] as BaseElement[];
   const out: BaseElement[] = [];
   const want = ELEMENTS_BY_GRADE[grade];
-  for (const e of pool) {
+  const theirs = new Set(parents);
+  for (const [i, e] of pool.entries()) {
     if (out.length >= want) break;
-    if (parents.includes(e) || out.length + (pool.length - pool.indexOf(e)) <= want || chance(s.rng, 0.5)) out.push(e);
+    if (theirs.has(e) || out.length + (pool.length - i) <= want || chance(s.rng, 0.5)) out.push(e);
   }
   return out;
 }
@@ -428,7 +430,8 @@ export function caravanTerms(state: GameState, townId: string, escort: boolean):
 }
 
 export function caravanStake(state: GameState, size: CaravanSize): number {
-  return Math.round(wagerFor(state.player.realm) * CARAVAN_SIZES.find((x) => x.id === size)!.wagers);
+  const def = CARAVAN_SIZES.find((x) => x.id === size) ?? CARAVAN_SIZES[0];
+  return Math.round(wagerFor(state.player.realm) * def.wagers);
 }
 
 export function caravanBlocker(state: GameState, townId: string, size: CaravanSize, escortUid: number | null): string | null {

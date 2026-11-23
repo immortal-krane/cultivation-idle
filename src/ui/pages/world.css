@@ -787,8 +787,8 @@
 .on-paper .stall-row + .stall-row { border-top-color: rgba(90, 70, 40, 0.25); }
 
 /* The thirteen ranks of the body (PhysiquePage): a row of small steps, the one you stand on in gold. */
-.rank-ladder { display: flex; flex-wrap: wrap; gap: 4px; }
-.rank-ladder span {
+.rank-ladder { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.rank-ladder li {
   min-width: 28px;
   padding: 2px 6px;
   text-align: center;
@@ -797,8 +797,8 @@
   border-radius: 6px;
   color: var(--text-faint);
 }
-.rank-ladder span.passed { color: var(--gold); border-color: var(--gold); }
-.rank-ladder span.current { color: var(--gold); border-color: var(--gold); font-weight: 700; box-shadow: inset 0 0 0 1px var(--gold); }
+.rank-ladder li.passed { color: var(--gold); border-color: var(--gold); }
+.rank-ladder li.current { color: var(--gold); border-color: var(--gold); font-weight: 700; box-shadow: inset 0 0 0 1px var(--gold); }
 
 /* The Body Road's painted band (art/body-road/header), cropped to a strip across the top. */
 .road-band { width: 100%; height: 120px; object-fit: cover; border-radius: 2px; border: 1px solid var(--border); }

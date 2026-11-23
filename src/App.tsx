@@ -55,7 +55,7 @@ import { RaidWarning } from './ui/RaidWarning';
 import { SaveWarning } from './ui/SaveWarning';
 import { ReturnBar } from './ui/ReturnBar';
 import { ShortcutHints } from './ui/ShortcutHints';
-import { pressChoice } from './ui/choiceKeys';
+import { pressChoice } from './ui/pressChoice';
 import { useAheadWarnings } from './ui/useAheadWarnings';
 import { openQueueDrawer } from './ui/queueDrawer';
 import { useNotifyEvents } from './ui/useNotifyEvents';

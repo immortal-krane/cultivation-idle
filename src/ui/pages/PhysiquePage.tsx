@@ -220,20 +220,9 @@ function TemperOutlook({ id }: { id: string }) {
  * to choose among those that fit you, tempering, and the trial.
  */
 function OwnBodyPanel() {
-  const game = useGame();
-  const s = game.state;
+  const s = useGame().state;
   const body = currentBody(s);
   const rank = rankDef(body.rank);
-  const next = body.rank < TOP_RANK ? rankDef(body.rank + 1) : null;
-  const target = ascentTarget(s);
-  const choices = nextRankChoices(s);
-  const focused = s.physique.focus === CORE_BODY;
-  const tempering = focused && s.action?.type === 'temper';
-  const check = canTemper(game, CORE_BODY);
-  const preview = ascentPreview(game);
-  const goal = progressTarget(s, CORE_BODY);
-  const progress = s.physique.ascent.progress;
-
   return (
     <section className="panel col own-body" aria-labelledby="own-body">
       <div className="spread wrap">
@@ -245,136 +234,174 @@ function OwnBodyPanel() {
           </span>
         </span>
       </div>
-      <div className="rank-ladder" role="list" aria-label="The ranks of the body">
-        {PHYSIQUE_RANKS.map((r) => (
-          <span
-            key={r.rank}
-            role="listitem"
-            className={r.rank === body.rank ? 'current' : r.rank < body.rank ? 'passed' : ''}
-            title={`${r.rank} · ${r.name}${r.rank > 1 ? `, from ${realmTitle(r.realmReq)}` : ''}`}
-            aria-label={`Rank ${r.rank}, ${r.name}${r.rank === body.rank ? ', yours' : r.rank < body.rank ? ', passed' : ''}`}
-          >
-            {r.rank}
-          </span>
-        ))}
-      </div>
-
-      <div className="card">
-        <strong>
-          {body.icon} {body.name}
-        </strong>
-        <div className="muted text-sm">{body.description}</div>
-        {body.price && (
-          <div className="warning-text text-sm">
-            <strong>The price:</strong> {body.price} It goes with this body when you climb past the Heaven rank.
-          </div>
-        )}
-        {isFallen(s) && SECRET_BODY_BY_ID[body.id]?.fallen && (
-          <div className="warning-text text-sm">
-            <strong>Fallen:</strong> {SECRET_BODY_BY_ID[body.id].fallen!.description}
-          </div>
-        )}
-        {isHeavenJealous(body) && <HeavenJealous />}
-        {body.modifiers.length ? <ModifierList modifiers={body.modifiers} /> : <div className="faint text-xs">No bonus at all: a body as heaven makes most of them.</div>}
-        <div className="faint text-xs detail-2">{rank.trait}</div>
-        {bornGenius(s) && (
-          <div className="faint text-xs">Born or awakened of heaven: counts as genius talent, ×{INNATE_TALENT_MULT} when breaching Heavenly Gates.</div>
-        )}
-      </div>
-
+      <RankLadder current={body.rank} />
+      <CurrentBodyCard />
       <Awakening />
       {s.player.sleepingBody && <div className="muted text-xs">Something sleeps in your blood. It may wake at death’s door, in a tribulation or at a great breakthrough.</div>}
-
-      {next ? (
-        <div className="col stack-2">
-          <div className="section-title">
-            Rise to {next.name}{' '}
-            <span className="faint text-xs">
-              trial at {realmTitle(next.realmReq)} · {pct(preview.chance)}
-            </span>
-          </div>
-          <div className="faint text-xs detail-2">{next.trait}</div>
-          {catchingUp(s) && (
-            <div className="muted text-xs">
-              Your realm is already past this rank, so your body only catches up: a quarter of the tempering, no materials, and a trial that cannot fail.
-            </div>
-          )}
-          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(240px, 100%), 1fr))' }}>
-            {choices.map((d) => {
-              const open = fitsYou(s, d);
-              const chosen = target?.id === d.id;
-              return (
-                <div key={d.id} className={`card ${chosen ? 'active' : ''} ${open ? '' : 'locked'}`}>
-                  <div className="spread wrap">
-                    <strong>
-                      {d.icon} {d.name}
-                    </strong>
-                    {chosen && <span className="muted text-xs">Chosen</span>}
-                  </div>
-                  <div className="muted text-xs">{d.description}</div>
-                  {isHeavenJealous(d) && <HeavenJealous />}
-                  <ModifierList modifiers={d.modifiers} />
-                  {open ? (
-                    !chosen && (
-                      <button className="small" onClick={() => game.chooseAscent(d.id)}>
-                        Rise into this
-                      </button>
-                    )
-                  ) : (
-                    <span className="faint text-xs">Needs {d.requires.map(requirementText).join(', or ')}.</span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          {target && (
-            <>
-              <Bar kind="violet" tall value={progress} max={goal} label={`Tempering toward the ${target.name}: ${progress.toFixed(1)} / ${goal}`} />
-              {tempering && s.action?.type === 'temper' && <Bar value={s.action.progressSec} max={TEMPER_SESSION_SEC} />}
-              <TemperOutlook id={CORE_BODY} />
-              <div className="row wrap">
-                {progress < goal && (
-                  <button className={tempering ? 'danger' : 'primary'} disabled={!tempering && !check.ok} onClick={() => (tempering ? game.stopAction() : game.temper(CORE_BODY))}>
-                    {tempering ? 'Stop tempering' : 'Temper your body'}
-                  </button>
-                )}
-                {!check.ok && !tempering && progress < goal && <span className="warning-text text-sm">{check.reason}</span>}
-              </div>
-              <div className="faint text-xs detail-2">
-                Your own body spends nothing to temper, only time and vitality: {TEMPER_HP_DRAIN_PCT}% a session, resting below {TEMPER_MIN_HP_PCT}%. The trial asks for its materials.
-              </div>
-              {progress >= goal && (
-                <div className="card" style={{ background: 'var(--bg-2)' }}>
-                  <div className="spread">
-                    <strong>
-                      Trial into the {next.name} rank: the {target.name}
-                    </strong>
-                    <strong>{pct(preview.chance)}</strong>
-                  </div>
-                  {preview.cost.length > 0 && (
-                    <div className="text-sm">
-                      <span className="faint">Spends, kept or not: </span>
-                      {preview.cost.map((c) => (
-                        <ItemQty key={c.itemId} itemId={c.itemId} qty={c.qty} have={c.have} />
-                      ))}
-                    </div>
-                  )}
-                  <div className="faint text-xs">Requires {realmTitle(preview.realmReq)}. Luck and Dao Heart shift the odds. Failure unravels half the tempering and leaves Tempering Backlash for 30 minutes.</div>
-                  {preview.reason && <div className="warning-text text-sm">{preview.reason}</div>}
-                  <button className="primary" disabled={!preview.ready} onClick={() => game.attemptAscent()}>
-                    Face the trial
-                  </button>
-                </div>
-              )}
-            </>
-          )}
-          {!target && <div className="faint text-xs">Choose one of the physiques that fits you to begin tempering toward it.</div>}
-        </div>
-      ) : (
-        <div className="gold">Your body has reached the last rank there is.</div>
-      )}
+      {body.rank < TOP_RANK ? <NextRank /> : <div className="gold">Your body has reached the last rank there is.</div>}
     </section>
+  );
+}
+
+/** The thirteen ranks, yours marked and those passed. */
+function RankLadder({ current }: { current: number }) {
+  return (
+    <ul className="rank-ladder" aria-label="The ranks of the body">
+      {PHYSIQUE_RANKS.map((r) => (
+        <li
+          key={r.rank}
+          className={r.rank === current ? 'current' : r.rank < current ? 'passed' : ''}
+          title={`${r.rank} · ${r.name}${r.rank > 1 ? `, from ${realmTitle(r.realmReq)}` : ''}`}
+          aria-label={`Rank ${r.rank}, ${r.name}${r.rank === current ? ', yours' : r.rank < current ? ', passed' : ''}`}
+        >
+          {r.rank}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The body you have now: its gift, its price or fall, and what it counts as. */
+function CurrentBodyCard() {
+  const s = useGame().state;
+  const body = currentBody(s);
+  const fallen = isFallen(s) ? SECRET_BODY_BY_ID[body.id]?.fallen : undefined;
+  return (
+    <div className="card">
+      <strong>
+        {body.icon} {body.name}
+      </strong>
+      <div className="muted text-sm">{body.description}</div>
+      {body.price && (
+        <div className="warning-text text-sm">
+          <strong>The price:</strong> {body.price} It goes with this body when you climb past the Heaven rank.
+        </div>
+      )}
+      {fallen && (
+        <div className="warning-text text-sm">
+          <strong>Fallen:</strong> {fallen.description}
+        </div>
+      )}
+      {isHeavenJealous(body) && <HeavenJealous />}
+      {body.modifiers.length ? <ModifierList modifiers={body.modifiers} /> : <div className="faint text-xs">No bonus at all: a body as heaven makes most of them.</div>}
+      <div className="faint text-xs detail-2">{rankDef(body.rank).trait}</div>
+      {bornGenius(s) && <div className="faint text-xs">Born or awakened of heaven: counts as genius talent, ×{INNATE_TALENT_MULT} when breaching Heavenly Gates.</div>}
+    </div>
+  );
+}
+
+/** The next rank: the physiques to rise into, the tempering toward the one chosen, and its trial. */
+function NextRank() {
+  const game = useGame();
+  const s = game.state;
+  const next = rankDef(currentBody(s).rank + 1);
+  const target = ascentTarget(s);
+  const preview = ascentPreview(game);
+  return (
+    <div className="col stack-2">
+      <div className="section-title">
+        Rise to {next.name}{' '}
+        <span className="faint text-xs">
+          trial at {realmTitle(next.realmReq)} · {pct(preview.chance)}
+        </span>
+      </div>
+      <div className="faint text-xs detail-2">{next.trait}</div>
+      {catchingUp(s) && (
+        <div className="muted text-xs">
+          Your realm is already past this rank, so your body only catches up: a quarter of the tempering, no materials, and a trial that cannot fail.
+        </div>
+      )}
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(240px, 100%), 1fr))' }}>
+        {nextRankChoices(s).map((d) => (
+          <RankChoice key={d.id} d={d} chosen={target?.id === d.id} />
+        ))}
+      </div>
+      {target ? <AscentTempering targetName={target.name} rankName={next.name} /> : <div className="faint text-xs">Choose one of the physiques that fits you to begin tempering toward it.</div>}
+    </div>
+  );
+}
+
+/** One physique of the next rank: what it gives, and rising into it, or what it needs. */
+function RankChoice({ d, chosen }: { d: ReturnType<typeof nextRankChoices>[number]; chosen: boolean }) {
+  const game = useGame();
+  const open = fitsYou(game.state, d);
+  return (
+    <div className={`card ${chosen ? 'active' : ''} ${open ? '' : 'locked'}`}>
+      <div className="spread wrap">
+        <strong>
+          {d.icon} {d.name}
+        </strong>
+        {chosen && <span className="muted text-xs">Chosen</span>}
+      </div>
+      <div className="muted text-xs">{d.description}</div>
+      {isHeavenJealous(d) && <HeavenJealous />}
+      <ModifierList modifiers={d.modifiers} />
+      {!open && <span className="faint text-xs">Needs {d.requires.map(requirementText).join(', or ')}.</span>}
+      {open && !chosen && (
+        <button className="small" onClick={() => game.chooseAscent(d.id)}>
+          Rise into this
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Tempering your own body toward the physique chosen, and the trial once it is ready. */
+function AscentTempering({ targetName, rankName }: { targetName: string; rankName: string }) {
+  const game = useGame();
+  const s = game.state;
+  const tempering = s.physique.focus === CORE_BODY && s.action?.type === 'temper';
+  const check = canTemper(game, CORE_BODY);
+  const goal = progressTarget(s, CORE_BODY);
+  const progress = s.physique.ascent.progress;
+  const ready = progress >= goal;
+  return (
+    <>
+      <Bar kind="violet" tall value={progress} max={goal} label={`Tempering toward the ${targetName}: ${progress.toFixed(1)} / ${goal}`} />
+      {tempering && s.action?.type === 'temper' && <Bar value={s.action.progressSec} max={TEMPER_SESSION_SEC} />}
+      <TemperOutlook id={CORE_BODY} />
+      {!ready && (
+        <div className="row wrap">
+          <button className={tempering ? 'danger' : 'primary'} disabled={!tempering && !check.ok} onClick={() => (tempering ? game.stopAction() : game.temper(CORE_BODY))}>
+            {tempering ? 'Stop tempering' : 'Temper your body'}
+          </button>
+          {!check.ok && !tempering && <span className="warning-text text-sm">{check.reason}</span>}
+        </div>
+      )}
+      <div className="faint text-xs detail-2">
+        Your own body spends nothing to temper, only time and vitality: {TEMPER_HP_DRAIN_PCT}% a session, resting below {TEMPER_MIN_HP_PCT}%. The trial asks for its materials.
+      </div>
+      {ready && <AscentTrial targetName={targetName} rankName={rankName} />}
+    </>
+  );
+}
+
+/** The trial into the next rank: its chance, what it spends, and the button. */
+function AscentTrial({ targetName, rankName }: { targetName: string; rankName: string }) {
+  const game = useGame();
+  const preview = ascentPreview(game);
+  return (
+    <div className="card" style={{ background: 'var(--bg-2)' }}>
+      <div className="spread">
+        <strong>
+          Trial into the {rankName} rank: the {targetName}
+        </strong>
+        <strong>{pct(preview.chance)}</strong>
+      </div>
+      {preview.cost.length > 0 && (
+        <div className="text-sm">
+          <span className="faint">Spends, kept or not: </span>
+          {preview.cost.map((c) => (
+            <ItemQty key={c.itemId} itemId={c.itemId} qty={c.qty} have={c.have} />
+          ))}
+        </div>
+      )}
+      <div className="faint text-xs">Requires {realmTitle(preview.realmReq)}. Luck and Dao Heart shift the odds. Failure unravels half the tempering and leaves Tempering Backlash for 30 minutes.</div>
+      {preview.reason && <div className="warning-text text-sm">{preview.reason}</div>}
+      <button className="primary" disabled={!preview.ready} onClick={() => game.attemptAscent()}>
+        Face the trial
+      </button>
+    </div>
   );
 }
 
@@ -470,18 +497,13 @@ function NextBodyChoice() {
 function BodyCard({ id }: { id: string }) {
   const game = useGame();
   const s = game.state;
-  const b = bodyOf(s, id)!;
+  const b = bodyOf(s, id);
   const def = ACQUIRED_BY_ID[id];
+  if (!b || !def) return null;
   const aff = affinity(s, def);
-  const focused = s.physique.focus === id;
-  const tempering = focused && s.action?.type === 'temper';
-  const target = progressTarget(s, id);
-  const check = canTemper(game, id);
-  const trial = trialPreview(game, id);
   const done = b.stage >= PHYSIQUE_TOP;
-
   return (
-    <div className={`card body-card ${focused ? 'active' : ''}`}>
+    <div className={`card body-card ${s.physique.focus === id ? 'active' : ''}`}>
       <div className="spread wrap">
         <strong>
           {def.icon} {def.name}
@@ -510,61 +532,7 @@ function BodyCard({ id }: { id: string }) {
         </>
       )}
 
-      {!done && (
-        <>
-          <Bar kind="violet" tall value={b.progress} max={target} label={`Tempering ${b.progress.toFixed(1)} / ${target}`} />
-          {tempering && s.action?.type === 'temper' && <Bar value={s.action.progressSec} max={TEMPER_SESSION_SEC} />}
-          <div className="text-sm">
-            <span className="faint">Each {TEMPER_SESSION_SEC}s session: </span>
-            {sessionCost(s, id).map((m) => (
-              <ItemQty key={m.itemId} itemId={m.itemId} qty={m.qty} have={haveForCost(s, m.itemId)} />
-            ))}
-          </div>
-          <TemperOutlook id={id} />
-          <div className="faint text-xs detail-2">
-            +{progressPerSession(game).toFixed(2)} progress per session (realm and Body path level) · drains {TEMPER_HP_DRAIN_PCT}% vitality · rests below {TEMPER_MIN_HP_PCT}% and goes on
-          </div>
-          <div className="row wrap">
-            <button className={tempering ? 'danger' : b.progress >= target ? '' : 'primary'} disabled={!tempering && !check.ok} onClick={() => (tempering ? game.stopAction() : game.temper(id))}>
-              {tempering ? 'Stop tempering' : 'Temper this body'}
-            </button>
-            {!check.ok && !tempering && <span className="warning-text text-sm">{check.reason}</span>}
-          </div>
-
-          {b.progress >= target && (
-            <div className="card" style={{ background: 'var(--bg-2)' }}>
-              <div className="spread">
-                <strong>Tempering Trial → {PHYSIQUE_STAGE_NAMES[b.stage + 1]}</strong>
-                <strong>{pct(trial.chance)}</strong>
-              </div>
-              {trial.cost.length > 0 && (
-                <div className="text-sm">
-                  <span className="faint">Spends, kept or not: </span>
-                  {trial.cost.map((c) => (
-                    <ItemQty key={c.itemId} itemId={c.itemId} qty={c.qty} have={c.have} />
-                  ))}
-                </div>
-              )}
-              <div className="faint text-xs">
-                Requires {realmTitle(trial.realmReq)}. Luck and Dao Heart shift the odds. About {expectedTries(trial.chance, b.stage).toFixed(1)} tries
-                {b.stage >= 3 ? ', each failure steadying the next (+5%, up to +20%)' : ''}.
-                {(b.fails ?? 0) > 0 ? ` ${b.fails} failed so far at this grade: +${Math.round(Math.min(0.2, (b.fails ?? 0) * 0.05) * 100)}% now.` : ''}
-              </div>
-              <div className="faint text-xs">
-                If it holds: {PHYSIQUE_STAGE_NAMES[b.stage + 1]}, {Math.round(STAGE_BONUS_FRACTION[b.stage + 1] * aff * 100)}% of the body&rsquo;s full bonuses
-                (from {Math.round(STAGE_BONUS_FRACTION[b.stage] * aff * 100)}%).
-              </div>
-              {trial.reason && <div className="warning-text text-sm">{trial.reason}</div>}
-              <button className="primary" disabled={!trial.ready} onClick={() => game.attemptTrial(id)}>
-                Face the trial
-              </button>
-              <div className="faint text-xs">
-                Failure unravels {b.stage >= 3 ? 'a quarter' : 'half'} of your progress and inflicts Tempering Backlash for 30 minutes.
-              </div>
-            </div>
-          )}
-        </>
-      )}
+      {!done && <BodyTempering id={id} />}
       {done && <div className="gold">{PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]}. This body has been wholly reforged.</div>}
       {done && <BeyondGradeSix id={id} />}
       <ConfirmButton
@@ -575,6 +543,83 @@ function BodyCard({ id }: { id: string }) {
       >
         Abandon
       </ConfirmButton>
+    </div>
+  );
+}
+
+/** Tempering a forged body toward its next grade: the bar, the session's cost, the button, and the trial. */
+function BodyTempering({ id }: { id: string }) {
+  const game = useGame();
+  const s = game.state;
+  const b = bodyOf(s, id);
+  if (!b) return null;
+  const tempering = s.physique.focus === id && s.action?.type === 'temper';
+  const target = progressTarget(s, id);
+  const check = canTemper(game, id);
+  const ready = b.progress >= target;
+  return (
+    <>
+      <Bar kind="violet" tall value={b.progress} max={target} label={`Tempering ${b.progress.toFixed(1)} / ${target}`} />
+      {tempering && s.action?.type === 'temper' && <Bar value={s.action.progressSec} max={TEMPER_SESSION_SEC} />}
+      <div className="text-sm">
+        <span className="faint">Each {TEMPER_SESSION_SEC}s session: </span>
+        {sessionCost(s, id).map((m) => (
+          <ItemQty key={m.itemId} itemId={m.itemId} qty={m.qty} have={haveForCost(s, m.itemId)} />
+        ))}
+      </div>
+      <TemperOutlook id={id} />
+      <div className="faint text-xs detail-2">
+        +{progressPerSession(game).toFixed(2)} progress per session (realm and Body path level) · drains {TEMPER_HP_DRAIN_PCT}% vitality · rests below {TEMPER_MIN_HP_PCT}% and goes on
+      </div>
+      <div className="row wrap">
+        <button className={tempering ? 'danger' : ready ? '' : 'primary'} disabled={!tempering && !check.ok} onClick={() => (tempering ? game.stopAction() : game.temper(id))}>
+          {tempering ? 'Stop tempering' : 'Temper this body'}
+        </button>
+        {!check.ok && !tempering && <span className="warning-text text-sm">{check.reason}</span>}
+      </div>
+      {ready && <BodyTrial id={id} />}
+    </>
+  );
+}
+
+/** A forged body's trial into its next grade: the chance, what it spends, what it gives, and the button. */
+function BodyTrial({ id }: { id: string }) {
+  const game = useGame();
+  const s = game.state;
+  const b = bodyOf(s, id);
+  const def = ACQUIRED_BY_ID[id];
+  if (!b || !def) return null;
+  const aff = affinity(s, def);
+  const trial = trialPreview(game, id);
+  const fails = b.fails ?? 0;
+  return (
+    <div className="card" style={{ background: 'var(--bg-2)' }}>
+      <div className="spread">
+        <strong>Tempering Trial → {PHYSIQUE_STAGE_NAMES[b.stage + 1]}</strong>
+        <strong>{pct(trial.chance)}</strong>
+      </div>
+      {trial.cost.length > 0 && (
+        <div className="text-sm">
+          <span className="faint">Spends, kept or not: </span>
+          {trial.cost.map((c) => (
+            <ItemQty key={c.itemId} itemId={c.itemId} qty={c.qty} have={c.have} />
+          ))}
+        </div>
+      )}
+      <div className="faint text-xs">
+        Requires {realmTitle(trial.realmReq)}. Luck and Dao Heart shift the odds. About {expectedTries(trial.chance, b.stage).toFixed(1)} tries
+        {b.stage >= 3 ? ', each failure steadying the next (+5%, up to +20%)' : ''}.
+        {fails > 0 ? ` ${fails} failed so far at this grade: +${Math.round(Math.min(0.2, fails * 0.05) * 100)}% now.` : ''}
+      </div>
+      <div className="faint text-xs">
+        If it holds: {PHYSIQUE_STAGE_NAMES[b.stage + 1]}, {Math.round(STAGE_BONUS_FRACTION[b.stage + 1] * aff * 100)}% of the body&rsquo;s full bonuses
+        (from {Math.round(STAGE_BONUS_FRACTION[b.stage] * aff * 100)}%).
+      </div>
+      {trial.reason && <div className="warning-text text-sm">{trial.reason}</div>}
+      <button className="primary" disabled={!trial.ready} onClick={() => game.attemptTrial(id)}>
+        Face the trial
+      </button>
+      <div className="faint text-xs">Failure unravels {b.stage >= 3 ? 'a quarter' : 'half'} of your progress and inflicts Tempering Backlash for 30 minutes.</div>
     </div>
   );
 }
@@ -605,11 +650,9 @@ function MethodsPanel() {
 }
 
 function MethodCard({ def }: { def: AcquiredPhysiqueDef }) {
-  const game = useGame();
-  const s = game.state;
+  const s = useGame().state;
   const known = knowsMethod(s, def);
   const carried = !!bodyOf(s, def.id);
-  const blocked = beginBlocker(s, def.id);
   // A found method nobody has found yet is a secret; an element body is shown, with what it needs.
   const hidden = !def.element && !known;
   return (
@@ -631,30 +674,41 @@ function MethodCard({ def }: { def: AcquiredPhysiqueDef }) {
         )}
         {carried && <span className="jade text-xs">Carried</span>}
       </div>
-      {hidden ? (
-        <div className="faint text-xs">An unknown forging method. Seek it in ruins, inheritances and heaven-struck places.</div>
-      ) : (
-        <>
-          <div className="faint text-xs">{def.methodName}</div>
-          <div className="muted text-sm">{def.description}</div>
-          <div className="text-xs faint">At Grade 3:</div>
-          <ModifierList modifiers={def.fullModifiers} />
-          <div className="faint text-xs detail-2">
-            Trials require: {Array.from({ length: PHYSIQUE_TOP }, (_, i) => realmTitle(gradeRealm(def, i))).join(' → ')}
-          </div>
-          <div className="faint text-xs detail-2">Tempered with: {def.materials.map((m) => ITEMS[m.itemId].name).join(', ')}</div>
-          {def.element && <div className={`text-xs ${affinity(s, def) === 1 ? 'jade' : affinity(s, def) > 0 ? 'warning-text' : 'faint'}`}>{affinityNote(s, def)}</div>}
-          {!carried &&
-            (blocked ? (
-              known && <span className="faint text-xs">{blocked}</span>
-            ) : (
-              <button className="small" onClick={() => game.beginForging(def.id)}>
-                Begin forging
-              </button>
-            ))}
-        </>
-      )}
+      {hidden ? <div className="faint text-xs">An unknown forging method. Seek it in ruins, inheritances and heaven-struck places.</div> : <MethodDetails def={def} />}
     </div>
+  );
+}
+
+/** A known method: what it gives, what its trials ask, what it is tempered with, and beginning it. */
+function MethodDetails({ def }: { def: AcquiredPhysiqueDef }) {
+  const game = useGame();
+  const s = game.state;
+  const aff = affinity(s, def);
+  return (
+    <>
+      <div className="faint text-xs">{def.methodName}</div>
+      <div className="muted text-sm">{def.description}</div>
+      <div className="text-xs faint">At Grade 3:</div>
+      <ModifierList modifiers={def.fullModifiers} />
+      <div className="faint text-xs detail-2">Trials require: {Array.from({ length: PHYSIQUE_TOP }, (_, i) => realmTitle(gradeRealm(def, i))).join(' → ')}</div>
+      <div className="faint text-xs detail-2">Tempered with: {def.materials.map((m) => ITEMS[m.itemId].name).join(', ')}</div>
+      {def.element && <div className={`text-xs ${aff === 1 ? 'jade' : aff > 0 ? 'warning-text' : 'faint'}`}>{affinityNote(s, def)}</div>}
+      <BeginForging def={def} />
+    </>
+  );
+}
+
+/** Begin forging a method you can, or why not. */
+function BeginForging({ def }: { def: AcquiredPhysiqueDef }) {
+  const game = useGame();
+  const s = game.state;
+  if (bodyOf(s, def.id)) return null;
+  const blocked = beginBlocker(s, def.id);
+  if (blocked) return knowsMethod(s, def) ? <span className="faint text-xs">{blocked}</span> : null;
+  return (
+    <button className="small" onClick={() => game.beginForging(def.id)}>
+      Begin forging
+    </button>
   );
 }
 

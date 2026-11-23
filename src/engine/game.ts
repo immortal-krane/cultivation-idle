@@ -3580,19 +3580,24 @@ export class Game implements GameContext {
     // And the gear you last wore on it, if you still have it.
     if (wearPathGear(this, path)) this.log(`You change into the gear you fight with on ${PATHS[path].name}.`, 'info');
     const saved = p.loadouts[path] ?? [];
+    const known = new Set(p.learnedTechniques);
     p.loadout = p.loadout.map((_, i) => {
       const id = saved[i] ?? null;
       if (!id) return null;
       const t = TECHNIQUES[id];
       // A technique can be forgotten or out-levelled between visits; drop only those.
-      if (!t || t.path !== path || !p.learnedTechniques.includes(id)) return null;
+      if (!t || t.path !== path || !known.has(id)) return null;
       return pathLevel(this.state, path) >= t.pathLevel ? id : null;
     });
     // A path taken up for the first time, or after a breakthrough, has arts already waiting.
+    const belted = new Set(p.loadout);
     for (const t of learnReachedArts(this.state, path)) {
       this.log(`You work out ${t.name}.`, 'realm');
       const free = p.loadout.indexOf(null);
-      if (free >= 0 && !p.loadout.includes(t.id)) p.loadout[free] = t.id;
+      if (free >= 0 && !belted.has(t.id)) {
+        p.loadout[free] = t.id;
+        belted.add(t.id);
+      }
     }
     if (this.state.combat) this.state.combat.resource = 0;
     this.log(`You focus on ${PATHS[path].name}.`, 'info');
@@ -3722,7 +3727,10 @@ export class Game implements GameContext {
       }
       rememberGear(this.state);
     }
-    if (parts.belt && this.state.player.activePath === set.path) set.belt.forEach((id, i) => this.setLoadoutSlot(i, id && this.state.player.learnedTechniques.includes(id) ? id : null));
+    if (parts.belt && this.state.player.activePath === set.path) {
+      const known = new Set(this.state.player.learnedTechniques);
+      set.belt.forEach((id, i) => this.setLoadoutSlot(i, id && known.has(id) ? id : null));
+    }
     // Beasts and treasures slot by slot, as far as the slots you have now go; one gone since leaves its slot empty.
     if (parts.beasts) {
       set.beasts?.forEach((uid, i) => {

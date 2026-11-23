@@ -1,3 +1,4 @@
+import { wholeOrZero } from '../numberField';
 import { Fragment, useState } from 'react';
 import { RoadLine } from '../RoadLine';
 import { soulOutlook } from '../../engine/systems/roadOutlook';
@@ -110,18 +111,12 @@ export function SoulPage() {
 }
 
 function SoulPanel() {
-  const game = useGame();
-  const s = game.state;
+  const s = useGame().state;
   const soul = s.soul;
   const talent = soulTalent(s);
-  const blocked = nurtureBlocker(s);
-  const nurturing = s.action?.type === 'nurtureSoul';
   const need = stageForce(Math.max(1, soul.rank));
-  const deep = sittingDeep(s);
-  const fuel = soulFuel(s);
-  const essence = haveForCost(s, fuel);
-  const incense = haveForCost(s, INCENSE_ID);
   const strength = SOUL_STRENGTHS.find((x) => x.id === talent.strength)?.name ?? 'Stable Nascent Soul';
+  const strikeBonus = soulDamageBonusPct(soul.rank, soul.stage);
   return (
     <section className="panel col" style={{ gap: 8 }}>
       <div className="spread wrap">
@@ -131,6 +126,33 @@ function SoulPanel() {
       {soul.rank > 0 && <span className="muted text-sm">{SOUL_RANK_BY[soul.rank].trait}</span>}
       {soul.rank > 0 && <Bar tall kind="violet" value={soul.force} max={need} label={`${fmtBar(soul.force)} / ${fmtBar(need)} soul force`} />}
       <Bar value={soul.clarity} max={CLARITY_MAX} label={`Clarity ${Math.floor(soul.clarity)} / ${CLARITY_MAX}`} />
+      <SittingChoice />
+      <SoulReserve />
+      {soul.rank > 0 && <SoulIncense />}
+      <span className="faint text-xs">
+        {fmt(sittingRate(s), 2)} soul force a second as you sit now
+        <span className="detail-2"> · pace ×{talent.pace} from your soul&rsquo;s strength, which takes it as high as {soulRankName(talent.ceiling)}</span>
+      </span>
+      <NurtureButton />
+      <span className="faint text-xs detail-2">Each stage widens your spiritual sense, below; each realm from Awakened Soul is carried into your next life as Dao Imprints.</span>
+      {strikeBonus > 0 && (
+        <span className="text-sm">
+          Soul blows strike <span className="violet">+{strikeBonus}%</span> harder, by your soul&rsquo;s realm.
+          {soulGuardHeld(s) ? ' Soul Guard catches the first soul blow of every fight.' : ''}
+        </span>
+      )}
+      <ModifierList modifiers={soulModifiers(s)} />
+    </section>
+  );
+}
+
+/** Still or Deep, and what the way you sit costs and gives. */
+function SittingChoice() {
+  const game = useGame();
+  const s = game.state;
+  const soul = s.soul;
+  return (
+    <>
       <div className="row wrap" aria-label="How you sit">
         <button className={`small ${!soul.deep ? 'primary' : ''}`} aria-pressed={!soul.deep} onClick={() => game.setSoulDeep(false)}>
           Still Contemplation
@@ -139,40 +161,64 @@ function SoulPanel() {
           Deep Contemplation
         </button>
       </div>
-      <span className="faint text-xs">
-        {deep
-          ? `Deep: the full pace, paid with Soul Essence, and it clouds Clarity. Your Essence above the reserve pays for about ${duration(deepHoursFunded(s) * 3600)}.`
-          : soul.deep
-            ? `No Soul Essence above your reserve: sitting Still, at ${Math.round(STILL_PACE * 100)}% of the pace, until there is.`
-            : `Still: free, at ${Math.round(STILL_PACE * 100)}% of the full pace, and it restores Clarity. It works offline and behind a sealed door.`}
-      </span>
-      <label className="row wrap text-xs faint">
-        Keep in reserve
-        <input
-          type="number"
-          min={0}
-          style={{ width: 80 }}
-          aria-label="Soul Essence kept in reserve"
-          value={soul.reserve}
-          onChange={(e) => game.setSoulReserve(Number(e.target.value))}
-        />
-        of {fmtInt(essence)} {ITEMS[fuel]?.name ?? 'Soul Essence'}: sittings, seclusion and the Astral Dao never spend below it.
-      </label>
-      {soul.rank > 0 && (
-        <div className="row wrap">
-          {soul.incense ? (
-            <span className="text-xs jade">🪔 Incense burns through this stage: Deep sitting no longer clouds the Sea, and the soul goes a fifth faster.</span>
-          ) : (
-            <button className="small" disabled={incense < 1} title={incense < 1 ? `No ${ITEMS[INCENSE_ID]?.name}: brew it at alchemy` : undefined} onClick={() => game.lightIncense()}>
-              Light {ITEMS[INCENSE_ID]?.name} ({fmtInt(incense)} held)
-            </button>
-          )}
-        </div>
+      <span className="faint text-xs">{sittingLine(s)}</span>
+    </>
+  );
+}
+
+function sittingLine(s: ReturnType<typeof useGame>['state']): string {
+  if (sittingDeep(s)) return `Deep: the full pace, paid with Soul Essence, and it clouds Clarity. Your Essence above the reserve pays for about ${duration(deepHoursFunded(s) * 3600)}.`;
+  if (s.soul.deep) return `No Soul Essence above your reserve: sitting Still, at ${Math.round(STILL_PACE * 100)}% of the pace, until there is.`;
+  return `Still: free, at ${Math.round(STILL_PACE * 100)}% of the full pace, and it restores Clarity. It works offline and behind a sealed door.`;
+}
+
+/** The Soul Essence never spent. */
+function SoulReserve() {
+  const game = useGame();
+  const s = game.state;
+  const fuel = soulFuel(s);
+  return (
+    <label className="row wrap text-xs faint">
+      Keep in reserve
+      <input
+        type="number"
+        min={0}
+        style={{ width: 80 }}
+        aria-label="Soul Essence kept in reserve"
+        value={s.soul.reserve}
+        onChange={(e) => game.setSoulReserve(wholeOrZero(e.target.value))}
+      />
+      of {fmtInt(haveForCost(s, fuel))} {ITEMS[fuel]?.name ?? 'Soul Essence'}: sittings, seclusion and the Astral Dao never spend below it.
+    </label>
+  );
+}
+
+/** Incense for this stage: burning, or the button to light it. */
+function SoulIncense() {
+  const game = useGame();
+  const s = game.state;
+  const incense = haveForCost(s, INCENSE_ID);
+  return (
+    <div className="row wrap">
+      {s.soul.incense ? (
+        <span className="text-xs jade">🪔 Incense burns through this stage: Deep sitting no longer clouds the Sea, and the soul goes a fifth faster.</span>
+      ) : (
+        <button className="small" disabled={incense < 1} title={incense < 1 ? `No ${ITEMS[INCENSE_ID]?.name}: brew it at alchemy` : undefined} onClick={() => game.lightIncense()}>
+          Light {ITEMS[INCENSE_ID]?.name} ({fmtInt(incense)} held)
+        </button>
       )}
-      <span className="faint text-xs">
-        {fmt(sittingRate(s), 2)} soul force a second as you sit now
-        <span className="detail-2"> · pace ×{talent.pace} from your soul&rsquo;s strength, which takes it as high as {soulRankName(talent.ceiling)}</span>
-      </span>
+    </div>
+  );
+}
+
+/** Sit with the soul, or stop, and why it cannot be sat with now. */
+function NurtureButton() {
+  const game = useGame();
+  const s = game.state;
+  const blocked = nurtureBlocker(s);
+  const nurturing = s.action?.type === 'nurtureSoul';
+  return (
+    <>
       <div className="row wrap">
         {nurturing ? (
           <button className="small" onClick={() => game.meditate()}>
@@ -180,21 +226,13 @@ function SoulPanel() {
           </button>
         ) : (
           <button className={blocked ? 'small' : 'small primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.nurtureSoul()}>
-            {soul.rank === 0 ? 'Sit with the soul' : 'Nurture the soul'}
+            {s.soul.rank === 0 ? 'Sit with the soul' : 'Nurture the soul'}
           </button>
         )}
         <span className="faint text-xs detail-2">It takes the slot meditation would: time on the soul is time off qi. A sealed door can nurture it too.</span>
       </div>
       {blocked && !nurturing && <span className="faint text-xs">{blocked}</span>}
-      <span className="faint text-xs detail-2">Each stage widens your spiritual sense, below; each realm from Awakened Soul is carried into your next life as Dao Imprints.</span>
-      {soulDamageBonusPct(soul.rank, soul.stage) > 0 && (
-        <span className="text-sm">
-          Soul blows strike <span className="violet">+{soulDamageBonusPct(soul.rank, soul.stage)}%</span> harder, by your soul&rsquo;s realm.
-          {soulGuardHeld(s) ? ' Soul Guard catches the first soul blow of every fight.' : ''}
-        </span>
-      )}
-      <ModifierList modifiers={soulModifiers(s)} />
-    </section>
+    </>
   );
 }
 
@@ -228,11 +266,7 @@ function TrialPanel() {
   const full = s.soul.rank >= AWAKENED_RANK && atPeak(s);
   const shown = result && (!full || result.toRank === s.soul.rank + 1) ? result : null;
   const trial = SOUL_TRIAL_TO[shown ? shown.toRank : s.soul.rank + 1];
-  const blocked = soulTrialBlocker(s);
   if (!trial || (!full && !shown)) return null;
-  const unsteady = s.soul.clarity < CLARITY_FOR_TRIAL;
-  const pills = haveForCost(s, SOUL_PILL);
-  const pillName = ITEMS[SOUL_PILL]?.name ?? 'Soul Nourishing Pill';
   return (
     <section className="panel col" style={{ gap: 8 }}>
       <h3>
@@ -240,44 +274,80 @@ function TrialPanel() {
       </h3>
       <p className="muted">{trial.text}</p>
       {shown && <span className={shown.ok ? 'jade' : 'warning-text'}>{shown.text}</span>}
-      {full && !shown?.ok && (
-        <>
-          {blocked && <span className="faint text-sm">{blocked}</span>}
-          {unsteady && (
-            <div className="row wrap">
-              <span className="faint text-xs">Still Contemplation restores Clarity, about 20 every 10 minutes.</span>
-              <button className="small" disabled={pills < 1} title={pills < 1 ? `No ${pillName}` : undefined} onClick={() => game.steadySoul()}>
-                Steady the soul ({pillName}, {fmtInt(pills)} held)
-              </button>
-            </div>
-          )}
-          <div className="col stack-2">
-            {trialChoices(s, trial.toRank).map((c, i) => {
-              const line = trialCheckLine(game, c);
-              const chance = trialChance(game, trial.toRank, i);
-              const remembered = s.legacy.soulMemory?.toRank === trial.toRank && s.legacy.soulMemory?.choice === i;
-              const said = remembered
-                ? 'Remembered from another life: it passes'
-                : `${line.text}${line.met === false ? ', not met' : line.met ? ', met' : `: a ${Math.round(chance * 100)}% chance`}`;
-              return (
-                <div key={c.label} className="spread wrap">
-                  <button className="small" disabled={!!blocked || chance <= 0} onClick={() => setResult({ ...game.attemptSoulTrial(i), toRank: trial.toRank })}>
-                    {c.label}
-                  </button>
-                  <span className={`text-xs ${chance <= 0 ? 'danger-text' : chance >= 1 ? 'jade' : 'muted'}`}>{said}</span>
-                  {/* The Soul Lamp's light shows where each answer leads. */}
-                  {s.soul.rank >= SOUL_LAMP_RANK && <span className="faint text-xs detail-2">By the lamp&rsquo;s light: {c.pass}</span>}
-                </div>
-              );
-            })}
-          </div>
-          {s.soul.shaken && <span className="faint text-xs">Last time: {s.soul.shaken}</span>}
-          <span className="faint text-xs detail-2">
-            An answer you do not meet cannot be chosen. A failed chance keeps every stage but spends your Clarity: the trial waits until it is back to {CLARITY_FOR_TRIAL}.
-          </span>
-        </>
-      )}
+      {full && !shown?.ok && <TrialAnswers toRank={trial.toRank} onAnswer={(r) => setResult({ ...r, toRank: trial.toRank })} />}
     </section>
+  );
+}
+
+/** The answers to a soul trial, each with its check or chance, and steadying the soul when Clarity is low. */
+function TrialAnswers({ toRank, onAnswer }: { toRank: number; onAnswer: (r: { ok: boolean; text: string }) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const blocked = soulTrialBlocker(s);
+  return (
+    <>
+      {blocked && <span className="faint text-sm">{blocked}</span>}
+      {s.soul.clarity < CLARITY_FOR_TRIAL && <SteadySoul />}
+      <div className="col stack-2">
+        {trialChoices(s, toRank).map((c, i) => (
+          <TrialAnswer key={c.label} toRank={toRank} index={i} label={c.label} pass={c.pass} line={trialCheckLine(game, c)} blocked={!!blocked} onAnswer={onAnswer} />
+        ))}
+      </div>
+      {s.soul.shaken && <span className="faint text-xs">Last time: {s.soul.shaken}</span>}
+      <span className="faint text-xs detail-2">
+        An answer you do not meet cannot be chosen. A failed chance keeps every stage but spends your Clarity: the trial waits until it is back to {CLARITY_FOR_TRIAL}.
+      </span>
+    </>
+  );
+}
+
+/** Low Clarity: how it comes back, and the pill that steadies it at once. */
+function SteadySoul() {
+  const game = useGame();
+  const pills = haveForCost(game.state, SOUL_PILL);
+  const pillName = ITEMS[SOUL_PILL]?.name ?? 'Soul Nourishing Pill';
+  return (
+    <div className="row wrap">
+      <span className="faint text-xs">Still Contemplation restores Clarity, about 20 every 10 minutes.</span>
+      <button className="small" disabled={pills < 1} title={pills < 1 ? `No ${pillName}` : undefined} onClick={() => game.steadySoul()}>
+        Steady the soul ({pillName}, {fmtInt(pills)} held)
+      </button>
+    </div>
+  );
+}
+
+/** One answer: its button, what it asks, and where it leads by the Soul Lamp's light. */
+function TrialAnswer({
+  toRank,
+  index,
+  label,
+  pass,
+  line,
+  blocked,
+  onAnswer,
+}: {
+  toRank: number;
+  index: number;
+  label: string;
+  pass: string;
+  line: { text: string; met?: boolean | null };
+  blocked: boolean;
+  onAnswer: (r: { ok: boolean; text: string }) => void;
+}) {
+  const game = useGame();
+  const s = game.state;
+  const chance = trialChance(game, toRank, index);
+  const remembered = s.legacy.soulMemory?.toRank === toRank && s.legacy.soulMemory?.choice === index;
+  const said = remembered ? 'Remembered from another life: it passes' : `${line.text}${line.met === false ? ', not met' : line.met ? ', met' : `: a ${Math.round(chance * 100)}% chance`}`;
+  return (
+    <div className="spread wrap">
+      <button className="small" disabled={blocked || chance <= 0} onClick={() => onAnswer(game.attemptSoulTrial(index))}>
+        {label}
+      </button>
+      <span className={`text-xs ${chance <= 0 ? 'danger-text' : chance >= 1 ? 'jade' : 'muted'}`}>{said}</span>
+      {/* The Soul Lamp's light shows where each answer leads. */}
+      {s.soul.rank >= SOUL_LAMP_RANK && <span className="faint text-xs detail-2">By the lamp&rsquo;s light: {pass}</span>}
+    </div>
   );
 }
 

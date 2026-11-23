@@ -209,10 +209,10 @@ export function breakthroughPills(state: GameState): string[] {
  * of Soul Condensation, in one try), and a player begged for it to stop (2026-11-16).
  */
 export function pillsTaken(state: GameState, pillIds: string[]): string[] {
-  const allowed = breakthroughPills(state);
+  const allowed = new Set(breakthroughPills(state));
   const best = new Map<string, string>();
   for (const id of new Set(pillIds)) {
-    if (!allowed.includes(id)) continue;
+    if (!allowed.has(id)) continue;
     const base = ITEMS[id].baseId ?? id;
     const had = best.get(base);
     if (!had || (ITEMS[id].pill!.breakthroughBonus ?? 0) > (ITEMS[had].pill!.breakthroughBonus ?? 0)) best.set(base, id);
@@ -371,7 +371,7 @@ export function gradeOutlook(state: GameState, chance: number, steadied = 0, luc
   if (target.id === 'foundation') {
     // As at the breakthrough itself (enterRealm): earlier failed tries do not build a better foundation.
     const own = chance - steadied;
-    const name = (luck: number) => FOUNDATION_GRADES.find((g) => g.id === foundationGradeFor(own, luck, c.purity, c.flaws))!.name;
+    const name = (luck: number) => FOUNDATION_GRADES.find((g) => g.id === foundationGradeFor(own, luck, c.purity, c.flaws))?.name ?? 'Foundation';
     const odds = steadied > 0 ? `breakthrough chance ${Math.round(own * 100)}% before your earlier attempts` : `breakthrough chance ${Math.round(own * 100)}%`;
     return { what: 'Foundation', ...three(name), standsOn: [odds, purity, flaws] };
   }
