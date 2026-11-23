@@ -1,4 +1,5 @@
-import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { keyed } from './ui/keys';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useCompactTopbar } from './ui/useCompactTopbar';
 import { PATHS } from './data/combat';
 import { ITEMS } from './data/items';
@@ -148,8 +149,6 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   useReminderSchedule();
   useCompactTopbar();
   const settings = useSettings();
-  // The sidebar's groups being moved about (renderGroups): their up and down arrows showing.
-  const [arranging, setArranging] = useState(false);
   usePlayStats();
   // For the browser checks only (the dev server and the accessibility build, as the walker is in
   // WalkMode): the game, to set a scene up, such as a storm overhead.
@@ -157,11 +156,120 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __game: game });
   }, [game]);
   const [page, setPage] = useState<Page>({ id: 'cultivation' });
-  // Each page opens where you left it, and a new one at its top (a review, 2026-11-10). The page
-  // scrolls in .main on a wide screen and in .app on a phone (layout.css), so whichever scrolls.
+  const mainRef = usePageScroll(pageKey(page));
+  useFocusTarget(page);
+  // A page's Guide button: the Guide, at that page's own section.
+  const openGuide = useCallback((key: string) => setPage({ id: 'guide', open: key, asked: Date.now() }), []);
+  // Go to a page from anywhere (ui/go.ts): a sect mission, a missing material, the codex.
+  // `combat:<region>` and `world:<region>` open that hunting ground or that place on the map (codex.ts, ItemSource.to).
+  // `focus`: the card to find on that page once it has drawn (ui/focus.ts).
+  const go = useCallback((key: string, focus?: string) => {
+    focusNext(focus);
+    setPage(pageFromKey(key));
+  }, []);
+
+  // Warnings ahead of time you switched on (roadmap stage 52, ui/useAheadWarnings.ts).
+  useAheadWarnings(game);
+
+  // Quick search (Ctrl+K) and page shortcuts (Alt and a number): ui/QuickSearch.tsx, ui/shortcuts.ts.
+  const [searching, setSearching] = useState(false);
+  useGlobalKeys(go, setSearching);
+
+  // Phone drawer and Chronicle sheet (only visible on narrow screens).
+  const [navOpen, setNavOpen] = useState(false);
+  const [logOpen, setLogOpen] = useState(false);
+  // Escape closes the phone drawer and the chronicle sheet, the same way it closes a dialog.
+  useEscapeCloses(navOpen || logOpen, () => {
+    setNavOpen(false);
+    setLogOpen(false);
+  });
+
+  if (game.state.legacy.ending) return <RebirthScreen />;
+  if (!game.state.created) return <CharacterCreation />;
+
+  return (
+    <GoContext.Provider value={go}>
+      <div className={`app ${navOpen ? 'nav-open' : ''} ${logOpen ? 'log-open' : ''} ${settings.chronicleFolded ? 'log-folded' : ''}`}>
+        {/* The night on the mountain, faded into the back of every page (art/scenes/cultivation.png).
+            Decorative: behind everything, and faded out at the top where page titles sit. */}
+        {sceneArt('cultivation') && <img className="app-backdrop" src={sceneArt('cultivation')} alt="" aria-hidden="true" />}
+        <a className="skip-link" href="#main">
+          Skip to content
+        </a>
+
+        <Sidebar
+          page={page}
+          onPage={(p) => {
+            setPage(p);
+            setNavOpen(false);
+          }}
+        />
+
+        {/* Tapping beside the open menu closes it. A button, so it is one; out of the tab order, since
+            the menu's own toggle and Escape already close it from the keyboard. */}
+        <button type="button" className="nav-scrim" aria-label="Close menu" tabIndex={-1} onClick={() => setNavOpen(false)} />
+
+        <TopBar onMenu={() => setNavOpen((o) => !o)} onSearch={() => setSearching(true)} onGo={go} accountSlot={accountSlot} />
+
+        {/* tabIndex 0, not -1: this region scrolls, so a keyboard user must be able to reach it and
+            scroll it with the arrow keys. A page whose content is all locked has no other focusable
+            child, and then -1 leaves the region unreachable entirely. */}
+        <main className="main" id="main" tabIndex={0} aria-label="Page" ref={mainRef}>
+          <PageNotices page={page} setPage={setPage} />
+          {/* Keyed on the page, so arriving somewhere replays the entrance below. See .page-enter. */}
+          <OpenGuideContext value={openGuide}>
+            <PageKeyContext value={pageKey(page)}>
+              <div key={pageKey(page)} className="page-enter">
+                <PageBody page={page} setPage={setPage} />
+              </div>
+            </PageKeyContext>
+          </OpenGuideContext>
+        </main>
+
+        <Chronicle onClose={() => setLogOpen(false)} />
+
+        {searching && (
+          <Suspense fallback={null}>
+            <QuickSearch
+              onGo={(key, focus) => {
+                go(key, focus);
+                setNavOpen(false);
+              }}
+              onClose={() => setSearching(false)}
+            />
+          </Suspense>
+        )}
+
+        <button className="log-toggle" aria-label="Chronicle" onClick={() => setLogOpen((o) => !o)}>
+          <span className="han" aria-hidden="true">
+            {CHRONICLE_HAN}
+          </span>
+        </button>
+
+        <Overlays setPage={setPage} />
+        <GameFeedback />
+        <FxLayer />
+      </div>
+    </GoContext.Provider>
+  );
+}
+
+/** A page from a `go` key: `skill:<id>`, `combat:<region>`, `world:<region>`, or a page's own id. */
+function pageFromKey(key: string): Page {
+  const [id, at] = key.split(':') as [string, string | undefined];
+  if (id === 'skill') return { id: 'skill', skill: at as SkillId };
+  if (id === 'combat') return { id: 'combat', region: at };
+  if (id === 'world') return { id: 'world', region: at };
+  return { id } as Page;
+}
+
+/**
+ * Each page opens where you left it, and a new one at its top (a review, 2026-11-10). The page
+ * scrolls in .main on a wide screen and in .app on a phone (layout.css), so whichever scrolls.
+ */
+function usePageScroll(here: string) {
   const mainRef = useRef<HTMLElement>(null);
   const scrolls = useRef(new Map<string, number>());
-  const here = pageKey(page);
   const hereRef = useRef(here);
   const scroller = () => {
     const m = mainRef.current;
@@ -181,26 +289,12 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     const el = scroller();
     if (el) el.scrollTop = scrolls.current.get(here) ?? 0;
   }, [here]);
-  useFocusTarget(page);
-  // A page's Guide button: the Guide, at that page's own section.
-  const openGuide = useCallback((key: string) => setPage({ id: 'guide', open: key, asked: Date.now() }), []);
-  // Go to a page from anywhere (ui/go.ts): a sect mission, a missing material, the codex.
-  // `combat:<region>` and `world:<region>` open that hunting ground or that place on the map (codex.ts, ItemSource.to).
-  // `focus`: the card to find on that page once it has drawn (ui/focus.ts).
-  const go = useCallback((key: string, focus?: string) => {
-    focusNext(focus);
-    const [id, at] = key.split(':') as [string, string | undefined];
-    if (id === 'skill') setPage({ id: 'skill', skill: at as SkillId });
-    else if (id === 'combat') setPage({ id: 'combat', region: at });
-    else if (id === 'world') setPage({ id: 'world', region: at });
-    else setPage({ id } as Page);
-  }, []);
+  return mainRef;
+}
 
-  // Warnings ahead of time you switched on (roadmap stage 52, ui/useAheadWarnings.ts).
-  useAheadWarnings(game);
-
-  // Quick search (Ctrl+K) and page shortcuts (Alt and a number): ui/QuickSearch.tsx, ui/shortcuts.ts.
-  const [searching, setSearching] = useState(false);
+/** Ctrl+K for search, number keys for a choice, R to queue again, and Alt and a number for a page. */
+function useGlobalKeys(go: (key: string) => void, setSearching: (f: (open: boolean) => boolean) => void) {
+  const game = useGame();
   const unlockedRef = useRef(game.state);
   unlockedRef.current = game.state;
   useEffect(() => {
@@ -212,7 +306,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
       }
       // Number keys pick a choice, and R queues again the last thing you queued (roadmap stage 52).
       if (pressChoice(e)) return;
-      if (e.key.toLowerCase() === 'r' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !typing(e)) {
+      if (isRepeatKey(e)) {
         // Not over a window or the walk, where R means something else (the 3D walk uses it).
         const covered = [...document.querySelectorAll('dialog[open], [role="dialog"], .walk-mode')].some((el) => !el.classList.contains('queue-drawer'));
         if (!covered && game.repeatLast()) e.preventDefault();
@@ -226,177 +320,182 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [go, game]);
+  }, [go, game, setSearching]);
+}
 
-  // Phone drawer and Chronicle sheet (only visible on narrow screens).
-  const [navOpen, setNavOpen] = useState(false);
-  const [logOpen, setLogOpen] = useState(false);
-  // The Chronicle folded on a wide screen (settings, chronicleFolded): what has come since worth a
-  // look (a warning, danger, a realm) is counted on its strip.
-  const [foldedAt, setFoldedAt] = useState(() => game.state.log.reduce((m, e) => Math.max(m, e.id), 0));
-  const foldChronicle = (fold: boolean) => {
-    setFoldedAt(game.state.log.reduce((m, e) => Math.max(m, e.id), 0));
-    updateSettings({ chronicleFolded: fold });
-  };
-  const unread = settings.chronicleFolded ? game.state.log.filter((e) => e.id > foldedAt && (e.kind === 'danger' || e.kind === 'warning' || e.kind === 'realm')).length : 0;
+/** R, alone, outside a text field. */
+function isRepeatKey(e: KeyboardEvent): boolean {
+  return e.key.toLowerCase() === 'r' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && !typing(e);
+}
 
-  // Escape closes the phone drawer and the chronicle sheet, the same way it closes a dialog.
+/** While something is open, Escape closes it. */
+function useEscapeCloses(open: boolean, close: () => void) {
+  const closeRef = useRef(close);
+  closeRef.current = close;
   useEffect(() => {
-    if (!navOpen && !logOpen) return;
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      setNavOpen(false);
-      setLogOpen(false);
+      if (e.key === 'Escape') closeRef.current();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [navOpen, logOpen]);
+  }, [open]);
+}
 
-  if (game.state.legacy.ending) return <RebirthScreen />;
-  if (!game.state.created) return <CharacterCreation />;
+// ── The sidebar ─────────────────────────────────────────────────────────────────────────────────
 
+/** One sidebar entry, as data: where it goes, how it looks, and what it says of itself. */
+interface NavEntry {
+  page: Page;
+  icon: ReactNode;
+  label: string;
+  /** A level (a number), a countdown, or DOT for "something here is waiting for you". */
+  extra?: ReactNode;
+  /** Something is under way there now. */
+  active?: boolean;
+  /** A profession keeps its level and can still say something waits there (an egg and a free incubator). */
+  dot?: boolean;
+}
+
+interface NavGroupDef {
+  title: string;
+  entries: NavEntry[];
+}
+
+/**
+ * Sidebar badges.
+ *
+ * There used to be one on almost every row: a rank, an item count, an achievement fraction, a
+ * bond level, an egg. Thirty rows each carrying a number is thirty numbers competing with the
+ * thirty words that say where you are going, and none of them were things you could act on.
+ *
+ * So there are now two kinds, and nothing else. A NUMBER, only where it is a level you are
+ * actively raising — a profession, a combat path, a Dao — because that is the one figure you
+ * come to the sidebar to compare. And a DOT, which means "something here is waiting for you"
+ * and nothing more precise, because the precise version was the page's job all along.
+ *
+ * Time is the exception that earns its text: days left on the road or behind a sealed door are
+ * a countdown, and a dot cannot say how long.
+ *
+ * Grouped by what the player is actually doing, not by when the feature was built. Cultivation is
+ * the daily loop; Fortune is what comes to you; the World is other people; Domain is what you own.
+ */
+function sidebarGroups(game: ReturnType<typeof useGame>, page: Page): NavGroupDef[] {
   const s = game.state;
-  const { logFilter, chronicleCrafts } = settings;
-  const stats = playerStats(s, game.mods());
   const action = s.action;
-  /**
-   * Sidebar badges.
-   *
-   * There used to be one on almost every row: a rank, an item count, an achievement fraction, a
-   * bond level, an egg. Thirty rows each carrying a number is thirty numbers competing with the
-   * thirty words that say where you are going, and none of them were things you could act on.
-   *
-   * So there are now two kinds, and nothing else. A NUMBER, only where it is a level you are
-   * actively raising — a profession, a combat path, a Dao — because that is the one figure you
-   * come to the sidebar to compare. And a DOT, which means "something here is waiting for you"
-   * and nothing more precise, because the precise version was the page's job all along.
-   *
-   * Time is the exception that earns its text: days left on the road or behind a sealed door are
-   * a countdown, and a dot cannot say how long.
-   */
   // Worked out with the Cultivator Overview's, so the sidebar and that page always agree (ui/attention.ts).
   const { wants } = attention(game, Date.now());
-  const sect = currentSect(s);
-
+  const dot = (on: boolean | undefined) => (on ? DOT : undefined);
   // Countdowns, which are the only badges that still carry text.
-  const worldBadge = isTravelling(s)
-    ? `${travelDaysLeft(s)}d`
-    : s.secretRealms.run
-      ? 'in'
-      : wants.world
-        ? DOT
-        : undefined;
+  const worldBadge = isTravelling(s) ? `${travelDaysLeft(s)}d` : s.secretRealms.run ? 'in' : dot(wants.world);
   const secludedDays = inSeclusion(s) ? `${seclusionProgress(s).left}d` : undefined;
+  const fighting = action?.type === 'combat' || action?.type === 'dungeon' || action?.type === 'invasion';
+  return [
+    {
+      title: 'Cultivation',
+      entries: [
+        { page: { id: 'cultivation' }, icon: <PageGlyph name="cultivation" />, label: 'Cultivation', active: action?.type === 'meditate' },
+        { page: { id: 'meridians' }, icon: <PageGlyph name="meridians" />, label: 'Meridians' },
+        { page: { id: 'dao' }, icon: <PageGlyph name="dao" />, label: 'Dao', extra: highestDaoLevel(s), active: action?.type === 'contemplate' || action?.type === 'comprehendUnique' },
+        { page: { id: 'galaxy' }, icon: <PageGlyph name="galaxy" />, label: 'The Three Thousand', active: action?.type === 'tendWorld' },
+        { page: { id: 'physique' }, icon: <PageGlyph name="physique" />, label: 'Physique', active: action?.type === 'temper' },
+        { page: { id: 'gu' }, icon: <PageGlyph name="gu" />, label: 'Gu Cultivation', extra: dot(wants.gu) },
+        { page: { id: 'seclusion' }, icon: <PageGlyph name="seclusion" />, label: 'Seclusion', extra: secludedDays, active: inSeclusion(s) },
+        { page: { id: 'soul' }, icon: <PageGlyph name="soul" />, label: 'Soul', extra: s.soul.rank || undefined, active: action?.type === 'nurtureSoul' },
+        { page: { id: 'character' }, icon: <PageGlyph name="character" />, label: 'Character', extra: dot(wants.character) },
+      ],
+    },
+    {
+      title: 'Your Domain',
+      entries: [
+        { page: { id: 'abode' }, icon: <PageGlyph name="abode" />, label: 'Cave Abode' },
+        { page: { id: 'bank' }, icon: <PageGlyph name="storage" />, label: 'Storage Ring' },
+      ],
+    },
+    {
+      title: 'Combat',
+      entries: [
+        { page: { id: 'combat' }, icon: <PathGlyph id={s.player.activePath} />, label: 'Combat', extra: pathLevel(s, s.player.activePath), active: fighting },
+        { page: { id: 'techniques' }, icon: <PageGlyph name="techniques" />, label: 'Techniques' },
+      ],
+    },
+    {
+      title: 'Fortune',
+      entries: [
+        { page: { id: 'opportunities' }, icon: <PageGlyph name="opportunities" />, label: 'Opportunities', extra: dot(wants.opportunities) },
+        { page: { id: 'treasures' }, icon: <PageGlyph name="treasure" />, label: 'Treasures', extra: dot(wants.treasures) },
+      ],
+    },
+    // The world at large first, then the particular institutions standing in it.
+    {
+      title: 'The World',
+      entries: [
+        { page: { id: 'world' }, icon: <PageGlyph name="map" />, label: 'The World', extra: worldBadge },
+        { page: { id: 'sect' }, icon: <PageGlyph name="sect" />, label: currentSect(s) ? 'Sect' : 'Sects', extra: dot(wants.sect) },
+        { page: { id: 'ownSect' }, icon: <PageGlyph name="ownSect" />, label: 'My Sect', extra: dot(wants.ownSect) },
+        { page: { id: 'martial' }, icon: <PageGlyph name="martial" />, label: 'Martial Stage', extra: dot(wants.martial) },
+        { page: { id: 'daoists' }, icon: <PageGlyph name="daoists" />, label: 'Fellow Daoists' },
+        { page: { id: 'companions' }, icon: <PageGlyph name="companions" />, label: 'Dao Companion', active: isDualCultivating(s) },
+        { page: { id: 'lineage' }, icon: <PageGlyph name="lineage" />, label: 'Master & Disciples', extra: dot(wants.lineage) },
+        { page: { id: 'clan' }, icon: <PageGlyph name="clan" />, label: 'Clan' },
+        { page: { id: 'universe' }, icon: <PageGlyph name="universe" />, label: 'Universe' },
+      ],
+    },
+    {
+      title: 'Professions',
+      entries: SKILL_ORDER.map((id) => ({
+        page: { id: 'skill', skill: id },
+        icon: <SkillGlyph id={id} />,
+        label: SKILLS[id].name,
+        extra: skillLevel(s, id),
+        active: action?.type === 'skill' && SKILL_ACTIONS[action.actionId].skill === id,
+        dot: id === 'beastTaming' && wants.eggs,
+      })),
+    },
+    {
+      title: 'Legacy',
+      entries: [
+        { page: { id: 'legacy' }, icon: <PageGlyph name="legacy" />, label: 'Legacy', extra: dot(s.legacy.imprints > 0) },
+        { page: { id: 'achievements' }, icon: <PageGlyph name="achievements" />, label: 'Achievements' },
+        { page: { id: 'codex' }, icon: <PageGlyph name="codex" />, label: 'Codex' },
+      ],
+    },
+    {
+      title: 'Account',
+      entries: [
+        { page: { id: 'settings' }, icon: <PageGlyph name="settings" />, label: 'Settings', extra: dot(page.id !== 'settings' && updateUnread()) },
+        { page: { id: 'guide' }, icon: <PageGlyph name="almanac" />, label: 'Guide' },
+        { page: { id: 'legal' }, icon: <PageGlyph name="settings" />, label: 'Policies' },
+      ],
+    },
+  ];
+}
 
-  const isPage = (p: Page) => JSON.stringify(p) === JSON.stringify(page);
+const samePage = (a: Page, b: Page) => JSON.stringify(a) === JSON.stringify(b);
+/** Whether an entry has something under way or waiting: what a folded group's heading shows. */
+const entryCalls = (e: NavEntry) => !!e.active || e.extra === DOT || !!e.dot;
+
+function Sidebar({ page, onPage }: { page: Page; onPage: (p: Page) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const settings = useSettings();
+  // The sidebar's groups being moved about (NavGroups): their up and down arrows showing.
+  const [arranging, setArranging] = useState(false);
   /**
    * A sidebar entry, or nothing at all when that part of the game has not opened yet.
    *
-   * See `src/data/unlocks.ts`. Returning null rather than a disabled row is deliberate: a list of
-   * thirty greyed-out names is the same wall of information with an apology attached.
+   * See `src/data/unlocks.ts`. Leaving it out rather than showing a disabled row is deliberate: a
+   * list of thirty greyed-out names is the same wall of information with an apology attached.
    */
-  // What each page in the sidebar says of itself, for a folded group's heading (renderGroups).
-  const navFlags: Record<string, { here: boolean; calls: boolean }> = {};
-  const nav = (p: Page, icon: ReactNode, label: string, extra?: ReactNode, active?: boolean, dot?: boolean) => {
-    if (!isUnlocked(s, pageKey(p))) return null;
-    navFlags[pageKey(p)] = { here: isPage(p), calls: !!active || extra === DOT || !!dot };
-    return (
-      <button
-        key={pageKey(p)}
-        className={`nav-item ${isPage(p) ? 'active' : ''}`}
-        aria-current={isPage(p) ? 'page' : undefined}
-        onClick={() => {
-          setPage(p);
-          setNavOpen(false);
-        }}
-      >
-        <span className="icon">{icon}</span>
-        <span>{label}</span>
-        {active && <span className="pulse" />}
-        {extra === DOT ? (
-          <span className="nav-dot" aria-label="needs your attention" />
-        ) : (
-          extra !== undefined && <span className="lvl">{extra}</span>
-        )}
-        {/* A profession keeps its level and can still say something waits there (an egg and a free incubator). */}
-        {dot && <span className="nav-dot" aria-label="needs your attention" />}
-      </button>
-    );
-  };
-  /** A group: its title and its pages, dropped entirely when nothing beneath it has opened yet. */
-  const group = (title: string, items: ReactNode[]) => ({ title, items: items.filter(Boolean) as ReactElement[] });
-  /**
-   * The groups as you arranged them (roadmap stage 40, Haru: rearranged "like with discord servers",
-   * folded "like channels in a server"): in your order, each folding on its heading. A folded group
-   * still shows the page you are on, and a dot when something in it is waiting for you.
-   */
-  const renderGroups = (all: { title: string; items: ReactElement[] }[]) => {
-    const shown = navGroupOrder(all.filter((g) => g.items.length > 0), settings.navOrder);
-    return shown.map((g, i) => {
-      const folded = settings.navFolded.includes(g.title);
-      const keys = g.items.map((el) => String(el.key));
-      const calls = keys.some((k) => navFlags[k]?.calls);
-      const here = keys.find((k) => navFlags[k]?.here);
-      const move = (by: number) => updateSettings({ navOrder: moveGroup(shown.map((x) => x.title), i, by) });
-      return (
-        <Fragment key={g.title}>
-          <div className="nav-group">
-            {NAV_GROUP_HAN[g.title] && (
-              <span className="han" aria-hidden="true">
-                {NAV_GROUP_HAN[g.title]}
-              </span>
-            )}
-            <span id={`nav-group-${i}`}>{g.title}</span>
-            {folded && calls && <span className="nav-dot" aria-hidden="true" />}
-            {/* Laid over the whole heading, so it folds wherever it is pressed. Named Fold or Unfold,
-                with the group's title as its description: named after the group, it would share its
-                name with the page of the same name below it (Combat, Legacy, The World). */}
-            <button
-              type="button"
-              className="nav-group-toggle"
-              aria-expanded={!folded}
-              aria-label={folded ? (calls ? 'Unfold, something in it needs your attention' : 'Unfold') : 'Fold'}
-              aria-describedby={`nav-group-${i}`}
-              onClick={() => updateSettings({ navFolded: folded ? settings.navFolded.filter((t) => t !== g.title) : [...settings.navFolded, g.title] })}
-            >
-              <span className="nav-fold-arrow" aria-hidden="true">
-                {folded ? '▸' : '▾'}
-              </span>
-            </button>
-            {arranging && (
-              <span className="nav-arrange">
-                <button type="button" className="small" aria-label={`Move ${g.title} up`} disabled={i === 0} onClick={() => move(-1)}>
-                  ↑
-                </button>
-                <button type="button" className="small" aria-label={`Move ${g.title} down`} disabled={i === shown.length - 1} onClick={() => move(1)}>
-                  ↓
-                </button>
-              </span>
-            )}
-          </div>
-          {folded ? g.items.filter((el) => String(el.key) === here) : g.items}
-        </Fragment>
-      );
-    });
-  };
-
-  const currentLabel = activityLabel(s);
-
+  const open = (e: NavEntry) => isUnlocked(s, pageKey(e.page));
+  const groups = sidebarGroups(game, page).map((g) => ({ ...g, entries: g.entries.filter(open) }));
+  const overview: NavEntry = { page: { id: 'overview' }, icon: <PageGlyph name="almanac" />, label: 'Overview' };
   return (
-    <GoContext.Provider value={go}>
-    <div className={`app ${navOpen ? 'nav-open' : ''} ${logOpen ? 'log-open' : ''} ${settings.chronicleFolded ? 'log-folded' : ''}`}>
-      {/* The night on the mountain, faded into the back of every page (art/scenes/cultivation.png).
-          Decorative: behind everything, and faded out at the top where page titles sit. */}
-      {sceneArt('cultivation') && <img className="app-backdrop" src={sceneArt('cultivation')} alt="" aria-hidden="true" />}
-      <a className="skip-link" href="#main">
-        Skip to content
-      </a>
-
-      <nav className="sidebar" aria-label="Sections">
-        {/* The frame holds the background and the paper grain still; only this scrolls. With the
-            grain on a scrolling box it scrolled away with the items and left a hard edge halfway
-            down the phone's drawer. */}
-        <div className="sidebar-scroll">
+    <nav className="sidebar" aria-label="Sections">
+      {/* The frame holds the background and the paper grain still; only this scrolls. With the
+          grain on a scrolling box it scrolled away with the items and left a hard edge halfway
+          down the phone's drawer. */}
+      <div className="sidebar-scroll">
         {/* The roundel, the name, and a gold rule: the side menu's head, as on the World mockup. */}
         <div className="brand">
           <span className="brand-roundel" aria-hidden="true">
@@ -408,76 +507,10 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         </div>
         <Goals />
 
-        {/* Grouped by what the player is actually doing, not by when the feature was built.
-            Cultivation is the daily loop; Fortune is what comes to you; the World is other people;
-            Domain is what you own. */}
         {/* Where you stand, above everything else once it opens (roadmap stage 37). */}
-        {nav({ id: 'overview' }, <PageGlyph name="almanac" />, 'Overview')}
+        {open(overview) && <NavItem entry={overview} here={samePage(overview.page, page)} onPage={onPage} />}
 
-        {renderGroups([
-          group('Cultivation', [
-          nav({ id: 'cultivation' }, <PageGlyph name="cultivation" />, 'Cultivation', undefined, action?.type === 'meditate'),
-          nav({ id: 'meridians' }, <PageGlyph name="meridians" />, 'Meridians'),
-          nav({ id: 'dao' }, <PageGlyph name="dao" />, 'Dao', highestDaoLevel(s), action?.type === 'contemplate' || action?.type === 'comprehendUnique'),
-          nav({ id: 'galaxy' }, <PageGlyph name="galaxy" />, 'The Three Thousand', undefined, action?.type === 'tendWorld'),
-          nav({ id: 'physique' }, <PageGlyph name="physique" />, 'Physique', undefined, action?.type === 'temper'),
-          nav({ id: 'gu' }, <PageGlyph name="gu" />, 'Gu Cultivation', wants.gu ? DOT : undefined),
-          nav({ id: 'seclusion' }, <PageGlyph name="seclusion" />, 'Seclusion', secludedDays, inSeclusion(s)),
-          nav({ id: 'soul' }, <PageGlyph name="soul" />, 'Soul', s.soul.rank || undefined, action?.type === 'nurtureSoul'),
-          nav({ id: 'character' }, <PageGlyph name="character" />, 'Character', wants.character ? DOT : undefined),
-          ]),
-
-          group('Your Domain', [
-          nav({ id: 'abode' }, <PageGlyph name="abode" />, 'Cave Abode'),
-          nav({ id: 'bank' }, <PageGlyph name="storage" />, 'Storage Ring'),
-          ]),
-
-          group('Combat', [
-          nav({ id: 'combat' }, <PathGlyph id={s.player.activePath} />, 'Combat', pathLevel(s, s.player.activePath), action?.type === 'combat' || action?.type === 'dungeon' || action?.type === 'invasion'),
-          nav({ id: 'techniques' }, <PageGlyph name="techniques" />, 'Techniques'),
-          ]),
-
-          group('Fortune', [
-          nav({ id: 'opportunities' }, <PageGlyph name="opportunities" />, 'Opportunities', wants.opportunities ? DOT : undefined),
-          nav({ id: 'treasures' }, <PageGlyph name="treasure" />, 'Treasures', wants.treasures ? DOT : undefined),
-          ]),
-
-          // The world at large first, then the particular institutions standing in it.
-          group('The World', [
-          nav({ id: 'world' }, <PageGlyph name="map" />, 'The World', worldBadge),
-          nav({ id: 'sect' }, <PageGlyph name="sect" />, sect ? 'Sect' : 'Sects', wants.sect ? DOT : undefined),
-          nav({ id: 'ownSect' }, <PageGlyph name="ownSect" />, 'My Sect', wants.ownSect ? DOT : undefined),
-          nav({ id: 'martial' }, <PageGlyph name="martial" />, 'Martial Stage', wants.martial ? DOT : undefined),
-          nav({ id: 'daoists' }, <PageGlyph name="daoists" />, 'Fellow Daoists'),
-          nav({ id: 'companions' }, <PageGlyph name="companions" />, 'Dao Companion', undefined, isDualCultivating(s)),
-          nav({ id: 'lineage' }, <PageGlyph name="lineage" />, 'Master & Disciples', wants.lineage ? DOT : undefined),
-          nav({ id: 'clan' }, <PageGlyph name="clan" />, 'Clan'),
-          nav({ id: 'universe' }, <PageGlyph name="universe" />, 'Universe'),
-          ]),
-
-          group('Professions', SKILL_ORDER.map((id) =>
-          nav(
-            { id: 'skill', skill: id },
-            <SkillGlyph id={id} />,
-            SKILLS[id].name,
-            skillLevel(s, id),
-            action?.type === 'skill' && SKILL_ACTIONS[action.actionId].skill === id,
-            id === 'beastTaming' && wants.eggs,
-          ),
-          )),
-
-          group('Legacy', [
-          nav({ id: 'legacy' }, <PageGlyph name="legacy" />, 'Legacy', s.legacy.imprints > 0 ? DOT : undefined),
-          nav({ id: 'achievements' }, <PageGlyph name="achievements" />, 'Achievements'),
-          nav({ id: 'codex' }, <PageGlyph name="codex" />, 'Codex'),
-          ]),
-
-          group('Account', [
-          nav({ id: 'settings' }, <PageGlyph name="settings" />, 'Settings', page.id !== 'settings' && updateUnread() ? DOT : undefined),
-          nav({ id: 'guide' }, <PageGlyph name="almanac" />, 'Guide'),
-          nav({ id: 'legal' }, <PageGlyph name="settings" />, 'Policies'),
-          ]),
-        ])}
+        <NavGroups groups={groups} page={page} onPage={onPage} arranging={arranging} />
         <div className="nav-arrange-row">
           <button type="button" className="small" aria-pressed={arranging} onClick={() => setArranging(!arranging)}>
             {arranging ? 'Done arranging' : 'Arrange the groups'}
@@ -488,216 +521,367 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
             </button>
           )}
         </div>
-        </div>
-      </nav>
+      </div>
+    </nav>
+  );
+}
 
-      <div className="nav-scrim" onClick={() => setNavOpen(false)} />
+function NavItem({ entry, here, onPage }: { entry: NavEntry; here: boolean; onPage: (p: Page) => void }) {
+  const { extra } = entry;
+  return (
+    <button className={`nav-item ${here ? 'active' : ''}`} aria-current={here ? 'page' : undefined} onClick={() => onPage(entry.page)}>
+      <span className="icon">{entry.icon}</span>
+      <span>{entry.label}</span>
+      {entry.active && <span className="pulse" />}
+      {extra === DOT ? <span className="nav-dot" aria-label="needs your attention" /> : extra !== undefined && <span className="lvl">{extra}</span>}
+      {/* A profession keeps its level and can still say something waits there (an egg and a free incubator). */}
+      {entry.dot && <span className="nav-dot" aria-label="needs your attention" />}
+    </button>
+  );
+}
 
-      <header className="topbar">
-        <button className="menu-toggle" aria-label="Open menu" onClick={() => setNavOpen((o) => !o)}>
-          ☰
+/**
+ * The groups as you arranged them (roadmap stage 40, Haru: rearranged "like with discord servers",
+ * folded "like channels in a server"): in your order, each folding on its heading. A folded group
+ * still shows the page you are on, and a dot when something in it is waiting for you. A group with
+ * nothing opened beneath it is left out entirely.
+ */
+function NavGroups({ groups, page, onPage, arranging }: { groups: NavGroupDef[]; page: Page; onPage: (p: Page) => void; arranging: boolean }) {
+  const settings = useSettings();
+  const shown = navGroupOrder(
+    groups.filter((g) => g.entries.length > 0),
+    settings.navOrder,
+  );
+  const foldedGroups = new Set(settings.navFolded);
+  return (
+    <>
+      {shown.map((g, i) => (
+        <NavGroup
+          key={g.title}
+          group={g}
+          index={i}
+          last={i === shown.length - 1}
+          folded={foldedGroups.has(g.title)}
+          page={page}
+          onPage={onPage}
+          arranging={arranging}
+          move={(by) => updateSettings({ navOrder: moveGroup(shown.map((x) => x.title), i, by) })}
+        />
+      ))}
+    </>
+  );
+}
+
+function NavGroup({
+  group: g,
+  index: i,
+  last,
+  folded,
+  page,
+  onPage,
+  arranging,
+  move,
+}: {
+  group: NavGroupDef;
+  index: number;
+  last: boolean;
+  folded: boolean;
+  page: Page;
+  onPage: (p: Page) => void;
+  arranging: boolean;
+  move: (by: number) => void;
+}) {
+  const settings = useSettings();
+  const calls = g.entries.some(entryCalls);
+  const shownEntries = folded ? g.entries.filter((e) => samePage(e.page, page)) : g.entries;
+  const toggle = () => updateSettings({ navFolded: folded ? settings.navFolded.filter((t) => t !== g.title) : [...settings.navFolded, g.title] });
+  return (
+    <>
+      <div className="nav-group">
+        {NAV_GROUP_HAN[g.title] && (
+          <span className="han" aria-hidden="true">
+            {NAV_GROUP_HAN[g.title]}
+          </span>
+        )}
+        <span id={`nav-group-${i}`}>{g.title}</span>
+        {folded && calls && <span className="nav-dot" aria-hidden="true" />}
+        {/* Laid over the whole heading, so it folds wherever it is pressed. Named Fold or Unfold,
+            with the group's title as its description: named after the group, it would share its
+            name with the page of the same name below it (Combat, Legacy, The World). */}
+        <button
+          type="button"
+          className="nav-group-toggle"
+          aria-expanded={!folded}
+          aria-label={folded ? (calls ? 'Unfold, something in it needs your attention' : 'Unfold') : 'Fold'}
+          aria-describedby={`nav-group-${i}`}
+          onClick={toggle}
+        >
+          <span className="nav-fold-arrow" aria-hidden="true">
+            {folded ? '▸' : '▾'}
+          </span>
         </button>
-        <div className="who">
-          <div className="name">{s.player.name}</div>
-          <div className="muted text-xs">
-            {realmStageName(s.player.realm, s.player.stage)}
-          </div>
-        </div>
-        <NextGoal onGo={go} />
-        {/* data-tour marks the things the opening walk points at. See src/ui/Spotlight.tsx. */}
-        <div className="vitals" data-tour="vitals">
-          <Bar ariaLabel="Vitality" kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} tall />
-          <Bar ariaLabel="Qi" kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)} / ${fmtBar(stats.maxQi)}`} tall />
-        </div>
-        <TimeWidget />
-        {/* Held together, so a phone never wraps the stones onto one row and the power onto the next. */}
-        <div className="topbar-wallet">
-          <div className="gold" title={`Spirit stones: ${Math.floor(s.spiritStones).toLocaleString()}`}>
-            💠 {fmt(s.spiritStones)}
-          </div>
-          {/* Your combat power (engine/systems/power.ts): the number rivals and monsters are held against. */}
-          <div className="topbar-power">
-            <PowerTag power={duelPower(playerDuelStats(game)).power} mine={0} you />
-          </div>
-        </div>
-        <StoryWaiting />
-        <button className="small quick-search-button" aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)" onClick={() => setSearching(true)}>
-          🔍
-        </button>
-        <div className="current">
-          <QueueButton />
-          <span>{currentLabel}</span>
-          {action && (
-            <button className="small danger" onClick={() => game.stopAction()}>
-              Stop
+        {arranging && (
+          <span className="nav-arrange">
+            <button type="button" className="small" aria-label={`Move ${g.title} up`} disabled={i === 0} onClick={() => move(-1)}>
+              ↑
             </button>
-          )}
-          {accountSlot}
-        </div>
-      </header>
-
-      {/* tabIndex 0, not -1: this region scrolls, so a keyboard user must be able to reach it and
-          scroll it with the arrow keys. A page whose content is all locked has no other focusable
-          child, and then -1 leaves the region unreachable entirely. */}
-      <main className="main" id="main" tabIndex={0} ref={mainRef}>
-        {/* The day's fortune sticks, on the first visit of each day (ui/DailyFortune.tsx): on the two
-            pages a day begins on, not above every page down to Settings and the Policies. */}
-        {(page.id === 'overview' || page.id === 'cultivation') && <DailyFortune />}
-        {/* Only on ascendant-dao.pages.dev: the game's own address is ascendantdao.com now. */}
-        <MovedNotice />
-        {/* The way back to a plan after going for what it was missing (roadmap stage 52). */}
-        <ReturnBar />
-        {/* Shortcuts already in the game, offered once where they would save clicks (roadmap stage 52). */}
-        <ShortcutHints />
-        {/* The save could not be written to this device: said until it can (ui/SaveWarning.tsx). */}
-        <SaveWarning onExport={() => setPage({ id: 'settings' })} />
-        {/* Raiders on the road to your sect (Roadmap stage 3): go down to the gate and meet them. */}
-        <RaidWarning onMeet={() => setPage({ id: 'ownSect', meet: true })} />
-        {/* One paragraph, the first time you stand here, saying what this page is for. */}
-        <PageIntro pageKey={pageKey(page)} />
-        {/* Keyed on the page, so arriving somewhere replays the entrance below. See .page-enter. */}
-        <OpenGuideContext value={openGuide}>
-        <PageKeyContext value={pageKey(page)}>
-        <div key={pageKey(page)} className="page-enter">
-        {/* A tribulation faced in person is met out in the walk: the World page opens under the storm. */}
-        {page.id === 'cultivation' && <CultivationPage onStorm={() => setPage({ id: 'world' })} />}
-        {page.id === 'dao' && <DaoPage />}
-        {page.id === 'meridians' && <MeridiansPage />}
-        {page.id === 'physique' && <PhysiquePage />}
-        {page.id === 'opportunities' && <OpportunitiesPage />}
-        {page.id === 'sect' && <SectPage />}
-        {page.id === 'martial' && <MartialStagePage />}
-        {page.id === 'daoists' && <DaoistsPage />}
-        {page.id === 'companions' && <CompanionsPage />}
-        {page.id === 'world' && <WorldPage key={page.region ?? ''} region={page.region} onGo={(to, at) => setPage(to === 'combat' ? { id: 'combat', region: at } : { id: to })} />}
-        {page.id === 'abode' && <AbodePage />}
-        {page.id === 'treasures' && <TreasuresPage />}
-        {page.id === 'seclusion' && <SeclusionPage />}
-        {page.id === 'soul' && <SoulPage />}
-        {page.id === 'lineage' && <LineagePage />}
-        {page.id === 'clan' && <ClanPage />}
-        {page.id === 'galaxy' && (
-          <Suspense fallback={null}>
-            <GalaxyPage />
-          </Suspense>
-        )}
-        {page.id === 'universe' && (
-          <Suspense fallback={null}>
-            <UniversePage />
-          </Suspense>
-        )}
-        {page.id === 'gu' && <GuPage />}
-        {page.id === 'ownSect' && <OwnSectPage meet={!!page.meet} onMet={() => setPage({ id: 'ownSect' })} />}
-        {page.id === 'legacy' && <LegacyPage />}
-        {page.id === 'achievements' && <AchievementsPage />}
-        {page.id === 'codex' && <CodexPage />}
-        {page.id === 'skill' && <SkillPage skill={page.skill} />}
-        {page.id === 'combat' && <CombatPage key={page.region ?? ''} region={page.region} />}
-        {page.id === 'techniques' && <TechniquesPage />}
-        {page.id === 'bank' && <BankPage />}
-        {page.id === 'character' && <CharacterPage />}
-        {page.id === 'overview' && <OverviewPage />}
-        {page.id === 'guide' && <GuidePage open={page.open} asked={page.asked} />}
-        {page.id === 'legal' && <LegalPage />}
-        {page.id === 'settings' && <SettingsPage />}
-        </div>
-        </PageKeyContext>
-        </OpenGuideContext>
-      </main>
-
-      {/* Focusable, because it scrolls: once the chronicle is longer than the screen, a keyboard
-          has to be able to reach it to scroll it, and on a desktop its one button (Close) is
-          hidden. */}
-      <aside className="log-panel" aria-label="Chronicle" role="log" aria-live="off" tabIndex={0}>
-        {/* A hanging scroll: a roller across the top, then parchment written in dark ink. */}
-        <div className="log-head">
-          <h2>Chronicle</h2>
-          <span className="han" aria-hidden="true">
-            {CHRONICLE_HAN}
+            <button type="button" className="small" aria-label={`Move ${g.title} down`} disabled={last} onClick={() => move(1)}>
+              ↓
+            </button>
           </span>
-          <button className="small log-close" aria-label="Close chronicle" onClick={() => setLogOpen(false)}>
-            ✕
-          </button>
-          {/* On a wide screen: fold it to a strip beside the page, for more room (a review, 2026-11-10). */}
-          <button className="small log-fold" aria-label="Fold the chronicle away" title="Fold away" onClick={() => foldChronicle(true)}>
-            ⇥
-          </button>
-        </div>
-        {/* Folded: a strip with the seal, and a mark when something worth reading has come since. */}
-        <button className="log-strip" aria-label={`Open the chronicle${unread ? `, ${unread} new` : ''}`} onClick={() => foldChronicle(false)}>
-          <span className="han" aria-hidden="true">
-            {CHRONICLE_HAN}
-          </span>
-          {unread > 0 && <span className="log-strip-count">{unread > 9 ? '9+' : unread}</span>}
-        </button>
-        <ChronicleFilter />
-        {gatherRoutine(
-          [...s.log]
-            .reverse()
-            .filter((e) => logShown(logFilter, e.kind, chronicleCrafts))
-            .slice(0, 80),
-        ).map((row) =>
-          'one' in row ? (
-            <div key={row.one.id} className={`log-entry ${row.one.kind}`}>
-              {row.one.text}
-            </div>
-          ) : (
-            // Routine results within a minute, one line (roadmap stage 52); every line is inside.
-            <details key={row.many[0].id} className="log-entry success log-gathered">
-              <summary>
-                {row.many.length} routine results · {row.many[0].text.replace(/^Queue: /, '')}
-              </summary>
-              {row.many.map((e) => (
-                <div key={e.id} className={`log-entry ${e.kind}`}>
-                  {e.text}
-                </div>
-              ))}
-            </details>
-          ),
         )}
-      </aside>
+      </div>
+      {shownEntries.map((e) => (
+        <NavItem key={pageKey(e.page)} entry={e} here={samePage(e.page, page)} onPage={onPage} />
+      ))}
+    </>
+  );
+}
 
-      {searching && (
-        <Suspense fallback={null}>
-          <QuickSearch
-            onGo={(key, focus) => {
-              go(key, focus);
-              setNavOpen(false);
-            }}
-            onClose={() => setSearching(false)}
-          />
-        </Suspense>
-      )}
+// ── The top bar ─────────────────────────────────────────────────────────────────────────────────
 
-      <button className="log-toggle" aria-label="Chronicle" onClick={() => setLogOpen((o) => !o)}>
+function TopBar({ onMenu, onSearch, onGo, accountSlot }: { onMenu: () => void; onSearch: () => void; onGo: (key: string, focus?: string) => void; accountSlot?: ReactNode }) {
+  const game = useGame();
+  const s = game.state;
+  const stats = playerStats(s, game.mods());
+  return (
+    <header className="topbar">
+      <button className="menu-toggle" aria-label="Open menu" onClick={onMenu}>
+        ☰
+      </button>
+      <div className="who">
+        <div className="name">{s.player.name}</div>
+        <div className="muted text-xs">{realmStageName(s.player.realm, s.player.stage)}</div>
+      </div>
+      <NextGoal onGo={onGo} />
+      {/* data-tour marks the things the opening walk points at. See src/ui/Spotlight.tsx. */}
+      <div className="vitals" data-tour="vitals">
+        <Bar ariaLabel="Vitality" kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} tall />
+        <Bar ariaLabel="Qi" kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)} / ${fmtBar(stats.maxQi)}`} tall />
+      </div>
+      <TimeWidget />
+      {/* Held together, so a phone never wraps the stones onto one row and the power onto the next. */}
+      <div className="topbar-wallet">
+        <div className="gold" title={`Spirit stones: ${Math.floor(s.spiritStones).toLocaleString()}`}>
+          💠 {fmt(s.spiritStones)}
+        </div>
+        {/* Your combat power (engine/systems/power.ts): the number rivals and monsters are held against. */}
+        <div className="topbar-power">
+          <PowerTag power={duelPower(playerDuelStats(game)).power} mine={0} you />
+        </div>
+      </div>
+      <StoryWaiting />
+      <button className="small quick-search-button" aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)" onClick={onSearch}>
+        🔍
+      </button>
+      <div className="current">
+        <QueueButton />
+        <span>{activityLabel(s)}</span>
+        {s.action && (
+          <button className="small danger" onClick={() => game.stopAction()}>
+            Stop
+          </button>
+        )}
+        {accountSlot}
+      </div>
+    </header>
+  );
+}
+
+// ── The page ────────────────────────────────────────────────────────────────────────────────────
+
+/** What sits above every page: the day's fortune, warnings, the way back to a plan, and the page's intro. */
+function PageNotices({ page, setPage }: { page: Page; setPage: (p: Page) => void }) {
+  return (
+    <>
+      {/* The day's fortune sticks, on the first visit of each day (ui/DailyFortune.tsx): on the two
+          pages a day begins on, not above every page down to Settings and the Policies. */}
+      {(page.id === 'overview' || page.id === 'cultivation') && <DailyFortune />}
+      {/* Only on ascendant-dao.pages.dev: the game's own address is ascendantdao.com now. */}
+      <MovedNotice />
+      {/* The way back to a plan after going for what it was missing (roadmap stage 52). */}
+      <ReturnBar />
+      {/* Shortcuts already in the game, offered once where they would save clicks (roadmap stage 52). */}
+      <ShortcutHints />
+      {/* The save could not be written to this device: said until it can (ui/SaveWarning.tsx). */}
+      <SaveWarning onExport={() => setPage({ id: 'settings' })} />
+      {/* Raiders on the road to your sect (Roadmap stage 3): go down to the gate and meet them. */}
+      <RaidWarning onMeet={() => setPage({ id: 'ownSect', meet: true })} />
+      {/* One paragraph, the first time you stand here, saying what this page is for. */}
+      <PageIntro pageKey={pageKey(page)} />
+    </>
+  );
+}
+
+type PageRender = (page: Page, setPage: (p: Page) => void) => ReactNode;
+
+/** Each page, by its id. */
+const PAGE_BODIES: Record<Page['id'], PageRender> = {
+  // A tribulation faced in person is met out in the walk: the World page opens under the storm.
+  cultivation: (_, setPage) => <CultivationPage onStorm={() => setPage({ id: 'world' })} />,
+  dao: () => <DaoPage />,
+  meridians: () => <MeridiansPage />,
+  physique: () => <PhysiquePage />,
+  opportunities: () => <OpportunitiesPage />,
+  sect: () => <SectPage />,
+  martial: () => <MartialStagePage />,
+  daoists: () => <DaoistsPage />,
+  companions: () => <CompanionsPage />,
+  world: (p, setPage) => {
+    const region = p.id === 'world' ? p.region : undefined;
+    return <WorldPage key={region ?? ''} region={region} onGo={(to, at) => setPage(to === 'combat' ? { id: 'combat', region: at } : { id: to })} />;
+  },
+  abode: () => <AbodePage />,
+  treasures: () => <TreasuresPage />,
+  seclusion: () => <SeclusionPage />,
+  soul: () => <SoulPage />,
+  lineage: () => <LineagePage />,
+  clan: () => <ClanPage />,
+  galaxy: () => (
+    <Suspense fallback={null}>
+      <GalaxyPage />
+    </Suspense>
+  ),
+  universe: () => (
+    <Suspense fallback={null}>
+      <UniversePage />
+    </Suspense>
+  ),
+  gu: () => <GuPage />,
+  ownSect: (p, setPage) => <OwnSectPage meet={p.id === 'ownSect' && !!p.meet} onMet={() => setPage({ id: 'ownSect' })} />,
+  legacy: () => <LegacyPage />,
+  achievements: () => <AchievementsPage />,
+  codex: () => <CodexPage />,
+  skill: (p) => (p.id === 'skill' ? <SkillPage skill={p.skill} /> : null),
+  combat: (p) => {
+    const region = p.id === 'combat' ? p.region : undefined;
+    return <CombatPage key={region ?? ''} region={region} />;
+  },
+  techniques: () => <TechniquesPage />,
+  bank: () => <BankPage />,
+  character: () => <CharacterPage />,
+  overview: () => <OverviewPage />,
+  guide: (p) => (p.id === 'guide' ? <GuidePage open={p.open} asked={p.asked} /> : null),
+  legal: () => <LegalPage />,
+  settings: () => <SettingsPage />,
+};
+
+function PageBody({ page, setPage }: { page: Page; setPage: (p: Page) => void }) {
+  return <>{PAGE_BODIES[page.id](page, setPage)}</>;
+}
+
+// ── The Chronicle ───────────────────────────────────────────────────────────────────────────────
+
+function Chronicle({ onClose }: { onClose: () => void }) {
+  const game = useGame();
+  const s = game.state;
+  const settings = useSettings();
+  // The Chronicle folded on a wide screen (settings, chronicleFolded): what has come since worth a
+  // look (a warning, danger, a realm) is counted on its strip.
+  const lastId = () => game.state.log.reduce((m, e) => Math.max(m, e.id), 0);
+  const [foldedAt, setFoldedAt] = useState(lastId);
+  const foldChronicle = (fold: boolean) => {
+    setFoldedAt(lastId());
+    updateSettings({ chronicleFolded: fold });
+  };
+  const unread = settings.chronicleFolded ? s.log.filter((e) => e.id > foldedAt && (e.kind === 'danger' || e.kind === 'warning' || e.kind === 'realm')).length : 0;
+  return (
+    // Focusable, because it scrolls: once the chronicle is longer than the screen, a keyboard has to
+    // be able to reach it to scroll it, and on a desktop its one button (Close) is hidden.
+    <aside className="log-panel" aria-label="Chronicle" role="log" aria-live="off" tabIndex={0}>
+      {/* A hanging scroll: a roller across the top, then parchment written in dark ink. */}
+      <div className="log-head">
+        <h2>Chronicle</h2>
         <span className="han" aria-hidden="true">
           {CHRONICLE_HAN}
         </span>
+        <button className="small log-close" aria-label="Close chronicle" onClick={onClose}>
+          ✕
+        </button>
+        {/* On a wide screen: fold it to a strip beside the page, for more room (a review, 2026-11-10). */}
+        <button className="small log-fold" aria-label="Fold the chronicle away" title="Fold away" onClick={() => foldChronicle(true)}>
+          ⇥
+        </button>
+      </div>
+      {/* Folded: a strip with the seal, and a mark when something worth reading has come since. */}
+      <button className="log-strip" aria-label={`Open the chronicle${unread ? `, ${unread} new` : ''}`} onClick={() => foldChronicle(false)}>
+        <span className="han" aria-hidden="true">
+          {CHRONICLE_HAN}
+        </span>
+        {unread > 0 && <span className="log-strip-count">{unread > 9 ? '9+' : unread}</span>}
       </button>
-
-      {/* The story comes first, before the tour and before any report (the owner, 2026-10-27): a
-          breakthrough's chapter is told, then its tribulation's report, then what the realm opens. */}
-      {currentBeat(s) && !s.story.aside ? (
-        <StoryWindow />
-      ) : !s.tutorial.opened ? (
-        <OpeningSequence />
-      ) : game.tribulationReport ? (
-        <TribulationScene />
-      ) : s.heartDemon.lastReport && !s.heartDemon.seen ? (
-        <HeartDemonModal />
-      ) : s.seclusion.pendingReport ? (
-        <SeclusionModal />
-      ) : game.offlineSummary ? (
-        <OfflineModal />
-      ) : null}
-      {/* Last in the chain: a reveal can wait behind a tribulation report, but a tribulation
-          report cannot wait behind a reveal. Nor behind the story. */}
-      {!game.tribulationReport && !game.offlineSummary && !s.seclusion.pendingReport && (!currentBeat(s) || s.story.aside) && <RevealModal onGo={(key) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page))} />}
-      <GameFeedback />
-      <FxLayer />
-    </div>
-    </GoContext.Provider>
+      <ChronicleFilter />
+      <ChronicleEntries />
+    </aside>
   );
+}
+
+function ChronicleEntries() {
+  const s = useGame().state;
+  const { logFilter, chronicleCrafts } = useSettings();
+  const rows = gatherRoutine(
+    [...s.log]
+      .reverse()
+      .filter((e) => logShown(logFilter, e.kind, chronicleCrafts))
+      .slice(0, 80),
+  );
+  return (
+    <>
+      {rows.map((row) =>
+        'one' in row ? (
+          <div key={row.one.id} className={`log-entry ${row.one.kind}`}>
+            {row.one.text}
+          </div>
+        ) : (
+          // Routine results within a minute, one line (roadmap stage 52); every line is inside.
+          <details key={row.many[0].id} className="log-entry success log-gathered">
+            <summary>
+              {row.many.length} routine results · {row.many[0].text.replace(/^Queue: /, '')}
+            </summary>
+            {row.many.map((e) => (
+              <div key={e.id} className={`log-entry ${e.kind}`}>
+                {e.text}
+              </div>
+            ))}
+          </details>
+        ),
+      )}
+    </>
+  );
+}
+
+// ── What comes up over the page ─────────────────────────────────────────────────────────────────
+
+/**
+ * The story comes first, before the tour and before any report (the owner, 2026-10-27): a
+ * breakthrough's chapter is told, then its tribulation's report, then what the realm opens.
+ */
+function Overlays({ setPage }: { setPage: (p: Page) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const story = !!currentBeat(s) && !s.story.aside;
+  // Last in the chain: a reveal can wait behind a tribulation report, but a tribulation report
+  // cannot wait behind a reveal. Nor behind the story.
+  const reveal = !game.tribulationReport && !game.offlineSummary && !s.seclusion.pendingReport && !story;
+  return (
+    <>
+      <FirstOverlay story={story} />
+      {reveal && <RevealModal onGo={(key) => setPage(key.startsWith('skill:') ? { id: 'skill', skill: key.slice(6) as SkillId } : ({ id: key } as Page))} />}
+    </>
+  );
+}
+
+/** The one window over the page, by precedence: the story, the opening, then each kind of report. */
+function FirstOverlay({ story }: { story: boolean }) {
+  const game = useGame();
+  const s = game.state;
+  if (story) return <StoryWindow />;
+  if (!s.tutorial.opened) return <OpeningSequence />;
+  if (game.tribulationReport) return <TribulationScene />;
+  if (s.heartDemon.lastReport && !s.heartDemon.seen) return <HeartDemonModal />;
+  if (s.seclusion.pendingReport) return <SeclusionModal />;
+  if (game.offlineSummary) return <OfflineModal />;
+  return null;
 }
 
 /** What the heart demon said, and whether you answered it. */
@@ -727,6 +911,8 @@ function HeartDemonModal() {
   );
 }
 
+type SeclusionReport = NonNullable<ReturnType<typeof useGame>['state']['seclusion']['pendingReport']>;
+
 /** A term served to its end deserves to be told, not just noticed. */
 function SeclusionModal() {
   const game = useGame();
@@ -734,41 +920,11 @@ function SeclusionModal() {
   // Repeat is on and the door has already closed again: say so, and keep reading the report apart
   // from stopping the next term (review F34).
   const again = inSeclusion(game.state) ? currentTerm(game.state) : null;
+  const title = report.karmaBefore !== undefined ? 'You turn from the wall' : again ? 'A term ends' : 'The door opens';
   return (
-    <Modal title={report.karmaBefore !== undefined ? 'You turn from the wall' : again ? 'A term ends' : 'The door opens'} onClose={() => game.dismissSeclusionReport()}>
+    <Modal title={title} onClose={() => game.dismissSeclusionReport()}>
       <div className="muted">{report.text}</div>
-      <div className="kv">
-        {(report.terms ?? 1) > 1 && (
-          <>
-            <span>Terms served</span>
-            <span>{report.terms}</span>
-          </>
-        )}
-        <span>Days served</span>
-        <span>{report.daysServed.toLocaleString()}</span>
-        {/* Facing the Wall pays in karma, not insight. */}
-        {report.karmaBefore !== undefined ? (
-          <>
-            <span>Karma</span>
-            <span className="jade">
-              {report.karmaBefore > 0 ? '+' : ''}
-              {Math.round(report.karmaBefore)} → {report.karmaAfter! > 0 ? '+' : ''}
-              {Math.round(report.karmaAfter!)}
-            </span>
-          </>
-        ) : (
-          <>
-            <span>Insight taken in</span>
-            <span className="gold">+{report.insight.toLocaleString()}</span>
-            {report.insightWhere && (
-              <>
-                <span>Where it went</span>
-                <span>{report.insightWhere}</span>
-              </>
-            )}
-          </>
-        )}
-      </div>
+      <SeclusionNumbers report={report} />
       {report.insightOffered !== undefined && (
         <div className="warning-text text-sm">
           The term offered {report.insightOffered.toLocaleString()} insight, but {report.insight > 0 ? 'only this much' : 'none of it'} could be taken in:
@@ -778,32 +934,14 @@ function SeclusionModal() {
       {report.missed.length > 0 && (
         <>
           <div className="section-title">While you were sealed in</div>
-          {report.missed.map((m, i) => (
-            <div key={`${m}-${i}`} className="muted text-sm">
+          {keyed(report.missed, (m) => m).map(({ item: m, key }) => (
+            <div key={key} className="muted text-sm">
               {m}
             </div>
           ))}
         </>
       )}
-      {again ? (
-        <>
-          <div className="muted text-sm">Repeat is on, so you are sealed in again: {again.name}.</div>
-          <div className="row wrap">
-            <button className="primary" onClick={() => game.dismissSeclusionReport()}>
-              Stay sealed in
-            </button>
-            <button
-              onClick={() => {
-                game.setSeclusionRepeat(false);
-                game.dismissSeclusionReport();
-              }}
-            >
-              Stop after this term
-            </button>
-          </div>
-          <div className="faint text-xs">To come out now, break the seal on the Seclusion page.</div>
-        </>
-      ) : (
+      {again ? <SealedAgain name={again.name} /> : (
         <button className="primary" onClick={() => game.dismissSeclusionReport()}>
           Step outside
         </button>
@@ -812,77 +950,147 @@ function SeclusionModal() {
   );
 }
 
+/** The term's numbers: terms and days served, and what it paid, insight or (facing the wall) karma. */
+function SeclusionNumbers({ report }: { report: SeclusionReport }) {
+  const sign = (n: number) => (n > 0 ? '+' : '');
+  return (
+    <div className="kv">
+      {(report.terms ?? 1) > 1 && (
+        <>
+          <span>Terms served</span>
+          <span>{report.terms}</span>
+        </>
+      )}
+      <span>Days served</span>
+      <span>{report.daysServed.toLocaleString()}</span>
+      {/* Facing the Wall pays in karma, not insight. */}
+      {report.karmaBefore !== undefined ? (
+        <>
+          <span>Karma</span>
+          <span className="jade">
+            {sign(report.karmaBefore)}
+            {Math.round(report.karmaBefore)} → {sign(report.karmaAfter ?? 0)}
+            {Math.round(report.karmaAfter ?? 0)}
+          </span>
+        </>
+      ) : (
+        <>
+          <span>Insight taken in</span>
+          <span className="gold">+{report.insight.toLocaleString()}</span>
+          {report.insightWhere && (
+            <>
+              <span>Where it went</span>
+              <span>{report.insightWhere}</span>
+            </>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Repeat is on and the door has closed again: stay sealed in, or stop after this term. */
+function SealedAgain({ name }: { name: string }) {
+  const game = useGame();
+  return (
+    <>
+      <div className="muted text-sm">Repeat is on, so you are sealed in again: {name}.</div>
+      <div className="row wrap">
+        <button className="primary" onClick={() => game.dismissSeclusionReport()}>
+          Stay sealed in
+        </button>
+        <button
+          onClick={() => {
+            game.setSeclusionRepeat(false);
+            game.dismissSeclusionReport();
+          }}
+        >
+          Stop after this term
+        </button>
+      </div>
+      <div className="faint text-xs">To come out now, break the seal on the Seclusion page.</div>
+    </>
+  );
+}
+
+type OfflineSummary = NonNullable<ReturnType<typeof useGame>['offlineSummary']>;
+
 function OfflineModal() {
   const game = useGame();
   const o = game.offlineSummary!;
-  const items = Object.entries(o.items).sort((a, b) => b[1] - a[1]);
-  // These spans are values in label/value pairs, not a rendered list: the key lives on the
-  // <Fragment> below. oxlint cannot see that, so the rule is silenced for this block only.
-  /* oxlint-disable react/jsx-key */
-  const rows: [string, ReactNode][] = [['Qi cultivated', <span className="jade">{fmt(o.cultivation)}</span>]];
-  if (o.cycles > 0) rows.push(['Qi cycles completed', fmtInt(o.cycles)]);
-  if (o.stagesGained > 0) rows.push(['Levels gained', <span className="gold">+{o.stagesGained}</span>]);
-  if (o.insight > 0) rows.push(['Dao insight', `+${fmt(o.insight)}`]);
-  if (o.spiritStones !== 0) rows.push(['Spirit stones', <span className="gold">+{fmt(o.spiritStones)}</span>]);
-  if (o.kills > 0) rows.push(['Enemies slain', fmtInt(o.kills)]);
-  for (const [k, v] of Object.entries(o.skillXp)) rows.push([`${SKILLS[k as SkillId].name} XP`, `+${fmt(v!)}`]);
-  for (const [k, v] of Object.entries(o.pathXp)) rows.push([`${PATHS[k as keyof typeof PATHS].name} XP`, `+${fmt(v!)}`]);
-  if (o.deviations > 0) rows.push(['Qi deviations', <span className="danger-text">{o.deviations}</span>]);
-  if (o.opportunities > 0) rows.push(['Opportunities found', <span className="gold">{o.opportunities} 🍀</span>]);
-  /* oxlint-enable react/jsx-key */
-
   return (
     <Modal title="While you were away…" onClose={() => game.dismissOfflineSummary()}>
       {/* The absence as a passage first (engine/systems/away.ts), and the numbers folded beneath it
           for anyone who wants them. At the simplest level of detail, the passage is all there is. */}
       <div className="away-story">
-        {o.story.map((line, i) => (
-          <p key={i}>{line}</p>
+        {keyed(o.story, (line) => line).map(({ item: line, key }) => (
+          <p key={key}>{line}</p>
         ))}
       </div>
       {/* When the work changed while you were gone, and why (engine/systems/away.ts, WorkStretch). */}
-      {o.work.length > 0 && (
-        <div className="col stack-1 away-work">
-          <span className="muted text-sm">What you did</span>
-          {/* Work, filling in and waiting told apart (roadmap stage 52): only waiting is time lost. */}
-          {o.workTotals && (o.workTotals.fillin > 0 || o.workTotals.waiting > 0 || o.workTotals.stopped > 0) && (
-            <span className="text-sm away-totals">
-              {[
-                o.workTotals.work > 0 ? `${duration(o.workTotals.work)} of work` : null,
-                o.workTotals.fillin > 0 ? `${duration(o.workTotals.fillin)} filling in, as nothing was scheduled` : null,
-                o.workTotals.waiting > 0 ? `${duration(o.workTotals.waiting)} with the queue waiting` : null,
-                o.workTotals.stopped > 0 ? `${duration(o.workTotals.stopped)} doing nothing` : null,
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </span>
-          )}
-          {o.work.map((w, i) => (
-            <span key={i} className="text-sm">
-              {w.label}
-              {w.kind === 'fillin' && <span className="faint"> (filling in)</span>}
-              {w.kind === 'waiting' && <span className="warning-text"> (the queue waiting{w.waitingFor ? `: ${w.waitingFor.replace(/\.$/, '')}` : ''})</span>}
-              <span className="faint"> · {duration(w.sec)}</span>
-              {w.why && <span className="faint text-xs"> · {w.why}</span>}
-            </span>
-          ))}
-          {o.work.some((w) => w.kind === 'waiting') && game.state.activityQueue.some((j) => j.waiting) && (
-            <span>
-              <button
-                className="small"
-                onClick={() => {
-                  game.dismissOfflineSummary();
-                  openQueueDrawer();
-                }}
-              >
-                Open the queue to fix what it waits for
-              </button>
-            </span>
-          )}
-        </div>
+      {o.work.length > 0 && <AwayWork o={o} />}
+      <AwayNumbers o={o} />
+      <button className="primary" onClick={() => game.dismissOfflineSummary()}>
+        Continue cultivating
+      </button>
+    </Modal>
+  );
+}
+
+/** Work, filling in and waiting told apart (roadmap stage 52): only waiting is time lost. */
+function awayTotalsText(t: NonNullable<OfflineSummary['workTotals']>): string | null {
+  if (!(t.fillin > 0 || t.waiting > 0 || t.stopped > 0)) return null;
+  const parts = [
+    t.work > 0 ? `${duration(t.work)} of work` : null,
+    t.fillin > 0 ? `${duration(t.fillin)} filling in, as nothing was scheduled` : null,
+    t.waiting > 0 ? `${duration(t.waiting)} with the queue waiting` : null,
+    t.stopped > 0 ? `${duration(t.stopped)} doing nothing` : null,
+  ];
+  return parts.filter(Boolean).join(' · ');
+}
+
+/** What you did while away, stretch by stretch, and the way to the queue when it waited. */
+function AwayWork({ o }: { o: OfflineSummary }) {
+  const game = useGame();
+  const totals = o.workTotals ? awayTotalsText(o.workTotals) : null;
+  const waited = o.work.some((w) => w.kind === 'waiting') && game.state.activityQueue.some((j) => j.waiting);
+  return (
+    <div className="col stack-1 away-work">
+      <span className="muted text-sm">What you did</span>
+      {totals && <span className="text-sm away-totals">{totals}</span>}
+      {keyed(o.work, (w) => `${w.label}:${w.kind}:${w.sec}`).map(({ item: w, key }) => (
+        <span key={key} className="text-sm">
+          {w.label}
+          {w.kind === 'fillin' && <span className="faint"> (filling in)</span>}
+          {w.kind === 'waiting' && <span className="warning-text"> (the queue waiting{w.waitingFor ? `: ${w.waitingFor.replace(/\.$/, '')}` : ''})</span>}
+          <span className="faint"> · {duration(w.sec)}</span>
+          {w.why && <span className="faint text-xs"> · {w.why}</span>}
+        </span>
+      ))}
+      {waited && (
+        <span>
+          <button
+            className="small"
+            onClick={() => {
+              game.dismissOfflineSummary();
+              openQueueDrawer();
+            }}
+          >
+            Open the queue to fix what it waits for
+          </button>
+        </span>
       )}
-      <details className="detail-2 away-numbers">
-        <summary className="muted text-sm">The numbers</summary>
+    </div>
+  );
+}
+
+/** The absence in numbers, folded. */
+function AwayNumbers({ o }: { o: OfflineSummary }) {
+  const items = Object.entries(o.items).sort((a, b) => b[1] - a[1]);
+  const rows = awayRows(o);
+  return (
+    <details className="detail-2 away-numbers">
+      <summary className="muted text-sm">The numbers</summary>
       <div className="faint text-xs">
         You were away for {duration(o.seconds)}
         {o.simulatedSeconds < o.seconds && ` (${duration(o.simulatedSeconds)} counted)`}.
@@ -905,10 +1113,25 @@ function OfflineModal() {
           ))}
         </div>
       )}
-      </details>
-      <button className="primary" onClick={() => game.dismissOfflineSummary()}>
-        Continue cultivating
-      </button>
-    </Modal>
+    </details>
   );
+}
+
+/** The away report's numbers, label and value, only those that moved. */
+function awayRows(o: OfflineSummary): [string, ReactNode][] {
+  // These spans are values in label/value pairs, not a rendered list: the key lives on the
+  // <Fragment> where they are drawn. oxlint cannot see that, so the rule is silenced for this block only.
+  /* oxlint-disable react/jsx-key */
+  const rows: [string, ReactNode][] = [['Qi cultivated', <span className="jade">{fmt(o.cultivation)}</span>]];
+  if (o.cycles > 0) rows.push(['Qi cycles completed', fmtInt(o.cycles)]);
+  if (o.stagesGained > 0) rows.push(['Levels gained', <span className="gold">+{o.stagesGained}</span>]);
+  if (o.insight > 0) rows.push(['Dao insight', `+${fmt(o.insight)}`]);
+  if (o.spiritStones !== 0) rows.push(['Spirit stones', <span className="gold">+{fmt(o.spiritStones)}</span>]);
+  if (o.kills > 0) rows.push(['Enemies slain', fmtInt(o.kills)]);
+  for (const [k, v] of Object.entries(o.skillXp)) rows.push([`${SKILLS[k as SkillId].name} XP`, `+${fmt(v ?? 0)}`]);
+  for (const [k, v] of Object.entries(o.pathXp)) rows.push([`${PATHS[k as keyof typeof PATHS].name} XP`, `+${fmt(v ?? 0)}`]);
+  if (o.deviations > 0) rows.push(['Qi deviations', <span className="danger-text">{o.deviations}</span>]);
+  if (o.opportunities > 0) rows.push(['Opportunities found', <span className="gold">{o.opportunities} 🍀</span>]);
+  /* oxlint-enable react/jsx-key */
+  return rows;
 }

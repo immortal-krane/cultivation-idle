@@ -1,3 +1,4 @@
+import { wholeOrZero } from './numberField';
 import { useState } from 'react';
 import { fmt } from './format';
 import { useStillNeeded } from './stillNeeded';
@@ -26,7 +27,7 @@ export function QtyBuy({ name, price, unit, most, disabled, onBuy, itemId }: { n
         value={n}
         aria-label={`How many ${name}`}
         disabled={off}
-        onChange={(e) => setWant(Number(e.target.value))}
+        onChange={(e) => setWant(wholeOrZero(e.target.value))}
       />
       <button type="button" className="small" disabled={off} aria-label={`Take ${n} ${name} for ${fmt(price * n)} ${unit}`} onClick={() => onBuy(n)}>
         Take {n} · {fmt(price * n)}

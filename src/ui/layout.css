@@ -468,6 +468,16 @@
     inset: 0;
     z-index: 47;
     background: rgba(0, 0, 0, 0.5);
+    /* A button now, so none of a button's dress: no frame, no glow on hover, no give when pressed. */
+    border: 0;
+    border-image: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    filter: none;
+    transform: none;
+    transition: none;
+    cursor: default;
   }
   .menu-toggle {
     display: grid;

@@ -126,6 +126,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
   const [own, setOwn] = useState('');
   const mine = Math.min(BUY_MAX, Math.floor(Number(own)));
   const amounts = mine >= 1 && !BUY_AMOUNTS.includes(mine) ? [...BUY_AMOUNTS, mine] : BUY_AMOUNTS;
+  const offered = new Set(amounts);
   const trip = useReturnTrip();
   const needle = filter.trim().toLowerCase();
   const price = new Map(stock.map((e) => [e.itemId, e.price]));
@@ -182,7 +183,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
                 {(() => {
                   // What a tracked goal or the plan you left still needs (roadmap stage 52).
                   const want = stillNeeded(s, e.itemId, trip);
-                  if (!want || amounts.includes(want.n) || want.n > BUY_MAX) return null;
+                  if (!want || offered.has(want.n) || want.n > BUY_MAX) return null;
                   return (
                     <button
                       className="small primary"
