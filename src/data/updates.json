@@ -1,5 +1,59 @@
 [
   {
+    "date": "2026-11-23",
+    "title": "Bodies and Daos with depth",
+    "intro": "What you voted for most: a birth that is interesting, not only good or bad, and Daos you come to understand piece by piece.",
+    "sections": [
+      {
+        "heading": "Bodies with a price",
+        "items": [
+          "Half of the bodies heaven gives at birth are now a trade. Each gives more than a plain gift and asks something back, said in one line at Heaven's Gift and on the Physique page.",
+          "Candlewick Body: cultivation 50% faster, a quarter less lifespan. Hairline-Jade Meridians: 45% faster, but a failed breakthrough's injury lasts three times as long. Dry Riverbed Meridians: insight 80% faster, cultivation 20% slower.",
+          "Open-Pore Body: 30% faster, but pill toxicity overwhelms you at half the usual amount. Ill-Starred: wiser and readier to break through, with worse luck. Tyrant's Frame: body tempering 80% faster and far tougher, with the Soul Road closed.",
+          "The price goes with the body once it climbs past the Heaven rank.",
+          "About one life in sixteen carries a body asleep in its blood. It may wake at death's door, in a tribulation you survive, or at Foundation, Core or Nascent Soul."
+        ]
+      },
+      {
+        "heading": "Secret bodies",
+        "items": [
+          "Eight bodies nobody is born with, each earned once by a deed counted across all your lives: 20,000 foes slain, 300 tribulation bolts, 100 crafts of the finest grade, three rebirths, ten tournaments, heaven's hunters beaten five times, twenty invasions repelled with clean karma, twelve hidden places found.",
+          "Once earned, any new life can be born with one instead of heaven's roll.",
+          "The Upright Jade Body must be kept: while your karma is dark it falls, and comes back when you clean it.",
+          "The Physique page lists all eight with how far along each deed is, from your second life.",
+          "A deed you have already done earns its body as soon as you load in."
+        ]
+      },
+      {
+        "heading": "Bloodlines",
+        "items": [
+          "Blood now has a purity from 0 to 100. It grows when you awaken it, with every stage of the Body Road tempered in its bath, and with every body trial won.",
+          "Each bloodline wakes a gift of its own at 30, 60 and 90. A bloodline you already awakened starts at 30.",
+          "Your next life starts at half the purest you reach, and a child carries half of yours.",
+          "From Golden Body, with an awakened bloodline at purity 90, found a bloodline of your own, named for your family and carrying a share of your body. Your children and later lives can choose it."
+        ]
+      },
+      {
+        "heading": "The Dao",
+        "items": [
+          "Every Dao holds five named ideas, from Fire's Kindling to Ash, each with a small bonus of its own. Understand them in the order you choose; they are kept in every life.",
+          "One more opens at each of Dao levels 2, 4, 6, 8 and 9, and your realm holds one at Foundation, up to all five from Earth Immortal.",
+          "A whole Dao answers once a fight: when a blow leaves you below a third of your vitality, your blows land harder for a while, for a third of your qi.",
+          "A Riddle of the Dao each day: set a Dao's five ideas in their hidden order in six guesses. The fewer you need, the more insight.",
+          "Debate a companion or rival who shares the Dao with the same riddle, once a day each. Beat them for insight and their regard.",
+          "Your levels, abilities, Unity and Dao Mastery are exactly as they were."
+        ]
+      },
+      {
+        "heading": "Cultivation",
+        "items": [
+          "Once a life, a base with foundation flaws can be torn down to the first stage of its realm and rebuilt clean. It asks before it does."
+        ]
+      }
+    ],
+    "next": "a calmer, clearer first ten minutes for new cultivators."
+  },
+  {
     "date": "2026-11-22",
     "title": "Small things that save time",
     "intro": "What you voted for most: fewer clicks for the things you do every day, and time away that tells you the truth.",
@@ -1014,76 +1068,5 @@
       }
     ],
     "next": "the three thousand Daos and their worlds."
-  },
-  {
-    "date": "2026-11-15",
-    "title": "The things you asked for",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Easier to read",
-        "items": [
-          "Big numbers read as 270.0B instead of a wall of digits, in the Chronicle and on every page.",
-          "Drop chances show their real value and how it is reached: the beast's own chance, fortune on rare drops, and your loot chance.",
-          "Every inheritance shows its stats on its card, at your stage or at its first and last, so you no longer have to hold one to compare.",
-          "Before you fuse two Daos into a Law, you see exactly what the Law will give."
-        ]
-      },
-      {
-        "heading": "Fewer clicks",
-        "items": [
-          "Route and pace sit in view on the Cultivation page, with no fold to open.",
-          "Choose how many to take from a sect vault in one press, with a Most button. Your own sect's Treasure Vault too.",
-          "Search your treasures by a bonus they give, strongest first.",
-          "Auction consignments are picked like the market's goods: a search, kinds as tabs, and a sort order.",
-          "The gear set you are wearing is marked."
-        ]
-      },
-      {
-        "heading": "Favourites",
-        "items": [
-          "Star an item, a dish, a pill, a beast, a companion or a recipe, and it stays at the top of its list.",
-          "Starred recipes get a Favourites section at the top of their profession, and come first in the queue."
-        ]
-      },
-      {
-        "heading": "Your sidebar, your way",
-        "items": [
-          "Click a group's heading to fold it. A folded group still shows the page you are on, and a dot if something inside needs you.",
-          "Arrange the groups, at the bottom of the sidebar, lets you move them up and down."
-        ]
-      },
-      {
-        "heading": "Dungeons",
-        "items": [
-          "Choose how many runs before you go in, or keep going as before.",
-          "Stop after this run finishes the run you are on and pays no more entry fees.",
-          "Leave part-way and your place is kept. Go back in later at the same floor without paying again, with the vitality you left with."
-        ]
-      },
-      {
-        "heading": "Puppets",
-        "items": [
-          "A new switch in the Puppet Workshop keeps a Treatise on the Crafts open: when one runs out, the next is read by itself, but only while you or a puppet work a profession."
-        ]
-      },
-      {
-        "heading": "The Imprint Tree",
-        "items": [
-          "See the whole tree at once, and the branch buttons now take you to their branch.",
-          "The soul shows what you engraved apart from the wheel, your Echo and your Vow.",
-          "On a wide screen, the node you pick opens beside the tree, so you can compare without opening and closing.",
-          "Engraved nodes you can afford to raise are marked with gold. Picking a node lights only the way you need.",
-          "The lines no longer flow all the time. Engraving traces its lines once and tells you what you gained."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "Town doors on the painted towns no longer jump away when you click them."
-        ]
-      }
-    ],
-    "next": "new paths, the bow, the puppeteer, painting and calligraphy."
   }
 ]
