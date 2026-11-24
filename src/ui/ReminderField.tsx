@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { REMINDER_KINDS, type ReminderKind } from '../engine/systems/reminders';
-import { disableReminders, enableReminders, primeReminders, pushAvailable } from '../platform/push';
+import { REMINDER_HORIZON_SEC, REMINDER_KINDS, type ReminderKind } from '../engine/systems/reminders';
+import { disableReminders, enableReminders, OPENING_LIMIT, primeReminders, pushAvailable } from '../platform/push';
 import { updateSettings, useSettings } from '../platform/settings';
 import { useSession } from './auth/useSession';
+import { useGame } from './useGame';
 
 /**
  * The switch for reminders when the game is closed (platform/push.ts), off until the player turns it
@@ -11,21 +12,26 @@ import { useSession } from './auth/useSession';
 export function ReminderField() {
   const settings = useSettings();
   const snap = useSession();
+  const game = useGame();
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
+  const [retry, setRetry] = useState<(() => Promise<void>) | null>(null);
 
   if (!pushAvailable()) return null;
   if (snap.mode !== 'cloud') {
     return <div className="faint text-xs">Sign in with a cloud save to have reminders sent when the game is closed.</div>;
   }
 
+  // A change counts only once it has worked: nothing is saved before, and a failure says so and offers another go.
   const run = async (what: () => Promise<void>) => {
     setBusy(true);
     setSaid(null);
+    setRetry(null);
     try {
       await what();
     } catch (e) {
       setSaid((e as Error).message);
+      setRetry(() => () => run(what));
     }
     setBusy(false);
   };
@@ -44,9 +50,13 @@ export function ReminderField() {
   const choose = (kind: ReminderKind, want: boolean) =>
     run(async () => {
       const kinds = { ...settings.reminderKinds, [kind]: want };
-      updateSettings({ reminderKinds: kinds });
       await enableReminders(kinds);
+      updateSettings({ reminderKinds: kinds });
     });
+
+  // The server keeps ten times at a time, three of them for queue, seclusion and breakthrough.
+  const now = Date.now();
+  const openings = game.state.remindMe.filter((r) => r.at - now >= 60_000 && (r.at - now) / 1000 <= REMINDER_HORIZON_SEC).length;
 
   return (
     <>
@@ -71,7 +81,21 @@ export function ReminderField() {
           ))}
         </fieldset>
       )}
-      {said && <div className="warning-text text-xs">{said}</div>}
+      {settings.reminders && settings.reminderKinds.opening !== false && openings > OPENING_LIMIT && (
+        <div className="faint text-xs">
+          You asked to be reminded of {openings} openings. Only the soonest {OPENING_LIMIT} are sent, so your queue, seclusion and breakthrough keep their place. The rest wait for room the next time you leave the game.
+        </div>
+      )}
+      {said && (
+        <div className="warning-text text-xs" role="alert">
+          {said}{' '}
+          {retry && (
+            <button type="button" className="small" disabled={busy} onClick={() => void retry()}>
+              Retry
+            </button>
+          )}
+        </div>
+      )}
     </>
   );
 }

@@ -1,58 +1,9 @@
 import { useState } from 'react';
-import { ITEMS } from '../data/items';
-import { MONSTERS, REGIONS } from '../data/combat';
-import { ALL_MAP_REGIONS } from '../data/map';
-import { SKILL_ACTIONS, SKILL_ORDER, SKILLS } from '../data/skills';
-import { skillLevel } from '../engine/systems/skills';
-import { regionName } from '../engine/systems/place';
-import { knowsRecipe } from '../engine/systems/roads';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { Modal } from './components';
+import { recentFor, searchHits, type Hit } from './quickSearchData';
 import { PAGE_SHORTCUTS } from './shortcuts';
 import { useGame } from './useGame';
-
-/** The pages by name, for search. Professions are added from their own list. */
-const PAGES: { key: string; name: string }[] = [
-  { key: 'cultivation', name: 'Cultivation' },
-  { key: 'meridians', name: 'Meridians' },
-  { key: 'dao', name: 'Dao' },
-  { key: 'galaxy', name: 'The Three Thousand' },
-  { key: 'physique', name: 'Physique' },
-  { key: 'gu', name: 'Gu Cultivation' },
-  { key: 'seclusion', name: 'Seclusion' },
-  { key: 'soul', name: 'Soul' },
-  { key: 'character', name: 'Character' },
-  { key: 'abode', name: 'Cave Abode' },
-  { key: 'bank', name: 'Storage Ring' },
-  { key: 'combat', name: 'Combat' },
-  { key: 'techniques', name: 'Techniques' },
-  { key: 'opportunities', name: 'Opportunities' },
-  { key: 'treasures', name: 'Treasures' },
-  { key: 'world', name: 'The World' },
-  { key: 'sect', name: 'Sects' },
-  { key: 'ownSect', name: 'My Sect' },
-  { key: 'martial', name: 'Martial Stage' },
-  { key: 'daoists', name: 'Fellow Daoists' },
-  { key: 'companions', name: 'Dao Companion' },
-  { key: 'lineage', name: 'Master & Disciples' },
-  { key: 'clan', name: 'Clan' },
-  { key: 'universe', name: 'Universe' },
-  { key: 'legacy', name: 'Legacy' },
-  { key: 'achievements', name: 'Achievements' },
-  { key: 'codex', name: 'Codex' },
-  { key: 'settings', name: 'Settings' },
-  { key: 'guide', name: 'Guide' },
-  ...SKILL_ORDER.map((id) => ({ key: `skill:${id}`, name: SKILLS[id].name })),
-];
-
-interface Hit {
-  key: string;
-  label: string;
-  kind: string;
-  page: string;
-  /** The card to find on that page (ui/focus.ts). */
-  focus?: string;
-}
 
 /**
  * Quick search (the roadmap; Ctrl+K, or the search button in the top bar): a page, something in
@@ -65,37 +16,11 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: st
   const [at, setAt] = useState(0);
   const query = q.trim().toLowerCase();
 
-  const hits: Hit[] = [];
-  if (query) {
-    const has = (name: string) => name.toLowerCase().includes(query);
-    for (const p of PAGES) if (isUnlocked(s, p.key) && has(p.name)) hits.push({ key: `page:${p.key}`, label: p.name, kind: 'Page', page: p.key });
-    for (const id of Object.keys(s.codex.items)) {
-      const def = ITEMS[id];
-      if (!def || def.baseId || !has(def.name)) continue;
-      // Both, when you hold it: the ring to use it, the codex to read where it comes from (Summer Leon).
-      if (s.bank[id]) hits.push({ key: `item:${id}`, label: `${def.icon} ${def.name}`, kind: 'In your storage ring', page: 'bank', focus: `item:${id}` });
-      hits.push({ key: `codex:${id}`, label: `${def.icon} ${def.name}`, kind: 'In the codex', page: 'codex', focus: `item:${id}` });
-    }
-    for (const a of Object.values(SKILL_ACTIONS)) {
-      const page = `skill:${a.skill}`;
-      // A lost recipe only once a torn page has taught it, as on the profession's page (SkillPage.tsx).
-      if (a.lost && !knowsRecipe(s, a.id)) continue;
-      if (isUnlocked(s, page) && skillLevel(s, a.skill) >= a.level && has(a.name)) hits.push({ key: `recipe:${a.id}`, label: a.name, kind: SKILLS[a.skill].name, page, focus: `recipe:${a.id}` });
-    }
-    if (isUnlocked(s, 'combat')) {
-      for (const [id, m] of Object.entries(MONSTERS)) {
-        if ((s.stats[`kill_${id}`] ?? 0) === 0 || !has(m.name)) continue;
-        // Its own hunting ground, where its card is (ui/focus.ts).
-        const region = REGIONS.find((r) => r.monsters.includes(id));
-        hits.push({ key: `beast:${id}`, label: `${m.icon} ${m.name}`, kind: 'Beast', page: region ? `combat:${region.id}` : 'combat', focus: `beast:${id}` });
-      }
-    }
-    if (isUnlocked(s, 'world')) {
-      for (const r of ALL_MAP_REGIONS) if (s.map.visited.includes(r.id) && has(regionName(r.id))) hits.push({ key: `region:${r.id}`, label: regionName(r.id), kind: 'Region', page: `world:${r.id}` });
-    }
-  }
-  // An empty search offers where you went lately (roadmap stage 52), still only what is open to you.
-  const recent = query ? [] : recentHits().filter((h) => isUnlocked(s, h.page.split(':')[0] === 'skill' ? h.page : h.page.split(':')[0]));
+  const hits = query ? searchHits(s, query) : [];
+  // An empty search offers where you went lately (roadmap stage 52). Recents are kept on the device,
+  // not the character, so each is checked again against this one: a fresh cultivator is not shown
+  // what an advanced one found.
+  const recent = query ? [] : recentFor(s, recentHits());
   const shown = query ? hits.slice(0, 30) : recent;
   const pick = (h: Hit | undefined) => {
     if (!h) return;

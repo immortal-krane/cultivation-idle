@@ -1,6 +1,7 @@
 import type { GameContext } from '../state';
 import { isLastStage } from './circulation';
-import { jobEstimate, queueRunning } from './activityQueue';
+import { queueRunning } from './activityQueue';
+import { queueOutlook } from './queueOutlook';
 import { nextGoal } from './goals';
 import { inSeclusion, seclusionProgress } from './seclusion';
 
@@ -45,11 +46,13 @@ export function foreseeReminders(g: GameContext, now: number): Reminder[] {
   };
 
   if (queueRunning(s)) {
-    const secs = s.activityQueue.map((j) => jobEstimate(g, j));
-    // Only when every job can say how long it takes and none is short of anything.
-    if (secs.every((e) => e.sec !== null && e.missing.length === 0)) {
-      add('queue', secs.reduce((a, e) => a + (e.sec ?? 0), 0), 'Your queue is done', 'Every job in it should be finished. Come and set the next ones.');
-    }
+    // The queue's own outlook, so the reminder and the player's "Can I log off?" never disagree: each
+    // job counted where it stands, after what the jobs before it make and spend. Each job was weighed
+    // against the ring as it is now, so a craft fed by the mining ahead of it got no reminder, and two
+    // jobs sharing one stock both looked supplied (bug sprint 2026-11-24). Only a queue that simply
+    // finishes is foreseen.
+    const outlook = queueOutlook(g);
+    if (outlook?.stop.kind === 'done') add('queue', outlook.stop.sec, 'Your queue is done', 'Every job in it should be finished. Come and set the next ones.');
   }
   if (inSeclusion(s)) add('seclusion', seclusionProgress(s).realSecLeft, 'Your seclusion has ended', 'You can emerge. Come and see what the time brought.');
   // Steadying the last stage is the one wait before a breakthrough that runs by itself.

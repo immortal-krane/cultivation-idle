@@ -10,16 +10,17 @@ import type { IdleActivity, QueueJob, TimedActivity } from '../engine/state';
 import { feedPlan, queueShortages } from '../engine/systems/batchPlan';
 import { queueOutlook } from '../engine/systems/queueOutlook';
 import { usableSources } from '../engine/systems/codex';
-import { itemCount } from '../engine/systems/inventory';
+import { haveForCost } from '../engine/systems/inventory';
 import { useGo } from './go';
 import { setReturnTrip } from './returnTrip';
-import { IDLE_ACTIVITIES, idleBlocker, queueRoom, jobEstimate, jobName, jobProgress, QUEUE_MAX, queueRunning, queueWaiting, TIMED_ACTIVITIES, TIMED_JOB_MAX_HOURS } from '../engine/systems/activityQueue';
+import { IDLE_ACTIVITIES, idleBlocker, queueRoom, jobEstimate, jobName, jobProgress, QUEUE_MAX, queueRunning, queueWaiting, TIMED_ACTIVITIES, TIMED_JOB_MAX_HOURS, timedHoursProblem } from '../engine/systems/activityQueue';
 import { ITEMS } from '../data/items';
 import { about } from './format';
 import { contemplateBlocker, uniqueDaoDef } from '../engine/systems/dao';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { roomFor } from '../engine/supporter';
 import { Bar } from './components';
+import { dropMove, editorHours, queueEndingText } from './queueLogic';
 import { useDialogFocus } from './useDialogFocus';
 import { useGame } from './useGame';
 
@@ -57,7 +58,8 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
     });
   };
   // Drag and drop on a pointer; the arrows do the same for a keyboard or a touch screen.
-  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  // Tracked by the job itself, not its place: the queue moves on while you drag.
+  const [dragJob, setDragJob] = useState<QueueJob | null>(null);
   const known = estimates.reduce((sum, e) => sum + (e.sec ?? 0), 0);
   const unknown = estimates.some((e) => e.sec === null);
   return (
@@ -76,8 +78,7 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
         <Outlook />
         <span className="faint text-xs">
           Up to {room} jobs, crafts, fights and activities alike, done in turn, away or not. When one is done, or can go no further, the next
-          begins; one that cannot go on yet waits at the back with its reason, and is tried again as soon as what it needs arrives, or every minute. With none left you return
-          to meditation. Starting anything by hand, or losing a fight, pauses the queue. Times are estimates.
+          begins; one that cannot go on yet waits at the back with its reason, and is tried again as soon as what it needs arrives, or every minute. {queueEndingText(s.idleActivity, idleBlocker(game, s.idleActivity ?? 'meditate'))} Starting anything by hand, or losing a fight, pauses the queue. Times are estimates.
         </span>
         {q.length > 1 && (
           <span className="faint text-xs">Drag a job to move it, or use its arrows. Tick jobs to take several out at once.</span>
@@ -92,13 +93,14 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
             short={shortages[i] ?? []}
             picked={picked.has(jobId(job))}
             onPick={() => toggle(job)}
-            dragging={dragFrom === i}
-            onDragStart={() => setDragFrom(i)}
+            dragging={dragJob === job}
+            onDragStart={() => setDragJob(job)}
             onDrop={() => {
-              if (dragFrom !== null && dragFrom !== i) game.moveQueued(dragFrom, i);
-              setDragFrom(null);
+              const move = dropMove(q, dragJob, job);
+              if (move) game.moveQueued(move.from, move.to);
+              setDragJob(null);
             }}
-            onDragEnd={() => setDragFrom(null)}
+            onDragEnd={() => setDragJob(null)}
           />
         ))}
         {pickedIdx.length > 0 && (
@@ -254,7 +256,9 @@ function JobRow({ job, index, last, estimate, short, picked, onPick, dragging, o
 function JobEditor({ job, index, onDone }: { job: QueueJob; index: number; onDone: () => void }) {
   const game = useGame();
   const [mode, setMode] = useState<'times' | 'until'>(job.kind === 'craft' && job.until !== undefined ? 'until' : 'times');
-  const [qty, setQty] = useState(job.kind === 'craft' ? (job.until ?? job.qty) : job.kind === 'fight' ? job.qty : Math.round((job.sec / 3600) * 10) / 10);
+  const [qty, setQty] = useState(job.kind === 'craft' ? (job.until ?? job.qty) : job.kind === 'fight' ? job.qty : editorHours(job.sec));
+  const [touched, setTouched] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
   const [keep, setKeep] = useState(job.kind === 'craft' ? (job.keep ?? 0) : job.kind === 'fight' ? (job.keepHeal ?? 0) : 0);
   const drops = job.kind === 'fight' ? (MONSTERS[job.monsterId]?.loot ?? []) : [];
   const [huntItem, setHuntItem] = useState(job.kind === 'fight' ? (job.until?.itemId ?? '') : '');
@@ -263,7 +267,12 @@ function JobEditor({ job, index, onDone }: { job: QueueJob; index: number; onDon
   const save = () => {
     if (job.kind === 'craft') game.editQueued(index, mode === 'until' ? { until: qty, keep } : { until: null, qty, keep });
     else if (job.kind === 'fight') game.editQueued(index, { qty, keepHeal: keep, hunt: huntItem ? { itemId: huntItem, qty: huntQty } : null });
-    else game.editQueued(index, { hours: qty });
+    else if (touched) {
+      // Untouched, the job keeps its length exactly; typed, it must be a length a job can have.
+      const why = timedHoursProblem(job.activity, qty, job.sec);
+      if (why) return setProblem(why);
+      game.editQueued(index, { hours: qty });
+    }
     onDone();
   };
   const name = jobName(job);
@@ -281,7 +290,11 @@ function JobEditor({ job, index, onDone }: { job: QueueJob; index: number; onDon
         step={job.kind === 'timed' ? 0.5 : 1}
         aria-label={job.kind === 'craft' ? (mode === 'times' ? 'How many times' : 'How many to hold') : job.kind === 'fight' ? 'Kills at most' : 'Hours (0: until it stops by itself)'}
         value={qty}
-        onChange={(e) => setQty(num(e.target.value))}
+        onChange={(e) => {
+          setQty(num(e.target.value));
+          setTouched(true);
+          setProblem(null);
+        }}
         style={{ width: '6em' }}
       />
       <span className="muted">{job.kind === 'fight' ? 'kills' : job.kind === 'timed' ? 'hours' : ''}</span>
@@ -305,6 +318,11 @@ function JobEditor({ job, index, onDone }: { job: QueueJob; index: number; onDon
             ))}
           </select>
         </label>
+      )}
+      {problem && (
+        <span className="text-xs" role="alert">
+          {problem}
+        </span>
       )}
       <button className="small primary" onClick={save}>
         Change
@@ -390,7 +408,7 @@ function StuckHelp({ job, index }: { job: QueueJob; index: number }) {
           className="small"
           title={source.text}
           onClick={() => {
-            setReturnTrip({ label: `${jobName(job)} in the queue`, queue: true, itemId: found.itemId, need: itemCount(s, found.itemId) + found.short });
+            setReturnTrip({ label: `${jobName(job)} in the queue`, queue: true, itemId: found.itemId, need: haveForCost(s, found.itemId) + found.short });
             go(source.to ?? source.page!, source.focus);
           }}
         >
@@ -427,7 +445,8 @@ function TimedAdder() {
   const def = TIMED_ACTIVITIES.find((a) => a.id === activity)!;
   const chosenDao = daos.includes(dao as DaoId) ? (dao as DaoId) : daos[0];
   const toEnd = untilStops && def.untilStops;
-  const ok = (toEnd || (hours > 0 && hours <= TIMED_JOB_MAX_HOURS)) && (activity !== 'contemplate' || !!chosenDao);
+  const problem = timedHoursProblem(activity, toEnd ? 0 : hours);
+  const ok = !problem && (activity !== 'contemplate' || !!chosenDao);
   return (
     <div className="row wrap">
       <select aria-label="Activity to queue" value={activity} onChange={(e) => setPick(e.target.value as TimedActivity)}>
@@ -470,6 +489,11 @@ function TimedAdder() {
           <span className="muted">until it stops by itself</span>
         </label>
       )}
+      {problem && (
+        <span className="text-xs" role="alert">
+          {problem}
+        </span>
+      )}
       <button disabled={!ok} onClick={() => game.queueTimed(activity, toEnd ? 0 : hours, activity === 'contemplate' ? chosenDao : undefined)}>
         Add the activity
       </button>
@@ -487,7 +511,9 @@ export function QueueButton() {
   const [open, setOpen] = useState(false);
   useEffect(() => onOpenQueueDrawer(() => setOpen(true)), []);
   const panel = useRef<HTMLDialogElement>(null);
-  useDialogFocus(panel, () => setOpen(false), open);
+  // The panel only exists while open, so focus setup waits for it; the page beside it stays usable,
+  // so Tab is not trapped (Escape closes it and focus goes back to the opener).
+  useDialogFocus(panel, () => setOpen(false), true, { present: open, trap: false });
   const n = s.activityQueue.length;
   const running = queueRunning(s);
   return (

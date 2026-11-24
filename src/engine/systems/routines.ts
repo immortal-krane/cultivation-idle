@@ -150,8 +150,8 @@ export function rememberJob(state: GameState, job: QueueJob): void {
 
 export function setRestock(state: GameState, itemId: string, below: number, to: number): boolean {
   const base = ITEMS[itemId]?.baseId ?? itemId;
-  if (!ITEMS[base] || !(below >= 1) || !(to > below)) return false;
-  const rule: RestockRule = { itemId: base, below: Math.floor(below), to: Math.floor(to) };
+  if (!ITEMS[base] || !Number.isInteger(below) || !Number.isInteger(to) || below < 1 || to <= below) return false;
+  const rule: RestockRule = { itemId: base, below, to };
   const at = state.restock.findIndex((r) => r.itemId === base);
   if (at >= 0) state.restock[at] = rule;
   else if (state.restock.length >= RESTOCK_MAX) return false;

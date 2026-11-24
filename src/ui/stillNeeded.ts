@@ -1,6 +1,6 @@
 import type { GameState } from '../engine/state';
 import { goalHave } from '../engine/systems/presets';
-import { itemCount } from '../engine/systems/inventory';
+import { haveForCost } from '../engine/systems/inventory';
 import { ITEMS } from '../data/items';
 import { useReturnTrip, type ReturnTrip } from './returnTrip';
 
@@ -14,7 +14,8 @@ import { useReturnTrip, type ReturnTrip } from './returnTrip';
 export function stillNeeded(state: GameState, itemId: string, trip: ReturnTrip | null): { n: number; why: string } | null {
   const base = ITEMS[itemId]?.baseId ?? itemId;
   if (trip && (ITEMS[trip.itemId]?.baseId ?? trip.itemId) === base) {
-    const n = trip.need - itemCount(state, trip.itemId);
+    // Any grade of a pill counts, as the plan that sent you counted it (batchPlan.ts).
+    const n = trip.need - haveForCost(state, trip.itemId);
     if (n > 0) return { n, why: 'for your plan' };
   }
   const goal = state.goals.find((g) => g.itemId === base);

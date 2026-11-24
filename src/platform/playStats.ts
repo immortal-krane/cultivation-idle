@@ -37,19 +37,32 @@ export function shouldSend(o: { enabled: boolean; created: boolean; lastDay: str
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-/** Send today's row if it has not gone yet. Failing quietly is fine: it is only a count. */
+let inFlight = false;
+
+/** Send today's row if it has not gone yet. Failing quietly is fine: it is only a count. The day is only
+ * marked sent after the server accepted the row, so a failed try is retried at the next check. */
 export async function sendDailyStats(state: GameState): Promise<void> {
+  if (inFlight) return;
   let lastDay: string | null = null;
   try {
     lastDay = localStorage.getItem(DAY_KEY);
   } catch {
     return;
   }
-  if (!supabase || !shouldSend({ enabled: getSettings().shareStats, created: state.created, lastDay, today: today(), itch: import.meta.env.MODE === 'itch' })) return;
+  const day = today();
+  if (!supabase || !shouldSend({ enabled: getSettings().shareStats, created: state.created, lastDay, today: day, itch: import.meta.env.MODE === 'itch' })) return;
+  inFlight = true;
   try {
-    localStorage.setItem(DAY_KEY, today());
+    const { error } = await supabase.from('play_stats').insert(statsRow(state));
+    if (error) return;
+    try {
+      localStorage.setItem(DAY_KEY, day);
+    } catch {
+      /* the row went; only the memory of it failed */
+    }
   } catch {
-    return;
+    /* network down: try again at the next check */
+  } finally {
+    inFlight = false;
   }
-  await supabase.from('play_stats').insert(statsRow(state));
 }

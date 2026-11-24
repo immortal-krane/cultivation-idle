@@ -152,4 +152,15 @@ describe('amounts and suggestions', () => {
     game.queueCraft(GATHER, 10);
     expect(restockDue(s)).toEqual([]);
   });
+
+  it('refuses fractional marks instead of saving a different rule, new or existing', () => {
+    const game = newSimGame(3);
+    const s = game.state;
+    expect(game.setRestock(ORE, 5.1, 5.9)).toBe(false);
+    expect(game.setRestock(ORE, 5, 20.5)).toBe(false);
+    expect(s.restock).toEqual([]);
+    expect(game.setRestock(ORE, 5, 20)).toBe(true);
+    expect(game.setRestock(ORE, 5.1, 5.9)).toBe(false);
+    expect(s.restock.find((r) => r.itemId === ORE)).toMatchObject({ below: 5, to: 20 });
+  });
 });

@@ -4,7 +4,7 @@ import { DAOS, type DaoId } from '../../data/daos';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { roomFor } from '../supporter';
 import type { ActionState, GameContext, GameState, IdleActivity, QueueJob, TimedActivity } from '../state';
-import { damageReduction, hitChance, newCombatState, RESPAWN_SEC } from './combat';
+import { damageReduction, hitChance, newCombatState, RESPAWN_SEC, woundBlocker } from './combat';
 import { critMultOf } from '../stats';
 import { ITEMS } from '../../data/items';
 import { haveForCost, itemCount } from './inventory';
@@ -18,6 +18,7 @@ import { nurtureBlocker } from './soul';
 import { belowBlocker } from './worldBelow';
 import { realmFightBlocker } from './secretRealm';
 import { amount } from '../numText';
+import { runsAt } from './queueProjection';
 
 // One queue for every activity (El [FATE], 2026-11-09). The work queue (crafts, a player's
 // suggestion) and the combat queue (Fěr, XjoeCZ) were two lists on two pages; now crafts, fights and
@@ -93,11 +94,29 @@ export function queueFight(state: GameState, regionId: string, monsterId: string
   return true;
 }
 
+/** The shortest timed job, in seconds: a typed 0.0001 hours is not a job, and must never round to "until it stops". */
+export const TIMED_JOB_MIN_SEC = 60;
+
+/**
+ * Why this many hours cannot be a timed job's length, or null when it can. 0 is "until it stops by
+ * itself", only for the activities that can; any other length converts to whole seconds first and must
+ * reach the minimum. `keepSec` is a job's own current length, which stays valid whatever it is.
+ */
+export function timedHoursProblem(activity: TimedActivity, hours: number, keepSec?: number): string | null {
+  const def = TIMED_ACTIVITIES.find((a) => a.id === activity);
+  if (!def) return 'That activity cannot be queued';
+  if (!Number.isFinite(hours) || hours < 0) return 'Enter a number of hours, 0 or more';
+  if (hours > TIMED_JOB_MAX_HOURS) return `At most ${TIMED_JOB_MAX_HOURS} hours`;
+  const sec = Math.round(hours * 3600);
+  if (keepSec !== undefined && sec === keepSec) return null;
+  if (hours === 0) return def.untilStops ? null : `${def.name} never stops by itself: give it a number of hours`;
+  if (sec < TIMED_JOB_MIN_SEC) return `Too short: at least ${TIMED_JOB_MIN_SEC / 60} minute (${Math.round((TIMED_JOB_MIN_SEC / 3600) * 1000) / 1000} hours)`;
+  return null;
+}
+
 /** An activity for so many hours; 0 hours is until it stops by itself, which meditation never does. */
 export function queueTimed(state: GameState, activity: TimedActivity, hours: number, daoId?: DaoId): boolean {
-  const def = TIMED_ACTIVITIES.find((a) => a.id === activity);
-  if (!def || queueRoom(state) <= 0 || !(hours >= 0) || hours > TIMED_JOB_MAX_HOURS) return false;
-  if (hours === 0 && !def.untilStops) return false;
+  if (queueRoom(state) <= 0 || timedHoursProblem(activity, hours)) return false;
   if (activity === 'contemplate' && !(daoId && DAOS[daoId])) return false;
   state.activityQueue.push({ kind: 'timed', activity, ...(activity === 'contemplate' ? { daoId } : {}), sec: Math.round(hours * 3600), spent: 0 });
   return true;
@@ -159,9 +178,7 @@ export function editJob(state: GameState, index: number, edit: JobEdit): boolean
     delete job.waiting;
     return job.done >= job.qty;
   }
-  if (edit.hours !== undefined && edit.hours >= 0 && edit.hours <= TIMED_JOB_MAX_HOURS) {
-    const def = TIMED_ACTIVITIES.find((a) => a.id === job.activity);
-    if (edit.hours === 0 && !def?.untilStops) return false;
+  if (edit.hours !== undefined && !timedHoursProblem(job.activity, edit.hours, job.sec)) {
     job.sec = Math.round(edit.hours * 3600);
     delete job.waiting;
     return job.sec > 0 && job.spent >= job.sec;
@@ -250,7 +267,7 @@ function tryStart(g: GameContext, job: QueueJob): string | null {
   if (job.kind === 'fight') {
     const region = REGIONS.find((r) => r.id === job.regionId);
     if (!region || !MONSTERS[job.monsterId]) return 'That beast is not there';
-    const below = belowBlocker(s, region) ?? realmFightBlocker(s);
+    const below = belowBlocker(s, region) ?? realmFightBlocker(s) ?? woundBlocker(g);
     if (below) return below;
     if (s.combat) s.combat.nextMonsterId = job.monsterId;
     else s.combat = { ...newCombatState(job.monsterId), resource: 0 };
@@ -347,7 +364,11 @@ function satisfied(state: GameState, job: QueueJob): boolean {
   if (job.kind === 'fight' && job.until) return haveForCost(state, job.until.itemId) >= job.until.qty;
   if (job.kind !== 'craft' || job.until === undefined) return false;
   const out = SKILL_ACTIONS[job.actionId]?.outputs[0];
-  return !!out && itemCount(state, out.itemId) >= job.until;
+  // "Until I hold ten Qi Gathering Pills" counts a pill of any grade, as the plan that sized the job
+  // did (batchPlan.ts) and as every cost does (inventory.ts, costIds). It counted only the one grade
+  // the recipe names, so ten low-grade pills were planned as held and brewed for anyway (bug sprint
+  // 2026-11-24).
+  return !!out && haveForCost(state, out.itemId) >= job.until;
 }
 
 /** Why a job's own conditions stop it now (a reserve to keep), or null. */
@@ -497,15 +518,22 @@ export function jobEstimate(g: GameContext, job: QueueJob): { sec: number | null
   if (job.kind === 'craft') {
     const def = SKILL_ACTIONS[job.actionId];
     if (!def) return { sec: null, missing: [] };
+    // A job in the queue is counted where it stands, against what you will hold when its turn comes
+    // (batchPlan.ts, runsAt), so its row, the outlook and the reminder agree. A job not queued (a
+    // preview) is counted against the ring as it is.
+    const index = s.activityQueue.indexOf(job);
+    if (index >= 0) {
+      const at = runsAt(s, index);
+      if (at) return { sec: at.left * effectiveInterval(g, def), missing: at.missing };
+    }
     const per = def.outputs[0]?.qty ?? 1;
-    const left =
-      job.until !== undefined
-        ? Math.min(job.qty - job.made, Math.ceil(Math.max(0, job.until - itemCount(s, def.outputs[0]?.itemId ?? '')) / per))
-        : job.qty - job.made;
-    const missing = def.inputs
-      .map((i) => ({ itemId: i.itemId, qty: i.qty * left + (job.keep ?? 0) - haveForCost(s, i.itemId) }))
-      .filter((m) => m.qty > 0);
-    return { sec: Math.max(0, left) * effectiveInterval(g, def), missing };
+    const left = Math.max(
+      0,
+      job.until !== undefined ? Math.min(job.qty - job.made, Math.ceil(Math.max(0, job.until - haveForCost(s, def.outputs[0]?.itemId ?? '')) / per)) : job.qty - job.made,
+    );
+    // A job with nothing left to make needs nothing.
+    const missing = left > 0 ? def.inputs.map((i) => ({ itemId: i.itemId, qty: i.qty * left + (job.keep ?? 0) - haveForCost(s, i.itemId) })).filter((m) => m.qty > 0) : [];
+    return { sec: left * effectiveInterval(g, def), missing };
   }
   const m = MONSTERS[job.monsterId];
   if (!m) return { sec: null, missing: [] };

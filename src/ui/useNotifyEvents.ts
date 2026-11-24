@@ -38,7 +38,7 @@ export function useNotifyEvents(): void {
     if (emerged && !before.emerged) send('seclusion', 'Your seclusion has ended', 'You emerge. Come and see what the time brought.', 'seclusion');
     if (defeats > before.defeats) send('defeat', 'Driven out of a fight', 'You fled to recover, and have gone back to meditating.', 'defeat');
     if (realmOpen && realmOpen !== before.realmOpen && realm) send('secretRealm', 'A secret realm has opened', `The ${realm.def.name} is open for ${realm.def.openMinutes} minutes.`, 'secret-realm');
-    if (before.queue && !queue && s.activityQueue.length === 0) send('queue', 'Your queue is done', 'Every job in it is finished. You have gone back to meditating.', 'queue');
+    if (before.queue && !queue && s.activityQueue.length === 0) send('queue', 'Your queue is done', 'Every job in it is finished. Your default activity has taken over.', 'queue');
     if (invaded && invaded !== before.invaded) send('invasion', 'Invaders on the march', 'A town is under attack. Hold its gate from Combat, World Events.', 'invasion');
     was.current = { ready, emerged, defeats, realmOpen, queue, invaded };
     // realm is read through realmOpen, its id; the object itself is new every render.

@@ -1,10 +1,10 @@
 import { ITEMS } from '../data/items';
 import { SKILL_ACTIONS, SKILLS } from '../data/skills';
 import { queueRoom } from '../engine/systems/activityQueue';
-import { planBatch, runsToHold } from '../engine/systems/batchPlan';
+import { planBatch, runsToHold, batchJobs } from '../engine/systems/batchPlan';
 import { useState } from 'react';
 import { usableSources } from '../engine/systems/codex';
-import { itemCount } from '../engine/systems/inventory';
+import { haveForCost } from '../engine/systems/inventory';
 import { useGo } from './go';
 import { setReturnTrip } from './returnTrip';
 import { useGame } from './useGame';
@@ -40,6 +40,8 @@ export function BatchPlan({
   const plan = planBatch(s, actionId, runs, keep);
   const short = plan.lines.filter((l) => l.short > 0 && l.depth === 0);
   const room = queueRoom(s);
+  // Every job it would add, the batch split at the job size as it will be (batchPlan.ts, batchJobs).
+  const needs = batchJobs(plan, actionId, hold !== null ? { qty: 1, until: hold } : { qty: runs }).length;
   const ahead = s.activityQueue.length;
   // Off to where a missing ingredient comes from, with the way back to this plan as it stands.
   const toSource = (itemId: string, short: number, src: { page: string | null; to?: string; focus?: string }) => {
@@ -49,7 +51,7 @@ export function BatchPlan({
       page: `skill:${def.skill}`,
       focus: where === 'card' ? `recipe:${actionId}` : 'queue-adder',
       itemId,
-      need: itemCount(s, itemId) + short,
+      need: haveForCost(s, itemId) + short,
       restore: { actionId, mode: hold !== null ? 'until' : 'times', qty: amountNow, keep, where },
     });
     go(src.to ?? src.page!, src.focus);
@@ -100,13 +102,13 @@ export function BatchPlan({
         ))}
         {runs > 0 && (
           <div>
-            <button className="small" disabled={room < plan.jobs.length + 1} onClick={queueAll}>
+            <button className="small" disabled={room < needs} onClick={queueAll}>
               {plan.jobs.length ? `Queue the ${plan.jobs.length} ${plan.jobs.length === 1 ? 'craft' : 'crafts'} it needs, then the batch` : 'Queue the batch'}
             </button>
-            {room < plan.jobs.length + 1 && (
+            {room < needs && (
               <span className="faint text-xs">
                 {' '}
-                Needs {plan.jobs.length + 1} places, the queue has {Math.max(0, room)}. Nothing is added until all of it fits.
+                Needs {needs} places, the queue has {Math.max(0, room)}. Nothing is added until all of it fits.
               </span>
             )}
             {added !== null && (

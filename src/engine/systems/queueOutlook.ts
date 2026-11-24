@@ -1,8 +1,9 @@
 import { ITEMS } from '../../data/items';
 import { SKILL_ACTIONS } from '../../data/skills';
-import type { GameContext, QueueJob } from '../state';
+import type { GameContext } from '../state';
 import { IDLE_ACTIVITIES, idleBlocker, jobEstimate, jobName, queueRunning, queueWaiting } from './activityQueue';
-import { queueShortages } from './batchPlan';
+import { queueShortages, runsAt } from './queueProjection';
+import { effectiveInterval } from './skills';
 
 // "Can I log off now?" (the roadmap's stage 52): what the queue is doing, what comes next, and the
 // first thing that will stop it, kept apart by kind. Work that simply finishes, a supply that runs
@@ -48,8 +49,12 @@ export function queueOutlook(g: GameContext): QueueOutlook | null {
     const job = q[i];
     if (short[i]?.length) {
       const what = short[i].map((m) => ITEMS[m.itemId]?.name ?? m.itemId).join(' and ');
-      // It still makes what it has the ingredients for before it runs short.
-      const sec = elapsed + (jobEstimate(g, job).sec ?? 0) * shareBeforeShort(job, short[i]);
+      // It still makes the whole runs it will have the ingredients for, keeping its reserve, before it
+      // runs short (batchPlan.ts, runsAt). A share of the job's count was used, and an "until I hold"
+      // job counts 9,999, so one affordable craft of ten read as nearly all of them (bug sprint 2026-11-24).
+      const at = runsAt(s, i);
+      const def = job.kind === 'craft' ? SKILL_ACTIONS[job.actionId] : undefined;
+      const sec = elapsed + (at && def ? at.affordable * effectiveInterval(g, def) : 0);
       return { now, next, after, paused: false, stop: { kind: 'runsOut', sec, text: `${what} runs short for ${jobName(job)}` } };
     }
     // A craft waiting only for its ingredients is told by the shortages above: once the jobs ahead
@@ -66,17 +71,3 @@ export function queueOutlook(g: GameContext): QueueOutlook | null {
   return { now, next, after, paused: false, stop: { kind: 'done', sec: elapsed, text: 'The queue is done' } };
 }
 
-/** How much of a craft gets made before an ingredient runs short: the scarcest ingredient's share. */
-function shareBeforeShort(job: QueueJob, short: { itemId: string; qty: number }[]): number {
-  if (job.kind !== 'craft') return 0;
-  const def = SKILL_ACTIONS[job.actionId];
-  if (!def) return 0;
-  const left = Math.max(1, job.qty - job.made);
-  let share = 1;
-  for (const m of short) {
-    const per = def.inputs.find((inp) => inp.itemId === m.itemId)?.qty ?? 1;
-    const need = per * left + (job.keep ?? 0);
-    share = Math.min(share, Math.max(0, (need - m.qty) / need));
-  }
-  return share;
-}

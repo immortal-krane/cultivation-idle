@@ -1,4 +1,4 @@
-import { MONSTERS } from '../../data/combat';
+import { CRAFT_JOB_MAX } from '../../data/crafting';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { ITEMS } from '../../data/items';
 import type { SkillActionDef } from '../../data/types';
@@ -7,6 +7,11 @@ import { queueCraft, queueRoom } from './activityQueue';
 import { itemSources } from './codex';
 import { haveForCost } from './inventory';
 import { skillLevel } from './skills';
+import { canMakeNow, certain, heldAfterQueue, keyOf, projectQueue } from './queueProjection';
+
+// The projection lives in queueProjection.ts; these are its names as the planner has always offered them.
+export { canMakeNow, heldAfterQueue, projectQueue, queueShortages, runsAt, type CraftRuns, type Projection } from './queueProjection';
+import { realmTitle } from '../../data/realms';
 
 // Plan a batch (the roadmap's stage 33, a review, 2026-11-10): ask for fifty pills and see every
 // ingredient, what you hold of it, how much is missing, and how to make the rest, down through the
@@ -53,92 +58,28 @@ function makersOf(itemId: string): SkillActionDef[] {
   return makers[ITEMS[itemId]?.baseId ?? itemId] ?? [];
 }
 
-/** The recipe to make an item with: the best one your level allows, or the easiest if none yet. */
-function chooseMaker(state: GameState, itemId: string, seen: Set<string>): SkillActionDef | null {
+
+/** What still stands between you and a recipe, in a few words: a level, a realm, a lost recipe. */
+function makerNeeds(state: GameState, a: SkillActionDef): string {
+  const needs: string[] = [];
+  if (skillLevel(state, a.skill) < a.level) needs.push(`level ${a.level}`);
+  if (a.realmReq !== undefined && state.player.realm < a.realmReq) needs.push(realmTitle(a.realmReq));
+  if (a.lost && !state.roads.recipes.includes(a.id)) needs.push('found its lost recipe');
+  return needs.join(' and ');
+}
+
+/**
+ * The recipe to make an item with: the best one you can make now. One you cannot make yet is never
+ * planned as if it would run (it chose by level alone, and fell back to one above your level: bug
+ * sprint 2026-11-24); it comes back as `later`, to name with what it needs.
+ */
+function chooseMaker(state: GameState, itemId: string, seen: Set<string>): { maker: SkillActionDef | null; later: SkillActionDef | null } {
   const all = makersOf(itemId).filter((a) => !seen.has(a.id));
-  if (!all.length) return null;
-  const open = all.filter((a) => skillLevel(state, a.skill) >= a.level).sort((a, b) => b.level - a.level);
-  return open[0] ?? [...all].sort((a, b) => a.level - b.level)[0];
+  const open = all.filter((a) => canMakeNow(state, a)).sort((a, b) => b.level - a.level);
+  if (open[0]) return { maker: open[0], later: null };
+  return { maker: null, later: [...all].sort((a, b) => (a.realmReq ?? 0) - (b.realmReq ?? 0) || a.level - b.level)[0] ?? null };
 }
 
-/** The key an item is counted under: a pill of any grade counts as the pill (inventory.ts, costIds). */
-const keyOf = (itemId: string) => ITEMS[itemId]?.baseId ?? itemId;
-
-/** Whether a recipe's output is certain: no chance, or a chance of one. */
-const certain = (o: { chance?: number }) => o.chance === undefined || o.chance >= 1;
-
-/** What the jobs already queued will leave you with, when they have all run (a player, 2026-11-21). */
-export interface Projection {
-  /** Of each item (by `keyOf`): held now, less what queued crafts still spend, plus what they surely make. */
-  pool: Map<string, number>;
-  /** Items the queue may give but not surely (a chance on a craft, a beast's drops): not counted. */
-  uncertain: Set<string>;
-}
-
-/**
- * Walk the queue in order, as it will run: each craft's remaining runs (the one under way counts only
- * what it has still to make) spend their ingredients and add what they surely make. A craft that
- * cannot afford all its runs is counted only for the runs it can afford, keeping its own reserve, so
- * a plan never leans on output that will not come. Fights add nothing certain: their drops are
- * flagged, not counted.
- */
-export function projectQueue(state: GameState, jobs = state.activityQueue): Projection {
-  const pool = new Map<string, number>();
-  const uncertain = new Set<string>();
-  const get = (id: string) => {
-    const k = keyOf(id);
-    if (!pool.has(k)) pool.set(k, haveForCost(state, k));
-    return pool.get(k)!;
-  };
-  for (const job of jobs) {
-    if (job.kind === 'fight') {
-      for (const d of MONSTERS[job.monsterId]?.loot ?? []) uncertain.add(keyOf(d.itemId));
-      continue;
-    }
-    if (job.kind !== 'craft') continue;
-    const def = SKILL_ACTIONS[job.actionId];
-    if (!def) continue;
-    const main = def.outputs[0];
-    let left = Math.max(0, job.qty - job.made);
-    if (job.until !== undefined && main) left = Math.min(left, Math.ceil(Math.max(0, job.until - get(main.itemId)) / Math.max(1, main.qty)));
-    for (const i of def.inputs) left = Math.min(left, Math.floor(Math.max(0, get(i.itemId) - (job.keep ?? 0)) / i.qty));
-    if (left <= 0) continue;
-    for (const i of def.inputs) pool.set(keyOf(i.itemId), get(i.itemId) - i.qty * left);
-    for (const o of def.outputs) {
-      if (certain(o)) pool.set(keyOf(o.itemId), get(o.itemId) + o.qty * left);
-      else uncertain.add(keyOf(o.itemId));
-    }
-  }
-  return { pool, uncertain };
-}
-
-/**
- * What each craft in the queue will be short of when its turn comes: what you hold, less what the jobs
- * before it spend, plus what they surely make. A reorder that puts a craft ahead of the gathering
- * that feeds it shows here at once.
- */
-export function queueShortages(state: GameState): { itemId: string; qty: number }[][] {
-  const q = state.activityQueue;
-  return q.map((job, i) => {
-    if (job.kind !== 'craft') return [];
-    const def = SKILL_ACTIONS[job.actionId];
-    if (!def) return [];
-    const { pool } = projectQueue(state, q.slice(0, i));
-    const main = def.outputs[0];
-    let left = Math.max(0, job.qty - job.made);
-    if (job.until !== undefined && main) {
-      const have = pool.get(keyOf(main.itemId)) ?? haveForCost(state, keyOf(main.itemId));
-      left = Math.min(left, Math.ceil(Math.max(0, job.until - have) / Math.max(1, main.qty)));
-    }
-    return def.inputs
-      .map((inp) => {
-        const k = keyOf(inp.itemId);
-        const have = pool.has(k) ? pool.get(k)! : haveForCost(state, k);
-        return { itemId: inp.itemId, qty: inp.qty * left + (job.keep ?? 0) - have };
-      })
-      .filter((m) => m.qty > 0);
-  });
-}
 
 /**
  * The plan for making this recipe `runs` times, appended to the end of the queue. What you will hold
@@ -172,7 +113,8 @@ export function planBatch(state: GameState, actionId: string, runs: number, keep
       if (short > 0 && uncertain.has(keyOf(input.itemId))) line.uncertain = true;
       lines.push(line);
       if (line.short <= 0) continue;
-      const maker = depth < MAX_DEPTH ? chooseMaker(state, input.itemId, seen) : null;
+      const choice = depth < MAX_DEPTH ? chooseMaker(state, input.itemId, seen) : { maker: null, later: null };
+      const maker = choice.maker;
       if (maker) {
         const per = maker.outputs.find((o) => certain(o) && keyOf(o.itemId) === keyOf(input.itemId))?.qty ?? 1;
         const n = Math.ceil(line.short / per);
@@ -191,7 +133,8 @@ export function planBatch(state: GameState, actionId: string, runs: number, keep
           }
         }
       } else {
-        line.source = itemSources(input.itemId)[0]?.hint;
+        // Found somewhere, or made later by a recipe you cannot use yet: said, never planned as made.
+        line.source = itemSources(input.itemId)[0]?.hint ?? (choice.later ? `${choice.later.name}, once you have ${makerNeeds(state, choice.later)}` : undefined);
       }
     }
   };
@@ -204,7 +147,28 @@ export function planBatch(state: GameState, actionId: string, runs: number, keep
     if (there) there.qty += j.qty;
     else merged.push({ ...j });
   }
-  return { lines, jobs: merged };
+  return { lines, jobs: merged.flatMap((j) => inJobs(j.actionId, j.qty)) };
+}
+
+/**
+ * A craft of any size as queue jobs: one job holds at most CRAFT_JOB_MAX, so more is split into jobs
+ * of that size, in order. 39,996 copper ore was one job the queue cut to 9,999 while the plan said it
+ * was all there (bug sprint 2026-11-24); the plan's job list is now what is queued, count and all.
+ */
+export function inJobs(actionId: string, qty: number): { actionId: string; qty: number }[] {
+  const out: { actionId: string; qty: number }[] = [];
+  for (let left = Math.floor(qty); left > 0; left -= CRAFT_JOB_MAX) out.push({ actionId, qty: Math.min(CRAFT_JOB_MAX, left) });
+  return out;
+}
+
+/**
+ * Every job queuing a plan adds, in order: what feeds the batch, then the batch itself (split like the
+ * rest; a batch "until you hold" is one job). What the button counts, what the room is checked
+ * against, and what goes in, are this one list.
+ */
+export function batchJobs(plan: BatchPlan, actionId: string, last: { qty: number; until?: number }): { actionId: string; qty: number; until?: number }[] {
+  const tail = last.until !== undefined ? [{ actionId, qty: CRAFT_JOB_MAX, until: last.until }] : inJobs(actionId, last.qty);
+  return [...plan.jobs, ...tail];
 }
 
 /**
@@ -212,20 +176,36 @@ export function planBatch(state: GameState, actionId: string, runs: number, keep
  * so the queue never holds half a chain. Returns how many jobs were added (0 when it did not fit).
  */
 export function queuePlan(state: GameState, actionId: string, plan: BatchPlan, last: { qty: number; until?: number; keep?: number }): number {
-  const total = plan.jobs.length + 1;
-  if (queueRoom(state) < total || !SKILL_ACTIONS[actionId]) return 0;
+  // Nothing to make (no runs, or a hold below one): refused before anything changes (bug sprint 2026-11-24).
+  const until = last.until !== undefined && Number.isFinite(last.until) && last.until >= 1 ? Math.floor(last.until) : undefined;
+  if (last.until !== undefined && until === undefined) return 0;
+  if (until === undefined && !(Number.isFinite(last.qty) && last.qty >= 1)) return 0;
+  const all = batchJobs(plan, actionId, { qty: last.qty, ...(until !== undefined ? { until } : {}) });
+  if (queueRoom(state) < all.length || !SKILL_ACTIONS[actionId]) return 0;
   const reserve = last.keep && last.keep > 0 ? { keep: last.keep } : {};
-  for (const j of plan.jobs) queueCraft(state, j.actionId, j.qty, reserve);
-  queueCraft(state, actionId, last.qty, { ...(last.until !== undefined ? { until: last.until } : {}), ...reserve });
-  return total;
+  const before = state.activityQueue.length;
+  for (const j of all) {
+    if (!queueCraft(state, j.actionId, j.qty, { ...(j.until !== undefined ? { until: j.until } : {}), ...reserve })) {
+      // One would not go in: none of it does, and the queue is as it was.
+      state.activityQueue.length = before;
+      return 0;
+    }
+  }
+  return state.activityQueue.length - before;
 }
 
-/** How many times to make a recipe to hold `hold` of what it makes. */
+/**
+ * How many times to make a recipe to hold `hold` of what it makes, after the jobs in `state`'s queue
+ * have run: what they surely make counts, and what they spend of it is taken off. It counted only the
+ * ring as it is, so ten stones already queued were asked for again, and a target held now but spent by
+ * an earlier craft was taken as met (bug sprint 2026-11-24). For a job in the middle, pass the queue
+ * up to it (feedPlan).
+ */
 export function runsToHold(state: GameState, actionId: string, hold: number): number {
   const def = SKILL_ACTIONS[actionId];
   const out = def?.outputs[0];
   if (!out) return 0;
-  return Math.max(0, Math.ceil((hold - haveForCost(state, out.itemId)) / out.qty));
+  return Math.max(0, Math.ceil((hold - heldAfterQueue(state, out.itemId)) / out.qty));
 }
 
 /**
@@ -278,9 +258,3 @@ export function goalMaker(state: GameState, itemId: string, left = 1): SkillActi
   );
 }
 
-/** How many of an item you will hold once the queue has run: what it surely makes counted, chance not. */
-export function heldAfterQueue(state: GameState, itemId: string): number {
-  const k = keyOf(itemId);
-  const { pool } = projectQueue(state);
-  return pool.has(k) ? pool.get(k)! : haveForCost(state, k);
-}

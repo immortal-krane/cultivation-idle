@@ -7,6 +7,7 @@ import {
   WIND_JOINTS, windMark, type HandPlay, type InkGame,
 } from './handGames';
 import type { HandSkill } from './handStations';
+import { createHandInput } from './handInput';
 import { NO_INK_LAYER } from './InkPass';
 
 /**
@@ -29,11 +30,13 @@ export function HandWork({ play, onDone, onCancel }: { play: RefObject<HandPlay 
   }, [onDone]);
   // What the panel's buttons do, set up with the loop below.
   const act = useRef({ hold: (on: boolean) => void on, press: (point?: number) => void point });
+  const input = useRef(createHandInput());
   useEffect(() => {
-    let held = false;
+    const inp = input.current;
+    inp.reset();
     act.current = {
       hold: (on) => {
-        held = on;
+        inp.pointerHold(on);
       },
       press: (point) => {
         if (play.current) play.current = pressPlay(play.current, point);
@@ -44,7 +47,7 @@ export function HandWork({ play, onDone, onCancel }: { play: RefObject<HandPlay 
     const tick = (now: number) => {
       const p = play.current;
       if (!p) return;
-      const next = stepPlay(p, held, Math.min(0.1, (now - last) / 1000));
+      const next = stepPlay(p, inp.held(), Math.min(0.1, (now - last) / 1000));
       last = now;
       play.current = next;
       redraw((n) => n + 1);
@@ -65,11 +68,23 @@ export function HandWork({ play, onDone, onCancel }: { play: RefObject<HandPlay 
         if (down && !e.repeat) act.current.press(Number(digit[1]) - 1);
         return;
       }
-      if (e.code !== 'Space') return;
+      if (e.code !== 'Space') {
+        if (down) inp.keyDown(e.code, e.repeat);
+        return;
+      }
       e.preventDefault();
-      if (HELD[p.skill]) held = down;
-      else if (down && !e.repeat) act.current.press();
+      if (down) inp.keyDown(e.code, e.repeat);
+      else inp.keyUp(e.code);
+      // Held games read the key from the input; the others act once per press.
+      if (down && !HELD[p.skill] && inp.spacePress(e.repeat)) act.current.press();
     };
+    // The keyup can land outside the game: letting go there must not leave the key held.
+    const lose = () => inp.reset();
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') inp.reset();
+    };
+    window.addEventListener('blur', lose);
+    document.addEventListener('visibilitychange', onVisibility);
     const onDown = key(true);
     const onUp = key(false);
     window.addEventListener('keydown', onDown);
@@ -78,6 +93,8 @@ export function HandWork({ play, onDone, onCancel }: { play: RefObject<HandPlay 
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onDown);
       window.removeEventListener('keyup', onUp);
+      window.removeEventListener('blur', lose);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [play]);
 
@@ -90,7 +107,7 @@ export function HandWork({ play, onDone, onCancel }: { play: RefObject<HandPlay 
     </button>
   );
   const pressButton = (label: string) => (
-    <button type="button" className="primary hand-stoke" onPointerDown={() => act.current.press()}>
+    <button type="button" className="primary hand-stoke" onPointerDown={() => act.current.press()} onClick={(e) => input.current.click(e.detail) && act.current.press()}>
       {label} <kbd>Space</kbd>
     </button>
   );

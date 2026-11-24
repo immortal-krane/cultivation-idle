@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Game } from '../engine/game';
 import { createInitialState } from '../engine/state';
 import { reconcile } from './settings';
-import { shouldSend, statsRow } from './playStats';
+import { sendDailyStats, shouldSend, statsRow } from './playStats';
+
+const insert = vi.hoisted(() => vi.fn());
+vi.mock('./supabase', () => ({ supabase: { from: () => ({ insert }) } }));
+vi.mock('./settings', async (orig) => ({ ...(await orig<typeof import('./settings')>()), getSettings: () => ({ shareStats: true }) }));
 
 describe('anonymous play statistics', () => {
   it('are off until the player says yes, as the privacy policy promised', () => {
@@ -28,5 +32,38 @@ describe('anonymous play statistics', () => {
     const row = statsRow(g.state);
     expect(row).toEqual({ realm: 6, life: 1, hours: 1.5 });
     expect(JSON.stringify(row)).not.toContain('Secret Name');
+  });
+});
+
+describe('sending the daily row', () => {
+  const store = new Map<string, string>();
+  beforeEach(() => {
+    store.clear();
+    insert.mockReset();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) });
+  });
+  const made = () => {
+    const g = new Game(createInitialState(2, 0), 'test');
+    g.state.created = true;
+    return g.state;
+  };
+
+  it('a failed upload is not counted as sent: the next check tries again', async () => {
+    const s = made();
+    insert.mockResolvedValueOnce({ error: { message: 'down' } }).mockResolvedValueOnce({ error: null });
+    await sendDailyStats(s);
+    expect(store.size).toBe(0);
+    await sendDailyStats(s);
+    expect(insert).toHaveBeenCalledTimes(2);
+    expect(store.size).toBe(1);
+    await sendDailyStats(s);
+    expect(insert).toHaveBeenCalledTimes(2);
+  });
+
+  it('two overlapping sends make one request', async () => {
+    const s = made();
+    insert.mockResolvedValue({ error: null });
+    await Promise.all([sendDailyStats(s), sendDailyStats(s)]);
+    expect(insert).toHaveBeenCalledTimes(1);
   });
 });

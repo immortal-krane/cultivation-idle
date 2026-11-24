@@ -20,7 +20,7 @@ import { campaign, type CampaignResult } from './systems/lowerRealms';
 import type { RoomKey } from '../data/abodeRooms';
 import { deleteLayout, moveFurniture, placeFurniture, resetRoom, saveLayout, setOutLayout, storeFurniture } from './systems/furniture';
 import { MONSTERS, PATHS, REGIONS, TECHNIQUES } from '../data/combat';
-import { techniqueReached } from './systems/combat';
+import { techniqueReached, woundBlocker } from './systems/combat';
 import type { PaceId } from '../data/cycles';
 import { DAOS, type DaoId, DAO_AUTO_THRESHOLDS, DAO_QUEUE_MAX } from '../data/daos';
 import { MANUALS } from '../data/manuals';
@@ -32,7 +32,7 @@ import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
 import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals, type TimedActivity, type IdleActivity, type ArtRule } from './state';
 import { activityKey, activityLabel, awayStory, stretchKind, stretchTotals, waitingReason, WORK_STRETCHES_MAX, type StretchKind, type WorkStretch } from './systems/away';
-import { playerStats, toxicityThreshold } from './stats';
+import { toxicityThreshold } from './stats';
 import { RESISTANCE_CAP } from '../data/resistance';
 import { ITEMS } from '../data/items';
 import { createCharacter, renameCharacter, type CharacterOptions } from './systems/character';
@@ -1114,7 +1114,7 @@ export class Game implements GameContext {
   queueBatchPlan(actionId: string, runs: number, opts: { until?: number; keep?: number } = {}): number {
     const plan = planBatch(this.state, actionId, runs, opts.keep ?? 0);
     const added = queuePlan(this.state, actionId, plan, { qty: opts.until !== undefined ? 1 : runs, ...opts });
-    if (added) {
+    if (added > 0) {
       rememberJob(this.state, this.state.activityQueue[this.state.activityQueue.length - 1]);
       this.commit();
     }
@@ -1280,12 +1280,8 @@ export class Game implements GameContext {
   /** Set the queue going, or carry on with it from where it was paused, from its first job that can be done now. */
   runQueue(): void {
     if (this.sealedIn()) return;
-    const head = this.state.activityQueue[0];
-    if (head?.kind === 'fight' && this.state.player.hp < playerStats(this.state, this.mods()).maxHp * 0.1) {
-      this.log('You are too wounded to fight. Rest first.', 'warning');
-      this.emit();
-      return;
-    }
+    // Too wounded to fight is asked of each fight as it starts (activityQueue.ts, tryStart), so a fight
+    // waits while the jobs that can run do, wherever it stands in the queue.
     this.stopCombat();
     startOrWait(this);
     this.commit();
@@ -1306,8 +1302,9 @@ export class Game implements GameContext {
       this.emit();
       return;
     }
-    if (this.state.player.hp < playerStats(this.state, this.mods()).maxHp * 0.1) {
-      this.log('You are too wounded to fight. Rest first.', 'warning');
+    const wounded = woundBlocker(this);
+    if (wounded) {
+      this.log(wounded, 'warning');
       this.emit();
       return;
     }

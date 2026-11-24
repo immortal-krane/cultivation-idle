@@ -1,6 +1,6 @@
 import { forgetSupporter, refreshSupporter, restoreSupporter } from './supporter';
 import { keepUniverseShared } from './friends';
-import { forgetBackups, keepBackup } from './backups';
+import { backupAfterSave, forgetBackups } from './backups';
 import { keepStandingFresh } from './heavenlyRanking';
 import type { User } from '@supabase/supabase-js';
 import { Game } from '../engine/game';
@@ -166,6 +166,8 @@ export class SessionController {
   private base: SyncBase = { stamp: null, touched: false };
   /** Counts the player's keys and taps, so a write knows whether any came while it was in flight. */
   private touches = 0;
+  /** Cloud erasures under way (deleteCloudSave): no write starts while one is. */
+  private deleting = 0;
   private reconciling = false;
   /**
    * The other tabs of this browser. Two tabs on one cultivator each ran the game and each wrote the
@@ -622,8 +624,8 @@ export class SessionController {
       this.noteOnReady = null;
     }
     game.onSaved = (saved, ok) => {
-      // An earlier copy once an hour, and at once when the save could not be written (platform/backups.ts).
-      void keepBackup(key, saved, !ok);
+      // An earlier copy once an hour, and at once when saving starts to fail (platform/backups.ts).
+      void backupAfterSave(key, saved, ok);
       if (this.snap.mode === 'cloud') {
         this.dirty = true;
         if (this.snap.sync.state === 'synced') this.setSync({ state: 'pending' });
@@ -665,20 +667,54 @@ export class SessionController {
    */
   async deleteCloudSave(): Promise<string | null> {
     if (!this.user) return 'You are not signed in.';
+    // Everything about the cultivator being erased is taken now: by the time the server answers,
+    // the player may have switched to another, and that one's sync state is not this one's.
+    const user = this.user;
+    const game = this.snap.game;
+    const slot = this.snap.slot ?? 0;
+    const key = this.key;
+    // No write may race the erasure: one already on its way finishes first (so it cannot land after
+    // the delete and put the copy back), and none starts until the delete is answered.
+    this.deleting++;
     try {
-      await deleteCloudSave(this.user.id, this.snap.slot ?? 0);
-      if (this.key) this.setBase(this.key, { ...this.base, stamp: null });
-      this.dirty = false;
-      this.setSync({ state: 'local', lastSyncedAt: null, error: null });
+      await this.whenIdle();
+      await deleteCloudSave(user.id, slot);
+      if (key) {
+        if (this.key === key && this.snap.game === game) this.setBase(key, { ...this.base, stamp: null });
+        // Switched away meanwhile: this cultivator's own remembered version, not the open one's.
+        else writeSyncBase(key, { ...(readSyncBase(key) ?? { touched: false }), stamp: null });
+      }
+      if (this.snap.game === game && this.user?.id === user.id) {
+        this.dirty = false;
+        this.setSync({ state: 'local', lastSyncedAt: null, error: null });
+      }
       return null;
     } catch (e) {
       return (e as Error).message;
+    } finally {
+      this.deleting--;
     }
+  }
+
+  /**
+   * A write that landed after the player left that cultivator: the account now holds this device's
+   * version, so the cultivator's remembered version says so. Left behind, opening it again looked
+   * like another device had played it. Whether it was played since is kept as it was.
+   */
+  private rememberLateWrite(key: string, r: { ok: boolean; stamp?: string }): void {
+    if (!r.ok || !r.stamp) return;
+    writeSyncBase(key, { touched: readSyncBase(key)?.touched ?? false, stamp: r.stamp });
+  }
+
+  /** Until no write or check of the account is under way (deleteCloudSave). */
+  private async whenIdle(): Promise<void> {
+    for (let i = 0; i < 400 && (this.pushing || this.reconciling); i++) await new Promise((r) => setTimeout(r, 25));
   }
 
   private async pushIfDirty(): Promise<void> {
     const game = this.snap.game;
-    if (!this.user || !game || !this.dirty || this.pushing || this.reconciling || this.snap.mode !== 'cloud' || !game.state.created) return;
+    if (!this.user || !game || !this.dirty || this.pushing || this.reconciling || this.deleting || this.snap.mode !== 'cloud' || !game.state.created) return;
+    const user = this.user;
     if (!navigator.onLine) {
       this.setSync({ state: 'offline' });
       return;
@@ -689,10 +725,11 @@ export class SessionController {
     this.dirty = false;
     this.setSync({ state: 'saving' });
     const touches = this.touches;
+    const key = this.key!;
     let refused = false;
     try {
       const r = await pushCloudSave(this.user.id, game.state, this.snap.slot ?? 0, this.base.stamp);
-      if (this.snap.game !== game) return;
+      if (this.snap.game !== game) return this.rememberLateWrite(key, r);
       if (r.ok) {
         this.setBase(this.key!, { stamp: r.stamp, touched: this.touches !== touches });
         this.setSync({ state: this.dirty ? 'pending' : 'synced', lastSyncedAt: r.at, error: null });
@@ -705,6 +742,9 @@ export class SessionController {
         refused = true;
       }
     } catch (e) {
+      // A late failure belongs to the cultivator it was for. Another one opened since, or the player
+      // signed out, and this must not mark that one unsynced or show this one's error on it.
+      if (this.snap.game !== game || this.user?.id !== user.id) return;
       this.dirty = true;
       this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
     } finally {
@@ -751,6 +791,7 @@ export class SessionController {
         this.set({ status: 'conflict', game: null, conflict: { local: localMeta(game.state), cloud: cloud.meta } });
       }
     } catch (e) {
+      if (this.snap.game !== game || this.user?.id !== user.id) return;
       this.dirty = true;
       this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
     } finally {
@@ -765,21 +806,27 @@ export class SessionController {
   /** After a refusal that turned out to be the same version: one more write, and if that is refused too, it is real. */
   private async pushOnceMore(): Promise<void> {
     const game = this.snap.game;
-    if (!this.user || !game || this.pushing || this.base.stamp === 'unknown') return;
+    if (!this.user || !game || this.pushing || this.deleting || this.base.stamp === 'unknown') return;
+    const user = this.user;
     this.pushing = true;
     this.dirty = false;
+    // As in pushIfDirty: play made while this write is on its way is not in it, and must still
+    // count as this device's own when the account is next weighed against it.
+    const touches = this.touches;
+    const key = this.key!;
     let refused = false;
     try {
-      const r = await pushCloudSave(this.user.id, game.state, this.snap.slot ?? 0, this.base.stamp);
-      if (this.snap.game !== game) return;
+      const r = await pushCloudSave(user.id, game.state, this.snap.slot ?? 0, this.base.stamp);
+      if (this.snap.game !== game) return this.rememberLateWrite(key, r);
       if (r.ok) {
-        this.setBase(this.key!, { stamp: r.stamp, touched: false });
+        this.setBase(this.key!, { stamp: r.stamp, touched: this.touches !== touches });
         this.setSync({ state: this.dirty ? 'pending' : 'synced', lastSyncedAt: r.at, error: null });
       } else {
         this.dirty = true;
         refused = true;
       }
     } catch (e) {
+      if (this.snap.game !== game || this.user?.id !== user.id) return;
       this.dirty = true;
       this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
     } finally {

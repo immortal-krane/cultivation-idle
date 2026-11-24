@@ -85,6 +85,20 @@ describe('the default activity', () => {
     expect(s.action).toMatchObject({ type: 'nurtureSoul', idle: true });
   });
 
+  it('the queue-done message names the default activity actually started', () => {
+    const game = newSimGame(1);
+    const s = game.state;
+    s.player.realm = SOUL_REALM;
+    game.setIdleActivity('nurtureSoul');
+    s.activityQueue = [];
+    game.queueCraft(GATHER, 1);
+    game.runQueue();
+    game.simulate(60, 1);
+    const done = s.log.filter((l) => /Queue: all done/.test(l.text)).at(-1);
+    expect(done?.text).toMatch(/nurture your soul, your default activity/);
+    expect(done?.text).not.toMatch(/meditat/);
+  });
+
   it('meditates instead, and says why, when the default cannot be done', () => {
     const game = newSimGame(1);
     const s = game.state;

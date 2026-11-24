@@ -29,6 +29,16 @@ interface Backup extends BackupInfo {
 let dbPromise: Promise<IDBDatabase> | null = null;
 /** When each save key was last copied, this session, so a copy is not looked for every fifteen seconds. */
 const lastAt = new Map<string, number>();
+/** Keys with a copy being written now: a second ordinary save meanwhile does not start another. */
+const writing = new Set<string>();
+/**
+ * Keys whose save is failing, and already have their emergency copy for this failure. Every failed
+ * autosave used to force a copy, and five failed autosaves (a minute and a quarter) pushed out every
+ * earlier copy with five of the same moment: the history was gone exactly when it was needed.
+ */
+const failing = new Set<string>();
+/** Tells copies of one millisecond apart (two kept at once, as an import does), so neither replaces the other. */
+let seq = 0;
 
 function open(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise;
@@ -75,13 +85,15 @@ async function all(key: string): Promise<Backup[]> {
 export async function keepBackup(key: string, state: GameState, now = false, at = Date.now()): Promise<boolean> {
   try {
     if (!now) {
+      if (writing.has(key)) return false;
       if (!lastAt.has(key)) lastAt.set(key, (await all(key))[0]?.at ?? 0);
       if (at - (lastAt.get(key) ?? 0) < BACKUP_EVERY_MS) return false;
     }
-    lastAt.set(key, at);
+    writing.add(key);
     const realm = REALMS[state.player.realm];
     const copy: Backup = {
-      id: `${key}|${at}`,
+      // Unique even within a millisecond, and added, never put: a copy never replaces another.
+      id: `${key}|${at}|${++seq}`,
       key,
       at,
       name: state.player.name || 'Nameless Cultivator',
@@ -91,8 +103,11 @@ export async function keepBackup(key: string, state: GameState, now = false, at 
     const db = await open();
     const tx = db.transaction(STORE, 'readwrite');
     const store = tx.objectStore(STORE);
-    store.put(copy);
+    store.add(copy);
     await done(tx);
+    // Only a copy that is really kept counts as this hour's: one that failed to write is tried again
+    // at the next ordinary save, not an hour later.
+    lastAt.set(key, Math.max(lastAt.get(key) ?? 0, at));
     const older = (await all(key)).slice(BACKUPS_KEPT);
     if (older.length) {
       const del = db.transaction(STORE, 'readwrite');
@@ -102,7 +117,26 @@ export async function keepBackup(key: string, state: GameState, now = false, at 
     return true;
   } catch {
     return false;
+  } finally {
+    writing.delete(key);
   }
+}
+
+/**
+ * The copy to keep after a save (session.ts, Game.onSaved): hourly while saves succeed; at once on the
+ * first failure of a run of failures (the emergency copy), then hourly again while it goes on, so the
+ * earlier history survives; and at once again on the first failure after a save has worked once more.
+ */
+export async function backupAfterSave(key: string, state: GameState, ok: boolean, at = Date.now()): Promise<boolean> {
+  if (ok) {
+    failing.delete(key);
+    return keepBackup(key, state, false, at);
+  }
+  if (failing.has(key)) return keepBackup(key, state, false, at);
+  const kept = await keepBackup(key, state, true, at);
+  // If even the emergency copy could not be written, the next failure tries again.
+  if (kept) failing.add(key);
+  return kept;
 }
 
 /** This cultivator's copies, newest first, without their contents. */
@@ -117,6 +151,7 @@ export async function listBackups(key: string): Promise<BackupInfo[]> {
 /** Let every copy of this cultivator go (a guest cultivator started over). Never throws. */
 export async function forgetBackups(key: string): Promise<void> {
   lastAt.delete(key);
+  failing.delete(key);
   try {
     const db = await open();
     const tx = db.transaction(STORE, 'readwrite');

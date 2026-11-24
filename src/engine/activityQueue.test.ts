@@ -5,7 +5,7 @@ import { SKILL_ACTIONS } from '../data/skills';
 import { newSimGame } from './balance/sim';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { QUEUE_MAX, queueRunning } from './systems/activityQueue';
+import { QUEUE_MAX, TIMED_JOB_MIN_SEC, editJob, queueRunning, queueTimed, timedHoursProblem } from './systems/activityQueue';
 import { contemplateBlocker } from './systems/dao';
 
 // One queue for every activity (El [FATE]): crafts, fights and timed activities, done in turn.
@@ -94,6 +94,38 @@ describe('timed activities in the queue', () => {
     expect(game.queueTimed('meditate', 0)).toBe(false);
     expect(game.queueTimed('meditate', 10_000)).toBe(false);
     expect(game.queueTimed('contemplate', 1)).toBe(false);
+  });
+
+  it('a tiny positive duration is refused, never rounded to "until it stops"', () => {
+    const game = newSimGame(3);
+    const s = game.state;
+    expect(game.queueTimed('meditate', 0.0001)).toBe(false);
+    expect(game.queueTimed('temper', 0.0001)).toBe(false);
+    expect(s.activityQueue.filter((j) => j.kind === 'timed' && j.sec === 0)).toHaveLength(0);
+    expect(timedHoursProblem('meditate', 0.0001)).toMatch(/Too short/);
+    expect(timedHoursProblem('meditate', 0)).toMatch(/never stops/);
+    expect(queueTimed(s, 'meditate', TIMED_JOB_MIN_SEC / 3600)).toBe(true);
+    // Intentional until-it-stops stays for the activities that support it.
+    expect(game.queueTimed('temper', 0)).toBe(true);
+    expect(s.activityQueue.at(-1)).toMatchObject({ kind: 'timed', activity: 'temper', sec: 0 });
+  });
+
+  it('editing a timed job validates the hours and keeps an unchanged length exactly', () => {
+    const game = newSimGame(3);
+    const s = game.state;
+    game.queueTimed('meditate', 2);
+    expect(editJob(s, 0, { hours: 0.0001 })).toBe(false);
+    expect(editJob(s, 0, { hours: 0 })).toBe(false);
+    expect(s.activityQueue[0]).toMatchObject({ sec: 7200 });
+    // A short job (30 s) and a quarter hour keep their length when confirmed unchanged.
+    s.activityQueue.push({ kind: 'timed', activity: 'temper', sec: 30, spent: 0 }, { kind: 'timed', activity: 'meditate', sec: 900, spent: 0 });
+    editJob(s, 1, { hours: 30 / 3600 });
+    editJob(s, 2, { hours: 0.25 });
+    expect(s.activityQueue[1]).toMatchObject({ sec: 30 });
+    expect(s.activityQueue[2]).toMatchObject({ sec: 900 });
+    // Changing a short job to another too-short length is refused.
+    expect(editJob(s, 1, { hours: 10 / 3600 })).toBe(false);
+    expect(s.activityQueue[1]).toMatchObject({ sec: 30 });
   });
 
   it('a Dao contemplated until it stops moves on when it fills', () => {

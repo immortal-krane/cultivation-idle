@@ -1,5 +1,5 @@
 import { ITEMS } from '../data/items';
-import { itemCount } from '../engine/systems/inventory';
+import { haveForCost } from '../engine/systems/inventory';
 import { openQueueDrawer } from './queueDrawer';
 import { useGo } from './go';
 import { armRestore, setReturnTrip, useReturnTrip } from './returnTrip';
@@ -14,7 +14,8 @@ export function ReturnBar() {
   const go = useGo();
   const trip = useReturnTrip();
   if (!trip) return null;
-  const have = itemCount(game.state, trip.itemId);
+  // Any grade of a pill counts, as the plan you left counted it (batchPlan.ts).
+  const have = haveForCost(game.state, trip.itemId);
   const name = ITEMS[trip.itemId]?.name ?? trip.itemId;
   const enough = have >= trip.need;
   const back = () => {

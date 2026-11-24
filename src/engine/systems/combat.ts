@@ -1,7 +1,7 @@
 import { CHAOS_SOUL_RANK, CHAOS_TURNS, DIVINE_READ_RANK, DIVINE_READ_TURNS, MARGIN_SEE_BLOW, MARGIN_SEE_TURNS, ORIGIN_SOUL_RANK, ORIGIN_WARNING, palaceArtMult, SOUL_WARD_TURNS, SOUL_WEAK_CAP, soulDamageBonusPct, soulWeak } from '../../data/soul';
 import { senseMargin } from './sense';
 import { daoPress } from './beyond';
-import { queueKill } from './activityQueue';
+import { deferJob, queueKill, runningJob } from './activityQueue';
 import { abilityExtra, abilityTier, abilityValue, atUnity, fusedIs } from './daoAbilities';
 import { BURN_SEC, BURN_STACKS, CHAOS_EFFECTS, CHAOS_SEC, DEATH_STACKS, BIG_HIT_SHARE, FLOW_GUARD_SEC, LIFE_COOLDOWN_SEC, PAINTING_SEC, ROOTED_AFTER_SEC, ROOTED_HOLD_SHARE, SABER_PAUSE_SEC, SLOW_STACKS } from '../../data/daoAbilities';
 import { beltSize } from './beyondPath';
@@ -67,6 +67,41 @@ import { activeStance, hasAwakened, hasTrait, indestructible, masteryOnKill, roa
 import { BLOODLINE_NUMBERS as BLOOD } from '../../data/bodyRoad';
 
 export const RESPAWN_SEC = 1.5;
+
+/** The healing the fight under way was told to keep: a queued fight's, or a dungeon run's. */
+export function healReserve(s: GameState): number | undefined {
+  const job = runningJob(s);
+  if (job?.kind === 'fight' && job.keepHeal !== undefined) return job.keepHeal;
+  if (s.action?.type === 'dungeon' && s.action.keepHeal !== undefined) return s.action.keepHeal;
+  return undefined;
+}
+
+/** A heal is needed and only the reserve is left: the fight ends here, as the player was promised. */
+function stopAtHealReserve(g: GameContext, itemId: string, reserve: number): void {
+  const s = g.state;
+  const name = ITEMS[itemId]?.name ?? 'healing items';
+  if (s.action?.type === 'dungeon') {
+    const d = DUNGEON_BY_ID[s.action.dungeonId];
+    pauseDungeon(s);
+    g.log(`You leave the ${d?.name ?? 'dungeon'}: your ${name} is down to the ${amount(reserve)} you keep. The run waits for you to take it up.`, 'info');
+    s.action = { type: 'meditate' };
+    s.combat = null;
+    return;
+  }
+  deferJob(g, `Keeping your last ${amount(reserve)} ${name}`);
+}
+
+/** Below this share of your vitality a fight is not started: rest first. */
+export const WOUNDED_FIGHT_SHARE = 0.1;
+
+/**
+ * Why a fight cannot be started now because you are too hurt, or null. Asked wherever a fight starts:
+ * a fight you start yourself and a fight the queue starts alike. The queue asked only of its first job,
+ * so a fight queued behind a craft that could not start went in at 1 vitality (bug sprint 2026-11-24).
+ */
+export function woundBlocker(g: { state: GameState; mods(): ModifierTotals }): string | null {
+  return g.state.player.hp < playerStats(g.state, g.mods()).maxHp * WOUNDED_FIGHT_SHARE ? 'You are too wounded to fight. Rest first.' : null;
+}
 export const IN_COMBAT_HP_REGEN_PCT = 0.3;
 export const BETWEEN_FIGHTS_HP_REGEN_PCT = 4;
 export const KILL_INSIGHT = 1.5;
@@ -1298,6 +1333,14 @@ export function tickCombat(g: GameContext, dt: number): void {
 
   const heal = s.autoHeal;
   if (heal.itemId && p.hp < (stats.maxHp * heal.thresholdPct) / 100 && itemCount(s, heal.itemId) > 0 && !autoHealHolds(g, p.hp / stats.maxHp)) {
+    // "Stops at your last N healing" is kept in the fight too, not only between kills: a long fight
+    // ate pill after pill below the reserve before the first kill was counted (bug sprint 2026-11-24).
+    // At the reserve the fight stops, the queued one waiting its turn, a dungeon run paused to take up.
+    const reserve = healReserve(s);
+    if (reserve !== undefined && itemCount(s, heal.itemId) <= reserve) {
+      stopAtHealReserve(g, heal.itemId, reserve);
+      return;
+    }
     useItem(g, heal.itemId, true);
     if (c.tally) c.tally.heals++;
   }

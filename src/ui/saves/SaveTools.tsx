@@ -3,6 +3,7 @@ import { realmStageName } from '../../data/realms';
 import { exportString } from '../../engine/save';
 import type { GameState } from '../../engine/state';
 import { backupData, BACKUPS_KEPT, keepBackup, listBackups, type BackupInfo } from '../../platform/backups';
+import { latestChoice, readLatest } from './latestChoice';
 import { previewSave, summarize, type SavePreview, type SaveSummary } from '../../platform/savePreview';
 import { RealmEmblem } from '../art/Art';
 import { ConfirmButton } from '../components';
@@ -185,9 +186,15 @@ export function EarlierCopies({ target, onMessage }: { target: SaveTarget; onMes
 export function ImportTools({ target, onMessage }: { target: SaveTarget; onMessage: (m: string) => void }) {
   const [text, setText] = useState('');
   const [preview, setPreview] = useState<SavePreview | null>(null);
-  const read = (t: string) => {
+  // Only the newest choice is shown: a slow file read cannot land over a later file or a paste.
+  const [choice] = useState(latestChoice);
+  const show = (t: string) => {
     setText(t);
     setPreview(t.trim() ? previewSave(t) : null);
+  };
+  const read = (t: string) => {
+    choice.take();
+    show(t);
   };
   return (
     <section className="panel col">
@@ -205,7 +212,11 @@ export function ImportTools({ target, onMessage }: { target: SaveTarget; onMessa
           style={{ maxWidth: '100%' }}
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) void file.text().then(read);
+            if (file)
+              void readLatest(choice, file, show, (reason) => {
+                setText('');
+                setPreview({ ok: false, reason });
+              });
             e.target.value = '';
           }}
         />
