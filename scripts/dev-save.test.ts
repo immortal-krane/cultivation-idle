@@ -10,7 +10,7 @@
 // every title, and keeps what gives the highest combat power (the Character page's number), with
 // cultivation speed to break a near tie. Every achievement, past-life perk, beast, rune and codex
 // entry comes with it (the owner's ask, 2026-11-01: "everything unlocked and achievements").
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BODY_METHODS } from '../src/data/bodyMethods';
 import { ACQUIRED_PHYSIQUES, ALL_PHYSIQUES, bodySlots, FUSED_BODIES, PHYSIQUE_STAGE_NAMES } from '../src/data/physiques';
@@ -26,6 +26,8 @@ import { ALL_MAP_REGIONS } from '../src/data/map';
 import { ACHIEVEMENTS } from '../src/data/achievements';
 import { BEAST_BY_ID, BEAST_MAX_LEVEL, BEAST_SPECIES, beastXpForLevel } from '../src/data/beasts';
 import { MAX_REFINEMENT } from '../src/data/crafting';
+import { CAVE_HEAVEN_LEVELS, MAX_EXPANSIONS, ROOMS } from '../src/data/abode';
+import { HALLS, hallCap, MAX_GROUNDS } from '../src/data/ownSect';
 import { PERKS } from '../src/data/legacy';
 import { earnedTitles } from '../src/data/titles';
 import { EPOCHS, SECOND_EPOCHS } from '../src/data/universe';
@@ -42,7 +44,6 @@ import { Game } from '../src/engine/game';
 import { exportString, importString } from '../src/engine/save';
 import { createInitialState } from '../src/engine/state';
 import { playerStats } from '../src/engine/stats';
-import { temperCap } from '../src/data/sense';
 import { refineGu } from '../src/engine/systems/gu';
 import { cultivationRate } from '../src/engine/systems/cultivation';
 import { duelPower } from '../src/engine/systems/power';
@@ -59,15 +60,19 @@ describe.skipIf(!RUN)('the developer’s cultivator', () => {
   it('writes dev-save/ascendant-dao-dev.txt', () => {
     const best = [...MANUAL_LIST].sort((a, b) => gradeIndex(b.grade) - gradeIndex(a.grade))[0];
     const element = best.elements?.[0] ?? best.element ?? 'fire';
-    const game = new Game(createInitialState(1, Date.now()), 'dev');
-    game.createCharacter({
-      name: 'The Developer',
-      root: { grade: 'heavenly', elements: [{ element, purity: 100 }] },
-      physique: null,
-      luck: 100,
-      manual: best.id,
-      path: 'jian',
-    });
+    // DEV_SAVE_IN names a save to max out in place (its name, its story and its history kept);
+    // without it the developer starts fresh.
+    const input = process.env.DEV_SAVE_IN;
+    const game = new Game(input ? importString(readFileSync(input, 'utf8').trim()) : createInitialState(1, Date.now()), 'dev');
+    if (!input)
+      game.createCharacter({
+        name: 'The Developer',
+        root: { grade: 'heavenly', elements: [{ element, purity: 100 }] },
+        physique: null,
+        luck: 100,
+        manual: best.id,
+        path: 'jian',
+      });
     const s = game.state;
     const p = s.player;
     s.action = null;
@@ -109,7 +114,6 @@ describe.skipIf(!RUN)('the developer’s cultivator', () => {
     p.physique = RANKED_PHYSIQUES.find((d) => d.rank === TOP_RANK)!.id;
     s.soul = { rank: SOUL_RANKS.length, stage: SOUL_STAGES.length - 1, force: stageForce(SOUL_RANKS.length), method: SOUL_METHODS[SOUL_METHODS.length - 1].techniqueId, shakenUntil: 0 };
     s.bodyMethod = BODY_METHODS[BODY_METHODS.length - 1].techniqueId;
-    s.sense.tempered = temperCap(p.realm);
 
     // Every Supreme Inheritance Art and Sage Art, opened to its last stage.
     for (const def of SUPREME_ARTS) {
@@ -121,18 +125,34 @@ describe.skipIf(!RUN)('the developer’s cultivator', () => {
     // Every treasure on both Rankings, subdued (the top ranks too, which a player only reaches by
     // devouring), the best of them attuned: the Immortal Ranking's first, then the first Ranking's.
     for (const def of [...IMMORTAL_RANKED, ...RANKED_TREASURES, ...FOUNDER_TREASURES]) {
+      const held = s.treasures.owned.find((t) => t.defId === def.id);
+      if (held) {
+        held.subdued = true;
+        continue;
+      }
       const inst = grantTreasure(game, def.id, s.lastUpdate);
       if (inst) inst.subdued = true;
     }
     s.treasures.attuned = s.treasures.owned.slice(0, treasureSlots(p.realm)).map((t) => t.uid);
 
     // A ring with a good stock of everything, and stones that will not run out.
-    for (const id of Object.keys(ITEMS)) s.bank[id] = 9_999;
+    for (const id of Object.keys(ITEMS)) s.bank[id] = Math.max(s.bank[id] ?? 0, 9_999);
     // 1e17 reads as 100.0Qa; 1e18 ran past the last name for a number and read as 1000.0Qa.
-    s.spiritStones = 1e17;
+    s.spiritStones = Math.max(s.spiritStones, 1e17);
+
+    // The cave abode built out: every room at its top, every expansion, a whole cave heaven.
+    for (const r of ROOMS) s.abode.rooms[r.id] = r.maxLevel;
+    s.abode.expansions = MAX_EXPANSIONS;
+    s.immortal.caveHeaven = Math.max(s.immortal.caveHeaven ?? 0, CAVE_HEAVEN_LEVELS);
+    // A sect of one's own, if founded, on its widest grounds with every hall at the top.
+    if (s.ownSect.founded) {
+      s.ownSect.grounds = MAX_GROUNDS;
+      for (const h of HALLS) s.ownSect.halls[h.id] = hallCap(MAX_GROUNDS);
+    }
 
     // Every Gu that will take, refined as far upward as Gu go, and fed.
     for (const gid of Object.keys(GU_BY_ID)) {
+      if (s.gu.held.some((g) => g.defId === gid)) continue;
       for (const i of GU_BY_ID[gid].refineInputs) s.bank[i.itemId] = Math.max(s.bank[i.itemId] ?? 0, 9_999);
       refineGu(game, gid);
     }
@@ -269,7 +289,7 @@ describe.skipIf(!RUN)('the developer’s cultivator', () => {
     expect(Object.keys(back.legacy.achievements)).toHaveLength(ACHIEVEMENTS.length);
     expect(back.edited).toBeFalsy();
     mkdirSync('dev-save', { recursive: true });
-    writeFileSync('dev-save/ascendant-dao-dev.txt', out);
+    writeFileSync(input ? 'dev-save/ascendant-dao-dev-max.txt' : 'dev-save/ascendant-dao-dev.txt', out);
     console.log(
       `dev-save: ${REALMS[p.realm].name}, ${p.learnedTechniques.length} arts, ${s.treasures.owned.length} treasures, ${s.gu.held.length} Gu, ${s.beasts.owned.length} beasts, ${Object.keys(s.supreme.owned).length} supreme arts, ${Object.keys(s.legacy.achievements).length} achievements, ${out.length.toLocaleString()} characters`,
     );

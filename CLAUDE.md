@@ -23,7 +23,7 @@ wrong even if it works.
 | `npm run prompts` | write the art still to make: `art/MONSTER-PROMPTS.txt`, `art/TECHNIQUE-PROMPTS.txt`, and everything else in `art/OTHER-ART-PROMPTS.txt` |
 | `npm run art` | ship the masters in `art/` (images to WebP, `art/models/*.glb` into `src/assets/models`) |
 
-`/ship` runs the whole release (verify, commit, push, deploy, headers); `/ship itch` adds the zip.
+`/ship-game` runs the whole release (verify, commit, push, deploy, headers); `/ship-game itch` adds the zip.
 
 **The machine is slow and often overloaded.** Timeouts under load are not failures. Rerun the
 failing part with fewer workers before believing it: `npx vitest run --maxWorkers=4`,
@@ -106,7 +106,7 @@ Routine work goes to the project agents in `.claude/agents/` without being asked
 
 Give each a focused task and take back its short summary, not logs. Run each check once: don't
 rerun what an agent just reported, and don't spawn an agent for a single quick command. Releases
-still go through `/ship`, which keeps its own checks.
+still go through `/ship-game`, which keeps its own checks.
 
 ## Writing for the owner
 

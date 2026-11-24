@@ -4,22 +4,22 @@
     "ignoreFiles": [],
     "ignoreValues": [
       {
-        "rule": "layout-transition",
+        "rule": "border-accent-on-rounded",
         "value": "*",
         "files": [
           "src/ui/layout.css"
         ],
-        "createdAt": "2026-09-29T16:44:58.335Z",
-        "reason": "Claude triage: the two width/position transitions are deliberate and small, the spotlight ring moving a few times per tutorial tour, and the vitality/qi fill draining on a 10-16px bar; neither runs continuously"
+        "createdAt": "2026-11-16T08:15:45.122Z",
+        "reason": "Claude triage: .look-arc draws the sword's crescent cut as border-top on a circle, a combat mark not a card"
       },
       {
-        "rule": "layout-transition",
+        "rule": "side-tab",
         "value": "*",
         "files": [
-          "src/index.css"
+          "src/ui/layout.css"
         ],
-        "createdAt": "2026-09-30T23:22:21.322Z",
-        "reason": "Claude triage: the one width transition here is the vitality/qi bar's damage trail (.bar > .trail), a deliberate catch-up on a 10-16px bar that runs once per hit, the same exception already recorded for src/ui/layout.css"
+        "createdAt": "2026-11-16T08:15:45.440Z",
+        "reason": "Claude triage: .look-arrow::after is a CSS border triangle (the arrowhead), not a card accent"
       }
     ]
   }
