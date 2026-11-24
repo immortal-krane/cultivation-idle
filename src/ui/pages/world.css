@@ -391,7 +391,7 @@
   border-image: none;
   color: #dff0e6;
 }
-.wm-ground:hover { color: #ffffff; }
+@media (hover: hover) and (pointer: fine) { .wm-ground:hover { color: #ffffff; } }
 
 /* Over the painting, a name needs something behind it: the land is busy and bright in places,
    and a text shadow alone loses the name over the ice peaks and the lit fissures. A dark pill that
@@ -781,7 +781,7 @@
   .modal.has-art { background: rgba(14, 17, 19, 0.97); padding: 16px; }
   .modal-lettering { right: 16px; bottom: auto; top: calc(26dvh - 64px); }
   .modal-lettering .han { font-size: 30px; }
-  .modal-lettering-name { font-size: 11px; }
+  .modal-lettering-name { font-size: var(--text-xs); }
 }
 
 .on-paper .stall-row + .stall-row { border-top-color: rgba(90, 70, 40, 0.25); }
@@ -890,5 +890,5 @@
   white-space: nowrap;
 }
 .town-door.active,
-.town-door:hover,
 .town-door:focus-visible { border-color: var(--gold); color: var(--gold); }
+@media (hover: hover) and (pointer: fine) { .town-door:hover { border-color: var(--gold); color: var(--gold); } }

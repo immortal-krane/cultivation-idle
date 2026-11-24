@@ -305,7 +305,10 @@ export function BankPage() {
   return (
     <div>
       <PageHeader icon={<PageGlyph name="storage" size={32} />} title="Storage Ring" subtitle={`${Object.keys(s.bank).length} kinds of items · worth ${fmt(totalValue)} spirit stones`}>
-        <input aria-label="Search storage" placeholder="Search…" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <label className="row stack-1 text-sm">
+          Search
+          <input aria-label="Search storage" placeholder="an item's name" value={search} onChange={(e) => setSearch(e.target.value)} />
+        </label>
         <select aria-label="Sort storage" value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
           {SORTS.map((o) => (
             <option key={o.id} value={o.id}>

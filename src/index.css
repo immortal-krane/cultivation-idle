@@ -284,6 +284,9 @@ select {
 .bar.gold > .fill { background: linear-gradient(90deg, #8a6a24, var(--gold)); }
 .bar.violet > .fill { background: linear-gradient(90deg, #5b3d99, var(--violet)); }
 .bar.tall { height: 16px; }
+/* A bar that carries its numbers is as tall as the vitals: on the thin 10px bar they were cut off
+   top and bottom. */
+.bar:has(> .label) { height: 16px; }
 /* Behind the fill: where the bar was a moment ago (Bar's `trail`). It waits, then follows. */
 .bar > .trail {
   position: absolute;
@@ -300,9 +303,11 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.02em;
+  /* Figures of one width: numbers that tick every second hold still instead of shuffling. */
+  font-variant-numeric: lining-nums tabular-nums;
   color: #fff6e6;
   text-shadow: 0 0 2px #000, 0 1px 2px #000;
 }
@@ -333,7 +338,7 @@ select {
 
 .tag {
   display: inline-block;
-  font-size: 11.5px;
+  font-size: var(--text-xs);
   padding: 1px 7px;
   border-radius: 2px;
   border: 1px solid var(--border);
@@ -422,6 +427,14 @@ button, input, select, textarea {
 @media (prefers-reduced-motion: reduce) {
   button:active:not(:disabled) { transform: none; }
   button { transition: background 0.15s, border-color 0.15s; }
+}
+
+/* A finger needs about 24px to land on. On a touch screen the small controls that are only a line
+   of text tall get room to be tapped: a fold-out heading more height, a checkbox a bigger box. */
+@media (pointer: coarse) {
+  summary { padding-block: 5px; }
+  input[type='checkbox'],
+  input[type='radio'] { width: 20px; height: 20px; }
 }
 
 /* The title lockup. See Wordmark() in src/ui/art/Art.tsx. */
@@ -542,7 +555,7 @@ button, input, select, textarea {
   cursor: pointer;
   transition: opacity 0.25s;
 }
-.galaxy-label:hover { color: var(--text); }
+@media (hover: hover) and (pointer: fine) { .galaxy-label:hover { color: var(--text); } }
 .galaxy-tip {
   position: absolute;
   left: 0;

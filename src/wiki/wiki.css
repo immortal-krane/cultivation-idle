@@ -61,10 +61,7 @@ body.wiki {
   text-decoration: none;
   font-weight: 600;
 }
-.wiki-play:hover,
-.wiki-cta:hover {
-  border-color: var(--gold);
-}
+@media (hover: hover) and (pointer: fine) { .wiki-play:hover, .wiki-cta:hover { border-color: var(--gold); } }
 
 /* The wiki's own pages, one row under the header. */
 .wiki-nav {
@@ -87,10 +84,10 @@ body.wiki {
   letter-spacing: var(--title-track);
   font-size: var(--text-sm);
 }
-.wiki-nav a:hover,
 .wiki-nav a[aria-current='page'] {
   color: var(--gold);
 }
+@media (hover: hover) and (pointer: fine) { .wiki-nav a:hover { color: var(--gold); } }
 .wiki-nav a[aria-current='page'] {
   text-decoration: underline;
   text-underline-offset: 4px;

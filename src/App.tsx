@@ -672,7 +672,7 @@ function TopBar({ onMenu, onSearch, onGo, accountSlot }: { onMenu: () => void; o
       </div>
       <StoryWaiting />
       <button className="small quick-search-button" aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)" onClick={onSearch}>
-        🔍
+        <PageGlyph name="search" size={16} />
       </button>
       <div className="current">
         <QueueButton />

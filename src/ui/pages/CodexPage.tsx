@@ -164,14 +164,16 @@ function ItemsTab() {
   const matches = q ? CODEX_ITEMS.filter((i) => s.codex.items[i.id] && i.name.toLowerCase().includes(q)) : [];
   return (
     <>
-      <input
-        type="search"
-        className="mb-3"
-        placeholder="Find something you have recorded…"
-        aria-label="Search the codex's items"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      <label className="row stack-1 text-sm mb-3">
+        Search
+        <input
+          type="search"
+          placeholder="Find something you have recorded…"
+          aria-label="Search the codex's items"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </label>
       {q ? (
         <section className="panel col">
           <span className="faint text-xs">

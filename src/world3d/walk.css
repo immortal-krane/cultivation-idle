@@ -96,7 +96,7 @@
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
   pointer-events: auto;
 }
-.walk-door:hover { border-color: var(--jade); }
+@media (hover: hover) and (pointer: fine) { .walk-door:hover { border-color: var(--jade); } }
 .walk-help {
   left: 18px;
   bottom: 16px;

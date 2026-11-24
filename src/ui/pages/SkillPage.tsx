@@ -173,13 +173,17 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
     <div>
       <section className="panel col stack-2 mb-3 recipe-find" aria-label="Find a recipe">
         <div className="row wrap">
-          <input
-            type="search"
-            aria-label="Find a recipe"
-            placeholder="Find a recipe, or what it makes or takes"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          {/* A placeholder is not a label (DESIGN.md 5a): it is gone the moment the player types. */}
+          <label className="row stack-1 text-sm">
+            Find a recipe
+            <input
+              type="search"
+              aria-label="Find a recipe"
+              placeholder="by name, or what it makes or takes"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
           <label className="row stack-1 text-sm">
             <input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} />
             Only what I can make now

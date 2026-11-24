@@ -300,7 +300,10 @@ function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => v
       </h3>
       <NextWorld />
       <div className="row wrap" style={{ gap: 8 }}>
-        <input type="search" aria-label="Search the Daos" placeholder="Search by name or region" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE_ROWS); }} />
+        <label className="row stack-1 text-sm">
+          Search
+          <input type="search" aria-label="Search the Daos" placeholder="by name or region" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE_ROWS); }} />
+        </label>
         <select aria-label="Lit or not" value={litFilter} onChange={(e) => { setLit(e.target.value as LitFilter); setShown(PAGE_ROWS); }}>
           <option value="all">Lit and not yet</option>
           <option value="lit">Lit</option>

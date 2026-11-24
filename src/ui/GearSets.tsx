@@ -81,7 +81,10 @@ export function GearSets() {
         <div className="col" style={{ gap: 6 }}>
           <PartsPicker parts={parts} onChange={(part, value) => setParts({ ...parts, [part]: value })} label="What a new set changes" />
           <div className="row wrap">
-            <input aria-label="Name for a new set" placeholder={`Set ${sets.length + 1}`} maxLength={24} value={name} onChange={(e) => setName(e.target.value)} />
+            <label className="row stack-1 text-sm">
+              Name
+              <input aria-label="Name for a new set" placeholder={`Set ${sets.length + 1}`} maxLength={24} value={name} onChange={(e) => setName(e.target.value)} />
+            </label>
             <button
               disabled={!Object.values(parts).some(Boolean)}
               onClick={() => {

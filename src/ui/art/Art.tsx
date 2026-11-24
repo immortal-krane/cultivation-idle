@@ -367,7 +367,7 @@ export type PageGlyphName =
   | 'cultivation' | 'meridians' | 'dao' | 'physique' | 'opportunities' | 'sect' | 'companions'
   | 'events' | 'abode' | 'character' | 'techniques' | 'almanac' | 'legacy' | 'achievements' | 'codex'
   | 'storage' | 'settings' | 'treasure' | 'ownSect' | 'auction' | 'seclusion' | 'lineage' | 'clan' | 'universe' | 'galaxy' | 'map' | 'gu' | 'soul'
-  | 'martial' | 'daoists';
+  | 'martial' | 'daoists' | 'search';
 
 export function PageGlyph({ name, size = 20 }: { name: PageGlyphName; size?: number }) {
   return (
@@ -378,6 +378,13 @@ export function PageGlyph({ name, size = 20 }: { name: PageGlyphName; size?: num
 }
 
 const PAGE_PATHS: Record<PageGlyphName, React.ReactNode> = {
+  // A glass on a handle: quick search in the top bar, where an emoji magnifier stood.
+  search: (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.2" />
+      <path d="M15.2 15.2 L20.5 20.5" />
+    </>
+  ),
   // A folded map with a road wandering across it.
   map: (
     <>
