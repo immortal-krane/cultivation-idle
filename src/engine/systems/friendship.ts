@@ -15,7 +15,7 @@ import type { Modifier } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { affinity, changeAffinity, isKnown } from './companions';
 import { daoForElement } from './dao';
-import { addItem, alreadyKnows, itemCount, removeItem } from './inventory';
+import { addItem, alreadyKnows, haveAnyGrade, itemCount, payAnyGrade } from './inventory';
 
 // Friendships beyond the Dao vow. See data/friendship.ts.
 
@@ -111,7 +111,9 @@ export function tradeOffer(state: GameState, id: string): TradeOffer | null {
   // your best sword in return for a scroll.
   const loves = [...def.loves].filter((l) => ITEMS[l]).sort((a, b) => ITEMS[a].sellPrice - ITEMS[b].sellPrice);
   if (!loves.length) return null;
-  const wants = loves.find((l) => itemCount(state, l) > 0) ?? loves[0];
+  // Any grade of it will do: a Heaven-Made stew is still the stew they love (a player had to cook a
+  // plain one to trade, 2026-11-23). The plainest you hold goes first.
+  const wants = loves.find((l) => haveAnyGrade(state, l) > 0) ?? loves[0];
   const fresh = (itemId: string) => !alreadyKnows(state, itemId) && itemCount(state, itemId) <= 0;
   // Only what you could use soon: your realm's or the next. Past those, the cheapest scroll left of a
   // path was one for a realm far above you, worth more than your whole purse to sell (an Earth
@@ -140,7 +142,7 @@ export function tradeBlocker(state: GameState, id: string): string | null {
     const wait = Math.ceil(last + TRADE_EVERY_DAYS - dayNow(state));
     if (wait > 0) return `${def.name} will trade again in ${wait} ${wait === 1 ? 'day' : 'days'}.`;
   }
-  if (itemCount(state, offer.wants) <= 0) return `${def.name} would trade for ${ITEMS[offer.wants].name}, and you have none.`;
+  if (haveAnyGrade(state, offer.wants) <= 0) return `${def.name} would trade for ${ITEMS[offer.wants].name}, and you have none.`;
   return null;
 }
 
@@ -149,7 +151,7 @@ export function tradeWithFriend(g: GameContext, id: string): boolean {
   if (tradeBlocker(s, id)) return false;
   const def = COMPANION_BY_ID[id];
   const offer = tradeOffer(s, id)!;
-  removeItem(s, offer.wants, 1);
+  payAnyGrade(s, offer.wants, 1);
   addItem(s, offer.gives.itemId, offer.gives.qty);
   s.companions.tradeDay[id] = dayNow(s);
   // Something they treasure is still something they treasure, traded or not.

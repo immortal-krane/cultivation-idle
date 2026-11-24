@@ -7,7 +7,7 @@ import { WORLD_LIT_LEVEL, WORLD_REGIONS } from '../../data/worlds';
 import { myriadDaos, smallDaos } from '../../engine/systems/universe';
 import { bestDaoLevel, mainWorldLit } from '../../engine/systems/worlds';
 import { resumeBlocker, smallWorldKey, worldWork } from '../../engine/systems/worldGrowth';
-import { WORLD_STAGES } from '../../data/worldGrowth';
+import { SANCTUARY, WORLD_STAGES } from '../../data/worldGrowth';
 import { updateSettings, useSettings } from '../../platform/settings';
 import { WORLDS, type WorldEntry } from '../../world3d/galaxy/catalogue';
 
@@ -371,7 +371,8 @@ function WorkNote({ work }: { work: ReturnType<typeof worldWork> }) {
 /** Take up tending a world again, straight from the list, or say why it cannot be. */
 function ResumeWorld({ worldKey, work }: { worldKey: string; work: ReturnType<typeof worldWork> }) {
   const game = useGame();
-  if (work.tending) return null;
+  // A sanctuary has grown as far as a world grows: nothing to resume, and the row already says so.
+  if (work.tending || work.stage >= SANCTUARY) return null;
   const blocked = resumeBlocker(game.state, worldKey);
   return (
     <button type="button" className="small" disabled={!!blocked} title={blocked ?? 'Tend this world now'} onClick={() => game.tendWorld(worldKey)}>

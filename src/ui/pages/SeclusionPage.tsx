@@ -1,7 +1,7 @@
 import { DAY_REAL_SEC, DAYS_PER_YEAR } from '../../data/time';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { Term } from '../Term';
-import { soulOpen, soulRate } from '../../engine/systems/soul';
+import { forecastForce, soulOpen } from '../../engine/systems/soul';
 import { useState } from 'react';
 import { SECLUSION_TERMS, EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, type SeclusionFocus } from '../../data/seclusion';
 import { ALL_DAO_ORDER, DAOS, MAX_DAO_LEVEL, daoOpen, type DaoId } from '../../data/daos';
@@ -157,7 +157,7 @@ function Choose() {
                   <>
                     <span>{focus === 'soul' ? 'Soul force' : 'Insight on completion'}</span>
                     {focus === 'soul' ? (
-                      <span>about {fmt(soulRate(s) * term.cultivationMult * DAY_REAL_SEC * term.days)}</span>
+                      <span>about {fmt(forecastForce(s, DAY_REAL_SEC * term.days) * term.cultivationMult)}, a little each day</span>
                     ) : focus === 'qi' ? (
                       <span>None</span>
                     ) : (

@@ -18,7 +18,7 @@ import { chance, randInt, weightedPick } from '../rng';
 import { addStat, type GameContext, type GameState, type OpportunityInstance, earnStones, spendStones } from '../state';
 import { playerStats } from '../stats';
 import { addStability, addTurbulence, purityCap, triggerDeviation } from './circulation';
-import { fatedDaoId, feedDaos, grantEpiphany, gainInsight, highestDaoLevel, highestOpenDaoId } from './dao';
+import { fatedDaoId, feedDaos, grantEpiphany, gainInsight, highestDaoLevel, highestOpenDaoPick } from './dao';
 import { addItem, haveForCost, payCost } from './inventory';
 import { addKarma } from './karma';
 import { effectiveLuck, luckyRoll } from './luck';
@@ -265,12 +265,13 @@ function applyOutcome(g: GameContext, outcome: Outcome, inst: OpportunityInstanc
   }
   // Resolved once, so an insight and an epiphany in the same outcome land on the same Dao.
   let fated: DaoId | null = null;
+  let best: DaoId | null = null;
   // A Dao named by the encounter but not yet open to your realm (the cosmological Daos open at Earth
   // Immortal) teaches what it can to your best open Dao instead: Mostnongenericname was told of
   // insight into Heavenly Tribulation at Great Ascension, which the Dao could not take, and lost it.
   const daoFor = (target: DaoId | 'highest' | 'fated'): DaoId => {
-    const id = target === 'highest' ? highestOpenDaoId(s) : target === 'fated' ? (fated ??= fatedDaoId(s)) : target;
-    return daoOpen(s.player.realm, id) ? id : highestOpenDaoId(s);
+    const id = target === 'highest' ? (best ??= highestOpenDaoPick(s)) : target === 'fated' ? (fated ??= fatedDaoId(s)) : target;
+    return daoOpen(s.player.realm, id) ? id : (best ??= highestOpenDaoPick(s));
   };
   if (outcome.insight) {
     const dao = daoFor(outcome.insight.dao);

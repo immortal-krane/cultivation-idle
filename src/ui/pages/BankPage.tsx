@@ -148,6 +148,14 @@ function NatalControl({ itemId }: { itemId: string }) {
           {blocked && <span className="faint text-xs">{blocked}</span>}
         </>
       )}
+      <ConfirmButton
+        className="small"
+        question={`Loosen ${ITEMS[itemId].name} from your soul? It stops being a natal treasure, and what it has grown is lost.`}
+        confirm="Let it go"
+        onConfirm={() => game.releaseNatal(bond)}
+      >
+        Release the bond
+      </ConfirmButton>
       <NatalBonds />
     </div>
   );

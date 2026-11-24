@@ -15,6 +15,8 @@ const SWORD = 'wooden_sword';
 function game() {
   const g = newSimGame(7);
   g.state.spiritStones = 1e12;
+  // Nothing worn, so the ring holds every copy a test counts.
+  for (const slot of Object.keys(g.state.equipment) as (keyof typeof g.state.equipment)[]) g.state.equipment[slot] = null;
   return g;
 }
 
@@ -58,6 +60,30 @@ describe('forging a stat', () => {
     s.natal = { itemId: SWORD, realm: 0 };
     expect(g.forgeAffix(SWORD, 'family', 'edge', 'iron_ore')).toBeNull();
     expect(s.bank.iron_ore).toBe(20);
+  });
+
+  it('a spare of the natal piece can be worked, and the bond stays (2026-11-21)', () => {
+    const g = game();
+    const s = g.state;
+    s.bank[SWORD] = 2;
+    s.bank.iron_ore = 20;
+    s.natal = { itemId: SWORD, realm: 0 };
+    const out = g.forgeAffix(SWORD, 'family', 'edge', 'iron_ore');
+    expect(out).toBeTruthy();
+    expect(s.bank[SWORD]).toBe(1);
+    expect(s.natal.itemId).toBe(SWORD);
+    // The last one is the bond's, and is not.
+    expect(g.forgeAffix(SWORD, 'family', 'edge', 'iron_ore')).toBeNull();
+  });
+
+  it('a natal treasure can be let go (2026-11-21)', () => {
+    const g = game();
+    const s = g.state;
+    s.bank[SWORD] = 1;
+    s.natal = { itemId: SWORD, realm: 3 };
+    expect(g.releaseNatal(0)).toBe(true);
+    expect(s.natal).toEqual({ itemId: null, realm: 0 });
+    expect(g.releaseNatal(0)).toBe(false);
   });
 
   it('traits worn together make a set, and its bonus reaches your numbers', () => {

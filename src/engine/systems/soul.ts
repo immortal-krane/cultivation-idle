@@ -167,6 +167,19 @@ export function sitForce(g: GameContext, seconds: number): number {
   return soulRate(s, mods) * (deepSec + (seconds - deepSec) * STILL_PACE);
 }
 
+/**
+ * Soul force a sitting of this many seconds would bring, nothing spent: Deep as far as your Essence
+ * above the reserve pays, Still after. The seclusion page promised the Deep pace for the whole term,
+ * so a player without Essence to spare got under half what it said (Inirlan, 2026-11-22).
+ */
+export function forecastForce(state: GameState, seconds: number): number {
+  const rate = soulRate(state);
+  // The same test the sitting itself makes (sittingDeep), so the forecast and the pay agree.
+  if (!sittingDeep(state)) return rate * STILL_PACE * seconds;
+  const deepSec = Math.min(seconds, Math.max(0, deepHoursFunded(state)) * 3600);
+  return rate * (deepSec + (seconds - deepSec) * STILL_PACE);
+}
+
 // ── Where the road goes next ────────────────────────────────────────
 
 /** Whether the soul is full at the peak of its rank. */

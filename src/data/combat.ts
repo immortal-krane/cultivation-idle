@@ -8,6 +8,7 @@ import { ladderTechniques } from './techniqueLadder';
 import { addCatalogueDrops, catalogueTechniques } from './catalogueArts';
 import type { LootEntry, MonsterDef, PathDef, PathId, RegionDef, TechniqueDef } from './types';
 import { AMMO } from './ammo';
+import { floorChapters } from './chapterFloor';
 import { vaultGuardians } from './roads';
 
 export const PATHS: Record<PathId, PathDef> = {
@@ -575,6 +576,9 @@ for (const t of techniques) {
   if (!AMMO[t.path] || t.ammo !== undefined) continue;
   t.ammo = t.resourceCost === 'all' ? 3 : typeof t.resourceCost === 'number' ? 2 : 1;
 }
+
+// No later chapter hits softer than an earlier realm's (data/chapterFloor.ts). Last, over every art.
+floorChapters(techniques);
 
 const TECHNIQUE_TABLE: Record<string, TechniqueDef> = Object.fromEntries(techniques.map((t) => [t.id, t]));
 /** A path's own best plain art at Dao Ancestor: what an art made from Daos is measured against (data/createdArts.ts). */

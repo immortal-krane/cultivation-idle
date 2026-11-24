@@ -6,7 +6,7 @@ import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
 import type { Modifier, ModifierKey, SkillActionDef } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { bondLevel } from './companions';
-import { focusDao, gainInsightSpilling, grantEpiphany, highestOpenDaoId } from './dao';
+import { focusDao, gainInsightSpilling, grantEpiphany, highestOpenDaoPick } from './dao';
 import { addItem } from './inventory';
 import { addSoulForce, sitForce } from './soul';
 import { chance } from '../rng';
@@ -190,7 +190,7 @@ export function tickDaoUtility(ctx: GameContext, dt: number, offline: boolean, n
   if (dream && offline) {
     gainInsightSpilling(ctx, focusDao(s), dt * CONTEMPLATION_BASE_PER_SEC * (dream / 100));
     // Lucid: about once in six hours away.
-    if (atUnity(s, 'dream') && chance(s.rng, dt / LUCID_EVERY_SEC)) grantEpiphany(ctx, highestOpenDaoId(s));
+    if (atUnity(s, 'dream') && chance(s.rng, dt / LUCID_EVERY_SEC)) grantEpiphany(ctx, highestOpenDaoPick(s));
   }
   // The Falling Star.
   if (atUnity(s, 'star') && powers.starDay !== localDateKey(now)) {

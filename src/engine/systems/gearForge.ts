@@ -23,7 +23,7 @@ import { nextFloat } from '../rng';
 import { spendStones, type GameContext, type GameState } from '../state';
 import { amount } from '../numText';
 import { addItem, itemCount, removeItem } from './inventory';
-import { isNatal } from './natal';
+import { isNatal, natalSpares } from './natal';
 import { isLocked } from './settlement';
 import { skillLevel } from './skills';
 
@@ -63,7 +63,8 @@ export function forgeBlocker(state: GameState, itemId: string): string | null {
   const def = ITEMS[itemId];
   if (!def?.equip) return 'Only gear can be forged.';
   if (itemCount(state, itemId) <= 0) return 'It must be in your Storage Ring, not worn.';
-  if (isNatal(state, itemId)) return 'It is bound as your natal treasure; forging it would break the bond.';
+  // A spare of your natal treasure can be worked; the last copy, the bond lives in.
+  if (isNatal(state, itemId) && natalSpares(state, itemId) < 1) return 'It is bound as your natal treasure; forging it would break the bond. A spare of it can be forged.';
   return null;
 }
 
@@ -173,8 +174,8 @@ export function mergePreview(state: GameState, itemId: string): MergePreview | n
       ? 'Only weapons can be merged, for now.'
       : p.merge >= MERGE_MAX
         ? `Merged ${MERGE_MAX} times already: as far as merging goes.`
-        : isNatal(state, itemId)
-          ? 'Bound as your natal treasure: it is never sacrificed.'
+        : isNatal(state, itemId) && natalSpares(state, itemId) < 2
+          ? 'Bound as your natal treasure: it is never sacrificed. Two spares of it can be merged.'
           : isLocked(state, itemId)
             ? 'Locked in your Storage Ring: unlock it to merge it.'
             : itemCount(state, itemId) < 2

@@ -140,7 +140,7 @@ import {
 import { purge, tickResistance } from './systems/resistance';
 import { answerChallenge, challenge, placeBet, tickStele, withdrawBet, type DuelOutcome } from './systems/stele';
 import { tickRivalChase, type DuelResult } from './systems/rivals';
-import { bindNatal, temperNatal } from './systems/natal';
+import { bindNatal, releaseNatal, temperNatal } from './systems/natal';
 import { tickAutoBuffs, toggleAutoBuff } from './systems/autoBuffs';
 import { renameWeapon } from './systems/lifeMarks';
 import { askForWord, offerGift } from './systems/lordNod';
@@ -3466,6 +3466,13 @@ export class Game implements GameContext {
   /** Give a weapon that has earned a name a name of your own (systems/lifeMarks.ts). */
   renameWeapon(itemId: string, name: string): boolean {
     const ok = renameWeapon(this, itemId, name);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Let a natal treasure go: the bond is empty again (systems/natal.ts). */
+  releaseNatal(bond: number): boolean {
+    const ok = releaseNatal(this, bond);
     if (ok) this.commit();
     return ok;
   }

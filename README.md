@@ -95,7 +95,8 @@ e2e/           Accessibility suite      e2e-shots/  Screenshot capture
 
 ## Adding content
 
-Most content needs no engine changes:
+Most content needs no engine changes. One thing to know about arts: a strike or flurry that hits softer per second than an earlier realm's art in its family is raised to match it when the game loads, and its written figures with it (`src/data/chapterFloor.ts`).
+
 
 - **Item:** add to `src/data/items.ts`.
 - **Gathering / crafting recipe:** add a `SkillActionDef` to `src/data/skills.ts`.

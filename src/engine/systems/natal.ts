@@ -110,6 +110,36 @@ export function gearModifiers(state: GameState, slot: EquipSlot, itemId: string)
   return equip.modifiers.map((m) => ({ key: m.key, value: m.value * runes * named * natalGrowth(state, itemId, m.key) }));
 }
 
+/**
+ * Copies of a natal treasure you hold beyond the one the bond lives in: the stack in your ring plus
+ * the one you wear, less one. Players could not forge or merge a spare, because the whole stack read
+ * as natal (LaughtererOP, 2026-11-21). For anything not natal, it is just what the ring holds.
+ */
+export function natalSpares(state: GameState, itemId: string): number {
+  const ring = itemCount(state, itemId);
+  if (!isNatal(state, itemId)) return ring;
+  const worn = Object.values(state.equipment).includes(itemId) ? 1 : 0;
+  return Math.max(0, ring + worn - 1);
+}
+
+/**
+ * Let a natal treasure go: the bond is empty again and what it had grown is lost. With every bond
+ * full, binding a new piece kept swapping between the two newest, and there was no way to free one
+ * (LaughtererOP, 2026-11-21).
+ */
+export function releaseNatal(ctx: GameContext, bond: number): boolean {
+  const s = ctx.state;
+  const b = bonds(s)[bond];
+  if (!b?.itemId) return false;
+  const name = ITEMS[b.itemId]?.name ?? 'The treasure';
+  const empty = { itemId: null, realm: 0 };
+  if (bond === 0) s.natal = empty;
+  else s.natalExtra[bond - 1] = empty;
+  ctx.log(`🗡️ You loosen ${name} from your soul. It is only gear again.`, 'info');
+  ctx.invalidate();
+  return true;
+}
+
 /** Why this item cannot be bound now, or null. */
 export function bindBlocker(state: GameState, itemId: string): string | null {
   if (!ITEMS[itemId]?.equip) return 'Only gear can be bound.';

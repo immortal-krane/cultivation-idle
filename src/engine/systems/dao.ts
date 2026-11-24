@@ -59,16 +59,19 @@ export function highestDaoId(state: GameState): DaoId {
 }
 
 /**
- * The highest Dao that can still take comprehension: the one you are best at below Unity.
- *
- * A Dao at Unity holds nothing more, so anything that spends or adds comprehension to "your best
- * Dao" has to mean this one, not the maxed one. Teaching took its cost from the maxed Dao and could
- * never be afforded again once a player reached Unity in it.
+ * Your best Dao that can still take comprehension (below Unity), for an encounter to teach, with ties
+ * broken by fortune rather than by list order. A Dao at Unity holds nothing more, so "your best Dao"
+ * has to mean this one. With several Daos level (or every one at Unity) the first in the list, Fire,
+ * took every hermit's lesson, rift and heart illusion (LaughtererOP, 2026-11-21).
  */
-export function highestOpenDaoId(state: GameState): DaoId {
-  const open = ALL_DAO_ORDER.filter((id) => daoOpen(state.player.realm, id) && daoLevel(state, id) < MAX_DAO_LEVEL);
-  if (!open.length) return highestDaoId(state);
-  return [...open].sort((a, b) => daoLevel(state, b) - daoLevel(state, a) || state.daos[b].percent - state.daos[a].percent)[0];
+export function highestOpenDaoPick(state: GameState): DaoId {
+  const openToRealm = ALL_DAO_ORDER.filter((id) => daoOpen(state.player.realm, id));
+  const growing = openToRealm.filter((id) => daoLevel(state, id) < MAX_DAO_LEVEL);
+  const pool = growing.length ? growing : openToRealm;
+  if (!pool.length) return highestDaoId(state);
+  const best = pool.reduce((a, b) => (daoLevel(state, b) > daoLevel(state, a) || (daoLevel(state, b) === daoLevel(state, a) && state.daos[b].percent > state.daos[a].percent) ? b : a));
+  const tied = pool.filter((id) => daoLevel(state, id) === daoLevel(state, best) && state.daos[id].percent === state.daos[best].percent);
+  return tied.length > 1 ? weightedPick(state.rng, tied, () => 1) : best;
 }
 
 /**

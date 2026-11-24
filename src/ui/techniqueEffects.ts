@@ -18,7 +18,10 @@ export function techniqueEffects(t: TechniqueDef, eff = 1): string[] {
   if (t.damageMult) {
     const type = t.damageType ?? path.damageType;
     const hits = t.hits && t.hits > 1 ? `${t.hits} strikes, each for` : 'Strikes for';
-    out.push(`${hits} ${percent(t.damageMult * eff)} of your attack, as ${type} damage.`);
+    // With mastery, the plain figure too: the line above gives the art's own number, and a card saying
+    // 560% over 829% read as two different arts (multi and Atyi, 2026-11-22).
+    const plain = eff > 1.005 ? ` (${percent(t.damageMult)} before mastery)` : '';
+    out.push(`${hits} ${percent(t.damageMult * eff)} of your attack${plain}, as ${type} damage.`);
   }
   if (t.cannotMiss) out.push('Cannot miss.');
   if (t.bossMult) out.push(`${percent(t.bossMult)} damage to bosses.`);

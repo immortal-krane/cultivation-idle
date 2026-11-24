@@ -3,6 +3,7 @@ import { unboundTreasureSlots } from './beyondPath';
 import { coreOfRealm } from '../../data/highRealms';
 import {
   DEVOURS_PER_RANK,
+  SAME_ELEMENT_DEVOUR_BONUS,
   DEVOUR_POTENCY_STEP,
   devourOnlyRank,
   FINDABLE_TREASURES,
@@ -378,6 +379,15 @@ export function temperTreasure(ctx: GameContext, uid: number): DevourResult | nu
   };
 }
 
+/**
+ * Potency one meal adds, in meals: what it was worth, up to a full meal of its own element. Held to
+ * one meal, a treasure of its own element (worth two) grew it no more than ten scraps did, so the
+ * element bonus reached the Ranking and not the numbers (LaughtererOP, 2026-11-22).
+ */
+export function mealPotency(worth: number): number {
+  return Math.min(SAME_ELEMENT_DEVOUR_BONUS, worth);
+}
+
 export function devour(ctx: GameContext, eaterUid: number, foodUid: number): DevourResult | null {
   const s = ctx.state;
   if (canDevour(s, eaterUid, foodUid)) return null;
@@ -389,9 +399,9 @@ export function devour(ctx: GameContext, eaterUid: number, foodUid: number): Dev
   const worth = devourWorth(eaterDef, foodDef);
   // Fractions, so a lesser treasure still counts for something. Rounded so they never drift.
   eater.devourPoints = Math.round((eater.devourPoints + worth) * 100) / 100;
-  // Its potency grows by what the meal was worth, a full meal at most (effectivePotency): thirty
-  // scraps worth a tenth each grew it thirty times, while moving it one place (Laughterer).
-  eater.devoured = Math.round((eater.devoured + Math.min(1, worth)) * 100) / 100;
+  // Its potency grows by what the meal was worth (effectivePotency): thirty scraps worth a tenth each
+  // once grew it thirty times, while moving it one place (Laughterer).
+  eater.devoured = Math.round((eater.devoured + mealPotency(worth)) * 100) / 100;
 
   // The devoured treasure is gone, and must leave any slot it occupied. If it was attuned and the
   // one that ate it was not, the eater takes the slot: with two of a kind, feeding the attuned copy
@@ -474,7 +484,7 @@ export function previewFeed(state: GameState, eaterUid: number, foodUids: number
     const now = devourWorth(startDef, treasureDef(food));
     if (worth < now) cheapened.push({ uid, now, then: worth });
     sim.devourPoints = Math.round((sim.devourPoints + worth) * 100) / 100;
-    sim.devoured = Math.round((sim.devoured + Math.min(1, worth)) * 100) / 100;
+    sim.devoured = Math.round((sim.devoured + mealPotency(worth)) * 100) / 100;
     if (sim.devourPoints >= DEVOURS_PER_RANK && d.rank > 1) {
       const next = rankingOf(d).find((t) => t.rank === d.rank - 1);
       if (next) {

@@ -133,9 +133,11 @@ export function worldWork(s: GameState, key: string): { worked: boolean; stage: 
 
 /** Whether you can take up tending a world again now, or why not. */
 export function resumeBlocker(s: GameState, key: string): string | null {
-  const dev = worldDev(s, key);
-  if (!dev?.paid) return 'Its offering for this step is not made yet';
-  return stepBlocker(s, key);
+  // A sanctuary first: it has no next step, so no offering is ever due (Aaru, 2026-11-22).
+  const step = stepBlocker(s, key);
+  if (step) return step;
+  if (!worldDev(s, key)?.paid) return 'Its offering for this step is not made yet';
+  return null;
 }
 
 /** Begin tending a world whose offering is made. */

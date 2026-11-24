@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TECHNIQUE_LIST } from '../data/combat';
 import { COMPANIONS } from '../data/companions';
 import { CLOSE_FRIEND_AFFINITY, FRIEND_AFFINITY, FRIEND_GIFT, MAX_FRIEND_BONUSES, TRADE_EVERY_DAYS } from '../data/friendship';
-import { ITEMS } from '../data/items';
+import { gradedItemId, gradesOf, isGraded, ITEMS } from '../data/items';
 import { MANUALS } from '../data/manuals';
 import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
@@ -80,6 +80,21 @@ describe('friendship', () => {
     expect(tradeBlocker(game.state, wanderer.id)).toMatch(/will trade again/);
     game.state.time.worldSec += TRADE_EVERY_DAYS * DAY_REAL_SEC;
     expect(tradeBlocker(game.state, wanderer.id)).toBeNull();
+  });
+
+  it('takes a better-made one of what they treasure (2026-11-23)', () => {
+    // A player had to cook a plain Bloodvine Stew: the Heaven-Made one did not count.
+    const game = newGame();
+    const c = COMPANIONS.find((x) => x.loves.some((l) => isGraded(l)))!;
+    befriend(game, c.id, FRIEND_AFFINITY);
+    const graded = c.loves.find((l) => isGraded(l))!;
+    for (const l of c.loves) delete game.state.bank[l];
+    const best = gradedItemId(graded, gradesOf(graded).length - 1);
+    game.state.bank[best] = 1;
+    expect(tradeOffer(game.state, c.id)!.wants).toBe(graded);
+    expect(tradeBlocker(game.state, c.id)).toBeNull();
+    expect(game.tradeWithFriend(c.id)).toBe(true);
+    expect(game.state.bank[best]).toBeUndefined();
   });
 
   it('never hands over a scroll or a manual for a realm far above you (2026-11-16)', () => {

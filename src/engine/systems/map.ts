@@ -195,14 +195,20 @@ export function teleportBlocker(state: GameState, toId: string): string | null {
   return null;
 }
 
-/** Step onto the array and step off in another region. Whatever you were doing stops. */
+/**
+ * Step onto the array and step off in another region. The array is a heartbeat, not a road, so
+ * whatever you were doing carries on (a player who teleports a lot found it reset every time,
+ * 2026-11-23). Only defending against an invasion stays behind: that fight is where you stood.
+ */
 export function teleportTo(ctx: GameContext, toId: string): boolean {
   const s = ctx.state;
   if (teleportBlocker(s, toId)) return false;
   const cost = teleportCost(s, toId);
   spendStones(s, cost, 'Travel');
-  s.action = { type: 'meditate' };
-  s.combat = null;
+  if (s.action?.type === 'invasion') {
+    s.action = { type: 'meditate' };
+    s.combat = null;
+  }
   s.map.regionId = toId;
   const first = !s.map.visited.includes(toId);
   if (first) s.map.visited.push(toId);

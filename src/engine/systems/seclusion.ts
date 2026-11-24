@@ -200,9 +200,11 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
   }
 
   const heart = s.seclusion.focus === 'heart' ? ` Your Dao Heart stands at ${Math.round(s.player.daoHeart)}.` : '';
+  // Sealed in for the soul pays soul force day by day, not insight at the end (Inirlan, 2026-11-21).
+  const soulNote = s.seclusion.focus === 'soul' ? ' Your soul was nurtured a little each day behind the door; there is no insight at the end of it.' : '';
   const text = early
     ? `You break the seal after ${served} of ${term.days} days. ${s.seclusion.focus === 'insight' ? 'The insight you were owed is mostly gone, and so is some of your certainty.' : 'Some of your certainty goes with it.'}${heart}`
-    : `The door opens. ${term.days} days, and the world has moved without you.${heart}`;
+    : `The door opens. ${term.days} days, and the world has moved without you.${heart}${soulNote}`;
   ctx.log(early ? '🚪 You break seclusion early.' : '🚪 You emerge from seclusion.', early ? 'warning' : 'realm');
   ctx.invalidate();
   const taken = Math.round(landed.taken);

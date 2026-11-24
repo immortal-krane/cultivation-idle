@@ -1,5 +1,8 @@
 import { TECHNIQUE_LIST } from './combat';
-import type { PathId, TechniqueDef } from './types';
+import type { PathId } from './types';
+import { roleOf, type TechniqueRole } from './techniqueRole';
+
+export { roleOf, type TechniqueRole };
 
 /**
  * Families of arts (the technique overhaul, release 4, 2026-11-12).
@@ -10,8 +13,6 @@ import type { PathId, TechniqueDef } from './types';
  * (the owner chose "half carries over", 2026-11-11). The older arts are the first chapters because
  * they open first.
  */
-
-export type TechniqueRole = 'strike' | 'flurry' | 'finisher' | 'control' | 'weaken' | 'affliction' | 'stance' | 'guard' | 'mend';
 
 /** How a role is named on a card and in the filters, and the order the filters list them in. */
 export const ROLES: Record<TechniqueRole, { name: string; plural: string; line: string }> = {
@@ -26,22 +27,6 @@ export const ROLES: Record<TechniqueRole, { name: string; plural: string; line: 
   mend: { name: 'Mending', plural: 'Mending', line: 'Restores your vitality.' },
 };
 export const ROLE_ORDER = Object.keys(ROLES) as TechniqueRole[];
-
-const GUARD_KEYS = new Set(['physiqueFlat', 'qiShieldFlat', 'physiquePct', 'qiShieldPct', 'evasionFlat', 'evasionPct', 'maxHpPct']);
-
-/** What an art is for, read from what it does. The first that fits, in this order. */
-export function roleOf(t: TechniqueDef): TechniqueRole {
-  if (t.resourceCost === 'all' || t.damagePerResource || t.detonatePerStack || t.chainDamagePerLink) return 'finisher';
-  if (t.stunSec) return 'control';
-  if (t.shred || t.suppress) return 'weaken';
-  if (t.venomStacks || t.dot) return 'affliction';
-  if ((t.hits ?? 1) > 1) return 'flurry';
-  if (t.damageMult) return 'strike';
-  if (t.healPctMaxHp) return 'mend';
-  if (t.buff && t.buff.modifiers.every((m) => GUARD_KEYS.has(m.key))) return 'guard';
-  if (t.buff) return 'stance';
-  return 'strike';
-}
 
 export interface Family {
   key: string;

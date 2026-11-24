@@ -15,7 +15,7 @@ import { ALL_DAO_ORDER, DAOS, daoLevelFromInsight, insightForLevel, insightToNex
 import { REALMS } from '../data/realms';
 import { createInitialState, newBodyRoad, newClan, newSoulState, SAVE_VERSION, type GameState, type PastLife } from './state';
 import { RANKED_BY_ID } from '../data/physiqueRanks';
-import { BODY_STAGES, BODY_TOP } from '../data/bodyRoad';
+import { BLOODLINE_REALM, BODY_STAGES, BODY_TOP, PURITY_GAIN, PURITY_MAX } from '../data/bodyRoad';
 import { ETERNAL_RANK, GATHERING_MANUAL, SOUL_STAGES } from '../data/soul';
 import { creditedBodyRealm } from './systems/bodyRoad';
 
@@ -206,6 +206,19 @@ const migrations: Record<number, Migration> = {
       raw.crafting.compass ??= null;
       raw.crafting.wok ??= null;
       raw.crafting.knife ??= null;
+    }
+    return raw;
+  },
+  136: (raw) => {
+    // Bloodline purity for a bloodline awakened before purity existed (jkr621, 2026-11-23): release 2
+    // started every such save at 30, whatever it had done since. Read again from how far the body
+    // has come past Blood Refining: the awakening's 20, 4 for each trial won since, and 2 for every
+    // stage tempered since, as if bathed (the save never said which were). Never lowered.
+    const r = raw.bodyRoad;
+    if (r?.awakened && typeof r.realm === 'number') {
+      const realms = Math.max(0, r.realm - BLOODLINE_REALM);
+      const earned = PURITY_GAIN.awaken + realms * (PURITY_GAIN.trial + BODY_STAGES * PURITY_GAIN.bathStage) + (r.stage ?? 0) * PURITY_GAIN.bathStage;
+      r.purity = Math.max(r.purity ?? 0, Math.min(PURITY_MAX, earned));
     }
     return raw;
   },

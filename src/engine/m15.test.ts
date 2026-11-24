@@ -304,6 +304,17 @@ describe('teleportation arrays', () => {
     expect(game.teleportTo(HOME_REGION)).toBe(false);
   });
 
+  it('keeps whatever you were doing (a player teleports a lot, 2026-11-23)', () => {
+    const game = newGame();
+    const s = game.state;
+    s.player.realm = 4;
+    s.map.visited.push('fallenBattlefield');
+    s.spiritStones = teleportCost(s, 'fallenBattlefield') + 10;
+    s.action = { type: 'temper', progressSec: 12 };
+    expect(game.teleportTo('fallenBattlefield')).toBe(true);
+    expect(s.action).toEqual({ type: 'temper', progressSec: 12 });
+  });
+
   it('costs more at a higher realm, as everything does', () => {
     const game = newGame();
     const s = game.state;

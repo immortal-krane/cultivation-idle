@@ -597,7 +597,7 @@ function FeedList({ inst, onMessage, onClose }: { inst: TreasureInstance; onMess
       <span className="muted text-sm">
         Progress {Math.round(inst.devourPoints * 10) / 10} of {DEVOURS_PER_RANK}. It takes nothing worse than rank {lowestEdibleRank(def.rank)}.
         Potency {fmt(effectivePotency(inst))} of {fmt(potencyCap(def))} at most
-        {mealsToCap(inst) > 0 ? `, about ${Math.ceil(mealsToCap(inst))} full meals from its cap` : ': at its cap, so meals now only move it up the Ranking'}.
+        {mealsToCap(inst) > 0 ? `, about ${Math.ceil(mealsToCap(inst))} full meals from its cap (one of its own element counts as two)` : ': at its cap, so meals now only move it up the Ranking'}.
       </span>
       <div className="row wrap" style={{ gap: 6 }}>
         <input type="search" aria-label="Find a treasure to feed" placeholder="Find by name" value={text} onChange={(e) => setText(e.target.value)} />

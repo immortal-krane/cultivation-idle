@@ -22,7 +22,18 @@ export function autoBuffOf(itemId: string): { id: string; name: string } | null 
   return null;
 }
 
-/** Whether you keep this one up while meditating. */
+/**
+ * When a kept-up item is taken again: while meditating, or for one that helps professions (the
+ * Treatise on the Crafts), while you work one. It was meditating only, so the Treatise ran out
+ * mid-craft and was never taken again (geprochi, 2026-11-22).
+ */
+export function autoBuffWhen(itemId: string): 'meditate' | 'profession' {
+  const def = ITEMS[itemId];
+  const mods = def?.pill?.buff?.modifiers ?? def?.talisman?.buff?.modifiers ?? [];
+  return mods.length > 0 && mods.every((m) => m.key === 'skillXpPct') ? 'profession' : 'meditate';
+}
+
+/** Whether you keep this one up (while meditating, or while working a profession: autoBuffWhen). */
 export function keptUp(state: GameState, itemId: string): boolean {
   return state.autoBuffs.includes(itemId);
 }
@@ -56,11 +67,13 @@ export function autoBuffWaiting(ctx: GameContext, itemId: string): string | null
   return null;
 }
 
-/** While meditating, take again each marked item whose bonus has run out. */
+/** While meditating (or working a profession, for a profession's bonus), take again each marked item whose bonus has run out. */
 export function tickAutoBuffs(ctx: GameContext): void {
   const s = ctx.state;
-  if (!s.autoBuffs.length || s.action?.type !== 'meditate') return;
+  const doing = s.action?.type === 'meditate' ? 'meditate' : s.action?.type === 'skill' ? 'profession' : null;
+  if (!s.autoBuffs.length || !doing) return;
   for (const id of s.autoBuffs) {
+    if (autoBuffWhen(id) !== doing) continue;
     const buff = autoBuffOf(id);
     if (!buff || s.buffs.some((b) => b.id === buff.id && b.remainingSec > 1)) continue;
     if (autoBuffWaiting(ctx, id)) continue;

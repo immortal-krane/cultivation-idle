@@ -26,7 +26,7 @@ import type { CompanionAsk, GameContext, GameState } from '../state';
 import { changeAffinity, gainBond } from './companions';
 import { giveInsight } from './dao';
 import { friendTier } from './friendship';
-import { addItem, haveForCost, payCost } from './inventory';
+import { addItem, haveAnyGrade, payAnyGrade } from './inventory';
 import { currentRegionId, regionName } from './place';
 
 // Your Dao companion and close friends ask things of you, and you and your companion take to the road
@@ -98,7 +98,7 @@ function makeAsk(state: GameState, def: CompanionDef): CompanionAsk | null {
 export function askBlocker(state: GameState): string | null {
   const a = state.companions.ask;
   if (!a) return 'Nobody is asking.';
-  if (a.kind === 'gift' && haveForCost(state, a.itemId!) < a.qty) return `You need ${a.qty} ${ITEMS[a.itemId!]?.name ?? a.itemId}.`;
+  if (a.kind === 'gift' && haveAnyGrade(state, a.itemId!) < a.qty) return `You need ${a.qty} ${ITEMS[a.itemId!]?.name ?? a.itemId}.`;
   if (a.kind === 'foe') {
     const done = killsOf(state, a.monsterId!) - a.since;
     if (done < a.qty) return `${Math.max(0, done)} of ${a.qty} put down so far (${MONSTERS[a.monsterId!]?.name ?? a.monsterId}).`;
@@ -113,7 +113,7 @@ export function answerAsk(ctx: GameContext): string | null {
   const a = s.companions.ask;
   if (!a || askBlocker(s)) return null;
   const def = COMPANION_BY_ID[a.id];
-  if (a.kind === 'gift') payCost(s, a.itemId!, a.qty);
+  if (a.kind === 'gift') payAnyGrade(s, a.itemId!, a.qty);
   changeAffinity(ctx, a.id, ASK_AFFINITY);
   if (s.companions.partner === a.id) gainBond(ctx, ASK_BOND);
   if (a.kind === 'meet') giveInsight(ctx, 30 * (1 + s.player.realm));

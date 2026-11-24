@@ -1,4 +1,4 @@
-import { AUTO_BUFFS_MAX, autoBuffOf, autoBuffWaiting, keptUp } from '../engine/systems/autoBuffs';
+import { AUTO_BUFFS_MAX, autoBuffOf, autoBuffWaiting, autoBuffWhen, keptUp } from '../engine/systems/autoBuffs';
 import { useGame } from './useGame';
 
 /**
@@ -15,7 +15,7 @@ export function KeepUp({ itemId }: { itemId: string }) {
   return (
     <span className="col" style={{ gap: 2 }}>
       <label className="row text-xs" style={{ gap: 4 }} title={full ? `You keep ${AUTO_BUFFS_MAX} up already. Untick one first.` : undefined}>
-        <input type="checkbox" checked={on} disabled={full} onChange={() => game.toggleAutoBuff(itemId)} /> Keep up while meditating
+        <input type="checkbox" checked={on} disabled={full} onChange={() => game.toggleAutoBuff(itemId)} /> Keep up while {autoBuffWhen(itemId) === 'profession' ? 'working a profession' : 'meditating'}
       </label>
       {waiting && <span className="faint text-xs">{waiting}</span>}
     </span>

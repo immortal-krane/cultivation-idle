@@ -1,7 +1,7 @@
 import { earnStones } from '../state';
 import { abilityValue, atUnity } from './daoAbilities';
 import { TECHNIQUES } from '../../data/combat';
-import { gradedItemId, isGraded, ITEMS } from '../../data/items';
+import { gradedItemId, gradesOf, isGraded, ITEMS } from '../../data/items';
 import { PILL_GRADES } from '../../data/crafting';
 import { LONGEVITY_DIMINISH } from '../../data/legacy';
 import { MANUALS } from '../../data/manuals';
@@ -42,22 +42,52 @@ export function costIds(itemId: string): string[] {
   return PILL_GRADES.map((g) => gradedItemId(itemId, PILL_GRADES.indexOf(g)));
 }
 
-/** How many you hold toward a cost of this item: every grade of it, for a pill. */
-export function haveForCost(state: GameState, itemId: string): number {
-  return costIds(itemId).reduce((sum, id) => sum + itemCount(state, id), 0);
+/** How many you hold of these items together. */
+function haveOf(state: GameState, ids: string[]): number {
+  return ids.reduce((sum, id) => sum + itemCount(state, id), 0);
 }
 
-/** Pay a cost of this item, lowest grade first. Takes nothing unless all of it can be paid. */
-export function payCost(state: GameState, itemId: string, qty: number): boolean {
-  if (haveForCost(state, itemId) < qty) return false;
+/** Take this many from these items, in order. Takes nothing unless all of it can be taken. */
+function takeFrom(state: GameState, ids: string[], qty: number): boolean {
+  if (haveOf(state, ids) < qty) return false;
   let left = qty;
-  for (const id of costIds(itemId)) {
+  for (const id of ids) {
     const take = Math.min(left, itemCount(state, id));
     if (take > 0) removeItem(state, id, take);
     left -= take;
     if (left <= 0) break;
   }
   return true;
+}
+
+/** How many you hold toward a cost of this item: every grade of it, for a pill. */
+export function haveForCost(state: GameState, itemId: string): number {
+  return haveOf(state, costIds(itemId));
+}
+
+/** Pay a cost of this item, lowest grade first. Takes nothing unless all of it can be paid. */
+export function payCost(state: GameState, itemId: string, qty: number): boolean {
+  return takeFrom(state, costIds(itemId), qty);
+}
+
+/**
+ * Every grade of an item, plainest first: a dish, talisman or piece of gear as well as a pill. For
+ * what someone treasures, where a better make is still the thing they asked for (costs keep to
+ * costIds, so a recipe never eats your best gear).
+ */
+export function anyGradeIds(itemId: string): string[] {
+  const def = ITEMS[itemId];
+  if (!def || def.baseId || !isGraded(itemId)) return [itemId];
+  return gradesOf(itemId).map((_, i) => gradedItemId(itemId, i));
+}
+
+export function haveAnyGrade(state: GameState, itemId: string): number {
+  return haveOf(state, anyGradeIds(itemId));
+}
+
+/** Hand over this many of an item in any grade, plainest first. Takes nothing unless all can go. */
+export function payAnyGrade(state: GameState, itemId: string, qty: number): boolean {
+  return takeFrom(state, anyGradeIds(itemId), qty);
 }
 
 export function removeItem(state: GameState, itemId: string, qty: number): boolean {

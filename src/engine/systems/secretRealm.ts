@@ -480,7 +480,9 @@ function resolveTrial(g: GameContext, def: SecretRealmDef, run: SecretRealmRun):
   // it was gone (AaruOP).
   addItem(s, prize.itemId, prize.qty);
   run.event.result = `${name}: you are deemed worthy and receive ${ITEMS[prize.itemId].name}. It is in your storage ring.`;
-  g.log(`Inheritance received: ${ITEMS[prize.itemId].name}!`, 'loot');
+  // Said to be in the ring already, apart from the haul: a player saw another Method in the haul when
+  // they left and took it for the inheritance swapped (Inner Sect Janitor Elder, 2026-11-23).
+  g.log(`Inheritance received: ${ITEMS[prize.itemId].name}! It is already in your Storage Ring, apart from the haul.`, 'loot');
 }
 
 function useSupplies(g: GameContext, run: SecretRealmRun): void {
