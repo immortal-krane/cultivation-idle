@@ -1,5 +1,8 @@
 import type { GiftKind } from '../data/gifts';
-import type { GameState } from '../engine/state';
+import { BOND_RANKS, type Bond } from '../data/bonds';
+import { cleanCard, type ProfileCard } from '../data/profileCard';
+import type { GameContext, GameState } from '../engine/state';
+import { profileCardOf } from '../engine/systems/profileCard';
 import { supabase } from './supabase';
 
 /**
@@ -86,4 +89,69 @@ export async function keepUniverseShared(state: GameState): Promise<void> {
   } catch {
     lastShared = '';
   }
+}
+
+// ── Ranks between friends and profile cards (supabase/migrations/026_profiles_and_bonds.sql) ──
+// Until the owner has run 026 these functions do not exist: each says so by returning nothing, and
+// the game hides what it would have shown.
+
+/** Whether an error means 026 has not been run: no such function, or no such column. */
+export function isMissingOnServer(error: { code?: string; message?: string } | null | undefined): boolean {
+  if (!error) return false;
+  return ['PGRST202', 'PGRST204', '42883', '42703'].includes(error.code ?? '') || /could not find the (function|'\w+' column)|does not exist/i.test(error.message ?? '');
+}
+
+let profilesMissing = false;
+
+/** Ask the server something that 026 added: null if it has not been run, or could not be reached. */
+async function quiet<T>(fn: string, args: Record<string, unknown> = {}): Promise<{ data: T } | null> {
+  if (!supabase || profilesMissing) return null;
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) {
+    if (isMissingOnServer(error)) profilesMissing = true;
+    return null;
+  }
+  return { data: data as T };
+}
+
+interface BondRow {
+  friend_id: string;
+  rank: number;
+  days: number;
+  gifts_given: number;
+  gifts_received: number;
+}
+
+/** Your rank with each friend, by friend id; null while 026 has not been run. */
+export async function myFriendBonds(): Promise<Map<string, Bond> | null> {
+  const got = await quiet<BondRow[]>('my_friend_bonds');
+  if (!got) return null;
+  return new Map(
+    (got.data ?? []).map((r) => [
+      r.friend_id,
+      { rank: Math.max(0, Math.min(BOND_RANKS.length - 1, Math.floor(Number(r.rank)) || 0)), days: Number(r.days) || 0, gifts_given: Number(r.gifts_given) || 0, gifts_received: Number(r.gifts_received) || 0 },
+    ]),
+  );
+}
+
+/** A friend's profile card, checked on the way in; null if they have none up, or 026 has not been run. */
+export async function friendProfile(friend: string): Promise<ProfileCard | null> {
+  const got = await quiet<unknown[]>('friend_profile', { friend });
+  return cleanCard(got?.data?.[0]);
+}
+
+let lastCard = '';
+
+/** Called after each cloud save, and when the friends tab opens: your card is put up again when it has changed. Failing quietly is fine. */
+export async function keepProfileShared(ctx: GameContext): Promise<void> {
+  if (!supabase || profilesMissing) return;
+  const c = profileCardOf(ctx);
+  const now = JSON.stringify(c);
+  if (now === lastCard) return;
+  lastCard = now;
+  const done = await quiet('publish_profile', {
+    p_title: c.title, p_realm: c.realm, p_stage: c.stage, p_race: c.race, p_path: c.path, p_achievements: c.achievements,
+    p_element: c.element, p_alignment: c.alignment, p_gender: c.gender, p_status: c.status,
+  });
+  if (!done) lastCard = '';
 }

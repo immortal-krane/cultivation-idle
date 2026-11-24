@@ -1,5 +1,6 @@
-import { pushAvailable } from '../platform/push';
+import { OPENING_LIMIT, pushAvailable } from '../platform/push';
 import { useSettings } from '../platform/settings';
+import { pastOpeningLimit } from './remindMeNote';
 import { useGame } from './useGame';
 
 /**
@@ -13,16 +14,24 @@ export function RemindMe({ id, title, at }: { id: string; title: string; at: num
   if (!pushAvailable() || at <= Date.now()) return null;
   const on = game.state.remindMe.some((r) => r.key === id);
   const off = !settings.reminders || settings.reminderKinds.opening === false;
+  const over = !off && pastOpeningLimit(game.state.remindMe, id, at, Date.now());
   return (
-    <button
-      type="button"
-      className={`small${on ? ' active' : ''}`}
-      aria-pressed={on}
-      disabled={off && !on}
-      title={off ? 'Turn reminders on in Settings, with "Something you asked to be reminded of"' : on ? 'Take the reminder back' : 'A reminder on this device when it opens'}
-      onClick={() => game.toggleRemindMe(id, title, at)}
-    >
-      {on ? 'Reminder set' : 'Remind me'}
-    </button>
+    <>
+      <button
+        type="button"
+        className={`small${on ? ' active' : ''}`}
+        aria-pressed={on}
+        disabled={off && !on}
+        title={off ? 'Turn reminders on in Settings, with "Something you asked to be reminded of"' : on ? 'Take the reminder back' : 'A reminder on this device when it opens'}
+        onClick={() => game.toggleRemindMe(id, title, at)}
+      >
+        {on ? 'Reminder set' : 'Remind me'}
+      </button>
+      {over && (
+        <span className="text-sm">
+          {on ? ' Set' : ' It can be set'}, but only the soonest {OPENING_LIMIT} are sent.
+        </span>
+      )}
+    </>
   );
 }

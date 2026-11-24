@@ -4,6 +4,8 @@ import { Game } from './game';
 import { createInitialState } from './state';
 import { playerStats } from './stats';
 import { artBlocker, artCooldown, castByHand } from './systems/hunt';
+import { MAX_DAO_LEVEL } from '../data/daos';
+import { masteryEffectMult, masteryTier, techniqueQiCost } from './systems/combat';
 
 // The arts on your belt, cast by hand in the walk (Roadmap: combat moves; systems/hunt.ts).
 
@@ -62,5 +64,33 @@ describe('arts by hand', () => {
     g.state.player.loadout = ['art_plum_blossom', null, null, null];
     expect(g.castArt(0, { monsterId: 'nothing-here' })).toBeNull();
     expect(g.castArt(0, { raider: 0 })).toBeNull();
+  });
+});
+
+describe('arts by hand count what the idle fight counts', () => {
+  it('a buff cast by hand grows with mastery', () => {
+    const g = game();
+    g.state.player.loadout = ['flowingWaterSword', null, null, null];
+    g.state.techniqueMastery.flowingWaterSword = 1_000_000; // far past Great Perfection
+    const eff = masteryEffectMult(masteryTier(g.state, 'flowingWaterSword'));
+    expect(eff).toBeGreaterThan(1);
+    castByHand(g, 0, null);
+    const buff = g.state.buffs.find((b) => b.id === 'flowingWater')!;
+    expect(buff.modifiers.find((m) => m.key === 'evasionFlat')!.value).toBeCloseTo(80 * eff);
+  });
+
+  it("Yang's discount lowers the qi a hand cast costs and asks for", () => {
+    const g = game();
+    g.state.player.loadout = ['art_plum_blossom', null, null, null];
+    g.state.daos.yang.level = MAX_DAO_LEVEL;
+    g.state.legacy.daoBuild.combat = ['yang'];
+    g.invalidate();
+    const t = TECHNIQUES.art_plum_blossom;
+    const cost = techniqueQiCost(g.state, t);
+    expect(cost).toBeLessThan(t.qiCost);
+    g.state.player.qi = cost + 0.01;
+    expect(artBlocker(g, 0, prey)).toBeNull();
+    castByHand(g, 0, prey);
+    expect(g.state.player.qi).toBeCloseTo(0.01);
   });
 });

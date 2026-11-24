@@ -6,7 +6,9 @@ import { PACE_REF_MULT, PACE_REF_ROOT, REALMS, stageRequirement } from '../../da
 import { DEPTH_PER_ROOT_PCT, giftShare, ROOT_COUNT, rootPace } from '../../data/roots';
 import { DAY_REAL_SEC, YEAR_REAL_SEC } from '../../data/time';
 import { epochsToEnter, UNIVERSE_REALM } from '../../data/universe';
-import { GRUDGE_MAX, GRUDGE_STEP, npcEdge, RIVAL_BY_ID, RIVAL_EDGE, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_VARIANCE, rivalLag, RIVALS, SURGE_LEAD, type RivalDef } from '../../data/rivals';
+import { pickLine, saltOf, type Line } from '../../data/linePicker';
+import { fillPronouns } from '../../data/pronouns';
+import { GRUDGE_MAX, GRUDGE_STEP, npcEdge, RIVAL_BY_ID, RIVAL_EDGE, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_LINES, RIVAL_VARIANCE, RIVAL_VOICE, rivalLag, RIVALS, SURGE_LEAD, type RivalCtx, type RivalDef } from '../../data/rivals';
 import type { BaseElement, DamageType, RootGrade } from '../../data/types';
 import { chance, nextFloat, randRange, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
@@ -498,4 +500,32 @@ export function rivalsNearPlayer(state: GameState): RivalDef[] {
     return Math.abs(c.realm * 10 + c.stage - me);
   };
   return livingRivals(state).sort((a, b) => score(a) - score(b));
+}
+
+/** What the game remembers about you and this rival, as their lines read it. */
+export function rivalCtx(state: GameState, rival: RivalDef): RivalCtx {
+  const rec = state.rivals[rival.id];
+  const day = Math.floor(state.time.worldSec / DAY_REAL_SEC);
+  const c = rivalCultivation(state, rival);
+  return {
+    wins: rec?.wins ?? 0,
+    losses: rec?.losses ?? 0,
+    beaten: rec?.grudge ?? 0,
+    relation: rec?.relation ?? 0,
+    daysSince: rec && rec.lastDuelDay >= 0 ? Math.max(0, day - rec.lastDuelDay) : null,
+    ahead: c.realm * 10 + c.stage > state.player.realm * 10 + state.player.stage,
+  };
+}
+
+/**
+ * Something this rival says about the two of you today: a line that fits your duels and how you stand
+ * with them if there is one, else a plain one. It turns over each in-game day and never repeats the
+ * day before while two or more lines fit. Reads memory only; nothing is saved.
+ */
+export function rivalLine(state: GameState, rival: RivalDef): string {
+  const voice = RIVAL_VOICE[rival.id] ?? 'plain';
+  const day = Math.floor(state.time.worldSec / DAY_REAL_SEC);
+  const lines: Line<RivalCtx>[] = RIVAL_LINES[voice];
+  const text = pickLine(lines, rivalCtx(state, rival), day, saltOf(rival.id)) ?? '';
+  return fillPronouns(text.replaceAll('{name}', rival.name), 'c', rival.gender);
 }

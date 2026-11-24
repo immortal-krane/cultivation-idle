@@ -1,13 +1,16 @@
 import { useEffect, useState } from 'react';
 import { GIFT_KINDS, LETTER_LINES, type GiftKind } from '../data/gifts';
 import { giftContents, giftsLeftToday } from '../engine/systems/gifts';
-import { answerFriend, myFriendCode, myFriends, myGifts, openGift, removeFriend, requestFriend, sendGift, type Friend, type WaitingGift } from '../platform/friends';
+import { BOND_RANKS, nextBondNeeds, type Bond } from '../data/bonds';
+import type { ProfileCard as Card } from '../data/profileCard';
+import { answerFriend, friendProfile, keepProfileShared, myFriendBonds, myFriendCode, myFriends, myGifts, openGift, removeFriend, requestFriend, sendGift, type Friend, type WaitingGift } from '../platform/friends';
 import { claimGift, collect, ReceiptsMissing } from '../platform/receipts';
 import { session } from '../platform/session';
 import { useSession } from './auth/useSession';
 import { ConfirmButton } from './components';
 import { OnlineHistory } from './OnlineHistory';
 import { ITEMS } from '../data/items';
+import { ProfileCard } from './ProfileCard';
 import { useGame } from './useGame';
 
 /**
@@ -28,6 +31,10 @@ export function FriendsPanel() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [giving, setGiving] = useState<string | null>(null);
+  // Ranks between friends and profile cards (migration 026): null until the server has them.
+  const [bonds, setBonds] = useState<Map<string, Bond> | null>(null);
+  const [cards, setCards] = useState<Record<string, Card | 'none'>>({});
+  const [showing, setShowing] = useState<string | null>(null);
 
   const load = async () => {
     setError(null);
@@ -36,6 +43,9 @@ export function FriendsPanel() {
       setCode(c);
       setFriends(f);
       setGifts(g);
+      // Apart from the friends: a server without migration 026 just has no ranks or cards to show.
+      void keepProfileShared(game);
+      void myFriendBonds().then(setBonds, () => setBonds(null));
     } catch (e) {
       setFriends([]);
       setError((e as Error).message);
@@ -73,6 +83,14 @@ export function FriendsPanel() {
       setError((e as Error).message);
     }
     setBusy(false);
+  };
+
+  const toggleCard = async (id: string) => {
+    if (showing === id) return setShowing(null);
+    setShowing(id);
+    if (cards[id]) return;
+    const c = await friendProfile(id);
+    setCards((now) => ({ ...now, [id]: c ?? 'none' }));
   };
 
   const left = giftsLeftToday(s, Date.now());
@@ -189,7 +207,18 @@ export function FriendsPanel() {
           mine.map((f) => (
             <div key={f.id} className="col" style={{ gap: 4 }}>
               <div className="spread text-sm">
-                <strong>{f.name}</strong>
+                <span className="col" style={{ gap: 2 }}>
+                  <strong>
+                    {bonds ? (
+                      <button className="name-button" aria-expanded={showing === f.id} title="Show their profile card" onClick={() => void toggleCard(f.id)}>
+                        {f.name}
+                      </button>
+                    ) : (
+                      f.name
+                    )}
+                  </strong>
+                  <BondLine bond={bonds?.get(f.id)} />
+                </span>
                 <span className="row" style={{ gap: 6 }}>
                   <button className="small" disabled={busy || f.gifted_today} title={f.gifted_today ? 'Sent today. Tomorrow.' : undefined} onClick={() => setGiving(giving === f.id ? null : f.id)}>
                     {f.gifted_today ? 'Gift sent today' : 'Send a gift'}
@@ -199,6 +228,7 @@ export function FriendsPanel() {
                   </ConfirmButton>
                 </span>
               </div>
+              {showing === f.id && (cards[f.id] && cards[f.id] !== 'none' ? <ProfileCard card={cards[f.id] as Card} /> : <span className="muted text-xs">{cards[f.id] === 'none' ? `${f.name} has not put a card up yet. It appears when they next play.` : 'Reading their card…'}</span>)}
               {giving === f.id && <GiftPicker name={f.name} onSend={(kind, line) => void act(async () => (await sendGift(f.id, kind, line), game.giftSent(), setGiving(null), `Sent to ${f.name}.`))} />}
             </div>
           ))
@@ -249,5 +279,18 @@ function GiftPicker({ name, onSend }: { name: string; onSend: (kind: GiftKind, l
         </button>
       </div>
     </div>
+  );
+}
+
+/** Your rank with a friend, and what the next one needs. Nothing while the server has no ranks (migration 026). */
+function BondLine({ bond }: { bond: Bond | undefined }) {
+  if (!bond) return null;
+  const rank = BOND_RANKS[bond.rank];
+  const next = nextBondNeeds(bond);
+  return (
+    <span className="muted text-xs">
+      <span className="jade">{rank.name}</span> · {bond.days} {bond.days === 1 ? 'day' : 'days'} · gifts opened: {bond.gifts_given} yours, {bond.gifts_received} theirs
+      {next && <span className="faint"> · Next, {next}</span>}
+    </span>
   );
 }

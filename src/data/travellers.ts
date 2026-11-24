@@ -1,3 +1,4 @@
+import type { Line } from './linePicker';
 import type { Modifier } from './types';
 
 // People from the story who travel with you for a while (roadmap stage 45, release 2). The owner
@@ -201,3 +202,80 @@ export const BONDS: BondDef[] = [
   { beat: 'a4_dragon', choice: 'refuse', kind: 'mark', text: 'You refused the seat beside the Azure Dragon King.' },
   { beat: 'a4_dragon', choice: 'accept', kind: 'mark', text: 'You sat beside the Azure Dragon King, for a while.' },
 ];
+
+/**
+ * What the game remembers, as a traveller's lines read it (NPC dialogue pass; data/linePicker.ts).
+ * `won` and `lost` are your duels against them where they also walk the Martial Stage, `grudge` the
+ * duels you have won since they last beat you, `ahead` whether your cultivation has passed theirs.
+ */
+export interface TravellerCtx {
+  /** Lines said on the road so far, all travellers together: a long road has many. */
+  talks: number;
+  realm: number;
+  leaveAt: number;
+  won: number;
+  lost: number;
+  grudge: number;
+  ahead: boolean;
+  /** The choice made at a beat, or null while it is untold. */
+  choice: (beat: string) => string | null;
+}
+
+const nearEnd = (c: TravellerCtx) => c.realm >= c.leaveAt - 1;
+const longRoad = (c: TravellerCtx) => c.talks >= 10;
+const youWon = (c: TravellerCtx) => c.won > 0 && c.grudge > 0;
+const theyWon = (c: TravellerCtx) => c.lost > 0 && c.grudge === 0;
+const made = (c: TravellerCtx, beat: string, choice: string) => c.choice(beat) === choice;
+
+/** Lines that fit a story choice, a duel, a long road or a near goodbye. The plain ones stay in `talk`. */
+export const TRAVELLER_LINES: Record<string, Line<TravellerCtx>[]> = {
+  guYan: [
+    { when: nearEnd, text: 'Gu Yan packs the two wooden swords, looks at them, and unpacks them again. “One more morning,” he says.' },
+    { when: longRoad, text: 'Gu Yan has run out of room on the practice post and started on the next one.' },
+    { when: youWon, text: '“You beat me again,” Gu Yan says, and sets his feet. “Good. Now beat me while I am ready for it.”' },
+    { when: theyWon, text: 'Gu Yan wins the morning bout, then spends an hour showing you where it was lost. He does not gloat. He does not know how.' },
+    { when: (c) => c.ahead, text: '“You are past me now,” Gu Yan says, tying his sleeve. “I will still be here at dawn. That has not changed.”' },
+  ],
+  jiangWanyin: [
+    { when: nearEnd, text: 'Jiang Wanyin sharpens a saber that is already sharp. “Soon,” she says, to nobody.' },
+    { when: youWon, text: '“You beat me straight,” Jiang Wanyin says, and it is the nearest she comes to a compliment. “Do it again.”' },
+    { when: theyWon, text: 'Jiang Wanyin sheathes her saber after the bout. “You lost plainly,” she says. “I like that better than a clever loss.”' },
+    { when: longRoad, text: '“We have walked a long way,” Jiang Wanyin says, “and you have not once fought crooked. I stopped watching for it. Do not make me start.”' },
+    { when: (c) => c.ahead, text: 'Jiang Wanyin watches you finish a fight in one stroke. “That used to take you three,” she says. She does not say more.' },
+  ],
+  moQingyu: [
+    { when: (c) => made(c, 'a2_fox_price', 'pay'), text: '“Paid in full,” Mo Qingyu says, tapping a ledger. “I do not know what to do with a friend I cannot invoice. It is very strange.”' },
+    { when: nearEnd, text: 'Mo Qingyu starts counting her stock twice a day. “Moving season,” she says. “For me. Not you. Probably.”' },
+    { when: longRoad, text: '“You are still here,” Mo Qingyu says, as if checking a scale. “Most of my investments have run off by now.”' },
+    { when: youWon, text: 'Mo Qingyu looks at the bruise you gave her, then at you. “I will put that on your account,” she says, smiling. “At a very fair rate.”' },
+    { when: theyWon, text: '“A free lesson,” Mo Qingyu says after beating you, and laughs. “The first one is always free. The second, we will discuss.”' },
+  ],
+  xueWuhen: [
+    { when: (c) => made(c, 'a2_wuhen_choice', 'help'), text: '“You came into the Palace for me,” Xue Wuhen says. “Nobody has done that. I keep a list of such things, and you are the whole list.”' },
+    { when: (c) => made(c, 'a2_wuhen_fate', 'spare'), text: 'Xue Wuhen goes quiet where the road passes an orchard. “I said I would remember,” he says. “I remember all of it.”' },
+    { when: nearEnd, text: 'Xue Wuhen has started walking at the front of the road, where he can see what is ahead. “Soon I will not be behind you,” he says.' },
+    { when: youWon, text: '“You beat me,” Xue Wuhen says, mild as milk. “I will not forget how. That is a threat, and also thanks.”' },
+    { when: longRoad, text: 'Xue Wuhen has slept lying down for three nights now. He does not mention it, and neither do you.' },
+  ],
+  xiaoLinglong: [
+    { when: (c) => made(c, 'a3_gate_choice', 'refuse'), text: '“You would not kneel,” Xiao Linglong says, fanning slowly. “It will cost you. I find I would pay to watch.”' },
+    { when: nearEnd, text: 'Xiao Linglong totals what you owe her, aloud, with the Gate in sight. It is a very long total, and she is smiling.' },
+    { when: longRoad, text: '“I have never stayed this long with a client,” Xiao Linglong says. “It is bad for business. I am staying anyway.”' },
+    { when: youWon, text: 'Xiao Linglong dusts off her sleeve after the bout. “You won,” she says. “I will charge you less for the next one. Do not tell anyone.”' },
+    { when: theyWon, text: '“Lesson one,” Xiao Linglong says, closing her fan on your throat as a joke. “Lesson two costs extra.”' },
+  ],
+  wenLixue: [
+    { when: (c) => made(c, 'a3_gate_choice', 'kneel'), text: 'Wen Lixue sees the Court’s mark on your brow and says nothing for a long while. “I knelt once, too,” she says. “It is not the end of you.”' },
+    { when: (c) => made(c, 'a3_gate_choice', 'refuse'), text: '“You did not kneel,” Wen Lixue says, turning a page. “Ten thousand years, and I can count on one hand the people who did not.”' },
+    { when: (c) => made(c, 'a4_dragon', 'refuse'), text: '“You turned down a seat beside the Dragon King,” Wen Lixue says, and her laugh surprises her. “Good. The archive is better company.”' },
+    { when: nearEnd, text: 'Wen Lixue has started marking a place in the archive for herself, a small flat stone beside the door. “For when I stop,” she says.' },
+    { when: longRoad, text: 'Wen Lixue reads to you for an hour without being asked, and you realise she has not once looked at the page.' },
+  ],
+  linTian: [
+    { when: (c) => c.ahead, text: '“You are ahead of me,” Lin Tian says, to the sword in his hands, not to you. “I did not think I would say that without wanting to break something.”' },
+    { when: youWon, text: 'Lin Tian loses the bout and bows, stiffly. “Again,” he says. “I will not ask a third time. I will simply be there.”' },
+    { when: theyWon, text: '“I won,” Lin Tian says, and then looks at his own hands. “It was not as good as I wanted it to be.”' },
+    { when: nearEnd, text: 'Lin Tian trains harder than ever, and does not stop when you offer to. “There is not much road left,” he says. “I will not waste it on rest.”' },
+    { when: longRoad, text: '“You spared me,” Lin Tian says, on a quiet night. “It has been a long time. I have not decided what to do with that. I am still deciding.”' },
+  ],
+};

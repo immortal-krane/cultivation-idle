@@ -100,7 +100,10 @@ function useStatBursts() {
   const bossSig = BOSSES.map((m) => s.stats[`kill_${m.id}`] ?? 0).join(',');
   const perfect = Object.keys(s.stats).filter((k) => k.startsWith('quality_') && k.endsWith('_3'));
   const perfectCount = tally(s.stats, perfect);
-  const seen = useRef({ bossSig, perfectCount, lastCraftBurst: 0, lastBossBurst: {} as Record<string, number> });
+  // Tier 4 (Heaven-Grade, Mythic, Heaven-Made) is above Perfect and gets its own, grander burst.
+  const peak = Object.keys(s.stats).filter((k) => k.startsWith('quality_') && k.endsWith('_4'));
+  const peakCount = tally(s.stats, peak);
+  const seen = useRef({ bossSig, perfectCount, peakCount, lastCraftBurst: 0, lastBossBurst: {} as Record<string, number> });
 
   useEffect(() => {
     const was = seen.current;
@@ -124,13 +127,19 @@ function useStatBursts() {
         was.lastBossBurst[boss.id] = Date.now();
       }
     }
-    if (perfectCount > was.perfectCount && Date.now() - was.lastCraftBurst > CRAFT_BURST_EVERY_MS) {
-      emitFx({ type: 'burst', icon: '✨', title: 'Flawless Work', subtitle: 'The highest quality', tone: 'gold' });
+    if ((peakCount > was.peakCount || perfectCount > was.perfectCount) && Date.now() - was.lastCraftBurst > CRAFT_BURST_EVERY_MS) {
+      if (peakCount > was.peakCount) {
+        emitFx({ type: 'burst', icon: '🌠', title: 'Beyond Peak', subtitle: 'Heaven would keep it', tone: 'violet' });
+        playSfx('gong');
+      } else {
+        emitFx({ type: 'burst', icon: '✨', title: 'Flawless Work', subtitle: 'Perfect quality', tone: 'gold' });
+      }
       was.lastCraftBurst = Date.now();
     }
     was.bossSig = bossSig;
     was.perfectCount = perfectCount;
-  }, [bossSig, perfectCount]);
+    was.peakCount = peakCount;
+  }, [bossSig, perfectCount, peakCount]);
 }
 
 export function GameFeedback() {

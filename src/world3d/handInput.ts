@@ -7,11 +7,17 @@
  *  - Presses: each deliberate press counts once. A pointer press is counted on pointerdown, so the
  *    click that follows it is ignored; Space is counted by the global shortcut, so the click a
  *    focused button makes from it is ignored; Enter on a focused button has only its click.
+ *  - Keyboard on the panel's own buttons: holding Enter or Space on a focused hold button holds like
+ *    the pointer (let go on keyup or blur); Enter or Space on a focused formation point lays it once.
  */
 export type HandInput = {
   keyDown: (code: string, repeat: boolean) => void;
   keyUp: (code: string) => void;
   pointerHold: (on: boolean) => void;
+  /** A key going down (true) or up (false) on a focused hold button: Enter and Space hold it like the pointer. */
+  buttonKey: (code: string, down: boolean) => void;
+  /** Enter or Space going down on a focused formation point: true when it should act (once per press). */
+  pointKey: (code: string, repeat: boolean) => boolean;
   /** True when a Space or pointer is holding. */
   held: () => boolean;
   /** Lose the window: let go of everything. */
@@ -25,6 +31,7 @@ export type HandInput = {
 export function createHandInput(): HandInput {
   let keyHeld = false;
   let pointerHeld = false;
+  let buttonHeld = false;
   let skipClick = false;
   let lastRepeat = false;
   return {
@@ -41,10 +48,15 @@ export function createHandInput(): HandInput {
     pointerHold(on) {
       pointerHeld = on;
     },
-    held: () => keyHeld || pointerHeld,
+    buttonKey(code, down) {
+      if (code === 'Enter' || code === 'Space') buttonHeld = down;
+    },
+    pointKey: (code, repeat) => (code === 'Enter' || code === 'Space') && !repeat,
+    held: () => keyHeld || pointerHeld || buttonHeld,
     reset() {
       keyHeld = false;
       pointerHeld = false;
+      buttonHeld = false;
       skipClick = false;
     },
     click(detail) {

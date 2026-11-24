@@ -469,8 +469,8 @@ const techniques: TechniqueDef[] = [
   },
   {
     id: 'miasmaCloud', path: 'poison', name: 'Miasma Cloud', grade: 'mortal', shelf: 'spiritual', pathLevel: 10, realm: 0,
-    cooldownSec: 15, qiCost: 14, venomStacks: 6, cannotMiss: true, damageMult: 0.5,
-    description: 'An unavoidable cloud: 50% qi damage and 6 venom stacks.',
+    cooldownSec: 15, qiCost: 14, venomStacks: 6, lingerSec: 15, cannotMiss: true, damageMult: 0.5,
+    description: 'An unavoidable cloud: 50% qi damage and 6 venom stacks. The cloud hangs for 15s: every foe that appears in it starts with the venom too.',
   },
   {
     id: 'corrosiveGu', path: 'poison', name: 'Corrosive Gu', grade: 'mortal', shelf: 'spiritual', pathLevel: 18, realm: 0,
@@ -503,7 +503,7 @@ const techniques: TechniqueDef[] = [
   {
     id: 'swordQiArray', path: 'formation', name: 'Sword Qi Array', grade: 'mortal', shelf: 'spiritual', pathLevel: 12, realm: 0,
     cooldownSec: 15, qiCost: 0, resourceCost: 2, flagCost: { itemId: 'array_flag', qty: 2 }, damageMult: 2.5, bossMult: 1.3, cannotMiss: true,
-    description: '2 charges + 2 Array Flags: 250% damage (×1.5 against bosses). Cannot miss.',
+    description: '2 charges + 2 Array Flags: 250% damage (×1.3 against bosses). Cannot miss.',
   },
   {
     id: 'heavenLockingArray', path: 'formation', name: 'Heaven-Locking Array', grade: 'spiritual', shelf: 'spiritual', pathLevel: 22, realm: 1,
@@ -513,7 +513,7 @@ const techniques: TechniqueDef[] = [
   {
     id: 'myriadKillingArray', path: 'formation', name: 'Myriad Killing Array', grade: 'spiritual', shelf: 'earth', pathLevel: 34, realm: 1,
     cooldownSec: 35, qiCost: 0, resourceCost: 4, flagCost: { itemId: 'jade_array_flag', qty: 2 }, dot: { mult: 2, sec: 8 }, bossMult: 1.7, cannotMiss: true,
-    description: '4 charges + 2 Jade Array Flags: 200% attack per second for 8s (×2 against bosses).',
+    description: '4 charges + 2 Jade Array Flags: 200% attack per second for 8s (×1.7 against bosses).',
   },
 ];
 

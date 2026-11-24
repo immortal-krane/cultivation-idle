@@ -21,7 +21,8 @@ import { playerStats, toxicityThreshold } from '../stats';
 import { currentLocation, qiDensity } from './abode';
 import { effectiveLifespan } from './legacy';
 import { averagePurity, rootCount, rootMultiplier } from './character';
-import { addCultivatedQi, isLastStage, PERMANENT_SEC, UNSETTLED_BUFF_ID } from './circulation';
+import { addCultivatedQi, isLastStage, lapSeconds, PERMANENT_SEC, routeDef, UNSETTLED_BUFF_ID } from './circulation';
+import { CYCLE_BASE_SEC } from '../../data/cycles';
 import { highestDaoLevel } from './dao';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckBreakthroughBonus, luckyMedian, luckyRoll } from './luck';
@@ -99,7 +100,44 @@ export function manualCompatibility(root: SpiritRoot, manualId: string): { mult:
 export interface RateBreakdown {
   total: number;
   parts: { label: string; value: string }[];
+  /**
+   * The same calculation in the order it is worked out, for the "How it adds up" fold. The first step
+   * is the realm's base rate; every later step multiplies. `factor` is exact, so the base times every
+   * factor is `total` (a step worth ×1 is left out). `sub` lists what is inside the percentage.
+   */
+  steps: RateStep[];
+  /** The one percentage, after layering and after hour, season, era and tide are added. */
+  pct: number;
+  /** True when the -90% floor held the percentage up. */
+  floored: boolean;
 }
+
+export interface RateStep {
+  label: string;
+  factor: number;
+  text: string;
+  sub?: { label: string; text: string }[];
+}
+
+/** What meditation yields: the figures behind the header's qi/s while meditating. */
+export interface MeditationRate {
+  routeYield: number;
+  resonance: number;
+  perLap: number;
+  lapSec: number;
+  perSec: number;
+}
+
+export function meditationRate(state: GameState, mods: ModifierTotals): MeditationRate {
+  const route = routeDef(state.circulation.route);
+  const resonance = state.circulation.resonance;
+  const steadyLap = CYCLE_BASE_SEC * Math.sqrt(route.points.length / 8);
+  const perLap = cultivationRate(state, mods).total * steadyLap * route.yield * (1 + resonance);
+  const lapSec = lapSeconds(state);
+  return { routeYield: route.yield, resonance, perLap, lapSec, perSec: perLap / lapSec };
+}
+
+const signedPct = (n: number) => `${n >= 0 ? '+' : ''}${+n.toFixed(n % 1 ? 1 : 0)}%`;
 
 export function cultivationRate(state: GameState, mods: ModifierTotals): RateBreakdown {
   const p = state.player;
@@ -146,7 +184,35 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   if (withering < 1) parts.push({ label: 'Lifespan exhausted', value: '×0.5' });
   if (seclusion > 1) parts.push({ label: 'Closed-door seclusion', value: `×${seclusion}` });
   if (more > 1) parts.push({ label: 'Life Fire', value: `×${Math.round(more * 100) / 100}` });
-  return { total, parts };
+
+  // The same numbers, in the order they are used.
+  const raw = mods.cultivationPct + hour.pct + season.pct + era.pct + tide.pct;
+  const floored = raw < -90;
+  const sub: { label: string; text: string }[] = [
+    { label: 'Bonuses & effects', text: signedPct(pile) },
+    ...layers.map((l) => ({ label: `${l.name}, multiplies the bonuses`, text: `×${(1 + l.pct / 100).toFixed(2)}` })),
+    ...(layers.length ? [{ label: 'Bonuses and layers together', text: signedPct(mods.cultivationPct) }] : []),
+  ];
+  if (hour.pct) sub.push({ label: hour.label, text: signedPct(hour.pct) });
+  if (season.pct) sub.push({ label: season.label, text: signedPct(season.pct) });
+  if (era.pct) sub.push({ label: era.label, text: signedPct(era.pct) });
+  if (tide.pct) sub.push({ label: tide.label, text: signedPct(tide.pct) });
+  if (floored) sub.push({ label: 'Lowest it can fall to (the floor)', text: '-90%' });
+  const pace = rootPace(rootCount(p.root));
+  const purity = 0.5 + averagePurity(p.root) / 100;
+  const steps: RateStep[] = [
+    { label: `${realm.name} base`, factor: realm.baseRate, text: `${realm.baseRate}/s` },
+    { label: `Spirit root: ${rootCount(p.root)} ${rootCount(p.root) === 1 ? 'element' : 'elements'}`, factor: pace, text: `×${pace.toFixed(2)}` },
+    { label: `Root purity ${Math.round(averagePurity(p.root))}`, factor: purity, text: `×${purity.toFixed(2)}` },
+    { label: manual.name, factor: manual.cultivationMult, text: `×${manual.cultivationMult}` },
+    { label: compat.label, factor: compat.mult, text: `×${+compat.mult.toFixed(2)}` },
+    { label: `Abode: ${currentLocation(state).name}`, factor: density, text: `×${density}` },
+    { label: 'All percentages, added once', factor: 1 + pct / 100, text: `×${(1 + pct / 100).toFixed(2)}`, sub },
+  ];
+  if (withering < 1) steps.push({ label: 'Lifespan exhausted', factor: withering, text: '×0.5' });
+  if (seclusion > 1) steps.push({ label: 'Closed-door seclusion', factor: seclusion, text: `×${seclusion}` });
+  if (more > 1) steps.push({ label: 'Life Fire', factor: more, text: `×${Math.round(more * 100) / 100}` });
+  return { total, parts, steps, pct, floored };
 }
 
 export function currentRequirement(state: GameState): number {
@@ -413,6 +479,7 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
   const c = s.circulation;
   const target = REALMS[p.realm + 1];
   const luck = luckyRoll(s.rng, effectiveLuck(s, g.mods()));
+  const before = headlineFigures(s, g.mods());
 
   if (target.id === 'foundation') {
     // Failing at the wall steadies the next try; it does not build a better foundation.
@@ -473,6 +540,29 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
   p.hp = stats.maxHp;
   p.qi = stats.maxQi;
   addStat(s, 'breakthroughs');
+  p.lastRealmChange = { realm: p.realm, age: Math.floor(p.ageYears), before, after: headlineFigures(s, g.mods()) };
+}
+
+/** Attack, vitality and the qi a second brings, for the "what your last breakthrough changed" line. */
+export interface HeadlineFigures {
+  attack: number;
+  maxHp: number;
+  qiPerSec: number;
+}
+
+function headlineFigures(s: GameState, mods: ModifierTotals): HeadlineFigures {
+  const stats = playerStats(s, mods);
+  return { attack: stats.attack, maxHp: stats.maxHp, qiPerSec: cultivationRate(s, mods).total };
+}
+
+/** The last realm breakthrough, saved with the cultivator (player.lastRealmChange): both sides are worked out at the moment it happens, so later gear or buffs do not move them. */
+
+export function lastBreakthroughChange(state: GameState): { realm: number; before: HeadlineFigures; after: HeadlineFigures } | null {
+  const last = state.player.lastRealmChange;
+  if (!last || last.realm !== state.player.realm) return null;
+  const rec = [...(state.player.breakthroughLog ?? [])].reverse().find((r) => r.outcome === 'success');
+  if (!rec || rec.realm !== last.realm || rec.age !== last.age) return null;
+  return last;
 }
 
 /**

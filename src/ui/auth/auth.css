@@ -769,3 +769,8 @@
 .roster-back {
   justify-self: start;
 }
+
+/* The human check (HumanCheck.tsx): room held for Cloudflare's 65px box, so the button does not jump when it appears. */
+.auth-human > div:first-child:not(:empty) {
+  min-height: 65px;
+}

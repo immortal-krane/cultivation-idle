@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { LEGAL_SECTIONS, type LegalSection } from '../../data/legal';
 import { LegalBody } from '../pages/LegalPage';
 import { Modal } from '../components';
@@ -9,6 +9,8 @@ import { Wordmark } from '../art/Art';
 import { duration } from '../format';
 import { InstallButton } from '../pwa/InstallButton';
 import { useSession } from './useSession';
+import { HumanCheck, type HumanCheckHandle } from './HumanCheck';
+import { TURNSTILE_SITE_KEY } from '../../platform/turnstile';
 import './auth.css';
 
 type Tab = 'signIn' | 'signUp' | 'reset';
@@ -45,6 +47,11 @@ export function AuthScreen() {
   // mistyped their password, not a lock. Anything that pretends to be a lock here is a lie, because
   // the attacker never loads this page. See platform/credentials.ts.
   const [throttle, setThrottle] = useState<ThrottleState>(newThrottle);
+  // The human check (platform/turnstile.ts). Each token is good for one try, so every attempt asks for a fresh one.
+  const [captcha, setCaptcha] = useState<string | null>(null);
+  const human = useRef<HumanCheckHandle>(null);
+  const needsHuman = TURNSTILE_SITE_KEY !== null;
+  const humanFirst = () => say('Please wait for the check that you are a person to finish, just above the button.');
 
   const verdict = judgePassword(password, email);
 
@@ -68,10 +75,12 @@ export function AuthScreen() {
     if (tab === 'signUp' && !verdict.acceptable) return say(verdict.advice ?? 'Choose a stronger password.');
     if (tab === 'signUp' && password !== confirm) return say('Passwords do not match.');
     if (tab === 'signUp' && !agreed) return say('Please agree to the terms and the privacy policy before creating an account.');
+    if (needsHuman && !captcha) return humanFirst();
+    const token = captcha ?? undefined;
     setBusy(true);
     try {
       if (tab === 'signIn') {
-        const err = await session.signIn(email.trim(), password);
+        const err = await session.signIn(email.trim(), password, token);
         if (err) {
           setThrottle((t) => noteFailure(t, Date.now()));
           setError(explainAuthError(err));
@@ -79,7 +88,7 @@ export function AuthScreen() {
           setThrottle(noteSuccess());
         }
       } else if (tab === 'signUp') {
-        const res = await session.signUp(email.trim(), password);
+        const res = await session.signUp(email.trim(), password, token);
         if (res.error) setError(explainAuthError(res.error));
         else if (res.needsConfirmation) {
           // The account exists from here on, so the screen stops offering to make it. The next
@@ -89,12 +98,13 @@ export function AuthScreen() {
           setNotice(`Account created. We sent a confirmation link to ${email.trim()}. Open it (on any device), then sign in here.`);
         }
       } else {
-        const err = await session.requestPasswordReset(email.trim());
+        const err = await session.requestPasswordReset(email.trim(), token);
         if (err) setError(explainAuthError(err));
         else setNotice('If that email has an account, a password reset link is on its way.');
       }
     } finally {
       setBusy(false);
+      human.current?.reset();
     }
   };
 
@@ -102,13 +112,16 @@ export function AuthScreen() {
   const takeStep = async (next: NonNullable<AuthAdvice['next']>) => {
     if (next === 'signIn') return switchTab('signIn');
     if (next === 'reset') return switchTab('reset');
+    if (needsHuman && !captcha) return humanFirst();
+    const token = captcha ?? undefined;
     setBusy(true);
     try {
-      const err = await session.resendConfirmation(email.trim());
+      const err = await session.resendConfirmation(email.trim(), token);
       setError(err ? explainAuthError(err) : null);
       if (!err) setNotice(`Confirmation email sent again to ${email.trim()}. Check your spam folder too.`);
     } finally {
       setBusy(false);
+      human.current?.reset();
     }
   };
 
@@ -209,6 +222,7 @@ export function AuthScreen() {
                 </div>
               )}
               {notice && <div className="jade auth-msg">{notice}</div>}
+              <HumanCheck ref={human} onToken={setCaptcha} />
               <button className="primary" type="submit" disabled={busy}>
                 {busy ? 'Please wait…' : tab === 'signIn' ? 'Sign in' : tab === 'signUp' ? 'Create account' : 'Send reset link'}
               </button>

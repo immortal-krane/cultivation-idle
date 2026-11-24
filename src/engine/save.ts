@@ -210,6 +210,17 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  137: (raw) => {
+    // The Hourglass of Borrowed Years (none turned yet), a profile status (none chosen), the last
+    // breakthrough's before and after (none kept), and the realm a merchant's visit was laid out at
+    // (an old visit has none: it uses your realm now, as before, and records it on the next step).
+    if (raw.treasures) raw.treasures.hourglassLevel ??= 0;
+    if (raw.player) {
+      raw.player.profileStatus ??= null;
+      raw.player.lastRealmChange ??= null;
+    }
+    return raw;
+  },
   136: (raw) => {
     // Bloodline purity for a bloodline awakened before purity existed (jkr621, 2026-11-23): release 2
     // started every such save at 30, whatever it had done since. Read again from how far the body

@@ -4,15 +4,14 @@ import { eggCheck, incubatorCount } from '../../engine/systems/beasts';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { RestockRuleEditor } from '../Restock';
 import { GoalAction } from '../GoalAction';
-import { useEffect, useRef, useState } from 'react';
-import { finalStatChanges, type FinalStatChange } from '../../engine/systems/gearCompare';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GearSets } from '../GearSets';
 import { gradesOf, ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
 import type { EquipSlot, ItemCategory } from '../../data/types';
 import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
 import { alreadyKnows, isBreakthroughOnly, pillPreview, usesStack } from '../../engine/systems/inventory';
-import { compareEquip, setBonus, setCounts, setOf } from '../../engine/systems/equipSets';
+import { setBonus, setCounts, setOf } from '../../engine/systems/equipSets';
 import type { EquipSetDef } from '../../data/equipSets';
 import { describeModifier } from '../format';
 import { isJunk, isLocked, junkForSale, keptFor, pedlarPays } from '../../engine/systems/settlement';
@@ -23,6 +22,7 @@ import { bindBlocker, bondIndex, bonds, bondsSummary, bondToFill, fullyTempered,
 import { ConfirmButton, ModifierList, PageHeader, ToxicityTag } from '../components';
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
+import { Comparison } from '../Comparison';
 import { Num } from '../Num';
 import { weaponMismatch } from '../../engine/systems/weaponStyle';
 import { WeaponWarning } from './CombatPage';
@@ -32,6 +32,8 @@ import { GOALS_MAX } from '../../engine/systems/presets';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { FavStar } from '../FavStar';
+import { itemMark } from '../itemMark';
+import { KindMark } from '../KindMark';
 import { WeaponDeedsControl, WeaponNameLine } from './LifeRecord';
 import { roadBlocker } from '../../engine/systems/roads';
 import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
@@ -394,13 +396,18 @@ export function BankPage() {
             const locked = isLocked(s, id);
             const junk = !known && !locked && grades.every((g) => s.junk.includes(g));
             const several = grades.length > 1 ? `, in ${grades.length} grades` : '';
-            const label = `${ITEMS[id].name}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${junk ? ', marked as junk' : ''}${several}`;
+            // The best grade held stands for the slot; its border and numeral say so.
+            const mark = itemMark((grades[grades.length - 1] ?? id));
+            const markWords = `${mark.kindLabel ? `, ${mark.kindLabel.toLowerCase()}` : ''}${mark.gradeName ? `, ${grades.length > 1 ? 'best ' : ''}${mark.gradeName}` : ''}`;
+            // What the player marked comes before what the item is: "a favourite" right after the name.
+            const label = `${ITEMS[id].name}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${junk ? ', marked as junk' : ''}${markWords}${several}`;
             return (
               <button
                 key={id}
                 data-focus={`item:${id}`}
                 data-focus-select=""
-                className={`bank-slot ${current === id ? 'active' : ''}`}
+                className={`bank-slot ${current === id ? 'active' : ''} ${mark.color && current !== id ? 'graded' : ''}`}
+                style={mark.color ? ({ '--grade': mark.color } as CSSProperties) : undefined}
                 onClick={() => {
                   // Marking junk (roadmap stage 52): each press marks or unmarks every grade of it.
                   if (marking) {
@@ -420,7 +427,11 @@ export function BankPage() {
               >
                 {!seen.has(id) && <span className="bank-new" aria-hidden="true">New</span>}
                 {isFavourite(s, `item:${id}`) && <span className="bank-fav" aria-hidden="true">★</span>}
-                <span className="bank-icon">{ITEMS[id].icon}</span>
+                <span className="bank-icon">
+                  {ITEMS[id].icon}
+                  {mark.kind && <KindMark kind={mark.kind} />}
+                  {mark.grade > 0 && <span className="bank-pip" aria-hidden="true">{mark.grade}</span>}
+                </span>
                 {known && <span className="bank-known" aria-hidden="true">✓</span>}
                 {junk && <span className="bank-known" aria-hidden="true">🗑</span>}
                 {locked && <span className="bank-lock" aria-hidden="true">🔒</span>}
@@ -635,51 +646,6 @@ function WornSets() {
         </span>
       ))}
     </section>
-  );
-}
-
-/** What wearing this piece would change, against what is in its slot now, sets and runes counted. */
-function Comparison({ itemId }: { itemId: string }) {
-  const game = useGame();
-  const s = game.state;
-  const slot = ITEMS[itemId].equip!.slot;
-  const cmp = compareEquip(s, itemId);
-  if (!cmp) return null;
-  const current = s.equipment[slot];
-  // Your real numbers before and after, from the calculation combat uses (review F10).
-  const final = finalStatChanges(s, itemId);
-  const show = (x: number, kind: FinalStatChange['kind']) => (kind === 'pct' ? `${Math.round(x * 10) / 10}%` : kind === 'perSec' ? (Math.round(x * 100) / 100).toString() : fmt(Math.round(x)));
-  return (
-    <div className="col" style={{ gap: 2, borderTop: '1px solid var(--border)', paddingTop: 6 }}>
-      <span className="muted text-sm">{current ? `Worn instead of your ${ITEMS[current].name}:` : 'Worn in your empty slot:'}</span>
-      {final.length === 0 ? (
-        <span className="faint text-xs">Your combat numbers would not change.</span>
-      ) : (
-        <ul className="mod-list">
-          {final.map((c) => (
-            <li key={c.id} className={(c.after > c.before) === c.higherIsBetter ? 'jade' : 'danger-text'}>
-              {c.label}: {show(c.before, c.kind)} → {show(c.after, c.kind)}
-            </li>
-          ))}
-        </ul>
-      )}
-      {cmp.changes.length > 0 && (
-        <details>
-          <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
-            On the items themselves
-          </summary>
-          <ul className="mod-list">
-            {cmp.changes.map((c) => (
-              <li key={c.key} className={c.value < 0 ? 'danger-text' : 'jade'}>
-                {describeModifier(c.key, c.value)}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-      {cmp.joins && cmp.joins.pieces >= 2 && <span className="jade text-xs">{cmp.joins.pieces >= 3 ? 'Completes' : 'Starts'} the {cmp.joins.set.name} set ({cmp.joins.pieces} of 3).</span>}
-      {cmp.breaks && <span className="warning-text text-xs">Takes a piece from the {cmp.breaks.set.name} set ({cmp.breaks.pieces} of 3 left).</span>}
-    </div>
   );
 }
 

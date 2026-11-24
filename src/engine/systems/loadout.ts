@@ -75,7 +75,15 @@ export function loadoutEconomy(state: GameState, stats: CombatStats): LoadoutEco
   const path = PATHS[state.player.activePath];
   const attacksPerMin = stats.attackIntervalSec > 0 ? 60 / stats.attackIntervalSec : 0;
 
-  const resourceIncomePerMin = (path.resourceRegenPerSec ?? 0) * 60 + (path.basicGain ?? 0) * attacksPerMin;
+  // Steady arts that give the resource back (Cloud-Piercing Thrust's Sword Intent) count at their cast rate.
+  let artGainPerMin = 0;
+  for (const id of state.player.loadout) {
+    const t = id ? TECHNIQUES[id] : undefined;
+    if (!t?.resourceGain || conditionalWhy(state, t) !== null) continue;
+    const cd = t.cooldownSec * masteryCooldownMult(masteryTier(state, t.id));
+    if (cd > 0) artGainPerMin += (t.resourceGain / cd) * 60;
+  }
+  const resourceIncomePerMin = (path.resourceRegenPerSec ?? 0) * 60 + (path.basicGain ?? 0) * attacksPerMin + artGainPerMin;
   const qiIncomePerMin = stats.qiRegen * 60;
 
   let resourceLeft = resourceIncomePerMin;

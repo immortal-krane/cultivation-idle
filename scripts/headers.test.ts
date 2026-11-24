@@ -26,8 +26,9 @@ describe('the content security policy', () => {
   });
 
   it('still lets no script, frame or object in from anywhere else', () => {
-    expect(directive('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'"]);
-    expect(directive('frame-src')).toEqual(["'none'"]);
+    // The one outside address: Cloudflare Turnstile on the account forms (platform/turnstile.ts).
+    expect(directive('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'", 'https://challenges.cloudflare.com']);
+    expect(directive('frame-src')).toEqual(['https://challenges.cloudflare.com']);
     expect(directive('object-src')).toEqual(["'none'"]);
   });
 });

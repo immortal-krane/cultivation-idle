@@ -23,8 +23,9 @@ import { ROOT_GRADES } from '../../data/roots';
 import { rankDef } from '../../data/physiqueRanks';
 import { currentBody } from '../../engine/systems/ascent';
 import type { ModifierKey } from '../../data/types';
-import { breakdown, LAYER_NAMES } from '../../engine/modifiers';
-import { critMultOf, playerStats } from '../../engine/stats';
+import { breakdown, LAYER_NAMES, layersOf } from '../../engine/modifiers';
+import { critMultOf, playerStats, STAT_LABELS, statSteps, statValue, type StatKey } from '../../engine/stats';
+import { StatSum, SumRows, type SumRow } from '../StatSum';
 import { rootMultiplier } from '../../engine/systems/character';
 import { elementCompatibility } from '../../engine/systems/cultivation';
 import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader, PageTabs, ToxicityTag } from '../components';
@@ -39,7 +40,9 @@ import { GENDER_INFO } from '../../data/pronouns';
 import { earnedTitles, groupTitles, strongestTitles, titleBonus, titleName, TITLES, wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { LIFE_BURNS, burnYears } from '../../data/lifespan';
-import { burnBlocker, lifeStatus, yearsLeft, type LifeStatus } from '../../engine/systems/legacy';
+import { burnBlocker, hourglassBlocker, hourglassHeld, hourglassPreview, lifeStatus, yearsLeft, type LifeStatus } from '../../engine/systems/legacy';
+import { PROFILE_STATUSES } from '../../data/profileStatus';
+import { HOURGLASS_MAX_LEVEL } from '../../data/lifespan';
 import { standing } from '../../engine/systems/recognition';
 import { PATHS } from '../../data/combat';
 import { potency, PURGE_CULTIVATION_LOSS_PCT, PURGE_PURITY_COST } from '../../data/resistance';
@@ -73,6 +76,8 @@ export function CharacterPage() {
   // A done daily task (Overview "Open") lives on the Almanac tab.
   useFocusRequest((key) => {
     if (key.startsWith('daily:')) setTab('almanac');
+    // A stat from quick search: karma and fortune sit on the You tab, every other one on Bonuses.
+    if (key.startsWith('stat:')) setTab(key === 'stat:karma' || key === 'stat:luck' ? 'self' : 'bonuses');
   });
   return (
     <div>
@@ -210,13 +215,13 @@ function FortuneAndKarma() {
   const align = ALIGNMENT_INFO[alignmentOf(p.karma)];
   return (
     <>
-      <div className="row">
+      <div className="row" data-focus="stat:luck">
         <span className="tag">🍀 Fortune {p.luck}</span>
         <span className="muted text-sm detail-2">
           {luckLabel(p.luck)} · effective today {Math.round(effectiveLuck(s, game.mods()))}
         </span>
       </div>
-      <div className="row">
+      <div className="row" data-focus="stat:karma">
         <span className="tag" style={{ color: align.color, borderColor: align.color }}>
           ☯ <Term k="karma" /> {p.karma > 0 ? '+' : ''}
           {Math.round(p.karma)}
@@ -400,6 +405,21 @@ function StrengthTab() {
   );
 }
 
+/** One combat stat worked out in the order the game does it, ending on the number shown above it. */
+function StatWorking({ stat }: { stat: StatKey }) {
+  const game = useGame();
+  const mods = game.mods();
+  const stats = playerStats(game.state, mods);
+  const steps = statSteps(game.state, mods, stat, (k) => layersOf(mods, k as ModifierKey));
+  const rows: SumRow[] = steps.map((st) => ({
+    label: st.op === 'mul' ? `× ${st.label}` : st.op === 'add' ? `+ ${st.label}` : st.label,
+    text: st.op === 'start' ? fmt(st.amount) : st.op === 'mul' ? `×${+st.amount.toFixed(3)}` : st.op === 'add' ? `+${fmt(st.amount)}` : '',
+    after: st.op === 'start' ? undefined : fmt(st.after),
+    sub: st.sub,
+  }));
+  return <SumRows title={STAT_LABELS[stat]} rows={rows} total={{ label: STAT_LABELS[stat], text: fmt(statValue(stats, stat)) }} />;
+}
+
 /** Offence, defence and recovery, as a fight uses them. */
 function CombatAttributes() {
   const game = useGame();
@@ -432,6 +452,10 @@ function CombatAttributes() {
         <span>Crit damage</span>
         <span>×{critMultOf(stats).toFixed(2)}</span>
       </div>
+      <StatSum>
+        <StatWorking stat="attack" />
+        <StatWorking stat="accuracy" />
+      </StatSum>
       <div className="section-title">Defence</div>
       <div className="kv">
         <span>Max vitality</span>
@@ -445,6 +469,13 @@ function CombatAttributes() {
         <span>Soul defence</span>
         <span>{fmt(stats.defense.soul)}</span>
       </div>
+      <StatSum>
+        <StatWorking stat="maxHp" />
+        <StatWorking stat="evasion" />
+        <StatWorking stat="physicalDefense" />
+        <StatWorking stat="qiDefense" />
+        <StatWorking stat="soulDefense" />
+      </StatSum>
       <div className="section-title">Recovery</div>
       <div className="kv">
         <span>Max qi</span>
@@ -456,6 +487,9 @@ function CombatAttributes() {
         <span>Lifesteal</span>
         <span>{stats.lifesteal > 0 ? `${stats.lifesteal.toFixed(1)}% of damage dealt` : 'none'}</span>
       </div>
+      <StatSum>
+        <StatWorking stat="maxQi" />
+      </StatSum>
     </section>
   );
 }
@@ -466,6 +500,10 @@ function BonusesTab() {
   const s = game.state;
   const mods = game.mods();
   const [focus, setFocus] = useState<ModifierKey | null>(null);
+  // Quick search's stats open their own row (`stat:<modifier key>`).
+  useFocusRequest((key) => {
+    if (key.startsWith('stat:')) setFocus(key.slice(5) as ModifierKey);
+  });
   const activeMods = (Object.keys(mods) as ModifierKey[]).filter((k) => mods[k] !== 0);
   return (
     <div className="col stack-4">
@@ -474,7 +512,7 @@ function BonusesTab() {
         <div className="faint text-xs">Click a bonus to see where it comes from.</div>
         {activeMods.length === 0 && <div className="faint">None yet.</div>}
         {activeMods.map((k) => (
-          <div key={k}>
+          <div key={k} data-focus={`stat:${k}`}>
             <button className="bonus-row" onClick={() => setFocus(focus === k ? null : k)}>
               <span className={mods[k] < 0 ? 'danger-text' : ''}>{describeModifier(k, mods[k])}</span>
             </button>
@@ -664,6 +702,7 @@ function BioPanel() {
   return (
     <section className="panel col">
       <RenameRow />
+      <StatusPicker />
       <label className="col stack-2">
         <h3>Your story</h3>
         <span className="faint text-xs">Who your cultivator is, where they came from, what they climb for. Only you write it.</span>
@@ -793,9 +832,64 @@ function LifespanPanel() {
               </div>
             );
           })}
+          {hourglassHeld(s) && <HourglassRow left={left} />}
         </div>
       </details>
     </div>
+  );
+}
+
+/** The Hourglass of Borrowed Years: what a turn costs and gives is said before you turn it. */
+function HourglassRow({ left }: { left: number }) {
+  const game = useGame();
+  const s = game.state;
+  const pv = hourglassPreview(s);
+  const blocked = hourglassBlocker(s, game.mods());
+  const running = s.buffs.find((x) => x.id === 'hourglassBorrowed');
+  return (
+    <div className="spread wrap">
+      <span className="col" style={{ gap: 2, flex: '1 1 220px' }}>
+        <span>
+          Hourglass of Borrowed Years <span className="warning-text text-xs">· {pv.years} years</span>
+        </span>
+        {running && <span className="jade text-xs">⏳ Running: {duration(running.remainingSec)} left</span>}
+        <span className="faint text-xs">
+          Turned {s.treasures.hourglassLevel} of {HOURGLASS_MAX_LEVEL} times. This turn: +{pv.pct}% cultivation for {duration(pv.durationSec)}
+          {pv.level < HOURGLASS_MAX_LEVEL ? ', and it grows stronger' : ' (as strong as it gets)'}. By hand only, and never your last years.
+        </span>
+        {blocked && <span className="warning-text text-xs">{blocked}</span>}
+      </span>
+      <ConfirmButton
+        className="small"
+        disabled={!!blocked}
+        title={blocked ?? undefined}
+        question={`Give ${pv.years} years of your life for +${pv.pct}% cultivation for ${duration(pv.durationSec)}? You will have about ${Math.floor(left - pv.years)} years before your lifespan runs out.${running ? ' It is running now: turning it again only starts it over, it does not stack.' : ''}`}
+        confirm="Turn it"
+        onConfirm={() => game.turnHourglass()}
+      >
+        Turn it for {pv.years} years
+      </ConfirmButton>
+    </div>
+  );
+}
+
+/** A status from a fixed list, shown on the profile; never free text. */
+function StatusPicker() {
+  const game = useGame();
+  const current = game.state.player.profileStatus;
+  return (
+    <label className="col stack-2">
+      <h3>Your status</h3>
+      <span className="faint text-xs">One line about what you are doing, from a fixed list. It will show on your profile card.</span>
+      <select value={current === null ? '' : String(current)} onChange={(e) => game.setProfileStatus(e.target.value === '' ? null : Number(e.target.value))}>
+        <option value="">None</option>
+        {PROFILE_STATUSES.map((line, i) => (
+          <option key={line} value={i}>
+            {line}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

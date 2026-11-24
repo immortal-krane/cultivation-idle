@@ -804,7 +804,38 @@ button.card:active:not(:disabled) { transform: none; }
   border-color: var(--jade);
 }
 .bank-icon {
+  position: relative;
   font-size: 26px;
+}
+/* Graded items (itemMark): a quiet border in the grade's rung of the one palette, plus a numeral. */
+.bank-slot.graded {
+  border-color: var(--grade);
+}
+.bank-pip {
+  position: absolute;
+  right: -9px;
+  top: -4px;
+  min-width: 13px;
+  padding: 0 2px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 13px;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--grade, var(--border-strong));
+  border-radius: 3px;
+}
+/* What kind of thing it is, drawn small: a shape, so it needs no colour to be read. */
+.bank-kind {
+  position: absolute;
+  left: -9px;
+  top: -3px;
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* A scroll whose teaching you already know. */
 .bank-known {
@@ -2766,3 +2797,16 @@ textarea.bio {
 /* Toxicity's own accent: green, always with its label and number (ui/components.tsx, ToxicityTag). */
 .tox-tag { color: var(--jade); border-left: 3px solid var(--jade); padding-left: 4px; white-space: nowrap; }
 .tox-tag.over { color: var(--warning); border-left-color: var(--warning); }
+
+/* A name you can tap to open a profile card: reads as text, with a quiet underline. */
+.name-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

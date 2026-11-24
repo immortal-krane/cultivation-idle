@@ -79,7 +79,10 @@ export interface MerchantOffer {
  * that suit your realm, picked by the visit (the same for that visit however often you look).
  */
 export function merchantStock(state: GameState, m: MerchantDef, visit: number): MerchantOffer[] {
-  const realm = state.player.realm;
+  // The realm the visit was laid out at, so breaking through mid-visit does not reshuffle the stall
+  // (a visit with none recorded, from an older save, uses the realm you have now).
+  const rec = state.merchants[m.id];
+  const realm = rec && rec.visit === visit && typeof rec.realm === 'number' ? rec.realm : state.player.realm;
   const fit = m.goods.filter((g) => realm >= g.minRealm && realm <= g.maxRealm && ITEMS[g.itemId]);
   const rand = seeded(hash(`${m.id}:${visit}`));
   const pool = [...fit];
@@ -90,9 +93,26 @@ export function merchantStock(state: GameState, m: MerchantDef, visit: number): 
   return picked.map((g) => ({
     itemId: g.itemId,
     qty: g.qty,
-    price: Math.max(50, Math.round(ITEMS[g.itemId].sellPrice * g.qty * m.markup * Math.pow(MERCHANT_REALM_PRICE, realm))),
+    // Dearer the further into the good's own band you are, as at the auction (openingBid): late
+    // goods are already priced for their realm, and counting from realm 0 made them 30-100x too dear.
+    price: Math.max(50, Math.round(ITEMS[g.itemId].sellPrice * g.qty * m.markup * Math.pow(MERCHANT_REALM_PRICE, Math.max(0, realm - g.minRealm)))),
     sold: bought.includes(g.itemId),
   }));
+}
+
+/**
+ * Fix the realm of every visit in town now, once, as the visit begins (called each step: it only writes
+ * when a visit has none recorded). What was bought this visit is kept, if any.
+ */
+export function layOutStalls(state: GameState): void {
+  if (!state.created) return;
+  for (const m of MERCHANTS) {
+    const w = merchantWhere(state, m);
+    if (!w.here) continue;
+    const rec = state.merchants[m.id];
+    if (!rec || rec.visit !== w.visit) state.merchants[m.id] = { visit: w.visit, bought: [], realm: state.player.realm };
+    else if (typeof rec.realm !== 'number') rec.realm = state.player.realm;
+  }
 }
 
 /** Why you cannot buy this lot from this merchant now, or null when you can. */
@@ -118,7 +138,7 @@ export function buyFromMerchant(ctx: GameContext, merchantId: string, itemId: st
   addItem(s, itemId, offer.qty);
   addStat(s, 'merchantBuys');
   const record = s.merchants[m.id];
-  if (!record || record.visit !== where.visit) s.merchants[m.id] = { visit: where.visit, bought: [itemId] };
+  if (!record || record.visit !== where.visit) s.merchants[m.id] = { visit: where.visit, bought: [itemId], realm: s.player.realm };
   else record.bought.push(itemId);
   ctx.log(`🛒 You buy ${offer.qty > 1 ? `${offer.qty} ` : ''}${ITEMS[itemId].name} from ${m.name}, ${m.title}, for ${amount(offer.price)} spirit stones.`, 'loot');
   ctx.invalidate();

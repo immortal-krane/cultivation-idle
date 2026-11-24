@@ -60,3 +60,30 @@ describe('quick search recents', () => {
     expect(recentFor(fresh(), stored)).toEqual([]);
   });
 });
+
+describe('quick search stats', () => {
+  it('finds Attack on the Bonuses tab, open on the bonus that feeds it', () => {
+    const s = fresh();
+    open(s, 'character');
+    // Any real attack bonus will do: one from a worn weapon.
+    s.equipment.weapon = 'wooden_sword';
+    const hit = searchHits(s, 'attack').find((h) => h.key === 'stat:attack');
+    expect(hit).toBeDefined();
+    expect(hit!.page).toBe('character');
+    expect(hit!.focus).toMatch(/^stat:attack(Flat|Pct|MorePct)$/);
+  });
+
+  it('sends cultivation speed to the Cultivation page breakdown and karma to the You tab', () => {
+    const s = fresh();
+    open(s, 'character', 'cultivation');
+    expect(searchHits(s, 'cultivation speed').find((h) => h.key === 'stat:cultivationSpeed')).toMatchObject({ page: 'cultivation', focus: 'stat:cultivationSpeed' });
+    expect(searchHits(s, 'karma').find((h) => h.key === 'stat:karma')).toMatchObject({ page: 'character', focus: 'stat:karma' });
+  });
+
+  it('does not offer a stat nobody has a bonus in, and recents find a stat again', () => {
+    const s = fresh();
+    expect(searchHits(s, 'lifesteal')).toHaveLength(0);
+    const hit = searchHits(s, 'karma')[0];
+    expect(recentFor(s, [hit as Hit])).toHaveLength(1);
+  });
+});

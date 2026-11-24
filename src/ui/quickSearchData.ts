@@ -6,6 +6,8 @@ import { UNLOCKS } from '../data/unlocks';
 import type { GameState } from '../engine/state';
 import { regionName } from '../engine/systems/place';
 import { isUnlocked } from '../engine/systems/tutorial';
+import { computeTotals } from '../engine/modifiers';
+import type { ModifierKey } from '../data/types';
 import { recipeFound } from './recipeFound';
 
 /**
@@ -22,6 +24,47 @@ export interface Hit {
   page: string;
   /** The card to find on that page (ui/focus.ts). */
   focus?: string;
+}
+
+/**
+ * Your stats, each with the bonus keys that feed it. A search for one lands on the Character page's
+ * Bonuses tab, on the first of these keys that you have a bonus in, open on where it comes from
+ * (focus key `stat:<modifier key>`, see CharacterPage). Cultivation speed has its own breakdown on
+ * the Cultivation page, and fortune and karma sit on the You tab.
+ */
+export const STATS: { id: string; name: string; keys: ModifierKey[] }[] = [
+  { id: 'attack', name: 'Attack', keys: ['attackFlat', 'attackPct', 'attackMorePct'] },
+  { id: 'maxHp', name: 'Max vitality', keys: ['maxHpFlat', 'maxHpPct', 'maxHpMorePct'] },
+  { id: 'accuracy', name: 'Accuracy', keys: ['accuracyFlat', 'accuracyPct'] },
+  { id: 'evasion', name: 'Evasion', keys: ['evasionFlat', 'evasionPct'] },
+  { id: 'crit', name: 'Crit chance', keys: ['critChancePct'] },
+  { id: 'attackSpeed', name: 'Attack speed', keys: ['attackSpeedPct'] },
+  { id: 'physique', name: 'Physique', keys: ['physiqueFlat', 'physiquePct'] },
+  { id: 'qiShield', name: 'Qi shield', keys: ['qiShieldFlat', 'qiShieldPct'] },
+  { id: 'soulDefense', name: 'Soul defense', keys: ['soulDefenseFlat', 'soulDefensePct'] },
+  { id: 'maxQi', name: 'Max qi', keys: ['maxQiFlat', 'maxQiPct'] },
+  { id: 'qiRegen', name: 'Qi regen', keys: ['qiRegenFlat', 'qiRegenPct'] },
+  { id: 'hpRegen', name: 'Vitality regen', keys: ['hpRegenFlat', 'hpRegenPct'] },
+  { id: 'lifesteal', name: 'Lifesteal', keys: ['lifestealPct'] },
+  { id: 'lootChance', name: 'Loot chance', keys: ['lootChancePct'] },
+  { id: 'breakthrough', name: 'Breakthrough chance', keys: ['breakthroughChance'] },
+  { id: 'lifespan', name: 'Lifespan', keys: ['lifespanFlat', 'lifespanPct'] },
+];
+
+/** The stats whose name `has` accepts, each only when there is something to show about it. */
+function statHits(s: GameState, has: (name: string) => boolean): Hit[] {
+  const out: Hit[] = [];
+  if (isUnlocked(s, 'cultivation') && has('Cultivation speed')) out.push({ key: 'stat:cultivationSpeed', label: 'Cultivation speed', kind: 'Stat, on the Cultivation page', page: 'cultivation', focus: 'stat:cultivationSpeed' });
+  if (!isUnlocked(s, 'character')) return out;
+  const named = STATS.filter((st) => has(st.name));
+  const mods = named.length ? computeTotals(s) : null;
+  for (const st of named) {
+    const key = st.keys.find((k) => (mods?.[k] ?? 0) !== 0);
+    if (key) out.push({ key: `stat:${st.id}`, label: st.name, kind: 'Stat, on the Bonuses tab', page: 'character', focus: `stat:${key}` });
+  }
+  if (has('Luck') || has('Fortune')) out.push({ key: 'stat:luck', label: 'Luck', kind: 'Stat, on the You tab', page: 'character', focus: 'stat:luck' });
+  if (has('Karma')) out.push({ key: 'stat:karma', label: 'Karma', kind: 'Stat, on the You tab', page: 'character', focus: 'stat:karma' });
+  return out;
 }
 
 /** Every place quick search can take this cultivator whose name `has` accepts: only what is open to them. */
@@ -51,6 +94,7 @@ function collectHits(s: GameState, has: (name: string) => boolean): Hit[] {
   if (isUnlocked(s, 'world')) {
     for (const r of ALL_MAP_REGIONS) if (s.map.visited.includes(r.id) && has(regionName(r.id))) hits.push({ key: `region:${r.id}`, label: regionName(r.id), kind: 'Region', page: `world:${r.id}` });
   }
+  hits.push(...statHits(s, has));
   return hits;
 }
 

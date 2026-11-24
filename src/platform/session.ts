@@ -1,5 +1,5 @@
 import { forgetSupporter, refreshSupporter, restoreSupporter } from './supporter';
-import { keepUniverseShared } from './friends';
+import { keepProfileShared, keepUniverseShared } from './friends';
 import { backupAfterSave, forgetBackups } from './backups';
 import { keepStandingFresh } from './heavenlyRanking';
 import type { User } from '@supabase/supabase-js';
@@ -247,15 +247,16 @@ export class SessionController {
   // ── Auth actions ───────────────────────────────────────
   // Each returns the whole failure, not just its text: the sign-in screen turns it into plain
   // advice and the next step to offer (platform/authErrors.ts).
-  async signIn(email: string, password: string): Promise<AuthFailure | null> {
+  // captchaToken: the human check's token (platform/turnstile.ts), when the forms show one.
+  async signIn(email: string, password: string, captchaToken?: string): Promise<AuthFailure | null> {
     if (!supabase) return NOT_CONFIGURED;
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
     return failure(error);
   }
 
-  async signUp(email: string, password: string): Promise<{ error: AuthFailure | null; needsConfirmation: boolean }> {
+  async signUp(email: string, password: string, captchaToken?: string): Promise<{ error: AuthFailure | null; needsConfirmation: boolean }> {
     if (!supabase) return { error: NOT_CONFIGURED, needsConfirmation: false };
-    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, captchaToken } });
     if (error) return { error: failure(error), needsConfirmation: false };
     // With email confirmation on, Supabase answers an email that already has an account with a
     // success and a user holding no identities, and sends nothing, so as not to reveal who has
@@ -267,15 +268,15 @@ export class SessionController {
   }
 
   /** Send the sign-up confirmation email again, for an account not yet confirmed. */
-  async resendConfirmation(email: string): Promise<AuthFailure | null> {
+  async resendConfirmation(email: string, captchaToken?: string): Promise<AuthFailure | null> {
     if (!supabase) return NOT_CONFIGURED;
-    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin } });
+    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: window.location.origin, captchaToken } });
     return failure(error);
   }
 
-  async requestPasswordReset(email: string): Promise<AuthFailure | null> {
+  async requestPasswordReset(email: string, captchaToken?: string): Promise<AuthFailure | null> {
     if (!supabase) return NOT_CONFIGURED;
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin, captchaToken });
     return failure(error);
   }
 
@@ -737,6 +738,8 @@ export class SessionController {
         void keepStandingFresh(this.user.id, this.snap.slot ?? 0, game);
         // And their universe is there for friends to cross into.
         void keepUniverseShared(game.state);
+        // And their profile card, for friends who are not on the ranking.
+        void keepProfileShared(game);
       } else {
         this.dirty = true;
         refused = true;

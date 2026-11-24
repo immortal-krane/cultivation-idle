@@ -7,7 +7,8 @@ import { abilityFromBirth, atUnity } from './daoAbilities';
 import { MAX_DAO_LEVEL } from '../../data/daos';
 import { ageless } from './beyondPath';
 import { clanTierIndex } from './clan';
-import { BURN_FLOOR_YEARS, LIFE_BURN_BY_ID, burnYears } from '../../data/lifespan';
+import { BURN_FLOOR_YEARS, HOURGLASS_DURATION_SEC, HOURGLASS_ITEM, HOURGLASS_MAX_LEVEL, HOURGLASS_SAFE_SHARE, LIFE_BURN_BY_ID, burnYears, hourglassPct, hourglassYears } from '../../data/lifespan';
+import { itemCount } from './inventory';
 import { PURITY_KEPT } from '../../data/bodyRoad';
 import {
   DEATH_AGE_MULT,
@@ -93,7 +94,7 @@ export function checkLifespan(g: GameContext): void {
   if (level < p.lifespanWarning) p.lifespanWarning = level;
   if (level === 1 && p.lifespanWarning < 1) {
     p.lifespanWarning = 1;
-    g.log(`Grey hairs appear. You have lived ${Math.floor(p.ageYears)} of your ${Math.floor(lifespan)} years, break through or seek longevity.`, 'warning');
+    g.log(`Grey hairs appear. You have lived ${Math.floor(p.ageYears)} of your ${Math.floor(lifespan)} years, break through or seek longevity.${hourglassHeld(s) ? ` The Hourglass of Borrowed Years costs ${hourglassYears(s.player.realm)} years a turn: it will not turn once too few remain.` : ''}`, 'warning');
   }
   if (level === 2 && p.lifespanWarning < 2) {
     p.lifespanWarning = 2;
@@ -222,6 +223,11 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   // Your own sect does not follow you, and the list never said so (lan0306, 2026-11-12).
   if (state.ownSect.founded) lose.push(`${state.ownSect.name}, the sect you founded: its halls, disciples and every sect that submitted to it`);
   if (state.legacy.universe.epoch > 0) keep.push('Your universe');
+  // rebirthState hands `divination` and `daily` over whole and drops `gu`: say each, from the same fields.
+  const mansions = Object.values(state.divination.mansions).filter((n) => n > 0).length;
+  if (mansions) keep.push(`${plural(mansions, 'star mansion')} and their ranks`);
+  keep.push(`Today's fortune and daily tasks (${state.daily.streak}-day streak), as they stand`);
+  if (state.gu.held.length) lose.push(`${plural(state.gu.held.length, 'Gu')} you raise`);
   (has('rememberedManuals') ? keep : lose).push(plural(p.learnedManuals.length, 'cultivation manual'));
   (has('rememberedTechniques') ? keep : lose).push(plural(p.learnedTechniques.length, 'combat technique'));
   (has('soulBoundAbode') ? keep : lose).push('Your cave abode and its rooms');
@@ -307,6 +313,27 @@ export function endLife(g: GameContext, cause: PastLife['cause']): PastLife {
   g.invalidate();
   return life;
 }
+
+/**
+ * What reaches the next life, for the tags the divination and legacy pages show ("This life" or
+ * "Carries on"). Written beside rebirthState, which hands these over (or does not); a test turns a
+ * life and checks every entry against it, so a change there cannot leave a wrong tag behind.
+ */
+export type CarryThing = 'mansions' | 'fortune' | 'readingEffect' | 'engraved' | 'wheel' | 'echo' | 'vow';
+const CARRIES_ON: Record<CarryThing, boolean> = {
+  mansions: true,
+  fortune: true,
+  readingEffect: false,
+  engraved: true,
+  wheel: true,
+  echo: true,
+  vow: false,
+};
+export function carriesOn(thing: CarryThing): boolean {
+  return CARRIES_ON[thing];
+}
+/** The words for a tag. */
+export const carryWords = (thing: CarryThing): 'Carries on' | 'This life' => (carriesOn(thing) ? 'Carries on' : 'This life');
 
 /** Build the state for the next life. Returns null if the current life has not ended. */
 export function rebirthState(old: GameState): GameState | null {
@@ -543,6 +570,64 @@ export function burnLife(g: GameContext, id: string): boolean {
   s.buffs.push({ id: `lifeBurn_${def.id}`, name: def.buff.name, kind: 'pill', modifiers: def.buff.modifiers, remainingSec: def.buff.durationSec });
   addStat(s, 'yearsBurned', years);
   g.log(`🔥 You burn ${years} years of your life: ${def.buff.name}.`, 'warning');
+  g.invalidate();
+  return true;
+}
+
+// ── The Hourglass of Borrowed Years (data/lifespan.ts) ──────────────────────────────────────────
+
+export const HOURGLASS_BUFF_ID = 'hourglassBorrowed';
+
+/** What turning the hourglass would do now: shown before you turn it, and exactly what the turn pays. */
+export interface HourglassPreview {
+  /** Years it takes from this life. */
+  years: number;
+  /** Cultivation more, in percent, for how long (real seconds). */
+  pct: number;
+  durationSec: number;
+  /** The level it reaches with this turn. */
+  level: number;
+  /** The fewest years it will leave you. */
+  floorYears: number;
+}
+
+export function hourglassHeld(state: GameState): boolean {
+  return itemCount(state, HOURGLASS_ITEM) > 0;
+}
+
+export function hourglassPreview(state: GameState): HourglassPreview {
+  const level = Math.min(HOURGLASS_MAX_LEVEL, (state.treasures.hourglassLevel ?? 0) + 1);
+  return { years: hourglassYears(state.player.realm), pct: hourglassPct(level), durationSec: HOURGLASS_DURATION_SEC, level, floorYears: 0 };
+}
+
+/** The years it will never take you below: a tenth of your lifespan, and never fewer than the burns' floor. */
+export function hourglassFloor(state: GameState, mods: ModifierTotals): number {
+  return Math.max(BURN_FLOOR_YEARS, Math.ceil(effectiveLifespan(state, mods) * HOURGLASS_SAFE_SHARE));
+}
+
+/** Why the hourglass cannot be turned now, or null. `away` is true while time away is being caught up. */
+export function hourglassBlocker(state: GameState, mods: ModifierTotals, away = false): string | null {
+  if (!hourglassHeld(state)) return 'You do not hold the Hourglass of Borrowed Years.';
+  if (away) return 'It is only ever turned by your own hand, never while you are away.';
+  if (!state.created || state.legacy.ending) return 'There is no life to borrow from.';
+  if (ageless(state)) return 'Your years have stopped counting. There are none to borrow.';
+  const floor = hourglassFloor(state, mods);
+  const cost = hourglassPreview(state).years;
+  if (yearsLeft(state, mods) - cost < floor) return `It will not turn if it leaves you fewer than ${floor} years (a tenth of your lifespan).`;
+  return null;
+}
+
+/** Turn the hourglass: take its years, grant its boost, and let it grow a level. By hand only. */
+export function turnHourglass(g: GameContext): boolean {
+  const s = g.state;
+  if (hourglassBlocker(s, g.mods(), g.catchingUp?.() ?? false)) return false;
+  const pv = hourglassPreview(s);
+  s.player.lifespanBonus -= pv.years / lifespanShare(s, g.mods());
+  s.treasures.hourglassLevel = pv.level;
+  s.buffs = s.buffs.filter((b) => b.id !== HOURGLASS_BUFF_ID);
+  s.buffs.push({ id: HOURGLASS_BUFF_ID, name: 'Borrowed Years', kind: 'pill', modifiers: [{ key: 'cultivationMorePct', value: pv.pct }], remainingSec: pv.durationSec });
+  addStat(s, 'yearsBurned', pv.years);
+  g.log(`⏳ You turn the Hourglass of Borrowed Years and give up ${pv.years} years: +${pv.pct}% cultivation for two hours. It stirs, and grows (level ${pv.level} of ${HOURGLASS_MAX_LEVEL}).`, 'warning');
   g.invalidate();
   return true;
 }

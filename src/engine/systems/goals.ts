@@ -1,11 +1,11 @@
 import { ASSAULT_DIVERT } from '../../data/cycles';
 import { REALMS, realmStageName, realmTitle, stageRequirement } from '../../data/realms';
 import { UNLOCKS, type PageKey, type Unlock } from '../../data/unlocks';
-import type { GameContext, GameState } from '../state';
+import type { GameContext, GameState, ModifierTotals } from '../state';
 import { acupointCost, firstBlockedIndex, isLastStage, lapSeconds, qiPerLap, routeDef, stabilityPerLap } from './circulation';
 import { breakthroughChance, isAtBottleneck, nextRealmAvailable } from './cultivation';
 import { ageless } from './beyondPath';
-import { deathAge, effectiveLifespan } from './legacy';
+import { deathAge, effectiveLifespan, hourglassBlocker, hourglassHeld, hourglassPreview } from './legacy';
 import { currentTrial, trialReady } from './trials';
 import { isUnlocked } from './tutorial';
 
@@ -123,6 +123,13 @@ export const LIFESPAN_WARN_YEARS = 14;
  * Said when this life is running out, and null otherwise. It used to be two lines in the Chronicle,
  * easily scrolled past, and a life could end during the catch-up after a day away.
  */
+/** The Hourglass of Borrowed Years, when you hold it, says what it would cost now and whether it would turn. */
+function hourglassNote(s: GameState, mods: ModifierTotals): string {
+  if (!hourglassHeld(s)) return '';
+  const cost = hourglassPreview(s).years;
+  return hourglassBlocker(s, mods) ? `. The Hourglass of Borrowed Years (${cost} years a turn) will not turn this close to the end` : `. The Hourglass of Borrowed Years would cost ${cost} years`;
+}
+
 export function lifespanNotice(g: GameContext): string | null {
   const s = g.state;
   if (!s.created || s.legacy.ending || ageless(s)) return null;
@@ -131,7 +138,7 @@ export function lifespanNotice(g: GameContext): string | null {
   const lifespan = effectiveLifespan(s, mods);
   const years = (n: number) => `${n} year${n === 1 ? '' : 's'}`;
   if (age >= lifespan) return `Cultivation halved: this life ends in ${years(Math.ceil(deathAge(s, mods) - age))}`;
-  if (lifespan - age <= LIFESPAN_WARN_YEARS) return `Your lifespan ends in ${years(Math.ceil(lifespan - age))}: break through or take longevity pills`;
+  if (lifespan - age <= LIFESPAN_WARN_YEARS) return `Your lifespan ends in ${years(Math.ceil(lifespan - age))}: break through or take longevity pills${hourglassNote(s, mods)}`;
   return null;
 }
 

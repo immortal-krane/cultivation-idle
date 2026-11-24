@@ -7,6 +7,7 @@ import { dailyTaskTarget } from '../engine/systems/time';
 import { useSettings } from '../platform/settings';
 import { fmt } from './format';
 import { useGame } from './useGame';
+import { CarryTag } from './CarryTag';
 
 /**
  * The day's fortune, drawn from a cylinder of bamboo sticks (求签, as in a temple).
@@ -109,7 +110,7 @@ export function DailyFortune() {
           <span className="fortune-verse">{almanac.verse}</span>
           <span className="muted text-sm">
             {almanac.verdict} Luck {s.daily.fortune >= 0 ? '+' : ''}
-            {s.daily.fortune} today.
+            {s.daily.fortune} today. <CarryTag thing="fortune" />
           </span>
         </div>
       </div>

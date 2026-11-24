@@ -83,6 +83,26 @@ These were fixed by helper agents.
 
 After 35-42: full unit suite 3,070 passed and 19 skipped. Lint, typecheck, contrast and build passed. Playwright: 416 passed, 8 skipped, 0 failed. The first run caught one old test that used made-up world keys (`worldsWorked.test.ts`). It now uses real keys, since finding 42 rejects made-up ones on purpose.
 
+## Found while reviewing player suggestions (2026-11-24)
+
+These 11 bugs turned up during the read-only review of 18 player suggestions. None was covered by findings 1-42.
+
+| Bug | Symptom | Fix and check |
+|---|---|---|
+| Reduced motion hid every toast | With reduced motion on, achievement toasts, the breakthrough banner and bursts vanished at once: the global rule squeezed their fade to 0.01 ms, and the fade ends invisible | Under reduced motion they use no fade animation; the existing timers remove them after 3.8-4.2 s. `src/ui/fx/reducedMotion.test.ts`. Checked in the browser: a toast is still fully visible 1 s after it appears |
+| Merchants overpriced late goods | At realm 9 Granny Shen's Tribulation Lotus Pill cost about 45× its sell price | Priced from realm − the good's first realm, as the auction already is: about 13.5× now, her normal markup over the auction. `merchants.test.ts` |
+| Walk-mode hand casts skipped mastery on buffs | Flowing Water Sword at Great Perfection gave +80 evasion instead of +118 | Uses the same mastered buff as the idle fight. `arts.test.ts` |
+| Walk-mode hand casts ignored Yang's qi discount | A hand cast cost and asked for more qi than the card said | Uses the shared technique cost. The free fifth cast stays with the idle fight, whose counter it is. `arts.test.ts` |
+| Two array descriptions showed the wrong boss multiplier | Sword Qi Array said ×1.5 and Myriad Killing Array ×2; the real values are 1.3 and 1.7 | Text corrected, numbers unchanged |
+| Loadout ignored Intent that arts themselves give | Cloud-Piercing Thrust's +1 Sword Intent was not counted, so a finisher could be flagged as starved | Resource income now counts resource-giving arts that fire steadily. `loadout.test.ts` |
+| Long absences lost early moments from the away report | After more than 200 Chronicle lines while away, early breakthroughs vanished and "(×N)" counts were too low | Moments are collected during catch-up, apart from the 200-line log, which is not saved any larger. `away.test.ts` |
+| A new character or a rebirth never kept page scroll | Scroll position was not remembered until a reload | The listener follows whichever element currently scrolls. No automated test; checked in the browser with a real wheel scroll |
+| The rebirth ledger left out carry-overs | Star mansions and the day's fortune and almanac carried over unlisted; Gu were lost unlisted | Listed under keep and lose, built from the same state. `wheelTurnings.test.ts` |
+| The top craft tier got no celebration | A Heaven-Grade or Mythic craft showed nothing | A stronger "Beyond Peak" burst, sharing the 90 s craft throttle. No automated test |
+| A divination reading always said "for an hour" | It said an hour even when Eternity made it longer | The message gives the real duration. `divination.test.ts` |
+
+Not fixed: a merchant's stall still reshuffles if you break through mid-visit. Fixing it needs a save-shape change.
+
 ## Adjacent bugs found and fixed
 
 - An upload that landed after you left that cultivator was forgotten, so reopening it looked like another device had played. It is now recorded against that cultivator (`syncRaces.test.ts`).

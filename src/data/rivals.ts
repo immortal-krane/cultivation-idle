@@ -1,3 +1,4 @@
+import type { Line } from './linePicker';
 import { VALENCE } from './palette';
 import type { Gender } from './pronouns';
 import type { Alignment } from './sects';
@@ -141,3 +142,101 @@ export function relationLabel(relation: number): { name: string; color: string }
   if (relation > -70) return { name: 'Grudge', color: VALENCE.poor };
   return { name: 'Sworn Enemy', color: VALENCE.hostile };
 }
+
+/**
+ * What the game remembers about you and a rival, as their lines read it (NPC dialogue pass,
+ * data/linePicker.ts). `beaten` is your wins since they last beat you (the grudge count), `daysSince`
+ * the days since you last crossed blades (null: never), `ahead` that they stand above you now.
+ */
+export interface RivalCtx {
+  wins: number;
+  losses: number;
+  beaten: number;
+  relation: number;
+  daysSince: number | null;
+  ahead: boolean;
+}
+
+/** How each rival talks. They share six voices, picked from their personality above. */
+export type RivalVoice = 'proud' | 'exact' | 'sly' | 'cold' | 'plain' | 'glad';
+
+export const RIVAL_VOICE: Record<string, RivalVoice> = {
+  linTian: 'proud', yeLingxi: 'proud', baiYunxiu: 'proud', xueMochi: 'proud',
+  suMeiyue: 'exact', tangShuang: 'exact', chengYuanzhi: 'exact', guWenshu: 'exact', jiangWanyin: 'exact',
+  moQingyu: 'sly', xiaoLinglong: 'sly',
+  xueWuhen: 'cold', baiShou: 'cold', qinMuyao: 'cold',
+  guYan: 'plain', shiTiezhu: 'plain', lanFeiyu: 'plain', luoJiyuan: 'plain', meiQingshan: 'plain',
+  yanHongluan: 'glad',
+};
+
+const streak = (c: RivalCtx) => c.beaten >= 2;
+const theyLead = (c: RivalCtx) => c.losses > 0 && c.beaten === 0;
+const apart = (c: RivalCtx) => c.daysSince !== null && c.daysSince >= 30;
+const unmet = (c: RivalCtx) => c.wins + c.losses === 0;
+const warm = (c: RivalCtx) => c.relation >= 30;
+const sour = (c: RivalCtx) => c.relation <= -30;
+
+/** Lines a rival says about you. {name} is theirs. Lines with no condition are the plain rotation. */
+export const RIVAL_LINES: Record<RivalVoice, Line<RivalCtx>[]> = {
+  proud: [
+    { when: streak, text: '{name} has stopped saying “luck”. Of the last few duels {name} says nothing at all, which is louder.' },
+    { when: theyLead, text: '{name} brings up the last duel unprompted, and the way it ended, and brings it up again later.' },
+    { when: apart, text: '“It has been a while,” {name} says. “I trust you have been working. I would hate to waste a good duel.”' },
+    { when: warm, text: '{name} nods to you across the stele, a very small nod, and a long way down for someone that proud.' },
+    { when: sour, text: '{name} looks through you in the street, with great care, as if you were weather.' },
+    { when: unmet, text: '“I have heard of you,” {name} says. “Prove I should have bothered.”' },
+    { when: (c) => c.ahead, text: '{name} stands a step higher than you, and does not once glance down. There is no need.' },
+    { text: '{name} straightens a sleeve that was already straight and waits for you to speak first.' },
+    { text: '“Do not mistake my patience for interest,” {name} says, and stays another hour.' },
+  ],
+  exact: [
+    { when: streak, text: '{name} has written down how you won, step by step, and finds it unfortunately sound.' },
+    { when: theyLead, text: '“I won, and you know where,” {name} says. “Fix it, and then I will have something worth beating.”' },
+    { when: apart, text: '{name} says it has been exactly long enough that you will have changed, and asks to see how.' },
+    { when: warm, text: '{name} says you are fair, which from {c:them} is the whole of a friendship.' },
+    { when: sour, text: '{name} keeps a ledger of what is owed between you, and reads it aloud the same as before, but slower.' },
+    { when: unmet, text: '{name} looks you over once, the way a ruler looks at a line, and says nothing yet.' },
+    { text: '“Say what you want plainly,” {name} says. “I will give you the same.”' },
+    { text: '{name} corrects something small about how you stand. It is correct.' },
+  ],
+  sly: [
+    { when: streak, text: '“You keep winning,” {name} says, smiling. “I have started pricing it in. You are very good for business.”' },
+    { when: theyLead, text: '“I won,” {name} says, “and I am a gracious creditor. I will let you buy the next round as well.”' },
+    { when: apart, text: '“So long without a visit,” {name} says. “A person could think you had found cheaper friends.”' },
+    { when: warm, text: '{name} sets a cup in front of you before you have sat down, and for once does not mention the price.' },
+    { when: sour, text: '{name} is still very polite, which is how you know the account is closed.' },
+    { when: unmet, text: '“A new face,” {name} says. “Everything has a price. Let us find yours.”' },
+    { text: '{name} turns a coin over and over without looking at it, and looks at you instead.' },
+    { text: '“Favours are just stones that have not been counted yet,” {name} says.' },
+  ],
+  cold: [
+    { when: streak, text: '{name} has stopped hiding the interest. “Twice, now,” {name} says, and does not say what comes after twice.' },
+    { when: theyLead, text: '{name} remembers the last duel for you, in every detail, and says it softly.' },
+    { when: apart, text: '“I wondered,” {name} says, “whether you had forgotten me. I had not forgotten you.”' },
+    { when: warm, text: '{name} lowers {c:their} voice when you are near, the way one does for something worth keeping.' },
+    { when: sour, text: '{name} says nothing, and has not stopped watching you since you walked in.' },
+    { when: unmet, text: '{name} has already learned your name. You have not yet learned why.' },
+    { text: '{name} stands very still at the edge of the crowd, and is somehow the only thing you see.' },
+    { text: '“Be careful,” {name} says, gently, and it is not clear what for.' },
+  ],
+  plain: [
+    { when: streak, text: '“You have been putting in the work,” {name} says. “I can tell. Hard work shows, in the end.”' },
+    { when: theyLead, text: '{name} won, and says so once, and spends the rest of the visit trying to teach you what went wrong.' },
+    { when: apart, text: '“Been a while,” {name} says. “Are you still training? Good. Come and show me.”' },
+    { when: warm, text: '{name} shares a meal with you without being asked, and counts it no kindness.' },
+    { when: sour, text: '{name} still answers when you speak, in as few words as it takes, and no more.' },
+    { when: unmet, text: '{name} nods, and goes back to the work at hand. You are expected to prove yourself.' },
+    { text: '{name} is up before light and still at it after dark. It seems to cost {c:them} nothing.' },
+    { text: '“Take your time,” {name} says. “It is the same road either way.”' },
+  ],
+  glad: [
+    { when: streak, text: 'You beat {name} again, and {name} only laughs, delighted, and asks to go once more.' },
+    { when: theyLead, text: '{name} beat you, and is so pleased to have found an equal that an offer to lose the next one is made, and meant.' },
+    { when: apart, text: '{name} spreads both arms when you come in. “You are alive. I assumed the worst, which is the best.”' },
+    { when: warm, text: '{name} takes your arm and will not be shaken off.' },
+    { when: sour, text: '{name} is cheerful with you still, and the cheer has an edge that was not there before.' },
+    { when: unmet, text: '“A new friend, or a new foe,” {name} says. “Either is wonderful. I will not decide yet.”' },
+    { text: '{name} hums over a blade being sharpened, and does not stop when you ask what it is for.' },
+    { text: '“I lost once, years ago,” {name} says. “Best day of my life. Come, try.”' },
+  ],
+};

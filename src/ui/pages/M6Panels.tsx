@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CarryTag } from '../CarryTag';
 import { itemCount } from '../../engine/systems/inventory';
 import { AmountPicker } from '../AmountPicker';
 import { foodsToLevel } from '../../engine/systems/beasts';
@@ -593,7 +594,8 @@ export function DivinationPanel() {
             <strong className={s.daily.fortune >= 0 ? 'jade' : 'danger-text'}>
               {s.daily.fortune >= 0 ? '+' : ''}
               {s.daily.fortune} luck
-            </strong>
+            </strong>{' '}
+            <CarryTag thing="fortune" />
           </span>
           <button className="small primary" disabled={!reroll.ok} onClick={() => game.rerollFortune()} title={reroll.reason}>
             Reroll fortune (🪡 {rerollCost(s)})
@@ -626,8 +628,11 @@ export function DivinationPanel() {
                     <strong>
                       <span className="text-lg">{m.glyph}</span> {m.name}
                     </strong>
-                    <span className="tag">
-                      {rank}/{mansionCap(s)}
+                    <span className="row" style={{ gap: 4 }}>
+                      <span className="tag">
+                        {rank}/{mansionCap(s)}
+                      </span>
+                      <CarryTag thing="mansions" />
                     </span>
                   </div>
                   {locked ? (
@@ -674,7 +679,10 @@ function Readings() {
           const blocked = readingBlocker(s, r.id, Date.now());
           return (
             <div key={r.id} className="card">
-              <strong>{r.name}</strong>
+              <span className="spread">
+                <strong>{r.name}</strong>
+                <CarryTag thing="readingEffect" />
+              </span>
               <span className="muted text-sm">{r.text}</span>
               <span className="faint text-xs">
                 🪡 {fmtInt(cost.threads)}

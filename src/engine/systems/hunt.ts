@@ -4,7 +4,7 @@ import { BURST, STRIKE_SEC } from '../../data/hunt';
 import { ITEMS } from '../../data/items';
 import { playerStats } from '../stats';
 import { addStat, type GameContext, type GameState } from '../state';
-import { artBlowAt, blowAt, blowFrom, killExperience, killSpoils, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier, masteryUses } from './combat';
+import { artBlowAt, blowAt, blowFrom, killExperience, killSpoils, masteredBuff, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier, masteryUses, techniqueQiCost } from './combat';
 import { MASTERY_TIERS, MONSTERS, PATHS, TECHNIQUES } from '../../data/combat';
 import type { MonsterDef, TechniqueDef } from '../../data/types';
 import { itemCount, payCost } from './inventory';
@@ -180,7 +180,9 @@ export function artBlocker(g: GameContext, slot: number, target: MonsterDef | nu
   const t = beltArt(s, slot);
   if (!t) return 'Nothing on your belt there.';
   const costMult = masteryCostMult(masteryTier(s, t.id));
-  if (s.player.qi < t.qiCost * costMult) return `${t.name} needs ${Math.ceil(t.qiCost * costMult)} qi.`;
+  // Yang's discount counts as in the idle fight. The free fifth cast is the fight's own counter, so a hand cast never uses it.
+  const qiCost = techniqueQiCost(s, t);
+  if (s.player.qi < qiCost) return `${t.name} needs ${Math.ceil(qiCost)} qi.`;
   const stats = playerStats(s, g.mods());
   if (t.hpCostPct && s.player.hp <= stats.maxHp * (t.hpCostPct / 100 + 0.25)) return `${t.name} would cost more vitality than you can spare.`;
   if (t.flagCost && itemCount(s, t.flagCost.itemId) < t.flagCost.qty) return `${t.name} needs ${t.flagCost.qty} ${ITEMS[t.flagCost.itemId]?.name ?? t.flagCost.itemId}.`;
@@ -213,7 +215,7 @@ export function castByHand(g: GameContext, slot: number, target: MonsterDef | nu
   const tier = masteryTier(s, t.id);
   const eff = masteryEffectMult(tier);
   const stats = playerStats(s, g.mods());
-  s.player.qi -= t.qiCost * masteryCostMult(tier);
+  s.player.qi -= techniqueQiCost(s, t);
   if (t.hpCostPct) s.player.hp -= (stats.maxHp * t.hpCostPct) / 100;
   if (t.flagCost) payCost(s, t.flagCost.itemId, t.flagCost.qty);
   const arrowMult = t.ammo ? spendAmmo(s, t.path, t.ammo) : 1;
@@ -228,7 +230,7 @@ export function castByHand(g: GameContext, slot: number, target: MonsterDef | nu
   }
   if (t.buff) {
     s.buffs = s.buffs.filter((b) => b.id !== t.buff!.id);
-    s.buffs.push({ id: t.buff.id, name: t.buff.name, kind: 'technique', modifiers: t.buff.modifiers, remainingSec: t.buff.durationSec });
+    s.buffs.push({ id: t.buff.id, name: t.buff.name, kind: 'technique', modifiers: masteredBuff(t.buff.modifiers, eff), remainingSec: t.buff.durationSec });
     g.invalidate();
   }
   // Soul Energy spent as the idle fight spends it: Heavenly Soul Execution all of it, for more.

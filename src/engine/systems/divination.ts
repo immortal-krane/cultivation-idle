@@ -72,8 +72,9 @@ export function castReading(g: GameContext, id: string, now: number): string | n
     text = 'A Star Fragment comes out of the weaving.';
   } else if (r.buff) {
     s.buffs = s.buffs.filter((b) => b.id !== r.id);
-    s.buffs.push({ id: r.id, name: r.buff.name, kind: 'pill', modifiers: r.buff.modifiers, remainingSec: r.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100) });
-    text = `${r.buff.name}, for an hour.`;
+    const lastsSec = r.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100);
+    s.buffs.push({ id: r.id, name: r.buff.name, kind: 'pill', modifiers: r.buff.modifiers, remainingSec: lastsSec });
+    text = `${r.buff.name}, for ${readingLasts(lastsSec)}.`;
   }
   const cost = readingCost(s, id);
   removeItem(s, 'fate_thread', cost.threads);
@@ -85,6 +86,17 @@ export function castReading(g: GameContext, id: string, now: number): string | n
   g.log(`🌟 ${r.name}: ${text}`, 'success');
   g.invalidate();
   return text;
+}
+
+/** How long a reading's buff lasts, in words: "an hour" at the base, "1 hour 15 minutes" with Eternity. */
+export function readingLasts(sec: number): string {
+  const mins = Math.round(sec / 60);
+  if (mins === 60) return 'an hour';
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  const hours = h ? `${h} hour${h === 1 ? '' : 's'}` : '';
+  const minutes = m ? `${m} minute${m === 1 ? '' : 's'}` : '';
+  return [hours, minutes].filter(Boolean).join(' ');
 }
 
 export function attuneCheck(state: GameState, id: string): { ok: boolean; reason?: string; cost: { threads: number; fragments: number } | null } {

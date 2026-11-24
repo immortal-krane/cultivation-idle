@@ -80,3 +80,31 @@ export function burnYears(def: LifeBurnDef, realm: number): number {
 
 /** You cannot burn your life closer to its end than this many years. */
 export const BURN_FLOOR_YEARS = 10;
+
+// The Hourglass of Borrowed Years: a rare find, turned by hand, that spends years for a long boost to
+// cultivation and grows with use. It is not on the Treasure Ranking and takes no attunement slot: it
+// sits in the pack and does nothing until you turn it. Lost at reincarnation like everything carried.
+//
+// Numbers (a year is a real day). A turn costs 12 years up to a 160-year life, scaling with the realm's
+// lifespan as the burns do (so 7.5% of a 160-year life, and the same share later). It gives
+// cultivation more for two hours. Level 1 gives +30%, each turn adds 10, the fifth turn onward +70%:
+//   level 1: 0.6 hours of extra cultivation for 12 years (0.05 an hour per year; Burn for qi is 0.10)
+//   level 5: 1.4 hours for 12 years (0.117 an hour per year, a sixth better than Burn for qi at 10)
+// It starts half as good as the plain burn and needs five turns (60 years at that size) to pass it,
+// so it is a reason to keep a life long and keep turning it, not a shortcut. It refreshes rather than
+// stacks, and it multiplies with whatever else you have, as the burns do.
+export const HOURGLASS_ITEM = 'hourglass_borrowed_years';
+export const HOURGLASS_MAX_LEVEL = 5;
+export const HOURGLASS_BASE_YEARS = 12;
+export const HOURGLASS_DURATION_SEC = 7200;
+/** Cultivation more, in percent, for a hourglass that has been turned this many times (0 turns: the first gives level 1). */
+export function hourglassPct(level: number): number {
+  return 30 + 10 * (Math.min(HOURGLASS_MAX_LEVEL, Math.max(1, level)) - 1);
+}
+/** Years a turn costs at this realm. */
+export function hourglassYears(realm: number): number {
+  const share = Math.max(1, (REALMS[realm]?.lifespan ?? 160) / 160);
+  return Math.max(HOURGLASS_BASE_YEARS, Math.round((HOURGLASS_BASE_YEARS * share) / 5) * 5);
+}
+/** It never takes more than leaves this share of the lifespan, or BURN_FLOOR_YEARS, whichever is more. */
+export const HOURGLASS_SAFE_SHARE = 0.1;

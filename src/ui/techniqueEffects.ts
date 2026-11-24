@@ -33,6 +33,7 @@ export function techniqueEffects(t: TechniqueDef, eff = 1): string[] {
   if (t.resourceGain) out.push(`Gives ${t.resourceGain} ${path.resourceName}.`);
   if (t.chainDamagePerLink) out.push(`Spends your element chain: +${percent(t.chainDamagePerLink * eff)} of your attack for each link.`);
   if (t.venomStacks) out.push(`Adds ${Math.round(t.venomStacks * eff)} venom to the foe.`);
+  if (t.venomStacks && t.lingerSec) out.push(`The cloud hangs for ${seconds(t.lingerSec)}: each foe that appears in it starts with ${Math.round(t.venomStacks * eff)} venom.`);
   if (t.detonatePerStack)
     out.push(
       t.detonateKeeps

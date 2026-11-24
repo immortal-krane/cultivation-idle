@@ -65,7 +65,7 @@ export const DUNGEONS: DungeonDef[] = [
     monsters: ['revenantSoldier', 'revenantSoldier', 'godbloodWraith', 'godbloodWraith', 'fallenGeneral', 'godCorpse'],
     entryStones: 60000,
     chest: { stones: [80000, 140000], loot: [{ itemId: 'beast_core_4', min: 2, max: 4, chance: 1 }, { itemId: 'nine_nether_flame', min: 1, max: 1, chance: 0.1 }, { itemId: 'manual_mountain_sea', min: 1, max: 1, chance: 0.2 }] },
-    firstClear: [{ itemId: 'heavens_fortune_pendant', qty: 1 }],
+    firstClear: [{ itemId: 'heavens_fortune_pendant', qty: 1 }, { itemId: 'hourglass_borrowed_years', qty: 1 }],
   },
 
   // Past Nascent Soul, one every two realms, each in the land its monsters already walk. Entry is

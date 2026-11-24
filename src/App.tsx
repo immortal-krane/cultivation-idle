@@ -276,12 +276,31 @@ function usePageScroll(here: string) {
     if (!m) return null;
     return getComputedStyle(m).overflowY === 'visible' ? (m.closest('.app') as HTMLElement | null) : m;
   };
-  useEffect(() => {
+  // <main> is not there while the character screens show, and which element scrolls changes with
+  // the phone breakpoint: so the listener follows the current scroller, checked after every render
+  // and on resize, instead of being attached once.
+  const bound = useRef<HTMLElement | null>(null);
+  const keep = useRef(() => {});
+  keep.current = () => {
+    if (bound.current) scrolls.current.set(hereRef.current, bound.current.scrollTop);
+  };
+  const onScroll = useRef(() => keep.current()).current;
+  const follow = () => {
     const el = scroller();
-    if (!el) return;
-    const keep = () => scrolls.current.set(hereRef.current, el.scrollTop);
-    el.addEventListener('scroll', keep, { passive: true });
-    return () => el.removeEventListener('scroll', keep);
+    if (el === bound.current) return;
+    bound.current?.removeEventListener('scroll', onScroll);
+    bound.current = el;
+    el?.addEventListener('scroll', onScroll, { passive: true });
+  };
+  useEffect(follow);
+  useEffect(() => {
+    window.addEventListener('resize', follow);
+    return () => {
+      window.removeEventListener('resize', follow);
+      bound.current?.removeEventListener('scroll', onScroll);
+      bound.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useLayoutEffect(() => {
     if (hereRef.current === here) return;

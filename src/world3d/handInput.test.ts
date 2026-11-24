@@ -55,4 +55,30 @@ describe('hand-craft input', () => {
   it('ignores Space auto-repeat', () => {
     expect(createHandInput().spacePress(true)).toBe(false);
   });
+
+  it('holds while Enter or Space is held on a focused hold button, and lets go on keyup or blur', () => {
+    const i = createHandInput();
+    i.buttonKey('Enter', true);
+    expect(i.held()).toBe(true);
+    i.buttonKey('Enter', false);
+    expect(i.held()).toBe(false);
+    i.buttonKey('Space', true);
+    expect(i.held()).toBe(true);
+    i.reset();
+    expect(i.held()).toBe(false);
+  });
+
+  it('ignores other keys on a hold button', () => {
+    const i = createHandInput();
+    i.buttonKey('KeyA', true);
+    expect(i.held()).toBe(false);
+  });
+
+  it('lays a formation point once per Enter or Space press, not on auto-repeat', () => {
+    const i = createHandInput();
+    expect(i.pointKey('Enter', false)).toBe(true);
+    expect(i.pointKey('Space', false)).toBe(true);
+    expect(i.pointKey('Enter', true)).toBe(false);
+    expect(i.pointKey('KeyA', false)).toBe(false);
+  });
 });

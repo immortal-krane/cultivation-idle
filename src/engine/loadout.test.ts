@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PATHS, TECHNIQUE_LIST, TECHNIQUE_SLOTS } from '../data/combat';
+import { PATHS, TECHNIQUE_LIST, TECHNIQUE_SLOTS, TECHNIQUES } from '../data/combat';
 import type { PathId } from '../data/types';
 import { Game } from './game';
 import { playerStats } from './stats';
@@ -103,5 +103,15 @@ describe('what the belt costs to run', () => {
       expect(Number.isFinite(e.resourceIncomePerMin), `${id} income is not a number`).toBe(true);
       expect(Number.isFinite(e.qiDemandPerMin), `${id} qi demand is not a number`).toBe(true);
     }
+  });
+});
+
+describe('arts that give the resource back', () => {
+  it("count toward the path's income", () => {
+    const g = adept('jian');
+    g.setLoadoutSlot(0, 'cloudPiercingThrust');
+    const t = TECHNIQUES.cloudPiercingThrust;
+    const bare = (PATHS.jian.resourceRegenPerSec ?? 0) * 60 + (PATHS.jian.basicGain ?? 0) * (60 / playerStats(g.state, g.mods()).attackIntervalSec);
+    expect(econ(g).resourceIncomePerMin).toBeCloseTo(bare + (t.resourceGain! / t.cooldownSec) * 60);
   });
 });

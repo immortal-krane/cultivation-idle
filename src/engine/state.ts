@@ -26,7 +26,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 137;
+export const SAVE_VERSION = 138;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -936,6 +936,8 @@ export interface CombatState {
   habit?: HabitFight;
   /** A Dao trial under way (systems/daoTrials.ts): its rule's counts. */
   trial?: TrialFight;
+  /** Miasma Cloud still hanging on the field: the venom each new foe starts with, and the seconds left. Optional, so older saves load. */
+  cloud?: { stacks: number; sec: number };
   /** The painter's creatures off the page (roadmap stage 41, systems/paintings.ts), until the ink runs. */
   painted?: Painting[];
 }
@@ -1213,6 +1215,10 @@ export interface PlayerState {
   name: string;
   /** The cultivator's story in the player's own words (the Character page), up to BIO_MAX. */
   bio: string;
+  /** A line from data/profileStatus.ts shown on the profile, by its number; null for none. */
+  profileStatus: number | null;
+  /** What the last realm breakthrough changed (headline figures either side), kept so a reload still shows it. */
+  lastRealmChange: { realm: number; age: number; before: { attack: number; maxHp: number; qiPerSec: number }; after: { attack: number; maxHp: number; qiPerSec: number } } | null;
   /** The title worn beside the name (data/titles.ts), one earned by an achievement; null for none. */
   title: string | null;
   /** This life's breakthrough attempts, the newest last (BREAKTHROUGH_LOG_KEEP of them): the Cultivation page's record. */
@@ -1353,6 +1359,8 @@ export interface TreasureInstance {
 export interface TreasureState {
   owned: TreasureInstance[];
   nextUid: number;
+  /** How many times the Hourglass of Borrowed Years has been turned this life, up to its top level (data/lifespan.ts). */
+  hourglassLevel: number;
   /** Attuned treasure uids, one per slot. Padded to the maximum on load. */
   attuned: (number | null)[];
   /** Failed subdue attempts, for the codex. */
@@ -2184,7 +2192,7 @@ export interface GameState {
     fateUsed: number;
   };
   /** What you have bought from each travelling merchant on their current visit (systems/merchants.ts). */
-  merchants: Record<string, { visit: number; bought: string[] }>;
+  merchants: Record<string, { visit: number; bought: string[]; /** The realm this visit's stall was laid out at (absent in older saves: the realm you have now). */ realm?: number }>;
   time: TimeState;
   daily: DailyState;
   tutorial: TutorialState;
@@ -2280,6 +2288,8 @@ export interface GameContext {
   log(text: string, kind?: LogKind): void;
   /** Optional: a context that does not show fights (the tests, the balance report) can leave it out. */
   blow?(b: Blow): void;
+  /** Optional: true while time away is being caught up, so a thing that is only ever done by hand can refuse. */
+  catchingUp?(): boolean;
 }
 
 const newDao = (): DaoProgress => ({ level: 0, percent: 0, epiphany: false, confusionSec: 0, banked: 0 });
@@ -2295,6 +2305,8 @@ export function createInitialState(seed: number, now: number): GameState {
     player: {
       name: '',
       bio: '',
+      profileStatus: null,
+      lastRealmChange: null,
       title: null,
       breakthroughLog: [],
       toreDown: false,
@@ -2423,6 +2435,7 @@ export function createInitialState(seed: number, now: number): GameState {
     treasures: {
       owned: [],
       nextUid: 1,
+      hourglassLevel: 0,
       attuned: Array.from({ length: MAX_TREASURE_SLOTS }, () => null),
       failures: 0,
       leads: [],

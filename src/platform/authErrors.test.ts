@@ -37,4 +37,10 @@ describe('what a failed account action tells the player', () => {
     }
     expect(explainAuthError({ message: 'Something odd happened', code: 'unexpected_failure' }).text).toBe('Something odd happened');
   });
+
+  it('says the human check did not go through, in plain words (platform/turnstile.ts)', () => {
+    const advice = explainAuthError({ message: 'captcha protection: request disallowed (no captcha response)', code: 'captcha_failed', status: 400 });
+    expect(advice.text).toMatch(/check that you are a person/);
+    expect(advice.text).not.toMatch(/captcha/i);
+  });
 });

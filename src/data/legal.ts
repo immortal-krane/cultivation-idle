@@ -17,7 +17,7 @@ export const OPERATOR = {
   companyNumber: '',
   /** The country whose law governs the terms, e.g. "England and Wales". */
   jurisdiction: 'Ontario',
-  lastUpdated: '2026-11-19',
+  lastUpdated: '2026-11-24',
 } as const;
 
 export const isPlaceholder = (value: string) => value.startsWith('TODO');
@@ -75,6 +75,13 @@ export const DATA_WE_STORE = [
     keptFor: 'Until you remove the friend, or delete your account.',
   },
   {
+    what: 'Profile cards and friendship ranks, only if you are signed in: your cultivator’s name and title, realm and stage, race, path, how many achievements you hold, the element, alignment and gender your portrait is drawn from, and a status you choose from a fixed list (never text you type; your bio stays on your device). Between two friends, a friendship rank (from Acquaintance to Best Friend), worked out from how long you have been friends and how many gifts each of you has sent that the other opened',
+    where: 'Supabase. Your card can be seen by your friends. If you join the Heavenly Ranking, the same card can be seen by every visitor to the ranking, with the rest of your entry there. A friendship rank can be seen only by the two of you.',
+    why: 'So friends and the other cultivators on the ranking can see who they are dealing with, and how close two friends have become. Ranks give no bonus.',
+    basis: 'Necessary to provide a feature you chose to use (contract). Your card on the ranking is under your consent to join it, as above.',
+    keptFor: 'Your card until you delete your account; your card on the ranking until you take yourself off it. A rank until you remove the friend or delete your account.',
+  },
+  {
     what: 'The Supporter Pack, only if you buy it: that your account has it, the shop’s order number and the date, and, only if you choose them, a mark on the Heavenly Ranking and a name on the supporters list.',
     where: 'Supabase. The mark and the name you chose can be seen by every player; the rest only by you. Your card and billing details go to Stripe, never to the game.',
     why: 'So the pack opens on every device you sign in on.',
@@ -121,14 +128,14 @@ export const DATA_WE_STORE = [
 /** Third parties that can see data, and what they do. Keep this list honest and short. */
 export const SUBPROCESSORS = [
   { name: 'Supabase', role: 'Accounts, cloud saves, the Heavenly Ranking, friends and gifts, players’ sects, Heaven’s Calamity, reminders, and the anonymous play statistics', link: 'https://supabase.com/privacy' },
-  { name: 'Cloudflare', role: 'Serves the website files', link: 'https://www.cloudflare.com/privacypolicy/' },
+  { name: 'Cloudflare', role: 'Serves the website files, and runs the check that you are a person (Turnstile) on the sign-in and account forms only', link: 'https://www.cloudflare.com/privacypolicy/' },
   { name: 'Stripe', role: 'Sells the Supporter Pack as the merchant of record (Managed Payments): takes the payment and handles tax and refunds', link: 'https://stripe.com/privacy' },
 ] as const;
 
 export const NO_TRACKING_NOTE =
   'There is no advertising, no tracking pixels, no social media embeds and no third-party fonts. ' +
   'The only statistics are the anonymous daily count above, sent only if you said yes, and naming nobody; nothing you do in the game is profiled or sold. ' +
-  'This is enforced, not just promised: the site sends a content security policy that tells your browser to refuse any script, frame or connection from anywhere except the game itself and its save server.';
+  'This is enforced, not just promised: the site sends a content security policy that tells your browser to refuse any script, frame or connection from anywhere except the game itself, its save server and, on the account forms only, Cloudflare’s check that you are a person. That check looks at your browser to tell people from bots; it is not used for advertising and is never loaded if you play without an account.';
 
 /** The policy sections, in the order they are shown. */
 export type LegalSection = 'privacy' | 'storage' | 'terms' | 'payments' | 'accessibility';

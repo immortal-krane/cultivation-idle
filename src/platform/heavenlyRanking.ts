@@ -2,6 +2,7 @@ import { BOARD_SIZE, BOARDS, PUBLISH_EVERY_MS, type BoardId } from '../data/heav
 import type { Game } from '../engine/game';
 import { rankingRow, type RankingEntry } from '../engine/systems/heavenlyRanking';
 import { sectRow, type SectEntry } from '../engine/systems/sectBouts';
+import { isMissingOnServer } from './friends';
 import { supabase } from './supabase';
 
 /**
@@ -14,6 +15,10 @@ const TABLE = 'cultivators';
 // Not the build: fifty of them with every look at a board was most of what the game downloaded, and
 // a player only wants the one they are weighing up or fighting (fetchBuild).
 const COLUMNS = 'user_id, slot, name, title, race, path, realm, stage, power, kills, achievements, wealth, lives, eternity, updated_at';
+// The profile card's fields (migration 026). Left out for good once the server says it has not got them.
+const CARD_COLUMNS = ', element, alignment, gender, status';
+const CARD_KEYS = ['element', 'alignment', 'gender', 'status'] as const;
+let cardColumns = true;
 
 /** How long a board is kept before it is read again, and how soon Refresh will read it again. */
 const BOARD_KEEP_MS = 3 * 60_000;
@@ -32,12 +37,30 @@ export function forgetBoards(): void {
  */
 export async function publishStanding(userId: string, slot: number, game: Game): Promise<void> {
   if (!supabase) return;
-  const row = rankingRow(game);
+  const full = rankingRow(game);
+  try {
+    await write(userId, slot, full);
+  } catch (e) {
+    // Migration 026 has not been run: the card's columns are not there. The standing goes up without them.
+    if (!cardColumns || !isMissingOnServer(e as { code?: string; message?: string })) throw e;
+    cardColumns = false;
+    await write(userId, slot, withoutCard(full));
+  }
+}
+
+function withoutCard(row: ReturnType<typeof rankingRow>): ReturnType<typeof rankingRow> {
+  const plain = { ...row };
+  for (const k of CARD_KEYS) delete plain[k];
+  return plain;
+}
+
+async function write(userId: string, slot: number, wanted: ReturnType<typeof rankingRow>): Promise<void> {
+  const row = cardColumns ? wanted : withoutCard(wanted);
   const update = () => supabase!.from(TABLE).update(row).eq('user_id', userId).eq('slot', slot).select('slot');
   const updated = await update();
   if (updated.error) throw updated.error;
   if (updated.data.length) return;
-  const inserted = await supabase.from(TABLE).insert({ user_id: userId, slot, ...row });
+  const inserted = await supabase!.from(TABLE).insert({ user_id: userId, slot, ...row });
   // Another tab put the row there first: bring that one up to date instead.
   if (inserted.error?.code === '23505') {
     const again = await update();
@@ -67,12 +90,17 @@ export async function fetchBoard(board: BoardId, realms: Realms = null, refresh 
   const key = `${board}:${realms ? `${realms.min}-${realms.max}` : 'all'}`;
   const kept = boards.get(key);
   if (kept && now - kept.at < (refresh ? BOARD_REFRESH_MS : BOARD_KEEP_MS)) return kept.rows;
-  let query = supabase.from(TABLE).select(COLUMNS).eq('hidden', false);
-  if (realms) query = query.gte('realm', realms.min).lte('realm', realms.max);
-  const { data, error } = await query
-    .order(columnOf(board), { ascending: false })
-    .order('power', { ascending: false })
-    .limit(BOARD_SIZE);
+  const read = (cols: string) => {
+    let query = supabase!.from(TABLE).select(cols).eq('hidden', false);
+    if (realms) query = query.gte('realm', realms.min).lte('realm', realms.max);
+    return query.order(columnOf(board), { ascending: false }).order('power', { ascending: false }).limit(BOARD_SIZE);
+  };
+  let { data, error } = await read(cardColumns ? COLUMNS + CARD_COLUMNS : COLUMNS);
+  // Migration 026 has not been run: read the board without the card's columns, and stop asking for them.
+  if (error && cardColumns && isMissingOnServer(error)) {
+    cardColumns = false;
+    ({ data, error } = await read(COLUMNS));
+  }
   if (error) throw error;
   const rows = (data ?? []) as unknown as RankingEntry[];
   boards.set(key, { at: now, rows });

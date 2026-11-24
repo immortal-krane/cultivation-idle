@@ -1,6 +1,9 @@
 import { STORY_BEAT_BY_ID } from '../../data/story';
 import { DAY_REAL_SEC } from '../../data/time';
-import { BONDS, TALK_EVERY_DAYS, TRAVELLERS, TRAVELLER_BY_ID, type BondDef, type ChoiceCondition, type TravellerDef } from '../../data/travellers';
+import { BONDS, TALK_EVERY_DAYS, TRAVELLERS, TRAVELLER_BY_ID, TRAVELLER_LINES, type BondDef, type ChoiceCondition, type TravellerCtx, type TravellerDef } from '../../data/travellers';
+import { pickLine, saltOf, type Line } from '../../data/linePicker';
+import { RIVAL_BY_ID } from '../../data/rivals';
+import { rivalCultivation } from './rivals';
 import { KEEPSAKES, STORY_PLAYS, type KeepsakeDef } from '../../data/storyPlay';
 import type { ModifierSource } from '../modifiers';
 import type { GameContext, GameState } from '../state';
@@ -62,6 +65,36 @@ export function keepsakes(state: GameState): KeepsakeDef[] {
   });
 }
 
+/** What the game remembers about you and this traveller, as their lines read it. */
+export function travellerCtx(state: GameState, t: TravellerDef): TravellerCtx {
+  const rec = state.rivals[t.id];
+  const rival = RIVAL_BY_ID[t.id];
+  let ahead = false;
+  if (rival) {
+    const c = rivalCultivation(state, rival);
+    ahead = state.player.realm * 10 + state.player.stage > c.realm * 10 + c.stage;
+  }
+  return {
+    talks: state.story.talks,
+    realm: state.player.realm,
+    leaveAt: t.leaveAt,
+    won: rec?.wins ?? 0,
+    lost: rec?.losses ?? 0,
+    grudge: rec?.grudge ?? 0,
+    ahead,
+    choice: (beat) => made(state, beat),
+  };
+}
+
+/**
+ * The line a traveller says on their `turn`th time of speaking: one that fits what you have done
+ * together if there is one, else the plain rotation, and never the same line twice running.
+ */
+export function travellerLine(state: GameState, t: TravellerDef, turn: number): string {
+  const lines: Line<TravellerCtx>[] = [...t.talk.map((text) => ({ text })), ...(TRAVELLER_LINES[t.id] ?? [])];
+  return pickLine(lines, travellerCtx(state, t), turn, saltOf(t.id)) ?? t.talk[0];
+}
+
 /**
  * Who has joined and who has gone since the last look, each said in the Chronicle, and now and then
  * a line from one of them on the road. Cheap: seven travellers.
@@ -85,7 +118,7 @@ export function tickTravellers(g: GameContext): void {
   if (!now.length || day - st.talkDay < TALK_EVERY_DAYS) return;
   st.talkDay = day;
   const t = TRAVELLER_BY_ID[now[st.talks % now.length]];
-  g.log(`🧭 ${t.talk[Math.floor(st.talks / now.length) % t.talk.length]}`, 'info');
+  g.log(`🧭 ${travellerLine(s, t, Math.floor(st.talks / now.length))}`, 'info');
   st.talks++;
 }
 

@@ -11,6 +11,9 @@ import { effectiveLuck } from './luck';
 import { duelPower } from './power';
 import { playerDuelStats, simulateDuel, type DuelResult, type DuelStats } from './rivals';
 import { localDateKey } from './time';
+import { profileCardOf } from './profileCard';
+import type { Gender } from '../../data/pronouns';
+import type { Alignment } from '../../data/sects';
 
 // The Heavenly Ranking's rules (data/heavenlyRanking.ts): what a cultivator publishes, whether
 // another's published build can be believed, and a duel against it. Nothing here talks to the
@@ -35,6 +38,12 @@ export interface RankingEntry {
   eternity: number;
   /** Seconds played, across every life (migration 025): what `kills` is held against. Null from older clients. */
   played?: number | null;
+  /** What the profile card is drawn from (migration 026). Absent until that has been run. */
+  element?: BaseElement | null;
+  alignment?: Alignment | null;
+  gender?: Gender | null;
+  /** An index into data/profileStatus.ts, or null. */
+  status?: number | null;
   /** Not read with the board: fetched when somebody weighs them up or challenges them. */
   build?: DuelStats | null;
   updated_at?: string;
@@ -48,6 +57,7 @@ export function rankingRow(ctx: GameContext): PublishedRow {
   const build = playerDuelStats(ctx);
   const lives = s.legacy.lives + 1;
   const playSec = Math.floor(Math.max(0, s.playSec || 0));
+  const card = profileCardOf(ctx);
   return {
     name: (s.player.name || 'Nameless Cultivator').replace(/\s+/g, ' ').trim().slice(0, RANKING_NAME_MAX),
     title: wornTitle(s)?.slice(0, 40) ?? null,
@@ -65,6 +75,10 @@ export function rankingRow(ctx: GameContext): PublishedRow {
     lives,
     played: playSec,
     eternity: Math.min(LADDER_MAX, s.beyond.ladder.rung),
+    element: card.element,
+    alignment: card.alignment,
+    gender: card.gender,
+    status: card.status,
     build: { ...build, mastered: build.mastered ? [...build.mastered] : undefined },
   };
 }

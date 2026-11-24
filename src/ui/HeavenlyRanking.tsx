@@ -10,6 +10,8 @@ import { session } from '../platform/session';
 import { useSession } from './auth/useSession';
 import { fmt } from './format';
 import { DuelMatchup } from './Power';
+import { cardOfRanking } from '../data/profileCard';
+import { ProfileCard } from './ProfileCard';
 import { useGame } from './useGame';
 
 /**
@@ -32,6 +34,8 @@ export function HeavenlyRanking() {
   const [busy, setBusy] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  // Whose profile card is open.
+  const [card, setCard] = useState<string | null>(null);
   // Who on this board carries the Supporter Pack's mark (platform/supporter.ts), asked once each.
   const [marked, setMarked] = useState<Set<string>>(new Set());
   useEffect(() => {
@@ -129,7 +133,7 @@ export function HeavenlyRanking() {
                 Show me on the Heavenly Ranking
               </button>
             </div>
-            <span className="muted text-xs">Other players will see your cultivator’s name, title, race, realm and numbers, never your email. You can take yourself off any time.</span>
+            <span className="muted text-xs">Other players will see your cultivator’s name, title, race, realm, numbers and profile card (never your email, and no text you typed). You can take yourself off any time.</span>
           </div>
         )}
       </section>
@@ -181,7 +185,14 @@ export function HeavenlyRanking() {
                 <div className="spread">
                   <span>
                     <strong>
-                      {i + 1}. {RACE_BY_ID[e.race]?.icon ?? ''} {e.name}
+                      {i + 1}. {RACE_BY_ID[e.race]?.icon ?? ''}{' '}
+                      {e.alignment !== undefined ? (
+                        <button className="name-button" aria-expanded={card === key} title="Show their profile card" onClick={() => setCard(card === key ? null : key)}>
+                          {e.name}
+                        </button>
+                      ) : (
+                        e.name
+                      )}
                     </strong>
                     {marked.has(e.user_id) && (
                       <span className="gold text-xs" title="Supporter">
@@ -196,6 +207,7 @@ export function HeavenlyRanking() {
                   {realmStageName(e.realm, e.stage)} · life {e.lives}
                   {mine ? ' · you' : ''}
                 </span>
+                {card === key && <ProfileCard card={cardOfRanking(e)} />}
                 {!mine && (
                   <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
                     <button

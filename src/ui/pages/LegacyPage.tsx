@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { CarryTag } from '../CarryTag';
 import { ORIGIN_BY_ID, STORY_BEAT_BY_ID, STORY_ORDER } from '../../data/story';
 import type { LifeStory } from '../../engine/state';
 import { ECHO_BY_ID, TURNING_CAP, TURNING_PCT, VOLUNTARY_REALM_REQ, VOW_BY_ID } from '../../data/legacy';
@@ -66,21 +67,23 @@ export function LegacyPage() {
             <div className="kv">
               <span>The wheel's turnings</span>
               <span className="jade">
-                {turned} of {TURNING_CAP}: +{turned * TURNING_PCT}% cultivation and skill XP
+                {turned} of {TURNING_CAP}: +{turned * TURNING_PCT}% cultivation and skill XP <CarryTag thing="wheel" />
               </span>
             </div>
           )}
           {echo && (
             <div className="kv">
               <span>{echo.name}</span>
-              <span className="jade">{echo.description}</span>
+              <span className="jade">
+                {echo.description} <CarryTag thing="echo" />
+              </span>
             </div>
           )}
           {vow && (
             <div className="kv">
               <span>{vow.name}</span>
               <span className="warning-text">
-                {vow.description}. +{vow.imprintPct}% imprints {vowKept(s) ? 'when this life ends' : `only if you reach ${realmTitle(s.legacy.highestRealm)}`}
+                {vow.description}. +{vow.imprintPct}% imprints {vowKept(s) ? 'when this life ends' : `only if you reach ${realmTitle(s.legacy.highestRealm)}`} <CarryTag thing="vow" />
               </span>
             </div>
           )}
@@ -259,7 +262,7 @@ function WhenItCounts() {
       </summary>
       <div className="kv text-sm" style={{ marginTop: 6 }}>
         <span>Soul perks (round nodes)</span>
-        <span>The moment you engrave them, in this life and every one after</span>
+        <span>The moment you engrave them, in this life and every one after (<CarryTag thing="engraved" />)</span>
         <span>Birth perks (square nodes)</span>
         <span>At your next birth: a reroll, purity, fortune, stones</span>
         <span>Dao Imprints</span>
@@ -267,9 +270,9 @@ function WhenItCounts() {
         <span>A turn of the wheel</span>
         <span>From the next life on, if this life climbs near your best</span>
         <span>Your Echo</span>
-        <span>Chosen at a birth, for that one life</span>
+        <span>Chosen at a birth, for the life you are born into; it stays until you choose again (<CarryTag thing="echo" />)</span>
         <span>A Vow</span>
-        <span>Sworn at a birth: its hardship all that life, its imprints when it ends, if kept</span>
+        <span>Sworn at a birth: its hardship all that life, its imprints when it ends, if kept (<CarryTag thing="vow" />)</span>
       </div>
     </details>
   );

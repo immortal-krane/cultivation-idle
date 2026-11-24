@@ -3,11 +3,11 @@ import { geniusEdge } from '../data/cast';
 import { PATHS } from '../data/combat';
 import { affinityStage, COMPANION_BY_ID } from '../data/companions';
 import { ELEMENT_INFO, ROOT_GRADES } from '../data/roots';
-import { relationLabel } from '../data/rivals';
+import { relationLabel, RIVAL_BY_ID } from '../data/rivals';
 import { GENDER_INFO } from '../data/pronouns';
 import { personBeast, personGear } from '../engine/systems/cast';
 import { affinity, companionRealmLabel, companionStats, FEAT_STRENGTH } from '../engine/systems/companions';
-import { playerDuelStats } from '../engine/systems/rivals';
+import { playerDuelStats, rivalLine } from '../engine/systems/rivals';
 import { Portrait } from './art/Portrait';
 import { Modal } from './components';
 import { DuelMatchup, PowerCompare } from './Power';
@@ -127,6 +127,7 @@ function PersonSheet({ id, onClose }: { id: string; onClose: () => void }) {
           </>
         )}
       </div>
+      {rival && RIVAL_BY_ID[id] && <p className="muted text-sm mt-2">{rivalLine(s, RIVAL_BY_ID[id])}</p>}
     </Modal>
   );
 }

@@ -55,6 +55,10 @@ export function explainAuthError(f: AuthFailure): AuthAdvice {
   if (code === 'email_address_not_authorized') {
     return { text: 'The game cannot send email to that address yet. Please try again later, or play on this device for now.' };
   }
+  // The human check (platform/turnstile.ts) was missing, used up or refused by Supabase.
+  if (code === 'captcha_failed' || /captcha/i.test(f.message)) {
+    return { text: 'The check that you are a person did not go through. Wait for it to finish again, then try once more.' };
+  }
   if (code === 'signup_disabled') {
     return { text: 'New accounts are closed for the moment. You can still play on this device.' };
   }

@@ -94,6 +94,27 @@ describe('the merchants', () => {
     expect(price(high)).toBeGreaterThan(price(low));
     expect(price(low)).toBeGreaterThan(ITEMS[lot.itemId].sellPrice * lot.qty * 2);
   });
+
+  it('count realms from the start of the good\'s own band, so late goods are not far dearer than the auction', () => {
+    const m = MERCHANTS.find((x) => x.goods.some((g) => g.itemId === 'tribulation_lotus_pill'))!;
+    const lot = m.goods.find((g) => g.itemId === 'tribulation_lotus_pill')!;
+    const at = (realm: number) => merchantStock(game(realm).state, { ...m, goods: [lot] }, 0)[0].price;
+    const worth = ITEMS[lot.itemId].sellPrice * lot.qty;
+    // Realm 9: five realms into the band, so the markup times 1.35^5 (it was times 1.35^9).
+    expect(at(9)).toBe(Math.max(50, Math.round(worth * m.markup * Math.pow(1.35, 9 - lot.minRealm))));
+    // The auction opens this lot at 1.6 x 1.35^4 of its worth at realm 9: the merchant is that, plus the markup.
+    const auctionOpen = worth * 1.6 * Math.pow(1.35, 4);
+    expect(at(9)).toBeLessThan(auctionOpen * (m.markup / 1.6) * 1.35 * 1.01);
+    expect(at(9)).toBeLessThan(worth * m.markup * 6);
+    expect(at(17 > lot.maxRealm ? lot.maxRealm : 17)).toBeLessThan(worth * m.markup * 6);
+  });
+
+  it('keep early prices as they were: a band that starts at realm 0 is still counted from realm 0', () => {
+    const m = MERCHANTS[1];
+    const lot = m.goods.find((g) => g.minRealm === 0 && g.maxRealm >= 3)!;
+    const price = merchantStock(game(3).state, { ...m, goods: [lot] }, 0)[0].price;
+    expect(price).toBe(Math.max(50, Math.round(ITEMS[lot.itemId].sellPrice * lot.qty * m.markup * Math.pow(1.35, 3))));
+  });
 });
 
 describe('save migration to version 34', () => {

@@ -115,6 +115,23 @@ describe('the ledger says what the wheel does', () => {
     expect(rebirthState(g.state)!.player.learnedTechniques).toContain('cloudPiercingThrust');
   });
 
+  it('lists star mansions and the day as kept, and Gu as lost, as rebirth does', () => {
+    const g = made();
+    g.state.player.realm = 4;
+    expect(rebirthLedger(g.state).keep.join()).not.toMatch(/star mansion/);
+    expect(rebirthLedger(g.state).keep.join()).toMatch(/Today's fortune/);
+    expect(rebirthLedger(g.state).lose.join()).not.toMatch(/Gu/);
+    g.state.divination.mansions = { a: 3, b: 1, c: 0 };
+    g.state.gu.held = [{ uid: 1 }, { uid: 2 }] as never;
+    const ledger = rebirthLedger(g.state);
+    expect(ledger.keep.join()).toMatch(/2 star mansions/);
+    expect(ledger.lose.join()).toMatch(/2 Gu/);
+    endLife(g, 'voluntary');
+    const next = rebirthState(g.state)!;
+    expect(Object.keys(next.divination.mansions).length).toBe(3);
+    expect(next.gu.held).toEqual([]);
+  });
+
   it('says soul cultivation is lost, because it is', () => {
     const g = made();
     g.state.player.realm = 4;

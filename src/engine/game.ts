@@ -107,7 +107,7 @@ import { tearDownPath } from './systems/cultivation';
 import { lifespanNotice } from './systems/goals';
 import { claimTrial } from './systems/trials';
 import { earnHallReward, payHallGift, setHallLevel } from './systems/sectHall';
-import { buyPerk, checkLifespan, chooseEcho, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife } from './systems/legacy';
+import { buyPerk, checkLifespan, chooseEcho, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife, turnHourglass } from './systems/legacy';
 import { beginTutorial, markAnnounced, markIntroSeen, seedTutorial } from './systems/tutorial';
 import {
   dissolveBond as dissolveCompanionBond,
@@ -172,7 +172,8 @@ import { claimSecret, gatherSpot, reachLandmark } from './systems/explore';
 import { castByHand, huntTarget, kill as huntKill, strike as huntStrike, struck as huntStruck, type HandArt, type HandBlow } from './systems/hunt';
 import { cutDown, leaveRaid, meetRaid, raidStrike, raidStruck, raidTarget } from './systems/raid';
 import { answerRequest, sendOnErrand, setErrandRepeat } from './systems/sectLife';
-import { buyFromMerchant } from './systems/merchants';
+import { isProfileStatus } from '../data/profileStatus';
+import { buyFromMerchant, layOutStalls } from './systems/merchants';
 import { declareWar, endAlliance, makePeace, proposeAlliance, sendGift, strikeAt } from './systems/diplomacy';
 import type { ErrandKind } from '../data/sectLife';
 import type { TournamentTier } from '../data/sects';
@@ -292,11 +293,16 @@ export interface OfflineSummary {
  * or unlocked, then rare finds, then achievements. Stage-by-stage advances are left out, because the
  * story already says where you started and where you are now.
  */
+const AWAY_ROUTINE = /advance to|base holds firm|fills|settles|stabilize|A new day dawns|Daily task/i;
+const awayScore = (e: LogEntry) => (e.kind === 'realm' ? 3 : e.kind === 'loot' ? 2 : e.kind === 'success' && e.text.startsWith('Achievement') ? 1 : 0);
+/** A Chronicle line that explains why a stretch of work ended. */
+const isStretchReason = (e: LogEntry) => e.kind === 'warning' || e.kind === 'danger' || /^Queue:|stopped|ran out|out of/i.test(e.text);
+/** Most moment lines kept during one catch-up (the log itself keeps 200; this is only the report's own list). */
+const AWAY_CAPTURE_MAX = 20000;
 function awayMoments(entries: LogEntry[]): string[] {
-  const routine = /advance to|base holds firm|fills|settles|stabilize|A new day dawns|Daily task/i;
-  const score = (e: LogEntry) => (e.kind === 'realm' ? 3 : e.kind === 'loot' ? 2 : e.kind === 'success' && e.text.startsWith('Achievement') ? 1 : 0);
+  const score = awayScore;
   const lines = entries
-    .filter((e) => score(e) > 0 && !routine.test(e.text))
+    .filter((e) => score(e) > 0 && !AWAY_ROUTINE.test(e.text))
     .sort((a, b) => score(b) - score(a) || b.id - a.id)
     .map((e) => e.text);
   // A month's purse paid three times over a long absence was told three times, word for word: the
@@ -341,6 +347,11 @@ export class Game implements GameContext {
   private listeners = new Set<() => void>();
   private version = 0;
   private logSeq = 0;
+  /**
+   * Lines the away report needs, collected as they are written during a catch-up. The saved log keeps
+   * only the last 200, so a long absence would lose its early moments if the report read the log after.
+   */
+  private awayCapture: { moments: LogEntry[]; why: string | null } | null = null;
   /** The wall clock at the last real-time tick, for announcing realm openings once (not saved). */
   private lastRealTick: number | null = null;
 
@@ -414,7 +425,13 @@ export class Game implements GameContext {
   }
 
   log(text: string, kind: LogKind = 'info'): void {
-    this.state.log.push({ id: ++this.logSeq, time: Date.now(), text, kind });
+    const entry: LogEntry = { id: ++this.logSeq, time: Date.now(), text, kind };
+    this.state.log.push(entry);
+    const cap = this.awayCapture;
+    if (cap) {
+      if (awayScore(entry) > 0 && !AWAY_ROUTINE.test(text) && cap.moments.length < AWAY_CAPTURE_MAX) cap.moments.push(entry);
+      if (isStretchReason(entry)) cap.why = text;
+    }
     if (this.state.log.length > LOG_LIMIT) this.state.log.splice(0, this.state.log.length - LOG_LIMIT);
   }
 
@@ -450,6 +467,7 @@ export class Game implements GameContext {
     }
 
     tickTime(this, dt, offline);
+    layOutStalls(s);
     tickDaoUtility(this, dt, offline);
     checkLifespan(this);
     // After death the world keeps turning, but the cultivator does not.
@@ -633,10 +651,11 @@ export class Game implements GameContext {
       fromRealm: s.player.realm,
       fromStage: s.player.stage,
       action: s.action ? { ...s.action } : null,
-      logId: s.log.reduce((m, e) => Math.max(m, e.id), 0),
     };
 
     this.replayClock = now - simulated * 1000;
+    const capture: { moments: LogEntry[]; why: string | null } = { moments: [], why: null };
+    this.awayCapture = capture;
     // Step by step rather than all at once, to see when the work changed and the Chronicle's word on why.
     const work: WorkStretch[] = [];
     // A change of work, or of what kind of time it is (filling in, waiting), starts a new stretch.
@@ -646,7 +665,6 @@ export class Game implements GameContext {
     let kind = stretchKind(s);
     let waitingFor = waitingReason(s);
     let since = 0;
-    let logMark = before.logId;
     let done = 0;
     let finished = false;
     let sinceClock = 0;
@@ -663,14 +681,13 @@ export class Game implements GameContext {
           sinceClock += dt;
           const now2 = stretchKey();
           if (now2 !== key) {
-            const why = [...s.log].reverse().find((e) => e.id > logMark && (e.kind === 'warning' || e.kind === 'danger' || /^Queue:|stopped|ran out|out of/i.test(e.text)));
-            work.push({ label, sec: done - since, why: why?.text ?? null, kind, waitingFor });
+            work.push({ label, sec: done - since, why: capture.why, kind, waitingFor });
+            capture.why = null;
             key = now2;
             label = activityLabel(s.action);
             kind = stretchKind(s);
             waitingFor = waitingReason(s);
             since = done;
-            logMark = s.log.reduce((m, e) => Math.max(m, e.id), 0);
           }
           // Checked every so many steps: reading the clock every step costs more than the step.
           if (sinceClock >= 64) {
@@ -682,6 +699,7 @@ export class Game implements GameContext {
         this.replayClock = null;
       }
       if (done < simulated) return false;
+      this.awayCapture = null;
       finished = true;
       report();
       return true;
@@ -723,7 +741,7 @@ export class Game implements GameContext {
         from: { realm: before.fromRealm, stage: before.fromStage },
         to: { realm: s.player.realm, stage: s.player.stage },
         action: before.action,
-        moments: awayMoments(s.log.filter((e) => e.id > before.logId)),
+        moments: awayMoments(capture.moments),
       })],
       work,
       workTotals: totals,
@@ -1935,6 +1953,19 @@ export class Game implements GameContext {
     const ok = burnLife(this, id);
     this.commit();
     return ok;
+  }
+
+  /** Turn the Hourglass of Borrowed Years: years for a boost, by hand only (systems/legacy.ts). */
+  turnHourglass(): boolean {
+    const ok = turnHourglass(this);
+    this.commit();
+    if (ok) this.save();
+    return ok;
+  }
+
+  /** True while time away is being caught up. */
+  catchingUp(): boolean {
+    return this.replayClock !== null || this.awayCapture !== null;
   }
 
   attemptTrial(physiqueId?: string): boolean | null {
@@ -3793,6 +3824,16 @@ export class Game implements GameContext {
     this.state.player.bio = bio;
     this.commit();
     this.save();
+  }
+
+  /** Choose the profile status (a number in data/profileStatus.ts), or null for none. Anything else is refused. */
+  setProfileStatus(index: number | null): boolean {
+    if (index !== null && !isProfileStatus(index)) return false;
+    if (index === this.state.player.profileStatus) return true;
+    this.state.player.profileStatus = index;
+    this.commit();
+    this.save();
+    return true;
   }
 
   /** Track a goal: so many of an item, in the sidebar. */

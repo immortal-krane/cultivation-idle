@@ -1,0 +1,14 @@
+/* The arithmetic fold (ui/StatSum.tsx): the number sits above it, this is the working. */
+.statsum { margin-top: 4px; }
+.statsum > summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.statsum-block { margin-top: 6px; }
+.statsum-title { color: var(--text); font-size: 13px; margin-bottom: 2px; }
+.statsum-rows, .statsum-sub { list-style: none; margin: 0; padding: 0; }
+.statsum-rows > li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; font-size: 13px; padding: 2px 0; }
+.statsum-label { color: var(--text-dim); min-width: 0; overflow-wrap: anywhere; }
+.statsum-text { text-align: right; font-variant-numeric: lining-nums tabular-nums; margin-left: auto; }
+.statsum-after { color: var(--text-dim); }
+.statsum-sub { flex-basis: 100%; padding-left: 12px; border-left: 1px solid var(--border); margin: 2px 0 2px 4px; }
+.statsum-sub > li { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; color: var(--text-dim); }
+.statsum-total { border-top: 1px solid var(--border-strong); margin-top: 2px; padding-top: 4px !important; }
+.statsum-total .statsum-label, .statsum-total .statsum-text { color: var(--gold); }

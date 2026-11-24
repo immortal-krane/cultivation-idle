@@ -8,6 +8,7 @@ import {
   minimumRaise,
 } from '../../data/auction';
 import { ITEMS } from '../../data/items';
+import { WithCompare } from '../Comparison';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
 import { TREASURE_BY_ID } from '../../data/treasures';
 import { ELEMENT_INFO } from '../../data/roots';
@@ -182,28 +183,36 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
         />
       </label>
 
-      <div className="row wrap">
-        <button
-          className={(bid < floor || bid > s.spiritStones) ? '' : 'primary'}
-          disabled={bid < floor || bid > s.spiritStones}
-          onClick={() => {
-            const r = game.bidOnLot(lot.uid, bid);
-            if (r) onMessage(r.text);
-            const next = game.state.auction.lots.find((l) => l.uid === lot.uid);
-            if (next && !next.settled) setBid(minimumRaise(next.bid));
-          }}
-        >
-          Bid {fmtInt(bid)}
-        </button>
-        <button
-          onClick={() => {
-            const r = game.passOnLot(lot.uid);
-            if (r) onMessage(r);
-          }}
-        >
-          Let it go
-        </button>
-      </div>
+      <WithCompare itemId={lot.kind === 'item' ? lot.defId : ''}>
+        {(compareButton, comparePanel) => (
+          <>
+          <div className="row wrap">
+            <button
+              className={(bid < floor || bid > s.spiritStones) ? '' : 'primary'}
+              disabled={bid < floor || bid > s.spiritStones}
+              onClick={() => {
+                const r = game.bidOnLot(lot.uid, bid);
+                if (r) onMessage(r.text);
+                const next = game.state.auction.lots.find((l) => l.uid === lot.uid);
+                if (next && !next.settled) setBid(minimumRaise(next.bid));
+              }}
+            >
+              Bid {fmtInt(bid)}
+            </button>
+            <button
+              onClick={() => {
+                const r = game.passOnLot(lot.uid);
+                if (r) onMessage(r);
+              }}
+            >
+              Let it go
+            </button>
+            {compareButton}
+          </div>
+          {comparePanel}
+          </>
+        )}
+      </WithCompare>
       {bid > s.spiritStones && <span className="danger-text text-sm">More than you have.</span>}
     </section>
   );

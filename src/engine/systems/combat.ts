@@ -827,6 +827,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
       e.shredSec = Math.max(e.shredSec, t.shred.sec);
     }
     if (t.venomStacks) e.venom = Math.min(venomLimit(s), e.venom + Math.round(t.venomStacks * eff));
+    if (t.venomStacks && t.lingerSec) c.cloud = { stacks: Math.round(t.venomStacks * eff), sec: t.lingerSec };
     if (t.dot) e.dots.push({ mult: t.dot.mult * eff * bossMult, remainingSec: t.dot.sec });
   }
   if (t.resourceGain) gainResource(g, t.resourceGain);
@@ -894,11 +895,17 @@ function fireTalismans(g: GameContext, stats: CombatStats, m: MonsterDef): void 
 function spawn(g: GameContext, monsterId: string): void {
   const c = g.state.combat!;
   const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0, frozen: false, walled: false, skin: false, rocFirst: false, roadStored: false, roadCharge: 0, unbroken: false } : undefined;
+  const cloud = c.cloud;
   const keep = { cooldowns: c.cooldowns, resource: c.resource, chain: c.chain, lastElement: c.lastElement, dungeonElapsed: c.dungeonElapsed, dao };
   // Wildfire: the burns go with you.
   const burns = atUnity(g.state, 'fire') ? c.effects.dots.filter((d) => d.burn) : [];
   Object.assign(c, newCombatState(monsterId), keep);
   c.effects.dots = burns;
+  // Miasma Cloud: a foe that steps into the cloud starts already envenomed.
+  if (cloud && cloud.sec > 0) {
+    c.cloud = cloud;
+    c.effects.venom = Math.min(venomLimit(g.state), cloud.stacks);
+  }
 }
 
 /** A drop is rare at this chance or below: fortune touches only rare drops. */
@@ -1338,6 +1345,10 @@ export function tickCombat(g: GameContext, dt: number): void {
   p.qi = Math.min(stats.maxQi, p.qi + stats.qiRegen * dt);
   p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * (regenPct / 100) + stats.hpRegen) * dt);
   for (const id of Object.keys(c.cooldowns)) c.cooldowns[id] = Math.max(0, c.cooldowns[id] - dt);
+  if (c.cloud) {
+    c.cloud.sec -= dt;
+    if (c.cloud.sec <= 0) c.cloud = undefined;
+  }
   if (path.resourceRegenPerSec) c.resource = Math.min(path.resourceMax, c.resource + path.resourceRegenPerSec * dt);
   tickDaoAbilities(g, dt, stats);
 

@@ -1,3 +1,4 @@
+import type { Line } from './linePicker';
 /**
  * What your Dao companion and close friends ask of you, and the days you spend on the road with your
  * companion (the Dao Companion pass, 2026-10-19; the owner's choices). Lines take {name} (theirs),
@@ -66,3 +67,59 @@ export const OUTING_MOMENTS: string[] = [
   '{name} bought you something useless in a market in {region}, and you kept it.',
   'A bandit in {region} mistook {name} for an easy mark. You only had to watch.',
 ];
+
+/**
+ * What the game remembers, as a request or a thanks reads it (NPC dialogue pass, data/linePicker.ts).
+ * `affinity` is theirs for you (Devoted from 80, Close from 40, Acquainted from 20), `bondLevel` your
+ * bond with your Dao companion, and `outings` whether the two of you have ever come home from the road.
+ */
+export interface AskCtx {
+  affinity: number;
+  partner: boolean;
+  bondLevel: number;
+  outings: boolean;
+}
+
+const devoted = (c: AskCtx) => c.affinity >= 80;
+const close = (c: AskCtx) => c.affinity >= 40 && c.affinity < 80;
+const newer = (c: AskCtx) => c.affinity < 40;
+const bonded = (c: AskCtx) => c.partner && c.bondLevel >= 3;
+const roadTogether = (c: AskCtx) => c.partner && c.outings;
+
+/** Requests that fit where the two of you stand. The lines in ASK_LINES stay the plain rotation. */
+export const ASK_LINES_IF: Record<CompanionAskKind, Line<AskCtx>[]> = {
+  gift: [
+    { when: devoted, text: '{name} has stopped pretending it is for anyone else. It is {qty} {item}, and you are the only one {c:they} would ask.' },
+    { when: newer, text: '{name} hesitates over it. {c:they} would not ask a stranger for {qty} {item}, and you are not quite one any more.' },
+    { when: bonded, text: '{name} says {c:they} could find {qty} {item} alone, and would rather find it with you. It is the same request, said gently.' },
+  ],
+  foe: [
+    { when: devoted, text: '{name} does not ask you to take on the {monster}s alone. Leave {qty} for {c:them}, and stand where {c:they} can see you.' },
+    { when: close, text: '{name} has been counting the {monster}s on the road. {qty} fewer would let both of you sleep better.' },
+    { when: roadTogether, text: 'The {monster}s have found the road you and {name} walked together. {name} asks you to clear {qty} of them, for the memory of it.' },
+  ],
+  meet: [
+    { when: roadTogether, text: '{name} wants to see {region} with you again, and says so as if it were a small thing.' },
+    { when: devoted, text: '{name} asks you to come to {region}. There is nothing in it for either of you, and {name} says that is the point.' },
+    { when: newer, text: '{name} asks you to meet {c:them} in {region}, then adds that it is fine if you cannot. It does not sound fine.' },
+  ],
+};
+
+/** What they say when you answer, by how close the two of you are. */
+export const ASK_THANKS_IF: Record<CompanionAskKind, Line<AskCtx>[]> = {
+  gift: [
+    { when: devoted, text: '{name} did not look at the {item}. {c:they} looked at you, and the thanks was all there.' },
+    { when: newer, text: '{name} took the {item} with both hands, and said thank you twice, as if once might not be enough.' },
+    { when: bonded, text: '{name} set the {item} down carefully and took your hand instead of saying anything.' },
+  ],
+  foe: [
+    { when: devoted, text: '{name} walked the road at dusk without a glance over {c:their} shoulder, and told you only that it was quiet.' },
+    { when: newer, text: '{name} says it was kind of you, and looks surprised to hear {c:themself} say it.' },
+    { when: roadTogether, text: '{name} says the road is the way {c:they} remembered it now, and that is a thing {c:they} had not expected to miss.' },
+  ],
+  meet: [
+    { when: devoted, text: '{name} showed you the place without a word of explanation, because by now none was needed.' },
+    { when: newer, text: '{name} was early, and pretended it was luck.' },
+    { when: roadTogether, text: '{name} sat beside you in {region} the way {c:they} did on the road, and the quiet was easy.' },
+  ],
+};

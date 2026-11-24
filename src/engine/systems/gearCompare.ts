@@ -48,3 +48,8 @@ export function finalStatChanges(state: GameState, itemId: string): FinalStatCha
     .map((r, i) => ({ id: r.id, label: r.label, higherIsBetter: r.higherIsBetter, kind: r.kind, before: r.value, after: then[i].value }))
     .filter((r) => Math.abs(r.after - r.before) > Math.max(1e-6, Math.abs(r.before) * 1e-4));
 }
+
+/** Whether this item is worn gear, so a before and after against what you wear means something. */
+export function isGear(itemId: string): boolean {
+  return !!ITEMS[itemId]?.equip;
+}

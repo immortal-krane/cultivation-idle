@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { lastMeal, rememberMeal } from '../recentPlaces';
 import { ITEMS } from '../../data/items';
+import { WithCompare } from '../Comparison';
 import { TIERS, type DishEntry, type SettlementDef, type StallEntry, type TeaDef } from '../../data/settlements';
 import { itemCount } from '../../engine/systems/inventory';
 import { activeMeal, mealDuration, mealOutcome } from '../../engine/systems/inventory';
@@ -159,7 +160,9 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
           const item = ITEMS[e.itemId];
           const own = itemCount(s, e.itemId);
           return (
-            <div key={e.itemId} className="spread wrap stall-row">
+            <WithCompare key={e.itemId} itemId={e.itemId}>
+              {(compareButton, comparePanel) => (
+            <div className="spread wrap stall-row">
               <span>
                 <FavStar fav={base(e.itemId)} name={item.name} />
                 {item.icon} <ItemName id={e.itemId} />
@@ -168,6 +171,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
                 {own > 0 && <span className="faint text-xs"> (own <Num n={own} />)</span>}
               </span>
               <span className="row">
+                {compareButton}
                 <span className="gold">💠 <Num n={e.price} /></span>
                 {amounts.map((n) => (
                   <button
@@ -197,7 +201,10 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
                   );
                 })()}
               </span>
+              {comparePanel}
             </div>
+              )}
+            </WithCompare>
           );
         })}
       </div>

@@ -78,4 +78,19 @@ describe('the story of an absence', () => {
     g.catchUp(g.state.lastUpdate + 20 * 60 * 1000);
     expect(g.offlineSummary!.story.join(' ')).toMatch(/You hunted the Spirit Rabbit and brought down [\w,]+ foes/);
   });
+
+  it('keeps early moments of a long absence even when the log trims past 200 lines', () => {
+    const g = novice();
+    g.meditate();
+    const run = g.startCatchUp(g.state.lastUpdate + 3600 * 1000)!;
+    g.log('You broke through to a rare early insight.', 'realm');
+    for (let i = 0; i < 3; i++) g.log('A tide of insight rises.', 'realm');
+    for (let i = 0; i < 400; i++) g.log('Idle chatter ' + i, 'info');
+    expect(g.state.log.length).toBeLessThanOrEqual(200);
+    expect(g.state.log.some((e) => e.text.includes('early insight'))).toBe(false);
+    while (!run.advance(Infinity));
+    const story = g.offlineSummary!.story.join(' ');
+    expect(story).toContain('early insight');
+    expect(story).toContain('A tide of insight rises (×3)');
+  });
 });

@@ -39,6 +39,8 @@ import {
   cultivationRate,
   currentRequirement,
   gradeOutlook,
+  lastBreakthroughChange,
+  meditationRate,
   nextRealmAvailable,
   BREAKTHROUGH_LOG_KEEP,
   PASSIVE_CULTIVATION,
@@ -54,7 +56,8 @@ import { BodyMap } from '../BodyMap';
 import { collectSources } from '../../engine/modifiers';
 import { DantianRefiningPanel } from '../DantianRefining';
 import { Bar, ConfirmButton, ModifierList, PageHeader, RealClock, ToxicityTag } from '../components';
-import { duration, fmt, fmtBar, pct } from '../format';
+import { duration, fmt, fmtBar, fmtInt, pct } from '../format';
+import { StatSum, SumRows } from '../StatSum';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
 import { isUnlocked } from '../../engine/systems/tutorial';
@@ -376,6 +379,7 @@ function BasePanel() {
   const c = s.circulation;
   const rate = cultivationRate(s, game.mods());
   const meditating = s.action?.type === 'meditate';
+  const med = meditationRate(s, game.mods());
   const cap = purityCap(game);
   // The warning comes on at the limit and goes off only a few points under it. Turbulence hovering at
   // the limit used to flicker the line in and out, moving the bars below it while you read them.
@@ -388,7 +392,7 @@ function BasePanel() {
       <div className="spread">
         <h3>Cultivation Base</h3>
         <span className="muted text-xs detail-2">
-          {fmt(rate.total * (meditating ? 1 : PASSIVE_CULTIVATION), 2)} qi/s{!meditating && ' (passive trickle)'}
+          {fmt(meditating ? med.perSec : rate.total * PASSIVE_CULTIVATION, 2)} qi/s{!meditating && ' (passive trickle)'}
         </span>
       </div>
       <div className="phase-steps detail-2">
@@ -416,13 +420,32 @@ function BasePanel() {
       <details className="detail-2">
         <summary className="muted text-sm" style={{ cursor: 'pointer' }}>Cultivation speed breakdown</summary>
         <div className="kv mt-2">
-          {rate.parts.map((part) => (
-            <Fragment key={part.label}>
-              <span>{part.label}</span>
-              <span>{part.value}</span>
-            </Fragment>
-          ))}
+          <span>Cultivation speed</span>
+          <span className="gold">{fmt(rate.total, 2)} qi/s</span>
+          <span>Passive trickle (not meditating)</span>
+          <span>{fmt(rate.total * PASSIVE_CULTIVATION, 2)} qi/s</span>
+          <span>Meditating, per lap of {fmt(med.lapSec, 1)}s</span>
+          <span>{fmt(med.perLap, 2)} qi</span>
+          <span>Meditating, steady</span>
+          <span>{fmt(med.perSec, 2)} qi/s</span>
         </div>
+        {rate.floored && <div className="faint text-xs mt-2">Your penalties are heavier than the game allows: the percentages stop at -90%, so you still cultivate at a tenth.</div>}
+        <StatSum>
+          <SumRows
+            rows={rate.steps.map((st, i) => ({ label: i === 0 ? st.label : `× ${st.label}`, text: st.text, sub: st.sub }))}
+            total={{ label: 'Cultivation speed', text: `${fmt(rate.total, 2)} qi/s` }}
+          />
+          <SumRows
+            title="While meditating"
+            rows={[
+              { label: 'Cultivation speed', text: `${fmt(rate.total, 2)} qi/s` },
+              { label: '× Route yield', text: `×${+med.routeYield.toFixed(2)}` },
+              { label: '× Resonance on this lap', text: `×${(1 + med.resonance).toFixed(2)}` },
+              { label: '× Pace of the lap', text: `×${+(med.perSec / (rate.total * med.routeYield * (1 + med.resonance) || 1)).toFixed(2)}` },
+            ]}
+            total={{ label: 'Qi a second, steady', text: `${fmt(med.perSec, 2)} qi/s` }}
+          />
+        </StatSum>
       </details>
     </section>
   );
@@ -975,8 +998,10 @@ const OUTCOME_TEXT = { success: 'Through', failed: 'Failed at the threshold', tr
 
 /** This life's breakthrough attempts, the newest first: what each reached for, its chance, and how it went. */
 function BreakthroughRecordPanel() {
-  const log = useGame().state.player.breakthroughLog ?? [];
+  const state = useGame().state;
+  const log = state.player.breakthroughLog ?? [];
   if (!log.length) return null;
+  const change = lastBreakthroughChange(state);
   const through = log.filter((r) => r.outcome === 'success').length;
   return (
     <details className="panel venue">
@@ -986,6 +1011,20 @@ function BreakthroughRecordPanel() {
           {through} of {log.length} through{log.length >= BREAKTHROUGH_LOG_KEEP ? ', the latest' : ''}
         </span>
       </summary>
+      {change && (
+        <div className="col stack-1">
+          <div className="text-sm">What {realmTitle(change.realm)} changed</div>
+          <div className="kv">
+            <span>Attack</span>
+            <span>{fmt(change.before.attack)} to {fmt(change.after.attack)}</span>
+            <span>Max vitality</span>
+            <span>{fmtInt(change.before.maxHp)} to {fmtInt(change.after.maxHp)}</span>
+            <span>Cultivation speed</span>
+            <span>{fmt(change.before.qiPerSec, 2)} to {fmt(change.after.qiPerSec, 2)} qi/s</span>
+          </div>
+          <div className="faint text-xs">The new realm starts unsettled, which holds Attack, vitality and speed down until you settle it.</div>
+        </div>
+      )}
       <ol className="col stack-1" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
         {keyed([...log].reverse(), (r) => `${r.realm}:${r.outcome}:${r.age}`).map(({ item: r, key }) => (
           <li key={key} className="spread wrap">

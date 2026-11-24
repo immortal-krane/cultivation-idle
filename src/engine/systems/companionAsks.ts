@@ -7,23 +7,27 @@ import {
   ASK_FOE_QTY,
   ASK_LAPSE_AFFINITY,
   ASK_LINES,
+  ASK_LINES_IF,
   ASK_THANKS,
+  ASK_THANKS_IF,
   OUTING_BOND,
   OUTING_DAYS,
   OUTING_GOODS_MULT,
   OUTING_MOMENT_CHANCE,
   OUTING_MOMENTS,
   OUTING_REST_DAYS,
+  type AskCtx,
   type CompanionAskKind,
 } from '../../data/companionAsks';
 import { MONSTERS, REGIONS } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { REGION_MAP_BY_ID } from '../../data/map';
+import { pickLine, type Line } from '../../data/linePicker';
 import { fillPronouns } from '../../data/pronouns';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance, randInt } from '../rng';
 import type { CompanionAsk, GameContext, GameState } from '../state';
-import { changeAffinity, gainBond } from './companions';
+import { affinity, bondLevel, changeAffinity, gainBond } from './companions';
 import { giveInsight } from './dao';
 import { friendTier } from './friendship';
 import { addItem, haveAnyGrade, payAnyGrade } from './inventory';
@@ -42,6 +46,21 @@ function askers(state: GameState): CompanionDef[] {
   if (partner) out.push(partner, partner);
   for (const d of COMPANIONS) if (friendTier(state, d.id) === 'close') out.push(d);
   return out;
+}
+
+/** What the game remembers about you and this person, as their lines read it. */
+export function askCtx(state: GameState, id: string): AskCtx {
+  const c = state.companions;
+  return { affinity: affinity(state, id), partner: c.partner === id, bondLevel: c.partner === id ? bondLevel(state) : 0, outings: c.outingDoneDay >= 0 };
+}
+
+/**
+ * A line that fits where you two stand, or else one of the plain ones. One draw from the game's
+ * random stream, the same as the plain pick always was, so nothing later in a life shifts.
+ */
+function sayFor(state: GameState, id: string, plain: string[], conditional: Line<AskCtx>[]): string {
+  const turn = randInt(state.rng, 0, plain.length - 1);
+  return pickLine([...plain.map((text) => ({ text })), ...conditional], askCtx(state, id), turn) ?? plain[turn];
 }
 
 /** Kills of a monster, by hand or in a fight. */
@@ -88,7 +107,7 @@ function makeAsk(state: GameState, def: CompanionDef): CompanionAsk | null {
       if (!known.length) continue;
       base.regionId = pick(state, known);
     }
-    base.text = fill(def, pick(state, ASK_LINES[kind]), base);
+    base.text = fill(def, sayFor(state, def.id, ASK_LINES[kind], ASK_LINES_IF[kind]), base);
     return base;
   }
   return null;
@@ -118,7 +137,7 @@ export function answerAsk(ctx: GameContext): string | null {
   if (s.companions.partner === a.id) gainBond(ctx, ASK_BOND);
   if (a.kind === 'meet') giveInsight(ctx, 30 * (1 + s.player.realm));
   s.companions.ask = null;
-  const text = fill(def, pick(s, ASK_THANKS[a.kind]), a);
+  const text = fill(def, sayFor(s, a.id, ASK_THANKS[a.kind], ASK_THANKS_IF[a.kind]), a);
   ctx.log(`💌 ${text}`, 'success');
   ctx.invalidate();
   return text;

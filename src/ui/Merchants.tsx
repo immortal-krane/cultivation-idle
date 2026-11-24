@@ -1,4 +1,5 @@
 import { ITEMS } from '../data/items';
+import { WithCompare } from './Comparison';
 import { allMerchants, merchantBlocker, merchantsHere, merchantStock, type MerchantWhere } from '../engine/systems/merchants';
 import { duration, fmtInt } from './format';
 import { useGame } from './useGame';
@@ -35,12 +36,16 @@ export function MerchantStalls() {
               stock.map((o) => {
                 const blocked = o.sold ? null : merchantBlocker(s, m.id, o.itemId);
                 return (
-                  <div key={o.itemId} className="spread wrap item-row">
+                  <WithCompare key={o.itemId} itemId={o.itemId}>
+                    {(compareButton, comparePanel) => (
+                  <div className="spread wrap item-row">
                     <span>
                       {ITEMS[o.itemId].icon} {o.qty > 1 ? `${o.qty} ` : ''}
                       {ITEMS[o.itemId].name}
                       <CodexTick id={o.itemId} />
                     </span>
+                    <span className="row">
+                    {compareButton}
                     {o.sold ? (
                       <span className="faint text-sm">Yours</span>
                     ) : (
@@ -48,7 +53,11 @@ export function MerchantStalls() {
                         Buy · {fmtInt(o.price)} stones
                       </button>
                     )}
+                    </span>
+                    {comparePanel}
                   </div>
+                    )}
+                  </WithCompare>
                 );
               })
             ) : (

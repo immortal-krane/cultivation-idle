@@ -442,6 +442,8 @@ export interface TechniqueDef {
   chainDamagePerLink?: number;
   /** Venom stacks applied to the enemy. */
   venomStacks?: number;
+  /** The venom lingers on the field this long: each foe that spawns meanwhile starts with these stacks. */
+  lingerSec?: number;
   /** Consumes all venom: +detonatePerStack per stack. */
   detonatePerStack?: number;
   /** The share of the venom a detonation leaves on the foe, still ticking (0 unless set). */

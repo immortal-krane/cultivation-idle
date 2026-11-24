@@ -168,17 +168,23 @@
   filter: drop-shadow(0 0 6px #b58cff) drop-shadow(0 0 14px #b58cff);
 }
 
-/* ── Reduced motion: keep information, drop movement ── */
+/* ── Reduced motion: keep information, drop movement ──
+   Nothing here animates at all. The in-game switch squeezes every animation to 0.01ms (index.css),
+   and a fade that ends at opacity 0 would then finish at once and hide the message. FxLayer.tsx
+   removes each element on a timer, so the words stay for their normal time and then go. */
 .fx-layer.reduced .fx-breakthrough .ripple,
+.fx-layer.reduced .fx-breakthrough .mote,
 .fx-layer.reduced .fx-toast::after { display: none; }
+.fx-layer.reduced .fx-breakthrough,
 .fx-layer.reduced .fx-title,
-.fx-layer.reduced .fx-toast { animation: fx-fade 3.8s ease forwards; }
+.fx-layer.reduced .fx-toast { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .fx-breakthrough .ripple,
   .fx-breakthrough .mote,
   .fx-toast::after { display: none; }
+  .fx-breakthrough,
   .fx-title,
-  .fx-toast { animation: fx-fade 3.8s ease forwards; }
+  .fx-toast { animation: none; }
 }
 
 /* ── Burst ─────────────────────────────────
@@ -301,11 +307,13 @@
 }
 .fx-layer.reduced .fx-burst-ring,
 .fx-layer.reduced .fx-burst-spark { display: none; }
+.fx-layer.reduced .fx-burst,
 .fx-layer.reduced .fx-burst-icon,
 .fx-layer.reduced .fx-burst-caption { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .fx-burst-ring,
   .fx-burst-spark { display: none; }
+  .fx-burst,
   .fx-burst-icon,
   .fx-burst-caption { animation: none; }
 }

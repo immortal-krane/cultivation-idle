@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, type RefObject } from 'react';
 import * as THREE from 'three';
 import type { Furnishing } from '../data/abodeRooms';
 import {
@@ -101,8 +101,24 @@ export function HandWork({ play, onDone, onCancel }: { play: RefObject<HandPlay 
   const p = play.current;
   if (!p) return null;
   const hold = (on: boolean) => () => act.current.hold(on);
+  const holdKey = (down: boolean) => (e: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (e.code !== 'Enter' && e.code !== 'Space') return;
+    e.preventDefault();
+    if (down && e.repeat) return;
+    input.current.buttonKey(e.code, down);
+  };
   const holdButton = (label: string) => (
-    <button type="button" className="primary hand-stoke" onPointerDown={hold(true)} onPointerUp={hold(false)} onPointerLeave={hold(false)} onPointerCancel={hold(false)}>
+    <button
+      type="button"
+      className="primary hand-stoke"
+      onPointerDown={hold(true)}
+      onPointerUp={hold(false)}
+      onPointerLeave={hold(false)}
+      onPointerCancel={hold(false)}
+      onKeyDown={holdKey(true)}
+      onKeyUp={holdKey(false)}
+      onBlur={() => input.current.buttonKey('Enter', false)}
+    >
       {label} <kbd>Space</kbd>
     </button>
   );
@@ -211,6 +227,11 @@ export function HandWork({ play, onDone, onCancel }: { play: RefObject<HandPlay 
                   aria-label={`Point ${i + 1}`}
                   style={{ left: pct(0.5 + Math.cos(angle) * 0.4), top: pct(0.5 + Math.sin(angle) * 0.4) }}
                   onPointerDown={() => act.current.press(i)}
+                  onKeyDown={(e) => {
+                    if (!input.current.pointKey(e.code, e.repeat)) return;
+                    e.preventDefault();
+                    act.current.press(i);
+                  }}
                 >
                   {i + 1}
                 </button>
