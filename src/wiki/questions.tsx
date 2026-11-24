@@ -88,7 +88,9 @@ export function Questions() {
       </p>
       {QUESTIONS.map(({ q, a }) => (
         <section key={q}>
-          <h3>{q}</h3>
+          {/* Each question sits right under the page title, so it is a second-level heading (an h3
+              here skipped a level for screen readers); it keeps the smaller look (content.css). */}
+          <h2 className="wiki-q">{q}</h2>
           <p>{a()}</p>
         </section>
       ))}

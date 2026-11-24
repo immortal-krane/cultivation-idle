@@ -1,3 +1,4 @@
+import { EXTRA_ROOT_TIME } from '../data/roots';
 import { LIGHTNING_REFINEMENT_HP_PCT } from '../engine/modifiers';
 import { CRIT_MULT } from '../engine/stats';
 
@@ -43,6 +44,31 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
       ['Breakthrough chance', 'Your odds of breaking into the next realm. The Cultivation page lists everything that adds to it.'],
       ['Dao insight', 'How fast you learn the Daos.'],
       ['Lightning Refinement', `Earned for each bolt you survive in a tribulation: +${LIGHTNING_REFINEMENT_HP_PCT}% max vitality a stack, and a few more Dao Imprints when the life ends. It starts again each life.`],
+    ],
+  },
+  // How the two numbers players ask about most are worked out (a player's summary of the Discord,
+  // 2026-11-24). Written from cultivationRate in engine/systems/cultivation.ts and powerOf in
+  // engine/systems/power.ts; your own figures for each part are in the game, where these say.
+  {
+    title: 'How cultivation speed is worked out',
+    rows: [
+      ['The sum', 'Your realm\'s base rate, multiplied by each part below in turn. The Cultivation page\'s "Cultivation speed breakdown" lists your own figure for every part.'],
+      ['Spirit root', `Two parts that multiply. Each element past the first adds ${Math.round(EXTRA_ROOT_TIME * 100)}% to the time a stage takes, so a single root is fastest. Purity gives ×(0.5 + purity ÷ 100): 50 is even, 100 is half again.`],
+      ['Manual and fit', 'Your cultivation manual has its own multiplier, and how well its elements match your root multiplies again. A manual that needs an element your root lacks runs at under half speed.'],
+      ['Abode', 'How thick the qi is where you cultivate. A better abode, and later a cave heaven, multiplies it.'],
+      ['Bonuses', 'Everything that says "+% cultivation" (titles, pills, Daos, formations, the hour, the season, the era) adds into one pile, then the pile multiplies. The pile cannot fall below -90%.'],
+      ['Layers', 'Past lives, killer moves, your vow, the wheel\'s turnings and realm trials do not join the pile: each multiplies the whole of it, so they stay worth their full share late in the game.'],
+      ['The rest', 'Closed-door seclusion and Life Fire multiply on their own. Living past your lifespan halves it.'],
+    ],
+  },
+  {
+    title: 'How combat power is worked out',
+    rows: [
+      ['The sum', 'The square root of your damage times your toughness, then adjusted for accuracy and evasion. The Character page\'s Strength tab shows each part for you.'],
+      ['Damage', 'Attack, raised by your crit chance times the extra a crit does, divided by your attack interval, so attacking faster counts as much as hitting harder.'],
+      ['Toughness', 'Max vitality divided by the share of a body blow that gets through your defence. At the 75% limit your vitality counts four times over.'],
+      ['Speed of hand and foot', 'Your accuracy and evasion against what is usual for your realm, averaged. Your power is multiplied by its square root: ×1 at the usual, and never less than ×0.5.'],
+      ['What that means', 'Double your attack or your vitality and your power rises by about two fifths; double both and it doubles. It counts basic attacks against a foe of your own realm, so elements, arts and the realm between you can still tip a real fight.'],
     ],
   },
   {
