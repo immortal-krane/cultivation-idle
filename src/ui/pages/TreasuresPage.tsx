@@ -664,10 +664,14 @@ function FeedList({ inst, onMessage, onClose }: { inst: TreasureInstance; onMess
               {fmt(preview.pastCap)} potency of this meal falls past the cap and adds nothing now (it is kept on the treasure). The climb up the Ranking still counts.
             </span>
           )}
-          {preview.wasted.length > 0 && (
+          {/* A treasure refused stays yours; one listed twice is eaten once, so its repeat is neither (finding 41). */}
+          {preview.wasted.some((w) => !w.duplicate) && (
             <span className="warning-text text-xs">
-              Would be refused and kept: {preview.wasted.map((w) => `${name(w.uid)} (${w.reason.replace(/\.$/, '')})`).join('; ')}.
+              Would be refused and kept: {preview.wasted.filter((w) => !w.duplicate).map((w) => `${name(w.uid)} (${w.reason.replace(/\.$/, '')})`).join('; ')}.
             </span>
+          )}
+          {preview.wasted.some((w) => w.duplicate) && (
+            <span className="faint text-xs">Listed twice, eaten once: {preview.wasted.filter((w) => w.duplicate).map((w) => name(w.uid)).join('; ')}.</span>
           )}
           {preview.cheapened.length > 0 && (
             <span className="warning-text text-xs">

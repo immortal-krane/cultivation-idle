@@ -13,7 +13,7 @@ import { layDownBody, specialiseBody } from './systems/physique';
 import { editJob, finishJob, jobName, type JobEdit, moveEarlier, moveJob, unqueueMany, setIdleActivity, startIdle, queueWaiting, queueCraft, queueFight, queueRunning, queueTimed, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
 import { abilityValue, atUnity } from './systems/daoAbilities';
 import type { DaoAbilitySlot } from '../data/daoAbilities';
-import { setAbilitySlot, setSideJob, stepAhead, tickDaoUtility } from './systems/daoAbilities';
+import { abilitySlotCount, setAbilitySlot, setSideJob, stepAhead, tickDaoUtility } from './systems/daoAbilities';
 import { beltSize, climbLadder, giveBeingPart, makeBeing, startVoidWalk, swearPact, unbind, unwrite, walkHome, walkOn } from './systems/beyondPath';
 import { fightBout, type SectEntry } from './systems/sectBouts';
 import { campaign, type CampaignResult } from './systems/lowerRealms';
@@ -2676,7 +2676,7 @@ export class Game implements GameContext {
   }
 
   /** Feed several treasures to one, each checked again as its turn comes (systems/treasures.ts). */
-  devourTreasures(eaterUid: number, foodUids: number[]): { eaten: number; kept: number; text: string } {
+  devourTreasures(eaterUid: number, foodUids: number[]): { eaten: number; kept: number; duplicates: number; text: string } {
     const r = devourMany(this, eaterUid, foodUids);
     this.commit();
     return r;
@@ -3751,9 +3751,13 @@ export class Game implements GameContext {
     if (parts.friends) this.state.companions.bonusPick = [...set.friends];
     // Each Dao ability where the set had it, as far as your slots and Daos allow now (systems/daoAbilities.ts).
     if (parts.daos && set.daos) {
+      // The whole component, not only the slots the set names: every slot you hold is emptied first, so a
+      // shorter set, or one saved before a slot opened, leaves the rest bare. A set with no daos field is left alone (above).
+      const held = abilitySlotCount(this.state);
       for (const slot of ['combat', 'utility'] as const) {
+        for (let i = 0; i < held; i++) setAbilitySlot(this, slot, i, null);
         set.daos[slot].forEach((id, i) => {
-          if (!setAbilitySlot(this, slot, i, id)) setAbilitySlot(this, slot, i, null);
+          if (id) setAbilitySlot(this, slot, i, id);
         });
       }
     }

@@ -26,26 +26,49 @@ import { amount } from '../numText';
 
 export const smallWorldKey = (n: number) => `s${n}`;
 
+/** The one spelling of a world's key: a great Dao's id, or "s" and a whole number with no leading zeros. Anything else is null. */
+export function canonicalWorldKey(key: unknown): string | null {
+  if (typeof key !== 'string') return null;
+  if (Object.hasOwn(DAOS, key)) return key;
+  return /^s(0|[1-9][0-9]*)$/.test(key) && Number.isSafeInteger(Number(key.slice(1))) ? key : null;
+}
+
+/**
+ * The canonical key an older or hand-made spelling stands for ("s", "s00", "s0.0" are all "s0"), or null
+ * when it names no world. Used only to put a save right; the game's own reads take canonical keys alone.
+ */
+export function aliasToCanonicalKey(key: string): string | null {
+  const exact = canonicalWorldKey(key);
+  if (exact) return exact;
+  if (!key.startsWith('s') || key.trim() !== key) return null;
+  const n = Number(key.slice(1));
+  return Number.isSafeInteger(n) && n >= 0 ? smallWorldKey(n) : null;
+}
+
 /** A world's own name, as the galaxy shows it: its great Dao, or the small Dao it was lit for. */
 export function worldName(key: string): string {
-  if (key in DAOS) return DAOS[key as DaoId].name;
-  const n = key.startsWith('s') ? Number(key.slice(1)) : NaN;
-  return Number.isInteger(n) && n >= 0 ? smallDaoAt(n).name : 'A world of yours';
+  const k = canonicalWorldKey(key);
+  if (k === null) return 'A world of yours';
+  if (Object.hasOwn(DAOS, k)) return DAOS[k as DaoId].name;
+  return smallDaoAt(Number(k.slice(1))).name;
 }
 
 function daoOfKey(key: string): DaoId | null {
-  return key in DAOS ? (key as DaoId) : null;
+  return Object.hasOwn(DAOS, key) ? (key as DaoId) : null;
 }
 
 export function worldKeyLit(s: GameState, key: string): boolean {
-  const dao = daoOfKey(key);
+  const k = canonicalWorldKey(key);
+  if (k === null) return false;
+  const dao = daoOfKey(k);
   if (dao) return mainWorldLit(s, dao);
-  const n = Number(key.slice(1));
-  return key.startsWith('s') && Number.isInteger(n) && n >= 0 && smallWorldLit(s, n);
+  return smallWorldLit(s, Number(k.slice(1)));
 }
 
 export function worldDev(s: GameState, key: string): WorldDev | null {
-  return s.legacy.worlds?.[key] ?? null;
+  const k = canonicalWorldKey(key);
+  if (k === null) return null;
+  return s.legacy.worlds?.[k] ?? null;
 }
 
 export function worldStage(s: GameState, key: string): WorldStage {
@@ -58,8 +81,10 @@ export function worldRule(key: string): WorldRule | null {
 }
 
 function devFor(s: GameState, key: string, region: string): WorldDev {
+  const k = canonicalWorldKey(key);
+  if (k === null) throw new Error(`Not a world key: ${String(key)}`);
   s.legacy.worlds ??= {};
-  return (s.legacy.worlds[key] ??= { stage: 0, progressSec: 0, paid: false, region });
+  return (s.legacy.worlds[k] ??= { stage: 0, progressSec: 0, paid: false, region });
 }
 
 /** The great Dao a world's insight goes to: its own, or for a small world its region's best begun. */
@@ -634,4 +659,33 @@ export function nextWorldStep(s: GameState): { key: string; kind: 'tend' | 'offe
     return { key, kind: 'offer', text };
   }
   return short ? { key: short.key, kind: 'short', text: short.text } : null;
+}
+
+/**
+ * Put a save's stored world progress under canonical keys. Two spellings of one world are merged: the
+ * further stage wins, then the further tending; an offering already made on either record at that stage
+ * stays made (so it is never asked for, or paid, twice), and a steward is kept. Returns how many were merged.
+ */
+export function mergeWorldAliases(s: GameState): number {
+  const worlds = s.legacy?.worlds;
+  if (!worlds || typeof worlds !== 'object') return 0;
+  let merged = 0;
+  for (const key of Object.keys(worlds)) {
+    const canon = aliasToCanonicalKey(key);
+    if (canon === null || canon === key) continue;
+    const alias = worlds[key];
+    delete worlds[key];
+    merged++;
+    const home = Object.hasOwn(worlds, canon) ? worlds[canon] : undefined;
+    if (!home) {
+      worlds[canon] = alias;
+      continue;
+    }
+    const aliasWins = alias.stage > home.stage || (alias.stage === home.stage && alias.progressSec > home.progressSec);
+    const [best, other] = aliasWins ? [alias, home] : [home, alias];
+    const paid = best.paid || (other.stage === best.stage && other.paid);
+    const steward = best.steward ?? other.steward;
+    worlds[canon] = { ...other, ...best, paid, ...(steward !== undefined ? { steward } : {}) };
+  }
+  return merged;
 }

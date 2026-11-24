@@ -68,6 +68,21 @@ These were fixed by helper agents.
 - **33.** Space stayed held after leaving the window. Held input resets on blur and when the tab is hidden.
 - **34.** Enter did nothing on the handcraft press buttons. They now act on click, and each press counts once (`src/world3d/handInput.test.ts`).
 
+## Second audit (35-42)
+
+| # | Player symptom | Cause | Fix and check |
+|---|---|---|---|
+| 35 | Wearing a saved set left Dao abilities the set did not have (Time stayed on), and the set never showed as worn | `wearSet` visited only the slots in the saved arrays, and `setWorn` compared lengths | Every Dao slot your realm holds is emptied, then the set's abilities are placed. An old set with no Dao field leaves them alone. `presets.test.ts`: 3 tests fail with the clearing step removed |
+| 36 | Yang's free fifth technique would not fire when you were short of qi, and the defeat report blamed qi | `techniqueReady` checked the normal price before the free cast was decided | A shared cost (`techniqueQiCost`) treats the free fifth as costing nothing. The counter advances only on a real cast. `yangUnityBelt.test.ts` (fails without the fix) |
+| 37 | The Techniques page overstated qi needed with Yang | It ignored Yang's discount and the Unity free cast | Uses the same cost as combat. At Unity the whole belt's qi is a fifth lower, and the page says so (an average, not per art) |
+| 38 | The "starved of qi" warning counted arts that only fire under a rule (bosses only, HP, qi, stacks) | Casting rules were never read | Any rule other than "always" makes an art conditional, named on its slot, and it is left out of steady demand. `loadout.test.ts` |
+| 39 | With the Time Dao quickening a retreat, the qi forecast stayed as if the retreat were full length | The forecast multiplied by the whole term; the engine runs the shortened time | `termRealSeconds` is used by the qi forecast, the soul-force forecast and the lifespan check. Per-term rewards are unchanged. `seclusionFocus.test.ts` |
+| 40 | The feeding preview promised meals the game refused (an unsubdued or hand-made eater) | The preview had its own partial copy of the rules | One shared check (`devourBlocker`), run against the simulated eater after each meal. Reasons match the game. `feedMany.test.ts` |
+| 41 | A treasure listed twice counted as two meals | The preview did not track what it had eaten | Repeats are eaten once and reported apart: "Listed twice, eaten once", not "refused and kept". `feedMany.test.ts` |
+| 42 | "s0", "s", "s00" and "s0.0" were one world with separate progress | Keys were parsed loosely and stored as typed | Only canonical keys are read or written. At load, an alias in an old or imported save is merged into the canonical key: the further progress wins, nothing is summed, and a completion reward is not paid twice. Not reachable in normal play (every link builds the canonical key). No save version change. `worldKeys.test.ts` |
+
+After 35-42: full unit suite 3,070 passed and 19 skipped. Lint, typecheck, contrast and build passed. Playwright: 416 passed, 8 skipped, 0 failed. The first run caught one old test that used made-up world keys (`worldsWorked.test.ts`). It now uses real keys, since finding 42 rejects made-up ones on purpose.
+
 ## Adjacent bugs found and fixed
 
 - An upload that landed after you left that cultivator was forgotten, so reopening it looked like another device had played. It is now recorded against that cultivator (`syncRaces.test.ts`).
@@ -76,6 +91,9 @@ These were fixed by helper agents.
 - During this sprint, the queue importing the planner created an import cycle that left `UNLOCKS` unset at load. It failed 8 suites and every browser test. Fixed by moving the projection into `queueProjection.ts`.
 
 ## Still open
+
+- **37:** the Unity free cast is shown as a flat fifth off the whole belt, an average. It cannot say which art gets the free cast.
+- **35:** a set that puts a Dao in a slot your realm does not hold yet still cannot be worn (as before).
 
 - **9:** the dungeon pause at the healing reserve has no automated test.
 - **26:** the note about openings that do not fit is on Settings only, not on each Remind me button. Migration 024 must have been run for opening reminders to be delivered.

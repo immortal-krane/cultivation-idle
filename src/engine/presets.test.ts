@@ -188,3 +188,53 @@ describe('favourites (roadmap stage 40, Haru)', () => {
     expect(upgradeRaw(raw).favourites).toEqual([]);
   });
 });
+
+describe('Dao abilities in a set restore the whole component', () => {
+  function daoGame(realm = 9): Game {
+    const g = game();
+    g.state.player.realm = realm;
+    for (const id of ['time', 'beastTaming', 'fire', 'water'] as const) g.state.daos[id].level = 6;
+    g.invalidate();
+    return g;
+  }
+  const only = { daos: true } as never;
+
+  it('an explicitly empty preset clears a slot filled since; an old set with no Dao field leaves it', () => {
+    const g = daoGame();
+    g.saveGearSet(0, 'Bare', only);
+    g.state.gearSets[0].daos = { combat: [], utility: [] };
+    g.setDaoAbility('utility', 0, 'time');
+    expect(g.state.legacy.daoBuild.utility[0]).toBe('time');
+    g.wearGearSet(0);
+    expect(g.state.legacy.daoBuild.utility.filter(Boolean)).toEqual([]);
+    expect(gearSetWorn(g.state, 0)).toBe(true);
+    g.setDaoAbility('utility', 0, 'time');
+    delete g.state.gearSets[0].daos;
+    g.wearGearSet(0);
+    expect(g.state.legacy.daoBuild.utility[0]).toBe('time');
+  });
+
+  it('a shorter preset, and a slot opened since, are emptied', () => {
+    const g = daoGame();
+    g.setDaoAbility('combat', 0, 'fire');
+    g.saveGearSet(0, 'One', only);
+    g.state.gearSets[0].daos = { combat: ['fire'], utility: [] };
+    g.setDaoAbility('combat', 1, 'water');
+    g.setDaoAbility('utility', 1, 'beastTaming');
+    g.wearGearSet(0);
+    expect(g.state.legacy.daoBuild.combat.slice(0, 2)).toEqual(['fire', null]);
+    expect(g.state.legacy.daoBuild.utility.filter(Boolean)).toEqual([]);
+    expect(gearSetWorn(g.state, 0)).toBe(true);
+  });
+
+  it('Put back returns the abilities you had, empty slots included', () => {
+    const g = daoGame();
+    g.setDaoAbility('utility', 0, 'time');
+    g.saveGearSet(0, 'Bare', only);
+    g.state.gearSets[0].daos = { combat: [], utility: [] };
+    g.wearGearSetFor(0);
+    expect(g.state.legacy.daoBuild.utility.filter(Boolean)).toEqual([]);
+    g.putBackGear();
+    expect(g.state.legacy.daoBuild.utility[0]).toBe('time');
+  });
+});

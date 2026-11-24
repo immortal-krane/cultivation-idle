@@ -2,7 +2,8 @@ import { PATHS, TECHNIQUES } from '../../data/combat';
 import type { TechniqueDef } from '../../data/types';
 import type { CombatStats } from '../stats';
 import type { GameState } from '../state';
-import { masteryCooldownMult, masteryCostMult, masteryTier } from './combat';
+import { masteryCooldownMult, masteryCostMult, masteryTier, techniqueQiCost } from './combat';
+import { atUnity } from './daoAbilities';
 
 /**
  * What the belt costs to run, against what the path earns.
@@ -34,6 +35,8 @@ export interface SlotEconomy {
   starvedOfQi: boolean;
   /** Fires only in particular circumstances, so its cost is not steady demand. */
   conditional: boolean;
+  /** Why it is conditional, in the player's words, or null when it casts steadily. */
+  conditionalWhy: string | null;
 }
 
 export interface LoadoutEconomy {
@@ -43,17 +46,29 @@ export interface LoadoutEconomy {
   qiIncomePerMin: number;
   qiDemandPerMin: number;
   slots: SlotEconomy[];
+  /** Yang at Unity: one cast in five across the whole belt costs no qi, and the qi figures already count it. */
+  fifthCastFree: boolean;
   /** The first slot that cannot be paid for, or -1 when the belt is affordable. */
   firstStarved: number;
 }
 
 /** A technique that only fires in a particular situation, so it is not a steady drain. */
-function isConditional(t: TechniqueDef): boolean {
-  if (t.healPctMaxHp && !t.damageMult) return true; // a heal waits for you to be hurt
-  if (t.detonatePerStack) return true; // waits for stacks
-  if (t.chainDamagePerLink) return true; // waits for a chain
-  if (t.buff && !t.damageMult) return true; // will not re-apply while it is up
-  return false;
+function conditionalWhy(state: GameState, t: TechniqueDef): string | null {
+  const rule = state.player.artRules?.[t.id];
+  if (rule && rule.when !== 'always') {
+    const v = rule.value ?? 0;
+    switch (rule.when) {
+      case 'bosses': return 'your rule: bosses only';
+      case 'hpBelow': return `your rule: only below ${v}% health`;
+      case 'qiAbove': return `your rule: only above ${v}% qi`;
+      case 'stacks': return `your rule: only with ${v} or more stacks`;
+    }
+  }
+  if (t.healPctMaxHp && !t.damageMult) return 'only in the right moment'; // a heal waits for you to be hurt
+  if (t.detonatePerStack) return 'only in the right moment'; // waits for stacks
+  if (t.chainDamagePerLink) return 'only in the right moment'; // waits for a chain
+  if (t.buff && !t.damageMult) return 'only in the right moment'; // will not re-apply while it is up
+  return null;
 }
 
 export function loadoutEconomy(state: GameState, stats: CombatStats): LoadoutEconomy {
@@ -68,13 +83,16 @@ export function loadoutEconomy(state: GameState, stats: CombatStats): LoadoutEco
   let resourceDemandPerMin = 0;
   let qiDemandPerMin = 0;
   let firstStarved = -1;
+  // One cast in five, whichever art it is, costs no qi: spread over the belt, that is a fifth off every art.
+  const fifthCastFree = atUnity(state, 'yang');
+  const fifthShare = fifthCastFree ? 0.8 : 1;
 
   const slots: SlotEconomy[] = state.player.loadout.map((id, slot) => {
     const t = id ? TECHNIQUES[id] : undefined;
     if (!t) {
       return {
         slot, technique: null, cooldownSec: 0, qiPerMin: 0, resourcePerMin: 0,
-        flagsPerMin: null, starvedOfResource: false, starvedOfQi: false, conditional: false,
+        flagsPerMin: null, starvedOfResource: false, starvedOfQi: false, conditional: false, conditionalWhy: null,
       };
     }
 
@@ -88,9 +106,10 @@ export function loadoutEconomy(state: GameState, stats: CombatStats): LoadoutEco
     const resourceCost =
       t.resourceCost === 'all' ? path.resourceMax / 2 : typeof t.resourceCost === 'number' ? t.resourceCost * costMult : 0;
 
-    const qiPerMin = perMin(t.qiCost * costMult);
+    const qiPerMin = perMin(techniqueQiCost(state, t) * fifthShare);
     const resourcePerMin = perMin(resourceCost);
-    const conditional = isConditional(t);
+    const why = conditionalWhy(state, t);
+    const conditional = why !== null;
 
     // Only steady demand competes for the budget; a heal that waits for low health is not
     // standing between the slot below it and its resource.
@@ -108,7 +127,7 @@ export function loadoutEconomy(state: GameState, stats: CombatStats): LoadoutEco
     return {
       slot, technique: t, cooldownSec, qiPerMin, resourcePerMin,
       flagsPerMin: t.flagCost ? { itemId: t.flagCost.itemId, qty: perMin(t.flagCost.qty) } : null,
-      starvedOfResource, starvedOfQi, conditional,
+      starvedOfResource, starvedOfQi, conditional, conditionalWhy: why,
     };
   });
 
@@ -119,6 +138,7 @@ export function loadoutEconomy(state: GameState, stats: CombatStats): LoadoutEco
     qiIncomePerMin,
     qiDemandPerMin,
     slots,
+    fifthCastFree,
     firstStarved,
   };
 }

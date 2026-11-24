@@ -368,7 +368,7 @@ function LoadoutPanel() {
                   {slot.resourcePerMin > 0 && ` · ${fmt(slot.resourcePerMin)} ${econ.resourceName}/min`}
                   {slot.qiPerMin > 0 && ` · ${fmt(slot.qiPerMin)} qi/min`}
                   {slot.flagsPerMin && ` · ${slot.flagsPerMin.qty.toFixed(1)} ${ITEMS[slot.flagsPerMin.itemId].name}/min`}
-                  {slot.conditional && ' · only in the right moment'}
+                  {slot.conditionalWhy && ` · ${slot.conditionalWhy}`}
                 </div>
                 {(slot.starvedOfResource || slot.starvedOfQi) && (
                   <div className="danger-text text-xs">
@@ -385,7 +385,10 @@ function LoadoutPanel() {
       <div className={`card loadout-ledger ${over ? 'loadout-ledger-over' : ''}`}>
         <div className="spread">
           <strong>What this belt costs</strong>
-          <span className="faint text-xs">estimated from cooldowns</span>
+          <span className="faint text-xs">
+            estimated from cooldowns{econ.fifthCastFree && '; every fifth cast is free, so qi is a fifth lower'}
+            {econ.slots.some((x) => x.conditional) && '; arts that wait for a rule or a moment are not counted'}
+          </span>
         </div>
         <Ledger label={econ.resourceName} income={econ.resourceIncomePerMin} demand={econ.resourceDemandPerMin} />
         <Ledger label="Qi" income={econ.qiIncomePerMin} demand={econ.qiDemandPerMin} />

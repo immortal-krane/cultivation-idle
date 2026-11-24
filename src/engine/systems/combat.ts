@@ -653,12 +653,22 @@ function applyPlayerHit(g: GameContext, amount: number, stats: CombatStats): voi
 
 // ── Techniques ───────────────────────────────────────────
 
+/** What an art costs in qi once mastery and Yang's discount are counted. Combat and the Techniques page both use this. */
+export function techniqueQiCost(s: GameState, t: TechniqueDef): number {
+  return t.qiCost * masteryCostMult(masteryTier(s, t.id)) * (1 - abilityValue(s, 'yang') / 100);
+}
+
+/** The Inexhaustible: the next cast of the fight is the fifth, so it costs no qi. */
+function nextCastFree(s: GameState, c: CombatState): boolean {
+  return atUnity(s, 'yang') && ((c.dao?.casts ?? 0) + 1) % 5 === 0;
+}
+
 function techniqueReady(g: GameContext, t: TechniqueDef, stats: CombatStats): boolean {
   const s = g.state;
   const c = s.combat!;
   const path = PATHS[t.path];
   const costMult = masteryCostMult(masteryTier(s, t.id));
-  const qiCost = t.qiCost * costMult * (1 - abilityValue(s, 'yang') / 100);
+  const qiCost = nextCastFree(s, c) ? 0 : techniqueQiCost(s, t);
   const value = resourceValue(s);
   if ((c.cooldowns[t.id] ?? 0) > 0) return false;
   if (s.player.qi < qiCost) {
@@ -720,7 +730,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     freeCast = f.casts % 5 === 0;
   }
   if (!freeCast) {
-    const paid = t.qiCost * costMult * (1 - abilityValue(s, 'yang') / 100);
+    const paid = techniqueQiCost(s, t);
     p.qi -= paid;
     if (c.trial) c.trial.qiSpent += paid;
   }

@@ -98,6 +98,13 @@ export function setMissing(state: GameState, set: GearSet): string[] {
   return missing;
 }
 
+/** Slot lists match when they agree slot by slot, empty slots at the end counting for nothing. */
+const sameSlots = (a: readonly (string | null)[], b: readonly (string | null)[]) => {
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) if ((a[i] ?? null) !== (b[i] ?? null)) return false;
+  return true;
+};
+
 const same = <T>(a: readonly T[] | null | undefined, b: readonly T[]) => !a || (a.length === b.length && a.every((x, i) => x === b[i]));
 
 /**
@@ -121,7 +128,7 @@ export function setWorn(state: GameState, set: GearSet): boolean {
   if (on.treasures && !same(set.treasures, state.treasures.attuned)) return false;
   if (on.title && (set.title ?? null) !== (p.title ?? null)) return false;
   if (on.friends && !same([...set.friends].sort(), [...(state.companions.bonusPick ?? [])].sort())) return false;
-  if (on.daos && set.daos && !(same(set.daos.combat, state.legacy.daoBuild.combat) && same(set.daos.utility, state.legacy.daoBuild.utility))) return false;
+  if (on.daos && set.daos && !(sameSlots(set.daos.combat, state.legacy.daoBuild.combat) && sameSlots(set.daos.utility, state.legacy.daoBuild.utility))) return false;
   if (on.formation && !same(set.formation, state.formations.slots)) return false;
   return Object.values(on).some(Boolean);
 }

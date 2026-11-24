@@ -1,5 +1,4 @@
-import { DAY_REAL_SEC, DAYS_PER_YEAR } from '../../data/time';
-import { waitSpeed } from '../../engine/systems/daoAbilities';
+import { DAYS_PER_YEAR } from '../../data/time';
 import { Term } from '../Term';
 import { forecastForce, soulOpen } from '../../engine/systems/soul';
 import { useState } from 'react';
@@ -14,6 +13,7 @@ import {
   seclusionProgress,
   termInsight,
   termMultiplier,
+  termRealSeconds,
 } from '../../engine/systems/seclusion';
 import type { GameState } from '../../engine/state';
 import { PageGlyph } from '../art/Art';
@@ -135,7 +135,7 @@ function Choose() {
               <div className="spread">
                 <strong>{term.name}</strong>
                 <span className="muted text-sm">
-                  {years >= 1 ? `${Math.round(years)} ${years >= 2 ? 'years' : 'year'}` : `${term.days} days`} · {duration((term.days * DAY_REAL_SEC) / waitSpeed(s))}
+                  {years >= 1 ? `${Math.round(years)} ${years >= 2 ? 'years' : 'year'}` : `${term.days} days`} · {duration(termRealSeconds(s, term))}
                 </span>
               </div>
               <span className="muted text-sm">{term.description}</span>
@@ -157,7 +157,7 @@ function Choose() {
                   <>
                     <span>{focus === 'soul' ? 'Soul force' : 'Insight on completion'}</span>
                     {focus === 'soul' ? (
-                      <span>about {fmt(forecastForce(s, DAY_REAL_SEC * term.days) * term.cultivationMult)}, a little each day</span>
+                      <span>about {fmt(forecastForce(s, termRealSeconds(s, term)) * term.cultivationMult)}, a little each day</span>
                     ) : focus === 'qi' ? (
                       <span>None</span>
                     ) : (

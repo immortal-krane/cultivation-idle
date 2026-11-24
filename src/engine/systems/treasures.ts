@@ -266,6 +266,11 @@ export function canDevour(state: GameState, eaterUid: number, foodUid: number): 
   const eater = findTreasure(state, eaterUid);
   const food = findTreasure(state, foodUid);
   if (!eater || !food) return 'Gone.';
+  return devourBlocker(state, eater, food);
+}
+
+/** The one set of eating rules, against any eater (the real one, or the preview's stand-in as it will be by then). */
+function devourBlocker(state: GameState, eater: TreasureInstance, food: TreasureInstance): string | null {
   if (eater.uid === food.uid) return 'It cannot eat itself.';
   if (!eater.subdued) return 'Subdue it first.';
   if (!food.subdued) return 'The one being devoured must be subdued first.';
@@ -435,7 +440,7 @@ export interface FeedPreview {
   /** Fed in this order, each with what it is worth when its turn comes. */
   eaten: { uid: number; worth: number }[];
   /** Left uneaten, with why: refused when its turn came, or nothing to gain at the top. */
-  wasted: { uid: number; reason: string }[];
+  wasted: { uid: number; reason: string; /** Listed again after it was already eaten: not a treasure that was kept. */ duplicate?: true }[];
   /** Eaten, but worth less by its turn than now, since the treasure climbed past it: better kept for later. */
   cheapened: { uid: number; now: number; then: number }[];
   /** Where it will stand, and how far toward the next place. */
@@ -459,22 +464,20 @@ export function previewFeed(state: GameState, eaterUid: number, foodUids: number
   const wasted: FeedPreview['wasted'] = [];
   const cheapened: FeedPreview['cheapened'] = [];
   const startDef = treasureDef(sim);
+  const consumed = new Set<number>();
   for (const uid of foodUids) {
+    // Listed twice: the first meal consumes it, so the second entry has nothing left to eat.
+    if (consumed.has(uid)) {
+      wasted.push({ uid, reason: 'Already eaten earlier in this meal.', duplicate: true });
+      continue;
+    }
     const food = findTreasure(state, uid);
     if (!food) {
       wasted.push({ uid, reason: 'Gone.' });
       continue;
     }
-    // The same checks the meal itself makes, against the treasure as it will be by then.
-    const blocked = (() => {
-      if (uid === eaterUid) return 'It cannot eat itself.';
-      if (!food.subdued) return 'Not subdued.';
-      if (state.treasures.attuned.includes(uid)) return 'Attuned: protected.';
-      const d = treasureDef(sim);
-      if (sim.defId === rankingOf(d)[0].id) return 'It already stands first: nothing more to gain.';
-      if (devourWorth(d, treasureDef(food)) <= 0) return `Beneath it by then (it will take nothing worse than rank ${lowestEdibleRank(d.rank)}).`;
-      return null;
-    })();
+    // The same rules the meal itself uses, against the treasure as it will be by then.
+    const blocked = devourBlocker(state, sim, food);
     if (blocked) {
       wasted.push({ uid, reason: blocked });
       continue;
@@ -492,6 +495,7 @@ export function previewFeed(state: GameState, eaterUid: number, foodUids: number
         sim.defId = next.id;
       }
     }
+    consumed.add(uid);
     eaten.push({ uid, worth });
   }
   return {
@@ -512,13 +516,20 @@ export function previewFeed(state: GameState, eaterUid: number, foodUids: number
  * Feed several treasures to one, in order, each checked again as its turn comes. Only those that
  * pass are eaten; the rest are kept. Returns what happened, said once.
  */
-export function devourMany(ctx: GameContext, eaterUid: number, foodUids: number[]): { eaten: number; kept: number; text: string } {
+export function devourMany(ctx: GameContext, eaterUid: number, foodUids: number[]): { eaten: number; kept: number; duplicates: number; text: string } {
   const before = findTreasure(ctx.state, eaterUid);
-  if (!before) return { eaten: 0, kept: foodUids.length, text: 'It is gone.' };
+  if (!before) return { eaten: 0, kept: foodUids.length, duplicates: 0, text: 'It is gone.' };
   const fromName = treasureDef(before).name;
   let eaten = 0;
   let climbs = 0;
+  const seen = new Set<number>();
+  let duplicates = 0;
   for (const uid of foodUids) {
+    if (seen.has(uid)) {
+      duplicates++;
+      continue;
+    }
+    seen.add(uid);
     if (canDevour(ctx.state, eaterUid, uid)) continue;
     const r = devour(ctx, eaterUid, uid);
     if (!r) continue;
@@ -527,12 +538,12 @@ export function devourMany(ctx: GameContext, eaterUid: number, foodUids: number[
   }
   const inst = findTreasure(ctx.state, eaterUid)!;
   const after = treasureDef(inst);
-  const kept = foodUids.length - eaten;
+  const kept = foodUids.length - duplicates - eaten;
   const text =
     eaten === 0
       ? 'Nothing was eaten: each was refused when its turn came.'
       : `${fromName} devours ${eaten} ${eaten === 1 ? 'treasure' : 'treasures'}${climbs ? ` and climbs ${climbs} ${climbs === 1 ? 'place' : 'places'}, to ${after.name}, rank ${after.rank}` : ''}. ${Math.round(inst.devourPoints * 10) / 10} of ${DEVOURS_PER_RANK} toward its next place.${kept ? ` ${kept} refused and kept.` : ''}`;
-  return { eaten, kept, text };
+  return { eaten, kept, duplicates, text };
 }
 
 /**

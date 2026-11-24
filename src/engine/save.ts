@@ -17,6 +17,7 @@ import { createInitialState, newBodyRoad, newClan, newSoulState, SAVE_VERSION, t
 import { RANKED_BY_ID } from '../data/physiqueRanks';
 import { BLOODLINE_REALM, BODY_STAGES, BODY_TOP, PURITY_GAIN, PURITY_MAX } from '../data/bodyRoad';
 import { ETERNAL_RANK, GATHERING_MANUAL, SOUL_STAGES } from '../data/soul';
+import { mergeWorldAliases } from './systems/worldGrowth';
 import { creditedBodyRealm } from './systems/bodyRoad';
 
 /** Pre-accounts save key (a single anonymous save per device). */
@@ -1310,6 +1311,7 @@ function repair(state: GameState): void {
 function repairContent(state: GameState): string[] {
   const fixed: string[] = [];
   const p = state.player;
+  if (mergeWorldAliases(state)) fixed.push('small worlds saved under two spellings were joined, keeping the further growth');
   if (!MANUALS[p.manual]) {
     fixed.push('your cultivation manual went back to Basic Breathing');
     p.manual = 'basicBreathing';

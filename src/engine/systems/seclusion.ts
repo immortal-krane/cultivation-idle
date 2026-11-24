@@ -5,7 +5,6 @@ import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, momentsFor, SECLUSION_B
 import { addKarma } from './karma';
 import { feedDaos, gainInsightSpilling, giveInsight } from './dao';
 import type { DaoId } from '../../data/daos';
-import { DAY_REAL_SEC as DAY_SEC } from '../../data/time';
 import { addCultivatedQi, addStability, addTurbulence, lapSeconds, qiPerLap } from './circulation';
 import { chance, randInt } from '../rng';
 import { addItem } from './inventory';
@@ -85,6 +84,11 @@ export function seclusionProgress(state: GameState): { served: number; total: nu
   return { served, total: term.days, left, realSecLeft: Math.max(0, ((term.days - exact) / speed) * DAY_REAL_SEC) };
 }
 
+/** Real seconds a whole term takes: the River's Bank runs its days faster, so it ends sooner. */
+export function termRealSeconds(state: GameState, term: SeclusionTermDef): number {
+  return (term.days * DAY_REAL_SEC) / waitSpeed(state);
+}
+
 /** Why you cannot seal the door on this term, or null when you can. */
 export function seclusionBlocker(state: GameState, ctx: GameContext, termId: string, focus: SeclusionFocus = 'insight'): string | null {
   const term = SECLUSION_BY_ID[termId];
@@ -101,7 +105,8 @@ export function seclusionBlocker(state: GameState, ctx: GameContext, termId: str
   }
 
   // The game refuses to let you sleepwalk into dying in the cave.
-  const years = term.days / 365;
+  // Age runs on the world clock, which a faster term spends less of.
+  const years = term.days / 365 / waitSpeed(state);
   const remaining = deathAge(state, ctx.mods()) - state.player.ageYears;
   if (years >= remaining) {
     return `You would not live to open the door. You have about ${Math.floor(remaining)} years left.`;
@@ -373,7 +378,7 @@ export function seclusionOutlook(ctx: GameContext, term: SeclusionTermDef, focus
   const perSec = qiPerLap(ctx) / lapSeconds(s);
   // The rate as it stands includes the multiplier only while sealed: count it once either way.
   const now = seclusionMultiplier(s);
-  const qi = (perSec / now) * termMultiplier(term, focus) * term.days * DAY_SEC;
+  const qi = (perSec / now) * termMultiplier(term, focus) * termRealSeconds(s, term);
   return { qi, insight: termInsight(term, focus, s.player.realm), heart: focus === 'heart' ? heartAfter(s.player.daoHeart, term.days) : s.player.daoHeart };
 }
 

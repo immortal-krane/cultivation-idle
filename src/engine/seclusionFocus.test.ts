@@ -3,7 +3,11 @@ import { SECLUSION_BY_ID, type SeclusionFocus } from '../data/seclusion';
 import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { createInitialState } from './state';
-import { inSeclusion, seclusionOutlook, tickSeclusion } from './systems/seclusion';
+import { inSeclusion, seclusionBlocker, seclusionOutlook, tickSeclusion, termMultiplier, termRealSeconds } from './systems/seclusion';
+import { lapSeconds, qiPerLap } from './systems/circulation';
+import { deathAge } from './systems/legacy';
+import { forecastForce } from './systems/soul';
+import { ABILITY_LEVEL } from '../data/daoAbilities';
 
 // Every seclusion focus must do what its page promises, one day at a time and over a whole term.
 
@@ -75,5 +79,57 @@ describe('sealing for the soul', () => {
     expect(g.beginSeclusion('short', 'soul')).toBe(false);
     g.state.player.realm = 5;
     expect(g.beginSeclusion('short', 'soul')).toBe(true);
+  });
+});
+
+describe('a retreat the Time Dao quickens', () => {
+  const quick = () => {
+    const g = game();
+    g.state.daos.time.level = ABILITY_LEVEL;
+    g.state.legacy.daoBuild.utility = ['time'];
+    g.invalidate();
+    return g;
+  };
+
+  it('the term ends when the forecast says, and the Qi forecast is for that shorter time', () => {
+    const fast = quick();
+    const term = SECLUSION_BY_ID.short;
+    const speed = 1.05;
+    expect(termRealSeconds(fast.state, term)).toBeCloseTo((term.days * DAY_REAL_SEC) / speed);
+    // The qi the engine earns is its rate over the real time the term takes, not over the full term.
+    const perSec = qiPerLap(fast) / lapSeconds(fast.state);
+    const sealed = termMultiplier(term, 'qi');
+    expect(seclusionOutlook(fast, term, 'qi').qi).toBeCloseTo(perSec * sealed * termRealSeconds(fast.state, term), -1);
+    expect(seclusionOutlook(fast, term, 'qi').qi).toBeLessThan(perSec * sealed * term.days * DAY_REAL_SEC);
+
+    expect(fast.beginSeclusion('short', 'qi')).toBe(true);
+    const start = fast.state.time.worldSec;
+    fast.state.time.worldSec = start + termRealSeconds(fast.state, term) - 60;
+    tickSeclusion(fast);
+    expect(inSeclusion(fast.state)).toBe(true);
+    fast.state.time.worldSec = start + termRealSeconds(fast.state, term) + 60;
+    tickSeclusion(fast);
+    expect(inSeclusion(fast.state)).toBe(false);
+  });
+
+  it('the lifespan gate counts the shorter time too', () => {
+    const plain = game();
+    const fast = quick();
+    const term = SECLUSION_BY_ID.short;
+    const years = term.days / 365;
+    // Remaining life just under the "most of what you have left" line for a full-length term.
+    const remaining = (years / 0.6) * 0.99;
+    for (const g of [plain, fast]) g.state.player.ageYears = deathAge(g.state, g.mods()) - remaining;
+    expect(seclusionBlocker(plain.state, plain, term.id, 'qi')).toContain('most of the life');
+    expect(seclusionBlocker(fast.state, fast, term.id, 'qi')).toBeNull();
+  });
+
+  it('the soul-force forecast is for the shorter time', () => {
+    const plain = game();
+    const fast = quick();
+    for (const g of [plain, fast]) g.state.soul.rank = 1;
+    const term = SECLUSION_BY_ID.short;
+    // Less time behind the door gathers less, never the same as the full-length term.
+    expect(forecastForce(fast.state, termRealSeconds(fast.state, term))).toBeLessThan(forecastForce(plain.state, termRealSeconds(plain.state, term)));
   });
 });
