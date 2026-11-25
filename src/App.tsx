@@ -54,7 +54,6 @@ import { QueueButton } from './ui/ActivityQueue';
 import { queuePaused } from './engine/systems/activityQueue';
 import { NextGoal } from './ui/NextGoal';
 import { focusNext, useFocusTarget } from './ui/focus';
-import { DailyFortune } from './ui/DailyFortune';
 import { MovedNotice } from './ui/MovedNotice';
 import { RaidWarning } from './ui/RaidWarning';
 import { SaveWarning } from './ui/SaveWarning';
@@ -93,6 +92,7 @@ import { isUnlocked } from './engine/systems/tutorial';
 import { OpeningSequence, PageIntro, RevealModal } from './ui/Guidance';
 import { activityLabel, attention } from './ui/attention';
 import { moveGroup, navGroupOrder } from './ui/navOrder';
+import { isRoadPage, rememberRoad, roadToOpen } from './ui/lastRoad';
 
 export type Page =
   | { id: 'overview' }
@@ -162,6 +162,10 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const [page, setPage] = useState<Page>({ id: 'cultivation' });
   const mainRef = usePageScroll(pageKey(page));
   useFocusTarget(page);
+  // The road you stand on, for the Cultivation entry to open next time (ui/lastRoad.ts).
+  useEffect(() => {
+    if (isRoadPage(page.id)) rememberRoad(page.id);
+  }, [page.id]);
   // A page's Guide button: the Guide, at that page's own section.
   const openGuide = useCallback((key: string) => setPage({ id: 'guide', open: key, asked: Date.now() }), []);
   // Go to a page from anywhere (ui/go.ts): a sect mission, a missing material, the codex.
@@ -229,7 +233,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         <Sidebar
           page={page}
           onPage={(p) => {
-            setPage(p);
+            // The Cultivation entry opens the road you used last; standing on a road, it stays put.
+            setPage(p.id === 'cultivation' ? (isRoadPage(page.id) ? page : { id: roadToOpen(game.state) }) : p);
             setNavOpen(false);
           }}
         />
@@ -238,7 +243,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
             the menu's own toggle and Escape already close it from the keyboard. */}
         <button type="button" className="nav-scrim" aria-label="Close menu" tabIndex={-1} onClick={() => setNavOpen(false)} />
 
-        <TopBar onMenu={() => setNavOpen((o) => !o)} onSearch={() => setSearching(true)} onGo={go} accountSlot={accountSlot} />
+        <TopBar menuOpen={navOpen} onMenu={() => setNavOpen((o) => !o)} onSearch={() => setSearching(true)} onGo={go} accountSlot={accountSlot} />
 
         {/* tabIndex 0, not -1: this region scrolls, so a keyboard user must be able to reach it and
             scroll it with the arrow keys. A page whose content is all locked has no other focusable
@@ -361,7 +366,8 @@ function useGlobalKeys(go: (key: string) => void, setSearching: (f: (open: boole
       const hit = PAGE_SHORTCUTS.find((p) => p.key === e.key || `Digit${p.key}` === e.code);
       if (!hit || !isUnlocked(unlockedRef.current, hit.page)) return;
       e.preventDefault();
-      go(hit.page);
+      // Alt+1 is the sidebar's Cultivation entry, and opens the road you used last as it does.
+      go(hit.page === 'cultivation' ? roadToOpen(unlockedRef.current) : hit.page);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -439,14 +445,19 @@ function sidebarGroups(game: ReturnType<typeof useGame>, page: Page): NavGroupDe
     {
       title: 'Cultivation',
       entries: [
-        { page: { id: 'cultivation' }, icon: <PageGlyph name="cultivation" />, label: 'Cultivation', active: action?.type === 'meditate' },
+        // Qi, Body and Soul under one entry: it opens the road you used last (ui/lastRoad.ts), and the
+        // switcher at the top of each road's page moves between them (ui/RoadSwitch.tsx).
+        {
+          page: { id: 'cultivation' },
+          icon: <PageGlyph name="cultivation" />,
+          label: 'Cultivation',
+          active: action?.type === 'meditate' || action?.type === 'temper' || action?.type === 'nurtureSoul',
+        },
         { page: { id: 'meridians' }, icon: <PageGlyph name="meridians" />, label: 'Meridians' },
         { page: { id: 'dao' }, icon: <PageGlyph name="dao" />, label: 'Dao', extra: highestDaoLevel(s), active: action?.type === 'contemplate' || action?.type === 'comprehendUnique' },
         { page: { id: 'galaxy' }, icon: <PageGlyph name="galaxy" />, label: 'The Three Thousand', active: action?.type === 'tendWorld' },
-        { page: { id: 'physique' }, icon: <PageGlyph name="physique" />, label: 'Physique', active: action?.type === 'temper' },
         { page: { id: 'gu' }, icon: <PageGlyph name="gu" />, label: 'Gu Cultivation', extra: dot(wants.gu) },
         { page: { id: 'seclusion' }, icon: <PageGlyph name="seclusion" />, label: 'Seclusion', extra: secludedDays, active: inSeclusion(s) },
-        { page: { id: 'soul' }, icon: <PageGlyph name="soul" />, label: 'Soul', extra: s.soul.rank || undefined, active: action?.type === 'nurtureSoul' },
         { page: { id: 'character' }, icon: <PageGlyph name="character" />, label: 'Character', extra: dot(wants.character) },
       ],
     },
@@ -517,6 +528,8 @@ function sidebarGroups(game: ReturnType<typeof useGame>, page: Page): NavGroupDe
 }
 
 const samePage = (a: Page, b: Page) => JSON.stringify(a) === JSON.stringify(b);
+/** Whether an entry is where you are: the Cultivation entry stands for all three roads. */
+const isHere = (entry: Page, page: Page) => samePage(entry, page) || (entry.id === 'cultivation' && isRoadPage(page.id));
 /** Whether an entry has something under way or waiting: what a folded group's heading shows. */
 const entryCalls = (e: NavEntry) => !!e.active || e.extra === DOT || !!e.dot;
 
@@ -550,7 +563,6 @@ function Sidebar({ page, onPage }: { page: Page; onPage: (p: Page) => void }) {
           <span className="brand-sub">Path of Cultivation</span>
           <span className="brand-rule" aria-hidden="true" />
         </div>
-        <CharacterPlate />
         <Goals />
 
         {/* Where you stand, above everything else once it opens (roadmap stage 37). */}
@@ -639,7 +651,7 @@ function NavGroup({
 }) {
   const settings = useSettings();
   const calls = g.entries.some(entryCalls);
-  const shownEntries = folded ? g.entries.filter((e) => samePage(e.page, page)) : g.entries;
+  const shownEntries = folded ? g.entries.filter((e) => isHere(e.page, page)) : g.entries;
   const toggle = () => updateSettings({ navFolded: folded ? settings.navFolded.filter((t) => t !== g.title) : [...settings.navFolded, g.title] });
   return (
     <>
@@ -678,68 +690,61 @@ function NavGroup({
         )}
       </div>
       {shownEntries.map((e) => (
-        <NavItem key={pageKey(e.page)} entry={e} here={samePage(e.page, page)} onPage={onPage} />
+        <NavItem key={pageKey(e.page)} entry={e} here={isHere(e.page, page)} onPage={onPage} />
       ))}
     </>
   );
 }
 
-/**
- * Who you are, at the head of the sidebar on a wide screen (the interface redesign, 2026-11-24): the
- * name and realm, vitality and qi, spirit stones and combat power. The top bar carried them too and
- * ran to two rows at 1440px wide; there it keeps where you are headed and what you are doing. A phone
- * keeps them in its top bar, as its sidebar is a drawer.
- */
-function CharacterPlate() {
-  const game = useGame();
-  const s = game.state;
-  const stats = playerStats(s, game.mods());
-  return (
-    <section className="character-plate" aria-label="You">
-      <div className="plate-name" title={s.player.name}>
-        {s.player.name}
-      </div>
-      <div className="plate-realm text-xs">{realmStageName(s.player.realm, s.player.stage)}</div>
-      <div className="plate-vitals" data-tour="vitals">
-        <Bar ariaLabel="Vitality" kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} tall />
-        <Bar ariaLabel="Qi" kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)} / ${fmtBar(stats.maxQi)}`} tall />
-      </div>
-      <div className="plate-wallet">
-        <span className="gold" title={`Spirit stones: ${Math.floor(s.spiritStones).toLocaleString()}`}>
-          💠 {fmt(s.spiritStones)}
-        </span>
-        <PowerTag power={duelPower(playerDuelStats(game)).power} mine={0} you />
-      </div>
-    </section>
-  );
-}
-
 // ── The top bar ─────────────────────────────────────────────────────────────────────────────────
 
-function TopBar({ onMenu, onSearch, onGo, accountSlot }: { onMenu: () => void; onSearch: () => void; onGo: (key: string, focus?: string) => void; accountSlot?: ReactNode }) {
+/**
+ * The top bar (DESIGN.md, "The top bar holds who you are"): who you are, your vitality and qi, your
+ * purse and power, what you are doing, and where you are headed. It sits outside both scrolling
+ * columns, so none of it scrolls away with the sidebar or the page. A desktop lays it out in two
+ * rows (one on a wide screen); a phone stacks it and folds it while scrolling (useCompactTopbar.ts).
+ */
+function TopBar({ menuOpen, onMenu, onSearch, onGo, accountSlot }: { menuOpen: boolean; onMenu: () => void; onSearch: () => void; onGo: (key: string, focus?: string) => void; accountSlot?: ReactNode }) {
   const game = useGame();
   const s = game.state;
   const stats = playerStats(s, game.mods());
+  // The goal folded to one line on a phone, the whole of it a press away.
+  const [goalOpen, setGoalOpen] = useState(false);
+  const realm = realmStageName(s.player.realm, s.player.stage);
   return (
     <header className="topbar">
-      <button className="menu-toggle" aria-label="Open menu" onClick={onMenu}>
+      <button className="menu-toggle" aria-label="Open menu" aria-expanded={menuOpen} onClick={onMenu}>
         ☰
       </button>
-      {/* Who you are, your vitality and qi, and your purse: here on a phone; on a wider screen in the
-          character plate at the head of the sidebar (CharacterPlate), so the bar fits one row. */}
-      <div className="who topbar-self">
-        <div className="name">{s.player.name}</div>
-        <div className="muted text-xs">{realmStageName(s.player.realm, s.player.stage)}</div>
+      {/* Your name opens the rest of you: the Character page. */}
+      <div className="who">
+        {isUnlocked(s, 'character') ? (
+          <button type="button" className="name name-link" title={`${s.player.name}: your character`} onClick={() => onGo('character')}>
+            {s.player.name}
+          </button>
+        ) : (
+          <div className="name" title={s.player.name}>
+            {s.player.name}
+          </div>
+        )}
+        <div className="who-realm text-xs" title={realm}>
+          {realm}
+        </div>
       </div>
-      <NextGoal onGo={onGo} />
+      <div className={`topbar-goal ${goalOpen ? 'open' : ''}`}>
+        <NextGoal onGo={onGo} />
+        <button type="button" className="small goal-more" aria-expanded={goalOpen} aria-label={goalOpen ? 'Show less of the goal' : 'Show the whole goal'} onClick={() => setGoalOpen(!goalOpen)}>
+          <span aria-hidden="true">{goalOpen ? '▴' : '▾'}</span>
+        </button>
+      </div>
       {/* data-tour marks the things the opening walk points at. See src/ui/Spotlight.tsx. */}
-      <div className="vitals topbar-self" data-tour="vitals">
+      <div className="vitals" data-tour="vitals">
         <Bar ariaLabel="Vitality" kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} tall />
         <Bar ariaLabel="Qi" kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)} / ${fmtBar(stats.maxQi)}`} tall />
       </div>
       <TimeWidget />
       {/* Held together, so a phone never wraps the stones onto one row and the power onto the next. */}
-      <div className="topbar-wallet topbar-self">
+      <div className="topbar-wallet">
         <div className="gold" title={`Spirit stones: ${Math.floor(s.spiritStones).toLocaleString()}`}>
           💠 {fmt(s.spiritStones)}
         </div>
@@ -777,15 +782,17 @@ function TopBar({ onMenu, onSearch, onGo, accountSlot }: { onMenu: () => void; o
 
 /** What sits above every page: the day's fortune, warnings, the way back to a plan, and the page's intro. */
 function PageNotices({ page, setPage }: { page: Page; setPage: (p: Page) => void }) {
+  // The Overview draws its own fortune, raid, absence line and intro, each where it belongs on it
+  // (OverviewPage.tsx), so what you are doing is the first thing there.
+  const own = page.id === 'overview';
   return (
     <>
-      {/* The day's fortune sticks, on the first visit of each day (ui/DailyFortune.tsx): on the two
-          pages a day begins on. The Cultivation page draws it under its seat, so the cultivator
-          stays the first thing on the page (the interface redesign, 2026-11-24). */}
-      {page.id === 'overview' && <DailyFortune />}
+      {/* The day's fortune sticks, on the first visit of each day (ui/DailyFortune.tsx), are drawn by
+          the two pages a day begins on: the Cultivation page under its seat, the Overview in what is
+          waiting for you (the interface redesign, 2026-11-24). */}
       {/* Only on ascendant-dao.pages.dev: the game's own address is ascendantdao.com now. */}
       {/* An absence with nothing in it to act on: one line, the full report a press away. */}
-      <AwayNote />
+      {!own && <AwayNote />}
       <MovedNotice />
       {/* The way back to a plan after going for what it was missing (roadmap stage 52). */}
       <ReturnBar />
@@ -794,9 +801,9 @@ function PageNotices({ page, setPage }: { page: Page; setPage: (p: Page) => void
       {/* The save could not be written to this device: said until it can (ui/SaveWarning.tsx). */}
       <SaveWarning onExport={() => setPage({ id: 'settings' })} />
       {/* Raiders on the road to your sect (Roadmap stage 3): go down to the gate and meet them. */}
-      <RaidWarning onMeet={() => setPage({ id: 'ownSect', meet: true })} />
+      {!own && <RaidWarning onMeet={() => setPage({ id: 'ownSect', meet: true })} />}
       {/* One paragraph, the first time you stand here, saying what this page is for. */}
-      <PageIntro pageKey={pageKey(page)} />
+      {!own && <PageIntro pageKey={pageKey(page)} />}
     </>
   );
 }
@@ -848,7 +855,7 @@ const PAGE_BODIES: Record<Page['id'], PageRender> = {
   techniques: () => <TechniquesPage />,
   bank: () => <BankPage />,
   character: () => <CharacterPage />,
-  overview: () => <OverviewPage />,
+  overview: (_, setPage) => <OverviewPage onMeetRaid={() => setPage({ id: 'ownSect', meet: true })} />,
   guide: (p) => (p.id === 'guide' ? <GuidePage open={p.open} asked={p.asked} /> : null),
   legal: () => <LegalPage />,
   settings: () => <SettingsPage />,

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ITEMS } from '../data/items';
+import { itemName } from '../data/itemNames';
 import { itemSources, itemUses } from '../engine/systems/codex';
 import { goalHave } from '../engine/systems/presets';
 import { fmt } from './format';
@@ -34,7 +35,7 @@ export function ItemName({ id, children, focusable = true }: { id: string; child
   if (!def) return <>{children ?? id}</>;
   return (
     <HoverCard focusable={focusable} card={() => <ItemCardBody id={id} />}>
-      {children ?? def.name}
+      {children ?? itemName(id)}
     </HoverCard>
   );
 }
@@ -50,7 +51,7 @@ function ItemCardBody({ id }: { id: string }) {
   return (
     <>
       <span className="hc-title">
-        {def.icon} {def.name}
+        {def.icon} {itemName(id)}
       </span>
       <span className="muted text-xs">
         You hold {fmt(goalHave(s, base))}

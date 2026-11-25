@@ -54,8 +54,13 @@ function Cylinder({ drawn, shaking }: { drawn: boolean; shaking: boolean }) {
   );
 }
 
-export function DailyFortune() {
+/**
+ * `inline` draws it as part of a panel it sits in (the Overview's "Waiting for you") rather than a
+ * card of its own: the same invitation, presses and reading, without a second border.
+ */
+export function DailyFortune({ inline = false }: { inline?: boolean }) {
   const game = useGame();
+  const box = inline ? 'daily-fortune inline' : 'panel daily-fortune';
   const s = game.state;
   const settings = useSettings();
   const [stage, setStage] = useState<'invite' | 'shaking' | 'read'>('invite');
@@ -77,7 +82,7 @@ export function DailyFortune() {
 
   if (stage !== 'read') {
     return (
-      <section className="panel daily-fortune invite" aria-label="Today’s fortune">
+      <section className={`${box} invite`} aria-label="Today’s fortune">
         <Cylinder drawn={false} shaking={stage === 'shaking'} />
         <div className="col stack-1 daily-invite-text">
           <strong>A new day. The fortune sticks are waiting.</strong>
@@ -99,7 +104,7 @@ export function DailyFortune() {
   }
 
   return (
-    <section className="panel daily-fortune read" aria-label="Today’s fortune">
+    <section className={`${box} read`} aria-label="Today’s fortune">
       <div className="daily-reading">
         <Cylinder drawn shaking={false} />
         <div className="col stack-1" style={{ minWidth: 0 }}>

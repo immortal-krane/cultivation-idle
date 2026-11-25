@@ -29,7 +29,7 @@ import { useGo } from '../go';
 import { usePageTab } from '../usePageTab';
 import { Bar, ConfirmButton, GradeTag, PageHeader } from '../components';
 import { describeModifier } from '../format';
-import { fmtInt, pct } from '../format';
+import { fmtInt, pctDown } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { CONTRIBUTORS } from '../../data/contributors';
@@ -63,7 +63,7 @@ export function CodexPage() {
   return (
     <div>
       <PageHeader icon={<PageGlyph name="codex" size={32} />} title="Cultivation Codex" subtitle="Everything you have found, slain, learned and raised, across every life.">
-        <span className="gold">{pct(completion.overall, 1)} complete</span>
+        <span className="gold">{pctDown(completion.overall, 1)} complete</span>
       </PageHeader>
 
       <div className="tabs mb-4">

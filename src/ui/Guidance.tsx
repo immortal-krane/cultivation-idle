@@ -78,7 +78,7 @@ export function RevealModal({ onGo }: { onGo: (key: string) => void }) {
       </ul>
       {rest > 0 && (
         <p className="faint text-sm">
-          And {rest} more, all of them in the sidebar now. Each one says what it is the first time you stand on it.
+          And {rest} more, all of them in the sidebar now or as tabs under Cultivation. Each one says what it is the first time you stand on it.
         </p>
       )}
       <button
@@ -103,7 +103,10 @@ export function RevealModal({ onGo }: { onGo: (key: string) => void }) {
 export function PageIntro({ pageKey }: { pageKey: string }) {
   const game = useGame();
   const u: Unlock | undefined = UNLOCK_BY_KEY[pageKey];
-  if (!u || introSeen(game.state, pageKey)) return null;
+  // Cultivation says its one instruction beside the button it names ("Press Enter meditation…",
+  // CultivationPage), so a card above it saying the same thing, with a Got it to press, is one
+  // step too many for a player's first minute.
+  if (!u || pageKey === 'cultivation' || introSeen(game.state, pageKey)) return null;
   return (
     <aside className="intro-card" aria-label={`About ${u.name}`}>
       <p>{u.blurb}</p>
@@ -164,21 +167,20 @@ export function DetailChoice({ onChosen }: { onChosen: () => void }) {
  * It points at things rather than describing them. Each step highlights one control, dims the
  * rest, and — where there is something to press — waits for the player to press the real thing.
  *
- * It is six steps. Every other page introduces itself at the moment it arrives, which is the only
+ * It is six steps, the first of them the Enter meditation button itself. Every other page introduces itself at the moment it arrives, which is the only
  * moment the explanation is any use, so this only has to cover what is on screen at minute zero.
  * Targets are lists because the layout is not the same on a phone: the sidebar is a drawer there,
  * so the menu button stands in for it.
  */
 const TOUR: SpotlightStep[] = [
   {
-    title: 'This is a game about sitting still',
-    body: 'You cultivate qi, and it accumulates whether this tab is open or not. Everything else in this world is bought with it.',
-    advance: 'button',
-  },
-  {
+    // The first thing a new cultivator sees is the button itself, not a card to dismiss before it
+    // (2026-11-25): the "sitting still" card and "Start here" were two steps, one only a Next.
     target: ['[data-tour="meditate"]'],
-    title: 'Start here',
-    body: 'Meditating is the thing you will spend the most time doing, and you do not have to watch it happen. Press this.',
+    // Below the fold on a short laptop window: brought into view, or the card and its Skip land off screen.
+    scroll: true,
+    title: 'This is a game about sitting still',
+    body: 'Qi gathers whether this tab is open or not, and everything else in this world is bought with it. Press Enter meditation to begin; you do not have to watch it happen.',
     advance: 'click',
   },
   {

@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { lazy, useState } from 'react';
 import { nextRoomUpgrade } from '../../engine/systems/abode';
 import { haveForCost } from '../../engine/systems/inventory';
@@ -140,7 +141,7 @@ function RoomCard({ room }: { room: RoomDef }) {
         </>
       )}
       {room.id === 'guardianArray' && (
-        <span className="faint text-xs">With your guard, the door holds about {pct(holdChance(s), 0)} of raids.</span>
+        <span className="faint text-xs">With your guard, the door holds about {chancePct(holdChance(s))} of raids.</span>
       )}
       {room.unlocks && (
         <div className="text-xs">

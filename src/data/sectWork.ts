@@ -57,7 +57,11 @@ export const expeditionScore = (strengths: number[]) => Math.min(1, strengths.re
  * A member's share when the party returns, by their own realm: a quarter of a hall gift's price for
  * every hour just for going, rising to the whole price for a full and able party.
  */
-export const expeditionReward = (realm: number, hours: number, score: number) => Math.round(hallGiftCost(realm) * hours * (0.25 + 0.75 * Math.max(0, Math.min(1, score))));
+export const expeditionShare = (score: number) => 0.25 + 0.75 * Math.max(0, Math.min(1, score));
+export const expeditionReward = (realm: number, hours: number, score: number) => Math.round(hallGiftCost(realm) * hours * expeditionShare(score));
+
+/** The same words in the hall, the receipt and Online History: the score is not the share of the reward. */
+export const expeditionScoreText = (score: number) => `party strength ${Math.round(Math.max(0, Math.min(1, score)) * 100)}% · pays ${Math.round(expeditionShare(score) * 100)}% of the full reward`;
 
 export type OrderKind = 'pill' | 'talisman' | 'formation' | 'food' | 'weapon';
 

@@ -7,6 +7,7 @@ import {
   EXPEDITION_ROLES,
   expeditionReward,
   expeditionScore,
+  expeditionScoreText,
   ORDER_BY_KIND,
   ORDER_PIECES_A_DAY,
   orderReward,
@@ -135,7 +136,7 @@ function Expedition({ work, busy, act }: { work: HallWork; busy: boolean; act: A
     <div className="col" style={{ gap: 6 }}>
       <strong className="text-sm">Expedition: {def.name}</strong>
       <span className="text-xs">
-        {out ? `On the road. Back in ${duration(backIn)}.` : `Gathering. ${def.says}`} The party brings {pctOf(score)} of what a full, able one would.
+        {out ? `On the road. Back in ${duration(backIn)}.` : `Gathering. ${def.says}`} Your share: 💠 {fmt(expeditionReward(s.player.realm, def.hours, score))} ({expeditionScoreText(score)}).
       </span>
       <ul className="col" style={{ gap: 2, margin: 0, padding: 0, listStyle: 'none' }}>
         {EXPEDITION_ROLES.map((r) => {

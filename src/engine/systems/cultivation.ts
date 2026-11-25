@@ -288,6 +288,10 @@ export function pillsTaken(state: GameState, pillIds: string[]): string[] {
 
 export interface BreakthroughPreview {
   chance: number;
+  /** The sum of every part before the floor and the realm's cap are applied. */
+  raw: number;
+  /** The highest chance this realm allows (95%, or 100% where the base is already certain). */
+  cap: number;
   /** What earlier failed tries add to `chance`. They steady the attempt, not what it builds. */
   steadied: number;
   parts: { label: string; value: number }[];
@@ -391,7 +395,7 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   const cap = target.breakthroughChance >= 1 ? 1 : 0.95;
   const chance = Math.max(0.01, Math.min(cap, raw));
   // Measured against the chance without them, so a try held at the ceiling is not over-counted.
-  return { chance, steadied: chance - Math.max(0.01, Math.min(cap, raw - steadied)), parts, requirements };
+  return { chance, raw, cap, steadied: chance - Math.max(0.01, Math.min(cap, raw - steadied)), parts, requirements };
 }
 
 export function foundationGradeFor(chanceValue: number, luck: number, purity: number, flaws: number): string {

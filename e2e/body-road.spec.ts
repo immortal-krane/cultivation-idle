@@ -31,7 +31,9 @@ async function enter(page: Page) {
   }
   const menu = page.getByRole('button', { name: 'Open menu' });
   if (await menu.isVisible()) await menu.click();
-  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Physique', exact: false }).first().click();
+  // Physique is the Body road now: the Cultivation entry, then the Body tab of the road switcher.
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Cultivation', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Cultivation roads' }).getByRole('button', { name: /^Body/ }).click();
   await page.getByRole('tab', { name: 'Body Road' }).click();
 }
 
@@ -93,7 +95,9 @@ test('the Bloodlines tab and the inheritances read and pass axe', async ({ page 
   }
   const menu = page.getByRole('button', { name: 'Open menu' });
   if (await menu.isVisible()) await menu.click();
-  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Physique', exact: false }).first().click();
+  // Physique is the Body road now: the Cultivation entry, then the Body tab of the road switcher.
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Cultivation', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Cultivation roads' }).getByRole('button', { name: /^Body/ }).click();
   await page.getByRole('tab', { name: 'Body Road' }).click();
   await expect(page.getByRole('heading', { name: 'Inheritances' })).toBeVisible();
   await expect(page.getByText('1 of 2 practised')).toBeVisible();

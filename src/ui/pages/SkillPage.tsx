@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
+import { itemName } from '../../data/itemNames';
 import { WearForThis } from '../WearForThis';
 import { goalHave } from '../../engine/systems/presets';
 import { haveForCost } from '../../engine/systems/inventory';
@@ -8,17 +9,19 @@ import { actionsForSkill, SKILL_ACTIONS, SKILLS, CAPPED_XP_RATE, nextSkillTitle,
 import { recipeKnown, recipeOpen } from '../recipeFound';
 import type { GameState } from '../../engine/state';
 import type { SkillActionDef, SkillId } from '../../data/types';
-import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATime, nextLevelEta, skillCap, skillLevel } from '../../engine/systems/skills';
+import { bonusChance, canPerform, preserveChances, rareOutputChance, comprehension, effectiveInterval, madeTwoAtATime, nextLevelEta, skillCap, skillLevel } from '../../engine/systems/skills';
 import { ActivityQueue } from '../ActivityQueue';
+import { jobEstimate, jobName, jobProgress, queuePaused, queueWaiting } from '../../engine/systems/activityQueue';
 import { CraftQueueControl } from '../CardQueue';
 import { BatchPlan } from '../BatchPlan';
 import { planBatch, runsToHold } from '../../engine/systems/batchPlan';
 import { takeRestore } from '../returnTrip';
 import { levelProgress, MAX_COMPREHENSION, MAX_LEVEL, xpForLevel } from '../../engine/xp';
 import { Bar, ItemQty, PageHeader } from '../components';
-import { duration, fmt, fmtInt, pct } from '../format';
+import { duration, fmt, fmtInt, pct, rarePct } from '../format';
 import { useGame } from '../useGame';
 import { SkillGlyph } from '../art/Art';
+import './profession.css';
 import { skillArt } from '../art/gameArt';
 import { isQualitySkill, professionLevelBonus } from '../../engine/systems/crafting';
 import { sourcePageOf } from '../../engine/systems/skills';
@@ -27,9 +30,9 @@ import { useGo } from '../go';
 import { ItemName } from '../ItemTip';
 import { CRAFT_JOB_MAX, MASTERED_COMPREHENSION } from '../../data/crafting';
 import { recipeKind, recipeKinds, recipeMatches } from '../recipeFind';
-import { CraftingSetup, FarmPanel, FormationSlots, QualityPreview } from './ArtisanPanels';
+import { CraftingSetup, FarmPanel, FormationSlots, GatherSetup, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
-import { EnchantingPanel, GatherToolPanel } from '../EnchantingPanel';
+import { EnchantingPanel } from '../EnchantingPanel';
 import { GearForge } from '../GearForge';
 import { GATHER_TOOLS } from '../../data/gatheringTools';
 import { FavStar } from '../FavStar';
@@ -46,6 +49,28 @@ export function SkillPage({ skill }: { skill: SkillId }) {
   // The next realm that lifts the ceiling, and what to: past 99 in the immortal realms (data/skills.ts, professionCap).
   const nextRealm = REALMS.find((r) => professionCap(r.index) > cap);
   const eta = nextLevelEta(game, skill);
+  const next = nextSkillTitle(skill, level);
+
+  // Just now (DESIGN.md 4a): a craft of this page that stopped because it could not go on, or one
+  // the player pressed and was refused. Said with its cause and the press that settles it, until
+  // something here starts again. Noticed as it happens, so it lives with the page, not in the save.
+  const runningId = s.action?.type === 'skill' && SKILL_ACTIONS[s.action.actionId]?.skill === skill ? s.action.actionId : null;
+  const [seen, setSeen] = useState(runningId);
+  const [halt, setHalt] = useState<string | null>(null);
+  if (runningId !== seen) {
+    setSeen(runningId);
+    const stopped = !runningId && seen && SKILL_ACTIONS[seen] && !canPerform(s, SKILL_ACTIONS[seen]).ok;
+    setHalt(stopped ? seen : null);
+  }
+  const shownHalt = halt && SKILL_ACTIONS[halt]?.skill === skill ? halt : null;
+
+  // A page whose own panel is the work (fields, beasts, puppets, the stars, sockets) keeps it first.
+  const ownPanel =
+    (skill === 'farming' && <FarmPanel />) ||
+    (skill === 'beastTaming' && <BeastPanel />) ||
+    (skill === 'puppetry' && <PuppetPanel />) ||
+    (skill === 'divination' && <DivinationPanel />) ||
+    (skill === 'enchanting' && <EnchantingPanel />);
 
   return (
     <div>
@@ -58,53 +83,168 @@ export function SkillPage({ skill }: { skill: SkillId }) {
         subtitle={def.description}
       />
 
-      <section className="panel col mb-4">
-        <div className="spread">
+      {/* Where you stand, in one line and a bar; what the level is worth is folded at the foot. */}
+      <section className="panel col mb-3 skill-standing" aria-label="Your level">
+        <div className="spread wrap">
           <strong>
             Level {level} <span className="faint">/ {cap}</span>
-            {/* The title the level carries, and the next one up. */}
+            {/* The title the level carries. */}
             <span className="gold skill-title"> · {skillTitle(skill, level)}</span>
           </strong>
-          <span className="muted detail-2">
-            {capped ? `${fmtInt(xp)} xp (banked)` : `${fmtInt(xp)} / ${fmtInt(xpForLevel(level + 1))} xp`}
+          <span className="muted text-sm">
+            {/* Counted from the start of this level, as the bar is: a total against the next level's total
+                read 900,000 / 992,895 beside a nearly empty bar. */}
+            {capped ? `${fmtInt(xp)} xp (banked)` : `${fmtInt(xp - xpForLevel(level))} / ${fmtInt(xpForLevel(level + 1) - xpForLevel(level))} xp to level ${level + 1}`}
           </span>
         </div>
         <Bar value={capped ? 1 : levelProgress(xp, cap)} max={1} kind="gold" />
-        {eta !== null && <div className="muted text-xs">Level {level + 1} in about {duration(eta)} at this pace</div>}
-        {nextSkillTitle(skill, level) && (
-          <div className="faint text-xs">
-            {nextSkillTitle(skill, level)!.title} at level {nextSkillTitle(skill, level)!.level}
-          </div>
-        )}
-        <LevelBonus skill={skill} />
         {capped && nextRealm && (
           <div className="warning-text text-sm">
-            Your realm limits your comprehension. Reach {realmTitle(nextRealm.index)} to raise the cap to {professionCap(nextRealm.index)}. Until
-            then this skill banks only {Math.round(CAPPED_XP_RATE * 100)}% of what it earns.
+            Your realm caps this skill. Reach {realmTitle(nextRealm.index)} to raise it to {professionCap(nextRealm.index)}.
           </div>
         )}
       </section>
 
-      <NowWorking skill={skill} />
-      {def.kind !== 'passive' && <WearForThis what={def.name} />}
-      {def.kind !== 'passive' && <WorkQueue skill={skill} />}
+      <RefuseContext.Provider value={setHalt}>
+        <ProfessionNow skill={skill} halt={shownHalt} />
 
-      {skill === 'farming' && <FarmPanel />}
-      {isQualitySkill(skill) && <CraftingSetup skill={skill} />}
-      {GATHER_TOOLS[skill] && <GatherToolPanel skill={skill} />}
+        {ownPanel}
+        {isQualitySkill(skill) && <CraftingSetup skill={skill} />}
+        {GATHER_TOOLS[skill] && <GatherSetup skill={skill} kind={GATHER_TOOLS[skill]!} />}
+
+        {/* Every profession in the same level sections, so each page reads the same way (the owner
+            asked for Woodcutting to look like Herb Gathering). Short lists were once shown whole; since
+            every profession runs to 99 and past it none is short. */}
+        <RecipeList key={skill} skill={skill} level={level} />
+      </RefuseContext.Provider>
+
+      {def.kind !== 'passive' && <WorkQueue skill={skill} />}
+      {def.kind !== 'passive' && <WearForThis what={def.name} />}
       {skill === 'formations' && <FormationSlots />}
-      {skill === 'beastTaming' && <BeastPanel />}
-      {skill === 'puppetry' && <PuppetPanel />}
-      {skill === 'divination' && <DivinationPanel />}
-      {skill === 'enchanting' && <EnchantingPanel />}
       {skill === 'forging' && <GearForge />}
 
-      {/* Every profession in the same level sections, so each page reads the same way (the owner
-          asked for Woodcutting to look like Herb Gathering). Short lists were once shown whole; since
-          every profession runs to 99 and past it none is short. */}
-      <RecipeList key={skill} skill={skill} level={level} />
+      <details className="panel venue mb-3 skill-about">
+        <summary>
+          <span className="venue-title">Your level here</span>
+          <span className="muted text-xs">{eta !== null ? `Level ${level + 1} in about ${duration(eta)}` : skillTitle(skill, level)}</span>
+        </summary>
+        <div className="col stack-1">
+          {eta !== null && <div className="muted text-sm">Level {level + 1} in about {duration(eta)} at this pace.</div>}
+          {next && (
+            <div className="faint text-sm">
+              {next.title} at level {next.level}.
+            </div>
+          )}
+          <LevelBonus skill={skill} />
+          {capped && nextRealm && (
+            <div className="muted text-sm">
+              Your realm limits your comprehension. Until you reach {realmTitle(nextRealm.index)} this skill banks only {Math.round(CAPPED_XP_RATE * 100)}% of what it
+              earns.
+            </div>
+          )}
+        </div>
+      </details>
     </div>
   );
+}
+
+/** Tells the page a recipe pressed here was refused, so Now can say why (ActionCard). */
+const RefuseContext = createContext<(actionId: string) => void>(() => {});
+
+/**
+ * Now (DESIGN.md 4a): the craft under way on this page, or the job of this profession that the
+ * queue holds and cannot go on with, or the craft that just stopped, each with its progress, its
+ * cause and the press that settles it. Nothing at all when the profession is idle, so the recipes
+ * sit under the header.
+ */
+function ProfessionNow({ skill, halt }: { skill: SkillId; halt: string | null }) {
+  const game = useGame();
+  const go = useGo();
+  const s = game.state;
+  if (s.action?.type === 'skill' && SKILL_ACTIONS[s.action.actionId]?.skill === skill) return <NowWorking skill={skill} />;
+
+  // The getter of a missing ingredient: a way to where it is found or made, when that is not here.
+  const getter = (itemId: string | undefined) => {
+    if (!itemId) return null;
+    const from = sourcePageOf(itemId);
+    const name = itemName(itemId);
+    if (!from || !isUnlocked(s, from.page)) return null;
+    if (from.page === `skill:${skill}`) return <span className="faint text-xs">Made on this page, below.</span>;
+    return (
+      <button className="small" onClick={() => go(from.page)}>
+        Get {name}: {from.name}
+      </button>
+    );
+  };
+
+  const jobs = s.activityQueue.map((job, index) => ({ job, index })).filter((x) => x.job.kind === 'craft' && SKILL_ACTIONS[x.job.actionId]?.skill === skill);
+  if (jobs.length > 0) {
+    const { job, index } = jobs.find((x) => x.job.waiting) ?? jobs[0];
+    const def = job.kind === 'craft' ? SKILL_ACTIONS[job.actionId] : undefined;
+    const paused = queuePaused(s);
+    const waiting = queueWaiting(s);
+    const missing = jobEstimate(game, job).missing[0];
+    const turn = !paused && !waiting ? (index === 0 ? 'next' : `after ${index} ${index === 1 ? 'job' : 'jobs'}`) : null;
+    return (
+      <section className="panel col stack-1 mb-3 prof-now" aria-label="Now">
+        <div className="prof-now-line">
+          <span>
+            <strong>
+              {def?.icon} {jobName(job)}
+            </strong>{' '}
+            <span className="muted text-sm">· {jobProgress(job)}</span>
+          </span>
+          {paused ? (
+            <button className="primary small" onClick={() => game.runQueue()}>
+              Resume the queue
+            </button>
+          ) : waiting ? (
+            <button className="small" onClick={() => game.runQueue()}>
+              Try now
+            </button>
+          ) : null}
+        </div>
+        {paused && <span className="warning-text text-sm">The queue is paused.{job.waiting ? ` ${job.waiting}.` : ''}</span>}
+        {!paused && job.waiting && <span className="warning-text text-sm">Waiting: {job.waiting}.</span>}
+        {turn && <span className="faint text-sm">In the queue, {turn}.</span>}
+        {missing && (
+          <div className="prof-now-line text-sm">
+            <span className="muted">
+              Short of {missing.qty.toLocaleString()} {itemName(missing.itemId)}.
+            </span>
+            {getter(missing.itemId)}
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  if (halt) {
+    const def = SKILL_ACTIONS[halt];
+    const check = canPerform(s, def);
+    const short = def.inputs.find((i) => haveForCost(s, i.itemId) < i.qty);
+    return (
+      <section className="panel col stack-1 mb-3 prof-now" aria-label="Just now" role="status">
+        <div className="prof-now-line">
+          <span>
+            <strong>
+              {def.icon} {def.name}
+            </strong>{' '}
+            <span className="muted text-sm">· {check.ok ? 'ready to make again' : 'cannot be made now'}</span>
+          </span>
+          {check.ok ? (
+            <button className="primary small" onClick={() => game.startSkill(def.id)}>
+              Make it
+            </button>
+          ) : (
+            getter(short?.itemId)
+          )}
+        </div>
+        {!check.ok && <span className="warning-text text-sm">{(check.reason ?? 'It cannot be made now').replace(/\.$/, '')}.</span>}
+      </section>
+    );
+  }
+  return null;
 }
 
 /** The kind of recipe last chosen on each profession's page, kept in this browser. */
@@ -170,29 +310,35 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
     : [];
   if (all.length === 0) return null;
 
+  // Gathering has no ingredients: its list is of places and plants, not recipes (2026-11-25).
+  const crafted = all.some((a) => a.inputs.length > 0);
+  const findLabel = crafted ? 'Find a recipe' : 'Find';
+
   return (
     <div>
-      <section className="panel col stack-2 mb-3 recipe-find" aria-label="Find a recipe">
+      <section className="panel col stack-2 mb-3 recipe-find" aria-label={findLabel}>
         <div className="row wrap">
           {/* A placeholder is not a label (DESIGN.md 5a): it is gone the moment the player types. */}
-          <label className="row stack-1 text-sm">
-            Find a recipe
+          <label className="row stack-1 text-sm recipe-find-field">
+            <span className="nowrap">{findLabel}</span>
             <input
               type="search"
-              aria-label="Find a recipe"
-              placeholder="by name, or what it makes or takes"
+              aria-label={findLabel}
+              placeholder={crafted ? 'by name, or what it makes or takes' : 'by name, or what it gives'}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
           <label className="row stack-1 text-sm">
             <input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} />
-            Only what I can make now
+            {crafted ? 'Only what I can make now' : 'Only what I can do now'}
           </label>
-          <label className="row stack-1 text-sm">
-            <input type="checkbox" checked={oneShort} onChange={(e) => setOneShort(e.target.checked)} />
-            One ingredient short
-          </label>
+          {crafted && (
+            <label className="row stack-1 text-sm">
+              <input type="checkbox" checked={oneShort} onChange={(e) => setOneShort(e.target.checked)} />
+              One ingredient short
+            </label>
+          )}
           {wanted.size > 0 && (
             <label className="row stack-1 text-sm">
               <input type="checkbox" checked={forGoal} onChange={(e) => setForGoal(e.target.checked)} />
@@ -463,6 +609,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
   const go = useGo();
   // Shown once you have tried a recipe you are short for, not on every card you are short for.
   const [tried, setTried] = useState(false);
+  const refuse = useContext(RefuseContext);
   const s = game.state;
   const canMake = a.inputs.length ? Math.min(...a.inputs.map((i) => Math.floor(haveForCost(s, i.itemId) / i.qty))) : 0;
   const def = SKILLS[skill];
@@ -473,6 +620,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
   const comp = comprehension(s, a);
   const compXp = s.skills[skill].comprehension[a.id] ?? 0;
   const interval = effectiveInterval(game, a);
+  const preserve = preserveChances(game, a);
   const progress = active && s.action?.type === 'skill' ? s.action.progressSec / interval : 0;
 
   if (locked) {
@@ -504,7 +652,10 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       aria-pressed={active}
       onClick={() => {
         if (active) return game.stopAction();
-        if (!check.ok) setTried(true);
+        if (!check.ok) {
+          setTried(true);
+          refuse(a.id);
+        }
         game.startSkill(a.id);
       }}
     >
@@ -518,8 +669,9 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       <div className="spread faint text-xs detail-2">
         <span>{interval.toFixed(2)}s</span>
         <span>{fmt(a.xp)} xp</span>
-        <span className="detail-3" title={def.kind === 'gathering' ? 'Chance to double output' : 'Chance to preserve ingredients'}>
+        <span className="detail-3" title={def.kind === 'gathering' ? 'Chance to double output' : 'Chance to preserve ingredients. Queued crafts add Clockwork, a separate 5%.'}>
           {def.kind === 'gathering' ? '×2' : 'Preserve'} {pct(bonusChance(game, a), 1)}
+          {preserve.clockwork > 0 && ' · queued ' + pct(preserve.queued, 1)}
         </span>
       </div>
       {a.inputs.length > 0 && (
@@ -535,7 +687,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
         {a.outputs.map((o) => (
           <span key={o.itemId} className="item-qty">
             ➜ {ITEMS[o.itemId].icon} {o.qty}× <ItemName id={o.itemId} focusable={false} />
-            {o.chance !== undefined && <span className="muted detail-2"> ({pct(o.chance, 0)})</span>}
+            {o.chance !== undefined && <span className="muted detail-2"> ({rarePct(rareOutputChance(game, a, o))})</span>}
             {/* How many you already hold, every grade of it, so the ring is not a trip away (☯ Fĕ̈r ☯). */}
             {goalHave(s, o.itemId) > 0 && <span className="faint text-xs"> (hold {goalHave(s, o.itemId).toLocaleString()})</span>}
           </span>
@@ -585,7 +737,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       {starred}
       {queueIt}
       <button className="small" onClick={() => go(from.page)}>
-        Get {ITEMS[missing.itemId]?.name ?? missing.itemId}: {from.name}
+        Get {itemName(missing.itemId)}: {from.name}
       </button>
     </div>
   );

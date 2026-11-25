@@ -1,5 +1,76 @@
 [
   {
+    "date": "2026-11-25",
+    "title": "A new look and a bug week",
+    "intro": "You asked for a week of only bugs, and for the game to show how its numbers are worked out. This release does both, and gives the main pages a calmer, clearer look.",
+    "sections": [
+      {
+        "heading": "A new look",
+        "items": [
+          "Cultivation, Physique and Soul show your road: the realm, the stages up to the next gate, and what is happening now, what just happened and what comes next.",
+          "The Overview starts with what to do next.",
+          "The Storage Ring remembers how you left it, marks each item's kind and grade, and points out gear better than what you wear.",
+          "The Chronicle can be shown as a single line (Settings, Appearance).",
+          "Your name and realm sit in the sidebar, so the top bar takes one row."
+        ]
+      },
+      {
+        "heading": "Coming back",
+        "items": [
+          "Coming back opens with one headline (finished, ran short, waiting or paused) and one button to act on it.",
+          "A quiet absence is a single line, not a window.",
+          "If an alchemy batch ran short, its plan opens with what is missing and what you hold."
+        ]
+      },
+      {
+        "heading": "Your first minutes",
+        "items": [
+          "New pages wait until you have guided qi for the first time, so the opening is calmer."
+        ]
+      },
+      {
+        "heading": "How the numbers add up",
+        "items": [
+          "Cultivation speed and combat stats fold open to show each part, in the order the game works them out.",
+          "The Guide explains how cultivation speed and combat power are calculated.",
+          "Bonuses say whether they last this life or carry on to the next.",
+          "Gear can be compared with what you wear at the market, merchants and the auction."
+        ]
+      },
+      {
+        "heading": "Friends and online",
+        "items": [
+          "Friends earn ranks together, and each player has a profile card and a status line.",
+          "Sign-in has a quick human check after a wave of fake accounts."
+        ]
+      },
+      {
+        "heading": "New",
+        "items": [
+          "Rivals, travellers and companions remember what you did and say so.",
+          "Miasma Cloud now lingers in a fight.",
+          "A rare find, the Hourglass of Borrowed Years, trades years of life for faster cultivation.",
+          "Later arts never hit softer than an earlier art of their kind."
+        ]
+      },
+      {
+        "heading": "Bug week",
+        "items": [
+          "Cloud saves and backups hold up when the connection fails, and a deleted or switched cultivator can't be written over.",
+          "Queue plans tell the truth: big plans split, no fight starts too wounded, and the healing reserve holds mid-fight.",
+          "Reminders arrive when they should and are cleared when you come back.",
+          "Ctrl+K, Escape and Tab reach what they should, and search follows your realm.",
+          "Gear sets switch Daos properly, and a set with a Dao slot you don't hold yet still shows as worn.",
+          "Yang's free fifth cast fires, and the loadout, seclusion and treasure-feeding forecasts match the game.",
+          "Teleporting keeps your activity, friends take any grade of the dish they love, and a spare natal treasure can be forged.",
+          "On phones: taps no longer leave things lit, bar numbers are readable, small text is bigger, and the page no longer bounces at the bottom as the top bar folds.",
+          "Smaller fixes: merchant prices, a merchant's stall no longer reshuffles mid-visit, toasts with reduced motion, and the rebirth ledger lists everything you keep."
+        ]
+      }
+    ],
+    "next": "more body cultivation, and more for rebirth and legacy."
+  },
+  {
     "date": "2026-11-23",
     "title": "Bodies and Daos with depth",
     "intro": "What you voted for most: a birth that is interesting, not only good or bad, and Daos you come to understand piece by piece.",
@@ -1002,71 +1073,5 @@
       }
     ],
     "next": "combat that shows what happened."
-  },
-  {
-    "date": "2026-11-15",
-    "title": "New paths",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Four new paths for a new life",
-        "items": [
-          "Choose them when you make a cultivator or at rebirth: the bow, the puppeteer, the painter and the calligrapher.",
-          "Each has its own weapon, about a hundred arts, three first arts it learns as it levels, gear in every tier, two rivals and an encounter of its own.",
-          "Their arts spend what the path makes, as they spend qi. Basic attacks are free. Run out and those arts wait."
-        ]
-      },
-      {
-        "heading": "The bow (Gong Cultivation)",
-        "items": [
-          "Arts loose arrows you make at Artifact Forging, twenty to a craft. Arrows made near your own realm hit harder."
-        ]
-      },
-      {
-        "heading": "The puppeteer (Kuilei Cultivation)",
-        "items": [
-          "Starts with a Bronze Guardian Puppet at its side, and fields a second, third and fourth combat puppet as the path climbs.",
-          "Arts spend spare parts made at Puppetry."
-        ]
-      },
-      {
-        "heading": "The painter (Hua Cultivation)",
-        "items": [
-          "Every art paints a creature, a tiger, a crane, a storm, that steps off the page and fights beside you for a few seconds.",
-          "Arts spend painting sheets made at Talisman Crafting."
-        ]
-      },
-      {
-        "heading": "The calligrapher (Shu Cultivation)",
-        "items": [
-          "Every art writes a word on the foe, like Break, Bind or Seal, that wears at its guard and its blows. The great arts read every word out at once for a much bigger hit.",
-          "Arts spend inksticks made at Talisman Crafting."
-        ]
-      },
-      {
-        "heading": "Getting started",
-        "items": [
-          "Each new path can use its craft and Spirit Woodcutting from the first day, and every market sells the first grade of arrows, parts, sheets and inksticks."
-        ]
-      },
-      {
-        "heading": "Balance",
-        "items": [
-          "A puppeteer's second, third and fourth puppets now fight at 30% of their strength. With four full-strength puppets it was far ahead of every other path.",
-          "The bow's attack per level is a little lower."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "Returning to the main menu while signed in no longer crashes.",
-          "Elder Ku's vault skips Daos that are already full, the Dao of Gu included.",
-          "Past Dao Ancestor, no rival climbs above the realms your epochs let you enter, a Dao companion included.",
-          "Every path says which Dao its kills feed.",
-          "The whole cultivator fits on the Cultivation and Meridians pages, and the moving qi stays on its lines."
-        ]
-      }
-    ],
-    "next": "the three thousand Daos and their worlds."
   }
 ]

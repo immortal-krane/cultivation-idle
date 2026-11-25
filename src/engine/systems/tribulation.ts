@@ -331,7 +331,10 @@ export function tribulationNeeds(g: GameContext, targetRealm: number): Tribulati
 }
 
 /** Monte Carlo survival estimate. Uses a private RNG so previews never change the game's rolls. */
-export function estimateTribulation(g: GameContext, targetRealm: number, runs = 400): { lightning: number; overall: number } {
+/** How many storms the survival estimate plays out. */
+export const TRIBULATION_RUNS = 400;
+
+export function estimateTribulation(g: GameContext, targetRealm: number, runs = TRIBULATION_RUNS): { lightning: number; overall: number } {
   const st = setup(g, targetRealm);
   const rng = { seed: 0x5eed ^ (g.state.player.realm * 7919) };
   const trib = REALMS[targetRealm].tribulation!;

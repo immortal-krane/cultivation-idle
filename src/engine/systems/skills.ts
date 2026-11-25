@@ -5,7 +5,7 @@ import { REFINING_STONE } from '../../data/crafting';
 import { abilityExtra, abilityValue, atUnity, fusedIs, waitSpeed } from './daoAbilities';
 import { MONSTERS } from '../../data/combat';
 import { MASTERED_COMPREHENSION, RUINED_OUTPUT } from '../../data/crafting';
-import { spendFavour } from './favours';
+import { favourWaiting, spendFavour } from './favours';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
 import { cappedTier, craftTimeMult, isQualitySkill, professionLevelBonus, qualityTier, rollQuality, ruinChance } from './crafting';
 import { realmTitle } from '../../data/realms';
@@ -51,6 +51,39 @@ export function bonusChance(g: GameContext, def: SkillActionDef): number {
   const kind = SKILLS[def.skill].kind;
   const mod = kind === 'gathering' ? g.mods().gatherYieldPct + gatherTimeBonusPct(g.state, def) + professionLevelBonus(g.state, def.skill).yieldPct + gatherToolBonus(g.state, def.skill).yieldPct : g.mods().preserveChancePct;
   return Math.max(0, Math.min(0.8, c * 0.002 + mod / 100));
+}
+
+/** Clockwork (Dao of Order): while the queue runs, this share of its crafts use no materials, rolled apart from ordinary preservation. */
+export const CLOCKWORK_CHANCE = 0.05;
+
+/**
+ * The chance a craft's ingredients are not spent, for the page. `manual` is a craft you start
+ * yourself; `queued` is one the queue runs, where Clockwork also rolls on its own. A chance, not a
+ * promise: what the stock surely covers is runsToHold (batchPlan.ts). Artisan crafts only.
+ */
+export function preserveChances(g: GameContext, def: SkillActionDef): { manual: number; queued: number; clockwork: number } {
+  if (SKILLS[def.skill].kind !== 'artisan') return { manual: 0, queued: 0, clockwork: 0 };
+  const ordinary = bonusChance(g, def);
+  const clockwork = atUnity(g.state, 'order') ? CLOCKWORK_CHANCE : 0;
+  return { manual: ordinary, queued: 1 - (1 - ordinary) * (1 - clockwork), clockwork };
+}
+
+/**
+ * The chance of one rare output at a single completion: the one calculation the roll and the page share.
+ * Luck always applies; Every Grain (Sand) lifts a gathering spot's finds and Ten Thousand Lamps (Star)
+ * lifts Star Fragments, but only when you do the work yourself: a worker puppet gets Luck alone.
+ */
+export function rareOutputChance(g: GameContext, def: SkillActionDef, out: { itemId: string; chance?: number }, byHand = true): number {
+  if (out.chance === undefined) return 1;
+  const s = g.state;
+  const kind = SKILLS[def.skill].kind;
+  const rarer = byHand ? (kind === 'gathering' ? 1 + abilityValue(s, 'sand') / 100 : 1) * (out.itemId === 'star_fragment' ? 1 + abilityValue(s, 'star') / 100 : 1) : 1;
+  return out.chance * luckChanceMult(effectiveLuck(s, g.mods())) * rarer;
+}
+
+/** Whether Grandmother Ye's furnace would carry the next batch of this recipe: a look, never a spend. */
+export function furnaceProtects(state: GameState, def: SkillActionDef): boolean {
+  return def.skill === 'alchemy' && favourWaiting(state, 'pillCrone');
 }
 
 /** The Daos each profession feeds (data/daos.ts): its own craft's first, then its elements. */
@@ -184,11 +217,10 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   const kind = SKILLS[def.skill].kind;
   const bonus = chance(s.rng, bonusChance(g, def));
   // Clockwork: now and then the queue makes one from nothing.
-  const clockwork = kind === 'artisan' && atUnity(s, 'order') && queueRunning(s) && chance(s.rng, 0.05);
+  const clockwork = kind === 'artisan' && atUnity(s, 'order') && queueRunning(s) && chance(s.rng, CLOCKWORK_CHANCE);
   if (!(kind === 'artisan' && bonus) && !clockwork) {
     for (const input of def.inputs) payCost(s, input.itemId, input.qty);
   }
-  const luckMult = luckChanceMult(effectiveLuck(s, g.mods()));
   // Grandmother Ye's furnace (systems/favours.ts): the next pill she refines for you cannot fail.
   const herFurnace = def.skill === 'alchemy' && spendFavour(g, 'pillCrone', 'she refined it in her own furnace, and it came out whole.');
   const ruined = !herFurnace && chance(s.rng, ruinChance(s, def));
@@ -205,9 +237,8 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   const doubling = def.skill === 'alchemy' ? abilityValue(s, 'alchemy') : def.skill === 'cuisine' ? abilityExtra(s, 'cooking') : 0;
   const twice = (hand.double > 0 && chance(s.rng, hand.double)) || (doubling > 0 && chance(s.rng, doubling / 100));
   for (const out of ruined ? [] : def.outputs) {
-    // Every Grain: rare finds at a gathering spot. Ten Thousand Lamps: Star Fragments, wherever they come from.
-    const rarer = (kind === 'gathering' ? 1 + abilityValue(s, 'sand') / 100 : 1) * (out.itemId === 'star_fragment' ? 1 + abilityValue(s, 'star') / 100 : 1);
-    if (out.chance !== undefined && !chance(s.rng, out.chance * luckMult * rarer)) continue;
+    // Every Grain, Ten Thousand Lamps and Luck all sit in rareOutputChance, which the page reads too.
+    if (out.chance !== undefined && !chance(s.rng, rareOutputChance(g, def, out))) continue;
     const qty = (kind === 'gathering' && bonus && out.chance === undefined ? out.qty * 2 : out.qty) * (twice && out.chance === undefined ? 2 : 1);
     let itemId = out.itemId;
     if (isQualitySkill(def.skill) && out.chance === undefined && isGraded(out.itemId)) {

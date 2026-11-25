@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ITEMS } from '../data/items';
+import { itemName } from '../data/itemNames';
 import { compareEquip } from '../engine/systems/equipSets';
 import { finalStatChanges, isGear, type FinalStatChange } from '../engine/systems/gearCompare';
 import { describeModifier, fmt } from './format';
@@ -18,7 +19,7 @@ export function Comparison({ itemId }: { itemId: string }) {
   const show = (x: number, kind: FinalStatChange['kind']) => (kind === 'pct' ? `${Math.round(x * 10) / 10}%` : kind === 'perSec' ? (Math.round(x * 100) / 100).toString() : fmt(Math.round(x)));
   return (
     <div className="col" style={{ gap: 2, borderTop: '1px solid var(--border)', paddingTop: 6 }}>
-      <span className="muted text-sm">{current ? `Worn instead of your ${ITEMS[current].name}:` : 'Worn in your empty slot:'}</span>
+      <span className="muted text-sm">{current ? `Worn instead of your ${itemName(current)}:` : 'Worn in your empty slot:'}</span>
       {final.length === 0 ? (
         <span className="faint text-xs">Your combat numbers would not change.</span>
       ) : (

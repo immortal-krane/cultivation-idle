@@ -293,6 +293,8 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
       {/* What the land gives, which is the reason to walk here at all. */}
       <section className="panel col stack-2">
         <strong>What grows here</strong>
+        {/* The wilds' own, not the market's: read as a shop list, a town looked to sell what it does not (Legion). */}
+        {town && <span className="faint text-xs">Found in the wilds around {town.name}, by gathering or on foot. Its market sells its own goods.</span>}
         {known ? (
           <>
             <div className="row wrap">

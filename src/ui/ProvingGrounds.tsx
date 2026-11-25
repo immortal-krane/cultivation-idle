@@ -1,9 +1,10 @@
+import { chancePct } from './oddsText';
 import { ITEMS } from '../data/items';
 import { realmTitle } from '../data/realms';
 import { CHALLENGE_REALMS, challengeBlocker, challengeName, challengeOdds, challengeReward, ELITE_GUARD, eliteSource } from '../engine/systems/challenges';
 import { elementMultiplier } from '../engine/systems/combat';
 import { MANUALS } from '../data/manuals';
-import { fmt, pct } from './format';
+import { fmt } from './format';
 import { useGame } from './useGame';
 
 // The Proving Grounds (engine/systems/challenges.ts): an optional elite at every realm you have
@@ -19,8 +20,8 @@ export function ProvingGrounds() {
     <section className="panel col stack-2" aria-labelledby="proving-h">
       <h3 id="proving-h">The Proving Grounds</h3>
       <span className="faint text-xs">
-        Each realm&rsquo;s first boss, made elite: two and a half times its vitality, its blows 40% harder, and a guard that turns{' '}
-        {Math.round(ELITE_GUARD * 100)}% of every strike unless your manual&rsquo;s element overcomes its own. Optional, once a day each. The first
+        Each realm&rsquo;s first boss, made elite: two and a half times its vitality, its blows 40% harder, and a guard: each strike deals{' '}
+        {Math.round(ELITE_GUARD * 100)}% less damage while the guard holds. Your manual&rsquo;s element overcoming its own breaks the guard. Optional, once a day each. The first
         clear gives a special crafting material for forged traits; after that, cores and stones.
       </span>
       {realms.map((r) => {
@@ -38,8 +39,8 @@ export function ProvingGrounds() {
                 <strong>{challengeName(r)}</strong> <span className="faint text-xs">· {realmTitle(r)}</span>
               </span>
               <span className={broken ? 'jade text-xs' : 'warning-text text-xs'}>
-                {broken ? 'Your manual overcomes its element: its guard does not hold.' : `Its guard holds against your manual: ${Math.round(ELITE_GUARD * 100)}% of your strikes turned.`}{' '}
-                Your odds: {pct(odds)}.
+                {broken ? 'Your manual overcomes its element: the guard is broken.' : `Each strike deals ${Math.round(ELITE_GUARD * 100)}% less damage while the guard holds.`}{' '}
+                Your odds: {chancePct(odds)}.
               </span>
               <span className="faint text-xs">
                 {first ? 'First clear: ' : `Cleared ${rec!.cleared}×. Again: `}

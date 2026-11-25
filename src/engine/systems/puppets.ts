@@ -9,9 +9,8 @@ import { addStat, type GameContext, type GameState } from '../state';
 import { roomLevel } from './abode';
 import { addItem, consumePill, haveForCost, itemCount, payCost, removeItem } from './inventory';
 import { TREATISE_ITEM } from '../../data/dungeons';
-import { effectiveLuck, luckChanceMult } from './luck';
 import { spiritualSense } from './sense';
-import { canPerform, effectiveInterval, gainSkillXp, skillLevel } from './skills';
+import { canPerform, effectiveInterval, gainSkillXp, rareOutputChance, skillLevel } from './skills';
 import { pathLevel } from '../modifiers';
 
 // Puppetry. See docs/SPEC.md (M6) §3.
@@ -233,9 +232,8 @@ export function tickPuppets(g: GameContext, dt: number): void {
         }
         for (const input of def.inputs) payCost(s, input.itemId, input.qty);
       }
-      const luckMult = luckChanceMult(effectiveLuck(s, g.mods()));
       for (const out of def.outputs) {
-        if (out.chance !== undefined && !chance(s.rng, out.chance * luckMult)) continue;
+        if (out.chance !== undefined && !chance(s.rng, rareOutputChance(g, def, out, false))) continue;
         // What a puppet makes is always plain: the lowest grade, never better.
         addItem(s, out.chance === undefined && isGraded(out.itemId) ? gradedItemId(out.itemId, 0) : out.itemId, out.qty);
         // Said only when it is truly rare: a find that comes one time in ten or more (Starlight

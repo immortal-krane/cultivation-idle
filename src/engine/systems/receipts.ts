@@ -1,6 +1,6 @@
 import type { GiftKind } from '../../data/gifts';
 import { hallGoalReward, hallWarReward, type WarOutcome } from '../../data/sectHalls';
-import { expeditionReward, ORDER_BY_KIND, orderReward, PLACE_BY_ID, type ExpeditionPlace, type OrderKind } from '../../data/sectWork';
+import { expeditionReward, expeditionScoreText, ORDER_BY_KIND, orderReward, PLACE_BY_ID, type ExpeditionPlace, type OrderKind } from '../../data/sectWork';
 import { CALAMITY_BY_ID, calamityReward, type CalamityForm } from '../../data/heavenBoss';
 import { ITEMS } from '../../data/items';
 import type { GameContext, GameState } from '../state';
@@ -71,7 +71,7 @@ export function payReceipt(ctx: GameContext, r: Receipt, now: number): string | 
       const hours = r.hours ?? place?.hours ?? 4;
       const stones = expeditionReward(s.player.realm, hours, r.score ?? 0);
       earnHallReward(ctx, stones);
-      said = `Back from ${place?.name ?? 'an expedition'} (${Math.round((r.score ?? 0) * 100)}% of what a full, able party brings): ${amount(stones)} spirit stones.`;
+      said = `Back from ${place?.name ?? 'an expedition'} (${expeditionScoreText(r.score ?? 0)}): ${amount(stones)} spirit stones.`;
       break;
     }
     case 'sect_order': {

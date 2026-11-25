@@ -141,13 +141,10 @@ test.describe('the game opens as you do', () => {
   test('the tour points at things, and the thing it points at still works', async ({ page }) => {
     await createCharacter(page);
 
-    // Step one has nothing to point at, so the whole screen dims.
-    await expect(page.locator('.spotlight-scrim')).toBeVisible();
+    // Step one points at the Meditate button, with nothing to dismiss before it (2026-11-25): a ring
+    // appears, and the real button underneath is still clickable — which is the whole mechanism.
+    // Pressing it is what advances the step.
     await expect(page.getByText('This is a game about sitting still')).toBeVisible();
-    await page.getByRole('button', { name: 'Next', exact: true }).click();
-
-    // Step two points at the Meditate button: a ring appears, and the real button underneath is
-    // still clickable — which is the whole mechanism. Pressing it is what advances the step.
     await expect(page.locator('.spotlight-ring')).toBeVisible();
     const meditate = page.locator('[data-tour="meditate"]');
     await expect(meditate).toBeVisible();
@@ -235,10 +232,14 @@ test.describe('the game opens as you do', () => {
     // Policies, Gu Cultivation and Universe can legitimately be absent: Gu needs a Beast Taming
     // level this save may not have, and the Universe needs Dao Ancestor, the last realm, which this
     // save is far below. Everything else in the table should be on screen.
+    // Physique and Soul Cultivation are no longer sidebar entries: they are the Body and Soul tabs at
+    // the top of Cultivation (2026-11-25), checked there below.
     const missing = UNLOCKS.map((u) => u.name)
-      .filter((name) => name !== 'Gu Cultivation' && name !== 'Universe')
+      .filter((name) => name !== 'Gu Cultivation' && name !== 'Universe' && name !== 'Physique' && name !== 'Soul Cultivation')
       // "Sects" becomes "Sect" once you belong to one; match on the stem.
       .filter((name) => !shown.some((s) => s.startsWith(name) || name.startsWith(s)));
     expect(missing, 'pages in the reveal table that never appear in the sidebar').toEqual([]);
+    await (await sections(page)).getByRole('button', { name: /^Cultivation/ }).first().click();
+    for (const road of [/^Body/, /^Soul/]) await expect(page.locator('.road-switch').getByRole('button', { name: road })).toBeVisible();
   });
 });

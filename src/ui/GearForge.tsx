@@ -1,6 +1,8 @@
+import { chancePct } from './oddsText';
 import { useState } from 'react';
 import { BAND_NAMES, BAND_SHARE, forgeBandRange, GEAR_TRAITS, MERGE_MAX } from '../data/gearAffixes';
 import { ITEMS } from '../data/items';
+import { compareItems, itemName } from '../data/itemNames';
 import { realmTitle } from '../data/realms';
 import { itemSources } from '../engine/systems/codex';
 import { forgeBlocker, forgedParts, forgeOptions, forgeStones, mergePreview, wornTraits } from '../engine/systems/gearForge';
@@ -18,7 +20,7 @@ export function GearForge() {
   const s = game.state;
   const gear = Object.keys(s.bank)
     .filter((id) => (s.bank[id] ?? 0) > 0 && ITEMS[id]?.equip)
-    .sort((a, b) => (ITEMS[b].equip!.realmReq - ITEMS[a].equip!.realmReq) || ITEMS[a].name.localeCompare(ITEMS[b].name));
+    .sort((a, b) => (ITEMS[b].equip!.realmReq - ITEMS[a].equip!.realmReq) || compareItems(a, b));
   const [pick, setPick] = useState('');
   const chosen = gear.includes(pick) ? pick : (gear[0] ?? '');
   const [said, setSaid] = useState<string | null>(null);
@@ -27,7 +29,8 @@ export function GearForge() {
   return (
     <section className="panel col stack-2" aria-labelledby="gear-forge-h">
       <h3 id="gear-forge-h">Gear work</h3>
-      <span className="faint text-xs">
+      {/* How the bands work is for Standard and up; Simple keeps the pickers and what they will do. */}
+      <span className="faint text-xs detail-2">
         Bring a material and a piece from your ring: the material chooses the stat, your Forging level how well it takes. At level {level} you land
         bands {BAND_NAMES[lo]} to {BAND_NAMES[hi]} ({Math.round(BAND_SHARE[lo] * 100)}% to {Math.round(BAND_SHARE[hi] * 100)}% of the material&rsquo;s best),
         rolled evenly. One stat or trait to a piece: forging again replaces it. Runes (+15) stay with the slot as always.
@@ -39,7 +42,7 @@ export function GearForge() {
           <select aria-label="Piece to work" value={chosen} onChange={(e) => { setPick(e.target.value); setSaid(null); }}>
             {gear.map((id) => (
               <option key={id} value={id}>
-                {ITEMS[id].name} ×{s.bank[id]} ({realmTitle(ITEMS[id].equip!.realmReq)})
+                {itemName(id)} ×{s.bank[id]} ({realmTitle(ITEMS[id].equip!.realmReq)})
               </option>
             ))}
           </select>
@@ -67,7 +70,7 @@ function PieceWork({ itemId, onSaid }: { itemId: string; onSaid: (m: string) => 
   return (
     <div className="col stack-2">
       <div className="col" style={{ gap: 2 }}>
-        <span className="text-sm">Now: {def.name}</span>
+        <span className="text-sm">Now: {itemName(def.id)}</span>
         <ModifierList modifiers={def.equip!.modifiers} />
       </div>
       {blocked && <span className="warning-text text-sm">{blocked}</span>}
@@ -95,7 +98,7 @@ function PieceWork({ itemId, onSaid }: { itemId: string; onSaid: (m: string) => 
               title={o.blocked ?? undefined}
               onClick={() => {
                 const out = game.forgeAffix(itemId, o.kind, o.id, o.material);
-                if (out) onSaid(`Forged: ${ITEMS[out].name}.`);
+                if (out) onSaid(`Forged: ${itemName(out)}.`);
               }}
             >
               Forge
@@ -107,12 +110,12 @@ function PieceWork({ itemId, onSaid }: { itemId: string; onSaid: (m: string) => 
         <div className="panel col stack-1" style={{ padding: 8 }}>
           <strong className="text-sm">Merge two of this weapon (tier {merge.tier} of {MERGE_MAX})</strong>
           <span className="text-sm">
-            {Math.round(merge.chance * 100)}% to hold. Costs two of this exact piece, {fmt(merge.stones)} spirit stones and {merge.catalystQty}{' '}
+            {chancePct(merge.chance)} to hold. Costs two of this exact piece, {fmt(merge.stones)} spirit stones and {merge.catalystQty}{' '}
             {ITEMS[merge.catalyst]?.name}. <span className="warning-text">On failure both weapons, the stones and the cores are lost.</span>
           </span>
           {merge.after.length > 0 && (
             <span className="col text-xs" style={{ gap: 0 }}>
-              <span className="faint">If it holds, {ITEMS[merge.output]?.name}:</span>
+              <span className="faint">If it holds, {itemName(merge.output)}:</span>
               <ModifierList modifiers={merge.after} />
               <span className="faint">
                 Its own numbers ×{merge.tier === 1 ? '1.35' : '1.7 (from the unmerged piece)'}, not doubled; the forged stat or trait carries over as it is.
@@ -125,11 +128,11 @@ function PieceWork({ itemId, onSaid }: { itemId: string; onSaid: (m: string) => 
           ) : (
             <ConfirmButton
               className="small danger"
-              question={`Merge two ${def.name}? At ${Math.round(merge.chance * 100)}%, both are lost if it fails.`}
+              question={`Merge two ${itemName(def.id)}? At ${chancePct(merge.chance)}, both are lost if it fails.`}
               confirm="Merge them"
               onConfirm={() => {
                 const r = game.mergeWeapons(itemId);
-                if (r !== null) onSaid(r ? `The merge holds: ${ITEMS[merge.output].name}.` : `The merge fails: both ${def.name} are lost.`);
+                if (r !== null) onSaid(r ? `The merge holds: ${itemName(merge.output)}.` : `The merge fails: both ${itemName(def.id)} are lost.`);
               }}
             >
               Merge

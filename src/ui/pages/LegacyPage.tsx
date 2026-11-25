@@ -42,7 +42,7 @@ export function LegacyPage() {
       <PageHeader
         icon={<PageGlyph name="legacy" size={32} />}
         title="Legacy"
-        subtitle="Every life ends. What the soul carries out of it. Dao Imprints, shapes every life that follows."
+        subtitle="Every life ends. What the soul carries out of it, its Dao Imprints, shapes every life that follows."
       />
 
       <div className="grid mb-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))' }}>

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { playSfx, type SfxId } from '../../audio/engine';
 import { music } from '../../audio/music';
 import { getSettings, type SoundCue } from '../../platform/settings';
-import { cueSound } from './soundCues';
+import { cueSound, craftBurstKind } from './soundCues';
 import { MONSTERS } from '../../data/combat';
 import { realmStageName } from '../../data/realms';
 import type { LogEntry } from '../../engine/state';
@@ -127,15 +127,15 @@ function useStatBursts() {
         was.lastBossBurst[boss.id] = Date.now();
       }
     }
-    if ((peakCount > was.peakCount || perfectCount > was.perfectCount) && Date.now() - was.lastCraftBurst > CRAFT_BURST_EVERY_MS) {
-      if (peakCount > was.peakCount) {
-        emitFx({ type: 'burst', icon: '🌠', title: 'Beyond Peak', subtitle: 'Heaven would keep it', tone: 'violet' });
-        playSfx('gong');
-      } else {
-        emitFx({ type: 'burst', icon: '✨', title: 'Flawless Work', subtitle: 'Perfect quality', tone: 'gold' });
-      }
-      was.lastCraftBurst = Date.now();
+    // Fine crafts switched off in the Chronicle make no burst and no sound either.
+    const craft = craftBurstKind({ peakUp: peakCount > was.peakCount, perfectUp: perfectCount > was.perfectCount, sinceLastMs: Date.now() - was.lastCraftBurst, minGapMs: CRAFT_BURST_EVERY_MS, crafts: getSettings().chronicleCrafts });
+    if (craft === 'peak') {
+      emitFx({ type: 'burst', icon: '🌠', title: 'Beyond Peak', subtitle: 'Heaven would keep it', tone: 'violet' });
+      playSfx('gong');
+    } else if (craft === 'perfect') {
+      emitFx({ type: 'burst', icon: '✨', title: 'Flawless Work', subtitle: 'Perfect quality', tone: 'gold' });
     }
+    if (craft) was.lastCraftBurst = Date.now();
     was.bossSig = bossSig;
     was.perfectCount = perfectCount;
     was.peakCount = peakCount;

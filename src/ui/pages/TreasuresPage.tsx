@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { GameIcon } from '../art/GameIcon';
 import { elementArt } from '../art/gameArt';
@@ -472,7 +473,9 @@ function TreasureCard({
           <>
             <span>Grown by feeding</span>
             <span>
-              +{Math.round((effectivePotency(inst) / def.potency - 1) * 100)}% potency
+              {/* A treasure born at the cap (the top ranks) can gain nothing from feeding, and "+0%" read
+                  as feeding being broken against "+108%" on a rank 13 (Laughterer, 2026-11-24). */}
+              {def.potency >= potencyCap(def) ? 'Nothing: born at the cap' : `+${Math.round((effectivePotency(inst) / def.potency - 1) * 100)}% potency, from ${fmt(def.potency)}`}
               {uncappedPotency(inst) > potencyCap(def) + 0.5 && (
                 <span className="faint text-xs">
                   {' '}
@@ -518,7 +521,7 @@ function TreasureCard({
           <span className="warning-text text-sm">Unsubdued. It gives you nothing until it yields.</span>
           {/* The chance at every level of detail: a player spent many tries not knowing it had fallen. */}
           <span className="text-sm">
-            Chance to subdue: <span className={odds.chance < 0.35 ? 'danger-text' : ''}>{Math.round(odds.chance * 100)}%</span>
+            Chance to subdue: <span className={odds.chance < 0.35 ? 'danger-text' : ''}>{chancePct(odds.chance)}</span>
           </span>
           {weight > 0 && !odds.blocked && (
             <span className="faint text-xs">

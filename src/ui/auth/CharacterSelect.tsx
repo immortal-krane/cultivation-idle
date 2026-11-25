@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { REALMS } from '../../data/realms';
 import { maxSlots } from '../../platform/cloudSaves';
-import { session } from '../../platform/session';
+import { NEWER_SAVE_NOTE, session } from '../../platform/session';
 import type { SlotSummary } from '../../platform/cloudSaves';
 import { BrandRoundel, RealmEmblem } from '../art/Art';
 import { ConfirmButton } from '../components';
@@ -75,7 +75,19 @@ export function CharacterSelect() {
           connection returns.
         </p>
       )}
-      {error && <p className="danger-text text-sm roster-notice backdrop-plate">{error}</p>}
+      {(error ?? snap.message) && (
+        <p className="danger-text text-sm roster-notice backdrop-plate">
+          {error ?? snap.message}
+          {(error ?? snap.message) === NEWER_SAVE_NOTE && (
+            <>
+              {' '}
+              <button className="small" onClick={() => window.location.reload()}>
+                Reload now
+              </button>
+            </>
+          )}
+        </p>
+      )}
 
       <ul className="roster-grid">
         {slots.map((c, i) =>

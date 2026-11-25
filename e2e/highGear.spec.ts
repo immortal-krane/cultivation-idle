@@ -62,6 +62,8 @@ test.describe('the ranks above Core Formation have something to make', () => {
 
   test('a piece of it reads as a line, not as a wall of digits', async ({ page }) => {
     await open(page, trueImmortal(), 'Storage Ring');
+    // What you wear is a one-line summary now (2026-11-25); its stats are a press away.
+    await page.locator('.ring-worn-summary').click();
 
     // Equipped, at the top of the page, where the modifiers are listed.
     await expect(page.getByText('Void-Forged Sword').first()).toBeVisible();
@@ -76,6 +78,7 @@ test.describe('the ranks above Core Formation have something to make', () => {
 
   test('the charm gives percentages, which do not rot as the ranks climb', async ({ page }) => {
     await open(page, trueImmortal(), 'Storage Ring');
+    await page.locator('.ring-worn-summary').click();
     await expect(page.getByText(/\+\d+% Cultivation speed/).first()).toBeVisible();
   });
 });

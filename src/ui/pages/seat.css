@@ -6,6 +6,8 @@
    is open. */
 .cultivation-page { container-type: inline-size; container-name: cultivation; }
 .cult-road-page { display: grid; gap: 18px; margin-bottom: 18px; }
+/* The three roads, above the painting (CultivationPage), so a switch never waits behind a scroll. */
+.cultivation-page > .road-switch { margin-bottom: 14px; }
 
 /* The band. */
 .cult-band {
@@ -73,21 +75,15 @@
 /* One line, held open whether it says a time or a pause. */
 .cult-when { min-height: 1.5em; color: var(--jade); }
 
-/* The milestone: the one gold on the page, and the only moment that moves on its own. */
-.cult-milestone {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 12px 16px;
-  border: 1px solid var(--gold);
-  background: rgba(36, 27, 9, 0.9);
-  color: #fff1c8;
-  animation: cult-earned 0.6s var(--ease-out) backwards;
-}
-.cult-milestone-han { font-size: 26px; color: var(--gold); writing-mode: vertical-rl; }
-.cult-milestone-words { flex: 1 1 18em; display: grid; gap: 2px; }
-.cult-milestone-words .text-sm { color: #e6d6ac; }
+/* The open breakthrough: the one gold on the page, and the only moment that moves on its own. Its
+   press sits on the row of the full bar it resolves, and the line under the bar says what is open
+   (the clean-up of 2026-11-25; it was a box of its own under the bar). */
+.cult-meter { display: flex; align-items: center; gap: 12px; }
+.cult-meter > .bar { flex: 1 1 auto; min-width: 0; }
+.cult-meter > .gold-action { flex: none; animation: cult-earned 0.6s var(--ease-out) backwards; }
+.cult-when.cult-open { color: var(--text); }
+.cult-when.cult-open strong { color: var(--gold); }
+.cult-milestone-han { color: var(--gold); font-weight: 600; }
 button.gold-action {
   border-image: none;
   border: 1px solid var(--gold);
@@ -101,17 +97,17 @@ button.gold-action {
   button.gold-action:hover:not(:disabled) { filter: none; border-color: #f0cf7c; background: linear-gradient(180deg, #7a5f1b, #46360f); }
 }
 @keyframes cult-earned { from { transform: translateY(-6px); } }
-@media (prefers-reduced-motion: reduce) { .cult-milestone { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .cult-meter > .gold-action { animation: none; } }
 
-/* Now, Just now and Next, and the figure. */
+/* Now (with what the last press did), the Cultivation Base, and the figure. */
 .cult-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(250px, 360px);
-  grid-template-areas: 'now changed figure';
+  grid-template-areas: 'now base figure';
   gap: 18px;
   align-items: start;
 }
-.cult-now, .cult-changed {
+.cult-now, .cult-base {
   display: grid;
   gap: 12px;
   align-content: start;
@@ -121,11 +117,13 @@ button.gold-action {
   border-radius: var(--radius);
 }
 .cult-now { grid-area: now; }
-.cult-changed { grid-area: changed; }
+.cult-base { grid-area: base; gap: 10px; }
+.cult-base .meter-row { grid-template-columns: 84px minmax(0, 1fr); }
+.cult-fold > summary { cursor: pointer; }
+.cult-fold > div { margin-top: 6px; }
 .cult-figure { grid-area: figure; min-width: 0; }
 .cult-figure .bodymap { height: clamp(280px, 40svh, 400px); }
 .cult-h { margin: 0; font-family: var(--font-title); letter-spacing: var(--title-track); font-size: var(--text-md); font-weight: 600; color: var(--text-dim); }
-.cult-next-h { margin-top: 6px; }
 .cult-activity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .cult-doing { font-size: var(--text-lg); color: #efe3c4; }
 .cult-rate { font-size: var(--text-sm); }
@@ -134,20 +132,22 @@ button.gold-action {
 .cult-decision { display: grid; gap: 6px; justify-items: start; }
 .cult-decision .guide-button,
 .cult-primary { min-height: 50px; min-width: 240px; font-size: var(--text-md); }
+/* The newcomer's one instruction, beside the button it names. */
+.cult-hint { color: var(--text-dim); max-width: 34em; }
+.cult-hint strong, .cult-hint .num { color: var(--text); font-variant-numeric: tabular-nums; }
+/* Just now: one line of fixed height under Guide Qi, so nothing moves as it changes. */
+.cult-just { justify-self: stretch; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cult-settings { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
-.cult-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.cult-next { display: grid; gap: 4px; justify-items: start; }
-.cult-roads:empty { display: none; }
 /* The breakdown the activity's qi/s leads to, lit when it arrives. */
 .cult-speed-target { outline: none; }
 
-/* Narrower: the figure beside Now, Just now and Next under them. */
+/* Narrower: the figure beside Now, the base under it. */
 @container cultivation (max-width: 1050px) {
-  .cult-grid { grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); grid-template-areas: 'now figure' 'changed figure'; }
+  .cult-grid { grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); grid-template-areas: 'now figure' 'base figure'; }
 }
-/* A phone: one column. The decision before the figure, what changed after it. */
+/* A phone: one column. The decision before the figure, the base after it. */
 @container cultivation (max-width: 700px) {
-  .cult-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'now' 'figure' 'changed'; }
+  .cult-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'now' 'figure' 'base'; }
   .cult-figure { justify-self: center; width: 100%; max-width: 320px; }
   .cult-figure .bodymap { height: clamp(240px, 34svh, 320px); }
   .cult-decision { justify-items: stretch; }
@@ -155,6 +155,9 @@ button.gold-action {
   /* Stop stays a small secondary press under the main one. */
   .cult-decision > button.small { justify-self: start; }
   .cult-step { flex-basis: 74px; }
+  /* The open breakthrough's press under its full bar, a thumb's width. */
+  .cult-meter.ready { flex-wrap: wrap; }
+  .cult-meter.ready > .gold-action { flex: 1 1 100%; }
 }
 @media (max-width: 760px) {
   .cult-band { margin: 0 -12px; min-height: 112px; padding: 20px 12px 12px; }

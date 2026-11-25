@@ -311,3 +311,29 @@ export function breakdown(state: GameState, key: ModifierKey): { source: string;
     return { ...r, effect: without > 0 ? ((100 + sum) / without - 1) * 100 : undefined };
   });
 }
+
+/**
+ * What a chosen set of sources really adds to one key's final total, set beside the final total:
+ * the total with them minus the total without them, combined the way computeTotals does it (a
+ * layer multiplies the pile, so +100% in the pile then +50% in a layer is +200%, not +150%).
+ * Penalties and bonuses mix freely: the figure is what losing those sources would cost.
+ */
+export function contributionOf(
+  rows: { source: string; value: number; layer?: BonusLayer }[],
+  key: ModifierKey,
+  isMine: (source: string) => boolean,
+): { from: number; total: number } {
+  const final = (list: typeof rows) => {
+    if (!LAYERED.has(key)) return list.reduce((a, r) => a + r.value, 0);
+    const layers: Partial<Record<BonusLayer, number>> = {};
+    let pile = 0;
+    for (const r of list) {
+      if (r.layer) layers[r.layer] = (layers[r.layer] ?? 0) + r.value;
+      else pile += r.value;
+    }
+    const each = Object.values(layers).filter((v) => v !== 0);
+    return each.length ? multiplied(pile, each) : pile;
+  };
+  const total = final(rows);
+  return { from: total - final(rows.filter((r) => !isMine(r.source))), total };
+}

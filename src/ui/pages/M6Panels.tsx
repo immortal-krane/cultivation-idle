@@ -7,6 +7,7 @@ import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { BEAST_BY_ID, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, READINGS } from '../../data/divination';
 import { ITEMS } from '../../data/items';
+import { compareItems, itemName } from '../../data/itemNames';
 import { MAX_WORKERS, PUPPET_BY_ITEM, SENSE_WORKER_MARKS, SENSE_WORKERS_WORKSHOP } from '../../data/puppets';
 import { senseTier } from '../../data/sense';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
@@ -131,7 +132,7 @@ function Incubator({ index }: { index: number }) {
       </div>
     );
   }
-  const eggs = Object.keys(s.bank).filter((id) => SPECIES_BY_EGG[id] && s.bank[id] > 0);
+  const eggs = Object.keys(s.bank).filter((id) => SPECIES_BY_EGG[id] && s.bank[id] > 0).sort(compareItems);
   return (
     <div className="card">
       <strong>Incubator {index + 1}</strong>
@@ -414,7 +415,7 @@ function WorkerSlot({ index }: { index: number }) {
     );
   }
   if (!puppet) {
-    const workers = Object.keys(s.bank).filter((id) => PUPPET_BY_ITEM[id]?.kind === 'worker' && s.bank[id] > 0);
+    const workers = Object.keys(s.bank).filter((id) => PUPPET_BY_ITEM[id]?.kind === 'worker' && s.bank[id] > 0).sort(compareItems);
     return (
       <div className="card">
         <strong>Worker Slot {index + 1}</strong>
@@ -423,7 +424,7 @@ function WorkerSlot({ index }: { index: number }) {
           <option value="">{workers.length ? 'Choose a worker puppet…' : 'No worker puppets'}</option>
           {workers.map((id) => (
             <option key={id} value={id}>
-              {ITEMS[id].name} ({s.bank[id]})
+              {itemName(id)} ({s.bank[id]})
             </option>
           ))}
         </SteadySelect>
@@ -531,7 +532,7 @@ function CombatPuppetSlot({ index }: { index: number }) {
     );
   }
   if (!active) {
-    const puppets = Object.keys(s.bank).filter((pid) => PUPPET_BY_ITEM[pid]?.kind === 'combat' && s.bank[pid] > 0);
+    const puppets = Object.keys(s.bank).filter((pid) => PUPPET_BY_ITEM[pid]?.kind === 'combat' && s.bank[pid] > 0).sort(compareItems);
     return (
       <div className="card">
         <strong>⚔️ {name}</strong>
@@ -540,7 +541,7 @@ function CombatPuppetSlot({ index }: { index: number }) {
           <option value="">{puppets.length ? 'Choose a combat puppet…' : 'No combat puppets'}</option>
           {puppets.map((pid) => (
             <option key={pid} value={pid}>
-              {ITEMS[pid].name} ({s.bank[pid]})
+              {itemName(pid)} ({s.bank[pid]})
             </option>
           ))}
         </SteadySelect>

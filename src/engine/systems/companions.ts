@@ -100,8 +100,22 @@ export function liftPartner(g: GameContext): string | null {
   const stages = REALMS[realm].stageNames.length;
   const next = Math.min(REALMS.length - 0.001, realm + (Math.floor((now - realm) * stages) + 1) / stages + 1e-6);
   if (next <= now) return null;
-  s.companions.lift[id] = (s.companions.lift[id] ?? 0) + (next - now);
+  const before = s.companions.lift[id] ?? 0;
+  s.companions.lift[id] = before + (next - now);
+  // A rival partner is held under a ceiling (rivalProgress): a lift that moves nothing is not kept.
+  if (companionProgress(s, id) <= now) {
+    s.companions.lift[id] = before;
+    return null;
+  }
   return companionRealmLabel(s, id);
+}
+
+/** Whether the partner has anywhere left to go: at the ceiling, a breakthrough could not happen. */
+export function partnerCanBreakThrough(state: GameState): boolean {
+  const id = state.companions.partner;
+  if (!id || !COMPANION_BY_ID[id]) return false;
+  const copy = { ...state, companions: { ...state.companions, lift: { ...state.companions.lift } } } as GameState;
+  return liftPartner({ state: copy } as unknown as GameContext) !== null;
 }
 
 export function companionCultivation(state: GameState, id: string) {
@@ -442,13 +456,14 @@ export function onPartnerTribulation(g: GameContext, survived: boolean): void {
 /** Candidates eligible for a companion opportunity. */
 export function eligibleCompanions(
   state: GameState,
-  cond: { stage: 'unmet' | 'courting' | 'partner'; minAffinity?: number; jealousy?: boolean; betrayal?: boolean },
+  cond: { stage: 'unmet' | 'courting' | 'partner'; minAffinity?: number; jealousy?: boolean; betrayal?: boolean; breakthrough?: boolean },
 ): CompanionDef[] {
   const c = state.companions;
   if (cond.stage === 'unmet') return COMPANIONS.filter((d) => d.kind === 'wanderer' && !c.met.includes(d.id));
   if (cond.stage === 'partner') {
     const partner = partnerDef(state);
     if (!partner) return [];
+    if (cond.breakthrough && !partnerCanBreakThrough(state)) return [];
     if (cond.jealousy && !COMPANIONS.some((d) => d.id !== partner.id && affinity(state, d.id) >= 60)) return [];
     if (cond.betrayal) {
       const karma = state.player.karma;

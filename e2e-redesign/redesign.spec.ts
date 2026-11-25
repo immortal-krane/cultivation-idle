@@ -428,7 +428,7 @@ for (const device of ['desktop', 'phone'] as Device[]) {
     });
     const result: Record<string, unknown> = {};
     for (const [id, name, sels] of [
-      ['cultivation', 'Cultivation', ['#cult-title', '.cult-road', '.cult-figure', '.cult-decision', '.cult-changed']],
+      ['cultivation', 'Cultivation', ['#cult-title', '.cult-road', '.cult-figure', '.cult-decision', '.cult-base']],
       ['overview', 'Overview', ['#ov-now', '#ov-waiting', '#ov-next']],
       ['bank', 'Storage Ring', ['.ring-tools', '.bank-grid', '.ring-filters']],
     ] as [string, string, string[]][]) {

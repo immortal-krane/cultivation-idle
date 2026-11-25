@@ -116,7 +116,7 @@ export function AwayHeadline({ o, onDone }: { o: OfflineSummary; onDone: () => v
 // ── The quiet absence ───────────────────────────────────────────────────────────────────────────
 
 /** A quiet absence, said in one line over the page: how long, what you did, and the report if wanted. */
-export function AwayNote() {
+export function AwayNote({ inline = false }: { inline?: boolean }) {
   const game = useGame();
   const o = game.offlineSummary;
   const wanted = useAwayOpened();
@@ -127,7 +127,8 @@ export function AwayNote() {
     o.spiritStones > 0 ? `+${fmt(o.spiritStones)} spirit stones` : null,
   ].filter(Boolean);
   return (
-    <div className="away-note panel row wrap" role="status">
+    // Inline, it is a line of the Overview's Now rather than a box over the page.
+    <div className={inline ? 'away-note inline overview-row' : 'away-note panel row wrap'} role="status">
       <span className="text-sm">
         Back after {duration(o.seconds)}
         {doing ? ` of ${doing}` : ''}

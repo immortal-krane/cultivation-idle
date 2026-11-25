@@ -395,7 +395,7 @@ function PathStep({ fate, manual, path, onChange }: { fate: Fate; manual: string
                 <div className="row">
                   <ElementTag element={m.element} />
                   <span className={`${compat.mult > 1 ? 'jade' : compat.mult < 1 ? 'danger-text' : 'muted'} text-xs`}>
-                    {compat.label} (×{Math.round(compat.mult * 100) / 100})
+                    {compat.label}{compat.label.includes("(×") ? ", in all" : ""} ×{Math.round(compat.mult * 100) / 100}
                   </span>
                 </div>
                 <div className="muted text-sm">{m.description}</div>

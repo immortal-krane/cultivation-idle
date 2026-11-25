@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { lastMeal, rememberMeal } from '../recentPlaces';
 import { ITEMS } from '../../data/items';
+import { compareItems, itemMatches, itemName } from '../../data/itemNames';
 import { WithCompare } from '../Comparison';
 import { TIERS, type DishEntry, type SettlementDef, type StallEntry, type TeaDef } from '../../data/settlements';
 import { itemCount } from '../../engine/systems/inventory';
@@ -133,10 +134,11 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
   const price = new Map(stock.map((e) => [e.itemId, e.price]));
   const base = (id: string) => `item:${ITEMS[id]?.baseId ?? id}`;
   const listed = stock
-    .filter((e) => !needle || ITEMS[e.itemId].name.toLowerCase().includes(needle))
+    .filter((e) => !needle || itemMatches(e.itemId, needle))
     .filter((e) => kind === 'All' || itemGroup(e.itemId) === kind)
-    .sort((a, b) =>
-      order === 'name' ? ITEMS[a.itemId].name.localeCompare(ITEMS[b.itemId].name) : order === 'dear' ? price.get(b.itemId)! - price.get(a.itemId)! : price.get(a.itemId)! - price.get(b.itemId)!,
+    .sort(
+      (a, b) =>
+        (order === 'name' ? 0 : order === 'dear' ? price.get(b.itemId)! - price.get(a.itemId)! : price.get(a.itemId)! - price.get(b.itemId)!) || compareItems(a.itemId, b.itemId),
     );
   // Favourites first (roadmap stage 40, Haru).
   const shown = favouritesFirst(s, listed, (e) => base(e.itemId));
@@ -164,7 +166,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
               {(compareButton, comparePanel) => (
             <div className="spread wrap stall-row">
               <span>
-                <FavStar fav={base(e.itemId)} name={item.name} />
+                <FavStar fav={base(e.itemId)} name={itemName(e.itemId)} />
                 {item.icon} <ItemName id={e.itemId} />
                 <CodexTick id={e.itemId} />
                 {e.local && <span className="jade text-xs"> · local</span>}
@@ -178,7 +180,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
                     key={n}
                     className="small"
                     disabled={s.spiritStones < e.price * n}
-                    aria-label={`Buy ${n} ${item.name}`}
+                    aria-label={`Buy ${n} ${itemName(e.itemId)}`}
                     onClick={() => game.buyGoods(e.itemId, n) && record(e.price * n)}
                   >
                     ×{n}
@@ -192,7 +194,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
                     <button
                       className="small primary"
                       disabled={s.spiritStones < e.price * want.n}
-                      aria-label={`Buy ${want.n} ${item.name}, ${want.why}`}
+                      aria-label={`Buy ${want.n} ${itemName(e.itemId)}, ${want.why}`}
                       title={`${want.n.toLocaleString()} ${want.why}: 💠 ${fmt(e.price * want.n)}`}
                       onClick={() => game.buyGoods(e.itemId, want.n) && record(e.price * want.n)}
                     >
@@ -222,14 +224,15 @@ function SellList() {
   const sellable = Object.entries(s.bank).filter(([id, qty]) => qty > 0 && (ITEMS[id]?.sellPrice ?? 0) > 0);
   const sorted = sellable
     .filter(([id]) => kind === 'All' || itemGroup(id) === kind)
-    .sort((a, b) =>
-      order === 'name'
-        ? ITEMS[a[0]].name.localeCompare(ITEMS[b[0]].name)
-        : order === 'cheap'
-          ? ITEMS[a[0]].sellPrice - ITEMS[b[0]].sellPrice
-          : order === 'dear'
-            ? ITEMS[b[0]].sellPrice - ITEMS[a[0]].sellPrice
-            : ITEMS[b[0]].sellPrice * b[1] - ITEMS[a[0]].sellPrice * a[1],
+    .sort(
+      (a, b) =>
+        (order === 'name'
+          ? 0
+          : order === 'cheap'
+            ? ITEMS[a[0]].sellPrice - ITEMS[b[0]].sellPrice
+            : order === 'dear'
+              ? ITEMS[b[0]].sellPrice - ITEMS[a[0]].sellPrice
+              : ITEMS[b[0]].sellPrice * b[1] - ITEMS[a[0]].sellPrice * a[1]) || compareItems(a[0], b[0]),
     );
   const carried = favouritesFirst(s, sorted, ([id]) => `item:${ITEMS[id]?.baseId ?? id}`);
 
@@ -256,7 +259,7 @@ function SellList() {
           <div key={id} className="stall-row">
             <div className="spread wrap">
               <span>
-                <FavStar fav={`item:${item.baseId ?? id}`} name={item.name} />
+                <FavStar fav={`item:${item.baseId ?? id}`} name={itemName(id)} />
                 {item.icon} <ItemName id={id} /> <span className="faint text-xs">×{fmt(qty)}</span>
                 {isJunk(s, id) && <span className="faint text-xs"> · junk</span>}
                 {isLocked(s, id) && <span className="faint text-xs"> · 🔒 locked</span>}
@@ -266,7 +269,7 @@ function SellList() {
                 <button
                   className="small"
                   aria-expanded={isOpen}
-                  aria-label={`Sell ${item.name}: choose how many`}
+                  aria-label={`Sell ${itemName(id)}: choose how many`}
                   disabled={isLocked(s, id)}
                   title={isLocked(s, id) ? 'Locked in your ring. Unlock it there to sell it.' : undefined}
                   onClick={() => setOpen(isOpen ? null : { id, qty: 1 })}
@@ -279,7 +282,7 @@ function SellList() {
                 valuable stack is never sold whole by a slip. */}
             {isOpen && (
               <div className="sell-amount">
-                <AmountSlider value={amount} max={qty} onChange={(n) => setOpen({ id, qty: n })} label={`How many ${item.name} to sell`} />
+                <AmountSlider value={amount} max={qty} onChange={(n) => setOpen({ id, qty: n })} label={`How many ${itemName(id)} to sell`} />
                 <button
                   className="primary small"
                   onClick={() => {

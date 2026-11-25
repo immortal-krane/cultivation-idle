@@ -1,5 +1,6 @@
 import { roomFor } from '../../engine/supporter';
-import { useState } from 'react';
+import { compareItems, itemName } from '../../data/itemNames';
+import { useState, type ReactNode } from 'react';
 import { FORMATION_PRESETS_MAX, presetMissing } from '../../engine/systems/formations';
 import { FIRE_MODES, FIRE_SKILLS, gradesForSkill, PACE_NAMES, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
 import { CROP_BY_ID, CROPS, FERTILIZER, PLOT_LEVELS } from '../../data/farming';
@@ -7,6 +8,8 @@ import { FORMATION_SLOT_LEVELS } from '../../data/formations';
 import { gradesOf, isGraded, ITEMS } from '../../data/items';
 import type { SkillActionDef, SkillId, ToolKind } from '../../data/types';
 import { qualityTierRange, ruinChance } from '../../engine/systems/crafting';
+import { furnaceProtects } from '../../engine/systems/skills';
+import { gatherToolBonus } from '../../engine/systems/enchanting';
 import { cropUnlocked, growthRate, growthTarget, isPlotReady, plotCount } from '../../engine/systems/farming';
 import type { GameState } from '../../engine/state';
 import { roomLevel } from '../../engine/systems/abode';
@@ -40,14 +43,14 @@ export function ToolRow({ kind, label = TOOL_LABELS[kind] }: { kind: ToolKind; l
   const game = useGame();
   const s = game.state;
   const current = s.crafting[kind];
-  const options = Object.keys(s.bank).filter((id) => ITEMS[id]?.tool?.kind === kind);
+  const options = Object.keys(s.bank).filter((id) => ITEMS[id]?.tool?.kind === kind).sort(compareItems);
   return (
     <div className="spread wrap">
       <span className="muted" style={{ minWidth: 70 }}>{label}</span>
       <span style={{ flex: 1 }}>
         {current ? (
           <>
-            {ITEMS[current].icon} {ITEMS[current].name} <span className="muted">({toolWorth(current)})</span>
+            {ITEMS[current].icon} {itemName(current)} <span className="muted">({toolWorth(current)})</span>
           </>
         ) : (
           <span className="faint">{kind === 'flame' ? 'Mundane fire (+0)' : 'None (+0)'}</span>
@@ -58,7 +61,7 @@ export function ToolRow({ kind, label = TOOL_LABELS[kind] }: { kind: ToolKind; l
           <option value="">{current ? 'Swap…' : 'Set up…'}</option>
           {options.map((id) => (
             <option key={id} value={id}>
-              {ITEMS[id].name} ({toolWorth(id)})
+              {itemName(id)} ({toolWorth(id)})
             </option>
           ))}
         </SteadySelect>
@@ -72,6 +75,80 @@ export function ToolRow({ kind, label = TOOL_LABELS[kind] }: { kind: ToolKind; l
   );
 }
 
+/** Whether a profession's setup is shown open, kept in this browser (a per-device choice, not the save). */
+const setupKey = (skill: SkillId) => `ascendant-dao:setup-open:${skill}`;
+
+function useSetupOpen(skill: SkillId): [boolean, (open: boolean) => void] {
+  const [open, setOpenState] = useState(() => {
+    try {
+      return localStorage.getItem(setupKey(skill)) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const setOpen = (v: boolean) => {
+    setOpenState(v);
+    try {
+      if (v) localStorage.setItem(setupKey(skill), '1');
+      else localStorage.removeItem(setupKey(skill));
+    } catch {
+      // Private windows refuse storage; the fold just is not remembered.
+    }
+  };
+  return [open, setOpen];
+}
+
+/**
+ * A profession's setup as one line that says what is set, ending in Change, which opens the controls
+ * in place (the interface redesign: the recipes come first, and the setup is a line above them, not a
+ * panel to scroll past on a phone).
+ */
+function SetupFold({ skill, summary, children }: { skill: SkillId; summary: ReactNode; children: ReactNode }) {
+  const [open, setOpen] = useSetupOpen(skill);
+  const id = `setup-${skill}`;
+  return (
+    <section className="panel col mb-3 setup-fold" aria-label="Setup">
+      <div className="setup-line">
+        <span className="setup-summary text-sm">
+          <strong>Setup</strong> <span className="muted">{summary}</span>
+        </span>
+        <button className="small" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+          {open ? 'Done' : 'Change'}
+        </button>
+      </div>
+      {open && (
+        <div id={id} className="col stack-2">
+          {children}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** A tool in a few words for the setup line: its name and worth, or what stands in for it. */
+function toolSummary(s: GameState, kind: ToolKind, label: string): string {
+  const id = s.crafting[kind];
+  if (!id) return `${label}: ${kind === 'flame' ? 'mundane fire' : 'none'}`;
+  return `${label}: ${ITEMS[id].name} (${toolWorth(id)})`;
+}
+
+/** A gatherer's tool, as the same one line with Change (herbs, ore, wood). */
+export function GatherSetup({ skill, kind }: { skill: SkillId; kind: ToolKind }) {
+  const s = useGame().state;
+  // What it is worth here with its glyphs (systems/enchanting.ts), not the bare tool alone.
+  const b = gatherToolBonus(s, skill);
+  const id = s.crafting[kind];
+  const summary = id
+    ? `${TOOL_LABELS[kind]}: ${ITEMS[id].name}${b.speedPct > 0 || b.yieldPct > 0 ? ` (+${Math.round(b.speedPct * 10) / 10}% speed, +${Math.round(b.yieldPct * 10) / 10}% double haul)` : ''}`
+    : `${TOOL_LABELS[kind]}: none`;
+  return (
+    <SetupFold skill={skill} summary={summary}>
+      <ToolRow kind={kind} />
+      <span className="faint text-xs">A {kind} is forged at the anvil (Artifact Forging). Glyphs set into it on the Enchanting page help this work alone.</span>
+    </SetupFold>
+  );
+}
+
 export function CraftingSetup({ skill }: { skill: SkillId }) {
   const game = useGame();
   const s = game.state;
@@ -79,9 +156,18 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
   // Over a fire it is the heat; at a bench it is the pace. One setting either way, as one pair of hands keeps one pace.
   const fire = FIRE_SKILLS.has(skill);
   const named = (mode: FireMode) => (fire ? { name: `${FIRE_MODES[mode].name} fire`, description: FIRE_MODES[mode].description } : { name: PACE_NAMES[mode].name, description: PACE_NAMES[mode].description });
+  const cap = s.crafting.qualityCap?.[skill];
+  const capName = cap !== undefined && cap !== null ? gradesForSkill(skill)[cap]?.name : undefined;
+  const summary = [
+    toolSummary(s, tool, TOOL_LABELS[tool]),
+    fire && toolSummary(s, 'flame', 'Flame'),
+    named(s.crafting.fireMode).name,
+    capName ? `no better than ${capName}` : 'any grade',
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
-    <section className="panel col mb-4">
-      <h3>Crafting Setup</h3>
+    <SetupFold skill={skill} summary={summary}>
       <ToolRow kind={tool} label={TOOL_LABELS[tool]} />
       {fire && <ToolRow kind="flame" label="Flame" />}
       <div className="segmented">
@@ -111,7 +197,7 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
         </SteadySelect>
       </label>
       <span className="faint text-xs detail-2">Held to one grade, what you make stacks, and a recipe that wants a plain grade is easy to feed.</span>
-    </section>
+    </SetupFold>
   );
 }
 
@@ -119,10 +205,13 @@ export function QualityPreview({ def }: { def: SkillActionDef }) {
   const game = useGame();
   const out = def.outputs[0] && ITEMS[def.outputs[0].itemId];
   if (!out) return null;
-  const ruin = ruinChance(game.state, def);
+  // Grandmother Ye's furnace: said before the batch, spent only by it (a look here never spends it).
+  const protectedBatch = furnaceProtects(game.state, def);
+  const ruin = protectedBatch ? 0 : ruinChance(game.state, def);
+  const protectedNote = <span className="jade">Next batch protected · 0% ruin</span>;
   // A craft with no grades (a tool, a compass) can still be ruined by a fierce pace, and the chance
   // was hidden with the grades (Laughterer, 2026-11-10).
-  if (!isGraded(out.id)) return ruin > 0 ? <div className="text-xs danger-text">{pct(ruin)} ruin</div> : null;
+  if (!isGraded(out.id)) return protectedBatch ? <div className="text-xs">{protectedNote}</div> : ruin > 0 ? <div className="text-xs danger-text">{pct(ruin)} ruin</div> : null;
   const grades = gradesOf(out.id);
   const [lo, hi] = qualityTierRange(game, def);
   return (
@@ -135,7 +224,7 @@ export function QualityPreview({ def }: { def: SkillActionDef }) {
           <span style={{ color: grades[hi].color }}>{grades[hi].name}</span>
         </>
       )}
-      {ruin > 0 && <span className="danger-text"> · {pct(ruin)} ruin</span>}
+      {protectedBatch ? <> · {protectedNote}</> : ruin > 0 && <span className="danger-text"> · {pct(ruin)} ruin</span>}
     </div>
   );
 }
@@ -394,7 +483,7 @@ function FormationSlot({ index }: { index: number }) {
     );
   }
   if (!def) {
-    const discs = Object.keys(s.bank).filter((id) => ITEMS[id]?.formation);
+    const discs = Object.keys(s.bank).filter((id) => ITEMS[id]?.formation).sort(compareItems);
     return (
       <div className="card">
         <strong>Formation Slot {index + 1}</strong>

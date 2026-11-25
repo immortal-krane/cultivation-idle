@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { useState } from 'react';
 import { Term } from '../Term';
 import { ACUPOINT_COST_ESCALATION, ACUPOINTS, ASSAULT_DIVERT, BREACH_MAX_CHANCE, HEAVENLY_GATES, IMMORTAL_GATES, MAJOR_ACUPOINTS, MINOR_BENEFITS, REFINE_MAX, REFINE_REALMS, ROUTES } from '../../data/cycles';
@@ -49,7 +50,7 @@ export function MeridiansPage() {
               <span className="muted">{opened} / {MINOR_POINTS.length} open</span>
             </div>
             <div className="faint text-sm">
-              Each opened acupoint makes the next {Math.round(ACUPOINT_COST_ESCALATION * 100)}% harder to open.
+              Each opened minor acupoint adds {Math.round(ACUPOINT_COST_ESCALATION * 100)}% of the base qi cost to the next.
             </div>
             <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(190px, 100%), 1fr))' }}>
               {MINOR_POINTS.map((id) => {
@@ -201,7 +202,7 @@ function GateCard({ gateId }: { gateId: string }) {
               Begin assault
             </button>
           )}
-          <span className="faint text-xs detail-2">Pressure needed: {fmt(cost)} qi · breach chance now {pct(preview.chance)}</span>
+          <span className="faint text-xs detail-2">Pressure needed: {fmt(cost)} qi · breach chance now {chancePct(preview.chance)}</span>
         </div>
       )}
       {assault && (
@@ -247,7 +248,7 @@ function GateCard({ gateId }: { gateId: string }) {
                 setPills([]);
               }}
             >
-              Attempt breach ({pct(preview.chance)})
+              Attempt breach ({chancePct(preview.chance)})
             </button>
             <ConfirmButton
               className="small danger"

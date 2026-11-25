@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { useState } from 'react';
 import {
   AUCTION_INTERVAL_DAYS,
@@ -8,6 +9,7 @@ import {
   minimumRaise,
 } from '../../data/auction';
 import { ITEMS } from '../../data/items';
+import { compareItems, itemMatches, itemName } from '../../data/itemNames';
 import { WithCompare } from '../Comparison';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
 import { TREASURE_BY_ID } from '../../data/treasures';
@@ -95,7 +97,7 @@ export function AuctionHall() {
             <span>{s.auction.renown}</span>
             <span>Unwanted attention</span>
             <span className={auctionAmbushChance(s) > 0.2 ? 'danger-text' : 'muted'}>
-              {Math.round(auctionAmbushChance(s) * 100)}%
+              {chancePct(auctionAmbushChance(s))}
             </span>
           </div>
         </section>
@@ -223,7 +225,7 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
   const s = game.state;
   const sellable = Object.keys(s.bank)
     .filter((id) => (s.bank[id] ?? 0) > 0 && ITEMS[id]?.sellPrice)
-    .sort((a, b) => (ITEMS[b].sellPrice ?? 0) - (ITEMS[a].sellPrice ?? 0));
+    .sort((a, b) => (ITEMS[b].sellPrice ?? 0) - (ITEMS[a].sellPrice ?? 0) || compareItems(a, b));
   const [itemId, setItemId] = useState('');
   const [qty, setQty] = useState(1);
   const [find, setFind] = useState('');
@@ -231,15 +233,15 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
   const [order, setOrder] = useState<Order>('stack');
   const needle = find.trim().toLowerCase();
   const shown = sellable
-    .filter((id) => !needle || ITEMS[id].name.toLowerCase().includes(needle))
+    .filter((id) => !needle || itemMatches(id, needle))
     .filter((id) => kind === 'All' || itemGroup(id) === kind)
     .sort((a, b) => {
       const pa = ITEMS[a].sellPrice;
       const pb = ITEMS[b].sellPrice;
-      if (order === 'name') return ITEMS[a].name.localeCompare(ITEMS[b].name);
-      if (order === 'cheap') return pa - pb;
-      if (order === 'dear') return pb - pa;
-      return pb * (s.bank[b] ?? 0) - pa * (s.bank[a] ?? 0);
+      if (order === 'name') return compareItems(a, b);
+      if (order === 'cheap') return pa - pb || compareItems(a, b);
+      if (order === 'dear') return pb - pa || compareItems(a, b);
+      return pb * (s.bank[b] ?? 0) - pa * (s.bank[a] ?? 0) || compareItems(a, b);
     });
   const blocked = itemId ? consignBlocker(s, itemId, qty) : 'Choose something first.';
 
@@ -271,7 +273,7 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
               }}
             >
               <span>
-                {ITEMS[id].icon} {ITEMS[id].name} <span className="faint text-xs">· you hold {fmt(s.bank[id] ?? 0)}</span>
+                {ITEMS[id].icon} {itemName(id)} <span className="faint text-xs">· you hold {fmt(s.bank[id] ?? 0)}</span>
               </span>
               <span className="text-xs">💠 {fmt(ITEMS[id].sellPrice)} each</span>
             </button>
@@ -281,7 +283,7 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
         {itemId && (
           <div className="col stack-1">
             <span className="muted text-sm">How many (you hold {(s.bank[itemId] ?? 0).toLocaleString()})</span>
-            <AmountSlider value={qty} max={s.bank[itemId] ?? 1} onChange={setQty} label={`How many ${ITEMS[itemId].name} to consign`} />
+            <AmountSlider value={qty} max={s.bank[itemId] ?? 1} onChange={setQty} label={`How many ${itemName(itemId)} to consign`} />
           </div>
         )}
         {itemId && (
@@ -299,7 +301,7 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
             className="primary"
             onClick={() => {
               if (game.consignItem(itemId, qty)) {
-                onMessage(`${qty}× ${ITEMS[itemId].name} handed over. It sells at the next auction.`);
+                onMessage(`${qty}× ${itemName(itemId)} handed over. It sells at the next auction.`);
                 setItemId('');
                 setQty(1);
               }
@@ -318,7 +320,7 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
           s.auction.consignments.map((c, i) => (
             <div key={`${c.itemId}-${i}`} className="spread">
               <span>
-                {ITEMS[c.itemId]?.icon} {c.qty}× {ITEMS[c.itemId]?.name ?? c.itemId}
+                {ITEMS[c.itemId]?.icon} {c.qty}× {itemName(c.itemId)}
               </span>
               <span>{c.payout.toLocaleString()}</span>
             </div>

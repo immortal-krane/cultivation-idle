@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { THIRD_SOCKET_LEVEL } from '../data/enchanting';
 import { GATHER_TOOLS } from '../data/gatheringTools';
 import { ITEMS } from '../data/items';
+import { compareItems } from '../data/itemNames';
 import type { SkillId } from '../data/types';
 import type { GlyphHolder } from '../engine/state';
 import { gatherToolBonus, GLYPH_HOLDERS, inscribeBlocker, slotGlyphs, socketCount } from '../engine/systems/enchanting';
@@ -51,7 +52,7 @@ function HolderSockets({ holder }: { holder: GlyphHolder }) {
       const slot = ITEMS[id]?.glyph?.slot;
       return (slot === holder || (slot === 'tool' && isTool(holder))) && itemCount(s, id) > 0;
     })
-    .sort((a, b) => ITEMS[b].glyph!.grade - ITEMS[a].glyph!.grade || ITEMS[a].name.localeCompare(ITEMS[b].name));
+    .sort((a, b) => ITEMS[b].glyph!.grade - ITEMS[a].glyph!.grade || compareItems(a, b));
   return (
     <div className="card col" style={{ flex: 1, minWidth: 200, gap: 8 }}>
       <strong>{HOLDER_LABEL[holder]}</strong>

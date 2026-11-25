@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { GIFT_KINDS } from '../data/gifts';
 import { CALAMITY_BY_ID } from '../data/heavenBoss';
-import { ORDER_BY_KIND, PLACE_BY_ID } from '../data/sectWork';
+import { expeditionScoreText, ORDER_BY_KIND, PLACE_BY_ID } from '../data/sectWork';
 import { onlineHistory, type HistoryEntry } from '../platform/receipts';
 
 /**
@@ -79,7 +79,7 @@ function historyLine(r: HistoryEntry): [string, { says: string; done: boolean } 
     case 'sect_gift':
       return [`You gave a gift to ${who}.`, null];
     case 'expedition':
-      return [`Your share of the expedition to ${r.place ? PLACE_BY_ID[r.place].name : 'the wilds'} (${Math.round((r.score ?? 0) * 100)}%).`, settled(r)];
+      return [`Your share of the expedition to ${r.place ? PLACE_BY_ID[r.place].name : 'the wilds'} (${expeditionScoreText(r.score ?? 0)}).`, settled(r)];
     case 'calamity':
       return [`Your share of ${r.form ? CALAMITY_BY_ID[r.form].name : 'Heaven’s Calamity'} (${(r.points ?? 0).toFixed(1)} points${r.outcome === 'won' ? ', it fell' : ''}).`, settled(r)];
     case 'sect_order':

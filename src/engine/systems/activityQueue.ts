@@ -19,6 +19,7 @@ import { belowBlocker } from './worldBelow';
 import { realmFightBlocker } from './secretRealm';
 import { amount } from '../numText';
 import { runsAt } from './queueProjection';
+import { isTravelling } from './place';
 
 // One queue for every activity (El [FATE], 2026-11-09). The work queue (crafts, a player's
 // suggestion) and the combat queue (Fěr, XjoeCZ) were two lists on two pages; now crafts, fights and
@@ -252,9 +253,12 @@ function leaveCombat(s: GameState): void {
   s.buffs = s.buffs.filter((b) => b.kind !== 'technique');
 }
 
+const ROAD_REASON = 'You are on the road. Wait until you arrive.';
+
 /** Start a job, or say why it cannot be started now. */
 function tryStart(g: GameContext, job: QueueJob): string | null {
   const s = g.state;
+  if (isTravelling(s) && job.kind !== 'timed') return ROAD_REASON;
   if (job.kind === 'craft') {
     const def = SKILL_ACTIONS[job.actionId];
     if (!def) return 'No such recipe';
@@ -274,6 +278,9 @@ function tryStart(g: GameContext, job: QueueJob): string | null {
     s.action = { type: 'combat', regionId: job.regionId, monsterId: job.monsterId, queued: true };
     return null;
   }
+  // On the road only qi circulation goes on (the manual buttons say the same, game.ts sealedIn):
+  // the rest of the queue waits for the town at the end of it.
+  if (isTravelling(s) && job.activity !== 'meditate') return ROAD_REASON;
   switch (job.activity) {
     case 'meditate':
       leaveCombat(s);
@@ -442,6 +449,7 @@ export const IDLE_ACTIVITIES: { id: IdleActivity; name: string; opens: string }[
 /** Why the default activity cannot be done now, or null. Meditation always can. */
 export function idleBlocker(g: GameContext, id: IdleActivity): string | null {
   const s = g.state;
+  if (id !== 'meditate' && isTravelling(s)) return ROAD_REASON;
   if (id === 'nurtureSoul') return nurtureBlocker(s);
   if (id === 'temper') {
     const check = canTemper(g);
@@ -463,6 +471,11 @@ export function startIdle(g: GameContext, waiting: boolean): void {
   if (want === 'nurtureSoul' && !blocked) s.action = { type: 'nurtureSoul', ...mark };
   else if (want === 'temper' && !blocked) s.action = { type: 'temper', progressSec: 0, ...mark };
   else s.action = { type: 'meditate', ...mark };
+  // The default waits for the road to end (resumeAfterRoad), and says nothing: the road is no fault.
+  if (blocked === ROAD_REASON) {
+    lastIdleBlock.set(s, null);
+    return;
+  }
   if (blocked && lastIdleBlock.get(s) !== blocked) {
     const name = IDLE_ACTIVITIES.find((a) => a.id === want)?.name ?? 'Your default activity';
     g.log(`${name} cannot be done now: ${tidy(blocked)}. You meditate instead.`, 'info');
@@ -470,6 +483,25 @@ export function startIdle(g: GameContext, waiting: boolean): void {
   lastIdleBlock.set(s, blocked);
 }
 const lastIdleBlock = new WeakMap<GameState, string | null>();
+
+/**
+ * You have arrived: what waited for the road starts now. A queue that was waiting tries again at
+ * once; the default activity, which could only meditate on the road, is done after all.
+ */
+export function resumeAfterRoad(g: GameContext): void {
+  const s = g.state;
+  if (queueWaiting(s)) {
+    if (!runQueue(g)) startIdle(g, true);
+    waitedSec.set(s, 0);
+    return;
+  }
+  const a = s.action;
+  if (a && a.type === 'meditate' && 'idle' in a && a.idle && (s.idleActivity ?? 'meditate') !== 'meditate') {
+    startIdle(g, !!a.queued && s.activityQueue.length > 0);
+    if (s.action?.type !== 'meditate') g.log(`You turn to ${s.action?.type === 'temper' ? 'tempering your body' : 'nurturing your soul'}, your default activity.`, 'info');
+  }
+  g.invalidate();
+}
 
 /** Choose the default activity. Meditation is always allowed; the others once their page is open. */
 export function setIdleActivity(state: GameState, id: IdleActivity): boolean {

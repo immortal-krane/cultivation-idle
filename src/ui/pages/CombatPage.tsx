@@ -13,20 +13,21 @@ import { wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { MONSTERS, PATHS, REGIONS, regionFloor, TECHNIQUES } from '../../data/combat';
 import { gradeMult, gradeNameOf, ITEM_LIST, ITEMS } from '../../data/items';
+import { compareItems, itemName } from '../../data/itemNames';
 import { itemCount } from '../../engine/systems/inventory';
 import { MANUALS } from '../../data/manuals';
 import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
 import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS, VAULT_DUNGEONS } from '../../data/dungeons';
-import { AUTO_HEAL_DESPERATE, beastLore, elementMultiplier, hitChance, monsterCombatant, realmSuppression, resourceValue, resumeBlocker } from '../../engine/systems/combat';
+import { AUTO_HEAL_DESPERATE, beastLore, elementMultiplier, enemyStrikeChance, realmSuppression, resourceValue, resumeBlocker, yourStrikeChance } from '../../engine/systems/combat';
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ConfirmButton, ElementTag, PageHeader, PageTabs, SteadySelect } from '../components';
 import { WorldEventsPanel } from './WorldEventsPage';
 import { eventsWaiting } from './eventsWaiting';
 import { currentRealm } from '../../engine/systems/secretRealm';
-import { describeModifier, duration, fmt, fmtInt, pct, fmtBar } from '../format';
+import { describeModifier, duration, fmt, fmtInt, pct, pctDown, fmtBar } from '../format';
 import { useGame } from '../useGame';
 import { PATH_LOOK, STAMPS } from '../pathLooks';
 import { PathGlyph } from '../art/Art';
@@ -109,7 +110,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
     <div>
       <PageHeader icon={<PathGlyph id={path.id} size={32} />} title="Combat" subtitle={`${path.name}. Level ${lvl} / ${cap}`}>
         <div style={{ width: 220 }}>
-          <Bar kind="gold" value={levelProgress(s.paths[path.id].xp, cap)} max={1} label={lvl >= cap ? 'Level cap reached' : `${pct(levelProgress(s.paths[path.id].xp, cap))} to level ${lvl + 1}`} />
+          <Bar kind="gold" value={levelProgress(s.paths[path.id].xp, cap)} max={1} label={lvl >= cap ? 'Level cap reached' : `${pctDown(levelProgress(s.paths[path.id].xp, cap))} to level ${lvl + 1}`} />
         </div>
       </PageHeader>
 
@@ -308,7 +309,6 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
   const game = useGame();
   const s = game.state;
   const m = MONSTERS[monsterId];
-  const stats = playerStats(s, game.mods());
   const fighting = s.action?.type === 'combat' && s.action.monsterId === monsterId;
   const myElement = MANUALS[s.player.manual].element;
   const suppression = realmSuppression(s.player.realm, m.realm);
@@ -362,7 +362,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
               {fmt(m.attack)} <span className="faint">({m.damageType})</span>
             </span>
             <span>Your hit chance</span>
-            <span>{pct(hitChance(stats.accuracy, m.evasion))}</span>
+            <span>{pct(yourStrikeChance(game, m))}</span>
           </div>
           <div className="kv detail-3">
             <span>Damage modifier</span>
@@ -509,7 +509,6 @@ function BattlePanel() {
   const stats = playerStats(s, game.mods());
   const path = PATHS[s.player.activePath];
   const mismatch = weaponMismatch(s);
-  const enemy = monsterCombatant(m);
   const settings = useSettings();
   const p = s.player;
 
@@ -669,7 +668,7 @@ function BattlePanel() {
           )}
           <div className="kv detail-2" style={{ marginTop: 6 }}>
             <span>Enemy hits you</span>
-            <span>{pct(hitChance(enemy.accuracy, stats.evasion))}</span>
+            <span>{pct(enemyStrikeChance(game, m, c.effects))}</span>
           </div>
           <div className="kv detail-3">
             <span>Damage dealt (every life)</span>
@@ -846,7 +845,7 @@ function DungeonList() {
 function TalismanBelt() {
   const game = useGame();
   const s = game.state;
-  const talismans = Object.keys(s.bank).filter((id) => ITEMS[id]?.talisman?.combat);
+  const talismans = Object.keys(s.bank).filter((id) => ITEMS[id]?.talisman?.combat).sort(compareItems);
   return (
     <section className="panel col">
       <strong>Talisman Belt</strong>
@@ -857,10 +856,10 @@ function TalismanBelt() {
         {s.talismanBelt.map((current, i) => (
           <SteadySelect key={i} aria-label={`Talisman slot ${i + 1}`} value={current ?? ''} onChange={(e) => game.setTalismanSlot(i, e.target.value || null)} style={{ flex: 1, minWidth: 180 }}>
             <option value="">· Empty ·</option>
-            {current && !talismans.includes(current) && <option value={current}>{ITEMS[current].name} (0)</option>}
+            {current && !talismans.includes(current) && <option value={current}>{itemName(current)} (0)</option>}
             {talismans.map((id) => (
               <option key={id} value={id}>
-                {ITEMS[id].icon} {ITEMS[id].name} ({s.bank[id]})
+                {ITEMS[id].icon} {itemName(id)} ({s.bank[id]})
               </option>
             ))}
           </SteadySelect>
@@ -1042,18 +1041,18 @@ function PracticePanel({ monsterId }: { monsterId: string }) {
 function AutoHealSettings() {
   const game = useGame();
   const s = game.state;
-  const healing = Object.keys(s.bank).filter((id) => ITEMS[id]?.pill?.heal || ITEMS[id]?.food);
+  const healing = Object.keys(s.bank).filter((id) => ITEMS[id]?.pill?.heal || ITEMS[id]?.food).sort(compareItems);
   return (
     <section className="panel row wrap">
       <strong>Auto-consume healing pill</strong>
       <SteadySelect aria-label="Healing item to use automatically" value={s.autoHeal.itemId ?? ''} onChange={(e) => game.setAutoHeal(e.target.value || null, s.autoHeal.thresholdPct)}>
         <option value="">None</option>
         {s.autoHeal.itemId && !healing.includes(s.autoHeal.itemId) && (
-          <option value={s.autoHeal.itemId}>{ITEMS[s.autoHeal.itemId]?.name} (0)</option>
+          <option value={s.autoHeal.itemId}>{itemName(s.autoHeal.itemId)} (0)</option>
         )}
         {healing.map((id) => (
           <option key={id} value={id}>
-            {ITEMS[id].name} ({s.bank[id]})
+            {itemName(id)} ({s.bank[id]})
           </option>
         ))}
       </SteadySelect>

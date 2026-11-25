@@ -1,4 +1,5 @@
 import { ITEMS } from '../../data/items';
+import { compareItems, itemName } from '../../data/itemNames';
 import { TEMPER_MIN_HP_PCT } from '../../data/physiques';
 import { useGame } from '../useGame';
 
@@ -11,17 +12,17 @@ export function TemperFood() {
   const game = useGame();
   const s = game.state;
   const eat = s.physique.autoEat ?? { itemId: null, thresholdPct: 50 };
-  const foods = Object.keys(s.bank).filter((id) => ITEMS[id]?.food && s.bank[id] > 0);
+  const foods = Object.keys(s.bank).filter((id) => ITEMS[id]?.food && s.bank[id] > 0).sort(compareItems);
   if (!foods.length && !eat.itemId) return null;
   return (
     <section className="panel row wrap">
       <strong>Eat while tempering</strong>
       <select aria-label="Food to eat while tempering" value={eat.itemId ?? ''} onChange={(e) => game.setTemperFood(e.target.value || null, eat.thresholdPct)}>
         <option value="">Nothing: rest instead</option>
-        {eat.itemId && !foods.includes(eat.itemId) && <option value={eat.itemId}>{ITEMS[eat.itemId]?.name} (0)</option>}
+        {eat.itemId && !foods.includes(eat.itemId) && <option value={eat.itemId}>{itemName(eat.itemId)} (0)</option>}
         {foods.map((id) => (
           <option key={id} value={id}>
-            {ITEMS[id].name} ({s.bank[id]})
+            {itemName(id)} ({s.bank[id]})
           </option>
         ))}
       </select>

@@ -1,7 +1,8 @@
+import { chancePct } from './oddsText';
 import type { ReactNode } from 'react';
 import { matchupNotes, powerAgainst } from '../engine/systems/power';
 import type { DuelStats } from '../engine/systems/rivals';
-import { fmt, pct } from './format';
+import { fmt } from './format';
 import { powerTone, type Side } from './powerTone';
 
 /**
@@ -38,7 +39,7 @@ export function DuelMatchup({ me, them, odds }: { me: DuelStats; them: DuelStats
         {odds !== undefined && (
           <>
             {' '}
-            · odds <span className={odds >= 0.5 ? 'jade' : 'danger-text'}>{pct(odds)}</span>
+            · odds <span className={odds >= 0.5 ? 'jade' : 'danger-text'}>{chancePct(odds)}</span>
           </>
         )}
       </span>

@@ -29,6 +29,22 @@ export function pct(n: number, digits = 0): string {
   return `${(n * 100).toFixed(digits)}%`;
 }
 
+/** A rare find's chance with the precision to see a bonus: two decimals under ten percent. */
+export function rarePct(n: number): string {
+  return pct(n, n < 0.1 ? 2 : 1);
+}
+
+/**
+ * Progress toward a goal or threshold, as a percentage that never rounds up into it: 99.6% reads
+ * "99.6%" at one digit and "99%" at none, and 0.96% of a boss reads "0.96%", never "1%". Floors,
+ * with a small tolerance so 0.29 (stored as 0.28999..) still reads 29.
+ */
+export function pctDown(n: number, digits = 0): string {
+  const f = Math.pow(10, digits);
+  const v = Math.max(0, Math.floor(n * 100 * f + 1e-7) / f);
+  return `${v.toFixed(digits)}%`;
+}
+
 /** An estimate, said as one: "about 4 min", not a countdown to the second that pretends to be exact. */
 export function about(sec: number): string {
   if (sec < 60) return 'under a minute';

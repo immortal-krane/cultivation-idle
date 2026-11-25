@@ -92,7 +92,7 @@ export interface OpportunityDef {
   /** Involves a rival (text may use {rival}); optional relationship bounds for who can appear. */
   rival?: { minRelation?: number; maxRelation?: number };
   /** Involves a Dao companion candidate (text may use {companion}, {companionTitle}, {companionMeet}). */
-  companion?: { stage: 'unmet' | 'courting' | 'partner'; minAffinity?: number; jealousy?: boolean; betrayal?: boolean };
+  companion?: { stage: 'unmet' | 'courting' | 'partner'; minAffinity?: number; jealousy?: boolean; betrayal?: boolean; breakthrough?: boolean };
   text: string;
   choices: Choice[];
   /** Only ever arrives as a follow-up to an earlier choice, never at random. */
@@ -472,7 +472,7 @@ OPPORTUNITIES.push(
     ],
   },
   {
-    id: 'partnerBreakthrough', title: 'Your Partner’s Breakthrough', icon: '🌀', sources: ['meditate', 'explore'], minRealm: 1, weight: 3, companion: { stage: 'partner' },
+    id: 'partnerBreakthrough', title: 'Your Partner’s Breakthrough', icon: '🌀', sources: ['meditate', 'explore'], minRealm: 1, weight: 3, companion: { stage: 'partner', breakthrough: true },
     text: '{companion} enters seclusion to break through. The qi around the cave grows wild.',
     choices: [
       { id: 'guard', label: 'Stand guard', success: { text: 'Nothing disturbs {companion}, who emerges stronger and finds you still waiting.', bond: 60, karma: 2, partnerBreakthrough: true } },

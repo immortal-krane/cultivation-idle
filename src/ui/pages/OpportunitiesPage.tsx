@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { ChoiceKey } from '../choiceKeys';
 import { oppKey, standingOffered } from '../../engine/systems/standing';
 import { useState } from 'react';
@@ -5,7 +6,7 @@ import { ITEMS } from '../../data/items';
 import { OPPORTUNITIES, OPPORTUNITY_BY_ID, OPPORTUNITY_EXPIRE_MS, OPPORTUNITY_INBOX_MAX, type Choice, type OpportunityDef } from '../../data/opportunities';
 import { realmTitle } from '../../data/realms';
 import type { OpportunityInstance } from '../../engine/state';
-import { canAfford, choiceCost, describeCheck, fillText, opportunityChancePerMin } from '../../engine/systems/opportunities';
+import { canAfford, choiceCost, describeCheck, fillText, opportunityStatus } from '../../engine/systems/opportunities';
 import { Modal, PageHeader, RealClock, ConfirmButton } from '../components';
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -19,6 +20,7 @@ export function OpportunitiesPage() {
   const result = game.lastOpportunity;
   const [tab, setTab] = useState<'waiting' | 'record'>('waiting');
   const coming = s.opportunities.pending.length;
+  const status = opportunityStatus(game);
 
   return (
     <div>
@@ -26,8 +28,9 @@ export function OpportunitiesPage() {
 
       <section className="panel spread wrap mb-4">
         <span>
-          Chance while active: <span>{pct(opportunityChancePerMin(game), 1)} per minute</span>
-          <span className="faint"> (luck raises it)</span>
+          Discovery rate: <span>{status.ratePerMin.toFixed(3)} encounters per active minute</span>
+          <span className="faint"> (luck raises it) · {pct(status.anyPerMin, 1)} to find at least one in a minute</span>
+          <div className="muted">{status.note}</div>
         </span>
         <span className="muted">
           {inbox.length} / {OPPORTUNITY_INBOX_MAX} waiting · {s.stats.opportunitiesFound ?? 0} found across every life
@@ -140,7 +143,7 @@ export function ChoiceCard({ inst, choice, n }: { inst: OpportunityInstance; cho
       {check && (
         <div className={`text-xs ${check.met === false ? 'danger-text' : check.met ? 'jade' : 'muted'}`}>
           {check.label}
-          {check.odds !== null && `, ${pct(check.odds)} to succeed`}
+          {check.odds !== null && `, ${chancePct(check.odds)} to succeed`}
           {check.met === false && ', not met (will fail)'}
         </div>
       )}

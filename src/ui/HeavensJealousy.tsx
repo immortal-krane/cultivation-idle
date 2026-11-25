@@ -1,3 +1,4 @@
+import { chancePct } from './oddsText';
 import { useState } from 'react';
 import { FETTER_COUNT, FETTER_GAIN, HEAT_MAX, HIDE_COOL, TIGHT_HEAT, fetterBlocker, fetterRealm, fetterState } from '../engine/systems/fetters';
 import { HUNT_PIP, HUNT_WOUND_PCT, MAX_JEALOUSY, huntLeftSec, huntOdds, jealousy, jealousyRealmName } from '../engine/systems/jealousy';
@@ -44,7 +45,7 @@ export function HeavensJealousyPanel() {
         <div className="card col stack-1">
           <strong className="warning-text">Heaven’s hunters have found you</strong>
           <span className="text-sm">
-            Immortals of the Heavenly Sovereign, chosen to match you as heaven’s storms are: a little weaker at first, stronger as its jealousy grows. Your odds: <strong>{Math.round(huntOdds(game) * 100)}%</strong>. Beaten,
+            Immortals of the Heavenly Sovereign, chosen to match you as heaven’s storms are: a little weaker at first, stronger as its jealousy grows. Your odds: <strong>{chancePct(huntOdds(game))}</strong>. Beaten,
             they leave spirit stones and insight into the Dao of Heaven, and heaven resents you the more. Lose, and you are wounded ({HUNT_WOUND_PCT}%
             cultivation for a while), nothing taken.
           </span>

@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { Fragment, useState } from 'react';
 import { fmt } from '../format';
 import { DISCIPLE_TIERS } from '../../data/discipleStories';
@@ -382,7 +383,7 @@ function Gathering() {
         {s.lineage.disciples.map((d) => (
           <Fragment key={d.uid}>
             <span>{d.name}</span>
-            <span className="muted">{Math.round(gatheringChance(d) * 100)}% a bout</span>
+            <span className="muted">{chancePct(gatheringChance(d))} a bout</span>
           </Fragment>
         ))}
       </div>

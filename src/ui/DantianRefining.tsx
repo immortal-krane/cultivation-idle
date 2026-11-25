@@ -1,3 +1,4 @@
+import { chancePct } from './oddsText';
 import { Fragment, useState } from 'react';
 import type { DantianTarget } from '../data/dantianRefining';
 import { ITEMS } from '../data/items';
@@ -13,7 +14,7 @@ import {
   TARGET_NAME,
 } from '../engine/systems/dantianRefining';
 import { Bar } from './components';
-import { duration, fmt, pct } from './format';
+import { duration, fmt } from './format';
 import { useGame } from './useGame';
 
 /**
@@ -116,7 +117,7 @@ function TrialBlock() {
             <strong>
               The trial: {currentGradeName(s, work.target)} to {nextGradeName(s, work.target)}
             </strong>
-            <span className="gold">{pct(trial.chance)}</span>
+            <span className="gold">{chancePct(trial.chance)}</span>
           </div>
           <div className="kv text-xs detail-2">
             {trial.parts.map((p) => (
@@ -129,7 +130,7 @@ function TrialBlock() {
               </Fragment>
             ))}
           </div>
-          {trial.chance < trial.parts.reduce((sum, p) => sum + p.value, 0) && <span className="faint text-xs">The odds of this step go no higher than {pct(trial.chance)}.</span>}
+          {trial.chance < trial.parts.reduce((sum, p) => sum + p.value, 0) && <span className="faint text-xs">The odds of this step go no higher than {chancePct(trial.chance)}.</span>}
           <div className="row wrap">
             <button className="small primary" disabled={!trial.ready} title={trial.reason ?? undefined} onClick={() => setResult(game.attemptRefining())}>
               Face the trial

@@ -342,12 +342,38 @@ export function blowFrom(g: GameContext, m: MonsterDef) {
   return roll(g, pressed(s, monsterCombatant(m)), playerCombatant(s, playerStats(s, g.mods())), 1, m.damageType);
 }
 
+/** The accuracy roll of one strike, with Gravity's pull on the defender's evasion (normal foes and bosses differ). */
+function landChance(a: Combatant, d: Combatant): number {
+  const ground = d.boss ? (a.groundBoss ?? 0) : (a.ground ?? 0);
+  return hitChance(a.accuracy, d.evasion * (1 - ground));
+}
+
+/**
+ * Odds that one ordinary strike lands, for the fight screen: the same accuracy roll and Half-There
+ * (Mist) avoidance as `roll`, multiplied (the avoidance rolls first, independently). `cannotMiss` arts
+ * skip the accuracy roll but not Mist. Never touches the RNG.
+ */
+function strikeOdds(a: Combatant, d: Combatant, cannotMiss: boolean): number {
+  return (1 - (d.fade ?? 0)) * (cannotMiss ? 1 : landChance(a, d));
+}
+
+/** Your chance to land an ordinary strike on `m` (Gravity counted). */
+export function yourStrikeChance(g: GameContext, m: MonsterDef, effects?: EnemyEffects, cannotMiss = false): number {
+  const s = g.state;
+  return strikeOdds(playerCombatant(s, playerStats(s, g.mods())), monsterCombatant(m, effects), cannotMiss);
+}
+
+/** Chance that `m`'s ordinary strike hits you (Mist counted, even for a blow that cannot miss). */
+export function enemyStrikeChance(g: GameContext, m: MonsterDef, effects?: EnemyEffects, cannotMiss = false): number {
+  const s = g.state;
+  return strikeOdds(pressed(s, monsterCombatant(m, effects)), playerCombatant(s, playerStats(s, g.mods())), cannotMiss);
+}
+
 function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: DamageType, cannotMiss = false, element = a.element) {
   const rng = g.state.rng;
   // Half-There misses even what cannot miss.
   if (d.fade && chance(rng, d.fade)) return { hit: false, amount: 0, crit: false, faded: true };
-  const ground = d.boss ? (a.groundBoss ?? 0) : (a.ground ?? 0);
-  if (!cannotMiss && !chance(rng, hitChance(a.accuracy, d.evasion * (1 - ground)))) return { hit: false, amount: 0, crit: false };
+  if (!cannotMiss && !chance(rng, landChance(a, d))) return { hit: false, amount: 0, crit: false };
   const crit = chance(rng, a.critChance / 100);
   // Before Told Apart: a plain strike takes whichever of your root's elements bites deepest.
   if (a.rootElements && element === a.element) {
@@ -933,13 +959,19 @@ export function dropOdds(state: GameState, mods: ModifierTotals, base: number): 
   return { base, fortune, loot, chance: Math.min(1, base * fortune * loot) };
 }
 
+/** The Cloud Sea doubles a successful loot entry one time in ten: 1.1 items per drop on average. */
+export const CLOUD_DOUBLE_CHANCE = 0.1;
+export function lootDoubling(state: GameState): number {
+  return atUnity(state, 'cloud') ? 1 + CLOUD_DOUBLE_CHANCE : 1;
+}
+
 export function rollLoot(g: GameContext, loot: LootEntry[], source: string): void {
   const s = g.state;
   const mods = g.mods();
   for (const entry of loot) {
     if (!chance(s.rng, dropOdds(s, mods, entry.chance).chance)) continue;
     // The Cloud Sea: now and then it comes twice.
-    const qty = randInt(s.rng, entry.min, entry.max) * (atUnity(s, 'cloud') && chance(s.rng, 0.1) ? 2 : 1);
+    const qty = randInt(s.rng, entry.min, entry.max) * (atUnity(s, 'cloud') && chance(s.rng, CLOUD_DOUBLE_CHANCE) ? 2 : 1);
     addItem(s, entry.itemId, qty);
     if (entry.chance <= RARE_DROP) g.log(`${source} yields ${qty > 1 ? `${qty}× ` : ''}${ITEMS[entry.itemId].name}!`, 'loot');
   }

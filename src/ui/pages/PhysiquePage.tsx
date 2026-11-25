@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { TECHNIQUES } from '../../data/combat';
 import { BODY_METHOD_BY } from '../../data/bodyMethods';
 import { bodyMethodModifiers, knownBodyMethods } from '../../engine/systems/soul';
@@ -146,6 +147,8 @@ export function PhysiquePage() {
   const tab = (chosen === 'road' && !road) || (chosen === 'bloodline' && !blood) ? 'body' : chosen;
   return (
     <div>
+      {/* Qi, Body and Soul, one press from each other, first on all three pages (ui/RoadSwitch.tsx). */}
+      <RoadSwitch here="body" />
       <PageHeader
         icon={<PageGlyph name="physique" size={32} />}
         title="Physiques"
@@ -155,10 +158,6 @@ export function PhysiquePage() {
             : 'Your body climbs from Mortal to Transcendent. The bodies you forge are carried beside it.'
         }
       />
-      {/* Qi, Body and Soul, one press from each other (ui/RoadSwitch.tsx). */}
-      <div className="page-roads">
-        <RoadSwitch here="body" />
-      </div>
 
       <PageTabs label="Physique" tabs={PHYSIQUE_TABS.filter(([id]) => (id !== 'road' || road) && (id !== 'bloodline' || blood))} value={tab} onChange={setTab} />
 
@@ -307,7 +306,7 @@ function NextRank() {
       <div className="section-title">
         Rise to {next.name}{' '}
         <span className="faint text-xs">
-          trial at {realmTitle(next.realmReq)} · {pct(preview.chance)}
+          trial at {realmTitle(next.realmReq)} · {chancePct(preview.chance)}
         </span>
       </div>
       <div className="faint text-xs detail-2">{next.trait}</div>
@@ -391,7 +390,7 @@ function AscentTrial({ targetName, rankName }: { targetName: string; rankName: s
         <strong>
           Trial into the {rankName} rank: the {targetName}
         </strong>
-        <strong>{pct(preview.chance)}</strong>
+        <strong>{chancePct(preview.chance)}</strong>
       </div>
       {preview.cost.length > 0 && (
         <div className="text-sm">
@@ -601,7 +600,7 @@ function BodyTrial({ id }: { id: string }) {
     <div className="card" style={{ background: 'var(--bg-2)' }}>
       <div className="spread">
         <strong>Tempering Trial → {PHYSIQUE_STAGE_NAMES[b.stage + 1]}</strong>
-        <strong>{pct(trial.chance)}</strong>
+        <strong>{chancePct(trial.chance)}</strong>
       </div>
       {trial.cost.length > 0 && (
         <div className="text-sm">
@@ -874,7 +873,7 @@ function BeyondGradeSix({ id }: { id: string }) {
         return (
           <div key={k} className="spread wrap" style={{ gap: 6 }}>
             <span className="text-sm" style={{ flex: '1 1 220px' }}>
-              {describeModifier(k, p.now)} → {describeModifier(k, p.next)} · {pct(p.chance)}
+              {describeModifier(k, p.now)} → {describeModifier(k, p.next)} · {chancePct(p.chance)}
               <span className="faint text-xs">
                 {' '}
                 ·{' '}

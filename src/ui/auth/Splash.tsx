@@ -47,7 +47,7 @@ export function SessionSplash({ text, progress }: { text: string; progress?: num
         {progress !== undefined && (
           <div className="splash-progress">
             <Bar value={progress} max={1} ariaLabel="Catching up on your time away" />
-            <span className="faint text-xs">{Math.round(progress * 100)}%</span>
+            <span className="faint text-xs">{Math.floor(progress * 100 + 1e-7)}%</span>
           </div>
         )}
       </div>

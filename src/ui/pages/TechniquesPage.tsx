@@ -27,7 +27,7 @@ import { manualCompatibility } from '../../engine/systems/cultivation';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ElementTag, GradeTag, ModifierList, PageHeader, PageTabs } from '../components';
 import { usePageTab } from '../usePageTab';
-import { describeModifier, fmt, pct } from '../format';
+import { describeModifier, fmt, pct, pctDown } from '../format';
 import { techniqueEffects } from '../techniqueEffects';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
@@ -156,7 +156,7 @@ export function TechniquesPage() {
                     <span className="tag">×{m.cultivationMult} cultivation</span>
                   </div>
                   <div className={`${compat.mult > 1 ? 'jade' : compat.mult < 1 ? 'danger-text' : 'muted'} text-xs`}>
-                    {compat.label} (×{Math.round(compat.mult * 100) / 100})
+                    {compat.label}{compat.label.includes("(×") ? ", in all" : ""} ×{Math.round(compat.mult * 100) / 100}
                   </div>
                   <div className="muted text-sm">{m.description}</div>
                   <ModifierList modifiers={m.modifiers} />
@@ -199,7 +199,7 @@ function PathSummary() {
           </span>
         </div>
       </div>
-      <Bar kind="gold" value={levelProgress(s.paths[path.id].xp, cap)} max={1} label={lvl >= cap ? 'Level cap reached' : `${pct(levelProgress(s.paths[path.id].xp, cap))} to level ${lvl + 1}`} />
+      <Bar kind="gold" value={levelProgress(s.paths[path.id].xp, cap)} max={1} label={lvl >= cap ? 'Level cap reached' : `${pctDown(levelProgress(s.paths[path.id].xp, cap))} to level ${lvl + 1}`} />
       <p className="muted text-sm path-summary-text detail-2">{path.description}</p>
       <div className="faint text-xs">Per level: {path.perLevel.map((m) => describeModifier(m.key, m.value)).join(', ')}</div>
       {/* Which Dao its kills feed, said plainly: each path its own Dao since stage 42 (Haru looked for a Dao of the Fan). */}

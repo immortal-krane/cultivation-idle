@@ -115,6 +115,24 @@ describe('nurturing the soul', () => {
     expect(g.state.action?.type).toBe('meditate');
   });
 
+  it('at the peak with Clarity low, Still Contemplation keeps restoring Clarity and force stays capped', () => {
+    const g = game(4);
+    g.state.soul.rank = AWAKENED_RANK;
+    g.state.soul.anchor = 'name';
+    toPeak(g);
+    g.state.soul.clarity = 20;
+    g.state.soul.deep = true;
+    g.nurtureSoul();
+    expect(g.state.action?.type).toBe('nurtureSoul');
+    g.simulate(600, 5);
+    expect(g.state.soul.clarity).toBeGreaterThan(20);
+    expect(g.state.soul.force).toBe(stageForce(AWAKENED_RANK));
+    expect(g.state.soul.stage).toBe(SOUL_STAGES.length - 1);
+    g.simulate(3600 * 4, 10);
+    expect(g.state.soul.clarity).toBe(100);
+    expect(g.state.action?.type).toBe('meditate');
+  });
+
   it('is paced by the soul’s strength', () => {
     expect(soulTalent(game(4, 'divine').state).pace).toBeGreaterThan(soulTalent(game(4, 'frail').state).pace);
   });

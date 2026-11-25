@@ -49,6 +49,30 @@
   align-items: start;
 }
 .overview-goal { display: grid; gap: 4px; }
+
+/* What other pages show as boxes over the page, drawn here as lines of the panel they belong to:
+   the raid and the absence in Now, the first visit's paragraph and the fortune sticks in what waits.
+   A hairline between, as the queue has, and no second border. */
+.overview-now .away-note.inline {
+  margin: 0;
+  padding: var(--space-3) 0 0;
+  border-top: 1px solid var(--border);
+}
+.overview-ready .intro-card {
+  margin: 0;
+  padding: 0 0 var(--space-3);
+  max-width: none;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+.overview-ready .daily-fortune.inline { margin: 0; }
+.overview-ready .overview-list + .daily-fortune.inline {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+.daily-fortune.inline .fortune-cylinder { width: 40px; height: 60px; }
 .overview-page .num { font-variant-numeric: tabular-nums; }
 
 /* "Something is waiting" on a tab (the Combat page's World Events), as the sidebar marks a page. */

@@ -1,0 +1,29 @@
+/* A profession's page (ui/pages/SkillPage.tsx, ArtisanPanels.tsx): the job first, then the setup as
+   one line, then the recipes. The thing comes first and its press sits at the right edge (DESIGN.md 4a). */
+
+/* The setup in one line ending in Change; the controls open beneath it. */
+.setup-line,
+.prof-now-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.setup-summary,
+.prof-now-line > span:first-child {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.setup-line > button,
+.prof-now-line > button {
+  flex: 0 0 auto;
+}
+.setup-fold > .col {
+  padding-top: 8px;
+}
+
+/* The recipe search takes the room on its row, so its hint reads whole and its label stays on one line. */
+.recipe-find-field { flex: 1 1 18rem; }
+.recipe-find-field input { flex: 1; min-width: 0; }
+.recipe-find-field .nowrap { white-space: nowrap; }

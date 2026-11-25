@@ -299,7 +299,7 @@ chance. Combat drops are not era-dependent.
 True Eternity's ladder (realm 41, `beyondPath.ts`), stored in the ranking since migration 011: complete
 end to end, only very late. Built the Proving Grounds (`systems/challenges.ts`, Combat page, Dungeons
 tab): one elite per cultivation realm, made from that realm's first boss: x2.5 vitality, x1.4 attack,
-and a guard that turns 30% of every strike unless your manual's element overcomes its own. Once a day;
+and a guard that cuts each strike's damage by 30% unless your manual's element overcomes its own. Once a day;
 first clear gives a special trait material (gearAffixes.ts) and beast cores and stones, later clears
 cores and a quarter of the stones. Optional: nothing onward asks for it.
 

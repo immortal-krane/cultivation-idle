@@ -122,6 +122,17 @@ function markDeviceClaimed(email: string): void {
 const NOT_CONFIGURED: AuthFailure = { message: 'Cloud accounts are not configured.' };
 
 /** A Supabase auth error as the screen needs it: its text, its code, and why a password was refused. */
+/**
+ * The account holds this cultivator as saved by a newer version of the game than this page is
+ * running (save.ts refuses to read it). Not "the cloud is unreachable": treated as that, the page
+ * opened this device's older copy and let it be played, which then had to be chosen against the
+ * newer one or lost it (Black Jester, two PCs, 2026-11-24).
+ */
+const NEWER_SAVE = /newer version/i;
+export const NEWER_SAVE_NOTE =
+  'This cultivator was last saved by a newer version of the game on another device. Reload the page to update this one, then open it again. Nothing has been changed.';
+const isNewerSave = (e: unknown) => e instanceof Error && NEWER_SAVE.test(e.message);
+
 function failure(error: { message: string; code?: string; status?: number; reasons?: string[] } | null): AuthFailure | null {
   if (!error) return null;
   return { message: error.message, code: error.code, status: error.status, reasons: error.reasons };
@@ -436,11 +447,11 @@ export class SessionController {
   }
 
   /** Begin a character from the roster, resolving device against cloud for that slot only. */
-  async playSlot(slot: number): Promise<void> {
+  async playSlot(slot: number): Promise<string | null> {
     const user = this.user;
-    if (!user) return;
+    if (!user) return null;
     this.set({ status: 'resolving', slot, message: null });
-    await this.resolveSlot(user, slot);
+    return (await this.resolveSlot(user, slot)) ?? null;
   }
 
   /** Start a new cultivator in the first free slot. */
@@ -480,7 +491,8 @@ export class SessionController {
     await this.loadRoster();
   }
 
-  private async resolveSlot(user: User, slot: number): Promise<void> {
+  /** A note for the player when the cultivator could not be opened at all; nothing otherwise. */
+  private async resolveSlot(user: User, slot: number): Promise<string | null | void> {
     const key = storageKeyFor(user.id, slot);
     const local = loadFromStorage(key);
     // The account still holds the version this device came from, so this device's copy is that and
@@ -498,10 +510,15 @@ export class SessionController {
     let reachable = true;
     try {
       cloud = await fetchCloudSave(user.id, slot);
-    } catch {
+    } catch (e) {
+      if (isNewerSave(e)) {
+        if (this.user?.id !== user.id) return null;
+        this.set({ status: 'roster', slot: null, game: null, message: NEWER_SAVE_NOTE });
+        return NEWER_SAVE_NOTE;
+      }
       reachable = false;
     }
-    if (this.user?.id !== user.id) return; // signed out or switched while fetching
+    if (this.user?.id !== user.id) return null; // signed out or switched while fetching
 
     if (!reachable) {
       // Whatever this device knew of the account still holds; without it, the next write looks first.
@@ -795,6 +812,16 @@ export class SessionController {
       }
     } catch (e) {
       if (this.snap.game !== game || this.user?.id !== user.id) return;
+      if (isNewerSave(e)) {
+        // Another device on a newer version has moved this cultivator on. Playing on here could only
+        // be chosen against it later: put it down, kept on this device, and say to reload.
+        game.save();
+        this.stopGame();
+        this.dirty = false;
+        this.set({ status: 'roster', game: null, slot: null, message: NEWER_SAVE_NOTE });
+        void this.loadRoster();
+        return;
+      }
       this.dirty = true;
       this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
     } finally {

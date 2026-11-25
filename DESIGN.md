@@ -76,9 +76,19 @@ The shell, Cultivation, Overview and the Storage Ring were rebuilt on these rule
 - **Fewer frames.** A panel holds a group. Don't nest a card inside a panel inside a panel. A row inside a panel is a line.
 - **Nothing moves while the game ticks.** Lines that come and go (a countdown, a ready message)
   keep a fixed height, and numbers are tabular. `playwright.redesign.config.ts` measures it.
-- **The top bar is one row on a desktop.** Who you are (name, realm, vitality, qi, purse) sits in the
-  character plate at the head of the sidebar; the bar keeps where you are headed and what you are
-  doing. Add nothing to the bar without taking something out. A phone keeps it all in its top bar.
+- **The top bar holds who you are, and never scrolls away.** Name and realm (the name opens the
+  Character page), vitality, qi, spirit stones and power, what you are doing, where you are headed and
+  the date, all outside the sidebar and the page, which scroll on their own. A desktop lays it out in
+  two rows (stats and the activity, then the goal and the date) and in one row from 2200px wide. It
+  takes its own room above the page and never covers it. When room runs short, the goal's "then"
+  line, the brushed hour and the long name give way before any number shrinks. A phone stacks it, folds
+  the goal to one line with an arrow for the rest, and folds the bar to the name and the two bars while
+  scrolling down (useCompactTopbar.ts), keeping a lifespan warning in view. Add nothing to the bar
+  without taking something out.
+- **Qi, Body and Soul are one place.** One Cultivation entry in the sidebar, opening the road used
+  last on this device (Qi when that road is not open to the character). The road switcher
+  (ui/RoadSwitch.tsx) is the first thing on all three pages, in the same band; links straight to Body
+  or Soul still land there, with Cultivation marked current in the sidebar.
 - **The Chronicle is a line by default.** The latest entry under the page, unread warnings counted on
   it, the whole scroll a press away. Players can keep the column beside the page (settings, `chronicleView`).
 

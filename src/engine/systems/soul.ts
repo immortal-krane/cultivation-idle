@@ -241,7 +241,8 @@ export function nurtureBlocker(state: GameState): string | null {
   if (!soulOpen(state)) return soulClosedReason(state);
   const s = state.soul;
   if (s.rank >= SOUL_RANKS.length && atPeak(state)) return 'The Eternal Soul is complete. There is nothing further to nurture.';
-  if (atPeak(state)) return frontBlocker(state) ?? (s.rank < AWAKENED_RANK ? null : 'Your soul is full at the peak of its rank. Its trial waits.');
+  // Full at the peak, a clouded Sea can still be cleared by sitting Still: the trial asks for Clarity (Inirlan, 2026-11-25).
+  if (atPeak(state)) return frontBlocker(state) ?? (s.rank < AWAKENED_RANK || s.clarity < CLARITY_MAX ? null : 'Your soul is full at the peak of its rank. Its trial waits.');
   return null;
 }
 
@@ -259,10 +260,12 @@ export function tickSoul(g: GameContext, dt: number): void {
     g.log('👁️ Under your pulse, a second one, faint. You can sit with it now.', 'info');
   }
   // Deep clouds the Sea, unless incense burns; Still clears it.
-  const deep = sittingDeep(st);
+  // At the peak, force cannot grow, so nothing is spent on Deep: it is always a Still sitting.
+  const full = atPeak(st);
+  const deep = !full && sittingDeep(st);
   const change = deep ? (s.incense ? 0 : DEEP_CLARITY_PER_SEC) : STILL_CLARITY_PER_SEC;
   s.clarity = Math.max(0, Math.min(CLARITY_MAX, s.clarity + change * dt));
-  addSoulForce(g, sitForce(g, dt));
+  if (!full) addSoulForce(g, sitForce(g, dt));
   advanceFront(g);
 }
 

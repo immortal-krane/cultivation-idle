@@ -18,6 +18,7 @@ import {
   MAX_GIFT_QTY,
 } from '../../data/companions';
 import { ITEMS } from '../../data/items';
+import { compareItems, itemName } from '../../data/itemNames';
 import { ALIGNMENT_INFO } from '../../data/sects';
 import { playerStats } from '../../engine/stats';
 import { CLOSE_FRIEND_AFFINITY, FRIEND_AFFINITY, FRIEND_GIFT, MAX_FRIEND_BONUSES, TRADE_EVERY_DAYS } from '../../data/friendship';
@@ -56,6 +57,12 @@ import { FavStar } from '../FavStar';
 import { favouritesFirst } from '../../engine/systems/presets';
 
 const TASTE_ICON = { loved: '❤️', liked: '👍', neutral: '·', disliked: '👎' } as const;
+const TASTE_GROUPS = [
+  ['loved', 'Loved'],
+  ['liked', 'Liked'],
+  ['neutral', 'Neither here nor there'],
+  ['disliked', 'Disliked'],
+] as const;
 const category = (c: string) => c.charAt(0).toUpperCase() + c.slice(1) + 's';
 
 export function CompanionsPage() {
@@ -494,19 +501,30 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
   const options = Object.keys(s.bank)
     .filter((id) => s.bank[id] > 0 && ITEMS[id])
     .map((id) => ({ id, points: giftPoints(def, id), taste: giftTaste(def, id) }))
-    .sort((a, b) => (revealed ? b.points - a.points : ITEMS[a.id].name.localeCompare(ITEMS[b.id].name)));
+    .sort((a, b) => compareItems(a.id, b.id));
+  // In name order (the UI cleanup, 2026-11-25); once their tastes are known, under what they think of it.
+  const option = (o: (typeof options)[number]) => (
+    <option key={o.id} value={o.id}>
+      {revealed ? `${TASTE_ICON[o.taste]} ` : ''}
+      {itemName(o.id)} ({s.bank[o.id]})
+    </option>
+  );
 
   return (
     <div className="col" style={{ gap: 6 }}>
       <div className="row wrap">
         <SteadySelect aria-label={`Gift for ${def.name}`} value={itemId} onChange={(e) => { setItemId(e.target.value); setQty(1); }} style={{ flex: 1, minWidth: 140 }}>
           <option value="">{gift.ok ? 'Choose a gift…' : gift.reason}</option>
-          {options.map((o) => (
-            <option key={o.id} value={o.id}>
-              {revealed ? `${TASTE_ICON[o.taste]} ` : ''}
-              {ITEMS[o.id].name} ({s.bank[o.id]})
-            </option>
-          ))}
+          {revealed
+            ? TASTE_GROUPS.map(([taste, label]) => {
+                const here = options.filter((o) => o.taste === taste);
+                return here.length ? (
+                  <optgroup key={taste} label={label}>
+                    {here.map(option)}
+                  </optgroup>
+                ) : null;
+              })
+            : options.map(option)}
         </SteadySelect>
         <input
           type="number"

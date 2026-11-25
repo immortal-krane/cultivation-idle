@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { useMemo, useState } from 'react';
 import { RemindMe } from '../RemindMe';
 import { ITEMS } from '../../data/items';
@@ -22,7 +23,7 @@ import { InvasionPanel } from '../InvasionPanel';
 import { INVASION_EVERY_H, INVASION_KINDS } from '../../data/invasions';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
 import './overview.css';
-import { duration, fmt, fmtInt, pct, fmtBar } from '../format';
+import { duration, fmt, fmtInt, pct, pctDown, fmtBar } from '../format';
 import { useGame } from '../useGame';
 
 type EventTab = 'overview' | 'realms' | 'boss' | 'calamity' | 'invasions' | 'festivals';
@@ -407,7 +408,7 @@ function RunPanel() {
             {choices.map((c, i) => (
               <button key={c.id} className={i === 0 && c.id !== 'leave' ? 'primary' : ''} onClick={() => game.chooseFloor(c.id)} style={{ textAlign: 'left' }}>
                 {c.label}
-                {c.odds !== null && <span className={c.odds >= 0.5 ? '' : 'danger-text'}>, {pct(c.odds)}</span>}
+                {c.guaranteed ? <span>, Guaranteed</span> : c.odds !== null && <span className={c.odds >= 0.5 ? '' : 'danger-text'}>, {chancePct(c.odds)}</span>}
                 {c.detail && <span className="faint text-xs"> · {c.detail}</span>}
               </button>
             ))}
@@ -504,7 +505,7 @@ function WorldBoss() {
           <span>Damage dealt</span>
           <span>{fmt(wb.playerDamage)}</span>
           <span>Share of its vitality</span>
-          <span className={tier ? 'gold' : ''}>{pct(share, 1)}</span>
+          <span className={tier ? 'gold' : ''}>{pctDown(share, 2)}</span>
           <span>Reward tier</span>
           <span className={tier ? 'gold' : 'faint'}>{tier ? tier.name : 'None yet'}</span>
           <span>World bosses claimed</span>

@@ -2,6 +2,7 @@ import { PATHS } from '../../data/combat';
 import { atUnity, knottedThread } from './daoAbilities';
 import { daoOpen, DAOS, type DaoId } from '../../data/daos';
 import { ITEMS } from '../../data/items';
+import { MERCHANT_REALM_PRICE, MERCHANTS } from '../../data/merchants';
 import {
   OPPORTUNITIES,
   OPPORTUNITY_BY_ID,
@@ -60,6 +61,37 @@ export function opportunitySource(state: GameState): OpportunitySource | null {
 
 export function opportunityChancePerMin(g: GameContext): number {
   return OPPORTUNITY_CHANCE_PER_MIN * (effectiveLuck(g.state, g.mods()) / 50) * (1 + g.mods().opportunityChancePct / 100);
+}
+
+/** The engine rolls once a tick (tickOpportunities, 0.05 s steps), so a minute compounds per tick. */
+const DISCOVERY_STEP_SEC = 0.05;
+
+/** Chance of finding at least one encounter in a minute of eligible play: the per-tick rolls compounded. */
+export function opportunityChanceAnyPerMin(g: GameContext): number {
+  const perTick = Math.min(1, (opportunityChancePerMin(g) / 60) * DISCOVERY_STEP_SEC);
+  return 1 - Math.pow(1 - perTick, 60 / DISCOVERY_STEP_SEC);
+}
+
+export interface OpportunityStatus {
+  state: 'full' | 'ineligible' | 'active';
+  /** Discovery rate per active minute (expected finds). */
+  ratePerMin: number;
+  /** Chance of at least one find in an active minute. */
+  anyPerMin: number;
+  note: string;
+}
+
+/** What discovery is doing right now, read only: never rolls or spends anything. */
+export function opportunityStatus(g: GameContext): OpportunityStatus {
+  const ratePerMin = opportunityChancePerMin(g);
+  const anyPerMin = opportunityChanceAnyPerMin(g);
+  if (g.state.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) {
+    return { state: 'full', ratePerMin, anyPerMin, note: 'Inbox full. Answer or dismiss one and discovery resumes.' };
+  }
+  if (!opportunitySource(g.state)) {
+    return { state: 'ineligible', ratePerMin, anyPerMin, note: 'Not discovering now. It resumes when you meditate, temper, explore a skill or fight.' };
+  }
+  return { state: 'active', ratePerMin, anyPerMin, note: 'Discovering now.' };
 }
 
 export function discoverOpportunity(g: GameContext, source: OpportunitySource, now = Date.now()): boolean {
@@ -186,11 +218,16 @@ export function checkDifficulty(base: number, realm: number, luck: number): numb
   return Math.max(d, Math.pow(LUCK_NEVER_SURE, 1 / draws));
 }
 
+/** Luck a check rolls with, shared by the preview and the roll. The Weaver (Fate Unity) adds 10. */
+export function checkLuck(g: GameContext): number {
+  return effectiveLuck(g.state, g.mods()) + (atUnity(g.state, 'fate') ? 10 : 0);
+}
+
 export function describeCheck(g: GameContext, check: Check, inst?: OpportunityInstance): { label: string; odds: number | null; met: boolean | null } {
   const s = g.state;
   switch (check.kind) {
     case 'luck': {
-      const luck = effectiveLuck(s, g.mods());
+      const luck = checkLuck(g);
       return { label: 'Luck check', odds: luckCheckOdds(luck, checkDifficulty(check.difficulty, inst?.realm ?? s.player.realm, luck)), met: null };
     }
     case 'daoHeart':
@@ -206,12 +243,11 @@ export function describeCheck(g: GameContext, check: Check, inst?: OpportunityIn
   }
 }
 
-function passes(g: GameContext, check: Check, inst: OpportunityInstance): boolean {
+export function passes(g: GameContext, check: Check, inst: OpportunityInstance): boolean {
   const s = g.state;
   switch (check.kind) {
     case 'luck': {
-      // The Weaver.
-      const luck = effectiveLuck(s, g.mods()) + (atUnity(s, 'fate') ? 10 : 0);
+      const luck = checkLuck(g);
       return luckyRoll(s.rng, luck) >= checkDifficulty(check.difficulty, inst.realm, luck);
     }
     case 'daoHeart':
@@ -225,9 +261,24 @@ function passes(g: GameContext, check: Check, inst: OpportunityInstance): boolea
   }
 }
 
+/**
+ * The most a stall may ask for goods it hands over, at a realm: the goods' worth at the dearest
+ * travelling merchant's markup and realm rise (data/merchants.ts). Stones scale 4x a realm because
+ * rewards do; an item's worth does not, so uncapped a tea cost a quadrillion at a late realm.
+ */
+export function itemPriceCeiling(items: { itemId: string; qty: number }[], realm: number): number {
+  const worth = items.reduce((sum, it) => sum + (ITEMS[it.itemId]?.sellPrice ?? 0) * it.qty, 0);
+  const markup = Math.max(...MERCHANTS.map((m) => m.markup));
+  return Math.ceil(worth * markup * Math.pow(MERCHANT_REALM_PRICE, realm));
+}
+
 export function choiceCost(choice: Choice, realm: number): { stones: number; items: { itemId: string; qty: number }[]; hpPct: number } {
+  let stones = (choice.cost?.stones ?? 0) * Math.pow(STONE_SCALE, realm);
+  const bought = choice.success.items;
+  // A choice that buys goods is priced by the goods, once the stone scale would pass what they are worth.
+  if (stones > 0 && bought?.length) stones = Math.min(stones, itemPriceCeiling(bought, realm));
   return {
-    stones: (choice.cost?.stones ?? 0) * Math.pow(STONE_SCALE, realm),
+    stones,
     items: choice.cost?.items ?? [],
     hpPct: choice.cost?.hpPct ?? 0,
   };

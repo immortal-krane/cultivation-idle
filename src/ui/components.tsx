@@ -36,7 +36,7 @@ export function Bar(props: { value: number; max: number; kind?: 'hp' | 'qi' | 'g
       role={name ? 'progressbar' : undefined}
       aria-valuemin={name ? 0 : undefined}
       aria-valuemax={name ? 100 : undefined}
-      aria-valuenow={name ? Math.round(ratio * 100) : undefined}
+      aria-valuenow={name ? Math.floor(ratio * 100 + 1e-7) : undefined}
       aria-label={name}
     >
       {/* Scaled, not resized: the same look, moved by the compositor instead of a layout each frame. */}

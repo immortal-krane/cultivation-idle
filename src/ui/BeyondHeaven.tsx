@@ -1,3 +1,4 @@
+import { chancePct } from './oddsText';
 import { useEffect, useMemo, useState } from 'react';
 import {
   BEING_FORMS,
@@ -437,7 +438,7 @@ function ChaosStorm() {
       </span>
       <span className="text-sm">
         Tempered by chaos: {tempered} of {CHAOS_TEMPER_MAX}
-        {odds !== null && <> · your chance now {pct(odds)}</>}
+        {odds !== null && <> · your chance now {chancePct(odds)}</>}
       </span>
       <div>
         <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.faceChaosTribulation()}>
@@ -697,7 +698,7 @@ function VoidWalk() {
             {walk.depth} {walk.depth === 1 ? 'gap' : 'gaps'} out, carrying <span className="gold">{fmt(walk.stones)}</span> spirit stones{walk.items ? ` and ${walk.items} of what lies out here` : ''}.
           </span>
           <span className="muted text-xs">
-            The next gap: about {pct(voidOdds(game))} to get through, worth {fmt(voidGapStones(s, walk.depth))} more.
+            The next gap: about {chancePct(voidOdds(game))} to get through, worth {fmt(voidGapStones(s, walk.depth))} more.
           </span>
           <div className="row wrap" style={{ gap: 8 }}>
             <button
@@ -943,7 +944,7 @@ function EndlessLadder() {
         >
           Climb
         </button>
-        {blocked ? <span className="faint text-xs">{blocked}</span> : <span className="faint text-xs">About {pct(ladderOdds(game))} to hold the next rung</span>}
+        {blocked ? <span className="faint text-xs">{blocked}</span> : <span className="faint text-xs">About {chancePct(ladderOdds(game))} to hold the next rung</span>}
       </div>
     </section>
   );

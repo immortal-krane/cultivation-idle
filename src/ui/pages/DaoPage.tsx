@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { DAO_IDEAS, IDEA_LEVELS, WHOLE_DAO } from '../../data/daoIdeas';
 import { activeIdeas, isWhole, nextIdeaBlocker, understoodIdeas } from '../../engine/systems/daoIdeas';
 import { useState } from 'react';
@@ -290,7 +291,7 @@ function DaoBreakthrough({ id }: { id: DaoId }) {
           Break into level {preview.targetLevel}
           {preview.barrier && '. Dao Barrier'}
         </strong>
-        <strong>{pct(preview.chance)}</strong>
+        <strong>{chancePct(preview.chance)}</strong>
       </div>
       {!preview.guaranteed && <ChanceParts parts={preview.parts} />}
       {available.length > 0 ? (

@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { RANK } from '../../data/palette';
 import { Term } from '../Term';
 import { wornTitle } from '../../data/titles';
@@ -10,6 +11,7 @@ import { upperBlocker, upperNames, upperOdds, upperPlace, upperPurse, upperRealm
 import { PATHS } from '../../data/combat';
 import { COMPANION_BY_ID, TASTES_REVEALED_AT } from '../../data/companions';
 import { ITEMS } from '../../data/items';
+import { compareItems, itemName } from '../../data/itemNames';
 import { GENDER_INFO } from '../../data/pronouns';
 import { REALMS, realmStageName, realmTitle } from '../../data/realms';
 import { relationLabel, RIVAL_BY_ID, SURGE_DAYS } from '../../data/rivals';
@@ -540,7 +542,7 @@ function Wagers() {
           <div className="spread wrap">
             <span>
               Your stake: <strong>{fmt(bet.stones)}</strong> stones on {name(bet.on)}, against {name(bet.on === bet.a ? bet.b : bet.a)}, at{' '}
-              {pct(bet.odds)}. Pays <strong>{fmt(betReturn(bet.stones, bet.odds))}</strong>.
+              {chancePct(bet.odds)}. Pays <strong>{fmt(betReturn(bet.stones, bet.odds))}</strong>.
             </span>
             <button className="small" onClick={() => game.withdrawBet()}>
               Take it back
@@ -581,7 +583,7 @@ function Wagers() {
               return (
                 <div key={on} className="spread wrap">
                   <span>
-                    {name(on)} <span className="muted text-sm">· {standing(on)}</span> <span className="muted">{pct(odds)} to win</span>
+                    {name(on)} <span className="muted text-sm">· {standing(on)}</span> <span className="muted">{chancePct(odds)} to win</span>
                   </span>
                   {mine ? (
                     <strong className="text-sm">Your stake</strong>
@@ -701,7 +703,7 @@ function PeaceOffering({ rivalId }: { rivalId: string }) {
   const revealed = affinity(s, rivalId) >= TASTES_REVEALED_AT;
   const options = Object.keys(s.bank)
     .filter((id) => s.bank[id] > 0 && ITEMS[id])
-    .sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
+    .sort(compareItems);
   return (
     <div className="row wrap">
       <SteadySelect aria-label={`Peace offering for ${def.name}`} value={itemId} onChange={(e) => setItemId(e.target.value)} style={{ flex: 1, minWidth: 140 }}>
@@ -709,7 +711,7 @@ function PeaceOffering({ rivalId }: { rivalId: string }) {
         {options.map((id) => (
           <option key={id} value={id}>
             {revealed ? `${TASTE_ICON[giftTaste(def, id)]} ` : ''}
-            {ITEMS[id].name} ({s.bank[id]})
+            {itemName(id)} ({s.bank[id]})
           </option>
         ))}
       </SteadySelect>

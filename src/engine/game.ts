@@ -11,7 +11,7 @@ import { createArt, nameOwnDao } from './systems/createdArts';
 import { faceChallenge } from './systems/challenges';
 import { layDownBody, specialiseBody } from './systems/physique';
 import { awayQueue, queueBefore, type AwayQueue } from './systems/awayQueue';
-import { editJob, finishJob, jobName, type JobEdit, moveEarlier, moveJob, unqueueMany, setIdleActivity, startIdle, queueWaiting, queueCraft, queueFight, queueRunning, queueTimed, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
+import { editJob, finishJob, jobName, type JobEdit, moveEarlier, moveJob, unqueueMany, setIdleActivity, startIdle, queueWaiting, queueCraft, queueFight, queueRunning, queueTimed, resumeAfterRoad, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
 import { abilityValue, atUnity } from './systems/daoAbilities';
 import type { DaoAbilitySlot } from '../data/daoAbilities';
 import { abilitySlotCount, setAbilitySlot, setSideJob, stepAhead, tickDaoUtility } from './systems/daoAbilities';
@@ -516,7 +516,10 @@ export class Game implements GameContext {
     this.guard('tickCast', () => tickCast(this));
     this.guard('tickMasterBond', () => tickMasterBond(this));
     this.guard('tickVeins', () => tickVeins(this));
+    const onRoad = isTravelling(this.state);
     this.guard('tickTravel', () => tickTravel(this));
+    // What waited for the road (a queue, the default activity) starts on arrival, not before.
+    if (onRoad && !isTravelling(this.state)) this.guard('arrival', () => resumeAfterRoad(this));
     this.guard('tickGu', () => tickGu(this));
     this.guard('tickSpiritVein', () => tickSpiritVein(this));
     // Your worlds: tended by you, by your stewards, and ships coming home (systems/worldGrowth.ts, expeditions.ts).

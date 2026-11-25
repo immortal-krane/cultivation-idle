@@ -1,4 +1,5 @@
 import { keyed } from '../keys';
+import { compareItems, itemName } from '../../data/itemNames';
 import { HeavensFetters, HeavensJealousyPanel } from '../HeavensJealousy';
 import { useGo } from '../go';
 import { setReturnTrip } from '../returnTrip';
@@ -36,6 +37,7 @@ import { secondsToNextStage } from '../../engine/systems/goals';
 import {
   breakthroughChance,
   breakthroughPills,
+  pillsTaken,
   cultivationRate,
   currentRequirement,
   gradeOutlook,
@@ -49,6 +51,7 @@ import {
 import { isCultivationPill } from '../../engine/systems/inventory';
 import { skillLevel } from '../../engine/systems/skills';
 import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
+import { simulatedOdds, capLine, pillCapNote, chancePct } from '../oddsText';
 import { DEMON_CHANCE, estimateTribulation, heartDemonParts, RESOLVE_LUCK, tribulationNeeds } from '../../engine/systems/tribulation';
 import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
 import { BodyMap } from '../BodyMap';
@@ -62,8 +65,7 @@ import { RoadSwitch } from '../RoadSwitch';
 import { activityLabel } from '../attention';
 import { focusOnPage } from '../focus';
 import { DailyFortune } from '../DailyFortune';
-import { useNextGoal } from '../useNextGoal';
-import { about, duration, fmt, fmtBar, fmtInt, pct } from '../format';
+import { duration, fmt, fmtBar, fmtInt, pct } from '../format';
 import { StatSum, SumRows } from '../StatSum';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
@@ -116,17 +118,20 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
 
   return (
     <div className="cultivation-page">
+      {/* The three roads first, above the painting, so switching never means scrolling past it
+          (the same place on Body and Soul). Draws nothing while only Qi is open. */}
+      <RoadSwitch here="qi" />
       <CultivationSeat stageKey={stageKey} stageArrived={stageArrived} />
       <RoadLine outlook={qiOutlook(game)} />
 
-      {/* Under the seat, in the order the page is used: the day's notices, the base and its meters,
-          then the breakthrough it fills toward (a design review, 2026-11-13), then the rest. */}
+      {/* Under the seat, in the order the page is used: the day's notices, then the breakthrough the
+          base fills toward (a design review, 2026-11-13), then the rest. The base and its meters
+          live in the seat, beside Now (the clean-up of 2026-11-25). */}
       <div className="col stack-4 cultivation-column">
         <DailyFortune />
         <RealmNotice />
         <HeavensJealousyPanel />
         {s.playSec > 3600 && <StatsAsk />}
-        <BasePanel />
         {isLastStage(s) && s.circulation.phase === 'stabilize' ? <BreakthroughPanel onStorm={onStorm} /> : <NextBreakthrough />}
         {s.storm?.byHand && <HandStorm />}
         <EffectsPanel />
@@ -144,22 +149,24 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
 }
 
 /**
- * The road (the interface redesign, direction B, 2026-11-24): the page's painting as a band with the
- * realm; the realm's stages as a road, the one you stand on lit and the breakthrough at its end;
- * then Now (what you are doing and the one decision), Just now (what your last press or stage did)
- * and Next, with the seated cultivator beside them. A newcomer can say what they are doing, what
- * changed when they acted, and what they are working toward, without the guide. The route and pace
- * sit in Now; the meters, the arithmetic and the breakthrough's preparation below.
+ * The road (the interface redesign, direction B, 2026-11-24, cleaned up 2026-11-25): the page's
+ * painting as a band with the realm and stage; the realm's stages as a road with the one meter
+ * filling now, when it fills, and the breakthrough's press beside it once it opens; then Now (what
+ * you are doing, its one decision and what your last press did) beside the Cultivation Base (its
+ * phase, purity and turbulence), with the seated cultivator. Each thing is said once: the goal lives
+ * in the top bar, the phase in the base, the filling meter on the road.
  */
 function CultivationSeat({ stageKey, stageArrived }: { stageKey: string; stageArrived: boolean }) {
   const game = useGame();
   const s = game.state;
   const p = s.player;
-  const c = s.circulation;
   const realm = REALMS[p.realm];
   const meditating = s.action?.type === 'meditate';
   const openGuide = useOpenGuide();
   const art = headerArt('cultivation');
+  const rate = cultivationRate(s, game.mods());
+  const med = meditationRate(s, game.mods());
+  const trickle = rate.total * PASSIVE_CULTIVATION;
   return (
     <div className={`cult-road-page ${meditating ? '' : 'idle'}`}>
       <header className={`cult-band ${art ? 'has-art' : ''}`} data-bleed>
@@ -173,7 +180,6 @@ function CultivationSeat({ stageKey, stageArrived }: { stageKey: string; stageAr
             <span key={stageKey} className={stageArrived ? 'stage-arrived' : undefined}>
               {realm.stageNames[p.stage]}
             </span>
-            <span className="muted"> · {PHASE_INFO[c.phase].name}</span>
           </div>
         </div>
         {openGuide && (
@@ -190,7 +196,7 @@ function CultivationSeat({ stageKey, stageArrived }: { stageKey: string; stageAr
           <h2 id="cult-now-h" className="cult-h">
             Now
           </h2>
-          <SeatActivity />
+          <SeatActivity perSec={meditating ? med.perSec : trickle} meditating={meditating} />
           <div className="cult-decision">
             {meditating ? (
               <>
@@ -204,7 +210,12 @@ function CultivationSeat({ stageKey, stageArrived }: { stageKey: string; stageAr
                 <button className="primary cult-primary" data-tour="meditate" onClick={() => game.meditate()}>
                   Enter meditation
                 </button>
-                <span className="faint text-xs">Meditation fills your base. Guide Qi adds to it while you watch.</span>
+                {/* The newcomer's one instruction, beside the button it names (it replaced the page's
+                    "Start here" card and its Got it). Meditation's own rate, where the line above
+                    gives the trickle, so the two are never mistaken for each other. */}
+                <span className="cult-hint text-sm">
+                  Press <strong>Enter meditation</strong> to gather <span className="num">{fmt(med.perSec, 2)}</span> qi/s and move along the road.
+                </span>
               </>
             )}
           </div>
@@ -214,22 +225,11 @@ function CultivationSeat({ stageKey, stageArrived }: { stageKey: string; stageAr
           </div>
         </section>
 
-        <section className="cult-changed" aria-labelledby="cult-just-h">
-          <h2 id="cult-just-h" className="cult-h">
-            Just now
-          </h2>
-          <JustNow />
-          <h2 className="cult-h cult-next-h">Next</h2>
-          <NextOnTheRoad />
-        </section>
+        <SeatBase />
 
         <div className="cult-figure">
           <BodyMap seated />
         </div>
-      </div>
-
-      <div className="cult-roads">
-        <RoadSwitch here="qi" />
       </div>
     </div>
   );
@@ -237,15 +237,11 @@ function CultivationSeat({ stageKey, stageArrived }: { stageKey: string; stageAr
 
 /**
  * What you are doing, and how fast it goes, with the way to where that speed comes from: the
- * breakdown under the base, opened and brought into view.
+ * breakdown in the base beside it, opened and brought into view. Meditation's rate and the idle
+ * trickle are named differently, so neither reads as the other.
  */
-function SeatActivity() {
-  const game = useGame();
-  const s = game.state;
-  const meditating = s.action?.type === 'meditate';
-  const rate = cultivationRate(s, game.mods());
-  const med = meditationRate(s, game.mods());
-  const perSec = meditating ? med.perSec : rate.total * PASSIVE_CULTIVATION;
+function SeatActivity({ perSec, meditating }: { perSec: number; meditating: boolean }) {
+  const s = useGame().state;
   return (
     <div className="cult-activity">
       <span className="cult-doing">{activityLabel(s)}</span>
@@ -253,9 +249,9 @@ function SeatActivity() {
         type="button"
         className="link-button cult-rate"
         onClick={() => focusOnPage('speed')}
-        aria-label={`${fmt(perSec, 2)} qi a second${meditating ? '' : ', a passive trickle'}. Where it comes from`}
+        aria-label={`${fmt(perSec, 2)} qi a second, ${meditating ? 'meditating' : 'the passive trickle'}. Where it comes from`}
       >
-        <span className="num">{fmt(perSec, 2)}</span> qi/s{!meditating && ' trickle'}
+        <span className="num">{fmt(perSec, 2)}</span> qi/s {meditating ? 'meditating' : 'passive trickle'}
         <span className="cult-rate-more">Where it comes from</span>
       </button>
     </div>
@@ -313,41 +309,47 @@ function StageRoad() {
           <span className="cult-step-name">{next ? (open ? `Breakthrough: ${next.name}` : `${next.name}, sealed for now`) : 'The peak of the known world'}</span>
         </li>
       </ol>
-      {filling ? (
-        <Bar tall kind="violet" value={p.cultivation} max={req} label={`Qi ${fmt(p.cultivation)} / ${fmt(req)}`} />
-      ) : (
-        <Bar tall kind="qi" trail value={c.stability} max={100} label={`Stability ${c.stability.toFixed(0)} / 100`} />
-      )}
-      <div className="cult-when text-sm">
-        {ready ? null : meditating ? <TimeToNext /> : <span className="muted">Paused: qi only gathers while you meditate.</span>}
-      </div>
-      {ready && (
-        <div className="cult-milestone">
-          <span className="cult-milestone-han" aria-hidden="true">
-            破境
-          </span>
-          <span className="cult-milestone-words">
-            <strong>The breakthrough to {next.name} is open.</strong>
-            <span className="text-sm">Choose your pills and face it when you are ready.</span>
-          </span>
+      {/* The one meter filling now (qi, then stability), and once the breakthrough opens, its press
+          on the same row as the full bar it resolves. */}
+      <div className={`cult-meter ${ready ? 'ready' : ''}`}>
+        {filling ? (
+          <Bar tall kind="violet" value={p.cultivation} max={req} label={`Qi ${fmt(p.cultivation)} / ${fmt(req)}`} />
+        ) : (
+          <Bar tall kind="qi" trail value={c.stability} max={100} label={`Stability ${c.stability.toFixed(0)} / 100`} />
+        )}
+        {ready && (
           <button className="gold-action" onClick={toBreakthrough}>
             Prepare the breakthrough
           </button>
-        </div>
-      )}
+        )}
+      </div>
+      <div className={`cult-when text-sm ${ready ? 'cult-open' : ''}`}>
+        {ready ? (
+          <>
+            <span className="cult-milestone-han" aria-hidden="true">
+              破境
+            </span>{' '}
+            <strong>The breakthrough to {next.name} is open.</strong> Choose your pills and face it when you are ready.
+          </>
+        ) : meditating ? (
+          <TimeToNext />
+        ) : (
+          <span className="muted">Paused: the road moves only while you meditate.</span>
+        )}
+      </div>
     </section>
   );
 }
 
 /**
- * What changed, this sitting: each Guide Qi's result and each stage reached, newest first, kept on
- * screen long enough to read (the press's own word under the button lasts under a second).
+ * Just now: what your last Guide Qi did, or the stage you last reached, kept under the button until
+ * the next thing happens (long enough to read, where the old flash lasted under a second). One line
+ * of fixed height, so nothing under it moves as it changes.
  */
 function JustNow() {
   const game = useGame();
   const s = game.state;
   const p = s.player;
-  const meditating = s.action?.type === 'meditate';
   const [items, setItems] = useState<{ id: number; text: string; tone: string }[]>([]);
   const seen = useRef({ at: game.lastGuide?.at ?? 0, stage: `${p.realm}:${p.stage}`, n: 0 });
   const guide = game.lastGuide;
@@ -366,35 +368,14 @@ function JustNow() {
       add(`Reached ${REALMS[p.realm].stageNames[p.stage]}`, 'jade');
     }
   }, [guide, stage, p.realm, p.stage]);
-  if (items.length === 0)
-    return <span className="faint text-sm">{meditating ? 'Press Guide Qi as the pulse reaches a glowing acupoint; what it does shows here.' : 'Nothing yet this sitting.'}</span>;
+  const last = items[0];
   return (
-    <ul className="cult-list" aria-live="polite">
-      {items.map((x) => (
-        <li key={x.id} className={`text-sm ${x.tone}`}>
-          {x.text}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/** The next thing worth aiming for (engine/systems/goals.ts), with the way there when it is elsewhere. */
-function NextOnTheRoad() {
-  const game = useGame();
-  const go = useGo();
-  const goal = useNextGoal(game);
-  const elsewhere = (goal.go ?? goal.page) !== 'cultivation';
-  return (
-    <div className="cult-next">
-      <span>{goal.text}</span>
-      {goal.etaSec !== null && <span className="faint text-sm">{about(goal.etaSec)}</span>}
-      {elsewhere && (
-        <span>
-          <button className="small" onClick={() => go(goal.go ?? goal.page, goal.focus)}>
-            Go there
-          </button>
-        </span>
+    <div className={`guide-feedback cult-just ${last?.tone ?? ''}`} aria-live="polite">
+      {last && (
+        <>
+          <span className="sr-only">Just now: </span>
+          {last.text}
+        </>
       )}
     </div>
   );
@@ -426,12 +407,13 @@ function GuideControls() {
   const meditating = s.action?.type === 'meditate';
   const blocked = firstBlockedIndex(s);
   const blockedPoint = blocked >= 0 ? routeDef(c.route).points[blocked] : null;
-  const feedback = game.lastGuide && Date.now() - game.lastGuide.at < 900 ? game.lastGuide.result : null;
   return (
     <>
       {blockedPoint ? (
-        <div className="warning-text text-sm">
-          Blocked at {ACUPOINTS[blockedPoint].name}. Qi hammers the seal ({fmt(c.openingProgress[blockedPoint] ?? 0)} / {fmt(acupointCost(s, blockedPoint))}); laps
+        // Said as progress, not as a fault: it is the first thing a new cultivator sees after pressing
+        // Enter meditation, and warning orange read as having done something wrong (2026-11-25).
+        <div className="text-sm">
+          Opening {ACUPOINTS[blockedPoint].name}: qi works at its seal ({fmt(c.openingProgress[blockedPoint] ?? 0)} / {fmt(acupointCost(s, blockedPoint))}). Laps
           yield only a trickle until it opens.
         </div>
       ) : (
@@ -453,11 +435,8 @@ function GuideControls() {
           >
             ✦ Guide Qi <span className="faint key-hint">(Space)</span>
           </button>
-          <div className={`guide-feedback ${feedback === 'resonance' ? 'jade' : feedback === 'miss' ? 'danger-text' : 'warning-text'}`}>
-            {feedback === 'resonance' && 'Resonance!'}
-            {feedback === 'miss' && 'Misstep, qi churns'}
-            {feedback === 'blocked' && 'The route is blocked'}
-          </div>
+          {/* What the press did, said once and held until the next thing happens. */}
+          <JustNow />
           <div className="faint text-xs">
             Press, or tap the figure, as the pulse reaches a glowing acupoint.
             <span className="detail-2">
@@ -547,13 +526,18 @@ function QiDiversion() {
   );
 }
 
-function BasePanel() {
+/**
+ * The Cultivation Base, in the seat beside Now (it replaced the seat's Just now and Next, which said
+ * again what the top bar and the road already said): the phase and what it means, purity and
+ * turbulence, the flaws, and the speed's arithmetic folded. Qi and stability are the road's one
+ * filling meter above, so they are not drawn twice; stability shows here only while it is not the
+ * road's meter (a stage still filling with qi), as the "nothing yet" bar it is.
+ */
+function SeatBase() {
   const game = useGame();
   const s = game.state;
-  const p = s.player;
   const c = s.circulation;
   const rate = cultivationRate(s, game.mods());
-  const meditating = s.action?.type === 'meditate';
   const med = meditationRate(s, game.mods());
   const cap = purityCap(game);
   // The warning comes on at the limit and goes off only a few points under it. Turbulence hovering at
@@ -563,13 +547,10 @@ function BasePanel() {
   turbulentRef.current = turbulent;
 
   return (
-    <section className="panel col">
-      <div className="spread">
-        <h3>Cultivation Base</h3>
-        <span className="muted text-xs detail-2">
-          {fmt(meditating ? med.perSec : rate.total * PASSIVE_CULTIVATION, 2)} qi/s{!meditating && ' (passive trickle)'}
-        </span>
-      </div>
+    <section className="cult-base" aria-labelledby="cult-base-h">
+      <h2 id="cult-base-h" className="cult-h">
+        Cultivation Base
+      </h2>
       <div className="phase-steps detail-2">
         {(['settle', 'accumulate', 'stabilize'] as const).map((ph) => (
           <span key={ph} className={c.phase === ph ? 'active' : ''}>
@@ -577,15 +558,17 @@ function BasePanel() {
           </span>
         ))}
       </div>
-      <div className="muted text-sm">{PHASE_INFO[c.phase].text}</div>
-
-      <div className="meter-row">
-        <span>Qi</span>
-        <Bar tall kind="violet" value={p.cultivation} max={currentRequirement(s)} label={`${fmt(p.cultivation)} / ${fmt(currentRequirement(s))}`} />
+      <div className="muted text-sm">
+        <span className="detail-simple-only">{PHASE_INFO[c.phase].name}: </span>
+        {PHASE_INFO[c.phase].text}
       </div>
-      <StabilityMeter />
+
+      {c.phase === 'accumulate' && <StabilityMeter />}
       <PurityMeter cap={cap} />
-      <PurityCapLine cap={cap} />
+      <details className="detail-2 cult-fold">
+        <summary className="faint text-xs">Why purity stops at {cap}</summary>
+        <PurityCapLine cap={cap} />
+      </details>
       <TurbulenceMeter turbulent={turbulent} />
       {stageStrain(s) > 1 && <div className="faint text-xs">This stage strains your meridians: {Math.round((stageStrain(s) - 1) * 100)}% more turbulence.</div>}
       {turbulent && <TurbulenceWarning />}
@@ -767,7 +750,11 @@ function TimeToNext() {
   const game = useGame();
   const s = game.state;
   if (s.action?.type !== 'meditate') return null;
-  const next = timeToNext(game);
+  // A sealed acupoint on the route leaves the base's own timer without an answer; the goal's lap-by-lap
+  // reckoning counts the opening too, so the first sitting (whose route starts sealed) still says
+  // what it is filling toward and when.
+  const stageSec = firstBlockedIndex(s) >= 0 && s.circulation.phase !== 'settle' ? secondsToNextStage(game) : null;
+  const next = timeToNext(game) ?? (stageSec !== null ? { what: isLastStage(s) ? ('breakthrough' as const) : ('level' as const), sec: stageSec } : null);
   if (!next) return null;
   // The same reckoning as the goal at the top of the page (goals.ts), lap by lap, so the two never
   // say different times (Bubacz). Settling a new realm is only stability, which both count alike.
@@ -854,8 +841,9 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
         <h3 id="breakthrough-heading" tabIndex={-1} style={{ color: 'var(--violet)' }}>
           Breakthrough: {next.name}
         </h3>
-        <span className="gold text-xl" style={{ fontWeight: 600 }}>{pct(preview.chance)}</span>
+        <span className="gold text-xl" style={{ fontWeight: 600 }}>{chancePct(preview.chance)}</span>
       </div>
+      {capLine(preview) && <div className="muted text-sm">{capLine(preview)}</div>}
       <ul className="req-list">
         {preview.requirements.map((r) => (
           <li key={r.label} className={r.met ? 'met' : ''}>
@@ -873,7 +861,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
       <MindTrial />
 
       <RealmPillHint target={next.index} />
-      <PillChoices pills={pills} active={active} />
+      <PillChoices pills={pills} active={active} preview={preview} />
       <AfterAFailure target={next.index} preview={preview} pills={pills} active={active} />
 
       <div className="col stack-1">
@@ -904,7 +892,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
 
 
 /** The pills to take in, one grade of each: ticking one sets down any other grade of the same pill (pillsTaken). */
-function PillChoices({ pills, active }: { pills: string[]; active: string[] }) {
+function PillChoices({ pills, active, preview }: { pills: string[]; active: string[]; preview: BreakthroughPreview }) {
   const game = useGame();
   const s = game.state;
   if (!pills.length) return null;
@@ -919,8 +907,12 @@ function PillChoices({ pills, active }: { pills: string[]; active: string[] }) {
       {pills.map((id) => (
         <label key={id} className="row" style={{ cursor: 'pointer' }}>
           <input type="checkbox" checked={ticked.has(id)} onChange={() => toggle(id)} />
-          {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
+          {ITEMS[id].icon} {itemName(id)} <span className="faint">×{s.bank[id]}</span>
           <span className="jade text-sm">+{pct(ITEMS[id].pill?.breakthroughBonus ?? 0)}</span>
+          {ticked.has(id) && pillsTaken(s, active).includes(id) && (() => {
+            const note = pillCapNote(ITEMS[id].pill?.breakthroughBonus ?? 0, preview.chance, breakthroughChance(game, active.filter((x) => x !== id)).chance, preview.cap);
+            return note ? <span className="warning-text text-xs">{note}</span> : null;
+          })()}
         </label>
       ))}
     </fieldset>
@@ -978,7 +970,7 @@ function StormChoices({ inPerson, ready, active, onStorm }: { inPerson: boolean;
 function ChanceBreakdown({ preview }: { preview: BreakthroughPreview }) {
   return (
     <details className="detail-3">
-      <summary className="muted text-sm">Where the {pct(preview.chance)} comes from</summary>
+      <summary className="muted text-sm">Where the {chancePct(preview.chance)} comes from</summary>
       <div className="kv">
         {preview.parts.map((part) => (
           <Fragment key={part.label}>
@@ -1025,7 +1017,7 @@ function TribulationOutlook({
               chance on this page that matters most. On the fold, so they show with it shut. */}
           <span className="text-sm">
             {' '}
-            · survival <span className={odds < 0.5 ? 'danger-text' : 'jade'}>{pct(odds)}</span>
+            · <span className={odds < 0.5 ? 'danger-text' : 'jade'}>{simulatedOdds(odds).startsWith('Survived') ? simulatedOdds(odds) : `survival ${simulatedOdds(odds)} (simulated)`}</span>
           </span>
         </summary>
         <StormDetails estimate={estimate} needs={needs} demon={demon} />
@@ -1052,11 +1044,11 @@ function StormDetails({ estimate, needs, demon }: { estimate: StormEstimate; nee
     <div className="col stack-1">
       <div className="kv">
         <span>Estimated survival (lightning)</span>
-        <span className={estimate.lightning < 0.5 ? 'danger-text' : 'jade'}>{pct(estimate.lightning)}</span>
+        <span className={estimate.lightning < 0.5 ? 'danger-text' : 'jade'}>{simulatedOdds(estimate.lightning)}</span>
         {demon && (
           <>
             <span>Estimated overall</span>
-            <span className={estimate.overall < 0.5 ? 'danger-text' : 'jade'}>{pct(estimate.overall)}</span>
+            <span className={estimate.overall < 0.5 ? 'danger-text' : 'jade'}>{simulatedOdds(estimate.overall)}</span>
           </>
         )}
       </div>
@@ -1069,7 +1061,7 @@ function StormDetails({ estimate, needs, demon }: { estimate: StormEstimate; nee
         <span>Tribulation resistance</span>
         <span>{needs ? `${needs.resistNow}%` : '—'}</span>
         <span>Healing between bolts</span>
-        <span>{s.autoHeal.itemId ? `${ITEMS[s.autoHeal.itemId].name} ×${s.bank[s.autoHeal.itemId] ?? 0}` : 'None set (Combat page)'}</span>
+        <span>{s.autoHeal.itemId ? `${itemName(s.autoHeal.itemId)} ×${s.bank[s.autoHeal.itemId] ?? 0}` : 'None set (Combat page)'}</span>
       </div>
       <div className="faint text-xs">
         Heaven&rsquo;s anger differs from storm to storm, and luck tilts it. Resistance comes from Thunder-Warding Pills, the Tribulation
@@ -1155,14 +1147,14 @@ function AfterAFailure({ target, preview, pills, active }: { target: number; pre
   );
   const ticked = new Set(active);
   const unticked = pills.filter((id) => !ticked.has(id) && (ITEMS[id]?.pill?.breakthroughBonus ?? 0) > 0);
-  if (unticked.length) lines.push(`You hold ${unticked.map((id) => `${ITEMS[id].name} (+${pct(ITEMS[id].pill!.breakthroughBonus!)})`).join(', ')}: tick them below to take them in.`);
+  if (unticked.length) lines.push(`You hold ${unticked.map((id) => `${itemName(id)} (+${pct(ITEMS[id].pill!.breakthroughBonus!)})`).join(', ')}: tick them below to take them in.`);
   const heart = preview.parts.find((p) => p.label.startsWith('Dao Heart'));
   if (heart && heart.value < 0) lines.push(`Your Dao Heart costs you ${pct(-heart.value, 1)}. Calm it with Heart-Calming Pills or time before you try again.`);
   if (last.outcome === 'tribulation') lines.push('Heaven struck you down. The storm advice above says what would carry you through it.');
   return (
     <div className="panel col stack-1 after-failure" style={{ background: 'var(--bg-2)' }}>
       <strong className="text-sm">
-        Your last try had {pct(last.chance)}. {preview.chance > last.chance ? `This one has ${pct(preview.chance)}.` : ''}
+        Your last try had {chancePct(last.chance)}. {preview.chance > last.chance ? `This one has ${chancePct(preview.chance)}.` : ''}
       </strong>
       {keyed(lines, (l) => l).map(({ item: l, key }) => (
         <span key={key} className="muted text-sm">
@@ -1212,7 +1204,7 @@ function BreakthroughRecordPanel() {
               {r.grade && <span className="gold">, {r.grade}</span>}
             </span>
             <span className="faint text-xs">
-              {pct(r.chance)} chance, at {r.age} years old
+              {chancePct(r.chance)} chance, at {r.age} years old
             </span>
           </li>
         ))}
@@ -1303,7 +1295,7 @@ function NextBreakthrough() {
       <summary>
         <span className="venue-title">Next breakthrough: {next.name}</span>
         <span className="faint text-xs">
-          {pct(preview.chance)} as things stand{next.tribulation ? ` · ⚡ ${next.tribulation.bolts} bolts` : ''}
+          {chancePct(preview.chance)} as things stand{next.tribulation ? ` · ⚡ ${next.tribulation.bolts} bolts` : ''}
         </span>
       </summary>
       <div className="col stack-2">
@@ -1360,7 +1352,7 @@ function PillsPanel() {
     Object.keys(s.bank).filter((id) => {
       const pill = ITEMS[id]?.pill;
       return pill && isCultivationPill(pill);
-    }),
+    }).sort(compareItems),
     key,
   );
   // A fold, closed by default like every other in the game, with the count in its summary so a
@@ -1379,8 +1371,8 @@ function PillsPanel() {
           <div key={id} className="spread wrap item-row" style={{ alignItems: 'flex-start' }}>
             <span className="col" style={{ gap: 2, flex: '1 1 220px' }}>
               <span>
-                <FavStar fav={key(id)} name={ITEMS[id].name} />
-                {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
+                <FavStar fav={key(id)} name={itemName(id)} />
+                {ITEMS[id].icon} {itemName(id)} <span className="faint">×{s.bank[id]}</span>
               </span>
               <span className="muted text-xs">{fx.lines.join(' · ')}</span>
               <span className="faint text-xs">
@@ -1449,8 +1441,8 @@ function RealmPillHint({ target }: { target: number }) {
       </span>
       {missing.length > 0 && (
         <span className="text-xs">
-          It asks for {recipe.inputs.map((i) => `${i.qty} ${ITEMS[i.itemId]?.name ?? i.itemId}`).join(', ')}. You still need:{' '}
-          {missing.map((i) => `${ITEMS[i.itemId]?.name ?? i.itemId} (${whereFound(i.itemId)})`).join('; ')}.
+          It asks for {recipe.inputs.map((i) => `${i.qty} ${itemName(i.itemId)}`).join(', ')}. You still need:{' '}
+          {missing.map((i) => `${itemName(i.itemId)} (${whereFound(i.itemId)})`).join('; ')}.
         </span>
       )}
       {level >= recipe.level && (

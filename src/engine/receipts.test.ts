@@ -78,3 +78,17 @@ describe('reward receipts', () => {
     expect(upgradeRaw(raw).online.receipts).toEqual([]);
   });
 });
+
+describe('expedition receipt matches the hall preview', () => {
+  it('pays what the hall showed for the same realm, hours and score, with the same words', async () => {
+    const { expeditionReward, expeditionScoreText } = await import('../data/sectWork');
+    for (const score of [0, 0.02, 0.2, 0.98, 1]) {
+      const g = made();
+      const before = g.state.spiritStones;
+      const out = g.payReceipts([receipt(50 + Math.round(score * 100), { kind: 'expedition', place: 'battlefield', hours: 8, score })]);
+      const preview = expeditionReward(g.state.player.realm, 8, score);
+      expect(g.state.spiritStones - before).toBe(preview);
+      expect(out.said[0]).toContain(expeditionScoreText(score));
+    }
+  });
+});

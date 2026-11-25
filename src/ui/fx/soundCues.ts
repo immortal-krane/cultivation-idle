@@ -22,3 +22,13 @@ export function cueSound(cue: SoundCue | undefined, own: SfxId | null, chosen: P
   if (pick === 'none') return null;
   return pick ?? own;
 }
+
+/**
+ * Which burst (and sound) a rise in top-quality crafts earns: none when it is too soon after the last
+ * one, or when the player has fine crafts switched off in the Chronicle (chronicleCrafts).
+ */
+export function craftBurstKind(o: { peakUp: boolean; perfectUp: boolean; sinceLastMs: number; minGapMs: number; crafts: boolean }): 'peak' | 'perfect' | null {
+  if (!o.crafts || o.sinceLastMs <= o.minGapMs) return null;
+  if (o.peakUp) return 'peak';
+  return o.perfectUp ? 'perfect' : null;
+}

@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { wholeOrZero } from '../numberField';
 import { Fragment, useState } from 'react';
 import { RoadLine } from '../RoadLine';
@@ -76,16 +77,13 @@ export function SoulPage() {
   const s = game.state;
   return (
     <div>
+      {/* Qi, Body and Soul, one press from each other, first on all three pages (ui/RoadSwitch.tsx). */}
+      <RoadSwitch here="soul" />
       <PageHeader
         icon={<PageGlyph name="soul" size={32} />}
         title="Soul Cultivation"
         subtitle="The third cultivation, beside qi and the body: twelve soul realms, sat with in stillness for free or deeply with Soul Essence, each from Awakened Soul on ending in a trial of the self."
-      />
-      {/* Qi, Body and Soul, one press from each other (ui/RoadSwitch.tsx). */}
-      <div className="page-roads">
-        <RoadSwitch here="soul" />
-      </div>
-      <RoadLine outlook={soulOutlook(game)} />
+      />      <RoadLine outlook={soulOutlook(game)} />
       {!soulOpen(s) ? (
         <section className="panel col">
           <h3>Not yet</h3>
@@ -374,7 +372,7 @@ function TrialAnswer({
   const s = game.state;
   const chance = trialChance(game, toRank, index);
   const remembered = s.legacy.soulMemory?.toRank === toRank && s.legacy.soulMemory?.choice === index;
-  const said = remembered ? 'Remembered from another life: it passes' : `${line.text}${line.met === false ? ', not met' : line.met ? ', met' : `: a ${Math.round(chance * 100)}% chance`}`;
+  const said = remembered ? 'Remembered from another life: it passes' : `${line.text}${line.met === false ? ', not met' : line.met ? ', met' : `: a ${chancePct(chance)} chance`}`;
   return (
     <div className="spread wrap">
       <button className="small" disabled={blocked || chance <= 0} onClick={() => onAnswer(game.attemptSoulTrial(index))}>

@@ -1,9 +1,9 @@
+import { chancePct } from '../oddsText';
 import { FUSED_EFFECTS } from '../../data/daoUnity';
 import { DAO_LEVEL_NAMES, DAOS, MAX_DAO_LEVEL, UNIQUE_DAOS, UNIQUE_LEVEL_NAMES, UNIQUE_LEVEL_REALM_REQ, type UniqueDaoDef } from '../../data/daos';
 import { realmTitle } from '../../data/realms';
 import { daoLevel, uniqueBreakthroughPreview, uniqueDaoBlocker, uniqueDaoDef, uniqueDaoPower } from '../../engine/systems/dao';
 import { Bar, ConfirmButton, ModifierList } from '../components';
-import { pct } from '../format';
 import { useGame } from '../useGame';
 
 /**
@@ -133,7 +133,7 @@ function OwnDao() {
           <div className="card" style={{ background: 'var(--bg-2)' }}>
             <div className="spread">
               <strong>Breakthrough → {UNIQUE_LEVEL_NAMES[trial.target]}</strong>
-              <span className="gold">{pct(trial.chance)}</span>
+              <span className="gold">{chancePct(trial.chance)}</span>
             </div>
             <div className="faint text-xs">Opens at {realmTitle(UNIQUE_LEVEL_REALM_REQ[trial.target] ?? 0)}. Luck and Dao Heart shift the odds.</div>
             {trial.reason && <div className="warning-text text-sm">{trial.reason}</div>}

@@ -31,6 +31,10 @@ import { Bar, PageHeader } from '../components';
 import { about, duration, fmt } from '../format';
 import { useGo } from '../go';
 import { useGame } from '../useGame';
+import { AwayNote } from '../AwayHeadline';
+import { DailyFortune } from '../DailyFortune';
+import { PageIntro } from '../Guidance';
+import { RaidWarning } from '../RaidWarning';
 import './overview.css';
 
 /**
@@ -113,13 +117,15 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
 }
 
 
-export function OverviewPage() {
+export function OverviewPage({ onMeetRaid }: { onMeetRaid: () => void }) {
   const game = useGame();
   const s = game.state;
   const p = s.player;
   const lifeNote = lifespanNotice(game);
   const left = ageless(s) ? null : yearsLeft(s, game.mods());
   const waiting = waitingList(game);
+  // The day's fortune sticks wait here until drawn (ui/DailyFortune.tsx draws nothing once they are).
+  const fortune = !s.daily.drawn && s.tutorial.opened;
   // The dailies' receipt, kept after their row goes (the row goes the moment there is nothing to claim).
   const [claimed, setClaimed] = useState<string | null>(null);
   // What is hurting you, and what you took that is about to wear off: the few that matter now.
@@ -149,13 +155,15 @@ export function OverviewPage() {
       />
       {lifeNote && <p className="danger-text overview-life">{lifeNote}</p>}
 
-      <NowPanel />
+      <NowPanel onMeetRaid={onMeetRaid} />
 
       <div className="overview-grid">
         <section className="panel col overview-ready" aria-labelledby="ov-waiting">
           <h2 id="ov-waiting" className="overview-h">
             Waiting for you
           </h2>
+          {/* The first visit's paragraph, here rather than over the page: its "start here" is this list. */}
+          <PageIntro pageKey="overview" />
           <RestockDue />
           {claimed && (
             <span className="jade text-sm" role="status">
@@ -163,7 +171,7 @@ export function OverviewPage() {
             </span>
           )}
           {waiting.length === 0 ? (
-            restockDue(s).length > 0 || claimed ? null : <span className="faint text-sm">Nothing is waiting for you right now.</span>
+            restockDue(s).length > 0 || claimed || fortune ? null : <span className="faint text-sm">Nothing is waiting for you right now.</span>
           ) : (
             <ul className="overview-list">
               {waiting.map((w) => (
@@ -177,6 +185,8 @@ export function OverviewPage() {
               ))}
             </ul>
           )}
+          {/* Once a day, after what is ready: optional, so below it, and gone once drawn or put away. */}
+          {fortune && <DailyFortune inline />}
           {(injuries.length > 0 || fading.length > 0) && (
             <>
               <h3 className="overview-sub">Wearing off</h3>
@@ -218,7 +228,7 @@ function GoButton({ to, focus, label, primary = false }: { to: string; focus?: s
  * Now: what you are doing, how fast it goes for cultivation, and the queue, each with the press that
  * changes it. A paused queue is resumed from here; a stuck one says why and opens where it is fixed.
  */
-function NowPanel() {
+function NowPanel({ onMeetRaid }: { onMeetRaid: () => void }) {
   const game = useGame();
   const s = game.state;
   const job = runningJob(s);
@@ -251,6 +261,8 @@ function NowPanel() {
           )}
         </span>
       </div>
+      {/* Raiders on the road: the one thing here with a clock on it, so straight under what you are doing. */}
+      <RaidWarning compact onMeet={onMeetRaid} />
       {inSeclusion(s) && (
         <div className="overview-row">
           <span className="text-sm">
@@ -303,6 +315,8 @@ function NowPanel() {
           ))}
         </ul>
       )}
+      {/* A quiet absence: how long, and the report a press away (ui/AwayHeadline.tsx). */}
+      <AwayNote inline />
     </section>
   );
 }

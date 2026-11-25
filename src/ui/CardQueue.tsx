@@ -4,7 +4,7 @@ import { SKILL_ACTIONS } from '../data/skills';
 import { COMBAT_JOB_MAX, jobEstimate, queueRoom } from '../engine/systems/activityQueue';
 import { MONSTERS } from '../data/combat';
 import { ITEMS } from '../data/items';
-import { dropOdds } from '../engine/systems/combat';
+import { dropOdds, lootDoubling } from '../engine/systems/combat';
 import { haveForCost } from '../engine/systems/inventory';
 import { about } from './format';
 import { BatchPlan } from './BatchPlan';
@@ -104,13 +104,14 @@ function HuntOdds({ regionId, monsterId, itemId, hold, limit }: { regionId: stri
   if (!entry) return null;
   const odds = dropOdds(s, game.mods(), entry.chance).chance;
   const need = Math.max(0, hold - haveForCost(s, itemId));
-  const each = (entry.min + entry.max) / 2;
+  const doubling = lootDoubling(s);
+  const each = ((entry.min + entry.max) / 2) * doubling;
   const kills = need === 0 ? 0 : Math.ceil(need / Math.max(1e-9, odds * each));
   const perKill = jobEstimate(game, { kind: 'fight', regionId, monsterId, qty: 1, done: 0 }).sec;
   const pct = odds * 100;
   return (
     <span className="faint text-xs">
-      {pct >= 10 ? Math.round(pct) : pct >= 1 ? pct.toFixed(1) : pct.toPrecision(2)}% a kill, {entry.min === entry.max ? entry.min : `${entry.min}–${entry.max}`} each.{' '}
+      {pct >= 10 ? Math.round(pct) : pct >= 1 ? pct.toFixed(1) : pct.toPrecision(2)}% a kill, {entry.min === entry.max ? entry.min : `${entry.min}–${entry.max}`} each{doubling > 1 ? ' (the Cloud Sea doubles one in ten, about ' + (Math.round(each * 100) / 100) + ' on average)' : ''}.{' '}
       {need === 0
         ? 'You hold that many already.'
         : `An estimate: about ${kills.toLocaleString()} kills${perKill ? `, ${about(kills * perKill)}` : ''} for the ${need.toLocaleString()} more.`}

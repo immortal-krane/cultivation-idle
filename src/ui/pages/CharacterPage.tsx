@@ -22,8 +22,8 @@ import { disfavourWord } from '../../engine/systems/disfavour';
 import { ROOT_GRADES } from '../../data/roots';
 import { rankDef } from '../../data/physiqueRanks';
 import { currentBody } from '../../engine/systems/ascent';
-import type { ModifierKey } from '../../data/types';
-import { breakdown, LAYER_NAMES, layersOf } from '../../engine/modifiers';
+import type { BonusLayer, ModifierKey } from '../../data/types';
+import { breakdown, contributionOf, LAYER_NAMES, layersOf } from '../../engine/modifiers';
 import { critMultOf, playerStats, STAT_LABELS, statSteps, statValue, type StatKey } from '../../engine/stats';
 import { StatSum, SumRows, type SumRow } from '../StatSum';
 import { rootMultiplier } from '../../engine/systems/character';
@@ -182,7 +182,7 @@ function RootSection() {
       ))}
       <RootGifts root={p.root} />
       <div className="muted text-sm detail-2">
-        {MANUALS[p.manual].name}: {fit.label} (×{Math.round(fit.mult * 100) / 100})
+        {MANUALS[p.manual].name}: {fit.label}{fit.label.includes("(×") ? ", in all" : ""} ×{Math.round(fit.mult * 100) / 100}
       </div>
     </>
   );
@@ -1027,17 +1027,18 @@ function daysAgo(sec: number): string {
  * How much of a bonus your attuned treasures give, beside everything else (players, 2026-11-21), so
  * a build leaning on treasures can see it, and see the potency cap at work.
  */
-function TreasureShare({ k, rows }: { k: string; rows: { source: string; value: number }[] }) {
+function TreasureShare({ k, rows }: { k: string; rows: { source: string; value: number; layer?: BonusLayer }[] }) {
   const s = useGame().state;
   const names = new Set(attunedTreasures(s).map((t) => treasureDef(t).name));
-  const from = rows.filter((r) => names.has(r.source)).reduce((a, r) => a + r.value, 0);
-  const all = rows.reduce((a, r) => a + r.value, 0);
-  if (!from || !all) return null;
+  // What losing the treasures would cost the final stat, layers multiplying as modifiers.ts does it,
+  // not a share of the raw inputs (+100% then a separate +50% layer is +200%, so a +50% treasure layer adds +100%).
+  const { from, total } = contributionOf(rows, k as never, (src) => names.has(src));
+  if (!from || !total) return null;
   return (
     <>
       <span className="muted">From your treasures</span>
       <span className="muted">
-        {describeModifier(k as never, from).split(' ')[0]} of {describeModifier(k as never, all).split(' ')[0]} ({Math.round((from / all) * 100)}%)
+        adds {describeModifier(k as never, from).split(' ')[0]} to the final {describeModifier(k as never, total).split(' ')[0]}
       </span>
     </>
   );

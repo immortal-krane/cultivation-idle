@@ -274,6 +274,17 @@ export interface FloorChoice {
   label: string;
   odds: number | null;
   detail?: string;
+  /** The choice cannot fail (Truth Unity on a treasure search): show "Guaranteed" instead of a chance. */
+  guaranteed?: boolean;
+}
+
+/** Share of maximum vitality a failed treasure search costs: the trap, less what Truth lets you foresee. One number for the preview and the outcome. */
+export function trapDamage(state: GameState): number {
+  return TRAP_DAMAGE * (1 - abilityValue(state, 'truth') / 100);
+}
+
+function vitalityPct(frac: number): string {
+  return `${Math.round(frac * 1000) / 10}%`;
 }
 
 export function floorChoices(g: GameContext): FloorChoice[] {
@@ -299,14 +310,18 @@ export function floorChoices(g: GameContext): FloorChoice[] {
       ];
     case 'herbs':
       return [
-        { id: 'gather', label: 'Gather the herbs', odds: luckCheckOdds(luck, 0.3), detail: 'Failure: thorns for 15% vitality' },
+        { id: 'gather', label: 'Gather the herbs', odds: luckCheckOdds(luck, 0.3), detail: `Failure: thorns for ${vitalityPct(HERB_FAIL_DAMAGE)} vitality` },
         { id: 'skip', label: 'Move on', odds: null },
       ];
-    case 'treasure':
+    case 'treasure': {
+      const sure = atUnity(s, 'truth');
       return [
-        { id: 'search', label: 'Search the chamber', odds: luckCheckOdds(luck, treasureDifficulty(run.floor)), detail: 'Failure: a trap for 25% vitality' },
+        sure
+          ? { id: 'search', label: 'Search the chamber', odds: 1, guaranteed: true }
+          : { id: 'search', label: 'Search the chamber', odds: luckCheckOdds(luck, treasureDifficulty(run.floor)), detail: `Failure: a trap for ${vitalityPct(trapDamage(s))} vitality` },
         { id: 'skip', label: 'Leave it', odds: null },
       ];
+    }
     case 'spring':
       return [{ id: 'rest', label: 'Rest in the spring', odds: null, detail: '+40% vitality, +3 purity' }];
     case 'stele':
@@ -609,7 +624,7 @@ export function chooseFloor(g: GameContext, choiceId: string, now: number): void
       } else {
         ev.result = 'A trap formation erupts around you.';
         // What Is So: you saw it coming.
-        if (!hurt(g, run, TRAP_DAMAGE * (1 - abilityValue(g.state, 'truth') / 100))) return eject(g, ev.result);
+        if (!hurt(g, run, trapDamage(g.state))) return eject(g, ev.result);
       }
       break;
     case 'spring:rest':

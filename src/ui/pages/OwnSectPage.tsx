@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { Fragment, lazy, useState } from 'react';
 import { campaignBlocker, campaignMight, campaignOdds, lowerRealmsShut, outerRoom, realmDefence, SCRIPTURE_EVERY, workedRealms } from '../../engine/systems/lowerRealms';
 import { OUTER_BANDS, LOWER_REALMS_TOTAL } from '../../data/lowerRealms';
@@ -922,7 +923,7 @@ function SixSects() {
               ) : r.pact === 'war' ? (
                 <div className="row wrap">
                   <button className={strike ? 'small' : 'primary small'} disabled={!!strike} title={strike ?? undefined} onClick={() => setSaid(game.strikeAtSect(sect.id)?.text ?? null)}>
-                    Strike at them ({Math.round(strikeOdds(might) * 100)}%)
+                    Strike at them ({chancePct(strikeOdds(might))})
                   </button>
                   <button className="small" disabled={!!peace} title={peace ?? undefined} onClick={() => game.makePeace(sect.id)}>
                     Make peace ({fmtInt(peacePrice(s))} stones)
@@ -1126,11 +1127,11 @@ function Veins() {
               ) : (
                 <ConfirmButton
                   className="primary"
-                  question={`Move on ${v.name}? Roughly ${Math.round(odds * 100)}% with what you can field. A failed assault costs disciples and loyalty, and taking ground by force costs karma.`}
+                  question={`Move on ${v.name}? Roughly ${chancePct(odds)} with what you can field. A failed assault costs disciples and loyalty, and taking ground by force costs karma.`}
                   confirm="Move on it"
                   onConfirm={() => setMessage(game.assaultVein(v.id)?.text ?? null)}
                 >
-                  Assault ({Math.round(odds * 100)}%)
+                  Assault ({chancePct(odds)})
                 </ConfirmButton>
               )}
             </section>

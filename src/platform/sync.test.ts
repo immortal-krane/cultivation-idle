@@ -9,6 +9,8 @@ const account = new Map<number, Row>();
 let clock = Date.parse('2026-10-14T10:00:00Z');
 const nextStamp = () => new Date((clock += 1000)).toISOString().replace('Z', '+00:00');
 let writes = 0;
+/** The account's copy was written by a newer build than this page (save.ts refuses to read it). */
+let newerOnAccount = false;
 
 vi.mock('./supabase', () => ({ cloudConfigured: true, supabase: null }));
 let downloads = 0;
@@ -20,6 +22,7 @@ vi.mock('./cloudSaves', async (actual) => {
     ...real,
     fetchCloudSave: async (_u: string, slot = 0) => {
       downloads++;
+      if (newerOnAccount) throw new Error('This save is from a newer version of the game.');
       const r = account.get(slot);
       return r ? { state: copy(r.state), meta: { ...real.localMeta(r.state), updatedAt: Date.parse(r.stamp) }, stamp: r.stamp } : null;
     },
@@ -56,6 +59,7 @@ beforeEach(() => {
   account.clear();
   store.clear();
   writes = 0;
+  newerOnAccount = false;
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => void store.set(k, v),
@@ -287,5 +291,51 @@ describe('a guest cultivator, signed in', () => {
     await s.returnToMenu();
     expect(s.getSnapshot().status).toBe('roster');
     expect(s.getSnapshot().claim).toBeNull();
+  }, 20_000);
+});
+
+describe('a save written by a newer version of the game', () => {
+  // Black Jester (2026-11-24): two PCs, one not yet updated. The old page read the newer save as
+  // "the cloud is unreachable" and opened its own older copy to play.
+  it('is not opened from this device’s older copy: the page says to reload, and nothing is written', async () => {
+    const own = await newCharacter();
+    // The updated PC plays and writes; then this one, not yet updated, opens the cultivator.
+    const row = account.get(0)!;
+    account.set(0, { ...row, stamp: nextStamp() });
+    const stamp = account.get(0)!.stamp;
+    newerOnAccount = true;
+    store.clear();
+    for (const [k, v] of own) store.set(k, v);
+    const s = await device();
+    const note = await s.playSlot(0);
+    const { NEWER_SAVE_NOTE } = await import('./session');
+    expect(note).toBe(NEWER_SAVE_NOTE);
+    expect(s.getSnapshot().status).toBe('roster');
+    expect(s.getSnapshot().game).toBeNull();
+    expect(s.getSnapshot().message).toBe(NEWER_SAVE_NOTE);
+    expect(account.get(0)!.stamp).toBe(stamp);
+  }, 20_000);
+
+  it('found while playing, puts the cultivator down instead of playing on against it', async () => {
+    const phoneStore = await newCharacter();
+    const phone = await open(phoneStore);
+    keep(phoneStore);
+    // Another device, already updated, plays and writes.
+    const deskStore = new Map(phoneStore);
+    const desk = await open(deskStore);
+    playOn(desk, 3600);
+    await desk.syncNow();
+    const deskVersion = account.get(0)!.stamp;
+    desk.getSnapshot().game!.dispose();
+    newerOnAccount = true;
+
+    store.clear();
+    for (const [k, v] of phoneStore) store.set(k, v);
+    playOn(phone, 60);
+    await phone.syncNow();
+    await settle();
+    expect(phone.getSnapshot().status).toBe('roster');
+    expect(phone.getSnapshot().game).toBeNull();
+    expect(account.get(0)!.stamp).toBe(deskVersion);
   }, 20_000);
 });

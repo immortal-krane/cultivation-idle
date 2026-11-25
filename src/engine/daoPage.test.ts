@@ -17,6 +17,8 @@ import {
   type DaoId,
 } from '../data/daos';
 import { REALMS } from '../data/realms';
+import { CROPS } from '../data/farming';
+import { harvest } from './systems/farming';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
@@ -87,6 +89,15 @@ describe('fed by what they are about', () => {
     const before = g.state.daos.alchemy.percent;
     feedDaos(g, ['alchemy', 'fire'], 100);
     expect(g.state.daos.alchemy.percent).toBeGreaterThan(before);
+  });
+
+  it('a harvest feeds the Dao of Life as well as Wood (auto-farming included)', () => {
+    const g = game(8);
+    g.state.farming.plots[0] = { crop: CROPS[0].id, growthSec: 1e9, fertilized: false };
+    const total = () => g.state.daos.life.level * 100 + g.state.daos.life.percent;
+    const before = total();
+    expect(harvest(g, 0)).toBe(true);
+    expect(total()).toBeGreaterThan(before);
   });
 
   it('a Dao not yet open takes nothing, and what was meant for it goes to the rest', () => {

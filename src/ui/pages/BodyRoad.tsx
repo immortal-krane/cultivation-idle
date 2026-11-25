@@ -1,3 +1,4 @@
+import { chancePct } from '../oddsText';
 import { wholeOrZero } from '../numberField';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { RoadLine } from '../RoadLine';
@@ -89,7 +90,7 @@ import { bodyRoadHeaderArt, trialArt } from '../art/gameArt';
 import { TemperFood } from './TemperFood';
 import { BodyFigure } from '../CultivatorFigure';
 import { Bar, ConfirmButton, ItemQty, Modal, ModifierList } from '../components';
-import { describeModifier, duration, fmt, fmtInt, pct } from '../format';
+import { describeModifier, duration, fmt, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import './world.css';
 
@@ -504,7 +505,7 @@ function TrialCard() {
         <strong>
           Trial into {next.name}: {next.trial.name}
         </strong>
-        <strong>{pct(chance)}</strong>
+        <strong>{chancePct(chance)}</strong>
       </div>
       <WearForThis what="the trial" />
       <div className="muted text-sm">{next.trial.line}</div>
@@ -656,7 +657,7 @@ function StancePanel() {
               </div>
               {nextAt !== undefined && <Bar value={xp - MASTERY_XP[level]} max={nextAt - MASTERY_XP[level]} ariaLabel={`${st.name} mastery`} />}
               <ModifierList modifiers={stanceModifiers(st.id, stanceStrength(s, st.id))} />
-              {st.stagger && <div className="text-xs">{Math.round(st.stagger.chance * 100)}% of plain strikes stagger the foe.</div>}
+              {st.stagger && <div className="text-xs">{chancePct(st.stagger.chance)} of plain strikes stagger the foe.</div>}
               <div className="text-xs">
                 <span className="faint">In a trial: </span>
                 {st.trialLine}

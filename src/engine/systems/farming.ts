@@ -5,7 +5,7 @@ import { realmTitle } from '../../data/realms';
 import { chance, randInt } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { levelFromXp } from '../xp';
-import { gainInsight } from './dao';
+import { feedDaos } from './dao';
 import { addItem, itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillCap, skillLevel } from './skills';
@@ -94,7 +94,8 @@ export function harvest(g: GameContext, index: number): boolean {
   if (after > before) g.log(`Spirit Farming reached level ${after}.`, 'success');
   addStat(s, 'skillActions');
   addStat(s, 'harvests');
-  gainInsight(g, 'wood', crop.growthMin * 0.5);
+  // Spirit Farming feeds the Dao of Wood and the Dao of Life (data/daos.ts: Life is fed by "Farming"), shared like any profession's.
+  feedDaos(g, ['wood', 'life'], crop.growthMin * 0.5);
   // Monsoon (Dao of Rain at Unity): what comes in waters the rest, each a tenth nearer ready. It used to
   // harvest crops by themselves, which the farm's own auto-harvest already did (Aaru).
   if (atUnity(s, 'rain')) {

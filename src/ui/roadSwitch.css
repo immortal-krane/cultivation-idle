@@ -14,7 +14,10 @@
   border: 1px solid rgba(201, 162, 74, 0.35);
   text-align: left;
 }
-.road-tab.active { border-color: var(--gold); background: rgba(44, 36, 20, 0.9); cursor: default; }
+/* The road you are on: a gold edge drawn twice as thick (a shadow, so nothing shifts) and a warmer ground. */
+.road-tab.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); background: rgba(44, 36, 20, 0.95); cursor: default; }
+/* Something under way on that road (meditating, tempering, sitting with the soul): the sidebar's pulse. */
+.road-busy { display: inline-block; width: 7px; height: 7px; margin-left: 6px; vertical-align: middle; border-radius: 50%; background: var(--jade); box-shadow: 0 0 6px var(--jade); }
 .road-tab.active:active { transform: none; }
 .road-thumb {
   flex: none;
@@ -33,16 +36,20 @@
 .road-name { font-family: var(--font-title); font-size: var(--text-sm); font-weight: 600; letter-spacing: 0.08em; color: var(--gold); }
 .road-where { font-size: var(--text-xs); color: var(--text-dim); }
 
-/* Under a page's banner (Physique, Soul): the switcher and room below it; nothing when only Qi is open. */
-.page-roads { margin-bottom: var(--space-4); }
+/* A band of its own at the head of each road's page, above its banner, in the same place on all three
+   (the interface cleanup, 2026-11-25). Nothing is drawn while only Qi is open. */
+.page-roads { margin: 0 -28px; padding: 10px 28px; background: var(--bg-2); border-bottom: 1px solid rgba(201, 162, 74, 0.3); }
 .page-roads:empty { display: none; }
 
-/* A phone: the three side by side in one row, each a third of the width, the step it stands at
-   trimmed if it has to be (its full name is still read out with the button). */
+/* A phone: the three side by side in one row, each a third of the width. The step it stands at wraps
+   onto a second line rather than being cut to "Spirit Severi…" (2026-11-25); a word longer than the
+   third (Establishment, on a 320px phone) breaks rather than widening it. */
 @media (max-width: 760px) {
-  .road-switch { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; }
-  .road-tab { min-width: 0; min-height: 44px; gap: 6px; padding: 3px 8px 3px 3px; }
+  .page-roads { margin: 0 -12px; padding: 8px 12px; }
+  .road-switch { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+  /* overflow: hidden so a long step name ellipsizes inside its third instead of widening it (320px). */
+  .road-tab { min-width: 0; min-height: 44px; gap: 6px; padding: 3px 8px 3px 3px; overflow: hidden; }
   .road-thumb { width: 34px; height: 34px; }
   .road-words { min-width: 0; }
-  .road-where { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .road-where { line-height: 1.15; overflow-wrap: anywhere; }
 }
