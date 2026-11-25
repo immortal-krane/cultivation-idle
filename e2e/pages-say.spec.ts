@@ -60,7 +60,7 @@ test('a codex search reaches every match, and Hunt it opens that beast', async (
 
 test('the Guide button opens the right part of the Guide from each page', async ({ page }) => {
   await enter(page);
-  for (const name of ['Cultivation', 'Codex']) {
+  for (const name of ['Qi Cultivation', 'Codex']) {
     await go(page, name);
     await page.getByRole('button', { name: 'Guide to this page' }).click();
     // The heading the button promised has focus, on the tab that holds it.

@@ -9,7 +9,7 @@
 .setting-row input[type='range'] { width: min(180px, 40vw); accent-color: var(--jade); }
 .setting-row input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--jade); }
 
-/* ── The tribulation (src/ui/TribulationScene.tsx) ─────────────────────────────────────────────
+/* â”€â”€ The tribulation (src/ui/TribulationScene.tsx) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
    The whole screen: a sky, the cultivator standing under it, and a panel of plain text at the
    bottom that carries everything the pictures say. Every movement is a transform, or the opacity
    of something with no text in it; the whole-screen flash is rationed in the component. */
@@ -87,124 +87,205 @@
 }
 @keyframes trib-beam { from { transform: scaleY(0); } }
 
+/* The light of the strikes. Each is a shape with no text in it, at rest unseen, lit for a moment by
+   the scene's timeline (GSAP) and never by a CSS animation, so Skip and unmount put them all out. */
 .trib-flash {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background: #f4f0ff;
   opacity: 0;
   pointer-events: none;
-  animation: trib-flash 0.32s ease-out;
 }
-@keyframes trib-flash { 0% { opacity: 0.5; } 100% { opacity: 0; } }
 
-/* The stage: the cultivator on the ground, 70% of its height, the bolt coming down to the crown
-   (the target in TribulationScene's boltPaths is this 70%). */
-.trib-stage { position: relative; min-height: 0; container-type: size; }
-.trib-ground {
+/* The stage: the cultivator seated on the ground, the bolt coming down to the crown. The figure's
+   size is one number (--fig) so the companion, the demon and the ward can be placed around it. */
+.trib-stage {
+  position: relative;
+  min-height: 0;
+  container-type: size;
+  --fig: min(66cqh, 92cqw);
+}
+.trib-stage.standing { --fig: 70cqh; }
+.trib-ground { position: absolute; inset: 0; }
+
+/* Where the next bolt gathers: the sky over the stage brightening, then dark again as it falls. */
+.trib-charge {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  inset: -10% 0 40%;
+  background: radial-gradient(ellipse 45% 60% at 50% 0%, rgba(214, 200, 255, 0.55), rgba(181, 140, 255, 0.18) 45%, transparent 75%);
+  opacity: 0;
+  pointer-events: none;
 }
-.trib-ground.hit { animation: trib-shake 0.32s ease-out; }
-@keyframes trib-shake {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-6px, 3px); }
-  45% { transform: translate(5px, -2px); }
-  70% { transform: translate(-3px, 1px); }
-  100% { transform: translate(0, 0); }
+
+.trib-figure {
+  position: absolute;
+  left: 50%;
+  bottom: 2%;
+  height: var(--fig);
+  aspect-ratio: 2 / 3;
+  translate: -50% 0;
+  transition: transform 1.6s var(--ease-out), filter 1.6s ease;
 }
-.trib-figure { position: relative; height: 70%; aspect-ratio: 2 / 3; transition: transform 1.6s var(--ease-out), filter 1.6s ease; }
-.trib-figure img,
-.trib-figure svg,
+.trib-figure.seated { aspect-ratio: 1; }
+.trib-figure > img,
+.trib-figure > svg,
 .trib-demon img,
 .trib-demon svg { display: block; height: 100%; width: 100%; object-fit: contain; }
 .trib-figure-drawn { fill: var(--panel-2); stroke: var(--border-strong); }
-.fx .trib-figure { filter: drop-shadow(0 0 22px rgba(181, 140, 255, 0.35)); }
+.fx .trib-figure > img { filter: drop-shadow(0 0 18px rgba(181, 140, 255, 0.3)); }
 .trib-figure.risen { transform: translateY(-3%) scale(1.03); filter: drop-shadow(0 0 30px rgba(216, 180, 74, 0.75)); }
-.trib-figure.fallen { transform: translateY(6%) scale(0.97); filter: grayscale(0.7) brightness(0.5); }
+.trib-figure.fallen { transform: translateY(4%) scale(0.97); filter: grayscale(0.7) brightness(0.5); }
 
-/* A talisman burning to take part of the bolt, and a pill closing the wound. */
-.trib-shield {
+/* The robes catching the bolt: a wash of white-violet cut to the painting's own shape. */
+.trib-robe {
   position: absolute;
-  inset: -6% -22% 4%;
-  border-radius: 50% 50% 42% 42%;
-  border: 2px solid var(--gold);
-  background: radial-gradient(ellipse at 50% 30%, rgba(216, 180, 74, 0.28), transparent 70%);
-  animation: trib-shield 0.6s ease-out forwards;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(214, 200, 255, 0.85) 45%, rgba(181, 140, 255, 0.55) 100%);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
 }
-@keyframes trib-shield { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.06); opacity: 0; } }
+
+/* The ground lit where the bolt went in. */
+.trib-glow {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--fig) * 1.3);
+  height: calc(var(--fig) * 0.26);
+  margin-left: calc(var(--fig) * -0.65);
+  background: radial-gradient(ellipse 50% 50% at 50% 60%, rgba(244, 240, 255, 0.9), rgba(181, 140, 255, 0.45) 40%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A ward: a dome of gold over you that the bolt breaks on. Unlike a hit, the robes stay dark. */
+.trib-ward {
+  position: absolute;
+  inset: -12% -10% 0;
+  border-radius: 50% 50% 44% 44% / 60% 60% 40% 40%;
+  border: 2px solid var(--gold);
+  background: radial-gradient(ellipse at 50% 18%, rgba(255, 236, 170, 0.5), rgba(216, 180, 74, 0.16) 45%, transparent 70%);
+  box-shadow: 0 0 26px rgba(216, 180, 74, 0.6), inset 0 0 30px rgba(216, 180, 74, 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+/* The talisman that held it, burning away at the top of the dome. */
+.trib-talisman {
+  position: absolute;
+  left: 50%;
+  top: -14%;
+  width: calc(var(--fig) * 0.06);
+  height: calc(var(--fig) * 0.13);
+  margin-left: calc(var(--fig) * -0.03);
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(255, 220, 140, 1), rgba(216, 120, 60, 0.9));
+  box-shadow: 0 0 14px rgba(255, 190, 90, 0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+/* A treasure held up against the sky: a point of light over your head that takes the bolt. */
+.trib-treasure {
+  position: absolute;
+  left: 50%;
+  top: -12%;
+  width: calc(var(--fig) * 0.08);
+  aspect-ratio: 1;
+  margin-left: calc(var(--fig) * -0.04);
+  rotate: 45deg;
+  border-radius: 3px;
+  background: radial-gradient(circle, rgba(255, 250, 230, 1), rgba(216, 180, 74, 0.9) 55%, rgba(216, 180, 74, 0) 75%);
+  box-shadow: 0 0 22px rgba(216, 180, 74, 0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+/* A pill closing the wound: jade at the dantian. */
 .trib-heal {
   position: absolute;
-  inset: 20% -10% 10%;
-  background: radial-gradient(ellipse at 50% 45%, rgba(79, 191, 159, 0.45), transparent 65%);
-  animation: trib-heal 0.8s ease-out forwards;
+  width: calc(var(--fig) * 0.5);
+  height: calc(var(--fig) * 0.5);
+  margin: calc(var(--fig) * -0.25) 0 0 calc(var(--fig) * -0.25);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(79, 191, 159, 0.7), rgba(79, 191, 159, 0.2) 45%, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
 }
-@keyframes trib-heal { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
 
-/* The companion and the demon stand beside the figure, out of the layout, so the figure is always
-   centred where the bolt comes down. The figure is 70% of the stage tall at 2:3, so half its width
-   is 23.3% of the stage's height (cqh). */
-.trib-companion {
+/* Your planted array (in person), lit when a bolt finds you inside it. */
+.trib-array {
+  --lit: 0;
   position: absolute;
-  bottom: 46%;
-  right: min(calc(50% + 23.3cqh + 16px), calc(100% - 84px));
-  line-height: 0;
-  filter: drop-shadow(0 0 12px rgba(229, 114, 108, 0.7));
+  left: 50%;
+  bottom: 0;
+  width: calc(var(--fig) * 1.5);
+  height: calc(var(--fig) * 0.22);
+  margin-left: calc(var(--fig) * -0.75);
+  border-radius: 50%;
+  border: 2px solid rgba(216, 180, 74, calc(0.35 + 0.65 * var(--lit)));
+  box-shadow: 0 0 calc(4px + 20px * var(--lit)) rgba(216, 180, 74, calc(0.2 + 0.7 * var(--lit)));
+  pointer-events: none;
 }
 
-/* The heart demon: your own figure, black, facing you. */
+/* Your Dao companion beside you, outside the layout so the figure stays where the bolt comes down. */
+.trib-companion {
+  --lit: 0;
+  position: absolute;
+  bottom: calc(var(--fig) * 0.42);
+  right: min(calc(50% + var(--fig) * 0.5 + 8px), calc(100% - 84px));
+  line-height: 0;
+  filter: drop-shadow(0 0 calc(10px + 18px * var(--lit)) rgba(229, 114, 108, calc(0.55 + 0.45 * var(--lit))));
+  transition: translate 0.6s var(--ease-out);
+}
+.trib-companion:not(.in) { translate: 0 -40%; visibility: hidden; }
+
+/* The heart demon: your own figure, black, facing you, rising out of your shadow behind you. */
 .trib-demon {
   position: absolute;
-  bottom: 0;
-  /* Beside you, but never off the edge of a phone: the demon is 41.3cqh wide. */
-  left: min(calc(50% + 8cqh), calc(100% - 42cqh));
-  height: 62%;
+  bottom: 2%;
+  left: min(calc(50% + var(--fig) * 0.22), calc(100% - var(--fig) * 0.82));
+  height: calc(var(--fig) * 0.88);
   aspect-ratio: 2 / 3;
-  transform: scaleX(-1);
   transition: transform 1.2s var(--ease-out);
-  animation: trib-demon-in 1s var(--ease-out) backwards;
 }
+.trib-demon.seated { aspect-ratio: 1; }
 .trib-demon img,
-.trib-demon svg { filter: brightness(0) drop-shadow(0 0 16px rgba(243, 114, 111, 0.8)); }
-@keyframes trib-demon-in { from { transform: scaleX(-1) translateX(-40%); } }
-.trib-demon.banished { transform: scaleX(-1) scale(0) translateY(40%); }
-.trib-demon.triumphant { transform: scaleX(-1) scale(1.18) translateX(12%); }
+.trib-demon svg { transform: scaleX(-1); filter: brightness(0) drop-shadow(0 0 16px rgba(243, 114, 111, 0.8)); }
+.trib-demon.banished { transform: scale(0) translateY(40%); }
+.trib-demon.triumphant { transform: scale(1.12) translateX(-8%); }
 
-/* The bolt is stretched to the stage (preserveAspectRatio none), which breaks a dash-drawn line
-   (it came out as dashes), so it strikes by unrolling from the sky instead, then fades. */
-.trib-bolt {
+/* The bolt, drawn in the stage's own pixels and unrolled from the sky by the timeline. (fx.css has
+   an older rule for this class that fades it out by CSS animation; the timeline does that now.) */
+.trib-scene .trib-bolt {
+  animation: none;
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
   overflow: visible;
-  transform-origin: top;
-  animation: trib-strike 0.7s ease-out forwards;
+  opacity: 0;
 }
 .trib-bolt path { fill: none; stroke: #f4f0ff; stroke-linejoin: round; stroke-linecap: round; }
 .trib-bolt path.main { stroke-width: 4px; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px var(--violet)) drop-shadow(0 0 22px var(--violet)); }
 .trib-bolt path.branch { stroke-width: 2px; filter: drop-shadow(0 0 6px var(--violet)); }
-@keyframes trib-strike {
-  0% { transform: scaleY(0); opacity: 1; }
-  14% { transform: scaleY(1); opacity: 1; }
-  50% { transform: scaleY(1); opacity: 1; }
-  100% { transform: scaleY(1); opacity: 0; }
-}
+.trib-bolt path.bleed { stroke-width: 1.5px; stroke-dasharray: none; filter: drop-shadow(0 0 5px var(--gold)); }
 
-/* What the bolt did, rising off the cultivator. Transform only, never a fade: it is text. */
+/* What the bolt did, rising off where it landed. Transform only, never a fade: it is text. */
 .trib-float {
   position: absolute;
-  /* Beside the head, where the bolt struck, not over the face. */
-  left: calc(50% + 14cqh);
-  top: 30%;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  translate: -50% 0;
+  translate: 24px -100%;
   font-family: var(--font-title);
   font-weight: 700;
   text-shadow: 0 2px 6px #000, 0 0 2px #000;
@@ -212,6 +293,7 @@
   animation: trib-rise 0.8s var(--ease-out) backwards;
 }
 .trib-float .hurt { font-size: 30px; color: var(--crimson); }
+.trib-float.warded .hurt { color: var(--gold); font-size: 24px; }
 .trib-float .healed { font-size: 20px; color: var(--jade); }
 @keyframes trib-rise { from { transform: translateY(28px) scale(0.8); } }
 
@@ -233,11 +315,12 @@
 .trib-title { font-family: var(--font-title); font-size: var(--text-2xl); color: var(--gold); text-align: center; margin: 0; }
 .trib-count { text-align: center; color: var(--violet); font-size: var(--text-md); font-variant-numeric: tabular-nums; }
 .trib-note { font-size: var(--text-sm); color: var(--text-dim); text-align: center; }
-.trib-demon-duel { display: flex; justify-content: center; gap: 10px; font-size: var(--text-sm); color: var(--crimson); }
+.trib-demon-duel { display: flex; justify-content: center; gap: 10px; font-size: var(--text-sm); color: var(--crimson); font-variant-numeric: tabular-nums; }
 .trib-demon-duel .vs { color: var(--text-dim); }
-.trib-status { margin: 0; min-height: 2.8em; text-align: center; font-size: var(--text-base); line-height: 1.4; }
-.mood-triumph .trib-status,
-.mood-defeat .trib-status { font-style: italic; font-size: var(--text-lg); }
+.trib-caption { margin: 0; min-height: 2.8em; text-align: center; font-size: var(--text-base); line-height: 1.4; animation: trib-line 0.35s var(--ease-out) backwards; }
+@keyframes trib-line { from { transform: translateY(6px); } }
+.trib-status { margin: 0; text-align: center; line-height: 1.4; font-style: italic; font-size: var(--text-lg); min-height: 2.8em; }
+.trib-status.empty { min-height: 0; }
 .trib-actions { justify-content: center; }
 .trib-actions button { min-width: 140px; }
 

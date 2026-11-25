@@ -78,7 +78,7 @@ export function RevealModal({ onGo }: { onGo: (key: string) => void }) {
       </ul>
       {rest > 0 && (
         <p className="faint text-sm">
-          And {rest} more, all of them in the sidebar now or as tabs under Cultivation. Each one says what it is the first time you stand on it.
+          And {rest} more, all of them in the sidebar now. Each one says what it is the first time you stand on it.
         </p>
       )}
       <button

@@ -41,7 +41,8 @@ import { KindMark } from '../KindMark';
 import { WeaponDeedsControl, WeaponNameLine } from './LifeRecord';
 import { roadBlocker } from '../../engine/systems/roads';
 import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
-import { compareItems, itemBaseName, itemMatches, itemName } from '../../data/itemNames';
+import { compareItems, gradesForSearch, gradeToOpen, itemBaseName, itemMatches, itemName } from '../../data/itemNames';
+import { JunkSaleButton } from '../JunkSale';
 
 type FilterId = 'all' | ItemCategory | 'equipment' | 'learned';
 /**
@@ -345,7 +346,9 @@ export function BankPage() {
 
   // The selected slot, and the grade chosen within it: the best held unless another was picked.
   const held = current ? (groups.get(current) ?? []) : [];
-  const selId = held.includes(grade ?? '') ? grade! : held[held.length - 1];
+  // Searching "low grade clear mind" opens the Low-Grade pill, not the best held (a player, 2026-11-25):
+  // a grade picked by hand wins while it is held, then the best of those the search points at.
+  const selId = gradeToOpen(held, grade, search);
   // A storage ring is a bag, not a shopfront. Say so here rather than letting the button do nothing.
   const totalValue = Object.entries(s.bank).reduce((sum, [id, q]) => sum + (ITEMS[id]?.sellPrice ?? 0) * q, 0);
   const mismatch = weaponMismatch(s);
@@ -431,7 +434,10 @@ export function BankPage() {
           {layout === 'grid' && ids.length > 0 && (
             <div className="bank-grid">
               {ids.map((id) => {
-                const grades = groups.get(id) ?? [];
+                // The grades the search points at stand for the slot ("low grade clear mind": the Low
+                // one alone, its count, its mark); every grade held when it names none.
+                const all = groups.get(id) ?? [];
+                const grades = gradesForSearch(all, search);
                 const known = alreadyKnows(s, id);
                 const locked = isLocked(s, id);
                 const junk = !known && !locked && grades.every((g) => s.junk.includes(g));
@@ -439,8 +445,9 @@ export function BankPage() {
                 // The best grade held stands for the slot; its border and numeral say so.
                 const mark = itemMark(grades[grades.length - 1] ?? id);
                 const markWords = `${mark.kindLabel ? `, ${mark.kindLabel.toLowerCase()}` : ''}${mark.gradeName ? `, ${grades.length > 1 ? 'best ' : ''}${mark.gradeName}` : ''}`;
+                const count = grades.reduce((n, g) => n + (s.bank[g] ?? 0), 0);
                 // What the player marked comes before what the item is: "a favourite" right after the name.
-                const label = `${itemName(id)}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${junk ? ', marked as junk' : ''}${markWords}${several}`;
+                const label = `${grades.length < all.length && grades.length === 1 ? itemName(grades[0]) : itemName(id)}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${junk ? ', marked as junk' : ''}${markWords}${several}`;
                 return (
                   <button
                     key={id}
@@ -451,6 +458,8 @@ export function BankPage() {
                     aria-pressed={current === id}
                     onClick={(e) => {
                       if (marking) {
+                        // Only the grades the search points at: marking "low grade clear mind"
+                        // never marks the Heaven-Grade pill in the same slot.
                         if (!locked && !known) toggleJunkOf(grades);
                         return;
                       }
@@ -499,7 +508,7 @@ export function BankPage() {
                       </span>
                     )}
                     <span className="bank-qty">
-                      <Num n={groupCount(id)} digits={0} />
+                      <Num n={count} digits={0} />
                     </span>
                   </button>
                 );
@@ -512,8 +521,7 @@ export function BankPage() {
               {ids.flatMap((id) => {
                 const all = groups.get(id) ?? [];
                 // Searching a grade shows that grade; a slot found by its plain name shows them all.
-                const matching = search ? all.filter((g) => itemMatches(g, search)) : all;
-                const grades = matching.length ? matching : all;
+                const grades = gradesForSearch(all, search);
                 return grades.map((g) => {
                   const known = alreadyKnows(s, g);
                   const locked = isLocked(s, g);
@@ -976,8 +984,7 @@ function ItemActions({ sel }: { sel: (typeof ITEMS)[string] }) {
  * asked to sell without the walk). A market still sells it all at full price with one button.
  */
 function JunkPedlar() {
-  const game = useGame();
-  const s = game.state;
+  const s = useGame().state;
   const junk = junkForSale(s);
   if (junk.length === 0) return null;
   const pays = pedlarPays(s);
@@ -993,16 +1000,10 @@ function JunkPedlar() {
         {/* Said, not only on hover: a phone has no hover, and a grey button with no reason looks broken. */}
         {inSeclusion(s) && <span className="warning-text text-xs">No pedlar comes to a sealed door. Sell it when your seclusion ends.</span>}
       </span>
-      <ConfirmButton
-        className="small"
-        disabled={inSeclusion(s) || pays <= 0}
-        title={inSeclusion(s) ? 'No pedlar comes to a sealed door.' : undefined}
-        question={`Sell all your junk (${kinds}) to a pedlar for 💠 ${fmt(pays)}? A market would pay 💠 ${fmt(market)}.`}
-        confirm="Sell to the pedlar"
-        onConfirm={() => game.sellJunkToPedlar()}
-      >
+      {/* Asks first with the list of what goes, and sells exactly that list (JunkSale.tsx). */}
+      <JunkSaleButton who="pedlar" className="small" disabled={inSeclusion(s) || pays <= 0} title={inSeclusion(s) ? 'No pedlar comes to a sealed door.' : undefined}>
         Sell to a pedlar for 💠 {fmt(pays)}
-      </ConfirmButton>
+      </JunkSaleButton>
     </section>
   );
 }

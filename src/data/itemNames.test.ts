@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS, ITEM_LIST } from './items';
-import { compareItems, itemBaseName, itemGradeLabel, itemMatches, itemName, sortItems } from './itemNames';
+import { compareItems, gradesForSearch, gradeToOpen, itemBaseName, itemGradeLabel, itemMatches, itemName, sortItems } from './itemNames';
 
 describe('item names', () => {
   it('puts a real grade after the name', () => {
@@ -47,6 +47,42 @@ describe('item names', () => {
       // Every graded variant is found under its plain name.
       if (def.baseId && def.baseId !== def.id) expect(itemName(def.id).startsWith(ITEMS[def.baseId].name)).toBe(true);
     }
+  });
+});
+
+describe('a grade chosen by search (Storage Ring, 2026-11-25)', () => {
+  // Held lowest first, as the ring's slot keeps them.
+  const held = ['clear_mind_pill_low', 'clear_mind_pill_heaven'];
+
+  it('opens the grade the search names, not the best held', () => {
+    expect(gradeToOpen(held, null, 'low grade clear mind')).toBe('clear_mind_pill_low');
+    expect(gradeToOpen(held, null, 'Clear Mind Pill (Low Grade)')).toBe('clear_mind_pill_low');
+    expect(gradeToOpen(held, null, 'heaven grade clear mind')).toBe('clear_mind_pill_heaven');
+  });
+
+  it('opens the best held when the search names no grade, or nothing is typed', () => {
+    expect(gradeToOpen(held, null, 'clear mind')).toBe('clear_mind_pill_heaven');
+    expect(gradeToOpen(held, null, '')).toBe('clear_mind_pill_heaven');
+    expect(gradeToOpen(held, undefined, '   ')).toBe('clear_mind_pill_heaven');
+  });
+
+  it('keeps a grade picked by hand while it is held, and lets it go when it is not', () => {
+    expect(gradeToOpen(held, 'clear_mind_pill_heaven', 'low grade clear mind')).toBe('clear_mind_pill_heaven');
+    expect(gradeToOpen(held, 'clear_mind_pill_high', 'low grade clear mind')).toBe('clear_mind_pill_low');
+    expect(gradeToOpen([], null, 'low')).toBeUndefined();
+  });
+
+  it('marks junk only on the grades the search points at', () => {
+    expect(gradesForSearch(held, 'low grade clear mind')).toEqual(['clear_mind_pill_low']);
+    expect(gradesForSearch(held, 'clear mind')).toEqual(held);
+    expect(gradesForSearch(held, '')).toEqual(held);
+  });
+
+  it('finds the plain grade by its grade name too', () => {
+    expect(itemMatches('clear_mind_pill', 'mid grade clear mind')).toBe(true);
+    expect(itemMatches('clear_mind_pill', 'low grade clear mind')).toBe(false);
+    expect(itemMatches('clear_mind_pill_heaven', 'low grade clear mind')).toBe(false);
+    expect(gradeToOpen(['clear_mind_pill_low', 'clear_mind_pill', 'clear_mind_pill_heaven'], null, 'mid-grade clear mind')).toBe('clear_mind_pill');
   });
 });
 

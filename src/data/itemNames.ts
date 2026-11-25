@@ -71,7 +71,11 @@ export function itemGradeLabel(id: string): string {
 export function itemSearchText(id: string): string {
   const def = ITEMS[id];
   const p = partsOf(id);
-  return [itemName(id), def?.name ?? '', p.grade, p.grade.replace(' ', '-')].join('\n').toLowerCase();
+  // The plain item of a graded one is a grade too (a pill's plain one is Mid-Grade), though its name
+  // does not say so: "mid grade clear mind" finds it, as "low grade clear mind" finds the Low one.
+  const own = !p.grade && def?.grade && (!def.baseId || def.baseId === id) ? (gradesOf(id).find((g) => g.id === def.grade)?.name ?? '') : '';
+  const grade = p.grade || gradeLabel(own);
+  return [itemName(id), def?.name ?? '', grade, grade.replace(' ', '-')].join('\n').toLowerCase();
 }
 
 /** Whether an item matches what was typed: every word typed is somewhere in its names. */
@@ -80,6 +84,27 @@ export function itemMatches(id: string, query: string): boolean {
   if (words.length === 0) return true;
   const text = itemSearchText(id);
   return words.every((w) => text.includes(w));
+}
+
+/**
+ * The grades of one item that a search points at: those it matches, or every one of them when it
+ * matches none (the slot was found by something else, or nothing is typed). Lowest grade first, as
+ * given. "low grade clear mind" points at the Low-Grade pill only, never the Heaven-Grade one.
+ */
+export function gradesForSearch(grades: readonly string[], query: string): string[] {
+  if (!query.trim()) return [...grades];
+  const hit = grades.filter((g) => itemMatches(g, query));
+  return hit.length ? hit : [...grades];
+}
+
+/**
+ * Which grade of a slot is shown, used, sold or marked: the one picked, while it is still held;
+ * otherwise the best of the grades the search points at. `held` is lowest grade first.
+ */
+export function gradeToOpen(held: readonly string[], picked: string | null | undefined, query: string): string | undefined {
+  if (picked && held.includes(picked)) return picked;
+  const pointed = gradesForSearch(held, query);
+  return pointed[pointed.length - 1];
 }
 
 const COLLATOR = new Intl.Collator('en', { sensitivity: 'base', numeric: true });

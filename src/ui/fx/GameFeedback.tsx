@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { playSfx, type SfxId } from '../../audio/engine';
 import { music } from '../../audio/music';
 import { getSettings, type SoundCue } from '../../platform/settings';
-import { cueSound, craftBurstKind } from './soundCues';
+import { cueSound, craftBurstKind, heldCueSound } from './soundCues';
+import { useResumeTribulation } from '../useResumeTribulation';
 import { MONSTERS } from '../../data/combat';
 import { realmStageName } from '../../data/realms';
 import type { LogEntry } from '../../engine/state';
@@ -165,23 +166,37 @@ export function GameFeedback() {
   }, []);
 
   useStatBursts();
+  useResumeTribulation();
 
+  // While a tribulation scene plays, nothing here speaks: the engine has already written "you break
+  // through" (or the fall) into the Chronicle, and its gong, banner and achievements would tell the
+  // outcome before the first bolt is shown. The lines wait, and come once Continue is pressed.
+  const storm = !!game.tribulationReport;
+  const held = useRef(false);
   useEffect(() => {
+    if (storm) {
+      held.current = true;
+      return;
+    }
     const entries = s.log.filter((e) => e.id > lastId.current);
+    const released = held.current;
+    held.current = false;
     if (!entries.length) return;
     lastId.current = entries[entries.length - 1].id;
     const label = realmStageName(s.player.realm, s.player.stage);
     const cues = entries.map((e) => classify(e, label)).filter((c) => c.priority > 0);
     if (!cues.length) return;
+    // The scene rang the verdict itself; what waited behind it is not rung a second time.
+    const soundOf = released ? heldCueSound : cueSound;
     if (entries.length > BURST) {
       const top = cues.reduce((a, b) => (b.priority > a.priority ? b : a));
-      const sound = cueSound(top.cue, top.sfx, getSettings().sounds);
+      const sound = soundOf(top.cue, top.sfx, getSettings().sounds);
       if (sound) playSfx(sound);
       if (top.fx?.type === 'breakthrough') emitFx(top.fx);
       return;
     }
     for (const c of cues) {
-      const sound = cueSound(c.cue, c.sfx, getSettings().sounds);
+      const sound = soundOf(c.cue, c.sfx, getSettings().sounds);
       if (sound) playSfx(sound);
       if (c.fx) emitFx(c.fx);
     }

@@ -54,7 +54,7 @@ test.describe('the profession pages', () => {
     await expect(here).toHaveCount(1);
     const label = await page.locator('#main details').filter({ has: page.locator('.fold-here') }).locator('.venue-title').innerText();
     const [lo, hi] = label.match(/\d+/g)!.map(Number);
-    const level = Number((await page.getByText(/^Level \d+/).first().innerText()).match(/\d+/)![0]);
+    const level = Number((await page.locator('.skill-standing strong').first().innerText()).match(/\d+/)![0]);
     expect(level, `level ${level} is not inside the marked band ${lo}-${hi}`).toBeGreaterThanOrEqual(lo);
     expect(level).toBeLessThanOrEqual(hi);
   });
@@ -95,4 +95,19 @@ test.describe('the profession pages', () => {
     await first.press('Enter');
     await expect(page.locator('#main details[open] button.card.active').first()).toBeVisible();
   });
+
+  test('a phone opens Alchemy on a recipe group it can press, and a job in hand comes first', async ({ page }) => {
+    // 390 x 844: the first recipe group began at y=833, under the xp bar and the setup (2026-11-25).
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openSkill(page, 'Alchemy');
+    const first = page.locator('main details > summary').filter({ hasText: /^Levels 1/ }).first();
+    await expect(first).toBeVisible();
+    const box = (await first.boundingBox())!;
+    expect(box.y + box.height, 'the first recipe group is inside the first screen').toBeLessThanOrEqual(844);
+    // The xp and the setup are still on the page, under the recipes.
+    const recipes = (await page.locator('.recipe-find').boundingBox())!;
+    const level = (await page.locator('.skill-standing').boundingBox())!;
+    expect(level.y).toBeGreaterThan(recipes.y);
+  });
 });
+

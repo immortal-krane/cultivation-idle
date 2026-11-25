@@ -210,6 +210,13 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  138: (raw) => {
+    // Keep up (Durendal's setting): up to eight now, and a pill may stop at a resistance you choose. The
+    // items already kept up stay kept up; none has a cutoff yet, so each behaves exactly as before.
+    raw.autoBuffs = Array.isArray(raw.autoBuffs) ? raw.autoBuffs.filter((x: unknown) => typeof x === 'string') : [];
+    raw.autoBuffPause ??= {};
+    return raw;
+  },
   137: (raw) => {
     // The Hourglass of Borrowed Years (none turned yet), a profile status (none chosen), the last
     // breakthrough's before and after (none kept), and the realm a merchant's visit was laid out at

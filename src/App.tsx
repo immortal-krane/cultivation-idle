@@ -92,7 +92,6 @@ import { isUnlocked } from './engine/systems/tutorial';
 import { OpeningSequence, PageIntro, RevealModal } from './ui/Guidance';
 import { activityLabel, attention } from './ui/attention';
 import { moveGroup, navGroupOrder } from './ui/navOrder';
-import { isRoadPage, rememberRoad, roadToOpen } from './ui/lastRoad';
 
 export type Page =
   | { id: 'overview' }
@@ -162,10 +161,6 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   const [page, setPage] = useState<Page>({ id: 'cultivation' });
   const mainRef = usePageScroll(pageKey(page));
   useFocusTarget(page);
-  // The road you stand on, for the Cultivation entry to open next time (ui/lastRoad.ts).
-  useEffect(() => {
-    if (isRoadPage(page.id)) rememberRoad(page.id);
-  }, [page.id]);
   // A page's Guide button: the Guide, at that page's own section.
   const openGuide = useCallback((key: string) => setPage({ id: 'guide', open: key, asked: Date.now() }), []);
   // Go to a page from anywhere (ui/go.ts): a sect mission, a missing material, the codex.
@@ -194,19 +189,28 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   // What had focus when the search opened, given it back when it closes: the stand-in box and the
   // search are two dialogs one after the other, and the second would hand focus back to the first.
   const searchOpener = useRef<HTMLElement | null>(null);
+  // The open state read from a ref, so the focus bookkeeping runs once per change, outside React's
+  // state updater (which must stay pure: React may call it twice).
+  const searchingNow = useRef(false);
   const setSearching = useCallback((next: boolean | ((open: boolean) => boolean)) => {
-    setSearchingRaw((was) => {
-      const now = typeof next === 'function' ? next(was) : next;
-      if (now && !was) searchOpener.current = document.activeElement as HTMLElement | null;
-      if (!now && was) {
-        const back = searchOpener.current;
-        setTimeout(() => {
-          if (back?.isConnected && !document.querySelector('.modal')) back.focus({ preventScroll: true });
-        }, 0);
-      }
-      return now;
-    });
+    const was = searchingNow.current;
+    const now = typeof next === 'function' ? next(was) : next;
+    if (now === was) return;
+    searchingNow.current = now;
+    if (now) searchOpener.current = document.activeElement as HTMLElement | null;
+    setSearchingRaw(now);
   }, []);
+  // Focus goes back once the search has gone from the page, after React has drawn it closed.
+  useEffect(() => {
+    if (searching) return;
+    const back = searchOpener.current;
+    if (!back) return;
+    searchOpener.current = null;
+    const t = setTimeout(() => {
+      if (back.isConnected && !document.querySelector('.modal')) back.focus({ preventScroll: true });
+    }, 0);
+    return () => clearTimeout(t);
+  }, [searching]);
   useGlobalKeys(go, setSearching);
 
   const [logOpen, setLogOpen] = useState(false);
@@ -233,8 +237,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         <Sidebar
           page={page}
           onPage={(p) => {
-            // The Cultivation entry opens the road you used last; standing on a road, it stays put.
-            setPage(p.id === 'cultivation' ? (isRoadPage(page.id) ? page : { id: roadToOpen(game.state) }) : p);
+            setPage(p);
             setNavOpen(false);
           }}
         />
@@ -323,7 +326,14 @@ function usePageScroll(here: string) {
     bound.current = el;
     el?.addEventListener('scroll', onScroll, { passive: true });
   };
-  useEffect(follow);
+  // After every render, and cleaned up with it: listening to the same function twice is one listener.
+  useEffect(() => {
+    follow();
+    const el = bound.current;
+    return () => {
+      if (bound.current !== el) el?.removeEventListener('scroll', onScroll);
+    };
+  });
   useEffect(() => {
     window.addEventListener('resize', follow);
     return () => {
@@ -366,8 +376,7 @@ function useGlobalKeys(go: (key: string) => void, setSearching: (f: (open: boole
       const hit = PAGE_SHORTCUTS.find((p) => p.key === e.key || `Digit${p.key}` === e.code);
       if (!hit || !isUnlocked(unlockedRef.current, hit.page)) return;
       e.preventDefault();
-      // Alt+1 is the sidebar's Cultivation entry, and opens the road you used last as it does.
-      go(hit.page === 'cultivation' ? roadToOpen(unlockedRef.current) : hit.page);
+      go(hit.page);
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -406,6 +415,8 @@ interface NavEntry {
   active?: boolean;
   /** A profession keeps its level and can still say something waits there (an egg and a free incubator). */
   dot?: boolean;
+  /** One of the three roads (Qi, Body, Soul): drawn as a compact sibling of the other two. */
+  road?: boolean;
 }
 
 interface NavGroupDef {
@@ -445,14 +456,12 @@ function sidebarGroups(game: ReturnType<typeof useGame>, page: Page): NavGroupDe
     {
       title: 'Cultivation',
       entries: [
-        // Qi, Body and Soul under one entry: it opens the road you used last (ui/lastRoad.ts), and the
-        // switcher at the top of each road's page moves between them (ui/RoadSwitch.tsx).
-        {
-          page: { id: 'cultivation' },
-          icon: <PageGlyph name="cultivation" />,
-          label: 'Cultivation',
-          active: action?.type === 'meditate' || action?.type === 'temper' || action?.type === 'nurtureSoul',
-        },
+        // The three roads, each one press from anywhere, named as the switcher at the top of their
+        // pages names them (ui/RoadSwitch.tsx), so Body reads as the Physique page it opens. Players
+        // missed opening Body or Soul straight from the sidebar once they were tabs only (2026-11-25).
+        { page: { id: 'cultivation' }, icon: <PageGlyph name="cultivation" />, label: 'Qi Cultivation', active: action?.type === 'meditate', road: true },
+        { page: { id: 'physique' }, icon: <PageGlyph name="physique" />, label: 'Body · Physique', active: action?.type === 'temper', road: true },
+        { page: { id: 'soul' }, icon: <PageGlyph name="soul" />, label: 'Soul Cultivation', active: action?.type === 'nurtureSoul', road: true },
         { page: { id: 'meridians' }, icon: <PageGlyph name="meridians" />, label: 'Meridians' },
         { page: { id: 'dao' }, icon: <PageGlyph name="dao" />, label: 'Dao', extra: highestDaoLevel(s), active: action?.type === 'contemplate' || action?.type === 'comprehendUnique' },
         { page: { id: 'galaxy' }, icon: <PageGlyph name="galaxy" />, label: 'The Three Thousand', active: action?.type === 'tendWorld' },
@@ -521,15 +530,15 @@ function sidebarGroups(game: ReturnType<typeof useGame>, page: Page): NavGroupDe
       entries: [
         { page: { id: 'settings' }, icon: <PageGlyph name="settings" />, label: 'Settings', extra: dot(page.id !== 'settings' && updateUnread()) },
         { page: { id: 'guide' }, icon: <PageGlyph name="almanac" />, label: 'Guide' },
-        { page: { id: 'legal' }, icon: <PageGlyph name="settings" />, label: 'Policies' },
+        { page: { id: 'legal' }, icon: <PageGlyph name="policies" />, label: 'Policies' },
       ],
     },
   ];
 }
 
 const samePage = (a: Page, b: Page) => JSON.stringify(a) === JSON.stringify(b);
-/** Whether an entry is where you are: the Cultivation entry stands for all three roads. */
-const isHere = (entry: Page, page: Page) => samePage(entry, page) || (entry.id === 'cultivation' && isRoadPage(page.id));
+/** Whether an entry is where you are: only the page itself, so one road is lit, not all three. */
+const isHere = (entry: Page, page: Page) => samePage(entry, page);
 /** Whether an entry has something under way or waiting: what a folded group's heading shows. */
 const entryCalls = (e: NavEntry) => !!e.active || e.extra === DOT || !!e.dot;
 
@@ -587,7 +596,7 @@ function Sidebar({ page, onPage }: { page: Page; onPage: (p: Page) => void }) {
 function NavItem({ entry, here, onPage }: { entry: NavEntry; here: boolean; onPage: (p: Page) => void }) {
   const { extra } = entry;
   return (
-    <button className={`nav-item ${here ? 'active' : ''}`} aria-current={here ? 'page' : undefined} onClick={() => onPage(entry.page)}>
+    <button className={`nav-item ${entry.road ? 'nav-road' : ''} ${here ? 'active' : ''}`} aria-current={here ? 'page' : undefined} onClick={() => onPage(entry.page)}>
       <span className="icon">{entry.icon}</span>
       <span>{entry.label}</span>
       {entry.active && <span className="pulse" />}
@@ -1023,8 +1032,9 @@ function ChronicleEntries() {
 // ── What comes up over the page ─────────────────────────────────────────────────────────────────
 
 /**
- * The story comes first, before the tour and before any report (the owner, 2026-10-27): a
- * breakthrough's chapter is told, then its tribulation's report, then what the realm opens.
+ * The story comes first, before the tour and before any report (the owner, 2026-10-27), with one
+ * exception: a tribulation's scene plays to its verdict, then the breakthrough's chapter is told,
+ * then what the realm opens.
  */
 function Overlays({ setPage }: { setPage: (p: Page) => void }) {
   const game = useGame();
@@ -1060,9 +1070,11 @@ function FirstOverlay({ story }: { story: boolean }) {
   const game = useGame();
   const s = game.state;
   const awayOpened = useAwayOpened();
+  // A tribulation is the one thing ahead of the story (2026-11-25): the chapter of a new realm told
+  // first would give away the verdict before the first bolt fell. It waits, and comes after Continue.
+  if (game.tribulationReport) return <TribulationScene />;
   if (story) return <StoryWindow />;
   if (!s.tutorial.opened) return <OpeningSequence />;
-  if (game.tribulationReport) return <TribulationScene />;
   if (s.heartDemon.lastReport && !s.heartDemon.seen) return <HeartDemonModal />;
   if (s.seclusion.pendingReport) return <SeclusionModal />;
   if (game.offlineSummary && (!game.offlineSummary.quiet || awayOpened)) return <OfflineModal />;

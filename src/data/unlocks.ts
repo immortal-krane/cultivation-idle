@@ -123,7 +123,7 @@ export const UNLOCKS: Unlock[] = [
   // ── From the first breath ────────────────────────────
   {
     key: 'cultivation',
-    name: 'Cultivation',
+    name: 'Qi Cultivation',
     when: null,
     requirement: '',
     blurb: 'Where you sit and draw qi into yourself. Everything else in this world is downstream of it.',
@@ -304,7 +304,7 @@ export const UNLOCKS: Unlock[] = [
   },
   {
     key: 'physique',
-    name: 'Physique',
+    name: 'Body · Physique',
     when: realmStage(1, 7),
     requirement: stageText(1, 7),
     blurb: 'Your body, which climbs thirteen ranks from Mortal to Transcendent, and the bodies you forge beside it.',

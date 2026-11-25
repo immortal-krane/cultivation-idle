@@ -33,7 +33,7 @@ async function enter(page: Page) {
 test('the full character and immortal halo fit on both pages without stretching or horizontal overflow', async ({ page }, info) => {
   if (info.project.name === 'phone') await page.setViewportSize({ width: 375, height: 812 });
   await enter(page);
-  for (const name of ['Cultivation', 'Meridians']) {
+  for (const name of ['Qi Cultivation', 'Meridians']) {
     if (name === 'Meridians') {
       const menu = page.getByRole('button', { name: 'Open menu' });
       if (await menu.isVisible()) await menu.click();

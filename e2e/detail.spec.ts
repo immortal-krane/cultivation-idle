@@ -136,7 +136,7 @@ const SHORT_ENOUGH = 1_000;
 
 // The pages worth measuring: where a new player spends their time, plus the densest ones in the
 // game. Named by their sidebar label.
-const PAGES = ['Cultivation', 'Combat', 'Character', 'Storage Ring', 'Herb Gathering', 'Artifact Forging', 'Meridians', 'Dao'];
+const PAGES = ['Qi Cultivation', 'Combat', 'Character', 'Storage Ring', 'Herb Gathering', 'Artifact Forging', 'Meridians', 'Dao'];
 
 test.describe('how much of itself the interface shows', () => {
   test('the classes reach the document at all, so nothing below passes by looking at nothing', async ({ page }) => {

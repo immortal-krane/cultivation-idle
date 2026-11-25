@@ -37,6 +37,9 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: st
       <input
         type="search"
         autoFocus
+        // And again if focus is moved off it as the dialog settles (useDialogFocus): the box is the
+        // whole point of this dialog, so it, not the ✕ before it, is where the caret belongs.
+        data-autofocus
         // The caret after what was carried over, so typing goes on where it stopped.
         onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
         aria-label="Search for a page, an item, a recipe, a beast or a region"

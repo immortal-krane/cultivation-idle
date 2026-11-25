@@ -123,6 +123,24 @@ button.gold-action {
 .cult-fold > div { margin-top: 6px; }
 .cult-figure { grid-area: figure; min-width: 0; }
 .cult-figure .bodymap { height: clamp(280px, 40svh, 400px); }
+/* Wide: the night painting behind the seated figure, cropped to the cliff and the meditator on it
+   and faded at its edges. The page's backdrop shows it on a narrow window, but a wide one lays it
+   across the whole page, where the panels cover the cliff and only empty sky showed (the owner,
+   2026-11-25). Under the figure and its caption, never under a panel. */
+@container cultivation (min-width: 701px) {
+  .cult-figure { position: relative; isolation: isolate; }
+  .cult-figure::before {
+    content: '';
+    position: absolute;
+    inset: -36px -12px -8px;
+    z-index: -1;
+    background: var(--seat-scene, none) 14% 72% / cover no-repeat;
+    opacity: 0.9;
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse 60% 56% at 50% 44%, #000 50%, transparent 100%);
+    mask-image: radial-gradient(ellipse 60% 56% at 50% 44%, #000 50%, transparent 100%);
+  }
+}
 .cult-h { margin: 0; font-family: var(--font-title); letter-spacing: var(--title-track); font-size: var(--text-md); font-weight: 600; color: var(--text-dim); }
 .cult-activity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .cult-doing { font-size: var(--text-lg); color: #efe3c4; }

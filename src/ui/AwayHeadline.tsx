@@ -127,9 +127,10 @@ export function AwayNote({ inline = false }: { inline?: boolean }) {
     o.spiritStones > 0 ? `+${fmt(o.spiritStones)} spirit stones` : null,
   ].filter(Boolean);
   return (
-    // Inline, it is a line of the Overview's Now rather than a box over the page.
-    <div className={inline ? 'away-note inline overview-row' : 'away-note panel row wrap'} role="status">
-      <span className="text-sm">
+    // Inline, it is a line of the Overview's Now. Elsewhere a slim strip above the page, not a framed
+    // panel: as a panel it took a sixth of a phone's screen on every page until put away (2026-11-25).
+    <div className={inline ? 'away-note inline overview-row' : 'away-note away-strip'} role="status">
+      <span className="text-sm away-note-text">
         Back after {duration(o.seconds)}
         {doing ? ` of ${doing}` : ''}
         {facts.length ? `: ${facts.join(', ')}` : ''}.

@@ -7,7 +7,7 @@ import { upkeepPerHour } from '../../engine/systems/formations';
 import { here } from '../../engine/systems/settlement';
 import { PageGlyph } from '../art/Art';
 import { Modal, PageHeader, PageTabs } from '../components';
-import { duration, purseText } from '../format';
+import { duration } from '../format';
 import { INVASION_KINDS } from '../../data/invasions';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
 import { MAP_LAYER_NAME, mapLayerOf, REGION_MAP_BY_ID, type MapLayer } from '../../data/map';
@@ -109,11 +109,7 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
       <PageHeader icon={<PageGlyph name="map" size={32} />} title="The World" subtitle="Press a town, a sect or a region to open it.">
         <div className="col" style={{ alignItems: 'flex-end', gap: 2 }}>
           <span className="gold text-lg">{where}</span>
-          {/* Whole stones, in figures of one width: formation upkeep is taken a little at a time, and
-              its fractions made the line jump about as the number changed length (a player's video). */}
-          <span className="faint text-xs" style={{ fontVariantNumeric: 'tabular-nums' }}>
-            💠 {purseText(s.spiritStones)} spirit stones
-          </span>
+          {/* Your spirit stones are in the top bar on every page, so not repeated here (2026-11-25). */}
           {upkeep > 0 && s.formations.powered && (
             <span className="faint text-xs">Formations: −{upkeep.toLocaleString()} an hour</span>
           )}

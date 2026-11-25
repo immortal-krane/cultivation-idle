@@ -43,7 +43,10 @@ test.describe('the Cultivation page', () => {
   test.describe.configure({ timeout: 120_000 });
 
   test('leads to the breakthrough from the top, and passes WCAG with every fold open', async ({ page }) => {
-    await open(page);
+    // Every Dao at the level Void Refinement asks for, so nothing but the full base stands between.
+    await open(page, (s) => {
+      for (const d of Object.values((s as unknown as { daos: Record<string, { level: number }> }).daos)) d.level = Math.max(d.level, 7);
+    });
     // The strip says the breakthrough is open, and its button hands focus to the panel's heading.
     const strip = page.getByRole('region', { name: 'Cultivation progress' });
     await expect(strip).toContainText(/breakthrough to .+ is open/);
@@ -65,6 +68,19 @@ test.describe('the Cultivation page', () => {
     await expect(page.locator('.tribulation-fold')).toHaveAttribute('open', '');
     await expect(page.getByRole('group', { name: 'Pace' })).toBeVisible();
     await audit(page, 'Cultivation page, every fold open');
+  });
+
+  test('a full base with a Dao still short does not call the breakthrough open', async ({ page }) => {
+    // The page-walker's highest Dao is below the level 7 Void Refinement asks for (2026-11-25: the
+    // strip said "is open" while the top bar named the Dao still to reach).
+    await open(page);
+    const strip = page.getByRole('region', { name: 'Cultivation progress' });
+    await expect(strip).not.toContainText(/is open/);
+    await expect(strip).toContainText(/The base is full\. Before .+: Any Dao at insight level 7/);
+    // The preparation is still a press away, and says the same where the attempt is made.
+    await strip.getByRole('button', { name: 'Prepare the breakthrough' }).click();
+    await expect(page.locator('#breakthrough-heading')).toBeFocused();
+    await expect(page.locator('.cultivation-column')).toContainText('Any Dao at insight level 7');
   });
 
   test('asks twice before forcing a stage on an unsteady base', async ({ page }) => {

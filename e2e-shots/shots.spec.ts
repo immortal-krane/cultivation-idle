@@ -181,7 +181,7 @@ test.describe('store screenshots', () => {
     await enterGame(page);
 
     // The pages that show the game best, the newest work among them.
-    await shot(page, '01-cultivation', 'Cultivation');
+    await shot(page, '01-cultivation', 'Qi Cultivation');
     await shot(page, '02-world', 'The World');
     await shot(page, '03-inheritances', 'Techniques');
     await page.locator('summary', { hasText: 'The Nine Sages' }).first().click();
@@ -236,7 +236,7 @@ test.describe('store screenshots', () => {
     await page.waitForTimeout(500);
     await page.screenshot({ path: `${OUT}/20-dao-unity.png` });
     await tryShot(page, '21-universe', 'Universe');
-    await tryShot(page, '22-cultivation-late', 'Cultivation');
+    await tryShot(page, '22-cultivation-late', 'Qi Cultivation');
     await tryShot(page, '15-sects', 'Sects');
     await tryShot(page, '16-companion', 'Dao Companion');
     await tryShot(page, '17-disciples', 'Master & Disciples');

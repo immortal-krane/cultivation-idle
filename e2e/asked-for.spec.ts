@@ -83,7 +83,7 @@ test('treasures can be found by a bonus they give, strongest first', async ({ pa
 
 test('route and pace are in view on the Cultivation page, with no fold to open', async ({ page }) => {
   await enter(page);
-  await go(page, 'Cultivation');
+  await go(page, 'Qi Cultivation');
   await expect(page.getByRole('combobox', { name: 'Circulation route' })).toBeVisible();
   await expect(page.getByRole('group', { name: 'Pace' })).toBeVisible();
 });

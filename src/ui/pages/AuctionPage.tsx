@@ -289,9 +289,9 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
         {itemId && (
           <div className="kv">
             <span>You receive</span>
-            <span>💠 {fmt(consignmentValue(ITEMS[itemId].sellPrice, qty))}</span>
+            <span>💠 {fmt(consignmentValue(ITEMS[itemId].sellPrice, Math.max(1, Math.min(qty, Math.floor(s.bank[itemId] ?? 0)))))}</span>
             <span>A shop would pay</span>
-            <span className="muted">💠 {fmt(ITEMS[itemId].sellPrice * qty)}</span>
+            <span className="muted">💠 {fmt(ITEMS[itemId].sellPrice * Math.max(1, Math.min(qty, Math.floor(s.bank[itemId] ?? 0))))}</span>
           </div>
         )}
         {blocked ? (
@@ -300,8 +300,10 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
           <button
             className="primary"
             onClick={() => {
-              if (game.consignItem(itemId, qty)) {
-                onMessage(`${qty}× ${itemName(itemId)} handed over. It sells at the next auction.`);
+              // What the slider shows: no more than is held now, if the stack shrank since it was set.
+              const n = Math.max(1, Math.min(qty, Math.floor(s.bank[itemId] ?? 0)));
+              if (game.consignItem(itemId, n)) {
+                onMessage(`${n}× ${itemName(itemId)} handed over. It sells at the next auction.`);
                 setItemId('');
                 setQty(1);
               }

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CRAFT_JOB_MAX } from '../data/crafting';
 import { SKILL_ACTIONS } from '../data/skills';
 import { COMBAT_JOB_MAX, jobEstimate, queueRoom } from '../engine/systems/activityQueue';
@@ -8,6 +8,7 @@ import { dropOdds, lootDoubling } from '../engine/systems/combat';
 import { haveForCost } from '../engine/systems/inventory';
 import { about } from './format';
 import { BatchPlan } from './BatchPlan';
+import { DraftNumber } from './DraftNumber';
 import { takeRestore } from './returnTrip';
 import { useGame } from './useGame';
 
@@ -15,10 +16,26 @@ import { useGame } from './useGame';
 // many kills of it, a recipe's card so many crafts, with the batch's ingredients planned. The same
 // queue and the same options as the queue panel; the card says what was added and where.
 
-/** A typed count: a whole number, or 0 for an empty or unreadable box (which the button refuses). */
-function wholeNumber(text: string): number {
-  const n = Number.parseInt(text, 10);
-  return Number.isFinite(n) && n > 0 ? n : 0;
+/**
+ * Opening a card's count puts the caret in it with the count selected, so a number can be typed
+ * straight over it (Xardio, 2026-11-25), and closing it gives focus back to its Queue… button. Only
+ * with a mouse or a keyboard: on a phone a box focused for you pops the keyboard over the card, so
+ * there the player taps the box when they want to type.
+ */
+function useCountFocus(open: boolean) {
+  const field = useRef<HTMLInputElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const was = useRef(open);
+  useEffect(() => {
+    if (open === was.current) return;
+    was.current = open;
+    if (open) {
+      if (window.matchMedia?.('(pointer: fine)').matches) field.current?.focus();
+    } else if (document.activeElement === document.body || !document.activeElement) {
+      opener.current?.focus({ preventScroll: true });
+    }
+  }, [open]);
+  return { field, opener };
 }
 
 /** A beast's card: so many kills of it. */
@@ -26,6 +43,7 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
   const game = useGame();
   const s = game.state;
   const [open, setOpen] = useState(false);
+  const { field, opener } = useCountFocus(open);
   // What was typed, or the page's own kill count until something is (so a change to it shows here).
   const [typed, setTyped] = useState<number | null>(null);
   const qty = typed ?? perJob;
@@ -36,7 +54,7 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
   const room = queueRoom(s);
   if (!open) {
     return (
-      <button className="small" disabled={room <= 0} aria-expanded={false} aria-label={`Queue kills of ${name}`} title={room <= 0 ? 'The queue is full' : 'Queue kills of this beast'} onClick={() => setOpen(true)}>
+      <button ref={opener} className="small" disabled={room <= 0} aria-expanded={false} aria-label={`Queue kills of ${name}`} title={room <= 0 ? 'The queue is full' : 'Queue kills of this beast'} onClick={() => setOpen(true)}>
         Queue…
       </button>
     );
@@ -47,7 +65,8 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
   return (
     <div className="col stack-1" role="group" aria-label={`Queue ${name}`}>
     <div className="card-queue">
-      <input type="number" aria-label="Kills to queue" min={1} max={COMBAT_JOB_MAX} value={qty} onChange={(e) => setTyped(wholeNumber(e.target.value))} />
+      {/* Typed freely (ui/DraftNumber.tsx): emptied, typed over, pasted; read when you leave it. */}
+      <DraftNumber ref={field} aria-label="Kills to queue" min={1} max={COMBAT_JOB_MAX} live value={qty} onCommit={setTyped} />
       <button
         className="small primary"
         disabled={!ok}
@@ -71,7 +90,7 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
       {drops.length > 0 && (
         <label className="row wrap text-sm" style={{ gap: 4 }}>
           <span className="muted">until I hold</span>
-          <input type="number" min={1} aria-label="How many of the drop to hold" value={holdQty} disabled={!huntFor} onChange={(e) => setHoldQty(Math.max(1, wholeNumber(e.target.value)))} style={{ width: '5em' }} />
+          <DraftNumber min={1} live aria-label="How many of the drop to hold" value={holdQty} disabled={!huntFor} onCommit={setHoldQty} style={{ width: '5em' }} />
           <select aria-label="Drop to hunt for" value={huntFor} onChange={(e) => setHuntFor(e.target.value)}>
             <option value="">(any drop: kills only)</option>
             {drops.map((d) => (
@@ -128,13 +147,14 @@ export function CraftQueueControl({ actionId }: { actionId: string }) {
   // Back from fetching what the plan was missing (ui/returnTrip.ts): open again, at the same count.
   const [restore] = useState(() => takeRestore('card', actionId));
   const [open, setOpen] = useState(!!restore);
+  const { field, opener } = useCountFocus(open);
   const [qty, setQty] = useState(restore?.qty ?? 10);
   const [said, setSaid] = useState<string | null>(null);
   if (!def) return null;
   const room = queueRoom(s);
   if (!open) {
     return (
-      <button className="small" disabled={room <= 0} aria-label={`Queue ${def.name}`} title={room <= 0 ? 'The queue is full' : 'Queue this recipe'} onClick={() => setOpen(true)}>
+      <button ref={opener} className="small" disabled={room <= 0} aria-label={`Queue ${def.name}`} title={room <= 0 ? 'The queue is full' : 'Queue this recipe'} onClick={() => setOpen(true)}>
         Queue…
       </button>
     );
@@ -143,7 +163,7 @@ export function CraftQueueControl({ actionId }: { actionId: string }) {
   return (
     <div className="col stack-1" role="group" aria-label={`Queue ${def.name}`}>
       <div className="card-queue">
-        <input type="number" aria-label="How many times" min={1} max={CRAFT_JOB_MAX} value={qty} onChange={(e) => setQty(wholeNumber(e.target.value))} />
+        <DraftNumber ref={field} aria-label="How many times" min={1} max={CRAFT_JOB_MAX} live value={qty} onCommit={setQty} />
         <span className="muted text-sm">times</span>
         {def.inputs.length === 0 && (
           <button

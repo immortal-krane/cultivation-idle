@@ -26,7 +26,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 138;
+export const SAVE_VERSION = 139;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -2127,6 +2127,12 @@ export interface GameState {
   talismanBelt: (string | null)[];
   /** Pills and talismans taken again as their bonus runs out while you meditate (systems/autoBuffs.ts). */
   autoBuffs: string[];
+  /**
+   * A kept-up pill's resistance cutoff (systems/autoBuffs.ts): stop taking it once your body's resistance
+   * reaches `at`, and stay stopped (`paused`) until it answers the pill at full potency again. Saved, so
+   * a pause survives a reload. No entry: kept up as before, to the resistance cap.
+   */
+  autoBuffPause: Record<string, { at: number; paused: boolean }>;
   /** Casts per technique, driving mastery tiers. */
   techniqueMastery: Record<string, number>;
   dungeonRecords: Record<string, DungeonRecord>;
@@ -2419,6 +2425,7 @@ export function createInitialState(seed: number, now: number): GameState {
     immortal: { riftDay: '', riftsDone: [], avatar: { actionId: null, progressSec: 0 }, lectureDay: '', caveHeaven: 0, caveDay: '', threadDay: '', laws: [], goldenDay: '', territory: { regionId: null, tributeDay: '', answeredDay: '', plunderedUntil: '' }, retinue: [], edictDay: '', art: null, artAt: -1 },
     talismanBelt: [null, null, null],
     autoBuffs: [],
+    autoBuffPause: {},
     techniqueMastery: {},
     dungeonRecords: {},
     formations: { slots: Array.from({ length: FORMATION_SLOTS_MAX }, () => null), powered: true, presets: [] },

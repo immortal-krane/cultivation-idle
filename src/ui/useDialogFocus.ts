@@ -135,8 +135,13 @@ export function useDialogFocus(dialog: RefObject<HTMLElement | null>, onEscape: 
     const back = opener.current;
     return () => {
       // Back to whatever opened the dialog, without scrolling the page to it: the map should be
-      // where the player left it.
-      if (back && back.isConnected) back.focus?.({ preventScroll: true });
+      // where the player left it. Not when focus has already gone on to something else on the
+      // page (Xardio, 2026-11-25): quick search's stand-in box goes as the search itself arrives
+      // with the caret in its field, and handing focus back to the search button then took the
+      // caret out from under the player's typing.
+      const here = document.activeElement as HTMLElement | null;
+      const movedOn = !!here && here !== document.body && here.isConnected && !(root && root.contains(here));
+      if (!movedOn && back && back.isConnected) back.focus?.({ preventScroll: true });
     };
   }, [dialog, present]);
 }

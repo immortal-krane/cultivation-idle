@@ -26,7 +26,9 @@ test('the overview says where you stand, and each line leads to its page', async
 
   await expect(page.getByRole('heading', { name: 'Now' })).toBeVisible();
   await expect(page.getByText('🧘 Meditating').first()).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Next' })).toBeVisible();
+  // The goal is said by the top bar on every page; the Overview's Next only holds tracked goals and
+  // the story's next lead, so with neither it is not drawn (2026-11-25).
+  await expect(page.locator('[data-tour="goal"]').first()).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Waiting for you' })).toBeVisible();
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`), 'the overview').toEqual([]);

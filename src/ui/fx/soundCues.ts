@@ -24,6 +24,20 @@ export function cueSound(cue: SoundCue | undefined, own: SfxId | null, chosen: P
 }
 
 /**
+ * The kinds of event a tribulation's own scene has already sounded (its gong or its knell, at the
+ * verdict). Their Chronicle lines are written the moment the engine settles the storm, before the
+ * first bolt is shown, so GameFeedback holds every line until the scene is closed; then these are
+ * let through silently, so the verdict is not rung twice, and the rest play as they would have.
+ */
+export const SOUNDED_BY_THE_STORM: readonly SoundCue[] = ['breakthrough', 'danger'];
+
+/** The sound of an event that waited behind a tribulation scene. */
+export function heldCueSound(cue: SoundCue | undefined, own: SfxId | null, chosen: Partial<Record<SoundCue, CueSound>>): SfxId | null {
+  if (cue && SOUNDED_BY_THE_STORM.includes(cue)) return null;
+  return cueSound(cue, own, chosen);
+}
+
+/**
  * Which burst (and sound) a rise in top-quality crafts earns: none when it is too soon after the last
  * one, or when the player has fine crafts switched off in the Chronicle (chronicleCrafts).
  */

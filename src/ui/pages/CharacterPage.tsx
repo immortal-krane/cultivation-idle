@@ -952,7 +952,7 @@ function GlancePanel() {
   return (
     <section className="panel col mb-4" aria-label="At a glance">
       <div className="two-col">
-        <div className="kv">
+        <div className="kv glance-kv">
           <span>Realm</span>
           <span>{realmStageName(p.realm, p.stage)}</span>
           {/* How the world treats you (roadmap stage 46): its form of address, and what it means. */}

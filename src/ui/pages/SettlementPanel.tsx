@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { lastMeal, rememberMeal } from '../recentPlaces';
 import { ITEMS } from '../../data/items';
 import { compareItems, itemMatches, itemName } from '../../data/itemNames';
@@ -21,7 +21,8 @@ import { ITEM_GROUPS, itemGroup } from '../itemGroups';
 import { MerchantStalls } from '../Merchants';
 import './world.css';
 import { FavStar } from '../FavStar';
-import { favouritesFirst } from '../../engine/systems/presets';
+import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
+import { JunkSaleButton } from '../JunkSale';
 
 /**
  * What is inside a town: its market, its kitchen and its teahouse.
@@ -219,6 +220,9 @@ function SellList() {
   const s = game.state;
   // One row open at a time, with its amount: pressing Sell on another row moves the slider there.
   const [open, setOpen] = useState<{ id: string; qty: number } | null>(null);
+  // What has been sold from the open row since it opened, said on a line kept for it, and the amount
+  // the Sell button showed at that press (the guard below).
+  const [sold, setSold] = useState<{ id: string; n: number; paid: number; at: number; shown: number } | null>(null);
   const [kind, setKind] = useState('All');
   const [order, setOrder] = useState<Order>('stack');
   const sellable = Object.entries(s.bank).filter(([id, qty]) => qty > 0 && (ITEMS[id]?.sellPrice ?? 0) > 0);
@@ -234,64 +238,105 @@ function SellList() {
               ? ITEMS[b[0]].sellPrice - ITEMS[a[0]].sellPrice
               : ITEMS[b[0]].sellPrice * b[1] - ITEMS[a[0]].sellPrice * a[1]) || compareItems(a[0], b[0]),
     );
-  const carried = favouritesFirst(s, sorted, ([id]) => `item:${ITEMS[id]?.baseId ?? id}`);
+  const fresh = favouritesFirst(s, sorted, ([id]) => `item:${ITEMS[id]?.baseId ?? id}`).map(([id]) => id);
 
+  // Rows hold their places while you sell (Atyi, 2026-11-25: "text repeatedly readjusts while selling
+  // manually"). Ordered by the worth of each stack, a row sank past its neighbours as you sold from
+  // it, and the next press landed on another row. The order is taken when the list opens, or when the
+  // kind, the order or a favourite changes; after that a row only leaves when nothing of it is left,
+  // and the row you are selling from stays, saying none are left, until you choose another.
+  const key = `${kind}|${order}|${fresh.filter((id) => isFavourite(s, `item:${ITEMS[id]?.baseId ?? id}`)).join(',')}`;
+  const placed = useRef<{ key: string; ids: string[] } | null>(null);
+  let ids = fresh;
+  if (placed.current && placed.current.key === key) {
+    const now = new Set(fresh);
+    const before = placed.current.ids;
+    ids = [...before.filter((id) => now.has(id) || id === open?.id), ...fresh.filter((id) => !before.includes(id))];
+  }
+  placed.current = { key, ids };
   const junk = junkForSale(s);
-  const junkPays = junk.reduce((sum, j) => sum + j.paid, 0);
 
-  if (sellable.length === 0) return <div className="faint text-sm">You are carrying nothing anyone here wants.</div>;
+  if (sellable.length === 0 && !open) return <div className="faint text-sm">You are carrying nothing anyone here wants.</div>;
 
   return (
-    <div className="col stack-1">
+    <div className="col stack-1 sell-list">
       {junk.length > 0 ? (
-        <button className="primary" onClick={() => game.sellJunk()}>
-          🗑 Sell all junk: {junk.length} {junk.length === 1 ? 'kind' : 'kinds'} for 💠 {fmt(junkPays)}
-        </button>
+        // Asks first, listing what goes, and sells exactly that list (JunkSale.tsx).
+        <JunkSaleButton who="market" className="primary">
+          🗑 Sell all junk: {junk.length} {junk.length === 1 ? 'kind' : 'kinds'} for 💠 {fmt(junk.reduce((n, j) => n + j.paid, 0))}…
+        </JunkSaleButton>
       ) : (
         <span className="faint text-xs">Mark things as junk in your storage ring, and they can all be sold here at once.</span>
       )}
       <Shelves ids={sellable.map(([id]) => id)} kind={kind} setKind={setKind} order={order} setOrder={setOrder} sell />
-      {carried.map(([id, qty]) => {
+      {ids.map((id) => {
         const item = ITEMS[id];
+        const qty = s.bank[id] ?? 0;
+        const gone = qty <= 0;
         const isOpen = open?.id === id;
-        const amount = open && open.id === id ? Math.min(open.qty, qty) : 1;
+        const amount = isOpen ? Math.max(1, Math.min(open.qty, qty)) : 1;
+        const locked = isLocked(s, id);
+        const said = sold && sold.id === id ? sold : null;
         return (
-          <div key={id} className="stall-row">
-            <div className="spread wrap">
-              <span>
-                <FavStar fav={`item:${item.baseId ?? id}`} name={itemName(id)} />
-                {item.icon} <ItemName id={id} /> <span className="faint text-xs">×{fmt(qty)}</span>
-                {isJunk(s, id) && <span className="faint text-xs"> · junk</span>}
-                {isLocked(s, id) && <span className="faint text-xs"> · 🔒 locked</span>}
-              </span>
-              <span className="row">
-                <span className="gold">💠 {fmt(item.sellPrice)} each</span>
-                <button
-                  className="small"
-                  aria-expanded={isOpen}
-                  aria-label={`Sell ${itemName(id)}: choose how many`}
-                  disabled={isLocked(s, id)}
-                  title={isLocked(s, id) ? 'Locked in your ring. Unlock it there to sell it.' : undefined}
-                  onClick={() => setOpen(isOpen ? null : { id, qty: 1 })}
-                >
-                  {isOpen ? 'Close' : 'Sell…'}
-                </button>
-              </span>
+          <div key={id} className={`stall-row sell-row${gone ? ' sold-out' : ''}`}>
+            {/* The name on a line of its own: what changes as you sell (how many are left) sits on
+                the line below in a column of its own width, so it never pushes the name to wrap. */}
+            <div className="sell-row-name">
+              <FavStar fav={`item:${item.baseId ?? id}`} name={itemName(id)} />
+              {item.icon} <ItemName id={id} />
+              {isJunk(s, id) && <span className="faint text-xs"> · junk</span>}
+              {locked && <span className="faint text-xs"> · 🔒 locked</span>}
+            </div>
+            <div className="sell-row-line">
+              <span className="sell-held faint text-xs">{gone ? 'none left' : `×${fmt(qty)} held`}</span>
+              <span className="gold sell-each">💠 {fmt(item.sellPrice)} each</span>
+              <button
+                className="small sell-toggle"
+                aria-expanded={isOpen}
+                aria-label={`Sell ${itemName(id)}: choose how many`}
+                disabled={locked || (gone && !isOpen)}
+                title={locked ? 'Locked in your ring. Unlock it there to sell it.' : undefined}
+                onClick={() => {
+                  setOpen(isOpen ? null : { id, qty: 1 });
+                  if (!isOpen) setSold(null);
+                }}
+              >
+                {isOpen ? 'Close' : 'Sell…'}
+              </button>
             </div>
             {/* How many, on a slider: from one to everything you carry. It starts at one, so a
                 valuable stack is never sold whole by a slip. */}
             {isOpen && (
               <div className="sell-amount">
-                <AmountSlider value={amount} max={qty} onChange={(n) => setOpen({ id, qty: n })} label={`How many ${itemName(id)} to sell`} />
+                <fieldset className="sell-slider" disabled={gone}>
+                  <AmountSlider value={amount} max={Math.max(1, qty)} onChange={(n) => setOpen({ id, qty: n })} label={`How many ${itemName(id)} to sell`} />
+                </fieldset>
                 <button
-                  className="primary small"
+                  className="primary small sell-go"
+                  disabled={gone || locked}
                   onClick={() => {
-                    game.sellGoods(id, amount);
-                    setOpen(amount >= qty ? null : { id, qty: 1 });
+                    // A press that follows the last one at once, on a button that now says another
+                    // amount (it goes back to one after each sale), is the same press twice: ignored.
+                    if (said && Date.now() - said.at < 450 && said.shown !== amount) return;
+                    const before = game.state.spiritStones;
+                    if (!game.sellGoods(id, amount)) return;
+                    const paid = game.state.spiritStones - before;
+                    setSold({ id, n: (said?.n ?? 0) + amount, paid: (said?.paid ?? 0) + paid, at: Date.now(), shown: amount });
+                    setOpen({ id, qty: 1 });
                   }}
                 >
-                  Sell {fmt(amount)} for 💠 {fmt(item.sellPrice * amount)}
+                  {gone ? (
+                    'None left'
+                  ) : (
+                    <>
+                      Sell {fmt(amount)} for 💠 {fmt(item.sellPrice * amount)}
+                    </>
+                  )}
                 </button>
+                {/* Room kept for what was sold, so the line appearing moves nothing. */}
+                <span className="sell-feedback text-xs" role="status">
+                  {said ? `Sold ${fmt(said.n)} for 💠 ${fmt(said.paid)}${gone ? ', the last of them' : ''}.` : ''}
+                </span>
               </div>
             )}
           </div>

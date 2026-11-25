@@ -1,7 +1,7 @@
 import { SupporterSection } from '../SupporterSection';
 import { isSupporter } from '../../engine/supporter';
 import { DISCORD_INVITE } from '../../data/links';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSfx } from '../../audio/engine';
 import { AUTOSAVE_MS, CLOUD_SYNC_MS, session } from '../../platform/session';
 import { DeviceSettingsFields } from '../DeviceSettingsFields';
@@ -21,6 +21,8 @@ import { useGame } from '../useGame';
 import { clearUnreadable, unreadableExport, unreadableStatus } from '../../engine/save';
 import { PageGlyph } from '../art/Art';
 import { EarlierCopies, ExportTools, ImportTools, type SaveTarget } from '../saves/SaveTools';
+import { keepBackup } from '../../platform/backups';
+import { previewSave } from '../../platform/savePreview';
 import { copyText, downloadText } from '../saves/fileText';
 import { exportString } from '../../engine/save';
 import { UNLOCKS } from '../../data/unlocks';
@@ -533,6 +535,8 @@ export function SettingsPage() {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  // Which cultivator the erase dialog was opened for (its createdAt); null once used.
+  const resetOf = useRef<number | null>(null);
 
   // The game being played, as the save tools see it (ui/saves/SaveTools.tsx).
   const target: SaveTarget = {
@@ -547,8 +551,22 @@ export function SettingsPage() {
       return game.saveNow() ? null : 'this device would not keep it';
     },
   };
-  const restoreLost = () => {
-    if (!lost) return;
+  // The earlier save by name where it can be read, so each question says who it is about.
+  const lostPreview = useMemo(() => (lost && lostStatus === 'readable' ? previewSave(lost) : null), [lost, lostStatus]);
+  const lostName = lostPreview?.ok ? lostPreview.summary.name : 'the old save';
+  const [restoring, setRestoring] = useState(false);
+  const restoreLost = async () => {
+    if (!lost || restoring) return;
+    setRestoring(true);
+    // What is there now is kept as an earlier copy first, as every other replace here does; if this
+    // browser will not keep it, nothing is replaced.
+    const kept = !s.created || (await keepBackup(game.storageKey, s, true));
+    setRestoring(false);
+    setConfirmRestore(false);
+    if (!kept) {
+      setMessage(`Nothing was replaced: this browser would not keep a copy of ${s.player.name || 'the cultivator you have now'}. ${NOT_SAVED}`);
+      return;
+    }
     try {
       game.importSave(lost);
       if (!game.saveNow()) {
@@ -609,20 +627,40 @@ export function SettingsPage() {
                 )}
                 {lostStatus === 'broken' && <div className="muted text-sm">Save it as a file and send it to the developer, who can recover it.</div>}
                 <div className="row wrap">
-                  {lostStatus === 'readable' &&
-                    (confirmRestore ? (
-                      <>
-                        <button className="danger" onClick={restoreLost}>Yes, replace the cultivator I have now</button>
-                        <button onClick={() => setConfirmRestore(false)}>Keep this one</button>
-                      </>
-                    ) : (
-                      <button onClick={() => setConfirmRestore(true)}>Restore it</button>
-                    ))}
+                  {lostStatus === 'readable' && <button onClick={() => setConfirmRestore(true)}>Restore it…</button>}
                   <button onClick={() => downloadText(lost, 'earlier-save')}>Save it as a file</button>
                   <button onClick={() => void copyText(lost).then((ok) => setMessage(ok ? 'Copied to clipboard.' : 'Your browser would not let the game copy for you. Use "Save it as a file" instead.'))}>Copy it as text</button>
                   {/* A player asked how to be rid of it: the old save goes, the cultivator you play now stays. */}
-                  {confirmDiscard ? (
-                    <>
+                  <button onClick={() => setConfirmDiscard(true)}>Throw it away…</button>
+                </div>
+                {/* Both asked in a dialog, Cancel first and focused, never in the button's own place (DESIGN.md:
+                    the yes used to appear exactly where the button that asked had been). */}
+                {confirmRestore && lostStatus === 'readable' && (
+                  <Modal title="Restore the earlier save?" onClose={() => setConfirmRestore(false)}>
+                    <div>
+                      {lostName} comes back in place of {s.player.name || 'the cultivator you have now'}. {s.player.name || 'That one'} is kept under
+                      Earlier copies first, so this can be undone.
+                    </div>
+                    <div className="row wrap confirm-row">
+                      <button data-autofocus onClick={() => setConfirmRestore(false)}>
+                        Keep {s.player.name || 'this one'}
+                      </button>
+                      <button className="danger" disabled={restoring} onClick={() => void restoreLost()}>
+                        Restore {lostName}
+                      </button>
+                    </div>
+                  </Modal>
+                )}
+                {confirmDiscard && (
+                  <Modal title="Throw the old save away?" onClose={() => setConfirmDiscard(false)}>
+                    <div>
+                      {lostName} is deleted from this browser and cannot be brought back. Save it as a file first if you might want it. The cultivator you
+                      play now is untouched.
+                    </div>
+                    <div className="row wrap confirm-row">
+                      <button data-autofocus onClick={() => setConfirmDiscard(false)}>
+                        Keep it
+                      </button>
                       <button
                         className="danger"
                         onClick={() => {
@@ -632,15 +670,11 @@ export function SettingsPage() {
                           setMessage('The old save is gone. The cultivator you have now is untouched.');
                         }}
                       >
-                        Yes, throw the old save away
+                        Throw away {lostName}
                       </button>
-                      <button onClick={() => setConfirmDiscard(false)}>Keep it</button>
-                    </>
-                  ) : (
-                    <button onClick={() => setConfirmDiscard(true)}>Throw it away</button>
-                  )}
-                </div>
-                {confirmDiscard && <div className="muted text-sm">It cannot be brought back. Save it as a file first if you might want it.</div>}
+                    </div>
+                  </Modal>
+                )}
               </section>
             )}
 
@@ -690,7 +724,13 @@ export function SettingsPage() {
             <section className="panel col">
               <Head title="Hard reset" danger />
               <div className="muted">Deletes your cultivator permanently. Export first if you may want it back.</div>
-              <button className="danger" onClick={() => setConfirmReset(true)}>
+              <button
+                className="danger"
+                onClick={() => {
+                  resetOf.current = s.createdAt;
+                  setConfirmReset(true);
+                }}
+              >
                 Reset game…
               </button>
               {/* Asked in a dialog, never in the button's own place: the erase used to appear exactly
@@ -700,14 +740,24 @@ export function SettingsPage() {
               {confirmReset && (
                 <Modal title="Erase this cultivator?" onClose={() => setConfirmReset(false)}>
                   <div>
-                    {game.state.player.name || 'This cultivator'} and everything they have done is deleted from this device for good. Save them as a file first if you might want
-                    them back.
+                    {game.state.player.name || 'This cultivator'} and everything they have done is erased from this device now.
+                    {snap.mode === 'cloud' && ' The copy in your account is replaced when the next cultivator in this slot saves.'} Copies already under
+                    Earlier copies stay there. Save them as a file first if you might want them back.
                   </div>
                   <div className="row wrap confirm-row">
                     <button data-autofocus onClick={() => setConfirmReset(false)}>
                       Cancel
                     </button>
-                    <button className="danger" onClick={() => game.hardReset()}>
+                    <button
+                      className="danger"
+                      onClick={() => {
+                        // Once, and only the cultivator the dialog named: one loaded in its place since
+                        // (a sync, a restore) is not erased by a question asked about another.
+                        if (resetOf.current === null || resetOf.current !== game.state.createdAt) return setConfirmReset(false);
+                        resetOf.current = null;
+                        game.hardReset();
+                      }}
+                    >
                       Erase {game.state.player.name || 'this cultivator'}
                     </button>
                   </div>

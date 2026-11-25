@@ -5,13 +5,13 @@ import { useGo } from '../go';
 import { setReturnTrip } from '../returnTrip';
 import { RoadLine } from '../RoadLine';
 import { qiOutlook } from '../../engine/systems/roadOutlook';
-import { KeepUp } from '../KeepUp';
+import { KeepUpSeat } from '../KeepUp';
 import { karmaHeartDemonBonus } from '../../engine/systems/karma';
 import { DEMON_STEP, disfavourDemon, disfavourSteps, heavenFavour, OVERCOME_DAO_HEART, STEP_STRENGTH } from '../../engine/systems/disfavour';
 import { effectiveLuck } from '../../engine/systems/luck';
 import { RealmTrialPanel } from './RealmTrial';
 import { HandStorm } from '../HandStorm';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Term } from '../Term';
 import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
 import { ITEM_LIST, ITEMS } from '../../data/items';
@@ -58,7 +58,7 @@ import { BodyMap } from '../BodyMap';
 import { collectSources } from '../../engine/modifiers';
 import { DantianRefiningPanel } from '../DantianRefining';
 import { Bar, ConfirmButton, ModifierList, RealClock, ToxicityTag } from '../components';
-import { headerArt } from '../art/gameArt';
+import { headerArt, sceneArt } from '../art/gameArt';
 import { PAGE_SEAL } from '../han';
 import { useOpenGuide } from '../pageKey';
 import { RoadSwitch } from '../RoadSwitch';
@@ -164,6 +164,7 @@ function CultivationSeat({ stageKey, stageArrived }: { stageKey: string; stageAr
   const meditating = s.action?.type === 'meditate';
   const openGuide = useOpenGuide();
   const art = headerArt('cultivation');
+  const scene = sceneArt('cultivation');
   const rate = cultivationRate(s, game.mods());
   const med = meditationRate(s, game.mods());
   const trickle = rate.total * PASSIVE_CULTIVATION;
@@ -222,12 +223,15 @@ function CultivationSeat({ stageKey, stageArrived }: { stageKey: string; stageAr
           <div className="cult-settings">
             <CirculationSettings />
             <QiDiversion />
+            <KeepUpSeat />
           </div>
         </section>
 
         <SeatBase />
 
-        <div className="cult-figure">
+        {/* The night painting behind the seated figure. A narrow window shows it through the page's
+            own backdrop; a wide one keeps it here, where the open space is (seat.css). */}
+        <div className="cult-figure" style={scene ? ({ '--seat-scene': `url(${scene})` } as CSSProperties) : undefined}>
           <BodyMap seated />
         </div>
       </div>
@@ -274,7 +278,15 @@ function StageRoad() {
   const filling = c.phase === 'accumulate';
   const next = REALMS[p.realm + 1];
   const open = !!next && nextRealmAvailable(s);
-  const ready = isLastStage(s) && c.phase === 'stabilize' && open;
+  const atPeak = isLastStage(s) && c.phase === 'stabilize' && open;
+  // The engine's own check (attemptBreakthrough refuses while any of these is unmet), so the road
+  // never says "open" while the top bar still names a Dao or a lord to reach first (2026-11-25).
+  const outstanding = atPeak ? breakthroughChance(game, []).requirements.filter((r) => !r.met) : [];
+  const stabilized = atPeak && c.stability >= 100;
+  const ready = stabilized && outstanding.length === 0;
+  // Full, but something else is asked first: the press still opens the preparation, and the line
+  // says what is outstanding, where the attempt is made.
+  const waiting = stabilized && outstanding.length > 0;
   const toBreakthrough = () => {
     const heading = document.getElementById('breakthrough-heading');
     heading?.scrollIntoView({ block: 'start' });
@@ -311,14 +323,14 @@ function StageRoad() {
       </ol>
       {/* The one meter filling now (qi, then stability), and once the breakthrough opens, its press
           on the same row as the full bar it resolves. */}
-      <div className={`cult-meter ${ready ? 'ready' : ''}`}>
+      <div className={`cult-meter ${ready || waiting ? 'ready' : ''}`}>
         {filling ? (
           <Bar tall kind="violet" value={p.cultivation} max={req} label={`Qi ${fmt(p.cultivation)} / ${fmt(req)}`} />
         ) : (
           <Bar tall kind="qi" trail value={c.stability} max={100} label={`Stability ${c.stability.toFixed(0)} / 100`} />
         )}
-        {ready && (
-          <button className="gold-action" onClick={toBreakthrough}>
+        {(ready || waiting) && (
+          <button className={ready ? 'gold-action' : ''} onClick={toBreakthrough}>
             Prepare the breakthrough
           </button>
         )}
@@ -331,6 +343,10 @@ function StageRoad() {
             </span>{' '}
             <strong>The breakthrough to {next.name} is open.</strong> Choose your pills and face it when you are ready.
           </>
+        ) : waiting ? (
+          <span>
+            <strong>The base is full.</strong> Before {next.name}: {outstanding.map((r) => r.label).join('; ')}.
+          </span>
         ) : meditating ? (
           <TimeToNext />
         ) : (
@@ -355,7 +371,10 @@ function JustNow() {
   const guide = game.lastGuide;
   const stage = `${p.realm}:${p.stage}`;
   useEffect(() => {
-    const add = (text: string, tone: string) => setItems((list) => [{ id: ++seen.current.n, text, tone }, ...list].slice(0, 4));
+    const add = (text: string, tone: string) => {
+      const id = ++seen.current.n;
+      setItems((list) => [{ id, text, tone }, ...list].slice(0, 4));
+    };
     if (guide && guide.at !== seen.current.at) {
       seen.current.at = guide.at;
       add(
@@ -1379,7 +1398,6 @@ function PillsPanel() {
                 <ToxicityTag value={fx.toxicity} />
                 {fx.efficacy < 0.995 && <span className="warning-text"> · works at {Math.round(fx.efficacy * 100)}% now (toxicity or resistance)</span>}
               </span>
-              <KeepUp itemId={id} />
             </span>
             <span className="row" style={{ gap: 6 }}>
               <button className="small" onClick={() => game.usePill(id)}>

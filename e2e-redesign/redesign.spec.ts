@@ -144,7 +144,7 @@ async function shoot(page: Page, name: string, full = false) {
 // ── Screens ──────────────────────────────────────────────────────────────────────────────────────
 
 const SCREENS: [string, string][] = [
-  ['cultivation', 'Cultivation'],
+  ['cultivation', 'Qi Cultivation'],
   ['overview', 'Overview'],
   ['bank', 'Storage Ring'],
 ];
@@ -187,7 +187,7 @@ for (const device of ['desktop', 'phone'] as Device[]) {
 for (const device of ['desktop', 'phone'] as Device[]) {
   test(`screens: the three roads, ${device}`, async ({ page }) => {
     await enter(page, lateSave(), device);
-    for (const [id, name] of [['physique', 'Physique'], ['soul', 'Soul']] as const) {
+    for (const [id, name] of [['physique', 'Body · Physique'], ['soul', 'Soul Cultivation']] as const) {
       await openPage(page, name);
       await shoot(page, `late-${device}-${id}`);
     }
@@ -320,13 +320,13 @@ for (const device of ['desktop', 'phone'] as Device[]) {
   });
 
   test(`journey 2, claim the ready dailies from Cultivation, ${device}`, async ({ page }) => {
-    await startAt(page, device, 'Cultivation');
+    await startAt(page, device, 'Qi Cultivation');
     const r = new Route(page);
     const direct = page.getByRole('button', { name: /^Claim (it|all \d+)$/ }).first();
     if (!(await direct.isVisible().catch(() => false))) await sidebar(page, r, 'Overview');
     await r.press(page.getByRole('button', { name: /^Claim (it|all \d+)$/ }).first(), 'Claim all 3');
     const claimed = await gameState<number>(page, 'g.state.daily.tasks.filter((t) => t.claimed).length');
-    record({ journey: 2, device, start: 'Cultivation', steps: r.steps, presses: r.presses, scrolls: r.scrolls, scrollPx: Math.round(r.scrollPx), typed: r.typed, result: `${claimed} of 3 dailies claimed` });
+    record({ journey: 2, device, start: 'Qi Cultivation', steps: r.steps, presses: r.presses, scrolls: r.scrolls, scrollPx: Math.round(r.scrollPx), typed: r.typed, result: `${claimed} of 3 dailies claimed` });
     expect(claimed).toBe(3);
   });
 
@@ -335,7 +335,7 @@ for (const device of ['desktop', 'phone'] as Device[]) {
     const r = new Route(page);
     const direct = page.getByRole('button', { name: /^Where the speed comes from/ }).first();
     if (await direct.isVisible().catch(() => false)) await r.press(direct, 'Where the speed comes from');
-    else await sidebar(page, r, 'Cultivation');
+    else await sidebar(page, r, 'Qi Cultivation');
     await page.waitForTimeout(800);
     // The breakdown's fold, pressed only if the way here did not already open it.
     const fold = page.locator('details').filter({ has: page.locator('summary', { hasText: 'Cultivation speed breakdown' }) }).first();
@@ -381,7 +381,7 @@ for (const device of ['desktop', 'phone'] as Device[]) {
   });
 
   test(`journey 5, equip a weapon from the Storage Ring, ${device}`, async ({ page }) => {
-    await startAt(page, device, 'Cultivation');
+    await startAt(page, device, 'Qi Cultivation');
     const r = new Route(page);
     await sidebar(page, r, 'Storage Ring');
     // An Equip beside the sword where the ring offers one; else the sword in the ring, then Equip.
@@ -392,7 +392,7 @@ for (const device of ['desktop', 'phone'] as Device[]) {
       await r.press(page.getByRole('button', { name: 'Equip', exact: true }).first(), 'Equip');
     }
     const weapon = await gameState<string>(page, 'g.state.equipment.weapon');
-    record({ journey: 5, device, start: 'Cultivation', steps: r.steps, presses: r.presses, scrolls: r.scrolls, scrollPx: Math.round(r.scrollPx), typed: r.typed, result: `weapon ${weapon}` });
+    record({ journey: 5, device, start: 'Qi Cultivation', steps: r.steps, presses: r.presses, scrolls: r.scrolls, scrollPx: Math.round(r.scrollPx), typed: r.typed, result: `weapon ${weapon}` });
     expect(weapon).toBe('star_iron_sword_fine');
   });
 }
@@ -428,7 +428,7 @@ for (const device of ['desktop', 'phone'] as Device[]) {
     });
     const result: Record<string, unknown> = {};
     for (const [id, name, sels] of [
-      ['cultivation', 'Cultivation', ['#cult-title', '.cult-road', '.cult-figure', '.cult-decision', '.cult-base']],
+      ['cultivation', 'Qi Cultivation', ['#cult-title', '.cult-road', '.cult-figure', '.cult-decision', '.cult-base']],
       ['overview', 'Overview', ['#ov-now', '#ov-waiting', '#ov-next']],
       ['bank', 'Storage Ring', ['.ring-tools', '.bank-grid', '.ring-filters']],
     ] as [string, string, string[]][]) {
@@ -509,7 +509,7 @@ for (const device of ['desktop', 'phone'] as Device[]) {
       result.backToLine = await page.evaluate(() => JSON.parse(localStorage.getItem('ascendant-dao:settings:v1') ?? '{}').chronicleView);
     }
     // The Cultivation seat in tab order: what the Tab key reaches first in the page.
-    await openPage(page, 'Cultivation');
+    await openPage(page, 'Qi Cultivation');
     await page.locator('main.main').focus();
     const order: string[] = [];
     for (let i = 0; i < 8; i++) {

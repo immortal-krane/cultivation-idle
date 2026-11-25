@@ -17,7 +17,6 @@ import { meditationRate } from '../../engine/systems/cultivation';
 import { openQueueDrawer } from '../queueDrawer';
 import { GoalAction } from '../GoalAction';
 import { lifespanNotice } from '../../engine/systems/goals';
-import { useNextGoal } from '../useNextGoal';
 import { yearsLeft } from '../../engine/systems/legacy';
 import { travelDaysLeft } from '../../engine/systems/map';
 import { isTravelling, regionName } from '../../engine/systems/place';
@@ -28,7 +27,7 @@ import { storyLeads } from '../../engine/systems/story';
 import { RealmEmblem } from '../art/Art';
 import { activityLabel, attention } from '../attention';
 import { Bar, PageHeader } from '../components';
-import { about, duration, fmt } from '../format';
+import { duration, fmt } from '../format';
 import { useGo } from '../go';
 import { useGame } from '../useGame';
 import { AwayNote } from '../AwayHeadline';
@@ -321,29 +320,21 @@ function NowPanel({ onMeetRaid }: { onMeetRaid: () => void }) {
   );
 }
 
-/** Next: the goal the game would aim you at, the items you track and the press that gets them, and the story's next lead. */
+/**
+ * Next: the items you track and the press that gets them, and the story's next lead. The goal the
+ * game aims you at is not repeated here: the top bar says it on every page (2026-11-25).
+ */
 function NextPanel() {
   const game = useGame();
   const s = game.state;
-  const go = useGo();
-  const goal = useNextGoal(game);
   // The next lead in the story's journal (roadmap stage 45), its full list in the Codex.
   const lead = storyLeads(s, 1)[0] ?? null;
+  if (!lead && s.goals.length === 0) return null;
   return (
     <section className="panel col overview-next" aria-labelledby="ov-next">
       <h2 id="ov-next" className="overview-h">
         Next
       </h2>
-      <div className="overview-row">
-        <span>
-          {goal.text}
-          {goal.etaSec !== null && <span className="faint text-sm"> · {about(goal.etaSec)}</span>}
-        </span>
-        <button className="small primary" onClick={() => go(goal.go ?? goal.page, goal.focus)}>
-          Go there
-        </button>
-      </div>
-      {goal.then && <span className="faint text-xs">Then: {goal.then.name} opens ({goal.then.requirement}).</span>}
       {lead && (
         <span className="faint text-xs">
           In the story: {lead.who ?? 'the story'} has more to tell {lead.when}.

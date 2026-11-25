@@ -294,8 +294,8 @@ test.describe('the world', () => {
     const opener = first.getByRole('button', { name: /: choose how many$/ });
     const name = (await opener.getAttribute('aria-label'))!.replace(/^Sell (.+): choose how many$/, '$1');
     const row = page.locator('.stall-row').filter({ has: page.getByRole('button', { name: `Sell ${name}: choose how many` }) });
-    // The count as shown: "×90", or "×4.0K" for a big stack, which is only read as "more than three".
-    const shown = await row.locator('.faint').first().innerText();
+    // The count as shown: "×90 held", or "×4.0K held" for a big stack, which is only read as "more than three".
+    const shown = await row.locator('.sell-held').innerText();
     const held = /[KMB]/.test(shown) ? Infinity : Number(shown.replace(/[^\d]/g, ''));
     // How many is picked on a slider (or typed beside it), starting at one.
     await opener.click();
@@ -306,7 +306,7 @@ test.describe('the world', () => {
     await row.getByRole('button', { name: new RegExp(`^Sell ${pick} for`) }).click();
     await expect(page.getByText(STONES).first()).not.toHaveText(before);
     // Exactly that many left the stack.
-    if (pick < held && Number.isFinite(held)) await expect(row.locator('.faint').first()).toHaveText(`×${(held - pick).toLocaleString()}`);
+    if (pick < held && Number.isFinite(held)) await expect(row.locator('.sell-held')).toHaveText(`×${(held - pick).toLocaleString()} held`);
   });
 
   test('the auction hall is a venue of the towns that have one', async ({ page }) => {

@@ -30,7 +30,7 @@ export function LegalPage() {
   return (
     <div>
       <PageHeader
-        icon={<PageGlyph name="settings" size={32} />}
+        icon={<PageGlyph name="policies" size={32} />}
         title="Policies"
         subtitle={`How this game handles your data, what you agree to by playing, and how to reach a human. Last updated ${OPERATOR.lastUpdated}.`}
       />

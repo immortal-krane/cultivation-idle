@@ -195,7 +195,7 @@ test.describe('the game opens as you do', () => {
     await expect(intro).toBeHidden();
 
     // And it stays gone across a visit to somewhere else and back.
-    await (await sections(page)).getByRole('button', { name: 'Cultivation' }).click();
+    await (await sections(page)).getByRole('button', { name: 'Qi Cultivation' }).click();
     await (await sections(page)).getByRole('button', { name: 'Character' }).click();
     await expect(page.locator('.intro-card')).toBeHidden();
   });
@@ -232,14 +232,14 @@ test.describe('the game opens as you do', () => {
     // Policies, Gu Cultivation and Universe can legitimately be absent: Gu needs a Beast Taming
     // level this save may not have, and the Universe needs Dao Ancestor, the last realm, which this
     // save is far below. Everything else in the table should be on screen.
-    // Physique and Soul Cultivation are no longer sidebar entries: they are the Body and Soul tabs at
-    // the top of Cultivation (2026-11-25), checked there below.
+    // Qi, Body and Soul each have their own entry again (2026-11-25), named as the reveal table names them.
     const missing = UNLOCKS.map((u) => u.name)
-      .filter((name) => name !== 'Gu Cultivation' && name !== 'Universe' && name !== 'Physique' && name !== 'Soul Cultivation')
+      .filter((name) => name !== 'Gu Cultivation' && name !== 'Universe')
       // "Sects" becomes "Sect" once you belong to one; match on the stem.
       .filter((name) => !shown.some((s) => s.startsWith(name) || name.startsWith(s)));
     expect(missing, 'pages in the reveal table that never appear in the sidebar').toEqual([]);
-    await (await sections(page)).getByRole('button', { name: /^Cultivation/ }).first().click();
-    for (const road of [/^Body/, /^Soul/]) await expect(page.locator('.road-switch').getByRole('button', { name: road })).toBeVisible();
+    // The switcher at the top of each road's page still moves between them.
+    await (await sections(page)).getByRole('button', { name: 'Soul Cultivation' }).click();
+    for (const road of [/^Qi/, /^Body/, /^Soul/]) await expect(page.locator('.road-switch').getByRole('button', { name: road })).toBeVisible();
   });
 });

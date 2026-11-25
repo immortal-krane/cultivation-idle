@@ -1,23 +1,126 @@
-import { AUTO_BUFFS_MAX, autoBuffOf, autoBuffWaiting, autoBuffWhen, keptUp } from '../engine/systems/autoBuffs';
+import { compareItems, itemName } from '../data/itemNames';
+import { ITEMS } from '../data/items';
+import {
+  AUTO_BUFF_PAUSE_STEPS,
+  AUTO_BUFFS_MAX,
+  autoBuffOf,
+  autoBuffPauseAt,
+  autoBuffStatus,
+  autoBuffWhen,
+  canPauseAutoBuff,
+  keptUp,
+  type AutoBuffStatusKind,
+} from '../engine/systems/autoBuffs';
 import { useGame } from './useGame';
+
+/** The colour each status reads in, always beside its words (DESIGN.md: colour never alone). */
+const STATUS_CLASS: Record<AutoBuffStatusKind, string> = {
+  active: 'jade',
+  ready: 'jade',
+  idle: 'faint',
+  paused: 'warning-text',
+  toxicity: 'warning-text',
+  resisted: 'warning-text',
+  stock: 'danger-text',
+  none: 'faint',
+};
+
+/** "3 / 8 kept up": how many of the slots are used. */
+export function KeepUpCount() {
+  const n = useGame().state.autoBuffs.length;
+  return (
+    <span className="faint text-xs num">
+      {n} / {AUTO_BUFFS_MAX} kept up
+    </span>
+  );
+}
+
+/** A kept-up pill's resistance cutoff: Pause at X% resistance, Resume at full potency. Off keeps today's behaviour. */
+function PauseSetting({ itemId }: { itemId: string }) {
+  const game = useGame();
+  const at = autoBuffPauseAt(game.state, itemId);
+  const name = itemName(itemId);
+  return (
+    <label className="row wrap text-xs" style={{ gap: 4, paddingLeft: 22 }} title="Stop taking it once your resistance to it reaches this, and start again only when it works at full potency. Toxicity is still its own limit.">
+      Pause at
+      <select
+        className="small"
+        aria-label={`Resistance ${name} pauses at`}
+        value={at ?? ''}
+        onChange={(e) => game.setAutoBuffPause(itemId, e.target.value === '' ? null : Number(e.target.value))}
+      >
+        <option value="">no limit</option>
+        {AUTO_BUFF_PAUSE_STEPS.map((x) => (
+          <option key={x} value={x}>
+            {x}%
+          </option>
+        ))}
+      </select>
+      resistance{at !== null && <span className="faint"> · Resume at full potency</span>}
+    </label>
+  );
+}
 
 /**
  * "Keep up while meditating" for a pill or talisman with a timed bonus (engine/systems/autoBuffs.ts):
- * a tick, and, when it is marked but not being taken, why.
+ * a tick, the slots used, and once ticked, what it is doing now and (for a pill) where it pauses.
  */
-export function KeepUp({ itemId }: { itemId: string }) {
+export function KeepUp({ itemId, showName = false }: { itemId: string; showName?: boolean }) {
   const game = useGame();
   const s = game.state;
   if (!autoBuffOf(itemId)) return null;
   const on = keptUp(s, itemId);
   const full = !on && s.autoBuffs.length >= AUTO_BUFFS_MAX;
-  const waiting = on ? autoBuffWaiting(game, itemId) : null;
+  const status = on ? autoBuffStatus(game, itemId) : null;
+  const def = ITEMS[itemId];
   return (
-    <span className="col" style={{ gap: 2 }}>
-      <label className="row text-xs" style={{ gap: 4 }} title={full ? `You keep ${AUTO_BUFFS_MAX} up already. Untick one first.` : undefined}>
-        <input type="checkbox" checked={on} disabled={full} onChange={() => game.toggleAutoBuff(itemId)} /> Keep up while {autoBuffWhen(itemId) === 'profession' ? 'working a profession' : 'meditating'}
-      </label>
-      {waiting && <span className="faint text-xs">{waiting}</span>}
+    <span className="col keep-up" style={{ gap: 2 }}>
+      <span className="row wrap" style={{ gap: 6, alignItems: 'baseline' }}>
+        <label className="row text-xs" style={{ gap: 4 }} title={full ? `You keep ${AUTO_BUFFS_MAX} up already. Untick one first.` : undefined}>
+          <input type="checkbox" checked={on} disabled={full} onChange={() => game.toggleAutoBuff(itemId)} />
+          {showName ? (
+            <span>
+              {def.icon} {itemName(itemId)} <span className="faint">×{s.bank[itemId] ?? 0}</span>
+            </span>
+          ) : (
+            <>Keep up while {autoBuffWhen(itemId) === 'profession' ? 'working a profession' : 'meditating'}</>
+          )}
+        </label>
+        {status && (
+          <span className={`text-xs ${STATUS_CLASS[status.kind]}`} title={status.detail}>
+            {status.label}
+          </span>
+        )}
+        {!showName && (on || full) && <KeepUpCount />}
+      </span>
+      {on && canPauseAutoBuff(itemId) && <PauseSetting itemId={itemId} />}
     </span>
+  );
+}
+
+/**
+ * Keep up from the meditation seat (the Cultivation page's Now): the slots used, then every pill and
+ * talisman you hold that can be kept up, those kept up first, each with what it is doing now. It is the
+ * one place on the Cultivation page the ticks live, so they are not drawn twice.
+ */
+export function KeepUpSeat() {
+  const s = useGame().state;
+  const held = Object.keys(s.bank).filter((id) => (s.bank[id] ?? 0) > 0 && autoBuffOf(id));
+  const kept = s.autoBuffs;
+  const rest = held.filter((id) => !kept.includes(id)).sort(compareItems);
+  if (!kept.length && !rest.length) return null;
+  return (
+    <details className="detail-2 keep-up-seat">
+      <summary className="row wrap text-xs" style={{ cursor: 'pointer', gap: 8 }}>
+        <span>Keep up pills and talismans</span>
+        <KeepUpCount />
+      </summary>
+      <div className="col stack-1 mt-2">
+        <span className="faint text-xs">Each ticked one is taken again as its bonus runs out, never past your toxicity limit.</span>
+        {[...kept, ...rest].map((id) => (
+          <KeepUp key={id} itemId={id} showName />
+        ))}
+      </div>
+    </details>
   );
 }

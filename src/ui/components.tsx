@@ -10,6 +10,7 @@ import { useOpenGuide, usePageKey } from './pageKey';
 import { GUIDE_PAGE_OF } from '../wiki/guideIndex';
 import { describeModifier, fmt } from './format';
 import { useDialogFocus } from './useDialogFocus';
+import { DraftNumber } from './DraftNumber';
 import { costIds } from '../engine/systems/inventory';
 import { ItemName } from './ItemTip';
 
@@ -167,10 +168,18 @@ export function ConfirmButton(props: {
   title?: string;
 }) {
   const [asking, setAsking] = useState(false);
+  // One press acts once: a double tap, or a press landing as the dialog closes, never runs it twice.
+  const fired = useRef(false);
   const { question, confirm, onConfirm, children, ...rest } = props;
   return (
     <>
-      <button {...rest} onClick={() => setAsking(true)}>
+      <button
+        {...rest}
+        onClick={() => {
+          fired.current = false;
+          setAsking(true);
+        }}
+      >
         {children}
       </button>
       {asking && (
@@ -182,7 +191,11 @@ export function ConfirmButton(props: {
             <button data-autofocus onClick={() => setAsking(false)}>Cancel</button>
             <button
               className="primary"
+              // What asked has since become unavailable (busy, or no longer allowed): it cannot be confirmed.
+              disabled={props.disabled}
               onClick={() => {
+                if (fired.current || props.disabled) return;
+                fired.current = true;
                 setAsking(false);
                 onConfirm();
               }}
@@ -245,15 +258,8 @@ export function AmountSlider(props: { value: number; max: number; onChange: (n: 
         value={value}
         onChange={(e) => props.onChange(clamp(Number(e.target.value)))}
       />
-      <input
-        type="number"
-        className="amount-slider-count"
-        aria-label={`${props.label}, exact`}
-        min={1}
-        max={max}
-        value={value}
-        onChange={(e) => props.onChange(clamp(Number(e.target.value)))}
-      />
+      {/* Typed freely and read when you leave it (ui/DraftNumber.tsx): emptying it no longer puts 1 back under the caret. */}
+      <DraftNumber className="amount-slider-count" aria-label={`${props.label}, exact`} min={1} max={max} live value={value} onCommit={props.onChange} />
       <span className="faint text-xs">of {max.toLocaleString()}</span>
     </div>
   );

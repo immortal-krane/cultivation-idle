@@ -142,7 +142,7 @@ import { purge, tickResistance } from './systems/resistance';
 import { answerChallenge, challenge, placeBet, tickStele, withdrawBet, type DuelOutcome } from './systems/stele';
 import { tickRivalChase, type DuelResult } from './systems/rivals';
 import { bindNatal, releaseNatal, temperNatal } from './systems/natal';
-import { tickAutoBuffs, toggleAutoBuff } from './systems/autoBuffs';
+import { setAutoBuffPause, tickAutoBuffs, toggleAutoBuff } from './systems/autoBuffs';
 import { renameWeapon } from './systems/lifeMarks';
 import { askForWord, offerGift } from './systems/lordNod';
 import { followRoad, meetWanderer, pickGlint, reachHiddenPlace } from './systems/roads';
@@ -2013,6 +2013,11 @@ export class Game implements GameContext {
     if (toggleAutoBuff(this, itemId)) this.commit();
   }
 
+  /** Pause a kept-up pill at a resistance, resuming at full potency, or with null keep it up as before (systems/autoBuffs.ts). */
+  setAutoBuffPause(itemId: string, at: number | null): void {
+    if (setAutoBuffPause(this, itemId, at)) this.commit();
+  }
+
   /** Use a pill, food or buff talisman. */
   usePill(itemId: string): void {
     useItem(this, itemId);
@@ -3011,9 +3016,9 @@ export class Game implements GameContext {
     this.save();
   }
 
-  /** Bind a spare beast into one of its own kind (systems/beasts.ts). */
-  bindBeast(uid: number): boolean {
-    const ok = bindBeast(this, uid);
+  /** Bind a spare beast into one of its own kind (systems/beasts.ts): into exactly `intoUid` when given. */
+  bindBeast(uid: number, intoUid?: number): boolean {
+    const ok = bindBeast(this, uid, intoUid);
     if (ok) this.save();
     this.commit();
     return ok;
@@ -3864,7 +3869,9 @@ export class Game implements GameContext {
   }
 
   setAutoHeal(itemId: string | null, thresholdPct: number): void {
-    this.state.autoHeal = { ...this.state.autoHeal, itemId, thresholdPct: Math.max(5, Math.min(95, thresholdPct)) };
+    // An unreadable number keeps the threshold it had: Math.min and Math.max let NaN straight through.
+    const pct = Number.isFinite(thresholdPct) ? Math.max(5, Math.min(95, thresholdPct)) : this.state.autoHeal.thresholdPct;
+    this.state.autoHeal = { ...this.state.autoHeal, itemId, thresholdPct: pct };
     this.commit();
   }
 

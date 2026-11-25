@@ -3,6 +3,7 @@ import { WearForThis } from '../WearForThis';
 import { COMBAT_JOB_MAX } from '../../engine/systems/activityQueue';
 import { ActivityQueue } from '../ActivityQueue';
 import { FightQueueControl } from '../CardQueue';
+import { DraftNumber } from '../DraftNumber';
 import { ProvingGrounds } from '../ProvingGrounds';
 import type { Blow } from '../../engine/state';
 import { belowBlocker } from '../../engine/systems/worldBelow';
@@ -270,11 +271,11 @@ function FoeSearch({ regions, perJob, setPerJob, keepHeal, setKeepHeal }: { regi
           <div className="row wrap mt-2" style={{ gap: 12 }}>
         <label className="row text-sm" style={{ gap: 6 }}>
           <span className="muted">Kills for each + on a card</span>
-          <input type="number" min={1} max={COMBAT_JOB_MAX} style={{ width: 90 }} value={perJob} onChange={(e) => setPerJob(Math.max(1, Math.min(COMBAT_JOB_MAX, Number(e.target.value) || 1)))} />
+          <DraftNumber min={1} max={COMBAT_JOB_MAX} live style={{ width: 90 }} value={perJob} onCommit={setPerJob} />
         </label>
         <label className="row text-sm" style={{ gap: 6 }}>
           <span className="muted">Stop at my last</span>
-          <input type="number" min={0} max={9999} style={{ width: 70 }} value={keepHeal} onChange={(e) => setKeepHeal(Math.max(0, Math.min(9999, Number(e.target.value) || 0)))} />
+          <DraftNumber min={0} max={9999} live style={{ width: 70 }} value={keepHeal} onCommit={setKeepHeal} />
           <span className="muted">healing items</span>
         </label>
           </div>
@@ -1057,12 +1058,13 @@ function AutoHealSettings() {
         ))}
       </SteadySelect>
       <span className="muted">below</span>
-      <input aria-label="Heal below this share of vitality"
-        type="number"
+      {/* Typed freely, kept once you leave the box or press Enter (ui/DraftNumber.tsx). */}
+      <DraftNumber
+        aria-label="Heal below this share of vitality"
         min={5}
         max={95}
         value={s.autoHeal.thresholdPct}
-        onChange={(e) => game.setAutoHeal(s.autoHeal.itemId, Number(e.target.value))}
+        onCommit={(n) => game.setAutoHeal(s.autoHeal.itemId, n)}
         style={{ width: 70 }}
       />
       <span className="muted">% vitality</span>
@@ -1353,7 +1355,7 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
         <div className="col stack-1" style={{ marginTop: 4 }}>
           <label className="row wrap" style={{ gap: 4 }}>
             <span className="muted">I hold</span>
-            <input type="number" min={1} aria-label="How many of the drop to hold" value={untilQty} disabled={!untilItem} onChange={(e) => setUntilQty(Math.max(1, Number(e.target.value) || 1))} style={{ width: '5em' }} />
+            <DraftNumber min={1} live aria-label="How many of the drop to hold" value={untilQty} disabled={!untilItem} onCommit={setUntilQty} style={{ width: '5em' }} />
             <select aria-label="Drop to stop at" value={untilItem} onChange={(e) => setUntilItem(e.target.value)}>
               <option value="">(no drop)</option>
               {[...new Set([...d.chest.loot.map((l) => l.itemId), ...(MONSTERS[d.monsters[d.monsters.length - 1]]?.loot ?? []).map((l) => l.itemId)])].map((id) => (
@@ -1365,7 +1367,7 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
           </label>
           <label className="row wrap" style={{ gap: 4 }}>
             <span className="muted">my healing is down to</span>
-            <input type="number" min={0} aria-label="Stop at this many healing items" value={keepHeal} onChange={(e) => setKeepHeal(Math.max(0, Number(e.target.value) || 0))} style={{ width: '5em' }} />
+            <DraftNumber min={0} live aria-label="Stop at this many healing items" value={keepHeal} onCommit={setKeepHeal} style={{ width: '5em' }} />
             <span className="faint text-xs">{s.autoHeal.itemId ? ITEMS[s.autoHeal.itemId]?.name : 'no healing item chosen'} (0: never)</span>
           </label>
           <span className="faint text-xs">Checked as each run ends. A defeat always ends the runs.</span>

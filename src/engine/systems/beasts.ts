@@ -286,16 +286,77 @@ export function bindBlocker(state: GameState, uid: number): string | null {
   return null;
 }
 
+/** Every beast this spare could be bound into now: its own kind with room left, in bindTarget's order. */
+export function bindCandidates(state: GameState, uid: number): BeastInstance[] {
+  const spare = findBeast(state, uid);
+  if (!spare) return [];
+  const active = new Set(activeCompanions(state).map((b) => b.uid));
+  return state.beasts.owned
+    .filter((b) => b.uid !== uid && b.species === spare.species && (b.bound ?? 0) < MAX_BOUND)
+    .sort((a, b) => Number(active.has(b.uid)) - Number(active.has(a.uid)) || b.xp - a.xp);
+}
+
+/**
+ * Why this spare cannot be bound into that very beast now, or null when it can. The confirmation
+ * names both, so it is checked against both again when pressed: a recipient that filled up, left,
+ * or was the spare itself leaves both beasts as they were (Atyi: a bind that seemed to land nowhere).
+ */
+export function bindIntoBlocker(state: GameState, uid: number, intoUid: number): string | null {
+  const spare = findBeast(state, uid);
+  if (!spare) return 'That spare is no longer in your pen.';
+  if (state.beasts.companions.includes(uid)) return 'It is at your side. Dismiss it first.';
+  const into = findBeast(state, intoUid);
+  if (!into || into.uid === uid) return 'The beast it was to be bound into is no longer there.';
+  if (into.species !== spare.species) return 'Only one of its own kind can take it in.';
+  if ((into.bound ?? 0) >= MAX_BOUND) return `That one has taken in all it can (${MAX_BOUND}).`;
+  return null;
+}
+
+/** What binding this spare into that beast would do: the counts and experience before and after. */
+export interface BindPlan {
+  spareUid: number;
+  intoUid: number;
+  boundBefore: number;
+  boundAfter: number;
+  xpGain: number;
+  levelBefore: number;
+  levelAfter: number;
+}
+
+export function bindPlan(state: GameState, uid: number, intoUid: number): BindPlan | null {
+  if (bindIntoBlocker(state, uid, intoUid)) return null;
+  const spare = findBeast(state, uid)!;
+  const into = findBeast(state, intoUid)!;
+  const xpGain = spare.xp * BIND_XP_SHARE;
+  const cap = beastLevelCap(state);
+  return {
+    spareUid: uid,
+    intoUid,
+    boundBefore: into.bound ?? 0,
+    boundAfter: (into.bound ?? 0) + 1,
+    xpGain,
+    levelBefore: beastLevelFromXp(into.xp, cap),
+    levelAfter: beastLevelFromXp(into.xp + xpGain, cap),
+  };
+}
+
 /**
  * A spare beast bound into one of its own kind (a player asked what extra beasts were for): the
  * other takes BIND_XP_SHARE of its experience and a little more of everything for good, up to
- * MAX_BOUND of them, and the spare is gone. It pays some Beast Taming for the work.
+ * MAX_BOUND of them, and the spare is gone. It pays some Beast Taming for the work. With `intoUid`
+ * it binds into exactly that beast (what the confirmation showed) or does nothing; without, into
+ * bindTarget's pick.
  */
-export function bindBeast(g: GameContext, uid: number): boolean {
+export function bindBeast(g: GameContext, uid: number, intoUid?: number): boolean {
   const s = g.state;
-  if (bindBlocker(s, uid)) return false;
+  const into = intoUid ?? bindTarget(s, uid)?.uid;
+  const why = into === undefined ? bindBlocker(s, uid) : bindIntoBlocker(s, uid, into);
+  if (why || into === undefined) {
+    if (why && intoUid !== undefined) g.log(`Nothing was bound: ${why}`, 'warning');
+    return false;
+  }
   const spare = findBeast(s, uid)!;
-  const target = bindTarget(s, uid)!;
+  const target = findBeast(s, into)!;
   const level = beastLevel(s, spare);
   target.xp += spare.xp * BIND_XP_SHARE;
   target.bound = (target.bound ?? 0) + 1;
@@ -303,7 +364,7 @@ export function bindBeast(g: GameContext, uid: number): boolean {
   gainSkillXp(g, 'beastTaming', level * 10);
   addStat(s, 'beastsBound');
   const name = BEAST_BY_ID[target.species].name;
-  g.log(`🐾 You bind a spare ${name} into your ${name}. It is stronger for it (${target.bound} of ${MAX_BOUND}).`, 'success');
+  g.log(`🐾 You bind a spare ${name} (#${uid}) into your ${name} #${target.uid}. Bound ${target.bound - 1} → ${target.bound} of ${MAX_BOUND}.`, 'success');
   g.invalidate();
   return true;
 }

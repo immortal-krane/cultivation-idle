@@ -46,6 +46,14 @@ export const SUPREME_REALM = 20;
 /** Levels a Supreme Dao can climb past the last, and the Dao Seals each one asks. */
 export const SUPREME_LEVELS = 9;
 export const supremeCost = (level: number) => 2 + 2 * level;
+/** The Dao Seals spent taking a Supreme Dao `level` past the last (2 + 4 + …). */
+export const supremeSealsSpent = (level: number) => level * (level + 1);
+/**
+ * What comes back when you choose another Supreme Dao: half the seals spent on the old one, rounded
+ * down. Switching still costs the levels and half their price, so the choice keeps its weight, but a
+ * change of heart no longer throws away up to 90 seals (the owner's pick, 2026-11-25).
+ */
+export const supremeSwitchRefund = (level: number) => Math.floor(supremeSealsSpent(level) / 2);
 const SEAL = 'dao_seal';
 
 /** The Daos you have mastered: at the last level there is. */
@@ -99,9 +107,14 @@ export function supremeChoiceBlocker(state: GameState, id: DaoId): string | null
 export function chooseSupreme(ctx: GameContext, id: DaoId): boolean {
   const s = ctx.state;
   if (supremeChoiceBlocker(s, id)) return false;
+  const refund = s.beyond.supreme && s.beyond.supreme !== id ? supremeSwitchRefund(s.beyond.supremeLevel) : 0;
   s.beyond.supreme = id;
   s.beyond.supremeLevel = 0;
-  ctx.log(`⛰️ ${DAOS[id].name} becomes your Supreme Dao. It can go on past where every other Dao stops.`, 'realm');
+  if (refund > 0) addItem(s, SEAL, refund);
+  ctx.log(
+    `⛰️ ${DAOS[id].name} becomes your Supreme Dao. It can go on past where every other Dao stops.${refund > 0 ? ` ${refund} ${ITEMS[SEAL].name}s come back to you.` : ''}`,
+    'realm',
+  );
   ctx.invalidate();
   return true;
 }

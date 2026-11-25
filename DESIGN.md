@@ -85,10 +85,10 @@ The shell, Cultivation, Overview and the Storage Ring were rebuilt on these rule
   the goal to one line with an arrow for the rest, and folds the bar to the name and the two bars while
   scrolling down (useCompactTopbar.ts), keeping a lifespan warning in view. Add nothing to the bar
   without taking something out.
-- **Qi, Body and Soul are one place.** One Cultivation entry in the sidebar, opening the road used
-  last on this device (Qi when that road is not open to the character). The road switcher
-  (ui/RoadSwitch.tsx) is the first thing on all three pages, in the same band; links straight to Body
-  or Soul still land there, with Cultivation marked current in the sidebar.
+- **Qi, Body and Soul are three roads of one path.** Each open road has its own entry in the
+  sidebar's Cultivation group (Qi Cultivation, Body · Physique, Soul), drawn as compact siblings, and
+  only the page you are on is lit. The road switcher (ui/RoadSwitch.tsx) is the first thing on all
+  three pages, in the same band, so moving between them never means going back to the sidebar.
 - **The Chronicle is a line by default.** The latest entry under the page, unread warnings counted on
   it, the whole scroll a press away. Players can keep the column beside the page (settings, `chronicleView`).
 

@@ -83,6 +83,22 @@ export function SkillPage({ skill }: { skill: SkillId }) {
         subtitle={def.description}
       />
 
+      <RefuseContext.Provider value={setHalt}>
+        <ProfessionNow skill={skill} halt={shownHalt} />
+
+        {ownPanel}
+
+        {/* Every profession in the same level sections, so each page reads the same way (the owner
+            asked for Woodcutting to look like Herb Gathering). Short lists were once shown whole; since
+            every profession runs to 99 and past it none is short. First after the work under way, so
+            a phone opens on recipes it can press rather than on xp and settings (2026-11-25: the first
+            recipe group began at the foot of a 390 x 844 screen). */}
+        <RecipeList key={skill} skill={skill} level={level} />
+      </RefuseContext.Provider>
+
+      {/* The setup that decides a craft's grade, and where you stand, under the recipes they serve. */}
+      {isQualitySkill(skill) && <CraftingSetup skill={skill} />}
+      {GATHER_TOOLS[skill] && <GatherSetup skill={skill} kind={GATHER_TOOLS[skill]!} />}
       {/* Where you stand, in one line and a bar; what the level is worth is folded at the foot. */}
       <section className="panel col mb-3 skill-standing" aria-label="Your level">
         <div className="spread wrap">
@@ -105,18 +121,6 @@ export function SkillPage({ skill }: { skill: SkillId }) {
         )}
       </section>
 
-      <RefuseContext.Provider value={setHalt}>
-        <ProfessionNow skill={skill} halt={shownHalt} />
-
-        {ownPanel}
-        {isQualitySkill(skill) && <CraftingSetup skill={skill} />}
-        {GATHER_TOOLS[skill] && <GatherSetup skill={skill} kind={GATHER_TOOLS[skill]!} />}
-
-        {/* Every profession in the same level sections, so each page reads the same way (the owner
-            asked for Woodcutting to look like Herb Gathering). Short lists were once shown whole; since
-            every profession runs to 99 and past it none is short. */}
-        <RecipeList key={skill} skill={skill} level={level} />
-      </RefuseContext.Provider>
 
       {def.kind !== 'passive' && <WorkQueue skill={skill} />}
       {def.kind !== 'passive' && <WearForThis what={def.name} />}

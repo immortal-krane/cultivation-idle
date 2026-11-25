@@ -367,7 +367,7 @@ export type PageGlyphName =
   | 'cultivation' | 'meridians' | 'dao' | 'physique' | 'opportunities' | 'sect' | 'companions'
   | 'events' | 'abode' | 'character' | 'techniques' | 'almanac' | 'legacy' | 'achievements' | 'codex'
   | 'storage' | 'settings' | 'treasure' | 'ownSect' | 'auction' | 'seclusion' | 'lineage' | 'clan' | 'universe' | 'galaxy' | 'map' | 'gu' | 'soul'
-  | 'martial' | 'daoists' | 'search';
+  | 'martial' | 'daoists' | 'search' | 'policies';
 
 export function PageGlyph({ name, size = 20 }: { name: PageGlyphName; size?: number }) {
   return (
@@ -625,6 +625,16 @@ const PAGE_PATHS: Record<PageGlyphName, React.ReactNode> = {
       <circle cx="9" cy="7" r="2" fill="var(--panel)" />
       <circle cx="15" cy="12" r="2" fill="var(--panel)" />
       <circle cx="10.5" cy="17" r="2" fill="var(--panel)" />
+    </>
+  ),
+  // A written page with a turned corner and a seal at its foot: the rules, not the controls
+  // (it shared Settings' sliders, 2026-11-25).
+  policies: (
+    <>
+      <path d="M6.5 3.5 h8 l3.5 3.5 V20.5 H6.5 z" />
+      <path d="M14.5 3.5 V7 h3.5" />
+      <path d="M9 10.5 h6 M9 13.5 h6" />
+      <circle cx="13.5" cy="17.2" r="1.6" />
     </>
   ),
 };

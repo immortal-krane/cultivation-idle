@@ -37,6 +37,7 @@ export function QuickSearchShell({ onClose }: { onClose: () => void }) {
       <input
         type="search"
         autoFocus
+        data-autofocus
         aria-label="Search for a page, an item, a recipe, a beast or a region"
         placeholder="A page, an item, a recipe, a beast, a region…"
         defaultValue={typedSearch()}

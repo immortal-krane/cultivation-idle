@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { CarryTag } from '../CarryTag';
 import { itemCount } from '../../engine/systems/inventory';
 import { AmountPicker } from '../AmountPicker';
@@ -22,6 +22,9 @@ import {
   feedValue,
   incubatorCount,
   bindBlocker,
+  bindCandidates,
+  bindIntoBlocker,
+  bindPlan,
   bindTarget,
 } from '../../engine/systems/beasts';
 import { attuneCheck, mansionCap, mansionRank, readingBlocker, readingCost, rerollCheck, rerollCost } from '../../engine/systems/divination';
@@ -29,7 +32,7 @@ import { combatPuppetIn, combatPuppetSlots, EXTRA_PUPPET_SHARE, hasCombatPuppetS
 import { spiritualSense } from '../../engine/systems/sense';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
 import { eggCheck, eggRequirements } from '../../engine/systems/beasts';
-import { Bar, ConfirmButton, ModifierList, SteadySelect } from '../components';
+import { Bar, ConfirmButton, Modal, ModifierList, SteadySelect } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
 import { TREATISE_ITEM } from '../../data/dungeons';
@@ -40,10 +43,21 @@ const WORKER_SLOT_LEVELS = [1, 3, 5];
 
 // ── Beast Taming ─────────────────────────────────────────
 
+/** What the last bind did, said where the spare's card was (the spare's own card is gone with it). */
+interface BindResult {
+  spareUid: number;
+  intoUid: number;
+  name: string;
+  boundBefore: number;
+  boundAfter: number;
+  xpGain: number;
+}
+
 export function BeastPanel() {
   const game = useGame();
   const s = game.state;
   const pen = roomLevel(s, 'beastPen');
+  const [lastBind, setLastBind] = useState<BindResult | null>(null);
 
   if (pen === 0) {
     return (
@@ -85,13 +99,17 @@ export function BeastPanel() {
           <h3>Your Beasts ({s.beasts.owned.length})</h3>
           <span className="faint">Beasts cannot grow past your Beast Taming level ({beastLevelCap(s)}).</span>
         </div>
+        <div role="status" className="jade text-sm">
+          {lastBind &&
+            `${lastBind.name} #${lastBind.intoUid}: Bound ${lastBind.boundBefore} → ${lastBind.boundAfter} of ${MAX_BOUND} · +${fmtInt(lastBind.xpGain)} XP. The spare #${lastBind.spareUid} is gone.`}
+        </div>
         {s.beasts.owned.length === 0 ? (
           <span className="faint">No beasts yet. Hatch an egg to raise your first companion.</span>
         ) : (
           <div className="grid">
             {/* Favourite beasts first (roadmap stage 40, Haru). */}
             {favouritesFirst(s, s.beasts.owned, (b) => `beast:${b.uid}`).map((b) => (
-              <BeastCard key={b.uid} uid={b.uid} />
+              <BeastCard key={b.uid} uid={b.uid} justBound={lastBind?.intoUid === b.uid} onBound={setLastBind} />
             ))}
           </div>
         )}
@@ -188,14 +206,18 @@ function CompanionSlot({ index }: { index: number }) {
   return (
     <div className={`card ${beast ? 'active' : ''}`}>
       <strong>
-        {beast ? `${BEAST_BY_ID[beast.species].icon} ${BEAST_BY_ID[beast.species].name}` : `Companion Slot ${index + 1}`}
+        {beast ? `${BEAST_BY_ID[beast.species].icon} ${BEAST_BY_ID[beast.species].name} #${beast.uid}` : `Companion Slot ${index + 1}`}
       </strong>
-      {beast && <span className="faint">Lv {beastLevel(s, beast)} · strikes for {pct(companionPower(s, beast), 0)} of your attack</span>}
+      {beast && (
+        <span className="faint">
+          Lv {beastLevel(s, beast)} · Bound {beast.bound ?? 0} of {MAX_BOUND} · strikes for {pct(companionPower(s, beast), 0)} of your attack
+        </span>
+      )}
       <SteadySelect aria-label={`Beast for companion slot ${index + 1}`} value="" onChange={(e) => e.target.value && game.setCompanion(index, Number(e.target.value))}>
         <option value="">{beast ? 'Swap for…' : others.length ? 'Choose a beast…' : 'No free beasts'}</option>
         {others.map((b) => (
           <option key={b.uid} value={b.uid}>
-            {BEAST_BY_ID[b.species].name} Lv {beastLevel(s, b)}
+            {BEAST_BY_ID[b.species].name} #{b.uid} Lv {beastLevel(s, b)}
           </option>
         ))}
       </SteadySelect>
@@ -242,7 +264,7 @@ function FeedAmount({ uid, food, level, cap }: { uid: number; food: string; leve
   );
 }
 
-function BeastCard({ uid }: { uid: number }) {
+function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolean; onBound: (r: BindResult) => void }) {
   const game = useGame();
   const s = game.state;
   const [food, setFood] = useState('');
@@ -263,15 +285,16 @@ function BeastCard({ uid }: { uid: number }) {
       <div className="spread">
         <strong>
           <FavStar fav={`beast:${uid}`} name={species.name} />
-          {species.icon} {species.name}
+          {species.icon} {species.name} <span className="faint text-xs">#{uid}</span>
         </strong>
         {isCompanion && <span className="tag state-tag">At your side</span>}
+        {justBound && <span className="tag state-tag">Just bound</span>}
         <span className="tag">{growthStage(level)}</span>
       </div>
       <div className="faint text-xs">{species.description}</div>
       <div className="spread faint text-xs">
         <span>
-          Level {level} / {cap}
+          Level {level} / {cap} · Bound {beast.bound ?? 0} of {MAX_BOUND}
         </span>
         <span>{capped ? 'At your taming limit' : `${fmtInt(beast.xp - cur)} / ${fmtInt(next - cur)} xp`}</span>
       </div>
@@ -297,18 +320,7 @@ function BeastCard({ uid }: { uid: number }) {
       </div>
       {food && !capped && <FeedAmount key={food} uid={uid} food={food} level={level} cap={cap} />}
       {/* A spare: bound into one of its own kind, it makes that one stronger (systems/beasts.ts). */}
-      {!isCompanion && bindTarget(s, uid) && (
-        <ConfirmButton
-          className="small"
-          disabled={!!bindBlocker(s, uid)}
-          title={bindBlocker(s, uid) ?? undefined}
-          question={`Bind this ${species.name} into your other ${species.name} (Lv ${beastLevel(s, bindTarget(s, uid)!)})? It takes ${Math.round(BIND_XP_SHARE * 100)}% of this one's experience and becomes ${Math.round(BIND_BONUS * 100)}% stronger for good. This one is gone.`}
-          confirm="Bind it"
-          onConfirm={() => game.bindBeast(uid)}
-        >
-          Bind into its kin
-        </ConfirmButton>
-      )}
+      {!isCompanion && bindTarget(s, uid) && <BindButton uid={uid} onBound={onBound} />}
       {!isCompanion && bindTarget(s, uid) && <span className="faint text-xs detail-simple-only">Binding gives this beast up for good to make its kin stronger.</span>}
       {!isCompanion && bindTarget(s, uid) && bindBlocker(s, uid) && <span className="faint text-xs">{bindBlocker(s, uid)}</span>}
       <ConfirmButton
@@ -320,6 +332,107 @@ function BeastCard({ uid }: { uid: number }) {
         Release
       </ConfirmButton>
     </div>
+  );
+}
+
+/**
+ * Binding a spare, asked in a dialog that names both beasts by number and what changes (Atyi: a bind
+ * into "your other" rabbit seemed to raise nothing, since it was not said which one took it in). The
+ * dialog holds the ids it showed and the bind acts on exactly those; if that one can no longer take
+ * it, nothing happens and the dialog says why. One press binds once.
+ */
+function BindButton({ uid, onBound }: { uid: number; onBound: (r: BindResult) => void }) {
+  const game = useGame();
+  const s = game.state;
+  const [intoUid, setIntoUid] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const fired = useRef(false);
+  const blocked = bindBlocker(s, uid);
+  const spare = s.beasts.owned.find((b) => b.uid === uid);
+  if (!spare) return null;
+  const name = BEAST_BY_ID[spare.species].name;
+  const open = () => {
+    const target = bindTarget(s, uid);
+    if (!target) return;
+    fired.current = false;
+    setError(null);
+    setIntoUid(target.uid);
+  };
+  const close = () => setIntoUid(null);
+  const into = intoUid === null ? undefined : s.beasts.owned.find((b) => b.uid === intoUid);
+  const plan = intoUid === null ? null : bindPlan(s, uid, intoUid);
+  const why = intoUid === null ? null : bindIntoBlocker(s, uid, intoUid);
+  const choices = bindCandidates(s, uid);
+  const atSide = (b: { uid: number }) => s.beasts.companions.includes(b.uid);
+  const confirm = () => {
+    if (fired.current || intoUid === null) return;
+    fired.current = true;
+    const before = bindPlan(s, uid, intoUid);
+    if (before && game.bindBeast(uid, intoUid)) {
+      onBound({ spareUid: uid, intoUid, name, boundBefore: before.boundBefore, boundAfter: before.boundAfter, xpGain: before.xpGain });
+      close();
+      return;
+    }
+    fired.current = false;
+    setError(`Nothing was bound, both beasts are as they were: ${bindIntoBlocker(game.state, uid, intoUid) ?? 'it could not be done.'}`);
+  };
+  return (
+    <>
+      <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={open}>
+        Bind into its kin
+      </button>
+      {intoUid !== null && (
+        <Modal title={`Bind ${name} #${uid}?`} onClose={close}>
+          <div className="col stack-2">
+            <span>
+              Spare, given up for good: {name} #{uid} · Lv {beastLevel(s, spare)} · {fmtInt(spare.xp)} xp
+            </span>
+            {choices.length > 1 && (
+              <label className="col stack-1">
+                <span className="text-sm">Bind it into</span>
+                <SteadySelect value={intoUid} onChange={(e) => setIntoUid(Number(e.target.value))}>
+                  {choices.map((b) => (
+                    <option key={b.uid} value={b.uid}>
+                      {`${name} #${b.uid} · Lv ${beastLevel(s, b)} · Bound ${b.bound ?? 0} of ${MAX_BOUND}${atSide(b) ? ' · at your side' : ''}`}
+                    </option>
+                  ))}
+                </SteadySelect>
+              </label>
+            )}
+            {into && (
+              <span>
+                Takes it in: {name} #{into.uid}
+                {atSide(into) ? ' (at your side)' : ''} · Lv {beastLevel(s, into)}
+              </span>
+            )}
+            {plan ? (
+              <strong className="jade">
+                Bound {plan.boundBefore} → {plan.boundAfter} of {MAX_BOUND} · +{fmtInt(plan.xpGain)} XP
+                {plan.levelAfter > plan.levelBefore ? ` · Lv ${plan.levelBefore} → ${plan.levelAfter}` : ''}
+              </strong>
+            ) : (
+              <span className="danger-text">{why}</span>
+            )}
+            <span className="faint text-xs">
+              Each one bound in makes it {Math.round(BIND_BONUS * 100)}% stronger for good, and it takes {Math.round(BIND_XP_SHARE * 100)}% of the spare's experience.
+            </span>
+            {error && (
+              <span className="danger-text text-sm" role="alert">
+                {error}
+              </span>
+            )}
+          </div>
+          <div className="row wrap confirm-row">
+            <button data-autofocus onClick={close}>
+              Keep both
+            </button>
+            <button className="primary" disabled={!plan} onClick={confirm}>
+              Bind #{uid} into #{intoUid}
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
   );
 }
 

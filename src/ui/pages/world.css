@@ -47,6 +47,41 @@
 }
 .sell-amount .amount-slider { flex: 1 1 16em; }
 
+/* Selling by hand (Atyi, 2026-11-25: "text repeatedly readjusts while selling manually"). Nothing
+   that changes as you sell may move anything else: the name has a line of its own, how many are left
+   sits in a column that takes the slack, numbers keep one width a digit, the buttons keep their width
+   whatever they say, and the line that says what was sold has its room before anything is sold. */
+.sell-row { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.sell-row-name { min-width: 0; overflow-wrap: anywhere; }
+.sell-row-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 5.5em;
+  align-items: center;
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+.sell-held, .sell-each { white-space: nowrap; }
+.sell-toggle { justify-self: stretch; }
+.sell-row .sell-amount {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-2);
+}
+.sell-slider { border: 0; margin: 0; padding: 0; min-width: 0; width: 100%; }
+.sell-slider .amount-slider { width: 100%; }
+.amount-slider > .faint { min-width: 6ch; font-variant-numeric: tabular-nums; }
+/* The width outranks a phone's finger-sized minimum (layout.css); the height stays under it, and only
+   stops "None left" (no 💠 to make the line taller) coming out shorter than "Sell 1 for 💠 54". */
+.sell-amount button.sell-go { min-width: min(13em, 100%); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sell-go { min-height: 24px; }
+.sell-feedback { min-height: 1.5em; font-variant-numeric: tabular-nums; }
+
+/* The question before all your junk is sold (JunkSale.tsx): each kind with how many and its price. */
+.junk-sale-list { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; gap: 2px; }
+.junk-sale-list li { display: flex; justify-content: space-between; gap: var(--space-3); }
+.junk-sale-n { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
 .venue input[type='search'] {
   width: min(280px, 100%);
 }
@@ -458,6 +493,12 @@
   .wm-corner { top: 6px; right: 6px; gap: 4px; }
   .wm-corner-label { display: none; }
   .wm-corner-button { padding: 4px 7px; }
+}
+/* A phone's small buttons are a finger tall (layout.css), but drawn that tall these four cover
+   Cloudsaddle's seal. They keep their drawn size and answer a finger a little way around it. */
+@media (max-width: 760px) {
+  .wm-corner-button.small { min-height: 30px; min-width: 30px; }
+  .wm-corner-button::after { content: ''; position: absolute; inset: -7px -3px; }
 }
 
 .sect-emblem { display: block; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }

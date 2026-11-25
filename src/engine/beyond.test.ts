@@ -12,6 +12,8 @@ import { attemptBreakthrough, breakthroughChance, nextRealmAvailable } from './s
 import {
   AGELESS_REALM,
   chooseSupreme,
+  supremeSealsSpent,
+  supremeSwitchRefund,
   daoPress,
   DEFY_ANGER,
   DEFY_REALM,
@@ -269,9 +271,24 @@ describe('the Supreme Dao', () => {
     expect(raiseSupreme(g)).toBe(true);
     expect(g.state.beyond.supremeLevel).toBe(2);
     expect(collectSources(g.state).some((x) => x.source.startsWith('Supreme Dao of Fire'))).toBe(true);
-    // Choosing another starts it again.
+    // Choosing another starts it again, and half the 6 seals spent (2 + 4) come back.
+    expect(itemCount(g.state, 'dao_seal')).toBe(0);
     chooseSupreme(g, 'water');
     expect(g.state.beyond.supremeLevel).toBe(0);
+    expect(itemCount(g.state, 'dao_seal')).toBe(3);
+  });
+
+  it('gives back half the seals spent when switched, rounded down, and nothing for re-choosing the same one', () => {
+    expect(supremeSealsSpent(0)).toBe(0);
+    expect(supremeSealsSpent(3)).toBe(12);
+    expect(supremeSealsSpent(9)).toBe(90);
+    expect(supremeSwitchRefund(1)).toBe(1);
+    expect(supremeSwitchRefund(9)).toBe(45);
+    const g = sovereign(DAO_ANCESTOR + 3);
+    expect(chooseSupreme(g, 'fire')).toBe(true);
+    expect(chooseSupreme(g, 'water')).toBe(true);
+    // Nothing had been spent, so nothing comes back.
+    expect(itemCount(g.state, 'dao_seal')).toBe(0);
   });
 });
 
