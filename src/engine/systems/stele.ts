@@ -1,4 +1,4 @@
-import { RIVAL_BY_ID, RIVALS, SURGE_CHANCE, SURGE_DAYS, SURGE_TALENT } from '../../data/rivals';
+import { relationLabel, RIVAL_BY_ID, RIVALS, SURGE_CHANCE, SURGE_DAYS, SURGE_TALENT } from '../../data/rivals';
 import {
   BROKEN_DAYS,
   CHALLENGE_INTERVAL_DAYS,
@@ -217,8 +217,10 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, a
 
   let detail: string;
   if (result.won) {
-    // A stone wager they cut into the stele themselves was their idea: losing it stings, but it is no grudge.
-    const sour = stake === 'setback' ? -30 : stake === 'stones' ? (answering ? 0 : -8) : FRIENDLY_BOUT_RELATION;
+    // A wager or a death-match they cut into the stele themselves was their idea: losing it stings, but
+    // it is no new grudge against you for winning (Zacksterkills: a +27 rival fell to -3 for a challenge
+    // they had made). Demanding blood yourself still costs the -30 it always did.
+    const sour = stake === 'setback' ? (answering ? 0 : -30) : stake === 'stones' ? (answering ? 0 : -8) : FRIENDLY_BOUT_RELATION;
     changeRelation(ctx, rivalId, sour);
     takePlace(ctx, 'you', rivalId);
     if (stake === 'stones') {
@@ -446,6 +448,58 @@ function fightRound(ctx: GameContext): void {
 /** How far below you, in realms, a rival may stand and still come to challenge you. */
 export const CHALLENGER_REACH = 1;
 
+/** What letting a challenge stand costs: favour with the challenger, and karma. */
+export const REFUSE_RELATION = -5;
+export const REFUSE_KARMA = -3;
+
+/**
+ * Whether a rival is openly hostile to you: the Grudge and Sworn Enemy tiers of data/rivals.ts
+ * (relationLabel). Only they cut a life-and-death challenge against your name; a friend comes for
+ * your place with a friendly bout or a wager (Zacksterkills: a Sworn Friend at +100 demanded blood).
+ */
+export function hostileRival(state: GameState, rivalId: string): boolean {
+  const name = relationLabel(state.rivals[rivalId]?.relation ?? 0).name;
+  return name === 'Grudge' || name === 'Sworn Enemy';
+}
+
+/**
+ * The stake a challenger names, chosen after the challenger: a quarter of the time a hostile rival
+ * wants blood; otherwise (and always, for anyone not hostile) stones when they can be wagered, else a
+ * friendly bout. One roll either way, so how often challenges come and who brings them is unchanged.
+ */
+function stakeFor(state: GameState, rivalId: string, roll: number): StakeKind {
+  if (roll < 0.25 && hostileRival(state, rivalId)) return 'setback';
+  if (roll < 0.25) return 'nothing';
+  return wagerAgainst(state, rivalId) > 0 ? 'stones' : 'nothing';
+}
+
+/**
+ * A life-and-death challenge still standing from a rival who is no longer hostile (a save from before
+ * stakes followed the tier, or favour won since it was cut): they take back the blood and stand on a
+ * wager or a friendly bout instead. The challenge itself, and its day, stand.
+ */
+export function settlePendingStake(ctx: GameContext): void {
+  const s = ctx.state;
+  const pending = s.stele.pending;
+  if (!pending || pending.stake !== 'setback' || hostileRival(s, pending.rivalId)) return;
+  const stake: StakeKind = wagerAgainst(s, pending.rivalId) > 0 ? 'stones' : 'nothing';
+  s.stele.pending = { ...pending, stake };
+  const name = RIVAL_BY_ID[pending.rivalId]?.name ?? 'Your challenger';
+  ctx.log(`📜 ${name} wants no blood between you: their challenge now stands as ${STAKE_BY_ID[stake].name.toLowerCase()}.`, 'info');
+  ctx.invalidate();
+}
+
+/** What letting the waiting challenge stand would cost, to say before it is done. */
+export function refusalCost(state: GameState): { rankNow: number; rankAfter: number; relation: number; karma: number } | null {
+  const pending = state.stele.pending;
+  if (!pending) return null;
+  const order = state.stele.order;
+  const me = order.indexOf('you');
+  const them = order.indexOf(pending.rivalId);
+  const rankNow = me + 1;
+  return { rankNow, rankAfter: them > me && me >= 0 ? rankNow + 1 : rankNow, relation: REFUSE_RELATION, karma: REFUSE_KARMA };
+}
+
 /**
  * Every ten days: the rivals fight among themselves, and somebody below you may come to take your
  * place. Runs on the calendar, so a rank you earned and then ignored still has to be held.
@@ -453,6 +507,7 @@ export const CHALLENGER_REACH = 1;
 export function tickStele(ctx: GameContext): void {
   const s = ctx.state;
   if (!s.created || s.player.realm < 1) return;
+  settlePendingStake(ctx);
   const today = dayIndex(s);
   if (s.stele.checkedDay !== today && s.stele.lastChallengeDay >= 0) {
     s.stele.checkedDay = today;
@@ -488,8 +543,7 @@ export function tickStele(ctx: GameContext): void {
     .filter((id) => (s.rivals[id]?.brokenUntilDay ?? -1) <= today && RIVAL_BY_ID[id] && rivalProgress(s, RIVAL_BY_ID[id]) >= playerProgress(s) - CHALLENGER_REACH);
   if (!below.length) return;
   const pick = below[randInt(s.rng, 0, below.length - 1)];
-  const wantsStones = nextFloat(s.rng) >= 0.25;
-  const stake: StakeKind = wantsStones ? (wagerAgainst(s, pick) > 0 ? 'stones' : 'nothing') : 'setback';
+  const stake = stakeFor(s, pick, nextFloat(s.rng));
   s.stele.pending = { rivalId: pick, stake, atDay: today };
   ctx.log(`📜 ${RIVAL_BY_ID[pick].name} has cut a challenge into the stele, naming you.`, 'warning');
   ctx.invalidate();
@@ -549,17 +603,25 @@ function payAndHold(ctx: GameContext, today: number): void {
   }
 }
 
-/** Answer the challenge waiting for you, or let it stand. */
-export function answerChallenge(ctx: GameContext, accept: boolean): DuelOutcome | string | null {
+/**
+ * How you answer a challenge cut against your name: on the terms they named, as a friendly bout
+ * instead (your rank defended, nobody broken: offered against a life-and-death challenge), or not at all.
+ */
+export type ChallengeAnswer = 'accept' | 'friendly' | 'refuse';
+
+/** Answer the challenge waiting for you, or let it stand. `true` and `false` are accept and refuse. */
+export function answerChallenge(ctx: GameContext, answer: boolean | ChallengeAnswer): DuelOutcome | string | null {
   const s = ctx.state;
+  settlePendingStake(ctx);
   const pending = s.stele.pending;
   if (!pending) return null;
+  const how: ChallengeAnswer = answer === true ? 'accept' : answer === false ? 'refuse' : answer;
   s.stele.pending = null;
 
-  if (!accept) {
+  if (how === 'refuse') {
     // Refusing is allowed, and it is remembered: they take your place by default.
-    changeRelation(ctx, pending.rivalId, -5);
-    addKarma(ctx, -3, 'Refused a challenge on the stele');
+    changeRelation(ctx, pending.rivalId, REFUSE_RELATION);
+    addKarma(ctx, REFUSE_KARMA, 'Refused a challenge on the stele');
     takePlace(ctx, pending.rivalId, 'you');
     s.stele.refused++;
     ctx.log('You let the challenge stand unanswered. They take your place on the stele by default.', 'warning');
@@ -568,8 +630,9 @@ export function answerChallenge(ctx: GameContext, accept: boolean): DuelOutcome 
   }
 
   // Answering is never blocked by the ten days you would wait to challenge them yourself.
-  const stonesBlocker = pending.stake === 'stones' ? duelBlocker(s, pending.rivalId, 'stones', true) : null;
-  const stake = stonesBlocker ? 'nothing' : pending.stake;
+  const named: StakeKind = how === 'friendly' ? 'nothing' : pending.stake;
+  const stonesBlocker = named === 'stones' ? duelBlocker(s, pending.rivalId, 'stones', true) : null;
+  const stake = stonesBlocker ? 'nothing' : named;
   const blocked = duelBlocker(s, pending.rivalId, stake, true);
   if (blocked) {
     // Never spent for nothing: say why there is no bout, and the challenge lapses with no harm done.

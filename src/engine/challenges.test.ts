@@ -4,7 +4,7 @@ import { RANKED_TREASURES, IMMORTAL_RANKED } from '../data/treasures';
 import { REALMS } from '../data/realms';
 import { gearUp, newSimGame } from './balance/sim';
 import type { Game } from './game';
-import { CHALLENGE_REALMS, eliteSource, eliteStats, challengeOdds } from './systems/challenges';
+import { CHALLENGE_REALMS, eliteSource, eliteStats, challengeOdds, readyChallenges } from './systems/challenges';
 import { monsterDuelStats } from './systems/quickFight';
 import { duelOddsAgainst, playerDuelStats } from './systems/rivals';
 import { grantTreasure, slotCount } from './systems/treasures';
@@ -91,5 +91,20 @@ describe('the Proving Grounds', () => {
     expect(won).toBe(true);
     expect(Object.keys(g.state.bank).some((k) => (g.state.bank[k] ?? 0) > (before[k] ?? 0))).toBe(true);
     expect(g.state.challenges?.[6]?.cleared).toBe(1);
+  });
+
+  it('Face all fights every elite open today, once each, and none again until tomorrow (Agralian)', () => {
+    const g = build('optimized', 6);
+    const ready = readyChallenges(g.state);
+    expect(ready.length).toBeGreaterThan(1);
+    const r = g.faceAllChallenges();
+    expect(r.faced).toBe(ready.length);
+    for (const realm of ready) expect(g.state.challenges?.[realm]?.day).toBeDefined();
+    expect(readyChallenges(g.state)).toEqual([]);
+    expect(g.faceAllChallenges()).toEqual({ faced: 0, won: 0 });
+    expect(g.state.log.some((l) => new RegExp(`${ready.length} faced today`).test(l.text))).toBe(true);
+    // The next day they are all open again.
+    g.state.time.worldSec += 240;
+    expect(readyChallenges(g.state)).toEqual(ready);
   });
 });

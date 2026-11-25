@@ -3058,3 +3058,8 @@ textarea.bio {
 .away-strip .away-note-text { flex: 1 1 auto; min-width: 0; }
 .away-strip > .row { flex: none; }
 @media (max-width: 760px) { .away-strip { margin: 8px 0 6px; } }
+
+/* The Dungeons tab's search (CombatPage DungeonList): a label and a box that takes the width. */
+.dungeon-find { max-width: 36rem; }
+.dungeon-find input { flex: 1; min-width: 0; }
+.dungeon-find .nowrap { white-space: nowrap; }

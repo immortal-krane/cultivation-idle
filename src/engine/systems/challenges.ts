@@ -99,4 +99,28 @@ export function faceChallenge(g: GameContext, realm: number): boolean | null {
   return true;
 }
 
+/** The realms whose elite can be faced now: reached, standing, and not yet faced today. */
+export function readyChallenges(state: GameState): number[] {
+  const out: number[] = [];
+  for (let r = 0; r < Math.min(CHALLENGE_REALMS, state.player.realm + 1); r++) if (!challengeBlocker(state, r)) out.push(r);
+  return out;
+}
+
+/**
+ * Face every elite that can be faced today, lowest realm first (Agralian: one press instead of one
+ * each, every day). Each is the same once-a-day duel as facing it alone.
+ */
+export function faceAllChallenges(g: GameContext): { faced: number; won: number } {
+  let faced = 0;
+  let won = 0;
+  for (const r of readyChallenges(g.state)) {
+    const result = faceChallenge(g, r);
+    if (result === null) continue;
+    faced++;
+    if (result) won++;
+  }
+  if (faced > 1) g.log(`⚔️ Proving Grounds: ${faced} faced today, ${won} overcome.`, won === faced ? 'success' : 'info');
+  return { faced, won };
+}
+
 export const challengeName = (realm: number) => `${REALMS[realm]?.name ?? 'Realm'}: ${eliteSource(realm)?.name ?? '—'}`;

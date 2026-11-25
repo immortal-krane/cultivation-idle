@@ -28,7 +28,7 @@ import { duelSide } from '../powerTone';
 import { currentSect, tournamentBlocker, tournamentsOpen } from '../../engine/systems/sect';
 import { ELDER_BY_ID } from '../../data/sectElders';
 import { battlesLeft, enemySect, nextOpponent } from '../../engine/systems/sectWar';
-import { betBlocker, betLimit, betReturn, boutOdds, daysToRound, duelBlocker, duelCooldown, playerRank, rivalPurse, stele, stelePurse, wagerAgainst } from '../../engine/systems/stele';
+import { betBlocker, betLimit, betReturn, boutOdds, daysToRound, duelBlocker, duelCooldown, playerRank, refusalCost, rivalPurse, stele, stelePurse, wagerAgainst, type ChallengeAnswer } from '../../engine/systems/stele';
 import { PageGlyph } from '../art/Art';
 import { PersonButton } from '../PersonSheet';
 import { GameIcon } from '../art/GameIcon';
@@ -273,55 +273,93 @@ function UpperSlab({ onDuel }: { onDuel: (d: DuelShow) => void }) {
   );
 }
 
-/** A challenge cut into the slab against your name, which you can answer or wear. */
+/**
+ * A challenge cut into the slab against your name, which you can answer or wear. The stake is said
+ * before anything is pressed. Against a life-and-death challenge you may defend your rank in a
+ * friendly bout instead, and refusing says what it costs on its own button.
+ */
 function PendingChallenge({ onMessage, onDuel }: { onMessage: (m: string) => void; onDuel: (d: DuelShow) => void }) {
   const game = useGame();
-  const pending = game.state.stele.pending!;
+  const s = game.state;
+  const pending = s.stele.pending!;
   const rival = RIVAL_BY_ID[pending.rivalId];
   const stakeName = STAKES.find((x) => x.id === pending.stake)!;
+  const lethal = pending.stake === 'setback';
+  const cost = refusalCost(s);
+  const who = rival?.name ?? 'Your challenger';
+  const answer = (how: ChallengeAnswer) => {
+    const r = game.answerSteleChallenge(how);
+    if (r && typeof r !== 'string') onDuel({ them: who, blows: r.blows, won: r.won, text: r.text });
+    else onMessage(r ?? '');
+  };
+  const refuseCost = cost
+    ? `${cost.rankAfter !== cost.rankNow ? `rank ${cost.rankNow} → ${cost.rankAfter}` : 'your rank stays'}, ${cost.relation} favour, ${cost.karma} karma`
+    : '';
 
   return (
     <section className="panel col mb-4">
       <h3 className="warning-text">A challenge stands against your name</h3>
       <p className="muted">
-        {rival?.icon} <strong>{rival?.name ?? 'Someone'}</strong> has cut a challenge into the stele. The stake is{' '}
-        <strong>{stakeName.name.toLowerCase()}</strong>: {stakeName.description}
+        {rival?.icon} <strong>{who}</strong> has cut a challenge into the stele. The stake is <strong>{stakeName.name.toLowerCase()}</strong>:{' '}
+        {/* The stake's own words say the loser does not forget, which is true of blood you demand, not of terms they named. */}
+        {lethal ? 'no quarter, and the loser is broken badly enough that their cultivation is set back.' : stakeName.description}
+        {pending.stake === 'stones' && <> {fmt(wagerAgainst(s, pending.rivalId))} spirit stones each.</>}
       </p>
-      {rival && surging(game.state, rival.id) && (
+      {lethal && (
+        <p className="text-sm">
+          They named the terms, so winning costs you no favour with them. Lose, and your cultivation is set back and you are injured for a while. Or
+          defend your rank in a friendly bout: the same ranked fight, and nobody is broken.
+        </p>
+      )}
+      {rival && surging(s, rival.id) && (
         <p className="muted text-sm">
           They have come out of seclusion a step past you, and will stay there for {SURGE_DAYS} days. Beat them and they fall back behind you;
           lose, or let it stand, and they hold your place.
         </p>
       )}
       <div className="row wrap">
+        {lethal ? (
+          <>
+            <ConfirmButton
+              className="primary"
+              question={`Defend your rank against ${who} in a friendly bout? It counts on the stele; nothing else is staked.`}
+              confirm="Fight a friendly bout"
+              onConfirm={() => answer('friendly')}
+            >
+              Defend your rank in a friendly bout
+            </ConfirmButton>
+            <ConfirmButton
+              className="danger"
+              question={`Accept ${who}'s terms, life and death? Win and they are broken; lose and you are.`}
+              confirm="Accept life and death"
+              onConfirm={() => answer('accept')}
+            >
+              Accept life and death
+            </ConfirmButton>
+          </>
+        ) : (
+          <ConfirmButton
+            className="primary"
+            question={`Answer ${who}? The stake is ${stakeName.name.toLowerCase()}.`}
+            confirm="Answer it"
+            onConfirm={() => answer('accept')}
+          >
+            Answer the challenge
+          </ConfirmButton>
+        )}
         <ConfirmButton
-          className="primary"
-          question={`Answer ${rival?.name}? The stake is ${stakeName.name.toLowerCase()}.`}
-          confirm="Answer it"
-          onConfirm={() => {
-            const r = game.answerSteleChallenge(true);
-            if (r && typeof r !== 'string') onDuel({ them: rival?.name ?? 'Your challenger', blows: r.blows, won: r.won, text: r.text });
-            else onMessage(r ?? '');
-          }}
-        >
-          Answer the challenge
-        </ConfirmButton>
-        <ConfirmButton
-          className="danger"
-          question="Let it stand unanswered? Your karma suffers and people will talk."
+          question={`Let it stand unanswered? ${who} takes your place by default (${refuseCost}), and people will talk.`}
           confirm="Let it stand"
-          onConfirm={() => {
-            const r = game.answerSteleChallenge(false);
-            onMessage(typeof r === 'string' ? r : '');
-          }}
+          onConfirm={() => answer('refuse')}
         >
-          Refuse
+          Refuse ({refuseCost})
         </ConfirmButton>
       </div>
       {/* A standing answer (roadmap stage 52): accept the ones with no life-and-death stake by
-          themselves. Refusing costs karma, so it is never answered for you. */}
+          themselves. Refusing costs karma, so it is never answered for you, and a life-and-death
+          challenge always waits for you. */}
       <label className="row text-sm" style={{ gap: 6 }}>
-        <input type="checkbox" checked={game.state.standing.stele === 'accept'} onChange={(e) => game.setStanding('stele', e.target.checked ? 'accept' : null)} />
+        <input type="checkbox" checked={s.standing.stele === 'accept'} onChange={(e) => game.setStanding('stele', e.target.checked ? 'accept' : null)} />
         Always accept challenges that do not stake a setback
       </label>
     </section>

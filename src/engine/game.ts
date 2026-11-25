@@ -8,7 +8,7 @@ import { planBatch, queueFeeders, queuePlan } from './systems/batchPlan';
 import { deleteRoutine, loadPlanned, planRoutine, rememberJob, removeRestock, saveRoutine, setRestock } from './systems/routines';
 import { forgeAffix, mergeWeapons } from './systems/gearForge';
 import { createArt, nameOwnDao } from './systems/createdArts';
-import { faceChallenge } from './systems/challenges';
+import { faceAllChallenges, faceChallenge } from './systems/challenges';
 import { layDownBody, specialiseBody } from './systems/physique';
 import { awayQueue, queueBefore, type AwayQueue } from './systems/awayQueue';
 import { editJob, finishJob, jobName, type JobEdit, moveEarlier, moveJob, unqueueMany, setIdleActivity, startIdle, queueWaiting, queueCraft, queueFight, queueRunning, queueTimed, resumeAfterRoad, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
@@ -139,7 +139,7 @@ import {
   tickLineage,
 } from './systems/lineage';
 import { purge, tickResistance } from './systems/resistance';
-import { answerChallenge, challenge, placeBet, tickStele, withdrawBet, type DuelOutcome } from './systems/stele';
+import { answerChallenge, challenge, placeBet, tickStele, withdrawBet, type ChallengeAnswer, type DuelOutcome } from './systems/stele';
 import { tickRivalChase, type DuelResult } from './systems/rivals';
 import { bindNatal, releaseNatal, temperNatal } from './systems/natal';
 import { setAutoBuffPause, tickAutoBuffs, toggleAutoBuff } from './systems/autoBuffs';
@@ -2472,8 +2472,8 @@ export class Game implements GameContext {
     return ok;
   }
 
-  answerSteleChallenge(accept: boolean): DuelOutcome | string | null {
-    const r = answerChallenge(this, accept);
+  answerSteleChallenge(answer: boolean | ChallengeAnswer): DuelOutcome | string | null {
+    const r = answerChallenge(this, answer);
     this.commit();
     return r;
   }
@@ -2695,6 +2695,14 @@ export class Game implements GameContext {
   /** Face a realm's elite in the Proving Grounds, once a day (systems/challenges.ts). */
   faceChallenge(realm: number): boolean | null {
     const r = faceChallenge(this, realm);
+    this.commit();
+    this.save();
+    return r;
+  }
+
+  /** Face every Proving Ground elite still open today (systems/challenges.ts). */
+  faceAllChallenges(): { faced: number; won: number } {
+    const r = faceAllChallenges(this);
     this.commit();
     this.save();
     return r;

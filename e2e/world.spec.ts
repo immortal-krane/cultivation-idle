@@ -62,7 +62,9 @@ async function openStorage(page: Page, save: string) {
   await page.locator('.bank-slot').first().click();
 }
 
-const STONES = /[\d,]+ spirit stones/;
+// Your stones, as the top bar holds them for a screen reader ("Spirit stones: 5,000,000"): the World
+// page no longer repeats them in its header (2026-11-25). The full number is the top bar's title on the stones.
+const stones = (page: Page) => page.locator('.topbar [title^="Spirit stones: "]').first().getAttribute('title');
 
 test.describe('the world', () => {
   test('one sidebar entry, and the page is its map with no tabs', async ({ page }) => {
@@ -218,6 +220,12 @@ test.describe('the world', () => {
     test.skip(info.project.name !== 'phone', 'the bar folds on a phone only');
     await openWorld(page, saveIn('azureFoothills'));
     const app = page.locator('.app');
+    // A page a little past the fold's 160px (ui/useCompactTopbar.ts), whatever the World page's own
+    // height is now: the case that bounced was a page only just long enough to fold the bar.
+    await app.evaluate((e) => {
+      const main = e.querySelector('main') as HTMLElement;
+      main.style.paddingBottom = `${parseFloat(getComputedStyle(main).paddingBottom) + Math.max(0, 260 - (e.scrollHeight - e.clientHeight))}px`;
+    });
     await app.evaluate((e) => e.scrollTo({ top: e.scrollHeight }));
     await page.waitForTimeout(600);
     await expect(page.locator('.topbar')).toHaveClass(/\bcompact\b/);
@@ -279,9 +287,9 @@ test.describe('the world', () => {
     await page.getByRole('searchbox').fill('Minor Healing Pill');
     const row = page.locator('.stall-row').filter({ hasText: 'Minor Healing Pill' }).first();
     await expect(row).toBeVisible();
-    const before = await page.getByText(STONES).first().innerText();
+    const before = await stones(page);
     await row.getByRole('button', { name: /^Buy 1 / }).click();
-    await expect(page.getByText(STONES).first()).not.toHaveText(before);
+    await expect.poll(() => stones(page)).not.toBe(before);
   });
 
   test('the market is where goods are sold', async ({ page }) => {
@@ -289,7 +297,7 @@ test.describe('the world', () => {
     await page.getByRole('tab', { name: 'Sell what you carry' }).click();
     const first = page.locator('.stall-row').first();
     await expect(first).toBeVisible();
-    const before = await page.getByText(STONES).first().innerText();
+    const before = await stones(page);
     // The item, followed by name: after a sale the list re-sorts by what each stack is worth.
     const opener = first.getByRole('button', { name: /: choose how many$/ });
     const name = (await opener.getAttribute('aria-label'))!.replace(/^Sell (.+): choose how many$/, '$1');
@@ -304,7 +312,7 @@ test.describe('the world', () => {
     const pick = Math.min(3, held);
     await count.fill(String(pick));
     await row.getByRole('button', { name: new RegExp(`^Sell ${pick} for`) }).click();
-    await expect(page.getByText(STONES).first()).not.toHaveText(before);
+    await expect.poll(() => stones(page)).not.toBe(before);
     // Exactly that many left the stack.
     if (pick < held && Number.isFinite(held)) await expect(row.locator('.sell-held')).toHaveText(`×${(held - pick).toLocaleString()} held`);
   });

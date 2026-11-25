@@ -126,7 +126,8 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
       <DefeatPanel />
       {s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') && <BattlePanel />}
 
-      {s.activityQueue.length > 0 && <ActivityQueue startOpen />}
+      {/* Folded on arrival, as on every other page (Agralian): its summary says what is queued. */}
+      {s.activityQueue.length > 0 && <ActivityQueue />}
 
       <PageTabs
         label="Combat"
@@ -749,6 +750,13 @@ function DungeonList() {
     MONSTERS[d.monsters[d.monsters.length - 1]].realm >= s.player.realm - 1 ||
     (s.action?.type === 'dungeon' && s.action.dungeonId === d.id) ||
     !!s.dungeonRecords[d.id]?.paused;
+  // A word finds a dungeon by its name, its boss or any beast on its road, below you as well as near
+  // (Agralian: a sect task asking for a low dungeon meant opening "Dungeons below you" every time).
+  const [query, setQuery] = useState('');
+  const words = query.trim().toLowerCase();
+  const matches = (d: (typeof DUNGEONS)[number]) =>
+    [d.name, d.realmBand, ...d.monsters.map((id) => MONSTERS[id].name)].some((t) => t.toLowerCase().includes(words));
+  const found = words ? shown.filter(matches) : null;
   const near = shown.filter(keep);
   const easier = shown.filter((d) => !keep(d));
   const card = (d: (typeof DUNGEONS)[number]) => {
@@ -825,8 +833,20 @@ function DungeonList() {
         </div>
       </details>
       <WearForThis what="dungeons" />
-      <div className="grid">{near.map(card)}</div>
-      {easier.length > 0 && (
+      <label className="row stack-1 text-sm mb-3 dungeon-find">
+        <span className="nowrap">Find a dungeon</span>
+        <input type="search" aria-label="Find a dungeon" placeholder="by name, boss or beast" value={query} onChange={(e) => setQuery(e.target.value)} />
+      </label>
+      {found ? (
+        found.length ? (
+          <div className="grid">{found.map(card)}</div>
+        ) : (
+          <p className="muted text-sm">No dungeon you can reach matches “{query.trim()}”.</p>
+        )
+      ) : (
+        <div className="grid">{near.map(card)}</div>
+      )}
+      {!found && easier.length > 0 && (
         <details className="section-fold mt-3">
           <summary className="faint text-sm">Dungeons below you ({easier.length})</summary>
           <div className="grid" style={{ marginTop: 8 }}>
@@ -834,7 +854,7 @@ function DungeonList() {
           </div>
         </details>
       )}
-      {hidden > 0 && (
+      {!found && hidden > 0 && (
         <div className="faint text-sm mt-3">
           {hidden === 1 ? 'One more dungeon lies' : `${hidden} more dungeons lie`} deeper in the world, for when you are strong enough to find them.
         </div>

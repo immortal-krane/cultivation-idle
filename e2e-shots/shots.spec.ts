@@ -20,6 +20,9 @@ function storeSave(): string {
   s.equipment = { weapon: 'star_iron_sword_flawless', robe: 'leviathan_scale_robe', treasure: 'sea_sovereign_pearl' };
   s.refinement = { weapon: 6, robe: 4, treasure: 3 };
   Object.assign(s.bank, { star_iron_sword_fine: 2, sky_severing_saber: 1, flame_silk_robe: 1, cloud_silk_robe: 1, hg_4_robe: 1 });
+  // Every Dao at the level Void Refinement asks for, so the Cultivation picture shows the breakthrough
+  // open (in gold) rather than a Dao still to reach.
+  for (const d of Object.values(s.daos as Record<string, { level: number }>)) d.level = Math.max(d.level, 7);
   // A title worn, so its rarity's colour is in the picture.
   s.player.title = 'skill50';
   // Every achievement it has earned already told: a list of them unlocking is not a chronicle anyone wants to read.
@@ -267,12 +270,17 @@ test.describe('store screenshots', () => {
     await closeDialogs(page);
     await page
       .getByRole('navigation', { name: 'Sections' })
-      .locator('button', { has: page.locator('span', { hasText: /^Cultivation$/ }) })
+      .locator('button', { has: page.locator('span', { hasText: /^Qi Cultivation$/ }) })
       .first()
       .click();
     await page.waitForTimeout(800);
     const gotIt = page.getByRole('button', { name: 'Got it' });
     if (await gotIt.isVisible().catch(() => false)) await gotIt.click();
+    // This shot runs minutes after the save was written: the absence line it leaves, and any pop-up
+    // that arrives meanwhile, put away so the cover is only the page.
+    const away = page.getByRole('button', { name: 'Put this away' });
+    if (await away.isVisible().catch(() => false)) await away.click();
+    await expect(page.locator('.fx-toast').filter({ visible: true })).toHaveCount(0, { timeout: 15_000 }).catch(() => {});
     await page.waitForTimeout(400);
 
     for (let i = 0; i < 36; i++) {
