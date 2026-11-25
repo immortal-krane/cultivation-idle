@@ -1,6 +1,76 @@
 [
   {
     "date": "2026-11-25",
+    "title": "A storm worth watching",
+    "intro": "A round of your reports: the three roads back in the sidebar, selling that holds still, number boxes that let you type, clearer beast binding, a bigger Keep up, and a tribulation that keeps its verdict for the end.",
+    "sections": [
+      {
+        "heading": "Qi, Body and Soul",
+        "items": [
+          "Qi Cultivation, Body · Physique and Soul Cultivation each have their own sidebar entry again.",
+          "The Qi / Body / Soul switcher stays at the top of all three pages.",
+          "Qi always opens Qi, and only the page you're on is lit."
+        ]
+      },
+      {
+        "heading": "The tribulation",
+        "items": [
+          "The storm plays out in order: clouds gather, each bolt and whatever met it, the heart demon, a quiet beat, then the verdict.",
+          "Nothing gives the result away first: no gong, banner or new realm name until the verdict.",
+          "Your seated cultivator sits at the centre of the storm. A ward breaking a bolt looks different from a bolt hitting you, and the last bolt builds up longer.",
+          "Companions, pills and talismans only appear when they actually helped.",
+          "Skip goes straight to the verdict. Reloading mid-storm replays the same storm.",
+          "The new realm's story follows the storm instead of interrupting it."
+        ]
+      },
+      {
+        "heading": "Keep up",
+        "items": [
+          "Holds eight pills and talismans instead of four, and shows how many slots you're using.",
+          "Can be opened right from meditation on the Cultivation page.",
+          "A pill can pause at a resistance you choose and wait until it works at full potency again.",
+          "Each kept item says why it's waiting: buff active, recovering potency, toxicity too high, or out of stock."
+        ]
+      },
+      {
+        "heading": "Selling and the Storage Ring",
+        "items": [
+          "Market rows no longer reshuffle under your pointer as a stack shrinks.",
+          "An emptied row says \"None left\", so a quick extra click can't sell something else.",
+          "Each sale says what it fetched.",
+          "Selling junk asks first and lists exactly what will go.",
+          "Searching a grade in the ring opens that grade, and Use and junk marking act on it."
+        ]
+      },
+      {
+        "heading": "Typing",
+        "items": [
+          "Opening the search puts your first key straight into the box.",
+          "Combat and queue number boxes can be cleared and retyped. They save when you press Enter or leave the box."
+        ]
+      },
+      {
+        "heading": "Beasts and big choices",
+        "items": [
+          "Every beast has a number. Binding shows the spare and the beast it goes into, with \"Bound 2 → 3 of 5\", and binds into exactly that one.",
+          "Switching your Supreme Dao now asks first, says what ends, and gives back half the Dao Seals spent.",
+          "Restoring an older save keeps a copy of the current one first, and no confirm button acts twice."
+        ]
+      },
+      {
+        "heading": "Clearer pages",
+        "items": [
+          "The breakthrough road says what's still needed instead of \"open\" while a Dao is short.",
+          "Profession pages show recipes first, so a phone opens on something to press.",
+          "The night painting shows on wide screens, behind your seated figure on the Cultivation page.",
+          "The \"Back after…\" notice is a slim line, phone buttons are a finger tall, and the Character page's details read across."
+        ]
+      }
+    ],
+    "next": "the first ten minutes, with the wanderer, Heaven's Gift and a favourite fate."
+  },
+  {
+    "date": "2026-11-25",
     "title": "Everything in reach",
     "intro": "Your most-asked request, stones and vitality always on screen, plus a tidier Cultivation page, a better Storage Ring and a round of your bug reports.",
     "sections": [
@@ -1050,45 +1120,6 @@
           "Dao: the top of the page leads with what your next realm needs.",
           "Martial Stage: the duel rules fold under \"How a duel works\".",
           "The Codex has proper tabs."
-        ]
-      }
-    ],
-    "next": "online, together."
-  },
-  {
-    "date": "2026-11-16",
-    "title": "Combat that shows what happened",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Every blow, when it lands",
-        "items": [
-          "Before each plain attack, the foe draws back and brightens, then lunges as the blow lands. You draw back before your own strike too.",
-          "Every hit leaves its own mark, up to four at once, set a little apart. Blows that land together no longer replace one another.",
-          "The killing blow stays on screen: its mark and number remain, and the foe dissolves a moment later."
-        ]
-      },
-      {
-        "heading": "A look for every path",
-        "items": [
-          "Each of the fifteen paths leaves its own mark on the foe: the sword a bright crescent, the saber a heavy cleave, the spear a straight thrust, the staff a sweeping ring, the whip a curling lash, the fan three gusts, the fist a shockwave.",
-          "The bow looses an arrow, the puppeteer drops threads, the painter splashes ink, and the calligrapher stamps a word on the foe: break, bind, seal or sever.",
-          "Soul, spells, venom and arrays each have their own too, and you move your own way to strike with each."
-        ]
-      },
-      {
-        "heading": "Duels you can watch",
-        "items": [
-          "Martial Stage duels now play out blow by blow: both sides' vitality falling, the last few blows in words, and the result at the end.",
-          "Choose Watch, Fast or Instant. Fast is the default, and your choice is remembered. Skip to the end at any time.",
-          "What you watch is the real duel, and watching it changes nothing about who wins.",
-          "The Stele and the Upper Slab now say how a duel works: plain blows only, no arts, qi or healing, and the first below half their vitality concedes."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "Reduced motion and effects off still quiet all of it."
         ]
       }
     ],
