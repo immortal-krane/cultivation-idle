@@ -1,6 +1,33 @@
 [
   {
     "date": "2026-11-25",
+    "title": "Friends and fights",
+    "intro": "Two fixes from your reports: rivals who like you stop demanding blood, and the Combat page gets quicker to use.",
+    "sections": [
+      {
+        "heading": "Martial Stage",
+        "items": [
+          "Only rivals with a Grudge or worse cut a life-and-death challenge. Friends still come for your rank, with a wager or a friendly bout, just as often.",
+          "Winning a life-and-death challenge the rival named no longer costs you favour with them. Demanding blood yourself still does.",
+          "Facing a life-and-death challenge, you can defend your rank in a friendly bout instead: the same ranked fight, and nobody is broken.",
+          "Refusing says on its button what it costs: your rank, favour and karma.",
+          "A life-and-death challenge already waiting from a rival who is now your friend becomes a wager."
+        ]
+      },
+      {
+        "heading": "Combat page",
+        "items": [
+          "The queue starts folded, as on every other page.",
+          "The Dungeons tab has a search box. It finds a dungeon by its name, its boss or any beast on its road, including the ones below you.",
+          "The Proving Grounds is a fold that says how many are ready today.",
+          "Face all fights every elite still open today in one press."
+        ]
+      }
+    ],
+    "next": "the first ten minutes, with the wanderer, Heaven's Gift and a favourite fate."
+  },
+  {
+    "date": "2026-11-25",
     "title": "A storm worth watching",
     "intro": "A round of your reports: the three roads back in the sidebar, selling that holds still, number boxes that let you type, clearer beast binding, a bigger Keep up, and a tribulation that keeps its verdict for the end.",
     "sections": [
@@ -1082,47 +1109,5 @@
       }
     ],
     "next": "the story in the world."
-  },
-  {
-    "date": "2026-11-16",
-    "title": "Every page is calmer",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "One clear button",
-        "items": [
-          "Every panel now has one gold button: the thing you came to do. Fight on a beast, Challenge on a rival, Attempt at a Dao's bottleneck.",
-          "A button that is waiting on something stays plain until you can press it. Gold now means \"ready\": a mission to claim, a promotion you have earned, a trial you can face.",
-          "Choices with no right answer, like a story's last chapter or a moment behind the seclusion door, are no longer gold."
-        ]
-      },
-      {
-        "heading": "Less to read at once",
-        "items": [
-          "Long explanations fold behind a line you can open, or show from Standard detail up. Nothing was removed.",
-          "Colour is kept for what matters: ready, met or dangerous. Ordinary numbers and labels are plain."
-        ]
-      },
-      {
-        "heading": "Combat",
-        "items": [
-          "A beast's card leads with its realm, its power against yours, its habit and Fight. Its stats sit under \"About it\".",
-          "Hunting grounds and dungeons well below you fold away, so the ones worth your time come first.",
-          "Your path's level bar says how far it is to the next level, and the queue's settings fold into one line.",
-          "Preparation starts with your auto-heal, talisman belt and gear sets."
-        ]
-      },
-      {
-        "heading": "Other pages",
-        "items": [
-          "Storage Ring: each slot shows what you wear. Runes and the natal treasure are one click away.",
-          "Character: choosing a gender is a simple toggle.",
-          "Dao: the top of the page leads with what your next realm needs.",
-          "Martial Stage: the duel rules fold under \"How a duel works\".",
-          "The Codex has proper tabs."
-        ]
-      }
-    ],
-    "next": "online, together."
   }
 ]
