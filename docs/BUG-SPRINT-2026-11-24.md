@@ -110,14 +110,17 @@ Not fixed: a merchant's stall still reshuffles if you break through mid-visit. F
 - The "Back to your plan" bar counted one grade only.
 - During this sprint, the queue importing the planner created an import cycle that left `UNLOCKS` unset at load. It failed 8 suites and every browser test. Fixed by moving the projection into `queueProjection.ts`.
 
-## Still open
+## Closed after the sprint
 
-- **37:** the Unity free cast is shown as a flat fifth off the whole belt, an average. It cannot say which art gets the free cast.
-- **35:** a set that puts a Dao in a slot your realm does not hold yet still cannot be worn (as before).
+- **Merchant stall:** a visit keeps the realm it was laid out at, so breaking through mid-visit no longer reshuffles it (`merchants.ts`, with the player suggestions).
+- **9:** the dungeon pause has its test (`dungeonHealReserve.test.ts`).
+- **26:** each Remind me button says when it is past the soonest that are sent (`RemindMe.tsx`).
+- **30:** the profession page and quick search share one recipe rule (`recipeFound.ts`: `recipeKnown`, `recipeOpen`).
+- **34:** hand-craft hold buttons hold on Enter or Space and let go on keyup or blur; formation points lay on Enter or Space (`handInput.test.ts`). The story fire's hold button also lets go on blur and on a cancelled touch.
+- **35:** a set with a Dao in a slot your realm does not hold yet is worn as far as it goes, shows as worn, and names the Dao it skipped (`presets.test.ts`).
 
-- **9:** the dungeon pause at the healing reserve has no automated test.
-- **26:** the note about openings that do not fit is on Settings only, not on each Remind me button. Migration 024 must have been run for opening reminders to be delivered.
-- **30:** `SkillPage.tsx` still has its own copy of the recipe rule.
-- **34:** "Hold to stoke" or "Hold to ink" has no Enter activation, and formation points act on pointer only (the 1-8 keys work).
+## Left as is
+
+- **37:** the Unity free cast is shown as a fifth off the whole belt, an average. The free cast moves around the belt, so no single art can be named.
 - Not tested in a real browser: a Space click after a keydown `preventDefault`. The code handles both cases.
 - The adjacent hunt was limited to the systems touched. Old-save migration, the Three Thousand, Sanctuary and 3D enter/leave were not swept separately; the full browser suite passed.

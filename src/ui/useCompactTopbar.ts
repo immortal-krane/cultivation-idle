@@ -16,6 +16,10 @@ export function useCompactTopbar(): void {
     const set = (bar: HTMLElement, on: boolean) => {
       if (on === compact) return;
       const before = bar.offsetHeight;
+      // Hold the whole height as margin before folding: measuring the folded bar lays the page out,
+      // and a page shorter by the fold would clamp a scroll near the bottom, which reads as scrolling
+      // up and unfolds the bar again (the page bounced at the foot of a short page).
+      if (on) bar.style.marginBottom = `${before}px`;
       bar.classList.toggle('compact', on);
       compact = on;
       bar.style.marginBottom = on ? `${before - bar.offsetHeight}px` : '';

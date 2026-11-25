@@ -3,7 +3,9 @@ import { TITLES } from '../data/titles';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { favouritesFirst, GEAR_SETS_MAX, GOALS_MAX, gearSetWorn, goalHave, isFavourite, toggleFavourite } from './systems/presets';
+import { favouritesFirst, GEAR_SETS_MAX, GOALS_MAX, gearSetWorn, goalHave, isFavourite, setMissing, toggleFavourite } from './systems/presets';
+import { abilitySlotCount } from './systems/daoAbilities';
+import type { DaoId } from '../data/daos';
 
 // Gear and art sets, and goals (the roadmap's getting around the game; Max4 asked for presets).
 
@@ -224,6 +226,20 @@ describe('Dao abilities in a set restore the whole component', () => {
     g.wearGearSet(0);
     expect(g.state.legacy.daoBuild.combat.slice(0, 2)).toEqual(['fire', null]);
     expect(g.state.legacy.daoBuild.utility.filter(Boolean)).toEqual([]);
+    expect(gearSetWorn(g.state, 0)).toBe(true);
+  });
+
+  it('a Dao in a slot your realm does not hold yet is skipped, named, and the set still shows as worn', () => {
+    const g = daoGame();
+    const held = abilitySlotCount(g.state);
+    g.saveGearSet(0, 'Ahead', only);
+    const combat: (DaoId | null)[] = Array(held + 1).fill(null);
+    combat[0] = 'fire';
+    combat[held] = 'water';
+    g.state.gearSets[0].daos = { combat, utility: [] };
+    expect(setMissing(g.state, g.state.gearSets[0])).toContain('Dao of Water (no slot for it yet)');
+    g.wearGearSet(0);
+    expect(g.state.legacy.daoBuild.combat[0]).toBe('fire');
     expect(gearSetWorn(g.state, 0)).toBe(true);
   });
 

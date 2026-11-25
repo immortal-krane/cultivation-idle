@@ -4,7 +4,9 @@ import { PATHS, TECHNIQUES } from '../../data/combat';
 import type { EquipSlot } from '../../data/types';
 import type { GearSet, GearSetParts } from '../state';
 import type { GameState } from '../state';
+import { DAOS } from '../../data/daos';
 import { findBeast } from './beasts';
+import { abilitySlotCount } from './daoAbilities';
 import { itemCount } from './inventory';
 import { findTreasure } from './treasures';
 
@@ -95,6 +97,14 @@ export function setMissing(state: GameState, set: GearSet): string[] {
   // A beast released or a treasure devoured since is gone; the set names it as best it can.
   if (parts.beasts) for (const uid of set.beasts ?? []) if (uid !== null && !findBeast(state, uid)) missing.push('a beast you released');
   if (parts.treasures) for (const uid of set.treasures ?? []) if (uid !== null && !findTreasure(state, uid)?.subdued) missing.push('a treasure you no longer hold');
+  // A Dao saved in a slot your realm does not hold (a set copied from a later life, or a realm lost):
+  // the rest of the set is worn and this one is named, not silently dropped.
+  if (parts.daos && set.daos) {
+    const held = abilitySlotCount(state);
+    for (const slot of ['combat', 'utility'] as const) {
+      for (const id of set.daos[slot].slice(held)) if (id) missing.push(`${DAOS[id]?.name ?? id} (no slot for it yet)`);
+    }
+  }
   return missing;
 }
 
@@ -128,7 +138,12 @@ export function setWorn(state: GameState, set: GearSet): boolean {
   if (on.treasures && !same(set.treasures, state.treasures.attuned)) return false;
   if (on.title && (set.title ?? null) !== (p.title ?? null)) return false;
   if (on.friends && !same([...set.friends].sort(), [...(state.companions.bonusPick ?? [])].sort())) return false;
-  if (on.daos && set.daos && !(sameSlots(set.daos.combat, state.legacy.daoBuild.combat) && sameSlots(set.daos.utility, state.legacy.daoBuild.utility))) return false;
+  // Only the slots your realm holds count: a Dao saved past them cannot be worn, and setMissing names it.
+  if (on.daos && set.daos) {
+    const held = abilitySlotCount(state);
+    const build = state.legacy.daoBuild;
+    if (!(sameSlots(set.daos.combat.slice(0, held), build.combat.slice(0, held)) && sameSlots(set.daos.utility.slice(0, held), build.utility.slice(0, held)))) return false;
+  }
   if (on.formation && !same(set.formation, state.formations.slots)) return false;
   return Object.values(on).some(Boolean);
 }

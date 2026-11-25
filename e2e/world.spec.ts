@@ -207,6 +207,19 @@ test.describe('the world', () => {
     }
   });
 
+  test('on a phone, the foot of a short page stays put as the top bar folds', async ({ page }, info) => {
+    // Folding the bar measured it before holding its space, so the page was briefly shorter: a scroll
+    // at the foot was clamped up by the fold, which read as scrolling up and unfolded the bar again.
+    test.skip(info.project.name !== 'phone', 'the bar folds on a phone only');
+    await openWorld(page, saveIn('azureFoothills'));
+    const app = page.locator('.app');
+    await app.evaluate((e) => e.scrollTo({ top: e.scrollHeight }));
+    await page.waitForTimeout(600);
+    await expect(page.locator('.topbar')).toHaveClass(/\bcompact\b/);
+    const gap = await app.evaluate((e) => e.scrollHeight - e.clientHeight - e.scrollTop);
+    expect(gap, 'the page jumped back up from its foot').toBeLessThan(40);
+  });
+
   test('a town scrolls, and stays where the player scrolled it', async ({ page }) => {
     // A town holds a whole market, far taller than the screen. The dialog used to re-run its
     // opening setup on every render — several a second — and each run focused the Close button at

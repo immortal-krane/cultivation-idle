@@ -101,6 +101,8 @@ function StoryFire({ onDone }: { onDone: (score: number) => void }) {
         onPointerDown={hold(true)}
         onPointerUp={hold(false)}
         onPointerLeave={hold(false)}
+        onPointerCancel={hold(false)}
+        onBlur={hold(false)}
         onKeyDown={(e) => {
           if (e.key === ' ' || e.key === 'Enter') {
             e.preventDefault();

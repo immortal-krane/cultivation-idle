@@ -5,7 +5,7 @@ import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
 import { REALMS, realmTitle } from '../../data/realms';
 import { actionsForSkill, SKILL_ACTIONS, SKILLS, CAPPED_XP_RATE, nextSkillTitle, professionCap, skillTitle } from '../../data/skills';
-import { knowsRecipe } from '../../engine/systems/roads';
+import { recipeKnown, recipeOpen } from '../recipeFound';
 import type { GameState } from '../../engine/state';
 import type { SkillActionDef, SkillId } from '../../data/types';
 import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATime, nextLevelEta, skillCap, skillLevel } from '../../engine/systems/skills';
@@ -127,7 +127,7 @@ function savedKind(skill: SkillId, kinds: string[]): string | null {
  */
 /** This profession's recipes, with a lost one only once a torn page has taught it (roadmap stage 46). */
 function recipesFor(s: GameState, skill: SkillId) {
-  return actionsForSkill(skill).filter((a) => !a.lost || knowsRecipe(s, a.id));
+  return actionsForSkill(skill).filter((a) => recipeKnown(s, a));
 }
 
 function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
@@ -146,7 +146,7 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
   const makesWanted = (a: SkillActionDef) => a.outputs.some((o) => wanted.has(ITEMS[o.itemId]?.baseId ?? o.itemId));
   const isOneShort = (a: SkillActionDef) => {
     const short = a.inputs.filter((i) => haveForCost(s, i.itemId) < i.qty).length;
-    return short === 1 && skillLevel(s, skill) >= a.level && (a.realmReq === undefined || s.player.realm >= a.realmReq);
+    return short === 1 && recipeOpen(s, a);
   };
   const setKind = (k: string | null) => {
     setKindState(k);
@@ -290,7 +290,7 @@ function WorkQueue({ skill }: { skill: SkillId }) {
   const open = favouritesFirst(
     s,
     recipesFor(s, skill)
-      .filter((a) => skillLevel(s, skill) >= a.level && (a.realmReq === undefined || s.player.realm >= a.realmReq))
+      .filter((a) => recipeOpen(s, a))
       .sort((a, b) => b.level - a.level),
     (a) => `recipe:${a.id}`,
   );
