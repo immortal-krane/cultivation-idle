@@ -1,6 +1,82 @@
 [
   {
     "date": "2026-11-25",
+    "title": "Everything in reach",
+    "intro": "Your most-asked request, stones and vitality always on screen, plus a tidier Cultivation page, a better Storage Ring and a round of your bug reports.",
+    "sections": [
+      {
+        "heading": "Top bar",
+        "items": [
+          "Vitality, qi, spirit stones and power are always in the top bar on desktop, wherever you scroll.",
+          "On phones the goal line folds to one row, and tapping your name opens your Character page."
+        ]
+      },
+      {
+        "heading": "Qi, Body and Soul",
+        "items": [
+          "Qi, Body and Soul are now tabs at the top of one Cultivation place, not three sidebar entries.",
+          "Cultivation opens the road you used last, and a dot shows which road is busy."
+        ]
+      },
+      {
+        "heading": "Cultivation page",
+        "items": [
+          "The middle box shows your Cultivation Base: phase, purity, turbulence and stability.",
+          "\"Prepare the breakthrough\" sits right beside a full Stability bar.",
+          "New cultivators start with one clear step, Enter meditation, and no card to dismiss first."
+        ]
+      },
+      {
+        "heading": "Overview on phones",
+        "items": [
+          "It opens on what is running now, and an incoming raid is one row with its countdown and a button to meet it.",
+          "The daily fortune and first-visit help moved into \"Waiting for you\"."
+        ]
+      },
+      {
+        "heading": "Professions",
+        "items": [
+          "A running, paused or blocked job comes first, with why it stopped and how to fix it.",
+          "Furnace, flame and other settings fold into one Setup line with a Change button.",
+          "The level bar and its numbers now count within your current level.",
+          "Gathering pages no longer talk about recipes and ingredients."
+        ]
+      },
+      {
+        "heading": "Storage Ring",
+        "items": [
+          "Search, sort and a new List view sit at the top, and the ring remembers your choice.",
+          "Pills, Talismans, Food, Scrolls and Equipment come first, with the rest under \"More kinds\".",
+          "Worn gear folds into one line, and picking a piece compares it with what you wear.",
+          "Graded items read like \"Clear Mind Pill (Heaven Grade)\" and sort the same way in every list."
+        ]
+      },
+      {
+        "heading": "Clearer numbers",
+        "items": [
+          "Odds and percentages across the game now match what actually happens."
+        ]
+      },
+      {
+        "heading": "Fixes from your reports",
+        "items": [
+          "A clouded Sea of Consciousness can be cleared again while your soul is full.",
+          "A save from another device loads properly instead of saying the cloud is unreachable.",
+          "Farming now grows Dao of Life insight as well as Wood.",
+          "Switching off \"Fine crafts\" also silences the Beyond Peak gong.",
+          "A partner at their limit is no longer offered breakthroughs they can't take.",
+          "The Five Elements Primordial Sutra no longer looks like it has two penalties.",
+          "A treasure born at its potency limit says so, instead of \"+0% potency\".",
+          "Town plaques say \"what grows here\" means the wilds around the town, not the market.",
+          "Tempering and soul work no longer start by themselves while you travel. They start when you arrive.",
+          "The travelling alchemist no longer asks absurd prices at high realms."
+        ]
+      }
+    ],
+    "next": "more body cultivation, and more for rebirth and legacy."
+  },
+  {
+    "date": "2026-11-25",
     "title": "A new look and a bug week",
     "intro": "You asked for a week of only bugs, and for the game to show how its numbers are worked out. This release does both, and gives the main pages a calmer, clearer look.",
     "sections": [
@@ -1017,61 +1093,5 @@
       }
     ],
     "next": "online, together."
-  },
-  {
-    "date": "2026-11-15",
-    "title": "The Three Thousand",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "A galaxy of every Dao",
-        "items": [
-          "The Three Thousand opens beside the Dao page: all three thousand Daos as worlds in one turning galaxy, with a heart, two arms, dust and companion galaxies.",
-          "Your own Daos light their worlds at Dao Seed, in any life. The small Daos light theirs as your universe forms. Lit stays lit.",
-          "Turn and zoom it, fly to a region or a world, or search and sort the list of every Dao."
-        ]
-      },
-      {
-        "heading": "The Dao of the Whip and the Dao of the Fan",
-        "items": [
-          "Two new Daos of the game's own, fed by kills on the whip and fan paths.",
-          "The Whip: a crit brings your next strike sooner, and at Unity your plain strikes cannot miss.",
-          "The Fan: every blow that misses you gives back qi, and at Unity it sends the air back at the foe.",
-          "The total stays three thousand: two of the Forbidden small Daos made way, and no world on the map moved."
-        ]
-      },
-      {
-        "heading": "Worlds up close",
-        "items": [
-          "Open a lit world and it is a planet the game draws for you, one of twenty kinds: volcanic, ocean, blade mountains, broken rings, drifting islands, void fragments and more.",
-          "Grow it from Seed to Forming, Habitable, Flourishing and Sanctuary. Each step asks an offering of its region's goods and some tending, an activity like contemplation.",
-          "Each step gives insight into its Dao. From Habitable you get a keepsake, and at Sanctuary a Dao Fruit. Grown worlds stay grown in every life."
-        ]
-      },
-      {
-        "heading": "Ten worlds with a rule of their own",
-        "items": [
-          "Fire: send the vents down a valley before they burst.",
-          "Sword: restore nine monuments with swords of your own.",
-          "Time: follow the fastest current across four lands.",
-          "Water: store the high tides and let them out later.",
-          "Lightning: catch the bolts.",
-          "Life: plant the gardens.",
-          "Death: lay the restless to rest, or bind them for the next step.",
-          "Stars: read the omens.",
-          "Dreams: the world dreams on while no one tends it, then wake it.",
-          "The Void: pull the drifting fragments back."
-        ]
-      },
-      {
-        "heading": "Sanctuaries, stewards and ships",
-        "items": [
-          "Make a sanctuary active and it gives its Dao's bonus as if three levels more: three at once, five at Earth Immortal, seven at Dao Ancestor, changed freely.",
-          "Send a disciple to tend a world for you while you do anything else.",
-          "Send ships from your grown worlds to other lit worlds for goods, insight and the odd rare find, and watch them cross the galaxy."
-        ]
-      }
-    ],
-    "next": "combat that shows what happened."
   }
 ]
