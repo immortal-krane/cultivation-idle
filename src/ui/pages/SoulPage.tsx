@@ -61,6 +61,8 @@ import { ALL_DAO_ORDER, DAOS } from '../../data/daos';
 import { opportunityBonusPct, SENSE_TIERS, senseTier, soulDefenceFromSense } from '../../data/sense';
 import { awareness, senseBreakdown, senseMargin, senseTreasureSlots, spiritualSense } from '../../engine/systems/sense';
 import { PageGlyph } from '../art/Art';
+import { SEA_PAINTINGS, seaArt } from '../art/gameArt';
+import './world.css';
 import { Bar, ModifierList, PageHeader } from '../components';
 import { duration, fmt, fmtBar, fmtInt } from '../format';
 import { useGame } from '../useGame';
@@ -97,6 +99,7 @@ export function SoulPage() {
             </section>
             <SoulPanel />
           </div>
+          <SeaPanel />
           <AnchorPanel />
           <TrialPanel />
           <MemoryPanel />
@@ -242,6 +245,34 @@ function NurtureButton() {
 }
 
 /** Sea Opening: the memory placed in the Sea, once. A soul awake before the Soul Road places it here too. */
+/**
+ * The Sea of Consciousness as the soul has made it (art/soul-road): one painting from Awakened
+ * Soul, another at Soul Lamp, the last at Yang Spirit. Read from the soul's rank, so a save made
+ * before the paintings shipped shows the one its soul has reached.
+ */
+function SeaPanel() {
+  const rank = useGame().state.soul.rank;
+  const art = seaArt(rank);
+  const at = SEA_PAINTINGS.find((p) => rank >= p.fromRank);
+  if (!art || !at) return null;
+  const shown = SOUL_RANK_BY[at.fromRank];
+  return (
+    <section className="panel soul-sea" aria-labelledby="soul-sea">
+      <img src={art} alt="" aria-hidden="true" width={1536} height={1024} decoding="async" />
+      <div className="soul-sea-words col stack-2">
+        <span className="text-xs gold">The Sea of Consciousness</span>
+        <h3 id="soul-sea">
+          {shown.name}{' '}
+          <span className="han" aria-hidden="true">
+            {shown.han}
+          </span>
+        </h3>
+        <p className="muted">{shown.trait}</p>
+      </div>
+    </section>
+  );
+}
+
 function AnchorPanel() {
   const game = useGame();
   if (!needsAnchor(game.state)) return null;

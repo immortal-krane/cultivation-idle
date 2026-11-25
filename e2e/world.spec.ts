@@ -87,7 +87,7 @@ test.describe('the world', () => {
     // Without the zoom's slide, so the marks are measured where they come to rest.
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openWorld(page, saveIn('azureFoothills'));
-    for (const width of [375, 640, 900, 1280, 1600, 1920]) {
+    for (const width of [375, 640, 900, 1280, 1600, 1920, 2560]) {
       await page.setViewportSize({ width, height: 900 });
       // A phone's map opens close in, on the player's town.
       const whole = page.getByRole('button', { name: 'See the whole map' });
@@ -159,7 +159,8 @@ test.describe('the world', () => {
     await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
     const doors = page.getByRole('tablist', { name: 'Places in Cloudrest Town' }).getByRole('tab');
     await expect(doors).toHaveCount(4);
-    const view = (await page.locator('.town-view').boundingBox())!;
+    // The painting itself: in a narrow card it pans sideways inside its frame (.town-view).
+    const view = (await page.locator('.town-canvas').boundingBox())!;
     const shape = await doors.evaluateAll((tabs) =>
       tabs.map((t) => {
         const r = t.getBoundingClientRect();
@@ -176,7 +177,11 @@ test.describe('the world', () => {
 
     for (let i = 0; i < 4; i++) {
       const door = doors.nth(i);
+      // Panned to, as a player would, then wholly inside the frame they look through.
+      await door.scrollIntoViewIfNeeded();
       const before = (await door.boundingBox())!;
+      const frame = (await page.locator('.town-view').boundingBox())!;
+      expect(before.x >= frame.x - 1 && before.x + before.width <= frame.x + frame.width + 1, `${await door.innerText()} cannot be brought whole into view`).toBe(true);
       await page.mouse.move(before.x + before.width / 2, before.y + before.height / 2);
       await page.mouse.down();
       const held = (await door.boundingBox())!;
@@ -238,6 +243,35 @@ test.describe('the world', () => {
     // Long enough for many game ticks to render.
     await page.waitForTimeout(1500);
     expect(await top(), 'the sheet jumped back to the top on its own').toBeGreaterThan(300);
+  });
+
+  test("a town's painting holds its place before it loads, and the town remembers where you looked", async ({ page }, info) => {
+    // It had no height until it loaded, so a market already scrolled jumped ~270px when it arrived.
+    await page.route('**/towns/**', async (route) => {
+      await new Promise((r) => setTimeout(r, 1500));
+      await route.continue();
+    });
+    await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
+    const canvas = page.locator('.town-canvas');
+    const early = (await canvas.boundingBox())!;
+    expect(early.height / early.width, 'the painting has no shape until it loads').toBeCloseTo(1024 / 1536, 2);
+    await expect.poll(() => page.locator('.town-view img').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0), { timeout: 15_000 }).toBe(true);
+    // A scrollbar arriving with the market may narrow the card by a pixel; the old jump was ~270px.
+    expect(Math.abs((await canvas.boundingBox())!.height - early.height), 'the painting changed size as it loaded').toBeLessThan(4);
+
+    // On a phone the town pans; where the player left it is where it opens again.
+    test.skip(info.project.name !== 'phone', 'a wide card shows the whole town without panning');
+    const frame = page.locator('.town-view');
+    const room = await frame.evaluate((e) => e.scrollWidth - e.clientWidth);
+    expect(room, 'the town does not pan on a phone, so this proves nothing').toBeGreaterThan(50);
+    await frame.evaluate((e) => (e.scrollLeft = e.scrollWidth));
+    await page.getByRole('tab', { name: /Teahouse/ }).click();
+    const kept = await frame.evaluate((e) => e.scrollLeft);
+    expect(kept, 'stepping into a venue panned the town').toBeGreaterThan(room - 5);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.getByRole('button', { name: /^Cloudrest Town/ }).click();
+    await expect.poll(() => page.locator('.town-view').evaluate((e) => e.scrollLeft)).toBeGreaterThan(room - 5);
   });
 
   test('buying takes stones and hands over goods, on screen', async ({ page }) => {

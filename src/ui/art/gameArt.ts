@@ -42,7 +42,13 @@ function byName(map: Record<string, string>, name: string): string | undefined {
 /** The scene of first meeting one of the cast (art/meetings/), behind the talk sheet. */
 export const meetingArt = (castId: string) => byName(meetings, castId);
 /** An opportunity's scene (art/moments/), a band across the top of its card. */
-export const momentArt = (opportunityId: string) => byName(moments, opportunityId);
+export const momentArt = (opportunityId: string) => byName(moments, MOMENT_STAND_INS[opportunityId] ?? opportunityId);
+/**
+ * An encounter without its own painting that another one fits (reviewed 2026-11-25): a partner's
+ * breakthrough is the same churning qi over a peak as a rival's. The rest of the companion
+ * encounters keep the scene of meeting that companion (OpportunitiesPage) until they are painted.
+ */
+const MOMENT_STAND_INS: Record<string, string> = { partnerBreakthrough: 'rivalBreakthrough' };
 /** Where a region's fights happen (art/battlegrounds/), a band across the top of the fight. */
 export const battlegroundArt = (regionId: string) => byName(battlegrounds, regionId);
 /** A moment of the story (art/story/<beatId>), filling the screen behind its words. */
@@ -221,6 +227,30 @@ export const uiArtIds = () => Object.keys(ui).map(fileName);
  */
 export const headerArt = (pageKey: string) => byName(headers, pageKey.replace(/^skill:/, 'skill-'));
 
+/**
+ * How high each header painting's subject sits, for its shallow band (PageHeader, .page-banner-art).
+ * The band shows about a fifth of a 3:2 painting's height on a wide screen, so a centred crop
+ * missed the duel on Combat, the ring on the Storage Ring and the axe in its stump (reviewed
+ * 2026-11-25, all 37). Not listed: 45%, where most of them stand.
+ */
+const HEADER_FOCUS: Record<string, string> = {
+  combat: '22%',
+  bank: '28%',
+  dao: '32%',
+  meridians: '38%',
+  achievements: '52%',
+  character: '55%',
+  settings: '60%',
+  gu: '55%',
+  legacy: '55%',
+  techniques: '58%',
+  treasures: '60%',
+  'skill-talismans': '55%',
+  'skill-farming': '55%',
+  'skill-woodcutting': '68%',
+};
+export const headerFocus = (pageKey: string) => `60% ${HEADER_FOCUS[pageKey.replace(/^skill:/, 'skill-')] ?? '45%'}`;
+
 /** Every header painting that has been added, by file name. */
 export const headerArtIds = () => Object.keys(headers).map(fileName);
 
@@ -246,3 +276,19 @@ export function applyUiArt(root: HTMLElement = document.documentElement) {
     root.classList.add(`has-ui-${name}`);
   }
 }
+
+const soulRoad = import.meta.glob('../../assets/art/soul-road/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+/**
+ * The Sea of Consciousness as the soul has made it (art/soul-road/sea-<stage>): the reflection
+ * startled awake (Awakened Soul), the lamp lit over the water (Soul Lamp), the reflection walking
+ * out in daylight (Yang Spirit). Each painting holds until the next; none before Awakened Soul.
+ */
+export const SEA_PAINTINGS: { fromRank: number; name: string }[] = [
+  { fromRank: 9, name: 'sea-yang' },
+  { fromRank: 6, name: 'sea-lamp' },
+  { fromRank: 4, name: 'sea-awakened' },
+];
+export const seaArt = (soulRank: number) => {
+  const at = SEA_PAINTINGS.find((p) => soulRank >= p.fromRank);
+  return at ? byName(soulRoad, at.name) : undefined;
+};

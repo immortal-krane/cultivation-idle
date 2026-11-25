@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 
 const FOCUSABLE = 'button:not(:disabled), summary, [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
@@ -113,6 +113,18 @@ export function useDialogFocus(dialog: RefObject<HTMLElement | null>, onEscape: 
   if (present && !was.current) opener.current = typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
   was.current = present;
 
+  // Escape is listened for from before paint: registered in a passive effect, a dialog opened by a
+  // key (M for the walk's map) could take an Escape pressed straight after it while nobody was
+  // listening, and stay open with the walk beneath it standing aside.
+  useLayoutEffect(() => {
+    if (!present) return;
+    const layer: Layer = { dialog, escape, live, trap };
+    push(layer);
+    return () => pull(layer);
+  }, [dialog, present, trap]);
+
+  // Focus in, and back out, after paint: when a dialog closes, what opened it is only back on the
+  // page once the commit has finished (the Walk button, under the walk).
   useEffect(() => {
     if (!present) return;
     const root = dialog.current;
@@ -120,14 +132,11 @@ export function useDialogFocus(dialog: RefObject<HTMLElement | null>, onEscape: 
       const wanted = root.querySelector<HTMLElement>('[data-autofocus]');
       (wanted && isReachable(wanted) ? wanted : reachableControls(root)[0])?.focus();
     }
-    const layer: Layer = { dialog, escape, live, trap };
-    push(layer);
     const back = opener.current;
     return () => {
-      pull(layer);
       // Back to whatever opened the dialog, without scrolling the page to it: the map should be
       // where the player left it.
       if (back && back.isConnected) back.focus?.({ preventScroll: true });
     };
-  }, [dialog, present, trap]);
+  }, [dialog, present]);
 }

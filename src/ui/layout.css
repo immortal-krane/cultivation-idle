@@ -1896,10 +1896,15 @@ details > summary { transition: color 0.15s; }
   margin: -18px -20px var(--space-2);
   aspect-ratio: 16 / 5;
   object-fit: cover;
+  /* Most are 3:2 paintings with their figures and horizon in the upper half, and the foot of the
+     band fades out: held above centre, not on it (2026-11-25). The 3:1 ones fit either way. */
+  object-position: 50% 38%;
   border-radius: var(--radius) var(--radius) 0 0;
   -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
 }
+/* A companion's meeting painting standing in for an encounter: their face is near the top. */
+.scene-band.face { object-position: 50% 12%; }
 .boss-banner {
   display: block;
   width: calc(100% + 2 * var(--card-pad, 12px));

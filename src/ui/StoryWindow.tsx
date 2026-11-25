@@ -1,5 +1,6 @@
 import { ChoiceKey } from './choiceKeys';
-import { Fragment, useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import { storyFocus } from './art/storyFraming';
 import { STORY_PLAYS, type Stance } from '../data/storyPlay';
 import type { StoryFightResult } from '../engine/systems/storyPlay';
 import { StoryFightShow, StoryPlayPanel } from './StoryPlay';
@@ -121,7 +122,14 @@ export function StoryScene({
   const origin = beat.origin && state.story.origin ? ` · ${ORIGIN_BY_ID[state.story.origin].name}` : '';
   return (
     <div className="story-stage" ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      {art && <img className="story-painting" src={art} alt="" aria-hidden="true" />}
+      {/* The painting in its own space above the words (story.css): filled where the crop is small,
+          shown whole over a soft wash of itself where it would cut a face or a hand away. */}
+      {art && (
+        <div className="story-frame" style={{ '--focus': storyFocus(beat.id) } as CSSProperties}>
+          <img className="story-painting-wash" src={art} alt="" aria-hidden="true" />
+          <img className="story-painting" src={art} alt="" aria-hidden="true" width={1536} height={1024} />
+        </div>
+      )}
       <div className="story-band" ref={band}>
         <div className="story">
           <div>

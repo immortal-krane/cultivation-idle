@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { rememberPlace } from '../recentPlaces';
 import { TOWN_VIEW_SPOTS } from '../../data/townView';
 import { LANDMARKS, SECRETS } from '../../data/explore';
@@ -8,7 +8,7 @@ import { ITEMS } from '../../data/items';
 import { daysText, mapLayerOf, neighboursOf, REGION_MAP_BY_ID, regionDanger, roadSupplies } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
-import { SETTLEMENT_BY_REGION, TIERS, type VenueKind } from '../../data/settlements';
+import { SETTLEMENT_BY_REGION, TIERS, type SettlementTier, type VenueKind } from '../../data/settlements';
 import { currentRegionId, isTravelling, journeyDays, planRoute, regionName, roadDaysTo, type Route, teleportBlocker, teleportCost, teleportMinutes, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { tradeBlocker } from '../../engine/systems/place';
@@ -48,6 +48,88 @@ const VENUE: Record<VenueKind, { icon: string; name: string }> = {
   teahouse: { icon: '🍵', name: 'Teahouse' },
 };
 const VENUE_LABEL = (v: VenueKind) => `${VENUE[v].icon} ${VENUE[v].name}`;
+
+/** How far along each town the player had looked, as a share of the room to pan, kept for the
+ *  session so stepping into a venue, out to the map and back finds the same street. */
+const townPan = new Map<string, number>();
+
+/**
+ * The town as a painting of its kind, each venue lettered on its building (data/townView.ts).
+ *
+ * The painting's box is the painting's own shape before it loads (1536×1024), so nothing below it
+ * jumps when it arrives: it used to have no height until then, which pushed a scrolled market
+ * ~270px down under the player. In a narrow card (a phone) it keeps a readable size and pans
+ * sideways instead of shrinking under four thumb-sized plaques that hid it.
+ */
+function TownView({ townId, name, tier, venues, venue, onVenue }: { townId: string; name: string; tier: SettlementTier; venues: VenueKind[]; venue: VenueKind; onVenue: (v: VenueKind) => void }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [pans, setPans] = useState(false);
+  useLayoutEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const room = () => el.scrollWidth - el.clientWidth;
+    const restore = () => {
+      const r = room();
+      setPans(r > 1);
+      if (r <= 1) return;
+      const kept = townPan.get(townId);
+      if (kept !== undefined) {
+        el.scrollLeft = kept * r;
+        return;
+      }
+      // First look: the open venue's building in the middle of the frame.
+      const at = TOWN_VIEW_SPOTS[tier][venue];
+      if (at) el.scrollLeft = Math.max(0, Math.min(r, at.x * el.scrollWidth - el.clientWidth / 2));
+    };
+    restore();
+    const onScroll = () => {
+      const r = room();
+      if (r > 1) townPan.set(townId, el.scrollLeft / r);
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    // A turned phone or a resized window keeps the same street in view.
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(restore);
+    watch?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      watch?.disconnect();
+    };
+    // The open venue only places the first look; changing it must not pan the town.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [townId, tier]);
+
+  return (
+    <div className="town-view-wrap">
+      <div className="town-view" ref={frame}>
+        <div className="town-canvas">
+          <img src={townArt(tier)} alt={`${name}, seen from above`} width={1536} height={1024} decoding="async" />
+          <div className="town-doors" role="tablist" aria-label={`Places in ${name}`}>
+            {venues.map((v) => {
+              const at = TOWN_VIEW_SPOTS[tier][v];
+              if (!at) return null;
+              return (
+                <button
+                  key={v}
+                  role="tab"
+                  aria-selected={venue === v}
+                  className={`town-door ${venue === v ? 'active' : ''}`}
+                  // On its building, but never hanging off the painting: half its own width is the
+                  // nearest it comes to either side (world.css, .town-door).
+                  ref={(b) => b?.style.setProperty('--half', `${b.offsetWidth / 2 + 2}px`)}
+                  style={{ '--x': `${at.x * 100}%`, top: `${at.y * 100}%` } as CSSProperties}
+                  onClick={() => onVenue(v)}
+                >
+                  <span aria-hidden="true">{VENUE[v].icon}</span> {VENUE[v].name}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+      {pans && <span className="faint text-sm town-pan-hint">Swipe along the town to reach every door.</span>}
+    </div>
+  );
+}
 
 function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk', at?: string) => void }) {
   const game = useGame();
@@ -148,30 +230,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               as wrapping buttons in the narrower card, the Teahouse fell onto a line of its own. */}
           {townArt(town.tier) ? (
             // The town as a painting of its kind, each venue lettered on its building (data/townView.ts).
-            <div className="town-view">
-              <img src={townArt(town.tier)} alt={`${town.name}, seen from above`} decoding="async" />
-              <div className="town-doors" role="tablist" aria-label={`Places in ${town.name}`}>
-              {town.venues.map((v) => {
-                const at = TOWN_VIEW_SPOTS[town.tier][v];
-                if (!at) return null;
-                return (
-                  <button
-                    key={v}
-                    role="tab"
-                    aria-selected={venue === v}
-                    className={`town-door ${venue === v ? 'active' : ''}`}
-                    // On its building, but never hanging off the painting: half its own width is the
-                    // nearest it comes to either side (world.css, .town-door).
-                    ref={(b) => b?.style.setProperty('--half', `${b.offsetWidth / 2 + 2}px`)}
-                    style={{ '--x': `${at.x * 100}%`, top: `${at.y * 100}%` } as CSSProperties}
-                    onClick={() => setVenue(v)}
-                  >
-                    <span aria-hidden="true">{VENUE[v].icon}</span> {VENUE[v].name}
-                  </button>
-                );
-              })}
-              </div>
-            </div>
+            <TownView townId={town.id} name={town.name} tier={town.tier} venues={town.venues} venue={venue} onVenue={setVenue} />
           ) : (
           <div
             className="tabs venue-tabs"

@@ -88,11 +88,13 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
   if (!def) return null;
   const remaining = (inst.foundAt + OPPORTUNITY_EXPIRE_MS - Date.now()) / 1000;
   // Its own scene; one that brings a companion candidate falls back on the scene of meeting them.
-  const art = momentArt(def.id) ?? (inst.companionId ? meetingArt(inst.companionId) : undefined);
+  const own = momentArt(def.id);
+  const art = own ?? (inst.companionId ? meetingArt(inst.companionId) : undefined);
 
   return (
     <section className="panel col">
-      {art && <img className="scene-band" src={art} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
+      {/* A meeting painting's face sits near its top: a centred band cut it off (.scene-band.face). */}
+      {art && <img className={`scene-band ${own ? '' : 'face'}`} src={art} alt="" aria-hidden="true" loading="lazy" decoding="async" />}
       <div className="spread wrap">
         <h3>
           {def.icon} {fillText(inst, def.title)}

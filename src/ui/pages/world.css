@@ -803,7 +803,28 @@
 .rank-ladder li.current { color: var(--gold); border-color: var(--gold); font-weight: 700; box-shadow: inset 0 0 0 1px var(--gold); }
 
 /* The Body Road's painted band (art/body-road/header), cropped to a strip across the top. */
-.road-band { width: 100%; height: 120px; object-fit: cover; border-radius: 2px; border: 1px solid var(--border); }
+/* A shallow band of a 3:2 painting: held on the figure (the bather's head sits at a third of its
+   height, and a centred crop showed only shoulders). */
+.road-band { width: 100%; height: 120px; object-fit: cover; object-position: 50% 33%; border-radius: 2px; border: 1px solid var(--border); }
+
+/* The Sea of Consciousness (SoulPage.tsx, SeaPanel): the paintings keep their subject to the left
+   half for the words beside it. Wide, the words sit on the dark water at the right; a phone stacks
+   the painting whole above them. */
+.soul-sea { padding: 0; overflow: hidden; container-type: inline-size; display: grid; }
+.soul-sea img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; }
+.soul-sea-words { padding: var(--space-3, 12px) var(--space-4, 16px) var(--space-4, 16px); }
+@container (min-width: 560px) {
+  .soul-sea > * { grid-area: 1 / 1; }
+  .soul-sea img { aspect-ratio: 12 / 5; object-fit: cover; object-position: 30% 45%; }
+  .soul-sea-words {
+    justify-self: end;
+    align-self: stretch;
+    justify-content: center;
+    width: 46%;
+    padding-left: 48px;
+    background: linear-gradient(90deg, transparent 0, var(--panel) 48px);
+  }
+}
 
 /* The Body Road's three stages (BodyRoad.tsx): words carry the state, the border repeats it. */
 .stage-pips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
@@ -866,13 +887,24 @@
 
 /* The painted town view (data/townView.ts): the town as a painting of its kind, every venue a
    lettered plaque on its building, pressed to step inside. */
+.town-view-wrap { display: flex; flex-direction: column; gap: 4px; }
 .town-view {
   position: relative;
   border-radius: var(--radius);
-  overflow: hidden;
   border: 1px solid var(--border-strong);
+  /* A narrow card pans the town sideways instead of shrinking it under its plaques. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
 }
-.town-view img { display: block; width: 100%; height: auto; }
+/* The painting's own box (1536×1024), sized before it loads, so nothing below jumps when it does.
+   Never narrower than a size where four plaques leave the buildings readable. */
+.town-canvas { position: relative; width: max(100%, 28rem); aspect-ratio: 3 / 2; }
+.town-view img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.town-pan-hint { align-self: center; }
+/* A phone's card is a hand's width: the town takes the panel's side margins too. */
+@media (max-width: 600px) { .town-view-wrap { margin-inline: -12px; } }
 /* The doors sit over the painting in a list of their own, so the list holds only its tabs. */
 .town-doors { position: absolute; inset: 0; }
 .town-door {

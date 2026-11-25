@@ -4,7 +4,7 @@ import { ITEMS } from '../data/items';
 import { gradeInfo } from '../data/grades';
 import { ELEMENT_INFO } from '../data/roots';
 import type { Element, SupremeGrade, TechniqueGrade } from '../data/types';
-import { headerArt } from './art/gameArt';
+import { headerArt, headerFocus } from './art/gameArt';
 import { PAGE_SEAL } from './han';
 import { useOpenGuide, usePageKey } from './pageKey';
 import { GUIDE_PAGE_OF } from '../wiki/guideIndex';
@@ -354,7 +354,7 @@ export function PageHeader(props: { icon: ReactNode; title: string; subtitle?: R
   return (
     // data-bleed: runs out through the page's padding to its edges, on purpose (e2e/overflow.spec.ts).
     <header className={`page-banner ${art ? 'has-art' : ''}`} data-bleed>
-      {art && <img className="page-banner-art" src={art} alt="" aria-hidden="true" />}
+      {art && <img className="page-banner-art" src={art} alt="" aria-hidden="true" style={{ objectPosition: headerFocus(key!) }} />}
       <div className="page-banner-body">
         {seal && (
           <span className="page-seal" aria-hidden="true">
