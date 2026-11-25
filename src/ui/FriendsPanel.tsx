@@ -3,7 +3,7 @@ import { GIFT_KINDS, LETTER_LINES, type GiftKind } from '../data/gifts';
 import { giftContents, giftsLeftToday } from '../engine/systems/gifts';
 import { BOND_RANKS, nextBondNeeds, type Bond } from '../data/bonds';
 import type { ProfileCard as Card } from '../data/profileCard';
-import { answerFriend, friendProfile, keepProfileShared, myFriendBonds, myFriendCode, myFriends, myGifts, openGift, removeFriend, requestFriend, sendGift, type Friend, type WaitingGift } from '../platform/friends';
+import { answerFriend, keepProfileShared, readFriendProfile, myFriendBonds, myFriendCode, myFriends, myGifts, openGift, removeFriend, requestFriend, sendGift, type Friend, type WaitingGift } from '../platform/friends';
 import { claimGift, collect, ReceiptsMissing } from '../platform/receipts';
 import { session } from '../platform/session';
 import { useSession } from './auth/useSession';
@@ -33,7 +33,9 @@ export function FriendsPanel() {
   const [giving, setGiving] = useState<string | null>(null);
   // Ranks between friends and profile cards (migration 026): null until the server has them.
   const [bonds, setBonds] = useState<Map<string, Bond> | null>(null);
-  const [cards, setCards] = useState<Record<string, Card | 'none'>>({});
+  // A friend's card: the card, 'none' when they have none up, 'failed' when the ask did not get through
+  // (kept only to say so, with Retry; never remembered as none), and nothing while it is being read.
+  const [cards, setCards] = useState<Record<string, Card | 'none' | 'failed' | 'reading'>>({});
   const [showing, setShowing] = useState<string | null>(null);
 
   const load = async () => {
@@ -88,9 +90,13 @@ export function FriendsPanel() {
   const toggleCard = async (id: string) => {
     if (showing === id) return setShowing(null);
     setShowing(id);
-    if (cards[id]) return;
-    const c = await friendProfile(id);
-    setCards((now) => ({ ...now, [id]: c ?? 'none' }));
+    if (cards[id] && cards[id] !== 'failed') return;
+    await readCard(id);
+  };
+  const readCard = async (id: string) => {
+    setCards((now) => ({ ...now, [id]: 'reading' }));
+    const got = await readFriendProfile(id);
+    setCards((now) => ({ ...now, [id]: typeof got === 'object' ? got.card : got }));
   };
 
   const left = giftsLeftToday(s, Date.now());
@@ -228,7 +234,7 @@ export function FriendsPanel() {
                   </ConfirmButton>
                 </span>
               </div>
-              {showing === f.id && (cards[f.id] && cards[f.id] !== 'none' ? <ProfileCard card={cards[f.id] as Card} /> : <span className="muted text-xs">{cards[f.id] === 'none' ? `${f.name} has not put a card up yet. It appears when they next play.` : 'Reading their card…'}</span>)}
+              {showing === f.id && <FriendCard name={f.name} card={cards[f.id]} onRetry={() => void readCard(f.id)} />}
               {giving === f.id && <GiftPicker name={f.name} onSend={(kind, line) => void act(async () => (await sendGift(f.id, kind, line), game.giftSent(), setGiving(null), `Sent to ${f.name}.`))} />}
             </div>
           ))
@@ -293,4 +299,25 @@ function BondLine({ bond }: { bond: Bond | undefined }) {
       {next && <span className="faint"> · Next, {next}</span>}
     </span>
   );
+}
+
+/** A friend's card as far as it is known: read, none up, reading, or could not be read with Retry in place. */
+function FriendCard({ name, card, onRetry }: { name: string; card: Card | 'none' | 'failed' | 'reading' | undefined; onRetry: () => void }) {
+  if (card === 'failed')
+    return (
+      <span className="row wrap text-xs" role="status" style={{ gap: 6 }}>
+        <span className="warning-text">Couldn’t read {name}’s card just now.</span>
+        <button className="small" onClick={onRetry}>
+          Retry
+        </button>
+      </span>
+    );
+  if (card === 'none') return <span className="muted text-xs">{name} has not put a card up yet. It appears when they next play.</span>;
+  if (card === undefined || card === 'reading')
+    return (
+      <span className="muted text-xs" role="status">
+        Reading their card…
+      </span>
+    );
+  return <ProfileCard card={card} />;
 }

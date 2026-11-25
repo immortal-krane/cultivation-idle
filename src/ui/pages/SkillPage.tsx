@@ -12,6 +12,7 @@ import { bonusChance, canPerform, comprehension, effectiveInterval, madeTwoAtATi
 import { ActivityQueue } from '../ActivityQueue';
 import { CraftQueueControl } from '../CardQueue';
 import { BatchPlan } from '../BatchPlan';
+import { planBatch, runsToHold } from '../../engine/systems/batchPlan';
 import { takeRestore } from '../returnTrip';
 import { levelProgress, MAX_COMPREHENSION, MAX_LEVEL, xpForLevel } from '../../engine/xp';
 import { Bar, ItemQty, PageHeader } from '../components';
@@ -307,6 +308,14 @@ function WorkQueue({ skill }: { skill: SkillId }) {
   const [keep, setKeep] = useState(restore?.keep ?? 0);
   const chosen = open.some((a) => a.id === pick) ? pick : (open[0]?.id ?? '');
   const hasInputs = (SKILL_ACTIONS[chosen]?.inputs.length ?? 0) > 0;
+  // The batch you were planning here, short of something (the interface review, 2026-11-24): the
+  // queue and the plan open as you arrive, with the missing ingredient's Go in sight. Worked out once,
+  // so a fold the player closes stays closed.
+  const [trackedShort] = useState(() => {
+    if (!restore || restore.back) return false;
+    const runs = restore.mode === 'until' ? runsToHold(s, restore.actionId, restore.qty) : restore.qty;
+    return runs > 0 && planBatch(s, restore.actionId, runs, restore.keep).lines.some((l) => l.short > 0 && l.depth === 0);
+  });
   const adder = open.length > 0 && (
     <div className="col stack-1" data-focus="queue-adder">
       <div className="row wrap">
@@ -347,10 +356,10 @@ function WorkQueue({ skill }: { skill: SkillId }) {
           <span className="muted">of each ingredient</span>
         </label>
       )}
-      {chosen && <BatchPlan actionId={chosen} qty={mode === 'times' ? qty : null} hold={mode === 'until' ? qty : null} keep={hasInputs ? keep : 0} startOpen={!!restore?.back} />}
+      {chosen && <BatchPlan actionId={chosen} qty={mode === 'times' ? qty : null} hold={mode === 'until' ? qty : null} keep={hasInputs ? keep : 0} startOpen={!!restore?.back || trackedShort} />}
     </div>
   );
-  return <ActivityQueue adder={adder} />;
+  return <ActivityQueue adder={adder} startOpen={trackedShort} />;
 }
 
 /**

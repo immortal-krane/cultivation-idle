@@ -75,9 +75,19 @@ export function BatchPlan({
         )}
         {plan.lines.map((l, i) => (
           <div key={i} className="col" style={{ paddingLeft: `${l.depth * 1.2}em`, gap: 0 }}>
+            {/* What is needed and what is missing, then what you actually hold and the reserve kept back,
+                said the same way as the bar that takes you to fetch it (ReturnBar.tsx). It used to read
+                "1 held" for what was free after the reserve, beside a bar saying 4 and a ring holding 6. */}
             <span>
-              {ITEMS[l.itemId]?.name ?? l.itemId}: {l.need.toLocaleString()} needed, {l.have.toLocaleString()} held
+              {ITEMS[l.itemId]?.name ?? l.itemId}: {l.need.toLocaleString()} needed
               {l.short > 0 && <span className="warning-text"> · {l.short.toLocaleString()} missing</span>}
+              {l.depth === 0 && (
+                <span className="faint">
+                  {' '}
+                  (you hold {haveForCost(s, l.itemId).toLocaleString()}
+                  {keep > 0 && `, keeping ${keep.toLocaleString()}`})
+                </span>
+              )}
             </span>
             {l.recipe && (
               <span className="row wrap text-xs" style={{ gap: 6 }}>

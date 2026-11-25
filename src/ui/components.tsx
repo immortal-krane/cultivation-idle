@@ -176,8 +176,10 @@ export function ConfirmButton(props: {
       {asking && (
         <Modal title="Are you sure?" onClose={() => setAsking(false)}>
           <div>{question}</div>
-          <div className="row wrap">
-            <button onClick={() => setAsking(false)}>Cancel</button>
+          {/* Cancel first and focused, the action after it: a second press of the button that asked
+              never lands on the action, and the order holds when the two wrap (finding 1). */}
+          <div className="row wrap confirm-row">
+            <button data-autofocus onClick={() => setAsking(false)}>Cancel</button>
             <button
               className="primary"
               onClick={() => {

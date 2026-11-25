@@ -11,6 +11,9 @@ import { playerStats } from './engine/stats';
 import { highestDaoLevel } from './engine/systems/dao';
 import { skillLevel } from './engine/systems/skills';
 import { Bar, Modal } from './ui/components';
+import { LazyPageWait, QuickSearchShell } from './ui/LazyWait';
+import { AwayHeadline, AwayNote } from './ui/AwayHeadline';
+import { forgetAwayOpened, useAwayOpened } from './ui/awayOpened';
 import { duration, fmt, fmtInt, fmtBar } from './ui/format';
 import './ui/layout.css';
 import { AbodePage } from './ui/pages/AbodePage';
@@ -48,6 +51,7 @@ import { SkillPage } from './ui/pages/SkillPage';
 import { TechniquesPage } from './ui/pages/TechniquesPage';
 import { TimeWidget } from './ui/TimeWidget';
 import { QueueButton } from './ui/ActivityQueue';
+import { queuePaused } from './engine/systems/activityQueue';
 import { NextGoal } from './ui/NextGoal';
 import { focusNext, useFocusTarget } from './ui/focus';
 import { DailyFortune } from './ui/DailyFortune';
@@ -163,21 +167,46 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
   // Go to a page from anywhere (ui/go.ts): a sect mission, a missing material, the codex.
   // `combat:<region>` and `world:<region>` open that hunting ground or that place on the map (codex.ts, ItemSource.to).
   // `focus`: the card to find on that page once it has drawn (ui/focus.ts).
+  // Phone drawer and Chronicle sheet (only visible on narrow screens).
+  const [navOpen, setNavOpen] = useState(false);
   const go = useCallback((key: string, focus?: string) => {
     focusNext(focus);
     setPage(pageFromKey(key));
+    // Going somewhere from inside the phone's menu (a goal's Plan, say) shuts the menu behind you:
+    // it was left open over the page it had just gone to.
+    setNavOpen(false);
   }, []);
 
   // Warnings ahead of time you switched on (roadmap stage 52, ui/useAheadWarnings.ts).
   useAheadWarnings(game);
 
   // Quick search (Ctrl+K) and page shortcuts (Alt and a number): ui/QuickSearch.tsx, ui/shortcuts.ts.
-  const [searching, setSearching] = useState(false);
+  const [searching, setSearchingRaw] = useState(false);
+  // Fetched as soon as the game is up (5 KB), so Ctrl+K opens it at once; the box in LazyWait.tsx
+  // only stands in on a connection slow enough to still be fetching (finding 4).
+  useEffect(() => {
+    void import('./ui/QuickSearch');
+  }, []);
+  // What had focus when the search opened, given it back when it closes: the stand-in box and the
+  // search are two dialogs one after the other, and the second would hand focus back to the first.
+  const searchOpener = useRef<HTMLElement | null>(null);
+  const setSearching = useCallback((next: boolean | ((open: boolean) => boolean)) => {
+    setSearchingRaw((was) => {
+      const now = typeof next === 'function' ? next(was) : next;
+      if (now && !was) searchOpener.current = document.activeElement as HTMLElement | null;
+      if (!now && was) {
+        const back = searchOpener.current;
+        setTimeout(() => {
+          if (back?.isConnected && !document.querySelector('.modal')) back.focus({ preventScroll: true });
+        }, 0);
+      }
+      return now;
+    });
+  }, []);
   useGlobalKeys(go, setSearching);
 
-  // Phone drawer and Chronicle sheet (only visible on narrow screens).
-  const [navOpen, setNavOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
+  const chronicle = useChronicleUnread();
   // Escape closes the phone drawer and the chronicle sheet, the same way it closes a dialog.
   useEscapeCloses(navOpen || logOpen, () => {
     setNavOpen(false);
@@ -189,7 +218,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
 
   return (
     <GoContext.Provider value={go}>
-      <div className={`app ${navOpen ? 'nav-open' : ''} ${logOpen ? 'log-open' : ''} ${settings.chronicleFolded ? 'log-folded' : ''}`}>
+      <div className={`app ${navOpen ? 'nav-open' : ''} ${logOpen ? 'log-open' : ''} log-${settings.chronicleView}`}>
         {/* The night on the mountain, faded into the back of every page (art/scenes/cultivation.png).
             Decorative: behind everything, and faded out at the top where page titles sit. */}
         {sceneArt('cultivation') && <img className="app-backdrop" src={sceneArt('cultivation')} alt="" aria-hidden="true" />}
@@ -226,10 +255,11 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           </OpenGuideContext>
         </main>
 
-        <Chronicle onClose={() => setLogOpen(false)} />
+        <Chronicle open={logOpen} onOpen={() => setLogOpen(true)} onClose={() => setLogOpen(false)} {...chronicle} />
 
         {searching && (
-          <Suspense fallback={null}>
+          // Its own box at once, taking what is typed, while the search is fetched (ui/LazyWait.tsx).
+          <Suspense fallback={<QuickSearchShell onClose={() => setSearching(false)} />}>
             <QuickSearch
               onGo={(key, focus) => {
                 go(key, focus);
@@ -240,11 +270,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
           </Suspense>
         )}
 
-        <button className="log-toggle" aria-label="Chronicle" onClick={() => setLogOpen((o) => !o)}>
-          <span className="han" aria-hidden="true">
-            {CHRONICLE_HAN}
-          </span>
-        </button>
+        <ChronicleSeal unread={chronicle.unread} onToggle={() => setLogOpen((o) => !o)} />
 
         <Overlays setPage={setPage} />
         <GameFeedback />
@@ -524,6 +550,7 @@ function Sidebar({ page, onPage }: { page: Page; onPage: (p: Page) => void }) {
           <span className="brand-sub">Path of Cultivation</span>
           <span className="brand-rule" aria-hidden="true" />
         </div>
+        <CharacterPlate />
         <Goals />
 
         {/* Where you stand, above everything else once it opens (roadmap stage 37). */}
@@ -657,6 +684,36 @@ function NavGroup({
   );
 }
 
+/**
+ * Who you are, at the head of the sidebar on a wide screen (the interface redesign, 2026-11-24): the
+ * name and realm, vitality and qi, spirit stones and combat power. The top bar carried them too and
+ * ran to two rows at 1440px wide; there it keeps where you are headed and what you are doing. A phone
+ * keeps them in its top bar, as its sidebar is a drawer.
+ */
+function CharacterPlate() {
+  const game = useGame();
+  const s = game.state;
+  const stats = playerStats(s, game.mods());
+  return (
+    <section className="character-plate" aria-label="You">
+      <div className="plate-name" title={s.player.name}>
+        {s.player.name}
+      </div>
+      <div className="plate-realm text-xs">{realmStageName(s.player.realm, s.player.stage)}</div>
+      <div className="plate-vitals" data-tour="vitals">
+        <Bar ariaLabel="Vitality" kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} tall />
+        <Bar ariaLabel="Qi" kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)} / ${fmtBar(stats.maxQi)}`} tall />
+      </div>
+      <div className="plate-wallet">
+        <span className="gold" title={`Spirit stones: ${Math.floor(s.spiritStones).toLocaleString()}`}>
+          💠 {fmt(s.spiritStones)}
+        </span>
+        <PowerTag power={duelPower(playerDuelStats(game)).power} mine={0} you />
+      </div>
+    </section>
+  );
+}
+
 // ── The top bar ─────────────────────────────────────────────────────────────────────────────────
 
 function TopBar({ onMenu, onSearch, onGo, accountSlot }: { onMenu: () => void; onSearch: () => void; onGo: (key: string, focus?: string) => void; accountSlot?: ReactNode }) {
@@ -668,19 +725,21 @@ function TopBar({ onMenu, onSearch, onGo, accountSlot }: { onMenu: () => void; o
       <button className="menu-toggle" aria-label="Open menu" onClick={onMenu}>
         ☰
       </button>
-      <div className="who">
+      {/* Who you are, your vitality and qi, and your purse: here on a phone; on a wider screen in the
+          character plate at the head of the sidebar (CharacterPlate), so the bar fits one row. */}
+      <div className="who topbar-self">
         <div className="name">{s.player.name}</div>
         <div className="muted text-xs">{realmStageName(s.player.realm, s.player.stage)}</div>
       </div>
       <NextGoal onGo={onGo} />
       {/* data-tour marks the things the opening walk points at. See src/ui/Spotlight.tsx. */}
-      <div className="vitals" data-tour="vitals">
+      <div className="vitals topbar-self" data-tour="vitals">
         <Bar ariaLabel="Vitality" kind="hp" value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} tall />
         <Bar ariaLabel="Qi" kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)} / ${fmtBar(stats.maxQi)}`} tall />
       </div>
       <TimeWidget />
       {/* Held together, so a phone never wraps the stones onto one row and the power onto the next. */}
-      <div className="topbar-wallet">
+      <div className="topbar-wallet topbar-self">
         <div className="gold" title={`Spirit stones: ${Math.floor(s.spiritStones).toLocaleString()}`}>
           💠 {fmt(s.spiritStones)}
         </div>
@@ -695,7 +754,14 @@ function TopBar({ onMenu, onSearch, onGo, accountSlot }: { onMenu: () => void; o
       </button>
       <div className="current">
         <QueueButton />
-        <span>{activityLabel(s)}</span>
+        <span className="current-label">{activityLabel(s)}</span>
+        {/* The queue stopped (a job started by hand, a lost fight): the way back on, on every page,
+            rather than inside the queue's drawer (the interface redesign, 2026-11-24). */}
+        {queuePaused(s) && (
+          <button className="small primary" onClick={() => game.runQueue()} aria-label={`Resume the queue, ${s.activityQueue.length} ${s.activityQueue.length === 1 ? 'job' : 'jobs'}`}>
+            Resume<span className="hide-narrow"> queue</span>
+          </button>
+        )}
         {s.action && (
           <button className="small danger" onClick={() => game.stopAction()}>
             Stop
@@ -714,9 +780,12 @@ function PageNotices({ page, setPage }: { page: Page; setPage: (p: Page) => void
   return (
     <>
       {/* The day's fortune sticks, on the first visit of each day (ui/DailyFortune.tsx): on the two
-          pages a day begins on, not above every page down to Settings and the Policies. */}
-      {(page.id === 'overview' || page.id === 'cultivation') && <DailyFortune />}
+          pages a day begins on. The Cultivation page draws it under its seat, so the cultivator
+          stays the first thing on the page (the interface redesign, 2026-11-24). */}
+      {page.id === 'overview' && <DailyFortune />}
       {/* Only on ascendant-dao.pages.dev: the game's own address is ascendantdao.com now. */}
+      {/* An absence with nothing in it to act on: one line, the full report a press away. */}
+      <AwayNote />
       <MovedNotice />
       {/* The way back to a plan after going for what it was missing (roadmap stage 52). */}
       <ReturnBar />
@@ -757,12 +826,12 @@ const PAGE_BODIES: Record<Page['id'], PageRender> = {
   lineage: () => <LineagePage />,
   clan: () => <ClanPage />,
   galaxy: () => (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LazyPageWait title="The Three Thousand" glyph="galaxy" />}>
       <GalaxyPage />
     </Suspense>
   ),
   universe: () => (
-    <Suspense fallback={null}>
+    <Suspense fallback={<LazyPageWait title="The Universe" glyph="universe" />}>
       <UniversePage />
     </Suspense>
   ),
@@ -791,47 +860,122 @@ function PageBody({ page, setPage }: { page: Page; setPage: (p: Page) => void })
 
 // ── The Chronicle ───────────────────────────────────────────────────────────────────────────────
 
-function Chronicle({ onClose }: { onClose: () => void }) {
+/** The entries worth a look even when the Chronicle is shut: danger and warnings. (A realm or an achievement is told by its own window.) */
+const IMPORTANT_KINDS = new Set(['danger', 'warning']);
+
+/**
+ * What the Chronicle has said that you have not opened it to read, kept for the session: the line,
+ * the phone's seal and the drawer all count from the same place.
+ */
+type ChronicleUnread = ReturnType<typeof useChronicleUnread>;
+
+function useChronicleUnread() {
   const game = useGame();
-  const s = game.state;
-  const settings = useSettings();
-  // The Chronicle folded on a wide screen (settings, chronicleFolded): what has come since worth a
-  // look (a warning, danger, a realm) is counted on its strip.
   const lastId = () => game.state.log.reduce((m, e) => Math.max(m, e.id), 0);
-  const [foldedAt, setFoldedAt] = useState(lastId);
-  const foldChronicle = (fold: boolean) => {
-    setFoldedAt(lastId());
-    updateSettings({ chronicleFolded: fold });
-  };
-  const unread = settings.chronicleFolded ? s.log.filter((e) => e.id > foldedAt && (e.kind === 'danger' || e.kind === 'warning' || e.kind === 'realm')).length : 0;
+  const [readTo, setReadTo] = useState(lastId);
+  const unread = game.state.log.filter((e) => e.id > readTo && IMPORTANT_KINDS.has(e.kind));
+  return { unread, markRead: () => setReadTo(lastId()) };
+}
+
+/**
+ * The Chronicle (the interface redesign, 2026-11-24). On a wide screen it is either the latest entry
+ * in one line under the page, opening the whole scroll as a drawer, or the whole scroll kept beside
+ * the page (settings, chronicleView). On a phone it is the seal in the top bar and a sheet. A warning
+ * you have not read stays on the line, ahead of whatever routine result came after it.
+ */
+function Chronicle({ open, onOpen, onClose, unread, markRead }: { open: boolean; onOpen: () => void; onClose: () => void } & ChronicleUnread) {
+  const settings = useSettings();
+  const line = settings.chronicleView === 'line';
+  // Opening it is reading it.
+  useEffect(() => {
+    if (open) markRead();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  const panel = useRef<HTMLElement>(null);
+  // The drawer takes the focus when it opens, and gives it back to whatever opened it.
+  useEffect(() => {
+    if (!open) return;
+    const from = document.activeElement as HTMLElement | null;
+    panel.current?.focus({ preventScroll: true });
+    return () => {
+      if (from?.isConnected) from.focus({ preventScroll: true });
+    };
+  }, [open]);
   return (
-    // Focusable, because it scrolls: once the chronicle is longer than the screen, a keyboard has to
-    // be able to reach it to scroll it, and on a desktop its one button (Close) is hidden.
-    <aside className="log-panel" aria-label="Chronicle" role="log" aria-live="off" tabIndex={0}>
-      {/* A hanging scroll: a roller across the top, then parchment written in dark ink. */}
-      <div className="log-head">
-        <h2>Chronicle</h2>
+    <>
+      {line && <ChronicleLine unread={unread.length} latestImportant={unread[unread.length - 1]} onOpen={onOpen} />}
+      {/* Focusable, because it scrolls: once the chronicle is longer than the screen, a keyboard has to
+          be able to reach it to scroll it. */}
+      <aside ref={panel} className="log-panel" aria-label="Chronicle" role="log" aria-live="off" tabIndex={0} {...(!open ? { 'data-shut': '' } : {})}>
+        {/* A hanging scroll: a roller across the top, then parchment written in dark ink. */}
+        <div className="log-head">
+          <h2>Chronicle</h2>
+          <span className="han" aria-hidden="true">
+            {CHRONICLE_HAN}
+          </span>
+          {/* On a wide screen: keep it beside the page, or fold it back to its one line. */}
+          <button
+            className="small log-view"
+            aria-pressed={!line}
+            title={line ? 'Keep the Chronicle open beside the page' : 'Show only the latest entry, in a line under the page'}
+            onClick={() => {
+              updateSettings({ chronicleView: line ? 'column' : 'line' });
+              onClose();
+            }}
+          >
+            {line ? 'Keep beside the page' : 'One line'}
+          </button>
+          <button className="small log-close" aria-label="Close chronicle" onClick={onClose}>
+            ✕
+          </button>
+        </div>
+        <ChronicleFilter />
+        <ChronicleEntries />
+      </aside>
+    </>
+  );
+}
+
+/**
+ * The Chronicle in one line, under the page: the latest entry, or the newest warning you have not
+ * read, with a count of the warnings waiting. Pressing it opens the whole scroll. Fixed to one line,
+ * so a new entry every tick never moves the page above it.
+ */
+function ChronicleLine({ unread, latestImportant, onOpen }: { unread: number; latestImportant?: { text: string; kind: string }; onOpen: () => void }) {
+  const s = useGame().state;
+  const { logFilter, chronicleCrafts } = useSettings();
+  const latest = latestImportant ?? [...s.log].reverse().find((e) => logShown(logFilter, e.kind, chronicleCrafts));
+  return (
+    <div className="chronicle-line" role="region" aria-label="Chronicle, latest entry">
+      <button type="button" className="chronicle-line-open" aria-haspopup="dialog" onClick={onOpen}>
         <span className="han" aria-hidden="true">
           {CHRONICLE_HAN}
         </span>
-        <button className="small log-close" aria-label="Close chronicle" onClick={onClose}>
-          ✕
-        </button>
-        {/* On a wide screen: fold it to a strip beside the page, for more room (a review, 2026-11-10). */}
-        <button className="small log-fold" aria-label="Fold the chronicle away" title="Fold away" onClick={() => foldChronicle(true)}>
-          ⇥
-        </button>
-      </div>
-      {/* Folded: a strip with the seal, and a mark when something worth reading has come since. */}
-      <button className="log-strip" aria-label={`Open the chronicle${unread ? `, ${unread} new` : ''}`} onClick={() => foldChronicle(false)}>
-        <span className="han" aria-hidden="true">
-          {CHRONICLE_HAN}
-        </span>
-        {unread > 0 && <span className="log-strip-count">{unread > 9 ? '9+' : unread}</span>}
+        <span className={`chronicle-line-text log-ink ${latest?.kind ?? ''}`}>{latest?.text ?? 'Nothing written yet.'}</span>
+        {unread > 0 && (
+          <span className="chronicle-line-count">
+            {unread > 9 ? '9+' : unread} unread {unread === 1 ? 'warning' : 'warnings'}
+          </span>
+        )}
+        <span className="chronicle-line-more">Open the Chronicle</span>
       </button>
-      <ChronicleFilter />
-      <ChronicleEntries />
-    </aside>
+    </div>
+  );
+}
+
+/** The phone's seal, with the count of warnings waiting in the Chronicle. */
+function ChronicleSeal({ onToggle, unread }: { onToggle: () => void; unread: unknown[] }) {
+  return (
+    <button className="log-toggle" aria-label={`Chronicle${unread.length ? `, ${unread.length} unread ${unread.length === 1 ? 'warning' : 'warnings'}` : ''}`} onClick={onToggle}>
+      <span className="han" aria-hidden="true">
+        {CHRONICLE_HAN}
+      </span>
+      {unread.length > 0 && (
+        <span className="log-toggle-count" aria-hidden="true">
+          {unread.length > 9 ? '9+' : unread.length}
+        </span>
+      )}
+    </button>
   );
 }
 
@@ -881,7 +1025,18 @@ function Overlays({ setPage }: { setPage: (p: Page) => void }) {
   const story = !!currentBeat(s) && !s.story.aside;
   // Last in the chain: a reveal can wait behind a tribulation report, but a tribulation report
   // cannot wait behind a reveal. Nor behind the story.
-  const reveal = !game.tribulationReport && !game.offlineSummary && !s.seclusion.pendingReport && !story;
+  // A quiet absence (a line over the page, ui/AwayHeadline.tsx) holds nothing back unless its report is open.
+  const awayOpened = useAwayOpened();
+  const awayWindow = !!game.offlineSummary && (!game.offlineSummary.quiet || awayOpened);
+  // The first five minutes (the interface review, 2026-11-24): the doors that open as the qi route
+  // does wait until the new cultivator has pressed Guide Qi once, so the first thing they can do is
+  // not covered by news of other things. Ten minutes in, they come whether it has been pressed or not.
+  const guidedYet = (s.stats.resonances ?? 0) + (s.stats.misguides ?? 0) > 0;
+  const firstMinutes = s.player.realm === 0 && s.playSec < FIRST_REVEAL_WAIT_SEC && !guidedYet;
+  // Nor while Guide Qi is being pressed: the press's result is read first (Just now), and a rhythm of
+  // presses is never cut into. Four seconds' pause, and the news comes.
+  const guiding = !!game.lastGuide && Date.now() - game.lastGuide.at < 4000;
+  const reveal = !game.tribulationReport && !awayWindow && !s.seclusion.pendingReport && !story && !firstMinutes && !guiding;
   return (
     <>
       <FirstOverlay story={story} />
@@ -890,16 +1045,20 @@ function Overlays({ setPage }: { setPage: (p: Page) => void }) {
   );
 }
 
+/** How long a new cultivator who has not pressed Guide Qi yet goes before the first doors are shown anyway. */
+const FIRST_REVEAL_WAIT_SEC = 600;
+
 /** The one window over the page, by precedence: the story, the opening, then each kind of report. */
 function FirstOverlay({ story }: { story: boolean }) {
   const game = useGame();
   const s = game.state;
+  const awayOpened = useAwayOpened();
   if (story) return <StoryWindow />;
   if (!s.tutorial.opened) return <OpeningSequence />;
   if (game.tribulationReport) return <TribulationScene />;
   if (s.heartDemon.lastReport && !s.heartDemon.seen) return <HeartDemonModal />;
   if (s.seclusion.pendingReport) return <SeclusionModal />;
-  if (game.offlineSummary) return <OfflineModal />;
+  if (game.offlineSummary && (!game.offlineSummary.quiet || awayOpened)) return <OfflineModal />;
   return null;
 }
 
@@ -1037,8 +1196,14 @@ type OfflineSummary = NonNullable<ReturnType<typeof useGame>['offlineSummary']>;
 function OfflineModal() {
   const game = useGame();
   const o = game.offlineSummary!;
+  const done = () => {
+    game.dismissOfflineSummary();
+    forgetAwayOpened();
+  };
   return (
-    <Modal title="While you were away…" onClose={() => game.dismissOfflineSummary()}>
+    <Modal title="While you were away…" onClose={done}>
+      {/* What became of the queue, in one line, and the one thing to do about it (ui/AwayHeadline.tsx). */}
+      <AwayHeadline o={o} onDone={done} />
       {/* The absence as a passage first (engine/systems/away.ts), and the numbers folded beneath it
           for anyone who wants them. At the simplest level of detail, the passage is all there is. */}
       <div className="away-story">
@@ -1049,7 +1214,7 @@ function OfflineModal() {
       {/* When the work changed while you were gone, and why (engine/systems/away.ts, WorkStretch). */}
       {o.work.length > 0 && <AwayWork o={o} />}
       <AwayNumbers o={o} />
-      <button className="primary" onClick={() => game.dismissOfflineSummary()}>
+      <button className={o.queue ? '' : 'primary'} onClick={done}>
         Continue cultivating
       </button>
     </Modal>
@@ -1072,7 +1237,8 @@ function awayTotalsText(t: NonNullable<OfflineSummary['workTotals']>): string | 
 function AwayWork({ o }: { o: OfflineSummary }) {
   const game = useGame();
   const totals = o.workTotals ? awayTotalsText(o.workTotals) : null;
-  const waited = o.work.some((w) => w.kind === 'waiting') && game.state.activityQueue.some((j) => j.waiting);
+  // The report's first line carries the queue's one action now (ui/AwayHeadline.tsx); this is for a report without one.
+  const waited = !o.queue && o.work.some((w) => w.kind === 'waiting') && game.state.activityQueue.some((j) => j.waiting);
   return (
     <div className="col stack-1 away-work">
       <span className="muted text-sm">What you did</span>

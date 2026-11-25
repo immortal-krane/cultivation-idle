@@ -62,7 +62,7 @@ test('the full character and immortal halo fit on both pages without stretching 
     expect(metrics.width).toBeLessThanOrEqual(seated ? 420 : 280);
     expect(metrics.overflow).toBeLessThanOrEqual(1);
     await figure.locator('svg.bodymap').scrollIntoViewIfNeeded();
-    await page.locator('.circulation-panel').first().screenshot({ path: info.outputPath(`${name.toLowerCase()}.png`), animations: 'disabled' });
+    await page.locator('.cult-road-page, .circulation-panel').first().screenshot({ path: info.outputPath(`${name.toLowerCase()}.png`), animations: 'disabled' });
   }
 });
 

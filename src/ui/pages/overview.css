@@ -1,4 +1,6 @@
-/* The Cultivator Overview (OverviewPage.tsx): calm cards, one line each, the link at the end. */
+/* The Cultivator Overview (OverviewPage.tsx; the interface redesign, 2026-11-24). Now across the
+   top, with its verbs; what waits and what comes next beside each other under it. One line per
+   thing, its press at the end of the line, the presses lined up down the right edge. */
 .overview-list {
   list-style: none;
   margin: 0;
@@ -8,7 +10,46 @@
 }
 .overview-name {
   overflow-wrap: anywhere;
+  color: #f1e3bd;
 }
+.overview-who { display: inline; }
+.overview-life { margin: 0 0 var(--space-3); }
+.overview-h {
+  font-family: var(--font-title);
+  letter-spacing: var(--title-track);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--gold);
+  margin: 0 0 var(--space-2);
+}
+.overview-sub {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-dim);
+}
+/* A thing and its press: the words take the room, the press keeps its width at the right. */
+.overview-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+.overview-row > :first-child { flex: 1 1 16em; min-width: 0; }
+.overview-verbs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.overview-now { display: grid; gap: var(--space-3); margin-bottom: var(--space-4); }
+.overview-activity { font-size: var(--text-lg); color: #efe3c4; }
+.overview-queue { padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.overview-goal { display: grid; gap: 4px; }
+.overview-page .num { font-variant-numeric: tabular-nums; }
 
 /* "Something is waiting" on a tab (the Combat page's World Events), as the sidebar marks a page. */
 .tabs [role='tab'] .nav-dot {

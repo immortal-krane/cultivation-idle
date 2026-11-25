@@ -536,6 +536,8 @@
 }
 .loading-tip p { margin: 0; }
 .loading-what { color: var(--text-dim); font-size: var(--text-sm); letter-spacing: 0.06em; }
+/* The way in once the scene is ready: the one primary button here, apart from Next tip (LoadingScroll.tsx). */
+.loading-enter { min-width: 200px; min-height: 46px; font-size: var(--text-md); }
 
 /* ── The map's mounting (docs/SPEC.md ("The redesign")) ──
    The painting mounted as a handscroll: a border of silk brocade, and a wooden roller with gilt

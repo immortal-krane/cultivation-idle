@@ -2,7 +2,7 @@ import { dailyTaskProgress } from '../../engine/systems/time';
 import { RestockDue } from '../Restock';
 import { restockDue } from '../../engine/systems/routines';
 import { ClaimAllDaily } from '../ClaimAllDaily';
-import { useRef } from 'react';
+import { useState } from 'react';
 import { ITEMS } from '../../data/items';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
 import { auctionClosesIn, watchedLots } from '../../engine/systems/auction';
@@ -12,8 +12,12 @@ import { realmStageName } from '../../data/realms';
 import type { PageKey } from '../../data/unlocks';
 import type { GameState } from '../../engine/state';
 import { ageless } from '../../engine/systems/beyondPath';
-import { jobName, jobProgress, queueWaiting, runningJob } from '../../engine/systems/activityQueue';
-import { lifespanNotice, nextGoal, type Goal } from '../../engine/systems/goals';
+import { jobName, jobProgress, queuePaused, queueWaiting, runningJob } from '../../engine/systems/activityQueue';
+import { meditationRate } from '../../engine/systems/cultivation';
+import { openQueueDrawer } from '../queueDrawer';
+import { GoalAction } from '../GoalAction';
+import { lifespanNotice } from '../../engine/systems/goals';
+import { useNextGoal } from '../useNextGoal';
 import { yearsLeft } from '../../engine/systems/legacy';
 import { travelDaysLeft } from '../../engine/systems/map';
 import { isTravelling, regionName } from '../../engine/systems/place';
@@ -21,8 +25,7 @@ import { goalHave } from '../../engine/systems/presets';
 import { currentTerm, inSeclusion, seclusionProgress } from '../../engine/systems/seclusion';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { storyLeads } from '../../engine/systems/story';
-import { ActivityQueue } from '../ActivityQueue';
-import { PageGlyph, RealmEmblem } from '../art/Art';
+import { RealmEmblem } from '../art/Art';
 import { activityLabel, attention } from '../attention';
 import { Bar, PageHeader } from '../components';
 import { about, duration, fmt } from '../format';
@@ -109,191 +112,251 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   return out;
 }
 
-/** The next goal, worked out no more often than the top bar's (it plays out laps to estimate). */
-function useNextGoal(game: ReturnType<typeof useGame>): Goal {
-  const s = game.state;
-  const key = `${s.player.realm}:${s.player.stage}:${s.circulation.phase}:${s.action?.type ?? ''}:${s.tutorial.announced.length}`;
-  const cache = useRef<{ key: string; at: number; goal: Goal } | null>(null);
-  const now = Date.now();
-  if (!cache.current || cache.current.key !== key || now - cache.current.at > 2000) cache.current = { key, at: now, goal: nextGoal(game) };
-  return cache.current.goal;
-}
 
 export function OverviewPage() {
   const game = useGame();
-  const go = useGo();
   const s = game.state;
   const p = s.player;
-  const goal = useNextGoal(game);
-  // The next lead in the story's journal (roadmap stage 45), its full list in the Codex.
-  const lead = storyLeads(s, 1)[0] ?? null;
-  const waiting = waitingList(game);
   const lifeNote = lifespanNotice(game);
   const left = ageless(s) ? null : yearsLeft(s, game.mods());
-  const job = runningJob(s);
-  const stalled = s.activityQueue.filter((j) => j.waiting);
+  const waiting = waitingList(game);
+  // The dailies' receipt, kept after their row goes (the row goes the moment there is nothing to claim).
+  const [claimed, setClaimed] = useState<string | null>(null);
   // What is hurting you, and what you took that is about to wear off: the few that matter now.
   const injuries = s.buffs.filter((b) => b.kind === 'injury' && b.remainingSec > 0);
   const fading = s.buffs.filter((b) => b.kind === 'pill' && b.remainingSec > 0 && b.remainingSec <= 15 * 60).sort((a, b) => a.remainingSec - b.remainingSec).slice(0, 4);
-  const link = (key: string, label: string, focus?: string) => (
-    <button className="small" onClick={() => go(key, focus)}>
-      {label}
-    </button>
-  );
 
+  // The interface redesign (2026-11-24): what you came back to do first. What you are doing and the
+  // queue, with the verbs that change them; then what is ready or stuck, each with the press that
+  // settles it; then where you are headed. A section with nothing in it is not drawn, so a new
+  // cultivator sees the two or three lines that apply to them.
   return (
-    <div>
-      <PageHeader icon={<PageGlyph name="almanac" size={32} />} title="Overview" subtitle="Where you stand: what you are doing, what comes next, and what is waiting for you." />
+    <div className="overview-page">
+      <PageHeader
+        icon={<RealmEmblem realm={p.realm} size={40} />}
+        title="Overview"
+        subtitle={
+          <span className="overview-who">
+            <span className="overview-name">{p.name}</span>
+            <span> · {realmStageName(p.realm, p.stage)}</span>
+            <span className="faint">
+              {' '}
+              · Life {s.legacy.lives + 1}
+              {left !== null && `, about ${fmt(Math.max(0, Math.floor(left)))} years left`}
+            </span>
+          </span>
+        }
+      />
+      {lifeNote && <p className="danger-text overview-life">{lifeNote}</p>}
 
-      <div className="two-col">
-        <div className="col stack-4">
-          <section className="panel col overview-identity">
-            <div className="row" style={{ gap: 12, alignItems: 'center' }}>
-              <RealmEmblem realm={p.realm} size={44} />
-              <div className="col" style={{ gap: 2, minWidth: 0 }}>
-                <strong className="overview-name">{p.name}</strong>
-                <span className="muted text-sm">{realmStageName(p.realm, p.stage)}</span>
-                <span className="faint text-xs">
-                  Life {s.legacy.lives + 1}
-                  {left !== null && ` · about ${fmt(Math.max(0, Math.floor(left)))} years of this life left`}
-                </span>
-              </div>
-            </div>
-            {lifeNote && <span className="danger-text text-sm">{lifeNote}</span>}
-          </section>
+      <NowPanel />
 
-          <section className="panel col" aria-labelledby="ov-now">
-            <h3 id="ov-now">Now</h3>
-            <div className="spread wrap">
-              <span>{activityLabel(s)}</span>
-              {link(activityPage(s), 'Go there')}
-            </div>
-            {inSeclusion(s) && (
-              <div className="spread wrap">
-                <span className="text-sm">
-                  🚪 Sealed in: {currentTerm(s)?.name}, opens in {duration(seclusionProgress(s).realSecLeft)}
-                </span>
-                {link('seclusion', 'Seclusion')}
-              </div>
-            )}
-            {isTravelling(s) && s.map.travellingTo && (
-              <div className="spread wrap">
-                <span className="text-sm">
-                  🗺️ On the road to {regionName(s.map.travellingTo)}, {travelDaysLeft(s)} days still to walk
-                </span>
-                {link('world', 'The World')}
-              </div>
-            )}
-          </section>
-
-          <section className="panel col" aria-labelledby="ov-next">
-            <h3 id="ov-next">Next</h3>
-            <div className="spread wrap">
-              <span>
-                {goal.text}
-                {goal.etaSec !== null && <span className="faint text-sm"> · {about(goal.etaSec)}</span>}
-              </span>
-              <button className="small primary" onClick={() => go(goal.go ?? goal.page, goal.focus)}>
-                Go there
-              </button>
-            </div>
-            {goal.then && <span className="faint text-xs">Then: {goal.then.name} opens ({goal.then.requirement}).</span>}
-            {lead && (
-              <span className="faint text-xs">
-                In the story: {lead.who ?? 'the story'} has more to tell {lead.when}.
-              </span>
-            )}
-          </section>
-
-          <section className="panel col" aria-labelledby="ov-waiting">
-            <h3 id="ov-waiting">Waiting for you</h3>
-            <RestockDue />
-            {waiting.length === 0 ? (
-              restockDue(s).length > 0 ? null : <span className="faint text-sm">Nothing is waiting for you right now.</span>
-            ) : (
-              <ul className="overview-list">
-                {waiting.map((w) => (
-                  <li key={w.key} className="spread wrap">
-                    <span className="text-sm">{w.text}</span>
-                    <span className="row wrap" style={{ gap: 6 }}>
-                      {w.key === 'daily' && <ClaimAllDaily />}
-                      {link(w.at ? `${w.page}:${w.at}` : w.page, 'Open', w.focus)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-
-        <div className="col stack-4">
-          <section className="panel col" aria-labelledby="ov-queue">
-            <h3 id="ov-queue">The queue</h3>
-            {s.activityQueue.length === 0 ? (
-              <span className="faint text-sm">The queue is empty. Add jobs from a profession, Combat, or the page of what you want to do.</span>
-            ) : (
-              <>
-                {job ? (
-                  <span className="text-sm">
-                    Under way: {jobName(job)} ({jobProgress(job)}), then {s.activityQueue.length - 1} more
+      <div className="overview-grid">
+        <section className="panel col overview-ready" aria-labelledby="ov-waiting">
+          <h2 id="ov-waiting" className="overview-h">
+            Waiting for you
+          </h2>
+          <RestockDue />
+          {claimed && (
+            <span className="jade text-sm" role="status">
+              {claimed}
+            </span>
+          )}
+          {waiting.length === 0 ? (
+            restockDue(s).length > 0 || claimed ? null : <span className="faint text-sm">Nothing is waiting for you right now.</span>
+          ) : (
+            <ul className="overview-list">
+              {waiting.map((w) => (
+                <li key={w.key} className="overview-row">
+                  <span className="text-sm">{w.text}</span>
+                  <span className="overview-verbs">
+                    {w.key === 'daily' && <ClaimAllDaily onClaimed={setClaimed} />}
+                    <GoButton to={w.at ? `${w.page}:${w.at}` : w.page} focus={w.focus} label="Open" />
                   </span>
-                ) : queueWaiting(s) ? (
-                  <span className="warning-text text-sm">Nothing in the queue can start now. You meditate, and it tries again every minute.</span>
-                ) : (
-                  <span className="text-sm">{s.activityQueue.length} jobs wait. The queue is not what you are doing now.</span>
-                )}
-                {stalled.length > 0 && (
-                  <ul className="overview-list">
-                    {stalled.slice(0, 3).map((j, i) => (
-                      <li key={i} className="text-sm">
-                        <span className="warning-text">Stopped:</span> {jobName(j)}. {j.waiting}.
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <ActivityQueue />
-              </>
-            )}
-          </section>
-
+                </li>
+              ))}
+            </ul>
+          )}
           {(injuries.length > 0 || fading.length > 0) && (
-            <section className="panel col" aria-labelledby="ov-effects">
-              <h3 id="ov-effects">Wearing off</h3>
+            <>
+              <h3 className="overview-sub">Wearing off</h3>
               <ul className="overview-list">
                 {injuries.map((b) => (
-                  <li key={b.id} className="text-sm">
-                    <span className="danger-text">{b.name}</span> · {duration(b.remainingSec)} left
+                  <li key={b.id} className="overview-row text-sm">
+                    <span className="danger-text">{b.name}</span>
+                    <span className="num faint">{duration(b.remainingSec)} left</span>
                   </li>
                 ))}
                 {fading.map((b) => (
-                  <li key={b.id} className="text-sm">
-                    {b.name} · {duration(b.remainingSec)} left
+                  <li key={b.id} className="overview-row text-sm">
+                    <span>{b.name}</span>
+                    <span className="num faint">{duration(b.remainingSec)} left</span>
                   </li>
                 ))}
               </ul>
-            </section>
+            </>
           )}
+        </section>
 
-          {s.goals.length > 0 && (
-            <section className="panel col" aria-labelledby="ov-goals">
-              <h3 id="ov-goals">Your goals</h3>
-              {s.goals.map((g) => {
-                const have = goalHave(s, g.itemId);
-                const def = ITEMS[g.itemId];
-                return (
-                  <div key={g.itemId} className="col" style={{ gap: 2 }}>
+        <NextPanel />
+      </div>
+    </div>
+  );
+}
+
+/** A press to the page (and the card on it) where something is done. */
+function GoButton({ to, focus, label, primary = false }: { to: string; focus?: string; label: string; primary?: boolean }) {
+  const go = useGo();
+  return (
+    <button className={primary ? 'small primary' : 'small'} onClick={() => go(to, focus)}>
+      {label}
+    </button>
+  );
+}
+
+/**
+ * Now: what you are doing, how fast it goes for cultivation, and the queue, each with the press that
+ * changes it. A paused queue is resumed from here; a stuck one says why and opens where it is fixed.
+ */
+function NowPanel() {
+  const game = useGame();
+  const s = game.state;
+  const job = runningJob(s);
+  const q = s.activityQueue;
+  const stalled = q.filter((j) => j.waiting);
+  const meditating = s.action?.type === 'meditate';
+  const rate = meditating ? meditationRate(s, game.mods()).perSec : 0;
+  return (
+    <section className="panel overview-now" aria-labelledby="ov-now">
+      <h2 id="ov-now" className="overview-h">
+        Now
+      </h2>
+      <div className="overview-row overview-doing">
+        <span>
+          <span className="overview-activity">{activityLabel(s)}</span>
+          {meditating && (
+            <span className="faint text-sm">
+              {' '}
+              · <span className="num">{fmt(rate, 2)}</span> qi/s
+            </span>
+          )}
+        </span>
+        <span className="overview-verbs">
+          {meditating && <GoButton to="cultivation" focus="speed" label="Where the speed comes from" />}
+          <GoButton to={activityPage(s)} label="Go there" />
+          {s.action && (
+            <button className="small danger" onClick={() => game.stopAction()}>
+              Stop
+            </button>
+          )}
+        </span>
+      </div>
+      {inSeclusion(s) && (
+        <div className="overview-row">
+          <span className="text-sm">
+            🚪 Sealed in: {currentTerm(s)?.name}, opens in {duration(seclusionProgress(s).realSecLeft)}
+          </span>
+          <GoButton to="seclusion" label="Seclusion" />
+        </div>
+      )}
+      {isTravelling(s) && s.map.travellingTo && (
+        <div className="overview-row">
+          <span className="text-sm">
+            🗺️ On the road to {regionName(s.map.travellingTo)}, {travelDaysLeft(s)} days still to walk
+          </span>
+          <GoButton to="world" label="The World" />
+        </div>
+      )}
+      {q.length > 0 && (
+        <div className="overview-row overview-queue">
+          <span className="text-sm">
+            {job ? (
+              <>
+                Queue under way: {jobName(job)} ({jobProgress(job)}){q.length > 1 && `, then ${q.length - 1} more`}
+              </>
+            ) : queueWaiting(s) ? (
+              <span className="warning-text">Nothing in the queue can start now. You meditate, and it tries again every minute.</span>
+            ) : (
+              <>
+                The queue is paused: {q.length} {q.length === 1 ? 'job' : 'jobs'}, {jobName(q[0])} first.
+              </>
+            )}
+          </span>
+          <span className="overview-verbs">
+            {queuePaused(s) && (
+              <button className="small primary" onClick={() => game.runQueue()}>
+                Resume the queue
+              </button>
+            )}
+            <button className="small" onClick={() => openQueueDrawer()}>
+              Open the queue
+            </button>
+          </span>
+        </div>
+      )}
+      {stalled.length > 0 && (
+        <ul className="overview-list">
+          {stalled.slice(0, 3).map((j, i) => (
+            <li key={i} className="text-sm">
+              <span className="warning-text">Stopped:</span> {jobName(j)}. {j.waiting}.
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Next: the goal the game would aim you at, the items you track and the press that gets them, and the story's next lead. */
+function NextPanel() {
+  const game = useGame();
+  const s = game.state;
+  const go = useGo();
+  const goal = useNextGoal(game);
+  // The next lead in the story's journal (roadmap stage 45), its full list in the Codex.
+  const lead = storyLeads(s, 1)[0] ?? null;
+  return (
+    <section className="panel col overview-next" aria-labelledby="ov-next">
+      <h2 id="ov-next" className="overview-h">
+        Next
+      </h2>
+      <div className="overview-row">
+        <span>
+          {goal.text}
+          {goal.etaSec !== null && <span className="faint text-sm"> · {about(goal.etaSec)}</span>}
+        </span>
+        <button className="small primary" onClick={() => go(goal.go ?? goal.page, goal.focus)}>
+          Go there
+        </button>
+      </div>
+      {goal.then && <span className="faint text-xs">Then: {goal.then.name} opens ({goal.then.requirement}).</span>}
+      {lead && (
+        <span className="faint text-xs">
+          In the story: {lead.who ?? 'the story'} has more to tell {lead.when}.
+        </span>
+      )}
+      {s.goals.length > 0 && (
+        <>
+          <h3 className="overview-sub">Your goals</h3>
+          <ul className="overview-list">
+            {s.goals.map((g) => {
+              const have = goalHave(s, g.itemId);
+              const def = ITEMS[g.itemId];
+              return (
+                <li key={g.itemId} className="overview-goal">
+                  <span className="overview-row">
                     <span className="text-sm">
                       {def?.icon} {def?.name ?? g.itemId}
                     </span>
-                    <Bar value={Math.min(have, g.qty)} max={g.qty} label={have >= g.qty ? 'Reached' : `${fmt(have)} / ${fmt(g.qty)}`} />
-                  </div>
-                );
-              })}
-              <span className="faint text-xs">Set goals from the Storage Ring.</span>
-            </section>
-          )}
-        </div>
-      </div>
-    </div>
+                    <GoalAction itemId={g.itemId} qty={g.qty} />
+                  </span>
+                  <Bar value={Math.min(have, g.qty)} max={g.qty} label={have >= g.qty ? 'Reached' : `${fmt(have)} / ${fmt(g.qty)}`} />
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }

@@ -10,6 +10,7 @@ import { forgeAffix, mergeWeapons } from './systems/gearForge';
 import { createArt, nameOwnDao } from './systems/createdArts';
 import { faceChallenge } from './systems/challenges';
 import { layDownBody, specialiseBody } from './systems/physique';
+import { awayQueue, queueBefore, type AwayQueue } from './systems/awayQueue';
 import { editJob, finishJob, jobName, type JobEdit, moveEarlier, moveJob, unqueueMany, setIdleActivity, startIdle, queueWaiting, queueCraft, queueFight, queueRunning, queueTimed, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
 import { abilityValue, atUnity } from './systems/daoAbilities';
 import type { DaoAbilitySlot } from '../data/daoAbilities';
@@ -286,6 +287,13 @@ export interface OfflineSummary {
   work: WorkStretch[];
   /** The absence in seconds of each kind: work, filling in, waiting, stopped (roadmap stage 52). */
   workTotals?: Record<StretchKind, number>;
+  /** The queue across the absence, for the report's first line (systems/awayQueue.ts); null with no queue. */
+  queue?: AwayQueue | null;
+  /**
+   * Nothing in it needs you (no queue to speak of, no defeat, no deviation, no life running out): told
+   * in a line over the page rather than a window, with the full report a press away.
+   */
+  quiet?: boolean;
 }
 
 /**
@@ -651,6 +659,7 @@ export class Game implements GameContext {
       fromRealm: s.player.realm,
       fromStage: s.player.stage,
       action: s.action ? { ...s.action } : null,
+      queue: queueBefore(s),
     };
 
     this.replayClock = now - simulated * 1000;
@@ -729,7 +738,12 @@ export class Game implements GameContext {
       if (diff > 0) pathXp[k as PathId] = diff;
     }
     const dying = lifespanNotice(this);
+    const queue = awayQueue(this, before.queue);
+    const defeated = stat('defeats') > before.defeats;
+    const deviations = stat('deviations') - before.deviations;
     this.offlineSummary = {
+      queue,
+      quiet: !queue && !defeated && deviations === 0 && !dying,
       story: [...(dying ? [`${dying}.`] : []), ...awayStory({
         seconds,
         simulatedSeconds: simulated,

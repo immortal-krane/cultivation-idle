@@ -423,6 +423,14 @@ export function queueWaiting(state: GameState): boolean {
   return ('idle' in a && !!a.idle) || a.type === 'meditate';
 }
 
+/**
+ * Whether the queue holds jobs and has been stopped: neither under way nor waiting its turn. Starting
+ * anything by hand or losing a fight leaves it so, and only the player starts it again.
+ */
+export function queuePaused(state: GameState): boolean {
+  return state.activityQueue.length > 0 && !queueRunning(state) && !queueWaiting(state);
+}
+
 // ── The default activity (a player, 2026-11-21) ──
 
 export const IDLE_ACTIVITIES: { id: IdleActivity; name: string; opens: string }[] = [

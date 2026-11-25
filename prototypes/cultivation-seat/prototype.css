@@ -1,0 +1,205 @@
+/* PROTOTYPE, throwaway. Styles for the two Cultivation variants (variants.tsx), in the game's own
+   tokens (src/index.css). Gold is kept for the one earned moment: the breakthrough opening. */
+
+/* The page's own body is hidden while a variant stands in for it. */
+.proto-A .cultivation-page,
+.proto-B .cultivation-page { display: none; }
+
+.proto-switcher {
+  position: fixed;
+  left: 50%;
+  bottom: 56px;
+  translate: -50% 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f4efe2;
+  color: #141414;
+  font: 600 13px/1 system-ui, sans-serif;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+}
+.proto-switcher button { border: 0; border-image: none; background: #141414; color: #f4efe2; min-height: 28px; padding: 0 10px; border-radius: 999px; }
+
+/* The one gold: an earned milestone. */
+button.pa-gold {
+  border-image: none;
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, #6b5216, #3d2f0c);
+  color: #fff3d0;
+  font-weight: 600;
+  padding: 8px 18px;
+  box-shadow: 0 0 0 1px rgba(201, 162, 74, 0.35), 0 6px 22px rgba(201, 162, 74, 0.25);
+}
+
+/* ── A: the scene ──────────────────────────────────────────────────────────────────────────── */
+.pa { display: grid; gap: 14px; }
+.pa-scene {
+  position: relative;
+  isolation: isolate;
+  margin: 0 -28px;
+  /* The screen under the top bar and above the Chronicle's line, and no more: the dock never falls below it. */
+  height: calc(100dvh - 118px);
+  min-height: 560px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'head aim'
+    'figure figure'
+    'dock dock';
+  padding: 24px 28px 22px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.35);
+}
+.pa-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 55% 40%; }
+.pa-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(10, 13, 14, 0.78) 0%, rgba(10, 13, 14, 0.15) 26%, rgba(10, 13, 14, 0) 55%, rgba(10, 13, 14, 0.75) 82%, var(--bg) 100%);
+}
+.pa-head { grid-area: head; display: flex; align-items: flex-end; gap: 14px; align-self: start; }
+.pa-head h1 { font-size: clamp(26px, 2.6vw, 38px); color: #f6e7bd; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9); line-height: 1.05; }
+.pa-stage { margin-top: 4px; color: #ece2c9; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
+.pa-aim { grid-area: aim; justify-self: end; align-self: start; display: grid; gap: 2px; text-align: right; max-width: 30ch; color: #efe6cf; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95); }
+.pa-label { font-size: var(--text-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--jade); }
+.pa-figure { grid-area: figure; position: relative; justify-self: center; align-self: stretch; width: min(560px, 100%); min-height: 0; display: flex; align-items: flex-end; }
+.pa-figure .bodymap-figure { max-width: none; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+.pa-figure .bodymap { height: auto; flex: 1 1 auto; min-height: 0; max-height: 600px; }
+.pa-feedback { position: absolute; left: 0; right: 0; top: 8%; text-align: center; font-weight: 700; font-size: var(--text-lg); min-height: 1.5em; text-shadow: 0 0 8px var(--bg), 0 0 14px var(--bg); pointer-events: none; }
+.pa-dock {
+  grid-area: dock;
+  justify-self: center;
+  width: min(640px, 100%);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 14px 18px;
+  border-radius: 4px;
+  background: rgba(12, 16, 17, 0.82);
+  border: 1px solid rgba(201, 162, 74, 0.3);
+}
+.pa-meter { width: 100%; display: grid; gap: 4px; }
+.pa-when { min-height: 1.4em; text-align: center; color: var(--jade); }
+.pa-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.pa-primary { min-height: 50px; min-width: 240px; font-size: var(--text-md); }
+.pa-rate { color: var(--text-dim); }
+.pa-rate .num { color: #efe3c4; font-variant-numeric: tabular-nums; }
+.pa-more { gap: 12px; }
+.pa-milestone {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--gold);
+  background: rgba(30, 23, 8, 0.9);
+  color: #fff1c8;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  animation: pa-earned 0.6s var(--ease-out) backwards;
+}
+.pa-milestone-han { font-size: 28px; color: var(--gold); writing-mode: vertical-rl; }
+.pa-milestone-sub { display: block; color: #e6d6ac; font-size: var(--text-sm); }
+@keyframes pa-earned { from { transform: translateY(-8px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .pa-milestone { animation: none; } }
+:root[data-motion='reduced'] .pa-milestone { animation: none; }
+
+@media (max-width: 760px) {
+  /* A phone: one column, read top to bottom; the milestone, when there is one, before the figure. */
+  .pa-scene {
+    margin: 0 -12px;
+    padding: 16px 12px 14px;
+    height: auto;
+    min-height: calc(100dvh - 210px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .pa-head { order: 1; }
+  .pa-aim { order: 2; max-width: none; }
+  .pa-milestone { order: 3; }
+  .pa-figure { order: 4; width: 100%; }
+  .pa-dock { order: 5; }
+  .pa-aim { justify-self: start; text-align: left; }
+  .pa-head h1 { font-size: 26px; }
+  .pa-figure { display: block; }
+  .pa-figure .bodymap-figure { height: auto; }
+  .pa-figure .bodymap { height: clamp(260px, 40svh, 360px); flex: none; }
+  .pa-primary { min-width: 0; flex: 1 1 100%; }
+  .pa-milestone { position: static; translate: none; grid-row: 3; align-self: start; flex-wrap: wrap; }
+}
+
+/* ── B: the road ───────────────────────────────────────────────────────────────────────────── */
+.pb { display: grid; gap: 16px; padding-bottom: 24px; }
+.pb-head {
+  position: relative;
+  isolation: isolate;
+  margin: 0 -28px;
+  padding: 22px 28px 14px;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  min-height: 110px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.35);
+}
+.pb-band { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 60% 35%; }
+.pb-head::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 13, 14, 0.94) 0%, rgba(10, 13, 14, 0.7) 50%, rgba(10, 13, 14, 0.3) 100%); }
+.pb-title h1 { font-size: clamp(24px, 2.4vw, 34px); color: #f6e7bd; line-height: 1.05; }
+.pb-stage { margin-top: 4px; color: #e6dcc3; }
+.pb-road { display: grid; gap: 10px; }
+.pb-steps { list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 0; overflow-x: auto; }
+.pb-step { flex: 1 0 92px; display: grid; justify-items: center; gap: 6px; position: relative; text-align: center; }
+.pb-step::before { content: ''; position: absolute; top: 9px; left: -50%; right: 50%; height: 2px; background: var(--border); z-index: 0; }
+.pb-step:first-child::before { display: none; }
+.pb-step.done::before, .pb-step.here::before { background: var(--jade); }
+.pb-dot { position: relative; z-index: 1; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--bg-2); }
+.pb-step.done .pb-dot { background: var(--jade); border-color: var(--jade); }
+.pb-step.here .pb-dot { border-color: var(--jade); box-shadow: 0 0 0 4px rgba(79, 191, 159, 0.2); }
+.pb-step-name { font-size: var(--text-xs); color: var(--text-dim); line-height: 1.2; overflow-wrap: anywhere; padding-inline: 2px; }
+.pb-step.here .pb-step-name { color: #efe3c4; font-weight: 600; }
+.pb-step.gate .pb-dot { border-radius: 2px; rotate: 45deg; }
+.pb-step.gate.open .pb-dot { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 4px rgba(201, 162, 74, 0.25); }
+.pb-step.gate.open .pb-step-name { color: var(--gold); font-weight: 600; }
+.pb-meter { display: grid; gap: 4px; }
+.pb-when { min-height: 1.4em; color: var(--jade); }
+.pb-milestone { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 10px 14px; border: 1px solid var(--gold); background: rgba(30, 23, 8, 0.85); color: #fff1c8; }
+.pb-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(240px, 340px); gap: 18px; align-items: start; }
+.pb-h { margin: 0 0 8px; font-family: var(--font-title); letter-spacing: var(--title-track); font-size: var(--text-md); color: var(--text-dim); font-weight: 600; }
+.pb-now, .pb-changed { display: grid; gap: 10px; align-content: start; padding: 14px 16px; background: rgba(21, 27, 28, 0.85); border: 1px solid var(--border); border-radius: 4px; }
+.pb-doing { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.pb-activity { font-size: var(--text-lg); color: #efe3c4; }
+.pb-decision { display: grid; gap: 6px; justify-items: start; }
+.pb-primary { min-height: 48px; min-width: 220px; font-size: var(--text-md); }
+.pb-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pb-next-h { margin-top: 10px; }
+.pb-next { display: grid; gap: 2px; }
+.pb-figure { margin: 0; display: grid; justify-items: center; gap: 4px; }
+.pb-figure .bodymap { height: clamp(260px, 38svh, 380px); }
+.pb-figure figcaption { min-height: 1.4em; font-weight: 700; }
+.proto-route select { flex: 1 1 160px; min-width: 0; }
+
+@media (max-width: 1100px) {
+  .pb-grid { grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); }
+  .pb-changed { grid-column: 1; }
+  .pb-figure { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (max-width: 760px) {
+  .pb-head { margin: 0 -12px; padding: 16px 12px 12px; min-height: 90px; }
+  .pb-grid { grid-template-columns: minmax(0, 1fr); }
+  .pb-figure { grid-column: auto; grid-row: 2; }
+  .pb-changed { grid-column: auto; }
+  .pb-step { flex-basis: 76px; }
+  .pb-primary { min-width: 0; width: 100%; }
+}
+
+/* The figure's own feedback line, said once by the variant instead. */
+.pa-figure .bodymap-feedback, .pb-figure .bodymap-feedback { display: none; }

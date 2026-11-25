@@ -1,0 +1,182 @@
+/* ── The road (CultivationPage.tsx, CultivationSeat; the interface redesign, direction B) ──
+   The page's painting as a band carrying the realm, the one large title on the page. Under it the
+   realm's stages as a road, then three parts side by side: Now (the activity and its one decision),
+   Just now and Next, and the seated cultivator. A phone reads them in one column, the decision
+   before the figure. Gold is kept for the breakthrough: the road's last marker and its line once it
+   is open. */
+.cultivation-page { container-type: inline-size; container-name: cultivation; }
+.cult-road-page { display: grid; gap: 18px; margin-bottom: 18px; }
+
+/* The band. */
+.cult-band {
+  position: relative;
+  isolation: isolate;
+  margin: 0 -28px;
+  min-height: 150px;
+  padding: 30px 28px 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(201, 162, 74, 0.45);
+  background: linear-gradient(180deg, #121819, var(--bg));
+}
+.cult-band-art { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 60% 38%; pointer-events: none; }
+.cult-band.has-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(10, 13, 14, 0.94) 0%, rgba(10, 13, 14, 0.78) 40%, rgba(10, 13, 14, 0.25) 75%, rgba(10, 13, 14, 0.1) 100%),
+    linear-gradient(0deg, var(--bg) 0%, rgba(10, 13, 14, 0) 45%);
+}
+.cult-band::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  width: min(420px, 60%);
+  height: 12px;
+  translate: -50% 0;
+  background: var(--ui-divider) center / contain no-repeat;
+  pointer-events: none;
+}
+.cult-band-title { flex: 1; min-width: 0; }
+.cult-band-title h1 {
+  font-size: clamp(28px, 3.2cqi, 42px);
+  line-height: 1.05;
+  color: #f6e7bd;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.cult-band-stage { margin-top: 6px; font-size: var(--text-lg); color: #e9dfc6; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
+.cult-band-guide { align-self: flex-end; }
+
+/* The road of stages. */
+.cult-road { display: grid; gap: 8px; }
+.cult-steps { position: relative; list-style: none; margin: 0; padding: 0 0 4px; display: flex; overflow-x: auto; scrollbar-width: thin; }
+.cult-step { flex: 1 0 88px; display: grid; justify-items: center; gap: 6px; position: relative; text-align: center; min-width: 0; }
+.cult-step::before { content: ''; position: absolute; top: 9px; left: -50%; right: 50%; height: 2px; background: var(--border-strong); z-index: 0; }
+.cult-step:first-child::before { display: none; }
+.cult-step.done::before,
+.cult-step.here::before { background: var(--jade); }
+.cult-dot { position: relative; z-index: 1; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--bg-2); }
+.cult-step.done .cult-dot { background: var(--jade); border-color: var(--jade); }
+.cult-step.here .cult-dot { border-color: var(--jade); box-shadow: 0 0 0 4px rgba(79, 191, 159, 0.22); }
+.cult-step-name { font-size: var(--text-xs); line-height: 1.2; color: var(--text-dim); padding-inline: 2px; overflow-wrap: anywhere; }
+.cult-step.here .cult-step-name { color: #efe3c4; font-weight: 600; }
+.cult-step.gate .cult-dot { border-radius: 2px; rotate: 45deg; }
+.cult-step.gate.open .cult-dot { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 4px rgba(201, 162, 74, 0.28); }
+.cult-step.gate.open .cult-step-name { color: var(--gold); font-weight: 600; }
+/* One line, held open whether it says a time or a pause. */
+.cult-when { min-height: 1.5em; color: var(--jade); }
+
+/* The milestone: the one gold on the page, and the only moment that moves on its own. */
+.cult-milestone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--gold);
+  background: rgba(36, 27, 9, 0.9);
+  color: #fff1c8;
+  animation: cult-earned 0.6s var(--ease-out) backwards;
+}
+.cult-milestone-han { font-size: 26px; color: var(--gold); writing-mode: vertical-rl; }
+.cult-milestone-words { flex: 1 1 18em; display: grid; gap: 2px; }
+.cult-milestone-words .text-sm { color: #e6d6ac; }
+button.gold-action {
+  border-image: none;
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, #6b5216, #3d2f0c);
+  color: #fff3d0;
+  font-weight: 600;
+  padding: 8px 18px;
+  box-shadow: 0 0 0 1px rgba(201, 162, 74, 0.35), 0 6px 22px rgba(201, 162, 74, 0.22);
+}
+@media (hover: hover) and (pointer: fine) {
+  button.gold-action:hover:not(:disabled) { filter: none; border-color: #f0cf7c; background: linear-gradient(180deg, #7a5f1b, #46360f); }
+}
+@keyframes cult-earned { from { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .cult-milestone { animation: none; } }
+
+/* Now, Just now and Next, and the figure. */
+.cult-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(250px, 360px);
+  grid-template-areas: 'now changed figure';
+  gap: 18px;
+  align-items: start;
+}
+.cult-now, .cult-changed {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 14px 16px;
+  background: rgba(21, 27, 28, 0.88);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.cult-now { grid-area: now; }
+.cult-changed { grid-area: changed; }
+.cult-figure { grid-area: figure; min-width: 0; }
+.cult-figure .bodymap { height: clamp(280px, 40svh, 400px); }
+.cult-h { margin: 0; font-family: var(--font-title); letter-spacing: var(--title-track); font-size: var(--text-md); font-weight: 600; color: var(--text-dim); }
+.cult-next-h { margin-top: 6px; }
+.cult-activity { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.cult-doing { font-size: var(--text-lg); color: #efe3c4; }
+.cult-rate { font-size: var(--text-sm); }
+.cult-rate .num { color: #efe3c4; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cult-rate-more { margin-left: 8px; color: var(--jade); text-decoration: underline; text-underline-offset: 3px; }
+.cult-decision { display: grid; gap: 6px; justify-items: start; }
+.cult-decision .guide-button,
+.cult-primary { min-height: 50px; min-width: 240px; font-size: var(--text-md); }
+.cult-settings { display: grid; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+.cult-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.cult-next { display: grid; gap: 4px; justify-items: start; }
+.cult-roads:empty { display: none; }
+/* The breakdown the activity's qi/s leads to, lit when it arrives. */
+.cult-speed-target { outline: none; }
+
+/* Narrower: the figure beside Now, Just now and Next under them. */
+@container cultivation (max-width: 1050px) {
+  .cult-grid { grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); grid-template-areas: 'now figure' 'changed figure'; }
+}
+/* A phone: one column. The decision before the figure, what changed after it. */
+@container cultivation (max-width: 700px) {
+  .cult-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'now' 'figure' 'changed'; }
+  .cult-figure { justify-self: center; width: 100%; max-width: 320px; }
+  .cult-figure .bodymap { height: clamp(240px, 34svh, 320px); }
+  .cult-decision { justify-items: stretch; }
+  .cult-decision .guide-button, .cult-primary { min-width: 0; width: 100%; }
+  /* Stop stays a small secondary press under the main one. */
+  .cult-decision > button.small { justify-self: start; }
+  .cult-step { flex-basis: 74px; }
+}
+@media (max-width: 760px) {
+  .cult-band { margin: 0 -12px; min-height: 112px; padding: 20px 12px 12px; }
+  .cult-band-title h1 { font-size: 26px; }
+  .cult-band-stage { font-size: var(--text-md); }
+  .cult-band .page-seal { width: 44px; height: 44px; }
+  .cult-band .page-seal .han { font-size: 19px; }
+}
+:root[data-header='compact'] .cult-band { min-height: 96px; padding-top: 14px; }
+
+/* A control that reads as words in a line: no frame, the jade of anything you can follow. */
+button.link-button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+button.link-button:active:not(:disabled) { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  button.link-button:hover:not(:disabled) { filter: none; text-decoration: underline; text-underline-offset: 3px; }
+}
+.cult-steps:focus-visible { outline: 2px solid var(--border-strong); outline-offset: 2px; }

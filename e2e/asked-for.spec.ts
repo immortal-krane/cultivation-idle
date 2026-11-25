@@ -51,7 +51,8 @@ test('the sect vault takes as many as you choose in one press', async ({ page })
   const take = page.getByRole('button', { name: /^Take 3 / }).first();
   await expect(take).toBeEnabled();
   await take.click();
-  await expect(page.locator('.log-entry').filter({ hasText: /for 3× / }).first()).toBeVisible();
+  // Said in the Chronicle: on its line under the page, or in the scroll once it is opened.
+  await expect(page.locator('.log-entry, .chronicle-line-text').filter({ hasText: /for 3× / }).first()).toBeAttached();
 });
 
 test('every inheritance shows what it gives without being held', async ({ page }) => {

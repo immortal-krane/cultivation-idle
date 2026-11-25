@@ -1,0 +1,136 @@
+/* ── The Storage Ring (BankPage.tsx; the interface redesign, 2026-11-24) ──
+   What you wear in one strip; then the ring itself, with its search, order and kinds right over the
+   slots they sort, and the chosen item beside it, kept in view as the ring scrolls. On a phone the
+   chosen item is a sheet over the ring. */
+.ring-h {
+  font-family: var(--font-title);
+  letter-spacing: var(--title-track);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--gold);
+  margin: 0;
+}
+
+/* What you wear: three slots across, each a line with its press, then what it gives. */
+.ring-worn { display: grid; gap: 10px; margin-bottom: 14px; }
+.ring-worn-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 8px 20px; }
+.ring-worn-slot { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.ring-worn-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.ring-worn-label { flex: 0 0 100%; }
+.ring-worn-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.ring-worn .mod-list { display: flex; flex-wrap: wrap; gap: 0 12px; padding: 0; list-style: none; }
+.ring-sets > summary { cursor: pointer; color: var(--text-dim); }
+
+/* The ring and the chosen item. */
+.ring {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+  gap: 18px;
+  align-items: start;
+}
+.ring-collection { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.ring-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px; }
+.ring-tools label { display: grid; gap: 4px; }
+.ring-search { flex: 1 1 220px; }
+.ring-search input { width: 100%; }
+.ring-tools > .row { margin: 0; }
+/* The kinds: one scrolling row of slips, so twenty kinds never stand as a wall over the ring. */
+.ring-filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding-bottom: 4px;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
+  padding-right: 24px;
+}
+.ring-filters > button {
+  flex: 0 0 auto;
+  border-image: none;
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  background: rgba(21, 27, 28, 0.85);
+  color: var(--text-dim);
+  font-size: var(--text-sm);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+.ring-filters > button.active { border-color: var(--gold); color: #f3e2b4; background: rgba(60, 46, 20, 0.9); }
+
+/* The chosen item: kept in view beside the ring while it scrolls. */
+.ring-detail {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100dvh - 190px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 10px;
+}
+.ring-detail-head { display: flex; align-items: flex-start; gap: 12px; }
+.ring-detail-title { flex: 1; min-width: 0; }
+.ring-detail-title h2 { font-size: var(--text-lg); line-height: 1.2; overflow-wrap: anywhere; }
+.ring-detail-title h2:focus { outline: none; }
+.ring-detail-title h2:focus-visible { outline: 2px solid var(--border-strong); outline-offset: 2px; }
+.ring-detail-close { display: none; }
+.ring-actions { gap: 8px; }
+.ring-actions .primary { min-width: 96px; }
+
+@media (max-width: 1000px) {
+  .ring { grid-template-columns: minmax(0, 1fr) minmax(260px, 320px); }
+}
+
+/* A phone: the ring fills the screen, and the chosen item comes up from the foot as a sheet with
+   its actions at the top, closed with ✕ or Escape. Nothing is chosen, nothing shows. */
+@media (max-width: 760px) {
+  /* The ring before what you wear: what a phone opens this page for is in its first screen. */
+  .ring-page { display: flex; flex-direction: column; }
+  .ring-page > .ring { order: 1; margin-bottom: 14px; }
+  .ring-page > .ring-worn { order: 2; }
+  .ring { grid-template-columns: minmax(0, 1fr); }
+  .ring-detail {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 44;
+    max-height: min(72dvh, 640px);
+    margin: 0;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.6);
+    /* Shut, it is not there at all (out of the tab order and the reading order); opened, it rises
+       from the foot of the screen. */
+    display: none;
+    transition: transform 0.22s var(--ease-out);
+  }
+  .ring-detail.sheet-open { display: flex; transform: none; }
+  /* Over `.col`, which would otherwise show it. */
+  .ring > .ring-detail:not(.sheet-open) { display: none; }
+  @starting-style {
+    .ring-detail.sheet-open { transform: translateY(105%); }
+  }
+  .ring-detail-close { display: inline-block; }
+  .ring-tools { gap: 8px; }
+  .ring-sort { flex: 1 1 140px; }
+  .ring-sort select { width: 100%; }
+  .ring-filters { scrollbar-width: none; }
+  .ring-filters::-webkit-scrollbar { display: none; }
+  .ring-worn-slots { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring-detail, .ring-detail.sheet-open { transition: none; }
+}
+
+/* Gear that would only raise your numbers, with its Equip (BankPage.tsx, BetterGear). */
+.ring-better { display: grid; gap: 6px; padding-bottom: 10px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+.ring-better-h { font-size: var(--text-sm); font-weight: 600; color: var(--gold); margin: 0; }
+.ring-better-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.ring-better-row > :first-child { flex: 1 1 12em; min-width: 0; }
+.ring-collection > .ring-better { padding: 10px 12px; border: 1px solid rgba(201, 162, 74, 0.35); border-radius: var(--radius); background: rgba(21, 27, 28, 0.85); }
+
+/* The junk, as one line over the ring: what it is worth and the pedlar who takes it from here. */
+.ring-junk { gap: 6px 14px; padding: 8px 12px; border: 1px dashed rgba(201, 162, 74, 0.4); border-radius: var(--radius); }
+.ring-worn-sets { padding-top: 6px; border-top: 1px solid var(--border); }

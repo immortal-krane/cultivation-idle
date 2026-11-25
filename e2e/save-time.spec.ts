@@ -52,7 +52,8 @@ test('every finished daily task is claimed in one press, with one receipt', asyn
   const label = (await claim.innerText()).trim();
   const ready = label === 'Claim it' ? 1 : Number(label.replace(/\D/g, ''));
   await claim.click();
-  await expect(page.getByText(/daily tasks? claimed/).first()).toBeVisible();
+  // The receipt on the page, or the Chronicle's line where it says the same.
+  await expect(page.getByText(/daily tasks? claimed|Claimed \d+ daily tasks?/).first()).toBeVisible();
   const claimed = await game(page, (g) => (g.state as unknown as { daily: { tasks: { claimed: boolean }[] } }).daily.tasks.filter((t) => t.claimed).length);
   expect(claimed).toBe(ready);
 });
@@ -71,7 +72,7 @@ test('a missing ingredient opens its source, and Back returns to the same plan',
   const bar = page.getByRole('region', { name: 'Back to your plan' });
   await expect(bar).toContainText('Refining Stone ×7');
   await expect(page.getByRole('heading', { name: 'Mining' }).first()).toBeVisible();
-  await bar.getByRole('button', { name: 'Back', exact: true }).click();
+  await bar.getByRole('button', { name: /^Back to / }).click();
   const back = page.locator('details.work-queue');
   await expect(back.getByLabel('Recipe to queue')).toHaveValue('forge_refining_stone');
   await expect(back.getByLabel('How many times')).toHaveValue('7');

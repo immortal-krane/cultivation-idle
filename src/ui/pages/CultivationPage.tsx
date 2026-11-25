@@ -51,12 +51,19 @@ import { skillLevel } from '../../engine/systems/skills';
 import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
 import { DEMON_CHANCE, estimateTribulation, heartDemonParts, RESOLVE_LUCK, tribulationNeeds } from '../../engine/systems/tribulation';
 import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
-import { RealmEmblem } from '../art/Art';
 import { BodyMap } from '../BodyMap';
 import { collectSources } from '../../engine/modifiers';
 import { DantianRefiningPanel } from '../DantianRefining';
-import { Bar, ConfirmButton, ModifierList, PageHeader, RealClock, ToxicityTag } from '../components';
-import { duration, fmt, fmtBar, fmtInt, pct } from '../format';
+import { Bar, ConfirmButton, ModifierList, RealClock, ToxicityTag } from '../components';
+import { headerArt } from '../art/gameArt';
+import { PAGE_SEAL } from '../han';
+import { useOpenGuide } from '../pageKey';
+import { RoadSwitch } from '../RoadSwitch';
+import { activityLabel } from '../attention';
+import { focusOnPage } from '../focus';
+import { DailyFortune } from '../DailyFortune';
+import { useNextGoal } from '../useNextGoal';
+import { about, duration, fmt, fmtBar, fmtInt, pct } from '../format';
 import { StatSum, SumRows } from '../StatSum';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
@@ -70,6 +77,7 @@ import { BeyondHeaven } from '../BeyondHeaven';
 import { ImmortalPowers } from '../ImmortalPowers';
 import { pillEffects } from '../pillEffects';
 import './cultivation.css';
+import './seat.css';
 import { FavStar } from '../FavStar';
 import { favouritesFirst } from '../../engine/systems/presets';
 import { LordWays } from '../LordWays';
@@ -87,8 +95,6 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
   const game = useGame();
   const s = game.state;
   const p = s.player;
-  const realm = REALMS[p.realm];
-  const meditating = s.action?.type === 'meditate';
   // The stage you opened the page at. A different one now means it was reached while you watched,
   // and only then does its name fade in (keyed, so it plays once per stage, not on every tick).
   const stageKey = `${p.realm}:${p.stage}`;
@@ -109,35 +115,17 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
   }, [game]);
 
   return (
-    <div>
-      <PageHeader emblem icon={<RealmEmblem realm={p.realm} size={46} />}         title={realmTitle(p.realm)}
-        subtitle={
-          <span key={stageKey} className={stageArrived ? 'stage-arrived' : undefined}>
-            {realm.stageNames[p.stage]}
-          </span>
-        }
-      >
-        <button
-          className={meditating ? '' : 'primary'}
-          data-tour="meditate"
-          onClick={() => (meditating ? game.stopAction() : game.meditate())}
-        >
-          {meditating ? 'Stop meditating' : 'Enter meditation'}
-        </button>
-      </PageHeader>
+    <div className="cultivation-page">
+      <CultivationSeat stageKey={stageKey} stageArrived={stageArrived} />
       <RoadLine outlook={qiOutlook(game)} />
 
-      {/* One column, in the order the page is used: circulate, watch the base fill, then the
-          breakthrough it fills toward, right under the base rather than below the pills and effects
-          (a design review, 2026-11-13: the biggest moment in the game sat under the inventory). The
-          painting that used to sit here is now the backdrop behind the whole game (see
-          .app-backdrop in layout.css). */}
+      {/* Under the seat, in the order the page is used: the day's notices, the base and its meters,
+          then the breakthrough it fills toward (a design review, 2026-11-13), then the rest. */}
       <div className="col stack-4 cultivation-column">
-        <ProgressStrip />
+        <DailyFortune />
         <RealmNotice />
         <HeavensJealousyPanel />
         {s.playSec > 3600 && <StatsAsk />}
-        <CirculationPanel />
         <BasePanel />
         {isLastStage(s) && s.circulation.phase === 'stabilize' ? <BreakthroughPanel onStorm={onStorm} /> : <NextBreakthrough />}
         {s.storm?.byHand && <HandStorm />}
@@ -156,48 +144,259 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
 }
 
 /**
- * Where you stand, at the top of the page: the stage, the meter that is filling now and when it
- * fills. On a phone the circulation panel (the figure, Guide Qi, route and pace) takes the whole
- * first screen, and "how close am I" was a scroll away (a design review, 2026-11-13). The full
- * meters stay in the Cultivation Base below; this is the one line you look at between presses.
+ * The road (the interface redesign, direction B, 2026-11-24): the page's painting as a band with the
+ * realm; the realm's stages as a road, the one you stand on lit and the breakthrough at its end;
+ * then Now (what you are doing and the one decision), Just now (what your last press or stage did)
+ * and Next, with the seated cultivator beside them. A newcomer can say what they are doing, what
+ * changed when they acted, and what they are working toward, without the guide. The route and pace
+ * sit in Now; the meters, the arithmetic and the breakthrough's preparation below.
  */
-function ProgressStrip() {
+function CultivationSeat({ stageKey, stageArrived }: { stageKey: string; stageArrived: boolean }) {
   const game = useGame();
   const s = game.state;
   const p = s.player;
   const c = s.circulation;
+  const realm = REALMS[p.realm];
+  const meditating = s.action?.type === 'meditate';
+  const openGuide = useOpenGuide();
+  const art = headerArt('cultivation');
+  return (
+    <div className={`cult-road-page ${meditating ? '' : 'idle'}`}>
+      <header className={`cult-band ${art ? 'has-art' : ''}`} data-bleed>
+        {art && <img className="cult-band-art" src={art} alt="" aria-hidden="true" />}
+        <span className="page-seal" aria-hidden="true">
+          <span className="han">{PAGE_SEAL.cultivation}</span>
+        </span>
+        <div className="cult-band-title">
+          <h1 id="cult-title">{realmTitle(p.realm)}</h1>
+          <div className="cult-band-stage">
+            <span key={stageKey} className={stageArrived ? 'stage-arrived' : undefined}>
+              {realm.stageNames[p.stage]}
+            </span>
+            <span className="muted"> · {PHASE_INFO[c.phase].name}</span>
+          </div>
+        </div>
+        {openGuide && (
+          <button className="small cult-band-guide" onClick={() => openGuide('cultivation')} aria-label="Guide to this page">
+            Guide
+          </button>
+        )}
+      </header>
+
+      <StageRoad />
+
+      <div className="cult-grid">
+        <section className="cult-now" aria-labelledby="cult-now-h">
+          <h2 id="cult-now-h" className="cult-h">
+            Now
+          </h2>
+          <SeatActivity />
+          <div className="cult-decision">
+            {meditating ? (
+              <>
+                <GuideControls />
+                <button className="small" data-tour="meditate" onClick={() => game.stopAction()}>
+                  Stop meditating
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="primary cult-primary" data-tour="meditate" onClick={() => game.meditate()}>
+                  Enter meditation
+                </button>
+                <span className="faint text-xs">Meditation fills your base. Guide Qi adds to it while you watch.</span>
+              </>
+            )}
+          </div>
+          <div className="cult-settings">
+            <CirculationSettings />
+            <QiDiversion />
+          </div>
+        </section>
+
+        <section className="cult-changed" aria-labelledby="cult-just-h">
+          <h2 id="cult-just-h" className="cult-h">
+            Just now
+          </h2>
+          <JustNow />
+          <h2 className="cult-h cult-next-h">Next</h2>
+          <NextOnTheRoad />
+        </section>
+
+        <div className="cult-figure">
+          <BodyMap seated />
+        </div>
+      </div>
+
+      <div className="cult-roads">
+        <RoadSwitch here="qi" />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * What you are doing, and how fast it goes, with the way to where that speed comes from: the
+ * breakdown under the base, opened and brought into view.
+ */
+function SeatActivity() {
+  const game = useGame();
+  const s = game.state;
+  const meditating = s.action?.type === 'meditate';
+  const rate = cultivationRate(s, game.mods());
+  const med = meditationRate(s, game.mods());
+  const perSec = meditating ? med.perSec : rate.total * PASSIVE_CULTIVATION;
+  return (
+    <div className="cult-activity">
+      <span className="cult-doing">{activityLabel(s)}</span>
+      <button
+        type="button"
+        className="link-button cult-rate"
+        onClick={() => focusOnPage('speed')}
+        aria-label={`${fmt(perSec, 2)} qi a second${meditating ? '' : ', a passive trickle'}. Where it comes from`}
+      >
+        <span className="num">{fmt(perSec, 2)}</span> qi/s{!meditating && ' trickle'}
+        <span className="cult-rate-more">Where it comes from</span>
+      </button>
+    </div>
+  );
+}
+
+/**
+ * The realm's stages as a road: those behind you filled, the one you stand on lit, those ahead
+ * open, and the breakthrough at its end, gold once it is open (the game's one earned gold). Under
+ * it the meter filling now and when it fills, a line held open so nothing moves as it changes.
+ */
+function StageRoad() {
+  const game = useGame();
+  const s = game.state;
+  const p = s.player;
+  const c = s.circulation;
+  const realm = REALMS[p.realm];
   const meditating = s.action?.type === 'meditate';
   const req = currentRequirement(s);
   const filling = c.phase === 'accumulate';
   const next = REALMS[p.realm + 1];
-  const ready = isLastStage(s) && c.phase === 'stabilize' && !!next && nextRealmAvailable(s);
+  const open = !!next && nextRealmAvailable(s);
+  const ready = isLastStage(s) && c.phase === 'stabilize' && open;
   const toBreakthrough = () => {
     const heading = document.getElementById('breakthrough-heading');
     heading?.scrollIntoView({ block: 'start' });
     heading?.focus({ preventScroll: true });
   };
+  const strip = useRef<HTMLOListElement>(null);
+  // The stage you stand on, in sight in the strip (only the strip scrolls, never the page).
+  useEffect(() => {
+    const ol = strip.current;
+    const here = ol?.querySelector<HTMLElement>('[aria-current="step"]');
+    if (ol && here) ol.scrollLeft = Math.max(0, here.offsetLeft - ol.clientWidth / 2 + here.offsetWidth / 2);
+  }, [p.realm, p.stage]);
   return (
-    <section className="panel col progress-strip" aria-label="Cultivation progress">
-      <div className="spread wrap">
-        <span className="text-sm">
-          <strong>{REALMS[p.realm].stageNames[p.stage]}</strong> <span className="muted">· {PHASE_INFO[c.phase].name}</span>
-        </span>
-        {meditating ? <TimeToNext /> : <span className="muted text-sm">Paused while you are not meditating</span>}
-      </div>
+    <section className="cult-road" role="region" aria-label="Cultivation progress">
+      {/* A sideways strip when the stages outrun the width (a phone): reachable by keyboard to scroll it,
+          and turned to the stage you stand on. */}
+      <ol ref={strip} className="cult-steps" aria-label={`The road through ${realm.name}`} tabIndex={0} data-scroll-x>
+        {realm.stageNames.map((name, i) => {
+          const at = i < p.stage ? 'done' : i === p.stage ? 'here' : 'ahead';
+          return (
+            <li key={name} className={`cult-step ${at}`} aria-current={at === 'here' ? 'step' : undefined}>
+              <span className="cult-dot" aria-hidden="true" />
+              <span className="cult-step-name">
+                {name}
+                {at === 'done' && <span className="sr-only">, passed</span>}
+              </span>
+            </li>
+          );
+        })}
+        <li className={`cult-step gate ${ready ? 'open' : ''}`}>
+          <span className="cult-dot" aria-hidden="true" />
+          <span className="cult-step-name">{next ? (open ? `Breakthrough: ${next.name}` : `${next.name}, sealed for now`) : 'The peak of the known world'}</span>
+        </li>
+      </ol>
       {filling ? (
-        <Bar kind="violet" value={p.cultivation} max={req} label={`Qi ${fmt(p.cultivation)} / ${fmt(req)}`} />
+        <Bar tall kind="violet" value={p.cultivation} max={req} label={`Qi ${fmt(p.cultivation)} / ${fmt(req)}`} />
       ) : (
-        <Bar kind="qi" trail value={c.stability} max={100} label={`Stability ${c.stability.toFixed(0)} / 100`} />
+        <Bar tall kind="qi" trail value={c.stability} max={100} label={`Stability ${c.stability.toFixed(0)} / 100`} />
       )}
+      <div className="cult-when text-sm">
+        {ready ? null : meditating ? <TimeToNext /> : <span className="muted">Paused: qi only gathers while you meditate.</span>}
+      </div>
       {ready && (
-        <div className="spread wrap progress-ready">
-          <span className="gold text-sm">The breakthrough to {next.name} is open.</span>
-          <button className="small" onClick={toBreakthrough}>
-            Prepare it
+        <div className="cult-milestone">
+          <span className="cult-milestone-han" aria-hidden="true">
+            破境
+          </span>
+          <span className="cult-milestone-words">
+            <strong>The breakthrough to {next.name} is open.</strong>
+            <span className="text-sm">Choose your pills and face it when you are ready.</span>
+          </span>
+          <button className="gold-action" onClick={toBreakthrough}>
+            Prepare the breakthrough
           </button>
         </div>
       )}
     </section>
+  );
+}
+
+/**
+ * What changed, this sitting: each Guide Qi's result and each stage reached, newest first, kept on
+ * screen long enough to read (the press's own word under the button lasts under a second).
+ */
+function JustNow() {
+  const game = useGame();
+  const s = game.state;
+  const p = s.player;
+  const meditating = s.action?.type === 'meditate';
+  const [items, setItems] = useState<{ id: number; text: string; tone: string }[]>([]);
+  const seen = useRef({ at: game.lastGuide?.at ?? 0, stage: `${p.realm}:${p.stage}`, n: 0 });
+  const guide = game.lastGuide;
+  const stage = `${p.realm}:${p.stage}`;
+  useEffect(() => {
+    const add = (text: string, tone: string) => setItems((list) => [{ id: ++seen.current.n, text, tone }, ...list].slice(0, 4));
+    if (guide && guide.at !== seen.current.at) {
+      seen.current.at = guide.at;
+      add(
+        guide.result === 'resonance' ? 'Resonance: this lap yields more' : guide.result === 'miss' ? 'Misstep: the qi churns, and turbulence rises' : guide.result === 'blocked' ? 'The route is blocked' : 'Guided: the qi follows the route',
+        guide.result === 'resonance' ? 'jade' : guide.result === 'miss' ? 'danger-text' : guide.result === 'blocked' ? 'warning-text' : 'muted',
+      );
+    }
+    if (stage !== seen.current.stage) {
+      seen.current.stage = stage;
+      add(`Reached ${REALMS[p.realm].stageNames[p.stage]}`, 'jade');
+    }
+  }, [guide, stage, p.realm, p.stage]);
+  if (items.length === 0)
+    return <span className="faint text-sm">{meditating ? 'Press Guide Qi as the pulse reaches a glowing acupoint; what it does shows here.' : 'Nothing yet this sitting.'}</span>;
+  return (
+    <ul className="cult-list" aria-live="polite">
+      {items.map((x) => (
+        <li key={x.id} className={`text-sm ${x.tone}`}>
+          {x.text}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The next thing worth aiming for (engine/systems/goals.ts), with the way there when it is elsewhere. */
+function NextOnTheRoad() {
+  const game = useGame();
+  const go = useGo();
+  const goal = useNextGoal(game);
+  const elsewhere = (goal.go ?? goal.page) !== 'cultivation';
+  return (
+    <div className="cult-next">
+      <span>{goal.text}</span>
+      {goal.etaSec !== null && <span className="faint text-sm">{about(goal.etaSec)}</span>}
+      {elsewhere && (
+        <span>
+          <button className="small" onClick={() => go(goal.go ?? goal.page, goal.focus)}>
+            Go there
+          </button>
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -216,30 +415,6 @@ function RealmNotice() {
     <div className={`text-sm ${next.open ? 'jade' : 'muted'}`}>
       🌀 {next.open ? `The ${next.def.name} is open for ${left} more. Enter it from Combat, World Events.` : `The ${next.def.name} opens in ${left}.`} <RealClock />
     </div>
-  );
-}
-
-function CirculationPanel() {
-  const s = useGame().state;
-  const meditating = s.action?.type === 'meditate';
-  return (
-    <section className="panel circulation-panel">
-      <div className="spread mb-2">
-        <h3>Qi Circulation</h3>
-        <span className="faint text-xs detail-2">{routeDef(s.circulation.route).points.length} acupoints</span>
-      </div>
-      <div className="circulation-grid">
-        <BodyMap seated />
-        <div className="col circulation-controls">
-          <GuideControls />
-          {/* Right under Guide Qi, which it explains: it used to sit at the foot of the column,
-              below the route, pace and lap figures, while the button above it was greyed out. */}
-          {!meditating && <div className="warning-text text-sm">Qi only circulates while meditating.</div>}
-          <CirculationSettings />
-          <QiDiversion />
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -417,7 +592,8 @@ function BasePanel() {
       <FlawControls />
 
       {/* Folded, so it costs nothing to show at the standard level of detail as well as the full. */}
-      <details className="detail-2">
+      {/* Shown at every level of detail: the seat's qi/s and the Overview both lead here. */}
+      <details className="cult-speed">
         <summary className="muted text-sm" style={{ cursor: 'pointer' }}>Cultivation speed breakdown</summary>
         <div className="kv mt-2">
           <span>Cultivation speed</span>
@@ -431,10 +607,13 @@ function BasePanel() {
         </div>
         {rate.floored && <div className="faint text-xs mt-2">Your penalties are heavier than the game allows: the percentages stop at -90%, so you still cultivate at a tenth.</div>}
         <StatSum>
-          <SumRows
-            rows={rate.steps.map((st, i) => ({ label: i === 0 ? st.label : `× ${st.label}`, text: st.text, sub: st.sub }))}
-            total={{ label: 'Cultivation speed', text: `${fmt(rate.total, 2)} qi/s` }}
-          />
+          {/* Where "Where it comes from" lands: both folds above it open, and it is brought into view. */}
+          <div data-focus="speed" tabIndex={-1} className="cult-speed-target" aria-label="Where the cultivation speed comes from">
+            <SumRows
+              rows={rate.steps.map((st, i) => ({ label: i === 0 ? st.label : `× ${st.label}`, text: st.text, sub: st.sub }))}
+              total={{ label: 'Cultivation speed', text: `${fmt(rate.total, 2)} qi/s` }}
+            />
+          </div>
           <SumRows
             title="While meditating"
             rows={[

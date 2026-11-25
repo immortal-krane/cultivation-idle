@@ -48,6 +48,17 @@ export function DeviceSettingsFields({ group = 'all' }: { group?: DeviceGroup })
       {show('motion') && toggle('Reduced motion', 'reducedMotion', 'Replaces movement with gentle fades.')}
       {show('display') && toggle('Compact page headers', 'compactHeader', 'Each page’s painting as a shorter band, so more of the page fits on the first screen.')}
       {show('display') && toggle('Compact view', 'compactView', 'Tighter spacing on every page, so more of it fits at once. The same pages and everything on them.')}
+      {/* How the Chronicle sits on a wide screen (settings, chronicleView): the same choice its own
+          "Keep beside the page" and "One line" buttons make. */}
+      {show('display') && (
+        <label className="setting-row" key="chronicleView">
+          <span>
+            Keep the Chronicle beside the page
+            <div className="faint text-xs">On a wide screen, the whole Chronicle open in a column beside every page. Off, its latest entry is one line under the page, and pressing it opens the rest. A phone always opens it from the seal.</div>
+          </span>
+          <input type="checkbox" checked={settings.chronicleView === 'column'} onChange={(e) => updateSettings({ chronicleView: e.target.checked ? 'column' : 'line' })} />
+        </label>
+      )}
       {show('motion') && toggle('Walking the world', 'walking', 'A Walk button on the map and in each town, to walk the region you stand in, in 3D. Off, the world is the map alone.')}
       {show('display') && toggle('Tick items you have had', 'codexTick', 'A green ✓ beside items already in your codex, in markets, the auction and the travelling merchants, so the new ones stand out.')}
       {show('start') && toggle('Open straight into the game', 'skipMenu', 'Skip the main menu and carry on with your last cultivator. Return to main menu still brings it back.')}

@@ -77,6 +77,9 @@ test('Tab reaches a fold summary and skips what is inside the closed fold', asyn
   await enter(page);
   await page.keyboard.press('Control+k');
   await expect(search(page)).toBeVisible();
+  // The search itself, not the box that stands in while it is fetched (ui/LazyWait.tsx): the fold is
+  // added to the dialog that stays.
+  await expect(search(page).getByRole('listbox')).toBeAttached();
   await search(page).evaluate((d) => {
     const box = document.createElement('div');
     box.innerHTML = '<details id="fold"><summary id="fold-sum">More</summary><button id="fold-btn">Hidden</button></details>';

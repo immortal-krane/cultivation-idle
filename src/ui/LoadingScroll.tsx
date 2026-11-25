@@ -4,12 +4,17 @@ import { loadingPaintings } from './art/gameArt';
 
 /**
  * While a walk or a room loads: a scene from the story mounted as a handscroll (art/loading/), a
- * tip under it, and what is loading. It stays a moment once the scene behind it is ready, so the
- * painting is seen and not flashed; a click past then goes straight in. With no paintings yet it
- * is the words alone.
+ * tip under it, and what is loading. With no paintings yet it is the words alone.
+ *
+ * Only for a real wait (the interface review, 2026-11-24, finding 6): a scene already fetched opens
+ * at once, with no scroll at all. Once the scene is ready, an Enter button (focused, so the Enter key
+ * works too) goes straight in, set apart from Next tip; a player who just watches is taken in after
+ * the scroll has been up a moment, so the painting is seen and not flashed.
  */
 
-/** The least time the scroll is up, in milliseconds, however fast the scene behind it loads. */
+/** How long a scene may take before the scroll is drawn at all: one ready sooner opens straight away. */
+const QUIET_FOR = 250;
+/** When the scroll steps aside by itself once the scene is ready, counted from when it was drawn. */
 const SHOWN_AT_LEAST = 2500;
 
 const pick = <T,>(list: readonly T[]): T | undefined => list[Math.floor(Math.random() * list.length)];
@@ -45,14 +50,21 @@ function LoadingScroll({ label, ready, onDone }: { label: string; ready: boolean
   const [painting] = useState(() => pick(loadingPaintings()));
   const [tips] = useState(tipsHere);
   const [tip, setTip] = useState(() => Math.floor(Math.random() * tips.length));
+  const [drawn, setDrawn] = useState(false);
   const [waited, setWaited] = useState(false);
   useEffect(() => {
-    const t = window.setTimeout(() => setWaited(true), SHOWN_AT_LEAST);
-    return () => window.clearTimeout(t);
+    const show = window.setTimeout(() => setDrawn(true), QUIET_FOR);
+    const done = window.setTimeout(() => setWaited(true), QUIET_FOR + SHOWN_AT_LEAST);
+    return () => {
+      window.clearTimeout(show);
+      window.clearTimeout(done);
+    };
   }, []);
   useEffect(() => {
-    if (ready && waited) onDone();
-  }, [ready, waited, onDone]);
+    // Ready before the scroll was drawn (the scene was already here), or ready and seen long enough.
+    if (ready && (!drawn || waited)) onDone();
+  }, [ready, drawn, waited, onDone]);
+  if (!drawn) return null;
 
   return (
     <div
@@ -84,8 +96,21 @@ function LoadingScroll({ label, ready, onDone }: { label: string; ready: boolean
         </button>
       </div>
       <div className="loading-what" role="status">
-        {label}
+        {ready ? 'Ready.' : label}
       </div>
+      {ready && (
+        <button
+          type="button"
+          className="primary loading-enter"
+          autoFocus
+          onClick={(e) => {
+            e.stopPropagation();
+            onDone();
+          }}
+        >
+          Enter
+        </button>
+      )}
     </div>
   );
 }

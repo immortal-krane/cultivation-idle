@@ -204,7 +204,9 @@ const TOUR: SpotlightStep[] = [
     advance: 'button',
   },
   {
-    target: ['.log-panel', '.log-toggle'],
+    // The Chronicle's line under the page, the whole scroll when it is kept beside the page, or the
+    // phone's seal: whichever this screen shows (tried in order, App.tsx).
+    target: ['.chronicle-line', '.app.log-column .log-panel', '.log-toggle'],
     title: 'Everything that happens is written down',
     body: 'The Chronicle keeps a record. When something changes and you did not see why, the reason is in here.',
     advance: 'button',

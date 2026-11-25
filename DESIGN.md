@@ -51,6 +51,37 @@ Motion reports an event. It never announces itself.
 - Never animate on scroll, never animate idle decoration, never move something the player is reading.
 - Everything must survive `prefers-reduced-motion: reduce` and the in-game toggle, which replace movement with a fade.
 
+- **Frequency decides movement.** What a player does dozens of times an hour (changing page, choosing
+  an item, pressing Guide Qi) answers at once, with no entrance. Rare moments (a stage reached, a
+  breakthrough, a storm) may move more. Sheets and drawers slide in about 0.2s with `--ease-out`.
+
+## 4a. Composing a screen (the interface redesign, 2026-11-24)
+
+The shell, Cultivation, Overview and the Storage Ring were rebuilt on these rules. New screens follow them.
+
+- **The road (direction B, chosen 2026-11-24).** An activity screen has four parts: where you stand
+  (a road of stages or a target), Now (what you are doing and its one decision), Just now (what the
+  last action did, kept long enough to read) and Next. Cultivation is built this way; Combat, the
+  professions and the Storage Ring follow it. Gold is for the earned moment only (the open breakthrough).
+- **One strong title a screen.** The display face at full size once (a page banner or the
+  Cultivation seat). Section headings under it are smaller and quieter.
+- **The thing comes first, then its verb.** A line names what it is and ends in the press that acts
+  on it ("The queue is paused: 2 jobs … Resume the queue"). Presses line up down the right edge.
+- **A verb where the information is.** If a line tells you something is ready, stopped or better,
+  the button that settles it sits on that line. Don't make the player go and find the page.
+- **Art gets room.** A page's painting runs across the top and carries the title. The Cultivation
+  seat puts the seated figure in the painting's light and the words on its darkened side.
+- **The phone is its own layout.** Reorder for the thumb: on a phone the ring comes before what you
+  wear, the chosen item is a sheet with its actions at the top, and the Chronicle seal sits in the top bar.
+- **Fewer frames.** A panel holds a group. Don't nest a card inside a panel inside a panel. A row inside a panel is a line.
+- **Nothing moves while the game ticks.** Lines that come and go (a countdown, a ready message)
+  keep a fixed height, and numbers are tabular. `playwright.redesign.config.ts` measures it.
+- **The top bar is one row on a desktop.** Who you are (name, realm, vitality, qi, purse) sits in the
+  character plate at the head of the sidebar; the bar keeps where you are headed and what you are
+  doing. Add nothing to the bar without taking something out. A phone keeps it all in its top bar.
+- **The Chronicle is a line by default.** The latest entry under the page, unread warnings counted on
+  it, the whole scroll a press away. Players can keep the column beside the page (settings, `chronicleView`).
+
 ## 5. Accessibility floor
 
 Non-negotiable, checked by `npm run contrast` and by review:
@@ -78,6 +109,11 @@ Rules that came out of running the design skills over this codebase.
 - **Never dim text with opacity.** Dim with colour. Opacity drags text below AA, and axe will catch it.
 - **Tone travels on the title, not a bar down the edge.** A coloured left border is the most
   recognisable tell of generic AI UI. Colour the text that carries the meaning.
+- **A confirmation never appears under the finger that asked.** Destructive actions ask in a dialog
+  (`ConfirmButton`, or a `Modal` like Hard reset): Cancel first and focused (`data-autofocus`), the
+  action after it, named for what it destroys.
+- **A wait says it is waiting, and a failure is not an empty answer.** Reading shows "Reading…",
+  nothing there says so plainly, and a read that failed says it failed with Retry in its place.
 - **Test what is behind a click.** Axe only audits what is on screen, so any control revealed by a
   button needs a test that reveals it first.
 

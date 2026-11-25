@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isUnlocked } from '../engine/systems/tutorial';
 import { Modal } from './components';
+import { forgetTypedSearch, typedSearch } from './typedSearch';
 import { recentFor, searchHits, type Hit } from './quickSearchData';
 import { PAGE_SHORTCUTS } from './shortcuts';
 import { useGame } from './useGame';
@@ -12,7 +13,9 @@ import { useGame } from './useGame';
  */
 export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: string) => void; onClose: () => void }) {
   const s = useGame().state;
-  const [q, setQ] = useState('');
+  // What was typed into the box that stood in while this was fetched (ui/LazyWait.tsx), carried on.
+  const [q, setQ] = useState(typedSearch);
+  useEffect(() => forgetTypedSearch, []);
   const [at, setAt] = useState(0);
   const query = q.trim().toLowerCase();
 
@@ -34,6 +37,8 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: st
       <input
         type="search"
         autoFocus
+        // The caret after what was carried over, so typing goes on where it stopped.
+        onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
         aria-label="Search for a page, an item, a recipe, a beast or a region"
         placeholder="A page, an item, a recipe, a beast, a region…"
         value={q}

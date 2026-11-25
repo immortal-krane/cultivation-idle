@@ -47,12 +47,12 @@ test.describe('the Cultivation page', () => {
     // The strip says the breakthrough is open, and its button hands focus to the panel's heading.
     const strip = page.getByRole('region', { name: 'Cultivation progress' });
     await expect(strip).toContainText(/breakthrough to .+ is open/);
-    await strip.getByRole('button', { name: 'Prepare it' }).click();
+    await strip.getByRole('button', { name: 'Prepare the breakthrough' }).click();
     await expect(page.locator('#breakthrough-heading')).toBeFocused();
     await expect(page.getByRole('button', { name: 'Attempt breakthrough' })).toBeVisible();
 
     // Every fold on the page opened, the way a player would: by its summary.
-    const summaries = page.locator('.cultivation-column details:not([open]) > summary');
+    const summaries = page.locator('.cultivation-page details:not([open]) > summary');
     for (let n = await summaries.count(); n > 0; n = await summaries.count()) {
       const first = summaries.first();
       if (!(await first.isVisible())) {

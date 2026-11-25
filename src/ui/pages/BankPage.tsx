@@ -22,7 +22,11 @@ import { bindBlocker, bondIndex, bonds, bondsSummary, bondToFill, fullyTempered,
 import { ConfirmButton, ModifierList, PageHeader, ToxicityTag } from '../components';
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
+import { setRingView, useRingView } from '../ringView';
+import './ring.css';
+import { useNarrow } from '../useNarrow';
 import { Comparison } from '../Comparison';
+import { finalStatChanges } from '../../engine/systems/gearCompare';
 import { Num } from '../Num';
 import { weaponMismatch } from '../../engine/systems/weaponStyle';
 import { WeaponWarning } from './CombatPage';
@@ -209,9 +213,13 @@ function RefineControl({ slot }: { slot: EquipSlot }) {
 export function BankPage() {
   const game = useGame();
   const s = game.state;
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('all');
-  const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<string | null>(null);
+  // The filter, the search, the item chosen and its grade, kept while you go to where an item comes
+  // from and back (ui/ringView.ts).
+  const view = useRingView();
+  const { filter, search, selected, grade } = view;
+  const setFilter = (f: string) => setRingView({ filter: f });
+  const setSearch = (q: string) => setRingView({ search: q });
+  const setGrade = (g: string | null) => setRingView({ grade: g });
   const [marking, setMarking] = useState(false);
   const [sort, setSortState] = useState<SortKey>(savedSort);
   const setSort = (v: SortKey) => {
@@ -222,7 +230,6 @@ export function BankPage() {
       // Private windows refuse storage; the order just is not remembered.
     }
   };
-  const [grade, setGrade] = useState<string | null>(null);
 
   // One slot per item, whatever its grades (a player's ask: a quarter of the clutter). The slot's
   // stand-in is the base item, so it sorts and searches by the plain name.
@@ -299,56 +306,199 @@ export function BankPage() {
   // The selected slot, and the grade chosen within it: the best held unless another was picked.
   const held = current ? (groups.get(current) ?? []) : [];
   const selId = held.includes(grade ?? '') ? grade! : held[held.length - 1];
-  const sel = selId ? ITEMS[selId] : null;
   // A storage ring is a bag, not a shopfront. Say so here rather than letting the button do nothing.
   const totalValue = Object.entries(s.bank).reduce((sum, [id, q]) => sum + (ITEMS[id]?.sellPrice ?? 0) * q, 0);
   const mismatch = weaponMismatch(s);
+  const chosenSlot = useRef<HTMLButtonElement | null>(null);
+  const narrow = useNarrow();
+
+  const choose = (id: string, el: HTMLButtonElement) => {
+    chosenSlot.current = el;
+    setRingView({ selected: id, grade: null, sheet: true });
+    if (!seen.has(id)) markSeen([id]);
+  };
 
   return (
-    <div>
-      <PageHeader icon={<PageGlyph name="storage" size={32} />} title="Storage Ring" subtitle={`${Object.keys(s.bank).length} kinds of items · worth ${fmt(totalValue)} spirit stones`}>
-        <label className="row stack-1 text-sm">
-          Search
-          <input aria-label="Search storage" placeholder="an item's name" value={search} onChange={(e) => setSearch(e.target.value)} />
-        </label>
-        <select aria-label="Sort storage" value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-          {SORTS.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.label}
-            </option>
-          ))}
-        </select>
-      </PageHeader>
+    <div className="ring-page">
+      <PageHeader icon={<PageGlyph name="storage" size={32} />} title="Storage Ring" subtitle={`${Object.keys(s.bank).length} kinds of items · worth ${fmt(totalValue)} spirit stones`} />
 
       {/* The page where the weapon is actually changed, so the page that most needs to say the
           weapon is wrong. */}
       {mismatch && <WeaponWarning mismatch={mismatch} />}
 
-      <section className="panel row wrap mb-4" style={{ alignItems: 'stretch' }}>
+      <WornStrip />
+
+      <div className="ring">
+        <div className="ring-collection">
+          {/* Search, order and the kinds together, right over what they sort. */}
+          <div className="ring-tools">
+            <label className="ring-search">
+              <span className="text-sm">Search</span>
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="an item's name" />
+            </label>
+            <label className="ring-sort">
+              <span className="text-sm">Order</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
+                {SORTS.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <JunkMarking on={marking} setOn={setMarking} />
+          </div>
+          <JunkPedlar />
+          <div className="ring-filters" role="group" aria-label="Kinds of item" data-scroll-x>
+            {FILTERS.map((f) => (
+              <button key={f.id} className={filter === f.id ? 'active' : ''} aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          {/* A phone keeps the chosen item in a sheet, so the better gear stands over the ring. */}
+          {narrow && <BetterGear />}
+          <div className="bank-grid">
+            {ids.length === 0 && <div className="faint">{search || filter !== 'all' ? 'Nothing here matches.' : 'Nothing here yet.'}</div>}
+            {ids.map((id) => {
+              const grades = groups.get(id) ?? [];
+              const known = alreadyKnows(s, id);
+              const locked = isLocked(s, id);
+              const junk = !known && !locked && grades.every((g) => s.junk.includes(g));
+              const several = grades.length > 1 ? `, in ${grades.length} grades` : '';
+              // The best grade held stands for the slot; its border and numeral say so.
+              const mark = itemMark(grades[grades.length - 1] ?? id);
+              const markWords = `${mark.kindLabel ? `, ${mark.kindLabel.toLowerCase()}` : ''}${mark.gradeName ? `, ${grades.length > 1 ? 'best ' : ''}${mark.gradeName}` : ''}`;
+              // What the player marked comes before what the item is: "a favourite" right after the name.
+              const label = `${ITEMS[id].name}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${junk ? ', marked as junk' : ''}${markWords}${several}`;
+              return (
+                <button
+                  key={id}
+                  data-focus={`item:${id}`}
+                  data-focus-select=""
+                  className={`bank-slot ${current === id ? 'active' : ''} ${mark.color && current !== id ? 'graded' : ''}`}
+                  style={mark.color ? ({ '--grade': mark.color } as CSSProperties) : undefined}
+                  aria-pressed={current === id}
+                  onClick={(e) => {
+                    // Marking junk (roadmap stage 52): each press marks or unmarks every grade of it.
+                    if (marking) {
+                      if (!locked && !known) {
+                        const all = groups.get(id) ?? [];
+                        const marked = all.every((g) => s.junk.includes(g));
+                        for (const g of all) if (s.junk.includes(g) === marked) game.toggleJunk(g);
+                      }
+                      return;
+                    }
+                    choose(id, e.currentTarget);
+                  }}
+                  title={label}
+                  aria-label={`${label}${seen.has(id) ? '' : ', new'}`}
+                >
+                  {!seen.has(id) && (
+                    <span className="bank-new" aria-hidden="true">
+                      New
+                    </span>
+                  )}
+                  {isFavourite(s, `item:${id}`) && (
+                    <span className="bank-fav" aria-hidden="true">
+                      ★
+                    </span>
+                  )}
+                  <span className="bank-icon">
+                    {ITEMS[id].icon}
+                    {mark.kind && <KindMark kind={mark.kind} />}
+                    {mark.grade > 0 && (
+                      <span className="bank-pip" aria-hidden="true">
+                        {mark.grade}
+                      </span>
+                    )}
+                  </span>
+                  {known && (
+                    <span className="bank-known" aria-hidden="true">
+                      ✓
+                    </span>
+                  )}
+                  {junk && (
+                    <span className="bank-known" aria-hidden="true">
+                      🗑
+                    </span>
+                  )}
+                  {locked && (
+                    <span className="bank-lock" aria-hidden="true">
+                      🔒
+                    </span>
+                  )}
+                  {grades.length > 1 && (
+                    <span className="bank-grades" aria-hidden="true">
+                      {grades.length}
+                    </span>
+                  )}
+                  <span className="bank-qty">
+                    <Num n={groupCount(id)} digits={0} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <ItemDetail
+          held={held}
+          selId={selId}
+          setGrade={setGrade}
+          open={view.sheet}
+          onClose={() => {
+            setRingView({ sheet: false });
+            chosenSlot.current?.focus({ preventScroll: true });
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * What you wear, one slot to a line (the interface redesign, 2026-11-24): the piece and what it gives,
+ * Unequip beside it, its runes, deeds and bond one fold away; and the saved sets one press away beside
+ * them. It used to stand over the ring as three tall cards and the whole Sets form, which put the
+ * ring's own contents below the first screen.
+ */
+function WornStrip() {
+  const game = useGame();
+  const s = game.state;
+  return (
+    <section className="panel ring-worn" aria-labelledby="ring-worn-h">
+      <h2 id="ring-worn-h" className="ring-h">
+        Worn
+      </h2>
+      <div className="ring-worn-slots">
         {SLOTS.map((slot) => {
           const id = s.equipment[slot.id];
           return (
-            <div key={slot.id} className="card" style={{ flex: 1, minWidth: 180 }}>
-              <span className="faint">
-                {slot.label}
-                {s.refinement[slot.id] > 0 && <span> · Runes +{s.refinement[slot.id]}</span>}
-              </span>
-              {id ? (
-                <>
-                  <strong>
-                    {ITEMS[id].icon} {ITEMS[id].name}
-                  </strong>
-                  {/* With the slot's runes counted in, so the numbers are what you actually get. */}
-                  {slot.id === 'weapon' && <WeaponNameLine itemId={id} />}
-                  <ModifierList modifiers={gearModifiers(s, slot.id, id)} />
-                  {isNatal(s, id) && <span className="text-xs">Natal treasure</span>}
-                  <button className="small" onClick={() => game.unequip(slot.id)}>
-                    Unequip
-                  </button>
-                </>
-              ) : (
-                <span className="faint">Empty</span>
-              )}
+            <div key={slot.id} className="ring-worn-slot">
+              <div className="ring-worn-line">
+                <span className="faint text-xs ring-worn-label">
+                  {slot.label}
+                  {s.refinement[slot.id] > 0 && <span> · Runes +{s.refinement[slot.id]}</span>}
+                </span>
+                {id ? (
+                  <>
+                    <strong className="ring-worn-name">
+                      {ITEMS[id].icon} {ITEMS[id].name}
+                    </strong>
+                    <button className="small" onClick={() => game.unequip(slot.id)} aria-label={`Unequip ${ITEMS[id].name}`}>
+                      Unequip
+                    </button>
+                  </>
+                ) : (
+                  <span className="faint">Empty</span>
+                )}
+              </div>
+              {id && slot.id === 'weapon' && <WeaponNameLine itemId={id} />}
+              {/* With the slot's runes counted in, so the numbers are what you actually get. */}
+              {id && <ModifierList modifiers={gearModifiers(s, slot.id, id)} />}
+              {id && isNatal(s, id) && <span className="text-xs">Natal treasure</span>}
               {/* Quieter panels (roadmap stage 34): what you wear leads each slot; its runes, the natal
                   bond, its attack speed and glyphs, set now and then, are one click away. */}
               <details className="slot-more">
@@ -360,7 +510,11 @@ export function BankPage() {
                   <RefineControl slot={slot.id} />
                   {slotGlyphs(s, slot.id).some(Boolean) && (
                     <span className="faint text-xs">
-                      Glyphs: {slotGlyphs(s, slot.id).filter(Boolean).map((g) => ITEMS[g!].name.replace('Glyph of ', '')).join(', ')}
+                      Glyphs:{' '}
+                      {slotGlyphs(s, slot.id)
+                        .filter(Boolean)
+                        .map((g) => ITEMS[g!].name.replace('Glyph of ', ''))
+                        .join(', ')}
                     </span>
                   )}
                 </div>
@@ -368,215 +522,267 @@ export function BankPage() {
             </div>
           );
         })}
-      </section>
-      {/* Sets beside the gear they change (flawzz: they were only at the foot of the Combat page). */}
-      <div className="mb-4">
-        <GearSets />
       </div>
-
       <WornSets />
-
-      <JunkPedlar />
-
-      <JunkMarking on={marking} setOn={setMarking} />
-      <div className="tabs">
-        {FILTERS.map((f) => (
-          <button key={f.id} className={filter === f.id ? 'active' : ''} onClick={() => setFilter(f.id)}>
-            {f.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="two-col">
-        <div className="bank-grid">
-          {ids.length === 0 && <div className="faint">Nothing here yet.</div>}
-          {ids.map((id) => {
-            const grades = groups.get(id) ?? [];
-            const known = alreadyKnows(s, id);
-            const locked = isLocked(s, id);
-            const junk = !known && !locked && grades.every((g) => s.junk.includes(g));
-            const several = grades.length > 1 ? `, in ${grades.length} grades` : '';
-            // The best grade held stands for the slot; its border and numeral say so.
-            const mark = itemMark((grades[grades.length - 1] ?? id));
-            const markWords = `${mark.kindLabel ? `, ${mark.kindLabel.toLowerCase()}` : ''}${mark.gradeName ? `, ${grades.length > 1 ? 'best ' : ''}${mark.gradeName}` : ''}`;
-            // What the player marked comes before what the item is: "a favourite" right after the name.
-            const label = `${ITEMS[id].name}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${junk ? ', marked as junk' : ''}${markWords}${several}`;
-            return (
-              <button
-                key={id}
-                data-focus={`item:${id}`}
-                data-focus-select=""
-                className={`bank-slot ${current === id ? 'active' : ''} ${mark.color && current !== id ? 'graded' : ''}`}
-                style={mark.color ? ({ '--grade': mark.color } as CSSProperties) : undefined}
-                onClick={() => {
-                  // Marking junk (roadmap stage 52): each press marks or unmarks every grade of it.
-                  if (marking) {
-                    if (!locked && !known) {
-                      const all = groups.get(id) ?? [];
-                      const marked = all.every((g) => s.junk.includes(g));
-                      for (const g of all) if (s.junk.includes(g) === marked) game.toggleJunk(g);
-                    }
-                    return;
-                  }
-                  setSelected(id);
-                  setGrade(null);
-                  if (!seen.has(id)) markSeen([id]);
-                }}
-                title={label}
-                aria-label={`${label}${seen.has(id) ? '' : ', new'}`}
-              >
-                {!seen.has(id) && <span className="bank-new" aria-hidden="true">New</span>}
-                {isFavourite(s, `item:${id}`) && <span className="bank-fav" aria-hidden="true">★</span>}
-                <span className="bank-icon">
-                  {ITEMS[id].icon}
-                  {mark.kind && <KindMark kind={mark.kind} />}
-                  {mark.grade > 0 && <span className="bank-pip" aria-hidden="true">{mark.grade}</span>}
-                </span>
-                {known && <span className="bank-known" aria-hidden="true">✓</span>}
-                {junk && <span className="bank-known" aria-hidden="true">🗑</span>}
-                {locked && <span className="bank-lock" aria-hidden="true">🔒</span>}
-                {grades.length > 1 && (
-                  <span className="bank-grades" aria-hidden="true">
-                    {grades.length}
-                  </span>
-                )}
-                <span className="bank-qty"><Num n={groupCount(id)} digits={0} /></span>
-              </button>
-            );
-          })}
+      {/* Sets beside the gear they change (flawzz: they were only at the foot of the Combat page). */}
+      <details className="ring-sets">
+        <summary className="text-sm">
+          Gear sets{s.gearSets.length ? ` (${s.gearSets.length} saved)` : ''}<span className="detail-2">: change into one, or save what you wear</span>
+        </summary>
+        <div className="mt-2">
+          <GearSets />
         </div>
+      </details>
+    </section>
+  );
+}
 
-        <section className="panel col" style={{ alignSelf: 'start' }}>
-          {!sel && <div className="faint">Select an item.</div>}
-          {sel && (
-            <>
-              <div className="row">
-                <span className="text-2xl">{sel.icon}</span>
-                <div>
-                  <h3>
-                    {sel.name} <FavStar fav={`item:${sel.baseId ?? sel.id}`} name={sel.name} />
-                  </h3>
-                  <span className="tag">{sel.category}</span>
-                </div>
-              </div>
-              {held.length > 1 && (
-                <div className="row wrap" role="group" aria-label="Grade" style={{ gap: 4 }}>
-                  {held.map((id) => (
-                    <button key={id} className={`small ${id === selId ? 'active' : ''}`} aria-pressed={id === selId} onClick={() => setGrade(id)}>
-                      {gradeName(id) || 'Plain'} ×{fmt(s.bank[id], 0)}
-                    </button>
-                  ))}
-                </div>
-              )}
-              <div className="muted">{sel.description}</div>
-              {sel.equip && (
-                <>
-                  <ModifierList modifiers={sel.equip.modifiers} />
-                  {sel.equip.attackSpeedSec && <span className="faint">Attack speed {sel.equip.attackSpeedSec}s</span>}
-                  <span className={s.player.realm < sel.equip.realmReq ? 'danger-text' : 'faint'}>Requires {realmTitle(sel.equip.realmReq)}</span>
-                  <Comparison itemId={sel.id} />
-                  {setOf(sel.id) && <SetCard set={setOf(sel.id)!} worn={setCounts(s.equipment).get(setOf(sel.id)!) ?? 0} />}
-                </>
-              )}
-              {sel.pill?.buff && (
-                <div className="faint">
-                  {sel.pill.buff.name} for {sel.pill.buff.durationSec / 60} min:
-                  <ModifierList modifiers={sel.pill.buff.modifiers} />
-                </div>
-              )}
-              {sel.pill && <div><ToxicityTag value={sel.pill.toxicity} /></div>}
-              {sel.food && (
-                <div className="faint">
-                  Heals {sel.food.heal}, no toxicity
-                  {sel.food.buff && (
-                    <>
-                      {' '}· {sel.food.buff.name} for {sel.food.buff.durationSec / 60} min:
-                      <ModifierList modifiers={sel.food.buff.modifiers} />
-                    </>
-                  )}
-                </div>
-              )}
-              {sel.tool && <div className="muted">+{sel.tool.quality} {sel.tool.kind === 'flame' ? 'Alchemy & Forging' : sel.tool.kind === 'furnace' ? 'Alchemy' : 'Forging'} quality, set it up on the skill page</div>}
-              <div className="kv">
-                <span>Owned</span>
-                <span>{Math.floor(s.bank[sel.id]).toLocaleString()}</span>
-                <span>Sell price</span>
-                <span>💠 <Num n={sel.sellPrice} /></span>
-              </div>
-              <PillPreviewLine itemId={sel.id} />
-              <EggPlace itemId={sel.id} />
-              <div className="row wrap">
-                {sel.equip && (
-                  <button className="primary" onClick={() => game.equip(sel.id)}>
-                    Equip
-                  </button>
-                )}
-                {((sel.pill && !isBreakthroughOnly(sel.pill)) || sel.food || sel.talisman?.buff) && (
-                  <button className="primary" onClick={() => game.usePill(sel.id)}>
-                    Use
-                  </button>
-                )}
-                <KeepUp itemId={sel.id} />
-                {/* Several at once, only where they add up: a buff only refreshes. */}
-                {usesStack(sel.id) === 'pill' && s.bank[sel.id] >= 2 &&
-                  [5, 10].filter((n) => s.bank[sel.id] >= n).map((n) => (
-                    <button key={n} className="small" onClick={() => game.usePills(sel.id, n)} title="One after another, stopping before toxicity goes over your limit">
-                      Use {n}
-                    </button>
-                  ))}
-                {usesStack(sel.id) === 'pill' && s.bank[sel.id] >= 2 && (
-                  <button className="small" onClick={() => game.usePills(sel.id, s.bank[sel.id])} title="As many as your toxicity allows">
-                    Use as many as is safe
-                  </button>
-                )}
-                {usesStack(sel.id) === 'food' && s.bank[sel.id] >= 2 && (
-                  <button className="small" onClick={() => game.eatUntilFull(sel.id)}>
-                    Eat until full
-                  </button>
-                )}
-                {/* A rare find that opens a road (roadmap stage 46, systems/roads.ts). */}
-                {sel.road &&
-                  (roadBlocker(s, sel.id) ? (
-                    <span className="faint text-sm">{roadBlocker(s, sel.id)}</span>
-                  ) : (
-                    <button className="primary" onClick={() => game.followRoad(sel.id)}>
-                      {sel.road === 'map' || sel.road === 'recipe' || sel.road === 'token' ? 'Read it' : sel.road === 'glint' ? 'Eat it' : 'Set it'}
-                    </button>
-                  ))}
-                {sel.teaches &&
-                  (alreadyKnows(s, sel.id) ? (
-                    <span className="jade text-sm">Already comprehended. The scroll is worth only its price now.</span>
-                  ) : (
-                    <button className="primary" onClick={() => game.readManual(sel.id)}>
-                      Comprehend
-                    </button>
-                  ))}
-                {/* No selling from the ring. Goods change hands over a market counter, and the
-                    market's own Sell side is the one place that happens — two places to sell the
-                    same thing was one more thing on this screen than it needed. */}
-                <button className="small" aria-pressed={isLocked(s, sel.id)} onClick={() => game.toggleLock(sel.id)} title="A locked item cannot be sold, marked as junk or consigned">
-                  {isLocked(s, sel.id) ? '🔒 Locked' : 'Lock'}
+/**
+ * Gear in the ring that would only raise your numbers, worn now (the interface redesign, 2026-11-24):
+ * each with what it raises first and its Equip, so a better sword is two presses from anywhere, not
+ * a hunt down the ring. Worked out by the same reckoning as the comparison (gearCompare.ts), and no
+ * more often than every few seconds, as it tries each piece on.
+ */
+function BetterGear() {
+  const game = useGame();
+  const s = game.state;
+  const cache = useRef<{ key: string; at: number; list: { id: string; gain: string }[] } | null>(null);
+  const pieces = Object.keys(s.bank).filter((id) => s.bank[id] > 0 && ITEMS[id]?.equip && s.player.realm >= ITEMS[id].equip!.realmReq);
+  const key = `${JSON.stringify(s.equipment)}:${s.player.realm}:${pieces.join(',')}`;
+  const now = Date.now();
+  if (!cache.current || cache.current.key !== key || now - cache.current.at > 3000) {
+    const list = pieces
+      .map((id) => {
+        const changes = finalStatChanges(s, id).filter((c) => c.after !== c.before);
+        const better = changes.filter((c) => c.after > c.before === c.higherIsBetter);
+        return { id, better, worse: changes.length - better.length };
+      })
+      .filter((x) => x.better.length > 0 && x.worse === 0)
+      .sort((a, b) => b.better.length - a.better.length || ITEMS[b.id].sellPrice - ITEMS[a.id].sellPrice)
+      // One line a piece: the best grade of it held, not every grade one under the other.
+      .filter((x, i, all) => all.findIndex((y) => baseOf(y.id) === baseOf(x.id)) === i)
+      .slice(0, 4)
+      .map((x) => ({ id: x.id, gain: x.better.slice(0, 2).map((c) => c.label).join(', ') }));
+    cache.current = { key, at: now, list };
+  }
+  const list = cache.current.list;
+  if (list.length === 0) return null;
+  return (
+    <div className="ring-better" role="group" aria-labelledby="ring-better-h">
+      <h3 id="ring-better-h" className="ring-better-h">
+        Better than what you wear
+      </h3>
+      <ul className="overview-list">
+        {list.map(({ id, gain }) => (
+          <li key={id} className="ring-better-row">
+            <span className="text-sm">
+              {ITEMS[id].icon} {ITEMS[id].name}
+              <span className="jade text-xs"> · raises {gain}</span>
+            </span>
+            <button className="small primary" aria-label={`Equip ${ITEMS[id].name}`} onClick={() => game.equip(id)}>
+              Equip
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * The chosen item (the interface redesign, 2026-11-24): its name, then what you would do with it,
+ * then how it compares with what you wear, then the rest. Beside the ring on a wide screen, kept in
+ * view while the ring scrolls; on a phone a sheet over the ring, closed with its button or Escape.
+ */
+function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; selId: string | undefined; setGrade: (g: string | null) => void; open: boolean; onClose: () => void }) {
+  const game = useGame();
+  const s = game.state;
+  const sel = selId ? ITEMS[selId] : null;
+  const narrow = useNarrow();
+  const heading = useRef<HTMLHeadingElement>(null);
+  // A phone's sheet takes the focus when it opens, so a keyboard and a screen reader land on it.
+  const selKey = sel?.id ?? null;
+  useEffect(() => {
+    if (!open || !selKey) return;
+    if (window.matchMedia?.('(max-width: 760px)').matches) heading.current?.focus({ preventScroll: true });
+  }, [open, selKey]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && window.matchMedia?.('(max-width: 760px)').matches) onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+  return (
+    // data-bleed: a phone's sheet runs to the screen's edges on purpose (e2e/overflow.spec.ts).
+    <section data-bleed className={`panel col ring-detail ${open && sel ? 'sheet-open' : ''}`} aria-label={sel ? `The chosen item: ${sel.name}` : 'The chosen item'}>
+      {!sel && (
+        <>
+          {!narrow && <BetterGear />}
+          <div className="faint">Choose an item to see what it does and what you can do with it.</div>
+        </>
+      )}
+      {sel && (
+        <>
+          <div className="ring-detail-head">
+            <span className="text-2xl" aria-hidden="true">
+              {sel.icon}
+            </span>
+            <div className="ring-detail-title">
+              <h2 ref={heading} tabIndex={-1}>
+                {sel.name} <FavStar fav={`item:${sel.baseId ?? sel.id}`} name={sel.name} />
+              </h2>
+              <span className="tag">{sel.category}</span>
+            </div>
+            <button className="small ring-detail-close" onClick={onClose} aria-label="Close the item">
+              ✕
+            </button>
+          </div>
+          {held.length > 1 && (
+            <div className="row wrap" role="group" aria-label="Grade" style={{ gap: 4 }}>
+              {held.map((id) => (
+                <button key={id} className={`small ${id === selId ? 'active' : ''}`} aria-pressed={id === selId} onClick={() => setGrade(id)}>
+                  {gradeName(id) || 'Plain'} ×{fmt(s.bank[id], 0)}
                 </button>
-                {alreadyKnows(s, sel.id) || isLocked(s, sel.id) ? null : (
-                  <button className="small" aria-pressed={s.junk.includes(sel.id)} onClick={() => game.toggleJunk(sel.id)}>
-                    {s.junk.includes(sel.id) ? '🗑 Marked as junk' : 'Mark as junk'}
-                  </button>
-                )}
-                <span className="faint text-xs">
-                  Sell at a market, under The World.{isJunk(s, sel.id) ? ' A market sells all your junk with one button, and a pedlar takes it from here for half.' : ''}
-                </span>
-              </div>
-              <ItemOrigins id={sel.id} />
-              <TrackGoal key={sel.id} id={sel.id} />
-              <RestockRuleEditor key={`restock-${sel.id}`} itemId={sel.id} />
-              {(() => {
-                const kept = keptFor(s, sel.id);
-                return kept.qty > 0 ? <span className="faint text-xs">{kept.qty.toLocaleString()} kept back from any junk sale for {kept.why}.</span> : null;
-              })()}
+              ))}
+            </div>
+          )}
+          <ItemActions sel={sel} />
+          {sel.equip && (
+            <>
+              <Comparison itemId={sel.id} />
+              <ModifierList modifiers={sel.equip.modifiers} />
+              {sel.equip.attackSpeedSec && <span className="faint">Attack speed {sel.equip.attackSpeedSec}s</span>}
+              <span className={s.player.realm < sel.equip.realmReq ? 'danger-text' : 'faint'}>Requires {realmTitle(sel.equip.realmReq)}</span>
+              {setOf(sel.id) && <SetCard set={setOf(sel.id)!} worn={setCounts(s.equipment).get(setOf(sel.id)!) ?? 0} />}
             </>
           )}
-        </section>
-      </div>
+          <div className="muted">{sel.description}</div>
+          {sel.pill?.buff && (
+            <div className="faint">
+              {sel.pill.buff.name} for {sel.pill.buff.durationSec / 60} min:
+              <ModifierList modifiers={sel.pill.buff.modifiers} />
+            </div>
+          )}
+          {sel.pill && (
+            <div>
+              <ToxicityTag value={sel.pill.toxicity} />
+            </div>
+          )}
+          {sel.food && (
+            <div className="faint">
+              Heals {sel.food.heal}, no toxicity
+              {sel.food.buff && (
+                <>
+                  {' '}
+                  · {sel.food.buff.name} for {sel.food.buff.durationSec / 60} min:
+                  <ModifierList modifiers={sel.food.buff.modifiers} />
+                </>
+              )}
+            </div>
+          )}
+          {sel.tool && (
+            <div className="muted">
+              +{sel.tool.quality} {sel.tool.kind === 'flame' ? 'Alchemy & Forging' : sel.tool.kind === 'furnace' ? 'Alchemy' : 'Forging'} quality, set it up on the skill page
+            </div>
+          )}
+          <div className="kv">
+            <span>Owned</span>
+            <span>{Math.floor(s.bank[sel.id]).toLocaleString()}</span>
+            <span>Sell price</span>
+            <span>
+              💠 <Num n={sel.sellPrice} />
+            </span>
+          </div>
+          <PillPreviewLine itemId={sel.id} />
+          <EggPlace itemId={sel.id} />
+          <div className="row wrap">
+            {/* No selling from the ring. Goods change hands over a market counter, and the
+                market's own Sell side is the one place that happens. */}
+            <button className="small" aria-pressed={isLocked(s, sel.id)} onClick={() => game.toggleLock(sel.id)} title="A locked item cannot be sold, marked as junk or consigned">
+              {isLocked(s, sel.id) ? '🔒 Locked' : 'Lock'}
+            </button>
+            {alreadyKnows(s, sel.id) || isLocked(s, sel.id) ? null : (
+              <button className="small" aria-pressed={s.junk.includes(sel.id)} onClick={() => game.toggleJunk(sel.id)}>
+                {s.junk.includes(sel.id) ? '🗑 Marked as junk' : 'Mark as junk'}
+              </button>
+            )}
+            <span className="faint text-xs">
+              Sell at a market, under The World.{isJunk(s, sel.id) ? ' A market sells all your junk with one button, and a pedlar takes it from here for half.' : ''}
+            </span>
+          </div>
+          <ItemOrigins id={sel.id} />
+          <TrackGoal key={sel.id} id={sel.id} />
+          <RestockRuleEditor key={`restock-${sel.id}`} itemId={sel.id} />
+          {(() => {
+            const kept = keptFor(s, sel.id);
+            return kept.qty > 0 ? (
+              <span className="faint text-xs">
+                {kept.qty.toLocaleString()} kept back from any junk sale for {kept.why}.
+              </span>
+            ) : null;
+          })()}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** What the chosen item is for, as presses, first under its name: equip it, use it, read it. */
+function ItemActions({ sel }: { sel: (typeof ITEMS)[string] }) {
+  const game = useGame();
+  const s = game.state;
+  return (
+    <div className="row wrap ring-actions">
+      {sel.equip && (
+        <button className="primary" onClick={() => game.equip(sel.id)}>
+          Equip
+        </button>
+      )}
+      {((sel.pill && !isBreakthroughOnly(sel.pill)) || sel.food || sel.talisman?.buff) && (
+        <button className="primary" onClick={() => game.usePill(sel.id)}>
+          Use
+        </button>
+      )}
+      <KeepUp itemId={sel.id} />
+      {/* Several at once, only where they add up: a buff only refreshes. */}
+      {usesStack(sel.id) === 'pill' &&
+        s.bank[sel.id] >= 2 &&
+        [5, 10]
+          .filter((n) => s.bank[sel.id] >= n)
+          .map((n) => (
+            <button key={n} className="small" onClick={() => game.usePills(sel.id, n)} title="One after another, stopping before toxicity goes over your limit">
+              Use {n}
+            </button>
+          ))}
+      {usesStack(sel.id) === 'pill' && s.bank[sel.id] >= 2 && (
+        <button className="small" onClick={() => game.usePills(sel.id, s.bank[sel.id])} title="As many as your toxicity allows">
+          Use as many as is safe
+        </button>
+      )}
+      {usesStack(sel.id) === 'food' && s.bank[sel.id] >= 2 && (
+        <button className="small" onClick={() => game.eatUntilFull(sel.id)}>
+          Eat until full
+        </button>
+      )}
+      {/* A rare find that opens a road (roadmap stage 46, systems/roads.ts). */}
+      {sel.road &&
+        (roadBlocker(s, sel.id) ? (
+          <span className="faint text-sm">{roadBlocker(s, sel.id)}</span>
+        ) : (
+          <button className="primary" onClick={() => game.followRoad(sel.id)}>
+            {sel.road === 'map' || sel.road === 'recipe' || sel.road === 'token' ? 'Read it' : sel.road === 'glint' ? 'Eat it' : 'Set it'}
+          </button>
+        ))}
+      {sel.teaches &&
+        (alreadyKnows(s, sel.id) ? (
+          <span className="jade text-sm">Already comprehended. The scroll is worth only its price now.</span>
+        ) : (
+          <button className="primary" onClick={() => game.readManual(sel.id)}>
+            Comprehend
+          </button>
+        ))}
     </div>
   );
 }
@@ -594,12 +800,12 @@ function JunkPedlar() {
   const market = junk.reduce((sum, j) => sum + j.paid, 0);
   const kinds = `${junk.length} ${junk.length === 1 ? 'kind' : 'kinds'}`;
   return (
-    <section className="panel spread wrap mb-4">
+    <section className="ring-junk spread wrap" aria-label="Junk">
       <span className="col" style={{ gap: 2 }}>
         <span>
           🗑 Junk: {kinds}, worth 💠 {fmt(market)} at a market
         </span>
-        <span className="faint text-xs">A pedlar takes it from the ring anywhere, for half. A town&rsquo;s market pays in full.</span>
+        <span className="faint text-xs detail-2">A pedlar takes it from the ring anywhere, for half. A town&rsquo;s market pays in full.</span>
         {/* Said, not only on hover: a phone has no hover, and a grey button with no reason looks broken. */}
         {inSeclusion(s) && <span className="warning-text text-xs">No pedlar comes to a sealed door. Sell it when your seclusion ends.</span>}
       </span>
@@ -637,7 +843,7 @@ function WornSets() {
   const counts = [...setCounts(game.state.equipment)].filter(([, n]) => n >= 2);
   if (!counts.length) return null;
   return (
-    <section className="panel col mb-4" style={{ gap: 4 }}>
+    <div className="col ring-worn-sets" style={{ gap: 4 }}>
       {counts.map(([set, n]) => (
         <span key={set.id} className="text-sm">
           <strong>{set.name} set</strong> <span className="faint">({n} of 3)</span>:{' '}
@@ -645,7 +851,7 @@ function WornSets() {
           {n < 3 && <span className="faint text-xs"> · the third piece adds {set.three.map((x) => describeModifier(x.key, x.value)).join(', ')}</span>}
         </span>
       ))}
-    </section>
+    </div>
   );
 }
 

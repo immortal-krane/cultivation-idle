@@ -39,6 +39,10 @@ async function enter(page: Page) {
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
   const away = page.getByRole('dialog');
   if (await away.isVisible().catch(() => false)) await away.getByRole('button', { name: 'Close' }).click();
+  // A quiet absence is a line over the page instead (ui/AwayHeadline.tsx): put away, so it is not
+  // counted as part of every page measured below.
+  const note = page.getByRole('button', { name: 'Put this away' });
+  if (await note.isVisible().catch(() => false)) await note.click();
 }
 
 /** Switch level without going through the UI, so a page under test is not navigated away from. */
@@ -56,6 +60,10 @@ async function setDetail(page: Page, level: 1 | 2 | 3) {
 async function dismissAway(page: Page) {
   const away = page.getByRole('dialog');
   if (await away.isVisible().catch(() => false)) await away.getByRole('button', { name: /Close|Continue cultivating/ }).first().click();
+  // A quiet absence is a line over the page rather than a window (ui/AwayHeadline.tsx): put it away
+  // too, or the same line is counted on every page at every level.
+  const note = page.getByRole('button', { name: 'Put this away' });
+  if (await note.isVisible().catch(() => false)) await note.click();
 }
 
 async function mainText(page: Page): Promise<string> {

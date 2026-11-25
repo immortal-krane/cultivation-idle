@@ -19,8 +19,11 @@ export function SectRanking() {
   const snap = useSession();
   const me = session.account;
   const [tier, setTier] = useState<RankingTierId>(rankingTierOf(s.player.realm).id);
-  const [rows, setRows] = useState<SectEntry[] | null>(null);
-  const [shut, setShut] = useState(false);
+  // The board as last read, and the tier it was read for (the interface review, 2026-11-24, finding
+  // 5): rows of another tier are never drawn under this one's tab, so no bout can be sent at a sect
+  // from the tier just left; a read that failed says so, with Retry, apart from an empty board.
+  const [board, setBoard] = useState<{ tier: RankingTierId; rows: SectEntry[] } | { tier: RankingTierId; failed: true } | null>(null);
+  const [asked, setAsked] = useState(0);
   const [said, setSaid] = useState<string | null>(null);
 
   useEffect(() => {
@@ -28,20 +31,16 @@ export function SectRanking() {
     const realms = RANKING_TIERS.find((t) => t.id === tier)!;
     let live = true;
     fetchSects(realms)
-      .then((got) => {
-        if (!live) return;
-        setRows(got);
-        setShut(false);
-      })
-      .catch(() => {
-        if (!live) return;
-        setRows([]);
-        setShut(true);
-      });
+      .then((got) => live && setBoard({ tier, rows: got }))
+      .catch(() => live && setBoard({ tier, failed: true }));
     return () => {
       live = false;
     };
-  }, [tier, snap.cloudConfigured]);
+  }, [tier, asked, snap.cloudConfigured]);
+  const here = board && board.tier === tier ? board : null;
+  const rows = here && 'rows' in here ? here.rows : null;
+  const failed = !!here && 'failed' in here;
+  const tierName = RANKING_TIERS.find((t) => t.id === tier)?.name ?? '';
 
   if (!snap.cloudConfigured) {
     return (
@@ -78,9 +77,23 @@ export function SectRanking() {
         </div>
         {said && <span role="status" className="text-sm">{said}</span>}
       </section>
-      {shut && <span className="muted text-sm">The sects’ board is not open yet. Look again soon.</span>}
-      {!shut && rows === null && <span className="muted text-sm">Reading the board…</span>}
-      {!shut && rows?.length === 0 && <span className="muted text-sm">No sect stands here yet.</span>}
+      {failed && (
+        <span className="row wrap text-sm" role="status" style={{ gap: 8 }}>
+          <span className="warning-text">Couldn’t reach the sects’ board for {tierName} just now.</span>
+          <button className="small" onClick={() => {
+              setBoard(null);
+              setAsked((n) => n + 1);
+            }}>
+            Retry
+          </button>
+        </span>
+      )}
+      {!here && (
+        <span className="muted text-sm" role="status">
+          Reading the {tierName} board…
+        </span>
+      )}
+      {rows?.length === 0 && <span className="muted text-sm">No sect stands among {tierName} yet.</span>}
       {rows && rows.length > 0 && (
         <div className="col stack-1">
           {rows.map((e, i) => {

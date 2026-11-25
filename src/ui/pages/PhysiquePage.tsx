@@ -70,6 +70,7 @@ import { Bar, ConfirmButton, ItemQty, ModifierList, PageHeader, PageTabs } from 
 import { usePageTab } from '../usePageTab';
 import { describeModifier, duration, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
+import { RoadSwitch } from '../RoadSwitch';
 import { PageGlyph } from '../art/Art';
 import { BloodlineTab, BodyRoadTab } from './BodyRoad';
 import { TemperFood } from './TemperFood';
@@ -154,6 +155,10 @@ export function PhysiquePage() {
             : 'Your body climbs from Mortal to Transcendent. The bodies you forge are carried beside it.'
         }
       />
+      {/* Qi, Body and Soul, one press from each other (ui/RoadSwitch.tsx). */}
+      <div className="page-roads">
+        <RoadSwitch here="body" />
+      </div>
 
       <PageTabs label="Physique" tabs={PHYSIQUE_TABS.filter(([id]) => (id !== 'road' || road) && (id !== 'bloodline' || blood))} value={tab} onChange={setTab} />
 

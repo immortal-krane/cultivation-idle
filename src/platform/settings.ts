@@ -51,8 +51,14 @@ export interface DeviceSettings {
   reminderKinds: Partial<Record<ReminderKind, boolean>>;
   /** The sound each kind of Chronicle event makes, where the player chose one (ui/fx/GameFeedback.tsx). */
   sounds: Partial<Record<SoundCue, CueSound>>;
-  /** On a wide screen, the Chronicle folded to a narrow strip beside the page (App.tsx, a review 2026-11-10). */
+  /** On a wide screen, the Chronicle folded to a narrow strip beside the page (a review 2026-11-10). Read once, to set `chronicleView`. */
   chronicleFolded: boolean;
+  /**
+   * How the Chronicle sits on a wide screen (the interface redesign, 2026-11-24): `line`, its latest
+   * entry in one line under the page with the whole scroll a press away, or `column`, the whole scroll
+   * kept open beside the page. A phone always opens it as a sheet.
+   */
+  chronicleView: ChronicleView;
   /** Page paintings drawn as a shorter band, for more of the page on the first screen. */
   compactHeader: boolean;
   /** Tighter spacing on every page, for players who know their way (roadmap stage 52). */
@@ -123,6 +129,9 @@ export function alertWanted(settings: DeviceSettings, kind: AlertKind): boolean 
   return settings.alerts[kind] !== false;
 }
 
+export type ChronicleView = 'line' | 'column';
+const CHRONICLE_VIEWS: ChronicleView[] = ['line', 'column'];
+
 const KEY = 'ascendant-dao:settings:v1';
 
 /** A phone or a tablet: a finger rather than a mouse. The walking mode starts lighter there. */
@@ -169,6 +178,7 @@ const DEFAULTS: DeviceSettings = {
   reminderKinds: {},
   sounds: {},
   chronicleFolded: false,
+  chronicleView: 'line',
   compactHeader: false,
   compactView: false,
   ahead: {},
@@ -206,6 +216,9 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   if (!isAccent(merged.accent)) merged.accent = DEFAULTS.accent;
   if (!LOG_FILTERS.includes(merged.logFilter)) merged.logFilter = DEFAULTS.logFilter;
   if (!TEXT_SIZES.includes(merged.textSize)) merged.textSize = DEFAULTS.textSize;
+  // A player from before the line keeps what they had: the column beside the page, unless they had
+  // folded it away. Only a newcomer starts with the line.
+  if (!CHRONICLE_VIEWS.includes(saved.chronicleView as ChronicleView)) merged.chronicleView = saved.chronicleFolded === true ? 'line' : 'column';
   if (!DUEL_PLAYBACKS.includes(merged.duelPlayback)) merged.duelPlayback = DEFAULTS.duelPlayback;
   if (!merged.alerts || typeof merged.alerts !== 'object') merged.alerts = {};
   if (typeof merged.reminders !== 'boolean') merged.reminders = false;

@@ -5,7 +5,7 @@ import { SKILL_ACTIONS } from '../data/skills';
 import { newSimGame } from './balance/sim';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { QUEUE_MAX, TIMED_JOB_MIN_SEC, editJob, queueRunning, queueTimed, timedHoursProblem } from './systems/activityQueue';
+import { QUEUE_MAX, TIMED_JOB_MIN_SEC, editJob, queuePaused, queueRunning, queueTimed, timedHoursProblem } from './systems/activityQueue';
 import { contemplateBlocker } from './systems/dao';
 
 // One queue for every activity (El [FATE]): crafts, fights and timed activities, done in turn.
@@ -15,6 +15,19 @@ const chop = Object.values(SKILL_ACTIONS).find((a) => a.skill === 'woodcutting' 
 const brew = Object.values(SKILL_ACTIONS).find((a) => a.skill === 'alchemy' && a.level <= 1 && a.inputs.length > 0)!;
 
 describe('crafts in the queue', () => {
+  it('is paused when it holds jobs and something started by hand took over, and not once it runs again', () => {
+    const game = newSimGame(3);
+    const s = game.state;
+    expect(queuePaused(s)).toBe(false);
+    game.queueCraft(gather.id, 3);
+    game.runQueue();
+    expect(queuePaused(s)).toBe(false);
+    game.meditate();
+    expect(queuePaused(s)).toBe(true);
+    game.runQueue();
+    expect(queuePaused(s)).toBe(false);
+  });
+
   it('does each job its number of times, then the next, then meditates', () => {
     const game = newSimGame(3);
     const s = game.state;

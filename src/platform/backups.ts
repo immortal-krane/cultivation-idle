@@ -148,6 +148,19 @@ export async function listBackups(key: string): Promise<BackupInfo[]> {
   }
 }
 
+/**
+ * The same, saying apart a read that failed from a device with no copies (the interface review,
+ * 2026-11-24, finding 2): a browser that would not open its storage this once has not lost anything,
+ * and the Saves page must not say there is nothing there.
+ */
+export async function readBackups(key: string): Promise<{ ok: true; copies: BackupInfo[] } | { ok: false }> {
+  try {
+    return { ok: true, copies: (await all(key)).map(({ id, key: k, at, name, where }) => ({ id, key: k, at, name, where })) };
+  } catch {
+    return { ok: false };
+  }
+}
+
 /** Let every copy of this cultivator go (a guest cultivator started over). Never throws. */
 export async function forgetBackups(key: string): Promise<void> {
   lastAt.delete(key);

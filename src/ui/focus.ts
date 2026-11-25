@@ -58,17 +58,39 @@ export function useFocusTarget(page: unknown): void {
         return;
       }
       pending = null;
-      // A card that is chosen by pressing it (the ring's slots) is chosen as well.
-      if (el.dataset.focusSelect !== undefined) el.click();
-      for (let p = el.parentElement; p; p = p.parentElement) if (p instanceof HTMLDetailsElement) p.open = true;
-      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      el.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
-      el.classList.remove('focus-flash');
-      void el.offsetWidth;
-      el.classList.add('focus-flash');
+      reveal(el);
       timer = setTimeout(() => el.classList.remove('focus-flash'), 2400);
     };
     find();
     return stop;
   }, [page]);
+}
+
+/** Whether movement is off: the operating system's setting or the game's own (Settings). */
+function still(): boolean {
+  return document.documentElement.dataset.motion === 'reduced' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+/** Bring a card into view: chosen if it is chosen by pressing, its folds opened, centred and lit. */
+function reveal(el: HTMLElement): void {
+  // A card that is chosen by pressing it (the ring's slots) is chosen as well.
+  if (el.dataset.focusSelect !== undefined) el.click();
+  for (let p = el.parentElement; p; p = p.parentElement) if (p instanceof HTMLDetailsElement) p.open = true;
+  el.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' });
+  el.classList.remove('focus-flash');
+  void el.offsetWidth;
+  el.classList.add('focus-flash');
+}
+
+/**
+ * The same, on the page already open (the Cultivation page's "Where it comes from" goes to its own
+ * speed breakdown). Keyboard focus goes with it when the card can take it. Whether it was found.
+ */
+export function focusOnPage(key: string): boolean {
+  const el = document.querySelector<HTMLElement>(`[data-focus="${CSS.escape(key)}"]`);
+  if (!el) return false;
+  reveal(el);
+  el.focus({ preventScroll: true });
+  setTimeout(() => el.classList.remove('focus-flash'), 2400);
+  return true;
 }

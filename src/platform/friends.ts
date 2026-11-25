@@ -134,10 +134,27 @@ export async function myFriendBonds(): Promise<Map<string, Bond> | null> {
   );
 }
 
-/** A friend's profile card, checked on the way in; null if they have none up, or 026 has not been run. */
-export async function friendProfile(friend: string): Promise<ProfileCard | null> {
-  const got = await quiet<unknown[]>('friend_profile', { friend });
-  return cleanCard(got?.data?.[0]);
+/**
+ * A friend's card, saying apart none from could not ask (the interface review, 2026-11-24, finding 3):
+ * 'none' when they have no card up (or the server has no cards at all), 'failed' when the question
+ * did not get through, which is worth asking again and never to be remembered as none.
+ */
+export async function readFriendProfile(friend: string): Promise<{ card: ProfileCard } | 'none' | 'failed'> {
+  if (!supabase || profilesMissing) return 'none';
+  try {
+    const { data, error } = await supabase.rpc('friend_profile', { friend });
+    if (error) {
+      if (isMissingOnServer(error)) {
+        profilesMissing = true;
+        return 'none';
+      }
+      return 'failed';
+    }
+    const card = cleanCard((data as unknown[] | null)?.[0]);
+    return card ? { card } : 'none';
+  } catch {
+    return 'failed';
+  }
 }
 
 let lastCard = '';

@@ -22,6 +22,16 @@ describe('device settings', () => {
     expect(reconcile({ walking: false }).walking).toBe(false);
   });
 
+  it('starts a newcomer on the Chronicle line, and keeps the column for a player who had it', () => {
+    expect(reconcile(null).chronicleView).toBe('line');
+    // From before the line: the column they had stays, and a folded Chronicle becomes the line.
+    expect(reconcile({ muted: true }).chronicleView).toBe('column');
+    expect(reconcile({ chronicleFolded: false }).chronicleView).toBe('column');
+    expect(reconcile({ chronicleFolded: true }).chronicleView).toBe('line');
+    expect(reconcile({ chronicleView: 'column' }).chronicleView).toBe('column');
+    expect(reconcile({ chronicleView: 'scroll' as never }).chronicleView).toBe('column');
+  });
+
   it('keeps a theme and accent it knows, and falls back to the default for one it does not', () => {
     expect(reconcile(null).theme).toBe('lacquer');
     expect(reconcile(null).accent).toBe('theme');

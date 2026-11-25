@@ -18,6 +18,7 @@ export function ReturnBar() {
   const have = haveForCost(game.state, trip.itemId);
   const name = ITEMS[trip.itemId]?.name ?? trip.itemId;
   const enough = have >= trip.need;
+  const keep = trip.restore?.keep ?? 0;
   const back = () => {
     armRestore(trip.restore);
     setReturnTrip(null);
@@ -26,16 +27,19 @@ export function ReturnBar() {
   };
   return (
     <div className="return-bar panel row wrap" role="region" aria-label="Back to your plan">
+      {/* What you went for, counted as the plan counts it (BatchPlan.tsx): what you hold, of what the
+          plan wants, and the reserve kept back. */}
       <span className="text-sm">
-        {trip.queue ? 'Back to the queue' : 'Back to your plan'}: {trip.label}
-        <span className={enough ? 'jade' : 'faint'} role="status">
-          {' · '}
-          {enough ? `you hold enough ${name} (${have.toLocaleString()})` : `${name} ${have.toLocaleString()} / ${trip.need.toLocaleString()}`}
+        <span className={enough ? 'jade' : undefined} role="status">
+          {enough
+            ? `You hold enough ${name} (${have.toLocaleString()}).`
+            : `${name}: you hold ${have.toLocaleString()} of ${trip.need.toLocaleString()}${keep > 0 ? `, keeping ${keep.toLocaleString()}` : ''}.`}
         </span>
       </span>
       <span className="row" style={{ gap: 6 }}>
+        {/* Named for the plan it goes back to (the interface review, 2026-11-24): "Back to Minor Healing Pill ×20". */}
         <button className={enough ? 'small primary' : 'small'} onClick={back}>
-          Back
+          Back to {trip.queue && !trip.page ? 'the queue' : trip.label}
         </button>
         <button className="small" aria-label="Put the way back away" onClick={() => setReturnTrip(null)}>
           ✕

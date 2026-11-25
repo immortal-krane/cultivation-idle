@@ -690,17 +690,28 @@ export function SettingsPage() {
             <section className="panel col">
               <Head title="Hard reset" danger />
               <div className="muted">Deletes your cultivator permanently. Export first if you may want it back.</div>
-              {!confirmReset ? (
-                <button className="danger" onClick={() => setConfirmReset(true)}>
-                  Reset game…
-                </button>
-              ) : (
-                <div className="row">
-                  <button className="danger" onClick={() => game.hardReset()}>
-                    Yes, erase everything
-                  </button>
-                  <button onClick={() => setConfirmReset(false)}>Cancel</button>
-                </div>
+              <button className="danger" onClick={() => setConfirmReset(true)}>
+                Reset game…
+              </button>
+              {/* Asked in a dialog, never in the button's own place: the erase used to appear exactly
+                  where Reset was, under the finger that had just pressed it (the interface review,
+                  2026-11-24, finding 1). Cancel comes first and holds the focus; erasing is on the far
+                  side, named for the cultivator it erases, and the two keep that order when they wrap. */}
+              {confirmReset && (
+                <Modal title="Erase this cultivator?" onClose={() => setConfirmReset(false)}>
+                  <div>
+                    {game.state.player.name || 'This cultivator'} and everything they have done is deleted from this device for good. Save them as a file first if you might want
+                    them back.
+                  </div>
+                  <div className="row wrap confirm-row">
+                    <button data-autofocus onClick={() => setConfirmReset(false)}>
+                      Cancel
+                    </button>
+                    <button className="danger" onClick={() => game.hardReset()}>
+                      Erase {game.state.player.name || 'this cultivator'}
+                    </button>
+                  </div>
+                </Modal>
               )}
             </section>
           </>

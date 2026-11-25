@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { realmStageName } from '../../data/realms';
 import { exportString } from '../../engine/save';
 import type { GameState } from '../../engine/state';
-import { backupData, BACKUPS_KEPT, keepBackup, listBackups, type BackupInfo } from '../../platform/backups';
+import { backupData, BACKUPS_KEPT, keepBackup, readBackups, type BackupInfo } from '../../platform/backups';
 import { latestChoice, readLatest } from './latestChoice';
 import { previewSave, summarize, type SavePreview, type SaveSummary } from '../../platform/savePreview';
 import { RealmEmblem } from '../art/Art';
@@ -118,12 +118,13 @@ export function ExportTools({ state, onMessage }: { state: GameState; onMessage:
 
 /** The copies this browser keeps: looked at, then restored. */
 export function EarlierCopies({ target, onMessage }: { target: SaveTarget; onMessage: (m: string) => void }) {
-  const [copies, setCopies] = useState<BackupInfo[] | null>(null);
+  // Null while reading, 'failed' when the browser would not give them up this time.
+  const [copies, setCopies] = useState<BackupInfo[] | 'failed' | null>(null);
   const [looking, setLooking] = useState<{ id: string; preview: SavePreview } | null>(null);
   const [version, setVersion] = useState(0);
   useEffect(() => {
     let live = true;
-    void listBackups(target.key).then((list) => live && setCopies(list));
+    void readBackups(target.key).then((got) => live && setCopies(got.ok ? got.copies : 'failed'));
     return () => {
       live = false;
     };
@@ -139,8 +140,25 @@ export function EarlierCopies({ target, onMessage }: { target: SaveTarget; onMes
         This browser keeps a copy of your cultivator once an hour, the last {BACKUPS_KEPT}, one straight away if a save ever fails, and one
         of whatever is replaced here. They stay on this device.
       </div>
-      {copies === null ? null : copies.length === 0 ? (
-        <div className="faint text-sm">No copies yet. The first is kept within the hour.</div>
+      {copies === null ? (
+        <div className="faint text-sm" role="status">
+          Reading earlier copies…
+        </div>
+      ) : copies === 'failed' ? (
+        <div className="row wrap" role="status">
+          <span className="warning-text text-sm">Couldn’t read the earlier copies on this device just now. They have not been deleted.</span>
+          <button
+            className="small"
+            onClick={() => {
+              setCopies(null);
+              setVersion((v) => v + 1);
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      ) : copies.length === 0 ? (
+        <div className="faint text-sm">No earlier copies on this device yet. The first is kept within the hour.</div>
       ) : (
         copies.map((c) => (
           <div key={c.id} className="col stack-1">

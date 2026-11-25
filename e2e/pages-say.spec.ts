@@ -117,13 +117,14 @@ test('the Imprint Tree plans the way to a far node, and buys nothing', async ({ 
   const before = await page.locator('.imprint-node.owned, .imprint-node.mastered').count();
   // A keystone on the outer ring needs a way there.
   await page.locator('.imprint-node.keystone').first().dispatchEvent('click');
-  const sheet = page.getByRole('dialog');
+  // A sheet over the tree, or the inspector beside it when the page has the room (ImprintTree.tsx, roomy).
+  const sheet = page.locator('[role="dialog"], aside.imprint-inspector').first();
   await expect(sheet.getByText(/The way here/)).toBeVisible();
   await sheet.getByRole('button', { name: 'Show the way on the tree' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Planned:' })).toBeVisible();
   expect(await page.locator('.imprint-node.planned').count()).toBeGreaterThan(1);
   expect(await page.locator('.imprint-node.owned, .imprint-node.mastered').count()).toBe(before);
-  await page.getByRole('button', { name: 'Clear the plan' }).click();
+  await page.getByRole('button', { name: 'Clear the plan' }).first().click();
   await expect(page.locator('.imprint-node.planned')).toHaveCount(0);
 });
 

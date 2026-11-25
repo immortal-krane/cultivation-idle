@@ -168,3 +168,32 @@ describe('two copies in one millisecond (finding 6)', () => {
     expect(new Set(data).size).toBe(2);
   });
 });
+
+describe('reading the copies (the interface review, 2026-11-24, finding 2)', () => {
+  it('says a failed read apart from a device with no copies, and finds them again once it can', async () => {
+    const b = await fresh();
+    expect(await b.readBackups(KEY)).toEqual({ ok: true, copies: [] });
+    expect(await b.keepBackup(KEY, cultivator(10), true, T0)).toBe(true);
+    // The browser refuses its storage this once: a failure, never "none".
+    const working = (globalThis as { indexedDB?: unknown }).indexedDB;
+    vi.resetModules();
+    vi.stubGlobal('indexedDB', {
+      open: () => {
+        const req: { error?: Error; onerror?: () => void } = {};
+        queueMicrotask(() => {
+          req.error = new Error('UnknownError');
+          req.onerror?.();
+        });
+        return req;
+      },
+    });
+    const refused = await import('./backups');
+    expect(await refused.readBackups(KEY)).toEqual({ ok: false });
+    // Storage back: the copy kept before is still there.
+    vi.resetModules();
+    vi.stubGlobal('indexedDB', working);
+    const again = await import('./backups');
+    const got = await again.readBackups(KEY);
+    expect(got.ok && got.copies).toHaveLength(1);
+  });
+});
