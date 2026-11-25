@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { playSfx } from '../audio/engine';
 import { useSettings } from '../platform/settings';
@@ -332,7 +332,10 @@ export function TribulationScene() {
     }
   };
   const beatRef = useRef(beat);
-  beatRef.current = beat;
+  // Kept current after each render (not during it), before the timeline's effect below reads it.
+  useLayoutEffect(() => {
+    beatRef.current = beat;
+  });
 
   // ── The timeline: GSAP comes with the scene, not with the game's first load ──
   useEffect(() => {

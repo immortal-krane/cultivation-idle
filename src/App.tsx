@@ -1,5 +1,5 @@
 import { keyed } from './ui/keys';
-import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from 'react';
 import { useCompactTopbar } from './ui/useCompactTopbar';
 import { PATHS } from './data/combat';
 import { ITEMS } from './data/items';
@@ -319,30 +319,20 @@ function usePageScroll(here: string) {
     if (bound.current) scrolls.current.set(hereRef.current, bound.current.scrollTop);
   };
   const onScroll = useRef(() => keep.current()).current;
-  const follow = () => {
+  // Which element scrolls changes at the phone breakpoint without the game rendering, so a resize
+  // draws once more and the listener below moves to the new scroller.
+  const [, redraw] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    window.addEventListener('resize', redraw);
+    return () => window.removeEventListener('resize', redraw);
+  }, []);
+  // After every render, on whatever scrolls now, and taken off again with it.
+  useEffect(() => {
     const el = scroller();
-    if (el === bound.current) return;
-    bound.current?.removeEventListener('scroll', onScroll);
     bound.current = el;
     el?.addEventListener('scroll', onScroll, { passive: true });
-  };
-  // After every render, and cleaned up with it: listening to the same function twice is one listener.
-  useEffect(() => {
-    follow();
-    const el = bound.current;
-    return () => {
-      if (bound.current !== el) el?.removeEventListener('scroll', onScroll);
-    };
+    return () => el?.removeEventListener('scroll', onScroll);
   });
-  useEffect(() => {
-    window.addEventListener('resize', follow);
-    return () => {
-      window.removeEventListener('resize', follow);
-      bound.current?.removeEventListener('scroll', onScroll);
-      bound.current = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
   useLayoutEffect(() => {
     if (hereRef.current === here) return;
     hereRef.current = here;
