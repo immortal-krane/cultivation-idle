@@ -2016,6 +2016,16 @@ Neither is shown to you. When you raise, the most interested bidder who can stil
 immediately; one who has reached their limit drops out for good. So every raise buys information as
 well as ground, and a rival who goes quiet is genuinely out.
 
+A bidder's limit is what the lot is worth to them: `RIVAL_REACH` (2.2) times their interest, times
+the lot's **opening bid**, or their whole purse if that is less (`rivalLimit`, `data/auction.ts`). No
+bid moves it. It was once worked out from the standing bid, so every raise of yours raised their
+limit with it, nobody dropped out until their purse was empty, and a lot that opened at 1,500 sold
+for 200,000 (audit AD-0068). `npm run auction` plays sixty boards a realm and writes what a lot comes
+to in `docs/AUCTION_REPORT.md`: against its opening bid, against a market and a merchant, and in
+hours of hunting. The board keeps only the standing bid, so the opening bid is worked out again from
+the lot's own entry (`lotOpeningBid`); break through while a board is open and its lots are priced
+for the realm you have reached.
+
 **You pay only when the hammer falls.** Being outbid costs nothing, which means the risk is never
 that you lose stones by bidding, only that you spend more than the thing is worth to you.
 

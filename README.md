@@ -32,6 +32,7 @@ In development the engine is exposed as `window.game` for debugging.
 | `npm run a11y` | axe against a real build, desktop and phone |
 | `npm run balance` | headless progression sim → `docs/BALANCE_REPORT.md` |
 | `npm run pacing` | a newcomer bot's first six hours → `docs/PACING_REPORT.md` |
+| `npm run auction` | sixty auction boards a realm, and what a lot comes to → `docs/AUCTION_REPORT.md` |
 | `npm run prompts` | write the art prompts in `art/` from the game's data |
 | `npm run fonts` | cut the brush face to the Chinese characters the game uses |
 | `npm run icons` | app icons and the title lockup from the SVG masters |

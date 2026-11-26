@@ -9,6 +9,7 @@ import {
   LOTS_PER_AUCTION,
   minimumRaise,
   renownForWin,
+  rivalLimit,
   treasureOpeningBid,
   HOUSE_LEAN,
   houseLikes,
@@ -221,9 +222,20 @@ export function tickAuction(ctx: GameContext): void {
   if (today >= a.nextDay) openAuction(ctx);
 }
 
-/** The highest a given rival is willing to go on this lot. */
-function ceilingFor(lot: AuctionLotState, rival: AuctionLotState['rivals'][number]): number {
-  return Math.min(rival.purse, Math.round(lot.bid * rival.interest * 2.2));
+/**
+ * What a lot opened at. The board keeps only the standing bid, so this is worked out again from the
+ * lot's own entry, which gives the same number for as long as you are in the realm the board was
+ * drawn at. Break through while it is open and the room prices everything for the cultivator you
+ * have become, as the next board would. A lot the house no longer lists is priced at its plain worth.
+ */
+export function lotOpeningBid(state: GameState, lot: AuctionLotState): number {
+  const def = LOT_POOL.find((l) => l.kind === lot.kind && l.id === lot.defId);
+  return openingBid(state, def ?? { kind: lot.kind, id: lot.defId, qty: lot.qty, minRealm: state.player.realm, maxRealm: state.player.realm, openMult: 1, weight: 0 });
+}
+
+/** The highest a given rival is willing to go on this lot: fixed when the lot opens, whatever is bid after. */
+export function rivalLimitFor(state: GameState, lot: AuctionLotState, rival: AuctionLotState['rivals'][number]): number {
+  return rivalLimit(lotOpeningBid(state, lot), rival.interest, rival.purse);
 }
 
 export interface BidResult {
@@ -251,31 +263,23 @@ export function placeBid(ctx: GameContext, uid: number, amount: number): BidResu
   lot.bid = amount;
   lot.leader = 'you';
 
-  // Whoever still wants it most answers, if they can afford to.
-  const contenders = lot.rivals.filter((r) => !r.out);
-  let answered = false;
-  for (const r of contenders) {
-    const ceiling = ceilingFor(lot, r);
-    const counter = minimumRaise(amount);
-    if (counter <= ceiling) {
+  // The first rival still in the room answers, if the raise is within what the lot is worth to them.
+  const counter = minimumRaise(amount);
+  for (const r of lot.rivals) {
+    if (r.out) continue;
+    if (counter <= rivalLimitFor(s, lot, r)) {
       lot.bid = counter;
       lot.leader = r.id;
-      answered = true;
-      break;
+      ctx.invalidate();
+      return { text: `${bidderName(r.id)} raises to ${stones(counter)}.`, won: false, outbid: true };
     }
     // They have reached their limit and stop chasing this lot.
     r.out = true;
   }
 
-  if (!answered && lot.rivals.every((r) => r.out)) {
-    settleLot(ctx, lot, true);
-    return { text: lot.outcome ?? 'Yours.', won: true, outbid: false };
-  }
-
-  ctx.invalidate();
-  return answered
-    ? { text: `${bidderName(lot.leader!)} raises to ${stones(lot.bid)}.`, won: false, outbid: true }
-    : { text: 'The room goes quiet. Nobody answers you.', won: false, outbid: false };
+  // Nobody answered, which means nobody is left in the room for it: the hammer falls for you.
+  settleLot(ctx, lot, true);
+  return { text: lot.outcome ?? 'Yours.', won: true, outbid: false };
 }
 
 export function bidderName(id: string): string {

@@ -5,9 +5,11 @@
  * time, picked for the cultivator you are. You find them in a town's market while they are there;
  * the World page says where each one is, and where they are going.
  *
- * Prices are an auction's (data/auction.ts): the item's worth times a markup times 1.35 a realm.
- * The markup is about what a lot fetches at the hall once the bidding is done, so a merchant is
- * the sure thing, at the going rate, rather than a bargain.
+ * Prices are built as an auction's are (data/auction.ts): the item's worth times a markup times
+ * 1.35 a realm. The markup sits above any market's and below what the same lot usually fetches at
+ * the hall once the bidding is done (the hall comes to about 1.7 times a merchant's price:
+ * docs/AUCTION_REPORT.md, `npm run auction`), so a merchant is the sure thing: dearer than a shop,
+ * and usually cheaper than winning it in a full room.
  */
 
 export interface MerchantLot {

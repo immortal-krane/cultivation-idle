@@ -20,6 +20,7 @@
     "waiting": "vitest run scripts/waiting-report.test.ts --mode waiting",
     "soulroad": "vitest run scripts/soul-road-report.test.ts --mode soulroad",
     "rebirth": "vitest run scripts/rebirth-report.test.ts --mode rebirth",
+    "auction": "vitest run scripts/auction-report.test.ts --mode auction",
     "wiki": "vitest run scripts/wiki.test.ts --mode wiki",
     "icons": "node scripts/generate-icons.mjs",
     "art": "node scripts/build-art.mjs",

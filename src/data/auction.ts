@@ -270,6 +270,24 @@ export function bidderPurse(bidder: BidderDef, realm: number, roll: number): num
   return Math.round(base * bidder.wealth * (0.7 + roll * 0.8));
 }
 
+/**
+ * How far a rival chases a lot: this many times their interest, times the lot's opening bid. With
+ * interest running from about a half to two and a half, the keenest bidder in the room stops
+ * somewhere between the opening bid and five times it (scripts/auction-report.test.ts, `npm run
+ * auction`, plays the boards and writes what that comes to at each realm).
+ */
+export const RIVAL_REACH = 2.2;
+
+/**
+ * The most a rival pays for a lot: what it is worth to them, or their whole purse if that is less.
+ * It is measured from the opening bid, which no bid moves. It was measured from the standing bid,
+ * so every raise of yours raised their limit with it, nobody ever dropped out until their purse
+ * was empty, and a lot that opened at 1,500 went for 200,000 (audit AD-0068).
+ */
+export function rivalLimit(openingBid: number, interest: number, purse: number): number {
+  return Math.min(purse, Math.round(openingBid * interest * RIVAL_REACH));
+}
+
 /** The smallest legal raise over a standing bid. */
 export function minimumRaise(current: number): number {
   return Math.max(1, Math.ceil((current * (100 + MIN_RAISE_PCT)) / 100));
