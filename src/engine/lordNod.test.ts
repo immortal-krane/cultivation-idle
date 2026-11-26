@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { realmLords } from '../data/combat';
+import { ITEM_LIST, ITEMS } from '../data/items';
 import { REALMS } from '../data/realms';
 import { SKILL_ACTIONS } from '../data/skills';
 import { DAY_REAL_SEC } from '../data/time';
@@ -157,5 +158,106 @@ describe('only a breakthrough that asks for a lord offers the other ways', () =>
 
     g.state.player.realm = REALMS.length - 1;
     expect(lordAsked(g.state)).toBe(false);
+  });
+});
+
+// A star sits on an item's plain id: the ring, the pill list and the market all set `item:<base id>`.
+// The gift asked for the star by the exact id, and it takes the finest first, so a starred pill held
+// in a grade was offered and taken all the same, against the page's "Nothing locked or starred is
+// offered." (audit finding AD-0069). A lock was always right: it looks at the plain id too.
+describe('a starred piece is kept out of the gift in every grade', () => {
+  const total = (g: Game): number => giftPieces(g.state).reduce((n, p) => n + p.qty, 0);
+  /** The gift is refused for want of pieces, with none of what is held counted. */
+  const refusedWithNone = (g: Game): void => {
+    const said = giftBlocker(g.state) ?? '';
+    expect(said).toContain(`Needs ${LORD_GIFT_PIECES} crafted pieces`);
+    expect(said).toContain('(you have 0)');
+  };
+
+  /** Crafted things the gift would take now that come in grades, each with one grade of it. */
+  function gradedPieces(g: Game): { base: string; graded: string }[] {
+    const floor = giftFloor(g.state);
+    const crafts = ['alchemy', 'forging', 'talismans', 'formations', 'cuisine', 'puppetry', 'enchanting'];
+    const out: { base: string; graded: string }[] = [];
+    for (const a of Object.values(SKILL_ACTIONS)) {
+      if (!crafts.includes(a.skill) || !a.inputs.length || (a.realmReq ?? 0) < floor || (a.realmReq ?? 0) > g.state.player.realm) continue;
+      const base = a.outputs[0].itemId;
+      const graded = ITEM_LIST.find((i) => i.baseId === base && i.id !== base)?.id;
+      if (graded && !out.some((x) => x.base === base)) out.push({ base, graded });
+    }
+    return out;
+  }
+
+  /** Great Ascension, holding exactly the gift's worth of one graded piece. */
+  function holdingGraded(): { g: Game; base: string; graded: string } {
+    const g = at(realmOf('greatAscension'));
+    const [{ base, graded }] = gradedPieces(g);
+    expect(graded).not.toBe(base);
+    expect(ITEMS[graded].baseId).toBe(base);
+    addItem(g.state, graded, LORD_GIFT_PIECES);
+    // With no star and no lock, these are exactly what the gift would take.
+    expect(giftPieces(g.state)).toEqual([{ itemId: graded, qty: LORD_GIFT_PIECES }]);
+    expect(giftBlocker(g.state)).toBeNull();
+    return { g, base, graded };
+  }
+
+  it('held in a grade and starred on its plain id, none is offered and the gift is refused', () => {
+    const { g, base, graded } = holdingGraded();
+    // The star as the ring sets it: on the plain id, whichever grade is open.
+    g.toggleFavourite(`item:${base}`);
+    expect(giftPieces(g.state)).toEqual([]);
+    refusedWithNone(g);
+    expect(offerGift(g)).toBe(false);
+    expect(g.state.bank[graded]).toBe(LORD_GIFT_PIECES);
+    expect(g.state.lordNods).toEqual([]);
+  });
+
+  it('with the star removed, the same pieces are offered again', () => {
+    const { g, base, graded } = holdingGraded();
+    g.toggleFavourite(`item:${base}`);
+    expect(total(g)).toBe(0);
+    g.toggleFavourite(`item:${base}`);
+    expect(g.state.favourites).toEqual([]);
+    expect(giftPieces(g.state)).toEqual([{ itemId: graded, qty: LORD_GIFT_PIECES }]);
+    expect(giftBlocker(g.state)).toBeNull();
+    expect(offerGift(g)).toBe(true);
+    expect(g.state.bank[graded] ?? 0).toBe(0);
+  });
+
+  it('lesser pieces go in its place, and the starred ones stay in the ring', () => {
+    const g = at(realmOf('greatAscension'));
+    const [a, b] = gradedPieces(g);
+    addItem(g.state, a.graded, LORD_GIFT_PIECES);
+    addItem(g.state, b.graded, LORD_GIFT_PIECES);
+    // The finer of the two is what the gift would take, all of it. That is the one to star.
+    expect(giftPieces(g.state)).toHaveLength(1);
+    const finer = giftPieces(g.state)[0].itemId;
+    const lesser = finer === a.graded ? b.graded : a.graded;
+    g.toggleFavourite(`item:${ITEMS[finer].baseId}`);
+    expect(giftPieces(g.state)).toEqual([{ itemId: lesser, qty: LORD_GIFT_PIECES }]);
+    expect(offerGift(g)).toBe(true);
+    expect(g.state.bank[finer]).toBe(LORD_GIFT_PIECES);
+    expect(g.state.bank[lesser] ?? 0).toBe(0);
+  });
+
+  it('an ungraded starred item is still left out', () => {
+    const g = at(realmOf('greatAscension'));
+    const [{ base }] = gradedPieces(g);
+    addItem(g.state, base, LORD_GIFT_PIECES);
+    expect(total(g)).toBe(LORD_GIFT_PIECES);
+    g.toggleFavourite(`item:${base}`);
+    expect(giftPieces(g.state)).toEqual([]);
+    refusedWithNone(g);
+  });
+
+  it('a locked graded item is still left out', () => {
+    const { g, base, graded } = holdingGraded();
+    // The lock as the ring sets it: pressed on the grade, kept on the plain id.
+    g.toggleLock(graded);
+    expect(g.state.locked).toEqual([base]);
+    expect(giftPieces(g.state)).toEqual([]);
+    refusedWithNone(g);
+    expect(offerGift(g)).toBe(false);
+    expect(g.state.bank[graded]).toBe(LORD_GIFT_PIECES);
   });
 });

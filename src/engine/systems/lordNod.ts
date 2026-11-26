@@ -17,7 +17,7 @@ import { DAY_REAL_SEC } from '../../data/time';
 import type { GameContext, GameState } from '../state';
 import { bondLevel } from './companions';
 import { itemCount, removeItem } from './inventory';
-import { isFavourite } from './presets';
+import { isStarredItem } from './presets';
 import { isNatal } from './natal';
 import { isLocked } from './settlement';
 
@@ -59,8 +59,9 @@ export function giftPieces(state: GameState): { itemId: string; qty: number }[] 
   const floor = giftFloor(state);
   const fit = Object.keys(state.bank)
     .filter((id) => itemCount(state, id) > 0 && (craftedRealm(id) ?? -1) >= floor)
-    // Nothing you have locked in your ring or starred, and nothing you are wearing (that is not in the ring).
-    .filter((id) => !isLocked(state, id) && !isFavourite(state, `item:${id}`) && !isNatal(state, id))
+    // Nothing you have locked in your ring or starred, in any grade of it, and nothing you are wearing
+    // (that is not in the ring).
+    .filter((id) => !isLocked(state, id) && !isStarredItem(state, id) && !isNatal(state, id))
     .sort((a, b) => (craftedRealm(b) ?? 0) - (craftedRealm(a) ?? 0) || (ITEMS[b].sellPrice ?? 0) - (ITEMS[a].sellPrice ?? 0));
   const out: { itemId: string; qty: number }[] = [];
   let left = LORD_GIFT_PIECES;

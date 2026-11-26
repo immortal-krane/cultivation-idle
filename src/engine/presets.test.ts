@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { ITEM_LIST } from '../data/items';
 import { TITLES } from '../data/titles';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { favouritesFirst, GEAR_SETS_MAX, GOALS_MAX, gearSetWorn, goalHave, isFavourite, setMissing, toggleFavourite } from './systems/presets';
+import { favouritesFirst, GEAR_SETS_MAX, GOALS_MAX, gearSetWorn, goalHave, isFavourite, isStarredItem, setMissing, toggleFavourite } from './systems/presets';
 import { abilitySlotCount } from './systems/daoAbilities';
 import type { DaoId } from '../data/daos';
 
@@ -181,6 +182,17 @@ describe('favourites (roadmap stage 40, Haru)', () => {
     expect(favouritesFirst(s, list, (id) => `item:${id}`)).toEqual(['iron_sword', 'spirit_grass', 'wooden_sword', 'iron_ore']);
     expect(toggleFavourite(s, 'item:iron_sword')).toBe(false);
     expect(favouritesFirst(s, list, (id) => `item:${id}`)).toEqual(list);
+  });
+
+  it('an item is starred in every grade of it: the star sits on its plain id (audit finding AD-0069)', () => {
+    const s = game().state;
+    const graded = ITEM_LIST.find((i) => i.baseId && i.baseId !== i.id)!;
+    const other = ITEM_LIST.find((i) => !i.baseId && i.id !== graded.baseId)!;
+    expect(isStarredItem(s, graded.id)).toBe(false);
+    toggleFavourite(s, `item:${graded.baseId}`);
+    expect(isStarredItem(s, graded.id)).toBe(true);
+    expect(isStarredItem(s, graded.baseId!)).toBe(true);
+    expect(isStarredItem(s, other.id)).toBe(false);
   });
 
   it('an older save starts with none', () => {

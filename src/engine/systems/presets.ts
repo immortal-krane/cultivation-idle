@@ -189,6 +189,16 @@ export function isFavourite(state: GameState, key: string): boolean {
   return (state.favourites ?? []).includes(key);
 }
 
+/**
+ * Whether an item is starred, in any grade. The pages put an item's star on its plain id
+ * (`item:<base id>`), so every grade and every forged copy of it is starred with it, as a lock holds
+ * every grade (systems/settlement.ts, isLocked). Asking for the exact id alone missed them, and a
+ * starred pill held in a grade was given away (audit finding AD-0069).
+ */
+export function isStarredItem(state: GameState, itemId: string): boolean {
+  return isFavourite(state, `item:${itemId}`) || isFavourite(state, `item:${ITEMS[itemId]?.baseId ?? itemId}`);
+}
+
 /** Mark or unmark a favourite. Returns whether it is one now. */
 export function toggleFavourite(state: GameState, key: string): boolean {
   const list = (state.favourites ??= []);
