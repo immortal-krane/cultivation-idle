@@ -3,6 +3,7 @@ import { ORDER_BY_KIND, ROLE_BY_ID, type ExpeditionRole, type OrderKind } from '
 import { ITEMS } from '../../data/items';
 import type { GameContext, GameState } from '../state';
 import { itemCount, removeItem } from './inventory';
+import { natalSpares, partingBlocker } from './natal';
 import { duelPower } from './power';
 import { playerDuelStats } from './rivals';
 import { skillCap, skillLevel } from './skills';
@@ -38,12 +39,15 @@ export function roleStrength(ctx: GameContext, role: ExpeditionRole): number {
   return Math.round(Math.max(0, Math.min(1, v)) * 100) / 100;
 }
 
-/** The pieces in storage that count toward an order, most held first. */
+/**
+ * The pieces in storage that count toward an order, most held first. In a week of weapons and robes
+ * the copy a natal bond lives in is not one of them; its spares are (systems/natal.ts, AD-0077).
+ */
 export function orderPieces(s: GameState, kind: OrderKind): { itemId: string; qty: number }[] {
   const cats = ORDER_BY_KIND[kind].categories;
   return Object.keys(s.bank)
     .filter((id) => cats.includes(ITEMS[id]?.category))
-    .map((id) => ({ itemId: id, qty: itemCount(s, id) }))
+    .map((id) => ({ itemId: id, qty: natalSpares(s, id) }))
     .filter((p) => p.qty > 0)
     .sort((a, b) => b.qty - a.qty);
 }
@@ -53,7 +57,7 @@ export function handInBlocker(s: GameState, kind: OrderKind, itemId: string, qty
   if (!ORDER_BY_KIND[kind].categories.includes(ITEMS[itemId]?.category)) return `This week the hall wants ${ORDER_BY_KIND[kind].name}.`;
   if (qty < 1) return 'Choose how many.';
   if (itemCount(s, itemId) < qty) return `You hold only ${itemCount(s, itemId)}.`;
-  return null;
+  return partingBlocker(s, itemId, qty);
 }
 
 /** Pieces the server has counted: out of storage. */

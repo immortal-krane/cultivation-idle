@@ -30,7 +30,8 @@ import type { CompanionAsk, GameContext, GameState } from '../state';
 import { affinity, bondLevel, changeAffinity, gainBond } from './companions';
 import { giveInsight } from './dao';
 import { friendTier } from './friendship';
-import { addItem, haveAnyGrade, payAnyGrade } from './inventory';
+import { addItem, anyGradeIds, haveAnyGrade, payAnyGrade } from './inventory';
+import { natalStaysNote } from './natal';
 import { currentRegionId, regionName } from './place';
 
 // Your Dao companion and close friends ask things of you, and you and your companion take to the road
@@ -117,7 +118,11 @@ function makeAsk(state: GameState, def: CompanionDef): CompanionAsk | null {
 export function askBlocker(state: GameState): string | null {
   const a = state.companions.ask;
   if (!a) return 'Nobody is asking.';
-  if (a.kind === 'gift' && haveAnyGrade(state, a.itemId!) < a.qty) return `You need ${a.qty} ${ITEMS[a.itemId!]?.name ?? a.itemId}.`;
+  if (a.kind === 'gift' && haveAnyGrade(state, a.itemId!) < a.qty) {
+    // The ring may show one more than counts here: a natal treasure's bonded copy is not given away.
+    const stays = natalStaysNote(state, anyGradeIds(a.itemId!));
+    return `You need ${a.qty} ${ITEMS[a.itemId!]?.name ?? a.itemId}.${stays ? ` ${stays}` : ''}`;
+  }
   if (a.kind === 'foe') {
     const done = killsOf(state, a.monsterId!) - a.since;
     if (done < a.qty) return `${Math.max(0, done)} of ${a.qty} put down so far (${MONSTERS[a.monsterId!]?.name ?? a.monsterId}).`;
