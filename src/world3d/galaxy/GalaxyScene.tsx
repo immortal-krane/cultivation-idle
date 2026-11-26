@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { WORLD_REGIONS } from '../../data/worlds';
 import { REGION_COLOUR, type GalaxyView } from './view';
 import { armPoint, gauss, GALAXY_RADIUS, regionCentres, seeded, worldPositions, WORLDS } from './catalogue';
+import { GALAXY_ELEVATION, keepInside, wholeGalaxyDistance } from './framing';
 
 /**
  * The galaxy of the Three Thousand (roadmap stage 42; the owner's picture was Andromeda): a bright
@@ -519,10 +520,11 @@ function Marker({ positions, view }: { positions: Float32Array; view: GalaxyView
 
 // ── The camera ───────────────────────────────────────────
 
-const ELEVATION = 0.62;
-
-/** Where the camera looks, and from how far, for each level. */
-function aim(view: GalaxyView, positions: Float32Array, centres: Record<string, [number, number, number]>): { target: THREE.Vector3; distance: number } {
+/**
+ * Where the camera looks, and from how far, for each level. `whole` is how far off the whole galaxy
+ * is seen from: it depends on the picture's shape (framing.ts).
+ */
+function aim(view: GalaxyView, positions: Float32Array, centres: Record<string, [number, number, number]>, whole: number): { target: THREE.Vector3; distance: number } {
   if (view.level === 'world') {
     const i = view.index * 3;
     return { target: new THREE.Vector3(positions[i], positions[i + 1], positions[i + 2]), distance: WORLDS[view.index].daoId ? 11 : 8 };
@@ -531,7 +533,7 @@ function aim(view: GalaxyView, positions: Float32Array, centres: Record<string, 
     const c = centres[view.region];
     return { target: new THREE.Vector3(c[0], c[1], c[2]), distance: view.region === 'Forbidden & Transcendent' ? 120 : 48 };
   }
-  return { target: new THREE.Vector3(0, 0, 0), distance: 215 };
+  return { target: new THREE.Vector3(0, 0, 0), distance: whole };
 }
 
 function Rig({ view, positions, centres, still, onHover, onPick }: {
@@ -556,16 +558,20 @@ function Rig({ view, positions, centres, still, onHover, onPick }: {
   }, [camera, gl]);
   const flight = useRef<{ from: THREE.Vector3; to: THREE.Vector3; camFrom: THREE.Vector3; camTo: THREE.Vector3; t: number } | null>(null);
   const first = useRef(true);
+  // The whole galaxy is seen from further off on a tall narrow picture, so that it fits the width
+  // (framing.ts). While the whole galaxy is what is shown, a picture of a new shape (a phone turned
+  // on its side) is a new view to go to; closer in, the picture's shape changes nothing.
+  const whole = view.level === 'galaxy' ? Math.round(wholeGalaxyDistance(size.width / Math.max(1, size.height), (camera as THREE.PerspectiveCamera).fov)) : 0;
 
   // A new view: fly there, keeping the angle you were looking from.
   useEffect(() => {
-    const { target, distance } = aim(view, positions, centres);
+    const { target, distance } = aim(view, positions, centres, whole);
     const dir = camera.position.clone().sub(controls.target);
-    if (first.current || dir.lengthSq() < 1e-6) dir.set(0.55, Math.sin(ELEVATION), 0.82);
+    if (first.current || dir.lengthSq() < 1e-6) dir.set(0.55, Math.sin(GALAXY_ELEVATION), 0.82);
     dir.normalize();
     if (view.level === 'galaxy') {
       // Back out to the whole galaxy at the picture's slant.
-      dir.y = Math.sin(ELEVATION);
+      dir.y = Math.sin(GALAXY_ELEVATION);
       dir.normalize();
     }
     const camTo = target.clone().add(dir.multiplyScalar(distance));
@@ -578,11 +584,25 @@ function Rig({ view, positions, centres, still, onHover, onPick }: {
       return;
     }
     flight.current = { from: controls.target.clone(), to: target, camFrom: camera.position.clone(), camTo, t: 0 };
-  }, [view, positions, centres, camera, controls, still]);
+  }, [view, positions, centres, camera, controls, still, whole]);
 
   useEffect(() => {
     controls.autoRotate = !still && view.level === 'galaxy';
   }, [controls, still, view.level]);
+  // For the browser tests (e2e/galaxy.spec.ts): how far off the camera stands, and how far the
+  // picture reaches to either side of what it looks at, in the scene's own units.
+  useEffect(() => {
+    if (!(import.meta.env.DEV || import.meta.env.MODE === 'a11y')) return;
+    const w = window as unknown as { __galaxy?: () => { distance: number; reach: number } };
+    w.__galaxy = () => {
+      const cam = camera as THREE.PerspectiveCamera;
+      const distance = cam.position.distanceTo(controls.target);
+      return { distance, reach: distance * Math.tan((cam.fov * Math.PI) / 360) * cam.aspect };
+    };
+    return () => {
+      delete w.__galaxy;
+    };
+  }, [camera, controls]);
   useEffect(() => {
     const stop = () => {
       flight.current = null;
@@ -695,11 +715,17 @@ function Labels({ centres, show, onPick, holder }: { centres: Record<string, [nu
       const w = el.offsetWidth + 6;
       const h = el.offsetHeight + 2;
       const onScreen = show && p.z < 1 && p.x > -20 && p.x < size.width + 20 && p.y > -10 && p.y < size.height + 10;
-      const clear = onScreen && !placed.some((q) => Math.abs(q.x - p.x) * 2 < q.w + w && Math.abs(q.y - p.y) * 2 < q.h + h);
-      if (clear) placed.push({ x: p.x, y: p.y, w, h });
+      // The whole name inside the picture. Centred on a region near the edge, the picture cut off
+      // whatever hung over: on a phone half the names, "Thunder & Lightning" down to "UNDER &
+      // LIGHTNING" (AD-0084). It is moved in by as much as would hang over, and that is the place
+      // weighed against the names already laid.
+      const x = keepInside(p.x, el.offsetWidth, size.width);
+      const y = keepInside(p.y, el.offsetHeight, size.height);
+      const clear = onScreen && !placed.some((q) => Math.abs(q.x - x) * 2 < q.w + w && Math.abs(q.y - y) * 2 < q.h + h);
+      if (clear) placed.push({ x, y, w, h });
       el.style.opacity = clear ? '1' : '0';
       el.style.pointerEvents = clear ? 'auto' : 'none';
-      el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -50%)`;
+      el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
     }
   });
   if (!holder) return null;
