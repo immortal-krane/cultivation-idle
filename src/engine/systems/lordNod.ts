@@ -10,8 +10,9 @@
 import { realmLords } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { COMPANION_BY_ID } from '../../data/companions';
+import { REALMS } from '../../data/realms';
 import { SKILL_ACTIONS } from '../../data/skills';
-import type { SkillId } from '../../data/types';
+import type { MonsterDef, SkillId } from '../../data/types';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { GameContext, GameState } from '../state';
 import { bondLevel } from './companions';
@@ -86,9 +87,18 @@ export function lordNodMet(state: GameState): boolean {
   return !!n && n.daysLeft === 0;
 }
 
-/** Whether this realm's breakthrough asks for a lord at all. */
+/**
+ * The lords the coming breakthrough asks you to answer: those of your own realm, and only when the
+ * realm ahead is an immortal's. A mortal breakthrough asks for none, though its realm has lords too.
+ * The one rule for the requirement itself (systems/cultivation.ts) and for the gift and the word here.
+ */
+export function lordsAsked(state: GameState): MonsterDef[] {
+  return REALMS[state.player.realm + 1]?.immortal ? realmLords(state.player.realm) : [];
+}
+
+/** Whether the coming breakthrough asks for a lord at all. */
 export function lordAsked(state: GameState): boolean {
-  return realmLords(state.player.realm).length > 0;
+  return lordsAsked(state).length > 0;
 }
 
 export function giftBlocker(state: GameState): string | null {

@@ -1,4 +1,4 @@
-import { realmLords, REGIONS } from '../../data/combat';
+import { REGIONS } from '../../data/combat';
 import { layersOf } from '../modifiers';
 import { abilityValue, atUnity } from './daoAbilities';
 import { ownDaoGateMet, unityDaoCount } from './dao';
@@ -32,7 +32,7 @@ import { beginStorm, runTribulation, stormUnattended, strikeStorm, type StormStr
 import { seclusionMultiplier } from './seclusion';
 import { runTrial } from './heartDemon';
 import { learnAllReachedArts } from './combat';
-import { lordNod, lordNodMet } from './lordNod';
+import { lordNod, lordNodMet, lordsAsked } from './lordNod';
 import { stirSleepingBody } from './ascent';
 
 /** Fraction of full cultivation speed gained while not meditating (no cycles, no stability). */
@@ -366,7 +366,7 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
 
   // An immortal's breakthrough asks for a fight as well as a full base (O_foR_LiL_olD: immortals only
   // waited for bars): one of your own realm's lords beaten, in this life.
-  const lords = target.immortal ? realmLords(p.realm) : [];
+  const lords = lordsAsked(s);
   if (lords.length) {
     const beaten = lords.some((m) => (s.stats[`kill_${m.id}`] ?? 0) > 0);
     const named = lords.map((m) => m.name);
