@@ -56,38 +56,52 @@ export function TideMark() {
   );
 }
 
-/** On the map: each tide's colour drifting over the land, and the seal when one has just begun. */
+/** On the map: each tide's colour drifting over the land. It lies on the land, and moves and grows with it. */
 export function TideWash() {
+  const tides = useGame().state.heaven?.tides ?? [];
+  return (
+    <>
+      {tides.map((t) => (
+        <div key={t.key} className={`map-tide lane-${t.lane}`} aria-hidden="true" style={{ ['--tide' as string]: tideColour(t) }} />
+      ))}
+    </>
+  );
+}
+
+/**
+ * The seal stamped when a tide has just begun: put away by a press, or by itself after six seconds.
+ * It belongs to the map's frame, not the land (WorldMap.tsx), so it keeps its own size and its place
+ * however close the map is. Inside the land's layer it grew with it: a phone opens the map twice as
+ * close, and there it was twice its size and cut off by the frame mid-word (AD-0074).
+ */
+export function TideStamp() {
   const game = useGame();
-  const s = game.state;
-  const tides = s.heaven?.tides ?? [];
-  const fresh = unseenTides(s);
+  const fresh = unseenTides(game.state);
   const stamping = fresh.length > 0;
   useEffect(() => {
     if (!stamping) return;
     const t = window.setTimeout(() => game.seeTides(), 6000);
     return () => window.clearTimeout(t);
   }, [stamping, game]);
+  if (!stamping) return null;
   return (
-    <>
-      {tides.map((t) => (
-        <div key={t.key} className={`map-tide lane-${t.lane}`} aria-hidden="true" style={{ ['--tide' as string]: tideColour(t) }} />
-      ))}
-      {stamping && (
-        <button type="button" className="tide-stamp" onClick={() => game.seeTides()} title="Dismiss">
-          <span className="tide-seal han" aria-hidden="true" style={{ ['--tide' as string]: tideColour(fresh[0]) }}>
-            天變
-          </span>
-          <span className="col" style={{ gap: 2 }} aria-live="polite">
-            <strong>{TIDE_TURN_LINE}</strong>
-            {fresh.map((t) => (
-              <span key={t.key} className="text-sm">
-                {TIDE_TIERS[t.tier].han} {describeTide(t)}
-              </span>
-            ))}
-          </span>
-        </button>
-      )}
-    </>
+    // Where on the frame it lies (world.css, tide-stamp-lay). The map under it is still pressed and dragged.
+    <div className="tide-stamp-lay">
+      <button type="button" className="tide-stamp" onClick={() => game.seeTides()}>
+        <span className="tide-seal han" aria-hidden="true" style={{ ['--tide' as string]: tideColour(fresh[0]) }}>
+          天變
+        </span>
+        <span className="col" style={{ gap: 2 }} aria-live="polite">
+          <strong>{TIDE_TURN_LINE}</strong>
+          {fresh.map((t) => (
+            <span key={t.key} className="text-sm">
+              {TIDE_TIERS[t.tier].han} {describeTide(t)}
+            </span>
+          ))}
+          {/* Said on the stamp itself: it was only a tooltip, which a phone never shows. */}
+          <span className="faint text-xs">Press to put this away.</span>
+        </span>
+      </button>
+    </div>
   );
 }

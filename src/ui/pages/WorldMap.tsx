@@ -1,4 +1,4 @@
-import { TideWash } from '../HeavensWill';
+import { TideStamp, TideWash } from '../HeavensWill';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { daysText, REGION_MAP } from '../../data/map';
 import { UPPER_GATE, UPPER_LOOK, UPPER_MAP, UPPER_POS } from '../../data/upperMap';
@@ -318,11 +318,12 @@ export function WorldMap({
           })}
         </div>
         {/* The scroll's darkened edges and its seal belong to the frame, so they stay put however
-            close the land is. */}
+            close the land is. So does the seal stamped when a tide begins (its colour lies on the land). */}
         <div className="map-edge" aria-hidden="true" />
         <span className="map-seal" aria-hidden="true">
           <span className="han">{MAP_SEAL}</span>
         </span>
+        {!hidden && <TideStamp />}
         <div className="wm-zoom" role="group" aria-label="Zoom the map">
           <button type="button" className="small" onClick={zoom.zoomIn} disabled={zoom.z >= MAP_ZOOM_MAX} aria-label="Zoom in">
             +

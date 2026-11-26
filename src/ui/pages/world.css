@@ -664,13 +664,35 @@
   animation-duration: 90s;
   animation-direction: alternate-reverse;
 }
-/* The seal stamped when a tide begins: pressed down onto the map, then left lying there. */
-.tide-stamp {
+/* The seal stamped when a tide begins: pressed down onto the map, then left lying there. It lies on
+   the map's frame, not the land (WorldMap.tsx), so it is one size at any zoom.
+   Where it lies: in the middle, 14% down a desktop's map; on a phone's short map just under the
+   corner buttons; and higher than that only when it would otherwise run off the map's foot (two
+   tides beginning at once on a narrow phone). The space above it is what gives way. Laid out in a
+   row of its own rather than shifted back from the middle, where it could be no wider than half the
+   map: on a phone, a column three words wide. Over the map's own buttons while it lies there. */
+.tide-stamp-lay {
   position: absolute;
-  left: 50%;
-  top: 14%;
-  translate: -50% 0;
-  z-index: 3;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.tide-stamp-lay::before {
+  content: '';
+  flex: 0 1 max(14%, 44px);
+  min-height: 8px;
+}
+.tide-stamp-lay::after {
+  content: '';
+  flex: none;
+  height: 8px;
+}
+.tide-stamp {
+  flex: none;
+  pointer-events: auto;
   display: flex;
   gap: 10px;
   align-items: center;

@@ -538,7 +538,8 @@
    A band of the page's painting (art/headers) across the full width of the page, the title laid
    over its quiet left third. The painting is darkened from the left and fades into the ground at
    its foot, so the title and its line always sit on ink whatever the painting does behind them;
-   the painting's own light shows to the right. Without a painting the band is plain lacquer. */
+   the painting's own light shows to the right. (A phone has no quiet third, and lays the ink
+   behind the words instead: the phone rules below.) Without a painting the band is plain lacquer. */
 .page-banner {
   position: relative;
   isolation: isolate;
@@ -656,6 +657,35 @@
   .page-banner-title h1 { font-size: 25px; }
   .page-seal, .page-icon { width: 44px; height: 44px; }
   .page-seal .han { font-size: 19px; }
+  /* There is no quiet left third here: the words run the width of the screen, out past the wash
+     from the left and onto the painting's own light (the line measured 2.4:1 on The Martial Stage,
+     AD-0082). So the ink is laid where the words are instead: a band of it behind the title and
+     its line, from one edge of the screen to the other, feathered above and below. The painting
+     keeps its light above the words, beside the seal and behind the page's own controls. At 78%
+     the ink carries the line at 4.5:1 over pure white, so no painting can undo it
+     (e2e/header-ink.spec.ts photographs every one).
+     The band still fades into the ground at its foot, as far up as it always did on a band of the
+     usual height and no further on a tall one, where a long line has pushed the controls onto a
+     row of their own and the painting shows behind them. */
+  .page-banner.has-art::before {
+    background: linear-gradient(0deg, var(--bg) 0, rgba(10, 13, 14, 0.55) min(30%, 44px), rgba(10, 13, 14, 0) min(60%, 88px));
+  }
+  .page-banner.has-art .page-banner-title { position: relative; }
+  .page-banner.has-art .page-banner-title::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    /* Out past both edges of the band, which clips it. */
+    inset: -18px -100vw;
+    background: linear-gradient(
+      180deg,
+      rgba(10, 13, 14, 0) 0,
+      rgba(10, 13, 14, 0.78) 18px,
+      rgba(10, 13, 14, 0.78) calc(100% - 18px),
+      rgba(10, 13, 14, 0) 100%
+    );
+    pointer-events: none;
+  }
 }
 
 /* ── Shared page bits ──────────────────── */

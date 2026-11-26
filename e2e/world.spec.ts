@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { TIDE_TURN_LINE } from '../src/data/heavensWill';
+import { tidesOnDay } from '../src/engine/systems/heavensWill';
 
 // The World: a map, and places that open in front of it.
 //
@@ -23,7 +25,8 @@ function saveIn(regionId: string, stones = 5_000_000): string {
   return JSON.stringify(save);
 }
 
-async function openWorld(page: Page, save: string) {
+/** Load a save and stand in the game, on whatever page it opens at. */
+async function enterGame(page: Page, save: string) {
   await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, save] as const);
   await page.goto('/');
   const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
@@ -37,9 +40,18 @@ async function openWorld(page: Page, save: string) {
     if (!(await dialog.isVisible().catch(() => false))) break;
     await dialog.getByRole('button', { name: 'Close' }).first().click();
   }
+}
+
+/** From anywhere in the game, to the World. */
+async function toWorld(page: Page) {
   const menu = page.getByRole('button', { name: 'Open menu' });
   if (await menu.isVisible()) await menu.click();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'The World' }).first().click();
+}
+
+async function openWorld(page: Page, save: string) {
+  await enterGame(page, save);
+  await toWorld(page);
 }
 
 /** Open the World, then press a place on the map. */
@@ -387,6 +399,151 @@ test.describe('the world', () => {
     await openStorage(page, saveIn('azureFoothills'));
     await expect(page.getByRole('button', { name: /^Sell/ })).toHaveCount(0);
     await expect(page.getByText('Sell at a market, under The World.')).toBeVisible();
+  });
+});
+
+// Heaven's Will (ui/HeavensWill.tsx): when a tide has just begun, a seal is stamped on the map for six
+// seconds, or until it is pressed. It was drawn inside the map's own layer, so it grew and moved
+// with the land: a phone opens the map close in on the player's town, and there the seal was twice
+// its size, over the right half of the map and cut off mid-word by the frame (AD-0074, 2026-11-26).
+test.describe('the seal stamped when a tide begins', () => {
+  const DAY_MS = 86_400_000;
+
+  /**
+   * Noon on a day well inside two tides at once, after the save was made: the tides follow the real
+   * calendar. Two, because that is the tallest the stamp gets (a line for each), and what a player
+   * who has not opened the map for some days is shown.
+   */
+  function tideNoon(save: { lastUpdate: number }): number {
+    const from = Math.floor(save.lastUpdate / DAY_MS) + 2;
+    const held = (d: number) => tidesOnDay(d).map((t) => t.key);
+    for (let day = from; day < from + 240; day++) {
+      // The same two the day before and the day after, so no time zone can step out of them.
+      const both = held(day).filter((k) => held(day - 1).includes(k) && held(day + 1).includes(k));
+      if (both.length === 2) {
+        const u = new Date(day * DAY_MS);
+        return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), 12).getTime();
+      }
+    }
+    throw new Error('no day with two tides in the next 240');
+  }
+
+  /**
+   * The World, on a day when two tides have just begun (to this save), with the clock stopped as the
+   * map opens: the six seconds then pass only when the test says so, however slow the machine.
+   */
+  async function openAtTheTurn(page: Page) {
+    const save = JSON.parse(saveIn('azureFoothills'));
+    const noon = tideNoon(save);
+    save.lastUpdate = noon - 1_000;
+    save.heaven = { ...save.heaven, tides: [], seen: [] };
+    // Without the stamp's own press-down or the map's slide: everything is measured at rest.
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.clock.install({ time: noon });
+    await enterGame(page, JSON.stringify(save));
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1_500);
+    await toWorld(page);
+    const stamp = page.getByRole('button', { name: new RegExp(TIDE_TURN_LINE) });
+    await expect(stamp).toBeVisible();
+    await expect(stamp.locator('.text-sm'), 'a line for each of the two tides').toHaveCount(2);
+    return stamp;
+  }
+
+  /** The stamp as drawn: its box, the box it was laid out in, its seal, the map's frame, and what lies over it. */
+  async function measure(page: Page) {
+    return page.evaluate(() => {
+      const stamp = document.querySelector('.tide-stamp') as HTMLElement;
+      const seal = stamp.querySelector('.tide-seal') as HTMLElement;
+      const map = document.querySelector('.world-map') as HTMLElement;
+      // Mid-screen, clear of the bars at the top and the foot of the page.
+      map.scrollIntoView({ block: 'center' });
+      const frame = map.getBoundingClientRect();
+      const r = stamp.getBoundingClientRect();
+      const points = [
+        [r.left + 4, r.top + 4],
+        [r.right - 4, r.top + 4],
+        [r.left + 4, r.bottom - 4],
+        [r.right - 4, r.bottom - 4],
+        [(r.left + r.right) / 2, (r.top + r.bottom) / 2],
+      ];
+      const over = points
+        .map(([x, y]) => document.elementFromPoint(x, y))
+        .filter((el) => !stamp.contains(el))
+        .map((el) => (el ? `<${el.tagName.toLowerCase()} class="${String(el.className)}">` : 'off the screen'));
+      return {
+        covered: [...new Set(over)],
+        left: r.left - frame.left,
+        top: r.top - frame.top,
+        right: frame.right - r.right,
+        bottom: frame.bottom - r.bottom,
+        width: r.width,
+        laidOut: stamp.offsetWidth,
+        seal: seal.offsetWidth,
+        words: parseFloat(getComputedStyle(stamp.querySelector('strong')!).fontSize),
+        land: getComputedStyle(document.querySelector('.wm-canvas')!).transform,
+      };
+    });
+  }
+
+  function expectWhole(m: Awaited<ReturnType<typeof measure>>, when: string) {
+    expect(Math.abs(m.width - m.laidOut), `${when}: the stamp is drawn at the size it was laid out, not the map's`).toBeLessThanOrEqual(1);
+    expect(m.seal, `${when}: its seal`).toBe(44);
+    expect(m.words, `${when}: its words`).toBeLessThanOrEqual(18);
+    for (const side of ['left', 'top', 'right', 'bottom'] as const) {
+      expect(m[side], `${when}: its ${side} edge is inside the map's frame`).toBeGreaterThanOrEqual(0);
+    }
+    expect(m.covered, `${when}: nothing lies over it, the map's own buttons least of all`).toEqual([]);
+  }
+
+  for (const [screen, size] of [
+    ['a 390px phone', { width: 390, height: 844 }],
+    ['a 320px phone', { width: 320, height: 720 }],
+    ['a desktop', { width: 1366, height: 768 }],
+  ] as const) {
+    test(`keeps its own size and stays whole in the frame, however close the map is: ${screen}`, async ({ page, viewport }) => {
+      // Each screen in the project made for it: the phone's has a finger, the desktop's a mouse.
+      test.skip(((viewport?.width ?? 1280) <= 500) !== (size.width <= 500), 'the other project measures this screen');
+      await page.setViewportSize(size);
+      const stamp = await openAtTheTurn(page);
+      // A phone's menu slides away across the map as the page opens: measured once it has gone.
+      await expect.poll(async () => (await measure(page)).covered, { timeout: 5_000 }).toEqual([]);
+      const first = await measure(page);
+      expectWhole(first, 'as the map opens');
+      expect(Math.abs(first.left - first.right), 'it lies in the middle of the map').toBeLessThanOrEqual(1);
+
+      // Closer in, then the land dragged aside: the stamp belongs to the frame, and stays put.
+      // By the wheel, not the map's zoom buttons: on the narrowest phone a stamp with two tides on
+      // it is as tall as the map, and lies over those buttons until it is put away.
+      const frame = (await page.locator('.world-map').boundingBox())!;
+      await page.mouse.move(frame.x + frame.width * 0.3, frame.y + frame.height * 0.85);
+      for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -120);
+      await expect.poll(async () => (await measure(page)).land, 'the map did zoom').not.toBe(first.land);
+      const close = await measure(page);
+      expectWhole(close, 'zoomed in');
+      await page.mouse.down();
+      await page.mouse.move(frame.x + frame.width * 0.3 + 40, frame.y + frame.height * 0.85 - 30, { steps: 6 });
+      await page.mouse.up();
+      const moved = await measure(page);
+      expect(moved.land, 'the map did move').not.toBe(close.land);
+      expectWhole(moved, 'dragged aside');
+      expect([Math.round(moved.left), Math.round(moved.top)], 'the stamp did not move with the land').toEqual([Math.round(first.left), Math.round(first.top)]);
+
+      // It says how to put it away, and a press does. (A drag's own click is swallowed for a moment.)
+      await expect(stamp).toContainText('Press to put this away');
+      await page.clock.runFor(400);
+      await stamp.click();
+      await expect(stamp).toHaveCount(0);
+    });
+  }
+
+  test('puts itself away after six seconds, and not before', async ({ page }) => {
+    const stamp = await openAtTheTurn(page);
+    await page.clock.runFor(5_500);
+    await expect(stamp).toBeVisible();
+    await page.clock.runFor(1_000);
+    await expect(stamp).toHaveCount(0);
+    // The tide's colour stays on the land after its seal has gone.
+    await expect(page.locator('.wm-canvas .map-tide').first()).toBeAttached();
   });
 });
 
