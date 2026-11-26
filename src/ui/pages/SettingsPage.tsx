@@ -18,7 +18,7 @@ import { useSession } from '../auth/useSession';
 import { PageHeader } from '../components';
 import { InstallButton } from '../pwa/InstallButton';
 import { useGame } from '../useGame';
-import { clearUnreadable, unreadableExport, unreadableStatus } from '../../engine/save';
+import { clearUnreadable, unreadableExport, unreadableParts, unreadableStatus } from '../../engine/save';
 import { PageGlyph } from '../art/Art';
 import { EarlierCopies, ExportTools, ImportTools, type SaveTarget } from '../saves/SaveTools';
 import { keepBackup } from '../../platform/backups';
@@ -531,6 +531,8 @@ export function SettingsPage() {
   const [tab, setTab] = usePageTab<SettingsTab>('settings', SETTINGS_TAB_IDS, 'look');
   const [lost, setLost] = useState(() => unreadableExport(game.storageKey));
   const [lostStatus] = useState(() => unreadableStatus(game.storageKey));
+  // A save that loaded with parts started afresh ("partly"): which parts, in words.
+  const [lostParts] = useState(() => unreadableParts(game.storageKey));
   const [confirmRestore, setConfirmRestore] = useState(false);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -553,7 +555,8 @@ export function SettingsPage() {
   };
   // The earlier save by name where it can be read, so each question says who it is about.
   const lostPreview = useMemo(() => (lost && lostStatus === 'readable' ? previewSave(lost) : null), [lost, lostStatus]);
-  const lostName = lostPreview?.ok ? lostPreview.summary.name : 'the old save';
+  // "partly": it is the save being played, as it was before parts were started afresh, so not an "old" one.
+  const lostName = lostPreview?.ok ? lostPreview.summary.name : lostStatus === 'partly' ? 'the kept save' : 'the old save';
   const [restoring, setRestoring] = useState(false);
   const restoreLost = async () => {
     if (!lost || restoring) return;
@@ -611,11 +614,23 @@ export function SettingsPage() {
           <>
             {lost && (
               <section className="panel col">
-                <h3 className="danger-text">A save this browser could not read</h3>
-                <div className="muted text-sm">
-                  When the game was opened here, the save already in this browser could not be read, so a new one began.
-                  The old one was kept.
-                </div>
+                {/* "partly": the save loaded, with parts of it started afresh. No new game began, and restoring the
+                    kept copy would only repair it the same way and forget it, so it is one to send in, not to restore. */}
+                <h3 className="danger-text">{lostStatus === 'partly' ? 'Parts of your save could not be read' : 'A save this browser could not read'}</h3>
+                {lostStatus === 'partly' ? (
+                  <>
+                    <div className="muted text-sm">
+                      When the game was opened here, {lostParts ? `these parts of your save could not be read: ${lostParts}` : 'parts of your save could not be read'}.
+                      The game carried on without them, and your save as it was is kept here.
+                    </div>
+                    <div className="muted text-sm">Save it as a file and send it to the developer, who may be able to recover them.</div>
+                  </>
+                ) : (
+                  <div className="muted text-sm">
+                    When the game was opened here, the save already in this browser could not be read, so a new one began.
+                    The old one was kept.
+                  </div>
+                )}
                 {lostStatus === 'readable' && (
                   <div className="jade text-sm">This version of the game can read it now. Restore it to carry on where you were.</div>
                 )}
@@ -652,9 +667,9 @@ export function SettingsPage() {
                   </Modal>
                 )}
                 {confirmDiscard && (
-                  <Modal title="Throw the old save away?" onClose={() => setConfirmDiscard(false)}>
+                  <Modal title={lostStatus === 'partly' ? 'Throw the kept save away?' : 'Throw the old save away?'} onClose={() => setConfirmDiscard(false)}>
                     <div>
-                      {lostName} is deleted from this browser and cannot be brought back. Save it as a file first if you might want it. The cultivator you
+                      {lostStatus === 'partly' ? 'The kept save' : lostName} is deleted from this browser and cannot be brought back. Save it as a file first if you might want it. The cultivator you
                       play now is untouched.
                     </div>
                     <div className="row wrap confirm-row">
@@ -667,7 +682,7 @@ export function SettingsPage() {
                           clearUnreadable(game.storageKey);
                           setLost(null);
                           setConfirmDiscard(false);
-                          setMessage('The old save is gone. The cultivator you have now is untouched.');
+                          setMessage(`${lostStatus === 'partly' ? 'The kept save' : 'The old save'} is gone. The cultivator you have now is untouched.`);
                         }}
                       >
                         Throw away {lostName}

@@ -1103,7 +1103,9 @@ const migrations: Record<number, Migration> = {
     // the log to explain it, is indistinguishable from a bug — and the player is right to wonder.
     if (belted.length && Array.isArray(raw.log)) {
       raw.log.push({
-        id: Number.MAX_SAFE_INTEGER - 1,
+        // The next id, as the game numbers them. This was once Number.MAX_SAFE_INTEGER - 1, and no
+        // line written after it could be told apart (repair() renumbers the saves that carry it).
+        id: raw.log.reduce((max: number, e: { id?: unknown } | null) => Math.max(max, Number(e?.id) || 0), 0) + 1,
         time: Date.now(),
         kind: 'realm',
         text: `Arts you had already worked out were not on your belt, so nothing was casting them: ${belted.join(', ')}. They have been placed in the empty slots.`,
@@ -1229,8 +1231,12 @@ function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
 }
 
-/** Fill fields added since the save was written, without discarding saved data. */
-function mergeDefaults(defaults: unknown, saved: unknown): unknown {
+/**
+ * Fill fields added since the save was written, without discarding saved data. `replaced` collects
+ * the path of each value that was there but the wrong kind, and so came back as a new game has it
+ * (`legacy`, `legacy.pastLives`): the function that decides is the one that reports.
+ */
+function mergeDefaults(defaults: unknown, saved: unknown, replaced: string[], path = ''): unknown {
   // A number that came back as null, a string or a NaN takes the default instead. JSON cannot carry
   // NaN or Infinity — JSON.stringify writes them as `null` — so a single bad arithmetic result is
   // saved as null and then read back into a field that every later calculation assumes is a number.
@@ -1238,19 +1244,72 @@ function mergeDefaults(defaults: unknown, saved: unknown): unknown {
   if (typeof defaults === 'number' && (typeof saved !== 'number' || !Number.isFinite(saved))) {
     return defaults;
   }
+  // The same for a section of the wrong kind: `player: null`, `buffs: {}`, `log: 5`. Such a save
+  // loaded, and the first tick to read the section threw (an audit, 2026-11-25). Only where the
+  // DEFAULT is an object or a list, so what may be empty (no activity, no fight) is untouched.
+  if ((isObject(defaults) && !isObject(saved)) || (Array.isArray(defaults) && !Array.isArray(saved))) {
+    // Not there at all is an older save: the ordinary merge, and nothing to report.
+    if (saved !== undefined) replaced.push(path);
+    return defaults;
+  }
   if (!isObject(defaults) || !isObject(saved)) return saved === undefined ? defaults : saved;
   const out: Record<string, unknown> = { ...saved };
   for (const [k, v] of Object.entries(defaults)) {
-    out[k] = k in saved ? mergeDefaults(v, saved[k]) : v;
+    out[k] = k in saved ? mergeDefaults(v, saved[k], replaced, path ? `${path}.${k}` : k) : v;
   }
   return out;
 }
 
+/** A replaced path in words: `legacy.pastLives` is "past lives (legacy)", `ownSect` is "own sect". */
+function partName(path: string): string {
+  const words = path.split('.').map((k) => k.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase());
+  const last = words.pop() ?? '';
+  return words.length ? `${last} (${words.join(', ')})` : last;
+}
+
+/** Replaced paths as one short list: the first few named, then how many more. */
+function listParts(paths: string[], max: number): string {
+  const named = paths.slice(0, max).map(partName).join(', ');
+  return paths.length > max ? `${named} and ${paths.length - max} more` : named;
+}
+
+/** How many replaced parts the Chronicle line names before "and N more", and how many Settings does. */
+const PARTS_IN_CHRONICLE = 4;
+const PARTS_IN_SETTINGS = 8;
+
 /** The affinity a rival holds above which a cold rivalry in a later life is taken for a vow carried over (migration 89). */
 const VOW_REPAIR_AFFINITY = 40;
 
+/** No Chronicle is numbered this high by play (the log keeps 200 lines); an id above it came from a mistake. */
+const MAX_LOG_ID = 1e12;
+
 export function upgradeRaw(input: unknown): GameState {
+  const { state, replaced } = upgrade(input);
+  sayReplaced(state, replaced, false);
+  return state;
+}
+
+/**
+ * Say which parts were started afresh, as repair() says what it put right. Such a save used to
+ * fail to load and be set aside; now it loads, and without this line nothing would tell the player
+ * that (say) their past lives came back empty. `keptAside`: the save as it was is in Settings
+ * (loadFromStorage), which is only true of a save read from this device.
+ */
+function sayReplaced(state: GameState, replaced: string[], keptAside: boolean): void {
+  if (!replaced.length) return;
+  const id = state.log.reduce((max, e) => Math.max(max, e.id), 0) + 1;
+  const kept = keptAside ? ' The save as it was is kept in Settings.' : '';
+  state.log.push({ id, time: Date.now(), text: `Parts of your save could not be read and were started afresh: ${listParts(replaced, PARTS_IN_CHRONICLE)}.${kept}`, kind: 'warning' });
+}
+
+/** The load itself, and the path of every part it had to start afresh, at any depth (mergeDefaults). */
+function upgrade(input: unknown): { state: GameState; replaced: string[] } {
   if (!isObject(input) || typeof input.version !== 'number') throw new Error('Not a valid save.');
+  // A version is a whole number the game has had. 138.5 loaded and was written back as 139.5, which
+  // the next load refused as "from a newer version"; a large negative one turned the loop below
+  // for seconds, or for ever (an audit, 2026-11-25). A whole number past SAVE_VERSION keeps its own
+  // message further down, which unreadableStatus reads.
+  if (!Number.isInteger(input.version) || input.version < 0) throw new Error('Not a valid save.');
   let raw = input as Raw;
 
   // Did this file leave the game the way it came back? A save written before checksums existed has
@@ -1264,12 +1323,13 @@ export function upgradeRaw(input: unknown): GameState {
     if (migrate) raw = migrate(raw);
     raw.version = v + 1;
   }
-  const state = mergeDefaults(createInitialState(0, Date.now()), raw) as GameState;
+  const replaced: string[] = [];
+  const state = mergeDefaults(createInitialState(0, Date.now()), raw, replaced) as GameState;
   padSlotArrays(state);
   repair(state);
   // Once true, it stays true: the point of the mark is that it survives being saved again.
   if (editedOutside) state.edited = true;
-  return state;
+  return { state, replaced };
 }
 
 /**
@@ -1313,6 +1373,15 @@ function repair(state: GameState): void {
   t.announced = t.announced.filter((k): k is string => typeof k === 'string');
   t.seen = t.seen.filter((k): k is string => typeof k === 'string');
   scrubNonFinite(state);
+  // New Chronicle lines are numbered from the largest id, and the sounds and banners play for a
+  // line whose id is above the last one seen. An old migration wrote a line with an id so large
+  // that adding one changes nothing, so every later line shared it and nothing played again. A log
+  // with an id that cannot be counted past, or that is not a whole positive number, is numbered
+  // again from 1 in the order it is in (a line that is not a line at all is dropped).
+  if (!state.log.every((e) => isObject(e) && Number.isInteger(e.id) && e.id > 0 && e.id <= MAX_LOG_ID)) {
+    state.log = state.log.filter((e) => isObject(e));
+    state.log.forEach((e, i) => (e.id = i + 1));
+  }
   const fixed = repairContent(state);
   if (fixed.length) {
     const id = state.log.reduce((max, e) => Math.max(max, e.id), 0) + 1;
@@ -1366,12 +1435,15 @@ function repairContent(state: GameState): string[] {
     }
   }
   const a = state.action;
+  // An activity may be none at all (null), so the merge leaves it be; one that is a bare number,
+  // a word or a list is not an activity, and the queue reads it with `in`, which throws on those.
   const actionOk =
     !a ||
-    (a.type === 'skill' ? !!SKILL_ACTIONS[a.actionId] : true) &&
+    (isObject(a as unknown) &&
+      (a.type === 'skill' ? !!SKILL_ACTIONS[a.actionId] : true) &&
       (a.type === 'combat' ? !!MONSTERS[a.monsterId] && REGIONS.some((r) => r.id === a.regionId) : true) &&
       (a.type === 'contemplate' ? !!DAOS[a.daoId] : true) &&
-      (a.type === 'dungeon' ? !!DUNGEON_BY_ID[a.dungeonId] : true);
+      (a.type === 'dungeon' ? !!DUNGEON_BY_ID[a.dungeonId] : true));
   if (!actionOk) {
     fixed.push('what you were doing stopped, and you meditate');
     state.action = { type: 'meditate' };
@@ -1515,14 +1587,25 @@ export function loadFromStorage(key: string): GameState | null {
   }
   if (!json) return null;
   try {
-    return deserialize(json);
+    const { state, replaced } = upgrade(JSON.parse(json));
+    // A save that loads only because a section was started afresh is kept as it was too, before the
+    // game can save the repaired one over it: the section may have held what cannot be earned again.
+    sayReplaced(state, replaced, replaced.length > 0 && setAside(key, json));
+    return state;
   } catch {
-    try {
-      if (localStorage.getItem(unreadableKeyFor(key)) !== json) localStorage.setItem(unreadableKeyFor(key), json);
-    } catch {
-      // Storage full or gone: nothing more can be done here.
-    }
+    setAside(key, json);
     return null;
+  }
+}
+
+/** Keep the save as it was under the set-aside key, unless that very text is there already. Whether it is kept. */
+function setAside(key: string, json: string): boolean {
+  try {
+    if (localStorage.getItem(unreadableKeyFor(key)) !== json) localStorage.setItem(unreadableKeyFor(key), json);
+    return true;
+  } catch {
+    // Storage full or gone: nothing more can be done here.
+    return false;
   }
 }
 
@@ -1543,8 +1626,13 @@ export function unreadableExport(key: string): string | null {
  * Whether the save set aside under this key can be read by this build. A save from a newer version
  * is set aside by an older page (an itch tab still on last week's build, Zacksterkills 2026-11-12),
  * and the build after can read it: then it can be restored where it is, with no string to move.
+ *
+ * A copy that loads only because parts were started afresh (loadFromStorage keeps those too) is
+ * "partly": the game carried on without those parts, and restoring the copy would bring back the
+ * same repaired save, roll back what was played since, and forget the copy, the one place those
+ * parts still are. It is one to save as a file and send in (unreadableParts names the parts).
  */
-export function unreadableStatus(key: string): 'readable' | 'newer' | 'broken' | null {
+export function unreadableStatus(key: string): 'readable' | 'partly' | 'newer' | 'broken' | null {
   let json: string | null;
   try {
     json = localStorage.getItem(unreadableKeyFor(key));
@@ -1553,10 +1641,25 @@ export function unreadableStatus(key: string): 'readable' | 'newer' | 'broken' |
   }
   if (!json) return null;
   try {
-    deserialize(json);
-    return 'readable';
+    return upgrade(JSON.parse(json)).replaced.length ? 'partly' : 'readable';
   } catch (e) {
     return /newer version/.test((e as Error).message) ? 'newer' : 'broken';
+  }
+}
+
+/**
+ * The parts of the save set aside under this key that could not be read, in words and as one short
+ * list ("past lives (legacy), owned (treasures) and 2 more"). Null when there are none, or when
+ * there is no such save or it cannot be read at all.
+ */
+export function unreadableParts(key: string): string | null {
+  try {
+    const json = localStorage.getItem(unreadableKeyFor(key));
+    if (!json) return null;
+    const { replaced } = upgrade(JSON.parse(json));
+    return replaced.length ? listParts(replaced, PARTS_IN_SETTINGS) : null;
+  } catch {
+    return null;
   }
 }
 

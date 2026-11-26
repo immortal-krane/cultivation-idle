@@ -459,25 +459,28 @@ export class Game implements GameContext {
   // ── Simulation ─────────────────────────────────────────
   step(dt: number, offline = false): void {
     const s = this.state;
-    let expired = false;
-    for (const b of s.buffs) {
-      if (b.kind === 'state') continue;
-      // Cannot Be Hurt: injuries heal faster.
-      // Without End: pills do not run down while you are away.
-      if (b.kind === 'pill' && offline && atUnity(s, 'eternity')) continue;
-      b.remainingSec -= b.kind === 'injury' ? dt * (1 + abilityValue(s, 'oblivion') / 100) : dt;
-      if (b.remainingSec <= 0) expired = true;
-    }
-    if (expired) {
-      for (const b of s.buffs) if (b.kind !== 'state' && b.kind !== 'technique' && b.remainingSec <= 0) this.log(`${b.name} has faded.`, 'info');
-      s.buffs = s.buffs.filter((b) => b.kind === 'state' || b.remainingSec > 0);
-      this.invalidate();
-    }
+    // These five ran unguarded, so one of them throwing ended every tick (an audit, 2026-11-25).
+    this.guard('buffs', () => {
+      let expired = false;
+      for (const b of s.buffs) {
+        if (b.kind === 'state') continue;
+        // Cannot Be Hurt: injuries heal faster.
+        // Without End: pills do not run down while you are away.
+        if (b.kind === 'pill' && offline && atUnity(s, 'eternity')) continue;
+        b.remainingSec -= b.kind === 'injury' ? dt * (1 + abilityValue(s, 'oblivion') / 100) : dt;
+        if (b.remainingSec <= 0) expired = true;
+      }
+      if (expired) {
+        for (const b of s.buffs) if (b.kind !== 'state' && b.kind !== 'technique' && b.remainingSec <= 0) this.log(`${b.name} has faded.`, 'info');
+        s.buffs = s.buffs.filter((b) => b.kind === 'state' || b.remainingSec > 0);
+        this.invalidate();
+      }
+    });
 
-    tickTime(this, dt, offline);
-    layOutStalls(s);
-    tickDaoUtility(this, dt, offline);
-    checkLifespan(this);
+    this.guard('tickTime', () => tickTime(this, dt, offline));
+    this.guard('layOutStalls', () => layOutStalls(s));
+    this.guard('tickDaoUtility', () => tickDaoUtility(this, dt, offline));
+    this.guard('checkLifespan', () => checkLifespan(this));
     // After death the world keeps turning, but the cultivator does not.
     if (s.legacy.ending) {
       s.playSec += dt;
