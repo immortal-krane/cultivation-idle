@@ -67,6 +67,44 @@ async function storm(page: Page, report: object) {
   return page.getByRole('dialog', { name: `Tribulation of ${VICTORY.realmName}` });
 }
 
+/**
+ * Holds the scene's animation library back until the test lets it go, as a slow connection would.
+ * GSAP is a download of its own, asked for when the scene opens, and the only one with `_gsap` in
+ * it; anything else asked for meanwhile goes straight through.
+ */
+async function holdAnimator(page: Page) {
+  let release: () => void = () => {};
+  const gate = new Promise<void>((r) => (release = r));
+  const held = { url: '', release };
+  await page.route('**/assets/*.js', async (route) => {
+    const response = await route.fetch();
+    if ((await response.text()).includes('_gsap')) {
+      held.url = route.request().url();
+      await gate;
+    }
+    await route.fulfill({ response });
+  });
+  return held;
+}
+
+/** Lets the library go, and waits until the scene has had it and a few frames to act on it. */
+async function arrive(page: Page, held: { url: string; release: () => void }) {
+  held.release();
+  await page.evaluate(async (url) => {
+    // The same download the scene is waiting on: this resolves after the scene's own wait does.
+    await import(url);
+    await new Promise<void>((done) => {
+      let frames = 0;
+      const next = () => (++frames < 6 ? requestAnimationFrame(next) : setTimeout(done, 250));
+      requestAnimationFrame(next);
+    });
+  }, held.url);
+}
+
+/** The sounds the scene has made so far, by the beat that made them (the scene logs them in this build). */
+const cues = (page: Page) => page.evaluate(() => (window as unknown as { __tribCues: { beat: string }[] }).__tribCues.map((c) => c.beat));
+const played = (page: Page) => page.evaluate(() => (window as unknown as { game: { state: { playSec: number } } }).game.state.playSec);
+
 async function audit(page: Page, context: string) {
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`), `${context} has accessibility violations`).toEqual([]);
@@ -149,5 +187,68 @@ test.describe('the tribulation', () => {
     await expect(scene.locator('.trib-flash')).toHaveCount(0);
     await expect(scene.locator('.trib-bolt')).toHaveCount(0);
     await expect(scene).toHaveClass(/still/);
+  });
+
+  // Audit finding AD-0030. The storm's timeline is built when the animation library arrives. A Skip
+  // before that showed the verdict; then the library arrived, the whole storm played behind the
+  // verdict, and at its end a Skip that did nothing sat over a game nobody could reach.
+  for (const motion of ['full', 'reduced'] as const) {
+    test(`a Skip before the animation has loaded ends the storm for good (${motion} motion)`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      if (motion === 'reduced') await page.emulateMedia({ reducedMotion: 'reduce' });
+      await open(page);
+      const held = await holdAnimator(page);
+      const scene = await storm(page, VICTORY);
+      const status = scene.getByRole('status');
+      const skip = scene.getByRole('button', { name: 'Skip' });
+      const onward = scene.getByRole('button', { name: 'Continue' });
+      await expect(skip).toBeFocused();
+      await expect.poll(() => held.url, { message: 'the scene asks for its animation library, and the test is holding it' }).not.toBe('');
+
+      // Skipped by the button with full motion, by Escape with reduced: both are the same way out.
+      if (motion === 'full') await skip.click();
+      else await page.keyboard.press('Escape');
+      await expect(status).toContainText('You have endured the judgement of heaven');
+      await expect(onward).toBeFocused();
+      expect(await cues(page)).toEqual(['verdict']);
+
+      await arrive(page, held);
+      // The verdict stands, once, and no storm has started behind it: no Skip, no line of the storm.
+      await expect(onward).toBeVisible();
+      await expect(skip).toHaveCount(0);
+      await expect(scene.locator('.trib-caption')).toHaveCount(0);
+      await expect(status).toContainText('You have endured the judgement of heaven');
+      expect(await cues(page)).toEqual(['verdict']);
+
+      // And the way out works: the scene goes, and the game behind it is in reach and running.
+      if (motion === 'full') await onward.click();
+      else await page.keyboard.press('Escape');
+      await expect(scene).toBeHidden();
+      expect(await page.locator('#root').evaluate((root) => (root as HTMLElement).inert)).toBe(false);
+      const before = await played(page);
+      await expect.poll(() => played(page), { timeout: 10_000 }).toBeGreaterThan(before);
+      expect(await cues(page)).toEqual(['verdict']);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test('a storm skipped and left before the animation has loaded stays left when it arrives', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await open(page);
+    const held = await holdAnimator(page);
+    const scene = await storm(page, VICTORY);
+    await expect.poll(() => held.url).not.toBe('');
+    await scene.getByRole('button', { name: 'Skip' }).click();
+    await scene.getByRole('button', { name: 'Continue' }).click();
+    await expect(scene).toBeHidden();
+
+    await arrive(page, held);
+    // Nothing comes back, and nothing of the storm is heard over the game.
+    await expect(scene).toBeHidden();
+    expect(await page.locator('#root').evaluate((root) => (root as HTMLElement).inert)).toBe(false);
+    expect(await cues(page)).toEqual(['verdict']);
+    expect(errors).toEqual([]);
   });
 });

@@ -130,6 +130,8 @@ export function TribulationScene() {
 
   const titleId = useId();
   const reveal = useRef(once()).current;
+  /** True from the verdict on. Whatever arrives after it builds and plays nothing (see the timeline). */
+  const over = useRef(false);
   const start = useRef(0);
   type Gsap = typeof import('gsap').gsap;
   const gs = useRef<Gsap | null>(null);
@@ -138,6 +140,7 @@ export function TribulationScene() {
   /** The verdict, exactly once: by the timeline's end, Skip, Escape, or a failed load of the animator. */
   const showVerdict = useCallback(() => {
     if (!reveal()) return;
+    over.current = true;
     // Anything still to come is cancelled: no bolt lands after the verdict, and no sound plays.
     ctx.current?.revert();
     ctx.current = null;
@@ -344,7 +347,10 @@ export function TribulationScene() {
     if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') (window as unknown as { __tribCues?: unknown[] }).__tribCues = [];
     import('gsap')
       .then(({ gsap }) => {
-        if (cancelled) return;
+        // On a slow line Skip can come before the animator does. There was no timeline to cancel
+        // then, so one built now would play the whole storm behind the verdict and end on a Skip
+        // that does nothing, over a game nobody can reach. The verdict ends the scene: build nothing.
+        if (cancelled || over.current) return;
         gs.current = gsap;
         ctx.current = gsap.context(() => {
           const tl = gsap.timeline();
