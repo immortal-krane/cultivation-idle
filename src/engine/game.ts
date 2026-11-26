@@ -266,6 +266,15 @@ export const OFFLINE_THRESHOLD_SEC = 60;
 const LOG_LIMIT = 200;
 const MANUAL_SWITCH_LOSS = 0.1;
 
+/** A stretch of real time in plain words, to the nearest minute, hour or day: "5 minutes", "3 hours", "2 days". */
+function realTimeWords(sec: number): string {
+  const count = (n: number, unit: string) => `${n} ${unit}${n === 1 ? '' : 's'}`;
+  const minutes = Math.round(sec / 60);
+  if (minutes < 60) return count(Math.max(1, minutes), 'minute');
+  const hours = Math.round(sec / 3600);
+  return hours < 48 ? count(hours, 'hour') : count(Math.round(sec / 86_400), 'day');
+}
+
 export interface OfflineSummary {
   seconds: number;
   simulatedSeconds: number;
@@ -596,19 +605,49 @@ export class Game implements GameContext {
     this.tickRealTime(now);
   }
 
+  /**
+   * How far this device's clock has been put back under the running game and has not yet come
+   * forward again, in milliseconds. For this session only, never saved. See `update`.
+   */
+  private clockPutBackMs = 0;
+
   /** Called by the UI loop with the wall clock. */
   update(now: number): void {
-    if (!this.state.created) {
-      this.state.lastUpdate = now;
+    const s = this.state;
+    if (!s.created) {
+      s.lastUpdate = now;
       return;
     }
-    const elapsed = (now - this.state.lastUpdate) / 1000;
-    if (elapsed <= 0) return;
-    if (elapsed > OFFLINE_THRESHOLD_SEC) {
+    let ms = now - s.lastUpdate;
+    if (ms === 0) return;
+    if (ms < 0) {
+      // The device's clock went back under the running game (set by hand, or a large sync). The
+      // game used to stand still, saying nothing, until the clock had caught up with where it had
+      // been (an audit, 2026-11-26, AD-0021). It goes on from the new time instead: nothing is
+      // counted for the gap, and nothing is taken away.
+      // Said when it is long enough to be noticed in the time away it holds back (below).
+      if (-ms >= OFFLINE_THRESHOLD_SEC * 1000) {
+        const gap = realTimeWords(-ms / 1000);
+        this.log(`The clock on this device went back ${gap}. The game carries on and nothing is lost, but the next ${gap} you spend away will not be counted.`, 'info');
+      }
+      this.clockPutBackMs -= ms;
+      s.lastUpdate = now;
+      ms = 0;
+    } else if (this.clockPutBackMs > 0 && ms > OFFLINE_THRESHOLD_SEC * 1000) {
+      // The clock coming forward again over time it was put back across is not time away. Counted,
+      // a day back and a day forward would be a day's cultivation for nothing, as often as wanted.
+      // Only what is left of the jump once that is made up is caught up. Play while the clock was
+      // back is ordinary play, and is counted as it happens.
+      const madeUp = Math.min(this.clockPutBackMs, ms);
+      this.clockPutBackMs -= madeUp;
+      s.lastUpdate += madeUp;
+      ms -= madeUp;
+    }
+    if (ms > OFFLINE_THRESHOLD_SEC * 1000) {
       this.catchUp(now);
     } else {
-      this.simulate(elapsed, TICK_SEC);
-      this.state.lastUpdate = now;
+      if (ms > 0) this.simulate(ms / 1000, TICK_SEC);
+      s.lastUpdate = now;
     }
     checkDailyReset(this, now);
     expireOpportunities(this, now);

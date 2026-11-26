@@ -86,7 +86,8 @@ export function handSoulEnergy(state: GameState, now = Date.now()): number {
   const h = state.handSoul;
   const max = PATHS.soul.resourceMax;
   if (!h) return max;
-  return Math.min(max, h.energy + ((now - h.at) / 1000) * (PATHS.soul.resourceRegenPerSec ?? 0));
+  // Never less than was held: a clock put back would otherwise take the energy below nothing.
+  return Math.min(max, h.energy + (Math.max(0, now - h.at) / 1000) * (PATHS.soul.resourceRegenPerSec ?? 0));
 }
 
 function setHandSoul(state: GameState, energy: number, now = Date.now()): void {

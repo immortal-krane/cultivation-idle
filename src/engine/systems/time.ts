@@ -156,10 +156,22 @@ export function localDateKey(now: number): string {
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
+/**
+ * How many days the clock can read behind the day in hand and that day still stand: more than any
+ * two time zones are apart, so a flight west or a second device elsewhere is covered.
+ */
+const DAY_HELD_BACK_DAYS = 2;
+
 export function checkDailyReset(g: GameContext, now: number): boolean {
   const s = g.state;
   const key = localDateKey(now);
   if (s.daily.date === key) return false;
+  // The clock reads a day or two before the day in hand (put back across midnight, a sync, a flight
+  // west): the day in hand stands until the clock passes it. It used to be dealt again as a new day,
+  // its fortune and tasks with it, and the days in a row started over; and then once more when
+  // midnight came round again. Further back than that, the clock was simply wrong before, and today
+  // is a new day. (The keys are year-month-day, zero filled, so they sort as dates do.)
+  if (s.daily.date > key && s.daily.date <= localDateKey(now + DAY_HELD_BACK_DAYS * 86_400_000)) return false;
 
   const fortune = randInt(s.rng, -DAILY_FORTUNE_RANGE, DAILY_FORTUNE_RANGE);
   const pool = [...DAILY_TASKS];
