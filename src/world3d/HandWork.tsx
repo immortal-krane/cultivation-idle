@@ -7,6 +7,7 @@ import {
   WIND_JOINTS, windMark, type HandPlay, type InkGame,
 } from './handGames';
 import type { HandSkill } from './handStations';
+import { ownKey, typing } from '../ui/shortcuts';
 import { createHandInput } from './handInput';
 import { NO_INK_LAYER } from './InkPass';
 
@@ -62,6 +63,14 @@ export function HandWork({ play, onDone, onCancel }: { play: RefObject<HandPlay 
     const key = (down: boolean) => (e: KeyboardEvent) => {
       const p = play.current;
       if (!p) return;
+      // A field being typed in keeps every key, and another control that holds the keyboard focus
+      // (Step back) keeps its own Space: taken here, it worked the craft and never stepped back. The
+      // panel's own buttons are made to work with the keys below. A key let go there still lets go.
+      const panels = e.target instanceof Element && !!e.target.closest('.hand-stoke, .hand-point');
+      if (e.code === 'Space' ? ownKey(e) && !panels : typing(e)) {
+        if (!down) inp.keyUp(e.code);
+        return;
+      }
       const digit = /^Digit([1-8])$/.exec(e.code);
       if (p.skill === 'formations' && digit) {
         e.preventDefault();

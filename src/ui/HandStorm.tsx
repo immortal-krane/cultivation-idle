@@ -6,6 +6,7 @@ import { useSettings } from '../platform/settings';
 import { Bar, ConfirmButton, Modal } from './components';
 import { fmtBar, fmtInt } from './format';
 import { STORM_SEAL } from './han';
+import { typing } from './shortcuts';
 import { useGame } from './useGame';
 
 /**
@@ -46,7 +47,9 @@ export function HandStorm() {
 
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
-      if (!KEYS[e.code]) return;
+      // A field being typed in (quick search opens over the storm) keeps its letters and arrows.
+      // The storm's own buttons have no use for these keys, so they step you whatever has focus.
+      if (!KEYS[e.code] || typing(e)) return;
       e.preventDefault();
       held.current.add(e.code);
       goal.current = null;

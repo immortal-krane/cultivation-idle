@@ -70,6 +70,19 @@ test.describe('walking on a phone', () => {
     expect((await new AxeBuilder({ page }).include('.walk-mode').withTags(WCAG).analyze()).violations).toEqual([]);
   });
 
+  // A tablet with a keyboard: the walk took Space for a jump whatever held the focus, so the list
+  // of controls could not be opened with it (the same fault as audit AD-0060 on the Cultivation page).
+  test('Space on the list of controls opens it when it holds the keyboard focus', async ({ page }, info) => {
+    test.skip(!info.project.name.startsWith('phone'), 'a phone’s controls');
+    await openWorld(page);
+    await walk(page);
+    const controls = page.getByRole('complementary', { name: 'Controls' });
+    await expect(controls.getByText('Push the stick to walk')).toBeHidden();
+    await controls.locator('summary').focus();
+    await page.keyboard.press('Space');
+    await expect(controls.getByText('Push the stick to walk, all the way to run')).toBeVisible();
+  });
+
   test('draws lighter on a phone, and the switch changes it', async ({ page }, info) => {
     await openWorld(page);
     await walk(page);

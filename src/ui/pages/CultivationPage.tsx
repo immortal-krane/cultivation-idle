@@ -67,6 +67,7 @@ import { focusOnPage } from '../focus';
 import { DailyFortune } from '../DailyFortune';
 import { duration, fmt, fmtBar, fmtInt, pct } from '../format';
 import { StatSum, SumRows } from '../StatSum';
+import { ownKey } from '../shortcuts';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
 import { isUnlocked } from '../../engine/systems/tutorial';
@@ -106,8 +107,11 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code !== 'Space' || e.repeat) return;
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      // A field being typed in, or a button, fold or link that holds the keyboard focus, keeps its
+      // own Space: this used to take it, so Space on "Stop meditating" did not stop and counted as a
+      // misstep (audit AD-0060). Guide Qi's own button has answered for itself by the time the key
+      // gets here (defaultPrevented), so it is not counted twice.
+      if (e.defaultPrevented || ownKey(e)) return;
       if (game.state.action?.type !== 'meditate') return;
       e.preventDefault();
       game.guide();
@@ -441,12 +445,23 @@ function GuideControls() {
               arrives as a click with no pointer (detail 0) and is let through. */}
           {/* On the press itself (a tap's mouse events come a beat late), and first in its column so
               on a phone it sits right under the figure, where the pulse is. */}
+          {/* Space with the focus on the button is the button's own, and guides on the way down like
+              the pointer. The click a browser makes as the key comes back up is stopped (Firefox makes
+              it even when the key going down was taken), so one press of Space is one press here. */}
           <button
             className="primary guide-button"
             disabled={!meditating}
             onPointerDown={(e) => {
               e.preventDefault();
               game.guide(e.pointerType === 'touch');
+            }}
+            onKeyDown={(e) => {
+              if (e.code !== 'Space') return;
+              e.preventDefault();
+              if (!e.repeat) game.guide();
+            }}
+            onKeyUp={(e) => {
+              if (e.code === 'Space') e.preventDefault();
             }}
             onClick={(e) => {
               if (e.detail === 0) game.guide();
