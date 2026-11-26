@@ -35,6 +35,7 @@ import { SectSheet, TeleportOffer } from '../ui/pages/PlaceSheet';
 import { MarketVenue, RestaurantVenue, TeahouseVenue } from '../ui/pages/SettlementPanel';
 import { fmtBar } from '../ui/format';
 import { useDialogFocus } from '../ui/useDialogFocus';
+import { pressable } from '../ui/shortcuts';
 import { useGame } from '../ui/useGame';
 import { inside as inWall, type Mover } from './controller';
 import { LandmarkCard, MiniMap, RegionMapSheet, SecretSheet, WaystoneSheet } from './ExploreSheets';
@@ -645,8 +646,9 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       if (insideRef.current) return;
       const t = e.target instanceof Element ? e.target : null;
       if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
-      // Space and Enter on a focused button still press it; the walking keys work whatever has focus.
-      const onButton = !!t?.closest('button');
+      // Space and Enter on a focused button still press it, and so on a fold's heading (the list of
+      // controls on a touch screen) or a link; the walking keys work whatever has focus.
+      const onButton = !!pressable(t);
       if ((e.code === 'KeyF' || e.code === 'Enter') && !onButton && (doorRef.current || npcRef.current || findRef.current)) {
         e.preventDefault();
         enterRef.current();

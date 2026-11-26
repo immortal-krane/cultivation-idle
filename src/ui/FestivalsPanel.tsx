@@ -4,6 +4,7 @@ import { currentRiddle, festivalNow, festivalRealmFor, riddlesToday, riteBlocker
 import { useSettings } from '../platform/settings';
 import { RealClock } from './components';
 import { describeModifier, fmtInt } from './format';
+import { ownKey } from './shortcuts';
 import { useGame } from './useGame';
 
 /**
@@ -230,10 +231,12 @@ function BoatRace() {
       }
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space') {
-        e.preventDefault();
-        pull();
-      }
+      if (e.code !== 'Space') return;
+      // A field being typed in, or another button or fold that holds the keyboard focus, keeps its
+      // own Space. On Pull itself Space pulls here, on the way down, where the beat is.
+      if (ownKey(e) && !(e.target as Element).closest?.('[data-pull]')) return;
+      e.preventDefault();
+      pull();
     };
     pullRef.current = pull;
     window.addEventListener('keydown', onKey);
@@ -257,7 +260,7 @@ function BoatRace() {
           <div className="boat-drum-mark" ref={markRef} />
         </div>
         <div className="spread">
-          <button className="primary" onClick={() => pullRef.current()}>
+          <button className="primary" data-pull onClick={() => pullRef.current()}>
             Pull
           </button>
           <span className="text-sm" aria-live="polite">
