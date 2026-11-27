@@ -81,7 +81,11 @@ The shell, Cultivation, Overview and the Storage Ring were rebuilt on these rule
   the date, all outside the sidebar and the page, which scroll on their own. A desktop lays it out in
   two rows (stats and the activity, then the goal and the date) and in one row from 2200px wide. It
   takes its own room above the page and never covers it. When room runs short, the goal's "then"
-  line, the brushed hour and the long name give way before any number shrinks. A phone stacks it, folds
+  line, the brushed hour and the long name give way before any number shrinks. With the sidebar
+  beside the page and no more than 1200px of window (a tablet held upright, a window dragged narrow)
+  it is three rows: who you are with the bars and the purse, then what you are doing, then the goal
+  and the date (four rows in 900px or less, so the goal keeps a row to itself). The bar shares the page's column, so a bar that will not go narrower makes every page
+  slide sideways: nothing in it may need more than a 761px window can give. A phone stacks it, folds
   the goal to one line with an arrow for the rest, and folds the bar to the name and the two bars while
   scrolling down (useCompactTopbar.ts), keeping a lifespan warning in view. Add nothing to the bar
   without taking something out.
