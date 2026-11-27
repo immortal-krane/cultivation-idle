@@ -61,7 +61,9 @@ const STAR_FRAG = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - 0.5);
     // A bright point with a soft glow round it, faded to nothing before the square's edge.
-    float a = (exp(-d * d * 60.0) * 0.75 + exp(-d * d * 14.0) * 0.4) * smoothstep(0.5, 0.32, d) * vFade * uOpacity;
+    // (One minus a rising step: the same curve as a step with its larger edge first, which the
+    // shader language leaves undefined. The same in the two shaders below.)
+    float a = (exp(-d * d * 60.0) * 0.75 + exp(-d * d * 14.0) * 0.4) * (1.0 - smoothstep(0.32, 0.5, d)) * vFade * uOpacity;
     if (a < 0.004) discard;
     gl_FragColor = vec4(vTint * a, a);
   }
@@ -73,7 +75,7 @@ const DUST_FRAG = /* glsl */ `
   varying float vFade;
   void main() {
     float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.0, d) * uOpacity * vFade;
+    float a = (1.0 - smoothstep(0.0, 0.5, d)) * uOpacity * vFade;
     if (a < 0.004) discard;
     gl_FragColor = vec4(vTint, a);
   }
@@ -123,7 +125,7 @@ const WORLD_FRAG = /* glsl */ `
     float d = length(gl_PointCoord - 0.5);
     float core = exp(-d * d * 60.0);
     // Lit worlds glow; grown ones, with settlements on them, glow wider.
-    float halo = exp(-d * d * 9.0) * (vLit > 0.5 ? 0.4 + 0.15 * vLit : 0.15) * smoothstep(0.5, 0.3, d);
+    float halo = exp(-d * d * 9.0) * (vLit > 0.5 ? 0.4 + 0.15 * vLit : 0.15) * (1.0 - smoothstep(0.3, 0.5, d));
     float a = (core + halo) * vAlpha;
     if (a < 0.004) discard;
     gl_FragColor = vec4(vTint * a + vec3(core * 0.35 * vAlpha), a);
