@@ -38,6 +38,26 @@
   Cache-Control: no-cache
   Content-Type: application/manifest+json
 
-# Hashed build assets can be cached forever.
-/assets/*
+# Pictures, models, sounds and fonts: the name changes whenever the file does, so they can be kept
+# for a year. They are most of the download (the offline worker stores none of the pictures, models
+# or sounds), and a wrong one costs a picture, not the game.
+#
+# Stylesheets and scripts under /assets/ have no rule here ON PURPOSE, so Cloudflare sends its own
+# default for them: "public, max-age=0, must-revalidate", ask every time. A wrong answer for one of
+# those strips the game's styling or stops it starting, and under the old "/assets/*  keep for a
+# year" rule a wrong answer stayed in the player's browser and at Cloudflare for a year
+# (2026-11-26; docs/SPEC.md, "The game with no styling"). Asking costs nothing that matters:
+# returning players get every stylesheet and script from the offline worker's own store.
+# Do not add a bare "/assets/*" lifetime back: scripts/check-dist.mjs refuses the build.
+/assets/*.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.glb
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.ogg
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.mp3
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.woff2
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.woff
   Cache-Control: public, max-age=31536000, immutable

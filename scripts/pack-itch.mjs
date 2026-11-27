@@ -12,9 +12,9 @@ if (!existsSync(join(DIST, 'index.html'))) {
   process.exit(1);
 }
 
-// _headers and _redirects are host configuration for Cloudflare. itch ignores them, and shipping
-// them would only confuse anyone who opened the zip.
-for (const file of ['_headers', '_redirects']) rmSync(join(DIST, file), { force: true });
+// _headers, _redirects and 404.html are host configuration for Cloudflare. itch ignores them, and
+// shipping them would only confuse anyone who opened the zip.
+for (const file of ['_headers', '_redirects', '404.html']) rmSync(join(DIST, file), { force: true });
 
 rmSync(OUT, { force: true });
 
