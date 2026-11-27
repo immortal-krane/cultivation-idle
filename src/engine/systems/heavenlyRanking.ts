@@ -79,7 +79,8 @@ export function rankingRow(ctx: GameContext): PublishedRow {
     alignment: card.alignment,
     gender: card.gender,
     status: card.status,
-    build: { ...build, mastered: build.mastered ? [...build.mastered] : undefined },
+    // `ward` is not published: whoever reads the build knows it is a cultivator's (trustedBuild).
+    build: { ...build, ward: undefined, mastered: build.mastered ? [...build.mastered] : undefined },
   };
 }
 
@@ -109,6 +110,8 @@ export function trustedBuild(e: RankingEntry): DuelStats | null {
     mastery: typeof b.mastery === 'number' && Number.isFinite(b.mastery) ? Math.max(0, Math.min(1, b.mastery)) : undefined,
     // A Dao Emperor's suppression (systems/beyond.ts): theirs as well as yours, held to what the game gives.
     presses: typeof b.presses === 'number' && Number.isFinite(b.presses) && b.realm! >= PRESS_REALM ? Math.max(0, Math.min(PRESS_MAX, b.presses)) : undefined,
+    // Another player's armour is their own, as yours is (rivals.ts, DuelStats).
+    ward: true,
   };
   return duelPower(build).power <= powerCeiling(b.realm!) ? build : null;
 }

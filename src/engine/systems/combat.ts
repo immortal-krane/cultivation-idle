@@ -21,7 +21,7 @@ import { DUNGEON_BY_ID, DUNGEON_NEXT_ENEMY_SEC, DUNGEONS, TREATISE_CHANCE, TREAT
 import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
 import { REALMS, statGrowth } from '../../data/realms';
-import { PLAYER_ARMOUR_SCALE } from '../../data/combat';
+import { PLAYER_ARMOUR_SCALE, usualArmour } from '../../data/combat';
 import { familyUses } from '../../data/techniqueFamilies';
 import { BACKLASH_SHARE, BACKLASH_WINDOW_SEC, HABITS, habitOf, LAST_STAND_BELOW, LAST_STAND_SPEED, SHELL_EVERY_SEC, SHELL_SEC, SHELL_TAKES, TIDE_DRAIN_PCT, TIDE_EVERY_SEC, TIDE_MAX_STACKS, type HabitId } from '../../data/bossHabits';
 import { UNBROKEN_MULT } from '../../data/daoTrials';
@@ -157,6 +157,8 @@ interface Combatant {
   accuracy: number;
   evasion: number;
   defense: Record<DamageType, number>;
+  /** A monster's armour of each kind before anything cut it: what a cut is measured against (damageReduction, `whole`). */
+  whole?: Record<DamageType, number>;
   element: BaseElement | null;
   critChance: number;
   critMult?: number;
@@ -204,6 +206,7 @@ export function monsterCombatant(m: MonsterDef, effects?: EnemyEffects): Combata
     accuracy: m.accuracy,
     evasion: m.evasion * (1 - (effects?.loreEvasionPct ?? 0) / 100),
     defense: { physical: m.defense * shred * (1 - WORD_GUARD * words), qi: m.defense * 0.8 * shred * (1 - WORD_GUARD * words), soul: m.defense * 0.5 * shred * (1 - WORD_GUARD * words) },
+    whole: { physical: m.defense, qi: m.defense * 0.8, soul: m.defense * 0.5 },
     element: m.element,
     critChance: 0,
     boss: !!m.boss,
@@ -310,12 +313,64 @@ export function realmSuppression(attackerRealm: number, defenderRealm: number): 
  * weighed against what their realm's body already has (PLAYER_ARMOUR_SCALE), so better armour still
  * counts and the cap is out of reach. A monster's stays on the old yardstick, so how fast you kill, and
  * what that pays, is as it was.
+ *
+ * `whole`: a monster's armour of this kind before anything cut it (a shred art, beast lore, a
+ * calligrapher's words, a blow that ignores a share). A monster's armour grows about 3.6 times a realm
+ * and the old yardstick by 120, so from Void Refinement every monster stood many times past the cap
+ * (11 times at Void Refinement, 120 at Great Ascension), and no cut by a share changed anything: Severing
+ * Edge's 20% gave +15% at Spirit Severing and nothing after it. So a monster that is past its cap whole
+ * is weighed against itself: whole, it turns exactly the cap, as it always did, and with a share cut
+ * away it turns less, by the same amount at every realm (20% cut: about +18% damage; half: +60%; all
+ * of it: four times). A monster under its cap, and armour with nothing cut, weigh as they always have,
+ * so the callers that cut nothing (the instant fights, Combat Power) leave `whole` out.
  */
-export function damageReduction(defense: number, defenderRealm: number, ward = false, cap = 0.75): number {
+export function damageReduction(defense: number, defenderRealm: number, ward = false, cap = 0.75, whole = 0): number {
   const d = Math.max(0, defense);
   const plain = 60 * (1 + 2 * defenderRealm);
-  const yardstick = ward ? Math.max(plain, PLAYER_ARMOUR_SCALE * (REALMS[defenderRealm]?.stats.defense ?? 0)) : plain;
-  return Math.min(cap, d / (d + yardstick));
+  if (ward) return Math.min(cap, d / (d + Math.max(plain, PLAYER_ARMOUR_SCALE * (REALMS[defenderRealm]?.stats.defense ?? 0))));
+  // Past its cap whole (whole / (whole + plain) > cap): the yardstick is the share of itself that
+  // leaves it exactly at the cap, whole × (1 - cap) / cap. Written by the share left, so that nothing
+  // cut gives the cap to the last digit and kill speed without a cut cannot move.
+  if (whole * (1 - cap) > plain * cap) {
+    const left = cap * Math.min(1, d / whole);
+    return left / (left + (1 - cap));
+  }
+  return Math.min(cap, d / (d + plain));
+}
+
+const USUAL_SHARE = new Map<string, number>();
+/**
+ * What an instant fight (rivals.ts, strike) and Combat Power (power.ts) multiply a blow at a cultivator
+ * by, once their armour is weighed as a hunt weighs it. Those fights, and that number, were set when a
+ * cultivator's armour turned three quarters of every blow from Spirit Severing on, whatever they wore.
+ * Weighed properly it turns a third to two fifths, so on its own every beast there would hit about 2.5
+ * times harder. This is what a cultivator in their realm's usual armour (data/combat.ts, usualArmour) took on
+ * the old yardstick over what they take on the new: in usual armour the fight is exactly the one it
+ * was, and more or less armour than that now moves it. By the kind of blow, since armour against the
+ * soul runs to a third of armour against the body: set against one figure, every soul-striking rival
+ * and beast hit half as hard again (a geared cultivator at Void Refinement fell from an even duel
+ * with one to one win in thirteen).
+ */
+export function usualArmourShare(realm: number, kind: DamageType = 'physical'): number {
+  const key = `${realm}:${kind}`;
+  let share = USUAL_SHARE.get(key);
+  if (share === undefined) {
+    const usual = usualArmour(realm, kind) * (REALMS[realm]?.stats.defense ?? 0);
+    share = (1 - damageReduction(usual, realm)) / (1 - damageReduction(usual, realm, true));
+    USUAL_SHARE.set(key, share);
+  }
+  return share;
+}
+
+/** The share of a blow of this kind that gets through a fighter's armour in an instant fight: a cultivator's weighed as their own, a beast's as ever. */
+export function instantThrough(defense: number, realm: number, ward = false, kind: DamageType = 'physical'): number {
+  const through = 1 - damageReduction(defense, realm, ward);
+  return ward ? through * usualArmourShare(realm, kind) : through;
+}
+
+/** What a fighter's armour of a kind turns as it stands: a monster's cut armour against its whole, a cultivator's against their realm. */
+function turned(d: Combatant, type: DamageType, pierce = 0, cap = 0.75): number {
+  return damageReduction(d.defense[type] * (1 - pierce), d.realm, d.ward, cap, d.whole?.[type]);
 }
 
 /**
@@ -395,7 +450,7 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
     elementMultiplier(element, d.element) *
     masteryMultiplier(a, d, element) *
     realmSuppression(a.realm, d.realm) *
-    (1 - damageReduction(d.defense[type] * (1 - pierce), d.realm, d.ward, type === 'soul' && d.soulWeak ? SOUL_WEAK_CAP : 0.75)) *
+    (1 - turned(d, type, pierce, type === 'soul' && d.soulWeak ? SOUL_WEAK_CAP : 0.75)) *
     (d.shell ? SHELL_TAKES[type] : 1);
   return { hit: true, amount: Math.max(1, Math.round(amount)), crit };
 }
@@ -638,7 +693,9 @@ function soulBacklash(g: GameContext, stats: CombatStats, m: MonsterDef): void {
   const h = habitFight(s.combat!);
   if (h.clock - h.lastCast < BACKLASH_WINDOW_SEC) {
     const me = playerCombatant(s, stats);
-    const amount = Math.max(1, Math.round(m.attack * BACKLASH_SHARE * (1 - damageReduction(me.defense.soul, s.player.realm))));
+    // Weighed as a blow at you is (roll): it was the old yardstick, which turned three quarters of it
+    // from Void Refinement whatever your soul defence.
+    const amount = Math.max(1, Math.round(m.attack * BACKLASH_SHARE * (1 - turned(me, 'soul'))));
     s.player.hp = Math.max(Math.min(s.player.hp, 1), s.player.hp - amount);
     g.blow?.({ kind: 'struck', amount, crit: false });
   }
@@ -737,7 +794,14 @@ export function ruleAllows(s: GameState, t: TechniqueDef, stats: CombatStats): b
   }
 }
 
-function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: MonsterDef): void {
+/**
+ * `free`: an arms art's second cast, which comes at no cost (systems/supreme.ts). It pays no qi, is not
+ * one of the five The Inexhaustible counts, and is no new art cast too soon (Soul Backlash). It was
+ * done by handing back the art's written price before a second paid cast, and that cast paid the
+ * price as mastery and Yang had cut it, so every doubled cast left more qi than a single one: half the
+ * art's price at Great Perfection, all of it on a fifth cast.
+ */
+function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: MonsterDef, free = false): void {
   const s = g.state;
   const c = s.combat!;
   const p = s.player;
@@ -745,12 +809,12 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   const tier = masteryTier(s, t.id);
   const eff = masteryEffectMult(tier);
   const costMult = masteryCostMult(tier);
-  soulBacklash(g, stats, m);
+  if (!free) soulBacklash(g, stats, m);
 
   // The Inexhaustible: every fifth comes free. One Sword Breaks All Laws: cast at full intent, it bites deeper.
   const fullIntent = atUnity(s, 'sword') && path.resource === 'swordIntent' && c.resource >= path.resourceMax;
-  let freeCast = false;
-  if (atUnity(s, 'yang')) {
+  let freeCast = free;
+  if (!free && atUnity(s, 'yang')) {
     const f = fightOf(c);
     f.casts = (f.casts ?? 0) + 1;
     freeCast = f.casts % 5 === 0;
@@ -872,11 +936,11 @@ function tickEnemyEffects(g: GameContext, dt: number, stats: CombatStats, m: Mon
   // No Last Number: they ignore all armour.
   const bare = atUnity(g.state, 'infinity');
   if (e.venom > 0) {
-    const dr = bare ? 0 : damageReduction(enemy.defense.qi, m.realm) * (1 - VENOM_DEFENSE_IGNORED);
+    const dr = bare ? 0 : turned(enemy, 'qi') * (1 - VENOM_DEFENSE_IGNORED);
     dmg += stats.attack * VENOM_DPS_PER_STACK * e.venom * dt * (1 - dr);
   }
   if (e.dots.length) {
-    const dr = bare ? 0 : damageReduction(enemy.defense.physical, m.realm) * 0.5;
+    const dr = bare ? 0 : turned(enemy, 'physical') * 0.5;
     for (const d of e.dots) {
       dmg += stats.attack * d.mult * Math.min(dt, d.remainingSec) * (1 - dr);
       d.remainingSec -= dt;
@@ -1290,7 +1354,7 @@ export function defeatReport(g: GameContext, m: MonsterDef): DefeatReport {
   const foeLeft = Math.max(0, Math.min(1, c.enemyHp / Math.max(1, m.hp, c.enemyHp)));
   const biggestHit = t.biggestHit / Math.max(1, stats.maxHp);
   const short = Object.entries(t.qiShort).filter(([, n]) => n >= 10).sort((a, b) => b[1] - a[1]).map(([id]) => TECHNIQUES[id]?.name ?? id);
-  const match = matchupPower(playerDuelStats(g), monsterDuelStats(m));
+  const match = matchupPower(playerDuelStats(g), monsterDuelStats(m), true);
   const ratio = match.theirs > 0 ? match.mine / match.theirs : 1;
   const heal = s.autoHeal.itemId;
   const tips: string[] = [];
@@ -1350,7 +1414,7 @@ function tickAllies(g: GameContext, dt: number, stats: CombatStats, m: MonsterDe
   c.allyTimer = (c.allyTimer ?? COMPANION_STRIKE_SEC) - dt * (1 + abilityValue(g.state, 'music') / 100);
   while (c.allyTimer <= 0 && c.enemyHp > 0) {
     c.allyTimer += COMPANION_STRIKE_SEC;
-    const dr = damageReduction(monsterCombatant(m, c.effects).defense.physical, m.realm);
+    const dr = turned(monsterCombatant(m, c.effects), 'physical');
     for (const ally of allies) {
       const dmg = stats.attack * ally.power * (1 - dr);
       dealDirect(g, dmg);
@@ -1426,7 +1490,7 @@ export function tickCombat(g: GameContext, dt: number): void {
     c.ambushed = true;
     daoOnFoe(g, path.resource, path.resourceMax);
     if (p.activePath === 'formation') {
-      const dr = damageReduction(monsterCombatant(m).defense.physical, m.realm);
+      const dr = turned(monsterCombatant(m), 'physical');
       dealDirect(g, stats.attack * AMBUSH_MULT * (1 + skillLevel(s, 'formations') / 50) * (1 - dr));
     }
   }
@@ -1481,10 +1545,7 @@ export function tickCombat(g: GameContext, dt: number): void {
       if (techniqueReady(g, t, stats)) {
         castTechnique(g, t, stats, m);
         // An arms art: more hands, and the technique comes again at no cost (systems/supreme.ts).
-        if (arms > 0 && c.enemyHp > 0 && chance(s.rng, arms)) {
-          p.qi += t.qiCost;
-          castTechnique(g, t, stats, m);
-        }
+        if (arms > 0 && c.enemyHp > 0 && chance(s.rng, arms)) castTechnique(g, t, stats, m, true);
       }
     }
   }
