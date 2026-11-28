@@ -82,3 +82,35 @@ export function grassAt(site: Site, x: number, z: number, keep: { x: number; z: 
   for (const k of keep) if (Math.hypot(x - k.x, z - k.z) < k.r) return false;
   return true;
 }
+
+/** How far the grass reaches from the figure, and the side of the square it is laid in. Metres. */
+export const GRASS_REACH = 26;
+export const GRASS_BOX = GRASS_REACH * 2;
+
+/**
+ * Where a tuft stands along one axis when the figure is at `c`: its place on the world's own grid
+ * (`seed`, within one square), wrapped into the square round the figure. It only changes when the
+ * tuft falls off one side of the square and comes back on the other.
+ */
+export function tuftAxis(seed: number, c: number): number {
+  return c - GRASS_REACH + ((((seed - c + GRASS_REACH) % GRASS_BOX) + GRASS_BOX) % GRASS_BOX);
+}
+
+/**
+ * Where each tuft was last placed, x then z: not a number until it has been placed. At full
+ * precision, because it is compared with where the tuft stands now (staleTufts): kept at half
+ * precision no place ever matched, and every tuft was worked out again on every frame (found
+ * 2026-11-28, a third of the frame in Cloudrest).
+ */
+export function tuftRecord(count: number): Float64Array {
+  return new Float64Array(count * 2).fill(NaN);
+}
+
+/** How many tufts are not where the record has them, with the figure at (cx, cz): those to place again. */
+export function staleTufts(record: ArrayLike<number>, seeds: { x: number; z: number }[], cx: number, cz: number): number {
+  let stale = 0;
+  for (let i = 0; i < seeds.length; i++) {
+    if (record[i * 2] !== tuftAxis(seeds[i].x, cx) || record[i * 2 + 1] !== tuftAxis(seeds[i].z, cz)) stale++;
+  }
+  return stale;
+}

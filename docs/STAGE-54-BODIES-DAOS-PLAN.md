@@ -1,6 +1,7 @@
 # Stage 54: Bodies and Daos with depth (plan, waiting for the owner)
 
-Written 2026-11-23 from `ASCENSION-SANDBOX-PLAN.txt` ideas 3.1 to 3.4, 4.11, 4.12 and 4.14, and
+Written 2026-11-23 from `ASCENSION-SANDBOX-PLAN.txt` ideas 3.1 to 3.4, 4.11, 4.12 and 4.14 (that
+file's ideas were folded into the roadmap page and the file removed on 2026-11-28), and
 the poll (the most-wanted stage, 24 votes). Mechanics only: our own names, words and numbers.
 Nothing is built yet.
 

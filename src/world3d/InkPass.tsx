@@ -1,7 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
-import { GLOW_LAYER, NO_INK_LAYER } from './glow';
+import { GLOW_LAYER, NO_INK_LAYER, seenByGlow } from './glow';
 import { walkSkipped } from './skipped';
 
 /**
@@ -99,13 +99,15 @@ const GLOW_BIT = 1 << GLOW_LAYER;
 /**
  * Whether anything that shines (glow.ts) is drawn and in view. The shining things are looked for in
  * the scene twice a second (they come and go as lanterns light and fireflies rise); each frame only
- * those few are checked against the view.
+ * those few are checked against the view. The same look puts every light where the glow's drawing
+ * can see it (glow.ts, seenByGlow), before that drawing is ever made.
  */
 function shinesInView(scene: THREE.Scene, camera: THREE.Camera, scan: { list: THREE.Object3D[]; frames: number }): boolean {
   if (scan.frames-- <= 0) {
     scan.frames = 30;
     scan.list = [];
     scene.traverse((o) => {
+      seenByGlow(o);
       if (o.layers.mask & GLOW_BIT && ((o as THREE.Mesh).isMesh || (o as THREE.Points).isPoints || (o as THREE.Sprite).isSprite || (o as THREE.Line).isLine)) scan.list.push(o);
     });
   }

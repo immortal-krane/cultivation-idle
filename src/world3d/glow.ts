@@ -24,6 +24,19 @@ export const SHINING_SOLID = (() => {
   return l;
 })();
 
+/**
+ * Puts a light on the glow's layer as well, for a walk of the scene (`scene.traverse(seenByGlow)`).
+ *
+ * three.js counts a drawing's lights the way it picks what to draw, by the camera's layers, and the
+ * glow's drawing looks only at this layer (InkPass.tsx). A light it could not see was a light gone:
+ * the lights "changed" twice a frame, and every lit material in the walk had its program looked up
+ * again each frame for it (88 of the 490 draws in Cloudrest's market, found 2026-11-28). Everything
+ * that shines is drawn unlit, so the lights being there changes nothing in the glow's picture.
+ */
+export function seenByGlow(o: THREE.Object3D): void {
+  if ((o as THREE.Light).isLight) o.layers.enable(GLOW_LAYER);
+}
+
 /** Marks an object (and everything in it) as one that shines. It is still drawn as before. */
 export function glowing(o: THREE.Object3D): void {
   o.traverse((c) => c.layers.enable(GLOW_LAYER));

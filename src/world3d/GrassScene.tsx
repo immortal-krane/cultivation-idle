@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { NO_INK_LAYER } from './glow';
-import type { GrassLook } from './grass';
+import { GRASS_BOX as BOX, GRASS_REACH as REACH, staleTufts, tuftAxis, tuftRecord, type GrassLook } from './grass';
 import type { Walker } from './walker';
 
 /**
@@ -15,8 +15,6 @@ import type { Walker } from './walker';
  * Reduced motion holds it still.
  */
 
-const REACH = 26;
-const BOX = REACH * 2;
 /** How many tufts a frame moves to a new spot, at most, while walking. */
 const PER_FRAME = 40;
 
@@ -110,20 +108,30 @@ export function GrassScene({ look, colours, walker, ramp, still, light, wind, al
   }, [geometry, material]);
 
   const mesh = useRef<THREE.InstancedMesh>(null);
-  // Where each tuft stands now; NaN until it has been placed (again, when where grass grows changes).
-  const placedAt = useRef(new Float32Array(0));
+  // Where each tuft stands now (grass.ts, tuftRecord): unplaced until it has been placed, and again
+  // when where grass grows changes.
+  const placedAt = useRef(tuftRecord(0));
   const m4 = useMemo(() => new THREE.Matrix4(), []);
   useEffect(() => {
     const m = mesh.current;
     if (m) m.layers.set(NO_INK_LAYER);
-    placedAt.current = new Float32Array(seeds.length * 2).fill(NaN);
+    placedAt.current = tuftRecord(seeds.length);
   }, [seeds, allowed]);
+  // The mesh the record is of. A new one is made whenever the tuft or its paint changes (the season's
+  // colours, the light), with every tuft at the origin: it starts with nothing placed. Until
+  // 2026-11-28 every tuft was placed again on every frame, which hid this.
+  const placedOn = useRef<THREE.InstancedMesh | null>(null);
   const clock = useRef(0);
   // Where the next frame's share starts, so every tuft gets its turn.
   const turn = useRef(0);
   useFrame((_, raw) => {
     const m = mesh.current;
     if (!m) return;
+    if (placedOn.current !== m) {
+      placedOn.current = m;
+      m.layers.set(NO_INK_LAYER);
+      placedAt.current = tuftRecord(seeds.length);
+    }
     clock.current += still ? 0 : Math.min(raw, 0.1);
     const u = uniforms.current;
     u.uTime.value = clock.current;
@@ -140,21 +148,15 @@ export function GrassScene({ look, colours, walker, ramp, still, light, wind, al
     // leaves the rest for the next: they are at the square's far edge, where the grass has shrunk
     // to nothing, so a frame or two late is never seen. All at once only when most are out of
     // place (arriving, or carried somewhere), when the grass round you is wanted now.
-    let stale = 0;
-    for (let i = 0; i < seeds.length; i++) {
-      const s = seeds[i];
-      const x = cx - REACH + ((((s.x - cx + REACH) % BOX) + BOX) % BOX);
-      const z = cz - REACH + ((((s.z - cz + REACH) % BOX) + BOX) % BOX);
-      if (at[i * 2] !== x || at[i * 2 + 1] !== z) stale++;
-    }
+    const stale = staleTufts(at, seeds, cx, cz);
     if (!stale) return;
     let budget = stale > seeds.length / 4 ? stale : PER_FRAME;
     const from = turn.current++ % seeds.length;
     for (let n = 0; n < seeds.length && budget > 0; n++) {
       const i = (from + n) % seeds.length;
       const s = seeds[i];
-      const x = cx - REACH + ((((s.x - cx + REACH) % BOX) + BOX) % BOX);
-      const z = cz - REACH + ((((s.z - cz + REACH) % BOX) + BOX) % BOX);
+      const x = tuftAxis(s.x, cx);
+      const z = tuftAxis(s.z, cz);
       if (at[i * 2] === x && at[i * 2 + 1] === z) continue;
       budget--;
       at[i * 2] = x;

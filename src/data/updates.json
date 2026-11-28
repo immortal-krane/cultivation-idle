@@ -1,5 +1,22 @@
 [
   {
+    "date": "2026-11-28",
+    "title": "A smoother walk",
+    "intro": "Two things were slowing the 3D walk for no reason, and both are fixed. Nothing looks different: it just runs better.",
+    "sections": [
+      {
+        "heading": "The walk",
+        "items": [
+          "The grass was being laid out again from scratch on every frame, even while you stood still and even in the middle of a town. Now only the few tufts at the edge of the grass move as you walk.",
+          "The lights were being set up twice every frame for the glow of lanterns and other shining things, which made every lit thing in view be prepared again each time. They are set up once now.",
+          "In Cloudrest's market, in the fuller drawing on our test laptop, that is about 80 frames a second where it was about 63. The lighter drawing gains less, since it already drew less grass and no ink.",
+          "The grass and the glow look exactly as they did."
+        ]
+      }
+    ],
+    "next": "the first ten minutes, with the wanderer, Heaven's Gift and a favourite fate."
+  },
+  {
     "date": "2026-11-25",
     "title": "Friends and fights",
     "intro": "Two fixes from your reports: rivals who like you stop demanding blood, and the Combat page gets quicker to use.",
@@ -1062,52 +1079,5 @@
       }
     ],
     "next": "a life worth remembering."
-  },
-  {
-    "date": "2026-11-16",
-    "title": "Online, together",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Nothing lost",
-        "items": [
-          "Gifts from friends and your sect's weekly rewards can no longer go missing. If the tab closes or the connection drops while you claim one, it arrives the next time you open the game, and never twice.",
-          "A new History on the Friends tab shows what you gave, received and claimed in the last 90 days."
-        ]
-      },
-      {
-        "heading": "Sect expeditions",
-        "items": [
-          "Gather a party from your sect hall to the Near Ridges, the Old Battlefield or the Sunken Palace.",
-          "Five places to fill: alchemist, formation master, scout and two fighters. Each goes by what that member is good at for their own realm.",
-          "A full party sets out by itself, or two or more can leave early. Nobody needs to be online together. Everyone who went claims a share when it comes home."
-        ]
-      },
-      {
-        "heading": "The weekly order",
-        "items": [
-          "Each week your sect asks for one kind of crafted piece: pills, talismans, formation flags, dishes, or weapons and robes.",
-          "Hand in up to ten a day. Fill it together and everyone who helped gets a share, and the hall grows."
-        ]
-      },
-      {
-        "heading": "Heaven's Calamity",
-        "items": [
-          "A new tab in World Events: one great foe a week that every player fights together, with one shared health bar.",
-          "Three strikes a day. Each is measured against the foe at your own realm, so every realm counts the same.",
-          "Claim a share when it falls or the week ends, twice as much plus a Dao Fruit if it fell. The foe grows tougher when it falls and softer when it stands.",
-          "The list of those who dealt most shows names only for players on the Heavenly Ranking."
-        ]
-      },
-      {
-        "heading": "Reminders when the game is closed",
-        "items": [
-          "Switch them on in Settings, Notifications: your queue or seclusion is done, your base is steady for a breakthrough, a gift is waiting, your expedition is back, or your sect is at war and you have not struck.",
-          "Off unless you turn it on, one device at a time, and nothing about your account goes with them.",
-          "All of this needs a cloud account, so it is on ascendantdao.com and not the itch version."
-        ]
-      }
-    ],
-    "next": "the story in the world."
   }
 ]
