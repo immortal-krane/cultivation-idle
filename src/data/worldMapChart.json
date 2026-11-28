@@ -1,4 +1,4 @@
 {
   "note": "The world map painting the region positions in src/data/worldMap.ts (REGION_POS, PLACE_LAYOUT) were measured on. scripts/build-art.mjs only ships art/world/world-map.png when it has this fingerprint, so a new map never shows with the old map's dots on it. Re-measure worldMap.ts on a new map, then update the fingerprint.",
-  "sha256": "bd03dbf5d858854ca8def1f6c7728254f15f628a5eb6dff6c040e1ff1ab7dd3a"
+  "sha256": "e9e02b583f157306eae1c011607dcb284980c16fe979fe0ec74f319deaa47ec1"
 }

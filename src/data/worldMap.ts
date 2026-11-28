@@ -25,26 +25,23 @@ export const MAP_HEIGHT = 667;
 
 /** Each region's town (its medallion's centre), or where its land is when nobody lives there. */
 export const REGION_POS: Record<string, MapPoint> = {
-  // Measured on the owner's painting (art/world/world-map.png, repainted 2026-10-31 from the layout
-  // guide at these same spots, and the same shape as this box, so a point here is (x / 10, y / 6.67)
-  // per cent of the painting): each medallion sits on its painted town, or on open ground in front
-  // of the land's landmark.
+  // Measured on art/world/world-map.png and scaled to the map's 1000 x 667 viewBox.
   frostpeak: { x: 500, y: 110 }, // the cliff below the bell tower's gatehouse
   soulValley: { x: 125, y: 137 }, // the violet path below the temple gate
   azureFoothills: { x: 270, y: 243 }, // the village under the waterfalls
   emberWastes: { x: 693, y: 290 }, // at the foot of the black spire fortress over the lava
   leviathanCoast: { x: 875, y: 213 }, // the harbour gate on the cliff
   blackwindMarsh: { x: 205, y: 430 }, // the house on stilts
-  fallenBattlefield: { x: 400, y: 495 }, // the ponds in front of the fallen giant
-  venomJungle: { x: 620, y: 583 }, // the clearing among the glowing fungus
+  fallenBattlefield: { x: 414, y: 500 }, // the memorial court below the giant's hand
+  venomJungle: { x: 610, y: 588 }, // Nineleaf's lower canopy house
   // The eight lands added to the painting's empty spots (2026-10-23), on their painted towns.
   willowmere: { x: 125, y: 287 }, // the village by the waterwheel
   redDust: { x: 400, y: 307 }, // the walled city with the market tower
-  kunlun: { x: 600, y: 170 }, // the miners' camp under the ruined halls
+  kunlun: { x: 651, y: 184 }, // the arched entrance below the stone keep
   cloudpiercer: { x: 740, y: 80 }, // the monastery on the saddle
   mirageSands: { x: 640, y: 462 }, // the oasis pagoda
   thousandIsles: { x: 873, y: 385 }, // the harbour on the largest island
-  ghostlightFens: { x: 160, y: 533 }, // the town on stilts
+  ghostlightFens: { x: 135, y: 586 }, // Lampwick's shrine on the water
   southernWilds: { x: 770, y: 567 }, // the hunters' watchtowers
 };
 
@@ -92,7 +89,7 @@ export const PLACE_LAYOUT: Record<string, { sect: MapPoint; align: 'centre' | 'l
   emberWastes: { sect: { x: -50, y: -44 }, align: 'centre' },
   leviathanCoast: { sect: { x: 0, y: -56 }, align: 'right' },
   // The Ghost Gate's road down is beside the marsh's town, so its name hangs the other way, east.
-  blackwindMarsh: { sect: { x: -30, y: -50 }, align: 'left' },
+  blackwindMarsh: { sect: { x: -35, y: -38 }, align: 'left' },
   fallenBattlefield: { sect: { x: 26, y: -56 }, align: 'centre' },
   venomJungle: { sect: { x: 40, y: -45 }, align: 'centre' },
   // The isles' harbour is near the sea's edge: its name hangs toward the land.
