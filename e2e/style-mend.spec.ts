@@ -50,7 +50,10 @@ const workerHolds = (page: Page, href: string) =>
 async function answerWithTheHomePage(page: Page, alsoTheFreshAddress = false) {
   await page.route(
     (url) => url.pathname.startsWith('/assets/') && url.pathname.endsWith('.css') && (alsoTheFreshAddress || !url.searchParams.has('mend')),
-    (route) => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', headers: { 'cache-control': 'public, max-age=31536000, immutable' }, body: '<!doctype html><html><body><div id="root"></div></body></html>' }),
+    // With the header the live site puts on every answer (public/_headers): under nosniff the
+    // browser keeps a stylesheet object for the refused file but will not let its rules be read, and
+    // the mend once took that for another site's stylesheet and did nothing (AD-0136).
+    (route) => route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', headers: { 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' }, body: '<!doctype html><html><body><div id="root"></div></body></html>' }),
   );
 }
 
@@ -60,9 +63,17 @@ test.describe('a stylesheet that did not apply', () => {
     const mends: string[] = [];
     const listen = (tab: Page) => {
       // The fault as the browser meets it: the stylesheet's own address, answered with a web page.
+      // Under nosniff the browser drops such an answer before it counts as one, so a failed request
+      // for that address is the same fault.
+      const plainSheet = (address: string) => {
+        const url = new URL(address);
+        return url.pathname.endsWith('.css') && !url.search;
+      };
       tab.on('response', (res) => {
-        const url = new URL(res.url());
-        if (url.pathname.endsWith('.css') && !url.search && /^text\/html/.test(res.headers()['content-type'] ?? '')) refused.push(`${res.url()} from ${res.fromServiceWorker() ? 'the offline worker' : 'the network'}`);
+        if (plainSheet(res.url()) && /^text\/html/.test(res.headers()['content-type'] ?? '')) refused.push(res.url());
+      });
+      tab.on('requestfailed', (req) => {
+        if (plainSheet(req.url())) refused.push(req.url());
       });
       tab.on('request', (req) => {
         if (new URL(req.url()).searchParams.has('mend')) mends.push(req.url());
@@ -93,7 +104,8 @@ test.describe('a stylesheet that did not apply', () => {
     await page.evaluate(async (address) => {
       const home = new Response('<!doctype html><html><body><div id="root"></div></body></html>', {
         status: 200,
-        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=31536000, immutable' },
+        // As the live site sent it, nosniff included (see answerWithTheHomePage).
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' },
       });
       for (const name of await caches.keys()) {
         if (name.startsWith('workbox-precache')) await (await caches.open(name)).put(address, home.clone());
@@ -108,7 +120,7 @@ test.describe('a stylesheet that did not apply', () => {
     listen(page);
     await page.goto('/');
     // The fault really happened on this load: the offline worker handed over a web page as the stylesheet...
-    await expect.poll(() => refused, { timeout: 30_000 }).toEqual([`${css} from the offline worker`]);
+    await expect.poll(() => refused, { timeout: 30_000 }).toEqual([css]);
     // ...and the game fetched it again, applied it, and said so in one line.
     await expect.poll(() => styled(page), { timeout: 30_000 }).toBe(true);
     await expect(page.getByRole('status').filter({ hasText: SAID })).toBeVisible();
