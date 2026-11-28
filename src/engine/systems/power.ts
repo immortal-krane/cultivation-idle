@@ -1,7 +1,7 @@
 import { REALMS } from '../../data/realms';
 import type { MonsterDef } from '../../data/types';
 import { critMultOf } from '../stats';
-import { damageReduction, elementMultiplier, hitChance, masteryMultiplier, realmSuppression } from './combat';
+import { damageReduction, elementMultiplier, hitChance, instantThrough, masteryMultiplier, realmSuppression } from './combat';
 import type { DuelStats } from './rivals';
 
 // Combat Power: one number for how strong a fighter is, the same for you, a rival and a monster,
@@ -13,6 +13,11 @@ import type { DuelStats } from './rivals';
 //   agility  = accuracy and evasion against what is usual for their realm (1 = usual)
 //
 //   power = sqrt(offence x toughness) x sqrt(agility)
+//
+// A cultivator's own armour (`ward`) is weighed as an instant fight weighs it (combat.ts,
+// instantThrough): in their realm's usual armour the number is the one it always was, and more armour
+// than that raises it. On the old yardstick armour stopped counting at Void Refinement: the same
+// cultivator read 303,530 in their own armour, in half of it and in ten times it.
 //
 // Doubling attack or doubling vitality each raise it by about 41%; both together double it. It does
 // not know elements, root mastery or which guard a blow meets, so between two people a duel is shown
@@ -41,10 +46,12 @@ export function powerOf(s: {
   critMult?: number;
   /** What slotted arts add to blows in a quick fight (rivals.ts, duelArts). */
   arts?: number;
+  /** A cultivator's own armour, weighed as their own (rivals.ts, DuelStats). */
+  ward?: boolean;
 }): PowerParts {
   const base = realmAt(s.realm).stats;
   const offence = ((s.attack * (1 + (Math.min(100, s.critChance) / 100) * (critMultOf(s) - 1))) / Math.max(0.2, s.attackIntervalSec)) * (s.arts ?? 1);
-  const toughness = s.maxHp / (1 - damageReduction(s.defense, s.realm));
+  const toughness = s.maxHp / instantThrough(s.defense, s.realm, s.ward);
   const agility = Math.max(0.25, (s.accuracy / Math.max(1, base.accuracy) + s.evasion / Math.max(1, base.evasion)) / 2);
   return { power: Math.round(Math.sqrt(offence * toughness) * Math.sqrt(agility)), offence, toughness, agility };
 }
@@ -60,9 +67,11 @@ export function duelPower(d: DuelStats): PowerParts {
  * and a duel counts all four: a spear at 772 had one chance in seven against a heavenly root at 771.
  * Here each side's offence is what it lands on this opponent, and its toughness is its guard against
  * this opponent's kind of blow, so the ratio of the two squared is exactly the ratio of the time
- * each takes to break the other: the higher number is the one the fight favours.
+ * each takes to break the other: the higher number is the one the fight favours. `hunt`: the two
+ * meet in a hunt and not an instant fight, where a cultivator's armour is weighed with nothing set
+ * against it (combat.ts, roll).
  */
-export function matchupPower(a: DuelStats, b: DuelStats): { mine: number; theirs: number } {
+export function matchupPower(a: DuelStats, b: DuelStats, hunt = false): { mine: number; theirs: number } {
   const side = (x: DuelStats, y: DuelStats) => {
     const offence =
       ((x.attack * (1 + (Math.min(100, x.critChance) / 100) * (critMultOf(x) - 1))) / Math.max(0.2, x.attackIntervalSec)) *
@@ -73,7 +82,8 @@ export function matchupPower(a: DuelStats, b: DuelStats): { mine: number; theirs
       (x.arts ?? 1) *
       // A Dao Emperor's suppression takes its share off whatever strikes them (systems/beyond.ts).
       (1 - (y.presses ?? 0));
-    const toughness = x.maxHp / (1 - damageReduction(x.defense[y.damageType], x.realm, x.ward));
+    const guard = x.defense[y.damageType];
+    const toughness = x.maxHp / (hunt ? 1 - damageReduction(guard, x.realm, x.ward) : instantThrough(guard, x.realm, x.ward, y.damageType));
     return Math.round(Math.sqrt(offence * toughness));
   };
   return { mine: side(a, b), theirs: side(b, a) };
@@ -97,11 +107,11 @@ export function matchupNotes(me: DuelStats, them: DuelStats): string[] {
   if (theirMastery > 1.05) notes.push([theirMastery, `their root has mastered ${name(them.element!)}, and their blows land harder`]);
   if (myMastery > 1.05) notes.push([myMastery, `your root has mastered ${name(me.element!)}, and your blows land harder`]);
   if (them.damageType !== 'physical' && me.defense[them.damageType] < me.defense.physical * 0.9) {
-    const gap = (1 - damageReduction(me.defense[them.damageType], me.realm)) / (1 - damageReduction(me.defense.physical, me.realm));
+    const gap = instantThrough(me.defense[them.damageType], me.realm, me.ward, them.damageType) / instantThrough(me.defense.physical, me.realm, me.ward);
     notes.push([gap, `their ${them.damageType} strikes go round your guard`]);
   }
   if (me.damageType !== 'physical' && them.defense[me.damageType] < them.defense.physical * 0.9) {
-    const gap = (1 - damageReduction(them.defense[me.damageType], them.realm)) / (1 - damageReduction(them.defense.physical, them.realm));
+    const gap = instantThrough(them.defense[me.damageType], them.realm, them.ward, me.damageType) / instantThrough(them.defense.physical, them.realm, them.ward);
     notes.push([gap, `your ${me.damageType} strikes go round their guard`]);
   }
   if (me.realm !== them.realm) notes.push([realmSuppression(Math.max(me.realm, them.realm), Math.min(me.realm, them.realm)), me.realm > them.realm ? 'your realm presses down on theirs' : 'their realm presses down on yours']);
@@ -125,7 +135,7 @@ export function monsterPower(m: MonsterDef): PowerParts {
  */
 export function powerAgainst(me: DuelStats, them: DuelStats, beast = false): { mine: number; theirs: number } {
   const mine = duelPower(me).power;
-  // Against a beast your armour is weighed as the fight itself weighs it (damageReduction, `ward`).
-  const m = matchupPower(beast ? { ...me, ward: true } : me, them);
+  // Against a beast your armour is weighed as a hunt weighs it (damageReduction, `ward`).
+  const m = matchupPower(me, them, beast);
   return { mine, theirs: m.mine > 0 ? Math.round((mine * m.theirs) / m.mine) : m.theirs };
 }

@@ -752,26 +752,31 @@ function TopBar({ menuOpen, onMenu, onSearch, onGo, accountSlot }: { menuOpen: b
           <PowerTag power={duelPower(playerDuelStats(game)).power} mine={0} you />
         </div>
       </div>
-      <StoryWaiting />
-      <button className="small quick-search-button" aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)" onClick={onSearch}>
-        <PageGlyph name="search" size={16} />
-      </button>
-      <div className="current">
-        <QueueButton />
-        <span className="current-label">{activityLabel(s)}</span>
-        {/* The queue stopped (a job started by hand, a lost fight): the way back on, on every page,
-            rather than inside the queue's drawer (the interface redesign, 2026-11-24). */}
-        {queuePaused(s) && (
-          <button className="small primary" onClick={() => game.runQueue()} aria-label={`Resume the queue, ${s.activityQueue.length} ${s.activityQueue.length === 1 ? 'job' : 'jobs'}`}>
-            Resume<span className="hide-narrow"> queue</span>
-          </button>
-        )}
-        {s.action && (
-          <button className="small danger" onClick={() => game.stopAction()}>
-            Stop
-          </button>
-        )}
-        {accountSlot}
+      {/* A row of their own where the bar is three rows or four (the sidebar beside the page in a
+          window of 1200px or less: layout.css, "The top bar in three rows"). Everywhere else this
+          has no box of its own, and the three are items of the bar like the rest. */}
+      <div className="topbar-doing">
+        <StoryWaiting />
+        <button className="small quick-search-button" aria-label="Quick search (Ctrl+K)" title="Quick search (Ctrl+K)" onClick={onSearch}>
+          <PageGlyph name="search" size={16} />
+        </button>
+        <div className="current">
+          <QueueButton />
+          <span className="current-label">{activityLabel(s)}</span>
+          {/* The queue stopped (a job started by hand, a lost fight): the way back on, on every page,
+              rather than inside the queue's drawer (the interface redesign, 2026-11-24). */}
+          {queuePaused(s) && (
+            <button className="small primary" onClick={() => game.runQueue()} aria-label={`Resume the queue, ${s.activityQueue.length} ${s.activityQueue.length === 1 ? 'job' : 'jobs'}`}>
+              Resume<span className="hide-narrow"> queue</span>
+            </button>
+          )}
+          {s.action && (
+            <button className="small danger" onClick={() => game.stopAction()}>
+              Stop
+            </button>
+          )}
+          {accountSlot}
+        </div>
       </div>
     </header>
   );
