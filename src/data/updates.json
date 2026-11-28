@@ -1,6 +1,67 @@
 [
   {
     "date": "2026-11-28",
+    "title": "Your reports, and a sturdier game",
+    "intro": "Everything since the last notes: a week of your Discord reports fixed, the small asks built from them, and a round of fixes from a careful check of the whole game.",
+    "sections": [
+      {
+        "heading": "From your reports",
+        "items": [
+          "Rare finds that keep coming, from gathering, worker puppets and a monster's rare drop, are their own kind of Chronicle line. Several within a minute read as one row you can open, and they never push a warning or a breakthrough off the scroll.",
+          "A new switch under Fine crafts, \"Rare finds (gathering, puppets, drops)\", keeps them out of the Chronicle entirely.",
+          "The first time you ever hold a monster's rare drop it is still news, and stays whatever is switched off.",
+          "An encounter that asks for an item takes any grade of it, plainest first. A Masterwork talisman was being refused.",
+          "You can set out on the road while meditating, and each native find of a region turns up equally often.",
+          "Seclusion and Facing the Wall can no longer be started halfway down the road.",
+          "An acupoint keeps what you put into it when you stop or turn to another, and takes it up again when you come back.",
+          "Icons a device could not draw are swapped everywhere they appear, not only in the main lists: graded puppets, Legacy nodes and Chronicle lines were blank on some machines.",
+          "Growth speed reads \"+450.2%\", a monster's spirit stones read in short form, and a talisman shows its real numbers at its grade."
+        ]
+      },
+      {
+        "heading": "Built from your ideas",
+        "items": [
+          "Star a Dao on its card, and its ability comes first in the combat and utility slot lists.",
+          "Meridians has \"Refine the least refined acupoint first, moving on after each rank\".",
+          "Each sect's card says which weapon its own gear is made for.",
+          "Settings has a Lightest walking mode: everything the lighter mode drops, and no grass, rain, snow or small creatures."
+        ]
+      },
+      {
+        "heading": "A sturdier game",
+        "items": [
+          "A damaged save now loads, the Chronicle says which parts were started afresh, and the save as it was is kept aside. Settings offers that copy as a file.",
+          "A device clock put back no longer stops the game until it catches up.",
+          "A stylesheet that failed to load no longer leaves the whole game unstyled: the game fetches a fresh copy itself, in Chrome too.",
+          "Skipping a tribulation before its animation has loaded ends it properly.",
+          "Space presses the button that holds the keyboard focus. On \"Stop meditating\" it used to guide qi and count a misstep.",
+          "The only copy of your natal treasure can no longer be sold, consigned, given away or junked. A spare still can.",
+          "A named weapon keeps its name, deeds and bonus when it is forged or merged.",
+          "The gift to the lords leaves starred items alone in every grade, and mortal breakthroughs no longer offer a lord's gift that nothing asked for.",
+          "A new life keeps the page introductions you have already read."
+        ]
+      },
+      {
+        "heading": "Fights and the auction",
+        "items": [
+          "Cuts to a beast's armour work past Void Refinement, where Severing Edge, armour-breaking arts and beast lore had been doing nothing.",
+          "Your armour counts in duels, secret realms and the other instant fights as it does in a hunt.",
+          "Auction rivals stop at what a lot is worth to them, so a lot no longer sells for a rival's whole purse."
+        ]
+      },
+      {
+        "heading": "Phones, tablets and the map",
+        "items": [
+          "Tablets: pages no longer slide sideways at 768 and 820 wide.",
+          "Phones: page titles sit on ink where they can be read, the Heavens Turn stamp keeps its size, and the galaxy shows whole with every region's name uncut.",
+          "The world map has a new painting of the mortal lands."
+        ]
+      }
+    ],
+    "next": "the first ten minutes, with the wanderer, Heaven's Gift and a favourite fate."
+  },
+  {
+    "date": "2026-11-28",
     "title": "A smoother walk",
     "intro": "Two things were slowing the 3D walk for no reason, and both are fixed. Nothing looks different: it just runs better.",
     "sections": [
@@ -1022,59 +1083,6 @@
         "heading": "Fixes",
         "items": [
           "\"On your belt\" is green again on the Techniques page."
-        ]
-      }
-    ],
-    "next": "a life worth remembering."
-  },
-  {
-    "date": "2026-11-17",
-    "title": "The story in the world",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "A story journal",
-        "items": [
-          "The Codex's Story tab is now a journal. Leads say who has more to tell you and when, without spoiling what.",
-          "Every choice you made is listed with what came of it so far, and whether more is still to come.",
-          "Scenes that went by while you were already past them are kept apart under Passed by, ready to read.",
-          "The Overview shows your next lead."
-        ]
-      },
-      {
-        "heading": "Every life keeps its story",
-        "items": [
-          "Each past life on the Legacy page keeps its origin, the world it was born into and the choices it made.",
-          "A new life begins with the teahouses still telling of the one before, and how heaven was left if it ended the story."
-        ]
-      },
-      {
-        "heading": "People who travel with you",
-        "items": [
-          "Seven of the story's cast now travel with you for a stretch of realms when your choices allow: Gu Yan, Jiang Wanyin, Mo Qingyu, Xue Wuhen, Xiao Linglong, Wen Lixue and Lin Tian.",
-          "Each gives one small help while they are with you, and says a line now and then in the Chronicle.",
-          "They leave when their road ends, or when a choice of yours sends them away. You can also part ways.",
-          "Bonds and debts list every choice that still stands in your life, like a favour owed to the Pill Fox or an enemy you spared."
-        ]
-      },
-      {
-        "heading": "Scenes you play",
-        "items": [
-          "Three story fights, against Xue Wuhen, Warden Jing and Lin Tian. Read your foe, pick a stance, and watch it play out blow by blow.",
-          "Two craft tests at the alchemy fire: show the Pill Fox your hands, and brew your sibling's antidote.",
-          "How it goes changes the scene's ending line, never the story. You can always let it play out."
-        ]
-      },
-      {
-        "heading": "Keepsakes",
-        "items": [
-          "Play a scene well and you earn a keepsake only the story gives, like the red tassel from a Blood Palace blade or a shard of the Jade Gate. Two choices give one too."
-        ]
-      },
-      {
-        "heading": "The other road",
-        "items": [
-          "Once you have climbed past a choice's realm, walk its other road from the journal and read where it would have led. It is a memory only, and changes nothing."
         ]
       }
     ],
