@@ -64,13 +64,19 @@ function sameSiteSheets(): HTMLLinkElement[] {
   return [...document.querySelectorAll<HTMLLinkElement>('link[rel~="stylesheet"][href]')].filter((link) => new URL(link.href).origin === window.location.origin);
 }
 
-/** A stylesheet the browser refused, or one that arrived with nothing in it. */
+/**
+ * A stylesheet the browser refused, or one that arrived with nothing in it. Only ever asked about
+ * this site's own links (sameSiteSheets), whose rules a browser always lets the page read.
+ */
 function hasNoRules(link: HTMLLinkElement): boolean {
   try {
     return !link.sheet || link.sheet.cssRules.length === 0;
   } catch {
-    // Rules that cannot be read belong to another site: not ours to mend.
-    return false;
+    // So rules that cannot be read are the fault itself. The live site sends "nosniff" on every
+    // answer, and under it Chromium keeps a stylesheet object for a file it refused for its type
+    // but throws when its rules are read. This once answered false, taking it for another site's
+    // stylesheet, and on the real fault the mend did nothing at all (AD-0136).
+    return true;
   }
 }
 
