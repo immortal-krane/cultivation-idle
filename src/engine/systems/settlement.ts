@@ -19,6 +19,7 @@ import { playerStats } from '../stats';
 import { inSeclusion } from './seclusion';
 import { festivalDish } from './festivals';
 import { courtesyHere } from './recognition';
+import { lastNatalCopy, NATAL_KEPT, natalKeptLine, natalSpares } from './natal';
 import { amount } from '../numText';
 
 // Where you are standing lives in `place`, which imports nothing else in the engine, because the
@@ -89,10 +90,16 @@ export function sellToMarket(g: GameContext, itemId: string, qty = 1): boolean {
   const s = g.state;
   if (!canTrade(g, 'market')) return false;
   if (!Number.isFinite(qty) || qty < 1) return false;
-  const n = Math.min(Math.floor(qty), itemCount(s, itemId));
-  if (n <= 0) return false;
+  const held = Math.min(Math.floor(qty), itemCount(s, itemId));
+  if (held <= 0) return false;
   if (isLocked(s, itemId)) {
     g.log(`${ITEMS[itemId].name} is locked in your ring. Unlock it there to sell it.`, 'warning');
+    return false;
+  }
+  // The copy a natal bond lives in is never sold; a spare of it is (systems/natal.ts).
+  const n = Math.min(held, natalSpares(s, itemId));
+  if (n <= 0) {
+    g.log(natalKeptLine(itemId), 'warning');
     return false;
   }
 
@@ -116,6 +123,8 @@ export function sellToMarket(g: GameContext, itemId: string, qty = 1): boolean {
 
 export function isJunk(state: GameState, itemId: string): boolean {
   if (isLocked(state, itemId)) return false;
+  // The last copy of a natal treasure is never junk, whatever mark it carries (systems/natal.ts).
+  if (lastNatalCopy(state, itemId)) return false;
   return state.junk.includes(itemId) || alreadyKnows(state, itemId);
 }
 
@@ -150,7 +159,9 @@ export function junkForSale(state: GameState): { itemId: string; qty: number; pa
       if (!keep.has(base)) keep.set(base, keptFor(state, base).qty);
       const held = Math.min(qty, keep.get(base)!);
       keep.set(base, keep.get(base)! - held);
-      return { itemId, qty: qty - held, paid: marketPays(itemId) * (qty - held) };
+      // The copy a natal bond lives in stays with whatever is kept back; only its spares are junk.
+      const sold = Math.min(qty - held, natalSpares(state, itemId));
+      return { itemId, qty: sold, paid: marketPays(itemId) * sold };
     })
     .filter((j) => j.qty > 0);
 }
@@ -175,9 +186,18 @@ export function keptFor(state: GameState, itemId: string): { qty: number; why: s
   return { qty, why };
 }
 
+/**
+ * Why this cannot be marked as junk, or null: the last copy of a natal treasure never is. A mark it
+ * already carries can still be taken off, and a piece with a spare can be marked, so that the spares
+ * go in the junk sale and the bonded copy stays (junkForSale).
+ */
+export function junkMarkBlocker(state: GameState, itemId: string): string | null {
+  return !state.junk.includes(itemId) && lastNatalCopy(state, itemId) ? NATAL_KEPT : null;
+}
+
 export function toggleJunk(g: GameContext, itemId: string): void {
   const s = g.state;
-  if (!ITEMS[itemId] || isLocked(s, itemId)) return;
+  if (!ITEMS[itemId] || isLocked(s, itemId) || junkMarkBlocker(s, itemId)) return;
   s.junk = s.junk.includes(itemId) ? s.junk.filter((id) => id !== itemId) : [...s.junk, itemId];
 }
 

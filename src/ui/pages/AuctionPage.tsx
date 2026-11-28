@@ -24,6 +24,7 @@ import {
   daysUntilAuction,
 } from '../../engine/systems/auction';
 import type { AuctionLotState } from '../../engine/state';
+import { natalSpares } from '../../engine/systems/natal';
 import { AmountSlider, ModifierList } from '../components';
 import { itemGroup } from '../itemGroups';
 import { Shelves, type Order } from './SettlementPanel';
@@ -282,8 +283,12 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
         {/* How many, on the same slider as the market's Sell side: one to everything held. */}
         {itemId && (
           <div className="col stack-1">
-            <span className="muted text-sm">How many (you hold {(s.bank[itemId] ?? 0).toLocaleString()})</span>
-            <AmountSlider value={qty} max={s.bank[itemId] ?? 1} onChange={setQty} label={`How many ${itemName(itemId)} to consign`} />
+            <span className="muted text-sm">
+              How many (you hold {(s.bank[itemId] ?? 0).toLocaleString()}
+              {natalSpares(s, itemId) < (s.bank[itemId] ?? 0) ? '; one is your natal treasure and stays' : ''})
+            </span>
+            {/* A natal treasure's spares only: the copy its bond lives in stays (systems/natal.ts). */}
+            <AmountSlider value={qty} max={Math.max(1, natalSpares(s, itemId))} onChange={setQty} label={`How many ${itemName(itemId)} to consign`} />
           </div>
         )}
         {itemId && (
