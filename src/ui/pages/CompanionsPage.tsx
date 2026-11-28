@@ -15,7 +15,6 @@ import {
   TASTES_REVEALED_AT,
   VOW_AFFINITY,
   type CompanionDef,
-  MAX_GIFT_QTY,
 } from '../../data/companions';
 import { ITEMS } from '../../data/items';
 import { compareItems, itemName } from '../../data/itemNames';
@@ -23,6 +22,7 @@ import { ALIGNMENT_INFO } from '../../data/sects';
 import { playerStats } from '../../engine/stats';
 import { CLOSE_FRIEND_AFFINITY, FRIEND_AFFINITY, FRIEND_GIFT, MAX_FRIEND_BONUSES, TRADE_EVERY_DAYS } from '../../data/friendship';
 import { bonusFriends, friendTier, tradeBlocker, tradeOffer } from '../../engine/systems/friendship';
+import { natalSpares } from '../../engine/systems/natal';
 import {
   affinity,
   bondForLevel,
@@ -30,6 +30,7 @@ import {
   companionRealmLabel,
   courtCheck,
   elementHarmony,
+  giftableQty,
   giftCheck,
   giftPoints,
   giftTaste,
@@ -498,15 +499,17 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
   const gift = giftCheck(s, def.id, now);
   const time = timeCheck(s, def.id, now);
   const revealed = affinity(s, def.id) >= TASTES_REVEALED_AT || s.companions.partner === def.id;
+  // What can be given: everything in the ring but the copy a natal bond lives in. A spare of a natal
+  // treasure is listed, counted without the one that stays (systems/natal.ts).
   const options = Object.keys(s.bank)
-    .filter((id) => s.bank[id] > 0 && ITEMS[id])
+    .filter((id) => ITEMS[id] && giftableQty(s, id) > 0)
     .map((id) => ({ id, points: giftPoints(def, id), taste: giftTaste(def, id) }))
     .sort((a, b) => compareItems(a.id, b.id));
   // In name order (the UI cleanup, 2026-11-25); once their tastes are known, under what they think of it.
   const option = (o: (typeof options)[number]) => (
     <option key={o.id} value={o.id}>
       {revealed ? `${TASTE_ICON[o.taste]} ` : ''}
-      {itemName(o.id)} ({s.bank[o.id]})
+      {itemName(o.id)} ({natalSpares(s, o.id)})
     </option>
   );
 
@@ -530,7 +533,7 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
           type="number"
           aria-label={`How many to give ${def.name}`}
           min={1}
-          max={itemId ? Math.min(s.bank[itemId] ?? 1, MAX_GIFT_QTY) : 1}
+          max={itemId ? Math.max(1, giftableQty(s, itemId)) : 1}
           value={qty}
           disabled={!itemId}
           onChange={(e) => setQty(Number(e.target.value))}
@@ -551,7 +554,7 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
       </div>
       {itemId && (
         <span className="faint text-xs">
-          Up to {Math.min(s.bank[itemId] ?? 1, MAX_GIFT_QTY)} at once. Giving more counts for more, but
+          Up to {Math.max(1, giftableQty(s, itemId))} at once. Giving more counts for more, but
           not in proportion: generosity is noticed, quantity is not.
         </span>
       )}

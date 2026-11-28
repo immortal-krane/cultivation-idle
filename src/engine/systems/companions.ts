@@ -46,6 +46,7 @@ import type { BaseElement, Modifier } from '../../data/types';
 import { addStat, type GameContext, type GameState, spendStones } from '../state';
 import { feedDaos, giveInsight } from './dao';
 import { itemCount, removeItem } from './inventory';
+import { natalKeptLine, natalSpares } from './natal';
 import { effectiveLuck, luckyRoll } from './luck';
 import { changeRelation, cultivationAt, npcProgress, rivalGone, rivalProgress, rivalStats, statsAtProgress, type DuelStats } from './rivals';
 import { localDateKey } from './time';
@@ -226,12 +227,25 @@ export function giftOnStage(state: GameState, id: string): boolean {
   return isPeaceOffering(state, id) || def.gender === state.player.gender;
 }
 
+/**
+ * How many of this you could give at once: what your ring holds, up to a gift's limit, and never the
+ * copy a natal bond lives in (systems/natal.ts). The pickers list by it, and giveGift gives by it.
+ */
+export function giftableQty(state: GameState, itemId: string): number {
+  return Math.min(natalSpares(state, itemId), MAX_GIFT_QTY);
+}
+
 export function giveGift(g: GameContext, id: string, itemId: string, now: number, qty = 1): number | null {
   const s = g.state;
   const def = COMPANION_BY_ID[id];
   if (!Number.isInteger(qty) || qty < 1) return null;
-  const amount = Math.min(qty, itemCount(s, itemId), MAX_GIFT_QTY);
-  if (!giftCheck(s, id, now).ok || itemCount(s, itemId) < amount) return null;
+  if (!giftCheck(s, id, now).ok) return null;
+  const amount = Math.min(qty, giftableQty(s, itemId));
+  if (amount < 1) {
+    // Held, and still nothing to give: the one copy is the bonded one.
+    if (itemCount(s, itemId) > 0) g.log(natalKeptLine(itemId), 'warning');
+    return null;
+  }
   const peace = isPeaceOffering(s, id);
   removeItem(s, itemId, amount);
   // Giving ten of something is generous, not ten times as meaningful: the extra counts for less.

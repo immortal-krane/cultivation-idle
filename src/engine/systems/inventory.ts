@@ -12,6 +12,7 @@ import type { GameContext, GameState } from '../state';
 import { pillEfficacy, playerStats } from '../stats';
 import { addCultivatedQi, addStability, purityCap } from './circulation';
 import { tradeBlocker } from './place';
+import { natalKeptLine, natalSpares } from './natal';
 import { potency, RESISTANCE_CAP, RESISTANCE_PER_DOSE } from '../../data/resistance';
 import { amount as amountText } from '../numText';
 
@@ -42,17 +43,29 @@ export function costIds(itemId: string): string[] {
   return PILL_GRADES.map((g) => gradedItemId(itemId, PILL_GRADES.indexOf(g)));
 }
 
-/** How many you hold of these items together. */
-function haveOf(state: GameState, ids: string[]): number {
-  return ids.reduce((sum, id) => sum + itemCount(state, id), 0);
+/**
+ * How many of an item a payment may take: all the ring holds, less the copy a natal bond lives in
+ * (systems/natal.ts). Two companions treasure a piece of gear, and a friend's trade or a companion's
+ * wish took it in any grade, the bonded copy included (AD-0077). Only gear can be bound.
+ */
+function spareOf(state: GameState, id: string): number {
+  return ITEMS[id]?.equip ? natalSpares(state, id) : itemCount(state, id);
 }
 
-/** Take this many from these items, in order. Takes nothing unless all of it can be taken. */
+/** How many you hold of these items together: all of it, or by `count`, only what may be paid away. */
+function haveOf(state: GameState, ids: string[], count: (state: GameState, id: string) => number = itemCount): number {
+  return ids.reduce((sum, id) => sum + count(state, id), 0);
+}
+
+/**
+ * Take this many from these items, in order. Takes nothing unless all of it can be taken, and never
+ * the copy a natal bond lives in.
+ */
 function takeFrom(state: GameState, ids: string[], qty: number): boolean {
-  if (haveOf(state, ids) < qty) return false;
+  if (haveOf(state, ids, spareOf) < qty) return false;
   let left = qty;
   for (const id of ids) {
-    const take = Math.min(left, itemCount(state, id));
+    const take = Math.min(left, spareOf(state, id));
     if (take > 0) removeItem(state, id, take);
     left -= take;
     if (left <= 0) break;
@@ -60,7 +73,12 @@ function takeFrom(state: GameState, ids: string[], qty: number): boolean {
   return true;
 }
 
-/** How many you hold toward a cost of this item: every grade of it, for a pill. */
+/**
+ * How many you hold toward a cost of this item: every grade of it, for a pill. Everything in the
+ * ring counts, a natal treasure's bonded copy too: the queue reads this as how many you hold ("until
+ * you hold ten"), and it has to agree with what the ring shows. No cost in the game names a piece of
+ * gear (natalKept.test.ts keeps that so), so a bonded copy never comes into what payCost takes.
+ */
 export function haveForCost(state: GameState, itemId: string): number {
   return haveOf(state, costIds(itemId));
 }
@@ -81,8 +99,13 @@ export function anyGradeIds(itemId: string): string[] {
   return gradesOf(itemId).map((_, i) => gradedItemId(itemId, i));
 }
 
+/**
+ * How many you could hand over of an item in any grade. What someone treasures can be a piece of
+ * gear, so this leaves out the copy a natal bond lives in; natalStaysNote (systems/natal.ts) says so
+ * where the count comes up one short of what the ring shows.
+ */
 export function haveAnyGrade(state: GameState, itemId: string): number {
-  return haveOf(state, anyGradeIds(itemId));
+  return haveOf(state, anyGradeIds(itemId), spareOf);
 }
 
 /** Hand over this many of an item in any grade, plainest first. Takes nothing unless all can go. */
@@ -112,11 +135,17 @@ export function sellBlocker(state: GameState): string | null {
 
 export function sellItem(g: GameContext, itemId: string, qty: number): void {
   const def = ITEMS[itemId];
-  const amount = Math.min(qty, itemCount(g.state, itemId));
-  if (!def || amount <= 0) return;
+  const held = Math.min(qty, itemCount(g.state, itemId));
+  if (!def || held <= 0) return;
   if (sellBlocker(g.state)) return;
   // Locked in the ring (systems/settlement.ts, isLocked), by its plain id.
   if ((g.state.locked ?? []).includes(def.baseId ?? itemId)) return;
+  // The copy a natal bond lives in is never sold; a spare of it is (systems/natal.ts).
+  const amount = Math.min(held, natalSpares(g.state, itemId));
+  if (amount <= 0) {
+    g.log(natalKeptLine(itemId), 'warning');
+    return;
+  }
   removeItem(g.state, itemId, amount);
   const stones = def.sellPrice * amount;
   earnStones(g.state, stones, 'Selling');

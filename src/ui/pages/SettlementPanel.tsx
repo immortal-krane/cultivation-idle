@@ -7,6 +7,7 @@ import { TIERS, type DishEntry, type SettlementDef, type StallEntry, type TeaDef
 import { itemCount } from '../../engine/systems/inventory';
 import { activeMeal, mealDuration, mealOutcome } from '../../engine/systems/inventory';
 import { isJunk, isLocked, junkForSale, menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
+import { NATAL_KEPT, natalSpares } from '../../engine/systems/natal';
 import { courtesyHere } from '../../engine/systems/recognition';
 import { AmountSlider, ModifierList } from '../components';
 import { stillNeeded } from '../stillNeeded';
@@ -274,7 +275,11 @@ function SellList() {
         const qty = s.bank[id] ?? 0;
         const gone = qty <= 0;
         const isOpen = open?.id === id;
-        const amount = isOpen ? Math.max(1, Math.min(open.qty, qty)) : 1;
+        // The copy a natal bond lives in is not for sale; a spare of it is (systems/natal.ts). For
+        // anything else, every one held can go.
+        const spare = natalSpares(s, id);
+        const kept = qty > 0 && spare < 1;
+        const amount = isOpen ? Math.max(1, Math.min(open.qty, spare)) : 1;
         const locked = isLocked(s, id);
         const said = sold && sold.id === id ? sold : null;
         return (
@@ -286,6 +291,8 @@ function SellList() {
               {item.icon} <ItemName id={id} />
               {isJunk(s, id) && <span className="faint text-xs"> · junk</span>}
               {locked && <span className="faint text-xs"> · 🔒 locked</span>}
+              {kept && <span className="faint text-xs"> · your natal treasure, and it stays</span>}
+              {!kept && spare < qty && <span className="faint text-xs"> · one is your natal treasure and stays</span>}
             </div>
             <div className="sell-row-line">
               <span className="sell-held faint text-xs">{gone ? 'none left' : `×${fmt(qty)} held`}</span>
@@ -294,8 +301,8 @@ function SellList() {
                 className="small sell-toggle"
                 aria-expanded={isOpen}
                 aria-label={`Sell ${itemName(id)}: choose how many`}
-                disabled={locked || (gone && !isOpen)}
-                title={locked ? 'Locked in your ring. Unlock it there to sell it.' : undefined}
+                disabled={locked || kept || (gone && !isOpen)}
+                title={locked ? 'Locked in your ring. Unlock it there to sell it.' : kept ? NATAL_KEPT : undefined}
                 onClick={() => {
                   setOpen(isOpen ? null : { id, qty: 1 });
                   if (!isOpen) setSold(null);
@@ -308,12 +315,12 @@ function SellList() {
                 valuable stack is never sold whole by a slip. */}
             {isOpen && (
               <div className="sell-amount">
-                <fieldset className="sell-slider" disabled={gone}>
-                  <AmountSlider value={amount} max={Math.max(1, qty)} onChange={(n) => setOpen({ id, qty: n })} label={`How many ${itemName(id)} to sell`} />
+                <fieldset className="sell-slider" disabled={gone || kept}>
+                  <AmountSlider value={amount} max={Math.max(1, spare)} onChange={(n) => setOpen({ id, qty: n })} label={`How many ${itemName(id)} to sell`} />
                 </fieldset>
                 <button
                   className="primary small sell-go"
-                  disabled={gone || locked}
+                  disabled={gone || locked || kept}
                   onClick={() => {
                     // A press that follows the last one at once, on a button that now says another
                     // amount (it goes back to one after each sale), is the same press twice: ignored.
@@ -327,6 +334,8 @@ function SellList() {
                 >
                   {gone ? (
                     'None left'
+                  ) : kept ? (
+                    'Your natal treasure stays'
                   ) : (
                     <>
                       Sell {fmt(amount)} for 💠 {fmt(item.sellPrice * amount)}

@@ -21,7 +21,8 @@ import { WAR_BATTLES_PER_DAY, WAR_CHEST_THRESHOLD } from '../../data/sectWar';
 import { DUEL_COOLDOWN_DAYS, STAKES, steleTier, type StakeKind } from '../../data/stele';
 import { duelOdds, grudgeMult, livingRivals, playerDuelStats, rivalCultivation, rivalStats, surging } from '../../engine/systems/rivals';
 import { OPEN_ROUND_NAMES, openEntrants, openPrize, openTournamentBlocker, type OpenTournamentReport } from '../../engine/systems/openTournament';
-import { affinity, giftCheck, giftOnStage, giftTaste, isPeaceOffering } from '../../engine/systems/companions';
+import { affinity, giftableQty, giftCheck, giftOnStage, giftTaste, isPeaceOffering } from '../../engine/systems/companions';
+import { natalSpares } from '../../engine/systems/natal';
 import { duelPower, powerAgainst } from '../../engine/systems/power';
 import { DuelMatchup, PowerCompare, PowerTag } from '../Power';
 import { duelSide } from '../powerTone';
@@ -739,8 +740,9 @@ function PeaceOffering({ rivalId }: { rivalId: string }) {
   const def = COMPANION_BY_ID[rivalId];
   const check = giftCheck(s, rivalId, Date.now());
   const revealed = affinity(s, rivalId) >= TASTES_REVEALED_AT;
+  // Never the copy a natal bond lives in; a spare of it is listed (systems/natal.ts).
   const options = Object.keys(s.bank)
-    .filter((id) => s.bank[id] > 0 && ITEMS[id])
+    .filter((id) => ITEMS[id] && giftableQty(s, id) > 0)
     .sort(compareItems);
   return (
     <div className="row wrap">
@@ -749,7 +751,7 @@ function PeaceOffering({ rivalId }: { rivalId: string }) {
         {options.map((id) => (
           <option key={id} value={id}>
             {revealed ? `${TASTE_ICON[giftTaste(def, id)]} ` : ''}
-            {itemName(id)} ({s.bank[id]})
+            {itemName(id)} ({natalSpares(s, id)})
           </option>
         ))}
       </SteadySelect>

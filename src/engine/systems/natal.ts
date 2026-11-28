@@ -122,6 +122,68 @@ export function natalSpares(state: GameState, itemId: string): number {
   return Math.max(0, ring + worn - 1);
 }
 
+// ── The bonded copy stays (AD-0077) ──
+//
+// The forge and merging never took the copy a bond lives in, but a market, the auction house, a gift
+// and the junk sale all did: the piece went and the bond was left naming something you no longer
+// held. Whatever takes an item out of your hands for good now asks natalSpares how many may go, so
+// a spare can still be sold or given and the last copy cannot.
+
+/** What a refused press is told, where the item is already named beside it. */
+export const NATAL_KEPT = 'Bound as your natal treasure. Release the bond first, or keep a spare.';
+
+/** The same for the chronicle, with the piece's name. */
+export function natalKeptLine(itemId: string): string {
+  return `${ITEMS[itemId]?.name ?? 'It'} is bound as your natal treasure. Release the bond first, or keep a spare.`;
+}
+
+/**
+ * Whether the only copy of this you hold is the one a bond lives in: none of it may be sold,
+ * consigned, given away or marked as junk.
+ */
+export function lastNatalCopy(state: GameState, itemId: string): boolean {
+  return isNatal(state, itemId) && natalSpares(state, itemId) < 1;
+}
+
+/** Why this many of an item cannot leave your hands for good, or null: the bonded copy always stays. */
+export function partingBlocker(state: GameState, itemId: string, qty: number): string | null {
+  if (!isNatal(state, itemId)) return null;
+  const spare = natalSpares(state, itemId);
+  if (qty <= spare) return null;
+  return spare < 1 ? NATAL_KEPT : `One of these is your natal treasure and stays. Only ${spare} can go.`;
+}
+
+/**
+ * What to add where a count of these comes up short of what the ring shows, because the copy a bond
+ * lives in is not counted (a friend's trade, a companion's wish): the ring's own note explains it,
+ * and those did not. Null when no bonded copy lies in the ring among them.
+ */
+export function natalStaysNote(state: GameState, ids: string[]): string | null {
+  let held = 0;
+  let spare = 0;
+  for (const id of ids) {
+    held += itemCount(state, id);
+    spare += natalSpares(state, id);
+  }
+  if (spare >= held) return null;
+  return held === 1 ? 'The only one you hold is your natal treasure, and it stays.' : 'One you hold is your natal treasure, and it stays.';
+}
+
+/** Whether you hold this piece anywhere: in your ring, or worn. */
+function holds(state: GameState, itemId: string): boolean {
+  return itemCount(state, itemId) > 0 || Object.values(state.equipment).includes(itemId);
+}
+
+/**
+ * Bonds whose piece you no longer hold anywhere. Before the last copy was kept back (above), it
+ * could be sold, consigned or given away, and saves carry bonds left like this. The bond is kept as
+ * it is: come by the same piece again and it is your natal treasure as before, with all it had
+ * grown. The Storage Ring lists these so that one can be released instead (releaseNatal).
+ */
+export function lostBonds(state: GameState): { bond: number; itemId: string; realm: number }[] {
+  return bonds(state).flatMap((b, bond) => (b.itemId && !holds(state, b.itemId) ? [{ bond, itemId: b.itemId, realm: b.realm }] : []));
+}
+
 /**
  * Let a natal treasure go: the bond is empty again and what it had grown is lost. With every bond
  * full, binding a new piece kept swapping between the two newest, and there was no way to free one
@@ -144,8 +206,7 @@ export function releaseNatal(ctx: GameContext, bond: number): boolean {
 export function bindBlocker(state: GameState, itemId: string): string | null {
   if (!ITEMS[itemId]?.equip) return 'Only gear can be bound.';
   if (isNatal(state, itemId)) return 'It is already your natal treasure.';
-  const held = itemCount(state, itemId) > 0 || Object.values(state.equipment).includes(itemId);
-  if (!held) return 'You do not have it.';
+  if (!holds(state, itemId)) return 'You do not have it.';
   return null;
 }
 

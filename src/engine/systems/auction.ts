@@ -25,6 +25,7 @@ import { awareness } from './sense';
 import { playerDuelStats, playerProgress, statsAtProgress } from './rivals';
 import { simulateFight } from './quickFight';
 import { addItem, itemCount, removeItem } from './inventory';
+import { partingBlocker } from './natal';
 import { SETTLEMENT_BY_ID, SETTLEMENTS } from '../../data/settlements';
 import { currentRegionId, roadsBetween } from './map';
 import { here, tradeBlocker } from './settlement';
@@ -379,6 +380,9 @@ export function consignBlocker(state: GameState, itemId: string, qty: number): s
   if ((state.locked ?? []).includes(item.baseId ?? itemId)) return 'It is locked in your ring. Unlock it there first.';
   if (qty <= 0) return 'How many?';
   if (itemCount(state, itemId) < qty) return `You only have ${itemCount(state, itemId)}.`;
+  // The copy a natal bond lives in never goes to the house; a spare of it may (systems/natal.ts).
+  const kept = partingBlocker(state, itemId, qty);
+  if (kept) return kept;
   if (state.auction.consignments.length >= CONSIGN_SLOTS) return 'The house will hold no more for you.';
   return null;
 }
