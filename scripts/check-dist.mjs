@@ -3,6 +3,7 @@
 // every player's cloud save. Better to fail here than to find out from the players.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { cacheControlFor, keepsWithoutAsking } from './asset-answers.mjs';
 
 const DIST = process.argv[2] ?? 'dist';
 const problems = [];
@@ -45,7 +46,22 @@ const headers = read('_headers');
 for (const h of ['Content-Security-Policy', 'X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy', 'Strict-Transport-Security', 'Cross-Origin-Resource-Policy']) {
   if (!headers.includes(h)) problems.push(`_headers is missing ${h}`);
 }
-if (!read('_redirects').includes('/index.html')) problems.push('_redirects is missing the single-page-app fallback');
+// A missing file must be answered as missing (404), never with the home page: a browser handed a
+// web page as a stylesheet runs the game with no styling at all, and that wrong answer was kept for
+// a year (2026-11-26; docs/SPEC.md, "The game with no styling"). Three things hold it in place.
+// Without a top-level 404.html, Cloudflare Pages answers every missing address with the home page.
+if (!read('404.html')) problems.push('404.html did not ship: without it Cloudflare answers a missing stylesheet or script with the home page');
+// A catch-all to the home page does the same, whatever 404.html says.
+if (/^\s*\/\*\s+\/(index\.html)?\s+200\b/m.test(read('_redirects'))) {
+  problems.push('_redirects answers every missing address with the home page ("/*  /index.html  200"). Remove that rule');
+}
+// And no stylesheet or script may be kept without asking, so a wrong answer for one cannot stay.
+for (const sample of ['/assets/main-x.css', '/assets/main-x.js']) {
+  const kept = cacheControlFor(headers, sample);
+  if (keepsWithoutAsking(kept)) {
+    problems.push(`_headers lets .${sample.split('.').pop()} files under /assets/ be kept without asking (Cache-Control: ${kept}). Give the lifetime to pictures, models, sounds and fonts only`);
+  }
+}
 if (!read('index.html')) problems.push('index.html did not build');
 
 // The same policy is written in two files, one per host. They drift silently, so compare them here
@@ -72,4 +88,15 @@ if (problems.length) {
   console.error('');
   process.exit(1);
 }
+// Not a fault, only worth knowing: a kind of file under assets/ that no _headers rule gives a
+// lifetime is asked for every time it is used.
+const unkept = new Set();
+try {
+  for (const f of readdirSync(join(DIST, 'assets'))) {
+    if (!/\.(css|js)$/.test(f) && !keepsWithoutAsking(cacheControlFor(headers, `/assets/${f}`))) unkept.add(f.split('.').pop());
+  }
+} catch {
+  // No assets folder: index.html above has already said the build is not whole.
+}
+if (unkept.size) console.log(`check-dist: note: no _headers rule keeps assets/*.${[...unkept].join(', *.')}, so those are asked for every time.`);
 console.log('check-dist: dist is deployable (accounts wired, headers and routing present).');

@@ -1,8 +1,14 @@
-# Netlify (including Netlify Drop, which ignores netlify.toml): serve the app shell for every route.
-# The community's short link: ascendantdao.com/discord (src/data/links.ts). Before the app shell, as
-# the first rule that matches wins.
+# Cloudflare Pages reads this file from inside the uploaded folder.
+#
+# There is deliberately no catch-all here ("/*  /index.html  200"), and public/404.html must stay.
+# The game is one page at /, and the wiki's pages are real files, so nothing needs a catch-all. With
+# one (or with no 404.html, which Pages treats the same way), every address that is no file was
+# answered with the home page as "200 OK", missing stylesheets and scripts included. A browser
+# refuses a web page as a stylesheet, and two players got the whole game with no styling
+# (2026-11-26; docs/SPEC.md, "The game with no styling"). `npm run notfound` checks it.
+
+# The community's short link: ascendantdao.com/discord (src/data/links.ts).
 /discord  https://discord.gg/MGAFPWNq7Q  302
 # The wiki's Systems page became the pages by sidebar group (src/wiki/byPage.tsx); most of it is Cultivation.
 /wiki/systems/  /wiki/cultivation/  301
 /wiki/systems  /wiki/cultivation/  301
-/*  /index.html  200

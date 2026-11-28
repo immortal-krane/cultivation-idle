@@ -36,7 +36,8 @@ In development the engine is exposed as `window.game` for debugging.
 | `npm run prompts` | write the art prompts in `art/` from the game's data |
 | `npm run fonts` | cut the brush face to the Chinese characters the game uses |
 | `npm run icons` | app icons and the title lockup from the SVG masters |
-| `npm run headers` | check the deployed site's security headers |
+| `npm run headers` | check the deployed site's security headers, then that every file it needs comes back as itself |
+| `npm run notfound` | serve `dist/` on Cloudflare's local server and check a missing file is answered as missing |
 | `npm run build:itch` | the separate itch.io build, guarded and zipped |
 | `npm run shots` | store screenshots and an animated cover, from the real game |
 | `npm run cover` | crop cover art to itch's 630×500 and lay the title over it |

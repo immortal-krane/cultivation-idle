@@ -17,7 +17,8 @@ wrong even if it works.
 | `npm run verify` | lint, typecheck, unit tests, contrast, build, Playwright. Run before claiming anything is healthy |
 | `npm test` | Vitest only |
 | `npx tsc -b --noEmit` | typecheck. Plain `tsc --noEmit` checks nothing (solution file) |
-| `npm run deploy` then `npm run headers` | ship the web build to Cloudflare Pages, then prove the security headers arrived |
+| `npm run deploy` then `npm run headers` | ship the web build to Cloudflare Pages, then prove the security headers arrived and every file comes back as itself |
+| `npm run notfound` | serve `dist/` on Cloudflare's own local server: a missing file must answer 404, kept by nobody |
 | `npm run itch-check` | build, zip and test the itch build. Writes `ascendant-dao-itch.zip` |
 | `npm run balance` / `npm run pacing` / `npm run bodyroad` | progression reports into `docs/` (`bodyroad`: each body realm's time against its qi realm) |
 | `npm run prompts` | write the art still to make: `art/MONSTER-PROMPTS.txt`, `art/TECHNIQUE-PROMPTS.txt`, and everything else in `art/OTHER-ART-PROMPTS.txt` |

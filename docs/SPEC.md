@@ -1783,12 +1783,12 @@ Audio & effects settings are stored per device in localStorage, not in the save:
 
 ### 6. Hosting & release checklist
 
-See [SPEC.md (Deploying)](#deploying-ascendant-dao-web--phone). The live host is Cloudflare Pages, configured by `public/_headers`
-and `public/_redirects`; `vercel.json` is kept as a spare. Each provides:
+See [SPEC.md (Deploying)](#deploying-ascendant-dao-web--phone). The live host is Cloudflare Pages, configured by `public/_headers`,
+`public/_redirects` and `public/404.html`; `vercel.json` is kept as a spare. Each provides:
 
-- SPA fallback;
+- a missing file answered as missing (404), never with the home page (see "The game with no styling" under Deploying);
 - `sw.js` never cached, so updates reach players;
-- immutable caching for hashed assets.
+- pictures, models, sounds and fonts kept for a year; stylesheets and scripts asked for every time.
 
 **Release checklist:**
 
@@ -5715,8 +5715,8 @@ build and one that does not.
 
 2. Open <https://dash.cloudflare.com> → **Workers & Pages** → your project → **Create deployment**.
 3. Drag the `dist` folder onto the page.
-   - The routing and caching rules ship inside `dist` as `_redirects` and `_headers`, copied from
-     `public/` by the build. Cloudflare Pages reads both from the uploaded folder.
+   - The routing and caching rules ship inside `dist` as `_redirects`, `_headers` and `404.html`,
+     copied from `public/` by the build. Cloudflare Pages reads all three from the uploaded folder.
    - Unlike Netlify, deploys are unmetered. Build and upload as often as you like.
 4. **After every deploy, check the headers actually arrived:**
 
@@ -5932,6 +5932,70 @@ grep -o 'assets/index-[A-Za-z0-9_-]*\.js' dist/index.html
 The two must match. On Windows use Git Bash for this — PowerShell's `curl` is an alias for
 `Invoke-WebRequest`, not the real curl, and PowerShell has no `grep`. Copying a Linux one-liner into
 PowerShell fails with "The term 'grep' is not recognized".
+
+`npm run headers` now does this too: after the headers it waits until the live site serves the
+offline worker in `dist/`, then asks for every file that worker lists, on both addresses.
+
+### The game with no styling (2026-11-26)
+
+**What players saw.** Two players reported "the web page is messed up" on every page: the whole
+game on a white page with plain buttons. The page and its scripts ran; the stylesheet did not apply.
+
+**Why.** Cloudflare Pages answers any address that is no file with the home page, as "200 OK",
+unless the site has a top-level `404.html`. The site had none (and `_redirects` asked for the same
+thing with `/*  /index.html  200`). So a stylesheet or script that was not there was answered with
+a web page, and `_headers` told everybody to keep anything under `/assets/` for a year. A browser
+refuses a web page as a stylesheet. The wrong answer could then sit in three places a reload does
+not reach:
+
+1. Cloudflare's own store for a region (the custom domain only);
+2. the player's browser, for a year;
+3. the offline worker's store, which never asks again for a file whose name has not changed.
+
+How the real stylesheet's address got that answer was not proven. The likely way: a game left
+open looks for a new version every hour, and a request for the new file reached a part of
+Cloudflare a few seconds before the new deploy did. So the fix makes that harmless.
+
+**What holds it now.**
+
+- `public/404.html` exists, and `_redirects` has no catch-all. A missing file is answered "404",
+  and Cloudflare sends that answer as `Cache-Control: no-store`: nobody keeps it. The offline worker
+  refuses a 404 outright, so it cannot store one.
+- `public/_headers` keeps only pictures, models, sounds and fonts for a year. Stylesheets and
+  scripts have no rule, so Cloudflare sends its default (`public, max-age=0, must-revalidate`): ask
+  every time. Returning players get those files from the offline worker's store anyway.
+- The game checks at start-up that its stylesheet applied (`src/ui/pwa/styleMend.ts`). If not, it
+  fetches it again under a fresh address, applies it, says one line, and puts the good copy back in
+  the offline worker's store. It touches no save. If even the fresh copy is wrong, one plain line
+  says so. It does nothing on the itch build.
+- `scripts/check-dist.mjs` refuses a build without `404.html`, with the catch-all back, or with a
+  lifetime on stylesheets or scripts.
+
+**Checks.**
+
+```bash
+npm run notfound   # the built dist/ on Cloudflare's own local server: a made-up file is a 404 nobody keeps
+npm run headers    # the live site, after a deploy: headers, then every file, then a made-up file
+npx playwright test e2e/style-mend.spec.ts   # the game mends a wrong stylesheet, and the save is untouched
+```
+
+`npm run notfound` uses `npx wrangler`, as `npm run deploy` does. It needs no login.
+
+**Clearing Cloudflare's store (the owner, in the dashboard).** This needs the Cloudflare account,
+so no script does it. It is safe: it clears only Cloudflare's own copies of the site's files.
+Saves live in the player's browser and in Supabase, and are not touched.
+
+1. Open <https://dash.cloudflare.com> and choose the `ascendantdao.com` site.
+2. **Caching → Configuration**.
+3. **Purge Everything**, and confirm.
+4. Run `npm run headers`. It ends with `LIVE_FILES_RIGHT` when every file comes back as itself.
+
+Do it when `npm run headers` says a file came back as a web page, or a player reports the game
+with no styling. `ascendant-dao.pages.dev` has no such store to clear.
+
+**What to tell a player.** Never "clear your site data" or "clear cookies": a device-only save
+lives there and would be deleted. Ctrl+Shift+R (or pulling down to refresh twice on a phone) is
+safe. Once this release is live, opening the game is enough: it mends itself.
 
 ## Cloud accounts (Supabase)
 

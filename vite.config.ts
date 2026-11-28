@@ -60,7 +60,9 @@ export default defineConfig(({ mode }) => {
       // The walking mode (src/world3d) is its own download for those who walk, and precaching it
       // would fetch it in the background for everybody who installs the game. It is cached the
       // first time it is used instead, so it still works offline after that.
-      globIgnores: ['**/WalkMode-*'],
+      // 404.html is the host's answer for a missing address (public/404.html), never a page the
+      // game opens, so the offline copy leaves it out.
+      globIgnores: ['**/WalkMode-*', '404.html'],
       navigateFallback: '/index.html',
       // The wiki is its own pages (wiki/, written by `npm run wiki`). Handed the game instead, a
       // returning player would never see them.

@@ -26,10 +26,11 @@ if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(PROJECT)) {
   process.exit(1);
 }
 
-for (const required of ['dist/index.html', 'dist/_headers', 'dist/_redirects']) {
+for (const required of ['dist/index.html', 'dist/_headers', 'dist/_redirects', 'dist/404.html']) {
   if (!existsSync(required)) {
     console.error(`deploy: ${required} is missing. Run \`npm run verify\` first — it builds dist/ and`);
-    console.error('checks it. Deploying without _headers is how the live site ends up with no CSP.');
+    console.error('checks it. Deploying without _headers is how the live site ends up with no CSP, and');
+    console.error('without 404.html a missing stylesheet is answered with the home page.');
     process.exit(1);
   }
 }
@@ -57,4 +58,5 @@ console.log(`deploy: uploading dist/ to Cloudflare Pages project "${PROJECT}"`);
 execSync(`npx wrangler pages deploy dist --project-name=${PROJECT}`, { stdio: 'inherit' });
 console.log('');
 console.log('deploy: uploaded. Now run `npm run headers` — a deploy that drops _headers looks');
-console.log('completely normal in a browser, and that check is the only thing that notices.');
+console.log('completely normal in a browser, and that check is the only thing that notices. It also asks');
+console.log('the live site for every file the game needs, and says if Cloudflare holds a wrong copy.');

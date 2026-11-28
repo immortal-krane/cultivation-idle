@@ -36,7 +36,8 @@
     "postbuild": "node scripts/check-dist.mjs",
     "build:itch": "vitest run scripts/itch-art.test.ts --mode itchart && tsc -b && vite build --mode itch --outDir dist-itch --emptyOutDir",
     "postbuild:itch": "node scripts/check-itch.mjs && node scripts/pack-itch.mjs",
-    "headers": "node scripts/check-live-headers.mjs",
+    "headers": "node scripts/check-live.mjs",
+    "notfound": "node scripts/check-not-found.mjs",
     "auth-check": "node scripts/check-auth-settings.mjs",
     "updates": "node scripts/updates.mjs",
     "doctor": "npx react-doctor@latest"

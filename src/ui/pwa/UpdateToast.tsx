@@ -1,9 +1,15 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { session } from '../../platform/session';
+import { styleMend } from './styleMend';
 import { updateStore } from './updates';
+
+/** Long enough to read two short sentences; "Ready to play offline." is three words and gets five seconds. */
+const MENDED_MS = 9000;
 
 export function UpdateToast() {
   useSyncExternalStore(updateStore.subscribe, updateStore.getVersion);
+  // The game found its stylesheet had not applied and fetched it again (ui/pwa/styleMend.ts).
+  const mended = useSyncExternalStore(styleMend.subscribe, styleMend.getState) === 'mended';
 
   useEffect(() => {
     if (!updateStore.offlineReady) return;
@@ -11,7 +17,13 @@ export function UpdateToast() {
     return () => clearTimeout(id);
   });
 
-  if (!updateStore.needRefresh && !updateStore.offlineReady) return null;
+  useEffect(() => {
+    if (!mended) return;
+    const id = setTimeout(() => styleMend.dismiss(), MENDED_MS);
+    return () => clearTimeout(id);
+  }, [mended]);
+
+  if (!updateStore.needRefresh && !updateStore.offlineReady && !mended) return null;
 
   return (
     <div className="update-toast panel" role="status">
@@ -31,6 +43,8 @@ export function UpdateToast() {
             Later
           </button>
         </>
+      ) : mended ? (
+        <span>The game’s styling did not load, so it was fetched again. Your save is untouched.</span>
       ) : (
         <span>Ready to play offline.</span>
       )}

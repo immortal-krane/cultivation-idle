@@ -9,6 +9,7 @@ import './themes.css';
 // Imported for its side effect: captures the browser's install prompt as early as possible.
 import './ui/pwa/InstallButton';
 import { registerUpdates } from './ui/pwa/updates';
+import { mendStylesAtStart } from './ui/pwa/styleMend';
 import { applyUiArt } from './ui/art/gameArt';
 import { refuseContextMenu } from './ui/noContextMenu';
 import { CrashScreen } from './ui/CrashScreen';
@@ -16,6 +17,8 @@ import { applyEmojiFallback } from './ui/emojiFallback';
 import { reloadForNewVersion } from './ui/staleChunk';
 
 registerUpdates();
+// A stylesheet that did not apply (a wrong copy kept somewhere a reload cannot reach) is fetched again.
+mendStylesAtStart();
 // A tab on the version before a release that asks for a piece the release replaced: reload into the new one.
 window.addEventListener('vite:preloadError', (e) => {
   if (reloadForNewVersion()) e.preventDefault();
