@@ -66,7 +66,7 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
     rows: [
       ['The sum', 'The square root of your damage times your toughness, then adjusted for accuracy and evasion. The Character page\'s Strength tab shows each part for you.'],
       ['Damage', 'Attack, raised by your crit chance times the extra a crit does, divided by your attack interval, so attacking faster counts as much as hitting harder.'],
-      ['Toughness', 'Max vitality divided by the share of a body blow that gets through your defence. At the 75% limit your vitality counts four times over.'],
+      ['Toughness', 'Max vitality divided by the share of a body blow that gets through your defence. In the usual armour of your realm (about twice its own defence, twelve times from Dao Ancestor) your vitality counts four times over. More armour than that counts it more, and less counts it fewer.'],
       ['Speed of hand and foot', 'Your accuracy and evasion against what is usual for your realm, averaged. Your power is multiplied by its square root: ×1 at the usual, and never less than ×0.5.'],
       ['What that means', 'Double your attack or your vitality and your power rises by about two fifths; double both and it doubles. It counts basic attacks against a foe of your own realm, so elements, arts and the realm between you can still tip a real fight.'],
     ],

@@ -207,7 +207,9 @@ test('measure: the top bar', async ({ browser }) => {
       await page.waitForTimeout(500);
       out[`${label}-${width}`] = await page.evaluate(() => {
         const bar = document.querySelector('.topbar') as HTMLElement;
-        const kids = [...bar.children].map((c) => { const r = (c as HTMLElement).getBoundingClientRect(); return `${(c as HTMLElement).className || c.tagName}: ${Math.round(r.width)}w @y${Math.round(r.top)}`; });
+        // The story, the search and the activity sit in a box that is no box on a desktop (.topbar-doing): list what is in it.
+        const parts = [...bar.children].flatMap((c) => (getComputedStyle(c).display === 'contents' ? [...c.children] : [c]));
+        const kids = parts.map((c) => { const r = (c as HTMLElement).getBoundingClientRect(); return `${(c as HTMLElement).className || c.tagName}: ${Math.round(r.width)}w @y${Math.round(r.top)}`; });
         return { height: Math.round(bar.getBoundingClientRect().height), barWidth: Math.round(bar.clientWidth), kids };
       });
       if (width === 1440) await shoot(page, `${label}-desktop-topbar`);

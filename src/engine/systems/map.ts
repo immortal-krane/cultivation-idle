@@ -6,7 +6,8 @@ import { ambushChance, daysText, neighboursOf, REGION_MAP_BY_ID, roadDays, roadS
 import { realmTitle } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
 import { currentRegion, currentRegionId, isTravelling, regionName } from './place';
-import { chance } from '../rng';
+import { chance, randInt } from '../rng';
+import { inSeclusion } from './seclusion';
 import type { GameContext, GameState } from '../state';
 import { addItem } from './inventory';
 import { awareness } from './sense';
@@ -69,8 +70,21 @@ export function travelBlocker(state: GameState, toId: string): string | null {
   }
   const cost = roadSupplies(roadDaysTo(state, toId));
   if (state.spiritStones < cost) return `Supplies for the road cost ${amount(cost)} spirit stones.`;
-  if (state.action) return 'Finish what you are doing first.';
+  // Behind a sealed door you meditate too, so the door is asked first: it used to be this check's
+  // refusal of every action that kept a secluded cultivator off the road.
+  if (inSeclusion(state)) return 'The door is sealed. Break seclusion first if this cannot wait.';
+  if (!restingAction(state.action)) return 'Finish what you are doing first.';
   return null;
+}
+
+/**
+ * Whether nothing you set going is lost by walking away: meditation, which is where the game leaves
+ * you and what the road itself is walked in, or the default activity filling in (startIdle,
+ * activityQueue.ts). The same check before seclusion and the immortal's road lets meditation through.
+ * A fight, a craft or anything else you or the queue started is finished or stopped first.
+ */
+function restingAction(a: GameState['action']): boolean {
+  return !a || a.type === 'meditate' || ('idle' in a && !!a.idle);
 }
 
 /** Set out. Travel takes real in-game days, and you cannot act while walking. */
@@ -78,6 +92,7 @@ export function travelTo(ctx: GameContext, toId: string): boolean {
   const s = ctx.state;
   if (travelBlocker(s, toId)) return false;
   const days = roadDaysTo(s, toId);
+  const was = s.action;
 
   spendStones(s, roadSupplies(days), 'Travel');
   s.map.travellingTo = toId;
@@ -87,7 +102,12 @@ export function travelTo(ctx: GameContext, toId: string): boolean {
   // A cultivator circulates qi as they walk. The road used to stop everything, cultivation too, and
   // a few days on it is a quarter of an hour of play with nothing happening; a player said so.
   // Everything else still waits for the town at the end of it.
-  s.action = { type: 'meditate' };
+  // Meditation already under way goes on as it was, marks and all: a queue's hours of meditation keep
+  // counting, and a queue waiting its turn still waits (it tries again on arrival, resumeAfterRoad).
+  // The default activity, which the road allows only as meditation, is taken up again on arrival too.
+  if (was?.type !== 'meditate') {
+    s.action = was && 'idle' in was && was.idle ? { type: 'meditate', idle: true, ...(was.queued ? { queued: true } : {}) } : { type: 'meditate' };
+  }
   ctx.log(`🗺️ You set out for ${regionName(toId)}. ${daysText(days)} on the road, circulating qi as you walk.`, 'info');
   ctx.invalidate();
   return true;
@@ -269,8 +289,11 @@ export function regionGatherBonus(ctx: GameContext): void {
   const region = currentRegion(s);
   // A native yield is occasional, not every swing, so it reads as a place rather than a faucet.
   if (!chance(s.rng, 0.12)) return;
-  const pick = region.natives[Math.floor(s.rng.seed % region.natives.length)] ?? region.natives[0];
-  if (!pick) return;
+  // An even pick from the game's own generator. The seed is a signed number, and reading it directly
+  // went below zero half the time and fell back to the first native: three finds in four of it where
+  // two things grow, two in three where three do.
+  if (!region.natives.length) return;
+  const pick = region.natives[randInt(s.rng, 0, region.natives.length - 1)];
   addItem(s, pick.itemId, pick.qty);
 }
 
