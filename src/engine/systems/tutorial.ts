@@ -10,7 +10,8 @@ import type { GameState } from '../state';
  *   rebirth sets your realm back to zero, and a returning cultivator must not have to re-earn the
  *   map they already walked.
  * - `seen` — the page has been VISITED and its one-paragraph introduction dismissed. Separate
- *   because a player can be shown that Alchemy exists days before they first open it.
+ *   because a player can be shown that Alchemy exists days before they first open it. Kept through
+ *   rebirth like `announced`: a page introduces itself once per cultivator, not once per life.
  * - `off` — the player asked the game to stop explaining itself. Everything stays unlocked;
  *   only the teaching stops.
  */
@@ -81,10 +82,37 @@ export function seedTutorial(s: GameState): void {
   s.tutorial.opened = true;
 }
 
-/** Called after character creation, so the opening sequence runs for a genuinely new cultivator. */
+/**
+ * The creation screen's opening painting, kept in `seen` beside the pages. It is read before a
+ * first life exists and says whether that life's story skips its prologue (Game.createCharacter).
+ */
+export const PROLOGUE_INTRO = 'prologue';
+
+/**
+ * Called after character creation, for every life.
+ *
+ * A genuinely new cultivator starts with nothing read and the opening sequence to walk.
+ *
+ * One who came through the wheel keeps what they have read (audit AD-0138). `rebirthState` carries
+ * the tutorial across on purpose, and the Legacy page promises "every page you have opened"; this
+ * used to empty the list all the same, so a veteran paid one "Got it" per page per life. A page
+ * first stood on in the later life is not in the list, so it still introduces itself once.
+ *
+ * Nor are they walked through the opening again: it points at the meditation button, the goal line
+ * and the sidebar, which someone who has lived a whole life here has found. Nothing else waits on
+ * it. `opened` also holds back the story's later chapters, the reveal cards and the fortune sticks
+ * while the tour runs, and with no tour there is nothing for them to cut into.
+ */
 export function beginTutorial(s: GameState): void {
   s.tutorial.seeded = true;
-  s.tutorial.opened = false;
   markAnnounced(s, ALWAYS);
+  if (s.legacy.lives > 0) {
+    s.tutorial.opened = true;
+    // The painting's mark is never carried on: a reborn cultivator is not shown the creation
+    // painting, so each life's story tells its own prologue, as it always has.
+    s.tutorial.seen = s.tutorial.seen.filter((key) => key !== PROLOGUE_INTRO);
+    return;
+  }
+  s.tutorial.opened = false;
   s.tutorial.seen = [];
 }

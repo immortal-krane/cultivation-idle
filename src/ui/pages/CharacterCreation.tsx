@@ -31,7 +31,7 @@ import { StoryScene } from '../StoryWindow';
 import { STORY_BEAT_BY_ID } from '../../data/story';
 import { sceneArt, storyArt } from '../art/gameArt';
 import { useSettings } from '../../platform/settings';
-import { introSeen } from '../../engine/systems/tutorial';
+import { introSeen, PROLOGUE_INTRO } from '../../engine/systems/tutorial';
 import './creation.css';
 
 /** Birth perks from past lives are read at the moment of each test, so newly engraved perks apply to the next roll. */
@@ -517,8 +517,8 @@ function CreationGuide({ reborn }: { reborn: boolean }) {
   const { detailChosen } = useSettings();
   const [asked, setAsked] = useState(detailChosen);
   if (reborn) return null;
-  if (!introSeen(game.state, 'prologue')) {
-    return <StoryScene beat={STORY_BEAT_BY_ID.p0} state={game.state} art={storyArt('p0') ?? sceneArt('cultivation')} onDone={() => game.dismissIntro('prologue')} />;
+  if (!introSeen(game.state, PROLOGUE_INTRO)) {
+    return <StoryScene beat={STORY_BEAT_BY_ID.p0} state={game.state} art={storyArt('p0') ?? sceneArt('cultivation')} onDone={() => game.dismissIntro(PROLOGUE_INTRO)} />;
   }
   if (!asked) return <DetailChoice onChosen={() => setAsked(true)} />;
   return null;

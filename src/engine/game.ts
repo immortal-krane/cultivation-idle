@@ -109,7 +109,7 @@ import { lifespanNotice } from './systems/goals';
 import { claimTrial } from './systems/trials';
 import { earnHallReward, payHallGift, setHallLevel } from './systems/sectHall';
 import { buyPerk, checkLifespan, chooseEcho, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife, turnHourglass } from './systems/legacy';
-import { beginTutorial, markAnnounced, markIntroSeen, seedTutorial } from './systems/tutorial';
+import { beginTutorial, markAnnounced, markIntroSeen, PROLOGUE_INTRO, seedTutorial } from './systems/tutorial';
 import {
   dissolveBond as dissolveCompanionBond,
   giveGift,
@@ -844,11 +844,12 @@ export class Game implements GameContext {
   createCharacter(opts: CharacterOptions): void {
     const now = Date.now();
     // The prologue may already have been read, on the creation screen before this cultivator existed.
-    const prologueRead = this.state.tutorial.seen.includes('prologue');
+    const prologueRead = this.state.tutorial.seen.includes(PROLOGUE_INTRO);
     createCharacter(this.state, opts);
     // Each life draws its own origin, and begins its story from the prologue.
     // A life born after the story's end is born into the world it made, and is not told it again.
     this.state.story = { origin: rollOrigin(this.state), seen: prologueRead ? ['p0'] : [], queue: [], choices: {}, world: this.state.legacy.seal ?? null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {} };
+    // A first life starts its introductions over; a later one keeps those already read (audit AD-0138).
     beginTutorial(this.state);
     this.state.lastUpdate = now;
     this.log(`${this.state.player.name} sets foot on the path of cultivation.`, 'realm');
