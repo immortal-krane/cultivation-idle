@@ -15,7 +15,8 @@ import type { Modifier } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { affinity, changeAffinity, isKnown } from './companions';
 import { daoForElement } from './dao';
-import { addItem, alreadyKnows, haveAnyGrade, itemCount, payAnyGrade } from './inventory';
+import { addItem, alreadyKnows, anyGradeIds, haveAnyGrade, itemCount, payAnyGrade } from './inventory';
+import { natalStaysNote } from './natal';
 
 // Friendships beyond the Dao vow. See data/friendship.ts.
 
@@ -142,7 +143,11 @@ export function tradeBlocker(state: GameState, id: string): string | null {
     const wait = Math.ceil(last + TRADE_EVERY_DAYS - dayNow(state));
     if (wait > 0) return `${def.name} will trade again in ${wait} ${wait === 1 ? 'day' : 'days'}.`;
   }
-  if (haveAnyGrade(state, offer.wants) <= 0) return `${def.name} would trade for ${ITEMS[offer.wants].name}, and you have none.`;
+  if (haveAnyGrade(state, offer.wants) <= 0) {
+    // "You have none" would be wrong beside a ring that shows one: a natal treasure's bonded copy is not traded.
+    const stays = natalStaysNote(state, anyGradeIds(offer.wants));
+    return stays ? `${def.name} would trade for ${ITEMS[offer.wants].name}. ${stays}` : `${def.name} would trade for ${ITEMS[offer.wants].name}, and you have none.`;
+  }
   return null;
 }
 

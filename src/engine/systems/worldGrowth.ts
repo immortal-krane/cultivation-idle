@@ -15,6 +15,7 @@ import { spendStones, type GameContext, type GameState, type WorldDev } from '..
 import { gainInsightSpilling } from './dao';
 import { abilityValue } from './daoAbilities';
 import { addItem, itemCount, removeItem } from './inventory';
+import { natalSpares } from './natal';
 import { bestDaoLevel, mainWorldLit, smallWorldLit } from './worlds';
 import { amount } from '../numText';
 
@@ -575,13 +576,16 @@ export function redirectVent(g: GameContext, key: string, vent: number): boolean
 /** The realm of sword each monument asks for: the later ones a better blade. */
 export const MONUMENT_SWORD_REALM = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
-/** The swords in your bag fit to restore the next monument. */
+/**
+ * The swords in your bag fit to restore the next monument. Never the copy a natal bond lives in: a
+ * spare of your natal sword can be set into the stone, its last copy cannot (systems/natal.ts, AD-0077).
+ */
 export function monumentSwords(s: GameState, key: string): string[] {
   const dev = worldDev(s, key);
   const next = dev?.restored ?? 0;
   if (next >= MONUMENTS) return [];
   return Object.keys(s.bank)
-    .filter((id) => itemCount(s, id) > 0)
+    .filter((id) => natalSpares(s, id) > 0)
     .filter((id) => {
       const e = ITEMS[id]?.equip;
       return e?.weaponType === 'jian' && e.realmReq >= MONUMENT_SWORD_REALM[next];

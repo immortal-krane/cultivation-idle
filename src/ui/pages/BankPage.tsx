@@ -14,11 +14,11 @@ import { alreadyKnows, isBreakthroughOnly, pillPreview, usesStack } from '../../
 import { setBonus, setCounts, setOf } from '../../engine/systems/equipSets';
 import type { EquipSetDef } from '../../data/equipSets';
 import { describeModifier } from '../format';
-import { isJunk, isLocked, junkForSale, keptFor, pedlarPays } from '../../engine/systems/settlement';
+import { isJunk, isLocked, junkForSale, junkMarkBlocker, keptFor, pedlarPays } from '../../engine/systems/settlement';
 import { inSeclusion } from '../../engine/systems/seclusion';
 import { canRefine, refineChance } from '../../engine/systems/refinement';
 import { slotGlyphs } from '../../engine/systems/enchanting';
-import { bindBlocker, bondIndex, bonds, bondsSummary, bondToFill, fullyTempered, gearModifiers, isNatal, temperBlocker, temperCost } from '../../engine/systems/natal';
+import { bindBlocker, bondIndex, bonds, bondsSummary, bondToFill, fullyTempered, gearModifiers, isNatal, lastNatalCopy, lostBonds, natalSpares, temperBlocker, temperCost } from '../../engine/systems/natal';
 import { ConfirmButton, ModifierList, PageHeader, ToxicityTag } from '../components';
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -361,10 +361,14 @@ export function BankPage() {
     if (!seen.has(id)) markSeen([id]);
   };
 
-  // Marking junk (roadmap stage 52): each press marks or unmarks every grade given.
+  // Marking junk (roadmap stage 52): each press marks or unmarks every grade given. The last copy of
+  // a natal treasure is never marked (junkMarkBlocker), so it is left out of the count: with it in,
+  // a slot that holds it could be marked and never unmarked.
+  const markable = (all: string[]) => all.filter((g) => !junkMarkBlocker(s, g));
   const toggleJunkOf = (all: string[]) => {
-    const marked = all.every((g) => s.junk.includes(g));
-    for (const g of all) if (s.junk.includes(g) === marked) game.toggleJunk(g);
+    const can = markable(all);
+    const marked = can.every((g) => s.junk.includes(g));
+    for (const g of can) if (s.junk.includes(g) === marked) game.toggleJunk(g);
   };
 
   // The kinds: All and the five most used always; the rest behind More kinds, and the one chosen
@@ -424,6 +428,7 @@ export function BankPage() {
       <div className="ring">
         <div className="ring-collection">
           <div className="ring-chores">
+            <LostBonds />
             <JunkMarking on={marking} setOn={setMarking} />
             <JunkPedlar />
           </div>
@@ -440,14 +445,16 @@ export function BankPage() {
                 const grades = gradesForSearch(all, search);
                 const known = alreadyKnows(s, id);
                 const locked = isLocked(s, id);
-                const junk = !known && !locked && grades.every((g) => s.junk.includes(g));
+                const canMark = markable(grades);
+                const junk = !known && !locked && canMark.length > 0 && canMark.every((g) => s.junk.includes(g));
+                const natal = grades.some((g) => isNatal(s, g));
                 const several = grades.length > 1 ? `, in ${grades.length} grades` : '';
                 // The best grade held stands for the slot; its border and numeral say so.
                 const mark = itemMark(grades[grades.length - 1] ?? id);
                 const markWords = `${mark.kindLabel ? `, ${mark.kindLabel.toLowerCase()}` : ''}${mark.gradeName ? `, ${grades.length > 1 ? 'best ' : ''}${mark.gradeName}` : ''}`;
                 const count = grades.reduce((n, g) => n + (s.bank[g] ?? 0), 0);
                 // What the player marked comes before what the item is: "a favourite" right after the name.
-                const label = `${grades.length < all.length && grades.length === 1 ? itemName(grades[0]) : itemName(id)}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${junk ? ', marked as junk' : ''}${markWords}${several}`;
+                const label = `${grades.length < all.length && grades.length === 1 ? itemName(grades[0]) : itemName(id)}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${natal ? ', your natal treasure' : ''}${junk ? ', marked as junk' : ''}${markWords}${several}`;
                 return (
                   <button
                     key={id}
@@ -529,7 +536,7 @@ export function BankPage() {
                   const chosen = current === id && selId === g;
                   const mark = itemMark(g);
                   const gradeWord = isGraded(id) ? gradeName(g).replace(/-Grade$/, ' Grade') : '';
-                  const label = `${itemName(g)}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${junk ? ', marked as junk' : ''}, ${fmt(s.bank[g], 0)} held${seen.has(id) ? '' : ', new'}`;
+                  const label = `${itemName(g)}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${isNatal(s, g) ? ', your natal treasure' : ''}${junk ? ', marked as junk' : ''}, ${fmt(s.bank[g], 0)} held${seen.has(id) ? '' : ', new'}`;
                   return (
                     <li key={g}>
                       <button
@@ -807,6 +814,10 @@ function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; 
               {sel.equip.attackSpeedSec && <span className="faint">Attack speed {sel.equip.attackSpeedSec}s</span>}
               <span className={s.player.realm < sel.equip.realmReq ? 'danger-text' : 'faint'}>Requires {realmTitle(sel.equip.realmReq)}</span>
               {setOf(sel.id) && <SetCard set={setOf(sel.id)!} worn={setCounts(s.equipment).get(setOf(sel.id)!) ?? 0} />}
+              {/* A bound piece lying in the ring: its bond is tempered and released from here too. It
+                  could only be reached by wearing the piece, and a market that keeps your natal
+                  treasure back says to release the bond first (AD-0077). */}
+              {isNatal(s, sel.id) && <NatalControl itemId={sel.id} />}
             </>
           )}
           <div className="muted">{sel.description}</div>
@@ -857,13 +868,21 @@ function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; 
             <button className="small ring-switch" aria-pressed={isLocked(s, sel.id)} onClick={() => game.toggleLock(sel.id)} title="A locked item cannot be sold, marked as junk or consigned">
               <span aria-hidden="true">🔒</span> {isLocked(s, sel.id) ? 'Locked' : 'Lock'}
             </button>
-            {alreadyKnows(s, sel.id) || isLocked(s, sel.id) ? null : (
+            {/* The last copy of a natal treasure is never marked; a mark it already carries comes off. */}
+            {alreadyKnows(s, sel.id) || isLocked(s, sel.id) || junkMarkBlocker(s, sel.id) ? null : (
               <button className="small ring-switch" aria-pressed={s.junk.includes(sel.id)} onClick={() => game.toggleJunk(sel.id)}>
                 <span aria-hidden="true">🗑</span> {s.junk.includes(sel.id) ? 'Marked as junk' : 'Mark as junk'}
               </button>
             )}
             <span className="faint text-xs ring-keep-note">
-              Sell at a market, under The World.{isJunk(s, sel.id) ? ' A market sells all your junk with one button, and a pedlar takes it from here for half.' : ''}
+              {lastNatalCopy(s, sel.id) ? (
+                'Bound as your natal treasure, and the only one you hold: it cannot be sold, given away or handed in. Release the bond first, or keep a spare.'
+              ) : (
+                <>
+                  Sell at a market, under The World.{isJunk(s, sel.id) ? ' A market sells all your junk with one button, and a pedlar takes it from here for half.' : ''}
+                  {natalSpares(s, sel.id) < (s.bank[sel.id] ?? 0) ? ' One of these is your natal treasure and stays, whatever is sold.' : ''}
+                </>
+              )}
             </span>
           </div>
           <ItemOrigins id={sel.id} />
@@ -976,6 +995,37 @@ function ItemActions({ sel }: { sel: (typeof ITEMS)[string] }) {
           </button>
         ))}
     </div>
+  );
+}
+
+/**
+ * Natal bonds whose piece you no longer hold, in the ring or worn (systems/natal.ts, lostBonds). The
+ * last copy of a natal treasure could once be sold, consigned or given away (AD-0077), and saves
+ * carry bonds left like that. Nothing is taken from the player: the bond stays, and takes the same
+ * piece back if one is found. This says so, and lets the bond be released to bind something else.
+ */
+function LostBonds() {
+  const game = useGame();
+  const lost = lostBonds(game.state);
+  return (
+    <>
+      {lost.map(({ bond, itemId, realm }) => {
+        const name = ITEMS[itemId] ? itemName(itemId) : 'A treasure that is no longer made';
+        return (
+          <section key={bond} className="ring-junk spread wrap" aria-label={`A natal treasure you no longer hold: ${name}`}>
+            <span className="col" style={{ gap: 2 }}>
+              <span>
+                <span aria-hidden="true">🗡️</span> {name}, your natal treasure tempered to {realmTitle(realm)}, is no longer with you.
+              </span>
+              <span className="faint text-xs">The bond still holds. Come by the same one again and it is your natal treasure as before, with all it has grown. Or release the bond, and bind another.</span>
+            </span>
+            <ConfirmButton className="small" question={`Loosen ${name} from your soul? It stops being a natal treasure, and what it has grown is lost, even if you find it again.`} confirm="Let it go" onConfirm={() => game.releaseNatal(bond)}>
+              Release the bond
+            </ConfirmButton>
+          </section>
+        );
+      })}
+    </>
   );
 }
 
