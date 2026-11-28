@@ -70,7 +70,7 @@ export const DAO_ABILITIES: DaoAbilityDef[] = [
   combat('darkness', 'Before It Was Shown', [50, 65, 80], (v) => `Your first strike against each foe does ${v}% more damage.`),
   // Conceptual
   combat('life', 'The Door Held Open', [10, 15, 20], (v) => `Once per ${LIFE_COOLDOWN_SEC / 60} minutes of fighting, a fatal blow leaves you at ${v}% health instead.`),
-  combat('death', 'The Other Door', [1, 1.5, 2], (v) => `Each kill adds ${v}% damage, up to ${DEATH_STACKS} kills, until you stop fighting.`),
+  combat('death', 'The Other Door', [1, 1.5, 2], (v) => `Each kill adds ${v}% to your plain strikes, up to ${DEATH_STACKS} kills, until you stop fighting.`),
   combat('karma', 'The Thread Pulled', [8, 12, 16], (v) => `A foe that strikes you takes ${v}% of the blow back.`),
   combat('balance', 'Neither Side', [20, 35, 50], (v) => `Your weakest defence (physical, qi or soul) closes ${v}% of the gap to the average of the three.`),
   combat('chaos', 'Before the Places', [100, 125, 150], (v) => `Every ${CHAOS_SEC} seconds of fighting, one of six effects at ${v}% strength: attack, crit chance, attack speed, health, health regeneration or qi regeneration.`),

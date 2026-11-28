@@ -6,7 +6,7 @@ import { highRealmMonsters, highRealmRegions } from './highRealms';
 import { belowMonsters, belowRegions } from './worldBelow';
 import { ladderTechniques } from './techniqueLadder';
 import { addCatalogueDrops, catalogueTechniques } from './catalogueArts';
-import type { LootEntry, MonsterDef, PathDef, PathId, RegionDef, TechniqueDef } from './types';
+import type { DamageType, LootEntry, MonsterDef, PathDef, PathId, RegionDef, TechniqueDef } from './types';
 import { AMMO } from './ammo';
 import { floorChapters } from './chapterFloor';
 import { vaultGuardians } from './roads';
@@ -1079,6 +1079,31 @@ for (const k of LAND_KIN) MONSTERS[k.id] = kinOf(k);
 
 /** Your armour is weighed against this many times your realm's own defence (systems/combat.ts, damageReduction). */
 export const PLAYER_ARMOUR_SCALE = 4;
+
+/**
+ * The armour a cultivator usually wears against each kind of blow, in their realm's own defence. The
+ * instant fights and Combat Power are set against it (systems/combat.ts, usualArmourShare): in this
+ * much armour they are what they always were.
+ *
+ * Up to Immortal Venerate it is what the realm's own gear gives and no more (the balance bot's
+ * prepared cultivator: 1.6 to 2.5 times against the body's blows, 1.1 to 1.9 against qi, 0.5 to 0.9
+ * against the soul), so nobody in the gear of their realm is worse off than they were. The middle
+ * cultivator on the Heavenly Ranking wears more (215 builds, 2026-11-26: 2.1 to 3.5, 1.3 to 4.3 and
+ * 0.5 to 1.9) and takes about a seventh less than before. Set at the ranking's middle, the bot's odds
+ * against a curse's caster fell from about 35% to between 9% and 25%.
+ *
+ * From Dao Ancestor it is the ranking's own middle (mostly 10 to 24, 7 to 20 and 2 to 10): twelve
+ * times is the most armour turns anyway, so the rivals set against those cultivators stay the
+ * contest they were, and a cultivator there in less takes more.
+ */
+export const USUAL_ARMOUR: Record<DamageType, number> = { physical: 2, qi: 1.5, soul: 0.7 };
+export const USUAL_ARMOUR_ANCESTOR: Record<DamageType, number> = { physical: 12, qi: 12, soul: 5 };
+/** Dao Ancestor: the realm USUAL_ARMOUR_ANCESTOR starts at. */
+export const USUAL_ARMOUR_ANCESTOR_FROM = 17;
+
+export function usualArmour(realm: number, kind: DamageType = 'physical'): number {
+  return (realm >= USUAL_ARMOUR_ANCESTOR_FROM ? USUAL_ARMOUR_ANCESTOR : USUAL_ARMOUR)[kind];
+}
 /** From this realm on a beast's bite is set against its realm (MONSTER_THREAT_FROM, monsterThreat). */
 export const MONSTER_THREAT_FROM = 4;
 

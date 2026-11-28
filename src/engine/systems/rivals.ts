@@ -14,7 +14,7 @@ import { chance, nextFloat, randRange, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { critMultOf, playerStats, stageMult } from '../stats';
 import { masteredElements, rootCount } from './character';
-import { damageReduction, elementMultiplier, hitChance, masteryMultiplier, realmSuppression } from './combat';
+import { elementMultiplier, hitChance, instantThrough, masteryMultiplier, realmSuppression } from './combat';
 import { effectiveLuck, luckyRoll } from './luck';
 
 // Rival cultivators. See docs/SPEC.md (M4) §3.
@@ -194,7 +194,13 @@ export interface DuelStats {
   mastery?: number;
   /** A Dao Emperor's suppression (systems/beyond.ts): the share taken off the other side's blows. */
   presses?: number;
-  /** Their armour weighed as a cultivator's is against beasts (systems/combat.ts, damageReduction). */
+  /**
+   * Armour that somebody chose and wears: yours, and another player's on the Heavenly Ranking. It is
+   * weighed as a hunt weighs yours (systems/combat.ts, damageReduction, instantThrough), so more of it
+   * turns more. A beast's is left unset, and so is a rival's, an elder's and every other cultivator the
+   * game plays: nobody set their armour (a rival's is its realm's own times its gear and its years of
+   * training, 1.15 to 57 times), and they turn what they always have.
+   */
   ward?: boolean;
 }
 
@@ -310,6 +316,9 @@ export function playerDuelStats(g: GameContext): DuelStats {
     element: MANUALS[s.player.manual]?.element ?? null,
     damageType: PATHS[s.player.activePath].damageType,
     presses: daoPress(s),
+    // Your armour counts in an instant fight as it does in a hunt (strike). It turned three quarters
+    // of every blow from Void Refinement whatever you wore, in every duel, secret realm and assault.
+    ward: true,
     mastered: masteredElements(s.player.root),
     mastery: giftShare(rootCount(s.player.root)),
     // Your slotted arts, in the share a quick fight counts (DUEL_ARTS_SHARE).
@@ -339,7 +348,12 @@ export interface DuelBlow {
   themPct: number;
 }
 
-/** `out.crit` says whether the blow was a critical one, for a duel that is being recorded. */
+/**
+ * One blow of an instant fight. `out.crit` says whether the blow was a critical one, for a duel that
+ * is being recorded. A cultivator's own armour (`ward`) is weighed as a hunt weighs it, then set so
+ * that the realm's usual armour takes what it always took here (instantThrough): the fight is the
+ * same for a cultivator in usual armour, and better or worse armour now changes it.
+ */
 export function strike(rng: RngState, a: DuelStats, d: DuelStats, form: number, out?: { crit: boolean }): number {
   if (out) out.crit = false;
   if (!chance(rng, hitChance(a.accuracy, d.evasion))) return 0;
@@ -353,7 +367,7 @@ export function strike(rng: RngState, a: DuelStats, d: DuelStats, form: number, 
     elementMultiplier(a.element, d.element) *
     masteryMultiplier(a, d, a.element) *
     realmSuppression(a.realm, d.realm) *
-    (1 - damageReduction(d.defense[a.damageType], d.realm))
+    instantThrough(d.defense[a.damageType], d.realm, d.ward, a.damageType)
   );
 }
 

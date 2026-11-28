@@ -511,7 +511,7 @@
   /* Folded while scrolling down (useCompactTopbar.ts): a lifespan running out stays in view. */
   .topbar.compact > .topbar-wallet,
   .topbar.compact > .time-widget,
-  .topbar.compact > .current,
+  .topbar.compact .current,
   .topbar.compact > .topbar-goal:not(:has(.goal-lifespan)) { display: none; }
   .nav-item, .nav-item.nav-road { min-height: 42px; }
   .main { padding: 0 12px calc(90px + env(safe-area-inset-bottom)); }
@@ -2767,6 +2767,12 @@ textarea.bio {
   .log-line .chronicle-line {
     grid-area: line;
     display: block;
+    /* The line shares the page's column, and a column is as wide as the least its contents will
+       take, which for one unbroken line of words is the whole entry. Without this a long entry
+       (most are longer than a 768px window leaves beside the sidebar) held the page wider than the
+       window and the whole game slid sideways; with it the entry is cut short with an ellipsis,
+       as .chronicle-line-text was written to do. */
+    min-width: 0;
     position: relative;
     z-index: 2;
     border-top: 1px solid rgba(201, 162, 74, 0.45);
@@ -3008,6 +3014,83 @@ textarea.bio {
 /* Between a tablet and a wide desktop, the brushed hour is the first thing to give way. */
 @media (min-width: 761px) and (max-width: 1500px) {
   .topbar .time-widget .han { display: none; }
+}
+/* The story waiting, search and what you are doing (App.tsx, TopBar) are held in a box that is no
+   box at all, except where the bar is three rows or four and they are a row of it. */
+.topbar-doing { display: contents; }
+
+/* ── The top bar in three rows: the sidebar beside the page, in 1200px of window or less ──
+   A tablet held upright, a desktop window dragged narrow. The bar shares the page's column, and a
+   column is never narrower than the least its contents will take. In the two rows above that least
+   was about 650px, and more with Stop, Resume and a story waiting in it: beside the 220px sidebar
+   that made every page wider than a 768px or an 820px window, so the whole game slid left and
+   right, and from there up to 1200px it fitted only by squeezing the name to nothing and the
+   activity to a word a line. So here the first row folds at its seam:
+
+     who you are            vitality and qi   the purse and power
+     the story · search · what you are doing, with its presses and the save at the right edge
+     where you are headed                                  the date
+
+   The name's column is the one that flexes, so the name is the first thing to give way, as on a
+   desktop. The middle row is a row of its own (.topbar-doing), so nothing in it can hold the bar
+   wide: the activity takes what the story and the search leave, its words wrap when that is
+   short, and it drops to a line of its own before anything in it is squeezed.
+   In 900px or less (four rows, below) a row holds two of these and not three. */
+@media (min-width: 761px) and (max-width: 1200px) {
+  .topbar {
+    /* The bars lie across the second and third columns and the date across the third and fourth,
+       so the goal runs under the name and the bars, as far as the date. */
+    grid-template-columns: minmax(0, 1fr) auto auto max-content;
+    grid-template-areas:
+      'who   vitals vitals wallet'
+      'doing doing  doing  doing'
+      'goal  goal   time   time';
+  }
+  /* 230px, the least the desktop gives them, in the narrowest window; the desktop's 320px from 1067px. */
+  .topbar .vitals { min-width: clamp(230px, 30vw, 320px); }
+  .topbar-doing {
+    grid-area: doing;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 16px;
+    min-width: 0;
+  }
+  /* The bar's own presses keep to one line each: not the ones in the queue's drawer or the save's
+     menu, which open from here and are inside it. */
+  .topbar-doing > button,
+  .topbar .current > button,
+  .topbar .account-chip > button { white-space: nowrap; }
+  /* The queue's drawer hangs from the foot of the bar, however tall the bar is. Pinned 64px down
+     the window, which clears a desktop's first row, it lay over the button that opened it now that
+     the button is on the second row or the third. */
+  .topbar .queue-drawer { position: absolute; top: calc(100% + 6px); max-height: calc(100dvh - 100% - 22px); }
+  /* Of no width of its own (flex-basis 0), so it is the least it can take that decides whether it
+     shares the row, not the most it would like: it stays beside the search until its words, wrapped,
+     no longer fit there. */
+  .topbar .current { flex: 1 1 0; }
+  .topbar .current > * { flex: none; }
+  /* The words take the slack, which sets the presses and the save against the right edge. They
+     wrap, but not to a column of single words. */
+  .topbar .current > .current-label { flex: 1 1 auto; min-width: 7.5em; }
+  /* What the goal opens ("Then …") gives way whole before the goal loses a letter. Sharing the
+     squeeze, however unevenly, took a pixel or two from the goal as well, and a pixel is enough
+     to end it in an ellipsis ("insight leve…") beside a "Then" that still had room. */
+  .topbar .next-goal .ng-line { flex-shrink: 0; max-width: 100%; }
+}
+/* Four rows, in 900px of window or less (an upright tablet: about 500px of bar). Three rows there
+   left the goal the 240px beside the date, which cut it off after four words ("To break through:
+   Any …"), and the realm under the name after three. So the purse goes under the name and the date
+   under the bars, and the goal has the whole of the last row, as it has on a phone. */
+@media (min-width: 761px) and (max-width: 900px) {
+  .topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'who    vitals'
+      'wallet time'
+      'doing  doing'
+      'goal   goal';
+  }
 }
 /* Wide enough for one row with the goal still readable: who you are, the goal between, what you
    are doing at the end. Below this the goal has its own row rather than a cramped box. */
