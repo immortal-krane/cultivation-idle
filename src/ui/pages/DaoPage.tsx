@@ -35,6 +35,7 @@ import { describeModifier, duration, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { DaoAbilitySlots, DaoCardAbility } from './DaoAbilities';
+import { FavStar } from '../FavStar';
 import { CreatedArtsSection } from './CreatedArts';
 import { UniqueDaoSection } from './UniqueDao';
 import { BeyondDaos } from '../BeyondDaos';
@@ -181,6 +182,8 @@ function DaoCard({ id }: { id: DaoId }) {
     <div className={`card ${active ? 'active' : ''}`} data-focus={`dao:${id}`}>
       <div className="spread">
         <strong>
+          {/* A starred Dao's ability leads the ability slots' lists (DaoAbilities.tsx). */}
+          <FavStar fav={`dao:${id}`} name={dao.name} />
           <GameIcon src={daoArt(dao.id)} fallback={dao.icon} size={22} /> {dao.name}
         </strong>
         {active && <span className="tag state-tag">Contemplating</span>}

@@ -386,7 +386,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
         <summary className="muted text-xs" style={{ cursor: 'pointer' }}>Drops</summary>
         <div className="col text-xs" style={{ gap: 2, marginTop: 4 }}>
           <span className="faint">Each chance is the beast&rsquo;s own, then fortune on rare drops (10% or less), then your loot chance.</span>
-          <span className="gold">💠 {m.spiritStones[0]}–{m.spiritStones[1]} spirit stones</span>
+          <span className="gold">💠 {fmt(m.spiritStones[0])}–{fmt(m.spiritStones[1])} spirit stones</span>
           {m.loot.map((l) => (
             <span key={l.itemId}>
               {kills > 0 || l.chance > 0.1 ? `${ITEMS[l.itemId].icon} ${ITEMS[l.itemId].name}` : '❔ ???'}{' '}

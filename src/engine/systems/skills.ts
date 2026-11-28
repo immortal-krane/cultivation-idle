@@ -256,7 +256,7 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
       }
     }
     addItem(s, itemId, qty);
-    if (out.chance !== undefined) g.log(`Rare find: ${ITEMS[itemId].name}!`, 'loot');
+    if (out.chance !== undefined) g.log(`Rare find: ${ITEMS[itemId].name}!`, 'find');
     addStat(s, `made_${itemId}`, qty);
   }
   // Now and then the ground gives up what only grows where you are standing (data/map.ts natives).

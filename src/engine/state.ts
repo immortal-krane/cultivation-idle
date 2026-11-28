@@ -26,7 +26,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 139;
+export const SAVE_VERSION = 140;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -992,8 +992,13 @@ export interface DaoFight {
   casts?: number;
 }
 
-/** `craft`: a craft at Perfection or better, its own kind so it can be kept out of the way (WhirlyKing). */
-export type LogKind = 'info' | 'success' | 'warning' | 'danger' | 'loot' | 'realm' | 'craft';
+/**
+ * `craft`: a craft at Perfection or better, its own kind so it can be kept out of the way (WhirlyKing).
+ * `find`: a rare find that comes again and again, from gathering, a worker puppet or a monster's
+ * rare drop, its own kind for the same reason (Blackshard and Agralian, 2026-11-27). A find that
+ * comes once (a chest, a gift, an inheritance) stays `loot`.
+ */
+export type LogKind = 'info' | 'success' | 'warning' | 'danger' | 'loot' | 'realm' | 'craft' | 'find';
 
 export interface LogEntry {
   id: number;
@@ -1034,6 +1039,13 @@ export interface GateState {
   refined: Record<string, number>;
   /** The acupoint being refined, and the pressure built toward its next rank. */
   refining: { point: string; pressure: number } | null;
+  /**
+   * Pressure left at an acupoint when you stopped or turned to another before its rank was done
+   * (Blackshard, 2026-11-27: a misclick lost it all). Taken up again when you come back to it.
+   */
+  refineKept: Record<string, number>;
+  /** "Least refined first": after each rank, the refining moves to the acupoint furthest behind (systems/gates.ts). */
+  refineLowest: boolean;
   /** Failed breaches of each gate not yet opened, which steady the next try (hentaiko; systems/gates.ts). */
   failed: Record<string, number>;
 }
@@ -2381,7 +2393,7 @@ export function createInitialState(seed: number, now: number): GameState {
       resonance: 0,
       guided: [],
     },
-    gates: { opened: [], assault: null, refined: {}, refining: null, failed: {} },
+    gates: { opened: [], assault: null, refined: {}, refining: null, refineKept: {}, refineLowest: false, failed: {} },
     uniqueDao: { id: null, level: 0, percent: 0, epiphany: false, confusionSec: 0 },
     daos: Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, newDao()])) as Record<DaoId, DaoProgress>,
     daoQueue: [],

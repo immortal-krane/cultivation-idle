@@ -3,7 +3,7 @@ import { useGame } from './useGame';
 
 /**
  * Mark something a favourite, so it stays at the top of its lists (roadmap stage 40, Haru). The key
- * names what it is: `item:<id>`, `recipe:<action>`, `beast:<uid>`, `companion:<id>`.
+ * names what it is: `item:<id>`, `recipe:<action>`, `beast:<uid>`, `companion:<id>`, `dao:<id>`.
  */
 export function FavStar({ fav, name }: { fav: string; name: string }) {
   const game = useGame();

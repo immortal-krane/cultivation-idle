@@ -67,7 +67,7 @@ import { Goals } from './ui/Goals';
 import { updateUnread } from './ui/updatesSeen';
 import { PAGE_SHORTCUTS, typing } from './ui/shortcuts';
 import { ChronicleFilter } from './ui/ChronicleFilter';
-import { gatherRoutine, logShown } from './ui/chronicleFilters';
+import { gatheredSummary, gatherRoutine, logShown } from './ui/chronicleFilters';
 import { updateSettings, useSettings } from './platform/settings';
 import { StoryWaiting, StoryWindow } from './ui/StoryWindow';
 import { currentBeat } from './engine/systems/story';
@@ -954,8 +954,8 @@ function Chronicle({ open, onOpen, onClose, unread, markRead }: { open: boolean;
  */
 function ChronicleLine({ unread, latestImportant, onOpen }: { unread: number; latestImportant?: { text: string; kind: string }; onOpen: () => void }) {
   const s = useGame().state;
-  const { logFilter, chronicleCrafts } = useSettings();
-  const latest = latestImportant ?? [...s.log].reverse().find((e) => logShown(logFilter, e.kind, chronicleCrafts));
+  const { logFilter, chronicleCrafts, chronicleFinds } = useSettings();
+  const latest = latestImportant ?? [...s.log].reverse().find((e) => logShown(logFilter, e.kind, chronicleCrafts, chronicleFinds));
   return (
     <div className="chronicle-line" role="region" aria-label="Chronicle, latest entry">
       <button type="button" className="chronicle-line-open" aria-haspopup="dialog" onClick={onOpen}>
@@ -992,13 +992,10 @@ function ChronicleSeal({ onToggle, unread }: { onToggle: () => void; unread: unk
 
 function ChronicleEntries() {
   const s = useGame().state;
-  const { logFilter, chronicleCrafts } = useSettings();
-  const rows = gatherRoutine(
-    [...s.log]
-      .reverse()
-      .filter((e) => logShown(logFilter, e.kind, chronicleCrafts))
-      .slice(0, 80),
-  );
+  const { logFilter, chronicleCrafts, chronicleFinds } = useSettings();
+  // Gathered first, then cut to length: eighty lines of one find are a row or two, and what came
+  // before them is still on the scroll.
+  const rows = gatherRoutine([...s.log].reverse().filter((e) => logShown(logFilter, e.kind, chronicleCrafts, chronicleFinds))).slice(0, 80);
   return (
     <>
       {rows.map((row) =>
@@ -1008,9 +1005,9 @@ function ChronicleEntries() {
           </div>
         ) : (
           // Routine results within a minute, one line (roadmap stage 52); every line is inside.
-          <details key={row.many[0].id} className="log-entry success log-gathered">
+          <details key={row.many[0].id} className={`log-entry ${row.many.every((e) => e.kind === 'find') ? 'find' : 'success'} log-gathered`}>
             <summary>
-              {row.many.length} routine results · {row.many[0].text.replace(/^Queue: /, '')}
+              {gatheredSummary(row.many)}
             </summary>
             {row.many.map((e) => (
               <div key={e.id} className={`log-entry ${e.kind}`}>

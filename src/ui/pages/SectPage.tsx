@@ -1,11 +1,11 @@
 import { tideContributionMult } from '../../engine/systems/heavensWill';
 import { useState, type CSSProperties } from 'react';
 import { itemStatLines } from '../itemStats';
-import { SECT_GEAR_BANDS, SECT_GEAR_IDS } from '../../data/sectGear';
+import { SECT_GEAR_BANDS, SECT_GEAR_IDS, SECT_STYLES } from '../../data/sectGear';
 import { SUPREME_ARTS } from '../../data/supremeArts';
 import { InheritanceCard } from './TechniquesPage';
 import { FacingWall } from './FacingWall';
-import { MONSTERS } from '../../data/combat';
+import { MONSTERS, PATHS } from '../../data/combat';
 import { DUNGEON_BY_ID } from '../../data/dungeons';
 import { ITEMS } from '../../data/items';
 import { PAVILION_FLOORS, pavilionRankRequired, pavilionUpgradeCost } from '../../data/pavilion';
@@ -109,6 +109,9 @@ function SectCards({ sects }: { sects: SectDef[] }) {
               </div>
               <div className="muted text-sm">{sect.description}</div>
               <div className="faint text-xs">Specialty: {sect.specialty}</div>
+              {/* Which fighting path the sect's own weapons are made for (Blackshard, 2026-11-27: a whip
+                  cultivator could not tell that Myriad Beast Mountain was the whip's sect). */}
+              {sectWeaponStyle(sect.id) && <div className="faint text-xs">Weapon style: {sectWeaponStyle(sect.id)}</div>}
               <SectElders sectId={sect.id} />
               <div className="text-xs faint">
                 Sect bonus as {SECT_RANKS[examRank].name}:
@@ -682,4 +685,15 @@ function ClaimFinished() {
       )}
     </div>
   );
+}
+
+/**
+ * The weapon a sect's own gear is made as, and the path at home with it: "Beast-Taming Whip, for Bian Cultivation (Whip)".
+ * Empty for a sect with no gear of its own.
+ */
+function sectWeaponStyle(sectId: string): string {
+  const weapon = SECT_STYLES[sectId]?.weapon;
+  if (!weapon) return '';
+  const paths = Object.values(PATHS).filter((p) => p.weapons?.includes(weapon.type));
+  return paths.length ? `${weapon.noun}, for ${paths.map((p) => (p.english ? `${p.name} (${p.english})` : p.name)).join(' or ')}` : weapon.noun;
 }

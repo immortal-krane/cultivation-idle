@@ -51,7 +51,7 @@ import { tickExpeditions, sendExpedition } from './systems/expeditions';
 import { setSanctuary } from './systems/sanctuaries';
 import { laterRuleAct, type LaterRuleAct, assignSteward, recallSteward, chooseLand, makeWorldOffering, redirectVent, releaseTide, restoreMonument, startTending, storeTide, tickTending } from './systems/worldGrowth';
 import { attemptDaoBreakthrough, attemptUniqueBreakthrough, contemplateBlocker, takeUniqueDao, tickContemplation, tickDaos, tickUniqueComprehension, uniqueDaoDef } from './systems/dao';
-import { attemptBreach, cancelAssault, startAssault, startRefine, cancelRefine } from './systems/gates';
+import { attemptBreach, cancelAssault, startAssault, startRefine, cancelRefine, setRefineLowest } from './systems/gates';
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities, type OpportunityResult } from './systems/opportunities';
 import { abandonBody, attemptTrial, beginForging, canTemper, focusOwnBody, focusRoad, fuseBodies, setNextBody, tickTempering } from './systems/physique';
 import { attemptAscent, chooseAscent, CORE_BODY } from './systems/ascent';
@@ -264,6 +264,8 @@ export const MAX_OFFLINE_SEC = 24 * 3600;
 /** Gaps longer than this are treated as offline time and summarised. */
 export const OFFLINE_THRESHOLD_SEC = 60;
 const LOG_LIMIT = 200;
+/** How many of the Chronicle's lines repeating finds (LogKind `find`) may hold once it is full. */
+const FIND_ROOM = 50;
 const MANUAL_SWITCH_LOSS = 0.1;
 
 /** A stretch of real time in plain words, to the nearest minute, hour or day: "5 minutes", "3 hours", "2 days". */
@@ -311,7 +313,10 @@ export interface OfflineSummary {
  * story already says where you started and where you are now.
  */
 const AWAY_ROUTINE = /advance to|base holds firm|fills|settles|stabilize|A new day dawns|Daily task/i;
-const awayScore = (e: LogEntry) => (e.kind === 'realm' ? 3 : e.kind === 'loot' ? 2 : e.kind === 'success' && e.text.startsWith('Achievement') ? 1 : 0);
+// A puppet's finds were never part of the story (they come all day); your own and a monster's are.
+const PUPPET_FIND = /^Your .+ turns up /;
+const awayScore = (e: LogEntry) =>
+  e.kind === 'realm' ? 3 : e.kind === 'loot' || (e.kind === 'find' && !PUPPET_FIND.test(e.text)) ? 2 : e.kind === 'success' && e.text.startsWith('Achievement') ? 1 : 0;
 /** A Chronicle line that explains why a stretch of work ended. */
 const isStretchReason = (e: LogEntry) => e.kind === 'warning' || e.kind === 'danger' || /^Queue:|stopped|ran out|out of/i.test(e.text);
 /** Most moment lines kept during one catch-up (the log itself keeps 200; this is only the report's own list). */
@@ -449,7 +454,13 @@ export class Game implements GameContext {
       if (awayScore(entry) > 0 && !AWAY_ROUTINE.test(text) && cap.moments.length < AWAY_CAPTURE_MAX) cap.moments.push(entry);
       if (isStretchReason(entry)) cap.why = text;
     }
-    if (this.state.log.length > LOG_LIMIT) this.state.log.splice(0, this.state.log.length - LOG_LIMIT);
+    // Over the limit, the oldest line goes. Repeating finds have a quarter of the scroll: past that
+    // a new find pushes out the oldest find, so a puppet turning up the same herb all hour cannot
+    // push a warning or a breakthrough off it.
+    while (this.state.log.length > LOG_LIMIT) {
+      const crowded = kind === 'find' && this.state.log.reduce((n, e) => n + (e.kind === 'find' ? 1 : 0), 0) > FIND_ROOM;
+      this.state.log.splice(crowded ? this.state.log.findIndex((e) => e.kind === 'find') : 0, 1);
+    }
   }
 
   // ── Subscription (useSyncExternalStore) ────────────────
@@ -1998,6 +2009,11 @@ export class Game implements GameContext {
 
   cancelRefine(): void {
     cancelRefine(this);
+    this.commit();
+  }
+
+  setRefineLowest(on: boolean): void {
+    setRefineLowest(this, on);
     this.commit();
   }
 

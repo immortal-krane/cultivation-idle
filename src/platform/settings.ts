@@ -24,6 +24,11 @@ export interface DeviceSettings {
    */
   lightWalk: boolean;
   /**
+   * The walking mode drawn lightest: everything the lighter drawing drops, and no grass, falling
+   * weather or small life either (Adorian, 2026-11-26: the lighter drawing still lagged in towns).
+   */
+  bareWalk: boolean;
+  /**
    * Walking the world in 3D at all (docs/SPEC.md (M19)). On by default; turned off, the Walk buttons
    * go and the game is the map and its sheets, as it was before the walking mode existed.
    */
@@ -89,6 +94,11 @@ export interface DeviceSettings {
    * they filled it (WhirlyKing, 2026-11-20).
    */
   chronicleCrafts: boolean;
+  /**
+   * Rare finds that keep coming (gathering, worker puppets, a monster's rare drop) in the Chronicle:
+   * puppets turned up the same herb dozens of times a minute (Blackshard, 2026-11-27).
+   */
+  chronicleFinds: boolean;
   /** The walk's Draw/Sheathe key, as a KeyboardEvent code (world3d/sword.ts): the first key the walk lets you change. */
   swordKey: string;
 }
@@ -165,6 +175,7 @@ const DEFAULTS: DeviceSettings = {
   // Off until asked for: the browser's permission prompt must come from the player's own click.
   notify: false,
   lightWalk: touchFirst(),
+  bareWalk: false,
   walking: true,
   shareStats: false,
   statsAsked: false,
@@ -192,6 +203,7 @@ const DEFAULTS: DeviceSettings = {
   auctionWatch: [],
   swordKey: 'KeyX',
   chronicleCrafts: true,
+  chronicleFinds: true,
 };
 
 /**

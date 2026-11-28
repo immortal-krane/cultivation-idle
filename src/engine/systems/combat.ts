@@ -1036,8 +1036,11 @@ export function rollLoot(g: GameContext, loot: LootEntry[], source: string): voi
     if (!chance(s.rng, dropOdds(s, mods, entry.chance).chance)) continue;
     // The Cloud Sea: now and then it comes twice.
     const qty = randInt(s.rng, entry.min, entry.max) * (atUnity(s, 'cloud') && chance(s.rng, CLOUD_DOUBLE_CHANCE) ? 2 : 1);
+    // The first of its kind is news, and stays in the Chronicle whatever is switched off; the
+    // hundredth scroll from the same shaman is a repeating find (Agralian, 2026-11-27).
+    const first = !s.codex.items[ITEMS[entry.itemId]?.baseId ?? entry.itemId];
     addItem(s, entry.itemId, qty);
-    if (entry.chance <= RARE_DROP) g.log(`${source} yields ${qty > 1 ? `${qty}× ` : ''}${ITEMS[entry.itemId].name}!`, 'loot');
+    if (entry.chance <= RARE_DROP) g.log(`${source} yields ${qty > 1 ? `${qty}× ` : ''}${ITEMS[entry.itemId].name}!${first ? ' The first you have held.' : ''}`, first ? 'loot' : 'find');
   }
 }
 

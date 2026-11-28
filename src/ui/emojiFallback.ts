@@ -70,10 +70,47 @@ export function withDrawable(icon: string, swap: Map<string, string>): string {
   return out;
 }
 
+/**
+ * Keep everything written under `root` drawable, now and as the page changes: any text holding an
+ * emoji this device cannot draw has the stand-in put in its place. Returns how to stop.
+ *
+ * The lists below reach the icons kept in the main tables, but an icon also lives in a graded copy
+ * of a puppet, a legacy node, a line of the Chronicle or the page's own markup, and each of those
+ * was found one report at a time: a Masterwork Heavenly General Puppet's helmet and the Legacy
+ * page's Body Remembered were blank in Chrome on Windows (Adorian, 2026-11-27). This catches the
+ * rest where they are drawn. It runs only on a device that is missing some of them.
+ */
+export function keepDrawable(root: Node, swap: Map<string, string>): () => void {
+  if (!swap.size || typeof MutationObserver === 'undefined') return () => {};
+  const any = new RegExp([...swap.keys()].join('|'), 'u');
+  const fixText = (node: Node) => {
+    const text = node.nodeValue;
+    if (text && any.test(text)) node.nodeValue = withDrawable(text, swap);
+  };
+  const fix = (node: Node) => {
+    if (node.nodeType === Node.TEXT_NODE) fixText(node);
+    else if (node.nodeType === Node.ELEMENT_NODE) {
+      const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) fixText(text);
+    }
+  };
+  fix(root);
+  // A stand-in holds none of the emoji looked for, so putting one in never asks for another pass.
+  const watcher = new MutationObserver((changes) => {
+    for (const change of changes) {
+      if (change.type === 'characterData') fixText(change.target);
+      else change.addedNodes.forEach(fix);
+    }
+  });
+  watcher.observe(root, { childList: true, subtree: true, characterData: true });
+  return () => watcher.disconnect();
+}
+
 /** Once, before the game draws: every icon in the main lists becomes one this device can draw. */
 export function applyEmojiFallback(): void {
   const swap = undrawableEmoji();
   if (!swap.size) return;
+  if (document.body) keepDrawable(document.body, swap);
   const lists: Iterable<{ icon?: string }>[] = [
     Object.values(ITEMS),
     Object.values(SKILL_ACTIONS),

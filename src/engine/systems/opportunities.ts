@@ -20,7 +20,7 @@ import { addStat, type GameContext, type GameState, type OpportunityInstance, ea
 import { playerStats } from '../stats';
 import { addStability, addTurbulence, purityCap, triggerDeviation } from './circulation';
 import { fatedDaoId, feedDaos, grantEpiphany, gainInsight, highestDaoLevel, highestOpenDaoPick } from './dao';
-import { addItem, haveForCost, payCost } from './inventory';
+import { addItem, haveAnyGrade, payAnyGrade } from './inventory';
 import { addKarma } from './karma';
 import { effectiveLuck, luckyRoll } from './luck';
 import { changeRelation, duelOdds, duelRival, eligibleRivals } from './rivals';
@@ -289,7 +289,9 @@ export function canAfford(g: GameContext, choice: Choice, realm: number): { ok: 
   const cost = choiceCost(choice, realm);
   if (s.spiritStones < cost.stones) return { ok: false, reason: `Needs ${amount(cost.stones)} spirit stones` };
   for (const it of cost.items) {
-    if (haveForCost(s, it.itemId) < it.qty) return { ok: false, reason: `Needs ${it.qty}× ${ITEMS[it.itemId].name}` };
+    // Any grade answers: a Masterwork Fireball Talisman was refused where a plain one was asked for
+    // (Agralian, 2026-11-27). The plainest goes first, so the best are kept.
+    if (haveAnyGrade(s, it.itemId) < it.qty) return { ok: false, reason: `Needs ${it.qty}× ${ITEMS[it.itemId].name}` };
   }
   if (cost.hpPct > 0 && s.player.hp <= playerStats(s, g.mods()).maxHp * cost.hpPct) return { ok: false, reason: 'Too wounded' };
   return { ok: true };
@@ -440,7 +442,7 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
 
   const cost = choiceCost(choice, inst.realm);
   spendStones(s, cost.stones, 'Encounters');
-  for (const it of cost.items) payCost(s, it.itemId, it.qty);
+  for (const it of cost.items) payAnyGrade(s, it.itemId, it.qty);
   if (cost.hpPct) s.player.hp -= playerStats(s, g.mods()).maxHp * cost.hpPct;
 
   const success = choice.check ? passes(g, choice.check, inst) || knottedThread(g) : true;

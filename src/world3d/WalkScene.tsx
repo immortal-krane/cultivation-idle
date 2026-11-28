@@ -883,7 +883,7 @@ function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onM
   return null;
 }
 
-export function WalkScene({ walker, people, followers = [], gender, sword = true, still, ready, found, hunt, worldSec, weather, light, glow = true, life = [], water, mist = 0, season = 'summer', onMove, onNear, onSharpness, onLighter }: {
+export function WalkScene({ walker, people, followers = [], gender, sword = true, still, ready, found, hunt, worldSec, weather, light, bare = false, glow = true, life = [], water, mist = 0, season = 'summer', onMove, onNear, onSharpness, onLighter }: {
   walker: Walker;
   people: People;
   /** Who walks with you: your companion, a disciple, your beasts (followers.ts). */
@@ -902,6 +902,11 @@ export function WalkScene({ walker, people, followers = [], gender, sword = true
   weather: Weather;
   /** Drawn lighter (M19.8): no ink pass, fewer trees and rocks, lighter weather. */
   light: boolean;
+  /**
+   * Drawn lightest (Adorian and Blackshard, 2026-11-26: the lighter drawing still lagged in the mortal
+   * towns, worst near grass and in rain): no grass, no falling weather and no small life at all.
+   */
+  bare?: boolean;
   /** The soft glow round things that shine (InkPass, glow.ts): off with the effects setting. */
   glow?: boolean;
   /** The small life of the place round you (life.ts): fireflies, butterflies, blossom, embers. */
@@ -1005,7 +1010,7 @@ export function WalkScene({ walker, people, followers = [], gender, sword = true
       {/* The small things the water does not mirror (Scenery.tsx, NotMirrored). */}
       <NotMirrored name="small">
         {!light && <M.Undergrowth land={land} regionId={site.regionId} ramp={ramp} clear={clear} many={many} trees={trees} />}
-        {grass && (
+        {grass && !bare && (
           <M.GrassScene
             look={grass}
             colours={grassTint}
@@ -1029,8 +1034,8 @@ export function WalkScene({ walker, people, followers = [], gender, sword = true
       <M.PlayerFigure walker={walker} gender={gender} still={still} ramp={ramp} sword={sword} />
       {site.fall && <M.WaterfallScene fall={site.fall} still={still} water={c.water} />}
       <NotMirrored name="weather">
-        <M.WeatherScene weather={sceneWeather} still={still} fog={c.fog} ground={walker.rough} />
-        <M.LifeScene life={life} still={still} light={light} ground={walker.rough} water={lifeWater} mist={mist} />
+        {!bare && <M.WeatherScene weather={sceneWeather} still={still} fog={c.fog} ground={walker.rough} />}
+        {!bare && <M.LifeScene life={life} still={still} light={light} ground={walker.rough} water={lifeWater} mist={mist} />}
       </NotMirrored>
       <Follow walker={walker} still={still} onMove={onMove} />
       {!light && <InkPass glow={glow} />}

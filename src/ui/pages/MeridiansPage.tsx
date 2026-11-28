@@ -7,7 +7,7 @@ import { ROOT_GRADES } from '../../data/roots';
 import { bornGenius, currentBody } from '../../engine/systems/ascent';
 import { acupointCost, availableRoutes, lapSeconds, qiPerLap, routeDef } from '../../engine/systems/circulation';
 import { realmTitle } from '../../data/realms';
-import { assaultSwitchLoss, BREACH_PER_TRY, BREACH_TRY_CAP, breachChance, breachPills, gateCost, gateRequirements, isGateOpen, refineBlocker, refineCost, refinedRank, talentMultiplier } from '../../engine/systems/gates';
+import { assaultSwitchLoss, BREACH_PER_TRY, BREACH_TRY_CAP, breachChance, breachPills, gateCost, gateRequirements, isGateOpen, keptPressure, refineBlocker, refineCost, refinedRank, talentMultiplier } from '../../engine/systems/gates';
 import { BodyMap } from '../BodyMap';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { describeModifier, duration, fmt, pct } from '../format';
@@ -52,6 +52,13 @@ export function MeridiansPage() {
             <div className="faint text-sm">
               Each opened minor acupoint adds {Math.round(ACUPOINT_COST_ESCALATION * 100)}% of the base qi cost to the next.
             </div>
+            {/* Blackshard, 2026-11-27: collecting the cheap ranks meant pressing each acupoint in turn. */}
+            {s.player.realm >= REFINE_REALMS[0] && (
+              <label className="row text-sm" style={{ cursor: 'pointer' }}>
+                <input type="checkbox" checked={!!s.gates.refineLowest} onChange={(e) => game.setRefineLowest(e.target.checked)} />
+                Refine the least refined acupoint first, moving on after each rank
+              </label>
+            )}
             <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(190px, 100%), 1fr))' }}>
               {MINOR_POINTS.map((id) => {
                 const point = ACUPOINTS[id];
@@ -277,6 +284,7 @@ function Refine({ pointId }: { pointId: string }) {
   const refining = s.gates.refining?.point === pointId ? s.gates.refining : null;
   const blocked = refineBlocker(s, pointId);
   const cost = refineCost(s, pointId);
+  const kept = keptPressure(s, pointId);
   return (
     <div className="col" style={{ gap: 4 }}>
       <span className="text-xs">
@@ -294,9 +302,13 @@ function Refine({ pointId }: { pointId: string }) {
         blocked ? (
           <span className="faint text-xs">{blocked}</span>
         ) : (
-          <button className="small" onClick={() => game.startRefine(pointId)} title={`${fmt(cost)} qi pressure; never fails`}>
-            Refine to rank {rank + 1}
-          </button>
+          <>
+            {/* What was put in before you stopped or turned to another acupoint is still here. */}
+            {kept > 0 && <span className="faint text-xs">{fmt(kept)} of {fmt(cost)} already put in</span>}
+            <button className="small" onClick={() => game.startRefine(pointId)} title={`${fmt(cost)} qi pressure; never fails`}>
+              {kept > 0 ? `Go on refining to rank ${rank + 1}` : `Refine to rank ${rank + 1}`}
+            </button>
+          </>
         )
       ) : null}
     </div>

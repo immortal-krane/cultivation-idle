@@ -289,7 +289,9 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       return false;
     }
   });
-  const light = settings.lightWalk;
+  // The lightest drawing is the lighter one with still less in it.
+  const bare = settings.bareWalk;
+  const light = settings.lightWalk || bare;
   const stats = playerStats(s, game.mods());
   const [target, setTarget] = useState<{ uid: number; monsterId: string; hp: number; maxHp: number; name: string; rank: number } | null>(null);
   const targetRef = useRef<Foe | null>(null);
@@ -1021,6 +1023,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
               worldSec={worldSec}
               weather={sceneWeather}
               light={light}
+              bare={bare}
               glow={settings.visualEffects}
               life={settings.visualEffects ? life : noLife}
               water={water}
@@ -1356,7 +1359,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
 /** The drawing's weight: lighter for a phone or a slower computer (the same device setting as on Settings). */
 function LightSwitch({ light }: { light: boolean }) {
   return (
-    <button className="walk-light small" aria-pressed={light} onClick={() => updateSettings({ lightWalk: !light })}>
+    <button className="walk-light small" aria-pressed={light} onClick={() => updateSettings(light ? { lightWalk: false, bareWalk: false } : { lightWalk: true })}>
       Lighter drawing: {light ? 'on' : 'off'}
     </button>
   );

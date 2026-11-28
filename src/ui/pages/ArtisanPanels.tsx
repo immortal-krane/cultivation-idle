@@ -15,7 +15,7 @@ import type { GameState } from '../../engine/state';
 import { roomLevel } from '../../engine/systems/abode';
 import { formationOf, formationSlotCount, upkeepPerHour } from '../../engine/systems/formations';
 import { Bar, ConfirmButton, ModifierList, SteadySelect } from '../components';
-import { duration, fmt, pct } from '../format';
+import { duration, fmt, pct, signed } from '../format';
 import { useGame } from '../useGame';
 import './cultivation.css';
 
@@ -403,7 +403,7 @@ export function FarmPanel() {
             <PlotCard key={i} index={i} />
           ))}
         </div>
-        {game.mods().farmingSpeedPct > 0 && <div className="muted text-sm">Growth speed +{game.mods().farmingSpeedPct}%</div>}
+        {game.mods().farmingSpeedPct > 0 && <div className="muted text-sm">Growth speed {signed(game.mods().farmingSpeedPct)}%</div>}
       </section>
 
       <section className="panel col">

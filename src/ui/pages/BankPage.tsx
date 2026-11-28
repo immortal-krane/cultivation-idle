@@ -7,8 +7,8 @@ import { GoalAction } from '../GoalAction';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GearSets } from '../GearSets';
 import { gradesOf, isGraded, ITEMS } from '../../data/items';
-import { REALMS, realmTitle } from '../../data/realms';
-import type { EquipSlot, ItemCategory } from '../../data/types';
+import { REALMS, realmTitle, statGrowth } from '../../data/realms';
+import type { EquipSlot, ItemCategory, Modifier } from '../../data/types';
 import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
 import { alreadyKnows, isBreakthroughOnly, pillPreview, usesStack } from '../../engine/systems/inventory';
 import { setBonus, setCounts, setOf } from '../../engine/systems/equipSets';
@@ -844,6 +844,25 @@ function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; 
               )}
             </div>
           )}
+          {/* A talisman's numbers at this grade, as a pill's are shown (Laughterer, 2026-11-25): the
+              words above give the plain one's and "50% stronger", and left the sum to you. */}
+          {sel.talisman?.buff && (
+            <div className="faint">
+              {sel.talisman.buff.name} for {sel.talisman.buff.durationSec / 60} min:
+              <ModifierList modifiers={sel.talisman.buff.modifiers} />
+            </div>
+          )}
+          {sel.talisman?.combat?.kind === 'attack' && (
+            <div className="faint">
+              Strikes for {pct(sel.talisman.combat.mult, 0)} of your attack, once every {sel.talisman.combat.cooldownSec} s
+            </div>
+          )}
+          {sel.talisman?.combat?.kind === 'shield' && (
+            <div className="faint">
+              Below {Math.round(sel.talisman.combat.hpBelowPct)}% vitality, for {duration(sel.talisman.combat.durationSec)}, at your realm:
+              <ModifierList modifiers={shieldAtRealm(sel.talisman.combat, s.player.realm)} />
+            </div>
+          )}
           {sel.tool && (
             <div className="muted">
               +{sel.tool.quality} {sel.tool.kind === 'flame' ? 'Alchemy & Forging' : sel.tool.kind === 'furnace' ? 'Alchemy' : 'Forging'} quality, set it up on the skill page
@@ -938,6 +957,11 @@ function WornBeside({ itemId }: { itemId: string }) {
       {worn !== itemId && <Comparison itemId={itemId} />}
     </div>
   );
+}
+
+/** A shield talisman's numbers as it would raise them now: the flat ones grow with your realm (fireTalismans, combat.ts). */
+function shieldAtRealm(shield: { modifiers: Modifier[]; realm?: number }, realm: number): Modifier[] {
+  return shield.modifiers.map((x) => ({ key: x.key, value: x.value * statGrowth(x.key, shield.realm ?? 0, realm) }));
 }
 
 /** What the chosen item is for, as presses, first under its name: equip it, use it, read it. */

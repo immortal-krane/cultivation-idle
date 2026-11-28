@@ -3,6 +3,7 @@ import { DAO_LEVEL_NAMES, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/dao
 import { DAO_UNITY } from '../../data/daoUnity';
 import { realmTitle } from '../../data/realms';
 import { abilitiesOpen, abilityAwake, atUnity, abilitySlotBlocker, abilitySlotCount, abilityText, abilityStatus, abilityValue, sideJobs, stepAheadBlocker } from '../../engine/systems/daoAbilities';
+import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
 import { useGame } from '../useGame';
 
 const SLOT_NAMES: Record<DaoAbilitySlot, string> = { combat: 'Combat', utility: 'Utility' };
@@ -10,7 +11,9 @@ const SLOT_NAMES: Record<DaoAbilitySlot, string> = { combat: 'Combat', utility: 
 function SlotRow({ slot, index }: { slot: DaoAbilitySlot; index: number }) {
   const game = useGame();
   const s = game.state;
-  const open = abilitiesOpen(s, slot);
+  // Daos you starred on their cards come first, and say so (hentaiko and Legion, 2026-11-26: the
+  // list of every ability had to be read through each time).
+  const open = favouritesFirst(s, abilitiesOpen(s, slot), (a) => `dao:${a.dao}`);
   const id = s.legacy.daoBuild[slot][index] ?? null;
   const def: DaoAbilityDef | undefined = id ? DAO_ABILITY_BY_DAO[id] : undefined;
   return (
@@ -24,6 +27,7 @@ function SlotRow({ slot, index }: { slot: DaoAbilitySlot; index: number }) {
         <option value="">Empty</option>
         {open.map((a) => (
           <option key={a.dao} value={a.dao}>
+            {isFavourite(s, `dao:${a.dao}`) ? '★ ' : ''}
             {a.name} ({DAOS[a.dao].name})
           </option>
         ))}

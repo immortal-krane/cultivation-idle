@@ -353,6 +353,7 @@
 .log-entry.warning { color: var(--warning); }
 .log-entry.danger { color: var(--crimson); }
 .log-entry.loot,
+.log-entry.find,
 .log-entry.craft { color: var(--gold); }
 .log-entry.realm { color: var(--violet); font-weight: 700; }
 /* On the parchment: dark inks, each measured against the paper (4.5:1 and more). A step on the road
@@ -361,6 +362,7 @@
 .log-panel .log-entry.warning { color: #7a3d06; }
 .log-panel .log-entry.danger { color: #8f261c; }
 .log-panel .log-entry.loot,
+.log-panel .log-entry.find,
 .log-panel .log-entry.craft { color: #6b4c08; }
 .log-panel .log-entry.realm { color: #7a2a1f; }
 
@@ -2362,6 +2364,8 @@ details > summary { transition: color 0.15s; }
   border-radius: 10px;
 }
 .log-filter.active { background: var(--ink); color: var(--parchment); }
+/* The switches under the filters, one to a line: two side by side broke mid-label in the narrow scroll. */
+.log-crafts { display: block; }
 /* Quick search (ui/QuickSearch.tsx). */
 .quick-results { gap: 2px; max-height: 50vh; overflow-y: auto; }
 .quick-hit {
@@ -2832,7 +2836,7 @@ textarea.bio {
   .chronicle-line .log-ink.success { color: #1d5a42; }
   .chronicle-line .log-ink.warning { color: #7a3d06; }
   .chronicle-line .log-ink.danger { color: #8f261c; font-weight: 700; }
-  .chronicle-line .log-ink:is(.loot, .craft) { color: #6b4c08; }
+  .chronicle-line .log-ink:is(.loot, .craft, .find) { color: #6b4c08; }
   .chronicle-line .log-ink.realm { color: #7a2a1f; font-weight: 700; }
 }
 

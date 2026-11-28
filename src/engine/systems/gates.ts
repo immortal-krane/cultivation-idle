@@ -207,13 +207,32 @@ export function startRefine(g: GameContext, point: string): boolean {
   const s = g.state;
   if (refineBlocker(s, point)) return false;
   if (s.gates.refining?.point === point) return true;
-  s.gates.refining = { point, pressure: 0 };
-  g.log(`You begin refining ${ACUPOINTS[point].name}.`, 'info');
+  setDownRefining(s);
+  const kept = takeUp(s, point);
+  g.log(kept > 0 ? `You take up refining ${ACUPOINTS[point].name} where you left it.` : `You begin refining ${ACUPOINTS[point].name}.`, 'info');
   return true;
 }
 
 export function cancelRefine(g: GameContext): void {
+  setDownRefining(g.state);
   g.state.gates.refining = null;
+}
+
+/**
+ * Pressure waiting at an acupoint you stopped refining or turned away from (Blackshard, 2026-11-27:
+ * pressing another acupoint by accident threw away everything put into the first). Never more than
+ * its next rank asks, and nothing once it is refined as far as it goes.
+ */
+export function keptPressure(state: GameState, point: string): number {
+  const kept = state.gates.refineKept?.[point] ?? 0;
+  return refinedRank(state, point) >= REFINE_MAX ? 0 : Math.max(0, Math.min(kept, refineCost(state, point)));
+}
+
+/** Leave what has been put into the acupoint being refined at that acupoint, to be taken up again. */
+function setDownRefining(state: GameState): void {
+  const r = state.gates.refining;
+  if (!r || r.pressure <= 0) return;
+  state.gates.refineKept = { ...(state.gates.refineKept ?? {}), [r.point]: r.pressure };
 }
 
 /** Adds qi to the acupoint being refined. A full rank is refined at once: refining never fails. */
@@ -221,6 +240,7 @@ export function addRefinePressure(g: GameContext, qi: number): number {
   const s = g.state;
   const r = s.gates.refining;
   if (!r || refineBlocker(s, r.point)) {
+    setDownRefining(s);
     s.gates.refining = null;
     return 0;
   }
@@ -232,13 +252,56 @@ export function addRefinePressure(g: GameContext, qi: number): number {
     addStat(s, 'acupointsRefined');
     // It goes straight on to the next rank, as far as your realm allows (O_foR_LiL_olD: refining
     // stopped at every rank, and had to be started again each time).
-    const next = refineBlocker(s, r.point);
-    s.gates.refining = next ? null : { point: r.point, pressure: 0 };
-    g.log(
-      `${ACUPOINTS[r.point].name} is refined to rank ${refinedRank(s, r.point)}.${next ? '' : ' The refining goes on to the next.'}`,
-      'success',
-    );
+    // With "least refined first" on, it goes on to whichever acupoint is furthest behind instead.
+    const onward = s.gates.refineLowest ? lowestRefinable(s) : refineBlocker(s, r.point) ? null : r.point;
+    const done = `${ACUPOINTS[r.point].name} is refined to rank ${refinedRank(s, r.point)}.`;
+    s.gates.refining = null;
+    if (onward) takeUp(s, onward);
+    g.log(`${done}${!onward ? '' : onward === r.point ? ' The refining goes on to the next.' : ` The refining goes on to ${ACUPOINTS[onward].name}.`}`, 'success');
     g.invalidate();
   }
   return used;
+}
+
+/** Start on an acupoint from whatever was left in it. */
+function takeUp(state: GameState, point: string): number {
+  const kept = keptPressure(state, point);
+  if (state.gates.refineKept) delete state.gates.refineKept[point];
+  state.gates.refining = { point, pressure: kept };
+  return kept;
+}
+
+/**
+ * The open acupoint furthest behind that can be refined now: the lowest rank, and among equals the
+ * first on the chart. Null when every one is refined as far as your realm allows.
+ */
+export function lowestRefinable(state: GameState): string | null {
+  let best: string | null = null;
+  for (const point of Object.keys(MINOR_BENEFITS)) {
+    if (refineBlocker(state, point)) continue;
+    if (best === null || refinedRank(state, point) < refinedRank(state, best)) best = point;
+  }
+  return best;
+}
+
+/**
+ * "Least refined first" (Blackshard, 2026-11-27): after each rank the refining moves to the acupoint
+ * furthest behind, instead of staying on the one you pressed until it is done. Switching it on
+ * starts on that acupoint if nothing is being refined.
+ */
+export function setRefineLowest(g: GameContext, on: boolean): void {
+  g.state.gates.refineLowest = on;
+  if (on) tendRefining(g);
+}
+
+/**
+ * With "least refined first" on and nothing being refined, begin on the acupoint furthest behind:
+ * when it is switched on, and each lap after, so a newly opened acupoint or a new realm's ranks are
+ * taken up without being asked.
+ */
+export function tendRefining(g: GameContext): void {
+  const s = g.state;
+  if (!s.gates.refineLowest || s.gates.refining) return;
+  const point = lowestRefinable(s);
+  if (point) startRefine(g, point);
 }

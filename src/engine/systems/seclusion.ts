@@ -11,8 +11,12 @@ import { addItem } from './inventory';
 import { ITEMS } from '../../data/items';
 import { deathAge } from './legacy';
 import type { EmergeReportState, GameContext, GameState } from '../state';
+import { isTravelling } from './place';
 
 // Closed-Door Seclusion. See docs/SPEC.md (M11) §1.
+
+/** Said when you try to seal a door while between two places. */
+const ON_THE_ROAD = 'You are on the road. Seal the door once you arrive.';
 
 function dayIndex(state: GameState): number {
   return Math.floor(state.time.worldSec / DAY_REAL_SEC);
@@ -39,6 +43,7 @@ export function facingWall(state: GameState): boolean {
 export function wallBlocker(state: GameState): string | null {
   if (state.player.karma === 0) return 'Heaven keeps no count against you. There is nothing to face.';
   if (inSeclusion(state)) return 'You are already sealed in.';
+  if (isTravelling(state)) return ON_THE_ROAD;
   if (state.action && state.action.type !== 'meditate') return 'Finish what you are doing first.';
   return null;
 }
@@ -97,6 +102,9 @@ export function seclusionBlocker(state: GameState, ctx: GameContext, termId: str
   if (state.player.realm < SECLUSION_REALM_REQ) {
     return 'A body that has not reached Qi Refining cannot be left alone that long.';
   }
+  // The road is walked meditating, which the next check lets through: a door was sealed halfway
+  // between two towns, while the road refused to be set out on from behind one (WhirlyKing, 2026-11-26).
+  if (isTravelling(state)) return ON_THE_ROAD;
   if (state.action && state.action.type !== 'meditate') return 'Finish what you are doing first.';
   // Sealed in for the soul only helps a soul that can still be nurtured.
   if (focus === 'soul') {

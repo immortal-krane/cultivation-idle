@@ -210,6 +210,16 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  139: (raw) => {
+    // Refining an acupoint keeps what was put into it when you stop or turn to another (Blackshard,
+    // 2026-11-27). Nothing was kept before, so nothing is waiting anywhere yet. "Least refined first"
+    // starts off: refining goes on as it did.
+    if (raw.gates) {
+      raw.gates.refineKept ??= {};
+      raw.gates.refineLowest ??= false;
+    }
+    return raw;
+  },
   138: (raw) => {
     // Keep up (Durendal's setting): up to eight now, and a pill may stop at a resistance you choose. The
     // items already kept up stay kept up; none has a cutoff yet, so each behaves exactly as before.

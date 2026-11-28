@@ -241,7 +241,7 @@ describe('keeping a bonus up while meditating', () => {
   });
 
   it('keeps the selections of a version 138 save, with no cutoff', () => {
-    expect(SAVE_VERSION).toBe(139);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(139);
     const raw = JSON.parse(JSON.stringify(createInitialState(5, 0)));
     raw.version = 138;
     raw.autoBuffs = [talisman, pill, 'craft_treatise', 'spirit_grass'];
