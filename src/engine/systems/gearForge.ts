@@ -23,6 +23,7 @@ import { nextFloat } from '../rng';
 import { spendStones, type GameContext, type GameState } from '../state';
 import { amount } from '../numText';
 import { addItem, itemCount, removeItem } from './inventory';
+import { carryDeeds } from './lifeMarks';
 import { isNatal, natalSpares } from './natal';
 import { isLocked } from './settlement';
 import { skillLevel } from './skills';
@@ -138,7 +139,9 @@ export function forgeAffix(g: GameContext, itemId: string, kind: 'family' | 'tra
   spendStones(s, forgeStones(itemId), 'Forging');
   removeItem(s, itemId, 1);
   addItem(s, out, 1);
-  g.log(`🔨 You forge ${ITEMS[out].name}${kind === 'family' ? `, band ${BAND_NAMES[band]}` : ''}.`, 'success');
+  // A weapon that has earned a name is still that weapon (systems/lifeMarks.ts).
+  const name = carryDeeds(s, itemId, out);
+  g.log(`🔨 You forge ${ITEMS[out].name}${kind === 'family' ? `, band ${BAND_NAMES[band]}` : ''}.${name ? ` It is still ${name}.` : ''}`, 'success');
   g.invalidate();
   return out;
 }
@@ -202,6 +205,8 @@ export function mergePreview(state: GameState, itemId: string): MergePreview | n
 /**
  * Merge two identical weapons. Both are spent, with the stones and the catalyst, whatever happens; on
  * success the merged weapon is given, once. Returns whether it held, or null if it could not be tried.
+ * A named weapon's deeds go to the merged one when it holds. When it fails nothing was made, so they
+ * are left where they were, as they are for a weapon sold: the life still remembers it.
  */
 export function mergeWeapons(g: GameContext, itemId: string): boolean | null {
   const s = g.state;
@@ -213,7 +218,8 @@ export function mergeWeapons(g: GameContext, itemId: string): boolean | null {
   const held = nextFloat(s.rng) < p.chance;
   if (held) {
     addItem(s, p.output, 1);
-    g.log(`⚒️ The merge holds: ${ITEMS[p.output].name}.`, 'success');
+    const name = carryDeeds(s, itemId, p.output);
+    g.log(`⚒️ The merge holds: ${ITEMS[p.output].name}.${name ? ` It is still ${name}.` : ''}`, 'success');
   } else {
     g.log(`⚒️ The merge fails. Both ${ITEMS[itemId].name}s are lost.`, 'warning');
   }
