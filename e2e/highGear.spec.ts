@@ -45,6 +45,9 @@ test.describe('the ranks above Core Formation have something to make', () => {
     await page.locator('#main details').evaluateAll((els) => {
       for (const el of els) (el as HTMLDetailsElement).open = true;
     });
+    // A band shows its recipes a page at a time now: ask for the rest of each, as a player would.
+    const more = page.locator('#main details').getByRole('button', { name: /^Show \d+ more/ });
+    while (await more.count()) await more.first().click();
 
     // The whole line, mortal tiers included: these are the ranks that used to wear a realm-3 sword.
     const line = [

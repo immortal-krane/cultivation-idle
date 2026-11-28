@@ -297,6 +297,53 @@ export function gainInsightSpilling(g: GameContext, id: DaoId | null, amount: nu
   return amount - left;
 }
 
+/** Whether a Dao can take insight now (canLearn), for a page that offers one to choose. */
+export function daoCanLearn(state: GameState, id: DaoId): boolean {
+  return canLearn(state, id);
+}
+
+/** Whether your own Dao can take what your other Daos cannot hold. */
+function ownDaoCanLearn(state: GameState): boolean {
+  const u = state.uniqueDao;
+  return !!uniqueDaoDef(state) && u.level < MAX_DAO_LEVEL && u.percent < DAO_PERCENT_MAX;
+}
+
+/**
+ * Where a lesson's insight would go if it were given now, without giving it: the same Daos, in the
+ * same order and by the same sums as giveInsight (`first`, then your best Dao that can still learn,
+ * spilling on, then your own Dao). So a page can say what a seclusion term will really pay before the
+ * door is sealed: a term advertised its whole insight to a cultivator whose every Dao was at Unity,
+ * and paid none of it (a review, 2026-11-28). `lands` is in insight before your bonuses, as the
+ * amount is; `into` is the Daos it reaches, and `own` whether the rest goes into your own Dao.
+ */
+export function insightLanding(g: GameContext, amount: number, first: DaoId | null): { lands: number; into: DaoId[]; own: boolean } {
+  const s = g.state;
+  const bonus = 1 + g.mods().insightPct / 100;
+  // Each Dao's comprehension as it would stand part-way through the giving.
+  const filled = new Map<DaoId, number>();
+  const at = (id: DaoId) => filled.get(id) ?? s.daos[id].percent;
+  const open = (id: DaoId) => canLearn(s, id) && at(id) < DAO_PERCENT_MAX;
+  const into: DaoId[] = [];
+  let left = Math.max(0, amount);
+  let target: DaoId | null = first && open(first) ? first : null;
+  for (let guard = 0; left > 0 && guard < ALL_DAO_ORDER.length; guard++) {
+    target ??= [...ALL_DAO_ORDER].filter(open).sort((a, b) => daoLevel(s, b) - daoLevel(s, a) || at(b) - at(a))[0] ?? null;
+    if (!target) break;
+    const bar = daoInsightBar(target, s.daos[target].level);
+    const give = Math.min(left, (((DAO_PERCENT_MAX - at(target)) / DAO_PERCENT_MAX) * bar) / bonus);
+    // What it comes to once given, as gainInsight works it out: the soul's imprint, heaven's tide, your bonuses.
+    let gained = give;
+    if (s.soul?.imprint === target && s.soul.rank >= IMPRINT_RANK) gained *= IMPRINT_INSIGHT_MULT;
+    gained *= tideInsightMult(s, target) * bonus;
+    filled.set(target, Math.min(DAO_PERCENT_MAX, at(target) + (gained / bar) * DAO_PERCENT_MAX));
+    if (!into.includes(target)) into.push(target);
+    left -= give;
+    target = null;
+  }
+  const own = left > 0 && ownDaoCanLearn(s);
+  return { lands: own ? Math.max(0, amount) : Math.max(0, amount) - left, into, own };
+}
+
 /**
  * The Dao you are working on, if any: the one you are contemplating, the one your seclusion is for,
  * or the first in your queue. A lesson's insight goes there first.

@@ -61,13 +61,26 @@ test.describe('the profession pages', () => {
 
   test('every recipe is still reachable, just folded', async ({ page }) => {
     await openSkill(page, 'Artifact Forging');
-    // Folded is not gone: the cards are in the document, and opening a band shows them.
-    const total = await page.locator('#main .card').count();
-    expect(total, 'recipes disappeared rather than folding').toBeGreaterThan(100);
+    // Folded is not gone. A closed band holds no cards now (they are made when it is opened, a page
+    // at a time: 432 of them cost over a second to show six headings), so reachable is proved the
+    // way a player reaches them: open a band, and ask for more until there is no more to ask for.
+    await expect(page.locator('#main details:not(.work-queue) .card'), 'a closed band drew its cards anyway').toHaveCount(0);
     await page.locator('#main details summary').first().click();
     await expect(page.locator('#main details[open]')).toHaveCount(1);
+    await expect(page.locator('#main details[open] .card').first()).toBeVisible();
     await page.locator('#main details summary').nth(1).click();
     await expect(page.locator('#main details[open]'), 'opening a second band shut the first').toHaveCount(2);
+
+    // Every band open and every page asked for: all the recipes are there.
+    const bands = page.locator('#main details:not(.work-queue)').filter({ has: page.locator('.venue-title', { hasText: /^Levels / }) });
+    const n = await bands.count();
+    for (let i = 0; i < n; i++) {
+      if (!(await bands.nth(i).evaluate((el) => (el as HTMLDetailsElement).open))) await bands.nth(i).locator('> summary').click();
+      const more = bands.nth(i).getByRole('button', { name: /^Show \d+ more/ });
+      while (await more.count()) await more.click();
+    }
+    const total = await bands.locator('.card').count();
+    expect(total, 'recipes disappeared rather than folding').toBeGreaterThan(100);
   });
 
   // Short pages were once shown whole. The owner asked for Woodcutting to have sections like Herb

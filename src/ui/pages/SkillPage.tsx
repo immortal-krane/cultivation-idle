@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { itemName } from '../../data/itemNames';
 import { WearForThis } from '../WearForThis';
 import { goalHave } from '../../engine/systems/presets';
@@ -27,6 +27,7 @@ import { isQualitySkill, professionLevelBonus } from '../../engine/systems/craft
 import { sourcePageOf } from '../../engine/systems/skills';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
+import { useFocusRequest } from '../focus';
 import { ItemName } from '../ItemTip';
 import { CRAFT_JOB_MAX, MASTERED_COMPREHENSION } from '../../data/crafting';
 import { recipeKind, recipeKinds, recipeMatches } from '../recipeFind';
@@ -402,31 +403,101 @@ function FavouriteRecipes({ skill }: { skill: SkillId }) {
   );
 }
 
+/** How many of a band's recipes show at once; the rest come a page at a time. */
+export const BAND_PAGE = 40;
+
 function Bands({ skill, level }: { skill: SkillId; level: number }) {
   const s = useGame().state;
+  // The recipe asked for from elsewhere (a goal, an ingredient, search): its band opens to the page
+  // that holds it, so the card is there to be found and lit (ui/focus.ts).
+  const [focus, setFocus] = useState<string | null>(null);
+  useFocusRequest((key) => {
+    if (key.startsWith('recipe:')) setFocus(key.slice('recipe:'.length));
+  });
   return (
     <>
-      {bandsFor(recipesFor(s, skill), level, s.player.realm).map((band) => (
-        <details key={band.floor} className="panel venue mb-3">
-          <summary>
-            <span className="venue-title">
-              Levels {band.floor + 1}&ndash;{Math.min(MAX_SKILL_LEVEL, band.floor + BAND_SIZE)}
-              {band.here && <span className="fold-here"> you are here</span>}
+      {bandsFor(recipesFor(s, skill), level, s.player.realm).map((band) => {
+        const at = focus ? band.actions.findIndex((a) => a.id === focus) : -1;
+        return <BandFold key={band.floor} skill={skill} band={band} reveal={at >= 0 ? at : undefined} onClosed={() => setFocus(null)} />;
+      })}
+    </>
+  );
+}
+
+/**
+ * One level band, folded. Its cards are made when it is opened, and a page at a time: a closed fold
+ * still held every card, so Artifact Forging drew 432 recipes and 21,900 elements to show six
+ * headings, 255 of them in the one band of levels 81 to 100 (a review, 2026-11-28). A recipe asked
+ * for opens its band at the page that holds it, the pages before it one press away. A band asked
+ * for from elsewhere is opened on the element, as ui/focus.ts opens a fold, never by an `open`
+ * attribute: every fold starts closed (ui/folds.test.ts).
+ */
+function BandFold({ skill, band, reveal, onClosed }: { skill: SkillId; band: Band; reveal?: number; onClosed: () => void }) {
+  const fold = useRef<HTMLDetailsElement>(null);
+  const [opened, setOpened] = useState(false);
+  // The stretch of the band in view: its first page, or the page of the recipe asked for.
+  const [[from, to], setShown] = useState<[number, number]>([0, BAND_PAGE]);
+  const [asked, setAsked] = useState(reveal);
+  if (reveal !== asked) {
+    setAsked(reveal);
+    if (reveal !== undefined && (reveal < from || reveal >= to)) {
+      const start = Math.floor(reveal / BAND_PAGE) * BAND_PAGE;
+      setShown([start, start + BAND_PAGE]);
+    }
+  }
+  const open = opened || reveal !== undefined;
+  const left = band.actions.length - to;
+  useEffect(() => {
+    if (reveal !== undefined && fold.current) fold.current.open = true;
+  }, [reveal]);
+  return (
+    <details
+      ref={fold}
+      className="panel venue mb-3"
+      onToggle={(e) => {
+        const now = e.currentTarget.open;
+        setOpened(now);
+        if (!now) {
+          setShown([0, BAND_PAGE]);
+          onClosed();
+        }
+      }}
+    >
+      <summary>
+        <span className="venue-title">
+          Levels {band.floor + 1}&ndash;{Math.min(MAX_SKILL_LEVEL, band.floor + BAND_SIZE)}
+          {band.here && <span className="fold-here"> you are here</span>}
+        </span>
+        <span className={`detail-2 ${band.available === 0 ? 'faint text-xs' : 'muted text-xs'}`}>
+          {band.available === 0
+            ? `${band.actions.length} still out of reach`
+            : `${band.available} of ${band.actions.length} open to you`}
+        </span>
+      </summary>
+      {open && (
+        <>
+          {from > 0 && (
+            <span className="row mb-2">
+              <button onClick={() => setShown([Math.max(0, from - BAND_PAGE), to])}>
+                Show {Math.min(BAND_PAGE, from)} earlier ({from} before)
+              </button>
             </span>
-            <span className={`detail-2 ${band.available === 0 ? 'faint text-xs' : 'muted text-xs'}`}>
-              {band.available === 0
-                ? `${band.actions.length} still out of reach`
-                : `${band.available} of ${band.actions.length} open to you`}
-            </span>
-          </summary>
+          )}
           <div className="grid">
-            {band.actions.map((a) => (
+            {band.actions.slice(from, to).map((a) => (
               <ActionCard key={a.id} skill={skill} action={a} />
             ))}
           </div>
-        </details>
-      ))}
-    </>
+          {left > 0 && (
+            <span className="row mt-2">
+              <button onClick={() => setShown([from, to + BAND_PAGE])}>
+                Show {Math.min(BAND_PAGE, left)} more ({left} left)
+              </button>
+            </span>
+          )}
+        </>
+      )}
+    </details>
   );
 }
 

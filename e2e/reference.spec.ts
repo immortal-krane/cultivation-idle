@@ -33,9 +33,23 @@ test.describe('the reference pages', () => {
     await open(page, 'Codex');
     const h = await height(page);
     expect(h, `the Codex is ${h}px tall`).toBeLessThan(2500);
-    // The cards are folded, not gone.
-    expect(await page.locator('#main .card').count()).toBeGreaterThan(100);
-    await expect(page.locator('#main details')).not.toHaveCount(0);
+    // The cards are folded, not gone. A closed group holds none now (they are made when it is opened,
+    // a page at a time: 1,994 of them cost two seconds to show twelve headings), so the groups must
+    // still account for every entry, and opening one must show its cards.
+    const groups = page.locator('#main details.venue');
+    await expect(groups).not.toHaveCount(0);
+    await expect(page.locator('#main .card'), 'a closed group drew its cards anyway').toHaveCount(0);
+    const totals = (await groups.locator('> summary').allInnerTexts()).map((t) => Number(t.match(/\/ (\d+) recorded/)?.[1] ?? 0));
+    expect(totals.reduce((a, b) => a + b, 0), 'entries disappeared rather than folding').toBeGreaterThan(100);
+    // The biggest group, opened: a page of it, and the way to the rest.
+    const big = totals.indexOf(Math.max(...totals));
+    await groups.nth(big).locator('> summary').click();
+    const cards = groups.nth(big).locator('.grid > .card');
+    await expect(cards).toHaveCount(Math.min(60, totals[big]));
+    if (totals[big] > 60) {
+      await groups.nth(big).getByRole('button', { name: /^Show \d+ more/ }).click();
+      await expect(cards).toHaveCount(Math.min(120, totals[big]));
+    }
   });
 
   test('every Codex group says how much of it you have found', async ({ page }) => {

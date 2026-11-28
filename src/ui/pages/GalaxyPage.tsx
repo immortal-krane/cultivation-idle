@@ -22,6 +22,7 @@ import { canDrawGalaxy, type GalaxyView } from '../../world3d/galaxy/view';
 import { PageGlyph } from '../art/Art';
 import { PageHeader } from '../components';
 import { useGo } from '../go';
+import { useFocusRequest } from '../focus';
 import { useGame } from '../useGame';
 import { WorldGrowthPanel, WorldsSummary } from './WorldGrowthPanel';
 
@@ -95,12 +96,26 @@ export function GalaxyPage() {
   const bonus = Math.floor(myriadDaos(s) / MYRIAD_BONUS_EVERY) * MYRIAD_BONUS_PCT;
 
   const pickWorld = (index: number) => setView({ level: 'world', index });
-  // From further down the page (the list, the ledger): the world's card is at the top, so go to it,
-  // or the click seemed to do nothing (a review: Dao of Infinity's card 821 pixels above the screen).
+  // From further down the page (the list, the ledger): go to the world's own card, or the click seemed
+  // to do nothing (a review: Dao of Infinity's card 821 pixels above the screen). To the card, not the
+  // panel's top: on a phone the galaxy fills the screen above it, and the list's own scroll to the top
+  // of the page then left the card at 953 pixels and its offering at 1,554 (a review, 2026-11-28).
+  // A pick on the galaxy itself does not move the page, so looking around still works.
+  const [brought, setBrought] = useState(0);
   const showWorld = (index: number) => {
     pickWorld(index);
-    document.querySelector('.galaxy-panel')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+    setBrought((n) => n + 1);
   };
+  useEffect(() => {
+    if (!brought) return;
+    document.querySelector('[data-world-card]')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  }, [brought, reducedMotion]);
+  // Sent here for one world (the way back from finding it a steward): open it and go to its card.
+  useFocusRequest((key) => {
+    if (!key.startsWith('world:')) return;
+    const i = worldIndexOf(key.slice('world:'.length));
+    if (i >= 0) showWorld(i);
+  });
   const pickRegion = (region: string) => setView({ level: 'region', region });
   const chosen = view.level === 'world' ? WORLDS[view.index] : null;
   const region = view.level === 'region' ? view.region : chosen?.region ?? null;
@@ -191,7 +206,7 @@ function WorldCard({ world, lit, small, onRegion, go }: { world: WorldEntry; lit
   const key = world.daoId ?? smallWorldKey(world.small ?? 0);
   const isPinned = s.legacy.pinnedWorlds.includes(key);
   return (
-    <div className={`card col ${lit ? 'active' : ''}`} style={{ gap: 4 }} aria-live="polite">
+    <div className={`card col world-card ${lit ? 'active' : ''}`} style={{ gap: 4 }} aria-live="polite" data-world-card="">
       <div className="spread">
         <strong>{world.name}</strong>
         <span className={`text-sm ${lit ? 'jade' : 'muted'}`}>{lit ? 'Lit' : 'Not yet lit'}</span>
@@ -335,7 +350,7 @@ function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => v
       <ul className="galaxy-list">
         {rows.slice(0, shown).map((w) => (
           <li key={w.index}>
-            <button type="button" className="galaxy-row" onClick={() => { onPick(w.index); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+            <button type="button" className="galaxy-row" onClick={() => onPick(w.index)}>
               <span className={lit[w.index] ? 'jade' : 'muted'} aria-hidden="true">
                 {lit[w.index] ? '●' : '○'}
               </span>

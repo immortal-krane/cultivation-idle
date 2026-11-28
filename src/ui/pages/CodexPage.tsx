@@ -13,7 +13,7 @@ import { auctionBand } from '../../engine/systems/auction';
 import { LAST_OPEN_REALM, realmTitle } from '../../data/realms';
 import { updateSettings, useSettings } from '../../platform/settings';
 import type { BondDef } from '../../data/travellers';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFocusRequest } from '../focus';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
@@ -117,11 +117,48 @@ function ContributorsTab() {
  * the thing a player actually wants from a codex — how much of it they have found — was scattered
  * down the page as twelve little counters. Folded, those counters ARE the page, and the cards are
  * one click away when you want to look at something.
+ *
+ * The cards are made when the group is opened, and a page at a time (CODEX_PAGE): a closed fold still
+ * held every card, so the Items tab drew 1,994 of them and 39,500 elements to show twelve headings,
+ * and took over two seconds to open (a review, 2026-11-28). `reveal` is the place of a card that must
+ * be seen (ui/focus.ts): the group opens at the page that holds it, with the pages before it one
+ * press away, so a card deep in a long group does not bring hundreds with it. It is opened on the
+ * element, as ui/focus.ts opens a fold, never by an `open` attribute: every fold starts closed
+ * (ui/folds.test.ts).
  */
-function CodexSection({ title, found, total, children }: { title: ReactNode; found: number; total: number; children: ReactNode }) {
+function CodexSection({ title, found, total, cards, reveal, onClosed }: { title: ReactNode; found: number; total: number; cards: () => ReactNode[]; reveal?: number; onClosed?: () => void }) {
   const complete = found >= total;
+  const fold = useRef<HTMLDetailsElement>(null);
+  const [opened, setOpened] = useState(false);
+  // The stretch of the group in view: its first page, or the page of the card asked for.
+  const [[from, to], setShown] = useState<[number, number]>([0, CODEX_PAGE]);
+  const [asked, setAsked] = useState(reveal);
+  if (reveal !== asked) {
+    setAsked(reveal);
+    if (reveal !== undefined && (reveal < from || reveal >= to)) {
+      const start = Math.floor(reveal / CODEX_PAGE) * CODEX_PAGE;
+      setShown([start, start + CODEX_PAGE]);
+    }
+  }
+  const open = opened || reveal !== undefined;
+  const list = open ? cards() : [];
+  const after = list.length - to;
+  useEffect(() => {
+    if (reveal !== undefined && fold.current) fold.current.open = true;
+  }, [reveal]);
   return (
-    <details className="panel venue mb-3">
+    <details
+      ref={fold}
+      className="panel venue mb-3"
+      onToggle={(e) => {
+        const now = e.currentTarget.open;
+        setOpened(now);
+        if (!now) {
+          setShown([0, CODEX_PAGE]);
+          onClosed?.();
+        }
+      }}
+    >
       <summary>
         <span className="venue-title">{title}</span>
         <span className={complete ? 'jade text-xs' : 'faint text-xs'}>
@@ -129,7 +166,25 @@ function CodexSection({ title, found, total, children }: { title: ReactNode; fou
         </span>
       </summary>
       <Bar value={found} max={total} />
-      <div className="grid">{children}</div>
+      {open && (
+        <>
+          {from > 0 && (
+            <span className="row">
+              <button onClick={() => setShown([Math.max(0, from - CODEX_PAGE), to])}>
+                Show {Math.min(CODEX_PAGE, from)} earlier ({from} before)
+              </button>
+            </span>
+          )}
+          <div className="grid">{list.slice(from, to)}</div>
+          {after > 0 && (
+            <span className="row">
+              <button onClick={() => setShown([from, to + CODEX_PAGE])}>
+                Show {Math.min(CODEX_PAGE, after)} more ({after} left)
+              </button>
+            </span>
+          )}
+        </>
+      )}
     </details>
   );
 }
@@ -159,6 +214,15 @@ function ItemsTab() {
     setShown(CODEX_PAGE);
   };
   const categories = [...new Set(CODEX_ITEMS.map((i) => i.category))];
+  // The item asked for from elsewhere (search, a goal, an ingredient): its group opens to the page that
+  // holds it, and a search left in the box steps aside, so the card is there to be found (ui/focus.ts).
+  const [focus, setFocus] = useState<string | null>(null);
+  useFocusRequest((key) => {
+    const [kind, id] = key.split(':');
+    if (kind !== 'item' || !s.codex.items[id]) return;
+    setQuery('');
+    setFocus(id);
+  });
   // A search looks through what you have recorded, by name: an unknown item has no name to find.
   const q = query.trim().toLowerCase();
   const matches = q ? CODEX_ITEMS.filter((i) => s.codex.items[i.id] && i.name.toLowerCase().includes(q)) : [];
@@ -200,10 +264,17 @@ function ItemsTab() {
         categories.map((cat) => {
           const items = CODEX_ITEMS.filter((i) => i.category === cat);
           const found = items.filter((i) => s.codex.items[i.id]).length;
+          const at = focus ? items.findIndex((i) => i.id === focus) : -1;
           return (
-            <CodexSection key={cat} title={CATEGORY_NAMES[cat] ?? cat} found={found} total={items.length}>
-              {items.map((i) => (s.codex.items[i.id] ? <ItemCard key={i.id} id={i.id} /> : <Unknown key={i.id} hint={unknownHint(i.id)} />))}
-            </CodexSection>
+            <CodexSection
+              key={cat}
+              title={CATEGORY_NAMES[cat] ?? cat}
+              found={found}
+              total={items.length}
+              reveal={at >= 0 ? at : undefined}
+              onClosed={() => setFocus(null)}
+              cards={() => items.map((i) => (s.codex.items[i.id] ? <ItemCard key={i.id} id={i.id} /> : <Unknown key={i.id} hint={unknownHint(i.id)} />))}
+            />
           );
         })
       )}
@@ -327,8 +398,8 @@ function MonstersTab() {
           title={region.name}
           found={region.monsters.filter((id) => (s.stats[`kill_${id}`] ?? 0) > 0).length}
           total={region.monsters.length}
-        >
-          {region.monsters.map((id) => {
+          cards={() =>
+            region.monsters.map((id) => {
               const m = MONSTERS[id];
               const kills = s.stats[`kill_${id}`] ?? 0;
               if (!kills) return <Unknown key={id} hint={realmStageName(m.realm, m.stage)} />;
@@ -359,9 +430,10 @@ function MonstersTab() {
                     </span>
                   )}
                 </div>
-            );
-          })}
-        </CodexSection>
+              );
+            })
+          }
+        />
       ))}
     </>
   );
@@ -382,8 +454,8 @@ function TechniquesTab() {
           }
           found={TECHNIQUE_LIST.filter((t) => t.path === path.id && known.has(t.id)).length}
           total={TECHNIQUE_LIST.filter((t) => t.path === path.id).length}
-        >
-          {TECHNIQUE_LIST.filter((t) => t.path === path.id).map((t) =>
+          cards={() =>
+            TECHNIQUE_LIST.filter((t) => t.path === path.id).map((t) =>
               known.has(t.id) ? (
                 <div key={t.id} className="card">
                   <div className="spread">
@@ -394,10 +466,11 @@ function TechniquesTab() {
                   <span className="text-xs">{techniqueEffects(t).join(' ')}</span>
                 </div>
               ) : (
-            <Unknown key={t.id} hint={howToLearn(t)} />
-            ),
-          )}
-        </CodexSection>
+                <Unknown key={t.id} hint={howToLearn(t)} />
+              ),
+            )
+          }
+        />
       ))}
     </>
   );

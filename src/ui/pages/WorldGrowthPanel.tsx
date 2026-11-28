@@ -22,6 +22,8 @@ import { activeSanctuaries, sanctuaryBonus, sanctuaryName, sanctuarySlots } from
 import { expeditionBlocker, expeditionCost, expeditionHours, expeditionSlots } from '../../engine/systems/expeditions';
 import { mainWorldLit } from '../../engine/systems/worlds';
 import { useGame } from '../useGame';
+import { useGo } from '../go';
+import { setCameFrom } from '../cameFrom';
 
 const WorldPlanet = lazy(() => import('../../world3d/galaxy/WorldPlanet'));
 
@@ -120,6 +122,7 @@ export function WorldGrowthPanel({ world }: { world: WorldEntry }) {
 function Steward({ worldKey: key, region }: { worldKey: string; region: string }) {
   const game = useGame();
   const s = game.state;
+  const go = useGo();
   const dev = worldDev(s, key);
   const disciples = s.lineage.disciples;
   const current = disciples.find((d) => d.uid === dev?.steward);
@@ -138,7 +141,26 @@ function Steward({ worldKey: key, region }: { worldKey: string; region: string }
           </button>
         </div>
       ) : disciples.length === 0 ? (
-        <span className="text-sm muted">A disciple of your own could tend this world while you do other things. Take one on the Lineage page.</span>
+        // By the page's own name, with the way there and back: it said "the Lineage page", which no
+        // page is called, to a sect master with 44 disciples and none of their own (a review, 2026-11-28).
+        <div className="col" style={{ gap: 4 }}>
+          <span className="text-sm muted">
+            A disciple of your own could tend this world while you do other things. A sect&rsquo;s disciples serve the sect: a steward is one you have taken on yourself,
+            at your door on Master &amp; Disciples.
+          </span>
+          <div>
+            <button
+              type="button"
+              className="small"
+              onClick={() => {
+                setCameFrom({ to: 'lineage', page: 'galaxy', focus: `world:${key}`, label: worldName(key) });
+                go('lineage', 'lineage:door');
+              }}
+            >
+              Recruit a personal disciple
+            </button>
+          </div>
+        </div>
       ) : (
         <div className="row wrap" style={{ gap: 6, alignItems: 'center' }}>
           <select aria-label="Disciple to send" value={chosen ?? ''} onChange={(e) => setPick(Number(e.target.value))}>

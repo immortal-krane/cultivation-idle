@@ -139,6 +139,11 @@ export const REMAKE_REALM = 32;
 export const REMAKE_COST = 3;
 const REMAKE_OFFERING = 'law_shard';
 
+/** Whether today's one remake, shared by both universes, has been used. */
+export function remakeSpent(state: GameState, now: number): boolean {
+  return state.beyond.remakeDay === localDateKey(now);
+}
+
 /** Why this epoch cannot be remade into this shape now, or null. */
 export function remakeBlocker(state: GameState, which: UniverseKey, index: number, shapeId: string, now: number): string | null {
   if (state.player.realm < REMAKE_REALM) return `Unmaking and remaking is a ${realmTitle(REMAKE_REALM)}’s.`;
@@ -147,7 +152,7 @@ export function remakeBlocker(state: GameState, which: UniverseKey, index: numbe
   if (!epoch || index >= u.shapes.length) return 'Only an epoch already formed can be unmade.';
   if (!epoch.shapes.some((x) => x.id === shapeId)) return 'That is not a shape it could take.';
   if (u.shapes[index] === shapeId) return 'It already has that shape.';
-  if (state.beyond.remakeDay === localDateKey(now)) return 'You have unmade an epoch today. Tomorrow.';
+  if (remakeSpent(state, now)) return 'You have unmade an epoch today. Tomorrow.';
   if (itemCount(state, REMAKE_OFFERING) < REMAKE_COST) return `Needs ${REMAKE_COST} ${ITEMS[REMAKE_OFFERING].name}s; you have ${itemCount(state, REMAKE_OFFERING)}.`;
   return null;
 }

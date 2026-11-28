@@ -3,7 +3,7 @@ import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
 import { DAY_REAL_SEC } from '../../data/time';
 import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, momentsFor, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type MomentKind, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
 import { addKarma } from './karma';
-import { feedDaos, gainInsightSpilling, giveInsight } from './dao';
+import { feedDaos, gainInsightSpilling, giveInsight, insightLanding } from './dao';
 import type { DaoId } from '../../data/daos';
 import { addCultivatedQi, addStability, addTurbulence, lapSeconds, qiPerLap } from './circulation';
 import { chance, randInt } from '../rng';
@@ -178,7 +178,8 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
   // A term carried to its end pays in full. Breaking it early keeps a quarter, and costs the
   // certainty you had in yourself.
   // A Thousand Years keeps more of it.
-  const share = early ? Math.min(1, EARLY_EXIT_KEEP * (1 + abilityValue(s, 'stone') / 100)) * (served / term.days) : 1;
+  const exit = earlyExit(s);
+  const share = early ? exit.keep * (served / term.days) : 1;
   const insight = Math.round(termInsight(term, s.seclusion.focus, s.player.realm) * share);
 
   // To the Dao chosen for the term, and on to your best Dao that can still learn whatever it cannot
@@ -189,9 +190,7 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
   // A moment still waiting when the door opens takes its default.
   if (s.seclusion.moment) answerMoment(ctx, MOMENTS[s.seclusion.moment.kind].fallback, true);
   if (landed.taken > 0) feedDaos(ctx, ['wisdom'], landed.taken * 0.25);
-  if (early && !atUnity(s, 'stone')) {
-    s.player.daoHeart = Math.max(0, s.player.daoHeart - EARLY_EXIT_DAO_HEART);
-  }
+  if (early) s.player.daoHeart = Math.max(0, s.player.daoHeart - exit.heartLoss);
 
   const missed = [...s.seclusion.missed];
   const wall = facingWall(s) ? s.seclusion.wall : null;
@@ -215,8 +214,16 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
   const heart = s.seclusion.focus === 'heart' ? ` Your Dao Heart stands at ${Math.round(s.player.daoHeart)}.` : '';
   // Sealed in for the soul pays soul force day by day, not insight at the end (Inirlan, 2026-11-21).
   const soulNote = s.seclusion.focus === 'soul' ? ' Your soul was nurtured a little each day behind the door; there is no insight at the end of it.' : '';
+  // Said as it happened: a cultivator with the Dao of Stone at Unity loses no certainty (a review, 2026-11-28).
+  const certainty = exit.heartLoss > 0;
   const text = early
-    ? `You break the seal after ${served} of ${term.days} days. ${s.seclusion.focus === 'insight' ? 'The insight you were owed is mostly gone, and so is some of your certainty.' : 'Some of your certainty goes with it.'}${heart}`
+    ? `You break the seal after ${served} of ${term.days} days. ${
+        s.seclusion.focus === 'insight'
+          ? `The insight you were owed is mostly gone${certainty ? ', and so is some of your certainty' : ''}.`
+          : certainty
+            ? 'Some of your certainty goes with it.'
+            : 'Your certainty holds.'
+      }${heart}`
     : `The door opens. ${term.days} days, and the world has moved without you.${heart}${soulNote}`;
   ctx.log(early ? '🚪 You break seclusion early.' : '🚪 You emerge from seclusion.', early ? 'warning' : 'realm');
   ctx.invalidate();
@@ -388,6 +395,31 @@ export function seclusionOutlook(ctx: GameContext, term: SeclusionTermDef, focus
   const now = seclusionMultiplier(s);
   const qi = (perSec / now) * termMultiplier(term, focus) * termRealSeconds(s, term);
   return { qi, insight: termInsight(term, focus, s.player.realm), heart: focus === 'heart' ? heartAfter(s.player.daoHeart, term.days) : s.player.daoHeart };
+}
+
+/**
+ * What breaking the seal early keeps and costs, by the abilities awake now: a quarter of the insight
+ * served and some Dao Heart, unless the Dao of Stone says otherwise (A Thousand Years keeps more, and
+ * at Unity costs no Dao Heart). The page's warnings and `emerge` both read it, so they cannot differ:
+ * the warning promised a loss of 8 to a cultivator who lost none (a review, 2026-11-28).
+ */
+export function earlyExit(state: GameState): { keep: number; heartLoss: number } {
+  return {
+    keep: Math.min(1, EARLY_EXIT_KEEP * (1 + abilityValue(state, 'stone') / 100)),
+    heartLoss: atUnity(state, 'stone') ? 0 : EARLY_EXIT_DAO_HEART,
+  };
+}
+
+/**
+ * Of a term's insight, how much your Daos can take as they stand, and which: the Dao chosen for the
+ * term first (else the first in your queue, as `focusDao` has it behind the door), then on as
+ * `giveInsight` pays. Nothing for a term not sealed for insight.
+ */
+export function termInsightLanding(ctx: GameContext, term: SeclusionTermDef, focus: SeclusionFocus, daoId: DaoId | null): { offered: number; lands: number; into: DaoId[]; own: boolean } {
+  const s = ctx.state;
+  const offered = termInsight(term, focus, s.player.realm);
+  if (offered <= 0) return { offered: 0, lands: 0, into: [], own: false };
+  return { offered, ...insightLanding(ctx, offered, daoId ?? s.daoQueue[0] ?? null) };
 }
 
 /** The cultivation multiplier a term grants for what it is for. */

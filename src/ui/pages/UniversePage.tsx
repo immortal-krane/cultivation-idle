@@ -15,12 +15,13 @@ import {
   REMAKE_COST,
   REMAKE_REALM,
   remakeBlocker,
+  remakeSpent,
   shaping,
   shapingSpeed,
 } from '../../engine/systems/universe';
 import { itemCount } from '../../engine/systems/inventory';
 import { PageGlyph } from '../art/Art';
-import { Bar, ModifierList, PageHeader } from '../components';
+import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration } from '../format';
 import { useGo } from '../go';
 import { useGame } from '../useGame';
@@ -50,6 +51,16 @@ export function UniversePage() {
             A {realmTitle(REMAKE_REALM)} can unmake an epoch already formed, in either universe, and choose again how it formed: once a day, for{' '}
             {REMAKE_COST} {ITEMS.law_shard.name}s ({itemCount(s, 'law_shard')} in your ring). The choices are under each epoch below.
           </span>
+          {/* Why every choice below is greyed, said once and in words: a phone has no tooltip to ask. */}
+          {remakeSpent(s, Date.now()) ? (
+            <span className="muted text-sm">You have unmade an epoch today. The next can be remade tomorrow.</span>
+          ) : itemCount(s, 'law_shard') < REMAKE_COST ? (
+            <span className="muted text-sm">
+              You need {REMAKE_COST} {ITEMS.law_shard.name}s to remake an epoch.
+            </span>
+          ) : (
+            <span className="jade text-sm">Today&rsquo;s remake is still yours to use. You are asked before anything is spent.</span>
+          )}
         </section>
       )}
       <MyriadDaos />
@@ -142,10 +153,38 @@ function Universe({ which }: { which: UniverseKey }) {
                     .filter((sh) => sh.id !== done.shape.id)
                     .map((sh) => {
                       const blocked = remakeBlocker(s, which, i, sh.id, now);
+                      // Asked first, with what is given up and what is gained: one press used to swap the
+                      // bonus, spend the shards and use up the day's remake for both universes (a review, 2026-11-28).
                       return (
-                        <button key={sh.id} className="small" disabled={!!blocked} title={blocked ?? sh.description} onClick={() => game.remakeEpoch(which, i, sh.id)}>
+                        <ConfirmButton
+                          key={sh.id}
+                          className="small"
+                          disabled={!!blocked}
+                          title={blocked ?? sh.description}
+                          confirm="Unmake and remake"
+                          onConfirm={() => game.remakeEpoch(which, i, sh.id)}
+                          question={
+                            <div className="col stack-2">
+                              <span>
+                                Unmake the {e.name} and make it again as {sh.name.toLowerCase()}?
+                              </span>
+                              <div className="col stack-1">
+                                <span className="muted text-sm">You give up {done.shape.name.toLowerCase()}</span>
+                                <ModifierList modifiers={done.shape.modifiers} />
+                              </div>
+                              <div className="col stack-1">
+                                <span className="muted text-sm">You gain {sh.name.toLowerCase()}</span>
+                                <ModifierList modifiers={sh.modifiers} />
+                              </div>
+                              <span className="text-sm">
+                                It costs {REMAKE_COST} {ITEMS.law_shard.name}s of the {itemCount(s, 'law_shard').toLocaleString()} in your ring, and it is today&rsquo;s one remake, for both
+                                universes: no other epoch can be remade until tomorrow.
+                              </span>
+                            </div>
+                          }
+                        >
                           Remake as {sh.name.toLowerCase()}
-                        </button>
+                        </ConfirmButton>
                       );
                     })}
                 </div>

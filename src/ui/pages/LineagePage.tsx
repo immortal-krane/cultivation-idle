@@ -1,5 +1,5 @@
 import { chancePct } from '../oddsText';
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { fmt } from '../format';
 import { DISCIPLE_TIERS } from '../../data/discipleStories';
 import { ITEMS } from '../../data/items';
@@ -31,6 +31,8 @@ import { graduateBlocker } from '../../engine/systems/ownSect';
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, Modal, ModifierList, PageHeader } from '../components';
 import { useGame } from '../useGame';
+import { useGo } from '../go';
+import { cameFromFor, setCameFrom } from '../cameFrom';
 import { GiftPicker } from '../GiftPicker';
 import { GATHERING_BOUTS, gatheringBlocker, gatheringChance, type GatheringResult } from '../../engine/systems/discipleGathering';
 
@@ -43,7 +45,7 @@ export function LineagePage() {
     <div>
       <PageHeader
         icon={<PageGlyph name="lineage" size={32} />}
-        title="Master and Disciple"
+        title="Master & Disciples"
         subtitle="A master gives you a shortcut you did not earn and a debt you did. Disciples cost you time and hand back understanding."
       />
 
@@ -82,45 +84,78 @@ export function LineagePage() {
 }
 
 function FindMaster() {
+  const s = useGame().state;
+  // The masters you have climbed past will never take you: they are folded, with the reason said once.
+  // Eighteen cards each ending in the same refusal stood between a late cultivator and their own
+  // disciples, 5,800 pixels down a phone (a review, 2026-11-28). Those still ahead of you stay in view.
+  const outgrown = MASTERS.filter((m) => s.player.realm > m.maxRealm && !s.lineage.formerMasters.includes(m.id));
+  const rest = MASTERS.filter((m) => !outgrown.includes(m));
+  const [opened, setOpened] = useState(false);
+  return (
+    <>
+      {rest.length > 0 && (
+        <div className="grid">
+          {rest.map((m) => (
+            <MasterCard key={m.id} master={m} />
+          ))}
+        </div>
+      )}
+      {outgrown.length > 0 && (
+        <details className={`panel venue${rest.length > 0 ? ' mt-4' : ''}`} onToggle={(e) => setOpened(e.currentTarget.open)}>
+          <summary>
+            <span className="venue-title">
+              {outgrown.length} {outgrown.length === 1 ? 'master' : 'masters'} you have outgrown
+            </span>
+            <span className="faint text-xs">{masterBlocker(s, outgrown[0].id)}</span>
+          </summary>
+          {opened && (
+            <div className="grid">
+              {outgrown.map((m) => (
+                <MasterCard key={m.id} master={m} quiet />
+              ))}
+            </div>
+          )}
+        </details>
+      )}
+    </>
+  );
+}
+
+/** One master to bow to, or why not. `quiet` leaves the reason out: the fold it sits in has said it. */
+function MasterCard({ master: m, quiet }: { master: (typeof MASTERS)[number]; quiet?: boolean }) {
   const game = useGame();
   const s = game.state;
+  const blocked = masterBlocker(s, m.id);
   return (
-    <div className="grid">
-      {MASTERS.map((m) => {
-        const blocked = masterBlocker(s, m.id);
-        return (
-          <section key={m.id} className={`card${blocked ? ' locked' : ''}`}>
-            {/* The name, and beneath it who they are: side by side, both wrapped in a narrow card. */}
-            <div>
-              <strong>{m.name}</strong>
-              <div className="muted text-sm"><em>{m.title}</em></div>
-            </div>
-            <span className="muted text-sm">{m.description}</span>
-            <ModifierList modifiers={m.modifiers} />
-            {m.gift && (
-              <span className="muted text-sm">
-                Gives you {ITEMS[m.gift]?.name ?? 'a scroll'} on the first day.
-              </span>
-            )}
-            <span className="faint text-xs">
-              Favour: {m.favour.name}. {m.favour.effect}
-            </span>
-            {blocked ? (
-              <span className="muted text-sm">{blocked}</span>
-            ) : (
-              <ConfirmButton
-                className="primary"
-                question={`Bow to ${m.name}? You may have only one master, and leaving later is remembered.`}
-                confirm="Bow"
-                onConfirm={() => game.takeMaster(m.id)}
-              >
-                Ask to be taken in
-              </ConfirmButton>
-            )}
-          </section>
-        );
-      })}
-    </div>
+    <section className={`card${blocked ? ' locked' : ''}`}>
+      {/* The name, and beneath it who they are: side by side, both wrapped in a narrow card. */}
+      <div>
+        <strong>{m.name}</strong>
+        <div className="muted text-sm"><em>{m.title}</em></div>
+      </div>
+      <span className="muted text-sm">{m.description}</span>
+      <ModifierList modifiers={m.modifiers} />
+      {m.gift && (
+        <span className="muted text-sm">
+          Gives you {ITEMS[m.gift]?.name ?? 'a scroll'} on the first day.
+        </span>
+      )}
+      <span className="faint text-xs">
+        Favour: {m.favour.name}. {m.favour.effect}
+      </span>
+      {blocked ? (
+        !quiet && <span className="muted text-sm">{blocked}</span>
+      ) : (
+        <ConfirmButton
+          className="primary"
+          question={`Bow to ${m.name}? You may have only one master, and leaving later is remembered.`}
+          confirm="Bow"
+          onConfirm={() => game.takeMaster(m.id)}
+        >
+          Ask to be taken in
+        </ConfirmButton>
+      )}
+    </section>
   );
 }
 
@@ -265,6 +300,10 @@ function MasterBond({ onMessage }: { onMessage: (m: string) => void }) {
 function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
   const game = useGame();
   const s = game.state;
+  const go = useGo();
+  // Sent here to find a steward for a world (ui/cameFrom.ts): the way back is offered at the door.
+  const [errand, setErrand] = useState(() => cameFromFor('lineage'));
+  useEffect(() => () => setCameFrom(null), []);
 
   if (!canTakeDisciples(s)) {
     return (
@@ -330,11 +369,29 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
 
       <Gathering />
 
-      <section className="panel col">
+      <section className="panel col" data-focus="lineage:door">
         <h3>At your door</h3>
         <span className="muted text-sm">
           They come and go. Leave them standing and others will take their place.
         </span>
+        {errand && (
+          <div className="row wrap" style={{ gap: 6, alignItems: 'center' }}>
+            <span className="text-sm">
+              {s.lineage.disciples.length > 0 ? `A disciple of yours can tend ${errand.label} now.` : `Take one on, and they can tend ${errand.label}.`}
+            </span>
+            <button
+              type="button"
+              className={`small${s.lineage.disciples.length > 0 ? ' primary' : ''}`}
+              onClick={() => {
+                setErrand(null);
+                setCameFrom(null);
+                go(errand.page, errand.focus);
+              }}
+            >
+              Back to {errand.label}
+            </button>
+          </div>
+        )}
         {s.lineage.candidates.length === 0 && <span className="muted">Nobody today.</span>}
         {s.lineage.candidates.map((c) => (
           <div key={c.uid} className="card">
