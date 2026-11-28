@@ -6,6 +6,7 @@ import { compareItems, itemName } from '../data/itemNames';
 import { realmTitle } from '../data/realms';
 import { itemSources } from '../engine/systems/codex';
 import { forgeBlocker, forgedParts, forgeOptions, forgeStones, mergePreview, wornTraits } from '../engine/systems/gearForge';
+import { deedsGoWith } from '../engine/systems/lifeMarks';
 import { skillLevel } from '../engine/systems/skills';
 import { ConfirmButton, ModifierList } from './components';
 import { describeModifier, fmt } from './format';
@@ -67,10 +68,25 @@ function PieceWork({ itemId, onSaid }: { itemId: string; onSaid: (m: string) => 
   const options = forgeOptions(s, itemId);
   const parts = forgedParts(itemId);
   const merge = mergePreview(s, itemId);
+  // A weapon that has earned a name keeps it through the forge when this is the last one you hold;
+  // while you keep another of it, the name stays with that one (engine/systems/lifeMarks.ts).
+  const name = s.weaponDeeds[itemId]?.name ?? null;
+  const forgedWithName = !!name && deedsGoWith(s, itemId, 1);
+  const mergedWithName = !!name && deedsGoWith(s, itemId, 2);
+  /** What to add to the result when the piece made carries a name. */
+  const still = (out: string, went: boolean) => {
+    const now = went ? game.state.weaponDeeds[out]?.name : null;
+    return now ? ` It is still ${now}.` : '';
+  };
   return (
     <div className="col stack-2">
       <div className="col" style={{ gap: 2 }}>
         <span className="text-sm">Now: {itemName(def.id)}</span>
+        {name && !blocked && (
+          <span className="jade text-sm">
+            {forgedWithName ? `${name} keeps its name and its deeds through the forge.` : `The name ${name} stays with the one you keep. This one is a spare.`}
+          </span>
+        )}
         <ModifierList modifiers={def.equip!.modifiers} />
       </div>
       {blocked && <span className="warning-text text-sm">{blocked}</span>}
@@ -98,7 +114,7 @@ function PieceWork({ itemId, onSaid }: { itemId: string; onSaid: (m: string) => 
               title={o.blocked ?? undefined}
               onClick={() => {
                 const out = game.forgeAffix(itemId, o.kind, o.id, o.material);
-                if (out) onSaid(`Forged: ${itemName(out)}.`);
+                if (out) onSaid(`Forged: ${itemName(out)}.${still(out, forgedWithName)}`);
               }}
             >
               Forge
@@ -128,11 +144,11 @@ function PieceWork({ itemId, onSaid }: { itemId: string; onSaid: (m: string) => 
           ) : (
             <ConfirmButton
               className="small danger"
-              question={`Merge two ${itemName(def.id)}? At ${chancePct(merge.chance)}, both are lost if it fails.`}
+              question={`Merge two ${itemName(def.id)}?${mergedWithName ? ` One is ${name}.` : ''} At ${chancePct(merge.chance)}, both are lost if it fails.`}
               confirm="Merge them"
               onConfirm={() => {
                 const r = game.mergeWeapons(itemId);
-                if (r !== null) onSaid(r ? `The merge holds: ${itemName(merge.output)}.` : `The merge fails: both ${itemName(def.id)} are lost.`);
+                if (r !== null) onSaid(r ? `The merge holds: ${itemName(merge.output)}.${still(merge.output, mergedWithName)}` : `The merge fails: both ${itemName(def.id)} are lost.`);
               }}
             >
               Merge

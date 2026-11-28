@@ -146,6 +146,40 @@ export function markMaster(s: GameState, masterId: string): void {
   s.lifeMarks.firstMaster ??= masterId;
 }
 
+// ── A weapon remade at the forge ──
+//
+// Deeds are kept under a piece's exact id, and forging or merging a piece gives it a new one
+// (`iron_sword` becomes `iron_sword@edge3r0`). Nothing carried them across, so a sword named over
+// 6,000 kills came off the anvil with no name, no deeds and no bonus (audit AD-0079, 2026-11-26).
+
+/**
+ * Whether a weapon's deeds, and so its name, would go with it if this many of it left your ring to
+ * be remade: one for a forging, two for a merge. They go when it is the last you hold. While you
+ * keep another of the same piece, in your hand or your ring, the name stays with that one: the one
+ * you wear is the one that earned it, and the forge only ever takes a piece from the ring.
+ */
+export function deedsGoWith(state: GameState, itemId: string, taken: number): boolean {
+  if (!state.weaponDeeds[itemId]) return false;
+  return !Object.values(state.equipment).includes(itemId) && (state.bank[itemId] ?? 0) <= taken;
+}
+
+/**
+ * A weapon remade at the forge is still that weapon: once the old piece is gone from your ring and
+ * the new one is in it, its deeds pass to what it became, and it goes on counting from there. If
+ * what it became has deeds of its own, the greater are kept, as with an heirloom (lifeEchoes.ts);
+ * either way none are left on a piece you no longer hold, so a life leaves one heirloom, not two.
+ * Returns the name it carries there, or null when it has none or nothing was moved.
+ */
+export function carryDeeds(state: GameState, from: string, to: string): string | null {
+  const old = state.weaponDeeds[from];
+  if (!old || from === to || !deedsGoWith(state, from, 0)) return null;
+  const mine = state.weaponDeeds[to];
+  const kept = mine && deedScore(mine) > deedScore(old) ? mine : old;
+  state.weaponDeeds[to] = kept;
+  delete state.weaponDeeds[from];
+  return kept.name;
+}
+
 /** Why this name cannot be given, or null. */
 export function renameBlocker(state: GameState, itemId: string, name: string): string | null {
   if (!state.weaponDeeds[itemId]?.name) return 'Only a weapon that has earned a name can be renamed.';
