@@ -46,6 +46,9 @@ image **is**, not where it came from or when.
 | `headers/<page-id>.png`, `headers/skill-<skill-id>.png` | The painting at the head of each page. `headers/cultivation.png` is also the title screen's backdrop. |
 | `skills/<skill-id>.png`, `techniques/<technique-id>.png` | Profession and technique icons (OTHER-ART-PROMPTS.txt and TECHNIQUE-PROMPTS.txt). The profession icons show on each profession's page. |
 | `models/cast/<id>.glb`, `models/buildings/<id>.glb`, `models/monsters/<id>.glb` | 3D models for the walk (OTHER-ART-PROMPTS.txt), taken in as each kind is wired up. |
+| `blender/<name>.py`, `blender/out/<name>.glb` | The buildings built in Blender, a recipe each, and the game files they export (not shipped from here: a model is copied to `models/buildings/` when a town is given it, docs/NEW-BUILDINGS-PLACEMENT.md). `blender/buildings.blend` holds them all; `blender/studio.py` says how to build one. |
+| `blender/props/<name>.py`, `blender/out/props/<name>.glb` | The 22 street, farm and courtyard props built the same way (barrels, carts, the well, the stele and so on), in rows in front of the buildings in `buildings.blend`. Those the game places are copied to `models/buildings/` (docs/PROPS-PLACEMENT.md); the stone lion is not. |
+| `archive/meshy-buildings/<name>.glb` | The Meshy model a Blender remake replaced, kept so the swap can be undone: copy it back over `models/buildings/<name>.glb` and run `npm run art` (docs/MESHY-BUILDINGS-REMAKE.md). |
 | `models/player-male.glb`, `models/player-female.glb` | The 3D player for the walking mode: made from the player portrait with an image-to-3D generator, rigged and animated in Mixamo, clips named "Idle", "Walk", "Run", "Attack", one binary glTF under 6 MB. Steps in docs/SPEC.md (M19). Until one is here the stand-in figure walks. |
 
 The eight region ids, exactly:

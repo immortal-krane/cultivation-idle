@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildingModelName, coloursFor, fitBuilding, glowingPaint, isGilt, keepsGilt, NO_PART, paintedIn, paintParts, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, ZONE } from './buildingModels';
+import { buildingModelName, coloursFor, fitBuilding, glowingPaint, isGilt, keepsGilt, NO_PART, paintedIn, paintParts, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, skyLightOf, ZONE } from './buildingModels';
 import { piece, SECT_STYLE, TOWN_STYLE, type Style } from './site';
 
 /** Buildings made as 3D models (buildingModels.ts): which, where, and in whose colours. */
@@ -20,6 +20,15 @@ describe('which model draws a piece', () => {
     expect(buildingModelName(piece('house', 0, 0, 0, 7, 7, marsh), all)).toBe('hut');
     expect(buildingModelName(piece('teahouse', 0, 0, 0, 7, 7, marsh), all)).toBe('hut');
     expect(buildingModelName(piece('hut', 0, 0, 0, 6, 5, marsh, { stilts: true }), all)).toBe('stiltHut');
+  });
+
+  it('is the one a piece names for itself once that has shipped, and its kind\'s own until then', () => {
+    const apothecary = piece('house', 0, 0, 0, 7, 7, TOWN_STYLE.azureFoothills, { model: 'apothecary' });
+    expect(buildingModelName(apothecary, all)).toBe('apothecary');
+    expect(buildingModelName(apothecary, (n) => n === 'house')).toBe('house');
+    expect(buildingModelName(apothecary, () => false)).toBeNull();
+    // A well has no other look to fall back on.
+    expect(buildingModelName(piece('well', 0, 0, 0, 3.6, 3.6, TOWN_STYLE.azureFoothills), all)).toBe('wellPavilion');
   });
 
   it('waits, for a piece with a signboard, until the model says where the board hangs', () => {
@@ -241,3 +250,19 @@ describe('paint that gives its own light', () => {
   });
 });
 
+describe('how much of the sky’s light a model takes', () => {
+  it('gives a prop the most, a dark-walled building more than a plaster one, and the rest what they had', () => {
+    for (const prop of ['stoneBath', 'outdoorWeaponRack', 'practiceDummy', 'stele', 'wineJars']) expect(skyLightOf(prop), prop).toBe(4);
+    // Logs, planks, stone and mud: black on the side away from the sun under the light set for plaster.
+    for (const dark of ['snowLodge', 'wellPavilion', 'granary', 'fisherHut', 'watchtower', 'thatchCottage', 'memorialArch', 'stiltHut']) expect(skyLightOf(dark), dark).toBe(3);
+    expect(skyLightOf('earthHouse')).toBe(2);
+    // The small things remade in Blender: brick, bronze and dark planks, then paler stone and steel; a
+    // waystone's face is turned from the sun most of the day, and takes what a stone prop does.
+    for (const dark of ['chimney', 'cauldron', 'boat']) expect(skyLightOf(dark), dark).toBe(3);
+    for (const grey of ['swordMonument', 'starArray']) expect(skyLightOf(grey), grey).toBe(2);
+    expect(skyLightOf('waystone')).toBe(4);
+    expect(skyLightOf('lantern')).toBe(1);
+    // Plaster-walled, whoever built them: as dark in shade as each other, and left alone.
+    for (const pale of ['house', 'hall', 'teahouse', 'apothecary', 'shophouse', 'inn', 'wineShop', 'farmhouse', 'smithy', 'mountainTemple', 'bambooHouse']) expect(skyLightOf(pale), pale).toBe(1);
+  });
+});

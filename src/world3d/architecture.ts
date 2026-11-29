@@ -440,6 +440,34 @@ function shrine(out: Out, p: Piece) {
   glow.box(0.3, 0.3, 0.3, '#ffb34a', 0, 1.55, 0);
 }
 
+/** A well under its pavilion, until its model arrives: a platform, four posts, a roof, the stone curb. */
+function well(out: Out, p: Piece) {
+  const { body } = out;
+  body.box(p.w, 0.4, p.d, p.style.base, 0, 0.2, 0);
+  for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) body.cylinder(0.16, 0.16, 2.7, p.style.pillar, (x * (p.w - 0.9)) / 2, 1.75, (z * (p.d - 0.9)) / 2, 6);
+  body.add(roofGeometry(p.w + 0.6, p.d + 0.6, 1.2, 0.6, 0.35), p.style.roof, Kit.at(0, 3.1, 0));
+  body.cylinder(0.85, 0.9, 0.9, p.style.base, 0, 0.85, 0, 10);
+}
+
+/** A memorial arch, until its model arrives: four stone pillars, a beam over each opening, the middle one higher. */
+function paifang(out: Out, p: Piece) {
+  const { body } = out;
+  const stone = '#9d9b96';
+  for (const [x, h] of [[-0.46, 4.2], [-0.19, 5.7], [0.19, 5.7], [0.46, 4.2]]) body.box(0.7, h, 0.7, stone, x * p.w, h / 2, 0);
+  body.box(p.w * 0.42, 0.6, 0.6, stone, 0, 5.2, 0);
+  for (const s of [-1, 1]) body.box(p.w * 0.3, 0.5, 0.5, stone, s * p.w * 0.325, 3.7, 0);
+}
+
+/** A watchtower, until its model arrives: a stone foot, a storey of wall, a lookout under a roof. */
+function tower(out: Out, p: Piece) {
+  const { body } = out;
+  body.box(p.w, 3.4, p.d, p.style.base, 0, 1.7, 0);
+  body.box(p.w * 0.72, 2.5, p.d * 0.72, p.style.wall, 0, 4.65, 0);
+  body.box(p.w * 0.95, 0.22, p.d * 0.95, p.style.pillar, 0, 6.0, 0);
+  for (const [x, z] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) body.cylinder(0.15, 0.15, 2.3, p.style.pillar, x * p.w * 0.32, 7.25, z * p.d * 0.32, 6);
+  body.add(roofGeometry(p.w + 0.9, p.d + 0.9, 1.25, 0.6, 0.35), p.style.roof, Kit.at(0, 8.4, 0));
+}
+
 function sword(out: Out) {
   const { body } = out;
   body.box(3.4, 1, 3.4, '#8d8a80', 0, 0.5, 0);
@@ -831,6 +859,9 @@ export function buildSite(site: Site, elsewhere: (p: Piece) => boolean = () => f
       case 'terraceStair': terraceStair(out, p); break;
       case 'chimney': chimney(out, p); break;
       case 'shrine': shrine(out, p); break;
+      case 'well': well(out, p); break;
+      case 'tower': tower(out, p); break;
+      case 'paifang': paifang(out, p); break;
       case 'sword': sword(out); break;
       case 'bell': bell(out, p); break;
       case 'cauldron': cauldron(out); break;
@@ -858,6 +889,8 @@ export function buildSite(site: Site, elsewhere: (p: Piece) => boolean = () => f
       case 'tallBanner': tallBanner(out); break;
       case 'stairs': stairs(out, p); break;
       case 'post': break;
+      // A prop is drawn by its model alone: until that arrives there is nothing, which is better than a box.
+      case 'prop': break;
     }
     out.body.pop();
     out.glow.pop();

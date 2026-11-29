@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { besideTrunks, fits, keepTo, prominence, windBent, WIND } from './placement';
-import { siteFor } from './site';
+import { PROP_KINDS, siteFor, TOWN_RADIUS } from './site';
 import { heightAt, scatter, slopeAt } from './terrain';
 import { GROW, growRule, undergrowthFor } from './undergrowth';
 
@@ -110,6 +110,154 @@ describe('terrace farmhouses', () => {
   it('are only in the foothills', () => {
     expect(marsh.places.some((p) => p.name === 'A terrace farmhouse')).toBe(false);
   });
+
+  it('are drawn as the farmhouse with its yard, on ground levelled for all of it', () => {
+    const farms = foothills.pieces.filter((p) => p.model === 'farmhouse');
+    expect(farms.length).toBe(3);
+    for (const f of farms) {
+      expect(f.kind).toBe('house');
+      // The corners of its footprint stand within a hand's breadth of its middle.
+      for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        const x = f.x + (Math.cos(f.rot) * sx * f.w) / 2 + (Math.sin(f.rot) * sz * f.d) / 2;
+        const z = f.z - (Math.sin(f.rot) * sx * f.w) / 2 + (Math.cos(f.rot) * sz * f.d) / 2;
+        expect(Math.abs(heightAt(foothills.land, x, z) - f.y)).toBeLessThan(0.25);
+      }
+    }
+  });
+});
+
+/** The buildings made in Blender (docs/NEW-BUILDINGS-PLACEMENT.md): which towns have which, in place of plain houses. */
+describe('the new town buildings', () => {
+  const drawnAs = (site: typeof foothills, model: string) => site.pieces.filter((p) => p.model === model);
+
+  it('gives Cloudrest an apothecary, a pair of shophouses and a well, and takes no house away for nothing', () => {
+    expect(drawnAs(foothills, 'apothecary').length).toBe(1);
+    expect(drawnAs(foothills, 'shophouse').length).toBe(2);
+    expect(foothills.pieces.filter((p) => p.kind === 'well').length).toBe(1);
+    // Eight plots along the street: two venues, five houses' worth of plots besides the shophouses' one.
+    const street = foothills.pieces.filter((p) => (p.kind === 'house' || p.venue === 'restaurant' || p.venue === 'teahouse') && p.model !== 'farmhouse');
+    expect(street.length).toBe(9);
+  });
+
+  it('stands the two shophouses wall to wall on one plot, facing the street together', () => {
+    const [a, b] = drawnAs(foothills, 'shophouse');
+    expect(a.rot).toBe(b.rot);
+    expect(a.x).toBeCloseTo(b.x);
+    const apart = Math.abs(a.z - b.z);
+    // Further apart than their footprints are wide, so you never stand in both; closer than a plot.
+    expect(apart).toBeGreaterThan(a.w);
+    expect(apart).toBeLessThan(a.w * 1.25);
+  });
+
+  it('keeps each a house to everything else: solid, with no door, no name and no venue', () => {
+    for (const p of [...drawnAs(foothills, 'apothecary'), ...drawnAs(foothills, 'shophouse')]) {
+      expect(p.kind).toBe('house');
+      expect(p.solid).toBe(true);
+      expect(p.venue).toBeUndefined();
+      expect(p.label).toBeUndefined();
+    }
+  });
+
+  /** What each town, village and city has, by the model that draws it (releases 2 and 3). */
+  const GIVEN: Record<string, Record<string, number>> = {
+    kingsHunt: { inn: 1, smithy: 1 },
+    emberWastes: { inn: 1, smithy: 2 },
+    redDust: { inn: 1, wineShop: 1, earthHouse: 8 },
+    ascensionGate: { inn: 1, apothecary: 1 },
+    jadeCourt: { shophouse: 8, wineShop: 1, apothecary: 1 },
+    frostpeak: { snowLodge: 3, smithy: 1 },
+    leviathanCoast: { inn: 1, wineShop: 1, fisherHut: 1 },
+    mirageSands: { earthHouse: 4 },
+    thousandIsles: { shophouse: 2, fisherHut: 1 },
+    cloudpiercer: { snowLodge: 2, mountainTemple: 1 },
+    blackwindMarsh: { fisherHut: 1 },
+    venomJungle: { bambooHouse: 3 },
+    willowmere: { thatchCottage: 3, granary: 1 },
+    kunlun: { snowLodge: 3 },
+    ghostlightFens: { thatchCottage: 2 },
+    southernWilds: { bambooHouse: 3 },
+  };
+
+  it.each(Object.entries(GIVEN))('gives %s the buildings its land builds, and no others', (regionId, given) => {
+    const site = siteFor(regionId);
+    const counts: Record<string, number> = {};
+    // The buildings only: a prop names its model too, and has its own tests below.
+    for (const p of site.pieces) if (p.model && p.kind !== 'prop' && p.kind !== 'stele') counts[p.model] = (counts[p.model] ?? 0) + 1;
+    expect(counts).toEqual(given);
+  });
+
+  it('stands a well in Ninewells Oasis and Lampwick, and a watchtower in Redcord Watch', () => {
+    const count = (regionId: string, kind: string) => siteFor(regionId).pieces.filter((p) => p.kind === kind).length;
+    expect(count('mirageSands', 'well')).toBe(1);
+    expect(count('ghostlightFens', 'well')).toBe(1);
+    expect(count('southernWilds', 'tower')).toBe(1);
+    expect(count('frostpeak', 'well') + count('frostpeak', 'tower')).toBe(0);
+  });
+
+  it('keeps every venue, and every swapped building the house, hut or hall it was', () => {
+    for (const regionId of Object.keys(GIVEN)) {
+      const site = siteFor(regionId);
+      for (const p of site.pieces.filter((x) => x.model && x.kind !== 'prop' && x.kind !== 'stele')) {
+        expect(['house', 'hut', 'hall'], `${regionId} ${p.model}`).toContain(p.kind);
+        expect(p.venue, `${regionId} ${p.model}`).toBeUndefined();
+        expect(p.solid).toBe(true);
+      }
+    }
+  });
+
+  it('stands the monastery\'s temple where its hall was, facing the square', () => {
+    const site = siteFor('cloudpiercer');
+    const temple = site.pieces.find((p) => p.model === 'mountainTemple')!;
+    expect(temple.kind).toBe('hall');
+    expect(temple.x).toBeGreaterThan(0);
+    expect(Math.abs(temple.z)).toBeLessThan(0.01);
+    expect(site.pieces.filter((p) => p.kind === 'hall').length).toBe(1);
+  });
+
+  it('puts a harbour\'s fishing hut beside its pier, on ground above the water', () => {
+    for (const regionId of ['leviathanCoast', 'thousandIsles']) {
+      const site = siteFor(regionId);
+      const hut = site.pieces.find((p) => p.model === 'fisherHut')!;
+      const pier = site.pieces.find((p) => p.kind === 'pier')!;
+      expect(Math.hypot(hut.x - pier.x, hut.z - pier.z), regionId).toBeLessThan(26);
+      expect(heightAt(site.land, hut.x, hut.z) - site.land.waterLevel, regionId).toBeGreaterThan(0.2);
+    }
+  });
+
+  it('stands watchtowers in the hunting town and two of the cities, each in place of a house', () => {
+    const towers = (regionId: string) => siteFor(regionId).pieces.filter((p) => p.kind === 'tower');
+    expect(towers('kingsHunt').length).toBe(1);
+    expect(towers('emberWastes').length).toBe(1);
+    expect(towers('ascensionGate').length).toBe(2);
+    expect(towers('redDust').length + towers('jadeCourt').length).toBe(0);
+    // A city keeps its eight back-row plots, and a town its eight along the street: a tower took one, it did not add one.
+    const gate = siteFor('ascensionGate');
+    expect(gate.pieces.filter((p) => Math.abs(Math.abs(p.x) - 22 * 1.15) < 0.01 && (p.kind === 'house' || p.kind === 'tower')).length).toBe(8);
+  });
+
+  it('spans three cities\' main street with a memorial arch just inside the south gate, and leaves the way under it open', () => {
+    for (const regionId of ['redDust', 'ascensionGate', 'jadeCourt']) {
+      const site = siteFor(regionId);
+      const arch = site.pieces.filter((p) => p.kind === 'paifang');
+      expect(arch.length, regionId).toBe(1);
+      expect(arch[0].solid, regionId).toBe(false);
+      expect(Math.abs(arch[0].x), regionId).toBeLessThan(0.01);
+      const gatehouse = site.pieces.find((p) => p.kind === 'gatehouse' && p.z > 0)!;
+      expect(arch[0].z, regionId).toBeGreaterThan(0);
+      expect(arch[0].z, regionId).toBeLessThan(gatehouse.z - 5);
+      // Its four pillars are solid, and none stands within a stride of the middle of the street.
+      const pillars = site.pieces.filter((p) => p.kind === 'post' && Math.abs(p.z - arch[0].z) < 0.01);
+      expect(pillars.length, regionId).toBe(4);
+      for (const p of pillars) expect(Math.abs(p.x) - p.w / 2, regionId).toBeGreaterThan(1.2);
+    }
+    expect(siteFor('emberWastes').pieces.some((p) => p.kind === 'paifang')).toBe(false);
+  });
+
+  it('gives a land where nobody lives none of them', () => {
+    for (const regionId of ['soulValley', 'fallenBattlefield']) {
+      expect(siteFor(regionId).pieces.some((p) => (p.model !== undefined && p.kind !== 'prop') || ['well', 'tower', 'paifang'].includes(p.kind)), regionId).toBe(false);
+    }
+  });
 });
 
 describe('koi', () => {
@@ -143,6 +291,188 @@ describe('terrace ponds', () => {
         expect(heightAt(foothills.land, p.x + Math.cos(b) * (p.r + p.bank + 1), p.z + Math.sin(b) * (p.r + p.bank + 1))).toBeGreaterThan(p.surface!);
       }
       for (const f of farms) expect(Math.hypot(f.x - p.x, f.z - p.z)).toBeGreaterThan(p.r + p.bank + 4);
+    }
+  });
+});
+
+/** The props (docs/PROPS-PLACEMENT.md): scenery that stands by rule, a few kinds to a place. */
+describe('the props a settlement is dressed with', () => {
+  /** What stands out in the wilds, not in the settlement: it has its own tests further down. */
+  const WILDS = ['scarecrow', 'beehives', 'waterWheel'];
+  /** A settlement's own props: those in and just outside its walls, not the sect's up the hill or the sword courtyard's. */
+  const propsOf = (regionId: string) => {
+    const site = siteFor(regionId);
+    const reach = site.town ? TOWN_RADIUS[site.town.tier] + 8 : 0;
+    return site.pieces.filter((p) => p.kind === 'prop' && !WILDS.includes(p.model!) && Math.hypot(p.x, p.z) < reach);
+  };
+  const kinds = (regionId: string) => [...new Set(propsOf(regionId).map((p) => p.model!))].sort();
+  const SETTLED = ['azureFoothills', 'blackwindMarsh', 'emberWastes', 'frostpeak', 'leviathanCoast', 'venomJungle', 'willowmere', 'redDust', 'kunlun',
+    'mirageSands', 'thousandIsles', 'ghostlightFens', 'cloudpiercer', 'southernWilds', 'ascensionGate', 'jadeCourt', 'kingsHunt'];
+
+  it('gives Cloudrest a notice board, wine jars, crates, sacks, a herb rack and an incense burner', () => {
+    expect(kinds('azureFoothills')).toEqual(['crates', 'grainSacks', 'herbRackOutdoor', 'incenseBurner', 'noticeBoard', 'wineJars']);
+  });
+
+  it('gives a village its board, its well, firewood and a wheelbarrow, and wine jars where there is a restaurant', () => {
+    expect(kinds('willowmere')).toEqual(['firewood', 'noticeBoard', 'villageWell', 'wheelbarrow', 'wineJars']);
+    // Lampwick has the well pavilion, so no plain well; and a teahouse, so no wine jars.
+    expect(kinds('ghostlightFens')).toEqual(['firewood', 'noticeBoard', 'wheelbarrow']);
+  });
+
+  it.each(SETTLED)('gives %s a notice board, and never more than six kinds', (regionId) => {
+    expect(kinds(regionId)).toContain('noticeBoard');
+    expect(kinds(regionId).length).toBeLessThanOrEqual(PROP_KINDS);
+  });
+
+  it('keeps the kinds that show most where the rules ask for more than six', () => {
+    // Kingsrest Lodge has an inn and a smithy as well as a market, a restaurant and a shrine.
+    expect(kinds('kingsHunt')).toEqual(['barrels', 'crates', 'grainSacks', 'incenseBurner', 'noticeBoard', 'wineJars']);
+  });
+
+  it('stands wine jars at every restaurant, on the side of the door its host does not stand', () => {
+    for (const regionId of SETTLED) {
+      const site = siteFor(regionId);
+      const restaurant = site.pieces.find((p) => p.venue === 'restaurant');
+      const jars = propsOf(regionId).filter((p) => p.model === 'wineJars');
+      expect(jars.length, regionId).toBe(restaurant ? 1 : 0);
+      if (!restaurant) continue;
+      // Left of the door as you face out of it: negative along the building's own right-hand axis.
+      const dx = jars[0].x - restaurant.x;
+      const dz = jars[0].z - restaurant.z;
+      expect(dx * Math.cos(restaurant.rot) - dz * Math.sin(restaurant.rot), regionId).toBeLessThan(0);
+    }
+  });
+
+  it('keeps every door clear of them, and every prop off the street', () => {
+    for (const regionId of SETTLED) {
+      const site = siteFor(regionId);
+      for (const p of propsOf(regionId)) {
+        for (const d of site.doors) expect(Math.hypot(p.x - d.x, p.z - d.z), `${regionId} ${p.model} by ${d.name}`).toBeGreaterThan(d.r * 0.6 + 0.8);
+        // The townsfolk walk the main street within two metres of its middle.
+        expect(Math.abs(p.x) - Math.max(p.w, p.d) / 2, `${regionId} ${p.model}`).toBeGreaterThan(2);
+      }
+    }
+  });
+
+});
+
+/** Props release 3 (docs/PROPS-PLACEMENT.md): the sects, the sword courtyard and the wayside shrines. */
+describe('the props in the places of cultivation', () => {
+  const HELD = ['azureFoothills', 'blackwindMarsh', 'emberWastes', 'frostpeak', 'leviathanCoast', 'venomJungle', 'willowmere', 'redDust', 'kunlun',
+    'mirageSands', 'thousandIsles', 'ghostlightFens', 'cloudpiercer', 'southernWilds', 'ascensionGate', 'jadeCourt', 'kingsHunt', 'soulValley', 'fallenBattlefield'].filter((id) => siteFor(id).sect);
+  const count = (list: { model?: string }[], model: string) => list.filter((p) => p.model === model).length;
+
+  it('finds sects to dress', () => {
+    expect(HELD.length).toBeGreaterThan(3);
+  });
+
+  it.each(HELD)('gives the sect in %s three dummies, a weapon rack and a burner either side of its hall', (regionId) => {
+    const site = siteFor(regionId);
+    const sect = site.sect!;
+    const inSect = site.pieces.filter((p) => p.kind === 'prop' && Math.abs(p.x - sect.x) < 30 && Math.abs(p.z - sect.z) < 30);
+    expect(count(inSect, 'practiceDummy')).toBe(3);
+    expect(count(inSect, 'outdoorWeaponRack')).toBe(1);
+    expect(count(inSect, 'incenseBurner')).toBe(2);
+    expect(inSect.length).toBe(6);
+    const door = site.doors.find((d) => d.sect)!;
+    for (const p of inSect) {
+      // On the plateau, off the lantern path up its middle, and clear of the hall's door.
+      expect(Math.abs(p.y - sect.y), p.model).toBeLessThan(0.15);
+      expect(Math.abs(p.x - sect.x) - Math.max(p.w, p.d) / 2, p.model).toBeGreaterThan(4);
+      expect(Math.hypot(p.x - door.x, p.z - door.z), p.model).toBeGreaterThan(door.r + 2);
+      // Not built into anything else.
+      for (const q of site.pieces) {
+        if (q === p || !q.solid || q.kind === 'wall') continue;
+        expect(Math.hypot(p.x - q.x, p.z - q.z), `${p.model} in ${q.kind}`).toBeGreaterThan(Math.min(q.w, q.d) / 2 + Math.min(p.w, p.d) / 2);
+      }
+    }
+  });
+
+  it('stands three dummies and a rack in the sword courtyard, on its floor and off its galleries', () => {
+    const yard = foothills.places.find((p) => p.name === 'The Sword Courtyard')!;
+    const inYard = foothills.pieces.filter((p) => p.kind === 'prop' && Math.hypot(p.x - yard.x, p.z - yard.z) < 9);
+    expect(count(inYard, 'practiceDummy')).toBe(3);
+    expect(count(inYard, 'outdoorWeaponRack')).toBe(1);
+    const floor = foothills.pieces.find((p) => p.kind === 'terraceWall')!.top!;
+    for (const p of inYard) {
+      expect(Math.abs(p.y - floor), p.model).toBeLessThan(0.05);
+      for (const d of foothills.decks) {
+        // A gallery's floor is a deck: nothing stands on one.
+        const dx = p.x - d.x;
+        const dz = p.z - d.z;
+        const lx = dx * Math.cos(d.rot) - dz * Math.sin(d.rot);
+        const lz = dx * Math.sin(d.rot) + dz * Math.cos(d.rot);
+        expect(Math.abs(lx) > d.hw + 0.3 || Math.abs(lz) > d.hd + 0.3, p.model).toBe(true);
+      }
+    }
+  });
+
+  it.each(['soulValley', 'fallenBattlefield'])('hangs the cracked bell beside the wayside shrine of %s, and nothing else', (regionId) => {
+    const site = siteFor(regionId);
+    // Down where you arrive, not up in the sect that holds the land.
+    const props = site.pieces.filter((p) => p.kind === 'prop' && Math.hypot(p.x, p.z) < 30);
+    expect(props.map((p) => p.model)).toEqual(['crackedBell']);
+    const shrine = site.pieces.find((p) => p.kind === 'shrine')!;
+    expect(Math.hypot(props[0].x - shrine.x, props[0].z - shrine.z)).toBeLessThan(6);
+    expect(Math.abs(props[0].y - shrine.y)).toBeLessThan(0.3);
+    // Clear of where you arrive and of the way north.
+    expect(Math.hypot(props[0].x - site.spawn.x, props[0].z - site.spawn.z)).toBeGreaterThan(6);
+    expect(Math.abs(props[0].x) - 1.7).toBeGreaterThan(2);
+  });
+});
+
+/** Props release 2 (docs/PROPS-PLACEMENT.md): the farms, the water wheel and the steles out in the wilds. */
+describe('the props out in the wilds', () => {
+  const modelled = (site: typeof foothills, model: string) => site.pieces.filter((p) => p.model === model);
+
+  it('stands a scarecrow and beehives at each terrace farm, on its levelled ground', () => {
+    const farms = modelled(foothills, 'farmhouse');
+    expect(modelled(foothills, 'scarecrow').length).toBe(farms.length);
+    expect(modelled(foothills, 'beehives').length).toBe(farms.length);
+    for (const farm of farms) {
+      for (const model of ['scarecrow', 'beehives']) {
+        const near = modelled(foothills, model).filter((p) => Math.hypot(p.x - farm.x, p.z - farm.z) < 7);
+        expect(near.length, model).toBe(1);
+        expect(Math.abs(near[0].y - farm.y), model).toBeLessThan(0.15);
+      }
+    }
+  });
+
+  it('stands one water wheel over a terrace channel, down in it, clear of everything else', () => {
+    const wheels = modelled(foothills, 'waterWheel');
+    expect(wheels.length).toBe(1);
+    const w = wheels[0];
+    // Its middle is on the channel's bed; the banks either side stand about half a metre above it.
+    const across = { x: Math.sin(w.rot), z: Math.cos(w.rot) };
+    for (const side of [-1, 1]) {
+      const bank = heightAt(foothills.land, w.x + across.x * side * 1.5, w.z + across.z * side * 1.5);
+      expect(bank - w.y, `bank ${side}`).toBeGreaterThan(0.35);
+      expect(bank - w.y, `bank ${side}`).toBeLessThan(0.8);
+    }
+    for (const p of foothills.pieces) if (p !== w) expect(Math.hypot(p.x - w.x, p.z - w.z), `${p.kind} ${p.model ?? ''}`).toBeGreaterThan(Math.max(p.w, p.d) / 2 + 5);
+    // No channels, no wheel.
+    expect(modelled(marsh, 'waterWheel').length).toBe(0);
+  });
+
+  it('keeps what is hidden and what is gathered clear of them', () => {
+    const out = foothills.pieces.filter((p) => ['scarecrow', 'beehives', 'waterWheel'].includes(p.model ?? ''));
+    for (const p of out) {
+      for (const s of foothills.spots) expect(Math.hypot(p.x - s.x, p.z - s.z), `${p.model} on a gathering spot`).toBeGreaterThan(2);
+      for (const s of foothills.secrets) expect(Math.hypot(p.x - s.x, p.z - s.z), `${p.model} on ${s.id}`).toBeGreaterThan(2);
+    }
+  });
+
+  it('draws the five blank steles as the stele on its tortoise, and leaves the two that show something as they were', () => {
+    const steleOf = (regionId: string) => siteFor(regionId).pieces.filter((p) => p.kind === 'stele');
+    for (const regionId of ['frostpeak', 'willowmere', 'redDust', 'thousandIsles', 'cloudpiercer']) {
+      const s = steleOf(regionId);
+      expect(s.length, regionId).toBe(1);
+      expect(s[0].model, regionId).toBe('stele');
+    }
+    for (const regionId of ['blackwindMarsh', 'soulValley']) {
+      const s = steleOf(regionId);
+      expect(s.length, regionId).toBe(1);
+      expect(s[0].model, regionId).toBeUndefined();
     }
   });
 });

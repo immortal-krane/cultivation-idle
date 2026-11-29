@@ -88,6 +88,36 @@ describe('your sect’s disciples', () => {
   });
 });
 
+/** Props release 3 (docs/PROPS-PLACEMENT.md): what your sect keeps in its courtyard, by its specialty. */
+describe('your sect’s courtyard', () => {
+  const WITH: Record<string, string[]> = {
+    sword: ['incenseBurner', 'incenseBurner', 'outdoorWeaponRack', 'practiceDummy', 'practiceDummy', 'practiceDummy'],
+    pill: ['herbRackOutdoor', 'herbRackOutdoor', 'incenseBurner', 'incenseBurner'],
+    body: ['incenseBurner', 'incenseBurner', 'stoneBath'],
+    seclusion: ['incenseBurner', 'incenseBurner', 'reflectingBasin'],
+    talisman: ['incenseBurner', 'incenseBurner'],
+  };
+
+  it.each(Object.keys(WITH))('a %s sect keeps what it practises with, clear of its disciples, its door and its halls', (specialty) => {
+    const state = sect({ discipleHall: 5, alchemyHall: 3, scripturePavilion: 2, treasureVault: 2, guardianFormation: 2, spiritVein: 2 }, 32);
+    state.ownSect.specialty = specialty as typeof state.ownSect.specialty;
+    const site = ownSectSite(state);
+    const props = site.pieces.filter((p) => p.kind === 'prop');
+    expect(props.map((p) => p.model).sort()).toEqual(WITH[specialty]);
+    const door = site.doors.find((d) => d.home)!;
+    for (const p of props) {
+      expect(Math.hypot(p.x - door.x, p.z - door.z), p.model).toBeGreaterThan(door.r + 2);
+      for (const q of site.pieces) {
+        if (q === p || q.kind === 'wall') continue;
+        expect(Math.hypot(p.x - q.x, p.z - q.z), `${p.model} on ${q.kind}`).toBeGreaterThan(Math.min(q.w, q.d) / 2 + Math.min(p.w, p.d) / 2);
+      }
+    }
+    for (const n of ownSectPeople(state, site).npcs) expect(inside(n.x, n.z, site.solids, 0.3), n.name).toBe(false);
+    // The way from the gate to the hall's door is still open: up the lantern path, then round the sign.
+    for (let z = HOME_RADIUS - 4; z > door.z; z -= 0.5) expect(inside(z > 6 ? 0 : 5, z, site.solids, 0.4), `at ${z}`).toBe(false);
+  });
+});
+
 describe('raiders at your gate', () => {
   const withRaid = sect({ discipleHall: 5, guardianFormation: 2 }, 24);
   withRaid.ownSect.raid = { from: 'Azure Cloud Sword Sect', attack: 500, party: 6, realm: 5, dueAt: 100, endsAt: null, cut: [] };

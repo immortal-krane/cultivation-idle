@@ -7,7 +7,7 @@ import type { DiscipleState, GameState } from '../engine/state';
 import { discipleSays } from '../engine/systems/sectLife';
 import type { VenueKind } from '../data/settlements';
 import { inside } from './controller';
-import { BUILD_SCALE, HOME_RADIUS, piece, SECT_STYLE, TOWN_RADIUS, type Piece, type Site } from './site';
+import { BUILD_SCALE, DRILL_SPOTS, HOME_RADIUS, piece, SECT_STYLE, TOWN_RADIUS, type Piece, type Site } from './site';
 import { CAST_LINES, DISCIPLE_LINES, GUARD_LINES, KEEPER_LINES, TOWN_LINES } from './talk';
 import { alongSegment, heightAt, slopeAt, WALK_RADIUS } from './terrain';
 
@@ -317,8 +317,8 @@ export function peopleFor(site: Site): People {
         lines: e.lines,
       });
     }
-    const dSpots = [[-8, 14], [8, 14], [-8.5, 6], [8.5, 6]];
-    dSpots.forEach(([lx, lz], i) => {
+    // Three of the four have a practice dummy in front of them (site.ts, sectProps).
+    DRILL_SPOTS.forEach(([lx, lz], i) => {
       const at = sectAt(site, lx, lz);
       npcs.push({
         id: `disciple:${sectId}:${i}`,

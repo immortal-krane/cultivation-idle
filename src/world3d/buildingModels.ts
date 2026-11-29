@@ -8,7 +8,8 @@ import { TOWN_STYLE } from './site';
  *
  * The models are made outside the game from reference pictures (art/OTHER-ART-PROMPTS.txt), saved as
  * art/models/buildings/<name>.glb and shipped by `npm run art`. A kind with no model is drawn from
- * shapes as before (architecture.ts), so they can arrive one at a time.
+ * shapes as before (architecture.ts), so they can arrive one at a time. The newer ones are built in
+ * Blender from a recipe each (art/blender/), and stand where docs/NEW-BUILDINGS-PLACEMENT.md says.
  */
 
 /** The model for each kind of piece, by the name it is saved under. */
@@ -32,6 +33,9 @@ const MODEL_OF: Partial<Record<PieceKind, string>> = {
   bell: 'bellTower',
   cauldron: 'cauldron',
   array: 'starArray',
+  well: 'wellPavilion',
+  tower: 'watchtower',
+  paifang: 'memorialArch',
 };
 
 /**
@@ -48,21 +52,21 @@ export interface SignAt {
 }
 export const SIGN_AT: Partial<Record<string, SignAt>> = {
   // The blank board over the upper door, under the top eaves.
-  hall: { up: 0.608, forward: 0.173 },
+  hall: { up: 0.651, forward: 0.228 },
   // The board on the front edge of the lower roof, under the balcony.
-  teahouse: { up: 0.37, forward: 0.446 },
+  teahouse: { up: 0.487, forward: 0.455 },
   // A village's venue: on the upper front wall over the door, under the thatch.
-  hut: { up: 0.47, forward: 0.306 },
+  hut: { up: 0.411, forward: 0.367 },
   // Over the marsh: on the front wall above the door, behind the deck's rail.
-  stiltHut: { up: 0.57, forward: 0.11 },
+  stiltHut: { up: 0.6, forward: 0.03 },
   // The dark gilt-framed board over the lower roof, under the balcony.
-  auction: { up: 0.42, forward: 0.312 },
+  auction: { up: 0.522, forward: 0.33 },
   // No board in the picture: across the front beam and the tops of the curtains, under the eaves.
-  restaurant: { up: 0.49, forward: 0.376 },
+  restaurant: { up: 0.444, forward: 0.355 },
   // The board in the middle bay, under its roof; a sect's emblem just above the ridge.
-  gate: { up: 0.655, forward: 0.02, emblemUp: 1.1 },
+  gate: { up: 0.669, forward: 0.035, emblemUp: 1.1 },
   // A road's waystone: the tall blank panel on the tablet's face, close against the stone.
-  waystone: { up: 0.49, forward: 0.03, board: [0.75, 1.6] },
+  waystone: { up: 0.5, forward: 0.05, board: [0.75, 1.6] },
 };
 
 /**
@@ -74,12 +78,36 @@ export const SIGN_AT: Partial<Record<string, SignAt>> = {
  * street lantern, its arm reaching out over the street, is as tall as the shapes' post (3.4 m); a
  * forge's chimney stands on a footing a little wider than the stack you bump into; a waystone is
  * as tall as the shapes' (3.8 m), its steps reaching a little past the stone you bump into; a boat
- * is as long and as broad as its berth.
+ * is as long and as broad as its berth; a well pavilion's stone platform is its footprint and its
+ * roof reaches past it; a shophouse has no eaves at its sides, so two stand wall to wall, and is
+ * deeper than its plot, its open shop front standing out towards the street; an inn fills a plot
+ * made wide for it, and a temple one made deep; a lodge's stone steps come down in front of its
+ * plot, and a granary's stair in front of its own; a watchtower's stone foot is its footprint.
  */
 const EAVES = 2;
 /** Across, and front to back where it differs. */
-const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 0.8, gatehouse: [5, 0.6], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.12, 0.66], chimney: 0.6, waystone: [0.5, 0.35], boat: 0 };
+const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 1.4, gatehouse: [5, 1.56], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.3, 0.94], chimney: 0.6, waystone: [0.64, 0.5], boat: 0, hut: 1.1, stiltHut: [0.6, 2], wellPavilion: 1.12, shophouse: [0.46, 2.5], smithy: 1.4, inn: [0.8, 1.2], snowLodge: [2, 3.2], mountainTemple: [2, 0.2], granary: [1.13, 1.84], watchtower: 0.91, memorialArch: [2.62, 0.8] };
+/**
+ * The props (docs/PROPS-PLACEMENT.md): each fills its footprint exactly, and is its own wood, stone
+ * and bronze in every town.
+ */
+const PROPS = new Set(['noticeBoard', 'wineJars', 'crates', 'incenseBurner', 'grainSacks', 'villageWell', 'barrels', 'herbRackOutdoor', 'firewood', 'handCart', 'wheelbarrow', 'marketStack', 'scarecrow', 'beehives', 'waterWheel', 'stele',
+  'practiceDummy', 'outdoorWeaponRack', 'crackedBell', 'stoneBath', 'reflectingBasin']);
+/**
+ * How much more of the sky's light a model takes than a pale-walled building (BuildingScene). The
+ * walk's sky light was set for white plaster; paint much darker than that went black on the side
+ * away from the sun. A prop is bare wood, stone or bronze: a stone bath or a weapon rack seen from
+ * the north was a silhouette. The buildings named here have walls of logs, planks, stone or mud, and
+ * the small things are stone, brick, bronze, steel or dark planks.
+ */
+const PROP_SKY_LIGHT = 4;
+const SKY_LIGHT_OF: Record<string, number> = {
+  wellPavilion: 3, snowLodge: 3, granary: 3, fisherHut: 3, watchtower: 3, thatchCottage: 3, memorialArch: 3, stiltHut: 3, earthHouse: 2,
+  chimney: 3, cauldron: 3, boat: 3, waystone: 4, swordMonument: 2, starArray: 2,
+};
+export const skyLightOf = (name: string): number => (PROPS.has(name) ? PROP_SKY_LIGHT : SKY_LIGHT_OF[name] ?? 1);
 export const eavesOf = (name: string): [number, number] => {
+  if (PROPS.has(name)) return [0, 0];
   const e = EAVES_OF[name] ?? EAVES;
   return typeof e === 'number' ? [e, e] : e;
 };
@@ -88,9 +116,11 @@ export const eavesOf = (name: string): [number, number] => {
  * Which model draws a piece, by name, or null to draw it from shapes. A town of thatch builds its
  * houses, teahouses and restaurants as huts (architecture.ts does the same), and a hut over the
  * marsh stands on stilts. A piece with a signboard or a sect's emblem waits for its model to say
- * where they hang (`SIGN_AT`), so no name or emblem is lost.
+ * where they hang (`SIGN_AT`), so no name or emblem is lost. A piece that names its own model (a
+ * house that is an apothecary) is drawn by it once it has shipped, and as its kind until then.
  */
 export function buildingModelName(p: Piece, has: (name: string) => boolean): string | null {
+  if (p.model && has(p.model) && !p.label && !p.sect) return p.model;
   let name = MODEL_OF[p.kind] ?? null;
   if (p.style.thatch && (p.kind === 'house' || p.kind === 'teahouse' || p.kind === 'restaurant')) name = 'hut';
   if (name === 'hut' && p.stilts) name = 'stiltHut';
@@ -114,13 +144,13 @@ export interface Glow {
 }
 export const GLOW_OF: Partial<Record<string, Glow[]>> = {
   // The incense smouldering in the censer on the altar.
-  shrine: [{ shape: 'box', at: [0.5, 0.345, 0.487], size: [0.05, 0.02, 0.05], colour: '#ffb34a' }],
+  shrine: [{ shape: 'box', at: [0.5, 0.355, 0.399], size: [0.05, 0.02, 0.05], colour: '#ffb34a' }],
   // The embers in the mouth of a forge's chimney, just showing over its rim.
-  chimney: [{ shape: 'box', at: [0.488, 1, 0.5], size: [0.3, 0.06, 0.28], colour: '#ff7a2a' }],
+  chimney: [{ shape: 'box', at: [0.5, 1, 0.5], size: [0.36, 0.06, 0.36], colour: '#ff7a2a' }],
   // The elixir filling the bowl just below the rim, and the fire under the belly, between the feet.
   cauldron: [
-    { shape: 'disc', at: [0.5, 0.88, 0.5], size: [0.68, 0.01, 0.68], colour: '#6ae0a0' },
-    { shape: 'box', at: [0.5, 0.21, 0.5], size: [0.26, 0.07, 0.26], colour: '#ff8a2a' },
+    { shape: 'disc', at: [0.5, 0.907, 0.5], size: [0.62, 0.01, 0.62], colour: '#6ae0a0' },
+    { shape: 'box', at: [0.5, 0.187, 0.5], size: [0.24, 0.07, 0.24], colour: '#ff8a2a' },
   ],
 };
 
@@ -199,11 +229,11 @@ export function signOn(box: Box, p: Pick<Piece, 'w' | 'd'>, at: SignAt, eaves: n
 }
 
 /**
- * A model made facing another way than the pieces it draws: a boat was made lying along its own
- * width, bow to the right, and turns a quarter so it runs bow first along its berth as the shapes'
- * does. In radians about the upright.
+ * A model made facing another way than the pieces it draws, and how far it turns to face as they do,
+ * in radians about the upright. None does now: the boat is built bow first along its berth
+ * (art/blender/boat.py), where the one before it lay along its own width and turned a quarter.
  */
-const TURN_OF: Partial<Record<string, number>> = { boat: -Math.PI / 2 };
+const TURN_OF: Partial<Record<string, number>> = {};
 export const turnOf = (name: string): number => TURN_OF[name] ?? 0;
 
 /**
@@ -220,19 +250,50 @@ export const PAINTED_IN: Style = TOWN_STYLE.azureFoothills;
  * A model painted in other colours than the foothills', and whether its gold is gilding: a hut is
  * golden straw, mud and dark wood, and its straw is roof, to be repainted like any roof.
  */
+/** Timber left bare and brass on the buildings built in Blender: the same in every town. */
+const BARE = ['#96673a', '#6f4827', '#b98a52', '#c9a13c'];
+
 const PAINTED_OF: Partial<Record<string, { colours: Style; gilt: boolean; keep?: string[] }>> = {
-  // Measured on the model's paint: thatch, mud wall, dark timber, stone footing.
+  // The four colours its recipe paints it in (art/blender/hut.py): thatch, mud wall, dark timber, stone footing.
   hut: { colours: { roof: '#9c703a', wall: '#d4ac7c', pillar: '#4b3e31', base: '#8a7c6c' }, gilt: false },
-  // Weathered planks, thatch, dark timber; the stilts are its footing.
+  // Its recipe's colours (art/blender/stiltHut.py): weathered planks, thatch, dark timber; the stilts are its footing.
   stiltHut: { colours: { roof: '#8f6b3d', wall: '#6e5f4f', pillar: '#4a3e32', base: '#5b4f43' }, gilt: false },
   // Like the foothills' halls, in the place's colours; the censer on its altar stays bronze.
   shrine: { colours: TOWN_STYLE.azureFoothills, gilt: true, keep: ['#7f6a4b'] },
   // Painted like the foothills' halls, in the sect's colours; its bronze bell stays bronze.
-  bellTower: { colours: TOWN_STYLE.azureFoothills, gilt: true, keep: ['#5f5848'] },
+  bellTower: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#5f5848', '#b89a66'] },
   // Grey stone under a grey tiled roof.
   waystone: { colours: { roof: '#525456', wall: '#c0bdb8', pillar: '#7c7a78', base: '#7c7a78' }, gilt: false },
   // The awning, the baskets of goods, the timber, the jars.
   stall: { colours: { roof: '#5a665b', wall: '#b8946a', pillar: '#7a5e45', base: '#5b5a56' }, gilt: true },
+  // The town buildings built in Blender (art/blender/parts.py): in the foothills' colours, their
+  // bare timber and brass kept by name rather than as gilding, so a beam is one colour in light and shade.
+  // The halls and gates remade in Blender: a hall's dark name board, a gatehouse's arrow slits.
+  hall: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#33261f'] },
+  pagoda: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: BARE },
+  gate: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: BARE },
+  gatehouse: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#2a2826'] },
+  // The venues remade in Blender (docs/MESHY-BUILDINGS-REMAKE.md): the dark of an open doorway, a stove
+  // and its steamer, and the auction house's dark board stay as painted.
+  teahouse: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#2a221d'] },
+  restaurant: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#2b2420', '#b9ab92', '#c8a86a'] },
+  auction: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#33261f'] },
+  // The town house, remade in Blender from the picture the Meshy one was made from (art/blender/house.py).
+  house: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: BARE },
+  wellPavilion: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#a36f3e', '#7b4d2c', '#c9a469', '#66666b'] },
+  apothecary: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: BARE },
+  shophouse: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: BARE },
+  inn: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: BARE },
+  wineShop: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: BARE },
+  granary: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: BARE },
+  // Its forge's brick and its anvil's iron stay as they are.
+  smithy: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#8a4a38', '#5d5a5e'] },
+  // Its bronze gong.
+  watchtower: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#b08a3a'] },
+  // The stone incense burner before its door.
+  mountainTemple: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#8f8c85'] },
+  // A mountain lodge: dark planks, heavy timber, weathered red posts, rough stone, firewood. Only its roof is repainted.
+  snowLodge: { colours: { roof: '#5d5650', wall: '#6b4c33', pillar: '#8a3a2c', base: '#7d7972' }, gilt: false, keep: ['#a67c4d', '#b88a55'] },
 };
 export const paintedIn = (name: string): Style => PAINTED_OF[name]?.colours ?? PAINTED_IN;
 
@@ -246,14 +307,20 @@ export function coloursFor(p: Piece, name: string): Style {
   if (name === 'stall') return { ...paintedIn('stall'), roof: stallCloth(p) };
   // A waystone's stone is the same grey everywhere, under a roof in the place's colour.
   if (name === 'waystone') return { ...paintedIn('waystone'), roof: p.style.roof };
+  // A lodge is its own timber and stone everywhere, under a roof in the place's colour: white where the snow lies.
+  if (name === 'snowLodge') return { ...paintedIn('snowLodge'), roof: p.style.roof };
   // Steel, bronze and starlight are the same in every sect, and a lantern's and a boat's wood in every town
   // (architecture.ts draws them so); a forge's chimney is brick, and only the wastes have them.
-  if (FIXED.has(name)) return paintedIn(name);
+  if (FIXED.has(name) || PROPS.has(name)) return paintedIn(name);
   return p.style;
 }
 
-/** Models painted once for everywhere: a sect's sword, cauldron and star array, a street lantern, a forge's chimney, a boat. */
-const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chimney', 'boat']);
+/**
+ * Models painted once for everywhere: a sect's sword, cauldron and star array, a street lantern, a
+ * forge's chimney, a boat, the homes of other climates, which are straw, bamboo, earth and grey
+ * wood wherever they stand, and a memorial arch, which is pale stone in every city.
+ */
+const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chimney', 'boat', 'thatchCottage', 'bambooHouse', 'earthHouse', 'fisherHut', 'memorialArch']);
 export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
 /** Colours a model keeps in every place, nearer which a pixel is left alone: a bell's bronze. */
 export const keptColours = (name: string): string[] => PAINTED_OF[name]?.keep ?? [];
@@ -275,7 +342,9 @@ const ALLOWED: readonly (readonly boolean[])[] = [
  * on a hall or a house, much less on a tall pagoda, whose first storey's walls start low.
  */
 export const PLINTH = 0.2;
-const PLINTH_OF: Partial<Record<string, number>> = { pagoda: 0.075, gate: 0.22, stiltHut: 0.36, gatehouse: 0.62 };
+// A well pavilion's stone runs up to the well's rim, a quarter of its height; a watchtower's to a
+// third; a granary stands on stone stilts and a lodge on a tall stone base.
+const PLINTH_OF: Partial<Record<string, number>> = { pagoda: 0.075, gate: 0.22, stiltHut: 0.33, gatehouse: 0.675, wellPavilion: 0.26, watchtower: 0.36, granary: 0.24, snowLodge: 0.27, mountainTemple: 0.18 };
 export const plinthOf = (name: string) => PLINTH_OF[name] ?? PLINTH;
 
 /**

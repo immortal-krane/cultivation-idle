@@ -18,7 +18,7 @@ function onDeck(site: Site, x: number, z: number, margin = 2): boolean {
 
 const REGIONS = REGION_MAP.map((r) => r.id);
 /** Buildings and other things with a real footprint; walls, posts and lanterns are allowed to meet. */
-const BUILT: Piece['kind'][] = ['house', 'hut', 'hall', 'teahouse', 'restaurant', 'auction', 'stall', 'pagoda', 'shrine', 'chimney', 'boat', 'skull', 'sword', 'bell', 'cauldron', 'array', 'serpent', 'moon'];
+const BUILT: Piece['kind'][] = ['house', 'hut', 'hall', 'teahouse', 'restaurant', 'auction', 'stall', 'pagoda', 'shrine', 'well', 'tower', 'prop', 'chimney', 'boat', 'skull', 'sword', 'bell', 'cauldron', 'array', 'serpent', 'moon'];
 
 function corners(p: Piece) {
   const c = Math.cos(p.rot);

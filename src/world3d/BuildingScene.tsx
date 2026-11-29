@@ -3,7 +3,7 @@ import { glowing } from './glow';
 import * as THREE from 'three';
 import { loadGltf } from './gltf';
 import type { Plaque } from './architecture';
-import { afloat, changesColour, eavesOf, fitBuilding, GLOW_OF, GLOWING_PAINT_OF, glowingPaint, groupKey, keepsGilt, keptColours, paintedIn, paintParts, paintZones, plinthOf, recolour, SIGN_AT, signOn, turnOf, type Box } from './buildingModels';
+import { afloat, changesColour, eavesOf, fitBuilding, GLOW_OF, GLOWING_PAINT_OF, glowingPaint, groupKey, keepsGilt, keptColours, paintedIn, paintParts, paintZones, plinthOf, recolour, SIGN_AT, signOn, skyLightOf, turnOf, type Box } from './buildingModels';
 import { hullMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
 import { outlinedTriangles } from './playerModel';
@@ -178,12 +178,16 @@ function build(group: BuildingGroup, model: Model): Built {
   // rough beside a game with simple, softly lit buildings.
   const body = new THREE.MeshLambertMaterial({ map, color: SOFT_LIGHT_LIFT, ...(light ? { emissive: 0xffffff, emissiveMap: light } : {}) });
   // The light from the sky and the ground without its colour: a wall in shade otherwise takes the grass's green.
+  // More of it for a model whose paint is dark (skyLightOf), or its shaded side is black.
+  const sky = skyLightOf(group.name);
   body.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <lights_fragment_end>',
-      'irradiance = vec3(dot(irradiance, vec3(0.299, 0.587, 0.114)));\n#include <lights_fragment_end>',
+      `irradiance = vec3(dot(irradiance, vec3(0.299, 0.587, 0.114)) * ${sky.toFixed(2)});\n#include <lights_fragment_end>`,
     );
   };
+  // Each amount is a different program, though the function that makes them reads the same.
+  body.customProgramCacheKey = () => `building-sky-${sky}`;
   const fits = group.pieces.map((p) => fitBuilding(model.box, p, eavesOf(group.name)));
   const meanScale = fits.reduce((s, f) => s + (f.scale[0] + f.scale[2]) / 2, 0) / fits.length;
   const ink = hullMaterial(INK / meanScale, INK_BEHIND);

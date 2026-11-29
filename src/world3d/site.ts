@@ -40,6 +40,12 @@ export type PieceKind =
   | 'house' | 'hut' | 'hall' | 'teahouse' | 'restaurant' | 'auction' | 'stall' | 'pagoda'
   | 'gate' | 'arch' | 'wall' | 'gatehouse' | 'lantern' | 'pier' | 'boat' | 'chimney' | 'shrine'
   | 'sword' | 'bell' | 'cauldron' | 'array' | 'serpent' | 'moon' | 'ribs' | 'skull' | 'blade' | 'banner'
+  /** A town's well under its small pavilion, and a watchtower (docs/NEW-BUILDINGS-PLACEMENT.md). */
+  | 'well' | 'tower'
+  /** A prop (docs/PROPS-PLACEMENT.md): barrels, a notice board, a stack of firewood. Scenery: its `model` draws it. */
+  | 'prop'
+  /** A stone memorial arch over a city's street: three openings between four pillars. */
+  | 'paifang'
   /** The wilds (M19.5): a waystone at the end of a road out, and the landmarks. */
   | 'waystone' | 'stele' | 'splitStone' | 'oldTree' | 'deadTree' | 'ruin' | 'statue' | 'stones' | 'pool' | 'crater'
   | 'swords' | 'jaw' | 'tideBell' | 'furnace' | 'tallBanner'
@@ -84,6 +90,11 @@ export interface Piece {
   sect?: string;
   /** Houses on posts over the marsh. */
   stilts?: boolean;
+  /**
+   * The model that draws it in place of its kind's own (buildingModels.ts): a house that is an
+   * apothecary. It is still a house to everything else: you bump into it and walk round it the same.
+   */
+  model?: string;
   /** The landmark it is (data/explore.ts), where one kind is drawn differently for each. */
   mark?: string;
   /** A bridge's deck height, which the land under it does not decide. */
@@ -268,6 +279,76 @@ function wall(x1: number, z1: number, x2: number, z2: number, style: Style, low 
   return piece('wall', (x1 + x2) / 2, (z1 + z2) / 2, Math.atan2(x2 - x1, z2 - z1) + Math.PI / 2, len, 1.2, style, low ? { storeys: 1 } : {});
 }
 
+/**
+ * The buildings a town has in place of plain houses, and its well (docs/NEW-BUILDINGS-PLACEMENT.md).
+ * `houses` is by plot, counting the plain houses along the street in the order they are laid (from
+ * the south gate, west side first): the model that draws that house. A town not listed is all houses.
+ */
+interface TownLook {
+  houses?: Record<number, string>;
+  /** A well pavilion: on a town's square beside the shrine, beside a village's lane. */
+  well?: boolean;
+  /** The model that draws a town's hall, on the square's east side. */
+  hall?: string;
+  /** A village's granary, behind its huts. */
+  granary?: boolean;
+  /** A watchtower by a village's arch. */
+  tower?: boolean;
+  /**
+   * A city's second row of houses, behind the first, by plot (counted from the south wall, west
+   * side first): the model that draws that house.
+   */
+  back?: Record<number, string>;
+  /** A stone memorial arch over a city's main street, just inside its south gate. */
+  arch?: boolean;
+}
+/** Every one of a city's eight back-row plots as one model. */
+const allBack = (model: string): Record<number, string> => Object.fromEntries([...Array(8).keys()].map((i) => [i, model]));
+const TOWN_LOOK: Record<string, TownLook> = {
+  // An apothecary south-east of the square, a pair of shophouses north-west of it, the well by the shrine.
+  azureFoothills: { houses: { 1: 'apothecary', 2: 'shophouse' }, well: true },
+  // The towns of other climates.
+  frostpeak: { houses: { 0: 'snowLodge', 1: 'smithy', 3: 'snowLodge', 4: 'snowLodge' } },
+  leviathanCoast: { houses: { 1: 'wineShop', 5: 'inn' } },
+  mirageSands: { houses: { 0: 'earthHouse', 2: 'earthHouse', 3: 'earthHouse', 5: 'earthHouse' }, well: true },
+  thousandIsles: { houses: { 2: 'shophouse' } },
+  cloudpiercer: { houses: { 0: 'snowLodge', 5: 'snowLodge' }, hall: 'mountainTemple' },
+  // The villages: their huts are counted the same way, from the arch, west side first. These homes
+  // are deeper than a hut (a lodge's steps, a stilt house's ladder, a cottage's porch), and the two
+  // middle plots stand right beside the market's stalls, so they take the plots at the ends of the lane.
+  blackwindMarsh: { houses: { 4: 'fisherHut' } },
+  venomJungle: { houses: { 0: 'bambooHouse', 3: 'bambooHouse', 4: 'bambooHouse' } },
+  willowmere: { houses: { 0: 'thatchCottage', 3: 'thatchCottage', 4: 'thatchCottage' }, granary: true },
+  kunlun: { houses: { 0: 'snowLodge', 3: 'snowLodge', 4: 'snowLodge' } },
+  ghostlightFens: { houses: { 0: 'thatchCottage', 3: 'thatchCottage' }, well: true },
+  southernWilds: { houses: { 0: 'bambooHouse', 3: 'bambooHouse', 4: 'bambooHouse' }, tower: true },
+  // A hunting town: an inn by the south gate, a smithy off the square, a watchtower at the north gate.
+  kingsHunt: { houses: { 0: 'inn', 3: 'smithy', 6: 'watchtower' } },
+  // The cities. An inn is too wide for a plot beside a gatehouse's towers, so it takes one a row in.
+  // The forge city: a smithy either side of the square, a watchtower in the corner inside the south wall.
+  emberWastes: { houses: { 1: 'inn', 2: 'smithy', 5: 'smithy' }, back: { 1: 'watchtower' } },
+  // Rammed-earth houses behind the street's tiled ones.
+  redDust: { houses: { 0: 'inn', 3: 'wineShop' }, back: allBack('earthHouse'), arch: true },
+  // A watchtower inside the wall by each gate.
+  ascensionGate: { houses: { 1: 'inn', 2: 'apothecary' }, back: { 1: 'watchtower', 6: 'watchtower' }, arch: true },
+  // A bazaar: rows of shophouses down both sides of the street, south and north of the square.
+  jadeCourt: { houses: { 1: 'shophouse', 2: 'shophouse', 3: 'wineShop', 6: 'apothecary', 7: 'shophouse', 8: 'shophouse' }, arch: true },
+};
+
+/**
+ * A model whose plot is not a house's: its width and depth where they differ, and for one narrow
+ * enough to stand two to a plot, wall to wall along the street, how far each one's middle stands
+ * from the plot's. An inn is wider than a house, and takes a plot with room either side of it; a
+ * temple is deeper than a hall, steps and all; a watchtower stands on a small square of its own, and
+ * is a tower, not a house, to everything else.
+ */
+const PLOT_OF: Record<string, { w?: number; d?: number; aside?: number; kind?: PieceKind }> = {
+  shophouse: { w: 3.5, aside: 1.95 },
+  inn: { w: 10 },
+  mountainTemple: { d: 11.5 },
+  watchtower: { w: 4.4, d: 4.4, kind: 'tower' },
+};
+
 /** The town: its buildings, in the town's own frame (centre at the origin, north along -z). */
 function layTown(town: SettlementDef, style: Style, regionId: string): { pieces: Piece[]; places: Place[] } {
   const pieces: Piece[] = [];
@@ -277,6 +358,7 @@ function layTown(town: SettlementDef, style: Style, regionId: string): { pieces:
   const venues = town.venues.filter((v) => v !== 'market') as Exclude<VenueKind, 'market'>[];
   const hut = town.tier === 'village';
   const stilts = regionId === 'blackwindMarsh';
+  const look = TOWN_LOOK[regionId];
 
   // The market: a square of stalls either side of the street, which runs clear through the middle.
   if (town.venues.includes('market')) {
@@ -295,9 +377,19 @@ function layTown(town: SettlementDef, style: Style, regionId: string): { pieces:
     ];
     slots.forEach(([x, z, rot], i) => {
       const v = venues[i];
-      pieces.push(piece(v ? VENUE_KIND[v] : 'hut', x, z, rot, 6, 5, style, { venue: v, label: v ? VENUE_NAME[v] : undefined, stilts, storeys: 1 }));
+      // A plain hut may be drawn as something else here: the cottage or stilt house its land builds.
+      const model = v ? undefined : look?.houses?.[i - venues.length];
+      pieces.push(piece(v ? VENUE_KIND[v] : 'hut', x, z, rot, 6, 5, style, { venue: v, label: v ? VENUE_NAME[v] : undefined, stilts, storeys: 1, model }));
       if (v) places.push({ name: `${town.name} ${VENUE_NAME[v]}`, x, z, r: 6, venue: v });
     });
+    // The well beside the lane, between the market and the last huts: the lane itself stays clear,
+    // because the way north runs straight up it.
+    if (look?.well) pieces.push(piece('well', 3.6, -8, FACE_WEST, 3.6, 3.6, style));
+    // The granary behind the huts on the west side, its door and stair towards the lane.
+    if (look?.granary) pieces.push(piece('hut', -15, 3, FACE_EAST, 3.9, 5.4, style, { storeys: 1, model: 'granary' }));
+    // The watchtower just inside the arch, to one side of the way in.
+    if (look?.tower) pieces.push(piece('tower', 8.5, 16.5, 0, 4.4, 4.4, style));
+    pieces.push(...dress(pieces, town, look, style));
     return grownTown(pieces, places);
   }
 
@@ -329,7 +421,19 @@ function layTown(town: SettlementDef, style: Style, regionId: string): { pieces:
   slots.forEach(([x, z, rot], i) => {
     const v = onStreet[i];
     const kind = v ? VENUE_KIND[v] : 'house';
-    pieces.push(piece(kind, x, z, rot, 7, 7, style, { venue: v, label: v ? VENUE_NAME[v] : undefined, storeys: kind === 'teahouse' ? 2 : 1 }));
+    // A plain house may be drawn as something else here, on a plot of its own size; a narrow one
+    // stands as a pair on its plot.
+    const model = v ? undefined : look?.houses?.[i - onStreet.length];
+    const plot = model ? PLOT_OF[model] : undefined;
+    if (plot?.aside) {
+      for (const side of [-1, 1]) pieces.push(piece('house', x, z + side * plot.aside, rot, plot.w ?? 7, plot.d ?? 7, style, { storeys: 2, model }));
+      return;
+    }
+    if (plot?.kind) {
+      pieces.push(piece(plot.kind, x, z, rot, plot.w ?? 7, plot.d ?? 7, style));
+      return;
+    }
+    pieces.push(piece(kind, x, z, rot, plot?.w ?? 7, plot?.d ?? 7, style, { venue: v, label: v ? VENUE_NAME[v] : undefined, storeys: kind === 'teahouse' ? 2 : 1, model }));
     if (v) places.push({ name: `${town.name} ${VENUE_NAME[v]}`, x, z, r: 7, venue: v });
   });
   // The auction house: the great hall on the square's east side, facing west across it.
@@ -338,20 +442,117 @@ function layTown(town: SettlementDef, style: Style, regionId: string): { pieces:
     pieces.push(piece('auction', hallX, 0, FACE_WEST, 12, 9, style, { venue: 'auction', label: VENUE_NAME.auction, storeys: 2 }));
     places.push({ name: `${town.name} ${VENUE_NAME.auction}`, x: hallX, z: 0, r: 9, venue: 'auction' });
   } else {
-    pieces.push(piece('hall', hallX, 0, FACE_WEST, 10, 8, style, { storeys: 1 }));
+    // A town's hall, or the temple that stands for it (a monastery's).
+    const plot = look?.hall ? PLOT_OF[look.hall] : undefined;
+    pieces.push(piece('hall', hallX, 0, FACE_WEST, plot?.w ?? 10, plot?.d ?? 8, style, { storeys: 1, model: look?.hall }));
   }
   // Across the square, a shrine in a town, a pagoda in a city.
   pieces.push(walled ? piece('pagoda', -hallX, 0, FACE_EAST, 7, 7, style, { storeys: 5 }) : piece('shrine', -hallX + 1, 0, FACE_EAST, 4, 4, style));
+  // The well, on the square's west side between the shrine and the first house, clear of the market.
+  if (look?.well && !walled) pieces.push(piece('well', -hallX + 3, 5.2, FACE_EAST, 3.6, 3.6, style));
   if (walled) {
-    // A city's second row of houses, behind the first.
-    for (const z of [34, 22, -22, -34]) for (const [x, rot] of [[-22, FACE_EAST], [22, FACE_WEST]] as const) pieces.push(piece('house', x, z, rot, 8, 8, style));
+    // A city's second row of houses, behind the first; here and there one is something else.
+    let plotNo = 0;
+    for (const z of [34, 22, -22, -34]) {
+      for (const [x, rot] of [[-22, FACE_EAST], [22, FACE_WEST]] as const) {
+        const model = look?.back?.[plotNo++];
+        const plot = model ? PLOT_OF[model] : undefined;
+        if (plot?.kind) pieces.push(piece(plot.kind, x, z, rot, plot.w ?? 8, plot.d ?? 8, style));
+        else pieces.push(piece('house', x, z, rot, plot?.w ?? 8, plot?.d ?? 8, style, { model }));
+      }
+    }
+    // The memorial arch over the main street, between the first two rows of houses inside the south
+    // gate: its four pillars are what you bump into, and the street runs on under its middle opening.
+    if (look?.arch) {
+      // The middle opening is wide enough for the townsfolk who walk the street two abreast (people.ts).
+      const az = 28.4;
+      pieces.push(piece('paifang', 0, az, 0, 9, 1.2, style, { solid: false }));
+      for (const x of [-4.78, -2.49, 2.49, 4.78]) pieces.push(piece('post', x, az, 0, 1.05, 1.05, style));
+    }
     // And the wastes' forges: chimneys among them, glowing at the top, their fires facing the middle
     // of town, down the lane behind the houses.
     if (regionId === 'emberWastes') for (const [x, z] of [[-30, 28], [30, 28], [-30, -28], [30, -28]]) pieces.push(piece('chimney', x, z, z < 0 ? 0 : Math.PI, 2.2, 2.2, style));
   }
   // Lanterns down the street, hung out over it.
   for (const z of walled ? [30, 18, 7, -7, -18, -30] : [17, 6, -6, -17]) for (const x of [-3.4, 3.4]) pieces.push(piece('lantern', x, z, x < 0 ? FACE_EAST : FACE_WEST, 0.3, 0.3, style, { solid: false }));
+  pieces.push(...dress(pieces, town, look, style));
   return grownTown(pieces, places);
+}
+
+/**
+ * The props a settlement is dressed with (docs/PROPS-PLACEMENT.md), and each one's footprint in
+ * metres as it was built (art/blender/props/). They stand by rule, not by list: wine jars beside
+ * every restaurant, a notice board outside every gate.
+ */
+const PROP_SIZE: Record<string, [number, number]> = {
+  noticeBoard: [2.6, 1.07], wineJars: [1.94, 1.56], crates: [1.86, 0.99], incenseBurner: [1.4, 1.36], grainSacks: [2.08, 1.08],
+  villageWell: [2.76, 1.72], barrels: [1.6, 1.78], herbRackOutdoor: [1.16, 1.12], firewood: [2.76, 0.72], handCart: [3.17, 1.32],
+  wheelbarrow: [1.44, 2.21], marketStack: [2.3, 1.33],
+  // Out on the farms and the terraces.
+  scarecrow: [1.7, 0.87], beehives: [2, 0.7], waterWheel: [3.2, 2.12],
+  // In the places of cultivation.
+  practiceDummy: [1.1, 1.17], outdoorWeaponRack: [1.84, 0.8], crackedBell: [3.4, 1.8], stoneBath: [2.51, 1.45], reflectingBasin: [1.73, 1.74],
+};
+/**
+ * No settlement has more than this many kinds of prop: each kind costs a little speed, and a street
+ * is not a storeroom. Where the rules ask for more, the kinds that show most are kept, in this order.
+ */
+export const PROP_KINDS = 6;
+const PROP_ORDER = ['noticeBoard', 'wineJars', 'crates', 'incenseBurner', 'grainSacks', 'villageWell', 'barrels', 'herbRackOutdoor', 'firewood', 'handCart', 'wheelbarrow', 'marketStack'];
+
+function prop(model: string, x: number, z: number, rot: number, style: Style): Piece {
+  const [w, d] = PROP_SIZE[model];
+  return piece('prop', x, z, rot, w, d, style, { model });
+}
+
+/**
+ * A settlement's props, in the town's own frame before it is grown. Each stands against a wall or at
+ * a corner, clear of the street the townsfolk walk, of every door, and of where the keepers stand
+ * (a venue's keeper stands to the right of its door, a market's behind its first stall: people.ts).
+ */
+function dress(pieces: Piece[], town: SettlementDef, look: TownLook | undefined, style: Style): Piece[] {
+  const out: Piece[] = [];
+  const village = town.tier === 'village';
+  const city = town.tier === 'city';
+  /** Beside a building: `lx` along its front (its right is +), `lz` out from its middle (its front is +). */
+  const beside = (p: Piece, lx: number, lz: number, model: string, turn = 0) => {
+    const at = local(p.x, p.z, p.rot, lx, lz);
+    out.push(prop(model, at.x, at.z, p.rot + turn, style));
+  };
+  // A notice board where you arrive, just outside the way in and to one side of it, facing the road:
+  // inside, the gate's pillars and the first building's steps leave it no room to be read.
+  const R = TOWN_BASE[town.tier];
+  if (village) out.push(prop('noticeBoard', -5, R + 0.3, FACE_EAST, style));
+  else if (city) out.push(prop('noticeBoard', 8.5, R + 3.2, FACE_WEST, style));
+  else out.push(prop('noticeBoard', 5.6, R + 0.6, FACE_WEST, style));
+  for (const p of pieces) {
+    const front = p.d / 2;
+    // Wine jars to the left of a restaurant's door (its host stands to the right).
+    if (p.venue === 'restaurant') beside(p, -(p.w / 2 - 0.8), front + 1.6, 'wineJars');
+    // Barrels and a hand cart before an inn.
+    if (p.model === 'inn') {
+      beside(p, -(p.w / 2 - 1.2), front + 1.5, 'barrels');
+      beside(p, p.w / 2 - 2.2, front + 1.9, 'handCart');
+    }
+    if (p.model === 'apothecary') beside(p, -(p.w / 2 - 0.9), front + 1.4, 'herbRackOutdoor');
+    if (p.model === 'smithy') beside(p, p.w / 2 - 1.7, front + 1.3, 'firewood');
+    // An incense burner before a town's shrine. (A temple has its own, on its platform.)
+    if (p.kind === 'shrine') beside(p, 0, front + 1.6, 'incenseBurner');
+  }
+  if (!village && town.venues.includes('market')) {
+    // Goods behind the east stalls, and a trader's wares behind a west one in a city. Not behind the
+    // first stall (the north-west one): the stallholder stands there.
+    out.push(prop('crates', 7.8, 4, FACE_WEST, style), prop('grainSacks', 7.8, -4, FACE_WEST, style));
+    if (city) out.push(prop('marketStack', -7.8, 4, FACE_EAST, style));
+  }
+  if (village) {
+    // The plain well where the pavilion would stand, in a village that has none.
+    if (!look?.well) out.push(prop('villageWell', 3.6, -8, FACE_WEST, style));
+    // Firewood against the south wall of the last hut on the west side, a wheelbarrow left beside it.
+    out.push(prop('firewood', -8.5, -8.4, 0, style), prop('wheelbarrow', -5.2, -8.6, 0.4, style));
+  }
+  const kept = new Set(PROP_ORDER.filter((m) => out.some((p) => p.model === m)).slice(0, PROP_KINDS));
+  return out.filter((p) => kept.has(p.model!));
 }
 
 /** A town as built: every piece and place grown by BUILD_SCALE. */
@@ -380,7 +581,25 @@ function laySect(sectId: string): Piece[] {
     piece(SECT_SIGN[sectId] ?? 'sword', 0, 1, 0, 6, 6, style),
   ];
   for (const z of [7, 12, 17]) for (const x of [-3.2, 3.2]) out.push(piece('lantern', x, z, x < 0 ? FACE_EAST : FACE_WEST, 0.3, 0.3, style, { solid: false }));
+  out.push(...sectProps(style));
   return out.map(grow);
+}
+
+/** Where the disciples of a sect drill in its courtyard, in its own frame (people.ts stands them here). */
+export const DRILL_SPOTS: [number, number][] = [[-8, 14], [8, 14], [-8.5, 6], [8.5, 6]];
+
+/**
+ * What a sect keeps in its courtyard (docs/PROPS-PLACEMENT.md): a practice dummy in front of three of
+ * the four disciples who drill there, so each has something to strike at; a weapon rack against the
+ * south wall of the east hall; and a bronze burner either side of the main hall's steps, clear of its
+ * door and of the elders who stand by it.
+ */
+function sectProps(style: Style): Piece[] {
+  const out: Piece[] = [];
+  for (const [x, z] of DRILL_SPOTS.slice(0, 3)) out.push(prop('practiceDummy', x - Math.sign(x) * 1.9, z, x < 0 ? FACE_WEST : FACE_EAST, style));
+  out.push(prop('outdoorWeaponRack', 13.5, 6.1, 0, style));
+  for (const x of [-7.6, 7.6]) out.push(prop('incenseBurner', x, -4.9, 0, style));
+  return out;
 }
 
 /** A point in a piece's own frame (its front along +z), in the region's. */
@@ -401,7 +620,9 @@ function layLandmark(kind: LandmarkSpot['kind'], mark: string, x: number, z: num
     return piece('post', at.x, at.z, rot, w, d, style);
   };
   switch (kind) {
-    case 'stele': return [main('stele', 1.8, 0.8)];
+    // A blank stele is drawn by the stele model, on its tortoise (docs/PROPS-PLACEMENT.md); the two
+    // with something of their own on them (nine serpents, weeping water) keep the shapes that show it.
+    case 'stele': return [mark === 'serpentStele' || mark === 'weepingStele' ? main('stele', 1.8, 0.8) : { ...main('stele', 2.67, 4.25), model: 'stele' }];
     case 'splitStone': return [main('splitStone', 4, 3, false), post(-1.2, 0, 1.6, 2.8), post(1.2, 0, 1.6, 2.8)];
     case 'oldTree': return [main('oldTree', 2.2, 2.2)];
     case 'deadTree': return [main('deadTree', 1.4, 1.4)];
@@ -422,7 +643,7 @@ function layLandmark(kind: LandmarkSpot['kind'], mark: string, x: number, z: num
 /** Pieces that stand on posts, on water or over a river, or are flat on the ground already. */
 /** The building sets' parts, which stand at their courtyard's floor (sets.ts). */
 const SET_KINDS = new Set<PieceKind>(['galleryRun', 'galleryCorner', 'galleryEnd', 'galleryStair', 'terraceWall', 'terraceCorner', 'terraceStair']);
-const NO_FOUNDATION = new Set<PieceKind>(['pier', 'boat', 'bridge', 'footbridge', 'terraceStair', 'galleryRun', 'galleryCorner', 'galleryEnd', 'galleryStair', 'post', 'stairs', 'pool', 'crater', 'stones', 'swords', 'lantern']);
+const NO_FOUNDATION = new Set<PieceKind>(['prop', 'pier', 'boat', 'bridge', 'footbridge', 'terraceStair', 'galleryRun', 'galleryCorner', 'galleryEnd', 'galleryStair', 'post', 'stairs', 'pool', 'crater', 'stones', 'swords', 'lantern']);
 
 /** The lowest ground under a piece's footprint, sampled across it. */
 export function lowestUnder(land: LandProfile & Shaped, p: Pick<Piece, 'x' | 'z' | 'w' | 'd' | 'rot'>): number {
@@ -644,6 +865,13 @@ export function siteFor(regionId: string): Site {
       const bz = z2 - Math.cos(a) * 6 - Math.sin(a) * side * 4.5;
       pieces.push(piece('boat', bx, bz, a, 2.6, 8, style, { solid: true }));
     }
+    // A fisher's hut at the water's edge beside the pier's road (docs/NEW-BUILDINGS-PLACEMENT.md):
+    // its door towards the road, its deck and drying net towards the water, on a landing of its own.
+    const hutAt = at(shore - 2);
+    const hx = hutAt.x + Math.cos(a) * 6;
+    const hz = hutAt.z - Math.sin(a) * 6;
+    pads.push({ x: hx, z: hz, r: 5.5, h: Math.max(baseHeight(land, hx, hz), land.waterLevel + 0.5), falloff: 6 });
+    pieces.push(piece('hut', hx, hz, a - Math.PI / 2, 7.4, 4.4, style, { storeys: 1, model: 'fisherHut' }));
     places.push({ name: harbour, x: x2, z: z2, r: 8 });
   }
   if (regionId === 'fallenBattlefield') {
@@ -662,6 +890,8 @@ export function siteFor(regionId: string): Site {
   if (!town) {
     // Where you arrive in a land nobody lives in: a wayside shrine.
     pieces.push(piece('shrine', -6, -4, FACE_EAST, 4, 4, style));
+    // The cracked bell in its frame beside it (docs/PROPS-PLACEMENT.md), facing the way you arrive.
+    pieces.push(prop('crackedBell', -6, 0.9, FACE_EAST, style));
     places.push({ name: 'Wayside Shrine', x: -6, z: -4, r: 5 });
   }
   // The teleportation array (systems/map.ts, teleportTo): on level ground just outside the town's
@@ -848,6 +1078,14 @@ export function siteFor(regionId: string): Site {
           }
         }
       }
+      // What the yard is for (docs/PROPS-PLACEMENT.md): three practice dummies down its west side and
+      // a weapon rack before the east gallery, the middle left open.
+      for (const z of [-3, 0.5, 4]) {
+        const at = world(-4.5, z);
+        pieces.push(prop('practiceDummy', at.x, at.z, spot.rot + FACE_EAST, style));
+      }
+      const rack = world(5.2, 0.5);
+      pieces.push(prop('outdoorWeaponRack', rack.x, rack.z, spot.rot + FACE_WEST, style));
       places.push({ name: 'The Sword Courtyard', x: spot.x, z: spot.z, r: half + 2 });
     }
   }
@@ -865,11 +1103,45 @@ export function siteFor(regionId: string): Site {
     ];
     const solidsSoFar = pieces.filter((p) => p.solid).map(footprint);
     for (const at of farmsteadSpots(shapedSoFar(), farms, keepOut, solidsSoFar)) {
-      pads.push({ x: at.x, z: at.z, r: 5.5, h: at.h, falloff: 5 });
+      // Level ground for the house and the walled yard before it (the farmhouse model, buildingModels.ts).
+      pads.push({ x: at.x, z: at.z, r: 7, h: at.h, falloff: 5 });
       const rot = Math.atan2(-at.x, -at.z);
-      pieces.push(piece('house', at.x, at.z, rot, 6.5, 5, style, { storeys: 1 }));
+      pieces.push(piece('house', at.x, at.z, rot, 8.6, 7.4, style, { storeys: 1, model: 'farmhouse' }));
       places.push({ name: 'A terrace farmhouse', x: at.x, z: at.z, r: 6 });
     }
+  }
+  // What a farm keeps outside (docs/PROPS-PLACEMENT.md): a scarecrow out in front of its yard, and
+  // beehives on a bench along the yard's side wall. Both on the ground levelled for the farm.
+  for (const farm of pieces.filter((p) => p.model === 'farmhouse')) {
+    const crow = local(farm.x, farm.z, farm.rot, 3.2, farm.d / 2 + 2.4);
+    const hives = local(farm.x, farm.z, farm.rot, -(farm.w / 2 + 1.5), 0.8);
+    pieces.push(prop('scarecrow', crow.x, crow.z, farm.rot, style), prop('beehives', hives.x, hives.z, farm.rot + Math.PI / 2, style));
+  }
+  // A water wheel over one of the terraces' channels: the channel is as wide as the wheel, so its
+  // rims run in the water and a support stands on either bank. Where the channel runs straight and
+  // level, clear of everything built and of the roads; of those, the spot nearest the town, where
+  // it will be seen. Left out where no stretch of channel will do.
+  const ditches = rivers.filter((r) => r.surface !== undefined);
+  if (ditches.length) {
+    const shaped = shapedSoFar();
+    let best: { x: number; z: number; rot: number; far: number } | null = null;
+    for (const ditch of ditches) {
+      for (let i = 2; i < ditch.pts.length - 2; i++) {
+        const a = ditch.pts[i - 2], p = ditch.pts[i], b = ditch.pts[i + 2];
+        const ax = p.x - a.x, az = p.z - a.z, bx = b.x - p.x, bz = b.z - p.z;
+        const la = Math.hypot(ax, az), lb = Math.hypot(bx, bz);
+        if (la < 1e-6 || lb < 1e-6 || (ax * bx + az * bz) / (la * lb) < 0.985) continue;
+        const dx = (b.x - a.x) / (la + lb), dz = (b.z - a.z) / (la + lb);
+        // The two banks, a stride and a half either side: within a hand's breadth of each other.
+        const left = heightAt(shaped, p.x - dz * 1.5, p.z + dx * 1.5), right = heightAt(shaped, p.x + dz * 1.5, p.z - dx * 1.5);
+        if (Math.abs(left - right) > 0.2) continue;
+        if (pieces.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < Math.max(q.w, q.d) / 2 + 7)) continue;
+        if (roads.some((rd) => alongSegment(p.x, p.z, rd.a, rd.b).d < rd.width / 2 + 5)) continue;
+        const far = Math.hypot(p.x, p.z);
+        if (!best || far < best.far) best = { x: p.x, z: p.z, rot: Math.atan2(-dz, dx), far };
+      }
+    }
+    if (best) pieces.push(prop('waterWheel', best.x, best.z, best.rot, style));
   }
 
   // The doors: just in front of each venue's building (and of the sect's main hall), and the
@@ -1042,6 +1314,18 @@ export function ownSectSite(state: { ownSect: { name: string; alignment: string;
       laid.push(piece('waystone', plot.x, plot.z, plot.rot, 1.4, 0.8, style, { label: title }));
     }
     places.push({ name: level > 0 ? `${title} · level ${level}` : `${title} (not yet built)`, x: plot.x * BUILD_SCALE, z: plot.z * BUILD_SCALE, r: Math.max(plot.w, plot.d) * 0.6 * BUILD_SCALE + 2 });
+  }
+  // What stands about the courtyard (docs/PROPS-PLACEMENT.md): a bronze burner either side of the main
+  // hall's steps, and on the east of the front court (the Spirit Vein has the west) what the sect's
+  // specialty practises with. Clear of where the disciples stand at their duties (people.ts).
+  for (const x of [-7.6, 7.6]) laid.push(prop('incenseBurner', x, -7.9, 0, style));
+  const east = (model: string, z: number) => laid.push(prop(model, 10.5, z, FACE_WEST, style));
+  if (sect.specialty === 'body') east('stoneBath', 13.5);
+  if (sect.specialty === 'seclusion') east('reflectingBasin', 13.5);
+  if (sect.specialty === 'pill') for (const z of [12.6, 14.6]) east('herbRackOutdoor', z);
+  if (sect.specialty === 'sword') {
+    for (const z of [11, 14, 17]) east('practiceDummy', z);
+    east('outdoorWeaponRack', 20.2);
   }
   const pieces = laid.map(grow).map((p) => placed(p, 0, 0));
   // The compound on level ground, its corners too, and the meadow in front of the gate.
