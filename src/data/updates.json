@@ -1,5 +1,58 @@
 [
   {
+    "date": "2026-11-29",
+    "title": "Towns in one style",
+    "intro": "The 3D walk has its biggest change yet: new buildings in every settlement, things standing in the streets and courtyards, and every older building rebuilt to match. Four fixes from a page-by-page check came with it.",
+    "sections": [
+      {
+        "heading": "New buildings",
+        "items": [
+          "Cloudrest has an apothecary, a pair of shophouses and a well under its own pavilion.",
+          "Other lands have homes that suit them: thatched cottages, bamboo houses, earth houses, snow lodges, and fisher's huts by the pier.",
+          "Cities have inns, wine shops, smithies, watchtowers and a memorial arch over the main street.",
+          "There are granaries, a mountain temple, and a proper farmhouse on each terrace farm."
+        ]
+      },
+      {
+        "heading": "Things in the streets",
+        "items": [
+          "A notice board by the gate, wine jars beside the restaurant, crates and sacks behind the market stalls, an incense burner before the shrine.",
+          "Firewood by the smithy, barrels and a hand cart by the inn, a herb rack by the apothecary.",
+          "Villages have a plain well, a woodpile and a wheelbarrow. Farms have a scarecrow and beehives, and a water wheel turns in one of the terrace channels.",
+          "The old stone tablets out in the wilds are now steles on the back of a stone tortoise."
+        ]
+      },
+      {
+        "heading": "Sects",
+        "items": [
+          "Every sect courtyard has practice dummies in front of its drilling disciples, a weapon rack, and a pair of incense burners before the main hall.",
+          "Your own sect's courtyard follows its specialty: dummies and a rack for the sword, herb racks for pills, a stone bath for the body, a reflecting basin for seclusion.",
+          "A cracked bronze bell hangs beside the wayside shrines."
+        ]
+      },
+      {
+        "heading": "Every building, one style",
+        "items": [
+          "The twenty older buildings are rebuilt from the same paintings: houses and huts, the teahouse, restaurant and auction house, stalls, shrines, halls, the pagoda, gates and gatehouses, the bell tower, lanterns, waystones, forge chimneys, boats, and the sects' sword, cauldron and star array.",
+          "They take each place's colours as before, and names still hang where they did.",
+          "Lanterns glow at night, the forge's hearth burns, and the cauldron and star array shine as they did.",
+          "Dark wood, stone and bronze no longer turn black on the side away from the sun.",
+          "None of it slows the walk."
+        ]
+      },
+      {
+        "heading": "Pages",
+        "items": [
+          "Seclusion shows what a term will really give you and where it will land. If none of your Daos can take insight, it offers \"Cultivate qi instead\".",
+          "Remaking an epoch asks first, and says what you give up, what you gain, the cost and the daily limit.",
+          "The Codex and the crafting pages open at once, however much they hold.",
+          "On a phone, picking a world from the Three Thousand's list brings you to its card."
+        ]
+      }
+    ],
+    "next": "the first ten minutes, with the wanderer, Heaven's Gift and a favourite fate."
+  },
+  {
     "date": "2026-11-28",
     "title": "Your reports, and a sturdier game",
     "intro": "Everything since the last notes: a week of your Discord reports fixed, the small asks built from them, and a round of fixes from a careful check of the whole game.",
@@ -1031,61 +1084,5 @@
       }
     ],
     "next": "fairer balance."
-  },
-  {
-    "date": "2026-11-17",
-    "title": "Fixes from the Discord, and a faster world",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "The 3D world",
-        "items": [
-          "Models are smaller and load faster, in the walk, the cave abode, the towns and the galaxy.",
-          "The sun casts real shadows when you walk and in your abode."
-        ]
-      },
-      {
-        "heading": "Phones",
-        "items": [
-          "You can walk around the cave abode and inside town buildings, with the same stick as the walk.",
-          "In a sect raid, the raid card sits under the bars and the map instead of over them.",
-          "Your belt arts sit above Ride and Jump, not under them."
-        ]
-      },
-      {
-        "heading": "Breakthroughs",
-        "items": [
-          "Only one grade of each pill counts in an attempt, the finest you tick. Different pills still add up.",
-          "With bad karma, the tribulation panel tells you how much fiercer the storm is and how much hungrier the heart demon."
-        ]
-      },
-      {
-        "heading": "Heavenly Ranking",
-        "items": [
-          "Wealth shows your real spirit stones again. Players in the Immortal realms were all stuck at the same number."
-        ]
-      },
-      {
-        "heading": "Friends and the stele",
-        "items": [
-          "Friends now trade scrolls and manuals for your realm or the next, not ones far above it.",
-          "The Dao Companion page no longer lags.",
-          "Answering a stele challenge works while you meditate or do anything else, and the stones change hands."
-        ]
-      },
-      {
-        "heading": "Puppets",
-        "items": [
-          "Better-grade worker puppets now work faster than your own hands. A Heaven-Made puppet beats a Masterwork one."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "\"On your belt\" is green again on the Techniques page."
-        ]
-      }
-    ],
-    "next": "a life worth remembering."
   }
 ]
