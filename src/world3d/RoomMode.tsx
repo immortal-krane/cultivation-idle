@@ -45,6 +45,7 @@ import { firstSpot, freeAt, residentsOf, residentSolids, wanderStep, type Reside
 import { PlayerFigure } from './WalkScene';
 import { swordAway } from './sword';
 import './walk.css';
+import { NoWebgl, WebglGuard } from './WebglGuard';
 import { windowView, type Weather, type WindowView } from './windowView';
 import { calendar } from '../engine/systems/time';
 
@@ -154,6 +155,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   return createPortal(
     <div className="walk-mode room-mode" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div ref={stage} className="walk-stage" tabIndex={0} role="application" aria-label={`${roomName(room)}, in your cave abode. Walk with W A S D or the arrows.`}>
+        <WebglGuard fallback={<NoWebgl />}>
         <Canvas camera={{ fov: 40, near: 0.1, far: 200 }} dpr={[1, 1.5]} shadows={canvasShadows(!settings.lightWalk)}>
           {/* Keyed by the room, so stepping into another starts you at its door. */}
           <RoomScene
@@ -179,6 +181,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
             onDrop={drop}
           />
         </Canvas>
+        </WebglGuard>
       </div>
       <header className="walk-hud walk-top">
         <div className="walk-where">

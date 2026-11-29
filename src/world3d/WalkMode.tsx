@@ -67,6 +67,7 @@ import { GlintScene, HiddenPlaceCard, HiddenPlacesScene, MeetingSheet, WandererS
 import { hiddenLayout } from './site';
 import { glintToday, glintWaiting, hiddenPlaceShown, wandererToday, wandererWaiting } from '../engine/systems/roads';
 import { isDug } from '../engine/systems/caches';
+import { NoWebgl, WebglGuard } from './WebglGuard';
 import './walk.css';
 
 /**
@@ -993,6 +994,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
         onWheel={onWheel}
       >
         {webgl ? (
+          <WebglGuard fallback={<NoWebgl />}>
           <Canvas
             // The street holds still while you are inside a building: one scene drawn at a time. And
             // behind the market's stalls or an array's list, under the dim of the sheet: drawn on
@@ -1085,6 +1087,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
               onNear={onNear}
             />
           </Canvas>
+          </WebglGuard>
         ) : (
           <NoWebgl />
         )}
@@ -1416,14 +1419,6 @@ function FindPrompt({ find, regionId, onUse }: { find: Find; regionId: string; o
     <button className="walk-hud walk-door" onClick={onUse}>
       Read the waystone: to {regionName(find.way.to)} <kbd>F</kbd>
     </button>
-  );
-}
-
-function NoWebgl() {
-  return (
-    <div className="walk-nowebgl">
-      <p>This browser cannot draw the 3D world (it has no WebGL). Everything else in the game works as before.</p>
-    </div>
   );
 }
 

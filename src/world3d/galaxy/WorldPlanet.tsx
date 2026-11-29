@@ -6,6 +6,7 @@ import type { WorldStage } from '../../data/worldGrowth';
 import type { WorldEntry } from './catalogue';
 import { seeded } from './catalogue';
 import { planetLook, type PlanetLook } from './planet';
+import { WebglGuard } from '../WebglGuard';
 
 /**
  * One world up close (roadmap stage 42, release 3): a turning planet drawn by the game itself from its
@@ -461,6 +462,8 @@ function Planet({ look, light, still }: { look: PlanetLook; light: boolean; stil
 export default function WorldPlanet({ world, stage, light, still }: WorldPlanetProps) {
   const look = useMemo(() => planetLook(world, stage), [world, stage]);
   return (
+    // The planet is only a picture of what the panel says below it, so with no 3D it is left out.
+    <WebglGuard fallback={null}>
     <div className="galaxy-planet" aria-hidden="true">
       <Canvas
         dpr={light ? 1 : [1, 1.75]}
@@ -471,5 +474,6 @@ export default function WorldPlanet({ world, stage, light, still }: WorldPlanetP
         <Turn />
       </Canvas>
     </div>
+    </WebglGuard>
   );
 }

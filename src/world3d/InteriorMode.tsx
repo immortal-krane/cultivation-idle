@@ -11,6 +11,7 @@ import { RoomScene, type RoomColours } from './RoomMode';
 import { useRoomKeys } from './roomKeys';
 import { RoomTouch } from './TouchControls';
 import { isCoarsePointer } from './pointer';
+import { NoWebgl, WebglGuard } from './WebglGuard';
 import './walk.css';
 
 /**
@@ -80,6 +81,7 @@ export default function InteriorMode({ venue, title, town, keeper, folk, colours
   return createPortal(
     <div className="walk-mode room-mode" role="dialog" aria-modal="true" aria-labelledby={titleId}>
       <div ref={stage} className="walk-stage" tabIndex={0} role="application" aria-label={`${title}. Walk with W A S D or the arrows.`}>
+        <WebglGuard fallback={<NoWebgl />}>
         <Canvas camera={{ fov: 40, near: 0.1, far: 200 }} dpr={[1, 1.5]}>
           <RoomScene
             room={`interior:${venue}`}
@@ -101,6 +103,7 @@ export default function InteriorMode({ venue, title, town, keeper, folk, colours
             onDrop={NOTHING}
           />
         </Canvas>
+        </WebglGuard>
       </div>
       <header className="walk-hud walk-top">
         <div className="walk-where">

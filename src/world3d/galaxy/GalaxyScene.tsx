@@ -6,6 +6,7 @@ import { WORLD_REGIONS } from '../../data/worlds';
 import { REGION_COLOUR, type GalaxyView } from './view';
 import { armPoint, gauss, GALAXY_RADIUS, regionCentres, seeded, worldPositions, WORLDS } from './catalogue';
 import { GALAXY_ELEVATION, keepInside, wholeGalaxyDistance } from './framing';
+import { WebglGuard } from '../WebglGuard';
 
 /**
  * The galaxy of the Three Thousand (roadmap stage 42; the owner's picture was Andromeda): a bright
@@ -28,6 +29,8 @@ export interface GalaxyProps {
   view: GalaxyView;
   onPickWorld: (index: number) => void;
   onPickRegion: (region: string) => void;
+  /** The browser would not draw it (WebglGuard): the page goes on with the list alone. */
+  onRefused?: () => void;
   light: boolean;
   still: boolean;
 }
@@ -760,7 +763,7 @@ function LabelPortal({ holder, refs, onPick }: { holder: HTMLDivElement; refs: R
   return null;
 }
 
-export default function GalaxyScene({ lit, grown, ships, view, onPickWorld, onPickRegion, light, still }: GalaxyProps) {
+export default function GalaxyScene({ lit, grown, ships, view, onPickWorld, onPickRegion, onRefused, light, still }: GalaxyProps) {
   const positions = useMemo(() => worldPositions(), []);
   const centres = useMemo(() => regionCentres(positions), [positions]);
   const [hover, setHover] = useState<{ i: number; x: number; y: number }>({ i: -1, x: 0, y: 0 });
@@ -768,6 +771,14 @@ export default function GalaxyScene({ lit, grown, ships, view, onPickWorld, onPi
   const onHover = useMemo(() => (i: number, x: number, y: number) => setHover((h) => (h.i === i && i < 0 ? h : { i, x, y })), []);
   const hovered = hover.i >= 0 ? WORLDS[hover.i] : null;
   return (
+    <WebglGuard
+      onRefused={onRefused}
+      fallback={
+        <p className="muted text-sm" role="status" style={{ margin: 0 }}>
+          This browser would not draw the galaxy. Every world is in the list below, and restarting the browser usually brings the galaxy back.
+        </p>
+      }
+    >
     <div className="galaxy-stage">
       <Canvas
         dpr={light ? 1 : [1, 1.75]}
@@ -792,5 +803,6 @@ export default function GalaxyScene({ lit, grown, ships, view, onPickWorld, onPi
         </div>
       )}
     </div>
+    </WebglGuard>
   );
 }

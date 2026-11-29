@@ -57,6 +57,9 @@ export function GalaxyPage() {
   const [view, setView] = useState<GalaxyView>({ level: 'galaxy' });
   // "List only" is kept once chosen, so the galaxy is not drawn again on every visit (Atyi).
   const [drawn, setDrawn] = useState(() => canDrawGalaxy() && !galaxyList);
+  // The browser said it could draw and then would not (world3d/webgl.ts): the list alone, for this
+  // visit only. Not kept as "List only", since a restart of the browser usually brings it back.
+  const [refused, setRefused] = useState(false);
   const toggleDrawn = () => {
     updateSettings({ galaxyList: drawn });
     setDrawn(!drawn);
@@ -166,11 +169,11 @@ export function GalaxyPage() {
 
         {drawn ? (
           <Suspense fallback={<div className="galaxy-stage galaxy-waiting">Gathering the stars…</div>}>
-            <GalaxyScene lit={lit} grown={grown} ships={ships} view={view} onPickWorld={pickWorld} onPickRegion={pickRegion} light={lightWalk} still={reducedMotion} />
+            <GalaxyScene lit={lit} grown={grown} ships={ships} view={view} onPickWorld={pickWorld} onPickRegion={pickRegion} onRefused={() => setRefused(true)} light={lightWalk} still={reducedMotion} />
           </Suspense>
         ) : null}
         <div className="row wrap faint text-xs" style={{ gap: 12 }}>
-          {drawn && <span>Drag to turn, scroll or pinch to zoom, click a light to visit it, a name to go to its region.</span>}
+          {drawn && !refused && <span>Drag to turn, scroll or pinch to zoom, click a light to visit it, a name to go to its region.</span>}
           {canDrawGalaxy() && (
             <button type="button" className="small" onClick={toggleDrawn}>
               {drawn ? 'List only' : 'Show the galaxy'}

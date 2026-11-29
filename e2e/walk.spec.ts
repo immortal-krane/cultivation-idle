@@ -276,6 +276,26 @@ test.describe('walking the world', () => {
     await expect(page.locator('#main h1')).toHaveText(/Martial Stage/);
   });
 
+  test('a browser that will not draw 3D says so, and the game goes on', async ({ page }) => {
+    // A player's report (2026-11-29): the browser handed three.js no WebGL context, and the error
+    // went all the way up to "Something went wrong" and stopped the whole game.
+    await page.addInitScript(() => {
+      const real = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+        return /webgl/.test(kind) ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+      } as typeof real;
+    });
+    await openWorld(page);
+    await page.getByRole('button', { name: /^Walk / }).click();
+    const scene = page.getByRole('dialog', { name: 'Cloudrest Town' });
+    await expect(scene.getByText('This browser would not draw the 3D world.')).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByText('Something went wrong')).toHaveCount(0);
+    // The way out still works, and the map is where it was.
+    await scene.getByRole('button', { name: /Leave/ }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.getByRole('group', { name: 'World map' })).toBeVisible();
+  });
+
   test('opens from the town you are standing in, too', async ({ page }) => {
     await openWorld(page);
     await page.getByRole('button', { name: /^Cloudrest Town/ }).click();

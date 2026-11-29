@@ -5,25 +5,8 @@
 
 export type GalaxyView = { level: 'galaxy' } | { level: 'region'; region: string } | { level: 'world'; index: number };
 
-let drawable: boolean | null = null;
-
-/**
- * Whether this browser can draw WebGL at all; without it the page shows the list alone. Asked once:
- * each ask makes a WebGL context, and a page asking on every render ran the browser out of them,
- * and the galaxy's own was the one it lost.
- */
-export function canDrawGalaxy(): boolean {
-  if (drawable !== null) return drawable;
-  try {
-    const c = document.createElement('canvas');
-    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
-    drawable = !!gl;
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();
-  } catch {
-    drawable = false;
-  }
-  return drawable;
-}
+/** Whether this browser will draw the galaxy; without it the page shows the list alone (webgl.ts). */
+export { canDrawWebgl as canDrawGalaxy } from '../webgl';
 
 /** Each region's colour: warm for fire and metal, cold for water and ice, violet for the mind's. */
 export const REGION_COLOUR: Record<string, string> = {
