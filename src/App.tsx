@@ -92,6 +92,7 @@ import { isUnlocked } from './engine/systems/tutorial';
 import { OpeningSequence, PageIntro, RevealModal } from './ui/Guidance';
 import { activityLabel, attention } from './ui/attention';
 import { moveGroup, navGroupOrder } from './ui/navOrder';
+import { CloseMark } from './ui/CloseMark';
 
 export type Page =
   | { id: 'overview' }
@@ -937,7 +938,7 @@ function Chronicle({ open, onOpen, onClose, unread, markRead }: { open: boolean;
             {line ? 'Keep beside the page' : 'One line'}
           </button>
           <button className="small log-close" aria-label="Close chronicle" onClick={onClose}>
-            ✕
+            <CloseMark />
           </button>
         </div>
         <ChronicleFilter />

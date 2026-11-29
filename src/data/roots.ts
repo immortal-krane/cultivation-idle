@@ -207,15 +207,33 @@ export const PHYSIQUE_CHANCE = 0.1;
 export const ROOT_COUNT: Record<RootGrade, number> = { heavenly: 1, variant: 1, earth: 2, human: 3, mixed: 4, pseudo: 5 };
 
 /**
- * Each root beyond the first adds this share to the time every stage takes (1, 1.4, 1.8, 2.2, 2.6x).
- * It was half (to 3x for five), and a Pseudo Root took 1.7 times a Human Root's hours to Nascent Soul,
- * its worst roll never reaching Spirit Severing in 160 (docs/FAIRNESS_REPORT.md, roadmap stage 47).
+ * How many times as long every stage takes, by the number of roots: 1, 1.4, 1.8, 2.1, 2.3.
+ *
+ * The second and third root each add two fifths. It was half for every root (to 3x for five), and a
+ * Pseudo Root took 1.7 times a Human Root's hours to Nascent Soul, its worst roll never reaching
+ * Spirit Severing in 160 (docs/FAIRNESS_REPORT.md, roadmap stage 47). At two fifths for every root
+ * (2.2 and 2.6 for four and five) the Heavenly Root still reached Spirit Severing in 39.8 hours to
+ * the Pseudo's 102.4, 2.6 times, against that report's own mark of about twice; and the two slow
+ * roots are over half of all births. So the fourth and fifth add less (the owner, 2026-11-29,
+ * docs/PHASE3-PLAN-2026-11-29.md). The Human Root and every rarer one are as they were.
+ *
+ * Measured after, old pace against new on the same game, 30 seeds: a Pseudo Root reaches Nascent
+ * Soul about 11% sooner (36.1 hours to 32.2) and Spirit Severing 4% sooner (87.1 to 84.0), where
+ * roots that were not touched moved up to 8% between the two runs. Heavenly to Pseudo is still 2.8
+ * times. It is a small kindness early on and no more: by Spirit Severing the hours go to failed
+ * breakthroughs and the Dao, so pace alone will not bring the roots to "about twice". The owner
+ * kept it knowing that.
  */
-export const EXTRA_ROOT_TIME = 0.4;
+export const ROOT_TIME = [1, 1.4, 1.8, 2.1, 2.3];
 
-/** Cultivation speed from the number of roots alone: 1 for a single root, 1/3 for five. */
+/** How many times as long a stage takes with this many roots. */
+export function rootTime(count: number): number {
+  return ROOT_TIME[Math.min(ROOT_TIME.length, Math.max(1, Math.round(count))) - 1];
+}
+
+/** Cultivation speed from the number of roots alone: 1 for a single root, 1/2.3 for five. */
 export function rootPace(count: number): number {
-  return 1 / (1 + EXTRA_ROOT_TIME * Math.max(0, count - 1));
+  return 1 / rootTime(count);
 }
 
 /** How far each gift and each mastery is spread: a single root has it whole, many roots count^-0.6 each. */

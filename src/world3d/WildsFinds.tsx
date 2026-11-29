@@ -14,6 +14,7 @@ import type { LandProfile } from './regions';
 import type { HiddenSpot, Site } from './site';
 import { heightAt, type Shaped } from './terrain';
 import type { Walker } from './walker';
+import { CloseMark } from '../ui/CloseMark';
 
 /**
  * What the walk holds for those who go looking (roadmap stage 46, release 3): today's glint, a
@@ -124,7 +125,7 @@ export function HiddenPlaceCard({ id, onClose }: { id: string; onClose: () => vo
         <div className="spread">
           <span className="walk-found-eyebrow">Hidden place found</span>
           <button className="small" onClick={onClose} aria-label="Close">
-            ✕
+            <CloseMark />
           </button>
         </div>
         <h3 id="walk-hidden-name">{def.name}</h3>

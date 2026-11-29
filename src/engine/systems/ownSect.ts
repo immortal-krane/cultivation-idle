@@ -901,6 +901,9 @@ function resolveRaid(ctx: GameContext, now: number, raid: IncomingRaid): void {
 export function tickOwnSect(ctx: GameContext, now: number): void {
   const s = ctx.state;
   if (!s.ownSect.founded) return;
+  // Sent on by itself where the sect master has asked for it. What waits has no limit and loses
+  // nothing by waiting, so pressing Collect decided nothing (docs/PHASE3-PLAN-2026-11-29.md).
+  if (s.ownSect.autoCollect) collectPending(ctx);
   const today = dayIndex(s);
   // A save from before the sect existed starts counting from now, not from the world's first day.
   // Day 0 is a real day, so the sentinel is -1 rather than 0.

@@ -11,6 +11,7 @@ import { BatchPlan } from './BatchPlan';
 import { DraftNumber } from './DraftNumber';
 import { takeRestore } from './returnTrip';
 import { useGame } from './useGame';
+import { CloseMark } from './CloseMark';
 
 // Queue straight from the card you are looking at (a player, 2026-11-21): a beast's card queues so
 // many kills of it, a recipe's card so many crafts, with the batch's ingredients planned. The same
@@ -84,7 +85,7 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
         {hunt ? `Hunt, ${qty >= 1 ? qty.toLocaleString() : ''} kills at most` : `Add ${qty >= 1 ? qty.toLocaleString() : ''} kills`}
       </button>
       <button className="small" aria-label="Close" onClick={() => setOpen(false)}>
-        ✕
+        <CloseMark />
       </button>
     </div>
       {drops.length > 0 && (
@@ -175,7 +176,7 @@ export function CraftQueueControl({ actionId }: { actionId: string }) {
           </button>
         )}
         <button className="small" aria-label="Close" onClick={() => setOpen(false)}>
-          ✕
+          <CloseMark />
         </button>
         {said && (
           <span className="faint text-xs" role="status">

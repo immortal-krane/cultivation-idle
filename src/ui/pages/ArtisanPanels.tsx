@@ -18,6 +18,7 @@ import { Bar, ConfirmButton, ModifierList, SteadySelect } from '../components';
 import { duration, fmt, pct, signed } from '../format';
 import { useGame } from '../useGame';
 import './cultivation.css';
+import { CloseMark } from '../CloseMark';
 
 // ── Crafting setup (every craft with grades) ───────────────
 
@@ -473,6 +474,17 @@ function FormationSlot({ index }: { index: number }) {
   const unlocked = index < formationSlotCount(s);
   const itemId = s.formations.slots[index];
   const def = itemId ? formationOf(itemId) : undefined;
+  // What a disc does, said the same way set in the slot and chosen for it: the choice showed a name
+  // and a count, and what it gave and burned only after it was installed (a review, 2026-11-29).
+  const says = (f: NonNullable<typeof def>) => (
+    <>
+      <div className="faint text-xs">{f.description}</div>
+      <ModifierList modifiers={f.modifiers} />
+      <span className="faint text-xs">Upkeep 💠 {fmt(f.upkeepPerHour)}/hour</span>
+    </>
+  );
+  // Only a disc still in the ring: one sold or set elsewhere since it was chosen is no choice.
+  const chosen = choice && (s.bank[choice] ?? 0) > 0 ? formationOf(choice) : undefined;
 
   if (!unlocked) {
     return (
@@ -496,7 +508,8 @@ function FormationSlot({ index }: { index: number }) {
             </option>
           ))}
         </SteadySelect>
-        <button className="small primary" disabled={!choice} onClick={() => game.installFormation(index, choice)}>
+        {chosen && says(chosen)}
+        <button className="small primary" disabled={!chosen} onClick={() => { game.installFormation(index, choice); setChoice(''); }}>
           Install
         </button>
       </div>
@@ -507,9 +520,7 @@ function FormationSlot({ index }: { index: number }) {
       <strong>
         {def.icon} {def.name}
       </strong>
-      <div className="faint text-xs">{def.description}</div>
-      <ModifierList modifiers={def.modifiers} />
-      <span className="faint text-xs">Upkeep 💠 {fmt(def.upkeepPerHour)}/hour</span>
+      {says(def)}
       <button className="small danger" onClick={() => game.removeFormation(index)}>
         Remove disc
       </button>
@@ -542,7 +553,7 @@ function FormationPresets() {
                 Save over
               </button>
               <button className="small" aria-label={`Delete ${p.name}`} onClick={() => game.deleteFormationPreset(i)}>
-                ✕
+                <CloseMark />
               </button>
             </span>
           </div>

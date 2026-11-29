@@ -4,6 +4,7 @@ import { Bar } from './components';
 import { GoalAction } from './GoalAction';
 import { fmt } from './format';
 import { useGame } from './useGame';
+import { CloseMark } from './CloseMark';
 
 /**
  * The goals you track (the roadmap's goal tracker), under the sidebar's head on every page: so many
@@ -29,7 +30,7 @@ export function Goals() {
                 {def?.icon} {def?.name ?? g.itemId}
               </span>
               <button className="small goal-remove" aria-label={`Stop tracking ${def?.name ?? 'this goal'}`} onClick={() => game.removeGoal(i)}>
-                ✕
+                <CloseMark />
               </button>
             </span>
             <Bar value={Math.min(have, g.qty)} max={g.qty} label={done ? 'Reached' : `${fmt(have)} / ${fmt(g.qty)}`} />

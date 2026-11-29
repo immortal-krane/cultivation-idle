@@ -68,6 +68,7 @@ import { hiddenLayout } from './site';
 import { glintToday, glintWaiting, hiddenPlaceShown, wandererToday, wandererWaiting } from '../engine/systems/roads';
 import { isDug } from '../engine/systems/caches';
 import { NoWebgl, WebglGuard } from './WebglGuard';
+import { useFingers } from './pointer';
 import './walk.css';
 
 /**
@@ -283,13 +284,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const helpId = useId();
   const [webgl, setWebgl] = useState(true);
   // A finger rather than a mouse: the thumbstick and buttons (M19.8).
-  const [touch] = useState(() => {
-    try {
-      return window.matchMedia('(pointer: coarse)').matches;
-    } catch {
-      return false;
-    }
-  });
+  const touch = useFingers();
   // The lightest drawing is the lighter one with still less in it.
   const bare = settings.bareWalk;
   const light = settings.lightWalk || bare;

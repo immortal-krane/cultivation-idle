@@ -26,7 +26,7 @@ import { useGame } from '../ui/useGame';
 import { angleDelta, step, type Ground, type Held, type Mover } from './controller';
 import { useRoomKeys } from './roomKeys';
 import { RoomTouch } from './TouchControls';
-import { isCoarsePointer } from './pointer';
+import { useFingers } from './pointer';
 import { InkPass } from './InkPass';
 import type { Walker } from './walker';
 import { startPlay, type HandPlay } from './handGames';
@@ -48,6 +48,7 @@ import './walk.css';
 import { NoWebgl, WebglGuard } from './WebglGuard';
 import { windowView, type Weather, type WindowView } from './windowView';
 import { calendar } from '../engine/systems/time';
+import { CloseMark } from '../ui/CloseMark';
 
 /**
  * The cave abode, room by room (data/abodeRooms.ts): a room you have built, drawn in 3D and seen
@@ -83,7 +84,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   const stage = useRef<HTMLDivElement>(null);
   const held = useRef<Held>({ forward: 0, right: 0, sprint: false, jump: false });
   // A finger: the stick, as on the walk (TouchControls.tsx).
-  const [touch] = useState(isCoarsePointer);
+  const touch = useFingers();
   const pieces = roomPieces(s, room);
   const residents = residentsOf(s, room);
   const talkingTo = residents.find((r) => r.key === talking) ?? null;
@@ -329,7 +330,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
       {!arranging && trophyAt && (
         <aside className="walk-hud room-card" aria-label={trophyAt.boss.name}>
           <button type="button" className="small room-card-close" aria-label="Close" onClick={() => setTalking(null)}>
-            ✕
+            <CloseMark />
           </button>
           <strong>
             {trophyAt.boss.icon} {trophyAt.boss.name}
@@ -342,7 +343,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
       {!arranging && treasureAt && (
         <aside className="walk-hud room-card" aria-label={treasureDef(treasureAt).name}>
           <button type="button" className="small room-card-close" aria-label="Close" onClick={() => setTalking(null)}>
-            ✕
+            <CloseMark />
           </button>
           <strong>
             {treasureDef(treasureAt).icon} {treasureDef(treasureAt).name}
@@ -358,7 +359,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
       {!arranging && lookingAt !== null && (
         <aside className="walk-hud room-card room-field" aria-label={`Spirit field ${lookingAt + 1}`}>
           <button type="button" className="small room-card-close" aria-label="Close" onClick={() => setTalking(null)}>
-            ✕
+            <CloseMark />
           </button>
           <PlotCard index={lookingAt} />
         </aside>
@@ -643,7 +644,7 @@ function StationCard({ name, skill, said, onTend, onClose }: { name: string; ski
   return (
     <aside className="walk-hud room-card" aria-label={name}>
       <button type="button" className="small room-card-close" aria-label="Close" onClick={onClose}>
-        ✕
+        <CloseMark />
       </button>
       <strong>{name}</strong>
       {batch ? (
@@ -1258,7 +1259,7 @@ function ResidentCard({ who, onClose }: { who: Follower; onClose: () => void }) 
   return (
     <aside className="walk-hud room-card" aria-label={`Talking to ${who.name}`}>
       <button type="button" className="small room-card-close" aria-label="Close" onClick={onClose}>
-        ✕
+        <CloseMark />
       </button>
       {body}
       {said && <span className="text-sm room-card-said">{said}</span>}

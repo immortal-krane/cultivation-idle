@@ -26,12 +26,15 @@ function newGame(r: SpiritRoot): Game {
   return game;
 }
 
-describe('the pace is a single root, and every extra root adds two fifths again', () => {
-  it('one root is the pace; five take 2.6 times as long', () => {
-    [1, 1.4, 1.8, 2.2, 2.6].forEach((t, i) => expect(1 / rootPace(i + 1)).toBeCloseTo(t));
+describe('the pace is a single root, and every extra root is slower, the fourth and fifth by less', () => {
+  it('one root is the pace; five take 2.3 times as long', () => {
+    [1, 1.4, 1.8, 2.1, 2.3].forEach((t, i) => expect(1 / rootPace(i + 1)).toBeCloseTo(t));
+    // More roots than five, or none: the ends of the list, never a pace of nothing.
+    expect(rootPace(0)).toBe(1);
+    expect(rootPace(9)).toBeCloseTo(1 / 2.3);
     const one = rootMultiplier(root('fire'));
     expect(rootMultiplier(root('fire', 'water', 'wood'))).toBeCloseTo(one / 1.8);
-    expect(rootMultiplier(root('fire', 'water', 'wood', 'metal', 'earth'))).toBeCloseTo(one / 2.6);
+    expect(rootMultiplier(root('fire', 'water', 'wood', 'metal', 'earth'))).toBeCloseTo(one / 2.3);
   });
 
   it('rivals obey the same rule: the same talent with more roots is further behind', () => {

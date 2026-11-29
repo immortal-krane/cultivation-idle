@@ -221,6 +221,8 @@ button.small {
   padding: 3px 9px;
   font-size: var(--text-xs);
 }
+/* The drawn cross on a close or remove button (ui/CloseMark.tsx): centred on the line as the letter was. */
+.close-mark { display: inline-block; vertical-align: -0.08em; }
 
 input, select, textarea {
   font: inherit;

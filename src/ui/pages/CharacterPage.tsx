@@ -16,7 +16,7 @@ import { LoadoutPanel } from '../Loadout';
 import { attunedTreasures, treasureDef } from '../../engine/systems/treasures';
 import { effectiveLifespan } from '../../engine/systems/legacy';
 import { toxicityDecayPerSec } from '../../engine/systems/cultivation';
-import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
+import { effectiveLuck, luckLabel, misfortuneBonus } from '../../engine/systems/luck';
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
 import { disfavourWord } from '../../engine/systems/disfavour';
 import { ROOT_GRADES } from '../../data/roots';
@@ -219,6 +219,7 @@ function FortuneAndKarma() {
         <span className="tag">🍀 Fortune {p.luck}</span>
         <span className="muted text-sm detail-2">
           {luckLabel(p.luck)} · effective today {Math.round(effectiveLuck(s, game.mods()))}
+          {misfortuneBonus(p.luck) > 0 && ` · hardened by misfortune, +${misfortuneBonus(p.luck)}% cultivation`}
         </span>
       </div>
       <div className="row" data-focus="stat:karma">
@@ -468,6 +469,9 @@ function CombatAttributes() {
         <span>{fmt(stats.defense.qi)}</span>
         <span>Soul defence</span>
         <span>{fmt(stats.defense.soul)}</span>
+      </div>
+      <div className="faint text-xs">
+        Each defence turns blows of its own kind and no other: physical against the body and the blade, the qi shield against arts of qi, soul defence against strikes at the soul. The more you have for your realm, the more of a blow it turns, up to three quarters.
       </div>
       <StatSum>
         <StatWorking stat="maxHp" />

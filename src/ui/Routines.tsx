@@ -5,6 +5,7 @@ import { jobName } from '../engine/systems/activityQueue';
 import { planRoutine, ROUTINES_MAX } from '../engine/systems/routines';
 import { roomFor } from '../engine/supporter';
 import { useGame } from './useGame';
+import { CloseMark } from './CloseMark';
 
 const nameOf = (r: RoutineJob) => jobName({ ...r, made: 0, done: 0, spent: 0 } as unknown as QueueJob);
 
@@ -114,7 +115,7 @@ export function Routines() {
                     Load
                   </button>
                   <button className="small" aria-label={`Delete the routine ${r.name}`} onClick={() => game.deleteRoutine(i)}>
-                    ✕
+                    <CloseMark />
                   </button>
                 </span>
               </span>

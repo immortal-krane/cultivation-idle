@@ -2991,7 +2991,11 @@ textarea.bio {
 @media (min-width: 761px) {
   .topbar {
     display: grid;
-    grid-template-columns: minmax(0, max-content) minmax(230px, 320px) max-content minmax(0, 1fr) auto auto auto;
+    /* The name's column is never less than the name and realm under it take (up to the 250px they
+       are allowed): from 0 it shared the spare room evenly with the bars, the bars took their full
+       320px, and at 1280px of window the realm lost its last word ("Spirit Severing, Pea…") beside
+       bars that had 90px to give (a review, 2026-11-29). */
+    grid-template-columns: minmax(min-content, max-content) minmax(230px, 320px) max-content minmax(0, 1fr) auto auto auto;
     grid-template-areas:
       'who vitals wallet . story search current'
       'goal goal goal goal time time time';

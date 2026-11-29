@@ -12,6 +12,7 @@ import { openQueueDrawer } from './queueDrawer';
 import { setReturnTrip } from './returnTrip';
 import { useGame } from './useGame';
 import { setAwayOpened, useAwayOpened } from './awayOpened';
+import { CloseMark } from './CloseMark';
 
 // Coming back (the interface review, 2026-11-24, brief 4): the away report opens with what became
 // of the queue in one line, and the one thing to do about it beside it. The full report is under it
@@ -147,7 +148,7 @@ export function AwayNote({ inline = false }: { inline?: boolean }) {
             game.dismissOfflineSummary();
           }}
         >
-          ✕
+          <CloseMark />
         </button>
       </span>
     </div>

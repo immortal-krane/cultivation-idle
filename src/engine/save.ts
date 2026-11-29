@@ -210,6 +210,12 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  140: (raw) => {
+    // What your own sect earns can be sent straight to your ring (docs/PHASE3-PLAN-2026-11-29.md). Off
+    // in every save that has a sect already: it waits for Collect as it always has until asked.
+    if (raw.ownSect) raw.ownSect.autoCollect ??= false;
+    return raw;
+  },
   139: (raw) => {
     // Refining an acupoint keeps what was put into it when you stop or turn to another (Blackshard,
     // 2026-11-27). Nothing was kept before, so nothing is waiting anywhere yet. "Least refined first"

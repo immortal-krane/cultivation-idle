@@ -15,7 +15,7 @@ import { newSeed } from '../../engine/rng';
 import { ROOT_REROLLS, rollPhysique, rollSpiritRoot, rootMultiplier } from '../../engine/systems/character';
 import { manualCompatibility } from '../../engine/systems/cultivation';
 import { birthPerks, type BirthPerks } from '../../engine/systems/legacy';
-import { luckLabel, rollInnateLuck } from '../../engine/systems/luck';
+import { luckLabel, misfortuneBonus, rollInnateLuck } from '../../engine/systems/luck';
 import { PerkShop } from './LegacyPage';
 import { BrandRoundel } from '../art/Art';
 import { headerArt } from '../art/gameArt';
@@ -347,7 +347,10 @@ function GiftStep({
             <Bar kind="gold" value={fate.luck} max={100} label={`${fate.luck}, ${luckLabel(fate.luck)}`} />
           </div>
         </div>
-        <div className="faint text-xs">Fortune colours every roll: breakthroughs, the quality of your foundation and core, rare finds and tribulation lightning.</div>
+        <div className="faint text-xs">
+          Fortune colours every roll: breakthroughs, the quality of your foundation and core, rare finds and tribulation lightning.
+          {misfortuneBonus(fate.luck) > 0 && ` Hardened by misfortune: under 50, you cultivate ${misfortuneBonus(fate.luck)}% faster.`}
+        </div>
         {physique ? (
           <div className="physique">
             <div className={physique.rank >= HEAVEN_RANK ? 'gold' : physique.rank > 1 ? 'jade' : 'muted'}>

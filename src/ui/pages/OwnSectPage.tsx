@@ -305,12 +305,18 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
                 Collect
               </button>
             </>
+          ) : sect.autoCollect ? (
+            <span className="muted">Nothing waiting: what the sect earns is sent straight to your ring.</span>
           ) : (
             <span className="muted">
               Nothing waiting. Raise a Treasure Vault, and set disciples to gathering, and the mountain will
               start paying for itself.
             </span>
           )}
+          <label className="row text-sm" style={{ gap: 6 }}>
+            <input type="checkbox" checked={!!sect.autoCollect} onChange={(e) => game.setSectAutoCollect(e.target.checked)} />
+            Send what the sect earns straight to my ring
+          </label>
           {sect.lastRaid && (
             <span className={sect.lastRaid.won ? 'muted text-sm' : 'danger-text text-sm'}>
               {sect.lastRaid.text}

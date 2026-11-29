@@ -1,4 +1,5 @@
-import { EXTRA_ROOT_TIME } from '../data/roots';
+import { ROOT_TIME } from '../data/roots';
+import { MISFORTUNE_PER_POINT } from '../engine/systems/luck';
 import { LIGHTNING_REFINEMENT_HP_PCT } from '../engine/modifiers';
 import { CRIT_MULT } from '../engine/stats';
 
@@ -53,7 +54,7 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
     title: 'How cultivation speed is worked out',
     rows: [
       ['The sum', 'Your realm\'s base rate, multiplied by each part below in turn. The Cultivation page\'s "Cultivation speed breakdown" lists your own figure for every part.'],
-      ['Spirit root', `Two parts that multiply. Each element past the first adds ${Math.round(EXTRA_ROOT_TIME * 100)}% to the time a stage takes, so a single root is fastest. Purity gives ×(0.5 + purity ÷ 100): 50 is even, 100 is half again.`],
+      ['Spirit root', `Two parts that multiply. A stage takes ${ROOT_TIME.map((t) => `×${t}`).join(', ')} as long with one to ${ROOT_TIME.length} elements, so a single root is fastest. Purity gives ×(0.5 + purity ÷ 100): 50 is even, 100 is half again.`],
       ['Manual and fit', 'Your cultivation manual has its own multiplier, and how well its elements match your root multiplies again. A manual that needs an element your root lacks runs at under half speed.'],
       ['Abode', 'How thick the qi is where you cultivate. A better abode, and later a cave heaven, multiplies it.'],
       ['Bonuses', 'Everything that says "+% cultivation" (titles, pills, Daos, formations, the hour, the season, the era) adds into one pile, then the pile multiplies. The pile cannot fall below -90%.'],
@@ -74,7 +75,7 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
   {
     title: 'Fortune and the rest',
     rows: [
-      ['Luck', 'Tilts luck checks, and rare finds and drops. 50 is plain luck. A day\'s fortune moves it up or down.'],
+      ['Luck', `Tilts luck checks, and rare finds and drops. 50 is plain luck. A day's fortune moves it up or down. Born under 50, you cultivate ${MISFORTUNE_PER_POINT}% faster for every point short of it.`],
       ['Karma', 'Good and bad deeds. At +100 your tribulations are 20% weaker, and at -100 they are 20% stronger and the heart demon is stronger too.'],
       ['Loot chance', 'How often a kill drops what it can.'],
       ['Skill speed and skill XP', 'How fast the professions work, and how fast they level.'],

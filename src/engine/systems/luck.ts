@@ -1,4 +1,5 @@
 import { nextFloat, randInt, type RngState } from '../rng';
+import type { Modifier } from '../../data/types';
 import type { GameState, ModifierTotals } from '../state';
 
 /** Innate fortune: average of three d100 rolls, a bell curve centred on ~50. */
@@ -38,6 +39,26 @@ export function luckChanceMult(luck: number): number {
 
 export function luckBreakthroughBonus(luck: number): number {
   return (luck - 50) * 0.001;
+}
+
+/**
+ * Hardened by misfortune (the owner, 2026-11-29, docs/PHASE3-PLAN-2026-11-29.md): every point of your
+ * own luck under 50 is this % of cultivation speed. Low luck only took away (rare finds, breakthroughs,
+ * the worst of two rolls), so an unlucky birth was a plain loss beside a lucky one. Now it is a life
+ * that finds less and sits faster: +8% at 30, +16% at 10.
+ *
+ * Your own luck only: the roll at birth and what the story has made of it since. The day's fortune
+ * and what gear lends are not counted, so nothing can be taken off to earn it.
+ */
+export const MISFORTUNE_PER_POINT = 0.4;
+
+export function misfortuneBonus(luck: number): number {
+  return Math.round(Math.max(0, 50 - luck) * MISFORTUNE_PER_POINT * 10) / 10;
+}
+
+export function misfortuneSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
+  const pct = misfortuneBonus(state.player.luck);
+  return pct > 0 ? [{ source: 'Hardened by misfortune', modifiers: [{ key: 'cultivationPct', value: pct }] }] : [];
 }
 
 export function luckLabel(luck: number): string {

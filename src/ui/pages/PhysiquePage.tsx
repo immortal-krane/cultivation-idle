@@ -76,6 +76,7 @@ import { PageGlyph } from '../art/Art';
 import { BloodlineTab, BodyRoadTab } from './BodyRoad';
 import { TemperFood } from './TemperFood';
 import { roadOpen, traitBloodline } from '../../engine/systems/bodyRoad';
+import { atUnity } from '../../engine/systems/daoAbilities';
 
 /**
  * Physiques: your own body, which climbs thirteen ranks (data/physiqueRanks.ts), and the bodies you
@@ -400,7 +401,7 @@ function AscentTrial({ targetName, rankName }: { targetName: string; rankName: s
           ))}
         </div>
       )}
-      <div className="faint text-xs">Requires {realmTitle(preview.realmReq)}. Luck and Dao Heart shift the odds. Failure unravels half the tempering and leaves Tempering Backlash for 30 minutes.</div>
+      <div className="faint text-xs">Requires {realmTitle(preview.realmReq)}. Luck and Dao Heart shift the odds. Failure unravels half the tempering{atUnity(game.state, 'strength') ? '. The Unbroken Vessel: it leaves no injury.' : ' and leaves Tempering Backlash for 30 minutes.'}</div>
       {preview.reason && <div className="warning-text text-sm">{preview.reason}</div>}
       <button className="primary" disabled={!preview.ready} onClick={() => game.attemptAscent()}>
         Face the trial
@@ -623,7 +624,7 @@ function BodyTrial({ id }: { id: string }) {
       <button className="primary" disabled={!trial.ready} onClick={() => game.attemptTrial(id)}>
         Face the trial
       </button>
-      <div className="faint text-xs">Failure unravels {b.stage >= 3 ? 'a quarter' : 'half'} of your progress and inflicts Tempering Backlash for 30 minutes.</div>
+      <div className="faint text-xs">Failure unravels {b.stage >= 3 ? 'a quarter' : 'half'} of your progress{atUnity(game.state, 'strength') ? '. The Unbroken Vessel: it leaves no injury.' : ' and inflicts Tempering Backlash for 30 minutes.'}</div>
     </div>
   );
 }

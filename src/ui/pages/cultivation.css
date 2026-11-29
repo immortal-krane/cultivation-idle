@@ -25,7 +25,10 @@
 .bodymap-figure:has(.bodymap.seated) { max-width: 420px; }
 .circulation-controls { gap: var(--space-3); min-width: 0; }
 .circulation-settings .segmented { flex: 0 0 auto; }
-.circulation-settings .segmented button { white-space: nowrap; }
+/* Each pace as wide as its own word. Shared out evenly (flex: 1, from nothing) the three were 54px
+   each inside a box only as wide as their words together, and "Forceful", the longest, ran 2px past
+   its padding on both sides and was cut by the box's right edge (a review, 2026-11-29). */
+.circulation-settings .segmented button { white-space: nowrap; flex: 1 0 auto; }
 .bodymap-feedback {
   position: absolute;
   top: 6px;

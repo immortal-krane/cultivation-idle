@@ -40,10 +40,12 @@ describe('the slab', () => {
     s.stele.order = [...byPower.slice(0, half), 'you', ...byPower.slice(half)];
     s.stele.lastChallengeDay = 0;
     const stale = byPower[0];
-    // Forty rounds (thirty until the painter's and calligrapher's rivals made the slab longer, 2026-11-15):
-    // over thirty seeds the slab sorted in 7 to 27 (about 16; the geniuses of
-    // data/cast.ts make it quicker). Twelve passed on this seed's luck alone, at 11.
-    for (let round = 1; round <= 40; round++) {
+    // Sixty rounds. It was forty (thirty until the painter's and calligrapher's rivals made the slab
+    // longer, 2026-11-15), measured then at 7 to 27 over thirty seeds. Measured again on 2026-11-29 it
+    // was 17 to 42 (about 29), this seed at 38 of its 40; and with the fourth and fifth root slowed
+    // less (data/roots.ts, ROOT_TIME) the slow-rooted rivals stand closer to the rest and it is 21 to
+    // 48 (about 34), this seed at 41. The slab still sorts; forty was this seed's luck.
+    for (let round = 1; round <= 60; round++) {
       s.time.worldSec += DAY_REAL_SEC * CHALLENGE_INTERVAL_DAYS;
       s.stele.pending = null;
       tickStele(g);

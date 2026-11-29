@@ -117,15 +117,25 @@ export function pavilionStock(): ScriptureEntry[] {
   return out.sort((a, b) => a.floor - b.floor || a.cost - b.cost || a.name.localeCompare(b.name));
 }
 
+/** Each floor costs this many times the one before it. */
+export const PAVILION_FLOOR_GROWTH = 2.1;
+
 /**
- * Contribution to open the next floor.
+ * Contribution to open the next floor: 500, 1,050, 2,205, 4,631, 9,724, 20,421, 42,883, 90,054.
  *
  * It climbs steeply on purpose. The pavilion is the one place a sect membership buys something
  * that lasts, so the top of it should be a thing a cultivator works toward across realms rather
  * than clears in an afternoon of missions.
+ *
+ * But not past what it lends. At 2.6 times a floor the last three cost 615,000 together, some 950
+ * missions at the pay of Spirit Severing, where the shelves end: whoever could pay for the top
+ * floor was realms past every art on it. At 2.1 the top floor is about 140 of those missions, what
+ * a late sect rank asks (docs/FAIRNESS_REPORT.md, section 8), and the whole pavilion 171,000 where
+ * it was 652,000 (the owner, 2026-11-29, docs/PHASE3-PLAN-2026-11-29.md). Floors already opened
+ * stay open; nothing is paid back.
  */
 export function pavilionUpgradeCost(currentFloor: number): number {
-  return Math.round(500 * Math.pow(2.6, currentFloor - 1));
+  return Math.round(500 * Math.pow(PAVILION_FLOOR_GROWTH, currentFloor - 1));
 }
 
 /** The sect rank you must hold before the pavilion will unseal a floor. */

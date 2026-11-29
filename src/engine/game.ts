@@ -2978,6 +2978,13 @@ export class Game implements GameContext {
     this.commit();
   }
 
+  /** Whether what your sect earns goes straight to your ring; turning it on sends what is waiting now. */
+  setSectAutoCollect(on: boolean): void {
+    this.state.ownSect.autoCollect = on;
+    if (on) collectSectPending(this);
+    this.commit();
+  }
+
   /** Take a disciple of your sect as your own (systems/lineage.ts). */
   promoteSectDisciple(uid: number): boolean {
     const ok = promoteDisciple(this, uid);

@@ -13,6 +13,7 @@ import { useDialogFocus } from './useDialogFocus';
 import { DraftNumber } from './DraftNumber';
 import { costIds } from '../engine/systems/inventory';
 import { ItemName } from './ItemTip';
+import { CloseMark } from './CloseMark';
 
 /**
  * `trail`: a paler copy of the fill that follows it down a moment later, so a hit shows how much it
@@ -111,7 +112,7 @@ export function Modal(props: {
         </div>
         {close && (
           <button className="small" onClick={close} aria-label="Close">
-            ✕
+            <CloseMark />
           </button>
         )}
       </div>

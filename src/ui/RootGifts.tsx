@@ -1,4 +1,4 @@
-import { BREAKTHROUGH_PER_ROOT, ELEMENT_INFO, EXTRA_ROOT_TIME, giftShare, MASTERY_DAMAGE, MASTERY_RESIST } from '../data/roots';
+import { BREAKTHROUGH_PER_ROOT, ELEMENT_INFO, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, rootTime } from '../data/roots';
 import { masteredElements, rootCount, rootGiftSources } from '../engine/systems/character';
 import type { SpiritRoot } from '../engine/state';
 import { ModifierList } from './components';
@@ -11,7 +11,7 @@ import { ModifierList } from './components';
 export function RootGifts({ root }: { root: SpiritRoot }) {
   const n = rootCount(root);
   const share = giftShare(n);
-  const time = 1 + EXTRA_ROOT_TIME * (n - 1);
+  const time = rootTime(n);
   const mastered = masteredElements(root).map((e) => ELEMENT_INFO[e].name).join(', ');
   return (
     <details className="root-gifts">

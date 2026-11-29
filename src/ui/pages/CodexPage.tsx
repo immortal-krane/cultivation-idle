@@ -234,6 +234,9 @@ function ItemsTab() {
           type="search"
           placeholder="Find something you have recorded…"
           aria-label="Search the codex's items"
+          // Wide enough for its own hint: at the browser's width for a search box (157px) the hint
+          // ended "Find something you ha…" (a review, 2026-11-29).
+          style={{ flex: '1 1 16rem', maxWidth: '22rem', minWidth: 0 }}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />

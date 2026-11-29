@@ -4,6 +4,7 @@ import { openQueueDrawer } from './queueDrawer';
 import { useGo } from './go';
 import { armRestore, setReturnTrip, useReturnTrip } from './returnTrip';
 import { useGame } from './useGame';
+import { CloseMark } from './CloseMark';
 
 /**
  * The way back to a plan after going for what it was missing (ui/returnTrip.ts), at the top of every
@@ -42,7 +43,7 @@ export function ReturnBar() {
           Back to {trip.queue && !trip.page ? 'the queue' : trip.label}
         </button>
         <button className="small" aria-label="Put the way back away" onClick={() => setReturnTrip(null)}>
-          ✕
+          <CloseMark />
         </button>
       </span>
     </div>

@@ -10,9 +10,10 @@ import type { Resident } from './residents';
 import { RoomScene, type RoomColours } from './RoomMode';
 import { useRoomKeys } from './roomKeys';
 import { RoomTouch } from './TouchControls';
-import { isCoarsePointer } from './pointer';
+import { useFingers } from './pointer';
 import { NoWebgl, WebglGuard } from './WebglGuard';
 import './walk.css';
+import { CloseMark } from '../ui/CloseMark';
 
 /**
  * Inside a building you walk up to (data/interiors.ts): the cave abode's rooms (RoomMode.tsx)
@@ -55,7 +56,7 @@ export default function InteriorMode({ venue, title, town, keeper, folk, colours
   const stage = useRef<HTMLDivElement>(null);
   const held = useRef<Held>({ forward: 0, right: 0, sprint: false, jump: false });
   const [talking, setTalking] = useState<string | null>(null);
-  const [touch] = useState(isCoarsePointer);
+  const touch = useFingers();
   const room = INTERIORS[venue];
   const residents = useMemo<Resident[]>(
     () => [
@@ -141,7 +142,7 @@ function TownsfolkCard({ who, serve, onServe, onClose }: { who: Resident; serve:
   return (
     <aside className="walk-hud room-card" aria-label={`Talking to ${who.name}`}>
       <button type="button" className="small room-card-close" aria-label="Close" onClick={onClose}>
-        ✕
+        <CloseMark />
       </button>
       <strong>{who.name}</strong>
       {line && <span className="text-sm">{line}</span>}

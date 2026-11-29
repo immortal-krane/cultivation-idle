@@ -43,6 +43,7 @@ import { roadBlocker } from '../../engine/systems/roads';
 import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
 import { compareItems, gradesForSearch, gradeToOpen, itemBaseName, itemMatches, itemName } from '../../data/itemNames';
 import { JunkSaleButton } from '../JunkSale';
+import { CloseMark } from '../CloseMark';
 
 type FilterId = 'all' | ItemCategory | 'equipment' | 'learned';
 /**
@@ -795,7 +796,7 @@ function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; 
               <span className="tag">{sel.category}</span>
             </div>
             <button className="small ring-detail-close" onClick={onClose} aria-label="Close the item">
-              ✕
+              <CloseMark />
             </button>
           </div>
           {held.length > 1 && (

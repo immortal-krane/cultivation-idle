@@ -26,7 +26,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 140;
+export const SAVE_VERSION = 141;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
 
@@ -1472,6 +1472,8 @@ export interface OwnSectState {
   reputation: number;
   /** Stones and materials waiting to be collected. */
   pending: { stones: number; items: Record<string, number> };
+  /** What the sect earns goes straight to your ring, with no Collect to press (the owner, 2026-11-29). */
+  autoCollect: boolean;
   /** Absolute in-game day already paid out, so offline catch-up knows how many days it owes. */
   incomeDay: number;
   recruitDays: number;
@@ -2526,6 +2528,7 @@ export function createInitialState(seed: number, now: number): GameState {
       nextDiscipleUid: 1,
       reputation: 0,
       pending: { stones: 0, items: {} },
+      autoCollect: false,
       incomeDay: -1,
       recruitDays: 0,
       raidDays: 0,

@@ -15,6 +15,7 @@ import type { Site } from './site';
 import { heightAt, WALK_RADIUS } from './terrain';
 import { compass, spotTint } from './finds';
 import type { Waystone } from './wilds';
+import { CloseMark } from '../ui/CloseMark';
 
 /**
  * The sheets that exploring opens over the scene (docs/SPEC.md (M19), M19.5): a waystone's road, a
@@ -87,7 +88,7 @@ export function LandmarkCard({ id, onClose }: { id: string; onClose: () => void 
         <div className="spread">
           <span className="walk-found-eyebrow">Landmark found</span>
           <button className="small" onClick={onClose} aria-label="Close">
-            ✕
+            <CloseMark />
           </button>
         </div>
         <h3 id="walk-found-name">{def.name}</h3>

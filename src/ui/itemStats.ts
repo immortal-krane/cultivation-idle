@@ -2,6 +2,8 @@ import { TECHNIQUES } from '../data/combat';
 import { FORMATIONS } from '../data/formations';
 import { ITEMS } from '../data/items';
 import { MANUALS } from '../data/manuals';
+import { PUPPET_BY_ITEM } from '../data/puppets';
+import { SKILLS } from '../data/skills';
 import { realmTitle } from '../data/realms';
 import type { Modifier } from '../data/types';
 import { setOf } from '../engine/systems/equipSets';
@@ -58,6 +60,18 @@ export function itemStatLines(id: string): string[] {
     const f = FORMATIONS[def.formation];
     out.push(`While set: ${list(f.modifiers)}`);
     out.push(`Burns ${fmt(f.upkeepPerHour)} spirit stones an hour`);
+  }
+  // A puppet said what it looked like and not what it did: nothing gave its bonuses, its blow or its
+  // pace until it was built and set in a slot (a review, 2026-11-29).
+  const puppet = PUPPET_BY_ITEM[id];
+  if (puppet?.kind === 'combat') {
+    if (puppet.modifiers?.length) out.push(`While it fights beside you: ${list(puppet.modifiers)}`);
+    out.push(`Strikes for ${Math.round((puppet.combatPower ?? 0) * 100)}% of your attack every 2.5 s`);
+  }
+  if (puppet?.kind === 'worker') {
+    out.push(`Works at ${Math.round((puppet.speed ?? 0) * 100)}% speed`);
+    if (puppet.skills?.length) out.push(`Can work at: ${puppet.skills.map((k) => SKILLS[k].name).join(', ')}`);
+    if (puppet.modifiers?.length) out.push(`While it works: ${list(puppet.modifiers)}`);
   }
   if (def.daoCatalyst) out.push(`+${Math.round(def.daoCatalyst.bonus * 100)}% to a Dao breakthrough`);
   if (def.teaches?.kind === 'technique' && TECHNIQUES[def.teaches.id]) {

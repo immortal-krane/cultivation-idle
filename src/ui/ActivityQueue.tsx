@@ -3,7 +3,7 @@ import { RestockDue } from './Restock';
 import { onOpenQueueDrawer } from './queueDrawer';
 import { Routines } from './Routines';
 import { useFlip } from './useFlip';
-import { DAOS, type DaoId } from '../data/daos';
+import { DAO_CATEGORIES, DAOS, daosIn, type DaoId } from '../data/daos';
 import { MONSTERS } from '../data/combat';
 import { SKILL_ACTIONS, SKILLS } from '../data/skills';
 import type { IdleActivity, QueueJob, TimedActivity } from '../engine/state';
@@ -23,6 +23,7 @@ import { Bar } from './components';
 import { dropMove, editorHours, queueEndingText } from './queueLogic';
 import { useDialogFocus } from './useDialogFocus';
 import { useGame } from './useGame';
+import { CloseMark } from './CloseMark';
 
 /**
  * One queue for every activity (engine/systems/activityQueue.ts): crafts, fights and timed
@@ -241,7 +242,7 @@ function JobRow({ job, index, last, estimate, short, picked, onPick, dragging, o
           ✎
         </button>
         <button className="small" aria-label={`Take ${name} out of the queue`} onClick={() => game.unqueue(index)}>
-          ✕
+          <CloseMark />
         </button>
       </span>
     </div>
@@ -458,11 +459,20 @@ function TimedAdder() {
       </select>
       {activity === 'contemplate' && (
         <select aria-label="Dao to contemplate" value={chosenDao ?? ''} onChange={(e) => setDao(e.target.value as DaoId)}>
-          {daos.map((id) => (
-            <option key={id} value={id}>
-              {DAOS[id].name}
-            </option>
-          ))}
+          {/* By kind, as the Dao page lists them: one run of every Dao you can sit with was a long list to read down. */}
+          {DAO_CATEGORIES.map((c) => {
+            const inIt = daosIn(c.id).filter((id) => daos.includes(id));
+            if (inIt.length === 0) return null;
+            return (
+              <optgroup key={c.id} label={c.name}>
+                {inIt.map((id) => (
+                  <option key={id} value={id}>
+                    {DAOS[id].name}
+                  </option>
+                ))}
+              </optgroup>
+            );
+          })}
         </select>
       )}
       {!toEnd && (
@@ -533,7 +543,7 @@ export function QueueButton() {
         <dialog open className="queue-drawer" aria-label="The queue" ref={panel}>
           <div className="row" style={{ justifyContent: 'flex-end', marginBottom: 4 }}>
             <button type="button" className="small" aria-label="Close the queue" onClick={() => setOpen(false)}>
-              ✕
+              <CloseMark />
             </button>
           </div>
           <ActivityQueue startOpen />

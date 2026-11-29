@@ -8,7 +8,7 @@ import { BEAST_BY_ID, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, growthStage, M
 import { CONSTELLATIONS, READINGS } from '../../data/divination';
 import { ITEMS } from '../../data/items';
 import { compareItems, itemName } from '../../data/itemNames';
-import { MAX_WORKERS, PUPPET_BY_ITEM, SENSE_WORKER_MARKS, SENSE_WORKERS_WORKSHOP } from '../../data/puppets';
+import { MAX_WORKERS, PUPPET_BY_ITEM, SENSE_WORKER_MARKS, SENSE_WORKERS_WORKSHOP, type PuppetDef } from '../../data/puppets';
 import { senseTier } from '../../data/sense';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
 import type { SkillId } from '../../data/types';
@@ -514,6 +514,19 @@ function WorkerSlot({ index }: { index: number }) {
   const unlocked = index < workerSlotCount(s);
   const w = s.puppets.workers[index];
   const puppet = w.puppet ? PUPPET_BY_ITEM[w.puppet] : undefined;
+  // What a worker does, said the same way in the slot and chosen for it: the choice showed a name and
+  // a count, and its speed and what it tends only after it was installed (a review, 2026-11-29).
+  const says = (p: PuppetDef) => (
+    <>
+      <span className="faint text-xs">
+        Works at {pct(workerSpeed(s, p), 0)} speed
+      </span>
+      {/* What it does from its slot whatever it is set to: the upper workers tend the fields. */}
+      {p.modifiers && <ModifierList modifiers={p.modifiers} />}
+      {p.crafts && <span className="faint text-xs">Crafts from your storage ring, always at the lowest grade.</span>}
+    </>
+  );
+  const chosen = choice && (s.bank[choice] ?? 0) > 0 ? PUPPET_BY_ITEM[choice] : undefined;
 
   if (!unlocked) {
     return (
@@ -541,7 +554,10 @@ function WorkerSlot({ index }: { index: number }) {
             </option>
           ))}
         </SteadySelect>
-        <button className="small primary" disabled={!choice} onClick={() => { game.installWorker(index, choice); setChoice(''); }}>
+        {chosen && says(chosen)}
+        {/* Set in the slot, its professions are a choice of their own; before that they are only named. */}
+        {chosen?.skills?.length ? <span className="faint text-xs">Can work at: {chosen.skills.map((k) => SKILLS[k].name).join(', ')}</span> : null}
+        <button className="small primary" disabled={!chosen} onClick={() => { game.installWorker(index, choice); setChoice(''); }}>
           Install
         </button>
       </div>
@@ -564,12 +580,7 @@ function WorkerSlot({ index }: { index: number }) {
       <strong>
         {puppet.icon} {puppet.name}
       </strong>
-      <span className="faint text-xs">
-        Works at {pct(workerSpeed(s, puppet), 0)} speed
-      </span>
-      {/* What it does from its slot whatever it is set to: the upper workers tend the fields. */}
-      {puppet.modifiers && <ModifierList modifiers={puppet.modifiers} />}
-      {puppet.crafts && <span className="faint text-xs">Crafts from your storage ring, always at the lowest grade.</span>}
+      {says(puppet)}
       {skills.length > 1 && (
         <SteadySelect aria-label={`Profession for worker slot ${index + 1}`} value={shown} onChange={(e) => setPicked(e.target.value as SkillId)}>
           {skills.map((id) => (
@@ -635,6 +646,19 @@ function CombatPuppetSlot({ index }: { index: number }) {
   const active = id && hasCombatPuppetSlot(s) ? (PUPPET_BY_ITEM[id] ?? null) : null;
   const mult = puppetPowerMult(s);
   const name = index === 0 ? 'Combat Puppet' : `Combat Puppet ${index + 1}`;
+  // What a puppet does, said the same way in the slot and chosen for it: the choice showed a name and
+  // a count, and its bonuses and its blow only after it was installed (a review, 2026-11-29).
+  const says = (p: PuppetDef) => (
+    <>
+      {/* Only the first puppet lends its bonuses; a puppeteer's further ones fight. */}
+      {index === 0 ? <ModifierList modifiers={p.modifiers ?? []} /> : <span className="faint text-xs">Fights beside you at {pct(EXTRA_PUPPET_SHARE, 0)} of its strength; only your first puppet lends its bonuses.</span>}
+      <span className="faint text-xs">
+        Strikes for {pct((p.combatPower ?? 0) * mult * (index === 0 ? 1 : EXTRA_PUPPET_SHARE), 0)} of your attack every 2.5 s
+        {mult > 1 ? `, ${pct(mult - 1, 0)} more from your path and Puppetry` : ''}
+      </span>
+    </>
+  );
+  const chosen = choice && (s.bank[choice] ?? 0) > 0 ? PUPPET_BY_ITEM[choice] : undefined;
 
   if (!hasCombatPuppetSlot(s)) {
     return (
@@ -658,7 +682,8 @@ function CombatPuppetSlot({ index }: { index: number }) {
             </option>
           ))}
         </SteadySelect>
-        <button className="small primary" disabled={!choice} onClick={() => { game.setCombatPuppet(choice, index); setChoice(''); }}>
+        {chosen && says(chosen)}
+        <button className="small primary" disabled={!chosen} onClick={() => { game.setCombatPuppet(choice, index); setChoice(''); }}>
           Install
         </button>
       </div>
@@ -669,12 +694,7 @@ function CombatPuppetSlot({ index }: { index: number }) {
       <strong>
         {active.icon} {active.name}
       </strong>
-      {/* Only the first puppet lends its bonuses; a puppeteer's further ones fight. */}
-      {index === 0 ? <ModifierList modifiers={active.modifiers ?? []} /> : <span className="faint text-xs">Fights beside you at {pct(EXTRA_PUPPET_SHARE, 0)} of its strength; only your first puppet lends its bonuses.</span>}
-      <span className="faint text-xs">
-        Strikes for {pct((active.combatPower ?? 0) * mult * (index === 0 ? 1 : EXTRA_PUPPET_SHARE), 0)} of your attack every 2.5 s
-        {mult > 1 ? `, ${pct(mult - 1, 0)} more from your path and Puppetry` : ''}
-      </span>
+      {says(active)}
       <button className="small danger" onClick={() => game.setCombatPuppet(null, index)}>
         Remove puppet
       </button>
