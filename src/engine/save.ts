@@ -210,6 +210,32 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  143: (raw) => {
+    // The leash (roadmap stage 56, Release 3): nobody holds one yet, and its glyph sockets are empty.
+    if (raw.crafting) raw.crafting.leash ??= null;
+    if (raw.enchantments) raw.enchantments.leash ??= [];
+    return raw;
+  },
+  142: (raw) => {
+    // Evolution and how a beast feels (roadmap stage 56, Release 2): every beast owned is in its first
+    // form, Content, and counts as fed now, so none sours for a week it was never told about.
+    const now = raw.time?.worldSec ?? 0;
+    for (const b of raw.beasts?.owned ?? []) {
+      b.form ??= 0;
+      if (typeof b.feeling !== 'number') b.feeling = 50;
+      if (typeof b.fedAt !== 'number') b.fedAt = now;
+    }
+    return raw;
+  },
+  141: (raw) => {
+    // Blood and breeding (roadmap stage 56): every beast already owned is given a purity of 35, no gift
+    // and no pair; eggs already warming hatch as wild ones do.
+    if (raw.beasts) {
+      for (const b of raw.beasts.owned ?? []) if (typeof b.purity !== 'number') b.purity = 35;
+      raw.beasts.pair ??= null;
+    }
+    return raw;
+  },
   140: (raw) => {
     // What your own sect earns can be sent straight to your ring (docs/PHASE3-PLAN-2026-11-29.md). Off
     // in every save that has a sect already: it waits for Collect as it always has until asked.

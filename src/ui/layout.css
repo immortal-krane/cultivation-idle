@@ -3184,3 +3184,59 @@ textarea.bio {
 .dungeon-find { max-width: 36rem; }
 .dungeon-find input { flex: 1; min-width: 0; }
 .dungeon-find .nowrap { white-space: nowrap; }
+
+/* What just changed, with Put it back (ui/UndoLine.tsx, roadmap stage 55): one line at the foot of
+   the screen, drawn like a toast, above the Chronicle's line and clear of a phone's home bar. */
+.undo-line {
+  position: fixed;
+  left: 50%;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  translate: -50% 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 8px 10px 8px 14px;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.undo-line > span { min-width: 0; }
+
+/* An evolved beast (roadmap stage 56): its old portrait in a marked frame until the new one is painted. */
+.beast-evolved-mark {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--gold-line);
+  border-radius: 4px;
+  padding: 0 2px;
+}
+
+/* The moment a beast sheds its old form: the old name gives way, the new one arrives. */
+.evolution-moment {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 0;
+  text-align: center;
+}
+.evolution-moment .evolution-icon { font-size: 2.5rem; padding: 8px 12px; }
+.evolution-moment .evolution-to { font-size: 1.25rem; color: var(--gold); }
+.evolution-moment .evolution-from { text-decoration: line-through; }
+.evolution-moment .evolution-from { animation: evolution-leave 1.2s ease-out both; }
+.evolution-moment .evolution-icon { animation: evolution-turn 1.6s ease-in-out 0.4s both; }
+.evolution-moment .evolution-to,
+.evolution-moment .evolution-line { animation: evolution-arrive 0.8s ease-out 1.8s both; }
+@keyframes evolution-leave { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+@keyframes evolution-turn { 0% { transform: scale(1); } 50% { transform: scale(0.6) rotate(-8deg); } 100% { transform: scale(1.15); } }
+@keyframes evolution-arrive { from { transform: translateY(6px); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .evolution-moment .evolution-from,
+  .evolution-moment .evolution-icon,
+  .evolution-moment .evolution-to,
+  .evolution-moment .evolution-line { animation: none; }
+}
+:root[data-motion='reduced'] .evolution-moment * { animation: none; }

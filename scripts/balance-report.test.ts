@@ -2,6 +2,8 @@
 import { writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { REALMS, realmStageName } from '../src/data/realms';
+import { BEAST_SPECIES } from '../src/data/beasts';
+import { beastWorth, beastWorthTarget } from '../src/data/beastWorth';
 import { COMBAT_TEST_SEC, combatTable, simulateProgression, TARGET_HOURS, tribulationTable, type SimPolicy } from '../src/engine/balance/sim';
 
 const RUN = import.meta.env.MODE === 'balance';
@@ -77,6 +79,21 @@ describe.skipIf(!RUN)('balance report', () => {
     );
     for (const row of combatTable()) {
       md.push(`| ${row.region} | ${row.monster} | ${row.realmLabel} | ${row.killsPerMin.toFixed(1)} | ${row.died ? `⚠️ defeated after ${Math.round(row.survivedSec / 60)} min` : 'held out'} |`);
+    }
+
+    md.push(
+      '',
+      '## Beasts: what each gives per level against its taming level (roadmap stage 56)',
+      '',
+      'Every beast grows to the same cap, so a later one must give more per level. Points are one per cent of a main stat (weights in `src/data/beastWorth.ts`); the target rises from 0.6 at taming 1 to 1.0 at 99, and no beast may fall under 85% of it.',
+      '',
+      '| Beast | Taming | Hatch | Points per level | Target | Share |',
+      '|---|---|---|---|---|---|',
+    );
+    for (const b of [...BEAST_SPECIES].sort((x, y) => x.tamingLevel - y.tamingLevel)) {
+      const worth = beastWorth(b.perLevel);
+      const target = beastWorthTarget(b.tamingLevel);
+      md.push(`| ${b.name} | ${b.tamingLevel} | ${(b.hatchSec / 3600).toFixed(1)} h | ${worth.toFixed(2)} | ${target.toFixed(2)} | ${Math.round((worth / target) * 100)}% |`);
     }
 
     writeFileSync(new URL('../docs/BALANCE_REPORT.md', import.meta.url), md.join('\n') + '\n');

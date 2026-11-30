@@ -266,3 +266,18 @@ export const BREAKTHROUGH_PER_ROOT = 0.04;
 export const MASTERY_DAMAGE = 0.3;
 /** ...and blows of an element you hold hurt you this much less. */
 export const MASTERY_RESIST = 0.25;
+
+/**
+ * What the old wanderer says of the root he finds, when his hand is on your brow (roadmap stage 55):
+ * what it gives you, and what will take longer. `{element}` is the root's first element. The pace
+ * words follow ROOT_TIME (1, 1.4, 1.8, 2.1, 2.3) and the heavier storms of a Heavenly or Variant
+ * Root follow systems/disfavour.ts.
+ */
+export const ROOT_WORDS: Record<RootGrade, string> = {
+  heavenly: 'A Heavenly Root. {element}, pure as a struck bell. You will fly through every stage, and heaven will notice: its storms come harder for roots like yours.',
+  variant: 'A Variant Root. {element}, bent from the common five. Quick, very quick, but heaven dislikes what it did not plan, and its lightning will fall heavier on you.',
+  earth: 'Two elements. Sects fight over roots like this: two gifts where a single root has one, and each stage only a little longer.',
+  human: 'Three elements, the common road. Three gifts and a deeper foundation, though every stage takes you nearly twice as long as a single root.',
+  mixed: 'Four elements, crowding each other. Four gifts and a foundation few can match, but every stage takes you more than twice as long.',
+  pseudo: 'All five elements. Most sects would turn you away. Every stage takes longest for you, yet you hold a gift of every element, and a slow road is still a road.',
+};

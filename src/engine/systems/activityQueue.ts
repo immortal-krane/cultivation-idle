@@ -248,6 +248,22 @@ export function unqueueMany(state: GameState, indices: number[]): boolean {
   return wasRunning;
 }
 
+/**
+ * Put jobs just taken out back where they stood (roadmap stage 55: a line says what was taken out,
+ * with Put it back). Each goes back at its old place, or at the end if the queue is shorter now, and
+ * never past the queue's room. Returns whether the job at the front changed while the queue ran.
+ */
+export function requeue(state: GameState, back: { index: number; job: QueueJob }[]): boolean {
+  const q = state.activityQueue;
+  const front = q[0];
+  const running = queueRunning(state);
+  for (const { index, job } of [...back].sort((a, b) => a.index - b.index)) {
+    if (queueRoom(state) <= 0) break;
+    q.splice(Math.min(Math.max(0, index), q.length), 0, job);
+  }
+  return running && q[0] !== front;
+}
+
 function leaveCombat(s: GameState): void {
   s.combat = null;
   s.buffs = s.buffs.filter((b) => b.kind !== 'technique');

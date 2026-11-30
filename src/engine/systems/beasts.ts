@@ -18,10 +18,50 @@ import {
   BIND_BONUS,
   BIND_XP_SHARE,
   MAX_BOUND,
+  BEAST_GIFT_BY_ID,
+  BEAST_GIFTS,
+  BRED_PURITY_SWING,
+  GIFT_INHERIT_CHANCE,
+  MIGRATED_PURITY,
+  NEW_GIFT_CHANCE,
+  PAIR_EGG_SEC,
+  PAIR_MIN_LEVEL,
+  PAIR_TAMING_XP_PER_LEVEL,
+  PURITY_BONUS,
+  PURITY_MAX,
+  WILD_PURITY,
+  CORE_PURITY,
+  EVOLUTIONS,
+  EVOLVE_CORES,
+  EVOLVE_LEVEL,
+  EVOLVE_PURITY,
+  EVOLVED_BONUS,
+  EVOLVED_STRIKE,
+  evolveCore,
+  evolveRealm,
+  FEED_PURITY_CAP,
+  FEELINGS,
+  FEELING_AT_SIDE_PER_HOUR,
+  FEELING_FEED_MAX,
+  FEELING_PEN_PER_HOUR,
+  FEELING_PER_FEED,
+  FEELING_PER_KILL,
+  FEELING_PER_LOSS,
+  FEELING_START,
+  FEELING_STARVE_PER_HOUR,
+  LOSS_MEMORY_SEC,
+  PEN_FEELING_FLOOR,
+  STARVE_SEC,
+  FEELING_PER_LIKED,
+  LIKED_DISH,
+  LIKED_FEED_MULT,
 } from '../../data/beasts';
+import { gatherToolBonus } from './enchanting';
+import { REALMS } from '../../data/realms';
+import { chance, randInt } from '../rng';
 import { ITEMS } from '../../data/items';
 import type { Modifier, MonsterDef } from '../../data/types';
-import { addStat, type BeastInstance, type GameContext, type GameState } from '../state';
+import { addStat, type BeastBlood, type BeastInstance, type GameContext, type GameState } from '../state';
 import { roomLevel } from './abode';
 import { addItem, itemCount, removeItem } from './inventory';
 import { MAX_DAO_LEVEL } from '../../data/daos';
@@ -138,13 +178,16 @@ function hatch(g: GameContext, slot: number): void {
   const inc = s.beasts.incubators[slot]!;
   const species = SPECIES_BY_EGG[inc.eggItem];
   s.beasts.incubators[slot] = null;
-  const beast: BeastInstance = { uid: s.beasts.nextUid++, species: species.id, xp: 0, bound: 0 };
+  const blood = inc.blood ?? { purity: randInt(s.rng, WILD_PURITY[0], WILD_PURITY[1]) };
+  const beast: BeastInstance = { uid: s.beasts.nextUid++, species: species.id, xp: 0, bound: 0, purity: blood.purity };
+  if (blood.gift) beast.gift = blood.gift;
   s.beasts.owned.push(beast);
   s.codex.beasts[species.id] = (s.codex.beasts[species.id] ?? 0) + 1;
   addStat(s, 'beastsHatched');
   if (species.bindableBy === 'chaos') addStat(s, 'chaosBeastsHatched');
-  gainSkillXp(g, 'beastTaming', HATCH_TAMING_XP_PER_LEVEL * (species.tamingLevel + 1));
-  g.log(`The egg cracks open, a ${species.name} ${species.icon} blinks up at you!`, 'loot');
+  tamingXp(g, HATCH_TAMING_XP_PER_LEVEL * (species.tamingLevel + 1));
+  const gift = blood.gift ? BEAST_GIFT_BY_ID[blood.gift] : undefined;
+  g.log(`The egg cracks open, a ${species.name} ${species.icon} blinks up at you! Blood purity ${blood.purity}${gift ? `, and a gift of its own: ${gift.name}` : ''}.`, 'loot');
   // Your first beast joins you automatically.
   const free = s.beasts.companions.findIndex((c, i) => c === null && i < companionSlotCount(s));
   const hasCompanion = s.beasts.companions.filter((c) => c !== null).length > 0;
@@ -168,6 +211,8 @@ export function tickBeasts(g: GameContext, dt: number): void {
     inc.progressSec += dt * waitSpeed(s) * tideBeastMult(s);
     if (inc.progressSec >= species.hatchSec) hatch(g, i);
   }
+  tickPair(g, dt);
+  tickFeeling(s, dt);
 }
 
 /** Beast xp an item grants when fed (0 if inedible). */
@@ -177,16 +222,34 @@ export function feedValue(itemId: string): number {
   return food ? Math.round(food.heal / 10) : 0;
 }
 
-/** How much experience one of this food gives a beast now, with Beast Taming's ability and the tide. */
-export function feedEach(state: GameState, itemId: string): number {
-  return feedValue(itemId) * (1 + abilityValue(state, 'beastTaming') / 100) * tideBeastMult(state);
+/** Whether this is the dish a beast's kind likes best (data/beasts.ts, LIKED_DISH). */
+export function likesDish(species: string, itemId: string): boolean {
+  return LIKED_DISH[species] === itemId;
+}
+
+/** What the leash and its glyphs add: more Beast Taming (its speed) and more growth from food (its haul). */
+export function leashBonus(state: GameState): { tamingPct: number; growthPct: number } {
+  const b = gatherToolBonus(state, 'beastTaming');
+  return { tamingPct: b.speedPct, growthPct: b.yieldPct };
+}
+
+/** Beast Taming experience, with the leash's share. */
+function tamingXp(g: GameContext, amount: number): void {
+  gainSkillXp(g, 'beastTaming', amount * (1 + leashBonus(g.state).tamingPct / 100));
+}
+
+/** How much experience one of this food gives a beast now, with Beast Taming's ability, the tide, the leash, and half again for its favourite. */
+export function feedEach(state: GameState, itemId: string, species?: string): number {
+  const liked = species && likesDish(species, itemId) ? LIKED_FEED_MULT : 1;
+  return feedValue(itemId) * (1 + abilityValue(state, 'beastTaming') / 100) * tideBeastMult(state) * (1 + leashBonus(state).growthPct / 100) * liked;
 }
 
 /** How many of a food bring a beast to `level` (at most your taming limit): what "to the next level" feeds. */
 export function foodsToLevel(state: GameState, uid: number, itemId: string, level: number): number {
   const beast = findBeast(state, uid);
-  const each = feedEach(state, itemId);
-  if (!beast || each <= 0) return 0;
+  if (!beast) return 0;
+  const each = feedEach(state, itemId, beast.species);
+  if (each <= 0) return 0;
   const target = beastXpForLevel(Math.min(level, beastLevelCap(state)));
   return Math.max(0, Math.ceil((target - beast.xp) / each));
 }
@@ -202,15 +265,20 @@ export function feedBeast(g: GameContext, uid: number, itemId: string, qty = 1):
   // Feed one at a time so nothing is wasted once the beast reaches its tamer's cap.
   while (fed < qty && itemCount(s, itemId) > 0 && beastLevelFromXp(beast.xp) < cap) {
     removeItem(s, itemId, 1);
-    beast.xp += feedEach(s, itemId);
+    beast.xp += feedEach(s, itemId, beast.species);
     fed++;
   }
   if (fed === 0) {
     g.log(`${BEAST_BY_ID[beast.species].name} is too full to grow further. Raise your Beast Taming level.`, 'warning');
     return 0;
   }
-  gainSkillXp(g, 'beastTaming', value * fed * FEED_TAMING_XP_MULT);
+  tamingXp(g, value * fed * FEED_TAMING_XP_MULT);
   addStat(s, 'beastsFed', fed);
+  beast.fedAt = s.time.worldSec;
+  const warmth = likesDish(beast.species, itemId) ? FEELING_PER_LIKED : FEELING_PER_FEED;
+  beast.feeling = Math.min(100, beastFeeling(beast) + Math.min(FEELING_FEED_MAX, warmth * fed));
+  const purityEach = CORE_PURITY[itemId] ?? 0;
+  if (purityEach > 0 && beastPurity(beast) < FEED_PURITY_CAP) beast.purity = Math.min(FEED_PURITY_CAP, beastPurity(beast) + purityEach * fed);
   const after = beastLevel(s, beast);
   if (after > before) {
     g.log(`${BEAST_BY_ID[beast.species].name} grows to level ${after}.`, 'success');
@@ -223,7 +291,7 @@ export function setCompanion(g: GameContext, slot: number, uid: number | null): 
   const s = g.state;
   if (slot < 0 || slot >= companionSlotCount(s)) return;
   if (uid !== null) {
-    if (!findBeast(s, uid)) return;
+    if (!findBeast(s, uid) || inPair(s, uid)) return;
     s.beasts.companions = s.beasts.companions.map((c) => (c === uid ? null : c));
   }
   s.beasts.companions[slot] = uid;
@@ -235,9 +303,10 @@ export function releaseBeast(g: GameContext, uid: number): void {
   const beast = findBeast(s, uid);
   if (!beast) return;
   const level = beastLevel(s, beast);
+  if (inPair(s, uid)) s.beasts.pair = null;
   s.beasts.owned = s.beasts.owned.filter((b) => b.uid !== uid);
   s.beasts.companions = s.beasts.companions.map((c) => (c === uid ? null : c));
-  gainSkillXp(g, 'beastTaming', level * 20);
+  tamingXp(g, level * 20);
   g.log(`You release the ${BEAST_BY_ID[beast.species].name} back into the wilds.`, 'info');
   g.invalidate();
 }
@@ -252,8 +321,20 @@ export function activeCompanions(state: GameState): BeastInstance[] {
 
 export function beastModifiers(state: GameState, beast: BeastInstance): Modifier[] {
   const level = beastLevel(state, beast);
-  const boost = boundBoost(beast);
-  return BEAST_BY_ID[beast.species].perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * level * boost * 100) / 100 }));
+  const boost = boundBoost(beast) * purityBoost(beast) * (isEvolved(beast) ? EVOLVED_BONUS : 1) * feelingOf(beast).mult;
+  const out = BEAST_BY_ID[beast.species].perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * level * boost * 100) / 100 }));
+  const gift = beast.gift ? BEAST_GIFT_BY_ID[beast.gift] : undefined;
+  return gift ? [...out, ...gift.modifiers] : out;
+}
+
+/** A beast's blood purity, 1 to 100 (a beast from before blood came in reads as 35). */
+export function beastPurity(beast: BeastInstance): number {
+  return beast.purity ?? MIGRATED_PURITY;
+}
+
+/** What its blood adds to everything a beast gives: up to a fifth more at purity 100. */
+export function purityBoost(beast: BeastInstance): number {
+  return 1 + (PURITY_BONUS * beastPurity(beast)) / PURITY_MAX;
 }
 
 /** What the spares bound into a beast are worth: so much more of everything it gives and strikes. */
@@ -280,6 +361,7 @@ export function bindBlocker(state: GameState, uid: number): string | null {
   const spare = findBeast(state, uid);
   if (!spare) return 'Gone.';
   if (state.beasts.companions.includes(uid)) return 'It is at your side. Dismiss it first.';
+  if (inPair(state, uid)) return 'It is breeding in the pen. Part the pair first.';
   const target = bindTarget(state, uid);
   if (!target) return 'No other of its kind to bind it into.';
   if ((target.bound ?? 0) >= MAX_BOUND) return `Its kin has taken in all it can (${MAX_BOUND}).`;
@@ -305,6 +387,7 @@ export function bindIntoBlocker(state: GameState, uid: number, intoUid: number):
   const spare = findBeast(state, uid);
   if (!spare) return 'That spare is no longer in your pen.';
   if (state.beasts.companions.includes(uid)) return 'It is at your side. Dismiss it first.';
+  if (inPair(state, uid)) return 'It is breeding in the pen. Part the pair first.';
   const into = findBeast(state, intoUid);
   if (!into || into.uid === uid) return 'The beast it was to be bound into is no longer there.';
   if (into.species !== spare.species) return 'Only one of its own kind can take it in.';
@@ -361,7 +444,7 @@ export function bindBeast(g: GameContext, uid: number, intoUid?: number): boolea
   target.xp += spare.xp * BIND_XP_SHARE;
   target.bound = (target.bound ?? 0) + 1;
   s.beasts.owned = s.beasts.owned.filter((b) => b.uid !== uid);
-  gainSkillXp(g, 'beastTaming', level * 10);
+  tamingXp(g, level * 10);
   addStat(s, 'beastsBound');
   const name = BEAST_BY_ID[target.species].name;
   g.log(`🐾 You bind a spare ${name} (#${uid}) into your ${name} #${target.uid}. Bound ${target.bound - 1} → ${target.bound} of ${MAX_BOUND}.`, 'success');
@@ -383,12 +466,223 @@ export function beastModifierSources(state: GameState): { source: string; modifi
  */
 export function companionPower(state: GameState, beast: BeastInstance): number {
   const level = beastLevel(state, beast);
-  return BEAST_BY_ID[beast.species].combatPower * (0.5 + Math.min(level, 50) / 50 + Math.max(0, level - 50) / 100) * boundBoost(beast);
+  return (
+    BEAST_BY_ID[beast.species].combatPower *
+    (0.5 + Math.min(level, 50) / 50 + Math.max(0, level - 50) / 100) *
+    boundBoost(beast) *
+    (isEvolved(beast) ? EVOLVED_STRIKE : 1) *
+    feelingOf(beast).mult
+  );
 }
 
 export function onCompanionKill(g: GameContext, m: MonsterDef): void {
   const companions = activeCompanions(g.state);
   if (!companions.length) return;
-  for (const b of companions) b.xp += m.pathXp * KILL_BEAST_XP_MULT;
-  gainSkillXp(g, 'beastTaming', m.pathXp * KILL_TAMING_XP_MULT * companions.length);
+  for (const b of companions) {
+    b.xp += m.pathXp * KILL_BEAST_XP_MULT;
+    b.feeling = Math.min(100, beastFeeling(b) + FEELING_PER_KILL);
+  }
+  tamingXp(g, m.pathXp * KILL_TAMING_XP_MULT * companions.length);
+}
+
+// ── Breeding (roadmap stage 56, docs/STAGE-56-BEASTS-PLAN.md) ──────────────────────────────────
+
+/** Whether this beast is one of the breeding pair. */
+export function inPair(state: GameState, uid: number): boolean {
+  const p = state.beasts.pair;
+  return !!p && (p.a === uid || p.b === uid);
+}
+
+/** Why these two cannot be paired now, or null when they can. */
+export function pairBlocker(state: GameState, a: number, b: number): string | null {
+  if (incubatorCount(state) <= 0) return 'Build the Beast Pen in your abode first.';
+  if (state.beasts.pair) return 'A pair is already breeding. Part it first.';
+  if (a === b) return 'A beast cannot pair with itself.';
+  const x = findBeast(state, a);
+  const y = findBeast(state, b);
+  if (!x || !y) return 'Choose two beasts you own.';
+  if (x.species !== y.species) return 'Only two of one kind breed.';
+  if (beastLevel(state, x) < PAIR_MIN_LEVEL || beastLevel(state, y) < PAIR_MIN_LEVEL) return `Both must be Mature: level ${PAIR_MIN_LEVEL} or more.`;
+  return null;
+}
+
+/** Put two beasts of one kind in the pen to breed. They leave your side while they do. */
+export function setPair(g: GameContext, a: number, b: number): boolean {
+  const s = g.state;
+  const why = pairBlocker(s, a, b);
+  if (why) {
+    g.log(`They will not pair: ${why}`, 'warning');
+    return false;
+  }
+  s.beasts.companions = s.beasts.companions.map((c) => (c === a || c === b ? null : c));
+  s.beasts.pair = { a, b, progressSec: 0, egg: null, laid: 0 };
+  const name = BEAST_BY_ID[findBeast(s, a)!.species].name;
+  g.log(`🐾 Two of your ${name} settle into the pen together. An egg comes once a year.`, 'info');
+  g.invalidate();
+  return true;
+}
+
+/** Part the pair. An egg laid and still waiting for an incubator is lost with the pairing. */
+export function partPair(g: GameContext): void {
+  if (!g.state.beasts.pair) return;
+  g.state.beasts.pair = null;
+  g.invalidate();
+}
+
+/** The blood a young of these two parents hatches with. */
+export function youngBlood(state: GameState, a: BeastInstance, b: BeastInstance): BeastBlood {
+  const mid = Math.round((beastPurity(a) + beastPurity(b)) / 2);
+  const purity = Math.max(1, Math.min(PURITY_MAX, mid + randInt(state.rng, BRED_PURITY_SWING[0], BRED_PURITY_SWING[1])));
+  const parentGifts = [a.gift, b.gift].filter((t): t is string => !!t && !!BEAST_GIFT_BY_ID[t]);
+  let gift: string | undefined;
+  if (parentGifts.length && chance(state.rng, GIFT_INHERIT_CHANCE)) gift = parentGifts[randInt(state.rng, 0, parentGifts.length - 1)];
+  else if (chance(state.rng, NEW_GIFT_CHANCE)) gift = BEAST_GIFTS[randInt(state.rng, 0, BEAST_GIFTS.length - 1)].id;
+  return gift ? { purity, gift } : { purity };
+}
+
+/** A laid egg goes into the first free incubator; false when none is free. */
+function settleLaidEgg(state: GameState, eggItem: string, blood: BeastBlood): boolean {
+  const count = incubatorCount(state);
+  for (let i = 0; i < count; i++) {
+    if (state.beasts.incubators[i]) continue;
+    state.beasts.incubators[i] = { eggItem, progressSec: 0, blood };
+    return true;
+  }
+  return false;
+}
+
+function tickPair(g: GameContext, dt: number): void {
+  const s = g.state;
+  const p = s.beasts.pair;
+  if (!p) return;
+  const a = findBeast(s, p.a);
+  const b = findBeast(s, p.b);
+  const species = a ? BEAST_BY_ID[a.species] : undefined;
+  if (!a || !b || !species) {
+    s.beasts.pair = null;
+    return;
+  }
+  // A laid egg waits for a free incubator, and the pair rests until it has one.
+  if (p.egg) {
+    if (!settleLaidEgg(s, species.eggItem, p.egg)) return;
+    p.egg = null;
+  }
+  p.progressSec += dt * waitSpeed(s);
+  if (p.progressSec < PAIR_EGG_SEC) return;
+  p.progressSec = 0;
+  p.laid++;
+  addStat(s, 'beastEggsLaid');
+  tamingXp(g, PAIR_TAMING_XP_PER_LEVEL * (species.tamingLevel + 1));
+  const blood = youngBlood(s, a, b);
+  const placed = settleLaidEgg(s, species.eggItem, blood);
+  if (!placed) p.egg = blood;
+  g.log(
+    `🥚 Your pair of ${species.name} has laid an egg${placed ? ', and it is warming in an incubator' : '. Every incubator is full: it waits in the pen, and the pair rests until one is free'}.`,
+    'loot',
+  );
+}
+
+// ── Evolution and feeling (roadmap stage 56, Release 2) ────────────────────────────────────────
+
+export function isEvolved(beast: BeastInstance): boolean {
+  return (beast.form ?? 0) >= 1;
+}
+
+/** The name a beast goes by: its evolved form's once it has changed. */
+export function beastName(beast: BeastInstance): string {
+  return isEvolved(beast) ? (EVOLUTIONS[beast.species]?.name ?? BEAST_BY_ID[beast.species].name) : BEAST_BY_ID[beast.species].name;
+}
+
+/** How it feels about you, 0 to 100. */
+export function beastFeeling(beast: BeastInstance): number {
+  return beast.feeling ?? FEELING_START;
+}
+
+/** The step that feeling stands at: Devoted, Fond, Content, Wary or Resentful, and what it does. */
+export function feelingOf(beast: BeastInstance): (typeof FEELINGS)[number] {
+  const f = beastFeeling(beast);
+  return FEELINGS.find((x) => f >= x.min) ?? FEELINGS[FEELINGS.length - 1];
+}
+
+function atSide(state: GameState, uid: number): boolean {
+  return state.beasts.companions.slice(0, companionSlotCount(state)).includes(uid);
+}
+
+function hungry(state: GameState, beast: BeastInstance): boolean {
+  return beast.fedAt !== undefined && state.time.worldSec - beast.fedAt > STARVE_SEC;
+}
+
+/** Why it feels as it does, in a few words. */
+export function feelingWhy(state: GameState, beast: BeastInstance): string {
+  const side = atSide(state, beast.uid);
+  if (side && hungry(state, beast)) return `Hungry: not fed for ${Math.floor((state.time.worldSec - beast.fedAt!) / 86400)} days.`;
+  if (beast.lostAt !== undefined && state.time.worldSec - beast.lostAt < LOSS_MEMORY_SEC) return 'Shaken: you lost a fight together.';
+  if (side) return 'Glad of your company, your food and your wins.';
+  if (inPair(state, beast.uid)) return 'Settled with its mate in the pen.';
+  return beastFeeling(beast) <= PEN_FEELING_FLOOR ? 'Left in the pen: it misses you.' : 'Waiting in the pen for you.';
+}
+
+/** Feeling drifts with time: up at your side, down in the pen (never under Wary), down when hungry. */
+function tickFeeling(state: GameState, dt: number): void {
+  const hours = dt / 3600;
+  for (const b of state.beasts.owned) {
+    const f = beastFeeling(b);
+    let next = f;
+    if (atSide(state, b.uid)) {
+      next = Math.min(100, f + FEELING_AT_SIDE_PER_HOUR * hours);
+      if (hungry(state, b)) next = Math.max(0, f - FEELING_STARVE_PER_HOUR * hours);
+    } else if (!inPair(state, b.uid) && f > PEN_FEELING_FLOOR) {
+      next = Math.max(PEN_FEELING_FLOOR, f - FEELING_PEN_PER_HOUR * hours);
+    }
+    if (next !== f) b.feeling = next;
+  }
+}
+
+/** A fight lost with beasts at your side shakes them. */
+export function onCompanionLoss(g: GameContext): void {
+  for (const b of activeCompanions(g.state)) {
+    b.feeling = Math.max(0, beastFeeling(b) - FEELING_PER_LOSS);
+    b.lostAt = g.state.time.worldSec;
+  }
+}
+
+/** One condition on evolving, and whether it is met. */
+export interface EvolveNeed {
+  label: string;
+  met: boolean;
+}
+
+/** Everything an evolution asks, met or not. Empty for a beast that has evolved or has no form to take. */
+export function evolveNeeds(state: GameState, beast: BeastInstance): EvolveNeed[] {
+  const species = BEAST_BY_ID[beast.species];
+  if (!species || isEvolved(beast) || !EVOLUTIONS[beast.species]) return [];
+  const realm = evolveRealm(species.tamingLevel);
+  const core = evolveCore(species.tamingLevel);
+  return [
+    { label: `Level ${EVOLVE_LEVEL} (Sovereign)`, met: beastLevel(state, beast) >= EVOLVE_LEVEL },
+    { label: `Blood purity ${EVOLVE_PURITY}`, met: beastPurity(beast) >= EVOLVE_PURITY },
+    { label: `You at ${REALMS[realm]?.name ?? `realm ${realm + 1}`}`, met: state.player.realm >= realm },
+    { label: `${EVOLVE_CORES} ${ITEMS[core]?.name ?? core} (you hold ${itemCount(state, core)})`, met: itemCount(state, core) >= EVOLVE_CORES },
+  ];
+}
+
+export function canEvolve(state: GameState, beast: BeastInstance): boolean {
+  const needs = evolveNeeds(state, beast);
+  return needs.length > 0 && needs.every((n) => n.met);
+}
+
+/** The beast takes its evolved form, for good. */
+export function evolveBeast(g: GameContext, uid: number): boolean {
+  const s = g.state;
+  const beast = findBeast(s, uid);
+  if (!beast || !canEvolve(s, beast)) return false;
+  const species = BEAST_BY_ID[beast.species];
+  const before = species.name;
+  removeItem(s, evolveCore(species.tamingLevel), EVOLVE_CORES);
+  beast.form = 1;
+  addStat(s, 'beastsEvolved');
+  tamingXp(g, HATCH_TAMING_XP_PER_LEVEL * 4 * (species.tamingLevel + 1));
+  g.log(`✦ Your ${before} #${uid} sheds its old form and rises as a ${EVOLUTIONS[beast.species].name}.`, 'success');
+  g.invalidate();
+  return true;
 }

@@ -18,6 +18,11 @@ export interface BirthRoll<F> {
    * and the step you were on, so a reload loses nothing. Checked by the screen that reads it.
    */
   draft?: unknown;
+  /**
+   * A fate kept aside while the tests are spent (roadmap stage 55): some players rolled again and
+   * again and lost a start they liked. Swapping it back costs no test. First life only.
+   */
+  kept?: F;
 }
 
 const keyFor = (storageKey: string, lives: number) => `ascendant-dao:birth:${storageKey}:${lives}`;
@@ -28,7 +33,7 @@ export function loadBirthRoll<F>(storageKey: string, lives: number, valid: (fate
     if (!raw) return null;
     const v = JSON.parse(raw) as Partial<BirthRoll<unknown>>;
     if (typeof v.seed !== 'number' || typeof v.used !== 'number' || !valid(v.fate)) return null;
-    return { seed: v.seed, fate: v.fate, used: v.used, draft: v.draft };
+    return { seed: v.seed, fate: v.fate, used: v.used, draft: v.draft, kept: valid(v.kept) ? v.kept : undefined };
   } catch {
     return null;
   }

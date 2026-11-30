@@ -1,3 +1,4 @@
+import { isGatherTool, toolBonusWords } from '../../data/gatheringTools';
 import { roomFor } from '../../engine/supporter';
 import { compareItems, itemName } from '../../data/itemNames';
 import { useState, type ReactNode } from 'react';
@@ -22,7 +23,7 @@ import { CloseMark } from '../CloseMark';
 
 // ── Crafting setup (every craft with grades) ───────────────
 
-const TOOL_LABELS: Record<ToolKind, string> = { furnace: 'Furnace', hammer: 'Hammer', flame: 'Flame', brush: 'Brush', compass: 'Compass', wok: 'Wok', knife: 'Knife', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle' };
+const TOOL_LABELS: Record<ToolKind, string> = { furnace: 'Furnace', hammer: 'Hammer', flame: 'Flame', brush: 'Brush', compass: 'Compass', wok: 'Wok', knife: 'Knife', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle', leash: 'Leash' };
 
 /** Where each craft's tool comes from, and what serves it beside the tool. */
 const TOOL_NOTES: Partial<Record<SkillId, string>> = {
@@ -37,7 +38,7 @@ const TOOL_NOTES: Partial<Record<SkillId, string>> = {
 /** What a tool is worth, as its rack shows it: quality, or a gathering tool's speed and haul. */
 function toolWorth(id: string): string {
   const t = ITEMS[id].tool!;
-  return t.gather ? `+${t.gather.speedPct}% speed, +${t.gather.yieldPct}% double haul` : `+${t.quality}`;
+  return t.gather && isGatherTool(t.kind) ? toolBonusWords(t.kind, t.gather.speedPct, t.gather.yieldPct) : `+${t.quality}`;
 }
 
 export function ToolRow({ kind, label = TOOL_LABELS[kind] }: { kind: ToolKind; label?: string }) {
@@ -140,7 +141,7 @@ export function GatherSetup({ skill, kind }: { skill: SkillId; kind: ToolKind })
   const b = gatherToolBonus(s, skill);
   const id = s.crafting[kind];
   const summary = id
-    ? `${TOOL_LABELS[kind]}: ${ITEMS[id].name}${b.speedPct > 0 || b.yieldPct > 0 ? ` (+${Math.round(b.speedPct * 10) / 10}% speed, +${Math.round(b.yieldPct * 10) / 10}% double haul)` : ''}`
+    ? `${TOOL_LABELS[kind]}: ${ITEMS[id].name}${(b.speedPct > 0 || b.yieldPct > 0) && isGatherTool(kind) ? ` (${toolBonusWords(kind, b.speedPct, b.yieldPct)})` : ''}`
     : `${TOOL_LABELS[kind]}: none`;
   return (
     <SetupFold skill={skill} summary={summary}>

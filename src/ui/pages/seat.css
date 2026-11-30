@@ -201,3 +201,7 @@ button.link-button:active:not(:disabled) { transform: none; }
   button.link-button:hover:not(:disabled) { filter: none; text-decoration: underline; text-underline-offset: 3px; }
 }
 .cult-steps:focus-visible { outline: 2px solid var(--border-strong); outline-offset: 2px; }
+
+/* The first time qi rises (CultivationPage, FirstQi; roadmap stage 55): a note under Guide Qi, set
+   off by a rule rather than a box inside the box. */
+.first-qi { justify-items: start; border-left: 2px solid var(--jade-dim); padding-left: 10px; }

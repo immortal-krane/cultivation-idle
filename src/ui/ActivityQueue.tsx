@@ -24,6 +24,7 @@ import { dropMove, editorHours, queueEndingText } from './queueLogic';
 import { useDialogFocus } from './useDialogFocus';
 import { useGame } from './useGame';
 import { CloseMark } from './CloseMark';
+import { offerUndo } from './undo';
 
 /**
  * One queue for every activity (engine/systems/activityQueue.ts): crafts, fights and timed
@@ -109,8 +110,10 @@ export function ActivityQueue({ adder, startOpen = false }: { adder?: ReactNode;
             <button
               className="small danger"
               onClick={() => {
+                const taken = pickedIdx.map((index) => ({ index, job: structuredClone(q[index]) }));
                 game.unqueueMany(pickedIdx);
                 setPicked(new Set());
+                offerUndo(`${taken.length === 1 ? 'A job was' : `${taken.length} jobs were`} taken out of the queue.`, () => game.requeue(taken));
               }}
             >
               Take out {pickedIdx.length} ticked {pickedIdx.length === 1 ? 'job' : 'jobs'}
@@ -241,7 +244,11 @@ function JobRow({ job, index, last, estimate, short, picked, onPick, dragging, o
         <button className="small" aria-expanded={editing} aria-label={`Change ${name}`} onClick={() => setEditing((e) => !e)}>
           ✎
         </button>
-        <button className="small" aria-label={`Take ${name} out of the queue`} onClick={() => game.unqueue(index)}>
+        <button className="small" aria-label={`Take ${name} out of the queue`} onClick={() => {
+          const taken = [{ index, job: structuredClone(job) }];
+          game.unqueue(index);
+          offerUndo(`${name} was taken out of the queue.`, () => game.requeue(taken));
+        }}>
           <CloseMark />
         </button>
       </span>

@@ -26,9 +26,9 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 141;
+export const SAVE_VERSION = 144;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
-export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle';
+export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash';
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -428,14 +428,46 @@ export interface BeastInstance {
   xp: number;
   /** Spare beasts of its own kind bound into it (systems/beasts.ts, bindBeast), each a little more of everything. */
   bound: number;
+  /** Blood purity, 1 to 100 (data/beasts.ts, PURITY_BONUS): more of everything it gives. Missing reads as 35. */
+  purity?: number;
+  /** A gift of its own (data/beasts.ts, BEAST_GIFTS), sometimes hatched with by a bred young. */
+  gift?: string;
+  /** 0 its first form, 1 evolved (data/beasts.ts, EVOLUTIONS). Missing reads as 0. */
+  form?: number;
+  /** How it feels about you, 0 to 100 (data/beasts.ts, FEELINGS). Missing reads as 50, Content. */
+  feeling?: number;
+  /** World seconds when it was last fed; a beast at your side unfed for a week sours. */
+  fedAt?: number;
+  /** World seconds when it last lost a fight beside you. */
+  lostAt?: number;
+}
+
+/** What a bred egg carries into its incubator, and what hatches with it. */
+export interface BeastBlood {
+  purity: number;
+  gift?: string;
+}
+
+/** Two beasts of one kind breeding in the pen (roadmap stage 56). */
+export interface BeastPair {
+  a: number;
+  b: number;
+  /** Toward the next egg, in real seconds (data/beasts.ts, PAIR_EGG_SEC). */
+  progressSec: number;
+  /** An egg laid with no incubator free to take it: the pair waits until one is. */
+  egg: BeastBlood | null;
+  /** Eggs this pair has laid. */
+  laid: number;
 }
 
 export interface BeastsState {
   owned: BeastInstance[];
   nextUid: number;
-  incubators: ({ eggItem: string; progressSec: number } | null)[];
+  incubators: ({ eggItem: string; progressSec: number; blood?: BeastBlood } | null)[];
   /** Beast uids per companion slot. */
   companions: (number | null)[];
+  /** The breeding pair, if any. Neither can be at your side while it breeds. */
+  pair: BeastPair | null;
 }
 
 export interface WorkerPuppetState {
@@ -685,6 +717,8 @@ export interface CraftingState {
   axe: string | null;
   pickaxe: string | null;
   sickle: string | null;
+  /** The leash (roadmap stage 56): more Beast Taming and more growth from food. */
+  leash: string | null;
   fireMode: FireMode;
   /** The highest grade a craft may come out at, by skill (Armyman654), or none set. */
   qualityCap: Partial<Record<SkillId, number>>;
@@ -2291,7 +2325,7 @@ export type ModifierTotals = Record<ModifierKey, number>;
  * these back, and they are never saved.
  */
 export type Blow =
-  | { kind: 'strike'; by: 'you' | 'ally'; amount: number; crit: boolean; technique?: string; element: BaseElement | null }
+  | { kind: 'strike'; by: 'you' | 'ally'; amount: number; crit: boolean; technique?: string; element: BaseElement | null; /** Which ally struck: its icon and name (roadmap stage 56). */ who?: string }
   | { kind: 'miss'; by: 'you' | 'foe'; technique?: string }
   | { kind: 'struck'; amount: number; crit: boolean }
   | { kind: 'kill'; monsterId: string }
@@ -2423,9 +2457,9 @@ export function createInitialState(seed: number, now: number): GameState {
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
     sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0, bestRealm: -1 },
     physique: { learned: [], bodies: [], focus: null, fused: null, fusedGrade: 3, next: null, ascent: { target: null, progress: 0, history: [] }, autoEat: { itemId: null, thresholdPct: 50 } },
-    crafting: { furnace: null, hammer: null, flame: null, brush: null, compass: null, wok: null, knife: null, axe: null, pickaxe: null, sickle: null, fireMode: 'steady', qualityCap: {} },
+    crafting: { furnace: null, hammer: null, flame: null, brush: null, compass: null, wok: null, knife: null, axe: null, pickaxe: null, sickle: null, leash: null, fireMode: 'steady', qualityCap: {} },
     refinement: { weapon: 0, robe: 0, treasure: 0 },
-    enchantments: { weapon: [], robe: [], treasure: [], axe: [], pickaxe: [], sickle: [] },
+    enchantments: { weapon: [], robe: [], treasure: [], axe: [], pickaxe: [], sickle: [], leash: [] },
     natal: { itemId: null, realm: 0 },
     natalExtra: [{ itemId: null, realm: 0 }, { itemId: null, realm: 0 }],
     trials: { done: [] },
@@ -2448,7 +2482,7 @@ export function createInitialState(seed: number, now: number): GameState {
       auto: true,
     },
     abode: { location: 'hollow', rooms: {}, expansions: 0, guard: null, raid: null, nextRaidAt: -1, raidsRepelled: 0, raidsLost: 0, lastRaid: null, placed: {}, layouts: {} },
-    beasts: { owned: [], nextUid: 1, incubators: Array.from({ length: MAX_INCUBATORS }, () => null), companions: Array.from({ length: MAX_COMPANIONS }, () => null) },
+    beasts: { owned: [], nextUid: 1, incubators: Array.from({ length: MAX_INCUBATORS }, () => null), companions: Array.from({ length: MAX_COMPANIONS }, () => null), pair: null },
     puppets: { workers: Array.from({ length: WORKER_ROOM }, () => ({ puppet: null, actionId: null, progressSec: 0 })), combat: null, readTreatise: false, extraCombat: [null, null, null] },
     divination: { mansions: {}, rerollDate: '', readings: {} },
     heaven: { tides: [], seen: [], read: [], overcome: [], jealousy: 0, quietSec: 0, huntDueSec: -1, hunt: null, fetters: {} },

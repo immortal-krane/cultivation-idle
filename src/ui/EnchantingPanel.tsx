@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { THIRD_SOCKET_LEVEL } from '../data/enchanting';
-import { GATHER_TOOLS } from '../data/gatheringTools';
+import { GATHER_TOOLS, toolBonusWords } from '../data/gatheringTools';
 import { ITEMS } from '../data/items';
 import { compareItems } from '../data/itemNames';
 import type { SkillId } from '../data/types';
@@ -11,9 +11,9 @@ import { ConfirmButton, ModifierList } from './components';
 import { ToolRow } from './pages/ArtisanPanels';
 import { useGame } from './useGame';
 
-const HOLDER_LABEL: Record<GlyphHolder, string> = { weapon: 'Weapon', robe: 'Robe', treasure: 'Treasure', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle' };
-const isTool = (h: GlyphHolder) => h === 'axe' || h === 'pickaxe' || h === 'sickle';
-const TOOL_WORK: Partial<Record<GlyphHolder, string>> = { axe: 'woodcutting', pickaxe: 'mining', sickle: 'herb gathering' };
+const HOLDER_LABEL: Record<GlyphHolder, string> = { weapon: 'Weapon', robe: 'Robe', treasure: 'Treasure', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle', leash: 'Leash' };
+const isTool = (h: GlyphHolder) => h === 'axe' || h === 'pickaxe' || h === 'sickle' || h === 'leash';
+const TOOL_WORK: Partial<Record<GlyphHolder, string>> = { axe: 'woodcutting', pickaxe: 'mining', sickle: 'herb gathering', leash: 'beast taming' };
 
 /** The sockets of each gear slot and gathering tool, and the glyphs you hold that fit them (data/enchanting.ts). */
 export function EnchantingPanel() {
@@ -84,7 +84,7 @@ function Socket({ holder, index, current, held }: { holder: GlyphHolder; index: 
           {ITEMS[current].glyph!.slot === 'tool' ? (
             // Not a bonus to every craft, as the plain list would read: this tool's work alone.
             <span className="jade text-xs">
-              +{ITEMS[current].glyph!.modifiers[0].value}% {ITEMS[current].glyph!.modifiers[0].key === 'skillSpeedPct' ? 'speed' : 'chance of a double haul'} at {TOOL_WORK[holder]}
+              +{ITEMS[current].glyph!.modifiers[0].value}% {ITEMS[current].glyph!.modifiers[0].key === 'skillSpeedPct' ? (holder === 'leash' ? 'Beast Taming' : 'speed') : holder === 'leash' ? 'growth from food' : 'chance of a double haul'} at {TOOL_WORK[holder]}
             </span>
           ) : (
             <ModifierList modifiers={ITEMS[current].glyph!.modifiers} />
@@ -130,7 +130,7 @@ export function GatherToolPanel({ skill }: { skill: SkillId }) {
       <ToolRow kind={kind} />
       {b.speedPct > 0 || b.yieldPct > 0 ? (
         <span className="faint text-xs">
-          {slotGlyphs(game.state, kind).some(Boolean) ? 'With its glyphs, here' : 'Here'}: <span className="jade">+{Math.round(b.speedPct * 10) / 10}% speed</span> and <span className="jade">+{Math.round(b.yieldPct * 10) / 10}% chance of a double haul</span> here.
+          {slotGlyphs(game.state, kind).some(Boolean) ? 'With its glyphs, here' : 'Here'}: <span className="jade">{toolBonusWords(kind, b.speedPct, b.yieldPct)}</span>.
         </span>
       ) : (
         <span className="faint text-xs">A {kind} is forged at the anvil (Artifact Forging). Glyphs set into it on the Enchanting page help this work alone.</span>

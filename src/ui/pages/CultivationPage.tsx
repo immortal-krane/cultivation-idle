@@ -33,7 +33,7 @@ import {
   timeToNext,
   stageStrain,
 } from '../../engine/systems/circulation';
-import { secondsToNextStage } from '../../engine/systems/goals';
+import { MEDITATE_FOCUS, secondsToNextStage } from '../../engine/systems/goals';
 import {
   breakthroughChance,
   breakthroughPills,
@@ -70,7 +70,7 @@ import { StatSum, SumRows } from '../StatSum';
 import { ownKey } from '../shortcuts';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
-import { isUnlocked } from '../../engine/systems/tutorial';
+import { introSeen, isUnlocked } from '../../engine/systems/tutorial';
 import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, failedTries, inPersonBlocker, tearDownBlocker, type BreakthroughPreview } from '../../engine/systems/cultivation';
 import { summonDemons, trialDifficulty, trialResolve } from '../../engine/systems/heartDemon';
 import { GRAZE } from '../../engine/systems/tribulation';
@@ -206,20 +206,22 @@ function CultivationSeat({ stageKey, stageArrived }: { stageKey: string; stageAr
             {meditating ? (
               <>
                 <GuideControls />
+                <FirstQi />
                 <button className="small" data-tour="meditate" onClick={() => game.stopAction()}>
                   Stop meditating
                 </button>
               </>
             ) : (
               <>
-                <button className="primary cult-primary" data-tour="meditate" onClick={() => game.meditate()}>
+                <button className="primary cult-primary" data-tour="meditate" data-focus={MEDITATE_FOCUS} onClick={() => game.meditate()}>
                   Enter meditation
                 </button>
-                {/* The newcomer's one instruction, beside the button it names (it replaced the page's
-                    "Start here" card and its Got it). Meditation's own rate, where the line above
+                {/* What the button gives, beside it (it replaced the page's "Start here" card and its
+                    Got it). The Next goal lights the button itself when pressed, so this no longer
+                    says the goal again (roadmap stage 55). Meditation's own rate, where the line above
                     gives the trickle, so the two are never mistaken for each other. */}
                 <span className="cult-hint text-sm">
-                  Press <strong>Enter meditation</strong> to gather <span className="num">{fmt(med.perSec, 2)}</span> qi/s and move along the road.
+                  Gathers <span className="num">{fmt(med.perSec, 2)}</span> qi/s and moves you along the road.
                 </span>
               </>
             )}
@@ -285,7 +287,10 @@ function StageRoad() {
   const atPeak = isLastStage(s) && c.phase === 'stabilize' && open;
   // The engine's own check (attemptBreakthrough refuses while any of these is unmet), so the road
   // never says "open" while the top bar still names a Dao or a lord to reach first (2026-11-25).
-  const outstanding = atPeak ? breakthroughChance(game, []).requirements.filter((r) => !r.met) : [];
+  // With the pills already ticked, so the chance here is the one the panel's button shows.
+  const picks = atPeak ? s.breakthroughPicks.filter((id) => breakthroughPills(s).includes(id)) : [];
+  const preview = atPeak ? breakthroughChance(game, picks) : null;
+  const outstanding = preview ? preview.requirements.filter((r) => !r.met) : [];
   const stabilized = atPeak && c.stability >= 100;
   const ready = stabilized && outstanding.length === 0;
   // Full, but something else is asked first: the press still opens the preparation, and the line
@@ -335,7 +340,7 @@ function StageRoad() {
         )}
         {(ready || waiting) && (
           <button className={ready ? 'gold-action' : ''} onClick={toBreakthrough}>
-            Prepare the breakthrough
+            Prepare the breakthrough{ready && preview ? <span className="num"> · {chancePct(preview.chance)}</span> : null}
           </button>
         )}
       </div>
@@ -422,6 +427,33 @@ function RealmNotice() {
   );
 }
 
+/** The seen-once key for the first-qi line (tutorial.seen, as a page's own introduction is kept). */
+const FIRST_QI = 'first-qi';
+
+/**
+ * The first time qi rises, a plain word that meditation carries on by itself and what Guide Qi adds
+ * (roadmap stage 55). New players watched the pulse and thought they had to press on every beat to
+ * get anywhere. Once, in the first realm, until understood; never with guidance turned off.
+ */
+function FirstQi() {
+  const game = useGame();
+  const s = game.state;
+  const risen = s.player.stage > 0 || s.player.cultivation > 0;
+  // Not while the first seal is being opened: Guide Qi's button is not there yet to be spoken of.
+  if (s.player.realm > 0 || s.legacy.lives > 0 || !risen || firstBlockedIndex(s) >= 0 || introSeen(s, FIRST_QI)) return null;
+  return (
+    <div className="first-qi col stack-1" role="note">
+      <span className="text-sm">
+        Your qi is rising. Meditation carries on by itself, even with the game closed. Guide Qi is yours if you want to take part: pressed as
+        the pulse reaches a glowing acupoint, it adds resonance, a little more qi each lap.
+      </span>
+      <button type="button" className="small" onClick={() => game.dismissIntro(FIRST_QI)}>
+        Got it
+      </button>
+    </div>
+  );
+}
+
 /** Guide Qi and what the last press did, or the sealed acupoint the qi is hammering at. */
 function GuideControls() {
   const game = useGame();
@@ -484,55 +516,75 @@ function GuideControls() {
   );
 }
 
-/** The route and the pace, in one row, with what they do folded below. */
+/**
+ * The route and the pace, with what they do folded below.
+ *
+ * In view with no click (roadmap stage 40, Fish: "not a huge fan of having to click to view the
+ * cultivation options"), except for a new cultivator in their first life and first realm, whose
+ * first minutes need one thing to look at: for them it sits under Adjust circulation, a fold that
+ * names the route and pace in use and starts closed like every fold (roadmap stage 55).
+ */
 function CirculationSettings() {
+  const s = useGame().state;
+  const newcomer = s.legacy.lives === 0 && s.player.realm === 0;
+  if (!newcomer) return <CirculationControls />;
+  const c = s.circulation;
+  return (
+    <details className="circulation-fold">
+      <summary className="text-sm" style={{ cursor: 'pointer' }}>
+        Adjust circulation{' '}
+        <span className="faint">
+          · {routeDef(c.route).name}, {PACES[c.pace].name}
+        </span>
+      </summary>
+      <div className="mt-2">
+        <CirculationControls />
+      </div>
+    </details>
+  );
+}
+
+function CirculationControls() {
   const game = useGame();
   const s = game.state;
   const c = s.circulation;
   const route = routeDef(c.route);
   return (
-    <>
-      {/* Route and pace in view, no click to reach them (roadmap stage 40, Fish: "not a huge fan
-          of having to click to view the cultivation options"). They were folded after a design
-          review found them filling a phone's first screen, so they sit in one compact row, and
-          only the explanations and lap figures stay folded. */}
-      <div className="col stack-1 circulation-settings">
-        <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
-          <select aria-label="Circulation route" value={c.route} onChange={(e) => game.setRoute(e.target.value)} style={{ flex: '1 1 160px', minWidth: 0 }}>
-            {availableRoutes(s).map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name} (×{r.yield} qi)
-              </option>
-            ))}
-          </select>
-          <div className="segmented" role="group" aria-label="Pace">
-            {(Object.keys(PACES) as PaceId[]).map((id) => (
-              <button key={id} className={c.pace === id ? 'active' : ''} aria-pressed={c.pace === id} onClick={() => game.setPace(id)} title={PACES[id].description}>
-                {PACES[id].name}
-              </button>
-            ))}
+    <div className="col stack-1 circulation-settings">
+      <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+        <select aria-label="Circulation route" value={c.route} onChange={(e) => game.setRoute(e.target.value)} style={{ flex: '1 1 160px', minWidth: 0 }}>
+          {availableRoutes(s).map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.name} (×{r.yield} qi)
+            </option>
+          ))}
+        </select>
+        <div className="segmented" role="group" aria-label="Pace">
+          {(Object.keys(PACES) as PaceId[]).map((id) => (
+            <button key={id} className={c.pace === id ? 'active' : ''} aria-pressed={c.pace === id} onClick={() => game.setPace(id)} title={PACES[id].description}>
+              {PACES[id].name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <details className="detail-2">
+        <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
+          What the route and pace do
+        </summary>
+        <div className="col stack-1 mt-2">
+          <div className="faint text-xs">{route.description}</div>
+          <div className="faint text-xs">{PACES[c.pace].description}</div>
+          <div className="kv">
+            <span>Lap time</span>
+            <span>{lapSeconds(s).toFixed(1)}s</span>
+            <span>Qi per lap</span>
+            <span>{fmt(qiPerLap(game), 1)}</span>
+            <span>Stability per lap</span>
+            <span>{stabilityPerLap(game).toFixed(1)}</span>
           </div>
         </div>
-        <details className="detail-2">
-          <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
-            What the route and pace do
-          </summary>
-          <div className="col stack-1 mt-2">
-            <div className="faint text-xs">{route.description}</div>
-            <div className="faint text-xs">{PACES[c.pace].description}</div>
-            <div className="kv">
-              <span>Lap time</span>
-              <span>{lapSeconds(s).toFixed(1)}s</span>
-              <span>Qi per lap</span>
-              <span>{fmt(qiPerLap(game), 1)}</span>
-              <span>Stability per lap</span>
-              <span>{stabilityPerLap(game).toFixed(1)}</span>
-            </div>
-          </div>
-        </details>
-      </div>
-
-    </>
+      </details>
+    </div>
   );
 }
 
@@ -798,6 +850,11 @@ function TimeToNext() {
   // Not a live region, for the same reason as RealmNotice: the time ticks down every second.
   return (
     <span className="text-sm jade">
+      {/* Why you wait, as soon as it is the reason (roadmap stage 55): the qi is full and only
+          stability is left to fill. */}
+      {s.circulation.phase === 'stabilize' && next.what !== 'settled' && (
+        <span className="muted">The qi is full; the stability bar is your base steadying. </span>
+      )}
       {next.what === 'settled'
         ? `Your new realm settles in about ${when}.`
         : next.what === 'breakthrough'
@@ -898,8 +955,9 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
       <PillChoices pills={pills} active={active} preview={preview} />
       <AfterAFailure target={next.index} preview={preview} pills={pills} active={active} />
 
+      {/* The press, its chance and its cost together (roadmap stage 55): the chance on the button, the
+          cost said once beside it (it was said twice, once for each level of detail). */}
       <div className="col stack-1">
-        <span className="faint text-xs detail-simple-only">A failed try loses part of your cultivation, collapses your base and injures your meridians for a while. The pills you tick are used either way.</span>
         <button
           className="primary breakthrough-attempt"
           disabled={!ready}
@@ -908,10 +966,11 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
             setSelected([]);
           }}
         >
-          Attempt breakthrough
+          Attempt breakthrough <span className="num">· {chancePct(preview.chance)}</span>
         </button>
         <div className="faint text-xs">
-          Failure tears your meridians, scatters 20–50% of your qi and collapses your stabilized base. A failed tribulation is far worse.
+          If it fails: your meridians tear for a while, 20–50% of your qi scatters and your stabilized base collapses. The pills you tick are used
+          either way, and a failed tribulation is far worse.
         </div>
       </div>
 

@@ -1,3 +1,4 @@
+import { MEND_PCT_PER_BEAST, SENT_STRIKES, TOGETHER_MULT } from '../engine/systems/combat';
 import { PATHS } from '../data/combat';
 import { ITEMS } from '../data/items';
 import type { TechniqueDef } from '../data/types';
@@ -45,6 +46,11 @@ export function techniqueEffects(t: TechniqueDef, eff = 1): string[] {
   if (t.suppress) out.push(`The foe hits ${Math.round(t.suppress.pct * eff)}% softer for ${seconds(t.suppress.sec)}.`);
   if (t.shred) out.push(`The foe loses ${Math.round(t.shred.pct * eff)}% of its defence for ${seconds(t.shred.sec)}.`);
   if (t.healPctMaxHp) out.push(`Heals ${Math.round(t.healPctMaxHp * eff)}% of your health.`);
+  // The whip's beast arts (roadmap stage 56).
+  if (t.beastArt === 'send') out.push(`Each beast at your side strikes ${SENT_STRIKES === 2 ? 'twice' : `${SENT_STRIKES} times`} at once.`);
+  if (t.beastArt === 'mend') out.push(`Heals ${Math.round(MEND_PCT_PER_BEAST * eff)}% of your health for each beast at your side.`);
+  if (t.beastArt === 'together') out.push(`Each beast at your side lands with it, ${TOGETHER_MULT} times as hard as its own strike.`);
+  if (t.beastArt) out.push('Waits for a beast at your side.');
   if (t.hpCostPct) out.push(`Costs ${t.hpCostPct}% of your health.`);
   if (t.buff) out.push(`For ${seconds(t.buff.durationSec)}: ${masteredBuff(t.buff.modifiers, eff).map((m) => describeModifier(m.key, m.value)).join(', ')}.`);
   if (t.flagCost) out.push(`Uses ${t.flagCost.qty}× ${ITEMS[t.flagCost.itemId]?.name ?? t.flagCost.itemId}.`);

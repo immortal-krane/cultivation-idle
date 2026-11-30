@@ -178,20 +178,20 @@ export const DEMONIC_KARMA = -50;
 export const BELOW_SPECIES: BeastSpeciesDef[] = [
   {
     id: 'netherHound', name: 'Nether Hound Pup', icon: '🐺', eggItem: 'egg_netherHound', tamingLevel: 42, hatchSec: 14400,
-    perLevel: [{ key: 'attackPct', value: 0.25 }, { key: 'lifestealPct', value: 0.04 }], combatPower: 0.55,
+    perLevel: [{ key: 'attackPct', value: 0.42 }, { key: 'lifestealPct', value: 0.07 }], combatPower: 0.55,
     eggSource: { monsterId: 'netherHound', chance: 0.012 }, eggPrice: 12000,
     description: 'It runs the banks of the Yellow Springs grown, and your heels now. It never forgets a scent.',
     mount: { height: 2, seat: 0.7 },
   },
   {
     id: 'lanternMoth', name: 'Lantern Moth', icon: '🦋', eggItem: 'egg_lanternMoth', tamingLevel: 48, hatchSec: 18000,
-    perLevel: [{ key: 'insightPct', value: 0.2 }, { key: 'soulDefenseFlat', value: 1.2 }, { key: 'soulDefensePct', value: 0.4 }], combatPower: 0.4,
+    perLevel: [{ key: 'insightPct', value: 0.24 }, { key: 'soulDefenseFlat', value: 1.45 }, { key: 'soulDefensePct', value: 0.48 }], combatPower: 0.4,
     eggSource: { monsterId: 'lanternMoth', chance: 0.01 }, eggPrice: 18000,
     description: 'Raised by your lamp rather than a soul’s, it eats only the light you are done with, and thinks by it.',
   },
   {
     id: 'boneWyvern', name: 'Bone Wyvern Hatchling', icon: '🐲', eggItem: 'egg_boneWyvern', tamingLevel: 60, hatchSec: 32400,
-    perLevel: [{ key: 'critChancePct', value: 0.12 }, { key: 'maxHpPct', value: 0.25 }], combatPower: 0.7,
+    perLevel: [{ key: 'critChancePct', value: 0.19 }, { key: 'maxHpPct', value: 0.39 }], combatPower: 0.7,
     eggSource: { monsterId: 'boneWyvern', chance: 0.008 }, eggPrice: 60000,
     description: 'All bone and no fear. It grows its wings from whatever it is fed, so feed it well.',
     mount: { height: 2.7, seat: 0.72 },
@@ -205,13 +205,13 @@ export const BELOW_SPECIES: BeastSpeciesDef[] = [
   },
   {
     id: 'yinYangKoi', name: 'Yin-Yang Koi', icon: '🐟', eggItem: 'egg_yinYangKoi', tamingLevel: 72, hatchSec: 54000, bindableBy: 'heavenly',
-    perLevel: [{ key: 'cultivationPct', value: 0.3 }, { key: 'insightPct', value: 0.15 }], combatPower: 0.5,
+    perLevel: [{ key: 'cultivationPct', value: 0.38 }, { key: 'insightPct', value: 0.19 }], combatPower: 0.5,
     eggSource: { monsterId: 'yinYangKoi', chance: 0.008 }, eggPrice: 200000,
     description: 'Two fish that are one beast, circling the balance. Only a heavenly root is still enough for it to settle beside.',
   },
   {
     id: 'baize', name: 'Moonlit Bai Ze', icon: '🦌', eggItem: 'egg_baize', tamingLevel: 80, hatchSec: 72000, bindableBy: 'divine',
-    perLevel: [{ key: 'tribulationResistPct', value: 0.12 }, { key: 'heartDemonResist', value: 0.2 }], combatPower: 0.6,
+    perLevel: [{ key: 'tribulationResistPct', value: 0.17 }, { key: 'heartDemonResist', value: 0.28 }], combatPower: 0.6,
     eggSource: { monsterId: 'moonlitBaiZe', chance: 0.006 }, eggPrice: 400000,
     description: 'It knows every demon’s name and tells them to its master. It will bond only with the divine.',
     mount: { height: 2.4, seat: 0.7 },

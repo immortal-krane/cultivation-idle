@@ -6,6 +6,8 @@ import { Spotlight, type SpotlightStep } from './Spotlight';
 import { DETAIL_BY_LEVEL, DETAIL_OPTIONS } from '../data/detail';
 import { updateSettings, useSettings } from '../platform/settings';
 import { useGame } from './useGame';
+import { useOpenGuide } from './pageKey';
+import { GUIDE_PAGE_OF } from '../wiki/guideIndex';
 
 /**
  * The game explaining itself.
@@ -100,8 +102,10 @@ export function RevealModal({ onGo }: { onGo: (key: string) => void }) {
  * Above the content rather than over it: a modal on arrival is a thing to dismiss before you can
  * see what you came for, and by the third one nobody reads them.
  */
-export function PageIntro({ pageKey }: { pageKey: string }) {
+export function PageIntro({ pageKey, onGuide }: { pageKey: string; onGuide?: (key: string) => void }) {
   const game = useGame();
+  const fromContext = useOpenGuide();
+  const openGuide = onGuide ?? fromContext;
   const u: Unlock | undefined = UNLOCK_BY_KEY[pageKey];
   // Cultivation says its one instruction beside the button it names ("Press Enter meditation…",
   // CultivationPage), so a card above it saying the same thing, with a Got it to press, is one
@@ -116,9 +120,17 @@ export function PageIntro({ pageKey }: { pageKey: string }) {
           {u.first}
         </p>
       )}
-      <button className="small" onClick={() => game.dismissIntro(pageKey)}>
-        Got it
-      </button>
+      {/* One line offering the Guide's own entry for this page (roadmap stage 55); nothing opens unless pressed. */}
+      <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+        <button className="small" onClick={() => game.dismissIntro(pageKey)}>
+          Got it
+        </button>
+        {openGuide && GUIDE_PAGE_OF[pageKey] && (
+          <button type="button" className="small" onClick={() => openGuide(pageKey)}>
+            More on {u.name} in the Guide
+          </button>
+        )}
+      </div>
     </aside>
   );
 }

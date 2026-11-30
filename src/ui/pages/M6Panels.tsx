@@ -2,9 +2,9 @@ import { useRef, useState } from 'react';
 import { CarryTag } from '../CarryTag';
 import { itemCount } from '../../engine/systems/inventory';
 import { AmountPicker } from '../AmountPicker';
-import { foodsToLevel } from '../../engine/systems/beasts';
+import { feedEach, foodsToLevel } from '../../engine/systems/beasts';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
-import { BEAST_BY_ID, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, SPECIES_BY_EGG } from '../../data/beasts';
+import { LIKED_DISH, BEAST_BY_ID, BEAST_GIFT_BY_ID, EVOLUTIONS, EVOLVE_CORES, EVOLVE_LEVEL, EVOLVE_PURITY, evolveCore, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, BRED_PURITY_SWING, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, PURITY_BONUS, PURITY_MAX, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, READINGS } from '../../data/divination';
 import { ITEMS } from '../../data/items';
 import { compareItems, itemName } from '../../data/itemNames';
@@ -26,6 +26,15 @@ import {
   bindIntoBlocker,
   bindPlan,
   bindTarget,
+  beastPurity,
+  inPair,
+  pairBlocker,
+  beastName,
+  canEvolve,
+  evolveNeeds,
+  feelingOf,
+  feelingWhy,
+  isEvolved,
 } from '../../engine/systems/beasts';
 import { attuneCheck, mansionCap, mansionRank, readingBlocker, readingCost, rerollCheck, rerollCost } from '../../engine/systems/divination';
 import { combatPuppetIn, combatPuppetSlots, EXTRA_PUPPET_SHARE, hasCombatPuppetSlot, PUPPETEER_SLOT_LEVELS, puppetPowerMult, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
@@ -82,6 +91,8 @@ export function BeastPanel() {
         </div>
       </section>
 
+      <BreedingPen />
+
       <section className="panel col mb-4">
         <div className="spread wrap">
           <h3>Companions</h3>
@@ -118,6 +129,106 @@ export function BeastPanel() {
   );
 }
 
+/**
+ * The breeding pen (roadmap stage 56): two Mature beasts of one kind lay an egg once a game year, which
+ * goes into a free incubator and hatches with its parents' blood. Same kind only for now: crosses
+ * wait for their portraits (docs/STAGE-56-BEASTS-PLAN.md).
+ */
+function BreedingPen() {
+  const game = useGame();
+  const s = game.state;
+  const [first, setFirst] = useState('');
+  const [second, setSecond] = useState('');
+  const pair = s.beasts.pair;
+  const name = (uid: number) => {
+    const b = s.beasts.owned.find((x) => x.uid === uid);
+    return b ? `${beastName(b)} #${uid}` : `#${uid}`;
+  };
+
+  if (pair) {
+    const a = s.beasts.owned.find((b) => b.uid === pair.a);
+    const b = s.beasts.owned.find((x) => x.uid === pair.b);
+    const mid = a && b ? Math.round((beastPurity(a) + beastPurity(b)) / 2) : 0;
+    return (
+      <section className="panel col mb-4" aria-label="Breeding pen">
+        <div className="spread wrap">
+          <h3>Breeding</h3>
+          <span className="faint">An egg once a year: one real day.</span>
+        </div>
+        <span>
+          {name(pair.a)} and {name(pair.b)}
+        </span>
+        <Bar value={pair.progressSec} max={PAIR_EGG_SEC} kind="gold" />
+        <span className="faint text-xs">
+          {pair.egg
+            ? 'An egg is waiting here: every incubator is full. The pair rests until one is free.'
+            : `Next egg in ${duration(Math.max(0, PAIR_EGG_SEC - pair.progressSec) / waitSpeed(s))}`}
+          {pair.laid > 0 ? ` · ${pair.laid} laid so far` : ''}
+        </span>
+        <span className="text-xs">
+          A young of theirs hatches with blood purity about {mid} ({Math.max(1, mid + BRED_PURITY_SWING[0])} to {Math.min(PURITY_MAX, mid + BRED_PURITY_SWING[1])}), more often above than below.
+        </span>
+        <ConfirmButton
+          className="small"
+          question={pair.egg ? 'Part the pair? The egg waiting for an incubator is lost.' : 'Part the pair? What they have done toward the next egg is lost.'}
+          confirm="Part them"
+          onConfirm={() => game.partPair()}
+        >
+          Part the pair
+        </ConfirmButton>
+      </section>
+    );
+  }
+
+  const mature = s.beasts.owned.filter((b) => beastLevel(s, b) >= PAIR_MIN_LEVEL);
+  const firstBeast = mature.find((b) => String(b.uid) === first);
+  const mates = firstBeast ? mature.filter((b) => b.species === firstBeast.species && b.uid !== firstBeast.uid) : [];
+  const why = first && second ? pairBlocker(s, Number(first), Number(second)) : null;
+  const atSide = [first, second].filter((u) => u && s.beasts.companions.includes(Number(u)));
+  return (
+    <section className="panel col mb-4" aria-label="Breeding pen">
+      <div className="spread wrap">
+        <h3>Breeding</h3>
+        <span className="faint">Two Mature beasts of one kind lay an egg once a year: one real day.</span>
+      </div>
+      {mature.length < 2 ? (
+        <span className="faint">Raise two beasts of one kind to level {PAIR_MIN_LEVEL} (Mature) to breed them. Their young take their blood.</span>
+      ) : (
+        <>
+          <div className="row wrap">
+            <SteadySelect aria-label="First beast to pair" value={first} onChange={(e) => { setFirst(e.target.value); setSecond(''); }}>
+              <option value="">Choose a beast…</option>
+              {mature.map((b) => (
+                <option key={b.uid} value={b.uid}>
+                  {name(b.uid)} · Lv {beastLevel(s, b)} · purity {Math.floor(beastPurity(b))}
+                </option>
+              ))}
+            </SteadySelect>
+            <SteadySelect aria-label="Its mate" value={second} disabled={!firstBeast} onChange={(e) => setSecond(e.target.value)}>
+              <option value="">{!firstBeast ? 'Then its mate…' : mates.length ? 'Choose its mate…' : 'No other Mature beast of its kind'}</option>
+              {mates.map((b) => (
+                <option key={b.uid} value={b.uid}>
+                  {name(b.uid)} · Lv {beastLevel(s, b)} · purity {Math.floor(beastPurity(b))}
+                </option>
+              ))}
+            </SteadySelect>
+            <button className="small primary" disabled={!first || !second || !!why} onClick={() => { if (game.setPair(Number(first), Number(second))) { setFirst(''); setSecond(''); } }}>
+              Pair them
+            </button>
+          </div>
+          {why && <span className="warning-text text-xs">{why}</span>}
+          {atSide.length > 0 && (
+            <span className="faint text-xs">
+              {atSide.length === 2 ? 'Both leave your side' : `${name(Number(atSide[0]))} leaves your side`} while they breed.
+            </span>
+          )}
+          <span className="faint text-xs">The young takes its parents' blood purity, a little more or less; now and then one hatches with a gift of its own, which it can pass on.</span>
+        </>
+      )}
+    </section>
+  );
+}
+
 function Incubator({ index }: { index: number }) {
   const game = useGame();
   const s = game.state;
@@ -140,11 +251,21 @@ function Incubator({ index }: { index: number }) {
         <strong>
           🥚 {species.name}
         </strong>
+        {inc.blood && (
+          <span className="text-xs">
+            Bred in your pen · purity {inc.blood.purity}
+            {inc.blood.gift && BEAST_GIFT_BY_ID[inc.blood.gift] ? ` · ${BEAST_GIFT_BY_ID[inc.blood.gift].name}` : ''}
+          </span>
+        )}
         <Bar value={inc.progressSec} max={species.hatchSec} kind="gold" />
         <span className="faint text-xs">
           Hatches in {duration(Math.max(0, species.hatchSec - inc.progressSec) / waitSpeed(s))}
         </span>
-        <button className="small danger" onClick={() => game.removeEgg(index)} title="The egg's warmth is lost">
+        <button
+          className="small danger"
+          onClick={() => game.removeEgg(index)}
+          title={inc.blood ? 'The egg goes back to storage as a plain egg: its warmth and its bred blood are lost' : "The egg's warmth is lost"}
+        >
           Remove egg
         </button>
       </div>
@@ -202,11 +323,11 @@ function CompanionSlot({ index }: { index: number }) {
       </div>
     );
   }
-  const others = s.beasts.owned.filter((b) => !s.beasts.companions.includes(b.uid));
+  const others = s.beasts.owned.filter((b) => !s.beasts.companions.includes(b.uid) && !inPair(s, b.uid));
   return (
     <div className={`card ${beast ? 'active' : ''}`}>
       <strong>
-        {beast ? `${BEAST_BY_ID[beast.species].icon} ${BEAST_BY_ID[beast.species].name} #${beast.uid}` : `Companion Slot ${index + 1}`}
+        {beast ? `${BEAST_BY_ID[beast.species].icon} ${beastName(beast)} #${beast.uid}` : `Companion Slot ${index + 1}`}
       </strong>
       {beast && (
         <span className="faint">
@@ -217,7 +338,7 @@ function CompanionSlot({ index }: { index: number }) {
         <option value="">{beast ? 'Swap for…' : others.length ? 'Choose a beast…' : 'No free beasts'}</option>
         {others.map((b) => (
           <option key={b.uid} value={b.uid}>
-            {BEAST_BY_ID[b.species].name} #{b.uid} Lv {beastLevel(s, b)}
+            {beastName(b)} #{b.uid} Lv {beastLevel(s, b)}
           </option>
         ))}
       </SteadySelect>
@@ -276,22 +397,32 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
   const cur = beastXpForLevel(level);
   const next = beastXpForLevel(level + 1);
   const isCompanion = s.beasts.companions.includes(uid);
+  const breeding = inPair(s, uid);
+  const gift = beast.gift ? BEAST_GIFT_BY_ID[beast.gift] : undefined;
+  const feeling = feelingOf(beast);
+  const evolved = isEvolved(beast);
+  const name = beastName(beast);
+  const liked = LIKED_DISH[beast.species];
+  // Its favourite first, then the rest by what each gives it.
   const foods = Object.keys(s.bank)
     .filter((id) => s.bank[id] > 0 && feedValue(id) > 0)
-    .sort((a, b) => feedValue(b) - feedValue(a));
+    .sort((a, b) => Number(b === liked) - Number(a === liked) || feedEach(s, b, beast.species) - feedEach(s, a, beast.species));
 
   return (
     <div className={`card ${isCompanion ? 'active' : ''}`}>
-      <div className="spread">
+      <div className="spread wrap">
         <strong>
-          <FavStar fav={`beast:${uid}`} name={species.name} />
-          {species.icon} {species.name} <span className="faint text-xs">#{uid}</span>
+          <FavStar fav={`beast:${uid}`} name={name} />
+          {/* The old portrait stands in, marked, until the evolved form is painted (docs/STAGE-56-BEASTS-PLAN.md). */}
+          <span className={evolved ? 'beast-evolved-mark' : undefined}>{species.icon}</span> {name} <span className="faint text-xs">#{uid}</span>
         </strong>
+        {evolved && <span className="tag state-tag">Evolved</span>}
         {isCompanion && <span className="tag state-tag">At your side</span>}
+        {breeding && <span className="tag state-tag">In the pen</span>}
         {justBound && <span className="tag state-tag">Just bound</span>}
         <span className="tag">{growthStage(level)}</span>
       </div>
-      <div className="faint text-xs">{species.description}</div>
+      <div className="faint text-xs">{evolved ? EVOLUTIONS[beast.species]?.line : species.description}</div>
       <div className="spread faint text-xs">
         <span>
           Level {level} / {cap} · Bound {beast.bound ?? 0} of {MAX_BOUND}
@@ -303,35 +434,124 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
       <span className="faint text-xs">
         Combat: {pct(companionPower(s, beast), 0)} of your attack per strike
       </span>
+      <span className="text-xs">
+        Blood purity {Math.floor(beastPurity(beast))} of {PURITY_MAX}: +{Math.round((PURITY_BONUS * beastPurity(beast) * 100) / PURITY_MAX)}% to what it gives
+      </span>
+      <span className="text-xs">
+        <strong>{feeling.name}</strong>
+        {feeling.mult !== 1 ? ` (${feeling.mult > 1 ? '+' : '−'}${Math.round(Math.abs(feeling.mult - 1) * 100)}% to what it gives and strikes)` : ''}: {feelingWhy(s, beast)}
+      </span>
+      {gift && (
+        <span className="jade text-xs">
+          A gift of its own: {gift.name}. {gift.description}
+        </span>
+      )}
       {(beast.bound ?? 0) > 0 && (
         <span className="jade text-xs">
           {beast.bound} of {MAX_BOUND} of its kind bound into it: +{Math.round(BIND_BONUS * Math.min(MAX_BOUND, beast.bound) * 100)}% to everything
         </span>
       )}
+      {liked && ITEMS[liked] && (
+        <span className="faint text-xs">
+          Likes {ITEMS[liked].name} best: half as much growth again, and it warms to you faster.
+        </span>
+      )}
+      <EvolveLine uid={uid} />
       <div className="row wrap">
         <SteadySelect aria-label={`Food for ${species.name}`} value={food} onChange={(e) => setFood(e.target.value)} style={{ flex: 1 }}>
           <option value="">Feed…</option>
           {foods.map((id) => (
             <option key={id} value={id}>
-              {ITEMS[id].name} (+{fmt(feedValue(id))} xp, have {s.bank[id]})
+              {id === liked ? '★ ' : ''}
+              {ITEMS[id].name} (+{fmt(feedEach(s, id, beast.species))} xp, have {s.bank[id]}){id === liked ? ', its favourite' : ''}
             </option>
           ))}
         </SteadySelect>
       </div>
       {food && !capped && <FeedAmount key={food} uid={uid} food={food} level={level} cap={cap} />}
       {/* A spare: bound into one of its own kind, it makes that one stronger (systems/beasts.ts). */}
-      {!isCompanion && bindTarget(s, uid) && <BindButton uid={uid} onBound={onBound} />}
+      {!isCompanion && !breeding && bindTarget(s, uid) && <BindButton uid={uid} onBound={onBound} />}
       {!isCompanion && bindTarget(s, uid) && <span className="faint text-xs detail-simple-only">Binding gives this beast up for good to make its kin stronger.</span>}
       {!isCompanion && bindTarget(s, uid) && bindBlocker(s, uid) && <span className="faint text-xs">{bindBlocker(s, uid)}</span>}
       <ConfirmButton
         className="small danger"
-        question={`Release your ${species.name}? This cannot be undone.`}
+        question={`Release your ${name}? This cannot be undone.`}
         confirm="Release it"
         onConfirm={() => game.releaseBeast(uid)}
       >
         Release
       </ConfirmButton>
     </div>
+  );
+}
+
+/**
+ * Evolving (roadmap stage 56, Release 2): one line until the beast is near it, then what it asks, and
+ * the button once all is met. The change is for good, so it is asked first, and then shown.
+ */
+function EvolveLine({ uid }: { uid: number }) {
+  const game = useGame();
+  const s = game.state;
+  const beast = s.beasts.owned.find((b) => b.uid === uid);
+  const [moment, setMoment] = useState<{ from: string; to: string; line: string; icon: string } | null>(null);
+  if (!beast) return null;
+  const evo = EVOLUTIONS[beast.species];
+  const needs = evolveNeeds(s, beast);
+  const shown = moment && <EvolutionMoment {...moment} onClose={() => setMoment(null)} />;
+  if (!evo || needs.length === 0) return shown || null;
+  const near = beastLevel(s, beast) >= EVOLVE_LEVEL || beastPurity(beast) >= EVOLVE_PURITY;
+  if (!near) {
+    return <span className="faint text-xs">Evolves into the {evo.name} at level {EVOLVE_LEVEL} and blood purity {EVOLVE_PURITY}. Beast cores fed to it raise its purity.</span>;
+  }
+  const species = BEAST_BY_ID[beast.species];
+  return (
+    <div className="col" style={{ gap: 2 }}>
+      <span className="text-xs">Evolves into the {evo.name}:</span>
+      <ul className="col text-xs" style={{ gap: 2, margin: 0, paddingLeft: 16 }} aria-label="What evolving asks">
+        {needs.map((n) => (
+          <li key={n.label} className={n.met ? 'jade' : 'warning-text'}>
+            {n.met ? 'Met: ' : 'Still to meet: '}
+            {n.label}
+          </li>
+        ))}
+      </ul>
+      {canEvolve(s, beast) && (
+        <ConfirmButton
+          className="small primary"
+          question={`Evolve your ${species.name} #${uid} into the ${evo.name}? It takes ${EVOLVE_CORES} ${ITEMS[evolveCore(species.tamingLevel)]?.name ?? 'cores'}, and the change is for good.`}
+          confirm="Evolve it"
+          onConfirm={() => {
+            if (game.evolveBeast(uid)) setMoment({ from: species.name, to: evo.name, line: evo.line, icon: species.icon });
+          }}
+        >
+          Evolve
+        </ConfirmButton>
+      )}
+      {shown}
+    </div>
+  );
+}
+
+/** The moment a beast sheds its old form: it plays once, and can be skipped. */
+function EvolutionMoment({ from, to, line, icon, onClose }: { from: string; to: string; line: string; icon: string; onClose: () => void }) {
+  // With motion off there is nothing to play, so it is over at once.
+  const [done, setDone] = useState(
+    () => document.documentElement.dataset.motion === 'reduced' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  );
+  return (
+    <Modal title="It sheds its old form" onClose={onClose}>
+      <div className="evolution-moment" onAnimationEnd={(e) => e.animationName === 'evolution-arrive' && setDone(true)}>
+        <span className="evolution-from">{from}</span>
+        <span className="evolution-icon beast-evolved-mark" aria-hidden="true">{icon}</span>
+        <strong className="evolution-to">{to}</strong>
+        <span className="evolution-line">{line}</span>
+      </div>
+      <div className="row">
+        <button className={done ? 'primary' : ''} onClick={onClose} autoFocus>
+          {done ? 'Continue' : 'Skip'}
+        </button>
+      </div>
+    </Modal>
   );
 }
 

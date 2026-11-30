@@ -1,6 +1,7 @@
 import type { Modifier } from './types';
 import { PAST_99_FEED } from './pastNinetyNine';
 import { BELOW_SPECIES, type BindableBy } from './worldBelow';
+import { YEAR_REAL_SEC } from './time';
 
 // Beast Taming. See docs/SPEC.md (M6) §2.
 
@@ -62,19 +63,19 @@ export const BEAST_SPECIES: BeastSpeciesDef[] = [
   },
   {
     id: 'frostSerpent', name: 'Frost Soul Serpent', icon: '🐍', eggItem: 'egg_frostSerpent', tamingLevel: 24, hatchSec: 5400,
-    perLevel: [{ key: 'soulDefenseFlat', value: 1 }, { key: 'soulDefensePct', value: 0.4 }, { key: 'qiRegenFlat', value: 0.05 }, { key: 'qiRegenPct', value: 0.2 }], combatPower: 0.35,
+    perLevel: [{ key: 'soulDefenseFlat', value: 1.25 }, { key: 'soulDefensePct', value: 0.49 }, { key: 'qiRegenFlat', value: 0.06 }, { key: 'qiRegenPct', value: 0.25 }], combatPower: 0.35,
     eggSource: { monsterId: 'blackwindPython', chance: 0.01 }, eggPrice: 700,
     description: 'Its gaze chills the soul. It coils around your meridians when you sleep.',
   },
   {
     id: 'guWorm', name: 'Gold-Thread Gu', icon: '🐛', eggItem: 'egg_guWorm', tamingLevel: 28, hatchSec: 6000,
-    perLevel: [{ key: 'lifestealPct', value: 0.05 }, { key: 'attackPct', value: 0.2 }], combatPower: 0.4,
+    perLevel: [{ key: 'lifestealPct', value: 0.08 }, { key: 'attackPct', value: 0.32 }], combatPower: 0.4,
     eggSource: { monsterId: 'guCentipede', chance: 0.01 }, eggPrice: 900,
     description: 'Raised on your blood, it will die for you, and drink from your enemies.',
   },
   {
     id: 'thunderRoc', name: 'Thunder Roc Chick', icon: '🐦', eggItem: 'egg_thunderRoc', tamingLevel: 30, hatchSec: 7200,
-    perLevel: [{ key: 'critChancePct', value: 0.12 }, { key: 'attackPct', value: 0.3 }], combatPower: 0.5,
+    perLevel: [{ key: 'critChancePct', value: 0.14 }, { key: 'attackPct', value: 0.36 }], combatPower: 0.5,
     eggSource: { monsterId: 'thunderEagle', chance: 0.008 }, eggPrice: 1500,
     description: 'A fluffball that sparks when startled. Grown, it rides the storm.',
     mount: { height: 3.2, seat: 0.62 },
@@ -95,26 +96,26 @@ export const BEAST_SPECIES: BeastSpeciesDef[] = [
   // The upper levels of Beast Taming (docs/SPEC.md, "Every profession to 99").
   {
     id: 'moonToad', name: 'Three-Legged Moon Toad', icon: '🐸', eggItem: 'egg_moonToad', tamingLevel: 58, hatchSec: 28800,
-    perLevel: [{ key: 'lootChancePct', value: 0.4 }, { key: 'gatherYieldPct', value: 0.2 }], combatPower: 0.4,
+    perLevel: [{ key: 'lootChancePct', value: 0.58 }, { key: 'gatherYieldPct', value: 0.29 }], combatPower: 0.4,
     eggSource: { monsterId: 'tideSerpent', chance: 0.006 }, eggPrice: 40000,
     description: 'Keeps a coin in its mouth, and finds more wherever it hops.',
   },
   {
     id: 'kunPeng', name: 'Kun-Peng Hatchling', icon: '🐳', eggItem: 'egg_kunPeng', tamingLevel: 70, hatchSec: 43200,
-    perLevel: [{ key: 'attackSpeedPct', value: 0.12 }, { key: 'skillSpeedPct', value: 0.1 }], combatPower: 0.7,
+    perLevel: [{ key: 'attackSpeedPct', value: 0.32 }, { key: 'skillSpeedPct', value: 0.26 }], combatPower: 0.7,
     eggSource: { monsterId: 'abyssalLeviathan', chance: 0.03 }, eggPrice: 150000,
     description: 'A fish now. One day it will be a bird so large it takes six months to cross the sky.',
   },
   {
     id: 'vermilionPhoenix', name: 'Vermilion Phoenix Chick', icon: '🐦‍🔥', eggItem: 'egg_vermilionPhoenix', tamingLevel: 82, hatchSec: 64800,
-    perLevel: [{ key: 'maxHpPct', value: 0.3 }, { key: 'tribulationResistPct', value: 0.1 }], combatPower: 0.8,
+    perLevel: [{ key: 'maxHpPct', value: 0.46 }, { key: 'tribulationResistPct', value: 0.15 }], combatPower: 0.8,
     eggSource: { monsterId: 'skysunderedRoc', chance: 0.004 }, eggPrice: 600000,
     description: 'Burns to ash when it is badly hurt, and climbs out of the ash a little larger.',
     mount: { height: 3.2, seat: 0.52 },
   },
   {
     id: 'azureDragon', name: 'Azure Dragon Whelp', icon: '🐉', eggItem: 'egg_azureDragon', tamingLevel: 94, hatchSec: 86400,
-    perLevel: [{ key: 'attackPct', value: 0.3 }, { key: 'cultivationPct', value: 0.2 }], combatPower: 0.95,
+    perLevel: [{ key: 'attackPct', value: 0.44 }, { key: 'cultivationPct', value: 0.29 }], combatPower: 0.95,
     eggSource: { monsterId: 'heavenTornColossus', chance: 0.02 }, eggPrice: 2000000,
     description: 'Small enough to sit on a shoulder, for now. The rain follows it indoors.',
     mount: { height: 2.8, seat: 0.58 },
@@ -129,21 +130,21 @@ export const BEAST_SPECIES: BeastSpeciesDef[] = [
 export const CHAOS_SPECIES: BeastSpeciesDef[] = [
   {
     id: 'chaosTaotie', name: 'Taotie Whelp', icon: '👹', eggItem: 'egg_chaosTaotie', tamingLevel: 95, hatchSec: 90000, bindableBy: 'chaos',
-    perLevel: [{ key: 'lootChancePct', value: 0.6 }, { key: 'gatherYieldPct', value: 0.35 }], combatPower: 1,
+    perLevel: [{ key: 'lootChancePct', value: 0.64 }, { key: 'gatherYieldPct', value: 0.37 }], combatPower: 1,
     eggSource: { monsterId: 'broodOfTaotie', chance: 0.006 }, eggPrice: 8_000_000,
     description: 'One of the old perils of chaos, all mouth. Grown, it eats what you would have left behind and brings you what it could not finish. It bonds only with a Chaos Sovereign.',
     mount: { height: 2.4, seat: 0.75 },
   },
   {
     id: 'chaosQiongqi', name: 'Qiongqi Cub', icon: '🐅', eggItem: 'egg_chaosQiongqi', tamingLevel: 96, hatchSec: 100800, bindableBy: 'chaos',
-    perLevel: [{ key: 'attackPct', value: 0.45 }, { key: 'critChancePct', value: 0.16 }], combatPower: 1.3,
+    perLevel: [{ key: 'attackPct', value: 0.52 }, { key: 'critChancePct', value: 0.18 }], combatPower: 1.3,
     eggSource: { monsterId: 'wingedQiongqi', chance: 0.006 }, eggPrice: 8_000_000,
     description: 'A winged tiger of chaos that eats the honest and rewards the wicked, and has decided, for now, that you are interesting. It bonds only with a Chaos Sovereign.',
     mount: { height: 2.8, seat: 0.6 },
   },
   {
     id: 'chaosTaowu', name: 'Taowu Calf', icon: '🐗', eggItem: 'egg_chaosTaowu', tamingLevel: 97, hatchSec: 115200, bindableBy: 'chaos',
-    perLevel: [{ key: 'maxHpPct', value: 0.45 }, { key: 'tribulationResistPct', value: 0.14 }], combatPower: 1.1,
+    perLevel: [{ key: 'maxHpPct', value: 0.5 }, { key: 'tribulationResistPct', value: 0.16 }], combatPower: 1.1,
     eggSource: { monsterId: 'unrulyTaowu', chance: 0.006 }, eggPrice: 8_000_000,
     description: 'The unteachable peril, which fights until it is the last thing standing. It will learn nothing from you, but it will stand in front of you. It bonds only with a Chaos Sovereign.',
     mount: { height: 2.6, seat: 0.7 },
@@ -220,7 +221,162 @@ export const FEED_XP: Record<string, number> = {
   ...PAST_99_FEED,
 };
 
-export const HATCH_TAMING_XP_PER_LEVEL = 25;
-export const FEED_TAMING_XP_MULT = 0.5;
+/** Raised by half in roadmap stage 56 so the skill grows from the pen as well as from fights. */
+export const HATCH_TAMING_XP_PER_LEVEL = 40;
+export const FEED_TAMING_XP_MULT = 0.75;
 export const KILL_BEAST_XP_MULT = 0.5;
 export const KILL_TAMING_XP_MULT = 0.25;
+
+/**
+ * Blood and breeding (roadmap stage 56, docs/STAGE-56-BEASTS-PLAN.md). A beast carries a blood purity
+ * from 1 to 100: a wild or bought egg hatches with 20 to 50, a bred one near its parents' average and
+ * a little more often above it than below, so a line kept pure gets purer. Purity adds up to a fifth
+ * to everything a beast gives at 100. Beasts owned before this came in were given 35.
+ */
+export const PURITY_MAX = 100;
+export const WILD_PURITY: [number, number] = [20, 50];
+/** A bred young's purity: the parents' average, then this much either way. */
+export const BRED_PURITY_SWING: [number, number] = [-4, 7];
+/** What purity 100 adds to every bonus a beast gives. */
+export const PURITY_BONUS = 0.2;
+/** Purity given to every beast owned before blood came in. */
+export const MIGRATED_PURITY = 35;
+
+/** Two beasts of one kind breed once they are Mature (data GROWTH_STAGES). */
+export const PAIR_MIN_LEVEL = 25;
+/** A pair lays one egg a game year: one real day, as the owner chose (docs/STAGE-56-BEASTS-PLAN.md). */
+export const PAIR_EGG_SEC = YEAR_REAL_SEC;
+/** Beast Taming for each egg a pair lays, per taming level of its kind (hatching gives 25). */
+export const PAIR_TAMING_XP_PER_LEVEL = 60;
+
+/** A small gift of its own a bred young sometimes hatches with, and passes on half the time. */
+export interface BeastGiftDef {
+  id: string;
+  name: string;
+  /** What it adds while the beast is at your side, whatever its level. */
+  modifiers: Modifier[];
+  description: string;
+}
+
+export const BEAST_GIFTS: BeastGiftDef[] = [
+  { id: 'keenNose', name: 'Keen Nose', modifiers: [{ key: 'gatherYieldPct', value: 5 }], description: 'It smells out what you would have walked past.' },
+  { id: 'thickHide', name: 'Thick Hide', modifiers: [{ key: 'maxHpPct', value: 5 }], description: 'It takes the blow meant for you, and shrugs.' },
+  { id: 'quick', name: 'Quick', modifiers: [{ key: 'attackSpeedPct', value: 3 }], description: 'It moves before you have finished deciding to.' },
+  { id: 'luckyMark', name: 'Lucky Mark', modifiers: [{ key: 'luckFlat', value: 2 }], description: 'A mark on its brow that the old tamers called fortune.' },
+];
+export const BEAST_GIFT_BY_ID: Record<string, BeastGiftDef> = Object.fromEntries(BEAST_GIFTS.map((t) => [t.id, t]));
+/** Chance a bred young hatches with a gift of its own. */
+export const NEW_GIFT_CHANCE = 0.1;
+/** Chance a young carries a gift one of its parents has. */
+export const GIFT_INHERIT_CHANCE = 0.5;
+
+// ── Evolution and feeling (roadmap stage 56, Release 2) ───────────────────────────────────────
+
+/** Each kind's one evolved form: its name and a line on what changed. The old portrait stands in, marked, until a new one is painted. */
+export const EVOLUTIONS: Record<string, { name: string; line: string }> = {
+  jadeRabbit: { name: 'Moon Palace Rabbit', line: 'It no longer sniffs out the ripest herbs. They lean toward it.' },
+  cloudFox: { name: 'Cloud Fox of Five Tails', line: 'Five tails now, each one a fortune it remembers. Four still to grow.' },
+  ironTortoise: { name: 'Mountain-Bearing Tortoise', line: 'Its shell has taken on the weight of stone, and it does not notice.' },
+  frostSerpent: { name: 'Glacier Soul Serpent', line: 'The cold it carries now reaches the soul before the skin.' },
+  guWorm: { name: 'Gold-Thread Gu Queen', line: 'It no longer drinks for itself. It drinks for both of you.' },
+  thunderRoc: { name: 'Storm-Riding Roc', line: 'The fluff is gone. What is left is wing and lightning.' },
+  emberSalamander: { name: 'Furnace-Heart Salamander', line: 'Its own flame burns steadier than any furnace it ever slept in.' },
+  netherHound: { name: 'Yellow Springs Hound', line: 'It has run the far bank and come back with the scent of it.' },
+  lanternMoth: { name: 'Lamp-Keeper Moth', line: 'It thinks by a light of its own now, and lends it to you.' },
+  qilin: { name: 'Cloud-Treading Qilin', line: 'Where it steps, the grass does not bend. The qi does.' },
+  moonToad: { name: 'Golden Moon Toad', line: 'The coin in its mouth has turned to gold, and so has its luck.' },
+  boneWyvern: { name: 'Grave-Wing Wyvern', line: 'It grew its wings from what it was fed. You fed it well.' },
+  bloodJiao: { name: 'Blood Flood Dragon', line: 'The pool it came from is too small for it now.' },
+  kunPeng: { name: 'Kun-Peng, Half-Flown', line: 'Still a fish below the water, and a bird above it.' },
+  yinYangKoi: { name: 'Taiji Koi', line: 'The two fish have stopped circling. They are still.' },
+  baize: { name: 'Bai Ze of a Thousand Names', line: 'It knows more demons by name than there are demons.' },
+  vermilionPhoenix: { name: 'Vermilion Phoenix', line: 'It burned once more, and climbed out grown.' },
+  azureDragon: { name: 'Azure Rain Dragon', line: 'Too large for a shoulder now. The rain still follows it.' },
+  chaosTaotie: { name: 'Taotie of the Empty Feast', line: 'It has eaten enough to stop being hungry, which no Taotie has before.' },
+  chaosQiongqi: { name: 'Winged Qiongqi', line: 'Its wings have opened. It still finds you interesting.' },
+  chaosTaowu: { name: 'Taowu the Unbowed', line: 'It has learned nothing, and stands in front of you anyway.' },
+  chaosHundun: { name: 'Hundun Unfolding', line: 'Something in it has opened that has no name in any tongue.' },
+};
+
+/** An evolved beast gives this much more of its bonus, and strikes this much harder. */
+export const EVOLVED_BONUS = 1.3;
+export const EVOLVED_STRIKE = 1.25;
+/** A beast evolves at Sovereign growth with this purity of blood. */
+export const EVOLVE_LEVEL = 40;
+export const EVOLVE_PURITY = 60;
+/** The beast cores the change takes: this many of the tier its taming level calls for. */
+export const EVOLVE_CORES = 10;
+
+/** Your realm a kind needs before it can evolve: Core Formation for the earliest, later for later ones. */
+export function evolveRealm(tamingLevel: number): number {
+  return 3 + Math.floor(tamingLevel / 20);
+}
+
+/** The beast core an evolution takes: tier 1 to 4 by taming level. */
+export function evolveCore(tamingLevel: number): string {
+  return `beast_core_${Math.min(4, 1 + Math.floor(tamingLevel / 25))}`;
+}
+
+/** Purity a beast core raises when fed, by tier. Feeding raises it no higher than FEED_PURITY_CAP; breeding goes past it. */
+export const CORE_PURITY: Record<string, number> = { beast_core_1: 0.05, beast_core_2: 0.1, beast_core_3: 0.25, beast_core_4: 0.5 };
+export const FEED_PURITY_CAP = 75;
+
+/**
+ * How a beast feels about you, from 0 to 100 (50 is Content). It rises at your side, with feeding
+ * and with winning together; it falls when it is left in the pen (never below Wary), left hungry at
+ * your side, or loses with you. It changes what it gives and how hard it strikes, a little either way,
+ * and a resentful beast still fights (the owner's choice, docs/STAGE-56-BEASTS-PLAN.md).
+ */
+export const FEELINGS = [
+  { min: 85, name: 'Devoted', mult: 1.1 },
+  { min: 65, name: 'Fond', mult: 1.05 },
+  { min: 40, name: 'Content', mult: 1 },
+  { min: 20, name: 'Wary', mult: 0.95 },
+  { min: 0, name: 'Resentful', mult: 0.85 },
+] as const;
+export const FEELING_START = 50;
+/** Per real hour at your side. Content to Devoted in about three days of company. */
+export const FEELING_AT_SIDE_PER_HOUR = 0.5;
+/** Per real hour left in the pen, down to PEN_FEELING_FLOOR (Wary, never lower). */
+export const FEELING_PEN_PER_HOUR = 0.25;
+export const PEN_FEELING_FLOOR = 30;
+/** At your side and not fed for a week of real time, it sours this much an hour. */
+export const STARVE_SEC = 7 * 24 * 3600;
+export const FEELING_STARVE_PER_HOUR = 1;
+export const FEELING_PER_KILL = 0.01;
+export const FEELING_PER_FEED = 0.05;
+export const FEELING_FEED_MAX = 5;
+export const FEELING_PER_LOSS = 3;
+/** How long a lost fight is what a beast remembers first. */
+export const LOSS_MEMORY_SEC = 24 * 3600;
+
+/**
+ * The dish each kind likes best (roadmap stage 56, Release 3, Blackshard and Adorian's "beast food
+ * worth cooking"). Fed it, a beast grows half as much again and warms to you five times as fast.
+ */
+export const LIKED_DISH: Record<string, string> = {
+  jadeRabbit: 'lotus_seed_cake',
+  cloudFox: 'bloodvine_jerky',
+  ironTortoise: 'lotus_seed_cake',
+  frostSerpent: 'serpent_gall_broth',
+  guWorm: 'bloodvine_jerky',
+  thunderRoc: 'ember_kibble',
+  emberSalamander: 'ember_ginseng_gruel',
+  netherHound: 'nether_essence',
+  lanternMoth: 'moonshadow_rice_balls',
+  qilin: 'qilin_grass_bundle',
+  moonToad: 'lingzhi_spirit_cake',
+  boneWyvern: 'core_marrow_broth',
+  bloodJiao: 'dragon_blood_paste',
+  kunPeng: 'starlight_nectar',
+  yinYangKoi: 'bodhi_leaf_mash',
+  baize: 'bodhi_leaf_mash',
+  vermilionPhoenix: 'sunfire_honey',
+  azureDragon: 'dragon_blood_paste',
+  chaosTaotie: 'immortal_peach_nectar',
+  chaosQiongqi: 'dragon_blood_paste',
+  chaosTaowu: 'core_marrow_broth',
+  chaosHundun: 'immortal_peach_nectar',
+};
+export const LIKED_FEED_MULT = 1.5;
+export const FEELING_PER_LIKED = 0.25;

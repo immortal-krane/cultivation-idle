@@ -7,7 +7,7 @@ import { PATHS } from '../../data/combat';
 import { MARTIAL_PATHS, type MartialPathId } from '../../data/types';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
-import { ROOT_GRADES } from '../../data/roots';
+import { ELEMENT_INFO, ROOT_GRADES } from '../../data/roots';
 import { HEAVEN_RANK, RANKED_BY_ID, rankDef } from '../../data/physiqueRanks';
 import { SECRET_BODY_BY_ID } from '../../data/secretBodies';
 import { earnedSecretBodies } from '../../engine/systems/secretBodies';
@@ -24,6 +24,7 @@ import { GENDER_INFO, type Gender } from '../../data/pronouns';
 import { RACES, type RaceId } from '../../data/races';
 import { Bar, ElementTag, GradeTag, ModifierList } from '../components';
 import { RootGifts } from '../RootGifts';
+import { fateSummary, wandererWords } from '../fate';
 import { useGame } from '../useGame';
 import { clearBirthRoll, loadBirthRoll, saveBirthRoll, type BirthRoll } from '../birthRoll';
 import { DetailChoice } from '../Guidance';
@@ -93,7 +94,7 @@ const NAME_MAX = 24;
 export function CharacterCreation() {
   const game = useGame();
   const s = game.state;
-  const { fate, rerolls, testAgain, draft, set } = useBirthDraft();
+  const { fate, rerolls, testAgain, kept, keep, swap, draft, set } = useBirthDraft();
   const top = useRef<HTMLDivElement>(null);
   const goTo = (step: Step) => {
     set({ step });
@@ -121,7 +122,9 @@ export function CharacterCreation() {
         {step === 'identity' && (
           <IdentityStep name={name} gender={gender} race={race} element={manual ? MANUALS[manual].element : null} onChange={set} />
         )}
-        {step === 'gift' && <GiftStep fate={fate} rerolls={rerolls} reborn={reborn} onTestAgain={testAgain} secret={secret} onSecret={(body) => set({ body })} />}
+        {step === 'gift' && (
+          <GiftStep fate={fate} rerolls={rerolls} reborn={reborn} onTestAgain={testAgain} kept={kept} onKeep={keep} onSwap={swap} secret={secret} onSecret={(body) => set({ body })} />
+        )}
         {step === 'path' && <PathStep fate={fate} manual={manual} path={path} onChange={set} />}
         {step === 'review' && <ReviewStep fate={born} draft={draft} missing={missing} goTo={goTo} />}
         <CreationNav step={step} missing={missing} goTo={goTo} begin={begin} />
@@ -150,18 +153,28 @@ function useBirthDraft() {
   const [rng] = useState(() => ({ seed: start.seed }));
   const [fate, setFate] = useState<Fate>(start.fate);
   const [used, setUsed] = useState(start.used);
+  // A first life may keep one fate aside while it spends its tests (roadmap stage 55).
+  const [kept, setKept] = useState<Fate | null>(lives === 0 ? (start.kept ?? null) : null);
   const [draft, setDraft] = useState<Draft>(() => readDraft(start.draft));
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   useEffect(() => {
-    saveBirthRoll(game.storageKey, lives, { fate, seed: rng.seed, used, draft });
-  }, [game.storageKey, lives, fate, rng, used, draft]);
+    saveBirthRoll(game.storageKey, lives, { fate, seed: rng.seed, used, draft, kept: kept ?? undefined });
+  }, [game.storageKey, lives, fate, rng, used, draft, kept]);
   const testAgain = () => {
     setFate(roll(rng, birthPerks(game.state)));
     setUsed(used + 1);
     // The manuals that suit a root change with it, so the one picked for the old root is let go.
     set({ manual: null });
   };
-  return { fate, rerolls: ROOT_REROLLS + birthPerks(s).rerolls - used, testAgain, draft, set };
+  // The fate you begin with is always the one shown first; the kept one trades places with it, for no test.
+  const keep = lives === 0 ? () => setKept(fate) : null;
+  const swap = () => {
+    if (!kept) return;
+    setKept(fate);
+    setFate(kept);
+    set({ manual: null });
+  };
+  return { fate, rerolls: ROOT_REROLLS + birthPerks(s).rerolls - used, testAgain, kept, keep, swap, draft, set };
 }
 
 /** What still has to be chosen before the life can begin. */
@@ -275,12 +288,21 @@ function IdentityStep({ name, gender, race, element, onChange }: { name: string;
   );
 }
 
-/** Step 2: the root, body and fortune the heavens rolled, and the tests left to roll them again. */
+/**
+ * Step 2: the root, body and fortune the heavens rolled, and the tests left to roll them again.
+ *
+ * Led by the three things and one sentence on what they mean, with the wanderer's word on the root
+ * (roadmap stage 55): new players rolled again and again before they felt ready, weighing purity
+ * bars and multipliers. Those stay, behind Inspect fate.
+ */
 function GiftStep({
   fate,
   rerolls,
   reborn,
   onTestAgain,
+  kept,
+  onKeep,
+  onSwap,
   secret,
   onSecret,
 }: {
@@ -288,12 +310,16 @@ function GiftStep({
   rerolls: number;
   reborn: boolean;
   onTestAgain: () => void;
+  kept: Fate | null;
+  onKeep: (() => void) | null;
+  onSwap: () => void;
   secret: string | null;
   onSecret: (body: string | null) => void;
 }) {
   const s = useGame().state;
   const grade = ROOT_GRADES[fate.root.grade];
   const physique = RANKED_BY_ID[fate.physique] ?? null;
+  const keptIsThis = kept === fate;
   return (
     <>
       {/* Birth perks shape the next test, so the tree sits here, closed like every fold in the game. */}
@@ -305,70 +331,126 @@ function GiftStep({
           <PerkShop />
         </details>
       )}
-      <section className="panel col" data-tour="root">
-        <div className="spread wrap">
-          <h2>Heaven’s Gift</h2>
+      <section className="panel col" data-tour="root" aria-labelledby="gift-h">
+        <h2 id="gift-h">Heaven’s Gift</h2>
+        <p className="creation-wanderer">“{wandererWords(fate.root)}”</p>
+
+        <div className="fate-lead">
+          <span className="faint text-sm">Spirit root</span>
+          <span>
+            <strong className="jade">{grade.name}</strong> <span className="gold num">×{rootMultiplier(fate.root).toFixed(2)}</span>{' '}
+            <span className="faint text-xs">cultivation</span>
+          </span>
+          <span className="faint text-sm">Body</span>
+          <span>
+            {secret ? (
+              <strong>{RANKED_BY_ID[secret]?.name ?? 'A body you earned'}</strong>
+            ) : physique ? (
+              <>
+                <strong className={physique.rank >= HEAVEN_RANK ? 'gold' : physique.rank > 1 ? 'jade' : undefined}>{physique.name}</strong>{' '}
+                <span className="faint text-xs">{rankDef(physique.rank).name} rank</span>
+              </>
+            ) : (
+              'Ordinary'
+            )}
+          </span>
+          <span className="faint text-sm">Fortune</span>
+          <span>
+            <strong>{fate.luck}</strong>, {luckLabel(fate.luck)}
+          </span>
+        </div>
+        {!secret && physique?.price && (
+          <div className="warning-text text-sm">
+            <strong>The price:</strong> {physique.price}
+          </div>
+        )}
+        <p className="fate-summary">{fateSummary({ ...fate, physique: secret ?? fate.physique })}</p>
+
+        <div className="fate-test row wrap">
           <button data-tour="reroll" disabled={rerolls <= 0} onClick={onTestAgain}>
-            Test again ({rerolls} left)
+            Test again
           </button>
+          {/* A test rolls all three, and the page says so beside the press (review F49, stage 55). */}
+          <span className="muted text-sm">
+            {rerolls > 0 ? `${rerolls} ${rerolls === 1 ? 'test' : 'tests'} left.` : 'No tests left.'} A test replaces your root, body and fortune together
+            {kept && !keptIsThis ? ', never the fate you kept' : ''}, and lets go of the manual you picked.
+          </span>
         </div>
-        {/* A test rolls all three, and the page says so (review F49): it once spoke only of the root. */}
-        <span className="faint text-xs">Each test replaces your root, your body and your fortune together, and lets go of the manual you picked for the old root.</span>
-        <span className="text-sm">Spirit root</span>
-        <div className="spread">
-          <div>
-            <div className="root-grade">{grade.name}</div>
-            <div className="muted">{grade.description}</div>
-          </div>
-          <div className="gold root-mult" title="Cultivation speed multiplier from your root">
-            ×{rootMultiplier(fate.root).toFixed(2)}
-          </div>
-        </div>
-        {fate.root.elements.map((e) => (
-          <div key={e.element} className="row">
-            <div style={{ width: 110 }}>
-              <ElementTag element={e.element} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <Bar value={e.purity} max={100} label={`Purity ${e.purity}`} />
-            </div>
-          </div>
-        ))}
-        <RootGifts root={fate.root} />
-        <div className="faint text-xs">
-          One root cultivates fastest; each extra root is slower and harder to break through, but gives more gifts and a deeper
-          foundation. The heavens send harsher tribulations to the single roots they envy.
-        </div>
-        <div className="row">
-          <div style={{ width: 110 }}>
-            <span className="tag gold">🍀 Fortune</span>
-          </div>
-          <div style={{ flex: 1 }}>
-            <Bar kind="gold" value={fate.luck} max={100} label={`${fate.luck}, ${luckLabel(fate.luck)}`} />
-          </div>
-        </div>
-        <div className="faint text-xs">
-          Fortune colours every roll: breakthroughs, the quality of your foundation and core, rare finds and tribulation lightning.
-          {misfortuneBonus(fate.luck) > 0 && ` Hardened by misfortune: under 50, you cultivate ${misfortuneBonus(fate.luck)}% faster.`}
-        </div>
-        {physique ? (
-          <div className="physique">
-            <div className={physique.rank >= HEAVEN_RANK ? 'gold' : physique.rank > 1 ? 'jade' : 'muted'}>
-              {physique.price ? '✨ A body heaven gave you, at a price: ' : physique.rank >= HEAVEN_RANK ? '✨ A body heaven gave you: ' : 'Your body: '}
-              {physique.name} <span className="faint text-xs">· {rankDef(physique.rank).name} rank</span>
-            </div>
-            <div className="muted">{physique.description}</div>
-            {physique.price && (
-              <div className="warning-text">
-                <strong>The price:</strong> {physique.price} <span className="faint text-xs">It goes with the body if it climbs past the Heaven rank.</span>
+        {onKeep && (
+          <div className="fate-kept col stack-1">
+            {!kept || keptIsThis ? (
+              <div className="row wrap">
+                <button className="small" disabled={keptIsThis} aria-pressed={keptIsThis} onClick={onKeep}>
+                  {keptIsThis ? 'Kept' : 'Keep this fate'}
+                </button>
+                <span className="faint text-xs">
+                  {keptIsThis ? 'Test again as you like: this one waits here, and taking it back costs no test.' : 'Keep it aside, then test again without losing it.'}
+                </span>
+              </div>
+            ) : (
+              <div className="row wrap">
+                <span className="text-sm">
+                  Kept: <strong>{ROOT_GRADES[kept.root.grade].name}</strong> ×{rootMultiplier(kept.root).toFixed(2)},{' '}
+                  {RANKED_BY_ID[kept.physique]?.name ?? 'an ordinary body'}, fortune {kept.luck}.
+                </span>
+                <button className="small" onClick={onSwap}>
+                  Begin with the kept fate
+                </button>
+                <button className="small" onClick={onKeep}>
+                  Keep this one instead
+                </button>
               </div>
             )}
-            {physique.modifiers.length > 0 && <ModifierList modifiers={physique.modifiers} />}
-            <div className="faint text-xs">It climbs as you do, rank by rank, on the Physiques page.</div>
+            <span className="faint text-xs">You begin with the fate shown above.</span>
           </div>
-        ) : (
-          <div className="faint text-xs">No special body this time: an ordinary one, which the Physiques page can still raise.</div>
         )}
+
+        {/* Closed like every fold in the game (ui/folds.test.ts): the numbers wait for the asking. */}
+        <details className="col">
+          <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
+            Inspect fate
+          </summary>
+          <div className="col stack-2 mt-2">
+            <div className="muted text-sm">{grade.description}</div>
+            {fate.root.elements.map((e) => (
+              <div key={e.element} className="row">
+                <div style={{ width: 110 }}>
+                  <ElementTag element={e.element} />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <Bar value={e.purity} max={100} label={`Purity ${e.purity}`} />
+                </div>
+              </div>
+            ))}
+            <RootGifts root={fate.root} />
+            <div className="faint text-xs">
+              One root cultivates fastest; each extra root is slower and harder to break through, but gives more gifts and a deeper
+              foundation. The heavens send harsher tribulations to the single roots they envy.
+            </div>
+            <div className="row">
+              <div style={{ width: 110 }}>
+                <span className="tag gold">🍀 Fortune</span>
+              </div>
+              <div style={{ flex: 1 }}>
+                <Bar kind="gold" value={fate.luck} max={100} label={`${fate.luck}, ${luckLabel(fate.luck)}`} />
+              </div>
+            </div>
+            <div className="faint text-xs">
+              Fortune colours every roll: breakthroughs, the quality of your foundation and core, rare finds and tribulation lightning.
+              {misfortuneBonus(fate.luck) > 0 && ` Hardened by misfortune: under 50, you cultivate ${misfortuneBonus(fate.luck)}% faster.`}
+            </div>
+            {physique ? (
+              <div className="col stack-1">
+                <div className="muted">{physique.description}</div>
+                {physique.price && <span className="faint text-xs">The price goes with the body if it climbs past the Heaven rank.</span>}
+                {physique.modifiers.length > 0 && <ModifierList modifiers={physique.modifiers} />}
+                <div className="faint text-xs">It climbs as you do, rank by rank, on the Physiques page.</div>
+              </div>
+            ) : (
+              <div className="faint text-xs">No special body this time: an ordinary one, which the Physiques page can still raise.</div>
+            )}
+          </div>
+        </details>
         <EarnedBodyChoice secret={secret} onSecret={onSecret} />
       </section>
     </>
@@ -394,7 +476,12 @@ function PathStep({ fate, manual, path, onChange }: { fate: Fate; manual: string
                   <strong>{m.name}</strong>
                   <GradeTag grade={m.grade} />
                 </div>
-                {compat.mult === best && compat.mult > 1 && <span className="tag jade" style={{ alignSelf: 'flex-start' }}>Recommended: it matches your root</span>}
+                {/* Recommended with the reason why (roadmap stage 55): which of your root's elements it draws on. */}
+                {compat.mult === best && compat.mult > 1 && (
+                  <span className="tag jade" style={{ alignSelf: 'flex-start' }}>
+                    Recommended: {m.elements?.length ? `you hold all ${m.elements.length} of its elements` : m.element ? `your root holds its ${ELEMENT_INFO[m.element].name}` : 'it suits your root'}
+                  </span>
+                )}
                 <div className="row">
                   <ElementTag element={m.element} />
                   <span className={`${compat.mult > 1 ? 'jade' : compat.mult < 1 ? 'danger-text' : 'muted'} text-xs`}>
@@ -431,6 +518,7 @@ function PathStep({ fate, manual, path, onChange }: { fate: Fate; manual: string
                 <span className="muted text-sm">{def.description}</span>
                 <ModifierList modifiers={def.perLevel} />
                 <span className="faint text-xs">Kills feed the {pathDaos(def.id).map((d) => DAOS[d].name).join(' and the ')}</span>
+                {path === id && <span className="muted text-xs">Yours for this whole life: only a new life chooses again.</span>}
               </button>
             );
           })}

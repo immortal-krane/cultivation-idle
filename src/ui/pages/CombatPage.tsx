@@ -1,3 +1,4 @@
+import { combatAllies } from '../../engine/systems/allies';
 import { BELOW_OPENS } from '../../data/worldBelow';
 import { WearForThis } from '../WearForThis';
 import { COMBAT_JOB_MAX } from '../../engine/systems/activityQueue';
@@ -491,7 +492,8 @@ function Floats({ blows: all, tight = false }: { blows: ShownBlow[]; tight?: boo
           return null;
         }
         // An art that lands has its name brushed across the fight (BattlePanel, .art-name); one that misses says it here.
-        const technique = b.kind === 'miss' ? b.technique : undefined;
+        // A companion's or a puppet's strike carries its name, as an art does (roadmap stage 56).
+        const technique = b.kind === 'miss' ? b.technique : b.kind === 'strike' && b.by === 'ally' ? b.who : undefined;
         return (
           <span key={b.id} className={`float ${cls}`} style={{ '--dx': `${dx}px`, '--dy': `${dy}px`, '--tint': tint } as CSSProperties}>
             {technique && <small>{technique}</small>}
@@ -567,6 +569,7 @@ function BattlePanel() {
             </div>
             <strong>{s.player.name}</strong>
             {wornTitle(s) && <span className="text-xs"><TitleTag state={s} /></span>}
+            <BesideYou attack={stats.attack} />
           </div>
           <Bar kind="hp" tall trail value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} />
           <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)}`} />
@@ -696,7 +699,7 @@ function taleLine(b: Blow, foe: string): string {
   switch (b.kind) {
     case 'strike': {
       const amount = blowAmount(b.amount);
-      if (b.by === 'ally') return `Your companion strikes ${them}: ${amount}.`;
+      if (b.by === 'ally') return b.who ? `${b.who.replace(/^\S+\s/, 'Your ')} strikes ${them}: ${amount}.` : `Your companion strikes ${them}: ${amount}.`;
       const telling = b.crit ? ', a telling blow' : '';
       return b.technique ? `You loose ${b.technique} on ${them}: ${amount}${telling}.` : `You strike ${them}: ${amount}${telling}.`;
     }
@@ -1439,6 +1442,18 @@ function Quiver() {
       {held === 0
         ? `No ${def.many} left: the path's arts wait. Make them at ${def.skillName}.`
         : `${fmtInt(held)} ${held === 1 ? def.one : def.many} · next ${next!.name}${bonus > 0 ? `, +${bonus}% to an art` : ''}`}
+    </span>
+  );
+}
+
+/** Who fights beside you, by name (roadmap stage 56): beasts, puppets and the rest, each striking as you watch. */
+function BesideYou({ attack }: { attack: number }) {
+  const s = useGame().state;
+  const allies = combatAllies(s, attack).filter((a) => a.name);
+  if (!allies.length) return null;
+  return (
+    <span className="text-xs muted beside-you">
+      Beside you: {allies.map((a) => `${a.icon} ${a.name}`).join(' · ')}
     </span>
   );
 }

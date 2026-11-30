@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { freeSwordKey, keyName, updateSettings, useSettings, type DeviceSettings } from '../platform/settings';
+import { offerUndo } from './undo';
 
 /**
  * The device presentation settings, as controls.
@@ -34,7 +35,15 @@ export function DeviceSettingsFields({ group = 'all' }: { group?: DeviceGroup })
         {label}
         <div className="faint text-xs">{hint}</div>
       </span>
-      <input type="checkbox" checked={settings[key as keyof DeviceSettings] as boolean} onChange={(e) => updateSettings({ [key]: e.target.checked })} />
+      <input type="checkbox" checked={settings[key as keyof DeviceSettings] as boolean} onChange={(e) => {
+          const was = settings[key as keyof DeviceSettings] as boolean;
+          updateSettings({ [key]: e.target.checked });
+          // The walking settings change what the world looks like, or whether it can be walked at all,
+          // and were found switched by accident (roadmap stage 55): said, with the way back.
+          if (key === 'walking' || key === 'lightWalk' || key === 'bareWalk') {
+            offerUndo(`${label} is ${e.target.checked ? 'on' : 'off'}.`, () => updateSettings({ [key]: was }));
+          }
+        }} />
     </label>
   );
 

@@ -142,6 +142,13 @@ export function lifespanNotice(g: GameContext): string | null {
   return null;
 }
 
+/**
+ * The Enter meditation button on the Cultivation page (`data-focus`, ui/focus.ts). A goal that means
+ * a button lights that button when pressed, rather than the page saying the goal again beside it
+ * (roadmap stage 55).
+ */
+export const MEDITATE_FOCUS = 'cult:meditate';
+
 export function nextGoal(g: GameContext): Goal {
   const s = g.state;
   const notice = lifespanNotice(g);
@@ -159,7 +166,8 @@ export function nextGoal(g: GameContext): Goal {
     const missing = breakthroughChance(g, []).requirements.find((r) => !r.met);
     return {
       ...base,
-      ...(missing?.go ? { go: missing.go, focus: missing.focus } : {}),
+      // Nothing missing: the press lights the breakthrough's own button on the Cultivation page (stage 55).
+      ...(missing?.go ? { go: missing.go, focus: missing.focus } : missing ? {} : { focus: 'breakthrough' }),
       kind: 'breakthrough',
       text: missing ? `To break through: ${missing.label}` : `Break through to ${realmTitle(s.player.realm + 1)}`,
       etaSec: null,
@@ -169,7 +177,7 @@ export function nextGoal(g: GameContext): Goal {
   const eta = secondsToNextStage(g);
   // Stability only comes from meditation laps: anything else and the bar never moves.
   if (!meditating && (c.phase === 'stabilize' || c.phase === 'settle')) {
-    return { ...base, kind: 'meditate', text: c.phase === 'settle' ? 'Meditate to settle your new realm' : 'Meditate to steady your base', etaSec: eta };
+    return { ...base, kind: 'meditate', focus: MEDITATE_FOCUS, text: c.phase === 'settle' ? 'Meditate to settle your new realm' : 'Meditate to steady your base', etaSec: eta };
   }
   if (c.phase === 'settle') return { ...base, kind: 'settle', text: `Settle into ${realmTitle(s.player.realm)}`, etaSec: eta };
   if (c.phase === 'stabilize') {
@@ -177,7 +185,7 @@ export function nextGoal(g: GameContext): Goal {
   }
   // Qi still trickles in doing anything else, but slowly: the goal says to meditate, and how long
   // that would take.
-  if (!meditating) return { ...base, kind: 'meditate', text: `Meditate to reach ${nextStageName(s)}`, etaSec: eta };
+  if (!meditating) return { ...base, kind: 'meditate', focus: MEDITATE_FOCUS, text: `Meditate to reach ${nextStageName(s)}`, etaSec: eta };
   const nextRealm = REALMS[s.player.realm + 1];
   return {
     ...base,

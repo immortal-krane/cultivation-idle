@@ -51,21 +51,6 @@
   font-style: italic;
   margin: 0 0 8px;
 }
-.root-grade {
-  font-family: var(--font-title);
-  font-size: 22px;
-  color: var(--jade);
-}
-.root-mult {
-  font-size: 26px;
-  font-weight: 600;
-}
-.physique {
-  border: 1px solid var(--gold);
-  border-radius: var(--radius);
-  padding: 10px 12px;
-  background: rgba(216, 180, 74, 0.06);
-}
 
 /* The four steps (roadmap stage 39): a numbered bar, the open one marked. */
 .creation-steps {
@@ -102,3 +87,16 @@
   .creation-review-row > :nth-child(2), .creation-review-row > :nth-child(3) { grid-column: 1 / -1; }
   .creation-review-row > button { grid-row: 1; grid-column: 2; }
 }
+
+/* Heaven's Gift, led by the three things and what they mean (roadmap stage 55). One frame: the
+   panel; the lead is a plain two-column list, not a box inside it. */
+.creation-wanderer { margin: 0; font-style: italic; color: var(--text-dim); }
+.fate-lead {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 14px;
+  align-items: baseline;
+}
+.fate-summary { margin: 0; font-weight: 600; color: var(--text); }
+.fate-test { gap: 10px; align-items: center; }
+.fate-kept .row { gap: 8px; align-items: center; }

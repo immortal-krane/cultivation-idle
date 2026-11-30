@@ -58,7 +58,8 @@ import { combatAllies } from './allies';
 import { onCompanionKill } from './beasts';
 import { onPartnerKill } from './companions';
 import { onDiscipleKill } from './lineage';
-import { COMPANION_STRIKE_SEC } from '../../data/beasts';
+import { BEAST_BY_ID, COMPANION_STRIKE_SEC } from '../../data/beasts';
+import { activeCompanions, beastName, companionPower, onCompanionLoss } from './beasts';
 import { amount, theName } from '../numText';
 import { anchorHolds, soulGuardHeld, soulSpoils } from './soul';
 import { markFightWon, markKill, markTalismanEscape } from './lifeMarks';
@@ -767,6 +768,9 @@ function techniqueReady(g: GameContext, t: TechniqueDef, stats: CombatStats): bo
   if (t.hpCostPct && s.player.hp <= stats.maxHp * (t.hpCostPct / 100 + 0.25)) return false;
   if (t.buff && !t.damageMult && s.buffs.some((b) => b.id === t.buff!.id)) return false;
   if (t.healPctMaxHp && !t.damageMult && s.player.hp > stats.maxHp * 0.6) return false;
+  // A whip's beast art waits for a beast at your side; the mending one for a wound worth it.
+  if (t.beastArt && activeCompanions(s).length === 0) return false;
+  if (t.beastArt === 'mend' && s.player.hp > stats.maxHp * 0.6) return false;
   if (t.detonatePerStack && c.effects.venom < DETONATE_MIN_STACKS) return false;
   if (t.chainDamagePerLink && c.chain < 2) return false;
   return ruleAllows(s, t, stats);
@@ -852,6 +856,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     s.buffs.push({ id: t.buff.id, name: t.buff.name, kind: 'technique', modifiers: masteredBuff(t.buff.modifiers, eff), remainingSec: t.buff.durationSec });
     g.invalidate();
   }
+  if (t.beastArt) beastArt(g, t, stats, m, eff);
 
   // Spellcraft: the generating chain.
   let chainMult = 1;
@@ -1377,6 +1382,7 @@ export function defeatReport(g: GameContext, m: MonsterDef): DefeatReport {
 function onDefeat(g: GameContext, m: MonsterDef): void {
   const s = g.state;
   failDaoTrial(g);
+  onCompanionLoss(g);
   if (s.combat) s.lastDefeat = defeatReport(g, m);
   if (s.action?.type === 'dungeon') {
     g.log(`${m.name} drives you out of the ${DUNGEON_BY_ID[s.action.dungeonId].name}. You flee into seclusion to recover.`, 'danger');
@@ -1422,8 +1428,34 @@ function tickAllies(g: GameContext, dt: number, stats: CombatStats, m: MonsterDe
       const dmg = stats.attack * ally.power * (1 - dr);
       dealDirect(g, dmg);
       addStat(g.state, 'allyDamage', dmg);
-      g.blow?.({ kind: 'strike', by: 'ally', amount: Math.round(dmg), crit: false, element: null });
+      g.blow?.({ kind: 'strike', by: 'ally', amount: Math.round(dmg), crit: false, element: null, who: ally.name ? `${ally.icon} ${ally.name}` : undefined });
     }
+  }
+}
+
+/** Beast arts on the whip (roadmap stage 56, data/combat.ts): the beasts at your side answer the lash. */
+export const SENT_STRIKES = 2;
+export const MEND_PCT_PER_BEAST = 6;
+export const TOGETHER_MULT = 3;
+
+function beastArt(g: GameContext, t: TechniqueDef, stats: CombatStats, m: MonsterDef, eff: number): void {
+  const s = g.state;
+  const c = s.combat!;
+  const beasts = activeCompanions(s);
+  if (!beasts.length) return;
+  if (t.beastArt === 'mend') {
+    s.player.hp = Math.min(stats.maxHp, s.player.hp + (stats.maxHp * MEND_PCT_PER_BEAST * beasts.length * eff) / 100);
+    for (const b of beasts) b.feeling = Math.min(100, (b.feeling ?? 50) + 0.5);
+    return;
+  }
+  const times = t.beastArt === 'send' ? SENT_STRIKES : TOGETHER_MULT;
+  const dr = turned(monsterCombatant(m, c.effects), 'physical');
+  for (const b of beasts) {
+    if (c.enemyHp <= 0) break;
+    const dmg = stats.attack * companionPower(s, b) * times * eff * (1 - dr);
+    dealDirect(g, dmg);
+    addStat(s, 'allyDamage', dmg);
+    g.blow?.({ kind: 'strike', by: 'ally', amount: Math.round(dmg), crit: false, element: null, who: `${BEAST_BY_ID[b.species].icon} ${beastName(b)}` });
   }
 }
 

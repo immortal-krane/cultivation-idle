@@ -55,6 +55,7 @@ import { queuePaused } from './engine/systems/activityQueue';
 import { NextGoal } from './ui/NextGoal';
 import { focusNext, useFocusTarget } from './ui/focus';
 import { MovedNotice } from './ui/MovedNotice';
+import { UndoLine } from './ui/UndoLine';
 import { RaidWarning } from './ui/RaidWarning';
 import { SaveWarning } from './ui/SaveWarning';
 import { ReturnBar } from './ui/ReturnBar';
@@ -284,6 +285,8 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         <Overlays setPage={setPage} />
         <GameFeedback />
         <FxLayer />
+        {/* What just changed by a press, with Put it back (roadmap stage 55). */}
+        <UndoLine />
       </div>
     </GoContext.Provider>
   );
@@ -808,7 +811,7 @@ function PageNotices({ page, setPage }: { page: Page; setPage: (p: Page) => void
       {/* Raiders on the road to your sect (Roadmap stage 3): go down to the gate and meet them. */}
       {!own && <RaidWarning onMeet={() => setPage({ id: 'ownSect', meet: true })} />}
       {/* One paragraph, the first time you stand here, saying what this page is for. */}
-      {!own && <PageIntro pageKey={pageKey(page)} />}
+      {!own && <PageIntro pageKey={pageKey(page)} onGuide={(key) => setPage({ id: 'guide', open: key, asked: Date.now() })} />}
     </>
   );
 }

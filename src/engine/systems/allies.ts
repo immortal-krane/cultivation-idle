@@ -1,6 +1,6 @@
 import { BEAST_BY_ID } from '../../data/beasts';
 import type { GameState } from '../state';
-import { activeCompanions, companionPower } from './beasts';
+import { activeCompanions, beastName, companionPower } from './beasts';
 import { partnerAllyPower, partnerDef } from './companions';
 import { discipleAllyPower, discipleAtSide } from './lineage';
 import { pastLifeEchoes } from './beyond';
@@ -20,7 +20,7 @@ export interface Ally {
 
 export function combatAllies(state: GameState, playerAttack: number): Ally[] {
   const allies: Ally[] = activeCompanions(state).map((b) => ({
-    name: BEAST_BY_ID[b.species].name,
+    name: beastName(b),
     icon: BEAST_BY_ID[b.species].icon,
     power: companionPower(state, b),
   }));

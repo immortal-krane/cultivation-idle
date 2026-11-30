@@ -11,7 +11,7 @@ import { createArt, nameOwnDao } from './systems/createdArts';
 import { faceAllChallenges, faceChallenge } from './systems/challenges';
 import { layDownBody, specialiseBody } from './systems/physique';
 import { awayQueue, queueBefore, type AwayQueue } from './systems/awayQueue';
-import { editJob, finishJob, jobName, type JobEdit, moveEarlier, moveJob, unqueueMany, setIdleActivity, startIdle, queueWaiting, queueCraft, queueFight, queueRunning, queueTimed, resumeAfterRoad, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
+import { editJob, finishJob, jobName, type JobEdit, moveEarlier, moveJob, unqueueMany, setIdleActivity, startIdle, queueWaiting, queueCraft, queueFight, queueRunning, queueTimed, requeue, resumeAfterRoad, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
 import { abilityValue, atUnity } from './systems/daoAbilities';
 import type { DaoAbilitySlot } from '../data/daoAbilities';
 import { abilitySlotCount, setAbilitySlot, setSideJob, stepAhead, tickDaoUtility } from './systems/daoAbilities';
@@ -120,7 +120,7 @@ import {
   tickCompanions,
 } from './systems/companions';
 import { relocate, upgradeRoom, tickAbode, expandGrounds, setAbodeGuard, defendAbode } from './systems/abode';
-import { bindBeast, companionSlotCount, feedBeast, findBeast, placeEgg, releaseBeast, removeEgg, setCompanion, tickBeasts } from './systems/beasts';
+import { bindBeast, companionSlotCount, evolveBeast, feedBeast, findBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setPair, tickBeasts } from './systems/beasts';
 import { attuneMansion, castReading, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
 import { answerMoment, emerge, enterSeclusion, faceWall, inSeclusion, setSeclusionRepeat, tickSeclusion, type EmergeReport } from './systems/seclusion';
@@ -1351,6 +1351,12 @@ export class Game implements GameContext {
   /** Take several jobs out of the queue at once. */
   unqueueMany(indices: number[]): void {
     if (unqueueMany(this.state, indices)) this.carryOnQueue();
+    this.commit();
+  }
+
+  /** Put jobs just taken out back where they stood (systems/activityQueue.ts, requeue). */
+  requeue(back: { index: number; job: QueueJob }[]): void {
+    if (requeue(this.state, back.map((b) => ({ index: b.index, job: structuredClone(b.job) })))) this.carryOnQueue();
     this.commit();
   }
 
@@ -3096,6 +3102,28 @@ export class Game implements GameContext {
     if (ok) this.save();
     this.commit();
     return ok;
+  }
+
+  /** Put two beasts of one kind in the pen to breed (roadmap stage 56). */
+  setPair(a: number, b: number): boolean {
+    const ok = setPair(this, a, b);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  /** The beast takes its evolved form, for good (roadmap stage 56). */
+  evolveBeast(uid: number): boolean {
+    const ok = evolveBeast(this, uid);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  partPair(): void {
+    partPair(this);
+    this.commit();
+    this.save();
   }
 
   // Puppetry

@@ -16,6 +16,7 @@ import { ConfirmButton, Modal, PageTabs } from '../components';
 import { usePageTab } from '../usePageTab';
 import { useSession } from '../auth/useSession';
 import { PageHeader } from '../components';
+import { offerUndo } from '../undo';
 import { InstallButton } from '../pwa/InstallButton';
 import { useGame } from '../useGame';
 import { clearUnreadable, unreadableExport, unreadableParts, unreadableStatus } from '../../engine/save';
@@ -398,7 +399,12 @@ function GuidanceSection() {
             type="button"
             className={`card detail-choice ${detail === o.level ? 'active' : ''}`}
             aria-pressed={detail === o.level}
-            onClick={() => updateSettings({ detail: o.level, detailChosen: true })}
+            onClick={() => {
+              const was = detail;
+              updateSettings({ detail: o.level, detailChosen: true });
+              // It changes every page at once, so it says so, with the way back (roadmap stage 55).
+              if (was !== o.level) offerUndo(`Every page now shows ${o.name} detail.`, () => updateSettings({ detail: was }));
+            }}
           >
             <strong>{o.name}</strong>
             <span className="muted text-sm">{o.blurb}</span>

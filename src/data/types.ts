@@ -218,7 +218,7 @@ export interface ItemDef {
   road?: 'map' | 'recipe' | 'key' | 'token' | 'echo' | 'glint';
 }
 
-export type ToolKind = 'furnace' | 'hammer' | 'flame' | 'brush' | 'compass' | 'wok' | 'knife' | 'axe' | 'pickaxe' | 'sickle';
+export type ToolKind = 'furnace' | 'hammer' | 'flame' | 'brush' | 'compass' | 'wok' | 'knife' | 'axe' | 'pickaxe' | 'sickle' | 'leash';
 
 export interface TalismanEffect {
   combat?:
@@ -455,6 +455,12 @@ export interface TechniqueDef {
   /** Array flags consumed from storage. */
   flagCost?: ItemQty;
   bossMult?: number;
+  /**
+   * A whip art worked with your beasts (roadmap stage 56): 'send' has each beast at your side strike
+   * at once, 'mend' heals you for each, 'together' adds each one's strike to the blow. Waits for a
+   * beast at your side.
+   */
+  beastArt?: 'send' | 'mend' | 'together';
   description: string;
 }
 

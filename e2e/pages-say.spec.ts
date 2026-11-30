@@ -153,7 +153,7 @@ test('character creation keeps every choice through a reload, and the last look 
   await page.getByRole('button', { name: /Fox/ }).click();
   const steps = page.getByRole('navigation', { name: 'Steps' });
   await steps.getByRole('button', { name: /Heaven/ }).click();
-  await expect(page.getByText(/replaces your root, your body and your fortune together/)).toBeVisible();
+  await expect(page.getByText(/replaces your root, body and fortune together/)).toBeVisible();
   await page.getByRole('button', { name: /^Next: Your path/ }).click();
   await page.getByText('Jian Cultivation').first().click();
   await page.locator('[data-tour="manual"] button.card').first().click();
