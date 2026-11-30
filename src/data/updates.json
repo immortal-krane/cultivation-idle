@@ -1,6 +1,49 @@
 [
   {
     "date": "2026-11-29",
+    "title": "Clearer choices and a kinder start",
+    "intro": "A round of fixes from an outside review of the game, a few places that now say what a thing does before you commit to it, and four balance changes for unlucky births, crowded roots, the Scripture Pavilion and your own sect.",
+    "sections": [
+      {
+        "heading": "Fixes",
+        "items": [
+          "A browser that will not draw 3D no longer stops the whole game. The walk and your abode say so, with what usually fixes it, and everything else plays on.",
+          "Every close button shows its cross. On some devices it was missing.",
+          "The realm line under your name in the top bar is no longer cut short on smaller laptop screens.",
+          "The Forceful button on the Cultivation page and the Codex search box fit their words.",
+          "On a laptop with a touch screen, the walking sticks appear the first time you touch the screen.",
+          "If one step of starting up fails, the game still opens instead of staying blank.",
+          "With the Unbroken Vessel, the Body page no longer warns of a Tempering Backlash you cannot get."
+        ]
+      },
+      {
+        "heading": "Clearer choices",
+        "items": [
+          "Pick a formation disc or a puppet for an empty slot and it shows what it does, and its upkeep, before you install it.",
+          "A puppet's item card lists what it does: how hard it strikes beside you, or how fast it works and at which skills.",
+          "The queue's Dao picker is grouped by kind, as the Dao page is.",
+          "The Character page says what each defence turns: physical, qi shield and soul, each up to three quarters of a blow."
+        ]
+      },
+      {
+        "heading": "Balance",
+        "items": [
+          "Hardened by misfortune: born with luck under 50, you cultivate 0.4% faster for every point short of it. It shows at birth and on the Character page.",
+          "Mixed and Pseudo Roots are a little less slow: four and five elements now take 2.1 and 2.3 times as long as one, down from 2.2 and 2.6.",
+          "The Scripture Pavilion's floors cost less. Each is 2.1 times the last, where it was 2.6, so the top floor is about 90,000 contribution, down from about 400,000. Floors you have opened stay open; nothing is paid back."
+        ]
+      },
+      {
+        "heading": "Your sect",
+        "items": [
+          "Tribute has a tick box, \"Send what the sect earns straight to my ring\". It is off until you tick it."
+        ]
+      }
+    ],
+    "next": "the first ten minutes, with the wanderer, Heaven's Gift and a favourite fate."
+  },
+  {
+    "date": "2026-11-29",
     "title": "Towns in one style",
     "intro": "The 3D walk has its biggest change yet: new buildings in every settlement, things standing in the streets and courtyards, and every older building rebuilt to match. Four fixes from a page-by-page check came with it.",
     "sections": [
@@ -1029,60 +1072,5 @@
       }
     ],
     "next": "the rest of fairer balance."
-  },
-  {
-    "date": "2026-11-17",
-    "title": "A life worth remembering",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "A record of each life",
-        "items": [
-          "The Legacy page shows what this life will be remembered by: your first master, the strongest foe you brought down, the rival you crossed most, your narrowest escape and the weapon you carried furthest.",
-          "When a life ends, its record is kept with it under Past Lives, and the end-of-life screen reads it out."
-        ]
-      },
-      {
-        "heading": "Weapons that earn a name",
-        "items": [
-          "The weapon in your hand counts its kills, bosses and tribulations. Enough of them and it earns a name, like Kingsbane or Stormborn, and the name grows four more times.",
-          "A named weapon gives a little more of its own stats. Rename it from its slot in the Storage Ring."
-        ]
-      },
-      {
-        "heading": "What past lives leave behind",
-        "items": [
-          "In a later life you may find a named weapon from an earlier one lying in a tomb, made over for your realm, its name and deeds kept.",
-          "The family of a disciple you were close to may send a descendant to your door to be taught.",
-          "The art you knew best may still be taught in a sect courtyard, and your hands remember part of it.",
-          "The Legacy page lists what is still waiting to be found."
-        ]
-      },
-      {
-        "heading": "The world knows who you are",
-        "items": [
-          "The Character page says what the world calls you, from young friend to ancestor.",
-          "In lands far below your realm the guards bow, nothing on the roads dares an ambush, and the market keeps a courtesy price on its goods."
-        ]
-      },
-      {
-        "heading": "Many ways past a lord",
-        "items": [
-          "An immortal breakthrough's lord can now be won over without a fight: offer a gift of your finest crafted work, or have your Dao companion, a close disciple or your sect vouch for you. Fighting is still the quickest."
-        ]
-      },
-      {
-        "heading": "Rare finds in the walk",
-        "items": [
-          "Now and then something glints in a land's wilds, to be picked up by hand. Bosses sometimes leave one too.",
-          "An old map fragment marks a hidden place in one of sixteen lands, found by walking to it.",
-          "A torn recipe page teaches a lost recipe no master sells.",
-          "A sealed key opens a sealed vault with a guardian of its own.",
-          "A hermit's token brings a wandering master who teaches an art early or gives a Dao lesson.",
-          "Some days a traveller waits in the wilds: a tea seller, a lost child, a swordsman who asks for three exchanges."
-        ]
-      }
-    ],
-    "next": "fairer balance."
   }
 ]
