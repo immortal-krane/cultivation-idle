@@ -114,6 +114,23 @@ still go through `/ship-game`, which keeps its own checks.
 Plain words, short answers. Explain what changed for the player, not the code. Draft replies to
 players in a friendly, direct voice.
 
+## The notes vault
+
+This folder is also an Obsidian vault. Its notes carry the project's state between sessions, so a
+new session does not rebuild it by reading files.
+
+- Start of a session: read `Home.md` (status, what is not committed, open threads). Open another
+  note or document only when the task needs it.
+- Finding a plan, report or past decision: `obsidian search query="<words>" limit=5` (add
+  `path=docs` to stay in one folder), then read only the file it names. If Obsidian is closed, grep
+  `docs/` instead. Game code still goes through graphify.
+- End of a task: update `Home.md`, add to `Sessions/<date>.md`, and put each decision in
+  `Decisions.md` as one line. Keep `Home.md` under about 40 lines.
+- Memory (`MEMORY.md`) holds only standing rules and open items. When an item ships or is answered,
+  move its line to `Reference/Memory archive.md`.
+- Never stage or commit the notes (`Home.md`, `Decisions.md`, `Projects/`, `Sessions/`,
+  `Reference/`, `Templates/`).
+
 ## graphify
 
 This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
