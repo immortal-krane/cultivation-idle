@@ -38,6 +38,7 @@ import type { BonusLayer, Modifier } from '../../data/types';
 import { awakenDaos, rememberLife } from './memory';
 import { lifeRecord } from './lifeMarks';
 import { echoesOfLife, keepEchoes } from './lifeEchoes';
+import { handDown } from './finds';
 import { addStat, createInitialState, type GameContext, type GameState, type LifeStory, type LifetimeRecord, type ModifierTotals, type PastLife } from '../state';
 import { amount } from '../numText';
 
@@ -382,8 +383,12 @@ export function rebirthState(old: GameState): GameState | null {
       clanLine: old.clan.founded && old.clan.seat ? { name: old.clan.name, seat: old.clan.seat, tier: clanTierIndex(old) } : (old.legacy.clanLine ?? null),
       // The Body Road starts again with the body; the highest realm, and the materials won, are kept.
       bodyRoad: roadLegacy(old),
+      // A grave where this life ended, the lost recipes found, and a sect that remembers (roadmap stage 57).
+      inheritance: handDown(old, ending.life, ending.name, ending.realm),
     },
   };
+  // The lost recipes of every earlier life are known again from birth.
+  next.roads = { ...next.roads, recipes: [...next.legacy.inheritance.recipes] };
   // Born into the clan: its name and seat stand, founded already. The children, towns and caravans
   // were the last life's, and stay with it.
   if (next.legacy.clanLine) {

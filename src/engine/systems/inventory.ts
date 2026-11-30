@@ -1,4 +1,5 @@
 import { earnStones } from '../state';
+import { seasonToxicityMult } from './weather';
 import { abilityValue, atUnity } from './daoAbilities';
 import { TECHNIQUES } from '../../data/combat';
 import { gradedItemId, gradesOf, isGraded, ITEMS } from '../../data/items';
@@ -224,7 +225,7 @@ export function pillPreview(g: GameContext, itemId: string): PillPreview | null 
   const resistance = pill.book ? 0 : (s.resistance.byPill[itemId] ?? 0);
   const mods = g.mods();
   const efficacy = pill.book ? 1 : pillEfficacy(s.player.toxicity, mods) * potency(resistance);
-  const toxicityTo = s.player.toxicity + pill.toxicity * (1 - abilityValue(s, 'medicine') / 100);
+  const toxicityTo = s.player.toxicity + pill.toxicity * (1 - abilityValue(s, 'medicine') / 100) * seasonToxicityMult(s);
   const nextResistance = pill.book ? 0 : Math.min(RESISTANCE_CAP, resistance + RESISTANCE_PER_DOSE * (atUnity(s, 'medicine') ? 0.5 : 1));
   const nextEfficacy = pill.book ? 1 : pillEfficacy(toxicityTo, mods) * potency(nextResistance);
   const gives: string[] = [];
@@ -260,7 +261,7 @@ export function consumePill(g: GameContext, itemId: string, silent = false): boo
   const resistance = pill.book ? 0 : (s.resistance.byPill[itemId] ?? 0);
   const efficacy = pill.book ? 1 : pillEfficacy(s.player.toxicity, g.mods()) * potency(resistance);
   removeItem(s, itemId, 1);
-  s.player.toxicity += pill.toxicity * (1 - abilityValue(s, 'medicine') / 100);
+  s.player.toxicity += pill.toxicity * (1 - abilityValue(s, 'medicine') / 100) * seasonToxicityMult(s);
   if (!pill.book) s.resistance.byPill[itemId] = Math.min(RESISTANCE_CAP, resistance + RESISTANCE_PER_DOSE * (atUnity(s, 'medicine') ? 0.5 : 1));
   if (resistance < RESISTANCE_CAP && s.resistance.byPill[itemId] >= RESISTANCE_CAP && !silent) {
     g.log(`Your body has stopped answering ${def.name}. Leave it alone a while, or purge.`, 'warning');

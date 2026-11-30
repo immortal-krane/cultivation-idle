@@ -1,4 +1,5 @@
 import { buildCreatedArt, CREATED_ART_REALM } from './createdArts';
+import { terrorMonsters } from './terrors';
 import { DAOS } from './daos';
 import { REALMS } from './realms';
 import { BEAST_SPECIES } from './beasts';
@@ -1080,6 +1081,9 @@ const LAND_KIN: Kin[] = [
     description: 'Boss. The hunters’ outpost was built to hunt it. Six generations on, the outpost is still there, and so is it.' },
 ];
 for (const k of LAND_KIN) MONSTERS[k.id] = kinOf(k);
+// The lands' named terrors (roadmap stage 57, data/terrors.ts), grown from their lords as the vaults'
+// guardians are, once every land's lord is here and before the bites are set against their realms.
+for (const t of terrorMonsters(MONSTERS)) MONSTERS[t.id] = t;
 
 /** Your armour is weighed against this many times your realm's own defence (systems/combat.ts, damageReduction). */
 export const PLAYER_ARMOUR_SCALE = 4;

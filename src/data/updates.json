@@ -1,6 +1,48 @@
 [
   {
     "date": "2026-11-30",
+    "title": "A world that changes",
+    "intro": "The world has moods, dangers and long years of its own now: weather and seasons that count, terrors to hunt, rumours and requests in every town, things to find, and ages, kingdoms and a world inside you.",
+    "sections": [
+      {
+        "heading": "Weather and seasons",
+        "items": [
+          "The weather where you stand counts: rain grows fields a quarter faster, storms help lightning manuals and tribulations, mist halves ambushes, snow and ash help ice, water and fire manuals, and motes of qi add Dao insight. Its icon is beside the time.",
+          "Each season has a cost, said the day before it comes: spring floods slow four river and marsh roads by a day, summer heat makes pills a fifth more toxic, autumn storms bring more ambushes, and winter stops fields without a Herb Garden."
+        ]
+      },
+      {
+        "heading": "A world that moves",
+        "items": [
+          "Invasions are seen gathering two hours before they strike, and the Almanac's On the roads says what is heading your way.",
+          "Every mortal land has a named terror. Your kills there track it to its lair, teach you its habit and then its weakness. It is fought once a life, pays a bounty, and quiets the land's roads.",
+          "Listen in a teahouse once a day for a rumour. Some are true: go there to find out.",
+          "Every town has a request board: a delivery, a cull and a grudge each week."
+        ]
+      },
+      {
+        "heading": "Things to find",
+        "items": [
+          "Rough stones on every market's table, cut on the spot. A keen spiritual sense sees inside them first.",
+          "Six hidden masters in the deep wilds teach the art your path keeps for later. Wait on one for a year in their land, or challenge them, with your odds shown.",
+          "Each life now leaves a grave where it ended, and a clan can seal stones for the next of its blood.",
+          "The World Below has the Ghost Market, with one contested lot a day, and the weekly Arena of the Drowned.",
+          "Lost recipes are known again in your next life, and a sect you rose in remembers you."
+        ]
+      },
+      {
+        "heading": "The long arcs",
+        "items": [
+          "Golden ages and ages of decline turn over the eras, changing cultivation, invasions, demons and taxes.",
+          "Four mortal kingdoms each have a throne to take in their capital, and hold against pretenders.",
+          "Found a town below your Cave Abode and grow it. It pays taxes every day.",
+          "From True Immortal, a world opens inside you: five lands, one for each phase, each feeding the next."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-30",
     "title": "A kinder start, and beasts that breed and evolve",
     "intro": "The first ten minutes say more in words and less in numbers, and spirit beasts get a whole stage of their own: blood, breeding, evolution, how a beast feels about you, and a place in your fights.",
     "sections": [

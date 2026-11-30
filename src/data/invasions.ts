@@ -14,6 +14,8 @@ import { MONSTERS, REGIONS } from './combat';
 /** The first comes an hour or three after it can, then one every eight to fourteen hours. */
 export const INVASION_FIRST_H: [number, number] = [1, 3];
 export const INVASION_EVERY_H: [number, number] = [8, 14];
+/** Seen gathering in a land a road away this long before it reaches the gates (roadmap stage 57). */
+export const INVASION_GATHERS_H = 2;
 /** How long the invaders stay at the gates before the town falls. */
 export const INVASION_LASTS_H = 3;
 /** How long a fallen town stays shut before it is retaken. */

@@ -2,6 +2,7 @@ import {
   FALLEN_H,
   INVASION_EVERY_H,
   INVASION_FIRST_H,
+  INVASION_GATHERS_H,
   INVASION_KINDS,
   INVASION_LASTS_H,
   INVASION_MIN_HP,
@@ -10,7 +11,7 @@ import {
   type InvasionKind,
 } from '../../data/invasions';
 import { realmFightBlocker } from './secretRealm';
-import { REGION_MAP_BY_ID } from '../../data/map';
+import { neighboursOf, REGION_MAP_BY_ID } from '../../data/map';
 import { MONSTERS } from '../../data/combat';
 import { SETTLEMENT_BY_ID, SETTLEMENTS } from '../../data/settlements';
 import { nextFloat, randInt } from '../rng';
@@ -18,6 +19,7 @@ import { addStat, type GameContext, type GameState, earnStones } from '../state'
 import { playerStats } from '../stats';
 import { newCombatState, rollLoot } from './combat';
 import { regionName } from './place';
+import { currentAge } from './arcs';
 import { amount } from '../numText';
 
 // Invasions (data/invasions.ts): a town besieged now and then, held by fighting its line of
@@ -26,7 +28,8 @@ import { amount } from '../numText';
 const H = 3_600_000;
 
 function hoursFrom(state: GameState, [lo, hi]: [number, number]): number {
-  return (lo + nextFloat(state.rng) * (hi - lo)) * H;
+  // A golden age spaces them out, an age of decline brings them sooner (roadmap stage 57, systems/arcs.ts).
+  return (lo + nextFloat(state.rng) * (hi - lo)) * H * currentAge(state).invasionGap;
 }
 
 /**
@@ -99,11 +102,27 @@ export function tickInvasion(g: GameContext, now = Date.now()): void {
     return;
   }
 
-  if (!a && now >= inv.nextAt) {
+  // Seen gathering a road away before it marches (roadmap stage 57): which town, and from where.
+  if (!a && !inv.coming && now < inv.nextAt && inv.nextAt - now <= INVASION_GATHERS_H * H) {
     const townId = pickTown(s, now);
+    if (townId) {
+      const kind: InvasionKind = nextFloat(s.rng) < currentAge(s).demonShare ? 'demons' : 'beasts';
+      const near = neighboursOf(SETTLEMENT_BY_ID[townId].regionId);
+      const from = near.length ? near[randInt(s.rng, 0, near.length - 1)] : SETTLEMENT_BY_ID[townId].regionId;
+      inv.coming = { kind, townId, from };
+      g.log(`${INVASION_KINDS[kind].icon} ${INVASION_KINDS[kind].name} gathers in ${regionName(from)}, marching on ${SETTLEMENT_BY_ID[townId].name}. It reaches the gates in about ${INVASION_GATHERS_H} hours.`, 'warning');
+      g.invalidate();
+    }
+    return;
+  }
+
+  if (!a && now >= inv.nextAt) {
+    const seen = inv.coming && !townFallen(s, inv.coming.townId, now) ? inv.coming : null;
+    inv.coming = null;
+    const townId = seen?.townId ?? pickTown(s, now);
     inv.nextAt = now + hoursFrom(s, INVASION_EVERY_H);
     if (!townId) return;
-    const kind: InvasionKind = nextFloat(s.rng) < 0.5 ? 'beasts' : 'demons';
+    const kind: InvasionKind = seen?.kind ?? (nextFloat(s.rng) < currentAge(s).demonShare ? 'demons' : 'beasts');
     const regionId = SETTLEMENT_BY_ID[townId].regionId;
     inv.active = { kind, townId, regionId, force: invasionForce(regionId), startedAt: now, endsAt: now + INVASION_LASTS_H * H };
     g.log(`${INVASION_KINDS[kind].icon} ${fill(INVASION_KINDS[kind].arrive, townId)} Meet them from the Combat page within ${INVASION_LASTS_H} hours, or the town falls.`, 'warning');

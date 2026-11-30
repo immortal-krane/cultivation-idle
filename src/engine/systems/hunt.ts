@@ -10,6 +10,7 @@ import type { MonsterDef, TechniqueDef } from '../../data/types';
 import { itemCount, payCost } from './inventory';
 import { currentRegionId, huntableHere, isTravelling, regionName } from './map';
 import { amount } from '../numText';
+import { wildsKill } from './wilds';
 import { ammoHeld, spendAmmo } from './ammo';
 import { skinSoftens } from './bodyRoad';
 import { AMMO } from '../../data/ammo';
@@ -148,6 +149,8 @@ export function kill(g: GameContext, monsterId: string): { stones: number; items
   killSpoils(g, m);
   addStat(s, 'huntKills');
   addStat(s, `hunted_${monsterId}`);
+  // A track toward the land's terror (systems/wilds.ts), as an idle kill there is.
+  wildsKill(g, currentRegionId(s), monsterId);
   const items = Object.keys(s.bank)
     .map((itemId) => ({ itemId, qty: (s.bank[itemId] ?? 0) - (before[itemId] ?? 0) }))
     .filter((x) => x.qty > 0);

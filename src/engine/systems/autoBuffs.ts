@@ -1,4 +1,5 @@
 import { ITEMS } from '../../data/items';
+import { seasonToxicityMult } from './weather';
 import { potency, RESISTANCE_CAP, RESISTANCE_DECAY_PER_DAY } from '../../data/resistance';
 import { toxicityThreshold } from '../stats';
 import type { GameContext, GameState } from '../state';
@@ -149,7 +150,7 @@ export function autoBuffStatus(ctx: GameContext, itemId: string): AutoBuffStatus
     if ((s.resistance.byPill[itemId] ?? 0) >= RESISTANCE_CAP) {
       return { kind: 'resisted', label: 'Resistance at its limit', detail: 'Your body has stopped answering it for now.' };
     }
-    const toxicity = s.player.toxicity + pill.toxicity * (1 - abilityValue(s, 'medicine') / 100);
+    const toxicity = s.player.toxicity + pill.toxicity * (1 - abilityValue(s, 'medicine') / 100) * seasonToxicityMult(s);
     if (toxicity > toxicityThreshold(ctx.mods())) {
       return { kind: 'toxicity', label: 'Toxicity too high', detail: 'Waiting for your toxicity to fall: another now would weaken every pill.' };
     }

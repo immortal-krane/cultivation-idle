@@ -1,4 +1,5 @@
 import { bornGenius } from './ascent';
+import { seasonToxicityMult } from './weather';
 import {
   ACUPOINTS,
   BREACH_FAIL_PRESSURE_KEPT,
@@ -152,7 +153,7 @@ export function attemptBreach(g: GameContext, pillIds: string[]): { success: boo
   const used = usefulBreachPills(g, def, pillIds);
   const { chance } = breachChance(g, def, used);
   for (const id of used) {
-    if (removeItem(s, id, 1)) s.player.toxicity += ITEMS[id].pill?.toxicity ?? 0;
+    if (removeItem(s, id, 1)) s.player.toxicity += (ITEMS[id].pill?.toxicity ?? 0) * seasonToxicityMult(s);
   }
   const kept = [...new Set(pillIds)].filter((id) => !used.includes(id) && breachPills(s).includes(id));
   if (kept.length) g.log(`Your odds were already as high as a gate allows, so you keep the ${kept.map((id) => ITEMS[id].name).join(' and ')}.`, 'info');

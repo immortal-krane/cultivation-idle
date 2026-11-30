@@ -1,4 +1,5 @@
 import type { RiddleState } from './systems/daoRiddle';
+import type { RequestKind, RumourKind } from '../data/wilds';
 import type { CurseId } from '../data/curses';
 import type { FestivalId } from '../data/festivals';
 import type { Tide } from '../data/heavensWill';
@@ -26,7 +27,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 144;
+export const SAVE_VERSION = 147;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash';
 
@@ -234,6 +235,8 @@ export interface LegacyState {
   daoTrials: string[];
   /** Secret bodies earned by their deeds (data/secretBodies.ts, roadmap stage 54), chosen at any birth after. */
   secretBodies: string[];
+  /** What earlier lives left for later ones (roadmap stage 57, Release 3, systems/finds.ts). */
+  inheritance: Inheritance;
   /**
    * The ideas understood in each Dao (data/daoIdeas.ts, roadmap stage 54), by index, in the order
    * understood. Kept in every life; each life counts as many as its Dao levels and realm allow.
@@ -908,6 +911,91 @@ export type ActionState =
       keepHeal?: number;
     }
   | { type: 'invasion'; index: number };
+
+/** A rumour heard in a teahouse (data/wilds.ts): true or not is settled when it is told, and found out by going there. */
+export interface Rumour {
+  id: number;
+  kind: RumourKind;
+  regionId: string;
+  truth: boolean;
+  /** The game day it was heard. */
+  day: number;
+}
+
+/** A request taken from a town's board (data/wilds.ts). */
+export interface HeldRequest {
+  id: string;
+  kind: RequestKind;
+  townId: string;
+  regionId: string;
+  /** An item to bring (deliver) or a monster to put down (cull, grudge). */
+  target: string;
+  qty: number;
+  /** Kills of the target when it was taken (cull, grudge). */
+  since: number;
+  pay: number;
+  text: string;
+}
+
+/** A life's grave (data/finds.ts): where it ended and what it kept, opened by a later life of its realm. */
+export interface Grave {
+  life: number;
+  name: string;
+  regionId: string;
+  realm: number;
+  stones: number;
+  items: { itemId: string; qty: number }[];
+}
+
+export interface Inheritance {
+  graves: Grave[];
+  /** Sealed by a clan for the next life of its blood, opened at the realm it was sealed in. */
+  sealed: { stones: number; realm: number; life: number } | null;
+  /** The lost recipes found in earlier lives (systems/roads.ts), known again from birth. */
+  recipes: string[];
+  /** The sect an earlier life rose in, which remembers you; `claimedLife` once it has. */
+  sectLine: { id: string; rank: number; total: number; claimedLife?: number } | null;
+}
+
+export interface ArcsState {
+  /** The town below your Cave Abode: its level, and the game day its taxes were last gathered. */
+  town: { level: number; taxDay: number } | null;
+  /** The mortal throne you hold, and the game day its taxes were last gathered. */
+  throne: { kingdomId: string; sinceDay: number; taxDay: number } | null;
+  /** A pretender to it, to be answered by this game day or the throne is theirs. */
+  pretender: { untilDay: number } | null;
+  /** The game day the next pretender rises (-1 until a throne is held). */
+  nextPretenderDay: number;
+  /** The five lands of the inner world, by phase, level 0 to 10. */
+  inner: Record<'wood' | 'fire' | 'earth' | 'metal' | 'water', number>;
+}
+
+export interface FindsState {
+  /** Rough stones cut, by id (town:day:index). */
+  cut: string[];
+  /** Waiting on a hidden master: where, and since what game day. */
+  waiting: { regionId: string; sinceDay: number } | null;
+  /** Masters who have taught you this life. */
+  masters: string[];
+  /** A master who beat you will not see you again until this game day. */
+  refused: Record<string, number>;
+  /** Ghost Market lots bought, by id (day:index). */
+  ghostBought: string[];
+  /** The board week the arena was last fought. */
+  arenaWeek: number;
+}
+
+export interface WildsState {
+  /** Each land's terror: tracks toward it, and whether it is dead this life. */
+  terrors: Record<string, { tracks: number; slain?: boolean }>;
+  rumours: Rumour[];
+  nextRumour: number;
+  /** The game day you last listened in each town's teahouse. */
+  heard: Record<string, number>;
+  requests: HeldRequest[];
+  /** Board requests taken or finished, so they leave the board (ids name their week). */
+  boardDone: string[];
+}
 
 /** What a fight against one foe has been like so far, for the report if it is lost (systems/combat.ts). */
 export interface FightTally {
@@ -2273,11 +2361,19 @@ export interface GameState {
   /** Invasions (data/invasions.ts): the town besieged now, the ones fallen, and when the next comes (real ms). */
   invasion: {
     active: { kind: 'beasts' | 'demons'; townId: string; regionId: string; force: string[]; startedAt: number; endsAt: number } | null;
+    /** The next one, seen gathering in a land a road away before it marches (roadmap stage 57). */
+    coming?: { kind: 'beasts' | 'demons'; townId: string; from: string } | null;
     nextAt: number;
     fallen: Record<string, number>;
     repelled: number;
     lost: number;
   };
+  /** Terrors, teahouse rumours and the request board (roadmap stage 57, systems/wilds.ts). This life's. */
+  wilds: WildsState;
+  /** Rough stones bought, masters waited on, the Ghost Market and the arena (roadmap stage 57, Release 3). This life's. */
+  finds: FindsState;
+  /** A throne, a town of your own and an inner world (roadmap stage 57, Release 4, systems/arcs.ts). This life's. */
+  arcs: ArcsState;
   /** Refining a Foundation or Golden Core a grade higher (systems/dantianRefining.ts). */
   dantianWork: { target: 'foundation' | 'core' | null; progress: number; retryAt: number };
   /** The story (data/story.ts, systems/story.ts): this life's origin, what has been told, and the choices made. */
@@ -2347,6 +2443,22 @@ export interface GameContext {
 }
 
 const newDao = (): DaoProgress => ({ level: 0, percent: 0, epiphany: false, confusionSec: 0, banked: 0 });
+
+export function freshArcs(): ArcsState {
+  return { town: null, throne: null, pretender: null, nextPretenderDay: -1, inner: { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 } };
+}
+
+export function freshFinds(): FindsState {
+  return { cut: [], waiting: null, masters: [], refused: {}, ghostBought: [], arenaWeek: -1 };
+}
+
+export function freshInheritance(): Inheritance {
+  return { graves: [], sealed: null, recipes: [], sectLine: null };
+}
+
+export function freshWilds(): WildsState {
+  return { terrors: {}, rumours: [], nextRumour: 1, heard: {}, requests: [], boardDone: [] };
+}
 
 export function createInitialState(seed: number, now: number): GameState {
   return {
@@ -2583,7 +2695,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], secretBodies: [], daoIdeas: {}, worlds: {}, sanctuaries: [], pinnedWorlds: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null, purity: {}, founded: null } },
+    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], secretBodies: [], inheritance: freshInheritance(), daoIdeas: {}, worlds: {}, sanctuaries: [], pinnedWorlds: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null, purity: {}, founded: null } },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1, lift: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },
@@ -2597,7 +2709,10 @@ export function createInitialState(seed: number, now: number): GameState {
     bodyMethod: null,
     bodyRoad: newBodyRoad(),
     dantianWork: { target: null, progress: 0, retryAt: 0 },
-    invasion: { active: null, nextAt: 0, fallen: {}, repelled: 0, lost: 0 },
+    invasion: { active: null, coming: null, nextAt: 0, fallen: {}, repelled: 0, lost: 0 },
+    wilds: freshWilds(),
+    finds: freshFinds(),
+    arcs: freshArcs(),
     story: { origin: null, seen: [], queue: [], choices: {}, world: null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {} },
     equipment: { weapon: null, robe: null, treasure: null },
     skills: {

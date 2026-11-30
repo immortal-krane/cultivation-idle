@@ -47,6 +47,7 @@ import { ELDER_BY_ID, eldersOf, type ElderDef } from '../../data/sectElders';
 import { weekIndex } from '../../data/sectWar';
 import { canPerform, skillLevel } from './skills';
 import { localDateKey } from './time';
+import { sectRemembers } from './finds';
 import { amount } from '../numText';
 
 // Sects. See docs/SPEC.md (M4) §2.
@@ -81,6 +82,8 @@ export function joinSect(g: GameContext, sectId: string): boolean {
   s.sect = { ...s.sect, id: sectId, rank, contribution: 0, totalContribution: 0, missions: [], stipendMonth: monthIndex(s) };
   fillMissions(g);
   g.log(`You pass the entrance exam of the ${sect.name} and are accepted as ${article(SECT_RANKS[rank].name)} ${SECT_RANKS[rank].name}.`, 'realm');
+  // A sect an earlier life rose in remembers you (roadmap stage 57, systems/finds.ts).
+  sectRemembers(g, sectId);
   g.invalidate();
   return true;
 }

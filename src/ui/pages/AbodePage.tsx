@@ -1,4 +1,5 @@
 import { chancePct } from '../oddsText';
+import { InnerWorldPanel, OwnTownPanel } from '../Arcs';
 import { lazy, useState } from 'react';
 import { nextRoomUpgrade } from '../../engine/systems/abode';
 import { haveForCost } from '../../engine/systems/inventory';
@@ -99,6 +100,10 @@ export function AbodePage() {
       </section>
 
       <RaidPanel />
+
+      {/* A town of your own, and the world inside you (roadmap stage 57, Release 4). */}
+      <OwnTownPanel />
+      <InnerWorldPanel />
 
       <div className="section-title">Rooms</div>
       <NextRoom />

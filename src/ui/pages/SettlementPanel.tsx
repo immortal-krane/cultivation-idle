@@ -20,6 +20,8 @@ import { Num } from '../Num';
 import { useRecordSpend } from '../purseTally';
 import { ITEM_GROUPS, itemGroup } from '../itemGroups';
 import { MerchantStalls } from '../Merchants';
+import { TeahouseTalk } from '../Wilds';
+import { RoughStoneTable } from '../Finds';
 import './world.css';
 import { FavStar } from '../FavStar';
 import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
@@ -49,6 +51,8 @@ export function MarketVenue({ town }: { town: SettlementDef }) {
       <PurseBar>
       {/* A travelling merchant in town lays out their goods beside the stalls (data/merchants.ts). */}
       <MerchantStalls />
+      {/* Stone gambling (roadmap stage 57, Release 3). */}
+      <RoughStoneTable />
       <span className="faint text-xs">
         {stock.length} on the shelves · pays {Math.round(100 / rule.markup)}% of what it charges
         {courtesyHere(s) > 0 && <span className="jade"> · a courtesy price for you: {Math.round(courtesyHere(s) * 100)}% off its goods</span>}
@@ -478,6 +482,8 @@ export function TeahouseVenue() {
         decision about what the next hour is for.
       </div>
       <CurrentMeal />
+      {/* Rumours over the cups (roadmap stage 57, systems/wilds.ts). */}
+      <TeahouseTalk />
       <div className="col stack-1">
         {teas.map((t) => (
           <Tea key={t.id} tea={t} />

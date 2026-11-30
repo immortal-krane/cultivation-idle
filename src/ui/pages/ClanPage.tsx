@@ -46,6 +46,7 @@ import { Bar, ModifierList, PageHeader } from '../components';
 import { duration, pct, fmt, fmtInt } from '../format';
 import { DuelMatchup } from '../Power';
 import { useGame } from '../useGame';
+import { BloodlineSeal } from '../Finds';
 
 /**
  * Your family and clan (systems/clan.ts): the children you raise with your Dao companion, the clan
@@ -67,6 +68,8 @@ export function ClanPage() {
         <>
           <TradingHouse />
           <Towns />
+          {/* An inheritance sealed for the next of your blood (roadmap stage 57, Release 3). */}
+          <BloodlineSeal />
         </>
       )}
     </div>

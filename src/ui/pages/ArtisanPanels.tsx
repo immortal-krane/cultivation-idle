@@ -1,3 +1,4 @@
+import { fieldsHalted, weatherFarmingMult, weatherNow } from '../../engine/systems/weather';
 import { isGatherTool, toolBonusWords } from '../../data/gatheringTools';
 import { roomFor } from '../../engine/supporter';
 import { compareItems, itemName } from '../../data/itemNames';
@@ -399,6 +400,14 @@ export function FarmPanel() {
             Auto-harvest & replant (uses seeds and Pill Dregs from storage)
           </label>
         </div>
+        {/* Winter stops a field with nothing to shelter it; rain quickens it (roadmap stage 57). */}
+        {fieldsHalted(s) ? (
+          <div role="status" className="warning-text text-sm">
+            ❄️ Winter: the fields stand still until spring. A Herb Garden in your Cave Abode would shelter them.
+          </div>
+        ) : (
+          weatherFarmingMult(s) > 1 && <div className="jade text-sm">{weatherNow(s).effect.icon} {weatherNow(s).effect.words}</div>
+        )}
         <PlantEmpty />
         <div className="grid">
           {s.farming.plots.map((_, i) => (

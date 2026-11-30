@@ -32,6 +32,7 @@ import { enchantmentSources } from './systems/enchanting';
 import { curseSources } from './systems/curse';
 import { clanSources } from './systems/clan';
 import { universeSources } from './systems/universe';
+import { arcSources } from './systems/arcs';
 import { sanctuarySources } from './systems/sanctuaries';
 import { raceOf } from '../data/races';
 import { sectModifierSource } from './systems/sect';
@@ -157,6 +158,8 @@ export function collectSources(state: GameState): ModifierSource[] {
   // Whoever from the story travels with you (roadmap stage 45).
   sources.push(...travellerSources(state));
   sources.push(...universeSources(state));
+  // The inner world (roadmap stage 57, Release 4).
+  sources.push(...arcSources(state));
   sources.push(...sanctuarySources(state));
   sources.push(...beyondSources(state));
   sources.push(...beyondPathSources(state));

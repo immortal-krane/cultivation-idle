@@ -1,4 +1,5 @@
 import { awakenInnate, currentRank } from './ascent';
+import { seasonToxicityMult } from './weather';
 import { abilityValue, atUnity } from './daoAbilities';
 import { HEAVEN_RANK } from '../../data/physiqueRanks';
 import { feedDaos } from './dao';
@@ -509,7 +510,7 @@ function useSupplies(g: GameContext, run: SecretRealmRun): void {
     const pill = ITEMS[id].pill;
     removeItem(s, id, 1);
     run.hp = Math.min(max, run.hp + healAmount(id) * (pill ? pillEfficacy(s.player.toxicity, g.mods()) : 1));
-    if (pill) s.player.toxicity += pill.toxicity;
+    if (pill) s.player.toxicity += pill.toxicity * seasonToxicityMult(s);
     run.supplies--;
   }
 }

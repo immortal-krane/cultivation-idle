@@ -5,6 +5,7 @@ import { LANDMARKS, SECRETS } from '../../data/explore';
 import { MONSTERS } from '../../data/combat';
 import { HUNTING_GROUNDS } from '../../data/hunt';
 import { ITEMS } from '../../data/items';
+import { floodDays } from '../../engine/systems/weather';
 import { daysText, mapLayerOf, neighboursOf, REGION_MAP_BY_ID, regionDanger, roadSupplies } from '../../data/map';
 import { realmTitle } from '../../data/realms';
 import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
@@ -24,6 +25,9 @@ import { peekFocus } from '../focus';
 import { AuctionHall } from './AuctionPage';
 import { MarketVenue, RestaurantVenue, TeahouseVenue } from './SettlementPanel';
 import { fmtInt } from '../format';
+import { RequestBoard, TerrorPanel } from '../Wilds';
+import { BelowPanel, GravesPanel, MasterPanel } from '../Finds';
+import { KingdomPanel } from '../Arcs';
 
 /**
  * A place on the world map, opened in front of it.
@@ -198,7 +202,8 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
             <strong>The road there</strong>
             <span className="muted text-sm">
               {daysText(roadDaysTo(s, regionId))}
-              {roadDaysTo(s, regionId) < r.travelDays ? `, quicker at your realm (${r.travelDays} at the start)` : ''} · 💠 {roadSupplies(roadDaysTo(s, regionId)).toLocaleString()} in supplies · needs {realmTitle(r.realmReq)}
+              {roadDaysTo(s, regionId) - floodDays(s, currentRegionId(s), regionId) < r.travelDays ? `, quicker at your realm (${r.travelDays} at the start)` : ''}
+              {floodDays(s, currentRegionId(s), regionId) ? ', a day longer in the spring floods' : ''} · 💠 {roadSupplies(roadDaysTo(s, regionId)).toLocaleString()} in supplies · needs {realmTitle(r.realmReq)}
             </span>
           </div>
           {blocker ? (
@@ -289,6 +294,17 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
           </span>
         </section>
       )}
+
+      {/* The town's board, for somebody standing in it (roadmap stage 57). */}
+      {town && isHere && <RequestBoard townId={town.id} />}
+      {/* The land's named terror, once you have stood in it (roadmap stage 57). */}
+      {known && <TerrorPanel regionId={regionId} onFight={() => onGo('combat', regionId)} />}
+      {/* Things to find (roadmap stage 57, Release 3): the World Below's market and arena, a hidden master, graves. */}
+      {isHere && <BelowPanel />}
+      {known && <MasterPanel regionId={regionId} />}
+      {/* Its kingdom and throne (roadmap stage 57, Release 4). */}
+      {known && <KingdomPanel regionId={regionId} />}
+      <GravesPanel regionId={regionId} />
 
       {/* What the land gives, which is the reason to walk here at all. */}
       <section className="panel col stack-2">

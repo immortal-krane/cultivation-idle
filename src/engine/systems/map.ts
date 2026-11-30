@@ -1,3 +1,6 @@
+import { seasonAmbushMult, weatherAmbushMult, floodDays } from './weather';
+import { checkRumours, terrorSlain } from './wilds';
+import { TERROR_SLAIN_AMBUSH_MULT } from '../../data/terrors';
 import { spendStones } from '../state';
 import { abilityValue, atUnity } from './daoAbilities';
 import { MONSTERS, REGIONS } from '../../data/combat';
@@ -44,12 +47,14 @@ export function journeyDays(state: GameState): number {
 }
 
 /** How long the road to a region takes you, at your realm (data/map.ts, roadDays). */
-export function roadDaysTo(state: GameState, toId: string): number {
+export function roadDaysTo(state: GameState, toId: string, fromId = currentRegionId(state)): number {
   const to = REGION_MAP_BY_ID[toId];
   if (!to) return 0;
   const days = roadDays(to.travelDays, state.player.realm) * (1 - abilityValue(state, 'wind') / 100);
-  // Walking on Wind.
-  return days <= 1 && atUnity(state, 'wind') ? 0 : days;
+  // Walking on Wind, over flood water too.
+  if (days <= 1 && atUnity(state, 'wind')) return 0;
+  // Spring floods on the river and marsh roads (roadmap stage 57).
+  return days + floodDays(state, fromId, toId);
 }
 
 /** Where you can go from here in one leg. */
@@ -140,7 +145,7 @@ export function planRoute(state: GameState, toId: string, fromId = currentRegion
       if (!def) continue;
       // Only the destination may want more than your realm: a road through it would kill you.
       if (nb !== toId && state.player.realm < def.realmReq) continue;
-      const d = best.get(here)! + roadDaysTo(state, nb);
+      const d = best.get(here)! + roadDaysTo(state, nb, here);
       if (d < (best.get(nb) ?? Infinity)) {
         best.set(nb, d);
         came.set(nb, here);
@@ -151,7 +156,7 @@ export function planRoute(state: GameState, toId: string, fromId = currentRegion
   if (!came.has(toId)) return null;
   const stops: string[] = [];
   for (let at = toId; at !== fromId; at = came.get(at)!) stops.unshift(at);
-  return { stops, days: best.get(toId)!, supplies: stops.reduce((n, id) => n + roadSupplies(roadDaysTo(state, id)), 0) };
+  return { stops, days: best.get(toId)!, supplies: stops.reduce((n, id, i) => n + roadSupplies(roadDaysTo(state, id, i ? stops[i - 1] : fromId)), 0) };
 }
 
 // ── Teleportation arrays ─────────────────────────────────────────────
@@ -250,6 +255,9 @@ export function tickTravel(ctx: GameContext): void {
 
   const toId = s.map.travellingTo!;
   const to = REGION_MAP_BY_ID[toId];
+  // Mist over the land you set out from hides you on the road; autumn storms stir more (roadmap stage 57).
+  // A land whose terror is dead is quieter for the rest of the life (systems/wilds.ts).
+  const fog = weatherAmbushMult(s) * seasonAmbushMult(s) * (terrorSlain(s, toId) ? TERROR_SLAIN_AMBUSH_MULT : 1);
   s.map.travellingTo = null;
   s.map.regionId = toId;
   const first = !s.map.visited.includes(toId);
@@ -258,7 +266,7 @@ export function tickTravel(ctx: GameContext): void {
 
   // Nothing on the roads of a land well below you dares it (systems/recognition.ts). The roll is
   // still made, so the dice fall the same either way.
-  const struck = chance(s.rng, ambushChance(to.danger) * (1 - abilityValue(s, 'snow') / 100));
+  const struck = chance(s.rng, ambushChance(to.danger) * (1 - abilityValue(s, 'snow') / 100) * fog);
   if (struck && !nothingDares(s, toId)) {
     if (atUnity(s, 'snow') || chance(s.rng, awareness(s))) {
       s.map.ambushesAvoided++;
@@ -275,6 +283,8 @@ export function tickTravel(ctx: GameContext): void {
   ctx.log(`🗺️ You arrive at ${regionName(toId)}. ${to.atmosphere}`, 'realm');
   greetArrival(ctx, toId);
   meetPastLife(ctx, toId, first);
+  // Teahouse talk about this land is found true or not (systems/wilds.ts).
+  checkRumours(ctx, toId);
   feedDaos(ctx, ['space', 'freedom'], 30 * (1 + s.player.realm));
   ctx.invalidate();
 }

@@ -1,3 +1,5 @@
+import { seasonToxicityMult, weatherCultivation } from './weather';
+import { ageCultivation } from './arcs';
 import { REGIONS } from '../../data/combat';
 import { layersOf } from '../modifiers';
 import { abilityValue, atUnity } from './daoAbilities';
@@ -148,8 +150,11 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   const hour = dayNightCultivation(state);
   const season = seasonCultivation(state);
   const era = eraCultivation(state);
+  // The age over the eras (roadmap stage 57, systems/arcs.ts).
+  const age = ageCultivation(state);
   const tide = tideCultivation(state);
-  const pct = Math.max(-90, mods.cultivationPct + hour.pct + season.pct + era.pct + tide.pct);
+  const weather = weatherCultivation(state);
+  const pct = Math.max(-90, mods.cultivationPct + hour.pct + season.pct + era.pct + age.pct + tide.pct + weather.pct);
   const withering = p.ageYears > effectiveLifespan(state, mods) ? 0.5 : 1;
   const density = qiDensity(state);
   // A sealed door is worth more than any bonus in the game, and costs you everything outside it.
@@ -173,6 +178,7 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   ];
   // The era (data/eras.ts), in with the bonuses: said on its own so a change of era is seen.
   if (era.pct) parts.push({ label: era.label, value: `${era.pct > 0 ? '+' : ''}${era.pct}%` });
+  if (age.pct) parts.push({ label: age.label, value: `${age.pct > 0 ? '+' : ''}${age.pct}%` });
   // Heaven's Will (systems/heavensWill.ts), said on its own for the same reason.
   if (tide.pct) parts.push({ label: tide.label, value: `${tide.pct > 0 ? '+' : ''}${tide.pct}%` });
   // The pile of bonuses, then each layer that multiplies it (modifiers.ts, LAYERED).
@@ -181,12 +187,13 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   for (const l of layers) parts.push({ label: l.name, value: `×${(1 + l.pct / 100).toFixed(2)}` });
   if (hour.pct) parts.push({ label: hour.label, value: `${hour.pct > 0 ? '+' : ''}${hour.pct}%` });
   if (season.pct) parts.push({ label: season.label, value: `+${season.pct}%` });
+  if (weather.pct) parts.push({ label: weather.label, value: `+${weather.pct}%` });
   if (withering < 1) parts.push({ label: 'Lifespan exhausted', value: '×0.5' });
   if (seclusion > 1) parts.push({ label: 'Closed-door seclusion', value: `×${seclusion}` });
   if (more > 1) parts.push({ label: 'Life Fire', value: `×${Math.round(more * 100) / 100}` });
 
   // The same numbers, in the order they are used.
-  const raw = mods.cultivationPct + hour.pct + season.pct + era.pct + tide.pct;
+  const raw = mods.cultivationPct + hour.pct + season.pct + era.pct + age.pct + tide.pct + weather.pct;
   const floored = raw < -90;
   const sub: { label: string; text: string }[] = [
     { label: 'Bonuses & effects', text: signedPct(pile) },
@@ -195,7 +202,9 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   ];
   if (hour.pct) sub.push({ label: hour.label, text: signedPct(hour.pct) });
   if (season.pct) sub.push({ label: season.label, text: signedPct(season.pct) });
+  if (weather.pct) sub.push({ label: weather.label, text: signedPct(weather.pct) });
   if (era.pct) sub.push({ label: era.label, text: signedPct(era.pct) });
+  if (age.pct) sub.push({ label: age.label, text: signedPct(age.pct) });
   if (tide.pct) sub.push({ label: tide.label, text: signedPct(tide.pct) });
   if (floored) sub.push({ label: 'Lowest it can fall to (the floor)', text: '-90%' });
   const pace = rootPace(rootCount(p.root));
@@ -650,7 +659,7 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson:
   if (preview.requirements.some((r) => !r.met)) return null;
 
   for (const id of pillsTaken(s, pillIds)) {
-    if (removeItem(s, id, 1)) s.player.toxicity += (ITEMS[id].pill?.toxicity ?? 0) * (1 - abilityValue(s, 'medicine') / 100);
+    if (removeItem(s, id, 1)) s.player.toxicity += (ITEMS[id].pill?.toxicity ?? 0) * (1 - abilityValue(s, 'medicine') / 100) * seasonToxicityMult(s);
   }
   addStat(s, 'breakthroughAttempts');
 

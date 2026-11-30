@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FLOOD_LANDS } from '../data/weather';
 import { GU_BY_ID, GU_LIST, STARVE_DAYS, STARVING_POTENCY } from '../data/gu';
 import { HOME_REGION, REGION_MAP, REGION_MAP_BY_ID, roadDays, roadSupplies, TRAVEL_FASTER_MAX } from '../data/map';
 import { DAY_REAL_SEC } from '../data/time';
@@ -112,8 +113,9 @@ describe('the region map', () => {
     expect(roadDays(5, 0)).toBe(5);
     expect(roadDays(5, 4)).toBe(4);
     expect(roadDays(5, 99)).toBe(5 * (1 - TRAVEL_FASTER_MAX));
-    // At Nascent Soul (this test's realm), the roads are shorter than they were at the start.
-    const to = REGION_MAP_BY_ID[HOME_REGION].neighbours[0];
+    // At Nascent Soul (this test's realm), the roads are shorter than they were at the start (on a
+    // road that never floods: the spring floods add a whole day, roadmap stage 57).
+    const to = REGION_MAP_BY_ID[HOME_REGION].neighbours.find((id) => !FLOOD_LANDS.includes(id))!;
     const game = newGame();
     expect(roadDaysTo(game.state, to)).toBeLessThan(REGION_MAP_BY_ID[to].travelDays);
   });

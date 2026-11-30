@@ -130,7 +130,7 @@ describe('a save from before', () => {
     delete raw.auction.townId;
     const up = upgradeRaw(raw);
     expect(up.version).toBe(SAVE_VERSION);
-    expect(up.invasion).toEqual({ active: null, nextAt: 0, fallen: {}, repelled: 0, lost: 0 });
+    expect(up.invasion).toEqual({ active: null, coming: null, nextAt: 0, fallen: {}, repelled: 0, lost: 0 });
     expect(up.auction.townId).toBeNull();
   });
 });

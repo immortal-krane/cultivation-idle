@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { FLOOD_LANDS } from '../data/weather';
 import { BEAST_SPECIES, beastXpForLevel, FEED_XP, SPECIES_BY_EGG } from '../data/beasts';
 import { xpForLevel } from './xp';
 import { beastLevel, beastLevelCap, feedBeast } from './systems/beasts';
@@ -218,7 +219,8 @@ describe('the utility abilities', () => {
 
   it('Tailwind shortens roads, and Distance Is a Habit cheapens the array', () => {
     const plain = game();
-    const to = reachable(plain.state)[0].id;
+    // A road that never floods: the spring floods add a whole day (roadmap stage 57).
+    const to = reachable(plain.state).find((r) => !FLOOD_LANDS.includes(r.id))!.id;
     expect(roadDaysTo(at('wind').state, to)).toBeCloseTo(roadDaysTo(plain.state, to) * 0.8);
     expect(teleportCost(at('space').state, to)).toBeLessThanOrEqual(teleportCost(plain.state, to));
   });

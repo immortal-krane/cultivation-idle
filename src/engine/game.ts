@@ -1,3 +1,4 @@
+import { seasonToxicityMult, tickSeasonWarning } from './systems/weather';
 import { faceHunters, tickJealousy } from './systems/jealousy';
 import { applyStanding, setStanding } from './systems/standing';
 import { toggleRemindMe } from './systems/reminders';
@@ -77,6 +78,10 @@ import type { GearSet, GuardQuality, QueueJob, RoutineJob } from './state';
 import { buyTreasureLead, dropTreasureLead, setWanted } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion } from './systems/invasion';
+import { abdicate, answerPretender, claimThrone, growTown, raiseInnerLand, tickArcs } from './systems/arcs';
+import type { PhaseId } from '../data/arcs';
+import { buyAndCut, buyGhostLot, challengeMaster, fightArena, openGrave, openSeal, sealInheritance, tickFinds, waitOnMaster } from './systems/finds';
+import { deliverRequest, dropRequest, dropRumour, fightTerror, listenInTeahouse, takeRequest, tickWilds } from './systems/wilds';
 import { markTidesSeen, tickHeaven } from './systems/heavensWill';
 import { buyFromOwnShelf, disbandSect, expandSectGrounds, giveToDisciple, holdBanquet, setGateRoot, setSectGate, takeElite, takeTerms, type PeaceTerm } from './systems/ownSect';
 import { holdSectTournament, type SectTournamentReport } from './systems/sectTournament';
@@ -497,7 +502,10 @@ export class Game implements GameContext {
       }
     });
 
+    const beforeSec = this.state.time.worldSec;
     this.guard('tickTime', () => tickTime(this, dt, offline));
+    // The day before a season turns, a word on what it brings (roadmap stage 57).
+    this.guard('seasonWarning', () => tickSeasonWarning(this, beforeSec));
     this.guard('layOutStalls', () => layOutStalls(s));
     this.guard('tickDaoUtility', () => tickDaoUtility(this, dt, offline));
     this.guard('checkLifespan', () => checkLifespan(this));
@@ -523,6 +531,9 @@ export class Game implements GameContext {
     this.guard('tickOwnSect', () => tickOwnSect(this, s.lastUpdate));
     this.guard('tickAuction', () => tickAuction(this));
     this.guard('tickInvasion', () => tickInvasion(this, this.replayClock ?? Date.now()));
+    this.guard('tickWilds', () => tickWilds(this));
+    this.guard('tickFinds', () => tickFinds(this));
+    this.guard('tickArcs', () => tickArcs(this));
     this.guard('tickHeaven', () => tickHeaven(this, this.replayClock ?? Date.now()));
     this.guard('tickJealousy', () => tickJealousy(this, dt));
     this.guard('tickSeclusion', () => tickSeclusion(this));
@@ -934,6 +945,128 @@ export class Game implements GameContext {
   defendTown(): boolean {
     if (this.sealedIn()) return false;
     const ok = defendTown(this);
+    this.commit();
+    return ok;
+  }
+
+  // ── A world that moves (roadmap stage 57, systems/wilds.ts) ──
+
+  fightTerror(regionId: string): boolean {
+    if (this.sealedIn()) return false;
+    const ok = fightTerror(this, regionId);
+    this.commit();
+    return ok;
+  }
+
+  listenInTeahouse(): boolean {
+    const ok = !!listenInTeahouse(this);
+    this.commit();
+    return ok;
+  }
+
+  dropRumour(id: number): void {
+    dropRumour(this, id);
+    this.commit();
+  }
+
+  takeRequest(townId: string, id: string): boolean {
+    const ok = takeRequest(this, townId, id);
+    this.commit();
+    return ok;
+  }
+
+  dropRequest(id: string): void {
+    dropRequest(this, id);
+    this.commit();
+  }
+
+  deliverRequest(id: string): boolean {
+    const ok = deliverRequest(this, id);
+    this.commit();
+    return ok;
+  }
+
+  // ── Things to find (roadmap stage 57, Release 3, systems/finds.ts) ──
+
+  buyAndCut(stoneId: string): boolean {
+    const ok = !!buyAndCut(this, stoneId);
+    this.commit();
+    return ok;
+  }
+
+  waitOnMaster(regionId: string): boolean {
+    const ok = waitOnMaster(this, regionId);
+    this.commit();
+    return ok;
+  }
+
+  challengeMaster(regionId: string): boolean {
+    if (this.sealedIn()) return false;
+    const ok = !!challengeMaster(this, regionId);
+    this.commit();
+    return ok;
+  }
+
+  openGrave(life: number): boolean {
+    const ok = openGrave(this, life);
+    this.commit();
+    return ok;
+  }
+
+  sealInheritance(stones: number): boolean {
+    const ok = sealInheritance(this, stones);
+    this.commit();
+    return ok;
+  }
+
+  openSeal(): boolean {
+    const ok = openSeal(this);
+    this.commit();
+    return ok;
+  }
+
+  buyGhostLot(lotId: string): boolean {
+    const ok = buyGhostLot(this, lotId);
+    this.commit();
+    return ok;
+  }
+
+  fightArena(): boolean {
+    if (this.sealedIn()) return false;
+    const ok = !!fightArena(this);
+    this.commit();
+    return ok;
+  }
+
+  // ── The long arcs (roadmap stage 57, Release 4, systems/arcs.ts) ──
+
+  growTown(): boolean {
+    const ok = growTown(this);
+    this.commit();
+    return ok;
+  }
+
+  claimThrone(kingdomId: string): boolean {
+    if (this.sealedIn()) return false;
+    const ok = claimThrone(this, kingdomId);
+    this.commit();
+    return ok;
+  }
+
+  answerPretender(): boolean {
+    if (this.sealedIn()) return false;
+    const ok = answerPretender(this);
+    this.commit();
+    return ok;
+  }
+
+  abdicate(): void {
+    abdicate(this);
+    this.commit();
+  }
+
+  raiseInnerLand(phase: PhaseId): boolean {
+    const ok = raiseInnerLand(this, phase);
     this.commit();
     return ok;
   }
@@ -2098,13 +2231,13 @@ export class Game implements GameContext {
     if (!pill) return 0;
     let used = 0;
     while (used < n) {
-      if (this.state.player.toxicity + pill.toxicity > toxicityThreshold(this.mods())) break;
+      if (this.state.player.toxicity + pill.toxicity * seasonToxicityMult(this.state) > toxicityThreshold(this.mods())) break;
       if ((this.state.resistance.byPill[itemId] ?? 0) >= RESISTANCE_CAP) break;
       if (!useItem(this, itemId, used > 0)) break;
       used++;
     }
     if (used > 1) this.log(`You take ${used} ${ITEMS[itemId].name}${used < n ? ', and stop there: another would do more harm than good' : ''}.`, 'info');
-    else if (used === 0 && this.state.player.toxicity + pill.toxicity > toxicityThreshold(this.mods())) this.log(`Another ${ITEMS[itemId].name} would carry your toxicity over its limit.`, 'warning');
+    else if (used === 0 && this.state.player.toxicity + pill.toxicity * seasonToxicityMult(this.state) > toxicityThreshold(this.mods())) this.log(`Another ${ITEMS[itemId].name} would carry your toxicity over its limit.`, 'warning');
     this.commit();
     return used;
   }

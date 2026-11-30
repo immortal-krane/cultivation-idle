@@ -1,3 +1,4 @@
+import { weatherInsightPct } from './weather';
 import { tideInsightMult } from './heavensWill';
 import { IMPRINT_INSIGHT_MULT, IMPRINT_RANK } from '../../data/soul';
 import {
@@ -199,7 +200,7 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
     gainInsightSpilling(g, null, amount);
     return;
   }
-  const gained = amount * (1 + g.mods().insightPct / 100);
+  const gained = amount * (1 + (g.mods().insightPct + weatherInsightPct(s)) / 100);
   if (d.percent >= DAO_PERCENT_MAX) {
     bankInsight(s, id, gained);
     return;

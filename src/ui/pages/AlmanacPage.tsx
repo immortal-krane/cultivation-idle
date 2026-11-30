@@ -1,8 +1,12 @@
+import { seasonDaysLeft, weatherNow } from '../../engine/systems/weather';
 import { HeavenLine } from '../HeavensWill';
+import { OnTheRoads } from '../Wilds';
+import { AgeLine } from '../Arcs';
 import { ClaimAllDaily } from '../ClaimAllDaily';
 import { DAILY_TASKS, dailyReward } from '../../data/daily';
 import { ITEMS } from '../../data/items';
 import { almanacFor, SEASONS } from '../../data/time';
+import { SEASON_COST_WORDS } from '../../data/weather';
 import { effectiveLuck, luckLabel } from '../../engine/systems/luck';
 import { calendar, dailyTaskProgress, dayNightCultivation, seasonCultivation } from '../../engine/systems/time';
 import { Bar, RealClock } from '../components';
@@ -59,12 +63,23 @@ export function AlmanacPanel() {
               </span>
               <span>Your manual & the season</span>
               <span className={season.pct > 0 ? 'jade' : ''}>{season.pct ? `+${season.pct}%` : '·'}</span>
+              <span>Season left</span>
+              <span>{seasonDaysLeft(s.time.worldSec) === 1 ? 'Its last day' : `${seasonDaysLeft(s.time.worldSec)} days`}</span>
             </div>
+            {/* The weather where you stand, and what it does (roadmap stage 57). */}
+            <div className="text-sm">
+              {weatherNow(s).effect.icon} <strong>{weatherNow(s).label}</strong>. {weatherNow(s).effect.words}
+            </div>
+            {/* What this season costs while it lasts (roadmap stage 57). */}
+            <div className="text-sm">{SEASON_COST_WORDS[cal.season]}</div>
             <div className="faint text-sm">{SEASONS[cal.season].description}</div>
             <EraLine />
+            <AgeLine />
             <HeavenLine />
             <div className="faint text-xs">One day passes every 4 minutes; a year every 24 hours. Time flows while you are away.</div>
           </section>
+          {/* What is heading your way, and the rumours and requests you carry (roadmap stage 57). */}
+          <OnTheRoads />
 
           <section className="panel col">
             <div className="spread">

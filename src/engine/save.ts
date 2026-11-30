@@ -210,6 +210,25 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  146: (raw) => {
+    // The long arcs (roadmap stage 57, Release 4): no town of your own, no throne and an inner world not yet raised.
+    raw.arcs ??= { town: null, throne: null, pretender: null, nextPretenderDay: -1, inner: { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 } };
+    return raw;
+  },
+  145: (raw) => {
+    // Things to find (roadmap stage 57, Release 3): nothing cut, waited on or bought yet, no grave and
+    // nothing sealed, and no sect that remembers you, since no life ended under this rule.
+    raw.finds ??= { cut: [], waiting: null, masters: [], refused: {}, ghostBought: [], arenaWeek: -1 };
+    if (raw.legacy) raw.legacy.inheritance ??= { graves: [], sealed: null, recipes: [], sectLine: null };
+    return raw;
+  },
+  144: (raw) => {
+    // A world that moves (roadmap stage 57, Release 2): no terror tracked, no rumour heard, no request
+    // taken, and the next invasion not yet seen gathering.
+    raw.wilds ??= { terrors: {}, rumours: [], nextRumour: 1, heard: {}, requests: [], boardDone: [] };
+    if (raw.invasion) raw.invasion.coming ??= null;
+    return raw;
+  },
   143: (raw) => {
     // The leash (roadmap stage 56, Release 3): nobody holds one yet, and its glyph sockets are empty.
     if (raw.crafting) raw.crafting.leash ??= null;

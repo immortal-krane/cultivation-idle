@@ -1,3 +1,4 @@
+import { seasonToxicityMult, weatherTribulationPct } from './weather';
 import { defiantBreakthrough } from './jealousy';
 import { ILLUSION_RESOLVE_PER_ANSWER } from '../../data/soul';
 import { focusHeld } from './soul';
@@ -167,7 +168,7 @@ function setup(g: GameContext, targetRealm: number): Setup {
   return {
     maxHp: stats.maxHp,
     hp: Math.max(1, s.player.hp),
-    resist: Math.min(MAX_RESIST, mods.tribulationResistPct / 100),
+    resist: Math.min(MAX_RESIST, (mods.tribulationResistPct + weatherTribulationPct(s)) / 100),
     mitigation: 0.5 * ((drPhys + drQi) / 2),
     rootMult: ROOT_GRADES[s.player.root.grade].tribulationMult,
     bodyAbsorb: s.player.activePath === 'quan' ? BODY_PATH_ABSORB : 0,
@@ -360,7 +361,7 @@ export function runTribulation(g: GameContext, targetRealm: number): Tribulation
   removeItem(s, TALISMAN_ID, sim.talismansUsed);
   if (st.healId && sim.healsUsed > 0) {
     removeItem(s, st.healId, sim.healsUsed);
-    p.toxicity += (ITEMS[st.healId].pill?.toxicity ?? 0) * sim.healsUsed;
+    p.toxicity += (ITEMS[st.healId].pill?.toxicity ?? 0) * sim.healsUsed * seasonToxicityMult(s);
   }
   if (sim.monkUsed) spendFavour(g, 'skySealingMonk', 'he stood in the bolt that would have broken you, and took it.');
   return conclude(g, targetRealm, st, sim.bolts, sim.survived);
@@ -546,7 +547,7 @@ export function strikeStorm(g: GameContext, graze: boolean, at: { x: number; z: 
     if (st.healId && storm.healsUsed < TRIBULATION_MAX_HEALS && hp + healed < (st.maxHp * st.healThresholdPct) / 100 && removeItem(s, st.healId, 1)) {
       healed += st.healAmount;
       storm.healsUsed++;
-      p.toxicity += ITEMS[st.healId].pill?.toxicity ?? 0;
+      p.toxicity += (ITEMS[st.healId].pill?.toxicity ?? 0) * seasonToxicityMult(s);
     }
     healed = Math.min(healed, st.maxHp - hp);
     hp += healed;

@@ -51,6 +51,8 @@ import { readWords, tickWords, WORD_BLUNT, WORD_GUARD, wordsOn, writeWord } from
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillLevel } from './skills';
 import { progressLeads } from './treasureLeads';
+import { onTerrorSlain, wildsKill } from './wilds';
+import { isTerror } from '../../data/terrors';
 import { maybeUnfoldDomain } from './domain';
 import { LORE_TIERS, type LoreTier } from '../../data/beastLore';
 import { armsChance, dharmaForm, gainSupremeMastery, incarnationEcho, supremeRebirth, supremeSeal } from './supreme';
@@ -1326,8 +1328,16 @@ function onKill(g: GameContext, m: MonsterDef): void {
   }
 
   killSpoils(g, m);
-  // A treasure lead in this region comes a kill closer (systems/treasureLeads.ts).
-  if (action?.type === 'combat') progressLeads(g, action.regionId);
+  // A land's named terror is fought once (systems/wilds.ts): no next one, and the land is quieter.
+  if (isTerror(m.id)) {
+    onTerrorSlain(g, m.id);
+    return;
+  }
+  // A treasure lead in this region comes a kill closer (systems/treasureLeads.ts), and its terror a track.
+  if (action?.type === 'combat') {
+    progressLeads(g, action.regionId);
+    wildsKill(g, action.regionId, m.id);
+  }
   c.respawnSec = RESPAWN_SEC;
   // The activity queue: this job's count reached, on to the next, or home when there are none.
   queueKill(g);

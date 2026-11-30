@@ -1,3 +1,4 @@
+import { fieldsHalted, weatherFarmingMult } from './weather';
 import { CROP_BY_ID, FERTILIZER, FERTILIZER_YIELD_BONUS, PLOT_LEVELS, type CropDef } from '../../data/farming';
 import { abilityValue, atUnity, fusedIs, waitSpeed } from './daoAbilities';
 import { ITEMS } from '../../data/items';
@@ -29,7 +30,9 @@ export function growthTarget(crop: CropDef): number {
 }
 
 export function growthRate(g: GameContext): number {
-  return (1 + g.mods().farmingSpeedPct / 100) * waitSpeed(g.state);
+  // Winter stops fields with no Herb Garden to shelter them, and rain quickens them (roadmap stage 57).
+  if (fieldsHalted(g.state)) return 0;
+  return (1 + g.mods().farmingSpeedPct / 100) * waitSpeed(g.state) * weatherFarmingMult(g.state);
 }
 
 export function isPlotReady(state: GameState, index: number): boolean {
