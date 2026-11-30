@@ -163,6 +163,24 @@ export function roadOut(land: LandProfile & Shaped, from: number, bearing: numbe
   return out;
 }
 
+/**
+ * A road through the points given, where a region's map draws one (site.ts): graded to the land
+ * under it as a road out is, each length no steeper than a road may be.
+ */
+export function roadAlong(land: LandProfile & Shaped, through: { x: number; z: number }[], width = ROAD_WIDTH): Road[] {
+  const pts = through.map((p) => ({ ...p, h: Math.max(heightAt(land, p.x, p.z), land.waterLevel + 0.35) }));
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 1; i < pts.length - 1; i++) pts[i].h = (pts[i - 1].h + 2 * pts[i].h + pts[i + 1].h) / 4;
+  }
+  for (let i = 1; i < pts.length; i++) {
+    const run = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z);
+    pts[i].h = Math.min(pts[i - 1].h + run * MAX_GRADE, Math.max(pts[i - 1].h - run * MAX_GRADE, pts[i].h));
+  }
+  const out: Road[] = [];
+  for (let i = 0; i < pts.length - 1; i++) out.push({ a: pts[i], b: pts[i + 1], width });
+  return out;
+}
+
 /** Something already standing that a new thing keeps clear of: `r` is how far. */
 export interface Keep {
   x: number;
@@ -239,7 +257,7 @@ const SKILL_KIND = { herbGathering: 'herb', mining: 'ore', woodcutting: 'tree' }
  * Gathering spots, spread evenly over the wilds: each new one as far as possible from those
  * already placed, so no direction is empty and none are bunched.
  */
-export function placeSpots(regionId: string, land: LandProfile & Shaped, solids: Solid[], keep: Keep[]): GatherSpot[] {
+export function placeSpots(regionId: string, land: LandProfile & Shaped, solids: Solid[], keep: Keep[], pinned?: [number, number][]): GatherSpot[] {
   const seed = seedOf(regionId) ^ 0x51;
   const pool: { x: number; z: number }[] = [];
   for (let i = 0; pool.length < 500 && i < 6000; i++) {
@@ -251,8 +269,22 @@ export function placeSpots(regionId: string, land: LandProfile & Shaped, solids:
     if (!standable(land, solids, x, z)) continue;
     pool.push({ x, z });
   }
-  const chosen: { x: number; z: number }[] = [];
-  if (pool.length) chosen.push(pool[0]);
+  let chosen: { x: number; z: number }[] = [];
+  if (pinned) {
+    // Where the land has been rebuilt from its map (site.ts, PINNED): each spot stays where players
+    // know it, if it can still be stood on; one that cannot goes to the nearest free ground that is
+    // not on top of another spot, so what was gathered in a place is still gathered near it.
+    const kept: ({ x: number; z: number } | null)[] = pinned.map(([x, z]) => (clearOf(x, z, land, keep, 3) && standable(land, solids, x, z) ? { x, z } : null));
+    kept.forEach((spot, i) => {
+      if (spot) return;
+      const [x, z] = pinned[i];
+      const others = kept.filter((k): k is { x: number; z: number } => !!k);
+      const free = pool.filter((p) => others.every((o) => Math.hypot(o.x - p.x, o.z - p.z) > 14));
+      free.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
+      kept[i] = free[0] ?? { x, z };
+    });
+    chosen = kept as { x: number; z: number }[];
+  } else if (pool.length) chosen.push(pool[0]);
   while (chosen.length < SPOTS_PER_REGION && chosen.length < pool.length) {
     let far = pool[0];
     let farD = -1;
@@ -385,7 +417,7 @@ export interface Fall {
 
 /** Which regions have a fall, and of what. The marsh and the battlefield are too flat for one. */
 export const FALLS: Record<string, { lava?: boolean; up?: boolean }> = {
-  azureFoothills: {},
+  // The foothills' falls come off the cliff inside the land (site.ts, Twin Falls), not down the rim.
   frostpeak: {},
   venomJungle: {},
   leviathanCoast: {},

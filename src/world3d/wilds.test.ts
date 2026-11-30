@@ -88,8 +88,11 @@ describe.each(REGIONS)('%s', (id) => {
           at = roads.find((r) => Math.hypot(r.b.x - head.x, r.b.z - head.z) < 1e-6);
         }
         expect(along.length, `the road to ${w.to}`).toBeGreaterThan(3);
-        // Unbroken, from just outside the town to the stone.
-        expect(Math.hypot(along[0].a.x, along[0].a.z)).toBeLessThan((R + 1) * Math.SQRT2 + 5);
+        // Unbroken, from just outside the town to the stone; or from before the sect's hall, where the
+        // region's map draws the road from the sect's seat (site.ts, SEAT_PLAN: the foothills' to Soul Valley).
+        const hall = site.doors.find((d) => d.sect);
+        const fromSeat = !!hall && Math.hypot(along[0].a.x - hall.x, along[0].a.z - hall.z) < 15;
+        if (!fromSeat) expect(Math.hypot(along[0].a.x, along[0].a.z)).toBeLessThan((R + 1) * Math.SQRT2 + 5);
         expect(Math.hypot(along.at(-1)!.b.x, along.at(-1)!.b.z)).toBeGreaterThan(WAYSTONE_RADIUS);
         for (const r of along) {
           for (let t = 0; t <= 1; t += 0.1) {

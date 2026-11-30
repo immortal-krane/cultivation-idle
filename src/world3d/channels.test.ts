@@ -5,7 +5,8 @@ import { baseHeight, heightAt } from './terrain';
 import { standHeight } from './walker';
 
 const site = siteFor('azureFoothills');
-const channels = (site.land.rivers ?? []).filter((r) => r.surface !== undefined);
+// The streams across the shelf to Twin Falls have water of their own too, and are not channels.
+const channels = (site.land.rivers ?? []).filter((r) => r.surface !== undefined && !r.stream);
 
 describe('the terraces\' channels', () => {
   it('run along the foothills\' terraces, a fair length each, and nowhere else', () => {

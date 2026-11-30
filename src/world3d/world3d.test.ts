@@ -134,7 +134,8 @@ describe('walking', () => {
     // walking does not carry the figure out onto the bank.
     const deep = (x: number, z: number) => heightAt(land, x, z) < land.waterLevel - 1;
     let wet: { x: number; z: number } | null = null;
-    for (let x = -90; x < 90 && !wet; x += 1) for (let z = -90; z < 90 && !wet; z += 1) if ([[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].every(([dx, dz]) => deep(x + dx, z + dz))) wet = { x, z };
+    // The foothills' deep water is the lake in the south: the north is the sect's shelf now.
+    for (let x = -100; x < 100 && !wet; x += 1) for (let z = -100; z < 140 && !wet; z += 1) if (Math.hypot(x, z) < WALK_RADIUS - 8 && [[0, 0], [4, 0], [-4, 0], [0, 4], [0, -4]].every(([dx, dz]) => deep(x + dx, z + dz))) wet = { x, z };
     expect(wet).not.toBeNull();
     const m = hold({ ...startAt(g, wet!.x, wet!.z), y: heightAt(land, wet!.x, wet!.z) }, { ...still, forward: 1 }, 0.5, g);
     expect(Math.hypot(m.vx, m.vz)).toBeLessThan(WALK * 0.6);

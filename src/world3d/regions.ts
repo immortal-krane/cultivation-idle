@@ -9,8 +9,29 @@
 
 export type TreeKind = 'pine' | 'snowpine' | 'dead' | 'broadleaf' | 'none';
 
+/**
+ * A shelf of raised land behind a cliff (docs/MORTAL-LANDS-FROM-THE-MAP-PLAN.md): the ground to the
+ * north of a line drawn west to east stands at `top`, the cliff's face `face` metres wide along the
+ * line, and the raised land easing back down over `taper` metres past each end of it.
+ */
+export interface Shelf {
+  pts: { x: number; z: number }[];
+  top: number;
+  face: number;
+  taper: number;
+  /**
+   * The height of the ground at the cliff's foot, and how far out from it (`apron`, in metres) the
+   * land is pressed down to that before easing back to itself. Without it the cliff is only as tall
+   * as the hills in front of it leave it: a hill against the shelf made a step of two metres.
+   */
+  foot?: number;
+  apron?: number;
+}
+
 export interface LandProfile {
   seed: number;
+  /** Raised land behind a cliff, where the region's map paints one. */
+  shelves?: Shelf[];
   /** Height of the hills, in metres. */
   amp: number;
   /** How wide a hill is: smaller is broader. */
@@ -40,6 +61,9 @@ export interface LandProfile {
   rocks: { count: number; colour: string; tall?: boolean };
 }
 
+/** The foothills' cliff, west to east: its edge, as traced from the world map. */
+export const AZURE_CLIFF = [[-78, -40], [-50, -50], [-20, -53], [10, -51], [45, -49], [80, -44], [98, -39]].map(([x, z]) => ({ x, z }));
+
 export const LAND: Record<string, LandProfile> = {
   // The mountain you founded your sect on (Roadmap stage 3; site.ts, ownSectSite): high, green, misted.
   ownSect: {
@@ -51,6 +75,9 @@ export const LAND: Record<string, LandProfile> = {
   },
   azureFoothills: {
     seed: 11, amp: 18, scale: 0.018, terrace: 1.6, waterLevel: 1.2,
+    // The cliff between Cloudrest and the sect, as the world map paints it (docs/map-sheets/azure-foothills.md):
+    // the sect's plateau behind it, 13 m over the village, Twin Falls coming off it.
+    shelves: [{ pts: AZURE_CLIFF, top: 15.4, face: 3.2, taper: 30, foot: 4.2, apron: 14 }],
     colours: { low: '#5f8c43', mid: '#8fb35a', high: '#8e9a8c', peak: '#dfe7ea', water: '#5fa7b8', fog: '#cfe0e6', skyTop: '#6fa7d8', sun: '#fff4dc' },
     fogFar: 230,
     trees: { kind: 'pine', count: 420, colour: '#2f5a3a' },

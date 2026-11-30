@@ -123,7 +123,8 @@ describe.each(REGIONS)('%s', (id) => {
       return;
     }
     expect(site.sect?.id).toBe(heldBy);
-    expect(site.pieces.some((p) => p.kind === 'gate' && p.sect === heldBy)).toBe(true);
+    // Its gate, or for a seat built from the world map the gate hall that is its way in.
+    expect(site.pieces.some((p) => (p.kind === 'gate' || p.model === 'gateHall') && p.sect === heldBy)).toBe(true);
     expect(site.sect!.y, 'the sect is not above the town').toBeGreaterThan(heightAt(site.land, 0, 0) + 5);
   });
 

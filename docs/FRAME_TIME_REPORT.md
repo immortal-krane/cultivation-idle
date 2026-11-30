@@ -167,3 +167,58 @@ Options: `FRAMETIME_PARTS=1` (each part off in turn), `FRAMETIME_STILL=1` (stand
 | 2026-11-29 | control: Meshy small things, same hour | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2402 | 8.7 | 13.2 | 23.8 | 114 | 1.7% | 0.5% |
 | 2026-11-29 | Blender small things (lantern, waystone, chimney, boat, cauldron, sword, star array) | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1273 | 11.1 | 33.7 | 36.7 | 70 | 29.9% | 5.3% |
 | 2026-11-29 | Blender small things (lantern, waystone, chimney, boat, cauldron, sword, star array) | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2139 | 9.1 | 14.5 | 22.1 | 105 | 2.3% | 0.7% |
+| 2026-11-30 | Foothills from the map (settling run, not counted) | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 943 | 13.6 | 34.2 | 47.7 | 57 | 38.5% | 6.8% |
+| 2026-11-30 | Foothills from the map (settling run, not counted) | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2108 | 9.1 | 16.4 | 32.0 | 100 | 4.2% | 0.8% |
+| 2026-11-30 | control: the Foothills before the map rebuild, same hour | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1229 | 11.9 | 33.2 | 39.9 | 67 | 30.3% | 5.0% |
+| 2026-11-30 | control: the Foothills before the map rebuild, same hour | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2467 | 8.2 | 13.5 | 27.6 | 117 | 2.4% | 0.6% |
+| 2026-11-30 | Foothills from the map: cliff, falls, village, seat, roads, fields | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 973 | 13.1 | 33.0 | 45.4 | 59 | 38.2% | 4.4% |
+| 2026-11-30 | Foothills from the map: cliff, falls, village, seat, roads, fields | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2196 | 9.0 | 16.3 | 31.8 | 102 | 4.4% | 0.8% |
+| 2026-11-30 | control: the Foothills before the map rebuild (second run) | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1289 | 11.3 | 32.6 | 36.6 | 70 | 29.9% | 4.1% |
+| 2026-11-30 | control: the Foothills before the map rebuild (second run) | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2536 | 8.4 | 13.2 | 28.9 | 114 | 1.7% | 0.7% |
+| 2026-11-30 | Foothills from the map (second run) | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 922 | 13.6 | 35.0 | 50.5 | 56 | 40.7% | 8.0% |
+| 2026-11-30 | Foothills from the map (second run) | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2131 | 9.4 | 16.5 | 33.0 | 100 | 4.7% | 0.9% |
+| 2026-11-30 | profiling run, unminified (Foothills from the map) | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 879 | 14.1 | 44.7 | 69.9 | 52 | 42.1% | 13.2% |
+| 2026-11-30 | profiling run, unminified (Foothills from the map) | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1960 | 9.5 | 18.0 | 32.8 | 93 | 7.8% | 0.8% |
+| 2026-11-30 | profiling run, unminified (control) | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1168 | 12.6 | 32.6 | 43.1 | 63 | 35.0% | 4.3% |
+| 2026-11-30 | profiling run, unminified (control) | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2268 | 9.1 | 15.0 | 26.3 | 108 | 3.0% | 0.6% |
+| 2026-11-30 | Foothills from the map, grass mended | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 873 | 11.8 | 17.2 | 47.6 | 80 | 5.8% | 1.7% |
+| 2026-11-30 | Foothills from the map, grass mended | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1553 | 4.8 | 20.0 | 34.3 | 135 | 7.5% | 1.2% |
+| 2026-11-30 | control: before the map rebuild, grass mended too | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1196 | 9.7 | 15.0 | 38.4 | 93 | 3.2% | 1.1% |
+| 2026-11-30 | control: before the map rebuild, grass mended too | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1806 | 4.8 | 18.8 | 35.0 | 136 | 7.1% | 1.3% |
+| 2026-11-30 | control: before the map rebuild, grass as it was (third run) | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1258 | 11.6 | 33.8 | 36.5 | 69 | 29.8% | 5.7% |
+| 2026-11-30 | control: before the map rebuild, grass as it was (third run) | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2303 | 8.5 | 13.2 | 18.2 | 115 | 1.3% | 0.5% |
+| 2026-11-30 | Foothills from the map, grass mended (second run) | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 873 | 11.6 | 17.4 | 58.4 | 79 | 6.2% | 1.4% |
+| 2026-11-30 | Foothills from the map, grass mended (second run) | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1513 | 4.9 | 20.4 | 35.3 | 133 | 7.4% | 1.1% |
+| 2026-11-30 | control: before the map rebuild, grass mended too (second run) | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1154 | 10.2 | 16.7 | 36.4 | 89 | 5.1% | 1.1% |
+| 2026-11-30 | control: before the map rebuild, grass mended too (second run) | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1807 | 4.7 | 18.9 | 35.5 | 137 | 6.9% | 1.4% |
+
+## The Foothills from the map, and the grass (2026-11-30)
+
+Step 6 of the Azure Foothills rebuild (`docs/map-sheets/azure-foothills-build.md`). The control is the
+branch's starting point built beside it and run in the same hour, turn about.
+
+| What | Fuller, frames a second | Median frame | Frames over 16.7 ms | Over 33 ms | Lighter, frames a second |
+| --- | --- | --- | --- | --- | --- |
+| The old Foothills, as it is | 67 to 70 | 11.3 to 11.9 ms | 30% | 4 to 6% | 114 to 117 |
+| The rebuilt Foothills, before the grass was mended | 56 to 59 | 13.1 to 13.6 ms | 38 to 41% | 4 to 8% | 100 to 102 |
+| The old Foothills, grass mended | 89 to 93 | 9.7 to 10.2 ms | 3 to 5% | 1% | 136 to 137 |
+| **The rebuilt Foothills, grass mended** | **79 to 80** | 11.6 to 11.8 ms | 6% | 1.5% | 133 to 135 |
+
+- **The rebuild first measured under the target** (56 to 59 against 60), and 15% slower than the old land.
+  Standing still the two drew nearly the same (calls and triangles a frame within 5 to 15%, the frame
+  within a millisecond), so the cost was in walking, not in the new buildings.
+- **The cause was older than the rebuild: the grass.** A tuft's place was measured from where the figure
+  stood, and came out a hair different at every step (the last digit of a sum), so while you walked the
+  game took nine tufts in ten for moved and worked each out again every frame: about 3,000 checks of
+  surface, ground height, every road and every levelled patch, for the half dozen tufts that had really
+  crossed the edge. The profile had `surfaceAt`, `heightAt`, `grassAt` and `alongSegment` at the top in both
+  builds: a quarter of the processor's time in the fuller drawing and over a third in the lighter. The
+  rebuild only made each check dearer (47 roads for 35, 30 levelled patches for 14: a height costs 1.9
+  microseconds for 1.2). The fix of 2026-11-28 had mended this standing still; walking it was still there.
+- **Mended** (`grass.ts`, `tuftAxis`: a tuft's place is its seed moved a whole number of squares), with a
+  test that walks 200 uneven steps and counts. Walking is faster in every region, not only this one.
+- **Most of the slow frames went with it.** The frames of about 34 ms that the speed pass of 2026-11-20
+  could not explain fell from about 5% to about 1.5%.
+- **What the rebuild itself costs:** about 1.7 ms a frame in the fuller drawing against the old land with
+  the same mend (80 against 90 a second), and nothing in the lighter. Inside the target with room to spare.
+- The rows labelled "profiling run, unminified" are from builds with readable names and are slower: not for comparing.

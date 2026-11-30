@@ -318,7 +318,17 @@ function loadParts(url: string, height: number): Promise<{ parts: ModelPart[]; s
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
       const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial;
-      parts.push({ geometry: mesh.geometry.clone().applyMatrix4(mesh.matrixWorld), map: material.map ?? null, cut: material.alphaTest > 0 || material.transparent });
+      // The shipped models keep their corners as small whole numbers, scaled back up by the model's
+      // own transform (scripts/compress-glb.mjs). Measured or moved as they are, they wrap round and
+      // the tree shrinks to a speck: so they are turned into plain metres first.
+      const geometry = mesh.geometry.clone();
+      const packed = geometry.getAttribute('position');
+      if (!(packed.array instanceof Float32Array) || packed.normalized) {
+        const metres = new Float32Array(packed.count * 3);
+        for (let i = 0; i < packed.count; i++) metres.set([packed.getX(i), packed.getY(i), packed.getZ(i)], i * 3);
+        geometry.setAttribute('position', new THREE.BufferAttribute(metres, 3));
+      }
+      parts.push({ geometry: geometry.applyMatrix4(mesh.matrixWorld), map: material.map ?? null, cut: material.alphaTest > 0 || material.transparent });
     });
     if (!parts.length) throw new Error(`${url} has no mesh`);
     const all = parts.flatMap((p) => Array.from(p.geometry.getAttribute('position').array as ArrayLike<number>));
@@ -949,10 +959,15 @@ export function WalkScene({ walker, people, followers = [], gender, sword = true
   const many = light ? 0.9 : 1.6;
   // A marsh's dead trees stand in its water; nothing stands in lava.
   // On a windy region's ridges the trees lean one way (placement.ts, windBent).
-  const trees = useMemo(
-    () => windBent(site.regionId, { land }, scatter(land, Math.round(land.trees.count * many), 1, { inWater: land.trees.kind === 'dead' && !land.lava }).filter(clear)),
-    [land, clear, many, site.regionId],
-  );
+  // Where the region's map paints a grove (site.ts, GROVES), those trees stand as planted, and
+  // nothing of the forest's own stands among them.
+  const trees = useMemo(() => {
+    const wild = scatter(land, Math.round(land.trees.count * many), 1, { inWater: land.trees.kind === 'dead' && !land.lava })
+      .filter(clear)
+      .filter((t) => !site.planted.some((p) => Math.hypot(p.x - t.x, p.z - t.z) < 4.5));
+    const planted = site.planted.map((p) => ({ x: p.x, z: p.z, y: heightAt(land, p.x, p.z), scale: p.scale, turn: (p.x * 7.3 + p.z * 3.1) % (Math.PI * 2), model: p.model }));
+    return [...windBent(site.regionId, { land }, wild), ...planted];
+  }, [land, clear, many, site]);
   const rock = useMemo(() => {
     // Faceted: every face its own normal, as a hewn stone reads in ink.
     const g = colourGeometry(new THREE.DodecahedronGeometry(0.9, 0), land.rocks.colour);
@@ -1033,6 +1048,7 @@ export function WalkScene({ walker, people, followers = [], gender, sword = true
       </NotMirrored>
       <M.PlayerFigure walker={walker} gender={gender} still={still} ramp={ramp} sword={sword} />
       {site.fall && <M.WaterfallScene fall={site.fall} still={still} water={c.water} />}
+      {site.falls.map((f, i) => <M.WaterfallScene key={i} fall={f} still={still} water={c.water} />)}
       <NotMirrored name="weather">
         {!bare && <M.WeatherScene weather={sceneWeather} still={still} fog={c.fog} ground={walker.rough} />}
         {!bare && <M.LifeScene life={life} still={still} light={light} ground={walker.rough} water={lifeWater} mist={mist} />}

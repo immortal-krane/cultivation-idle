@@ -1,4 +1,4 @@
-import type { LandProfile } from './regions';
+import type { LandProfile, Shelf } from './regions';
 
 /**
  * The land of a region, as a height function (docs/SPEC.md (M19)).
@@ -106,6 +106,8 @@ export interface River {
   bed: number;
   /** A terrace's channel has water of its own, at this height (channels.ts); a river is filled by the region's water. */
   surface?: number;
+  /** A stream across a shelf to a fall's lip (site.ts): water of its own like a channel's, but not one of the terraces' channels. */
+  stream?: boolean;
   /** Its bounds, widened by its banks, so most of the land can skip it at once. */
   box: { x0: number; x1: number; z0: number; z1: number };
 }
@@ -122,6 +124,8 @@ export interface Lake {
    * (site.ts, pondSpots); a lake without it is filled by the region's water.
    */
   surface?: number;
+  /** A seat's garden pond (site.ts): dug into the seat's levelled ground, where other water is cut before it is levelled. */
+  garden?: boolean;
 }
 
 /** The land shaped by what stands on it (site.ts): its rivers and lakes, its pads, then its roads over them. */
@@ -136,9 +140,10 @@ export interface Shaped {
  * How far into open water a point is: 1 in a river's bed or a lake, easing to 0 at the top of their
  * banks, and the bed's height there.
  */
-export function wetness(land: Shaped, x: number, z: number): { w: number; bed: number } {
+export function wetness(land: Shaped, x: number, z: number): { w: number; bed: number; dug: boolean } {
   let w = 0;
   let bed = 0;
+  let dug = false;
   for (const r of land.rivers ?? []) {
     if (x < r.box.x0 || x > r.box.x1 || z < r.box.z0 || z > r.box.z1) continue;
     let d = Infinity;
@@ -147,6 +152,7 @@ export function wetness(land: Shaped, x: number, z: number): { w: number; bed: n
     if (k > w) {
       w = k;
       bed = r.bed;
+      dug = !!r.stream;
     }
   }
   for (const l of land.lakes ?? []) {
@@ -154,9 +160,10 @@ export function wetness(land: Shaped, x: number, z: number): { w: number; bed: n
     if (k > w) {
       w = k;
       bed = l.bed;
+      dug = !!l.garden;
     }
   }
-  return { w, bed };
+  return { w, bed, dug };
 }
 
 /** The ground's height at (x, z), in metres: the land, then anything built on it. */
@@ -170,6 +177,9 @@ export function heightAt(land: LandProfile & Shaped, x: number, z: number): numb
     const w = 1 - smoothstep(p.r, p.r + (p.falloff ?? 10), d);
     if (w > 0) h += (p.h - h) * w;
   }
+  // A seat's stream and its garden pond are dug into ground already levelled for the seat (site.ts):
+  // cut again after the pads, which would otherwise fill them in.
+  if (wet.dug && h > wet.bed) h += (wet.bed - h) * wet.w;
   // The nearest road decides: blending each in turn raised a hump where two roads of different
   // grades meet (a road and the stairs it runs into), each reaching a few metres past its end.
   let near: { h: number; w: number; d: number } | null = null;
@@ -210,6 +220,51 @@ export function hillHeight(land: LandProfile, x: number, z: number): number {
   return land.amp * Math.pow(n, 1.3);
 }
 
+/**
+ * How far onto a shelf a point is: 0 on the low ground before its cliff, 1 on the raised land behind
+ * it, in between on the cliff's face and past the ends of its line, where the raised land eases down.
+ */
+export function shelfLift(shelf: Shelf, x: number, z: number): number {
+  const { d, ends } = shelfAt(shelf, x, z);
+  return smoothstep(-shelf.face / 2, shelf.face / 2, d) * ends;
+}
+
+/**
+ * Where a point stands against a shelf's cliff: how far from its line (`d`, in metres, positive up
+ * on the shelf and negative out in front of it), and how much of the cliff is left there (`ends`: 1
+ * along the line, easing to 0 past either end of it).
+ */
+function shelfAt(shelf: Shelf, x: number, z: number): { d: number; ends: number } {
+  let best = Infinity;
+  let side = 0;
+  let beyond = 0;
+  const n = shelf.pts.length;
+  for (let i = 0; i < n - 1; i++) {
+    const a = shelf.pts[i];
+    const b = shelf.pts[i + 1];
+    const dx = b.x - a.x;
+    const dz = b.z - a.z;
+    const len2 = dx * dx + dz * dz || 1;
+    const raw = ((x - a.x) * dx + (z - a.z) * dz) / len2;
+    // The first and last stretches run on past their ends, so the raised land has an edge all the way out.
+    const t = (i === 0 && raw < 0) || (i === n - 2 && raw > 1) ? raw : Math.min(1, Math.max(0, raw));
+    const d = Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t));
+    if (d < best) {
+      best = d;
+      // North of a line drawn west to east is the high side.
+      side = dx * (z - a.z) - dz * (x - a.x) < 0 ? 1 : -1;
+      const len = Math.sqrt(len2);
+      beyond = t < 0 ? -t * len : t > 1 ? (t - 1) * len : 0;
+    }
+  }
+  return { d: side * best, ends: 1 - smoothstep(0, shelf.taper, beyond) };
+}
+
+/** Whether a point is up on one of the land's shelves, or on a cliff's face. */
+export function onShelf(land: LandProfile, x: number, z: number): boolean {
+  return (land.shelves ?? []).some((s) => shelfLift(s, x, z) > 0.02);
+}
+
 /** The land alone, before anything is built on it. */
 export function baseHeight(land: LandProfile, x: number, z: number): number {
   // Fractal noise bunches between 0.3 and 0.7 (measured over every region), which made shallow,
@@ -223,6 +278,14 @@ export function baseHeight(land: LandProfile, x: number, z: number): number {
     const f = q - Math.floor(q);
     // Mostly flat steps with a steep rise at the end of each: farmed terraces.
     h = (Math.floor(q) + smoothstep(0.78, 1, f)) * land.terrace;
+  }
+  // A shelf: level ground at its height behind its cliff, keeping a little of any hill that stood higher.
+  for (const s of land.shelves ?? []) {
+    const { d, ends } = shelfAt(s, x, z);
+    // In front of the cliff the ground is pressed down to its foot, easing back to the land over the apron.
+    if (s.foot !== undefined && d < s.face / 2 && h > s.foot) h += (s.foot - h) * (1 - smoothstep(0, s.apron ?? 20, -d)) * ends;
+    const k = smoothstep(-s.face / 2, s.face / 2, d) * ends;
+    if (k > 0) h += (Math.max(s.top, s.top + (h - s.top) * 0.3) - h) * k;
   }
   const r = Math.hypot(x, z);
   // The clearing: flat at the centre, easing into the land around it.
@@ -250,6 +313,8 @@ export interface Placed {
   /** Bent by the wind (placement.ts, windBent): how far its top leans, in radians, and which way. */
   lean?: number;
   leanTo?: number;
+  /** A tree planted where a region's map paints it (site.ts, GROVES): the model it is, whatever the forest's mix would have made it. */
+  model?: string;
 }
 
 /**

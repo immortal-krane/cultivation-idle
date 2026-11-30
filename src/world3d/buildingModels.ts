@@ -48,6 +48,10 @@ export interface SignAt {
   up: number;
   forward: number;
   emblemUp?: number;
+  /** Where the emblem hangs on a wall, not over the ridge: how far forward of the model's middle, as a fraction of its depth. */
+  emblemForward?: number;
+  /** The emblem's size in metres, where it is not the usual 1.5: on a hall many times a gate's size. */
+  emblemSize?: number;
   board?: [number, number];
 }
 export const SIGN_AT: Partial<Record<string, SignAt>> = {
@@ -65,6 +69,9 @@ export const SIGN_AT: Partial<Record<string, SignAt>> = {
   restaurant: { up: 0.444, forward: 0.355 },
   // The board in the middle bay, under its roof; a sect's emblem just above the ridge.
   gate: { up: 0.669, forward: 0.035, emblemUp: 1.1 },
+  // A seat's gate hall (art/blender/gateHall.py): the dark board on the stone over the arch; the
+  // sect's emblem on the plain middle bay of the upper storey's front, over its gallery.
+  gateHall: { up: 0.347, forward: 0.487, board: [4.2, 0.8], emblemUp: 0.767, emblemForward: 0.228, emblemSize: 2 },
   // A road's waystone: the tall blank panel on the tablet's face, close against the stone.
   waystone: { up: 0.5, forward: 0.05, board: [0.75, 1.6] },
 };
@@ -83,16 +90,23 @@ export const SIGN_AT: Partial<Record<string, SignAt>> = {
  * deeper than its plot, its open shop front standing out towards the street; an inn fills a plot
  * made wide for it, and a temple one made deep; a lodge's stone steps come down in front of its
  * plot, and a granary's stair in front of its own; a watchtower's stone foot is its footprint.
+ *
+ * A sect's seat built from the world map (docs/MORTAL-LANDS-FROM-THE-MAP-PLAN.md) stands at the
+ * size it is painted, so each of its models is as big as its piece: a gate hall's footprint is its
+ * stone, a great pagoda's and a pavilion's their terraces (the stairs and the eaves reach past), a
+ * stone tower's its footing, and a pine knoll's its rock (the boughs reach past).
  */
 const EAVES = 2;
 /** Across, and front to back where it differs. */
-const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gate: 1.4, gatehouse: [5, 1.56], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.3, 0.94], chimney: 0.6, waystone: [0.64, 0.5], boat: 0, hut: 1.1, stiltHut: [0.6, 2], wellPavilion: 1.12, shophouse: [0.46, 2.5], smithy: 1.4, inn: [0.8, 1.2], snowLodge: [2, 3.2], mountainTemple: [2, 0.2], granary: [1.13, 1.84], watchtower: 0.91, memorialArch: [2.62, 0.8] };
+const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gateHall: 0.6, greatPagoda: [1.99, 2.75], sectPavilion: [1.57, 2.29], stoneTower: 1.57, pineKnoll: [2.08, 0.22], gate: 1.4, gatehouse: [5, 1.56], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.3, 0.94], chimney: 0.6, waystone: [0.64, 0.5], boat: 0, hut: 1.1, stiltHut: [0.6, 2], wellPavilion: 1.12, shophouse: [0.46, 2.5], smithy: 1.4, inn: [0.8, 1.2], snowLodge: [2, 3.2], mountainTemple: [2, 0.2], granary: [1.13, 1.84], watchtower: 0.91, memorialArch: [2.62, 0.8] };
 /**
  * The props (docs/PROPS-PLACEMENT.md): each fills its footprint exactly, and is its own wood, stone
  * and bronze in every town.
  */
 const PROPS = new Set(['noticeBoard', 'wineJars', 'crates', 'incenseBurner', 'grainSacks', 'villageWell', 'barrels', 'herbRackOutdoor', 'firewood', 'handCart', 'wheelbarrow', 'marketStack', 'scarecrow', 'beehives', 'waterWheel', 'stele',
-  'practiceDummy', 'outdoorWeaponRack', 'crackedBell', 'stoneBath', 'reflectingBasin']);
+  'practiceDummy', 'outdoorWeaponRack', 'crackedBell', 'stoneBath', 'reflectingBasin',
+  // A small field of a young crop, where a region's map paints them (art/blender/props/fieldPlot.py).
+  'fieldPlot']);
 /**
  * How much more of the sky's light a model takes than a pale-walled building (BuildingScene). The
  * walk's sky light was set for white plaster; paint much darker than that went black on the side
@@ -104,6 +118,9 @@ const PROP_SKY_LIGHT = 4;
 const SKY_LIGHT_OF: Record<string, number> = {
   wellPavilion: 3, snowLodge: 3, granary: 3, fisherHut: 3, watchtower: 3, thatchCottage: 3, memorialArch: 3, stiltHut: 3, earthHouse: 2,
   chimney: 3, cauldron: 3, boat: 3, waystone: 4, swordMonument: 2, starArray: 2,
+  // A sect's seat (docs/map-sheets): a gate hall that is stone to half its height (from the court
+  // behind it, its shaded face was a black wall), a tower of stone, a knoll of rock under dark needles.
+  gateHall: 3, stoneTower: 3, pineKnoll: 3,
 };
 export const skyLightOf = (name: string): number => (PROPS.has(name) ? PROP_SKY_LIGHT : SKY_LIGHT_OF[name] ?? 1);
 export const eavesOf = (name: string): [number, number] => {
@@ -117,10 +134,14 @@ export const eavesOf = (name: string): [number, number] => {
  * houses, teahouses and restaurants as huts (architecture.ts does the same), and a hut over the
  * marsh stands on stilts. A piece with a signboard or a sect's emblem waits for its model to say
  * where they hang (`SIGN_AT`), so no name or emblem is lost. A piece that names its own model (a
- * house that is an apothecary) is drawn by it once it has shipped, and as its kind until then.
+ * house that is an apothecary) is drawn by it once it has shipped, and as its kind until then; one
+ * with a name or an emblem to hang (a seat's gate hall) only if that model says where they go.
  */
 export function buildingModelName(p: Piece, has: (name: string) => boolean): string | null {
-  if (p.model && has(p.model) && !p.label && !p.sect) return p.model;
+  if (p.model && has(p.model)) {
+    const at = SIGN_AT[p.model];
+    if ((!p.label || at) && (!p.sect || at?.emblemUp !== undefined)) return p.model;
+  }
   let name = MODEL_OF[p.kind] ?? null;
   if (p.style.thatch && (p.kind === 'house' || p.kind === 'teahouse' || p.kind === 'restaurant')) name = 'hut';
   if (name === 'hut' && p.stilts) name = 'stiltHut';
@@ -223,8 +244,9 @@ export function signOn(box: Box, p: Pick<Piece, 'w' | 'd'>, at: SignAt, eaves: n
     local: [0, at.up * (box.max[1] - box.min[1]) * scale[1], at.forward * (box.max[2] - box.min[2]) * scale[2] + 0.2],
     w: at.board?.[0] ?? Math.min(p.w * 0.5, 3.6),
     h: at.board?.[1] ?? 0.78,
-    // In the middle of its depth, as the shapes hang it, so it reads from either side.
-    emblem: [0, (at.emblemUp ?? 1) * (box.max[1] - box.min[1]) * scale[1], 0.05],
+    // In the middle of its depth, as the shapes hang it, so it reads from either side; or out on the
+    // wall its model keeps for it.
+    emblem: [0, (at.emblemUp ?? 1) * (box.max[1] - box.min[1]) * scale[1], (at.emblemForward ?? 0) * (box.max[2] - box.min[2]) * scale[2] + 0.05],
   };
 }
 
@@ -292,6 +314,12 @@ const PAINTED_OF: Partial<Record<string, { colours: Style; gilt: boolean; keep?:
   watchtower: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#b08a3a'] },
   // The stone incense burner before its door.
   mountainTemple: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#8f8c85'] },
+  // A sect's seat built from the world map (art/blender/gateHall.py and its neighbours), in the sect's
+  // colours: the dark name boards, and the dark of an arrow slit or a lookout's window, stay as painted.
+  gateHall: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#33261f', '#2a2826'] },
+  greatPagoda: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: BARE },
+  sectPavilion: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#33261f'] },
+  stoneTower: { colours: TOWN_STYLE.azureFoothills, gilt: false, keep: [...BARE, '#2a2826'] },
   // A mountain lodge: dark planks, heavy timber, weathered red posts, rough stone, firewood. Only its roof is repainted.
   snowLodge: { colours: { roof: '#5d5650', wall: '#6b4c33', pillar: '#8a3a2c', base: '#7d7972' }, gilt: false, keep: ['#a67c4d', '#b88a55'] },
 };
@@ -318,9 +346,10 @@ export function coloursFor(p: Piece, name: string): Style {
 /**
  * Models painted once for everywhere: a sect's sword, cauldron and star array, a street lantern, a
  * forge's chimney, a boat, the homes of other climates, which are straw, bamboo, earth and grey
- * wood wherever they stand, and a memorial arch, which is pale stone in every city.
+ * wood wherever they stand, a memorial arch, which is pale stone in every city, and a great pine
+ * on its knoll, which is rock, bark and needles.
  */
-const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chimney', 'boat', 'thatchCottage', 'bambooHouse', 'earthHouse', 'fisherHut', 'memorialArch']);
+const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chimney', 'boat', 'thatchCottage', 'bambooHouse', 'earthHouse', 'fisherHut', 'memorialArch', 'pineKnoll']);
 export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
 /** Colours a model keeps in every place, nearer which a pixel is left alone: a bell's bronze. */
 export const keptColours = (name: string): string[] => PAINTED_OF[name]?.keep ?? [];
@@ -343,8 +372,9 @@ const ALLOWED: readonly (readonly boolean[])[] = [
  */
 export const PLINTH = 0.2;
 // A well pavilion's stone runs up to the well's rim, a quarter of its height; a watchtower's to a
-// third; a granary stands on stone stilts and a lodge on a tall stone base.
-const PLINTH_OF: Partial<Record<string, number>> = { pagoda: 0.075, gate: 0.22, stiltHut: 0.33, gatehouse: 0.675, wellPavilion: 0.26, watchtower: 0.36, granary: 0.24, snowLodge: 0.27, mountainTemple: 0.18 };
+// third; a granary stands on stone stilts and a lodge on a tall stone base. A gate hall is stone to
+// the floor of the hall on it, a stone tower to its lookout; a great pagoda's terrace is a low step.
+const PLINTH_OF: Partial<Record<string, number>> = { gateHall: 0.44, stoneTower: 0.7, greatPagoda: 0.09, pagoda: 0.075, gate: 0.22, stiltHut: 0.33, gatehouse: 0.675, wellPavilion: 0.26, watchtower: 0.36, granary: 0.24, snowLodge: 0.27, mountainTemple: 0.18 };
 export const plinthOf = (name: string) => PLINTH_OF[name] ?? PLINTH;
 
 /**

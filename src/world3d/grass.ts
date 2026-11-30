@@ -91,9 +91,14 @@ export const GRASS_BOX = GRASS_REACH * 2;
  * Where a tuft stands along one axis when the figure is at `c`: its place on the world's own grid
  * (`seed`, within one square), wrapped into the square round the figure. It only changes when the
  * tuft falls off one side of the square and comes back on the other.
+ *
+ * Worked out as the seed moved a whole number of squares, never from where the figure is: measured
+ * from the figure it came out a hair different at every step (the last digit of the sum), so while
+ * you walked nearly every tuft looked moved and was worked out again each frame, 3,000 of them for
+ * the half dozen that had really crossed the edge (found 2026-11-30, with the frame-time test).
  */
 export function tuftAxis(seed: number, c: number): number {
-  return c - GRASS_REACH + ((((seed - c + GRASS_REACH) % GRASS_BOX) + GRASS_BOX) % GRASS_BOX);
+  return seed + Math.ceil((c - GRASS_REACH - seed) / GRASS_BOX) * GRASS_BOX;
 }
 
 /**

@@ -71,18 +71,19 @@ test.describe('walking the world', () => {
       w.mover = { ...w.mover, x: 0, z: 2, y: w.ground.height(0, 2) };
     });
     await expect(page.locator('.walk-by')).toHaveText('Cloudrest Town Market');
-    // Walk west into the row of buildings: the figure stops at the wall rather than going in.
-    await page.evaluate(() => {
-      const w = (window as unknown as { __walker: { mover: Mover & object; orbit: object; ground: { height: (x: number, z: number) => number } } }).__walker;
-      w.mover = { ...w.mover, x: -4, z: 11, y: w.ground.height(-4, 11) };
-      w.orbit = { ...w.orbit, yaw: -Math.PI / 2 };
-    });
-    // The house's front wall, where the town is built (site.ts): its centre, less half its width
-    // and the inset its solid footprint keeps.
+    // Walk west into a shophouse: the figure stops at the wall rather than going in. The village is
+    // laid out from the map (site.ts, TOWN_PLAN), so the house is found in the layout, not at a
+    // fixed place: the pair of shophouses west of the square stands square to the lane, and the
+    // figure starts six metres out from the first one's front, in line with its middle.
     const front = await page.evaluate(() => {
-      const site = (window as unknown as { __walker: { site: { pieces: { kind: string; x: number; z: number; w: number; d: number }[] } } }).__walker.site;
-      const house = site.pieces.find((p) => p.x < 0 && Math.abs(p.z - 11) < 4 && p.kind !== 'lantern' && p.kind !== 'stall')!;
-      return house.x + house.w / 2 - 0.3;
+      const w = (window as unknown as { __walker: { mover: Mover & object; orbit: object; ground: { height: (x: number, z: number) => number }; site: { pieces: { model?: string; x: number; z: number }[]; solids: { x: number; z: number; hw: number; hd: number; rot: number }[] } } }).__walker;
+      const house = w.site.pieces.find((p) => p.model === 'shophouse' && p.x < 0)!;
+      // Its solid footprint, and how far that reaches east of its centre, turned as it stands.
+      const solid = w.site.solids.find((s) => Math.hypot(s.x - house.x, s.z - house.z) < 0.5)!;
+      const wall = solid.x + Math.abs(Math.cos(solid.rot)) * solid.hw + Math.abs(Math.sin(solid.rot)) * solid.hd;
+      w.mover = { ...w.mover, x: wall + 6, z: solid.z, y: w.ground.height(wall + 6, solid.z) };
+      w.orbit = { ...w.orbit, yaw: -Math.PI / 2 };
+      return wall;
     });
     await page.locator('.walk-stage').focus();
     // Up to the house's front wall, less the figure's width...

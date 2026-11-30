@@ -239,7 +239,7 @@ function build(group: BuildingGroup, model: Model): Built {
       const sn = Math.sin(p.rot);
       const place = (l: [number, number, number]) => ({ x: p.x + l[0] * c + l[2] * sn, y: p.y + l[1], z: p.z - l[0] * sn + l[2] * c, rot: p.rot });
       if (p.label) plaques.push({ ...place(local), w, h, text: p.label });
-      if (p.sect && at.emblemUp !== undefined) plaques.push({ ...place(emblem), w: 1.5, h: 1.5, sect: p.sect });
+      if (p.sect && at.emblemUp !== undefined) plaques.push({ ...place(emblem), w: at.emblemSize ?? 1.5, h: at.emblemSize ?? 1.5, sect: p.sect });
     }
   }
   return { solid, outline, glows, body, ink, plaques, map: map !== model.map ? map : null };

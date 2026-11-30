@@ -25,6 +25,11 @@ PROPS = ['barrels', 'crates', 'grainSacks', 'wineJars', 'firewood', 'marketStack
          'stoneBath', 'reflectingBasin', 'incenseBurner', 'crackedBell', 'stoneLion']
 
 
+# A sect's seat built from the world map, at the size it is painted (docs/map-sheets): a row of its
+# own behind the props, further apart.
+SEATS = ['gateHall', 'greatPagoda', 'sectPavilion', 'stoneTower', 'pineKnoll']
+
+
 def make(name, size=1024, export=False, views=((28, 11),), res=720, folder=''):
     import kit
     import parts
@@ -48,6 +53,8 @@ def make(name, size=1024, export=False, views=((28, 11),), res=720, folder=''):
     if folder:
         spot = PROPS.index(name) if name in PROPS else len(PROPS)
         game.location = ((spot % 6) * 5, -12 - (spot // 6) * 5, 0)
+    elif name in SEATS:
+        game.location = (SEATS.index(name) * 32, -70, 0)
     else:
         spot = ORDER.index(name) if name in ORDER else len(ORDER)
         game.location = ((spot % 4) * 16, (spot // 4) * 16, 0)

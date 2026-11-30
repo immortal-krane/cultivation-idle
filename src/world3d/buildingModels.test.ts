@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildingModelName, coloursFor, fitBuilding, glowingPaint, isGilt, keepsGilt, NO_PART, paintedIn, paintParts, paintZones, PAINTED_IN, recolour, SIGN_AT, signOn, skyLightOf, ZONE } from './buildingModels';
+import { buildingModelName, coloursFor, eavesOf, fitBuilding, glowingPaint, isGilt, keepsGilt, keptColours, NO_PART, paintedIn, paintParts, paintZones, PAINTED_IN, plinthOf, recolour, SIGN_AT, signOn, skyLightOf, ZONE } from './buildingModels';
 import { piece, SECT_STYLE, TOWN_STYLE, type Style } from './site';
 
 /** Buildings made as 3D models (buildingModels.ts): which, where, and in whose colours. */
@@ -264,5 +264,65 @@ describe('how much of the sky’s light a model takes', () => {
     expect(skyLightOf('lantern')).toBe(1);
     // Plaster-walled, whoever built them: as dark in shade as each other, and left alone.
     for (const pale of ['house', 'hall', 'teahouse', 'apothecary', 'shophouse', 'inn', 'wineShop', 'farmhouse', 'smithy', 'mountainTemple', 'bambooHouse']) expect(skyLightOf(pale), pale).toBe(1);
+  });
+});
+
+describe('a sect’s seat built from the world map', () => {
+  // Each model as its recipe builds it (art/blender): across, tall, deep, in metres; and the piece it
+  // is made for, which is the part of it that stands on the ground.
+  const SEAT = {
+    gateHall: { size: [26, 18.38, 13.6], piece: { w: 25.4, d: 13 }, stoneTo: 7.92, wallFrom: 9.6 },
+    greatPagoda: { size: [14.59, 24.5, 15.35], piece: { w: 12.6, d: 12.6 }, stoneTo: 1.75, wallFrom: 3.9 },
+    sectPavilion: { size: [11.77, 8.39, 10.29], piece: { w: 10.2, d: 8 }, stoneTo: 1.35, wallFrom: 2.8 },
+    stoneTower: { size: [7.57, 14.07, 7.57], piece: { w: 6, d: 6 }, stoneTo: 9.55, wallFrom: 10.5 },
+    pineKnoll: { size: [13.08, 16.33, 11.22], piece: { w: 11, d: 11 }, stoneTo: 0, wallFrom: 16.33 },
+  } as const;
+  const names = Object.keys(SEAT) as (keyof typeof SEAT)[];
+
+  it('stands each large building at the size the map paints it, not pressed to a town plot', () => {
+    for (const name of names) {
+      const { size, piece: p } = SEAT[name];
+      const box = { min: [-size[0] / 2, 0, -size[2] / 2] as [number, number, number], max: [size[0] / 2, size[1], size[2] / 2] as [number, number, number] };
+      const { scale } = fitBuilding(box, p, eavesOf(name));
+      for (const s of scale) expect(Math.abs(s - 1), `${name} is drawn ${s.toFixed(3)} times its size`).toBeLessThan(0.01);
+    }
+    // The gate hall and the pagoda are the large ones: 26 m across, and 24 m tall.
+    expect(SEAT.gateHall.size[0]).toBeGreaterThan(25);
+    expect(SEAT.greatPagoda.size[1]).toBeGreaterThan(23);
+  });
+
+  it('draws the line between stone and timber where each one’s stone stops', () => {
+    for (const name of names) {
+      const { size, stoneTo, wallFrom } = SEAT[name];
+      const line = plinthOf(name) * size[1];
+      expect(line, `${name}'s stone`).toBeGreaterThanOrEqual(stoneTo);
+      expect(line, `${name}'s walls`).toBeLessThan(wallFrom);
+    }
+  });
+
+  it('paints the buildings in the sect’s colours and leaves the pine its own', () => {
+    const sect = SECT_STYLE.azureCloud;
+    for (const name of ['gateHall', 'greatPagoda', 'sectPavilion', 'stoneTower']) {
+      expect(coloursFor(piece('house', 0, 0, 0, 6, 6, sect, { model: name }), name)).toEqual(sect);
+      expect(paintedIn(name)).toEqual(PAINTED_IN);
+      expect(keepsGilt(name)).toBe(false);
+      // Bare timber and brass are the same in every sect.
+      expect(keptColours(name)).toContain('#c9a13c');
+    }
+    // The name boards, and the dark of a slit or a lookout's window.
+    for (const name of ['gateHall', 'sectPavilion']) expect(keptColours(name)).toContain('#33261f');
+    for (const name of ['gateHall', 'stoneTower']) expect(keptColours(name)).toContain('#2a2826');
+    expect(coloursFor(piece('house', 0, 0, 0, 11, 11, sect, { model: 'pineKnoll' }), 'pineKnoll')).toEqual(PAINTED_IN);
+  });
+
+  it('draws a piece that names one by it, once it has shipped', () => {
+    const has = (n: string) => names.includes(n as keyof typeof SEAT) || n === 'house';
+    for (const name of names) expect(buildingModelName(piece('house', 0, 0, 0, 6, 6, SECT_STYLE.azureCloud, { model: name }), has)).toBe(name);
+    expect(buildingModelName(piece('house', 0, 0, 0, 6, 6, SECT_STYLE.azureCloud, { model: 'stoneTower' }), (n) => n === 'house')).toBe('house');
+  });
+
+  it('gives stone and dark needles more of the sky’s light, and plaster what it had', () => {
+    for (const stone of ['gateHall', 'stoneTower', 'pineKnoll']) expect(skyLightOf(stone), stone).toBe(3);
+    for (const pale of ['greatPagoda', 'sectPavilion']) expect(skyLightOf(pale), pale).toBe(1);
   });
 });

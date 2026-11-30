@@ -165,11 +165,19 @@ function at(x: number, z: number): number {
   return s - Math.floor(s);
 }
 
-/** Which model each tree is: by where it stands, in the grove's shares. */
-export function sortGrove<T extends { x: number; z: number }>(grove: { model: TreeModel; share: number }[], trees: T[]): Map<TreeModel, T[]> {
+/**
+ * Which model each tree is: by where it stands, in the grove's shares; or the one it was planted as
+ * (site.ts, GROVES), if the region grows that kind.
+ */
+export function sortGrove<T extends { x: number; z: number; model?: string }>(grove: { model: TreeModel; share: number }[], trees: T[]): Map<TreeModel, T[]> {
   const out = new Map<TreeModel, T[]>(grove.map((g) => [g.model, []]));
   const total = grove.reduce((s, g) => s + g.share, 0);
   for (const t of trees) {
+    const planted = t.model && out.get(t.model as TreeModel);
+    if (planted) {
+      planted.push(t);
+      continue;
+    }
     let u = at(t.x, t.z) * total;
     const g = grove.find((k) => (u -= k.share) < 0) ?? grove[grove.length - 1];
     out.get(g.model)!.push(t);

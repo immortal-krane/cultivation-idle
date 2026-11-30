@@ -287,11 +287,15 @@ export function peopleFor(site: Site): People {
   // The sect: its rivals by the main hall, its disciples drilling in the courtyard.
   if (site.sect) {
     const sectId = site.sect.id;
+    // A seat laid out from the map says where its people stand (site.ts, SEAT_PLAN); every other
+    // sect stands them on the plan they all share.
+    const stand = site.sect.stand;
     const rivals = RIVALS.filter((r) => r.sect === sectId);
     // A fourth beside the third, mirrored, for a sect with four (the puppeteer joined the Nine Star Pavilion, roadmap stage 41).
     const spots = [[-5.5, -1.5], [5.5, -1.5], [-5, 17], [5, 17]];
     rivals.forEach((r, i) => {
-      const at = sectAt(site, spots[i % spots.length][0], spots[i % spots.length][1]);
+      const s = stand?.rivals[i % stand.rivals.length];
+      const at = s ? { x: s[0], z: s[1] } : sectAt(site, spots[i % spots.length][0], spots[i % spots.length][1]);
       npcs.push(castNpc(r.id, at, 0));
     });
     const style = SECT_STYLE[sectId];
@@ -302,9 +306,10 @@ export function peopleFor(site: Site): People {
     for (const e of eldersOf(sectId)) {
       const k = used[e.role] ?? 0;
       used[e.role] = k + 1;
+      const own = stand?.[e.role === 'head' ? 'head' : 'elder'][k];
       const spot = eSpots[e.role][k];
-      if (!spot) continue;
-      const at = sectAt(site, spot[0], spot[1]);
+      if (stand ? !own : !spot) continue;
+      const at = own ? { x: own[0], z: own[1] } : sectAt(site, spot[0], spot[1]);
       npcs.push({
         id: `elder:${e.id}`,
         kind: 'elder',
@@ -319,13 +324,14 @@ export function peopleFor(site: Site): People {
     }
     // Three of the four have a practice dummy in front of them (site.ts, sectProps).
     DRILL_SPOTS.forEach(([lx, lz], i) => {
-      const at = sectAt(site, lx, lz);
+      const own = stand?.drill[i];
+      const at = own ? { x: own[0], z: own[1] } : sectAt(site, lx, lz);
       npcs.push({
         id: `disciple:${sectId}:${i}`,
         kind: 'disciple',
         name: `${SECT_BY_ID[sectId]?.name ?? 'Sect'} disciple`,
         ...at,
-        facing: lx < 0 ? Math.PI / 2 : -Math.PI / 2,
+        facing: own ? own[2] : lx < 0 ? Math.PI / 2 : -Math.PI / 2,
         drilling: true,
         look: { robe: style?.wall ?? '#e0dcd0', trim: style?.roof ?? '#3a4a5a', hair: '#17181b', gender: i % 2 ? 'female' : 'male' },
         model: i % 2 ? 'discipleFemale' : 'discipleMale',
