@@ -1344,8 +1344,17 @@ const VOW_REPAIR_AFFINITY = 40;
 /** No Chronicle is numbered this high by play (the log keeps 200 lines); an id above it came from a mistake. */
 const MAX_LOG_ID = 1e12;
 
-export function upgradeRaw(input: unknown): GameState {
-  const { state, replaced } = upgrade(input);
+/**
+ * Where a save came from, which decides what proves it was not edited. `stored`: this device's own
+ * storage and the game's own copies, checked by `sum` when it has one. `export`: an export string,
+ * which the game has always written with a `sum`, so one without it was taken out by hand. `cloud`:
+ * the account's row, kept as JSONB, which reorders keys, so it carries `csum` over a key-sorted copy
+ * (cloudSum) instead; a row without one was written by a build from before it and is not accused.
+ */
+export type SaveSource = 'stored' | 'export' | 'cloud';
+
+export function upgradeRaw(input: unknown, source: SaveSource = 'stored'): GameState {
+  const { state, replaced } = upgrade(input, source);
   sayReplaced(state, replaced, false);
   return state;
 }
@@ -1364,7 +1373,7 @@ function sayReplaced(state: GameState, replaced: string[], keptAside: boolean): 
 }
 
 /** The load itself, and the path of every part it had to start afresh, at any depth (mergeDefaults). */
-function upgrade(input: unknown): { state: GameState; replaced: string[] } {
+function upgrade(input: unknown, source: SaveSource = 'stored'): { state: GameState; replaced: string[] } {
   if (!isObject(input) || typeof input.version !== 'number') throw new Error('Not a valid save.');
   // A version is a whole number the game has had. 138.5 loaded and was written back as 139.5, which
   // the next load refused as "from a newer version"; a large negative one turned the loop below
@@ -1376,8 +1385,16 @@ function upgrade(input: unknown): { state: GameState; replaced: string[] } {
   // Did this file leave the game the way it came back? A save written before checksums existed has
   // nothing to compare against and is given the benefit of the doubt rather than accused.
   const claimed = typeof raw[SUM_KEY] === 'string' ? (raw[SUM_KEY] as string) : null;
+  const claimedCloud = typeof raw[CLOUD_SUM_KEY] === 'string' ? (raw[CLOUD_SUM_KEY] as string) : null;
+  const hadSum = SUM_KEY in raw;
   delete raw[SUM_KEY];
-  const editedOutside = claimed !== null && claimed !== checksum(JSON.stringify(raw));
+  delete raw[CLOUD_SUM_KEY];
+  const editedOutside =
+    (claimed !== null && claimed !== checksum(JSON.stringify(raw))) ||
+    // Every export string the game has written since its first save version carried a sum; one
+    // without it had it taken out. Saves older than that have nothing to compare and are not accused.
+    (source === 'export' && !hadSum && raw.version >= CHECKSUM_SINCE) ||
+    (source === 'cloud' && claimedCloud !== null && claimedCloud !== cloudSum(raw));
   if (raw.version > SAVE_VERSION) throw new Error('This save is from a newer version of the game.');
   for (let v = raw.version; v < SAVE_VERSION; v++) {
     const migrate = migrations[v];
@@ -1390,6 +1407,9 @@ function upgrade(input: unknown): { state: GameState; replaced: string[] } {
   repair(state);
   // Once true, it stays true: the point of the mark is that it survives being saved again.
   if (editedOutside) state.edited = true;
+  // An edited cultivator is off the public boards (systems/heavenlyRanking.ts, rankingIneligible),
+  // whichever way it came in: this device, an import, or a cloud restore of a copy marked elsewhere.
+  if (state.edited) state.online.ranked = false;
   return { state, replaced };
 }
 
@@ -1596,6 +1616,35 @@ function checksum(text: string): string {
 
 /** The field the checksum lives in. It is excluded from its own calculation, obviously. */
 const SUM_KEY = 'sum';
+/** The cloud row's checksum (cloudSum). Kept apart from `sum`, which depends on key order. */
+const CLOUD_SUM_KEY = 'csum';
+/** The first save version the game ever wrote (the repository's first commit); every export since has a `sum`. */
+const CHECKSUM_SINCE = 21;
+
+/** The same value written with every object's keys sorted, so JSONB's reordering cannot change it. */
+function sortedJson(value: unknown): string {
+  return JSON.stringify(value, (_key, v: unknown) => {
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return v;
+    const sorted: Record<string, unknown> = {};
+    for (const k of Object.keys(v).sort()) sorted[k] = (v as Record<string, unknown>)[k];
+    return sorted;
+  });
+}
+
+/**
+ * The checksum a cloud row carries (platform/cloudSaves.ts). The row is JSONB, which stores keys in
+ * its own order and numbers as numerics, so `sum` (over the text as written) would accuse every
+ * honest player; this one is over the parsed values with sorted keys, which survive that round trip.
+ * The same caveat as checksum(): it notices an edit, it does not prevent one.
+ */
+export function cloudSum(state: unknown): string {
+  return checksum(sortedJson(state));
+}
+
+/** The state as the cloud row holds it: with its cloudSum alongside. */
+export function withCloudSum(state: GameState): GameState & { [CLOUD_SUM_KEY]: string } {
+  return { ...state, [CLOUD_SUM_KEY]: cloudSum(state) };
+}
 
 export function serialize(state: GameState): string {
   // `edited` is deliberately inside the checksum: clearing the flag by hand is itself an edit.
@@ -1613,7 +1662,7 @@ export function exportString(state: GameState): string {
 export function importString(str: string): GameState {
   const bin = atob(str.trim());
   const bytes = Uint8Array.from(bin, (ch) => ch.charCodeAt(0));
-  return deserialize(new TextDecoder().decode(bytes));
+  return upgradeRaw(JSON.parse(new TextDecoder().decode(bytes)), 'export');
 }
 
 /**

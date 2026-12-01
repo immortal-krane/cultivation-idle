@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { BOARDS, RANKING_TIERS, rankingTierOf, type BoardId, type RankingTierId } from '../data/heavenlyRanking';
 import { RACE_BY_ID } from '../data/races';
 import { realmStageName } from '../data/realms';
-import { challengeBlocker, entryKey, rankingRow, trustedBuild, type RankingEntry } from '../engine/systems/heavenlyRanking';
+import { challengeBlocker, entryKey, rankingIneligible, rankingRow, trustedBuild, type RankingEntry } from '../engine/systems/heavenlyRanking';
 import { playerDuelStats } from '../engine/systems/rivals';
 import { fetchBoard, fetchBuild, forgetBoards, placeOn, publishStanding, withdrawStanding } from '../platform/heavenlyRanking';
 import { session } from '../platform/session';
@@ -78,7 +78,7 @@ export function HeavenlyRanking() {
   }
 
   const join = async (on: boolean) => {
-    if (!me) return;
+    if (!me || (on && rankingIneligible(s))) return;
     setBusy(true);
     setError(null);
     try {
@@ -106,6 +106,8 @@ export function HeavenlyRanking() {
   };
 
   const def = BOARDS.find((b) => b.id === board)!;
+  // An edited save (systems/heavenlyRanking.ts): said once, where joining would be, never as an alert.
+  const ineligible = rankingIneligible(s);
   const valueOf = (e: RankingEntry) =>
     board === 'realm' ? realmStageName(e.realm, e.stage) : board === 'power' ? `⚔ ${fmt(e.power)}` : board === 'wealth' ? `${fmt(e.wealth)} stones` : board === 'eternity' ? `rung ${fmt(e.eternity ?? 0, 0)}` : fmt(board === 'kills' ? e.kills : e.achievements, 0);
 
@@ -119,6 +121,10 @@ export function HeavenlyRanking() {
         </span>
         {!me ? (
           <span className="text-sm">Sign in with a cloud save to join the ranking and challenge the cultivators on it. Anyone can look.</span>
+        ) : ineligible ? (
+          <span className="text-sm" role="note">
+            {ineligible} You can still look at the boards.
+          </span>
         ) : s.online.ranked ? (
           <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
             <span className="jade text-sm">You are on the ranking as {rankingRow(game).name}.</span>

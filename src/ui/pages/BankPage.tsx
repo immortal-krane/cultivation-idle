@@ -32,9 +32,8 @@ import { weaponMismatch } from '../../engine/systems/weaponStyle';
 import { WeaponWarning } from './CombatPage';
 import { PageGlyph } from '../art/Art';
 import { itemSources, itemUses } from '../../engine/systems/codex';
+import { SourceLines, UseLines } from '../ItemConnections';
 import { GOALS_MAX } from '../../engine/systems/presets';
-import { isUnlocked } from '../../engine/systems/tutorial';
-import { useGo } from '../go';
 import { FavStar } from '../FavStar';
 import { itemMark } from '../itemMark';
 import { KindMark } from '../KindMark';
@@ -1120,36 +1119,21 @@ function WornSets() {
  * where you are looking at it), each with a way straight there.
  */
 function ItemOrigins({ id }: { id: string }) {
-  const s = useGame().state;
-  const go = useGo();
-  const from = itemSources(id);
   const uses = itemUses(id);
-  const line = (key: string, text: string, page: string | null, to?: string, focus?: string) => (
-    <span key={key} className="spread text-xs" style={{ gap: 6 }}>
-      <span className="muted">{text}</span>
-      {page && page !== 'bank' && isUnlocked(s, page) && (
-        <button className="small" onClick={() => go(to ?? page, focus)}>
-          Go
-        </button>
-      )}
-    </span>
-  );
   return (
     <>
-      {from.length > 0 && (
-        <details>
-          <summary className="text-sm" style={{ cursor: 'pointer' }}>
-            Where it comes from ({from.length})
-          </summary>
-          <div className="col" style={{ gap: 2 }}>{from.map((x) => line(x.text, x.text, x.page, x.to, x.focus))}</div>
-        </details>
-      )}
+      <details>
+        <summary className="text-sm" style={{ cursor: 'pointer' }}>
+          Where it comes from ({itemSources(id).length})
+        </summary>
+        <SourceLines id={id} shown={99} titled={false} />
+      </details>
       {uses.length > 0 && (
         <details>
           <summary className="text-sm" style={{ cursor: 'pointer' }}>
-            What uses it ({uses.length})
+            What it is for ({uses.length})
           </summary>
-          <div className="col" style={{ gap: 2 }}>{uses.map((x) => line(x.text, x.text, x.page, undefined, x.focus))}</div>
+          <UseLines uses={uses} here="bank" shown={99} titled={false} />
         </details>
       )}
     </>

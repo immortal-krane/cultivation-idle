@@ -2078,8 +2078,8 @@ export interface GameState {
   version: number;
   /**
    * Set when the save's checksum did not match its contents on load — that is, when the file was
-   * edited outside the game. See `src/engine/save.ts`. It is a note, not a punishment: nothing in
-   * the game behaves differently because of it.
+   * edited outside the game. See `src/engine/save.ts`. Play is untouched; the one consequence is that
+   * this cultivator cannot stand on the public boards (systems/heavenlyRanking.ts, rankingIneligible).
    */
   edited?: boolean;
   created: boolean;

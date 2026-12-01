@@ -1,0 +1,2004 @@
+item,name,category,sources,uses,use_kinds,spends,endpoint,status
+spirit_grass,Spirit Grass,herb,5,25,Offer Craft,spent,,connected
+dew_lotus,Morning Dew Lotus,herb,6,14,Give Craft,spent,,connected
+bloodvine,Crimson Bloodvine,herb,5,15,Temper Give Craft,spent,,connected
+jade_ginseng,Jade Ginseng,herb,7,28,Give Offer Craft,spent,,connected
+hundred_year_ginseng,Hundred-Year Jade Ginseng,herb,9,7,Give Craft,spent,,connected
+flame_lily,Flame Heart Lily,herb,7,2,Give Craft,spent,,connected
+frost_orchid,Frost Soul Orchid,herb,4,14,Give Craft,spent,,connected
+earth_marrow_root,Earth Marrow Root,herb,4,5,Temper Give Craft,spent,,connected
+thunderwood_bark,Thunderstruck Wood Bark,herb,4,9,Temper Give Offer Craft,spent,,connected
+ember_ginseng,Ember Root Ginseng,herb,5,25,Give Craft,spent,,connected
+snow_lotus,Thousand-Year Snow Lotus,herb,7,10,Give Craft,spent,,connected
+dragon_blood_grass,Dragon Blood Grass,herb,6,29,Temper Give Offer Craft,spent,,connected
+soul_calming_orchid,Soul-Calming Orchid,herb,8,8,Give Craft,spent,,connected
+scorch_iron,Scorch Iron,ore,4,21,Give Offer Craft,spent,,connected
+thunder_crystal,Thunder Crystal,ore,6,30,Give Craft,spent,,connected
+frost_jade,Frost Jade,ore,6,7,Give Craft,spent,,connected
+golden_essence_ore,Golden Essence Ore,ore,7,63,Temper Give Craft,spent,,connected
+copper_ore,Spirit Copper Ore,ore,2,30,Offer Craft,spent,,connected
+iron_ore,Cold Iron Ore,ore,4,37,Temper Craft,spent,,connected
+spirit_stone_shard,Raw Spirit Stone Shard,ore,2,2,Craft,spent,,connected
+spirit_jade,Spirit Jade,ore,5,53,Give Offer Craft,spent,,connected
+black_iron,Black Meteoric Iron,ore,9,28,Temper Give Craft,spent,,connected
+earth_marrow_crystal,Earth Marrow Crystal,ore,5,8,Temper Craft,spent,,connected
+rabbit_fur,Spirit Rabbit Fur,material,2,2,Craft,spent,,connected
+wolf_pelt,Grey Wolf Pelt,material,3,2,Craft,spent,,connected
+serpent_gall,Green Serpent Gall,material,5,3,Craft,spent,,connected
+boar_tusk,Iron-back Boar Tusk,material,3,4,Temper Craft,spent,,connected
+beast_core_1,First-Tier Beast Core,material,11,18,Feed Craft,spent,,connected
+beast_core_2,Second-Tier Beast Core,material,15,30,Feed Give Craft,spent,,connected
+blood_essence,Blood Essence,material,6,6,Temper Give Craft,spent,,connected
+spider_silk,Corpse Spider Silk,material,3,3,Temper Craft,spent,,connected
+toad_venom,Marsh Toad Venom,material,2,1,Craft,spent,,connected
+beast_core_3,Third-Tier Beast Core,material,15,29,Feed Craft,spent,,connected
+beast_core_4,Fourth-Tier Beast Core,material,23,65,Feed Craft,spent,,connected
+beast_core_5,Fifth-Tier Beast Core,material,18,39,Craft,spent,,connected
+beast_core_6,Sixth-Tier Beast Core,material,11,20,Craft,spent,,connected
+beast_core_7,Seventh-Tier Beast Core,material,10,20,Craft,spent,,connected
+beast_core_8,Eighth-Tier Beast Core,material,49,40,Craft,spent,,connected
+spirit_shard,Severed Spirit Shard,material,12,19,Craft,spent,,connected
+ascendant_marrow,Ascendant Marrow,material,13,18,Craft,spent,,connected
+immortal_jade,Immortal Jade,material,15,23,Craft,spent,,connected
+void_iron,Void Iron,material,14,37,Craft,spent,,connected
+dao_fragment,Dao Fragment,material,20,62,Offer Craft,spent,,connected
+dao_seal,Dao Seal,material,14,84,Craft,spent,,connected
+severed_thread,Severed Fate Thread,material,13,84,Craft,spent,,connected
+primordial_qi,Wisp of Primordial Qi,material,13,84,Craft,spent,,connected
+law_shard,Shard of Chaos Law,material,13,86,Offer Craft,spent,,connected
+genesis_spark,Spark of Genesis,material,14,84,Craft,spent,,connected
+boundless_mote,Mote of the Boundless,material,14,84,Craft,spent,,connected
+abyss_pearl,Abyssal Pearl,material,12,84,Craft,spent,,connected
+unwritten_ink,Unwritten Ink,material,10,42,Craft,spent,,connected
+ember_scale,Ember Scorpion Scale,material,3,3,Craft,spent,,connected
+frost_wolf_fang,Frost Wolf Fang,material,2,2,Craft,spent,,connected
+thunder_eagle_feather,Thunder Eagle Feather,material,4,5,Give Craft,spent,,connected
+leviathan_scale,Leviathan Scale,material,3,2,Craft,spent,,connected
+qi_gathering_pill,Qi Gathering Pill,pill,7,1,Take,spent,,connected
+minor_healing_pill,Minor Healing Pill,pill,2,5,Take Bring Give,spent,,connected
+body_tempering_pill,Body Tempering Pill,pill,3,1,Take,spent,,connected
+iron_marrow_pill,Iron Marrow Pill,pill,2,1,Take,spent,,connected
+still_soul_pill,Still Soul Pill,pill,2,1,Take,spent,,connected
+spirit_condensing_pill,Spirit Condensing Pill,pill,2,2,Take Give,spent,,connected
+vitality_pill,Vitality Restoration Pill,pill,2,2,Take Bring,spent,,connected
+burning_blood_pill,Burning Blood Pill,pill,5,1,Take,spent,,connected
+clear_mind_pill,Clear Mind Pill,pill,2,2,Take Give,spent,,connected
+foundation_establishment_pill,Foundation Establishment Pill,pill,3,2,Take Give,spent,,connected
+calm_qi_pill,Calm Qi Pill,pill,2,1,Take,spent,,connected
+base_consolidation_pill,Base Consolidation Pill,pill,7,1,Take,spent,,connected
+meridian_mending_pill,Meridian Mending Pill,pill,3,1,Take,spent,,connected
+purity_refining_pill,Purity Refining Pill,pill,6,1,Take,spent,,connected
+greater_vitality_pill,Greater Vitality Pill,pill,2,2,Take Bring,spent,,connected
+thunder_warding_pill,Thunder-Warding Pill,pill,5,1,Take,spent,,connected
+core_condensing_pill,Golden Core Condensing Pill,pill,6,2,Take Give,spent,,connected
+supreme_vitality_pill,Supreme Vitality Pill,pill,2,2,Take Bring,spent,,connected
+heart_calming_pill,Heart-Calming Pill,pill,8,1,Take,spent,,connected
+soul_condensation_pill,Soul Condensation Pill,pill,9,2,Take Give,spent,,connected
+meridian_breaking_pill,Meridian Breaking Pill,pill,12,1,Take,spent,,connected
+gate_piercing_pill,Heaven-Gate Piercing Pill,pill,5,1,Take,spent,,connected
+gate_sundering_pill,Gate-Sundering Immortal Pill,pill,4,1,Take,spent,,connected
+spirit_spring_water,Spirit Spring Water,pill,7,2,Take Give,spent,,connected
+dao_enlightenment_tea,Dao Enlightenment Tea,material,10,2,Use Give,spent,,connected
+stele_rubbing,Ancient Stele Rubbing,material,13,3,Use Give,spent,,connected
+dao_seed_sword,Dao Seed of Sword,material,12,2,Use Give,spent,,connected
+dao_seed_strength,Dao Seed of Strength,material,3,2,Use Give,spent,,connected
+dao_seed_metal,Dao Seed of Metal,material,6,2,Use Give,spent,,connected
+dao_seed_wood,Dao Seed of Wood,material,4,2,Use Give,spent,,connected
+dao_seed_water,Dao Seed of Water,material,5,2,Use Give,spent,,connected
+dao_seed_fire,Dao Seed of Fire,material,3,2,Use Give,spent,,connected
+dao_seed_earth,Dao Seed of Earth,material,3,2,Use Give,spent,,connected
+dao_seed_lightning,Dao Seed of Lightning,material,4,2,Use Give,spent,,connected
+dao_fruit_lesser,Lesser Dao Fruit,material,9,2,Use Give,spent,,connected
+dao_fruit_greater,Greater Dao Fruit,material,13,2,Use Give,spent,,connected
+dao_fruit_heavenly,Heavenly Dao Fruit,material,27,2,Use Give,spent,,connected
+forging_iron_bone,Method: Iron Bone Refining Art,manual,5,2,Read Give,spent,,connected
+forging_jade_meridian,Method: Jade Meridian Sutra,manual,3,2,Read Give,spent,,connected
+forging_sword_marrow,Method: Sword Marrow Refinement,manual,4,2,Read Give,spent,,connected
+forging_thunder_body,Method: Thunder Body Scripture,manual,5,2,Read Give,spent,,connected
+forging_golden_blood,Method: Golden Blood Transformation,manual,5,2,Read Give,spent,,connected
+lightning_warding_talisman,Lightning Warding Talisman,talisman,6,1,Carry,spent,,connected
+wooden_sword,Peachwood Sword,weapon,1,1,Equip,equipped,,connected
+iron_sword,Cold Iron Sword,weapon,5,1,Equip,equipped,,connected
+azure_steel_sword,Azure Steel Sword,weapon,6,1,Equip,equipped,,connected
+iron_knuckles,Iron Knuckles,weapon,4,1,Equip,equipped,,connected
+tiger_bone_gauntlets,Tiger Bone Gauntlets,weapon,5,1,Equip,equipped,,connected
+hemp_robe,Outer Disciple Robe,robe,1,1,Equip,equipped,,connected
+beast_hide_robe,Beast Hide Robe,robe,2,1,Equip,equipped,,connected
+cloud_silk_robe,Cloud Silk Robe,robe,2,1,Equip,equipped,,connected
+jade_pendant,Calm Jade Pendant,treasure,2,1,Equip,equipped,,connected
+wolf_fang_charm,Wolf King Fang Charm,treasure,2,1,Equip,equipped,,connected
+koi_scale_amulet,Koi Scale Amulet,treasure,6,1,Equip,equipped,,connected
+flamesteel_sword,Flamesteel Sword,weapon,5,1,Equip,equipped,,connected
+frostbone_gauntlets,Frostbone Gauntlets,weapon,3,1,Equip,equipped,,connected
+flame_silk_robe,Flame Silk Robe,robe,3,1,Equip,equipped,,connected
+thunderwood_charm,Thunderwood Charm,treasure,4,1,Equip,equipped,,connected
+heavens_fortune_pendant,Heaven’s Fortune Pendant,treasure,8,1,Equip,equipped,,connected
+star_iron_sword,Star Iron Sword,weapon,6,2,Equip Give,equipped spent,,connected
+dragon_bone_gauntlets,Dragon Bone Gauntlets,weapon,3,1,Equip,equipped,,connected
+willow_leaf_saber,Willow-Leaf Saber,weapon,2,1,Equip,equipped,,connected
+nine_ring_saber,Nine-Ring Saber,weapon,2,1,Equip,equipped,,connected
+ember_tide_saber,Ember Tide Saber,weapon,2,1,Equip,equipped,,connected
+sky_severing_saber,Sky-Severing Saber,weapon,1,1,Equip,equipped,,connected
+ash_shaft_spear,Ash Shaft Spear,weapon,2,1,Equip,equipped,,connected
+serpent_tongue_spear,Serpent Tongue Spear,weapon,2,1,Equip,equipped,,connected
+cinder_lance,Cinder Lance,weapon,2,1,Equip,equipped,,connected
+starfall_spear,Starfall Spear,weapon,1,1,Equip,equipped,,connected
+hardwood_staff,Hardwood Staff,weapon,2,1,Equip,equipped,,connected
+iron_banded_staff,Iron-Banded Staff,weapon,2,1,Equip,equipped,,connected
+earth_marrow_staff,Earth Marrow Staff,weapon,2,1,Equip,equipped,,connected
+heaven_propping_pillar,Heaven-Propping Pillar,weapon,1,1,Equip,equipped,,connected
+leather_nine_whip,Leather Nine-Section Whip,weapon,2,1,Equip,equipped,,connected
+coiled_iron_whip,Coiled Iron Chain Whip,weapon,2,1,Equip,equipped,,connected
+scorch_chain,Scorch Chain,weapon,2,1,Equip,equipped,,connected
+thunder_serpent_chain,Thunder Serpent Chain,weapon,1,1,Equip,equipped,,connected
+bamboo_shortbow,Bamboo Shortbow,weapon,2,1,Equip,equipped,,connected
+horn_recurve_bow,Horn Recurve Bow,weapon,2,1,Equip,equipped,,connected
+ember_yew_bow,Ember Yew Bow,weapon,2,1,Equip,equipped,,connected
+thunder_eagle_bow,Thunder Eagle Bow,weapon,1,2,Equip Give,equipped spent,,connected
+hemp_puppet_threads,Hemp Puppet Threads,weapon,2,1,Equip,equipped,,connected
+silk_spirit_threads,Silk Spirit Threads,weapon,2,1,Equip,equipped,,connected
+jade_bead_threads,Jade-Bead Threads,weapon,2,1,Equip,equipped,,connected
+star_iron_threads,Star Iron Threads,weapon,1,1,Equip,equipped,,connected
+goat_hair_painting_brush,Goat-Hair Painting Brush,weapon,2,1,Equip,equipped,,connected
+weasel_hair_painting_brush,Weasel-Hair Painting Brush,weapon,2,1,Equip,equipped,,connected
+jade_handled_painting_brush,Jade-Handled Painting Brush,weapon,2,1,Equip,equipped,,connected
+phoenix_plume_painting_brush,Phoenix-Plume Painting Brush,weapon,1,1,Equip,equipped,,connected
+bamboo_writing_brush,Bamboo Writing Brush,weapon,2,1,Equip,equipped,,connected
+rabbit_hair_writing_brush,Purple Rabbit-Hair Brush,weapon,2,1,Equip,equipped,,connected
+ivory_writing_brush,Spirit Ivory Writing Brush,weapon,2,1,Equip,equipped,,connected
+dragon_whisker_writing_brush,Dragon-Whisker Writing Brush,weapon,1,1,Equip,equipped,,connected
+paper_war_fan,Paper War Fan,weapon,2,1,Equip,equipped,,connected
+iron_ribbed_fan,Iron-Ribbed Fan,weapon,2,1,Equip,equipped,,connected
+cinder_feather_fan,Cinder Feather Fan,weapon,2,1,Equip,equipped,,connected
+frost_cloud_fan,Frost Cloud Fan,weapon,1,1,Equip,equipped,,connected
+sea_sovereign_pearl,Sea Sovereign Pearl,treasure,3,1,Equip,equipped,,connected
+leviathan_scale_robe,Leviathan Scale Robe,robe,2,1,Equip,equipped,,connected
+manual_nine_suns,Scroll: Nine Suns Scripture,manual,3,2,Read Give,spent,,connected
+manual_frozen_heart,Scroll: Frozen Heart Sutra,manual,3,2,Read Give,spent,,connected
+manual_evergreen_pine,Scroll: Evergreen Pine Canon,manual,12,2,Read Give,spent,,connected
+manual_furnace_heart,Scroll: Furnace Heart Scripture,manual,3,2,Read Give,spent,,connected
+manual_rooted_mountain,Scroll: Rooted Mountain Sutra,manual,3,2,Read Give,spent,,connected
+manual_moon_tide,Scroll: Moon-Tide Classic,manual,2,2,Read Give,spent,,connected
+manual_thousand_edge,Scroll: Thousand-Edge Canon,manual,4,2,Read Give,spent,,connected
+manual_kiln_fire,Scroll: Kiln Fire Sutra,manual,13,2,Read Give,spent,,connected
+manual_water_fire,Scroll: Water and Fire Dual Canon,manual,1,2,Read Give,spent,,connected
+manual_metal_wood,Scroll: Metal and Wood Shearing Art,manual,1,2,Read Give,spent,,connected
+manual_three_talent,Scroll: Three Talent Scripture,manual,2,2,Read Give,spent,,connected
+manual_five_elements,Jade Slip: Five Elements Primordial Sutra,manual,10,2,Read Give,spent,,connected
+manual_mountain_sea,Scroll: Mountain and Sea Canon,manual,3,2,Read Give,spent,,connected
+manual_azure_wood,Scroll: Azure Wood Scripture,manual,2,2,Read Give,spent,,connected
+manual_blazing_sun,Scroll: Blazing Sun Art,manual,2,2,Read Give,spent,,connected
+manual_iron_mountain,Scroll: Iron Mountain Canon,manual,2,2,Read Give,spent,,connected
+manual_flowing_river,Scroll: Flowing River Sutra,manual,2,2,Read Give,spent,,connected
+manual_golden_edge,Scroll: Golden Edge Classic,manual,5,2,Read Give,spent,,connected
+tech_sword_crescent,Martial Scroll: Sword Qi Crescent,manual,4,2,Read Give,spent,,connected
+tech_flowing_water,Martial Scroll: Flowing Water Sword,manual,4,2,Read Give,spent,,connected
+tech_ten_thousand,Martial Scroll: Ten Thousand Swords Return to One,manual,5,2,Read Give,spent,,connected
+tech_bronze_skin,Martial Scroll: Bronze Skin Tempering,manual,4,2,Read Give,spent,,connected
+tech_blood_surge,Martial Scroll: Blood Qi Surge,manual,5,2,Read Give,spent,,connected
+tech_vajra,Martial Scroll: Unbreakable Vajra Body,manual,4,2,Read Give,spent,,connected
+heaven_defying_fruit,Heaven-Defying Spirit Fruit,pill,55,1,Take,spent,,connected
+manual_primordial_chaos,Jade Slip: Primordial Chaos Scripture,manual,13,2,Read Give,spent,,connected
+manual_sword_sovereign,Jade Slip: Sword Sovereign Canon,manual,4,2,Read Give,spent,,connected
+manual_vermilion_bird,Jade Slip: Vermilion Bird Sutra,manual,4,2,Read Give,spent,,connected
+manual_black_tortoise,Jade Slip: Black Tortoise Classic,manual,4,2,Read Give,spent,,connected
+manual_azure_dragon,Jade Slip: Azure Dragon Art,manual,11,2,Read Give,spent,,connected
+manual_qilin_earth,Jade Slip: Qilin Earth Mandate,manual,3,2,Read Give,spent,,connected
+soul_essence,Soul Essence,material,10,8,Contemplate Give Craft,spent,,connected
+gu_venom,Gu Venom,material,3,2,Give Craft,spent,,connected
+soul_nourishing_pill,Soul Nourishing Pill,pill,2,1,Take,spent,,connected
+venom_essence_pill,Venom Essence Pill,pill,2,2,Take Give,spent,,connected
+tech_soul_needle,Martial Scroll: Soul Needle,manual,7,2,Read Give,spent,,connected
+tech_mind_shatter,Martial Scroll: Mind Shatter,manual,5,2,Read Give,spent,,connected
+tech_soul_ward,Martial Scroll: Soul Ward,manual,3,2,Read Give,spent,,connected
+tech_soul_execution,Martial Scroll: Heavenly Soul Execution,manual,4,2,Read Give,spent,,connected
+tech_fire_bolt,Martial Scroll: Fire Bolt,manual,2,2,Read Give,spent,,connected
+tech_earth_spike,Martial Scroll: Earth Spike,manual,3,2,Read Give,spent,,connected
+tech_metal_blades,Martial Scroll: Golden Blade Storm,manual,2,2,Read Give,spent,,connected
+tech_tidal_wave,Martial Scroll: Tidal Wave,manual,1,2,Read Give,spent,,connected
+tech_verdant_storm,Martial Scroll: Verdant Storm,manual,1,2,Read Give,spent,,connected
+tech_cataclysm,Martial Scroll: Five Elements Cataclysm,manual,1,2,Read Give,spent,,connected
+tech_venom_palm,Martial Scroll: Venom Palm,manual,3,2,Read Give,spent,,connected
+tech_miasma_cloud,Martial Scroll: Miasma Cloud,manual,2,2,Read Give,spent,,connected
+tech_corrosive_gu,Martial Scroll: Corrosive Gu,manual,2,2,Read Give,spent,,connected
+tech_venom_burst,Martial Scroll: Myriad Venom Burst,manual,3,2,Read Give,spent,,connected
+tech_trapping_array,Martial Scroll: Trapping Array,manual,3,2,Read Give,spent,,connected
+tech_sword_qi_array,Martial Scroll: Sword Qi Array,manual,3,2,Read Give,spent,,connected
+tech_heaven_locking,Martial Scroll: Heaven-Locking Array,manual,3,2,Read Give,spent,,connected
+tech_myriad_killing,Martial Scroll: Myriad Killing Array,manual,2,2,Read Give,spent,,connected
+spirit_wood,Spirit Wood,wood,2,29,Offer Craft,spent,,connected
+ironwood,Ironwood,wood,3,24,Give Craft,spent,,connected
+cloud_pine,Cloud Pine,wood,2,2,Craft,spent,,connected
+ember_wood,Ember Wood,wood,1,20,Offer Craft,spent,,connected
+frost_pine,Frost Pine,wood,1,19,Give Craft,spent,,connected
+pill_dregs,Pill Dregs,material,1,1,Fertilize,spent,,connected
+refining_stone,Refining Stone,material,10,1,Refine,spent,,connected
+talisman_paper,Talisman Paper,material,2,12,Craft,spent,,connected
+cloud_paper,Cloud Talisman Paper,material,1,9,Give Craft,spent,,connected
+spirit_ink,Spirit Ink,material,1,15,Give Craft,spent,,connected
+array_flag,Array Flag,material,2,5,Craft,spent,,connected
+jade_array_flag,Jade Array Flag,material,2,14,Give Craft,spent,,connected
+beast_meat,Beast Meat,material,14,25,Temper Craft,spent,,connected
+spirit_rice,Spirit Rice,herb,5,20,Craft,spent,,connected
+bronze_furnace,Bronze Pill Furnace,tool,3,1,Set up,equipped,,connected
+jade_furnace,Jade Pill Furnace,tool,3,1,Set up,equipped,,connected
+purple_gold_furnace,Purple-Gold Furnace,tool,3,1,Set up,equipped,,connected
+star_iron_furnace,Star Iron Furnace,tool,1,1,Set up,equipped,,connected
+iron_hammer,Iron Forging Hammer,tool,2,1,Set up,equipped,,connected
+jade_hammer,Spirit Jade Hammer,tool,2,1,Set up,equipped,,connected
+scorch_hammer,Scorch Iron Hammer,tool,2,1,Set up,equipped,,connected
+star_hammer,Star-Falling Hammer,tool,1,1,Set up,equipped,,connected
+wolf_hair_brush,Wolf-Hair Talisman Brush,tool,2,1,Set up,equipped,,connected
+jade_brush,Spirit Jade Brush,tool,2,1,Set up,equipped,,connected
+parasol_brush,Phoenix-Parasol Brush,tool,2,1,Set up,equipped,,connected
+star_brush,Star-Marrow Brush,tool,1,1,Set up,equipped,,connected
+bronze_compass,Bronze Array Compass,tool,2,1,Set up,equipped,,connected
+jade_compass,Jade Array Compass,tool,2,1,Set up,equipped,,connected
+thunder_compass,Thunder-Iron Array Compass,tool,2,1,Set up,equipped,,connected
+heaven_compass,Heaven-Reading Compass,tool,1,1,Set up,equipped,,connected
+iron_wok,Iron Spirit Wok,tool,2,1,Set up,equipped,,connected
+jade_wok,Jade-Glazed Wok,tool,2,1,Set up,equipped,,connected
+scorch_wok,Scorch Iron Wok,tool,2,1,Set up,equipped,,connected
+star_wok,Star Iron Wok,tool,1,1,Set up,equipped,,connected
+iron_knife,Iron Carving Knife,tool,2,1,Set up,equipped,,connected
+jade_knife,Spirit Jade Carving Knife,tool,2,1,Set up,equipped,,connected
+scorch_knife,Scorch Iron Carving Knife,tool,2,1,Set up,equipped,,connected
+star_knife,Star-Falling Carving Knife,tool,1,1,Set up,equipped,,connected
+earth_fire_seed,Earth Fire Seed,tool,6,1,Set up,equipped,,connected
+salamander_flame,Salamander Flame,tool,5,1,Set up,equipped,,connected
+cold_soul_flame,Cold Soul Flame,tool,3,1,Set up,equipped,,connected
+nine_nether_flame,Nine Nether Flame,tool,6,2,Set up Give,equipped spent,,connected
+marsh_venom_talisman,Marsh Venom Needle Talisman,talisman,2,1,Carry,spent,,connected
+fireball_talisman,Fireball Talisman,talisman,2,2,Carry Give,spent,,connected
+golden_shield_talisman,Golden Shield Talisman,talisman,2,1,Carry,spent,,connected
+escape_talisman,Escape Talisman,talisman,2,1,Carry,spent,,connected
+qi_gathering_talisman,Qi Gathering Talisman,talisman,2,1,Use,spent,,connected
+thunder_talisman,Thunder Talisman,talisman,2,1,Carry,spent,,connected
+flame_dragon_talisman,Flame Dragon Talisman,talisman,2,1,Carry,spent,,connected
+disc_lesserGathering,Formation Disc: Lesser Spirit Gathering Array,formation,1,1,Lay out,equipped,,connected
+disc_herbNurturing,Formation Disc: Herb Nurturing Array,formation,1,1,Lay out,equipped,,connected
+disc_stabilizing,Formation Disc: Base Stabilizing Array,formation,2,1,Lay out,equipped,,connected
+disc_mindClearing,Formation Disc: Mind Clearing Array,formation,1,1,Lay out,equipped,,connected
+disc_spiritGathering,Formation Disc: Spirit Gathering Array,formation,2,1,Lay out,equipped,,connected
+disc_bodyCleansing,Formation Disc: Body Cleansing Array,formation,1,1,Lay out,equipped,,connected
+disc_killing,Formation Disc: Five Elements Killing Array,formation,1,1,Lay out,equipped,,connected
+disc_tribulationWarding,Formation Disc: Tribulation Warding Array,formation,2,1,Lay out,equipped,,connected
+disc_greaterGathering,Formation Disc: Greater Spirit Gathering Array,formation,1,1,Lay out,equipped,,connected
+disc_heavensFavour,Formation Disc: Heaven’s Favour Array,formation,3,1,Lay out,equipped,,connected
+disc_ironFurnace,Formation Disc: Iron Furnace Array,formation,1,1,Lay out,equipped,,connected
+disc_soulStilling,Formation Disc: Soul Stilling Array,formation,1,1,Lay out,equipped,,connected
+disc_fiveElementsHarvest,Formation Disc: Five Elements Harvest Array,formation,1,1,Lay out,equipped,,connected
+disc_ninePalaces,Formation Disc: Nine Palaces Refining Array,formation,2,1,Lay out,equipped,,connected
+disc_heavenEarthGathering,Formation Disc: Heaven and Earth Great Gathering Array,formation,2,1,Lay out,equipped,,connected
+disc_heartGuarding,Formation Disc: Heart-Guarding Array,formation,2,1,Lay out,equipped,,connected
+disc_longevity,Formation Disc: Longevity Array,formation,2,1,Lay out,equipped,,connected
+disc_zhouTianStar,Formation Disc: Zhou Tian Star Array,formation,2,1,Lay out,equipped,,connected
+steamed_spirit_rice,Steamed Spirit Rice,food,2,2,Eat Feed,spent,,connected
+roast_beast_meat,Roast Beast Meat,food,2,2,Eat Feed,spent,,connected
+herb_braised_meat,Herb-Braised Meat,food,2,2,Eat Feed,spent,,connected
+bloodvine_stew,Bloodvine Stew,food,2,3,Eat Feed Give,spent,,connected
+jade_ginseng_soup,Jade Ginseng Soup,food,2,3,Eat Feed Give,spent,,connected
+ember_skewers,Ember Scorpion Skewers,food,2,3,Eat Feed Give,spent,,connected
+dragon_blood_feast,Dragon Blood Feast,food,2,3,Eat Feed Give,spent,,connected
+longevity_pill,Longevity Pill,pill,2,1,Take,spent,,connected
+tortoise_longevity_pill,Black Tortoise Longevity Pill,pill,2,1,Take,spent,,connected
+egg_jadeRabbit,Jade Moon Rabbit Egg,egg,2,1,Hatch,spent,,connected
+egg_cloudFox,Nine-Tailed Cloud Fox Egg,egg,2,2,Hatch Give,spent,,connected
+egg_ironTortoise,Iron-Shell Tortoise Egg,egg,1,1,Hatch,spent,,connected
+egg_frostSerpent,Frost Soul Serpent Egg,egg,2,1,Hatch,spent,,connected
+egg_guWorm,Gold-Thread Gu Egg,egg,1,1,Hatch,spent,,connected
+egg_thunderRoc,Thunder Roc Chick Egg,egg,2,1,Hatch,spent,,connected
+egg_emberSalamander,Ember Salamander Egg,egg,1,1,Hatch,spent,,connected
+egg_qilin,Qilin Cub Egg,egg,7,1,Hatch,spent,,connected
+egg_moonToad,Three-Legged Moon Toad Egg,egg,2,1,Hatch,spent,,connected
+egg_kunPeng,Kun-Peng Hatchling Egg,egg,3,1,Hatch,spent,,connected
+egg_vermilionPhoenix,Vermilion Phoenix Chick Egg,egg,3,1,Hatch,spent,,connected
+egg_azureDragon,Azure Dragon Whelp Egg,egg,4,1,Hatch,spent,,connected
+egg_netherHound,Nether Hound Pup Egg,egg,1,1,Hatch,spent,,connected
+egg_lanternMoth,Lantern Moth Egg,egg,1,1,Hatch,spent,,connected
+egg_boneWyvern,Bone Wyvern Hatchling Egg,egg,1,1,Hatch,spent,,connected
+egg_bloodJiao,Blood Jiao Egg,egg,1,1,Hatch,spent,,connected
+egg_yinYangKoi,Yin-Yang Koi Egg,egg,1,1,Hatch,spent,,connected
+egg_baize,Moonlit Bai Ze Egg,egg,1,1,Hatch,spent,,connected
+egg_chaosTaotie,Taotie Whelp Egg,egg,2,1,Hatch,spent,,connected
+egg_chaosQiongqi,Qiongqi Cub Egg,egg,2,1,Hatch,spent,,connected
+egg_chaosTaowu,Taowu Calf Egg,egg,4,1,Hatch,spent,,connected
+egg_chaosHundun,Hundun Hatchling Egg,egg,3,1,Hatch,spent,,connected
+beast_feed,Beast Feed,material,2,1,Feed,spent,,connected
+spirit_beast_feed,Spirit Beast Feed,material,2,1,Feed,spent,,connected
+blood_marrow_feed,Blood Marrow Feed,material,2,1,Feed,spent,,connected
+puppet_joint,Puppet Joints,material,2,7,Craft,spent,,connected
+spirit_thread,Spirit Thread,material,1,16,Give Craft,spent,,connected
+puppet_jade_core,Puppet Jade Core,material,1,11,Give Craft,spent,,connected
+puppet_woodenGatherer,Wooden Gatherer Puppet,puppet,1,1,Install,equipped,,connected
+puppet_ironMiner,Iron Miner Puppet,puppet,1,1,Install,equipped,,connected
+puppet_bronzeGuardian,Bronze Guardian Puppet,puppet,1,1,Install,equipped,,connected
+puppet_spiritJadeWorker,Spirit Jade Worker Puppet,puppet,1,1,Install,equipped,,connected
+puppet_bladePuppet,Thousand-Blade Puppet,puppet,1,1,Install,equipped,,connected
+puppet_starIronWorker,Star Iron Worker Puppet,puppet,1,1,Install,equipped,,connected
+puppet_heavenlyGeneral,Heavenly General Puppet,puppet,1,1,Install,equipped,,connected
+puppet_ironBloodWarden,Iron-Blood Warden Puppet,puppet,1,1,Install,equipped,,connected
+puppet_cloudTending,Cloud-Tending Worker Puppet,puppet,1,1,Install,equipped,,connected
+puppet_nineDragon,Nine-Dragon War Puppet,puppet,1,1,Install,equipped,,connected
+puppet_myriadHands,Myriad-Hands Worker Puppet,puppet,1,1,Install,equipped,,connected
+puppet_furnaceTender,Furnace-Tending Puppet,puppet,1,1,Install,equipped,,connected
+puppet_anvilStriker,Anvil-Striking Puppet,puppet,1,1,Install,equipped,,connected
+puppet_brushHolder,Brush-Holding Puppet,puppet,1,1,Install,equipped,,connected
+puppet_myriadArtisan,Myriad-Artisan Puppet,puppet,1,1,Install,equipped,,connected
+puppet_heavenSplitting,Heaven-Splitting Colossus,puppet,1,1,Install,equipped,,connected
+puppet_immortalGeneral,Immortal General Puppet,puppet,1,1,Install,equipped,,connected
+puppet_daoArtisan,Dao-Artisan Puppet,puppet,1,1,Install,equipped,,connected
+puppet_primevalColossus,Primeval Colossus,puppet,1,1,Install,equipped,,connected
+fate_thread,Fate Thread,material,25,1,Read,spent,,connected
+star_fragment,Star Fragment,material,18,2,Read Give,spent,,connected
+starlight_essence,Starlight Essence,material,6,1,Craft,spent,,connected
+star_marrow,Star Marrow,material,14,2,Craft,spent,,connected
+moonshadow_grass,Moonshadow Grass,herb,5,4,Craft,spent,,connected
+purple_lingzhi,Purple Cloud Lingzhi,herb,8,7,Give Craft,spent,,connected
+nine_leaf_clover,Nine-Leaf Spirit Clover,herb,1,4,Craft,spent,,connected
+sunfire_chrysanthemum,Sunfire Chrysanthemum,herb,2,4,Craft,spent,,connected
+coiling_dragon_root,Coiling Dragon Root,herb,1,5,Temper Craft,spent,,connected
+bodhi_leaf,Bodhi Enlightenment Leaf,herb,4,8,Give Craft,spent,,connected
+starlight_dew_grass,Starlight Dew Grass,herb,4,5,Give Craft,spent,,connected
+blood_jade_ginseng,Blood Jade Ginseng,herb,2,7,Temper Craft,spent,,connected
+tribulation_lotus,Heavenly Tribulation Lotus,herb,6,6,Craft,spent,,connected
+immortal_peach_blossom,Immortal Peach Blossom,herb,4,6,Temper Craft,spent,,connected
+cinnabar,Spirit Cinnabar,ore,4,2,Give Craft,spent,,connected
+violet_gold_ore,Violet Gold Ore,ore,3,3,Craft,spent,,connected
+starsilver_ore,Starsilver Ore,ore,3,4,Offer Craft,spent,,connected
+nether_iron,Nether Iron,ore,1,2,Temper Craft,spent,,connected
+dragonvein_jade,Dragonvein Jade,ore,5,4,Craft,spent,,connected
+moonsilver,Moonsilver,ore,1,4,Craft,spent,,connected
+primordial_crystal,Primordial Earth Crystal,ore,3,1,Craft,spent,,connected
+sun_gold,Divine Sun Gold,ore,1,2,Craft,spent,,connected
+starfall_iron,Starfall Core Iron,ore,4,6,Temper Give Craft,spent,,connected
+eternal_frost_iron,Eternal Frost Iron,ore,1,2,Craft,spent,,connected
+chaos_crystal,Chaos Crystal,ore,5,3,Craft,spent,,connected
+sky_mending_stone,Sky-Mending Stone,ore,5,2,Temper Craft,spent,,connected
+peach_wood,Peachwood,wood,3,1,Craft,spent,,connected
+purple_bamboo,Purple Bamboo,wood,2,2,Offer Craft,spent,,connected
+blood_maple,Blood Maple,wood,3,1,Craft,spent,,connected
+lightning_jujube,Lightning-Struck Jujube,wood,1,1,Craft,spent,,connected
+ghost_willow,Ghost Willow,wood,3,1,Craft,spent,,connected
+phoenix_parasol,Phoenix Parasol Wood,wood,2,4,Give Craft,spent,,connected
+soul_nurturing_wood,Soul-Nurturing Wood,wood,1,4,Offer Craft,spent,,connected
+golden_silk_nanmu,Golden-Silk Nanmu,wood,3,4,Give Craft,spent,,connected
+iron_blood_cypress,Iron-Blood Cypress,wood,1,1,Craft,spent,,connected
+heaven_reaching_pine,Heaven-Reaching Pine,wood,1,1,Craft,spent,,connected
+dragon_blood_tree,Dragon’s Blood Tree,wood,1,1,Craft,spent,,connected
+jianmu_branch,Jianmu Branch,wood,1,3,Craft,spent,,connected
+fusang_wood,Fusang Wood,wood,1,1,Craft,spent,,connected
+moon_laurel,Moon Laurel,wood,1,1,Craft,spent,,connected
+world_tree_heartwood,World Tree Heartwood,wood,2,1,Craft,spent,,connected
+cinnabar_ink,Cinnabar Spirit Ink,material,1,20,Give Craft,spent,,connected
+peachwood_ward_talisman,Peachwood Warding Talisman,talisman,2,1,Carry,spent,,connected
+ghost_binding_talisman,Ghost-Willow Binding Talisman,talisman,2,1,Carry,spent,,connected
+parasol_paper,Parasol Talisman Paper,material,1,3,Give Craft,spent,,connected
+nine_heavens_thunder_talisman,Nine Heavens Thunder Talisman,talisman,2,1,Carry,spent,,connected
+nanmu_paper,Nanmu Talisman Paper,material,1,4,Craft,spent,,connected
+tortoise_shield_talisman,Tortoise-Shell Shield Talisman,talisman,2,1,Carry,spent,,connected
+heaven_sheltering_talisman,Heaven-Sheltering Talisman,talisman,2,1,Use,spent,,connected
+heart_mirror_talisman,Heart-Mirror Talisman,talisman,2,1,Use,spent,,connected
+soul_severing_talisman,Soul-Severing Talisman,talisman,2,1,Carry,spent,,connected
+jianmu_paper,Jianmu Talisman Paper,material,1,2,Craft,spent,,connected
+sun_devouring_talisman,Sun-Devouring Talisman,talisman,2,1,Carry,spent,,connected
+heavens_mandate_talisman,Heaven’s Mandate Talisman,talisman,2,1,Use,spent,,connected
+starsilver_array_flag,Starsilver Array Flag,material,1,4,Give Craft,spent,,connected
+jianmu_array_flag,Jianmu Array Flag,material,1,3,Craft,spent,,connected
+lotus_root_congee,Lotus Root Congee,food,2,2,Eat Feed,spent,,connected
+serpent_soup,Green Serpent Soup,food,2,2,Eat Feed,spent,,connected
+frost_dumplings,Frost Orchid Dumplings,food,2,2,Eat Feed,spent,,connected
+ember_hotpot,Ember Ginseng Hotpot,food,2,2,Eat Feed,spent,,connected
+moonshadow_wine,Moonshadow Rice Wine,food,2,2,Eat Feed,spent,,connected
+snow_lotus_soup,Snow Lotus Sweet Soup,food,2,2,Eat Feed,spent,,connected
+lingzhi_braise,Lingzhi-Braised Beast,food,2,2,Eat Feed,spent,,connected
+clover_salad,Nine-Leaf Clover Salad,food,2,2,Eat Feed,spent,,connected
+chrysanthemum_tea,Sunfire Chrysanthemum Tea,food,2,2,Eat Feed,spent,,connected
+bodhi_tea,Bodhi Leaf Tea,food,2,2,Eat Feed,spent,,connected
+dragon_root_feast,Coiling Dragon Feast,food,2,2,Eat Feed,spent,,connected
+starlight_banquet,Starlight Dew Banquet,food,1,2,Eat Feed,spent,,connected
+peach_banquet,Immortal Peach Banquet,food,1,3,Eat Feed Give,spent,,connected
+lotus_seed_cake,Lotus Seed Cake,material,2,1,Feed,spent,,connected
+bloodvine_jerky,Bloodvine Jerky,material,2,1,Feed,spent,,connected
+serpent_gall_broth,Serpent Gall Broth,material,2,1,Feed,spent,,connected
+ember_kibble,Ember Scale Kibble,material,2,1,Feed,spent,,connected
+ember_ginseng_gruel,Ember Ginseng Gruel,material,2,1,Feed,spent,,connected
+moonshadow_rice_balls,Moonshadow Rice Balls,material,2,1,Feed,spent,,connected
+dragon_blood_paste,Dragon Blood Paste,material,2,1,Feed,spent,,connected
+lingzhi_spirit_cake,Lingzhi Spirit Cake,material,2,1,Feed,spent,,connected
+core_marrow_broth,Core Marrow Broth,material,2,1,Feed,spent,,connected
+sunfire_honey,Sunfire Honey,material,1,2,Feed Craft,spent,,connected
+qilin_grass_bundle,Qilin Grass Bundle,material,2,1,Feed,spent,,connected
+bodhi_leaf_mash,Bodhi Leaf Mash,material,2,1,Feed,spent,,connected
+starlight_nectar,Starlight Dew Nectar,material,2,1,Feed,spent,,connected
+immortal_peach_nectar,Immortal Peach Nectar,material,2,1,Feed,spent,,connected
+maple_joint,Maple-Lacquer Joints,material,1,3,Craft,spent,,connected
+starsilver_thread,Starsilver Thread,material,1,3,Craft,spent,,connected
+soul_nurturing_core,Soul-Nurturing Core,material,1,4,Craft,spent,,connected
+nanmu_frame,Nanmu Puppet Frame,material,1,3,Craft,spent,,connected
+starfall_core,Starfall Puppet Core,material,2,2,Craft,spent,,connected
+moonshadow_calming_pill,Moonshadow Calming Pill,pill,2,1,Take,spent,,connected
+lingzhi_longevity_pill,Lingzhi Longevity Pill,pill,3,1,Take,spent,,connected
+nine_leaf_fortune_pill,Nine-Leaf Fortune Pill,pill,3,1,Take,spent,,connected
+spirit_severing_pill,Spirit Severing Pill,pill,3,2,Take Give,spent,,connected
+dragon_root_marrow_pill,Dragon Root Marrow Pill,pill,1,1,Take,spent,,connected
+hourglass_borrowed_years,Hourglass of Borrowed Years,tool,1,1,Turn,required,,connected
+craft_treatise,Treatise on the Crafts,pill,2,1,Take,spent,,connected
+bodhi_insight_pill,Bodhi Insight Pill,pill,4,1,Take,spent,,connected
+void_crossing_pill,Void Crossing Pill,pill,2,2,Take Give,spent,,connected
+blood_jade_rebirth_pill,Blood Jade Rebirth Pill,pill,1,1,Take,spent,,connected
+tribulation_lotus_pill,Tribulation Lotus Pill,pill,4,1,Take,spent,,connected
+immortal_peach_pill,Immortal Peach Pill,pill,33,1,Take,spent,,connected
+hg_4_jian,Soulforged Sword,weapon,1,1,Equip,equipped,,connected
+hg_4_dao,Soulforged Sabre,weapon,1,1,Equip,equipped,,connected
+hg_4_qiang,Soulforged Spear,weapon,1,1,Equip,equipped,,connected
+hg_4_gun,Soulforged Staff,weapon,1,1,Equip,equipped,,connected
+hg_4_bian,Soulforged Whip,weapon,1,1,Equip,equipped,,connected
+hg_4_shan,Soulforged Fan,weapon,1,1,Equip,equipped,,connected
+hg_4_fist,Soulforged Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_4_gong,Soulforged Bow,weapon,1,1,Equip,equipped,,connected
+hg_4_xian,Soulforged Threads,weapon,1,1,Equip,equipped,,connected
+hg_4_huabi,Soulforged Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_4_maobi,Soulforged Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_4_robe,Soulforged Robe,robe,1,1,Equip,equipped,,connected
+hg_4_charm,Soulforged Charm,treasure,2,1,Equip,equipped,,connected
+hg_4_pill,Soulforged Ascension Pill,pill,2,2,Take Give,spent,,connected
+hg_6_jian,Voidtouched Sword,weapon,1,1,Equip,equipped,,connected
+hg_6_dao,Voidtouched Sabre,weapon,2,1,Equip,equipped,,connected
+hg_6_qiang,Voidtouched Spear,weapon,2,1,Equip,equipped,,connected
+hg_6_gun,Voidtouched Staff,weapon,2,1,Equip,equipped,,connected
+hg_6_bian,Voidtouched Whip,weapon,2,1,Equip,equipped,,connected
+hg_6_shan,Voidtouched Fan,weapon,2,1,Equip,equipped,,connected
+hg_6_fist,Voidtouched Gauntlets,weapon,2,1,Equip,equipped,,connected
+hg_6_gong,Voidtouched Bow,weapon,2,1,Equip,equipped,,connected
+hg_6_xian,Voidtouched Threads,weapon,2,1,Equip,equipped,,connected
+hg_6_huabi,Voidtouched Painting Brush,weapon,2,1,Equip,equipped,,connected
+hg_6_maobi,Voidtouched Writing Brush,weapon,2,1,Equip,equipped,,connected
+hg_6_robe,Voidtouched Robe,robe,1,1,Equip,equipped,,connected
+hg_6_charm,Voidtouched Charm,treasure,7,1,Equip,equipped,,connected
+hg_6_pill,Voidtouched Ascension Pill,pill,3,2,Take Give,spent,,connected
+hg_8_jian,Ascendant Sword,weapon,1,1,Equip,equipped,,connected
+hg_8_dao,Ascendant Sabre,weapon,1,1,Equip,equipped,,connected
+hg_8_qiang,Ascendant Spear,weapon,1,1,Equip,equipped,,connected
+hg_8_gun,Ascendant Staff,weapon,1,1,Equip,equipped,,connected
+hg_8_bian,Ascendant Whip,weapon,1,1,Equip,equipped,,connected
+hg_8_shan,Ascendant Fan,weapon,1,1,Equip,equipped,,connected
+hg_8_fist,Ascendant Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_8_gong,Ascendant Bow,weapon,1,1,Equip,equipped,,connected
+hg_8_xian,Ascendant Threads,weapon,1,1,Equip,equipped,,connected
+hg_8_huabi,Ascendant Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_8_maobi,Ascendant Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_8_robe,Ascendant Robe,robe,2,1,Equip,equipped,,connected
+hg_8_charm,Ascendant Charm,treasure,2,1,Equip,equipped,,connected
+hg_8_pill,Ascendant Ascension Pill,pill,5,2,Take Give,spent,,connected
+hg_9_jian,Jade Immortal Sword,weapon,1,1,Equip,equipped,,connected
+hg_9_dao,Jade Immortal Sabre,weapon,1,1,Equip,equipped,,connected
+hg_9_qiang,Jade Immortal Spear,weapon,1,1,Equip,equipped,,connected
+hg_9_gun,Jade Immortal Staff,weapon,1,1,Equip,equipped,,connected
+hg_9_bian,Jade Immortal Whip,weapon,1,1,Equip,equipped,,connected
+hg_9_shan,Jade Immortal Fan,weapon,1,1,Equip,equipped,,connected
+hg_9_fist,Jade Immortal Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_9_gong,Jade Immortal Bow,weapon,1,1,Equip,equipped,,connected
+hg_9_xian,Jade Immortal Threads,weapon,1,1,Equip,equipped,,connected
+hg_9_huabi,Jade Immortal Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_9_maobi,Jade Immortal Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_9_robe,Jade Immortal Robe,robe,2,1,Equip,equipped,,connected
+hg_9_charm,Jade Immortal Charm,treasure,4,1,Equip,equipped,,connected
+hg_9_pill,Jade Immortal Ascension Pill,pill,4,2,Take Give,spent,,connected
+hg_11_jian,Void-Forged Sword,weapon,1,1,Equip,equipped,,connected
+hg_11_dao,Void-Forged Sabre,weapon,1,1,Equip,equipped,,connected
+hg_11_qiang,Void-Forged Spear,weapon,1,1,Equip,equipped,,connected
+hg_11_gun,Void-Forged Staff,weapon,1,1,Equip,equipped,,connected
+hg_11_bian,Void-Forged Whip,weapon,1,1,Equip,equipped,,connected
+hg_11_shan,Void-Forged Fan,weapon,1,1,Equip,equipped,,connected
+hg_11_fist,Void-Forged Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_11_gong,Void-Forged Bow,weapon,1,1,Equip,equipped,,connected
+hg_11_xian,Void-Forged Threads,weapon,1,1,Equip,equipped,,connected
+hg_11_huabi,Void-Forged Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_11_maobi,Void-Forged Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_11_robe,Void-Forged Robe,robe,2,1,Equip,equipped,,connected
+hg_11_charm,Void-Forged Charm,treasure,2,1,Equip,equipped,,connected
+hg_11_pill,Void-Forged Ascension Pill,pill,4,2,Take Give,spent,,connected
+hg_13_jian,Dao-Marked Sword,weapon,1,1,Equip,equipped,,connected
+hg_13_dao,Dao-Marked Sabre,weapon,1,1,Equip,equipped,,connected
+hg_13_qiang,Dao-Marked Spear,weapon,1,1,Equip,equipped,,connected
+hg_13_gun,Dao-Marked Staff,weapon,1,1,Equip,equipped,,connected
+hg_13_bian,Dao-Marked Whip,weapon,1,1,Equip,equipped,,connected
+hg_13_shan,Dao-Marked Fan,weapon,1,1,Equip,equipped,,connected
+hg_13_fist,Dao-Marked Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_13_gong,Dao-Marked Bow,weapon,1,1,Equip,equipped,,connected
+hg_13_xian,Dao-Marked Threads,weapon,1,1,Equip,equipped,,connected
+hg_13_huabi,Dao-Marked Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_13_maobi,Dao-Marked Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_13_robe,Dao-Marked Robe,robe,2,1,Equip,equipped,,connected
+hg_13_charm,Dao-Marked Charm,treasure,4,1,Equip,equipped,,connected
+hg_13_pill,Dao-Marked Ascension Pill,pill,4,2,Take Give,spent,,connected
+hg_15_jian,Ageless Sword,weapon,1,1,Equip,equipped,,connected
+hg_15_dao,Ageless Sabre,weapon,1,1,Equip,equipped,,connected
+hg_15_qiang,Ageless Spear,weapon,1,1,Equip,equipped,,connected
+hg_15_gun,Ageless Staff,weapon,1,1,Equip,equipped,,connected
+hg_15_bian,Ageless Whip,weapon,1,1,Equip,equipped,,connected
+hg_15_shan,Ageless Fan,weapon,1,1,Equip,equipped,,connected
+hg_15_fist,Ageless Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_15_gong,Ageless Bow,weapon,1,1,Equip,equipped,,connected
+hg_15_xian,Ageless Threads,weapon,1,1,Equip,equipped,,connected
+hg_15_huabi,Ageless Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_15_maobi,Ageless Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_15_robe,Ageless Robe,robe,2,1,Equip,equipped,,connected
+hg_15_charm,Ageless Charm,treasure,2,1,Equip,equipped,,connected
+hg_15_pill,Ageless Ascension Pill,pill,4,2,Take Give,spent,,connected
+hg_17_jian,Origin Sword,weapon,1,1,Equip,equipped,,connected
+hg_17_dao,Origin Sabre,weapon,1,1,Equip,equipped,,connected
+hg_17_qiang,Origin Spear,weapon,1,1,Equip,equipped,,connected
+hg_17_gun,Origin Staff,weapon,1,1,Equip,equipped,,connected
+hg_17_bian,Origin Whip,weapon,1,1,Equip,equipped,,connected
+hg_17_shan,Origin Fan,weapon,1,1,Equip,equipped,,connected
+hg_17_fist,Origin Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_17_gong,Origin Bow,weapon,1,1,Equip,equipped,,connected
+hg_17_xian,Origin Threads,weapon,1,1,Equip,equipped,,connected
+hg_17_huabi,Origin Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_17_maobi,Origin Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_17_robe,Origin Robe,robe,2,1,Equip,equipped,,connected
+hg_17_charm,Origin Charm,treasure,3,1,Equip,equipped,,connected
+hg_17_pill,Origin Ascension Pill,pill,4,2,Take Give,spent,,connected
+hg_19_jian,Sovereign Sword,weapon,1,1,Equip,equipped,,connected
+hg_19_dao,Sovereign Sabre,weapon,1,1,Equip,equipped,,connected
+hg_19_qiang,Sovereign Spear,weapon,1,1,Equip,equipped,,connected
+hg_19_gun,Sovereign Staff,weapon,1,1,Equip,equipped,,connected
+hg_19_bian,Sovereign Whip,weapon,1,1,Equip,equipped,,connected
+hg_19_shan,Sovereign Fan,weapon,1,1,Equip,equipped,,connected
+hg_19_fist,Sovereign Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_19_gong,Sovereign Bow,weapon,1,1,Equip,equipped,,connected
+hg_19_xian,Sovereign Threads,weapon,1,1,Equip,equipped,,connected
+hg_19_huabi,Sovereign Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_19_maobi,Sovereign Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_19_robe,Sovereign Robe,robe,1,1,Equip,equipped,,connected
+hg_19_charm,Sovereign Charm,treasure,1,1,Equip,equipped,,connected
+hg_19_pill,Sovereign Ascension Pill,pill,3,2,Take Give,spent,,connected
+hg_19_mending,Sovereign Mending Pill,pill,1,1,Take,spent,,connected
+hg_19_gathering,Sovereign Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_19_feast,Sovereign Banquet,food,1,2,Eat Feed,spent,,connected
+hg_20_jian,Supreme Sword,weapon,1,1,Equip,equipped,,connected
+hg_20_dao,Supreme Sabre,weapon,1,1,Equip,equipped,,connected
+hg_20_qiang,Supreme Spear,weapon,1,1,Equip,equipped,,connected
+hg_20_gun,Supreme Staff,weapon,1,1,Equip,equipped,,connected
+hg_20_bian,Supreme Whip,weapon,1,1,Equip,equipped,,connected
+hg_20_shan,Supreme Fan,weapon,1,1,Equip,equipped,,connected
+hg_20_fist,Supreme Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_20_gong,Supreme Bow,weapon,1,1,Equip,equipped,,connected
+hg_20_xian,Supreme Threads,weapon,1,1,Equip,equipped,,connected
+hg_20_huabi,Supreme Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_20_maobi,Supreme Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_20_robe,Supreme Robe,robe,1,1,Equip,equipped,,connected
+hg_20_charm,Supreme Charm,treasure,2,1,Equip,equipped,,connected
+hg_20_pill,Supreme Ascension Pill,pill,2,2,Take Give,spent,,connected
+hg_20_mending,Supreme Mending Pill,pill,1,1,Take,spent,,connected
+hg_20_gathering,Supreme Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_20_feast,Supreme Banquet,food,1,2,Eat Feed,spent,,connected
+hg_22_jian,Fate-Severed Sword,weapon,1,1,Equip,equipped,,connected
+hg_22_dao,Fate-Severed Sabre,weapon,1,1,Equip,equipped,,connected
+hg_22_qiang,Fate-Severed Spear,weapon,1,1,Equip,equipped,,connected
+hg_22_gun,Fate-Severed Staff,weapon,1,1,Equip,equipped,,connected
+hg_22_bian,Fate-Severed Whip,weapon,1,1,Equip,equipped,,connected
+hg_22_shan,Fate-Severed Fan,weapon,1,1,Equip,equipped,,connected
+hg_22_fist,Fate-Severed Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_22_gong,Fate-Severed Bow,weapon,1,1,Equip,equipped,,connected
+hg_22_xian,Fate-Severed Threads,weapon,1,1,Equip,equipped,,connected
+hg_22_huabi,Fate-Severed Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_22_maobi,Fate-Severed Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_22_robe,Fate-Severed Robe,robe,1,1,Equip,equipped,,connected
+hg_22_charm,Fate-Severed Charm,treasure,1,1,Equip,equipped,,connected
+hg_22_pill,Fate-Severed Ascension Pill,pill,3,2,Take Give,spent,,connected
+hg_22_mending,Fate-Severed Mending Pill,pill,1,1,Take,spent,,connected
+hg_22_gathering,Fate-Severed Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_22_feast,Fate-Severed Banquet,food,1,2,Eat Feed,spent,,connected
+hg_23_jian,Timeless Sword,weapon,1,1,Equip,equipped,,connected
+hg_23_dao,Timeless Sabre,weapon,1,1,Equip,equipped,,connected
+hg_23_qiang,Timeless Spear,weapon,1,1,Equip,equipped,,connected
+hg_23_gun,Timeless Staff,weapon,1,1,Equip,equipped,,connected
+hg_23_bian,Timeless Whip,weapon,1,1,Equip,equipped,,connected
+hg_23_shan,Timeless Fan,weapon,1,1,Equip,equipped,,connected
+hg_23_fist,Timeless Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_23_gong,Timeless Bow,weapon,1,1,Equip,equipped,,connected
+hg_23_xian,Timeless Threads,weapon,1,1,Equip,equipped,,connected
+hg_23_huabi,Timeless Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_23_maobi,Timeless Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_23_robe,Timeless Robe,robe,1,1,Equip,equipped,,connected
+hg_23_charm,Timeless Charm,treasure,2,1,Equip,equipped,,connected
+hg_23_pill,Timeless Ascension Pill,pill,2,2,Take Give,spent,,connected
+hg_23_mending,Timeless Mending Pill,pill,1,1,Take,spent,,connected
+hg_23_gathering,Timeless Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_23_feast,Timeless Banquet,food,1,2,Eat Feed,spent,,connected
+hg_25_jian,Primordial Sword,weapon,1,1,Equip,equipped,,connected
+hg_25_dao,Primordial Sabre,weapon,1,1,Equip,equipped,,connected
+hg_25_qiang,Primordial Spear,weapon,1,1,Equip,equipped,,connected
+hg_25_gun,Primordial Staff,weapon,1,1,Equip,equipped,,connected
+hg_25_bian,Primordial Whip,weapon,1,1,Equip,equipped,,connected
+hg_25_shan,Primordial Fan,weapon,1,1,Equip,equipped,,connected
+hg_25_fist,Primordial Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_25_gong,Primordial Bow,weapon,1,1,Equip,equipped,,connected
+hg_25_xian,Primordial Threads,weapon,1,1,Equip,equipped,,connected
+hg_25_huabi,Primordial Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_25_maobi,Primordial Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_25_robe,Primordial Robe,robe,1,1,Equip,equipped,,connected
+hg_25_charm,Primordial Charm,treasure,1,1,Equip,equipped,,connected
+hg_25_pill,Primordial Ascension Pill,pill,3,2,Take Give,spent,,connected
+hg_25_mending,Primordial Mending Pill,pill,1,1,Take,spent,,connected
+hg_25_gathering,Primordial Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_25_feast,Primordial Banquet,food,1,2,Eat Feed,spent,,connected
+hg_26_jian,Chaos-Born Sword,weapon,1,1,Equip,equipped,,connected
+hg_26_dao,Chaos-Born Sabre,weapon,1,1,Equip,equipped,,connected
+hg_26_qiang,Chaos-Born Spear,weapon,1,1,Equip,equipped,,connected
+hg_26_gun,Chaos-Born Staff,weapon,1,1,Equip,equipped,,connected
+hg_26_bian,Chaos-Born Whip,weapon,1,1,Equip,equipped,,connected
+hg_26_shan,Chaos-Born Fan,weapon,1,1,Equip,equipped,,connected
+hg_26_fist,Chaos-Born Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_26_gong,Chaos-Born Bow,weapon,1,1,Equip,equipped,,connected
+hg_26_xian,Chaos-Born Threads,weapon,1,1,Equip,equipped,,connected
+hg_26_huabi,Chaos-Born Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_26_maobi,Chaos-Born Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_26_robe,Chaos-Born Robe,robe,1,1,Equip,equipped,,connected
+hg_26_charm,Chaos-Born Charm,treasure,2,1,Equip,equipped,,connected
+hg_26_pill,Chaos-Born Ascension Pill,pill,2,2,Take Give,spent,,connected
+hg_26_mending,Chaos-Born Mending Pill,pill,1,1,Take,spent,,connected
+hg_26_gathering,Chaos-Born Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_26_feast,Chaos-Born Banquet,food,1,2,Eat Feed,spent,,connected
+hg_28_jian,Law-Forged Sword,weapon,1,1,Equip,equipped,,connected
+hg_28_dao,Law-Forged Sabre,weapon,1,1,Equip,equipped,,connected
+hg_28_qiang,Law-Forged Spear,weapon,1,1,Equip,equipped,,connected
+hg_28_gun,Law-Forged Staff,weapon,1,1,Equip,equipped,,connected
+hg_28_bian,Law-Forged Whip,weapon,1,1,Equip,equipped,,connected
+hg_28_shan,Law-Forged Fan,weapon,1,1,Equip,equipped,,connected
+hg_28_fist,Law-Forged Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_28_gong,Law-Forged Bow,weapon,1,1,Equip,equipped,,connected
+hg_28_xian,Law-Forged Threads,weapon,1,1,Equip,equipped,,connected
+hg_28_huabi,Law-Forged Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_28_maobi,Law-Forged Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_28_robe,Law-Forged Robe,robe,1,1,Equip,equipped,,connected
+hg_28_charm,Law-Forged Charm,treasure,1,1,Equip,equipped,,connected
+hg_28_pill,Law-Forged Ascension Pill,pill,3,2,Take Give,spent,,connected
+hg_28_mending,Law-Forged Mending Pill,pill,1,1,Take,spent,,connected
+hg_28_gathering,Law-Forged Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_28_feast,Law-Forged Banquet,food,1,2,Eat Feed,spent,,connected
+hg_29_jian,Wellspring Sword,weapon,1,1,Equip,equipped,,connected
+hg_29_dao,Wellspring Sabre,weapon,1,1,Equip,equipped,,connected
+hg_29_qiang,Wellspring Spear,weapon,1,1,Equip,equipped,,connected
+hg_29_gun,Wellspring Staff,weapon,1,1,Equip,equipped,,connected
+hg_29_bian,Wellspring Whip,weapon,1,1,Equip,equipped,,connected
+hg_29_shan,Wellspring Fan,weapon,1,1,Equip,equipped,,connected
+hg_29_fist,Wellspring Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_29_gong,Wellspring Bow,weapon,1,1,Equip,equipped,,connected
+hg_29_xian,Wellspring Threads,weapon,1,1,Equip,equipped,,connected
+hg_29_huabi,Wellspring Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_29_maobi,Wellspring Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_29_robe,Wellspring Robe,robe,1,1,Equip,equipped,,connected
+hg_29_charm,Wellspring Charm,treasure,2,1,Equip,equipped,,connected
+hg_29_pill,Wellspring Ascension Pill,pill,2,2,Take Give,spent,,connected
+hg_29_mending,Wellspring Mending Pill,pill,1,1,Take,spent,,connected
+hg_29_gathering,Wellspring Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_29_feast,Wellspring Banquet,food,1,2,Eat Feed,spent,,connected
+hg_31_jian,First-Principle Sword,weapon,1,1,Equip,equipped,,connected
+hg_31_dao,First-Principle Sabre,weapon,1,1,Equip,equipped,,connected
+hg_31_qiang,First-Principle Spear,weapon,1,1,Equip,equipped,,connected
+hg_31_gun,First-Principle Staff,weapon,1,1,Equip,equipped,,connected
+hg_31_bian,First-Principle Whip,weapon,1,1,Equip,equipped,,connected
+hg_31_shan,First-Principle Fan,weapon,1,1,Equip,equipped,,connected
+hg_31_fist,First-Principle Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_31_gong,First-Principle Bow,weapon,1,1,Equip,equipped,,connected
+hg_31_xian,First-Principle Threads,weapon,1,1,Equip,equipped,,connected
+hg_31_huabi,First-Principle Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_31_maobi,First-Principle Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_31_robe,First-Principle Robe,robe,1,1,Equip,equipped,,connected
+hg_31_charm,First-Principle Charm,treasure,1,1,Equip,equipped,,connected
+hg_31_pill,First-Principle Ascension Pill,pill,3,2,Take Give,spent,,connected
+hg_31_mending,First-Principle Mending Pill,pill,1,1,Take,spent,,connected
+hg_31_gathering,First-Principle Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_31_feast,First-Principle Banquet,food,1,2,Eat Feed,spent,,connected
+hg_32_jian,Worldmaker Sword,weapon,1,1,Equip,equipped,,connected
+hg_32_dao,Worldmaker Sabre,weapon,1,1,Equip,equipped,,connected
+hg_32_qiang,Worldmaker Spear,weapon,1,1,Equip,equipped,,connected
+hg_32_gun,Worldmaker Staff,weapon,1,1,Equip,equipped,,connected
+hg_32_bian,Worldmaker Whip,weapon,1,1,Equip,equipped,,connected
+hg_32_shan,Worldmaker Fan,weapon,1,1,Equip,equipped,,connected
+hg_32_fist,Worldmaker Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_32_gong,Worldmaker Bow,weapon,1,1,Equip,equipped,,connected
+hg_32_xian,Worldmaker Threads,weapon,1,1,Equip,equipped,,connected
+hg_32_huabi,Worldmaker Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_32_maobi,Worldmaker Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_32_robe,Worldmaker Robe,robe,1,1,Equip,equipped,,connected
+hg_32_charm,Worldmaker Charm,treasure,2,1,Equip,equipped,,connected
+hg_32_pill,Worldmaker Ascension Pill,pill,2,2,Take Give,spent,,connected
+hg_32_mending,Worldmaker Mending Pill,pill,1,1,Take,spent,,connected
+hg_32_gathering,Worldmaker Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_32_feast,Worldmaker Banquet,food,1,2,Eat Feed,spent,,connected
+hg_34_jian,Worldwalker Sword,weapon,1,1,Equip,equipped,,connected
+hg_34_dao,Worldwalker Sabre,weapon,1,1,Equip,equipped,,connected
+hg_34_qiang,Worldwalker Spear,weapon,1,1,Equip,equipped,,connected
+hg_34_gun,Worldwalker Staff,weapon,1,1,Equip,equipped,,connected
+hg_34_bian,Worldwalker Whip,weapon,1,1,Equip,equipped,,connected
+hg_34_shan,Worldwalker Fan,weapon,1,1,Equip,equipped,,connected
+hg_34_fist,Worldwalker Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_34_gong,Worldwalker Bow,weapon,1,1,Equip,equipped,,connected
+hg_34_xian,Worldwalker Threads,weapon,1,1,Equip,equipped,,connected
+hg_34_huabi,Worldwalker Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_34_maobi,Worldwalker Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_34_robe,Worldwalker Robe,robe,1,1,Equip,equipped,,connected
+hg_34_charm,Worldwalker Charm,treasure,1,1,Equip,equipped,,connected
+hg_34_pill,Worldwalker Ascension Pill,pill,3,2,Take Give,spent,,connected
+hg_34_mending,Worldwalker Mending Pill,pill,1,1,Take,spent,,connected
+hg_34_gathering,Worldwalker Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_34_feast,Worldwalker Banquet,food,1,2,Eat Feed,spent,,connected
+hg_35_jian,Unnamed Sword,weapon,1,1,Equip,equipped,,connected
+hg_35_dao,Unnamed Sabre,weapon,1,1,Equip,equipped,,connected
+hg_35_qiang,Unnamed Spear,weapon,1,1,Equip,equipped,,connected
+hg_35_gun,Unnamed Staff,weapon,1,1,Equip,equipped,,connected
+hg_35_bian,Unnamed Whip,weapon,1,1,Equip,equipped,,connected
+hg_35_shan,Unnamed Fan,weapon,1,1,Equip,equipped,,connected
+hg_35_fist,Unnamed Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_35_gong,Unnamed Bow,weapon,1,1,Equip,equipped,,connected
+hg_35_xian,Unnamed Threads,weapon,1,1,Equip,equipped,,connected
+hg_35_huabi,Unnamed Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_35_maobi,Unnamed Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_35_robe,Unnamed Robe,robe,1,1,Equip,equipped,,connected
+hg_35_charm,Unnamed Charm,treasure,2,1,Equip,equipped,,connected
+hg_35_pill,Unnamed Ascension Pill,pill,2,2,Take Give,spent,,connected
+hg_35_mending,Unnamed Mending Pill,pill,1,1,Take,spent,,connected
+hg_35_gathering,Unnamed Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_35_feast,Unnamed Banquet,food,1,2,Eat Feed,spent,,connected
+hg_37_jian,Gapwalker Sword,weapon,1,1,Equip,equipped,,connected
+hg_37_dao,Gapwalker Sabre,weapon,1,1,Equip,equipped,,connected
+hg_37_qiang,Gapwalker Spear,weapon,1,1,Equip,equipped,,connected
+hg_37_gun,Gapwalker Staff,weapon,1,1,Equip,equipped,,connected
+hg_37_bian,Gapwalker Whip,weapon,1,1,Equip,equipped,,connected
+hg_37_shan,Gapwalker Fan,weapon,1,1,Equip,equipped,,connected
+hg_37_fist,Gapwalker Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_37_gong,Gapwalker Bow,weapon,1,1,Equip,equipped,,connected
+hg_37_xian,Gapwalker Threads,weapon,1,1,Equip,equipped,,connected
+hg_37_huabi,Gapwalker Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_37_maobi,Gapwalker Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_37_robe,Gapwalker Robe,robe,1,1,Equip,equipped,,connected
+hg_37_charm,Gapwalker Charm,treasure,1,1,Equip,equipped,,connected
+hg_37_pill,Gapwalker Ascension Pill,pill,3,2,Take Give,spent,,connected
+hg_37_mending,Gapwalker Mending Pill,pill,1,1,Take,spent,,connected
+hg_37_gathering,Gapwalker Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_37_feast,Gapwalker Banquet,food,1,2,Eat Feed,spent,,connected
+hg_38_jian,Unbound Sword,weapon,1,1,Equip,equipped,,connected
+hg_38_dao,Unbound Sabre,weapon,1,1,Equip,equipped,,connected
+hg_38_qiang,Unbound Spear,weapon,1,1,Equip,equipped,,connected
+hg_38_gun,Unbound Staff,weapon,1,1,Equip,equipped,,connected
+hg_38_bian,Unbound Whip,weapon,1,1,Equip,equipped,,connected
+hg_38_shan,Unbound Fan,weapon,1,1,Equip,equipped,,connected
+hg_38_fist,Unbound Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_38_gong,Unbound Bow,weapon,1,1,Equip,equipped,,connected
+hg_38_xian,Unbound Threads,weapon,1,1,Equip,equipped,,connected
+hg_38_huabi,Unbound Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_38_maobi,Unbound Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_38_robe,Unbound Robe,robe,1,1,Equip,equipped,,connected
+hg_38_charm,Unbound Charm,treasure,2,1,Equip,equipped,,connected
+hg_38_pill,Unbound Ascension Pill,pill,2,2,Take Give,spent,,connected
+hg_38_mending,Unbound Mending Pill,pill,1,1,Take,spent,,connected
+hg_38_gathering,Unbound Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_38_feast,Unbound Banquet,food,1,2,Eat Feed,spent,,connected
+hg_40_jian,Unwritten Sword,weapon,1,1,Equip,equipped,,connected
+hg_40_dao,Unwritten Sabre,weapon,1,1,Equip,equipped,,connected
+hg_40_qiang,Unwritten Spear,weapon,1,1,Equip,equipped,,connected
+hg_40_gun,Unwritten Staff,weapon,1,1,Equip,equipped,,connected
+hg_40_bian,Unwritten Whip,weapon,1,1,Equip,equipped,,connected
+hg_40_shan,Unwritten Fan,weapon,1,1,Equip,equipped,,connected
+hg_40_fist,Unwritten Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_40_gong,Unwritten Bow,weapon,1,1,Equip,equipped,,connected
+hg_40_xian,Unwritten Threads,weapon,1,1,Equip,equipped,,connected
+hg_40_huabi,Unwritten Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_40_maobi,Unwritten Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_40_robe,Unwritten Robe,robe,1,1,Equip,equipped,,connected
+hg_40_charm,Unwritten Charm,treasure,1,1,Equip,equipped,,connected
+hg_40_pill,Unwritten Ascension Pill,pill,3,2,Take Give,spent,,connected
+hg_40_mending,Unwritten Mending Pill,pill,1,1,Take,spent,,connected
+hg_40_gathering,Unwritten Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_40_feast,Unwritten Banquet,food,1,2,Eat Feed,spent,,connected
+hg_41_jian,Everlasting Sword,weapon,1,1,Equip,equipped,,connected
+hg_41_dao,Everlasting Sabre,weapon,1,1,Equip,equipped,,connected
+hg_41_qiang,Everlasting Spear,weapon,1,1,Equip,equipped,,connected
+hg_41_gun,Everlasting Staff,weapon,1,1,Equip,equipped,,connected
+hg_41_bian,Everlasting Whip,weapon,1,1,Equip,equipped,,connected
+hg_41_shan,Everlasting Fan,weapon,1,1,Equip,equipped,,connected
+hg_41_fist,Everlasting Gauntlets,weapon,1,1,Equip,equipped,,connected
+hg_41_gong,Everlasting Bow,weapon,1,1,Equip,equipped,,connected
+hg_41_xian,Everlasting Threads,weapon,1,1,Equip,equipped,,connected
+hg_41_huabi,Everlasting Painting Brush,weapon,1,1,Equip,equipped,,connected
+hg_41_maobi,Everlasting Writing Brush,weapon,1,1,Equip,equipped,,connected
+hg_41_robe,Everlasting Robe,robe,1,1,Equip,equipped,,connected
+hg_41_charm,Everlasting Charm,treasure,2,1,Equip,equipped,,connected
+hg_41_pill,Everlasting Ascension Pill,pill,2,2,Take Give,spent,,connected
+hg_41_mending,Everlasting Mending Pill,pill,1,1,Take,spent,,connected
+hg_41_gathering,Everlasting Qi-Gathering Pill,pill,1,1,Take,spent,,connected
+hg_41_feast,Everlasting Banquet,food,1,2,Eat Feed,spent,,connected
+bamboo_arrow,Bamboo Arrow,material,2,1,Carry,spent,,connected
+ironwood_arrow,Ironwood Arrow,material,2,1,Carry,spent,,connected
+ember_arrow,Ember-Fletched Arrow,material,2,1,Carry,spent,,connected
+thunder_arrow,Thunder Eagle Arrow,material,2,1,Carry,spent,,connected
+hg_4_arrow,Soulforged Arrow,material,2,1,Carry,spent,,connected
+hg_6_arrow,Voidtouched Arrow,material,2,1,Carry,spent,,connected
+hg_8_arrow,Ascendant Arrow,material,2,1,Carry,spent,,connected
+hg_9_arrow,Jade Immortal Arrow,material,2,1,Carry,spent,,connected
+hg_11_arrow,Void-Forged Arrow,material,2,1,Carry,spent,,connected
+hg_13_arrow,Dao-Marked Arrow,material,1,1,Carry,spent,,connected
+hg_15_arrow,Ageless Arrow,material,1,1,Carry,spent,,connected
+hg_17_arrow,Origin Arrow,material,1,1,Carry,spent,,connected
+hg_19_arrow,Sovereign Arrow,material,1,1,Carry,spent,,connected
+hg_20_arrow,Supreme Arrow,material,1,1,Carry,spent,,connected
+hg_22_arrow,Fate-Severed Arrow,material,1,1,Carry,spent,,connected
+hg_23_arrow,Timeless Arrow,material,1,1,Carry,spent,,connected
+hg_25_arrow,Primordial Arrow,material,1,1,Carry,spent,,connected
+hg_26_arrow,Chaos-Born Arrow,material,1,1,Carry,spent,,connected
+hg_28_arrow,Law-Forged Arrow,material,1,1,Carry,spent,,connected
+hg_29_arrow,Wellspring Arrow,material,1,1,Carry,spent,,connected
+hg_31_arrow,First-Principle Arrow,material,1,1,Carry,spent,,connected
+hg_32_arrow,Worldmaker Arrow,material,1,1,Carry,spent,,connected
+hg_34_arrow,Worldwalker Arrow,material,1,1,Carry,spent,,connected
+hg_35_arrow,Unnamed Arrow,material,1,1,Carry,spent,,connected
+hg_37_arrow,Gapwalker Arrow,material,1,1,Carry,spent,,connected
+hg_38_arrow,Unbound Arrow,material,1,1,Carry,spent,,connected
+hg_40_arrow,Unwritten Arrow,material,1,1,Carry,spent,,connected
+hg_41_arrow,Everlasting Arrow,material,1,1,Carry,spent,,connected
+wooden_parts,Wooden Spare Part,material,2,1,Carry,spent,,connected
+iron_parts,Iron Spare Part,material,2,1,Carry,spent,,connected
+jade_parts,Jade-Core Spare Part,material,2,1,Carry,spent,,connected
+star_parts,Star Iron Spare Part,material,2,1,Carry,spent,,connected
+hg_4_parts,Soulforged Spare Part,material,2,1,Carry,spent,,connected
+hg_6_parts,Voidtouched Spare Part,material,2,1,Carry,spent,,connected
+hg_8_parts,Ascendant Spare Part,material,2,1,Carry,spent,,connected
+hg_9_parts,Jade Immortal Spare Part,material,2,1,Carry,spent,,connected
+hg_11_parts,Void-Forged Spare Part,material,2,1,Carry,spent,,connected
+hg_13_parts,Dao-Marked Spare Part,material,1,1,Carry,spent,,connected
+hg_15_parts,Ageless Spare Part,material,1,1,Carry,spent,,connected
+hg_17_parts,Origin Spare Part,material,1,1,Carry,spent,,connected
+hg_19_parts,Sovereign Spare Part,material,1,1,Carry,spent,,connected
+hg_20_parts,Supreme Spare Part,material,1,1,Carry,spent,,connected
+hg_22_parts,Fate-Severed Spare Part,material,1,1,Carry,spent,,connected
+hg_23_parts,Timeless Spare Part,material,1,1,Carry,spent,,connected
+hg_25_parts,Primordial Spare Part,material,1,1,Carry,spent,,connected
+hg_26_parts,Chaos-Born Spare Part,material,1,1,Carry,spent,,connected
+hg_28_parts,Law-Forged Spare Part,material,1,1,Carry,spent,,connected
+hg_29_parts,Wellspring Spare Part,material,1,1,Carry,spent,,connected
+hg_31_parts,First-Principle Spare Part,material,1,1,Carry,spent,,connected
+hg_32_parts,Worldmaker Spare Part,material,1,1,Carry,spent,,connected
+hg_34_parts,Worldwalker Spare Part,material,1,1,Carry,spent,,connected
+hg_35_parts,Unnamed Spare Part,material,1,1,Carry,spent,,connected
+hg_37_parts,Gapwalker Spare Part,material,1,1,Carry,spent,,connected
+hg_38_parts,Unbound Spare Part,material,1,1,Carry,spent,,connected
+hg_40_parts,Unwritten Spare Part,material,1,1,Carry,spent,,connected
+hg_41_parts,Everlasting Spare Part,material,1,1,Carry,spent,,connected
+xuan_sheet,Xuan Painting Sheet,material,2,1,Carry,spent,,connected
+cloud_silk_sheet,Cloud Silk Sheet,material,2,1,Carry,spent,,connected
+cinnabar_wash_sheet,Cinnabar-Washed Sheet,material,2,1,Carry,spent,,connected
+parasol_painting_sheet,Parasol Painting Sheet,material,2,1,Carry,spent,,connected
+hg_4_sheet,Soulforged Painting Sheet,material,2,1,Carry,spent,,connected
+hg_6_sheet,Voidtouched Painting Sheet,material,2,1,Carry,spent,,connected
+hg_8_sheet,Ascendant Painting Sheet,material,2,1,Carry,spent,,connected
+hg_9_sheet,Jade Immortal Painting Sheet,material,2,1,Carry,spent,,connected
+hg_11_sheet,Void-Forged Painting Sheet,material,2,1,Carry,spent,,connected
+hg_13_sheet,Dao-Marked Painting Sheet,material,1,1,Carry,spent,,connected
+hg_15_sheet,Ageless Painting Sheet,material,1,1,Carry,spent,,connected
+hg_17_sheet,Origin Painting Sheet,material,1,1,Carry,spent,,connected
+hg_19_sheet,Sovereign Painting Sheet,material,1,1,Carry,spent,,connected
+hg_20_sheet,Supreme Painting Sheet,material,1,1,Carry,spent,,connected
+hg_22_sheet,Fate-Severed Painting Sheet,material,1,1,Carry,spent,,connected
+hg_23_sheet,Timeless Painting Sheet,material,1,1,Carry,spent,,connected
+hg_25_sheet,Primordial Painting Sheet,material,1,1,Carry,spent,,connected
+hg_26_sheet,Chaos-Born Painting Sheet,material,1,1,Carry,spent,,connected
+hg_28_sheet,Law-Forged Painting Sheet,material,1,1,Carry,spent,,connected
+hg_29_sheet,Wellspring Painting Sheet,material,1,1,Carry,spent,,connected
+hg_31_sheet,First-Principle Painting Sheet,material,1,1,Carry,spent,,connected
+hg_32_sheet,Worldmaker Painting Sheet,material,1,1,Carry,spent,,connected
+hg_34_sheet,Worldwalker Painting Sheet,material,1,1,Carry,spent,,connected
+hg_35_sheet,Unnamed Painting Sheet,material,1,1,Carry,spent,,connected
+hg_37_sheet,Gapwalker Painting Sheet,material,1,1,Carry,spent,,connected
+hg_38_sheet,Unbound Painting Sheet,material,1,1,Carry,spent,,connected
+hg_40_sheet,Unwritten Painting Sheet,material,1,1,Carry,spent,,connected
+hg_41_sheet,Everlasting Painting Sheet,material,1,1,Carry,spent,,connected
+pine_soot_inkstick,Pine-Soot Inkstick,material,2,1,Carry,spent,,connected
+spirit_inkstick,Spirit Inkstick,material,2,1,Carry,spent,,connected
+cinnabar_inkstick,Cinnabar Inkstick,material,2,1,Carry,spent,,connected
+thunder_inkstick,Thunder-Ground Inkstick,material,2,1,Carry,spent,,connected
+hg_4_inkstick,Soulforged Inkstick,material,2,1,Carry,spent,,connected
+hg_6_inkstick,Voidtouched Inkstick,material,2,1,Carry,spent,,connected
+hg_8_inkstick,Ascendant Inkstick,material,2,1,Carry,spent,,connected
+hg_9_inkstick,Jade Immortal Inkstick,material,2,1,Carry,spent,,connected
+hg_11_inkstick,Void-Forged Inkstick,material,2,1,Carry,spent,,connected
+hg_13_inkstick,Dao-Marked Inkstick,material,1,1,Carry,spent,,connected
+hg_15_inkstick,Ageless Inkstick,material,1,1,Carry,spent,,connected
+hg_17_inkstick,Origin Inkstick,material,1,1,Carry,spent,,connected
+hg_19_inkstick,Sovereign Inkstick,material,1,1,Carry,spent,,connected
+hg_20_inkstick,Supreme Inkstick,material,1,1,Carry,spent,,connected
+hg_22_inkstick,Fate-Severed Inkstick,material,1,1,Carry,spent,,connected
+hg_23_inkstick,Timeless Inkstick,material,1,1,Carry,spent,,connected
+hg_25_inkstick,Primordial Inkstick,material,1,1,Carry,spent,,connected
+hg_26_inkstick,Chaos-Born Inkstick,material,1,1,Carry,spent,,connected
+hg_28_inkstick,Law-Forged Inkstick,material,1,1,Carry,spent,,connected
+hg_29_inkstick,Wellspring Inkstick,material,1,1,Carry,spent,,connected
+hg_31_inkstick,First-Principle Inkstick,material,1,1,Carry,spent,,connected
+hg_32_inkstick,Worldmaker Inkstick,material,1,1,Carry,spent,,connected
+hg_34_inkstick,Worldwalker Inkstick,material,1,1,Carry,spent,,connected
+hg_35_inkstick,Unnamed Inkstick,material,1,1,Carry,spent,,connected
+hg_37_inkstick,Gapwalker Inkstick,material,1,1,Carry,spent,,connected
+hg_38_inkstick,Unbound Inkstick,material,1,1,Carry,spent,,connected
+hg_40_inkstick,Unwritten Inkstick,material,1,1,Carry,spent,,connected
+hg_41_inkstick,Everlasting Inkstick,material,1,1,Carry,spent,,connected
+furn_cushion,Prayer cushion,furniture,1,1,Place,placed,,connected
+furn_plant,Potted pine,furniture,1,1,Place,placed,,connected
+furn_lantern,Floor lantern,furniture,1,1,Place,placed,,connected
+furn_rug,Rug,furniture,1,1,Place,placed,,connected
+furn_lowTable,Low table,furniture,1,1,Place,placed,,connected
+furn_desk,Writing desk,furniture,1,1,Place,placed,,connected
+furn_bed,Stone bed,furniture,1,1,Place,placed,,connected
+furn_shelf,Lacquered shelves,furniture,1,1,Place,placed,,connected
+furn_weaponRack,Weapon rack,furniture,1,1,Place,placed,,connected
+furn_incense,Incense burner,furniture,1,1,Place,placed,,connected
+furn_screen,Folding screen,furniture,1,1,Place,placed,,connected
+furn_crystal,Spirit crystal,furniture,1,1,Place,placed,,connected
+furn_stand,Treasure stand,furniture,1,1,Place,placed,,connected
+furn_teaPuppet,Tea-serving puppet,furniture,1,1,Place,placed,,connected
+furn_wardScroll,Hanging ward scroll,furniture,1,1,Place,placed,,connected
+furn_guqin,Ancient guqin,furniture,1,1,Place,placed,,connected
+furn_calligraphy,An immortal’s calligraphy,furniture,1,1,Place,placed,,connected
+furn_spiritPine,Thousand-year spirit pine,furniture,4,1,Place,placed,,connected
+furn_starFragment,Fallen star fragment,furniture,12,1,Place,placed,,connected
+furn_couplets,Spring couplets,furniture,1,1,Place,placed,,connected
+furn_riddleLantern,Riddle lantern,furniture,1,1,Place,placed,,connected
+furn_willowVase,Willow in a vase,furniture,1,1,Place,placed,,connected
+furn_dragonBoat,Model dragon boat,furniture,1,1,Place,placed,,connected
+furn_magpieBridge,Magpie bridge,furniture,1,1,Place,placed,,connected
+furn_lotusLantern,Lotus lantern,furniture,1,1,Place,placed,,connected
+furn_jadeRabbit,Jade rabbit,furniture,1,1,Place,placed,,connected
+furn_chrysanthemum,Chrysanthemums in a pot,furniture,1,1,Place,placed,,connected
+furn_plumChart,Nine Nines plum chart,furniture,1,1,Place,placed,,connected
+fest_niangao,New Year Cake,food,2,2,Eat Feed,spent,,connected
+fest_tangyuan,Sweet Rice Dumplings,food,2,2,Eat Feed,spent,,connected
+fest_qingtuan,Green Mugwort Dumplings,food,2,2,Eat Feed,spent,,connected
+fest_zongzi,Zongzi,food,2,2,Eat Feed,spent,,connected
+fest_qiaoguo,Qiaoguo,food,2,2,Eat Feed,spent,,connected
+fest_offeringBuns,Offering Buns,food,2,2,Eat Feed,spent,,connected
+fest_mooncake,Mooncake,food,2,2,Eat Feed,spent,,connected
+fest_chongyangCake,Double Ninth Cake,food,2,2,Eat Feed,spent,,connected
+fest_jiaozi,Solstice Dumplings,food,2,2,Eat Feed,spent,,connected
+nether_essence,Nether Essence,material,17,2,Feed Trade,spent,,connected
+jade_tally,Jade Tally,currency,1,1,Trade,spent,,connected
+scroll_cat_soul_stillPondMeditation,Martial Scroll: Still Pond Meditation,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_spiritLanternVisualization,Martial Scroll: Spirit Lantern Visualization,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_sevenBellsSoulGuard,Martial Scroll: Seven Bells Soul Guard,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_thousandThreadsSpiritSense,Martial Scroll: Thousand Threads Spirit Sense,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_dreamWalkingButterflyArt,Martial Scroll: Dream-Walking Butterfly Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_soulNeedleScripture,Martial Scroll: Soul Needle Scripture,manual,2,2,Read Give,spent,,connected
+scroll_cat_soul_mirrorPalaceSoulCanon,Martial Scroll: Mirror Palace Soul Canon,manual,2,2,Read Give,spent,,connected
+scroll_cat_soul_ninefoldSoulLotus,Martial Scroll: Ninefold Soul Lotus,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_undyingEmberSoulScripture,Martial Scroll: Undying Ember Soul Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_goldenLampSoulSutra,Martial Scroll: Golden Lamp Soul Sutra,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_primordialTrueSelfCanon,Martial Scroll: Primordial True-Self Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_venerableMindPalaceCanon,Martial Scroll: Venerable Mind Palace Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_ancestralSoulBell,Martial Scroll: Ancestral Soul Bell,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_fateReadingSoulArt,Martial Scroll: Fate-Reading Soul Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_primordialSpiritSea,Martial Scroll: Primordial Spirit Sea,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_chaosMindForge,Martial Scroll: Chaos Mind Forge,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_originSoulMirror,Martial Scroll: Origin Soul Mirror,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_genesisThoughtSeeds,Martial Scroll: Genesis Thought Seeds,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_boundlessSoulSky,Martial Scroll: Boundless Soul Sky,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_namelessSelfCanon,Martial Scroll: Nameless Self Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_soul_eternalSoulLamp,Martial Scroll: Eternal Soul Lamp,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_ironReedConditioning,Martial Scroll: Iron Reed Conditioning,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_bronzeBellBodyArt,Martial Scroll: Bronze Bell Body Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_jadeMarrowWashingScripture,Martial Scroll: Jade Marrow Washing Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_hundredBeastsSinewCanon,Martial Scroll: Hundred Beasts Sinew Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_mountainCarryingTitanArt,Martial Scroll: Mountain-Carrying Titan Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_thunderForgedMeridianBody,Martial Scroll: Thunder-Forged Meridian Body,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_crimsonFurnaceBloodScripture,Martial Scroll: Crimson Furnace Blood Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_diamondLotusSaintBody,Martial Scroll: Diamond Lotus Saint Body,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_ashRebirthBodyCanon,Martial Scroll: Ash-Rebirth Body Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_goldenBodyOfAHundredForgings,Martial Scroll: Golden Body of a Hundred Forgings,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_worldBearingPrimordialFrame,Martial Scroll: World-Bearing Primordial Frame,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_venerableDragonElephantFrame,Martial Scroll: Venerable Dragon-Elephant Frame,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_ancestralBloodFurnace,Martial Scroll: Ancestral Blood Furnace,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_fateDefyingBoneCanon,Martial Scroll: Fate-Defying Bone Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_primordialGiantsBody,Martial Scroll: Primordial Giant’s Body,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_chaosTemperedFlesh,Martial Scroll: Chaos-Tempered Flesh,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_originMarrowRebirth,Martial Scroll: Origin Marrow Rebirth,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_genesisStarBody,Martial Scroll: Genesis Star Body,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_boundlessVajraBody,Martial Scroll: Boundless Vajra Body,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_abyssForgedSinews,Martial Scroll: Abyss-Forged Sinews,manual,1,2,Read Give,spent,,connected
+scroll_cat_quan_eternalUndyingFrame,Martial Scroll: Eternal Undying Frame,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_willowLeafSwordForms,Martial Scroll: Willow Leaf Sword Forms,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_returningSwallowSword,Martial Scroll: Returning Swallow Sword,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_rainOnJadeSwordScripture,Martial Scroll: Rain-on-Jade Sword Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_moonBeneathTheWater,Martial Scroll: Moon Beneath the Water,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_oneThreadSeveringArt,Martial Scroll: One Thread Severing Art,manual,2,2,Read Give,spent,,connected
+scroll_cat_jian_thousandPeaksFlyingSwordCanon,Martial Scroll: Thousand Peaks Flying Sword Canon,manual,2,2,Read Give,spent,,connected
+scroll_cat_jian_swordWithoutSound,Martial Scroll: Sword Without Sound,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_horizonPartingSwordScripture,Martial Scroll: Horizon-Parting Sword Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_goldenThreadSwordCanon,Martial Scroll: Golden Thread Sword Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_heavensVerdictSword,Martial Scroll: Heaven’s Verdict Sword,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_originSeveringSwordCanon,Martial Scroll: Origin-Severing Sword Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_venerableFallingRiverSword,Martial Scroll: Venerable Falling River Sword,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_ancestralSwordMirror,Martial Scroll: Ancestral Sword Mirror,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_fateCuttingSwordSutra,Martial Scroll: Fate-Cutting Sword Sutra,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_edgeBeforeAllEdges,Martial Scroll: Edge Before All Edges,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_chaosCarvingSwordScripture,Martial Scroll: Chaos-Carving Sword Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_swordReturningToOrigin,Martial Scroll: Sword Returning to Origin,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_genesisSwordScript,Martial Scroll: Genesis Sword Script,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_boundlessSwordSea,Martial Scroll: Boundless Sword Sea,manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_namelessSwordUnwrittenCut,"Martial Scroll: Nameless Sword, Unwritten Cut",manual,1,2,Read Give,spent,,connected
+scroll_cat_jian_oneSwordForEternity,Martial Scroll: One Sword for Eternity,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_hiddenSleeveKnife,Martial Scroll: Hidden Sleeve Knife,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_butchersCleanCut,Martial Scroll: Butcher’s Clean Cut,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_twinFangKnifeDance,Martial Scroll: Twin Fang Knife Dance,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_redSandSaberScripture,Martial Scroll: Red Sand Saber Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_returningCrescentBlade,Martial Scroll: Returning Crescent Blade,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_nightFerryAssassinationArt,Martial Scroll: Night Ferry Assassination Art,manual,2,2,Read Give,spent,,connected
+scroll_cat_dao_mountainSplittingTyrantSaber,Martial Scroll: Mountain-Splitting Tyrant Saber,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_emptyScabbardExecution,Martial Scroll: Empty Scabbard Execution,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_nineHorizonsSeveringSaber,Martial Scroll: Nine Horizons Severing Saber,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_goldenCrowSunsetSaber,Martial Scroll: Golden Crow Sunset Saber,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_duskThatEndsTheHeavens,Martial Scroll: Dusk That Ends the Heavens,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_venerableTigerDescends,Martial Scroll: Venerable Tiger Descends,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_ancestralButchersCanon,Martial Scroll: Ancestral Butcher’s Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_fateEndingSaber,Martial Scroll: Fate-Ending Saber,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_primordialBeastCleavingArt,Martial Scroll: Primordial Beast-Cleaving Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_chaosTideSaberScripture,Martial Scroll: Chaos Tide Saber Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_saberWithoutReturn,Martial Scroll: Saber Without Return,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_genesisDawnCleaver,Martial Scroll: Genesis Dawn Cleaver,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_boundlessHorizonSaber,Martial Scroll: Boundless Horizon Saber,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_abyssDrinkingSaber,Martial Scroll: Abyss-Drinking Saber,manual,1,2,Read Give,spent,,connected
+scroll_cat_dao_eternalDuskSaber,Martial Scroll: Eternal Dusk Saber,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_gatekeepersSixThrusts,Martial Scroll: Gatekeeper’s Six Thrusts,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_coilingReedSpear,Martial Scroll: Coiling Reed Spear,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_hundredPaceHeartseeker,Martial Scroll: Hundred-Pace Heartseeker,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_floodDragonSpearScripture,Martial Scroll: Flood Dragon Spear Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_returningTideSpear,Martial Scroll: Returning Tide Spear,manual,2,2,Read Give,spent,,connected
+scroll_cat_qiang_armyBreakingBannerSpear,Martial Scroll: Army-Breaking Banner Spear,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_stillPointSaintSpear,Martial Scroll: Still Point Saint Spear,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_starNailingSpearCanon,Martial Scroll: Star-Nailing Spear Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_goldenDragonRisingSpear,Martial Scroll: Golden Dragon Rising Spear,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_heavenlyPillarOverturningArt,Martial Scroll: Heavenly Pillar Overturning Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_firstLightPiercesChaos,Martial Scroll: First Light Pierces Chaos,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_venerableMountainPiercingSpear,Martial Scroll: Venerable Mountain-Piercing Spear,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_ancestralWarBannerSpear,Martial Scroll: Ancestral War Banner Spear,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_fatePinningSpear,Martial Scroll: Fate-Pinning Spear,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_primordialCometSpear,Martial Scroll: Primordial Comet Spear,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_chaosThreadingSpearCanon,Martial Scroll: Chaos-Threading Spear Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_spearOfTheFirstLine,Martial Scroll: Spear of the First Line,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_genesisHeavenNailingSpear,Martial Scroll: Genesis Heaven-Nailing Spear,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_boundlessPursuitSpear,Martial Scroll: Boundless Pursuit Spear,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_voidThreadingSpear,Martial Scroll: Void-Threading Spear,manual,1,2,Read Give,spent,,connected
+scroll_cat_qiang_eternalPillarSpear,Martial Scroll: Eternal Pillar Spear,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_travelingMonksStaff,Martial Scroll: Traveling Monk’s Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_bambooInTheWind,Martial Scroll: Bamboo in the Wind,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_stoneBridgeGuardianArt,Martial Scroll: Stone Bridge Guardian Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_eightDirectionsSweepingStaff,Martial Scroll: Eight Directions Sweeping Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_riverTurningDragonPole,Martial Scroll: River-Turning Dragon Pole,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_mountainBellResonanceStaff,Martial Scroll: Mountain Bell Resonance Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_emptyCircleSaintStaff,Martial Scroll: Empty Circle Saint Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_cloudWalkingImmortalStaff,Martial Scroll: Cloud-Walking Immortal Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_goldenHoopStaffCanon,Martial Scroll: Golden Hoop Staff Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_heavenSupportingPillarArt,Martial Scroll: Heaven-Supporting Pillar Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_worldAxisTurningCanon,Martial Scroll: World-Axis Turning Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_venerableSeaCalmingStaff,Martial Scroll: Venerable Sea-Calming Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_ancestralPillarOfHeaven,Martial Scroll: Ancestral Pillar of Heaven,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_fateTurningStaff,Martial Scroll: Fate-Turning Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_primordialMountainStaff,Martial Scroll: Primordial Mountain Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_chaosStirringStaffArt,Martial Scroll: Chaos-Stirring Staff Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_originAxisStaff,Martial Scroll: Origin Axis Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_genesisRootedStaff,Martial Scroll: Genesis Rooted Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_boundlessSweepingStaff,Martial Scroll: Boundless Sweeping Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_abyssSoundingStaff,Martial Scroll: Abyss-Sounding Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_gun_eternalUnmovingStaff,Martial Scroll: Eternal Unmoving Staff,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_shepherdsReturningLash,Martial Scroll: Shepherd’s Returning Lash,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_silverSnakeWhip,Martial Scroll: Silver Snake Whip,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_thornVineBindingArt,Martial Scroll: Thorn-Vine Binding Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_nineBendsRiverLash,Martial Scroll: Nine Bends River Lash,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_thunderclapChainWhip,Martial Scroll: Thunderclap Chain Whip,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_dragonTendonCapturingArt,Martial Scroll: Dragon Tendon Capturing Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_thousandKnotsSealingWhip,Martial Scroll: Thousand Knots Sealing Whip,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_horizonCoilingImmortalLash,Martial Scroll: Horizon-Coiling Immortal Lash,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_goldenSerpentCoil,Martial Scroll: Golden Serpent Coil,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_starHerdingDivineWhip,Martial Scroll: Star-Herding Divine Whip,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_heavenBindingPrimordialCord,Martial Scroll: Heaven-Binding Primordial Cord,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_venerableLightningLash,Martial Scroll: Venerable Lightning Lash,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_ancestralBindingCord,Martial Scroll: Ancestral Binding Cord,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_fateKnottingWhip,Martial Scroll: Fate-Knotting Whip,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_primordialVineLash,Martial Scroll: Primordial Vine Lash,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_chaosSerpentWhip,Martial Scroll: Chaos Serpent Whip,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_originTetheringCord,Martial Scroll: Origin-Tethering Cord,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_genesisThreadLash,Martial Scroll: Genesis Thread Lash,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_boundlessCoilingWhip,Martial Scroll: Boundless Coiling Whip,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_voidSnaringLash,Martial Scroll: Void-Snaring Lash,manual,1,2,Read Give,spent,,connected
+scroll_cat_bian_eternalBindingOfStars,Martial Scroll: Eternal Binding of Stars,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_scholarsIronFan,Martial Scroll: Scholar’s Iron Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_fallingPetalFanDance,Martial Scroll: Falling Petal Fan Dance,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_autumnGaleScripture,Martial Scroll: Autumn Gale Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_paintedLandscapeFan,Martial Scroll: Painted Landscape Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_nineEmbersPhoenixFan,Martial Scroll: Nine Embers Phoenix Fan,manual,2,2,Read Give,spent,,connected
+scroll_cat_shan_winterPalaceFoldingArt,Martial Scroll: Winter Palace Folding Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_mountainAndRiverSaintFan,Martial Scroll: Mountain-and-River Saint Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_thousandLiWithinAFold,Martial Scroll: Thousand Li Within a Fold,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_goldenPhoenixFeatherFan,Martial Scroll: Golden Phoenix Feather Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_sunEclipsingDivineFan,Martial Scroll: Sun-Eclipsing Divine Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_firstWindOfCreation,Martial Scroll: First Wind of Creation,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_venerableMoonlitFan,Martial Scroll: Venerable Moonlit Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_ancestralLandscapeFan,Martial Scroll: Ancestral Landscape Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_fateFoldingFan,Martial Scroll: Fate-Folding Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_primordialWindFan,Martial Scroll: Primordial Wind Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_chaosCloudFan,Martial Scroll: Chaos Cloud Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_originBreezeFan,Martial Scroll: Origin Breeze Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_genesisInkFan,Martial Scroll: Genesis Ink Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_boundlessSkyFan,Martial Scroll: Boundless Sky Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_abyssalShadowFan,Martial Scroll: Abyssal Shadow Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_shan_eternalSpringFan,Martial Scroll: Eternal Spring Fan,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_willowLeafArrow,Martial Scroll: Willow Leaf Arrow,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_sevenStarsVolley,Martial Scroll: Seven Stars Volley,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_armourSplittingShaft,Martial Scroll: Armour-Splitting Shaft,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_driftingCloudArchery,Martial Scroll: Drifting Cloud Archery,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_falconStoopArrow,Martial Scroll: Falcon-Stoop Arrow,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_thunderheadRain,Martial Scroll: Thunderhead Rain,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_frostNailSealingShot,Martial Scroll: Frost-Nail Sealing Shot,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_moonBowSaintArt,Martial Scroll: Moon-Bow Saint Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_heavenNailingArrow,Martial Scroll: Heaven-Nailing Arrow,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_sunsetBurningShaft,Martial Scroll: Sunset Burning Shaft,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_nineSunsShootingArt,Martial Scroll: Nine Suns Shooting Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_venerableWindlessShot,Martial Scroll: Venerable Windless Shot,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_ancestralQuiver,Martial Scroll: Ancestral Quiver,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_fateSeveringArrow,Martial Scroll: Fate-Severing Arrow,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_primordialRainOfArrows,Martial Scroll: Primordial Rain of Arrows,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_chaosSeekingShaft,Martial Scroll: Chaos-Seeking Shaft,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_originStringArt,Martial Scroll: Origin String Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_genesisFletching,Martial Scroll: Genesis Fletching,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_boundlessSkyVolley,Martial Scroll: Boundless Sky Volley,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_abyssalHeartseeker,Martial Scroll: Abyssal Heartseeker,manual,1,2,Read Give,spent,,connected
+scroll_cat_gong_eternalLastArrow,Martial Scroll: Eternal Last Arrow,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_singleStrokeCharacter,Martial Scroll: Single Stroke Character,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_eightPrinciplesFlurry,Martial Scroll: Eight Principles Flurry,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_bindingSealScript,Martial Scroll: Binding Seal Script,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_ironWallCalligraphy,Martial Scroll: Iron Wall Calligraphy,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_runningHandTorrent,Martial Scroll: Running Hand Torrent,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_thousandCharacterClassic,Martial Scroll: Thousand Character Classic,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_cinnabarDecree,Martial Scroll: Cinnabar Decree,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_grassScriptGale,Martial Scroll: Grass Script Gale,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_heavenWrittenEdict,Martial Scroll: Heaven-Written Edict,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_erasingStroke,Martial Scroll: Erasing Stroke,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_tenThousandWordScroll,Martial Scroll: Ten Thousand Word Scroll,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_venerableUnfadingInk,Martial Scroll: Venerable Unfading Ink,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_ancestralSteleScript,Martial Scroll: Ancestral Stele Script,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_fateWritingHand,Martial Scroll: Fate-Writing Hand,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_primordialTextHost,Martial Scroll: Primordial Text Host,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_chaosScriptTorrent,Martial Scroll: Chaos-Script Torrent,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_originStrokeScript,Martial Scroll: Origin Stroke Script,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_genesisInscription,Martial Scroll: Genesis Inscription,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_boundlessTextHost,Martial Scroll: Boundless Text Host,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_abyssalInkScript,Martial Scroll: Abyssal Ink Script,manual,1,2,Read Give,spent,,connected
+scroll_cat_shu_eternalFinalSentence,Martial Scroll: Eternal Final Sentence,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_inkSparrowSketch,Martial Scroll: Ink Sparrow Sketch,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_bambooGroveWash,Martial Scroll: Bamboo Grove Wash,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_coiledInkSerpent,Martial Scroll: Coiled Ink Serpent,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_mountainScreenPainting,Martial Scroll: Mountain Screen Painting,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_tigerLeapsTheScroll,Martial Scroll: Tiger Leaps the Scroll,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_hundredCranesScroll,Martial Scroll: Hundred Cranes Scroll,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_cinnabarPhoenixPainting,Martial Scroll: Cinnabar Phoenix Painting,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_flowingRiverWash,Martial Scroll: Flowing River Wash,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_heavenPaintedCage,Martial Scroll: Heaven-Painted Cage,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_inkRotStroke,Martial Scroll: Ink-Rot Stroke,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_thousandLiLandscape,Martial Scroll: Thousand Li Landscape,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_venerableUnfadingBrush,Martial Scroll: Venerable Unfading Brush,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_ancestralPaintedWall,Martial Scroll: Ancestral Painted Wall,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_fateDrawnLine,Martial Scroll: Fate-Drawn Line,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_primordialInkHost,Martial Scroll: Primordial Ink Host,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_chaosSplashPainting,Martial Scroll: Chaos-Splash Painting,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_originStrokeArt,Martial Scroll: Origin Stroke Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_genesisLandscape,Martial Scroll: Genesis Landscape,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_boundlessScrollHost,Martial Scroll: Boundless Scroll Host,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_abyssalInkDragon,Martial Scroll: Abyssal Ink Dragon,manual,1,2,Read Give,spent,,connected
+scroll_cat_hua_eternalLastStroke,Martial Scroll: Eternal Last Stroke,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_hempThreadCommand,Martial Scroll: Hemp Thread Command,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_manyHandedRush,Martial Scroll: Many-Handed Rush,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_jointLockSnare,Martial Scroll: Joint-Lock Snare,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_lacquerShellFormation,Martial Scroll: Lacquer Shell Formation,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_ironLimbOnslaught,Martial Scroll: Iron-Limb Onslaught,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_nineThreadsDance,Martial Scroll: Nine Threads Dance,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_puppetSacrificeArt,Martial Scroll: Puppet-Sacrifice Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_jadeCoreResonance,Martial Scroll: Jade-Core Resonance,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_heavenStrungMarionette,Martial Scroll: Heaven-Strung Marionette,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_rustingGrip,Martial Scroll: Rusting Grip,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_thousandPuppetArray,Martial Scroll: Thousand-Puppet Array,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_venerableTirelessHands,Martial Scroll: Venerable Tireless Hands,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_ancestralPuppetWall,Martial Scroll: Ancestral Puppet Wall,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_fateThreadCommand,Martial Scroll: Fate-Thread Command,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_primordialClockworkHost,Martial Scroll: Primordial Clockwork Host,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_chaosJointedColossus,Martial Scroll: Chaos-Jointed Colossus,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_originThreadArt,Martial Scroll: Origin Thread Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_genesisCarving,Martial Scroll: Genesis Carving,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_boundlessPuppetHost,Martial Scroll: Boundless Puppet Host,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_abyssalPuppetHeart,Martial Scroll: Abyssal Puppet Heart,manual,1,2,Read Give,spent,,connected
+scroll_cat_kuilei_eternalLastCommand,Martial Scroll: Eternal Last Command,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_emberSeedSpell,Martial Scroll: Ember Seed Spell,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_coilingRootSnare,Martial Scroll: Coiling Root Snare,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_flowingWaterShield,Martial Scroll: Flowing Water Shield,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_earthenRampartSeal,Martial Scroll: Earthen Rampart Seal,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_goldenNeedleRain,Martial Scroll: Golden Needle Rain,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_azureForestRenewal,Martial Scroll: Azure Forest Renewal,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_furnaceLotusBloom,Martial Scroll: Furnace Lotus Bloom,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_deepRiverCrushingSphere,Martial Scroll: Deep River Crushing Sphere,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_walkingMountainMantle,Martial Scroll: Walking Mountain Mantle,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_tenThousandBladesEdict,Martial Scroll: Ten Thousand Blades Edict,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_fiveElementsGeneratingWheel,Martial Scroll: Five Elements Generating Wheel,manual,2,2,Read Give,spent,,connected
+scroll_cat_spell_fiveElementsOvercomingSeal,Martial Scroll: Five Elements Overcoming Seal,manual,2,2,Read Give,spent,,connected
+scroll_cat_spell_fivePalacesHarmonization,Martial Scroll: Five Palaces Harmonization,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_worldWeavingFiveElementsCanon,Martial Scroll: World-Weaving Five Elements Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_goldenSunFurnace,Martial Scroll: Golden Sun Furnace,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_primordialFivefoldReturn,Martial Scroll: Primordial Fivefold Return,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_venerableGlacierSeal,Martial Scroll: Venerable Glacier Seal,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_ancestralFivePeaksSeal,Martial Scroll: Ancestral Five Peaks Seal,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_fateWeavingWoodSpell,Martial Scroll: Fate-Weaving Wood Spell,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_primordialMetalRain,Martial Scroll: Primordial Metal Rain,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_chaosFivefoldStorm,Martial Scroll: Chaos Fivefold Storm,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_originFlameLotus,Martial Scroll: Origin Flame Lotus,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_genesisTideSpell,Martial Scroll: Genesis Tide Spell,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_boundlessForestCanon,Martial Scroll: Boundless Forest Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_abyssalEarthSeal,Martial Scroll: Abyssal Earth Seal,manual,1,2,Read Give,spent,,connected
+scroll_cat_spell_eternalFiveElementsReturn,Martial Scroll: Eternal Five Elements Return,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_spiritVenomSensingMethod,Martial Scroll: Spirit Venom Sensing Method,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_jadeCocoonNurturingArt,Martial Scroll: Jade Cocoon Nurturing Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_hundredVenomsVesselScripture,Martial Scroll: Hundred Venoms Vessel Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_emeraldMiasmaMantle,Martial Scroll: Emerald Miasma Mantle,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_sevenColoredDreamMoth,Martial Scroll: Seven-Colored Dream Moth,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_ironEatingGuSwarm,Martial Scroll: Iron-Eating Gu Swarm,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_heartboundTwinGuCovenant,Martial Scroll: Heartbound Twin Gu Covenant,manual,2,2,Read Give,spent,,connected
+scroll_cat_poison_hollowMeridianVenomArt,Martial Scroll: Hollow Meridian Venom Art,manual,2,2,Read Give,spent,,connected
+scroll_cat_poison_thousandBroodSovereignScripture,Martial Scroll: Thousand Brood Sovereign Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_calamityCocoonRebirth,Martial Scroll: Calamity Cocoon Rebirth,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_fateGnawingCicadaArt,Martial Scroll: Fate-Gnawing Cicada Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_goldenSilkwormGuCanon,Martial Scroll: Golden Silkworm Gu Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_primordialMyriadGuAncestorCanon,Martial Scroll: Primordial Myriad Gu Ancestor Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_venerableCorpseLotusGu,Martial Scroll: Venerable Corpse Lotus Gu,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_ancestralHundredGuCauldron,Martial Scroll: Ancestral Hundred Gu Cauldron,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_fateEatingGu,Martial Scroll: Fate-Eating Gu,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_primordialMiasmaSea,Martial Scroll: Primordial Miasma Sea,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_chaosBroodMother,Martial Scroll: Chaos Brood Mother,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_originGuOfFirstHunger,Martial Scroll: Origin Gu of First Hunger,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_genesisSporeArt,Martial Scroll: Genesis Spore Art,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_boundlessSwarmScripture,Martial Scroll: Boundless Swarm Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_abyssWormCovenant,Martial Scroll: Abyss Worm Covenant,manual,1,2,Read Give,spent,,connected
+scroll_cat_poison_eternalGuAncestorRebirth,Martial Scroll: Eternal Gu Ancestor Rebirth,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_threeStakesGuardingArray,Martial Scroll: Three Stakes Guarding Array,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_fourCornersSpiritWard,Martial Scroll: Four Corners Spirit Ward,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_sevenStepsHiddenFormation,Martial Scroll: Seven Steps Hidden Formation,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_eightGatesShiftingBattlefield,Martial Scroll: Eight Gates Shifting Battlefield,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_fiveElementsSuppressionArray,Martial Scroll: Five Elements Suppression Array,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_roamingBannerBattleScripture,Martial Scroll: Roaming Banner Battle Scripture,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_ninePalacesSiegeFormation,Martial Scroll: Nine Palaces Siege Formation,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_formationWithinFormation,Martial Scroll: Formation Within Formation,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_mountainAndRiverGrandArray,Martial Scroll: Mountain-and-River Grand Array,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_hundredAlliesOneBreath,"Martial Scroll: Hundred Allies, One Breath",manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_goldenLockArray,Martial Scroll: Golden Lock Array,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_walkingHeavenlyFormation,Martial Scroll: Walking Heavenly Formation,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_worldAsArrayPrimordialCanon,Martial Scroll: World-as-Array Primordial Canon,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_venerableStarMapFormation,Martial Scroll: Venerable Star-Map Formation,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_ancestralMountainSealingArray,Martial Scroll: Ancestral Mountain-Sealing Array,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_fateBindingGrandArray,Martial Scroll: Fate-Binding Grand Array,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_primordialHeavenAndEarthArray,Martial Scroll: Primordial Heaven-and-Earth Array,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_chaosOrderingArray,Martial Scroll: Chaos-Ordering Array,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_originDiagramFormation,Martial Scroll: Origin Diagram Formation,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_genesisSeedArray,Martial Scroll: Genesis Seed Array,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_boundlessKillingArray,Martial Scroll: Boundless Killing Array,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_voidSealingArray,Martial Scroll: Void-Sealing Array,manual,1,2,Read Give,spent,,connected
+scroll_cat_formation_eternalGrandFormation,Martial Scroll: Eternal Grand Formation,manual,1,2,Read Give,spent,,connected
+scroll_returningBreathScripture,Scroll: Returning Breath Scripture,manual,1,2,Read Give,spent,,connected
+scroll_dewGatheringLotusMethod,Scroll: Dew-Gathering Lotus Method,manual,1,2,Read Give,spent,,connected
+scroll_jadeRiverCirculation,Scroll: Jade River Circulation,manual,1,2,Read Give,spent,,connected
+scroll_mountainRootFoundationSutra,Scroll: Mountain Root Foundation Sutra,manual,1,2,Read Give,spent,,connected
+scroll_fourSeasonsRenewalScripture,Scroll: Four Seasons Renewal Scripture,manual,1,2,Read Give,spent,,connected
+scroll_fiveElementsReturningCycle,Scroll: Five Elements Returning Cycle,manual,1,2,Read Give,spent,,connected
+scroll_nineFurnaceDantianArt,Scroll: Nine Furnace Dantian Art,manual,1,2,Read Give,spent,,connected
+scroll_sunMoonConfluenceScripture,Scroll: Sun–Moon Confluence Scripture,manual,1,2,Read Give,spent,,connected
+scroll_silentHeavenCommunion,Scroll: Silent Heaven Communion,manual,1,2,Read Give,spent,,connected
+scroll_tenThousandStreamsReturningScripture,Scroll: Ten Thousand Streams Returning Scripture,manual,1,2,Read Give,spent,,connected
+scroll_primordialBreathOfOrigin,Scroll: Primordial Breath of Origin,manual,1,2,Read Give,spent,,connected
+scroll_boundlessChaosCrucible,Scroll: Boundless Chaos Crucible,manual,1,2,Read Give,spent,,connected
+scroll_heavenTranscendingBreathSutra,Scroll: Heaven-Transcending Breath Sutra,manual,1,2,Read Give,spent,,connected
+scroll_primordialSeaGatheringArt,Scroll: Primordial Sea Gathering Art,manual,1,2,Read Give,spent,,connected
+scroll_chaosLotusHeartScripture,Scroll: Chaos Lotus Heart Scripture,manual,1,2,Read Give,spent,,connected
+scroll_originSpringCirculation,Scroll: Origin Spring Circulation,manual,1,2,Read Give,spent,,connected
+scroll_genesisSeedBreathingMethod,Scroll: Genesis Seed Breathing Method,manual,1,2,Read Give,spent,,connected
+scroll_boundlessSkyCommunion,Scroll: Boundless Sky Communion,manual,1,2,Read Give,spent,,connected
+scroll_namelessHeartSutra,Scroll: Nameless Heart Sutra,manual,1,2,Read Give,spent,,connected
+scroll_eternalReturnScripture,Scroll: Eternal Return Scripture,manual,1,2,Read Give,spent,,connected
+part_ashMonk,Ash Monk’s Prayer Beads,material,2,1,Craft,spent,,connected
+part_bellBrokenNovice,Cracked Bell Shard,material,1,1,Craft,spent,,connected
+part_kneelingStatue,Prayer-Worn Stone,material,1,1,Craft,spent,,connected
+part_sutraMoth,Scripture-Dust Wing,material,2,1,Craft,spent,,connected
+part_cloisterSerpent,Flooded-Hall Scale,material,1,1,Craft,spent,,connected
+part_incenseWraith,Prayed-Through Ash,material,1,1,Craft,spent,,connected
+part_gateLionOfStone,Stone Lion’s Pearl,material,1,1,Craft,spent,,connected
+part_theLastAbbot,Abbot’s Door Bar,material,1,1,Craft,spent,,connected
+part_skysunderedRoc,Rift-Roc Pinion,material,1,1,Craft,spent,,connected
+part_severingWraith,Severed Thread,material,1,1,Craft,spent,,connected
+part_riftSerpent,Tear-Slick Scale,material,1,1,Craft,spent,,connected
+part_galeRemnant,Bottled Gale,material,1,1,Craft,spent,,connected
+part_skyfallScavenger,Scavenger’s Gizzard Stone,material,1,1,Craft,spent,,connected
+part_cloudDrownedCorpse,Cloud-Drowned Shroud,material,1,1,Craft,spent,,connected
+part_tearTender,Sky-Mending Needle,material,1,1,Craft,spent,,connected
+part_heavenTornColossus,Shard of the Old Sky,material,1,1,Craft,spent,,connected
+part_hollowWalker,Hollow Footprint,material,1,1,Craft,spent,,connected
+part_voidLamprey,Lamprey Ring-Tooth,material,1,1,Craft,spent,,connected
+part_unwrittenBeast,Unwritten Hide,material,2,1,Craft,spent,,connected
+part_edgeCrawler,Edge-Crawler Carapace,material,1,1,Craft,spent,,connected
+part_forgottenSwordSpirit,Nameless Sword Tassel,material,2,1,Craft,spent,,connected
+part_blankPage,Unmarked Leaf,material,2,1,Craft,spent,,connected
+part_namewind,Stolen Name,material,2,1,Craft,spent,,connected
+part_theMarginItself,Edge of the Map,material,1,1,Craft,spent,,connected
+part_furnaceGolem,Ever-Stirring Paddle,material,2,1,Craft,spent,,connected
+part_pillRevenant,Undigested Pill,material,2,1,Craft,spent,,connected
+part_quicksilverPool,Running Quicksilver,material,2,1,Craft,spent,,connected
+part_cauldronSlag,Four-Age Slag,material,1,1,Craft,spent,,connected
+part_vaultKeeperSShade,Vault Keeper’s Key,material,1,1,Craft,spent,,connected
+part_ninefoldFlame,Ninth-Furnace Ember,material,2,1,Craft,spent,,connected
+part_recipeThief,Gnawed Recipe,material,1,1,Craft,spent,,connected
+part_theNinthCauldron,Ninth Cauldron Lid,material,1,1,Craft,spent,,connected
+part_failedAscender,Half-Shed Bone,material,2,1,Craft,spent,,connected
+part_tribulationRemnant,Caught Lightning,material,1,1,Craft,spent,,connected
+part_gateWarden,Warden’s Seal,material,2,1,Craft,spent,,connected
+part_halfAscended,Ascended Down,material,1,1,Craft,spent,,connected
+part_gateMoth,Crossing-Burnt Wing,material,1,1,Craft,spent,,connected
+part_thresholdHound,Threshold Collar,material,2,1,Craft,spent,,connected
+part_weightOfTheMortalWorld,Mortal Weight,material,1,1,Craft,spent,,connected
+part_theThingThatWaitsAbove,Eye That Waited,material,1,1,Craft,spent,,connected
+part_newlyImmortal,First Immortal Tear,material,1,1,Craft,spent,,connected
+part_shoreboundDrifter,Drifter’s Coral,material,1,1,Craft,spent,,connected
+part_tideOfNames,Washed-Up Name,material,1,1,Craft,spent,,connected
+part_saltQilin,Salt Qilin Horn,material,1,1,Craft,spent,,connected
+part_wreckOfAFlyingPalace,Flying Palace Beam,material,2,1,Craft,spent,,connected
+part_customsImmortal,Stamped Permit,material,1,1,Craft,spent,,connected
+part_undertowSpirit,Undertow Pearl,material,1,1,Craft,spent,,connected
+part_wardenOfTheShore,Warden’s Trident Tine,material,1,1,Craft,spent,,connected
+part_courtEnforcer,Enforcer’s Writ,material,2,1,Craft,spent,,connected
+part_jadeCraneImmortal,Jade Crane Plume,material,1,1,Craft,spent,,connected
+part_censorOfTheLedger,Ledger Page,material,2,1,Craft,spent,,connected
+part_courtScribe,Scribe’s Brush,material,1,1,Craft,spent,,connected
+part_gildedPalanquin,Palanquin Curtain,material,1,1,Craft,spent,,connected
+part_petitionerWhoWaited,Unanswered Petition,material,1,1,Craft,spent,,connected
+part_jadeGuardCaptain,Captain’s Jade Tally,material,2,1,Craft,spent,,connected
+part_marshalOfTheJadeCourt,Marshal’s Jade Seal,material,1,1,Craft,spent,,connected
+part_cloudFarmer,Cloud-Field Grain,material,2,1,Craft,spent,,connected
+part_taxCollectorSShade,Overdue Levy Coin,material,2,1,Craft,spent,,connected
+part_mistfieldOx,Mistfield Ox Horn,material,2,1,Craft,spent,,connected
+part_prefectureCrane,Undelivered Letter,material,1,1,Craft,spent,,connected
+part_hollowMagistrate,Magistrate’s Gavel,material,1,1,Craft,spent,,connected
+part_granaryRat,Immortal Rice Husk,material,1,1,Craft,spent,,connected
+part_nineCountyStorm,Storm’s Seal of Office,material,1,1,Craft,spent,,connected
+part_thePrefect,Prefect’s Vermilion Seal,material,1,1,Craft,spent,,connected
+part_gildedRevenant,Gilded Bone,material,2,1,Craft,spent,,connected
+part_sunspillQilin,Sunspill Hoof,material,1,1,Craft,spent,,connected
+part_wanderingDaoFragment,Stray Insight,material,2,1,Craft,spent,,connected
+part_glassDuellist,Duellist’s Glass Edge,material,1,1,Craft,spent,,connected
+part_moltenTally,Molten Tally Stick,material,1,1,Craft,spent,,connected
+part_sunSwornLion,Oath-Bright Mane,material,1,1,Craft,spent,,connected
+part_goldBlindPilgrim,Pilgrim’s Gold Glass,material,1,1,Craft,spent,,connected
+part_theUndefeated,Unbroken Crown,material,1,1,Craft,spent,,connected
+part_veinAshDrake,Ash Drake Scale,material,2,1,Craft,spent,,connected
+part_meridianLeech,Gorged Leech,material,1,1,Craft,spent,,connected
+part_cinderCartographer,Map of a Dead Vein,material,2,1,Craft,spent,,connected
+part_channelWarden,Channel Warden’s Chain,material,1,1,Craft,spent,,connected
+part_backflowSpirit,Backflowing Qi,material,1,1,Craft,spent,,connected
+part_ashChokedTitan,Titan’s Ash Plug,material,1,1,Craft,spent,,connected
+part_emberSutra,Burning Verse,material,1,1,Craft,spent,,connected
+part_theVeinThatDied,Last Pulse of a Dragon Vein,material,1,1,Craft,spent,,connected
+part_domainSentinel,Border Stone,material,2,1,Craft,spent,,connected
+part_skyHoundOfTheKing,Sky-Hound Fang,material,1,1,Craft,spent,,connected
+part_agelessConcubine,Ageless Hairpin,material,1,1,Craft,spent,,connected
+part_borderHerald,Herald’s Horn,material,1,1,Craft,spent,,connected
+part_throneShadow,Shadow of the Seat,material,1,1,Craft,spent,,connected
+part_domainWeather,Obedient Storm,material,1,1,Craft,spent,,connected
+part_consortSBlade,Fifth Consort’s Tassel,material,1,1,Craft,spent,,connected
+part_anImmortalKing,King’s Domain Pearl,material,1,1,Craft,spent,,connected
+part_quarryThatTurned,Quarry’s Antler,material,2,1,Craft,spent,,connected
+part_beaterSpirit,Beater’s Drumskin,material,1,1,Craft,spent,,connected
+part_huntingHawkOfTheEmperor,Imperial Jess,material,1,1,Craft,spent,,connected
+part_trophyHallRevenant,Trophy Plaque,material,1,1,Craft,spent,,connected
+part_snareOfNineSkies,Nine-Sky Snare Cord,material,1,1,Craft,spent,,connected
+part_gamekeeperImmortal,Gamekeeper’s Ledger,material,1,1,Craft,spent,,connected
+part_woundedSkyBoar,Old Arrowhead,material,2,1,Craft,spent,,connected
+part_theEmperorSFavourite,Favourite’s Silk Ribbon,material,1,1,Craft,spent,,connected
+part_echoOfAVenerate,Discarded Understanding,material,2,1,Craft,spent,,connected
+part_firstBeast,First Scale,material,1,1,Craft,spent,,connected
+part_keeperOfTheOrigin,Keeper’s Lamp Oil,material,1,1,Craft,spent,,connected
+part_unfinishedThought,Half a Thought,material,3,1,Craft,spent,,connected
+part_rootOfTheWorldTree,World-Root Splinter,material,2,1,Craft,spent,,connected
+part_firstFlame,Spark Older Than Burning,material,1,1,Craft,spent,,connected
+part_namelessAncestor,Blank Ancestral Tablet,material,1,1,Craft,spent,,connected
+part_aDaoAncestor,Thread of the Dao,material,1,1,Craft,spent,,connected
+part_theWordBeforeWords,Unvoiced Syllable,material,1,1,Craft,spent,,connected
+part_thingThatWasNotMade,Unmade Matter,material,1,1,Craft,spent,,connected
+part_silenceOfTheDao,Bottled Silence,material,1,1,Craft,spent,,connected
+part_witness,Witness’s Eyelash,material,2,1,Craft,spent,,connected
+part_lastTribulation,Heaven’s Last Bolt,material,1,1,Craft,spent,,connected
+part_hollowOfAGod,God-Shaped Absence,material,1,1,Craft,spent,,connected
+part_ninthHeavenSFloor,Floor-Tile of Heaven,material,1,1,Craft,spent,,connected
+part_theUnspoken,Letter of the Unspoken Name,material,1,1,Craft,spent,,connected
+part_kneelingDaoOfFire,Ember of a Kneeling Dao,material,1,1,Craft,spent,,connected
+part_unruledWind,Unruled Gust,material,1,1,Craft,spent,,connected
+part_alcoveWarden,Warden’s Alcove Key,material,1,1,Craft,spent,,connected
+part_petitioningDao,Petition to the Sovereign,material,2,1,Craft,spent,,connected
+part_crownlessPretender,Pretender’s Circlet,material,1,1,Craft,spent,,connected
+part_theFirstKneeling,First Knee-Stone,material,1,1,Craft,spent,,connected
+part_stepThroneSitter,Step-Throne Cushion,material,1,1,Craft,spent,,connected
+part_bannerOfManyDaos,Many-Dao Thread,material,1,1,Craft,spent,,connected
+part_heraldOfTheStair,Stair Herald’s Horn,material,1,1,Craft,spent,,connected
+part_dethronedSovereign,Fallen Sovereign’s Seal,material,1,1,Craft,spent,,connected
+part_stairLion,Stair Lion’s Mane,material,1,1,Craft,spent,,connected
+part_edictWraith,Self-Carrying Edict,material,1,1,Craft,spent,,connected
+part_courtDragonOfTheSteps,Three-Throne Scale,material,1,1,Craft,spent,,connected
+part_theSovereignOfTheMiddleStep,Middle Step Crown,material,1,1,Craft,spent,,connected
+part_worldDaoSupplicant,A World’s Plea,material,2,1,Craft,spent,,connected
+part_suppressingSeal,Suppression Stamp,material,1,1,Craft,spent,,connected
+part_courtReshaper,Reshaper’s Chisel,material,1,1,Craft,spent,,connected
+part_exiledDao,Exile’s Mist,material,2,1,Craft,spent,,connected
+part_imperialExecutionerOfLaws,Law-Breaker’s Axe Head,material,1,1,Craft,spent,,connected
+part_jadeRobedCensor,Censor’s Ledger Page,material,1,1,Craft,spent,,connected
+part_throneBoundQilin,Judging Qilin’s Horn,material,1,1,Craft,spent,,connected
+part_theEmperorOfAHundredWorlds,Hundred-World Seal,material,1,1,Craft,spent,,connected
+part_roadSEndGuardian,End-of-Road Stone,material,1,1,Craft,spent,,connected
+part_lastMilestone,Final Milestone Mark,material,1,1,Craft,spent,,connected
+part_pinnacleWind,Wind From the Top,material,1,1,Craft,spent,,connected
+part_echoOfEveryMaster,Every Master’s Word,material,1,1,Craft,spent,,connected
+part_summitPhoenix,Summit Phoenix Plume,material,1,1,Craft,spent,,connected
+part_theSupremeAtTheSummit,Summit Crown of Every Dao,material,1,1,Craft,spent,,connected
+part_mendingThunder,Stitch of Thunder,material,1,1,Craft,spent,,connected
+part_ruleKeeperOfHeaven,Rule-Keeper’s Measure,material,1,1,Craft,spent,,connected
+part_tornDecree,Half of a Decree,material,2,1,Craft,spent,,connected
+part_shadeOfTheDefiant,Ember of Defiance,material,1,1,Craft,spent,,connected
+part_celestialHoundOfPursuit,Pursuit Hound’s Collar,material,1,1,Craft,spent,,connected
+part_theHandOfTheHeavenlyDao,Finger of the Heavenly Dao,material,1,1,Craft,spent,,connected
+part_shatteredProhibition,Shard of a Prohibition,material,1,1,Craft,spent,,connected
+part_chainOfHeaven,Link of Heaven’s Chain,material,1,1,Craft,spent,,connected
+part_fallenConstellation,Fallen Star-Pin,material,1,1,Craft,spent,,connected
+part_weightlessMountain,Weightless Stone,material,2,1,Craft,spent,,connected
+part_unboundStorm,Unbound Wind-Knot,material,1,1,Craft,spent,,connected
+part_wardenOfTheOldOrder,Old Order Badge,material,1,1,Craft,spent,,connected
+part_freedTribulationBeast,Broken Lightning Leash,material,1,1,Craft,spent,,connected
+part_theLastRestriction,Key to the Last Restriction,material,1,1,Craft,spent,,connected
+part_threadSpinner,Spun Fate-Silk,material,1,1,Craft,spent,,connected
+part_karmicShuttle,Karmic Shuttle Point,material,1,1,Craft,spent,,connected
+part_knotOfDebts,Knot of Unpaid Debts,material,2,1,Craft,spent,,connected
+part_fateMoth,Fate Moth Wing,material,1,1,Craft,spent,,connected
+part_houndOfTheWeaver,Weaver Hound’s Fang,material,1,1,Craft,spent,,connected
+part_unwrittenLife,Page of an Unwritten Life,material,1,1,Craft,spent,,connected
+part_severingShears,Blade of the Severing Shears,material,1,1,Craft,spent,,connected
+part_theWeaverOfAllFates,The Weaver’s Spindle,material,1,1,Craft,spent,,connected
+part_stoppedHour,A Stopped Hour,material,1,1,Craft,spent,,connected
+part_agelessCarp,Ageless Carp Scale,material,1,1,Craft,spent,,connected
+part_clocklessSentinel,Clockless Heart-Stone,material,1,1,Craft,spent,,connected
+part_eddyOfYesterdays,Bottled Yesterday,material,1,1,Craft,spent,,connected
+part_eternalHeron,Eternal Heron Feather,material,1,1,Craft,spent,,connected
+part_theSovereignOfNoHours,Crown of No Hours,material,1,1,Craft,spent,,connected
+part_unpartedQi,Unparted Breath,material,1,1,Craft,spent,,connected
+part_primordialOx,Primordial Ox Horn,material,2,1,Craft,spent,,connected
+part_firstfireWisp,Coal of the First Fire,material,1,1,Craft,spent,,connected
+part_namelessForce,A Force With No Name,material,1,1,Craft,spent,,connected
+part_elderOfTheFirstDawn,Light of the First Dawn,material,1,1,Craft,spent,,connected
+part_theFirstMonarch,Seal of the First Monarch,material,1,1,Craft,spent,,connected
+part_halfMadeRealm,Shard of a Half-Made Realm,material,1,1,Craft,spent,,connected
+part_clayGolemOfTheMakers,Makers’ Clay,material,1,1,Craft,spent,,connected
+part_kilnSpirit,Kiln Ember,material,1,1,Craft,spent,,connected
+part_discardedSky,Scrap of a Discarded Sky,material,1,1,Craft,spent,,connected
+part_shapingHand,Shaper’s Fingerbone,material,1,1,Craft,spent,,connected
+part_mouldOfAThousandWorlds,Mould-Shard of a Thousand Worlds,material,2,1,Craft,spent,,connected
+part_glazeSerpent,Glaze Serpent Scale,material,1,1,Craft,spent,,connected
+part_thePotterOfRealms,The Potter’s Wheel-Pin,material,1,1,Craft,spent,,connected
+part_chaosTide,Bottled Chaos,material,1,1,Craft,spent,,connected
+part_broodOfTaotie,Taotie Milk Tooth,material,1,1,Craft,spent,,connected
+part_wingedQiongqi,Qiongqi Pinion,material,1,1,Craft,spent,,connected
+part_unrulyTaowu,Taowu Tusk,material,1,1,Craft,spent,,connected
+part_murkLeviathan,Murk Leviathan Baleen,material,1,1,Craft,spent,,connected
+part_sparkOfUnformedLaw,Spark of an Unformed Law,material,1,1,Craft,spent,,connected
+part_drownedUniverse,Pearl of a Drowned Universe,material,1,1,Craft,spent,,connected
+part_theFacelessDeep,Faceless Shell,material,1,1,Craft,spent,,connected
+part_unbornUniverse,Heartbeat of an Unborn Universe,material,1,1,Craft,spent,,connected
+part_midwifeOfWorlds,Midwife’s Thread,material,1,1,Craft,spent,,connected
+part_chaosWyrm,Chaos Wyrm Coil-Scale,material,1,1,Craft,spent,,connected
+part_primevalEggGuard,Egg-Guard’s Shield Plate,material,1,1,Craft,spent,,connected
+part_dreamOfAFirstStar,Dreamt Starlight,material,1,1,Craft,spent,,connected
+part_theChaosSovereignWhoWaits,The Waiting Sovereign’s Summons,material,1,1,Craft,spent,,connected
+part_freshSetLaw,Wet Ink of a Law,material,1,1,Craft,spent,,connected
+part_chaosBull,Chaos Bull Horn,material,2,1,Craft,spent,,connected
+part_lawlessWisp,Uncaught Scrap of Chaos,material,1,1,Craft,spent,,connected
+part_heraldOfDecrees,Horn of Decrees,material,1,1,Craft,spent,,connected
+part_judgeOfTheUnformed,Judge’s Unblinking Eye,material,1,1,Craft,spent,,connected
+part_theLawgiverOfChaos,The Lawgiver’s Seal,material,1,1,Craft,spent,,connected
+part_frayingChaos,Thread of Fraying Chaos,material,1,1,Craft,spent,,connected
+part_edgeWalker,Edge-Walker’s Sandal,material,1,1,Craft,spent,,connected
+part_shorelineColossus,Shoreline Stone,material,1,1,Craft,spent,,connected
+part_lastRipple,"The Last Ripple, Caught",material,1,1,Craft,spent,,connected
+part_unmadeWyvern,Half a Wyvern Wing,material,1,1,Craft,spent,,connected
+part_sentinelOfBothSides,Two-Faced Sentinel Badge,material,1,1,Craft,spent,,connected
+part_chaosEaterMoth,Chaos-Eater Wing Dust,material,1,1,Craft,spent,,connected
+part_theWardenAtTheEdge,Key to the Edge of Chaos,material,1,1,Craft,spent,,connected
+part_preformlessThing,Shapeless Remnant,material,1,1,Craft,spent,,connected
+part_originHound,Origin Hound’s Nose,material,1,1,Craft,spent,,connected
+part_seedOfALaw,Unsprouted Law-Seed,material,1,1,Craft,spent,,connected
+part_firstEcho,Shard of the First Echo,material,1,1,Craft,spent,,connected
+part_unbegunTitan,Titan’s Unbegun Heart,material,1,1,Craft,spent,,connected
+part_dawnBeforeLight,The Dark Before Dawn,material,1,1,Craft,spent,,connected
+part_rootOfChaos,Root-Tip of Chaos,material,2,1,Craft,spent,,connected
+part_theOneWhoSteppedPast,Footprint from Past the Edge,material,1,1,Craft,spent,,connected
+part_wellSpirit,Drop of the Well-Spirit,material,1,1,Craft,spent,,connected
+part_originCrane,Origin Crane Plume,material,1,1,Craft,spent,,connected
+part_firstSpringSerpent,First-Spring Serpent Scale,material,1,1,Craft,spent,,connected
+part_keeperOfBeginnings,Page of Beginnings,material,1,1,Craft,spent,,connected
+part_newbornLaw,"Newborn Law, Unobeyed",material,1,1,Craft,spent,,connected
+part_theWellkeeperOfOrigin,The Wellkeeper’s Cup,material,1,1,Craft,spent,,connected
+part_rewrittenPrinciple,Torn Page of a Principle,material,1,1,Craft,spent,,connected
+part_marginWyrm,Margin Wyrm Scale,material,2,1,Craft,spent,,connected
+part_inkOfFirstThings,Drop of First Ink,material,1,1,Craft,spent,,connected
+part_librarianOfOrigins,Librarian’s Catalogue Card,material,1,1,Craft,spent,,connected
+part_struckOutLaw,Struck-Out Line,material,1,1,Craft,spent,,connected
+part_theAuthorOfPrinciples,The Author’s Pen,material,1,1,Craft,spent,,connected
+part_undecidedBeast,Undecided Pelt,material,1,1,Craft,spent,,connected
+part_twinSunbird,Twin Sunbird Feather,material,1,1,Craft,spent,,connected
+part_upwardRain,A Drop That Falls Up,material,1,1,Craft,spent,,connected
+part_newbornMountain,Newborn Mountain Stone,material,1,1,Craft,spent,,connected
+part_heraldOfTheSecondWorld,Second World’s Proclamation,material,1,1,Craft,spent,,connected
+part_mirrorOfTheFirst,Shard of the Mirror of the First,material,1,1,Craft,spent,,connected
+part_dawnwingMoth,Dawnwing Scale,material,1,1,Craft,spent,,connected
+part_theFirstbornOfTheSecondWorld,The Firstborn’s Crown of Dawn,material,1,1,Craft,spent,,connected
+part_unmadeShape,Corner of an Unmade Shape,material,1,1,Craft,spent,,connected
+part_hammerOfRemaking,Remaking Hammer-Head,material,1,1,Craft,spent,,connected
+part_pileOfOldEpochs,Fossil of an Old Epoch,material,2,1,Craft,spent,,connected
+part_shardOfAFormerSky,Piece of a Former Sky,material,1,1,Craft,spent,,connected
+part_regretOfAMaker,"A Maker’s Regret, Kept",material,1,1,Craft,spent,,connected
+part_seamStitcher,Stitcher’s Needle,material,1,1,Craft,spent,,connected
+part_kilnOfRemaking,Remaking Kiln Brick,material,1,1,Craft,spent,,connected
+part_theUnmaker,The Unmaker’s Empty Hand,material,1,1,Craft,spent,,connected
+part_genesisSmith,Genesis Smith’s Apron,material,1,1,Craft,spent,,connected
+part_wildGenesisSpark,Spark That Never Landed,material,1,1,Craft,spent,,connected
+part_anvilGuardian,Shard of the Anvil of Genesis,material,1,1,Craft,spent,,connected
+part_bellowsOfCreation,Breath of the Bellows,material,1,1,Craft,spent,,connected
+part_quenchOfWorlds,Quenching Water of Worlds,material,1,1,Craft,spent,,connected
+part_theSmithOfTheFirstUniverse,Tongs of the First Smith,material,1,1,Craft,spent,,connected
+part_doorlessRoom,Corner of a Doorless Room,material,1,1,Craft,spent,,connected
+part_causelessEffect,Spark Without a Cause,material,1,1,Craft,spent,,connected
+part_spacelessGiant,Spaceless Giant’s Knuckle,material,2,1,Craft,spent,,connected
+part_timelessHound,Timeless Hound Fang,material,1,1,Craft,spent,,connected
+part_thresholdKeeper,Threshold Keeper’s Bell,material,1,1,Craft,spent,,connected
+part_theBoundlessWalker,Boundless Walker’s Footprint,material,1,1,Craft,spent,,connected
+part_crossingFerryman,Ferryman’s Toll Coin,material,1,1,Craft,spent,,connected
+part_strayStar,Stray Starlight,material,1,1,Craft,spent,,connected
+part_borderWyrm,Border Wyrm Scale,material,1,1,Craft,spent,,connected
+part_lostTraveller,Lost Traveller’s Map,material,1,1,Craft,spent,,connected
+part_echoOfAnotherWorld,Echo From Another World,material,1,1,Craft,spent,,connected
+part_gapwing,Gapwing Membrane,material,1,1,Craft,spent,,connected
+part_universeEaterLarva,Larva’s Shed Skin,material,1,1,Craft,spent,,connected
+part_theKeeperOfTheCrossing,The Keeper’s Anchor-Chain,material,1,1,Craft,spent,,connected
+part_forgottenSelf,A Self You Forgot,material,1,1,Craft,spent,,connected
+part_ancestralGhost,Ancestral Tablet,material,1,1,Craft,spent,,connected
+part_lifeLongGrudge,Edge of an Old Grudge,material,1,1,Craft,spent,,connected
+part_wheelGuardian,Spoke of the Wheel of Lives,material,2,1,Craft,spent,,connected
+part_memoryOfADeath,Pressed Flower of a Death,material,1,1,Craft,spent,,connected
+part_rebornHero,Reborn Hero’s Banner,material,1,1,Craft,spent,,connected
+part_unfinishedVow,Bead of an Unkept Vow,material,1,1,Craft,spent,,connected
+part_theFirstOfYourLives,Ash of Your First Life,material,1,1,Craft,spent,,connected
+part_livingInk,Drop of Living Ink,material,1,1,Craft,spent,,connected
+part_erasedName,Ghost of an Erased Name,material,1,1,Craft,spent,,connected
+part_marginOfTheDao,Folded Margin of the Dao,material,1,1,Craft,spent,,connected
+part_wordlessBeast,Wordless Beast’s Mane,material,1,1,Craft,spent,,connected
+part_finalStroke,"The Final Stroke, Unfinished",material,1,1,Craft,spent,,connected
+part_theNameless,A Piece of the Nameless,material,1,1,Craft,spent,,connected
+part_seamCrawler,Seam Thread,material,1,1,Craft,spent,,connected
+part_starlessPike,Lightless Tooth,material,1,1,Craft,spent,,connected
+part_stillbornWorld,Unstarted Core,material,2,1,Craft,spent,,connected
+part_hollowTide,Bottle of Nothing Tide,material,1,1,Craft,spent,,connected
+part_roadlessWanderer,Worn-Through Sandal,material,1,1,Craft,spent,,connected
+part_keeperOfTheLastGap,Key to Nothing,material,1,1,Craft,spent,,connected
+part_undertowOfBeing,Coil of Undertow,material,1,1,Craft,spent,,connected
+part_firstHunger,First Tooth,material,1,1,Craft,spent,,connected
+part_worldBottomfeeder,Sifting Claw,material,2,1,Craft,spent,,connected
+part_paleAbyssal,Unlit Eye,material,1,1,Craft,spent,,connected
+part_pactBroker,Unsigned Pact,material,1,1,Craft,spent,,connected
+part_theDepthThatLooksBack,Shard of the Depth,material,1,1,Craft,spent,,connected
+part_upwardStone,Risen Pebble,material,1,1,Craft,spent,,connected
+part_twoWayArrow,Backward Fletching,material,1,1,Craft,spent,,connected
+part_slippedChain,Open Link,material,1,1,Craft,spent,,connected
+part_unruledFlame,Rule-Eaten Ember,material,1,1,Craft,spent,,connected
+part_uncountedCat,Tuft of the Uncounted,material,1,1,Craft,spent,,connected
+part_theLastBinding,Last Knot,material,1,1,Craft,spent,,connected
+part_trialPiece,Practice Fragment,material,1,1,Craft,spent,,connected
+part_discardedSun,Slag of a Sun,material,1,1,Craft,spent,,connected
+part_livingClay,Lump of Willing Clay,material,2,1,Craft,spent,,connected
+part_handOfTheMaker,Maker’s Fingernail,material,1,1,Craft,spent,,connected
+part_mouldOfABeast,Shard of the Mould,material,1,1,Craft,spent,,connected
+part_theFirstAttempt,Crack of the First Attempt,material,1,1,Craft,spent,,connected
+part_struckOutHero,Struck-Out Name,material,1,1,Craft,spent,,connected
+part_crossedOutEnding,"Last Line, Deleted",material,1,1,Craft,spent,,connected
+part_spreadingBlot,Dried Blot,material,1,1,Craft,spent,,connected
+part_unlivedDay,Page of an Unlived Day,material,1,1,Craft,spent,,connected
+part_handlessScribe,Scribe’s Quill,material,1,1,Craft,spent,,connected
+part_theLastCorrection,Red Nib,material,1,1,Craft,spent,,connected
+part_seatedSage,Worn Sitting Mat,material,1,1,Craft,spent,,connected
+part_unfallingLeaf,Edge of a Leaf,material,1,1,Craft,spent,,connected
+part_wornMountain,Last Grain of a Mountain,material,2,1,Craft,spent,,connected
+part_lastCandle,Flame That Stays,material,1,1,Craft,spent,,connected
+part_houndOfTheSameHour,Same Hour’s Collar,material,1,1,Craft,spent,,connected
+part_theOneWhoStayed,Place Kept for You,material,1,1,Craft,spent,,connected
+cloudsea_lingzhi,Cloudsea Lingzhi,herb,2,24,Temper Craft,spent,,connected
+heaven_dao_grass,Heavenly Dao Grass,herb,4,22,Temper Craft,spent,,connected
+nine_turn_lotus,Nine-Revolution Immortal Lotus,herb,3,24,Temper Craft,spent,,connected
+primordial_ginseng,Primordial Ginseng,herb,4,21,Craft,spent,,connected
+cloud_silver,Cloudsea Silver,ore,2,30,Temper Craft,spent,,connected
+star_core_ore,Star-Core Ore,ore,3,27,Temper Craft,spent,,connected
+dao_pattern_ore,Dao-Pattern Ore,ore,4,29,Temper Craft,spent,,connected
+chaos_gold,Chaos Gold,ore,4,26,Craft,spent,,connected
+cloudsea_pine_heart,Cloudsea Pine Heartwood,wood,2,9,Temper Craft,spent,,connected
+wutong_heartwood,Phoenix Wutong Heartwood,wood,2,7,Craft,spent,,connected
+immortal_bodhi_wood,Immortal Bodhi Wood,wood,4,7,Temper Craft,spent,,connected
+primeval_jianmu_core,Primeval Jianmu Core,wood,3,5,Craft,spent,,connected
+heavenly_secret,Glimpse of the Heavenly Secret,material,4,7,Craft,spent,,connected
+cloudsea_paper,Cloudsea Talisman Paper,material,1,3,Craft,spent,,connected
+cloudsea_array_flag,Cloudsea Array Flag,material,1,3,Craft,spent,,connected
+cloudsea_puppet_core,Cloudsea Puppet Core,material,1,3,Craft,spent,,connected
+cloudsea_nectar,Cloudsea Nectar,material,1,1,Feed,spent,,connected
+dao_grass_mash,Heavenly Dao Grass Mash,material,1,1,Feed,spent,,connected
+nine_turn_honey,Nine-Revolution Honey,material,1,1,Feed,spent,,connected
+primordial_marrow,Primordial Marrow,material,1,1,Feed,spent,,connected
+cloud_furnace,Cloudsea Silver Furnace,tool,1,1,Set up,equipped,,connected
+cloud_hammer,Cloudsea Silver Hammer,tool,1,1,Set up,equipped,,connected
+starcore_wok,Star-Core Wok,tool,1,1,Set up,equipped,,connected
+starcore_knife,Star-Core Carving Knife,tool,1,1,Set up,equipped,,connected
+cloudsea_brush,Cloudsea Pine Brush,tool,1,1,Set up,equipped,,connected
+starcore_compass,Star-Core Array Compass,tool,1,1,Set up,equipped,,connected
+cloudsea_marrow_pill,Cloudsea Marrow Pill,pill,2,1,Take,spent,,connected
+heaven_dao_pill,Heavenly Dao Pill,pill,3,1,Take,spent,,connected
+nine_turn_golden_pill,Nine-Revolution Golden Pill,pill,3,1,Take,spent,,connected
+primordial_rebirth_pill,Primordial Rebirth Pill,pill,2,1,Take,spent,,connected
+cloudsea_feast,Cloudsea Feast,food,1,2,Eat Feed,spent,,connected
+dao_grass_soup,Heavenly Dao Grass Soup,food,1,2,Eat Feed,spent,,connected
+nine_turn_banquet,Nine-Revolution Banquet,food,1,2,Eat Feed,spent,,connected
+primordial_feast,Primordial Feast,food,1,2,Eat Feed,spent,,connected
+immortal_thunder_talisman,Immortal Thunder Talisman,talisman,1,1,Carry,spent,,connected
+dao_sealing_talisman,Dao-Sealing Talisman,talisman,1,1,Use,spent,,connected
+primordial_war_talisman,Primordial War Talisman,talisman,1,1,Use,spent,,connected
+disc_cloudseaGathering,Formation Disc: Cloudsea Gathering Array,formation,1,1,Lay out,equipped,,connected
+disc_myriadDao,Formation Disc: Myriad Dao Array,formation,1,1,Lay out,equipped,,connected
+disc_primordialWell,Formation Disc: Primordial Well Array,formation,1,1,Lay out,equipped,,connected
+glyph_keen_1,Glyph of Keen Edge I,glyph,1,1,Inscribe,placed,,connected
+glyph_keen_2,Glyph of Keen Edge II,glyph,1,1,Inscribe,placed,,connected
+glyph_keen_3,Glyph of Keen Edge III,glyph,1,1,Inscribe,placed,,connected
+glyph_keen_4,Glyph of Keen Edge IV,glyph,1,1,Inscribe,placed,,connected
+glyph_keen_5,Glyph of Keen Edge V,glyph,1,1,Inscribe,placed,,connected
+glyph_keen_6,Glyph of Keen Edge VI,glyph,1,1,Inscribe,placed,,connected
+glyph_keen_7,Glyph of Keen Edge VII,glyph,1,1,Inscribe,placed,,connected
+glyph_keen_8,Glyph of Keen Edge VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_eye_1,Glyph of Hunter’s Eye I,glyph,1,1,Inscribe,placed,,connected
+glyph_eye_2,Glyph of Hunter’s Eye II,glyph,1,1,Inscribe,placed,,connected
+glyph_eye_3,Glyph of Hunter’s Eye III,glyph,1,1,Inscribe,placed,,connected
+glyph_eye_4,Glyph of Hunter’s Eye IV,glyph,1,1,Inscribe,placed,,connected
+glyph_eye_5,Glyph of Hunter’s Eye V,glyph,1,1,Inscribe,placed,,connected
+glyph_eye_6,Glyph of Hunter’s Eye VI,glyph,1,1,Inscribe,placed,,connected
+glyph_eye_7,Glyph of Hunter’s Eye VII,glyph,1,1,Inscribe,placed,,connected
+glyph_eye_8,Glyph of Hunter’s Eye VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_fatal_1,Glyph of Fatal Point I,glyph,1,1,Inscribe,placed,,connected
+glyph_fatal_2,Glyph of Fatal Point II,glyph,1,1,Inscribe,placed,,connected
+glyph_fatal_3,Glyph of Fatal Point III,glyph,1,1,Inscribe,placed,,connected
+glyph_fatal_4,Glyph of Fatal Point IV,glyph,1,1,Inscribe,placed,,connected
+glyph_fatal_5,Glyph of Fatal Point V,glyph,1,1,Inscribe,placed,,connected
+glyph_fatal_6,Glyph of Fatal Point VI,glyph,1,1,Inscribe,placed,,connected
+glyph_fatal_7,Glyph of Fatal Point VII,glyph,1,1,Inscribe,placed,,connected
+glyph_fatal_8,Glyph of Fatal Point VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_gale_1,Glyph of Gale Step I,glyph,1,1,Inscribe,placed,,connected
+glyph_gale_2,Glyph of Gale Step II,glyph,1,1,Inscribe,placed,,connected
+glyph_gale_3,Glyph of Gale Step III,glyph,1,1,Inscribe,placed,,connected
+glyph_gale_4,Glyph of Gale Step IV,glyph,1,1,Inscribe,placed,,connected
+glyph_gale_5,Glyph of Gale Step V,glyph,1,1,Inscribe,placed,,connected
+glyph_gale_6,Glyph of Gale Step VI,glyph,1,1,Inscribe,placed,,connected
+glyph_gale_7,Glyph of Gale Step VII,glyph,1,1,Inscribe,placed,,connected
+glyph_gale_8,Glyph of Gale Step VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_thirst_1,Glyph of Thirsting Blade I,glyph,1,1,Inscribe,placed,,connected
+glyph_thirst_2,Glyph of Thirsting Blade II,glyph,1,1,Inscribe,placed,,connected
+glyph_thirst_3,Glyph of Thirsting Blade III,glyph,1,1,Inscribe,placed,,connected
+glyph_thirst_4,Glyph of Thirsting Blade IV,glyph,1,1,Inscribe,placed,,connected
+glyph_thirst_5,Glyph of Thirsting Blade V,glyph,1,1,Inscribe,placed,,connected
+glyph_thirst_6,Glyph of Thirsting Blade VI,glyph,1,1,Inscribe,placed,,connected
+glyph_thirst_7,Glyph of Thirsting Blade VII,glyph,1,1,Inscribe,placed,,connected
+glyph_thirst_8,Glyph of Thirsting Blade VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_iron_1,Glyph of Iron Skin I,glyph,1,1,Inscribe,placed,,connected
+glyph_iron_2,Glyph of Iron Skin II,glyph,1,1,Inscribe,placed,,connected
+glyph_iron_3,Glyph of Iron Skin III,glyph,1,1,Inscribe,placed,,connected
+glyph_iron_4,Glyph of Iron Skin IV,glyph,1,1,Inscribe,placed,,connected
+glyph_iron_5,Glyph of Iron Skin V,glyph,1,1,Inscribe,placed,,connected
+glyph_iron_6,Glyph of Iron Skin VI,glyph,1,1,Inscribe,placed,,connected
+glyph_iron_7,Glyph of Iron Skin VII,glyph,1,1,Inscribe,placed,,connected
+glyph_iron_8,Glyph of Iron Skin VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_mist_1,Glyph of Mist Veil I,glyph,1,1,Inscribe,placed,,connected
+glyph_mist_2,Glyph of Mist Veil II,glyph,1,1,Inscribe,placed,,connected
+glyph_mist_3,Glyph of Mist Veil III,glyph,1,1,Inscribe,placed,,connected
+glyph_mist_4,Glyph of Mist Veil IV,glyph,1,1,Inscribe,placed,,connected
+glyph_mist_5,Glyph of Mist Veil V,glyph,1,1,Inscribe,placed,,connected
+glyph_mist_6,Glyph of Mist Veil VI,glyph,1,1,Inscribe,placed,,connected
+glyph_mist_7,Glyph of Mist Veil VII,glyph,1,1,Inscribe,placed,,connected
+glyph_mist_8,Glyph of Mist Veil VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_spring_1,Glyph of Living Spring I,glyph,1,1,Inscribe,placed,,connected
+glyph_spring_2,Glyph of Living Spring II,glyph,1,1,Inscribe,placed,,connected
+glyph_spring_3,Glyph of Living Spring III,glyph,1,1,Inscribe,placed,,connected
+glyph_spring_4,Glyph of Living Spring IV,glyph,1,1,Inscribe,placed,,connected
+glyph_spring_5,Glyph of Living Spring V,glyph,1,1,Inscribe,placed,,connected
+glyph_spring_6,Glyph of Living Spring VI,glyph,1,1,Inscribe,placed,,connected
+glyph_spring_7,Glyph of Living Spring VII,glyph,1,1,Inscribe,placed,,connected
+glyph_spring_8,Glyph of Living Spring VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_soulward_1,Glyph of Soul Ward I,glyph,1,1,Inscribe,placed,,connected
+glyph_soulward_2,Glyph of Soul Ward II,glyph,1,1,Inscribe,placed,,connected
+glyph_soulward_3,Glyph of Soul Ward III,glyph,1,1,Inscribe,placed,,connected
+glyph_soulward_4,Glyph of Soul Ward IV,glyph,1,1,Inscribe,placed,,connected
+glyph_soulward_5,Glyph of Soul Ward V,glyph,1,1,Inscribe,placed,,connected
+glyph_soulward_6,Glyph of Soul Ward VI,glyph,1,1,Inscribe,placed,,connected
+glyph_soulward_7,Glyph of Soul Ward VII,glyph,1,1,Inscribe,placed,,connected
+glyph_soulward_8,Glyph of Soul Ward VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_well_1,Glyph of Deep Well I,glyph,1,1,Inscribe,placed,,connected
+glyph_well_2,Glyph of Deep Well II,glyph,1,1,Inscribe,placed,,connected
+glyph_well_3,Glyph of Deep Well III,glyph,1,1,Inscribe,placed,,connected
+glyph_well_4,Glyph of Deep Well IV,glyph,1,1,Inscribe,placed,,connected
+glyph_well_5,Glyph of Deep Well V,glyph,1,1,Inscribe,placed,,connected
+glyph_well_6,Glyph of Deep Well VI,glyph,1,1,Inscribe,placed,,connected
+glyph_well_7,Glyph of Deep Well VII,glyph,1,1,Inscribe,placed,,connected
+glyph_well_8,Glyph of Deep Well VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_clear_1,Glyph of Clear Stream I,glyph,1,1,Inscribe,placed,,connected
+glyph_clear_2,Glyph of Clear Stream II,glyph,1,1,Inscribe,placed,,connected
+glyph_clear_3,Glyph of Clear Stream III,glyph,1,1,Inscribe,placed,,connected
+glyph_clear_4,Glyph of Clear Stream IV,glyph,1,1,Inscribe,placed,,connected
+glyph_clear_5,Glyph of Clear Stream V,glyph,1,1,Inscribe,placed,,connected
+glyph_clear_6,Glyph of Clear Stream VI,glyph,1,1,Inscribe,placed,,connected
+glyph_clear_7,Glyph of Clear Stream VII,glyph,1,1,Inscribe,placed,,connected
+glyph_clear_8,Glyph of Clear Stream VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_fortune_1,Glyph of Lucky Find I,glyph,1,1,Inscribe,placed,,connected
+glyph_fortune_2,Glyph of Lucky Find II,glyph,1,1,Inscribe,placed,,connected
+glyph_fortune_3,Glyph of Lucky Find III,glyph,1,1,Inscribe,placed,,connected
+glyph_fortune_4,Glyph of Lucky Find IV,glyph,1,1,Inscribe,placed,,connected
+glyph_fortune_5,Glyph of Lucky Find V,glyph,1,1,Inscribe,placed,,connected
+glyph_fortune_6,Glyph of Lucky Find VI,glyph,1,1,Inscribe,placed,,connected
+glyph_fortune_7,Glyph of Lucky Find VII,glyph,1,1,Inscribe,placed,,connected
+glyph_fortune_8,Glyph of Lucky Find VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_hide_1,Glyph of Tempered Hide I,glyph,1,1,Inscribe,placed,,connected
+glyph_hide_2,Glyph of Tempered Hide II,glyph,1,1,Inscribe,placed,,connected
+glyph_hide_3,Glyph of Tempered Hide III,glyph,1,1,Inscribe,placed,,connected
+glyph_hide_4,Glyph of Tempered Hide IV,glyph,1,1,Inscribe,placed,,connected
+glyph_hide_5,Glyph of Tempered Hide V,glyph,1,1,Inscribe,placed,,connected
+glyph_hide_6,Glyph of Tempered Hide VI,glyph,1,1,Inscribe,placed,,connected
+glyph_hide_7,Glyph of Tempered Hide VII,glyph,1,1,Inscribe,placed,,connected
+glyph_hide_8,Glyph of Tempered Hide VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_still_1,Glyph of Still Spirit I,glyph,1,1,Inscribe,placed,,connected
+glyph_still_2,Glyph of Still Spirit II,glyph,1,1,Inscribe,placed,,connected
+glyph_still_3,Glyph of Still Spirit III,glyph,1,1,Inscribe,placed,,connected
+glyph_still_4,Glyph of Still Spirit IV,glyph,1,1,Inscribe,placed,,connected
+glyph_still_5,Glyph of Still Spirit V,glyph,1,1,Inscribe,placed,,connected
+glyph_still_6,Glyph of Still Spirit VI,glyph,1,1,Inscribe,placed,,connected
+glyph_still_7,Glyph of Still Spirit VII,glyph,1,1,Inscribe,placed,,connected
+glyph_still_8,Glyph of Still Spirit VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_craft_1,Glyph of Steady Hands I,glyph,1,1,Inscribe,placed,,connected
+glyph_craft_2,Glyph of Steady Hands II,glyph,1,1,Inscribe,placed,,connected
+glyph_craft_3,Glyph of Steady Hands III,glyph,1,1,Inscribe,placed,,connected
+glyph_craft_4,Glyph of Steady Hands IV,glyph,1,1,Inscribe,placed,,connected
+glyph_craft_5,Glyph of Steady Hands V,glyph,1,1,Inscribe,placed,,connected
+glyph_craft_6,Glyph of Steady Hands VI,glyph,1,1,Inscribe,placed,,connected
+glyph_craft_7,Glyph of Steady Hands VII,glyph,1,1,Inscribe,placed,,connected
+glyph_craft_8,Glyph of Steady Hands VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_swing_1,Glyph of Swift Swing I,glyph,1,1,Inscribe,placed,,connected
+glyph_swing_2,Glyph of Swift Swing II,glyph,1,1,Inscribe,placed,,connected
+glyph_swing_3,Glyph of Swift Swing III,glyph,1,1,Inscribe,placed,,connected
+glyph_swing_4,Glyph of Swift Swing IV,glyph,1,1,Inscribe,placed,,connected
+glyph_swing_5,Glyph of Swift Swing V,glyph,1,1,Inscribe,placed,,connected
+glyph_swing_6,Glyph of Swift Swing VI,glyph,1,1,Inscribe,placed,,connected
+glyph_swing_7,Glyph of Swift Swing VII,glyph,1,1,Inscribe,placed,,connected
+glyph_swing_8,Glyph of Swift Swing VIII,glyph,1,1,Inscribe,placed,,connected
+glyph_bounty_1,Glyph of Bountiful I,glyph,1,1,Inscribe,placed,,connected
+glyph_bounty_2,Glyph of Bountiful II,glyph,1,1,Inscribe,placed,,connected
+glyph_bounty_3,Glyph of Bountiful III,glyph,1,1,Inscribe,placed,,connected
+glyph_bounty_4,Glyph of Bountiful IV,glyph,1,1,Inscribe,placed,,connected
+glyph_bounty_5,Glyph of Bountiful V,glyph,1,1,Inscribe,placed,,connected
+glyph_bounty_6,Glyph of Bountiful VI,glyph,1,1,Inscribe,placed,,connected
+glyph_bounty_7,Glyph of Bountiful VII,glyph,1,1,Inscribe,placed,,connected
+glyph_bounty_8,Glyph of Bountiful VIII,glyph,1,1,Inscribe,placed,,connected
+iron_axe,Cold Iron Axe,tool,2,1,Set up,equipped,,connected
+jade_axe,Spirit Jade Axe,tool,2,1,Set up,equipped,,connected
+scorch_axe,Scorch Iron Axe,tool,2,1,Set up,equipped,,connected
+star_axe,Star Iron Axe,tool,1,1,Set up,equipped,,connected
+cloud_axe,Cloudsea Silver Axe,tool,1,1,Set up,equipped,,connected
+starcore_axe,Star-Core Axe,tool,1,1,Set up,equipped,,connected
+daopattern_axe,Dao-Pattern Axe,tool,1,1,Set up,equipped,,connected
+chaos_axe,Chaos Gold Axe,tool,1,1,Set up,equipped,,connected
+iron_pickaxe,Cold Iron Pickaxe,tool,2,1,Set up,equipped,,connected
+jade_pickaxe,Spirit Jade Pickaxe,tool,2,1,Set up,equipped,,connected
+scorch_pickaxe,Scorch Iron Pickaxe,tool,2,1,Set up,equipped,,connected
+star_pickaxe,Star Iron Pickaxe,tool,1,1,Set up,equipped,,connected
+cloud_pickaxe,Cloudsea Silver Pickaxe,tool,1,1,Set up,equipped,,connected
+starcore_pickaxe,Star-Core Pickaxe,tool,1,1,Set up,equipped,,connected
+daopattern_pickaxe,Dao-Pattern Pickaxe,tool,1,1,Set up,equipped,,connected
+chaos_pickaxe,Chaos Gold Pickaxe,tool,1,1,Set up,equipped,,connected
+iron_sickle,Cold Iron Sickle,tool,2,1,Set up,equipped,,connected
+jade_sickle,Spirit Jade Sickle,tool,2,1,Set up,equipped,,connected
+scorch_sickle,Scorch Iron Sickle,tool,2,1,Set up,equipped,,connected
+star_sickle,Star Iron Sickle,tool,1,1,Set up,equipped,,connected
+cloud_sickle,Cloudsea Silver Sickle,tool,1,1,Set up,equipped,,connected
+starcore_sickle,Star-Core Sickle,tool,1,1,Set up,equipped,,connected
+daopattern_sickle,Dao-Pattern Sickle,tool,1,1,Set up,equipped,,connected
+chaos_sickle,Chaos Gold Sickle,tool,1,1,Set up,equipped,,connected
+iron_leash,Cold Iron Leash,tool,2,1,Set up,equipped,,connected
+jade_leash,Spirit Jade Leash,tool,2,1,Set up,equipped,,connected
+scorch_leash,Scorch Iron Leash,tool,2,1,Set up,equipped,,connected
+star_leash,Star Iron Leash,tool,1,1,Set up,equipped,,connected
+cloud_leash,Cloudsea Silver Leash,tool,1,1,Set up,equipped,,connected
+starcore_leash,Star-Core Leash,tool,1,1,Set up,equipped,,connected
+daopattern_leash,Dao-Pattern Leash,tool,1,1,Set up,equipped,,connected
+chaos_leash,Chaos Gold Leash,tool,1,1,Set up,equipped,,connected
+seal_witheredBone,Seal of the Withered Bone Secret Realm,currency,1,1,Open,required,,connected
+seal_crimsonFlame,Seal of the Crimson Flame Grotto,currency,1,1,Open,required,,connected
+seal_frozenSky,Seal of the Frozen Sky Palace,currency,1,1,Open,required,,connected
+seal_immortalCave,Seal of the Ancient Immortal’s Cave,currency,1,1,Open,required,,connected
+seal_sunkenSutraLibrary,Seal of the Sunken Sutra Library,currency,1,1,Open,required,,connected
+seal_firstAlchemistFurnace,Seal of the Furnace of the First Alchemist,currency,1,1,Open,required,,connected
+seal_jadeLedgerVault,Seal of the Vault of the Jade Ledger,currency,1,1,Open,required,,connected
+seal_veneratesTomb,Seal of the Tomb of a Venerate,currency,1,1,Open,required,,connected
+seal_throneOfMyriadDaos,Seal of the Throne of Myriad Daos,currency,1,1,Open,required,,connected
+seal_tapestryOfSeveredFates,Seal of the Tapestry of Severed Fates,currency,1,1,Open,required,,connected
+seal_furnaceOfPrimordialChaos,Seal of the Furnace of Primordial Chaos,currency,1,1,Open,required,,connected
+seal_hallOfUnwrittenLaws,Seal of the Hall of Unwritten Laws,currency,1,1,Open,required,,connected
+seal_archiveOfUnmadeWorlds,Seal of the Archive of Unmade Worlds,currency,1,1,Open,required,,connected
+seal_mirrorOfAllLives,Seal of the Mirror of All Lives,currency,1,1,Open,required,,connected
+seal_theBreachBetweenWorlds,Seal of the Breach Between Worlds,currency,1,1,Open,required,,connected
+seal_theUnburnedDrafts,Seal of the Unburned Drafts,currency,1,1,Open,required,,connected
+sg_azureCloud_6_weapon,Azure Cloud Grand Elder’s Sword,weapon,1,1,Equip,equipped,,connected
+sg_azureCloud_6_robe,Azure Cloud Grand Elder’s Cloud-Peak Robe,robe,1,1,Equip,equipped,,connected
+sg_azureCloud_6_treasure,Azure Cloud Grand Elder’s Sword-Heart Pendant,treasure,1,1,Equip,equipped,,connected
+sg_azureCloud_9_weapon,Azure Cloud Supreme Elder’s Sword,weapon,1,1,Equip,equipped,,connected
+sg_azureCloud_9_robe,Azure Cloud Supreme Elder’s Cloud-Peak Robe,robe,1,1,Equip,equipped,,connected
+sg_azureCloud_9_treasure,Azure Cloud Supreme Elder’s Sword-Heart Pendant,treasure,1,1,Equip,equipped,,connected
+sg_azureCloud_13_weapon,Azure Cloud Protector’s Sword,weapon,1,1,Equip,equipped,,connected
+sg_azureCloud_13_robe,Azure Cloud Protector’s Cloud-Peak Robe,robe,1,1,Equip,equipped,,connected
+sg_azureCloud_13_treasure,Azure Cloud Protector’s Sword-Heart Pendant,treasure,1,1,Equip,equipped,,connected
+sg_azureCloud_15_weapon,Azure Cloud Ancestor’s Sword,weapon,1,1,Equip,equipped,,connected
+sg_azureCloud_15_robe,Azure Cloud Ancestor’s Cloud-Peak Robe,robe,1,1,Equip,equipped,,connected
+sg_azureCloud_15_treasure,Azure Cloud Ancestor’s Sword-Heart Pendant,treasure,1,1,Equip,equipped,,connected
+sg_hundredPills_6_weapon,Hundred Pills Grand Elder’s Furnace Fan,weapon,1,1,Equip,equipped,,connected
+sg_hundredPills_6_robe,Hundred Pills Grand Elder’s Furnace-Keeper Robe,robe,1,1,Equip,equipped,,connected
+sg_hundredPills_6_treasure,Hundred Pills Grand Elder’s Pill-Heart Gourd,treasure,1,1,Equip,equipped,,connected
+sg_hundredPills_9_weapon,Hundred Pills Supreme Elder’s Furnace Fan,weapon,1,1,Equip,equipped,,connected
+sg_hundredPills_9_robe,Hundred Pills Supreme Elder’s Furnace-Keeper Robe,robe,1,1,Equip,equipped,,connected
+sg_hundredPills_9_treasure,Hundred Pills Supreme Elder’s Pill-Heart Gourd,treasure,1,1,Equip,equipped,,connected
+sg_hundredPills_13_weapon,Hundred Pills Protector’s Furnace Fan,weapon,1,1,Equip,equipped,,connected
+sg_hundredPills_13_robe,Hundred Pills Protector’s Furnace-Keeper Robe,robe,1,1,Equip,equipped,,connected
+sg_hundredPills_13_treasure,Hundred Pills Protector’s Pill-Heart Gourd,treasure,1,1,Equip,equipped,,connected
+sg_hundredPills_15_weapon,Hundred Pills Ancestor’s Furnace Fan,weapon,1,1,Equip,equipped,,connected
+sg_hundredPills_15_robe,Hundred Pills Ancestor’s Furnace-Keeper Robe,robe,1,1,Equip,equipped,,connected
+sg_hundredPills_15_treasure,Hundred Pills Ancestor’s Pill-Heart Gourd,treasure,1,1,Equip,equipped,,connected
+sg_myriadBeast_6_weapon,Myriad Beast Grand Elder’s Beast-Taming Whip,weapon,1,1,Equip,equipped,,connected
+sg_myriadBeast_6_robe,Myriad Beast Grand Elder’s Hide-Bound Robe,robe,1,1,Equip,equipped,,connected
+sg_myriadBeast_6_treasure,Myriad Beast Grand Elder’s Beast-King Fang,treasure,1,1,Equip,equipped,,connected
+sg_myriadBeast_9_weapon,Myriad Beast Supreme Elder’s Beast-Taming Whip,weapon,1,1,Equip,equipped,,connected
+sg_myriadBeast_9_robe,Myriad Beast Supreme Elder’s Hide-Bound Robe,robe,1,1,Equip,equipped,,connected
+sg_myriadBeast_9_treasure,Myriad Beast Supreme Elder’s Beast-King Fang,treasure,1,1,Equip,equipped,,connected
+sg_myriadBeast_13_weapon,Myriad Beast Protector’s Beast-Taming Whip,weapon,1,1,Equip,equipped,,connected
+sg_myriadBeast_13_robe,Myriad Beast Protector’s Hide-Bound Robe,robe,1,1,Equip,equipped,,connected
+sg_myriadBeast_13_treasure,Myriad Beast Protector’s Beast-King Fang,treasure,1,1,Equip,equipped,,connected
+sg_myriadBeast_15_weapon,Myriad Beast Ancestor’s Beast-Taming Whip,weapon,1,1,Equip,equipped,,connected
+sg_myriadBeast_15_robe,Myriad Beast Ancestor’s Hide-Bound Robe,robe,1,1,Equip,equipped,,connected
+sg_myriadBeast_15_treasure,Myriad Beast Ancestor’s Beast-King Fang,treasure,1,1,Equip,equipped,,connected
+sg_heavenlyThunder_6_weapon,Heavenly Thunder Grand Elder’s Vajra Staff,weapon,1,1,Equip,equipped,,connected
+sg_heavenlyThunder_6_robe,Heavenly Thunder Grand Elder’s Thunder-Warded Robe,robe,1,1,Equip,equipped,,connected
+sg_heavenlyThunder_6_treasure,Heavenly Thunder Grand Elder’s Thunderbell Prayer Beads,treasure,1,1,Equip,equipped,,connected
+sg_heavenlyThunder_9_weapon,Heavenly Thunder Supreme Elder’s Vajra Staff,weapon,1,1,Equip,equipped,,connected
+sg_heavenlyThunder_9_robe,Heavenly Thunder Supreme Elder’s Thunder-Warded Robe,robe,1,1,Equip,equipped,,connected
+sg_heavenlyThunder_9_treasure,Heavenly Thunder Supreme Elder’s Thunderbell Prayer Beads,treasure,1,1,Equip,equipped,,connected
+sg_heavenlyThunder_13_weapon,Heavenly Thunder Protector’s Vajra Staff,weapon,1,1,Equip,equipped,,connected
+sg_heavenlyThunder_13_robe,Heavenly Thunder Protector’s Thunder-Warded Robe,robe,1,1,Equip,equipped,,connected
+sg_heavenlyThunder_13_treasure,Heavenly Thunder Protector’s Thunderbell Prayer Beads,treasure,1,1,Equip,equipped,,connected
+sg_heavenlyThunder_15_weapon,Heavenly Thunder Ancestor’s Vajra Staff,weapon,1,1,Equip,equipped,,connected
+sg_heavenlyThunder_15_robe,Heavenly Thunder Ancestor’s Thunder-Warded Robe,robe,1,1,Equip,equipped,,connected
+sg_heavenlyThunder_15_treasure,Heavenly Thunder Ancestor’s Thunderbell Prayer Beads,treasure,1,1,Equip,equipped,,connected
+sg_nineStar_6_weapon,Nine Star Grand Elder’s Star-Piercing Spear,weapon,1,1,Equip,equipped,,connected
+sg_nineStar_6_robe,Nine Star Grand Elder’s Star-Chart Robe,robe,1,1,Equip,equipped,,connected
+sg_nineStar_6_treasure,Nine Star Grand Elder’s Array-Heart Disc,treasure,1,1,Equip,equipped,,connected
+sg_nineStar_9_weapon,Nine Star Supreme Elder’s Star-Piercing Spear,weapon,1,1,Equip,equipped,,connected
+sg_nineStar_9_robe,Nine Star Supreme Elder’s Star-Chart Robe,robe,1,1,Equip,equipped,,connected
+sg_nineStar_9_treasure,Nine Star Supreme Elder’s Array-Heart Disc,treasure,1,1,Equip,equipped,,connected
+sg_nineStar_13_weapon,Nine Star Protector’s Star-Piercing Spear,weapon,1,1,Equip,equipped,,connected
+sg_nineStar_13_robe,Nine Star Protector’s Star-Chart Robe,robe,1,1,Equip,equipped,,connected
+sg_nineStar_13_treasure,Nine Star Protector’s Array-Heart Disc,treasure,1,1,Equip,equipped,,connected
+sg_nineStar_15_weapon,Nine Star Ancestor’s Star-Piercing Spear,weapon,1,1,Equip,equipped,,connected
+sg_nineStar_15_robe,Nine Star Ancestor’s Star-Chart Robe,robe,1,1,Equip,equipped,,connected
+sg_nineStar_15_treasure,Nine Star Ancestor’s Array-Heart Disc,treasure,1,1,Equip,equipped,,connected
+sg_bloodMoon_6_weapon,Blood Moon Grand Elder’s Crimson Saber,weapon,1,1,Equip,equipped,,connected
+sg_bloodMoon_6_robe,Blood Moon Grand Elder’s Blood-Silk Robe,robe,1,1,Equip,equipped,,connected
+sg_bloodMoon_6_treasure,Blood Moon Grand Elder’s Moon-Eclipse Seal,treasure,1,1,Equip,equipped,,connected
+sg_bloodMoon_9_weapon,Blood Moon Supreme Elder’s Crimson Saber,weapon,1,1,Equip,equipped,,connected
+sg_bloodMoon_9_robe,Blood Moon Supreme Elder’s Blood-Silk Robe,robe,1,1,Equip,equipped,,connected
+sg_bloodMoon_9_treasure,Blood Moon Supreme Elder’s Moon-Eclipse Seal,treasure,1,1,Equip,equipped,,connected
+sg_bloodMoon_13_weapon,Blood Moon Protector’s Crimson Saber,weapon,1,1,Equip,equipped,,connected
+sg_bloodMoon_13_robe,Blood Moon Protector’s Blood-Silk Robe,robe,1,1,Equip,equipped,,connected
+sg_bloodMoon_13_treasure,Blood Moon Protector’s Moon-Eclipse Seal,treasure,1,1,Equip,equipped,,connected
+sg_bloodMoon_15_weapon,Blood Moon Ancestor’s Crimson Saber,weapon,1,1,Equip,equipped,,connected
+sg_bloodMoon_15_robe,Blood Moon Ancestor’s Blood-Silk Robe,robe,1,1,Equip,equipped,,connected
+sg_bloodMoon_15_treasure,Blood Moon Ancestor’s Moon-Eclipse Seal,treasure,1,1,Equip,equipped,,connected
+sg_severedSky_6_weapon,Severed Sky Grand Elder’s Sky-Cutting Sword,weapon,1,1,Equip,equipped,,connected
+sg_severedSky_6_robe,Severed Sky Grand Elder’s Falling-Heights Robe,robe,1,1,Equip,equipped,,connected
+sg_severedSky_6_treasure,Severed Sky Grand Elder’s Thunder-Ledger Seal,treasure,1,1,Equip,equipped,,connected
+sg_severedSky_9_weapon,Severed Sky Supreme Elder’s Sky-Cutting Sword,weapon,1,1,Equip,equipped,,connected
+sg_severedSky_9_robe,Severed Sky Supreme Elder’s Falling-Heights Robe,robe,1,1,Equip,equipped,,connected
+sg_severedSky_9_treasure,Severed Sky Supreme Elder’s Thunder-Ledger Seal,treasure,1,1,Equip,equipped,,connected
+sg_severedSky_13_weapon,Severed Sky Protector’s Sky-Cutting Sword,weapon,1,1,Equip,equipped,,connected
+sg_severedSky_13_robe,Severed Sky Protector’s Falling-Heights Robe,robe,1,1,Equip,equipped,,connected
+sg_severedSky_13_treasure,Severed Sky Protector’s Thunder-Ledger Seal,treasure,1,1,Equip,equipped,,connected
+sg_severedSky_15_weapon,Severed Sky Ancestor’s Sky-Cutting Sword,weapon,1,1,Equip,equipped,,connected
+sg_severedSky_15_robe,Severed Sky Ancestor’s Falling-Heights Robe,robe,1,1,Equip,equipped,,connected
+sg_severedSky_15_treasure,Severed Sky Ancestor’s Thunder-Ledger Seal,treasure,1,1,Equip,equipped,,connected
+sg_marginShadow_6_weapon,Margin Shadow Grand Elder’s Quiet Knife,weapon,1,1,Equip,equipped,,connected
+sg_marginShadow_6_robe,Margin Shadow Grand Elder’s Late-Shadow Robe,robe,1,1,Equip,equipped,,connected
+sg_marginShadow_6_treasure,Margin Shadow Grand Elder’s Twin-Gu Locket,treasure,1,1,Equip,equipped,,connected
+sg_marginShadow_9_weapon,Margin Shadow Supreme Elder’s Quiet Knife,weapon,1,1,Equip,equipped,,connected
+sg_marginShadow_9_robe,Margin Shadow Supreme Elder’s Late-Shadow Robe,robe,1,1,Equip,equipped,,connected
+sg_marginShadow_9_treasure,Margin Shadow Supreme Elder’s Twin-Gu Locket,treasure,1,1,Equip,equipped,,connected
+sg_marginShadow_13_weapon,Margin Shadow Protector’s Quiet Knife,weapon,1,1,Equip,equipped,,connected
+sg_marginShadow_13_robe,Margin Shadow Protector’s Late-Shadow Robe,robe,1,1,Equip,equipped,,connected
+sg_marginShadow_13_treasure,Margin Shadow Protector’s Twin-Gu Locket,treasure,1,1,Equip,equipped,,connected
+sg_marginShadow_15_weapon,Margin Shadow Ancestor’s Quiet Knife,weapon,1,1,Equip,equipped,,connected
+sg_marginShadow_15_robe,Margin Shadow Ancestor’s Late-Shadow Robe,robe,1,1,Equip,equipped,,connected
+sg_marginShadow_15_treasure,Margin Shadow Ancestor’s Twin-Gu Locket,treasure,1,1,Equip,equipped,,connected
+sg_nineCauldron_6_weapon,Nine Cauldron Grand Elder’s Furnace Poker,weapon,1,1,Equip,equipped,,connected
+sg_nineCauldron_6_robe,Nine Cauldron Grand Elder’s Ninth-Fire Robe,robe,1,1,Equip,equipped,,connected
+sg_nineCauldron_6_treasure,Nine Cauldron Grand Elder’s Cauldron-Lid Charm,treasure,1,1,Equip,equipped,,connected
+sg_nineCauldron_9_weapon,Nine Cauldron Supreme Elder’s Furnace Poker,weapon,1,1,Equip,equipped,,connected
+sg_nineCauldron_9_robe,Nine Cauldron Supreme Elder’s Ninth-Fire Robe,robe,1,1,Equip,equipped,,connected
+sg_nineCauldron_9_treasure,Nine Cauldron Supreme Elder’s Cauldron-Lid Charm,treasure,1,1,Equip,equipped,,connected
+sg_nineCauldron_13_weapon,Nine Cauldron Protector’s Furnace Poker,weapon,1,1,Equip,equipped,,connected
+sg_nineCauldron_13_robe,Nine Cauldron Protector’s Ninth-Fire Robe,robe,1,1,Equip,equipped,,connected
+sg_nineCauldron_13_treasure,Nine Cauldron Protector’s Cauldron-Lid Charm,treasure,1,1,Equip,equipped,,connected
+sg_nineCauldron_15_weapon,Nine Cauldron Ancestor’s Furnace Poker,weapon,1,1,Equip,equipped,,connected
+sg_nineCauldron_15_robe,Nine Cauldron Ancestor’s Ninth-Fire Robe,robe,1,1,Equip,equipped,,connected
+sg_nineCauldron_15_treasure,Nine Cauldron Ancestor’s Cauldron-Lid Charm,treasure,1,1,Equip,equipped,,connected
+old_map_fragment,Old Map Fragment,currency,2,1,Read,spent,,connected
+torn_recipe_page,Torn Recipe Page,currency,1,1,Read,spent,,connected
+sealed_key,Sealed Key,currency,2,1,Open,spent,,connected
+hermit_token,Hermit’s Token,currency,2,1,Read,spent,,connected
+recall_array_disc,Array of Recall,currency,1,1,Set,spent,,connected
+wayfarers_rice,Wayfarer’s Rice,currency,1,1,Eat,spent,,connected
+flesh_tempering_bath,Flesh-Tempering Bath,material,2,1,Use,spent,,connected
+sinew_stretching_bath,Sinew-Stretching Bath,material,2,1,Use,spent,,connected
+bone_forging_bath,Bone-Forging Bath,material,1,1,Use,spent,,connected
+blood_refining_bath,Blood-Refining Bath,material,1,1,Use,spent,,connected
+organ_cleansing_bath,Organ-Cleansing Bath,material,1,1,Use,spent,,connected
+marrow_washing_bath,Marrow-Washing Bath,material,1,1,Use,spent,,connected
+golden_body_bath,Golden Body Bath,material,1,1,Use,spent,,connected
+indestructible_bath,Indestructible Bath,material,1,1,Use,spent,,connected
+immortal_body_bath,Immortal Body Bath,material,1,1,Use,spent,,connected
+saint_body_bath,Saint Body Bath,material,1,1,Use,spent,,connected
+dao_body_bath,Dao Body Bath,material,1,1,Use,spent,,connected
+moon_wolf_hide,Moon Wolf King’s Hide,material,1,1,Absorb,spent,,connected
+croc_king_heart,Crocodile King’s Heart,material,1,1,Absorb,spent,,connected
+wyrm_sinew,Frost Wyrm Sinew,material,1,1,Absorb,spent,,connected
+leviathan_spine,Leviathan Spine-Bone,material,1,1,Absorb,spent,,connected
+abbot_blood,The Last Abbot’s Blood,material,1,1,Absorb,spent,,connected
+colossus_heartstone,Colossus Heartstone,material,1,1,Absorb,spent,,connected
+margin_marrow,Marrow of the Margin,material,1,1,Absorb,spent,,connected
+gate_gold_leaf,Heaven-Gate Gold Leaf,material,1,1,Absorb,spent,,connected
+unbroken_plate,The Marshal’s Unbroken Plate,material,1,1,Absorb,spent,,connected
+undefeated_blood,Blood of the Undefeated,material,1,1,Absorb,spent,,connected
+kings_relic,An Immortal King’s Relic,material,1,1,Absorb,spent,,connected
+ancestor_heart,A Dao Ancestor’s Heart,material,1,1,Absorb,spent,,connected
+soul_calming_incense,Soul-Calming Incense,material,2,1,Light,spent,,connected
+refined_soul_essence,Refined Soul Essence,material,1,2,Contemplate Craft,spent,,connected
+primordial_soul_dew,Primordial Soul Dew,material,1,1,Contemplate,spent,,connected
+soul_remnant_5,Remnant of Condensed Soul,material,1,1,Bind,spent,,connected
+soul_remnant_6,Remnant of Soul Lamp,material,1,1,Bind,spent,,connected
+soul_remnant_7,Remnant of Divine Soul,material,1,1,Bind,spent,,connected
+soul_remnant_8,Remnant of Primordial Spirit,material,1,1,Bind,spent,,connected
+soul_remnant_9,Remnant of Yang Spirit,material,1,1,Bind,spent,,connected
+soul_remnant_10,Remnant of Immortal Soul,material,1,1,Bind,spent,,connected
+soul_remnant_11,Remnant of Dao Soul,material,1,1,Bind,spent,,connected
+soul_remnant_12,Remnant of Eternal Soul,material,1,1,Bind,spent,,connected
+soul_remnant_13,Remnant of Soul Palace,material,1,1,Bind,spent,,connected
+soul_remnant_14,Remnant of World Soul,material,1,1,Bind,spent,,connected
+soul_remnant_15,Remnant of Chaos Soul,material,1,1,Bind,spent,,connected
+soul_remnant_16,Remnant of Origin Soul,material,1,1,Bind,spent,,connected
+soul_remnant_17,Remnant of Unbound Soul,material,1,1,Bind,spent,,connected
+soul_remnant_18,Remnant of True Self,material,1,1,Bind,spent,,connected
