@@ -14,6 +14,7 @@ import { DraftNumber } from './DraftNumber';
 import { costIds } from '../engine/systems/inventory';
 import { ItemName } from './ItemTip';
 import { CloseMark } from './CloseMark';
+import { PageGlyph } from './art/Art';
 import { useSettings } from '../platform/settings';
 import type { NotReady } from '../engine/systems/beforeYouGo';
 
@@ -473,7 +474,7 @@ export function PageHeader(props: { icon: ReactNode; title: string; subtitle?: R
 export function RealClock() {
   return (
     <span className="real-clock" role="img" aria-label="real time" title="Real time: the clock on your wall, whether you are playing or not, not the world's own days.">
-      ⏱
+      <PageGlyph name="clock" size={13} />
     </span>
   );
 }

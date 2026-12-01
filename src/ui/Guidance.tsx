@@ -148,7 +148,7 @@ export function DetailChoice({ onChosen }: { onChosen: () => void }) {
   return (
     <Modal title="How much do you want to see?">
       <p className="muted">
-        This game has a great many numbers in it. You can have all of them, some of them, or almost none — and you can
+        This game has a great many numbers in it. You can have all of them, some of them, or almost none, and you can
         change your mind at any time under Settings. Nothing is locked away either way.
       </p>
       <div className="detail-choices">

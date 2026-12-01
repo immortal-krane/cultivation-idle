@@ -67,6 +67,16 @@ describe('auction house', () => {
     expect(game.state.spiritStones).toBe(before);
   });
 
+  it('a bid is whole stones, and a bid that is not a number is refused', () => {
+    const game = newGame();
+    openHall(game);
+    const lot = game.state.auction.lots[0];
+    expect(game.bidOnLot(lot.uid, Number.NaN)?.won).toBe(false);
+    expect(Number.isFinite(game.state.auction.lots[0].bid)).toBe(true);
+    game.bidOnLot(lot.uid, lot.bid + 0.5);
+    for (const l of game.state.auction.lots) expect(Number.isInteger(l.bid)).toBe(true);
+  });
+
   it('being outbid costs nothing: you only pay when the hammer falls', () => {
     const game = newGame();
     openHall(game);

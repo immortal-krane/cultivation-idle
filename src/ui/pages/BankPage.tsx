@@ -1156,7 +1156,7 @@ function TrackGoal({ id }: { id: string }) {
     <div className="row wrap">
       <label className="row" style={{ gap: 4 }}>
         <span className="muted">Goal</span>
-        <input type="number" min={1} value={qty} onChange={(e) => setQty(Number(e.target.value))} style={{ width: '7em' }} />
+        <input type="number" min={1} value={qty} onChange={(e) => setQty(Math.floor(Number(e.target.value)) || 0)} style={{ width: '7em' }} />
       </label>
       <button className="small" disabled={full || !(qty >= 1)} title={full ? `You track ${GOALS_MAX} goals already. Remove one from the sidebar first.` : undefined} onClick={() => game.addGoal(base, qty)}>
         {current ? 'Change the goal' : 'Track as a goal'}

@@ -34,7 +34,7 @@ export function GlintScene({ at, land, walker, still }: { at: { x: number; z: nu
     const m = walker.mover;
     g.visible = Math.hypot(at.x - m.x, at.z - m.z) < GLINT_RANGE;
     if (!still) {
-      const t = clock.getElapsedTime();
+      const t = clock.elapsedTime;
       g.children[0].position.y = 0.7 + Math.sin(t * 2.4) * 0.15;
       g.children[0].rotation.y = t * 2;
     }

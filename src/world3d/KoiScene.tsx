@@ -71,16 +71,14 @@ export function KoiScene({ koi, waterColour, still, ramp }: { koi: Koi[]; waterC
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }, [koi, waterColour]);
 
+  // Made once and reused every frame, rather than new each frame.
+  const scratch = useMemo(() => ({ mat: new THREE.Matrix4(), q: new THREE.Quaternion(), up: new THREE.Vector3(0, 1, 0), p: new THREE.Vector3(), s: new THREE.Vector3() }), []);
   useFrame(({ clock }) => {
     const m = mesh.current;
     if (!m || !koi.length) return;
     const t = still ? 0 : clock.elapsedTime;
     time.current.value = t;
-    const mat = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const up = new THREE.Vector3(0, 1, 0);
-    const p = new THREE.Vector3();
-    const s = new THREE.Vector3();
+    const { mat, q, up, p, s } = scratch;
     koi.forEach((k, i) => {
       const at = koiAt(k, t);
       q.setFromAxisAngle(up, at.heading);

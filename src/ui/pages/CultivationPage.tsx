@@ -33,6 +33,7 @@ import {
   stabilityPerLap,
   timeToNext,
   stageStrain,
+  UNSETTLED_BUFF_ID,
 } from '../../engine/systems/circulation';
 import { MEDITATE_FOCUS, secondsToNextStage } from '../../engine/systems/goals';
 import {
@@ -131,7 +132,7 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
           (the same place on Body and Soul). Draws nothing while only Qi is open. */}
       <RoadSwitch here="qi" />
       <CultivationSeat stageKey={stageKey} stageArrived={stageArrived} />
-      <RoadLine outlook={qiOutlook(game)} />
+      <RoadLine outlook={qiOutlook(game)} stopOnly />
 
       {/* Under the seat, in the order the page is used: the day's notices, then the breakthrough the
           base fills toward (a design review, 2026-11-13), then the rest. The base and its meters
@@ -326,7 +327,16 @@ function StageRoad() {
             <li key={name} className={`cult-step ${at}`} aria-current={at === 'here' ? 'step' : undefined}>
               <span className="cult-dot" aria-hidden="true" />
               <span className="cult-step-name">
-                {name}
+                {/* "Level 1, 2, 3 … 9": the word once, then the numbers (copy check, 2026-12-01). A
+                    screen reader still hears "Level" on each. Named stages (Early … Peak) stay whole. */}
+                {i > 0 && /^Level \d+$/.test(name) ? (
+                  <>
+                    <span className="sr-only">Level </span>
+                    {name.slice(6)}
+                  </>
+                ) : (
+                  name
+                )}
                 {at === 'done' && <span className="sr-only">, passed</span>}
               </span>
             </li>
@@ -429,7 +439,7 @@ function RealmNotice() {
   // Not a live region: the countdown changes every second, and a screen reader read it out every time.
   return (
     <div className={`text-sm ${next.open ? 'jade' : 'muted'}`}>
-      🌀 {next.open ? `The ${next.def.name} is open for ${left} more. Enter it from Combat, World Events.` : `The ${next.def.name} opens in ${left}.`} <RealClock />
+      {next.open ? `The ${next.def.name} is open for ${left} more. Enter it from Combat, World Events.` : `The ${next.def.name} opens in ${left}.`} <RealClock />
     </div>
   );
 }
@@ -506,7 +516,7 @@ function GuideControls() {
               if (e.detail === 0) game.guide();
             }}
           >
-            ✦ Guide Qi <span className="faint key-hint">(Space)</span>
+            ✦ Guide Qi <span className="key-hint text-sm">(Space)</span>
           </button>
           {/* What the press did, said once and held until the next thing happens. */}
           <JustNow />
@@ -896,7 +906,7 @@ function GradeOutlook({ chance, steadied }: { chance: number; steadied: number }
           </>
         )}
       </div>
-      <div className="faint text-xs">Decided by {o.standsOn.join(', ')}, and a roll of luck. Raise any of them before you try.</div>
+      <div className="faint text-xs detail-2">Decided by {o.standsOn.join(', ')}, and a roll of luck. Raise any of them before you try.</div>
     </div>
   );
 }
@@ -1436,24 +1446,47 @@ function AscensionPanel() {
   // past Dao Ancestor stay unnamed until a life of yours has stood at its foot (an audit, 2026-11-19).
   const shownTo = Math.max(DAO_ANCESTOR, p.realm + 1, game.state.legacy.highestRealm + 1);
   const unseen = REALMS.length - 1 - shownTo;
+  const shown = REALMS.filter((r) => r.index <= shownTo);
+  const near = (r: (typeof REALMS)[number]) => r.index >= p.realm - 1 && r.index <= p.realm + 3;
+  const row = (r: (typeof REALMS)[number]) => {
+    const status = r.index < p.realm ? 'done' : r.index === p.realm ? 'current' : 'future';
+    return (
+      <div key={r.id} className={`spread ${status === 'future' ? 'realm-future' : ''} ${r.index > p.realm + 1 ? 'detail-2' : ''}`}>
+        <span className={status === 'current' ? 'jade' : status === 'done' ? 'gold' : ''}>
+          {status === 'done' ? '✔' : status === 'current' ? '➤' : '·'} {r.name}
+          {r.tribulation && <span className="faint"> ⚡{r.tribulation.bolts}</span>}
+          {r.locked && <span className="faint">, sealed</span>}
+        </span>
+        <span className="faint text-xs detail-2">
+          <span className="realm-stages">{r.stageNames.length === 9 ? '1–9' : 'Early to Peak'} · </span>
+          <span className="sr-only">lifespan </span>
+          {fmtBar(r.lifespan)}
+        </span>
+      </div>
+    );
+  };
   return (
     <section className="panel col">
       <h3>Path of Ascension</h3>
-      {REALMS.filter((r) => r.index <= shownTo).map((r) => {
-        const status = r.index < p.realm ? 'done' : r.index === p.realm ? 'current' : 'future';
-        return (
-          <div key={r.id} className={`spread ${status === 'future' ? 'realm-future' : ''} ${r.index > p.realm + 1 ? 'detail-2' : ''}`}>
-            <span className={status === 'current' ? 'jade' : status === 'done' ? 'gold' : ''}>
-              {status === 'done' ? '✔' : status === 'current' ? '➤' : '·'} {r.name}
-              {r.tribulation && <span className="faint"> ⚡{r.tribulation.bolts}</span>}
-              {r.locked && <span className="faint">, sealed</span>}
-            </span>
-            <span className="faint text-xs detail-2">
-              <span className="realm-stages">{r.stageNames.length === 9 ? 'Levels 1–9' : 'Early → Peak'} · </span>Lifespan {fmtBar(r.lifespan)}
-            </span>
+      {/* The column says what its numbers are once, so each row is only the numbers (copy check, 2026-12-01). */}
+      <div className="spread faint text-xs detail-2" aria-hidden="true">
+        <span>Realm</span>
+        <span>
+          <span className="realm-stages">Stages · </span>Lifespan
+        </span>
+      </div>
+      {/* The realm behind you and the next three are what you plan with; the rest of the road waits
+          behind a fold (design critique, 2026-12-01: eighteen rows under the seat). At Everything,
+          the whole road is in place, as that setting promises. */}
+      {shown.map((r) => (near(r) ? row(r) : <div key={r.id} className="detail-3">{row(r)}</div>))}
+      {shown.some((r) => !near(r)) && (
+        <details className="section-fold detail-2 detail-folded">
+          <summary>The whole road, {shown.length} realms</summary>
+          <div className="col" style={{ gap: 'var(--space-1)' }}>
+            {shown.map(row)}
           </div>
-        );
-      })}
+        </details>
+      )}
       {unseen > 0 && <span className="faint text-xs detail-2">· And above that? Nobody has come back to say.</span>}
     </section>
   );
@@ -1548,7 +1581,8 @@ function EffectsPanel() {
       {buffs.map((b) => (
         <div key={b.id} className="col" style={{ gap: 2 }}>
           <div className="spread">
-            <span className={b.kind === 'injury' || b.kind === 'state' ? 'danger-text' : 'jade'}>{b.name}</span>
+            {/* Unsettled is expected after every breakthrough and passes with meditation: amber, not the red of real harm. */}
+            <span className={b.id === UNSETTLED_BUFF_ID ? 'warning-text' : b.kind === 'injury' || b.kind === 'state' ? 'danger-text' : 'jade'}>{b.name}</span>
             <span className="faint">{b.kind === 'state' ? (b.id === 'heartDemon' ? 'until cleansed' : 'until settled') : duration(b.remainingSec)}</span>
           </div>
           <ModifierList modifiers={b.modifiers} />
@@ -1656,7 +1690,8 @@ function RealmPillHint({ target }: { target: number }) {
       </span>
       {missing.length > 0 && (
         <span className="text-xs">
-          It asks for {recipe.inputs.map((i) => `${i.qty} ${itemName(i.itemId)}`).join(', ')}. You still need:{' '}
+          {/* The whole recipe is a figure to compare with (Standard and up); what is still missing, and where it is found, is what Simple keeps. */}
+          <span className="detail-2">It asks for {recipe.inputs.map((i) => `${i.qty} ${itemName(i.itemId)}`).join(', ')}. </span>You still need:{' '}
           {missing.map((i) => `${itemName(i.itemId)} (${whereFound(i.itemId)})`).join('; ')}.
         </span>
       )}

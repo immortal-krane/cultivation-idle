@@ -214,11 +214,14 @@ function animate(l: Live, k: number) {
 export function CombatFx({ walker, enabled }: { walker: Walker; enabled: boolean }) {
   const group = useRef<THREE.Group>(null);
   const live = useRef(new Map<number, Live>());
+  // Which effects this frame still has, one set reused every frame.
+  const seenNow = useRef(new Set<number>());
   const { camera } = useThree();
   useFrame(() => {
     const g = group.current;
     if (!g) return;
-    const seen = new Set<number>();
+    const seen = seenNow.current;
+    seen.clear();
     if (enabled) {
       for (const e of walker.fx) {
         seen.add(e.id);

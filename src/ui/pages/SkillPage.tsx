@@ -568,7 +568,7 @@ function WorkQueue({ skill }: { skill: SkillId }) {
           min={1}
           max={CRAFT_JOB_MAX}
           value={qty}
-          onChange={(e) => setQty(Number(e.target.value))}
+          onChange={(e) => setQty(Math.floor(Number(e.target.value)) || 0)}
           style={{ width: '6em' }}
         />
         <button

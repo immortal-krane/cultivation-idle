@@ -519,6 +519,10 @@
   .topbar.compact > .time-widget,
   .topbar.compact .current,
   .topbar.compact > .topbar-goal:not(:has(.goal-lifespan)) { display: none; }
+  /* On the Cultivation page the purse and the calendar wait folded from the start, so the seat
+     reaches the first screen sooner (design critique, 2026-12-01). Every other page shows them. */
+  .app.page-cultivation .topbar > .topbar-wallet,
+  .app.page-cultivation .topbar > .time-widget { display: none; }
   .nav-item, .nav-item.nav-road { min-height: 42px; }
   .main { padding: 0 12px calc(90px + env(safe-area-inset-bottom)); }
   .main > .daily-fortune,
@@ -2256,8 +2260,10 @@ details > summary { transition: color 0.15s; }
 
 /* The real-time mark after a countdown (components.tsx, RealClock). */
 .real-clock {
-  font-size: 0.85em;
-  margin-left: 2px;
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-left: 3px;
+  color: var(--text-dim);
   cursor: help;
 }
 

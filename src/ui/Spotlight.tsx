@@ -198,7 +198,7 @@ export function Spotlight({ steps, onDone, doneLabel = 'Start playing' }: { step
       >
         <h3>{step.title}</h3>
         <div className="muted">{step.body}</div>
-        {step.advance === 'click' && rect && <div className="jade text-sm">Go ahead — the highlighted control is live.</div>}
+        {step.advance === 'click' && rect && <div className="jade text-sm">Go ahead: the highlighted control is live.</div>}
         <div className="spotlight-dots" aria-hidden="true">
           {steps.map((s, i) => (
             <span key={s.title} className={i === index ? 'on' : ''} />

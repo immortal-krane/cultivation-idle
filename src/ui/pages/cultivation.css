@@ -61,6 +61,8 @@
 }
 .dantian-caption {
   margin-top: 6px;
+  /* No last word alone on its own line. */
+  text-wrap: pretty;
   text-align: center;
   font-size: var(--text-sm);
   line-height: 1.4;

@@ -284,7 +284,8 @@ select {
   background: linear-gradient(90deg, #2c8069, var(--jade));
 }
 .bar.hp > .fill { background: linear-gradient(90deg, #7d1f18, #b93a2c 60%, #d4553f); }
-.bar.qi > .fill { background: linear-gradient(90deg, #1d4d6e, #2f7cad 60%, #58a9d6); }
+/* From the palette's qi blue (data/palette.ts), deepened toward its start. */
+.bar.qi > .fill { background: linear-gradient(90deg, color-mix(in srgb, var(--qi) 45%, black), color-mix(in srgb, var(--qi) 78%, black) 60%, var(--qi)); }
 .bar.gold > .fill { background: linear-gradient(90deg, #8a6a24, var(--gold)); }
 .bar.violet > .fill { background: linear-gradient(90deg, #5b3d99, var(--violet)); }
 .bar.tall { height: 16px; }
@@ -663,6 +664,12 @@ button, input, select, textarea {
    only, where the longer explanations are folded away. */
 :root[data-detail='standard'] .detail-simple-only,
 :root[data-detail='full'] .detail-simple-only {
+  display: none !important;
+}
+
+/* A fold that only the shorter detail levels need: at Everything, what it holds is shown open in
+   place (the Path of Ascension's far realms, CultivationPage.tsx). */
+:root[data-detail='full'] .detail-folded {
   display: none !important;
 }
 

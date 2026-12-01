@@ -197,6 +197,10 @@ function cloudTexture(seed: number): THREE.CanvasTexture {
   return tex;
 }
 
+// The golden-hour and night tints the scenery is lerped toward each frame, made once.
+const GOLDEN = new THREE.Color('#ffb98a');
+const NIGHT = new THREE.Color('#3a4560');
+
 const CLOUDS = 16;
 const CLOUD_HEIGHT = 150;
 const CLOUD_FIELD = 520;
@@ -239,8 +243,8 @@ export function Clouds({ land, worldSec, cover = 1 }: { land: LandProfile; world
   useFrame(() => {
     const light = skyAt((worldSec() / DAY_REAL_SEC) % 1, land);
     // Day white, warmed at the golden hours, dimmed and cooled at night.
-    tmp.set('#ffffff').lerp(new THREE.Color('#ffb98a'), light.golden * 0.75);
-    tmp.lerp(new THREE.Color('#3a4560'), light.night * 0.8);
+    tmp.set('#ffffff').lerp(GOLDEN, light.golden * 0.75);
+    tmp.lerp(NIGHT, light.night * 0.8);
     const g = group.current;
     if (!g) return;
     // Reached through the meshes that wear them, as the rest of the scene's per-frame changes are.

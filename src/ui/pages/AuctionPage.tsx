@@ -183,7 +183,7 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
           min={floor}
           step={Math.max(1, Math.round(floor / 20))}
           value={bid}
-          onChange={(e) => setBid(Number(e.target.value))}
+          onChange={(e) => setBid(Math.floor(Number(e.target.value)) || 0)}
         />
       </label>
 

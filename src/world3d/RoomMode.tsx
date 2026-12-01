@@ -460,6 +460,8 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
     camera.layers.enable(NO_INK_LAYER);
   }, [camera]);
   const look = useRef(new THREE.Vector3());
+  // Where the camera is headed this frame, one vector reused rather than two new ones a frame.
+  const camAim = useMemo(() => new THREE.Vector3(), []);
   const first = useRef(true);
   const at = focus !== null ? pieces[focus] : null;
   useFrame((_, raw) => {
@@ -478,8 +480,8 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
     }
     body.current = step(body.current, held.current ?? { forward: 0, right: 0, sprint: false, jump: false }, 0, dt, ground);
     const m = body.current;
-    camera.position.lerp(new THREE.Vector3(m.x * 0.45, 10.5, m.z * 0.35 - 12.5), k);
-    look.current.lerp(new THREE.Vector3(m.x * 0.6, 0.8, m.z * 0.5 + 0.6), k);
+    camera.position.lerp(camAim.set(m.x * 0.45, 10.5, m.z * 0.35 - 12.5), k);
+    look.current.lerp(camAim.set(m.x * 0.6, 0.8, m.z * 0.5 + 0.6), k);
     camera.lookAt(look.current);
   });
   // Where the pointer is on the floor, for a piece in your hands.
@@ -567,7 +569,7 @@ function TreasureOrb({ at, treasure, still, onLook }: { at: Furnishing; treasure
   useFrame(({ clock }) => {
     const g = orb.current;
     if (!g || still) return;
-    const t = clock.getElapsedTime();
+    const t = clock.elapsedTime;
     g.position.y = 1.4 + Math.sin(t * 1.3 + treasure.uid) * 0.05;
     g.rotation.y = t * 0.6;
   });
@@ -986,7 +988,7 @@ function WindowWeather({ kind, still }: { kind: Weather; still: boolean }) {
   useFrame(({ clock }) => {
     const g = flakes.current;
     if (!g || still) return;
-    const t = clock.getElapsedTime();
+    const t = clock.elapsedTime;
     g.children.forEach((m, i) => {
       const s = seeds[i];
       // Falling from the top of the frame to its foot, and round again.

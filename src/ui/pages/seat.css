@@ -166,6 +166,10 @@ button.gold-action {
 /* A phone: one column. The decision before the figure, the base after it. */
 @container cultivation (max-width: 700px) {
   .cult-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'now' 'figure' 'base'; }
+  /* Meditating, the figure comes first and Guide Qi right under it, so the pulse and the press are
+     in one look; the route and pace follow (design critique, 2026-12-01: they were 400px apart). Not
+     meditating, Enter meditation stays first. */
+  .cult-road-page:not(.idle) .cult-grid { grid-template-areas: 'figure' 'now' 'base'; }
   .cult-figure { justify-self: center; width: 100%; max-width: 320px; }
   .cult-figure .bodymap { height: clamp(240px, 34svh, 320px); }
   .cult-decision { justify-items: stretch; }

@@ -279,10 +279,13 @@ function BeastModel({ url, foe, height, ramp, turnedBy, onFallsByClip, onFail }:
 function Floats({ field }: { field: HuntField }) {
   const group = useRef<THREE.Group>(null);
   const live = useRef(new Map<number, THREE.Sprite>());
+  // Which effects this frame still has, one set reused every frame.
+  const seenNow = useRef(new Set<number>());
   useFrame(() => {
     const g = group.current;
     if (!g) return;
-    const seen = new Set<number>();
+    const seen = seenNow.current;
+    seen.clear();
     for (const f of field.floats) {
       seen.add(f.id);
       let s = live.current.get(f.id);

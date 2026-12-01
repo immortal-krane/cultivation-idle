@@ -258,7 +258,9 @@ export function placeBid(ctx: GameContext, uid: number, amount: number): BidResu
   if (away) return { text: away, won: false, outbid: false };
 
   const floor = lot.leader === null ? lot.bid : minimumRaise(lot.bid);
-  if (amount < floor) return { text: `The auctioneer ignores you. The bid stands at ${stones(lot.bid)}.`, won: false, outbid: false };
+  // Whole stones only, and never a number that is not one (the bid box can send 100.5).
+  amount = Math.floor(amount);
+  if (!Number.isFinite(amount) || amount < floor) return { text: `The auctioneer ignores you. The bid stands at ${stones(lot.bid)}.`, won: false, outbid: false };
   if (amount > s.spiritStones) return { text: 'You do not have that many spirit stones.', won: false, outbid: false };
 
   lot.bid = amount;

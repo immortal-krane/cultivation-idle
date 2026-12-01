@@ -870,6 +870,8 @@ function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onM
     if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __three: { gl, scene } });
   }, [gl, scene]);
   const look = useRef(new THREE.Vector3());
+  // Where the camera is headed this frame, one vector reused rather than two new ones a frame.
+  const aim = useMemo(() => new THREE.Vector3(), []);
   const first = useRef(true);
   // The shadows are drawn every other frame, turn about with the water's mirror (alternate.ts).
   useEffect(() => {
@@ -885,8 +887,8 @@ function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onM
     const c = walker.tick(raw);
     const k = first.current || still ? 1 : Math.min(1, raw * 8);
     first.current = false;
-    camera.position.lerp(new THREE.Vector3(c.x, c.y, c.z), k);
-    look.current.lerp(new THREE.Vector3(c.look.x, c.look.y, c.look.z), k === 1 ? 1 : Math.min(1, raw * 12));
+    camera.position.lerp(aim.set(c.x, c.y, c.z), k);
+    look.current.lerp(aim.set(c.look.x, c.look.y, c.look.z), k === 1 ? 1 : Math.min(1, raw * 12));
     camera.lookAt(look.current);
     onMove?.(walker.mover);
   });

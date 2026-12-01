@@ -45,9 +45,13 @@ function bandTexture(): THREE.CanvasTexture {
 }
 
 /** The light of this moment, the haze it gives the far land, and its rock seen through that haze. */
+// Asked every frame, so it fills these two rather than making new ones. Callers read them at once
+// and keep nothing (each copies what it needs into its own material).
+const HAZE = new THREE.Color();
+const ROCK = new THREE.Color();
 function farColours(land: LandProfile, worldSec: number) {
   const light = skyAt((worldSec / DAY_REAL_SEC) % 1, land);
-  return { light, haze: new THREE.Color(tint(land.colours.fog, light)), rock: new THREE.Color(tint(land.colours.high, light)) };
+  return { light, haze: HAZE.set(tint(land.colours.fog, light)), rock: ROCK.set(tint(land.colours.high, light)) };
 }
 
 /** Mist lying in the valleys between the far ranges, a ring all the way round. */

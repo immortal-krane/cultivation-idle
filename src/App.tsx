@@ -230,7 +230,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
 
   return (
     <GoContext.Provider value={go}>
-      <div className={`app ${navOpen ? 'nav-open' : ''} ${logOpen ? 'log-open' : ''} log-${settings.chronicleView}`}>
+      <div className={`app page-${page.id} ${navOpen ? 'nav-open' : ''} ${logOpen ? 'log-open' : ''} log-${settings.chronicleView}`}>
         {/* The night on the mountain, faded into the back of every page (art/scenes/cultivation.png).
             Decorative: behind everything, and faded out at the top where page titles sit. */}
         {sceneArt('cultivation') && <img className="app-backdrop" src={sceneArt('cultivation')} alt="" aria-hidden="true" />}

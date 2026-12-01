@@ -127,7 +127,7 @@ export function CharacterCreation() {
         )}
         {step === 'path' && <PathStep fate={fate} manual={manual} path={path} onChange={set} />}
         {step === 'review' && <ReviewStep fate={born} draft={draft} missing={missing} goTo={goTo} />}
-        <CreationNav step={step} missing={missing} goTo={goTo} begin={begin} />
+        <CreationNav step={step} draft={draft} missing={missing} goTo={goTo} begin={begin} />
       </div>
       <CreationGuide reborn={reborn} />
     </div>
@@ -215,10 +215,41 @@ function CreationHeader({ lives, step, goTo }: { lives: number; step: Step; goTo
   );
 }
 
+/**
+ * What this step itself asks for and is still missing, in the order the page shows it, each with
+ * the control to send focus to. The step bar still lets anyone look ahead; only Next waits.
+ */
+function stepMissing(step: Step, d: Draft): { what: string; where: string }[] {
+  const out: { what: string; where: string }[] = [];
+  if (step === 'identity') {
+    if (!d.gender) out.push({ what: 'who you are', where: '[data-tour="gender"] button' });
+    if (!d.name.trim()) out.push({ what: 'a name', where: '[data-tour="name"] input' });
+  }
+  if (step === 'path') {
+    if (!d.manual) out.push({ what: 'a manual', where: '[data-tour="manual"] button' });
+    if (!d.path) out.push({ what: 'a martial path', where: '[data-tour="path"] button' });
+  }
+  return out;
+}
+
 /** Back, and Next or Begin, with what is still missing on the last step. */
-function CreationNav({ step, missing, goTo, begin }: { step: Step; missing: string[]; goTo: (s: Step) => void; begin: () => void }) {
+function CreationNav({ step, draft, missing, goTo, begin }: { step: Step; draft: Draft; missing: string[]; goTo: (s: Step) => void; begin: () => void }) {
   const at = STEPS.findIndex((x) => x.id === step);
   const last = step === 'review';
+  // Next on a step with a choice still open stays on the step, says what is missing beside the
+  // button, and takes focus to it. It used to move on and say so only on the last step (walkthrough,
+  // 2026-12-01). The line shows only once Next was pressed here, and goes as the choices are made.
+  const [asked, setAsked] = useState<Step | null>(null);
+  const here = stepMissing(step, draft);
+  const next = () => {
+    if (here.length) {
+      setAsked(step);
+      document.querySelector<HTMLElement>(here[0].where)?.focus();
+      return;
+    }
+    goTo(STEPS[at + 1].id);
+  };
+  const line = last ? missing : asked === step ? here.map((x) => x.what) : [];
   return (
     <>
       <div className="spread wrap creation-nav">
@@ -230,12 +261,15 @@ function CreationNav({ step, missing, goTo, begin }: { step: Step; missing: stri
             Begin cultivating
           </button>
         ) : (
-          <button className="primary" onClick={() => goTo(STEPS[at + 1].id)}>
+          <button className="primary" onClick={next}>
             Next: {STEPS[at + 1].label} →
           </button>
         )}
       </div>
-      {last && missing.length > 0 && <span className="warning-text text-sm creation-missing">Still to choose: {missing.join(', ')}.</span>}
+      {/* Always in the page, so a screen reader hears the line when it fills. */}
+      <span role="status" className="warning-text text-sm creation-missing">
+        {line.length > 0 && `Still to choose: ${line.join(', ')}.`}
+      </span>
     </>
   );
 }

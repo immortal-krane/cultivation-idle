@@ -19,7 +19,7 @@ export function CacheScene({ caches, land, walker, still }: { caches: CacheSpot[
     const g = group.current;
     if (!g) return;
     const m = walker.mover;
-    const t = clock.getElapsedTime();
+    const t = clock.elapsedTime;
     g.children.forEach((c, i) => {
       const spot = caches[i];
       if (!spot) return;

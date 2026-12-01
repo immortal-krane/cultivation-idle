@@ -706,7 +706,8 @@
   background: var(--panel);
   border: 1px solid var(--border);
   cursor: pointer;
-  animation: tide-stamp 0.5s cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards;
+  /* Fast in, slow out, and no overshoot (DESIGN.md motion). */
+  animation: tide-stamp 0.5s var(--ease-out) backwards;
 }
 .tide-seal {
   display: grid;

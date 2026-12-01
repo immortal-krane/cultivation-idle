@@ -376,7 +376,7 @@ export type PageGlyphName =
   | 'cultivation' | 'meridians' | 'dao' | 'physique' | 'opportunities' | 'sect' | 'companions'
   | 'events' | 'abode' | 'character' | 'techniques' | 'almanac' | 'legacy' | 'achievements' | 'codex'
   | 'storage' | 'settings' | 'treasure' | 'ownSect' | 'auction' | 'seclusion' | 'lineage' | 'clan' | 'universe' | 'galaxy' | 'map' | 'gu' | 'soul'
-  | 'martial' | 'daoists' | 'search' | 'policies';
+  | 'martial' | 'daoists' | 'search' | 'policies' | 'clock';
 
 export function PageGlyph({ name, size = 20 }: { name: PageGlyphName; size?: number }) {
   return (
@@ -387,6 +387,13 @@ export function PageGlyph({ name, size = 20 }: { name: PageGlyphName; size?: num
 }
 
 const PAGE_PATHS: Record<PageGlyphName, React.ReactNode> = {
+  // A wall clock: a countdown that runs on real time (RealClock), where an emoji stopwatch stood.
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="8.2" />
+      <path d="M12 7.2 V12 l3.2 2.2" />
+    </>
+  ),
   // A glass on a handle: quick search in the top bar, where an emoji magnifier stood.
   search: (
     <>
