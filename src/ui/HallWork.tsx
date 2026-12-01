@@ -229,15 +229,17 @@ function WeeklyOrder({ work, busy, act }: { work: HallWork; busy: boolean; act: 
               </option>
             ))}
           </select>
-          <input
-            type="number"
-            aria-label="How many"
-            min={1}
-            max={Math.min(left, have)}
-            value={n}
-            onChange={(ev) => setQty(Math.max(1, Math.floor(Number(ev.target.value) || 1)))}
-            style={{ width: 64 }}
-          />
+          <label className="row" style={{ gap: 4 }}>
+            <span className="muted">how many</span>
+            <input
+              type="number"
+              min={1}
+              max={Math.min(left, have)}
+              value={n}
+              onChange={(ev) => setQty(Math.max(1, Math.floor(Number(ev.target.value) || 1)))}
+              style={{ width: 64 }}
+            />
+          </label>
           <button
             className="small"
             disabled={busy || !!blocked}

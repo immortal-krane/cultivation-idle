@@ -501,7 +501,8 @@
    Cloudsaddle's seal. They keep their drawn size and answer a finger a little way around it. */
 @media (max-width: 760px) {
   .wm-corner-button.small { min-height: 30px; min-width: 30px; }
-  .wm-corner-button::after { content: ''; position: absolute; inset: -7px -3px; }
+  /* Raised over the small button's own touch area (index.css), which is narrower. */
+  .wm-corner-button.wm-corner-button::after { content: ''; position: absolute; inset: -7px -3px; }
 }
 
 .sect-emblem { display: block; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5)); }

@@ -1154,7 +1154,10 @@ function TrackGoal({ id }: { id: string }) {
   const full = !current && s.goals.length >= GOALS_MAX;
   return (
     <div className="row wrap">
-      <input type="number" min={1} aria-label="Goal: how many" value={qty} onChange={(e) => setQty(Number(e.target.value))} style={{ width: '7em' }} />
+      <label className="row" style={{ gap: 4 }}>
+        <span className="muted">Goal</span>
+        <input type="number" min={1} value={qty} onChange={(e) => setQty(Number(e.target.value))} style={{ width: '7em' }} />
+      </label>
       <button className="small" disabled={full || !(qty >= 1)} title={full ? `You track ${GOALS_MAX} goals already. Remove one from the sidebar first.` : undefined} onClick={() => game.addGoal(base, qty)}>
         {current ? 'Change the goal' : 'Track as a goal'}
       </button>

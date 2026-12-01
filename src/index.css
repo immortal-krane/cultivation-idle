@@ -220,6 +220,8 @@ button[aria-pressed='true']:not(.primary):not(.danger):not(.card) {
 button.small {
   padding: 3px 9px;
   font-size: var(--text-xs);
+  /* The smallest a pointer target may be (WCAG 2.5.8); on a touch screen it reaches further, below. */
+  min-height: 24px;
 }
 /* The drawn cross on a close or remove button (ui/CloseMark.tsx): centred on the line as the letter was. */
 .close-mark { display: inline-block; vertical-align: -0.08em; }
@@ -437,6 +439,11 @@ button, input, select, textarea {
   summary { padding-block: 5px; }
   input[type='checkbox'],
   input[type='radio'] { width: 20px; height: 20px; }
+  /* A small button keeps its look and takes a taller tap, as the favourite star does (layout.css):
+     an unseen area 6px above and below it, about 34px in all (UI audit 2026-12-01). */
+  /* :where(), so a small button placed by a rule of its own (absolute, sticky) keeps that placing. */
+  :where(button.small) { position: relative; }
+  button.small::after { content: ''; position: absolute; inset: -6px 0; }
 }
 
 /* The title lockup. See Wordmark() in src/ui/art/Art.tsx. */

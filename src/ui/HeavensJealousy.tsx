@@ -116,6 +116,8 @@ export function HeavensFetters() {
           <button className="small" disabled={!!blocked} onClick={() => game.autoFetters()}>
             Let it play itself
           </button>
+          {/* Why the four are greyed, beside them (UI audit 2026-12-01), as the body road's blockers are. */}
+          {blocked && <span className="warning-text text-xs">{blocked}</span>}
         </div>
       )}
     </section>

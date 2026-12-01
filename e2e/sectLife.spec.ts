@@ -69,7 +69,7 @@ test('the six sects: a gift sent, an alliance made, a war declared', async ({ pa
 
   const blood = page.getByRole('region', { name: 'Blood Moon Palace' });
   await blood.getByRole('button', { name: 'Declare war' }).click();
-  await page.getByRole('dialog', { name: 'Are you sure?' }).getByRole('button', { name: 'Declare war' }).click();
+  await page.getByRole('dialog', { name: 'Declare war' }).getByRole('button', { name: 'Declare war' }).click();
   await expect(blood).toContainText('At war');
   await expect(blood.getByRole('button', { name: /^Strike at them/ })).toBeEnabled();
 });

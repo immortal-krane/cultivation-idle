@@ -1,0 +1,31 @@
+{
+  "include": ["src/**/*.tsx"],
+  "exclude": ["**/*.test.tsx", "src/wiki/**"],
+  "checks": {
+    "disabledSubmit": {
+      "behave": "action.blocked / form.errorSummary",
+      "pattern": "<button\\b(?=(?:[^<>]|=>)*?\\btype=\"submit\")(?=(?:[^<>]|=>)*?\\bdisabled\\b)",
+      "fix": "Keep submit enabled and show field errors plus a summary; block only with a visible hint and a way out"
+    },
+    "disabledWithoutReason": {
+      "behave": "action.blocked",
+      "pattern": "<button\\b(?=(?:[^<>]|=>)*?\\bdisabled=)(?!(?:[^<>]|=>)*?\\btitle=)",
+      "fix": "A disabled button says why nearby (a hint or note beside it) or in its title; a disabled button with no reason is a dead end. Counts disabled buttons with no title, so check the text next to each before fixing"
+    },
+    "okButton": {
+      "behave": "action.primary",
+      "pattern": ">\\s*OK\\s*</button>|\"(?:OK|Ok)\"",
+      "fix": "Verb + noun (\"Save changes\")"
+    },
+    "areYouSure": {
+      "behave": "dialog.confirm",
+      "pattern": "(?i)are you sure",
+      "fix": "Title = question with the object, text = consequence with count and names"
+    },
+    "ariaOnlyLabel": {
+      "behave": "ui-ux-form: visible label",
+      "pattern": "<(?:input|textarea|select)\\b(?=(?:[^<>]|=>)*?\\baria-label=)",
+      "fix": "Show a visible label; aria-label and placeholder are not labels a sighted player sees. A search box in a toolbar may keep a hidden label"
+    }
+  }
+}

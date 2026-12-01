@@ -106,10 +106,9 @@ export function TitleScreen() {
   const target = continueTarget(snap);
   const signedIn = snap.status === 'roster' && snap.email !== null;
 
-  // Signed in by a link (an email's, or anyone's): show whose account this is, once (security audit 2026-12-01).
-  useEffect(() => {
-    if (snap.linkSignIn && signedIn) setPanel('account');
-  }, [snap.linkSignIn, signedIn]);
+  // Signed in by a link (an email's, or anyone's): the Account panel stays open until it is closed,
+  // so the player sees whose account this is (security audit 2026-12-01).
+  const shown = snap.linkSignIn && signedIn ? 'account' : panel;
 
   useEffect(() => {
     if (autoTried || !target.ready || snap.linkSignIn) return;
@@ -209,7 +208,7 @@ export function TitleScreen() {
         </div>
       </div>
 
-      {panel === 'settings' && (
+      {shown === 'settings' && (
         <Modal title="Settings" onClose={() => setPanel(null)}>
           <div className="col">
             <div className="faint text-xs">Saved on this device. Sound starts after your first tap or click.</div>
@@ -218,25 +217,25 @@ export function TitleScreen() {
         </Modal>
       )}
 
-      {panel === 'saves' && (
+      {shown === 'saves' && (
         <Modal title="Cultivators & saves" onClose={() => setPanel(null)}>
           <DeviceSaves />
         </Modal>
       )}
 
-      {panel === 'guest' && (
+      {shown === 'guest' && (
         <Modal title="Guest cultivator" onClose={() => setPanel(null)}>
           <GuestCultivator onPlay={() => setPanel(null)} />
         </Modal>
       )}
 
-      {panel === 'updates' && (
+      {shown === 'updates' && (
         <Modal title="Updates" onClose={() => setPanel(null)}>
           <UpdatesSection />
         </Modal>
       )}
 
-      {panel === 'account' && (
+      {shown === 'account' && (
         <Modal
           title="Account"
           onClose={() => {
@@ -264,7 +263,7 @@ export function TitleScreen() {
         </Modal>
       )}
 
-      {panel === 'about' && (
+      {shown === 'about' && (
         <Modal title="About Ascendant Dao" onClose={() => setPanel(null)}>
           <div className="col about-body">
             <p>

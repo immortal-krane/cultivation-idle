@@ -43,7 +43,7 @@ export function AlmanacPanel() {
           <section className="panel col">
             <div className="spread">
               <h3>
-                {cal.isDay ? '☀️' : '🌙'} Year {cal.year}, {cal.monthName}, Day {cal.day}
+                Year {cal.year}, {cal.monthName}, Day {cal.day}
               </h3>
               <span className="gold text-xl" style={{ fontVariantNumeric: 'tabular-nums' }}>
                 {String(cal.hour).padStart(2, '0')}:{String(cal.minute).padStart(2, '0')}

@@ -154,8 +154,14 @@ function NoHall({ open, busy, act, name, realm }: { open: OpenHall[] | null; bus
           <span className="faint text-xs">Found your own sect first (My Sect, from Nascent Soul). Its hall is where other players join you.</span>
         ) : (
           <>
-            <input aria-label="Sect hall name" maxLength={HALL_NAME_MAX} value={hallName} onChange={(e) => setHallName(e.target.value)} />
-            <input aria-label="Sect motto" placeholder="A motto (optional)" maxLength={HALL_MOTTO_MAX} value={motto} onChange={(e) => setMotto(e.target.value)} />
+            <label className="col stack-1">
+              <span className="muted text-sm">Hall name</span>
+              <input maxLength={HALL_NAME_MAX} value={hallName} onChange={(e) => setHallName(e.target.value)} />
+            </label>
+            <label className="col stack-1">
+              <span className="muted text-sm">Motto (optional)</span>
+              <input maxLength={HALL_MOTTO_MAX} value={motto} onChange={(e) => setMotto(e.target.value)} />
+            </label>
             <label className="row" style={{ gap: 6 }}>
               <input type="checkbox" checked={isOpen} onChange={(e) => setIsOpen(e.target.checked)} />
               Open to all: anyone may join from the list. Otherwise, only with your invite code.
@@ -211,8 +217,14 @@ function HallView({ hall, standing, work, busy, act }: { hall: MyHall; standing:
           </div>
           {editing && (
             <div className="col" style={{ gap: 6 }}>
-              <input aria-label="Sect hall name" maxLength={HALL_NAME_MAX} value={hallName} onChange={(e) => setHallName(e.target.value)} />
-              <input aria-label="Sect motto" placeholder="A motto (optional)" maxLength={HALL_MOTTO_MAX} value={motto} onChange={(e) => setMotto(e.target.value)} />
+              <label className="col stack-1">
+                <span className="muted text-sm">Hall name</span>
+                <input maxLength={HALL_NAME_MAX} value={hallName} onChange={(e) => setHallName(e.target.value)} />
+              </label>
+              <label className="col stack-1">
+                <span className="muted text-sm">Motto (optional)</span>
+                <input maxLength={HALL_MOTTO_MAX} value={motto} onChange={(e) => setMotto(e.target.value)} />
+              </label>
               <div className="row wrap" style={{ gap: 6 }}>
                 <button className="small" disabled={busy || !hallName.trim()} onClick={() => void act(() => updateHall(hallName, motto, hall.is_open), 'Saved.')}>
                   Save

@@ -529,16 +529,18 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
               })
             : options.map(option)}
         </SteadySelect>
-        <input
-          type="number"
-          aria-label={`How many to give ${def.name}`}
-          min={1}
-          max={itemId ? Math.max(1, giftableQty(s, itemId)) : 1}
-          value={qty}
-          disabled={!itemId}
-          onChange={(e) => setQty(Number(e.target.value))}
-          style={{ width: 72 }}
-        />
+        <label className="row" style={{ gap: 4 }}>
+          <span className="muted">how many</span>
+          <input
+            type="number"
+            min={1}
+            max={itemId ? Math.max(1, giftableQty(s, itemId)) : 1}
+            value={qty}
+            disabled={!itemId}
+            onChange={(e) => setQty(Number(e.target.value))}
+            style={{ width: 72 }}
+          />
+        </label>
         <button
           className={gift.ok && itemId ? 'small primary' : 'small'}
           disabled={!gift.ok || !itemId || !Number.isInteger(qty) || qty < 1}

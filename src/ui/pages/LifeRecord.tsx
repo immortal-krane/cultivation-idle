@@ -150,7 +150,10 @@ export function WeaponDeedsControl({ itemId }: { itemId: string }) {
       {rank < 0 && <span className="faint text-xs">A kill counts 1, a boss 25 and a tribulation stood 100. A name adds a little to its own stats.</span>}
       {d?.name && (
         <div className="row wrap">
-          <input aria-label="Your weapon's name" maxLength={WEAPON_NAME_MAX} value={draft} onChange={(e) => setDraft(e.target.value)} />
+          <label className="row" style={{ gap: 4 }}>
+            <span className="muted">Its name</span>
+            <input maxLength={WEAPON_NAME_MAX} value={draft} onChange={(e) => setDraft(e.target.value)} />
+          </label>
           <button className="small" disabled={!draft.trim() || draft.trim() === d.name} onClick={() => game.renameWeapon(itemId, draft)}>
             Rename
           </button>

@@ -125,7 +125,12 @@ export function FriendsPanel() {
           onSubmit={(e) => {
             e.preventDefault();
             const c = entered.trim();
-            if (c) void act(async () => {
+            // Pressable until it is sent, and says what is wrong rather than staying grey (UI audit 2026-12-01).
+            if (c.length < 8) {
+              setError(c ? `A friend code has 8 characters; that is ${c.length}.` : 'Type their friend code first.');
+              return;
+            }
+            void act(async () => {
               const name = await requestFriend(c);
               setEntered('');
               return `Asked ${name}. You are friends once they say yes.`;
@@ -136,7 +141,7 @@ export function FriendsPanel() {
             A friend’s code
           </label>
           <input id="friend-code" value={entered} onChange={(e) => setEntered(e.target.value.toUpperCase())} placeholder="Their friend code" maxLength={8} style={{ letterSpacing: '0.12em' }} />
-          <button className="primary" type="submit" disabled={busy || entered.trim().length < 8}>
+          <button className="primary" type="submit" disabled={busy}>
             Add friend
           </button>
         </form>

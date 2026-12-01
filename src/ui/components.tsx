@@ -188,7 +188,9 @@ export function ConfirmButton(props: {
         {children}
       </button>
       {asking && (
-        <Modal title="Are you sure?" onClose={() => setAsking(false)}>
+        <Modal title={confirm} onClose={() => setAsking(false)}>
+          {/* Titled with what it does ("Give it up"), never a bare yes-or-no question: the title alone
+              says which action is waiting (UI audit 2026-12-01). The question below names what it touches. */}
           <div>{question}</div>
           {/* Cancel first and focused, the action after it: a second press of the button that asked
               never lands on the action, and the order holds when the two wrap (finding 1). */}

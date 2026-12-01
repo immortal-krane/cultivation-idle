@@ -122,6 +122,10 @@
   color: inherit;
 }
 @media (hover: hover) and (pointer: fine) { .nav-group-toggle:hover:not(:disabled) { color: var(--text-dim); filter: none; } }
+/* The heading is a line of small capitals; the fold over it is at least 24px tall (WCAG 2.5.8), and
+   reaches further on a touch screen (UI audit 2026-12-01). */
+.nav-group-toggle { inset: min(-2px, calc((100% - 24px) / 2)) 0; }
+@media (pointer: coarse) { .nav-group-toggle { inset: calc((100% - 34px) / 2) 0; } }
 .nav-group > .nav-dot { width: 8px; height: 8px; flex: none; align-self: center; border-radius: 50%; background: var(--jade); box-shadow: 0 0 0 2px var(--bg-2); }
 .nav-fold-arrow { font-size: 10px; }
 .nav-arrange { position: relative; z-index: 1; margin-left: auto; margin-right: 22px; }
@@ -653,8 +657,10 @@
 
 /* A phone: the band runs to the screen's edges, as the page's padding is narrower there. */
 @media (max-width: 760px) {
-  .page-banner { margin: 0 -12px 16px; padding: 28px 12px 12px; min-height: 112px; }
-  .page-banner.has-art { min-height: 150px; }
+  .page-banner { margin: 0 -12px 16px; padding: 20px 12px 12px; min-height: 104px; }
+  /* Under the top bar the banner took a phone's first screen before the page began (UI audit
+     2026-12-01): shorter there, still with room for the painting above the title. */
+  .page-banner.has-art { min-height: 124px; }
   .page-banner-title { flex: 1 1 9em; }
   .page-banner-title h1 { font-size: 25px; }
   .page-seal, .page-icon { width: 44px; height: 44px; }
@@ -2364,6 +2370,12 @@ details > summary { transition: color 0.15s; }
   border-radius: 10px;
 }
 .log-filter.active { background: var(--ink); color: var(--parchment); }
+/* The smallest a pointer target may be (WCAG 2.5.8), and a taller tap on a touch screen (UI audit 2026-12-01). */
+.log-filter { min-height: 24px; }
+@media (pointer: coarse) {
+  :where(.log-filter) { position: relative; }
+  .log-filter::after { content: ''; position: absolute; inset: -6px 0; }
+}
 /* The switches under the filters, one to a line: two side by side broke mid-label in the narrow scroll. */
 .log-crafts { display: block; }
 /* Quick search (ui/QuickSearch.tsx). */
