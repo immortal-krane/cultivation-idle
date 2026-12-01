@@ -118,3 +118,26 @@ describe('favourites across lives', () => {
     expect(g.state.favourites).toEqual(['item:moon_grass', 'recipe:brew_iron_marrow']);
   });
 });
+
+describe('Regrowth with auto-replant', () => {
+  it('works the fertiliser into a field that grew back by itself (TvStatic)', async () => {
+    const { CROP_BY_ID } = await import('../data/farming');
+    const { growthTarget, harvest } = await import('./systems/farming');
+    const g = game();
+    g.state.uniqueDao = { ...g.state.uniqueDao, id: 'myriadGrowth' }; // a quarter of harvests grow back
+    g.state.farming.auto = true;
+    addItem(g.state, 'forge_ash', 1000);
+    const rice = CROP_BY_ID.spiritRice;
+    let regrown = 0;
+    for (let i = 0; i < 200; i++) {
+      g.state.farming.plots[0] = { crop: rice.id, growthSec: growthTarget(rice), fertilized: false };
+      harvest(g, 0);
+      const plot = g.state.farming.plots[0];
+      if (plot.crop) {
+        regrown++;
+        expect(plot.fertilizer).toBe('forge_ash');
+      }
+    }
+    expect(regrown).toBeGreaterThan(0);
+  });
+});
