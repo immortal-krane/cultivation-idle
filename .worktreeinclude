@@ -1,0 +1,6 @@
+# Gitignored files Claude Code copies into each new worktree (same syntax as .gitignore).
+# Keep this to small files: they are copied, not linked. The art and models (~180 MB) stay out;
+# copy or link those by hand when a worktree needs them.
+.env.local
+.env.a11y
+e2e/.shot-save.json
