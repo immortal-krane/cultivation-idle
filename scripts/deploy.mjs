@@ -14,6 +14,10 @@ import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
 const PROJECT = process.env.CF_PAGES_PROJECT ?? 'ascendant-dao';
+// The live site takes only deployments on `main`. Without a branch named, wrangler takes the
+// current git branch, so a deploy from a worktree (claude/…) went to a preview address and the
+// live site did not change (2026-12-01). Set CF_PAGES_BRANCH to deploy a preview on purpose.
+const BRANCH = process.env.CF_PAGES_BRANCH ?? 'main';
 
 // wrangler is not a dependency here — npx fetches it — so it has to be invoked through a shell,
 // and on Node 24 a .cmd shim cannot be spawned any other way. A shell means the command is a
@@ -23,6 +27,12 @@ const PROJECT = process.env.CF_PAGES_PROJECT ?? 'ascendant-dao';
 if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(PROJECT)) {
   console.error(`deploy: refusing to use CF_PAGES_PROJECT="${PROJECT}".`);
   console.error('A Cloudflare Pages project name is lowercase letters, digits and hyphens.');
+  process.exit(1);
+}
+// The same care for the branch, which also goes into the command line.
+if (!/^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$/.test(BRANCH)) {
+  console.error(`deploy: refusing to use CF_PAGES_BRANCH="${BRANCH}".`);
+  console.error('A branch name is letters, digits, dots, slashes, underscores and hyphens.');
   process.exit(1);
 }
 
@@ -54,8 +64,8 @@ if (!who || /not authenticated/i.test(who)) {
   process.exit(1);
 }
 
-console.log(`deploy: uploading dist/ to Cloudflare Pages project "${PROJECT}"`);
-execSync(`npx wrangler pages deploy dist --project-name=${PROJECT}`, { stdio: 'inherit' });
+console.log(`deploy: uploading dist/ to Cloudflare Pages project "${PROJECT}", branch "${BRANCH}"${BRANCH === 'main' ? ' (the live site)' : ' (a preview, not the live site)'}`);
+execSync(`npx wrangler pages deploy dist --project-name=${PROJECT} --branch=${BRANCH}`, { stdio: 'inherit' });
 console.log('');
 console.log('deploy: uploaded. Now run `npm run headers` — a deploy that drops _headers looks');
 console.log('completely normal in a browser, and that check is the only thing that notices. It also asks');

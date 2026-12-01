@@ -5678,6 +5678,10 @@ npm run itch-push       # 4. builds, proves the iframe build, pushes to itch
 credential, and no token is ever written into this repository. Without it the script says so and
 tells you to drag the folder instead; dragging still works and is documented below.
 
+It always deploys to the `main` branch, which is the live site, whatever git branch or worktree it
+runs from. Before 2026-12-01 it took the current git branch, so a deploy from a worktree only made a
+preview. To make a preview on purpose, set `CF_PAGES_BRANCH` (for example `CF_PAGES_BRANCH=test`).
+
 Prefer the command when you can. Drag-and-drop is where this site once lost **every** security
 header: the upload silently omitted `_headers` and `_redirects`, nothing said so, and the game ran
 with no Content-Security-Policy and nothing stopping another site from framing it. `npm run headers`
