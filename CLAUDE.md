@@ -75,16 +75,8 @@ or the "new page" popup covers every browser test.
 - 3D models may be generated with the Meshy MCP (`.mcp.json`) when the owner asks. Each
   generation spends the owner's credits, so say what will be made and roughly what it costs before
   starting. Don't use Meshy's image tools for 2D art.
-- The owner's reference pictures for Meshy are in `art/model-refs/` (`player/`, `cast/`,
-  `buildings/`), each named after the model it becomes; the 3D model part of `art/OTHER-ART-PROMPTS.txt`
-  lists every model still to make, its file name under `art/models/`, and the settings to use. The art build does not ship them.
-- Ask for low-poly, game-ready models (`smart-topology`, a set polycount). A model must be a `.glb`
-  under 6 MB or `npm run art` refuses it. Meshy downloads to `meshy_output/` (ignored by git); the
-  chosen model is copied into `art/models/`, then `npm run art` ships it.
-- The game loads the player models, the cast (`art/models/cast/`), the buildings
-  (`art/models/buildings/`) and the monsters (`art/models/monsters/<monsterId>.glb`), each used as
-  soon as it ships (`src/world3d/playerModel.ts`, `buildingModels.ts`, `HuntScene.tsx`). Until then
-  the game draws its own. Monsters without bones are moved in code (`beastMotion.ts`).
+- Making or shipping a 3D model: use the `3d-models` skill (references, settings, size limit, where
+  the game loads each model).
 
 **Releasing**
 - The web build and the itch build are separate (itch: `base: './'`, no service worker, no accounts).
