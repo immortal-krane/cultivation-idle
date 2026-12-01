@@ -2,10 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { KILLS_FREE, KILLS_PER_PLAYED_SEC } from '../data/heavenlyRanking';
 
-// The security audit of 2026-12-01 (supabase/migrations/028_audit_fixes.sql): the server keeps the
+// The security audit of 2026-12-01 (supabase/migrations/029_audit_fixes.sql): the server keeps the
 // guards it found missing. Postgres does not run in these tests, so they read the migration.
 
-const SQL = readFileSync('supabase/migrations/028_audit_fixes.sql', 'utf8');
+const SQL = readFileSync('supabase/migrations/029_audit_fixes.sql', 'utf8');
 const WEBHOOK = readFileSync('supabase/functions/supporter-webhook/index.ts', 'utf8');
 
 /** The body of one function in the migration, from its `create` to the closing `$$;`. */
@@ -15,13 +15,13 @@ function body(name: string): string {
   return SQL.slice(from, SQL.indexOf('$$;', SQL.indexOf('$$', from) + 2));
 }
 
-describe('migration 028 is where these functions last change', () => {
+describe('migration 029 is where these functions last change', () => {
   it('has no later migration that redefines them without these guards', () => {
-    const later = readdirSync('supabase/migrations').filter((f) => /^\d{3}_/.test(f) && Number(f.slice(0, 3)) > 28);
+    const later = readdirSync('supabase/migrations').filter((f) => /^\d{3}_/.test(f) && Number(f.slice(0, 3)) > 29);
     for (const f of later) {
       const text = readFileSync(`supabase/migrations/${f}`, 'utf8');
       for (const name of ['ranking_speed_limit', 'claim_expedition_share', 'claim_sect_order_share', 'record_supporter_purchase', 'record_supporter_refund']) {
-        expect(text.includes(`function public.${name}(`), `${f} redefines ${name}: carry 028's guard over`).toBe(false);
+        expect(text.includes(`function public.${name}(`), `${f} redefines ${name}: carry 029's guard over`).toBe(false);
       }
     }
   });
@@ -92,8 +92,8 @@ describe('a sect share is claimed once, even by two claims at the same moment', 
   });
 });
 
-describe('migration 029: Calamity names, play statistics, reminder addresses', () => {
-  const SQL29 = readFileSync('supabase/migrations/029_audit_fixes_names_stats_push.sql', 'utf8');
+describe('migration 030: Calamity names, play statistics, reminder addresses', () => {
+  const SQL29 = readFileSync('supabase/migrations/030_audit_fixes_names_stats_push.sql', 'utf8');
   const SENDER = readFileSync('supabase/functions/send-reminders/index.ts', 'utf8');
 
   it('names a striker only from their own cultivator on the ranking, never from what the game sends', () => {

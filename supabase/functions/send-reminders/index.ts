@@ -24,7 +24,7 @@ interface Due {
   tag: string;
 }
 
-/** The push services browsers use (the same list as public.push_endpoint_ok, migration 029). */
+/** The push services browsers use (the same list as public.push_endpoint_ok, migration 030). */
 const PUSH_SERVICE = /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
 
 /** Compared in full whatever the first difference, so the time taken says nothing. */

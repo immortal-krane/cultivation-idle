@@ -11,7 +11,7 @@
 -- 3. Reminders went to any https address a player stored as their device. Now only the push services
 --    browsers use are accepted (Google, Mozilla, Apple, Microsoft), and the sender skips anything else.
 --
--- Run after 028. Safe to run more than once. Then redeploy send-reminders as well as supporter-webhook.
+-- Run after 029. Safe to run more than once. Then redeploy send-reminders as well as supporter-webhook.
 
 -- 1. Calamity names ----------------------------------------------------------------------------------
 

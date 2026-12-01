@@ -18,7 +18,7 @@
 --
 -- Run this, THEN deploy the new supporter-webhook (supabase functions deploy supporter-webhook
 -- --no-verify-jwt). The old webhook keeps working until then; the new one needs the functions below.
--- Run after 027. Safe to run more than once.
+-- Run after 028. Safe to run more than once.
 
 -- 1. Supporter Pack orders ---------------------------------------------------------------------------
 

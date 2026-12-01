@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     // A payment that clears later (a bank transfer) is not paid yet; the card payments this sells are.
     if (!userId || !UUID.test(userId) || obj?.payment_status !== 'paid') return new Response('Nothing to record.', { status: 200 });
     // The payment's id, which a refund names; the session's when there is none. Each payment is its own
-    // order (migration 028), so a second payment for an account, or a refund of it, leaves the first alone.
+    // order (migration 029), so a second payment for an account, or a refund of it, leaves the first alone.
     const orderId = String(obj.payment_intent ?? obj.id);
     const { data: recorded, error } = await admin.rpc('record_supporter_purchase', { buyer: userId, paid_order: orderId });
     if (error) return new Response('Could not record it.', { status: 500 });
