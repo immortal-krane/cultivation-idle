@@ -766,9 +766,12 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
       sect.raidDays = 0;
       // One still on the road meets the gate before the next sets out.
       if (sect.raid) settleRaid(ctx, now);
+      // Null when nobody is left to send one: every old sect your ally, and the Upper Lands still shut.
       const raid = rollRaid(s);
       // Sealed in, you cannot go and meet it; on a day already past, it has come and gone.
-      if (today && !inSeclusion(s)) {
+      if (!raid) {
+        // Nobody comes.
+      } else if (today && !inSeclusion(s)) {
         sect.raid = raid;
         const leader = raid.leader ? ELDER_BY_ID[raid.leader] : null;
         ctx.log(`⚔️ Raiders from the ${raid.from}${leader ? `, led by Elder ${leader.name},` : ''} are on the road to ${sect.name}.`, 'warning');
@@ -805,11 +808,19 @@ export const UPPER_RAID_SHARE = 0.3;
 export const UPPER_RAID_MULT = 1.35;
 
 /** A raid sets out: who sent it, how hard it will hit, and how many come. */
-export function rollRaid(s: GameState): IncomingRaid {
+/** A raid setting out, or null when nobody is left to send one (every old sect your ally, the Upper Lands still shut). */
+export function rollRaid(s: GameState): IncomingRaid | null {
   const sect = s.ownSect;
   // From the Upper Lands too, once you have come up (O_foR_LiL_olD): fewer, and harder, and richer.
-  const upper = s.player.realm >= UPPER_OPENS && chance(s.rng, UPPER_RAID_SHARE);
-  const from = upper ? UPPER_SECTS[randInt(s.rng, 0, UPPER_SECTS.length - 1)] : raidingSect(s, s.rng);
+  const above = s.player.realm >= UPPER_OPENS;
+  const pickUpper = () => UPPER_SECTS[randInt(s.rng, 0, UPPER_SECTS.length - 1)];
+  let upper = above && chance(s.rng, UPPER_RAID_SHARE);
+  let from = upper ? pickUpper() : raidingSect(s, s.rng);
+  if (!from) {
+    if (!above) return null;
+    upper = true;
+    from = pickUpper();
+  }
   const attack = raidPower(sect.reputation) * (1 - RAID_SWING + nextFloat(s.rng) * RAID_SWING * 2) * (upper ? UPPER_RAID_MULT : 1);
   return {
     from: from.name,

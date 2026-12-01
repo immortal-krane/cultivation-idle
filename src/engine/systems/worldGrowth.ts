@@ -157,6 +157,16 @@ export function worldWork(s: GameState, key: string): { worked: boolean; stage: 
   return { worked, stage: dev.stage, done, need, paid: dev.paid, steward: dev.steward !== undefined, tending };
 }
 
+/**
+ * Worlds a steward stands in but cannot grow: its next offering not made, or the next step beyond your
+ * realm. What the Three Thousand's mark in the sidebar asks you to look at (Legion, 2026-11-29).
+ */
+export function stalledWorlds(s: GameState): string[] {
+  return Object.entries(s.legacy.worlds ?? {})
+    .filter(([key, dev]) => dev.steward !== undefined && (!dev.paid || stepBlocker(s, key) !== null))
+    .map(([key]) => key);
+}
+
 /** Whether you can take up tending a world again now, or why not. */
 export function resumeBlocker(s: GameState, key: string): string | null {
   // A sanctuary first: it has no next step, so no offering is ever due (Aaru, 2026-11-22).

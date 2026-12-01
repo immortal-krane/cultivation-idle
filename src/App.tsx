@@ -43,7 +43,9 @@ import { MeridiansPage } from './ui/pages/MeridiansPage';
 import { OpportunitiesPage } from './ui/pages/OpportunitiesPage';
 import { PhysiquePage } from './ui/pages/PhysiquePage';
 import { CompanionsPage } from './ui/pages/CompanionsPage';
-import { isDualCultivating } from './engine/systems/companions';
+import { bondLevel, isDualCultivating } from './engine/systems/companions';
+import { EffectsButton } from './ui/EffectsButton';
+import { MAX_BOND_LEVEL } from './data/companions';
 import { SectPage } from './ui/pages/SectPage';
 import { currentSect } from './engine/systems/sect';
 import { SettingsPage } from './ui/pages/SettingsPage';
@@ -458,7 +460,7 @@ function sidebarGroups(game: ReturnType<typeof useGame>, page: Page): NavGroupDe
         { page: { id: 'soul' }, icon: <PageGlyph name="soul" />, label: 'Soul Cultivation', active: action?.type === 'nurtureSoul', road: true },
         { page: { id: 'meridians' }, icon: <PageGlyph name="meridians" />, label: 'Meridians' },
         { page: { id: 'dao' }, icon: <PageGlyph name="dao" />, label: 'Dao', extra: highestDaoLevel(s), active: action?.type === 'contemplate' || action?.type === 'comprehendUnique' },
-        { page: { id: 'galaxy' }, icon: <PageGlyph name="galaxy" />, label: 'The Three Thousand', active: action?.type === 'tendWorld' },
+        { page: { id: 'galaxy' }, icon: <PageGlyph name="galaxy" />, label: 'The Three Thousand', active: action?.type === 'tendWorld', extra: dot(wants.galaxy) },
         { page: { id: 'gu' }, icon: <PageGlyph name="gu" />, label: 'Gu Cultivation', extra: dot(wants.gu) },
         { page: { id: 'seclusion' }, icon: <PageGlyph name="seclusion" />, label: 'Seclusion', extra: secludedDays, active: inSeclusion(s) },
         { page: { id: 'character' }, icon: <PageGlyph name="character" />, label: 'Character', extra: dot(wants.character) },
@@ -494,7 +496,7 @@ function sidebarGroups(game: ReturnType<typeof useGame>, page: Page): NavGroupDe
         { page: { id: 'ownSect' }, icon: <PageGlyph name="ownSect" />, label: 'My Sect', extra: dot(wants.ownSect) },
         { page: { id: 'martial' }, icon: <PageGlyph name="martial" />, label: 'Martial Stage', extra: dot(wants.martial) },
         { page: { id: 'daoists' }, icon: <PageGlyph name="daoists" />, label: 'Fellow Daoists' },
-        { page: { id: 'companions' }, icon: <PageGlyph name="companions" />, label: 'Dao Companion', active: isDualCultivating(s) },
+        { page: { id: 'companions' }, icon: <PageGlyph name="companions" />, label: 'Dao Companion', active: isDualCultivating(s) && bondLevel(s) < MAX_BOND_LEVEL },
         { page: { id: 'lineage' }, icon: <PageGlyph name="lineage" />, label: 'Master & Disciples', extra: dot(wants.lineage) },
         { page: { id: 'clan' }, icon: <PageGlyph name="clan" />, label: 'Clan' },
         { page: { id: 'universe' }, icon: <PageGlyph name="universe" />, label: 'Universe' },
@@ -514,7 +516,7 @@ function sidebarGroups(game: ReturnType<typeof useGame>, page: Page): NavGroupDe
     {
       title: 'Legacy',
       entries: [
-        { page: { id: 'legacy' }, icon: <PageGlyph name="legacy" />, label: 'Legacy', extra: dot(s.legacy.imprints > 0) },
+        { page: { id: 'legacy' }, icon: <PageGlyph name="legacy" />, label: 'Legacy', extra: dot(wants.legacy) },
         { page: { id: 'achievements' }, icon: <PageGlyph name="achievements" />, label: 'Achievements' },
         { page: { id: 'codex' }, icon: <PageGlyph name="codex" />, label: 'Codex' },
       ],
@@ -766,6 +768,7 @@ function TopBar({ menuOpen, onMenu, onSearch, onGo, accountSlot }: { menuOpen: b
         </button>
         <div className="current">
           <QueueButton />
+          <EffectsButton />
           <span className="current-label">{activityLabel(s)}</span>
           {/* The queue stopped (a job started by hand, a lost fight): the way back on, on every page,
               rather than inside the queue's drawer (the interface redesign, 2026-11-24). */}

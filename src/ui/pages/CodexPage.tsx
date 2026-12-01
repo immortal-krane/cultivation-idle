@@ -1,3 +1,4 @@
+import { COMPANION_BY_ID } from '../../data/companions';
 import { techniqueEffects } from '../techniqueEffects';
 import type { ReactNode } from 'react';
 import { itemStatLines } from '../itemStats';
@@ -448,6 +449,10 @@ function BeastsTab() {
               <span className="faint text-xs">{b.description}</span>
               {/* What it gives at level 1, the base it grows from (hentaiko, 2026-11-20). */}
               {b.perLevel.length > 0 && <span className="text-xs">At level 1: {b.perLevel.map((m) => describeModifier(m.key, m.value)).join(', ')}</span>}
+              {/* Where its egg comes from and what it asks, kept once found (Summer Leon and Agralian, 2026-11-28). */}
+              <span className="faint text-xs">
+                Beast Taming {b.tamingLevel}. The egg: {sourcesOf(b.eggItem).join('; ') || 'not yet in the world'}.
+              </span>
               <span className="faint text-xs">Hatched {fmtInt(s.codex.beasts[b.id])}×</span>
             </div>
           ) : (
@@ -495,10 +500,22 @@ function TravellersPanel() {
   const now = travelling(s);
   const ties = bonds(s);
   const held = keepsakes(s);
-  if (!now.length && !ties.length && !held.length) return null;
+  // Your Dao partner travels with you while the vow holds, and leaves with it (Laughterer,
+  // 2026-11-28). What they give is the Dao Companion page's, so nothing is added here.
+  const partner = s.companions.partner ? COMPANION_BY_ID[s.companions.partner] : undefined;
+  if (!now.length && !ties.length && !held.length && !partner) return null;
   return (
     <section className="panel col" aria-labelledby="story-travel">
       <h3 id="story-travel">Travelling with you</h3>
+      {partner && (
+        <div className="col">
+          <strong>
+            {partner.icon} {partner.name}
+          </strong>
+          <span className="muted text-sm">{partner.title.replace(/^t/, 'T')}, your Dao partner, at your side while the vow holds.</span>
+          <span className="text-sm">What your bond gives is on the Dao Companion page.</span>
+        </div>
+      )}
       {now.length === 0 && <span className="faint text-sm">Nobody from your story travels with you just now.</span>}
       {now.map((t) => (
         <div key={t.id} className="spread wrap" data-focus={`traveller:${t.id}`}>

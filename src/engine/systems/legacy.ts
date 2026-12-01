@@ -231,6 +231,7 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   if (state.gu.held.length) lose.push(`${plural(state.gu.held.length, 'Gu')} you raise`);
   (has('rememberedManuals') ? keep : lose).push(plural(p.learnedManuals.length, 'cultivation manual'));
   (has('rememberedTechniques') ? keep : lose).push(plural(p.learnedTechniques.length, 'combat technique'));
+  if (state.physique.learned.length) (has('rememberedTechniques') ? keep : lose).push(plural(state.physique.learned.length, 'forging method') + ' for forged bodies');
   (has('soulBoundAbode') ? keep : lose).push('Your cave abode and its rooms');
   if ((state.soul?.rank ?? 0) > 0) lose.push('Soul cultivation (its worth is in the imprints)');
   if (state.trials.done.length) lose.push(`${plural(state.trials.done.length, 'realm trial')} and the cultivation they gave`);
@@ -401,11 +402,18 @@ export function rebirthState(old: GameState): GameState | null {
 
   // A title is earned by an achievement, and achievements outlive a life: so does the title worn.
   next.player.title = old.player.title;
+  // Favourite items, recipes and Daos are kept (Legion, 2026-11-29: starring the town's materials again
+  // every life); a favourite beast, companion or the like belonged to the life that ended.
+  next.favourites = (old.favourites ?? []).filter((k) => /^(item|recipe|dao):/.test(k));
 
   if (perkRank(old, 'rememberedManuals')) {
     next.player.learnedManuals = [...new Set([...next.player.learnedManuals, ...old.player.learnedManuals])];
   }
-  if (perkRank(old, 'rememberedTechniques')) next.player.learnedTechniques = [...old.player.learnedTechniques];
+  if (perkRank(old, 'rememberedTechniques')) {
+    next.player.learnedTechniques = [...old.player.learnedTechniques];
+    // The forging methods for forged bodies are body arts too: they were lost with both perks held (Agralian, 2026-11-29).
+    next.physique.learned = [...new Set([...next.physique.learned, ...old.physique.learned])];
+  }
   // The art the Eternal Soul carries through rebirth (the Soul Road).
   const kept = old.legacy.soulKept;
   if (kept && !next.player.learnedTechniques.includes(kept)) next.player.learnedTechniques = [...next.player.learnedTechniques, kept];

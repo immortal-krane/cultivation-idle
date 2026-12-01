@@ -64,7 +64,7 @@ export const KINGDOMS: KingdomDef[] = [
 /** Taking a throne: a crown's price, in kills of your realm, and its guard, you this many times over. */
 export const CORONATION_KILLS = 100;
 export const THRONE_GUARD = 1.1;
-/** A throne pays this many of its capital's kills a day. */
+/** A throne pays this many kills a day: of its capital, or of your realm when that is worth more. */
 export const THRONE_TAX_KILLS = 8;
 /** A pretender rises every so many days, gives you this many to answer, and is you this many times over. */
 export const PRETENDER_EVERY_DAYS: [number, number] = [30, 60];

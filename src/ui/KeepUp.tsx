@@ -2,6 +2,7 @@ import { compareItems, itemName } from '../data/itemNames';
 import { ITEMS } from '../data/items';
 import {
   AUTO_BUFF_PAUSE_STEPS,
+  AUTO_BUFF_WHEN_WORDS,
   AUTO_BUFFS_MAX,
   autoBuffOf,
   autoBuffPauseAt,
@@ -83,7 +84,7 @@ export function KeepUp({ itemId, showName = false }: { itemId: string; showName?
               {def.icon} {itemName(itemId)} <span className="faint">×{s.bank[itemId] ?? 0}</span>
             </span>
           ) : (
-            <>Keep up while {autoBuffWhen(itemId) === 'profession' ? 'working a profession' : 'meditating'}</>
+            <>Keep up while {AUTO_BUFF_WHEN_WORDS[autoBuffWhen(itemId)].while}</>
           )}
         </label>
         {status && (

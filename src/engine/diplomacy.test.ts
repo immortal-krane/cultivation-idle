@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ALLY_AT, ALLY_LAPSE, ENVOY_DAYS, GIFT_REGARD, WINS_FOR_PEACE } from '../data/diplomacy';
 import { REGION_MAP } from '../data/map';
 import { FOUND_COST } from '../data/ownSect';
-import { SECT_BY_ID } from '../data/sects';
+import { MORTAL_SECTS, SECT_BY_ID } from '../data/sects';
 import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
@@ -95,7 +95,15 @@ describe('alliances', () => {
     expect(game.proposeAlliance('azureCloud')).toBe(true);
     expect(allyHelp(game.state)).toBeGreaterThan(0);
     expect(sectDefence(game.state)).toBe(gate + allyHelp(game.state));
-    for (let i = 0; i < 300; i++) expect(raidingSect(game.state, game.state.rng).id).not.toBe('azureCloud');
+    for (let i = 0; i < 300; i++) expect(raidingSect(game.state, game.state.rng)?.id).not.toBe('azureCloud');
+  });
+
+  it('an ally still never raids you when every other sect has submitted', () => {
+    const game = sect();
+    game.state.ownSect.relations.azureCloud = { ...relationOf(game.state, 'azureCloud'), regard: ALLY_AT };
+    expect(game.proposeAlliance('azureCloud')).toBe(true);
+    game.state.ownSect.submitted = MORTAL_SECTS.map((x) => x.id).filter((id) => id !== 'azureCloud');
+    for (let i = 0; i < 300; i++) expect(raidingSect(game.state, game.state.rng)?.id).not.toBe('azureCloud');
   });
 
   it('across alignments, left untended, lapse', () => {
@@ -119,7 +127,7 @@ describe('war', () => {
     expect(game.declareWar('myriadBeast')).toBe(true);
     expect(raidEvery(game.state)).toBeLessThan(peace);
     let theirs = 0;
-    for (let i = 0; i < 300; i++) if (raidingSect(game.state, game.state.rng).id === 'myriadBeast') theirs++;
+    for (let i = 0; i < 300; i++) if (raidingSect(game.state, game.state.rng)?.id === 'myriadBeast') theirs++;
     expect(theirs).toBeGreaterThan(150);
     // One war at a time.
     expect(game.declareWar('nineStar')).toBe(false);

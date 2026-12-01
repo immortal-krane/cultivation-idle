@@ -1,3 +1,4 @@
+import { getSettings, subscribeSettings } from '../platform/settings';
 import { audio } from './engine';
 
 // Generative ambient guqin music. See docs/SPEC.md (M8) §3.
@@ -49,20 +50,34 @@ class Music {
     this.droneGain = null;
   }
 
+  constructor() {
+    // The drone can be switched off on its own, under Settings (settings.drone).
+    subscribeSettings(() => this.applyDrone());
+  }
+
   setMood(mood: Mood): void {
     if (mood === this.mood) return;
     this.mood = mood;
+    this.applyDrone();
+  }
+
+  /** How loud the drone sits now: by mood, or silent when switched off. */
+  private droneLevel(): number {
+    if (!getSettings().drone) return 0.0001;
+    return this.mood === 'tribulation' ? 0.16 : this.mood === 'night' ? 0.05 : 0.04;
+  }
+
+  private applyDrone(): void {
     const ctx = audio.ctx;
     if (!ctx || !this.droneGain) return;
-    const level = mood === 'tribulation' ? 0.16 : mood === 'night' ? 0.05 : 0.04;
-    this.droneGain.gain.setTargetAtTime(level, ctx.currentTime, 1.5);
+    this.droneGain.gain.setTargetAtTime(this.droneLevel(), ctx.currentTime, 1.5);
   }
 
   private startDrone(): void {
     const ctx = audio.ctx!;
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.04, ctx.currentTime + 6);
+    gain.gain.exponentialRampToValueAtTime(this.droneLevel(), ctx.currentTime + 6);
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.frequency.value = 520;

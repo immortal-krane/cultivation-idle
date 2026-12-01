@@ -301,7 +301,8 @@ function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => v
     const work = worldWork(s, keyOf(w));
     if (work.worked) worked.set(w.index, work);
   }
-  const workedIds = [...worked.keys()].join(',');
+  // Tending marked in the key too, so a world taken up or let go moves to its place in the list.
+  const workedIds = [...worked.entries()].map(([i, w]) => `${i}${w.tending || w.steward ? 't' : ''}`).join(',');
   // Kept while the page is closed, for this visit to the game: back from a Dao's page, the list is as you left it.
   const [query, setQuery] = useKeptList('query', '');
   const [litFilter, setLit] = useKeptList<LitFilter>('lit', 'all');
@@ -329,6 +330,12 @@ function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => v
     );
     if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name));
     if (sort === 'region') list.sort((a, b) => a.region.localeCompare(b.region) || a.index - b.index);
+    // Worked on: the worlds being tended now (by you or a steward) come first, in the order chosen
+    // (Blackshard, 2026-11-28: the list is checked to nudge the tended ones on).
+    if (litFilter === 'worked') {
+      const tended = (w: WorldEntry) => (worked.get(w.index)?.tending || worked.get(w.index)?.steward ? 0 : 1);
+      list.sort((a, b) => tended(a) - tended(b));
+    }
     return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, litFilter, kind, region, sort, lit, workedIds]);

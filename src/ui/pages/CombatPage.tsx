@@ -16,7 +16,7 @@ import { TitleTag } from '../TitleTag';
 import { MONSTERS, PATHS, REGIONS, regionFloor, TECHNIQUES } from '../../data/combat';
 import { gradeMult, gradeNameOf, ITEM_LIST, ITEMS } from '../../data/items';
 import { compareItems, itemName } from '../../data/itemNames';
-import { itemCount } from '../../engine/systems/inventory';
+import { alreadyKnows, itemCount } from '../../engine/systems/inventory';
 import { MANUALS } from '../../data/manuals';
 import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
@@ -393,6 +393,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
               {kills > 0 || l.chance > 0.1 ? `${ITEMS[l.itemId].icon} ${ITEMS[l.itemId].name}` : '❔ ???'}{' '}
               <DropChance base={l.chance} />
               {(kills > 0 || l.chance > 0.1) && <span className="muted"> ({held(s.bank[l.itemId] ?? 0)})</span>}
+              {(kills > 0 || l.chance > 0.1) && <LearnedMark itemId={l.itemId} />}
             </span>
           ))}
         </div>
@@ -818,6 +819,7 @@ function DungeonList() {
               <span key={l.itemId}>
                 {ITEMS[l.itemId].icon} {ITEMS[l.itemId].name} <DropChance base={l.chance} />
                 <span className="muted"> ({held(s.bank[l.itemId] ?? 0)})</span>
+                <LearnedMark itemId={l.itemId} />
               </span>
             ))}
             <span className="faint">…plus the boss’s own drops.</span>
@@ -1384,6 +1386,7 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
               {[...new Set([...d.chest.loot.map((l) => l.itemId), ...(MONSTERS[d.monsters[d.monsters.length - 1]]?.loot ?? []).map((l) => l.itemId)])].map((id) => (
                 <option key={id} value={id}>
                   {ITEMS[id]?.name ?? id}
+                  {ITEMS[id]?.teaches && alreadyKnows(s, id) ? ' ✓ learned' : ''}
                 </option>
               ))}
             </select>
@@ -1456,4 +1459,14 @@ function BesideYou({ attack }: { attack: number }) {
       Beside you: {allies.map((a) => `${a.icon} ${a.name}`).join(' · ')}
     </span>
   );
+}
+
+/**
+ * A scroll whose art or manual you already know, marked in a drop list (Chaim, 2026-11-28: telling at a
+ * glance whether a boss's manuals were all had). In words, never colour alone.
+ */
+function LearnedMark({ itemId }: { itemId: string }) {
+  const s = useGame().state;
+  if (!ITEMS[itemId]?.teaches || !alreadyKnows(s, itemId)) return null;
+  return <span className="jade"> ✓ learned</span>;
 }

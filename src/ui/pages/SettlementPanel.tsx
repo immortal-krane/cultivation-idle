@@ -230,7 +230,10 @@ function SellList() {
   const [sold, setSold] = useState<{ id: string; n: number; paid: number; at: number; shown: number } | null>(null);
   const [kind, setKind] = useState('All');
   const [order, setOrder] = useState<Order>('stack');
-  const sellable = Object.entries(s.bank).filter(([id, qty]) => qty > 0 && (ITEMS[id]?.sellPrice ?? 0) > 0);
+  // Locked things are left out: they cannot be sold, and they filled the list (Legion, 2026-11-29).
+  const priced = Object.entries(s.bank).filter(([id, qty]) => qty > 0 && (ITEMS[id]?.sellPrice ?? 0) > 0);
+  const sellable = priced.filter(([id]) => !isLocked(s, id));
+  const lockedOut = priced.length - sellable.length;
   const sorted = sellable
     .filter(([id]) => kind === 'All' || itemGroup(id) === kind)
     .sort(
@@ -274,6 +277,11 @@ function SellList() {
         <span className="faint text-xs">Mark things as junk in your storage ring, and they can all be sold here at once.</span>
       )}
       <Shelves ids={sellable.map(([id]) => id)} kind={kind} setKind={setKind} order={order} setOrder={setOrder} sell />
+      {lockedOut > 0 && (
+        <span className="faint text-xs">
+          {lockedOut} locked {lockedOut === 1 ? 'thing is' : 'things are'} not shown. Unlock in your storage ring to sell.
+        </span>
+      )}
       {ids.map((id) => {
         const item = ITEMS[id];
         const qty = s.bank[id] ?? 0;

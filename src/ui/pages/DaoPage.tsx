@@ -1,5 +1,5 @@
 import { chancePct } from '../oddsText';
-import { DAO_IDEAS, IDEA_LEVELS, WHOLE_DAO } from '../../data/daoIdeas';
+import { DAO_IDEAS, IDEA_LEVELS, IDEA_REALMS, WHOLE_DAO } from '../../data/daoIdeas';
 import { activeIdeas, isWhole, nextIdeaBlocker, understoodIdeas } from '../../engine/systems/daoIdeas';
 import { useState } from 'react';
 import { peekFocus, useFocusRequest } from '../focus';
@@ -409,7 +409,8 @@ function DaoIdeasFold({ id }: { id: DaoId }) {
       </ul>
       {blocked && !whole && <div className="faint text-xs">{blocked}.</div>}
       <div className="faint text-xs detail-2">
-        Each idea is understood once and kept in every life. With all five, the Dao is whole: once a fight, when a blow leaves you below a third of your vitality, your
+        Each idea opens with a Dao level and a realm together:{' '}
+        {IDEA_LEVELS.map((l, i) => `${DAO_LEVEL_NAMES[l]} in ${realmTitle(IDEA_REALMS[i])}`).join(', ')}. Each is understood once and kept in every life. With all five, the Dao is whole: once a fight, when a blow leaves you below a third of your vitality, your
         blows land {WHOLE_DAO.perDaoPct}% harder for every whole Dao (at most {WHOLE_DAO.maxPct}%) for {WHOLE_DAO.sec} seconds, for a third of your qi.
       </div>
     </details>

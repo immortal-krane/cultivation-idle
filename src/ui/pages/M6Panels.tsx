@@ -4,7 +4,7 @@ import { itemCount } from '../../engine/systems/inventory';
 import { AmountPicker } from '../AmountPicker';
 import { feedEach, foodsToLevel } from '../../engine/systems/beasts';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
-import { LIKED_DISH, BEAST_BY_ID, BEAST_GIFT_BY_ID, EVOLUTIONS, EVOLVE_CORES, EVOLVE_LEVEL, EVOLVE_PURITY, evolveCore, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, BRED_PURITY_SWING, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, PURITY_BONUS, PURITY_MAX, SPECIES_BY_EGG } from '../../data/beasts';
+import { LIKED_DISH, BEAST_BY_ID, BEAST_GIFT_BY_ID, EVOLUTIONS, EVOLVE_CORES, EVOLVE_LEVEL, EVOLVE_PURITY, evolveCore, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, BRED_PURITY_SWING, CORE_PURITY, FEED_PURITY_CAP, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, PURITY_BONUS, PURITY_MAX, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, READINGS } from '../../data/divination';
 import { ITEMS } from '../../data/items';
 import { compareItems, itemName } from '../../data/itemNames';
@@ -360,9 +360,14 @@ function FeedAmount({ uid, food, level, cap }: { uid: number; food: string; leve
   const game = useGame();
   const s = game.state;
   const have = itemCount(s, food);
+  const capped = level >= cap;
   const toNext = foodsToLevel(s, uid, food, level + 1);
   const toCap = foodsToLevel(s, uid, food, cap);
-  const [n, setN] = useState(Math.max(1, Math.min(have, toNext)));
+  // At the limit only a beast core still does something (its blood purity), and one meal warms it.
+  const beast = s.beasts.owned.find((b) => b.uid === uid);
+  const purityEach = CORE_PURITY[food] ?? 0;
+  const toPurity = beast && purityEach > 0 ? Math.max(0, Math.ceil((FEED_PURITY_CAP - beastPurity(beast)) / purityEach)) : 0;
+  const [n, setN] = useState(Math.max(1, Math.min(have, capped ? Math.max(1, toPurity) : toNext)));
   const qty = Math.max(1, Math.min(n, have));
   return (
     <div className="row wrap" style={{ gap: 6 }}>
@@ -371,16 +376,28 @@ function FeedAmount({ uid, food, level, cap }: { uid: number; food: string; leve
         value={qty}
         max={have}
         onChange={setN}
-        presets={[
-          { label: 'Next level', n: toNext, title: `Enough for level ${level + 1}` },
-          { label: 'To your limit', n: toCap, title: `Enough for level ${cap}, your taming limit` },
-          { label: 'All', n: have, title: 'All you hold' },
-        ]}
+        presets={
+          capped
+            ? [
+                ...(toPurity > 0 ? [{ label: 'To purity limit', n: toPurity, title: `Enough for blood purity ${FEED_PURITY_CAP}, as far as feeding takes it` }] : []),
+                { label: 'All', n: have, title: 'All you hold' },
+              ]
+            : [
+                { label: 'Next level', n: toNext, title: `Enough for level ${level + 1}` },
+                { label: 'To your limit', n: toCap, title: `Enough for level ${cap}, your taming limit` },
+                { label: 'All', n: have, title: 'All you hold' },
+              ]
+        }
       />
       <button className="small primary" disabled={have < 1} onClick={() => game.feedBeast(uid, food, qty)}>
         Feed {qty.toLocaleString()}
       </button>
-      {toNext > have && <span className="faint text-xs">{toNext.toLocaleString()} would reach the next level; you hold {have.toLocaleString()}.</span>}
+      {!capped && toNext > have && <span className="faint text-xs">{toNext.toLocaleString()} would reach the next level; you hold {have.toLocaleString()}.</span>}
+      {capped && (
+        <span className="faint text-xs">
+          At your taming limit it grows no more. {purityEach > 0 ? 'A beast core still raises its blood purity, up to ' + FEED_PURITY_CAP + '.' : 'One meal still warms it; a beast core raises its blood purity.'}
+        </span>
+      )}
     </div>
   );
 }
@@ -468,7 +485,7 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
           ))}
         </SteadySelect>
       </div>
-      {food && !capped && <FeedAmount key={food} uid={uid} food={food} level={level} cap={cap} />}
+      {food && <FeedAmount key={food} uid={uid} food={food} level={level} cap={cap} />}
       {/* A spare: bound into one of its own kind, it makes that one stronger (systems/beasts.ts). */}
       {!isCompanion && !breeding && bindTarget(s, uid) && <BindButton uid={uid} onBound={onBound} />}
       {!isCompanion && bindTarget(s, uid) && <span className="faint text-xs detail-simple-only">Binding gives this beast up for good to make its kin stronger.</span>}

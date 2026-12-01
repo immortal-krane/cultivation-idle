@@ -72,12 +72,16 @@ export function allyHelp(state: GameState): number {
 }
 
 /** Who sends a raid: never an ally; at war, most likely the enemy. */
-export function raidingSect(state: GameState, rng: RngState): SectDef {
+export function raidingSect(state: GameState, rng: RngState): SectDef | null {
   const war = enemies(state);
   if (war.length && chance(rng, WAR_RAID_SHARE)) return war[randInt(rng, 0, war.length - 1)];
-  const open = MORTAL_SECTS.filter((s) => relationOf(state, s.id).pact !== 'ally' && !(state.ownSect.submitted ?? []).includes(s.id));
-  const from = open.length ? open : MORTAL_SECTS;
-  return from[randInt(rng, 0, from.length - 1)];
+  const notAllied = MORTAL_SECTS.filter((s) => relationOf(state, s.id).pact !== 'ally');
+  const open = notAllied.filter((s) => !(state.ownSect.submitted ?? []).includes(s.id));
+  // An ally never raids you, even with every other sect beaten. It fell back to every sect, allies too
+  // (Dothal, 2026-11-28: raided by an ally with the rest conquered). A sect that submitted may still
+  // test your gate when nobody else is left; with every sect allied, nobody comes.
+  const from = open.length ? open : notAllied;
+  return from.length ? from[randInt(rng, 0, from.length - 1)] : null;
 }
 
 /** A day passes: regard drifts back toward where it settles, and an alliance left untended lapses. */

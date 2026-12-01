@@ -1,3 +1,7 @@
+import { MASTER_FAVOUR_FOR_TRIAL } from '../data/lineage';
+import { PERKS } from '../data/legacy';
+import { perkBuyCheck } from '../engine/systems/legacy';
+import { stalledWorlds } from '../engine/systems/worldGrowth';
 import { MONSTERS } from '../data/combat';
 import { DAOS } from '../data/daos';
 import { DUNGEON_BY_ID } from '../data/dungeons';
@@ -40,6 +44,10 @@ export interface Attention {
     martial: boolean;
     gu: boolean;
     lineage: boolean;
+    /** A Legacy perk you can take now. */
+    legacy: boolean;
+    /** A world in the Three Thousand whose steward cannot grow it further. */
+    galaxy: boolean;
     opportunities: boolean;
     treasures: boolean;
     /** An egg in storage and an incubator free: the incubators are on the Beast Taming page. */
@@ -73,7 +81,15 @@ export function attention(game: Game, nowMs: number): Attention {
       martial: s.stele.pending !== null || (sect !== null && (tournamentsOpen(s, nowMs) > 0 || battlesLeft(s, nowMs) > 0)),
       // A starving Gu is three days from dying.
       gu: s.gu.held.some((g) => g.hungryDays > 0),
-      lineage: guidanceReady(s) || s.lineage.disciples.some((d) => chapterWaiting(d) !== null),
+      // A master's task set while their trial still wants tasks (Legion, 2026-11-29: waiting on tasks
+      // to move masters along, with nothing to say one had come).
+      lineage:
+        guidanceReady(s) ||
+        s.lineage.disciples.some((d) => chapterWaiting(d) !== null) ||
+        (!!s.lineage.masterId && !!s.lineage.task && s.lineage.favourPts < MASTER_FAVOUR_FOR_TRIAL),
+      // Imprints enough for a perk you can take now, not imprints alone: it was lit for good (Legion).
+      legacy: PERKS.some((p) => perkBuyCheck(s, p.id).ok),
+      galaxy: stalledWorlds(s).length > 0,
       opportunities: s.opportunities.inbox.length > 0,
       treasures: s.treasures.owned.some((t) => !t.subdued),
       eggs: freeIncubator && Object.keys(s.bank).some((id) => id.startsWith('egg_') && s.bank[id] > 0),

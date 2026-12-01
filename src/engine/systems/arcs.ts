@@ -127,8 +127,10 @@ export function coronationCost(state: GameState): number {
   return Math.round(stonesPerKill(state.player.realm) * CORONATION_KILLS);
 }
 
+/** A throne's tribute follows the cultivator who holds it, like its crown's price, so it never falls behind your realm. */
 export function throneTaxPerDay(state: GameState, k: KingdomDef): number {
-  return Math.round(landKillWorth(k.capital) * THRONE_TAX_KILLS * currentAge(state).taxMult);
+  const worth = Math.max(landKillWorth(k.capital), stonesPerKill(state.player.realm));
+  return Math.round(worth * THRONE_TAX_KILLS * currentAge(state).taxMult);
 }
 
 export function throneBlocker(state: GameState, k: KingdomDef): string | null {

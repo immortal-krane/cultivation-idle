@@ -1,3 +1,4 @@
+import { isLocked } from '../../engine/systems/settlement';
 import { chancePct } from '../oddsText';
 import { useState } from 'react';
 import {
@@ -225,7 +226,8 @@ function Consignment({ onMessage }: { onMessage: (m: string) => void }) {
   const game = useGame();
   const s = game.state;
   const sellable = Object.keys(s.bank)
-    .filter((id) => (s.bank[id] ?? 0) > 0 && ITEMS[id]?.sellPrice)
+    // Locked things cannot be consigned, so they are left out (Legion, 2026-11-29).
+    .filter((id) => (s.bank[id] ?? 0) > 0 && ITEMS[id]?.sellPrice && !isLocked(s, id))
     .sort((a, b) => (ITEMS[b].sellPrice ?? 0) - (ITEMS[a].sellPrice ?? 0) || compareItems(a, b));
   const [itemId, setItemId] = useState('');
   const [qty, setQty] = useState(1);
