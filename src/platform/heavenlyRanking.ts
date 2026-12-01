@@ -34,20 +34,24 @@ export function forgetBoards(): void {
  * Put this cultivator's standing on the ranking, or bring it up to date. An update, then an insert
  * if there was no row: an upsert would also write user_id and slot, which 005 does not let a player
  * update, and the database refused every one.
+ *
+ * An account stands once (migration 028): adding this cultivator takes the account's other one off.
+ * So only the player's own press adds one (`add`); the regular refresh only updates a standing that
+ * is still there, and answers false when it is gone. Returns whether the standing is up.
  */
-export async function publishStanding(userId: string, slot: number, game: Game): Promise<void> {
-  if (!supabase) return;
+export async function publishStanding(userId: string, slot: number, game: Game, add = true): Promise<boolean> {
+  if (!supabase) return false;
   // Never put up a cultivator the game will not rank, whoever asks (the page also refuses first).
   const ineligible = rankingIneligible(game.state);
   if (ineligible) throw new Error(ineligible);
   const full = rankingRow(game);
   try {
-    await write(userId, slot, full);
+    return await write(userId, slot, full, add);
   } catch (e) {
     // Migration 026 has not been run: the card's columns are not there. The standing goes up without them.
     if (!cardColumns || !isMissingOnServer(e as { code?: string; message?: string })) throw e;
     cardColumns = false;
-    await write(userId, slot, withoutCard(full));
+    return await write(userId, slot, withoutCard(full), add);
   }
 }
 
@@ -57,18 +61,31 @@ function withoutCard(row: ReturnType<typeof rankingRow>): ReturnType<typeof rank
   return plain;
 }
 
-async function write(userId: string, slot: number, wanted: ReturnType<typeof rankingRow>): Promise<void> {
+async function write(userId: string, slot: number, wanted: ReturnType<typeof rankingRow>, add: boolean): Promise<boolean> {
   const row = cardColumns ? wanted : withoutCard(wanted);
   const update = () => supabase!.from(TABLE).update(row).eq('user_id', userId).eq('slot', slot).select('slot');
   const updated = await update();
   if (updated.error) throw updated.error;
-  if (updated.data.length) return;
+  if (updated.data.length) return true;
+  if (!add) return false;
   const inserted = await supabase!.from(TABLE).insert({ user_id: userId, slot, ...row });
   // Another tab put the row there first: bring that one up to date instead.
   if (inserted.error?.code === '23505') {
     const again = await update();
     if (again.error) throw again.error;
   } else if (inserted.error) throw inserted.error;
+  return true;
+}
+
+/**
+ * The name of the account's cultivator on the ranking when it is not this one, or null: the one that
+ * comes off when this one goes up (migration 028). Null too when it cannot be read.
+ */
+export async function otherStandingName(userId: string, slot: number): Promise<string | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.from(TABLE).select('name').eq('user_id', userId).neq('slot', slot).limit(1);
+  if (error || !data?.length) return null;
+  return (data[0] as { name: string }).name;
 }
 
 /**
@@ -177,7 +194,9 @@ export const WITHDRAW_RETRY_MS = 60_000;
 
 /**
  * Called after each cloud save. A cultivator on the ranking has their standing brought up to date,
- * at most every few minutes; failing quietly is fine, the next save tries again.
+ * at most every few minutes; failing quietly is fine, the next save tries again. A standing that is
+ * gone (another cultivator on the account went up, or it was taken off on another device) is not
+ * put back: the cultivator is marked off the ranking, and its player can join again by hand.
  *
  * A cultivator the ranking will not take (rankingIneligible: an edited save) is taken off both
  * boards instead, whether or not this device still thinks it is on them: the save may have been
@@ -201,7 +220,11 @@ export async function keepStandingFresh(userId: string, slot: number, game: Game
   if (!game.state.online.ranked || now - (lastPublished.get(key) ?? 0) < PUBLISH_EVERY_MS) return;
   lastPublished.set(key, now);
   try {
-    await publishStanding(userId, slot, game);
+    if (!(await publishStanding(userId, slot, game, false))) {
+      game.setRanked(false);
+      forgetBoards();
+      return;
+    }
   } catch {
     lastPublished.delete(key);
   }

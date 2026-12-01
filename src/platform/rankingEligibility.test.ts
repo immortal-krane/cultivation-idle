@@ -15,13 +15,16 @@ type Call = { table: string; op: 'delete' | 'update' | 'insert'; filters: Record
 let calls: Call[] = [];
 /** Tables whose deletes fail, and how many times more. */
 let failing: Record<string, number> = {};
+/** Whether the standing being updated is still on the server (an update then finds its row). */
+let standingThere = false;
 
 function query(table: string, op: Call['op']) {
   const call: Call = { table, op, filters: {} };
   calls.push(call);
   const failNow = op === 'delete' && (failing[table] ?? 0) > 0;
   if (failNow) failing[table]--;
-  const result = failNow ? { data: null, error: { code: '08006', message: 'connection failure' } } : { data: op === 'update' ? [] : null, error: null };
+  const found = op === 'update' && standingThere ? [{ slot: 0 }] : [];
+  const result = failNow ? { data: null, error: { code: '08006', message: 'connection failure' } } : { data: op === 'update' ? found : null, error: null };
   const chain: Record<string, unknown> = {
     eq(col: string, v: unknown) {
       call.filters[col] = v;
@@ -71,6 +74,7 @@ function editedExport(state: GameState): string {
 beforeEach(() => {
   calls = [];
   failing = {};
+  standingThere = false;
 });
 
 describe('an honest save stays eligible', () => {
@@ -218,20 +222,58 @@ describe('publishing', () => {
     honest.setRanked(true);
     await p.keepStandingFresh(ME, 0, edited, 1_000);
     calls = [];
+    standingThere = true;
     await p.keepStandingFresh(ME, 1, honest, 1e12);
-    // Slot 1 is published (an update, then an insert when there was no row), and nothing is deleted.
+    // Slot 1 is brought up to date, and nothing is deleted.
     // (A cultivator with no sect of its own clears its own slot's sect row, as it always has.)
     expect(calls.some((c) => c.op === 'delete' && (c.table === 'cultivators' || c.filters.slot !== 1))).toBe(false);
-    expect(calls.filter((c) => c.table === 'cultivators').every((c) => c.op === 'insert' || c.filters.slot === 1)).toBe(true);
-    expect(calls.some((c) => c.table === 'cultivators' && c.op === 'insert')).toBe(true);
+    expect(calls.filter((c) => c.table === 'cultivators').every((c) => c.filters.slot === 1)).toBe(true);
+    expect(calls.some((c) => c.table === 'cultivators' && c.op === 'update')).toBe(true);
+    expect(honest.state.online.ranked).toBe(true);
   });
 
   it('publishes an honest ranked cultivator as before', async () => {
     const p = await platform();
     const g = cultivator();
     g.setRanked(true);
+    standingThere = true;
     await p.keepStandingFresh(ME, 0, g, 1e12);
-    expect(calls.some((c) => c.table === 'cultivators' && (c.op === 'update' || c.op === 'insert'))).toBe(true);
+    expect(calls.some((c) => c.table === 'cultivators' && c.op === 'update')).toBe(true);
+    expect(calls.some((c) => c.op === 'insert' && c.table === 'cultivators')).toBe(false);
+  });
+});
+
+describe('one cultivator per account (migration 028)', () => {
+  it('joining by hand adds the standing when there is none', async () => {
+    const p = await platform();
+    await expect(p.publishStanding(ME, 1, cultivator())).resolves.toBe(true);
+    expect(calls.some((c) => c.table === 'cultivators' && c.op === 'insert')).toBe(true);
+  });
+
+  it('a cultivator taken down by another on the account does not put itself back, and is marked off', async () => {
+    const p = await platform();
+    const g = cultivator();
+    g.setRanked(true);
+    await p.keepStandingFresh(ME, 0, g, 1e12);
+    expect(calls.some((c) => c.op === 'insert')).toBe(false);
+    expect(calls.some((c) => c.table === 'player_sects')).toBe(false);
+    expect(g.state.online.ranked).toBe(false);
+    // Off, it is not published again.
+    calls = [];
+    await p.keepStandingFresh(ME, 0, g, 2e12);
+    expect(calls).toEqual([]);
+  });
+
+  it('the server takes the other down on insert, refuses its sect, and holds one row per account', () => {
+    const sql = readFileSync('supabase/migrations/028_one_cultivator_per_account.sql', 'utf8');
+    expect(sql).toMatch(/before insert on public\.cultivators/);
+    expect(sql).toMatch(/delete from public\.cultivators where user_id = new\.user_id and slot <> new\.slot/);
+    expect(sql).toMatch(/delete from public\.player_sects where user_id = new\.user_id and slot <> new\.slot/);
+    expect(sql).toMatch(/before insert or update on public\.player_sects/);
+    expect(sql).toMatch(/unique index if not exists \w+ on public\.cultivators \(user_id\)/);
+    expect(sql).toMatch(/unique index if not exists \w+ on public\.player_sects \(user_id\)/);
+    expect(sql).toMatch(/revoke all on function public\.one_standing_per_account\(\) from public, anon, authenticated/);
+    expect(sql).toMatch(/revoke all on function public\.refuse_sect_of_another_slot\(\) from public, anon, authenticated/);
   });
 });
 

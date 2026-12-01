@@ -5,7 +5,7 @@ import { RACE_BY_ID } from '../data/races';
 import { realmStageName } from '../data/realms';
 import { challengeBlocker, entryKey, rankingIneligible, rankingRow, trustedBuild, type RankingEntry } from '../engine/systems/heavenlyRanking';
 import { playerDuelStats } from '../engine/systems/rivals';
-import { fetchBoard, fetchBuild, forgetBoards, placeOn, publishStanding, withdrawStanding } from '../platform/heavenlyRanking';
+import { fetchBoard, fetchBuild, forgetBoards, otherStandingName, placeOn, publishStanding, withdrawStanding } from '../platform/heavenlyRanking';
 import { session } from '../platform/session';
 import { useSession } from './auth/useSession';
 import { fmt } from './format';
@@ -58,6 +58,20 @@ export function HeavenlyRanking() {
       setError('The ranking could not be reached. Check your connection and look again.');
     }
   };
+
+  // The account's other cultivator on the ranking, who comes off if this one goes up (one per account).
+  const [other, setOther] = useState<string | null>(null);
+  const userId = me?.userId;
+  const slot = me?.slot;
+  useEffect(() => {
+    setOther(null);
+    if (userId === undefined || slot === undefined || s.online.ranked || !snap.cloudConfigured) return;
+    let live = true;
+    void otherStandingName(userId, slot).then((name) => live && setOther(name));
+    return () => {
+      live = false;
+    };
+  }, [userId, slot, s.online.ranked, snap.cloudConfigured]);
 
   useEffect(() => {
     if (snap.cloudConfigured) void load();
@@ -139,7 +153,12 @@ export function HeavenlyRanking() {
                 Show me on the Heavenly Ranking
               </button>
             </div>
-            <span className="muted text-xs">Other players will see your cultivator’s name, title, race, realm, numbers and profile card (never your email, and no text you typed). You can take yourself off any time.</span>
+            {other && (
+              <span className="text-sm" role="note">
+                {other} already stands on the ranking for this account. Each account stands once, so showing this cultivator takes {other} off.
+              </span>
+            )}
+            <span className="muted text-xs">Other players will see your cultivator’s name, title, race, realm, numbers and profile card (never your email, and no text you typed). One cultivator per account. You can take yourself off any time.</span>
           </div>
         )}
       </section>
