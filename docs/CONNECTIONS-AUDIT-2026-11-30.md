@@ -98,10 +98,34 @@ Checked in the browser: first screen on desktop; empty search ("No Dao named lik
 search kept after going to the Overview and back; at 375 px no horizontal overflow and every finder
 button at least 32 px tall.
 
-Not done from that request: the FictionZone-style headers for World, Sect and Story, the Battlefield
-of the Gods crop, technique/manual/beast detail views, the Heavenly Ranking control placement, the
-returning-player summary and the Pill Fox moment. The Three Thousand map's list already has search
-and filters; it does not yet keep them across visits.
+Later in the session (second commit):
+
+- **The Three Thousand list** keeps its search, filters, order and length across visits. The four
+  less used filters fold under "Filters and order", whose summary says how many are set, with a
+  Clear that says the same. Checked in the browser.
+- **Battlefield of Fallen Gods.** The place sheet already has the composition asked for: the painting
+  composed on the right, the name, danger and the real travel actions (take the road, teleport) on the
+  quieter left, and on a phone the text in its own space below a painted band. The band cropped the
+  fallen god out (it showed banners); the sheet now keeps the painting's subject in view per land
+  (`REGION_ART_FOCUS`, the god at 82%). Checked at desktop and 375 px.
+- **Techniques.** A learned art still out of reach now says "Requires Nascent Soul and path level 30
+  (yours: 22)" instead of "(not yet your realm)", and a technique that costs flags or talismans says
+  how many you hold.
+- **Heavenly Ranking.** The board and realm buttons already sat directly above the standings. The list
+  now has a heading that names the current choice ("Realm · Mortal realms").
+- **Gathering.** The tool line on a gathering page lists each piece's share when glyphs are set ("Iron
+  Axe: … · Glyph of Bountiful I: …"), from the same numbers the game uses (`gatherToolParts`).
+
+Left as they are, on purpose:
+
+- **The Pill Fox.** He is a story character first met at Grade 3 ("The Pill Fox" beat); Alchemy opens
+  before that. Putting him on the first alchemy unlock would introduce him ahead of the story, so he is
+  not used there.
+- **The returning player's summary** already leads with one line on the queue and the one action
+  (the interface review, 2026-11-24), with the full report folded. Kept.
+- **Rotating banners, new header art, a manual "Train" view.** Manuals have no mastery to train, and a
+  technique's mastery grows by casting it in fights, so a Train button would promise an action that
+  does not exist.
 
 ## 5. Edited saves and the rankings
 
@@ -124,7 +148,7 @@ What it does now:
   (written by an older page) is not accused.
 - The ranking page says, where the join button would be: "This save was marked as edited. You can
   keep playing, but this cultivator is ineligible for public rankings." Settings explains the same.
-- Migration `027_edited_saves_off_the_boards.sql` (prepared, not run): a cloud save written with
+- Migration `027_edited_saves_off_the_boards.sql` (run by the owner on 2026-11-30): a cloud save written with
   `edited: true` removes that slot's rows from both boards, and they cannot be put back while the mark
   stands. It also takes down standings already up for marked cloud saves when it runs. It can go
   before or after the game update.
@@ -133,28 +157,76 @@ What remains possible: anyone who reads the game's code can recompute a checksum
 `edited` from their cloud row, or publish numbers directly within the existing database limits.
 `docs/VERIFIED-RANKING-PLAN.md` recommends a seasonal, server-replayed realm board.
 
-## 6. Not verified
+## 6. Verified later, and still not verified
 
-- The ranking page's new message and the withdrawal against a real Supabase project (the offline
-  build has no cloud; the logic is covered by tests with a stand-in server).
-- Migration 027 has not been run anywhere.
-- The fusion card's new text was type-checked, not seen in the browser (the fixture has no Dao at
-  Unity).
-- Full Playwright and `npm run verify` were not run in this session.
-- Queue contention (two recipes for the last material, a gift while queued, reserves, a receipt
-  claimed twice) was not tested here.
-- Crafting-focused, combat-focused and sectless prerequisite traces, and the before/after checks for
-  a gathering yield, a breakthrough chance and a sanctuary bonus, were not done.
-- Seasons, weather and abode shelter, glyph-on-tool yield and Body Road drops were read, not
-  re-tested.
+Done in the second commit:
+- Queue contention (`queueContention.test.ts`): two queued recipes after the last 15 ore make the first
+  and leave the second waiting, ore never below zero, the preview agreeing; ore taken away mid-queue
+  stops the job at what is held; a kept reserve is never spent. A receipt claimed twice was already
+  tested (`receipts.test.ts`, "pays a gift once").
+- One piece at a time (`explainedChanges.test.ts`): a Bountiful glyph on an axe raises the haul by its
+  own share and is named; setting a speed glyph over it returns the haul and the name goes; the same
+  glyph on a pickaxe does nothing for woodcutting (dormant). A held Dao Enlightenment Tea adds its own
+  named line to a Dao breakthrough's chance; an unheld one is not counted. A grown world made a
+  sanctuary adds its Dao's bonus with a "… sanctuary" line in the stat breakdown; a world not grown
+  whole cannot be made one; set aside, both the bonus and the line go.
 
-## 7. Proposals, by player impact (not built)
+Still not verified:
+- The ranking page's message and the withdrawal against the live project, with a signed-in account (migration 027 is run; its effect on the live tables was not checked from here).
+- The fusion card's new text in the browser (the fixture has no Dao at Unity).
+- The gathering breakdown in the browser (the fixture's tools carry no glyphs); covered by tests.
 
-1. **Queue and gift contention.** A planned craft and a gift both count the same last pill. Show
-   "reserved by the queue" at the gift and sell buttons and in the ring, using the queue's own plan.
+## 7. Routes: crafter, fighter, sectless
+
+`npm run routes` writes `docs/ROUTES-REPORT.md`: 30 seeds each way to Void Refinement, and every
+breakthrough's items traced through each route with recipe level caps, recipe realm gates, the
+realm a land's road asks for, and the realm of the beast that drops it.
+
+**Time.** Medians over 30 seeds, by the existing progression bot:
+
+| Reached | Meditation only | Prepared (pill, talismans, gear) |
+| --- | ---: | ---: |
+| Grade 3 Foundation Establishment | 1.2 h | 1.2 h |
+| Grade 4 Core Formation | 23.5 h | 3.5 h |
+| Grade 5 Nascent Soul | never (0 of 30 in 400 h) | 26.1 h |
+| Grade 6 Spirit Severing | never | 61.6 h |
+| Grade 7 Void Refinement | never | 205.4 h |
+
+The meditation-only bot stops at Core Formation's peak: it fails the tribulation into Nascent Soul
+(one seed traced: 15 tribulations failed, 1 survived) because it carries no warding talismans. So a
+cultivator who only meditates is not a real route past Core Formation, and a 6.7x slower one before it.
+That is a gate the game means (a tribulation asks for preparation), and every route meets it the same
+way: the Lightning Warding Talisman and Thunder-Warding Pill are on the market in Cloudrest Town
+from the start, for stones. Nothing forces crafting or fighting here; buying does it.
+
+**Reach, item by item** (standing at the realm before):
+
+- No circular prerequisite: every item is reachable by some route before the realm that asks for it.
+- **A pure crafter needs a fight or a sect for two pills.** The Soul Condensation Pill (into Nascent
+  Soul) and the Spirit Severing Pill (into Spirit Severing) are brewable, but each recipe takes a
+  fourth-rank beast core (`beast_core_4`), which only beasts, dungeons and the auction give. A crafter who
+  never fights gets them only from a sect's treasury (Elder, 20,000 contribution; Grand Elder,
+  15,000). A crafter in no sect has to fight. These pills add 15% to the breakthrough's chance and
+  are not required for it.
+- **A pure fighter needs a sect or Alchemy for two pills.** The Spirit Severing Pill drops from no
+  beast at all; the Void Crossing Pill (into Void Refinement, +12%) has no drop, no
+  market and no sect shelf at all: Alchemy level 82 or the auction. A sectless fighter who will not
+  brew has no reliable way to it.
+- A sectless player who both fights and brews reaches every item.
+
+**Proposals (balance, not built):** let one beast at Nascent Soul and one at Spirit Severing drop
+the Spirit Severing and Void Crossing pills rarely, as the Soul Condensation Pill already drops from
+four, so a fighter has a slow route of their own; or put the Void Crossing Pill on a late market.
+Either keeps crafting the reliable route. A crafter's beast cores are a deliberate crossing (they are
+the core of the pill), so I would leave them.
+
+## 8. Proposals, by player impact (not built)
+
+1. **Say what the queue has reserved.** The queue never overspends (tested), but a gift or a sale
+   can take the last pill a queued craft was counting on, and the craft then simply waits. Show
+   "wanted by the queue" at the gift and sell buttons, from the queue's own projection.
 2. **Uses by who can use them now.** Uses are listed whether or not their page is open; a newly
    found egg says "Hatch" before Beast Taming is unlocked. Show the reason, as sources do.
-3. **The Three Thousand list keeps its search and filters** across visits, as the Daos finder does.
-4. **Verified rankings**: `docs/VERIFIED-RANKING-PLAN.md`.
-5. **Local saves without a checksum**: mark them too, once the browser tests write their saves with
+3. **Verified rankings**: `docs/VERIFIED-RANKING-PLAN.md`.
+4. **Local saves without a checksum**: mark them too, once the browser tests write their saves with
    one (the fixture already has one; the specs strip it by rewriting).

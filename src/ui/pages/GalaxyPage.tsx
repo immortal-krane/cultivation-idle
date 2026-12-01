@@ -277,6 +277,19 @@ function RegionCard({ region, lit, onWorld }: { region: string; lit: Uint8Array;
   );
 }
 
+/** The list's search, filters, order and length, kept in memory across visits (not across reloads). */
+const keptList: Record<string, unknown> = {};
+function useKeptList<T>(key: string, start: T): [T, (v: T | ((was: T) => T)) => void] {
+  const [v, setV] = useState<T>(() => (key in keptList ? (keptList[key] as T) : start));
+  const set = (next: T | ((was: T) => T)) =>
+    setV((was) => {
+      const value = typeof next === 'function' ? (next as (w: T) => T)(was) : next;
+      keptList[key] = value;
+      return value;
+    });
+  return [v, set];
+}
+
 /** All three thousand, to search, sort and filter; picking one flies the galaxy to it. */
 function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => void }) {
   const game = useGame();
@@ -291,12 +304,22 @@ function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => v
     if (work.worked) worked.set(w.index, work);
   }
   const workedIds = [...worked.keys()].join(',');
-  const [query, setQuery] = useState('');
-  const [litFilter, setLit] = useState<LitFilter>('all');
-  const [kind, setKind] = useState<KindFilter>('all');
-  const [region, setRegion] = useState('');
-  const [sort, setSort] = useState<SortBy>('galaxy');
-  const [shown, setShown] = useState(PAGE_ROWS);
+  // Kept while the page is closed, for this visit to the game: back from a Dao's page, the list is as you left it.
+  const [query, setQuery] = useKeptList('query', '');
+  const [litFilter, setLit] = useKeptList<LitFilter>('lit', 'all');
+  const [kind, setKind] = useKeptList<KindFilter>('kind', 'all');
+  const [region, setRegion] = useKeptList('region', '');
+  const [sort, setSort] = useKeptList<SortBy>('sort', 'galaxy');
+  const [shown, setShown] = useKeptList('shown', PAGE_ROWS);
+  const narrowed = (litFilter !== 'all' ? 1 : 0) + (kind !== 'all' ? 1 : 0) + (region ? 1 : 0) + (sort !== 'galaxy' ? 1 : 0);
+  const reset = () => {
+    setQuery('');
+    setLit('all');
+    setKind('all');
+    setRegion('');
+    setSort('galaxy');
+    setShown(PAGE_ROWS);
+  };
   const q = useDeferredValue(query.trim().toLowerCase());
   const rows = useMemo(() => {
     const list = WORLDS.filter(
@@ -322,31 +345,44 @@ function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => v
           Search
           <input type="search" aria-label="Search the Daos" placeholder="by name or region" value={query} onChange={(e) => { setQuery(e.target.value); setShown(PAGE_ROWS); }} />
         </label>
-        <select aria-label="Lit or not" value={litFilter} onChange={(e) => { setLit(e.target.value as LitFilter); setShown(PAGE_ROWS); }}>
-          <option value="all">Lit and not yet</option>
-          <option value="lit">Lit</option>
-          <option value="unlit">Not yet lit</option>
-          <option value="worked">Worked on ({worked.size.toLocaleString()})</option>
-        </select>
-        <select aria-label="Great or small" value={kind} onChange={(e) => { setKind(e.target.value as KindFilter); setShown(PAGE_ROWS); }}>
-          <option value="all">Great and small</option>
-          <option value="main">The great Daos</option>
-          <option value="small">The small Daos</option>
-        </select>
-        <select aria-label="Region" value={region} onChange={(e) => { setRegion(e.target.value); setShown(PAGE_ROWS); }}>
-          <option value="">Every region</option>
-          {WORLD_REGIONS.map((r) => (
-            <option key={r.name} value={r.name}>
-              {r.name}
-            </option>
-          ))}
-        </select>
-        <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as SortBy)}>
-          <option value="galaxy">Galaxy order</option>
-          <option value="name">By name</option>
-          <option value="region">By region</option>
-        </select>
+        {(narrowed > 0 || query) && (
+          <button type="button" className="small" onClick={reset}>
+            Clear{narrowed > 0 ? ` (${narrowed} filter${narrowed === 1 ? '' : 's'})` : ''}
+          </button>
+        )}
       </div>
+      {/* The less used filters, folded; the summary says how many are set (the Daos page review, 2026-11-30). */}
+      <details className="galaxy-filters">
+        <summary className="text-sm" style={{ cursor: 'pointer' }}>
+          Filters and order{narrowed > 0 ? <span className="jade"> · {narrowed} set</span> : null}
+        </summary>
+        <div className="row wrap mt-2" style={{ gap: 8 }}>
+          <select aria-label="Lit or not" value={litFilter} onChange={(e) => { setLit(e.target.value as LitFilter); setShown(PAGE_ROWS); }}>
+            <option value="all">Lit and not yet</option>
+            <option value="lit">Lit</option>
+            <option value="unlit">Not yet lit</option>
+            <option value="worked">Worked on ({worked.size.toLocaleString()})</option>
+          </select>
+          <select aria-label="Great or small" value={kind} onChange={(e) => { setKind(e.target.value as KindFilter); setShown(PAGE_ROWS); }}>
+            <option value="all">Great and small</option>
+            <option value="main">The great Daos</option>
+            <option value="small">The small Daos</option>
+          </select>
+          <select aria-label="Region" value={region} onChange={(e) => { setRegion(e.target.value); setShown(PAGE_ROWS); }}>
+            <option value="">Every region</option>
+            {WORLD_REGIONS.map((r) => (
+              <option key={r.name} value={r.name}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+          <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as SortBy)}>
+            <option value="galaxy">Galaxy order</option>
+            <option value="name">By name</option>
+            <option value="region">By region</option>
+          </select>
+        </div>
+      </details>
       <span className="muted text-sm" aria-live="polite">
         {rows.length.toLocaleString()} {rows.length === 1 ? 'Dao' : 'Daos'}
       </span>

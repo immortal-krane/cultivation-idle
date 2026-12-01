@@ -164,6 +164,10 @@ export function HeavenlyRanking() {
           All
         </button>
       </div>
+      {/* What the list below is, said once in words as well as by the pressed buttons above it. */}
+      <h4 className="ranking-showing" style={{ margin: 0 }} aria-live="polite">
+        {def.name} · {tier === 'all' ? 'all realms' : `${RANKING_TIERS.find((t) => t.id === tier)?.name ?? ''} realms`}
+      </h4>
       <span className="muted text-sm">
         {def.says} You duel only among your own realms, the {rankingTierOf(s.player.realm).name}.
         {place !== null && <span className="gold"> You stand {place}.</span>}

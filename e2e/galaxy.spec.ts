@@ -44,8 +44,11 @@ test('every Dao is a world: find one, and see what lights it', async ({ page }) 
   await expect(page.getByText(/of 110 lit/)).toBeVisible();
 
   await page.getByRole('searchbox', { name: 'Search the Daos' }).fill('');
+  // The less used filters fold away, and say when one is set (the Daos page review, 2026-11-30).
+  await page.getByText('Filters and order').click();
   await page.getByRole('combobox', { name: 'Lit or not' }).selectOption('lit');
   await expect(page.getByText('101 Daos')).toBeVisible();
+  await expect(page.getByText('· 1 set')).toBeVisible();
 });
 
 test('a lit world up close: make its offering, tend it, and send a vent down a valley', async ({ page }) => {

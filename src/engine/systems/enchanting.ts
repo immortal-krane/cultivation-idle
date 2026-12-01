@@ -72,6 +72,7 @@ export function enchantmentSources(state: GameState): { source: string; modifier
 
 /** What the tool in a gathering craft's rack, and the glyphs set in it, add to that craft (systems/skills.ts). */
 export function gatherToolBonus(state: GameState, skill: SkillId): { speedPct: number; yieldPct: number } {
+  // Asked every tick: no lists built here. gatherToolParts says the same, piece by piece, for the page.
   const kind = GATHER_TOOLS[skill];
   if (!kind) return { speedPct: 0, yieldPct: 0 };
   const held = state.crafting[kind];
@@ -85,4 +86,28 @@ export function gatherToolBonus(state: GameState, skill: SkillId): { speedPct: n
     }
   }
   return { speedPct, yieldPct };
+}
+
+/**
+ * The same bonus, piece by piece: the tool's own share and each glyph's, named, so a player can tell
+ * which piece made the change (the connections audit, 2026-11-30). Only pieces that add something.
+ */
+export function gatherToolParts(state: GameState, skill: SkillId): { label: string; itemId: string; speedPct: number; yieldPct: number }[] {
+  const kind = GATHER_TOOLS[skill];
+  if (!kind) return [];
+  const held = state.crafting[kind];
+  const tool = held ? ITEMS[held]?.tool?.gather : undefined;
+  const parts: { label: string; itemId: string; speedPct: number; yieldPct: number }[] = [];
+  if (held && tool) parts.push({ label: ITEMS[held].name, itemId: held, speedPct: tool.speedPct, yieldPct: tool.yieldPct });
+  for (const id of slotGlyphs(state, kind)) {
+    if (!id) continue;
+    let speedPct = 0;
+    let yieldPct = 0;
+    for (const m of ITEMS[id]?.glyph?.modifiers ?? []) {
+      if (m.key === 'skillSpeedPct') speedPct += m.value;
+      if (m.key === 'gatherYieldPct') yieldPct += m.value;
+    }
+    if (speedPct || yieldPct) parts.push({ label: ITEMS[id].name, itemId: id, speedPct, yieldPct });
+  }
+  return parts;
 }

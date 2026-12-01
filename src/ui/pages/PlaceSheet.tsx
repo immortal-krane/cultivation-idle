@@ -135,6 +135,12 @@ function TownView({ townId, name, tier, venues, venue, onVenue }: { townId: stri
   );
 }
 
+/**
+ * Where a land's painting keeps its subject, for the phone's band across the top (the review of
+ * 2026-11-30): the Battlefield's fallen god lies on the right, and the centre crop showed only banners.
+ */
+const REGION_ART_FOCUS: Record<string, string> = { fallenBattlefield: '82% 40%' };
+
 function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk', at?: string) => void }) {
   const game = useGame();
   const walkOn = useSettings().walking;
@@ -158,6 +164,7 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
       onClose={onClose}
       wide
       art={regionArt(regionId)}
+      artFocus={REGION_ART_FOCUS[regionId]}
       seal={PLACE_SEAL[regionId]}
       lettering={REGION_HAN[regionId] ? { han: REGION_HAN[regionId], name: regionName(regionId) } : undefined}
     >

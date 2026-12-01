@@ -30,11 +30,20 @@ const useKept = () =>
     () => kept,
   );
 
+const FILTER_NAMES: Record<Exclude<Filter, null>, string> = { equipped: 'Equipped', progress: 'In progress', all: 'All Daos' };
 const FILTERS: { id: Exclude<Filter, null>; name: string }[] = [
   { id: 'equipped', name: 'Equipped' },
   { id: 'progress', name: 'In progress' },
   { id: 'all', name: 'All Daos' },
 ];
+
+/** How many the finder found, or what an empty result means. */
+function foundWords(n: number, filter: Filter, q: string): string {
+  if (n > 0) return `${n} ${n === 1 ? 'Dao' : 'Daos'}`;
+  if (filter === 'equipped' && !q) return 'No Dao is equipped: set one in an ability slot below, or contemplate one.';
+  const among = filter && filter !== 'all' ? ` among ${FILTER_NAMES[filter].toLowerCase()}` : '';
+  return `No Dao ${q ? `named like “${q}”` : 'here'}${among}.`;
+}
 
 export function DaoFinder() {
   const game = useGame();
@@ -66,11 +75,7 @@ export function DaoFinder() {
       {searching && (
         <>
           <span className="muted text-sm" aria-live="polite">
-            {found.length === 0
-              ? filter === 'equipped' && !q.trim()
-                ? 'No Dao is equipped: set one in an ability slot below, or contemplate one.'
-                : `No Dao ${q.trim() ? `named like “${q.trim()}”` : 'here'}${filter && filter !== 'all' ? ` among ${FILTERS.find((f) => f.id === filter)!.name.toLowerCase()}` : ''}.`
-              : `${found.length} ${found.length === 1 ? 'Dao' : 'Daos'}`}
+            {foundWords(found.length, filter, q.trim())}
           </span>
           <ul className="col dao-finder-list" style={{ gap: 4, margin: 0, padding: 0, listStyle: 'none' }}>
             {found.map((id) => (
