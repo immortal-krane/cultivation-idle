@@ -16,7 +16,7 @@ import { CAPPED_XP_RATE, professionCap, SKILL_ACTIONS, SKILL_TITLE_RANKS, SKILLS
 import type { SkillActionDef, SkillId } from '../../data/types';
 import { chance } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
-import { comprehensionFromXp, levelFromXp, xpForLevel } from '../xp';
+import { comprehensionFromXp, levelFromXp, xpForLevel, MAX_LEVEL } from '../xp';
 import type { DaoId } from '../../data/daos';
 import { regionGatherBonus } from './map';
 import { feedDaos } from './dao';
@@ -26,13 +26,19 @@ import { gatherTimeBonusPct } from './time';
 import { skillCatchUp } from './memory';
 import { amount } from '../numText';
 
-/** How high a profession can climb at your realm (data/skills.ts, professionCap): past 99 in the immortal realms. */
-export function skillCap(state: GameState): number {
-  return professionCap(state.player.realm);
+/**
+ * How high a profession can climb at your realm (data/skills.ts, professionCap): past 99 in the
+ * immortal realms. Name the skill to count what enlightenment raised its ceiling by this life (roadmap
+ * stage 59, systems/enlightenment.ts).
+ */
+export function skillCap(state: GameState, skill?: SkillId): number {
+  const base = professionCap(state.player.realm);
+  const raised = skill ? (state.player.capBonus?.[skill] ?? 0) : 0;
+  return Math.min(MAX_LEVEL, base + raised);
 }
 
 export function skillLevel(state: GameState, skill: SkillId): number {
-  return levelFromXp(state.skills[skill].xp, skillCap(state));
+  return levelFromXp(state.skills[skill].xp, skillCap(state, skill));
 }
 
 export function comprehension(state: GameState, def: SkillActionDef): number {
@@ -148,7 +154,7 @@ export function realmInsightMult(level: number, cap: number): number {
 
 export function gainSkillXp(g: GameContext, skill: SkillId, amount: number): void {
   const data = g.state.skills[skill];
-  const cap = skillCap(g.state);
+  const cap = skillCap(g.state, skill);
   const before = levelFromXp(data.xp, cap);
   // Muscle Memory (systems/memory.ts) hurries a skill back to where a past life had it; never past the ceiling.
   data.xp += before >= cap ? amount * CAPPED_XP_RATE : amount * skillCatchUp(g.state, skill) * realmInsightMult(before, cap);
@@ -180,7 +186,7 @@ export function nextLevelEta(g: GameContext, skill: SkillId): number | null {
 
 /** True when this skill is at the ceiling its realm allows, so it is banking at a hundredth. */
 export function isSkillCapped(state: GameState, skill: SkillId): boolean {
-  return skillLevel(state, skill) >= skillCap(state);
+  return skillLevel(state, skill) >= skillCap(state, skill);
 }
 const SKILL_INSIGHT_PER_SEC = 0.15;
 
@@ -284,6 +290,9 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   for (const out of ruined || burst || def.fishing ? [] : def.outputs) {
     // Every Grain, Ten Thousand Lamps and Luck all sit in rareOutputChance, which the page reads too.
     if (out.chance !== undefined && !chance(s.rng, rareOutputChance(g, def, out))) continue;
+    // A breakthrough pill of your own brewing, for the deed a realm's peak may ask (systems/peak.ts).
+    const forRealm = ITEMS[out.itemId]?.pill?.breakthroughRealm;
+    if (forRealm !== undefined) addStat(s, `brewedBreakthrough_${forRealm}`);
     const haul = kind === 'gathering' && bonus ? (third ? 3 : 2) : kind === 'artisan' && third ? 2 : 1;
     const qty = (out.chance === undefined ? out.qty * haul : out.qty) * (twice && out.chance === undefined ? 2 : 1);
     let itemId = out.itemId;

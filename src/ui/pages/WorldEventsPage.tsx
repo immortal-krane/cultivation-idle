@@ -18,7 +18,8 @@ import { festivalNow } from '../../engine/systems/festivals';
 import { FestivalsPanel } from '../FestivalsPanel';
 import { CalamityPanel } from '../CalamityPanel';
 import { attemptsLeft, currentWorldBoss, playerShare, rewardTier } from '../../engine/systems/worldBoss';
-import { Bar, PageTabs, RealClock } from '../components';
+import { Bar, PageTabs, ReadyButton, RealClock } from '../components';
+import { beforeLeavingRealm } from '../../engine/systems/beforeYouGo';
 import { InvasionPanel } from '../InvasionPanel';
 import { INVASION_EVERY_H, INVASION_KINDS } from '../../data/invasions';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
@@ -405,13 +406,25 @@ function RunPanel() {
           </div>
           {ev.result && <div className={ev.success === false ? 'warning-text' : 'jade'}>{ev.result}</div>}
           <div className="col" style={{ gap: 6 }}>
-            {choices.map((c, i) => (
-              <button key={c.id} className={i === 0 && c.id !== 'leave' ? 'primary' : ''} onClick={() => game.chooseFloor(c.id)} style={{ textAlign: 'left' }}>
-                {c.label}
-                {c.guaranteed ? <span>, Guaranteed</span> : c.odds !== null && <span className={c.odds >= 0.5 ? '' : 'danger-text'}>, {chancePct(c.odds)}</span>}
-                {c.detail && <span className="faint text-xs"> · {c.detail}</span>}
-              </button>
-            ))}
+            {choices.map((c, i) => {
+              const label = (
+                <>
+                  {c.label}
+                  {c.guaranteed ? <span>, Guaranteed</span> : c.odds !== null && <span className={c.odds >= 0.5 ? '' : 'danger-text'}>, {chancePct(c.odds)}</span>}
+                  {c.detail && <span className="faint text-xs"> · {c.detail}</span>}
+                </>
+              );
+              // Stepping out cannot be undone this opening (roadmap stage 59): what is left behind, said first.
+              return c.id === 'leave' ? (
+                <ReadyButton key={c.id} lines={() => beforeLeavingRealm(game, Date.now())} go="Leave anyway" onGo={() => game.chooseFloor(c.id)} style={{ textAlign: 'left' }}>
+                  {label}
+                </ReadyButton>
+              ) : (
+                <button key={c.id} className={i === 0 ? 'primary' : ''} onClick={() => game.chooseFloor(c.id)} style={{ textAlign: 'left' }}>
+                  {label}
+                </button>
+              );
+            })}
           </div>
         </section>
       </div>

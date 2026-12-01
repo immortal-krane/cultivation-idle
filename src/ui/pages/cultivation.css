@@ -334,6 +334,8 @@
 .req-list { list-style: none; padding: 0; margin: 0; font-size: var(--text-sm); }
 .req-list li::before { content: '✗ '; color: var(--crimson); }
 .req-list li.met::before { content: '✓ '; color: var(--jade); }
+/* Roadmap stage 59: a line that makes the breakthrough finer but never blocks it (the deed, the grade's list). */
+.req-list.optional li:not(.met)::before { content: '○ '; color: var(--text-dim); }
 
 /* Realms you have not reached are dimmed with colour, never opacity, so their text stays readable. */
 .realm-future { color: var(--text-dim); }

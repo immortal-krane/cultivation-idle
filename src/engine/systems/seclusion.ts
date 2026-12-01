@@ -11,6 +11,7 @@ import { addItem } from './inventory';
 import { ITEMS } from '../../data/items';
 import { deathAge } from './legacy';
 import type { EmergeReportState, GameContext, GameState } from '../state';
+import { addStat } from '../state';
 import { isTravelling } from './place';
 
 // Closed-Door Seclusion. See docs/SPEC.md (M11) §1.
@@ -191,6 +192,8 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
   if (s.seclusion.moment) answerMoment(ctx, MOMENTS[s.seclusion.moment.kind].fallback, true);
   if (landed.taken > 0) feedDaos(ctx, ['wisdom'], landed.taken * 0.25);
   if (early) s.player.daoHeart = Math.max(0, s.player.daoHeart - exit.heartLoss);
+  // A term served to its end, for the deed a realm's peak may ask (systems/peak.ts).
+  else addStat(s, 'seclusionsServed');
 
   const missed = [...s.seclusion.missed];
   const wall = facingWall(s) ? s.seclusion.wall : null;

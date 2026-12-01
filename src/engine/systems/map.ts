@@ -16,6 +16,7 @@ import { addItem } from './inventory';
 import { awareness } from './sense';
 import { playerStats } from '../stats';
 import { greetArrival, nothingDares } from './recognition';
+import { notePeakArrival } from './peak';
 import { meetPastLife } from './pastLifeMeeting';
 import { amount } from '../numText';
 
@@ -237,6 +238,7 @@ export function teleportTo(ctx: GameContext, toId: string): boolean {
   s.map.regionId = toId;
   const first = !s.map.visited.includes(toId);
   if (first) s.map.visited.push(toId);
+  notePeakArrival(ctx, toId);
   ctx.log(`🌀 The array blazes and folds the distance shut: you stand in ${regionName(toId)}. (−${amount(cost)} spirit stones)`, 'info');
   greetArrival(ctx, toId);
   meetPastLife(ctx, toId, first);
@@ -263,6 +265,7 @@ export function tickTravel(ctx: GameContext): void {
   const first = !s.map.visited.includes(toId);
   if (first) s.map.visited.push(toId);
   s.map.journeys++;
+  notePeakArrival(ctx, toId);
 
   // Nothing on the roads of a land well below you dares it (systems/recognition.ts). The roll is
   // still made, so the dice fall the same either way.

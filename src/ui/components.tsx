@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode, type SelectHTMLAttributes } from 'react';
+import { useId, useRef, useState, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { ITEMS } from '../data/items';
 import { gradeInfo } from '../data/grades';
@@ -14,6 +14,8 @@ import { DraftNumber } from './DraftNumber';
 import { costIds } from '../engine/systems/inventory';
 import { ItemName } from './ItemTip';
 import { CloseMark } from './CloseMark';
+import { useSettings } from '../platform/settings';
+import type { NotReady } from '../engine/systems/beforeYouGo';
 
 /**
  * `trail`: a paler copy of the fill that follows it down a moment later, so a hit shows how much it
@@ -204,6 +206,77 @@ export function ConfirmButton(props: {
               }}
             >
               {confirm}
+            </button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
+
+/** What is not ready, each with what going anyway costs (systems/beforeYouGo.ts). Nothing when all is ready. */
+export function NotReadyList({ lines }: { lines: NotReady[] }) {
+  if (!lines.length) return null;
+  return (
+    <ul className="ready-list">
+      {lines.map((l) => (
+        <li key={l.text}>
+          {l.text} <span className="faint">Going now: {l.cost}.</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * A step you cannot take back (roadmap stage 59, systems/beforeYouGo.ts): pressed with everything
+ * ready, it goes at once; otherwise one short list of what is not ready and what going anyway costs,
+ * with Cancel first. The list is read at the press, so it is never stale, and a setting turns it off.
+ */
+export function ReadyButton(props: {
+  lines: () => NotReady[];
+  go: string;
+  onGo: () => void;
+  children: ReactNode;
+  className?: string;
+  disabled?: boolean;
+  title?: string;
+  style?: CSSProperties;
+}) {
+  const [asking, setAsking] = useState<NotReady[] | null>(null);
+  const fired = useRef(false);
+  const { readyList } = useSettings();
+  const { lines, go, onGo, children, ...rest } = props;
+  return (
+    <>
+      <button
+        {...rest}
+        onClick={() => {
+          fired.current = false;
+          const list = readyList ? lines() : [];
+          if (list.length) setAsking(list);
+          else onGo();
+        }}
+      >
+        {children}
+      </button>
+      {asking && (
+        <Modal title="Not ready yet" onClose={() => setAsking(null)}>
+          <NotReadyList lines={asking} />
+          <div className="faint text-xs">This list can be switched off in Settings, under Guidance.</div>
+          <div className="row wrap confirm-row">
+            <button data-autofocus onClick={() => setAsking(null)}>Wait</button>
+            <button
+              className="primary"
+              disabled={props.disabled}
+              onClick={() => {
+                if (fired.current || props.disabled) return;
+                fired.current = true;
+                setAsking(null);
+                onGo();
+              }}
+            >
+              {go}
             </button>
           </div>
         </Modal>

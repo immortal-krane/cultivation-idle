@@ -66,6 +66,7 @@ import { amount, theName } from '../numText';
 import { anchorHolds, soulGuardHeld, soulSpoils } from './soul';
 import { markFightWon, markKill, markTalismanEscape } from './lifeMarks';
 import { bossRoadFind } from './roads';
+import { PEAK_DEATHS_DOOR } from './peak';
 import { activeStance, hasAwakened, hasTrait, indestructible, masteryOnKill, roadPierce, roadSpoils, saintTurns, skinSoftens, staggerOnStrike } from './bodyRoad';
 import { BLOODLINE_NUMBERS as BLOOD } from '../../data/bodyRoad';
 
@@ -1278,6 +1279,9 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   // Won at death's door: a body asleep in the blood may wake (stage 54).
   if (s.player.sleepingBody && s.player.hp < playerStats(s, mods).maxHp * DEATHS_DOOR_SHARE) stirSleepingBody(g, 'deathsDoor');
   if (m.realm > s.player.realm) addStat(s, 'killsAboveRealm');
+  // The deeds a realm's peak may ask (systems/peak.ts, roadmap stage 59).
+  if (s.player.hp < playerStats(s, mods).maxHp * PEAK_DEATHS_DOOR) addStat(s, 'deathsDoorWins');
+  if (m.boss && m.realm === s.player.realm) addStat(s, 'equalsDefeated');
   markKill(g, m);
   // Now and then a boss leaves a road behind (systems/roads.ts).
   bossRoadFind(g, m);

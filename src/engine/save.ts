@@ -239,6 +239,33 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  148: (raw) => {
+    // Breakthroughs you play (roadmap stage 59, Release 1): no deed asked yet, and the realm you stand
+    // in was reached before breakthroughs had a grade, so it has none (never a worse one).
+    if (raw.player) {
+      raw.player.peakDeed ??= null;
+      raw.player.realmGrade ??= null;
+      // Release 2: no scene played, nothing pushed past the goal.
+      raw.player.scene ??= null;
+      raw.player.push ??= null;
+      raw.player.realmPush ??= 0;
+      // Release 3: nothing gathered past a peak, no insight held, no ceiling raised.
+      raw.player.perfection ??= null;
+      raw.player.realmPerfect ??= null;
+      raw.player.enlightenment ??= { held: null, clock: 0, next: 0, count: 0 };
+      raw.player.capBonus ??= {};
+      // Release 4: no core being steadied, no projection, no duty, no preparation, no friend at the threshold.
+      raw.player.coreSteady ??= null;
+      raw.player.projection ??= null;
+      raw.player.duty ??= null;
+      raw.player.masterPrepared ??= null;
+      raw.player.masterPrepareUsed ??= false;
+      raw.player.guard ??= null;
+      raw.player.guardOwed ??= null;
+      raw.player.guardDay ??= -1;
+    }
+    return raw;
+  },
   146: (raw) => {
     // The long arcs (roadmap stage 57, Release 4): no town of your own, no throne and an inner world not yet raised.
     raw.arcs ??= { town: null, throne: null, pretender: null, nextPretenderDay: -1, inner: { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 } };

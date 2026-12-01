@@ -1,4 +1,5 @@
 import { keyed } from '../keys';
+import { AtYourSide, CoreSteadyChoice, GuardCard } from '../BreakthroughCircle';
 import { compareItems, itemName } from '../../data/itemNames';
 import { HeavensFetters, HeavensJealousyPanel } from '../HeavensJealousy';
 import { useGo } from '../go';
@@ -57,7 +58,11 @@ import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
 import { BodyMap } from '../BodyMap';
 import { collectSources } from '../../engine/modifiers';
 import { DantianRefiningPanel } from '../DantianRefining';
-import { Bar, ConfirmButton, ModifierList, RealClock, ToxicityTag } from '../components';
+import { Bar, ConfirmButton, ModifierList, ReadyButton, RealClock, ToxicityTag } from '../components';
+import { beforeBreakthrough } from '../../engine/systems/beforeYouGo';
+import { atFullPeak, BREAKTHROUGH_GRADES, currentDeed, deedFromName, gradeChecks, gradeNow, PEAK_DEED_CHANCE, plainGraded, PERFECTION_PCT, perfectionFound, perfectionName, perfectionNeed, perfectionQi, PUSH_PCT, PUSH_STEPS, pushNow } from '../../engine/systems/peak';
+import { SceneChoice } from '../BreakthroughScene';
+import { EnlightenmentCard } from '../Enlightenment';
 import { headerArt, sceneArt } from '../art/gameArt';
 import { PAGE_SEAL } from '../han';
 import { useOpenGuide } from '../pageKey';
@@ -133,6 +138,8 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
           live in the seat, beside Now (the clean-up of 2026-11-25). */}
       <div className="col stack-4 cultivation-column">
         <DailyFortune />
+        <EnlightenmentCard />
+        <GuardCard />
         <RealmNotice />
         <HeavensJealousyPanel />
         {s.playSec > 3600 && <StatsAsk />}
@@ -646,7 +653,10 @@ function SeatBase() {
       </div>
       <div className="muted text-sm">
         <span className="detail-simple-only">{PHASE_INFO[c.phase].name}: </span>
-        {PHASE_INFO[c.phase].text}
+        {/* At a full peak the qi and stability go on past the goal (roadmap stage 59), so nothing is wasted there. */}
+        {atFullPeak(s)
+          ? 'Your base is full at the peak. The breakthrough is open; what you go on circulating presses past the goal.'
+          : PHASE_INFO[c.phase].text}
       </div>
 
       {c.phase === 'accumulate' && <StabilityMeter />}
@@ -891,6 +901,106 @@ function GradeOutlook({ chance, steadied }: { chance: number; steadied: number }
   );
 }
 
+/** The deed asked at this peak (roadmap stage 59): never required, a steadier and finer breakthrough once done. */
+function PeakDeed() {
+  const game = useGame();
+  const deed = currentDeed(game.state);
+  if (!deed) return null;
+  const far = deed.id === 'farLand' && !deed.done ? deedFromName(game.state) : null;
+  return (
+    <div className="text-sm">
+      <ul className="req-list optional">
+        <li className={deed.done ? 'met' : ''}>
+          Deed at the peak: <strong>{deed.name}</strong>
+          {deed.done ? ', done.' : <>. {deed.ask}{far && <> You stood in {far}.</>}</>}
+        </li>
+      </ul>
+      <div className="faint text-xs">Never required. Done, it adds {Math.round(PEAK_DEED_CHANCE * 100)}% to the chance and makes the breakthrough finer.</div>
+    </div>
+  );
+}
+
+/** A breakthrough past Nascent Soul, graded by a short list with no luck in it (roadmap stage 59). */
+function BreakthroughGrade({ target }: { target: number }) {
+  const game = useGame();
+  const s = game.state;
+  if (!plainGraded(target)) return null;
+  const checks = gradeChecks(s);
+  const grade = BREAKTHROUGH_GRADES.find((x) => x.id === gradeNow(s))!;
+  return (
+    <div className="text-sm col stack-1">
+      <div>
+        If you broke through now: <strong className="gold">{grade.name}</strong>
+        {grade.statPct > 0 ? `, ${REALMS[target].name}'s base stats +${grade.statPct}%.` : ', no gain to base stats.'}
+      </div>
+      <ul className="req-list optional">
+        {checks.slice(1).map((c) => (
+          <li key={c.label} className={c.met ? 'met' : ''}>
+            {c.label}
+          </li>
+        ))}
+      </ul>
+      <div className="faint text-xs">Each of these and the deed is a step up: Fine, Perfect, and all four Heavenly (+5%). A clean breakthrough scene makes up for one.</div>
+    </div>
+  );
+}
+
+/** Pushing past the goal (roadmap stage 59): stability gathered at a full peak, in steps that each take longer. */
+function PushPastGoal({ target }: { target: number }) {
+  const game = useGame();
+  const s = game.state;
+  if (!atFullPeak(s)) return null;
+  const push = pushNow(s);
+  const full = push.level >= PUSH_STEPS.length;
+  return (
+    <div className="col stack-1 push-line">
+      <div>
+        Pressed past the goal: <strong>{push.level} of {PUSH_STEPS.length}</strong>
+        {push.level > 0 ? `, ${REALMS[target].name}'s base stats +${push.level * PUSH_PCT}%` : ''}.
+      </div>
+      {!full && <Bar value={push.into} max={push.need} label={`Step ${push.level + 1}: ${fmtInt(push.into)} / ${fmtInt(push.need)} stability`} />}
+      <div className="faint text-xs">
+        {full
+          ? 'You can press no further. Nothing is lost by waiting, and nothing more is gained.'
+          : `Keep circulating at the peak and the stability goes on past the goal: each step adds ${PUSH_PCT}% to the new realm's base stats, and takes longer than the last. Break through whenever you like; nothing is lost by stopping.`}
+      </div>
+    </div>
+  );
+}
+
+/** The step past a full peak (roadmap stage 59): the hidden tenth level, or a Great Perfection. */
+function PastThePeak({ target }: { target: number }) {
+  const game = useGame();
+  const s = game.state;
+  if (!atFullPeak(s) || !perfectionFound(s)) return null;
+  const need = perfectionNeed(s);
+  const have = perfectionQi(s);
+  const reached = have >= need;
+  const name = perfectionName(s.player.realm);
+  return (
+    <div className="col stack-1 push-line">
+      <div>
+        {reached ? (
+          <>
+            You have reached <strong>{name}</strong>: {REALMS[target].name}'s base stats +{PERFECTION_PCT}%, and a finer breakthrough.
+          </>
+        ) : (
+          <>
+            Toward <strong>{name}</strong>
+          </>
+        )}
+      </div>
+      {!reached && <Bar value={have} max={need} label={`${fmtInt(have)} / ${fmtInt(need)} qi`} />}
+      {!reached && (
+        <div className="faint text-xs">
+          The qi you gather at a full peak goes on toward it, at half the pace: about as long again as the peak took. Reached, it adds {PERFECTION_PCT}% to {REALMS[target].name}'s base stats and makes the breakthrough
+          finer. Break through whenever you like: it is never needed.
+        </div>
+      )}
+    </div>
+  );
+}
+
 function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
   const game = useGame();
   const s = game.state;
@@ -943,7 +1053,9 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
         ))}
       </ul>
       <LordWays />
+      <PeakDeed />
       <GradeOutlook chance={preview.chance} steadied={preview.steadied} />
+      <BreakthroughGrade target={next.index} />
 
       {trib && estimate && (
         <TribulationOutlook trib={trib} estimate={estimate} needs={needs} />
@@ -951,23 +1063,30 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
       <HeavensFetters />
       <MindTrial />
 
+      <PushPastGoal target={next.index} />
+      <PastThePeak target={next.index} />
+      <CoreSteadyChoice />
       <RealmPillHint target={next.index} />
       <PillChoices pills={pills} active={active} preview={preview} />
       <AfterAFailure target={next.index} preview={preview} pills={pills} active={active} />
 
       {/* The press, its chance and its cost together (roadmap stage 55): the chance on the button, the
           cost said once beside it (it was said twice, once for each level of detail). */}
+      <AtYourSide />
+      <SceneChoice />
       <div className="col stack-1">
-        <button
+        <ReadyButton
           className="primary breakthrough-attempt"
           disabled={!ready}
-          onClick={() => {
+          lines={() => beforeBreakthrough(game, active)}
+          go="Attempt anyway"
+          onGo={() => {
             game.attemptBreakthrough(active);
             setSelected([]);
           }}
         >
           Attempt breakthrough <span className="num">· {chancePct(preview.chance)}</span>
-        </button>
+        </ReadyButton>
         <div className="faint text-xs">
           If it fails: your meridians tear for a while, 20–50% of your qi scatters and your stabilized base collapses. The pills you tick are used
           either way, and a failed tribulation is far worse.
@@ -1022,16 +1141,18 @@ function StormChoices({ inPerson, ready, active, onStorm }: { inPerson: boolean;
       <div className="muted text-sm">Or meet the storm yourself, and step out from under its bolts:</div>
       {inPerson && (
         <div className="col stack-1">
-          <button
+          <ReadyButton
             disabled={!ready}
-            onClick={() => {
+            lines={() => beforeBreakthrough(game, active)}
+            go="Face it anyway"
+            onGo={() => {
               const outcome = game.faceTribulation(active);
               setSelected([]);
               if (outcome?.storm) onStorm?.();
             }}
           >
             ⚡ Face it in person
-          </button>
+          </ReadyButton>
           <div className="faint text-xs">
             The storm comes down on you out in the world. Each bolt marks the ground first: get out from under the mark and it only
             grazes you, {Math.round(GRAZE * 100)}% weaker. Your Dao companion will take one bolt that would break you. Walk away and the rest strikes in full.
@@ -1040,15 +1161,17 @@ function StormChoices({ inPerson, ready, active, onStorm }: { inPerson: boolean;
       )}
       {!s.storm && (
         <div className="col stack-1">
-          <button
+          <ReadyButton
             disabled={!ready}
-            onClick={() => {
+            lines={() => beforeBreakthrough(game, active)}
+            go="Face it anyway"
+            onGo={() => {
               game.faceTribulationByHand(active);
               setSelected([]);
             }}
           >
             ✋ Face it by hand
-          </button>
+          </ReadyButton>
           <div className="faint text-xs">
             The storm comes down on a disc of ground here: step out from under each bolt's mark with a click, a tap or the arrow keys, and the bolt
             is a graze.

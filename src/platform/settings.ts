@@ -101,6 +101,11 @@ export interface DeviceSettings {
   chronicleFinds: boolean;
   /** The walk's Draw/Sheathe key, as a KeyboardEvent code (world3d/sword.ts): the first key the walk lets you change. */
   swordKey: string;
+  /**
+   * Before a breakthrough, a seclusion or leaving a secret realm, one short list of what is not ready
+   * and what going anyway costs (roadmap stage 59, systems/beforeYouGo.ts). On until switched off.
+   */
+  readyList: boolean;
 }
 
 /** The walk's own keys, which the Draw/Sheathe key may not take (world3d/WalkMode.tsx). */
@@ -204,6 +209,7 @@ const DEFAULTS: DeviceSettings = {
   swordKey: 'KeyX',
   chronicleCrafts: true,
   chronicleFinds: true,
+  readyList: true,
 };
 
 /**
@@ -238,6 +244,7 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   if (!merged.ahead || typeof merged.ahead !== 'object') merged.ahead = {};
   if (!Array.isArray(merged.navOrder) || merged.navOrder.some((x) => typeof x !== 'string')) merged.navOrder = [];
   if (typeof merged.galaxyList !== 'boolean') merged.galaxyList = false;
+  if (typeof merged.readyList !== 'boolean') merged.readyList = true;
   if (!Array.isArray(merged.pinnedWorlds) || merged.pinnedWorlds.some((x) => typeof x !== 'string')) merged.pinnedWorlds = [];
   if (!Array.isArray(merged.auctionWatch) || merged.auctionWatch.some((x) => typeof x !== 'string')) merged.auctionWatch = [];
   if (!Array.isArray(merged.navFolded) || merged.navFolded.some((x) => typeof x !== 'string')) merged.navFolded = [];

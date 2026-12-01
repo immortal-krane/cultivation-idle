@@ -47,6 +47,10 @@ import { RESISTANCE_CAP } from '../data/resistance';
 import { ITEMS } from '../data/items';
 import { createCharacter, renameCharacter, type CharacterOptions } from './systems/character';
 import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
+import { playScene, tickPeak } from './systems/peak';
+import { acceptGuard, askMasterToPrepare, prepareDisciple, tickGuard } from './systems/breakthroughCircle';
+import { setCoreSteady, setLineageDuty, setProjection, tickCoreSteady, tickDuty, tickProjection } from './systems/quietRealms';
+import { spendOnCraft, spendOnDao, spendOnQi, tickEnlightenment } from './systems/enlightenment';
 import { tradeWithFriend } from './systems/friendship';
 import { buyFromExchange, digCache } from './systems/caches';
 import { partWays } from './systems/travellers';
@@ -525,6 +529,12 @@ export class Game implements GameContext {
     this.guard('tickCultivation', () => tickCultivation(this, dt));
     this.guard('tickAutoBuffs', () => tickAutoBuffs(this));
     this.guard('tickCirculation', () => tickCirculation(this, dt));
+    this.guard('tickPeak', () => tickPeak(this));
+    this.guard('tickCoreSteady', () => tickCoreSteady(this, dt));
+    this.guard('tickProjection', () => tickProjection(this, dt));
+    this.guard('tickDuty', () => tickDuty(this));
+    this.guard('tickGuard', () => tickGuard(this, dt));
+    this.guard('tickEnlightenment', () => tickEnlightenment(this, dt, offline, this.replayClock ?? Date.now()));
     this.guard('tickDaos', () => tickDaos(this, dt));
     this.guard('tickOpportunities', () => tickOpportunities(this, dt));
     this.guard('tickFarming', () => tickFarming(this, dt));
@@ -2036,6 +2046,68 @@ export class Game implements GameContext {
   /** Tear a flawed path down to its first stage, once a life (roadmap stage 54). */
   tearDownPath(): boolean {
     const ok = tearDownPath(this);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  /** Spend a held enlightenment (roadmap stage 59): on your qi, one Dao, or a craft's ceiling this life. */
+  spendInsight(on: { qi: true } | { dao: DaoId } | { craft: SkillId }): boolean {
+    const now = this.replayClock ?? Date.now();
+    const ok = 'qi' in on ? spendOnQi(this, now) : 'dao' in on ? spendOnDao(this, on.dao, now) : spendOnCraft(this, on.craft, now);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  /** Others at a breakthrough (roadmap stage 59, release 4): your master's preparation, a disciple's, a friend's watch. */
+  askMasterToPrepare(): boolean {
+    const ok = askMasterToPrepare(this);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  prepareDisciple(uid: number): boolean {
+    const ok = prepareDisciple(this, uid);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  acceptGuard(): boolean {
+    const ok = acceptGuard(this);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  /** The three quiet realms' choices (roadmap stage 59, release 4). */
+  setCoreSteady(hours: number): boolean {
+    const ok = setCoreSteady(this, hours);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  setProjection(actionId: string | null): boolean {
+    const ok = setProjection(this, actionId);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  /** A disciple of your own lineage set to guard the ward or gather (roadmap stage 59, from Void Refinement). */
+  setLineageDuty(uid: number | null, kind: 'ward' | 'gather' = 'gather'): boolean {
+    const ok = setLineageDuty(this, uid, kind);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
+  /** A breakthrough scene played (roadmap stage 59): so many of its five beats met in time. */
+  playScene(hits: number): boolean {
+    const ok = playScene(this, hits);
     this.commit();
     this.save();
     return ok;

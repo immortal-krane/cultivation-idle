@@ -378,7 +378,7 @@ function CommunitySection() {
 function GuidanceSection() {
   const game = useGame();
   const s = game.state;
-  const detail = useSettings().detail;
+  const { detail, readyList } = useSettings();
   const opened = s.tutorial.announced.length;
   return (
     <section className="panel col">
@@ -420,6 +420,16 @@ function GuidanceSection() {
           </div>
         </span>
         <input type="checkbox" checked={!s.tutorial.off} onChange={(e) => game.setGuidance(e.target.checked)} />
+      </label>
+      {/* Roadmap stage 59: one short list before a step you cannot take back. */}
+      <label className="setting-row">
+        <span>
+          Say what is not ready, before you go <Scope of="device" />
+          <div className="faint text-xs">
+            Before a breakthrough, a seclusion or leaving a secret realm, a short list of what is not ready yet and what going anyway costs. Off, the step goes ahead at once.
+          </div>
+        </span>
+        <input type="checkbox" checked={readyList} onChange={(e) => updateSettings({ readyList: e.target.checked })} />
       </label>
       <div className="faint text-xs">
         {opened} of {UNLOCKS.length} parts of the game have opened to you so far. Nothing here can close one again.

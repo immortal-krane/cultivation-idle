@@ -19,7 +19,9 @@ import {
 } from '../../engine/systems/seclusion';
 import type { GameState } from '../../engine/state';
 import { PageGlyph } from '../art/Art';
-import { Bar, ConfirmButton, PageHeader } from '../components';
+import { Bar, ConfirmButton, NotReadyList, PageHeader } from '../components';
+import { beforeSeclusion } from '../../engine/systems/beforeYouGo';
+import { useSettings } from '../../platform/settings';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
 
@@ -104,6 +106,7 @@ const FOCUS: Record<SeclusionFocus, { name: string; description: string }> = {
 function Choose() {
   const game = useGame();
   const s = game.state;
+  const { readyList } = useSettings();
   const [focus, setFocus] = useState<SeclusionFocus>('insight');
   const [daoId, setDaoId] = useState<DaoId | null>(s.seclusion.daoId ?? null);
   const exit = earlyExit(s);
@@ -224,7 +227,12 @@ function Choose() {
               ) : (
                 <ConfirmButton
                   className="primary"
-                  question={`Seal the door for ${term.days} days, ${focus === 'qi' ? 'cultivating qi alone' : focus === 'heart' ? 'settling your heart' : focus === 'soul' ? 'nurturing your soul' : 'seeking insight'}? You will meditate and do nothing else until it opens, and the world will move without you.${focus === 'insight' && landing.lands <= 0 ? ' No Dao of yours can take insight now, so this term will pay none.' : ''}`}
+                  question={
+                    <>
+                      {`Seal the door for ${term.days} days, ${focus === 'qi' ? 'cultivating qi alone' : focus === 'heart' ? 'settling your heart' : focus === 'soul' ? 'nurturing your soul' : 'seeking insight'}? You will meditate and do nothing else until it opens, and the world will move without you.${focus === 'insight' && landing.lands <= 0 ? ' No Dao of yours can take insight now, so this term will pay none.' : ''}`}
+                      <NotReadyList lines={readyList ? beforeSeclusion(game, term.id, Date.now()) : []} />
+                    </>
+                  }
                   confirm="Seal the door"
                   onConfirm={() => game.beginSeclusion(term.id, focus, focus === 'insight' ? daoId : null)}
                 >

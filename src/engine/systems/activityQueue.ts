@@ -20,6 +20,7 @@ import { realmFightBlocker } from './secretRealm';
 import { amount } from '../numText';
 import { runsAt } from './queueProjection';
 import { isTravelling } from './place';
+import { inSeclusion } from './seclusion';
 
 // One queue for every activity (El [FATE], 2026-11-09). The work queue (crafts, a player's
 // suggestion) and the combat queue (Fěr, XjoeCZ) were two lists on two pages; now crafts, fights and
@@ -270,11 +271,14 @@ function leaveCombat(s: GameState): void {
 }
 
 const ROAD_REASON = 'You are on the road. Wait until you arrive.';
+/** Sealed in, only meditation goes on, as the buttons say (game.ts sealedIn): the queue used to start a craft or a fight behind a sealed door. */
+const SEALED_REASON = 'The door is sealed. The job waits until it opens.';
 
 /** Start a job, or say why it cannot be started now. */
 function tryStart(g: GameContext, job: QueueJob): string | null {
   const s = g.state;
   if (isTravelling(s) && job.kind !== 'timed') return ROAD_REASON;
+  if (inSeclusion(s) && job.kind !== 'timed') return SEALED_REASON;
   if (job.kind === 'craft') {
     const def = SKILL_ACTIONS[job.actionId];
     if (!def) return 'No such recipe';
@@ -297,6 +301,7 @@ function tryStart(g: GameContext, job: QueueJob): string | null {
   // On the road only qi circulation goes on (the manual buttons say the same, game.ts sealedIn):
   // the rest of the queue waits for the town at the end of it.
   if (isTravelling(s) && job.activity !== 'meditate') return ROAD_REASON;
+  if (inSeclusion(s) && job.activity !== 'meditate') return SEALED_REASON;
   switch (job.activity) {
     case 'meditate':
       leaveCombat(s);

@@ -1,4 +1,5 @@
 import { earnStones } from '../state';
+import { discipleBreaksThrough, fineGrowth } from './breakthroughCircle';
 import { abilityValue, atUnity } from './daoAbilities';
 import { pupilsHeld } from './curse';
 import { ALL_DAO_ORDER, DAO_PERCENT_MAX, daoOpen, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
@@ -27,7 +28,6 @@ import {
 import { MONSTERS } from '../../data/combat';
 import {
   AT_SIDE_TIER,
-  CLOSENESS_BREAKTHROUGH,
   CLOSENESS_PER_KILL,
   CLOSENESS_TEACH,
   CLOSENESS_TIME,
@@ -371,14 +371,13 @@ export function teach(ctx: GameContext, uid: number): string | null {
   }
   d.taughtCount++;
 
-  d.progress += TEACH_PROGRESS * growthTalent(d.grade) * (1 + abilityValue(s, 'wisdom') / 100);
+  d.progress += TEACH_PROGRESS * growthTalent(d.grade) * (1 + abilityValue(s, 'wisdom') / 100) * fineGrowth(d);
 
   gainCloseness(ctx, d, CLOSENESS_TEACH);
   let text = `${d.name} works through it. Progress ${Math.round(d.progress * 100)}%.`;
   if (d.progress >= 1) {
-    d.progress = 0;
-    d.realm++;
-    gainCloseness(ctx, d, CLOSENESS_BREAKTHROUGH);
+    // A breakthrough you prepared lands finer (roadmap stage 59, systems/breakthroughCircle.ts).
+    discipleBreaksThrough(ctx, d);
     // You get back more than the lessons cost, which is the whole point of teaching.
     if (held) {
       // Past 100% it waits in the bank for the next level rather than vanishing.
@@ -413,11 +412,9 @@ export function giveToLineageDisciple(ctx: GameContext, uid: number, itemId: str
   d.giftDate = localDateKey(now);
   gainCloseness(ctx, d, GIFT_WARMTH);
   if (d.realm < s.player.realm) {
-    d.progress += nurtureStep(itemId, d.realm);
+    d.progress += nurtureStep(itemId, d.realm) * fineGrowth(d);
     if (d.progress >= 1) {
-      d.progress = 0;
-      d.realm++;
-      gainCloseness(ctx, d, CLOSENESS_BREAKTHROUGH);
+      discipleBreaksThrough(ctx, d);
       ctx.log(`🎓 Your disciple ${d.name} breaks through.`, 'realm');
     }
   }

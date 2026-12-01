@@ -1,4 +1,5 @@
 import { ITEMS } from '../../data/items';
+import { wardMult } from './quietRealms';
 import { abilityValue } from './daoAbilities';
 import { ROOT_GRADES } from '../../data/roots';
 import { sectGearShelf } from '../../data/sectGear';
@@ -794,7 +795,8 @@ export function sectDefence(state: GameState): number {
   const guards = state.ownSect.disciples.reduce((sum, d) => sum + guardWorth(d), 0);
   // Allies stand at your gate when somebody else comes for it (diplomacy.ts).
   // And the weight of the outer disciples (systems/lowerRealms.ts).
-  return gateStrength(hallLevel(state, 'guardianFormation'), guards) * (1 + abilityValue(state, 'formation') / 100) + allyHelp(state) + outerWorth(state) * OUTER_GATE_SHARE;
+  // A disciple of your own guarding the ward (roadmap stage 59, systems/quietRealms.ts).
+  return (gateStrength(hallLevel(state, 'guardianFormation'), guards) * (1 + abilityValue(state, 'formation') / 100) + allyHelp(state) + outerWorth(state) * OUTER_GATE_SHARE) * wardMult(state);
 }
 
 /** What each point of the outer disciples' worth adds to the gate. */

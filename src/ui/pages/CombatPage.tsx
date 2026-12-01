@@ -1,4 +1,5 @@
 import { combatAllies } from '../../engine/systems/allies';
+import { ProjectionCard } from '../BreakthroughCircle';
 import { BELOW_OPENS } from '../../data/worldBelow';
 import { WearForThis } from '../WearForThis';
 import { COMBAT_JOB_MAX } from '../../engine/systems/activityQueue';
@@ -155,6 +156,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
           {/* The settings a fight reads first (quieter panels, roadmap stage 34), then the catalogue. */}
           <div className="col stack-3">
             <AutoHealSettings />
+            <ProjectionCard />
             <TalismanBelt />
             <GearSets />
             <TalismanTab />

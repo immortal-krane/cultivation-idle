@@ -1,4 +1,6 @@
 import { dailyTaskProgress } from '../../engine/systems/time';
+import { GuardCard } from '../BreakthroughCircle';
+import { EnlightenmentCard } from '../Enlightenment';
 import { RestockDue } from '../Restock';
 import { restockDue } from '../../engine/systems/routines';
 import { ClaimAllDaily } from '../ClaimAllDaily';
@@ -155,6 +157,8 @@ export function OverviewPage({ onMeetRaid }: { onMeetRaid: () => void }) {
       {lifeNote && <p className="danger-text overview-life">{lifeNote}</p>}
 
       <NowPanel onMeetRaid={onMeetRaid} />
+      <EnlightenmentCard />
+      <GuardCard />
 
       <div className="overview-grid">
         <section className="panel col overview-ready" aria-labelledby="ov-waiting">

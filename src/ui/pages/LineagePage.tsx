@@ -1,4 +1,5 @@
 import { chancePct } from '../oddsText';
+import { DiscipleExtras } from '../BreakthroughCircle';
 import { Fragment, useEffect, useState } from 'react';
 import { fmt } from '../format';
 import { DISCIPLE_TIERS } from '../../data/discipleStories';
@@ -352,6 +353,7 @@ function Disciples({ onMessage }: { onMessage: (m: string) => void }) {
                   Teach {d.name}
                 </button>
               )}
+              <DiscipleExtras d={d} />
               <Closeness d={d} onMessage={onMessage} />
               <GraduateButton uid={d.uid} name={d.name} />
               <ConfirmButton

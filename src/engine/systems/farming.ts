@@ -99,7 +99,7 @@ export function harvest(g: GameContext, index: number): boolean {
   }
 
   const skill = s.skills.farming;
-  const cap = skillCap(s);
+  const cap = skillCap(s, 'farming');
   const before = levelFromXp(skill.xp, cap);
   skill.xp += crop.xp * (1 + g.mods().skillXpPct / 100) * (before < cap ? skillCatchUp(s, 'farming') : 1);
   const after = levelFromXp(skill.xp, cap);

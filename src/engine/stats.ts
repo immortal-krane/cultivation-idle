@@ -1,8 +1,9 @@
 import { bodyMight } from '../data/bodyRoad';
 import { ITEMS } from '../data/items';
 import { REALMS } from '../data/realms';
-import type { DamageType } from '../data/types';
+import type { DamageType, RealmDef } from '../data/types';
 import type { GameState, ModifierTotals } from './state';
+import { gradeName, realmGradePct, realmPerfectPct, realmPushPct } from './systems/peak';
 
 export const UNARMED_SPEED_SEC = 2.6;
 export const BASE_CRIT_CHANCE = 5;
@@ -36,9 +37,23 @@ export function stageMult(stage: number): number {
   return 1 + 0.1 * stage;
 }
 
+/**
+ * The realm's base stats, raised by the grade of the breakthrough that brought you into it (roadmap
+ * stage 59, systems/peak.ts): a Fine breakthrough +1%, Perfect +3%, Heavenly +5%.
+ */
+export function gradedBase(state: GameState): RealmDef['stats'] {
+  const base = REALMS[state.player.realm].stats;
+  const pct = realmGradePct(state);
+  const pushed = realmPushPct(state);
+  const perfect = realmPerfectPct(state);
+  if (!pct && !pushed && !perfect) return base;
+  const k = (1 + pct / 100) * (1 + pushed / 100) * (1 + perfect / 100);
+  return { hp: base.hp * k, attack: base.attack * k, accuracy: base.accuracy * k, evasion: base.evasion * k, defense: base.defense * k, maxQi: base.maxQi * k };
+}
+
 export function playerStats(state: GameState, mods: ModifierTotals): CombatStats {
   const p = state.player;
-  const base = REALMS[p.realm].stats;
+  const base = gradedBase(state);
   const sm = stageMult(p.stage);
   const weapon = state.equipment.weapon ? ITEMS[state.equipment.weapon]?.equip : undefined;
   const speed = weapon?.attackSpeedSec ?? UNARMED_SPEED_SEC;
@@ -162,6 +177,21 @@ export function statSteps(state: GameState, mods: ModifierTotals, key: StatKey, 
   const steps: StatStep[] = [];
   let v = spec.base(baseStats(state));
   steps.push({ label: spec.baseLabel, op: 'start', amount: v, after: v });
+  const graded = realmGradePct(state);
+  if (graded) {
+    v *= 1 + graded / 100;
+    steps.push({ label: `${gradeName(state.player.realmGrade)} breakthrough`, op: 'mul', amount: 1 + graded / 100, after: v });
+  }
+  const pushed = realmPushPct(state);
+  if (pushed) {
+    v *= 1 + pushed / 100;
+    steps.push({ label: 'Pressed past the goal', op: 'mul', amount: 1 + pushed / 100, after: v });
+  }
+  const perfect = realmPerfectPct(state);
+  if (perfect) {
+    v *= 1 + perfect / 100;
+    steps.push({ label: state.player.realmPerfect === 'tenth' ? 'The tenth level, reached' : 'Great Perfection, reached', op: 'mul', amount: 1 + perfect / 100, after: v });
+  }
   v *= sm;
   steps.push({ label: `Stage ${state.player.stage + 1} multiplier`, op: 'mul', amount: sm, after: v });
   const flat = mods[spec.flat] as number;

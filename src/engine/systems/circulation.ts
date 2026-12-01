@@ -26,6 +26,7 @@ import { daoForElement, feedDaos, gainInsight } from './dao';
 import { calendar } from './time';
 import { DAY_DAOS, NIGHT_DAOS, REGION_DAOS } from '../../data/daos';
 import { addPressure, addRefinePressure, tendRefining } from './gates';
+import { addPerfection, addPush } from './peak';
 
 export const UNSETTLED_BUFF_ID = 'unsettledRealm';
 export const FORCE_ADVANCE_MIN_STABILITY = 50;
@@ -90,6 +91,11 @@ export function isLastStage(state: GameState): boolean {
 export function addCultivatedQi(g: GameContext, qi: number): void {
   const s = g.state;
   const c = s.circulation;
+  // At a full peak, qi goes toward the step past it once that is found (roadmap stage 59, systems/peak.ts).
+  if (c.phase === 'stabilize' && isLastStage(s) && c.stability >= 100) {
+    addPerfection(g, qi);
+    return;
+  }
   if (c.phase !== 'accumulate' || qi <= 0) return;
   const req = stageRequirement(s.player.realm, s.player.stage);
   const added = Math.min(qi, req - s.player.cultivation);
@@ -126,6 +132,11 @@ function advanceStage(g: GameContext): void {
 export function addStability(g: GameContext, amount: number): void {
   const c = g.state.circulation;
   if (c.phase === 'accumulate' || amount <= 0) return;
+  // At a full peak, what more you steady goes into pushing past the goal (roadmap stage 59, systems/peak.ts).
+  if (c.phase === 'stabilize' && isLastStage(g.state) && c.stability >= 100) {
+    addPush(g, amount);
+    return;
+  }
   c.stability = Math.min(100, c.stability + amount);
   if (c.stability < 100) return;
   if (c.phase === 'settle') {

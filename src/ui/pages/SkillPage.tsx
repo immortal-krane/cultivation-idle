@@ -50,7 +50,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
   const game = useGame();
   const s = game.state;
   const def = SKILLS[skill];
-  const cap = skillCap(s);
+  const cap = skillCap(s, skill);
   const level = skillLevel(s, skill);
   const xp = s.skills[skill].xp;
   const capped = level >= cap;

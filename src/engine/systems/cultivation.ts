@@ -24,6 +24,10 @@ import { currentLocation, qiDensity } from './abode';
 import { effectiveLifespan } from './legacy';
 import { averagePurity, rootCount, rootMultiplier } from './character';
 import { addCultivatedQi, isLastStage, lapSeconds, PERMANENT_SEC, routeDef, UNSETTLED_BUFF_ID } from './circulation';
+import { BREAKTHROUGH_GRADES, currentDeed, fineness, gradeName, gradeNow, PEAK_DEED_CHANCE, perfectionKind, perfectionReached, plainGraded, PUSH_PCT, pushNow, SCENE_CHANCE, sceneScore } from './peak';
+import { SCENE_BEATS } from '../../data/breakthroughScenes';
+import { coreSteadyNow, coreSteadyScore } from './quietRealms';
+import { GUARD_CHANCE, guardingYou, MASTER_PREPARE_CHANCE, masterPrepared } from './breakthroughCircle';
 import { CYCLE_BASE_SEC } from '../../data/cycles';
 import { highestDaoLevel } from './dao';
 import { itemCount, removeItem } from './inventory';
@@ -355,6 +359,16 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   const retry = target.retry ?? { perTry: BREAKTHROUGH_PER_TRY, cap: BREAKTHROUGH_TRY_CAP };
   const steadied = Math.min(retry.cap, tries * retry.perTry);
   if (tries > 0) parts.push({ label: `Earlier attempts (${tries})`, value: steadied });
+  // The deed asked at the peak (systems/peak.ts, roadmap stage 59), once done.
+  const deed = currentDeed(s);
+  if (deed?.done) parts.push({ label: `Deed at the peak: ${deed.name}`, value: PEAK_DEED_CHANCE });
+  // The breakthrough scene, played (release 2): its share of the beats met.
+  const scene = sceneScore(s);
+  if (scene > 0) parts.push({ label: `Breakthrough scene (${Math.round(scene * SCENE_BEATS)} of ${SCENE_BEATS})`, value: scene * SCENE_CHANCE });
+  // Others at your breakthrough (release 4): your master's preparation, a friend standing guard.
+  if (masterPrepared(s)) parts.push({ label: 'Prepared by your master', value: MASTER_PREPARE_CHANCE });
+  const guard = guardingYou(s);
+  if (guard) parts.push({ label: `${guard} stands guard`, value: GUARD_CHANCE });
 
   const requirements: BreakthroughPreview['requirements'] = [{ label: 'Base fully stabilized at the peak', met: isAtBottleneck(s) }];
   if (target.daoRequirement) {
@@ -393,6 +407,10 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
     });
   }
 
+  // A core you chose to steady before forming it (roadmap stage 59, systems/quietRealms.ts) holds the try until it is done.
+  const steady = coreSteadyNow(s);
+  if (steady) requirements.push({ label: `Core steadied for ${steady.hours} ${steady.hours === 1 ? 'hour' : 'hours'} (${Math.floor(steady.sec / 60)} of ${steady.need / 60} minutes)`, met: steady.done });
+
   // Past Dao Ancestor, the road runs through the universe you forge there (data/universe.ts).
   const epochs = epochsToEnter(target.index);
   if (epochs > 0) {
@@ -407,8 +425,13 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   return { chance, raw, cap, steadied: chance - Math.max(0.01, Math.min(cap, raw - steadied)), parts, requirements };
 }
 
-export function foundationGradeFor(chanceValue: number, luck: number, purity: number, flaws: number): string {
-  const q = chanceValue * 0.5 + luck * 0.25 + (purity / 100) * 0.25 - flaws * 0.05;
+/** What the deed at the peak adds to the three graded breakthroughs (roadmap stage 59): to the foundation's quality, and to a core's or a soul's score. */
+export const DEED_FOUNDATION_Q = 0.1;
+export const DEED_GRADE_SCORE = 8;
+
+/** `fine`: the deed and the scene, in deeds (systems/peak.ts, fineness). */
+export function foundationGradeFor(chanceValue: number, luck: number, purity: number, flaws: number, fine = 0): string {
+  const q = chanceValue * 0.5 + luck * 0.25 + (purity / 100) * 0.25 - flaws * 0.05 + fine * DEED_FOUNDATION_Q;
   if (q < 0.3) return 'cracked';
   if (q < 0.45) return 'flawed';
   if (q < 0.65) return 'standard';
@@ -419,14 +442,14 @@ export function foundationGradeFor(chanceValue: number, luck: number, purity: nu
 export function coreScore(state: GameState, chanceValue: number, luck: number): number {
   const foundation = FOUNDATION_GRADES.find((f) => f.id === state.player.foundationGrade)?.score ?? 5;
   const c = state.circulation;
-  return c.purity * 0.5 + foundation + luck * 15 + (chanceValue - 0.2) * 20 - c.flaws * 6;
+  return c.purity * 0.5 + foundation + luck * 15 + (chanceValue - 0.2) * 20 - c.flaws * 6 + fineness(state) * DEED_GRADE_SCORE + coreSteadyScore(state);
 }
 
 export function soulScore(state: GameState, luck: number): number {
   const coreIndex = CORE_GRADES.findIndex((g) => g.id === state.player.coreGrade);
   const coreScoreValue = coreIndex < 0 ? 10 : (CORE_GRADES.length - 1 - coreIndex) * 4.4;
   const c = state.circulation;
-  return coreScoreValue + state.player.daoHeart * 0.3 + c.purity * 0.2 + luck * 10 - c.flaws * 5;
+  return coreScoreValue + state.player.daoHeart * 0.3 + c.purity * 0.2 + luck * 10 - c.flaws * 5 + fineness(state) * DEED_GRADE_SCORE;
 }
 
 /**
@@ -447,22 +470,24 @@ export function gradeOutlook(state: GameState, chance: number, steadied = 0, luc
   const c = state.circulation;
   const purity = `Qi purity ${Math.round(c.purity)}`;
   const flaws = c.flaws ? `${c.flaws} ${c.flaws === 1 ? 'flaw' : 'flaws'} in your base` : 'no flaws in your base';
+  const deed = currentDeed(state);
+  const deedLine = deed ? [deed.done ? `the deed at the peak done (${deed.name})` : `the deed at the peak not yet done (${deed.name})`] : [];
   if (target.id === 'foundation') {
     // As at the breakthrough itself (enterRealm): earlier failed tries do not build a better foundation.
     const own = chance - steadied;
-    const name = (luck: number) => FOUNDATION_GRADES.find((g) => g.id === foundationGradeFor(own, luck, c.purity, c.flaws))?.name ?? 'Foundation';
+    const name = (luck: number) => FOUNDATION_GRADES.find((g) => g.id === foundationGradeFor(own, luck, c.purity, c.flaws, fineness(state)))?.name ?? 'Foundation';
     const odds = steadied > 0 ? `breakthrough chance ${Math.round(own * 100)}% before your earlier attempts` : `breakthrough chance ${Math.round(own * 100)}%`;
-    return { what: 'Foundation', ...three(name), standsOn: [odds, purity, flaws] };
+    return { what: 'Foundation', ...three(name), standsOn: [odds, purity, flaws, ...deedLine] };
   }
   if (target.id === 'coreFormation') {
     const name = (luck: number) => gradeForScore(CORE_GRADES, coreScore(state, chance, luck)).name;
     const foundation = FOUNDATION_GRADES.find((f) => f.id === state.player.foundationGrade)?.name ?? 'your Foundation';
-    return { what: 'Golden Core', ...three(name), standsOn: [purity, foundation, `breakthrough chance ${Math.round(chance * 100)}%`, flaws] };
+    return { what: 'Golden Core', ...three(name), standsOn: [purity, foundation, `breakthrough chance ${Math.round(chance * 100)}%`, flaws, ...deedLine] };
   }
   if (target.id === 'nascentSoul') {
     const name = (luck: number) => gradeForScore(SOUL_STRENGTHS, soulScore(state, luck)).name;
     const core = CORE_GRADES.find((g) => g.id === state.player.coreGrade)?.name ?? 'your Golden Core';
-    return { what: 'Nascent Soul', ...three(name), standsOn: [core, `Dao Heart ${Math.round(state.player.daoHeart)}`, purity, flaws] };
+    return { what: 'Nascent Soul', ...three(name), standsOn: [core, `Dao Heart ${Math.round(state.player.daoHeart)}`, purity, flaws, ...deedLine] };
   }
   return null;
 }
@@ -480,6 +505,10 @@ export const BREAKTHROUGH_LOG_KEEP = 12;
 
 function recordAttempt(s: GameState, outcome: BreakthroughRecord['outcome'], chance: number, grade?: string): void {
   const p = s.player;
+  // The scene was played for this try, whatever came of it (release 2), and those at your side were there for it (release 4).
+  p.scene = null;
+  p.masterPrepared = null;
+  p.guardOwed = null;
   p.breakthroughLog = [...(p.breakthroughLog ?? []), { realm: p.realm + 1, chance, outcome, age: Math.floor(p.ageYears), ...(grade ? { grade } : {}) }].slice(
     -BREAKTHROUGH_LOG_KEEP,
   );
@@ -496,7 +525,7 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
 
   if (target.id === 'foundation') {
     // Failing at the wall steadies the next try; it does not build a better foundation.
-    p.foundationGrade = foundationGradeFor(successChance - steadied, luck, c.purity, c.flaws);
+    p.foundationGrade = foundationGradeFor(successChance - steadied, luck, c.purity, c.flaws, fineness(s));
     const grade = FOUNDATION_GRADES.find((x) => x.id === p.foundationGrade)!;
     g.log(`You have established a ${grade.name}.`, grade.cultivationPct < 0 ? 'warning' : 'success');
   } else if (target.id === 'coreFormation') {
@@ -507,6 +536,26 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
     const grade = gradeForScore(SOUL_STRENGTHS, soulScore(s, luck));
     p.soulStrength = grade.id;
     g.log(`A ${grade.name} opens its eyes within your dantian.`, grade.minScore >= 40 ? 'success' : 'warning');
+  }
+
+  // Every later breakthrough is graded by the short list the panel shows (systems/peak.ts, roadmap stage 59).
+  const plain = plainGraded(target.index) ? gradeNow(s) : null;
+  p.realmGrade = plain;
+  // Pushed past the goal at this peak (release 2): each push a little more of the new realm's base stats.
+  const pushed = pushNow(s).level;
+  p.realmPush = pushed;
+  p.push = null;
+  // Reached the step past the peak (release 3): the tenth level or Great Perfection, carried in.
+  p.realmPerfect = perfectionReached(s) ? perfectionKind(p.realm) : null;
+  p.perfection = null;
+  if (pushed > 0) g.log(`Pressed ${pushed} ${pushed === 1 ? 'step' : 'steps'} past the goal: ${target.name}'s base stats are ${pushed * PUSH_PCT}% higher for you.`, 'success');
+  if (plain) {
+    const grade = BREAKTHROUGH_GRADES.find((x) => x.id === plain)!;
+    g.log(
+      grade.statPct > 0 ? `A ${grade.name} breakthrough: ${target.name}'s base stats are ${grade.statPct}% higher for you.` : `An ${grade.name} breakthrough. The panel lists what a finer one asks.`,
+      grade.id === 'heavenly' ? 'realm' : grade.statPct > 0 ? 'success' : 'info',
+    );
+    if (plain === 'heavenly') addStat(s, 'heavenlyBreakthroughs');
   }
 
   // The mind is asked whether it deserves what the body is about to take (docs/SPEC.md (M13) §4).
@@ -521,7 +570,7 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
         ? CORE_GRADES.find((x) => x.id === p.coreGrade)?.name
         : target.id === 'nascentSoul'
           ? SOUL_STRENGTHS.find((x) => x.id === p.soulStrength)?.name
-          : undefined,
+          : (gradeName(plain) ?? undefined),
   );
 
   p.realm++;

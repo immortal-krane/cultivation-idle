@@ -27,7 +27,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 148;
+export const SAVE_VERSION = 149;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus';
 
@@ -1387,6 +1387,44 @@ export interface PlayerState {
   breakthroughLog: BreakthroughRecord[];
   /** This life has torn its path down once already (systems/cultivation.ts, tearDownPath; roadmap stage 54). */
   toreDown: boolean;
+  /**
+   * The deed asked at the peak of a realm (systems/peak.ts, roadmap stage 59): which, the counter it
+   * is measured against, where you stood when it was asked, and whether it is done. Null until a peak.
+   */
+  peakDeed: { realm: number; id: import('./systems/peak').PeakDeedId; base: number; from?: string; done: boolean } | null;
+  /** The grade of the breakthrough into the realm you stand in (systems/peak.ts), for realms graded Ordinary to Heavenly. */
+  realmGrade: string | null;
+  /** The breakthrough scene played for the try at this realm (systems/peak.ts, release 2): the share of its beats met. Spent by the attempt. */
+  scene: { realm: number; score: number } | null;
+  /** Stability gathered past a full base at this realm's peak (systems/peak.ts, pushing past the goal). */
+  push: { realm: number; stability: number } | null;
+  /** Pushes past the goal taken into the realm you stand in: each adds to its base stats. */
+  realmPush: number;
+  /** Qi gathered past a full peak toward its tenth level or Great Perfection (systems/peak.ts, release 3). */
+  perfection: { realm: number; qi: number } | null;
+  /** The realm you stand in was entered from the step past the last one's peak: which, or null. */
+  realmPerfect: 'tenth' | 'great' | null;
+  /**
+   * Enlightenment (systems/enlightenment.ts, release 3): an insight held until it is spent or fades
+   * (real time), and the clock toward the next that comes unbidden.
+   */
+  enlightenment: { held: { until: number; why: string } | null; clock: number; next: number; count: number };
+  /** Profession ceilings raised for this life by enlightenment, in levels. */
+  capBonus: Partial<Record<SkillId, number>>;
+  /** Steadying the core before forming it, at Foundation's peak (systems/quietRealms.ts, release 4): the hours chosen and the seconds sat. */
+  coreSteady: { hours: number; sec: number } | null;
+  /** A soul projection tending one job while you fight, from Spirit Severing (systems/quietRealms.ts). */
+  projection: { actionId: string; progress: number } | null;
+  /** A disciple set to a standing duty, from Void Refinement (systems/quietRealms.ts): who, which, and the last day it paid. */
+  duty: { uid: number; kind: 'ward' | 'gather'; day: number } | null;
+  /** Your master's preparation for a breakthrough (systems/breakthroughCircle.ts): the realm it is for; and whether this life has had it. */
+  masterPrepared: { realm: number } | null;
+  masterPrepareUsed: boolean;
+  /** A friend at their threshold asking you to stand guard (systems/breakthroughCircle.ts), and the friend who owes you a watch in return. */
+  guard: { id: string; untilDay: number; needSec: number; sec: number; accepted: boolean } | null;
+  guardOwed: string | null;
+  /** The last in-game day a friend's threshold was looked for. */
+  guardDay: number;
   /** Chosen at creation; null for saves from before genders existed until the player picks one. */
   gender: Gender | null;
   root: SpiritRoot;
@@ -1836,6 +1874,10 @@ export interface PersonalDiscipleState {
   giftDate?: string | null;
   /** Of a family line a past life taught (roadmap stage 46): the disciple they descend from. They wait at your door until taken. */
   descendantOf?: string;
+  /** Their next breakthrough is prepared by you (roadmap stage 59): it will land finer. */
+  prepared?: boolean;
+  /** Breakthroughs of theirs you prepared: each makes them grow a little faster. */
+  fine?: number;
 }
 
 export interface LineageState {
@@ -2509,6 +2551,23 @@ export function createInitialState(seed: number, now: number): GameState {
       title: null,
       breakthroughLog: [],
       toreDown: false,
+      peakDeed: null,
+      realmGrade: null,
+      scene: null,
+      push: null,
+      realmPush: 0,
+      perfection: null,
+      realmPerfect: null,
+      enlightenment: { held: null, clock: 0, next: 0, count: 0 },
+      capBonus: {},
+      coreSteady: null,
+      projection: null,
+      duty: null,
+      masterPrepared: null,
+      masterPrepareUsed: false,
+      guard: null,
+      guardOwed: null,
+      guardDay: -1,
       gender: null,
       root: { grade: 'human', elements: [] },
       physique: null,
