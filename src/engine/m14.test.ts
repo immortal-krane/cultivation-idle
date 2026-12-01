@@ -180,6 +180,16 @@ describe('dao companions and gifts', () => {
     expect(genders.has('male') && genders.has('female')).toBe(true);
   });
 
+  it('the vow asks nothing of either realm: a partner may stand far above or below you', () => {
+    const game = newGame();
+    const them = Object.values(COMPANION_BY_ID).find((c) => c.kind === 'wanderer')!;
+    game.state.companions.met.push(them.id);
+    for (const realm of [0, 5, 12]) {
+      game.state.player.realm = realm;
+      expect(vowRequirements(game.state, them.id).some((r) => /realm/i.test(r.label))).toBe(false);
+    }
+  });
+
   it('a gift can be a stack, capped, and worth more without being worth ten times more', () => {
     const one = newGame();
     const many = newGame();

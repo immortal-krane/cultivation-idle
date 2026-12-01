@@ -30,7 +30,6 @@ import {
   VOW_AFFINITY,
   VOW_COST_BASE,
   VOW_KARMA_CLASH,
-  VOW_REALM_GAP,
   type CompanionDef,
   MAX_GIFT_QTY,
 } from '../../data/companions';
@@ -315,7 +314,6 @@ export function vowCost(state: GameState): number {
 export function vowRequirements(state: GameState, id: string): { label: string; met: boolean }[] {
   const def = COMPANION_BY_ID[id];
   if (!def) return [{ label: 'Unknown cultivator', met: false }];
-  const cult = companionCultivation(state, id);
   const karma = state.player.karma;
   const reqs = [
     // A Dao partner is of the opposite gender. Friendship, gifts and time are open to anyone.
@@ -326,7 +324,6 @@ export function vowRequirements(state: GameState, id: string): { label: string; 
     { label: `Affinity ${VOW_AFFINITY}+`, met: affinity(state, id) >= VOW_AFFINITY },
     { label: 'No current Dao companion', met: !state.companions.partner },
     { label: 'No broken vow between you', met: !state.companions.exes.includes(id) },
-    { label: `Within ${VOW_REALM_GAP} realm of each other`, met: Math.abs(cult.realm - state.player.realm) <= VOW_REALM_GAP },
     { label: `💠 ${amount(vowCost(state))} spirit stones for the ceremony`, met: state.spiritStones >= vowCost(state) },
   ];
   if (def.alignment === 'righteous') reqs.push({ label: `Karma above −${VOW_KARMA_CLASH} (${def.name} walks the righteous path)`, met: karma > -VOW_KARMA_CLASH });

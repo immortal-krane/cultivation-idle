@@ -218,7 +218,6 @@ export const TASTES_REVEALED_AT = 20;
 export const GIFT_MAX_POINTS = 25;
 export const GIFT_DISLIKE_PENALTY = 3;
 export const VOW_AFFINITY = 80;
-export const VOW_REALM_GAP = 1;
 export const VOW_COST_BASE = 300;
 export const VOW_KARMA_CLASH = 200;
 export const RIVAL_COURT_RELATION = 30;
