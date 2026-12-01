@@ -11,7 +11,7 @@
 // Setup, once, by hand: `npx wrangler login`. It opens a browser and stores its own credential.
 // This script never sees, asks for or stores a token, and there is no API key in this repository.
 import { execSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
 const PROJECT = process.env.CF_PAGES_PROJECT ?? 'ascendant-dao';
 // The live site takes only deployments on `main`. Without a branch named, wrangler takes the
@@ -41,6 +41,21 @@ for (const required of ['dist/index.html', 'dist/_headers', 'dist/_redirects', '
     console.error(`deploy: ${required} is missing. Run \`npm run verify\` first — it builds dist/ and`);
     console.error('checks it. Deploying without _headers is how the live site ends up with no CSP, and');
     console.error('without 404.html a missing stylesheet is answered with the home page.');
+    process.exit(1);
+  }
+}
+
+// The live site has accounts. A build made where there is no .env.local (a fresh worktree, a new
+// machine) has none, and check-dist treats that as a choice, so it passes. On 2026-12-01 such a
+// build went live and every player lost sign-in until it was rebuilt. Never again to `main`: the
+// bundle has to name a Supabase project. CF_ALLOW_NO_ACCOUNTS=1 overrides it for a preview test.
+if (BRANCH === 'main' && process.env.CF_ALLOW_NO_ACCOUNTS !== '1') {
+  const bundles = readdirSync('dist/assets').filter((f) => f.endsWith('.js'));
+  const wired = bundles.some((f) => /https:\/\/[a-z0-9]+\.supabase\.co/.test(readFileSync(`dist/assets/${f}`, 'utf8')));
+  if (!wired) {
+    console.error('deploy: this build has no Supabase project in it, so the live game would have no sign-in.');
+    console.error('It was built without .env.local. Copy .env.local from the main checkout, run');
+    console.error('`npm run build` (it should say "accounts wired"), then deploy again.');
     process.exit(1);
   }
 }
