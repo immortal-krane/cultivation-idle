@@ -15,7 +15,7 @@ import { gradesOf, isGraded, ITEMS } from '../../data/items';
 import type { SkillActionDef, SkillId, ToolKind } from '../../data/types';
 import { qualityTierRange, ruinChance } from '../../engine/systems/crafting';
 import { furnaceProtects } from '../../engine/systems/skills';
-import { gatherToolBonus } from '../../engine/systems/enchanting';
+import { gatherToolBonus, gatherToolParts } from '../../engine/systems/enchanting';
 import { cropUnlocked, growthRate, growthTarget, isPlotReady, plotCount } from '../../engine/systems/farming';
 import type { GameState } from '../../engine/state';
 import { roomLevel } from '../../engine/systems/abode';
@@ -144,6 +144,7 @@ export function GatherSetup({ skill, kind }: { skill: SkillId; kind: ToolKind })
   const s = useGame().state;
   // What it is worth here with its glyphs (systems/enchanting.ts), not the bare tool alone.
   const b = gatherToolBonus(s, skill);
+  const parts = gatherToolParts(s, skill);
   const id = s.crafting[kind];
   const summary = id
     ? `${TOOL_LABELS[kind]}: ${ITEMS[id].name}${(b.speedPct > 0 || b.yieldPct > 0) && isGatherTool(kind) ? ` (${toolBonusWords(kind, b.speedPct, b.yieldPct)})` : ''}`
@@ -151,6 +152,12 @@ export function GatherSetup({ skill, kind }: { skill: SkillId; kind: ToolKind })
   return (
     <SetupFold skill={skill} summary={summary}>
       <ToolRow kind={kind} />
+      {parts.length > 1 && isGatherTool(kind) && (
+        // Which piece gives what: the tool and each glyph in it (systems/enchanting.ts, gatherToolParts).
+        <span className="text-xs">
+          {parts.map((p) => `${p.label}: ${toolBonusWords(kind, p.speedPct, p.yieldPct)}`).join(' · ')}
+        </span>
+      )}
       <span className="faint text-xs">A {kind} is forged at the anvil (Artifact Forging). Glyphs set into it on the Enchanting page help this work alone.</span>
     </SetupFold>
   );

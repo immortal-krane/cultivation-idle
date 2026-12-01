@@ -1,6 +1,6 @@
 import { BOARD_SIZE, BOARDS, PUBLISH_EVERY_MS, type BoardId } from '../data/heavenlyRanking';
 import type { Game } from '../engine/game';
-import { rankingRow, type RankingEntry } from '../engine/systems/heavenlyRanking';
+import { rankingIneligible, rankingRow, type RankingEntry } from '../engine/systems/heavenlyRanking';
 import { sectRow, type SectEntry } from '../engine/systems/sectBouts';
 import { isMissingOnServer } from './friends';
 import { supabase } from './supabase';
@@ -37,6 +37,9 @@ export function forgetBoards(): void {
  */
 export async function publishStanding(userId: string, slot: number, game: Game): Promise<void> {
   if (!supabase) return;
+  // Never put up a cultivator the game will not rank, whoever asks (the page also refuses first).
+  const ineligible = rankingIneligible(game.state);
+  if (ineligible) throw new Error(ineligible);
   const full = rankingRow(game);
   try {
     await write(userId, slot, full);
@@ -68,13 +71,18 @@ async function write(userId: string, slot: number, wanted: ReturnType<typeof ran
   } else if (inserted.error) throw inserted.error;
 }
 
-/** Take this cultivator off the ranking. */
+/**
+ * Take this cultivator (this account, this slot, nobody else) off the ranking and the sects' board.
+ * Both are asked even when the first fails, and it throws if either did, so a caller that retries
+ * asks both again: taking away a row that is already gone is harmless.
+ */
 export async function withdrawStanding(userId: string, slot: number): Promise<void> {
   if (!supabase) return;
-  const { error } = await supabase.from(TABLE).delete().eq('user_id', userId).eq('slot', slot);
-  if (error) throw error;
+  const standing = await supabase.from(TABLE).delete().eq('user_id', userId).eq('slot', slot);
   // Off the ranking is off the sects' board too. If that table is not there yet, there is nothing to take.
-  await supabase.from(SECTS_TABLE).delete().eq('user_id', userId).eq('slot', slot);
+  const sect = await supabase.from(SECTS_TABLE).delete().eq('user_id', userId).eq('slot', slot);
+  if (standing.error) throw standing.error;
+  if (sect.error && !isMissingOnServer(sect.error)) throw sect.error;
 }
 
 function columnOf(board: BoardId): string {
@@ -130,6 +138,7 @@ const SECTS_TABLE = 'player_sects';
 /** Bring your sect's row up to date, or take it away (supabase/migrations/010_sect_ranking.sql). */
 async function publishSect(userId: string, slot: number, game: Game): Promise<void> {
   if (!supabase) return;
+  if (rankingIneligible(game.state)) return;
   if (!game.state.ownSect.founded) {
     await supabase.from(SECTS_TABLE).delete().eq('user_id', userId).eq('slot', slot);
     return;
@@ -158,19 +167,43 @@ export async function fetchSects(realms: { min: number; max: number }): Promise<
   return (data ?? []) as unknown as SectEntry[];
 }
 
-let lastPublished = 0;
+/** When each cultivator (account:slot) was last published, so switching slots does not hold one back. */
+const lastPublished = new Map<string, number>();
+/** Edited cultivators already taken off both boards since the page opened, and when a failed try may be repeated. */
+const withdrawn = new Set<string>();
+const withdrawRetryAt = new Map<string, number>();
+/** How long after a failed withdrawal the next cloud save tries again. */
+export const WITHDRAW_RETRY_MS = 60_000;
 
 /**
- * Called after each cloud save: a cultivator on the ranking has their standing brought up to date,
- * at most every few minutes. Failing quietly is fine; the next save tries again.
+ * Called after each cloud save. A cultivator on the ranking has their standing brought up to date,
+ * at most every few minutes; failing quietly is fine, the next save tries again.
+ *
+ * A cultivator the ranking will not take (rankingIneligible: an edited save) is taken off both
+ * boards instead, whether or not this device still thinks it is on them: the save may have been
+ * imported or restored while offline, after the `ranked` flag was already cleared, or on another
+ * device. Once per page per cultivator, and again after a failure once the retry wait has passed.
  */
 export async function keepStandingFresh(userId: string, slot: number, game: Game, now = Date.now()): Promise<void> {
-  if (!game.state.online.ranked || now - lastPublished < PUBLISH_EVERY_MS) return;
-  lastPublished = now;
+  const key = `${userId}:${slot}`;
+  if (rankingIneligible(game.state)) {
+    if (withdrawn.has(key) || now < (withdrawRetryAt.get(key) ?? 0)) return;
+    try {
+      await withdrawStanding(userId, slot);
+      withdrawn.add(key);
+      withdrawRetryAt.delete(key);
+      forgetBoards();
+    } catch {
+      withdrawRetryAt.set(key, now + WITHDRAW_RETRY_MS);
+    }
+    return;
+  }
+  if (!game.state.online.ranked || now - (lastPublished.get(key) ?? 0) < PUBLISH_EVERY_MS) return;
+  lastPublished.set(key, now);
   try {
     await publishStanding(userId, slot, game);
   } catch {
-    lastPublished = 0;
+    lastPublished.delete(key);
   }
   // Apart from the standing: a board not yet open must not cost anyone their place on the other.
   await publishSect(userId, slot, game).catch(() => {});

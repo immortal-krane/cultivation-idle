@@ -46,7 +46,10 @@ describe('codex links land on the exact recipe (roadmap stage 39)', () => {
     let checked = 0;
     for (const item of ITEM_LIST) {
       if (item.baseId) continue;
-      for (const line of [...itemSources(item.id), ...itemUses(item.id)]) {
+      // Every source on a profession page, and every recipe that takes it, lands on that recipe. A use
+      // that is not a recipe (Set up, Inscribe, Hatch) opens the profession's own page instead.
+      const lines = [...itemSources(item.id), ...itemUses(item.id).filter((u) => u.verb === 'Craft' || u.focus)];
+      for (const line of lines) {
         if (!line.page?.startsWith('skill:')) continue;
         expect(line.focus, `${item.id}: ${line.text}`).toMatch(/^recipe:/);
         const action = SKILL_ACTIONS[line.focus!.slice('recipe:'.length)];

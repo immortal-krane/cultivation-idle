@@ -67,6 +67,14 @@ function UniqueCard({ def }: { def: UniqueDaoDef }) {
         ))}
       </div>
       <div className="muted text-sm">{def.description}</div>
+      {FUSED_EFFECTS[def.id] && (
+        // Said before you choose (the connections audit, 2026-11-30): a fused effect can lean on
+        // another piece of your build, as Fire Under Water needs your burns on the foe.
+        <div className="text-sm">
+          <span className="gold">{FUSED_EFFECTS[def.id].name}:</span> {FUSED_EFFECTS[def.id].says} It also wakes the abilities of both its
+          Daos, with no slot of its own.
+        </div>
+      )}
       <div className="faint text-xs">Per level:</div>
       <ModifierList modifiers={def.perLevel} />
       {blocked ? (
@@ -116,13 +124,13 @@ function OwnDao() {
           <ModifierList modifiers={def.perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * power * 100) / 100 }))} />
         </>
       )}
+      {FUSED_EFFECTS[u.id!] && (
+        <div className="text-sm">
+          It holds the abilities of both its Daos, with no slot of its own. <span className="gold">{FUSED_EFFECTS[u.id!].name}:</span> {FUSED_EFFECTS[u.id!].says}
+        </div>
+      )}
       {!done && (
         <>
-          {FUSED_EFFECTS[u.id!] && (
-            <div className="text-sm">
-              It holds the abilities of both its Daos, with no slot of its own. <span className="gold">{FUSED_EFFECTS[u.id!].name}:</span> {FUSED_EFFECTS[u.id!].says}
-            </div>
-          )}
           <Bar kind="gold" tall value={u.percent} max={100} label={`${Math.floor(u.percent)}% comprehended`} ariaLabel="Comprehension of your own Dao" />
           <div className="row wrap">
             <button className={comprehending ? 'danger' : 'primary'} onClick={() => (comprehending ? game.stopAction() : game.comprehendUnique())}>

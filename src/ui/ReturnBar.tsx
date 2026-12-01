@@ -2,7 +2,8 @@ import { ITEMS } from '../data/items';
 import { haveForCost } from '../engine/systems/inventory';
 import { openQueueDrawer } from './queueDrawer';
 import { useGo } from './go';
-import { armRestore, setReturnTrip, useReturnTrip } from './returnTrip';
+import { useLayoutEffect } from 'react';
+import { armRestore, noteTripOwner, setReturnTrip, tripOwnerKey, useReturnTrip } from './returnTrip';
 import { useGame } from './useGame';
 import { CloseMark } from './CloseMark';
 
@@ -14,6 +15,9 @@ export function ReturnBar() {
   const game = useGame();
   const go = useGo();
   const trip = useReturnTrip();
+  // A different cultivator (another slot, or this one reborn) puts away the last one's way back.
+  const ownerKey = tripOwnerKey(game.storageKey, game.state);
+  useLayoutEffect(() => noteTripOwner(ownerKey), [ownerKey]);
   if (!trip) return null;
   // Any grade of a pill counts, as the plan you left counted it (batchPlan.ts).
   const have = haveForCost(game.state, trip.itemId);

@@ -7,6 +7,7 @@ import { MANUAL_LIST } from '../../data/manuals';
 import { howToAwaken, howToLearn } from '../../data/techniqueSources';
 import { carriedFrom, FAMILIES, FAMILY_OF, ROLES } from '../../data/techniqueFamilies';
 import { REALMS, realmTitle } from '../../data/realms';
+import { itemCount } from '../../engine/systems/inventory';
 import { SECT_BY_ID, SECT_INHERITANCE_RANK, SECT_RANKS } from '../../data/sects';
 import { potentialOf, SUPREME_ARTS, SUPREME_BY_ID, supremePassive, TRIAL_STEPS, type SupremeArtDef } from '../../data/supremeArts';
 import { beltedSupreme, guardianOdds, nextStageNeeds, stageName, supremeEffectLine, trialBlocker, trialPrice, trialQuestion, trialStep } from '../../engine/systems/supreme';
@@ -457,9 +458,13 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
           </>
         )}
         {fam && ` · ${ROLES[fam.role].name}, chapter ${family.chapter} of ${fam.chapters.length}`}
-        {learned && lvl < t.pathLevel && <span className="danger-text"> (your level: {lvl})</span>}
-        {learned && s.player.realm < (t.realm ?? 0) && <span className="danger-text"> (not yet your realm)</span>}
       </div>
+      {/* What it still asks, by name, before anything is clicked (the UI review, 2026-11-30). */}
+      {learned && (s.player.realm < (t.realm ?? 0) || lvl < t.pathLevel) && (
+        <div className="warning-text text-xs">
+          Requires {[s.player.realm < (t.realm ?? 0) && realmTitle(t.realm ?? 0), lvl < t.pathLevel && `path level ${t.pathLevel} (yours: ${lvl})`].filter(Boolean).join(' and ')}
+        </div>
+      )}
       <div className="muted text-sm">
         {learned ? t.description : `Not yet comprehended. ${t.innate && !isPathAwakened(s, t.path) ? `${howToAwaken(t.path).replace('Unawakened. ', '')} ` : ''}${howToLearn(t)}`}
       </div>
@@ -469,7 +474,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
           <div className="faint text-xs">
             Cooldown {(t.cooldownSec * masteryCooldownMult(tier)).toFixed(1)}s
             {t.qiCost > 0 && ` · ${fmt(t.qiCost * masteryCostMult(tier))} qi`}
-            {t.flagCost && ` · ${t.flagCost.qty}× ${ITEMS[t.flagCost.itemId].name}`}
+            {t.flagCost && ` · ${t.flagCost.qty}× ${ITEMS[t.flagCost.itemId].name} (you hold ${fmt(itemCount(s, t.flagCost.itemId))})`}
             {t.ammo && AMMO[t.path] && ` · ${t.ammo} ${t.ammo === 1 ? AMMO[t.path]!.one : AMMO[t.path]!.many}`}
           </div>
           <div className="spread text-xs">

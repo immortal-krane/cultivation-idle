@@ -66,6 +66,8 @@ export function Modal(props: {
   children: ReactNode;
   wide?: boolean;
   art?: string;
+  /** Where the painting's subject is (CSS object-position), so a phone's narrow band keeps it in view. */
+  artFocus?: string;
   /** Two brushed characters stamped beside the title (src/ui/han.ts). Decoration: the title says it. */
   seal?: string;
   /** Lettered across the painting's corner, as a scroll is titled: the place's name, brushed and in English. */
@@ -134,7 +136,7 @@ export function Modal(props: {
       {props.art ? (
         // The painting is scenery, not part of the dialog: clicking it neither closes nor focuses.
         <div className="modal-stage" onClick={(e) => e.stopPropagation()}>
-          <img className="modal-art" src={props.art} alt="" aria-hidden="true" />
+          <img className="modal-art" src={props.art} alt="" aria-hidden="true" style={props.artFocus ? { objectPosition: props.artFocus } : undefined} />
           {props.lettering && (
             <span className="modal-lettering" aria-hidden="true">
               <span className="han">{props.lettering.han}</span>

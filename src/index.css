@@ -589,6 +589,12 @@ button, input, select, textarea {
 .galaxy-row > :first-child { grid-row: span 3; }
 .galaxy-row > :not(:first-child) { grid-column: 2; }
 .galaxy-row-name { min-width: 0; overflow-wrap: anywhere; }
+/* The Dao finder (DaoFinder.tsx): name, where it stands, and what to do, in a row that wraps on a phone. */
+.dao-finder-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.dao-finder-row { display: flex; flex-direction: column; gap: 4px; padding: 8px; }
+.dao-finder-row .dao-finder-name { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; text-align: left; min-height: 32px; overflow-wrap: anywhere; }
+.dao-finder .segmented button { white-space: nowrap; }
+.dao-finder-row .tag { margin-left: 6px; }
 @media (prefers-reduced-motion: reduce) { .galaxy-label { transition: none; } }
 /* A world up close (stage 42, release 3): the planet, its five steps, and its own rule. */
 .galaxy-planet {

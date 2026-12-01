@@ -1,5 +1,5 @@
 import { isSupporter } from '../engine/supporter';
-import { upgradeRaw } from '../engine/save';
+import { upgradeRaw, withCloudSum } from '../engine/save';
 import { SAVE_VERSION, type GameState } from '../engine/state';
 import { supabase } from './supabase';
 
@@ -57,7 +57,7 @@ export async function fetchCloudSave(userId: string, slot = 0): Promise<CloudSav
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  const state = upgradeRaw(data.data);
+  const state = upgradeRaw(data.data, 'cloud');
   return { state, meta: { ...localMeta(state), updatedAt: new Date(data.updated_at).getTime() }, stamp: data.updated_at as string };
 }
 
@@ -94,7 +94,8 @@ export async function pushCloudSave(userId: string, state: GameState, slot: numb
   const row = {
     user_id: userId,
     slot,
-    data: state,
+    // With its checksum over sorted keys (engine/save.ts, cloudSum): JSONB keeps its own key order.
+    data: withCloudSum(state),
     save_version: SAVE_VERSION,
     character_name: state.player.name,
     realm: state.player.realm,

@@ -734,8 +734,9 @@ export function SettingsPage() {
                   at some point — by hand, by a tool, or by a save string from somewhere else.
                 </div>
                 <div className="faint text-xs">
-                  Nothing is disabled and nothing is being withheld. It is your game and your save, and the mark is only
-                  here so the answer to “was this modified?” is an honest one. It cannot be removed.
+                  You can keep playing, saving and restoring it as before. The one thing it changes: this cultivator is
+                  ineligible for the public Heavenly Ranking and the sects’ board, so the boards stay fair to everyone on
+                  them. Your other cultivators are not affected. The mark cannot be removed.
                 </div>
               </section>
             )}

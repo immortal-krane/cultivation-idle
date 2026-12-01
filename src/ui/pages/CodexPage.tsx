@@ -21,7 +21,8 @@ import { BEAST_SPECIES } from '../../data/beasts';
 import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST } from '../../data/combat';
 import { realmStageName } from '../../data/realms';
 import { CATEGORY_NAMES } from '../recipeFind';
-import { CODEX_ITEMS, codexCompletion, itemSources, itemUses, knownTechniques, type ItemSource, type ItemUse } from '../../engine/systems/codex';
+import { CODEX_ITEMS, codexCompletion, itemSources, itemUses, knownTechniques } from '../../engine/systems/codex';
+import { SourceLines, UseLines } from '../ItemConnections';
 import { goalHave } from '../../engine/systems/presets';
 import { ITEMS } from '../../data/items';
 import { isUnlocked } from '../../engine/systems/tutorial';
@@ -290,9 +291,6 @@ function unknownHint(id: string): string {
   return [...new Set(itemSources(id).map((x) => x.hint))].slice(0, 2).join(' · ');
 }
 
-/** How many places a card names before folding the rest away. */
-const SOURCES_SHOWN = 3;
-
 /**
  * A recorded item, and where it comes from (the roadmap's complete codex): every place the game
  * hands it out, each with a way straight there when that page is open to you.
@@ -300,7 +298,6 @@ const SOURCES_SHOWN = 3;
 function ItemCard({ id }: { id: string }) {
   const s = useGame().state;
   const i = ITEMS[id];
-  const sources = itemSources(id);
   const uses = itemUses(id);
   return (
     <div className="card" data-focus={`item:${id}`}>
@@ -316,8 +313,8 @@ function ItemCard({ id }: { id: string }) {
       <span className="faint text-xs">
         Obtained {fmtInt(s.codex.items[id] ?? 0)}× · you hold {fmtInt(goalHave(s, id))}
       </span>
-      <LinkList title="Comes from" lines={sources} noun={['place', 'places']} />
-      <LinkList title="Used in" lines={uses} noun={['use', 'uses']} />
+      <SourceLines id={id} />
+      <UseLines uses={uses} here="codex" />
       <AuctionWatch id={id} />
     </div>
   );
@@ -342,49 +339,6 @@ function AuctionWatch({ id }: { id: string }) {
         {on ? 'Stop watching' : '🔔 Watch for it'}
       </button>
     </div>
-  );
-}
-
-/** A card's list of places (where it comes from, what uses it), the first few shown and the rest folded. */
-function LinkList({ title, lines, noun }: { title: string; lines: (ItemSource | ItemUse)[]; noun: [string, string] }) {
-  if (lines.length === 0) return null;
-  const rest = lines.length - SOURCES_SHOWN;
-  return (
-    <div className="col" style={{ gap: 2 }}>
-      <span className="faint text-xs">{title}</span>
-      {lines.slice(0, SOURCES_SHOWN).map((src) => (
-        <SourceLine key={src.text} src={src} />
-      ))}
-      {rest > 0 && (
-        <details>
-          <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
-            {rest} more {rest === 1 ? noun[0] : noun[1]}
-          </summary>
-          <div className="col" style={{ gap: 2 }}>
-            {lines.slice(SOURCES_SHOWN).map((src) => (
-              <SourceLine key={src.text} src={src} />
-            ))}
-          </div>
-        </details>
-      )}
-    </div>
-  );
-}
-
-function SourceLine({ src }: { src: ItemSource | ItemUse }) {
-  const s = useGame().state;
-  const go = useGo();
-  const open = src.page && isUnlocked(s, src.page);
-  const to = 'to' in src && src.to ? src.to : src.page!;
-  return (
-    <span className="spread text-xs" style={{ gap: 6 }}>
-      <span className="muted">{src.text}</span>
-      {open && (
-        <button className="small" onClick={() => go(to, src.focus)}>
-          Go
-        </button>
-      )}
-    </span>
   );
 }
 

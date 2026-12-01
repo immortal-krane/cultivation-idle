@@ -4,7 +4,7 @@ import { ITEMS } from '../../data/items';
 import type { SkillActionDef } from '../../data/types';
 import type { GameState } from '../state';
 import { queueCraft, queueRoom } from './activityQueue';
-import { itemSources } from './codex';
+import { usableSources } from './codex';
 import { haveForCost } from './inventory';
 import { skillLevel } from './skills';
 import { canMakeNow, certain, heldAfterQueue, keyOf, projectQueue } from './queueProjection';
@@ -134,7 +134,8 @@ export function planBatch(state: GameState, actionId: string, runs: number, keep
         }
       } else {
         // Found somewhere, or made later by a recipe you cannot use yet: said, never planned as made.
-        line.source = itemSources(input.itemId)[0]?.hint ?? (choice.later ? `${choice.later.name}, once you have ${makerNeeds(state, choice.later)}` : undefined);
+        // The same first place the Codex, a goal and a shortage would send you (codex.ts, usableSources).
+        line.source = usableSources(state, input.itemId)[0]?.hint ?? (choice.later ? `${choice.later.name}, once you have ${makerNeeds(state, choice.later)}` : undefined);
       }
     }
   };

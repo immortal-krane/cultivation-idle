@@ -124,6 +124,8 @@ export function entryKey(e: Pick<RankingEntry, 'user_id' | 'slot'>): string {
 /** Why you cannot challenge this cultivator now, or null. `me` is your own account and slot, if signed in. */
 export function challengeBlocker(state: GameState, e: RankingEntry, me: { userId: string; slot: number } | null, now: number): string | null {
   if (!me) return 'Sign in to a cloud save to duel other cultivators.';
+  const ineligible = rankingIneligible(state);
+  if (ineligible) return ineligible;
   if (!state.online.ranked) return 'Join the ranking first: a duel is fought by both builds, so yours must be on it too.';
   if (e.user_id === me.userId && e.slot === me.slot) return 'That is you.';
   const theirs = rankingTierOf(e.realm);
@@ -156,8 +158,22 @@ export function challengeCultivator(ctx: GameContext, e: RankingEntry, me: { use
   return result;
 }
 
+/** What the ranking page says to a cultivator whose save was marked as edited (engine/save.ts). */
+export const EDITED_INELIGIBLE = 'This save was marked as edited. You can keep playing, but this cultivator is ineligible for public rankings.';
+
+/**
+ * Why this cultivator may not stand on a public board (the Heavenly Ranking, and the player sects'
+ * board that goes with it), or null. The one rule: the page, joining, the refresh after a cloud save
+ * and the sects' board all ask here. Only this save is judged, never the account: one edited
+ * cultivator does not take another off.
+ */
+export function rankingIneligible(state: Pick<GameState, 'edited'>): string | null {
+  return state.edited ? EDITED_INELIGIBLE : null;
+}
+
 /** Join or leave the ranking. Leaving takes you off it the next time the game reaches the server. */
 export function setRanked(ctx: GameContext, on: boolean): void {
+  if (on && rankingIneligible(ctx.state)) return;
   ctx.state.online.ranked = on;
   ctx.invalidate();
 }

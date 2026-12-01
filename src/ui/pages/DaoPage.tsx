@@ -40,6 +40,7 @@ import { CreatedArtsSection } from './CreatedArts';
 import { UniqueDaoSection } from './UniqueDao';
 import { BeyondDaos } from '../BeyondDaos';
 import { DaoRiddlePanel } from './DaoRiddle';
+import { DaoFinder } from './DaoFinder';
 
 export function DaoPage() {
   const game = useGame();
@@ -70,6 +71,9 @@ export function DaoPage() {
 
       {/* Past Dao Ancestor: the throne, suppression and the Supreme Dao (systems/beyond.ts). */}
       <BeyondDaos />
+
+      {/* Find a Dao without knowing its kind: Equipped, In progress, All, and a search (DaoFinder.tsx). */}
+      <DaoFinder />
 
       <section className="panel col mb-4">
         {/* Quieter panels (roadmap stage 34): what the next realm asks of your Daos leads; the rate and
@@ -346,9 +350,13 @@ function ContemplateButton({ id, active }: { id: DaoId; active: boolean }) {
   const s = game.state;
   const closed = contemplateBlocker(s, id);
   return (
-    <button className={active ? 'danger' : ''} disabled={!active && !!closed} onClick={() => (active ? game.stopAction() : game.contemplate(id))}>
-      {active ? 'Stop contemplating' : isDaoAtBottleneck(s, id) ? 'At bottleneck' : 'Contemplate'}
-    </button>
+    <span className="row wrap" style={{ gap: 6, alignItems: 'center' }}>
+      <button className={active ? 'danger' : ''} disabled={!active && !!closed} onClick={() => (active ? game.stopAction() : game.contemplate(id))}>
+        {active ? 'Stop contemplating' : isDaoAtBottleneck(s, id) ? 'At bottleneck' : 'Contemplate'}
+      </button>
+      {/* Why not, beside the button rather than behind it. */}
+      {!active && closed && !isDaoAtBottleneck(s, id) && <span className="faint text-xs">{closed}</span>}
+    </span>
   );
 }
 

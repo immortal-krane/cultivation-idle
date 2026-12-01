@@ -932,7 +932,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
 }
 
 /** Venom and arrays tick; suppression and corrosion wear off. */
-function tickEnemyEffects(g: GameContext, dt: number, stats: CombatStats, m: MonsterDef): void {
+export function tickEnemyEffects(g: GameContext, dt: number, stats: CombatStats, m: MonsterDef): void {
   const c = g.state.combat!;
   const e = c.effects;
   e.suppressSec = Math.max(0, e.suppressSec - dt);
@@ -2024,7 +2024,7 @@ function afterPlainStrike(g: GameContext, stats: CombatStats): void {
 }
 
 /** How much of a blow reaches you, after what your abilities take from it. */
-function struckFor(g: GameContext, amount: number, stats: CombatStats, type: DamageType): number {
+export function struckFor(g: GameContext, amount: number, stats: CombatStats, type: DamageType): number {
   const s = g.state;
   const c = s.combat!;
   let taken = amount;

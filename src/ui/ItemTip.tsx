@@ -72,8 +72,8 @@ function ItemCardBody({ id }: { id: string }) {
       )}
       {uses.length > 0 && (
         <span className="text-xs">
-          <span className="faint">Used in: </span>
-          {uses.slice(0, SHOWN).map((x) => x.text).join('; ')}
+          <span className="faint">Used for: </span>
+          {uses.slice(0, SHOWN).map((x) => (x.verb ? `${x.verb}: ${x.text}` : x.text)).join('; ')}
           {uses.length > SHOWN ? `; and ${uses.length - SHOWN} more` : ''}
         </span>
       )}
