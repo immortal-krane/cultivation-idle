@@ -262,6 +262,7 @@ export function AuthScreen() {
 }
 
 function NewPasswordForm() {
+  const snap = useSession();
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -279,6 +280,13 @@ function NewPasswordForm() {
         setBusy(false);
       }}
     >
+      {/* Whose password this sets: the reset link may not be yours (security audit 2026-12-01). */}
+      {snap.email && (
+        <div>
+          <div className="faint text-xs">Signed in as</div>
+          <div style={{ wordBreak: 'break-all' }}>{snap.email}</div>
+        </div>
+      )}
       <div className="muted">Choose a new password.</div>
       <label className="col auth-field">
         <span>New password</span>
@@ -361,6 +369,11 @@ export function ClaimScreen() {
       <div className="auth-card panel col">
         <h2>A cultivator awaits on this device</h2>
         <div className="muted">This device has a cultivator played without an account. Bring it into your account, to keep it online and on every device?</div>
+        {/* Whose account it goes into: a sign-in link can open anyone's (security audit 2026-12-01). */}
+        <div>
+          <div className="faint text-xs">Signed in as</div>
+          <div style={{ wordBreak: 'break-all' }}>{snap.email ?? 'your account'}</div>
+        </div>
         <SaveSummary label="📱 Device save" meta={snap.claim!} />
         <div className="row wrap">
           <button className="primary" onClick={() => session.resolveClaim(true)}>

@@ -190,7 +190,7 @@ export const GROWTH_STAGES = [
 ];
 
 export function growthStage(level: number): string {
-  return [...GROWTH_STAGES].reverse().find((s) => level >= s.level)!.name;
+  return GROWTH_STAGES.findLast((s) => level >= s.level)!.name;
 }
 
 /** Beast xp granted per item fed. Food gives heal / 10. */

@@ -21,7 +21,7 @@ import {
   type SlotSummary,
 } from './cloudSaves';
 import type { AuthFailure } from './authErrors';
-import { cloudConfigured, supabase } from './supabase';
+import { cloudConfigured, openedBySignInLink, supabase } from './supabase';
 import { clearSyncBase, readSyncBase, resolveOpening, sameStamp, writeSyncBase, type SyncBase } from './syncRules';
 import { collectWaiting } from './receipts';
 
@@ -76,6 +76,12 @@ export interface SessionSnapshot {
    * reaches the account, the ranking or any online feature; the account stays signed in behind it.
    */
   guest: boolean;
+  /**
+   * This browser was just signed in by a link, not by typing a password here. The main menu then
+   * opens the Account panel once, so the player sees whose account it is and can sign out if it is
+   * not theirs (security audit 2026-12-01: a link can carry anyone's sign-in).
+   */
+  linkSignIn: boolean;
 }
 
 /** Where the device's own cultivator is kept: played without an account, or on itch. */
@@ -159,7 +165,10 @@ export class SessionController {
     catchUp: null,
     menu: true,
     guest: false,
+    linkSignIn: false,
   };
+  /** The sign-in link of this page load has been shown already (it is shown once). */
+  private linkShown = false;
   private listeners = new Set<() => void>();
   private user: User | null = null;
 
@@ -248,7 +257,13 @@ export class SessionController {
       } else if (event === 'SIGNED_OUT') {
         if (this.snap.status !== 'signedOut') this.teardown('signedOut');
       } else if (session?.user && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
-        if (this.user?.id !== session.user.id && this.snap.status !== 'recovery') void this.startForUser(session.user);
+        if (this.user?.id !== session.user.id && this.snap.status !== 'recovery') {
+          void this.startForUser(session.user);
+          if (openedBySignInLink && !this.linkShown) {
+            this.linkShown = true;
+            this.set({ linkSignIn: true });
+          }
+        }
       }
     });
     const { data } = await supabase.auth.getSession();
@@ -317,6 +332,11 @@ export class SessionController {
   /** Show the main menu over whatever is behind it, out of the game (the roster, or the account forms). */
   showMenu(): void {
     this.set({ menu: true });
+  }
+
+  /** The player has seen whose account the sign-in link opened. */
+  seenLinkSignIn(): void {
+    if (this.snap.linkSignIn) this.set({ linkSignIn: false });
   }
 
   /** Leave the main menu for whatever is behind it (the game, the roster, or the account forms). */
@@ -937,6 +957,7 @@ export class SessionController {
       roster: status === 'signedOut' ? [] : this.snap.roster,
       sync: { state: 'local', lastSyncedAt: null, error: null },
       guest: false,
+      ...(status === 'signedOut' ? { linkSignIn: false } : {}),
       // Signed out from a guest cultivator (played in 'local' mode), the menu is the account one again.
       ...(status === 'signedOut' && this.snap.guest ? { mode: cloudConfigured ? ('cloud' as const) : ('local' as const) } : {}),
     });

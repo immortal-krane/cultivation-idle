@@ -31,7 +31,7 @@ export function countedHours(state: GameState, slot: NonNullable<AgeingSlot>): n
 export function ageingStage(state: GameState, slot: NonNullable<AgeingSlot>): { reached: AgeingStage | null; next: AgeingStage | null; waitHours: number } {
   const def = AGEING_BY_ID[slot.id];
   const h = countedHours(state, slot);
-  const reached = [...def.stages].reverse().find((st) => h >= st.hours) ?? null;
+  const reached = def.stages.findLast((st) => h >= st.hours) ?? null;
   const next = def.stages.find((st) => h < st.hours) ?? null;
   return { reached, next, waitHours: next ? (next.hours - h) * (def.nightOnly ? 2 : 1) : 0 };
 }

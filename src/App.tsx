@@ -962,7 +962,7 @@ function Chronicle({ open, onOpen, onClose, unread, markRead }: { open: boolean;
 function ChronicleLine({ unread, latestImportant, onOpen }: { unread: number; latestImportant?: { text: string; kind: string }; onOpen: () => void }) {
   const s = useGame().state;
   const { logFilter, chronicleCrafts, chronicleFinds } = useSettings();
-  const latest = latestImportant ?? [...s.log].reverse().find((e) => logShown(logFilter, e.kind, chronicleCrafts, chronicleFinds));
+  const latest = latestImportant ?? s.log.findLast((e) => logShown(logFilter, e.kind, chronicleCrafts, chronicleFinds));
   return (
     <div className="chronicle-line" role="region" aria-label="Chronicle, latest entry">
       <button type="button" className="chronicle-line-open" aria-haspopup="dialog" onClick={onOpen}>

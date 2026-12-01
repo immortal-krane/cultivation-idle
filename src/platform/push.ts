@@ -139,7 +139,7 @@ export async function disableReminders(): Promise<void> {
   try {
     await rpc('drop_push_subscription', { sub_endpoint: sub.endpoint });
   } catch (e) {
-    throw new Error(`Reminders are still on: ${(e as Error).message}`);
+    throw new Error(`Reminders are still on: ${(e as Error).message}`, { cause: e });
   }
   let gone = false;
   try {

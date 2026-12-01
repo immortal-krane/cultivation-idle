@@ -323,7 +323,7 @@ export { clanPrestige };
 
 export function clanTier(state: GameState): (typeof CLAN_TIERS)[number] {
   const p = clanPrestige(state);
-  return [...CLAN_TIERS].reverse().find((t) => p >= t.prestige) ?? CLAN_TIERS[0];
+  return CLAN_TIERS.findLast((t) => p >= t.prestige) ?? CLAN_TIERS[0];
 }
 
 /** The clan's tier as a number, 0 for a household. */

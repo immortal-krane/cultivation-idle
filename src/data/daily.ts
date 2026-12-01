@@ -41,7 +41,7 @@ const DAILY_PILLS: [fromRealm: number, itemId: string][] = [
 ];
 
 export function dailyPill(realm: number): string {
-  return [...DAILY_PILLS].reverse().find(([from]) => realm >= from)![1];
+  return DAILY_PILLS.findLast(([from]) => realm >= from)![1];
 }
 
 export function dailyReward(realm: number): { spiritStones: number; items: ItemQty[] } {

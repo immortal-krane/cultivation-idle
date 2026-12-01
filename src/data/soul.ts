@@ -396,7 +396,7 @@ export const ESSENCE_GRADES: { id: string; from: number; worth: number }[] = [
   { id: 'primordial_soul_dew', from: 10, worth: 25 },
 ];
 export function essenceGrade(rank: number): { id: string; from: number; worth: number } {
-  return [...ESSENCE_GRADES].reverse().find((g) => rank >= g.from) ?? ESSENCE_GRADES[0];
+  return ESSENCE_GRADES.findLast((g) => rank >= g.from) ?? ESSENCE_GRADES[0];
 }
 
 /** Each realm's remnant, from Condensed Soul on: once a realm, won from a king, bound at the first trial. */

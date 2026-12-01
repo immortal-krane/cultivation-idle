@@ -17,7 +17,7 @@ export function giftContents(state: GameState, kind: GiftKind): { stones: number
   /** The best of a kind that suits the realm: the most healing that would not overflow three times its vitality. */
   const best = (fits: (id: string) => boolean, heal: (id: string) => number) => {
     const all = ITEM_LIST.filter((i) => !i.baseId && fits(i.id)).sort((a, b) => heal(a.id) - heal(b.id));
-    return [...all].reverse().find((i) => heal(i.id) <= hp * 3)?.id ?? all[0]?.id ?? null;
+    return all.findLast((i) => heal(i.id) <= hp * 3)?.id ?? all[0]?.id ?? null;
   };
   switch (kind) {
     case 'envelope':

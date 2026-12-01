@@ -463,7 +463,7 @@ function WorldBoss() {
   const maxHp = playerStats(s, game.mods()).maxHp;
   const slain = wb.slainAt !== null;
   // The tier above the one reached, lowest first: what the next assaults are working toward.
-  const nextTier = [...WORLD_BOSS_TIERS].reverse().find((t) => share < t.share) ?? null;
+  const nextTier = WORLD_BOSS_TIERS.findLast((t) => share < t.share) ?? null;
 
   return (
     <div className="two-col">

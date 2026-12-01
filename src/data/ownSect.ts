@@ -240,7 +240,7 @@ export const SECT_BANDS: SectBand[] = [
   { from: 13, herbs: ['tribulation_lotus', 'immortal_peach_blossom'], ores: ['sky_mending_stone', 'star_marrow'], core: 'beast_core_7', eggs: ['egg_azureDragon'], pill: 'hg_15_pill' },
 ];
 export function sectBand(realm: number): SectBand {
-  return [...SECT_BANDS].reverse().find((b) => realm >= b.from) ?? SECT_BANDS[0];
+  return SECT_BANDS.findLast((b) => realm >= b.from) ?? SECT_BANDS[0];
 }
 
 export const REPUTATION_TIERS = [

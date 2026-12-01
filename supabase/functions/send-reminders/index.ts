@@ -24,6 +24,9 @@ interface Due {
   tag: string;
 }
 
+/** The push services browsers use (the same list as public.push_endpoint_ok, migration 029). */
+const PUSH_SERVICE = /^https:\/\/(fcm\.googleapis\.com|android\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
+
 /** Compared in full whatever the first difference, so the time taken says nothing. */
 function same(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
@@ -41,7 +44,8 @@ Deno.serve(async (req) => {
 
   const { data, error } = await db.rpc('take_due_reminders');
   if (error) return new Response(`could not read: ${error.message}`, { status: 500 });
-  const due = (data ?? []) as Due[];
+  // Only to a real push service: the server never posts to an address a player chose.
+  const due = ((data ?? []) as Due[]).filter((d) => PUSH_SERVICE.test(d.endpoint));
 
   const gone: string[] = [];
   let sent = 0;
@@ -51,8 +55,9 @@ Deno.serve(async (req) => {
         await webpush.sendNotification(
           { endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } },
           JSON.stringify({ title: d.title, body: d.body, tag: d.tag }),
-          // A reminder an hour late is no reminder.
-          { TTL: 3600, urgency: 'normal' },
+          // A reminder an hour late is no reminder. A push service that has not answered in ten
+          // seconds is given up on, so one slow address cannot hold up the run.
+          { TTL: 3600, urgency: 'normal', timeout: 10_000 },
         );
         sent++;
       } catch (e) {

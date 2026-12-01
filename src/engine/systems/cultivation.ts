@@ -622,7 +622,7 @@ function headlineFigures(s: GameState, mods: ModifierTotals): HeadlineFigures {
 export function lastBreakthroughChange(state: GameState): { realm: number; before: HeadlineFigures; after: HeadlineFigures } | null {
   const last = state.player.lastRealmChange;
   if (!last || last.realm !== state.player.realm) return null;
-  const rec = [...(state.player.breakthroughLog ?? [])].reverse().find((r) => r.outcome === 'success');
+  const rec = (state.player.breakthroughLog ?? []).findLast((r) => r.outcome === 'success');
   if (!rec || rec.realm !== last.realm || rec.age !== last.age) return null;
   return last;
 }

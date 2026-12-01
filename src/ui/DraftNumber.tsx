@@ -74,7 +74,8 @@ export function DraftNumber({
         if (draft !== null) commit(e.currentTarget.value);
       }}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' && draft !== null) commit(e.currentTarget.value);
+        // Not while a Chinese or Japanese keyboard is still composing: its Enter picks the character.
+        if (e.key === 'Enter' && !e.nativeEvent.isComposing && draft !== null) commit(e.currentTarget.value);
         else if (e.key === 'Escape' && draft !== null) {
           // Back to what it held; the Escape goes on to close whatever the box sits in.
           setDraft(null);

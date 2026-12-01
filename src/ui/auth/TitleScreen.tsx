@@ -106,11 +106,16 @@ export function TitleScreen() {
   const target = continueTarget(snap);
   const signedIn = snap.status === 'roster' && snap.email !== null;
 
+  // Signed in by a link (an email's, or anyone's): show whose account this is, once (security audit 2026-12-01).
   useEffect(() => {
-    if (autoTried || !target.ready) return;
+    if (snap.linkSignIn && signedIn) setPanel('account');
+  }, [snap.linkSignIn, signedIn]);
+
+  useEffect(() => {
+    if (autoTried || !target.ready || snap.linkSignIn) return;
     autoTried = true;
     if (settings.skipMenu && target.meta) target.go();
-  }, [target, settings.skipMenu]);
+  }, [target, settings.skipMenu, snap.linkSignIn]);
 
   return (
     <div className="title">
@@ -232,12 +237,21 @@ export function TitleScreen() {
       )}
 
       {panel === 'account' && (
-        <Modal title="Account" onClose={() => setPanel(null)}>
+        <Modal
+          title="Account"
+          onClose={() => {
+            setPanel(null);
+            session.seenLinkSignIn();
+          }}
+        >
           <div className="col">
             {snap.email ? (
               <>
                 <div className="faint text-xs">Signed in as</div>
                 <div style={{ wordBreak: 'break-all' }}>{snap.email}</div>
+                {snap.linkSignIn && (
+                  <div className="muted text-sm">You were signed in by a link. If this is not your account, sign out now.</div>
+                )}
                 <div className="muted text-sm">Your cultivators are kept in this account, on every device you sign in on.</div>
                 <button className="danger" onClick={() => void session.signOut().then(() => setPanel(null))}>
                   Sign out

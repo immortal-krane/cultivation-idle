@@ -612,7 +612,7 @@ export const SKILL_NOUN: Record<SkillId, string> = {
 
 /** The title a level of a profession carries: "Master Alchemist". */
 export function skillTitle(skill: SkillId, level: number): string {
-  const rank = [...SKILL_TITLE_RANKS].reverse().find((r) => level >= r.level) ?? SKILL_TITLE_RANKS[0];
+  const rank = SKILL_TITLE_RANKS.findLast((r) => level >= r.level) ?? SKILL_TITLE_RANKS[0];
   return `${rank.rank} ${SKILL_NOUN[skill]}`;
 }
 

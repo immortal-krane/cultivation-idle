@@ -8,7 +8,7 @@ import { currentRegionId, regionName } from './place';
 
 /** How the world addresses you now. */
 export function standing(state: GameState): (typeof STANDINGS)[number] {
-  return [...STANDINGS].reverse().find((s) => state.player.realm >= s.from) ?? STANDINGS[0];
+  return STANDINGS.findLast((s) => state.player.realm >= s.from) ?? STANDINGS[0];
 }
 
 /** How a region receives you, or null if you are no one special there. */
@@ -16,7 +16,7 @@ export function regardIn(state: GameState, regionId: string): (typeof REGARDS)[n
   const region = REGION_MAP_BY_ID[regionId];
   if (!region) return null;
   const gap = state.player.realm - region.realmReq;
-  return [...REGARDS].reverse().find((r) => gap >= r.gap) ?? null;
+  return REGARDS.findLast((r) => gap >= r.gap) ?? null;
 }
 
 /** The courtesy price where you stand, as a share off (0 to 1). */

@@ -6,6 +6,16 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 /** True when the Supabase project URL and public (anon) key are provided via .env.local. */
 export const cloudConfigured = Boolean(url && anonKey);
 
+/**
+ * The page opened on a link that signs in (an email's confirmation or reset link, or anyone's link
+ * carrying tokens). Read before the client below takes the tokens out of the address. A link can
+ * sign this browser into any account, so the game then shows which one (security audit 2026-12-01).
+ */
+export function isSignInLink(hash: string, search: string): boolean {
+  return /(^|[#?&])(access_token|refresh_token|code|token_hash)=/.test(hash + search);
+}
+export const openedBySignInLink = typeof window !== 'undefined' && isSignInLink(window.location.hash, window.location.search);
+
 export const supabase: SupabaseClient | null = cloudConfigured
   ? createClient(url!, anonKey!, {
       auth: {

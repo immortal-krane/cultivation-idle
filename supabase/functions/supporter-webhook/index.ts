@@ -67,23 +67,25 @@ Deno.serve(async (req) => {
   }
   const obj = event.data?.object;
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
-  const now = new Date().toISOString();
 
   if (event.type === 'checkout.session.completed') {
     const userId = obj?.client_reference_id;
     // A payment that clears later (a bank transfer) is not paid yet; the card payments this sells are.
     if (!userId || !UUID.test(userId) || obj?.payment_status !== 'paid') return new Response('Nothing to record.', { status: 200 });
-    // The payment's id, which a refund names; the session's when there is none.
+    // The payment's id, which a refund names; the session's when there is none. Each payment is its own
+    // order (migration 028), so a second payment for an account, or a refund of it, leaves the first alone.
     const orderId = String(obj.payment_intent ?? obj.id);
-    const { error } = await admin.from('supporters').upsert({ user_id: userId, order_id: orderId, refunded: false, updated_at: now }, { onConflict: 'user_id' });
+    const { data: recorded, error } = await admin.rpc('record_supporter_purchase', { buyer: userId, paid_order: orderId });
     if (error) return new Response('Could not record it.', { status: 500 });
-    return new Response('Recorded.', { status: 200 });
+    // No such account: nothing to record, and Stripe should not keep retrying.
+    return new Response(recorded ? 'Recorded.' : 'Nothing to record.', { status: 200 });
   }
 
   if (event.type === 'charge.refunded') {
-    // Only a refund of the whole payment closes the pack.
+    // Only a refund of the whole payment closes the pack. Kept even when its purchase has not arrived
+    // yet, so the purchase cannot open the pack afterwards.
     if (!obj?.refunded || !obj.payment_intent) return new Response('Nothing to record.', { status: 200 });
-    const { error } = await admin.from('supporters').update({ refunded: true, updated_at: now }).eq('order_id', String(obj.payment_intent));
+    const { error } = await admin.rpc('record_supporter_refund', { refunded_order: String(obj.payment_intent) });
     if (error) return new Response('Could not record it.', { status: 500 });
     return new Response('Recorded.', { status: 200 });
   }
