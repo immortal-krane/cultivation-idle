@@ -363,7 +363,8 @@ const list: ItemDef[] = [
     // A scroll, as every other manual is: a plain yellow square read as a missing picture (AaruOP).
     icon: '📜',
     sellPrice: 30000,
-    description: 'A Heaven-grade cultivation manual left behind by an ancient inheritance.',
+    // Earth-grade, as the Techniques page shows them (Zero-Cold, 2026-11-29: the slip said Heaven).
+    description: 'An Earth-grade cultivation manual left behind by an ancient inheritance.',
     teaches: { kind: 'manual', id: manual },
   })),
 

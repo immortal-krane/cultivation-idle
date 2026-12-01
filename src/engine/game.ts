@@ -224,6 +224,7 @@ import {
   type DevourResult,
   type SubdueResult,
   temperTreasure,
+  toggleTreasureLock,
 } from './systems/treasures';
 import {
   abandonMission,
@@ -3010,6 +3011,11 @@ export class Game implements GameContext {
     toggleLock(this, itemId);
     this.commit();
   }
+  /** Lock or unlock a treasure against being devoured (systems/treasures.ts). */
+  toggleTreasureLock(uid: number): void {
+    toggleTreasureLock(this, uid);
+  }
+
 
   sellJunk(): number {
     const paid = sellJunk(this);

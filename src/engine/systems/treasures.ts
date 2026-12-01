@@ -262,6 +262,23 @@ export function attune(ctx: GameContext, slot: number, uid: number | null): void
   ctx.invalidate();
 }
 
+/**
+ * A treasure locked against being eaten, kept beside the locked items as `treasure:<uid>` (Legion,
+ * 2026-11-29: a set kept in the vault, unattuned, was one wrong press from being fed).
+ */
+export function treasureLocked(state: GameState, uid: number): boolean {
+  return (state.locked ?? []).includes(`treasure:${uid}`);
+}
+
+/** Lock or unlock a treasure against being devoured. */
+export function toggleTreasureLock(ctx: GameContext, uid: number): void {
+  const s = ctx.state;
+  if (!findTreasure(s, uid)) return;
+  const key = `treasure:${uid}`;
+  s.locked = (s.locked ?? []).includes(key) ? s.locked.filter((k) => k !== key) : [...(s.locked ?? []), key];
+  ctx.invalidate();
+}
+
 export function canDevour(state: GameState, eaterUid: number, foodUid: number): string | null {
   const eater = findTreasure(state, eaterUid);
   const food = findTreasure(state, foodUid);
@@ -276,6 +293,7 @@ function devourBlocker(state: GameState, eater: TreasureInstance, food: Treasure
   if (!food.subdued) return 'The one being devoured must be subdued first.';
   // An attuned treasure is never food: release it from its slot first (XjoeCZ fed his by mistake).
   if (state.treasures.attuned.includes(food.uid)) return 'It is attuned. Release it from its slot first.';
+  if (treasureLocked(state, food.uid)) return 'It is locked. Unlock it first.';
   const eaterDef = treasureDef(eater);
   const foodDef = treasureDef(food);
   if (eaterDef.artificial) return 'A treasure made by hand cannot devour. It can only be devoured.';

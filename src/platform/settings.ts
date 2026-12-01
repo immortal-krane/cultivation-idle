@@ -99,6 +99,8 @@ export interface DeviceSettings {
    * puppets turned up the same herb dozens of times a minute (Blackshard, 2026-11-27).
    */
   chronicleFinds: boolean;
+  /** The low drone under the music, which swells and falls like waves (Drysh, 2026-11-30: wanted it off, the rest kept). */
+  drone: boolean;
   /** The walk's Draw/Sheathe key, as a KeyboardEvent code (world3d/sword.ts): the first key the walk lets you change. */
   swordKey: string;
   /**
@@ -210,6 +212,7 @@ const DEFAULTS: DeviceSettings = {
   chronicleCrafts: true,
   chronicleFinds: true,
   readyList: true,
+  drone: true,
 };
 
 /**

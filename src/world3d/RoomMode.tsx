@@ -9,7 +9,7 @@ import { CROP_BY_ID } from '../data/farming';
 import { SKILL_ACTIONS } from '../data/skills';
 import { COMPANION_BY_ID } from '../data/companions';
 import { PlotCard } from '../ui/pages/ArtisanPanels';
-import { DECOR, fieldPlots, FURNITURE, ROOM_D, ROOM_ENTRY, ROOM_W, roomName, roomSolids, roomsOpen, standBlocker, WALL_H, type FurnitureKind, type Furnishing, type RoomKey } from '../data/abodeRooms';
+import { DECOR, fieldPlots, FURNITURE, OWN_PER_ROOM, ROOM_D, ROOM_ENTRY, ROOM_W, roomName, roomSolids, roomsOpen, standBlocker, WALL_H, type FurnitureKind, type Furnishing, type RoomKey } from '../data/abodeRooms';
 import { furnitureModifierSources, LAYOUTS_MAX, layoutMissing, roomLayouts, roomPieces } from '../engine/systems/furniture';
 import { beastLevel, companionSlotCount, findBeast } from '../engine/systems/beasts';
 import { affinity, timeCheck } from '../engine/systems/companions';
@@ -249,6 +249,10 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
             <span className="text-sm">Click a piece to pick it up, or place one of your own.</span>
           )}
           <h3>Your furniture</h3>
+          {/* How many of your own the room takes, and how many stand in it (Adorian, 2026-11-30). */}
+          <span className="text-sm">
+            This room holds {OWN_PER_ROOM} pieces of your own: {pieces.filter((p) => p.own).length} placed.
+          </span>
           {owned.length ? (
             <ul className="room-owned">
               {owned.map((d) => (

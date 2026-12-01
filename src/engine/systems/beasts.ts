@@ -254,31 +254,43 @@ export function foodsToLevel(state: GameState, uid: number, itemId: string, leve
   return Math.max(0, Math.ceil((target - beast.xp) / each));
 }
 
+/**
+ * Feed a beast up to `qty` of a food, one at a time so nothing is wasted. Past its tamer's cap it no
+ * longer grows, but a beast core still raises its blood purity (to FEED_PURITY_CAP) and one meal still
+ * warms it (JOLicorice, 2026-11-30: a beast at its limit could not be fed at all, so its purity was stuck).
+ */
 export function feedBeast(g: GameContext, uid: number, itemId: string, qty = 1): number {
   const s = g.state;
   const beast = findBeast(s, uid);
   const value = feedValue(itemId);
   if (!beast || value <= 0) return 0;
   const cap = beastLevelCap(s);
+  const purityEach = CORE_PURITY[itemId] ?? 0;
   let fed = 0;
+  let grew = 0;
   const before = beastLevel(s, beast);
-  // Feed one at a time so nothing is wasted once the beast reaches its tamer's cap.
-  while (fed < qty && itemCount(s, itemId) > 0 && beastLevelFromXp(beast.xp) < cap) {
+  while (fed < qty && itemCount(s, itemId) > 0) {
+    const growing = beastLevelFromXp(beast.xp) < cap;
+    const purifying = purityEach > 0 && beastPurity(beast) < FEED_PURITY_CAP;
+    const warming = fed === 0 && beastFeeling(beast) < 100;
+    if (!growing && !purifying && !warming) break;
     removeItem(s, itemId, 1);
-    beast.xp += feedEach(s, itemId, beast.species);
+    if (growing) {
+      beast.xp += feedEach(s, itemId, beast.species);
+      grew++;
+    }
+    if (purifying) beast.purity = Math.min(FEED_PURITY_CAP, beastPurity(beast) + purityEach);
     fed++;
   }
   if (fed === 0) {
-    g.log(`${BEAST_BY_ID[beast.species].name} is too full to grow further. Raise your Beast Taming level.`, 'warning');
+    g.log(`${BEAST_BY_ID[beast.species].name} is too full to grow further, and this gives it nothing more. Raise your Beast Taming level.`, 'warning');
     return 0;
   }
-  tamingXp(g, value * fed * FEED_TAMING_XP_MULT);
+  if (grew > 0) tamingXp(g, value * grew * FEED_TAMING_XP_MULT);
   addStat(s, 'beastsFed', fed);
   beast.fedAt = s.time.worldSec;
   const warmth = likesDish(beast.species, itemId) ? FEELING_PER_LIKED : FEELING_PER_FEED;
   beast.feeling = Math.min(100, beastFeeling(beast) + Math.min(FEELING_FEED_MAX, warmth * fed));
-  const purityEach = CORE_PURITY[itemId] ?? 0;
-  if (purityEach > 0 && beastPurity(beast) < FEED_PURITY_CAP) beast.purity = Math.min(FEED_PURITY_CAP, beastPurity(beast) + purityEach * fed);
   const after = beastLevel(s, beast);
   if (after > before) {
     g.log(`${BEAST_BY_ID[beast.species].name} grows to level ${after}.`, 'success');

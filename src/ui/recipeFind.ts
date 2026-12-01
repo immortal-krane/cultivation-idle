@@ -1,6 +1,7 @@
 import { ITEMS } from '../data/items';
 import { PUPPET_BY_ITEM } from '../data/puppets';
 import type { ItemCategory, SkillActionDef, WeaponType } from '../data/types';
+import { modifierLabel } from './format';
 
 // Finding a recipe on a profession's page (the roadmap's recipe search). XjoeCZ, of Puppetry: "there
 // are many recipes, I take long to find what I need", and Artifact Forging has 120 of them. A
@@ -36,10 +37,22 @@ export function recipeKinds(actions: SkillActionDef[]): string[] {
   return kinds.length > 1 ? kinds : [];
 }
 
-/** Whether a recipe answers to the words typed: in its name, what it makes or what it takes. */
+/** What a made item does, in words: its description and the bonuses it gives, for the search. */
+function whatItDoes(itemId: string): string {
+  const def = ITEMS[itemId];
+  if (!def) return '';
+  const mods = [...(def.pill?.buff?.modifiers ?? []), ...(def.talisman?.buff?.modifiers ?? []), ...(def.equip?.modifiers ?? [])];
+  return [def.description ?? '', ...mods.map((m) => modifierLabel(m.key))].join(' ');
+}
+
+/**
+ * Whether a recipe answers to the words typed: in its name, what it makes or what it takes, or what
+ * the thing it makes does (Ava, 2026-11-29: "temper" found the Body Tempering Pill, not the Iron
+ * Marrow Pill that speeds tempering).
+ */
 export function recipeMatches(a: SkillActionDef, query: string): boolean {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return true;
-  const said = [a.name, a.description ?? '', ...[...a.outputs, ...a.inputs].map((i) => ITEMS[i.itemId]?.name ?? '')].join(' ').toLowerCase();
+  const said = [a.name, a.description ?? '', ...[...a.outputs, ...a.inputs].map((i) => ITEMS[i.itemId]?.name ?? ''), ...a.outputs.map((o) => whatItDoes(o.itemId))].join(' ').toLowerCase();
   return words.every((w) => said.includes(w));
 }

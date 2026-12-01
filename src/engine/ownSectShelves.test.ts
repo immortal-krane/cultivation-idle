@@ -63,7 +63,7 @@ it('raids come down from the Upper Lands once you have come up, harder, and neve
   const upperNames = new Set(UPPER_SECTS.map((x) => x.name));
   const above = leader(UPPER_OPENS + 2);
   const below = leader(UPPER_OPENS - 1);
-  const rolls = (g: Game) => Array.from({ length: 80 }, () => rollRaid(g.state));
+  const rolls = (g: Game) => Array.from({ length: 80 }, () => rollRaid(g.state)!);
   expect(rolls(above).some((r) => upperNames.has(r.from))).toBe(true);
   expect(rolls(below).some((r) => upperNames.has(r.from))).toBe(false);
 });

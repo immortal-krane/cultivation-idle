@@ -29,7 +29,7 @@ export function DeviceSettingsFields({ group = 'all' }: { group?: DeviceGroup })
     </label>
   );
 
-  const toggle = (label: string, key: 'muted' | 'visualEffects' | 'reducedMotion' | 'lightWalk' | 'bareWalk' | 'walking' | 'compactHeader' | 'compactView' | 'skipMenu' | 'codexTick', hint: string) => (
+  const toggle = (label: string, key: 'muted' | 'visualEffects' | 'reducedMotion' | 'lightWalk' | 'bareWalk' | 'walking' | 'compactHeader' | 'compactView' | 'skipMenu' | 'codexTick' | 'drone', hint: string) => (
     <label className="setting-row" key={key}>
       <span>
         {label}
@@ -52,6 +52,7 @@ export function DeviceSettingsFields({ group = 'all' }: { group?: DeviceGroup })
       {show('sound') && slider('Master volume', 'masterVolume')}
       {show('sound') && slider('Sound effects', 'sfxVolume')}
       {show('sound') && slider('Music', 'musicVolume')}
+      {show('sound') && toggle('Drone under the music', 'drone', 'The low hum that swells and falls like waves. Off keeps the music and effects.')}
       {show('sound') && toggle('Mute everything', 'muted', 'Silences effects and music.')}
       {show('motion') && toggle('Visual effects', 'visualEffects', 'Breakthrough ripples, flashes and lightning, and the movement and numbers in a fight.')}
       {show('motion') && toggle('Reduced motion', 'reducedMotion', 'Replaces movement with gentle fades.')}

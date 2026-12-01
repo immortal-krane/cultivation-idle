@@ -24,6 +24,7 @@ import {
   affinityLabel,
   attunedTreasures,
   canDevour,
+  treasureLocked,
   devourValue,
   previewFeed,
   effectivePotency,
@@ -515,6 +516,7 @@ function TreasureCard({
               </div>
             )
           )}
+          {!choosingFood && <LockTreasure uid={inst.uid} />}
         </>
       ) : (
         <>
@@ -972,6 +974,17 @@ function TemperButton({ inst, onMessage }: { inst: TreasureInstance; onMessage: 
   return (
     <button className="small" disabled={!!blocked} title={title} onClick={() => onMessage(game.temperTreasure(inst.uid)?.text ?? null)}>
       {label}
+    </button>
+  );
+}
+
+/** Lock a treasure so no other can eat it (systems/treasures.ts, treasureLocked). */
+function LockTreasure({ uid }: { uid: number }) {
+  const game = useGame();
+  const locked = treasureLocked(game.state, uid);
+  return (
+    <button className="small ring-switch" aria-pressed={locked} onClick={() => game.toggleTreasureLock(uid)} title="A locked treasure cannot be devoured by another">
+      <span aria-hidden="true">🔒</span> {locked ? 'Locked' : 'Lock'}
     </button>
   );
 }

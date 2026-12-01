@@ -44,8 +44,14 @@ export function nextIdeaBlocker(state: GameState, id: DaoId): string | null {
   if (have < room) return null;
   const level = state.daos[id]?.level ?? 0;
   const needLevel = IDEA_LEVELS[have];
-  if (level < needLevel) return `The ${['first', 'second', 'third', 'fourth', 'fifth'][have]} idea opens at ${DAO_LEVEL_NAMES[needLevel]}`;
-  return `Your realm holds ${room} ${room === 1 ? 'idea' : 'ideas'} in a Dao; ${realmTitle(IDEA_REALMS[have])} holds more`;
+  const needRealm = IDEA_REALMS[have];
+  // Both must be met (Dreamare, 2026-11-29: level 8 said only "opens at Unity with the Dao", and Unity
+  // alone did not open it before Earth Immortal).
+  if (level < needLevel) {
+    const realmToo = state.player.realm < needRealm ? `, in ${realmTitle(needRealm)} or above` : '';
+    return `The ${['first', 'second', 'third', 'fourth', 'fifth'][have]} idea opens at ${DAO_LEVEL_NAMES[needLevel]}${realmToo}`;
+  }
+  return `Your realm holds ${room} ${room === 1 ? 'idea' : 'ideas'} in a Dao; ${realmTitle(needRealm)} holds more`;
 }
 
 /** Understand one of a Dao's ideas, chosen by its index. True if it was understood. */

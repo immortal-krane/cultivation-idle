@@ -124,11 +124,13 @@ export function harvest(g: GameContext, index: number): boolean {
   if (regrowth && chance(s.rng, regrowth / 100)) {
     // Forest Memory: it remembers being half grown.
     s.farming.plots[index] = { crop: crop.id, growthSec: atUnity(s, 'wood') ? growthTarget(crop) / 2 : 0, fertilized: false };
+    // Auto-replant fertilises a regrown field as it does a sown one: it returned before it did
+    // (TvStatic, 2026-12-01: Forge Ash missing on the fields Regrowth brought back).
+    if (s.farming.auto) fertiliseBest(g, index, crop);
     return true;
   }
   if (s.farming.auto && itemCount(s, crop.seed) > 0 && plant(g, index, crop.id, true)) {
-    const best = bestFertiliser(s, crop);
-    if (best) fertilize(g, index, best);
+    fertiliseBest(g, index, crop);
   } else if (s.farming.auto) {
     // Left empty for want of seed: the field remembers what it grew, so it can say why it stopped.
     s.farming.plots[index].last = crop.id;
@@ -136,9 +138,15 @@ export function harvest(g: GameContext, index: number): boolean {
   return true;
 }
 
+/** The fertiliser that suits this crop best, of those you hold, worked into the field (auto-replant). */
+function fertiliseBest(g: GameContext, index: number, crop: CropDef): void {
+  const best = bestFertiliser(g.state, crop);
+  if (best) fertilize(g, index, best);
+}
+
 /**
  * Plant every empty field with one crop, as far as the seeds go (roadmap stage 52: several plots set
- * up together). Pill Dregs go on each while they last, as auto-replant does. Returns how many were planted.
+ * up together). With auto-replant on, each takes the fertiliser that suits it, as a replanted field does. Returns how many were planted.
  */
 export function plantEmpty(g: GameContext, cropId: string): number {
   const s = g.state;
@@ -146,7 +154,7 @@ export function plantEmpty(g: GameContext, cropId: string): number {
   for (let i = 0; i < plotCount(s); i++) {
     if (s.farming.plots[i].crop) continue;
     if (!plant(g, i, cropId, true)) break;
-    if (s.farming.auto && itemCount(s, FERTILIZER) > 0) fertilize(g, i);
+    if (s.farming.auto && CROP_BY_ID[cropId]) fertiliseBest(g, i, CROP_BY_ID[cropId]);
     n++;
   }
   return n;

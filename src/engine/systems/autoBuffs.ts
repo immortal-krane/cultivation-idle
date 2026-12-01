@@ -33,18 +33,57 @@ export function autoBuffOf(itemId: string): { id: string; name: string } | null 
   return null;
 }
 
+/** What you must be doing for a kept-up item to be taken again. */
+export type AutoBuffWhen = 'meditate' | 'profession' | 'nurtureSoul' | 'temper';
+
+/** The modifier that ties a bonus to one activity, and that activity. */
+const ONLY_HELPS: [string, AutoBuffWhen][] = [
+  ['skillXpPct', 'profession'],
+  ['soulPacePct', 'nurtureSoul'],
+  ['temperingPct', 'temper'],
+];
+
 /**
- * When a kept-up item is taken again: while meditating, or for one that helps professions (the
- * Treatise on the Crafts), while you work one. It was meditating only, so the Treatise ran out
- * mid-craft and was never taken again (geprochi, 2026-11-22).
+ * When a kept-up item is taken again: while meditating, or for one that only helps one other thing,
+ * while you do that thing. A profession's bonus (the Treatise on the Crafts) while you work one
+ * (geprochi, 2026-11-22); a soul pill while you nurture the soul (Atyi, 2026-11-30: the Still Soul
+ * Pill waited for meditation, where it does nothing); a tempering pill while you temper (Summer Leon,
+ * 2026-11-28: the Iron Marrow Pill).
  */
-export function autoBuffWhen(itemId: string): 'meditate' | 'profession' {
+export function autoBuffWhen(itemId: string): AutoBuffWhen {
   const def = ITEMS[itemId];
   const mods = def?.pill?.buff?.modifiers ?? def?.talisman?.buff?.modifiers ?? [];
-  return mods.length > 0 && mods.every((m) => m.key === 'skillXpPct') ? 'profession' : 'meditate';
+  for (const [key, when] of ONLY_HELPS) {
+    if (mods.length > 0 && mods.every((m) => m.key === key)) return when;
+  }
+  return 'meditate';
 }
 
-/** Whether you keep this one up (while meditating, or while working a profession: autoBuffWhen). */
+/** What you are doing now, as autoBuffWhen names it, or null when it is none of them. */
+function doingNow(state: GameState): AutoBuffWhen | null {
+  switch (state.action?.type) {
+    case 'meditate':
+      return 'meditate';
+    case 'skill':
+      return 'profession';
+    case 'nurtureSoul':
+      return 'nurtureSoul';
+    case 'temper':
+      return 'temper';
+    default:
+      return null;
+  }
+}
+
+/** The words for an activity: "Keep up while {…}", "Waits for {…}". */
+export const AUTO_BUFF_WHEN_WORDS: Record<AutoBuffWhen, { while: string; waits: string }> = {
+  meditate: { while: 'meditating', waits: 'meditation' },
+  profession: { while: 'working a profession', waits: 'a profession' },
+  nurtureSoul: { while: 'nurturing the soul', waits: 'soul nurturing' },
+  temper: { while: 'tempering', waits: 'tempering' },
+};
+
+/** Whether you keep this one up (while meditating, or while doing what it helps: autoBuffWhen). */
 export function keptUp(state: GameState, itemId: string): boolean {
   return state.autoBuffs.includes(itemId);
 }
@@ -156,11 +195,9 @@ export function autoBuffStatus(ctx: GameContext, itemId: string): AutoBuffStatus
     }
   }
   const when = autoBuffWhen(itemId);
-  const doing = s.action?.type === 'meditate' ? 'meditate' : s.action?.type === 'skill' ? 'profession' : null;
-  if (doing !== when) {
-    return when === 'profession'
-      ? { kind: 'idle', label: 'Waits for a profession', detail: 'Taken while you work a profession.' }
-      : { kind: 'idle', label: 'Waits for meditation', detail: 'Taken while you meditate.' };
+  if (doingNow(s) !== when) {
+    const w = AUTO_BUFF_WHEN_WORDS[when];
+    return { kind: 'idle', label: `Waits for ${w.waits}`, detail: `Taken while ${w.while}.` };
   }
   return { kind: 'ready', label: 'Taken now', detail: 'Taken as its bonus runs out.' };
 }
@@ -171,11 +208,11 @@ export function autoBuffWaiting(ctx: GameContext, itemId: string): string | null
   return st.kind === 'active' || st.kind === 'ready' || st.kind === 'idle' ? null : st.label;
 }
 
-/** While meditating (or working a profession, for a profession's bonus), take again each marked item whose bonus has run out. */
+/** While meditating (or doing the one thing a bonus helps: autoBuffWhen), take again each marked item whose bonus has run out. */
 export function tickAutoBuffs(ctx: GameContext): void {
   const s = ctx.state;
   if (settlePauses(s)) ctx.invalidate();
-  const doing = s.action?.type === 'meditate' ? 'meditate' : s.action?.type === 'skill' ? 'profession' : null;
+  const doing = doingNow(s);
   if (!s.autoBuffs.length || !doing) return;
   for (const id of s.autoBuffs) {
     if (autoBuffWhen(id) !== doing) continue;

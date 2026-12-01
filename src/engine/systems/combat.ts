@@ -1300,9 +1300,16 @@ export function killSpoils(g: GameContext, m: MonsterDef): void {
   const s = g.state;
   earnStones(s, randInt(s.rng, m.spiritStones[0], m.spiritStones[1]), 'Hunting');
   rollLoot(g, m.loot, m.name);
-  // A king that holds the rare material your next body realm needs leaves it, once a life.
+  kingSpoils(g, m);
+}
+
+/**
+ * What a king leaves wherever it falls, in the wilds or in a dungeon: the rare material your next body
+ * realm needs (once a life), and the next soul realm's remnant (the Soul Road). A dungeon's kills never
+ * reached it, so a king met only in a dungeon (The Last Abbot) never left its blood (Legion, 2026-11-29).
+ */
+function kingSpoils(g: GameContext, m: MonsterDef): void {
   roadSpoils(g, m.id);
-  // And one that holds the next soul realm's remnant (the Soul Road).
   soulSpoils(g, m.id);
 }
 
@@ -1346,6 +1353,7 @@ function onKill(g: GameContext, m: MonsterDef): void {
     return;
   }
   if (action?.type === 'dungeon') {
+    kingSpoils(g, m);
     const d = DUNGEON_BY_ID[action.dungeonId];
     if (action.index + 1 < d.monsters.length) {
       action.index++;
