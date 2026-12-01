@@ -1,6 +1,49 @@
 [
   {
     "date": "2026-11-30",
+    "title": "Crafts that connect",
+    "intro": "The professions feed each other now, and there is more to do at the station if you want it: refined materials, inventions, hidden recipes, craft unions, a spirit garden with a tree that lasts, and Fishing.",
+    "sections": [
+      {
+        "heading": "The work of your hands",
+        "items": [
+          "Gathering bonuses past 80% are no longer wasted: half of the rest is a chance of a triple haul, or one more batch when a craft keeps its ingredients. Worker puppets keep the old limit.",
+          "Divination, Spirit Farming and Enchanting have tools of their own, forged at the anvil: a divining board, a spirit hoe and an engraving stylus.",
+          "Enchanting can be worked by hand at a new glyph stone in the Forge: seal each node as the light crosses it.",
+          "A batch far above its usual grade shows an omen. A batch worked by hand can be pushed further for more quality, at the risk of that batch alone bursting. A Heaven-Grade pill worked by hand calls a small tribulation you can stand through for more, or let pass.",
+          "At level 99, with the finest tool and the craft's room built to the top, a hand-worked batch now and then gives a masterpiece, a grade above the top, kept on the Legacy page."
+        ]
+      },
+      {
+        "heading": "Materials that link the crafts",
+        "items": [
+          "Ten refined materials, each made by one craft from another's goods: ingots and woven silk at the anvil, extracts, ink and venom extract at the cauldron, pressed paper at the talisman desk.",
+          "Work one into Forging, Alchemy or Talisman Crafting from the setup for finer batches. At the anvil its property forges a stat into a matching piece: sharpness makes a blade Keen, hardness a robe Bulwark, and so on.",
+          "Three blade poisons on the talisman belt coat your blade for eight blows: venom, a foe held back, or its attack weakened.",
+          "At Alchemy 99, three refined materials make an elixir of your own invention, named for their properties and yours in every life after."
+        ]
+      },
+      {
+        "heading": "Things to find and wait for",
+        "items": [
+          "Study a crafted item in the Storage Ring, or take it apart for a material back, to understand its recipe better and learn a lost or hidden one behind it.",
+          "Alchemy and Cuisine each keep three recipes no master teaches, found by putting the right unusual ingredient in the cauldron or wok.",
+          "Leave ore in the spirit spring, ginseng in the sun, wine in the cellar or a blade under the moon, and take out what it becomes.",
+          "Every graded craft has a union with a yearly exam. Pass it for a hallmark: what that craft makes sells for more, and the union's market opens."
+        ]
+      },
+      {
+        "heading": "The garden and the water",
+        "items": [
+          "The Herb Garden's top levels give bigger harvests, and three new fertilisers each suit a kind of crop. A full garden feeds your spirit vein and eases your arrays' upkeep.",
+          "Plant a spirit tree once and it grows in every life you live, through seven stages, each with a gift that lasts.",
+          "Fishing, a new profession: five waters and the bait you make, which bait takes which fish learned by trying, spirit fish for the kitchen, and a pond that breeds them."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-11-30",
     "title": "A world that changes",
     "intro": "The world has moods, dangers and long years of its own now: weather and seasons that count, terrors to hunt, rumours and requests in every town, things to find, and ages, kingdoms and a world inside you.",
     "sections": [

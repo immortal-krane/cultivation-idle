@@ -9,7 +9,7 @@ import { actionsForSkill, SKILL_ACTIONS, SKILLS, CAPPED_XP_RATE, nextSkillTitle,
 import { recipeKnown, recipeOpen } from '../recipeFound';
 import type { GameState } from '../../engine/state';
 import type { SkillActionDef, SkillId } from '../../data/types';
-import { bonusChance, canPerform, preserveChances, rareOutputChance, comprehension, effectiveInterval, madeTwoAtATime, nextLevelEta, skillCap, skillLevel } from '../../engine/systems/skills';
+import { bonusChance, canPerform, overflowChance, preserveChances, rareOutputChance, comprehension, effectiveInterval, madeTwoAtATime, nextLevelEta, skillCap, skillLevel } from '../../engine/systems/skills';
 import { ActivityQueue } from '../ActivityQueue';
 import { jobEstimate, jobName, jobProgress, queuePaused, queueWaiting } from '../../engine/systems/activityQueue';
 import { CraftQueueControl } from '../CardQueue';
@@ -17,9 +17,16 @@ import { BatchPlan } from '../BatchPlan';
 import { planBatch, runsToHold } from '../../engine/systems/batchPlan';
 import { takeRestore } from '../returnTrip';
 import { levelProgress, MAX_COMPREHENSION, MAX_LEVEL, xpForLevel } from '../../engine/xp';
-import { Bar, ItemQty, PageHeader } from '../components';
+import { Bar, ItemQty, ModifierList, PageHeader, SteadySelect } from '../components';
+import { ELIXIR_SECONDS, elixirId, INVENTION_LEVEL, PROPERTIES, REFINED } from '../../data/refined';
+import { brewBlocker, inventions, inventionWait, keyOf } from '../../engine/systems/refined';
+import { HIDDEN_RECIPES } from '../../data/hiddenRecipes';
+import { blanksFor, experimentBlocker } from '../../engine/systems/hiddenRecipes';
+import { examBlocker, examFor, examGradeName, examHeld, HALLMARK_SELL_MULT, joinBlocker, joinFee, union, UNION_NAMES, unionMarket } from '../../engine/systems/unions';
 import { duration, fmt, fmtInt, pct, rarePct } from '../format';
 import { useGame } from '../useGame';
+import { pillStormChance, pillStormGift } from '../../engine/systems/fineCraft';
+import { caughtHere } from '../../engine/systems/fishing';
 import { SkillGlyph } from '../art/Art';
 import './profession.css';
 import { skillArt } from '../art/gameArt';
@@ -86,6 +93,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
 
       <RefuseContext.Provider value={setHalt}>
         <ProfessionNow skill={skill} halt={shownHalt} />
+        {skill === 'alchemy' && <PillStormCard />}
 
         {ownPanel}
 
@@ -95,6 +103,9 @@ export function SkillPage({ skill }: { skill: SkillId }) {
             a phone opens on recipes it can press rather than on xp and settings (2026-11-25: the first
             recipe group began at the foot of a 390 x 844 screen). */}
         <RecipeList key={skill} skill={skill} level={level} />
+        {(skill === 'alchemy' || skill === 'cuisine') && <ExperimentPanel skill={skill} />}
+        {skill === 'alchemy' && <InventionPanel />}
+        <UnionPanel skill={skill} />
       </RefuseContext.Provider>
 
       {/* The setup that decides a craft's grade, and where you stand, under the recipes they serve. */}
@@ -696,6 +707,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
   const compXp = s.skills[skill].comprehension[a.id] ?? 0;
   const interval = effectiveInterval(game, a);
   const preserve = preserveChances(game, a);
+  const overflow = overflowChance(game, a);
   const progress = active && s.action?.type === 'skill' ? s.action.progressSec / interval : 0;
 
   if (locked) {
@@ -744,8 +756,9 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       <div className="spread faint text-xs detail-2">
         <span>{interval.toFixed(2)}s</span>
         <span>{fmt(a.xp)} xp</span>
-        <span className="detail-3" title={def.kind === 'gathering' ? 'Chance to double output' : 'Chance to preserve ingredients. Queued crafts add Clockwork, a separate 5%.'}>
+        <span className="detail-3" title={def.kind === 'gathering' ? 'Chance to double output. Past 80%, half of the rest is a chance of a triple, by your own hands.' : 'Chance to preserve ingredients. Past 80%, half of the rest is a chance of one more batch, by your own hands. Queued crafts add Clockwork, a separate 5%.'}>
           {def.kind === 'gathering' ? '×2' : 'Preserve'} {pct(bonusChance(game, a), 1)}
+          {overflow > 0 && (def.kind === 'gathering' ? ' · ×3 ' : ' · one more ') + pct(overflow, 1)}
           {preserve.clockwork > 0 && ' · queued ' + pct(preserve.queued, 1)}
         </span>
       </div>
@@ -758,6 +771,22 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
           <span className={`text-xs ${canMake > 0 ? 'jade' : 'faint'}`}> · enough for {canMake.toLocaleString()}</span>
         </div>
       )}
+      {/* A cast at Fishing (roadmap stage 58): only what has bitten here so far, from the fish book.
+          Which bait takes which fish is learned by trying, so nothing else is told. */}
+      {a.fishing ? (
+        <div className="text-xs">
+          {caughtHere(s, a.id).length ? (
+            <span>
+              ➜ Caught here:{' '}
+              {caughtHere(s, a.id)
+                .map((id) => `${ITEMS[id].icon} ${ITEMS[id].name}`)
+                .join(', ')}
+            </span>
+          ) : (
+            <span className="faint">➜ Nothing caught here yet.</span>
+          )}
+        </div>
+      ) : (
       <div>
         {a.outputs.map((o) => (
           <span key={o.itemId} className="item-qty">
@@ -768,6 +797,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
           </span>
         ))}
       </div>
+      )}
       {isQualitySkill(skill) && (
         <span className="detail-3">
           <QualityPreview def={a} />
@@ -854,4 +884,224 @@ function makersByOutput(): Record<string, SkillActionDef[]> {
     }
   }
   return (makers = m);
+}
+
+/**
+ * A Heaven-Grade pill's own tribulation (roadmap stage 58, systems/fineCraft.ts), waiting on the
+ * Alchemy page until you stand through it or let it pass. Letting it pass costs nothing.
+ */
+function PillStormCard() {
+  const game = useGame();
+  const s = game.state;
+  const storm = s.crafting.pillStorm;
+  if (!storm) return null;
+  const name = ITEMS[storm.itemId]?.name ?? 'pill';
+  return (
+    <section className="panel col stack-1 mb-3 prof-now" aria-label="A pill's tribulation" role="status">
+      <div className="prof-now-line">
+        <span>
+          <strong>⛈️ Clouds over your {name}</strong>
+        </span>
+        <span className="row">
+          <button className="primary small" onClick={() => game.answerPillStorm(true)}>
+            Stand through it
+          </button>
+          <button className="small" onClick={() => game.answerPillStorm(false)}>
+            Let it pass
+          </button>
+        </span>
+      </div>
+      <span className="muted text-sm">
+        A {pct(pillStormChance(s), 0)} chance of {pillStormGift(storm.qty)} more. If a bolt gets through, one {name} is lost. Letting it pass costs nothing.
+      </span>
+    </section>
+  );
+}
+
+/**
+ * Inventing (roadmap stage 58, systems/refined.ts): an Alchemy grand master puts three refined
+ * materials together and the game names an elixir from their properties. Known inventions are kept
+ * for every life and brewed here again, at any level.
+ */
+function InventionPanel() {
+  const game = useGame();
+  const s = game.state;
+  const known = inventions(s);
+  const [picks, setPicks] = useState<string[]>(['', '', '']);
+  if (skillLevel(s, 'alchemy') < INVENTION_LEVEL && known.length === 0) return null;
+  const held = REFINED.filter((r) => (s.bank[r.id] ?? 0) > 0);
+  const key = keyOf(picks);
+  const why = brewBlocker(s, picks);
+  const wait = inventionWait(s);
+  const recipeOf = (k: string) => {
+    // The first held material of each property, to brew a known invention again in one press.
+    const props = k.split('.');
+    const ids: string[] = [];
+    for (const p of props) {
+      const r = REFINED.find((x) => x.property === p && (s.bank[x.id] ?? 0) > ids.filter((i) => i === x.id).length);
+      if (!r) return null;
+      ids.push(r.id);
+    }
+    return ids;
+  };
+  return (
+    <section className="panel col stack-2 mb-3" aria-label="Your inventions">
+      <strong>Your inventions</strong>
+      <span className="muted text-sm">
+        Three refined materials make an elixir named for their properties. A new one once a year{wait > 0 ? ` (the next in ${duration(wait)})` : ''}; each is yours for every life after.
+      </span>
+      <div className="row wrap">
+        {picks.map((p, i) => (
+          <SteadySelect
+            key={i}
+            aria-label={`Material ${i + 1}`}
+            value={p}
+            onChange={(e) => setPicks(picks.map((x, j) => (j === i ? e.target.value : x)))}
+          >
+            <option value="">Choose…</option>
+            {held.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.icon} {r.name} · {PROPERTIES[r.property].name}
+              </option>
+            ))}
+          </SteadySelect>
+        ))}
+      </div>
+      {key && (
+        <span className="text-sm">
+          {ITEMS[elixirId(key)]?.name}: <ModifierList modifiers={ITEMS[elixirId(key)]?.pill?.buff?.modifiers ?? []} /> for {duration(ELIXIR_SECONDS)}
+        </span>
+      )}
+      <div className="row wrap">
+        <button className="primary small" disabled={!!why} onClick={() => game.brewInvention(picks)}>
+          {key && known.includes(key) ? 'Brew it' : 'Invent'}
+        </button>
+        {why && picks.some(Boolean) && <span className="faint text-xs">{why}</span>}
+      </div>
+      {known.length > 0 && (
+        <div className="col stack-1">
+          {known.map((k) => {
+            const ids = recipeOf(k);
+            return (
+              <div key={k} className="spread wrap text-sm">
+                <span>{ITEMS[elixirId(k)]?.name}</span>
+                <button className="small" disabled={!ids} onClick={() => ids && game.brewInvention(ids)} title={ids ? undefined : 'You hold none of one of its materials.'}>
+                  Brew one
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * Hidden recipes (roadmap stage 58, systems/hiddenRecipes.ts): a blank line for each one not yet
+ * found, saying what it wants once your level reaches it, and Experiment: one of anything you hold
+ * into the cauldron or wok.
+ */
+function ExperimentPanel({ skill }: { skill: SkillId }) {
+  const game = useGame();
+  const s = game.state;
+  const [pick, setPick] = useState('');
+  const blanks = blanksFor(s, skill);
+  const found = HIDDEN_RECIPES.filter((h) => h.action.skill === skill).length - blanks.length;
+  // Anything held that a recipe could take: herbs, ores, woods and materials, by name.
+  const held = Object.keys(s.bank)
+    .filter((id) => (s.bank[id] ?? 0) > 0 && ['herb', 'ore', 'wood', 'material'].includes(ITEMS[id]?.category ?? '') && !ITEMS[id]?.baseId)
+    .sort((a, b) => ITEMS[a].name.localeCompare(ITEMS[b].name));
+  const vessel = skill === 'alchemy' ? 'cauldron' : 'wok';
+  return (
+    <section className="panel col stack-2 mb-3" aria-label="Recipes no master teaches">
+      <strong>Recipes no master teaches</strong>
+      <span className="muted text-sm">
+        {found} of {found + blanks.length} found. Each is opened by one unusual ingredient put in the {vessel}, and kept for every life.
+      </span>
+      {blanks.map(({ h, close }) => (
+        <div key={h.action.id} className="text-sm">
+          <span className="faint">· · · · ·</span>{' '}
+          {close ? <span>It wants {h.hint}.</span> : <span className="faint">Level {h.action.level}{h.action.realmReq ? ` · ${realmTitle(h.action.realmReq)}` : ''}</span>}
+        </div>
+      ))}
+      {blanks.length > 0 && (
+        <div className="row wrap">
+          <SteadySelect aria-label={`Ingredient to try in the ${vessel}`} value={pick} onChange={(e) => setPick(e.target.value)}>
+            <option value="">Choose an ingredient…</option>
+            {held.map((id) => (
+              <option key={id} value={id}>
+                {ITEMS[id].icon} {ITEMS[id].name} ({(s.bank[id] ?? 0).toLocaleString()})
+              </option>
+            ))}
+          </SteadySelect>
+          <button className="small" disabled={!pick || !!experimentBlocker(s, skill, pick)} onClick={() => game.experiment(skill, pick)}>
+            Experiment
+          </button>
+          <span className="faint text-xs">One is spent, whatever comes of it.</span>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/**
+ * The craft's union (roadmap stage 58, systems/unions.ts): join, this year's exam and the hallmark,
+ * and the union's market once you carry it.
+ */
+function UnionPanel({ skill }: { skill: SkillId }) {
+  const game = useGame();
+  const s = game.state;
+  const u = union(s, skill);
+  const name = UNION_NAMES[skill];
+  if (!name) return null;
+  const exam = examFor(s, skill);
+  const examWhy = examBlocker(s, skill);
+  const title = name.charAt(0).toUpperCase() + name.slice(1);
+  return (
+    <details className="panel venue mb-3">
+      <summary>
+        {title}
+        <span className="faint text-sm"> · {u.hallmark ? 'you carry its hallmark' : u.joined ? 'a member' : 'not a member'}</span>
+      </summary>
+      <div className="col stack-2">
+        <span className="muted text-sm">
+          A hall in every city. Each year it sets an exam; pass it and your work carries the union's hallmark for this life: what your {SKILLS[skill].name} makes sells for {Math.round((HALLMARK_SELL_MULT - 1) * 100)}% more, and the union's market opens to you.
+        </span>
+        {!u.joined ? (
+          <div className="row wrap">
+            <button className="small primary" disabled={!!joinBlocker(s, skill)} onClick={() => game.joinUnion(skill)}>
+              Join for 💠 {fmt(joinFee(s))}
+            </button>
+            {joinBlocker(s, skill) && <span className="faint text-xs">{joinBlocker(s, skill)}</span>}
+          </div>
+        ) : exam ? (
+          <div className="col stack-1">
+            <span className="text-sm">
+              This year's exam: {exam.qty} {exam.def.name} at {examGradeName(skill, exam.tier)} or finer. You hold {examHeld(s, exam).toLocaleString()}.
+            </span>
+            <div className="row wrap">
+              <button className="small primary" disabled={!!examBlocker(s, skill)} onClick={() => game.sitExam(skill)}>
+                Hand it in
+              </button>
+              {examWhy && <span className="faint text-xs">{examWhy}</span>}
+            </div>
+          </div>
+        ) : (
+          <span className="faint text-sm">The union has no exam for you yet. Raise the craft a little.</span>
+        )}
+        {u.hallmark &&
+          unionMarket(skill).map((g) => (
+            <div key={g.itemId} className="spread wrap text-sm">
+              <span>
+                {ITEMS[g.itemId].icon} {ITEMS[g.itemId].name} · 💠 {fmt(g.price)}
+              </span>
+              <button className="small" disabled={s.spiritStones < g.price * 10} onClick={() => game.buyFromUnion(skill, g.itemId, 10)}>
+                Buy 10
+              </button>
+            </div>
+          ))}
+      </div>
+    </details>
+  );
 }

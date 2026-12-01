@@ -31,7 +31,7 @@ export function inscribeBlocker(state: GameState, holder: GlyphHolder, socket: n
   if (!glyph) return 'That is not a glyph.';
   const name = GLYPH_KINDS.find((k) => k.id === glyph.kind)?.name;
   if (glyph.slot === 'tool' ? !isTool(holder) : glyph.slot !== holder) {
-    return `A Glyph of ${name} belongs on ${glyph.slot === 'tool' ? 'an axe, a pickaxe, a sickle or a leash' : `your ${glyph.slot}`}.`;
+    return `A Glyph of ${name} belongs on ${glyph.slot === 'tool' ? 'a tool: an axe, a pickaxe, a sickle, a leash, a divining board, a spirit hoe or a stylus' : `your ${glyph.slot}`}.`;
   }
   if (socket < 0 || socket >= socketCount(state)) return 'That socket is not open yet.';
   if (itemCount(state, itemId) <= 0) return 'You have none.';

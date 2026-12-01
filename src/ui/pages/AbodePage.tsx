@@ -24,7 +24,12 @@ import {
   roomUpgradeCheck,
 } from '../../engine/systems/abode';
 import { formationSlotCount } from '../../engine/systems/formations';
-import { ConfirmButton, ItemQty, ModifierList, PageHeader } from '../components';
+import { AGEING_BY_ID, AGEINGS } from '../../data/ageing';
+import { ageingBlocker, ageingSlots, ageingStage, moonBlades } from '../../engine/systems/ageing';
+import { FISH, POND_BREED_SEC, POND_MAX } from '../../data/fishing';
+import { pondBlocker, pondOpen } from '../../engine/systems/fishing';
+import { ITEMS } from '../../data/items';
+import { ConfirmButton, ItemQty, ModifierList, PageHeader, SteadySelect } from '../components';
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
@@ -102,6 +107,8 @@ export function AbodePage() {
       <RaidPanel />
 
       {/* A town of your own, and the world inside you (roadmap stage 57, Release 4). */}
+      <AgeingPanel />
+      <PondPanel />
       <OwnTownPanel />
       <InnerWorldPanel />
 
@@ -301,5 +308,126 @@ function NextRoom() {
         <span className="faint text-xs">{next.reason}</span>
       )}
     </div>
+  );
+}
+
+/**
+ * Leave it and it changes (roadmap stage 58, systems/ageing.ts): three places in the abode where
+ * something left becomes something else, by where it is and how long. Each slot says what it will be
+ * and when; take it out whenever you like.
+ */
+function AgeingPanel() {
+  const game = useGame();
+  const s = game.state;
+  const slots = ageingSlots(s);
+  const [choice, setChoice] = useState<Record<number, string>>({});
+  const [blade, setBlade] = useState('');
+  const blades = moonBlades(s);
+  return (
+    <section className="panel col stack-2 mb-4" aria-label="Left to change">
+      <h3>Left to change</h3>
+      <span className="muted text-sm">Ore in the spring, herbs in the sun, wine in the cellar, a blade under the moon. Where you leave a thing decides what it becomes, and how long decides how far.</span>
+      {slots.map((slot, i) => {
+        if (slot) {
+          const def = AGEING_BY_ID[slot.id];
+          const { reached, next, waitHours } = ageingStage(s, slot);
+          return (
+            <div key={i} className="spread wrap text-sm">
+              <span>
+                {def.icon} {def.name}: {reached ? `now ${reached.words}` : 'not changed yet'}
+                {next && <span className="faint"> · {next.words} in {duration(waitHours * 3600)}</span>}
+              </span>
+              <button className="small" onClick={() => game.takeOutAged(i)}>
+                Take it out
+              </button>
+            </div>
+          );
+        }
+        const id = choice[i] ?? '';
+        const def = id ? AGEING_BY_ID[id] : undefined;
+        const why = id ? ageingBlocker(s, i, id, blade) : null;
+        return (
+          <div key={i} className="col stack-1">
+            <div className="row wrap">
+              <SteadySelect aria-label={`Place ${i + 1}`} value={id} onChange={(e) => setChoice({ ...choice, [i]: e.target.value })}>
+                <option value="">Empty · choose what to leave</option>
+                {AGEINGS.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.icon} {a.name}
+                  </option>
+                ))}
+              </SteadySelect>
+              {def && 'weapon' in def.input && (
+                <SteadySelect aria-label="Weapon to leave under the moon" value={blade} onChange={(e) => setBlade(e.target.value)}>
+                  <option value="">Choose a weapon…</option>
+                  {blades.map((b) => (
+                    <option key={b} value={b}>
+                      {ITEMS[b].icon} {ITEMS[b].name}
+                    </option>
+                  ))}
+                </SteadySelect>
+              )}
+              <button className="small" disabled={!id || !!why} onClick={() => game.leaveToAge(i, id, blade || undefined)}>
+                Leave it
+              </button>
+            </div>
+            {def && (
+              <span className="faint text-xs">
+                {def.description} {def.stages.map((st) => `${st.hours}${def.nightOnly ? ' night' : ''} h: ${st.words}`).join(' · ')}.{why ? ` ${why}` : ''}
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
+/**
+ * The pond in the Spirit Spring room (roadmap stage 58, systems/fishing.ts): a pair of spirit fish
+ * breeds one more every six hours, up to eight; take the young out and keep the pair, or take all.
+ */
+function PondPanel() {
+  const game = useGame();
+  const s = game.state;
+  const [pick, setPick] = useState('');
+  if (!pondOpen(s)) return null;
+  const pond = s.fishing?.pond ?? null;
+  const pairs = FISH.filter((f) => f.spirit && (s.bank[f.id] ?? 0) >= 2);
+  return (
+    <section className="panel col stack-2 mb-4" aria-label="The pond">
+      <h3>The pond</h3>
+      {pond ? (
+        <>
+          <span className="text-sm">
+            {ITEMS[pond.fishId].icon} {pond.count} {ITEMS[pond.fishId].name}
+            {pond.count < POND_MAX ? <span className="faint"> · one more in {duration(Math.max(0, pond.lastSec + POND_BREED_SEC - s.time.worldSec))}</span> : <span className="faint"> · full</span>}
+          </span>
+          <div className="row wrap">
+            <button className="small" disabled={pond.count <= 2} onClick={() => game.emptyPond(true)}>
+              Take the young, keep the pair
+            </button>
+            <button className="small" onClick={() => game.emptyPond(false)}>
+              Take them all
+            </button>
+          </div>
+        </>
+      ) : (
+        <div className="row wrap">
+          <SteadySelect aria-label="Spirit fish to let into the pond" value={pick} onChange={(e) => setPick(e.target.value)}>
+            <option value="">Choose a pair of spirit fish…</option>
+            {pairs.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.icon} {f.name} ({(s.bank[f.id] ?? 0).toLocaleString()})
+              </option>
+            ))}
+          </SteadySelect>
+          <button className="small" disabled={!pick || !!pondBlocker(s, pick)} onClick={() => game.stockPond(pick)}>
+            Let a pair in
+          </button>
+          <span className="faint text-xs">{pairs.length ? 'A pair breeds one more every six hours, up to eight.' : 'Two spirit fish of a kind, caught at Fishing, breed here.'}</span>
+        </div>
+      )}
+    </section>
   );
 }

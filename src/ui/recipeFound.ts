@@ -5,7 +5,8 @@ import type { SkillActionDef } from '../data/types';
 
 /** Whether a profession's page lists a recipe at all: a lost one only once a torn page has taught it. */
 export function recipeKnown(s: GameState, a: SkillActionDef): boolean {
-  return !a.lost || knowsRecipe(s, a.id);
+  // A hidden recipe (roadmap stage 58) shows only once an experiment or a study has found it.
+  return (!a.lost || knowsRecipe(s, a.id)) && (!a.hidden || (s.legacy.hiddenFound ?? []).includes(a.id));
 }
 
 /** Whether your level and realm open a listed recipe (the level and its `realmReq`). */

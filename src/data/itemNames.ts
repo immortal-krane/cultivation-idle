@@ -1,4 +1,4 @@
-import { gradesOf, ITEMS } from './items';
+import { allGradesOf, ITEMS } from './items';
 
 /**
  * How an item's name is shown and how item lists are put in order (the UI cleanup, 2026-11-25).
@@ -35,7 +35,7 @@ function partsOf(id: string): NameParts {
   if (!def) {
     parts = { base: id, grade: '', rank: 0 };
   } else {
-    const ladder = def.grade ? gradesOf(id) : [];
+    const ladder = def.grade ? allGradesOf(id) : [];
     const rank = Math.max(0, ladder.findIndex((g) => g.id === def.grade));
     const gradeName = ladder[rank]?.name ?? '';
     // Only a variant (one with a base of its own) carries its grade in its name; the base item is the
@@ -73,7 +73,7 @@ export function itemSearchText(id: string): string {
   const p = partsOf(id);
   // The plain item of a graded one is a grade too (a pill's plain one is Mid-Grade), though its name
   // does not say so: "mid grade clear mind" finds it, as "low grade clear mind" finds the Low one.
-  const own = !p.grade && def?.grade && (!def.baseId || def.baseId === id) ? (gradesOf(id).find((g) => g.id === def.grade)?.name ?? '') : '';
+  const own = !p.grade && def?.grade && (!def.baseId || def.baseId === id) ? (allGradesOf(id).find((g) => g.id === def.grade)?.name ?? '') : '';
   const grade = p.grade || gradeLabel(own);
   return [itemName(id), def?.name ?? '', grade, grade.replace(' ', '-')].join('\n').toLowerCase();
 }

@@ -1,4 +1,4 @@
-import { gradesOf, ITEMS } from '../data/items';
+import { allGradesOf, gradesOf, ITEMS } from '../data/items';
 import { rank } from '../data/palette';
 import type { ItemCategory } from '../data/types';
 
@@ -50,8 +50,10 @@ export function itemMark(id: string): ItemMark {
     return { ...base, grade: g + 1, gradeName: `Grade ${g + 1}`, color: rank(g, 8) };
   }
   if (!def.grade) return { ...base, grade: 0, gradeName: '', color: null };
-  const grades = gradesOf(id);
+  // The ladder's colours, with a masterpiece (roadmap stage 58) in the top one.
+  const ladder = gradesOf(id).length;
+  const grades = allGradesOf(id);
   const at = grades.findIndex((g) => g.id === def.grade);
   if (at < 0) return { ...base, grade: 0, gradeName: '', color: null };
-  return { ...base, grade: at + 1, gradeName: grades[at].name, color: rank(at, grades.length) };
+  return { ...base, grade: at + 1, gradeName: grades[at].name, color: rank(Math.min(at, ladder - 1), ladder) };
 }

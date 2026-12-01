@@ -17,7 +17,8 @@ import { growthTarget, isPlotReady, plotCount } from '../engine/systems/farming'
 import { batchInHand, HAND_DOUBLE_MAX, HAND_QUALITY_MAX, handBlocker } from '../engine/systems/handcraft';
 import { isQualitySkill } from '../engine/systems/crafting';
 import { itemCount } from '../engine/systems/inventory';
-import { canPerform } from '../engine/systems/skills';
+import { canPerform, skillLevel } from '../engine/systems/skills';
+import { MASTERPIECE_LEVEL, masterpieceNeeds, PUSH_BURST, PUSH_QUALITY, pushBlocker } from '../engine/systems/fineCraft';
 import { currentMaster, guidanceReady, timeBlocker } from '../engine/systems/lineage';
 import { useSettings } from '../platform/settings';
 import { canvasShadows, useShadows } from './sunShadows';
@@ -656,6 +657,17 @@ function StationCard({ name, skill, said, onTend, onClose }: { name: string; ski
             {words.act}
           </button>
           {why && <span className="text-xs">{why}</span>}
+          {/* Roadmap stage 58: once worked, a batch with grades may be pushed, which is the only way it bursts. */}
+          {!pushBlocker(s, skill) && (
+            <>
+              <button type="button" className="small" onClick={() => game.pushHand(skill)}>
+                Push it further
+              </button>
+              <span className="text-xs">
+                +{PUSH_QUALITY} quality, and a {Math.round(PUSH_BURST * 100)}% chance the batch bursts. A burst loses this batch and nothing else.
+              </span>
+            </>
+          )}
         </>
       ) : (
         <>
@@ -681,6 +693,14 @@ function StationCard({ name, skill, said, onTend, onClose }: { name: string; ski
           : `A steady hand gives up to a ${Math.round(HAND_DOUBLE_MAX * 100)}% chance the batch comes out twice.`}{' '}
         It never makes it faster.
       </span>
+      {/* A master's line (roadmap stage 58): what a masterpiece still waits on, once the level is there. */}
+      {isQualitySkill(skill) && skillLevel(s, skill) >= MASTERPIECE_LEVEL && (
+        <span className="text-xs">
+          {masterpieceNeeds(s, skill).length
+            ? `A masterpiece also needs ${masterpieceNeeds(s, skill).join(' and ')}.`
+            : 'A batch worked by hand at the top grade may now and then give a masterpiece, a grade above the top.'}
+        </span>
+      )}
       {said && <span className="text-sm room-card-said">{said}</span>}
     </aside>
   );
@@ -1014,6 +1034,8 @@ function partsOf(kind: FurnitureKind): Part[] {
     case 'arrayDisc': return [cyl(d.w / 2, 0.03, 0, 0.015, 0, C.gold), cyl(d.w / 2 - 0.15, 0.04, 0, 0.02, 0, C.lacquer), cyl(d.w / 3, 0.05, 0, 0.025, 0, C.jade), cyl(d.w / 3 - 0.12, 0.06, 0, 0.03, 0, C.lacquer)];
     case 'nest': return [cyl(0.6, 0.35, 0, 0.17, 0, C.wood, 0.5), cyl(0.45, 0.06, 0, 0.36, 0, C.cloth), { shape: 'ball', size: [0.22, 0, 0], at: [0, 0.48, 0], colour: C.cream }];
     case 'workbench': return [box(d.w, 0.1, d.d, 0, 0.85, 0, C.wood), ...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => box(0.1, 0.8, 0.1, sx * (d.w / 2 - 0.12), 0.4, sz * (d.d / 2 - 0.1), C.wood))), box(0.4, 0.5, 0.25, -0.5, 1.15, 0, C.cream), box(0.12, 0.4, 0.12, 0.4, 1.1, 0, C.wood)];
+    // The glyph stone (roadmap stage 58): a squat stone block with a jade-ringed slab on top, where a glyph is cut.
+    case 'glyphStone': return [box(d.w, 0.75, d.d, 0, 0.375, 0, C.stone), box(d.w - 0.2, 0.08, d.d - 0.2, 0, 0.79, 0, C.iron), cyl(0.3, 0.04, 0, 0.85, 0, C.jade), cyl(0.22, 0.05, 0, 0.86, 0, C.iron), box(0.04, 0.2, 0.04, 0.4, 0.93, 0.2, C.gold)];
     case 'bed': return [box(d.w, 0.4, d.d, 0, 0.2, 0, C.stone), box(d.w - 0.2, 0.1, d.d - 0.2, 0, 0.45, 0, C.cloth), box(0.5, 0.15, d.d - 0.4, -d.w / 2 + 0.4, 0.55, 0, C.cream)];
     case 'rug': return [box(d.w, 0.02, d.d, 0, 0.01, 0, C.red), box(d.w - 0.4, 0.025, d.d - 0.4, 0, 0.012, 0, C.cloth)];
     case 'field': return [

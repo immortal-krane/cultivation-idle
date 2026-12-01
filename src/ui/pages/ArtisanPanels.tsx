@@ -1,3 +1,7 @@
+import { PROPERTIES, REFINED_BY_ID } from '../../data/refined';
+import { FERTILISERS, GARDEN_TOP_FROM, TREE_STAGES } from '../../data/garden';
+import { bestFertiliser, fertiliserName, fertiliserYield, gardenFull, gardenTopYield, treeGrowth, treePlanted, treeStage } from '../../engine/systems/garden';
+import { refinedFor } from '../../engine/systems/refined';
 import { fieldsHalted, weatherFarmingMult, weatherNow } from '../../engine/systems/weather';
 import { isGatherTool, toolBonusWords } from '../../data/gatheringTools';
 import { roomFor } from '../../engine/supporter';
@@ -24,7 +28,7 @@ import { CloseMark } from '../CloseMark';
 
 // ── Crafting setup (every craft with grades) ───────────────
 
-const TOOL_LABELS: Record<ToolKind, string> = { furnace: 'Furnace', hammer: 'Hammer', flame: 'Flame', brush: 'Brush', compass: 'Compass', wok: 'Wok', knife: 'Knife', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle', leash: 'Leash' };
+const TOOL_LABELS: Record<ToolKind, string> = { furnace: 'Furnace', hammer: 'Hammer', flame: 'Flame', brush: 'Brush', compass: 'Compass', wok: 'Wok', knife: 'Knife', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle', leash: 'Leash', board: 'Divining board', hoe: 'Spirit hoe', stylus: 'Stylus' };
 
 /** Where each craft's tool comes from, and what serves it beside the tool. */
 const TOOL_NOTES: Partial<Record<SkillId, string>> = {
@@ -166,6 +170,7 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
     fire && toolSummary(s, 'flame', 'Flame'),
     named(s.crafting.fireMode).name,
     capName ? `no better than ${capName}` : 'any grade',
+    s.crafting.refined?.[skill] && REFINED_BY_ID[s.crafting.refined[skill]!] && `worked in: ${REFINED_BY_ID[s.crafting.refined[skill]!].name}`,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -200,7 +205,41 @@ export function CraftingSetup({ skill }: { skill: SkillId }) {
         </SteadySelect>
       </label>
       <span className="faint text-xs detail-2">Held to one grade, what you make stacks, and a recipe that wants a plain grade is easy to feed.</span>
+      <WorkedIn skill={skill} />
     </SetupFold>
+  );
+}
+
+/**
+ * The refined material worked into every batch of this craft (roadmap stage 58, systems/refined.ts):
+ * spent one a batch while you hold it, for a finer batch, and at the anvil the stat its property gives.
+ */
+function WorkedIn({ skill }: { skill: SkillId }) {
+  const game = useGame();
+  const s = game.state;
+  const choices = refinedFor(skill);
+  if (!choices.length) return null;
+  const chosen = s.crafting.refined?.[skill] ?? '';
+  const r = chosen ? REFINED_BY_ID[chosen] : undefined;
+  return (
+    <>
+      <label className="row wrap">
+        <span className="muted text-sm">Work in</span>
+        <SteadySelect aria-label="Refined material to work in" value={chosen} onChange={(e) => game.setWorkedIn(skill, e.target.value || null)}>
+          <option value="">Nothing</option>
+          {choices.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.icon} {c.name} (+{c.quality} quality, {(s.bank[c.id] ?? 0).toLocaleString()} held)
+            </option>
+          ))}
+        </SteadySelect>
+      </label>
+      <span className="faint text-xs">
+        {r
+          ? `One ${r.name} a batch while you hold any${PROPERTIES[r.property].forges && Object.keys(PROPERTIES[r.property].forges).length ? `, and ${PROPERTIES[r.property].what}, forged at a band from your level` : ''}. With none left, batches go on as before.`
+          : 'A refined material made at another craft, spent one a batch for a finer one.'}
+      </span>
+    </>
   );
 }
 
@@ -288,11 +327,9 @@ export function PlotCard({ index }: { index: number }) {
         <strong>
           {crop.icon} {crop.name}
         </strong>
-        {plot.fertilized && <span className="tag">Fertilized</span>}
+        {plot.fertilized && <span className="tag">{fertiliserName(plot.fertilizer ?? FERTILIZER)}</span>}
       </div>
-      {s.farming.auto && !plot.fertilized && (s.bank[FERTILIZER] ?? 0) <= 0 && (
-        <span className="faint text-xs">Growing without {ITEMS[FERTILIZER].name}: none left to put on it.</span>
-      )}
+      {s.farming.auto && !plot.fertilized && !bestFertiliser(s, crop) && <span className="faint text-xs">Growing without fertiliser: none left to put on it.</span>}
       <Bar kind="gold" value={plot.growthSec} max={target} label={ready ? 'Ready' : duration(remaining)} />
       <div className="row wrap">
         {ready && (
@@ -300,11 +337,15 @@ export function PlotCard({ index }: { index: number }) {
             Harvest
           </button>
         )}
-        {!plot.fertilized && (s.bank[FERTILIZER] ?? 0) > 0 && (
-          <button className="small" onClick={() => game.fertilize(index)}>
-            Fertilize ({s.bank[FERTILIZER]})
-          </button>
-        )}
+        {/* Each fertiliser held, the one that suits this crop first (roadmap stage 58, data/garden.ts). */}
+        {!plot.fertilized &&
+          FERTILISERS.filter((f) => (s.bank[f.itemId] ?? 0) > 0)
+            .sort((a, b) => fertiliserYield(b, crop) - fertiliserYield(a, crop))
+            .map((f) => (
+              <button key={f.itemId} className="small" title={f.what} onClick={() => game.fertilize(index, f.itemId)}>
+                {ITEMS[f.itemId].icon} {ITEMS[f.itemId].name} ({s.bank[f.itemId]})
+              </button>
+            ))}
         {ready ? (
           <ConfirmButton
             className="small danger"
@@ -397,7 +438,7 @@ export function FarmPanel() {
           <h3>Spirit Fields</h3>
           <label className="row" style={{ cursor: 'pointer' }}>
             <input type="checkbox" checked={s.farming.auto} onChange={(e) => game.setFarmAuto(e.target.checked)} />
-            Auto-harvest & replant (uses seeds and Pill Dregs from storage)
+            Auto-harvest & replant (uses seeds, and the fertiliser that suits each crop)
           </label>
         </div>
         {/* Winter stops a field with nothing to shelter it; rain quickens it (roadmap stage 57). */}
@@ -416,6 +457,8 @@ export function FarmPanel() {
         </div>
         {game.mods().farmingSpeedPct > 0 && <div className="muted text-sm">Growth speed {signed(game.mods().farmingSpeedPct)}%</div>}
       </section>
+
+      <GardenPanel />
 
       <section className="panel col">
         <h3>Crops</h3>
@@ -610,6 +653,60 @@ export function FormationSlots() {
         ))}
       </div>
       <FormationPresets />
+    </section>
+  );
+}
+
+/**
+ * The garden beyond the fields (roadmap stage 58, systems/garden.ts): what a full garden gives, the
+ * Herb Garden's top levels, what each fertiliser suits, and the spirit tree that grows across lives.
+ */
+function GardenPanel() {
+  const game = useGame();
+  const s = game.state;
+  const plots = plotCount(s);
+  const garden = roomLevel(s, 'herbGarden');
+  const stage = treeStage(s);
+  const next = TREE_STAGES[stage + 1];
+  const full = garden > 0 && gardenFull(s, plots);
+  const feeds = "the garden feeds your spirit vein (+3% cultivation) and takes a fifth off your arrays' upkeep";
+  return (
+    <section className="panel col stack-2 mb-4" aria-label="The spirit garden">
+      <h3>The spirit garden</h3>
+      <span className="muted text-sm">
+        {garden <= 0
+          ? 'Build a Herb Garden in your Cave Abode to plant a spirit tree and let a full garden feed the abode.'
+          : full
+            ? `Every field is growing: ${feeds}.`
+            : `Keep every field growing and ${feeds}.`}
+        {garden >= GARDEN_TOP_FROM && ` The Herb Garden's top levels add ${Math.round(gardenTopYield(s) * 100)}% to every harvest.`}
+      </span>
+      <div className="faint text-xs">
+        {FERTILISERS.map((f) => `${ITEMS[f.itemId].name}: ${f.what}`).join(' · ')}. The Beast Pen gives manure and the Spirit Spring silt, one every two hours each.
+      </div>
+      {treePlanted(s) ? (
+        <div className="col stack-1">
+          <strong>🌳 Your spirit tree · {TREE_STAGES[stage].name}</strong>
+          {next ? (
+            <Bar kind="qi" value={treeGrowth(s) - TREE_STAGES[stage].growth} max={next.growth - TREE_STAGES[stage].growth} label={`To ${next.name}: ${next.words}`} />
+          ) : (
+            <span className="jade text-sm">Fully grown.</span>
+          )}
+          <span className="faint text-xs">
+            Every harvest feeds it, and it stands in every life you live.
+            {stage > 0 && ` It gives ${TREE_STAGES.slice(1, stage + 1)
+              .map((x) => x.words)
+              .join(', ')}.`}
+          </span>
+        </div>
+      ) : (
+        <div className="row wrap">
+          <button className="small primary" disabled={garden <= 0} onClick={() => game.plantTree()}>
+            Plant a spirit tree
+          </button>
+          <span className="faint text-xs">Once, for every life after. Every harvest feeds it through seven stages, each with a gift for good.</span>
+        </div>
+      )}
     </section>
   );
 }

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import type { Furnishing } from '../data/abodeRooms';
 import {
   ARRAY_LENGTH, ARRAY_POINTS, arrayLit, arrayYourTurn, COOK_ITEMS, cookNeedle, cookZone, FIRE_SECONDS, fireBand, FORGE_WINDOW, INK_STROKES, inkAt, playScore, pressPlay, stepPlay,
-  WIND_JOINTS, windMark, type HandPlay, type InkGame,
+  WIND_JOINTS, windMark, GLYPH_NODES, glyphNode, type HandPlay, type InkGame,
 } from './handGames';
 import type { HandSkill } from './handStations';
 import { ownKey, typing } from '../ui/shortcuts';
@@ -267,6 +267,29 @@ export function HandWork({ play, onDone, onCancel }: { play: RefObject<HandPlay 
             <span className="hand-fill" style={{ width: pct(g.tension) }} />
           </div>
           {holdButton('Hold to wind')}
+        </>
+      );
+      break;
+    }
+    case 'enchanting': {
+      const g = p.g;
+      const sealed = g.sealed.filter(Boolean).length;
+      const flash = g.last && g.t - g.last.at < 0.35 ? g.last : null;
+      const ring = (turn: number, r = 0.4) => ({ left: pct(0.5 + Math.cos(turn * Math.PI * 2 - Math.PI / 2) * r), top: pct(0.5 + Math.sin(turn * Math.PI * 2 - Math.PI / 2) * r) });
+      title = 'Seal each node as the light crosses it';
+      body = (
+        <>
+          <span className="text-sm" aria-live="polite">
+            Sealed {sealed} of {GLYPH_NODES}
+            {flash ? (flash.node === null ? ' · The stylus slipped' : ' · Sealed') : ''}
+          </span>
+          <div className="hand-array" aria-hidden="true">
+            {g.sealed.map((done, i) => (
+              <span key={i} className={`hand-point hand-node ${done ? 'right' : ''}`} style={ring(glyphNode(i))} />
+            ))}
+            <span className="hand-runner" style={ring(g.at % 1)} />
+          </div>
+          {pressButton('Seal')}
         </>
       );
       break;

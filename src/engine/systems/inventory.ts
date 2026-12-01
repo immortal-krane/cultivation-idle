@@ -1,4 +1,5 @@
 import { earnStones } from '../state';
+import { sellValue } from './unions';
 import { seasonToxicityMult } from './weather';
 import { abilityValue, atUnity } from './daoAbilities';
 import { TECHNIQUES } from '../../data/combat';
@@ -148,7 +149,8 @@ export function sellItem(g: GameContext, itemId: string, qty: number): void {
     return;
   }
   removeItem(g.state, itemId, amount);
-  const stones = def.sellPrice * amount;
+  // A craft union's hallmark adds to what its craft makes (roadmap stage 58, systems/unions.ts).
+  const stones = sellValue(g.state, itemId) * amount;
   earnStones(g.state, stones, 'Selling');
   g.log(`Sold ${amount}× ${def.name} for ${amountText(stones)} spirit stones.`, 'info');
 }

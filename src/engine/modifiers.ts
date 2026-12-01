@@ -1,4 +1,6 @@
 import { ideaModifierSources } from './systems/daoIdeas';
+import { gardenSources } from './systems/garden';
+import { plotCount } from './systems/farming';
 import { fetterModifierSources } from './systems/fetters';
 import { travellerSources } from './systems/travellers';
 import { beyondSources } from './systems/beyond';
@@ -160,6 +162,8 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...universeSources(state));
   // The inner world (roadmap stage 57, Release 4).
   sources.push(...arcSources(state));
+  // The spirit tree and a full garden (roadmap stage 58, systems/garden.ts).
+  sources.push(...gardenSources(state, plotCount(state)));
   sources.push(...sanctuarySources(state));
   sources.push(...beyondSources(state));
   sources.push(...beyondPathSources(state));

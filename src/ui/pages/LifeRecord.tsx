@@ -44,6 +44,8 @@ export function RecordLines({ record }: { record: LifeRecord }) {
     const item = ITEMS[w.itemId].name;
     lines.push(['Weapon', w.name ? `${w.name}, a ${item}${w.felled ? `, which ended ${foeName(w.felled)}` : ''}` : item]);
   }
+  const pieces = (record.masterpieces ?? []).filter((id) => ITEMS[id]);
+  if (pieces.length) lines.push([pieces.length === 1 ? 'Masterpiece' : 'Masterpieces', pieces.map((id) => ITEMS[id].name).join(', ')]);
   if (!lines.length) return <span className="faint text-sm">Nothing yet that the years will remember.</span>;
   return (
     <div className="kv text-sm">

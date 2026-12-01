@@ -52,6 +52,17 @@ export const CRAFT_GRADES: GradeDef[] = [
 ];
 
 /**
+ * A grade above the top (roadmap stage 58): only a masterpiece reaches it (engine/systems/fineCraft.ts),
+ * never a quality roll. Kept off the five-rung ladders above, so every ladder still reads low to high
+ * in its own colours; it is a mark like a named weapon's, in the top colour.
+ */
+export const MASTERPIECE_GRADES = {
+  pill: { id: 'masterpiece', suffix: '_masterpiece', name: 'Masterpiece', mult: 2.1, toxicity: 0.35, sellMult: 9, color: rank(4, 5) },
+  equip: { id: 'masterpiece', suffix: '_masterpiece', name: 'Masterpiece', mult: 2, toxicity: 1, sellMult: 9, color: rank(4, 5) },
+  craft: { id: 'masterpiece', suffix: '_masterpiece', name: 'Masterpiece', mult: 2, toxicity: 1, sellMult: 9, color: rank(4, 5) },
+} satisfies Record<string, GradeDef>;
+
+/**
  * Score thresholds for tiers 1 to 4. The fourth, past Peak, sits where a maxed crafter with the best
  * furnace and flame on a gentle fire reaches it about two times in three, and steady fire one in three.
  */

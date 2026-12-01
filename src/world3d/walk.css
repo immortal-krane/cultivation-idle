@@ -629,6 +629,17 @@
 .hand-point.lit { background: var(--jade); color: #0b0e10; box-shadow: 0 0 14px var(--jade); }
 .hand-point.right { background: var(--gold); color: #0b0e10; }
 .hand-point.wrong { background: #a8322a; color: #fff1cc; }
+/* The glyph's nodes and the light that runs round them (enchanting by hand, roadmap stage 58). */
+.hand-node { width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 1px solid rgba(201, 162, 74, 0.7); }
+.hand-runner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: var(--jade);
+  box-shadow: 0 0 12px var(--jade);
+}
 .hand-mark {
   position: absolute;
   top: 5px;

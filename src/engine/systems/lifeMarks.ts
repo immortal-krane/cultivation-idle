@@ -217,5 +217,7 @@ export function lifeRecord(state: GameState): LifeRecord {
     narrowest: marks.narrowest,
     rival: crossed[0] ?? null,
     weapon: kept ? { itemId: kept.itemId, name: kept.d.name, deeds: kept.score, felled: kept.d.felled } : null,
+    // Only a life with masterpieces carries the line, as a life without a rival carries none.
+    ...(state.crafting.masterpieces?.length ? { masterpieces: state.crafting.masterpieces.map((m) => m.itemId) } : {}),
   };
 }

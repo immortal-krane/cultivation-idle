@@ -6,7 +6,7 @@ import { RestockRuleEditor } from '../Restock';
 import { GoalAction } from '../GoalAction';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { GearSets } from '../GearSets';
-import { gradesOf, isGraded, ITEMS } from '../../data/items';
+import { allGradesOf, isGraded, ITEMS } from '../../data/items';
 import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import type { EquipSlot, ItemCategory, Modifier } from '../../data/types';
 import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
@@ -21,6 +21,8 @@ import { slotGlyphs } from '../../engine/systems/enchanting';
 import { bindBlocker, bondIndex, bonds, bondsSummary, bondToFill, fullyTempered, gearModifiers, isNatal, lastNatalCopy, lostBonds, natalSpares, temperBlocker, temperCost } from '../../engine/systems/natal';
 import { ConfirmButton, ModifierList, PageHeader, ToxicityTag } from '../components';
 import { duration, fmt, pct } from '../format';
+import { APART_SEC, STUDY_BATCHES, STUDY_SEC, studiedRecipe, studyBlocker, studyLeft } from '../../engine/systems/study';
+import { sellValue } from '../../engine/systems/unions';
 import { useGame } from '../useGame';
 import { setRingView, useRingView } from '../ringView';
 import './ring.css';
@@ -139,11 +141,11 @@ const itemOrder: Record<Exclude<SortKey, 'count'>, (a: string, b: string) => num
 const baseOf = (id: string) => ITEMS[id]?.baseId ?? id;
 /** Where a grade sits, lowest first, for pills, gear and the other crafts alike. */
 function gradeIndex(id: string): number {
-  const i = gradesOf(id).findIndex((x) => x.id === ITEMS[id]?.grade);
+  const i = allGradesOf(id).findIndex((x) => x.id === ITEMS[id]?.grade);
   return i < 0 ? 0 : i;
 }
 function gradeName(id: string): string {
-  return gradesOf(id).find((x) => x.id === ITEMS[id]?.grade)?.name ?? '';
+  return allGradesOf(id).find((x) => x.id === ITEMS[id]?.grade)?.name ?? '';
 }
 
 const SLOTS: { id: EquipSlot; label: string }[] = [
@@ -858,6 +860,7 @@ function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; 
               Strikes for {pct(sel.talisman.combat.mult, 0)} of your attack, once every {sel.talisman.combat.cooldownSec} s
             </div>
           )}
+          {sel.talisman?.combat?.kind === 'coat' && <div className="faint">Coats your blade for {sel.talisman.combat.blows} blows from the talisman belt</div>}
           {sel.talisman?.combat?.kind === 'shield' && (
             <div className="faint">
               Below {Math.round(sel.talisman.combat.hpBelowPct)}% vitality, for {duration(sel.talisman.combat.durationSec)}, at your realm:
@@ -874,10 +877,11 @@ function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; 
             <span>{Math.floor(s.bank[sel.id]).toLocaleString()}</span>
             <span>Sell price</span>
             <span>
-              💠 <Num n={sel.sellPrice} />
+              💠 <Num n={sellValue(s, sel.id)} />
             </span>
           </div>
           <PillPreviewLine itemId={sel.id} />
+          <StudyLine itemId={sel.id} />
           <EggPlace itemId={sel.id} />
           {/* Keeping or clearing out, apart from what the item is for (the UI cleanup, 2026-11-25): a
               lock and a junk mark are switches, not uses, and read as such. */}
@@ -1242,6 +1246,47 @@ function JunkMarking({ on, setOn }: { on: boolean; setOn: (b: boolean) => void }
         {on ? 'Done marking junk' : 'Mark junk by pressing items'}
       </button>
       {on && <span className="faint text-xs">Press items to mark or unmark them. What a goal, a suggestion or the queue needs is never sold.</span>}
+    </div>
+  );
+}
+
+/**
+ * The study desk for the item chosen (roadmap stage 58, systems/study.ts): study it slowly and keep
+ * it, or take it apart quickly for a material back. Either way its recipe is understood better, and
+ * a lost or hidden recipe behind it is learned.
+ */
+function StudyLine({ itemId }: { itemId: string }) {
+  const game = useGame();
+  const s = game.state;
+  const desk = s.crafting.study;
+  const def = studiedRecipe(itemId);
+  if (!def && !desk) return null;
+  if (desk) {
+    return (
+      <div className="row wrap text-sm">
+        <span className="muted">
+          Study desk: {desk.mode === 'study' ? 'studying' : 'taking apart'} {ITEMS[desk.itemId]?.name}, {duration(studyLeft(s))} left.
+        </span>
+        <button className="small" onClick={() => game.stopStudy()}>
+          {desk.mode === 'study' ? 'Put it away' : 'Stop'}
+        </button>
+      </div>
+    );
+  }
+  const why = studyBlocker(s, itemId);
+  return (
+    <div className="col stack-1">
+      <div className="row wrap">
+        <button className="small" disabled={!!why} onClick={() => game.startStudy(itemId, 'study')}>
+          Study it ({duration(STUDY_SEC)})
+        </button>
+        <button className="small" disabled={!!why} onClick={() => game.startStudy(itemId, 'apart')}>
+          Take it apart ({duration(APART_SEC)})
+        </button>
+      </div>
+      <span className="faint text-xs">
+        {why ?? `Either way you understand ${def!.name} as ${STUDY_BATCHES} batches would teach you. Studying gives it back; taking it apart spends it for one of its materials.`}
+      </span>
     </div>
   );
 }

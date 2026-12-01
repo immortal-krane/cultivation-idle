@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { THIRD_SOCKET_LEVEL } from '../data/enchanting';
-import { GATHER_TOOLS, toolBonusWords } from '../data/gatheringTools';
+import { GATHER_TOOLS, isGatherTool, toolBonusNames, toolBonusWords, type GatherToolKind } from '../data/gatheringTools';
 import { ITEMS } from '../data/items';
 import { compareItems } from '../data/itemNames';
-import type { SkillId } from '../data/types';
+import type { SkillId, ToolKind } from '../data/types';
 import type { GlyphHolder } from '../engine/state';
 import { gatherToolBonus, GLYPH_HOLDERS, inscribeBlocker, slotGlyphs, socketCount } from '../engine/systems/enchanting';
 import { itemCount } from '../engine/systems/inventory';
@@ -11,9 +11,9 @@ import { ConfirmButton, ModifierList } from './components';
 import { ToolRow } from './pages/ArtisanPanels';
 import { useGame } from './useGame';
 
-const HOLDER_LABEL: Record<GlyphHolder, string> = { weapon: 'Weapon', robe: 'Robe', treasure: 'Treasure', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle', leash: 'Leash' };
-const isTool = (h: GlyphHolder) => h === 'axe' || h === 'pickaxe' || h === 'sickle' || h === 'leash';
-const TOOL_WORK: Partial<Record<GlyphHolder, string>> = { axe: 'woodcutting', pickaxe: 'mining', sickle: 'herb gathering', leash: 'beast taming' };
+const HOLDER_LABEL: Record<GlyphHolder, string> = { weapon: 'Weapon', robe: 'Robe', treasure: 'Treasure', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle', leash: 'Leash', board: 'Divining board', hoe: 'Spirit hoe', stylus: 'Stylus' };
+const isTool = (h: GlyphHolder): h is GatherToolKind => isGatherTool(h as ToolKind);
+const TOOL_WORK: Partial<Record<GlyphHolder, string>> = { axe: 'woodcutting', pickaxe: 'mining', sickle: 'herb gathering', leash: 'beast taming', board: 'divination', hoe: 'spirit farming', stylus: 'enchanting' };
 
 /** The sockets of each gear slot and gathering tool, and the glyphs you hold that fit them (data/enchanting.ts). */
 export function EnchantingPanel() {
@@ -84,7 +84,7 @@ function Socket({ holder, index, current, held }: { holder: GlyphHolder; index: 
           {ITEMS[current].glyph!.slot === 'tool' ? (
             // Not a bonus to every craft, as the plain list would read: this tool's work alone.
             <span className="jade text-xs">
-              +{ITEMS[current].glyph!.modifiers[0].value}% {ITEMS[current].glyph!.modifiers[0].key === 'skillSpeedPct' ? (holder === 'leash' ? 'Beast Taming' : 'speed') : holder === 'leash' ? 'growth from food' : 'chance of a double haul'} at {TOOL_WORK[holder]}
+              +{ITEMS[current].glyph!.modifiers[0].value}% {isTool(holder) ? toolBonusNames(holder)[ITEMS[current].glyph!.modifiers[0].key === 'skillSpeedPct' ? 0 : 1] : ''} at {TOOL_WORK[holder]}
             </span>
           ) : (
             <ModifierList modifiers={ITEMS[current].glyph!.modifiers} />

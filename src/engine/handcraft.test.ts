@@ -41,7 +41,7 @@ describe('crafting by hand', () => {
   it('is spent as the batch comes out, and on no other recipe', () => {
     const game = brewing();
     game.tendByHand('alchemy', 0.9);
-    expect(takeHand(game.state, anotherPill)).toEqual({ quality: 0, double: 0 });
+    expect(takeHand(game.state, anotherPill)).toEqual({ quality: 0, double: 0, worked: false, pushed: false });
     expect(game.state.crafting.hand?.actionId).toBe(firstPill.id);
     expect(completeAction(game, firstPill)).toBe(true);
     expect(game.state.crafting.hand).toBeNull();

@@ -82,9 +82,10 @@ export function tendByHand(g: GameContext, skill: SkillId, score: number): { qua
 }
 
 /** What a batch worked by hand gets as it comes out, spent with it. Nothing for any other batch. */
-export function takeHand(state: GameState, def: SkillActionDef): { quality: number; double: number } {
+export function takeHand(state: GameState, def: SkillActionDef): { quality: number; double: number; worked: boolean; pushed: boolean } {
   const hand = state.crafting.hand;
-  if (!hand || hand.actionId !== def.id) return { quality: 0, double: 0 };
+  if (!hand || hand.actionId !== def.id) return { quality: 0, double: 0, worked: false, pushed: false };
   state.crafting.hand = null;
-  return { quality: hand.quality, double: hand.double ?? 0 };
+  // Worked well enough to count (systems/fineCraft.ts): a hand that let it get away adds nothing.
+  return { quality: hand.quality, double: hand.double ?? 0, worked: hand.quality > 0 || (hand.double ?? 0) > 0, pushed: !!hand.pushed };
 }

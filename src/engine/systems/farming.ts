@@ -1,5 +1,8 @@
+import { gatherToolBonus } from './enchanting';
+import { bestFertiliser, feedTree, fertiliserOn, fertiliserYield, gardenTopYield, tickGarden } from './garden';
+import { FERTILISER_BY_ID } from '../../data/garden';
 import { fieldsHalted, weatherFarmingMult } from './weather';
-import { CROP_BY_ID, FERTILIZER, FERTILIZER_YIELD_BONUS, PLOT_LEVELS, type CropDef } from '../../data/farming';
+import { CROP_BY_ID, FERTILIZER, PLOT_LEVELS, type CropDef } from '../../data/farming';
 import { abilityValue, atUnity, fusedIs, waitSpeed } from './daoAbilities';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
@@ -32,7 +35,8 @@ export function growthTarget(crop: CropDef): number {
 export function growthRate(g: GameContext): number {
   // Winter stops fields with no Herb Garden to shelter them, and rain quickens them (roadmap stage 57).
   if (fieldsHalted(g.state)) return 0;
-  return (1 + g.mods().farmingSpeedPct / 100) * waitSpeed(g.state) * weatherFarmingMult(g.state);
+  // The spirit hoe (roadmap stage 58): its speed is how fast the fields grow.
+  return (1 + g.mods().farmingSpeedPct / 100) * (1 + gatherToolBonus(g.state, 'farming').speedPct / 100) * waitSpeed(g.state) * weatherFarmingMult(g.state);
 }
 
 export function isPlotReady(state: GameState, index: number): boolean {
@@ -59,11 +63,13 @@ export function plant(g: GameContext, index: number, cropId: string, silent = fa
   return true;
 }
 
-export function fertilize(g: GameContext, index: number): boolean {
+/** Works a fertiliser into a growing field: Pill Dregs, or one of the garden's own (roadmap stage 58, data/garden.ts). */
+export function fertilize(g: GameContext, index: number, itemId: string = FERTILIZER): boolean {
   const s = g.state;
   const plot = s.farming.plots[index];
-  if (!plot?.crop || plot.fertilized || !removeItem(s, FERTILIZER, 1)) return false;
+  if (!plot?.crop || plot.fertilized || !FERTILISER_BY_ID[itemId] || !removeItem(s, itemId, 1)) return false;
   plot.fertilized = true;
+  plot.fertilizer = itemId;
   return true;
 }
 
@@ -81,10 +87,13 @@ export function harvest(g: GameContext, index: number): boolean {
   const crop = plot?.crop ? CROP_BY_ID[plot.crop] : undefined;
   if (!plot || !crop || !isPlotReady(s, index)) return false;
 
-  const grown = (plot.fertilized ? 1 + FERTILIZER_YIELD_BONUS : 1) * (1 + g.mods().farmingYieldPct / 100);
+  // The spirit hoe's haul is how much more the field bears.
+  // The fertiliser on it, as it suits the crop, and the Herb Garden's top levels (roadmap stage 58, systems/garden.ts).
+  const fert = fertiliserOn(plot);
+  const grown = (1 + fertiliserYield(fert, crop)) * (1 + (g.mods().farmingYieldPct + gatherToolBonus(s, 'farming').yieldPct) / 100 + gardenTopYield(s));
   const qty = Math.round(randInt(s.rng, crop.yield[0], crop.yield[1]) * grown);
   addItem(s, crop.harvest, qty);
-  if (crop.bonus && chance(s.rng, crop.bonus.chance * luckChanceMult(effectiveLuck(s, g.mods())))) {
+  if (crop.bonus && chance(s.rng, crop.bonus.chance * (fert?.rareMult ?? 1) * luckChanceMult(effectiveLuck(s, g.mods())))) {
     addItem(s, crop.bonus.itemId, 1);
     g.log(`Your ${crop.name} harvest hides a ${ITEMS[crop.bonus.itemId].name}!`, 'loot');
   }
@@ -97,6 +106,7 @@ export function harvest(g: GameContext, index: number): boolean {
   if (after > before) g.log(`Spirit Farming reached level ${after}.`, 'success');
   addStat(s, 'skillActions');
   addStat(s, 'harvests');
+  feedTree(g, crop);
   // Spirit Farming feeds the Dao of Wood and the Dao of Life (data/daos.ts: Life is fed by "Farming"), shared like any profession's.
   feedDaos(g, ['wood', 'life'], crop.growthMin * 0.5);
   // Monsoon (Dao of Rain at Unity): what comes in waters the rest, each a tenth nearer ready. It used to
@@ -117,7 +127,8 @@ export function harvest(g: GameContext, index: number): boolean {
     return true;
   }
   if (s.farming.auto && itemCount(s, crop.seed) > 0 && plant(g, index, crop.id, true)) {
-    if (itemCount(s, FERTILIZER) > 0) fertilize(g, index);
+    const best = bestFertiliser(s, crop);
+    if (best) fertilize(g, index, best);
   } else if (s.farming.auto) {
     // Left empty for want of seed: the field remembers what it grew, so it can say why it stopped.
     s.farming.plots[index].last = crop.id;
@@ -145,11 +156,14 @@ export function tickFarming(g: GameContext, dt: number): void {
   const s = g.state;
   const count = plotCount(s);
   const rate = growthRate(g);
+  tickGarden(g);
   for (let i = 0; i < count; i++) {
     const plot = s.farming.plots[i];
     const crop = plot.crop ? CROP_BY_ID[plot.crop] : undefined;
     if (!crop) continue;
-    plot.growthSec = Math.min(growthTarget(crop), plot.growthSec + dt * rate);
+    // Forge Ash quickens its own field (roadmap stage 58).
+    const quick = 1 + (fertiliserOn(plot)?.speedPct ?? 0) / 100;
+    plot.growthSec = Math.min(growthTarget(crop), plot.growthSec + dt * rate * quick);
     if (s.farming.auto && plot.growthSec >= growthTarget(crop)) harvest(g, i);
   }
 }

@@ -451,6 +451,16 @@ export const UNLOCKS: Unlock[] = [
     'Reading fate. Tells you what the day is good for before you spend it.',
     'Read the day before you attempt a breakthrough, not after.',
   ),
+  // Roadmap stage 58, Release 4: a quiet craft for a new cultivator, whose spirit fish feed the
+  // kitchen and the pond.
+  profession(
+    'fishing',
+    realm(1),
+    `Reach ${realmTitle(1)}`,
+    'Five waters and the bait you make. Which bait takes which fish is learned by trying.',
+    'Make Spirit Worms, then fish Cloudrest Stream with them.',
+    ['skill:herbGathering'],
+  ),
   profession(
     'puppetry',
     // A puppeteer works here from the first day (roadmap stage 41); everybody else from Core Formation.

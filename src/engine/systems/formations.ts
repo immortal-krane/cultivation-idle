@@ -1,4 +1,7 @@
 import { roomFor } from '../supporter';
+import { FULL_GARDEN_UPKEEP } from '../../data/garden';
+import { gardenFull } from './garden';
+import { plotCount } from './farming';
 import { spendStones } from '../state';
 import { FORMATION_SLOT_LEVELS, FORMATIONS, type FormationDef } from '../../data/formations';
 import { gradeMult, gradeNameOf, ITEMS } from '../../data/items';
@@ -41,7 +44,8 @@ export function upkeepPerHour(state: GameState): number {
     const def = id ? FORMATIONS[ITEMS[id]?.formation ?? ''] : undefined;
     if (def) sum += def.upkeepPerHour;
   }
-  return sum;
+  // A full garden feeds the arrays: a fifth off their upkeep (roadmap stage 58, systems/garden.ts).
+  return roomLevel(state, 'herbGarden') > 0 && gardenFull(state, plotCount(state)) ? sum * FULL_GARDEN_UPKEEP : sum;
 }
 
 export function formationModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {

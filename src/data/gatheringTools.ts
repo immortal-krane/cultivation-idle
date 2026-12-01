@@ -5,16 +5,22 @@ import type { ItemDef, SkillActionDef, SkillId, ToolKind } from './types';
 // a wok or a brush is, each quickens its own work and finds a little more. They take tool glyphs too
 // (data/enchanting.ts, Swift Swing and Bountiful), which help that tool's work alone.
 
-export type GatherToolKind = 'axe' | 'pickaxe' | 'sickle' | 'leash';
-export const GATHER_TOOL_KINDS: GatherToolKind[] = ['axe', 'pickaxe', 'sickle', 'leash'];
+export type GatherToolKind = 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus';
+export const GATHER_TOOL_KINDS: GatherToolKind[] = ['axe', 'pickaxe', 'sickle', 'leash', 'board', 'hoe', 'stylus'];
 
-/** Which tool each gathering craft takes. Divination reads the sky with nothing in hand. */
+/** Which tool each craft takes, beside the graded crafts' own furnace, hammer and the rest. */
 export const GATHER_TOOLS: Partial<Record<SkillId, GatherToolKind>> = {
   woodcutting: 'axe',
   mining: 'pickaxe',
   herbGathering: 'sickle',
   // The leash (roadmap stage 56): its "speed" is more Beast Taming, its "haul" more growth from food.
   beastTaming: 'leash',
+  // Roadmap stage 58 (Adorian): the three crafts that had nothing to hold. The divining board reads the
+  // stars as an axe cuts wood; the spirit hoe's "speed" is how fast fields grow and its "haul" how much
+  // they bear; the stylus quickens a glyph and now and then inscribes two (systems/skills.ts).
+  divination: 'board',
+  farming: 'hoe',
+  enchanting: 'stylus',
 };
 export const isGatherTool = (kind: ToolKind): kind is GatherToolKind => (GATHER_TOOL_KINDS as string[]).includes(kind);
 
@@ -23,13 +29,41 @@ const NAMES: Record<GatherToolKind, { noun: string; skill: string; icon: string 
   pickaxe: { noun: 'Pickaxe', skill: 'mining', icon: '⛏️' },
   sickle: { noun: 'Sickle', skill: 'herb gathering', icon: '🌙' },
   leash: { noun: 'Leash', skill: 'beast taming', icon: '🪢' },
+  board: { noun: 'Divining Board', skill: 'divination', icon: '🔮' },
+  hoe: { noun: 'Spirit Hoe', skill: 'spirit farming', icon: '🌱' },
+  stylus: { noun: 'Engraving Stylus', skill: 'enchanting', icon: '🖋️' },
 };
 
-/** What a tool's two numbers mean at its work: speed and a double haul, or for the leash, taming and growth. */
+/** The page a tool is set up on, in a sentence. */
+const PAGE: Record<GatherToolKind, string> = {
+  axe: 'woodcutting',
+  pickaxe: 'mining',
+  sickle: 'herb gathering',
+  leash: 'beast taming',
+  board: 'divination',
+  hoe: 'spirit farming',
+  stylus: 'enchanting',
+};
+
+/** What a tool's two numbers mean at its work. */
 export function toolBonusWords(kind: GatherToolKind, speedPct: number, yieldPct: number): string {
   const r = (v: number) => Math.round(v * 10) / 10;
-  return kind === 'leash' ? `+${r(speedPct)}% Beast Taming, +${r(yieldPct)}% growth from food` : `+${r(speedPct)}% speed, +${r(yieldPct)}% double haul`;
+  if (kind === 'leash') return `+${r(speedPct)}% Beast Taming, +${r(yieldPct)}% growth from food`;
+  if (kind === 'hoe') return `+${r(speedPct)}% growth, +${r(yieldPct)}% harvest`;
+  if (kind === 'stylus') return `+${r(speedPct)}% speed, +${r(yieldPct)}% chance of two glyphs`;
+  return `+${r(speedPct)}% speed, +${r(yieldPct)}% double haul`;
 }
+
+/** The two numbers' names alone, for a glyph set in the tool: [speed, haul]. */
+export function toolBonusNames(kind: GatherToolKind): [string, string] {
+  if (kind === 'leash') return ['Beast Taming', 'growth from food'];
+  if (kind === 'hoe') return ['growth', 'harvest'];
+  if (kind === 'stylus') return ['speed', 'chance of two glyphs'];
+  return ['speed', 'chance of a double haul'];
+}
+
+/** The page a tool is set up on, lower case for a sentence. */
+export const toolPage = (kind: GatherToolKind) => PAGE[kind];
 
 /**
  * Each grade's forging level, realm, materials and what it gives. Four to level 99, four past it with
@@ -58,7 +92,11 @@ export const GATHER_TOOL_ITEMS: ItemDef[] = GATHER_TOOL_KINDS.flatMap((kind) =>
     description:
       kind === 'leash'
         ? `Set it up on the beast taming page: +${g.speedPct}% Beast Taming experience and +${g.yieldPct}% growth for your beasts from what they are fed.`
-        : `Set it up on the ${NAMES[kind].skill} page: +${g.speedPct}% ${NAMES[kind].skill} speed and +${g.yieldPct}% chance of a double haul.`,
+        : kind === 'hoe'
+          ? `Set it up on the spirit farming page: your fields grow ${g.speedPct}% faster and bear ${g.yieldPct}% more.`
+          : kind === 'stylus'
+            ? `Set it up on the enchanting page: +${g.speedPct}% enchanting speed and +${g.yieldPct}% chance of inscribing two glyphs at once.`
+            : `Set it up on the ${NAMES[kind].skill} page: +${g.speedPct}% ${NAMES[kind].skill} speed and +${g.yieldPct}% chance of a double haul.`,
     tool: { kind, quality: i + 1, gather: { speedPct: g.speedPct, yieldPct: g.yieldPct } },
   })),
 );

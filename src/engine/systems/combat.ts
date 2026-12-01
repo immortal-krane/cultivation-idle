@@ -957,7 +957,27 @@ function tickEnemyEffects(g: GameContext, dt: number, stats: CombatStats, m: Mon
   dealDirect(g, dmg);
 }
 
-/** Belt talismans: attack talismans fire off cooldown; shields trigger at low vitality. */
+/**
+ * A blow landed with a blade poison on it (roadmap stage 58): venom, the foe's next strike held back,
+ * or its attack weakened, and one blow fewer on the coating.
+ */
+function coatedBlow(g: GameContext): void {
+  const s = g.state;
+  const c = s.combat!;
+  const coat = c.coat;
+  const effect = coat ? ITEMS[coat.itemId]?.talisman?.combat : undefined;
+  if (!coat || coat.blows <= 0 || effect?.kind !== 'coat') return;
+  const e = c.effects;
+  if (effect.venom) e.venom = Math.min(venomLimit(s), e.venom + effect.venom);
+  if (effect.slowSec) c.enemyAttackTimer += effect.slowSec;
+  if (effect.weaken) {
+    e.suppressPct = Math.min(MAX_SUPPRESSION_PCT, Math.max(e.suppressSec > 0 ? e.suppressPct : 0, effect.weaken.pct));
+    e.suppressSec = Math.max(e.suppressSec, effect.weaken.sec);
+  }
+  coat.blows -= 1;
+}
+
+/** Belt talismans: attack talismans fire off cooldown; shields trigger at low vitality; a blade poison coats the blade. */
 function fireTalismans(g: GameContext, stats: CombatStats, m: MonsterDef): void {
   const s = g.state;
   const c = s.combat!;
@@ -968,7 +988,13 @@ function fireTalismans(g: GameContext, stats: CombatStats, m: MonsterDef): void 
     if ((c.cooldowns[key] ?? 0) > 0) continue;
     // Holds a Storm: now and then it is not used up.
     const kept = abilityValue(s, 'talisman') > 0 && chance(s.rng, abilityValue(s, 'talisman') / 100);
-    if (effect.kind === 'attack') {
+    if (effect.kind === 'coat') {
+      // One coating at a time: the next goes on as the last wears off.
+      if (c.coat && c.coat.blows > 0) continue;
+      if (!kept) removeItem(s, id, 1);
+      c.coat = { itemId: id, blows: effect.blows };
+      addStat(s, 'coatingsUsed');
+    } else if (effect.kind === 'attack') {
       if (!kept) removeItem(s, id, 1);
       c.cooldowns[key] = effect.cooldownSec;
       const r = roll(g, playerCombatant(s, stats), monsterCombatant(m, c.effects), effect.mult, effect.damageType, true);
@@ -993,7 +1019,7 @@ function spawn(g: GameContext, monsterId: string): void {
   const c = g.state.combat!;
   const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0, frozen: false, walled: false, skin: false, rocFirst: false, roadStored: false, roadCharge: 0, unbroken: false } : undefined;
   const cloud = c.cloud;
-  const keep = { cooldowns: c.cooldowns, resource: c.resource, chain: c.chain, lastElement: c.lastElement, dungeonElapsed: c.dungeonElapsed, dao };
+  const keep = { cooldowns: c.cooldowns, resource: c.resource, chain: c.chain, lastElement: c.lastElement, dungeonElapsed: c.dungeonElapsed, dao, coat: c.coat };
   // Wildfire: the burns go with you.
   const burns = atUnity(g.state, 'fire') ? c.effects.dots.filter((d) => d.burn) : [];
   Object.assign(c, newCombatState(monsterId), keep);
@@ -1555,6 +1581,7 @@ export function tickCombat(g: GameContext, dt: number): void {
     }
     if (r.hit) {
       applyPlayerHit(g, r.amount, stats);
+      coatedBlow(g);
       afterBlow(g, r.amount, r.crit, stats);
       afterPlainStrike(g, stats);
       // The Crack at the End: a crit brings the next strike sooner.

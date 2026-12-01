@@ -27,9 +27,9 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 147;
+export const SAVE_VERSION = 148;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
-export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash';
+export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus';
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -147,6 +147,8 @@ export interface LifeRecord extends LifeMarks {
   rival: { id: string; wins: number; losses: number } | null;
   /** The weapon that life is remembered with: the one with the most deeds, named or not. */
   weapon: { itemId: string; name: string | null; deeds: number; felled: string | null } | null;
+  /** The masterpieces made in that life (roadmap stage 58): the item each became. Absent on lives kept before. */
+  masterpieces?: string[];
 }
 
 /** A life's story kept at its end: where it began, the world it was born into, and what was chosen. */
@@ -178,6 +180,12 @@ export interface LifetimeRecord {
 }
 
 export interface LegacyState {
+  /** The elixirs you have invented (roadmap stage 58, systems/refined.ts), by their properties; kept for every life. */
+  inventions?: string[];
+  /** Hidden recipes found (roadmap stage 58, data/hiddenRecipes.ts), by action id; kept for every life. */
+  hiddenFound?: string[];
+  /** The spirit tree in the Herb Garden (roadmap stage 58, systems/garden.ts), grown across lives. */
+  spiritTree?: { growth: number };
   /** Lives completed. */
   lives: number;
   /** Unspent Dao Imprints. */
@@ -387,6 +395,8 @@ export interface CodexState {
 export interface AbodeState {
   location: string;
   rooms: Record<string, number>;
+  /** What is left to change in the abode (roadmap stage 58, systems/ageing.ts), one per slot. */
+  ageing?: ({ id: string; itemId: string; qty: number; startSec: number } | null)[];
   /** Times the grounds have been expanded: each lets every room go a level past where you live. */
   expansions: number;
   /** The personal disciple set to guard the abode (systems/abode.ts), by uid. */
@@ -722,6 +732,10 @@ export interface CraftingState {
   sickle: string | null;
   /** The leash (roadmap stage 56): more Beast Taming and more growth from food. */
   leash: string | null;
+  /** Roadmap stage 58: the divining board, the spirit hoe and the engraving stylus (data/gatheringTools.ts). */
+  board: string | null;
+  hoe: string | null;
+  stylus: string | null;
   fireMode: FireMode;
   /** The highest grade a craft may come out at, by skill (Armyman654), or none set. */
   qualityCap: Partial<Record<SkillId, number>>;
@@ -729,13 +743,25 @@ export interface CraftingState {
    * The batch you have worked by hand at its station (systems/handcraft.ts): the quality it adds when
    * it comes out, or, for a craft with no grades, the chance it comes out twice.
    */
-  hand?: { actionId: string; quality: number; double?: number } | null;
+  hand?: { actionId: string; quality: number; double?: number; pushed?: boolean } | null;
+  /** A Heaven-Grade pill's own tribulation, waiting for you to stand through it or let it pass (systems/fineCraft.ts). */
+  pillStorm?: { itemId: string; qty: number } | null;
+  /** Every masterpiece made this life (roadmap stage 58): what, by which craft, at what age and by whom. */
+  masterpieces?: { itemId: string; skill: SkillId; age: number; maker: string }[];
+  /** The refined material worked into each craft (roadmap stage 58, systems/refined.ts), by skill. */
+  refined?: Partial<Record<SkillId, string>>;
+  /** When you last invented something new (world seconds): one invention a game year. */
+  inventedAt?: number | null;
+  /** The item on the study desk (roadmap stage 58, systems/study.ts): studied or taken apart, done at endsAt (world seconds). */
+  study?: { itemId: string; mode: 'study' | 'apart'; endsAt: number } | null;
 }
 
 export interface PlotState {
   crop: string | null;
   growthSec: number;
   fertilized: boolean;
+  /** Which fertiliser (roadmap stage 58, data/garden.ts); none named on a field fertilised before, which had Pill Dregs. */
+  fertilizer?: string;
   /** Auto-replant could not plant this field again: the crop it last grew (roadmap stage 52, to say why). */
   last?: string;
 }
@@ -1027,6 +1053,8 @@ export interface DefeatReport {
 }
 
 export interface CombatState {
+  /** A blade poison on your blade (roadmap stage 58, data/refined.ts): which, and the blows it has left. */
+  coat?: { itemId: string; blows: number } | null;
   /** This foe's fight so far (FightTally); absent in a fight saved before it was kept. */
   tally?: FightTally;
   monsterId: string;
@@ -2261,6 +2289,10 @@ export interface GameState {
     keepsakes: FestivalId[];
   };
   talismanBelt: (string | null)[];
+  /** Craft unions (roadmap stage 58, systems/unions.ts): membership, the hallmark and the year last passed, by craft. */
+  /** Fishing (roadmap stage 58, systems/fishing.ts): what each water and bait has given, and the pond in the Spirit Spring room. */
+  fishing?: { book: Record<string, string[]>; pond: { fishId: string; count: number; lastSec: number } | null };
+  unions?: Partial<Record<SkillId, { joined: boolean; hallmark: boolean; passedYear: number | null }>>;
   /** Pills and talismans taken again as their bonus runs out while you meditate (systems/autoBuffs.ts). */
   autoBuffs: string[];
   /**
@@ -2273,7 +2305,8 @@ export interface GameState {
   techniqueMastery: Record<string, number>;
   dungeonRecords: Record<string, DungeonRecord>;
   formations: FormationState;
-  farming: { plots: PlotState[]; auto: boolean };
+  /** byproduct: when the Beast Pen and Spirit Spring last gave their fertiliser (roadmap stage 58, systems/garden.ts). */
+  farming: { plots: PlotState[]; auto: boolean; byproduct?: { manureAt: number; siltAt: number } };
   abode: AbodeState;
   beasts: BeastsState;
   puppets: PuppetsState;
@@ -2569,9 +2602,9 @@ export function createInitialState(seed: number, now: number): GameState {
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
     sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0, bestRealm: -1 },
     physique: { learned: [], bodies: [], focus: null, fused: null, fusedGrade: 3, next: null, ascent: { target: null, progress: 0, history: [] }, autoEat: { itemId: null, thresholdPct: 50 } },
-    crafting: { furnace: null, hammer: null, flame: null, brush: null, compass: null, wok: null, knife: null, axe: null, pickaxe: null, sickle: null, leash: null, fireMode: 'steady', qualityCap: {} },
+    crafting: { furnace: null, hammer: null, flame: null, brush: null, compass: null, wok: null, knife: null, axe: null, pickaxe: null, sickle: null, leash: null, board: null, hoe: null, stylus: null, fireMode: 'steady', qualityCap: {}, pillStorm: null, masterpieces: [], refined: {} },
     refinement: { weapon: 0, robe: 0, treasure: 0 },
-    enchantments: { weapon: [], robe: [], treasure: [], axe: [], pickaxe: [], sickle: [], leash: [] },
+    enchantments: { weapon: [], robe: [], treasure: [], axe: [], pickaxe: [], sickle: [], leash: [], board: [], hoe: [], stylus: [] },
     natal: { itemId: null, realm: 0 },
     natalExtra: [{ itemId: null, realm: 0 }, { itemId: null, realm: 0 }],
     trials: { done: [] },
@@ -2728,6 +2761,7 @@ export function createInitialState(seed: number, now: number): GameState {
       beastTaming: { xp: 0, comprehension: {} },
       puppetry: { xp: 0, comprehension: {} },
       divination: { xp: 0, comprehension: {} },
+      fishing: { xp: 0, comprehension: {} },
       enchanting: { xp: 0, comprehension: {} },
     },
     paths: {

@@ -5,6 +5,14 @@ import { toggleRemindMe } from './systems/reminders';
 import { autoFetters, hideFromHeaven, standUnfettered, strikeFetter } from './systems/fetters';
 import { stageRequirement } from '../data/realms';
 import { tendByHand } from './systems/handcraft';
+import { letPillStormPass, pushHand, standPillStorm } from './systems/fineCraft';
+import { brewInvention, setWorkedIn } from './systems/refined';
+import { startStudy, stopStudy, tickStudy, type StudyMode } from './systems/study';
+import { experiment } from './systems/hiddenRecipes';
+import { leaveToAge, takeOut } from './systems/ageing';
+import { buyFromUnion, joinUnion, sitExam } from './systems/unions';
+import { plantTree } from './systems/garden';
+import { emptyPond, stockPond, tickPond } from './systems/fishing';
 import { planBatch, queueFeeders, queuePlan } from './systems/batchPlan';
 import { deleteRoutine, loadPlanned, planRoutine, rememberJob, removeRestock, saveRoutine, setRestock } from './systems/routines';
 import { forgeAffix, mergeWeapons } from './systems/gearForge';
@@ -520,6 +528,8 @@ export class Game implements GameContext {
     this.guard('tickDaos', () => tickDaos(this, dt));
     this.guard('tickOpportunities', () => tickOpportunities(this, dt));
     this.guard('tickFarming', () => tickFarming(this, dt));
+    this.guard('tickStudy', () => tickStudy(this));
+    this.guard('tickPond', () => tickPond(this));
     this.guard('tickFormations', () => tickFormations(this, dt));
     this.guard('tickBeasts', () => tickBeasts(this, dt));
     this.guard('tickUniverse', () => tickUniverse(this, dt));
@@ -2295,8 +2305,25 @@ export class Game implements GameContext {
     this.commit();
   }
 
-  fertilize(plot: number): void {
-    fertilize(this, plot);
+  fertilize(plot: number, itemId?: string): void {
+    fertilize(this, plot, itemId);
+    this.commit();
+  }
+
+  /** The pond in the Spirit Spring room (systems/fishing.ts): a pair in, and the young out. */
+  stockPond(fishId: string): void {
+    if (stockPond(this, fishId)) this.save();
+    this.commit();
+  }
+
+  emptyPond(keepPair: boolean): void {
+    if (emptyPond(this, keepPair) > 0) this.save();
+    this.commit();
+  }
+
+  /** Plant the spirit tree in the Herb Garden, once for every life (systems/garden.ts). */
+  plantTree(): void {
+    if (plantTree(this)) this.save();
     this.commit();
   }
 
@@ -2467,6 +2494,90 @@ export class Game implements GameContext {
     if (added !== null) this.save();
     this.commit();
     return added;
+  }
+
+  /** Push the batch you worked by hand: more quality and a chance it bursts (systems/fineCraft.ts). */
+  pushHand(skill: SkillId): boolean {
+    const ok = pushHand(this, skill);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  /** Choose the refined material worked into a craft, or none (systems/refined.ts). */
+  setWorkedIn(skill: SkillId, itemId: string | null): void {
+    setWorkedIn(this, skill, itemId);
+    this.save();
+    this.commit();
+  }
+
+  /** Brew an elixir from three refined materials, inventing it the first time (systems/refined.ts). */
+  brewInvention(ids: string[]): string | null {
+    const made = brewInvention(this, ids);
+    if (made) this.save();
+    this.commit();
+    return made;
+  }
+
+  /** Put an item on the study desk, to study or take apart (systems/study.ts). */
+  startStudy(itemId: string, mode: StudyMode): boolean {
+    const ok = startStudy(this, itemId, mode);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  /** Take the item off the study desk before it is done (systems/study.ts). */
+  stopStudy(): void {
+    stopStudy(this);
+    this.save();
+    this.commit();
+  }
+
+  /** Put one of anything you hold into the cauldron or wok, to find a hidden recipe (systems/hiddenRecipes.ts). */
+  experiment(skill: SkillId, itemId: string): void {
+    experiment(this, skill, itemId);
+    this.save();
+    this.commit();
+  }
+
+  /** Leave something to change in the abode (systems/ageing.ts). */
+  leaveToAge(slot: number, id: string, weaponId?: string): boolean {
+    const ok = leaveToAge(this, slot, id, weaponId);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  /** Take out what was left to change (systems/ageing.ts). */
+  takeOutAged(slot: number): void {
+    takeOut(this, slot);
+    this.save();
+    this.commit();
+  }
+
+  /** Craft unions (systems/unions.ts): join, sit the year's exam, buy at the union market. */
+  joinUnion(skill: SkillId): void {
+    if (joinUnion(this, skill)) this.save();
+    this.commit();
+  }
+
+  sitExam(skill: SkillId): void {
+    if (sitExam(this, skill)) this.save();
+    this.commit();
+  }
+
+  buyFromUnion(skill: SkillId, itemId: string, qty: number): void {
+    if (buyFromUnion(this, skill, itemId, qty)) this.save();
+    this.commit();
+  }
+
+  /** Stand through a Heaven-Grade pill's own tribulation, or let it pass (systems/fineCraft.ts). */
+  answerPillStorm(stand: boolean): void {
+    if (stand) standPillStorm(this);
+    else letPillStormPass(this);
+    this.save();
+    this.commit();
   }
 
   // The abode's rooms (systems/furniture.ts)

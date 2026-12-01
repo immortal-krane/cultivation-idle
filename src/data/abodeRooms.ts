@@ -26,7 +26,7 @@ export type RoomKey = 'hall' | RoomId;
 export type FurnitureKind =
   | 'cushion' | 'lowTable' | 'incense' | 'shelf' | 'lantern' | 'screen' | 'cauldron' | 'herbRack'
   | 'anvil' | 'hearth' | 'quench' | 'crystal' | 'plant' | 'desk' | 'pool' | 'arrayDisc' | 'nest'
-  | 'workbench' | 'bed' | 'rug' | 'weaponRack' | 'field' | 'counter' | 'stove'
+  | 'workbench' | 'bed' | 'rug' | 'weaponRack' | 'field' | 'counter' | 'stove' | 'glyphStone'
   // Not sold in any town: made, won at auction, or found in a secret realm (DecorDef.source).
   | 'stand' | 'teaPuppet' | 'wardScroll' | 'guqin' | 'calligraphy' | 'spiritPine' | 'starFragment'
   // The festivals' keepsakes (data/festivals.ts).
@@ -77,6 +77,7 @@ export const FURNITURE: Record<FurnitureKind, FurnitureDef> = {
   arrayDisc: { name: 'Array circle', w: 3.2, d: 3.2, h: 0.05, solid: false },
   nest: { name: 'Warm nest', w: 1.2, d: 1.2, h: 0.31, solid: true },
   workbench: { name: 'Workbench', w: 2.2, d: 1, h: 1.13, solid: true },
+  glyphStone: { name: 'Glyph stone', w: 1.2, d: 0.9, h: 0.95, solid: true },
   bed: { name: 'Stone bed', w: 2.2, d: 1, h: 0.6, solid: true },
   rug: { name: 'Rug', w: 4, d: 2.8, h: 0.02, solid: false },
   weaponRack: { name: 'Weapon rack', w: 0.9, d: 0.3, h: 1.8, solid: true },
@@ -126,7 +127,7 @@ export const ROOM_LAYOUT: Record<RoomKey, Furnishing[]> = {
   meditation: [f('cushion', 0, 1), f('incense', 0, 2.6), f('crystal', -3.4, 2.8), f('crystal', 3.4, 2.8), f('lantern', LEFT + 0.2, 0), f('lantern', RIGHT - 0.2, 0), f('screen', 0, BACK - 0.2), f('plant', LEFT + 0.4, 3.6)],
   spiritVein: [f('crystal', 0, 2), f('crystal', -1.6, 2.8), f('crystal', 1.7, 2.6), f('crystal', -4, 1), f('crystal', 4.2, 1.4), f('cushion', 0, -0.6), f('lantern', LEFT + 0.2, -2.4)],
   alchemyRoom: [f('cauldron', 0, 1.6), f('herbRack', -4, BACK), f('herbRack', 4, BACK), f('shelf', LEFT_THIN, 0.15, -Math.PI / 2), f('shelf', LEFT_THIN, 1.05, -Math.PI / 2), f('desk', 4.4, -1.2), f('cushion', 0, -0.4), f('lantern', RIGHT - 0.2, 2.6)],
-  forge: [f('hearth', 0, BACK - 0.6), f('anvil', 0, 1.2), f('quench', 3, 1.4), f('weaponRack', -4.5, BACK_THIN), f('weaponRack', -3.5, BACK_THIN), f('weaponRack', LEFT_THIN, 0, -Math.PI / 2), f('lantern', RIGHT - 0.2, -2.4)],
+  forge: [f('hearth', 0, BACK - 0.6), f('anvil', 0, 1.2), f('quench', 3, 1.4), f('glyphStone', -3, 1.4), f('weaponRack', -4.5, BACK_THIN), f('weaponRack', -3.5, BACK_THIN), f('weaponRack', LEFT_THIN, 0, -Math.PI / 2), f('lantern', RIGHT - 0.2, -2.4)],
   // Your six spirit fields in two rows, the first three nearest the back (FIELD_PLOTS below).
   herbGarden: [...[2.7, 0.6].flatMap((z) => [-3.6, 0, 3.6].map((x) => f('field', x, z))), f('herbRack', 0, BACK), f('plant', LEFT + 0.3, 3.8), f('plant', RIGHT - 0.3, 3.8), f('plant', LEFT + 0.3, -1.6), f('plant', RIGHT - 0.3, -1.6)],
   scriptureHall: [...[-5.2, -4.3, -3.4, -0.9, 0, 0.9, 3.4, 4.3, 5.2].map((x) => f('shelf', x, BACK_THIN)), f('desk', 0, 1), f('cushion', 0, -0.1), f('shelf', LEFT_THIN, -0.45, -Math.PI / 2), f('shelf', LEFT_THIN, 0.45, -Math.PI / 2), f('lantern', RIGHT - 0.2, 0.4)],

@@ -8,6 +8,10 @@ import { highRecipes } from './highCrafting';
 import { ammoRecipes } from './ammo';
 import { glyphActions } from './enchanting';
 import { gatherToolActions } from './gatheringTools';
+import { poisonActions, refinedActions } from './refined';
+import { hiddenActions } from './hiddenRecipes';
+import { gardenActions } from './garden';
+import { fishingActions } from './fishing';
 import { LOST_RECIPES } from './roads';
 
 export const SKILLS: Record<SkillId, SkillDef> = {
@@ -91,6 +95,15 @@ export const SKILLS: Record<SkillId, SkillDef> = {
     verb: 'Reading the stars',
     description: 'Read the heavens for Fate Threads and attune yourself to the star mansions. The stars shine brightest at night.',
   },
+  // Roadmap stage 58: five waters, five baits, and which bait takes which fish learned by trying.
+  fishing: {
+    id: 'fishing',
+    name: 'Fishing',
+    icon: '🎣',
+    kind: 'gathering',
+    verb: 'Fishing',
+    description: 'Fish the waters with bait you make. Which bait takes which fish is learned by trying; spirit fish go to the kitchen and the pond.',
+  },
   beastTaming: {
     id: 'beastTaming',
     name: 'Beast Taming',
@@ -117,7 +130,7 @@ export const SKILLS: Record<SkillId, SkillDef> = {
   },
 };
 
-export const SKILL_ORDER: SkillId[] = ['herbGathering', 'mining', 'woodcutting', 'divination', 'farming', 'beastTaming', 'alchemy', 'forging', 'talismans', 'formations', 'cuisine', 'puppetry', 'enchanting'];
+export const SKILL_ORDER: SkillId[] = ['herbGathering', 'mining', 'woodcutting', 'divination', 'fishing', 'farming', 'beastTaming', 'alchemy', 'forging', 'talismans', 'formations', 'cuisine', 'puppetry', 'enchanting'];
 
 const actions: SkillActionDef[] = [
   // Herb Gathering
@@ -526,6 +539,8 @@ actions.push(...LOST_RECIPES);
 // The Body Road's medicinal baths, one a stage from Flesh Tempering on (roadmap stage 49, data/bodyRoad.ts).
 actions.push(...BATH_RECIPES);
 actions.push(...SOUL_RECIPES);
+// Refined materials and blade poisons (roadmap stage 58).
+actions.push(...refinedActions(), ...poisonActions(), ...hiddenActions(), ...gardenActions(), ...fishingActions());
 
 export const SKILL_ACTIONS: Record<string, SkillActionDef> = Object.fromEntries(actions.map((a) => [a.id, a]));
 
@@ -583,6 +598,7 @@ export const SKILL_NOUN: Record<SkillId, string> = {
   mining: 'Miner',
   woodcutting: 'Woodcutter',
   divination: 'Diviner',
+  fishing: 'Angler',
   farming: 'Spirit Farmer',
   beastTaming: 'Beast Tamer',
   alchemy: 'Alchemist',

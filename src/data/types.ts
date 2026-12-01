@@ -218,14 +218,19 @@ export interface ItemDef {
   road?: 'map' | 'recipe' | 'key' | 'token' | 'echo' | 'glint';
 }
 
-export type ToolKind = 'furnace' | 'hammer' | 'flame' | 'brush' | 'compass' | 'wok' | 'knife' | 'axe' | 'pickaxe' | 'sickle' | 'leash';
+export type ToolKind = 'furnace' | 'hammer' | 'flame' | 'brush' | 'compass' | 'wok' | 'knife' | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus';
 
 export interface TalismanEffect {
   combat?:
     | { kind: 'attack'; mult: number; damageType: DamageType; cooldownSec: number }
     /** `realm` is the realm it is made for: its flat numbers grow from there with yours. */
     | { kind: 'shield'; modifiers: Modifier[]; durationSec: number; hpBelowPct: number; cooldownSec: number; realm?: number }
-    | { kind: 'escape' };
+    | { kind: 'escape' }
+    /**
+     * A blade poison (roadmap stage 58, data/refined.ts): coats your blade for so many blows, each
+     * leaving venom, holding the foe's next strike back, or weakening its attack. One at a time.
+     */
+    | { kind: 'coat'; blows: number; venom?: number; slowSec?: number; weaken?: { pct: number; sec: number } };
   buff?: { id: string; name: string; modifiers: Modifier[]; durationSec: number };
 }
 
@@ -242,7 +247,8 @@ export type SkillId =
   | 'beastTaming'
   | 'puppetry'
   | 'divination'
-  | 'enchanting';
+  | 'enchanting'
+  | 'fishing';
 
 export interface ItemQty {
   itemId: string;
@@ -263,6 +269,10 @@ export interface SkillActionDef {
   description?: string;
   /** A lost recipe (data/roads.ts): unknown, and unmade, until a torn recipe page teaches it. */
   lost?: boolean;
+  /** A hidden recipe (roadmap stage 58, data/hiddenRecipes.ts): unmade until an experiment finds it. */
+  hidden?: boolean;
+  /** A cast at Fishing (roadmap stage 58, data/fishing.ts): which water, with which bait. The catch is rolled by engine/systems/fishing.ts. */
+  fishing?: { water: string; bait: string };
   /** Extra yield chance (%) at night / by season. */
   nightBonusPct?: number;
   seasonBonusPct?: Partial<Record<SeasonId, number>>;

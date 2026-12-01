@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARRAY_LENGTH, ARRAY_POINTS, ARRAY_WAIT, COOK_LIMIT, FIRE_SECONDS, FORGE_BEATS, FORGE_WINDOW, INK_SECONDS, INK_STROKES, WIND_JOINTS, WIND_LIMIT, arrayDone, arrayLit, arrayScore, arrayStep, arrayTouch, arrayYourTurn, cookDone, cookNeedle, cookScore, cookStep, cookTake, cookZone, fireBand, fireDone, fireScore, fireStep, forgeDone, forgeScore, forgeStep, forgeStrike, inkAt, inkDone, inkScore, inkStep, startArray, startCook, startFire, startForge, startInk, startWind, windDone, windMark, windScore, windStep } from './handGames';
+import { ARRAY_LENGTH, ARRAY_POINTS, ARRAY_WAIT, COOK_LIMIT, FIRE_SECONDS, FORGE_BEATS, FORGE_WINDOW, INK_SECONDS, INK_STROKES, WIND_JOINTS, WIND_LIMIT, arrayDone, arrayLit, arrayScore, arrayStep, arrayTouch, arrayYourTurn, cookDone, cookNeedle, cookScore, cookStep, cookTake, cookZone, fireBand, fireDone, fireScore, fireStep, forgeDone, forgeScore, forgeStep, forgeStrike, inkAt, inkDone, inkScore, inkStep, startArray, startCook, startFire, startForge, startInk, startWind, windDone, windMark, windScore, windStep, GLYPH_NODES, GLYPH_SECONDS, GLYPH_WINDOW, glyphDone, glyphNode, glyphPress, glyphScore, glyphStep, startGlyph, type GlyphGame } from './handGames';
 
 // The games of crafting by hand (handGames.ts): a steady hand scores near full marks, a careless or
 // idle one little, at the cauldron's fire and at the anvil alike.
@@ -210,5 +210,46 @@ describe('the puppet’s joints', () => {
     const g = wind((g) => g.tension < windMark(g).mid - windMark(g).half * 2);
     expect(windScore(g)).toBe(0);
     expect(g.last).toBe('loose');
+  });
+});
+
+describe('the glyph’s nodes (enchanting, roadmap stage 58)', () => {
+  const run = (press: (g: GlyphGame) => boolean, dt = 1 / 60) => {
+    let g = startGlyph();
+    while (!glyphDone(g)) {
+      g = glyphStep(g, dt);
+      if (press(g)) g = glyphPress(g);
+    }
+    return g;
+  };
+  const onUnsealed = (g: GlyphGame) =>
+    g.sealed.some((done, i) => {
+      const d = Math.abs((g.at % 1) - glyphNode(i));
+      return !done && Math.min(d, 1 - d) < GLYPH_WINDOW / 2;
+    });
+
+  it('a steady hand seals every node for full marks, well before the light stops', () => {
+    const g = run(onUnsealed);
+    expect(g.sealed.every(Boolean)).toBe(true);
+    expect(glyphScore(g)).toBe(1);
+    expect(g.t).toBeLessThan(GLYPH_SECONDS);
+  });
+
+  it('an idle hand seals nothing, and pressing everywhere slips', () => {
+    expect(glyphScore(run(() => false))).toBe(0);
+    let g = startGlyph();
+    for (let i = 0; i < 30; i++) g = glyphPress(glyphStep(g, 0.07));
+    expect(g.slips).toBeGreaterThan(0);
+    expect(glyphScore(g)).toBeLessThan(0.5);
+  });
+
+  it('a node is sealed once', () => {
+    let g = startGlyph();
+    while (!onUnsealed(g)) g = glyphStep(g, 1 / 60);
+    g = glyphPress(g);
+    const after = glyphPress(g);
+    expect(after.sealed.filter(Boolean).length).toBe(1);
+    expect(after.slips).toBe(1);
+    expect(GLYPH_NODES).toBe(after.sealed.length);
   });
 });

@@ -168,6 +168,15 @@ const SKILL_PATHS: Record<SkillId, React.ReactNode> = {
       <path d="M21 20 l-1 -1.5 l-1.5 -1 l1.5 -1 l1 -1.5 l1 1.5 l1.5 1 l-1.5 1 Z" strokeWidth="1.1" />
     </>
   ),
+  // A rod, its line and a fish below (roadmap stage 58).
+  fishing: (
+    <>
+      <path d="M4 20 L 16 4" />
+      <path d="M16 4 v 9" />
+      <path d="M12 16 c 2 -2.5 6 -2.5 8 0 c -2 2.5 -6 2.5 -8 0 Z" />
+      <path d="M20 16 l 2 -1.5 v 3 Z" />
+    </>
+  ),
   farming: (
     <>
       <path d="M3 20 h18" />

@@ -7,7 +7,7 @@ import type { SkillId } from '../data/types';
  * to see it through your own eyes.
  */
 
-export type HandSkill = 'alchemy' | 'forging' | 'talismans' | 'cuisine' | 'formations' | 'puppetry';
+export type HandSkill = 'alchemy' | 'forging' | 'talismans' | 'cuisine' | 'formations' | 'puppetry' | 'enchanting';
 
 export const STATION_OF: Partial<Record<FurnitureKind, HandSkill>> = {
   cauldron: 'alchemy',
@@ -16,6 +16,8 @@ export const STATION_OF: Partial<Record<FurnitureKind, HandSkill>> = {
   stove: 'cuisine',
   arrayDisc: 'formations',
   workbench: 'puppetry',
+  // Roadmap stage 58: the glyph stone beside the anvil, where a glyph is cut.
+  glyphStone: 'enchanting',
 };
 
 /** What is under way at the station, what it says with nothing under way, and working it by hand. */
@@ -26,6 +28,7 @@ export const HAND_WORDS: Record<HandSkill, { making: string; idle: string; act: 
   cuisine: { making: 'On the stove', idle: 'Nothing is cooking.', act: 'Cook it by hand' },
   formations: { making: 'On the array', idle: 'No array is being laid.', act: 'Lay it by hand' },
   puppetry: { making: 'On the bench', idle: 'Nothing is on the bench.', act: 'Fit it by hand' },
+  enchanting: { making: 'On the glyph stone', idle: 'No glyph is being cut.', act: 'Cut it by hand' },
 };
 
 /**

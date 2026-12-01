@@ -2,7 +2,7 @@ import { buildForgedItem } from './gearAffixes';
 import { BEAST_SPECIES } from './beasts';
 import { BODY_ROAD_ITEMS } from './bodyRoad';
 import { SOUL_ROAD_ITEMS } from './soul';
-import { CRAFT_GRADES, EQUIP_GRADES, PILL_GRADES, type GradeDef } from './crafting';
+import { CRAFT_GRADES, EQUIP_GRADES, MASTERPIECE_GRADES, PILL_GRADES, type GradeDef } from './crafting';
 import { catalogueScrolls } from './catalogueArts';
 import { highGear } from './highCrafting';
 import { ammoItems } from './ammo';
@@ -17,6 +17,10 @@ import { SECRET_REALMS, sealItemId } from './secretRealms';
 import { PAST_99_ITEMS } from './pastNinetyNine';
 import { GLYPH_ITEMS } from './enchanting';
 import { GATHER_TOOL_ITEMS } from './gatheringTools';
+import { BLADE_POISON_ITEMS, buildElixir, REFINED_ITEMS } from './refined';
+import { HIDDEN_ITEMS } from './hiddenRecipes';
+import { GARDEN_ITEMS } from './garden';
+import { FISHING_ITEMS } from './fishing';
 import type { ItemDef, Modifier } from './types';
 
 const list: ItemDef[] = [
@@ -726,7 +730,7 @@ function craftVariant(base: ItemDef, grade: GradeDef): ItemDef {
     description: `${base.description} ${grade.name}: ${Math.round((m - 1) * 100)}% stronger than plain.`,
     talisman: t && {
       ...t,
-      combat: c && (c.kind === 'attack' ? { ...c, mult: round3(c.mult * m) } : c.kind === 'shield' ? { ...c, modifiers: scale(c.modifiers) } : c),
+      combat: c && (c.kind === 'attack' ? { ...c, mult: round3(c.mult * m) } : c.kind === 'shield' ? { ...c, modifiers: scale(c.modifiers) } : c.kind === 'coat' ? { ...c, blows: Math.round(c.blows * m) } : c),
       buff: t.buff && { ...t.buff, modifiers: scale(t.buff.modifiers) },
     },
     food: f && { ...f, heal: Math.round(f.heal * m), buff: f.buff && { ...f.buff, modifiers: scale(f.buff.modifiers) } },
@@ -769,6 +773,8 @@ list.push(...ROAD_ITEMS);
 // The Body Road's baths and the rare materials its trials take (roadmap stage 49, data/bodyRoad.ts).
 list.push(...BODY_ROAD_ITEMS);
 list.push(...SOUL_ROAD_ITEMS);
+// Refined materials and blade poisons (roadmap stage 58, data/refined.ts).
+list.push(...REFINED_ITEMS, ...BLADE_POISON_ITEMS, ...HIDDEN_ITEMS, ...GARDEN_ITEMS, ...FISHING_ITEMS);
 
 const variants: ItemDef[] = [];
 for (const base of list) {
@@ -776,6 +782,10 @@ for (const base of list) {
   if (base.pill) for (const g of PILL_GRADES) if (g.suffix) variants.push(pillVariant(base, g));
   if (base.equip) for (const g of EQUIP_GRADES) if (g.suffix) variants.push(equipVariant(base, g));
   if (craftGradable(base)) for (const g of CRAFT_GRADES) if (g.suffix) variants.push(craftVariant(base, g));
+  // A masterpiece of it (roadmap stage 58), a grade above the top that only a master's hand reaches.
+  if (base.pill) variants.push(pillVariant(base, MASTERPIECE_GRADES.pill));
+  else if (base.equip) variants.push(equipVariant(base, MASTERPIECE_GRADES.equip));
+  else if (craftGradable(base)) variants.push(craftVariant(base, MASTERPIECE_GRADES.craft));
 }
 for (const base of list) {
   if (craftGradable(base) && !NO_VARIANTS.has(base.id)) base.grade = 'plain';
@@ -797,12 +807,13 @@ export const ITEMS: Record<string, ItemDef> = new Proxy(ITEM_TABLE, {
   get(t, k) {
     const v = t[k as string];
     if (v !== undefined || typeof k !== 'string' || !k.includes('@')) return v;
-    if (!FORGED.has(k)) FORGED.set(k, buildForgedItem(k, (id) => t[id]));
+    // An invented elixir (roadmap stage 58, data/refined.ts) or a forged piece.
+    if (!FORGED.has(k)) FORGED.set(k, buildElixir(k) ?? buildForgedItem(k, (id) => t[id]));
     return FORGED.get(k);
   },
   has(t, k) {
     if (k in t) return true;
-    return typeof k === 'string' && k.includes('@') && !!buildForgedItem(k, (id) => t[id]);
+    return typeof k === 'string' && k.includes('@') && !!(buildElixir(k) ?? buildForgedItem(k, (id) => t[id]));
   },
 });
 export const ITEM_LIST = all;
@@ -811,6 +822,8 @@ export const ITEM_LIST = all;
 export function gradedItemId(baseId: string, tier: number): string {
   const base = ITEMS[baseId];
   if (!base || NO_VARIANTS.has(baseId)) return baseId;
+  // The grade above the top: a masterpiece's (roadmap stage 58).
+  if (tier >= PILL_GRADES.length && (base.pill || base.equip || craftGradable(base))) return baseId + MASTERPIECE_GRADES.pill.suffix;
   if (base.pill) return baseId + PILL_GRADES[tier].suffix;
   if (base.equip) return baseId + EQUIP_GRADES[tier].suffix;
   if (craftGradable(base)) return baseId + CRAFT_GRADES[tier].suffix;
@@ -828,16 +841,22 @@ export function gradesOf(itemId: string): GradeDef[] {
   return def?.pill ? PILL_GRADES : def?.equip ? EQUIP_GRADES : CRAFT_GRADES;
 }
 
+/** Every grade an item can carry: its ladder, then a masterpiece's above the top (roadmap stage 58). */
+export function allGradesOf(itemId: string): GradeDef[] {
+  const def = ITEMS[itemId];
+  return [...gradesOf(itemId), def?.pill ? MASTERPIECE_GRADES.pill : def?.equip ? MASTERPIECE_GRADES.equip : MASTERPIECE_GRADES.craft];
+}
+
 /** The name of this item's grade ('Fine', 'Peak-Grade'), or '' for one without grades. */
 export function gradeNameOf(itemId: string): string {
   const def = ITEMS[itemId];
-  return (def?.grade && gradesOf(itemId).find((g) => g.id === def.grade)?.name) || '';
+  return (def?.grade && allGradesOf(itemId).find((g) => g.id === def.grade)?.name) || '';
 }
 
 /** How much stronger this item is for its grade: 1 for a plain one, or anything without grades. */
 export function gradeMult(itemId: string): number {
   const def = ITEMS[itemId];
-  return (def?.grade && gradesOf(itemId).find((g) => g.id === def.grade)?.mult) || 1;
+  return (def?.grade && allGradesOf(itemId).find((g) => g.id === def.grade)?.mult) || 1;
 }
 
 export function item(id: string): ItemDef {

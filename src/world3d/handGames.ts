@@ -338,13 +338,67 @@ export const windScore = (g: WindGame) => g.results.reduce((a, r) => a + r, 0) /
 // The game under way at a station, whichever craft's it is: started, stepped a frame with what is
 // held, pressed, and scored, for the one loop that runs them all (HandWork.tsx).
 
+// ── Enchanting: sealing the glyph's nodes (roadmap stage 58) ────────────────────────────────────
+// A light runs round the glyph's ring. Press as it crosses a node not yet sealed, and the node takes
+// it; a press on bare ring is a slip of the stylus. Each lap the light runs a little faster.
+
+export const GLYPH_NODES = 6;
+/** How long the light runs, in seconds. */
+export const GLYPH_SECONDS = 10;
+/** Turns a second on the first lap, and how much faster each lap after. */
+const GLYPH_SPEED = 0.32;
+const GLYPH_SPEEDUP = 0.06;
+/** How close to a node the light must be, in turns either side. */
+export const GLYPH_WINDOW = 0.035;
+/** What a slip of the stylus costs the score. */
+const GLYPH_SLIP = 0.12;
+
+export interface GlyphGame {
+  t: number;
+  /** Where the light is round the ring, in turns (it only grows). */
+  at: number;
+  sealed: boolean[];
+  slips: number;
+  /** The last press, for the panel's word. */
+  last: { at: number; node: number | null } | null;
+}
+
+export const startGlyph = (): GlyphGame => ({ t: 0, at: 0, sealed: Array(GLYPH_NODES).fill(false), slips: 0, last: null });
+
+/** Where node `i` sits round the ring, in turns: the first at the top, a little ahead of the light. */
+export const glyphNode = (i: number) => (i + 0.5) / GLYPH_NODES;
+
+export function glyphStep(g: GlyphGame, dt: number): GlyphGame {
+  if (glyphDone(g)) return g;
+  const lap = Math.floor(g.at);
+  return { ...g, t: g.t + dt, at: g.at + dt * (GLYPH_SPEED + lap * GLYPH_SPEEDUP) };
+}
+
+/** Presses the stylus down where the light is. */
+export function glyphPress(g: GlyphGame): GlyphGame {
+  if (glyphDone(g)) return g;
+  const where = g.at % 1;
+  const node = g.sealed.findIndex((done, i) => {
+    const d = Math.abs(where - glyphNode(i));
+    return !done && Math.min(d, 1 - d) <= GLYPH_WINDOW;
+  });
+  if (node < 0) return { ...g, slips: g.slips + 1, last: { at: g.t, node: null } };
+  const sealed = g.sealed.slice();
+  sealed[node] = true;
+  return { ...g, sealed, last: { at: g.t, node } };
+}
+
+export const glyphDone = (g: GlyphGame) => g.t >= GLYPH_SECONDS || g.sealed.every(Boolean);
+export const glyphScore = (g: GlyphGame) => Math.max(0, Math.min(1, g.sealed.filter(Boolean).length / GLYPH_NODES - g.slips * GLYPH_SLIP));
+
 export type HandPlay =
   | { skill: 'alchemy'; g: FireGame }
   | { skill: 'forging'; g: ForgeGame }
   | { skill: 'talismans'; g: InkGame }
   | { skill: 'cuisine'; g: CookGame }
   | { skill: 'formations'; g: ArrayGame }
-  | { skill: 'puppetry'; g: WindGame };
+  | { skill: 'puppetry'; g: WindGame }
+  | { skill: 'enchanting'; g: GlyphGame };
 
 export function startPlay(skill: HandSkill): HandPlay {
   switch (skill) {
@@ -354,6 +408,7 @@ export function startPlay(skill: HandSkill): HandPlay {
     case 'cuisine': return { skill, g: startCook() };
     case 'formations': return { skill, g: startArray() };
     case 'puppetry': return { skill, g: startWind() };
+    case 'enchanting': return { skill, g: startGlyph() };
   }
 }
 
@@ -366,15 +421,17 @@ export function stepPlay(p: HandPlay, held: boolean, dt: number): HandPlay {
     case 'cuisine': return { skill: p.skill, g: cookStep(p.g, dt) };
     case 'formations': return { skill: p.skill, g: arrayStep(p.g, dt) };
     case 'puppetry': return { skill: p.skill, g: windStep(p.g, held, dt) };
+    case 'enchanting': return { skill: p.skill, g: glyphStep(p.g, dt) };
   }
 }
 
-/** A press: a hammer strike, taking an ingredient off the heat, or touching one of the array's points. */
+/** A press: a hammer strike, taking an ingredient off the heat, touching one of the array's points, or sealing a node. */
 export function pressPlay(p: HandPlay, point = -1): HandPlay {
   switch (p.skill) {
     case 'forging': return { skill: p.skill, g: forgeStrike(p.g) };
     case 'cuisine': return { skill: p.skill, g: cookTake(p.g) };
     case 'formations': return point >= 0 ? { skill: p.skill, g: arrayTouch(p.g, point) } : p;
+    case 'enchanting': return { skill: p.skill, g: glyphPress(p.g) };
     default: return p;
   }
 }
@@ -388,5 +445,6 @@ export function playScore(p: HandPlay): number | null {
     case 'cuisine': return cookDone(p.g) ? cookScore(p.g) : null;
     case 'formations': return arrayDone(p.g) ? arrayScore(p.g) : null;
     case 'puppetry': return windDone(p.g) ? windScore(p.g) : null;
+    case 'enchanting': return glyphDone(p.g) ? glyphScore(p.g) : null;
   }
 }

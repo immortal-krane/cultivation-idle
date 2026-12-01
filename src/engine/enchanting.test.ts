@@ -77,7 +77,7 @@ describe('sockets', () => {
     delete raw.skills.enchanting;
     raw.version = 100;
     const up = upgradeRaw(raw) as unknown as { enchantments: unknown; skills: Record<string, unknown> };
-    expect(up.enchantments).toEqual({ weapon: [], robe: [], treasure: [], axe: [], pickaxe: [], sickle: [], leash: [] });
+    expect(up.enchantments).toEqual({ weapon: [], robe: [], treasure: [], axe: [], pickaxe: [], sickle: [], leash: [], board: [], hoe: [], stylus: [] });
     expect(up.skills.enchanting).toEqual({ xp: 0, comprehension: {} });
   });
 });

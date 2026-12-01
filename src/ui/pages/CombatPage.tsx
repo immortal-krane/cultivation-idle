@@ -874,7 +874,7 @@ function TalismanBelt() {
     <section className="panel col">
       <strong>Talisman Belt</strong>
       <div className="faint text-xs detail-2">
-        Attack talismans fire whenever off cooldown, shields trigger at low vitality, and an Escape Talisman saves you from a lethal blow.
+        Attack talismans fire whenever off cooldown, shields trigger at low vitality, a blade poison coats your blade for a few blows at a time, and an Escape Talisman saves you from a lethal blow.
       </div>
       <div className="row wrap">
         {s.talismanBelt.map((current, i) => (

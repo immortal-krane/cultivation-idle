@@ -1,13 +1,16 @@
 import { craftJobCheck, deferJob, finishJob, queueRunning, runningJob } from './activityQueue';
 import { gatherToolBonus } from './enchanting';
 import { takeHand } from './handcraft';
+import { forgeInto, spendWorkedIn, workedIn } from './refined';
+import { catchFish } from './fishing';
+import { burstWords, callPillStorm, isOmen, MASTERPIECE_TIER, masterpieceChance, PUSH_BURST, recordMasterpiece, showOmen } from './fineCraft';
 import { REFINING_STONE } from '../../data/crafting';
 import { abilityExtra, abilityValue, atUnity, fusedIs, waitSpeed } from './daoAbilities';
 import { MONSTERS } from '../../data/combat';
-import { MASTERED_COMPREHENSION, RUINED_OUTPUT } from '../../data/crafting';
+import { MASTERED_COMPREHENSION, QUALITY_THRESHOLDS, RUINED_OUTPUT } from '../../data/crafting';
 import { favourWaiting, spendFavour } from './favours';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
-import { cappedTier, craftTimeMult, isQualitySkill, professionLevelBonus, qualityTier, rollQuality, ruinChance } from './crafting';
+import { cappedTier, craftTimeMult, isQualitySkill, professionLevelBonus, qualityBase, qualityTier, rollQuality, ruinChance } from './crafting';
 import { realmTitle } from '../../data/realms';
 import { CAPPED_XP_RATE, professionCap, SKILL_ACTIONS, SKILL_TITLE_RANKS, SKILLS, skillTitle } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
@@ -45,12 +48,29 @@ export function effectiveInterval(g: GameContext, def: SkillActionDef): number {
   return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / held / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct + gatherToolBonus(g.state, def.skill).speedPct) / 100) / more;
 }
 
-/** Chance to double gathering output / preserve artisan inputs. */
-export function bonusChance(g: GameContext, def: SkillActionDef): number {
+/** The most a double haul or kept ingredients can be: past it the share turns into overflowChance. */
+export const BONUS_CAP = 0.8;
+
+/** The chance before the cap: everything that adds to a double haul or kept ingredients. */
+export function rawBonusChance(g: GameContext, def: SkillActionDef): number {
   const c = comprehension(g.state, def);
   const kind = SKILLS[def.skill].kind;
   const mod = kind === 'gathering' ? g.mods().gatherYieldPct + gatherTimeBonusPct(g.state, def) + professionLevelBonus(g.state, def.skill).yieldPct + gatherToolBonus(g.state, def.skill).yieldPct : g.mods().preserveChancePct;
-  return Math.max(0, Math.min(0.8, c * 0.002 + mod / 100));
+  return Math.max(0, c * 0.002 + mod / 100);
+}
+
+/** Chance to double gathering output / preserve artisan inputs. */
+export function bonusChance(g: GameContext, def: SkillActionDef): number {
+  return Math.min(BONUS_CAP, rawBonusChance(g, def));
+}
+
+/**
+ * Past the cap (roadmap stage 58, Xardio, Legion and Blackshard): every point above 80% is half a
+ * point of chance of a third, a triple haul when gathering, one more batch when crafting. Only the
+ * work of your own hands rolls it: a worker puppet keeps the old cap (systems/puppets.ts).
+ */
+export function overflowChance(g: GameContext, def: SkillActionDef): number {
+  return Math.min(BONUS_CAP, Math.max(0, rawBonusChance(g, def) - BONUS_CAP) / 2);
 }
 
 /** Clockwork (Dao of Order): while the queue runs, this share of its crafts use no materials, rolled apart from ordinary preservation. */
@@ -100,6 +120,7 @@ const SKILL_DAOS: Record<SkillId, DaoId[]> = {
   beastTaming: ['beastTaming'],
   puppetry: ['puppet'],
   divination: ['fate', 'star'],
+  fishing: ['water'],
   enchanting: ['calligraphy', 'crystal'],
 };
 
@@ -170,6 +191,8 @@ export function canPerform(state: GameState, def: SkillActionDef): { ok: boolean
   if (skillLevel(state, def.skill) < def.level) return { ok: false, reason: `Requires level ${def.level}` };
   // A lost recipe is made only once a torn page has taught it (roadmap stage 46, data/roads.ts).
   if (def.lost && !state.roads.recipes.includes(def.id)) return { ok: false, reason: 'A lost recipe you have not found' };
+  // A hidden recipe is made only once an experiment or a study has found it (roadmap stage 58).
+  if (def.hidden && !(state.legacy.hiddenFound ?? []).includes(def.id)) return { ok: false, reason: 'A hidden recipe you have not found' };
   for (const input of def.inputs) {
     if (haveForCost(state, input.itemId) < input.qty) {
       return { ok: false, reason: `Missing ${ITEMS[input.itemId].name}${madeWhere(input.itemId, def.skill)}` };
@@ -182,6 +205,12 @@ export function canPerform(state: GameState, def: SkillActionDef): { ok: boolean
 const MADE_BY: Record<string, SkillActionDef> = {};
 for (const a of Object.values(SKILL_ACTIONS)) {
   for (const o of a.outputs) if (!o.chance && !MADE_BY[o.itemId]) MADE_BY[o.itemId] = a;
+}
+
+/** The recipe that makes an item (its plain grade, or the piece a forged one was made from), if any recipe does. */
+export function recipeFor(itemId: string): SkillActionDef | null {
+  const plain = ITEMS[itemId]?.baseId ?? itemId.split('@')[0];
+  return MADE_BY[plain] ?? MADE_BY[ITEMS[plain]?.baseId ?? plain] ?? null;
 }
 
 /**
@@ -216,6 +245,8 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
 
   const kind = SKILLS[def.skill].kind;
   const bonus = chance(s.rng, bonusChance(g, def));
+  // Past the cap: a third, rolled only on a double, so the page's two chances read as at least x2 and x3.
+  const third = bonus && chance(s.rng, overflowChance(g, def) / BONUS_CAP);
   // Clockwork: now and then the queue makes one from nothing.
   const clockwork = kind === 'artisan' && atUnity(s, 'order') && queueRunning(s) && chance(s.rng, CLOCKWORK_CHANCE);
   if (!(kind === 'artisan' && bonus) && !clockwork) {
@@ -234,18 +265,36 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   // A batch you worked by hand at its station comes out the better for it (systems/handcraft.ts):
   // finer, or for a craft with no grades, now and then twice over.
   const hand = takeHand(s, def);
+  // A batch you chose to push (systems/fineCraft.ts) may burst: that batch is lost, and nothing else.
+  const burst = !ruined && hand.pushed && chance(s.rng, PUSH_BURST);
+  if (burst) {
+    xpMult = 0.5;
+    addStat(s, 'burstBatches');
+    g.log(burstWords(def.skill, def.name), 'warning');
+  }
+  let omened = false;
+  // A refined material worked into the batch (systems/refined.ts): read before the roll, spent with the batch.
+  const worked = workedIn(s, def);
   const doubling = def.skill === 'alchemy' ? abilityValue(s, 'alchemy') : def.skill === 'cuisine' ? abilityExtra(s, 'cooking') : 0;
-  const twice = (hand.double > 0 && chance(s.rng, hand.double)) || (doubling > 0 && chance(s.rng, doubling / 100));
-  for (const out of ruined ? [] : def.outputs) {
+  // The engraving stylus (roadmap stage 58): its haul is a chance of inscribing two glyphs at once.
+  const stylus = def.skill === 'enchanting' ? gatherToolBonus(s, 'enchanting').yieldPct : 0;
+  const twice = (hand.double > 0 && chance(s.rng, hand.double)) || (doubling > 0 && chance(s.rng, doubling / 100)) || (stylus > 0 && chance(s.rng, stylus / 100));
+  // A cast at Fishing rolls its own catch (roadmap stage 58, systems/fishing.ts).
+  if (def.fishing && !ruined) catchFish(g, def, bonus);
+  for (const out of ruined || burst || def.fishing ? [] : def.outputs) {
     // Every Grain, Ten Thousand Lamps and Luck all sit in rareOutputChance, which the page reads too.
     if (out.chance !== undefined && !chance(s.rng, rareOutputChance(g, def, out))) continue;
-    const qty = (kind === 'gathering' && bonus && out.chance === undefined ? out.qty * 2 : out.qty) * (twice && out.chance === undefined ? 2 : 1);
+    const haul = kind === 'gathering' && bonus ? (third ? 3 : 2) : kind === 'artisan' && third ? 2 : 1;
+    const qty = (out.chance === undefined ? out.qty * haul : out.qty) * (twice && out.chance === undefined ? 2 : 1);
     let itemId = out.itemId;
     if (isQualitySkill(def.skill) && out.chance === undefined && isGraded(out.itemId)) {
       const creation = abilityValue(s, 'creation');
       const higher = creation > 0 && chance(s.rng, creation / 100) ? (atUnity(s, 'creation') && chance(s.rng, 0.25) ? 2 : 1) : 0;
-      const tier = cappedTier(s, def.skill, qualityTier(rollQuality(g, def) + hand.quality) + higher);
+      // Held at the top grade a roll can reach: the grade above it is a masterpiece's alone (below).
+      const tier = cappedTier(s, def.skill, Math.min(QUALITY_THRESHOLDS.length, qualityTier(rollQuality(g, def) + hand.quality) + higher));
       itemId = gradedItemId(out.itemId, tier);
+      // At the anvil, its property forges itself into a piece whose slot takes it.
+      if (worked && def.skill === 'forging') itemId = forgeInto(g, worked, itemId, skillLevel(s, 'forging'));
       addStat(s, `quality_${def.skill}_${tier}`, qty);
       if (tier === 3) {
         g.log(`Perfection! You craft ${ITEMS[itemId].name}.`, 'craft');
@@ -254,11 +303,33 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
         g.log(`Beyond Peak! Heaven itself would keep ${ITEMS[itemId].name}.`, 'craft');
         feedDaos(g, ['creation'], 150 * qty * (1 + s.player.realm));
       }
+      // Roadmap stage 58: an omen over a batch far above its usual grade, once a batch.
+      if (!omened && isOmen(tier, qualityTier(qualityBase(g, def)))) {
+        omened = true;
+        showOmen(g, def.skill, ITEMS[itemId].name);
+      }
+      if (hand.worked && tier === QUALITY_THRESHOLDS.length) {
+        // Now and then, for a master ready for it, one piece of the batch a grade above the top.
+        if (chance(s.rng, masterpieceChance(g, def.skill))) {
+          const piece = gradedItemId(out.itemId, MASTERPIECE_TIER);
+          addItem(s, piece, 1);
+          addStat(s, `made_${piece}`, 1);
+          recordMasterpiece(g, def.skill, piece);
+          feedDaos(g, ['creation'], 500 * (1 + s.player.realm));
+          if (qty === 1) continue;
+          addItem(s, itemId, qty - 1);
+          addStat(s, `made_${itemId}`, qty - 1);
+          continue;
+        }
+        // A Heaven-Grade pill worked by hand calls a tribulation of its own.
+        if (def.skill === 'alchemy') callPillStorm(g, itemId, qty);
+      }
     }
     addItem(s, itemId, qty);
     if (out.chance !== undefined) g.log(`Rare find: ${ITEMS[itemId].name}!`, 'find');
     addStat(s, `made_${itemId}`, qty);
   }
+  if (worked) spendWorkedIn(s, worked);
   // Now and then the ground gives up what only grows where you are standing (data/map.ts natives).
   // The map promised this on every region's card and nothing ever paid it out.
   if (kind === 'gathering' && !ruined) {

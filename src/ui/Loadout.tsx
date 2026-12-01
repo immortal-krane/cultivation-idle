@@ -105,7 +105,9 @@ export function LoadoutPanel() {
                     ? `fires itself every ${c.cooldownSec}s in a fight, ×${c.mult} ${c.damageType} damage, one used each time`
                     : c.kind === 'shield'
                       ? `raises itself below ${c.hpBelowPct}% vitality for ${c.durationSec}s, every ${c.cooldownSec}s at most, one used each time`
-                      : 'carries you out of a fight you are losing, used up'}
+                      : c.kind === 'coat'
+                        ? `coats your blade for ${c.blows} blows, then the next one goes on`
+                        : 'carries you out of a fight you are losing, used up'}
                 </span>
               )}
             </span>

@@ -1,4 +1,6 @@
 import { ESSENCE_GRADES, INCENSE_ID } from '../data/soul';
+import { REFINED } from '../data/refined';
+import { FERTILISERS } from '../data/garden';
 import { expect, it } from 'vitest';
 import { BODY_REALMS } from '../data/bodyRoad';
 import { MONSTERS } from '../data/combat';
@@ -81,6 +83,10 @@ it('every material that can be had is used by something', () => {
   const used = new Set<string>(['refining_stone', 'fate_thread', 'star_fragment', ...Object.keys(FEED_XP)]);
   // Arrows and spare parts are spent by their paths' arts in a fight (roadmap stage 41, data/ammo.ts).
   for (const a of AMMO_TIERS) used.add(a.id);
+  // Refined materials are worked into a craft from its setup, and into inventions (roadmap stage 58).
+  for (const r of REFINED) used.add(r.id);
+  // Fertilisers are worked into the spirit fields (roadmap stage 58, data/garden.ts).
+  for (const f of FERTILISERS) used.add(f.itemId);
   for (const a of Object.values(SKILL_ACTIONS)) for (const i of a.inputs) used.add(i.itemId);
   for (const r of PHYSIQUE_RANKS) for (const c of r.trialCost) used.add(c.itemId);
   for (const d of ALL_PHYSIQUES) for (let st = 0; st < 6; st++) for (const m of sessionMaterials(d, st)) used.add(m.itemId);

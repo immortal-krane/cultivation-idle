@@ -1,3 +1,4 @@
+import { workedIn } from './refined';
 import { FIRE_MODES, FIRE_SKILLS, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, modeName, QUALITY_BASE, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
 import { atUnity } from './daoAbilities';
 import { ITEMS } from '../../data/items';
@@ -39,6 +40,9 @@ export function qualityParts(g: GameContext, def: SkillActionDef): { label: stri
   if (FIRE_SKILLS.has(def.skill)) parts.push({ label: flameId ? ITEMS[flameId].name : 'Mundane fire', value: toolQuality(s, 'flame') });
   parts.push({ label: FIRE_SKILLS.has(def.skill) ? `${mode.name} fire` : `${modeName(def.skill, s.crafting.fireMode)} pace`, value: mode.quality });
   if (g.mods().craftQualityFlat) parts.push({ label: 'Bonuses', value: g.mods().craftQualityFlat });
+  // A refined material worked in (roadmap stage 58, systems/refined.ts), while you hold one.
+  const worked = workedIn(s, def);
+  if (worked) parts.push({ label: `Worked in: ${worked.name}`, value: worked.quality });
   const level = skillLevel(s, def.skill) * LEVEL_QUALITY;
   if (level > 0) parts.push({ label: `${SKILLS[def.skill].name} level`, value: Math.round(level * 10) / 10 });
   return parts;

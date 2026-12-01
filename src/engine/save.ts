@@ -210,6 +210,35 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  147: (raw) => {
+    if (raw.abode) raw.abode.ageing ??= [];
+    raw.unions ??= {};
+    // Fishing (roadmap stage 58, Release 4): a new profession at level 1, an empty fish book and pond.
+    if (raw.skills) raw.skills.fishing ??= { xp: 0, comprehension: {} };
+    raw.fishing ??= { book: {}, pond: null };
+    if (raw.legacy) {
+      raw.legacy.inventions ??= [];
+      raw.legacy.hiddenFound ??= [];
+    }
+    // Crafts that connect (roadmap stage 58, Release 1): nobody holds a divining board, a spirit hoe or
+    // a stylus yet, their glyph sockets are empty, and no masterpiece has been made.
+    if (raw.crafting) {
+      raw.crafting.board ??= null;
+      raw.crafting.hoe ??= null;
+      raw.crafting.stylus ??= null;
+      raw.crafting.pillStorm ??= null;
+      raw.crafting.masterpieces ??= [];
+      raw.crafting.refined ??= {};
+      raw.crafting.inventedAt ??= null;
+      raw.crafting.study ??= null;
+    }
+    if (raw.enchantments) {
+      raw.enchantments.board ??= [];
+      raw.enchantments.hoe ??= [];
+      raw.enchantments.stylus ??= [];
+    }
+    return raw;
+  },
   146: (raw) => {
     // The long arcs (roadmap stage 57, Release 4): no town of your own, no throne and an inner world not yet raised.
     raw.arcs ??= { town: null, throne: null, pretender: null, nextPretenderDay: -1, inner: { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 } };
