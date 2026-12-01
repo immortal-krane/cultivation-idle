@@ -281,13 +281,11 @@ function RegionCard({ region, lit, onWorld }: { region: string; lit: Uint8Array;
 const keptList: Record<string, unknown> = {};
 function useKeptList<T>(key: string, start: T): [T, (v: T | ((was: T) => T)) => void] {
   const [v, setV] = useState<T>(() => (key in keptList ? (keptList[key] as T) : start));
-  const set = (next: T | ((was: T) => T)) =>
-    setV((was) => {
-      const value = typeof next === 'function' ? (next as (w: T) => T)(was) : next;
-      keptList[key] = value;
-      return value;
-    });
-  return [v, set];
+  // Kept after the state settles, never inside the update, which React may run twice.
+  useEffect(() => {
+    keptList[key] = v;
+  }, [key, v]);
+  return [v, setV];
 }
 
 /** All three thousand, to search, sort and filter; picking one flies the galaxy to it. */
