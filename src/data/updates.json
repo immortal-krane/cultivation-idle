@@ -1,137 +1,150 @@
 [
   {
-    "date": "2026-11-30",
-    "title": "Crafts that connect",
-    "intro": "The professions feed each other now, and there is more to do at the station if you want it: refined materials, inventions, hidden recipes, craft unions, a spirit garden with a tree that lasts, and Fishing.",
+    "date": "2026-12-02",
+    "title": "Breakthroughs you play, and people with a nature",
+    "intro": "",
     "sections": [
       {
-        "heading": "The work of your hands",
+        "heading": "Breakthroughs you play",
         "items": [
-          "Gathering bonuses past 80% are no longer wasted: half of the rest is a chance of a triple haul, or one more batch when a craft keeps its ingredients. Worker puppets keep the old limit.",
-          "Divination, Spirit Farming and Enchanting have tools of their own, forged at the anvil: a divining board, a spirit hoe and an engraving stylus.",
-          "Enchanting can be worked by hand at a new glyph stone in the Forge: seal each node as the light crosses it.",
-          "A batch far above its usual grade shows an omen. A batch worked by hand can be pushed further for more quality, at the risk of that batch alone bursting. A Heaven-Grade pill worked by hand calls a small tribulation you can stand through for more, or let pass.",
-          "At level 99, with the finest tool and the craft's room built to the top, a hand-worked batch now and then gives a masterpiece, a grade above the top, kept on the Legacy page."
+          "Every realm's peak asks one deed, such as standing at death's door, beating an equal or travelling far, for a better chance and a finer result.",
+          "Each breakthrough has a short scene you can play for a better result, or Attempt to try as usual.",
+          "Breakthroughs past Nascent Soul are graded Ordinary, Fine, Perfect or Heavenly.",
+          "At a full peak, qi goes toward a hidden tenth level or a Great Perfection.",
+          "Enlightenment now and then, held for an hour and spent on your qi, a Dao or a craft.",
+          "Your master can prepare a breakthrough for you, you can prepare a disciple's, and friends ask you to stand guard.",
+          "A short \"not ready yet\" list before a breakthrough, a seclusion or leaving a secret realm."
         ]
       },
       {
-        "heading": "Materials that link the crafts",
+        "heading": "People with a nature",
         "items": [
-          "Ten refined materials, each made by one craft from another's goods: ingots and woven silk at the anvil, extracts, ink and venom extract at the cauldron, pressed paper at the talisman desk.",
-          "Work one into Forging, Alchemy or Talisman Crafting from the setup for finer batches. At the anvil its property forges a stat into a matching piece: sharpness makes a blade Keen, hardness a robe Bulwark, and so on.",
-          "Three blade poisons on the talisman belt coat your blade for eight blows: venom, a foe held back, or its attack weakened.",
-          "At Alchemy 99, three refined materials make an elixir of your own invention, named for their properties and yours in every life after."
+          "Everyone has a nature now, you included: pick two traits when you begin, and they drift with what you do.",
+          "Friends, rivals, your Dao companion and disciples mind or are glad of your choices, and you see who before you choose.",
+          "Win a heart wholly by doing what it asks, and call in the favours it owes you.",
+          "Swear kin with your closest friends, and they fight beside you.",
+          "Friends come by with wine, a spar, help on the road or a loan.",
+          "News of your circle: breakthroughs, weddings, children, and now and then the death of someone far off.",
+          "Small things to do with a friend or a beast only for the fun of it.",
+          "Hold chosen disciples or companions back from orders given to everyone.",
+          "A sect's own teachings cost its disciples less."
         ]
       },
       {
-        "heading": "Things to find and wait for",
+        "heading": "Your name in the world",
         "items": [
-          "Study a crafted item in the Storage Ring, or take it apart for a material back, to understand its recipe better and learn a lost or hidden one behind it.",
-          "Alchemy and Cuisine each keep three recipes no master teaches, found by putting the right unusual ingredient in the cauldron or wok.",
-          "Leave ore in the spirit spring, ginseng in the sun, wine in the cellar or a blade under the moon, and take out what it becomes.",
-          "Every graded craft has a union with a yearly exam. Pass it for a hallmark: what that craft makes sells for more, and the union's market opens."
+          "Each land keeps your fame and your infamy, earned by deeds, and word spreads slowly.",
+          "Fame softens prices and brings a hero's request; infamy shuts the teahouse door and opens a black stall.",
+          "A rival may spread a rumour that the right deeds answer.",
+          "A cruel deed or a proud foe spared may raise a nemesis who trains and comes back for a fight.",
+          "From Foundation, wear a mask with a name of its own."
         ]
       },
       {
-        "heading": "The garden and the water",
+        "heading": "The walk",
         "items": [
-          "The Herb Garden's top levels give bigger harvests, and three new fertilisers each suit a kind of crop. A full garden feeds your spirit vein and eases your arrays' upkeep.",
-          "Plant a spirit tree once and it grows in every life you live, through seven stages, each with a gift that lasts.",
-          "Fishing, a new profession: five waters and the bait you make, which bait takes which fish learned by trying, spirit fish for the kitchen, and a pond that breeds them."
+          "You carry a jian at your hip: draw it, cut with real sword forms, and sheathe it again."
+        ]
+      },
+      {
+        "heading": "Online",
+        "items": [
+          "One cultivator per account on the Heavenly Ranking.",
+          "A sect stands on the board beside its founder only.",
+          "Sign-in links name the account, and each Supporter Pack payment counts on its own."
+        ]
+      },
+      {
+        "heading": "Easier to use",
+        "items": [
+          "Bigger tap areas on phones, labelled boxes, and confirm windows named for what they do.",
+          "On a phone, Guide Qi sits right under your figure and the Cultivation page is shorter.",
+          "Character creation says what is still to choose.",
+          "Dao companions can vow whatever realm each of you stands at.",
+          "Settings can turn off the drone under the music.",
+          "Treasures can be locked against devouring, and favourites carry across lives."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "A throne's tribute follows your realm.",
+          "Keep up takes soul pills while nurturing and tempering pills while tempering.",
+          "Allies never raid.",
+          "Fields brought back by Regrowth get their fertiliser.",
+          "A beast at your taming limit can still be fed cores."
         ]
       }
-    ]
+    ],
+    "next": "fights that read the moment."
   },
   {
     "date": "2026-11-30",
-    "title": "A world that changes",
-    "intro": "The world has moods, dangers and long years of its own now: weather and seasons that count, terrors to hunt, rumours and requests in every town, things to find, and ages, kingdoms and a world inside you.",
+    "title": "Beasts that breed, a world that changes, and crafts that connect",
+    "intro": "",
     "sections": [
       {
-        "heading": "Weather and seasons",
+        "heading": "A kinder start",
         "items": [
-          "The weather where you stand counts: rain grows fields a quarter faster, storms help lightning manuals and tribulations, mist halves ambushes, snow and ash help ice, water and fire manuals, and motes of qi add Dao insight. Its icon is beside the time.",
-          "Each season has a cost, said the day before it comes: spring floods slow four river and marsh roads by a day, summer heat makes pills a fifth more toxic, autumn storms bring more ambushes, and winter stops fields without a Herb Garden."
+          "Heaven's Gift leads with your root, body and fortune in words, with the numbers under Inspect fate.",
+          "In your first life you can keep one fate while you test for another.",
+          "The recommended manual says why it fits your root, and both breakthrough buttons show the chance.",
+          "Changing the detail level, a walking setting or the queue by accident offers Put it back."
         ]
       },
       {
-        "heading": "A world that moves",
+        "heading": "Beasts that breed and evolve",
         "items": [
-          "Invasions are seen gathering two hours before they strike, and the Almanac's On the roads says what is heading your way.",
-          "Every mortal land has a named terror. Your kills there track it to its lair, teach you its habit and then its weakness. It is fought once a life, pays a bounty, and quiets the land's roads.",
-          "Listen in a teahouse once a day for a rumour. Some are true: go there to find out.",
-          "Every town has a request board: a delivery, a cull and a grudge each week."
+          "Every beast was weighed against its taming level: fifteen were raised, none lowered.",
+          "Beasts have a blood purity, breed in the Beast Pen and pass their blood to their young.",
+          "Every kind evolves once, at level 40 and purity 60, into a stronger form.",
+          "Each beast feels something about you, from Devoted to Resentful.",
+          "A leash forged at the anvil, a favourite dish for each kind, and three whip arts that work with your beasts."
         ]
       },
       {
-        "heading": "Things to find",
+        "heading": "A world that changes",
         "items": [
-          "Rough stones on every market's table, cut on the spot. A keen spiritual sense sees inside them first.",
-          "Six hidden masters in the deep wilds teach the art your path keeps for later. Wait on one for a year in their land, or challenge them, with your odds shown.",
-          "Each life now leaves a grave where it ended, and a clan can seal stones for the next of its blood.",
-          "The World Below has the Ghost Market, with one contested lot a day, and the weekly Arena of the Drowned.",
-          "Lost recipes are known again in your next life, and a sect you rose in remembers you."
+          "The weather where you stand counts, and each season has a cost, said the day before it comes.",
+          "Every mortal land has a named terror to track to its lair.",
+          "Teahouse rumours, some true, and a request board in every town.",
+          "Rough stones to cut, six hidden masters, graves that keep what a life left, and the Ghost Market and Arena below.",
+          "Golden ages and ages of decline, four kingdoms with thrones to take, a town of your own, and from True Immortal a world inside you."
         ]
       },
       {
-        "heading": "The long arcs",
+        "heading": "Crafts that connect",
         "items": [
-          "Golden ages and ages of decline turn over the eras, changing cultivation, invasions, demons and taxes.",
-          "Four mortal kingdoms each have a throne to take in their capital, and hold against pretenders.",
-          "Found a town below your Cave Abode and grow it. It pays taxes every day.",
-          "From True Immortal, a world opens inside you: five lands, one for each phase, each feeding the next."
+          "Gathering bonuses past 80% now give a chance of a triple haul.",
+          "Tools for Divination, Spirit Farming and Enchanting, and Enchanting by hand at a glyph stone in the Forge.",
+          "Omens on a fine batch, pushing a hand-worked batch at your own risk, a pill's own tribulation, and masterpieces at level 99.",
+          "Ten refined materials that link the crafts: worked into a craft they make finer batches, and at the anvil they forge a stat into the piece.",
+          "Three blade poisons on the talisman belt, and elixirs of your own invention at Alchemy 99.",
+          "Study a crafted item or take it apart, find six hidden recipes by experiment, and leave things in the abode to change.",
+          "Craft unions with a yearly exam and a hallmark that raises the worth of your work.",
+          "Fertilisers that suit their crops, a spirit tree that grows across your lives, and a full garden that feeds your abode.",
+          "Fishing, a new profession: five waters, the bait you make, a fish book, dishes from the catch and a pond that breeds spirit fish."
+        ]
+      },
+      {
+        "heading": "Every item says what it is for",
+        "items": [
+          "Every item now says what it is used for, and Go, Look or the reason why not takes you there.",
+          "The Codex lists the sects' Scripture Pavilions as sources, with rank and price.",
+          "The Daos page has Equipped, In progress and All, with a search, kept between visits.",
+          "The Three Thousand list remembers its search and filters.",
+          "A known art still out of reach says what realm and path level it needs."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "A save marked as edited can still be played, but stays off the public rankings.",
+          "The Battlefield of Fallen Gods keeps its fallen god in view on a phone."
         ]
       }
-    ]
-  },
-  {
-    "date": "2026-11-30",
-    "title": "A kinder start, and beasts that breed and evolve",
-    "intro": "The first ten minutes say more in words and less in numbers, and spirit beasts get a whole stage of their own: blood, breeding, evolution, how a beast feels about you, and a place in your fights.",
-    "sections": [
-      {
-        "heading": "The first ten minutes",
-        "items": [
-          "Heaven's Gift leads with your root, body and fortune in words, a line from the wanderer, and one sentence on what your start means. The numbers are under Inspect fate.",
-          "In your first life you can keep one fate while you test for another, and the test count is beside the button.",
-          "The recommended manual says why it fits your root, and the path says it is yours for the whole life.",
-          "A short note on your first qi, the Next goal lights the button it means, and both breakthrough buttons show the chance.",
-          "Changing the detail level, a walking setting or taking jobs out of the queue now offers Put it back for a few seconds."
-        ]
-      },
-      {
-        "heading": "Beasts: a fair pass",
-        "items": [
-          "Every beast was weighed against its taming level. Fifteen that gave too little for how late they come were raised; none was lowered. The Lantern Moth now gives more than the cloud fox."
-        ]
-      },
-      {
-        "heading": "Blood and breeding",
-        "items": [
-          "Every beast has a blood purity. Higher purity adds up to a fifth to all it gives. Beasts you already had start at 35.",
-          "The Beast Pen has a Breeding section: two Mature beasts of one kind lay an egg each day, which goes into a free incubator.",
-          "The young take their parents' blood, usually a little purer, and now and then one hatches with a small gift of its own that it can pass on."
-        ]
-      },
-      {
-        "heading": "Evolution and feeling",
-        "items": [
-          "Every kind of beast can evolve once, at level 40 and purity 60, with ten beast cores and your realm far enough along. It gives 30% more and strikes 25% harder.",
-          "Beast cores fed to a beast raise its purity, up to 75. Breeding takes it higher.",
-          "Each beast feels something about you, from Devoted to Resentful, and its card says why. Company, food and wins warm it; long in the pen, hunger at your side or lost fights cool it. A resentful beast still fights, for less."
-        ]
-      },
-      {
-        "heading": "Taming, food and the whip",
-        "items": [
-          "Looking after beasts gives more Beast Taming: hatching, feeding and every egg laid.",
-          "The leash: forged at the anvil like the axe, set up on the Beast Taming page. It gives more Beast Taming and more growth from food, and takes tool glyphs.",
-          "Each kind likes one dish best. It is starred in the feed list and gives half as much growth again.",
-          "In a fight, every beast, puppet and ally strikes under its own name, and a Beside you line says who fights with you.",
-          "Three new whip arts: Lash of Sending, Calling the Beast Home and Two Strikes, One Breath. Each works with the beasts at your side."
-        ]
-      }
-    ]
+    ],
+    "next": "breakthroughs you play."
   },
   {
     "date": "2026-11-30",
@@ -365,30 +378,74 @@
   },
   {
     "date": "2026-11-25",
-    "title": "Friends and fights",
-    "intro": "Two fixes from your reports: rivals who like you stop demanding blood, and the Combat page gets quicker to use.",
+    "title": "A new look and a bug week",
+    "intro": "You asked for a week of only bugs, and for the game to show how its numbers are worked out. This release does both, and gives the main pages a calmer, clearer look.",
     "sections": [
       {
-        "heading": "Martial Stage",
+        "heading": "A new look",
         "items": [
-          "Only rivals with a Grudge or worse cut a life-and-death challenge. Friends still come for your rank, with a wager or a friendly bout, just as often.",
-          "Winning a life-and-death challenge the rival named no longer costs you favour with them. Demanding blood yourself still does.",
-          "Facing a life-and-death challenge, you can defend your rank in a friendly bout instead: the same ranked fight, and nobody is broken.",
-          "Refusing says on its button what it costs: your rank, favour and karma.",
-          "A life-and-death challenge already waiting from a rival who is now your friend becomes a wager."
+          "Cultivation, Physique and Soul show your road: the realm, the stages up to the next gate, and what is happening now, what just happened and what comes next.",
+          "The Overview starts with what to do next.",
+          "The Storage Ring remembers how you left it, marks each item's kind and grade, and points out gear better than what you wear.",
+          "The Chronicle can be shown as a single line (Settings, Appearance).",
+          "Your name and realm sit in the sidebar, so the top bar takes one row."
         ]
       },
       {
-        "heading": "Combat page",
+        "heading": "Coming back",
         "items": [
-          "The queue starts folded, as on every other page.",
-          "The Dungeons tab has a search box. It finds a dungeon by its name, its boss or any beast on its road, including the ones below you.",
-          "The Proving Grounds is a fold that says how many are ready today.",
-          "Face all fights every elite still open today in one press."
+          "Coming back opens with one headline (finished, ran short, waiting or paused) and one button to act on it.",
+          "A quiet absence is a single line, not a window.",
+          "If an alchemy batch ran short, its plan opens with what is missing and what you hold."
+        ]
+      },
+      {
+        "heading": "Your first minutes",
+        "items": [
+          "New pages wait until you have guided qi for the first time, so the opening is calmer."
+        ]
+      },
+      {
+        "heading": "How the numbers add up",
+        "items": [
+          "Cultivation speed and combat stats fold open to show each part, in the order the game works them out.",
+          "The Guide explains how cultivation speed and combat power are calculated.",
+          "Bonuses say whether they last this life or carry on to the next.",
+          "Gear can be compared with what you wear at the market, merchants and the auction."
+        ]
+      },
+      {
+        "heading": "Friends and online",
+        "items": [
+          "Friends earn ranks together, and each player has a profile card and a status line.",
+          "Sign-in has a quick human check after a wave of fake accounts."
+        ]
+      },
+      {
+        "heading": "New",
+        "items": [
+          "Rivals, travellers and companions remember what you did and say so.",
+          "Miasma Cloud now lingers in a fight.",
+          "A rare find, the Hourglass of Borrowed Years, trades years of life for faster cultivation.",
+          "Later arts never hit softer than an earlier art of their kind."
+        ]
+      },
+      {
+        "heading": "Bug week",
+        "items": [
+          "Cloud saves and backups hold up when the connection fails, and a deleted or switched cultivator can't be written over.",
+          "Queue plans tell the truth: big plans split, no fight starts too wounded, and the healing reserve holds mid-fight.",
+          "Reminders arrive when they should and are cleared when you come back.",
+          "Ctrl+K, Escape and Tab reach what they should, and search follows your realm.",
+          "Gear sets switch Daos properly, and a set with a Dao slot you don't hold yet still shows as worn.",
+          "Yang's free fifth cast fires, and the loadout, seclusion and treasure-feeding forecasts match the game.",
+          "Teleporting keeps your activity, friends take any grade of the dish they love, and a spare natal treasure can be forged.",
+          "On phones: taps no longer leave things lit, bar numbers are readable, small text is bigger, and the page no longer bounces at the bottom as the top bar folds.",
+          "Smaller fixes: merchant prices, a merchant's stall no longer reshuffles mid-visit, toasts with reduced motion, and the rebirth ledger lists everything you keep."
         ]
       }
     ],
-    "next": "the first ten minutes, with the wanderer, Heaven's Gift and a favourite fate."
+    "next": "more body cultivation, and more for rebirth and legacy."
   },
   {
     "date": "2026-11-25",
@@ -455,6 +512,33 @@
           "Profession pages show recipes first, so a phone opens on something to press.",
           "The night painting shows on wide screens, behind your seated figure on the Cultivation page.",
           "The \"Back after…\" notice is a slim line, phone buttons are a finger tall, and the Character page's details read across."
+        ]
+      }
+    ],
+    "next": "the first ten minutes, with the wanderer, Heaven's Gift and a favourite fate."
+  },
+  {
+    "date": "2026-11-25",
+    "title": "Friends and fights",
+    "intro": "Two fixes from your reports: rivals who like you stop demanding blood, and the Combat page gets quicker to use.",
+    "sections": [
+      {
+        "heading": "Martial Stage",
+        "items": [
+          "Only rivals with a Grudge or worse cut a life-and-death challenge. Friends still come for your rank, with a wager or a friendly bout, just as often.",
+          "Winning a life-and-death challenge the rival named no longer costs you favour with them. Demanding blood yourself still does.",
+          "Facing a life-and-death challenge, you can defend your rank in a friendly bout instead: the same ranked fight, and nobody is broken.",
+          "Refusing says on its button what it costs: your rank, favour and karma.",
+          "A life-and-death challenge already waiting from a rival who is now your friend becomes a wager."
+        ]
+      },
+      {
+        "heading": "Combat page",
+        "items": [
+          "The queue starts folded, as on every other page.",
+          "The Dungeons tab has a search box. It finds a dungeon by its name, its boss or any beast on its road, including the ones below you.",
+          "The Proving Grounds is a fold that says how many are ready today.",
+          "Face all fights every elite still open today in one press."
         ]
       }
     ],
@@ -537,77 +621,6 @@
     "next": "more body cultivation, and more for rebirth and legacy."
   },
   {
-    "date": "2026-11-25",
-    "title": "A new look and a bug week",
-    "intro": "You asked for a week of only bugs, and for the game to show how its numbers are worked out. This release does both, and gives the main pages a calmer, clearer look.",
-    "sections": [
-      {
-        "heading": "A new look",
-        "items": [
-          "Cultivation, Physique and Soul show your road: the realm, the stages up to the next gate, and what is happening now, what just happened and what comes next.",
-          "The Overview starts with what to do next.",
-          "The Storage Ring remembers how you left it, marks each item's kind and grade, and points out gear better than what you wear.",
-          "The Chronicle can be shown as a single line (Settings, Appearance).",
-          "Your name and realm sit in the sidebar, so the top bar takes one row."
-        ]
-      },
-      {
-        "heading": "Coming back",
-        "items": [
-          "Coming back opens with one headline (finished, ran short, waiting or paused) and one button to act on it.",
-          "A quiet absence is a single line, not a window.",
-          "If an alchemy batch ran short, its plan opens with what is missing and what you hold."
-        ]
-      },
-      {
-        "heading": "Your first minutes",
-        "items": [
-          "New pages wait until you have guided qi for the first time, so the opening is calmer."
-        ]
-      },
-      {
-        "heading": "How the numbers add up",
-        "items": [
-          "Cultivation speed and combat stats fold open to show each part, in the order the game works them out.",
-          "The Guide explains how cultivation speed and combat power are calculated.",
-          "Bonuses say whether they last this life or carry on to the next.",
-          "Gear can be compared with what you wear at the market, merchants and the auction."
-        ]
-      },
-      {
-        "heading": "Friends and online",
-        "items": [
-          "Friends earn ranks together, and each player has a profile card and a status line.",
-          "Sign-in has a quick human check after a wave of fake accounts."
-        ]
-      },
-      {
-        "heading": "New",
-        "items": [
-          "Rivals, travellers and companions remember what you did and say so.",
-          "Miasma Cloud now lingers in a fight.",
-          "A rare find, the Hourglass of Borrowed Years, trades years of life for faster cultivation.",
-          "Later arts never hit softer than an earlier art of their kind."
-        ]
-      },
-      {
-        "heading": "Bug week",
-        "items": [
-          "Cloud saves and backups hold up when the connection fails, and a deleted or switched cultivator can't be written over.",
-          "Queue plans tell the truth: big plans split, no fight starts too wounded, and the healing reserve holds mid-fight.",
-          "Reminders arrive when they should and are cleared when you come back.",
-          "Ctrl+K, Escape and Tab reach what they should, and search follows your realm.",
-          "Gear sets switch Daos properly, and a set with a Dao slot you don't hold yet still shows as worn.",
-          "Yang's free fifth cast fires, and the loadout, seclusion and treasure-feeding forecasts match the game.",
-          "Teleporting keeps your activity, friends take any grade of the dish they love, and a spare natal treasure can be forged.",
-          "On phones: taps no longer leave things lit, bar numbers are readable, small text is bigger, and the page no longer bounces at the bottom as the top bar folds.",
-          "Smaller fixes: merchant prices, a merchant's stall no longer reshuffles mid-visit, toasts with reduced motion, and the rebirth ledger lists everything you keep."
-        ]
-      }
-    ],
-    "next": "more body cultivation, and more for rebirth and legacy."
-  },
-  {
     "date": "2026-11-23",
     "title": "Bodies and Daos with depth",
     "intro": "What you voted for most: a birth that is interesting, not only good or bad, and Daos you come to understand piece by piece.",
@@ -660,6 +673,48 @@
       }
     ],
     "next": "a calmer, clearer first ten minutes for new cultivators."
+  },
+  {
+    "date": "2026-11-22",
+    "title": "The heavens take notice",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Heaven's Will",
+        "items": [
+          "For days at a time heaven favours or turns against something: a path, a Dao, the righteous or the demonic, the sects, or the beasts that cultivate. At most two tides run at once.",
+          "Tides follow the real calendar and are the same for every player.",
+          "A ☯ by the clock and a line in the Almanac say what heaven favours now, and whether it touches you.",
+          "The world map takes a slow wash of the tide's colour, and a seal stamps \"The Heavens Turn\" when one begins.",
+          "New Divination reading, Heaven's Calendar: whether each tide is heaven's will or only chance, when it ends, and what comes next."
+        ]
+      },
+      {
+        "heading": "Before every storm",
+        "items": [
+          "The breakthrough panel names each step of heaven's disfavour and why: dark karma, a Heavenly or Variant Root, a body heaven resents.",
+          "Each step means more bolts and stronger ones; two or more can call a heart demon where there was none.",
+          "A good name makes the bolts weaker.",
+          "Stand through a storm with heaven set against you and your Dao Heart steadies.",
+          "New birth body: the Heaven-Speaking Body, quick to insight and breakthroughs, and resented by heaven. Chaos and Transcendent bodies are resented too."
+        ]
+      },
+      {
+        "heading": "Heaven's Jealousy (from Earth Immortal)",
+        "items": [
+          "Breaking through with heaven against you, or striking back at its storm, raises heaven's jealousy, up to five pips.",
+          "From two pips heaven sends hunters, matched to you. Win for spirit stones and insight into the Dao of Heaven; lose and you are only wounded for a while. Nothing is taken.",
+          "Quiet years cool it, faster in seclusion, where the hunters cannot find you."
+        ]
+      },
+      {
+        "heading": "Heaven's fetters (from Dao Ancestor)",
+        "items": [
+          "Before each breakthrough, break heaven's fetters one by one for a lasting bonus, hide your strength to cool its notice, and stop before its hand closes. Or let it play itself."
+        ]
+      }
+    ],
+    "next": "more of the 3D world, Blackwind Marsh first."
   },
   {
     "date": "2026-11-22",
@@ -734,48 +789,6 @@
           "Routine queue and craft lines within a minute gather into one Chronicle line.",
           "Standing answers: always accept Martial Stage challenges that do not stake a setback, and always give your usual free answer to an encounter you have met three times. Undo them on the Character page.",
           "Warnings ahead, each a switch in Settings and off until you choose: lifespan, festivals, the world boss, the end of a seclusion, a favourable tide."
-        ]
-      }
-    ],
-    "next": "more of the 3D world, Blackwind Marsh first."
-  },
-  {
-    "date": "2026-11-22",
-    "title": "The heavens take notice",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Heaven's Will",
-        "items": [
-          "For days at a time heaven favours or turns against something: a path, a Dao, the righteous or the demonic, the sects, or the beasts that cultivate. At most two tides run at once.",
-          "Tides follow the real calendar and are the same for every player.",
-          "A ☯ by the clock and a line in the Almanac say what heaven favours now, and whether it touches you.",
-          "The world map takes a slow wash of the tide's colour, and a seal stamps \"The Heavens Turn\" when one begins.",
-          "New Divination reading, Heaven's Calendar: whether each tide is heaven's will or only chance, when it ends, and what comes next."
-        ]
-      },
-      {
-        "heading": "Before every storm",
-        "items": [
-          "The breakthrough panel names each step of heaven's disfavour and why: dark karma, a Heavenly or Variant Root, a body heaven resents.",
-          "Each step means more bolts and stronger ones; two or more can call a heart demon where there was none.",
-          "A good name makes the bolts weaker.",
-          "Stand through a storm with heaven set against you and your Dao Heart steadies.",
-          "New birth body: the Heaven-Speaking Body, quick to insight and breakthroughs, and resented by heaven. Chaos and Transcendent bodies are resented too."
-        ]
-      },
-      {
-        "heading": "Heaven's Jealousy (from Earth Immortal)",
-        "items": [
-          "Breaking through with heaven against you, or striking back at its storm, raises heaven's jealousy, up to five pips.",
-          "From two pips heaven sends hunters, matched to you. Win for spirit stones and insight into the Dao of Heaven; lose and you are only wounded for a while. Nothing is taken.",
-          "Quiet years cool it, faster in seclusion, where the hunters cannot find you."
-        ]
-      },
-      {
-        "heading": "Heaven's fetters (from Dao Ancestor)",
-        "items": [
-          "Before each breakthrough, break heaven's fetters one by one for a lasting bonus, hide your strength to cool its notice, and stop before its hand closes. Or let it play itself."
         ]
       }
     ],
@@ -1102,44 +1115,6 @@
   },
   {
     "date": "2026-11-18",
-    "title": "Fixes from the Discord, and the road shown",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Fixes",
-        "items": [
-          "Teaching a disciple no longer drops a full Dao to 94%. Lessons take from a Dao still learning, and the rank-up reward past 100% waits for the next level.",
-          "Soul seclusion works from the Nascent Soul on, and wakes a soul never nurtured.",
-          "Answering a stele challenge always says who won and what stones changed hands, and why none did when the wager could not be staked.",
-          "A daily task carried over from a past life now asks your current realm's amount, and big numbers fit their bar.",
-          "Damage dealt on the fight card is all your lives' damage, and now says so.",
-          "An egg that will not hatch for you says why in the incubator.",
-          "A rival's card explains that affinity and the rivalry are two measures, and shows the rivalry the vow asks for.",
-          "The puppeteer's icon shows in Chrome on Windows.",
-          "The planet on a world's card in The Three Thousand draws again.",
-          "Queue the batch keeps your Keep at least reserve.",
-          "Hunt here opens the hunting ground you stand in.",
-          "A steward comes home when their world becomes a Sanctuary.",
-          "Replacing a save never goes ahead without its undo copy."
-        ]
-      },
-      {
-        "heading": "New",
-        "items": [
-          "A steward ledger on The Three Thousand: each steward, their world, and what it waits on, those waiting on you first.",
-          "Show the road: a place with no road straight there shows the way, its days and supplies, and the first road to take.",
-          "On your first visit to the Hall of Past Lives in a life, someone from your last life steps forward.",
-          "Pin worlds on The Three Thousand, and List only stays chosen.",
-          "Markets sell every beast core below your realm's.",
-          "Quick search offers an item in your storage ring and in the codex.",
-          "Expeditions and sanctuaries name each world."
-        ]
-      }
-    ],
-    "next": "the rest of the monster portraits and the technique pictures."
-  },
-  {
-    "date": "2026-11-18",
     "title": "The lands beyond the Dao",
     "intro": "",
     "sections": [
@@ -1175,52 +1150,5 @@
       }
     ],
     "next": "the rest of the monster portraits and the technique pictures."
-  },
-  {
-    "date": "2026-11-17",
-    "title": "Fairer balance, the late game",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Sect ranks you can reach",
-        "items": [
-          "Sect missions pay more the higher your realm, from Core Formation up.",
-          "Grand Elder to Sect Ancestor each took 300 to 650 missions. Now each takes about 150."
-        ]
-      },
-      {
-        "heading": "A soul worth nurturing",
-        "items": [
-          "Every soul rank now gives twice the vitality and heart-demon resistance it did, and every soul method's focus counts twice as much."
-        ]
-      },
-      {
-        "heading": "Beast cores you can get",
-        "items": [
-          "Every market now sells the beast core one tier below your realm's. It costs well over what it is worth, so hunting stays the cheap way.",
-          "Dungeon chests now and then hold cores of their lord's realm, and a secret realm's guardian leaves a few of its own.",
-          "The sect treasury sells sixth-, seventh- and eighth-tier cores to its highest ranks."
-        ]
-      },
-      {
-        "heading": "A lord for every realm",
-        "items": [
-          "Void Walker, Unbound Existence and The Unwritten each have a lord of their own now: the Keeper of the Last Gap, the Last Binding and the Last Correction."
-        ]
-      },
-      {
-        "heading": "Healing that keeps up",
-        "items": [
-          "Past Heavenly Transcendent, no pill or dish could heal you for more than a scratch. From Dao Emperor up, every forged tier now brews a Mending Pill and cooks a Banquet that heal by the realm they are made for, and brews a Qi-Gathering Pill for cultivation and insight."
-        ]
-      },
-      {
-        "heading": "A chart of the realms beyond",
-        "items": [
-          "The hunting grounds past Dao Ancestor are getting a painted chart of their own. Until it is finished they stay in Combat."
-        ]
-      }
-    ],
-    "next": "your say in what comes next."
   }
 ]
