@@ -5,6 +5,11 @@ import { angleDelta } from './controller';
 import { figureParts } from './figures';
 import { bodyMaterial, inkMaterial } from './kit';
 import { playFor, useRiggedModel } from './riggedModel';
+import { SHEATHED, swordStep, swordToggle, type Sword } from './sword';
+import { SwordRig } from './swordDriver';
+import { useGear } from './swordGear';
+import { strikeSec, swordWant } from './swordPlay';
+import type { Move } from './moves';
 import { DAY_REAL_SEC } from '../data/time';
 import { drillsAt, presentAt, type Npc } from './people';
 import { castModelFor, townsfolkModelFor } from './playerModel';
@@ -42,10 +47,12 @@ interface Live {
   phase: number;
   /** Walking this frame, for a model's clips. */
   moving: boolean;
+  /** Drilling a form this frame (a disciple at the dummy, nobody at their elbow). */
+  drill: boolean;
 }
 
 export function PeopleScene({ site, npcs, props, walker, still, ramp, worldSec, onNear }: { site: Site; npcs: Npc[]; props: Site['pieces']; walker: Walker; still: boolean; ramp: THREE.Texture; worldSec: () => number; onNear: (npc: Npc | null) => void }) {
-  const live = useRef<Live[]>(npcs.map((n, i) => ({ x: n.x, z: n.z, facing: n.facing, leg: 1, pause: (i % 3) * 1.3, phase: i * 1.7, moving: false })));
+  const live = useRef<Live[]>(npcs.map((n, i) => ({ x: n.x, z: n.z, facing: n.facing, leg: 1, pause: (i % 3) * 1.3, phase: i * 1.7, moving: false, drill: false })));
   // The cast whose models have arrived (drawn from them), and whose will not (drawn as figures).
   const [modelled, setModelled] = useState<ReadonlyMap<string, boolean>>(new Map());
   const settle = useCallback((id: string, ok: boolean) => setModelled((had) => (had.get(id) === ok ? had : new Map(had).set(id, ok))), []);
@@ -102,6 +109,7 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, worldSec, 
       else if (!n.route) p.facing += angleDelta(p.facing, n.facing) * Math.min(1, dt * 2);
       p.phase += dt * (moving ? WALK_SPEED * 2.2 : 1);
       p.moving = moving;
+      p.drill = drillsAt(n, hour) && !attending && !moving;
 
       if (g) {
         const y = walker.rough(p.x, p.z);
@@ -166,12 +174,61 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, worldSec, 
   );
 }
 
-/** A member of the cast drawn from their model, inside the group the scene stands and turns. */
+/** A disciple's drill: Four Currents Sword, a cut each beat, then a breath before the next round. */
+const DRILL_BEAT = 0.62;
+const DRILL_BREATH = 2.2;
+const NO_GUARD = { up: false, since: -Infinity, endedAt: -Infinity };
+
+/**
+ * A member of the cast drawn from their model, inside the group the scene stands and turns.
+ *
+ * A swordsman's model (the disciples', scripts/blender/swordplay) carries the same jian and
+ * scabbard as the player: drilling, they draw it, cut the four cuts of Four Currents Sword at
+ * their dummy and breathe between rounds; when the drill ends, or you walk up to them, they
+ * sheathe it, with the same clips and the same sword rules (sword.ts) as yours.
+ */
 function CastFigure({ url, live, ramp, still, onReady, onFail }: { url: string; live: Live; ramp: THREE.Texture; still: boolean; onReady: () => void; onFail: () => void }) {
   const loaded = useRiggedModel(url, ramp, onReady, onFail);
+  const gear = useGear(ramp);
+  const rig = useMemo(() => (loaded && SwordRig.fits(loaded) ? new SwordRig(loaded, gear) : null), [loaded, gear]);
   const playing = useRef<string | null>(null);
+  const drill = useRef({ sword: SHEATHED as Sword, clock: 0, beat: 4, seq: 0, next: 0, began: 0 });
   useFrame((_, dt) => {
-    if (loaded) playFor(loaded, playing, live.moving ? WALK_SPEED : 0, false, still ? 0 : dt);
+    if (!loaded) return;
+    const step = still ? 0 : dt;
+    if (!rig) {
+      playFor(loaded, playing, live.moving ? WALK_SPEED : 0, false, step);
+      return;
+    }
+    const d = drill.current;
+    d.clock += step;
+    const out = d.sword.state === 'drawn' || d.sword.state === 'drawing';
+    if (live.drill !== out) d.sword = swordToggle(d.sword);
+    // Nothing is coming for them: the sword goes back only when the drill ends.
+    d.sword = swordStep(d.sword, step, true);
+    let move: Move | null = null;
+    if (live.drill && d.sword.state === 'drawn') {
+      if (d.clock >= d.next) {
+        d.beat = (d.beat + 1) % 5;
+        d.seq++;
+        d.began = d.clock;
+        d.next = d.clock + (d.beat === 4 ? DRILL_BREATH : DRILL_BEAT);
+      }
+      if (d.beat < 4) {
+        const total = strikeSec(d.beat, false);
+        const left = total - (d.clock - d.began);
+        if (left > 0) move = { kind: 'strike', combo: d.beat, seq: d.seq, total, left };
+      }
+    } else d.next = d.clock + 0.4;
+    const want = swordWant({ sword: d.sword, move, speed: live.moving ? WALK_SPEED : 0, riding: false, guard: NO_GUARD, clock: d.clock });
+    rig.play(want, live.moving ? WALK_SPEED : 0, step);
+    rig.place(want.held, true);
   });
-  return loaded ? <primitive object={loaded.root} /> : null;
+  if (!loaded) return null;
+  return (
+    <>
+      <primitive object={loaded.root} />
+      {rig && <primitive object={rig.gear} />}
+    </>
+  );
 }

@@ -37,7 +37,9 @@ const WORDS: Record<'idle' | 'walk' | 'run' | 'strike', string[]> = {
   strike: ['attack', 'strike', 'slash', 'punch', 'swing', 'hit'],
 };
 
-export function pickClips(names: string[]): Clips {
+export function pickClips(all: string[]): Clips {
+  // The swordsmen's own clips (swordClips.ts) are played by name, never picked by a word in them.
+  const names = all.filter((n) => !/^Sword[A-Z]/.test(n));
   const find = (words: string[]) => names.find((n) => words.some((w) => n.toLowerCase().includes(w))) ?? null;
   const exact = (n: string) => names.find((x) => x.toLowerCase() === n) ?? null;
   const strike = exact('attack') ?? find(WORDS.strike);
@@ -80,6 +82,9 @@ export function clipForMove(clips: Clips, move: Move): string | null {
       if (look?.clip === 'slash2') return clips.combo[1] ?? clips.strike;
       return clips.cast ?? clips.strike;
     }
+    case 'parry':
+    case 'riposte':
+      return clips.strike;
     case 'dodge':
       return clips.dodge;
     case 'flinch':

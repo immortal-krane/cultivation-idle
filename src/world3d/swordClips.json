@@ -1,0 +1,119 @@
+{
+  "fps": 24,
+  "clips": {
+    "SwordDraw": {
+      "frames": 29,
+      "seconds": 1.2083,
+      "grip": 10,
+      "clear": 22
+    },
+    "SwordReady": {
+      "frames": 48,
+      "seconds": 2.0
+    },
+    "SwordSheathe": {
+      "frames": 31,
+      "seconds": 1.2917,
+      "release": 19,
+      "seat": 19,
+      "mouth": 9
+    },
+    "SwordDrawCut": {
+      "frames": 19,
+      "seconds": 0.7917,
+      "grip": 6,
+      "clear": 13,
+      "hit": 18
+    },
+    "SwordCut1": {
+      "frames": 10,
+      "seconds": 0.4167,
+      "hit": 7
+    },
+    "SwordCut2": {
+      "frames": 10,
+      "seconds": 0.4167,
+      "hit": 7
+    },
+    "SwordCut3": {
+      "frames": 11,
+      "seconds": 0.4583,
+      "hit": 7
+    },
+    "SwordCut4": {
+      "frames": 9,
+      "seconds": 0.375,
+      "hit": 8
+    },
+    "SwordRecover1": {
+      "frames": 10,
+      "seconds": 0.4167
+    },
+    "SwordRecover2": {
+      "frames": 10,
+      "seconds": 0.4167
+    },
+    "SwordRecover3": {
+      "frames": 10,
+      "seconds": 0.4167
+    },
+    "SwordRecover4": {
+      "frames": 10,
+      "seconds": 0.4167
+    },
+    "SwordMoon": {
+      "frames": 31,
+      "seconds": 1.2917,
+      "grip": 9,
+      "clear": 14,
+      "hit": 16,
+      "fin": 19
+    },
+    "SwordMoonDrawn": {
+      "frames": 23,
+      "seconds": 0.9583,
+      "hit": 8,
+      "fin": 11
+    },
+    "SwordMoonSlant": {
+      "frames": 31,
+      "seconds": 1.2917,
+      "grip": 9,
+      "clear": 14,
+      "hit": 16,
+      "fin": 19
+    },
+    "SwordMoonSlantDrawn": {
+      "frames": 23,
+      "seconds": 0.9583,
+      "hit": 8,
+      "fin": 11
+    },
+    "SwordThrust": {
+      "frames": 24,
+      "seconds": 1.0,
+      "lunge_from": 6,
+      "lunge_to": 12,
+      "hit": 11
+    },
+    "SwordGuard": {
+      "frames": 5,
+      "seconds": 0.2083,
+      "set": 5
+    },
+    "SwordGuardEnd": {
+      "frames": 6,
+      "seconds": 0.25
+    },
+    "SwordParry": {
+      "frames": 10,
+      "seconds": 0.4167,
+      "contact": 3
+    },
+    "SwordRiposte": {
+      "frames": 21,
+      "seconds": 0.875,
+      "hit": 7
+    }
+  }
+}

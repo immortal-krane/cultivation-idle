@@ -1,0 +1,168 @@
+import type { Move } from './moves';
+import { inHand, type Sword } from './sword';
+import { clipSec, CUTS, eventSec, FINISH_HOLD, moonClip, RECOVERS, type SwordClip } from './swordClips';
+
+/**
+ * What a swordsman's body is doing, frame by frame: which clip plays and how far into it, for the
+ * whole body or the upper body over the legs' own walk. Pure, so it can be tested; the figure plays
+ * it (swordDriver.ts).
+ *
+ * - A fighting move plays its clip from its start; a cut of the combo then holds its finish a moment
+ *   (the next cut starts from it) and goes back to ready by its own clip.
+ * - Out of a fight the sword's state chooses: the draw, the sheathe, the ready stance, or the old
+ *   idle, walk and run with the sword at the belt.
+ * - Walking or running during anything but a roll or a lunge, the legs walk and the upper body does
+ *   the sword's work.
+ */
+
+/** The model's own clips, by what they are for (playerModel.ts, pickClips), named here by role. */
+export type OldClip = 'idle' | 'walk' | 'run' | 'dodge' | 'flinch' | 'cast';
+
+export interface Layer {
+  clip: SwordClip | OldClip;
+  /** Seconds into the clip. For the old locomotion clips, the driver keeps its own phase instead. */
+  t: number;
+}
+
+export interface Want {
+  /** The whole body, or the upper body when `legs` is set. */
+  body: Layer;
+  /** The legs, walking or running under the upper body; absent for the whole body. */
+  legs?: 'walk' | 'run';
+  /** Changes when the picture changes: a new move, a new clip. The driver crossfades on a change. */
+  key: string;
+  /** How long that crossfade takes. */
+  fade: number;
+  /** The sword is in the hand (else on the belt). */
+  held: boolean;
+}
+
+export interface Guarding {
+  /** Holding the guard now, and since when (the walk's clock). */
+  up: boolean;
+  since: number;
+  /** When the guard was last let go. */
+  endedAt: number;
+}
+
+export interface PlayInput {
+  sword: Sword;
+  move: Move | null;
+  /** How fast the figure is going over the ground. */
+  speed: number;
+  riding: boolean;
+  guard: Guarding;
+  clock: number;
+}
+
+/** Faster than this is walking; faster than RUN_SPEED is running (playerModel.ts, clipFor). */
+export const WALK_SPEED = 0.4;
+export const RUN_SPEED = 7;
+
+/** How long a strike of the combo lasts in all: its cut, its finish held, its way back. */
+export function strikeSec(combo: number, fromSheath: boolean): number {
+  const n = combo % CUTS.length;
+  const cut: SwordClip = fromSheath && n === 0 ? 'SwordDrawCut' : CUTS[n];
+  return clipSec(cut) + FINISH_HOLD + clipSec(RECOVERS[n]);
+}
+
+/** A cut's pieces, for a strike `e` seconds in: the cut, its held finish, then its way back. */
+function strikeLayer(combo: number, fromSheath: boolean, e: number): Layer {
+  const n = combo % CUTS.length;
+  const cut: SwordClip = fromSheath && n === 0 ? 'SwordDrawCut' : CUTS[n];
+  const d = clipSec(cut);
+  if (e < d + FINISH_HOLD) return { clip: cut, t: Math.min(e, d) };
+  return { clip: RECOVERS[n], t: Math.min(e - d - FINISH_HOLD, clipSec(RECOVERS[n])) };
+}
+
+/** The layer for a fighting move `e` seconds in, and whether the legs may walk under it. */
+function moveLayer(m: Move, e: number): { layer: Layer; walkable: boolean } {
+  const k = m.total > 0 ? Math.min(1, e / m.total) : 1;
+  switch (m.kind) {
+    case 'strike':
+      return { layer: strikeLayer(m.combo, !!m.fromSheath, e), walkable: true };
+    case 'heavy':
+      // The burst is the chop, laid on harder (its own sweep of light, CombatFx.tsx).
+      return { layer: strikeLayer(0, !!m.fromSheath, e), walkable: true };
+    case 'cast':
+      switch (m.form) {
+        case 'thrust':
+          return { layer: { clip: 'SwordThrust', t: e }, walkable: false };
+        case 'crescent': {
+          const clip = moonClip(!!m.fromSheath);
+          return { layer: { clip, t: e }, walkable: false };
+        }
+        case 'plum': {
+          // Five quick points: the thrust of the combo, five times over in the move's time.
+          const d = clipSec('SwordCut4');
+          return { layer: { clip: 'SwordCut4', t: ((k * 5) % 1) * d }, walkable: true };
+        }
+        case 'flowing':
+          return { layer: { clip: 'SwordCut2', t: k * clipSec('SwordCut2') }, walkable: true };
+        default:
+          return { layer: { clip: 'cast', t: k }, walkable: true };
+      }
+    case 'parry':
+      return { layer: { clip: 'SwordParry', t: e }, walkable: true };
+    case 'riposte':
+      return { layer: { clip: 'SwordRiposte', t: e }, walkable: true };
+    case 'dodge':
+      return { layer: { clip: 'dodge', t: k }, walkable: false };
+    case 'flinch':
+      return { layer: { clip: 'flinch', t: k }, walkable: true };
+  }
+}
+
+/**
+ * How long after a move begins its blade gets where it is going (its clip's `hit`): when its trail
+ * or its light is drawn. 0 for a move with no such moment.
+ */
+export function hitAfter(m: Move | null): number {
+  if (!m) return 0;
+  const cutOf = (combo: number): SwordClip => (m.fromSheath && combo % CUTS.length === 0 ? 'SwordDrawCut' : CUTS[combo % CUTS.length]);
+  switch (m.kind) {
+    case 'strike':
+      return eventSec(cutOf(m.combo), 'hit');
+    case 'heavy':
+      return eventSec(cutOf(0), 'hit');
+    case 'riposte':
+      return eventSec('SwordRiposte', 'hit');
+    case 'cast':
+      if (m.form === 'thrust') return eventSec('SwordThrust', 'hit');
+      if (m.form === 'crescent') return eventSec(moonClip(!!m.fromSheath), 'hit');
+      return 0;
+    default:
+      return 0;
+  }
+}
+
+/** What to play now. */
+export function swordWant(i: PlayInput): Want {
+  const held = inHand(i.sword);
+  const gait: 'walk' | 'run' | undefined = i.riding || i.speed <= WALK_SPEED ? undefined : i.speed > RUN_SPEED ? 'run' : 'walk';
+  if (i.move && !i.riding) {
+    const e = i.move.total - i.move.left;
+    const { layer, walkable } = moveLayer(i.move, e);
+    return { body: layer, legs: walkable ? gait : undefined, key: `move${i.move.seq}:${layer.clip}`, fade: layer.t < 0.02 && e < 0.05 ? 0.06 : 0.08, held };
+  }
+  if (i.guard.up && held) {
+    return { body: { clip: 'SwordGuard', t: Math.min(i.clock - i.guard.since, clipSec('SwordGuard')) }, legs: gait, key: `guard${i.guard.since}`, fade: 0.06, held };
+  }
+  const sinceGuard = i.clock - i.guard.endedAt;
+  if (held && i.sword.state === 'drawn' && sinceGuard >= 0 && sinceGuard < clipSec('SwordGuardEnd')) {
+    return { body: { clip: 'SwordGuardEnd', t: sinceGuard }, legs: gait, key: `guardEnd${i.guard.endedAt}`, fade: 0.06, held };
+  }
+  const s = i.sword;
+  if (s.state === 'drawing' && !i.riding) {
+    return { body: { clip: 'SwordDraw', t: s.t }, legs: gait, key: 'draw', fade: 0.15, held };
+  }
+  if (s.state === 'sheathing' && !i.riding) {
+    return { body: { clip: 'SwordSheathe', t: s.t }, legs: gait, key: 'sheathe', fade: 0.12, held };
+  }
+  if (held && !i.riding) {
+    const d = clipSec('SwordReady');
+    return { body: { clip: 'SwordReady', t: i.clock % d }, legs: gait, key: 'ready', fade: 0.18, held };
+  }
+  const loco: OldClip = gait ?? 'idle';
+  return { body: { clip: loco, t: 0 }, key: loco, fade: 0.18, held };
+}

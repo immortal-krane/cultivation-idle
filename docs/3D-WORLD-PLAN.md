@@ -134,6 +134,41 @@ sheathe, a drawn idle and a drawn walk.
 | Flowing Water Sword | A buff: +80 evasion, +20% attack speed for 8 s | **Not a strike**, so not a cut: a circling flourish, then 8 s of a low, flowing guard with a water trail on every cut |
 | Plum Blossom Sword | Five hits | Five quick points, a petal burst where each lands |
 
+**Swordplay remade in Blender (2026-12-01).** The sword, the scabbard and every sword clip are now
+built by `scripts/blender/swordplay/` (`build.py` is the entry; run it on the archived figures in
+`art/archive/before-swordplay-2026-12-01/`, which still carry the old sword that tells it where the
+belt is):
+- The jian and scabbard are their own models (`art/models/gear/`), shared by every swordsman. The
+  jian's origin is the middle of its grip, blade along +Y; the scabbard's origin is where that grip
+  rests sheathed. Each figure gets two socket bones in that frame, `SwordHand` in the right palm and
+  `SwordHip` at the belt (and `GripLeft` in the left palm), so another sword swaps in by file.
+- Each hand gets a thumb of two bones and each finger three, weighted in Blender, and each figure's
+  grip is fitted finger by finger round the real handle (and the left hand's round the scabbard), so
+  the hand closes visibly and fits its own hilt. The forearm takes most of a wrist's twist.
+- Clips are posed by where the blade goes and baked with our own two-bone IK (Meshy's bone tails
+  point anywhere, so Blender's IK cannot be used). Each figure finds its own draw line, lean and
+  scabbard slide so the hand can follow the blade along the scabbard's line exactly.
+- The game (`swordClips.ts`, `sword.ts`, `swordPlay.ts`, `swordDriver.ts`) puts the sword on the
+  belt socket until the frame the hand closes on the hilt and on the hand socket from it, back at the
+  frame it is seated: one sword, never between. A swordsman's blow is taken the moment the key is
+  pressed (its move begins, drawing first if need be, and the wait for the next blow starts then, so
+  the fight keeps its pace) but lands when the blade gets there in the clip, never while the sword is
+  at the belt: one blow a press, none if the move is cut short by a roll, a flinch, the guard or the
+  sword put away.
+- The four moves: **Drawing Moon** (Sword Qi Crescent's form: from the sheath, a poised low stance,
+  the grip, the draw as one broad sweep left to right, rising a little; from ready, the sword brought
+  back to the hip first. The level sweep is in the models too, `MOON_SLANT`: from the walk's camera,
+  behind and above, the level arc is seen edge-on and reads as a line), **Cloud-Piercing Thrust** (gather,
+  then the lunge, the figure travelling the art's distance once while the clip's back foot holds its
+  ground, then leaps, both feet landing as the travel ends), **Four
+  Currents Sword** (the Strike combo: chop, horizontal cut, rising slash to a high finish, thrust;
+  each from the last one's finish, each with its own way back to ready), **Returning Mirror** (hold
+  I or the Guard button: a guard raised just before a blow parries it, and a Strike in the opening is
+  the riposte; raised too early, the blow beats it down; let go without a parry, it waits 0.7 s from
+  when it went up before it can rise again).
+- The drilling disciples carry the same sword and clips: they draw for the drill, cut Four Currents
+  at their dummies, and sheathe when it ends or when you walk up.
+
 Today every art plays the one Cast clip; these four get their own. **Then the saber, spear and
 staff** (the dao, qiang and gun paths, which already exist), one at a time, each with its carry
 (saber at the hip, spear and staff across the back), its draw, and its best-known arts given forms.

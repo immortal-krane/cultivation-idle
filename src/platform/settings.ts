@@ -113,7 +113,7 @@ export interface DeviceSettings {
 /** The walk's own keys, which the Draw/Sheathe key may not take (world3d/WalkMode.tsx). */
 export const WALK_KEYS_TAKEN = [
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'Space',
-  'KeyQ', 'KeyE', 'KeyF', 'Enter', 'KeyJ', 'KeyK', 'KeyL', 'KeyR', 'KeyM', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Escape', 'Tab',
+  'KeyQ', 'KeyE', 'KeyF', 'Enter', 'KeyJ', 'KeyK', 'KeyL', 'KeyI', 'KeyR', 'KeyM', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Escape', 'Tab',
 ];
 
 /** Whether a key may be the Draw/Sheathe key: a letter, a digit or a function key the walk does not use. */

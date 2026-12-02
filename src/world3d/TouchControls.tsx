@@ -78,13 +78,15 @@ export function RoomTouch({ held, hidden }: { held: RefObject<Held>; hidden?: bo
  * each is at least 56 px, well over the 44 px a thumb needs.
  */
 
-export function TouchControls({ walker, busy, onStrike, burstCost, riding, onRide, onDodge, arts, onArt }: {
+export function TouchControls({ walker, busy, onStrike, burstCost, riding, onRide, onDodge, onGuard, arts, onArt }: {
   walker: Walker;
   busy: boolean;
   onStrike: (burst: boolean) => void;
   burstCost: number;
   /** A roll out of the way (moves.ts). */
   onDodge: () => void;
+  /** Returning Mirror's guard, on the sword path: true while the button is held (walker.ts). */
+  onGuard?: (up: boolean) => void;
   /** The arts on your belt, by slot (empty slots null), and how soon each can be cast. */
   arts: ({ name: string; wait: number } | null)[];
   onArt: (slot: number) => void;
@@ -124,6 +126,32 @@ export function TouchControls({ walker, busy, onStrike, burstCost, riding, onRid
         <button className="walk-touch-button" onClick={onDodge}>
           Roll
         </button>
+        {onGuard && (
+          <button
+            className="walk-touch-button"
+            aria-label="Guard: hold, and raise it as a blow comes to parry"
+            onPointerDown={(e) => {
+              onGuard(true);
+              // Kept while the thumb slides off the button; some browsers refuse, which is fine.
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                /* the guard is already up */
+              }
+            }}
+            onPointerUp={() => onGuard(false)}
+            onPointerCancel={() => onGuard(false)}
+            onKeyDown={(e) => {
+              if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) onGuard(true);
+            }}
+            onKeyUp={(e) => {
+              if (e.key === ' ' || e.key === 'Enter') onGuard(false);
+            }}
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            Guard
+          </button>
+        )}
         <button className="walk-touch-button walk-touch-strike" onClick={() => onStrike(false)}>
           Strike
         </button>

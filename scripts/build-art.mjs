@@ -234,7 +234,9 @@ if (chartSha && chartSha !== measured.sha256) {
 // art/models/townsfolk/<model>.glb (the ordinary people of the walk) and
 // art/models/trees/<kind>.glb (each region's trees, world3d/trees.ts) and art/models/nature/<kind>.glb
 // (what grows and lies under them, world3d/undergrowth.ts; CC0, see its LICENSE.txt) and
-// art/models/furniture/<kind>.glb (the cave abode's rooms, world3d/RoomMode.tsx): made from reference
+// art/models/furniture/<kind>.glb (the cave abode's rooms, world3d/RoomMode.tsx) and art/models/gear/<name>.glb
+// (the jian and scabbard every swordsman carries, world3d/swordGear.ts, built in Blender by
+// scripts/blender/swordplay): made from reference
 // pictures with an image-to-3D generator (the players, the cast and the monsters that walk upright
 // rigged and animated), as binary glTF. Checked that each really is one and is not so large that the walking mode's download
 // doubles for it, then shipped with its textures scaled to 1024 px (scripts/shrink-glb.mjs): a
@@ -251,7 +253,7 @@ if (chartSha && chartSha !== measured.sha256) {
 const MODEL_LIMIT = 6 * 1024 * 1024;
 const MODEL_CACHE = repo('node_modules/.cache/compressed-models');
 const FAR_FOLDERS = new Set(['cast', 'townsfolk', 'monsters', 'beasts']);
-for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk', 'trees', 'nature', 'furniture']) {
+for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk', 'trees', 'nature', 'furniture', 'gear']) {
   const max = folder === 'trees' || folder === 'nature' ? 512 : folder === '' ? 2048 : 1024;
   const far = FAR_FOLDERS.has(folder);
   // The buildings' paint is recoloured for each land from its pixels (world3d/BuildingScene.tsx), so it

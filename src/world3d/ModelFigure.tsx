@@ -4,7 +4,10 @@ import * as THREE from 'three';
 import { seatHeight } from './riding';
 import { playFor, playMove, useRiggedModel } from './riggedModel';
 import type { Walker } from './walker';
-import { inHand, reach } from './sword';
+import { inHand } from './sword';
+import { SwordRig } from './swordDriver';
+import { useGear } from './swordGear';
+import { swordWant } from './swordPlay';
 
 /**
  * The player as a 3D model, when one has been made (docs/SPEC.md (M19), M19.7; the rules are
@@ -24,7 +27,11 @@ export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, o
   onFail: () => void;
 }) {
   const loaded = useRiggedModel(url, ramp, onReady, onFail);
-  const carried = useMemo(() => (loaded ? swordParts(loaded.root) : null), [loaded]);
+  const gear = useGear(ramp);
+  // A swordsman's model (sockets and sword clips, scripts/blender/swordplay): its own clips for
+  // every sword move, and the separate jian and scabbard. Otherwise the old sword parts, if any.
+  const rig = useMemo(() => (loaded && SwordRig.fits(loaded) ? new SwordRig(loaded, gear) : null), [loaded, gear]);
+  const carried = useMemo(() => (loaded && !rig ? swordParts(loaded.root) : null), [loaded, rig]);
   const holder = useRef<THREE.Group>(null);
   const playing = useRef<string | null>(null);
   // The last fighting move started (moves.ts), so a new one restarts its clip.
@@ -40,6 +47,19 @@ export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, o
     const ride = walker.riding;
     h.position.set(m.x, m.y, m.z);
     h.rotation.y = m.facing;
+    if (rig) {
+      const speed = ride ? 0 : Math.hypot(m.vx, m.vz);
+      const want = swordWant({ sword: walker.sword, move: walker.move, speed, riding: !!ride, guard: walker.guard, clock: walker.clock });
+      if (!sword) want.held = false;
+      rig.play(want, speed, still ? 0 : dt);
+      if (hips.current === null) hips.current = hipsHeight(loaded.root, h);
+      if (ride && hips.current !== null) {
+        h.position.y = m.y + seatHeight(ride) - hips.current;
+        seated(loaded.root, h);
+      }
+      rig.place(want.held, sword);
+      return;
+    }
     // Riding, the beast does the walking: the rider sits still on its back.
     // A fighting move plays its own clip, once; otherwise the clip for how fast you are going.
     if (ride || !playMove(loaded, playing, seen, walker.move, still ? 0 : dt)) {
@@ -54,17 +74,7 @@ export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, o
       carried.scabbard.visible = sword;
       carried.atHip.visible = sword && !held;
       carried.inHand.visible = held;
-      // Drawing or sheathing: the right hand goes across to the hilt at the left hip and back.
-      const r = sword && !ride ? reach(walker.sword) : 0;
-      if (r > 0) {
-        h.updateMatrixWorld(true);
-        h.getWorldQuaternion(rootQ);
-        const root = loaded.root;
-        turn(root.getObjectByName('RightArm'), Z, 0.75 * r);
-        turn(root.getObjectByName('RightArm'), X, -0.45 * r);
-        turn(root.getObjectByName('RightForeArm'), X, -0.9 * r);
-        turn(root.getObjectByName('Spine01'), Y, 0.25 * r);
-      }
+      // The old models carry the sword fused to them: it changes over at the hand's grip.
     }
     if (ride && hips.current !== null) {
       h.position.y = m.y + seatHeight(ride) - hips.current;
@@ -72,7 +82,12 @@ export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, o
     }
   });
 
-  return <group ref={holder}>{loaded && <primitive object={loaded.root} />}</group>;
+  return (
+    <>
+      <group ref={holder}>{loaded && <primitive object={loaded.root} />}</group>
+      {rig && <primitive object={rig.gear} />}
+    </>
+  );
 }
 
 const v = new THREE.Vector3();
@@ -82,7 +97,6 @@ const rootQ = new THREE.Quaternion();
 const axis = new THREE.Vector3();
 const X = new THREE.Vector3(1, 0, 0);
 const Y = new THREE.Vector3(0, 1, 0);
-const Z = new THREE.Vector3(0, 0, 1);
 
 /**
  * The scabbard and the sword twice over, at the hip and in the right hand, each skinned to its bone

@@ -36,6 +36,7 @@ const FLOAT_COLOUR: Record<Float['kind'], string> = {
   miss: '#c8ccd0',
   taken: '#ff6a5a',
   dodged: '#8ff0c0',
+  parried: '#f4f6ff',
 };
 
 function floatTexture(f: Float): THREE.Texture {
@@ -43,7 +44,7 @@ function floatTexture(f: Float): THREE.Texture {
   c.width = 256;
   c.height = 96;
   const x = c.getContext('2d')!;
-  const big = f.kind === 'crit' ? 64 : f.kind === 'miss' || f.kind === 'dodged' ? 40 : 52;
+  const big = f.kind === 'crit' ? 64 : f.kind === 'miss' || f.kind === 'dodged' || f.kind === 'parried' ? 40 : 52;
   x.font = `bold ${big}px Georgia, serif`;
   x.textAlign = 'center';
   x.textBaseline = 'middle';

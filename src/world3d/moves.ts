@@ -12,7 +12,7 @@ import type { FormId } from './swordForms';
  * it, and the stand-in figure swings its arm.
  */
 
-export type MoveKind = 'strike' | 'heavy' | 'cast' | 'dodge' | 'flinch';
+export type MoveKind = 'strike' | 'heavy' | 'cast' | 'dodge' | 'flinch' | 'parry' | 'riposte';
 
 export interface Move {
   kind: MoveKind;
@@ -21,14 +21,16 @@ export interface Move {
   total: number;
   /** Which move this is, counted from the start of the walk: a new one restarts its clip. */
   seq: number;
-  /** For a strike, its place in the combo (0, 1, 2). */
+  /** For a strike, its place in the combo (0, 1, 2; a swordsman's Four Currents has a fourth, 3). */
   combo: number;
   /** For an art with a form of its own (swordForms.ts): which. */
   form?: FormId;
+  /** A swordsman's move that begins by drawing from the sheath (the draw-cut, Drawing Moon). */
+  fromSheath?: boolean;
 }
 
 /** How long each move takes to play. A strike fits between two blows (STRIKE_SEC, data/hunt.ts). */
-export const MOVE_SEC: Record<MoveKind, number> = { strike: 0.5, heavy: 0.8, cast: 0.85, dodge: 0.55, flinch: 0.4 };
+export const MOVE_SEC: Record<MoveKind, number> = { strike: 0.5, heavy: 0.8, cast: 0.85, dodge: 0.55, flinch: 0.4, parry: 0.42, riposte: 0.88 };
 
 /** A strike follows on from the last as the next of a combo if it comes within this many seconds. */
 export const COMBO_WINDOW = 1.2;
@@ -61,5 +63,5 @@ export const FX_SEC: Record<FxEvent['kind'], number> = { arc: 0.28, heavy: 0.55,
 
 /** Which moves a flinch does not interrupt: you do not flinch out of a roll or a heavy blow. */
 export function flinchable(m: Move | null): boolean {
-  return !m || m.kind === 'strike' || m.kind === 'flinch';
+  return !m || m.kind === 'strike' || m.kind === 'flinch' || m.kind === 'riposte';
 }

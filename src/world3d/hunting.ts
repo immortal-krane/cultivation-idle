@@ -16,7 +16,7 @@ import type { Site } from './site';
 export interface Float {
   id: number;
   text: string;
-  kind: 'dealt' | 'crit' | 'miss' | 'taken' | 'dodged';
+  kind: 'dealt' | 'crit' | 'miss' | 'taken' | 'dodged' | 'parried';
   x: number;
   y: number;
   z: number;
@@ -99,6 +99,16 @@ export class HuntField {
     return this.foes.find((f) => f.uid === uid);
   }
 
+  /**
+   * A swordsman's blow asked for now and landing `after` seconds later (walker.ts, schedule): the
+   * wait for the next starts now, as it would have for a blow landed at once, so the fight keeps its
+   * pace; and no sooner than this one lands, so one blow is never overtaken by the next.
+   */
+  hold(burst: boolean, after: number) {
+    this.strikeAt = this.clock + Math.max(STRIKE_SEC, after + 0.02);
+    if (burst) this.burstAt = this.clock + BURST.cooldownSec;
+  }
+
   /** Seconds until a strike (or a burst) can be struck again: 0 if now. */
   wait(burst = false): number {
     return Math.max(0, (burst ? this.burstAt : this.strikeAt) - this.clock);
@@ -108,9 +118,9 @@ export class HuntField {
    * Your blow has been rolled (by the engine): wound the foe, show the number, and start the wait
    * for the next. Returns true if that killed it.
    */
-  dealt(foe: Foe, blow: HandBlow, burst: boolean): boolean {
-    this.strikeAt = this.clock + STRIKE_SEC;
-    if (burst) this.burstAt = this.clock + BURST.cooldownSec;
+  dealt(foe: Foe, blow: HandBlow, burst: boolean, gated = true): boolean {
+    if (gated) this.strikeAt = this.clock + STRIKE_SEC;
+    if (burst && gated) this.burstAt = this.clock + BURST.cooldownSec;
     const { height } = sizeOf(foe);
     this.float(blow.hit ? String(blow.amount) : 'miss', blow.hit ? (blow.crit ? 'crit' : 'dealt') : 'miss', foe.x, height + 0.3, foe.z);
     if (!blow.hit) return false;
@@ -145,6 +155,11 @@ export class HuntField {
   }
 
   /** A foe's blow at you: what it did, shown over your head. */
+  /** A blow turned aside by Returning Mirror's guard (walker.ts, meetBlow): it does nothing. */
+  parried(me: { x: number; z: number }) {
+    this.float('parried', 'parried', me.x, 2.6, me.z);
+  }
+
   took(me: { x: number; z: number }, blow: HandBlow | null, dodged: boolean) {
     if (dodged) this.float('dodged', 'dodged', me.x, 2.6, me.z);
     else if (blow) this.float(blow.hit ? `−${blow.amount}` : 'miss', blow.hit ? 'taken' : 'miss', me.x, 2.6, me.z);

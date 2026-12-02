@@ -18,3 +18,11 @@ owner's credits, so say what will be made and roughly what it costs before start
   (`art/models/buildings/`) and the monsters (`art/models/monsters/<monsterId>.glb`), each used as
   soon as it ships (`src/world3d/playerModel.ts`, `buildingModels.ts`, `HuntScene.tsx`). Until then
   the game draws its own. Monsters without bones are moved in code (`beastMotion.ts`).
+- Swordsmen (the players, the disciples) are finished in Blender by `scripts/blender/swordplay/build.py`:
+  finger bones, the sword sockets, every sword clip, and the shared jian and scabbard in
+  `art/models/gear/`. Run it on the figure as it was with its old sword (the players' originals are in
+  `art/archive/before-swordplay-2026-12-01/`), never on its own output, then `npm run art`. Run it with
+  Blender in the background (`blender --background --python ...`): the owner's Blender window often
+  holds unsaved work. `--preview <dir>` renders the clips with the sword placed as the game places it.
+- A new swordsman (a cast member with a sword) goes through the same build: it finds the old sword
+  (cut-out or moulded into the mesh) to place the belt, and fits the draw to that figure's reach.

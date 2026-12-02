@@ -1,71 +1,117 @@
 import { describe, expect, it } from 'vitest';
-import { carriesSword, DRAW_SEC, inHand, reach, REST_SEC, SHEATHE_SEC, SHEATHED, swordAway, swordFight, swordStep, swordToggle, type Sword } from './sword';
+import { carriesSword, DRAW_SEC, GRIP_SEC, inHand, REST_SEC, SEAT_SEC, SHEATHE_SEC, SHEATHED, swordAway, swordFight, swordInterrupt, swordStep, swordToggle, type Sword } from './sword';
 
 const run = (s: Sword, sec: number, threatened = false) => {
-  for (let t = 0; t < sec; t += 0.05) s = swordStep(s, 0.05, threatened);
+  for (let t = 0; t < sec - 1e-9; t += 0.01) s = swordStep(s, 0.01, threatened);
   return s;
 };
+const drawn = () => run(swordToggle(SHEATHED), DRAW_SEC + 0.1);
 
 describe('the carried sword', () => {
-  it('draws on the key, and is in the hand from halfway through', () => {
+  it('draws on the key, and is in the hand from the frame the hand closes on the hilt', () => {
     let s = swordToggle(SHEATHED);
     expect(s.state).toBe('drawing');
+    s = run(s, GRIP_SEC.draw - 0.02);
     expect(inHand(s)).toBe(false);
-    s = run(s, DRAW_SEC * 0.6);
+    s = run(s, 0.03);
     expect(inHand(s)).toBe(true);
     s = run(s, DRAW_SEC);
     expect(s.state).toBe('drawn');
   });
 
-  it('sheathes on the key, and is at the hip from halfway through', () => {
-    let s = run(swordToggle(SHEATHED), 1);
-    s = swordToggle(s);
-    expect(s.state).toBe('sheathing');
-    expect(inHand(s)).toBe(true);
-    s = run(s, SHEATHE_SEC + 0.1);
-    expect(s.state).toBe('sheathed');
-    expect(inHand(s)).toBe(false);
+  it('takes a beat with the hand on the hilt before the blade moves: the grip comes well before the draw ends', () => {
+    expect(GRIP_SEC.draw).toBeGreaterThan(0.25);
+    expect(GRIP_SEC.draw).toBeLessThan(DRAW_SEC * 0.5);
   });
 
-  it('is drawn by the first cut at once, losing no time', () => {
-    const s = swordFight(SHEATHED);
-    expect(s.state).toBe('drawn');
+  it('sheathes on the key, and is back on the belt from the frame it is seated', () => {
+    let s = swordToggle(drawn());
+    expect(s.state).toBe('sheathing');
     expect(inHand(s)).toBe(true);
-    expect(swordFight(swordToggle(run(swordToggle(SHEATHED), 1))).state).toBe('drawn');
+    s = run(s, SEAT_SEC + 0.02);
+    expect(inHand(s)).toBe(false);
+    s = run(s, SHEATHE_SEC);
+    expect(s.state).toBe('sheathed');
+  });
+
+  it('is never in two places: in the hand and at the belt are one state', () => {
+    let s = swordToggle(SHEATHED);
+    let changes = 0;
+    let was = inHand(s);
+    for (let i = 0; i < 400; i++) {
+      s = swordStep(s, 0.01, false);
+      if (inHand(s) !== was) changes++;
+      was = inHand(s);
+    }
+    s = swordToggle(s);
+    for (let i = 0; i < 400; i++) {
+      s = swordStep(s, 0.01, false);
+      if (inHand(s) !== was) changes++;
+      was = inHand(s);
+    }
+    // Into the hand once, back to the belt once.
+    expect(changes).toBe(2);
+  });
+
+  it('answers a cut from the sheath at once with its own draw, and one from the hand as it is', () => {
+    const cut = swordFight(SHEATHED);
+    expect(cut.fromSheath).toBe(true);
+    expect(cut.sword.via).toBe('cut');
+    expect(inHand(cut.sword)).toBe(false);
+    expect(inHand(run(cut.sword, GRIP_SEC.cut + 0.02))).toBe(true);
+    const moon = swordFight(SHEATHED, 'moon');
+    expect(moon.sword.via).toBe('moon');
+    const out = swordFight(drawn());
+    expect(out.fromSheath).toBe(false);
+    expect(out.sword.state).toBe('drawn');
+  });
+
+  it('restarts a draw that has not reached the hilt as the cut draw, and keeps one that has', () => {
+    const early = run(swordToggle(SHEATHED), GRIP_SEC.draw * 0.5);
+    expect(swordFight(early).fromSheath).toBe(true);
+    const late = run(swordToggle(SHEATHED), GRIP_SEC.draw + 0.05);
+    expect(swordFight(late)).toEqual({ sword: { state: 'drawn', t: 0, quiet: 0 }, fromSheath: false });
+    // A sheathe not yet seated is still in the hand: a cut keeps it there.
+    expect(swordFight(run(swordToggle(drawn()), SEAT_SEC * 0.5)).fromSheath).toBe(false);
+  });
+
+  it('is left where it was by a roll or a flinch: at the belt before the grip, in the hand before the seat', () => {
+    const early = swordInterrupt(run(swordToggle(SHEATHED), GRIP_SEC.draw * 0.5));
+    expect(early.state).toBe('sheathed');
+    const gripped = swordInterrupt(run(swordToggle(SHEATHED), GRIP_SEC.draw + 0.05));
+    expect(gripped.state).toBe('drawn');
+    const unseated = swordInterrupt(run(swordToggle(drawn()), SEAT_SEC * 0.5));
+    expect(unseated.state).toBe('drawn');
+    const seated = swordInterrupt(run(swordToggle(drawn()), SEAT_SEC + 0.05));
+    expect(seated.state).toBe('sheathed');
+  });
+
+  it('turns a draw or a sheathe back on the key without the sword leaving its place', () => {
+    const early = run(swordToggle(SHEATHED), GRIP_SEC.draw * 0.5);
+    expect(swordToggle(early).state).toBe('sheathed');
+    const unseated = run(swordToggle(drawn()), SEAT_SEC * 0.5);
+    expect(swordToggle(unseated).state).toBe('drawn');
   });
 
   it('goes back by itself once the fight has been quiet a while', () => {
-    let s = swordFight(SHEATHED);
-    s = run(s, REST_SEC - 0.5);
+    let s = drawn();
+    s = run(s, REST_SEC - 0.5 - DRAW_SEC);
     expect(s.state).toBe('drawn');
-    s = run(s, 1);
+    s = run(s, 1.5);
     expect(s.state).toBe('sheathing');
-    expect(run(s, 1).state).toBe('sheathed');
+    expect(run(s, SHEATHE_SEC + 0.1).state).toBe('sheathed');
   });
 
   it('stays out while something is coming for you, and while you keep fighting', () => {
-    let s = swordFight(SHEATHED);
+    let s = swordFight(drawn()).sword;
     s = run(s, REST_SEC * 3, true);
     expect(s.state).toBe('drawn');
-    for (let i = 0; i < 10; i++) s = swordFight(run(s, REST_SEC * 0.8));
+    for (let i = 0; i < 10; i++) s = swordFight(run(s, REST_SEC * 0.8)).sword;
     expect(s.state).toBe('drawn');
   });
 
   it('is put away at once on going inside', () => {
     expect(swordAway()).toEqual(SHEATHED);
-  });
-
-  it('reaches to the hip and back during a draw, and not otherwise', () => {
-    expect(reach(SHEATHED)).toBe(0);
-    let s = swordToggle(SHEATHED);
-    const seen: number[] = [];
-    for (let i = 0; i < 9; i++) {
-      seen.push(reach(s));
-      s = swordStep(s, DRAW_SEC / 8, false);
-    }
-    expect(Math.max(...seen)).toBeCloseTo(1, 1);
-    expect(seen[0]).toBe(0);
-    expect(reach(run(swordToggle(SHEATHED), 1))).toBe(0);
   });
 
   it('is carried on the sword path only', () => {

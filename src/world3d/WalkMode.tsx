@@ -28,6 +28,7 @@ import { pinchZoom } from './touch';
 import { TouchControls } from './TouchControls';
 import { keyName, updateSettings, useSettings } from '../platform/settings';
 import { carriesSword } from './sword';
+import { hitAfter } from './swordPlay';
 import { FORM_COLOUR, FORM_OF, formFx } from './swordForms';
 import { Bar, Modal } from '../ui/components';
 import { AuctionHall } from '../ui/pages/AuctionPage';
@@ -172,6 +173,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const still = settings.reducedMotion;
   // One walk per opening: the region cannot change while you are in it (you cannot travel from here).
   const [walker] = useState(() => new Walker(site));
+  // On the sword path: Four Currents Sword's four cuts, the guard, and the sword clips' timing.
+  walker.swordsman = carries;
   // Today's buried caches (data/caches.ts): somewhere new each day, clear of everything else here.
   // Your own sect's grounds have none: nobody buries things in their own courtyard.
   const [caches] = useState<CacheSpot[]>(() =>
@@ -465,23 +468,40 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   // A strike, or a burst: rolled by the engine, landed on whatever is in reach. Strikes in quick
   // succession run through the combo's three cuts; a burst is the heavy blow (moves.ts).
   const strike = (burst: boolean) => {
-    if (field.wait(burst) > 0) return;
+    if (field.wait(burst) > 0 || walker.pending) return;
     const t = targetRef.current;
     const swing = () => {
       const m = walker.mover;
+      // A swordsman's trail is drawn when the blade gets there in its clip (swordClips.ts), not
+      // when the key is pressed; the blow itself was rolled the moment it was asked for.
       if (burst) {
         walker.heavy(t);
-        walker.addFx('heavy', m.x, m.z, 0, walker.mover.facing, myColor);
+        walker.addFxLater(carries ? hitAfter(walker.move) : 0, 'heavy', m.x, m.z, 0, walker.mover.facing, myColor);
         playSfx('slash', 0.7);
       } else {
         walker.strike(t);
-        const combo = walker.move?.combo ?? 0;
-        // Under Flowing Water Sword every cut trails water (swordForms.ts).
-        walker.addFx('arc', m.x, m.z, 0, walker.mover.facing, walker.flowing ? FORM_COLOUR.water : myColor, combo);
+        const mv = walker.move;
+        const combo = mv?.combo ?? 0;
+        const colour = walker.flowing ? FORM_COLOUR.water : myColor;
+        const after = carries ? hitAfter(mv) : 0;
+        // Four Currents' last cut is a thrust: a straight streak, not an arc.
+        if (mv?.kind === 'strike' && combo === 3) walker.addFxLater(after, 'streak', m.x, m.z, 0, walker.mover.facing, colour);
+        else walker.addFxLater(after, 'arc', m.x, m.z, 0, walker.mover.facing, colour, mv?.kind === 'riposte' ? 1 : combo % 3);
         // Each cut of the combo rings a little differently.
-        playSfx('slash', [1, 1.12, 0.9][combo]);
+        playSfx('slash', [1, 1.12, 0.9, 1.25][combo % 4]);
       }
     };
+    // The sword path: the press is taken now and its move begins, drawing first if the sword is
+    // at the belt; the blow lands when the blade gets there (walker.ts, schedule; landStrike below).
+    if (carries) {
+      if (burst && game.state.player.qi < burstCost(game)) {
+        setFought(`A burst needs ${burstCost(game)} qi.`);
+        return;
+      }
+      swing();
+      field.hold(burst, walker.schedule(burst ? 'burst' : 'strike', t));
+      return;
+    }
     if (!t) {
       swing();
       playSfx('whoosh');
@@ -503,17 +523,59 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       felled(t);
     }
   };
+  // A swordsman's Strike or burst comes due: rolled now by the engine against what it was aimed at,
+  // if that is still standing.
+  const landStrike = (t: Foe | null, burst: boolean) => {
+    if (!t || t.mode === 'dead') {
+      playSfx('whoosh');
+      return;
+    }
+    const raider = t.raider;
+    const r = raider !== undefined ? game.raidStrike(raider, burst) : game.huntStrike(t.monsterId, burst);
+    if (!r) {
+      if (burst) setFought(`A burst needs ${burstCost(game)} qi.`);
+      return;
+    }
+    if (r.hit) {
+      sparkAt(t);
+      playSfx(r.crit ? 'crit' : 'impact', burst ? 0.8 : 1);
+    } else playSfx('whoosh');
+    if (field.dealt(t, r, burst, false)) {
+      playSfx('kill');
+      felled(t);
+    }
+  };
   // An art from your belt, by its slot (keys 1 to 4): at what is in reach, or at nothing for one
   // that only heals or strengthens you. Paid and rolled by the engine (systems/hunt.ts).
   const art = (slot: number) => {
     const tech = beltArt(game.state, slot);
-    if (!tech) return;
+    if (!tech || walker.pending) return;
     const wait = field.artWait(tech.id);
     if (wait > 0) {
       setFought(`${tech.name} is ready again in ${Math.ceil(wait)}s.`);
       return;
     }
     const t = tech.damageMult ? targetRef.current : null;
+    // A sword art with a form of its own (swordForms.ts) is a swordsman's move: checked now, begun
+    // now (drawing first from the belt), paid and rolled when its blade gets there (landArt).
+    const form = carries ? FORM_OF[tech.id] : undefined;
+    if (form === 'crescent' || form === 'thrust') {
+      const why = artBlocker(game, slot, t ? (MONSTERS[t.monsterId] ?? null) : null);
+      if (why && !(t && why === 'Nothing in reach.')) {
+        setFought(why === 'Nothing in reach.' ? `${tech.name}: nothing in reach.` : why);
+        return;
+      }
+      walker.cast(t, form, still);
+      walker.schedule('art', t, slot);
+      const color = tech.element ? (ELEMENT_COLOR[tech.element] ?? myColor) : myColor;
+      const me = walker.mover;
+      const lead = hitAfter(walker.move);
+      for (const f of formFx(form, !!t)) {
+        const at = f.at === 'target' && t ? t : me;
+        walker.addFxLater(lead || f.after, f.kind, at.x, at.z, 0, f.at === 'target' && t ? Math.atan2(me.x - t.x, me.z - t.z) : me.facing, f.colour ?? color);
+      }
+      return;
+    }
     const at = t ? (t.raider !== undefined ? { raider: t.raider } : { monsterId: t.monsterId }) : null;
     const done = game.castArt(slot, at);
     if (!done) {
@@ -523,8 +585,6 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       return;
     }
     const color = tech.element ? (ELEMENT_COLOR[tech.element] ?? myColor) : myColor;
-    // A sword art with a form of its own (swordForms.ts), drawn with the sword in hand.
-    const form = carries ? FORM_OF[tech.id] : undefined;
     walker.cast(t, form, still);
     const element = tech.element ?? MANUALS[game.state.player.manual]?.element;
     playSfx('spell', element && element in ELEMENT_PITCH ? ELEMENT_PITCH[element as keyof typeof ELEMENT_PITCH] : 1);
@@ -547,6 +607,38 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   };
   const artRef = useRef(art);
   artRef.current = art;
+  // A sword art comes due: paid and rolled now, at what it was aimed at if that still stands.
+  const landArt = (slot: number, t: Foe | null) => {
+    const tech = beltArt(game.state, slot);
+    if (!tech) return;
+    const alive = t && t.mode !== 'dead' ? t : null;
+    const at = alive ? (alive.raider !== undefined ? { raider: alive.raider } : { monsterId: alive.monsterId }) : null;
+    const done = game.castArt(slot, at);
+    if (!done) {
+      const why = artBlocker(game, slot, null);
+      setFought(!why || why === 'Nothing in reach.' ? `${tech.name}: nothing in reach.` : why);
+      return;
+    }
+    const color = tech.element ? (ELEMENT_COLOR[tech.element] ?? myColor) : myColor;
+    const element = tech.element ?? MANUALS[game.state.player.manual]?.element;
+    playSfx('spell', element && element in ELEMENT_PITCH ? ELEMENT_PITCH[element as keyof typeof ELEMENT_PITCH] : 1);
+    if (done.blows.some((b) => b.crit)) playSfx('crit');
+    if (alive && done.blows.some((b) => b.hit)) sparkAt(alive, color);
+    const killed = field.artHit(alive, done, artCooldown(game.state, tech));
+    setFought(`${tech.name}${done.healed > 0 ? `: +${fmtBar(done.healed)} vitality` : done.blows.length ? '' : '.'}`);
+    if (alive && killed) {
+      playSfx('kill');
+      felled(alive);
+    }
+  };
+  const landRef = useRef({ landStrike, landArt });
+  landRef.current = { landStrike, landArt };
+  // The walker lands a swordsman's blows when they come due (walker.ts, schedule).
+  walker.landBlow = (b) => {
+    const t = b.target as Foe | null;
+    if (b.kind === 'art') landRef.current.landArt(b.slot ?? 0, t);
+    else landRef.current.landStrike(t, b.kind === 'burst');
+  };
   // A roll (L, or Roll on a phone): out of the way, faster than walking, and a blow lands on nothing.
   const roll = () => {
     const m = walker.mover;
@@ -567,6 +659,17 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       field.took(me, null, true);
       playSfx('whoosh');
       return;
+    }
+    // Returning Mirror: a guard raised just before the blow parries it; one held too long is beaten down.
+    if (walker.guard.up) {
+      if (walker.meetBlow() === 'parried') {
+        field.parried(me);
+        const f = walker.mover.facing;
+        walker.addFx('spark', me.x + Math.sin(f) * 0.7, me.z + Math.cos(f) * 0.7, 1.6, f, '#f4f6ff');
+        playSfx('impact', 1.7);
+        return;
+      }
+      setFought('Too soon: the blow beats your guard down. Raise it as the blow comes.');
     }
     walker.flinch();
     playSfx('hurt');
@@ -674,6 +777,12 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
         if (!e.repeat) rollRef.current();
         return;
       }
+      // Returning Mirror's guard (walker.ts): up while I is held, on the sword path.
+      if (e.code === 'KeyI') {
+        e.preventDefault();
+        if (!e.repeat && swordKeyRef.current.carries) walker.guardDown();
+        return;
+      }
       // Draw or sheathe the sword (sword.ts): on the sword path, by the key set in Settings.
       if (e.code === swordKeyRef.current.code) {
         e.preventDefault();
@@ -700,11 +809,13 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       apply();
     };
     const onUp = (e: KeyboardEvent) => {
+      if (e.code === 'KeyI') walker.guardUp();
       down.current.delete(e.code);
       apply();
     };
     const clear = () => {
       down.current.clear();
+      walker.guardUp();
       apply();
     };
     window.addEventListener('keydown', onDown);
@@ -966,6 +1077,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           <span><kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst · <kbd>L</kbd> to roll</span>
           <span><kbd>1</kbd>–<kbd>4</kbd> for the arts on your belt</span>
           {carries && <span><kbd>{keyName(settings.swordKey)}</kbd> to draw or sheathe your sword</span>}
+          {carries && <span>Hold <kbd>I</kbd> to guard: raise it as a blow comes to parry, then strike back</span>}
           {mount && <span><kbd>R</kbd> to ride your {mount.name}</span>}
           <LightSwitch light={light} />
         </>
@@ -1206,7 +1318,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           </div>
           <Bar kind="hp" value={target.hp} max={target.maxHp} label={`${fmtBar(target.hp)} / ${fmtBar(target.maxHp)}`} ariaLabel={`${target.name} health`} />
           <span className="walk-target-keys">
-            <kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst ({burstCost(game)} qi) · <kbd>L</kbd> to roll
+            <kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst ({burstCost(game)} qi) · <kbd>L</kbd> to roll{carries && <> · <kbd>I</kbd> to guard</>}
           </span>
           {/* The arts on your belt, by their keys (with heaven overhead, 1 and 2 are the storm's). */}
           {[0, 1, 2, 3].some((i) => beltArt(s, i)) && (
@@ -1340,6 +1452,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           riding={mount ? riding : null}
           onRide={ride}
           onDodge={roll}
+          onGuard={carries ? (up) => (up ? walker.guardDown() : walker.guardUp()) : undefined}
           arts={[0, 1, 2, 3].map((i) => {
             const a = beltArt(s, i);
             return a ? { name: a.name, wait: field.artWait(a.id) } : null;

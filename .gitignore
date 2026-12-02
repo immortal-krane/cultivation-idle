@@ -57,3 +57,6 @@ graphify-out/
 # Obsidian's own settings (window layout, plugins) for the notes vault kept in this folder. The notes
 # themselves are not ignored.
 .obsidian/
+
+# Python caches from the Blender scripts (scripts/blender)
+__pycache__/
