@@ -1,6 +1,7 @@
 import { BEAST_BY_ID } from '../../data/beasts';
 import type { GameState } from '../state';
 import { activeCompanions, beastName, companionPower } from './beasts';
+import { circleAllies } from './circle';
 import { partnerAllyPower, partnerDef } from './companions';
 import { discipleAllyPower, discipleAtSide } from './lineage';
 import { pastLifeEchoes } from './beyond';
@@ -32,6 +33,8 @@ export function combatAllies(state: GameState, playerAttack: number): Ally[] {
   });
   const partner = partnerDef(state);
   if (partner) allies.push({ name: partner.name, icon: partner.icon, power: partnerAllyPower(state, playerAttack) });
+  // A friend come to help on the road, and the first of your sworn kin (systems/circle.ts, roadmap stage 60).
+  allies.push(...circleAllies(state, playerAttack));
   const disciple = discipleAtSide(state);
   if (disciple) allies.push({ name: disciple.name, icon: '🙇', power: discipleAllyPower(state) });
   for (const echo of pastLifeEchoes(state)) allies.push({ name: `Echo of ${echo.name}`, icon: '👥', power: echo.power });

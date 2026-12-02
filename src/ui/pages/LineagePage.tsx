@@ -36,6 +36,7 @@ import { useGo } from '../go';
 import { cameFromFor, setCameFrom } from '../cameFrom';
 import { GiftPicker } from '../GiftPicker';
 import { GATHERING_BOUTS, gatheringBlocker, gatheringChance, type GatheringResult } from '../../engine/systems/discipleGathering';
+import { discipleKey, isHeld } from '../../engine/systems/natures';
 
 export function LineagePage() {
   const game = useGame();
@@ -442,7 +443,7 @@ function Gathering() {
         {s.lineage.disciples.map((d) => (
           <Fragment key={d.uid}>
             <span>{d.name}</span>
-            <span className="muted">{chancePct(gatheringChance(d))} a bout</span>
+            <span className="muted">{isHeld(s, discipleKey(d.uid)) ? 'Held back: stays home' : `${chancePct(gatheringChance(d))} a bout`}</span>
           </Fragment>
         ))}
       </div>
@@ -510,6 +511,11 @@ function Closeness({ d, onMessage }: { d: PersonalDiscipleState; onMessage: (m: 
       </div>
       {busy && <span className="faint text-xs">{busy}</span>}
       {sideBlocked && <span className="faint text-xs detail-2">{sideBlocked}</span>}
+      {/* Kept out of orders given to every disciple, such as the Gathering (roadmap stage 60). */}
+      <label className="row text-sm" style={{ gap: 6 }}>
+        <input type="checkbox" checked={isHeld(s, discipleKey(d.uid))} onChange={(e) => game.holdBack(discipleKey(d.uid), e.target.checked)} />
+        Hold {d.name} back from orders to all your disciples
+      </label>
       {chapter !== null && (
         <button className="small" onClick={() => setReading(true)}>
           📜 {d.name} has something to tell you

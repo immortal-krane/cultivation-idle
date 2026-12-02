@@ -1,3 +1,5 @@
+import { IdleHour } from '../IdleHour';
+import { beastKey } from '../../engine/systems/natures';
 import { useRef, useState } from 'react';
 import { CarryTag } from '../CarryTag';
 import { itemCount } from '../../engine/systems/inventory';
@@ -474,6 +476,9 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
         </span>
       )}
       <EvolveLine uid={uid} />
+      <div className="text-xs">
+        <IdleHour id={beastKey(uid)} />
+      </div>
       <div className="row wrap">
         <SteadySelect aria-label={`Food for ${species.name}`} value={food} onChange={(e) => setFood(e.target.value)} style={{ flex: 1 }}>
           <option value="">Feed…</option>

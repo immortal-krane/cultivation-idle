@@ -22,6 +22,10 @@ import { ALIGNMENT_INFO } from '../../data/sects';
 import { playerStats } from '../../engine/stats';
 import { CLOSE_FRIEND_AFFINITY, FRIEND_AFFINITY, FRIEND_GIFT, MAX_FRIEND_BONUSES, TRADE_EVERY_DAYS } from '../../data/friendship';
 import { bonusFriends, friendTier, tradeBlocker, tradeOffer } from '../../engine/systems/friendship';
+import { favourBlocker, favourOffer, favoursOwed, heartProgress, natureOf, towardNextFavour, type FavourKind } from '../../engine/systems/natures';
+import { DEED_WORDS, FAVOURS_MAX } from '../../data/natures';
+import { circle, comfortBlocker, isSworn, kinWord, loanLine, pastimeBlocker, swearBlocker } from '../../engine/systems/circle';
+import { IdleHour } from '../IdleHour';
 import { natalSpares } from '../../engine/systems/natal';
 import {
   affinity,
@@ -46,7 +50,7 @@ import { Bar, ConfirmButton, PageHeader, SteadySelect } from '../components';
 import { describeModifier, fmt, pct, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
-import { GENDER_INFO } from '../../data/pronouns';
+import { GENDER_INFO, pronouns } from '../../data/pronouns';
 import { PageGlyph } from '../art/Art';
 import { PersonButton } from '../PersonSheet';
 import { DAY_REAL_SEC } from '../../data/time';
@@ -326,6 +330,7 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
             </div>
           ))}
           <GiftAndTime def={partner} />
+          <IdleHour id={partner.id} />
           <PersonButton id={partner.id} />
           <Outing />
           <ConfirmButton
@@ -383,6 +388,7 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
         </span>
       </div>
       <div className="muted text-sm detail-2">{def.personality}</div>
+      <Nature def={def} />
       <div className="spread">
         <span style={{ color: stage.color }}>{stage.name}</span>
         {/* A rival has a second measure, the rivalry, which the vow also asks for: named on the same
@@ -410,6 +416,8 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
       </div>
       {court.ok ? <GiftAndTime def={def} /> : <span className="warning-text text-xs">{court.reason}</span>}
       <Friendship def={def} />
+      <Favours def={def} />
+      <Circle def={def} />
       {courtable && court.ok && aff >= 60 && (
         <div className="col text-xs" style={{ gap: 3 }}>
           <strong>The Dao vow</strong>
@@ -431,6 +439,138 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
           </ConfirmButton>
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * Their nature (roadmap stage 60): two traits, what pleases and what offends them, the last things
+ * that moved them, and how near their heart is to being won wholly.
+ */
+function Nature({ def }: { def: CompanionDef }) {
+  const s = useGame().state;
+  const traits = natureOf(s, def.id);
+  if (!traits.length) return null;
+  const notes = (s.natures?.notes[def.id] ?? []).slice(-2).reverse();
+  const heart = heartProgress(s, def.id);
+  const glad = [...new Set(traits.flatMap((t) => t.likes))].map((d) => DEED_WORDS[d]);
+  const mind = [...new Set(traits.flatMap((t) => t.dislikes))].map((d) => DEED_WORDS[d]);
+  const gift = traits[0].wholly.text;
+  const p = pronouns(def.gender);
+  return (
+    <div className="col text-xs" style={{ gap: 3 }}>
+      {/* Folded, as the card's other long lines are: a phone page of ten friends stays a screen (roadmap stage 60). */}
+      <details>
+        <summary>
+          <strong>Nature:</strong> {traits.map((t) => t.name).join(' and ')}
+        </summary>
+        <div className="col" style={{ gap: 3, marginTop: 3 }}>
+          <span className="faint">
+            Glad of {glad.join(', ')}. Minds {mind.join(', ')}.
+          </span>
+          {notes.map((n, i) => (
+            <span key={i} className={n.pleased ? 'jade' : 'warning-text'}>
+              {n.text}
+            </span>
+          ))}
+        </div>
+      </details>
+      {heart.won ? (
+        <span className="jade">
+          Heart won wholly: {p.they} {gift}.
+        </span>
+      ) : affinity(s, def.id) >= 100 ? (
+        <span className="faint">
+          Heart {heart.have} / {heart.need}: each deed {def.name} is glad of brings it nearer. Won wholly, {p.they} {gift}.
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/** Favours owed at a full bond (roadmap stage 60): gifts and time together go on as favours, called in here. */
+function Favours({ def }: { def: CompanionDef }) {
+  const game = useGame();
+  const s = game.state;
+  if (affinity(s, def.id) < 100 && favoursOwed(s, def.id) < 1) return null;
+  const owed = favoursOwed(s, def.id);
+  const next = towardNextFavour(s, def.id);
+  const kinds: { kind: FavourKind; label: string }[] = [
+    { kind: 'gift', label: 'A gift' },
+    { kind: 'insight', label: 'Insight' },
+    { kind: 'help', label: 'Help' },
+  ];
+  return (
+    <div className="col text-xs" style={{ gap: 4 }}>
+      <strong>
+        Favours owed: {owed} / {FAVOURS_MAX}
+      </strong>
+      <span className="faint">
+        {next === null ? 'No more can be owed until you call one in.' : `${next} more ${next === 1 ? 'gift or time together' : 'gifts or times together'} at a full bond for the next.`}
+      </span>
+      {owed > 0 && (
+        <div className="row wrap" style={{ gap: 6 }}>
+          {kinds.map(({ kind, label }) => {
+            const blocked = favourBlocker(s, def.id, kind);
+            return (
+              <button key={kind} className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.callFavourOf(def.id, kind)}>
+                {label}: {favourOffer(s, def.id, kind)}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Your circle has a life (roadmap stage 60, Release 2): sworn kin, a loan, a loss to answer, their
+ * news and an idle hour together. Folded where it can be, so a phone page of ten friends stays short.
+ */
+function Circle({ def }: { def: CompanionDef }) {
+  const game = useGame();
+  const s = game.state;
+  const sworn = isSworn(s, def.id);
+  const swear = swearBlocker(s, def.id);
+  const loan = loanLine(s, def.id);
+  const mourning = !comfortBlocker(s, def.id);
+  const news = circle(s).news[def.id] ?? [];
+  const idle = !pastimeBlocker(s, def.id);
+  if (!sworn && swear && !loan && !mourning && !news.length && !idle) return null;
+  const first = circle(s).sworn.find((id) => friendTier(s, id) === 'close') === def.id;
+  return (
+    <div className="col text-xs" style={{ gap: 4 }}>
+      {sworn && (
+        <span>
+          <strong>Sworn {kinWord(s, def.id)}</strong>
+          {first && <span className="jade"> · fights beside you</span>}
+        </span>
+      )}
+      {!swear && (
+        <button className="small" onClick={() => game.swearKin(def.id)}>
+          🍶 Swear to be sworn {kinWord(s, def.id)}
+        </button>
+      )}
+      {loan && <span className="faint">{loan}</span>}
+      {mourning && (
+        <button className="small" onClick={() => game.sendComfort(def.id)}>
+          🕯️ Send {def.name} words of comfort
+        </button>
+      )}
+      {news.length > 0 && (
+        <details>
+          <summary>
+            <strong>News:</strong> {news.at(-1)!.text}
+          </summary>
+          <div className="col faint" style={{ gap: 3, marginTop: 3 }}>
+            {news.slice(0, -1).reverse().map((n, i) => (
+              <span key={i}>{n.text}</span>
+            ))}
+          </div>
+        </details>
+      )}
+      {idle && <IdleHour id={def.id} />}
     </div>
   );
 }

@@ -40,6 +40,8 @@ import { nextFloat, type RngState } from '../rng';
 import { addStat, earnStones, freshFinds, freshInheritance, spendStones, type FindsState, type GameContext, type GameState, type Grave, type Inheritance } from '../state';
 import { addItem } from './inventory';
 import { currentRegionId, isTravelling, regionName, tradeBlocker } from './place';
+import { notoriousHere } from './renown';
+import { GHOST_INFAMY_OFF } from '../../data/renown';
 import { fightOdds, simulateFight } from './quickFight';
 import { playerDuelStats, type DuelStats } from './rivals';
 import { teachHermitArt } from './roads';
@@ -383,12 +385,15 @@ export function ghostLots(state: GameState): GhostLot[] {
   const fits = all.filter((id) => ITEMS[id].sellPrice <= worth * 5);
   const goods = fits.length ? fits : [...all].sort((a, b) => ITEMS[a].sellPrice - ITEMS[b].sellPrice).slice(0, 3);
   const out: GhostLot[] = [];
-  for (let i = 0; i < GHOST_LOTS; i++) {
+  // Where you are Notorious, the dead set out one lot more, and cheaper (systems/renown.ts).
+  const wide = notoriousHere(state);
+  const lots = GHOST_LOTS + (wide ? 1 : 0);
+  for (let i = 0; i < lots; i++) {
     const itemId = goods[Math.floor(nextFloat(rng) * goods.length)];
     const each = ITEMS[itemId].sellPrice;
     const qty = Math.max(1, Math.round((worth * 5) / Math.max(1, each)));
-    const contested = i === GHOST_LOTS - 1;
-    const price = Math.round(each * qty * GHOST_PRICE_MULT * (contested ? CONTESTED_PRICE : 1));
+    const contested = i === lots - 1;
+    const price = Math.round(each * qty * GHOST_PRICE_MULT * (contested ? CONTESTED_PRICE : 1) * (wide ? 1 - GHOST_INFAMY_OFF : 1));
     const id = `${day}:${i}`;
     if (!finds(state).ghostBought.includes(id)) out.push({ id, itemId, qty, price, contested });
   }

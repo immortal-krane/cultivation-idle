@@ -19,6 +19,7 @@ import { greetArrival, nothingDares } from './recognition';
 import { notePeakArrival } from './peak';
 import { meetPastLife } from './pastLifeMeeting';
 import { amount } from '../numText';
+import { witness } from './natures';
 
 // The region map. See docs/SPEC.md (M15) §1.
 
@@ -284,6 +285,7 @@ export function tickTravel(ctx: GameContext): void {
   }
 
   ctx.log(`🗺️ You arrive at ${regionName(toId)}. ${to.atmosphere}`, 'realm');
+  if (first) witness(ctx, 'wander', `Walked into ${regionName(toId)} for the first time`);
   greetArrival(ctx, toId);
   meetPastLife(ctx, toId, first);
   // Teahouse talk about this land is found true or not (systems/wilds.ts).

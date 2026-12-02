@@ -1,3 +1,4 @@
+import { YourNamePanel } from '../Renown';
 import { keyed } from '../keys';
 import { DAY_REAL_SEC } from '../../data/time';
 import { standingLabel } from '../../engine/systems/standing';
@@ -50,6 +51,9 @@ import { purgeBlocker, purgeCost, resistedPills } from '../../engine/systems/res
 import { duelPower } from '../../engine/systems/power';
 import { playerDuelStats } from '../../engine/systems/rivals';
 import { RootGifts } from '../RootGifts';
+import { DEED_WORDS, DRIFT_AT, NATURE_BY_ID } from '../../data/natures';
+import { ownNature, ownNatureBlocker } from '../../engine/systems/natures';
+import { NaturePicker } from './CharacterCreation';
 
 const CHARACTER_TAB_IDS = ['self', 'strength', 'bonuses', 'records', 'almanac'] as const;
 const CHARACTER_TABS = [
@@ -131,6 +135,55 @@ function GenderPanel() {
   );
 }
 
+/**
+ * Your own nature (roadmap stage 60): two traits, what they are glad of and mind, and how near a
+ * trait is to giving way. While you have none (a cultivator made before natures, or one who chose
+ * later), it is chosen here, once.
+ */
+function NaturePanel() {
+  const game = useGame();
+  const s = game.state;
+  const own = ownNature(s);
+  const [picked, setPicked] = useState<string[]>([]);
+  if (!own.length) {
+    const blocked = ownNatureBlocker(picked);
+    return (
+      <section className="panel col">
+        <h3>Your nature</h3>
+        <span className="muted text-sm detail-2">
+          Two traits. A deed true to them steadies your Dao Heart, one against them shakes it, and enough of those wear a trait away into the one your deeds show.
+        </span>
+        <NaturePicker picked={picked} onChange={setPicked} />
+        <button className={blocked ? '' : 'primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.chooseOwnNature(picked)}>
+          {blocked ?? `Take ${picked.map((t) => NATURE_BY_ID[t].name).join(' and ')} as your nature`}
+        </button>
+      </section>
+    );
+  }
+  const against = s.natures?.against ?? {};
+  return (
+    <section className="panel col">
+      <h3>Your nature: {own.map((t) => t.name).join(' and ')}</h3>
+      {own.map((t) => (
+        <div key={t.id} className="col text-sm" style={{ gap: 2 }}>
+          <span>
+            <strong>{t.name}.</strong> <span className="muted detail-2">{t.text}</span>
+          </span>
+          <span className="text-xs">
+            <span className="jade">Glad of:</span> {t.likes.map((d) => DEED_WORDS[d]).join(', ')} · <span className="warning-text">Minds:</span>{' '}
+            {t.dislikes.map((d) => DEED_WORDS[d]).join(', ')}
+          </span>
+          {(against[t.id] ?? 0) > 0 && (
+            <span className="faint text-xs">
+              Deeds against it: {against[t.id]} of {DRIFT_AT} before it gives way
+            </span>
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}
+
 /** The You tab: who you are at a glance, then your root, body and nature beside your title. */
 function SelfTab() {
   const p = useGame().state.player;
@@ -152,6 +205,8 @@ function SelfTab() {
         </div>
         <div className="col stack-4">
           {p.gender && <GenderPanel />}
+          <NaturePanel />
+          <YourNamePanel />
           <TitlePanel />
         </div>
       </div>

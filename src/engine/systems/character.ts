@@ -127,6 +127,8 @@ export interface CharacterOptions {
    * life: a cultivator does not put down the sword at Nascent Soul and take up a spear.
    */
   path: MartialPathId;
+  /** Your own two traits (data/natures.ts, roadmap stage 60), if chosen at creation. */
+  nature?: string[];
   /** What this life is born as (data/races.ts); human when unsaid. */
   race?: RaceId;
 }

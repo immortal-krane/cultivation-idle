@@ -102,6 +102,8 @@ import { pickBonusFriend } from './systems/friendship';
 import { chooseDomainDao } from './systems/domain';
 import { challengeUpper, tickUpperSlab, type UpperOutcome } from './systems/upperSlab';
 import { answerAsk, declineAsk, startOuting, tickCompanionAsks } from './systems/companionAsks';
+import { sendComfort, spendIdleHour, swearKin, tickCircle } from './systems/circle';
+import { buyBlackLot, dropHeroRequest, faceNemesis, finishHeroRequest, makeMask, takeHeroRequest, tickNemesis, tickRenown, wearMask } from './systems/renown';
 import { tickCast } from './systems/cast';
 import { reportTask, spar, takeTrial, tickMasterBond } from './systems/masterBond';
 import { attemptSoulTrial, chooseAnchor, chooseMemory, lightIncense, mendSoul, nurtureBlocker, reachWithSoul, scoutWithSoul, setBodyMethod, setImprint, setKeptArt, setPalaceArt, setSoulDeep, setSoulMethod, setSoulReserve, steadySoul, tickSoul } from './systems/soul';
@@ -183,6 +185,8 @@ import type { GiftKind } from '../data/gifts';
 import { buyTown, contestTown, decideOnChild, rentTown, foundClan, giveToChild, moveSeat, nameChild, sendCaravan, setChildDuty, spendTimeWithChild, teachChild, tickClan } from './systems/clan';
 import type { CaravanSize, ChildDuty } from '../data/clan';
 import { sendToGathering, type GatheringResult } from './systems/discipleGathering';
+import { bankFavour, callFavourOf, chooseOwnNature, setHeld, type FavourKind } from './systems/natures';
+import { NATURE_BY_ID } from '../data/natures';
 import { runOpenTournament, type OpenTournamentReport } from './systems/openTournament';
 import { refineGu, releaseGu, tickGu, refineUpward } from './systems/gu';
 import { isTravelling, teleportTo, tickTravel, travelTo } from './systems/map';
@@ -568,6 +572,9 @@ export class Game implements GameContext {
     if (Object.keys(this.state.standing).length) this.guard('applyStanding', () => applyStanding(this));
     this.guard('tickUpperSlab', () => tickUpperSlab(this));
     this.guard('tickCompanionAsks', () => tickCompanionAsks(this));
+    this.guard('tickCircle', () => tickCircle(this));
+    this.guard('tickRenown', () => tickRenown(this));
+    this.guard('tickNemesis', () => tickNemesis(this));
     this.guard('tickCast', () => tickCast(this));
     this.guard('tickMasterBond', () => tickMasterBond(this));
     this.guard('tickVeins', () => tickVeins(this));
@@ -889,6 +896,8 @@ export class Game implements GameContext {
     // The prologue may already have been read, on the creation screen before this cultivator existed.
     const prologueRead = this.state.tutorial.seen.includes(PROLOGUE_INTRO);
     createCharacter(this.state, opts);
+    // The nature chosen with them, if one was (roadmap stage 60); otherwise the Character page asks.
+    if (opts.nature) chooseOwnNature(this.state, opts.nature);
     // Each life draws its own origin, and begins its story from the prologue.
     // A life born after the story's end is born into the world it made, and is not told it again.
     this.state.story = { origin: rollOrigin(this.state), seen: prologueRead ? ['p0'] : [], queue: [], choices: {}, world: this.state.legacy.seal ?? null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {} };
@@ -2450,7 +2459,12 @@ export class Game implements GameContext {
 
   // Dao companions
   giveCompanionGift(id: string, itemId: string, qty = 1): void {
-    if (giveGift(this, id, itemId, Date.now(), qty) !== null) this.save();
+    const points = giveGift(this, id, itemId, Date.now(), qty);
+    if (points !== null) {
+      // At a full bond, gifts go on as favours owed (roadmap stage 60).
+      if (points > 0) bankFavour(this, id);
+      this.save();
+    }
     this.commit();
   }
 
@@ -2461,8 +2475,97 @@ export class Game implements GameContext {
   }
 
   spendTimeWith(id: string): void {
-    if (spendTime(this, id, Date.now()) !== null) this.save();
+    if (spendTime(this, id, Date.now()) !== null) {
+      bankFavour(this, id);
+      this.save();
+    }
     this.commit();
+  }
+
+  // People with a nature (roadmap stage 60, systems/natures.ts)
+  /** Take your own nature, while you have none. */
+  chooseOwnNature(ids: string[]): boolean {
+    const ok = chooseOwnNature(this.state, ids);
+    if (ok) {
+      this.log(`You know yourself a little better: ${ids.map((id) => NATURE_BY_ID[id]?.name ?? id).join(' and ')}.`, 'info');
+      this.invalidate();
+      this.save();
+    }
+    this.commit();
+    return ok;
+  }
+
+  /** Call in a favour a friend owes you. */
+  callFavourOf(id: string, kind: FavourKind): boolean {
+    const ok = callFavourOf(this, id, kind);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  /** Keep someone out of orders given to everyone, or let them back in. */
+  holdBack(key: string, on: boolean): void {
+    setHeld(this.state, key, on);
+    this.save();
+    this.commit();
+  }
+
+  // Your name in the world (systems/renown.ts, roadmap stage 60, Release 3).
+  faceNemesis(): ReturnType<typeof faceNemesis> {
+    const r = faceNemesis(this);
+    if (r) this.save();
+    this.commit();
+    return r;
+  }
+
+  takeHeroRequest(): boolean {
+    return this.did(takeHeroRequest(this));
+  }
+
+  finishHeroRequest(): boolean {
+    return this.did(finishHeroRequest(this));
+  }
+
+  dropHeroRequest(): void {
+    dropHeroRequest(this);
+    this.save();
+    this.commit();
+  }
+
+  makeMask(name: string): boolean {
+    return this.did(makeMask(this, name));
+  }
+
+  wearMask(on: boolean): boolean {
+    return this.did(wearMask(this, on));
+  }
+
+  buyBlackLot(id: string): boolean {
+    return this.did(buyBlackLot(this, id));
+  }
+
+  /** Swear kinship with a close friend at a full bond (systems/circle.ts). */
+  swearKin(id: string): boolean {
+    const ok = swearKin(this, id);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  /** Send words of comfort to a friend in mourning (systems/circle.ts). */
+  sendComfort(id: string): boolean {
+    const ok = sendComfort(this, id);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  /** Spend an idle hour with someone, or a beast, for nothing but the fun of it (systems/circle.ts). */
+  spendIdleHour(key: string, pastimeId: string): string | null {
+    const line = spendIdleHour(this, key, pastimeId);
+    if (line) this.save();
+    this.commit();
+    return line;
   }
 
   proposeVow(id: string): void {

@@ -19,6 +19,7 @@ import { addItem } from './inventory';
 import { addKarma } from './karma';
 import { hallLevel } from './ownSect';
 import { playerStats } from './../stats';
+import { witness } from './natures';
 
 // Spirit Vein Territory. See docs/SPEC.md (M13) §5.
 
@@ -87,6 +88,7 @@ export function assaultVein(ctx: GameContext, veinId: string): AssaultResult | n
 
   const odds = Math.min(0.92, Math.max(0.05, might / (might + need)));
   addKarma(ctx, SEIZE_KARMA, `Seized a spirit vein${held ? ` from ${held}` : ''}`);
+  witness(ctx, 'cruel', `Seized a spirit vein${held ? ` from ${held}` : ''}`);
 
   if (!chance(s.rng, odds)) {
     // A failed assault costs you the people you sent.

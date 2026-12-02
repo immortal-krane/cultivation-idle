@@ -25,6 +25,7 @@ import { playerStats } from '../stats';
 import { gainBond, partnerDef } from './companions';
 import { addKarma } from './karma';
 import { amount } from '../numText';
+import { witness } from './natures';
 
 // Festivals of the calendar (data/festivals.ts): when one is on, by the date on the player's own
 // wall, and what is done at it. Everything here takes the real time (`now`), as the secret realms
@@ -202,6 +203,7 @@ export function keepRite(g: GameContext, now: number): string | null {
     }
   } else if (kind === 'lanterns') {
     addKarma(g, LANTERN_KARMA, 'Lit a lantern at the festival');
+    witness(g, 'kind', 'Lit a lantern for the wandering dead');
     said = 'Your lotus lanterns drift down the dark river, and the wandering dead follow them home. Something in you is lighter for it.';
   } else if (kind === 'moon') {
     said = 'You sit under the full moon, and its yin qi pours down on you like water.';

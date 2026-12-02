@@ -6,6 +6,7 @@ import { chance, randInt } from '../rng';
 import { addStat, type GameContext, type GameState, type PersonalDiscipleState, earnStones } from '../state';
 import { discipleTier, gainCloseness } from './lineage';
 import { amount } from '../numText';
+import { discipleKey, isHeld } from './natures';
 
 // The Gathering of Young Talents (the Master & Disciples pass, approved 2026-10-29): once a month the
 // six old sects send their most promising disciples to a contest, and a master may send theirs.
@@ -38,6 +39,7 @@ function today(state: GameState): number {
 /** Why your disciples cannot be sent now, or null. */
 export function gatheringBlocker(state: GameState): string | null {
   if (!state.lineage.disciples.length) return 'You have no disciples to send.';
+  if (!gatheringSent(state).length) return 'Every disciple is held back from orders to all of them.';
   const since = state.lineage.gatheringDay >= 0 ? today(state) - state.lineage.gatheringDay : Infinity;
   if (since < GATHERING_EVERY_DAYS) return `The last Gathering was ${since} ${since === 1 ? 'day' : 'days'} ago. The next in ${GATHERING_EVERY_DAYS - since}.`;
   return null;
@@ -54,13 +56,18 @@ export function gatheringChance(d: PersonalDiscipleState): number {
   return Math.max(0.15, Math.min(0.88, 0.42 + talent + care + depth));
 }
 
-/** Send every disciple you have. */
+/** The disciples the Gathering takes: all of them but those held back (roadmap stage 60, systems/natures.ts). */
+export function gatheringSent(state: GameState): PersonalDiscipleState[] {
+  return state.lineage.disciples.filter((d) => !isHeld(state, discipleKey(d.uid)));
+}
+
+/** Send every disciple you have, but those held back. */
 export function sendToGathering(ctx: GameContext): GatheringResult[] | null {
   const s = ctx.state;
   if (gatheringBlocker(s)) return null;
   s.lineage.gatheringDay = today(s);
   const results: GatheringResult[] = [];
-  for (const d of s.lineage.disciples) {
+  for (const d of gatheringSent(s)) {
     const p = gatheringChance(d);
     const bouts: GatheringResult['bouts'] = [];
     for (let i = 0; i < GATHERING_BOUTS; i++) {

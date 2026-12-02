@@ -11,6 +11,7 @@ import { addItem, itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillLevel } from './skills';
 import { isQualitySkill, toolQuality } from './crafting';
+import { witness } from './natures';
 
 /**
  * A fine craft (roadmap stage 58, Release 1): what a craft does when it goes very well, or when you
@@ -79,6 +80,7 @@ export function isOmen(tier: number, usual: number): boolean {
 export function showOmen(g: GameContext, skill: SkillId, itemName: string): void {
   addStat(g.state, 'omens');
   g.log(`✨ ${OMEN[skill] ?? 'The work shines for a moment'}: ${itemName}.`, 'craft');
+  witness(g, 'craft', `Made ${itemName}`);
 }
 
 // ── Pushing ──────────────────────────────────────────────────────────────────────────────────────

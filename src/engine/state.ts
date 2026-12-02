@@ -27,7 +27,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 149;
+export const SAVE_VERSION = 152;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus';
 
@@ -981,6 +981,90 @@ export interface Inheritance {
   recipes: string[];
   /** The sect an earlier life rose in, which remembers you; `claimedLife` once it has. */
   sectLine: { id: string; rank: number; total: number; claimedLife?: number } | null;
+}
+
+/**
+ * People with a nature (roadmap stage 60, Release 1, systems/natures.ts). A person is a companion or
+ * rival id, `s:<uid>` for a disciple of your own sect, or `p:<uid>` for a personal disciple.
+ */
+export interface NaturesState {
+  /** Your own two traits (data/natures.ts), or null until chosen. */
+  own: string[] | null;
+  /** Deeds that went against each of your traits since it was taken, toward it giving way (DRIFT_AT). */
+  against: Record<string, number>;
+  /** How often each kind of deed has been done this life: what your nature drifts toward. */
+  shown: Record<string, number>;
+  /** Pleasing deeds done at full affinity, per person, toward winning their heart wholly (HEART_WHOLE). */
+  heart: Record<string, number>;
+  /** People whose heart is won wholly. */
+  wholly: string[];
+  /** Favours a person owes you, in thirds of a favour (FAVOUR_EVERY gifts or times together each). */
+  owed: Record<string, number>;
+  /** What moved each person, the newest last (NOTE_KEEP). */
+  notes: Record<string, { day: number; text: string; pleased: boolean }[]>;
+  /** The in-game day a person (or `you`) last reacted to a kind of deed: `<person>|<deed>`. */
+  seen: Record<string, number>;
+  /** A favour of help called in, waiting for your next breakthrough: the person's id. */
+  armed: string | null;
+  /** People kept out of orders given to everyone. */
+  held: string[];
+}
+
+export function freshNatures(): NaturesState {
+  return { own: null, against: {}, shown: {}, heart: {}, wholly: [], owed: {}, notes: {}, seen: {}, armed: null, held: [] };
+}
+
+/** Your circle has a life (roadmap stage 60, Release 2; data/circle.ts, systems/circle.ts). Per life. */
+export interface CircleState {
+  /** The in-game day visits and news were last rolled. */
+  day: number;
+  /** A friend fighting beside you after help on the road, until this in-game day. */
+  road: { id: string; untilDay: number } | null;
+  /** Stones a friend lent you, waiting to be paid back. */
+  loan: { id: string; stones: number; day: number; mindedDay: number } | null;
+  /** Your sworn kin, the first sworn first. */
+  sworn: string[];
+  /** What each person's card keeps of their news, the newest last (NEWS_KEEP). */
+  news: Record<string, { day: number; text: string }[]>;
+  /** Friends who married this life, and how many children each has had. */
+  wed: string[];
+  children: Record<string, number>;
+  /** A friend in mourning you may still send words of comfort to. */
+  comfort: { id: string; untilDay: number } | null;
+  /** The last idle hour spent with each person or beast, as a line, for their card. */
+  pastime: Record<string, string>;
+}
+
+export function freshCircle(): CircleState {
+  return { day: -1, road: null, loan: null, sworn: [], news: {}, wed: [], children: {}, comfort: null, pastime: {} };
+}
+
+/** Fame and infamy in one land (roadmap stage 60, Release 3; data/renown.ts). */
+export interface LandRenown {
+  fame: number;
+  infamy: number;
+}
+
+/** Your name in the world (roadmap stage 60, Release 3; data/renown.ts, systems/renown.ts). Per life. */
+export interface RenownState {
+  /** The in-game day word last spread and rumours were last rolled. */
+  day: number;
+  /** Fame and infamy, land by land. */
+  lands: Record<string, LandRenown>;
+  /** A rival's rumour, holding down your fame in one land until a deed answers it. */
+  rumour: { regionId: string; by: string; lost: number; answers: string[]; text: string } | null;
+  /** Someone sworn to surpass you: away training until `backDay`, then waiting for you from `waitingSec`. */
+  nemesis: { name: string; why: string; backDay: number; heard: boolean; waitingSec: number | null } | null;
+  /** A mask and false name: deeds done in it go to its own fame and infamy, until it is seen through. */
+  mask: { name: string; on: boolean; lands: Record<string, LandRenown>; exposed: boolean } | null;
+  /** A hero's request taken where you are Famed: put down `qty` of a beast, counted from `since`. */
+  hero: { regionId: string; monsterId: string; qty: number; since: number } | null;
+  /** Black stall lots bought, as `<day>:<region>:<lot>`; only today's are kept. */
+  bought: string[];
+}
+
+export function freshRenown(): RenownState {
+  return { day: -1, lands: {}, rumour: null, nemesis: null, mask: null, hero: null, bought: [] };
 }
 
 export interface ArcsState {
@@ -2449,6 +2533,10 @@ export interface GameState {
   finds: FindsState;
   /** A throne, a town of your own and an inner world (roadmap stage 57, Release 4, systems/arcs.ts). This life's. */
   arcs: ArcsState;
+  /** Natures, hearts won, favours owed and who is held back (roadmap stage 60, systems/natures.ts). This life's. */
+  natures: NaturesState;
+  circle: CircleState;
+  renown: RenownState;
   /** Refining a Foundation or Golden Core a grade higher (systems/dantianRefining.ts). */
   dantianWork: { target: 'foundation' | 'core' | null; progress: number; retryAt: number };
   /** The story (data/story.ts, systems/story.ts): this life's origin, what has been told, and the choices made. */
@@ -2805,6 +2893,9 @@ export function createInitialState(seed: number, now: number): GameState {
     wilds: freshWilds(),
     finds: freshFinds(),
     arcs: freshArcs(),
+    natures: freshNatures(),
+    circle: freshCircle(),
+    renown: freshRenown(),
     story: { origin: null, seen: [], queue: [], choices: {}, world: null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {} },
     equipment: { weapon: null, robe: null, treasure: null },
     skills: {

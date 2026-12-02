@@ -13,7 +13,8 @@ import {
   type VenueKind,
 } from '../../data/settlements';
 import type { GameContext, GameState } from '../state';
-import { here, tradeBlocker, VENUE_NAMES } from './place';
+import { here, tradeBlocker as placeTradeBlocker, VENUE_NAMES } from './place';
+import { barredHere, fameOffHere, infamyMarkupHere } from './renown';
 import { addItem, alreadyKnows, itemCount, MEAL_BUFF_ID, removeItem } from './inventory';
 import { playerStats } from '../stats';
 import { inSeclusion } from './seclusion';
@@ -24,7 +25,12 @@ import { amount } from '../numText';
 
 // Where you are standing lives in `place`, which imports nothing else in the engine, because the
 // storage ring has to ask it too and half the engine reaches the ring.
-export { here, tradeBlocker, VENUE_NAMES };
+export { here, VENUE_NAMES };
+
+/** Why a counter here is shut to you: the place's own reasons, then a door your infamy has barred (systems/renown.ts). */
+export function tradeBlocker(state: GameState, venue: VenueKind): string | null {
+  return placeTradeBlocker(state, venue) ?? barredHere(state, venue);
+}
 
 // Cities, towns and villages. See src/data/settlements.ts for why they exist.
 //
@@ -52,14 +58,18 @@ export function stallsHere(state: GameState) {
   // A land well below you keeps a courtesy price for you on its goods (systems/recognition.ts). Not
   // on gear: the Dao of Destruction's To Unmake sells gear back for up to 60% more, and a courtesy
   // price on it would all but pay for buying it back and forth.
-  const off = courtesyHere(state);
+  // Your fame here softens prices too; the larger of the two counts, never both (systems/renown.ts).
+  const off = Math.max(courtesyHere(state), fameOffHere(state));
+  // And where you are more feared than famed, the market goes quiet and charges you for it.
+  const markup = infamyMarkupHere(state);
   // Every core below your realm's, whatever the market's shelves usually reach (data/beastCores.ts).
   const shelf = marketStock(town);
   const cores = coresBelow(state.player.realm)
     .filter((core) => ITEMS[core] && !shelf.some((e) => e.itemId === core))
     .map((core) => ({ itemId: core, price: Math.round(ITEMS[core].sellPrice * CORE_MARKUP), local: false }));
   const stock = cores.length ? [...shelf, ...cores] : shelf;
-  return off ? stock.map((e) => (ITEMS[e.itemId]?.equip ? e : { ...e, price: Math.max(1, Math.round(e.price * (1 - off))) })) : stock;
+  const shifted = markup ? stock.map((e) => ({ ...e, price: Math.max(1, Math.round(e.price * (1 + markup))) })) : stock;
+  return off ? shifted.map((e) => (ITEMS[e.itemId]?.equip ? e : { ...e, price: Math.max(1, Math.round(e.price * (1 - off))) })) : shifted;
 }
 
 export function buyFromMarket(g: GameContext, itemId: string, qty = 1): boolean {

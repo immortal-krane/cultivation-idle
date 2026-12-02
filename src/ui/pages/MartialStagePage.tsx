@@ -40,6 +40,7 @@ import { fmt, pct, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { useSettings } from '../../platform/settings';
 import { DuelPlaybackChoice, DuelReplay, DuelRules, type DuelShow } from '../DuelReplay';
+import { deedOutlookLine } from '../../engine/systems/natures';
 
 /**
  * The Martial Stage: one place for every fight that is against a person rather than a beast.
@@ -356,6 +357,18 @@ function PendingChallenge({ onMessage, onDuel }: { onMessage: (m: string) => voi
           Refuse ({refuseCost})
         </ConfirmButton>
       </div>
+      {/* Who close to you would mind or be glad of each answer, and your own nature (roadmap stage 60). */}
+      {(
+        [
+          lethal ? ['A friendly bout', deedOutlookLine(s, 'spare')] : null,
+          [lethal ? 'Life and death' : 'Answering', deedOutlookLine(s, 'stand')],
+          ['Refusing', deedOutlookLine(s, 'yield')],
+        ].filter((x): x is [string, string] => !!x && !!x[1])
+      ).map(([what, line]) => (
+        <span key={what} className="muted text-xs">
+          {what}: {line}
+        </span>
+      ))}
       {/* A standing answer (roadmap stage 52): accept the ones with no life-and-death stake by
           themselves. Refusing costs karma, so it is never answered for you, and a life-and-death
           challenge always waits for you. */}
@@ -408,6 +421,7 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
                 {st.karma !== 0 && <span className="warning-text text-sm">{st.karma} karma</span>}
               </div>
               <span className="muted text-sm">{st.description}</span>
+              {st.id === 'setback' && deedOutlookLine(s, 'ruthless') && <span className="muted text-xs">{deedOutlookLine(s, 'ruthless')}</span>}
               {st.id === 'stones' && (
                 <span className="muted text-sm">The wager is the lower of your two realms', and no more than they carry: a beaten rival has less to lose next time.</span>
               )}

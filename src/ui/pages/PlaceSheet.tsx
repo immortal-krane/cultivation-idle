@@ -1,3 +1,4 @@
+import { TownAnswers } from '../Renown';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { rememberPlace } from '../recentPlaces';
 import { TOWN_VIEW_SPOTS } from '../../data/townView';
@@ -12,7 +13,7 @@ import { ALIGNMENT_INFO, SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENT_BY_REGION, TIERS, type SettlementTier, type VenueKind } from '../../data/settlements';
 import { currentRegionId, isTravelling, journeyDays, planRoute, regionName, roadDaysTo, type Route, teleportBlocker, teleportCost, teleportMinutes, travelBlocker, travelDaysLeft } from '../../engine/systems/map';
 import { isUnlocked } from '../../engine/systems/tutorial';
-import { tradeBlocker } from '../../engine/systems/place';
+import { tradeBlocker } from '../../engine/systems/settlement';
 import { wandererToday, wandererWaiting } from '../../engine/systems/roads';
 import { regionArt, townArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
@@ -279,6 +280,8 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
           )}
         </section>
       )}
+      {/* What this town says of your name: a hero's request, a black stall (systems/renown.ts, roadmap stage 60). */}
+      {town && isHere && <TownAnswers />}
       {town && !isHere && (
         <section className="panel col stack-2">
           <strong>In {town.name}</strong>

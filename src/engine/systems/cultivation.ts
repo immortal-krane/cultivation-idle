@@ -40,6 +40,8 @@ import { runTrial } from './heartDemon';
 import { learnAllReachedArts } from './combat';
 import { lordNod, lordNodMet, lordsAsked } from './lordNod';
 import { stirSleepingBody } from './ascent';
+import { favourHelper, witness } from './natures';
+import { FAVOUR_HELP_CHANCE } from '../../data/natures';
 
 /** Fraction of full cultivation speed gained while not meditating (no cycles, no stability). */
 export const PASSIVE_CULTIVATION = 0.1;
@@ -369,6 +371,9 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   if (masterPrepared(s)) parts.push({ label: 'Prepared by your master', value: MASTER_PREPARE_CHANCE });
   const guard = guardingYou(s);
   if (guard) parts.push({ label: `${guard} stands guard`, value: GUARD_CHANCE });
+  // A friend's favour called in for this breakthrough (roadmap stage 60, systems/natures.ts).
+  const helper = favourHelper(s);
+  if (helper) parts.push({ label: `${helper} came to help`, value: FAVOUR_HELP_CHANCE });
 
   const requirements: BreakthroughPreview['requirements'] = [{ label: 'Base fully stabilized at the peak', met: isAtBottleneck(s) }];
   if (target.daoRequirement) {
@@ -509,6 +514,8 @@ function recordAttempt(s: GameState, outcome: BreakthroughRecord['outcome'], cha
   p.scene = null;
   p.masterPrepared = null;
   p.guardOwed = null;
+  // A friend's help called in by a favour (roadmap stage 60) is spent on this try, too.
+  if (s.natures) s.natures.armed = null;
   p.breakthroughLog = [...(p.breakthroughLog ?? []), { realm: p.realm + 1, chance, outcome, age: Math.floor(p.ageYears), ...(grade ? { grade } : {}) }].slice(
     -BREAKTHROUGH_LOG_KEEP,
   );
@@ -593,6 +600,7 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
     modifiers: [{ key: 'cultivationPct', value: -40 }, { key: 'attackPct', value: -15 }, { key: 'maxHpPct', value: -15 }],
   });
   g.log(`Heaven and earth tremble, you break through to ${realmTitle(target.index)}! Settle your new realm through meditation.`, 'realm');
+  witness(g, 'ambition', `Broke through to ${target.name}`);
   // A new rank opens the arts that belong to it, on every path you have walked.
   learnAllReachedArts(g);
   // A new realm is heaven's law met once more: the Dao of Heaven, once it is open to you.

@@ -49,6 +49,8 @@ import { canPerform, skillLevel } from './skills';
 import { localDateKey } from './time';
 import { sectRemembers } from './finds';
 import { amount } from '../numText';
+import { witness } from './natures';
+import { libraryCost, treasuryRank } from './natures';
 
 // Sects. See docs/SPEC.md (M4) §2.
 
@@ -102,6 +104,7 @@ export function leaveSect(g: GameContext): void {
     g.log(`The ${sect.name} sends you up the long stair with its blessing. Its gates stay shut behind you, as they do for every disciple who ascends.`, 'realm');
   } else {
     addKarma(g, LEAVE_SECT_KARMA, `Left the ${sect.name}`);
+    witness(g, 'betray', `Left the ${sect.name}`);
     g.log(`You leave the ${sect.name}. Its gates will never open to you again.`, 'warning');
   }
   g.invalidate();
@@ -461,6 +464,19 @@ export function treasuryEntries(sect: SectDef): ShopEntry[] {
   return [...COMMON_TREASURY, ...sect.treasury, ...sectGearShelf(sect.id)];
 }
 
+/**
+ * What a shelf's entry costs you in contribution: the library's own teachings at a disciple's price
+ * (roadmap stage 60, a player's ask: cheaper for its own disciples than the same book elsewhere).
+ */
+export function shopCost(shop: 'treasury' | 'library', entry: ShopEntry): number {
+  return shop === 'library' ? libraryCost(entry) : entry.cost;
+}
+
+/** The sect rank an entry asks of you: the pill your next breakthrough takes comes in reach sooner (stage 60). */
+export function shopRank(state: GameState, shop: 'treasury' | 'library', entry: ShopEntry): number {
+  return shop === 'treasury' ? treasuryRank(state, entry) : entry.rank;
+}
+
 /** Exchange contribution for `times` of a shelf's entry at once, or nothing if you cannot afford them all. */
 export function buySectItem(g: GameContext, shop: 'treasury' | 'library', itemId: string, times = 1): boolean {
   const s = g.state;
@@ -468,10 +484,12 @@ export function buySectItem(g: GameContext, shop: 'treasury' | 'library', itemId
   if (!sect) return false;
   const n = Math.max(1, Math.floor(times));
   const entry = (shop === 'treasury' ? treasuryEntries(sect) : sect.library).find((e) => e.itemId === itemId);
-  if (!entry || s.sect.rank < entry.rank || s.sect.contribution < entry.cost * n) return false;
-  s.sect.contribution -= entry.cost * n;
+  if (!entry) return false;
+  const cost = shopCost(shop, entry);
+  if (s.sect.rank < shopRank(s, shop, entry) || s.sect.contribution < cost * n) return false;
+  s.sect.contribution -= cost * n;
   addItem(s, itemId, (entry.qty ?? 1) * n);
-  g.log(`You exchange ${amount(entry.cost * n)} contribution for ${(entry.qty ?? 1) * n}× ${ITEMS[itemId].name}.`, 'info');
+  g.log(`You exchange ${amount(cost * n)} contribution for ${(entry.qty ?? 1) * n}× ${ITEMS[itemId].name}.`, 'info');
   return true;
 }
 

@@ -14,6 +14,7 @@ import { addKarma } from './karma';
 import { isUnlocked } from './tutorial';
 import { tickTravellers } from './travellers';
 import { amount } from '../numText';
+import { witness } from './natures';
 
 // The story (data/story.ts): watching for each beat's moment, queueing it, and remembering it.
 
@@ -184,7 +185,10 @@ function applyEffect(g: GameContext, e: StoryEffect | undefined): void {
   if (!e) return;
   const s = g.state;
   const p = s.player;
-  if (e.karma) addKarma(g, e.karma, 'A choice in your story');
+  if (e.karma) {
+    addKarma(g, e.karma, 'A choice in your story');
+    witness(g, e.karma > 0 ? 'kind' : 'cruel', 'A choice in your story');
+  }
   if (e.luck) p.luck = Math.max(0, Math.min(100, p.luck + e.luck));
   if (e.daoHeart) p.daoHeart = Math.max(0, Math.min(100, p.daoHeart + e.daoHeart));
   const stones = e.stones ?? 0;

@@ -239,6 +239,23 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  149: (raw) => {
+    // People with a nature (roadmap stage 60, Release 1): no nature of your own chosen yet (the
+    // Character page offers it), no heart won, no favour owed and nobody held back.
+    raw.natures ??= { own: null, against: {}, shown: {}, heart: {}, wholly: [], owed: {}, notes: {}, seen: {}, armed: null, held: [] };
+    return raw;
+  },
+  150: (raw) => {
+    // Your circle has a life (roadmap stage 60, Release 2): no visits, kin, news or idle hours yet.
+    raw.circle ??= { day: -1, road: null, loan: null, sworn: [], news: {}, wed: [], children: {}, comfort: null, pastime: {} };
+    return raw;
+  },
+  151: (raw) => {
+    // Your name in the world (roadmap stage 60, Release 3): everyone starts unknown, with no rumour,
+    // nemesis, mask or hero's request.
+    raw.renown ??= { day: -1, lands: {}, rumour: null, nemesis: null, mask: null, hero: null, bought: [] };
+    return raw;
+  },
   148: (raw) => {
     // Breakthroughs you play (roadmap stage 59, Release 1): no deed asked yet, and the realm you stand
     // in was reached before breakthroughs had a grade, so it has none (never a worse one).

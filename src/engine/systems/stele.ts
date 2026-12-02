@@ -20,6 +20,7 @@ import { addKarma } from './karma';
 import { duelPower } from './power';
 import { changeRelation, duelRival, type DuelBlow, livingRivals, playerDuelStats, playerProgress, rivalCultivation, rivalProgress, rivalStats, simulateDuel, surging } from './rivals';
 import { amount } from '../numText';
+import { witness } from './natures';
 
 // The Ranking Stele, and duels. See docs/SPEC.md (M13) §2 and §3, and "The Martial Stage, fixed".
 //
@@ -213,6 +214,8 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, a
 
   // Demanding blood is on you; answering a challenge somebody else cut into the stele is not.
   if (def.karma && !answering) addKarma(ctx, def.karma, `Challenged a rival to ${def.name}`);
+  // Demanding blood is a deed people hear of (roadmap stage 60); so is breaking the one who lost it.
+  if (stake === 'setback' && !answering) witness(ctx, 'ruthless', `Challenged ${rival.name} to life and death`, rivalId);
   const result = duelRival(ctx, rivalId);
 
   let detail: string;
@@ -622,6 +625,7 @@ export function answerChallenge(ctx: GameContext, answer: boolean | ChallengeAns
     // Refusing is allowed, and it is remembered: they take your place by default.
     changeRelation(ctx, pending.rivalId, REFUSE_RELATION);
     addKarma(ctx, REFUSE_KARMA, 'Refused a challenge on the stele');
+    witness(ctx, 'yield', `Let ${RIVAL_BY_ID[pending.rivalId]?.name ?? 'a rival'}'s challenge stand`, pending.rivalId);
     takePlace(ctx, pending.rivalId, 'you');
     s.stele.refused++;
     ctx.log('You let the challenge stand unanswered. They take your place on the stele by default.', 'warning');
@@ -642,6 +646,10 @@ export function answerChallenge(ctx: GameContext, answer: boolean | ChallengeAns
     return text;
   }
   s.stele.answered++;
+  // Answered on the terms named, it is a challenge met; a death-match turned into a friendly bout spares them.
+  const named_ = RIVAL_BY_ID[pending.rivalId]?.name ?? 'a rival';
+  if (how === 'friendly' && pending.stake === 'setback') witness(ctx, 'spare', `Met ${named_}'s death-match as a friendly bout`, pending.rivalId);
+  else if (how === 'accept') witness(ctx, 'stand', `Answered ${named_}'s challenge`, pending.rivalId);
   // The stones were named on the stele, but cannot change hands now (too few on either side): it is
   // fought as a friendly bout, and it says so instead of paying nothing in silence.
   if (stonesBlocker) ctx.log(`📜 The stone wager is off, so this is a friendly bout with no stones staked: ${stonesBlocker}`, 'info');

@@ -20,6 +20,7 @@ import { daoTrialModifierSources } from './systems/daoTrials';
 import { hallModifierSources } from './systems/sectHall';
 import { companionModifierSources } from './systems/companions';
 import { friendModifierSources } from './systems/friendship';
+import { whollyModifierSources } from './systems/natures';
 import { puppetModifierSources } from './systems/puppets';
 import { acquiredModifierSources } from './systems/physique';
 import { bodyRoadModifierSources } from './systems/bodyRoad';
@@ -241,6 +242,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...hallModifierSources(state));
   sources.push(...companionModifierSources(state));
   sources.push(...friendModifierSources(state));
+  sources.push(...whollyModifierSources(state));
 
   for (const [slot, itemId] of Object.entries(state.equipment) as [EquipSlot, string | null][]) {
     const equip = itemId ? ITEMS[itemId]?.equip : undefined;

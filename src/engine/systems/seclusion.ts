@@ -13,6 +13,7 @@ import { deathAge } from './legacy';
 import type { EmergeReportState, GameContext, GameState } from '../state';
 import { addStat } from '../state';
 import { isTravelling } from './place';
+import { witness } from './natures';
 
 // Closed-Door Seclusion. See docs/SPEC.md (M11) §1.
 
@@ -154,6 +155,7 @@ export function enterSeclusion(ctx: GameContext, termId: string, focus: Seclusio
   s.action = { type: 'meditate' };
   const aim = focus === 'qi' ? 'for qi alone' : focus === 'heart' ? 'to settle your heart' : focus === 'soul' ? 'to nurture your soul' : 'in search of insight';
   ctx.log(`🚪 You seal the door ${aim}. ${term.name}, and nothing outside is your concern until it opens.`, 'realm');
+  witness(ctx, 'withdraw', `Sealed the door for ${term.name}`);
   ctx.invalidate();
   return true;
 }

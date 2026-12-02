@@ -12,6 +12,7 @@ import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { meetingArt, momentArt } from '../art/gameArt';
+import { deedOfKarma, deedOutlookLine } from '../../engine/systems/natures';
 
 export function OpportunitiesPage() {
   const game = useGame();
@@ -132,6 +133,9 @@ export function ChoiceCard({ inst, choice, n }: { inst: OpportunityInstance; cho
     ...cost.items.map((i) => `${ITEMS[i.itemId].icon} ${i.qty}× ${ITEMS[i.itemId].name}`),
     cost.hpPct ? `❤️ ${Math.round(cost.hpPct * 100)}% vitality` : null,
   ].filter(Boolean);
+  // Who close to you would mind it or be glad of it, and your own nature (roadmap stage 60).
+  const deed = deedOfKarma(choice.success?.karma);
+  const heard = deed ? deedOutlookLine(game.state, deed) : null;
 
   return (
     <div className="card">
@@ -140,6 +144,7 @@ export function ChoiceCard({ inst, choice, n }: { inst: OpportunityInstance; cho
         {fillText(inst, choice.label)}
       </button>
       {costParts.length > 0 && <div className="faint text-xs">Cost: {costParts.join(' · ')}</div>}
+      {heard && <div className="faint text-xs">{heard}</div>}
       {check && (
         <div className={`text-xs ${check.met === false ? 'danger-text' : check.met ? 'jade' : 'muted'}`}>
           {check.label}

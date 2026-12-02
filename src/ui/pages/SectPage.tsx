@@ -21,6 +21,8 @@ import { sourcePageOf } from '../../engine/systems/skills';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { Num } from '../Num';
+import { deedOutlookLine } from '../../engine/systems/natures';
+import { shopCost, shopRank } from '../../engine/systems/sect';
 import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, awaitingAcceptance, PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, rankTrialBlocker, rankTrialJudge, RANK_TRIAL_SHARE, missionProgress, rerollKeeps, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration, fmt } from '../format';
@@ -450,6 +452,7 @@ function MemberView({ sect }: { sect: SectDef }) {
             >
               {leavesWithBlessing(game.state) ? 'Ascend: leave with its blessing' : 'Leave the sect'}
             </ConfirmButton>
+            {!leavesWithBlessing(game.state) && deedOutlookLine(game.state, 'betray') && <span className="muted text-xs">{deedOutlookLine(game.state, 'betray')}</span>}
           </section>
         </div>
       </div>
@@ -509,6 +512,8 @@ function PavilionPanel({ entries }: { entries: ShopEntry[] }) {
           {entries.map((e) => {
             const item = ITEMS[e.itemId];
             const locked = s.sect.rank < e.rank;
+            // Its own teachings at a disciple's price (roadmap stage 60).
+            const cost = shopCost('library', e);
             return (
               <div key={e.itemId} className={`spread wrap item-row${locked ? ' muted' : ''}`}>
                 <span title={item.description}>
@@ -516,8 +521,12 @@ function PavilionPanel({ entries }: { entries: ShopEntry[] }) {
                   {(s.bank[e.itemId] ?? 0) > 0 && <span className="faint"> (own {s.bank[e.itemId]})</span>}
                 </span>
                 <span className="row">
-                  {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span>🎖️ {fmt(e.cost)}</span>}
-                  <ExchangeButtons shop="library" itemId={e.itemId} cost={e.cost} locked={locked} />
+                  {locked ? (
+                    <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span>
+                  ) : (
+                    <span title={`A disciple's price: ${fmt(e.cost)} to anyone else`}>🎖️ {fmt(cost)}</span>
+                  )}
+                  <ExchangeButtons shop="library" itemId={e.itemId} cost={cost} locked={locked} />
                 </span>
               </div>
             );
@@ -593,7 +602,10 @@ function ShelfRow({ entry: e, shop }: { entry: ShopEntry; shop: 'treasury' | 'li
   const game = useGame();
   const s = game.state;
   const item = ITEMS[e.itemId];
-  const locked = s.sect.rank < e.rank;
+  // The pill your next breakthrough takes comes in reach sooner, and the library's books cost a disciple less (roadmap stage 60).
+  const rank = shopRank(s, shop, e);
+  const cost = shopCost(shop, e);
+  const locked = s.sect.rank < rank;
   return (
     <div className={`spread wrap item-row${locked ? ' muted' : ''}`}>
       <span className="col" style={{ gap: 2, minWidth: 0 }}>
@@ -609,8 +621,9 @@ function ShelfRow({ entry: e, shop }: { entry: ShopEntry; shop: 'treasury' | 'li
         ))}
       </span>
       <span className="row">
-        {locked ? <span className="faint text-xs">{SECT_RANKS[e.rank].name}</span> : <span>🎖️ {fmt(e.cost)}</span>}
-        <ExchangeButtons shop={shop} itemId={e.itemId} cost={e.cost} locked={locked} />
+        {rank < e.rank && <span className="jade text-xs">For your next breakthrough</span>}
+        {locked ? <span className="faint text-xs">{SECT_RANKS[rank].name}</span> : <span>🎖️ {fmt(cost)}</span>}
+        <ExchangeButtons shop={shop} itemId={e.itemId} cost={cost} locked={locked} />
       </span>
     </div>
   );

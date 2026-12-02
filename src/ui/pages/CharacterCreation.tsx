@@ -34,6 +34,8 @@ import { sceneArt, storyArt } from '../art/gameArt';
 import { useSettings } from '../../platform/settings';
 import { introSeen, PROLOGUE_INTRO } from '../../engine/systems/tutorial';
 import './creation.css';
+import { DEED_WORDS, NATURE_BY_ID, TRAITS_EACH, YOUR_NATURES, naturesClash } from '../../data/natures';
+import { ownNatureBlocker } from '../../engine/systems/natures';
 
 /** Birth perks from past lives are read at the moment of each test, so newly engraved perks apply to the next roll. */
 function roll(rng: { seed: number }, perks: BirthPerks) {
@@ -71,9 +73,11 @@ interface Draft {
   path: MartialPathId | null;
   /** A secret body earned by a deed (roadmap stage 54), chosen in place of heaven's roll; null for the roll. */
   body: string | null;
+  /** Your own nature (roadmap stage 60): up to two traits, or none to choose later. */
+  nature: string[];
 }
 
-const EMPTY: Draft = { step: 'identity', name: '', gender: null, race: 'human', manual: null, path: null, body: null };
+const EMPTY: Draft = { step: 'identity', name: '', gender: null, race: 'human', manual: null, path: null, body: null, nature: [] };
 
 /** A draft read back from the device, each field kept only if this build still knows it. */
 function readDraft(v: unknown): Draft {
@@ -86,6 +90,7 @@ function readDraft(v: unknown): Draft {
     manual: typeof d.manual === 'string' && STARTER_MANUALS.includes(d.manual) ? d.manual : null,
     path: (MARTIAL_PATHS as readonly string[]).includes(d.path as string) ? (d.path as MartialPathId) : null,
     body: typeof d.body === 'string' && SECRET_BODY_BY_ID[d.body] ? d.body : null,
+    nature: Array.isArray(d.nature) ? d.nature.filter((t): t is string => typeof t === 'string' && !!NATURE_BY_ID[t]?.yours).slice(0, TRAITS_EACH) : [],
   };
 }
 
@@ -109,7 +114,9 @@ export function CharacterCreation() {
   const missing = missingChoices(draft);
   const begin = () => {
     if (missing.length || !manual || !gender || !path) return;
-    game.createCharacter({ name, gender, root: fate.root, physique: born.physique, luck: fate.luck, manual, path, race });
+    // A nature is taken only whole; half of one is chosen later on the Character page.
+    const nature = ownNatureBlocker(draft.nature) ? undefined : draft.nature;
+    game.createCharacter({ name, gender, root: fate.root, physique: born.physique, luck: fate.luck, manual, path, race, nature });
     clearBirthRoll(game.storageKey, s.legacy.lives);
   };
 
@@ -120,7 +127,7 @@ export function CharacterCreation() {
       <div className="creation-inner" ref={top}>
         <CreationHeader lives={s.legacy.lives} step={step} goTo={goTo} />
         {step === 'identity' && (
-          <IdentityStep name={name} gender={gender} race={race} element={manual ? MANUALS[manual].element : null} onChange={set} />
+          <IdentityStep name={name} gender={gender} race={race} nature={draft.nature} element={manual ? MANUALS[manual].element : null} onChange={set} />
         )}
         {step === 'gift' && (
           <GiftStep fate={fate} rerolls={rerolls} reborn={reborn} onTestAgain={testAgain} kept={kept} onKeep={keep} onSwap={swap} secret={secret} onSecret={(body) => set({ body })} />
@@ -275,7 +282,7 @@ function CreationNav({ step, draft, missing, goTo, begin }: { step: Step; draft:
 }
 
 /** Step 1: name, gender and race. */
-function IdentityStep({ name, gender, race, element, onChange }: { name: string; gender: Gender | null; race: RaceId; element: (typeof MANUALS)[string]['element'] | null; onChange: (p: Partial<Draft>) => void }) {
+function IdentityStep({ name, gender, race, nature, element, onChange }: { name: string; gender: Gender | null; race: RaceId; nature: string[]; element: (typeof MANUALS)[string]['element'] | null; onChange: (p: Partial<Draft>) => void }) {
   return (
     <>
       <section className="panel col" data-tour="gender">
@@ -318,7 +325,51 @@ function IdentityStep({ name, gender, race, element, onChange }: { name: string;
           ))}
         </div>
       </section>
+
+      <section className="panel col" data-tour="nature">
+        <h2>What Is Your Nature?</h2>
+        <span className="muted text-sm">
+          Two traits. A deed true to them steadies your Dao Heart, one against them shakes it, and enough of those wear a trait away into the one your deeds show. You can also choose later, from the Character page.
+        </span>
+        <NaturePicker picked={nature} onChange={(next) => onChange({ nature: next })} />
+      </section>
     </>
+  );
+}
+
+/** Two traits of your own (roadmap stage 60): at creation, and on the Character page while you have none. */
+export function NaturePicker({ picked, onChange }: { picked: string[]; onChange: (next: string[]) => void }) {
+  return (
+    <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
+      {YOUR_NATURES.map((n) => {
+        const on = picked.includes(n.id);
+        // With two chosen, a third press lets the older one go; it must sit beside the one kept.
+        const kept = picked.length >= TRAITS_EACH ? picked.slice(1) : picked;
+        const against = kept.find((t) => t !== n.id && naturesClash(n.id, t));
+        const clash = !on && against ? `${NATURE_BY_ID[against].name} pulls against it.` : null;
+        return (
+          <button
+            key={n.id}
+            className={`card clickable col ${on ? 'active' : ''}`}
+            style={{ gap: 4, textAlign: 'left' }}
+            aria-pressed={on}
+            disabled={!!clash}
+            title={clash ?? undefined}
+            onClick={() => onChange(on ? picked.filter((t) => t !== n.id) : [...kept, n.id])}
+          >
+            <strong>{n.name}</strong>
+            <span className="muted text-sm">{n.text}</span>
+            <span className="text-sm">
+              <span className="jade">Glad of:</span> {n.likes.map((d) => DEED_WORDS[d]).join(', ')}
+            </span>
+            <span className="text-sm">
+              <span className="warning-text">Minds:</span> {n.dislikes.map((d) => DEED_WORDS[d]).join(', ')}
+            </span>
+            {clash && <span className="faint text-xs">{clash}</span>}
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -617,6 +668,12 @@ function ReviewStep({ fate, draft, missing, goTo }: { fate: Fate; draft: Draft; 
         {row('Name', draft.name.trim() || none, 'Can be changed later', 'identity')}
         {row('Who you are', draft.gender ? `${GENDER_INFO[draft.gender].icon} ${GENDER_INFO[draft.gender].name}` : none, 'Can be changed later', 'identity')}
         {row('Born as', `${raceDef.icon} ${raceDef.name}`, 'This life; chosen again at rebirth', 'identity')}
+        {row(
+          'Nature',
+          !ownNatureBlocker(draft.nature) ? draft.nature.map((t) => NATURE_BY_ID[t].name).join(' and ') : <span className="faint">chosen later</span>,
+          'Drifts with your deeds; chosen again at rebirth',
+          'identity',
+        )}
         {row('Spirit root', `${ROOT_GRADES[fate.root.grade].name}, ×${rootMultiplier(fate.root).toFixed(2)} cultivation`, 'This life', 'gift')}
         {row('Fortune', `${fate.luck}, ${luckLabel(fate.luck)}`, 'This life', 'gift')}
         {row('Body', physique ? `${physique.name} (${rankDef(physique.rank).name} rank)` : 'Ordinary', 'Grows on the Physiques page', 'gift')}

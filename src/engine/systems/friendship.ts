@@ -17,6 +17,7 @@ import { affinity, changeAffinity, isKnown } from './companions';
 import { daoForElement } from './dao';
 import { addItem, alreadyKnows, anyGradeIds, haveAnyGrade, itemCount, payAnyGrade } from './inventory';
 import { natalStaysNote } from './natal';
+import { witness } from './natures';
 
 // Friendships beyond the Dao vow. See data/friendship.ts.
 
@@ -163,6 +164,7 @@ export function tradeWithFriend(g: GameContext, id: string): boolean {
   changeAffinity(g, id, 2);
   const got = `${offer.gives.qty > 1 ? `${offer.gives.qty}× ` : ''}${ITEMS[offer.gives.itemId].name}`;
   g.log(`🤝 ${def.name} takes the ${ITEMS[offer.wants].name} and gives you ${got}.`, 'success');
+  witness(g, 'trade', `Traded with ${def.name}`, id);
   g.invalidate();
   return true;
 }

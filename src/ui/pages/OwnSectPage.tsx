@@ -81,6 +81,8 @@ import { VEINS, veinAssaultRequired } from '../../data/veins';
 import { assaultBlocker, holderName, isYours, sectMight, yourVeins } from '../../engine/systems/veins';
 import { LoadingThree } from '../LoadingScroll';
 import { QtyBuy } from '../QtyBuy';
+import { DEED_WORDS, NATURE_BY_ID } from '../../data/natures';
+import { isHeld, sectKey } from '../../engine/systems/natures';
 
 const WalkMode = lazy(() => import('../../world3d/WalkMode'));
 
@@ -772,6 +774,13 @@ function Disciples() {
               <span>Nature</span>
               <span>
                 {traitOf(d).name}. <span className="muted text-sm">{traitOf(d).effect}</span>
+                {/* Their nature hears your deeds too (roadmap stage 60). */}
+                {NATURE_BY_ID[d.trait] && (
+                  <span className="faint text-xs">
+                    {' '}
+                    Glad of {NATURE_BY_ID[d.trait].likes.map((x) => DEED_WORDS[x]).join(', ')}; minds {NATURE_BY_ID[d.trait].dislikes.map((x) => DEED_WORDS[x]).join(', ')}.
+                  </span>
+                )}
               </span>
               <span>Talent</span>
               <span>{grade.name}</span>
@@ -813,7 +822,15 @@ function Disciples() {
               </select>
             </label>
             <span className="muted text-sm">{DUTIES.find((x) => x.id === d.duty)?.description}</span>
+            {(() => {
+              const last = s.natures?.notes[sectKey(d.uid)]?.at(-1);
+              return last ? <span className={`text-xs ${last.pleased ? 'jade' : 'warning-text'}`}>{last.text}</span> : null;
+            })()}
             <Errand uid={d.uid} />
+            <label className="row text-sm" style={{ gap: 6 }}>
+              <input type="checkbox" checked={isHeld(s, sectKey(d.uid))} onChange={(e) => game.holdBack(sectKey(d.uid), e.target.checked)} />
+              Hold {d.name} back from orders to everyone
+            </label>
             {!d.away && <GiftPicker who={d.name} blocker={(id) => discipleGiftBlocker(s, d.uid, id, Date.now())} onGive={(id) => game.giveToDisciple(d.uid, id)} />}
             {d.story.length > 0 && (
               <details>
@@ -1167,6 +1184,9 @@ function SendSeveral() {
     <details className="card" style={{ gridColumn: '1 / -1' }}>
       <summary className="text-sm">Send several on one errand</summary>
       <div className="col stack-1" style={{ marginTop: 6 }}>
+        <button className="small" style={{ alignSelf: 'flex-start' }} onClick={() => setTicked(home.filter((d) => !isHeld(s, sectKey(d.uid))).map((d) => d.uid))}>
+          Tick everyone not held back
+        </button>
         <div className="row wrap" style={{ gap: 8 }}>
           {home.map((d) => (
             <label key={d.uid} className="row text-sm" style={{ gap: 4 }}>

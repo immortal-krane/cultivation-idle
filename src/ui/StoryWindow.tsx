@@ -11,6 +11,7 @@ import { regionArt, sceneArt, storyArt } from './art/gameArt';
 import { useDialogFocus } from './useDialogFocus';
 import { useGame } from './useGame';
 import './story.css';
+import { deedOfKarma, deedOutlookLine } from '../engine/systems/natures';
 
 /**
  * The story, one beat at a time (data/story.ts), as a painted scene: the painting fills the screen
@@ -172,11 +173,15 @@ export function StoryScene({
               )}
               {beat.choices!.map((c, i) => {
                 const blocked = choiceBlocker(state, c.effect);
+                // Who close to you would mind it or be glad of it (roadmap stage 60).
+                const deed = deedOfKarma(c.effect?.karma);
+                const heard = deed ? deedOutlookLine(state, deed) : null;
                 return (
                   <button key={c.id} className="primary story-choice" data-choice={i + 1} disabled={!!blocked} title={blocked ?? undefined} onClick={() => onChoose?.(c.id)}>
                     {i < 9 && <ChoiceKey n={i + 1} />}
                     {fill(state, c.label)}
                     {blocked && <span className="text-xs"> ({blocked})</span>}
+                    {heard && <span className="text-xs"> · {heard}</span>}
                   </button>
                 );
               })}

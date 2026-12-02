@@ -33,6 +33,7 @@ import { gainTreasureLead } from './treasureLeads';
 import { amount } from '../numText';
 import { echoFill, echoWaiting, meetEcho, settleEcho } from './lifeEchoes';
 import { teachHermitArt } from './roads';
+import { witness } from './natures';
 
 // Opportunities (机缘). See docs/SPEC.md (M1.5) §2 and docs/SPEC.md (M4) §3–4.
 
@@ -351,6 +352,7 @@ function applyOutcome(g: GameContext, outcome: Outcome, inst: OpportunityInstanc
   }
   if (outcome.karma) {
     addKarma(g, outcome.karma, OPPORTUNITY_BY_ID[inst.id]?.title ?? 'An opportunity');
+    witness(g, outcome.karma > 0 ? 'kind' : 'cruel', OPPORTUNITY_BY_ID[inst.id]?.title ?? 'An encounter');
     gained.push(`${outcome.karma > 0 ? '+' : ''}${outcome.karma} karma`);
   }
   const rival = inst.rivalId ? RIVAL_BY_ID[inst.rivalId] : undefined;
