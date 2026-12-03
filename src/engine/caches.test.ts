@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CACHES_PER_REGION, EXCHANGE_POOL, EXCHANGE_SHELF, EXCHANGE_WEEK_DAYS, exchangeShelf, TALLY } from '../data/caches';
+import { CACHES_PER_REGION, EXCHANGE_POOL, EXCHANGE_SHELF, EXCHANGE_TOP_REALM, EXCHANGE_WEEK_DAYS, exchangeShelf, TALLY } from '../data/caches';
 import { ITEMS } from '../data/items';
 import { DAY_REAL_SEC } from '../data/time';
 import { newSimGame } from './balance/sim';
@@ -55,6 +55,15 @@ describe('the Tally Exchange', () => {
       expect(shelf.every((e) => realm >= e.minRealm && realm <= e.maxRealm)).toBe(true);
     }
     expect(exchangeShelf(5, 6)).toEqual(exchangeShelf(5, 6));
+  });
+
+  it('keeps its top shelf past the last realm it stocks for (mrityunjay)', () => {
+    for (const week of [3, 4, 5]) {
+      const top = exchangeShelf(week, EXCHANGE_TOP_REALM);
+      expect(top.length).toBeGreaterThan(0);
+      expect(exchangeShelf(week, EXCHANGE_TOP_REALM + 1)).toEqual(top);
+      expect(exchangeShelf(week, EXCHANGE_TOP_REALM + 10)).toEqual(top);
+    }
   });
 
   it('takes tallies, one of each a week, and a new week a new shelf', () => {

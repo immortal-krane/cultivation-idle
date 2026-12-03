@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { ALL_MAP_REGIONS } from '../data/map';
 import { REALMS } from '../data/realms';
 import { Game } from './game';
 import { upgradeRaw } from './save';
@@ -8,14 +9,14 @@ import { beforeBreakthrough, beforeSeclusion } from './systems/beforeYouGo';
 import { roadsBetween } from './systems/map';
 import { attemptBreakthrough, breakthroughChance, coreScore, foundationGradeFor } from './systems/cultivation';
 import { CORE_STEADY_CHOICES, coreSteadyNow, DUTY_REALM, dutyBlocker, PROJECTION_REALM, setAside, setCoreSteady, setLineageDuty, setProjection, tickCoreSteady, tickProjection, WARD_SHARE, wardMult } from './systems/quietRealms';
-import { acceptGuard, askMasterToPrepare, discipleBreaksThrough, fineGrowth, GUARD_SEC, MASTER_PREPARE_CHANCE, prepareDisciple, tickGuard } from './systems/breakthroughCircle';
+import { GUARD_DAYS, acceptGuard, askMasterToPrepare, discipleBreaksThrough, fineGrowth, GUARD_SEC, MASTER_PREPARE_CHANCE, prepareDisciple, tickGuard } from './systems/breakthroughCircle';
 import { SKILL_ACTIONS } from '../data/skills';
 import { MASTERS } from '../data/lineage';
 import { addCultivatedQi, addStability } from './systems/circulation';
 import { canPerform, skillCap } from './systems/skills';
 import { daosToEnlighten, ENLIGHTEN_CAP_MAX, ENLIGHTEN_EVERY_SEC, ENLIGHTEN_HOLD_MS, grantInsight, heldInsight, spendOnCraft, spendOnDao, spendOnQi, tickEnlightenment } from './systems/enlightenment';
 import { sceneTheme } from '../data/breakthroughScenes';
-import { currentDeed, deedFor, deedsFor, FAR_LAND_ROADS, gradeChecks, gradeFromChecks, gradeNow, notePeakArrival, PERFECTION_RATE, perfectionFound, perfectionKind, perfectionNeed, perfectionQi, perfectionReached, PEAK_DEED_CHANCE, playScene, PUSH_STEPS, pushLevel, pushNow, SCENE_CHANCE, sceneBlocker, sceneScore, tickPeak } from './systems/peak';
+import { currentDeed, deedFor, deedsFor, FAR_LAND_ROADS, farLandRoads, gradeChecks, gradeFromChecks, gradeNow, notePeakArrival, PERFECTION_RATE, perfectionFound, perfectionKind, perfectionNeed, perfectionQi, perfectionReached, PEAK_DEED_CHANCE, playScene, PUSH_STEPS, pushLevel, pushNow, SCENE_CHANCE, sceneBlocker, sceneScore, tickPeak } from './systems/peak';
 
 // Roadmap stage 59, Release 1: a deed at every realm's peak, a grade for every later breakthrough,
 // and a list before a step you cannot take back.
@@ -85,6 +86,23 @@ describe('the deed at the peak', () => {
     expect(currentDeed(g.state)?.done).toBe(false);
     notePeakArrival(g, 'mirageSands');
     expect(roadsBetween('azureFoothills', 'mirageSands')).toBeGreaterThanOrEqual(FAR_LAND_ROADS);
+    expect(currentDeed(g.state)?.done).toBe(true);
+  });
+
+  it('a far land never asks more roads than the map open to your realm holds', () => {
+    const g = game(2);
+    toPeak(g);
+    const from = 'redDust';
+    const asked = farLandRoads(2, from);
+    expect(asked).toBeGreaterThanOrEqual(1);
+    expect(asked).toBeLessThanOrEqual(FAR_LAND_ROADS);
+    g.state.player.peakDeed = { realm: 2, id: 'farLand', base: 0, from, done: false };
+    expect(currentDeed(g.state)?.ask).toContain(asked === 1 ? 'one road' : `${asked} roads`);
+    // Every open place is at most `asked` roads off, so the farthest one finishes the deed.
+    const open = ALL_MAP_REGIONS.filter((r) => r.realmReq <= 2 && Number.isFinite(roadsBetween(from, r.id)));
+    const farthest = open.reduce((a, r) => (roadsBetween(from, r.id) > roadsBetween(from, a.id) ? r : a));
+    expect(roadsBetween(from, farthest.id)).toBeGreaterThanOrEqual(asked);
+    notePeakArrival(g, farthest.id);
     expect(currentDeed(g.state)?.done).toBe(true);
   });
 
@@ -392,6 +410,18 @@ describe('the quiet realms (release 4)', () => {
     expect(coreScore(g.state, 0.3, 0.5)).toBeCloseTo(before + CORE_STEADY_CHOICES[0].score, 5);
   });
 
+  it('changing your mind keeps what you have sat of the steadying', () => {
+    const g = fullPeak(2);
+    setCoreSteady(g, 4);
+    g.state.action = { type: 'meditate' };
+    tickCoreSteady(g, 1800);
+    expect(setCoreSteady(g, 0)).toBe(true);
+    expect(coreSteadyNow(g.state)).toBeNull();
+    tickCoreSteady(g, 1800);
+    expect(setCoreSteady(g, 4)).toBe(true);
+    expect(coreSteadyNow(g.state)?.sec).toBe(1800);
+  });
+
   it('a soul projection tends its job only while you fight, never with what the queue set aside', () => {
     const g = game(PROJECTION_REALM);
     const herb = Object.values(SKILL_ACTIONS).find((a) => a.skill === 'herbGathering' && a.inputs.length === 0 && canPerform(g.state, a).ok)!;
@@ -458,5 +488,38 @@ describe('others at a breakthrough (release 4)', () => {
     tickGuard(g, GUARD_SEC);
     expect(g.state.player.guard).toBeNull();
     expect(g.state.player.guardOwed).not.toBeNull();
+  });
+
+  it('a watch can be kept within its window, and is refused behind a sealed door', () => {
+    const g = game(3);
+    const today = Math.floor(g.state.time.worldSec / 240);
+    g.state.player.guard = { id: 'lingXue', untilDay: today + GUARD_DAYS, needSec: GUARD_SEC, sec: 0, accepted: false };
+    expect(GUARD_DAYS * 240).toBeGreaterThan(GUARD_SEC);
+    g.state.seclusion.termId = 'anyTerm';
+    expect(acceptGuard(g)).toBe(false);
+    expect(g.state.player.guard?.accepted).toBe(false);
+    g.state.seclusion.termId = null;
+    expect(acceptGuard(g)).toBe(true);
+    g.state.action = { type: 'meditate' };
+    g.state.seclusion.termId = 'anyTerm';
+    tickGuard(g, 600);
+    expect(g.state.player.guard?.sec).toBe(0);
+    g.state.seclusion.termId = null;
+    tickGuard(g, GUARD_SEC);
+    expect(g.state.player.guardOwed).not.toBeNull();
+  });
+
+  it('a friend’s ask waits while you are sealed in, with its days kept', () => {
+    const g = game(4);
+    const today = Math.floor(g.state.time.worldSec / 240);
+    g.state.player.guardDay = today;
+    g.state.player.guard = { id: 'lingXue', untilDay: today + 2, needSec: GUARD_SEC, sec: 0, accepted: false };
+    g.state.seclusion.termId = 'anyTerm';
+    g.state.time.worldSec += 240 * 5;
+    tickGuard(g, 1);
+    expect(g.state.player.guard?.untilDay).toBe(today + 7);
+    g.state.seclusion.termId = null;
+    tickGuard(g, 1);
+    expect(g.state.player.guard).not.toBeNull();
   });
 });

@@ -208,7 +208,7 @@ export function mergePreview(state: GameState, itemId: string): MergePreview | n
  * A named weapon's deeds go to the merged one when it holds. When it fails nothing was made, so they
  * are left where they were, as they are for a weapon sold: the life still remembers it.
  */
-export function mergeWeapons(g: GameContext, itemId: string): boolean | null {
+export function mergeWeapons(g: GameContext, itemId: string, quiet = false): boolean | null {
   const s = g.state;
   const p = mergePreview(s, itemId);
   if (!p || p.blocked || !ITEMS[p.output]) return null;
@@ -219,12 +219,98 @@ export function mergeWeapons(g: GameContext, itemId: string): boolean | null {
   if (held) {
     addItem(s, p.output, 1);
     const name = carryDeeds(s, itemId, p.output);
-    g.log(`⚒️ The merge holds: ${ITEMS[p.output].name}.${name ? ` It is still ${name}.` : ''}`, 'success');
-  } else {
+    if (!quiet) g.log(`⚒️ The merge holds: ${ITEMS[p.output].name}.${name ? ` It is still ${name}.` : ''}`, 'success');
+  } else if (!quiet) {
     g.log(`⚒️ The merge fails. Both ${ITEMS[itemId].name}s are lost.`, 'warning');
   }
   g.invalidate();
   return held;
+}
+
+// ── Merging every pair at once ──
+// "Having to press combine and then confirm hundreds of times is incredibly inconvenient"
+// (allhailgingging, 2026-12-03). The same merge, the same odds and costs, once per pair in the ring.
+
+export interface MergeAllLine {
+  input: string;
+  output: string;
+  /** Merges this weapon gets: its pairs, as far as the stones and cores reach. */
+  times: number;
+  chance: number;
+  stones: number;
+  catalyst: string;
+  catalystQty: number;
+}
+
+export interface MergeAllPlan {
+  lines: MergeAllLine[];
+  merges: number;
+  stones: number;
+  /** Cores spent, by kind. */
+  catalysts: Record<string, number>;
+  /** Weapons with pairs left out because they carry a name: those are merged one at a time. */
+  named: string[];
+}
+
+/**
+ * Every pair of weapons in the ring that one merge would take now, merged lowest tier first, each
+ * paid for in turn until the stones or cores run out. Locked pieces, the natal treasure's last copy
+ * and what you wear stay out, as for one merge; so do named weapons, whose name a bulk merge should
+ * not risk unasked. Pieces this run makes are not merged again in it.
+ */
+export function mergeAllPlan(state: GameState): MergeAllPlan {
+  let stonesLeft = state.spiritStones;
+  const cores: Record<string, number> = {};
+  const plan: MergeAllPlan = { lines: [], merges: 0, stones: 0, catalysts: {}, named: [] };
+  const weapons = Object.keys(state.bank)
+    .filter((id) => (state.bank[id] ?? 0) >= 2 && ITEMS[id]?.equip?.slot === 'weapon')
+    .sort((a, b) => forgedParts(a).merge - forgedParts(b).merge || a.localeCompare(b));
+  for (const id of weapons) {
+    const p = mergePreview(state, id);
+    if (!p || !ITEMS[p.output] || p.tier > MERGE_MAX) continue;
+    // Blocked only by what it costs: those are counted below, as the run spends them.
+    if (p.blocked && !/spirit stones|^Needs \d+ /.test(p.blocked)) continue;
+    if (state.weaponDeeds[id]?.name) {
+      plan.named.push(id);
+      continue;
+    }
+    const pairs = Math.floor(natalSpares(state, id) / 2);
+    cores[p.catalyst] ??= itemCount(state, p.catalyst);
+    let times = 0;
+    while (times < pairs && stonesLeft >= p.stones && cores[p.catalyst] >= p.catalystQty) {
+      stonesLeft -= p.stones;
+      cores[p.catalyst] -= p.catalystQty;
+      times++;
+    }
+    if (!times) continue;
+    plan.lines.push({ input: id, output: p.output, times, chance: p.chance, stones: p.stones, catalyst: p.catalyst, catalystQty: p.catalystQty });
+    plan.merges += times;
+    plan.stones += times * p.stones;
+    plan.catalysts[p.catalyst] = (plan.catalysts[p.catalyst] ?? 0) + times * p.catalystQty;
+  }
+  return plan;
+}
+
+/** Carry out mergeAllPlan: each merge rolled on its own, as one at a time would be. What held, by output. */
+export function mergeAllWeapons(g: GameContext): { tried: number; held: number; made: Record<string, number> } {
+  const plan = mergeAllPlan(g.state);
+  const out = { tried: 0, held: 0, made: {} as Record<string, number> };
+  for (const line of plan.lines) {
+    for (let i = 0; i < line.times; i++) {
+      const r = mergeWeapons(g, line.input, true);
+      if (r === null) break;
+      out.tried++;
+      if (r) {
+        out.held++;
+        out.made[line.output] = (out.made[line.output] ?? 0) + 1;
+      }
+    }
+  }
+  if (out.tried) {
+    const made = Object.entries(out.made).map(([id, n]) => `${n}× ${ITEMS[id].name}`).join(', ');
+    g.log(`⚒️ ${out.tried} merges: ${out.held} held${made ? ` (${made})` : ''}, ${out.tried - out.held} failed.`, out.held ? 'success' : 'warning');
+  }
+  return out;
 }
 
 /** What a merged weapon's own numbers are multiplied by, for the page. */

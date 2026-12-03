@@ -13,6 +13,7 @@ import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { meetingArt, momentArt } from '../art/gameArt';
 import { deedOfKarma, deedOutlookLine } from '../../engine/systems/natures';
+import { HeirloomStats } from './LifeRecord';
 
 export function OpportunitiesPage() {
   const game = useGame();
@@ -94,6 +95,7 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
   // Its own scene; one that brings a companion candidate falls back on the scene of meeting them.
   const own = momentArt(def.id);
   const art = own ?? (inst.companionId ? meetingArt(inst.companionId) : undefined);
+  const heirloom = def.echo === 'heirloom' ? game.state.legacy.echoes.find((e) => e.uid === inst.echo && !e.met) : undefined;
 
   return (
     <section className="panel col">
@@ -108,6 +110,13 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
         </span>
       </div>
       <div className="muted">{fillText(inst, def.text)}</div>
+      {/* A past life's weapon shows what it would be before you take it (Legion, 2026-12-03). */}
+      {heirloom && (
+        <div className="card col stack-1">
+          <HeirloomStats echo={heirloom} />
+          <span className="faint text-xs">Leaving it lets it rest for good: no later encounter offers it again.</span>
+        </div>
+      )}
       <div className="grid" data-choices="" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(230px, 100%), 1fr))' }}>
         {def.choices.map((choice, i) => (
           <ChoiceCard key={choice.id} inst={inst} choice={choice} n={i + 1} />
@@ -234,14 +243,24 @@ function RecordRow({ def }: { def: OpportunityDef }) {
   if (!rec) return null;
   const chose = Object.entries(rec.chose).map(([id, n]) => {
     const label = def.choices.find((c) => c.id === id)?.label ?? id;
-    return `${recordTitle({ ...def, title: label })}${n > 1 ? ` ×${n}` : ''}`;
+    return { id, text: `${recordTitle({ ...def, title: label })}${n > 1 ? ` ×${n}` : ''}`, last: rec.last?.[id] };
   });
+  // What each choice did the last time, once one is remembered: a line each, so the record reads as a codex.
+  const remembered = chose.some((c) => c.last);
   return (
     <span className="col" style={{ gap: 0 }}>
       <span className="text-sm">
         {def.icon} {recordTitle(def)} <span className="faint">· met {rec.met}×</span>
       </span>
-      {chose.length > 0 && <span className="faint text-xs">You chose: {chose.join(' · ')}</span>}
+      {chose.length > 0 && !remembered && <span className="faint text-xs">You chose: {chose.map((c) => c.text).join(' · ')}</span>}
+      {remembered && <span className="faint text-xs">You chose:</span>}
+      {remembered &&
+        chose.map((c) => (
+          <span key={c.id} className="faint text-xs">
+            · {c.text}
+            {c.last && <>. Last time: {c.last}</>}
+          </span>
+        ))}
     </span>
   );
 }

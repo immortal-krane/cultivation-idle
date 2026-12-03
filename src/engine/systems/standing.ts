@@ -2,6 +2,7 @@ import { OPPORTUNITY_BY_ID } from '../../data/opportunities';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import type { GameContext, GameState } from '../state';
 import { choiceCost, resolveOpportunity } from './opportunities';
+import { asAutomaticAnswer } from './natures';
 import { answerChallenge } from './stele';
 
 // Standing answers (the roadmap's stage 52, release 4): a prompt that keeps coming back with the same
@@ -54,7 +55,7 @@ export function applyStanding(g: GameContext): void {
   if (stele && pending && pending.stake !== 'setback') {
     const name = RIVAL_BY_ID[pending.rivalId]?.name ?? 'A rival';
     g.log(`📜 Your standing answer to ${name}'s challenge: ${stele === 'accept' ? 'you accept' : 'you decline'}.`, 'info');
-    answerChallenge(g, stele === 'accept');
+    asAutomaticAnswer(() => answerChallenge(g, stele === 'accept'));
   }
   for (const inst of [...s.opportunities.inbox]) {
     const answer = s.standing[oppKey(inst.id)];

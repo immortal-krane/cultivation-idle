@@ -8,7 +8,7 @@ import { OPPORTUNITY_BY_ID } from '../data/opportunities';
 import { Game } from './game';
 import { createInitialState, type GameState, type PersonalDiscipleState } from './state';
 import { endLife, rebirthState } from './systems/legacy';
-import { echoesOfLife, echoWaiting, heirloomItem } from './systems/lifeEchoes';
+import { echoesOfLife, echoWaiting, heirloomItem, heirloomOffer } from './systems/lifeEchoes';
 import { tickLineage } from './systems/lineage';
 import { discoverOpportunity, resolveOpportunity } from './systems/opportunities';
 import { courtesyHere, nothingDares, regardIn, standing } from './systems/recognition';
@@ -120,6 +120,24 @@ describe('meeting them', () => {
     meet(g, 'heirloom', 'leave');
     expect(g.state.player.daoHeart).toBeGreaterThan(heart);
     expect(echoWaiting(g.state, 'heirloom')).toBeNull();
+  });
+
+  it('a weapon let rest from the list is gone for good, with any encounter waiting on it (Legion)', () => {
+    const g = rebornWithEchoes();
+    const e = echoWaiting(g.state, 'heirloom')!;
+    // Its stats are known before it is taken: the piece it comes back as, and its deeds.
+    expect(heirloomOffer(g.state, e)).toEqual({ itemId: heirloomItem(g.state, weapon.id), deeds: expect.objectContaining({ name: 'Kingsbane', kills: 3000 }) });
+    const def = Object.values(OPPORTUNITY_BY_ID).find((o) => o.echo === 'heirloom')!;
+    g.state.opportunities.inbox = [{ uid: 999, id: def.id, foundAt: 0, realm: g.state.player.realm, echo: e.uid, fill: {} }];
+    const heart = g.state.player.daoHeart;
+    expect(g.letEchoRest(e.uid)).toBe(true);
+    expect(g.state.legacy.echoes.some((x) => x.uid === e.uid)).toBe(false);
+    expect(g.state.opportunities.inbox).toHaveLength(0);
+    expect(echoWaiting(g.state, 'heirloom')).toBeNull();
+    // Nothing is given for it, and it cannot be let rest twice; the family and the art still wait.
+    expect(g.state.player.daoHeart).toBe(heart);
+    expect(g.letEchoRest(e.uid)).toBe(false);
+    expect(echoWaiting(g.state, 'line')).not.toBeNull();
   });
 
   it('a disciple’s descendant waits at your door, of their family and root, through the candidates changing', () => {

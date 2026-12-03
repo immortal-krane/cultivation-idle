@@ -27,9 +27,9 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 155;
+export const SAVE_VERSION = 156;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
-export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus';
+export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
 /** How long a cultivator's own story may run: a page, not a novel. */
 export const BIO_MAX = 1000;
@@ -184,6 +184,8 @@ export interface LegacyState {
   inventions?: string[];
   /** Hidden recipes found (roadmap stage 58, data/hiddenRecipes.ts), by action id; kept for every life. */
   hiddenFound?: string[];
+  /** Crafts kept in hand (systems/memory.ts): up to two begin the next life at half their best level. */
+  handsKept?: SkillId[];
   /** The spirit tree in the Herb Garden (roadmap stage 58, systems/garden.ts), grown across lives. */
   spiritTree?: { growth: number };
   /** Lives completed. */
@@ -401,6 +403,11 @@ export interface AbodeState {
   expansions: number;
   /** The personal disciple set to guard the abode (systems/abode.ts), by uid. */
   guard: number | null;
+  /**
+   * Who answers raiders inside when you have not gone home by the time they leave (systems/abode.ts,
+   * Xie Yang): 'self', a combat puppet's item id (held here, out of the ring), or nobody.
+   */
+  answer?: string | null;
   /** Raiders on their way, or inside (systems/abode.ts). */
   raid: AbodeRaid | null;
   /** World seconds when the next raid is sighted; -1 until raids begin. */
@@ -503,6 +510,17 @@ export interface PuppetsState {
    * more at each of PUPPETEER_SLOT_LEVELS. Empty for every other path.
    */
   extraCombat: (string | null)[];
+  /**
+   * Worker layouts kept under a name (Ava, Legion: "saved puppet setups like formations"): which
+   * puppet sits in each worker slot and what it is set to. Loaded from what you own (systems/puppets.ts).
+   */
+  layouts?: PuppetLayout[];
+}
+
+/** A saved worker layout: slot by slot, the puppet and its task. */
+export interface PuppetLayout {
+  name: string;
+  workers: { puppet: string | null; actionId: string | null }[];
 }
 
 export interface HeavenState {
@@ -738,6 +756,8 @@ export interface CraftingState {
   board: string | null;
   hoe: string | null;
   stylus: string | null;
+  /** The fishing rod (player reports 2026-12-03). */
+  rod: string | null;
   fireMode: FireMode;
   /** The highest grade a craft may come out at, by skill (Armyman654), or none set. */
   qualityCap: Partial<Record<SkillId, number>>;
@@ -979,8 +999,11 @@ export interface Grave {
 
 export interface Inheritance {
   graves: Grave[];
-  /** Sealed by a clan for the next life of its blood, opened at the realm it was sealed in. */
-  sealed: { stones: number; realm: number; life: number } | null;
+  /**
+   * Sealed by a clan for the next life of its blood, released realm by realm up to the realm it was
+   * sealed in (systems/finds.ts, sealPlan); `released` is what has been paid out of it so far.
+   */
+  sealed: { stones: number; realm: number; life: number; released?: number } | null;
   /** The lost recipes found in earlier lives (systems/roads.ts), known again from birth. */
   recipes: string[];
   /** The sect an earlier life rose in, which remembers you; `claimedLife` once it has. */
@@ -1366,7 +1389,10 @@ export interface OpportunityState {
   inbox: OpportunityInstance[];
   nextUid: number;
   /** Every encounter met, and the choices made in it (the Opportunities pass): the page's record. */
-  record: Record<string, { met: number; chose: Record<string, number> }>;
+  /** `last`: what each choice gave or cost the last time it was made, in a short line (systems/opportunities.ts). */
+  record: Record<string, { met: number; chose: Record<string, number>; last?: Record<string, string> }>;
+  /** Finds since each encounter was last drawn while it could have been (catch-up for the long unmet). */
+  drought?: Record<string, number>;
   /** Encounters coming back, due at a world time (data/lateOpportunities.ts, FOLLOW_UPS). */
   pending: { id: string; dueSec: number; realm: number; rivalId?: string | null; companionId?: string | null }[];
 }
@@ -2807,9 +2833,9 @@ export function createInitialState(seed: number, now: number): GameState {
     worldBoss: { bossId: null, hp: 0, maxHp: 0, spawnedAt: 0, lastWorldTick: 0, playerDamage: 0, attemptsDate: '', attempts: 0, slainAt: null, claimed: true, kills: 0 },
     sectWar: { week: -1, weekMerit: 0, date: '', battles: 0, wins: 0, totalMerit: 0, bestRealm: -1 },
     physique: { learned: [], bodies: [], focus: null, fused: null, fusedGrade: 3, next: null, ascent: { target: null, progress: 0, history: [] }, autoEat: { itemId: null, thresholdPct: 50 } },
-    crafting: { furnace: null, hammer: null, flame: null, brush: null, compass: null, wok: null, knife: null, axe: null, pickaxe: null, sickle: null, leash: null, board: null, hoe: null, stylus: null, fireMode: 'steady', qualityCap: {}, pillStorm: null, masterpieces: [], refined: {} },
+    crafting: { furnace: null, hammer: null, flame: null, brush: null, compass: null, wok: null, knife: null, axe: null, pickaxe: null, sickle: null, leash: null, board: null, hoe: null, stylus: null, rod: null, fireMode: 'steady', qualityCap: {}, pillStorm: null, masterpieces: [], refined: {} },
     refinement: { weapon: 0, robe: 0, treasure: 0 },
-    enchantments: { weapon: [], robe: [], treasure: [], axe: [], pickaxe: [], sickle: [], leash: [], board: [], hoe: [], stylus: [] },
+    enchantments: { weapon: [], robe: [], treasure: [], axe: [], pickaxe: [], sickle: [], leash: [], board: [], hoe: [], stylus: [], rod: [] },
     natal: { itemId: null, realm: 0 },
     natalExtra: [{ itemId: null, realm: 0 }, { itemId: null, realm: 0 }],
     trials: { done: [] },

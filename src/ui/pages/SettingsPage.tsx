@@ -379,7 +379,8 @@ function GuidanceSection() {
   const game = useGame();
   const s = game.state;
   const { detail, readyList } = useSettings();
-  const opened = s.tutorial.announced.length;
+  // Only keys the table lists: a stale or renamed key in the save must not make it "46 of 45".
+  const opened = new Set(s.tutorial.announced.filter((k) => UNLOCKS.some((u) => u.key === k))).size;
   return (
     <section className="panel col">
       <Head title="Guidance" />

@@ -29,7 +29,8 @@ export function deedProgress(state: GameState, id: string): { have: number; need
       return { have: finestCrafts(state), need: 100, also: null };
     case 'wheelWornSoul': {
       const reached = Math.max(state.legacy.highestRealm, state.player.realm) >= NASCENT_SOUL;
-      return { have: stat(state, 'rebirths'), need: 3, also: reached ? null : 'a life that reaches Nascent Soul' };
+      // Rebirths are the lives you have stepped off the wheel from (legacy.lives), not the `rebirths` stat, which only counts a rebirth art turning a blow aside.
+      return { have: state.legacy.lives, need: 3, also: reached ? null : 'a life that reaches Nascent Soul' };
     }
     case 'championsFrame':
       return { have: stat(state, 'tournamentsWon') + stat(state, 'openTournamentsWon'), need: 10, also: null };

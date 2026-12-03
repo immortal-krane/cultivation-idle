@@ -14,8 +14,12 @@ import {
   openSealBlocker,
   roughStones,
   sealBlocker,
+  sealPlan,
+  sealStillHeld,
   sealWaiting,
+  tickFinds,
 } from './systems/finds';
+import { stonesPerKill } from './systems/map';
 import { endLife, rebirthState } from './systems/legacy';
 
 // Roadmap stage 57, Release 3: things to find.
@@ -127,11 +131,34 @@ describe('graves and the bloodline’s seal', () => {
     g.state.legacy.clanLine = { name: 'Feng', seat: 'azureFoothills', tier: 0 };
     const next = reborn(g);
     expect(sealWaiting(next.state)!.stones).toBe(500);
-    expect(openSealBlocker(next.state)).toMatch(/opens to/);
-    next.state.player.realm = 4;
-    const before = next.state.spiritStones;
-    expect(next.openSeal()).toBe(true);
-    expect(next.state.spiritStones - before).toBe(500);
+    // Released realm by realm (Aaru, Legion): a part at birth, a part at each realm, the rest at realm 4.
+    const plan = sealPlan(sealWaiting(next.state)!);
+    expect(plan.map((p) => p.realm)).toEqual([0, 1, 2, 3, 4]);
+    expect(plan.reduce((a, p) => a + p.stones, 0)).toBe(500);
+    const start = next.state.spiritStones;
+    let got = 0;
+    for (let realm = 0; realm <= 4; realm++) {
+      next.state.player.realm = realm;
+      const before = next.state.spiritStones;
+      tickFinds(next);
+      expect(next.state.spiritStones - before).toBe(plan[realm].stones);
+      got += plan[realm].stones;
+      if (realm < 4) {
+        expect(openSealBlocker(next.state)).toMatch(/next part opens at/);
+        expect(sealStillHeld(next.state).held).toBe(500 - got);
+      }
+    }
+    expect(next.state.spiritStones - start).toBe(500);
+    expect(sealWaiting(next.state)).toBeNull();
+  });
+
+  it('a seal: a tenth at birth, the rest by the play each realm is worth, never shrinking, none lost', () => {
+    const plan = sealPlan({ stones: 1_000_000, realm: 6 });
+    expect(plan.reduce((a, p) => a + p.stones, 0)).toBe(1_000_000);
+    expect(plan[0].stones).toBe(100_000);
+    for (let r = 2; r <= 6; r++) expect(plan[r].stones).toBeGreaterThanOrEqual(plan[r - 1].stones);
+    // Sized by stones per kill where they rise: a realm worth more play gets more.
+    expect(plan[4].stones / plan[1].stones).toBeCloseTo(stonesPerKill(4) / stonesPerKill(1), 1);
   });
 
   it('lost recipes are known again, and a sect risen in remembers you', () => {

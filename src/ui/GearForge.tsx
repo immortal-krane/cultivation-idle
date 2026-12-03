@@ -5,7 +5,7 @@ import { ITEMS } from '../data/items';
 import { compareItems, itemName } from '../data/itemNames';
 import { realmTitle } from '../data/realms';
 import { itemSources } from '../engine/systems/codex';
-import { forgeBlocker, forgedParts, forgeOptions, forgeStones, mergePreview, wornTraits } from '../engine/systems/gearForge';
+import { forgeBlocker, forgedParts, forgeOptions, forgeStones, mergeAllPlan, mergePreview, wornTraits } from '../engine/systems/gearForge';
 import { deedsGoWith } from '../engine/systems/lifeMarks';
 import { skillLevel } from '../engine/systems/skills';
 import { ConfirmButton, ModifierList } from './components';
@@ -48,6 +48,7 @@ export function GearForge() {
             ))}
           </select>
           {chosen && <PieceWork itemId={chosen} onSaid={setSaid} />}
+          <MergeAll onSaid={setSaid} />
           {said && (
             <span className="text-sm jade" role="status">
               {said}
@@ -155,6 +156,62 @@ function PieceWork({ itemId, onSaid }: { itemId: string; onSaid: (m: string) => 
             </ConfirmButton>
           )}
         </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Every pair at once (allhailgingging, 2026-12-03: "having to press combine and then confirm hundreds
+ * of times is incredibly inconvenient"). The same merge as one at a time, its odds and costs, asked once.
+ */
+function MergeAll({ onSaid }: { onSaid: (m: string) => void }) {
+  const game = useGame();
+  const plan = mergeAllPlan(game.state);
+  if (!plan.merges && !plan.named.length) return null;
+  const cores = Object.entries(plan.catalysts).map(([id, n]) => `${fmt(n)} ${ITEMS[id]?.name}`).join(', ');
+  const expected = plan.lines.reduce((sum, l) => sum + l.times * l.chance, 0);
+  return (
+    <div className="panel col stack-1" style={{ padding: 8 }}>
+      <strong className="text-sm">Merge every pair</strong>
+      {plan.merges > 0 ? (
+        <>
+          <span className="text-sm">
+            {fmt(plan.merges)} {plan.merges === 1 ? 'merge' : 'merges'} across {plan.lines.length} {plan.lines.length === 1 ? 'weapon' : 'weapons'}, each at its own odds: about{' '}
+            {fmt(Math.round(expected))} should hold. Costs {fmt(plan.stones)} spirit stones and {cores}.
+          </span>
+          <ConfirmButton
+            className="small danger"
+            question={
+              <div className="col stack-1">
+                <span>
+                  Merge {fmt(plan.merges)} {plan.merges === 1 ? 'pair' : 'pairs'} for {fmt(plan.stones)} spirit stones and {cores}? Each is rolled on its own, as one at a time
+                  would be. <span className="warning-text">On failure both weapons, the stones and the cores are lost.</span>
+                </span>
+                <ul className="text-sm">
+                  {plan.lines.map((l) => (
+                    <li key={l.input}>
+                      {l.times}× two {itemName(l.input)} into {itemName(l.output)}, {chancePct(l.chance)} each
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            }
+            confirm="Merge them all"
+            onConfirm={() => {
+              const r = game.mergeAllWeapons();
+              const made = Object.entries(r.made).map(([id, n]) => `${n}× ${itemName(id)}`).join(', ');
+              onSaid(`${fmt(r.tried)} merges: ${fmt(r.held)} held${made ? ` (${made})` : ''}, ${fmt(r.tried - r.held)} failed.`);
+            }}
+          >
+            Merge every pair
+          </ConfirmButton>
+        </>
+      ) : (
+        <span className="faint text-xs">Only named weapons have a pair to merge now.</span>
+      )}
+      {plan.named.length > 0 && (
+        <span className="faint text-xs">Named weapons are left out ({plan.named.map((id) => game.state.weaponDeeds[id]?.name).join(', ')}): merge those one at a time above.</span>
       )}
     </div>
   );

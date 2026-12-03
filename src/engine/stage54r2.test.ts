@@ -76,6 +76,18 @@ describe('secret bodies', () => {
   });
 });
 
+describe('Wheel-Worn Soul', () => {
+  it('counts the lives you have been reborn from, and asks a life that reached Nascent Soul', () => {
+    const s = newSimGame(1).state;
+    s.legacy.lives = 2;
+    s.legacy.highestRealm = 0;
+    expect(deedProgress(s, 'wheelWornSoul')).toMatchObject({ have: 2, need: 3, also: 'a life that reaches Nascent Soul' });
+    s.legacy.lives = 3;
+    s.legacy.highestRealm = 99;
+    expect(deedProgress(s, 'wheelWornSoul')).toMatchObject({ have: 3, need: 3, also: null });
+  });
+});
+
 describe('bloodline purity', () => {
   it('rises when awakened, with each bathed stage and each trial, and wakes a gift at 30', () => {
     const g = newSimGame(3);

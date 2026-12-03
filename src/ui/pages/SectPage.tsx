@@ -31,6 +31,9 @@ import './cultivation.css';
 import { PageGlyph } from '../art/Art';
 import { SectEmblem } from '../art/SectEmblem';
 import { QtyBuy } from '../QtyBuy';
+import { Shelves, type Order } from './SettlementPanel';
+import { inKind } from '../itemGroups';
+import { compareItems } from '../../data/itemNames';
 
 export function SectPage() {
   const game = useGame();
@@ -228,6 +231,13 @@ function MemberView({ sect }: { sect: SectDef }) {
   const monthSec = DAY_REAL_SEC * DAYS_PER_MONTH;
   const nextStipend = (monthIndex(s) + 1) * monthSec - s.time.worldSec;
   const entries: ShopEntry[] = shop === 'treasury' ? treasuryEntries(sect) : sect.library;
+  // The treasury in kinds and in an order, as the market's shelves (Jesus Kistus Amogus: "only show pills").
+  const [kind, setKind] = useState('All');
+  const [order, setOrder] = useState<Order>('cheap');
+  const byOrder = (a: ShopEntry, b: ShopEntry) =>
+    (order === 'name' ? 0 : order === 'dear' ? shopCost(shop, b) - shopCost(shop, a) : shopCost(shop, a) - shopCost(shop, b)) || compareItems(a.itemId, b.itemId);
+  const treasuryShown = entries.filter((e) => !SECT_GEAR_IDS.has(e.itemId) && inKind(e.itemId, kind)).sort(byOrder);
+  const sectGearShown = entries.some((e) => SECT_GEAR_IDS.has(e.itemId) && inKind(e.itemId, kind));
   const boutsWaiting = tournamentsOpen(s, now) + battlesLeft(s, now);
 
   return (
@@ -404,14 +414,15 @@ function MemberView({ sect }: { sect: SectDef }) {
               <PavilionPanel entries={sect.library} />
             ) : (
               <>
-                {entries.filter((e) => !SECT_GEAR_IDS.has(e.itemId)).map((e) => (
+                <Shelves ids={entries.map((e) => e.itemId)} kind={kind} setKind={setKind} order={order} setOrder={setOrder} notGear />
+                {treasuryShown.map((e) => (
                   <ShelfRow key={e.itemId} entry={e} shop={shop} />
                 ))}
                 {/* The sect's own gear (data/sectGear.ts), a fold per band, closed: sold here and nowhere else. */}
-                <div className="faint text-xs pavilion-label">The sect&rsquo;s own gear</div>
-                <span className="faint text-xs detail-2">Made for its elders and sold nowhere else. The robe and charm make a pair on any path; the weapon completes the set.</span>
-                {SECT_GEAR_BANDS.map((band) => {
-                  const pieces = entries.filter((e) => SECT_GEAR_IDS.has(e.itemId) && e.rank === band.rank);
+                {sectGearShown && <div className="faint text-xs pavilion-label">The sect&rsquo;s own gear</div>}
+                {sectGearShown && <span className="faint text-xs detail-2">Made for its elders and sold nowhere else. The robe and charm make a pair on any path; the weapon completes the set.</span>}
+                {sectGearShown && SECT_GEAR_BANDS.map((band) => {
+                  const pieces = entries.filter((e) => SECT_GEAR_IDS.has(e.itemId) && e.rank === band.rank && inKind(e.itemId, kind));
                   if (!pieces.length) return null;
                   const open = s.sect.rank >= band.rank;
                   return (

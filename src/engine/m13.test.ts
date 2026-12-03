@@ -176,6 +176,15 @@ describe('heart demon trials', () => {
     expect(summonDemons(game.state).find((d) => d.id === 'refusedChallenges')!.accusation).toContain('2');
   });
 
+  it('a master you left with their blessing does not summon the Empty Seat', () => {
+    const game = newGame();
+    game.state.lineage.formerMasters.push('swordHermit');
+    game.state.lineage.lessons.push('swordHermit');
+    expect(summonDemons(game.state).map((d) => d.id)).not.toContain('abandonedMaster');
+    game.state.lineage.formerMasters.push('otherMaster');
+    expect(summonDemons(game.state).map((d) => d.id)).toContain('abandonedMaster');
+  });
+
   it('a heavier history is a harder trial', () => {
     const clean = newGame();
     const dirty = newGame();

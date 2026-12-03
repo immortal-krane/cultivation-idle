@@ -4,7 +4,8 @@ import { MAX_WORKERS, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL, WORKER_ROOM } from '.
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { puppetXpMult, senseWorkerSlots, workerSlotCount } from './systems/puppets';
+import { puppetLayoutInUse, puppetLayoutMissing, puppetXpMult, senseWorkerSlots, workerSlotCount } from './systems/puppets';
+import { addItem, itemCount } from './systems/inventory';
 
 // O_foR_LiL_olD, 2026-11-03: a puppet on each resource and another crafting. More worker slots as
 // spiritual sense grows, a longer work queue, and a little more xp from a fully built workshop.
@@ -52,4 +53,58 @@ describe('a save from before', () => {
 
 it('the queue holds twenty jobs: the old work queue and combat queue together', () => {
   expect(QUEUE_MAX).toBe(20);
+});
+
+// Ava, Legion (2026-12-03): saved puppet layouts, and the same puppet in every empty slot.
+describe('worker layouts', () => {
+  const GATHERER = 'puppet_woodenGatherer';
+  const MINER = 'puppet_ironMiner';
+
+  it('save the slots, lay them out again from what you hold, and say what is short', () => {
+    const g = game(20, 5);
+    const s = g.state;
+    addItem(s, GATHERER, 2);
+    addItem(s, MINER, 1);
+    g.installWorker(0, GATHERER);
+    g.setWorkerAction(0, 'gather_spirit_grass');
+    g.installWorker(1, MINER);
+    g.savePuppetLayout(0, 'Herbs');
+    expect(s.puppets.layouts?.[0].workers.slice(0, 2)).toEqual([
+      { puppet: GATHERER, actionId: 'gather_spirit_grass' },
+      { puppet: MINER, actionId: null },
+    ]);
+    expect(puppetLayoutInUse(s, s.puppets.layouts![0])).toBe(true);
+
+    // Moved about by hand: the gatherer out, the miner in slot 0.
+    g.removeWorker(0);
+    g.removeWorker(1);
+    g.installWorker(0, MINER);
+    expect(puppetLayoutInUse(s, s.puppets.layouts![0])).toBe(false);
+    expect(g.loadPuppetLayout(0)).toEqual([]);
+    expect(s.puppets.workers[0]).toMatchObject({ puppet: GATHERER, actionId: 'gather_spirit_grass' });
+    expect(s.puppets.workers[1]).toMatchObject({ puppet: MINER });
+    expect(itemCount(s, GATHERER)).toBe(1);
+    expect(itemCount(s, MINER)).toBe(0);
+
+    // A layout asking for more than you hold lays out what it can and names the rest.
+    s.puppets.layouts![1] = { name: 'Miners', workers: [{ puppet: MINER, actionId: null }, { puppet: MINER, actionId: null }] };
+    expect(puppetLayoutMissing(s, s.puppets.layouts![1])).toEqual(['1 Iron Miner Puppet']);
+    expect(g.loadPuppetLayout(1)).toEqual(['1 Iron Miner Puppet']);
+    expect(s.puppets.workers.filter((w) => w.puppet === MINER)).toHaveLength(1);
+    expect(itemCount(s, GATHERER)).toBe(2);
+  });
+
+  it('fill every empty slot with the same puppet on the same task, as many as you hold', () => {
+    const g = game(20, 5);
+    const s = g.state;
+    const open = workerSlotCount(s);
+    addItem(s, GATHERER, open - 1);
+    g.installWorker(0, GATHERER);
+    g.setWorkerAction(0, 'gather_spirit_grass');
+    expect(g.fillEmptyWorkers(0)).toEqual({ filled: open - 2, short: 1 });
+    const filled = s.puppets.workers.slice(0, open).filter((w) => w.puppet === GATHERER);
+    expect(filled).toHaveLength(open - 1);
+    expect(filled.every((w) => w.actionId === 'gather_spirit_grass')).toBe(true);
+    expect(itemCount(s, GATHERER)).toBe(0);
+  });
 });

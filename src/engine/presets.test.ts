@@ -7,6 +7,7 @@ import { createInitialState } from './state';
 import { favouritesFirst, GEAR_SETS_MAX, GOALS_MAX, gearSetWorn, goalHave, isFavourite, isStarredItem, setMissing, toggleFavourite } from './systems/presets';
 import { abilitySlotCount } from './systems/daoAbilities';
 import type { DaoId } from '../data/daos';
+import { canMoveBeast } from './systems/beasts';
 
 // Gear and art sets, and goals (the roadmap's getting around the game; Max4 asked for presets).
 
@@ -264,5 +265,28 @@ describe('Dao abilities in a set restore the whole component', () => {
     expect(g.state.legacy.daoBuild.utility.filter(Boolean)).toEqual([]);
     g.putBackGear();
     expect(g.state.legacy.daoBuild.utility[0]).toBe('time');
+  });
+});
+
+// Guildhart (2026-12-03): the beast page in your own order, starred beasts still first.
+describe('your beasts in your own order', () => {
+  it('move a beast earlier or later past its own mark, kept in the save', () => {
+    const g = game();
+    const s = g.state;
+    const b = (uid: number) => ({ uid, species: 'cloudFox', xp: 0, bound: 0 });
+    s.beasts.owned = [b(1), b(2), b(3), b(4)];
+    toggleFavourite(s, 'beast:3');
+    const shown = () => favouritesFirst(s, s.beasts.owned, (x) => `beast:${x.uid}`).map((x) => x.uid);
+    expect(shown()).toEqual([3, 1, 2, 4]);
+    g.moveBeast(4, -1);
+    expect(shown()).toEqual([3, 1, 4, 2]);
+    // The starred one leads its own group: it cannot move past the unstarred, nor they past it.
+    expect(canMoveBeast(s, 3, 1)).toBe(false);
+    expect(canMoveBeast(s, 1, -1)).toBe(false);
+    g.moveBeast(1, -1);
+    expect(shown()).toEqual([3, 1, 4, 2]);
+    g.moveBeast(1, 1);
+    expect(shown()).toEqual([3, 4, 1, 2]);
+    expect(upgradeRaw(JSON.parse(JSON.stringify(s))).beasts.owned.map((x) => x.uid)).toEqual([4, 1, 3, 2]);
   });
 });

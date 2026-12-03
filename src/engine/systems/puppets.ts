@@ -1,3 +1,4 @@
+import { catchFish } from './fishing';
 import { combatPuppetSlotFor, workerSlotsFor, workshopSpeedBonus } from '../../data/abode';
 import { abilityValue, atUnity } from './daoAbilities';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
@@ -5,7 +6,7 @@ import { PUPPET_BY_ITEM, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL, SENSE_WORKER_MARKS
 import { SKILL_ACTIONS } from '../../data/skills';
 import type { Modifier } from '../../data/types';
 import { chance } from '../rng';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, type PuppetLayout } from '../state';
 import { roomLevel } from './abode';
 import { addItem, consumePill, haveForCost, itemCount, payCost, removeItem } from './inventory';
 import { TREATISE_ITEM } from '../../data/dungeons';
@@ -110,7 +111,8 @@ export function workerCanTake(state: GameState, slot: number, actionId: string):
   const puppet = w?.puppet ? PUPPET_BY_ITEM[w.puppet] : undefined;
   if (!def || !puppet) return { ok: false, reason: 'No puppet' };
   if (!puppet.skills?.includes(def.skill)) return { ok: false, reason: `${puppet.name} cannot do that` };
-  if (def.inputs.length && !puppet.crafts) return { ok: false, reason: 'This puppet only gathers' };
+  // A cast spends only its bait, so a gathering puppet may fish (player reports 2026-12-03); bait it cannot make.
+  if (def.inputs.length && !puppet.crafts && !def.fishing) return { ok: false, reason: 'This puppet only gathers' };
   const check = canPerform(state, def);
   if (!check.ok && check.reason?.startsWith('Missing')) return { ok: true };
   return check;
@@ -131,6 +133,147 @@ export function setWorkerAction(g: GameContext, slot: number, actionId: string |
   if (actionId !== null && !workerCanTake(g.state, slot, actionId).ok) return;
   w.actionId = actionId;
   w.progressSec = 0;
+}
+
+// ── Worker layouts (Ava, Legion: "saved puppet setups like formations", "less clicking") ──────────
+
+/** How many worker layouts a save keeps. */
+export const PUPPET_LAYOUTS_MAX = 5;
+
+/** Your worker layouts, oldest first. */
+export function puppetLayouts(state: GameState): PuppetLayout[] {
+  return state.puppets.layouts ?? [];
+}
+
+/** Keep the worker slots as they are now as layout `index` (a new one past the end). */
+export function savePuppetLayout(state: GameState, index: number, name: string): boolean {
+  const layouts = (state.puppets.layouts ??= []);
+  if (index < 0 || index > layouts.length || index >= PUPPET_LAYOUTS_MAX) return false;
+  layouts[index] = {
+    name: name.trim().slice(0, 24) || layouts[index]?.name || `Layout ${index + 1}`,
+    workers: state.puppets.workers.slice(0, workerSlotCount(state)).map((w) => ({ puppet: w.puppet, actionId: w.actionId })),
+  };
+  return true;
+}
+
+export function deletePuppetLayout(state: GameState, index: number): void {
+  const layouts = state.puppets.layouts;
+  if (layouts && index >= 0 && index < layouts.length) layouts.splice(index, 1);
+}
+
+/** Whether the worker slots are laid out as this layout now: every open slot it names matches. */
+export function puppetLayoutInUse(state: GameState, layout: PuppetLayout): boolean {
+  const open = workerSlotCount(state);
+  for (let i = 0; i < open; i++) {
+    const want = layout.workers[i] ?? { puppet: null, actionId: null };
+    const w = state.puppets.workers[i];
+    if ((w.puppet ?? null) !== want.puppet || (want.puppet && (w.actionId ?? null) !== want.actionId)) return false;
+  }
+  return true;
+}
+
+/**
+ * What loading a layout would leave out, in words: puppets you hold too few of, tasks a puppet cannot
+ * take up yet, and slots not open to you. Counted against the puppets in the slots now and the ring.
+ */
+export function puppetLayoutMissing(state: GameState, layout: PuppetLayout): string[] {
+  const open = workerSlotCount(state);
+  const have: Record<string, number> = {};
+  for (const w of state.puppets.workers.slice(0, open)) if (w.puppet) have[w.puppet] = (have[w.puppet] ?? 0) + 1;
+  const need: Record<string, number> = {};
+  const out: string[] = [];
+  layout.workers.forEach((want, i) => {
+    if (!want.puppet) return;
+    const name = PUPPET_BY_ITEM[want.puppet]?.name ?? ITEMS[want.puppet]?.name ?? want.puppet;
+    if (i >= open) {
+      out.push(`${name} (slot ${i + 1} is not open)`);
+      return;
+    }
+    need[want.puppet] = (need[want.puppet] ?? 0) + 1;
+  });
+  for (const [id, n] of Object.entries(need)) {
+    const short = n - (have[id] ?? 0) - itemCount(state, id);
+    if (short > 0) out.push(`${short} ${PUPPET_BY_ITEM[id]?.name ?? id}`);
+  }
+  return out;
+}
+
+/**
+ * Lay the worker slots out as a saved layout. Puppets that do not belong go back to the ring first,
+ * then each slot takes its puppet from the ring and its task. A puppet you are short of leaves its
+ * slot empty, and a task it cannot take yet leaves it idle; both are said in the log, not failed.
+ */
+export function loadPuppetLayout(g: GameContext, index: number): string[] {
+  const s = g.state;
+  const layout = s.puppets.layouts?.[index];
+  if (!layout) return [];
+  const missing = puppetLayoutMissing(s, layout);
+  const open = workerSlotCount(s);
+  const wantAt = (i: number) => layout.workers[i] ?? { puppet: null, actionId: null };
+  // Back to the ring first, so a puppet moving from one slot to another is there to be taken.
+  for (let i = 0; i < open; i++) {
+    const w = s.puppets.workers[i];
+    if (w.puppet && w.puppet !== wantAt(i).puppet) {
+      addItem(s, w.puppet, 1);
+      w.puppet = null;
+      w.actionId = null;
+      w.progressSec = 0;
+    }
+  }
+  const idle: string[] = [];
+  for (let i = 0; i < open; i++) {
+    const want = wantAt(i);
+    const w = s.puppets.workers[i];
+    if (!want.puppet) continue;
+    if (w.puppet !== want.puppet) {
+      if (itemCount(s, want.puppet) <= 0) continue;
+      removeItem(s, want.puppet, 1);
+      w.puppet = want.puppet;
+      w.actionId = null;
+      w.progressSec = 0;
+    }
+    if (w.actionId !== want.actionId) {
+      if (want.actionId && !workerCanTake(s, i, want.actionId).ok) {
+        idle.push(`${SKILL_ACTIONS[want.actionId]?.name ?? want.actionId} (slot ${i + 1})`);
+        w.actionId = null;
+      } else w.actionId = want.actionId;
+      w.progressSec = 0;
+    }
+  }
+  const left = [...missing, ...idle.map((t) => `the task ${t}`)];
+  g.log(`Your workers take up the layout "${layout.name}".${left.length ? ` Left out: ${left.join(', ')}.` : ''}`, left.length ? 'warning' : 'success');
+  g.invalidate();
+  return left;
+}
+
+/**
+ * Fill every open, empty worker slot with the same puppet as slot `from`, set to the same task (Legion:
+ * "the same puppet in all slots, with no task or with the same task"). As many as you hold go in.
+ * Returns how many went in and how many slots stayed empty for want of puppets.
+ */
+export function fillEmptyWorkers(g: GameContext, from: number): { filled: number; short: number } {
+  const s = g.state;
+  const src = s.puppets.workers[from];
+  if (!src?.puppet || from >= workerSlotCount(s)) return { filled: 0, short: 0 };
+  let filled = 0;
+  let short = 0;
+  for (let i = 0; i < workerSlotCount(s); i++) {
+    const w = s.puppets.workers[i];
+    if (w.puppet) continue;
+    if (itemCount(s, src.puppet) <= 0) {
+      short++;
+      continue;
+    }
+    removeItem(s, src.puppet, 1);
+    w.puppet = src.puppet;
+    w.actionId = src.actionId && workerCanTake(s, i, src.actionId).ok ? src.actionId : null;
+    w.progressSec = 0;
+    filled++;
+  }
+  const name = PUPPET_BY_ITEM[src.puppet]?.name ?? src.puppet;
+  if (filled) g.log(`${filled} more ${name}${filled > 1 ? 's' : ''} clatter to life in your workshop.${short ? ` ${short} slot${short > 1 ? 's stay' : ' stays'} empty: you hold no more.` : ''}`, 'success');
+  g.invalidate();
+  return { filled, short };
 }
 
 export function setCombatPuppet(g: GameContext, itemId: string | null, slot = 0): void {
@@ -232,7 +375,9 @@ export function tickPuppets(g: GameContext, dt: number): void {
         }
         for (const input of def.inputs) payCost(s, input.itemId, input.qty);
       }
-      for (const out of def.outputs) {
+      // A cast rolls its own catch, as it does by hand (systems/fishing.ts), never the cast's listed outputs.
+      if (def.fishing) catchFish(g, def, false);
+      for (const out of def.fishing ? [] : def.outputs) {
         if (out.chance !== undefined && !chance(s.rng, rareOutputChance(g, def, out, false))) continue;
         // What a puppet makes is always plain: the lowest grade, never better.
         addItem(s, out.chance === undefined && isGraded(out.itemId) ? gradedItemId(out.itemId, 0) : out.itemId, out.qty);

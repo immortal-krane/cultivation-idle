@@ -6,6 +6,8 @@ import type { GameContext, GameState } from '../state';
 import { abilityValue } from './daoAbilities';
 import { isBreakthroughOnly, itemCount, useItem } from './inventory';
 import { resistanceOf } from './resistance';
+import { INCENSE_ID } from '../../data/soul';
+import { atPeak, lightIncense } from './soul';
 
 // Pills and talismans kept up while meditating (Durendal, 2026-11-20: "a setting to automatically
 // use cultivation pills/cultivation talismans while meditating, so you don't have to micromanage
@@ -24,10 +26,23 @@ export const AUTO_BUFFS_MAX = 8;
 /** The resistances a pill's Keep up can pause at (percent, as the Resistance panel shows them). */
 export const AUTO_BUFF_PAUSE_STEPS = [10, 20, 30, 40, 50, 60, 70, 80] as const;
 
-/** The bonus an item keeps up, if it is one that can be kept up: a pill's or a talisman's timed buff. */
+// Incense (Juria, 2026-12-03): Soul-Calming Incense burns for one stage of the soul, not for a time.
+// Kept up, it is lit again as each new stage begins, while you nurture the soul, from your own stock.
+// It is not lit at the peak of a rank, where the soul does not grow and the stick would burn for nothing.
+
+/** The bonus a kept-up incense stands for (it is a flag on the soul, not a timed buff). */
+const INCENSE_BONUS = { id: 'soul_incense', name: 'Incense for the stage' };
+
+/** Whether this item is incense: lit for a stage, not taken for a time. */
+export function isIncense(itemId: string): boolean {
+  return itemId === INCENSE_ID;
+}
+
+/** The bonus an item keeps up, if it is one that can be kept up: a pill's or a talisman's timed buff, or incense for the stage. */
 export function autoBuffOf(itemId: string): { id: string; name: string } | null {
   const def = ITEMS[itemId];
   if (!def) return null;
+  if (isIncense(itemId)) return INCENSE_BONUS;
   if (def.pill?.buff && !isBreakthroughOnly(def.pill)) return def.pill.buff;
   if (def.talisman?.buff) return def.talisman.buff;
   return null;
@@ -51,6 +66,7 @@ const ONLY_HELPS: [string, AutoBuffWhen][] = [
  * 2026-11-28: the Iron Marrow Pill).
  */
 export function autoBuffWhen(itemId: string): AutoBuffWhen {
+  if (isIncense(itemId)) return 'nurtureSoul';
   const def = ITEMS[itemId];
   const mods = def?.pill?.buff?.modifiers ?? def?.talisman?.buff?.modifiers ?? [];
   for (const [key, when] of ONLY_HELPS) {
@@ -171,6 +187,7 @@ export function autoBuffStatus(ctx: GameContext, itemId: string): AutoBuffStatus
   const buff = autoBuffOf(itemId);
   if (!buff) return { kind: 'none', label: 'No bonus to keep up', detail: 'It gives no timed bonus.' };
   if (itemCount(s, itemId) <= 0) return { kind: 'stock', label: 'Out of stock', detail: 'None left in your Storage Ring.' };
+  if (isIncense(itemId)) return incenseStatus(s);
   const pill = ITEMS[itemId].pill;
   if (pill && autoBuffPaused(s, itemId)) {
     const r = resistanceOf(s, itemId);
@@ -202,6 +219,21 @@ export function autoBuffStatus(ctx: GameContext, itemId: string): AutoBuffStatus
   return { kind: 'ready', label: 'Taken now', detail: 'Taken as its bonus runs out.' };
 }
 
+/** A kept-up incense, held in stock: burning, waiting, or lit now. */
+function incenseStatus(s: GameState): AutoBuffStatus {
+  if (s.soul.incense) {
+    return { kind: 'active', label: 'Burning', detail: 'It burns through this stage, and is lit again when the next stage begins.' };
+  }
+  if (s.soul.rank > 0 && atPeak(s)) {
+    return { kind: 'idle', label: 'Waits for the next rank', detail: 'Your soul is full at the peak of its rank and does not grow, so no stick is spent. It is lit again once the next rank begins.' };
+  }
+  if (doingNow(s) !== 'nurtureSoul') {
+    const w = AUTO_BUFF_WHEN_WORDS.nurtureSoul;
+    return { kind: 'idle', label: `Waits for ${w.waits}`, detail: `Lit while ${w.while}, one stick for each stage.` };
+  }
+  return { kind: 'ready', label: 'Lit now', detail: 'Lit as each stage begins.' };
+}
+
 /** Why a marked item is not being taken now, or null when it would be (or its bonus is still up). */
 export function autoBuffWaiting(ctx: GameContext, itemId: string): string | null {
   const st = autoBuffStatus(ctx, itemId);
@@ -216,6 +248,10 @@ export function tickAutoBuffs(ctx: GameContext): void {
   if (!s.autoBuffs.length || !doing) return;
   for (const id of s.autoBuffs) {
     if (autoBuffWhen(id) !== doing) continue;
+    if (isIncense(id)) {
+      if (s.soul.rank > 0 && autoBuffStatus(ctx, id).kind === 'ready') lightIncense(ctx);
+      continue;
+    }
     const buff = autoBuffOf(id);
     if (!buff || s.buffs.some((b) => b.id === buff.id && b.remainingSec > 1)) continue;
     if (autoBuffStatus(ctx, id).kind !== 'ready') continue;

@@ -20,7 +20,7 @@ import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { describeModifier, fmt, fmtBar } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
-import { RebirthLedgerPanel } from './RebirthLedger';
+import { HandsKeptChoice, RebirthLedgerPanel } from './RebirthLedger';
 import { DeedsRecord, LeftInTheWorld, PastRecordFold, ThisLifeRecord } from './LifeRecord';
 
 
@@ -125,6 +125,7 @@ export function LegacyPage() {
           ))}
         </div>
         <RebirthLedgerPanel />
+        <HandsKeptChoice />
         <WhenItCounts />
         <span className="faint text-sm">
           Choosing the wheel earns full imprints; dying of old age earns 80%. Requires {realmTitle(VOLUNTARY_REALM_REQ)}. The perks of past

@@ -73,9 +73,15 @@ export const EXCHANGE_POOL: ExchangeEntry[] = [
   { itemId: 'hg_13_charm', price: 160, minRealm: 13, maxRealm: 15 },
 ];
 
+/** The highest realm the Exchange stocks for: past it, it keeps that shelf. */
+export const EXCHANGE_TOP_REALM = Math.max(...EXCHANGE_POOL.map((e) => e.maxRealm));
+
 /** The Exchange's shelf for a week, for a cultivator at `realm`: EXCHANGE_SHELF things, the same all week. */
 export function exchangeShelf(week: number, realm: number): ExchangeEntry[] {
-  const open = EXCHANGE_POOL.filter((e) => realm >= e.minRealm && realm <= e.maxRealm);
+  // Past the last realm it stocks for, the Exchange keeps its top shelf, as the travelling merchants
+  // do (mrityunjay, 2026-12-03): the same goods at the same tallies, never anything above it.
+  const shelf = Math.min(realm, EXCHANGE_TOP_REALM);
+  const open = EXCHANGE_POOL.filter((e) => shelf >= e.minRealm && shelf <= e.maxRealm);
   return open
     .map((e, i) => ({ e, k: cacheHash(week + 7919, i + regionSeed(e.itemId)) }))
     .sort((a, b) => a.k - b.k)

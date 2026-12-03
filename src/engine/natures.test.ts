@@ -33,6 +33,7 @@ import {
   natureOf,
   ownNatureBlocker,
   treasuryRank,
+  asAutomaticAnswer,
   witness,
 } from './systems/natures';
 
@@ -96,6 +97,28 @@ describe('natures: deeds heard', () => {
     expect(game.state.companions.affinity[JUST]).toBeLessThan(50);
     expect(game.state.natures.notes[JUST].at(-1)?.text).toContain('Robbed the merchants');
     expect(game.state.log.some((l) => l.text.includes('Bai Luoxue minds it'))).toBe(true);
+  });
+
+  it('minding a deed never sours a rival below nothing', () => {
+    const game = newGame();
+    know(game, JUST, 50);
+    game.state.rivals[JUST] = { relation: 2 } as never;
+    witness(game, 'cruel', 'One');
+    expect(game.state.rivals[JUST].relation).toBe(0);
+    laterDays(game);
+    witness(game, 'cruel', 'Two');
+    expect(game.state.rivals[JUST].relation).toBe(0);
+    game.state.rivals[JUST].relation = -40;
+    laterDays(game);
+    witness(game, 'cruel', 'Three');
+    expect(game.state.rivals[JUST].relation).toBe(-40);
+  });
+
+  it('an automatic answer says so in the Chronicle', () => {
+    const game = newGame();
+    know(game, JUST, 50);
+    asAutomaticAnswer(() => witness(game, 'cruel', "Answered Wen Li's challenge"));
+    expect(game.state.log.some((l) => l.text.includes("Answered Wen Li's challenge (automatic): Bai Luoxue minds it"))).toBe(true);
   });
 
   it('a kind of deed moves a person once in a while, not every time', () => {

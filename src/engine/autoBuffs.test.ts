@@ -16,6 +16,7 @@ import {
   toggleAutoBuff,
 } from './systems/autoBuffs';
 import { addItem, itemCount } from './systems/inventory';
+import { INCENSE_ID } from '../data/soul';
 
 // Durendal, 2026-11-20: keep cultivation pills and talismans up while meditating, by themselves.
 
@@ -96,6 +97,33 @@ describe('keeping a bonus up while meditating', () => {
     tickAutoBuffs(g);
     expect(itemCount(s, 'craft_treatise')).toBe(1);
     expect(autoBuffStatus(g, 'craft_treatise').label).toBe('Buff active');
+  });
+
+  it('lights kept-up incense again as each stage of the soul begins (Juria)', () => {
+    const g = game();
+    const s = g.state;
+    s.soul.rank = 1;
+    s.soul.stage = 0;
+    s.soul.force = 0;
+    addItem(s, INCENSE_ID, 2);
+    expect(toggleAutoBuff(g, INCENSE_ID)).toBe(true);
+    tickAutoBuffs(g);
+    expect(itemCount(s, INCENSE_ID)).toBe(2);
+    expect(autoBuffStatus(g, INCENSE_ID).label).toBe('Waits for soul nurturing');
+    s.action = { type: 'nurtureSoul' } as typeof s.action;
+    tickAutoBuffs(g);
+    expect(s.soul.incense).toBe(true);
+    expect(itemCount(s, INCENSE_ID)).toBe(1);
+    expect(autoBuffStatus(g, INCENSE_ID).label).toBe('Burning');
+    tickAutoBuffs(g);
+    expect(itemCount(s, INCENSE_ID)).toBe(1);
+    // The stage ends: the stick burns out, and the next is lit.
+    s.soul.incense = false;
+    s.soul.stage = 1;
+    tickAutoBuffs(g);
+    expect(itemCount(s, INCENSE_ID)).toBe(0);
+    s.soul.incense = false;
+    expect(autoBuffStatus(g, INCENSE_ID).label).toBe('Out of stock');
   });
 
   it('says when one is out of stock', () => {

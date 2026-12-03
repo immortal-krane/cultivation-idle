@@ -5,7 +5,7 @@ import { ITEMS } from '../data/items';
 import { newSimGame } from './balance/sim';
 import { computeTotals } from './modifiers';
 import { deserialize, serialize } from './save';
-import { forgeOptions, mergePreview } from './systems/gearForge';
+import { forgeOptions, mergeAllPlan, mergePreview } from './systems/gearForge';
 import { itemCount } from './systems/inventory';
 
 // Gear built toward chosen stats, and weapons merged (players, 2026-11-21).
@@ -142,6 +142,37 @@ describe('merging weapons', () => {
     s.natal = { itemId: null, realm: 0 };
     s.locked = [SWORD];
     expect(mergePreview(s, SWORD)!.blocked).toMatch(/Locked/);
+  });
+
+  it('merges every pair at once, at the same costs, leaving locked, named and lone pieces', () => {
+    const g = game();
+    const s = g.state;
+    const OTHER = Object.keys(ITEMS).find((id) => id !== SWORD && ITEMS[id].equip?.slot === 'weapon' && !ITEMS[id].baseId && ITEMS[id].equip!.realmReq === 0)!;
+    s.bank[SWORD] = 7;
+    s.bank[OTHER] = 4;
+    const one = mergePreview(s, SWORD)!;
+    s.bank[one.catalyst] = 1000;
+    const plan = mergeAllPlan(s);
+    expect(plan.merges).toBe(3 + 2);
+    expect(plan.stones).toBe(3 * one.stones + 2 * mergePreview(s, OTHER)!.stones);
+    const stones = s.spiritStones;
+    const r = g.mergeAllWeapons();
+    expect(r.tried).toBe(5);
+    expect(itemCount(s, SWORD)).toBe(1);
+    expect(itemCount(s, OTHER)).toBe(0);
+    expect(s.spiritStones).toBe(stones - plan.stones);
+    expect(itemCount(s, one.output)).toBe(r.made[one.output] ?? 0);
+    // Locked and named pieces stay out; so does what the stones cannot pay for.
+    s.bank[SWORD] = 4;
+    s.locked = [SWORD];
+    expect(mergeAllPlan(s).lines.find((l) => l.input === SWORD)).toBeUndefined();
+    s.locked = [];
+    s.weaponDeeds[SWORD] = { kills: 500, bosses: 0, storms: 0, felled: null, name: 'Old Splinter', namedAge: 20 };
+    expect(mergeAllPlan(s).named).toContain(SWORD);
+    expect(mergeAllPlan(s).merges).toBe(0);
+    delete s.weaponDeeds[SWORD];
+    s.spiritStones = one.stones;
+    expect(mergeAllPlan(s).merges).toBe(1);
   });
 
   it('stops at two merges, and tier 2 asks for two tier-1 pieces', () => {

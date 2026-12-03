@@ -28,7 +28,7 @@ import { CloseMark } from '../CloseMark';
 
 // ── Crafting setup (every craft with grades) ───────────────
 
-const TOOL_LABELS: Record<ToolKind, string> = { furnace: 'Furnace', hammer: 'Hammer', flame: 'Flame', brush: 'Brush', compass: 'Compass', wok: 'Wok', knife: 'Knife', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle', leash: 'Leash', board: 'Divining board', hoe: 'Spirit hoe', stylus: 'Stylus' };
+const TOOL_LABELS: Record<ToolKind, string> = { furnace: 'Furnace', hammer: 'Hammer', flame: 'Flame', brush: 'Brush', compass: 'Compass', wok: 'Wok', knife: 'Knife', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle', leash: 'Leash', board: 'Divining board', hoe: 'Spirit hoe', stylus: 'Stylus', rod: 'Fishing rod' };
 
 /** Where each craft's tool comes from, and what serves it beside the tool. */
 const TOOL_NOTES: Partial<Record<SkillId, string>> = {

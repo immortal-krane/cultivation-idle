@@ -74,11 +74,16 @@ function RiddleChooser({ open, dao, onPick }: { open: DaoId[]; dao: DaoId; onPic
       <label className="row wrap text-sm">
         <span>Dao:</span>
         <select aria-label="The Dao to ponder" value={dao} onChange={(e) => onPick(e.target.value as DaoId)}>
-          {open.map((id) => (
-            <option key={id} value={id}>
-              {DAOS[id].name}
-            </option>
-          ))}
+          {open.map((id) => {
+            // Who could still be debated on it today, so the list need not be gone through Dao by Dao (Guildhart).
+            const ready = debatePartners(s, id).filter((p) => !riddleBlocker(s, id, p)).length;
+            return (
+              <option key={id} value={id}>
+                {DAOS[id].name}
+                {ready ? ` · ${ready} to debate` : ''}
+              </option>
+            );
+          })}
         </select>
       </label>
       <div className="row wrap">

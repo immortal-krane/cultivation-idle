@@ -11,6 +11,7 @@ import { SETTLEMENT_BY_REGION } from '../../data/settlements';
 import { GATE_TAG, GROUND_POS, MAP_HEIGHT, MAP_LANDMARKS, MAP_WIDTH, PLACE_LAYOUT, REGION_LOOK, REGION_POS, SECT_OFFSET, UPPER_LANDMARKS, type MapPoint } from '../../data/worldMap';
 import { currentRegionId, isTravelling, regionName, travelDaysLeft } from '../../engine/systems/map';
 import { allMerchants } from '../../engine/systems/merchants';
+import { throneHeld } from '../../engine/systems/arcs';
 import { RIFT_REALM, riftRegions } from '../../engine/systems/immortal';
 import { belowMapArt, beyondMapArt, upperMapArt, worldMapArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
@@ -99,6 +100,8 @@ export function WorldMap({
   // What is where today, marked on each town (Fĕr: where the merchants, the rifts and the auctions are).
   const merchantTowns = new Set(allMerchants(s).filter((m) => m.here).map((m) => m.town.id));
   const rifts = new Set(s.player.realm >= RIFT_REALM ? riftRegions(s, Date.now()) : []);
+  // The throne you hold (Adorian, hentaiko): its seat is marked while it is yours, and the mark goes with it.
+  const throne = throneHeld(s);
   const POS = upper ? UPPER_POS : below ? BELOW_POS : beyond ? BEYOND_POS : REGION_POS;
   const LOOK = upper ? UPPER_LOOK : below ? BELOW_LOOK : beyond ? BEYOND_LOOK : REGION_LOOK;
   // The gate roads that leave this map for one that is open, and where each leads.
@@ -220,6 +223,7 @@ export function WorldMap({
             rifts.has(r.id) && { icon: '🌀', says: 'a Void Rift is open here today' },
             town?.venues.includes('auction') && { icon: '🔨', says: 'an auction hall' },
             town && s.clan.founded && s.clan.seat === town.id && { icon: '🏮', says: `the seat of the ${s.clan.name}` },
+            throne && throne.capital === r.id && { icon: '👑', says: `your throne: you rule ${throne.name.replace(/^The /, 'the ')} from here` },
           ].filter((m): m is { icon: string; says: string } => !!m);
           return (
             <div key={r.id} className={`wm-place ${locked ? 'locked' : ''} ${isHere ? 'here' : ''} ${besieged ? 'besieged' : ''} ${fallen ? 'fallen' : ''}`}>

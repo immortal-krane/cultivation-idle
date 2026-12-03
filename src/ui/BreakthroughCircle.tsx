@@ -7,6 +7,7 @@ import {
   FINE_GROWTH,
   fineGrowth,
   GUARD_CHANCE,
+  GUARD_DAYS,
   GUARD_SEC,
   guardingYou,
   guardText,
@@ -122,7 +123,7 @@ export function GuardCard() {
             Stand guard
           </button>
           <span className="faint text-xs">
-            {`${duration(GUARD_SEC)} of meditation, within three days. In return, ${COMPANION_BY_ID[gd.id]?.name ?? 'your friend'} stands guard at your next breakthrough: +${Math.round(GUARD_CHANCE * 100)}% chance.`}
+            {`${duration(GUARD_SEC)} of meditation, within ${GUARD_DAYS} days. In return, ${COMPANION_BY_ID[gd.id]?.name ?? 'your friend'} stands guard at your next breakthrough: +${Math.round(GUARD_CHANCE * 100)}% chance.`}
           </span>
         </>
       )}

@@ -18,7 +18,7 @@ import { PurseBar } from '../Purse';
 import { CodexTick, ItemName } from '../ItemTip';
 import { Num } from '../Num';
 import { useRecordSpend } from '../purseTally';
-import { ITEM_GROUPS, itemGroup } from '../itemGroups';
+import { ITEM_GROUPS, itemGroup, NOT_GEAR } from '../itemGroups';
 import { MerchantStalls } from '../Merchants';
 import { TeahouseTalk } from '../Wilds';
 import { RoughStoneTable } from '../Finds';
@@ -91,9 +91,11 @@ const ORDERS: { id: Order; label: string; sell?: boolean }[] = [
 ];
 
 /** The kinds on offer as tabs (only those with something in them), and the order to list them in. */
-export function Shelves({ ids, kind, setKind, order, setOrder, sell = false }: { ids: string[]; kind: string; setKind: (k: string) => void; order: Order; setOrder: (o: Order) => void; sell?: boolean }) {
+export function Shelves({ ids, kind, setKind, order, setOrder, sell = false, notGear = false }: { ids: string[]; kind: string; setKind: (k: string) => void; order: Order; setOrder: (o: Order) => void; sell?: boolean; notGear?: boolean }) {
   const present = new Set(ids.map(itemGroup));
-  const kinds = ['All', ...ITEM_GROUPS.map(([label]) => label).filter((l) => present.has(l)), ...(present.has('Other') ? ['Other'] : [])];
+  // 'All but gear' where it is asked for and means something: gear and something else on the shelves.
+  const butGear = notGear && present.has('Gear') && present.size > 1 ? [NOT_GEAR] : [];
+  const kinds = ['All', ...butGear, ...ITEM_GROUPS.map(([label]) => label).filter((l) => present.has(l)), ...(present.has('Other') ? ['Other'] : [])];
   return (
     <div className="col stack-2 mb-3">
       <div className="tabs" role="tablist" aria-label="Kinds of goods">

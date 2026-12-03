@@ -1,3 +1,4 @@
+import { summonDemons } from './systems/heartDemon';
 import { describe, expect, it } from 'vitest';
 import { GUIDANCE_INTERVAL_DAYS, MAX_DISCIPLES, TAKE_DISCIPLE_REALM, TEACH_QI_SHARE } from '../data/lineage';
 import { playerStats } from './stats';
@@ -116,6 +117,20 @@ describe('closed-door seclusion', () => {
     expect(report.insight).toBeLessThan(fullInsight);
     expect(early.state.player.daoHeart).toBe(heartBefore - EARLY_EXIT_DAO_HEART);
     expect(inSeclusion(early.state)).toBe(false);
+  });
+
+  it('breaking a seclusion early summons The Opened Door, finishing one does not', () => {
+    const done = newGame();
+    done.beginSeclusion('short');
+    done.state.time.worldSec += DAY_REAL_SEC * 8;
+    tickSeclusion(done);
+    expect(summonDemons(done.state).map((d) => d.id)).not.toContain('seclusionBroken');
+
+    const early = newGame();
+    early.beginSeclusion('short');
+    early.state.time.worldSec += DAY_REAL_SEC * 3;
+    early.breakSeclusion();
+    expect(summonDemons(early.state).map((d) => d.id)).toContain('seclusionBroken');
   });
 
   it('refuses a term you would not live to finish', () => {

@@ -70,6 +70,9 @@ import {
   type PeaceTerm,
 } from '../../engine/systems/ownSect';
 import { GiftPicker } from '../GiftPicker';
+import { Shelves, type Order } from './SettlementPanel';
+import { inKind } from '../itemGroups';
+import { compareItems } from '../../data/itemNames';
 import { HALL_BY_ID } from '../../data/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { PageGlyph } from '../art/Art';
@@ -388,7 +391,13 @@ function OwnShelves() {
   const game = useGame();
   const s = game.state;
   const [said, setSaid] = useState<string | null>(null);
-  const shelves = ownShelves(s);
+  // In kinds and in an order, as the market's shelves (Jesus Kistus Amogus: "exclude all gear or only show pills").
+  const [kind, setKind] = useState('All');
+  const [order, setOrder] = useState<Order>('cheap');
+  const all = ownShelves(s);
+  const shelves = all
+    .filter((e) => inKind(e.itemId, kind))
+    .sort((a, b) => (order === 'name' ? 0 : order === 'dear' ? b.price - a.price : a.price - b.price) || compareItems(a.itemId, b.itemId));
   return (
     <details className="panel col mt-4">
       <summary className="section-title">The sect’s shelves</summary>
@@ -396,7 +405,8 @@ function OwnShelves() {
         Your Treasure Vault stocks what the old sects’ treasuries hold, and your Scripture Pavilion the scrolls of your sect’s path and of every sect
         that has submitted to yours, more as each hall rises. Bought with spirit stones.
       </span>
-      {(['treasureVault', 'scripturePavilion'] as const).map((hall) => (
+      <Shelves ids={all.map((e) => e.itemId)} kind={kind} setKind={setKind} order={order} setOrder={setOrder} notGear />
+      {(['treasureVault', 'scripturePavilion'] as const).filter((hall) => shelves.some((e) => e.hall === hall)).map((hall) => (
         <div key={hall} className="col stack-1">
           <strong className="text-sm">{HALL_BY_ID[hall].name}</strong>
           {shelves

@@ -160,6 +160,17 @@ export function deedOfKarma(karma: number | undefined): Deed | null {
  * nature steadies or shakes your Dao Heart. `why` is what happened, in a few words; `except` is the
  * person it was done to, who answers it by the rule of the deed itself.
  */
+let answeringAutomatically = false;
+/** Run `fn` while a standing answer (systems/standing.ts) acts for you: the Chronicle line says so. */
+export function asAutomaticAnswer<T>(fn: () => T): T {
+  answeringAutomatically = true;
+  try {
+    return fn();
+  } finally {
+    answeringAutomatically = false;
+  }
+}
+
 export function witness(g: GameContext, deed: Deed, why: string, except?: string): void {
   const s = g.state;
   const n = natures(s);
@@ -188,7 +199,7 @@ export function witness(g: GameContext, deed: Deed, why: string, except?: string
   }
   if (glad.length || mind.length) {
     const bits = [mind.length ? `${listNames(mind)} ${mind.length > 1 ? 'mind' : 'minds'} it` : '', glad.length ? `${listNames(glad)} ${glad.length > 1 ? 'are' : 'is'} glad of it` : ''].filter(Boolean);
-    g.log(`${why}: ${bits.join('; ')}.`, mind.length && !glad.length ? 'warning' : 'info');
+    g.log(`${why}${answeringAutomatically ? ' (automatic)' : ''}: ${bits.join('; ')}.`, mind.length && !glad.length ? 'warning' : 'info');
   }
   for (const id of won) {
     const def = COMPANION_BY_ID[id];
@@ -214,7 +225,12 @@ function react(g: GameContext, id: string, pleased: boolean, deed: Deed, why: st
   const n = natures(s);
   if (COMPANION_BY_ID[id]) {
     changeAffinity(g, id, pleased ? PLEASED_AFFINITY : -OFFENDED_AFFINITY, false);
-    if (s.rivals[id]) changeRelation(g, id, pleased ? PLEASED_RELATION : -OFFENDED_RELATION);
+    // Minding a deed never sours a bond below nothing: that is for a life-and-death duel to do.
+    if (s.rivals[id]) {
+      const now = s.rivals[id].relation;
+      const delta = pleased ? PLEASED_RELATION : -Math.min(OFFENDED_RELATION, Math.max(0, now));
+      if (delta !== 0) changeRelation(g, id, delta);
+    }
     if (!pleased && n.heart[id]) n.heart[id] = Math.max(0, n.heart[id] - 1);
   } else {
     const d = sectDisciple(s, id);

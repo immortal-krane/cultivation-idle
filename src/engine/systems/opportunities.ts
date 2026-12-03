@@ -95,6 +95,20 @@ export function opportunityStatus(g: GameContext): OpportunityStatus {
   return { state: 'active', ratePerMin, anyPerMin, note: 'Discovering now.' };
 }
 
+/**
+ * Catch-up for an encounter that has waited too long. Nothing changes until it has gone unmet for as
+ * many finds as it would take on average (its share of the draw); past that its weight rises by
+ * CATCH_UP_RISE for each further average wait, to at most CATCH_UP_CAP times. Only which encounter is
+ * drawn changes, never how often one is found, and a rare one met on time stays rare.
+ */
+export const CATCH_UP_RISE = 2;
+export const CATCH_UP_CAP = 5;
+
+export function catchUpFactor(drought: number, share: number): number {
+  const overdue = drought * share - 1;
+  return overdue <= 0 ? 1 : Math.min(CATCH_UP_CAP, 1 + CATCH_UP_RISE * overdue);
+}
+
 export function discoverOpportunity(g: GameContext, source: OpportunitySource, now = Date.now()): boolean {
   const s = g.state;
   if (s.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return false;
@@ -113,7 +127,12 @@ export function discoverOpportunity(g: GameContext, source: OpportunitySource, n
   if (!candidates.length) return false;
   // The encounters written for your own band come first; the early ones still turn up, less often,
   // unless they are about the people in your life, who never stop mattering.
-  const def = weightedPick(s.rng, candidates, (o) => (o.minRealm < s.player.realm - 4 && !o.rival && !o.companion ? o.weight * 0.1 : o.weight));
+  const base = (o: (typeof candidates)[number]) => (o.minRealm < s.player.realm - 4 && !o.rival && !o.companion ? o.weight * 0.1 : o.weight);
+  // One long unmet comes up more often the longer it waits (catchUpFactor): rare stays rare, never lost.
+  const drought = (s.opportunities.drought ??= {});
+  const total = candidates.reduce((sum, o) => sum + base(o), 0);
+  const def = weightedPick(s.rng, candidates, (o) => base(o) * catchUpFactor(drought[o.id] ?? 0, base(o) / total));
+  for (const o of candidates) drought[o.id] = o === def ? 0 : (drought[o.id] ?? 0) + 1;
   let rivalId: string | null = null;
   if (def.rival) {
     const rivals = eligibleRivals(s, def.rival);
@@ -435,6 +454,21 @@ export interface OpportunityResult {
   gained: string[];
 }
 
+/** Most parts kept in a choice's remembered outcome, so the record stays one short line. */
+const SUMMARY_PARTS = 4;
+
+/** One short line for the record: what the choice cost, what it gave, and whether it went wrong. */
+export function outcomeSummary(cost: ReturnType<typeof choiceCost>, gained: string[], success: boolean, checked: boolean): string {
+  const paid: string[] = [];
+  if (cost.stones > 0) paid.push(`💠 −${amount(cost.stones)} spirit stones`);
+  for (const it of cost.items) paid.push(`−${it.qty}× ${ITEMS[it.itemId]?.name ?? it.itemId}`);
+  if (cost.hpPct > 0) paid.push(`−${Math.round(cost.hpPct * 100)}% vitality`);
+  const parts = [...paid, ...gained];
+  const shown = parts.slice(0, SUMMARY_PARTS).join(', ') + (parts.length > SUMMARY_PARTS ? `, and ${parts.length - SUMMARY_PARTS} more` : '');
+  if (checked && !success) return shown ? `it went wrong, ${shown}` : 'it went wrong';
+  return shown || 'nothing came of it';
+}
+
 export function resolveOpportunity(g: GameContext, uid: number, choiceId: string): OpportunityResult | null {
   const s = g.state;
   const inst = s.opportunities.inbox.find((o) => o.uid === uid);
@@ -455,6 +489,7 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
   addStat(s, 'opportunitiesResolved');
   const rec = (s.opportunities.record[def.id] ??= { met: 1, chose: {} });
   rec.chose[choice.id] = (rec.chose[choice.id] ?? 0) + 1;
+  (rec.last ??= {})[choice.id] = outcomeSummary(cost, gained, success, !!choice.check);
   feedDaos(g, ['fortune', 'fate'], 60 * (1 + s.player.realm));
   const text = fillText(inst, outcome.text);
   g.log(`${def.icon} ${fillText(inst, def.title)}: ${text}`, success ? 'success' : 'warning');

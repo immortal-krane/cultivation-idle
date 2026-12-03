@@ -2,6 +2,7 @@ import { ALL_DAO_ORDER, daoLevelRealmReq, daoOpen, DAO_PERCENT_MAX, MAX_DAO_LEVE
 import { REALMS } from '../../data/realms';
 import type { SkillId } from '../../data/types';
 import type { GameState } from '../state';
+import { levelFromXp, MAX_LEVEL, xpForLevel } from '../xp';
 
 // Muscle Memory (data/legacy.ts): a new life learns what an old one knew again quickly, up to where the
 // old one stopped, and at the ordinary pace past it. It was a share of the old XP kept, and a player saw
@@ -88,4 +89,38 @@ export function awakenDaos(state: GameState): number {
     d.banked = kept?.banked ?? 0;
   }
   return woke;
+}
+
+// ── Hands that remember (El, 2026-12-01; the owner said yes) ──
+// Up to two crafts chosen before the wheel begin the next life at half the best level any life took
+// them to. On the XP curve half the level is a small share of the work, so it spares the first stretch
+// and no more; the realm still caps what can be used, and Muscle Memory still speeds the rest.
+
+/** How many crafts may be kept in hand. */
+export const HANDS_KEPT = 2;
+
+/** The level a kept craft begins the next life at: half the best it has ever reached, this life included. */
+export function handsKeptLevel(state: GameState, skill: SkillId): number {
+  const best = Math.max(state.legacy.remembered?.skills[skill] ?? 0, state.skills[skill]?.xp ?? 0);
+  return Math.floor(levelFromXp(best, MAX_LEVEL) / 2);
+}
+
+/** Choose a craft to keep in hand, or let it go. False when it cannot be chosen (two already, or nothing to keep). */
+export function keepHands(state: GameState, skill: SkillId, on: boolean): boolean {
+  const list = (state.legacy.handsKept ??= []);
+  if (!on) {
+    state.legacy.handsKept = list.filter((id) => id !== skill);
+    return true;
+  }
+  if (list.includes(skill) || list.length >= HANDS_KEPT || handsKeptLevel(state, skill) < 2) return false;
+  list.push(skill);
+  return true;
+}
+
+/** At rebirth: each kept craft starts at its level. The choice stands for the lives after, until changed. */
+export function applyHandsKept(old: GameState, next: GameState): void {
+  for (const id of (old.legacy.handsKept ?? []).slice(0, HANDS_KEPT)) {
+    const s = next.skills[id];
+    if (s) s.xp = Math.max(s.xp, xpForLevel(handsKeptLevel(old, id)));
+  }
 }

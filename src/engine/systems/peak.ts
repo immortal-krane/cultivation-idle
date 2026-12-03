@@ -7,6 +7,7 @@ import { SCENE_BEATS, sceneTheme } from '../../data/breakthroughScenes';
 import type { GameContext, GameState } from '../state';
 import { isLastStage } from './circulation';
 import { masterPrepared } from './breakthroughCircle';
+import { ALL_MAP_REGIONS, neighboursOf } from '../../data/map';
 import { roadsBetween } from './map';
 import { regionName } from './place';
 
@@ -38,6 +39,31 @@ export const PEAK_DEEDS: Record<PeakDeedId, PeakDeedDef> = {
 export const PEAK_DEED_CHANCE = 0.05;
 /** How far away a far land is, in roads. */
 export const FAR_LAND_ROADS = 3;
+/**
+ * How far a far land is for this peak: three roads, or fewer when the map open to your realm
+ * reaches no farther from where the deed was asked (a deed never asks what cannot be done).
+ */
+export function farLandRoads(realm: number, from: string | undefined): number {
+  if (!from) return FAR_LAND_ROADS;
+  const open = new Set(ALL_MAP_REGIONS.filter((r) => r.realmReq <= realm).map((r) => r.id));
+  const seen = new Set([from]);
+  let frontier = [from];
+  let far = 0;
+  for (let n = 1; frontier.length && n <= FAR_LAND_ROADS; n++) {
+    const next: string[] = [];
+    for (const id of frontier) {
+      for (const nb of neighboursOf(id)) {
+        if (seen.has(nb) || !open.has(nb)) continue;
+        seen.add(nb);
+        next.push(nb);
+      }
+    }
+    if (next.length) far = n;
+    frontier = next;
+  }
+  return Math.max(1, far);
+}
+
 /** Below this share of vitality, a fight won is won at death's door (the same line as systems/ascent.ts). */
 export const PEAK_DEATHS_DOOR = 0.1;
 
@@ -86,7 +112,12 @@ export function asksDeed(state: GameState): boolean {
 export function currentDeed(state: GameState): (PeakDeedDef & { done: boolean; from?: string }) | null {
   const d = state.player.peakDeed;
   if (!d || d.realm !== state.player.realm) return null;
-  return { ...PEAK_DEEDS[d.id], done: d.done, from: d.from };
+  const def = PEAK_DEEDS[d.id];
+  if (d.id === 'farLand') {
+    const roads = farLandRoads(d.realm, d.from);
+    return { ...def, ask: `Arrive somewhere at least ${roads === 1 ? 'one road' : `${roads} roads`} from where you stood when the deed was asked.`, done: d.done, from: d.from };
+  }
+  return { ...def, done: d.done, from: d.from };
 }
 
 export function peakDeedDone(state: GameState): boolean {
@@ -124,7 +155,7 @@ export function notePeakArrival(g: GameContext, toId: string): void {
   const s = g.state;
   const d = s.player.peakDeed;
   if (!d || d.done || d.id !== 'farLand' || d.realm !== s.player.realm || !d.from) return;
-  if (roadsBetween(d.from, toId) >= FAR_LAND_ROADS) markDone(g);
+  if (roadsBetween(d.from, toId) >= farLandRoads(d.realm, d.from)) markDone(g);
 }
 
 /** Where the deed was asked, for the panel's line on a far land. */

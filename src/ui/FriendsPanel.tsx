@@ -99,9 +99,39 @@ export function FriendsPanel() {
     setCards((now) => ({ ...now, [id]: typeof got === 'object' ? got.card : got }));
   };
 
+  // One gift: a receipt first, so the gift cannot be lost between the server and the save.
+  const openOne = async (g: WaitingGift): Promise<string> => {
+    try {
+      const r = await claimGift(g.id, me.slot);
+      return r ? ((await collect(game, [r]))[0] ?? 'Already in your save.') : 'That one was opened already.';
+    } catch (e) {
+      if (!(e instanceof ReceiptsMissing)) throw e;
+    }
+    const k = await openGift(g.id);
+    return k ? game.receiveGift(k, g.line, g.from_name) : 'That one was opened already.';
+  };
+  // Every waiting gift up to today's limit, one after another (players asked: Summer Leon, mrityunjay).
+  const openAll = async (): Promise<string> => {
+    const said: string[] = [];
+    for (const g of gifts) {
+      if (giftsLeftToday(game.state, Date.now()) <= 0) break;
+      said.push(await openOne(g));
+    }
+    return `Opened ${said.length}. ${said.join(' ')}`;
+  };
+  // A red envelope to each friend not yet sent one today.
+  const sendAll = async (to: Friend[]): Promise<string> => {
+    for (const f of to) {
+      await sendGift(f.id, 'envelope', 0);
+      game.giftSent();
+    }
+    return `Sent a red envelope to ${to.length === 1 ? to[0].name : `${to.length} friends`}.`;
+  };
+
   const left = giftsLeftToday(s, Date.now());
   const waiting = (friends ?? []).filter((f) => f.waiting);
   const mine = (friends ?? []).filter((f) => !f.waiting);
+  const unsent = mine.filter((f) => !f.gifted_today);
 
   return (
     <div className="col" style={{ gap: 12 }}>
@@ -155,7 +185,14 @@ export function FriendsPanel() {
 
       {gifts.length > 0 && (
         <section className="panel col" style={{ gap: 6 }}>
-          <h3 style={{ margin: 0 }}>Gifts waiting for you</h3>
+          <div className="spread">
+            <h3 style={{ margin: 0 }}>Gifts waiting for you</h3>
+            {gifts.length > 1 && left > 0 && (
+              <button className="small" disabled={busy} onClick={() => void act(openAll)}>
+                Open {Math.min(left, gifts.length) === gifts.length ? 'all' : Math.min(left, gifts.length)}
+              </button>
+            )}
+          </div>
           {left <= 0 && <span className="muted text-sm">You have opened as many as you can today. The rest will keep until tomorrow.</span>}
           {gifts.map((g) => {
             const kind = GIFT_KINDS.find((k) => k.id === g.kind);
@@ -164,23 +201,7 @@ export function FriendsPanel() {
                 <span>
                   {kind?.icon} {kind?.name ?? 'A gift'} from {g.from_name}
                 </span>
-                <button
-                  className="small"
-                  disabled={busy || left <= 0}
-                  onClick={() =>
-                    void act(async () => {
-                      try {
-                        // A receipt first, so the gift cannot be lost between the server and the save.
-                        const r = await claimGift(g.id, me.slot);
-                        return r ? ((await collect(game, [r]))[0] ?? 'Already in your save.') : 'That one was opened already.';
-                      } catch (e) {
-                        if (!(e instanceof ReceiptsMissing)) throw e;
-                      }
-                      const k = await openGift(g.id);
-                      return k ? game.receiveGift(k, g.line, g.from_name) : 'That one was opened already.';
-                    })
-                  }
-                >
+                <button className="small" disabled={busy || left <= 0} onClick={() => void act(() => openOne(g))}>
                   Open
                 </button>
               </div>
@@ -209,7 +230,14 @@ export function FriendsPanel() {
       )}
 
       <section className="panel col" style={{ gap: 6 }}>
-        <h3 style={{ margin: 0 }}>Your friends</h3>
+        <div className="spread">
+          <h3 style={{ margin: 0 }}>Your friends</h3>
+          {unsent.length > 1 && (
+            <button className="small" disabled={busy} onClick={() => void act(() => sendAll(unsent))}>
+              Send each a red envelope ({unsent.length})
+            </button>
+          )}
+        </div>
         {friends === null ? (
           <span className="muted text-sm">Reading your friends…</span>
         ) : mine.length === 0 ? (

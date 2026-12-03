@@ -20,7 +20,8 @@ import { plantTree } from './systems/garden';
 import { emptyPond, stockPond, tickPond } from './systems/fishing';
 import { planBatch, queueFeeders, queuePlan } from './systems/batchPlan';
 import { deleteRoutine, loadPlanned, planRoutine, rememberJob, removeRestock, saveRoutine, setRestock } from './systems/routines';
-import { forgeAffix, mergeWeapons } from './systems/gearForge';
+import { forgeAffix, mergeAllWeapons, mergeWeapons } from './systems/gearForge';
+import { letEchoRest } from './systems/lifeEchoes';
 import { createArt, nameOwnDao } from './systems/createdArts';
 import type { ArtTrade } from '../data/createdArts';
 import { faceAllChallenges, faceChallenge } from './systems/challenges';
@@ -133,7 +134,7 @@ import { tearDownPath } from './systems/cultivation';
 import { lifespanNotice } from './systems/goals';
 import { claimTrial } from './systems/trials';
 import { earnHallReward, payHallGift, setHallLevel } from './systems/sectHall';
-import { buyPerk, checkLifespan, chooseEcho, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife, turnHourglass } from './systems/legacy';
+import { buyPerk, checkLifespan, chooseEcho, chooseHandsKept, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife, turnHourglass } from './systems/legacy';
 import { beginTutorial, markAnnounced, markIntroSeen, PROLOGUE_INTRO, seedTutorial } from './systems/tutorial';
 import {
   dissolveBond as dissolveCompanionBond,
@@ -144,8 +145,8 @@ import {
   spendTime,
   tickCompanions,
 } from './systems/companions';
-import { relocate, upgradeRoom, tickAbode, expandGrounds, setAbodeGuard, defendAbode } from './systems/abode';
-import { bindBeast, companionSlotCount, evolveBeast, feedBeast, findBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setPair, tickBeasts } from './systems/beasts';
+import { relocate, upgradeRoom, tickAbode, expandGrounds, setAbodeGuard, defendAbode, setRaidAnswerer } from './systems/abode';
+import { bindBeast, companionSlotCount, evolveBeast, feedBeast, findBeast, moveBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setPair, tickBeasts } from './systems/beasts';
 import { attuneMansion, castReading, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
 import { answerMoment, emerge, enterSeclusion, faceWall, inSeclusion, setSeclusionRepeat, tickSeclusion, type EmergeReport } from './systems/seclusion';
@@ -221,7 +222,7 @@ import {
   tickOwnSect,
   upgradeHall,
 } from './systems/ownSect';
-import { installWorker, removeWorker, setCombatPuppet, setWorkerAction, tickPuppets } from './systems/puppets';
+import { deletePuppetLayout, fillEmptyWorkers, installWorker, loadPuppetLayout, removeWorker, savePuppetLayout, setCombatPuppet, setWorkerAction, tickPuppets } from './systems/puppets';
 import {
   attune,
   devour,
@@ -1924,6 +1925,13 @@ export class Game implements GameContext {
     this.commit();
   }
 
+  /** Let a past life's weapon rest for good (systems/lifeEchoes.ts). */
+  letEchoRest(uid: number): boolean {
+    const ok = letEchoRest(this.state, uid);
+    if (ok) this.commit();
+    return ok;
+  }
+
   clearOpportunityResult(): void {
     this.lastOpportunity = null;
     this.emit();
@@ -2231,9 +2239,20 @@ export class Game implements GameContext {
     this.commit();
   }
 
+  /** Who answers raiders you have not gone home for: yourself ('self'), a combat puppet, or nobody. */
+  setRaidAnswerer(choice: string | null): void {
+    setRaidAnswerer(this, choice);
+    this.commit();
+  }
+
   /** Go home and face the raiders in your abode. */
   defendAbode(): boolean | null {
-    if (this.sealedIn()) return null;
+    // A sealed door does not stop you meeting what is already inside your own abode: only the road does.
+    if (isTravelling(this.state)) {
+      this.log('You are on the road. Wait until you arrive.', 'warning');
+      this.emit();
+      return null;
+    }
     const result = defendAbode(this);
     this.commit();
     this.save();
@@ -2630,6 +2649,11 @@ export class Game implements GameContext {
   }
 
   /** On the end-of-life screen: the Echo for the coming life, from the third (null for none). */
+  chooseHandsKept(skill: SkillId, on: boolean): void {
+    if (chooseHandsKept(this, skill, on)) this.save();
+    this.commit();
+  }
+
   chooseEcho(id: string | null): void {
     if (chooseEcho(this, id)) this.save();
     this.commit();
@@ -3277,6 +3301,13 @@ export class Game implements GameContext {
     return r;
   }
 
+  /** Merge every pair in the ring at once (systems/gearForge.ts mergeAllPlan), each rolled on its own. */
+  mergeAllWeapons(): { tried: number; held: number; made: Record<string, number> } {
+    const r = mergeAllWeapons(this);
+    this.commit();
+    return r;
+  }
+
   /** Feed several treasures to one, each checked again as its turn comes (systems/treasures.ts). */
   devourTreasures(eaterUid: number, foodUids: number[]): { eaten: number; kept: number; duplicates: number; text: string } {
     const r = devourMany(this, eaterUid, foodUids);
@@ -3621,6 +3652,35 @@ export class Game implements GameContext {
   setCombatPuppet(itemId: string | null, slot = 0): void {
     setCombatPuppet(this, itemId, slot);
     this.commit();
+  }
+
+  /** Keep the worker slots as a named layout (systems/puppets.ts). */
+  savePuppetLayout(index: number, name: string): void {
+    if (savePuppetLayout(this.state, index, name)) this.commit();
+  }
+
+  deletePuppetLayout(index: number): void {
+    deletePuppetLayout(this.state, index);
+    this.commit();
+  }
+
+  /** Lay the worker slots out as a saved layout; returns what was left out. */
+  loadPuppetLayout(index: number): string[] {
+    const left = loadPuppetLayout(this, index);
+    this.commit();
+    return left;
+  }
+
+  /** Fill every empty worker slot with the puppet in `from`, on the same task. */
+  fillEmptyWorkers(from: number): { filled: number; short: number } {
+    const r = fillEmptyWorkers(this, from);
+    this.commit();
+    return r;
+  }
+
+  /** Move a beast one place earlier (-1) or later (1) on the beast page (systems/beasts.ts). */
+  moveBeast(uid: number, dir: -1 | 1): void {
+    if (moveBeast(this.state, uid, dir)) this.commit();
   }
 
   // Divination

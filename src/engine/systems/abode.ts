@@ -25,12 +25,15 @@ import {
   type RoomId,
 } from '../../data/abode';
 import { ITEMS } from '../../data/items';
+import { PUPPET_BY_ITEM } from '../../data/puppets';
 import { realmTitle } from '../../data/realms';
 import type { ItemQty, Modifier } from '../../data/types';
 import { nextFloat, randInt, randRange } from '../rng';
 import { addStat, type AbodeRaid, type GameContext, type GameState, type PersonalDiscipleState, spendStones } from '../state';
-import { addItem, haveForCost, payCost, removeItem } from './inventory';
+import { addItem, haveForCost, itemCount, payCost, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
+import { isTravelling } from './place';
+import { puppetPowerMult } from './puppets';
 import { playerDuelStats, playerProgress, simulateDuel, statsAtProgress, type DuelStats } from './rivals';
 import { amount } from '../numText';
 
@@ -202,10 +205,13 @@ const oddsCache = new Map<string, number>();
 export function defendOdds(g: GameContext): number {
   const raid = g.state.abode.raid;
   if (!raid) return 0;
-  const me = playerDuelStats(g);
+  return oddsAgainst(raid, playerDuelStats(g), effectiveLuck(g.state, g.mods()));
+}
+
+/** A fighter's chance against a raid's leader, by the duel's own rules, a hundred and twenty times over. */
+export function oddsAgainst(raid: AbodeRaid, me: DuelStats, luck: number): number {
   const them = raidLeaderStats(raid);
-  const luck = effectiveLuck(g.state, g.mods());
-  const key = [raid.progress, raid.kind, luck, me.maxHp, me.attack, me.accuracy, me.evasion, me.attackIntervalSec].map((v) => (typeof v === 'number' ? Math.round(v * 100) : v)).join('|');
+  const key = [raid.progress, raid.kind, luck, me.maxHp, me.attack, me.accuracy, me.evasion, me.attackIntervalSec, me.arts ?? 0, me.element ?? '-'].map((v) => (typeof v === 'number' ? Math.round(v * 100) : v)).join('|');
   const hit = oddsCache.get(key);
   if (hit !== undefined) return hit;
   const rng = { seed: 0xab0de };
@@ -296,7 +302,115 @@ export function tickAbode(g: GameContext): void {
     g.invalidate();
     return;
   }
-  if (now >= raid.leavesAt) plundered(g);
+  if (now >= raid.leavesAt && !answerRaid(g)) plundered(g);
+}
+
+// ── Who answers a raid you did not (Xie Yang, 2026-12-03) ────────────────────────────────────────
+// "The ability to select a made, unassigned puppet or ourselves to answer the raid on our home without
+// needing to actively answer it if we're not actively playing": at Grade 4 there are no disciples to
+// set on guard. When raiders inside make to leave and nobody went home, the one you chose fights their
+// leader by the same duel as going home in person. Going home yourself still pays better: a raid
+// answered for you leaves what the door would have taken off them, half what you win in person.
+
+/** The choice that means you answer it yourself. */
+export const ANSWER_SELF = 'self';
+
+/** Who answers a raid nobody went home for: ANSWER_SELF, a combat puppet's item id, or nobody. */
+export function raidAnswerer(state: GameState): string | null {
+  return state.abode.answer ?? null;
+}
+
+/** Combat puppets you could set to answer: made, in your ring, not beside you or in the workshop. */
+export function answerPuppets(state: GameState): string[] {
+  return Object.keys(state.bank).filter((id) => PUPPET_BY_ITEM[id]?.kind === 'combat' && itemCount(state, id) > 0);
+}
+
+/**
+ * Set who answers: yourself, a combat puppet from your ring, or nobody. A puppet set here leaves the
+ * ring, as one set beside you does, so it never also fights beside you; the one it replaces comes back.
+ */
+export function setRaidAnswerer(g: GameContext, choice: string | null): boolean {
+  const s = g.state;
+  const was = raidAnswerer(s);
+  if (choice === was) return true;
+  if (choice !== null && choice !== ANSWER_SELF) {
+    const def = PUPPET_BY_ITEM[choice];
+    if (!def || def.kind !== 'combat' || itemCount(s, choice) <= 0) return false;
+    removeItem(s, choice, 1);
+  }
+  if (was && was !== ANSWER_SELF) addItem(s, was, 1);
+  s.abode.answer = choice;
+  g.invalidate();
+  return true;
+}
+
+/**
+ * A puppet as a fighter: your frame and footwork, which it was built to match, and its own share of
+ * your blows (its combat power, as beside you in a hunt). None of your arts, element or luck.
+ */
+export function puppetDuelStats(g: GameContext, itemId: string): DuelStats | null {
+  const def = PUPPET_BY_ITEM[itemId];
+  if (!def || def.kind !== 'combat' || !def.combatPower) return null;
+  const me = playerDuelStats(g);
+  return {
+    ...me,
+    attack: me.attack * def.combatPower * puppetPowerMult(g.state),
+    element: null,
+    damageType: 'physical',
+    mastered: undefined,
+    mastery: undefined,
+    presses: undefined,
+    arts: undefined,
+  };
+}
+
+/** The chance the one you chose drives a raid out, or null when nobody is chosen or there is no raid. */
+export function answerOdds(g: GameContext): number | null {
+  const s = g.state;
+  const who = raidAnswerer(s);
+  const raid = s.abode.raid;
+  if (!who || !raid) return null;
+  if (who === ANSWER_SELF) return defendOdds(g);
+  const stats = puppetDuelStats(g, who);
+  return stats ? oddsAgainst(raid, stats, 50) : 0;
+}
+
+/** Raiders making to leave and nobody went home: the one you chose answers. False when nobody did. */
+function answerRaid(g: GameContext): boolean {
+  const s = g.state;
+  const raid = s.abode.raid!;
+  const who = raidAnswerer(s);
+  if (!who) return false;
+  const kind = raiderKind(raid);
+  const Leader = `${kind.leader[0].toUpperCase()}${kind.leader.slice(1)}`;
+  if (who === ANSWER_SELF) {
+    // Only the road keeps you from your own door, as it does when you go home by hand.
+    if (isTravelling(s)) {
+      g.log(`${kind.icon} You were on the road and could not get home to answer the ${kind.party}.`, 'warning');
+      return false;
+    }
+    const result = simulateDuel(s.rng, playerDuelStats(g), raidLeaderStats(raid), effectiveLuck(s, g.mods()));
+    addStat(s, result.won ? 'duelsWon' : 'duelsLost');
+    if (!result.won) {
+      g.log(`${kind.icon} You came home to the ${kind.party}, and ${kind.leader} threw you back.`, 'danger');
+      return false;
+    }
+    const text = `You came home before the ${kind.party} could leave and drove them out. ${Leader} left behind ${raidSpoils(g, 2)}.`;
+    g.log(`⚔️ ${text}`, 'success');
+    repelled(g, text);
+    return true;
+  }
+  const def = PUPPET_BY_ITEM[who];
+  const stats = puppetDuelStats(g, who);
+  if (!def || !stats) return false;
+  if (!simulateDuel(s.rng, stats, raidLeaderStats(raid), 50).won) {
+    g.log(`${kind.icon} Your ${def.name} met the ${kind.party}, and ${kind.leader} beat it down. It stands again, but they go with what they came for.`, 'danger');
+    return false;
+  }
+  const text = `Your ${def.name} drove the ${kind.party} out of your abode. ${Leader} left behind ${raidSpoils(g, 2)}.`;
+  g.log(`🛡️ ${text}`, 'success');
+  repelled(g, text);
+  return true;
 }
 
 /** Why you cannot go home and face the raiders now, or null. */

@@ -12,7 +12,7 @@ import { TECHNIQUES } from '../../data/combat';
 import { ITEMS, ITEM_LIST } from '../../data/items';
 import { ART_MIN_USES, ART_REMEMBERED, ECHOES_KEPT, LINE_MIN_CLOSENESS, LINES_PER_LIFE } from '../../data/lifeEchoes';
 import { WEAPON_LABELS } from '../../data/weapons';
-import type { GameContext, GameState, LifeEcho, OpportunityInstance, PastLife } from '../state';
+import type { GameContext, GameState, LifeEcho, OpportunityInstance, PastLife, WeaponDeeds } from '../state';
 import { addItem } from './inventory';
 import { welcomeDescendant } from './lineage';
 
@@ -104,6 +104,25 @@ export function heirloomItem(state: GameState, itemId: string): string {
 export function settleEcho(state: GameState, uid: number | null | undefined): void {
   const e = state.legacy.echoes.find((x) => x.uid === uid);
   if (e) e.met = true;
+}
+
+/**
+ * Let a past life's weapon rest (Legion, 2026-12-03: weapons with many kills kept coming back as
+ * trash). It is gone from the world for good: never offered again, and an encounter already waiting
+ * with it goes too. Nothing is given for it; the encounter's own "leave it" is where resting pays.
+ */
+export function letEchoRest(state: GameState, uid: number): boolean {
+  const e = state.legacy.echoes.find((x) => x.uid === uid);
+  if (!e || e.met || e.kind !== 'heirloom') return false;
+  state.legacy.echoes = state.legacy.echoes.filter((x) => x.uid !== uid);
+  state.opportunities.inbox = state.opportunities.inbox.filter((o) => o.echo !== uid);
+  return true;
+}
+
+/** A past life's weapon as it would come back now: the piece, its numbers and the deeds it keeps. */
+export function heirloomOffer(state: GameState, e: LifeEcho): { itemId: string; deeds: WeaponDeeds } | null {
+  if (e.kind !== 'heirloom' || !e.weapon || !ITEMS[e.weapon.itemId]) return null;
+  return { itemId: heirloomItem(state, e.weapon.itemId), deeds: e.weapon.deeds };
 }
 
 /** Meet an echo: what it gives, as lines for the result. */

@@ -11,9 +11,9 @@ import { ConfirmButton, ModifierList } from './components';
 import { ToolRow } from './pages/ArtisanPanels';
 import { useGame } from './useGame';
 
-const HOLDER_LABEL: Record<GlyphHolder, string> = { weapon: 'Weapon', robe: 'Robe', treasure: 'Treasure', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle', leash: 'Leash', board: 'Divining board', hoe: 'Spirit hoe', stylus: 'Stylus' };
+const HOLDER_LABEL: Record<GlyphHolder, string> = { weapon: 'Weapon', robe: 'Robe', treasure: 'Treasure', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle', leash: 'Leash', board: 'Divining board', hoe: 'Spirit hoe', stylus: 'Stylus', rod: 'Fishing rod' };
 const isTool = (h: GlyphHolder): h is GatherToolKind => isGatherTool(h as ToolKind);
-const TOOL_WORK: Partial<Record<GlyphHolder, string>> = { axe: 'woodcutting', pickaxe: 'mining', sickle: 'herb gathering', leash: 'beast taming', board: 'divination', hoe: 'spirit farming', stylus: 'enchanting' };
+const TOOL_WORK: Partial<Record<GlyphHolder, string>> = { axe: 'woodcutting', pickaxe: 'mining', sickle: 'herb gathering', leash: 'beast taming', board: 'divination', hoe: 'spirit farming', stylus: 'enchanting', rod: 'fishing' };
 
 /** The sockets of each gear slot and gathering tool, and the glyphs you hold that fit them (data/enchanting.ts). */
 export function EnchantingPanel() {

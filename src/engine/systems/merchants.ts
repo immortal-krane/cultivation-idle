@@ -74,6 +74,11 @@ export interface MerchantOffer {
   sold: boolean;
 }
 
+/** The highest realm a merchant's goods are made for: past it, they sell their top shelf. */
+export function merchantTopRealm(m: MerchantDef): number {
+  return Math.max(...m.goods.map((g) => g.maxRealm));
+}
+
 /**
  * What a merchant lays out on a visit, for the cultivator you are: up to MERCHANT_LOTS of the goods
  * that suit your realm, picked by the visit (the same for that visit however often you look).
@@ -83,7 +88,11 @@ export function merchantStock(state: GameState, m: MerchantDef, visit: number): 
   // (a visit with none recorded, from an older save, uses the realm you have now).
   const rec = state.merchants[m.id];
   const realm = rec && rec.visit === visit && typeof rec.realm === 'number' ? rec.realm : state.player.realm;
-  const fit = m.goods.filter((g) => realm >= g.minRealm && realm <= g.maxRealm && ITEMS[g.itemId]);
+  // Past the top of a merchant's goods (mrityunjay, 2026-12-03: they stopped selling to him at all),
+  // they lay out their top shelf, the goods for the last realm they carry, priced on at 1.35 a realm
+  // as before: never cheaper than at the top of the band, and never goods above it.
+  const shelf = Math.min(realm, merchantTopRealm(m));
+  const fit = m.goods.filter((g) => shelf >= g.minRealm && shelf <= g.maxRealm && ITEMS[g.itemId]);
   const rand = seeded(hash(`${m.id}:${visit}`));
   const pool = [...fit];
   const picked = [];

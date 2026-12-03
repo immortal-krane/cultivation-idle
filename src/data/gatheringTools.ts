@@ -5,8 +5,8 @@ import type { ItemDef, SkillActionDef, SkillId, ToolKind } from './types';
 // a wok or a brush is, each quickens its own work and finds a little more. They take tool glyphs too
 // (data/enchanting.ts, Swift Swing and Bountiful), which help that tool's work alone.
 
-export type GatherToolKind = 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus';
-export const GATHER_TOOL_KINDS: GatherToolKind[] = ['axe', 'pickaxe', 'sickle', 'leash', 'board', 'hoe', 'stylus'];
+export type GatherToolKind = 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
+export const GATHER_TOOL_KINDS: GatherToolKind[] = ['axe', 'pickaxe', 'sickle', 'leash', 'board', 'hoe', 'stylus', 'rod'];
 
 /** Which tool each craft takes, beside the graded crafts' own furnace, hammer and the rest. */
 export const GATHER_TOOLS: Partial<Record<SkillId, GatherToolKind>> = {
@@ -21,6 +21,8 @@ export const GATHER_TOOLS: Partial<Record<SkillId, GatherToolKind>> = {
   divination: 'board',
   farming: 'hoe',
   enchanting: 'stylus',
+  // The fishing rod (hentaiko, Adorian): Fishing came without a tool. Speed is quicker casts, haul a double catch.
+  fishing: 'rod',
 };
 export const isGatherTool = (kind: ToolKind): kind is GatherToolKind => (GATHER_TOOL_KINDS as string[]).includes(kind);
 
@@ -32,6 +34,7 @@ const NAMES: Record<GatherToolKind, { noun: string; skill: string; icon: string 
   board: { noun: 'Divining Board', skill: 'divination', icon: '🔮' },
   hoe: { noun: 'Spirit Hoe', skill: 'spirit farming', icon: '🌱' },
   stylus: { noun: 'Engraving Stylus', skill: 'enchanting', icon: '🖋️' },
+  rod: { noun: 'Fishing Rod', skill: 'fishing', icon: '🎣' },
 };
 
 /** The page a tool is set up on, in a sentence. */
@@ -43,6 +46,7 @@ const PAGE: Record<GatherToolKind, string> = {
   board: 'divination',
   hoe: 'spirit farming',
   stylus: 'enchanting',
+  rod: 'fishing',
 };
 
 /** What a tool's two numbers mean at its work. */
@@ -96,7 +100,9 @@ export const GATHER_TOOL_ITEMS: ItemDef[] = GATHER_TOOL_KINDS.flatMap((kind) =>
           ? `Set it up on the spirit farming page: your fields grow ${g.speedPct}% faster and bear ${g.yieldPct}% more.`
           : kind === 'stylus'
             ? `Set it up on the enchanting page: +${g.speedPct}% enchanting speed and +${g.yieldPct}% chance of inscribing two glyphs at once.`
-            : `Set it up on the ${NAMES[kind].skill} page: +${g.speedPct}% ${NAMES[kind].skill} speed and +${g.yieldPct}% chance of a double haul.`,
+            : kind === 'rod'
+              ? `Set it up on the fishing page: +${g.speedPct}% fishing speed and +${g.yieldPct}% chance of a double catch.`
+              : `Set it up on the ${NAMES[kind].skill} page: +${g.speedPct}% ${NAMES[kind].skill} speed and +${g.yieldPct}% chance of a double haul.`,
     tool: { kind, quality: i + 1, gather: { speedPct: g.speedPct, yieldPct: g.yieldPct } },
   })),
 );

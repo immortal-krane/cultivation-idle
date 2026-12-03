@@ -10,6 +10,7 @@ import { friendTier } from './friendship';
 import { currentMaster, gainCloseness } from './lineage';
 import { stonesPerKill } from './map';
 import { atFullPeak } from './peak';
+import { inSeclusion } from './seclusion';
 
 // Others at your breakthroughs, and you at theirs (roadmap stage 59, release 4; the owner's choices,
 // 2026-11-30): your master prepares yours once a life; you prepare a disciple's; and a friend at
@@ -99,8 +100,11 @@ export function discipleBreaksThrough(g: GameContext, d: PersonalDiscipleState):
 
 /** About one day in twelve, a friend at their threshold asks you to stand guard. */
 export const GUARD_CHANCE_PER_DAY = 1 / 12;
-/** How long they wait for you, in in-game days. */
-export const GUARD_DAYS = 3;
+/**
+ * How long they wait for you, in in-game days (240 real seconds each). It was 3 days, 12 minutes, for
+ * a watch of 30 minutes, which no one could keep; 12 days is 48 minutes, room for the watch and a break.
+ */
+export const GUARD_DAYS = 12;
 /** How long you stand guard: meditation, in seconds of play. */
 export const GUARD_SEC = 1800;
 /** What a friend standing guard over your next breakthrough adds to its chance. */
@@ -137,7 +141,11 @@ export function tickGuard(g: GameContext, dt: number): void {
   const today = dayOf(s);
   const gd = p.guard;
   if (gd) {
-    if (gd.accepted && s.action?.type === 'meditate') gd.sec = Math.min(gd.needSec, gd.sec + dt);
+    // A friend's ask waits while you are sealed in, its days kept for when you come out (LauCaRo).
+    if (inSeclusion(s) && today > p.guardDay) gd.untilDay += today - p.guardDay;
+    p.guardDay = Math.max(p.guardDay, today);
+    // Sealed behind a door you are meditating, but not keeping watch: seclusion takes no other duty.
+    if (gd.accepted && s.action?.type === 'meditate' && !inSeclusion(s)) gd.sec = Math.min(gd.needSec, gd.sec + dt);
     if (gd.accepted && gd.sec >= gd.needSec) return keepWatch(g);
     if (today > gd.untilDay) {
       const name = COMPANION_BY_ID[gd.id]?.name ?? 'Your friend';
@@ -149,7 +157,8 @@ export function tickGuard(g: GameContext, dt: number): void {
   }
   if (today <= p.guardDay) return;
   p.guardDay = today;
-  if (p.guardOwed || p.realm < 1) return;
+  // Nobody asks behind a sealed door.
+  if (p.guardOwed || p.realm < 1 || inSeclusion(s)) return;
   const who = guardAskers(s);
   if (!who.length || hash01(s.rng.seed, today) >= GUARD_CHANCE_PER_DAY) return;
   const id = who[Math.floor(hash01(s.rng.seed + 1, today) * who.length) % who.length];
@@ -161,6 +170,10 @@ export function tickGuard(g: GameContext, dt: number): void {
 export function acceptGuard(g: GameContext): boolean {
   const gd = g.state.player.guard;
   if (!gd || gd.accepted) return false;
+  if (inSeclusion(g.state)) {
+    g.log('The door is sealed. Break seclusion first if you would stand guard.', 'warning');
+    return false;
+  }
   gd.accepted = true;
   g.log(`You take up the watch. Meditate, and it counts.`, 'info');
   g.invalidate();

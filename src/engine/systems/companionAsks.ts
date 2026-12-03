@@ -33,6 +33,7 @@ import { friendTier } from './friendship';
 import { addItem, anyGradeIds, haveAnyGrade, payAnyGrade } from './inventory';
 import { natalStaysNote } from './natal';
 import { currentRegionId, regionName } from './place';
+import { inSeclusion } from './seclusion';
 
 // Your Dao companion and close friends ask things of you, and you and your companion take to the road
 // (data/companionAsks.ts). Both run on the in-game calendar, so they happen whether you watch or not.
@@ -223,8 +224,15 @@ export function tickCompanionAsks(ctx: GameContext): void {
     c.askDay = today;
     return;
   }
+  const passed = today - c.askDay;
   c.askDay = today;
   if (c.outing && (today >= c.outing.untilDay || !c.partner)) comeHome(ctx);
+  // Behind a sealed door you cannot hear them (LauCaRo: a two-hour seclusion left companions cross at
+  // "ignoring their requests"): a request waiting keeps its days until you come out, and none is made.
+  if (inSeclusion(s)) {
+    if (c.ask) c.ask.untilDay += passed;
+    return;
+  }
   if (c.ask && today > c.ask.untilDay) {
     const def = COMPANION_BY_ID[c.ask.id];
     changeAffinity(ctx, c.ask.id, -ASK_LAPSE_AFFINITY);

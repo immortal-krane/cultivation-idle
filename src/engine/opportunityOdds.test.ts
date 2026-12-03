@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { OPPORTUNITY_CHANCE_PER_MIN, OPPORTUNITY_INBOX_MAX, type Check } from '../data/opportunities';
+import { OPPORTUNITY_CHANCE_PER_MIN, OPPORTUNITY_INBOX_MAX, type Check, type OpportunitySource } from '../data/opportunities';
 import type { GameContext } from './state';
 import { newSimGame } from './balance/sim';
 
 import { MAX_DAO_LEVEL } from '../data/daos';
-import { checkLuck, describeCheck, luckCheckOdds, opportunityChanceAnyPerMin, opportunityChancePerMin, opportunityStatus, passes } from './systems/opportunities';
+import { CATCH_UP_CAP, catchUpFactor, checkLuck, describeCheck, discoverOpportunity, luckCheckOdds, outcomeSummary, resolveOpportunity, opportunityChanceAnyPerMin, opportunityChancePerMin, opportunityStatus, passes } from './systems/opportunities';
 
 const luckCheck: Check = { kind: 'luck', difficulty: 0.5 };
 const inst = { uid: 1, id: 'x', foundAt: 0, realm: 0 } as never;
@@ -96,5 +96,73 @@ describe('opportunity discovery status', () => {
     const seed = g.state.rng.seed;
     expect(opportunityStatus(g).state).toBe('active');
     expect(g.state.rng.seed).toBe(seed);
+  });
+});
+
+describe('long unmet encounters catch up', () => {
+  /** Over 30 seeds of 1500 finds: when the last encounter that could come was first met, and how lopsided the draw stays. */
+  function measure(realm: number, source: OpportunitySource, catchUp: boolean) {
+    const lastMet: number[] = [];
+    const counts = new Map<string, number>();
+    for (let seed = 1; seed <= 30; seed++) {
+      const g = newSimGame(seed) as unknown as GameContext;
+      g.state.player.realm = realm;
+      const first = new Map<string, number>();
+      for (let i = 1; i <= 1500; i++) {
+        g.state.opportunities.inbox = [];
+        if (!catchUp) g.state.opportunities.drought = {};
+        discoverOpportunity(g, source);
+        const id = g.state.opportunities.inbox[0]?.id;
+        if (id && !first.has(id)) first.set(id, i);
+        if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
+      const pool = Object.keys(g.state.opportunities.drought ?? {}).length;
+      lastMet.push(first.size < pool ? Infinity : Math.max(...first.values()));
+    }
+    lastMet.sort((a, b) => a - b);
+    const c = [...counts.values()].sort((a, b) => a - b);
+    return { p90: lastMet[26], worst: lastMet[29], lopsided: c[c.length - 1] / c[0] };
+  }
+
+  it('meets every encounter of the grade sooner, and keeps the rare ones rare', () => {
+    // Measured: Grade 1 exploring (17 encounters) every one met by 66 finds in 9 seeds of 10 (was 123),
+    // the slowest seed 72 (was 149); Grade 8 fighting, 199 (was 355) and 254 (was 475).
+    for (const [realm, source] of [[1, 'explore'], [8, 'combat']] as const) {
+      const before = measure(realm, source, false);
+      const after = measure(realm, source, true);
+      expect(after.p90).toBeLessThan(before.p90 * 0.75);
+      expect(after.worst).toBeLessThan(before.worst * 0.75);
+      // The commonest still comes far more often than the rarest, near what it did before.
+      expect(after.lopsided).toBeGreaterThan(before.lopsided * 0.85);
+    }
+  }, 120000);
+
+  it('does nothing until an encounter is overdue, and stops at five times', () => {
+    expect(catchUpFactor(0, 0.05)).toBe(1);
+    expect(catchUpFactor(20, 0.05)).toBe(1);
+    expect(catchUpFactor(30, 0.05)).toBeCloseTo(2, 5);
+    expect(catchUpFactor(10000, 0.05)).toBe(CATCH_UP_CAP);
+  });
+});
+
+describe('the record remembers what each choice did', () => {
+  it('keeps a short line of what the last choice gave or cost', () => {
+    const g = newSimGame(3) as unknown as GameContext;
+    g.state.player.realm = 2;
+    g.state.opportunities.inbox = [{ uid: 1, id: 'earthFireVent', foundAt: Date.now(), realm: 2 }];
+    g.state.player.hp = 1e9;
+    resolveOpportunity(g, 1, 'leave');
+    expect(g.state.opportunities.record.earthFireVent.last?.leave).toBe('nothing came of it');
+    g.state.opportunities.inbox = [{ uid: 2, id: 'earthFireVent', foundAt: Date.now(), realm: 2 }];
+    const r = resolveOpportunity(g, 2, 'reach')!;
+    const line = g.state.opportunities.record.earthFireVent.last?.reach ?? '';
+    expect(line).toMatch(/^(it went wrong, )?−25% vitality/);
+    expect(line.startsWith('it went wrong')).toBe(!r.success);
+    expect(line).toContain(r.gained[0]);
+  });
+
+  it('keeps the line short when an outcome gives a lot', () => {
+    const line = outcomeSummary({ stones: 0, items: [], hpPct: 0 }, ['a', 'b', 'c', 'd', 'e', 'f'], true, false);
+    expect(line).toBe('a, b, c, d, and 2 more');
   });
 });

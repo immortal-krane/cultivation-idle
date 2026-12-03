@@ -66,7 +66,7 @@ export const GLYPH_GRADES = [
 
 export const glyphId = (kind: GlyphKind, grade: number) => `glyph_${kind.id}_${grade + 1}`;
 export const glyphValue = (kind: GlyphKind, grade: number) => Math.round(kind.value * GLYPH_GRADES[grade].mult * 10) / 10;
-const SLOT_NAMES: Record<GlyphSlot, string> = { weapon: 'your weapon slot', robe: 'your robe slot', treasure: 'your treasure slot', tool: 'a tool: an axe, pickaxe, sickle, leash, divining board, spirit hoe or stylus' };
+const SLOT_NAMES: Record<GlyphSlot, string> = { weapon: 'your weapon slot', robe: 'your robe slot', treasure: 'your treasure slot', tool: 'a tool: an axe, pickaxe, sickle, leash, divining board, spirit hoe, stylus or fishing rod' };
 
 export const GLYPH_ITEMS: ItemDef[] = GLYPH_KINDS.flatMap((k) =>
   GLYPH_GRADES.map((g, i) => ({

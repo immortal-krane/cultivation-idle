@@ -34,8 +34,9 @@ import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, realmTitle, SOU
 import { COMPANION_BY_ID, ETERNAL_VOW_AFFINITY, ETERNAL_VOW_LEVEL, RIVAL_COURT_RELATION } from '../../data/companions';
 import { pronouns } from '../../data/pronouns';
 import { bondLevel } from './companions';
-import type { BonusLayer, Modifier } from '../../data/types';
-import { awakenDaos, rememberLife } from './memory';
+import type { BonusLayer, Modifier, SkillId } from '../../data/types';
+import { SKILLS } from '../../data/skills';
+import { applyHandsKept, awakenDaos, handsKeptLevel, keepHands, rememberLife } from './memory';
 import { lifeRecord } from './lifeMarks';
 import { echoesOfLife, keepEchoes } from './lifeEchoes';
 import { handDown } from './finds';
@@ -188,6 +189,13 @@ export const echoOpen = (state: GameState) => nextLifeNumber(state) >= ECHO_FROM
 export const vowOpen = (state: GameState) => nextLifeNumber(state) >= VOW_FROM_LIFE;
 
 /** Choose the Echo for the coming life, on the end-of-life screen; null for none. */
+/** Keep a craft in hand for the next life, or let it go (memory.ts). */
+export function chooseHandsKept(g: GameContext, skill: SkillId, on: boolean): boolean {
+  if (!keepHands(g.state, skill, on)) return false;
+  g.invalidate();
+  return true;
+}
+
 export function chooseEcho(g: GameContext, id: string | null): boolean {
   const s = g.state;
   if (!s.legacy.ending || !echoOpen(s) || (id !== null && !ECHO_BY_ID[id])) return false;
@@ -242,6 +250,7 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   const gain: string[] = [];
   const memory = perkRank(state, 'skillRetention');
   if (memory) gain.push(`Skills learn ${1 + 2 * memory}× faster until they are back where they were`);
+  for (const id of state.legacy.handsKept ?? []) gain.push(`${SKILLS[id]?.name ?? id} kept in hand: it begins at level ${handsKeptLevel(state, id)}`);
   gain.unshift(`${amount(state.legacy.ending ? state.legacy.ending.imprints : lifeImprints(state, 'voluntary'))} Dao Imprints from this life`);
   const turned = wheelTurnings(state);
   const furthest = state.legacy.lifetime.furthest;
@@ -419,11 +428,14 @@ export function rebirthState(old: GameState): GameState | null {
     // The forging methods for forged bodies are body arts too: they were lost with both perks held (Agralian, 2026-11-29).
     next.physique.learned = [...new Set([...next.physique.learned, ...old.physique.learned])];
   }
+  // Crafts kept in hand begin at half their best level (memory.ts).
+  applyHandsKept(old, next);
   // The art the Eternal Soul carries through rebirth (the Soul Road).
   const kept = old.legacy.soulKept;
   if (kept && !next.player.learnedTechniques.includes(kept)) next.player.learnedTechniques = [...next.player.learnedTechniques, kept];
   // The place, its rooms and its grounds carry over; not raiders at the door, nor a disciple of the old life on guard.
-  if (perkRank(old, 'soulBoundAbode')) next.abode = { ...old.abode, guard: null, raid: null, nextRaidAt: -1 };
+  // A puppet set to answer raids goes the way of the life's other puppets; answering yourself carries.
+  if (perkRank(old, 'soulBoundAbode')) next.abode = { ...old.abode, guard: null, answer: old.abode.answer === 'self' ? 'self' : null, raid: null, nextRaidAt: -1 };
   // Eternal Vow: a partner of bond level 10 seeks you out again in the next life.
   const partner = old.companions.partner;
   if (partner && bondLevel(old) >= ETERNAL_VOW_LEVEL) {

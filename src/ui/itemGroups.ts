@@ -20,3 +20,13 @@ export function itemGroup(itemId: string): string {
   const cat = ITEMS[itemId]?.category;
   return ITEM_GROUPS.find(([, kinds]) => kinds.includes(cat))?.[0] ?? 'Other';
 }
+
+/** A kind of its own on the sect's shelves (Jesus Kistus Amogus: "exclude all gear"): everything but gear. */
+export const NOT_GEAR = 'All but gear';
+
+/** Whether an item is shown under a kind tab: 'All', 'All but gear', or one of ITEM_GROUPS. */
+export function inKind(itemId: string, kind: string): boolean {
+  if (kind === 'All') return true;
+  if (kind === NOT_GEAR) return itemGroup(itemId) !== 'Gear';
+  return itemGroup(itemId) === kind;
+}

@@ -8,6 +8,10 @@ import { ABODE_LOCATIONS, expansionCost, MAX_EXPANSIONS, RAID_MIN_REALM, roomCap
 import { realmTitle } from '../../data/realms';
 import {
   abodeGuard,
+  ANSWER_SELF,
+  answerOdds,
+  answerPuppets,
+  raidAnswerer,
   caveHeavenDensity,
   currentLocation,
   defendBlocker,
@@ -29,6 +33,7 @@ import { ageingBlocker, ageingSlots, ageingStage, moonBlades } from '../../engin
 import { FISH, POND_BREED_SEC, POND_MAX } from '../../data/fishing';
 import { pondBlocker, pondOpen } from '../../engine/systems/fishing';
 import { ITEMS } from '../../data/items';
+import { PUPPET_BY_ITEM } from '../../data/puppets';
 import { ConfirmButton, ItemQty, ModifierList, PageHeader, SteadySelect } from '../components';
 import { duration, fmt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -260,10 +265,47 @@ function RaidPanel() {
         </select>
       </label>
       {guard && <span className="faint text-xs">{guard.name} adds {pct(guardHold(s), 0)}. The Guardian Array adds the rest.</span>}
+      <RaidAnswerer />
       <span className="faint text-xs detail-2">
         Raiders who get through stay an hour, and leave with a little of your stones and materials: never a room. Raids come every few hours, warned twenty minutes ahead.
       </span>
     </section>
+  );
+}
+
+/**
+ * Who answers raiders inside when you have not gone home by the time they leave (Xie Yang, 2026-12-03:
+ * at Grade 4 there are no disciples to set on guard): yourself, a combat puppet from your ring, or nobody.
+ */
+function RaidAnswerer() {
+  const game = useGame();
+  const s = game.state;
+  const who = raidAnswerer(s);
+  const puppets = answerPuppets(s).filter((id) => id !== who);
+  const odds = answerOdds(game);
+  const name = (id: string) => PUPPET_BY_ITEM[id]?.name ?? ITEMS[id]?.name ?? id;
+  return (
+    <>
+      <label className="col stack-1">
+        <span className="faint text-xs">If raiders get in and you have not gone home by the time they leave, who answers them</span>
+        <select value={who ?? ''} onChange={(e) => game.setRaidAnswerer(e.target.value === '' ? null : e.target.value)}>
+          <option value="">Nobody: they take what they came for</option>
+          <option value={ANSWER_SELF}>I answer it myself</option>
+          {who && who !== ANSWER_SELF && <option value={who}>{name(who)}</option>}
+          {puppets.map((id) => (
+            <option key={id} value={id}>
+              {name(id)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {who && (
+        <span className="faint text-xs">
+          {who === ANSWER_SELF ? 'You fight their leader as if you had gone home, unless you are on the road.' : `The ${name(who)} stays at home and fights their leader with its own strength. It does not also fight beside you.`}
+          {odds !== null && <> Against these raiders it wins about {pct(odds, 0)} of the time.</>} Answered for you, a raid leaves half the spoils of going home in person.
+        </span>
+      )}
+    </>
   );
 }
 
@@ -274,6 +316,7 @@ function Breach() {
   const raid = s.abode.raid!;
   const blocked = defendBlocker(s);
   const odds = defendOdds(game);
+  const answerer = raidAnswerer(s);
   return (
     <div className="card col" style={{ borderColor: 'var(--crimson)' }}>
       <strong className="danger-text">
@@ -282,6 +325,7 @@ function Breach() {
       <span className="text-sm">
         They leave in {duration(Math.max(0, (raid.leavesAt ?? 0) - s.time.worldSec))} with what they can carry. Go home and face {raiderKind(raid).leader}: you win about{' '}
         <span className={odds >= 0.6 ? 'jade' : 'warning-text'}>{pct(odds, 0)}</span> of the time. One try; lose and they go at once.
+        {answerer && <> If you do not, {answerer === ANSWER_SELF ? 'you answer them yourself' : `your ${PUPPET_BY_ITEM[answerer]?.name ?? 'puppet'} answers them`} as they make to leave.</>}
       </span>
       <button className={blocked ? 'small' : 'primary small'} disabled={!!blocked} onClick={() => game.defendAbode()} style={{ alignSelf: 'flex-start' }}>
         Go home and drive them out

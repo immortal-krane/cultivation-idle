@@ -73,6 +73,16 @@ describe('evolution', () => {
     g.feedBeast(1, 'beast_core_4', 5);
     expect(g.state.beasts.owned[0].purity).toBe(FEED_PURITY_CAP);
   });
+
+  it('beast cores raise purity for a beast already at its taming limit', () => {
+    const g = game();
+    g.state.beasts.owned = [beast(1, 'cloudFox', { purity: 35, xp: 1e18 })];
+    addItem(g.state, 'beast_core_4', 3);
+    const xp = g.state.beasts.owned[0].xp;
+    g.feedBeast(1, 'beast_core_4', 3);
+    expect(g.state.beasts.owned[0].purity).toBeGreaterThan(35);
+    expect(g.state.beasts.owned[0].xp).toBe(xp);
+  });
 });
 
 describe('how a beast feels', () => {

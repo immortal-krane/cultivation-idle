@@ -39,11 +39,11 @@ import { ownNatureBlocker } from '../../engine/systems/natures';
 
 /** Birth perks from past lives are read at the moment of each test, so newly engraved perks apply to the next roll. */
 function roll(rng: { seed: number }, perks: BirthPerks) {
-  return {
-    root: rollSpiritRoot(rng, perks.purityBonus),
-    physique: rollPhysique(rng, perks.physiqueChanceBonus),
-    luck: Math.min(100, rollInnateLuck(rng) + perks.luckBonus),
-  };
+  const root = rollSpiritRoot(rng, perks.purityBonus);
+  const physique = rollPhysique(rng, perks.physiqueChanceBonus);
+  const bare = rollInnateLuck(rng);
+  // `bare` is heaven's roll before Fated (legacy), so a reborn cultivator may leave Fated's gift behind.
+  return { root, physique, luck: Math.min(100, bare + perks.luckBonus), bare: bare as number | undefined };
 }
 
 type Fate = ReturnType<typeof roll>;
@@ -75,9 +75,11 @@ interface Draft {
   body: string | null;
   /** Your own nature (roadmap stage 60): up to two traits, or none to choose later. */
   nature: string[];
+  /** Leave Fated's birth luck behind this life, to keep more of Hardened by misfortune (hentaiko). */
+  unfated: boolean;
 }
 
-const EMPTY: Draft = { step: 'identity', name: '', gender: null, race: 'human', manual: null, path: null, body: null, nature: [] };
+const EMPTY: Draft = { step: 'identity', name: '', gender: null, race: 'human', manual: null, path: null, body: null, nature: [], unfated: false };
 
 /** A draft read back from the device, each field kept only if this build still knows it. */
 function readDraft(v: unknown): Draft {
@@ -91,6 +93,7 @@ function readDraft(v: unknown): Draft {
     path: (MARTIAL_PATHS as readonly string[]).includes(d.path as string) ? (d.path as MartialPathId) : null,
     body: typeof d.body === 'string' && SECRET_BODY_BY_ID[d.body] ? d.body : null,
     nature: Array.isArray(d.nature) ? d.nature.filter((t): t is string => typeof t === 'string' && !!NATURE_BY_ID[t]?.yours).slice(0, TRAITS_EACH) : [],
+    unfated: d.unfated === true,
   };
 }
 
@@ -99,7 +102,7 @@ const NAME_MAX = 24;
 export function CharacterCreation() {
   const game = useGame();
   const s = game.state;
-  const { fate, rerolls, testAgain, kept, keep, swap, draft, set } = useBirthDraft();
+  const { fate, rolled, rerolls, testAgain, kept, keep, swap, draft, set } = useBirthDraft();
   const top = useRef<HTMLDivElement>(null);
   const goTo = (step: Step) => {
     set({ step });
@@ -130,7 +133,20 @@ export function CharacterCreation() {
           <IdentityStep name={name} gender={gender} race={race} nature={draft.nature} element={manual ? MANUALS[manual].element : null} onChange={set} />
         )}
         {step === 'gift' && (
-          <GiftStep fate={fate} rerolls={rerolls} reborn={reborn} onTestAgain={testAgain} kept={kept} onKeep={keep} onSwap={swap} secret={secret} onSecret={(body) => set({ body })} />
+          <GiftStep
+            fate={fate}
+            rolled={rolled}
+            unfated={draft.unfated}
+            onUnfated={(unfated) => set({ unfated })}
+            rerolls={rerolls}
+            reborn={reborn}
+            onTestAgain={testAgain}
+            kept={kept}
+            onKeep={keep}
+            onSwap={swap}
+            secret={secret}
+            onSecret={(body) => set({ body })}
+          />
         )}
         {step === 'path' && <PathStep fate={fate} manual={manual} path={path} onChange={set} />}
         {step === 'review' && <ReviewStep fate={born} draft={draft} missing={missing} goTo={goTo} />}
@@ -181,7 +197,9 @@ function useBirthDraft() {
     setFate(kept);
     set({ manual: null });
   };
-  return { fate, rerolls: ROOT_REROLLS + birthPerks(s).rerolls - used, testAgain, kept, keep, swap, draft, set };
+  // Fated left behind: the same roll at heaven's own fortune. Only a reborn life holds Fated, so `kept` (first life only) is untouched.
+  const shown = draft.unfated && typeof fate.bare === 'number' ? { ...fate, luck: fate.bare } : fate;
+  return { fate: shown, rolled: fate, rerolls: ROOT_REROLLS + birthPerks(s).rerolls - used, testAgain, kept, keep, swap, draft, set };
 }
 
 /** What still has to be chosen before the life can begin. */
@@ -382,6 +400,9 @@ export function NaturePicker({ picked, onChange }: { picked: string[]; onChange:
  */
 function GiftStep({
   fate,
+  rolled,
+  unfated,
+  onUnfated,
   rerolls,
   reborn,
   onTestAgain,
@@ -392,6 +413,9 @@ function GiftStep({
   onSecret,
 }: {
   fate: Fate;
+  rolled: Fate;
+  unfated: boolean;
+  onUnfated: (unfated: boolean) => void;
   rerolls: number;
   reborn: boolean;
   onTestAgain: () => void;
@@ -524,6 +548,18 @@ function GiftStep({
               Fortune colours every roll: breakthroughs, the quality of your foundation and core, rare finds and tribulation lightning.
               {misfortuneBonus(fate.luck) > 0 && ` Hardened by misfortune: under 50, you cultivate ${misfortuneBonus(fate.luck)}% faster.`}
             </div>
+            {reborn && typeof rolled.bare === 'number' && rolled.luck > rolled.bare && (
+              <label className="row text-sm" style={{ gap: 6, alignItems: 'flex-start' }}>
+                <input type="checkbox" checked={unfated} onChange={(e) => onUnfated(e.target.checked)} />
+                <span>
+                  Leave Fated’s gift behind this life: fortune {rolled.bare} instead of {rolled.luck}.{' '}
+                  <span className="faint text-xs">
+                    Less fortune finds less and breaks through a little worse, but under 50 every point is cultivation speed. What gear and treasures lend later is
+                    not counted against it.
+                  </span>
+                </span>
+              </label>
+            )}
             {physique ? (
               <div className="col stack-1">
                 <div className="muted">{physique.description}</div>

@@ -2,14 +2,15 @@ import { Fragment, useState } from 'react';
 import { MONSTERS, TECHNIQUES } from '../../data/combat';
 import { ECHO_OPPORTUNITIES } from '../../data/lifeEchoes';
 import { realmTitle } from '../../data/realms';
-import { lifeOrdinal } from '../../engine/systems/lifeEchoes';
+import { heirloomOffer, lifeOrdinal } from '../../engine/systems/lifeEchoes';
 import { ITEMS } from '../../data/items';
 import { NAME_RANKS, WEAPON_NAME_MAX } from '../../data/lifeMarks';
 import { MASTER_BY_ID } from '../../data/lineage';
 import { RIVAL_BY_ID } from '../../data/rivals';
-import type { LifeMarks, LifeRecord } from '../../engine/state';
+import type { LifeEcho, LifeMarks, LifeRecord } from '../../engine/state';
 import { lifeRecord, nameBonusPct, nameDeed, nameRank, nextRank } from '../../engine/systems/lifeMarks';
-import { Bar } from '../components';
+import { Bar, ConfirmButton, ModifierList } from '../components';
+import { itemName } from '../../data/itemNames';
 import { fmt, fmtInt } from '../format';
 import { amount } from '../../engine/numText';
 import { useGame } from '../useGame';
@@ -73,29 +74,79 @@ export function ThisLifeRecord() {
 }
 
 /**
- * What past lives left in the world and is still waiting to be met (roadmap stage 46, release 2):
- * named only by kind and life, since meeting them is the point.
+ * What past lives left in the world and is still waiting to be met (roadmap stage 46, release 2).
+ * Weapons are listed with what they would come back as and a way to let them rest for good (Legion,
+ * 2026-12-03: many-kill weapons kept coming back as trash); families and arts by kind and life only.
  */
 export function LeftInTheWorld() {
   const game = useGame();
   const waiting = game.state.legacy.echoes.filter((e) => !e.met);
   if (!waiting.length) return null;
+  const weapons = waiting.filter((e) => e.kind === 'heirloom' && heirloomOffer(game.state, e));
+  const others = waiting.filter((e) => e.kind !== 'heirloom');
   const what = (e: (typeof waiting)[number]) =>
-    e.kind === 'heirloom'
-      ? `${e.weapon?.deeds.name ?? 'a weapon'}, carried in ${lifeOrdinal(e.life)}`
-      : e.kind === 'line'
-        ? `the family of ${e.disciple?.name ?? 'a disciple'}, taught in ${lifeOrdinal(e.life)}`
-        : `${TECHNIQUES[e.art?.techniqueId ?? '']?.name ?? 'an art'}, as ${lifeOrdinal(e.life)} taught it`;
+    e.kind === 'line'
+      ? `the family of ${e.disciple?.name ?? 'a disciple'}, taught in ${lifeOrdinal(e.life)}`
+      : `${TECHNIQUES[e.art?.techniqueId ?? '']?.name ?? 'an art'}, as ${lifeOrdinal(e.life)} taught it`;
   return (
     <section className="panel col mb-4">
       <h3>Left in the world</h3>
-      <ul className="text-sm">
-        {waiting.map((e) => (
-          <li key={e.uid}>{what(e)}</li>
-        ))}
-      </ul>
+      {weapons.length > 0 && (
+        <div className="col stack-2">
+          <span className="text-sm muted">
+            {weapons.length === 1 ? 'A weapon' : `${weapons.length} weapons`} your past lives carried
+          </span>
+          {weapons.map((e) => (
+            <div key={e.uid} className="card col stack-1">
+              <HeirloomStats echo={e} />
+              <div style={{ alignSelf: 'flex-end' }}>
+                <ConfirmButton
+                  className="small"
+                  question={`Let ${e.weapon?.deeds.name ?? 'it'} rest? It is gone from the world for good, and no later encounter will offer it again.`}
+                  confirm="Let it rest"
+                  onConfirm={() => game.letEchoRest(e.uid)}
+                >
+                  Let it rest
+                </ConfirmButton>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {others.length > 0 && (
+        <ul className="text-sm">
+          {others.map((e) => (
+            <li key={e.uid}>{what(e)}</li>
+          ))}
+        </ul>
+      )}
       <span className="faint text-xs">Each turns up once, as an opportunity: a weapon from {ECHO_FROM_REALM_TEXT.heirloom}, a family from {ECHO_FROM_REALM_TEXT.line}, an art from {ECHO_FROM_REALM_TEXT.art}.</span>
     </section>
+  );
+}
+
+/**
+ * A past life's weapon as it would come to your hand now: its name and life, its deeds, and the
+ * piece's own numbers (Legion, 2026-12-03: "stats before taking"). Here and on its encounter.
+ */
+export function HeirloomStats({ echo }: { echo: LifeEcho }) {
+  const game = useGame();
+  const offer = heirloomOffer(game.state, echo);
+  if (!offer) return null;
+  const d = offer.deeds;
+  const rank = nameRank(d);
+  return (
+    <div className="col" style={{ gap: 2 }}>
+      <span className="text-sm">
+        <strong>{d.name ?? ITEMS[offer.itemId].name}</strong>, carried by {echo.lifeName} in {lifeOrdinal(echo.life)}
+      </span>
+      <span className="faint text-xs">
+        {fmt(d.kills)} kills, {fmt(d.bosses)} bosses, {fmt(d.storms)} tribulations
+        {rank >= 0 ? ` · ${NAME_RANKS[rank].word}, +${NAME_RANKS[rank].pct}% of its own stats` : ''}
+      </span>
+      <span className="text-xs">Comes back as {itemName(offer.itemId)} ({realmTitle(ITEMS[offer.itemId].equip?.realmReq ?? 0)}):</span>
+      <ModifierList modifiers={ITEMS[offer.itemId].equip?.modifiers ?? []} />
+    </div>
   );
 }
 

@@ -11,6 +11,10 @@ import { addItem, itemCount } from './systems/inventory';
 import { completeAction } from './systems/skills';
 import { caughtHere, spiritChance } from './systems/fishing';
 import { plotCount } from './systems/farming';
+import { equipTool } from './systems/crafting';
+import { gatherToolBonus } from './systems/enchanting';
+import { effectiveInterval } from './systems/skills';
+import { installWorker, setWorkerAction } from './systems/puppets';
 
 // Roadmap stage 58, Release 4: the spirit garden and Fishing.
 
@@ -97,5 +101,44 @@ describe('Fishing', () => {
     game.emptyPond(true);
     expect(itemCount(game.state, 'jade_carp')).toBe(3);
     expect(game.state.fishing?.pond?.count).toBe(2);
+  });
+});
+
+// Player reports 2026-12-03: a fishing rod, and worker puppets that fish.
+describe('a fishing rod and puppets at the water', () => {
+  it('a rod quickens the cast, and an older save holds none', () => {
+    const bare = newSimGame(6);
+    const rodded = newSimGame(6);
+    for (const g of [bare, rodded]) g.state.player.realm = Math.max(g.state.player.realm, 1);
+    const cast = SKILL_ACTIONS.fish_stream_bait_worms;
+    addItem(rodded.state, 'iron_rod', 1);
+    expect(equipTool(rodded, 'iron_rod')).toBe(true);
+    expect(gatherToolBonus(rodded.state, 'fishing').speedPct).toBeGreaterThan(0);
+    expect(effectiveInterval(rodded, cast)).toBeLessThan(effectiveInterval(bare, cast));
+    const raw = JSON.parse(serialize(bare.state));
+    raw.version = 155;
+    delete raw.crafting.rod;
+    delete raw.enchantments.rod;
+    const back = deserialize(JSON.stringify(raw));
+    expect(back.crafting.rod).toBeNull();
+    expect(back.enchantments.rod).toEqual([]);
+  });
+
+  it('a gatherer puppet casts with your bait and lands real fish', () => {
+    const game = newSimGame(7);
+    const s = game.state;
+    s.player.realm = Math.max(s.player.realm, 1);
+    s.abode.rooms.puppetWorkshop = 1;
+    addItem(s, 'puppet_woodenGatherer', 1);
+    addItem(s, 'bait_worms', 20);
+    expect(installWorker(game, 0, 'puppet_woodenGatherer')).toBe(true);
+    setWorkerAction(game, 0, 'fish_stream_bait_worms');
+    expect(s.puppets.workers[0].actionId).toBe('fish_stream_bait_worms');
+    game.meditate();
+    game.simulate(120, 0.25);
+    expect(itemCount(s, 'bait_worms')).toBeLessThan(20);
+    const caught = caughtHere(s, 'fish_stream_bait_worms');
+    expect(caught.length).toBeGreaterThan(0);
+    expect(itemCount(s, caught[0])).toBeGreaterThan(0);
   });
 });

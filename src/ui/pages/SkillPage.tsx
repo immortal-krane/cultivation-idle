@@ -136,7 +136,8 @@ export function SkillPage({ skill }: { skill: SkillId }) {
 
 
       {def.kind !== 'passive' && <WorkQueue skill={skill} />}
-      {def.kind !== 'passive' && <WearForThis what={def.name} />}
+      {/* Beast Taming and Spirit Farming too: their tools (leash, hoe) are gear like any other (Guildhart). */}
+      <WearForThis what={def.name} />
       {def.kind !== 'passive' && <KeepUpSeat when="profession" />}
       {skill === 'formations' && <FormationSlots />}
       {skill === 'forging' && <GearForge />}
@@ -1097,6 +1098,8 @@ function UnionPanel({ skill }: { skill: SkillId }) {
             <div key={g.itemId} className="spread wrap text-sm">
               <span>
                 {ITEMS[g.itemId].icon} {ITEMS[g.itemId].name} · 💠 {fmt(g.price)}
+                {/* What you already hold, so you need not look it up first (hentaiko). */}
+                <span className="muted"> · you hold {fmt(haveForCost(s, g.itemId))}</span>
               </span>
               <button className="small" disabled={s.spiritStones < g.price * 10} onClick={() => game.buyFromUnion(skill, g.itemId, 10)}>
                 Buy 10

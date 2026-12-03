@@ -8,7 +8,7 @@ import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
-import { allMerchants, merchantBlocker, merchantsHere, merchantStock, merchantWhere } from './systems/merchants';
+import { allMerchants, merchantBlocker, merchantsHere, merchantStock, merchantTopRealm, merchantWhere } from './systems/merchants';
 import { currentRegionId } from './systems/place';
 
 // Travelling merchants (data/merchants.ts).
@@ -107,6 +107,19 @@ describe('the merchants', () => {
     expect(at(9)).toBeLessThan(auctionOpen * (m.markup / 1.6) * 1.35 * 1.01);
     expect(at(9)).toBeLessThan(worth * m.markup * 6);
     expect(at(17 > lot.maxRealm ? lot.maxRealm : 17)).toBeLessThan(worth * m.markup * 6);
+  });
+
+  it('still trade past the top of their goods: the top shelf, never cheaper than at its top realm (mrityunjay)', () => {
+    for (const m of MERCHANTS) {
+      const top = merchantTopRealm(m);
+      const atTop = merchantStock(game(top).state, m, 0);
+      for (const realm of [top + 1, top + 6]) {
+        const past = merchantStock(game(realm).state, m, 0);
+        expect(past.length).toBeGreaterThan(0);
+        expect(past.map((o) => o.itemId)).toEqual(atTop.map((o) => o.itemId));
+        past.forEach((o, i) => expect(o.price).toBeGreaterThan(atTop[i].price));
+      }
+    }
   });
 
   it('keep early prices as they were: a band that starts at realm 0 is still counted from realm 0', () => {

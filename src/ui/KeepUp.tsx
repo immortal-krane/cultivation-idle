@@ -9,6 +9,7 @@ import {
   autoBuffStatus,
   autoBuffWhen,
   canPauseAutoBuff,
+  isIncense,
   keptUp,
   type AutoBuffStatusKind,
   type AutoBuffWhen,
@@ -118,11 +119,14 @@ export function KeepUpSeat({ when }: { when?: AutoBuffWhen } = {}) {
   return (
     <details className="detail-2 keep-up-seat">
       <summary className="row wrap text-xs" style={{ cursor: 'pointer', gap: 8 }}>
-        <span>{when && when !== 'meditate' ? `What helps while ${AUTO_BUFF_WHEN_WORDS[when].while}` : 'Keep up pills and talismans'}</span>
+        <span>{when && when !== 'meditate' ? `What helps while ${AUTO_BUFF_WHEN_WORDS[when].while}` : 'Keep up pills, talismans and incense'}</span>
         <KeepUpCount />
       </summary>
       <div className="col stack-1 mt-2">
-        <span className="faint text-xs">Each ticked one is taken again as its bonus runs out, never past your toxicity limit.</span>
+        <span className="faint text-xs">
+          Each ticked one is taken again as its bonus runs out, never past your toxicity limit.
+          {[...kept, ...rest].some(isIncense) && ' Ticked incense is lit again as each stage of the soul begins.'}
+        </span>
         {[...kept, ...rest].map((id) => (
           <KeepUp key={id} itemId={id} showName />
         ))}

@@ -27,7 +27,9 @@ export function summonDemons(state: GameState): SummonedDemon[] {
   if (state.player.karma <= -40) add('karmaDark');
   else if (state.player.karma >= 60) add('karmaLight');
 
-  if (state.lineage.formerMasters.length) add('abandonedMaster');
+  // Only a master you walked away from: one whose trial you passed sent you on with a blessing.
+  const lessons = state.lineage.lessons ?? [];
+  if (state.lineage.formerMasters.some((id) => !lessons.includes(id))) add('abandonedMaster');
   if (state.companions.exes.length) add('brokenVow');
   if (state.stele.refused > 0) add('refusedChallenges', state.stele.refused);
 
@@ -36,6 +38,9 @@ export function summonDemons(state: GameState): SummonedDemon[] {
 
   const deviations = state.stats?.deviations ?? 0;
   if (deviations >= 3) add('deviations', deviations);
+
+  const brokenSeclusions = state.stats?.seclusionsBroken ?? 0;
+  if (brokenSeclusions > 0) add('seclusionBroken', brokenSeclusions);
 
   if (!out.length) add('baseline');
   return out;

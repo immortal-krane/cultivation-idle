@@ -359,6 +359,37 @@ export function boundBoost(beast: BeastInstance): number {
 }
 
 /**
+ * Move a beast one place earlier (-1) or later (1) among your beasts (Guildhart: "physically arrange
+ * them to own preference"). The beast page shows starred beasts first, so a beast moves only past
+ * another of its own kind of mark: starred among starred, the rest among the rest. The order is the
+ * order of `owned`, so it is kept in the save as it is.
+ */
+export function moveBeast(state: GameState, uid: number, dir: -1 | 1): boolean {
+  const owned = state.beasts.owned;
+  const fav = new Set(state.favourites ?? []);
+  const starred = (b: BeastInstance) => fav.has(`beast:${b.uid}`);
+  const at = owned.findIndex((b) => b.uid === uid);
+  if (at < 0) return false;
+  const mark = starred(owned[at]);
+  let j = at + dir;
+  while (j >= 0 && j < owned.length && starred(owned[j]) !== mark) j += dir;
+  if (j < 0 || j >= owned.length) return false;
+  [owned[at], owned[j]] = [owned[j], owned[at]];
+  return true;
+}
+
+/** Whether a beast can move earlier (-1) or later (1) on the beast page. */
+export function canMoveBeast(state: GameState, uid: number, dir: -1 | 1): boolean {
+  const owned = state.beasts.owned;
+  const fav = new Set(state.favourites ?? []);
+  const at = owned.findIndex((b) => b.uid === uid);
+  if (at < 0) return false;
+  const mark = fav.has(`beast:${uid}`);
+  for (let j = at + dir; j >= 0 && j < owned.length; j += dir) if (fav.has(`beast:${owned[j].uid}`) === mark) return true;
+  return false;
+}
+
+/**
  * The beast a spare would be bound into: another of its own kind with room left, one at your side
  * before one in the pen, the furthest along first. With no room anywhere, the first of them, so the
  * reason can be given. It used to look only at the first, so a full one blocked every other (Laughterer).

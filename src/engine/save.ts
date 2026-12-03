@@ -277,6 +277,18 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  155: (raw) => {
+    // Player reports 2026-12-03: Fishing gets a rod. Nobody holds one yet, and its glyph sockets are empty.
+    if (raw.crafting) raw.crafting.rod ??= null;
+    if (raw.enchantments) raw.enchantments.rod ??= [];
+    // No craft kept in hand yet (El).
+    if (raw.legacy) raw.legacy.handsKept ??= [];
+    // No raid answerer chosen, no worker layout saved, no encounter overdue yet.
+    if (raw.abode) raw.abode.answer ??= null;
+    if (raw.puppets) raw.puppets.layouts ??= [];
+    if (raw.opportunities) raw.opportunities.drought ??= {};
+    return raw;
+  },
   148: (raw) => {
     // Breakthroughs you play (roadmap stage 59, Release 1): no deed asked yet, and the realm you stand
     // in was reached before breakthroughs had a grade, so it has none (never a worse one).

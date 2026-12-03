@@ -17,9 +17,10 @@ import { SKILL_ACTIONS } from '../data/skills';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
-import { holdChance, raidsBegun, roomCap, tickAbode } from './systems/abode';
+import { ANSWER_SELF, answerOdds, holdChance, raidsBegun, roomCap, tickAbode } from './systems/abode';
 import { itemCount } from './systems/inventory';
 import { progressPerSession } from './systems/physique';
+import { inSeclusion } from './systems/seclusion';
 
 // The Cave Abode's pass: places and rooms to the end of the game, wider grounds, three new rooms,
 // raids, and crafting puppets.
@@ -139,6 +140,49 @@ describe('raids on the abode', () => {
     expect(won === true || won === false).toBe(true);
     expect(g.state.abode.raid).toBeNull();
     expect(g.defendAbode()).toBeNull();
+  });
+
+  it('those inside can be driven out even while you are in seclusion', () => {
+    const g = game(6);
+    const raid = sighted(g);
+    raid.leavesAt = g.state.time.worldSec + RAID_LINGER_SEC;
+    g.state.seclusion.termId = 'short' as never;
+    expect(inSeclusion(g.state)).toBe(true);
+    const won = g.defendAbode();
+    expect(won === true || won === false).toBe(true);
+    expect(g.state.abode.raid).toBeNull();
+  });
+
+  // Xie Yang: at Grade 4 there are no disciples to set on guard.
+  it('a puppet you set, or you yourself, answer raiders you did not go home for', () => {
+    const g = game(6);
+    const id = puppetItemId('heavenSplitting');
+    g.state.bank[id] = 1;
+    g.setRaidAnswerer(id);
+    expect(g.state.abode.answer).toBe(id);
+    expect(itemCount(g.state, id)).toBe(0);
+    g.setCombatPuppet(id);
+    expect(g.state.puppets.combat).toBeNull();
+    let fought = 0;
+    for (let i = 0; i < 12; i++) {
+      const raid = sighted(g);
+      raid.leavesAt = g.state.time.worldSec + RAID_LINGER_SEC;
+      expect(answerOdds(g)).toBeGreaterThan(0);
+      g.state.time.worldSec += RAID_LINGER_SEC + 1;
+      tickAbode(g);
+      expect(g.state.abode.raid).toBeNull();
+      fought++;
+    }
+    expect(g.state.abode.raidsRepelled + g.state.abode.raidsLost).toBe(fought);
+    expect(g.state.abode.raidsRepelled).toBeGreaterThan(0);
+    g.setRaidAnswerer(ANSWER_SELF);
+    expect(itemCount(g.state, id)).toBe(1);
+    const raid = sighted(g);
+    raid.leavesAt = g.state.time.worldSec + RAID_LINGER_SEC;
+    const duels = (g.state.stats.duelsWon ?? 0) + (g.state.stats.duelsLost ?? 0);
+    g.state.time.worldSec += RAID_LINGER_SEC + 1;
+    tickAbode(g);
+    expect((g.state.stats.duelsWon ?? 0) + (g.state.stats.duelsLost ?? 0)).toBe(duels + 1);
   });
 });
 

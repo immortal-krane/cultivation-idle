@@ -26,7 +26,7 @@ const ALL_GATHERING: SkillId[] = ['herbGathering', 'mining', 'woodcutting', 'div
 const ALL_CRAFTING: SkillId[] = ['alchemy', 'forging', 'talismans', 'formations', 'cuisine', 'beastTaming', 'puppetry', 'enchanting'];
 
 export const PUPPETS: PuppetDef[] = [
-  { id: 'woodenGatherer', name: 'Wooden Gatherer Puppet', icon: '🪵', kind: 'worker', speed: 0.5, skills: ['herbGathering', 'woodcutting'], sellPrice: 80, description: 'Clumsy, tireless and never bored. It picks herbs and fells trees.' },
+  { id: 'woodenGatherer', name: 'Wooden Gatherer Puppet', icon: '🪵', kind: 'worker', speed: 0.5, skills: ['herbGathering', 'woodcutting', 'fishing'], sellPrice: 80, description: 'Clumsy, tireless and never bored. It picks herbs, fells trees and sits by the water with a line.' },
   { id: 'ironMiner', name: 'Iron Miner Puppet', icon: '⛏️', kind: 'worker', speed: 0.5, skills: ['mining'], sellPrice: 300, description: 'Iron arms that never tire of swinging a pick.' },
   { id: 'bronzeGuardian', name: 'Bronze Guardian Puppet', icon: '🗿', kind: 'combat', modifiers: [{ key: 'physiqueFlat', value: 20 }, { key: 'maxHpPct', value: 5 }], combatPower: 0.2, sellPrice: 900, description: 'Stands between you and harm, and punches back.' },
   { id: 'spiritJadeWorker', name: 'Spirit Jade Worker Puppet', icon: '🟢', kind: 'worker', speed: 0.75, skills: ALL_GATHERING, sellPrice: 2500, description: 'A jade core gives it enough wit to read the stars.' },

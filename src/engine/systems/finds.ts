@@ -47,6 +47,7 @@ import { playerDuelStats, type DuelStats } from './rivals';
 import { teachHermitArt } from './roads';
 import { spiritualSense } from './sense';
 import { boardWeek, landKillWorth } from './wilds';
+import { stonesPerKill } from './map';
 
 /**
  * Things to find (roadmap stage 57, Release 3; docs/STAGE-57-WORLD-PLAN.md): stone gambling, hidden
@@ -219,6 +220,7 @@ export function challengeMaster(g: GameContext, regionId: string): boolean | nul
 /** Every tick: a year's waiting is rewarded, and leaving the land ends it. */
 export function tickFinds(g: GameContext): void {
   const s = g.state;
+  openSeal(g);
   const w = s.finds?.waiting;
   if (!w) return;
   const m = masterHere(s, w.regionId);
@@ -293,9 +295,9 @@ export function sealInheritance(g: GameContext, stones: number): boolean {
   if (sealBlocker(s, n)) return false;
   const inh = inheritance(s);
   spendStones(s, n, 'Graves and inheritances');
-  // A seal already waiting from an earlier life is added to, not lost.
-  const before = inh.sealed && inh.sealed.life < s.legacy.lives ? inh.sealed.stones : 0;
-  inh.sealed = { stones: before + n, realm: s.player.realm, life: s.legacy.lives };
+  // A seal already waiting from an earlier life is added to (what is still held of it), not lost.
+  const before = inh.sealed && inh.sealed.life < s.legacy.lives ? inh.sealed.stones - (inh.sealed.released ?? 0) : 0;
+  inh.sealed = { stones: before + n, realm: s.player.realm, life: s.legacy.lives, released: 0 };
   g.log(`🏮 You seal ${amount(n)} spirit stones in ${s.clan.name}’s hall, for the next of your blood to reach ${realmTitle(s.player.realm)}.`, 'info');
   g.invalidate();
   return true;
@@ -307,21 +309,75 @@ export function sealWaiting(state: GameState): Inheritance['sealed'] {
   return sealed && sealed.life < state.legacy.lives ? sealed : null;
 }
 
+/**
+ * How a seal is released to the next life (Aaru and Legion, 2026-12-03: it came all at once, late):
+ * a part at birth and a part as each realm is reached again, up to the realm it was sealed in. Each
+ * part is worth about the same minutes of play at its realm (the same number of kills' stones,
+ * stonesPerKill), and the realm it was sealed in takes what is left. The total is the seal's.
+ */
+export function sealPlan(sealed: { stones: number; realm: number }): { realm: number; stones: number }[] {
+  const top = Math.max(0, sealed.realm);
+  if (top === 0) return [{ realm: 0, stones: sealed.stones }];
+  // A tenth at birth, so the new life starts with something in hand; the rest by realm. A realm never
+  // gets less than the one before it (stones per kill dip here and there, and a later part that shrank
+  // read as a mistake).
+  const birth = Math.floor(sealed.stones * SEAL_AT_BIRTH);
+  let most = 1;
+  const weights = Array.from({ length: top }, (_, i) => (most = Math.max(most, stonesPerKill(i + 1))));
+  const sum = weights.reduce((a, b) => a + b, 0);
+  const rest = sealed.stones - birth;
+  const plan = [{ realm: 0, stones: birth }, ...weights.map((w, i) => ({ realm: i + 1, stones: i + 1 < top ? Math.floor((rest * w) / sum) : 0 }))];
+  plan[top].stones = sealed.stones - plan.slice(0, top).reduce((a, p) => a + p.stones, 0);
+  return plan;
+}
+
+/** The share of a seal handed over at birth. */
+export const SEAL_AT_BIRTH = 0.1;
+
+/** Stones of the waiting seal released by the realm you have reached and not yet paid out. */
+export function sealDue(state: GameState): number {
+  const sealed = sealWaiting(state);
+  if (!sealed) return 0;
+  const reached = sealPlan(sealed).filter((p) => p.realm <= state.player.realm).reduce((a, p) => a + p.stones, 0);
+  return Math.max(0, reached - (sealed.released ?? 0));
+}
+
+/** What the waiting seal still holds, and the parts to come: the realm each opens at. */
+export function sealStillHeld(state: GameState): { held: number; next: { realm: number; stones: number }[] } {
+  const sealed = sealWaiting(state);
+  if (!sealed) return { held: 0, next: [] };
+  return {
+    held: sealed.stones - (sealed.released ?? 0),
+    next: sealPlan(sealed).filter((p) => p.realm > state.player.realm && p.stones > 0),
+  };
+}
+
 export function openSealBlocker(state: GameState): string | null {
   const sealed = sealWaiting(state);
   if (!sealed) return 'Nothing is sealed for you.';
   if (!state.clan?.founded) return 'The clan’s hall is where it waits.';
-  if (state.player.realm < sealed.realm) return `It opens to ${realmTitle(sealed.realm)}.`;
+  if (sealDue(state) <= 0) {
+    const next = sealStillHeld(state).next[0];
+    return next ? `Its next part opens at ${realmTitle(next.realm)}.` : 'Nothing more is due.';
+  }
   return null;
 }
 
+/** Take the parts of the seal your realm has opened (each step does this as you reach a realm). */
 export function openSeal(g: GameContext): boolean {
   const s = g.state;
   const sealed = sealWaiting(s);
   if (!sealed || openSealBlocker(s)) return false;
-  inheritance(s).sealed = null;
-  earnStones(s, sealed.stones, 'Graves and inheritances');
-  g.log(`🏮 The seal in ${s.clan.name}’s hall breaks at your touch: ${amount(sealed.stones)} spirit stones, left for you by your blood.`, 'success');
+  const due = sealDue(s);
+  sealed.released = (sealed.released ?? 0) + due;
+  earnStones(s, due, 'Graves and inheritances');
+  const left = sealed.stones - sealed.released;
+  if (left <= 0) {
+    inheritance(s).sealed = null;
+    g.log(`🏮 The last of the seal in ${s.clan.name}’s hall opens to you: ${amount(due)} spirit stones, left for you by your blood.`, 'success');
+  } else {
+    g.log(`🏮 Part of the seal in ${s.clan.name}’s hall opens to you: ${amount(due)} spirit stones, left for you by your blood. ${amount(left)} more wait for the realms ahead.`, 'success');
+  }
   g.invalidate();
   return true;
 }

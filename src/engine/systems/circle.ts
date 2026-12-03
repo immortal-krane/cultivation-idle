@@ -39,6 +39,7 @@ import { affinity, changeAffinity, companionStats } from './companions';
 import { gainInsight } from './dao';
 import { friendTier } from './friendship';
 import { favourDao, natureOf } from './natures';
+import { inSeclusion } from './seclusion';
 
 // Your circle has a life (roadmap stage 60, Release 2; data/circle.ts, docs/STAGE-60-PEOPLE-PLAN.md).
 //
@@ -286,7 +287,10 @@ export function tickCircle(g: GameContext): void {
     c.day = day;
     return;
   }
+  const passed = day - c.day;
   c.day = day;
+  // A friend in mourning waits for your words while you are sealed away, as a companion's request does.
+  if (c.comfort && inSeclusion(s)) c.comfort.untilDay += passed;
   if (c.road && day >= c.road.untilDay) {
     c.road = null;
     g.invalidate();

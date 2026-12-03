@@ -32,7 +32,8 @@ export function setCoreSteady(g: GameContext, hours: number): boolean {
   if (s.player.realm !== CORE_REALM - 1) return false;
   if (hours !== 0 && !CORE_STEADY_CHOICES.some((c) => c.hours === hours)) return false;
   const sec = s.player.coreSteady?.sec ?? 0;
-  s.player.coreSteady = hours ? { hours, sec } : null;
+  // Forming it when ready keeps what was sat (hours 0), so changing your mind again picks it up.
+  s.player.coreSteady = hours || sec > 0 ? { hours, sec } : null;
   g.invalidate();
   return true;
 }
@@ -40,7 +41,7 @@ export function setCoreSteady(g: GameContext, hours: number): boolean {
 /** The steadying chosen, how far it has come, and whether it still holds the breakthrough back. */
 export function coreSteadyNow(state: GameState): { hours: number; sec: number; need: number; done: boolean } | null {
   const c = state.player.coreSteady;
-  if (!c || state.player.realm !== CORE_REALM - 1) return null;
+  if (!c || !c.hours || state.player.realm !== CORE_REALM - 1) return null;
   const need = c.hours * 3600;
   return { hours: c.hours, sec: c.sec, need, done: c.sec >= need };
 }
@@ -49,7 +50,7 @@ export function coreSteadyNow(state: GameState): { hours: number; sec: number; n
 export function tickCoreSteady(g: GameContext, dt: number): void {
   const s = g.state;
   const c = s.player.coreSteady;
-  if (!c || !coreSteadyOpen(s) || s.action?.type !== 'meditate' || dt <= 0) return;
+  if (!c || !c.hours || !coreSteadyOpen(s) || s.action?.type !== 'meditate' || dt <= 0) return;
   const need = c.hours * 3600;
   if (c.sec >= need) return;
   c.sec = Math.min(need, c.sec + dt);

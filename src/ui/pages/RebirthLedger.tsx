@@ -1,5 +1,7 @@
 import { ECHOES, VOWS } from '../../data/legacy';
+import { SKILL_ORDER, SKILLS } from '../../data/skills';
 import { echoOpen, rebirthLedger, vowOpen } from '../../engine/systems/legacy';
+import { HANDS_KEPT, handsKeptLevel } from '../../engine/systems/memory';
 import { useGame } from '../useGame';
 
 /** What going through the wheel means for this cultivator: kept, lost, gained. */
@@ -59,6 +61,37 @@ export function WheelChoices() {
           {picker(VOWS, s.legacy.vow, (id) => game.chooseVow(id), (id) => `, for +${VOWS.find((v) => v.id === id)!.imprintPct}% imprints`)}
         </>
       )}
+    </section>
+  );
+}
+
+/** Up to two crafts kept in hand: each begins the next life at half its best level (systems/memory.ts). */
+export function HandsKeptChoice() {
+  const game = useGame();
+  const s = game.state;
+  const kept = s.legacy.handsKept ?? [];
+  const open = SKILL_ORDER.filter((id) => handsKeptLevel(s, id) >= 2);
+  if (!open.length) return null;
+  return (
+    <section className="panel col">
+      <h2>Hands that remember</h2>
+      <span className="muted text-sm">
+        Choose up to {HANDS_KEPT} crafts. Each begins the next life at half the best level it has reached, as far as your realm lets you use it. The choice
+        stands for the lives after, until you change it.
+      </span>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(200px, 100%), 1fr))' }}>
+        {open.map((id) => {
+          const on = kept.includes(id);
+          return (
+            <label key={id} className="row text-sm" style={{ gap: 6 }}>
+              <input type="checkbox" checked={on} disabled={!on && kept.length >= HANDS_KEPT} onChange={(e) => game.chooseHandsKept(id, e.target.checked)} />
+              <span>
+                <span aria-hidden="true">{SKILLS[id].icon}</span> {SKILLS[id].name}, from level {handsKeptLevel(s, id)}
+              </span>
+            </label>
+          );
+        })}
+      </div>
     </section>
   );
 }

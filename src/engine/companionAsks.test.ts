@@ -88,6 +88,23 @@ describe('what your companion asks of you', () => {
     expect(g.state.companions.ask).toBeNull();
     expect(g.state.companions.affinity.huaLian).toBeLessThan(90);
   });
+
+  // LauCaRo: a two-hour seclusion left companions cross at "ignoring their requests".
+  it('waits while you are in seclusion, and no new request comes', () => {
+    const g = game();
+    g.state.companions.ask = ask({ kind: 'gift', itemId: 'spirit_grass', qty: 1, untilDay: 51 });
+    g.state.seclusion.termId = 'short' as never;
+    days(g, 30);
+    expect(g.state.companions.ask?.untilDay).toBe(81);
+    expect(g.state.companions.affinity.huaLian).toBe(90);
+    g.state.companions.ask = null;
+    days(g, 60);
+    expect(g.state.companions.ask).toBeNull();
+    g.state.seclusion.termId = null;
+    g.state.companions.ask = ask({ kind: 'gift', itemId: 'spirit_grass', qty: 1, untilDay: 150 });
+    days(g, 2);
+    expect(g.state.companions.ask).not.toBeNull();
+  });
 });
 
 describe('outings together', () => {

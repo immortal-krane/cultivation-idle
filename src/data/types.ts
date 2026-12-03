@@ -218,7 +218,7 @@ export interface ItemDef {
   road?: 'map' | 'recipe' | 'key' | 'token' | 'echo' | 'glint';
 }
 
-export type ToolKind = 'furnace' | 'hammer' | 'flame' | 'brush' | 'compass' | 'wok' | 'knife' | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus';
+export type ToolKind = 'furnace' | 'hammer' | 'flame' | 'brush' | 'compass' | 'wok' | 'knife' | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
 export interface TalismanEffect {
   combat?:

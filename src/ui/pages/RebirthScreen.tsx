@@ -3,7 +3,7 @@ import { OLD_AGE_IMPRINT_MULT } from '../../data/legacy';
 import { realmStageName } from '../../data/realms';
 import { RealmEmblem } from '../art/Art';
 import { PerkShop } from './LegacyPage';
-import { RebirthLedgerPanel, WheelChoices } from './RebirthLedger';
+import { HandsKeptChoice, RebirthLedgerPanel, WheelChoices } from './RebirthLedger';
 import { fmt } from '../format';
 import { RecordLines } from './LifeRecord';
 import { useGame } from '../useGame';
@@ -86,6 +86,7 @@ export function RebirthScreen() {
         </section>
 
         <WheelChoices />
+        <HandsKeptChoice />
 
         <section className="panel col">
           <h2>What the wheel takes and gives</h2>

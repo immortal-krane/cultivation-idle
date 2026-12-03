@@ -33,13 +33,14 @@ import {
   pairBlocker,
   beastName,
   canEvolve,
+  canMoveBeast,
   evolveNeeds,
   feelingOf,
   feelingWhy,
   isEvolved,
 } from '../../engine/systems/beasts';
 import { attuneCheck, mansionCap, mansionRank, readingBlocker, readingCost, rerollCheck, rerollCost } from '../../engine/systems/divination';
-import { combatPuppetIn, combatPuppetSlots, EXTRA_PUPPET_SHARE, hasCombatPuppetSlot, PUPPETEER_SLOT_LEVELS, puppetPowerMult, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
+import { combatPuppetIn, combatPuppetSlots, EXTRA_PUPPET_SHARE, hasCombatPuppetSlot, PUPPET_LAYOUTS_MAX, PUPPETEER_SLOT_LEVELS, puppetLayoutInUse, puppetLayoutMissing, puppetLayouts, puppetPowerMult, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
 import { spiritualSense } from '../../engine/systems/sense';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
 import { eggCheck, eggRequirements } from '../../engine/systems/beasts';
@@ -110,7 +111,7 @@ export function BeastPanel() {
       <section className="panel col mb-4">
         <div className="spread wrap">
           <h3>Your Beasts ({s.beasts.owned.length})</h3>
-          <span className="faint">Beasts cannot grow past your Beast Taming level ({beastLevelCap(s)}).</span>
+          <span className="faint">Beasts cannot grow past your Beast Taming level ({beastLevelCap(s)}). Star a beast to keep it at the top, and use ↑ ↓ to set your own order.</span>
         </div>
         <div role="status" className="jade text-sm">
           {lastBind &&
@@ -440,6 +441,15 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
         {breeding && <span className="tag state-tag">In the pen</span>}
         {justBound && <span className="tag state-tag">Just bound</span>}
         <span className="tag">{growthStage(level)}</span>
+        {/* Your own order (Guildhart): a beast moves past others of its own mark, starred among starred. */}
+        <span className="row" style={{ gap: 4 }}>
+          <button className="small" disabled={!canMoveBeast(s, uid, -1)} aria-label={`Move ${name} #${uid} earlier`} title="Move earlier on this page" onClick={() => game.moveBeast(uid, -1)}>
+            ↑
+          </button>
+          <button className="small" disabled={!canMoveBeast(s, uid, 1)} aria-label={`Move ${name} #${uid} later`} title="Move later on this page" onClick={() => game.moveBeast(uid, 1)}>
+            ↓
+          </button>
+        </span>
       </div>
       <div className="faint text-xs">{evolved ? EVOLUTIONS[beast.species]?.line : species.description}</div>
       <div className="spread faint text-xs">
@@ -715,8 +725,72 @@ export function PuppetPanel() {
         ))}
         <CombatPuppetSlots />
       </div>
+      <PuppetLayouts />
       <TreatiseShelf />
     </section>
+  );
+}
+
+/**
+ * Worker layouts (Ava, Legion: "saved puppet setups like formations"): the worker slots kept under a
+ * name and laid out again with one press, from the puppets you hold, saying what is short.
+ */
+function PuppetLayouts() {
+  const game = useGame();
+  const s = game.state;
+  const [name, setName] = useState('');
+  const layouts = puppetLayouts(s);
+  const describe = (workers: { puppet: string | null; actionId: string | null }[]) => {
+    const parts = workers.flatMap((w) => (w.puppet ? [`${PUPPET_BY_ITEM[w.puppet]?.name ?? w.puppet}${w.actionId ? `: ${SKILL_ACTIONS[w.actionId]?.name ?? w.actionId}` : ', idle'}`] : []));
+    return parts.length ? parts.join(' · ') : 'Every slot empty';
+  };
+  return (
+    <div className="card col" style={{ gap: 6 }}>
+      <strong>Worker layouts</strong>
+      <span className="faint text-xs detail-2">
+        Keep your worker slots as a layout and lay them out again with one press: which puppet sits where and what it does. Up to {PUPPET_LAYOUTS_MAX}.
+      </span>
+      {layouts.map((layout, i) => {
+        const inUse = puppetLayoutInUse(s, layout);
+        const missing = puppetLayoutMissing(s, layout);
+        return (
+          <div key={i} className={`card col ${inUse ? 'active' : ''}`} style={{ gap: 4 }} aria-current={inUse ? 'true' : undefined}>
+            <strong>
+              {layout.name} {inUse && <span className="tag jade">In use</span>}
+            </strong>
+            <span className="muted text-xs">{describe(layout.workers)}</span>
+            {missing.length > 0 && <span className="warning-text text-xs">Short of: {missing.join(', ')}</span>}
+            <div className="row wrap">
+              <button className="small" disabled={inUse} onClick={() => game.loadPuppetLayout(i)}>
+                {inUse ? 'Laid out' : 'Lay out'}
+              </button>
+              <button className="small" onClick={() => game.savePuppetLayout(i, layout.name)}>
+                Save the slots as they are now
+              </button>
+              <ConfirmButton className="small" question={`Forget the layout "${layout.name}"?`} confirm="Forget it" onConfirm={() => game.deletePuppetLayout(i)}>
+                Forget
+              </ConfirmButton>
+            </div>
+          </div>
+        );
+      })}
+      {layouts.length < PUPPET_LAYOUTS_MAX && (
+        <div className="row wrap">
+          <label className="row stack-1 text-sm">
+            Name
+            <input aria-label="Name for a new worker layout" placeholder={`Layout ${layouts.length + 1}`} maxLength={24} value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <button
+            onClick={() => {
+              game.savePuppetLayout(layouts.length, name);
+              setName('');
+            }}
+          >
+            Save the slots as a layout
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -817,6 +891,8 @@ function WorkerSlot({ index }: { index: number }) {
   const actions = [...can, ...cannot];
   const check = w.actionId ? workerActionCheck(s, index, w.actionId) : null;
   const interval = def ? effectiveInterval(game, def) : 1;
+  const empties = s.puppets.workers.slice(0, workerSlotCount(s)).filter((x) => !x.puppet).length;
+  const spare = s.bank[w.puppet!] ?? 0;
   return (
     <div className={`card ${def && check?.ok ? 'active' : ''}`}>
       <strong>
@@ -847,6 +923,13 @@ function WorkerSlot({ index }: { index: number }) {
       {def && <Bar value={w.progressSec} max={interval} />}
       {def && <span className="faint text-xs">{(interval / workerSpeed(s, puppet)).toFixed(1)}s per {def.outputs[0] && ITEMS[def.outputs[0].itemId].name}</span>}
       {check && !check.ok && <span className="danger-text text-xs">{check.reason}</span>}
+      {/* Legion: the same puppet in every slot, on the same task, without choosing it slot by slot. */}
+      {empties > 0 && spare > 0 && (
+        <button className="small" onClick={() => game.fillEmptyWorkers(index)}>
+          Put a {puppet.name} in {Math.min(empties, spare) > 1 ? `each of ${Math.min(empties, spare)} empty slots` : 'an empty slot'}
+          {def ? `, on ${def.name}` : ', idle'}
+        </button>
+      )}
       <button className="small danger" onClick={() => game.removeWorker(index)}>
         Remove puppet
       </button>

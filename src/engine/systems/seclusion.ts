@@ -193,7 +193,11 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
   // A moment still waiting when the door opens takes its default.
   if (s.seclusion.moment) answerMoment(ctx, MOMENTS[s.seclusion.moment.kind].fallback, true);
   if (landed.taken > 0) feedDaos(ctx, ['wisdom'], landed.taken * 0.25);
-  if (early) s.player.daoHeart = Math.max(0, s.player.daoHeart - exit.heartLoss);
+  if (early) {
+    s.player.daoHeart = Math.max(0, s.player.daoHeart - exit.heartLoss);
+    // Remembered, so a breakthrough's trial can quote it (systems/heartDemon.ts).
+    addStat(s, 'seclusionsBroken');
+  }
   // A term served to its end, for the deed a realm's peak may ask (systems/peak.ts).
   else addStat(s, 'seclusionsServed');
 

@@ -18,9 +18,9 @@ import {
   masterBlocker,
   masterHere,
   masterTaught,
-  openSealBlocker,
   roughStones,
   sealBlocker,
+  sealStillHeld,
   sealWaiting,
 } from '../engine/systems/finds';
 import { spiritualSense } from '../engine/systems/sense';
@@ -225,6 +225,35 @@ export function BelowPanel() {
   );
 }
 
+/** What an earlier life's seal still holds, and the realm each part to come opens at. */
+function SealStillHeld({ life, realm, held, next, hall }: { life: number; realm: number; held: number; next: { realm: number; stones: number }[]; hall: boolean }) {
+  const soon = next.slice(0, 3);
+  const later = next.slice(3);
+  const laterStones = later.reduce((a, p) => a + p.stones, 0);
+  return (
+    <div className="col" style={{ gap: 4 }}>
+      <span className="text-sm">
+        {fmtInt(held)} spirit stones still sealed by life {life}. A part opens to you as you reach each realm again, each worth about the same time at that realm, and the last at {realmTitle(realm)}.
+      </span>
+      {!hall && <span className="muted text-sm">It waits in the clan’s hall: found the clan again to take it.</span>}
+      {soon.length > 0 && (
+        <ul className="col text-sm" style={{ gap: 2, margin: 0, paddingLeft: 18 }}>
+          {soon.map((p) => (
+            <li key={p.realm}>
+              <span className="num">{fmtInt(p.stones)}</span> at {realmTitle(p.realm)}
+            </li>
+          ))}
+          {later.length > 0 && (
+            <li>
+              <span className="num">{fmtInt(laterStones)}</span> more over the {later.length} realms after, up to {realmTitle(later[later.length - 1].realm)}
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 /** On the Clan page: seal stones for the next of your blood, or open what an earlier life sealed. */
 export function BloodlineSeal() {
   const game = useGame();
@@ -232,24 +261,15 @@ export function BloodlineSeal() {
   const most = Math.floor(s.spiritStones * SEAL_MAX_SHARE);
   const [amount, setAmount] = useState(0);
   const waiting = sealWaiting(s);
-  const openBlocker = openSealBlocker(s);
+  const held = sealStillHeld(s);
   const blocker = sealBlocker(s, amount);
   return (
     <>
       <div className="section-title">Sealed for your blood</div>
       <section className="panel col mb-4" style={{ gap: 8 }}>
-        {waiting && (
-          <div className="spread wrap">
-            <span className="text-sm">
-              {fmtInt(waiting.stones)} spirit stones, sealed by life {waiting.life} for the first of the blood to reach {realmTitle(waiting.realm)}.
-            </span>
-            <button className="small primary" disabled={!!openBlocker} title={openBlocker ?? undefined} onClick={() => game.openSeal()}>
-              Break the seal
-            </button>
-          </div>
-        )}
+        {waiting && <SealStillHeld life={waiting.life} realm={waiting.realm} held={held.held} next={held.next} hall={s.clan.founded} />}
         <span className="muted text-sm">
-          Seal up to half of what you hold in the clan’s hall, once a life. The next of your blood opens it on reaching the realm you are in now, {realmTitle(s.player.realm)}.
+          Seal up to half of what you hold in the clan’s hall, once a life. The next of your blood takes a part of it at birth and more at each realm they reach, the last at the realm you are in now, {realmTitle(s.player.realm)}.
         </span>
         <div className="row wrap">
           <label className="row">
