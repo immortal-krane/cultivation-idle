@@ -24,6 +24,7 @@ import {
   PURITY_STEP_NAMES,
   PURITY_STEPS,
   BLOODLINES,
+  type BloodFind,
   type BloodlineDef,
   DAO_BODY_REALM,
   DAO_STANCE_MULT,
@@ -419,10 +420,37 @@ export function bloodlineDef(state: GameState, id: string | null | undefined): B
   };
 }
 
-/** The bloodlines you can choose at Blood Refining: the six, and your own once a life has founded it. */
+/** How far a deed that reveals a bloodline has gone, and how far it must. */
+export function findProgress(state: GameState, f: BloodFind): number {
+  switch (f.kind) {
+    case 'hatch':
+      return state.codex.beasts[f.id] ?? 0;
+    case 'kill':
+      return state.stats[`kill_${f.id}`] ?? 0;
+    case 'stat':
+      return state.stats[f.id] ?? 0;
+    case 'clear':
+      return state.secretRealms.clears[f.id] ?? 0;
+    case 'lives':
+      return state.legacy.lives;
+  }
+}
+
+/**
+ * Whether a bloodline is known to you: the first six always; the other eighteen once their deed is
+ * done in any life, or once you carry one (born with it, chosen, or awakened by a past life).
+ */
+export function bloodlineFound(state: GameState, b: BloodlineDef): boolean {
+  if (!b.find) return true;
+  if (state.bodyRoad.bloodline === b.id || state.legacy.bodyRoad?.bornTrait === b.id || state.legacy.bodyRoad?.bloodline === b.id) return true;
+  return findProgress(state, b.find) >= b.find.count;
+}
+
+/** The bloodlines you can choose at Blood Refining: the six, the ones found, and your own once a life has founded it. */
 export function bloodlineChoices(state: GameState): BloodlineDef[] {
   const own = bloodlineDef(state, FOUNDED_ID);
-  return own ? [...BLOODLINES, own] : BLOODLINES;
+  const known = BLOODLINES.filter((b) => bloodlineFound(state, b));
+  return own ? [...known, own] : known;
 }
 
 /** How pure the blood you carry runs, 0 to 100. */
@@ -515,7 +543,7 @@ export function hasAwakened(state: GameState, id: string): boolean {
 export function chooseBloodline(g: GameContext, id: string): boolean {
   const s = g.state;
   const def = bloodlineDef(s, id);
-  if (s.bodyRoad.realm < BLOODLINE_REALM || s.bodyRoad.bloodline || !def) return false;
+  if (s.bodyRoad.realm < BLOODLINE_REALM || s.bodyRoad.bloodline || !def || !bloodlineFound(s, def)) return false;
   // The blood you were born carrying keeps the purity it had; a new choice starts from what past lives left.
   const born = s.legacy.bodyRoad?.bornTrait === id ? (s.bodyRoad.purity ?? 0) : 0;
   s.bodyRoad.bloodline = id;
@@ -588,6 +616,14 @@ export function bodyRoadModifierSources(state: GameState): { source: string; mod
   if (blood) {
     const step = purityStep(bloodPurity(state));
     for (let i = 0; i < step; i++) out.push({ source: `${PURITY_STEP_NAMES[i]} (${blood.name})`, modifiers: blood.purityGifts[i] });
+    // The trait's own bonuses, and what awakening adds (the eighteen found in the world).
+    if (blood.traitMods?.length) out.push({ source: `${blood.trait.name} (${blood.name})`, modifiers: blood.traitMods });
+    const awake = hasAwakened(state, blood.id);
+    if (awake && blood.awakenedMods?.length) out.push({ source: `${blood.name}, awakened`, modifiers: blood.awakenedMods });
+    // The Ancestral Soul Bell rings once for every life lived.
+    if (awake && blood.id === 'ancestralSoulBell' && state.legacy.lives > 0) {
+      out.push({ source: `${blood.name}, awakened`, modifiers: [{ key: 'cultivationPct', value: Math.min(BLOODLINE_NUMBERS.bellMaxPct, state.legacy.lives * BLOODLINE_NUMBERS.bellPerLifePct) }] });
+    }
     const f = state.legacy.bodyRoad?.founded;
     if (blood.id === FOUNDED_ID && f && f.modifiers.length) out.push({ source: `${f.name}, founded`, modifiers: f.modifiers });
   }

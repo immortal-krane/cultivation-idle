@@ -1005,6 +1005,10 @@ function InventionPanel() {
  * found, saying what it wants once your level reaches it, and Experiment: one of anything you hold
  * into the cauldron or wok.
  */
+// One formatter for the ingredient list's counts: `toLocaleString()` builds a new one on every call,
+// and a full ring has hundreds of ingredients (about 95 ms of Alchemy's first opening, docs/PERF_AUDIT.md).
+const HELD_COUNT = new Intl.NumberFormat();
+
 function ExperimentPanel({ skill }: { skill: SkillId }) {
   const game = useGame();
   const s = game.state;
@@ -1034,7 +1038,7 @@ function ExperimentPanel({ skill }: { skill: SkillId }) {
             <option value="">Choose an ingredient…</option>
             {held.map((id) => (
               <option key={id} value={id}>
-                {ITEMS[id].icon} {ITEMS[id].name} ({(s.bank[id] ?? 0).toLocaleString()})
+                {ITEMS[id].icon} {ITEMS[id].name} ({HELD_COUNT.format(s.bank[id] ?? 0)})
               </option>
             ))}
           </SteadySelect>

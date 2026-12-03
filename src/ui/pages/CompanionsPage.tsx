@@ -302,7 +302,7 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
           <label className="setting-row">
             <span>
               Dual cultivation
-              <div className="faint text-xs">Meditate together for faster, steadier cultivation.</div>
+              <div className="faint text-xs">Meditate together for faster, steadier cultivation. Your partner cultivates half again as fast while you do (a rival already keeps pace with you).</div>
             </span>
             <input type="checkbox" checked={s.companions.dualCultivation} onChange={(e) => game.setDualCultivation(e.target.checked)} />
           </label>

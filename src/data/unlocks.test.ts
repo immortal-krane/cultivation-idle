@@ -255,10 +255,12 @@ describe('what a page says opens it', () => {
     return s;
   };
   const cases = UNLOCKS.flatMap((u) => {
-    // "Reach Grade 2 · Qi Refining, Level 3": the realm's title, then its level.
-    const m = /^Reach (.+?)(?:, Level (\d+))?$/.exec(u.requirement);
+    // "Reach Grade 2 · Qi Refining, Level 3": the realm's title, then its stage by the name the
+    // realm gives it ("Level 3" early on, "Middle Stage" from Core Formation).
+    const m = /^Reach (.+?)(?:, (.+))?$/.exec(u.requirement);
     const realm = m ? REALMS.findIndex((r) => realmTitle(r.index) === m[1]) : -1;
-    return u.when && realm >= 0 ? [{ u, realm, stage: m![2] ? Number(m![2]) - 1 : 0 }] : [];
+    const stage = realm >= 0 && m![2] ? REALMS[realm].stageNames.indexOf(m![2]) : 0;
+    return u.when && realm >= 0 && stage >= 0 ? [{ u, realm, stage }] : [];
   });
 
   it('covers the pages whose requirement is a realm and level', () => {

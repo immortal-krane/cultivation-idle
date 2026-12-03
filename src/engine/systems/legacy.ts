@@ -31,11 +31,13 @@ import {
   VOW_FROM_LIFE,
 } from '../../data/legacy';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, realmTitle, SOUL_STRENGTHS } from '../../data/realms';
+import { UNIVERSES, type UniverseKey } from '../../data/universe';
 import { COMPANION_BY_ID, ETERNAL_VOW_AFFINITY, ETERNAL_VOW_LEVEL, RIVAL_COURT_RELATION } from '../../data/companions';
 import { pronouns } from '../../data/pronouns';
 import { bondLevel } from './companions';
 import type { BonusLayer, Modifier, SkillId } from '../../data/types';
 import { SKILLS } from '../../data/skills';
+import { BEAST_WAITS_PERK, beastName, carryKeptBeast, keptBeast } from './beasts';
 import { applyHandsKept, awakenDaos, handsKeptLevel, keepHands, rememberLife } from './memory';
 import { lifeRecord } from './lifeMarks';
 import { echoesOfLife, keepEchoes } from './lifeEchoes';
@@ -61,9 +63,15 @@ export function lifespanShare(state: GameState, mods: ModifierTotals): number {
   return Math.max(LIFESPAN_SHARE_FLOOR, 1 + pct / 100);
 }
 
-export function effectiveLifespan(state: GameState, mods: ModifierTotals): number {
+/** The lifespan before anything was burned from it. */
+export function wholeLifespan(state: GameState, mods: ModifierTotals): number {
   // A share (Ageless) grows with the realm; a flat number of years stops mattering a few realms on.
   return (REALMS[state.player.realm].lifespan + state.player.lifespanBonus + mods.lifespanFlat) * lifespanShare(state, mods);
+}
+
+export function effectiveLifespan(state: GameState, mods: ModifierTotals): number {
+  // What was burned is a share of the whole, so a breakthrough doubles what is left and not what is gone.
+  return wholeLifespan(state, mods) * (1 - Math.max(0, Math.min(1, state.player.lifeBurned ?? 0)));
 }
 
 /**
@@ -231,7 +239,19 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   if (state.clan.founded) keep.push(`${state.clan.name}: your clan's name and seat`);
   // Your own sect does not follow you, and the list never said so (lan0306, 2026-11-12).
   if (state.ownSect.founded) lose.push(`${state.ownSect.name}, the sect you founded: its halls, disciples and every sect that submitted to it`);
-  if (state.legacy.universe.epoch > 0) keep.push('Your universe');
+  if (state.legacy.universe.epoch + state.legacy.universe2.epoch > 0) keep.push('Your universe, and the bonus of every epoch formed');
+  // An epoch underway is paid for: it goes on taking shape in the next life (systems/universe.ts).
+  for (const which of Object.keys(UNIVERSES) as UniverseKey[]) {
+    const u = which === 'first' ? state.legacy.universe : state.legacy.universe2;
+    const epoch = UNIVERSES[which].epochs[u.epoch];
+    if (!u.begun || !epoch) continue;
+    const left = Math.max(0, epoch.hours - u.hours);
+    keep.push(
+      left > 0
+        ? `The ${epoch.name}, underway: its ${Math.round(u.hours)} of ${epoch.hours} hours, and it goes on taking shape from your first day (the next epoch still waits for ${realmTitle(UNIVERSES[which].realm)})`
+        : `The ${epoch.name}, whole: its shape can be chosen in the next life`,
+    );
+  }
   // rebirthState hands `divination` and `daily` over whole and drops `gu`: say each, from the same fields.
   const mansions = Object.values(state.divination.mansions).filter((n) => n > 0).length;
   if (mansions) keep.push(`${plural(mansions, 'star mansion')} and their ranks`);
@@ -250,6 +270,11 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   const gain: string[] = [];
   const memory = perkRank(state, 'skillRetention');
   if (memory) gain.push(`Skills learn ${1 + 2 * memory}× faster until they are back where they were`);
+  if (has(BEAST_WAITS_PERK)) {
+    const beast = keptBeast(state);
+    if (beast) keep.push(`${beastName(beast)}, as an egg: its kind${beast.gift ? ' and its gift' : ''}, not its level or its blood`);
+    else if (state.beasts.owned.length) lose.push('No beast is chosen to wait for you (The Beast That Waits)');
+  }
   for (const id of state.legacy.handsKept ?? []) gain.push(`${SKILLS[id]?.name ?? id} kept in hand: it begins at level ${handsKeptLevel(state, id)}`);
   gain.unshift(`${amount(state.legacy.ending ? state.legacy.ending.imprints : lifeImprints(state, 'voluntary'))} Dao Imprints from this life`);
   const turned = wheelTurnings(state);
@@ -430,6 +455,8 @@ export function rebirthState(old: GameState): GameState | null {
   }
   // Crafts kept in hand begin at half their best level (memory.ts).
   applyHandsKept(old, next);
+  // The Beast That Waits: the one chosen comes back as an egg, its kind and gift kept (beasts.ts).
+  carryKeptBeast(old, next);
   // The art the Eternal Soul carries through rebirth (the Soul Road).
   const kept = old.legacy.soulKept;
   if (kept && !next.player.learnedTechniques.includes(kept)) next.player.learnedTechniques = [...next.player.learnedTechniques, kept];
@@ -578,13 +605,49 @@ export function lifeStatus(state: GameState, mods: ModifierTotals): LifeStatus {
   };
 }
 
+/**
+ * What a burn would do now: shown before you confirm it, and exactly what burnLife then takes.
+ * Every number is of the life as you have it, lifespan bonuses and all.
+ */
+export interface BurnPreview {
+  /** Years it takes from this life. */
+  years: number;
+  /** Years left before the lifespan runs out, now and afterwards. */
+  leftNow: number;
+  leftAfter: number;
+  /** The share of this life burned, now and afterwards (0 to 1). */
+  burnedNow: number;
+  burnedAfter: number;
+  /** What the same burn would cost next time, having made this one. */
+  yearsNext: number;
+  /** What it gives, and for how long (real seconds). */
+  modifiers: Modifier[];
+  durationSec: number;
+}
+
+/** The share of the whole life that `years` are, and so what burning them adds to player.lifeBurned. */
+function shareOfLife(state: GameState, mods: ModifierTotals, years: number): number {
+  const whole = wholeLifespan(state, mods);
+  return whole > 0 ? years / whole : 1;
+}
+
+export function burnPreview(state: GameState, mods: ModifierTotals, id: string): BurnPreview | null {
+  const def = LIFE_BURN_BY_ID[id];
+  if (!def) return null;
+  const burnedNow = state.player.lifeBurned ?? 0;
+  const years = burnYears(def, state.player.realm, burnedNow);
+  const burnedAfter = Math.min(1, burnedNow + shareOfLife(state, mods, years));
+  const leftNow = yearsLeft(state, mods);
+  return { years, leftNow, leftAfter: leftNow - years, burnedNow, burnedAfter, yearsNext: burnYears(def, state.player.realm, burnedAfter), modifiers: def.buff.modifiers, durationSec: def.buff.durationSec };
+}
+
 /** Why this burn cannot be made now, or null. */
 export function burnBlocker(state: GameState, mods: ModifierTotals, id: string): string | null {
-  const def = LIFE_BURN_BY_ID[id];
-  if (!def) return 'No such burning.';
+  const pv = burnPreview(state, mods, id);
+  if (!pv) return 'No such burning.';
   if (!state.created || state.legacy.ending) return 'There is no life to burn.';
   if (ageless(state)) return 'Your years have stopped counting. There are none to burn.';
-  if (yearsLeft(state, mods) - burnYears(def, state.player.realm) < BURN_FLOOR_YEARS) return `It would leave you fewer than ${BURN_FLOOR_YEARS} years.`;
+  if (pv.leftAfter < BURN_FLOOR_YEARS) return `It would leave you fewer than ${BURN_FLOOR_YEARS} years.`;
   return null;
 }
 
@@ -593,10 +656,11 @@ export function burnLife(g: GameContext, id: string): boolean {
   const s = g.state;
   if (burnBlocker(s, g.mods(), id)) return false;
   const def = LIFE_BURN_BY_ID[id];
-  const years = burnYears(def, s.player.realm);
-  // The years are taken from the life as you have it: the bonus counts before the lifespan share, so
-  // taking `years` from it cost twice that at +100% lifespan (review F37).
-  s.player.lifespanBonus -= years / lifespanShare(s, g.mods());
+  const pv = burnPreview(s, g.mods(), id)!;
+  const years = pv.years;
+  // The years are taken from the life as you have it, as a share of the whole of it (review F37: a
+  // lifespan bonus must not make them cost more than was shown).
+  s.player.lifeBurned = pv.burnedAfter;
   s.buffs = s.buffs.filter((b) => b.id !== `lifeBurn_${def.id}`);
   s.buffs.push({ id: `lifeBurn_${def.id}`, name: def.buff.name, kind: 'pill', modifiers: def.buff.modifiers, remainingSec: def.buff.durationSec });
   addStat(s, 'yearsBurned', years);
@@ -628,7 +692,7 @@ export function hourglassHeld(state: GameState): boolean {
 
 export function hourglassPreview(state: GameState): HourglassPreview {
   const level = Math.min(HOURGLASS_MAX_LEVEL, (state.treasures.hourglassLevel ?? 0) + 1);
-  return { years: hourglassYears(state.player.realm), pct: hourglassPct(level), durationSec: HOURGLASS_DURATION_SEC, level, floorYears: 0 };
+  return { years: hourglassYears(state.player.realm, state.player.lifeBurned ?? 0), pct: hourglassPct(level), durationSec: HOURGLASS_DURATION_SEC, level, floorYears: 0 };
 }
 
 /** The years it will never take you below: a tenth of your lifespan, and never fewer than the burns' floor. */
@@ -653,7 +717,7 @@ export function turnHourglass(g: GameContext): boolean {
   const s = g.state;
   if (hourglassBlocker(s, g.mods(), g.catchingUp?.() ?? false)) return false;
   const pv = hourglassPreview(s);
-  s.player.lifespanBonus -= pv.years / lifespanShare(s, g.mods());
+  s.player.lifeBurned = Math.min(1, (s.player.lifeBurned ?? 0) + shareOfLife(s, g.mods(), pv.years));
   s.treasures.hourglassLevel = pv.level;
   s.buffs = s.buffs.filter((b) => b.id !== HOURGLASS_BUFF_ID);
   s.buffs.push({ id: HOURGLASS_BUFF_ID, name: 'Borrowed Years', kind: 'pill', modifiers: [{ key: 'cultivationMorePct', value: pv.pct }], remainingSec: pv.durationSec });

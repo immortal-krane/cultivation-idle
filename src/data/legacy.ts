@@ -104,6 +104,7 @@ export const PERKS: PerkDef[] = [
   { id: 'rememberedManuals', name: 'Remembered Scriptures', icon: '📖', kind: 'birth', maxRank: 1, baseCost: 30, growth: 1, description: 'Every cultivation manual you learned stays in your memory. Techniques are kept by Remembered Arts, in the Body branch.' },
   { id: 'rememberedTechniques', name: 'Remembered Arts', icon: '📜', kind: 'birth', maxRank: 1, baseCost: 40, growth: 1, description: 'Every combat technique and every forging method for a forged body you learned stays in your memory. Cultivation manuals are kept by Remembered Scriptures, in the Life branch.' },
   { id: 'soulBoundAbode', name: 'Soul-Bound Abode', icon: '🏡', kind: 'birth', maxRank: 1, baseCost: 60, growth: 1, description: 'Your cave abode, location and rooms, waits for you in the next life.' },
+  { id: 'beastThatWaits', name: 'The Beast That Waits', icon: '🥚', kind: 'birth', maxRank: 1, baseCost: 120, growth: 1, description: 'One beast you choose before the wheel returns as an egg in the next life, the same kind with the same gift. Its level, its evolution and its blood purity stay with the life that raised it. It hatches at the ordinary pace once you have a beast pen.' },
   { id: 'cultivationMemory', name: 'Echoes of Cultivation', icon: '🧘', kind: 'passive', maxRank: 10, baseCost: 6, growth: 1.35, perRank: [{ key: 'cultivationPct', value: 5 }], description: 'Your soul remembers the way qi flows.' },
   { id: 'craftMemory', name: 'Craftsman’s Soul', icon: '⚒️', kind: 'passive', maxRank: 5, baseCost: 5, growth: 1.4, perRank: [{ key: 'skillXpPct', value: 4 }], description: 'Hands that have worked for a thousand years learn quickly.' },
   { id: 'daoMemory', name: 'Dao Memory', icon: '☯️', kind: 'passive', maxRank: 5, baseCost: 6, growth: 1.4, perRank: [{ key: 'insightPct', value: 5 }], description: 'Truths once grasped come easier: more Dao insight, in every life.' },
@@ -226,6 +227,7 @@ export const TREE: TreeNode[] = [
   { perk: 'rememberedManuals', branch: 'life', ring: 3, side: -1, from: ['inheritedWealth'] },
   { perk: 'pillTolerance', branch: 'life', ring: 3, side: 1, from: ['inheritedWealth'] },
   { perk: 'soulBoundAbode', branch: 'life', ring: 4, side: 0, from: ['rememberedManuals', 'pillTolerance'] },
+  { perk: 'beastThatWaits', branch: 'life', ring: 4, side: -1, from: ['rememberedManuals'] },
 
   // The keystones, at the end of each branch.
   { perk: 'heartOfFurnace', branch: 'cultivation', ring: 5, side: 0, from: ['purityRemembered', 'unshakenBase'], needs: 'all', tier: 'keystone' },

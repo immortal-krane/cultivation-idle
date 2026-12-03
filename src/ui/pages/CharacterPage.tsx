@@ -37,14 +37,14 @@ import { BIO_MAX } from '../../engine/state';
 import { usePageTab } from '../usePageTab';
 import { useFocusRequest } from '../focus';
 import { AlmanacPanel } from './AlmanacPage';
-import { describeModifier, duration, fmt, fmtBar, fmtInt, modifierLabel } from '../format';
+import { describeModifier, duration, fmt, fmtBar, fmtInt, modifierLabel, pct } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
 import { earnedTitles, groupTitles, strongestTitles, titleBonus, titleName, TITLES, wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
-import { LIFE_BURNS, burnYears } from '../../data/lifespan';
-import { burnBlocker, hourglassBlocker, hourglassHeld, hourglassPreview, lifeStatus, yearsLeft, type LifeStatus } from '../../engine/systems/legacy';
+import { LIFE_BURNS, burnDearer } from '../../data/lifespan';
+import { burnBlocker, burnPreview, hourglassBlocker, hourglassHeld, hourglassPreview, lifeStatus, yearsLeft, type LifeStatus } from '../../engine/systems/legacy';
 import { PROFILE_STATUSES } from '../../data/profileStatus';
 import { HOURGLASS_MAX_LEVEL } from '../../data/lifespan';
 import { standing } from '../../engine/systems/recognition';
@@ -863,10 +863,20 @@ function LifespanPanel() {
           Burn lifespan
         </summary>
         <div className="col stack-1" style={{ marginTop: 6 }}>
-          <span className="faint text-xs">Years of this life spent for a burst of power. They are gone for good; burning again refreshes the burst rather than stacking it.</span>
+          <span className="faint text-xs">
+            Years of this life spent for a burst of power. They are gone for good, a breakthrough does not win them back, and a life that has
+            been burned burns dearer: every burn raises the price of the next. Burning again refreshes the burst rather than stacking it.
+          </span>
+          {(s.player.lifeBurned ?? 0) > 0 && (
+            <span className="warning-text text-xs">
+              {pct(s.player.lifeBurned ?? 0, 1)} of this life is burned. Every burn now costs {pct(burnDearer(s.player.lifeBurned ?? 0) - 1)} more than its first price.
+            </span>
+          )}
           {LIFE_BURNS.map((b) => {
             const blocked = burnBlocker(s, mods, b.id);
-            const years = burnYears(b, s.player.realm);
+            const pv = burnPreview(s, mods, b.id)!;
+            const years = pv.years;
+            const gives = b.buff.modifiers.map((m) => describeModifier(m.key, m.value)).join(', ');
             // Already burning: a second burn only starts its clock again (it does not stack), so say
             // how long is left and say so in the question.
             const running = s.buffs.find((x) => x.id === `lifeBurn_${b.id}`);
@@ -875,7 +885,7 @@ function LifespanPanel() {
               <div key={b.id} className="spread wrap">
                 <span className="col" style={{ gap: 2, flex: '1 1 220px' }}>
                   <span>
-                    {b.name} <span className="warning-text text-xs">· {years} years</span>
+                    {b.name} <span className="warning-text text-xs">· {fmtBar(years)} years, leaving {fmtBar(Math.max(0, Math.floor(pv.leftAfter)))}</span>
                   </span>
                   {running && <span className="jade text-xs">🔥 Burning: {duration(running.remainingSec)} left</span>}
                   <span className="faint text-xs">{b.description}</span>
@@ -885,11 +895,11 @@ function LifespanPanel() {
                   className="small"
                   disabled={!!blocked}
                   title={blocked ?? undefined}
-                  question={`Burn ${years} years of your life for ${b.buff.name}? You will have about ${Math.floor(left - years)} years before your lifespan runs out.${again}`}
+                  question={`Burn ${fmtBar(years)} years of your life for ${b.buff.name}: ${gives}, for ${duration(pv.durationSec)}? You have ${fmtBar(Math.floor(pv.leftNow))} years left and will have ${fmtBar(Math.floor(pv.leftAfter))}. ${pct(pv.burnedAfter, 1)} of this life will be burned, and the same burn will next cost ${fmtBar(pv.yearsNext)} years.${again}`}
                   confirm="Burn them"
                   onConfirm={() => game.burnLife(b.id)}
                 >
-                  Burn {years} years
+                  Burn {fmtBar(years)} years
                 </ConfirmButton>
               </div>
             );

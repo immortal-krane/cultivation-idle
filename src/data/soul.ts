@@ -108,6 +108,20 @@ export function soulDepth(rank: number, stage: number): number {
   return rank - AWAKENED_RANK + 1 + stage / SOUL_STAGES.length;
 }
 
+/**
+ * The steady soul (2026-12): what a soul keeps hold of when a breakthrough fails or a storm breaks
+ * you. A plain realm of the soul gave less than a body realm for the same sitting, and its heart-demon
+ * resistance guards a check a pill already wins (docs/SOUL_LEGACY_REPORT.md), so the soul road had no
+ * strength of its own. Now a failure takes 4% less of your cultivation for each realm from Awakened
+ * Soul, to 40% at the Soul Palace. It makes no one faster: it is there for those who walk the road.
+ */
+export const SOUL_KEEPS_PCT = 4;
+export const SOUL_KEEPS_CAP = 40;
+export function soulKeepsPct(rank: number, stage: number): number {
+  if (rank < AWAKENED_RANK) return 0;
+  return Math.min(SOUL_KEEPS_CAP, Math.round(soulDepth(rank, stage) * SOUL_KEEPS_PCT));
+}
+
 /** Spiritual sense the soul adds, a rank and a stage at a time (systems/sense.ts). */
 export const SENSE_PER_SOUL_RANK = 30;
 export const SENSE_PER_SOUL_STAGE = 6;

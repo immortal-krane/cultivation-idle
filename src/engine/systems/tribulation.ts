@@ -1,6 +1,7 @@
+import { meditationRate } from './cultivation';
 import { seasonToxicityMult, weatherTribulationPct } from './weather';
 import { defiantBreakthrough } from './jealousy';
-import { ILLUSION_RESOLVE_PER_ANSWER } from '../../data/soul';
+import { ILLUSION_RESOLVE_PER_ANSWER, soulKeepsPct } from '../../data/soul';
 import { focusHeld } from './soul';
 import { defyFactor, defying, heavenDefied } from './beyond';
 import { abilityValue, atUnity } from './daoAbilities';
@@ -14,7 +15,7 @@ import { REALMS } from '../../data/realms';
 import { ROOT_GRADES } from '../../data/roots';
 import { masteredElements } from './character';
 import { chance, nextFloat, type RngState } from '../rng';
-import { addStat, type GameContext, type GameState, type StormState, type TreasureInstance } from '../state';
+import { addStat, type GameContext, type GameState, type ModifierTotals, type StormState, type TreasureInstance } from '../state';
 import { pillEfficacy, playerStats } from '../stats';
 import { PERMANENT_SEC } from './circulation';
 import { damageReduction } from './combat';
@@ -35,30 +36,85 @@ export const BOLT_REGEN_PCT = 3;
 export const BOLT_GROWTH = 0.22;
 export const MAX_RESIST = 0.75;
 /**
+ * Resistance is counted in two parts (the December 2026 audit: a cultivator with enough of it built in
+ * never had to prepare again, and two pills alone reached the cap for anyone). What you are (gear,
+ * Daos, bodies, the abode, a past life) counts up to MAX_LASTING_RESIST. What you bring for this storm
+ * (pills, talismans, a life burned, the hour, the weather: anything that wears off) counts up to
+ * MAX_WARD_RESIST. Together they reach MAX_RESIST, and neither reaches it alone.
+ */
+export const MAX_LASTING_RESIST = 0.3;
+export const MAX_WARD_RESIST = 0.45;
+
+export interface StormResist {
+  /** Held from what you are, and from what you have brought, as shares before their ceilings. */
+  lastingHeld: number;
+  wardsHeld: number;
+  /** What each counts for. */
+  lasting: number;
+  wards: number;
+  total: number;
+}
+
+/** Tribulation resistance as heaven counts it: lasting and brought, each to its own ceiling. */
+export function stormResist(state: GameState, mods: ModifierTotals): StormResist {
+  let brought = weatherTribulationPct(state);
+  // A lasting state that happens to be kept as an effect is not something brought for the storm.
+  for (const b of state.buffs) if (b.remainingSec < PERMANENT_SEC) for (const m of b.modifiers) if (m.key === 'tribulationResistPct') brought += m.value;
+  const wardsHeld = brought / 100;
+  const lastingHeld = (mods.tribulationResistPct + weatherTribulationPct(state)) / 100 - wardsHeld;
+  const lasting = Math.min(MAX_LASTING_RESIST, lastingHeld);
+  const wards = Math.min(MAX_WARD_RESIST, wardsHeld);
+  return { lastingHeld, wardsHeld, lasting, wards, total: Math.min(MAX_RESIST, lasting + wards) };
+}
+/**
  * Heaven measures the one who calls it (XjoeCZ: a strong cultivator's storm barely scratched them). A
  * body past what its realm's own gear gives (STORM_REFERENCE_HP × the realm's health) draws a storm
- * that grows with it, more slowly than it: health ×100 makes the bolts ×32 (STORM_GROWTH). A stronger
- * body still helps, but nobody stands in heaven's lightning on health alone; resistance, talismans,
- * healing and company are what get you through.
+ * that grows with it, a little more slowly than it: health ×100 makes the bolts ×69 (STORM_GROWTH). A
+ * stronger body still helps, but nobody stands in heaven's lightning on health alone; resistance,
+ * talismans, healing and company are what get you through.
+ *
+ * It was 0.75 until December 2026. Each bolt also gives back 3% of your health, so at 0.75 a body
+ * twenty-five times its realm's (a second life has that) sat through every storm in the game with
+ * nothing brought (docs/audit/TRIBULATION_BEFORE.md). At 0.92 that body takes a quarter less than
+ * realm gear does: worth about a ward, and no more.
  */
 export const STORM_REFERENCE_HP = 3.5;
-export const STORM_GROWTH = 0.75;
+export const STORM_GROWTH = 0.92;
 /**
  * How much stronger each realm's storm is than its bolts alone say. Measured 2026-11-09 (the balance
  * bot, realm gear, a talisman for every bolt, the realm's warding and resistance supplies): that
  * preparation cleared almost every tribulation every time, and players said so. These put it at
  * about 90% at Void Refinement falling to 70% at the last realm. Core Formation and Nascent Soul keep
  * their old storms and Spirit Severing is only a little harder, so a new player does not meet a wall.
+ *
+ * Set again 2026-12-03 with the two ceilings on resistance, the healing floor and the steeper measure
+ * of a body (docs/TRIBULATION_REPORT.md; `TRIBULATION_SOLVE=1 npm run tribulations` works them out).
+ * Each is placed so the realm-gear cultivator, sitting through it, clears:
+ * - Core Formation and Nascent Soul: four times in ten on realm gear alone with no healing, as they
+ *   were (the owner's answer, held in tribulation.test.ts). Healing pills or wards make them safe.
+ * - Spirit Severing: 95% with a talisman a bolt and a Thunder-Warding Pill, never with no wards. This
+ *   is the first storm that must be prepared for.
+ * - Void Refinement to Great Ascension: nine in ten with every ward the realm can make.
+ * - The immortal ranks: 85% with every ward. Past Dao Ancestor: 80%.
+ * What closes the rest is what a cultivator builds or does: lasting resistance, a Dao companion, the
+ * abode's array, or standing in the storm and stepping out from under the bolts.
  */
 export const STORM_WEIGHT: Record<number, number> = {
-  5: 1.5, 6: 1.8, 7: 2.9, 8: 1.7, 9: 1.6, 10: 1.5, 11: 1.2, 12: 1.6,
-  13: 1.3, 14: 1.7, 15: 1.4, 16: 2, 17: 1.7, 18: 2.7, 19: 2.4, 20: 3.7, 21: 4.4, 22: 4,
-  23: 6.2, 24: 7.4, 25: 6.5, 26: 10, 27: 12, 28: 11, 29: 17, 30: 20, 31: 18, 32: 28,
-  33: 34, 34: 30, 35: 48, 36: 54, 37: 49, 38: 76, 39: 95, 40: 85, 41: 130,
+  3: 1.08, 4: 1.07, 5: 3.0, 6: 1.78, 7: 1.43, 8: 0.84, 9: 0.95, 10: 1.07, 11: 0.82, 12: 1.13,
+  13: 0.89, 14: 1.41, 15: 1.13, 16: 1.86, 17: 1.51, 18: 2.44, 19: 2.17, 20: 3.4, 21: 4.0, 22: 3.6,
+  23: 7.6, 24: 6.7, 25: 5.9, 26: 9.3, 27: 15, 28: 13, 29: 15, 30: 18, 31: 16, 32: 25,
+  33: 41, 34: 36, 35: 42, 36: 49, 37: 44, 38: 69, 39: 82, 40: 72, 41: 114,
 };
 export const REFINEMENT_HP_PCT = 0.5;
 /** Between bolts there is only time to swallow a few pills (M7 balance pass: unlimited heals trivialised tribulations). */
 export const TRIBULATION_MAX_HEALS = 3;
+/**
+ * Under heaven's eye a healing pill gives back at least this share of your vitality. Pills heal a set
+ * amount, written for the body their realm's gear gives: past Great Ascension, and for any body built
+ * beyond its realm, three of them gave back nothing worth counting (the December 2026 audit), so
+ * healing was a line on the panel that did nothing.
+ */
+export const STORM_HEAL_FLOOR = 0.2;
 
 /**
  * How angry heaven is, rolled once for the whole storm: every bolt is multiplied by it. Luck tilts it
@@ -117,7 +173,8 @@ export interface TribulationReport {
   inPersonBolts?: number;
 }
 
-interface Setup {
+/** Everything a storm is worked out from: what you bring, and what heaven sends. */
+export interface StormSetup {
   maxHp: number;
   hp: number;
   resist: number;
@@ -153,7 +210,7 @@ export function stormMeasure(maxHp: number, fromRealm: number): number {
   return maxHp > reference ? Math.pow(maxHp / reference, STORM_GROWTH) : 1;
 }
 
-function setup(g: GameContext, targetRealm: number): Setup {
+export function stormSetup(g: GameContext, targetRealm: number): StormSetup {
   const s = g.state;
   const mods = g.mods();
   const stats = playerStats(s, mods);
@@ -167,14 +224,16 @@ function setup(g: GameContext, targetRealm: number): Setup {
   const baseBolts = Math.max(1, trib.bolts - abilityValue(s, 'heaven'));
   return {
     maxHp: stats.maxHp,
-    hp: Math.max(1, s.player.hp),
-    resist: Math.min(MAX_RESIST, (mods.tribulationResistPct + weatherTribulationPct(s)) / 100),
+    // Never more than the body holds: vitality left over a ceiling that has since dropped would be
+    // lost to rounding at the first bolt, and the storm would kill a cultivator it had not touched.
+    hp: Math.min(stats.maxHp, Math.max(1, s.player.hp)),
+    resist: stormResist(s, mods).total,
     mitigation: 0.5 * ((drPhys + drQi) / 2),
     rootMult: ROOT_GRADES[s.player.root.grade].tribulationMult,
     bodyAbsorb: s.player.activePath === 'quan' ? BODY_PATH_ABSORB : 0,
     talismans: itemCount(s, TALISMAN_ID),
     healId,
-    healAmount: healEach,
+    healAmount: healId ? Math.max(healEach, stats.maxHp * STORM_HEAL_FLOOR) : 0,
     heals: healId ? Math.min(TRIBULATION_MAX_HEALS, itemCount(s, healId)) : 0,
     healThresholdPct: s.autoHeal.thresholdPct,
     luck: effectiveLuck(s, mods),
@@ -192,7 +251,7 @@ function setup(g: GameContext, targetRealm: number): Setup {
 }
 
 /** A bolt's strength once everything you brought to meet it has taken its share, before talismans. */
-function boltDamage(st: Setup, i: number, wrath: number): number {
+function boltDamage(st: StormSetup, i: number, wrath: number): number {
   return (
     st.power * st.rootMult * (1 + BOLT_GROWTH * i) * wrath * (1 - st.resist) * (1 - st.mitigation) * (1 - st.bodyAbsorb) * (1 - st.companionAbsorb) * (1 - st.hermitCut) *
     (st.defy ? defyFactor(i) : 1)
@@ -208,7 +267,7 @@ function rollWrath(rng: RngState, luck: number): number {
  * Pure lightning simulation. Returns the bolt log and how many consumables were used. With `wrath`
  * given, nothing is random: that is how `capacity` measures a preparation.
  */
-function simulateLightning(rng: RngState, st: Setup, wrath?: number) {
+export function simulateLightning(rng: RngState, st: StormSetup, wrath?: number) {
   let hp = st.hp;
   let talismans = st.talismans;
   let heals = st.heals;
@@ -289,7 +348,7 @@ function heartDemonCheck(rng: RngState, state: GameState, luck: number, resistMo
 }
 
 /** The strongest storm (as a wrath multiplier) this preparation lives through, found by halving. */
-function capacity(st: Setup): number {
+function capacity(st: StormSetup): number {
   const rng = { seed: 1 };
   let lo = 0;
   let hi = 4;
@@ -305,8 +364,15 @@ function capacity(st: Setup): number {
 export interface TribulationNeeds {
   bolts: number;
   talismans: number;
-  /** Tribulation resistance you have now, as a percentage. */
+  /** Tribulation resistance that counts now, as a percentage: lasting and brought together. */
   resistNow: number;
+  /** Its two parts as they count, and what you hold of each before its ceiling (stormResist). */
+  lastingNow: number;
+  wardsNow: number;
+  lastingHeld: number;
+  wardsHeld: number;
+  /** True when the resistance still wanted can be made up by wards alone (pills, talismans, a life burned). */
+  wardsCanReach: boolean;
   /**
    * About how much resistance would make the lightning near certain (SURE_ODDS of storms), in
    * steps of five; 0 if you already have enough, null if even the cap would not be enough alone.
@@ -321,14 +387,17 @@ export interface TribulationNeeds {
  * answer is "about", which is how the panel words it.
  */
 export function tribulationNeeds(g: GameContext, targetRealm: number): TribulationNeeds {
-  const st = setup(g, targetRealm);
+  const st = stormSetup(g, targetRealm);
   const sure = WRATH_MIN + SURE_ODDS * (WRATH_MAX - WRATH_MIN);
   const cap = capacity(st);
-  const out = { bolts: st.bolts, talismans: st.talismans, resistNow: Math.round(st.resist * 100) };
+  const r = stormResist(g.state, g.mods());
+  const pct = (n: number) => Math.round(n * 100);
+  const out = { bolts: st.bolts, talismans: st.talismans, resistNow: pct(st.resist), lastingNow: pct(r.lasting), wardsNow: pct(r.wards), lastingHeld: pct(r.lastingHeld), wardsHeld: pct(r.wardsHeld), wardsCanReach: true };
   if (cap >= sure) return { ...out, resistForSure: 0 };
   const wanted = 1 - ((1 - st.resist) * cap) / sure;
   if (wanted > MAX_RESIST) return { ...out, resistForSure: null };
-  return { ...out, resistForSure: Math.min(MAX_RESIST * 100, Math.ceil((wanted * 100) / 5) * 5) };
+  const wardsCanReach = wanted <= Math.min(MAX_RESIST, r.lasting + MAX_WARD_RESIST) + 1e-9;
+  return { ...out, wardsCanReach, resistForSure: Math.min(MAX_RESIST * 100, Math.ceil((wanted * 100) / 5) * 5) };
 }
 
 /** Monte Carlo survival estimate. Uses a private RNG so previews never change the game's rolls. */
@@ -336,7 +405,7 @@ export function tribulationNeeds(g: GameContext, targetRealm: number): Tribulati
 export const TRIBULATION_RUNS = 400;
 
 export function estimateTribulation(g: GameContext, targetRealm: number, runs = TRIBULATION_RUNS): { lightning: number; overall: number } {
-  const st = setup(g, targetRealm);
+  const st = stormSetup(g, targetRealm);
   const rng = { seed: 0x5eed ^ (g.state.player.realm * 7919) };
   const trib = REALMS[targetRealm].tribulation!;
   let lightning = 0;
@@ -354,7 +423,7 @@ export function runTribulation(g: GameContext, targetRealm: number): Tribulation
   const s = g.state;
   const p = s.player;
   const target = REALMS[targetRealm];
-  const st = setup(g, targetRealm);
+  const st = stormSetup(g, targetRealm);
   g.log(`Dark clouds gather. The Heavenly Lightning Tribulation of ${target.name} descends, ${st.bolts} bolts!`, 'realm');
 
   const sim = simulateLightning(s.rng, st);
@@ -371,7 +440,7 @@ export function runTribulation(g: GameContext, targetRealm: number): Tribulation
  * What a storm leaves behind, however it was met: the lightning refinement and insight of every bolt
  * stood through, a chance at an awakening, and then either the fall or the heart demon.
  */
-function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltResult[], survived: boolean): TribulationReport {
+function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: BoltResult[], survived: boolean): TribulationReport {
   const s = g.state;
   const p = s.player;
   const target = REALMS[targetRealm];
@@ -446,7 +515,7 @@ function conclude(g: GameContext, targetRealm: number, st: Setup, bolts: BoltRes
 /** Heaven's lightning gathers over you: the storm is set up and its wrath rolled, nothing struck yet. */
 export function beginStorm(g: GameContext, targetRealm: number, breakthroughChance: number, byHand = false): void {
   const s = g.state;
-  const st = setup(g, targetRealm);
+  const st = stormSetup(g, targetRealm);
   s.storm = { target: targetRealm, chance: breakthroughChance, wrath: st.gentle ? WRATH_MIN : rollWrath(s.rng, st.luck), bolt: 0, hp: st.hp, healsUsed: 0, companionSaved: false, bolts: [], array: null, treasuresUsed: [], raised: null, ...(byHand ? { byHand } : {}) };
   g.log(`Dark clouds gather over you. The Heavenly Lightning Tribulation of ${REALMS[targetRealm].name} descends, ${st.bolts} bolts! Step out from under each mark.`, 'realm');
 }
@@ -506,7 +575,7 @@ export function strikeStorm(g: GameContext, graze: boolean, at: { x: number; z: 
   const storm = s.storm;
   if (!storm) return null;
   const p = s.player;
-  const st = setup(g, storm.target);
+  const st = stormSetup(g, storm.target);
   const i = storm.bolt;
   // Whatever happened between the bolts (a beast's claws) counts; the game's own healing does not.
   let hp = Math.min(storm.hp, Math.max(1, p.hp));
@@ -575,12 +644,55 @@ export function stormUnattended(g: GameContext): StormStrike | null {
   return last;
 }
 
+// ── What a lost storm costs ──────────────────────────────
+//
+// A storm that broke you took half your cultivation, and a heart demon three tenths. At Core
+// Formation that is an evening. But a stage grows with every realm and the share did not shrink:
+// two days at Spirit Severing, fifteen at Earth Immortal, over a year at the end (the December 2026
+// audit), and since that audit a storm met unprepared really is lost. So the share stands, up to a
+// ceiling counted in hours of your own meditation, a little higher each realm. Early storms cost what
+// they did; a late one costs a day or two, not a season. The injury, the Dao heart and the talismans
+// and pills the storm used up are lost as before.
+
+/** The most a lost storm takes, in hours of your own meditation: eight, and half an hour more each realm. */
+export const SETBACK_BASE_HOURS = 8;
+export const SETBACK_HOURS_PER_REALM = 0.5;
+/** The share of your cultivation a storm that breaks you takes, and a heart demon. */
+export const STORM_SETBACK = 0.5;
+export const DEMON_SETBACK = 0.3;
+
+export function setbackCapHours(targetRealm: number): number {
+  return SETBACK_BASE_HOURS + SETBACK_HOURS_PER_REALM * targetRealm;
+}
+
+/**
+ * The cultivation a lost storm into `targetRealm` takes: its share of what you hold, or the ceiling,
+ * whichever is less. `perSec` is your meditation's pace before the injury (meditationRate).
+ */
+export function stormSetback(cultivation: number, share: number, perSec: number, targetRealm: number): number {
+  const ceiling = perSec > 0 ? perSec * setbackCapHours(targetRealm) * 3600 : Infinity;
+  return Math.min(cultivation * share, ceiling);
+}
+
+/** Take a lost storm's toll from the cultivation held, and say in the chronicle when the ceiling spared some. */
+function takeSetback(g: GameContext, share: number): void {
+  const s = g.state;
+  const p = s.player;
+  const capped = stormSetback(p.cultivation, share, meditationRate(s, g.mods()).perSec, p.realm + 1);
+  // A steady soul keeps hold of more (data/soul.ts, soulKeepsPct).
+  const keeps = soulKeepsPct(s.soul.rank, s.soul.stage);
+  const lost = capped * (1 - keeps / 100);
+  if (keeps > 0) g.log(`Your soul holds: ${keeps}% of what heaven would have taken stays with you.`, 'info');
+  if (capped < p.cultivation * share - 1e-9) g.log(`Heaven takes ${setbackCapHours(p.realm + 1)} hours of your cultivation, not the ${Math.round(share * 100)}% it once did.`, 'info');
+  p.cultivation -= lost;
+}
+
 function failTribulation(g: GameContext, reason: string): void {
   const s = g.state;
   const p = s.player;
   noteFailure(s, 'tribulation');
   p.hp = 1;
-  p.cultivation *= 0.5;
+  takeSetback(g, STORM_SETBACK);
   p.daoHeart = Math.max(0, p.daoHeart - 5);
   s.circulation.phase = 'accumulate';
   s.circulation.stability = 0;
@@ -597,7 +709,7 @@ function failTribulation(g: GameContext, reason: string): void {
 function failHeartDemon(g: GameContext): void {
   const s = g.state;
   noteFailure(s, 'heartDemon');
-  s.player.cultivation *= 0.7;
+  takeSetback(g, DEMON_SETBACK);
   s.circulation.phase = 'accumulate';
   s.circulation.stability = 0;
   s.buffs = s.buffs.filter((b) => b.id !== 'heartDemon');

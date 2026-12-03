@@ -623,7 +623,8 @@ export function CultivationGuide() {
         <p>
           Your Nascent Soul&rsquo;s strength sets the pace and how high it climbs before it must be mended, with soul supplies and
           Soul Nourishing Pills. A Soul Manual turns it to war, craft, sight or the Dao. Each realm from Awakened Soul is carried
-          into your next life as Dao Imprints.
+          into your next life as Dao Imprints. A steady soul also keeps hold of more when things go wrong: from Awakened Soul, a
+          failed breakthrough or a lost storm takes 4% less of your cultivation for each soul realm, to 40%.
         </p>
         <p>
           <strong>Spiritual sense</strong> is the soul reaching out, and it lives on this page: what it is made of (your realm,
@@ -1505,7 +1506,8 @@ export function LegacyGuide() {
         </p>
         <p>
           The universe outlives you. Its epochs and their bonuses stay through every rebirth and apply from birth in every life
-          after; a new life that reaches {realmTitle(UNIVERSE_REALM)} again carries on with the next epoch.
+          after. An epoch already begun goes on taking shape through reincarnation, from the first day of the next life, and can be
+          given its shape at any realm; beginning the one after it waits until that life reaches {realmTitle(UNIVERSE_REALM)} again.
         </p>
       </PageSection>
 

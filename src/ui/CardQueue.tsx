@@ -56,7 +56,7 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
   if (!open) {
     return (
       <button ref={opener} className="small" disabled={room <= 0} aria-expanded={false} aria-label={`Queue kills of ${name}`} title={room <= 0 ? 'The queue is full' : 'Queue kills of this beast'} onClick={() => setOpen(true)}>
-        Queue…
+        Queue kills…
       </button>
     );
   }
@@ -156,7 +156,7 @@ export function CraftQueueControl({ actionId }: { actionId: string }) {
   if (!open) {
     return (
       <button ref={opener} className="small" disabled={room <= 0} aria-label={`Queue ${def.name}`} title={room <= 0 ? 'The queue is full' : 'Queue this recipe'} onClick={() => setOpen(true)}>
-        Queue…
+        Queue a batch…
       </button>
     );
   }

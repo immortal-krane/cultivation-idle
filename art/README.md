@@ -18,6 +18,25 @@ portraits, and the world map, regions, sect emblems and storm.
   the interface kit, profession icons, and reference pictures for 3D models (player, cast,
   buildings, monsters), with the steps from picture to model.
 
+## The text files, and what each still lists
+
+Counted 2026-12-03 from the files in the main checkout. Art and 3D wait for the next stage; this is the
+whole queue for it. Run `npm run prompts` in the main checkout first (it has every master), so the three
+written by the script list only what is still missing.
+
+| File | Written by | For | Still listed |
+| --- | --- | --- | --- |
+| [MONSTER-PROMPTS.txt](MONSTER-PROMPTS.txt) | `npm run prompts` | Monster and boss portraits, `art/monsters/<id>.png` | 190 (251 are painted) |
+| [TECHNIQUE-PROMPTS.txt](TECHNIQUE-PROMPTS.txt) | `npm run prompts` | A square icon for every technique, `art/techniques/<id>.png` | 1,643 (none made yet) |
+| [OTHER-ART-PROMPTS.txt](OTHER-ART-PROMPTS.txt) | `npm run prompts` | Everything else, part by part | 30 painted scenes (Part A); every other part is finished |
+| [CHILDREN-PROMPTS.txt](CHILDREN-PROMPTS.txt) | by hand | Reference pictures for your children in the walk | 4 pictures, for 4 models |
+| `NEW-MODEL-PROMPTS.txt` | by hand (2026-11-21; not in git yet) | Reference pictures for new buildings, props and people in the walk | 51 pictures |
+
+The order that gets most on screen for the least work: the 69 bosses first (MONSTER-PROMPTS says which),
+then the 30 scenes, then the technique icons a path at a time. Paintings the game stretches on a screen
+scaled to 150% (the seven page paintings at 1536 by 1024) and the pictures for places that have none yet
+are listed in `docs/NEXT-STAGE.md`.
+
 ## Naming
 
 Lower case, hyphens, no spaces, no version numbers in the middle of a word. The name says what the

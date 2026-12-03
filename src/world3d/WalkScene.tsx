@@ -895,7 +895,7 @@ function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onM
   return null;
 }
 
-export function WalkScene({ walker, people, followers = [], gender, sword = true, still, ready, found, hunt, worldSec, weather, light, bare = false, glow = true, life = [], water, mist = 0, season = 'summer', onMove, onNear, onSharpness, onLighter }: {
+export function WalkScene({ walker, people, followers = [], gender, sword = true, still, ready, found, hunt, worldSec, weather, light, bare = false, glow = true, crispInk = false, life = [], water, mist = 0, season = 'summer', onMove, onNear, onSharpness, onLighter }: {
   walker: Walker;
   people: People;
   /** Who walks with you: your companion, a disciple, your beasts (followers.ts). */
@@ -931,6 +931,8 @@ export function WalkScene({ walker, people, followers = [], gender, sword = true
   onMove?: (m: Mover) => void;
   onNear: (npc: Npc | null) => void;
   /** Called when the walk has to give up sharpness, or switch to the lighter drawing, to stay smooth (smooth.ts). */
+  /** The ink's lines drawn at the screen's own size (InkPass): a desktop on the fuller drawing, until the frames run slow. */
+  crispInk?: boolean;
   onSharpness?: () => void;
   onLighter?: () => void;
 }) {
@@ -1020,7 +1022,7 @@ export function WalkScene({ walker, people, followers = [], gender, sword = true
         <M.PondWater land={land} ramp={ramp} />
         <M.KoiScene koi={koi} waterColour={c.water} still={still} ramp={ramp} />
       </NotMirrored>
-      <KeepSmooth light={light} reflecting={!land.lava && !light && reflecting} onSharpness={() => onSharpness?.()} onReflections={() => setReflecting(false)} onLighter={() => onLighter?.()} />
+      <KeepSmooth light={light} reflecting={!land.lava && !light && reflecting} crisp={crispInk && !light} onSharpness={() => onSharpness?.()} onReflections={() => setReflecting(false)} onLighter={() => onLighter?.()} />
       <group name="forest">
         <M.Forest land={land} regionId={site.regionId} placed={trees} ramp={ramp} walker={walker} still={still} light={light} />
       </group>
@@ -1056,7 +1058,7 @@ export function WalkScene({ walker, people, followers = [], gender, sword = true
         {!bare && <M.LifeScene life={life} still={still} light={light} ground={walker.rough} water={lifeWater} mist={mist} />}
       </NotMirrored>
       <Follow walker={walker} still={still} onMove={onMove} />
-      {!light && <InkPass glow={glow} />}
+      {!light && <InkPass glow={glow} crisp={crispInk} />}
     </>
   );
 }

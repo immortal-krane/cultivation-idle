@@ -289,16 +289,21 @@ export const UNLOCKS: Unlock[] = [
   {
     key: 'achievements',
     name: 'Achievements',
-    when: realmStage(1, 6),
-    requirement: stageText(1, 6),
+    // A record, not a tool: nothing in it is needed sooner. It opened at Qi Refining Level 7, the eleventh of
+    // thirteen pages in a realm that lasts half an hour, while Foundation's last four stages opened
+    // nothing (the December 2026 audit, docs/REALM_PACING.md). Achievements are earned from the start.
+    when: realmStage(2, 5),
+    requirement: stageText(2, 5),
     blurb: 'A long list of things worth doing, most of which you will do by accident.',
     first: 'Skim it once for the ones you are close to. Then forget it.',
   },
   {
     key: 'codex',
     name: 'Codex',
-    when: realmStage(1, 6),
-    requirement: stageText(1, 6),
+    // Fills itself in from the first item seen; the page is somewhere to look things up, so it can wait for
+    // Foundation's quiet back half (see Achievements above).
+    when: realmStage(2, 6),
+    requirement: stageText(2, 6),
     blurb: 'Everything you have ever seen: items, beasts, techniques. It fills itself in.',
     first: 'Nothing. Come here when you want to know whether a thing exists.',
   },
@@ -372,7 +377,7 @@ export const UNLOCKS: Unlock[] = [
     name: 'Soul Cultivation',
     when: realmStage(3, 0),
     requirement: `Reach ${realmTitle(3)}`,
-    blurb: 'The third cultivation, beside qi and the body: the Soul Road, twelve soul realms, sat with in stillness or paid for with Soul Essence.',
+    blurb: 'The third cultivation, beside qi and the body: the Soul Road, eighteen soul realms, sat with in stillness or paid for with Soul Essence.',
     first: 'Sit with it, Still for free or Deep with Soul Essence. It takes the slot meditation would, so choose when.',
   },
   {
@@ -404,9 +409,9 @@ export const UNLOCKS: Unlock[] = [
   {
     key: 'clan',
     name: 'Clan',
-    // With a Dao companion there is a family to raise; from Core Formation the page shows how.
-    when: (s) => !!s.companions.partner || s.player.realm >= 3,
-    requirement: `A Dao companion, or ${realmTitle(3)}`,
+    // With a Dao companion there is a family to raise; from the peak of Core Formation the page shows how.
+    when: (s) => !!s.companions.partner || realmStage(3, 3)(s),
+    requirement: `A Dao companion, or ${realmStageName(3, 3)}`,
     blurb: 'The children you raise with your Dao companion, the clan they grow into, its trading house, and the towns it takes from the sects.',
     first: 'With your companion, decide to raise a child.',
   },
@@ -414,13 +419,18 @@ export const UNLOCKS: Unlock[] = [
     key: 'universe',
     name: 'Universe',
     // Once any life has stood at Dao Ancestor, the universe it began is there in every life after.
-    when: (s) => s.player.realm >= 17 || s.legacy.highestRealm >= 17 || s.legacy.universe.epoch > 0 || s.legacy.universe.begun,
+    when: (s) => s.player.realm >= 17 || s.legacy.highestRealm >= 17 || s.legacy.universe.epoch > 0 || s.legacy.universe.begun || s.legacy.universe2.epoch > 0 || s.legacy.universe2.begun,
     requirement: `Reach ${realmTitle(17)}`,
     blurb: 'Past the last realm, a world of your own: nine epochs of genesis, each shaped by the Daos you have mastered, and kept through every life after.',
     first: 'Begin the First Light.',
   },
 
   // ── Core Formation and beyond ────────────────────────
+  // Core Formation used to hand over nine pages in the one breakthrough, and then nothing new opened
+  // for the rest of the climb (docs/REALM_PACING.md, the December 2026 audit). They now arrive across
+  // its four stages, the ones the next storms lean on first: Soul Cultivation, Talisman Crafting and
+  // Legacy on arrival; Formations and Beast Taming at the middle stage; Divination and Enchanting at
+  // the late stage; Puppetry and the Clan at the peak. A page already opened stays open.
   profession(
     'talismans',
     // A painter and a calligrapher make their brushes, paper and ink here from the first day (roadmap stage 41).
@@ -432,22 +442,22 @@ export const UNLOCKS: Unlock[] = [
   ),
   profession(
     'beastTaming',
-    realm(3),
-    `Reach ${realmTitle(3)}`,
+    realmStage(3, 1),
+    stageText(3, 1),
     'Eggs, incubators and spirit beasts that fight beside you.',
     'Put an egg in every incubator you own. They hatch while you are away.',
   ),
   profession(
     'formations',
-    realm(3),
-    `Reach ${realmTitle(3)}`,
+    realmStage(3, 1),
+    stageText(3, 1),
     'Arrays you place around yourself or your abode, each one a standing modifier.',
     'Slot a formation in your abode first. That one runs permanently.',
   ),
   profession(
     'divination',
-    realm(3),
-    `Reach ${realmTitle(3)}`,
+    realmStage(3, 2),
+    stageText(3, 2),
     'Reading fate. Tells you what the day is good for before you spend it.',
     'Read the day before you attempt a breakthrough, not after.',
   ),
@@ -463,17 +473,17 @@ export const UNLOCKS: Unlock[] = [
   ),
   profession(
     'puppetry',
-    // A puppeteer works here from the first day (roadmap stage 41); everybody else from Core Formation.
-    (s) => realm(3)(s) || s.player.activePath === 'kuilei',
-    `Reach ${realmTitle(3)}`,
+    // A puppeteer works here from the first day (roadmap stage 41); everybody else from the peak of Core Formation.
+    (s) => realmStage(3, 3)(s) || s.player.activePath === 'kuilei',
+    stageText(3, 3),
     'Building things that act on your behalf. Expensive, and they do not tire.',
     'Build the cheapest puppet and see what it does with a day.',
     ['skill:woodcutting'],
   ),
   profession(
     'enchanting',
-    realm(3),
-    `Reach ${realmTitle(3)}`,
+    realmStage(3, 2),
+    stageText(3, 2),
     'Glyphs set into your weapon, robe and treasure. They stay with the slot, whatever you wear there.',
     'Inscribe a Glyph of Keen Edge and set it in your weapon.',
     ['skill:forging'],

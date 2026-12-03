@@ -25,6 +25,7 @@ import {
   GIFT_INHERIT_CHANCE,
   MIGRATED_PURITY,
   NEW_GIFT_CHANCE,
+  BEAST_SPECIES,
   PAIR_EGG_SEC,
   PAIR_MIN_LEVEL,
   PAIR_TAMING_XP_PER_LEVEL,
@@ -58,6 +59,7 @@ import {
   LIKED_FEED_MULT,
 } from '../../data/beasts';
 import { gatherToolBonus } from './enchanting';
+import { bloodAwake, bloodHeld, BLOODLINE_NUMBERS } from '../../data/bodyRoad';
 import { REALMS } from '../../data/realms';
 import { chance, randInt } from '../rng';
 import { ITEMS } from '../../data/items';
@@ -198,8 +200,60 @@ function hatch(g: GameContext, slot: number): void {
   }
 }
 
+/** The Beast That Waits: the perk in the imprint tree (data/legacy.ts). */
+export const BEAST_WAITS_PERK = 'beastThatWaits';
+/** The blood an egg that waited hatches with: the middle of the wild, whatever its last life bred it to. */
+export const WAITED_PURITY = Math.round((WILD_PURITY[0] + WILD_PURITY[1]) / 2);
+
+/** The beast chosen to return in the next life, if it is still yours. */
+export function keptBeast(state: GameState): BeastInstance | undefined {
+  const uid = state.legacy.keptBeast;
+  return uid == null ? undefined : findBeast(state, uid);
+}
+
+/** Choose the beast that returns as an egg next life (null: none). Needs the perk, and a beast you own. */
+export function chooseKeptBeast(g: GameContext, uid: number | null): boolean {
+  const s = g.state;
+  if (!(s.legacy.perks[BEAST_WAITS_PERK] > 0)) return false;
+  if (uid !== null && !findBeast(s, uid)) return false;
+  s.legacy.keptBeast = uid;
+  g.invalidate();
+  return true;
+}
+
+/** At rebirth: the chosen beast becomes what waits. One beast; a new choice replaces one that never hatched. */
+export function carryKeptBeast(old: GameState, next: GameState): void {
+  next.legacy.keptBeast = null;
+  if (!(old.legacy.perks[BEAST_WAITS_PERK] > 0)) return;
+  const beast = keptBeast(old);
+  if (beast) next.legacy.waitingBeast = beast.gift ? { species: beast.species, gift: beast.gift } : { species: beast.species };
+  else next.legacy.waitingBeast = old.legacy.waitingBeast ?? null;
+}
+
+/** The egg that waited settles into the first free incubator, asking nothing: it knows you. */
+function settleWaiting(g: GameContext): void {
+  const s = g.state;
+  const w = s.legacy.waitingBeast;
+  if (!w) return;
+  const species = BEAST_SPECIES.find((b) => b.id === w.species);
+  if (!species) {
+    s.legacy.waitingBeast = null;
+    return;
+  }
+  const count = incubatorCount(s);
+  for (let i = 0; i < count; i++) {
+    if (s.beasts.incubators[i]) continue;
+    s.beasts.incubators[i] = { eggItem: species.eggItem, progressSec: 0, blood: w.gift ? { purity: WAITED_PURITY, gift: w.gift } : { purity: WAITED_PURITY } };
+    s.legacy.waitingBeast = null;
+    g.log(`🥚 An egg is in your beast pen that you did not put there: a ${species.name}, the one that waited for you.`, 'loot');
+    g.invalidate();
+    return;
+  }
+}
+
 export function tickBeasts(g: GameContext, dt: number): void {
   const s = g.state;
+  if (s.legacy.waitingBeast) settleWaiting(g);
   const count = incubatorCount(s);
   for (let i = 0; i < count; i++) {
     const inc = s.beasts.incubators[i];
@@ -209,7 +263,8 @@ export function tickBeasts(g: GameContext, dt: number): void {
       s.beasts.incubators[i] = null;
       continue;
     }
-    inc.progressSec += dt * waitSpeed(s) * tideBeastMult(s);
+    // The Southern Wilds Beastcaller's Shared Breath: eggs hatch a quarter faster.
+    inc.progressSec += dt * waitSpeed(s) * tideBeastMult(s) * (bloodHeld(s, 'southernBeastcaller') ? BLOODLINE_NUMBERS.beastcallerHatch : 1);
     if (inc.progressSec >= species.hatchSec) hatch(g, i);
   }
   tickPair(g, dt);
@@ -518,7 +573,9 @@ export function companionPower(state: GameState, beast: BeastInstance): number {
     (0.5 + Math.min(level, 50) / 50 + Math.max(0, level - 50) / 100) *
     boundBoost(beast) *
     (isEvolved(beast) ? EVOLVED_STRIKE : 1) *
-    feelingOf(beast).mult
+    feelingOf(beast).mult *
+    // The Southern Wilds Beastcaller, awakened: your beasts fight as one with you.
+    (bloodAwake(state, 'southernBeastcaller') ? BLOODLINE_NUMBERS.beastcallerPower : 1)
   );
 }
 

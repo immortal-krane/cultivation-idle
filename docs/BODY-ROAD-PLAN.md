@@ -176,6 +176,8 @@ They open at Sinew Tempering. You switch outside a fight, and each grows with us
 
 ## Bloodlines: the owner's list (2026-11-19)
 
+**Status, 2026-12-03:** all 24 built. The first six came with release 3; the other eighteen are found in the world (a beast hatched, a grave opened, a tower climbed, lives lived and so on), shown on the Physique bloodlines tab as "Not yet found" with their hint until then. Abilities that needed a mechanic the game lacks were reworked onto what exists: see [AUDIT_2026-12-03_PART3.md](AUDIT_2026-12-03_PART3.md).
+
 Twenty-four bloodlines in four families, each with a named trait a child can inherit and an ability the
 cultivator awakens. They get a tab of their own on the Physique page, built like the body ranks: cards
 by family, how each is found, the trait and the ability; ones not yet found show only their family and a

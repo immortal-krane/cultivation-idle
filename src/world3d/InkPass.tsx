@@ -134,7 +134,14 @@ function feed(material: THREE.ShaderMaterial, name: string, value: unknown): voi
   material.uniforms[name].value = value;
 }
 
-export function InkPass({ strength = 1, glow = true }: { strength?: number; glow?: boolean }) {
+/**
+ * `crisp`: the ink's lines found at the screen's own size, not half of it. At half size on an
+ * ordinary 1920×1080 screen the lines were a 960×540 drawing laid over the picture, each one two
+ * blocky pixels wide: the thing that made the walk look low-resolution (the December 2026 audit).
+ * A desktop on the fuller drawing gets the full size; phones, the lighter path and a walk that has
+ * eased itself keep the half, which costs a quarter as much.
+ */
+export function InkPass({ strength = 1, glow = true, crisp = false }: { strength?: number; glow?: boolean; crisp?: boolean }) {
   const size = useThree((st) => st.size);
   const glowDrawn = useRef(false);
   const scan = useMemo(() => ({ list: [] as THREE.Object3D[], frames: 0 }), []);
@@ -180,17 +187,20 @@ export function InkPass({ strength = 1, glow = true }: { strength?: number; glow
     return { material, scene: s, camera: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
   }, [target, strength]);
 
-  // Depth at half the screen's size: the lines are soft anyway, and it costs a quarter as much.
+  // Depth at the screen's size when crisp, or half of it: the half costs a quarter as much.
+  // ('half ink' is the performance audit's switch, to measure the two side by side.)
+  const full = crisp && !walkSkipped('half ink');
   useEffect(() => {
-    const w = Math.max(1, Math.round(size.width * 0.5));
-    const h = Math.max(1, Math.round(size.height * 0.5));
+    const k = full ? 1 : 0.5;
+    const w = Math.max(1, Math.round(size.width * k));
+    const h = Math.max(1, Math.round(size.height * k));
     target.setSize(w, h);
     // The glow is blurred at half the depth's size again (a quarter of the screen's): it is soft
     // through and through, so the smaller picture cannot be told apart, and the blur's passes over
     // a picture this size were a sixth of the whole frame's time (docs/FRAME_TIME_REPORT.md).
-    sizeGlow(glowTargets, w, h);
+    sizeGlow(glowTargets, Math.round(size.width * 0.5), Math.round(size.height * 0.5));
     (overlay.material.uniforms.texel.value as THREE.Vector2).set(1 / w, 1 / h);
-  }, [size, target, overlay, glowTargets]);
+  }, [size, target, overlay, glowTargets, full]);
   useEffect(
     () => () => {
       target.dispose();
@@ -251,7 +261,7 @@ export function InkPass({ strength = 1, glow = true }: { strength?: number; glow
     const glowing = glow && !walkSkipped('glow') && (walkSkipped('glow always') || shinesInView(scene, camera, scan));
     glowDrawn.current = glowing;
     if (glowing) {
-      sizeGlow(glowTargets, target.width, target.height);
+      sizeGlow(glowTargets, Math.round(size.width * 0.5), Math.round(size.height * 0.5));
       camera.layers.set(GLOW_LAYER);
       gl.setRenderTarget(target);
       gl.getClearColor(clearWas);

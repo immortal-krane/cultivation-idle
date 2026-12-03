@@ -367,7 +367,7 @@ describe('what the road gives', () => {
   });
 
   it('Blood Refining chooses one of the six bloodlines, once a life', () => {
-    expect(BLOODLINES.map((b) => b.name)).toEqual(['Iron-Shell Tortoise', 'Thunder Roc', 'Willowmere Reed', 'Red Dust Physician', 'Frost Soul Serpent', 'Blood Jiao']);
+    expect(BLOODLINES.filter((b) => !b.find).map((b) => b.name)).toEqual(['Iron-Shell Tortoise', 'Thunder Roc', 'Willowmere Reed', 'Red Dust Physician', 'Frost Soul Serpent', 'Blood Jiao']);
     const game = newGame(5);
     const s = game.state;
     s.bodyRoad.realm = 4;

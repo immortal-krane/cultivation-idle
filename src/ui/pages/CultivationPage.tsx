@@ -54,7 +54,7 @@ import { isCultivationPill } from '../../engine/systems/inventory';
 import { skillLevel } from '../../engine/systems/skills';
 import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
 import { simulatedOdds, capLine, pillCapNote, chancePct } from '../oddsText';
-import { DEMON_CHANCE, estimateTribulation, heartDemonParts, RESOLVE_LUCK, tribulationNeeds } from '../../engine/systems/tribulation';
+import { DEMON_CHANCE, estimateTribulation, heartDemonParts, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, RESOLVE_LUCK, tribulationNeeds } from '../../engine/systems/tribulation';
 import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
 import { BodyMap } from '../BodyMap';
 import { collectSources } from '../../engine/modifiers';
@@ -77,9 +77,10 @@ import { ownKey } from '../shortcuts';
 import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
 import { introSeen, isUnlocked } from '../../engine/systems/tutorial';
-import { BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, failedTries, inPersonBlocker, tearDownBlocker, type BreakthroughPreview } from '../../engine/systems/cultivation';
+import { breakSetbackCapHours, BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, failedTries, inPersonBlocker, tearDownBlocker, type BreakthroughPreview } from '../../engine/systems/cultivation';
 import { summonDemons, trialDifficulty, trialResolve } from '../../engine/systems/heartDemon';
-import { GRAZE } from '../../engine/systems/tribulation';
+import { GRAZE, setbackCapHours } from '../../engine/systems/tribulation';
+import { soulKeepsPct } from '../../data/soul';
 import { useSettings } from '../../platform/settings';
 import { StatsAsk } from '../StatsField';
 import { BeyondHeaven } from '../BeyondHeaven';
@@ -1098,8 +1099,10 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
           Attempt breakthrough <span className="num">· {chancePct(preview.chance)}</span>
         </ReadyButton>
         <div className="faint text-xs">
-          If it fails: your meridians tear for a while, 20–50% of your qi scatters and your stabilized base collapses. The pills you tick are used
-          either way, and a failed tribulation is far worse.
+          If it fails: your meridians tear for a while, 20–50% of your qi scatters (never more than {breakSetbackCapHours(game.state.player.realm + 1)} hours of your own meditation) and your stabilized base collapses. The pills you tick are used
+          either way. A storm that breaks you takes half your qi, though never more than {setbackCapHours(game.state.player.realm + 1)} hours of your own
+          meditation, and leaves you gravely hurt for two hours.
+          {soulKeepsPct(game.state.soul.rank, game.state.soul.stage) > 0 ? ` Your soul holds ${soulKeepsPct(game.state.soul.rank, game.state.soul.stage)}% of either loss back.` : ''}
         </div>
       </div>
 
@@ -1285,14 +1288,23 @@ function StormDetails({ estimate, needs, demon }: { estimate: StormEstimate; nee
           {needs ? `${Math.min(needs.talismans, needs.bolts)} of ${needs.bolts} bolts` : '—'}
         </span>
         <span>Tribulation resistance</span>
-        <span>{needs ? `${needs.resistNow}%` : '—'}</span>
+        <span>{needs ? `${needs.resistNow}% of ${Math.round(MAX_RESIST * 100)}%` : '—'}</span>
+        <span>From what you are</span>
+        <span>{needs ? `${needs.lastingNow}% of ${Math.round(MAX_LASTING_RESIST * 100)}%${needs.lastingHeld > needs.lastingNow ? ` (you hold ${needs.lastingHeld}%)` : ''}` : '—'}</span>
+        <span>From what you brought</span>
+        <span className={needs && needs.wardsNow < Math.round(MAX_WARD_RESIST * 100) ? 'warning-text' : ''}>
+          {needs ? `${needs.wardsNow}% of ${Math.round(MAX_WARD_RESIST * 100)}%${needs.wardsHeld > needs.wardsNow ? ` (you hold ${needs.wardsHeld}%)` : ''}` : '—'}
+        </span>
         <span>Healing between bolts</span>
         <span>{s.autoHeal.itemId ? `${itemName(s.autoHeal.itemId)} ×${s.bank[s.autoHeal.itemId] ?? 0}` : 'None set (Combat page)'}</span>
       </div>
       <div className="faint text-xs">
-        Heaven&rsquo;s anger differs from storm to storm, and luck tilts it. Resistance comes from Thunder-Warding Pills, the Tribulation
-        Warding Array, a Thunderwood or high charm, the Hairy Head mansion, Heaven-Sheltering Talismans and Tribulation Lotus Pills. The heart
-        demon answers to Dao Heart, Heart-Calming Pills and Heart-Mirror Talismans. Your current vitality is what you enter with.
+        Heaven&rsquo;s anger differs from storm to storm, and luck tilts it. Resistance is counted in two parts. What you are (gear, Daos,
+        your body, the Tribulation Warding Array, the Hairy Head mansion) counts up to {Math.round(MAX_LASTING_RESIST * 100)}%. What you bring
+        for this storm (Thunder-Warding Pills, Heaven-Sheltering Talismans, Tribulation Lotus Pills, a life burned against heaven) counts up
+        to {Math.round(MAX_WARD_RESIST * 100)}% and wears off, so it is brought again for each storm. A greater body draws a greater storm. A
+        healing pill gives back at least a fifth of your vitality here. The heart demon answers to Dao Heart, Heart-Calming Pills and
+        Heart-Mirror Talismans. Your current vitality is what you enter with.
       </div>
     </div>
   );
@@ -1307,7 +1319,10 @@ function StormAdvice({ estimate, needs }: { estimate: StormEstimate; needs: Stor
   if (needs.resistForSure > 0) {
     return (
       <div className="warning-text text-sm">
-        About {needs.resistForSure}% tribulation resistance would make the lightning near certain. You have {needs.resistNow}%.
+        About {needs.resistForSure}% tribulation resistance would make the lightning near certain. You have {needs.resistNow}%.{' '}
+        {needs.wardsCanReach
+          ? 'Wards burned for this storm (pills, talismans) can make up the rest.'
+          : 'Wards alone will not reach that: it also needs more of your own (gear, Daos, the abode’s array), a talisman for every bolt, or a Dao companion beside you.'}
       </div>
     );
   }

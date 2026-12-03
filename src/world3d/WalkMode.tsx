@@ -1,3 +1,4 @@
+import { walkSkipped } from './skipped';
 import { Canvas } from '@react-three/fiber';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -1112,10 +1113,11 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
             frameloop={inside ? 'never' : 'always'}
             camera={{ fov: 55, near: 0.1, far: 900 }}
             dpr={light || !sharp ? 1 : touch ? [1, 2] : [1, 1.5]}
-            // No edge smoothing: the ink pass and the banded light already soften every edge, side by
-            // side the two pictures could hardly be told apart, and it cost seven frames a second on
-            // the owner's machine (docs/FRAME_TIME_REPORT.md, speed pass 2026-11-20).
-            gl={{ antialias: false }}
+            // No edge smoothing from the graphics card: it cost seven frames a second on the owner's
+            // machine (docs/FRAME_TIME_REPORT.md, speed pass 2026-11-20), and measured again in
+            // December 2026 it took a frame from about 12 ms to 18 (docs/PERF_AUDIT.md). 'msaa' is that
+            // audit's switch, to measure it again.
+            gl={{ antialias: walkSkipped('msaa') }}
             shadows={canvasShadows(!light)}
             fallback={<NoWebgl />}
             onCreated={({ gl }) => {
@@ -1140,6 +1142,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
               water={water}
               mist={settings.visualEffects ? mist : 0}
               season={cal.season}
+              crispInk={sharp && !touch}
               onSharpness={() => setSharp(false)}
               onLighter={() => {
                 // Once a visit: a player who turns the full drawing back on has chosen it.

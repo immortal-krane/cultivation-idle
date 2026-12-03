@@ -7,6 +7,7 @@ import { SECRET_REALMS } from './secretRealms';
 import { SECTS } from './sects';
 import { WORLD_BOSSES } from './worldBosses';
 import type { TechniqueDef } from './types';
+import { WEAPON_LABELS } from './weapons';
 
 /**
  * How a technique is learned, in a sentence, for the card of one you do not know yet.
@@ -79,7 +80,8 @@ export function sourcesOf(itemId: string): string[] {
 /** How a path is awakened, for one you have not taken up. */
 export function howToAwaken(pathId: TechniqueDef['path']): string {
   const path = PATHS[pathId];
-  if (path.weapons?.length && path.english) return `Unawakened. Take up a ${path.english.toLowerCase()} and it starts to teach you.`;
+  // Named by what you hold, not by what you become: it read "Take up a puppeteer" (review, 2026-11-28).
+  if (path.weapons?.length) return `Unawakened. Take up ${WEAPON_LABELS[path.weapons[0]]} and it starts to teach you.`;
   return 'Unawakened. Learn any one of its techniques from a scroll or a Scripture Pavilion.';
 }
 

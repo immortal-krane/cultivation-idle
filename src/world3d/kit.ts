@@ -131,16 +131,22 @@ export function glowMaterial(): THREE.Material {
  */
 export function hullMaterial(width: number, behind: number): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({ color: '#0b0d0e', side: THREE.BackSide });
+  // The width and the step back are handed to the shader as numbers of this material's own, not
+  // written into its text. Written in, every figure (each fitted to its own scale, so each with its
+  // own width) compiled a shader of its own as it arrived: about a hundred of them over the first
+  // seconds of a walk, each one a stutter (docs/PERF_AUDIT.md, December 2026). Now they share one.
+  const own = { uHullWidth: { value: width }, uHullBehind: { value: behind } };
   m.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, own);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <begin_vertex>', `vec3 transformed = position + normal * ${width.toFixed(5)};`)
+      .replace('#include <common>', '#include <common>\nuniform float uHullWidth;\nuniform float uHullBehind;')
+      .replace('#include <begin_vertex>', 'vec3 transformed = position + normal * uHullWidth;')
       .replace('#include <project_vertex>', `#include <project_vertex>
-  gl_Position = projectionMatrix * (mvPosition - vec4(0.0, 0.0, ${behind.toFixed(4)}, 0.0));`);
+  gl_Position = projectionMatrix * (mvPosition - vec4(0.0, 0.0, uHullBehind, 0.0));`);
   };
-  // three.js reuses a compiled shader for every material whose cache key matches, and by default that
-  // key is the text of onBeforeCompile, the same for every width. Without this, every hull drew at the
-  // width of whichever one compiled first.
-  m.customProgramCacheKey = () => `hull:${width.toFixed(5)}:${behind.toFixed(4)}`;
+  // three.js reuses a compiled shader for every material whose cache key matches. One key for every
+  // hull: three.js still runs onBeforeCompile for each material, so each keeps its own two numbers.
+  m.customProgramCacheKey = () => 'hull';
   return m;
 }
 

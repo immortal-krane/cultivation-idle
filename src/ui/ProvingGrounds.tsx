@@ -38,7 +38,7 @@ export function ProvingGrounds() {
       </span>
       <div className="row wrap" style={{ gap: 8 }}>
         <button className="primary small" disabled={ready === 0} onClick={faceAll}>
-          {ready ? `Face all ${ready}` : 'All faced today'}
+          {ready > 1 ? `Face all ${ready}` : ready === 1 ? 'Face the one waiting' : 'All faced today'}
         </button>
         <span className="muted text-xs" role="status">{said}</span>
       </div>

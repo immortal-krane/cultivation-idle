@@ -1,16 +1,23 @@
 import { ALL_DAO_ORDER, DAOS, MASTERY_KEYS, MAX_DAO_LEVEL } from '../../data/daos';
 import { abilityValue, atUnity } from './daoAbilities';
+import { MONSTERS } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { Modifier } from '../../data/types';
 import { MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, MYRIAD_FROM_UNITY, MYRIAD_PER_EPOCH, MYRIAD_PER_REALM, SMALL_DAOS_TOTAL, UNIVERSE_REALM, UNIVERSES, type EpochDef, type UniverseKey } from '../../data/universe';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, spendStones, type GameContext, type GameState } from '../state';
 import { itemCount, removeItem } from './inventory';
+import { isNatal } from './natal';
+import { isFavourite } from './presets';
+import { isLocked } from './settlement';
 import { localDateKey } from './time';
 import { amount } from '../numText';
 
 // Your universe (data/universe.ts): kept in the legacy, so it outlives every life. Begun epoch by
-// epoch at Dao Ancestor, shaped by the hours you cultivate, and finished by choosing how it formed.
+// epoch at Dao Ancestor, shaped by the hours that pass, and finished by choosing how it formed.
+// An epoch once begun and paid for goes on taking shape through death and every life after, from
+// the first realm: only beginning the next one asks for the realm again (players, 2026-12: a
+// reincarnation froze an epoch already paid for until the climb back to Dao Ancestor).
 // From Origin Emperor there is a second, made the same way beside it with epochs of its own; and a
 // Genesis Supreme can unmake the shape of an epoch already formed, in either, and make it again.
 
@@ -41,7 +48,7 @@ export function beginBlocker(state: GameState, which: UniverseKey = 'first'): st
   const epoch = currentEpoch(state, which);
   if (!epoch) return 'This universe is whole.';
   if (u.begun) return 'It is already taking shape.';
-  if (state.player.realm < def.realm) return `Only a ${realmTitle(def.realm)} can shape this world. It waits for you to climb back.`;
+  if (state.player.realm < def.realm) return `Only a ${realmTitle(def.realm)} can begin an epoch. The next one waits until you stand there again.`;
   const have = epochLevels(state, epoch);
   if (have < epoch.levels) return `Needs ${epoch.levels} levels across its Daos; you have ${have}.`;
   if (itemCount(state, def.offering) < epochOffering(state, epoch)) return `Needs ${epochOffering(state, epoch)} ${ITEMS[def.offering].name}s; you have ${itemCount(state, def.offering)}.`;
@@ -57,6 +64,7 @@ export function beginEpoch(ctx: GameContext, which: UniverseKey = 'first'): bool
   const u = world(s, which);
   u.begun = true;
   u.hours = 0;
+  delete u.works;
   ctx.log(`🌌 You begin the ${epoch.name} of ${UNIVERSES[which].name.toLowerCase()}. It will take shape as you cultivate.`, 'realm');
   ctx.invalidate();
   return true;
@@ -70,18 +78,32 @@ export function epochReady(state: GameState, which: UniverseKey = 'first'): bool
 }
 
 /**
- * Whether this universe is taking shape now: begun, at its realm, and not yet whole. Whatever you are
- * doing: it counted only meditating or sealed in seclusion, which told a Dao Ancestor to stop playing
- * for days and made cultivation speed pointless (inirlan). The days an epoch takes are the same.
+ * Whether this universe is taking shape now: begun and not yet whole. Whatever you are doing: it
+ * counted only meditating or sealed in seclusion, which told a Dao Ancestor to stop playing for days
+ * and made cultivation speed pointless (inirlan). And whatever realm you stand at: an epoch begun is
+ * paid for, and a new life does not stop it.
  */
 export function shaping(state: GameState, which: UniverseKey = 'first'): boolean {
   const u = world(state, which);
-  return u.begun && !epochReady(state, which) && state.player.realm >= UNIVERSES[which].realm;
+  return u.begun && !epochReady(state, which);
 }
 
-/** How fast an epoch takes shape: Held Whole (data/daoAbilities.ts) quickens it. The page's timers use this too. */
+/**
+ * How fast an epoch takes shape: an hour for an hour, and Held Whole (data/daoAbilities.ts) quickens
+ * it while this life holds it awake. The page's timers use this too.
+ */
 export function shapingSpeed(state: GameState): number {
   return 1 + abilityValue(state, 'world') / 100;
+}
+
+/**
+ * Why the epoch underway is at its plain pace when a past life quickened it: Held Whole sleeps
+ * until this life's Dao of the World wakes again. Null when nothing was lost.
+ */
+export function shapingSlowed(state: GameState): string | null {
+  if (shapingSpeed(state) > 1) return null;
+  if ((state.legacy.remembered?.daos.world ?? 0) <= 0) return null;
+  return 'At its plain pace, an hour for an hour. Held Whole quickened it in your last life, and will again once the Dao of the World wakes in this one.';
 }
 
 /** Each moment shapes the epoch underway in each universe. */
@@ -99,6 +121,159 @@ export function tickUniverse(ctx: GameContext, dt: number): void {
   }
 }
 
+// ── The works of a forming world ─────────────────────────
+//
+// An epoch takes its days whatever you do, and a Dao Ancestor waiting on one had a full bar, a ring
+// of spoils nobody wanted and nothing to spend a stone on (players, 2026-12). So a world taking
+// shape can be given three works, each once an epoch: stone for its bones, the spoils of your hunts
+// for its wilds, and what your crafts have made for its first people. Each shapes a fixed share of
+// the epoch at once. Nothing is asked of the one who only waits: the epoch still comes whole at its
+// own pace. And the works ask for the goods of the universe's own realm, which a life fresh from the
+// wheel does not have, so they are the long life's to give.
+
+/** The share of an epoch each work shapes at once. Three works: a little under a fifth of it. */
+export const PROJECT_WORK_PCT = 6;
+/** How many foes' worth of spirit stones the first work asks for. */
+const WORK_STONE_KILLS = 500;
+/** How many spoils, and how many crafted supplies, the other two ask for. */
+const WORK_SPOILS = 150;
+const WORK_SUPPLIES = 40;
+
+export type ProjectWorkId = 'stone' | 'spoils' | 'supplies';
+export const PROJECT_WORKS: { id: ProjectWorkId; name: string; description: string }[] = [
+  { id: 'stone', name: 'Stone for its bones', description: 'Spirit stones, ground into the ground of it.' },
+  { id: 'spoils', name: 'Spoils for its wilds', description: 'What your hunts have left you: cores, hides and bones of beasts of your own realm, seeded into its wilds.' },
+  { id: 'supplies', name: 'Supplies for its first people', description: 'What your crafts have made: pills, talismans and food, left where its first people will find them.' },
+];
+
+/** The foes whose spoils a universe takes: those of its own realm or the one below, and beyond. */
+function worthyFoes(which: UniverseKey) {
+  return Object.values(MONSTERS).filter((m) => m.realm >= UNIVERSES[which].realm - 1);
+}
+
+const foeStones = new Map<UniverseKey, number>();
+/** What one ordinary foe of the universe's realm carries in spirit stones. */
+function stonesOfAFoe(which: UniverseKey): number {
+  if (!foeStones.has(which)) {
+    const foes = Object.values(MONSTERS).filter((m) => m.realm === UNIVERSES[which].realm && !m.boss);
+    foeStones.set(which, foes.reduce((sum, m) => sum + (m.spiritStones[0] + m.spiritStones[1]) / 2, 0) / Math.max(1, foes.length));
+  }
+  return foeStones.get(which)!;
+}
+
+/** A number rounded to two figures, for a price that reads cleanly. */
+function twoFigures(raw: number): number {
+  const unit = 10 ** Math.max(0, Math.floor(Math.log10(Math.max(1, raw))) - 1);
+  return Math.round(raw / unit) * unit;
+}
+
+/** The stones the first work asks: what five hundred foes of the universe's realm carry. */
+export function workStones(which: UniverseKey): number {
+  return Math.max(1000, twoFigures(stonesOfAFoe(which) * WORK_STONE_KILLS));
+}
+
+/**
+ * The least a spoil or a supply must be worth at market to count: a quarter of what one foe of the
+ * universe's realm carries. It keeps the works to the goods of that realm: a Dao Ancestor cannot
+ * furnish a world with a novice's healing pills.
+ */
+export function workWorth(which: UniverseKey): number {
+  return Math.max(1, twoFigures(stonesOfAFoe(which) / 4));
+}
+
+const spoilIds = new Map<UniverseKey, Set<string>>();
+function spoilsOf(which: UniverseKey): Set<string> {
+  if (!spoilIds.has(which)) {
+    const ids = new Set<string>();
+    // Not what an epoch is begun with, in either universe: that is never surplus.
+    const offerings = new Set(Object.values(UNIVERSES).map((u) => u.offering));
+    for (const m of worthyFoes(which)) {
+      for (const l of m.loot) {
+        const def = ITEMS[l.itemId];
+        if (def && !def.equip && !def.teaches && !offerings.has(l.itemId) && def.sellPrice >= workWorth(which)) ids.add(l.itemId);
+      }
+    }
+    spoilIds.set(which, ids);
+  }
+  return spoilIds.get(which)!;
+}
+
+/** What a work would take from the ring: the most plentiful first, never anything locked, starred or bonded. */
+function workTakes(state: GameState, which: UniverseKey, id: ProjectWorkId): { itemId: string; qty: number }[] {
+  if (id === 'stone') return [];
+  const need = id === 'spoils' ? WORK_SPOILS : WORK_SUPPLIES;
+  const spoils = spoilsOf(which);
+  const fits = (itemId: string) => {
+    const def = ITEMS[itemId];
+    if (!def) return false;
+    return id === 'spoils' ? spoils.has(itemId) : !!(def.pill || def.talisman || def.food) && !spoils.has(itemId) && def.sellPrice >= workWorth(which);
+  };
+  const free = Object.keys(state.bank)
+    .filter((itemId) => state.bank[itemId] > 0 && fits(itemId) && !isLocked(state, itemId) && !isFavourite(state, `item:${ITEMS[itemId].baseId ?? itemId}`) && !isNatal(state, itemId))
+    .sort((a, b) => state.bank[b] - state.bank[a] || a.localeCompare(b));
+  const takes: { itemId: string; qty: number }[] = [];
+  let left = need;
+  for (const itemId of free) {
+    if (left <= 0) break;
+    const qty = Math.min(left, state.bank[itemId]);
+    takes.push({ itemId, qty });
+    left -= qty;
+  }
+  return takes;
+}
+
+export interface EpochProject {
+  /** Hours each work shapes at once, and the hours still to give. */
+  hoursEach: number;
+  works: { id: ProjectWorkId; name: string; description: string; given: boolean; cost: string; takes: { itemId: string; qty: number }[]; blocker: string | null }[];
+}
+
+/** The works of the epoch underway, each with what it asks and why it cannot be given now; null when none is underway. */
+export function epochProject(state: GameState, which: UniverseKey = 'first'): EpochProject | null {
+  const u = world(state, which);
+  const epoch = currentEpoch(state, which);
+  if (!epoch || !u.begun || epochReady(state, which)) return null;
+  const realm = UNIVERSES[which].realm;
+  return {
+    hoursEach: (epoch.hours * PROJECT_WORK_PCT) / 100,
+    works: PROJECT_WORKS.map((w) => {
+      const given = !!u.works?.includes(w.id);
+      const takes = workTakes(state, which, w.id);
+      const have = takes.reduce((n, t) => n + t.qty, 0);
+      const need = w.id === 'spoils' ? WORK_SPOILS : WORK_SUPPLIES;
+      const cost =
+        w.id === 'stone'
+          ? `${amount(workStones(which))} spirit stones`
+          : w.id === 'spoils'
+            ? `${need} spoils of beasts of ${realmTitle(realm - 1)} or above`
+            : `${need} pills, talismans or meals, each worth ${amount(workWorth(which))} spirit stones or more`;
+      let blocker: string | null = null;
+      if (given) blocker = 'Already given to this epoch.';
+      else if (w.id === 'stone' && state.spiritStones < workStones(which)) blocker = `Needs ${amount(workStones(which))} spirit stones; you have ${amount(state.spiritStones)}.`;
+      else if (w.id !== 'stone' && have < need) blocker = `Needs ${need}; your ring has ${have} it can spare (nothing locked, starred or bonded is taken).`;
+      return { ...w, given, cost, takes, blocker };
+    }),
+  };
+}
+
+/** Give one work to the epoch underway: what it asks is used up, and its share of the epoch is shaped at once. */
+export function giveToEpoch(ctx: GameContext, which: UniverseKey, id: ProjectWorkId): boolean {
+  const s = ctx.state;
+  const project = epochProject(s, which);
+  const work = project?.works.find((w) => w.id === id);
+  if (!project || !work || work.blocker) return false;
+  if (id === 'stone') spendStones(s, workStones(which), 'universe');
+  else for (const t of work.takes) removeItem(s, t.itemId, t.qty);
+  const u = world(s, which);
+  const epoch = currentEpoch(s, which)!;
+  u.works = [...(u.works ?? []), id];
+  u.hours = Math.min(epoch.hours, u.hours + project.hoursEach);
+  ctx.log(`🌌 ${work.name}: the ${epoch.name} takes ${Math.round(project.hoursEach * 10) / 10} hours of its shape at once.`, 'realm');
+  if (epochReady(s, which)) ctx.log(`🌌 The ${epoch.name} is whole. Choose how it formed, on the Universe page.`, 'realm');
+  ctx.invalidate();
+  return true;
+}
+
 /** Choose how the epoch formed: its shape, and the bonus it gives every life from now on. */
 export function chooseShape(ctx: GameContext, shapeId: string, which: UniverseKey = 'first'): boolean {
   const s = ctx.state;
@@ -110,6 +285,7 @@ export function chooseShape(ctx: GameContext, shapeId: string, which: UniverseKe
   u.epoch++;
   u.begun = false;
   u.hours = 0;
+  delete u.works;
   addStat(s, 'epochsForged');
   ctx.log(
     u.epoch >= UNIVERSES[which].epochs.length

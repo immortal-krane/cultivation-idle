@@ -30,6 +30,10 @@ import {
   soulSense,
   stageForce,
   STILL_PACE,
+  essencePerStage,
+  SOUL_KEEPS_CAP,
+  SOUL_KEEPS_PCT,
+  soulKeepsPct,
 } from '../../data/soul';
 import {
   atPeak,
@@ -43,6 +47,8 @@ import {
   sittingDeep,
   sittingRate,
   soulFuel,
+  soulRate,
+  spendableEssence,
   soulGuardHeld,
   scoutBlocker,
   worldBlocker,
@@ -83,7 +89,7 @@ export function SoulPage() {
       <PageHeader
         icon={<PageGlyph name="soul" size={32} />}
         title="Soul Cultivation"
-        subtitle="The third cultivation, beside qi and the body: twelve soul realms, sat with in stillness for free or deeply with Soul Essence, each from Awakened Soul on ending in a trial of the self."
+        subtitle={`The third cultivation, beside qi and the body: ${SOUL_RANKS.length} soul realms, sat with in stillness for free or deeply with Soul Essence, each from Awakened Soul on ending in a trial of the self.`}
       />      <RoadLine outlook={soulOutlook(game)} />
       {!soulOpen(s) ? (
         <section className="panel col">
@@ -149,6 +155,11 @@ function SoulPanel() {
         </span>
       )}
       <ModifierList modifiers={soulModifiers(s)} />
+      <span className="muted text-sm">
+        {soulKeepsPct(s.soul.rank, s.soul.stage) > 0
+          ? `A steady soul: a failed breakthrough or a lost storm takes ${soulKeepsPct(s.soul.rank, s.soul.stage)}% less of your cultivation (${SOUL_KEEPS_PCT}% a soul realm, to ${SOUL_KEEPS_CAP}%).`
+          : `From Awakened Soul, a steady soul keeps hold of more: a failed breakthrough or a lost storm takes ${SOUL_KEEPS_PCT}% less of your cultivation for each soul realm, to ${SOUL_KEEPS_CAP}%.`}
+      </span>
     </section>
   );
 }
@@ -169,6 +180,14 @@ function SittingChoice() {
         </button>
       </div>
       <span className="faint text-xs">{sittingLine(s)}</span>
+      {/* Still is how every soul begins, and whole realms were sat at 40% with Essence in the ring
+          (docs/SOUL_LEGACY_REPORT.md). Offered, never switched for the player: Deep clouds Clarity. */}
+      {!soul.deep && soul.rank > 0 && spendableEssence(s) >= 1 && (
+        <div className="row wrap">
+          <span className="jade text-xs">You hold {spendableEssence(s)} {ITEMS[soulFuel(s)]?.name ?? 'Soul Essence'} a Deep sitting could spend.</span>
+          <button className="small" onClick={() => game.setSoulDeep(true)}>Sit Deep with it</button>
+        </div>
+      )}
     </>
   );
 }
@@ -176,7 +195,14 @@ function SittingChoice() {
 function sittingLine(s: ReturnType<typeof useGame>['state']): string {
   if (sittingDeep(s)) return `Deep: the full pace, paid with Soul Essence, and it clouds Clarity. Your Essence above the reserve pays for about ${duration(deepHoursFunded(s) * 3600)}.`;
   if (s.soul.deep) return `No Soul Essence above your reserve: sitting Still, at ${Math.round(STILL_PACE * 100)}% of the pace, until there is.`;
-  return `Still: free, at ${Math.round(STILL_PACE * 100)}% of the full pace, and it restores Clarity. It works offline and behind a sealed door.`;
+  // What the choice is worth for the stage under way (players sat Still for whole realms, 2.5 times
+  // as long, without knowing a few minutes' hunting pays for Deep: docs/SOUL_LEGACY_REPORT.md).
+  const left = Math.max(0, stageForce(Math.max(1, s.soul.rank)) - s.soul.force);
+  const rate = soulRate(s);
+  const fuel = ITEMS[soulFuel(s)]?.name ?? 'Soul Essence';
+  const asks = Math.ceil((left / stageForce(Math.max(1, s.soul.rank))) * essencePerStage(Math.max(1, s.soul.rank)));
+  const trade = s.soul.rank > 0 && rate > 0 && left > 0 ? ` This stage: ${duration(left / rate / STILL_PACE)} Still, or ${duration(left / rate)} Deep for about ${asks} ${fuel} (you hold ${spendableEssence(s)} to spend).` : '';
+  return `Still: free, at ${Math.round(STILL_PACE * 100)}% of the full pace, and it restores Clarity. It works offline and behind a sealed door.${trade}`;
 }
 
 /** The Soul Essence never spent. */

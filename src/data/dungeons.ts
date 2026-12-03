@@ -37,7 +37,7 @@ export const DUNGEONS: DungeonDef[] = [
   },
   {
     id: 'ghostKingTomb', name: 'Tomb of the Ghost King', icon: '💀', realmBand: 'Foundation',
-    description: 'Descend beneath the Valley of Wailing Souls. Bring soul defense.',
+    description: 'Descend beneath the Valley of Wailing Souls. Bring soul defence.',
     monsters: ['wailingGhost', 'wailingGhost', 'soulMoth', 'soulMoth', 'hollowArmor', 'ghostKing'],
     entryStones: 600,
     chest: { stones: [1200, 2400], loot: [{ itemId: 'soul_essence', min: 5, max: 8, chance: 1 }, { itemId: 'tech_soul_execution', min: 1, max: 1, chance: 0.12 }, { itemId: 'heart_calming_pill', min: 1, max: 1, chance: 0.3 }] },

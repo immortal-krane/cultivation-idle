@@ -7,7 +7,7 @@ import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { cultivationRate } from './systems/cultivation';
 import { playerStats } from './stats';
-import { burnBlocker, effectiveLifespan, yearsLeft } from './systems/legacy';
+import { burnBlocker, burnPreview, effectiveLifespan, yearsLeft } from './systems/legacy';
 
 // The Character page pass: lifespans that matter all game, burning years for power, and titles in
 // the colour of their rarity.
@@ -78,7 +78,9 @@ describe('burning lifespan', () => {
     g.burnLife('burnStrength');
     expect(g.mods().attackMorePct).toBe(atk);
     expect(g.state.buffs.filter((b) => b.id === 'lifeBurn_burnStrength')).toHaveLength(1);
-    expect(g.state.stats.yearsBurned).toBe(2 * burnYears(LIFE_BURN_BY_ID.burnStrength, g.state.player.realm));
+    // The second costs more than the first: a life that has been burned burns dearer.
+    const first = burnYears(LIFE_BURN_BY_ID.burnStrength, g.state.player.realm);
+    expect(g.state.stats.yearsBurned).toBeGreaterThan(2 * first);
   });
 
   it('Blood Burning multiplies attack and vitality, however much else you have', () => {
@@ -100,6 +102,90 @@ describe('burning lifespan', () => {
     const bonus = g.state.player.lifespanBonus;
     expect(g.burnLife('burnQi')).toBe(false);
     expect(g.state.player.lifespanBonus).toBe(bonus);
+    expect(g.state.player.lifeBurned).toBe(0);
+  });
+});
+
+// The December 2026 audit: years were never short, so a burn cost nothing a player could feel.
+describe('a life that has been burned burns dearer', () => {
+  it('charges the first burn what it always cost', () => {
+    const g = game();
+    const pv = burnPreview(g.state, g.mods(), 'burnTribulation')!;
+    expect(pv.years).toBe(burnYears(LIFE_BURN_BY_ID.burnTribulation, g.state.player.realm));
+    expect(pv.years / REALMS[g.state.player.realm].lifespan).toBeCloseTo(25 / 160, 2);
+  });
+
+  it('raises the price of every burn with the share of the life already gone', () => {
+    const g = game();
+    const prices: number[] = [];
+    for (let i = 0; i < 40; i++) {
+      const pv = burnPreview(g.state, g.mods(), 'burnQi')!;
+      if (!g.burnLife('burnQi')) break;
+      prices.push(pv.years);
+    }
+    for (let i = 1; i < prices.length; i++) expect(prices[i], `burn ${i + 1}`).toBeGreaterThan(prices[i - 1]);
+    // It was fifteen in a row at one flat price. A life now holds about nine, the last near double the first.
+    expect(prices.length).toBeGreaterThanOrEqual(7);
+    expect(prices.length).toBeLessThanOrEqual(10);
+    expect(prices[prices.length - 1]).toBeGreaterThan(prices[0] * 1.8);
+    // A different burn is dearer too: it is the life that remembers, not the one fire.
+    expect(burnPreview(g.state, g.mods(), 'burnStrength')!.years).toBeGreaterThan(burnYears(LIFE_BURN_BY_ID.burnStrength, g.state.player.realm) * 1.8);
+  });
+
+  it('is not won back by breaking through', () => {
+    // Burned just before the breakthrough, or just after: the same share of the new life is gone.
+    const before = game();
+    before.burnLife('burnBreakthrough');
+    before.state.player.realm += 1;
+    before.invalidate();
+    const after = game();
+    after.state.player.realm += 1;
+    after.invalidate();
+    after.burnLife('burnBreakthrough');
+    const share = (g: Game) => 1 - effectiveLifespan(g.state, g.mods()) / REALMS[g.state.player.realm].lifespan;
+    expect(share(before)).toBeCloseTo(share(after), 2);
+    expect(share(before)).toBeGreaterThan(0.12);
+  });
+
+  it('shows before the burn exactly what it then takes, with lifespan bonuses in play', () => {
+    const g = game(4);
+    // A longer life by a share (Ageless), by a flat number of years, and by a longevity pill.
+    g.state.legacy.perks.ageless = 1;
+    g.state.buffs.push({ id: 'long', name: 'Long', kind: 'pill', modifiers: [{ key: 'lifespanPct', value: 35 }, { key: 'lifespanFlat', value: 40 }], remainingSec: 9999 });
+    g.state.player.lifespanBonus = 55;
+    g.invalidate();
+    for (const id of ['burnTribulation', 'burnQi', 'burnBreakthrough']) {
+      const pv = burnPreview(g.state, g.mods(), id)!;
+      const left = yearsLeft(g.state, g.mods());
+      expect(pv.leftNow).toBeCloseTo(left, 6);
+      expect(g.burnLife(id)).toBe(true);
+      expect(left - yearsLeft(g.state, g.mods()), id).toBeCloseTo(pv.years, 6);
+      expect(yearsLeft(g.state, g.mods()), id).toBeCloseTo(pv.leftAfter, 6);
+      expect(g.state.player.lifeBurned, id).toBeCloseTo(pv.burnedAfter, 9);
+      expect(burnPreview(g.state, g.mods(), id)!.years, id).toBe(pv.yearsNext);
+      const buff = g.state.buffs.find((b) => b.id === `lifeBurn_${id}`)!;
+      expect(buff.modifiers).toEqual(pv.modifiers);
+      expect(buff.remainingSec).toBe(pv.durationSec);
+    }
+  });
+
+  it('starts a save from before with nothing burned, and the years it had', () => {
+    const raw = JSON.parse(serialize(createInitialState(2, 0)));
+    raw.version = 156;
+    raw.player.realm = 4;
+    raw.player.lifespanBonus = -240; // three burns for qi made under the old rule
+    delete raw.player.lifeBurned;
+    const up = upgradeRaw(raw);
+    expect(up.version).toBe(SAVE_VERSION);
+    expect(up.player.lifeBurned).toBe(0);
+    expect(up.player.lifespanBonus).toBe(-240);
+  });
+
+  it('begins again with the next life', () => {
+    const g = game();
+    g.burnLife('burnQi');
+    expect(g.state.player.lifeBurned).toBeGreaterThan(0);
+    expect(createInitialState(1, 0).player.lifeBurned).toBe(0);
   });
 });
 

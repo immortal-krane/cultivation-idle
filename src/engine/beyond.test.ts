@@ -7,6 +7,7 @@ import { Game } from './game';
 import { collectSources } from './modifiers';
 import { deserialize, serialize } from './save';
 import { createInitialState } from './state';
+import { playerStats } from './stats';
 import { addItem, itemCount } from './systems/inventory';
 import { attemptBreakthrough, breakthroughChance, nextRealmAvailable } from './systems/cultivation';
 import {
@@ -153,11 +154,12 @@ describe('climbing it', () => {
     const g = atThePeak(DAO_ANCESTOR + 3);
     expect(breakthroughChance(g, []).requirements.every((r) => r.met)).toBe(true);
     // Heaven's storm for the realm, against a body many times what the realm gives.
-    g.state.player.hp = 1e30;
-    const stats = g.mods();
-    stats.maxHpFlat += 1e30;
-    stats.tribulationResistPct = 75;
-    stats.heartDemonResist = 1000;
+    // A greater body draws a greater storm (STORM_GROWTH), so it is met prepared: whole, warded, and
+    // with a talisman for every bolt.
+    g.state.buffs.push({ id: 'unbreakable', name: 'Unbreakable', kind: 'pill', modifiers: [{ key: 'maxHpFlat', value: 1e30 }, { key: 'tribulationResistPct', value: 45 }, { key: 'heartDemonResist', value: 1000 }], remainingSec: 9999 });
+    addItem(g.state, 'lightning_warding_talisman', 100);
+    g.invalidate();
+    g.state.player.hp = playerStats(g.state, g.mods()).maxHp;
     const out = attemptBreakthrough(g, []);
     expect(out?.success, JSON.stringify(out?.tribulation?.heartDemon)).toBe(true);
     expect(g.state.player.realm).toBe(DEFY_REALM);

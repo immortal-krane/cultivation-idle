@@ -4,7 +4,8 @@ import { eggCheck, incubatorCount } from '../../engine/systems/beasts';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { RestockRuleEditor } from '../Restock';
 import { GoalAction } from '../GoalAction';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { startTransition, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import type { GameState } from '../../engine/state';
 import { GearSets } from '../GearSets';
 import { allGradesOf, isGraded, ITEMS } from '../../data/items';
 import { REALMS, realmTitle, statGrowth } from '../../data/realms';
@@ -28,7 +29,7 @@ import { setRingView, useRingView } from '../ringView';
 import './ring.css';
 import { useNarrow } from '../useNarrow';
 import { Comparison } from '../Comparison';
-import { finalStatChanges } from '../../engine/systems/gearCompare';
+import { finalStatChanges, statRowsNow } from '../../engine/systems/gearCompare';
 import { Num } from '../Num';
 import { weaponMismatch } from '../../engine/systems/weaponStyle';
 import { WeaponWarning } from './CombatPage';
@@ -248,6 +249,37 @@ function RefineControl({ slot }: { slot: EquipSlot }) {
   );
 }
 
+/** Slots drawn at once when the page opens; the rest follow straight after. Four screens of the grid. */
+const FIRST_SLOTS = 240;
+
+/** Whether a slot belongs under one of the kinds. */
+function inKind(state: GameState, groups: Map<string, string[]>, id: string, f: string): boolean {
+  if (f === 'all') return true;
+  if (f === 'equipment') return !!ITEMS[id].equip;
+  if (f === 'learned') return (groups.get(id) ?? []).some((g) => alreadyKnows(state, g));
+  return ITEMS[id].category === f;
+}
+
+/**
+ * Everything the ring's slots are drawn from, as one string: what is held and how many, and every
+ * mark a slot can carry (junk, a star, a lock, already comprehended, a natal bond). The collection is
+ * worked out and drawn again only when this changes, not on every tick of the game.
+ */
+function ringStamp(state: GameState): string {
+  let held = '';
+  for (const id in state.bank) held += `${id}:${state.bank[id]};`;
+  return [
+    held,
+    state.junk.join(),
+    (state.favourites ?? []).join(),
+    (state.locked ?? []).join(),
+    state.player.learnedManuals.join(),
+    state.player.learnedTechniques.join(),
+    state.physique.learned.join(),
+    bonds(state).map((b) => b.itemId).join(),
+  ].join('|');
+}
+
 export function BankPage() {
   const game = useGame();
   const s = game.state;
@@ -273,33 +305,45 @@ export function BankPage() {
 
   // One slot per item, whatever its grades (a player's ask: a quarter of the clutter). The slot's
   // stand-in is the base item, so it sorts and searches by the plain name.
-  const groups = new Map<string, string[]>();
-  for (const id of Object.keys(s.bank)) {
-    if (!ITEMS[id] || !(s.bank[id] > 0)) continue;
-    const base = baseOf(id);
-    groups.set(base, [...(groups.get(base) ?? []), id]);
-  }
-  for (const list of groups.values()) list.sort((a, b) => gradeIndex(a) - gradeIndex(b) || compareItems(a, b));
-  const groupCount = (base: string) => (groups.get(base) ?? []).reduce((n, id) => n + s.bank[id], 0);
-  const order: Record<SortKey, (a: string, b: string) => number> = {
-    ...itemOrder,
-    count: (a, b) => groupCount(b) - groupCount(a) || itemOrder.name(a, b),
-  };
-  const inKind = (id: string, f: string) => {
-    if (f === 'all') return true;
-    if (f === 'equipment') return !!ITEMS[id].equip;
-    if (f === 'learned') return (groups.get(id) ?? []).some((g) => alreadyKnows(s, g));
-    return ITEMS[id].category === f;
-  };
-  // A grade's name finds the slot that holds it ("heaven grade", or "heaven-grade" as it was written).
-  const found = (id: string) => (groups.get(id) ?? [id]).some((g) => itemMatches(g, search)) || itemMatches(id, search);
-  const sortedIds = [...groups.keys()]
-    .filter((id) => inKind(id, filter))
-    .filter(found)
-    .sort(order[sort]);
-  const kindCount = (f: string) => [...groups.keys()].filter((id) => inKind(id, f)).length;
-  // Favourites first, in the order chosen (roadmap stage 40, Haru).
-  const ids = favouritesFirst(s, sortedIds, (id) => `item:${id}`);
+  //
+  // Worked out from what the ring holds and the marks on it, and kept until one of those changes
+  // (ringStamp). The game ticks ten times a second and this page is drawn again on every tick: with
+  // the sorting and the slots redone each time, a full ring held every click for half a second and
+  // more (1,400 kinds on the developer's save: 580 ms from the click to anything moving, and twelve
+  // seconds of every twenty-six spent redrawing it; docs/PERF_AUDIT.md).
+  const stamp = ringStamp(s);
+  const { groups, kindCounts } = useMemo(() => {
+    const state = game.state;
+    const map = new Map<string, string[]>();
+    for (const id of Object.keys(state.bank)) {
+      if (!ITEMS[id] || !(state.bank[id] > 0)) continue;
+      const base = baseOf(id);
+      map.set(base, [...(map.get(base) ?? []), id]);
+    }
+    for (const list of map.values()) list.sort((a, b) => gradeIndex(a) - gradeIndex(b) || compareItems(a, b));
+    const counts: Record<string, number> = {};
+    for (const f of FILTERS) counts[f.id] = [...map.keys()].filter((id) => inKind(state, map, id, f.id)).length;
+    return { groups: map, kindCounts: counts };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stamp, game]);
+  const kindCount = (f: string) => kindCounts[f] ?? 0;
+  const ids = useMemo(() => {
+    const state = game.state;
+    const groupCount = (base: string) => (groups.get(base) ?? []).reduce((n, id) => n + state.bank[id], 0);
+    const order: Record<SortKey, (a: string, b: string) => number> = {
+      ...itemOrder,
+      count: (a, b) => groupCount(b) - groupCount(a) || itemOrder.name(a, b),
+    };
+    // A grade's name finds the slot that holds it ("heaven grade", or "heaven-grade" as it was written).
+    const found = (id: string) => (groups.get(id) ?? [id]).some((g) => itemMatches(g, search)) || itemMatches(id, search);
+    const sortedIds = [...groups.keys()]
+      .filter((id) => inKind(state, groups, id, filter))
+      .filter(found)
+      .sort(order[sort]);
+    // Favourites first, in the order chosen (roadmap stage 40, Haru).
+    return favouritesFirst(state, sortedIds, (id) => `item:${id}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [groups, filter, search, sort, stamp]);
 
   // New here (the roadmap's new items marked): a kind you have not looked at in the ring before is
   // marked until you select it or leave the page. Remembered per save on this device; a ring opened
@@ -366,12 +410,170 @@ export function BankPage() {
   // Marking junk (roadmap stage 52): each press marks or unmarks every grade given. The last copy of
   // a natal treasure is never marked (junkMarkBlocker), so it is left out of the count: with it in,
   // a slot that holds it could be marked and never unmarked.
-  const markable = (all: string[]) => all.filter((g) => !junkMarkBlocker(s, g));
+  // Read from the game as it is when pressed: the slots are kept between ticks (below).
+  const markable = (all: string[]) => all.filter((g) => !junkMarkBlocker(game.state, g));
   const toggleJunkOf = (all: string[]) => {
     const can = markable(all);
-    const marked = can.every((g) => s.junk.includes(g));
-    for (const g of can) if (s.junk.includes(g) === marked) game.toggleJunk(g);
+    const marked = can.every((g) => game.state.junk.includes(g));
+    for (const g of can) if (game.state.junk.includes(g) === marked) game.toggleJunk(g);
   };
+
+  // A very full ring answers the click with its first screens of slots and fills in the rest right
+  // after, without holding the page (1,400 kinds took 1.2 s before anything moved; docs/PERF_AUDIT.md).
+  const [whole, setWhole] = useState(false);
+  useEffect(() => startTransition(() => setWhole(true)), []);
+  const shownIds = useMemo(() => (whole || ids.length <= FIRST_SLOTS ? ids : ids.slice(0, FIRST_SLOTS)), [whole, ids]);
+
+  // The slots themselves, drawn once for a given ring and kept (see `stamp` above): a tick that
+  // changes nothing in the ring leaves all of them alone.
+  const grid = useMemo(() => {
+    if (layout !== 'grid' || ids.length === 0) return null;
+    return (
+      <div className="bank-grid">
+        {shownIds.map((id) => {
+          // The grades the search points at stand for the slot ("low grade clear mind": the Low
+          // one alone, its count, its mark); every grade held when it names none.
+          const all = groups.get(id) ?? [];
+          const grades = gradesForSearch(all, search);
+          const known = alreadyKnows(s, id);
+          const locked = isLocked(s, id);
+          const canMark = markable(grades);
+          const junk = !known && !locked && canMark.length > 0 && canMark.every((g) => s.junk.includes(g));
+          const natal = grades.some((g) => isNatal(s, g));
+          const several = grades.length > 1 ? `, in ${grades.length} grades` : '';
+          // The best grade held stands for the slot; its border and numeral say so.
+          const mark = itemMark(grades[grades.length - 1] ?? id);
+          const markWords = `${mark.kindLabel ? `, ${mark.kindLabel.toLowerCase()}` : ''}${mark.gradeName ? `, ${grades.length > 1 ? 'best ' : ''}${mark.gradeName}` : ''}`;
+          const count = grades.reduce((n, g) => n + (s.bank[g] ?? 0), 0);
+          // What the player marked comes before what the item is: "a favourite" right after the name.
+          const label = `${grades.length < all.length && grades.length === 1 ? itemName(grades[0]) : itemName(id)}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${natal ? ', your natal treasure' : ''}${junk ? ', marked as junk' : ''}${markWords}${several}`;
+          return (
+            <button
+              key={id}
+              data-focus={`item:${id}`}
+              data-focus-select=""
+              className={`bank-slot ${current === id ? 'active' : ''} ${mark.color && current !== id ? 'graded' : ''}`}
+              style={mark.color ? ({ '--grade': mark.color } as CSSProperties) : undefined}
+              aria-pressed={current === id}
+              onClick={(e) => {
+                if (marking) {
+                  // Only the grades the search points at: marking "low grade clear mind"
+                  // never marks the Heaven-Grade pill in the same slot.
+                  if (!locked && !known) toggleJunkOf(grades);
+                  return;
+                }
+                choose(id, e.currentTarget);
+              }}
+              title={label}
+              aria-label={`${label}${seen.has(id) ? '' : ', new'}`}
+            >
+              {!seen.has(id) && (
+                <span className="bank-new" aria-hidden="true">
+                  New
+                </span>
+              )}
+              {isFavourite(s, `item:${id}`) && (
+                <span className="bank-fav" aria-hidden="true">
+                  ★
+                </span>
+              )}
+              <span className="bank-icon">
+                {ITEMS[id].icon}
+                {mark.kind && <KindMark kind={mark.kind} />}
+                {mark.grade > 0 && (
+                  <span className="bank-pip" aria-hidden="true">
+                    {mark.grade}
+                  </span>
+                )}
+              </span>
+              {known && (
+                <span className="bank-known" aria-hidden="true">
+                  ✓
+                </span>
+              )}
+              {junk && (
+                <span className="bank-known" aria-hidden="true">
+                  🗑
+                </span>
+              )}
+              {locked && (
+                <span className="bank-lock" aria-hidden="true">
+                  🔒
+                </span>
+              )}
+              {grades.length > 1 && (
+                <span className="bank-grades" aria-hidden="true">
+                  {grades.length}
+                </span>
+              )}
+              <span className="bank-qty">
+                <Num n={count} digits={0} />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layout, shownIds, groups, stamp, search, current, marking, seen]);
+  const list = useMemo(() => {
+    if (layout !== 'list' || ids.length === 0) return null;
+    return (
+      <ul className="ring-list" aria-label="Items">
+        {shownIds.flatMap((id) => {
+          const all = groups.get(id) ?? [];
+          // Searching a grade shows that grade; a slot found by its plain name shows them all.
+          const grades = gradesForSearch(all, search);
+          return grades.map((g) => {
+            const known = alreadyKnows(s, g);
+            const locked = isLocked(s, g);
+            const junk = !known && !locked && s.junk.includes(g);
+            const chosen = current === id && selId === g;
+            const mark = itemMark(g);
+            const gradeWord = isGraded(id) ? gradeName(g).replace(/-Grade$/, ' Grade') : '';
+            const label = `${itemName(g)}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${isNatal(s, g) ? ', your natal treasure' : ''}${junk ? ', marked as junk' : ''}, ${fmt(s.bank[g], 0)} held${seen.has(id) ? '' : ', new'}`;
+            return (
+              <li key={g}>
+                <button
+                  data-focus={g === id ? `item:${id}` : undefined}
+                  className={`ring-row ${chosen ? 'active' : ''}`}
+                  style={mark.color ? ({ '--grade': mark.color } as CSSProperties) : undefined}
+                  aria-pressed={chosen}
+                  aria-label={label}
+                  onClick={(e) => {
+                    if (marking) {
+                      if (!locked && !known) toggleJunkOf([g]);
+                      return;
+                    }
+                    choose(id, e.currentTarget, g);
+                  }}
+                >
+                  <span className="ring-row-icon" aria-hidden="true">
+                    {ITEMS[g].icon}
+                  </span>
+                  <span className="ring-row-name">
+                    {itemBaseName(g)}
+                    <span className="ring-row-marks" aria-hidden="true">
+                      {isFavourite(s, `item:${id}`) && ' ★'}
+                      {known && ' ✓'}
+                      {locked && ' 🔒'}
+                      {junk && ' 🗑'}
+                      {!seen.has(id) && <span className="bank-new-inline"> New</span>}
+                    </span>
+                  </span>
+                  <span className={`ring-row-grade text-sm ${mark.color ? 'graded' : 'faint'}`}>{gradeWord || '—'}</span>
+                  <span className="ring-row-qty">
+                    <Num n={s.bank[g]} digits={0} />
+                  </span>
+                </button>
+              </li>
+            );
+          });
+        })}
+      </ul>
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [layout, shownIds, groups, stamp, search, current, selId, marking, seen]);
 
   // The kinds: All and the five most used always; the rest behind More kinds, and the one chosen
   // always showing, so nothing is hidden past the edge of a row.
@@ -438,147 +640,9 @@ export function BankPage() {
           {/* A phone keeps the chosen item in a sheet, so the better gear stands over the ring. */}
           {narrow && <BetterGear />}
           {ids.length === 0 && <div className="faint">{search || filter !== 'all' ? 'Nothing here matches.' : 'Nothing here yet.'}</div>}
-          {layout === 'grid' && ids.length > 0 && (
-            <div className="bank-grid">
-              {ids.map((id) => {
-                // The grades the search points at stand for the slot ("low grade clear mind": the Low
-                // one alone, its count, its mark); every grade held when it names none.
-                const all = groups.get(id) ?? [];
-                const grades = gradesForSearch(all, search);
-                const known = alreadyKnows(s, id);
-                const locked = isLocked(s, id);
-                const canMark = markable(grades);
-                const junk = !known && !locked && canMark.length > 0 && canMark.every((g) => s.junk.includes(g));
-                const natal = grades.some((g) => isNatal(s, g));
-                const several = grades.length > 1 ? `, in ${grades.length} grades` : '';
-                // The best grade held stands for the slot; its border and numeral say so.
-                const mark = itemMark(grades[grades.length - 1] ?? id);
-                const markWords = `${mark.kindLabel ? `, ${mark.kindLabel.toLowerCase()}` : ''}${mark.gradeName ? `, ${grades.length > 1 ? 'best ' : ''}${mark.gradeName}` : ''}`;
-                const count = grades.reduce((n, g) => n + (s.bank[g] ?? 0), 0);
-                // What the player marked comes before what the item is: "a favourite" right after the name.
-                const label = `${grades.length < all.length && grades.length === 1 ? itemName(grades[0]) : itemName(id)}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${natal ? ', your natal treasure' : ''}${junk ? ', marked as junk' : ''}${markWords}${several}`;
-                return (
-                  <button
-                    key={id}
-                    data-focus={`item:${id}`}
-                    data-focus-select=""
-                    className={`bank-slot ${current === id ? 'active' : ''} ${mark.color && current !== id ? 'graded' : ''}`}
-                    style={mark.color ? ({ '--grade': mark.color } as CSSProperties) : undefined}
-                    aria-pressed={current === id}
-                    onClick={(e) => {
-                      if (marking) {
-                        // Only the grades the search points at: marking "low grade clear mind"
-                        // never marks the Heaven-Grade pill in the same slot.
-                        if (!locked && !known) toggleJunkOf(grades);
-                        return;
-                      }
-                      choose(id, e.currentTarget);
-                    }}
-                    title={label}
-                    aria-label={`${label}${seen.has(id) ? '' : ', new'}`}
-                  >
-                    {!seen.has(id) && (
-                      <span className="bank-new" aria-hidden="true">
-                        New
-                      </span>
-                    )}
-                    {isFavourite(s, `item:${id}`) && (
-                      <span className="bank-fav" aria-hidden="true">
-                        ★
-                      </span>
-                    )}
-                    <span className="bank-icon">
-                      {ITEMS[id].icon}
-                      {mark.kind && <KindMark kind={mark.kind} />}
-                      {mark.grade > 0 && (
-                        <span className="bank-pip" aria-hidden="true">
-                          {mark.grade}
-                        </span>
-                      )}
-                    </span>
-                    {known && (
-                      <span className="bank-known" aria-hidden="true">
-                        ✓
-                      </span>
-                    )}
-                    {junk && (
-                      <span className="bank-known" aria-hidden="true">
-                        🗑
-                      </span>
-                    )}
-                    {locked && (
-                      <span className="bank-lock" aria-hidden="true">
-                        🔒
-                      </span>
-                    )}
-                    {grades.length > 1 && (
-                      <span className="bank-grades" aria-hidden="true">
-                        {grades.length}
-                      </span>
-                    )}
-                    <span className="bank-qty">
-                      <Num n={count} digits={0} />
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+          {grid}
           {/* The list: one line a grade, under the same search, kinds, order and selection as the grid. */}
-          {layout === 'list' && ids.length > 0 && (
-            <ul className="ring-list" aria-label="Items">
-              {ids.flatMap((id) => {
-                const all = groups.get(id) ?? [];
-                // Searching a grade shows that grade; a slot found by its plain name shows them all.
-                const grades = gradesForSearch(all, search);
-                return grades.map((g) => {
-                  const known = alreadyKnows(s, g);
-                  const locked = isLocked(s, g);
-                  const junk = !known && !locked && s.junk.includes(g);
-                  const chosen = current === id && selId === g;
-                  const mark = itemMark(g);
-                  const gradeWord = isGraded(id) ? gradeName(g).replace(/-Grade$/, ' Grade') : '';
-                  const label = `${itemName(g)}${isFavourite(s, `item:${id}`) ? ', a favourite' : ''}${known ? ', already comprehended' : ''}${locked ? ', locked' : ''}${isNatal(s, g) ? ', your natal treasure' : ''}${junk ? ', marked as junk' : ''}, ${fmt(s.bank[g], 0)} held${seen.has(id) ? '' : ', new'}`;
-                  return (
-                    <li key={g}>
-                      <button
-                        data-focus={g === id ? `item:${id}` : undefined}
-                        className={`ring-row ${chosen ? 'active' : ''}`}
-                        style={mark.color ? ({ '--grade': mark.color } as CSSProperties) : undefined}
-                        aria-pressed={chosen}
-                        aria-label={label}
-                        onClick={(e) => {
-                          if (marking) {
-                            if (!locked && !known) toggleJunkOf([g]);
-                            return;
-                          }
-                          choose(id, e.currentTarget, g);
-                        }}
-                      >
-                        <span className="ring-row-icon" aria-hidden="true">
-                          {ITEMS[g].icon}
-                        </span>
-                        <span className="ring-row-name">
-                          {itemBaseName(g)}
-                          <span className="ring-row-marks" aria-hidden="true">
-                            {isFavourite(s, `item:${id}`) && ' ★'}
-                            {known && ' ✓'}
-                            {locked && ' 🔒'}
-                            {junk && ' 🗑'}
-                            {!seen.has(id) && <span className="bank-new-inline"> New</span>}
-                          </span>
-                        </span>
-                        <span className={`ring-row-grade text-sm ${mark.color ? 'graded' : 'faint'}`}>{gradeWord || '—'}</span>
-                        <span className="ring-row-qty">
-                          <Num n={s.bank[g]} digits={0} />
-                        </span>
-                      </button>
-                    </li>
-                  );
-                });
-              })}
-            </ul>
-          )}
+          {list}
         </div>
 
         <ItemDetail
@@ -702,19 +766,37 @@ function WornStrip() {
  * Gear in the ring that would only raise your numbers, worn now (the interface redesign, 2026-11-24):
  * each with what it raises first and its Equip, so a better sword is two presses from anywhere, not
  * a hunt down the ring. Worked out by the same reckoning as the comparison (gearCompare.ts), and no
- * more often than every few seconds, as it tries each piece on.
+ * more often than every ten seconds, as it tries each piece on.
  */
 function BetterGear() {
   const game = useGame();
   const s = game.state;
   const cache = useRef<{ key: string; at: number; list: { id: string; gain: string }[] } | null>(null);
-  const pieces = Object.keys(s.bank).filter((id) => s.bank[id] > 0 && ITEMS[id]?.equip && s.player.realm >= ITEMS[id].equip!.realmReq);
+  // The best grade held of each piece is the one tried on: a lower grade of the same piece is never
+  // the better buy. Your own numbers are worked out once for all of them, and the first reckoning
+  // waits until the page has been drawn, so a ring full of gear does not hold the click that opens
+  // it (hundreds of pieces took half a second; docs/PERF_AUDIT.md).
+  const best = new Map<string, string>();
+  for (const id of Object.keys(s.bank)) {
+    if (!(s.bank[id] > 0) || !ITEMS[id]?.equip || s.player.realm < ITEMS[id].equip!.realmReq) continue;
+    const base = baseOf(id);
+    const had = best.get(base);
+    if (!had || gradeIndex(id) > gradeIndex(had)) best.set(base, id);
+  }
+  const pieces = [...best.values()];
   const key = `${JSON.stringify(s.equipment)}:${s.player.realm}:${pieces.join(',')}`;
   const now = Date.now();
-  if (!cache.current || cache.current.key !== key || now - cache.current.at > 3000) {
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setDrawn(true), 0);
+    return () => clearTimeout(t);
+  }, []);
+  if (!drawn) return null;
+  if (!cache.current || cache.current.key !== key || now - cache.current.at > 10_000) {
+    const wornNow = statRowsNow(s);
     const list = pieces
       .map((id) => {
-        const changes = finalStatChanges(s, id).filter((c) => c.after !== c.before);
+        const changes = finalStatChanges(s, id, wornNow).filter((c) => c.after !== c.before);
         const better = changes.filter((c) => c.after > c.before === c.higherIsBetter);
         return { id, better, worse: changes.length - better.length };
       })

@@ -72,10 +72,28 @@ export const LIFE_BURN_BY_ID: Record<string, LifeBurnDef> = Object.fromEntries(L
  * (160 years of life) in the same proportion to the realm's lifespan, to the nearest five: 10 years
  * there, 80 at Nascent Soul, about 655,000 at Dao Ancestor.
  */
-export function burnYears(def: LifeBurnDef, realm: number): number {
-  if (!def.scales) return def.years;
+export function burnYears(def: LifeBurnDef, realm: number, burned = 0): number {
+  const dearer = burnDearer(burned);
+  if (!def.scales) return Math.round(def.years * dearer);
   const share = Math.max(1, (REALMS[realm]?.lifespan ?? 160) / 160);
-  return Math.max(def.years, Math.round((def.years * share) / 5) * 5);
+  return Math.max(def.years, Math.round((def.years * share * dearer) / 5) * 5);
+}
+
+/**
+ * A life that has been burned burns dearer (the December 2026 audit). Lifespans double with every
+ * realm and a realm takes a small part of one, so years were never short: 102 burns for qi fitted
+ * into a climb to True Immortal, and a burn against heaven before every storm left two thirds of the
+ * life standing (docs/LIFESPAN_BURN_REPORT.md). A burn cost nothing anyone could feel.
+ *
+ * Now the share of this life already burned is kept (player.lifeBurned), it is never won back by
+ * breaking through, and every burn costs this much more for each whole life's worth burned: at
+ * BURN_DEARER 2, a burn costs half as much again once a quarter of the life is gone, and double at
+ * half. The first burn costs what it always did, so one in an emergency is as good as it was; a
+ * life holds about nine burns for qi, or three against heaven, and each is weighed against the next.
+ */
+export const BURN_DEARER = 2;
+export function burnDearer(burned: number): number {
+  return 1 + BURN_DEARER * Math.max(0, Math.min(1, burned));
 }
 
 /** You cannot burn your life closer to its end than this many years. */
@@ -102,9 +120,9 @@ export function hourglassPct(level: number): number {
   return 30 + 10 * (Math.min(HOURGLASS_MAX_LEVEL, Math.max(1, level)) - 1);
 }
 /** Years a turn costs at this realm. */
-export function hourglassYears(realm: number): number {
+export function hourglassYears(realm: number, burned = 0): number {
   const share = Math.max(1, (REALMS[realm]?.lifespan ?? 160) / 160);
-  return Math.max(HOURGLASS_BASE_YEARS, Math.round((HOURGLASS_BASE_YEARS * share) / 5) * 5);
+  return Math.max(HOURGLASS_BASE_YEARS, Math.round((HOURGLASS_BASE_YEARS * share * burnDearer(burned)) / 5) * 5);
 }
 /** It never takes more than leaves this share of the lifespan, or BURN_FLOOR_YEARS, whichever is more. */
 export const HOURGLASS_SAFE_SHARE = 0.1;

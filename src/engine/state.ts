@@ -27,7 +27,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 156;
+export const SAVE_VERSION = 157;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -70,6 +70,8 @@ export interface CompanionsState {
    * so "emerges stronger" left a partner at the same peak stage (Aaru, 2026-11-11).
    */
   lift: Record<string, number>;
+  /** Seconds of their own cultivation a partner has gained from sitting with you (systems/companions.ts, TOGETHER_PACE). */
+  together?: Record<string, number>;
 }
 
 /** A request from your Dao companion or a close friend (data/companionAsks.ts). */
@@ -186,6 +188,10 @@ export interface LegacyState {
   hiddenFound?: string[];
   /** Crafts kept in hand (systems/memory.ts): up to two begin the next life at half their best level. */
   handsKept?: SkillId[];
+  /** The Beast That Waits (systems/beasts.ts): the beast chosen to return, by uid, in the life being lived. */
+  keptBeast?: number | null;
+  /** The beast on its way back: its kind and gift, an egg as soon as a beast pen can take it. */
+  waitingBeast?: { species: string; gift?: string } | null;
   /** The spirit tree in the Herb Garden (roadmap stage 58, systems/garden.ts), grown across lives. */
   spiritTree?: { growth: number };
   /** Lives completed. */
@@ -220,9 +226,9 @@ export interface LegacyState {
    * Your universe (systems/universe.ts), kept through every life: the epochs forged, the shape
    * chosen for each, and the one underway (begun, and the hours of cultivation it has had).
    */
-  universe: { epoch: number; shapes: string[]; begun: boolean; hours: number };
+  universe: { epoch: number; shapes: string[]; begun: boolean; hours: number; works?: string[] };
   /** The second universe, from Origin Emperor (data/universe.ts, SECOND_EPOCHS), kept the same way. */
-  universe2: { epoch: number; shapes: string[]; begun: boolean; hours: number };
+  universe2: { epoch: number; shapes: string[]; begun: boolean; hours: number; works?: string[] };
   /** The name written into the Dao by a Nameless One (systems/beyond.ts), beside which Dao, in which life. */
   nameInDao: { dao: DaoId; name: string; life: number } | null;
   /**
@@ -1290,6 +1296,19 @@ export interface DaoFight {
   roadStored?: boolean;
   roadCharge?: number;
   unbroken?: boolean;
+  /** The eighteen bloodlines found in the world (data/bodyRoad.ts): a dragon's scale and the blows
+   *  that grow it, a phoenix's ember, a qilin's foreseen strike, the Kun-Peng's brace, the bell rung,
+   *  a fox's afterimage, Hundun's slow first read, and Qiongqi's count of strikes. */
+  dragonBlows?: number;
+  scale?: boolean;
+  ember?: boolean;
+  qilinStruck?: boolean;
+  kunBraced?: boolean;
+  bellRung?: boolean;
+  foxUsed?: boolean;
+  afterimage?: boolean;
+  hundunRead?: boolean;
+  qiongqiStrikes?: number;
   /** A whole Dao has answered in this fight (systems/daoIdeas.ts, stage 54). */
   wholeAnswered?: boolean;
   vanish?: boolean;
@@ -1641,6 +1660,12 @@ export interface PlayerState {
   livedSec: number;
   /** Years added by longevity pills this life, less the years burned (kept in years before any lifespan share). */
   lifespanBonus: number;
+  /**
+   * The share of this life burned away (data/lifespan.ts, burnDearer), 0 to 1. Taken off the whole
+   * lifespan, so it is not won back by breaking through, and it makes the next burn dearer. Years
+   * burned before save 157 stay where they were, in lifespanBonus.
+   */
+  lifeBurned: number;
   /**
    * A life already under the Vow of Few Years when the vow began to cost its years (save 110): that
    * life keeps the lifespan it was living with, and the vow costs in full from the next one sworn.
@@ -2788,6 +2813,7 @@ export function createInitialState(seed: number, now: number): GameState {
       bornWorldSec: 0,
       livedSec: 0,
       lifespanBonus: 0,
+      lifeBurned: 0,
       longevityPills: {},
       lifespanWarning: 0,
     },

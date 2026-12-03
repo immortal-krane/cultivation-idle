@@ -6,6 +6,7 @@ import { bodyOutlook } from '../../engine/systems/roadOutlook';
 import { WearForThis } from '../WearForThis';
 import {
   BLOODLINE_FAMILIES,
+  BLOODLINES,
   FOUND_COST,
   FOUND_PURITY,
   FOUND_REALM,
@@ -72,6 +73,8 @@ import {
   trialStones,
   bloodlineChoices,
   bloodlineDef,
+  bloodlineFound,
+  findProgress,
   bloodPurity,
   foundBlocker,
   foundedName,
@@ -804,6 +807,7 @@ function AllBloodlines() {
   const game = useGame();
   const s = game.state;
   const canChoose = !s.bodyRoad.bloodline && s.bodyRoad.realm >= BLOODLINE_REALM;
+  const hidden = BLOODLINES.filter((b) => b.find && !bloodlineFound(s, b));
   return (
     <section className="panel col" aria-labelledby="bloodlines-all">
       <h3 id="bloodlines-all">The bloodlines</h3>
@@ -823,7 +827,29 @@ function AllBloodlines() {
           </BloodlineCard>
         ))}
       </div>
-      <div className="faint text-xs">More bloodlines are still to be found, in later updates.</div>
+      {hidden.length > 0 && (
+        <>
+          <h4>
+            Still to be found ({hidden.length} of {BLOODLINES.length})
+          </h4>
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(260px, 100%), 1fr))' }}>
+            {hidden.map((b) => (
+              <div key={b.id} className="card col stack-1">
+                <div className="spread wrap">
+                  <strong>Not yet found</strong>
+                  <span className="faint text-xs">{BLOODLINE_FAMILIES[b.family]}</span>
+                </div>
+                <div className="text-xs muted">{b.find!.hint}</div>
+                {b.find!.count > 1 && (
+                  <div className="text-xs faint">
+                    {fmtInt(Math.min(b.find!.count, findProgress(s, b.find!)))} of {fmtInt(b.find!.count)}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </section>
   );
 }

@@ -289,6 +289,17 @@ const migrations: Record<number, Migration> = {
     if (raw.opportunities) raw.opportunities.drought ??= {};
     return raw;
   },
+  156: (raw) => {
+    // The December 2026 audit: the share of a life burned is kept, and makes the next burn dearer.
+    // Nobody has burned any of it yet; years burned before stay as they were, in lifespanBonus.
+    if (raw.player) raw.player.lifeBurned ??= 0;
+    if (raw.companions) raw.companions.together ??= {};
+    if (raw.legacy) {
+      raw.legacy.keptBeast ??= null;
+      raw.legacy.waitingBeast ??= null;
+    }
+    return raw;
+  },
   148: (raw) => {
     // Breakthroughs you play (roadmap stage 59, Release 1): no deed asked yet, and the realm you stand
     // in was reached before breakthroughs had a grade, so it has none (never a worse one).

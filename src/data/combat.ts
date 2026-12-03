@@ -318,7 +318,7 @@ export const PATHS: Record<PathId, PathDef> = {
     resourceMax: 20,
     basicGain: 1,
     damageType: 'qi',
-    description: 'Every strike leaves venom behind. Let it fester, corrode their defenses, then detonate it all.',
+    description: 'Every strike leaves venom behind. Let it fester, corrode their defences, then detonate it all.',
     perLevel: [
       { key: 'attackPct', value: 0.8 },
       { key: 'evasionFlat', value: 2 },
@@ -478,7 +478,7 @@ const techniques: TechniqueDef[] = [
   {
     id: 'corrosiveGu', path: 'poison', name: 'Corrosive Gu', grade: 'mortal', shelf: 'spiritual', pathLevel: 18, realm: 0,
     cooldownSec: 12, qiCost: 12, damageMult: 1, venomStacks: 2, shred: { pct: 30, sec: 8 },
-    description: 'A gu worm eats through armour: 100% damage, 2 venom and −30% enemy defense for 8s.',
+    description: 'A gu worm eats through armour: 100% damage, 2 venom and −30% enemy defence for 8s.',
   },
   {
     id: 'myriadVenomBurst', path: 'poison', name: 'Myriad Venom Burst', grade: 'spiritual', shelf: 'earth', pathLevel: 30, realm: 1,
@@ -758,7 +758,7 @@ const monsters: MonsterDef[] = [
     hp: 12000, attack: 280, accuracy: 1000, evasion: 800, defense: 90, attackIntervalSec: 2.4, element: 'water', damageType: 'soul',
     pathXp: 1700, spiritStones: [260, 480],
     loot: [{ itemId: 'frost_jade', min: 1, max: 2, chance: 0.5 }, { itemId: 'frostbone_gauntlets', min: 1, max: 1, chance: 0.02 }, { itemId: 'manual_frozen_heart', min: 1, max: 1, chance: 0.015 }, { itemId: 'heart_calming_pill', min: 1, max: 1, chance: 0.03 }, { itemId: 'manual_moon_tide', min: 1, max: 1, chance: 0.01 }],
-    description: 'Attacks the soul directly. Physique is no defense.',
+    description: 'Attacks the soul directly. Physique is no defence.',
   },
   {
     id: 'yetiElder', name: 'Snowpeak Ape Elder', icon: '🦍', realm: 3, stage: 2,

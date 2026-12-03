@@ -16,5 +16,8 @@ describe('keeping the walk smooth', () => {
     expect(nextEase(slow, { ...full, dpr: 1 })).toBe('reflections');
     expect(nextEase(slow, { ...full, dpr: 1, reflecting: false })).toBe('lighter');
     expect(nextEase(slow, { dpr: 1, reflecting: false, light: true })).toBeNull();
+    // On an ordinary screen the sharpness is the ink drawn at the screen's own size: that goes first too.
+    expect(nextEase(slow, { ...full, dpr: 1, crisp: true })).toBe('sharpness');
+    expect(nextEase(slow, { ...full, dpr: 1, crisp: false })).toBe('reflections');
   });
 });

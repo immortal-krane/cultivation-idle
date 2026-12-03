@@ -1,5 +1,6 @@
 import { seasonToxicityMult, weatherCultivation } from './weather';
 import { healShare } from './aroundFights';
+import { bloodAwake, bloodHeld, BLOODLINE_NUMBERS } from '../../data/bodyRoad';
 import { ageCultivation } from './arcs';
 import { REGIONS } from '../../data/combat';
 import { layersOf } from '../modifiers';
@@ -27,6 +28,8 @@ import { averagePurity, rootCount, rootMultiplier } from './character';
 import { addCultivatedQi, isLastStage, lapSeconds, PERMANENT_SEC, routeDef, UNSETTLED_BUFF_ID } from './circulation';
 import { BREAKTHROUGH_GRADES, currentDeed, fineness, gradeName, gradeNow, PEAK_DEED_CHANCE, perfectionKind, perfectionReached, plainGraded, PUSH_PCT, pushNow, SCENE_CHANCE, sceneScore } from './peak';
 import { SCENE_BEATS } from '../../data/breakthroughScenes';
+import { soulKeepsPct } from '../../data/soul';
+import { realmBrings } from '../../data/realmBrings';
 import { coreSteadyNow, coreSteadyScore } from './quietRealms';
 import { GUARD_CHANCE, guardingYou, MASTER_PREPARE_CHANCE, masterPrepared } from './breakthroughCircle';
 import { CYCLE_BASE_SEC } from '../../data/cycles';
@@ -602,6 +605,9 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
     modifiers: [{ key: 'cultivationPct', value: -40 }, { key: 'attackPct', value: -15 }, { key: 'maxHpPct', value: -15 }],
   });
   g.log(`Heaven and earth tremble, you break through to ${realmTitle(target.index)}! Settle your new realm through meditation.`, 'realm');
+  // Say what the realm brings that is not a new page, so it is not taken for an empty one.
+  const brings = realmBrings(target.index);
+  if (brings) g.log(`${target.name} opens to you: ${brings}.`, 'realm');
   witness(g, 'ambition', `Broke through to ${target.name}`);
   // A new rank opens the arts that belong to it, on every path you have walked.
   learnAllReachedArts(g);
@@ -668,12 +674,29 @@ export function tearDownPath(g: GameContext): boolean {
   return true;
 }
 
+/**
+ * The most a failed breakthrough takes, in hours of your own meditation (the December 2026 audit).
+ * It took 20 to 50% of the Qi held with no ceiling: half an hour early on, but 32 hours at Spirit
+ * Severing and weeks later, for the commonest failure in the game. A little under a lost storm's
+ * ceiling (systems/tribulation.ts, setbackCapHours), so the storm stays the worse of the two.
+ */
+export const BREAK_SETBACK_BASE_HOURS = 6;
+export const BREAK_SETBACK_HOURS_PER_REALM = 0.4;
+export function breakSetbackCapHours(targetRealm: number): number {
+  return Math.round((BREAK_SETBACK_BASE_HOURS + BREAK_SETBACK_HOURS_PER_REALM * targetRealm) * 10) / 10;
+}
+
 export function failBreakthrough(g: GameContext): void {
   const s = g.state;
   const p = s.player;
   const c = s.circulation;
   noteFailure(s, 'breakthrough');
-  const lost = p.cultivation * randRange(s.rng, 0.2, 0.5);
+  // A steady soul keeps hold of more (data/soul.ts, soulKeepsPct).
+  const perSec = meditationRate(s, g.mods()).perSec;
+  const ceiling = perSec > 0 ? perSec * breakSetbackCapHours(p.realm + 1) * 3600 : Infinity;
+  // The Dream Butterfly: a failed breakthrough is half a dream (data/bodyRoad.ts).
+  const dream = (bloodHeld(s, 'dreamButterfly') ? BLOODLINE_NUMBERS.dreamKeep : 0) + (bloodAwake(s, 'dreamButterfly') ? BLOODLINE_NUMBERS.dreamKeepAwake : 0);
+  const lost = Math.min(p.cultivation * randRange(s.rng, 0.2, 0.5), ceiling) * (1 - soulKeepsPct(s.soul.rank, s.soul.stage) / 100) * (1 - dream);
   p.cultivation -= lost;
   c.phase = 'accumulate';
   c.stability = 0;

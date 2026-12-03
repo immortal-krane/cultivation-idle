@@ -376,7 +376,7 @@ const list: ItemDef[] = [
   { id: 'gu_venom', name: 'Gu Venom', category: 'material', icon: '🧪', sellPrice: 35, description: 'Venom milked from gu creatures.' },
   {
     id: 'soul_nourishing_pill', name: 'Soul Nourishing Pill', category: 'pill', icon: '🔮', sellPrice: 180,
-    description: 'Thickens the soul against attack. (+40 soul defense, +40 max qi for 20 min)',
+    description: 'Thickens the soul against attack. (+40 soul defence, +40 max qi for 20 min)',
     pill: { toxicity: 6, buff: { id: 'soulNourishing', name: 'Nourished Soul', modifiers: [{ key: 'soulDefenseFlat', value: 40 }, { key: 'maxQiFlat', value: 40 }], durationSec: 1200 } },
   },
   {

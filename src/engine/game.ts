@@ -146,7 +146,7 @@ import {
   tickCompanions,
 } from './systems/companions';
 import { relocate, upgradeRoom, tickAbode, expandGrounds, setAbodeGuard, defendAbode, setRaidAnswerer } from './systems/abode';
-import { bindBeast, companionSlotCount, evolveBeast, feedBeast, findBeast, moveBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setPair, tickBeasts } from './systems/beasts';
+import { bindBeast, chooseKeptBeast, companionSlotCount, evolveBeast, feedBeast, findBeast, moveBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setPair, tickBeasts } from './systems/beasts';
 import { attuneMansion, castReading, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
 import { answerMoment, emerge, enterSeclusion, faceWall, inSeclusion, setSeclusionRepeat, tickSeclusion, type EmergeReport } from './systems/seclusion';
@@ -182,7 +182,7 @@ import { handIn, roleStrength } from './systems/sectWork';
 import { strikeCalamity, type CalamityStrike } from './systems/heavenBoss';
 import type { CalamityForm } from '../data/heavenBoss';
 import type { ExpeditionRole } from '../data/sectWork';
-import { beginEpoch, chooseShape, remakeShape, tickUniverse } from './systems/universe';
+import { beginEpoch, chooseShape, giveToEpoch, remakeShape, tickUniverse, type ProjectWorkId } from './systems/universe';
 import type { UniverseKey } from '../data/universe';
 import { claimTerritory, collectLandTribute, cutThread, defendTerritory, dissolveLaw, enterRift, fuseLaw, giveLecture, growCaveHeaven, issueEdict, recruitGuard, sendOnCampaign, setAvatar, strengthenThread, tickAvatar, welcomeBack, writeArt, type Edict } from './systems/immortal';
 import { chooseSupreme, forgeGear, quickenTime, raiseSupreme, rewritePhysique, rewriteRace, rewriteRoot, seatThrone, setDefy, shapeRealm, type OwnRealmDesign, type Quickening, writeName } from './systems/beyond';
@@ -537,6 +537,8 @@ export class Game implements GameContext {
     this.guard('checkLifespan', () => checkLifespan(this));
     // After death the world keeps turning, but the cultivator does not.
     if (s.legacy.ending) {
+      // An epoch underway is part of the world: it goes on taking shape between lives.
+      this.guard('tickUniverse', () => tickUniverse(this, dt));
       s.playSec += dt;
       return;
     }
@@ -2649,6 +2651,12 @@ export class Game implements GameContext {
   }
 
   /** On the end-of-life screen: the Echo for the coming life, from the third (null for none). */
+  /** The Beast That Waits: the beast that returns as an egg next life (null for none). */
+  chooseKeptBeast(uid: number | null): void {
+    if (chooseKeptBeast(this, uid)) this.save();
+    this.commit();
+  }
+
   chooseHandsKept(skill: SkillId, on: boolean): void {
     if (chooseHandsKept(this, skill, on)) this.save();
     this.commit();
@@ -3942,6 +3950,11 @@ export class Game implements GameContext {
   // Your universe (systems/universe.ts)
   beginEpoch(which: UniverseKey = 'first'): boolean {
     return this.did(beginEpoch(this, which));
+  }
+
+  /** Give one of the three works to the epoch underway (systems/universe.ts). */
+  giveToEpoch(which: UniverseKey, id: ProjectWorkId): boolean {
+    return this.did(giveToEpoch(this, which, id));
   }
 
   chooseUniverseShape(shapeId: string, which: UniverseKey = 'first'): boolean {

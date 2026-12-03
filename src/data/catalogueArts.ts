@@ -55,7 +55,7 @@ const ARTS: Record<PathId, Row[]> = {
     at(5, P('Dream-Walking Butterfly Art', 'heaven', 'control', 'Sends awareness into dreams while leaving the body vulnerable.')),
     at(6, P('Soul Needle Scripture', 'king', 'pierce', 'Compresses spiritual force into precise piercing attacks.')),
     at(8, P('Mirror Palace Soul Canon', 'emperor', 'suppress', 'Creates false spiritual signatures that confuse hostile perception.')),
-    at(9, P('Ninefold Soul Lotus', 'saint', 'mend', 'Builds layered soul defenses that can recover independently.')),
+    at(9, P('Ninefold Soul Lotus', 'saint', 'mend', 'Builds layered soul defences that can recover independently.')),
     at(11, P('Undying Ember Soul Scripture', 'immortal', 'drain', 'Preserves a surviving spark of consciousness after severe soul damage.')),
     at(15, P('Primordial True-Self Canon', 'primordial', 'burst', 'Anchors personal identity against possession, illusions, and corruption.')),
     // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
@@ -79,7 +79,7 @@ const ARTS: Record<PathId, Row[]> = {
     at(4, P('Mountain-Carrying Titan Art', 'heaven', 'stance', 'Builds immense strength and a stable fighting stance.')),
     at(6, P('Thunder-Forged Meridian Body', 'king', 'burst', 'Tempers the body with controlled spiritual lightning.')),
     at(8, P('Crimson Furnace Blood Scripture', 'emperor', 'drain', 'Refines blood into a powerful reserve of vitality.')),
-    at(9, P('Diamond Lotus Saint Body', 'saint', 'guard', 'Combines hardened defenses with flexible internal qi circulation.')),
+    at(9, P('Diamond Lotus Saint Body', 'saint', 'guard', 'Combines hardened defences with flexible internal qi circulation.')),
     at(11, P('Ash-Rebirth Body Canon', 'immortal', 'mend', 'Rebuilds damaged flesh by consuming stored vitality.')),
     at(15, P('World-Bearing Primordial Frame', 'primordial', 'stance', 'Develops a body capable of bearing extraordinary spiritual pressure.')),
     // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).
@@ -98,7 +98,7 @@ const ARTS: Record<PathId, Row[]> = {
   jian: [
     at(0, P('Willow Leaf Sword Forms', 'mortal', 'multi', 'Light cuts, deflections, and economical footwork.', { hits: 2 })),
     at(1, P('Returning Swallow Sword', 'spiritual', 'drain', 'Links retreating cuts into sudden counterattacks.')),
-    at(3, P('Rain-on-Jade Sword Scripture', 'earth', 'shred', 'Repeated precise strikes steadily erode defenses.')),
+    at(3, P('Rain-on-Jade Sword Scripture', 'earth', 'shred', 'Repeated precise strikes steadily erode defences.')),
     at(4, P('Moon Beneath the Water', 'heaven', 'pierce', 'Conceals the true blade among reflected sword images.')),
     at(6, P('One Thread Severing Art', 'king', 'burst', 'Concentrates sword qi onto a single narrow cutting line.')),
     at(8, P('Thousand Peaks Flying Sword Canon', 'emperor', 'multi', 'Coordinates flying swords as an advancing mountain range.', { hits: 5 })),
@@ -149,7 +149,7 @@ const ARTS: Record<PathId, Row[]> = {
     at(3, P('Hundred-Pace Heartseeker', 'earth', 'pierce', 'Delivers accurate spear qi at medium range.')),
     at(4, P('Flood Dragon Spear Scripture', 'heaven', 'multi', 'Builds pressure through continuous spiraling attacks.', { hits: 4 })),
     at(6, P('Returning Tide Spear', 'king', 'multi', 'Draws back an attack’s remaining force for a second impact.', { hits: 2 })),
-    at(8, P('Army-Breaking Banner Spear', 'emperor', 'shred', 'Splits coordinated defenses and disrupts battle lines.')),
+    at(8, P('Army-Breaking Banner Spear', 'emperor', 'shred', 'Splits coordinated defences and disrupts battle lines.')),
     at(9, P('Still Point Saint Spear', 'saint', 'control', 'Holds a precise threat that punishes entry into its range.')),
     at(11, P('Star-Nailing Spear Canon', 'immortal', 'suppress', 'Pins spiritual manifestations or spatial escape points.')),
     at(13, P('Heavenly Pillar Overturning Art', 'divine', 'burst', 'Converts a planted spear into the pivot of a devastating strike.')),
@@ -400,7 +400,7 @@ const ARTS: Record<PathId, Row[]> = {
     at(8, P('Nine Palaces Siege Formation', 'emperor', 'dot', 'Divides a battlefield into independently controlled zones.')),
     at(9, P('Formation Within Formation', 'saint', 'burst', 'Conceals secondary arrays inside the structure of a visible one.')),
     at(10, P('Mountain-and-River Grand Array', 'saint', 'guard', 'Uses natural terrain as the formation’s supporting framework.')),
-    at(11, P('Hundred Allies, One Breath', 'immortal', 'stance', 'Synchronizes willing allies’ qi into coordinated defense and attacks.')),
+    at(11, P('Hundred Allies, One Breath', 'immortal', 'stance', 'Synchronizes willing allies’ qi into coordinated defence and attacks.')),
     at(13, P('Walking Heavenly Formation', 'divine', 'dot', 'Carries a complex formation around the cultivator as its living center.')),
     at(15, P('World-as-Array Primordial Canon', 'primordial', 'burst', 'Treats a vast territory’s natural energy flows as formation lines.')),
     // The overhaul's named arts for the realms that had none (release 5, 2026-11-12).

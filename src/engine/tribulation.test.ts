@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { REALMS, stageRequirement } from '../data/realms';
 import { gearUp, newSimGame, tribulationTable } from './balance/sim';
-import { tribulationNeeds } from './systems/tribulation';
+import { MAX_RESIST, MAX_WARD_RESIST, tribulationNeeds } from './systems/tribulation';
 
 // Tribulations with odds (docs/SPEC.md). The owner's three answers, held here:
 //   - real odds, not all-or-nothing: preparation raises them, luck and heaven's mood decide between;
@@ -63,8 +63,15 @@ describe('what the breakthrough panel says about the lightning', () => {
     // A number to reach, or (null) more than resistance alone can do. Either way it is not done yet.
     expect(before.resistForSure).not.toBe(0);
 
+    // Resistance is counted in two parts, and neither reaches the ceiling alone: wards burned for the
+    // storm, and what the cultivator is.
     s.buffs.push({ id: 'test', name: 'test', kind: 'pill', remainingSec: 9999, modifiers: [{ key: 'tribulationResistPct', value: 75 }] });
     game.invalidate();
+    expect(tribulationNeeds(game, bodyIntegration).wardsNow).toBe(MAX_WARD_RESIST * 100);
+    s.legacy.perks.tribulationMemory = 4;
+    s.daos.tribulation.level = 9;
+    game.invalidate();
+    expect(tribulationNeeds(game, bodyIntegration).resistNow).toBe(MAX_RESIST * 100);
     // Either enough now, or (null) past what resistance alone can do: it has stopped asking for more.
     expect([0, null]).toContain(tribulationNeeds(game, bodyIntegration).resistForSure);
   });

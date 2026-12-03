@@ -84,7 +84,7 @@ export function companionProgress(state: GameState, id: string): number {
   const def = COMPANION_BY_ID[id];
   // A rival is where the Martial Stage says they are (systems/rivals.ts): one person, one number.
   if (def.kind === 'rival' && RIVAL_BY_ID[id]) return rivalProgress(state, RIVAL_BY_ID[id]);
-  return Math.min(REALMS.length - 0.001, npcProgress(state, id, def.talent, def.root, 0) + (state.companions.lift?.[id] ?? 0));
+  return Math.min(REALMS.length - 0.001, npcProgress(state, id, def.talent, def.root, 0, state.companions.together?.[id] ?? 0) + (state.companions.lift?.[id] ?? 0));
 }
 
 /**
@@ -443,8 +443,18 @@ export function partnerAssaultAttack(state: GameState): number {
   return partner ? companionStats(state, partner.id).attack * 0.4 : 0;
 }
 
+/**
+ * A partner sitting with you cultivates half again as fast as alone (rayquaza, 2026-11-25): every
+ * second of dual cultivation counts as this much more of their own. A rival partner keeps the
+ * Martial Stage's clock, which already follows yours.
+ */
+export const TOGETHER_PACE = 0.5;
+
 export function tickCompanions(g: GameContext, dt: number): void {
   if (!isDualCultivating(g.state)) return;
+  const partner = g.state.companions.partner!;
+  const together = (g.state.companions.together ??= {});
+  together[partner] = (together[partner] ?? 0) + dt * TOGETHER_PACE;
   gainBond(g, (BOND_PER_HOUR_DUAL / 3600) * dt);
   addStat(g.state, 'dualCultivationSec', dt);
 }

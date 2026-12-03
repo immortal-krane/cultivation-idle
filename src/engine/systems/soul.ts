@@ -232,6 +232,7 @@ function reachRank(g: GameContext, rank: number): void {
     if (!st.player.learnedTechniques.includes(GATHERING_MANUAL)) st.player.learnedTechniques = [...st.player.learnedTechniques, GATHERING_MANUAL];
     s.method ??= GATHERING_MANUAL;
     addItem(st, 'soul_essence', GATHERING_ESSENCE);
+    g.log(`🕯️ ${GATHERING_ESSENCE} Soul Essence comes with it: enough for a first Deep Contemplation, at the full pace (the Soul page, "Sit Deep with it").`, 'info');
   }
   g.invalidate();
 }
@@ -240,7 +241,7 @@ function reachRank(g: GameContext, rank: number): void {
 export function nurtureBlocker(state: GameState): string | null {
   if (!soulOpen(state)) return soulClosedReason(state);
   const s = state.soul;
-  if (s.rank >= SOUL_RANKS.length && atPeak(state)) return 'The Eternal Soul is complete. There is nothing further to nurture.';
+  if (s.rank >= SOUL_RANKS.length && atPeak(state)) return `${SOUL_RANKS[SOUL_RANKS.length - 1].name} is complete. There is nothing further to nurture.`;
   // Full at the peak, a clouded Sea can still be cleared by sitting Still: the trial asks for Clarity (Inirlan, 2026-11-25).
   if (atPeak(state)) return frontBlocker(state) ?? (s.rank < AWAKENED_RANK || s.clarity < CLARITY_MAX ? null : 'Your soul is full at the peak of its rank. Its trial waits.');
   return null;

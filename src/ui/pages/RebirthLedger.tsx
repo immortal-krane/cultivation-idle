@@ -1,6 +1,8 @@
 import { ECHOES, VOWS } from '../../data/legacy';
 import { SKILL_ORDER, SKILLS } from '../../data/skills';
 import { echoOpen, rebirthLedger, vowOpen } from '../../engine/systems/legacy';
+import { BEAST_GIFT_BY_ID } from '../../data/beasts';
+import { BEAST_WAITS_PERK, beastLevel, beastName, keptBeast } from '../../engine/systems/beasts';
 import { HANDS_KEPT, handsKeptLevel } from '../../engine/systems/memory';
 import { useGame } from '../useGame';
 
@@ -92,6 +94,38 @@ export function HandsKeptChoice() {
           );
         })}
       </div>
+    </section>
+  );
+}
+
+/** The Beast That Waits: one beast returns as an egg in the next life, its kind and gift kept (systems/beasts.ts). */
+export function KeptBeastChoice() {
+  const game = useGame();
+  const s = game.state;
+  if (!(s.legacy.perks[BEAST_WAITS_PERK] > 0) || !s.beasts.owned.length) return null;
+  const chosen = keptBeast(s);
+  return (
+    <section className="panel col">
+      <h2>The beast that waits</h2>
+      <span className="muted text-sm">
+        Choose one beast. It returns in the next life as an egg of its kind, with its gift. Its level, its evolution and its blood purity stay with this
+        life. The egg settles into your beast pen as soon as you have one.
+      </span>
+      <label className="row text-sm" style={{ gap: 6 }}>
+        <span>Beast</span>
+        <select value={chosen?.uid ?? ''} onChange={(e) => game.chooseKeptBeast(e.target.value === '' ? null : Number(e.target.value))}>
+          <option value="">None</option>
+          {s.beasts.owned.map((b) => {
+            const gift = b.gift ? BEAST_GIFT_BY_ID[b.gift] : undefined;
+            return (
+              <option key={b.uid} value={b.uid}>
+                {beastName(b)}, level {beastLevel(s, b)}
+                {gift ? `, ${gift.name}` : ''}
+              </option>
+            );
+          })}
+        </select>
+      </label>
     </section>
   );
 }

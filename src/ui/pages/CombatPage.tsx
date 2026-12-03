@@ -1305,8 +1305,9 @@ function MatchupLine({ mine, foe, damageType }: { mine: BaseElement | null; foe:
   const inn = elementMultiplier(foe, mine);
   const word = (x: number) => (x > 1 ? 'overcomes' : x < 1 ? 'feeds' : 'even');
   const name = (e: BaseElement | null) => (e ? e[0].toUpperCase() + e.slice(1) : 'none');
+  // An even matchup both ways says nothing a Simple card needs; one that tips either way always shows.
   return (
-    <div className="text-xs">
+    <div className={`text-xs${out === 1 && inn === 1 ? ' detail-2' : ''}`}>
       <span className={out > 1 ? 'jade' : out < 1 ? 'warning-text' : 'muted'}>
         Your strikes ({name(mine)}): ×{out.toFixed(2)} ({word(out)})
       </span>

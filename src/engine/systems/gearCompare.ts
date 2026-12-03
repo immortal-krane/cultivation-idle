@@ -19,7 +19,7 @@ export interface FinalStatChange {
   kind: 'flat' | 'pct' | 'perSec';
 }
 
-const DEFENSE_NAMES: Record<DamageType, string> = { physical: 'Physical defense', qi: 'Qi defense', soul: 'Soul defense' };
+const DEFENSE_NAMES: Record<DamageType, string> = { physical: 'Physical defence', qi: 'Qi defence', soul: 'Soul defence' };
 
 type Row = Omit<FinalStatChange, 'before' | 'after'> & { value: number };
 
@@ -38,11 +38,11 @@ function rows(st: CombatStats): Row[] {
 }
 
 /** Your final combat numbers now, and with this piece worn in its slot instead; only those that change. */
-export function finalStatChanges(state: GameState, itemId: string): FinalStatChange[] {
+export function finalStatChanges(state: GameState, itemId: string, wornNow?: StatRowsNow): FinalStatChange[] {
   const slot = ITEMS[itemId]?.equip?.slot;
   if (!slot || state.equipment[slot] === itemId) return [];
   const worn: GameState = { ...state, equipment: { ...state.equipment, [slot]: itemId } };
-  const now = rows(playerStats(state, computeTotals(state)));
+  const now = wornNow ?? statRowsNow(state);
   const then = rows(playerStats(worn, computeTotals(worn)));
   return now
     .map((r, i) => ({ id: r.id, label: r.label, higherIsBetter: r.higherIsBetter, kind: r.kind, before: r.value, after: then[i].value }))
@@ -52,4 +52,13 @@ export function finalStatChanges(state: GameState, itemId: string): FinalStatCha
 /** Whether this item is worn gear, so a before and after against what you wear means something. */
 export function isGear(itemId: string): boolean {
   return !!ITEMS[itemId]?.equip;
+}
+
+/**
+ * Your numbers as you stand, for trying many pieces on against them (finalStatChanges' third argument):
+ * worked out once, not once a piece.
+ */
+export type StatRowsNow = ReturnType<typeof rows>;
+export function statRowsNow(state: GameState): StatRowsNow {
+  return rows(playerStats(state, computeTotals(state)));
 }

@@ -77,8 +77,8 @@ export function referenceSecAt(progress: number): number {
  * genius can stay ahead of you for years. A setback takes a share of their years away, which is what
  * breaking someone in a life-and-death duel means.
  */
-export function npcProgress(state: GameState, id: string, talent: number, root: RootGrade, setback = 0): number {
-  const lived = Math.max(0, state.time.worldSec - (state.player.bornWorldSec ?? 0));
+export function npcProgress(state: GameState, id: string, talent: number, root: RootGrade, setback = 0, extraSec = 0): number {
+  const lived = Math.max(0, state.time.worldSec - (state.player.bornWorldSec ?? 0)) + extraSec;
   const pace = talent * rootPace(ROOT_COUNT[root]);
   const years = (RIVAL_HEAD_START_DAYS * DAY_REAL_SEC + lived) * pace * (1 + variance(state, id));
   return referenceProgressAt(years * (1 - Math.min(0.5, setback)));

@@ -17,7 +17,7 @@ const GROUPS: { title: string; rows: [string, string][] }[] = [
       ['Evasion', 'The same sum from the other side: how often the foe\'s blows miss you.'],
       ['Physique', 'Your defence against physical blows.'],
       ['Qi shield', 'Your defence against qi blows.'],
-      ['Soul defense', 'Your defence against blows to the soul.'],
+      ['Soul defence', 'Your defence against blows to the soul.'],
       ['Attack interval', 'The seconds between your plain strikes. Lower is faster. Attack speed shortens it.'],
       ['Crit chance', `The chance a blow is a crit, which does ${CRIT_MULT}× damage. It stops at 100%, and anything past that adds to crit damage instead.`],
       ['Lifesteal', 'The share of the damage you deal that comes back as vitality.'],

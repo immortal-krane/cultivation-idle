@@ -16,7 +16,9 @@ import {
   REMAKE_REALM,
   remakeBlocker,
   remakeSpent,
-  shaping,
+  epochProject,
+  PROJECT_WORK_PCT,
+  shapingSlowed,
   shapingSpeed,
 } from '../../engine/systems/universe';
 import { itemCount } from '../../engine/systems/inventory';
@@ -42,7 +44,7 @@ export function UniversePage() {
       <PageHeader
         icon={<PageGlyph name="universe" size={32} />}
         title="Your Universe"
-        subtitle="At Dao Ancestor you can begin a universe of your own, and shape it epoch by epoch as you go on climbing. It is kept through every life you live."
+        subtitle="At Dao Ancestor you can begin a universe of your own, and shape it epoch by epoch as you go on climbing. It is kept through every life you live, and an epoch already begun goes on taking shape in the next."
       />
       {s.player.realm >= REMAKE_REALM && (
         <section className="panel col mb-4" style={{ gap: 4 }}>
@@ -197,6 +199,69 @@ function Universe({ which }: { which: UniverseKey }) {
   );
 }
 
+/**
+ * The three works of a forming world (systems/universe.ts): each given once an epoch, each shaping a
+ * fixed share of it at once. Asked first, with exactly what leaves the ring and what it buys.
+ */
+function EpochWorks({ which }: { which: UniverseKey }) {
+  const game = useGame();
+  const s = game.state;
+  const project = epochProject(s, which);
+  const u = which === 'first' ? s.legacy.universe : s.legacy.universe2;
+  const epoch = currentEpoch(s, which);
+  if (!project || !epoch) return null;
+  const left = project.works.filter((w) => !w.given).length;
+  const each = duration(project.hoursEach * 3600);
+  return (
+    <div className="col" style={{ gap: 6 }} role="group" aria-label="Works for this epoch">
+      <h4 style={{ margin: 0 }}>Works for the forming world</h4>
+      <span className="muted text-sm">
+        It comes whole on its own, whatever you do. Three works can hurry it, each once an epoch and each shaping {PROJECT_WORK_PCT}% of it ({each}) at
+        once. {left === 0 ? 'All three are given.' : `${left} still to give.`}
+      </span>
+      <ul className="overview-list">
+        {project.works.map((w) => {
+          const after = Math.min(epoch.hours, u.hours + project.hoursEach);
+          return (
+            <li key={w.id} className="spread wrap" style={{ gap: 8 }}>
+              <span className="col">
+                <strong>{w.name}</strong>
+                <span className="muted text-sm">
+                  {w.given ? 'Given.' : `Asks ${w.cost}.`} {!w.given && w.blocker ? w.blocker : ''}
+                </span>
+              </span>
+              {!w.given && (
+                <ConfirmButton
+                  className="small"
+                  disabled={!!w.blocker}
+                  title={w.blocker ?? w.description}
+                  confirm="Give it"
+                  onConfirm={() => game.giveToEpoch(which, w.id)}
+                  question={
+                    <div className="col stack-2">
+                      <span>{w.description}</span>
+                      <span className="text-sm">
+                        You give up {w.cost}
+                        {w.takes.length > 0 && <>: {w.takes.map((t) => `${t.qty} ${ITEMS[t.itemId].name}`).join(', ')}</>}.
+                      </span>
+                      <span className="text-sm">
+                        The {epoch.name} takes {each} of its shape at once: {duration(((epoch.hours - u.hours) * 3600) / shapingSpeed(s))} left becomes{' '}
+                        {duration(((epoch.hours - after) * 3600) / shapingSpeed(s))}. It cannot be given twice to one epoch, and nothing is returned.
+                      </span>
+                    </div>
+                  }
+                >
+                  Give
+                </ConfirmButton>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function EpochUnderway({ which }: { which: UniverseKey }) {
   const game = useGame();
   const s = game.state;
@@ -224,6 +289,7 @@ function EpochUnderway({ which }: { which: UniverseKey }) {
       {ready ? (
         <div className="col" style={{ gap: 6 }}>
           <span className="jade text-sm">It is whole. Choose how it formed: the choice gives its bonus in every life.</span>
+          {s.player.realm < def.realm && <span className="muted text-sm">The epoch after it can be begun once you are a {realmTitle(def.realm)} again.</span>}
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
             {epoch.shapes.map((sh) => (
               <button key={sh.id} className="card clickable col" style={{ gap: 4, textAlign: 'left' }} onClick={() => game.chooseUniverseShape(sh.id, which)}>
@@ -237,11 +303,14 @@ function EpochUnderway({ which }: { which: UniverseKey }) {
       ) : u.begun ? (
         <div className="col" style={{ gap: 6 }}>
           <Bar value={u.hours} max={epoch.hours} label={`${duration(((epoch.hours - u.hours) * 3600) / shapingSpeed(s))} left`} ariaLabel={`${epoch.name} taking shape`} />
-          <span className={`text-sm ${shaping(s, which) ? 'jade' : 'muted'}`}>
-            {shaping(s, which)
-              ? 'Taking shape, whatever you are doing, even while you are away.'
-              : `It waits for you to reach ${realmTitle(def.realm)} again.`}
-          </span>
+          <span className="text-sm jade">Taking shape, whatever you are doing, even while you are away, and through reincarnation.</span>
+          {shapingSlowed(s) && <span className="muted text-sm">{shapingSlowed(s)}</span>}
+          {s.player.realm < def.realm && (
+            <span className="muted text-sm">
+              When it is whole you can choose its shape at any realm. The epoch after it can be begun once you are a {realmTitle(def.realm)} again.
+            </span>
+          )}
+          <EpochWorks which={which} />
         </div>
       ) : (
         <div className="col" style={{ gap: 6 }}>

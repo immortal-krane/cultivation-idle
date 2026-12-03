@@ -398,7 +398,7 @@ export function FarMountains({ land, worldSec }: { land: LandProfile; worldSec: 
  * extra sharpness, then the mirrored water, then the lighter drawing. Frames from a hidden tab or a
  * stall longer than a quarter second are not counted, so a hitch is not mistaken for a slow machine.
  */
-export function KeepSmooth({ light, reflecting, onSharpness, onReflections, onLighter }: { light: boolean; reflecting: boolean; onSharpness: () => void; onReflections: () => void; onLighter: () => void }) {
+export function KeepSmooth({ light, reflecting, crisp = false, onSharpness, onReflections, onLighter }: { light: boolean; reflecting: boolean; crisp?: boolean; onSharpness: () => void; onReflections: () => void; onLighter: () => void }) {
   // The canvas's own pixel ratio is the walk's to set (WalkMode), or it would undo this.
   const dpr = useThree((st) => st.viewport.dpr);
   const watch = useRef({ age: 0, sum: 0, n: 0 });
@@ -410,7 +410,7 @@ export function KeepSmooth({ light, reflecting, onSharpness, onReflections, onLi
     w.sum += dt;
     w.n += 1;
     if (w.sum < WINDOW_SEC) return;
-    const ease = nextEase(w.sum / w.n, { dpr, reflecting, light });
+    const ease = nextEase(w.sum / w.n, { dpr, reflecting, light, crisp });
     w.sum = 0;
     w.n = 0;
     if (ease === 'sharpness') onSharpness();

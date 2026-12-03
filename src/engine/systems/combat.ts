@@ -76,7 +76,7 @@ import { markFightWon, markKill, markTalismanEscape } from './lifeMarks';
 import { bossRoadFind } from './roads';
 import { PEAK_DEATHS_DOOR } from './peak';
 import { activeStance, hasAwakened, hasTrait, indestructible, masteryOnKill, roadPierce, roadSpoils, saintTurns, skinSoftens, staggerOnStrike } from './bodyRoad';
-import { BLOODLINE_NUMBERS as BLOOD } from '../../data/bodyRoad';
+import { BLOODLINE_BY_ID, BLOODLINE_NUMBERS as BLOOD } from '../../data/bodyRoad';
 import { COMBO_MULT, OPENED_MULT, PERFECTION_BUFF_SHARE, PERFECTION_HOLD_SEC, PERFECTION_LINGER_SEC, PERFECTION_MEND_SHARE, PERFECTION_PIERCE, reactionOf, SURGE_EFFECT_SEC, type MarkElement, type SurgeDef } from '../../data/moments';
 import { roleOf } from '../../data/techniqueRole';
 import { breakBlow, comboFor, finisherNear, fightRead, inWindup, marksOn, isSetup, markSec, noteMarker, noteSetup, openGuard, show as showRead, takeSurge, throughOpenGuard, tickRead, touchElement } from './moments';
@@ -1149,7 +1149,7 @@ function beforeTheFight(g: GameContext, m: MonsterDef): void {
 
 function spawn(g: GameContext, monsterId: string): void {
   const c = g.state.combat!;
-  const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0, frozen: false, walled: false, skin: false, rocFirst: false, roadStored: false, roadCharge: 0, unbroken: false } : undefined;
+  const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0, frozen: false, walled: false, skin: false, rocFirst: false, roadStored: false, roadCharge: 0, unbroken: false, dragonBlows: 0, scale: false, ember: false, qilinStruck: false, kunBraced: false, bellRung: false, foxUsed: false, afterimage: false, hundunRead: false, qiongqiStrikes: 0 } : undefined;
   const cloud = c.cloud;
   const keep = { cooldowns: c.cooldowns, resource: c.resource, chain: c.chain, lastElement: c.lastElement, dungeonElapsed: c.dungeonElapsed, dao, coat: c.coat };
   // Wildfire: the burns go with you.
@@ -1429,6 +1429,7 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   secondPathXp(g, m);
   addStat(s, 'kills');
   addStat(s, `kill_${m.id}`);
+  bloodOnKill(g, m);
   // Won at death's door: a body asleep in the blood may wake (stage 54).
   if (s.player.sleepingBody && s.player.hp < playerStats(s, mods).maxHp * DEATHS_DOOR_SHARE) stirSleepingBody(g, 'deathsDoor');
   if (m.realm > s.player.realm) addStat(s, 'killsAboveRealm');
@@ -1464,6 +1465,21 @@ export function killSpoils(g: GameContext, m: MonsterDef): void {
 function kingSpoils(g: GameContext, m: MonsterDef): void {
   roadSpoils(g, m.id);
   soulSpoils(g, m.id);
+}
+
+/** What the bloodlines found in the world take from a foe that falls (data/bodyRoad.ts). */
+function bloodOnKill(g: GameContext, m: MonsterDef): void {
+  const s = g.state;
+  const ferry = hasAwakened(s, 'yellowSpringsFerryman');
+  const taotie = hasAwakened(s, 'taotie');
+  const lantern = hasAwakened(s, 'ghostLantern') && m.damageType === 'soul';
+  if (!ferry && !taotie && !lantern) return;
+  const stats = playerStats(s, g.mods());
+  const p = s.player;
+  const hpPct = (ferry ? BLOOD.ferrymanKillPct : 0) + (taotie ? BLOOD.taotieKillPct : 0);
+  const qiPct = (ferry ? BLOOD.ferrymanKillPct : 0) + (lantern ? BLOOD.lanternQiPct : 0);
+  if (hpPct && p.hp > 0) p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * hpPct) / 100);
+  if (qiPct) p.qi = Math.min(stats.maxQi, p.qi + (stats.maxQi * qiPct) / 100);
 }
 
 function onKill(g: GameContext, m: MonsterDef): void {
@@ -1878,6 +1894,14 @@ export function tickCombat(g: GameContext, dt: number): void {
             roc.roadCharge = Math.max(roc.roadCharge ?? 0, BLOOD.rocTraitMult);
           }
         }
+        // Nine-Tailed Cloud Fox, awakened: the first miss from each foe leaves an afterimage for its next blow.
+        if (hasAwakened(s, 'nineTailedCloudFox')) {
+          const fox = fightOf(c);
+          if (!fox.foxUsed) {
+            fox.foxUsed = true;
+            fox.afterimage = true;
+          }
+        }
         // A Breath of Air: the fan takes back what the miss stirred up; The Wind Sent Back returns it.
         const fan = abilityValue(s, 'fan');
         if (fan) p.qi = Math.min(stats.maxQi, p.qi + stats.maxQi * (fan / 100));
@@ -2083,6 +2107,23 @@ function plainStrike(g: GameContext, me: Combatant, stats: CombatStats): { me: C
     still *= BLOOD.jiaoMult;
     base = { ...base, pierce: Math.max(base.pierce ?? 0, BLOOD.jiaoPierce) };
   }
+  // The bloodlines found in the world: a foreseen first strike, the far bank, and a defiant heart.
+  if (hasAwakened(s, 'jadeQilin') && !fightOf(c).qilinStruck) {
+    fightOf(c).qilinStruck = true;
+    still *= BLOOD.qilinFirstMult;
+  }
+  if (m.damageType === 'soul' && hasTrait(s, 'yellowSpringsFerryman')) still *= BLOOD.ferrymanSoulMult;
+  if (m.realm > s.player.realm && hasTrait(s, 'qiongqi')) {
+    still *= BLOOD.qiongqiTraitMult;
+    if (hasAwakened(s, 'qiongqi')) {
+      const road = fightOf(c);
+      road.qiongqiStrikes = (road.qiongqiStrikes ?? 0) + 1;
+      if (road.qiongqiStrikes % BLOOD.qiongqiEvery === 0) {
+        still *= BLOOD.qiongqiMult;
+        base = { ...base, pierce: Math.max(base.pierce ?? 0, BLOOD.qiongqiPierce) };
+      }
+    }
+  }
   const darkness = abilityValue(s, 'darkness');
   const bow = abilityValue(s, 'bow');
   const saber = abilityValue(s, 'saber');
@@ -2272,8 +2313,45 @@ export function struckFor(g: GameContext, amount: number, stats: CombatStats, ty
   // Serpent's cold mind turns soul blows, and the Saint Body turns qi and soul blows.
   if (hasTrait(s, 'willowmereReed') && taken >= stats.maxHp * BLOOD.reedHeavyAt) taken *= 1 - BLOOD.reedTurns;
   if (type === 'soul' && hasTrait(s, 'frostSoulSerpent')) taken *= 1 - BLOOD.serpentSoulTurns;
+  taken = foundBloodTakes(g, taken, stats, type);
   const saint = saintTurns(s);
   if (saint && type !== 'physical') taken *= 1 - saint;
+  return taken;
+}
+
+/**
+ * What the bloodlines found in the world take from a blow (data/bodyRoad.ts): a fox's afterimage
+ * struck in your place, Hundun read too slowly, the bell rung by a soul blow, the Kun-Peng braced,
+ * and a dragon's scale broken on a heavy hit.
+ */
+function foundBloodTakes(g: GameContext, taken: number, stats: CombatStats, type: DamageType): number {
+  const s = g.state;
+  const blood = s.bodyRoad.bloodline ?? s.legacy.bodyRoad?.bornTrait;
+  if (!blood || !BLOODLINE_BY_ID[blood]?.find) return taken;
+  const f = fightOf(s.combat!);
+  if (f.afterimage) {
+    f.afterimage = false;
+    return 0;
+  }
+  if (hasTrait(s, 'hundun') && !f.hundunRead) {
+    f.hundunRead = true;
+    taken *= 1 - BLOOD.hundunFirstTurns;
+  }
+  if (type === 'soul' && hasAwakened(s, 'frostpeakBellkeeper') && !f.bellRung) {
+    f.bellRung = true;
+    if (s.combat!.enemyHp > 0) dealDirect(g, stats.attack * BLOOD.bellStrike);
+    return 0;
+  }
+  const heavy = taken >= stats.maxHp * BLOOD.reedHeavyAt;
+  if (heavy && hasAwakened(s, 'kunPeng') && !f.kunBraced) {
+    f.kunBraced = true;
+    taken *= 1 - BLOOD.kunBraceTurns;
+    f.roadCharge = Math.max(f.roadCharge ?? 0, BLOOD.kunDive);
+  }
+  if (heavy && f.scale) {
+    f.scale = false;
+    taken *= 1 - BLOOD.dragonScaleTurns;
+  }
   return taken;
 }
 
@@ -2289,6 +2367,25 @@ function bloodAnswers(g: GameContext, amount: number, stats: CombatStats, m: Mon
   if (stance === 'river' && share >= BLOOD.reedHeavyAt && hasAwakened(s, 'willowmereReed') && c.enemyHp > 0) {
     dealDirect(g, stats.attack * (BLOOD.reedCounterBase + BLOOD.reedCounterPerShare * share));
   }
+  // Azure Dragon: in River, every third blow that lands grows a jade scale.
+  if (stance === 'river' && hasAwakened(s, 'azureDragon')) {
+    const f = fightOf(c);
+    f.dragonBlows = (f.dragonBlows ?? 0) + 1;
+    if (f.dragonBlows >= BLOOD.dragonScaleBlows && !f.scale) {
+      f.scale = true;
+      f.dragonBlows = 0;
+    }
+  }
+  // Vermilion Phoenix: once each foe, falling low kindles an ember, and part of what is missing comes back.
+  if (hasAwakened(s, 'vermilionPhoenix') && s.player.hp > 0 && s.player.hp < stats.maxHp * BLOOD.phoenixBelow) {
+    const f = fightOf(c);
+    if (!f.ember) {
+      f.ember = true;
+      s.player.hp += (stats.maxHp - s.player.hp) * BLOOD.phoenixRestore;
+    }
+  }
+  // Mirror Lake: a soul blow is mirrored back at a quarter.
+  if (m.damageType === 'soul' && hasAwakened(s, 'mirrorLake') && c.enemyHp > 0) dealDirect(g, amount * BLOOD.mirrorReflect);
   // Frost Soul Serpent: a soul blow leaves frost on the one who struck it.
   if (m.damageType === 'soul' && hasAwakened(s, 'frostSoulSerpent')) {
     c.effects.suppressPct = Math.max(c.effects.suppressSec > 0 ? c.effects.suppressPct : 0, BLOOD.serpentFrostPct);

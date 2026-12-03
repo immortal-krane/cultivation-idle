@@ -560,6 +560,39 @@ export interface BloodlineDef {
   awakenedGifts: TrialGifts;
   /** What the blood gives as its purity rises (roadmap stage 54): at 30, 60 and 90. */
   purityGifts: [Modifier[], Modifier[], Modifier[]];
+  /** Bonuses the trait gives while you carry it, and awakening adds (the eighteen found later). */
+  traitMods?: Modifier[];
+  awakenedMods?: Modifier[];
+  /** How it is found; none means it can be chosen from the start (the first six). */
+  find?: BloodFind;
+}
+
+/**
+ * A deed that reveals a bloodline, read from what outlives a life (stats, the codex, secret realm
+ * clears, lives lived), so a bloodline once found stays found.
+ */
+export interface BloodFind {
+  hint: string;
+  kind: 'hatch' | 'kill' | 'stat' | 'clear' | 'lives';
+  /** A beast species (hatch), a monster (kill), a stat key (stat), a secret realm (clear). */
+  id: string;
+  count: number;
+}
+
+/** What a bloodline check reads: enough of a game state to say who carries what. */
+interface BloodHolder {
+  bodyRoad: { bloodline: string | null; awakened: boolean };
+  legacy: { bodyRoad?: { bornTrait: string | null } | null };
+}
+
+/** Whether you carry this bloodline's trait: chosen this life, or born with it (systems/bodyRoad.ts, traitBloodline). */
+export function bloodHeld(state: BloodHolder, id: string): boolean {
+  return (state.bodyRoad.bloodline ?? state.legacy.bodyRoad?.bornTrait ?? null) === id;
+}
+
+/** Whether this bloodline is awakened in you this life. */
+export function bloodAwake(state: BloodHolder, id: string): boolean {
+  return state.bodyRoad.awakened && state.bodyRoad.bloodline === id;
 }
 
 // ── Purity, and a bloodline of your own (roadmap stage 54, Release 2) ─────────────────────────────
@@ -639,6 +672,44 @@ export const BLOODLINE_NUMBERS = {
   jiaoCostPct: 2,
   jiaoPierce: 0.25,
   jiaoMult: 1.3,
+  /** Azure Dragon, awakened: in River, every third blow that lands on you grows a jade scale, which turns this much of the next heavy hit. */
+  dragonScaleBlows: 3,
+  dragonScaleTurns: 0.4,
+  /** Vermilion Phoenix, awakened: once a foe, falling below this share of vitality gives back this share of what is missing. */
+  phoenixBelow: 0.2,
+  phoenixRestore: 0.3,
+  /** Jade Qilin, awakened: the first strike at each foe. */
+  qilinFirstMult: 1.5,
+  /** Kun-Peng, awakened: the first heavy hit from each foe is braced against, and the next strike dives. */
+  kunBraceTurns: 0.25,
+  kunDive: 2,
+  /** Yellow Springs Ferryman: against foes that strike the soul; awakened, each foe slain gives back vitality and qi. */
+  ferrymanSoulMult: 1.1,
+  ferrymanKillPct: 3,
+  /** Southern Wilds Beastcaller: eggs hatch faster; awakened, your beasts strike harder. */
+  beastcallerHatch: 1.25,
+  beastcallerPower: 1.25,
+  /** Frostpeak Bellkeeper, awakened: the first soul blow from each foe rings the bell and is struck back at this times your attack. */
+  bellStrike: 1,
+  /** Ghost Lantern, awakened: a foe that struck the soul, slain, gives back this share of your qi. */
+  lanternQiPct: 5,
+  /** Mirror Lake, awakened: a soul blow that lands on you is returned at this share. */
+  mirrorReflect: 0.25,
+  /** Dream Butterfly: a failed breakthrough loses this much less of the qi it would take; awakened, more again. */
+  dreamKeep: 0.1,
+  dreamKeepAwake: 0.15,
+  /** Ancestral Soul Bell, awakened: cultivation for each life lived, to a ceiling. */
+  bellPerLifePct: 1,
+  bellMaxPct: 15,
+  /** Taotie, awakened: each foe slain gives back this share of your vitality. */
+  taotieKillPct: 4,
+  /** Hundun: the first blow from each foe. */
+  hundunFirstTurns: 0.15,
+  /** Qiongqi: against a foe of a higher realm; awakened, every fourth strike at one lands harder and pierces armour. */
+  qiongqiTraitMult: 1.1,
+  qiongqiEvery: 4,
+  qiongqiMult: 1.5,
+  qiongqiPierce: 0.4,
 };
 
 /**
@@ -698,6 +769,194 @@ export const BLOODLINES: BloodlineDef[] = [
     purityGifts: [[{ key: 'attackPct', value: 5 }], [{ key: 'lifestealPct', value: 2 }], [{ key: 'attackPct', value: 6 }, { key: 'bloodQiGainPct', value: 25 }]],
   },
 ];
+
+/**
+ * The other eighteen of the owner's twenty-four (docs/BODY-ROAD-PLAN.md), found in the world rather
+ * than offered at Blood Refining. Where the owner's ability needs something the game does not have
+ * (the player staggered, a breathing rhythm, dream and fate trials, a stance changed mid-fight), it is
+ * reworked onto what fights and trials already do, as Willowmere Reed was; the plan's notes say how.
+ */
+BLOODLINES.push(
+  {
+    id: 'azureDragon', name: 'Azure Dragon', han: '青龙', family: 'beast',
+    trait: { name: 'Dragonbreath', text: 'Vitality recovers 10% faster. In a trial, River’s guard gives back 2% more.' },
+    awakened: 'In River stance, every third blow that lands on you grows a jade scale; the next heavy hit, a quarter of your vitality or more, breaks it and takes 40% less. In a trial, heavy hits take 5% less.',
+    traitGifts: { restore: 0.02 },
+    awakenedGifts: { big: 0.05 },
+    traitMods: [{ key: 'hpRegenPct', value: 10 }],
+    purityGifts: [[{ key: 'hpRegenPct', value: 8 }], [{ key: 'qiShieldPct', value: 8 }], [{ key: 'maxHpPct', value: 8 }, { key: 'qiRegenPct', value: 10 }]],
+    find: { hint: 'Found by one who hatches an Azure Dragon Whelp.', kind: 'hatch', id: 'azureDragon', count: 1 },
+  },
+  {
+    id: 'vermilionPhoenix', name: 'Vermilion Phoenix', han: '朱雀', family: 'beast',
+    trait: { name: 'Warm Ash', text: 'Vitality recovers 5% faster. Pills in a trial give back 3% more.' },
+    awakened: 'Once each foe, falling below a fifth of your vitality kindles an ember: 30% of what you are missing comes back at once. In a trial, falling below a fifth, 15% comes back once.',
+    traitGifts: { pill: 0.03 },
+    awakenedGifts: { second: { below: 0.2, share: 0.15 } },
+    traitMods: [{ key: 'hpRegenPct', value: 5 }],
+    purityGifts: [[{ key: 'maxHpPct', value: 5 }], [{ key: 'attackPct', value: 5 }], [{ key: 'hpRegenPct', value: 12 }, { key: 'lifespanFlat', value: 30 }]],
+    find: { hint: 'Found by one who hatches a Vermilion Phoenix Chick.', kind: 'hatch', id: 'vermilionPhoenix', count: 1 },
+  },
+  {
+    id: 'jadeQilin', name: 'Jade Qilin', han: '玉麒麟', family: 'beast',
+    trait: { name: 'Auspicious Step', text: 'Fortune finds you: 8% more chance of opportunities and 3 luck. In a trial, the first impact takes 10% less.' },
+    awakened: 'You see each foe coming: your first strike at it lands half again as hard. In a trial, the first impact takes 10% less again.',
+    traitGifts: { first: { count: 1, share: 0.1 } },
+    awakenedGifts: { first: { count: 1, share: 0.1 } },
+    traitMods: [{ key: 'opportunityChancePct', value: 8 }, { key: 'luckFlat', value: 3 }],
+    purityGifts: [[{ key: 'lootChancePct', value: 5 }], [{ key: 'critChancePct', value: 3 }], [{ key: 'opportunityChancePct', value: 8 }, { key: 'luckFlat', value: 4 }]],
+    find: { hint: 'Found by one who hatches a Qilin Cub.', kind: 'hatch', id: 'qilin', count: 1 },
+  },
+  {
+    id: 'kunPeng', name: 'Kun-Peng', han: '鲲鹏', family: 'beast',
+    trait: { name: 'Deep Breath', text: '5% more qi. In a trial you stand on 5% more vitality.' },
+    awakened: 'Fish, then bird: the first heavy hit from each foe, a quarter of your vitality or more, is braced against and takes 25% less, and your next strike dives on it twice as hard. In a trial, a heavy blow you guard takes 5% less and you slip 2% more.',
+    traitGifts: { hp: 0.05 },
+    awakenedGifts: { heavyGuarded: 0.05, dodge: 0.02 },
+    traitMods: [{ key: 'maxQiPct', value: 5 }],
+    purityGifts: [[{ key: 'maxQiPct', value: 6 }], [{ key: 'attackSpeedPct', value: 4 }], [{ key: 'maxHpPct', value: 6 }, { key: 'evasionPct', value: 6 }]],
+    find: { hint: 'Found by one who hatches a Kun-Peng Hatchling.', kind: 'hatch', id: 'kunPeng', count: 1 },
+  },
+  {
+    id: 'yellowSpringsFerryman', name: 'Yellow Springs Ferryman', han: '黄泉渡', family: 'mortal',
+    trait: { name: 'Far-Bank Sight', text: 'Your strikes land 10% harder against foes that strike the soul. In a trial, the first impact takes 10% less.' },
+    awakened: 'You carry the dead across: each foe you slay gives back 3% of your vitality and of your qi. In a trial, below 30% vitality, impacts take 5% less.',
+    traitGifts: { first: { count: 1, share: 0.1 } },
+    awakenedGifts: { low: { below: 0.3, share: 0.05 } },
+    purityGifts: [[{ key: 'soulDefensePct', value: 6 }], [{ key: 'hpRegenPct', value: 8 }], [{ key: 'soulDefensePct', value: 8 }, { key: 'lifespanFlat', value: 25 }]],
+    find: { hint: 'Found by one who opens the grave of a past life.', kind: 'stat', id: 'gravesOpened', count: 1 },
+  },
+  {
+    id: 'southernBeastcaller', name: 'Southern Wilds Beastcaller', han: '南荒驭兽', family: 'mortal',
+    trait: { name: 'Shared Breath', text: 'Eggs hatch a quarter faster. In a trial, every guard turns 2% more.' },
+    awakened: 'Your spirit beasts fight as one with you: they strike a quarter harder. In a trial, River’s guard gives back 2% more.',
+    traitGifts: { guard: 0.02 },
+    awakenedGifts: { restore: 0.02 },
+    purityGifts: [[{ key: 'maxHpPct', value: 5 }], [{ key: 'lootChancePct', value: 6 }], [{ key: 'attackPct', value: 5 }, { key: 'hpRegenPct', value: 8 }]],
+    find: { hint: 'Found by one who has hatched ten beasts.', kind: 'stat', id: 'beastsHatched', count: 10 },
+  },
+  {
+    id: 'frostpeakBellkeeper', name: 'Frostpeak Bellkeeper', han: '霜峰钟守', family: 'mortal',
+    trait: { name: 'Clear Note', text: '8 heart demon resistance: you know an illusion by its voice. In a trial, the first impact takes 10% less.' },
+    awakened: 'An inner bell: the first soul blow from each foe rings it and does you no harm, and the bell strikes the foe back for your attack. In a trial, the first impact takes 10% less again.',
+    traitGifts: { first: { count: 1, share: 0.1 } },
+    awakenedGifts: { first: { count: 1, share: 0.1 } },
+    traitMods: [{ key: 'heartDemonResist', value: 8 }],
+    purityGifts: [[{ key: 'soulDefensePct', value: 6 }], [{ key: 'heartDemonResist', value: 8 }], [{ key: 'soulDefensePct', value: 8 }, { key: 'stabilityPct', value: 6 }]],
+    find: { hint: 'Found by one who climbs the Tower of the Last Bell.', kind: 'stat', id: 'dungeon_lastBellTower', count: 1 },
+  },
+  {
+    id: 'nineKiln', name: 'Nine-Kiln Family', han: '九窑', family: 'mortal',
+    trait: { name: 'Furnace Hands', text: 'You know a bath at its best heat: tempering runs 15% faster. Pills in a trial give back 2% more.' },
+    awakened: 'You brew the bath to your own heat: tempering runs 20% faster again, and vitality recovers 5% faster. In a trial, every guard turns 2% more.',
+    traitGifts: { pill: 0.02 },
+    awakenedGifts: { guard: 0.02 },
+    traitMods: [{ key: 'temperingPct', value: 15 }],
+    awakenedMods: [{ key: 'temperingPct', value: 20 }, { key: 'hpRegenPct', value: 5 }],
+    purityGifts: [[{ key: 'temperingPct', value: 10 }], [{ key: 'toxicityThreshold', value: 8 }], [{ key: 'maxHpPct', value: 6 }, { key: 'temperingPct', value: 10 }]],
+    find: { hint: 'Found by one who has tempered the body fifty times.', kind: 'stat', id: 'temperingSessions', count: 50 },
+  },
+  {
+    id: 'nineTailedCloudFox', name: 'Nine-Tailed Cloud Fox', han: '九尾云狐', family: 'soul',
+    trait: { name: 'Second Reflection', text: '5% more evasion. In a trial you slip 2% more.' },
+    awakened: 'The first blow from each foe that misses you leaves an afterimage: its next blow strikes the afterimage and does you no harm. In a trial you slip 3% more again.',
+    traitGifts: { dodge: 0.02 },
+    awakenedGifts: { dodge: 0.03 },
+    traitMods: [{ key: 'evasionPct', value: 5 }],
+    purityGifts: [[{ key: 'evasionPct', value: 5 }], [{ key: 'critChancePct', value: 3 }], [{ key: 'evasionPct', value: 6 }, { key: 'soulPacePct', value: 6 }]],
+    find: { hint: 'Found by one who hatches a Nine-Tailed Cloud Fox.', kind: 'hatch', id: 'cloudFox', count: 1 },
+  },
+  {
+    id: 'ghostLantern', name: 'Ghost Lantern', han: '鬼灯', family: 'soul',
+    trait: { name: 'Wick-Sight', text: 'You see which of the fallen still carry something: 8% more loot. In a trial, below 30% vitality, impacts take 5% less.' },
+    awakened: 'The lamp lights your Sea: soul cultivation runs 10% faster, and each foe that strikes the soul gives back 5% of your qi when it falls. In a trial, the first impact takes 10% less.',
+    traitGifts: { low: { below: 0.3, share: 0.05 } },
+    awakenedGifts: { first: { count: 1, share: 0.1 } },
+    traitMods: [{ key: 'lootChancePct', value: 8 }],
+    awakenedMods: [{ key: 'soulPacePct', value: 10 }],
+    purityGifts: [[{ key: 'soulPacePct', value: 5 }], [{ key: 'insightPct', value: 5 }], [{ key: 'soulDefensePct', value: 8 }, { key: 'lootChancePct', value: 6 }]],
+    find: { hint: 'Found by one who hatches a Lantern Moth, in the World Below.', kind: 'hatch', id: 'lanternMoth', count: 1 },
+  },
+  {
+    id: 'mirrorLake', name: 'Mirror Lake', han: '镜湖', family: 'soul',
+    trait: { name: 'Still Reflection', text: 'You know your own mind from another’s: 5 heart demon resistance and 5% soul defence. In a trial, the first impact takes 10% less.' },
+    awakened: 'A soul blow that lands on you is mirrored back: the one who struck it takes a quarter of it. In a trial, the first impact takes 10% less again.',
+    traitGifts: { first: { count: 1, share: 0.1 } },
+    awakenedGifts: { first: { count: 1, share: 0.1 } },
+    traitMods: [{ key: 'heartDemonResist', value: 5 }, { key: 'soulDefensePct', value: 5 }],
+    purityGifts: [[{ key: 'soulDefensePct', value: 6 }], [{ key: 'stabilityPct', value: 6 }], [{ key: 'soulDefensePct', value: 8 }, { key: 'heartDemonResist', value: 8 }]],
+    find: { hint: 'Found by one who clears the Mirror of All Lives.', kind: 'clear', id: 'mirrorOfAllLives', count: 1 },
+  },
+  {
+    id: 'dreamButterfly', name: 'Dream Butterfly', han: '梦蝶', family: 'soul',
+    trait: { name: 'Lucid Dreamer', text: 'A failed breakthrough is half a dream: it takes 10% less of your qi. In a trial, falling below 15%, 10% comes back once.' },
+    awakened: 'You wake before the worst of it: a failed breakthrough takes 15% less again. In a trial, falling below a fifth, 15% comes back once.',
+    traitGifts: { second: { below: 0.15, share: 0.1 } },
+    awakenedGifts: { second: { below: 0.2, share: 0.15 } },
+    purityGifts: [[{ key: 'insightPct', value: 5 }], [{ key: 'stabilityPct', value: 6 }], [{ key: 'breakthroughChance', value: 2 }, { key: 'soulPacePct', value: 6 }]],
+    find: { hint: 'Found by one who has served five seclusions.', kind: 'stat', id: 'seclusionsServed', count: 5 },
+  },
+  {
+    id: 'ancestralSoulBell', name: 'Ancestral Soul Bell', han: '祖魂钟', family: 'soul',
+    trait: { name: 'Kin-Echo', text: 'The ancestors’ signature rings in you: 5% more Dao insight. In a trial, the first impact takes 10% less.' },
+    awakened: 'The bell rings across your lives: 1% more cultivation for each life you have lived, up to 15%. In a trial you stand on 3% more vitality.',
+    traitGifts: { first: { count: 1, share: 0.1 } },
+    awakenedGifts: { hp: 0.03 },
+    traitMods: [{ key: 'insightPct', value: 5 }],
+    purityGifts: [[{ key: 'insightPct', value: 5 }], [{ key: 'soulPacePct', value: 6 }], [{ key: 'cultivationPct', value: 5 }, { key: 'heartDemonResist', value: 6 }]],
+    find: { hint: 'Found by one who has lived three lives.', kind: 'lives', id: 'lives', count: 3 },
+  },
+  {
+    id: 'taotie', name: 'Taotie', han: '饕餮', family: 'ancient',
+    trait: { name: 'Essence Hunger', text: 'You sense what is still worth eating in the slain: 5% more loot. In a trial, falling below 30%, 10% comes back once.' },
+    awakened: 'It devours: each foe you slay gives back 4% of your vitality. In a trial, falling below 30%, 15% comes back once.',
+    traitGifts: { second: { below: 0.3, share: 0.1 } },
+    awakenedGifts: { second: { below: 0.3, share: 0.15 } },
+    traitMods: [{ key: 'lootChancePct', value: 5 }],
+    purityGifts: [[{ key: 'maxHpPct', value: 6 }], [{ key: 'lifestealPct', value: 2 }], [{ key: 'attackPct', value: 6 }, { key: 'maxHpPct', value: 6 }]],
+    find: { hint: 'Found by one who hatches a Taotie Whelp.', kind: 'hatch', id: 'chaosTaotie', count: 1 },
+  },
+  {
+    id: 'hundun', name: 'Hundun', han: '混沌', family: 'ancient',
+    trait: { name: 'Formless Pulse', text: 'A foe reads your opening slowly: its first blow takes 15% less. In a trial, the first impact takes 10% less.' },
+    awakened: 'Formless, you hold a little of every stance: 5% more vitality and 5% more evasion whatever you stand in. In a trial, every guard turns 2% more, you slip 2% more, and River gives back 2% more.',
+    traitGifts: { first: { count: 1, share: 0.1 } },
+    awakenedGifts: { guard: 0.02, dodge: 0.02, restore: 0.02 },
+    awakenedMods: [{ key: 'maxHpPct', value: 5 }, { key: 'evasionPct', value: 5 }],
+    purityGifts: [[{ key: 'evasionPct', value: 5 }], [{ key: 'maxHpPct', value: 6 }], [{ key: 'attackPct', value: 5 }, { key: 'qiShieldPct', value: 8 }]],
+    find: { hint: 'Found by one who hatches a Hundun Hatchling.', kind: 'hatch', id: 'chaosHundun', count: 1 },
+  },
+  {
+    id: 'qiongqi', name: 'Qiongqi', han: '穷奇', family: 'ancient',
+    trait: { name: 'Defiant Heart', text: 'Your strikes land 10% harder against a foe of a higher realm. In a trial, heavy hits take 5% less.' },
+    awakened: 'Against a foe of a higher realm, every fourth strike lands half again as hard and pierces 40% of its armour. In a trial, below 30% vitality, impacts take 5% less.',
+    traitGifts: { heavy: 0.05 },
+    awakenedGifts: { low: { below: 0.3, share: 0.05 } },
+    purityGifts: [[{ key: 'attackPct', value: 5 }], [{ key: 'critChancePct', value: 3 }], [{ key: 'attackPct', value: 6 }, { key: 'accuracyPct', value: 6 }]],
+    find: { hint: 'Found by one who hatches a Qiongqi Cub.', kind: 'hatch', id: 'chaosQiongqi', count: 1 },
+  },
+  {
+    id: 'starSwallowingWhale', name: 'Star-Swallowing Whale', han: '吞星鲸', family: 'ancient',
+    trait: { name: 'Deep Reservoir', text: '8% more qi. In a trial you stand on 5% more vitality.' },
+    awakened: 'It swallows what overflows: 10% more qi again, and qi recovers 15% faster. In a trial you stand on 5% more vitality again.',
+    traitGifts: { hp: 0.05 },
+    awakenedGifts: { hp: 0.05 },
+    traitMods: [{ key: 'maxQiPct', value: 8 }],
+    awakenedMods: [{ key: 'maxQiPct', value: 10 }, { key: 'qiRegenPct', value: 15 }],
+    purityGifts: [[{ key: 'maxQiPct', value: 6 }], [{ key: 'qiShieldPct', value: 8 }], [{ key: 'maxHpPct', value: 6 }, { key: 'qiRegenPct', value: 10 }]],
+    find: { hint: 'Found by one who slays the Abyssal Leviathan.', kind: 'kill', id: 'abyssalLeviathan', count: 1 },
+  },
+  {
+    id: 'unwrittenAncestor', name: 'Unwritten Ancestor', han: '无名祖', family: 'ancient',
+    trait: { name: 'Missing Name', text: 'Heaven struggles to place you: 3% more lasting resistance to tribulation lightning. In a trial, the first impact takes 10% less.' },
+    awakened: 'Heaven cannot read what is not written: its disfavour counts one step fewer against you. In a trial, below 30% vitality, impacts take 5% less.',
+    traitGifts: { first: { count: 1, share: 0.1 } },
+    awakenedGifts: { low: { below: 0.3, share: 0.05 } },
+    traitMods: [{ key: 'tribulationResistPct', value: 3 }],
+    purityGifts: [[{ key: 'luckFlat', value: 4 }], [{ key: 'tribulationResistPct', value: 3 }], [{ key: 'heartDemonResist', value: 8 }, { key: 'lifespanFlat', value: 40 }]],
+    find: { hint: 'Found by one who has unwritten something from the world.', kind: 'stat', id: 'thingsUnwritten', count: 1 },
+  },
+);
 
 export const BLOODLINE_BY_ID: Record<string, BloodlineDef> = Object.fromEntries(BLOODLINES.map((b) => [b.id, b]));
 

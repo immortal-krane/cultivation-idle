@@ -1,5 +1,6 @@
 import { isHeavenJealous } from '../../data/physiqueRanks';
 import { ROOT_GRADES } from '../../data/roots';
+import { bloodAwake } from '../../data/bodyRoad';
 import type { GameContext, GameState } from '../state';
 import { currentBody } from './ascent';
 
@@ -55,7 +56,9 @@ export function disfavourSteps(state: GameState): DisfavourStep[] {
   const talents = heavenResents(state);
   if (talents.length >= 1) steps.push({ name: 'A talent beyond the common lot', reason: capital(talents[0]) });
   if (talents.length >= 2) steps.push({ name: 'Talents that affront heaven', reason: `${capital(talents[0])} with ${talents[1]}` });
-  return steps.slice(0, MAX_STEPS);
+  // The Unwritten Ancestor, awakened: heaven cannot read what is not written (data/bodyRoad.ts).
+  const unread = bloodAwake(state, 'unwrittenAncestor') ? 1 : 0;
+  return steps.slice(0, Math.max(0, Math.min(MAX_STEPS, steps.length) - unread));
 }
 
 function capital(s: string): string {

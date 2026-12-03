@@ -5,6 +5,7 @@ import type { LifeStory } from '../../engine/state';
 import { ECHO_BY_ID, TURNING_CAP, TURNING_PCT, VOLUNTARY_REALM_REQ, VOW_BY_ID } from '../../data/legacy';
 import { ImprintTree } from './ImprintTree';
 import { realmStageName, realmTitle } from '../../data/realms';
+import { ageless } from '../../engine/systems/beyondPath';
 import {
   deathAge,
   effectiveLifespan,
@@ -20,7 +21,7 @@ import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { describeModifier, fmt, fmtBar } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
-import { HandsKeptChoice, RebirthLedgerPanel } from './RebirthLedger';
+import { HandsKeptChoice, KeptBeastChoice, RebirthLedgerPanel } from './RebirthLedger';
 import { DeedsRecord, LeftInTheWorld, PastRecordFold, ThisLifeRecord } from './LifeRecord';
 
 
@@ -92,16 +93,23 @@ export function LegacyPage() {
 
         <section className="panel col">
           <h3>Lifespan</h3>
-          <Bar
-            kind={p.ageYears >= lifespan ? 'hp' : 'gold'}
-            value={p.ageYears}
-            max={death}
-            label={`${fmtBar(Math.floor(p.ageYears))} / ${fmtBar(Math.floor(lifespan))} years`}
-          />
-          <span className="faint text-sm">
-            One year passes each real day, and time away counts for up to {MAX_OFFLINE_SEC / 3600} hours. Past your lifespan, cultivation halves; at {fmtBar(Math.floor(death))} years this life ends.
-            Break through to a higher realm or brew longevity pills to live longer.
-          </span>
+          {/* The last realm has no end to count toward: its years read as a death date and a pill hint (review, 2026-11-28). */}
+          {ageless(s) ? (
+            <span className="jade">Ageless. {fmtBar(Math.floor(p.ageYears))} years lived, and no year of them counted against you.</span>
+          ) : (
+            <>
+              <Bar
+                kind={p.ageYears >= lifespan ? 'hp' : 'gold'}
+                value={p.ageYears}
+                max={death}
+                label={`${fmtBar(Math.floor(p.ageYears))} / ${fmtBar(Math.floor(lifespan))} years`}
+              />
+              <span className="faint text-sm">
+                One year passes each real day, and time away counts for up to {MAX_OFFLINE_SEC / 3600} hours. Past your lifespan, cultivation halves; at {fmtBar(Math.floor(death))} years this life ends.
+                Break through to a higher realm or brew longevity pills to live longer.
+              </span>
+            </>
+          )}
           {p.lifespanBonus > 0 && <span className="jade text-sm">Longevity pills: +{p.lifespanBonus.toFixed(1)} years</span>}
         </section>
       </div>
@@ -126,6 +134,7 @@ export function LegacyPage() {
         </div>
         <RebirthLedgerPanel />
         <HandsKeptChoice />
+        <KeptBeastChoice />
         <WhenItCounts />
         <span className="faint text-sm">
           Choosing the wheel earns full imprints; dying of old age earns 80%. Requires {realmTitle(VOLUNTARY_REALM_REQ)}. The perks of past

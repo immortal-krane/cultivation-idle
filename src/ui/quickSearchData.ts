@@ -41,7 +41,7 @@ export const STATS: { id: string; name: string; keys: ModifierKey[] }[] = [
   { id: 'attackSpeed', name: 'Attack speed', keys: ['attackSpeedPct'] },
   { id: 'physique', name: 'Physique', keys: ['physiqueFlat', 'physiquePct'] },
   { id: 'qiShield', name: 'Qi shield', keys: ['qiShieldFlat', 'qiShieldPct'] },
-  { id: 'soulDefense', name: 'Soul defense', keys: ['soulDefenseFlat', 'soulDefensePct'] },
+  { id: 'soulDefense', name: 'Soul defence', keys: ['soulDefenseFlat', 'soulDefensePct'] },
   { id: 'maxQi', name: 'Max qi', keys: ['maxQiFlat', 'maxQiPct'] },
   { id: 'qiRegen', name: 'Qi regen', keys: ['qiRegenFlat', 'qiRegenPct'] },
   { id: 'hpRegen', name: 'Vitality regen', keys: ['hpRegenFlat', 'hpRegenPct'] },
