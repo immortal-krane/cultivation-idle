@@ -62,6 +62,8 @@ function conditionalWhy(state: GameState, t: TechniqueDef): string | null {
       case 'hpBelow': return `your rule: only below ${v}% health`;
       case 'qiAbove': return `your rule: only above ${v}% qi`;
       case 'stacks': return `your rule: only with ${v} or more stacks`;
+      case 'windup': return 'your rule: as the foe gathers for its blow';
+      case 'finisher': return 'your rule: just before a finisher';
     }
   }
   if (t.healPctMaxHp && !t.damageMult) return 'only in the right moment'; // a heal waits for you to be hurt

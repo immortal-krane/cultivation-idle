@@ -405,6 +405,11 @@ export function rebirthState(old: GameState): GameState | null {
   // Favourite items, recipes and Daos are kept (Legion, 2026-11-29: starring the town's materials again
   // every life); a favourite beast, companion or the like belonged to the life that ended.
   next.favourites = (old.favourites ?? []).filter((k) => /^(item|recipe|dao):/.test(k));
+  // Reactions and combos found are knowledge of the fight, kept for every later life (roadmap stage 61).
+  // The art cast most at bosses this life is remembered by the bosses of the next (stage 61, Release 3).
+  next.fights = { reactions: [...(old.fights?.reactions ?? [])], combos: [...(old.fights?.combos ?? [])], bossCasts: {}, favourite: mostCast(old.fights?.bossCasts) ?? old.fights?.favourite ?? null };
+  // Holding back is how you like to fight, kept for the next life (roadmap stage 61, Release 2).
+  next.holdBack = !!old.holdBack;
 
   if (perkRank(old, 'rememberedManuals')) {
     next.player.learnedManuals = [...new Set([...next.player.learnedManuals, ...old.player.learnedManuals])];
@@ -658,4 +663,11 @@ export function lifeStory(state: GameState): LifeStory {
     told: st.seen.filter((id) => STORY_BEAT_BY_ID[id] && STORY_BEAT_BY_ID[id].mark !== 'chronicle' && !passed.has(id)).length,
     passed: st.passed.length,
   };
+}
+
+/** The art cast most often, or null for none. */
+function mostCast(casts: Record<string, number> | undefined): string | null {
+  let best: string | null = null;
+  for (const [id, n] of Object.entries(casts ?? {})) if (!best || n > (casts![best] ?? 0)) best = id;
+  return best;
 }

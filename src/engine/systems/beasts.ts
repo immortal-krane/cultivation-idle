@@ -1,3 +1,4 @@
+import { LINE_CORE_FEED_XP, LINE_CORE_PURITY, lineCoreSpecies } from '../../data/lineCores';
 import { raceOf } from '../../data/races';
 import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
 import { tideBeastMult } from './heavensWill';
@@ -218,6 +219,7 @@ export function tickBeasts(g: GameContext, dt: number): void {
 /** Beast xp an item grants when fed (0 if inedible). */
 export function feedValue(itemId: string): number {
   if (FEED_XP[itemId]) return FEED_XP[itemId];
+  if (lineCoreSpecies(itemId)) return LINE_CORE_FEED_XP;
   const food = ITEMS[itemId]?.food;
   return food ? Math.round(food.heal / 10) : 0;
 }
@@ -265,7 +267,9 @@ export function feedBeast(g: GameContext, uid: number, itemId: string, qty = 1):
   const value = feedValue(itemId);
   if (!beast || value <= 0) return 0;
   const cap = beastLevelCap(s);
-  const purityEach = CORE_PURITY[itemId] ?? 0;
+  // A core of the beast's own line purifies three times as fast; another kind's line is only a meal.
+  const line = lineCoreSpecies(itemId);
+  const purityEach = line ? (line === beast.species ? LINE_CORE_PURITY : 0) : (CORE_PURITY[itemId] ?? 0);
   let fed = 0;
   let grew = 0;
   const before = beastLevel(s, beast);

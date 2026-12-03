@@ -70,13 +70,47 @@ export function synergyOf(a: DaoId, b: DaoId) {
   return SYNERGIES.find((x) => (x.pair[0] === a && x.pair[1] === b) || (x.pair[0] === b && x.pair[1] === a)) ?? null;
 }
 
-export function createdArtId(path: PathId, a: DaoId, b: DaoId): string {
-  return `dao:${path}:${a}+${b}`;
+// ── The Forbidden Technique workshop (roadmap stage 61, an experiment) ──
+// An art may take one drawback for one extra effect. Both go into the art's name in the save
+// (`dao:qiang:lightning+spear~blood.harder`), so nothing new is saved. Only a drawback paid in your
+// own vitality makes the art Forbidden; the others are a plain trade and say so.
+
+export type Drawback = 'blood' | 'qi' | 'slow';
+export type Extra = 'harder' | 'hold' | 'shred';
+
+export const DRAWBACKS: Record<Drawback, { name: string; says: string; forbidden: boolean }> = {
+  blood: { name: 'Paid in blood', says: 'costs 5% of your vitality each cast', forbidden: true },
+  qi: { name: 'Qi-burning', says: 'costs twice the qi', forbidden: false },
+  slow: { name: 'Slow-gathered', says: 'half again the cooldown', forbidden: false },
+};
+
+export const EXTRAS: Record<Extra, { name: string; says: string }> = {
+  harder: { name: 'Harder', says: 'lands 20% harder' },
+  hold: { name: 'Holding', says: 'holds the foe 1s longer' },
+  shred: { name: 'Rending', says: 'shreds 15% more armour for 6s' },
+};
+
+export interface ArtTrade {
+  drawback: Drawback;
+  extra: Extra;
 }
 
-export function parseCreatedArt(id: string): { path: PathId; a: DaoId; b: DaoId } | null {
-  const m = /^dao:([a-z]+):([a-zA-Z]+)\+([a-zA-Z]+)$/.exec(id);
-  return m ? { path: m[1] as PathId, a: m[2] as DaoId, b: m[3] as DaoId } : null;
+export function createdArtId(path: PathId, a: DaoId, b: DaoId, trade?: ArtTrade | null): string {
+  return `dao:${path}:${a}+${b}${trade ? `~${trade.drawback}.${trade.extra}` : ''}`;
+}
+
+export function parseCreatedArt(id: string): { path: PathId; a: DaoId; b: DaoId; trade: ArtTrade | null } | null {
+  const m = /^dao:([a-z]+):([a-zA-Z]+)\+([a-zA-Z]+)(?:~([a-z]+)\.([a-z]+))?$/.exec(id);
+  if (!m) return null;
+  if (m[4] && (!(m[4] in DRAWBACKS) || !(m[5] in EXTRAS))) return null;
+  return { path: m[1] as PathId, a: m[2] as DaoId, b: m[3] as DaoId, trade: m[4] ? { drawback: m[4] as Drawback, extra: m[5] as Extra } : null };
+}
+
+/** The drawback and the extra, in words, for the preview. */
+export function tradeSays(trade: ArtTrade | null): string[] {
+  if (!trade) return [];
+  const d = DRAWBACKS[trade.drawback];
+  return [`${d.forbidden ? 'Forbidden' : 'A trade'}: it ${d.says}, and for it ${EXTRAS[trade.extra].says}.`];
 }
 
 /** What each Dao contributed, in words, for the preview and the art's description. */
@@ -114,31 +148,42 @@ export function buildCreatedArt(
   let mult = (base.damageMult ?? 1) * (d?.mult ?? 1) * (r || fb ? 0.85 : 1) * (1 + (syn?.multAdd ?? 0));
   mult = mult / hits;
   const extra = syn?.name === 'Frost Edge' ? 2 : 0;
+  const tr = p.trade;
+  if (tr?.extra === 'harder') mult *= 1.2;
+  const plain = `${syn ? syn.name : `${names(p.a).replace(/^Dao of (the )?/, '')}-${names(p.b).replace(/^Dao of (the )?/, '')}`} Art`;
+  const cooldown = Math.max(3, base.cooldownSec + (d?.cooldown ?? 0) + (r?.cooldown ?? 0) + (r || fb ? 2 : 0));
+  const stun = (r?.stunSec ? r.stunSec + (syn?.stunAdd ?? 0) : 0) + (tr?.extra === 'hold' ? 1 : 0);
+  const shred = r?.shred
+    ? { pct: r.shred.pct * (syn?.shredMult ?? 1) + (tr?.extra === 'shred' ? 15 : 0), sec: r.shred.sec + extra }
+    : tr?.extra === 'shred'
+      ? { pct: 15, sec: 6 }
+      : undefined;
+  const hpCost = (d?.hpCostPct ?? 0) + (tr?.drawback === 'blood' ? 5 : 0);
   const t: TechniqueDef = {
     id,
     path: p.path,
-    name: `${syn ? syn.name : `${names(p.a).replace(/^Dao of (the )?/, '')}-${names(p.b).replace(/^Dao of (the )?/, '')}`} Art`,
+    name: !tr ? plain : DRAWBACKS[tr.drawback].forbidden ? `Forbidden ${plain}` : `${plain}, ${DRAWBACKS[tr.drawback].name}`,
     grade: base.grade,
     realm: CREATED_ART_REALM,
     pathLevel: 1,
-    cooldownSec: Math.max(3, base.cooldownSec + (d?.cooldown ?? 0) + (r?.cooldown ?? 0) + (r || fb ? 2 : 0)),
-    qiCost: base.qiCost,
+    cooldownSec: tr?.drawback === 'slow' ? Math.round(cooldown * 1.5 * 10) / 10 : cooldown,
+    qiCost: tr?.drawback === 'qi' ? base.qiCost * 2 : base.qiCost,
     ...(base.ammo !== undefined ? { ammo: base.ammo } : {}),
     damageMult: Math.round(mult * 100) / 100,
     ...(hits > 1 ? { hits } : {}),
     ...(d?.damageType ? { damageType: d.damageType } : base.damageType ? { damageType: base.damageType } : {}),
     ...(d?.cannotMiss ? { cannotMiss: true } : {}),
     ...(d?.bossMult ? { bossMult: d.bossMult } : {}),
-    ...(d?.hpCostPct ? { hpCostPct: d.hpCostPct } : {}),
-    ...(r?.stunSec ? { stunSec: r.stunSec + (syn?.stunAdd ?? 0) } : {}),
-    ...(r?.shred ? { shred: { pct: r.shred.pct * (syn?.shredMult ?? 1), sec: r.shred.sec + extra } } : {}),
+    ...(hpCost ? { hpCostPct: hpCost } : {}),
+    ...(stun ? { stunSec: stun } : {}),
+    ...(shred ? { shred } : {}),
     ...(r?.suppress ? { suppress: { pct: r.suppress.pct, sec: r.suppress.sec + extra } } : {}),
     ...(r?.dot ? { dot: r.dot } : {}),
     ...(r?.venomStacks ? { venomStacks: r.venomStacks } : {}),
     ...(r?.healPctMaxHp ? { healPctMaxHp: r.healPctMaxHp } : {}),
     ...(r?.buff ? { buff: { id: `${id}:buff`, name: `${names(p.b)}`, modifiers: [r.buff], durationSec: 10 } } : {}),
     ...(fb ? { buff: { id: `${id}:buff`, name: `${names(p.b)}`, modifiers: [{ key: fb.key, value: Math.round(fb.value * 5 * 10) / 10 }], durationSec: 10 } } : {}),
-    description: `An art of your own making. ${contributions(p.a, p.b, names, fallback).join(' ')}`,
+    description: `An art of your own making. ${[...contributions(p.a, p.b, names, fallback), ...tradeSays(tr)].join(' ')}`,
   };
   return t;
 }

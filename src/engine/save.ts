@@ -256,6 +256,27 @@ const migrations: Record<number, Migration> = {
     raw.renown ??= { day: -1, lands: {}, rumour: null, nemesis: null, mask: null, hero: null, bought: [] };
     return raw;
   },
+  152: (raw) => {
+    // Fights that read the moment (roadmap stage 61, Release 1): no reaction or combo found yet.
+    raw.fights ??= { reactions: [], combos: [] };
+    return raw;
+  },
+  153: (raw) => {
+    // Before and after the fight (roadmap stage 61, Release 2): nobody holds back until they choose to.
+    raw.holdBack ??= false;
+    return raw;
+  },
+  154: (raw) => {
+    // Foes that learn and a second path (roadmap stage 61, Release 3): no art remembered, no second path.
+    const f = (raw.fights ??= { reactions: [], combos: [] }) as Record<string, unknown>;
+    f.bossCasts ??= {};
+    f.favourite ??= null;
+    if (raw.player) {
+      raw.player.secondPath ??= null;
+      raw.player.secondBelt ??= [null, null, null];
+    }
+    return raw;
+  },
   148: (raw) => {
     // Breakthroughs you play (roadmap stage 59, Release 1): no deed asked yet, and the realm you stand
     // in was reached before breakthroughs had a grade, so it has none (never a worse one).

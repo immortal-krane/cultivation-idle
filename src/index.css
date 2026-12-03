@@ -536,6 +536,21 @@ button, input, select, textarea {
   scroll-behavior: auto !important;
 }
 
+/* Flashes and shake off (Settings, roadmap stage 61 Release 2): apart from Reduced motion, for a
+   player who keeps the movement and not the flashing. A foe is no longer lit as it is struck, you no
+   longer shake or glow when hit, a screen flash and a bolt's white are not drawn, and the fortune
+   cylinder is still. Everything else moves as it did. */
+:root[data-flash='off'] .foe-hit .monster-portrait,
+:root[data-flash='off'] .self-stage.hurt,
+:root[data-flash='off'] .self-stage.hurt > :first-child,
+:root[data-flash='off'] .fortune-cylinder.shaking {
+  animation: none !important;
+}
+:root[data-flash='off'] .fx-flash,
+:root[data-flash='off'] .trib-flash {
+  display: none !important;
+}
+
 /* The Three Thousand (roadmap stage 42): the galaxy, its labels and tooltip, and the list of every Dao. */
 .galaxy-stage {
   position: relative;

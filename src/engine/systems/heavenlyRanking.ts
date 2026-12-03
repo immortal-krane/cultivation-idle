@@ -36,6 +36,10 @@ export interface RankingEntry {
   lives: number;
   /** The rung of True Eternity's ladder (migration 011). */
   eternity: number;
+  /** Works crafted, foes above your realm and terrors slain, and this life's age (migration 033). Absent until it has been run. */
+  crafted?: number;
+  feared?: number;
+  age?: number;
   /** Seconds played, across every life (migration 025): what `kills` is held against. Null from older clients. */
   played?: number | null;
   /** What the profile card is drawn from (migration 026). Absent until that has been run. */
@@ -75,6 +79,10 @@ export function rankingRow(ctx: GameContext): PublishedRow {
     lives,
     played: playSec,
     eternity: Math.min(LADDER_MAX, s.beyond.ladder.rung),
+    crafted: Math.min(1_000_000_000, killCeiling(playSec), Math.floor(s.stats.worksCrafted ?? 0)),
+    // Never more than every kill (the database holds it there too).
+    feared: Math.min(Math.min(1_000_000_000, killCeiling(playSec), Math.floor(s.stats.kills ?? 0)), Math.floor((s.stats.killsAboveRealm ?? 0) + (s.stats.terrorsSlain ?? 0))),
+    age: Math.min(1_000_000, Math.floor(s.player.ageYears)),
     element: card.element,
     alignment: card.alignment,
     gender: card.gender,

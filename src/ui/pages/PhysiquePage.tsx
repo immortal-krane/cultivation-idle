@@ -1,4 +1,5 @@
 import { chancePct } from '../oddsText';
+import { KeepUpSeat } from '../KeepUp';
 import { TECHNIQUES } from '../../data/combat';
 import { BODY_METHOD_BY } from '../../data/bodyMethods';
 import { bodyMethodModifiers, knownBodyMethods } from '../../engine/systems/soul';
@@ -365,6 +366,7 @@ function AscentTempering({ targetName, rankName }: { targetName: string; rankNam
       <Bar kind="violet" tall value={progress} max={goal} label={`Tempering toward the ${targetName}: ${progress.toFixed(1)} / ${goal}`} />
       {tempering && s.action?.type === 'temper' && <Bar value={s.action.progressSec} max={TEMPER_SESSION_SEC} />}
       <TemperOutlook id={CORE_BODY} />
+      <KeepUpSeat when="temper" />
       {!ready && (
         <div className="row wrap">
           <button className={tempering ? 'danger' : 'primary'} disabled={!tempering && !check.ok} onClick={() => (tempering ? game.stopAction() : game.temper(CORE_BODY))}>

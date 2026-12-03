@@ -11,6 +11,7 @@ import {
   canPauseAutoBuff,
   keptUp,
   type AutoBuffStatusKind,
+  type AutoBuffWhen,
 } from '../engine/systems/autoBuffs';
 import { useGame } from './useGame';
 
@@ -103,17 +104,21 @@ export function KeepUp({ itemId, showName = false }: { itemId: string; showName?
  * Keep up from the meditation seat (the Cultivation page's Now): the slots used, then every pill and
  * talisman you hold that can be kept up, those kept up first, each with what it is doing now. It is the
  * one place on the Cultivation page the ticks live, so they are not drawn twice.
+ *
+ * With `when` (roadmap stage 52, what helps a page on that page): only what helps that activity, on
+ * its own page, so a soul pill is found where the soul is nurtured, not only from the Bank.
  */
-export function KeepUpSeat() {
+export function KeepUpSeat({ when }: { when?: AutoBuffWhen } = {}) {
   const s = useGame().state;
-  const held = Object.keys(s.bank).filter((id) => (s.bank[id] ?? 0) > 0 && autoBuffOf(id));
-  const kept = s.autoBuffs;
+  const fits = (id: string) => !when || autoBuffWhen(id) === when;
+  const held = Object.keys(s.bank).filter((id) => (s.bank[id] ?? 0) > 0 && autoBuffOf(id) && fits(id));
+  const kept = s.autoBuffs.filter(fits);
   const rest = held.filter((id) => !kept.includes(id)).sort(compareItems);
   if (!kept.length && !rest.length) return null;
   return (
     <details className="detail-2 keep-up-seat">
       <summary className="row wrap text-xs" style={{ cursor: 'pointer', gap: 8 }}>
-        <span>Keep up pills and talismans</span>
+        <span>{when && when !== 'meditate' ? `What helps while ${AUTO_BUFF_WHEN_WORDS[when].while}` : 'Keep up pills and talismans'}</span>
         <KeepUpCount />
       </summary>
       <div className="col stack-1 mt-2">

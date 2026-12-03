@@ -1,4 +1,4 @@
-import { BOARD_SIZE, BOARDS, PUBLISH_EVERY_MS, type BoardId } from '../data/heavenlyRanking';
+import { BOARD_SIZE, BOARDS, PUBLISH_EVERY_MS, YOUNG_MAX_YEARS, type BoardId } from '../data/heavenlyRanking';
 import type { Game } from '../engine/game';
 import { rankingIneligible, rankingRow, type RankingEntry } from '../engine/systems/heavenlyRanking';
 import { sectRow, type SectEntry } from '../engine/systems/sectBouts';
@@ -19,6 +19,10 @@ const COLUMNS = 'user_id, slot, name, title, race, path, realm, stage, power, ki
 const CARD_COLUMNS = ', element, alignment, gender, status';
 const CARD_KEYS = ['element', 'alignment', 'gender', 'status'] as const;
 let cardColumns = true;
+// The deeds boards' fields (migration 033): crafted, feared, age. Left out for good once the server says it has not got them.
+const DEED_COLUMNS = ', crafted, feared, age';
+const DEED_KEYS = ['crafted', 'feared', 'age'] as const;
+let deedColumns = true;
 
 /** How long a board is kept before it is read again, and how soon Refresh will read it again. */
 const BOARD_KEEP_MS = 3 * 60_000;
@@ -48,6 +52,11 @@ export async function publishStanding(userId: string, slot: number, game: Game, 
   try {
     return await write(userId, slot, full, add);
   } catch (e) {
+    // Migration 033 has not been run: the deeds' columns are not there. The standing goes up without them.
+    if (deedColumns && isMissingOnServer(e as { code?: string; message?: string })) {
+      deedColumns = false;
+      return await publishStanding(userId, slot, game, add);
+    }
     // Migration 026 has not been run: the card's columns are not there. The standing goes up without them.
     if (!cardColumns || !isMissingOnServer(e as { code?: string; message?: string })) throw e;
     cardColumns = false;
@@ -61,8 +70,15 @@ function withoutCard(row: ReturnType<typeof rankingRow>): ReturnType<typeof rank
   return plain;
 }
 
+function withoutDeeds(row: ReturnType<typeof rankingRow>): ReturnType<typeof rankingRow> {
+  const plain = { ...row };
+  for (const k of DEED_KEYS) delete plain[k];
+  return plain;
+}
+
 async function write(userId: string, slot: number, wanted: ReturnType<typeof rankingRow>, add: boolean): Promise<boolean> {
-  const row = cardColumns ? wanted : withoutCard(wanted);
+  const carded = cardColumns ? wanted : withoutCard(wanted);
+  const row = deedColumns ? carded : withoutDeeds(carded);
   const update = () => supabase!.from(TABLE).update(row).eq('user_id', userId).eq('slot', slot).select('slot');
   const updated = await update();
   if (updated.error) throw updated.error;
@@ -115,16 +131,27 @@ export async function fetchBoard(board: BoardId, realms: Realms = null, refresh 
   const key = `${board}:${realms ? `${realms.min}-${realms.max}` : 'all'}`;
   const kept = boards.get(key);
   if (kept && now - kept.at < (refresh ? BOARD_REFRESH_MS : BOARD_KEEP_MS)) return kept.rows;
+  const def = BOARDS.find((b) => b.id === board)!;
+  // A deeds board before migration 033 is run: nothing to read yet.
+  if (def.deeds && !deedColumns) return [];
   const read = (cols: string) => {
     let query = supabase!.from(TABLE).select(cols).eq('hidden', false);
     if (realms) query = query.gte('realm', realms.min).lte('realm', realms.max);
+    if (def.young) query = query.lte('age', YOUNG_MAX_YEARS);
     return query.order(columnOf(board), { ascending: false }).order('power', { ascending: false }).limit(BOARD_SIZE);
   };
-  let { data, error } = await read(cardColumns ? COLUMNS + CARD_COLUMNS : COLUMNS);
+  const cols = () => COLUMNS + (cardColumns ? CARD_COLUMNS : '') + (deedColumns ? DEED_COLUMNS : '');
+  let { data, error } = await read(cols());
+  // Migration 033 has not been run: a deeds board stays empty, any other is read without its columns.
+  if (error && deedColumns && isMissingOnServer(error)) {
+    deedColumns = false;
+    if (def.deeds) return [];
+    ({ data, error } = await read(cols()));
+  }
   // Migration 026 has not been run: read the board without the card's columns, and stop asking for them.
   if (error && cardColumns && isMissingOnServer(error)) {
     cardColumns = false;
-    ({ data, error } = await read(COLUMNS));
+    ({ data, error } = await read(cols()));
   }
   if (error) throw error;
   const rows = (data ?? []) as unknown as RankingEntry[];
@@ -145,6 +172,7 @@ export async function placeOn(board: BoardId, value: number, realms: Realms = nu
   if (!supabase) return null;
   let query = supabase.from(TABLE).select('user_id', { count: 'exact', head: true }).eq('hidden', false);
   if (realms) query = query.gte('realm', realms.min).lte('realm', realms.max);
+  if (BOARDS.find((b) => b.id === board)!.young) query = query.lte('age', YOUNG_MAX_YEARS);
   const { count, error } = await query.gt(columnOf(board), value);
   if (error) return null;
   return (count ?? 0) + 1;

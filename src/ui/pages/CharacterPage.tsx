@@ -1,4 +1,7 @@
 import { YourNamePanel } from '../Renown';
+import { doctorFee, WOUNDS, type WoundId } from '../../data/aroundFights';
+import { ITEMS } from '../../data/items';
+import { wounds } from '../../engine/systems/aroundFights';
 import { keyed } from '../keys';
 import { DAY_REAL_SEC } from '../../data/time';
 import { standingLabel } from '../../engine/systems/standing';
@@ -1049,8 +1052,10 @@ function GlancePanel() {
                 <span className="faint text-xs">{b.kind === 'state' ? (b.id === 'heartDemon' ? 'until cleansed' : 'until settled') : duration(b.remainingSec)}</span>
               </span>
               <ModifierList modifiers={b.modifiers} />
+              <WoundLine id={b.id} />
             </div>
           ))}
+          <DoctorButton />
           {helps.length > 0 && (
             <details>
               <summary className="muted text-sm" style={{ cursor: 'pointer' }}>
@@ -1121,5 +1126,37 @@ function StandingAnswers() {
         </span>
       ))}
     </section>
+  );
+}
+
+/**
+ * A fight's wound (roadmap stage 61, Release 2): what it slows, that it heals with time (faster at
+ * rest), and the pills that end it now. Heaven's Wound and the others say only how long.
+ */
+function WoundLine({ id }: { id: string }) {
+  const w = WOUNDS[id as WoundId];
+  if (!w) return null;
+  const pills = w.pills.map((p) => ITEMS[p]?.name ?? p).join(' or ');
+  return (
+    <span className="faint text-xs">
+      {w.slows}. Heals with time, twice as fast at rest. Ended now by a {pills}, or a town doctor.
+    </span>
+  );
+}
+
+/** A town doctor sees to every fight wound at once, for a fee. */
+function DoctorButton() {
+  const game = useGame();
+  const s = game.state;
+  const ws = wounds(s);
+  if (!ws.length) return null;
+  const fee = doctorFee(s.player.realm);
+  return (
+    <span className="row wrap text-sm" style={{ gap: 8, alignItems: 'center' }}>
+      <button type="button" className="small" disabled={s.spiritStones < fee} onClick={() => game.seeDoctor()}>
+        🩺 See a town doctor
+      </button>
+      <span className="faint text-xs">{fmtInt(fee)} spirit stones, every fight wound healed</span>
+    </span>
   );
 }

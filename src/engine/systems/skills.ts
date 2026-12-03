@@ -350,6 +350,8 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   if (def.skill === 'mining' && fusedIs(s, 'goldAndStone') && chance(s.rng, 0.05)) addItem(s, REFINING_STONE, 1);
 
   addStat(s, 'skillActions');
+  // Works crafted, for the record of your deeds (roadmap stage 52).
+  if (kind !== 'gathering' && !ruined) addStat(s, 'worksCrafted');
   const daos = SKILL_DAOS[def.skill];
   feedDaos(g, daos, def.intervalSec * SKILL_INSIGHT_PER_SEC);
 

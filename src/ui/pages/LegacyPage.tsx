@@ -21,7 +21,7 @@ import { describeModifier, fmt, fmtBar } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { RebirthLedgerPanel } from './RebirthLedger';
-import { LeftInTheWorld, PastRecordFold, ThisLifeRecord } from './LifeRecord';
+import { DeedsRecord, LeftInTheWorld, PastRecordFold, ThisLifeRecord } from './LifeRecord';
 
 
 export function LegacyPage() {
@@ -107,6 +107,7 @@ export function LegacyPage() {
       </div>
 
       <ThisLifeRecord />
+      <DeedsRecord />
       <LeftInTheWorld />
 
       <section className="panel col mb-4">

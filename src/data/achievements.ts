@@ -8,6 +8,10 @@ import { clanPrestige } from './clan';
 import { HUNTING_GROUNDS } from './hunt';
 import { RANKED_BY_ID } from './physiqueRanks';
 import type { SkillId } from './types';
+import { DUNGEONS } from './dungeons';
+
+/** The dungeons with a chaos version: every one but the sealed vaults (roadmap stage 61, Release 3). */
+export const CHAOS_DUNGEON_COUNT = DUNGEONS.filter((d) => !d.key).length;
 import { realmTitle } from '../data/realms';
 import { FIRST_HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from './ownSect';
 import { DAO_TRIALS } from './daoTrials';
@@ -200,6 +204,9 @@ const LIST: AchievementDef[] = [
   statA('aboveRealm', 'Fighting Above Your Realm', '🐉', 'combat', 4, 'Slay a foe of a higher realm than your own.', 'killsAboveRealm', 1),
   statA('dungeon1', 'Delver', '🏯', 'combat', 2, 'Clear a dungeon.', 'dungeonClears', 1),
   statA('dungeon50', 'Dungeon Lord', '👑', 'combat', 5, 'Clear 50 dungeons.', 'dungeonClears', 50),
+  // Chaos dungeons (roadmap stage 61, Release 3): a dungeon's harder version, opened after ten clears.
+  statA('chaos1', 'Into the Chaos', '🌀', 'combat', 4, 'Clear the chaos version of a dungeon.', 'chaosClears', 1),
+  statA('chaosAll', 'Chaos Walked', '🌀', 'combat', 15, `Clear the chaos version of every dungeon (${CHAOS_DUNGEON_COUNT}).`, 'chaosDungeons', CHAOS_DUNGEON_COUNT),
   // Invasions (systems/invasion.ts): a town held against a beast tide or a demon incursion.
   statA('gateHeld', 'Held the Gate', '🛡️', 'combat', 2, 'Hold a town against an invasion.', 'invasionsRepelled', 1),
   statA('gateHeld10', 'Bulwark of the Towns', '🏯', 'combat', 5, 'Hold ten towns against invasions.', 'invasionsRepelled', 10),
@@ -338,6 +345,7 @@ const TITLE_OF: Record<string, AchievementDef['title']> = {
   kills10k: 'Sea of Corpses',
   aboveRealm: 'Realm-Defier',
   dungeon50: 'Dungeon Lord',
+  chaosAll: 'Chaos-Walker',
   worldBossGold: 'Mountain-Slayer',
   tournament: 'Sect Champion',
   elderChampion: 'Peerless',

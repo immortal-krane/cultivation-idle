@@ -1,3 +1,4 @@
+import { parseSlip, SLIP_HEAD_START } from '../../data/jadeSlips';
 import { earnStones } from '../state';
 import { sellValue } from './unions';
 import { seasonToxicityMult } from './weather';
@@ -431,6 +432,12 @@ export function readManual(g: GameContext, itemId: string): void {
   removeItem(s, itemId, 1);
   list.push(id);
   if (kind === 'technique') s.codex.techniques[id] = 1;
+  // A jade slip gives a head start on the art's first mastery (roadmap stage 61, data/jadeSlips.ts).
+  const slip = parseSlip(itemId);
+  if (slip && kind === 'technique') {
+    s.techniqueMastery[id] = Math.max(s.techniqueMastery[id] ?? 0, SLIP_HEAD_START);
+    g.log(`It was written by ${slip.maker}.`, 'info');
+  }
   g.log(`You comprehend ${name}!`, 'success');
 }
 

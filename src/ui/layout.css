@@ -3258,3 +3258,48 @@ textarea.bio {
   .evolution-moment .evolution-line { animation: none; }
 }
 :root[data-motion='reduced'] .evolution-moment * { animation: none; }
+
+/* Who fights beside you, each in a frame of its own (roadmap stage 56). A striking ally lifts and its
+ frame brightens; with Reduced motion it only brightens. */
+.beside-you { display: flex; flex-direction: column; gap: 4px; }
+.ally-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ally-figure { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 72px; text-align: center; }
+.ally-frame {
+  display: grid; place-items: center; width: 40px; height: 40px; font-size: 22px; line-height: 1;
+  border-radius: 10px; border: 1px solid var(--border-strong);
+  background: radial-gradient(circle at 50% 35%, var(--panel-2), var(--bg));
+  transition: transform 160ms ease-out, border-color 160ms ease-out;
+}
+.ally-figure.striking .ally-frame { transform: translateY(-4px) scale(1.06); border-color: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .ally-figure.striking .ally-frame { transform: none; } }
+:root[data-motion='reduced'] .ally-figure.striking .ally-frame { transform: none; }
+
+/* The edge of the screen answers what you are doing (roadmap stage 52, ui/ScreenEdge.tsx). */
+.screen-edge {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  border: 3px solid transparent;
+  transition: border-color 0.6s ease;
+}
+.screen-edge-calm { border-color: var(--jade-dim); }
+.screen-edge-deviation { border-color: var(--warning); }
+.screen-edge-lowVitality { border-color: var(--crimson); animation: edge-pulse 1.4s ease-in-out infinite; }
+.screen-edge-word {
+  position: absolute;
+  right: 10px;
+  /* Above the Chronicle bar, never over its link. */
+  bottom: 52px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  background: var(--bg);
+  border: 1px solid currentColor;
+}
+.screen-edge-calm .screen-edge-word { color: var(--jade); }
+.screen-edge-deviation .screen-edge-word { color: var(--warning); }
+.screen-edge-lowVitality .screen-edge-word { color: var(--crimson); }
+@keyframes edge-pulse { 50% { border-color: var(--warning); } }
+:root[data-motion='reduced'] .screen-edge { transition: none; }
+:root[data-motion='reduced'] .screen-edge-lowVitality { animation: none; }

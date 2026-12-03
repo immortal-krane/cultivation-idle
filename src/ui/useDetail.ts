@@ -21,7 +21,7 @@ export function useDetail(): DetailLevel {
  * every dialog live outside `.app`, and those are some of the densest screens in the game.
  */
 export function useDetailAttribute(): void {
-  const { detail: level, reducedMotion, theme, accent, textSize, compactHeader, compactView } = useSettings();
+  const { detail: level, reducedMotion, flashes, theme, accent, textSize, compactHeader, compactView } = useSettings();
   // Tighter spacing everywhere (index.css, data-view), for a player who knows the pages.
   useEffect(() => {
     if (compactView) document.documentElement.dataset.view = 'compact';
@@ -44,6 +44,11 @@ export function useDetailAttribute(): void {
     if (reducedMotion) document.documentElement.dataset.motion = 'reduced';
     else delete document.documentElement.dataset.motion;
   }, [reducedMotion]);
+  // Flashes and shake off (roadmap stage 61, Release 2): one attribute, read by index.css.
+  useEffect(() => {
+    if (!flashes) document.documentElement.dataset.flash = 'off';
+    else delete document.documentElement.dataset.flash;
+  }, [flashes]);
   // The theme and accent (src/themes.css), on the document for the same reason: dialogs and the
   // title screen are outside `.app`. The browser's bar follows the ground colour on a phone.
   useEffect(() => {

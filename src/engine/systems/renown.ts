@@ -18,7 +18,7 @@ import {
   MASK_REALM,
   MASK_SEEN_CHANCE,
   NEMESIS_AWAY_DAYS,
-  NEMESIS_CRUEL_CHANCE,
+  KIN_OF, NEMESIS_CRUEL_CHANCE, NEMESIS_KIN_CHANCE,
   NEMESIS_FAME,
   NEMESIS_HEARD,
   NEMESIS_MATCH,
@@ -317,6 +317,30 @@ function answerRumour(g: GameContext, deed: Deed): void {
 }
 
 // ── Nemeses ───────────────────────────────────────────────────────
+
+/**
+ * A person you killed (data/renown.ts, KIN_OF), the first time: their kin may swear vengeance
+ * (roadmap stage 60). Through the same nemesis as a cruel deed: one at a time.
+ */
+export function kinOfTheSlain(g: GameContext, monsterId: string): void {
+  const s = g.state;
+  const foe = KIN_OF[monsterId];
+  if (!foe) return;
+  const key = `kinSlain_${monsterId}`;
+  const first = !s.stats[key];
+  s.stats[key] = (s.stats[key] ?? 0) + 1;
+  const r = renown(s);
+  if (!first || r.nemesis) return;
+  const at = `nemesis|${s.time.worldSec}|kin|${monsterId}`;
+  if (roll(s, at) >= NEMESIS_KIN_CHANCE) return;
+  const name = pickBy(s, `${at}|name`, NEMESIS_NAMES);
+  const why = pickBy(s, `${at}|why`, NEMESIS_WHY.kin).replace('{foe}', foe);
+  const [lo, hi] = NEMESIS_AWAY_DAYS;
+  const backDay = today(s) + lo + Math.floor(roll(s, `${at}|days`) * (hi - lo + 1));
+  r.nemesis = { name, why, backDay, heard: false, waitingSec: null };
+  g.log(`⚔️ ${name}, ${why}, swears vengeance on you, and vanishes to train.`, 'warning');
+  g.invalidate();
+}
 
 function swearNemesis(g: GameContext, deed: Deed, to?: string): void {
   const s = g.state;

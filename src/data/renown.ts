@@ -70,6 +70,31 @@ export const RUMOUR_LINES = [
 /** Chance a cruel deed makes someone swear to surpass you, and a proud foe spared does. */
 export const NEMESIS_CRUEL_CHANCE = 0.1;
 export const NEMESIS_SPARE_PROUD_CHANCE = 0.5;
+/**
+ * Kin of the slain (roadmap stage 60): the first time you kill one of these, a person and not a beast,
+ * 35% that a child, a sibling or a last disciple swears vengeance.
+ */
+export const NEMESIS_KIN_CHANCE = 0.35;
+export const KIN_OF: Record<string, string> = {
+  fallenGeneral: 'the Fallen Divine General',
+  theLastAbbot: 'the Last Abbot',
+  wardenOfTheShore: 'the Warden of the Shore',
+  thePrefect: 'the Prefect',
+  theUndefeated: 'the Undefeated',
+  anImmortalKing: 'the Immortal King',
+  theEmperorOfAHundredWorlds: 'the Emperor of a Hundred Worlds',
+  theSpringMatron: 'the Spring Matron',
+  theLanternWarden: 'the Lantern Warden',
+  theBloodPoolSovereign: 'the Blood Pool Sovereign',
+  vaultBoneAbbot: 'the Bone Abbot',
+  tollKing: 'the Toll King',
+  brokenSwordPatriarch: 'the Broken Sword Patriarch',
+  sandQueen: 'the Sleeping Queen',
+  lanternKeeper: 'the Lantern Keeper',
+  stairGatekeeper: 'the Keeper of the Long Stair',
+  terror_redDust: 'Red Ledger',
+  terror_fallenBattlefield: 'the General Who Would Not Lie Down',
+};
 /** In-game days a nemesis trains before coming back, at least and at most. */
 export const NEMESIS_AWAY_DAYS = [20, 40] as const;
 /** How long a nemesis waits for you before striking on their own, in world seconds (as heaven's hunters do). */
@@ -84,7 +109,8 @@ export const NEMESIS_FAME = 8;
 
 export const NEMESIS_NAMES = ['Gao Ren', 'Lu Wan', 'Zhao Qiu', 'Fang Yi', 'Kong Shuang', 'Pei Jun', 'Ruan Xing', 'Tao Ling', 'Wen Zhe', 'Yao Bing'];
 
-export const NEMESIS_WHY: Record<'cruel' | 'spare', string[]> = {
+export const NEMESIS_WHY: Record<'cruel' | 'spare' | 'kin', string[]> = {
+  kin: ['the child of {foe}, whom you cut down', 'sworn sibling to {foe}, whom you killed', 'the last disciple of {foe}, who buried what you left'],
   cruel: ['whose family you wronged', 'whose master you robbed', 'who watched what you did and will not forget it'],
   spare: ['the proud foe you spared, who cannot bear to owe you a life', 'who will not live as the one you let go'],
 };

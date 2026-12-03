@@ -1,5 +1,13 @@
+import { kinOfTheSlain } from './renown';
+import { lineCoreSpecies } from '../../data/lineCores';
+import { HUNTED_FOE_PCT, huntedLife } from '../../data/legacy';
+import { baseArtId, formUseKey } from '../../data/artForms';
 import { CHAOS_SOUL_RANK, CHAOS_TURNS, DIVINE_READ_RANK, DIVINE_READ_TURNS, MARGIN_SEE_BLOW, MARGIN_SEE_TURNS, ORIGIN_SOUL_RANK, ORIGIN_WARNING, palaceArtMult, SOUL_WARD_TURNS, SOUL_WEAK_CAP, soulDamageBonusPct, soulWeak } from '../../data/soul';
 import { senseMargin } from './sense';
+import { CHAOS_AFTER, CHAOS_HEAL_SHARE, CHAOS_RARE_CHANCE, CHAOS_STONES_MULT, SECOND_PATH_REALM, SECOND_PATH_SHARE, SECOND_PATH_XP_SHARE } from '../../data/deeperFights';
+import { learnFrom, openLearning } from './foesThatLearn';
+import { HOLD_INSIGHT_MULT, HOLD_RARE_MULT, PRESSURE_PACE, SENSE_DANGER_HOLD_SEC, WOUND_NARROW_SEC, WOUND_SEC, woundFrom } from '../../data/aroundFights';
+import { crackedCostMult, healShare, heldShare, holdShare, holdsBack, pressureSec, sensesDanger, takeWound } from './aroundFights';
 import { daoPress } from './beyond';
 import { deferJob, queueKill, runningJob } from './activityQueue';
 import { abilityExtra, abilityTier, abilityValue, atUnity, fusedIs } from './daoAbilities';
@@ -31,7 +39,7 @@ import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from 
 import type { BaseElement, DamageType, LootEntry, Modifier, MonsterDef, PathId, TechniqueDef } from '../../data/types';
 import { chance, randInt, randRange } from '../rng';
 import { CHEST_CORE_CHANCE, CHEST_CORE_QTY, coreId, coreTierOf } from '../../data/beastCores';
-import { addStat, type CombatState, type DaoFight, type HabitFight, type DefeatReport, type EnemyEffects, type GameContext, type GameState, type ModifierTotals, earnStones, spendStones } from '../state';
+import { addStat, type CombatState, type DaoFight, type DungeonRecord, type HabitFight, type DefeatReport, type EnemyEffects, type GameContext, type GameState, type ModifierTotals, earnStones, spendStones } from '../state';
 import { matchupPower } from './power';
 import { monsterDuelStats } from './quickFight';
 import { playerDuelStats } from './rivals';
@@ -69,6 +77,12 @@ import { bossRoadFind } from './roads';
 import { PEAK_DEATHS_DOOR } from './peak';
 import { activeStance, hasAwakened, hasTrait, indestructible, masteryOnKill, roadPierce, roadSpoils, saintTurns, skinSoftens, staggerOnStrike } from './bodyRoad';
 import { BLOODLINE_NUMBERS as BLOOD } from '../../data/bodyRoad';
+import { COMBO_MULT, OPENED_MULT, PERFECTION_BUFF_SHARE, PERFECTION_HOLD_SEC, PERFECTION_LINGER_SEC, PERFECTION_MEND_SHARE, PERFECTION_PIERCE, reactionOf, SURGE_EFFECT_SEC, type MarkElement, type SurgeDef } from '../../data/moments';
+import { roleOf } from '../../data/techniqueRole';
+import { breakBlow, comboFor, finisherNear, fightRead, inWindup, marksOn, isSetup, markSec, noteMarker, noteSetup, openGuard, show as showRead, takeSurge, throughOpenGuard, tickRead, touchElement } from './moments';
+
+/** The mastery tier whose gift is the art's own extra (data/moments.ts): Perfection. */
+const PERFECTION_TIER = 3;
 
 export const RESPAWN_SEC = 1.5;
 
@@ -224,7 +238,9 @@ export function monsterCombatant(m: MonsterDef, effects?: EnemyEffects): Combata
 /** A beast striking a Dao Emperor, its blow pressed softer by their Daos (systems/beyond.ts). */
 function pressed(state: GameState, c: Combatant): Combatant {
   const p = daoPress(state);
-  return p ? { ...c, attack: c.attack * (1 - p) } : c;
+  // The Vow of the Hunted Life: every foe strikes harder (data/legacy.ts).
+  const hunted = huntedLife(state) ? 1 + HUNTED_FOE_PCT / 100 : 1;
+  return p || hunted !== 1 ? { ...c, attack: c.attack * (1 - p) * hunted } : c;
 }
 
 function playerCombatant(state: GameState, stats: CombatStats): Combatant {
@@ -572,7 +588,8 @@ export function techniqueReached(state: GameState, t: TechniqueDef): boolean {
 
 /** Casts an art counts as having: its own, or half the best earlier chapter of its family (data/techniqueFamilies.ts). */
 export function masteryUses(state: GameState, techniqueId: string): number {
-  return familyUses(state.techniqueMastery, techniqueId);
+  // A changed form shares its original's mastery (data/artForms.ts).
+  return familyUses(state.techniqueMastery, baseArtId(techniqueId));
 }
 
 export function masteryTier(state: GameState, techniqueId: string): number {
@@ -640,15 +657,25 @@ export function newCombatState(monsterId: string): CombatState {
     tally: { sec: 0, biggestHit: 0, heals: 0, qiShort: {} },
     // Set so a new foe does not inherit the last one's (spawn assigns over the old state).
     habit: undefined,
+    read: undefined,
   };
 }
 
 /** Boss habits on or off: on in the game; a measurement turns them off to compare. */
 export const habitSwitch = { on: true };
 
-/** The habit of the foe in this fight, if it has one and habits are on. */
-export function fightHabit(m: MonsterDef): HabitId | null {
-  return habitSwitch.on ? habitOf(m) : null;
+/**
+ * The habit of the foe in this fight, if it has one and habits are on. In a chaos run (roadmap stage
+ * 61, Release 3) every foe has one, the habit a boss of its kind would have.
+ */
+export function fightHabit(m: MonsterDef, s?: GameState): HabitId | null {
+  if (!habitSwitch.on) return null;
+  return habitOf(s && chaosRun(s) ? { ...m, boss: true } : m);
+}
+
+/** Whether this is a chaos run of a dungeon (roadmap stage 61, Release 3). */
+export function chaosRun(s: GameState): boolean {
+  return s.action?.type === 'dungeon' && !!s.action.chaos;
 }
 
 function habitFight(c: CombatState): HabitFight {
@@ -660,7 +687,7 @@ function habitFight(c: CombatState): HabitFight {
  * below 1 vitality: its blows are what kill, so the tide is answered by healing, not by dying to it.
  */
 function tickHabit(g: GameContext, dt: number, stats: CombatStats, m: MonsterDef): void {
-  const id = fightHabit(m);
+  const id = fightHabit(m, g.state);
   if (!id) return;
   const c = g.state.combat!;
   const h = habitFight(c);
@@ -692,8 +719,8 @@ function tickHabit(g: GameContext, dt: number, stats: CombatStats, m: MonsterDef
 
 /** Soul backlash: an art cast too soon after the last one strikes back, softened by your soul defence. */
 function soulBacklash(g: GameContext, stats: CombatStats, m: MonsterDef): void {
-  if (fightHabit(m) !== 'soulBacklash') return;
   const s = g.state;
+  if (fightHabit(m, s) !== 'soulBacklash') return;
   const h = habitFight(s.combat!);
   if (h.clock - h.lastCast < BACKLASH_WINDOW_SEC) {
     const me = playerCombatant(s, stats);
@@ -707,8 +734,8 @@ function soulBacklash(g: GameContext, stats: CombatStats, m: MonsterDef): void {
 }
 
 /** Last stand: how much faster it strikes now. */
-function lastStandSpeed(c: CombatState, m: MonsterDef): number {
-  return fightHabit(m) === 'lastStand' && c.enemyHp < m.hp * LAST_STAND_BELOW ? LAST_STAND_SPEED : 1;
+function lastStandSpeed(s: GameState, c: CombatState, m: MonsterDef): number {
+  return fightHabit(m, s) === 'lastStand' && c.enemyHp < m.hp * LAST_STAND_BELOW ? LAST_STAND_SPEED : 1;
 }
 
 function gainResource(g: GameContext, base: number): void {
@@ -726,6 +753,8 @@ function gainResource(g: GameContext, base: number): void {
 
 function dealDirect(g: GameContext, amount: number): void {
   if (amount <= 0) return;
+  // Held back, a blow lands for its share (roadmap stage 61, Release 2).
+  amount *= heldShare(g.state);
   g.state.combat!.enemyHp -= amount;
   addStat(g.state, 'damageDealt', amount);
 }
@@ -742,7 +771,7 @@ function applyPlayerHit(g: GameContext, amount: number, stats: CombatStats): voi
 
 /** What an art costs in qi once mastery and Yang's discount are counted. Combat and the Techniques page both use this. */
 export function techniqueQiCost(s: GameState, t: TechniqueDef): number {
-  return t.qiCost * masteryCostMult(masteryTier(s, t.id)) * (1 - abilityValue(s, 'yang') / 100);
+  return t.qiCost * masteryCostMult(masteryTier(s, t.id)) * (1 - abilityValue(s, 'yang') / 100) * crackedCostMult(s);
 }
 
 /** The Inexhaustible: the next cast of the fight is the fifth, so it costs no qi. */
@@ -798,6 +827,11 @@ export function ruleAllows(s: GameState, t: TechniqueDef, stats: CombatStats): b
       return !!(c && MONSTERS[c.monsterId]?.boss);
     case 'stacks':
       return (PATHS[t.path].resource === 'elementChain' ? (c?.chain ?? 0) : resourceValue(s)) >= v;
+    // Roadmap stage 61: a breaker waits for the foe's wind-up; a waiter for a finisher about to be ready.
+    case 'windup':
+      return !!c && inWindup(c);
+    case 'finisher':
+      return !!c && finisherNear(s, c, t);
   }
 }
 
@@ -817,9 +851,22 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   const eff = masteryEffectMult(tier);
   const costMult = masteryCostMult(tier);
   if (!free) soulBacklash(g, stats, m);
+  const role = roleOf(t);
+  const perfected = tier >= PERFECTION_TIER;
 
   // The Inexhaustible: every fifth comes free. One Sword Breaks All Laws: cast at full intent, it bites deeper.
   const fullIntent = atUnity(s, 'sword') && path.resource === 'swordIntent' && c.resource >= path.resourceMax;
+  // Fights that read the moment (roadmap stage 61): a full resource surges, an art after a setup makes a
+  // combo, a finisher through an open guard strikes harder. Read before the art spends anything.
+  const surge = takeSurge(c, t, resourceValue(s) >= path.resourceMax);
+  const markEl: MarkElement | null = t.damageMult ? (t.element ?? MANUALS[p.manual]?.element ?? null) : null;
+  // An art that will react with a mark another art left makes a pair with it, whatever their roles.
+  const mark = markEl ? marksOn(c).find((x) => x.el !== markEl && !!reactionOf(markEl, x.el)) : undefined;
+  if (mark?.by && mark.by !== t.id) noteMarker(c, mark.by);
+  const combo = t.damageMult ? comboFor(g, t, (id) => masteryTier(s, id)) : null;
+  const opened = t.damageMult ? throughOpenGuard(c, t) : false;
+  // A boss or named foe that has learned this art guards against it (roadmap stage 61, Release 3).
+  const guard = learnFrom(g, t, m);
   let freeCast = free;
   if (!free && atUnity(s, 'yang')) {
     const f = fightOf(c);
@@ -832,7 +879,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     if (c.trial) c.trial.qiSpent += paid;
   }
   c.cooldowns[t.id] = t.cooldownSec * masteryCooldownMult(tier);
-  s.techniqueMastery[t.id] = masteryUses(s, t.id) + (atUnity(s, 'calligraphy') ? 2 : 1);
+  s.techniqueMastery[baseArtId(t.id)] = masteryUses(s, t.id) + (atUnity(s, 'calligraphy') ? 2 : 1);
   const newTier = masteryTier(s, t.id);
   if (newTier > tier) g.log(`${t.name} reaches ${MASTERY_TIERS[newTier].name}!`, 'success');
 
@@ -853,10 +900,11 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   const readMult = t.ammo ? readWords(c.effects, t) : 1;
   if (t.ammo) writeWord(c.effects, t);
   if (t.hpCostPct) p.hp -= (stats.maxHp * t.hpCostPct) / 100;
-  if (t.healPctMaxHp) p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * t.healPctMaxHp * eff) / 100);
+  if (t.healPctMaxHp) p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * t.healPctMaxHp * eff * (perfected && role === 'mend' ? PERFECTION_MEND_SHARE : 1)) / 100);
   if (t.buff) {
+    const lasts = perfected && (role === 'stance' || role === 'guard') ? PERFECTION_BUFF_SHARE : 1;
     s.buffs = s.buffs.filter((b) => b.id !== t.buff!.id);
-    s.buffs.push({ id: t.buff.id, name: t.buff.name, kind: 'technique', modifiers: masteredBuff(t.buff.modifiers, eff), remainingSec: t.buff.durationSec });
+    s.buffs.push({ id: t.buff.id, name: t.buff.name, kind: 'technique', modifiers: masteredBuff(t.buff.modifiers, eff), remainingSec: t.buff.durationSec * lasts });
     g.invalidate();
   }
   if (t.beastArt) beastArt(g, t, stats, m, eff);
@@ -885,6 +933,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
 
   const bossMult = m.boss && t.bossMult ? t.bossMult : 1;
   let landed = !t.damageMult;
+  let dealt = 0;
   if (t.damageMult) {
     const mult =
       (t.damageMult + (t.damagePerResource ?? 0) * consumed + (t.chainDamagePerLink ?? 0) * links + (t.detonatePerStack ?? 0) * stacks) *
@@ -894,11 +943,19 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
       arrowMult *
       readMult *
       // The soul art at the palace's centre (the Soul Road).
-      (t.id === s.soul.palaceArt ? palaceArtMult(s.soul.rank) : 1);
+      (t.id === s.soul.palaceArt ? palaceArtMult(s.soul.rank) : 1) *
+      // A combo, a guard held open by a waiter, a surge that cleaves (roadmap stage 61).
+      (combo ? COMBO_MULT : 1) *
+      (opened ? OPENED_MULT : 1) *
+      (surge?.kind === 'mult' ? surge.value : 1) *
+      guard;
     // A technique may strike more than once. Each blow is rolled on its own, so a five-strike art
     // can partly miss, and the technique counts as landed if any of them did.
     const me = playerCombatant(s, stats);
     if (fullIntent) me.pierce = Math.max(me.pierce ?? 0, 0.5);
+    if (surge?.kind === 'pierce') me.pierce = Math.max(me.pierce ?? 0, surge.value);
+    if (perfected && PERFECTION_PIERCE[role]) me.pierce = Math.max(me.pierce ?? 0, PERFECTION_PIERCE[role]!);
+    if (surge?.kind === 'crit') me.critChance = Math.max(me.critChance, 100);
     const target = monsterCombatant(m, c.effects);
     landed = false;
     for (let i = 0; i < (t.hits ?? 1) && c.enemyHp > 0; i++) {
@@ -906,6 +963,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
       if (r.hit) {
         applyPlayerHit(g, r.amount, stats);
         afterBlow(g, r.amount, r.crit, stats);
+        dealt += r.amount;
         landed = true;
         g.blow?.({ kind: 'strike', by: 'you', amount: r.amount, crit: r.crit, technique: t.name, element: t.element ?? me.element });
       } else {
@@ -913,23 +971,66 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
       }
     }
   }
+  // Landed on a boss or a foe above you: toward a changed form of the art (data/artForms.ts).
+  if (landed && (m.boss || m.realm > p.realm)) addStat(s, formUseKey(t.id));
   if (landed || t.cannotMiss) {
     const e = c.effects;
-    if (t.stunSec) c.enemyStunSec = Math.max(c.enemyStunSec, t.stunSec);
+    // Perfection: a control art holds longer, what weakens or afflicts lingers longer.
+    const linger = perfected && (role === 'weaken' || role === 'affliction') ? PERFECTION_LINGER_SEC : 0;
+    // A breaker in the foe's wind-up breaks the blow before the stun lands on it (roadmap stage 61).
+    breakBlow(g, t);
+    if (t.stunSec) c.enemyStunSec = Math.max(c.enemyStunSec, (t.stunSec + (perfected && role === 'control' ? PERFECTION_HOLD_SEC : 0)) * guard);
     if (t.suppress) {
       e.suppressPct = Math.min(MAX_SUPPRESSION_PCT, Math.max(e.suppressSec > 0 ? e.suppressPct : 0, t.suppress.pct * eff));
-      e.suppressSec = Math.max(e.suppressSec, t.suppress.sec);
+      e.suppressSec = Math.max(e.suppressSec, t.suppress.sec + linger);
     }
     if (t.shred) {
       e.shredPct = Math.min(75, Math.max(e.shredSec > 0 ? e.shredPct : 0, t.shred.pct * eff));
-      e.shredSec = Math.max(e.shredSec, t.shred.sec);
+      e.shredSec = Math.max(e.shredSec, t.shred.sec + linger);
     }
-    if (t.venomStacks) e.venom = Math.min(venomLimit(s), e.venom + Math.round(t.venomStacks * eff));
+    if (t.venomStacks) e.venom = Math.min(venomLimit(s), e.venom + Math.round(t.venomStacks * eff) + (linger ? 1 : 0));
     if (t.venomStacks && t.lingerSec) c.cloud = { stacks: Math.round(t.venomStacks * eff), sec: t.lingerSec };
-    if (t.dot) e.dots.push({ mult: t.dot.mult * eff * bossMult, remainingSec: t.dot.sec });
+    if (t.dot) e.dots.push({ mult: t.dot.mult * eff * bossMult, remainingSec: t.dot.sec + linger });
+    openGuard(c, t);
+    if (isSetup(t)) noteSetup(c, t);
+  }
+  if (landed && t.damageMult) {
+    // The art's element lingers on the foe, or reacts with what lingers there.
+    const touched = touchElement(g, markEl, dealt, 'art', markSec(tier), t.id);
+    if (touched.burst > 0 && c.enemyHp > 0) dealDirect(g, touched.burst);
+    if (surge) surgeLands(g, surge, stats);
   }
   if (t.resourceGain) gainResource(g, t.resourceGain);
   addStat(s, `cast_${t.id}`);
+}
+
+/** What a surge does once its art has landed, beyond the blow itself (roadmap stage 61, data/moments.ts). */
+function surgeLands(g: GameContext, surge: SurgeDef, stats: CombatStats): void {
+  const s = g.state;
+  const c = s.combat!;
+  const e = c.effects;
+  switch (surge.kind) {
+    case 'stun':
+      c.enemyStunSec = Math.max(c.enemyStunSec, surge.value);
+      break;
+    case 'turn':
+      fightRead(c).turn = true;
+      break;
+    case 'qi':
+      s.player.qi = Math.min(stats.maxQi, s.player.qi + (stats.maxQi * surge.value) / 100);
+      break;
+    case 'mend':
+      s.player.hp = Math.min(stats.maxHp, s.player.hp + (stats.maxHp * surge.value) / 100);
+      break;
+    case 'shred':
+      e.shredPct = Math.min(75, Math.max(e.shredSec > 0 ? e.shredPct : 0, surge.value));
+      e.shredSec = Math.max(e.shredSec, SURGE_EFFECT_SEC);
+      break;
+    case 'weaken':
+      e.suppressPct = Math.min(MAX_SUPPRESSION_PCT, Math.max(e.suppressSec > 0 ? e.suppressPct : 0, surge.value));
+      e.suppressSec = Math.max(e.suppressSec, SURGE_EFFECT_SEC);
+      break;
+  }
 }
 
 /** Venom and arrays tick; suppression and corrosion wear off. */
@@ -1002,16 +1103,46 @@ function fireTalismans(g: GameContext, stats: CombatStats, m: MonsterDef): void 
       applyPlayerHit(g, r.amount, stats);
       addStat(s, 'talismansUsed');
     } else if (effect.kind === 'shield' && s.player.hp < (stats.maxHp * effect.hpBelowPct) / 100) {
-      if (!kept) removeItem(s, id, 1);
-      c.cooldowns[key] = effect.cooldownSec;
-      s.buffs = s.buffs.filter((b) => b.id !== key);
-      // A shield made for an earlier realm still holds: its flat numbers grow with yours (statGrowth).
-      const modifiers = effect.modifiers.map((x) => ({ key: x.key, value: x.value * statGrowth(x.key, effect.realm ?? 0, s.player.realm) }));
-      s.buffs.push({ id: key, name: ITEMS[id].name, kind: 'technique', modifiers, remainingSec: effect.durationSec });
-      g.invalidate();
-      addStat(s, 'talismansUsed');
+      raiseShield(g, id, kept);
     }
   }
+}
+
+/** A shield talisman from the belt raised: its buff on, its cooldown begun, one used unless kept. */
+function raiseShield(g: GameContext, id: string, kept: boolean): void {
+  const s = g.state;
+  const effect = ITEMS[id]?.talisman?.combat;
+  if (!effect || effect.kind !== 'shield') return;
+  const key = `talisman:${id}`;
+  if (!kept) removeItem(s, id, 1);
+  s.combat!.cooldowns[key] = effect.cooldownSec;
+  s.buffs = s.buffs.filter((b) => b.id !== key);
+  // A shield made for an earlier realm still holds: its flat numbers grow with yours (statGrowth).
+  const modifiers = effect.modifiers.map((x) => ({ key: x.key, value: x.value * statGrowth(x.key, effect.realm ?? 0, s.player.realm) }));
+  s.buffs.push({ id: key, name: ITEMS[id].name, kind: 'technique', modifiers, remainingSec: effect.durationSec });
+  g.invalidate();
+  addStat(s, 'talismansUsed');
+}
+
+/**
+ * As a foe stands before you (roadmap stage 61, Release 2): a greater realm presses on you for a few
+ * seconds, a lesser foe is fought at its measure if you hold back, and a dangerous one is felt before
+ * it comes, its first blow held back and a shield talisman from your belt raised against it.
+ */
+function beforeTheFight(g: GameContext, m: MonsterDef): void {
+  const s = g.state;
+  const c = s.combat!;
+  const r = fightRead(c);
+  r.pressed = pressureSec(s, m);
+  r.heldBack = holdsBack(s, m) ? holdShare(g, m) : undefined;
+  r.sensed = false;
+  openLearning(g, m);
+  if (!sensesDanger(s, m)) return;
+  r.sensed = true;
+  c.enemyAttackTimer += SENSE_DANGER_HOLD_SEC;
+  const shield = s.talismanBelt.find((id) => !!id && ITEMS[id]?.talisman?.combat?.kind === 'shield' && itemCount(s, id) > 0 && (c.cooldowns[`talisman:${id}`] ?? 0) <= 0);
+  if (shield) raiseShield(g, shield, false);
+  showRead(c, shield ? `👁️ Sensed: ${ITEMS[shield].name} raised` : '👁️ Sensed before it came');
 }
 
 // ── Enemies, loot & dungeons ─────────────────────────────
@@ -1063,13 +1194,26 @@ export function lootDoubling(state: GameState): number {
   return atUnity(state, 'cloud') ? 1 + CLOUD_DOUBLE_CHANCE : 1;
 }
 
+/** A roll in [0, 1) for a line core, from the stream's state and a count of its own, without advancing the stream. */
+function lineCoreRoll(s: GameState): number {
+  const n = (s.stats.lineCoreRolls = (s.stats.lineCoreRolls ?? 0) + 1);
+  const x = Math.sin(Number(s.rng.seed) * 12.9898 + n * 78.233) * 43758.5453;
+  return x - Math.floor(x);
+}
+
 export function rollLoot(g: GameContext, loot: LootEntry[], source: string): void {
   const s = g.state;
   const mods = g.mods();
   for (const entry of loot) {
-    if (!chance(s.rng, dropOdds(s, mods, entry.chance).chance)) continue;
+    // Held back, a rare drop comes more often (roadmap stage 61, Release 2); never more stones.
+    const held = s.combat?.read?.heldBack !== undefined && entry.chance <= RARE_DROP ? HOLD_RARE_MULT : 1;
+    const odds = Math.min(1, dropOdds(s, mods, entry.chance).chance * held);
+    // A line core (data/lineCores.ts) rolls by a hash, never the game's random stream, so adding it
+    // left every other drop, encounter and pacing as it was.
+    const line = lineCoreSpecies(entry.itemId) !== null;
+    if (line ? lineCoreRoll(s) >= odds : !chance(s.rng, odds)) continue;
     // The Cloud Sea: now and then it comes twice.
-    const qty = randInt(s.rng, entry.min, entry.max) * (atUnity(s, 'cloud') && chance(s.rng, CLOUD_DOUBLE_CHANCE) ? 2 : 1);
+    const qty = line ? 1 : randInt(s.rng, entry.min, entry.max) * (atUnity(s, 'cloud') && chance(s.rng, CLOUD_DOUBLE_CHANCE) ? 2 : 1);
     // The first of its kind is news, and stays in the Chronicle whatever is switched off; the
     // hundredth scroll from the same shaman is a repeating find (Agralian, 2026-11-27).
     const first = !s.codex.items[ITEMS[entry.itemId]?.baseId ?? entry.itemId];
@@ -1083,7 +1227,11 @@ export function rollLoot(g: GameContext, loot: LootEntry[], source: string): voi
  * runs you want"), each paid as it begins. Unset, it repeats while you can pay, as it always did.
  * A fresh run lets go of one left part-way there.
  */
-export function startDungeon(g: GameContext, dungeonId: string, runs?: number, stops: { until?: { itemId: string; qty: number }; keepHeal?: number } = {}): boolean {
+export function startDungeon(g: GameContext, dungeonId: string, runs?: number, stops: { until?: { itemId: string; qty: number }; keepHeal?: number; chaos?: boolean } = {}): boolean {
+  if (stops.chaos && !chaosOpen(g.state, dungeonId)) {
+    g.log(`The chaos of the ${DUNGEON_BY_ID[dungeonId]?.name ?? 'dungeon'} opens after ${CHAOS_AFTER} clears.`, 'warning');
+    return false;
+  }
   const s = g.state;
   const d = DUNGEON_BY_ID[dungeonId];
   if (!d) return false;
@@ -1115,11 +1263,12 @@ export function startDungeon(g: GameContext, dungeonId: string, runs?: number, s
   // When to stop besides the count (roadmap stage 52): a drop held, or the healing down to a reserve.
   if (stops.until && stops.until.qty >= 1) s.action.until = { itemId: stops.until.itemId, qty: Math.floor(stops.until.qty) };
   if (stops.keepHeal !== undefined && stops.keepHeal >= 1) s.action.keepHeal = Math.floor(stops.keepHeal);
+  if (stops.chaos) s.action.chaos = true;
   s.combat = newCombatState(d.monsters[0]);
   const rec = s.dungeonRecords[dungeonId];
   if (rec) rec.paused = null;
   addStat(s, 'dungeonRuns');
-  g.log(`You enter the ${d.name}${total && total > 1 ? ` for ${total} runs` : ''}.`, 'info');
+  g.log(`You enter the ${stops.chaos ? 'chaos of the ' : ''}${d.name}${total && total > 1 ? ` for ${total} runs` : ''}.`, 'info');
   return true;
 }
 
@@ -1209,6 +1358,7 @@ export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef)
   }
   addStat(s, 'dungeonClears');
   addStat(s, `dungeon_${d.id}`);
+  if (chaosRun(s)) chaosCache(g, d, rec, stones);
   g.log(`${d.name} cleared in ${Math.round(c.dungeonElapsed)}s. The chest holds ${amount(stones)} spirit stones.`, 'success');
 
   const left = s.action?.type === 'dungeon' ? s.action.runs : undefined;
@@ -1271,9 +1421,12 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
     }
     g.invalidate();
   }
-  feedDaos(g, PATH_DAOS[pathId], KILL_INSIGHT * (1 + m.realm));
+  // A win held back teaches more (roadmap stage 61, Release 2).
+  const held = s.combat?.read?.heldBack !== undefined ? HOLD_INSIGHT_MULT : 1;
+  feedDaos(g, PATH_DAOS[pathId], KILL_INSIGHT * (1 + m.realm) * held);
   // Every life taken is a lesson in the Dao of Death, once it is open to you.
   feedDaos(g, ['death'], KILL_INSIGHT * (1 + m.realm) * 0.3);
+  secondPathXp(g, m);
   addStat(s, 'kills');
   addStat(s, `kill_${m.id}`);
   // Won at death's door: a body asleep in the blood may wake (stage 54).
@@ -1316,6 +1469,8 @@ function kingSpoils(g: GameContext, m: MonsterDef): void {
 function onKill(g: GameContext, m: MonsterDef): void {
   const s = g.state;
   g.blow?.({ kind: 'kill', monsterId: m.id });
+  // A person killed: their kin may swear vengeance (roadmap stage 60, systems/renown.ts).
+  kinOfTheSlain(g, m.id);
   if (abilityValue(s, 'death')) {
     const f = fightOf(s.combat!);
     f.kills = Math.min(stackLimit(s, DEATH_STACKS), f.kills + 1);
@@ -1328,6 +1483,8 @@ function onKill(g: GameContext, m: MonsterDef): void {
   masteryOnKill(g);
   // How near the end this fight came, for the record of this life (systems/lifeMarks.ts).
   markFightWon(s, m, s.player.hp / Math.max(1, playerStats(s, g.mods()).maxHp));
+  // Won at death's door: a lighter wound of its kind (roadmap stage 61, Release 2).
+  if (s.player.hp < playerStats(s, g.mods()).maxHp * DEATHS_DOOR_SHARE) takeWound(g, woundFrom(m), WOUND_NARROW_SEC, `Won at death's door against ${theName(m.name)}`);
   gainSupremeMastery(g, !!m.boss);
   // A Dao trial ends with its lord: judged, and the fight over (systems/daoTrials.ts).
   if (s.combat?.trial) {
@@ -1421,7 +1578,7 @@ export function defeatReport(g: GameContext, m: MonsterDef): DefeatReport {
   if (biggestHit >= 0.35) tips.push(`Its hardest blow took ${Math.round(biggestHit * 100)}% of your vitality. More vitality, or more defence against ${m.damageType} blows, would help.`);
   if (short.length) tips.push(`${short.join(', ')} waited for qi. More qi regeneration helps, or set a rule so only the art that matters spends it.`);
   // Its habit, and what answers it (data/bossHabits.ts).
-  const habit = fightHabit(m);
+  const habit = fightHabit(m, g.state);
   if (habit) tips.push(`Its habit is ${HABITS[habit].name}: ${HABITS[habit].line} Answered by: ${HABITS[habit].answer}`);
   if (!tips.length) tips.push('It was close. A little more of anything, or a better moment, may be enough.');
   return { monsterId: m.id, at: Date.now(), seconds: t.sec, foeLeft, biggestHit, heals: t.heals, qiShort: short, ratio, tips };
@@ -1440,6 +1597,8 @@ function onDefeat(g: GameContext, m: MonsterDef): void {
   } else {
     g.log(`You were defeated by ${m.name} and flee into seclusion to recover.`, 'danger');
   }
+  // A fight lost leaves a wound of its kind, healed with time (roadmap stage 61, Release 2).
+  takeWound(g, woundFrom(m), WOUND_SEC, `${m.name} leaves you wounded`);
   s.player.hp = 1;
   // Fall back to meditation so idle time is never wasted after a defeat.
   s.action = { type: 'meditate' };
@@ -1520,10 +1679,14 @@ export function tickCombat(g: GameContext, dt: number): void {
   if (s.action.type === 'dungeon') c.dungeonElapsed += dt;
 
   // Between foes the body recovers as if resting; mid-fight only a trickle plus bonuses.
-  const regenPct = c.respawnSec > 0 ? BETWEEN_FIGHTS_HP_REGEN_PCT : IN_COMBAT_HP_REGEN_PCT;
+  // A chaos run heals less between floors (roadmap stage 61, Release 3).
+  const regenPct = c.respawnSec > 0 ? BETWEEN_FIGHTS_HP_REGEN_PCT * (chaosRun(s) ? CHAOS_HEAL_SHARE : 1) : IN_COMBAT_HP_REGEN_PCT;
   p.qi = Math.min(stats.maxQi, p.qi + stats.qiRegen * dt);
-  p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * (regenPct / 100) + stats.hpRegen) * dt);
-  for (const id of Object.keys(c.cooldowns)) c.cooldowns[id] = Math.max(0, c.cooldowns[id] - dt);
+  p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * (regenPct / 100) + stats.hpRegen) * dt * healShare(s));
+  // A greater realm presses on you as the fight begins: your strikes and arts come slower (stage 61).
+  const pace = (c.read?.pressed ?? 0) > 0 ? PRESSURE_PACE : 1;
+  for (const id of Object.keys(c.cooldowns)) c.cooldowns[id] = Math.max(0, c.cooldowns[id] - dt * pace);
+  tickRead(c, dt);
   if (c.cloud) {
     c.cloud.sec -= dt;
     if (c.cloud.sec <= 0) c.cloud = undefined;
@@ -1571,6 +1734,7 @@ export function tickCombat(g: GameContext, dt: number): void {
   // Formation Combat: ambush each new foe the moment it appears.
   if (!c.ambushed) {
     c.ambushed = true;
+    beforeTheFight(g, m);
     daoOnFoe(g, path.resource, path.resourceMax);
     if (p.activePath === 'formation') {
       const dr = turned(monsterCombatant(m), 'physical');
@@ -1579,8 +1743,8 @@ export function tickCombat(g: GameContext, dt: number): void {
   }
 
   const echo = incarnationEcho(s);
-  windupAt(g, 'you', c.playerAttackTimer, c.playerAttackTimer - dt, stats.attackIntervalSec);
-  c.playerAttackTimer -= dt;
+  windupAt(g, 'you', c.playerAttackTimer, c.playerAttackTimer - dt * pace, stats.attackIntervalSec);
+  c.playerAttackTimer -= dt * pace;
   while (c.playerAttackTimer <= 0 && c.enemyHp > 0) {
     c.playerAttackTimer += stats.attackIntervalSec;
     const blow = plainStrike(g, me, stats);
@@ -1633,6 +1797,13 @@ export function tickCombat(g: GameContext, dt: number): void {
       }
     }
   }
+  // The second path's belt, at part strength (roadmap stage 61, Release 3).
+  if (c.enemyHp > 0) {
+    for (const t of secondBeltArts(s)) {
+      if (c.enemyHp <= 0) break;
+      if (secondReady(s, t, stats)) castSecond(g, t, stats, m);
+    }
+  }
   if (c.enemyHp > 0) fireTalismans(g, stats, m);
   if (c.enemyHp > 0) tickEnemyEffects(g, dt, stats, m);
 
@@ -1648,7 +1819,7 @@ export function tickCombat(g: GameContext, dt: number): void {
     windupAt(g, 'foe', c.enemyAttackTimer, c.enemyAttackTimer - dt, m.attackIntervalSec);
     c.enemyAttackTimer -= dt;
     while (c.enemyAttackTimer <= 0) {
-      c.enemyAttackTimer += (m.attackIntervalSec * (atUnity(s, 'gravity') ? 1.1 : 1)) / lastStandSpeed(c, m);
+      c.enemyAttackTimer += (m.attackIntervalSec * (atUnity(s, 'gravity') ? 1.1 : 1)) / lastStandSpeed(s, c, m);
       if (c.dao) c.dao.slow = 0;
       // Be Believed: the image takes it.
       const image = abilityValue(s, 'illusion');
@@ -1656,6 +1827,12 @@ export function tickCombat(g: GameContext, dt: number): void {
         s.daoPowers.cooldowns.illusion = image;
         // The Mirror Strikes.
         if (atUnity(s, 'illusion')) dealDirect(g, stats.attack);
+        g.blow?.({ kind: 'miss', by: 'foe' });
+        continue;
+      }
+      // A surge readied a turned blow: a stance or a puppet takes this one (roadmap stage 61).
+      if (c.read?.turn) {
+        c.read.turn = false;
         g.blow?.({ kind: 'miss', by: 'foe' });
         continue;
       }
@@ -1672,7 +1849,8 @@ export function tickCombat(g: GameContext, dt: number): void {
       // A boss's blow seen coming: a Sense margin of 150 over its realm, and the Origin Soul's warning.
       if (r.hit && m.boss) r.amount *= 1 - bossForewarned(s, m.realm);
       if (r.hit) {
-        r.amount = Math.max(1, Math.round(struckFor(g, r.amount, stats, m.damageType)));
+        // Held back, its blows count for more by the same share yours count for less (stage 61).
+        r.amount = Math.max(1, Math.round(struckFor(g, r.amount, stats, m.damageType) / heldShare(s)));
         p.hp -= r.amount;
         // The Immortal Soul's anchor holds, once a fight, against the soul blow that would end you.
         if (p.hp <= 0 && m.damageType === 'soul' && !c.anchorHeld && anchorHolds(s)) {
@@ -1946,11 +2124,16 @@ function afterBlow(g: GameContext, amount: number, crit: boolean, stats: CombatS
     // Blood on Fire: the less health, the hotter.
     const hotter = fusedIs(s, 'burningBlood') ? 2 - s.player.hp / stats.maxHp : 1;
     c.effects.dots.push({ mult: (fire / 100 / BURN_SEC) * hotter, remainingSec: BURN_SEC, burn: true });
+    // The burn kindles the foe for your arts to react with (roadmap stage 61).
+    const touched = touchElement(g, 'fire', amount, 'dao');
+    if (touched.burst > 0) dealDirect(g, touched.burst);
   }
   const lightning = abilityValue(s, 'lightning');
   if (lightning && crit) {
     let fork = amount * (lightning / 100);
     dealDirect(g, fork);
+    const touched = touchElement(g, 'lightning', fork, 'dao');
+    if (touched.burst > 0) dealDirect(g, touched.burst);
     // Chain Without End.
     for (let i = 0; atUnity(s, 'lightning') && i < 8 && chance(s.rng, 0.5); i++) {
       fork *= lightning / 100;
@@ -2003,6 +2186,7 @@ function afterPlainStrike(g: GameContext, stats: CombatStats): void {
   if (stagger && chance(s.rng, stagger.chance)) c.enemyStunSec = Math.max(c.enemyStunSec, stagger.sec);
   const ice = abilityValue(s, 'ice');
   if (ice) {
+    touchElement(g, 'ice', 0, 'dao');
     const f = fightOf(c);
     if (f.slow < stackLimit(s, SLOW_STACKS)) {
       f.slow++;
@@ -2159,4 +2343,115 @@ export function beastLore(state: GameState, monsterId: string): { kills: number;
   let tier: LoreTier | null = null;
   for (const t of LORE_TIERS) if (kills >= t.kills) tier = t;
   return { kills, tier, next: LORE_TIERS.find((t) => t.kills > kills) ?? null };
+}
+
+// ── Chaos dungeons (roadmap stage 61, Release 3; data/deeperFights.ts) ─────────
+
+/** Whether a dungeon's chaos version is open: cleared ten times, and not a sealed vault. */
+export function chaosOpen(s: GameState, dungeonId: string): boolean {
+  const d = DUNGEON_BY_ID[dungeonId];
+  return !!d && !d.key && (s.dungeonRecords[dungeonId]?.clears ?? 0) >= CHAOS_AFTER;
+}
+
+/** The dungeon's rarest chest drop: the chaos cache's prize. */
+export function chaosPrize(d: DungeonDef): LootEntry | null {
+  return [...d.chest.loot].sort((a, b) => a.chance - b.chance)[0] ?? null;
+}
+
+/** A chaos clear: its cache (more stones, a chance at the rarest drop), counted, and every dungeon's in time. */
+function chaosCache(g: GameContext, d: DungeonDef, rec: DungeonRecord, stones: number): void {
+  const s = g.state;
+  const first = !rec.chaosClears;
+  rec.chaosClears = (rec.chaosClears ?? 0) + 1;
+  addStat(s, 'chaosClears');
+  if (first) addStat(s, 'chaosDungeons');
+  const more = Math.round(stones * (CHAOS_STONES_MULT - 1));
+  earnStones(s, more, 'Dungeons');
+  const prize = chaosPrize(d);
+  if (prize && chance(s.rng, CHAOS_RARE_CHANCE)) {
+    const qty = randInt(s.rng, prize.min, prize.max);
+    addItem(s, prize.itemId, qty);
+    g.log(`🌀 The chaos cache holds ${amount(more)} more spirit stones and ${qty > 1 ? `${qty}× ` : ''}${ITEMS[prize.itemId]?.name ?? prize.itemId}, the rarest the ${d.name} gives.`, 'loot');
+  } else {
+    g.log(`🌀 The chaos cache holds ${amount(more)} more spirit stones.`, 'loot');
+  }
+}
+
+// ── A second path (roadmap stage 61, Release 3) ─────────────────────────────
+
+/** The second belt's arts, in order. */
+export function secondBeltArts(s: GameState): TechniqueDef[] {
+  const second = s.player.secondPath;
+  if (!second || second === s.player.activePath || s.player.realm < SECOND_PATH_REALM) return [];
+  return (s.player.secondBelt ?? []).flatMap((id) => {
+    const t = id ? TECHNIQUES[id] : undefined;
+    return t && t.path === second && secondFits(t) && s.player.learnedTechniques.includes(t.id) ? [t] : [];
+  });
+}
+
+/**
+ * Whether an art can go on the second belt: one that needs nothing its own path's fight builds (a
+ * resource, a chain, stacks, arrows, flags, beasts, a weapon) and costs no vitality.
+ */
+export function secondFits(t: TechniqueDef): boolean {
+  return !t.innate && t.resourceCost === undefined && !t.ammo && !t.flagCost && !t.beastArt && !t.detonatePerStack && !t.chainDamagePerLink && !t.hpCostPct && !t.damagePerResource;
+}
+
+const secondKey = (id: string) => `second:${id}`;
+
+function secondReady(s: GameState, t: TechniqueDef, stats: CombatStats): boolean {
+  const c = s.combat!;
+  if ((c.cooldowns[secondKey(t.id)] ?? 0) > 0) return false;
+  if (s.player.qi < techniqueQiCost(s, t)) return false;
+  if (t.buff && !t.damageMult && s.buffs.some((b) => b.id === t.buff!.id)) return false;
+  if (t.healPctMaxHp && !t.damageMult && s.player.hp > stats.maxHp * 0.6) return false;
+  return true;
+}
+
+/** A second-path art cast: paid in qi, its blows, mending, strengthening and hold at part strength. */
+function castSecond(g: GameContext, t: TechniqueDef, stats: CombatStats, m: MonsterDef): void {
+  const s = g.state;
+  const c = s.combat!;
+  const tier = masteryTier(s, t.id);
+  const share = masteryEffectMult(tier) * SECOND_PATH_SHARE;
+  s.player.qi -= techniqueQiCost(s, t);
+  c.cooldowns[secondKey(t.id)] = t.cooldownSec * masteryCooldownMult(tier);
+  s.techniqueMastery[baseArtId(t.id)] = masteryUses(s, t.id) + 1;
+  const newTier = masteryTier(s, t.id);
+  if (newTier > tier) g.log(`${t.name} reaches ${MASTERY_TIERS[newTier].name}!`, 'success');
+  if (t.healPctMaxHp) s.player.hp = Math.min(stats.maxHp, s.player.hp + (stats.maxHp * t.healPctMaxHp * share) / 100);
+  if (t.buff) {
+    s.buffs = s.buffs.filter((b) => b.id !== t.buff!.id);
+    s.buffs.push({ id: t.buff.id, name: t.buff.name, kind: 'technique', modifiers: masteredBuff(t.buff.modifiers, share), remainingSec: t.buff.durationSec });
+    g.invalidate();
+  }
+  let landed = !t.damageMult;
+  if (t.damageMult) {
+    const me = playerCombatant(s, stats);
+    const target = monsterCombatant(m, c.effects);
+    for (let i = 0; i < (t.hits ?? 1) && c.enemyHp > 0; i++) {
+      const r = roll(g, me, target, t.damageMult * share, t.damageType ?? PATHS[t.path].damageType, t.cannotMiss, t.element ?? me.element);
+      if (r.hit) {
+        applyPlayerHit(g, r.amount, stats);
+        landed = true;
+        g.blow?.({ kind: 'strike', by: 'you', amount: r.amount, crit: r.crit, technique: t.name, element: t.element ?? me.element });
+      } else g.blow?.({ kind: 'miss', by: 'you', technique: t.name });
+    }
+  }
+  if (landed && t.stunSec) c.enemyStunSec = Math.max(c.enemyStunSec, t.stunSec * SECOND_PATH_SHARE);
+  addStat(s, 'secondPathCasts');
+}
+
+/** A kill teaches the second path a share of what it teaches the first, and opens its arts as it grows. */
+function secondPathXp(g: GameContext, m: MonsterDef): void {
+  const s = g.state;
+  const second = s.player.secondPath;
+  if (!second || second === s.player.activePath || s.player.realm < SECOND_PATH_REALM) return;
+  const cap = REALMS[s.player.realm].skillCap;
+  const before = levelFromXp(s.paths[second].xp, cap);
+  s.paths[second].xp += m.pathXp * SECOND_PATH_XP_SHARE * (1 + g.mods().pathXpPct / 100);
+  if (levelFromXp(s.paths[second].xp, cap) > before) {
+    for (const t of learnReachedArts(s, second)) g.log(`Your second path opens ${t.name}.`, 'realm');
+    g.invalidate();
+  }
 }

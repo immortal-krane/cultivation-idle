@@ -9,6 +9,8 @@ import { SETTLEMENT_BY_REGION } from '../data/settlements';
 import { SKILL_ACTIONS } from '../data/skills';
 import { hasFoundLandmark, hasFoundSecret, spotBlocker, spotRegrowsIn } from '../engine/systems/explore';
 import { artBlocker, artCooldown, beltArt, burstCost, handSoulEnergy } from '../engine/systems/hunt';
+import { adviceOn, huntAdvice } from '../engine/systems/aroundFights';
+import { elementMultiplier } from '../engine/systems/combat';
 import { ELEMENT_COLOR } from '../data/palette';
 import { MANUALS } from '../data/manuals';
 import { CombatFx } from './CombatFx';
@@ -1264,6 +1266,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       <p className="walk-hud walk-toast" role="status">
         {fought ?? gathered ?? eased ?? ''}
       </p>
+      {!busy && !storm && <HuntAdviceLine field={field} walker={walker} touch={touch} />}
 
       {/* The storm overhead: which bolt, and what the last one did. */}
       {storm && (
@@ -1554,5 +1557,44 @@ function TeleportList() {
       ))}
       {unknown.length > 0 && <p className="faint text-sm">Not yet: {unknown.map((r) => regionName(r.id)).join(', ')}.</p>}
     </div>
+  );
+}
+
+/**
+ * Battle advice (roadmap stage 61, Release 2; Settings): in a fight by hand, the art to press now and
+ * one line of why. On by default until Foundation Establishment. Read four times a second, since a
+ * foe's wind-up lives in the hunt and not the game.
+ */
+function HuntAdviceLine({ field, walker, touch }: { field: HuntField; walker: Walker; touch: boolean }) {
+  const game = useGame();
+  const settings = useSettings();
+  const [, setTick] = useState(0);
+  useEffect(() => {
+    const id = window.setInterval(() => setTick((n) => n + 1), 250);
+    return () => window.clearInterval(id);
+  }, []);
+  const s = game.state;
+  if (!adviceOn(settings.battleAdvice, s.player.realm)) return null;
+  const foe = field.target(walker.mover);
+  if (!foe || foe.mode === 'dead' || foe.mode === 'roam' || foe.mode === 'home') return null;
+  const m = MONSTERS[foe.monsterId];
+  const arts = [0, 1, 2, 3].flatMap((slot) => {
+    const t = beltArt(s, slot);
+    if (!t) return [];
+    const why = artBlocker(game, slot, m ?? null);
+    return [{ slot, t, wait: field.artWait(t.id), affordable: !why || why === 'Nothing in reach.' }];
+  });
+  const advice = huntAdvice(arts, {
+    myHpShare: s.player.hp / Math.max(1, playerStats(s, game.mods()).maxHp),
+    foeHpShare: foe.hp / Math.max(1, foe.maxHp),
+    foeWindup: foe.mode === 'windup',
+    foeElement: m?.element ?? null,
+    overcomes: (el) => !!m?.element && elementMultiplier(el as never, m.element) > 1,
+  });
+  if (!advice) return null;
+  return (
+    <p className="walk-hud walk-toast walk-advice" role="status">
+      💡 {touch ? '' : `${advice.slot + 1}: `}{advice.why}
+    </p>
   );
 }

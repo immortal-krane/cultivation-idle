@@ -199,10 +199,12 @@ describe('the ceiling on wealth', () => {
 
 describe('achievements and kills the game could give (migration 025, Vrekar 2026-11-22)', () => {
   const SQL_COUNTS = readFileSync('supabase/migrations/025_ranking_true_counts.sql', 'utf8');
+  // The achievement ceiling as it stands now: 032 raised it for the chaos achievements (stage 61).
+  const SQL_ACH = readFileSync('supabase/migrations/032_chaos_achievements_ceiling.sql', 'utf8');
 
   /** The migration's achievement ceiling, worked out from the numbers it writes. */
   function sqlCeiling(realm: number, lives: number): number {
-    const body = SQL_COUNTS.slice(SQL_COUNTS.indexOf('function public.ranking_achievement_ceiling'));
+    const body = SQL_ACH.slice(SQL_ACH.indexOf('function public.ranking_achievement_ceiling'));
     let n = Number(/select (\d+)/.exec(body)![1]);
     for (const m of body.matchAll(/case when for_lives < (\d+) then (\d+) else 0 end/g)) if (lives < Number(m[1])) n -= Number(m[2]);
     const top = Number(/greatest\(0, (\d+) - for_realm\)/.exec(body)![1]);
@@ -219,9 +221,9 @@ describe('achievements and kills the game could give (migration 025, Vrekar 2026
   });
 
   it('refuses every achievement in a third life', () => {
-    expect(ACHIEVEMENTS.length).toBe(186);
-    expect(achievementCeiling(40, 3)).toBe(184);
-    expect(186).toBeGreaterThan(sqlCeiling(40, 3));
+    expect(ACHIEVEMENTS.length).toBe(188);
+    expect(achievementCeiling(40, 3)).toBe(186);
+    expect(188).toBeGreaterThan(sqlCeiling(40, 3));
   });
 
   it('marks the achievements that need lives truly: none of them can be earned sooner', () => {

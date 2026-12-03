@@ -1,6 +1,65 @@
 [
   {
     "date": "2026-12-02",
+    "title": "Fights that read the moment",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Arts that work together",
+        "items": [
+          "A blow with an element leaves a mark on the foe, and the next element can react with it: eight reactions in all.",
+          "Named combos: two arts of your path that feed each other, used within a few seconds, found once and kept in every life.",
+          "Every path's resource surges when it is full, as the sword's always did.",
+          "Each mastery tier gives a clear gift, and at Great Perfection breakers can break a blow and waiters can open the guard.",
+          "Art cards show the art's job, its next gift and the combos you have found; the Codex lists reactions and combos."
+        ]
+      },
+      {
+        "heading": "Before and after the fight",
+        "items": [
+          "A foe a realm or more above you presses on you for the first seconds; a strong Dao Heart shrugs it off.",
+          "Hold back against weaker foes: fight them at their measure for twice the insight and more rare drops.",
+          "With enough Spiritual Sense you feel a boss or terror coming, and your first shield talisman goes up.",
+          "A fight lost, or won at death's door, can leave a wound for a few hours, healed by rest, the right pill or a town doctor.",
+          "New settings: Flashes and shake, apart from Reduced motion, and battle advice for new cultivators."
+        ]
+      },
+      {
+        "heading": "Foes that learn, and harder dungeons",
+        "items": [
+          "Bosses and land terrors learn an art you lean on, and the next life's boss remembers your favourite.",
+          "Chaos dungeons open after ten clears: every foe has a habit, healing is short, and a cache waits at the end.",
+          "From Nascent Soul, a second path: a belt of three of its arts, cast beside yours at part strength."
+        ]
+      },
+      {
+        "heading": "Arts of your own",
+        "items": [
+          "Forbidden arts: at the art maker, take a drawback for an extra. Vitality-costing arts are Forbidden.",
+          "A Perfected art used hard against bosses and stronger foes offers a Split or Gathered form.",
+          "Write a Perfected art into a jade slip with your name on it, to keep, sell or give.",
+          "Arts you made yourself can now go on your belt."
+        ]
+      },
+      {
+        "heading": "Also new",
+        "items": [
+          "Kin of the people you kill may swear vengeance.",
+          "Line cores from each egg's wild kind raise a beast's blood purity three times as fast.",
+          "Your beasts fight in frames beside you.",
+          "The Vow of the Hunted Life: a harder life for more imprints and more drops.",
+          "The Legacy page keeps a record of your deeds across every life.",
+          "Pills and talismans that help an activity are listed on its own page.",
+          "The screen edge answers what you are doing: calm while meditating, a warning in Qi Deviation or at low vitality.",
+          "Quick Search can meditate, stop, hunt and enter dungeons.",
+          "New Heavenly Ranking boards: Master Crafters, Most Feared and Young Talents."
+        ]
+      }
+    ],
+    "next": "a whole world to walk."
+  },
+  {
+    "date": "2026-12-02",
     "title": "Breakthroughs you play, and people with a nature",
     "intro": "",
     "sections": [
@@ -1108,44 +1167,6 @@
         "heading": "New",
         "items": [
           "Closest to completion on the Achievements page: the three deeds you are nearest."
-        ]
-      }
-    ],
-    "next": "the rest of the monster portraits and the technique pictures."
-  },
-  {
-    "date": "2026-11-18",
-    "title": "The lands beyond the Dao",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "A chart past Dao Ancestor",
-        "items": [
-          "The thirty hunting grounds past Dao Ancestor now have a painted chart of their own, on a new Beyond the Dao tab on the World page.",
-          "The Road Beyond runs from the Unspoken Name at the top of the Upper Lands to the Hall of Ruled Daos, from Dao Sovereign on. The Road Down leads back.",
-          "Each place has its own land and weather, and opens at its realm. Gathering there turns up the highest herbs and ores, never a realm's rare drops."
-        ]
-      },
-      {
-        "heading": "New art",
-        "items": [
-          "137 more monsters have their portraits, and 16 chance meetings have their scenes.",
-          "The eight newest cast members have portraits, and Enchanting and the Gaps Between have their pictures."
-        ]
-      },
-      {
-        "heading": "New faces in the walk",
-        "items": [
-          "The eight newest cast members walk in 3D.",
-          "The Nether Hound, Bone Wyvern, Blood Jiao, Bai Ze, Taotie, Lantern Moth and Yin-Yang Koi walk with you as models of their own.",
-          "The Nether Hound is a little bigger, and you now sit on its back, not above it."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "3D models load again on the live site, and the player's sword hangs from his hip.",
-          "Signed in, you can still play a guest cultivator kept on this device."
         ]
       }
     ],

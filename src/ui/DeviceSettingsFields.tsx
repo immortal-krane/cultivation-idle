@@ -29,7 +29,7 @@ export function DeviceSettingsFields({ group = 'all' }: { group?: DeviceGroup })
     </label>
   );
 
-  const toggle = (label: string, key: 'muted' | 'visualEffects' | 'reducedMotion' | 'lightWalk' | 'bareWalk' | 'walking' | 'compactHeader' | 'compactView' | 'skipMenu' | 'codexTick' | 'drone', hint: string) => (
+  const toggle = (label: string, key: 'muted' | 'visualEffects' | 'flashes' | 'reducedMotion' | 'lightWalk' | 'bareWalk' | 'walking' | 'compactHeader' | 'compactView' | 'skipMenu' | 'codexTick' | 'drone' | 'screenEdge', hint: string) => (
     <label className="setting-row" key={key}>
       <span>
         {label}
@@ -56,6 +56,21 @@ export function DeviceSettingsFields({ group = 'all' }: { group?: DeviceGroup })
       {show('sound') && toggle('Mute everything', 'muted', 'Silences effects and music.')}
       {show('motion') && toggle('Visual effects', 'visualEffects', 'Breakthrough ripples, flashes and lightning, and the movement and numbers in a fight.')}
       {show('motion') && toggle('Reduced motion', 'reducedMotion', 'Replaces movement with gentle fades.')}
+      {show('motion') && toggle('Screen edge', 'screenEdge', 'The edge of the screen turns calm while you meditate and warns in Qi Deviation or when your vitality runs low in a fight, with a word in the corner.')}
+      {show('motion') && toggle('Flashes and shake', 'flashes', 'A foe lit up as it is struck, you shaking when hit, the white of a lightning bolt. Off keeps the rest of the movement.')}
+      {show('motion') && (
+        <label className="setting-row" key="battleAdvice">
+          <span>
+            Battle advice
+            <div className="faint text-xs">In a fight by hand, the art to press now marked, with one line of why. On its own, it shows until Foundation Establishment.</div>
+          </span>
+          <select value={settings.battleAdvice} onChange={(e) => updateSettings({ battleAdvice: e.target.value as 'auto' | 'on' | 'off' })}>
+            <option value="auto">Until Foundation</option>
+            <option value="on">Always</option>
+            <option value="off">Never</option>
+          </select>
+        </label>
+      )}
       {show('display') && toggle('Compact page headers', 'compactHeader', 'Each page’s painting as a shorter band, so more of the page fits on the first screen.')}
       {show('display') && toggle('Compact view', 'compactView', 'Tighter spacing on every page, so more of it fits at once. The same pages and everything on them.')}
       {/* How the Chronicle sits on a wide screen (settings, chronicleView): the same choice its own

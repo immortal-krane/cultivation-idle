@@ -1,3 +1,4 @@
+import { SOUL_SCAR_SENSE_PCT } from '../../data/aroundFights';
 import { SOUL_STRENGTHS } from '../../data/realms';
 import { MARGIN_PER_REALM, soulSense } from '../../data/soul';
 import {
@@ -20,7 +21,9 @@ import type { GameState } from '../state';
  */
 export function spiritualSense(state: GameState): number {
   const fromRealm = state.player.realm * SENSE_PER_REALM + state.player.stage * SENSE_PER_STAGE;
-  return Math.round(fromRealm + strengthSense(state) + soulRankSense(state) + state.sense.tempered);
+  // A soul scar from a fight dulls it for a while (roadmap stage 61, Release 2).
+  const scar = state.buffs.some((x) => x.id === 'soulScar') ? 1 - SOUL_SCAR_SENSE_PCT / 100 : 1;
+  return Math.round((fromRealm + strengthSense(state) + soulRankSense(state) + state.sense.tempered) * scar);
 }
 
 /**

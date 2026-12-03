@@ -1,4 +1,5 @@
 import { chancePct } from '../oddsText';
+import { KeepUpSeat } from '../KeepUp';
 import { wholeOrZero } from '../numberField';
 import { Fragment, useState } from 'react';
 import { RoadLine } from '../RoadLine';
@@ -238,6 +239,7 @@ function NurtureButton() {
         <span className="faint text-xs detail-2">It takes the slot meditation would: time on the soul is time off qi. A sealed door can nurture it too.</span>
       </div>
       {blocked && !nurturing && <span className="faint text-xs">{blocked}</span>}
+      <KeepUpSeat when="nurtureSoul" />
     </>
   );
 }

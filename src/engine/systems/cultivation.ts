@@ -1,4 +1,5 @@
 import { seasonToxicityMult, weatherCultivation } from './weather';
+import { healShare } from './aroundFights';
 import { ageCultivation } from './arcs';
 import { REGIONS } from '../../data/combat';
 import { layersOf } from '../modifiers';
@@ -262,7 +263,8 @@ export function tickCultivation(g: GameContext, dt: number): void {
   // A body being tempered does not rest, unless tempering has paused for it to (systems/physique.ts).
   const tempering = s.action?.type === 'temper' && !s.action.resting;
   if (s.action?.type !== 'combat' && s.action?.type !== 'dungeon' && s.action?.type !== 'invasion') {
-    if (!tempering) p.hp = Math.min(stats.maxHp, p.hp + stats.maxHp * (OUT_OF_COMBAT_HP_REGEN_PCT / 100) * dt);
+    // Poisoned by a fight, it returns at half the pace (roadmap stage 61, Release 2).
+    if (!tempering) p.hp = Math.min(stats.maxHp, p.hp + stats.maxHp * (OUT_OF_COMBAT_HP_REGEN_PCT / 100) * dt * healShare(s));
     p.qi = Math.min(stats.maxQi, p.qi + stats.qiRegen * dt);
   }
 

@@ -49,6 +49,7 @@ import { MAX_BOND_LEVEL } from './data/companions';
 import { SectPage } from './ui/pages/SectPage';
 import { currentSect } from './engine/systems/sect';
 import { SettingsPage } from './ui/pages/SettingsPage';
+import { ScreenEdge } from './ui/ScreenEdge';
 import { SkillPage } from './ui/pages/SkillPage';
 import { TechniquesPage } from './ui/pages/TechniquesPage';
 import { TimeWidget } from './ui/TimeWidget';
@@ -285,6 +286,7 @@ export default function App({ accountSlot }: { accountSlot?: ReactNode }) {
         <ChronicleSeal unread={chronicle.unread} onToggle={() => setLogOpen((o) => !o)} />
 
         <Overlays setPage={setPage} />
+        <ScreenEdge />
         <GameFeedback />
         <FxLayer />
         {/* What just changed by a press, with Put it back (roadmap stage 55). */}

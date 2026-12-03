@@ -1,4 +1,6 @@
 import { COMPANION_BY_ID } from '../../data/companions';
+import { COMBO_MULT, COMBO_WINDOW_SEC, comboName, MARKS, REACTIONS } from '../../data/moments';
+import { reactionsFound } from '../../engine/systems/moments';
 import { techniqueEffects } from '../techniqueEffects';
 import type { ReactNode } from 'react';
 import { itemStatLines } from '../itemStats';
@@ -19,7 +21,7 @@ import { useFocusRequest } from '../focus';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
 import { BEAST_SPECIES } from '../../data/beasts';
-import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST } from '../../data/combat';
+import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST, TECHNIQUES } from '../../data/combat';
 import { realmStageName } from '../../data/realms';
 import { CATEGORY_NAMES } from '../recipeFind';
 import { CODEX_ITEMS, codexCompletion, itemSources, itemUses, knownTechniques } from '../../engine/systems/codex';
@@ -129,7 +131,8 @@ function ContributorsTab() {
  * (ui/folds.test.ts).
  */
 function CodexSection({ title, found, total, cards, reveal, onClosed }: { title: ReactNode; found: number; total: number; cards: () => ReactNode[]; reveal?: number; onClosed?: () => void }) {
-  const complete = found >= total;
+  // An open-ended group (combos) has no total: it counts what was found, and is never complete.
+  const complete = total > 0 && found >= total;
   const fold = useRef<HTMLDetailsElement>(null);
   const [opened, setOpened] = useState(false);
   // The stretch of the group in view: its first page, or the page of the card asked for.
@@ -164,10 +167,10 @@ function CodexSection({ title, found, total, cards, reveal, onClosed }: { title:
       <summary>
         <span className="venue-title">{title}</span>
         <span className={complete ? 'jade text-xs' : 'faint text-xs'}>
-          {found} / {total} recorded{complete ? ' · complete' : ''}
+          {total > 0 ? <>{found} / {total} recorded{complete ? ' · complete' : ''}</> : <>{found} found</>}
         </span>
       </summary>
-      <Bar value={found} max={total} />
+      {total > 0 && <Bar value={found} max={total} />}
       {open && (
         <>
           {from > 0 && (
@@ -400,8 +403,50 @@ function MonstersTab() {
 function TechniquesTab() {
   const game = useGame();
   const known = knownTechniques(game.state);
+  const reactions = reactionsFound(game.state).map((x) => x.id);
+  const combos = game.state.fights?.combos ?? [];
   return (
     <>
+      {/* Reactions and combos, found by fighting and kept for every life (roadmap stage 61). */}
+      <CodexSection
+        title={<>🌀 Reactions</>}
+        found={reactions.length}
+        total={REACTIONS.length}
+        cards={() =>
+          REACTIONS.map((x) =>
+            reactions.includes(x.id) ? (
+              <div key={x.id} className="card">
+                <strong>
+                  {MARKS[x.by].icon} {x.name}
+                </strong>
+                <span className="text-xs">{x.line}</span>
+              </div>
+            ) : (
+              <Unknown key={x.id} hint={`Land ${x.by === 'lightning' ? 'lightning' : x.by === 'ice' ? 'cold' : `a ${x.by} art`} on a foe already ${MARKS[x.on].name.toLowerCase()}.`} />
+            ),
+          )
+        }
+      />
+      {combos.length > 0 && (
+        <CodexSection
+          title={<>🎴 Combos</>}
+          found={combos.length}
+          total={0}
+          cards={() =>
+            combos.map((id) => {
+              const [a, b] = id.split('>');
+              return (
+                <div key={id} className="card">
+                  <strong>{comboName(a, b)}</strong>
+                  <span className="text-xs">
+                    {TECHNIQUES[a]?.name ?? a}, then {TECHNIQUES[b]?.name ?? b} within {COMBO_WINDOW_SEC} s: the second strikes {Math.round((COMBO_MULT - 1) * 100)}% harder.
+                  </span>
+                </div>
+              );
+            })
+          }
+        />
+      )}
       {Object.values(PATHS).map((path) => (
         <CodexSection
           key={path.id}

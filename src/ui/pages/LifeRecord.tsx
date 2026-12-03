@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { MONSTERS, TECHNIQUES } from '../../data/combat';
 import { ECHO_OPPORTUNITIES } from '../../data/lifeEchoes';
 import { realmTitle } from '../../data/realms';
@@ -10,7 +10,8 @@ import { RIVAL_BY_ID } from '../../data/rivals';
 import type { LifeMarks, LifeRecord } from '../../engine/state';
 import { lifeRecord, nameBonusPct, nameDeed, nameRank, nextRank } from '../../engine/systems/lifeMarks';
 import { Bar } from '../components';
-import { fmt } from '../format';
+import { fmt, fmtInt } from '../format';
+import { amount } from '../../engine/numText';
 import { useGame } from '../useGame';
 
 /**
@@ -160,5 +161,40 @@ export function WeaponDeedsControl({ itemId }: { itemId: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * The record of your deeds (roadmap stage 52): what every life has done, counted together. Lives
+ * before a count existed add nothing to it, so the line says "since the count began" where that matters.
+ */
+export function DeedsRecord() {
+  const s = useGame().state;
+  const st = s.stats;
+  const rows: [string, string][] = [
+    ['Foes slain', fmtInt(st.kills ?? 0)],
+    ['Foes above your realm slain', fmtInt(st.killsAboveRealm ?? 0)],
+    ['Terrors of the lands brought down', fmtInt(st.terrorsSlain ?? 0)],
+    ['Tribulations survived', fmtInt(st.tribulationsSurvived ?? 0)],
+    ['Lands seen this life', fmtInt(s.map.visited.length)],
+    ['Universes crossed into', fmtInt(st.universesVisited ?? 0)],
+    ['Works crafted (since the count began)', fmtInt(st.worksCrafted ?? 0)],
+    ['Dungeons cleared', fmtInt(st.dungeonClears ?? 0)],
+    ['The richest you ever were (since the count began)', `${amount(Math.max(st.richestStones ?? 0, s.spiritStones))} spirit stones`],
+    ['Lives lived', fmtInt(s.legacy.lives + 1)],
+  ];
+  return (
+    <section className="panel col mb-4" aria-labelledby="deeds-record-h">
+      <h3 id="deeds-record-h">The record of your deeds</h3>
+      <span className="faint text-xs">Across every life you have lived.</span>
+      <div className="kv">
+        {rows.map(([k, v]) => (
+          <Fragment key={k}>
+            <span>{k}</span>
+            <span>{v}</span>
+          </Fragment>
+        ))}
+      </div>
+    </section>
   );
 }

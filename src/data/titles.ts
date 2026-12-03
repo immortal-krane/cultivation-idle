@@ -72,7 +72,7 @@ const TITLE_KEY: Record<string, ModifierKey> = {
   tribulation: 'tribulationResistPct', lightningBody: 'tribulationResistPct', boltsInPerson: 'tribulationResistPct',
   stillHeart: 'heartDemonResist', bodyTranscendent: 'maxHpPct', heartDemons: 'heartDemonResist',
   daoMaster: 'insightPct', manyDaos: 'insightPct',
-  kills10k: 'attackPct', aboveRealm: 'attackPct', dungeon50: 'lootChancePct', worldBossGold: 'attackPct',
+  kills10k: 'attackPct', aboveRealm: 'attackPct', dungeon50: 'lootChancePct', chaosAll: 'lootChancePct', worldBossGold: 'attackPct',
   tournament: 'attackPct', elderChampion: 'attackPct', duels50: 'accuracyPct', secretRealmClear: 'lootChancePct',
   inheritance: 'insightPct', hunter: 'lootChancePct', hunter250: 'attackPct', regicide: 'attackPct',
   firstName: 'maxHpPct', firstNameHeld: 'physiquePct', upperTen: 'attackPct', upperFirst: 'attackPct', everyThrone: 'attackPct',

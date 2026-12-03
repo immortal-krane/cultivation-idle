@@ -66,7 +66,15 @@ export const VOWS: VowDef[] = [
   { id: 'bareBody', name: 'Vow of the Bare Body', icon: '🩸', description: '25% less attack and health', imprintPct: 50, modifiers: [{ key: 'attackPct', value: -25 }, { key: 'maxHpPct', value: -25 }] },
   { id: 'emptyHands', name: 'Vow of Empty Hands', icon: '🫳', description: '30% less skill XP and 20% less skill speed', imprintPct: 40, modifiers: [{ key: 'skillXpPct', value: -30 }, { key: 'skillSpeedPct', value: -20 }] },
   { id: 'fewYears', name: 'Vow of Few Years', icon: '⏳', description: '40% less lifespan', imprintPct: 40, modifiers: [{ key: 'lifespanPct', value: -40 }] },
+  // A harder life by choice (roadmap stages 53 and 57): the whole world against you, not one number.
+  { id: 'huntedLife', name: 'Vow of the Hunted Life', icon: '👁️', description: "foes strike 25% harder, breakthroughs are 10 points harder, and heaven's hunters come from Foundation; 25% more drops", imprintPct: 50, modifiers: [{ key: 'breakthroughChance', value: -10 }, { key: 'lootChancePct', value: 25 }] },
 ];
+
+/** The Vow of the Hunted Life: how much harder foes strike, and the realm heaven's hunters come from (Foundation). */
+export const HUNTED_FOE_PCT = 25;
+export const HUNTED_FROM_REALM = 2;
+/** Whether this life is sworn to the Vow of the Hunted Life. */
+export const huntedLife = (state: { legacy: { vow: string | null } }): boolean => state.legacy.vow === 'huntedLife';
 
 export const ECHO_BY_ID: Record<string, EchoDef> = Object.fromEntries(ECHOES.map((e) => [e.id, e]));
 export const VOW_BY_ID: Record<string, VowDef> = Object.fromEntries(VOWS.map((v) => [v.id, v]));

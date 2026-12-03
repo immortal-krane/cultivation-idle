@@ -27,7 +27,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 152;
+export const SAVE_VERSION = 155;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus';
 
@@ -715,6 +715,8 @@ export interface DungeonRecord {
    * with and the time it had taken. Resumed without paying the entry again; null when none waits.
    */
   paused?: { index: number; hp: number; elapsed: number } | null;
+  /** Clears of its chaos version (roadmap stage 61, Release 3). */
+  chaosClears?: number;
 }
 
 export interface CraftingState {
@@ -834,7 +836,7 @@ export interface Goal {
  * always; only below `value`% vitality; only with qi above `value`%; only against bosses and lords;
  * or only once the path's stacks (venom, the element chain, intent) reach `value`.
  */
-export type ArtRuleKind = 'always' | 'hpBelow' | 'qiAbove' | 'bosses' | 'stacks';
+export type ArtRuleKind = 'always' | 'hpBelow' | 'qiAbove' | 'bosses' | 'stacks' | 'windup' | 'finisher';
 export interface ArtRule {
   when: ArtRuleKind;
   value?: number;
@@ -935,6 +937,8 @@ export type ActionState =
       until?: { itemId: string; qty: number };
       /** Stop at the end of a run once your healing items are down to this many (roadmap stage 52). */
       keepHeal?: number;
+      /** The chaos version (roadmap stage 61, Release 3): every foe with a habit, less healing between floors. */
+      chaos?: boolean;
     }
   | { type: 'invasion'; index: number };
 
@@ -1063,6 +1067,48 @@ export interface RenownState {
   bought: string[];
 }
 
+/** Reactions and combos found (roadmap stage 61, Release 1; data/moments.ts). Kept for every later life. */
+export interface FightsState {
+  reactions: string[];
+  combos: string[];
+  /** This life's arts cast at bosses, by how often (roadmap stage 61, Release 3): the most is remembered. */
+  bossCasts: Record<string, number>;
+  /** The art you cast most at bosses in your last life: a named boss opens ready for it. */
+  favourite: string | null;
+}
+
+export function freshFights(): FightsState {
+  return { reactions: [], combos: [], bossCasts: {}, favourite: null };
+}
+
+/** What a fight is reading (roadmap stage 61, Release 1; systems/moments.ts). Starts again with each foe. */
+export interface FightRead {
+  /** Seconds this foe has stood. */
+  clock: number;
+  /** The element lingering on the foe, and the seconds it has left. */
+  mark: { el: import('../data/moments').MarkElement; sec: number; by?: string } | null;
+  /** The mark beneath it, held over from the element before; a new element can react with either. */
+  held: { el: import('../data/moments').MarkElement; sec: number; by?: string } | null;
+  /** The last art that set the foe up, when, and whether a reaction came of it. */
+  setup: { id: string; at: number } | null;
+  /** Seconds a waiter keeps the guard open. */
+  opened: number;
+  /** A surge has readied a turned blow. */
+  turn: boolean;
+  /** The last named moment, for the fight screen, and the seconds it stays. */
+  shown: { text: string; sec: number } | null;
+  /** Seconds a greater realm still presses on you (roadmap stage 61, Release 2). */
+  pressed?: number;
+  /** Held back: the share your blows land for, and its blows on you are divided by. Absent is not held back. */
+  heldBack?: number;
+  /** This foe was sensed before it came. */
+  sensed?: boolean;
+  /** A learning foe: the times it has taken each art this fight (roadmap stage 61, Release 3). */
+  taken?: Record<string, number>;
+  /** The art it has learned and guards against, if any. */
+  learned?: string | null;
+}
+
 export function freshRenown(): RenownState {
   return { day: -1, lands: {}, rumour: null, nemesis: null, mask: null, hero: null, bought: [] };
 }
@@ -1174,6 +1220,8 @@ export interface CombatState {
   cloud?: { stacks: number; sec: number };
   /** The painter's creatures off the page (roadmap stage 41, systems/paintings.ts), until the ink runs. */
   painted?: Painting[];
+  /** Marks, setups, surges and broken blows (roadmap stage 61, systems/moments.ts). Optional, so a fight saved before loads. */
+  read?: FightRead;
 }
 
 export interface Painting {
@@ -1544,6 +1592,10 @@ export interface PlayerState {
   learnedTechniques: string[];
   /** The belt you are fighting with right now, for the active path. */
   loadout: (string | null)[];
+  /** A second path from Nascent Soul, its arts at part strength (roadmap stage 61, Release 3). Null for none. */
+  secondPath: PathId | null;
+  /** Its own belt of three. */
+  secondBelt: (string | null)[];
   /**
    * One saved belt per path. Switching paths restores the belt you last used on it, so changing
    * your mind is not a re-equipping chore.
@@ -2537,6 +2589,10 @@ export interface GameState {
   natures: NaturesState;
   circle: CircleState;
   renown: RenownState;
+  /** Reactions and combos found (roadmap stage 61). Kept for every later life. */
+  fights: FightsState;
+  /** Fight a foe below your realm at its measure (roadmap stage 61, Release 2): more insight, a rarer drop. */
+  holdBack: boolean;
   /** Refining a Foundation or Golden Core a grade higher (systems/dantianRefining.ts). */
   dantianWork: { target: 'foundation' | 'core' | null; progress: number; retryAt: number };
   /** The story (data/story.ts, systems/story.ts): this life's origin, what has been told, and the choices made. */
@@ -2681,6 +2737,8 @@ export function createInitialState(seed: number, now: number): GameState {
       deviations: 0,
       learnedTechniques: [],
       loadout: [null, null, null, null],
+      secondPath: null,
+      secondBelt: [null, null, null],
       gearByPath: {},
       artRules: {},
       loadouts: {
@@ -2896,6 +2954,8 @@ export function createInitialState(seed: number, now: number): GameState {
     natures: freshNatures(),
     circle: freshCircle(),
     renown: freshRenown(),
+    fights: freshFights(),
+    holdBack: false,
     story: { origin: null, seen: [], queue: [], choices: {}, world: null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {} },
     equipment: { weapon: null, robe: null, treasure: null },
     skills: {
@@ -2966,6 +3026,8 @@ function ledgerHour(s: GameState): StoneLedgerHour {
 export function earnStones(s: GameState, amount: number, kind: string): void {
   s.spiritStones += amount;
   if (!amount) return;
+  // The richest you ever were, for the record of your deeds (roadmap stage 52).
+  if (s.spiritStones > (s.stats.richestStones ?? 0)) s.stats.richestStones = s.spiritStones;
   const h = ledgerHour(s);
   h.earned[kind] = (h.earned[kind] ?? 0) + amount;
 }

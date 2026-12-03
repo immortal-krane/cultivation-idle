@@ -17,6 +17,7 @@ import { ITEM_LIST, ITEMS } from '../data/items';
 import { REALMS } from '../data/realms';
 import { OPPORTUNITIES } from '../data/opportunities';
 import { FEED_XP } from '../data/beasts';
+import { LINE_CORE_ITEMS } from '../data/lineCores';
 import { AMMO_TIERS } from '../data/ammo';
 
 // Every material the finished pages ask for in the later realms can be had by the realm that asks
@@ -80,7 +81,8 @@ it('the later realms ask only for what can be had by then', () => {
 // recipe, a trial, a room, a Gu, an encounter, a beast's meal, divination, a Dao breakthrough or the
 // runes. Marsh Toad Venom dropped and was sold for the whole of the game and nothing used it.
 it('every material that can be had is used by something', () => {
-  const used = new Set<string>(['refining_stone', 'fate_thread', 'star_fragment', ...Object.keys(FEED_XP)]);
+  // Line cores are fed to a beast of their kind (data/lineCores.ts), as plain cores are.
+  const used = new Set<string>(['refining_stone', 'fate_thread', 'star_fragment', ...Object.keys(FEED_XP), ...LINE_CORE_ITEMS.map((i) => i.id)]);
   // Arrows and spare parts are spent by their paths' arts in a fight (roadmap stage 41, data/ammo.ts).
   for (const a of AMMO_TIERS) used.add(a.id);
   // Refined materials are worked into a craft from its setup, and into inventions (roadmap stage 58).

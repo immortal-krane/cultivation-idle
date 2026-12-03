@@ -101,6 +101,14 @@ export interface DeviceSettings {
   chronicleFinds: boolean;
   /** The low drone under the music, which swells and falls like waves (Drysh, 2026-11-30: wanted it off, the rest kept). */
   drone: boolean;
+  /**
+   * Flashes and shake (roadmap stage 61, Release 2): a foe lit as it is struck, you shaking when hit,
+   * the white of a bolt. A switch of its own, apart from Reduced motion, for players who want the
+   * movement and not the flashing.
+   */
+  flashes: boolean;
+  /** Advice in a fight by hand (roadmap stage 61): on for new cultivators until Foundation, or always, or never. */
+  battleAdvice: 'auto' | 'on' | 'off';
   /** The walk's Draw/Sheathe key, as a KeyboardEvent code (world3d/sword.ts): the first key the walk lets you change. */
   swordKey: string;
   /**
@@ -108,6 +116,8 @@ export interface DeviceSettings {
    * and what going anyway costs (roadmap stage 59, systems/beforeYouGo.ts). On until switched off.
    */
   readyList: boolean;
+  /** The edge of the screen answers what you are doing (roadmap stage 52, ui/ScreenEdge.tsx). On until switched off. */
+  screenEdge: boolean;
 }
 
 /** The walk's own keys, which the Draw/Sheathe key may not take (world3d/WalkMode.tsx). */
@@ -212,7 +222,10 @@ const DEFAULTS: DeviceSettings = {
   chronicleCrafts: true,
   chronicleFinds: true,
   readyList: true,
+  screenEdge: true,
   drone: true,
+  flashes: true,
+  battleAdvice: 'auto',
 };
 
 /**
@@ -248,6 +261,9 @@ export function reconcile(saved: Partial<DeviceSettings> | null): DeviceSettings
   if (!Array.isArray(merged.navOrder) || merged.navOrder.some((x) => typeof x !== 'string')) merged.navOrder = [];
   if (typeof merged.galaxyList !== 'boolean') merged.galaxyList = false;
   if (typeof merged.readyList !== 'boolean') merged.readyList = true;
+  if (typeof merged.flashes !== 'boolean') merged.flashes = true;
+  if (typeof merged.screenEdge !== 'boolean') merged.screenEdge = true;
+  if (!['auto', 'on', 'off'].includes(merged.battleAdvice)) merged.battleAdvice = 'auto';
   if (!Array.isArray(merged.pinnedWorlds) || merged.pinnedWorlds.some((x) => typeof x !== 'string')) merged.pinnedWorlds = [];
   if (!Array.isArray(merged.auctionWatch) || merged.auctionWatch.some((x) => typeof x !== 'string')) merged.auctionWatch = [];
   if (!Array.isArray(merged.navFolded) || merged.navFolded.some((x) => typeof x !== 'string')) merged.navFolded = [];

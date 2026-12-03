@@ -1,6 +1,6 @@
 import { fetchSupporterMarks } from '../platform/supporter';
 import { useEffect, useState } from 'react';
-import { BOARDS, RANKING_TIERS, rankingTierOf, type BoardId, type RankingTierId } from '../data/heavenlyRanking';
+import { BOARDS, RANKING_TIERS, rankingTierOf, YOUNG_MAX_YEARS, type BoardId, type RankingTierId } from '../data/heavenlyRanking';
 import { RACE_BY_ID } from '../data/races';
 import { realmStageName } from '../data/realms';
 import { challengeBlocker, entryKey, rankingIneligible, rankingRow, trustedBuild, type RankingEntry } from '../engine/systems/heavenlyRanking';
@@ -42,6 +42,7 @@ export function HeavenlyRanking() {
     if (rows?.length) void fetchSupporterMarks(rows.map((e) => e.user_id)).then(setMarked);
   }, [rows]);
 
+  const def0 = BOARDS.find((b) => b.id === board)!;
   const load = async (refresh = false) => {
     setError(null);
     try {
@@ -49,9 +50,11 @@ export function HeavenlyRanking() {
       setRows(got);
       if (s.online.ranked && me) {
         const mine = rankingRow(game);
-        const value = { realm: mine.realm * 10 + mine.stage, power: mine.power, kills: mine.kills, achievements: mine.achievements, wealth: mine.wealth, eternity: mine.eternity }[board];
-        // Your place among the realms shown; none among realms that are not your own.
-        setPlace(realms && (mine.realm < realms.min || mine.realm > realms.max) ? null : await placeOn(board, value, realms));
+        const standing = mine.realm * 10 + mine.stage;
+        const value = { realm: standing, power: mine.power, kills: mine.kills, achievements: mine.achievements, wealth: mine.wealth, eternity: mine.eternity, crafted: mine.crafted ?? 0, feared: mine.feared ?? 0, young: standing }[board];
+        // Your place among the realms shown; none among realms that are not your own, nor on Young Talents once past it.
+        const outside = (realms && (mine.realm < realms.min || mine.realm > realms.max)) || (def0.young && (mine.age ?? 0) > YOUNG_MAX_YEARS);
+        setPlace(outside ? null : await placeOn(board, value, realms));
       } else setPlace(null);
     } catch {
       setRows([]);
@@ -123,7 +126,7 @@ export function HeavenlyRanking() {
   // An edited save (systems/heavenlyRanking.ts): said once, where joining would be, never as an alert.
   const ineligible = rankingIneligible(s);
   const valueOf = (e: RankingEntry) =>
-    board === 'realm' ? realmStageName(e.realm, e.stage) : board === 'power' ? `⚔ ${fmt(e.power)}` : board === 'wealth' ? `${fmt(e.wealth)} stones` : board === 'eternity' ? `rung ${fmt(e.eternity ?? 0, 0)}` : fmt(board === 'kills' ? e.kills : e.achievements, 0);
+    board === 'realm' || board === 'young' ? realmStageName(e.realm, e.stage) : board === 'crafted' ? `${fmt(e.crafted ?? 0, 0)} works` : board === 'feared' ? `${fmt(e.feared ?? 0, 0)} slain` : board === 'power' ? `⚔ ${fmt(e.power)}` : board === 'wealth' ? `${fmt(e.wealth)} stones` : board === 'eternity' ? `rung ${fmt(e.eternity ?? 0, 0)}` : fmt(board === 'kills' ? e.kills : e.achievements, 0);
 
   return (
     <div className="col" style={{ gap: 12 }}>

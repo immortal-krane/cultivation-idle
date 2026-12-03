@@ -1,3 +1,4 @@
+import { buildForm } from './artForms';
 import { buildCreatedArt, CREATED_ART_REALM } from './createdArts';
 import { terrorMonsters } from './terrors';
 import { DAOS } from './daos';
@@ -9,6 +10,7 @@ import { ladderTechniques } from './techniqueLadder';
 import { addCatalogueDrops, catalogueTechniques } from './catalogueArts';
 import type { DamageType, LootEntry, MonsterDef, PathDef, PathId, RegionDef, TechniqueDef } from './types';
 import { AMMO } from './ammo';
+import { LINE_CORE_CHANCE, LINE_CORE_SOURCES } from './lineCores';
 import { floorChapters } from './chapterFloor';
 import { vaultGuardians } from './roads';
 
@@ -591,6 +593,7 @@ function createdBaseline(path: PathId): TechniqueDef | undefined {
   return TECHNIQUE_TABLE[`lad_${path}_17_s`] ?? techniques.filter((t) => t.path === path && (t.realm ?? 0) <= CREATED_ART_REALM).sort((a, b) => (b.realm ?? 0) - (a.realm ?? 0))[0];
 }
 const CREATED = new Map<string, TechniqueDef | undefined>();
+const FORMED = new Map<string, TechniqueDef | undefined>();
 /**
  * Every art by id. An art made from two mastered Daos (`dao:qiang:lightning+spear`) is built the first
  * time it is asked for and kept apart, so the catalogue's lists never take it in.
@@ -598,12 +601,18 @@ const CREATED = new Map<string, TechniqueDef | undefined>();
 export const TECHNIQUES: Record<string, TechniqueDef> = new Proxy(TECHNIQUE_TABLE, {
   get(t, k) {
     const v = t[k as string];
-    if (v !== undefined || typeof k !== 'string' || !k.startsWith('dao:')) return v;
+    if (v !== undefined || typeof k !== 'string') return v;
+    // A changed form of an art (data/artForms.ts), built from the original whenever it is asked for.
+    if (k.startsWith('form:')) {
+      if (!FORMED.has(k)) FORMED.set(k, buildForm(k, (id) => TECHNIQUES[id]));
+      return FORMED.get(k);
+    }
+    if (!k.startsWith('dao:')) return v;
     if (!CREATED.has(k)) CREATED.set(k, buildCreatedArt(k, createdBaseline, (d) => DAOS[d]?.name ?? d, (d) => DAOS[d]?.perLevel[0]));
     return CREATED.get(k);
   },
   has(t, k) {
-    return k in t || (typeof k === 'string' && k.startsWith('dao:') && !!buildCreatedArt(k, createdBaseline, (d) => DAOS[d]?.name ?? d, (d) => DAOS[d]?.perLevel[0]));
+    return k in t || (typeof k === 'string' && k.startsWith('form:') && !!buildForm(k, (id) => TECHNIQUES[id])) || (typeof k === 'string' && k.startsWith('dao:') && !!buildCreatedArt(k, createdBaseline, (d) => DAOS[d]?.name ?? d, (d) => DAOS[d]?.perLevel[0]));
   },
 });
 
@@ -894,6 +903,8 @@ const EXTRA_LOOT: Record<string, LootEntry[]> = {
 for (const b of BEAST_SPECIES) {
   if (b.eggSource) (EXTRA_LOOT[b.eggSource.monsterId] ??= []).push({ itemId: b.eggItem, min: 1, max: 1, chance: b.eggSource.chance });
 }
+// Cores of a beast's own line (roadmap stage 56, data/lineCores.ts).
+for (const l of LINE_CORE_SOURCES) (EXTRA_LOOT[l.monsterId] ??= []).push({ itemId: l.itemId, min: 1, max: 1, chance: LINE_CORE_CHANCE });
 for (const m of monsters) {
   if (MEAT_BEASTS.includes(m.id)) m.loot.push({ itemId: 'beast_meat', min: 1, max: 1 + m.realm, chance: 0.6 });
   m.loot.push(...(EXTRA_LOOT[m.id] ?? []));

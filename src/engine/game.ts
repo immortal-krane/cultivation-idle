@@ -1,4 +1,9 @@
 import { seasonToxicityMult, tickSeasonWarning } from './systems/weather';
+import { WOUNDS } from '../data/aroundFights';
+import { seeDoctor, woundHealRate } from './systems/aroundFights';
+import { setSecondBelt, setSecondPath } from './systems/secondPath';
+import { learnForm, writeSlip } from './systems/artForms';
+import type { FormKind } from '../data/artForms';
 import { faceHunters, tickJealousy } from './systems/jealousy';
 import { applyStanding, setStanding } from './systems/standing';
 import { toggleRemindMe } from './systems/reminders';
@@ -17,6 +22,7 @@ import { planBatch, queueFeeders, queuePlan } from './systems/batchPlan';
 import { deleteRoutine, loadPlanned, planRoutine, rememberJob, removeRestock, saveRoutine, setRestock } from './systems/routines';
 import { forgeAffix, mergeWeapons } from './systems/gearForge';
 import { createArt, nameOwnDao } from './systems/createdArts';
+import type { ArtTrade } from '../data/createdArts';
 import { faceAllChallenges, faceChallenge } from './systems/challenges';
 import { layDownBody, specialiseBody } from './systems/physique';
 import { awayQueue, queueBefore, type AwayQueue } from './systems/awayQueue';
@@ -509,7 +515,9 @@ export class Game implements GameContext {
         // Cannot Be Hurt: injuries heal faster.
         // Without End: pills do not run down while you are away.
         if (b.kind === 'pill' && offline && atUnity(s, 'eternity')) continue;
-        b.remainingSec -= b.kind === 'injury' ? dt * (1 + abilityValue(s, 'oblivion') / 100) : dt;
+        // A fight's wound heals faster at rest (roadmap stage 61, Release 2).
+        const rest = b.kind === 'injury' && b.id in WOUNDS ? woundHealRate(s) : 1;
+        b.remainingSec -= b.kind === 'injury' ? dt * (1 + abilityValue(s, 'oblivion') / 100) * rest : dt;
         if (b.remainingSec <= 0) expired = true;
       }
       if (expired) {
@@ -1574,7 +1582,7 @@ export class Game implements GameContext {
   }
 
   /** Enter a dungeon, for `runs` runs or (unset) for as long as you can pay. */
-  startDungeon(dungeonId: string, runs?: number, stops: { until?: { itemId: string; qty: number }; keepHeal?: number } = {}): void {
+  startDungeon(dungeonId: string, runs?: number, stops: { until?: { itemId: string; qty: number }; keepHeal?: number; chaos?: boolean } = {}): void {
     if (this.inSecretRealm()) return;
     const previous = { action: this.state.action, combat: this.state.combat };
     const left = pauseDungeon(this.state);
@@ -2850,6 +2858,49 @@ export class Game implements GameContext {
     return ok;
   }
 
+  // ── Before and after the fight (roadmap stage 61, Release 2) ─────
+  /** Fight foes below your realm at their measure, or at your own. Takes hold from the next foe. */
+  setHoldBack(on: boolean): void {
+    this.state.holdBack = on;
+    this.save();
+    this.commit();
+  }
+
+  /**
+   * A second path from Nascent Soul (roadmap stage 61, Release 3), or none. Choosing one opens the
+   * arts its level has already reached; the belt is cleared when the path changes.
+   */
+  setSecondPath(path: PathId | null): void {
+    if (setSecondPath(this, path)) this.save();
+    this.commit();
+  }
+
+  /** An art on the second belt's place, or that place emptied. */
+  setSecondBelt(slot: number, techniqueId: string | null): void {
+    if (setSecondBelt(this.state, slot, techniqueId)) this.save();
+    this.commit();
+  }
+
+  /** Learn a changed form an art offers (systems/artForms.ts); the original is kept. */
+  learnForm(baseId: string, kind: FormKind): void {
+    if (learnForm(this, baseId, kind)) this.save();
+    this.commit();
+  }
+
+  /** Write a Perfected art into a jade slip (systems/artForms.ts). */
+  writeSlip(artId: string): void {
+    if (writeSlip(this, artId)) this.save();
+    this.commit();
+  }
+
+  /** A town doctor sees to every fight wound, for a fee. */
+  seeDoctor(): boolean {
+    const ok = seeDoctor(this);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
   // ── Hunting by hand (docs/SPEC.md (M19), M19.6) ────────────────
   // Blows are frequent, so they change the state without saving; a kill saves.
   huntStrike(monsterId: string, burst = false): HandBlow | null {
@@ -3199,8 +3250,8 @@ export class Game implements GameContext {
   }
 
   /** Make an art of your own from two mastered Daos (systems/createdArts.ts). */
-  createArt(a: DaoId, b: DaoId): string | null {
-    const r = createArt(this, a, b);
+  createArt(a: DaoId, b: DaoId, trade: ArtTrade | null = null): string | null {
+    const r = createArt(this, a, b, trade);
     this.commit();
     return r;
   }

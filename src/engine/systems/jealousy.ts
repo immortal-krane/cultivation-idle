@@ -1,3 +1,4 @@
+import { HUNTED_FROM_REALM, huntedLife } from '../../data/legacy';
 import { REALMS } from '../../data/realms';
 import { addStat, earnStones, type GameContext, type GameState } from '../state';
 import { gainInsight } from './dao';
@@ -118,6 +119,9 @@ export function faceHunters(g: GameContext): { result: DuelResult; text: string 
 /** The tick: jealousy cooling in quiet years, and the hunters' coming and going. */
 export function tickJealousy(g: GameContext, dt: number): void {
   const s = g.state;
+  // The Vow of the Hunted Life: heaven watches from Foundation, never below the pip its hunters come at.
+  const hunted = huntedLife(s) && s.player.realm >= HUNTED_FROM_REALM;
+  if (hunted && heaven(s).jealousy < HUNT_PIP) heaven(s).jealousy = HUNT_PIP;
   if (!s.heaven || !s.heaven.jealousy) return;
   const h = heaven(s);
   const now = s.time.worldSec;
@@ -129,7 +133,7 @@ export function tickJealousy(g: GameContext, dt: number): void {
     h.quietSec = now;
     g.log(`👁️ Quiet years pass, and heaven's jealousy cools (${h.jealousy} of ${MAX_JEALOUSY}).`, 'info');
   }
-  if (h.jealousy < HUNT_PIP || hidden || s.player.realm < JEALOUSY_REALM) {
+  if (h.jealousy < HUNT_PIP || hidden || (s.player.realm < JEALOUSY_REALM && !hunted)) {
     h.huntDueSec = -1;
     return;
   }

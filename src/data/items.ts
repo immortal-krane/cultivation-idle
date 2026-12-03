@@ -18,6 +18,9 @@ import { PAST_99_ITEMS } from './pastNinetyNine';
 import { GLYPH_ITEMS } from './enchanting';
 import { GATHER_TOOL_ITEMS } from './gatheringTools';
 import { BLADE_POISON_ITEMS, buildElixir, REFINED_ITEMS } from './refined';
+import { buildSlip, SLIP_PREFIX } from './jadeSlips';
+import { TECHNIQUES } from './combat';
+import { LINE_CORE_ITEMS } from './lineCores';
 import { HIDDEN_ITEMS } from './hiddenRecipes';
 import { GARDEN_ITEMS } from './garden';
 import { FISHING_ITEMS } from './fishing';
@@ -104,8 +107,8 @@ const list: ItemDef[] = [
   },
   {
     id: 'body_tempering_pill', name: 'Body Tempering Pill', category: 'pill', icon: '🟠', sellPrice: 30,
-    description: 'Burns through the flesh, leaving it harder than before.',
-    pill: { toxicity: 6, buff: { id: 'bodyTempering', name: 'Tempered Body', modifiers: [{ key: 'maxHpPct', value: 15 }, { key: 'physiqueFlat', value: 10 }], durationSec: 600 } },
+    description: 'Burns through the flesh, leaving it harder than before, and burns out a poison a fight left. Cures Poisoned.',
+    pill: { toxicity: 6, cleanse: ['poisoned'], buff: { id: 'bodyTempering', name: 'Tempered Body', modifiers: [{ key: 'maxHpPct', value: 15 }, { key: 'physiqueFlat', value: 10 }], durationSec: 600 } },
   },
   // A training session's push (players, 2026-11-21): half an hour, toxicity like any pill. The arrays
   // (data/formations.ts) are the lasting, slot-costly kind; glyphs and forged gear the kind you wear.
@@ -116,13 +119,13 @@ const list: ItemDef[] = [
   },
   {
     id: 'still_soul_pill', name: 'Still Soul Pill', category: 'pill', icon: '🪷', sellPrice: 140,
-    description: 'Quiets the mind around the soul: for half an hour, nurturing it goes faster.',
-    pill: { toxicity: 8, buff: { id: 'stillSoul', name: 'Still Soul', modifiers: [{ key: 'soulPacePct', value: 40 }], durationSec: 1800 } },
+    description: 'Quiets the mind around the soul: for half an hour, nurturing it goes faster. Cures a Soul Scar.',
+    pill: { toxicity: 8, cleanse: ['soulScar'], buff: { id: 'stillSoul', name: 'Still Soul', modifiers: [{ key: 'soulPacePct', value: 40 }], durationSec: 1800 } },
   },
   {
     id: 'spirit_condensing_pill', name: 'Spirit Condensing Pill', category: 'pill', icon: '🔵', sellPrice: 70,
-    description: 'Releases a burst of refined qi straight into the dantian.',
-    pill: { toxicity: 8, cultivation: 400 },
+    description: 'Releases a burst of refined qi straight into the dantian, warm enough to thaw Cold Qi.',
+    pill: { toxicity: 8, cultivation: 400, cleanse: ['coldQi'] },
   },
   {
     id: 'vitality_pill', name: 'Vitality Restoration Pill', category: 'pill', icon: '💚', sellPrice: 28,
@@ -156,8 +159,8 @@ const list: ItemDef[] = [
   },
   {
     id: 'meridian_mending_pill', name: 'Meridian Mending Pill', category: 'pill', icon: '🩹', sellPrice: 70,
-    description: 'Knits torn meridians. Cures Meridian Injury and Qi Deviation.',
-    pill: { toxicity: 6, cleanse: ['meridianInjury', 'qiDeviation'] },
+    description: 'Knits torn meridians. Cures Meridian Injury, Cracked Meridians and Qi Deviation.',
+    pill: { toxicity: 6, cleanse: ['meridianInjury', 'crackedMeridians', 'qiDeviation'] },
   },
   {
     id: 'purity_refining_pill', name: 'Purity Refining Pill', category: 'pill', icon: '💎', sellPrice: 160,
@@ -653,7 +656,7 @@ const list: ItemDef[] = [
   { id: 'craft_treatise', name: 'Treatise on the Crafts', category: 'pill', icon: '📜', sellPrice: 500, description: 'Somebody wrote down what took them a lifetime. (Double experience in every profession for 30 min. Now and then in the chest of a dungeon at your own level.)', pill: { toxicity: 0, book: true, buff: { id: 'craftTreatise', name: 'Treatise on the Crafts', modifiers: [{ key: 'skillXpPct', value: 100 }], durationSec: 1800 } } },
   { id: 'bodhi_insight_pill', name: 'Bodhi Insight Pill', category: 'pill', icon: '🍃', sellPrice: 4450, description: 'For half an hour every thought arrives finished. (+30% insight for 30 min)', pill: { toxicity: 10, buff: { id: 'bodhiInsight', name: 'Bodhi Insight', modifiers: [{ key: 'insightPct', value: 30 }], durationSec: 1800 } } },
   { id: 'void_crossing_pill', name: 'Void Crossing Pill', category: 'pill', icon: '🌫️', sellPrice: 20600, description: 'A step taken halfway into nothing, and back. (+12% breakthrough chance into Void Refinement)', pill: { toxicity: 35, breakthroughBonus: 0.12, breakthroughRealm: 6 } },
-  { id: 'blood_jade_rebirth_pill', name: 'Blood Jade Rebirth Pill', category: 'pill', icon: '🫀', sellPrice: 3780, description: 'Restores 600,000 vitality and cures Meridian Injury, Qi Deviation and Heart Demon.', pill: { toxicity: 10, heal: 600000, cleanse: ['meridianInjury', 'qiDeviation', 'heartDemon'] } },
+  { id: 'blood_jade_rebirth_pill', name: 'Blood Jade Rebirth Pill', category: 'pill', icon: '🫀', sellPrice: 3780, description: 'Restores 600,000 vitality and cures Meridian Injury, Cracked Meridians, Qi Deviation and Heart Demon.', pill: { toxicity: 10, heal: 600000, cleanse: ['meridianInjury', 'crackedMeridians', 'qiDeviation', 'heartDemon'] } },
   { id: 'tribulation_lotus_pill', name: 'Tribulation Lotus Pill', category: 'pill', icon: '⚡', sellPrice: 8380, description: 'Lightning recognises its own. (+35% tribulation resistance for 60 min)', pill: { toxicity: 16, buff: { id: 'tribulationLotus', name: 'Lotus of Lightning', modifiers: [{ key: 'tribulationResistPct', value: 35 }], durationSec: 3600 } } },
   { id: 'immortal_peach_pill', name: 'Immortal Peach Pill', category: 'pill', icon: '🌸', sellPrice: 16600, description: 'Adds 50 years of lifespan and 20 Qi Purity. Each further one adds half the years.', pill: { toxicity: 20, lifespan: 50, purity: 20 } },
 ];
@@ -794,7 +797,7 @@ for (const base of list) {
   if (base.equip) base.grade = SECT_GEAR_IDS.has(base.id) ? 'superior' : 'common';
 }
 
-const all = [...list, ...variants];
+const all = [...list, ...variants, ...LINE_CORE_ITEMS];
 
 const ITEM_TABLE: Record<string, ItemDef> = Object.fromEntries(all.map((i) => [i.id, i]));
 /**
@@ -807,13 +810,20 @@ const FORGED = new Map<string, ItemDef | undefined>();
 export const ITEMS: Record<string, ItemDef> = new Proxy(ITEM_TABLE, {
   get(t, k) {
     const v = t[k as string];
-    if (v !== undefined || typeof k !== 'string' || !k.includes('@')) return v;
+    if (v !== undefined || typeof k !== 'string') return v;
+    // A jade slip carrying an art and its maker's name (roadmap stage 61, data/jadeSlips.ts).
+    if (k.startsWith(SLIP_PREFIX)) {
+      if (!FORGED.has(k)) FORGED.set(k, buildSlip(k, (id) => TECHNIQUES[id]));
+      return FORGED.get(k);
+    }
+    if (!k.includes('@')) return v;
     // An invented elixir (roadmap stage 58, data/refined.ts) or a forged piece.
     if (!FORGED.has(k)) FORGED.set(k, buildElixir(k) ?? buildForgedItem(k, (id) => t[id]));
     return FORGED.get(k);
   },
   has(t, k) {
     if (k in t) return true;
+    if (typeof k === 'string' && k.startsWith(SLIP_PREFIX)) return !!buildSlip(k, (id) => TECHNIQUES[id]);
     return typeof k === 'string' && k.includes('@') && !!(buildElixir(k) ?? buildForgedItem(k, (id) => t[id]));
   },
 });

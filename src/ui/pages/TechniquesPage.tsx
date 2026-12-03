@@ -1,4 +1,7 @@
 import { MASTERY_TIERS, PATHS, TECHNIQUE_LIST, TECHNIQUES } from '../../data/combat';
+import { JOB_LINES, jobOf, milestoneGift } from '../../data/moments';
+import { roleOf } from '../../data/techniqueRole';
+import { combosWith } from '../../engine/systems/moments';
 import type { ArtRuleKind } from '../../engine/state';
 import { GameIcon } from '../art/GameIcon';
 import { elementArt, pathArt } from '../art/gameArt';
@@ -34,6 +37,11 @@ import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import './cultivation.css';
 import { AMMO } from '../../data/ammo';
+import { FORM_TIER, FORM_USES, formable, FORMS, type FormKind } from '../../data/artForms';
+import { formProgress, formsOffered, ownArts, slipBlocker } from '../../engine/systems/artForms';
+import { SLIP_COST, SLIP_TIER } from '../../data/jadeSlips';
+import { SECOND_BELT_SIZE, SECOND_PATH_REALM, SECOND_PATH_SHARE, SECOND_PATH_XP_SHARE } from '../../data/deeperFights';
+import { secondArts, secondPathChoices, secondPathOpen } from '../../engine/systems/secondPath';
 
 const PATH_ORDER: PathId[] = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan', 'gong', 'kuilei', 'hua', 'shu', 'soul', 'spell', 'poison', 'formation'];
 
@@ -51,12 +59,12 @@ export function TechniquesPage() {
   const p = s.player;
   const mismatch = weaponMismatch(s);
   const [tab, setTab] = usePageTab('techniques', TECHNIQUE_TAB_IDS, 'belt');
-  const available = TECHNIQUE_LIST.filter(
+  const available = [...TECHNIQUE_LIST, ...ownArts(s)].filter(
     (t) => t.path === p.activePath && p.learnedTechniques.includes(t.id) && techniqueReached(s, t),
   );
   // Known but out of reach: most often arts a past life remembered (Remembered Arts), which ask
   // the realm and path level again. They used to be left off the belt with no word why (cerel).
-  const waiting = TECHNIQUE_LIST.filter(
+  const waiting = [...TECHNIQUE_LIST, ...ownArts(s)].filter(
     (t) => t.path === p.activePath && p.learnedTechniques.includes(t.id) && !techniqueReached(s, t),
   );
 
@@ -78,6 +86,7 @@ export function TechniquesPage() {
         <SupremeSlot />
         <DomainPanel />
       </div>
+      <SecondPathPanel />
 
       <div className="section-title">What {PATHS[p.activePath].name} Knows</div>
       <div className="muted text-sm mb-3 detail-2">
@@ -256,6 +265,8 @@ const RULES: { when: ArtRuleKind; name: string; unit?: string; start?: number }[
   { when: 'qiAbove', name: 'Only with qi above', unit: '%', start: 60 },
   { when: 'bosses', name: 'Only against bosses and lords' },
   { when: 'stacks', name: 'Only once stacks reach', unit: 'stacks', start: 5 },
+  { when: 'windup', name: 'As the foe gathers for its blow' },
+  { when: 'finisher', name: 'Just before a finisher is ready' },
 ];
 
 /**
@@ -308,7 +319,7 @@ function LoadoutPanel() {
   const p = s.player;
   const stats = playerStats(s, game.mods());
   const econ = loadoutEconomy(s, stats);
-  const available = TECHNIQUE_LIST.filter(
+  const available = [...TECHNIQUE_LIST, ...ownArts(s)].filter(
     (t) => t.path === p.activePath && p.learnedTechniques.includes(t.id) && techniqueReached(s, t),
   );
   const over = econ.resourceDemandPerMin > econ.resourceIncomePerMin || econ.qiDemandPerMin > econ.qiIncomePerMin;
@@ -427,6 +438,81 @@ function TechniqueEffectLines({ t, eff }: { t: TechniqueDef; eff: number }) {
   );
 }
 
+/** An art's job, the gift its next mastery tier brings, and the combos found with it (roadmap stage 61). */
+function ArtMoments({ t, tier }: { t: TechniqueDef; tier: number }) {
+  const s = useGame().state;
+  const role = roleOf(t);
+  const job = jobOf(role);
+  const next = MASTERY_TIERS[tier + 1];
+  const gift = next ? milestoneGift(tier + 1, role) : null;
+  const combos = combosWith(s, t.id);
+  if (!job && !gift && combos.length === 0) return null;
+  return (
+    <div className="col text-xs" style={{ gap: 2 }}>
+      {job && <span className="muted">{JOB_LINES[job]}</span>}
+      {gift && (
+        <span className="faint detail-2">
+          At {next!.name}, {gift}.
+        </span>
+      )}
+      {combos.map((x) => (
+        <span key={x.name} className="jade">
+          🎴 {x.name}: {x.first}, then {x.second}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * A changed form (roadmap stage 61): how far the art is toward one, and once it is offered, a button
+ * for each form. The original is kept.
+ */
+function FormLine({ t }: { t: TechniqueDef }) {
+  const game = useGame();
+  const s = game.state;
+  if (!formable(t)) return null;
+  const offered = formsOffered(s, t);
+  if (offered.length) {
+    return (
+      <div className="col" style={{ gap: 4 }}>
+        <span className="jade text-xs">🌀 Used in earnest, it offers a changed form. The original is kept.</span>
+        <div className="row wrap" style={{ gap: 6 }}>
+          {offered.map((k: FormKind) => (
+            <button key={k} className="small" onClick={() => game.learnForm(t.id, k)} title={FORMS[k].says}>
+              {FORMS[k].name}: {FORMS[k].says}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  const { uses, perfected } = formProgress(s, t);
+  if (!uses && !perfected) return null;
+  if ((Object.keys(FORMS) as FormKind[]).every((k) => s.player.learnedTechniques.includes(`form:${k}:${t.id}`))) return null;
+  return (
+    <span className="faint text-xs detail-2">
+      🌀 Toward a changed form: {Math.min(uses, FORM_USES)} of {FORM_USES} blows landed on bosses or foes above you{perfected ? '' : `, and ${MASTERY_TIERS[FORM_TIER].name}`}.
+    </span>
+  );
+}
+
+/** Write a Perfected art into a jade slip that carries your name (roadmap stage 61). */
+function SlipButton({ t }: { t: TechniqueDef }) {
+  const game = useGame();
+  const s = game.state;
+  if (t.innate || t.id.startsWith('form:') || masteryTier(s, t.id) < SLIP_TIER) return null;
+  const blocked = slipBlocker(s, t);
+  return (
+    <div className="row wrap" style={{ gap: 6, alignItems: 'center' }}>
+      <button className="small" disabled={!!blocked} onClick={() => game.writeSlip(t.id)}>
+        🀄 Write a jade slip
+      </button>
+      <span className="faint text-xs">{blocked ?? `${SLIP_COST.map((c) => `${c.qty} ${ITEMS[c.itemId]?.name}`).join(', ')}: it teaches the art under your name`}</span>
+    </div>
+  );
+}
+
 function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: boolean }) {
   const game = useGame();
   const s = game.state;
@@ -444,7 +530,8 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
   return (
     <div className={`card ${learned ? '' : 'locked'}`}>
       <div className="spread">
-        <strong>{learned ? t.name : '???'}</strong>
+        {/* Great Perfection writes the art's name in gold (roadmap stage 61). */}
+        <strong className={learned && tier >= MASTERY_TIERS.length - 1 ? 'gold' : undefined}>{learned ? t.name : '???'}</strong>
         <GradeTag grade={t.grade} />
       </div>
       <div className="faint text-xs">
@@ -482,6 +569,9 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
             <span className="faint">{tier > 0 && `effect ${pct(masteryEffectMult(tier) - 1)} · `}{uses} casts</span>
           </div>
           {next && <Bar kind="violet" value={uses - MASTERY_TIERS[tier].uses} max={next.uses - MASTERY_TIERS[tier].uses} />}
+          <ArtMoments t={t} tier={tier} />
+          <FormLine t={t} />
+          <SlipButton t={t} />
           {carried && (
             <span className="faint text-xs">
               Starts from half of {TECHNIQUES[carried.id].name}’s mastery, an earlier chapter of its family.
@@ -504,6 +594,61 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
 // ── Supreme Inheritance Arts and the Nine Sages (systems/supreme.ts) ─────────
 
 /** The slot for a Supreme Inheritance Art, held on any path. */
+/**
+ * A second path from Nascent Soul (roadmap stage 61, Release 3): its arts on a belt of three of their
+ * own, cast beside yours at part strength. Before then, one line says when it opens.
+ */
+function SecondPathPanel() {
+  const game = useGame();
+  const s = game.state;
+  const p = s.player;
+  if (!secondPathOpen(s)) {
+    return (
+      <section className="panel mb-4">
+        <span className="faint text-sm">A second path opens at {REALMS[SECOND_PATH_REALM].name}: a few of another path's arts, cast beside your own.</span>
+      </section>
+    );
+  }
+  const second = p.secondPath && p.secondPath !== p.activePath ? p.secondPath : null;
+  const arts = secondArts(s);
+  const belt = p.secondBelt ?? [];
+  return (
+    <section className="panel col mb-4" style={{ gap: 6 }}>
+      <div className="spread wrap">
+        <strong>Second Path</strong>
+        <select aria-label="Second path" value={second ?? ''} onChange={(e) => game.setSecondPath((e.target.value || null) as PathId | null)} style={{ maxWidth: '100%' }}>
+          <option value="">· None ·</option>
+          {secondPathChoices(s).map((id) => (
+            <option key={id} value={id}>
+              {PATHS[id].name} (level {pathLevel(s, id)})
+            </option>
+          ))}
+        </select>
+      </div>
+      <span className="muted text-sm">
+        Its arts strike, mend, strengthen and hold at {Math.round(SECOND_PATH_SHARE * 100)}% strength, paid in your qi. Each kill teaches it {Math.round(SECOND_PATH_XP_SHARE * 100)}% of what it teaches your own path, and opens its arts as it grows. Arts that need their path's own fight (a resource, stacks, arrows, beasts) cannot go on it.
+      </span>
+      {second &&
+        (arts.length ? (
+          <div className="col" style={{ gap: 4 }}>
+            {Array.from({ length: SECOND_BELT_SIZE }, (_, i) => (
+              <select key={i} aria-label={`Second path slot ${i + 1}`} value={belt[i] ?? ''} onChange={(e) => game.setSecondBelt(i, e.target.value || null)} style={{ maxWidth: '100%' }}>
+                <option value="">· Empty ·</option>
+                {arts.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </select>
+            ))}
+          </div>
+        ) : (
+          <span className="faint text-sm">No art of {PATHS[second].name} fits yet. Fight with it held and its level opens them.</span>
+        ))}
+    </section>
+  );
+}
+
 function SupremeSlot() {
   const game = useGame();
   const s = game.state;

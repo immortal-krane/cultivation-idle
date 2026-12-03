@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CREATED_ART_COST, CREATED_ART_MAX, CREATED_ART_REALM, DAO_FACETS, SYNERGIES } from '../../data/createdArts';
+import { CREATED_ART_COST, CREATED_ART_MAX, CREATED_ART_REALM, DAO_FACETS, DRAWBACKS, EXTRAS, SYNERGIES, type Drawback, type Extra } from '../../data/createdArts';
 import { ALL_DAO_ORDER, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
@@ -16,10 +16,13 @@ export function CreatedArtsSection() {
   const [a, setA] = useState<DaoId | ''>('');
   const [b, setB] = useState<DaoId | ''>('');
   const [said, setSaid] = useState<string | null>(null);
+  const [drawback, setDrawback] = useState<Drawback | ''>('');
+  const [extra, setExtra] = useState<Extra>('harder');
+  const trade = drawback ? { drawback, extra } : null;
   if (s.player.realm < CREATED_ART_REALM - 2) return null;
   const first = (mastered.includes(a as DaoId) ? a : mastered[0]) as DaoId | undefined;
   const second = (mastered.includes(b as DaoId) && b !== first ? b : mastered.find((d) => d !== first)) as DaoId | undefined;
-  const p = first && second ? previewArt(s, first, second) : null;
+  const p = first && second ? previewArt(s, first, second, trade) : null;
   const made = createdArts(s);
   const label = (d: DaoId) => `${DAOS[d].name}${DAO_FACETS[d]?.delivery ? ' · lands' : ''}${DAO_FACETS[d]?.rider ? ' · rides' : ''}`;
   return (
@@ -57,12 +60,37 @@ export function CreatedArtsSection() {
               ))}
             </select>
           </div>
+          <div className="row wrap" style={{ gap: 6 }}>
+            <select aria-label="A drawback, if you take one" value={drawback} onChange={(e) => setDrawback(e.target.value as Drawback | '')}>
+              <option value="">No drawback</option>
+              {(Object.keys(DRAWBACKS) as Drawback[]).map((k) => (
+                <option key={k} value={k}>
+                  {DRAWBACKS[k].name}: {DRAWBACKS[k].says}
+                </option>
+              ))}
+            </select>
+            {drawback && (
+              <>
+                <span className="muted">for</span>
+                <select aria-label="What the drawback buys" value={extra} onChange={(e) => setExtra(e.target.value as Extra)}>
+                  {(Object.keys(EXTRAS) as Extra[]).map((k) => (
+                    <option key={k} value={k}>
+                      {EXTRAS[k].name}: {EXTRAS[k].says}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
+          </div>
+          <span className="faint text-xs">
+            A drawback is optional and buys one extra effect. Only one paid in your own vitality makes the art Forbidden; the others are a plain trade.
+          </span>
           {p?.def && (
             <div className="card col" style={{ gap: 4 }}>
               <strong>{p.def.name}</strong>
               <span className="text-sm">
                 ×{p.def.damageMult}
-                {p.def.hits ? ` × ${p.def.hits} hits` : ''} {p.def.damageType ?? 'physical'} damage · every {p.def.cooldownSec}s
+                {p.def.hits ? ` × ${p.def.hits} hits` : ''} {p.def.damageType ?? 'physical'} damage · every {p.def.cooldownSec}s · {p.def.qiCost} qi
                 {p.def.cannotMiss ? ' · cannot miss' : ''}
                 {p.def.bossMult ? ` · ×${p.def.bossMult} on bosses` : ''}
                 {p.def.stunSec ? ` · stuns ${p.def.stunSec}s` : ''}
@@ -85,7 +113,7 @@ export function CreatedArtsSection() {
                   <button
                     className="primary small"
                     onClick={() => {
-                      const id = game.createArt(first!, second!);
+                      const id = game.createArt(first!, second!, trade);
                       if (id) setSaid(`Made: ${TECHNIQUES[id]?.name}.`);
                     }}
                   >

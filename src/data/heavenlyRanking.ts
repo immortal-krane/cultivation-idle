@@ -8,16 +8,24 @@ import { REALMS } from './realms';
 // can hide anyone from the dashboard. Stored in Supabase (supabase/migrations/005_heavenly_ranking.sql),
 // published by platform/heavenlyRanking.ts, fought by engine/systems/heavenlyRanking.ts.
 
-export type BoardId = 'realm' | 'power' | 'kills' | 'achievements' | 'wealth' | 'eternity';
+export type BoardId = 'realm' | 'power' | 'kills' | 'achievements' | 'wealth' | 'eternity' | 'crafted' | 'feared' | 'young';
 
-export const BOARDS: { id: BoardId; name: string; column: string; says: string }[] = [
+/** `deeds`: read from the columns migration 033 adds (empty until it is run). `young`: only those this young in this life. */
+export const BOARDS: { id: BoardId; name: string; column: string; says: string; deeds?: true; young?: true }[] = [
   { id: 'realm', name: 'Realm', column: 'standing', says: 'The highest cultivation, then the highest combat power.' },
   { id: 'power', name: 'Combat Power', column: 'power', says: 'The strongest in a fight, by the number rivals and beasts are held against.' },
   { id: 'kills', name: 'Beasts Slain', column: 'kills', says: 'Every monster brought down, idle or by hand.' },
   { id: 'achievements', name: 'Achievements', column: 'achievements', says: 'Achievements earned, across every life.' },
   { id: 'wealth', name: 'Wealth', column: 'wealth', says: 'Spirit stones held.' },
   { id: 'eternity', name: 'Endless Ladder', column: 'eternity', says: 'The highest rung of True Eternity’s ladder. It has no top.' },
+  // More boards (roadmap stage 52): the craftsman, the young and the feared.
+  { id: 'crafted', name: 'Master Crafters', column: 'crafted', says: 'Works made at every craft, across every life.', deeds: true },
+  { id: 'feared', name: 'Most Feared', column: 'feared', says: 'Foes slain above your own realm, and the terrors of the lands.', deeds: true },
+  { id: 'young', name: 'Young Talents', column: 'standing', says: 'The highest cultivation among those not yet a hundred years old in this life.', deeds: true, young: true },
 ];
+
+/** Young Talents: this life's age, in years, at or under which a cultivator is counted. */
+export const YOUNG_MAX_YEARS = 100;
 
 /**
  * The realms the ranking is split into (ElOP: mortal, heavenly, immortal and beyond), so a cultivator
@@ -88,7 +96,7 @@ export function wealthCeiling(realm: number): number {
 
 /**
  * The most achievements a cultivator can hold in their `lives`-th life, standing at `realm`
- * (supabase/migrations/025_ranking_true_counts.sql holds the same, and a test checks they agree).
+ * (supabase/migrations/025_ranking_true_counts.sql, raised by 032 for the chaos achievements, holds the same, and a test checks they agree).
  * Some need lives (The Wheel Turns, Never Alone, Samsara: AchievementDef.needs), and in a first life
  * no realm above the one you stand at has been reached, since a realm never falls within a life.
  * Vrekar (2026-11-22) showed all 186 in a third life: two of those cannot be had before the fourth.

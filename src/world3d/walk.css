@@ -222,6 +222,8 @@
   text-align: center;
 }
 .walk-toast:empty { display: none; }
+/* Battle advice (roadmap stage 61): one line just above the toast, wherever the toast sits. */
+.walk-toast.walk-advice { transform: translate(-50%, -52px); pointer-events: none; }
 
 /* Heaven's storm overhead (Roadmap stage 2): the bolt count and what the last one did, under the header. */
 .walk-storm {

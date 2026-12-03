@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { itemName } from '../../data/itemNames';
 import { WearForThis } from '../WearForThis';
+import { KeepUpSeat } from '../KeepUp';
 import { goalHave } from '../../engine/systems/presets';
 import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
@@ -136,6 +137,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
 
       {def.kind !== 'passive' && <WorkQueue skill={skill} />}
       {def.kind !== 'passive' && <WearForThis what={def.name} />}
+      {def.kind !== 'passive' && <KeepUpSeat when="profession" />}
       {skill === 'formations' && <FormationSlots />}
       {skill === 'forging' && <GearForge />}
 

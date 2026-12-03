@@ -15,15 +15,21 @@ import { GearSets } from '../GearSets';
 import { wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { MONSTERS, PATHS, REGIONS, regionFloor, TECHNIQUES } from '../../data/combat';
+import { MARKS } from '../../data/moments';
+import { marksOn, surgeOf } from '../../engine/systems/moments';
 import { gradeMult, gradeNameOf, ITEM_LIST, ITEMS } from '../../data/items';
 import { compareItems, itemName } from '../../data/itemNames';
 import { alreadyKnows, itemCount } from '../../engine/systems/inventory';
 import { MANUALS } from '../../data/manuals';
+import { SENSE_DANGER_HOLD_SEC } from '../../data/aroundFights';
+import { dangerous, pressureSec, sensesDanger } from '../../engine/systems/aroundFights';
+import { learns, remembered } from '../../engine/systems/foesThatLearn';
+import { CHAOS_AFTER, CHAOS_HEAL_SHARE, CHAOS_RARE_CHANCE } from '../../data/deeperFights';
 import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
 import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS, VAULT_DUNGEONS } from '../../data/dungeons';
-import { AUTO_HEAL_DESPERATE, beastLore, elementMultiplier, enemyStrikeChance, realmSuppression, resourceValue, resumeBlocker, yourStrikeChance } from '../../engine/systems/combat';
+import { AUTO_HEAL_DESPERATE, beastLore, chaosOpen, chaosPrize, elementMultiplier, fightHabit, enemyStrikeChance, realmSuppression, resourceValue, resumeBlocker, yourStrikeChance } from '../../engine/systems/combat';
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ConfirmButton, ElementTag, PageHeader, PageTabs, SteadySelect } from '../components';
@@ -284,6 +290,7 @@ function FoeSearch({ regions, perJob, setPerJob, keepHeal, setKeepHeal }: { regi
         </label>
           </div>
         </details>
+        <HoldBackSwitch />
       </div>
       {q && (
         hits.length ? (
@@ -351,6 +358,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
         <PowerTag power={powerAgainst(me, monsterDuelStats(m), true).theirs} mine={myPower} />
       </div>
       <HabitLine monsterId={m.id} />
+      <BeforeTheFight monsterId={m.id} />
       {soulWeak(m.name) && <div className="text-xs violet">Spiritually weak: its armour turns less of a soul blow.</div>}
       <LoreLine monsterId={m.id} />
       {/* Quieter panels (roadmap stage 34): the card leads with what decides the fight (its realm,
@@ -572,11 +580,12 @@ function BattlePanel() {
             </div>
             <strong>{s.player.name}</strong>
             {wornTitle(s) && <span className="text-xs"><TitleTag state={s} /></span>}
-            <BesideYou attack={stats.attack} />
+            <BesideYou attack={stats.attack} blows={blows} />
           </div>
           <Bar kind="hp" tall trail value={s.player.hp} max={stats.maxHp} label={`${fmtBar(s.player.hp)} / ${fmtBar(stats.maxHp)}`} />
           <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)}`} />
           <Bar kind="gold" value={resourceValue(s)} max={path.resourceMax} label={`${path.resourceName} ${Math.floor(resourceValue(s))} / ${path.resourceMax}`} />
+          <SurgeLine />
           {AMMO[path.id] && <Quiver />}
           {path.id === 'hua' && <Canvas />}
           {path.id === 'shu' && <Page />}
@@ -658,6 +667,32 @@ function BattlePanel() {
             {c.effects.shredSec > 0 && <span className="tag">🧪 Corroded {Math.round(c.effects.shredPct)}%</span>}
             {c.effects.dots.length > 0 && <span className="tag">🔯 Arrays ×{c.effects.dots.length}</span>}
             {c.chain > 1 && <span className="tag">🔮 Chain ×{c.chain}</span>}
+            {marksOn(c).map((x) => (
+              <span key={x.el} className="tag" title="An element lingering on the foe. Another element can react with it.">
+                {MARKS[x.el].icon} {MARKS[x.el].name} {Math.ceil(x.sec)}s
+              </span>
+            ))}
+            {(c.read?.opened ?? 0) > 0 && <span className="tag">🪟 Guard open</span>}
+            {(c.read?.pressed ?? 0) > 0 && (
+              <span className="tag danger-text" title="A greater realm presses on you: your strikes and arts come slower for a few seconds.">
+                ⛰️ Pressed {Math.ceil(c.read!.pressed!)}s
+              </span>
+            )}
+            {c.read?.learned && TECHNIQUES[c.read.learned] && (
+              <span className="tag warning-text" title="It has learned this art: it lands for less against this foe, and holds it for less.">
+                🧠 Guards your {TECHNIQUES[c.read.learned].name}
+              </span>
+            )}
+            {c.read?.heldBack !== undefined && (
+              <span className="tag" title="Fought at its measure: twice the insight, and rare drops twice as often. Never more spirit stones.">
+                🤲 Holding back
+              </span>
+            )}
+            {c.read?.shown && (
+              <span className="tag jade" role="status">
+                {c.read.shown.text}
+              </span>
+            )}
             <DomainTag />
             <SupremeTag />
           </div>
@@ -915,10 +950,12 @@ function HabitLine({ monsterId }: { monsterId: string }) {
 
 /** The habit in the fight now: the tide's stacks, the shell up, the last stand. */
 function HabitTag() {
-  const c = useGame().state.combat;
+  const game = useGame();
+  const c = game.state.combat;
   if (!c) return null;
   const m = MONSTERS[c.monsterId];
-  const id = habitOf(m);
+  // Every foe of a chaos run has a habit (roadmap stage 61, Release 3).
+  const id = fightHabit(m, game.state);
   if (!id) return null;
   if (id === 'venomTide') return c.habit?.stacks ? <span className="tag danger-text">🌊 Venom tide ×{c.habit.stacks}</span> : null;
   if (id === 'stoneShell') return (c.effects.shellSec ?? 0) > 0 ? <span className="tag warning-text">🪨 Stone shell</span> : null;
@@ -1377,6 +1414,7 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
       >
         Enter dungeon
       </button>
+      <ChaosButton dungeonId={dungeonId} runs={runs} />
       <details className="text-sm" style={{ flexBasis: '100%' }}>
         <summary className="muted">Stop early when…</summary>
         <div className="col stack-1" style={{ marginTop: 4 }}>
@@ -1452,14 +1490,27 @@ function Quiver() {
 }
 
 /** Who fights beside you, by name (roadmap stage 56): beasts, puppets and the rest, each striking as you watch. */
-function BesideYou({ attack }: { attack: number }) {
+function BesideYou({ attack, blows }: { attack: number; blows: ShownBlow[] }) {
   const s = useGame().state;
   const allies = combatAllies(s, attack).filter((a) => a.name);
   if (!allies.length) return null;
+  // Each one drawn in a frame of its own beside you, lifting as it strikes (roadmap stage 56). The
+  // frame holds its emblem until its portrait is painted.
+  const striking = new Set(blows.flatMap((b) => (b.kind === 'strike' && b.by === 'ally' && b.who ? [b.who] : [])));
   return (
-    <span className="text-xs muted beside-you">
-      Beside you: {allies.map((a) => `${a.icon} ${a.name}`).join(' · ')}
-    </span>
+    <div className="beside-you" aria-label="Beside you">
+      <span className="text-xs muted">Beside you</span>
+      <ul className="ally-row">
+        {allies.map((a, i) => (
+          <li key={`${a.name}-${i}`} className={`ally-figure${striking.has(`${a.icon} ${a.name}`) ? ' striking' : ''}`}>
+            <span className="ally-frame" aria-hidden="true">
+              {a.icon}
+            </span>
+            <span className="text-xs">{a.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -1471,4 +1522,85 @@ function LearnedMark({ itemId }: { itemId: string }) {
   const s = useGame().state;
   if (!ITEMS[itemId]?.teaches || !alreadyKnows(s, itemId)) return null;
   return <span className="jade"> ✓ learned</span>;
+}
+
+/** Under the resource bar, once it is full: what the next damaging art's surge does (roadmap stage 61). */
+function SurgeLine() {
+  const s = useGame().state;
+  const c = s.combat;
+  const path = PATHS[s.player.activePath];
+  const surge = surgeOf(path.id);
+  if (!c || !surge || resourceValue(s) < path.resourceMax) return null;
+  const wait = c.cooldowns.surge ?? 0;
+  return <span className="text-xs jade">{wait > 0 ? `Full. It surges again in ${Math.ceil(wait)}s.` : `Full: the next damaging art surges, ${surge.line}.`}</span>;
+}
+
+/**
+ * Holding back (roadmap stage 61, Release 2): a switch beside the queue, for foes below your realm.
+ * Said in full beside it, since it changes every lesser fight.
+ */
+function HoldBackSwitch() {
+  const game = useGame();
+  const on = !!game.state.holdBack;
+  return (
+    <label className="row text-sm" style={{ gap: 6 }} title="Foes below your realm are fought at their measure: a longer, closer fight, for twice the insight and rare drops twice as often. Never more spirit stones.">
+      <input type="checkbox" checked={on} onChange={(e) => game.setHoldBack(e.target.checked)} />
+      <span className="muted">Hold back against lesser foes</span>
+    </label>
+  );
+}
+
+/** What waits before this fight (roadmap stage 61, Release 2): a greater realm's pressure, a danger sensed, holding back. */
+function BeforeTheFight({ monsterId }: { monsterId: string }) {
+  const s = useGame().state;
+  const m = MONSTERS[monsterId];
+  const press = pressureSec(s, m);
+  const danger = dangerous(m);
+  const sensed = danger && sensesDanger(s, m);
+  const held = !!s.holdBack && m.realm < s.player.realm;
+  const learner = learns(m);
+  const memory = remembered(s, m);
+  const shield = s.talismanBelt.find((id) => !!id && ITEMS[id]?.talisman?.combat?.kind === 'shield' && itemCount(s, id) > 0);
+  if (!press && !danger && !held && !learner) return null;
+  return (
+    <div className="col text-xs">
+      {press > 0 && <span className="danger-text">Its realm presses on you: your strikes and arts come slower for {press} s as the fight begins. A steadier Dao Heart shortens it.</span>}
+      {sensed && (
+        <span className="jade">
+          Your Sense will feel it coming: its first blow waits {SENSE_DANGER_HOLD_SEC} s{shield ? `, and your ${ITEMS[shield].name} goes up` : '. A shield talisman on your belt would go up too'}.
+        </span>
+      )}
+      {danger && !sensed && <span className="muted">Your Sense is too dull to feel it coming. More Spiritual Sense would.</span>}
+      {held && <span className="muted">🤲 Held back: fought at its measure, for twice the insight and rare drops twice as often.</span>}
+      {memory && <span className="warning-text">🧠 It remembers your {TECHNIQUES[memory].name} from your last life: it opens ready for it.</span>}
+      {learner && !memory && <span className="muted">It learns: cast the same art at it too often and it guards against it.</span>}
+    </div>
+  );
+}
+
+/**
+ * A dungeon's chaos version (roadmap stage 61, Release 3): after ten clears, every foe with a habit and
+ * less healing between floors, for a chaos cache. Before then, how many clears are left.
+ */
+function ChaosButton({ dungeonId, runs }: { dungeonId: string; runs: number }) {
+  const game = useGame();
+  const s = game.state;
+  const d = DUNGEON_BY_ID[dungeonId];
+  if (!d || d.key) return null;
+  const rec = s.dungeonRecords[dungeonId];
+  const clears = rec?.clears ?? 0;
+  const prize = chaosPrize(d);
+  if (!chaosOpen(s, dungeonId)) {
+    return <span className="faint text-xs" style={{ flexBasis: '100%' }}>🌀 Its chaos opens after {CHAOS_AFTER} clears ({clears} so far).</span>;
+  }
+  return (
+    <div className="col" style={{ flexBasis: '100%', gap: 4 }}>
+      <button disabled={s.spiritStones < d.entryStones} onClick={() => game.startDungeon(dungeonId, runs || undefined, { chaos: true })}>
+        🌀 Enter its chaos{rec?.chaosClears ? ` (${rec.chaosClears} cleared)` : ''}
+      </button>
+      <span className="faint text-xs">
+        Every foe has a habit, and vitality returns at {Math.round(CHAOS_HEAL_SHARE * 100)}% between floors. Its cache: half again the chest's spirit stones, and {Math.round(CHAOS_RARE_CHANCE * 100)}% at {prize ? (ITEMS[prize.itemId]?.name ?? prize.itemId) : 'its rarest drop'}.
+      </span>
+    </div>
+  );
 }

@@ -4,6 +4,7 @@ import { Modal } from './components';
 import { forgetTypedSearch, typedSearch } from './typedSearch';
 import { recentFor, searchHits, type Hit } from './quickSearchData';
 import { PAGE_SHORTCUTS } from './shortcuts';
+import { quickActions, type QuickAction } from './quickActions';
 import { useGame } from './useGame';
 
 /**
@@ -12,7 +13,8 @@ import { useGame } from './useGame';
  * there. Only what you have found or opened: it is a way around the game, not a list of spoilers.
  */
 export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: string) => void; onClose: () => void }) {
-  const s = useGame().state;
+  const game = useGame();
+  const s = game.state;
   // What was typed into the box that stood in while this was fetched (ui/LazyWait.tsx), carried on.
   const [q, setQ] = useState(typedSearch);
   useEffect(() => forgetTypedSearch, []);
@@ -24,9 +26,18 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: st
   // not the character, so each is checked again against this one: a fresh cultivator is not shown
   // what an advanced one found.
   const recent = query ? [] : recentFor(s, recentHits());
-  const shown = query ? hits.slice(0, 30) : recent;
-  const pick = (h: Hit | undefined) => {
+  const actions = quickActions(game, query);
+  const found = query ? hits.slice(0, 30) : recent;
+  // What can be done comes first, then where to go.
+  const shown: (Hit | QuickAction)[] = [...actions, ...found];
+  const pick = (h: Hit | QuickAction | undefined) => {
     if (!h) return;
+    if ('run' in h) {
+      const page = h.run(game);
+      if (page) onGo(page);
+      onClose();
+      return;
+    }
     rememberHit(h);
     onGo(h.page, h.focus);
     onClose();
@@ -68,7 +79,7 @@ export function QuickSearch({ onGo, onClose }: { onGo: (page: string, focus?: st
         {shown.map((h, i) => (
           <button key={h.key} type="button" role="option" aria-selected={i === at} className={`quick-hit ${i === at ? 'active' : ''}`} onClick={() => pick(h)}>
             <span>{h.label}</span>
-            <span className="faint text-xs">{h.kind}</span>
+            <span className="faint text-xs">{'run' in h ? 'Do' : h.kind}</span>
           </button>
         ))}
       </div>
