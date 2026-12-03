@@ -14,9 +14,10 @@ wrong even if it works.
 | Command | Use |
 | --- | --- |
 | `npm run dev` | dev server on 5173 (`.claude/launch.json` has `game` and `game-offline`) |
-| `npm run verify` | lint, typecheck, unit tests, contrast, build, Playwright. Run before claiming anything is healthy |
-| `npm test` | Vitest only |
-| `npx tsc -b --noEmit` | typecheck. Plain `tsc --noEmit` checks nothing (solution file) |
+| `npm run verify` | lint, typecheck, unit tests, contrast, build, Playwright. Only inside `/ship-game` (see "Testing a change") |
+| `npm test -- <file> -t "<case>"` | Vitest, one file and case. Unfiltered only inside `/ship-game` |
+| `npm run a11y -- <spec> --grep "<case>" --project=<project>` | Playwright, one spec and case. Projects: `desktop`, `phone`, `desktop-walk`, `phone-walk` |
+| `npx tsc -b --noEmit` | typecheck, only inside `/ship-game`. Plain `tsc --noEmit` checks nothing (solution file) |
 | `npm run deploy` then `npm run headers` | ship the web build to Cloudflare Pages, then prove the security headers arrived and every file comes back as itself |
 | `npm run notfound` | serve `dist/` on Cloudflare's own local server: a missing file must answer 404, kept by nobody |
 | `npm run itch-check` | build, zip and test the itch build. Writes `ascendant-dao-itch.zip` |
@@ -26,9 +27,33 @@ wrong even if it works.
 
 `/ship-game` runs the whole release (verify, commit, push, deploy, headers); `/ship-game itch` adds the zip.
 
-**The machine is slow and often overloaded.** Timeouts under load are not failures. Rerun the
-failing part with fewer workers before believing it: `npx vitest run --maxWorkers=4`,
-`npx playwright test --workers=2 --last-failed`. Run long suites in the background.
+## Testing a change
+
+After adding, changing, fixing or removing game behaviour, run only the tests that directly cover
+that change.
+
+- If the owner names test files, stay within those files.
+- If one case proves the change, run that case and stop. Run several cases only when they cover
+  distinct parts of the change.
+- Game logic: `npm test -- <test-file> -t "<case name>"`. UI behaviour:
+  `npm run a11y -- <spec-file> --grep "<case name>" --project=<affected-project>`. Example: a change to
+  the beast-feeding purity cap alone runs
+  `npm test -- src/engine/beastEvolution.test.ts -t "beast cores raise purity"`.
+- Reuse an existing test when it covers the behaviour. If coverage is missing, add a focused test to
+  the normal suite (`src/**/*.test.ts`, `e2e/`), so it also runs at release.
+- A bug: reproduce the failure before fixing it, when practical. A removal: test what the player
+  should experience afterwards.
+- Confirm the intended cases actually ran. If the filter selects zero cases or skips them all, correct
+  the filter. If a case fails, investigate and rerun the same selection.
+- Once the relevant cases pass, report the exact command and its result, then stop.
+
+Full verification runs only when the owner invokes `/ship-game`; never invoke it on their behalf.
+During ordinary coding, skip unfiltered test suites, project-wide lint and type checks, standalone
+production builds and `npm run verify`. When the owner runs `/ship-game`, it uses its full release checks.
+
+**The machine is slow and often overloaded.** Timeouts under load are not failures. Rerun the same
+selection with fewer workers before believing it: add `--maxWorkers=4` (Vitest) or `--workers=2`
+(Playwright). Run long suites in the background.
 
 **Browser-test ports.** Each checkout serves Playwright on its own ports (`scripts/e2e-port.mjs`: main
 uses 4173-4175 and 4183, each worktree a block from its path), and only reuses a server it started
@@ -92,7 +117,8 @@ or the "new page" popup covers every browser test.
 ## Subagents
 
 Routine work goes to the project agents in `.claude/agents/` without being asked:
-- `check-runner` (haiku): running verify, tests, lint, typecheck or builds.
+- `check-runner` (haiku): running the focused test cases for a change ("Testing a change"), or the
+  full checks when `/ship-game` asks for them.
 - `itch-packager` (haiku): building and testing the itch zip. It never uploads.
 - `small-fix` (sonnet): a clearly scoped bug. It hands back anything unclear, security, save-shape
   or balance work.
