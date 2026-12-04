@@ -69,6 +69,15 @@ export default defineConfig(({ mode }) => {
       navigateFallbackDenylist: [/^\/wiki(\/|$)/],
       // Reminders when the game is closed (roadmap stage 44, release 4): the push and click handlers.
       importScripts: ['push-sw.js'],
+      // A new version takes over as soon as it is downloaded, not once every tab of the game is closed.
+      // Waiting, it never came: a device left open stayed on a version days old, its "Reload" reloaded
+      // that version, and it could not open a save its owner's phone had written (InvisibleOP,
+      // 2026-12-04; a dozen players were still writing saves from versions 137-152). An open game
+      // keeps running and is told a new version is ready (ui/pwa/updates.ts); a piece of the old one
+      // it asks for later reloads it (ui/staleChunk.ts). The browser fetches this file afresh on every
+      // visit, so this reaches devices still on an old version too.
+      skipWaiting: true,
+      clientsClaim: true,
       runtimeCaching: [
         {
           urlPattern: ({ url }) => /\/assets\/WalkMode-/.test(url.pathname),

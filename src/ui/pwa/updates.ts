@@ -1,11 +1,11 @@
 import { registerSW } from 'virtual:pwa-register';
+import { reloadToNewest } from './reloadToNewest';
 
 /** How often an open game looks for a new version. */
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
 
 let needRefresh = false;
 let offlineReady = false;
-let update: ((reload?: boolean) => Promise<void>) | null = null;
 const listeners = new Set<() => void>();
 let version = 0;
 const notify = () => {
@@ -14,7 +14,16 @@ const notify = () => {
 };
 
 export function registerUpdates(): void {
-  update = registerSW({
+  // The new version takes over by itself (vite.config.ts, skipWaiting): a page that was running the
+  // old one sees its worker change, and the prompt says a new version is ready.
+  const sw = typeof navigator !== 'undefined' ? navigator.serviceWorker : undefined;
+  if (sw?.controller) {
+    sw.addEventListener('controllerchange', () => {
+      needRefresh = true;
+      notify();
+    });
+  }
+  registerSW({
     immediate: true,
     onNeedRefresh() {
       needRefresh = true;
@@ -51,6 +60,6 @@ export const updateStore = {
     notify();
   },
   async apply() {
-    await update?.(true);
+    await reloadToNewest();
   },
 };
