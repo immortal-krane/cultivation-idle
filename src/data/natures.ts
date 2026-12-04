@@ -129,6 +129,11 @@ export const REACT_EVERY_DAYS = 10;
 /** Warmth a pleasing deed brings, and what a deed they mind costs. */
 export const PLEASED_AFFINITY = 2;
 export const OFFENDED_AFFINITY = 3;
+/**
+ * A deed done to someone else warms a friend only so far: up to here, one short of Devoted (80,
+ * data/companionAsks.ts). Devotion is won by what you do with and for them (JOLicorice, 2026-12-03).
+ */
+export const GLAD_CEILING = 79;
 /** The same for a rival's relation to you and a disciple's loyalty. */
 export const PLEASED_RELATION = 2;
 export const OFFENDED_RELATION = 3;

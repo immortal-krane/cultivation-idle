@@ -1,3 +1,4 @@
+import { masked } from './maskFace';
 import {
   CAVE_HEAVEN_DENSITY,
   ABODE_LOCATION_BY_ID,
@@ -53,6 +54,8 @@ export function caveHeavenDensity(state: GameState): number {
 }
 
 export function qiDensity(state: GameState): number {
+  // In a mask you cannot go home: the thin qi of an open hillside (systems/maskFace.ts).
+  if (masked(state)) return ABODE_LOCATIONS[0].qiDensity;
   // A cave heaven (systems/immortal.ts) thickens the qi of the abode it grew from.
   return currentLocation(state).qiDensity * caveHeavenDensity(state);
 }

@@ -51,7 +51,9 @@ describe('the natal treasure', () => {
     expect(temperBlocker(g.state)).toMatch(/as far as you have come/);
     const grown = base * (REALMS[5].stats.attack / REALMS[1].stats.attack);
     expect(g.mods().attackFlat - before).toBeCloseTo(grown - base, 3);
-    expect(natalGrowth(g.state, weapon.id, 'critChancePct')).toBeCloseTo(1 + NATAL_SHARE_PER_REALM * 4);
+    expect(natalGrowth(g.state, weapon.id, 'attackPct')).toBeCloseTo(1 + NATAL_SHARE_PER_REALM * 4);
+    // A chance is not an amount: crit chance stays what the treasure was made with (2026-12-04).
+    expect(natalGrowth(g.state, weapon.id, 'critChancePct')).toBe(1);
   });
 
   it('tempering costs stones and refining stones, more each realm', () => {

@@ -34,6 +34,7 @@ import { addItem, anyGradeIds, haveAnyGrade, payAnyGrade } from './inventory';
 import { natalStaysNote } from './natal';
 import { currentRegionId, regionName } from './place';
 import { inSeclusion } from './seclusion';
+import { masked } from './maskFace';
 
 // Your Dao companion and close friends ask things of you, and you and your companion take to the road
 // (data/companionAsks.ts). Both run on the in-game calendar, so they happen whether you watch or not.
@@ -119,6 +120,7 @@ function makeAsk(state: GameState, def: CompanionDef): CompanionAsk | null {
 export function askBlocker(state: GameState): string | null {
   const a = state.companions.ask;
   if (!a) return 'Nobody is asking.';
+  if (askFaceAway(state)) return a.mask ? 'This was asked of your mask. Put it on to answer.' : 'This was asked of your own face. Take the mask off to answer.';
   if (a.kind === 'gift' && haveAnyGrade(state, a.itemId!) < a.qty) {
     // The ring may show one more than counts here: a natal treasure's bonded copy is not given away.
     const stays = natalStaysNote(state, anyGradeIds(a.itemId!));
@@ -130,6 +132,15 @@ export function askBlocker(state: GameState): string | null {
   }
   if (a.kind === 'meet' && currentRegionId(state) !== a.regionId) return `Go to ${regionName(a.regionId!)} first.`;
   return null;
+}
+
+/**
+ * Whether what is asked was asked of the face you are not wearing (systems/maskFace.ts). Your Dao
+ * companion knows both faces, so their asks always reach you.
+ */
+export function askFaceAway(state: GameState): boolean {
+  const a = state.companions.ask;
+  return !!a && a.id !== state.companions.partner && !!a.mask !== masked(state);
 }
 
 /** Answer what was asked: affinity, and bond when it was your Dao companion who asked. */
@@ -153,7 +164,7 @@ export function answerAsk(ctx: GameContext): string | null {
 export function declineAsk(ctx: GameContext): void {
   const s = ctx.state;
   const a = s.companions.ask;
-  if (!a) return;
+  if (!a || askFaceAway(s)) return;
   changeAffinity(ctx, a.id, -ASK_LAPSE_AFFINITY);
   s.companions.ask = null;
   ctx.invalidate();
@@ -229,7 +240,8 @@ export function tickCompanionAsks(ctx: GameContext): void {
   if (c.outing && (today >= c.outing.untilDay || !c.partner)) comeHome(ctx);
   // Behind a sealed door you cannot hear them (LauCaRo: a two-hour seclusion left companions cross at
   // "ignoring their requests"): a request waiting keeps its days until you come out, and none is made.
-  if (inSeclusion(s)) {
+  // Asked of the face you are not wearing: they cannot find you either, and wait the same way.
+  if (inSeclusion(s) || askFaceAway(s)) {
     if (c.ask) c.ask.untilDay += passed;
     return;
   }
@@ -245,7 +257,7 @@ export function tickCompanionAsks(ctx: GameContext): void {
     if (who.length && chance(s.rng, ASK_CHANCE_PER_DAY)) {
       const ask = makeAsk(s, pick(s, who));
       if (ask) {
-        c.ask = ask;
+        c.ask = masked(s) && ask.id !== c.partner ? { ...ask, mask: true } : ask;
         ctx.log(`💌 ${ask.text}`, 'info');
       }
     }

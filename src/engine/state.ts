@@ -27,7 +27,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 157;
+export const SAVE_VERSION = 158;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -86,6 +86,8 @@ export interface CompanionAsk {
   regionId: string | null;
   untilDay: number;
   text: string;
+  /** Asked of your mask, not your own face (systems/maskFace.ts). Answered only in the face it was asked of. */
+  mask?: boolean;
 }
 
 export interface PastLife {
@@ -173,6 +175,8 @@ export interface FoundedBloodline {
   modifiers: Modifier[];
   /** The body it was founded in, for the page. */
   body: string;
+  /** Bloodlines blended into it since (data/bodyRoad.ts, BLEND_MAX), each giving a share of its trait. */
+  blended: string[];
 }
 
 export interface LifetimeRecord {
@@ -182,6 +186,8 @@ export interface LifetimeRecord {
 }
 
 export interface LegacyState {
+  /** Rings of Karma (systems/karmaRings.ts): karma moved each way, in every life. Never shrinks. */
+  karmaRings: { merit: number; sin: number };
   /** The elixirs you have invented (roadmap stage 58, systems/refined.ts), by their properties; kept for every life. */
   inventions?: string[];
   /** Hidden recipes found (roadmap stage 58, data/hiddenRecipes.ts), by action id; kept for every life. */
@@ -466,6 +472,17 @@ export interface BeastInstance {
   fedAt?: number;
   /** World seconds when it last lost a fight beside you. */
   lostAt?: number;
+  /** Out hunting for materials (systems/beasts.ts, huntKills), or null at home. Missing reads as null. */
+  hunt?: BeastHunt | null;
+  /** The last few things it brought home, newest last, as "Name x2". Kept after it is called back. */
+  brought?: string[];
+}
+
+/** A beast out hunting: seconds toward the next kill, toward the next Chronicle line, and what it carries since. */
+export interface BeastHunt {
+  killSec: number;
+  reportSec: number;
+  bag: Record<string, number>;
 }
 
 /** What a bred egg carries into its incubator, and what hatches with it. */
@@ -563,6 +580,8 @@ export interface FloorEvent {
   /** A fork: the floor beyond each passage, rolled when the fork is found, and which are seen into. */
   routes?: FloorEvent[];
   seen?: boolean[];
+  /** A trapped passage: which trap (data/secretRealms.ts, TRAPS). */
+  trap?: import('../data/secretRealms').TrapKind;
   resolved: boolean;
   result: string | null;
   success: boolean | null;
@@ -815,6 +834,8 @@ export interface Buff {
   kind: 'pill' | 'technique' | 'injury' | 'state';
   modifiers: Modifier[];
   remainingSec: number;
+  /** What it leaves when it runs out, as an injury (a demonic pill's price, data/lifePills.ts). */
+  after?: { id: string; name: string; modifiers: Modifier[]; durationSec: number };
 }
 
 /** A set of gear and the belt of arts that goes with it, on one path, saved under a name. */
@@ -1089,7 +1110,11 @@ export interface RenownState {
   /** Someone sworn to surpass you: away training until `backDay`, then waiting for you from `waitingSec`. */
   nemesis: { name: string; why: string; backDay: number; heard: boolean; waitingSec: number | null } | null;
   /** A mask and false name: deeds done in it go to its own fame and infamy, until it is seen through. */
-  mask: { name: string; on: boolean; lands: Record<string, LandRenown>; exposed: boolean } | null;
+  /**
+   * `relations`: the face not worn's affinities and rival feelings (systems/maskFace.ts): your own while
+   * the mask is on, the mask's while it is off. Null once seen through.
+   */
+  mask: { name: string; on: boolean; lands: Record<string, LandRenown>; exposed: boolean; relations: import('./systems/maskFace').FaceRelations | null } | null;
   /** A hero's request taken where you are Famed: put down `qty` of a beast, counted from `since`. */
   hero: { regionId: string; monsterId: string; qty: number; since: number } | null;
   /** Black stall lots bought, as `<day>:<region>:<lot>`; only today's are kept. */
@@ -1577,6 +1602,16 @@ export interface PlayerState {
   push: { realm: number; stability: number } | null;
   /** Pushes past the goal taken into the realm you stand in: each adds to its base stats. */
   realmPush: number;
+  /** A fiercer storm asked for at the next breakthrough (systems/peak.ts, COURT_STEPS): 0 is heaven's own. */
+  courting: number;
+  /** Blood Refining (systems/karmaRings.ts): whether, and how, the blood of the slain is refined. */
+  bloodRefining: import('../data/karmaRings').BloodMode;
+  /** When blood was last refined (world seconds), which paces it to meditation's speed. */
+  bloodAt: number;
+  /** Karma refining has cost and not yet written to the log (less than a whole point). */
+  bloodOwed: number;
+  /** Heaven Looks Away (a Secret of the Heavens, data/divination.ts): the next storm comes at its gentlest. */
+  heavenAway: boolean;
   /** Qi gathered past a full peak toward its tenth level or Great Perfection (systems/peak.ts, release 3). */
   perfection: { realm: number; qi: number } | null;
   /** The realm you stand in was entered from the step past the last one's peak: which, or null. */
@@ -2629,6 +2664,8 @@ export interface GameState {
     fallen: Record<string, number>;
     repelled: number;
     lost: number;
+    /** A combat puppet posted as gate warden (systems/invasion.ts): it meets a siege nobody went out to. */
+    guard: string | null;
   };
   /** Terrors, teahouse rumours and the request board (roadmap stage 57, systems/wilds.ts). This life's. */
   wilds: WildsState;
@@ -2751,6 +2788,11 @@ export function createInitialState(seed: number, now: number): GameState {
       scene: null,
       push: null,
       realmPush: 0,
+      courting: 0,
+      bloodRefining: 'off',
+      bloodAt: 0,
+      bloodOwed: 0,
+      heavenAway: false,
       perfection: null,
       realmPerfect: null,
       enlightenment: { held: null, clock: 0, next: 0, count: 0 },
@@ -2985,7 +3027,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], secretBodies: [], inheritance: freshInheritance(), daoIdeas: {}, worlds: {}, sanctuaries: [], pinnedWorlds: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null, purity: {}, founded: null } },
+    legacy: { karmaRings: { merit: 0, sin: 0 }, lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], secretBodies: [], inheritance: freshInheritance(), daoIdeas: {}, worlds: {}, sanctuaries: [], pinnedWorlds: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null, purity: {}, founded: null } },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1, lift: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },
@@ -2999,7 +3041,7 @@ export function createInitialState(seed: number, now: number): GameState {
     bodyMethod: null,
     bodyRoad: newBodyRoad(),
     dantianWork: { target: null, progress: 0, retryAt: 0 },
-    invasion: { active: null, coming: null, nextAt: 0, fallen: {}, repelled: 0, lost: 0 },
+    invasion: { active: null, coming: null, nextAt: 0, fallen: {}, repelled: 0, lost: 0, guard: null },
     wilds: freshWilds(),
     finds: freshFinds(),
     arcs: freshArcs(),

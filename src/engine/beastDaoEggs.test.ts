@@ -7,7 +7,7 @@ import { newSimGame } from './balance/sim';
 import { eggCheck, eggRequirements } from './systems/beasts';
 
 // The Dao of Beast Taming, mastered and slotted, sets aside the Blood Jiao's and the Yin-Yang Koi's
-// bonding conditions (players, 2026-11-21).
+// bonding conditions (players, 2026-11-21), and the Moonlit Bai Ze's (2026-12-04).
 
 const JIAO = 'egg_bloodJiao';
 const KOI = 'egg_yinYangKoi';
@@ -63,9 +63,11 @@ describe('the egg conditions the Dao sets aside', () => {
     expect(hatched).toContain(SPECIES_BY_EGG[KOI].id);
   });
 
-  it('what a beast is, it stays: the divine Bai Ze is not set aside', () => {
+  it('the Bai Ze bonds with a master of beasts not born divine (hentaiko, 2026-12-04), and not before', () => {
+    expect(eggCheck(setup(ABILITY_LEVEL, true).state, BAIZE).ok).toBe(false);
     const g = setup(MAX_DAO_LEVEL, true);
-    expect(eggCheck(g.state, BAIZE).ok).toBe(false);
+    expect(eggRequirements(g.state, BAIZE).map((r) => r.status)).toEqual(['met', 'waived']);
+    expect(eggCheck(g.state, BAIZE).ok).toBe(true);
   });
 
   it('met naturally is said as met', () => {

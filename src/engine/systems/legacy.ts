@@ -7,8 +7,8 @@ import { abilityFromBirth, atUnity } from './daoAbilities';
 import { MAX_DAO_LEVEL } from '../../data/daos';
 import { ageless } from './beyondPath';
 import { clanTierIndex } from './clan';
-import { BURN_FLOOR_YEARS, HOURGLASS_DURATION_SEC, HOURGLASS_ITEM, HOURGLASS_MAX_LEVEL, HOURGLASS_SAFE_SHARE, LIFE_BURN_BY_ID, burnYears, hourglassPct, hourglassYears } from '../../data/lifespan';
-import { itemCount } from './inventory';
+import { BURN_FLOOR_YEARS, ESSENCE_DRAW, ESSENCE_ITEM, ESSENCE_PER_DRAW, HOURGLASS_DURATION_SEC, HOURGLASS_ITEM, HOURGLASS_MAX_LEVEL, HOURGLASS_SAFE_SHARE, LIFE_BURN_BY_ID, burnYears, hourglassPct, hourglassYears } from '../../data/lifespan';
+import { addItem, itemCount } from './inventory';
 import { PURITY_KEPT } from '../../data/bodyRoad';
 import {
   DEATH_AGE_MULT,
@@ -666,6 +666,40 @@ export function burnLife(g: GameContext, id: string): boolean {
   addStat(s, 'yearsBurned', years);
   g.log(`🔥 You burn ${years} years of your life: ${def.buff.name}.`, 'warning');
   g.invalidate();
+  return true;
+}
+
+// ── Years as a price (docs/LIFESPAN-CURRENCY-PLAN.md) ────────────────────────────────────────────
+
+/** The years a price of `base` scaling years costs now: as a burn's, dearer for every life burned. */
+export function yearsPrice(state: GameState, base: number): number {
+  return burnYears({ ...ESSENCE_DRAW, years: base }, state.player.realm, state.player.lifeBurned ?? 0);
+}
+
+/** Why this many years cannot be paid now, or null. */
+export function yearsBlocker(state: GameState, mods: ModifierTotals, years: number): string | null {
+  if (!state.created || state.legacy.ending) return 'There is no life to pay with.';
+  if (ageless(state)) return 'Your years have stopped counting. There are none to give.';
+  if (yearsLeft(state, mods) - years < BURN_FLOOR_YEARS) return `It would leave you fewer than ${BURN_FLOOR_YEARS} years.`;
+  return null;
+}
+
+/** Pay years from this life: a share of the whole, gone for good, and later burns dearer for it. */
+export function spendYears(g: GameContext, years: number): void {
+  const s = g.state;
+  s.player.lifeBurned = Math.min(1, (s.player.lifeBurned ?? 0) + shareOfLife(s, g.mods(), years));
+  addStat(s, 'yearsBurned', years);
+  g.invalidate();
+}
+
+/** Draw life essence: years for ESSENCE_PER_DRAW Life Essence. */
+export function drawEssence(g: GameContext): boolean {
+  const s = g.state;
+  const years = yearsPrice(s, ESSENCE_DRAW.years);
+  if (yearsBlocker(s, g.mods(), years)) return false;
+  spendYears(g, years);
+  addItem(s, ESSENCE_ITEM, ESSENCE_PER_DRAW);
+  g.log(`🩸 You draw ${years} years out of your body and press them into ${ESSENCE_PER_DRAW} Life Essence.`, 'warning');
   return true;
 }
 

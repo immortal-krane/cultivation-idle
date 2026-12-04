@@ -6,8 +6,9 @@ import { playerStats } from './stats';
 import { soulKeepsPct } from '../data/soul';
 import { breakSetbackCapHours, failBreakthrough, meditationRate } from './systems/cultivation';
 import { PERMANENT_SEC } from './systems/circulation';
+import { BREAKTHROUGH_GRADES, COURT_STEPS, courtBlocker, gradeNow, setCourting } from './systems/peak';
 import {
-  estimateTribulation, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, runTribulation, setbackCapHours, STORM_HEAL_FLOOR, stormResist, stormSetback, stormSetup, tribulationNeeds,
+  estimateTribulation, lastingCounts, LASTING_FULL, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, runTribulation, setbackCapHours, STORM_HEAL_FLOOR, stormResist, stormSetback, stormSetup, tribulationNeeds,
 } from './systems/tribulation';
 
 // Storms that ask to be prepared for (the December 2026 audit, docs/TRIBULATION_REPORT.md). Before
@@ -45,8 +46,9 @@ describe('resistance, counted in two parts', () => {
     s.daos.tribulation.level = 9;
     game.invalidate();
     const lasting = stormResist(s, game.mods());
-    expect(lasting.lastingHeld).toBeGreaterThan(MAX_LASTING_RESIST);
-    expect(lasting.total).toBeCloseTo(MAX_LASTING_RESIST);
+    expect(lasting.lastingHeld).toBeGreaterThan(LASTING_FULL);
+    expect(lasting.total).toBeCloseTo(lastingCounts(lasting.lastingHeld));
+    expect(lasting.total).toBeLessThan(MAX_LASTING_RESIST);
 
     // Brought: more wards than count.
     ward(game, 25);
@@ -56,6 +58,18 @@ describe('resistance, counted in two parts', () => {
     expect(both.wards).toBeCloseTo(MAX_WARD_RESIST);
     expect(both.total).toBeCloseTo(MAX_RESIST);
     expect(stormSetup(game, t).resist).toBeCloseTo(MAX_RESIST);
+  });
+
+  it('counts lasting resistance whole to 30%, then five points a doubling, and never reaches the ceiling', () => {
+    expect(lastingCounts(0.2)).toBeCloseTo(0.2);
+    expect(lastingCounts(0.3)).toBeCloseTo(0.3);
+    expect(lastingCounts(0.6)).toBeCloseTo(0.35);
+    expect(lastingCounts(1.2)).toBeCloseTo(0.4);
+    expect(lastingCounts(2.4)).toBeCloseTo(0.45);
+    // A point past 30% always counts for something (hentaiko), and lasting alone never reaches the top.
+    expect(lastingCounts(2.09)).toBeGreaterThan(lastingCounts(2.08));
+    expect(lastingCounts(1000)).toBe(MAX_LASTING_RESIST);
+    expect(MAX_LASTING_RESIST).toBeLessThan(MAX_RESIST);
   });
 
   it('cannot be carried to the top by wards alone', () => {
@@ -213,5 +227,32 @@ describe('what a lost storm takes', () => {
     expect(stormSetback(1000, 0.5, 0, 9)).toBe(500);
     expect(stormSetback(1000, 0.5, 1e9, 9)).toBe(500);
     expect(stormSetback(1000, 0.5, 0.001, 9)).toBeCloseTo(0.001 * 12.5 * 3600);
+  });
+});
+
+describe('courting the heavens', () => {
+  it('a fiercer storm asked for makes up a check of the grade, and is spent by the storm', () => {
+    const t = realm('Void Refinement');
+    const game = atPeak(t);
+    const s = game.state;
+    const plainPower = stormSetup(game, t).power;
+    const plainBolts = stormSetup(game, t).bolts;
+    const plainGrade = gradeNow(s);
+    expect(courtBlocker(s)).toBeNull();
+    expect(setCourting(game, 2)).toBe(true);
+    expect(stormSetup(game, t).power).toBeCloseTo(plainPower * COURT_STEPS[2].power);
+    expect(stormSetup(game, t).bolts).toBe(Math.round(plainBolts * (1 + COURT_STEPS[2].bolts)));
+    const order = BREAKTHROUGH_GRADES.map((g) => g.id);
+    expect(order.indexOf(gradeNow(s))).toBe(Math.min(order.length - 1, order.indexOf(plainGrade) + 2));
+    runTribulation(game, t);
+    expect(s.player.courting).toBe(0);
+    expect(s.stats.heavensCourted).toBe(1);
+  });
+
+  it('cannot be asked of a realm with no storm, or once the storm is overhead', () => {
+    const game = atPeak(2);
+    expect(courtBlocker(game.state)).not.toBeNull();
+    expect(setCourting(game, 1)).toBe(false);
+    expect(game.state.player.courting).toBe(0);
   });
 });

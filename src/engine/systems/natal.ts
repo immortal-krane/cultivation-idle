@@ -91,6 +91,9 @@ export function natalGrowth(state: GameState, itemId: string, key: string): numb
   const from = madeFor(itemId);
   const to = Math.max(from, Math.min(REALMS.length - 1, bond.realm));
   if (to <= from) return 1;
+  // A chance is not an amount: crit chance stays what the treasure was made with (2026-12-04). Grown
+  // by a share of itself every realm it had no ceiling, and carried crit to 100% early.
+  if (key === 'critChancePct') return 1;
   const stat = FOLLOWS[key];
   if (stat) {
     const own = REALMS[from].stats[stat];

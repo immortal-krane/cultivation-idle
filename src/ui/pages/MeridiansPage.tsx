@@ -24,6 +24,27 @@ export function MeridiansPage() {
   const talent = talentMultiplier(s);
   const body = currentBody(s);
 
+  const acupointCard = (id: string) => {
+    const point = ACUPOINTS[id];
+    const isOpen = s.circulation.opened.includes(id);
+    const progress = s.circulation.openingProgress[id] ?? 0;
+    const cost = acupointCost(s, id);
+    return (
+      <div key={id} className={`card ${isOpen ? '' : 'locked'}`} style={{ padding: 8, gap: 4 }} title={point.meaning}>
+        <div className="spread">
+          <strong className="text-sm">{point.name}</strong>
+          <span className={`${isOpen ? 'jade' : 'faint'} text-xs`}>{isOpen ? 'Open' : 'Sealed'}</span>
+        </div>
+        <span className="jade text-xs detail-2">
+          {MINOR_BENEFITS[id].map((m) => describeModifier(m.key, m.value * (1 + refinedRank(s, id)))).join(', ')}
+        </span>
+        {!isOpen && <Bar value={progress} max={cost} label={`${fmt(progress)} / ${fmt(cost)}`} />}
+        {!isOpen && <RouteTo pointId={id} />}
+        {isOpen && s.player.realm >= REFINE_REALMS[0] && <Refine pointId={id} />}
+      </div>
+    );
+  };
+
   return (
     <div>
       <PageHeader icon={<PageGlyph name="meridians" size={32} />} title="Meridians & Heavenly Gates" subtitle="Minor acupoints open to patient circulation, and refine further in the later realms. Only geniuses breach the Heavenly Gates." />
@@ -60,27 +81,19 @@ export function MeridiansPage() {
               </label>
             )}
             <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(190px, 100%), 1fr))' }}>
-              {MINOR_POINTS.map((id) => {
-                const point = ACUPOINTS[id];
-                const isOpen = s.circulation.opened.includes(id);
-                const progress = s.circulation.openingProgress[id] ?? 0;
-                const cost = acupointCost(s, id);
-                return (
-                  <div key={id} className={`card ${isOpen ? '' : 'locked'}`} style={{ padding: 8, gap: 4 }} title={point.meaning}>
-                    <div className="spread">
-                      <strong className="text-sm">{point.name}</strong>
-                      <span className={`${isOpen ? 'jade' : 'faint'} text-xs`}>{isOpen ? 'Open' : 'Sealed'}</span>
-                    </div>
-                    <span className="jade text-xs detail-2">
-                      {MINOR_BENEFITS[id].map((m) => describeModifier(m.key, m.value * (1 + refinedRank(s, id)))).join(', ')}
-                    </span>
-                    {!isOpen && <Bar value={progress} max={cost} label={`${fmt(progress)} / ${fmt(cost)}`} />}
-                    {!isOpen && <RouteTo pointId={id} />}
-                    {isOpen && s.player.realm >= REFINE_REALMS[0] && <Refine pointId={id} />}
-                  </div>
-                );
-              })}
+              {MINOR_POINTS.filter((id) => !s.circulation.opened.includes(id)).map((id) => acupointCard(id))}
             </div>
+            {/* A phone: the finished ones folded away, so the unfinished are what you see. */}
+            {opened > 0 && (
+              <details>
+                <summary className="text-sm" style={{ cursor: 'pointer' }}>
+                  {opened} opened
+                </summary>
+                <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(190px, 100%), 1fr))', marginTop: 8 }}>
+                  {MINOR_POINTS.filter((id) => s.circulation.opened.includes(id)).map((id) => acupointCard(id))}
+                </div>
+              </details>
+            )}
           </section>
         </div>
 

@@ -623,6 +623,14 @@ export const FOUND_COST: ItemQty[] = [
 ];
 /** The share of the body you found it in that a founded bloodline carries. */
 export const FOUNDED_BODY_SHARE = 0.2;
+/**
+ * A founded line blends in other bloodlines (Zacksterkills, 2026-12-03: a family bloodline that mixes
+ * nothing is hardly a family's own). Any bloodline you carried to FOUND_PURITY in some life can be
+ * folded into your line, at most BLEND_MAX of them, each giving BLEND_SHARE of its trait to every
+ * carrier. Each blend costs what founding cost, paid in a life that carries your line.
+ */
+export const BLEND_MAX = 2;
+export const BLEND_SHARE = 0.5;
 /** A founded line's trait and awakening, by the stance it was founded in: what that stance's own bloodline gives. */
 export const FOUNDED_GIFTS: Record<StanceId, { trait: TrialGifts; awakened: TrialGifts; text: string }> = {
   mountain: { trait: { heavyGuarded: 0.1 }, awakened: { guard: 0.05 }, text: 'In a trial, a heavy blow you guard takes 10% less; awakened, every guard turns 5% more.' },

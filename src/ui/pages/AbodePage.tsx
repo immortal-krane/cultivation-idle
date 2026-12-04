@@ -1,4 +1,5 @@
 import { chancePct } from '../oddsText';
+import { masked } from '../../engine/systems/maskFace';
 import { InnerWorldPanel, OwnTownPanel } from '../Arcs';
 import { lazy, useState } from 'react';
 import { nextRoomUpgrade } from '../../engine/systems/abode';
@@ -30,8 +31,8 @@ import {
 import { formationSlotCount } from '../../engine/systems/formations';
 import { AGEING_BY_ID, AGEINGS } from '../../data/ageing';
 import { ageingBlocker, ageingSlots, ageingStage, moonBlades } from '../../engine/systems/ageing';
-import { FISH, POND_BREED_SEC, POND_MAX } from '../../data/fishing';
-import { pondBlocker, pondOpen } from '../../engine/systems/fishing';
+import { FISH } from '../../data/fishing';
+import { pondBlocker, pondBreedSec, pondBrood, pondMax, pondOpen } from '../../engine/systems/fishing';
 import { ITEMS } from '../../data/items';
 import { PUPPET_BY_ITEM } from '../../data/puppets';
 import { ConfirmButton, ItemQty, ModifierList, PageHeader, SteadySelect } from '../components';
@@ -75,6 +76,11 @@ export function AbodePage() {
           </span>
         </div>
         <span className="faint">{loc.description}</span>
+        {masked(s) && (
+          <span className="warning-text text-sm">
+            🎭 In a mask you cannot come home: you cultivate in an open hillside's thin qi, and the rooms, furniture and formations here give nothing until you take it off.
+          </span>
+        )}
         {walkOn && (
           <button type="button" className="primary" onClick={() => setInside(true)}>
             Enter your abode
@@ -445,7 +451,15 @@ function PondPanel() {
         <>
           <span className="text-sm">
             {ITEMS[pond.fishId].icon} {pond.count} {ITEMS[pond.fishId].name}
-            {pond.count < POND_MAX ? <span className="faint"> · one more in {duration(Math.max(0, pond.lastSec + POND_BREED_SEC - s.time.worldSec))}</span> : <span className="faint"> · full</span>}
+            {' '}of {pondMax(s)}
+            {pond.count < pondMax(s) ? (
+              <span className="faint">
+                {' '}
+                · {pondBrood(pond.count)} more in {duration(Math.max(0, pond.lastSec + pondBreedSec(s) - s.time.worldSec))}
+              </span>
+            ) : (
+              <span className="faint"> · full</span>
+            )}
           </span>
           <div className="row wrap">
             <button className="small" disabled={pond.count <= 2} onClick={() => game.emptyPond(true)}>

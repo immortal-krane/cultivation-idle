@@ -65,6 +65,8 @@ import {
   fitsYou,
   nextRankChoices,
   requirementText,
+  OUTGROWN_KEEPS,
+  outgrownModifierSource,
 } from '../../engine/systems/ascent';
 import { effectiveLuck } from '../../engine/systems/luck';
 import type { GameState } from '../../engine/state';
@@ -242,6 +244,7 @@ function OwnBodyPanel() {
       </div>
       <RankLadder current={body.rank} />
       <CurrentBodyCard />
+      <OutgrownBodies />
       <Awakening />
       {s.player.sleepingBody && <div className="muted text-xs">Something sleeps in your blood. It may wake at death’s door, in a tribulation or at a great breakthrough.</div>}
       {body.rank < TOP_RANK ? <NextRank /> : <div className="gold">Your body has reached the last rank there is.</div>}
@@ -264,6 +267,20 @@ function RankLadder({ current }: { current: number }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/** What the bodies climbed past still give (Aaru): a share of each gift, kept for this life. */
+function OutgrownBodies() {
+  const s = useGame().state;
+  const kept = outgrownModifierSource(s);
+  if (!kept) return null;
+  return (
+    <div className="card">
+      <strong>Bodies outgrown</strong>
+      <div className="muted text-sm">Each body you climbed past this life still gives {Math.round(OUTGROWN_KEEPS * 100)}% of its gift. Its price went with it.</div>
+      <ModifierList modifiers={kept.modifiers} />
+    </div>
   );
 }
 

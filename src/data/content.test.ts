@@ -3,6 +3,7 @@ import { BEAST_SPECIES } from './beasts';
 import { MONSTERS, PATHS, REGIONS, STARTER_TECHNIQUES, TECHNIQUES, TECHNIQUE_LIST } from './combat';
 import { DUNGEONS } from './dungeons';
 import { ITEMS } from './items';
+import { ESSENCE_ITEM } from './lifespan';
 import { MANUAL_LIST } from './manuals';
 import { LAST_OPEN_REALM, REALMS } from './realms';
 import { OPPORTUNITIES } from './opportunities';
@@ -82,6 +83,8 @@ function obtainableItems(): Set<string> {
     for (const l of d.chest.loot) out.add(l.itemId);
     for (const i of d.firstClear) out.add(i.itemId);
   }
+  // Life Essence is drawn from your own years (Character page, systems/legacy.ts drawEssence).
+  out.add(ESSENCE_ITEM);
   return out;
 }
 

@@ -20,6 +20,9 @@ const WEAPON_GROUPS: Record<WeaponType, string> = {
   jian: 'Swords', dao: 'Sabers', qiang: 'Spears', gun: 'Staves', bian: 'Whips & Chains', shan: 'War Fans', fist: 'Gauntlets', gong: 'Bows', xian: 'Puppet Threads', huabi: 'Painting Brushes', maobi: 'Writing Brushes',
 };
 
+/** Glyphs by the gear slot (or tool) they are set into. */
+const GLYPH_SLOT_GROUPS: Record<string, string> = { weapon: 'Weapon glyphs', robe: 'Robe glyphs', treasure: 'Treasure glyphs', tool: 'Tool glyphs' };
+
 /** The kind of thing a recipe makes: a puppet by its work, a weapon by its type, anything else by its category. */
 export function recipeKind(a: SkillActionDef): string {
   const id = a.outputs[0]?.itemId;
@@ -28,6 +31,8 @@ export function recipeKind(a: SkillActionDef): string {
   const puppet = PUPPET_BY_ITEM[item.id];
   if (puppet) return puppet.kind === 'worker' ? 'Worker puppets' : 'Combat puppets';
   if (item.equip?.weaponType) return WEAPON_GROUPS[item.equip.weaponType];
+  // Glyphs by where they are set, so Enchanting can be narrowed to one gear slot or tool.
+  if (item.glyph) return GLYPH_SLOT_GROUPS[item.glyph.slot] ?? 'Glyphs';
   return CATEGORY_NAMES[item.category] ?? 'Other';
 }
 

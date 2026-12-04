@@ -3,7 +3,7 @@ import { Game } from './game';
 import { breakdown, layersOf } from './modifiers';
 import { upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION, type GameState } from './state';
-import { playerStats } from './stats';
+import { CRIT_KNEE, critCounted, playerStats } from './stats';
 import { gainSkillXp } from './systems/skills';
 import { skillCatchUp } from './systems/memory';
 import { effectiveLifespan, rebirthState, wisdomOfAge } from './systems/legacy';
@@ -71,12 +71,26 @@ describe('bonuses from past lives and killer moves', () => {
 describe('crit chance past 100%', () => {
   it('goes into crit damage, a point of damage for each point over', () => {
     const g = game();
-    buff(g.state, 'critChancePct', 115);
+    buff(g.state, 'critChancePct', 155);
     g.invalidate();
     const stats = playerStats(g.state, g.mods());
     expect(stats.critChance).toBe(100);
-    // 5 base + 115 = 120: twenty over.
-    expect(stats.critMult).toBeCloseTo(1.7);
+    // 5 base + 155 = 160 raw, counted 60 + 100/2 = 110: ten over.
+    expect(stats.critMult).toBeCloseTo(1.6);
+  });
+
+  it('counts whole to 60%, then each point half: 100% takes 140% raw (2026-12-04)', () => {
+    const g = game();
+    buff(g.state, 'critChancePct', CRIT_KNEE - 5);
+    g.invalidate();
+    expect(playerStats(g.state, g.mods()).critChance).toBe(CRIT_KNEE);
+    g.state.buffs = [];
+    buff(g.state, 'critChancePct', 135);
+    g.invalidate();
+    const stats = playerStats(g.state, g.mods());
+    expect(stats.critChance).toBe(100);
+    expect(stats.critMult).toBeCloseTo(1.5);
+    expect(critCounted(100)).toBe(80);
   });
 
   it('changes nothing for crit chance under 100%', () => {

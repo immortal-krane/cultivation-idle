@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FISH_BY_ID, LIKED_MULT, POND_BREED_SEC, SPIRIT_CHANCE, WATERS } from '../data/fishing';
+import { FISH_BY_ID, LIKED_MULT, POND_BREED_SEC, POND_FISHING_HALF, POND_MAX, POND_PER_SPRING, SPIRIT_CHANCE, WATERS } from '../data/fishing';
+import { xpForLevel } from './xp';
 import { TREE_STAGES } from '../data/garden';
 import { SKILL_ACTIONS } from '../data/skills';
 import { newSimGame } from './balance/sim';
@@ -8,8 +9,8 @@ import { fertiliserYield, gardenFull, treeStage } from './systems/garden';
 import { CROP_BY_ID } from '../data/farming';
 import { FERTILISER_BY_ID } from '../data/garden';
 import { addItem, itemCount } from './systems/inventory';
-import { completeAction } from './systems/skills';
-import { caughtHere, spiritChance } from './systems/fishing';
+import { completeAction, skillLevel } from './systems/skills';
+import { caughtHere, pondBreedSec, pondMax, spiritChance } from './systems/fishing';
 import { plotCount } from './systems/farming';
 import { equipTool } from './systems/crafting';
 import { gatherToolBonus } from './systems/enchanting';
@@ -95,12 +96,32 @@ describe('Fishing', () => {
     addItem(game.state, 'jade_carp', 2);
     game.stockPond('jade_carp');
     expect(game.state.fishing?.pond?.count).toBe(2);
-    game.state.time.worldSec += POND_BREED_SEC * 3;
+    // Every pair breeds each brood: 2, 3, 4, 6.
+    game.state.time.worldSec += pondBreedSec(game.state) * 3;
     game.simulate(0.1, 0.05);
-    expect(game.state.fishing?.pond?.count).toBe(5);
+    expect(game.state.fishing?.pond?.count).toBe(6);
     game.emptyPond(true);
-    expect(itemCount(game.state, 'jade_carp')).toBe(3);
+    expect(itemCount(game.state, 'jade_carp')).toBe(4);
     expect(game.state.fishing?.pond?.count).toBe(2);
+  });
+
+  it('the pond widens with the Spirit Spring and breeds faster for a skilled angler (Adorian)', () => {
+    const game = newSimGame(5);
+    game.state.abode.rooms.spiritSpring = 1;
+    expect(pondMax(game.state)).toBe(POND_MAX);
+    game.state.abode.rooms.spiritSpring = 10;
+    expect(pondMax(game.state)).toBe(POND_MAX + 9 * POND_PER_SPRING);
+    const slow = pondBreedSec(game.state);
+    game.state.skills.fishing.xp = xpForLevel(99);
+    const level = skillLevel(game.state, 'fishing');
+    expect(level).toBeGreaterThan(1);
+    expect(pondBreedSec(game.state)).toBeCloseTo(POND_BREED_SEC / (1 + level / POND_FISHING_HALF));
+    expect(pondBreedSec(game.state)).toBeLessThan(slow);
+    addItem(game.state, 'jade_carp', 2);
+    game.stockPond('jade_carp');
+    game.state.time.worldSec += POND_BREED_SEC * 20;
+    game.simulate(0.1, 0.05);
+    expect(game.state.fishing?.pond?.count).toBe(pondMax(game.state));
   });
 });
 

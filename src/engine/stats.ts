@@ -11,7 +11,18 @@ export const CRIT_MULT = 1.5;
 /**
  * Crit chance stops at 100%; what is over it goes into how hard a crit lands, each point a point
  * of crit damage (a player asked whether 120% was wasted: it was).
+ *
+ * Past CRIT_KNEE each point counts half (allhailgingging, 2026-12-04: 100% by Void Refining or Body
+ * Integration for anyone who went looking, and then a crit is no event, only a flat ×1.5). 100% now
+ * takes 140% raw; what is past that still becomes crit damage, at the same half.
  */
+export const CRIT_KNEE = 60;
+
+/** Crit chance as it counts, from the raw sum: whole to CRIT_KNEE, half past it. Not capped. */
+export function critCounted(raw: number): number {
+  return raw <= CRIT_KNEE ? raw : CRIT_KNEE + (raw - CRIT_KNEE) / 2;
+}
+
 export const critMultOf = (s: { critMult?: number }) => s.critMult ?? CRIT_MULT;
 
 export interface CombatStats {
@@ -83,8 +94,8 @@ export function playerStats(state: GameState, mods: ModifierTotals): CombatStats
     qiRegen: (1 + maxQi * 0.02 + mods.qiRegenFlat) * pct(mods.qiRegenPct),
     hpRegen: mods.hpRegenFlat + (maxHp * mods.hpRegenPct) / 100 / 60,
     attackIntervalSec: speed / (1 + mods.attackSpeedPct / 100),
-    critChance: Math.min(100, BASE_CRIT_CHANCE + mods.critChancePct),
-    critMult: CRIT_MULT + Math.max(0, BASE_CRIT_CHANCE + mods.critChancePct - 100) / 100,
+    critChance: Math.min(100, critCounted(BASE_CRIT_CHANCE + mods.critChancePct)),
+    critMult: CRIT_MULT + Math.max(0, critCounted(BASE_CRIT_CHANCE + mods.critChancePct) - 100) / 100,
     lifesteal: mods.lifestealPct,
     ...(might ? { might } : {}),
   };

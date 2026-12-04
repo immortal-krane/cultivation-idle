@@ -1,4 +1,5 @@
 import { isHeavenJealous } from '../../data/physiqueRanks';
+import { meritFavour } from './karmaRings';
 import { ROOT_GRADES } from '../../data/roots';
 import { bloodAwake } from '../../data/bodyRoad';
 import type { GameContext, GameState } from '../state';
@@ -67,7 +68,8 @@ function capital(s: string): string {
 
 /** How much weaker every bolt is for a good name: 0, 0.1 or 0.2. */
 export function heavenFavour(state: GameState): number {
-  return KARMA_FAVOUR.filter((k) => state.player.karma >= k).length * HEAVEN_FAVOUR_CUT;
+  // The Golden Ring of Merit adds its share (systems/karmaRings.ts).
+  return KARMA_FAVOUR.filter((k) => state.player.karma >= k).length * HEAVEN_FAVOUR_CUT + meritFavour(state);
 }
 
 /** The bolts the steps add to a storm of this many. */
@@ -76,8 +78,9 @@ export function stepBolts(bolts: number, steps: number): number {
 }
 
 /** Every bolt's strength, times this, for the steps and for heaven's favour. */
-export function disfavourPowerMult(steps: number, favour: number): number {
-  return (1 + STEP_STRENGTH * steps) * (1 - favour);
+export function disfavourPowerMult(steps: number, favour: number, hardened = 0): number {
+  // The Crimson Ring of Sin (systems/karmaRings.ts): what the steps add is weaker by `hardened`.
+  return (1 + STEP_STRENGTH * steps * (1 - Math.min(1, hardened))) * (1 - favour);
 }
 
 /** The heart demon's share from disfavour past the step that summons one. */

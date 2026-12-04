@@ -300,6 +300,43 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  157: (raw) => {
+    // Player reports 2026-12-04: nobody has courted the heavens yet.
+    if (raw.player) raw.player.courting ??= 0;
+    // The karmic path (docs/KARMIC-PATH-PLAN.md): rings unforged, no blood refined.
+    if (raw.legacy) raw.legacy.karmaRings ??= { merit: 0, sin: 0 };
+    if (raw.player) {
+      raw.player.bloodRefining ??= 'off';
+      raw.player.bloodAt ??= 0;
+      raw.player.bloodOwed ??= 0;
+      raw.player.heavenAway ??= false;
+    }
+    // JOLicorice: a mask has its own relations (systems/maskFace.ts). A mask already worn was a stranger to
+    // nobody until now: your own face is set aside in it, and the mask starts from nothing. One put away,
+    // or seen through, keeps your face as it is.
+    const mask = raw.renown?.mask;
+    if (mask && mask.relations === undefined) {
+      if (mask.on && !mask.exposed && raw.companions && raw.rivals) {
+        const partner = raw.companions.partner;
+        mask.relations = {
+          affinity: { ...raw.companions.affinity },
+          rivals: Object.fromEntries(Object.entries(raw.rivals as Record<string, { relation: number }>).map(([id, r]) => [id, r.relation])),
+        };
+        raw.companions.affinity = partner ? { [partner]: raw.companions.affinity[partner] ?? 0 } : {};
+        for (const [id, r] of Object.entries(raw.rivals as Record<string, { relation: number }>)) if (id !== partner) r.relation = 0;
+      } else mask.relations = mask.exposed ? null : { affinity: {}, rivals: {} };
+    }
+    // Blackshard: no puppet posted at the town gates yet.
+    if (raw.invasion) raw.invasion.guard ??= null;
+    // Zacksterkills: a founded bloodline can blend others in; none has yet.
+    if (raw.legacy?.bodyRoad?.founded) raw.legacy.bodyRoad.founded.blended ??= [];
+    // Beasts sent hunting: none are out yet, and none have brought anything home.
+    for (const b of raw.beasts?.owned ?? []) {
+      b.hunt ??= null;
+      b.brought ??= [];
+    }
+    return raw;
+  },
   148: (raw) => {
     // Breakthroughs you play (roadmap stage 59, Release 1): no deed asked yet, and the realm you stand
     // in was reached before breakthroughs had a grade, so it has none (never a worse one).

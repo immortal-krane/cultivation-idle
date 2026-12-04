@@ -105,6 +105,8 @@ export interface ReadingDef {
   /** The Divination level it opens at. */
   level: number;
   buff?: { name: string; modifiers: Modifier[]; durationSec: number };
+  /** A Secret of the Heavens: years of life too, at Qi Refining, scaled like a burn (systems/legacy.ts yearsPrice). */
+  years?: number;
 }
 export const READINGS: ReadingDef[] = [
   // Heaven's Will (data/heavensWill.ts): the one reading that tells you about the world, not yourself.
@@ -114,6 +116,10 @@ export const READINGS: ReadingDef[] = [
   { id: 'fatedMeeting', name: 'A Fated Meeting', text: 'An opportunity comes to you, chosen by the stars.', threads: 4, fragments: 1, level: 30 },
   { id: 'hiddenTreasure', name: 'A Hidden Treasure', text: 'A lead on a treasure: one you are looking for, if the stars can find it.', threads: 6, fragments: 1, level: 45 },
   { id: 'threadsToStars', name: 'Weave the Threads', text: 'Threads with nothing left to bind, woven into a Star Fragment.', threads: 8, fragments: 0, level: 60 },
+  // Secrets of the Heavens (docs/LIFESPAN-CURRENCY-PLAN.md): what heaven keeps, bought with years of life.
+  { id: 'secretOfDao', name: 'A Secret of the Dao', text: 'Heaven lets slip what an hour of contemplation would find, into the Dao you work on.', threads: 6, fragments: 1, level: 50, years: 10 },
+  { id: 'futureGlimpsed', name: 'A Future Glimpsed', text: 'You see what you will understand, and understand it now: a sudden enlightenment.', threads: 8, fragments: 1, level: 65, years: 15 },
+  { id: 'heavenLooksAway', name: 'Heaven Looks Away', text: 'Heaven turns its face from you for one storm: your next tribulation comes at its gentlest.', threads: 10, fragments: 2, level: 80, years: 25 },
 ];
 export const READING_BY_ID: Record<string, ReadingDef> = Object.fromEntries(READINGS.map((r) => [r.id, r]));
 

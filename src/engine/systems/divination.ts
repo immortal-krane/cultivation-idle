@@ -2,10 +2,10 @@ import { DAILY_FORTUNE_RANGE } from '../../data/daily';
 import { chance } from '../rng';
 import { abilityValue, atUnity } from './daoAbilities';
 import { OPPORTUNITY_INBOX_MAX } from '../../data/opportunities';
-import { feedDaos } from './dao';
+import { contemplationRate, feedDaos, focusDao, gainInsightSpilling } from './dao';
 import { attuneCost, CONSTELLATIONS, MANSION_BY_ID, MANSION_RANK_LEVELS, MAX_MANSION_RANK, READING_BY_ID, REROLL_THREADS_PER_REALM } from '../../data/divination';
 import type { Modifier } from '../../data/types';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, type ModifierTotals } from '../state';
 import { addItem, itemCount, removeItem } from './inventory';
 import { discoverOpportunity, opportunitySource } from './opportunities';
 import { gainTreasureLead, leadBlocker } from './treasureLeads';
@@ -14,6 +14,8 @@ import { skillLevel } from './skills';
 import { localDateKey } from './time';
 import { readHeavensCalendar } from './heavensWill';
 import { amount } from '../numText';
+import { spendYears, yearsBlocker, yearsPrice } from './legacy';
+import { grantInsight, heldInsight } from './enlightenment';
 
 // Divination. See docs/SPEC.md (M6) §4.
 
@@ -28,15 +30,16 @@ export function mansionCap(state: GameState): number {
 }
 
 /** What a reading asks at your realm. */
-export function readingCost(state: GameState, id: string): { threads: number; fragments: number } {
+export function readingCost(state: GameState, id: string): { threads: number; fragments: number; years: number } {
   const r = READING_BY_ID[id];
-  // Fixed Stars: the first of the day.
-  if (atUnity(state, 'constellation') && state.daoPowers.readDay !== localDateKey(Date.now())) return { threads: 0, fragments: r.fragments };
-  return { threads: Math.ceil(r.threads * rerollCost(state) * (1 - abilityValue(state, 'constellation') / 100)), fragments: r.fragments };
+  const years = r.years ? yearsPrice(state, r.years) : 0;
+  // Fixed Stars: the first of the day (threads only: years are never free).
+  if (atUnity(state, 'constellation') && state.daoPowers.readDay !== localDateKey(Date.now())) return { threads: 0, fragments: r.fragments, years };
+  return { threads: Math.ceil(r.threads * rerollCost(state) * (1 - abilityValue(state, 'constellation') / 100)), fragments: r.fragments, years };
 }
 
 /** Why this reading cannot be cast now, or null. */
-export function readingBlocker(state: GameState, id: string, now: number): string | null {
+export function readingBlocker(state: GameState, id: string, now: number, mods?: ModifierTotals): string | null {
   const r = READING_BY_ID[id];
   if (!r) return 'No such reading.';
   if (skillLevel(state, 'divination') < r.level) return `Requires Divination ${r.level}.`;
@@ -46,13 +49,19 @@ export function readingBlocker(state: GameState, id: string, now: number): strin
   if (itemCount(state, 'star_fragment') < cost.fragments) return `Needs ${cost.fragments} Star Fragment${cost.fragments === 1 ? '' : 's'}.`;
   if (id === 'fatedMeeting' && state.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return 'Too many opportunities wait on you already.';
   if (id === 'hiddenTreasure' && leadBlocker(state)) return leadBlocker(state);
+  if (cost.years && mods) {
+    const why = yearsBlocker(state, mods, cost.years);
+    if (why) return why;
+  }
+  if (id === 'futureGlimpsed' && heldInsight(state, now)) return 'You already hold an insight. Spend it first.';
+  if (id === 'heavenLooksAway' && state.player.heavenAway) return 'Heaven already looks away from your next storm.';
   return null;
 }
 
 /** Cast a reading: its price paid, and what the stars say. The words, or null if it cannot be cast. */
 export function castReading(g: GameContext, id: string, now: number): string | null {
   const s = g.state;
-  if (readingBlocker(s, id, now)) return null;
+  if (readingBlocker(s, id, now, g.mods())) return null;
   const r = READING_BY_ID[id];
   const source = opportunitySource(s) ?? 'meditate';
   // What can come to nothing is tried first, so the price is never paid for nothing.
@@ -70,6 +79,15 @@ export function castReading(g: GameContext, id: string, now: number): string | n
     // Ten Thousand Lamps: now and then the weaving gives two.
     addItem(s, 'star_fragment', chance(s.rng, abilityValue(s, 'star') / 100) ? 2 : 1);
     text = 'A Star Fragment comes out of the weaving.';
+  } else if (id === 'secretOfDao') {
+    const into = gainInsightSpilling(g, focusDao(s), contemplationRate(g) * 3600);
+    if (into <= 0) return 'Every Dao you hold is full. Nothing is spent.';
+    text = 'For a moment you understand what an hour of stillness would have shown you.';
+  } else if (id === 'futureGlimpsed') {
+    text = 'You see a little of what you will become.';
+  } else if (id === 'heavenLooksAway') {
+    s.player.heavenAway = true;
+    text = 'Heaven turns its face aside. Your next storm will come gently.';
   } else if (r.buff) {
     s.buffs = s.buffs.filter((b) => b.id !== r.id);
     const lastsSec = r.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100);
@@ -79,11 +97,14 @@ export function castReading(g: GameContext, id: string, now: number): string | n
   const cost = readingCost(s, id);
   removeItem(s, 'fate_thread', cost.threads);
   if (cost.fragments) removeItem(s, 'star_fragment', cost.fragments);
+  if (cost.years) spendYears(g, cost.years);
   if (atUnity(s, 'constellation')) s.daoPowers.readDay = localDateKey(now);
   s.divination.readings = { ...(s.divination.readings ?? {}), [id]: localDateKey(now) };
   addStat(s, 'readingsCast');
   feedDaos(g, ['star', 'constellation'], 50 * (1 + s.player.realm));
   g.log(`🌟 ${r.name}: ${text}`, 'success');
+  // The insight after the reading's own line, so the log reads in the order it happened.
+  if (id === 'futureGlimpsed') grantInsight(g, now, 'The stars showed you what you would come to understand.');
   g.invalidate();
   return text;
 }

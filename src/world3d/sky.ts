@@ -82,7 +82,21 @@ export interface Weather {
   strength: number;
   /** Said at the top of the screen, with the place. */
   label: string;
+  /** Turned violent today (docs/TRAPS-AND-WEATHER-PLAN.md): at full strength, and it takes as well as gives. */
+  violent?: boolean;
 }
+
+/** About one day in six, a land's weather turns violent for the whole day (Adorian: "the weather is very chill"). */
+export const VIOLENT_CHANCE = 1 / 6;
+/** What each weather is called when it turns. Clear skies and the valley's motes never do. */
+export const VIOLENT_LABELS: Partial<Record<WeatherKind, string>> = {
+  storm: 'Tempest',
+  snow: 'Blizzard',
+  ash: 'Ashfall',
+  dust: 'Dust storm',
+  mist: 'Blinding fog',
+  rain: 'Downpour',
+};
 
 function dayHash(regionSeed: number, day: number): number {
   let x = Math.imul(regionSeed ^ day, 2654435761);
@@ -98,6 +112,14 @@ function dayHash(regionSeed: number, day: number): number {
  * dust at the crossroads, sandstorms, squalls over the isles, the fens' fog and snow above the clouds. The same region, day and hour always have the same weather.
  */
 export function weatherAt(regionId: string, day: number, hour: number, season: SeasonId, seed: number): Weather {
+  const w = calmWeatherAt(regionId, day, hour, season, seed);
+  const label = VIOLENT_LABELS[w.kind];
+  // Rolled apart from the weather itself, so turning violent never changes which weather a day has.
+  if (label && dayHash(seed ^ 0x5bd1e995, day) < VIOLENT_CHANCE) return { kind: w.kind, strength: 1, label, violent: true };
+  return w;
+}
+
+function calmWeatherAt(regionId: string, day: number, hour: number, season: SeasonId, seed: number): Weather {
   const r = dayHash(seed, day);
   switch (regionId) {
     case 'azureFoothills':

@@ -9,6 +9,7 @@ import {
   FAVOUR_INSIGHT,
   FAVOURS_MAX,
   FAVOUR_STONES,
+  GLAD_CEILING,
   HEART_WHOLE,
   NATURE_BY_ID,
   NOTE_KEEP,
@@ -224,7 +225,10 @@ function react(g: GameContext, id: string, pleased: boolean, deed: Deed, why: st
   const s = g.state;
   const n = natures(s);
   if (COMPANION_BY_ID[id]) {
-    changeAffinity(g, id, pleased ? PLEASED_AFFINITY : -OFFENDED_AFFINITY, false);
+    // Gladness warms a friend toward Devoted but never into it: that is for what you do with them.
+    const warmth = Math.max(0, Math.min(PLEASED_AFFINITY, GLAD_CEILING - affinity(s, id)));
+    if (!pleased) changeAffinity(g, id, -OFFENDED_AFFINITY, false);
+    else if (warmth > 0) changeAffinity(g, id, warmth, false);
     // Minding a deed never sours a bond below nothing: that is for a life-and-death duel to do.
     if (s.rivals[id]) {
       const now = s.rivals[id].relation;

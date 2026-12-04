@@ -20,7 +20,9 @@ import {
   THRONE_FIGHT_SEC,
   THRONE_GUARD,
   THRONE_TAX_KILLS,
+  TOWN_TIERS,
   type AgeDef,
+  type TownTierDef,
   type KingdomDef,
   type PhaseId,
 } from '../../data/arcs';
@@ -34,6 +36,8 @@ import { randInt } from '../rng';
 import { addStat, earnStones, freshArcs, spendStones, type ArcsState, type GameContext, type GameState } from '../state';
 import { mirror } from './finds';
 import { stonesPerKill } from './map';
+import { daoLevel } from './dao';
+import { ALL_DAO_ORDER } from '../../data/daos';
 import { currentRegionId, isTravelling, regionName } from './place';
 import { fightOdds, simulateFight } from './quickFight';
 import { playerDuelStats } from './rivals';
@@ -83,7 +87,33 @@ export function ownTownCost(state: GameState): number | null {
 
 export function ownTownTaxPerDay(state: GameState): number {
   const level = arcs(state).town?.level ?? 0;
-  return Math.round(stonesPerKill(state.player.realm) * OWN_TOWN_TAX_KILLS * level * currentAge(state).taxMult);
+  return Math.round(stonesPerKill(state.player.realm) * OWN_TOWN_TAX_KILLS * level * townTier(level).taxMult * currentAge(state).taxMult);
+}
+
+/** The tier a town of this level stands in (data/arcs.ts, TOWN_TIERS). */
+export function townTier(level: number): TownTierDef {
+  return [...TOWN_TIERS].reverse().find((t) => level >= t.from) ?? TOWN_TIERS[0];
+}
+
+/** The tier the next level would begin, if it begins one. */
+export function nextTownTier(state: GameState): TownTierDef | null {
+  const next = (arcs(state).town?.level ?? 0) + 1;
+  return TOWN_TIERS.find((t) => t.from === next && t.from > 1) ?? null;
+}
+
+/** Why a tier cannot be begun yet, or null: its realm and its Daos. */
+export function tierGateBlocker(state: GameState, tier: TownTierDef): string | null {
+  const need: string[] = [];
+  if (state.player.realm < tier.realm) need.push(realmTitle(tier.realm));
+  const have = ALL_DAO_ORDER.filter((id) => daoLevel(state, id) >= tier.daoLevel).length;
+  if (have < tier.daos) need.push(tier.daos === 1 ? `a Dao at level ${tier.daoLevel}` : `${tier.daos} Daos at level ${tier.daoLevel} (you have ${have})`);
+  return need.length ? `To become a ${tier.name.replace(/^A /, '').toLowerCase()}: ${need.join(' and ')}.` : null;
+}
+
+/** What the tiers your town has reached add to your totals (each kept by those above it). */
+export function townTierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
+  const level = arcs(state).town?.level ?? 0;
+  return TOWN_TIERS.filter((t) => t.modifiers.length && level >= t.from).map((t) => ({ source: t.id === 'world' ? 'A world of your own' : `Your ${t.name.toLowerCase()}'s ${t.gives.replace(/^its /, '')}`, modifiers: t.modifiers }));
 }
 
 export function ownTownName(state: GameState): string {
@@ -93,7 +123,10 @@ export function ownTownName(state: GameState): string {
 
 export function growTownBlocker(state: GameState): string | null {
   const cost = ownTownCost(state);
-  if (cost === null) return 'It is as large as a town below a cave can grow.';
+  if (cost === null) return 'It is a world of your own. There is nothing larger to become.';
+  const tier = nextTownTier(state);
+  const gate = tier && tierGateBlocker(state, tier);
+  if (gate) return gate;
   if (state.spiritStones < cost) return `It costs ${amount(cost)} spirit stones.`;
   return null;
 }
@@ -107,7 +140,16 @@ export function growTown(g: GameContext): boolean {
   const a = arcs(s);
   const founded = !a.town;
   a.town = { level: (a.town?.level ?? 0) + 1, taxDay: a.town?.taxDay ?? today(s) };
-  g.log(founded ? '🏘️ You found a hamlet on the slope below your Cave Abode. A few families come for the qi, and stay for the quiet.' : `🏘️ Your town grows: it is ${ownTownName(s)} now.`, 'success');
+  const tier = townTier(a.town.level);
+  const newTier = !founded && tier.from === a.town.level;
+  g.log(
+    founded
+      ? '🏘️ You found a hamlet on the slope below your Cave Abode. A few families come for the qi, and stay for the quiet.'
+      : newTier
+        ? `🏯 What began as a hamlet below your cave is ${ownTownName(s)} now.`
+        : `🏘️ Your town grows: it is ${ownTownName(s)} now.`,
+    newTier ? 'realm' : 'success',
+  );
   g.invalidate();
   return true;
 }
@@ -270,7 +312,9 @@ export function raiseInnerLand(g: GameContext, phase: PhaseId): boolean {
 /** What a town of your own, a throne and the inner world add to your totals (modifiers.ts). */
 export function arcSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
   const out: { source: string; modifiers: Modifier[] }[] = [];
-  if (!state.arcs || !innerWorldOpen(state)) return out;
+  if (!state.arcs) return out;
+  out.push(...townTierSources(state));
+  if (!innerWorldOpen(state)) return out;
   const mods = PHASES.map((p) => ({ key: p.key, value: Math.round(innerStrength(state, p.id) * p.per * 10) / 10 })).filter((m) => m.value > 0);
   const harmony = innerHarmony(state);
   if (harmony) mods.push({ key: 'insightPct', value: harmony * HARMONY_INSIGHT_PER });

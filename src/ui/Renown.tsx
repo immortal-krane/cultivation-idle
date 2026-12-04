@@ -21,6 +21,28 @@ import { DuelReplay, type DuelShow } from './DuelReplay';
 import { duration, fmtInt } from './format';
 import { chancePct } from './oddsText';
 import { useGame } from './useGame';
+import { maskShut } from '../engine/systems/maskFace';
+import type { ReactNode } from 'react';
+
+/** What a mask is, said where it is put on (docs/MASK-IDENTITY-PLAN.md). */
+const MASK_TERMS =
+  'The cast knows each face apart: the mask makes its own friends and enemies, starting from nobody, and only your Dao companion sees through it. Masked, you leave behind your abode (its rooms and its qi), your sect, the sect you founded, those travelling with you and the Martial Stage, your partner does not fight beside you, and a mask cannot swear a Dao vow. Seen through, everyone holds you to the worse of your two faces.';
+
+/** A page a mask cannot use: why, and the way back. */
+export function MaskShut({ what, children }: { what: Parameters<typeof maskShut>[1]; children: ReactNode }) {
+  const game = useGame();
+  const why = maskShut(game.state, what);
+  if (!why) return <>{children}</>;
+  return (
+    <section className="panel col" style={{ gap: 8 }}>
+      <h3>🎭 In a mask</h3>
+      <span className="text-sm">{why}</span>
+      <button className="small primary" style={{ alignSelf: 'flex-start' }} onClick={() => game.wearMask(false)}>
+        Take the mask off
+      </button>
+    </section>
+  );
+}
 
 // Your name in the world (roadmap stage 60, Release 3; systems/renown.ts).
 
@@ -114,6 +136,7 @@ export function YourNamePanel() {
             <span className={maskOn(s) ? 'jade' : 'faint'}>
               {maskOn(s) ? `Wearing it: what you do now is the work of ${mask.name}.` : `${mask.name} is put away: what you do now is yours.`}
             </span>
+            <span className="faint text-xs">{MASK_TERMS}</span>
             <button className="small" onClick={() => game.wearMask(!mask.on)}>
               {mask.on ? 'Take the mask off' : `Put on ${mask.name}`}
             </button>
@@ -121,7 +144,7 @@ export function YourNamePanel() {
         ) : (
           <>
             <span className="faint detail-2">
-              {mask?.exposed ? `${mask.name} was seen through. A new name starts unknown everywhere.` : 'Deeds done in a mask go to its own name, until someone sees through it.'}
+              {mask?.exposed ? `${mask.name} was seen through. A new name starts unknown everywhere.` : 'Deeds done in a mask go to its own name, until someone sees through it.'} {MASK_TERMS}
               {s.player.realm < MASK_REALM ? ` From ${realmTitle(MASK_REALM)}.` : ''}
             </span>
             {s.player.realm >= MASK_REALM && (

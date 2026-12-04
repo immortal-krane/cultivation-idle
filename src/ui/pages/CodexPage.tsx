@@ -351,51 +351,79 @@ function MonstersTab() {
   const s = game.state;
   const go = useGo();
   const canHunt = isUnlocked(s, 'combat');
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const recorded = REGIONS.flatMap((r) => r.monsters.map((id) => ({ id, region: r.id }))).filter((x) => (s.stats[`kill_${x.id}`] ?? 0) > 0);
+  const matches = q ? recorded.filter((x) => MONSTERS[x.id].name.toLowerCase().includes(q)) : [];
+  const card = (id: string, regionId: string) => {
+    const m = MONSTERS[id];
+    const kills = s.stats[`kill_${id}`] ?? 0;
+    if (!kills) return <Unknown key={id} hint={realmStageName(m.realm, m.stage)} />;
+    return (
+      <div key={id} className="card">
+        <div className="spread">
+          <strong>
+            {m.icon} {m.name}
+          </strong>
+          {m.boss && <span className="tag gold">Boss</span>}
+        </div>
+        <span className="faint text-xs">{m.description}</span>
+        <span className="faint text-xs">
+          {realmStageName(m.realm, m.stage)} · slain {fmtInt(kills)}×
+        </span>
+        {/* What it drops: by name once you have had one, otherwise still a mystery. */}
+        {(m.loot ?? []).length > 0 && (
+          <span className="muted text-xs">
+            Drops {[...new Set(m.loot.map((l) => ITEMS[l.itemId]?.baseId ?? l.itemId))].map((id) => (s.codex.items[id] ? ITEMS[id].name : '???')).join(', ')}
+          </span>
+        )}
+        {canHunt && (
+          <span className="row">
+            {/* The exact hunting ground, with this beast's card found and lit (ui/focus.ts). */}
+            <button className="small" onClick={() => go(`combat:${regionId}`, `beast:${id}`)}>
+              Hunt it
+            </button>
+          </span>
+        )}
+      </div>
+    );
+  };
   return (
     <>
-      {REGIONS.map((region) => (
-        <CodexSection
-          key={region.id}
-          title={region.name}
-          found={region.monsters.filter((id) => (s.stats[`kill_${id}`] ?? 0) > 0).length}
-          total={region.monsters.length}
-          cards={() =>
-            region.monsters.map((id) => {
-              const m = MONSTERS[id];
-              const kills = s.stats[`kill_${id}`] ?? 0;
-              if (!kills) return <Unknown key={id} hint={realmStageName(m.realm, m.stage)} />;
-              return (
-                <div key={id} className="card">
-                  <div className="spread">
-                    <strong>
-                      {m.icon} {m.name}
-                    </strong>
-                    {m.boss && <span className="tag gold">Boss</span>}
-                  </div>
-                  <span className="faint text-xs">{m.description}</span>
-                  <span className="faint text-xs">
-                    {realmStageName(m.realm, m.stage)} · slain {fmtInt(kills)}×
-                  </span>
-                  {/* What it drops: by name once you have had one, otherwise still a mystery. */}
-                  {(m.loot ?? []).length > 0 && (
-                    <span className="muted text-xs">
-                      Drops {[...new Set(m.loot.map((l) => ITEMS[l.itemId]?.baseId ?? l.itemId))].map((id) => (s.codex.items[id] ? ITEMS[id].name : '???')).join(', ')}
-                    </span>
-                  )}
-                  {canHunt && (
-                    <span className="row">
-                      {/* The exact hunting ground, with this beast's card found and lit (ui/focus.ts). */}
-                      <button className="small" onClick={() => go(`combat:${region.id}`, `beast:${id}`)}>
-                        Hunt it
-                      </button>
-                    </span>
-                  )}
-                </div>
-              );
-            })
-          }
-        />
-      ))}
+      <CodexSearch label="Search the bestiary" value={query} onChange={setQuery} found={matches.length} total={recorded.length} />
+      {q ? (
+        <section className="panel col">
+          <div className="grid">{matches.map((x) => card(x.id, x.region))}</div>
+        </section>
+      ) : (
+        REGIONS.map((region) => (
+          <CodexSection
+            key={region.id}
+            title={region.name}
+            found={region.monsters.filter((id) => (s.stats[`kill_${id}`] ?? 0) > 0).length}
+            total={region.monsters.length}
+            cards={() => region.monsters.map((id) => card(id, region.id))}
+          />
+        ))
+      )}
+    </>
+  );
+}
+
+/** A search box for a Codex tab: finds what you have recorded by name, says "N of M", and says so when none match. */
+function CodexSearch({ label, value, onChange, found, total }: { label: string; value: string; onChange: (v: string) => void; found: number; total: number }) {
+  const q = value.trim();
+  return (
+    <>
+      <label className="row stack-1 text-sm mb-3">
+        Search
+        <input type="search" placeholder="Find something you have recorded…" aria-label={label} style={{ flex: '1 1 16rem', maxWidth: '22rem', minWidth: 0 }} value={value} onChange={(e) => onChange(e.target.value)} />
+      </label>
+      {q && (
+        <span className="faint text-xs" role="status">
+          {found === 0 ? 'Nothing you have recorded goes by that name.' : `${found} of ${total} recorded`}
+        </span>
+      )}
     </>
   );
 }
@@ -405,7 +433,29 @@ function TechniquesTab() {
   const known = knownTechniques(game.state);
   const reactions = reactionsFound(game.state).map((x) => x.id);
   const combos = game.state.fights?.combos ?? [];
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
+  const recorded = TECHNIQUE_LIST.filter((t) => known.has(t.id));
+  const matches = q ? recorded.filter((t) => t.name.toLowerCase().includes(q)) : [];
   return (
+    <>
+      <CodexSearch label="Search the codex's techniques" value={query} onChange={setQuery} found={matches.length} total={recorded.length} />
+      {q ? (
+        <section className="panel col">
+          <div className="grid">
+            {matches.map((t) => (
+              <div key={t.id} className="card">
+                <div className="spread">
+                  <strong>{t.name}</strong>
+                  <GradeTag grade={t.grade} />
+                </div>
+                <span className="faint text-xs">{t.description}</span>
+                <span className="text-xs">{techniqueEffects(t).join(' ')}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : (
     <>
       {/* Reactions and combos, found by fighting and kept for every life (roadmap stage 61). */}
       <CodexSection
@@ -475,6 +525,8 @@ function TechniquesTab() {
           }
         />
       ))}
+    </>
+      )}
     </>
   );
 }

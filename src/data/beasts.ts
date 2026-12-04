@@ -380,3 +380,23 @@ export const LIKED_DISH: Record<string, string> = {
 };
 export const LIKED_FEED_MULT = 1.5;
 export const FEELING_PER_LIKED = 0.25;
+
+/**
+ * Beasts sent hunting (player ask, 2026-12-04: crafters and Gu keepers had to buy beast meat or farm
+ * it). One kill-equivalent takes this long. An idle fight at your level is over in about twenty
+ * seconds, so this is about a third of that rate: enough to keep crafting and feeding stocked while
+ * you do other things, never enough to stand in for fighting or hunting yourself.
+ */
+export const HUNT_KILL_SEC = 60;
+/** How many beasts may hunt at once: a large stable would otherwise out-earn fighting by hand. */
+export const HUNT_MAX = 3;
+/** A Chronicle line for a hunting beast comes this often, as one line for everything since the last. */
+export const HUNT_REPORT_SEC = 1800;
+/** How many of its latest finds a beast's card shows. */
+export const HUNT_RECENT = 5;
+/** Most kills worked out in one tick, so a long absence stays cheap. */
+export const HUNT_MAX_KILLS_PER_TICK = 500;
+/** The highest monster realm a kind hunts, by its taming level: rabbits stay with the mortal lands' smallest game. */
+export function huntRealm(tamingLevel: number): number {
+  return Math.min(4, Math.floor(tamingLevel / 20));
+}

@@ -1,3 +1,4 @@
+import { ESSENCE_ITEM } from '../data/lifespan';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '../data/cycles';
 import { REALMS, stageRequirement } from '../data/realms';
@@ -633,6 +634,8 @@ describe('content integrity', () => {
         }
       }
     }
+    // Life Essence is drawn from your own years (Character page, systems/legacy.ts drawEssence).
+    found.add(ESSENCE_ITEM);
     return found;
   }
 

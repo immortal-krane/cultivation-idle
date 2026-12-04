@@ -1,4 +1,4 @@
-import type { Element } from './types';
+import type { Element, Modifier } from './types';
 
 /**
  * What the weather does in the game (roadmap stage 57, docs/STAGE-57-WORLD-PLAN.md, Release 1). The
@@ -22,6 +22,8 @@ export interface WeatherEffect {
   ambushMult?: number;
   /** This much more Dao insight (%). */
   insightPct?: number;
+  /** What violent weather takes (docs/TRAPS-AND-WEATHER-PLAN.md), counted in your totals while it lasts. */
+  modifiers?: Modifier[];
 }
 
 export const WEATHER_EFFECTS: Record<WeatherKindId, WeatherEffect> = {
@@ -33,6 +35,19 @@ export const WEATHER_EFFECTS: Record<WeatherKindId, WeatherEffect> = {
   ash: { icon: '🌋', words: 'Falling ash: a fire manual cultivates 10% faster.', cultivation: { elements: ['fire'], pct: 10 } },
   dust: { icon: '💨', words: 'Dust on the wind changes nothing.' },
   motes: { icon: '✨', words: 'Motes of qi: 5% more Dao insight.', insightPct: 5 },
+};
+
+/**
+ * Violent weather (docs/TRAPS-AND-WEATHER-PLAN.md; Adorian): about one day in six a land's weather
+ * turns (world3d/sky.ts, VIOLENT_CHANCE). It gives more of what it gave, and takes something.
+ */
+export const VIOLENT_EFFECTS: Partial<Record<WeatherKindId, WeatherEffect>> = {
+  storm: { icon: '🌪️', words: 'A tempest: a lightning manual cultivates 20% faster and tribulations are 5% easier, but the wind throws your blows wide (accuracy −10%).', cultivation: { elements: ['lightning'], pct: 20 }, tribulationPct: 5, modifiers: [{ key: 'accuracyPct', value: -10 }] },
+  snow: { icon: '❄️', words: 'A blizzard: an ice or water manual cultivates 20% faster, but the cold stiffens you (attack speed −10%).', cultivation: { elements: ['ice', 'water'], pct: 20 }, modifiers: [{ key: 'attackSpeedPct', value: -10 }] },
+  ash: { icon: '🌋', words: 'Ashfall: a fire manual cultivates 20% faster, but every breath burns (vitality regeneration −30%).', cultivation: { elements: ['fire'], pct: 20 }, modifiers: [{ key: 'hpRegenPct', value: -30 }] },
+  dust: { icon: '🌪️', words: 'A dust storm: you can hardly see your foe (accuracy −10%).', modifiers: [{ key: 'accuracyPct', value: -10 }] },
+  mist: { icon: '🌫️', words: 'Blinding fog: a quarter of the ambushes on the road, but your blows go astray (accuracy −5%).', ambushMult: 0.25, modifiers: [{ key: 'accuracyPct', value: -5 }] },
+  rain: { icon: '⛈️', words: 'A downpour: fields grow half again as fast, but the mud drags at your feet (evasion −5%).', farmingPct: 50, modifiers: [{ key: 'evasionPct', value: -5 }] },
 };
 
 /**

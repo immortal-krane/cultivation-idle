@@ -1,6 +1,7 @@
 import { buildForgedItem } from './gearAffixes';
 import { BEAST_SPECIES } from './beasts';
 import { BODY_ROAD_ITEMS } from './bodyRoad';
+import { LIFE_PILL_ITEMS } from './lifePills';
 import { SOUL_ROAD_ITEMS } from './soul';
 import { CRAFT_GRADES, EQUIP_GRADES, MASTERPIECE_GRADES, PILL_GRADES, type GradeDef } from './crafting';
 import { catalogueScrolls } from './catalogueArts';
@@ -776,6 +777,7 @@ list.push(...sectGear());
 list.push(...ROAD_ITEMS);
 // The Body Road's baths and the rare materials its trials take (roadmap stage 49, data/bodyRoad.ts).
 list.push(...BODY_ROAD_ITEMS);
+list.push(...LIFE_PILL_ITEMS);
 list.push(...SOUL_ROAD_ITEMS);
 // Refined materials and blade poisons (roadmap stage 58, data/refined.ts).
 list.push(...REFINED_ITEMS, ...BLADE_POISON_ITEMS, ...HIDDEN_ITEMS, ...GARDEN_ITEMS, ...FISHING_ITEMS);

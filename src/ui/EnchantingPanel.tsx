@@ -20,7 +20,7 @@ export function EnchantingPanel() {
   const game = useGame();
   const sockets = socketCount(game.state);
   return (
-    <section className="panel col mb-4">
+    <section className="panel col mb-4 jump-target" tabIndex={-1} id="ench-sockets">
       <h3>Sockets</h3>
       <p className="muted text-sm">
         Each gear slot and gathering tool has {sockets} sockets{sockets < 3 ? `, and a third at Enchanting ${THIRD_SOCKET_LEVEL}` : ''}. A glyph
@@ -94,6 +94,7 @@ function Socket({ holder, index, current, held }: { holder: GlyphHolder; index: 
         <span className="faint">Empty</span>
       )}
       {fits.length > 0 ? (
+        <>
         <div className="row wrap" style={{ gap: 4 }}>
           <select aria-label={`Glyph for ${holder} socket ${index + 1}`} value={chosen} onChange={(e) => setPick(e.target.value)}>
             {fits.map((id) => (
@@ -112,6 +113,20 @@ function Socket({ holder, index, current, held }: { holder: GlyphHolder; index: 
             </button>
           )}
         </div>
+        {/* What the chosen glyph adds, before it is set (as the formation and puppet pages show theirs). */}
+        {chosen && ITEMS[chosen]?.glyph && (
+          <div className="col" style={{ gap: 2 }} aria-label={`What ${ITEMS[chosen].name} would add`}>
+            <span className="faint text-xs">{current ? 'Set here, it would add instead' : 'Set here, it would add'}</span>
+            {ITEMS[chosen].glyph!.slot === 'tool' ? (
+              <span className="jade text-xs">
+                +{ITEMS[chosen].glyph!.modifiers[0].value}% {isTool(holder) ? toolBonusNames(holder)[ITEMS[chosen].glyph!.modifiers[0].key === 'skillSpeedPct' ? 0 : 1] : ''} at {TOOL_WORK[holder]}
+              </span>
+            ) : (
+              <ModifierList modifiers={ITEMS[chosen].glyph!.modifiers} />
+            )}
+          </div>
+        )}
+        </>
       ) : (
         <span className="faint text-xs">{held.length ? 'No glyph you hold fits here.' : `Inscribe a ${isTool(holder) ? 'tool' : holder} glyph to fill it.`}</span>
       )}

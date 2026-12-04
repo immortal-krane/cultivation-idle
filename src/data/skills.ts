@@ -1,5 +1,6 @@
 import type { SkillActionDef, SkillDef, SkillId } from './types';
 import { BATH_RECIPES } from './bodyRoad';
+import { LIFE_PILL_RECIPES } from './lifePills';
 import { SOUL_RECIPES } from './soul';
 import { REALMS } from './realms';
 import { MAX_LEVEL } from '../engine/xp';
@@ -538,6 +539,7 @@ actions.push(...gatherToolActions());
 actions.push(...LOST_RECIPES);
 // The Body Road's medicinal baths, one a stage from Flesh Tempering on (roadmap stage 49, data/bodyRoad.ts).
 actions.push(...BATH_RECIPES);
+actions.push(...LIFE_PILL_RECIPES);
 actions.push(...SOUL_RECIPES);
 // Refined materials and blade poisons (roadmap stage 58).
 actions.push(...refinedActions(), ...poisonActions(), ...hiddenActions(), ...gardenActions(), ...fishingActions());

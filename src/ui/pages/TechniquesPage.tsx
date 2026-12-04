@@ -26,6 +26,7 @@ import { playerStats } from '../../engine/stats';
 import { weaponMismatch } from '../../engine/systems/weaponStyle';
 import { WeaponWarning } from './CombatPage';
 import { ArtBrowser } from './ArtBrowser';
+import { byGradeThenName } from './techniqueOrder';
 import { isPathAwakened, pathDaos, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier, masteryUses, techniqueReached } from '../../engine/systems/combat';
 import { manualCompatibility } from '../../engine/systems/cultivation';
 import { levelProgress } from '../../engine/xp';
@@ -319,8 +320,8 @@ function LoadoutPanel() {
   const p = s.player;
   const stats = playerStats(s, game.mods());
   const econ = loadoutEconomy(s, stats);
-  const available = [...TECHNIQUE_LIST, ...ownArts(s)].filter(
-    (t) => t.path === p.activePath && p.learnedTechniques.includes(t.id) && techniqueReached(s, t),
+  const available = byGradeThenName(
+    [...TECHNIQUE_LIST, ...ownArts(s)].filter((t) => t.path === p.activePath && p.learnedTechniques.includes(t.id) && techniqueReached(s, t)),
   );
   const over = econ.resourceDemandPerMin > econ.resourceIncomePerMin || econ.qiDemandPerMin > econ.qiIncomePerMin;
 
@@ -610,7 +611,7 @@ function SecondPathPanel() {
     );
   }
   const second = p.secondPath && p.secondPath !== p.activePath ? p.secondPath : null;
-  const arts = secondArts(s);
+  const arts = byGradeThenName(secondArts(s));
   const belt = p.secondBelt ?? [];
   return (
     <section className="panel col mb-4" style={{ gap: 6 }}>

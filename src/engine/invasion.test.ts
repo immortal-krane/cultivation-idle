@@ -6,7 +6,9 @@ import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { playerStats } from './stats';
-import { defendTown, invasionBlocker, tickInvasion, townFallen } from './systems/invasion';
+import { defendTown, invasionBlocker, setTownWarden, tickInvasion, townFallen } from './systems/invasion';
+import { addItem, itemCount } from './systems/inventory';
+import { puppetItemId } from '../data/puppets';
 import { tradeBlocker } from './systems/place';
 
 // Invasions (data/invasions.ts), as the owner chose: a town besieged now and then, held by fighting
@@ -120,7 +122,26 @@ describe('an invasion', () => {
     tickInvasion(g, Date.now() + FALLEN_H * H + H);
     expect(townFallen(g.state, town)).toBe(false);
   });
+  it('a warden posted at the gate meets a siege nobody went out to, and holds it for half the purse (Blackshard)', () => {
+    const g = game();
+    strong(g);
+    const general = puppetItemId('heavenlyGeneral');
+    addItem(g.state, general, 1);
+    expect(setTownWarden(g, general)).toBe(true);
+    expect(itemCount(g.state, general)).toBe(0);
+    besiege(g, 10 * H);
+    const stones = g.state.spiritStones;
+    tickInvasion(g, 10 * H + INVASION_LASTS_H * H + 1);
+    expect(g.state.invasion.active).toBeNull();
+    expect(g.state.invasion.lost).toBe(0);
+    expect(g.state.invasion.repelled).toBe(1);
+    expect(g.state.spiritStones).toBeGreaterThan(stones);
+    // Called home, it comes back to the ring.
+    setTownWarden(g, null);
+    expect(itemCount(g.state, general)).toBe(1);
+  });
 });
+
 
 describe('a save from before', () => {
   it('has no invasion yet, and no hall chosen', () => {

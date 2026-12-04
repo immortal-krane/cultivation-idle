@@ -204,9 +204,56 @@ export function gradeFromChecks(checks: { met: boolean }[], steps = 0): Breakthr
   return n >= 4 ? 'heavenly' : n === 3 ? 'perfect' : n === 2 ? 'fine' : 'ordinary';
 }
 
+// ── Courting the heavens (player reports 2026-12-04) ────
+//
+// Blackshard, Chaim, Xie Yang: breaking through at all should stay easy enough, doing it perfectly should
+// ask for real preparation. Before a breakthrough with a tribulation you may call down a fiercer storm.
+// Each step makes up one check of the grade list, never past Heavenly, so a prepared cultivator can reach
+// a finer breakthrough by standing in worse lightning. The storm is still the storm: fall in it and the
+// breakthrough fails as any other would. The choice is spent by the storm, whatever came of it.
+
+export interface CourtStep {
+  name: string;
+  /** Every bolt is this much stronger. */
+  power: number;
+  /** This share more bolts. */
+  bolts: number;
+}
+export const COURT_STEPS: CourtStep[] = [
+  { name: 'Let heaven decide', power: 1, bolts: 0 },
+  { name: 'Court the heavens', power: 1.6, bolts: 0.25 },
+  { name: 'Provoke the heavens', power: 2.5, bolts: 0.5 },
+  { name: 'Court death', power: 4, bolts: 1 },
+];
+
+/** The step of the storm you have asked for, if the realm above has a storm to ask it of. */
+export function courtStep(state: GameState): number {
+  const next = REALMS[state.player.realm + 1];
+  if (!next?.tribulation || !plainGraded(next.index)) return 0;
+  return Math.max(0, Math.min(COURT_STEPS.length - 1, Math.floor(state.player.courting ?? 0)));
+}
+
+/** Why the heavens cannot be courted now, or null. */
+export function courtBlocker(state: GameState): string | null {
+  const next = REALMS[state.player.realm + 1];
+  if (!next || next.locked) return 'There is no realm above to break into.';
+  if (!next.tribulation) return `The breakthrough into ${next.name} brings no storm to court.`;
+  if (!plainGraded(next.index)) return `${next.name} keeps its own grades; there is nothing to court for.`;
+  if (state.storm) return 'The storm is already overhead.';
+  return null;
+}
+
+/** Ask for a fiercer storm at the next breakthrough (0 is heaven's own choice). */
+export function setCourting(g: GameContext, step: number): boolean {
+  if (courtBlocker(g.state)) return false;
+  g.state.player.courting = Math.max(0, Math.min(COURT_STEPS.length - 1, Math.floor(step)));
+  g.invalidate();
+  return true;
+}
+
 /** The grade the breakthrough would have now: the list, and a clean scene making up for one check. */
 export function gradeNow(state: GameState): BreakthroughGradeId {
-  return gradeFromChecks(gradeChecks(state), (sceneScore(state) >= SCENE_CLEAN ? 1 : 0) + (perfectionReached(state) ? 1 : 0));
+  return gradeFromChecks(gradeChecks(state), (sceneScore(state) >= SCENE_CLEAN ? 1 : 0) + (perfectionReached(state) ? 1 : 0) + courtStep(state));
 }
 
 export function gradeName(id: string | null | undefined): string | null {

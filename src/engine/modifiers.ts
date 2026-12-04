@@ -39,10 +39,13 @@ import { arcSources } from './systems/arcs';
 import { sanctuarySources } from './systems/sanctuaries';
 import { raceOf } from '../data/races';
 import { sectModifierSource } from './systems/sect';
+import { masked } from './systems/maskFace';
+import { weatherModifierSource } from './systems/weather';
 import { ITEMS } from '../data/items';
 import { MANUALS } from '../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, SOUL_STRENGTHS } from '../data/realms';
-import { bodyModifierSource } from './systems/ascent';
+import { bodyModifierSource, outgrownModifierSource } from './systems/ascent';
+import { ringModifierSource } from './systems/karmaRings';
 import type { BonusLayer, Modifier, ModifierKey } from '../data/types';
 import type { GameState, ModifierTotals } from './state';
 import { daoAbilitySources } from './systems/daoAbilities';
@@ -145,7 +148,9 @@ export function collectSources(state: GameState): ModifierSource[] {
 
   // Heaven and Earth Treasures, and the sect you lead (docs/SPEC.md (M9)).
   for (const t of treasureSources(state)) sources.push({ source: t.label, modifiers: t.modifiers });
-  const ownSect = ownSectModifiers(state);
+  // A mask leaves your abode, your sect and the sect you founded behind (systems/maskFace.ts).
+  const away = masked(state);
+  const ownSect = away ? [] : ownSectModifiers(state);
   if (ownSect.length) sources.push({ source: state.ownSect.name || 'Your sect', modifiers: ownSect });
   const veins = veinModifiers(state);
   if (veins.length) sources.push({ source: 'Spirit veins you hold', modifiers: veins });
@@ -184,6 +189,11 @@ export function collectSources(state: GameState): ModifierSource[] {
   // Your physique, at its rank (data/physiqueRanks.ts). An ordinary body gives nothing.
   const body = bodyModifierSource(state);
   if (body) sources.push(body);
+  const outgrown = outgrownModifierSource(state);
+  if (outgrown) sources.push(outgrown);
+  // Rings of Karma, the one your road lights (systems/karmaRings.ts).
+  const rings = ringModifierSource(state);
+  if (rings) sources.push(rings);
 
   const manual = MANUALS[p.manual];
   if (manual && manual.modifiers.length) sources.push({ source: manual.name, modifiers: manual.modifiers });
@@ -227,11 +237,13 @@ export function collectSources(state: GameState): ModifierSource[] {
   // The Body Road (data/bodyRoad.ts): each realm reached, the stance worn, a trial's injury.
   sources.push(...bodyRoadModifierSources(state));
 
-  const sect = sectModifierSource(state);
+  const sect = away ? null : sectModifierSource(state);
   if (sect) sources.push(sect);
-  sources.push(...formationModifierSources(state));
-  sources.push(...abodeModifierSources(state));
-  sources.push(...furnitureModifierSources(state));
+  if (!away) {
+    sources.push(...formationModifierSources(state));
+    sources.push(...abodeModifierSources(state));
+    sources.push(...furnitureModifierSources(state));
+  }
   sources.push(...beastModifierSources(state));
   sources.push(...puppetModifierSources(state));
   sources.push(...divinationModifierSources(state));
@@ -239,7 +251,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...legacyModifierSources(state));
   sources.push(...trialModifierSources(state));
   sources.push(...daoTrialModifierSources(state));
-  sources.push(...hallModifierSources(state));
+  if (!away) sources.push(...hallModifierSources(state));
   sources.push(...companionModifierSources(state));
   sources.push(...friendModifierSources(state));
   sources.push(...whollyModifierSources(state));
@@ -279,6 +291,9 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...ideaModifierSources(state));
 
   for (const buff of state.buffs) sources.push({ source: buff.name, modifiers: buff.modifiers });
+  // Violent weather takes something while it lasts (docs/TRAPS-AND-WEATHER-PLAN.md).
+  const weather = weatherModifierSource(state);
+  if (weather) sources.push(weather);
 
   return sources;
 }

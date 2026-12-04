@@ -41,6 +41,7 @@ import { UniqueDaoSection } from './UniqueDao';
 import { BeyondDaos } from '../BeyondDaos';
 import { DaoRiddlePanel } from './DaoRiddle';
 import { DaoFinder } from './DaoFinder';
+import { JumpLinks } from '../JumpLinks';
 
 export function DaoPage() {
   const game = useGame();
@@ -72,10 +73,20 @@ export function DaoPage() {
       {/* Past Dao Ancestor: the throne, suppression and the Supreme Dao (systems/beyond.ts). */}
       <BeyondDaos />
 
+      <JumpLinks
+        links={[
+          { id: 'dao-settings', label: 'Contemplation' },
+          { id: 'dao-list', label: 'The Daos' },
+          { id: 'dao-own', label: 'Your own Dao' },
+          { id: 'dao-arts', label: 'Created arts' },
+          { id: 'dao-mastery', label: 'Mastery' },
+        ]}
+      />
+
       {/* Find a Dao without knowing its kind: Equipped, In progress, All, and a search (DaoFinder.tsx). */}
       <DaoFinder />
 
-      <section className="panel col mb-4">
+      <section className="panel col mb-4 jump-target" tabIndex={-1} id="dao-settings">
         {/* Quieter panels (roadmap stage 34): what the next realm asks of your Daos leads; the rate and
             the settings follow, and how the levels work folds. */}
         <div className="spread wrap">
@@ -157,6 +168,7 @@ export function DaoPage() {
 
       <DaoAbilitySlots />
 
+      <div id="dao-list" tabIndex={-1} className="jump-target">
       <div className="tabs" role="tablist" aria-label="Kinds of Dao">
         {DAO_CATEGORIES.map((c) => (
           <button key={c.id} role="tab" aria-selected={tab === c.id} className={tab === c.id ? 'active' : ''} onClick={() => setTab(c.id)}>
@@ -169,10 +181,17 @@ export function DaoPage() {
         ))}
       </div>
       <DaoCategoryPanel category={tab} />
+      </div>
 
-      <UniqueDaoSection />
-      <CreatedArtsSection />
-      <MasteryPanel />
+      <div id="dao-own" tabIndex={-1} className="jump-target">
+        <UniqueDaoSection />
+      </div>
+      <div id="dao-arts" tabIndex={-1} className="jump-target">
+        <CreatedArtsSection />
+      </div>
+      <div id="dao-mastery" tabIndex={-1} className="jump-target">
+        <MasteryPanel />
+      </div>
     </div>
   );
 }

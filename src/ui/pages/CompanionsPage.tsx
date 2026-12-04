@@ -36,7 +36,6 @@ import {
   elementHarmony,
   giftableQty,
   giftCheck,
-  giftPoints,
   giftTaste,
   isKnown,
   partnerAllyPower,
@@ -60,6 +59,7 @@ import { askBlocker, outingBlocker } from '../../engine/systems/companionAsks';
 import { regionName } from '../../engine/systems/place';
 import { FavStar } from '../FavStar';
 import { favouritesFirst } from '../../engine/systems/presets';
+import { bondWord } from '../../data/bondWords';
 
 const TASTE_ICON = { loved: '❤️', liked: '👍', neutral: '·', disliked: '👎' } as const;
 const TASTE_GROUPS = [
@@ -299,6 +299,8 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
             </span>
           </div>
           <Bar kind="violet" value={capped ? 1 : (s.companions.bond - cur) / (next - cur)} max={1} />
+          <span className="muted text-sm">{bondWord((level / MAX_BOND_LEVEL) * 100, heartProgress(s, partner.id).won, partner.gender)}</span>
+          <Nature def={partner} />
           <label className="setting-row">
             <span>
               Dual cultivation
@@ -389,6 +391,7 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
       </div>
       <div className="muted text-sm detail-2">{def.personality}</div>
       <Nature def={def} />
+      <span className="muted text-sm detail-2">{bondWord(aff, heartProgress(s, def.id).won, def.gender)}</span>
       <div className="spread">
         <span style={{ color: stage.color }}>{stage.name}</span>
         {/* A rival has a second measure, the rivalry, which the vow also asks for: named on the same
@@ -636,39 +639,42 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
   const now = Date.now();
   const [itemId, setItemId] = useState('');
   const [qty, setQty] = useState(1);
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const gift = giftCheck(s, def.id, now);
   const time = timeCheck(s, def.id, now);
   const revealed = affinity(s, def.id) >= TASTES_REVEALED_AT || s.companions.partner === def.id;
-  // What can be given: everything in the ring but the copy a natal bond lives in. A spare of a natal
-  // treasure is listed, counted without the one that stays (systems/natal.ts).
-  const options = Object.keys(s.bank)
-    .filter((id) => ITEMS[id] && giftableQty(s, id) > 0)
-    .map((id) => ({ id, points: giftPoints(def, id), taste: giftTaste(def, id) }))
-    .sort((a, b) => compareItems(a.id, b.id));
-  // In name order (the UI cleanup, 2026-11-25); once their tastes are known, under what they think of it.
-  const option = (o: (typeof options)[number]) => (
-    <option key={o.id} value={o.id}>
-      {revealed ? `${TASTE_ICON[o.taste]} ` : ''}
-      {itemName(o.id)} ({natalSpares(s, o.id)})
-    </option>
-  );
+  // Built only while the picker is open: the ring can hold thousands of items, and listing them all
+  // on every card made the page slow, most of all on a phone. What they love comes first, then the
+  // rest in name order. A spare of a natal treasure is counted without the copy that stays.
+  const options = open
+    ? Object.keys(s.bank)
+        .filter((id) => ITEMS[id] && giftableQty(s, id) > 0 && itemName(id).toLowerCase().includes(search.trim().toLowerCase()))
+        .map((id) => ({ id, taste: giftTaste(def, id) }))
+        .sort((a, b) => (revealed ? TASTE_GROUPS.findIndex((g) => g[0] === a.taste) - TASTE_GROUPS.findIndex((g) => g[0] === b.taste) : 0) || compareItems(a.id, b.id))
+    : [];
+  const SHOWN = 40;
+  const choose = (id: string) => {
+    setItemId(id);
+    setQty(1);
+    setOpen(false);
+    setSearch('');
+  };
 
   return (
     <div className="col" style={{ gap: 6 }}>
       <div className="row wrap">
-        <SteadySelect aria-label={`Gift for ${def.name}`} value={itemId} onChange={(e) => { setItemId(e.target.value); setQty(1); }} style={{ flex: 1, minWidth: 140 }}>
-          <option value="">{gift.ok ? 'Choose a gift…' : gift.reason}</option>
-          {revealed
-            ? TASTE_GROUPS.map(([taste, label]) => {
-                const here = options.filter((o) => o.taste === taste);
-                return here.length ? (
-                  <optgroup key={taste} label={label}>
-                    {here.map(option)}
-                  </optgroup>
-                ) : null;
-              })
-            : options.map(option)}
-        </SteadySelect>
+        <button
+          className="small"
+          aria-expanded={open}
+          aria-label={`Gift for ${def.name}`}
+          disabled={!gift.ok}
+          title={gift.reason}
+          onClick={() => setOpen(!open)}
+          style={{ flex: 1, minWidth: 140, textAlign: 'left' }}
+        >
+          {gift.ok ? (itemId ? `${itemName(itemId)} (${natalSpares(s, itemId)})` : 'Choose a gift…') : gift.reason}
+        </button>
         <label className="row" style={{ gap: 4 }}>
           <span className="muted">how many</span>
           <input
@@ -694,6 +700,21 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
           🎁 Give{qty > 1 ? ` ×${qty}` : ''}
         </button>
       </div>
+      {open && (
+        <div className="col" style={{ gap: 4 }}>
+          <input type="search" aria-label={`Search gifts for ${def.name}`} placeholder="Search your gifts" value={search} onChange={(e) => setSearch(e.target.value)} autoFocus />
+          <div className="col" style={{ gap: 2, maxHeight: 220, overflowY: 'auto' }} role="listbox" aria-label={`Gifts for ${def.name}`}>
+            {options.length === 0 && <span className="muted text-xs">Nothing matches.</span>}
+            {options.slice(0, SHOWN).map((o) => (
+              <button key={o.id} className="small" role="option" aria-selected={o.id === itemId} style={{ textAlign: 'left' }} onClick={() => choose(o.id)}>
+                {revealed ? `${TASTE_ICON[o.taste]} ` : ''}
+                {itemName(o.id)} ({natalSpares(s, o.id)})
+              </button>
+            ))}
+            {options.length > SHOWN && <span className="faint text-xs">{options.length - SHOWN} more: type to narrow the list.</span>}
+          </div>
+        </div>
+      )}
       {itemId && (
         <span className="faint text-xs">
           Up to {Math.max(1, giftableQty(s, itemId))} at once. Giving more counts for more, but

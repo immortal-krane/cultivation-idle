@@ -37,7 +37,10 @@ export function useRoomKeys(held: RefObject<Held>, escape: () => void, other?: (
         e.preventDefault();
         return;
       }
-      if (!KEYS[e.code] || (e.target as HTMLElement).closest?.('button')) return;
+      // Walking keys walk even with a button focused (the room tab you are in, Arrange): a click left
+      // the keyboard on it and the room would not move until you clicked the floor (Adorian,
+      // 2026-12-04). None of these keys does anything on a button; the walk outside works the same.
+      if (!KEYS[e.code]) return;
       e.preventDefault();
       down.add(e.code);
       apply();

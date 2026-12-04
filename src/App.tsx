@@ -17,7 +17,7 @@ import { forgetAwayOpened, useAwayOpened } from './ui/awayOpened';
 import { duration, fmt, fmtInt, fmtBar } from './ui/format';
 import './ui/layout.css';
 import { AbodePage } from './ui/pages/AbodePage';
-import { PathGlyph, SkillGlyph, PageGlyph } from './ui/art/Art';
+import { PathGlyph, SkillGlyph, PageGlyph, RealmEmblem } from './ui/art/Art';
 import { BRAND_HAN, CHRONICLE_HAN, NAV_GROUP_HAN } from './ui/han';
 import { OpenGuideContext, PageKeyContext } from './ui/pageKey';
 import { FxLayer } from './ui/fx/FxLayer';
@@ -89,6 +89,7 @@ import { GuPage } from './ui/pages/GuPage';
 import { isTravelling, travelDaysLeft } from './engine/systems/map';
 import { WorldPage } from './ui/pages/WorldPage';
 import { MartialStagePage } from './ui/pages/MartialStagePage';
+import { MaskShut } from './ui/Renown';
 import { DaoistsPage } from './ui/pages/DaoistsPage';
 import { OverviewPage } from './ui/pages/OverviewPage';
 import { sceneArt } from './ui/art/gameArt';
@@ -725,17 +726,20 @@ function TopBar({ menuOpen, onMenu, onSearch, onGo, accountSlot }: { menuOpen: b
       </button>
       {/* Your name opens the rest of you: the Character page. */}
       <div className="who">
-        {isUnlocked(s, 'character') ? (
-          <button type="button" className="name name-link" title={`${s.player.name}: your character`} onClick={() => onGo('character')}>
-            {s.player.name}
-          </button>
-        ) : (
-          <div className="name" title={s.player.name}>
-            {s.player.name}
+        <RealmEmblem realm={s.player.realm} size={30} />
+        <div className="who-text">
+          {isUnlocked(s, 'character') ? (
+            <button type="button" className="name name-link" title={`${s.player.name}: your character`} onClick={() => onGo('character')}>
+              {s.player.name}
+            </button>
+          ) : (
+            <div className="name" title={s.player.name}>
+              {s.player.name}
+            </div>
+          )}
+          <div className="who-realm text-xs" title={realm}>
+            {realm}
           </div>
-        )}
-        <div className="who-realm text-xs" title={realm}>
-          {realm}
         </div>
       </div>
       <div className={`topbar-goal ${goalOpen ? 'open' : ''}`}>
@@ -831,8 +835,16 @@ const PAGE_BODIES: Record<Page['id'], PageRender> = {
   meridians: () => <MeridiansPage />,
   physique: () => <PhysiquePage />,
   opportunities: () => <OpportunitiesPage />,
-  sect: () => <SectPage />,
-  martial: () => <MartialStagePage />,
+  sect: () => (
+    <MaskShut what="sect">
+      <SectPage />
+    </MaskShut>
+  ),
+  martial: () => (
+    <MaskShut what="stage">
+      <MartialStagePage />
+    </MaskShut>
+  ),
   daoists: () => <DaoistsPage />,
   companions: () => <CompanionsPage />,
   world: (p, setPage) => {
@@ -856,7 +868,11 @@ const PAGE_BODIES: Record<Page['id'], PageRender> = {
     </Suspense>
   ),
   gu: () => <GuPage />,
-  ownSect: (p, setPage) => <OwnSectPage meet={p.id === 'ownSect' && !!p.meet} onMet={() => setPage({ id: 'ownSect' })} />,
+  ownSect: (p, setPage) => (
+    <MaskShut what="ownSect">
+      <OwnSectPage meet={p.id === 'ownSect' && !!p.meet} onMet={() => setPage({ id: 'ownSect' })} />
+    </MaskShut>
+  ),
   legacy: () => <LegacyPage />,
   achievements: () => <AchievementsPage />,
   codex: () => <CodexPage />,

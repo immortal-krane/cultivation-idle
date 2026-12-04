@@ -11,6 +11,8 @@ import {
   bodyRealmDef,
   CHILD_PURITY_SHARE,
   CHILD_TRAIT_CHANCE,
+  BLEND_MAX,
+  BLEND_SHARE,
   FOUND_COST,
   FOUND_PURITY,
   FOUND_REALM,
@@ -414,7 +416,10 @@ export function bloodlineDef(state: GameState, id: string | null | undefined): B
     family: 'mortal',
     trait: { name: `${STANCE_BY_ID[f.stance].name} Heritage`, text: g.text },
     awakened: `Awakened, its trait grows, and every carrier keeps a share of the ${RANKED_BY_ID[f.body]?.name ?? 'body'} it was founded in.`,
-    traitGifts: g.trait,
+    traitGifts: (f.blended ?? []).reduce((gifts, id) => {
+      const other = BLOODLINE_BY_ID[id];
+      return other ? addGifts(gifts, scaleGifts(other.traitGifts, BLEND_SHARE)) : gifts;
+    }, g.trait),
     awakenedGifts: g.awakened,
     purityGifts: FOUNDED_PURITY_GIFTS,
   };
@@ -518,13 +523,56 @@ export function foundBloodline(g: GameContext): boolean {
   for (const c of FOUND_COST) payCost(s, c.itemId, c.qty);
   const body = s.player.physique && RANKED_BY_ID[s.player.physique] ? s.player.physique : ORDINARY_BODY;
   const modifiers = RANKED_BY_ID[body].modifiers.map((m) => ({ key: m.key, value: Math.round(m.value * FOUNDED_BODY_SHARE * 10) / 10 })).filter((m) => m.value !== 0);
-  s.legacy.bodyRoad.founded = { name: foundedName(s), stance: foundingStance(s), modifiers, body };
+  s.legacy.bodyRoad.founded = { name: foundedName(s), stance: foundingStance(s), modifiers, body, blended: [] };
   s.bodyRoad.bloodline = FOUNDED_ID;
   s.bodyRoad.awakened = true;
   addStat(s, 'bloodlinesFounded');
   g.log(`🩸 You found a bloodline of your own: the ${s.legacy.bodyRoad.founded.name}. Your children, and your later lives, may carry it.`, 'realm');
   g.invalidate();
   return true;
+}
+
+/** The bloodlines that could be blended into your line: carried to FOUND_PURITY in some life, not yet in it. */
+export function blendChoices(state: GameState): BloodlineDef[] {
+  const f = state.legacy.bodyRoad?.founded;
+  if (!f) return [];
+  const best = state.legacy.bodyRoad?.purity ?? {};
+  return BLOODLINES.filter((b) => !f.blended?.includes(b.id) && Math.max(best[b.id] ?? 0, state.bodyRoad.bloodline === b.id ? (state.bodyRoad.purity ?? 0) : 0) >= FOUND_PURITY);
+}
+
+/** Why this bloodline cannot be blended into your line now, or null. */
+export function blendBlocker(state: GameState, id: string): string | null {
+  const f = state.legacy.bodyRoad?.founded;
+  if (!f) return 'Found your own bloodline first';
+  if ((f.blended?.length ?? 0) >= BLEND_MAX) return `Your line already holds ${BLEND_MAX} others`;
+  if (state.bodyRoad.bloodline !== FOUNDED_ID) return 'Only a life that carries your line can blend another into it';
+  if (!blendChoices(state).some((b) => b.id === id)) return `Carry it to purity ${FOUND_PURITY} in some life first`;
+  const short = FOUND_COST.find((c) => haveForCost(state, c.itemId) < c.qty);
+  if (short) return `Needs ${short.qty} ${ITEMS[short.itemId].name}`;
+  return null;
+}
+
+/** Fold another bloodline into your own: its trait, at BLEND_SHARE, goes to every carrier of your line. */
+export function blendBloodline(g: GameContext, id: string): boolean {
+  const s = g.state;
+  if (blendBlocker(s, id)) return false;
+  for (const c of FOUND_COST) payCost(s, c.itemId, c.qty);
+  const f = s.legacy.bodyRoad.founded!;
+  f.blended = [...(f.blended ?? []), id];
+  addStat(s, 'bloodlinesBlended');
+  g.log(`🩸 The ${BLOODLINE_BY_ID[id].name} runs into the ${f.name} now. Every carrier of your line has a share of its trait.`, 'realm');
+  g.invalidate();
+  return true;
+}
+
+/** A trait's gifts at a share of their strength. */
+export function scaleGifts(a: TrialGifts, k: number): TrialGifts {
+  const out: TrialGifts = {};
+  for (const key of ['hp', 'heavy', 'heavyGuarded', 'big', 'pill', 'guard', 'dodge', 'restore'] as const) if (a[key] !== undefined) out[key] = a[key]! * k;
+  if (a.first) out.first = { count: a.first.count, share: a.first.share * k };
+  if (a.low) out.low = { below: a.low.below, share: a.low.share * k };
+  if (a.second) out.second = { below: a.second.below, share: a.second.share * k };
+  return out;
 }
 
 /** The bloodline awakened this life, if any. */

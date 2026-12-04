@@ -1,4 +1,5 @@
 import { STORY_BEAT_BY_ID } from '../../data/story';
+import { masked } from './maskFace';
 import { DAY_REAL_SEC } from '../../data/time';
 import { BONDS, TALK_EVERY_DAYS, TRAVELLERS, TRAVELLER_BY_ID, TRAVELLER_LINES, type BondDef, type ChoiceCondition, type TravellerCtx, type TravellerDef } from '../../data/travellers';
 import { pickLine, saltOf, type Line } from '../../data/linePicker';
@@ -48,7 +49,8 @@ export function travelling(state: GameState): TravellerDef[] {
 /** Their help, while they travel with you, and the story's keepsakes this life has earned. */
 export function travellerSources(state: GameState): ModifierSource[] {
   return [
-    ...travelling(state).map((t) => ({ source: `${t.name}, travelling with you`, modifiers: t.modifiers })),
+    // A mask travels alone (systems/maskFace.ts): those who know your face do not walk with it.
+    ...(masked(state) ? [] : travelling(state)).map((t) => ({ source: `${t.name}, travelling with you`, modifiers: t.modifiers })),
     ...keepsakes(state).map((k) => ({ source: k.name, modifiers: k.modifiers })),
   ];
 }

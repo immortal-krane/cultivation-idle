@@ -14,6 +14,7 @@ import {
   type AutoBuffStatusKind,
   type AutoBuffWhen,
 } from '../engine/systems/autoBuffs';
+import { resistanceOf } from '../engine/systems/resistance';
 import { useGame } from './useGame';
 
 /** The colour each status reads in, always beside its words (DESIGN.md: colour never alone). */
@@ -38,14 +39,18 @@ export function KeepUpCount() {
   );
 }
 
-/** A kept-up pill's resistance cutoff: Pause at X% resistance, Resume at full potency. Off keeps today's behaviour. */
+/**
+ * A kept-up pill's resistance cutoff, with the resistance it is at now. Players read the bare "Pause at
+ * 80% resistance" as a toxicity stop (players, 2026-12-04), so it names what it measures. Off keeps
+ * today's behaviour.
+ */
 function PauseSetting({ itemId }: { itemId: string }) {
   const game = useGame();
   const at = autoBuffPauseAt(game.state, itemId);
   const name = itemName(itemId);
   return (
-    <label className="row wrap text-xs" style={{ gap: 4, paddingLeft: 22 }} title="Stop taking it once your resistance to it reaches this, and start again only when it works at full potency. Toxicity is still its own limit.">
-      Pause at
+    <label className="row wrap text-xs" style={{ gap: 4, paddingLeft: 22 }} title="Your body's resistance to this pill, not your toxicity. Stop taking it once resistance reaches this, and start again only when it works at full potency. Toxicity has its own limit: a kept-up pill is never taken past it.">
+      Pause when resistance to it reaches
       <select
         className="small"
         aria-label={`Resistance ${name} pauses at`}
@@ -59,7 +64,9 @@ function PauseSetting({ itemId }: { itemId: string }) {
           </option>
         ))}
       </select>
-      resistance{at !== null && <span className="faint"> · Resume at full potency</span>}
+      <span className="faint num">
+        (now {Math.round(resistanceOf(game.state, itemId))}%{at !== null && ', resumes at full potency'})
+      </span>
     </label>
   );
 }

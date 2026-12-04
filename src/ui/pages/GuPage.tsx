@@ -27,6 +27,7 @@ import { usePageTab } from '../usePageTab';
 import { duration, fmt, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { haveForCost } from '../../engine/systems/inventory';
+import { JumpLinks } from '../JumpLinks';
 
 /** In-game days as the real time they take: a Gu eats once an in-game day, which is four real minutes. */
 const realTime = (days: number) => duration(days * DAY_REAL_SEC);
@@ -61,15 +62,31 @@ export function GuPage() {
         </section>
       ) : (
         <>
-          <Aperture />
+          <JumpLinks
+            links={[
+              { id: 'gu-aperture', label: 'Aperture' },
+              ...(tab === 'held' ? [{ id: 'gu-held', label: 'Your Gu' }, { id: 'gu-moves', label: 'Killer moves' }] : [{ id: 'gu-refinery', label: 'Refinery' }]),
+            ]}
+          />
+          <div id="gu-aperture" tabIndex={-1} className="jump-target">
+            <Aperture />
+          </div>
           <PageTabs label="Gu" tabs={GU_TABS} value={tab} onChange={setTab} />
           {tab === 'held' && (
             <>
-              <Held />
-              <KillerMoves />
+              <div id="gu-held" tabIndex={-1} className="jump-target">
+                <Held />
+              </div>
+              <div id="gu-moves" tabIndex={-1} className="jump-target">
+                <KillerMoves />
+              </div>
             </>
           )}
-          {tab === 'refine' && <Refinery />}
+          {tab === 'refine' && (
+            <div id="gu-refinery" tabIndex={-1} className="jump-target">
+              <Refinery />
+            </div>
+          )}
         </>
       )}
     </div>

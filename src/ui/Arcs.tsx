@@ -16,6 +16,10 @@ import {
   ownTownCost,
   ownTownName,
   ownTownTaxPerDay,
+  nextTownTier,
+  tierGateBlocker,
+  townTier,
+  townTierSources,
   raiseBlocker,
   answerBlocker,
   throneBlocker,
@@ -23,7 +27,7 @@ import {
   throneOdds,
   throneTaxPerDay,
 } from '../engine/systems/arcs';
-import { ConfirmButton } from './components';
+import { ConfirmButton, ModifierList } from './components';
 import { duration, fmtInt } from './format';
 import { useGame } from './useGame';
 
@@ -118,21 +122,41 @@ export function OwnTownPanel() {
   const town = s.arcs.town;
   const cost = ownTownCost(s);
   const blocker = growTownBlocker(s);
+  const tier = townTier(town?.level ?? 0);
+  const next = nextTownTier(s);
+  const gate = next && tierGateBlocker(s, next);
+  const kept = townTierSources(s);
+  const name = ownTownName(s);
   return (
     <>
-      <div className="section-title">Your town</div>
+      <div className="section-title">Your {town ? (tier.id === 'world' ? 'world' : tier.name.toLowerCase()) : 'town'}</div>
       <section className="panel col mb-4" style={{ gap: 8 }}>
         <span className="muted text-sm">
           {town
-            ? `${ownTownName(s)[0].toUpperCase()}${ownTownName(s).slice(1)} on the slope below your cave, level ${town.level} of ${OWN_TOWN_MAX}. It pays ${fmtInt(ownTownTaxPerDay(s))} spirit stones a day in taxes, gathered while you are away too.`
-            : 'Nobody lives on the slope below your cave yet. Found a hamlet there, and it will pay taxes every day, more as it grows.'}
+            ? `${name[0].toUpperCase()}${name.slice(1)}${tier.id === 'town' ? ' on the slope below your cave' : ', grown from the hamlet below your cave'}, level ${town.level} of ${OWN_TOWN_MAX}. It pays ${fmtInt(ownTownTaxPerDay(s))} spirit stones a day in taxes, gathered while you are away too.`
+            : 'Nobody lives on the slope below your cave yet. Found a hamlet there, and it will pay taxes every day, more as it grows. Grown far enough, it becomes a city, a kingdom, an empire and at last a world of your own.'}
         </span>
+        {kept.map((k) => (
+          <div key={k.source} className="col" style={{ gap: 2 }}>
+            <span className="text-sm">{k.source}</span>
+            <ModifierList modifiers={k.modifiers} />
+          </div>
+        ))}
+        {next && (
+          <div className="col" style={{ gap: 2 }}>
+            <span className={gate ? 'faint text-xs' : 'jade text-xs'}>
+              Next it becomes a {next.id === 'world' ? 'world' : next.name.toLowerCase()} (taxes ×{next.taxMult}): {next.gives}.{' '}
+              {gate ?? 'You stand where it needs you to.'}
+            </span>
+            <ModifierList modifiers={next.modifiers} />
+          </div>
+        )}
         {cost !== null && (
           <div className="row wrap">
             <ConfirmButton className="small" disabled={!!blocker} title={blocker ?? undefined} question={`${town ? 'Grow your town' : 'Found a hamlet'} for ${fmtInt(cost)} spirit stones?`} confirm={town ? 'Grow it' : 'Found it'} onConfirm={() => game.growTown()}>
               {town ? 'Grow it' : 'Found a hamlet'} · 💠 {fmtInt(cost)}
             </ConfirmButton>
-            {blocker && <span className="muted text-sm">{blocker}</span>}
+            {blocker && blocker !== gate && <span className="muted text-sm">{blocker}</span>}
           </div>
         )}
       </section>

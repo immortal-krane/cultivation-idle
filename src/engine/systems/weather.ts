@@ -1,5 +1,6 @@
 import { DAY_REAL_SEC, DAYS_PER_MONTH } from '../../data/time';
-import { AUTUMN_AMBUSH_MULT, FLOOD_LANDS, SEASON_TURN_WORDS, SPRING_FLOOD_DAYS, SUMMER_TOXICITY_MULT, WEATHER_EFFECTS, type WeatherEffect } from '../../data/weather';
+import { AUTUMN_AMBUSH_MULT, FLOOD_LANDS, SEASON_TURN_WORDS, SPRING_FLOOD_DAYS, SUMMER_TOXICITY_MULT, VIOLENT_EFFECTS, WEATHER_EFFECTS, type WeatherEffect } from '../../data/weather';
+import type { Modifier } from '../../data/types';
 import { MANUALS } from '../../data/manuals';
 // The walk's own weather and each land's seed: plain data and a pure function, so the game and the
 // walk read the same sky (roadmap stage 57). Neither file touches the 3D renderer.
@@ -11,11 +12,38 @@ import { calendar, calendarAt } from './time';
 
 /** The weather where you stand now, and what it does. */
 export function weatherNow(state: GameState): Weather & { effect: WeatherEffect } {
-  const cal = calendar(state);
+  return weatherAtSec(state, state.time.worldSec);
+}
+
+/** The weather where you stand at a moment of the world's clock. */
+function weatherAtSec(state: GameState, sec: number): Weather & { effect: WeatherEffect } {
+  const cal = calendarAt(sec);
   const regionId = state.map?.regionId ?? 'azureFoothills';
-  const day = Math.floor(state.time.worldSec / DAY_REAL_SEC);
+  const day = Math.floor(sec / DAY_REAL_SEC);
   const w = weatherAt(regionId, day, cal.hour, cal.season, LAND[regionId]?.seed ?? 1);
-  return { ...w, effect: WEATHER_EFFECTS[w.kind] ?? WEATHER_EFFECTS.clear };
+  const calm = WEATHER_EFFECTS[w.kind] ?? WEATHER_EFFECTS.clear;
+  return { ...w, effect: (w.violent && VIOLENT_EFFECTS[w.kind]) || calm };
+}
+
+/** What violent weather takes, in your totals while it lasts (modifiers.ts). */
+export function weatherModifierSource(state: GameState): { source: string; modifiers: Modifier[] } | null {
+  if (!state.created) return null;
+  const w = weatherNow(state);
+  return w.violent && w.effect.modifiers?.length ? { source: w.label, modifiers: w.effect.modifiers } : null;
+}
+
+/**
+ * As the hours turn the weather changes, and with it what violent weather takes: your totals are worked
+ * out again then, and the Chronicle says when violent weather comes in where you are.
+ */
+export function tickWeather(g: GameContext, beforeSec: number): void {
+  const s = g.state;
+  if (!s.created) return;
+  const before = weatherAtSec(s, beforeSec);
+  const now = weatherNow(s);
+  if (before.kind === now.kind && !!before.violent === !!now.violent) return;
+  g.invalidate();
+  if (now.violent && !before.violent) g.log(`${now.effect.icon} ${now.effect.words}`, 'warning');
 }
 
 /** What the weather adds to cultivation for your manual now. */

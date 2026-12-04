@@ -77,6 +77,7 @@ import { HALL_BY_ID } from '../../data/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { PageGlyph } from '../art/Art';
 import { ConfirmButton, ModifierList, PageHeader } from '../components';
+import { useScrollCue } from '../useScrollCue';
 import { fmt, pct, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { SECT_TOURNAMENT_MIN, sectTournamentBlocker, sectTournamentPurse, type SectTournamentReport } from '../../engine/systems/sectTournament';
@@ -233,6 +234,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
   const sect = s.ownSect;
   const tier = reputationTier(sect.reputation);
   const [tab, setTab] = useState<Tab>('halls');
+  const tabsCue = useScrollCue<HTMLDivElement>();
   const walkOn = useSettings().walking;
   const [walked, setWalked] = useState(false);
   const walking = walked || meet;
@@ -330,7 +332,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
         </section>
       </div>
 
-      <div className="tabs" role="tablist" aria-label="Sect sections">
+      <div className="tabs" role="tablist" aria-label="Sect sections" ref={tabsCue}>
         {(
           [
             ['halls', 'Halls'],

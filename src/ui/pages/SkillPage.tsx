@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { itemName } from '../../data/itemNames';
 import { WearForThis } from '../WearForThis';
 import { KeepUpSeat } from '../KeepUp';
+import { roomLevel } from '../../engine/systems/abode';
 import { goalHave } from '../../engine/systems/presets';
 import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
@@ -42,6 +43,7 @@ import { recipeKind, recipeKinds, recipeMatches } from '../recipeFind';
 import { CraftingSetup, FarmPanel, FormationSlots, GatherSetup, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
 import { EnchantingPanel } from '../EnchantingPanel';
+import { JumpLinks, type JumpLink } from '../JumpLinks';
 import { GearForge } from '../GearForge';
 import { GATHER_TOOLS } from '../../data/gatheringTools';
 import { FavStar } from '../FavStar';
@@ -81,6 +83,14 @@ export function SkillPage({ skill }: { skill: SkillId }) {
     (skill === 'divination' && <DivinationPanel />) ||
     (skill === 'enchanting' && <EnchantingPanel />);
 
+  // Jump links on the long pages (phone only, JumpLinks.tsx).
+  const jumps: JumpLink[] | null =
+    (skill === 'beastTaming' && roomLevel(s, 'beastPen') > 0
+      ? [{ id: 'beast-incubators', label: 'Incubators' }, { id: 'beast-breeding', label: 'Breeding' }, { id: 'beast-companions', label: 'Companions' }, { id: 'beast-beasts', label: 'Your beasts' }, { id: 'recipes', label: 'Recipes' }]
+      : null) ||
+    (skill === 'divination' ? [{ id: 'div-stalks', label: 'Cast the stalks' }, { id: 'div-readings', label: 'Read the stars' }, { id: 'div-mansions', label: 'Mansions' }, { id: 'recipes', label: 'Recipes' }] : null) ||
+    (skill === 'enchanting' ? [{ id: 'ench-sockets', label: 'Sockets' }, { id: 'recipes', label: 'Recipes' }] : null);
+
   return (
     <div>
       {/* The profession's painted icon beside its seal, once it has been made (art/skills); until
@@ -91,6 +101,8 @@ export function SkillPage({ skill }: { skill: SkillId }) {
         title={def.name}
         subtitle={def.description}
       />
+
+      {jumps && <JumpLinks links={jumps} />}
 
       <RefuseContext.Provider value={setHalt}>
         <ProfessionNow skill={skill} halt={shownHalt} />
@@ -334,7 +346,7 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
   const findLabel = crafted ? 'Find a recipe' : 'Find';
 
   return (
-    <div>
+    <div id="recipes" tabIndex={-1} className="jump-target">
       <section className="panel col stack-2 mb-3 recipe-find" aria-label={findLabel}>
         <div className="row wrap">
           {/* A placeholder is not a label (DESIGN.md 5a): it is gone the moment the player types. */}

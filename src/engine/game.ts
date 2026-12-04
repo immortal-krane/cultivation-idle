@@ -1,4 +1,6 @@
-import { seasonToxicityMult, tickSeasonWarning } from './systems/weather';
+import { seasonToxicityMult, tickSeasonWarning, tickWeather } from './systems/weather';
+import { setBloodMode } from './systems/karmaRings';
+import type { BloodMode } from '../data/karmaRings';
 import { WOUNDS } from '../data/aroundFights';
 import { seeDoctor, woundHealRate } from './systems/aroundFights';
 import { setSecondBelt, setSecondPath } from './systems/secondPath';
@@ -54,6 +56,7 @@ import { RESISTANCE_CAP } from '../data/resistance';
 import { ITEMS } from '../data/items';
 import { createCharacter, renameCharacter, type CharacterOptions } from './systems/character';
 import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
+import { setCourting } from './systems/peak';
 import { playScene, tickPeak } from './systems/peak';
 import { acceptGuard, askMasterToPrepare, prepareDisciple, tickGuard } from './systems/breakthroughCircle';
 import { setCoreSteady, setLineageDuty, setProjection, tickCoreSteady, tickDuty, tickProjection } from './systems/quietRealms';
@@ -61,6 +64,7 @@ import { spendOnCraft, spendOnDao, spendOnQi, tickEnlightenment } from './system
 import { tradeWithFriend } from './systems/friendship';
 import { buyFromExchange, digCache } from './systems/caches';
 import { partWays } from './systems/travellers';
+import { maskShut } from './systems/maskFace';
 import { autoPlay, playStoryCraft, playStoryFight, type StoryFightResult } from './systems/storyPlay';
 import type { Stance } from '../data/storyPlay';
 import { chooseBeat, currentBeat, dismissBeat, markRead, rollOrigin, storyForExistingSave, tickStory, worldRemembers } from './systems/story';
@@ -80,6 +84,7 @@ import {
   beginTrial,
   chooseBloodline,
   foundBloodline,
+  blendBloodline,
   ROAD_BODY,
   runTrialOut,
   setRoadKeep,
@@ -96,7 +101,7 @@ import type { StanceId } from '../data/bodyRoad';
 import type { GearSet, GuardQuality, QueueJob, RoutineJob } from './state';
 import { buyTreasureLead, dropTreasureLead, setWanted } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
-import { defendTown, tickInvasion } from './systems/invasion';
+import { defendTown, tickInvasion, setTownWarden } from './systems/invasion';
 import { abdicate, answerPretender, claimThrone, growTown, raiseInnerLand, tickArcs } from './systems/arcs';
 import type { PhaseId } from '../data/arcs';
 import { buyAndCut, buyGhostLot, challengeMaster, fightArena, openGrave, openSeal, sealInheritance, tickFinds, waitOnMaster } from './systems/finds';
@@ -134,7 +139,7 @@ import { tearDownPath } from './systems/cultivation';
 import { lifespanNotice } from './systems/goals';
 import { claimTrial } from './systems/trials';
 import { earnHallReward, payHallGift, setHallLevel } from './systems/sectHall';
-import { buyPerk, checkLifespan, chooseEcho, chooseHandsKept, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife, turnHourglass } from './systems/legacy';
+import { buyPerk, checkLifespan, chooseEcho, chooseHandsKept, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife, drawEssence, turnHourglass } from './systems/legacy';
 import { beginTutorial, markAnnounced, markIntroSeen, PROLOGUE_INTRO, seedTutorial } from './systems/tutorial';
 import {
   dissolveBond as dissolveCompanionBond,
@@ -146,7 +151,7 @@ import {
   tickCompanions,
 } from './systems/companions';
 import { relocate, upgradeRoom, tickAbode, expandGrounds, setAbodeGuard, defendAbode, setRaidAnswerer } from './systems/abode';
-import { bindBeast, chooseKeptBeast, companionSlotCount, evolveBeast, feedBeast, findBeast, moveBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setPair, tickBeasts } from './systems/beasts';
+import { bindBeast, chooseKeptBeast, companionSlotCount, evolveBeast, feedBeast, findBeast, moveBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setHunting, setPair, tickBeasts } from './systems/beasts';
 import { attuneMansion, castReading, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
 import { answerMoment, emerge, enterSeclusion, faceWall, inSeclusion, setSeclusionRepeat, tickSeclusion, type EmergeReport } from './systems/seclusion';
@@ -395,6 +400,13 @@ export class Game implements GameContext {
   /** When this device last kept the save (epoch ms), for Settings' save status; null before the first. */
   lastSavedAt: number | null = null;
   private cache: ModifierTotals | null = null;
+
+  /** What a mask sets aside (systems/maskFace.ts): refused, and said why, while it is worn. */
+  private maskShuts(what: Parameters<typeof maskShut>[1]): boolean {
+    const why = maskShut(this.state, what);
+    if (why) this.log(`🎭 ${why}`, 'warning');
+    return !!why;
+  }
   private listeners = new Set<() => void>();
   private version = 0;
   private logSeq = 0;
@@ -523,7 +535,14 @@ export class Game implements GameContext {
       }
       if (expired) {
         for (const b of s.buffs) if (b.kind !== 'state' && b.kind !== 'technique' && b.remainingSec <= 0) this.log(`${b.name} has faded.`, 'info');
+        // What a spent buff leaves behind (a demonic pill's price): an injury, in its place.
+        const left = s.buffs.filter((b) => b.kind !== 'state' && b.remainingSec <= 0 && b.after).map((b) => b.after!);
         s.buffs = s.buffs.filter((b) => b.kind === 'state' || b.remainingSec > 0);
+        for (const a of left) {
+          s.buffs = s.buffs.filter((b) => b.id !== a.id);
+          s.buffs.push({ id: a.id, name: a.name, kind: 'injury', modifiers: a.modifiers, remainingSec: a.durationSec });
+          this.log(`${a.name}: the price comes due.`, 'warning');
+        }
         this.invalidate();
       }
     });
@@ -532,6 +551,7 @@ export class Game implements GameContext {
     this.guard('tickTime', () => tickTime(this, dt, offline));
     // The day before a season turns, a word on what it brings (roadmap stage 57).
     this.guard('seasonWarning', () => tickSeasonWarning(this, beforeSec));
+    this.guard('weather', () => tickWeather(this, beforeSec));
     this.guard('layOutStalls', () => layOutStalls(s));
     this.guard('tickDaoUtility', () => tickDaoUtility(this, dt, offline));
     this.guard('checkLifespan', () => checkLifespan(this));
@@ -1663,6 +1683,11 @@ export class Game implements GameContext {
     if (setRoute(this, routeId)) this.commit();
   }
 
+  /** Ask for a fiercer storm at the next breakthrough (systems/peak.ts, COURT_STEPS). */
+  setCourting(step: number): void {
+    if (setCourting(this, step)) this.commit();
+  }
+
   setPace(pace: PaceId): void {
     setPace(this, pace);
     this.commit();
@@ -1739,6 +1764,7 @@ export class Game implements GameContext {
 
   // Sects
   joinSect(sectId: string): void {
+    if (this.maskShuts('sect')) return;
     joinSect(this, sectId);
     this.commit();
     this.save();
@@ -1751,6 +1777,7 @@ export class Game implements GameContext {
   }
 
   promoteInSect(): void {
+    if (this.maskShuts('sect')) return;
     promote(this);
     this.commit();
     this.save();
@@ -1765,6 +1792,7 @@ export class Game implements GameContext {
 
   /** Stand a trial of rank against one of your sect's elders (systems/sect.ts). */
   standRankTrial(): { won: boolean; text: string } | null {
+    if (this.maskShuts('sect')) return null;
     const r = rankTrial(this);
     this.commit();
     this.save();
@@ -1773,11 +1801,13 @@ export class Game implements GameContext {
 
   /** Take on a perilous sect mission: its day starts now (systems/sect.ts). */
   acceptMission(uid: number): void {
+    if (this.maskShuts('sect')) return;
     acceptMission(this, uid);
     this.commit();
   }
 
   claimMission(uid: number): void {
+    if (this.maskShuts('sect')) return;
     claimMission(this, uid);
     this.commit();
     this.save();
@@ -1788,6 +1818,7 @@ export class Game implements GameContext {
    * over items, stay yours to hand in one by one. Returns how many were claimed.
    */
   claimFinishedMissions(): number {
+    if (this.maskShuts('sect')) return 0;
     const ready = this.state.sect.missions.filter((m) => m.type !== 'deliver' && !missionAwaitsAcceptance(m) && missionDone(this.state, m).done);
     let n = 0;
     for (const m of ready) if (claimMission(this, m.uid)) n++;
@@ -1818,27 +1849,32 @@ export class Game implements GameContext {
   }
 
   rerollMissions(): void {
+    if (this.maskShuts('sect')) return;
     rerollMissions(this);
     this.commit();
   }
 
   /** Open the next floor of the Scripture Pavilion. */
   upgradePavilion(): void {
+    if (this.maskShuts('sect')) return;
     if (upgradePavilion(this)) this.commit();
   }
 
   /** Study a scripture the pavilion has on a floor you can reach. */
   studyScripture(key: string): void {
+    if (this.maskShuts('sect')) return;
     if (studyScripture(this, key)) this.commit();
   }
 
   buySectItem(shop: 'treasury' | 'library', itemId: string, times = 1): void {
+    if (this.maskShuts('sect')) return;
     buySectItem(this, shop, itemId, times);
     this.commit();
     this.save();
   }
 
   runTournament(tier: TournamentTier = 'outer'): TournamentReport | null {
+    if (this.maskShuts('sect')) return null;
     const report = runTournament(this, Date.now(), tier);
     if (report) this.tournamentReport = report;
     this.commit();
@@ -2157,6 +2193,13 @@ export class Game implements GameContext {
     return ok;
   }
 
+  blendBloodline(id: string): boolean {
+    const ok = blendBloodline(this, id);
+    this.commit();
+    this.save();
+    return ok;
+  }
+
   /** Awaken the bloodline chosen at Blood Refining. */
   awakenBloodline(): boolean {
     const ok = awakenBloodline(this);
@@ -2247,6 +2290,17 @@ export class Game implements GameContext {
     this.commit();
   }
 
+  /** Refine the blood of what you slay, or stop (systems/karmaRings.ts). */
+  setBloodMode(mode: BloodMode): void {
+    if (setBloodMode(this, mode)) this.commit();
+  }
+
+  /** Post a combat puppet at the town gates, or call it home (systems/invasion.ts). */
+  setTownWarden(itemId: string | null): void {
+    setTownWarden(this, itemId);
+    this.commit();
+  }
+
   /** Go home and face the raiders in your abode. */
   defendAbode(): boolean | null {
     // A sealed door does not stop you meeting what is already inside your own abode: only the road does.
@@ -2280,6 +2334,13 @@ export class Game implements GameContext {
   /** Refine a held Gu upward: a rank heavier, and stronger (data/gu.ts). */
   refineGuUpward(uid: number): boolean {
     const ok = refineUpward(this, uid);
+    this.commit();
+    return ok;
+  }
+
+  /** Draw years of this life into Life Essence for the life-price pills (data/lifePills.ts). */
+  drawEssence(): boolean {
+    const ok = drawEssence(this);
     this.commit();
     return ok;
   }
@@ -2598,6 +2659,7 @@ export class Game implements GameContext {
   }
 
   proposeVow(id: string): void {
+    if (this.maskShuts('vow')) return;
     if (swearVow(this, id)) this.save();
     this.commit();
   }
@@ -3012,6 +3074,7 @@ export class Game implements GameContext {
 
   // ── The Ranking Stele (docs/SPEC.md (M13) §2 and §3) ───────────
   challengeRival(rivalId: string, stake: StakeKind): DuelOutcome | null {
+    if (this.maskShuts('stage')) return null;
     const r = challenge(this, rivalId, stake);
     this.commit();
     return r;
@@ -3019,6 +3082,7 @@ export class Game implements GameContext {
 
   /** Enter this week's Open Tournament on the Martial Stage and fight it through. */
   enterOpenTournament(): OpenTournamentReport | null {
+    if (this.maskShuts('stage')) return null;
     const r = runOpenTournament(this, Date.now());
     if (r) {
       this.commit();
@@ -3393,6 +3457,7 @@ export class Game implements GameContext {
 
   /** A banquet for your sect: stones for loyalty (systems/ownSect.ts). */
   holdBanquet(): boolean {
+    if (this.maskShuts('ownSect')) return false;
     const ok = holdBanquet(this);
     this.commit();
     return ok;
@@ -3400,6 +3465,7 @@ export class Game implements GameContext {
 
   /** Your sect's own tournament (systems/sectTournament.ts). */
   holdSectTournament(): SectTournamentReport | null {
+    if (this.maskShuts('ownSect')) return null;
     const r = holdSectTournament(this);
     if (r) {
       this.commit();
@@ -3580,6 +3646,7 @@ export class Game implements GameContext {
   }
 
   collectSectIncome(): { stones: number; items: Record<string, number> } | null {
+    if (this.maskShuts('ownSect')) return null;
     const r = collectSectPending(this);
     this.commit();
     return r;
@@ -3603,6 +3670,11 @@ export class Game implements GameContext {
   setCompanion(slot: number, uid: number | null): void {
     setCompanion(this, slot, uid);
     this.commit();
+  }
+
+  /** Send a beast out to hunt for materials, or call it back (systems/beasts.ts, setHunting). */
+  setBeastHunting(uid: number, on: boolean): void {
+    if (setHunting(this, uid, on)) this.commit();
   }
 
   releaseBeast(uid: number): void {

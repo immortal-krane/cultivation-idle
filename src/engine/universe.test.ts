@@ -9,7 +9,7 @@ import { deserialize, serialize } from './save';
 import { createInitialState } from './state';
 import { addItem } from './systems/inventory';
 import { endLife, rebirthLedger, rebirthState } from './systems/legacy';
-import { beginBlocker, beginEpoch, chooseShape, currentEpoch, epochReady, shaping, shapingSlowed, shapingSpeed, tickUniverse, epochProject, giveToEpoch, PROJECT_WORK_PCT, PROJECT_WORKS, workStones, workWorth } from './systems/universe';
+import { beginBlocker, beginEpoch, chooseShape, currentEpoch, epochReady, shaping, shapingSlowed, shapingSpeed, tickUniverse, epochProject, giveToEpoch, PROJECT_WORK_PCT, PROJECT_WORKS, supplyWorth, workStones, workWorth } from './systems/universe';
 
 // Beyond Dao Ancestor (roadmap stage 13): a universe in nine epochs, kept through every life.
 
@@ -255,7 +255,7 @@ describe('an epoch underway, through reincarnation', () => {
 // each once an epoch, each a fixed share of it. The one who only waits loses nothing.
 describe('the works of a forming world', () => {
   /** A pill, talisman or meal worth a Dao Ancestor's while, and a spoil of the realm's own beasts. */
-  const SUPPLY = ITEM_LIST.filter((i) => (i.pill || i.talisman || i.food) && i.sellPrice >= workWorth('first')).sort((a, b) => a.sellPrice - b.sellPrice)[0].id;
+  const SUPPLY = ITEM_LIST.filter((i) => (i.pill || i.talisman || i.food) && i.sellPrice >= supplyWorth('first')).sort((a, b) => a.sellPrice - b.sellPrice)[0].id;
   const SPOIL = Object.values(MONSTERS)
     .filter((m) => m.realm >= UNIVERSE_REALM - 1)
     .flatMap((m) => m.loot.map((l) => l.itemId))
@@ -305,6 +305,19 @@ describe('the works of a forming world', () => {
     expect(s.bank[SUPPLY]).toBe(10);
     expect(s.legacy.universe.hours).toBeCloseTo(each * 2);
     expect(s.legacy.universe.works).toEqual(['stone', 'supplies']);
+  });
+
+  it('supplies ask what the universe realm’s own crafts are worth, not a foe’s purse (players, 2026-12-04)', () => {
+    for (const which of ['first', 'second'] as const) {
+      const realm = UNIVERSES[which].realm;
+      expect(ITEMS[`hg_${realm}_pill`].sellPrice).toBeGreaterThanOrEqual(supplyWorth(which));
+      expect(supplyWorth(which)).toBeLessThan(workWorth(which));
+    }
+    // A lower tier's pill does not furnish a Dao Ancestor's world.
+    expect(ITEMS['hg_15_pill'].sellPrice).toBeLessThan(supplyWorth('first'));
+    const g = begun();
+    addItem(g.state, `hg_${UNIVERSE_REALM}_pill`, 40);
+    expect(epochProject(g.state)!.works.find((w) => w.id === 'supplies')!.blocker).toBeNull();
   });
 
   it('never takes what is locked or starred, nor the epoch’s own offering, and spoils must be of the universe’s own beasts', () => {

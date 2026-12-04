@@ -189,6 +189,14 @@ export function fishingActions(): SkillActionDef[] {
 
 // ── The pond ──
 
-/** How often a pair in the pond gives another, and how many it holds. */
+/**
+ * How often each pair in the pond gives another, and how many it holds. Adorian (2026-12-03): one
+ * fish every six hours, eight at most, was slower than buying them. Now every pair breeds, the
+ * Spirit Spring's later levels widen the pond, and a skilled angler keeps it breeding faster.
+ */
 export const POND_BREED_SEC = 6 * 3600;
 export const POND_MAX = 8;
+/** Room in the pond for each Spirit Spring level past the first (44 at level 10). */
+export const POND_PER_SPRING = 4;
+/** Fishing level at which the pond breeds twice as fast (three times at twice this). */
+export const POND_FISHING_HALF = 50;

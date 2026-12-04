@@ -1,4 +1,5 @@
 import { YourNamePanel } from '../Renown';
+import { KarmaTab } from './KarmaTab';
 import { doctorFee, WOUNDS, type WoundId } from '../../data/aroundFights';
 import { ITEMS } from '../../data/items';
 import { wounds } from '../../engine/systems/aroundFights';
@@ -28,7 +29,7 @@ import { rankDef } from '../../data/physiqueRanks';
 import { currentBody } from '../../engine/systems/ascent';
 import type { BonusLayer, ModifierKey } from '../../data/types';
 import { breakdown, contributionOf, LAYER_NAMES, layersOf } from '../../engine/modifiers';
-import { critMultOf, playerStats, STAT_LABELS, statSteps, statValue, type StatKey } from '../../engine/stats';
+import { BASE_CRIT_CHANCE, CRIT_KNEE, critMultOf, playerStats, STAT_LABELS, statSteps, statValue, type StatKey } from '../../engine/stats';
 import { StatSum, SumRows, type SumRow } from '../StatSum';
 import { rootMultiplier } from '../../engine/systems/character';
 import { elementCompatibility } from '../../engine/systems/cultivation';
@@ -43,8 +44,9 @@ import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
 import { earnedTitles, groupTitles, strongestTitles, titleBonus, titleName, TITLES, wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
-import { LIFE_BURNS, burnDearer } from '../../data/lifespan';
-import { burnBlocker, burnPreview, hourglassBlocker, hourglassHeld, hourglassPreview, lifeStatus, yearsLeft, type LifeStatus } from '../../engine/systems/legacy';
+import { ESSENCE_DRAW, ESSENCE_ITEM, ESSENCE_PER_DRAW, LIFE_BURNS, burnDearer } from '../../data/lifespan';
+import { burnBlocker, burnPreview, hourglassBlocker, yearsBlocker, yearsPrice, hourglassHeld, hourglassPreview, lifeStatus, yearsLeft, type LifeStatus } from '../../engine/systems/legacy';
+import { itemCount } from '../../engine/systems/inventory';
 import { PROFILE_STATUSES } from '../../data/profileStatus';
 import { HOURGLASS_MAX_LEVEL } from '../../data/lifespan';
 import { standing } from '../../engine/systems/recognition';
@@ -58,11 +60,12 @@ import { DEED_WORDS, DRIFT_AT, NATURE_BY_ID } from '../../data/natures';
 import { ownNature, ownNatureBlocker } from '../../engine/systems/natures';
 import { NaturePicker } from './CharacterCreation';
 
-const CHARACTER_TAB_IDS = ['self', 'strength', 'bonuses', 'records', 'almanac'] as const;
+const CHARACTER_TAB_IDS = ['self', 'strength', 'bonuses', 'karma', 'records', 'almanac'] as const;
 const CHARACTER_TABS = [
   ['self', 'You'],
   ['strength', 'Strength'],
   ['bonuses', 'Bonuses'],
+  ['karma', 'Karma'],
   ['records', 'Records'],
   ['almanac', 'Almanac'],
 ] as const;
@@ -107,6 +110,7 @@ export function CharacterPage() {
       {tab === 'self' && <SelfTab />}
       {tab === 'strength' && <StrengthTab />}
       {tab === 'bonuses' && <BonusesTab />}
+      {tab === 'karma' && <KarmaTab />}
       {/* The day's fortune, the calendar and the daily tasks: the cultivator's day, so it lives with
           the cultivator (the owner's call; it was a button in the corner of the world map). */}
       {tab === 'almanac' && <AlmanacPanel />}
@@ -483,6 +487,7 @@ function StatWorking({ stat }: { stat: StatKey }) {
 function CombatAttributes() {
   const game = useGame();
   const stats = playerStats(game.state, game.mods());
+  const rawCrit = BASE_CRIT_CHANCE + game.mods().critChancePct;
   return (
     <section className="panel col detail-2">
       <h3>Combat Attributes</h3>
@@ -506,7 +511,10 @@ function CombatAttributes() {
         <span>Attack interval</span>
         <span>{stats.attackIntervalSec.toFixed(2)}s, lower is faster</span>
         <span>Crit chance</span>
-        <span>{stats.critChance.toFixed(1)}%</span>
+        <span>
+          {stats.critChance.toFixed(1)}%
+          {rawCrit > CRIT_KNEE && <span className="faint text-xs"> from {rawCrit.toFixed(1)}%: past {CRIT_KNEE}% each point counts half</span>}
+        </span>
         {/* Crit chance stops at 100%; the rest goes here (stats.ts, critMultOf). */}
         <span>Crit damage</span>
         <span>×{critMultOf(stats).toFixed(2)}</span>
@@ -904,9 +912,43 @@ function LifespanPanel() {
               </div>
             );
           })}
+          <EssenceRow />
           {hourglassHeld(s) && <HourglassRow left={left} />}
         </div>
       </details>
+    </div>
+  );
+}
+
+/** Draw life essence: years pressed into Life Essence, the ingredient of the life-price pills (data/lifePills.ts). */
+function EssenceRow() {
+  const game = useGame();
+  const s = game.state;
+  const mods = game.mods();
+  const years = yearsPrice(s, ESSENCE_DRAW.years);
+  const blocked = yearsBlocker(s, mods, years);
+  const leftNow = Math.floor(yearsLeft(s, mods));
+  const held = itemCount(s, ESSENCE_ITEM);
+  return (
+    <div className="spread wrap">
+      <span className="col" style={{ gap: 2, flex: '1 1 220px' }}>
+        <span>
+          {ESSENCE_DRAW.name} <span className="warning-text text-xs">· {fmtBar(years)} years, leaving {fmtBar(Math.max(0, leftNow - years))}</span>
+        </span>
+        <span className="faint text-xs">
+          {ESSENCE_PER_DRAW} Life Essence, which keeps. Alchemy brews heaven-defying pills of it from level 40. You hold {fmtInt(held)}.
+        </span>
+      </span>
+      <ConfirmButton
+        className="small"
+        disabled={!!blocked}
+        title={blocked ?? undefined}
+        question={`Draw ${fmtBar(years)} years of your life into ${ESSENCE_PER_DRAW} Life Essence? You have ${fmtBar(leftNow)} years left and will have ${fmtBar(Math.max(0, leftNow - years))}. Like a burn, it makes every later burn dearer.`}
+        confirm="Draw them"
+        onConfirm={() => game.drawEssence()}
+      >
+        Draw {fmtBar(years)} years
+      </ConfirmButton>
     </div>
   );
 }

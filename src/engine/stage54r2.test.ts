@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AWAKEN_COST, FOUND_COST, FOUND_PURITY, FOUND_REALM, FOUNDED_ID, PURITY_GAIN, PURITY_STEP_NAMES } from '../data/bodyRoad';
+import { AWAKEN_COST, BLEND_MAX, BLEND_SHARE, BLOODLINE_BY_ID, FOUND_COST, FOUND_PURITY, FOUND_REALM, FOUNDED_ID, PURITY_GAIN, PURITY_STEP_NAMES } from '../data/bodyRoad';
 import { HEAVEN_RANK, RANKED_BY_ID } from '../data/physiqueRanks';
 import { SECRET_BODIES } from '../data/secretBodies';
 import { newSimGame } from './balance/sim';
@@ -7,6 +7,10 @@ import { deserialize } from './save';
 import { SAVE_VERSION } from './state';
 import { bodyModifierSource, rollBirthBody } from './systems/ascent';
 import {
+  addGifts,
+  blendBlocker,
+  blendBloodline,
+  blendChoices,
   bloodlineChoices,
   bloodlineDef,
   bloodPurity,
@@ -14,6 +18,7 @@ import {
   childPurity,
   foundBlocker,
   raisePurity,
+  scaleGifts,
   startPurity,
   traitBloodline,
 } from './systems/bodyRoad';
@@ -145,6 +150,43 @@ describe('a bloodline of your own', () => {
     const next = rebirthState(s)!;
     expect(next.legacy.bodyRoad.founded!.name).toBe('Mei bloodline');
     expect(bloodlineChoices(next).some((b) => b.id === FOUNDED_ID)).toBe(true);
+  });
+
+  it('blends in up to two other bloodlines carried pure enough, each a half share of its trait (Zacksterkills)', () => {
+    const g = newSimGame(5);
+    const s = g.state;
+    s.player.name = 'Mei Lan';
+    s.bodyRoad.realm = 5;
+    g.chooseBloodline('willowmereReed');
+    for (const c of AWAKEN_COST) addItem(s, c.itemId, c.qty);
+    g.awakenBloodline();
+    s.bodyRoad.realm = FOUND_REALM;
+    s.bodyRoad.purity = FOUND_PURITY;
+    for (const c of FOUND_COST) addItem(s, c.itemId, c.qty);
+    g.foundBloodline();
+    const before = bloodlineDef(s, FOUNDED_ID)!.traitGifts;
+    // Carried pure in past lives: the reed this life was founded on and another.
+    s.legacy.bodyRoad.purity = { willowmereReed: FOUND_PURITY, thunderRoc: FOUND_PURITY, ironShellTortoise: 40 };
+    expect(blendChoices(s).map((b) => b.id).sort()).toEqual(['thunderRoc', 'willowmereReed']);
+    expect(blendBlocker(s, 'ironShellTortoise')).toMatch(/purity/);
+    expect(blendBlocker(s, 'thunderRoc')).toMatch(/Needs/);
+    for (const c of FOUND_COST) addItem(s, c.itemId, c.qty);
+    expect(blendBloodline(g, 'thunderRoc')).toBe(true);
+    const roc = BLOODLINE_BY_ID.thunderRoc.traitGifts;
+    expect(bloodlineDef(s, FOUNDED_ID)!.traitGifts).toEqual(addGifts(before, scaleGifts(roc, BLEND_SHARE)));
+    expect(blendChoices(s).some((b) => b.id === 'thunderRoc')).toBe(false);
+    for (const c of FOUND_COST) addItem(s, c.itemId, c.qty);
+    expect(blendBloodline(g, 'willowmereReed')).toBe(true);
+    expect(blendBlocker(s, 'ironShellTortoise')).toMatch(new RegExp(`${BLEND_MAX} others`));
+  });
+
+  it('an older founded line has blended nothing', () => {
+    const g = newSimGame(5);
+    const raw = JSON.parse(JSON.stringify(g.state));
+    raw.version = 157;
+    raw.legacy.bodyRoad.founded = { name: 'Old bloodline', stance: 'mountain', modifiers: [], body: 'ordinary' };
+    const back = deserialize(JSON.stringify(raw));
+    expect(back.legacy.bodyRoad.founded!.blended).toEqual([]);
   });
 });
 

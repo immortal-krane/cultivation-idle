@@ -308,6 +308,12 @@ function TreasureFinder({ list, attuned, card, query, onQuery }: { list: Treasur
   const s = useGame().state;
   const valueOf = (t: TreasureInstance, key: string) => treasureModifiers(t, s).find((m) => m.key === key)?.value ?? 0;
   const keys = [...new Set(list.flatMap((t) => treasureModifiers(t, s).map((m) => m.key)))].sort((a, b) => modifierLabel(a).localeCompare(modifierLabel(b)));
+  // A flat bonus and a percentage one share a name ("Physique"): say which is which in the list.
+  const statLabel = (k: string) => {
+    const label = modifierLabel(k);
+    if (keys.filter((o) => modifierLabel(o) === label).length < 2) return label;
+    return `${label} (${/Pct$/.test(k) ? '%' : 'flat'})`;
+  };
   const text = query.text.trim().toLowerCase();
   const searching = !!text || !!query.stat;
   const found = list
@@ -322,7 +328,7 @@ function TreasureFinder({ list, attuned, card, query, onQuery }: { list: Treasur
           <option value="">Any bonus</option>
           {keys.map((k) => (
             <option key={k} value={k}>
-              {modifierLabel(k)}
+              {statLabel(k)}
             </option>
           ))}
         </select>
@@ -335,7 +341,7 @@ function TreasureFinder({ list, attuned, card, query, onQuery }: { list: Treasur
       {searching && (
         <>
           <span className="faint text-xs">
-            {found.length === 0 ? 'None of your treasures match.' : `${found.length} found${query.stat ? `, most ${modifierLabel(query.stat)} first` : ''}`}
+            {found.length === 0 ? 'None of your treasures match.' : `${found.length} found${query.stat ? `, most ${statLabel(query.stat)} first` : ''}`}
           </span>
           {found.map((t) => (
             <div key={t.uid} className="col" style={{ gap: 2 }}>

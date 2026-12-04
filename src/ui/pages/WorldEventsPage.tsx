@@ -4,7 +4,7 @@ import { RemindMe } from '../RemindMe';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
-import { GUARDIAN_SCALE, MONSTER_SCALE_PER_FLOOR, realmBeast, SAFE_POINT_EVERY, sealItemId, SUPPLY_USES, type FloorType, type SecretRealmDef } from '../../data/secretRealms';
+import { GUARDIAN_SCALE, MONSTER_SCALE_PER_FLOOR, realmBeast, SAFE_POINT_EVERY, sealItemId, SUPPLY_USES, TRAPS, type FloorType, type SecretRealmDef } from '../../data/secretRealms';
 import { duelPower, powerAgainst } from '../../engine/systems/power';
 import { monsterDuelStats } from '../../engine/systems/quickFight';
 import { playerDuelStats } from '../../engine/systems/rivals';
@@ -21,6 +21,10 @@ import { attemptsLeft, currentWorldBoss, playerShare, rewardTier } from '../../e
 import { Bar, PageTabs, ReadyButton, RealClock } from '../components';
 import { beforeLeavingRealm } from '../../engine/systems/beforeYouGo';
 import { InvasionPanel } from '../InvasionPanel';
+import { townWarden, WARDEN_PURSE } from '../../engine/systems/invasion';
+import { answerPuppets, puppetDuelStats } from '../../engine/systems/abode';
+import { PUPPET_BY_ITEM } from '../../data/puppets';
+import { MONSTERS } from '../../data/combat';
 import { INVASION_EVERY_H, INVASION_KINDS } from '../../data/invasions';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
 import './overview.css';
@@ -157,15 +161,62 @@ function EventsOverview({ onOpen }: { onOpen: (t: EventTab) => void }) {
 /** Invasions: the town at war, or when the next is likely. */
 function Invasions() {
   const s = useGame().state;
-  return s.invasion.active ? (
-    <InvasionPanel />
-  ) : (
-    <div className="panel col">
-      <span className="muted text-sm">
-        No town is besieged now. Every {INVASION_EVERY_H[0]} to {INVASION_EVERY_H[1]} hours a horde comes out of a region near a town and lays siege to
-        it. Hold the gate and the town pays you; leave it, and it falls for a while.
-      </span>
-    </div>
+  return (
+    <>
+      {s.invasion.active ? (
+        <InvasionPanel />
+      ) : (
+        <div className="panel col mb-4">
+          <span className="muted text-sm">
+            No town is besieged now. Every {INVASION_EVERY_H[0]} to {INVASION_EVERY_H[1]} hours a horde comes out of a region near a town and lays siege to
+            it. Hold the gate and the town pays you; leave it, and it falls for a while.
+          </span>
+        </div>
+      )}
+      <GateWarden />
+    </>
+  );
+}
+
+/** A combat puppet posted at the town gates (Blackshard): it meets a siege nobody went out to. */
+function GateWarden() {
+  const game = useGame();
+  const s = game.state;
+  const who = townWarden(s);
+  const puppets = answerPuppets(s).filter((id) => id !== who);
+  if (!who && puppets.length === 0) return null;
+  const name = (id: string) => PUPPET_BY_ITEM[id]?.name ?? ITEMS[id]?.name ?? id;
+  const a = s.invasion.active;
+  const leader = a ? MONSTERS[a.force[a.force.length - 1]] : null;
+  const stats = who ? puppetDuelStats(game, who) : null;
+  return (
+    <section className="panel col stack-1" aria-label="Gate warden">
+      <h3>Gate warden</h3>
+      <label className="col stack-1">
+        <span className="faint text-xs">If a siege runs out and nobody went out to meet it, who stands at the gate</span>
+        <select value={who ?? ''} onChange={(e) => game.setTownWarden(e.target.value === '' ? null : e.target.value)}>
+          <option value="">Nobody: the town falls</option>
+          {who && <option value={who}>{name(who)}</option>}
+          {puppets.map((id) => (
+            <option key={id} value={id}>
+              {name(id)}
+            </option>
+          ))}
+        </select>
+      </label>
+      {who && (
+        <span className="faint text-xs">
+          The {name(who)} leaves your ring and fights the invaders&rsquo; leader with its own strength when the time runs out. Held this way, the town pays {Math.round(WARDEN_PURSE * 100)}% of
+          its purse and no spoils.
+          {leader && stats && (
+            <>
+              {' '}
+              Against {leader.name}: <PowerTag power={powerAgainst(stats, monsterDuelStats(leader), true).theirs} mine={duelPower(stats).power} />
+            </>
+          )}
+        </span>
+      )}
+    </section>
   );
 }
 
@@ -344,6 +395,7 @@ const FLOOR_INFO: Record<FloorType, { icon: string; title: string; text: string 
   spring: { icon: '⛲', title: 'Spirit Spring', text: 'A pool of pure qi, untouched by the realm’s dangers.' },
   stele: { icon: '🪨', title: 'Inheritance Stele', text: 'A stele pulses with the will of whoever sealed this realm. It will test you.' },
   rival: { icon: '⚔️', title: 'A Rival Within', text: 'Another cultivator has come this far, with a heavy bag.' },
+  trap: { icon: '🗡️', title: 'A Trapped Passage', text: 'Something in this passage is waiting to kill whoever walks it.' },
   fork: { icon: '🔀', title: 'A Fork', text: 'The way splits in two. Each passage leads to a floor of its own, and you cannot see down either.' },
   guardian: { icon: '👑', title: 'The Guardian', text: 'The realm’s final guardian rises before its treasure.' },
 };
@@ -369,7 +421,7 @@ function RunPanel() {
   const run = s.secretRealms.run!;
   const def = currentRealm(s)!;
   const ev = run.event;
-  const info = FLOOR_INFO[ev.type];
+  const info = ev.type === 'trap' && ev.trap ? TRAPS[ev.trap] : FLOOR_INFO[ev.type];
   const maxHp = playerStats(s, game.mods()).maxHp;
   const hpKey = Math.round(run.hp);
   // Fight odds run simulations, only recompute when the floor situation changes.

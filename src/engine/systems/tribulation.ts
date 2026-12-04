@@ -27,6 +27,8 @@ import { DEMON_STEP, disfavourDemon, disfavourPowerMult, disfavourSteps, heavenF
 import { effectiveLuck, luckyRoll } from './luck';
 import { favourWaiting, HERMIT_CUT, MONK_SAVE_BELOW, spendFavour } from './favours';
 import { attunedTreasures, findTreasure, treasureDef } from './treasures';
+import { COURT_STEPS, courtStep } from './peak';
+import { sinHardening } from './karmaRings';
 import { markStormStood } from './lifeMarks';
 
 export const TALISMAN_ID = 'lightning_warding_talisman';
@@ -42,8 +44,23 @@ export const MAX_RESIST = 0.75;
  * (pills, talismans, a life burned, the hour, the weather: anything that wears off) counts up to
  * MAX_WARD_RESIST. Together they reach MAX_RESIST, and neither reaches it alone.
  */
-export const MAX_LASTING_RESIST = 0.3;
 export const MAX_WARD_RESIST = 0.45;
+/**
+ * Lasting resistance counts whole up to LASTING_FULL, then a further LASTING_PER_DOUBLING each time
+ * what you hold doubles, toward MAX_LASTING_RESIST that nobody quite reaches (hentaiko, 2026-12-03:
+ * with a hard ceiling at 30%, every point past it was worth nothing, and gear and Daos hand out far
+ * more than that without trying). 60% held counts 35%, 120% counts 40%, 240% counts 45%, 480% 50%.
+ * Wards still close the rest: lasting alone never reaches MAX_RESIST.
+ */
+export const LASTING_FULL = 0.3;
+export const LASTING_PER_DOUBLING = 0.05;
+export const MAX_LASTING_RESIST = 0.55;
+
+/** What a share of lasting resistance held counts for under heaven's eye. */
+export function lastingCounts(held: number): number {
+  if (held <= LASTING_FULL) return Math.max(0, held);
+  return Math.min(MAX_LASTING_RESIST, LASTING_FULL + LASTING_PER_DOUBLING * Math.log2(held / LASTING_FULL));
+}
 
 export interface StormResist {
   /** Held from what you are, and from what you have brought, as shares before their ceilings. */
@@ -62,7 +79,7 @@ export function stormResist(state: GameState, mods: ModifierTotals): StormResist
   for (const b of state.buffs) if (b.remainingSec < PERMANENT_SEC) for (const m of b.modifiers) if (m.key === 'tribulationResistPct') brought += m.value;
   const wardsHeld = brought / 100;
   const lastingHeld = (mods.tribulationResistPct + weatherTribulationPct(state)) / 100 - wardsHeld;
-  const lasting = Math.min(MAX_LASTING_RESIST, lastingHeld);
+  const lasting = lastingCounts(lastingHeld);
   const wards = Math.min(MAX_WARD_RESIST, wardsHeld);
   return { lastingHeld, wardsHeld, lasting, wards, total: Math.min(MAX_RESIST, lasting + wards) };
 }
@@ -221,7 +238,8 @@ export function stormSetup(g: GameContext, targetRealm: number): StormSetup {
   const healId = itemHealAmount(s.autoHeal.itemId) > 0 ? s.autoHeal.itemId : null;
   const healEach = healId ? itemHealAmount(healId) * (ITEMS[healId].pill ? pillEfficacy(s.player.toxicity, mods) : 1) : 0;
   const steps = disfavourSteps(s).length;
-  const baseBolts = Math.max(1, trib.bolts - abilityValue(s, 'heaven'));
+  const court = COURT_STEPS[s.player.realm + 1 === targetRealm ? courtStep(s) : 0];
+  const baseBolts = Math.round(Math.max(1, trib.bolts - abilityValue(s, 'heaven')) * (1 + court.bolts));
   return {
     maxHp: stats.maxHp,
     // Never more than the body holds: vitality left over a ceiling that has since dropped would be
@@ -237,12 +255,12 @@ export function stormSetup(g: GameContext, targetRealm: number): StormSetup {
     heals: healId ? Math.min(TRIBULATION_MAX_HEALS, itemCount(s, healId)) : 0,
     healThresholdPct: s.autoHeal.thresholdPct,
     luck: effectiveLuck(s, mods),
-    power: trib.power * (STORM_WEIGHT[targetRealm] ?? 1) * stormMeasure(stats.maxHp, targetRealm - 1) * disfavourPowerMult(steps, heavenFavour(s)),
+    power: trib.power * (STORM_WEIGHT[targetRealm] ?? 1) * stormMeasure(stats.maxHp, targetRealm - 1) * disfavourPowerMult(steps, heavenFavour(s), sinHardening(s)) * court.power,
     bolts: baseBolts + stepBolts(baseBolts, steps),
     companionAbsorb: tribulationAbsorb(s),
     hermitCut: favourWaiting(s, 'swordHermit') ? HERMIT_CUT : 0,
     monkSave: favourWaiting(s, 'skySealingMonk'),
-    gentle: favourWaiting(s, 'theOneWhoReturned'),
+    gentle: favourWaiting(s, 'theOneWhoReturned') || !!s.player.heavenAway,
     heartCompany: favourWaiting(s, 'wanderingMonk') || favourWaiting(s, 'theOneWhoReturned'),
     defy: defying(s),
     steps,
@@ -471,6 +489,13 @@ function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: Bo
     companion: st.companionAbsorb > 0 ? { name: partnerDef(s)!.name, absorbPct: st.companionAbsorb } : null,
   };
 
+  // A fiercer storm asked for is spent by this one, however it ended.
+  const courted = s.player.courting ?? 0;
+  s.player.courting = 0;
+  if (courted > 0 && sim.survived) g.log(`You called down more than heaven meant to send, and stood in it: ${COURT_STEPS[courted].name}.`, 'realm');
+  if (courted > 0) addStat(s, 'heavensCourted');
+  // Heaven looked away for this one storm (a Secret of the Heavens); it looks back now.
+  s.player.heavenAway = false;
   // The favours this storm was met with are spent, however it ended.
   if (st.hermitCut) spendFavour(g, 'swordHermit', 'his sword met the lightning beside yours.');
   spendFavour(g, 'theOneWhoReturned', 'you walked into heaven’s storm knowing what was in it.');

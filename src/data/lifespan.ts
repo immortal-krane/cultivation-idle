@@ -126,3 +126,19 @@ export function hourglassYears(realm: number, burned = 0): number {
 }
 /** It never takes more than leaves this share of the lifespan, or BURN_FLOOR_YEARS, whichever is more. */
 export const HOURGLASS_SAFE_SHARE = 0.1;
+
+/**
+ * Drawing life essence (docs/LIFESPAN-CURRENCY-PLAN.md): years, priced as a burn that scales, turned
+ * into Life Essence, an alchemy ingredient that keeps. Per year it buys more than a burn, once the
+ * herbs, the recipe and the furnace's time are paid too.
+ */
+export const ESSENCE_DRAW: LifeBurnDef = {
+  id: 'drawEssence',
+  name: 'Draw life essence',
+  years: 10,
+  scales: true,
+  buff: { name: 'Life Essence', modifiers: [], durationSec: 0 },
+  description: 'Years drawn out of the body and pressed into essence that keeps: the furnace makes heaven-defying pills of it.',
+};
+export const ESSENCE_ITEM = 'life_essence';
+export const ESSENCE_PER_DRAW = 3;

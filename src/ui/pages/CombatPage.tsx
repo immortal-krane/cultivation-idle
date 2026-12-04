@@ -29,7 +29,7 @@ import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
 import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS, VAULT_DUNGEONS } from '../../data/dungeons';
-import { AUTO_HEAL_DESPERATE, beastLore, chaosOpen, chaosPrize, elementMultiplier, fightHabit, enemyStrikeChance, realmSuppression, resourceValue, resumeBlocker, yourStrikeChance } from '../../engine/systems/combat';
+import { AUTO_HEAL_DESPERATE, secondBeltArts, beastLore, chaosOpen, chaosPrize, elementMultiplier, fightHabit, enemyStrikeChance, realmSuppression, resourceValue, resumeBlocker, yourStrikeChance } from '../../engine/systems/combat';
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ConfirmButton, ElementTag, PageHeader, PageTabs, SteadySelect } from '../components';
@@ -55,6 +55,7 @@ import { monsterDuelStats } from '../../engine/systems/quickFight';
 import { playerDuelStats } from '../../engine/systems/rivals';
 import { PowerCompare, PowerTag } from '../Power';
 import { InvasionPanel } from '../InvasionPanel';
+import { BloodSwitch } from './KarmaTab';
 import { duelSide } from '../powerTone';
 import { domainFor, domainState } from '../../engine/systems/domain';
 import { beltedSupreme, stageName } from '../../engine/systems/supreme';
@@ -130,6 +131,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
       {/* What is under way stays above the sections, whichever is open: the fight, a town at war,
           a secret realm you are inside, and the last defeat. */}
       <InvasionPanel />
+      <BloodSwitch />
       <InsideRealmNote onOpen={() => setSection('events')} hidden={section === 'events'} />
       <DefeatPanel />
       {s.combat && (s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion') && <BattlePanel />}
@@ -612,6 +614,20 @@ function BattlePanel() {
               );
             })}
           </div>
+          {/* The second path's arts (up to three) cast too: their timing, smaller, under the main four. */}
+          {secondBeltArts(s).length > 0 && (
+            <div className="row wrap second-belt">
+              {secondBeltArts(s).map((t) => {
+                const cd = c.cooldowns[`second:${t.id}`] ?? 0;
+                return (
+                  <div key={t.id} className="second-art" title={t.description}>
+                    <span className="text-xs muted">{t.name}</span>
+                    <Bar kind="violet" value={t.cooldownSec - cd} max={t.cooldownSec} label={cd > 0 ? `${cd.toFixed(1)}s` : 'Ready'} />
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
         <div className="col">
           <div className="battle-foe">

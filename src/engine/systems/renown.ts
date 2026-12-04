@@ -38,6 +38,7 @@ import {
   RUMOUR_TAKES,
 } from '../../data/renown';
 import { DEED_WORDS } from '../../data/natures';
+import { masked, mergeFacesLower, strangerFace, swapFaces } from './maskFace';
 import type { VenueKind } from '../../data/settlements';
 import { DAY_REAL_SEC } from '../../data/time';
 import { amount } from '../numText';
@@ -452,7 +453,12 @@ export function maskBlocker(state: GameState, name: string): string | null {
 export function makeMask(g: GameContext, name: string): boolean {
   const s = g.state;
   if (maskBlocker(s, name)) return false;
-  renown(s).mask = { name: name.trim(), on: true, lands: {}, exposed: false };
+  // An old mask still worn hands your own face back before the new one is put on.
+  const old = renown(s).mask;
+  if (old && old.on && !old.exposed) swapFaces(s);
+  renown(s).mask = { name: name.trim(), on: false, lands: {}, exposed: false, relations: strangerFace() };
+  swapFaces(s);
+  renown(s).mask!.on = true;
   g.log(`🎭 You put on a mask, and the world will know what you do as the work of ${name.trim()}.`, 'info');
   g.invalidate();
   return true;
@@ -462,6 +468,8 @@ export function makeMask(g: GameContext, name: string): boolean {
 export function wearMask(g: GameContext, on: boolean): boolean {
   const m = renown(g.state).mask;
   if (!m || m.exposed) return false;
+  if (m.on === on) return true;
+  swapFaces(g.state);
   m.on = on;
   g.invalidate();
   return true;
@@ -469,8 +477,7 @@ export function wearMask(g: GameContext, on: boolean): boolean {
 
 /** Whether the deeds you do now go to a mask's name. */
 export function maskOn(state: GameState): boolean {
-  const m = renown(state).mask;
-  return !!m && m.on && !m.exposed;
+  return masked(state);
 }
 
 /** Each deed in a mask might be the one someone sees through: then half its infamy is laid at your door. */
@@ -479,13 +486,16 @@ function maybeSeenThrough(g: GameContext, deed: Deed): void {
   const r = renown(s);
   const m = r.mask!;
   if (roll(s, `mask|${m.name}|${s.time.worldSec}|${deed}`) >= MASK_SEEN_CHANCE) return;
+  // Your own face back, and every relation at the lower of the two faces.
+  if (m.on) swapFaces(s);
+  mergeFacesLower(s);
   m.exposed = true;
   m.on = false;
   for (const [id, l] of Object.entries(m.lands)) {
     const yours = land(r.lands, id);
     yours.infamy = clamp(yours.infamy + l.infamy * MASK_EXPOSED_SHARE);
   }
-  g.log(`🎭 Someone has seen through ${m.name}: the world knows it was you, and the worst of what the mask did is laid at your door.`, 'danger');
+  g.log(`🎭 Someone has seen through ${m.name}: the world knows it was you, and the worst of what the mask did is laid at your door. Everyone who knew either face now holds you to the worse of the two.`, 'danger');
   g.invalidate();
 }
 

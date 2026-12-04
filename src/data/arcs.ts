@@ -1,4 +1,4 @@
-import type { BaseElement, ModifierKey } from './types';
+import type { BaseElement, Modifier, ModifierKey } from './types';
 
 /**
  * The long arcs (roadmap stage 57, Release 4; docs/STAGE-57-WORLD-PLAN.md): ages of gold and of
@@ -74,14 +74,45 @@ export const THRONE_FIGHT_SEC = 300;
 
 // ── A town of your own ───────────────────────────────────
 
-export const OWN_TOWN_MAX = 10;
+/** Thirty levels in five tiers, a town to a world (docs/CITY-EXPANSION-PLAN.md; Adorian, 2026-12-03). */
+export const OWN_TOWN_MAX = 30;
 /** Founding and each level after, in kills of your realm: this times the level squared. */
 export const OWN_TOWN_COST_KILLS = 30;
 /** Taxes a day, in kills of your realm: this times its level. */
 export const OWN_TOWN_TAX_KILLS = 0.5;
 /** Taxes are gathered for at most this many days you were away. */
 export const OWN_TOWN_TAX_DAYS_MAX = 90;
-export const OWN_TOWN_NAMES = ['a hamlet', 'a village', 'a market village', 'a small town', 'a town', 'a walled town', 'a busy town', 'a market town', 'a small city', 'a city'];
+export const OWN_TOWN_NAMES = [
+  'a hamlet', 'a village', 'a market village', 'a small town', 'a town', 'a walled town', 'a busy town', 'a market town', 'a great market town', 'a town outgrowing its walls',
+  'a small city', 'a city', 'a great city', 'a city-state', 'a city that rules its province',
+  'a small kingdom', 'a kingdom', 'a rising kingdom', 'a great kingdom', 'a kingdom of many cities',
+  'a young empire', 'an empire', 'a wide empire', 'a great empire', 'an empire without rivals',
+  'a small world', 'a world', 'a world of many lands', 'a great world', 'a world of your own',
+];
+
+export interface TownTierDef {
+  id: 'town' | 'city' | 'kingdom' | 'empire' | 'world';
+  name: string;
+  /** Its first level; the gate below is asked only there. */
+  from: number;
+  /** The realm it opens at, and how many Daos must stand at what level. */
+  realm: number;
+  daos: number;
+  daoLevel: number;
+  /** Times the taxes of a town. */
+  taxMult: number;
+  /** What it adds to your totals, kept by every tier above it. */
+  modifiers: Modifier[];
+  gives: string;
+}
+
+export const TOWN_TIERS: TownTierDef[] = [
+  { id: 'town', name: 'Town', from: 1, realm: 0, daos: 0, daoLevel: 0, taxMult: 1, modifiers: [], gives: '' },
+  { id: 'city', name: 'City', from: 11, realm: 5, daos: 1, daoLevel: 3, taxMult: 1.25, modifiers: [{ key: 'skillXpPct', value: 5 }], gives: 'its markets and schools' },
+  { id: 'kingdom', name: 'Kingdom', from: 16, realm: 8, daos: 2, daoLevel: 5, taxMult: 1.5, modifiers: [{ key: 'attackPct', value: 5 }], gives: 'its levies' },
+  { id: 'empire', name: 'Empire', from: 21, realm: 11, daos: 3, daoLevel: 7, taxMult: 2, modifiers: [{ key: 'lootChancePct', value: 10 }], gives: 'its tribute' },
+  { id: 'world', name: 'A world', from: 26, realm: 15, daos: 1, daoLevel: 9, taxMult: 2.5, modifiers: [{ key: 'cultivationPct', value: 10 }, { key: 'insightPct', value: 5 }], gives: 'a world of your own' },
+];
 
 // ── The inner world ──────────────────────────────────────
 

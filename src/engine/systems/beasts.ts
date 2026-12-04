@@ -26,6 +26,12 @@ import {
   MIGRATED_PURITY,
   NEW_GIFT_CHANCE,
   BEAST_SPECIES,
+  HUNT_KILL_SEC,
+  HUNT_MAX,
+  HUNT_MAX_KILLS_PER_TICK,
+  HUNT_RECENT,
+  HUNT_REPORT_SEC,
+  huntRealm,
   PAIR_EGG_SEC,
   PAIR_MIN_LEVEL,
   PAIR_TAMING_XP_PER_LEVEL,
@@ -63,6 +69,7 @@ import { bloodAwake, bloodHeld, BLOODLINE_NUMBERS } from '../../data/bodyRoad';
 import { REALMS } from '../../data/realms';
 import { chance, randInt } from '../rng';
 import { ITEMS } from '../../data/items';
+import { MONSTERS } from '../../data/combat';
 import type { Modifier, MonsterDef } from '../../data/types';
 import { addStat, type BeastBlood, type BeastInstance, type GameContext, type GameState } from '../state';
 import { roomLevel } from './abode';
@@ -96,10 +103,12 @@ export function findBeast(state: GameState, uid: number): BeastInstance | undefi
 /**
  * The bonding conditions the Dao of Beast Taming may set aside, once mastered and slotted (players,
  * 2026-11-21): a beast that would bond only with a demonic cultivator (the Blood Jiao, karma -50 or
- * lower) or only with a heavenly root (the Yin-Yang Koi) bonds with its master instead. Being born
- * divine, and the Chaos Sovereign's beasts, are not set aside: those are what the beast is.
+ * lower) or only with a heavenly root (the Yin-Yang Koi) bonds with its master instead. The Moonlit
+ * Bai Ze's "only one born divine" too (hentaiko, asked 2026-11-23 and again 2026-12-04): with more
+ * races coming, a bond only one birth can meet shut most players out of it for good. The Chaos
+ * Sovereign's beasts are not set aside: a realm is climbed, not waived.
  */
-export const DAO_WAIVES_BOND: ReadonlySet<string> = new Set(['demonic', 'heavenly']);
+export const DAO_WAIVES_BOND: ReadonlySet<string> = new Set(['demonic', 'heavenly', 'divine']);
 
 /** Whether the Dao of Beast Taming sets aside a waivable bond now: at its highest level, and slotted. */
 export function beastDaoWaives(state: GameState): boolean {
@@ -269,6 +278,7 @@ export function tickBeasts(g: GameContext, dt: number): void {
   }
   tickPair(g, dt);
   tickFeeling(s, dt);
+  tickHunts(g, dt);
 }
 
 /** Beast xp an item grants when fed (0 if inedible). */
@@ -364,6 +374,7 @@ export function setCompanion(g: GameContext, slot: number, uid: number | null): 
   if (uid !== null) {
     if (!findBeast(s, uid) || inPair(s, uid)) return;
     s.beasts.companions = s.beasts.companions.map((c) => (c === uid ? null : c));
+    findBeast(s, uid)!.hunt = null; // called to your side from the hunt
   }
   s.beasts.companions[slot] = uid;
   g.invalidate();
@@ -619,6 +630,7 @@ export function setPair(g: GameContext, a: number, b: number): boolean {
     return false;
   }
   s.beasts.companions = s.beasts.companions.map((c) => (c === a || c === b ? null : c));
+  for (const u of [a, b]) findBeast(s, u)!.hunt = null;
   s.beasts.pair = { a, b, progressSec: 0, egg: null, laid: 0 };
   const name = BEAST_BY_ID[findBeast(s, a)!.species].name;
   g.log(`🐾 Two of your ${name} settle into the pen together. An egg comes once a year.`, 'info');
@@ -789,4 +801,93 @@ export function evolveBeast(g: GameContext, uid: number): boolean {
   g.log(`✦ Your ${before} #${uid} sheds its old form and rises as a ${EVOLUTIONS[beast.species].name}.`, 'success');
   g.invalidate();
   return true;
+}
+
+// Hunting. A beast that is neither at your side nor in the pen can go out and bring home the
+// ordinary materials of the game of its own grade or below.
+
+/** Why this beast cannot be sent hunting, or null. */
+export function huntBlocker(state: GameState, uid: number): string | null {
+  if (!findBeast(state, uid)) return 'No such beast.';
+  if (state.beasts.companions.includes(uid)) return 'It is at your side.';
+  if (inPair(state, uid)) return 'It is in the pen.';
+  const hunting = state.beasts.owned.filter((b) => b.hunt && b.uid !== uid).length;
+  if (hunting >= HUNT_MAX) return `${HUNT_MAX} beasts are already out hunting.`;
+  return null;
+}
+
+/** What a beast of this kind may bring home: materials only (no gear, eggs, cores or Dao seeds), from ordinary monsters of its realm or lower. */
+export function huntTable(species: string): { itemId: string; min: number; max: number; chance: number }[] {
+  const def = BEAST_BY_ID[species];
+  if (!def) return [];
+  const realm = huntRealm(def.tamingLevel);
+  const out: { itemId: string; min: number; max: number; chance: number }[] = [];
+  for (const m of Object.values(MONSTERS)) {
+    if (m.boss || m.guardian || m.realm > realm) continue;
+    for (const l of m.loot) {
+      const it = ITEMS[l.itemId];
+      if (!it || it.category !== 'material' || /^(beast_core_|line_core_|dao_seed_)/.test(l.itemId)) continue;
+      out.push(l);
+    }
+  }
+  return out;
+}
+
+export function setHunting(g: GameContext, uid: number, on: boolean): boolean {
+  const beast = findBeast(g.state, uid);
+  if (!beast) return false;
+  if (!on) {
+    beast.hunt = null;
+    g.invalidate();
+    return true;
+  }
+  if (huntBlocker(g.state, uid)) return false;
+  beast.hunt ??= { killSec: 0, reportSec: 0, bag: {} };
+  g.invalidate();
+  return true;
+}
+
+function huntKill(g: GameContext, beast: BeastInstance, realm: number, pool: MonsterDef[]): void {
+  const s = g.state;
+  const m = pool[randInt(s.rng, 0, pool.length - 1)];
+  if (!m || m.realm > realm) return;
+  for (const l of m.loot) {
+    const it = ITEMS[l.itemId];
+    if (!it || it.category !== 'material' || /^(beast_core_|line_core_|dao_seed_)/.test(l.itemId)) continue;
+    if (!chance(s.rng, l.chance)) continue;
+    const qty = randInt(s.rng, l.min, l.max);
+    if (qty <= 0) continue;
+    addItem(s, l.itemId, qty);
+    beast.hunt!.bag[l.itemId] = (beast.hunt!.bag[l.itemId] ?? 0) + qty;
+    const line = `${it.name} ×${qty}`;
+    beast.brought = [...(beast.brought ?? []), line].slice(-HUNT_RECENT);
+  }
+}
+
+function tickHunts(g: GameContext, dt: number): void {
+  const s = g.state;
+  for (const beast of s.beasts.owned) {
+    const hunt = beast.hunt;
+    if (!hunt) continue;
+    if (huntBlocker(s, beast.uid)) {
+      beast.hunt = null;
+      continue;
+    }
+    const def = BEAST_BY_ID[beast.species];
+    if (!def) continue;
+    const realm = huntRealm(def.tamingLevel);
+    const pool = Object.values(MONSTERS).filter((m) => !m.boss && !m.guardian && m.realm <= realm && m.loot.length > 0);
+    hunt.killSec += dt;
+    hunt.reportSec += dt;
+    const kills = Math.min(HUNT_MAX_KILLS_PER_TICK, Math.floor(hunt.killSec / HUNT_KILL_SEC));
+    hunt.killSec = kills >= HUNT_MAX_KILLS_PER_TICK ? 0 : hunt.killSec - kills * HUNT_KILL_SEC;
+    for (let i = 0; i < kills; i++) huntKill(g, beast, realm, pool);
+    if (hunt.reportSec >= HUNT_REPORT_SEC) {
+      hunt.reportSec = 0;
+      const parts = Object.entries(hunt.bag).map(([id, n]) => `${ITEMS[id]?.name ?? id} ×${n}`);
+      hunt.bag = {};
+      if (parts.length) g.log(`🐾 Your ${beastName(beast)} comes home from the hunt with ${parts.slice(0, 6).join(', ')}${parts.length > 6 ? ' and more' : ''}.`, 'loot');
+    }
+    if (kills > 0) g.invalidate();
+  }
 }

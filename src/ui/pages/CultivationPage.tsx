@@ -54,14 +54,14 @@ import { isCultivationPill } from '../../engine/systems/inventory';
 import { skillLevel } from '../../engine/systems/skills';
 import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
 import { simulatedOdds, capLine, pillCapNote, chancePct } from '../oddsText';
-import { DEMON_CHANCE, estimateTribulation, heartDemonParts, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, RESOLVE_LUCK, tribulationNeeds } from '../../engine/systems/tribulation';
+import { DEMON_CHANCE, estimateTribulation, heartDemonParts, LASTING_FULL, LASTING_PER_DOUBLING, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, RESOLVE_LUCK, tribulationNeeds } from '../../engine/systems/tribulation';
 import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
 import { BodyMap } from '../BodyMap';
 import { collectSources } from '../../engine/modifiers';
 import { DantianRefiningPanel } from '../DantianRefining';
 import { Bar, ConfirmButton, ModifierList, ReadyButton, RealClock, ToxicityTag } from '../components';
 import { beforeBreakthrough } from '../../engine/systems/beforeYouGo';
-import { atFullPeak, BREAKTHROUGH_GRADES, currentDeed, deedFromName, gradeChecks, gradeNow, PEAK_DEED_CHANCE, plainGraded, PERFECTION_PCT, perfectionFound, perfectionName, perfectionNeed, perfectionQi, PUSH_PCT, PUSH_STEPS, pushNow } from '../../engine/systems/peak';
+import { atFullPeak, BREAKTHROUGH_GRADES, COURT_STEPS, courtBlocker, courtStep, currentDeed, deedFromName, gradeChecks, gradeNow, PEAK_DEED_CHANCE, plainGraded, PERFECTION_PCT, perfectionFound, perfectionName, perfectionNeed, perfectionQi, PUSH_PCT, PUSH_STEPS, pushNow } from '../../engine/systems/peak';
 import { SceneChoice } from '../BreakthroughScene';
 import { EnlightenmentCard } from '../Enlightenment';
 import { headerArt, sceneArt } from '../art/gameArt';
@@ -1258,7 +1258,32 @@ function TribulationOutlook({
           could not see why (2026-11-16): said out of the fold, with the two numbers. */}
       <HeavensDisfavour demon={demon} realmDemon={!!trib.heartDemon} />
       <StormAdvice estimate={estimate} needs={needs} />
+      <CourtTheHeavens />
     </div>
+  );
+}
+
+/**
+ * Courting the heavens (player reports 2026-12-04): a fiercer storm, chosen, for a finer breakthrough.
+ * Each step makes up one check of the grade list; the odds above already count the storm asked for.
+ */
+function CourtTheHeavens() {
+  const game = useGame();
+  const s = game.state;
+  if (courtBlocker(s)) return null;
+  const step = courtStep(s);
+  return (
+    <label className="row wrap gap-2 text-sm">
+      <span>Storm</span>
+      <select aria-label="Court the heavens" value={step} onChange={(e) => game.setCourting(Number(e.target.value))} style={{ flex: '1 1 200px', minWidth: 0 }}>
+        {COURT_STEPS.map((c, i) => (
+          <option key={c.name} value={i}>
+            {i === 0 ? c.name : `${c.name}: bolts ×${c.power}, ${Math.round(c.bolts * 100)}% more of them, grade +${i}`}
+          </option>
+        ))}
+      </select>
+      {step > 0 && <span className="warning-text">Fall in it and the breakthrough fails like any other.</span>}
+    </label>
   );
 }
 
@@ -1290,7 +1315,22 @@ function StormDetails({ estimate, needs, demon }: { estimate: StormEstimate; nee
         <span>Tribulation resistance</span>
         <span>{needs ? `${needs.resistNow}% of ${Math.round(MAX_RESIST * 100)}%` : '—'}</span>
         <span>From what you are</span>
-        <span>{needs ? `${needs.lastingNow}% of ${Math.round(MAX_LASTING_RESIST * 100)}%${needs.lastingHeld > needs.lastingNow ? ` (you hold ${needs.lastingHeld}%)` : ''}` : '—'}</span>
+        <span>{needs ? `${needs.lastingNow}%${needs.lastingHeld > needs.lastingNow ? ` (you hold ${needs.lastingHeld}%)` : ''}` : '—'}</span>
+        {needs && needs.lastingNow > Math.round(LASTING_FULL * 100) && (
+          <>
+            <span>What it spares you</span>
+            <span>
+              {wardsSpared(needs.lastingNow)}% of wards ({Math.max(0, Math.round(MAX_RESIST * 100) - needs.lastingNow)}% brought reaches{' '}
+              {Math.round(MAX_RESIST * 100)}%, not {Math.round(MAX_WARD_RESIST * 100)}%)
+              {sparedPills(needs.lastingNow) !== '0' && (
+                <span className="faint text-xs">
+                  {' '}
+                  · about {sparedPills(needs.lastingNow)} Thunder-Warding Pill{sparedPills(needs.lastingNow) === '1' ? '' : 's'} fewer
+                </span>
+              )}
+            </span>
+          </>
+        )}
         <span>From what you brought</span>
         <span className={needs && needs.wardsNow < Math.round(MAX_WARD_RESIST * 100) ? 'warning-text' : ''}>
           {needs ? `${needs.wardsNow}% of ${Math.round(MAX_WARD_RESIST * 100)}%${needs.wardsHeld > needs.wardsNow ? ` (you hold ${needs.wardsHeld}%)` : ''}` : '—'}
@@ -1300,7 +1340,8 @@ function StormDetails({ estimate, needs, demon }: { estimate: StormEstimate; nee
       </div>
       <div className="faint text-xs">
         Heaven&rsquo;s anger differs from storm to storm, and luck tilts it. Resistance is counted in two parts. What you are (gear, Daos,
-        your body, the Tribulation Warding Array, the Hairy Head mansion) counts up to {Math.round(MAX_LASTING_RESIST * 100)}%. What you bring
+        your body, the Tribulation Warding Array, the Hairy Head mansion) counts whole up to {Math.round(LASTING_FULL * 100)}%, then{' '}
+        {Math.round(LASTING_PER_DOUBLING * 100)} more each time what you hold doubles, toward {Math.round(MAX_LASTING_RESIST * 100)}%. What you bring
         for this storm (Thunder-Warding Pills, Heaven-Sheltering Talismans, Tribulation Lotus Pills, a life burned against heaven) counts up
         to {Math.round(MAX_WARD_RESIST * 100)}% and wears off, so it is brought again for each storm. A greater body draws a greater storm. A
         healing pill gives back at least a fifth of your vitality here. The heart demon answers to Dao Heart, Heart-Calming Pills and
@@ -1308,6 +1349,21 @@ function StormDetails({ estimate, needs, demon }: { estimate: StormEstimate; nee
       </div>
     </div>
   );
+}
+
+/**
+ * What lasting resistance past LASTING_FULL spares you in wards, in points (players, 2026-12-04: "it
+ * gives literally nothing"). With LASTING_FULL lasting, the full ward ceiling is needed to reach
+ * MAX_RESIST; every point counted past it is a point not brought.
+ */
+function wardsSpared(lastingNow: number): number {
+  return Math.max(0, Math.min(Math.round(MAX_WARD_RESIST * 100), lastingNow - Math.round(LASTING_FULL * 100)));
+}
+
+/** The same in Thunder-Warding Pills, to a half. */
+function sparedPills(lastingNow: number): string {
+  const each = ITEMS.thunder_warding_pill?.pill?.buff?.modifiers.find((m) => m.key === 'tribulationResistPct')?.value ?? 25;
+  return String(Math.round((wardsSpared(lastingNow) / each) * 2) / 2);
 }
 
 /** What the storm wants, in one sentence. */
@@ -1754,7 +1810,7 @@ function MindTrial() {
   return (
     <details className="text-sm">
       <summary>
-        On entering, the mind is tried: your resolve {resolve} against what it asks, {asked}.{' '}
+        On entering, the mind is tried: your resolve {Math.round(resolve)} against what it asks, {Math.round(asked)}.{' '}
         <span className={ok ? 'jade' : 'warning-text'}>{ok ? 'You will answer it.' : 'It will come with you.'}</span>
       </summary>
       <div className="col faint text-xs" style={{ gap: 2 }}>

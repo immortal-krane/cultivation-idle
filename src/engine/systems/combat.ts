@@ -1,4 +1,8 @@
 import { kinOfTheSlain } from './renown';
+import { refineBlood } from './karmaRings';
+import { meditationRate } from './cultivation';
+import { addCultivatedQi, addTurbulence } from './circulation';
+import { addKarma } from './karma';
 import { lineCoreSpecies } from '../../data/lineCores';
 import { HUNTED_FOE_PCT, huntedLife } from '../../data/legacy';
 import { baseArtId, formUseKey } from '../../data/artForms';
@@ -1430,6 +1434,15 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   addStat(s, 'kills');
   addStat(s, `kill_${m.id}`);
   bloodOnKill(g, m);
+  // Blood Refining (systems/karmaRings.ts): a Demonic cultivator's kills feed the dantian.
+  refineBlood(
+    g,
+    m,
+    meditationRate(s, mods).perSec,
+    (qi) => addCultivatedQi(g, qi),
+    (t) => addTurbulence(g, t),
+    (delta, why) => addKarma(g, delta, why),
+  );
   // Won at death's door: a body asleep in the blood may wake (stage 54).
   if (s.player.sleepingBody && s.player.hp < playerStats(s, mods).maxHp * DEATHS_DOOR_SHARE) stirSleepingBody(g, 'deathsDoor');
   if (m.realm > s.player.realm) addStat(s, 'killsAboveRealm');

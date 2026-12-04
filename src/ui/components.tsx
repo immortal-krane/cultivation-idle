@@ -1,3 +1,4 @@
+import { useScrollCue } from './useScrollCue';
 import { useId, useRef, useState, type CSSProperties, type ReactNode, type SelectHTMLAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { ITEMS } from '../data/items';
@@ -481,8 +482,9 @@ export function RealClock() {
 
 /** A page's tabs, as the Treasures page has them (the hook that remembers the open one is in usePageTab.ts). */
 export function PageTabs<T extends string>({ label, tabs, value, onChange }: { label: string; tabs: readonly (readonly [T, ReactNode])[]; value: T; onChange: (t: T) => void }) {
+  const cue = useScrollCue<HTMLDivElement>();
   return (
-    <div className="tabs" role="tablist" aria-label={label}>
+    <div className="tabs" role="tablist" aria-label={label} ref={cue}>
       {tabs.map(([id, text]) => (
         <button key={id} role="tab" aria-selected={value === id} className={value === id ? 'active' : ''} onClick={() => onChange(id)}>
           {text}

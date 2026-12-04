@@ -165,7 +165,8 @@ export interface PillEffect {
   breakthroughBonus?: number;
   /** If set, the breakthrough bonus only applies when breaking into this realm. */
   breakthroughRealm?: number;
-  buff?: { id: string; name: string; modifiers: Modifier[]; durationSec: number };
+  /** `after`: what it leaves when it ends (a demonic pill's price, data/lifePills.ts), as an injury. */
+  buff?: { id: string; name: string; modifiers: Modifier[]; durationSec: number; after?: { id: string; name: string; modifiers: Modifier[]; durationSec: number } };
   /** Change to Qi Purity (before the automatic pill-impurity cost). */
   purity?: number;
   /** Instant stability gain on the current stage. */

@@ -18,7 +18,7 @@ import { SKILLS } from '../data/skills';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
-import { ascentPreview, ascentProgressTarget, ascentTarget, bodyModifierSource, bornGenius, CORE_BODY, currentRank, fitsYou } from './systems/ascent';
+import { ascentPreview, ascentProgressTarget, ascentTarget, bodyModifierSource, bornGenius, OUTGROWN_KEEPS, outgrownModifierSource, CORE_BODY, currentRank, fitsYou } from './systems/ascent';
 import { fusedModifierSource } from './systems/physique';
 import { playerStats } from './stats';
 import { tryRootAwakening } from './systems/tribulation';
@@ -157,6 +157,23 @@ describe('the body that climbs', () => {
     g.simulate(45, 1);
     expect(g.state.physique.focus).toBe('woodBody');
     expect(g.state.action?.type).toBe('temper');
+  });
+});
+
+describe('bodies outgrown', () => {
+  it('each body climbed past leaves a share of its gift, never its price (Aaru)', () => {
+    const g = game(3);
+    const s = g.state;
+    expect(outgrownModifierSource(s)).toBeNull();
+    const gifted = RANKED_PHYSIQUES.filter((b) => b.rank === 2 && b.modifiers.some((m) => m.value > 0))[0];
+    const next = RANKED_PHYSIQUES.find((b) => b.rank === 3)!;
+    s.physique.ascent.history = [ORDINARY_BODY, gifted.id];
+    s.player.physique = next.id;
+    g.invalidate();
+    const kept = outgrownModifierSource(s)!;
+    const m = gifted.modifiers.find((x) => x.value > 0)!;
+    expect(kept.modifiers.find((x) => x.key === m.key)?.value).toBeCloseTo(m.value * OUTGROWN_KEEPS, 1);
+    expect(kept.modifiers.every((x) => x.value > 0)).toBe(true);
   });
 });
 

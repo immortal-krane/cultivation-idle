@@ -21,6 +21,11 @@ import { newCombatState, rollLoot } from './combat';
 import { regionName } from './place';
 import { currentAge } from './arcs';
 import { amount } from '../numText';
+import { puppetDuelStats } from './abode';
+import { simulateDuel } from './rivals';
+import { monsterDuelStats } from './quickFight';
+import { addItem, itemCount, removeItem } from './inventory';
+import { PUPPET_BY_ITEM } from '../../data/puppets';
 
 // Invasions (data/invasions.ts): a town besieged now and then, held by fighting its line of
 // invaders on the Combat page, or lost.
@@ -87,6 +92,11 @@ export function tickInvasion(g: GameContext, now = Date.now()): void {
   }
 
   const a = inv.active;
+  // Nobody went out to the gate: the warden you posted meets them (Blackshard, 2026-12-03).
+  if (a && now >= a.endsAt && s.action?.type !== 'invasion' && wardenHolds(g)) {
+    inv.nextAt = now + hoursFrom(s, INVASION_EVERY_H);
+    return;
+  }
   if (a && now >= a.endsAt) {
     // Still at the gate when the time ran out: the town falls, whoever was meant to hold it.
     if (s.action?.type === 'invasion') {
@@ -178,4 +188,65 @@ export function invasionHeld(g: GameContext): void {
   s.action = { type: 'meditate' };
   s.combat = null;
   g.invalidate();
+}
+
+// ── The gate warden (Blackshard, 2026-12-03) ─────────────────────────────────────────────────────
+// "As a puppeteer, I'd be thrilled to add defensive puppets to everything; Gatewatch City always seems
+// to be on fire while I'm asleep in secluded meditation." One combat puppet may be posted as warden of
+// the towns. When a siege runs out and nobody went out to meet it, the warden fights the invaders'
+// leader by the same duel a puppet answering an abode raid fights. Held this way, the town pays half
+// its purse and no spoils: going out yourself still pays better.
+
+/** Share of the town's purse a siege held by your warden pays. */
+export const WARDEN_PURSE = 0.5;
+
+/** The combat puppet posted at the gates, or null. */
+export function townWarden(state: GameState): string | null {
+  return state.invasion.guard ?? null;
+}
+
+/**
+ * Post a combat puppet from your ring as warden (null calls it home). It leaves the ring, as a puppet
+ * set to answer an abode raid does; the one it replaces comes back.
+ */
+export function setTownWarden(g: GameContext, itemId: string | null): boolean {
+  const s = g.state;
+  const was = townWarden(s);
+  if (itemId === was) return true;
+  if (itemId !== null) {
+    const def = PUPPET_BY_ITEM[itemId];
+    if (!def || def.kind !== 'combat' || itemCount(s, itemId) <= 0) return false;
+    removeItem(s, itemId, 1);
+  }
+  if (was) addItem(s, was, 1);
+  s.invasion.guard = itemId;
+  g.invalidate();
+  return true;
+}
+
+/** The siege's time is up and nobody went out: the warden meets the leader. True if the town is held. */
+function wardenHolds(g: GameContext): boolean {
+  const s = g.state;
+  const inv = s.invasion;
+  const a = inv.active;
+  const who = townWarden(s);
+  if (!a || !who) return false;
+  const def = PUPPET_BY_ITEM[who];
+  const stats = puppetDuelStats(g, who);
+  const leader = MONSTERS[a.force[a.force.length - 1]];
+  if (!def || !stats || !leader) return false;
+  const town = SETTLEMENT_BY_ID[a.townId]?.name ?? 'the town';
+  if (!simulateDuel(s.rng, stats, monsterDuelStats(leader), 50).won) {
+    g.log(`🛡️ Your ${def.name} stood at the gate of ${town}, and ${leader.name} beat it down. It stands again; the town does not.`, 'danger');
+    return false;
+  }
+  const purse = Math.round(invasionPurse(a.force) * WARDEN_PURSE);
+  earnStones(s, purse, 'Invasions');
+  inv.repelled++;
+  addStat(s, 'invasionsRepelled');
+  addStat(s, 'invasionsHeldByWarden');
+  inv.active = null;
+  g.log(`🛡️ Nobody went out to ${town}, so your ${def.name} did: ${leader.name} fell at the gate. The town pays ${amount(purse)} spirit stones.`, 'success');
+  g.invalidate();
+  return true;
 }

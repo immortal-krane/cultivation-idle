@@ -1,6 +1,7 @@
 import { ALL_DAO_ORDER, DAOS, MASTERY_KEYS, MAX_DAO_LEVEL } from '../../data/daos';
 import { abilityValue, atUnity } from './daoAbilities';
 import { MONSTERS } from '../../data/combat';
+import { worthOf } from '../../data/highCrafting';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { Modifier } from '../../data/types';
@@ -181,6 +182,16 @@ export function workWorth(which: UniverseKey): number {
   return Math.max(1, twoFigures(stonesOfAFoe(which) / 4));
 }
 
+/**
+ * The least a pill, talisman or meal must be worth at market to count as a supply: a banquet of the
+ * universe's own realm, the cheapest thing its crafts make. It used to be the spoils' bar, a quarter
+ * of a foe's purse, and crafts are priced far below purses: at a Dao Ancestor's universe it asked
+ * 21B a pill when the best a cauldron made sold for tens of millions (players, 2026-12-04).
+ */
+export function supplyWorth(which: UniverseKey): number {
+  return Math.max(1, twoFigures(worthOf(UNIVERSES[which].realm) / 10));
+}
+
 const spoilIds = new Map<UniverseKey, Set<string>>();
 function spoilsOf(which: UniverseKey): Set<string> {
   if (!spoilIds.has(which)) {
@@ -206,7 +217,7 @@ function workTakes(state: GameState, which: UniverseKey, id: ProjectWorkId): { i
   const fits = (itemId: string) => {
     const def = ITEMS[itemId];
     if (!def) return false;
-    return id === 'spoils' ? spoils.has(itemId) : !!(def.pill || def.talisman || def.food) && !spoils.has(itemId) && def.sellPrice >= workWorth(which);
+    return id === 'spoils' ? spoils.has(itemId) : !!(def.pill || def.talisman || def.food) && !spoils.has(itemId) && def.sellPrice >= supplyWorth(which);
   };
   const free = Object.keys(state.bank)
     .filter((itemId) => state.bank[itemId] > 0 && fits(itemId) && !isLocked(state, itemId) && !isFavourite(state, `item:${ITEMS[itemId].baseId ?? itemId}`) && !isNatal(state, itemId))
@@ -246,7 +257,7 @@ export function epochProject(state: GameState, which: UniverseKey = 'first'): Ep
           ? `${amount(workStones(which))} spirit stones`
           : w.id === 'spoils'
             ? `${need} spoils of beasts of ${realmTitle(realm - 1)} or above`
-            : `${need} pills, talismans or meals, each worth ${amount(workWorth(which))} spirit stones or more`;
+            : `${need} pills, talismans or meals, each worth ${amount(supplyWorth(which))} spirit stones or more`;
       let blocker: string | null = null;
       if (given) blocker = 'Already given to this epoch.';
       else if (w.id === 'stone' && state.spiritStones < workStones(which)) blocker = `Needs ${amount(workStones(which))} spirit stones; you have ${amount(state.spiritStones)}.`;

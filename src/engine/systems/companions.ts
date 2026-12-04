@@ -39,6 +39,7 @@ import { MANUALS } from '../../data/manuals';
 import { REALMS, realmTitle } from '../../data/realms';
 import { FEATS_COUNTED } from '../../data/deeds';
 import { partnerHeld } from './curse';
+import { masked } from './maskFace';
 import { npcTraining, RIVAL_BY_ID } from '../../data/rivals';
 import { GENERATES, OVERCOMES } from '../../data/roots';
 import type { BaseElement, Modifier } from '../../data/types';
@@ -323,6 +324,8 @@ export function vowRequirements(state: GameState, id: string): { label: string; 
     },
     { label: `Affinity ${VOW_AFFINITY}+`, met: affinity(state, id) >= VOW_AFFINITY },
     { label: 'No current Dao companion', met: !state.companions.partner },
+    // JOLicorice: the vow is sworn with your own face (systems/maskFace.ts).
+    { label: 'Your own face, not a mask', met: !masked(state) },
     { label: 'No broken vow between you', met: !state.companions.exes.includes(id) },
     { label: `💠 ${amount(vowCost(state))} spirit stones for the ceremony`, met: state.spiritStones >= vowCost(state) },
   ];
@@ -432,7 +435,8 @@ export function tribulationAbsorb(state: GameState): number {
 /** Fraction of your attack your partner deals per ally strike. */
 export function partnerAllyPower(state: GameState, playerAttack: number): number {
   const partner = partnerDef(state);
-  if (!partner || playerAttack <= 0 || partnerHeld(state)) return 0;
+  // A mask fights alone: your partner does not follow it into a fight (systems/maskFace.ts).
+  if (!partner || playerAttack <= 0 || partnerHeld(state) || masked(state)) return 0;
   const ratio = Math.max(0.3, Math.min(1.2, companionStats(state, partner.id).attack / playerAttack));
   return ratio * (0.4 + 0.02 * bondLevel(state));
 }
@@ -440,7 +444,7 @@ export function partnerAllyPower(state: GameState, playerAttack: number): number
 /** Attack your partner adds to a world boss assault. */
 export function partnerAssaultAttack(state: GameState): number {
   const partner = partnerDef(state);
-  return partner ? companionStats(state, partner.id).attack * 0.4 : 0;
+  return partner && !masked(state) ? companionStats(state, partner.id).attack * 0.4 : 0;
 }
 
 /**

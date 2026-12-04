@@ -58,6 +58,25 @@ export function bornGenius(state: GameState): boolean {
   return !!first && PHYSIQUES.some((p) => p.id === first);
 }
 
+/**
+ * What each body you climbed past still gives, as a share of its gift (Aaru, 2026-12-03: climbing a
+ * rank threw the old body's gift away whole). Only the gift: a body's price goes with it.
+ */
+export const OUTGROWN_KEEPS = 0.15;
+
+/** The bodies you have climbed past in this life, each leaving OUTGROWN_KEEPS of what it gave. */
+export function outgrownModifierSource(state: GameState): { source: string; modifiers: Modifier[] } | null {
+  const now = bodyId(state);
+  const sum = new Map<string, number>();
+  for (const id of new Set(state.physique.ascent.history)) {
+    const def = RANKED_BY_ID[id];
+    if (!def || id === now) continue;
+    for (const m of def.modifiers) if (m.value > 0) sum.set(m.key, (sum.get(m.key) ?? 0) + m.value * OUTGROWN_KEEPS);
+  }
+  if (!sum.size) return null;
+  return { source: 'Bodies outgrown', modifiers: [...sum].map(([key, value]) => ({ key, value: Math.round(value * 100) / 100 }) as Modifier) };
+}
+
 /** The physique's bonuses, as a modifier source. None for an ordinary body, which gives nothing. */
 export function bodyModifierSource(state: GameState): { source: string; modifiers: Modifier[] } | null {
   const def = currentBody(state);

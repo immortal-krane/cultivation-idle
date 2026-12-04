@@ -146,8 +146,8 @@ export function TribulationScene() {
     ctx.current = null;
     // A count cut short by Skip stands at its true numbers.
     if (r.heartDemon) {
-      if (resolveNum.current) resolveNum.current.textContent = String(r.heartDemon.resolve);
-      if (hungerNum.current) hungerNum.current.textContent = String(r.heartDemon.demon);
+      if (resolveNum.current) resolveNum.current.textContent = String(Math.round(r.heartDemon.resolve));
+      if (hungerNum.current) hungerNum.current.textContent = String(Math.round(r.heartDemon.demon));
     }
     const lastBolt = r.bolts.length;
     setShown(lastBolt);
@@ -471,11 +471,11 @@ export function TribulationScene() {
         {demonShown && (
           <div className="trib-demon-duel">
             <span>
-              Your resolve <span ref={resolveNum}>{r.heartDemon!.resolve}</span>
+              Your resolve <span ref={resolveNum}>{Math.round(r.heartDemon!.resolve)}</span>
             </span>
             <span className="vs">against</span>
             <span>
-              its hunger <span ref={hungerNum}>{r.heartDemon!.demon}</span>
+              its hunger <span ref={hungerNum}>{Math.round(r.heartDemon!.demon)}</span>
             </span>
           </div>
         )}

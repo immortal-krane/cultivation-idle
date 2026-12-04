@@ -4,9 +4,10 @@ import { useRef, useState } from 'react';
 import { CarryTag } from '../CarryTag';
 import { itemCount } from '../../engine/systems/inventory';
 import { AmountPicker } from '../AmountPicker';
+import { LINE_CORE_PURITY, lineCoreSpecies } from '../../data/lineCores';
 import { feedEach, foodsToLevel } from '../../engine/systems/beasts';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
-import { LIKED_DISH, BEAST_BY_ID, BEAST_GIFT_BY_ID, EVOLUTIONS, EVOLVE_CORES, EVOLVE_LEVEL, EVOLVE_PURITY, evolveCore, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, BRED_PURITY_SWING, CORE_PURITY, FEED_PURITY_CAP, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, PURITY_BONUS, PURITY_MAX, SPECIES_BY_EGG } from '../../data/beasts';
+import { LIKED_DISH, BEAST_BY_ID, BEAST_GIFT_BY_ID, EVOLUTIONS, EVOLVE_CORES, EVOLVE_LEVEL, EVOLVE_PURITY, evolveCore, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, BRED_PURITY_SWING, CORE_PURITY, FEED_PURITY_CAP, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, HUNT_KILL_SEC, PURITY_BONUS, PURITY_MAX, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, READINGS } from '../../data/divination';
 import { ITEMS } from '../../data/items';
 import { compareItems, itemName } from '../../data/itemNames';
@@ -43,7 +44,7 @@ import { attuneCheck, mansionCap, mansionRank, readingBlocker, readingCost, rero
 import { combatPuppetIn, combatPuppetSlots, EXTRA_PUPPET_SHARE, hasCombatPuppetSlot, PUPPET_LAYOUTS_MAX, PUPPETEER_SLOT_LEVELS, puppetLayoutInUse, puppetLayoutMissing, puppetLayouts, puppetPowerMult, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
 import { spiritualSense } from '../../engine/systems/sense';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
-import { eggCheck, eggRequirements } from '../../engine/systems/beasts';
+import { eggCheck, eggRequirements, huntBlocker } from '../../engine/systems/beasts';
 import { Bar, ConfirmButton, Modal, ModifierList, SteadySelect } from '../components';
 import { duration, fmt, fmtInt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -82,7 +83,7 @@ export function BeastPanel() {
 
   return (
     <>
-      <section className="panel col mb-4">
+      <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-incubators">
         <div className="spread wrap">
           <h3>Incubators</h3>
           <span className="faint">Eggs hatch in real time, even while you are away.</span>
@@ -96,7 +97,7 @@ export function BeastPanel() {
 
       <BreedingPen />
 
-      <section className="panel col mb-4">
+      <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-companions">
         <div className="spread wrap">
           <h3>Companions</h3>
           <span className="faint">Companions lend their bonuses, strike beside you every 2.5 s and grow from your kills.</span>
@@ -108,7 +109,7 @@ export function BeastPanel() {
         </div>
       </section>
 
-      <section className="panel col mb-4">
+      <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-beasts">
         <div className="spread wrap">
           <h3>Your Beasts ({s.beasts.owned.length})</h3>
           <span className="faint">Beasts cannot grow past your Beast Taming level ({beastLevelCap(s)}). Star a beast to keep it at the top, and use ↑ ↓ to set your own order.</span>
@@ -153,7 +154,7 @@ function BreedingPen() {
     const b = s.beasts.owned.find((x) => x.uid === pair.b);
     const mid = a && b ? Math.round((beastPurity(a) + beastPurity(b)) / 2) : 0;
     return (
-      <section className="panel col mb-4" aria-label="Breeding pen">
+      <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-breeding" aria-label="Breeding pen">
         <div className="spread wrap">
           <h3>Breeding</h3>
           <span className="faint">An egg once a year: one real day.</span>
@@ -189,7 +190,7 @@ function BreedingPen() {
   const why = first && second ? pairBlocker(s, Number(first), Number(second)) : null;
   const atSide = [first, second].filter((u) => u && s.beasts.companions.includes(Number(u)));
   return (
-    <section className="panel col mb-4" aria-label="Breeding pen">
+    <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-breeding" aria-label="Breeding pen">
       <div className="spread wrap">
         <h3>Breeding</h3>
         <span className="faint">Two Mature beasts of one kind lay an egg once a year: one real day.</span>
@@ -359,6 +360,12 @@ function CompanionSlot({ index }: { index: number }) {
  * food's worth, or all you hold, with the food it will use said before you press. Nothing past the
  * limit is eaten (systems/beasts.ts feeds one at a time).
  */
+/** The blood purity one of this food gives this beast: a core of its own line most, another line's none (systems/beasts.ts feedBeast). */
+function purityPerFeed(food: string, species: string): number {
+  const line = lineCoreSpecies(food);
+  return line ? (line === species ? LINE_CORE_PURITY : 0) : (CORE_PURITY[food] ?? 0);
+}
+
 function FeedAmount({ uid, food, level, cap }: { uid: number; food: string; level: number; cap: number }) {
   const game = useGame();
   const s = game.state;
@@ -368,7 +375,7 @@ function FeedAmount({ uid, food, level, cap }: { uid: number; food: string; leve
   const toCap = foodsToLevel(s, uid, food, cap);
   // At the limit only a beast core still does something (its blood purity), and one meal warms it.
   const beast = s.beasts.owned.find((b) => b.uid === uid);
-  const purityEach = CORE_PURITY[food] ?? 0;
+  const purityEach = beast ? purityPerFeed(food, beast.species) : 0;
   const toPurity = beast && purityEach > 0 ? Math.max(0, Math.ceil((FEED_PURITY_CAP - beastPurity(beast)) / purityEach)) : 0;
   const [n, setN] = useState(Math.max(1, Math.min(have, capped ? Math.max(1, toPurity) : toNext)));
   const qty = Math.max(1, Math.min(n, have));
@@ -398,7 +405,7 @@ function FeedAmount({ uid, food, level, cap }: { uid: number; food: string; leve
       {!capped && toNext > have && <span className="faint text-xs">{toNext.toLocaleString()} would reach the next level; you hold {have.toLocaleString()}.</span>}
       {capped && (
         <span className="faint text-xs">
-          At your taming limit it grows no more. {purityEach > 0 ? 'A beast core still raises its blood purity, up to ' + FEED_PURITY_CAP + '.' : 'One meal still warms it; a beast core raises its blood purity.'}
+          At your taming limit it grows no more. {purityEach > 0 ? 'This core still raises its blood purity, up to ' + FEED_PURITY_CAP + '.' : 'A meal only warms it now; a beast core of its own line raises its blood purity.'}
         </span>
       )}
     </div>
@@ -426,7 +433,7 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
   // Its favourite first, then the rest by what each gives it.
   const foods = Object.keys(s.bank)
     .filter((id) => s.bank[id] > 0 && feedValue(id) > 0)
-    .sort((a, b) => Number(b === liked) - Number(a === liked) || feedEach(s, b, beast.species) - feedEach(s, a, beast.species));
+    .sort((a, b) => (capped ? Number(purityPerFeed(b, beast.species) > 0) - Number(purityPerFeed(a, beast.species) > 0) : 0) || Number(b === liked) - Number(a === liked) || feedEach(s, b, beast.species) - feedEach(s, a, beast.species));
 
   return (
     <div className={`card ${isCompanion ? 'active' : ''}`}>
@@ -439,6 +446,7 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
         {evolved && <span className="tag state-tag">Evolved</span>}
         {isCompanion && <span className="tag state-tag">At your side</span>}
         {breeding && <span className="tag state-tag">In the pen</span>}
+        {beast.hunt && <span className="tag state-tag">Hunting</span>}
         {justBound && <span className="tag state-tag">Just bound</span>}
         <span className="tag">{growthStage(level)}</span>
         {/* Your own order (Guildhart): a beast moves past others of its own mark, starred among starred. */}
@@ -489,13 +497,18 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
       <div className="text-xs">
         <IdleHour id={beastKey(uid)} />
       </div>
+      {capped && (
+        <span className="faint text-xs">
+          At your taming limit ({cap}) feeding no longer grows it. A beast core raises its blood purity (up to {FEED_PURITY_CAP}); any other food only warms it. Raise Beast Taming to let it grow.
+        </span>
+      )}
       <div className="row wrap">
         <SteadySelect aria-label={`Food for ${species.name}`} value={food} onChange={(e) => setFood(e.target.value)} style={{ flex: 1 }}>
           <option value="">Feed…</option>
           {foods.map((id) => (
             <option key={id} value={id}>
               {id === liked ? '★ ' : ''}
-              {ITEMS[id].name} (+{fmt(feedEach(s, id, beast.species))} xp, have {s.bank[id]}){id === liked ? ', its favourite' : ''}
+              {ITEMS[id].name} ({capped ? (purityPerFeed(id, beast.species) > 0 ? `+${purityPerFeed(id, beast.species)} purity` : 'warms only') : `+${fmt(feedEach(s, id, beast.species))} xp`}, have {s.bank[id]}){id === liked ? ', its favourite' : ''}
             </option>
           ))}
         </SteadySelect>
@@ -505,6 +518,23 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
       {!isCompanion && !breeding && bindTarget(s, uid) && <BindButton uid={uid} onBound={onBound} />}
       {!isCompanion && bindTarget(s, uid) && <span className="faint text-xs detail-simple-only">Binding gives this beast up for good to make its kin stronger.</span>}
       {!isCompanion && bindTarget(s, uid) && bindBlocker(s, uid) && <span className="faint text-xs">{bindBlocker(s, uid)}</span>}
+      {/* Out hunting: it brings home the ordinary materials of its own grade or lower, slowly, even while you are away. */}
+      <div className="col" style={{ gap: 2 }}>
+        <div className="row wrap">
+          {beast.hunt ? (
+            <button className="small" onClick={() => game.setBeastHunting(uid, false)}>
+              Call it back
+            </button>
+          ) : (
+            <button className="small" disabled={!!huntBlocker(s, uid)} onClick={() => game.setBeastHunting(uid, true)}>
+              Send it hunting
+            </button>
+          )}
+        </div>
+        {!beast.hunt && huntBlocker(s, uid) && <span className="faint text-xs">{huntBlocker(s, uid)}</span>}
+        {beast.hunt && <span className="text-xs">Hunting: a kill's worth of game every {Math.round(HUNT_KILL_SEC / 60)} minute, nothing above its own grade, no bosses.</span>}
+        {(beast.brought?.length ?? 0) > 0 && <span className="faint text-xs">Brought home lately: {beast.brought!.join(', ')}.</span>}
+      </div>
       <ConfirmButton
         className="small danger"
         question={`Release your ${name}? This cannot be undone.`}
@@ -1040,7 +1070,7 @@ export function DivinationPanel() {
 
   return (
     <>
-      <section className="panel col mb-4">
+      <section className="panel col mb-4 jump-target" tabIndex={-1} id="div-stalks">
         <div className="spread wrap">
           <h3>Cast the Stalks</h3>
           <span className="muted">
@@ -1068,8 +1098,8 @@ export function DivinationPanel() {
 
       <Readings />
 
-      {CONSTELLATIONS.map((c) => (
-        <section key={c.id} className="panel col mb-4">
+      {CONSTELLATIONS.map((c, ci) => (
+        <section key={c.id} className="panel col mb-4 jump-target" tabIndex={-1} id={ci === 0 ? 'div-mansions' : undefined}>
           <div className="spread wrap">
             <h3>
               {c.icon} {c.name}
@@ -1129,13 +1159,13 @@ function Readings() {
   const s = game.state;
   const [said, setSaid] = useState<string | null>(null);
   return (
-    <section className="panel col mb-4">
+    <section className="panel col mb-4 jump-target" tabIndex={-1} id="div-readings">
       <h3>Read the Stars</h3>
       <span className="faint text-sm">Spend threads and fragments on what the heavens are about to do. Each reading once a day.</span>
       <div className="grid">
         {READINGS.map((r) => {
           const cost = readingCost(s, r.id);
-          const blocked = readingBlocker(s, r.id, Date.now());
+          const blocked = readingBlocker(s, r.id, Date.now(), game.mods());
           return (
             <div key={r.id} className="card">
               <span className="spread">
@@ -1146,6 +1176,7 @@ function Readings() {
               <span className="faint text-xs">
                 🪡 {fmtInt(cost.threads)}
                 {cost.fragments > 0 && ` · 🌟 ${cost.fragments}`}
+                {cost.years > 0 && <span className="warning-text"> · {fmtInt(cost.years)} years of life</span>}
               </span>
               <button className="small primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => setSaid(game.castReading(r.id))}>
                 Cast

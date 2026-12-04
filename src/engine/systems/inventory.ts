@@ -301,7 +301,7 @@ export function consumePill(g: GameContext, itemId: string, silent = false): boo
       existing.remainingSec = pill.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100);
       existing.modifiers = modifiers;
     } else {
-      s.buffs.push({ id: pill.buff.id, name: pill.buff.name, kind: 'pill', modifiers, remainingSec: pill.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100) });
+      s.buffs.push({ id: pill.buff.id, name: pill.buff.name, kind: 'pill', modifiers, remainingSec: pill.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100), ...(pill.buff.after ? { after: pill.buff.after } : {}) });
     }
     g.invalidate();
   }

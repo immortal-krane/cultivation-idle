@@ -1,6 +1,41 @@
 // Secret realms. See docs/SPEC.md (M5) §1–2.
 
-export type FloorType = 'beast' | 'herbs' | 'treasure' | 'spring' | 'stele' | 'rival' | 'fork' | 'guardian';
+export type FloorType = 'beast' | 'herbs' | 'treasure' | 'spring' | 'stele' | 'rival' | 'fork' | 'trap' | 'guardian';
+
+/**
+ * A trapped passage (docs/TRAPS-AND-WEATHER-PLAN.md; Adorian): answered by a stat, not luck. The blades
+ * are dodged by evasion; the illusion is seen through by spiritual sense.
+ */
+export type TrapKind = 'blades' | 'illusion';
+export const TRAPS: Record<TrapKind, { icon: string; title: string; text: string; stat: 'evasion' | 'sense'; answer: string; passed: string; sprung: string }> = {
+  blades: {
+    icon: '🗡️',
+    title: 'A Hall of Blades',
+    text: 'Blades swing out of the walls the length of the hall, faster than a mortal eye. Something glints at the far end.',
+    stat: 'evasion',
+    answer: 'Dodge through the blades',
+    passed: 'You weave between the blades untouched.',
+    sprung: 'A blade finds you halfway down the hall.',
+  },
+  illusion: {
+    icon: '🌀',
+    title: 'An Illusion Formation',
+    text: 'The passage folds back on itself: walls where there are none, floor where there is a drop. Something real lies behind it.',
+    stat: 'sense',
+    answer: 'See through the illusion',
+    passed: 'Your sense finds the true path through the false ones.',
+    sprung: 'You step where the floor only seemed to be.',
+  },
+};
+/** Forcing a way through a trap: no roll, this share of vitality, nothing found. */
+export const TRAP_FORCE_DAMAGE = 0.33;
+/** A trap's odds never go below or above these. */
+export const TRAP_ODDS_MIN = 0.05;
+export const TRAP_ODDS_MAX = 0.95;
+/** An illusion: a sense margin this far over the realm's beasts lifts the odds from a half to near-certain. */
+export const ILLUSION_MARGIN_SPAN = 600;
+/** And each floor deeper asks this much more margin. */
+export const ILLUSION_MARGIN_PER_FLOOR = 10;
 
 export interface WeightedItem {
   itemId: string;
@@ -274,6 +309,8 @@ export const FLOOR_WEIGHTS: Record<Exclude<FloorType, 'guardian'>, number> = {
   rival: 0.8,
   // A fork (the Soul Road, release 3): the way splits in two, each passage hiding the floor beyond it.
   fork: 1.2,
+  // A trapped passage (docs/TRAPS-AND-WEATHER-PLAN.md), as common as a herb garden.
+  trap: 2,
 };
 
 /** A fork's two passages, as the game names them. */
@@ -286,6 +323,7 @@ export const FORK_HINTS: Record<Exclude<FloorType, 'fork' | 'guardian'>, string>
   spring: 'running water, and qi rising off it',
   stele: 'a stele humming with an old will',
   rival: 'another cultivator’s footprints',
+  trap: 'scratches on the walls, and old bones',
 };
 /** The Soul Lamp's light, spent at a fork to see down one passage: this much Clarity. */
 export const LAMP_CLARITY = 20;

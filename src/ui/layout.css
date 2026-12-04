@@ -233,6 +233,14 @@
   min-width: 140px;
   line-height: 1.2;
 }
+.topbar .who { display: flex; align-items: center; gap: 8px; }
+.topbar .who .realm-emblem { flex: none; }
+.topbar .who-text { min-width: 0; flex: 1 1 auto; }
+.topbar .who-text > * { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.second-belt { gap: 6px; }
+.second-art { flex: 1; min-width: 80px; max-width: 140px; }
+.second-art .bar:has(> .label) { height: 12px; }
+.second-art .bar .label { font-size: var(--text-xs); line-height: 10px; }
 .topbar .who .name {
   font-family: var(--font-display);
   letter-spacing: var(--title-track);
@@ -812,6 +820,23 @@ button.card:active:not(:disabled) { transform: none; }
     padding-right: 18px;
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
     mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+  }
+  /* useScrollCue (components.tsx) says which sides still hide tabs: fade only those, wider so it reads. */
+  .tabs[data-more='start'] {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px);
+    mask-image: linear-gradient(to right, transparent 0, #000 28px);
+  }
+  .tabs[data-more='end'] {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent 100%);
+  }
+  .tabs[data-more='both'] {
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+  }
+  .tabs[data-more='none'] {
+    -webkit-mask-image: none;
+    mask-image: none;
   }
   .tabs::-webkit-scrollbar {
     display: none;
@@ -3303,3 +3328,21 @@ textarea.bio {
 @keyframes edge-pulse { 50% { border-color: var(--warning); } }
 :root[data-motion='reduced'] .screen-edge { transition: none; }
 :root[data-motion='reduced'] .screen-edge-lowVitality { animation: none; }
+
+/* Jump links (JumpLinks.tsx): a phone's way down a long page. Hidden where the page fits a screen. */
+.jump-links { display: none; }
+@media (max-width: 760px) {
+  .jump-links { display: flex; }
+}
+.jump-links a {
+  white-space: nowrap;
+  padding: 6px 12px;
+  border: 1px solid rgba(201, 162, 74, 0.35);
+  background: rgba(21, 27, 28, 0.85);
+  color: var(--text-dim);
+  text-decoration: none;
+  scroll-snap-align: start;
+}
+.jump-target { scroll-margin-top: 12px; }
+.jump-target:focus { outline: none; }
+.jump-target:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

@@ -6,6 +6,7 @@ import {
   DRIFT_AT,
   FAVOUR_EVERY,
   FAVOUR_HELP_CHANCE,
+  GLAD_CEILING,
   HEART_WHOLE,
   NATURES,
   NATURE_BY_ID,
@@ -119,6 +120,21 @@ describe('natures: deeds heard', () => {
     know(game, JUST, 50);
     asAutomaticAnswer(() => witness(game, 'cruel', "Answered Wen Li's challenge"));
     expect(game.state.log.some((l) => l.text.includes("Answered Wen Li's challenge (automatic): Bai Luoxue minds it"))).toBe(true);
+  });
+
+  it('a deed done to others warms a friend up to just short of Devoted, never into it', () => {
+    const game = newGame();
+    know(game, JUST, GLAD_CEILING - 1);
+    witness(game, 'kind', 'Fed the village');
+    expect(game.state.companions.affinity[JUST]).toBe(GLAD_CEILING);
+    laterDays(game);
+    witness(game, 'kind', 'Fed it again');
+    expect(game.state.companions.affinity[JUST]).toBe(GLAD_CEILING);
+    // Already Devoted by what you did together: a glad deed takes nothing away.
+    know(game, JUST, 90);
+    laterDays(game);
+    witness(game, 'kind', 'And again');
+    expect(game.state.companions.affinity[JUST]).toBe(90);
   });
 
   it('a kind of deed moves a person once in a while, not every time', () => {

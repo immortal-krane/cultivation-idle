@@ -117,7 +117,8 @@ const round3 = (n: number) => {
  * realm 9 it climbs from the realm-3 gear's price (5,200) to realm 9's, rather than following the
  * immortal curve down to a Nascent Soul robe worth seventy stones.
  */
-const worthOf = (realm: number) => (realm < 9 ? round3(5_200 * Math.pow(20_000 / 5_200, (realm - 3) / 6)) : round3(20_000 * Math.pow(3.1, realm - 9)));
+/** What the crafted goods of a realm are priced from: a piece of its gear sells for this, a pill a quarter, a banquet a tenth. */
+export const worthOf = (realm: number) => (realm < 9 ? round3(5_200 * Math.pow(20_000 / 5_200, (realm - 3) / 6)) : round3(20_000 * Math.pow(3.1, realm - 9)));
 
 
 const mod = (key: ModifierKey, value: number) => ({ key, value });

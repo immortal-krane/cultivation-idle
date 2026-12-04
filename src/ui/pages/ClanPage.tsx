@@ -46,6 +46,7 @@ import { Bar, ModifierList, PageHeader } from '../components';
 import { duration, pct, fmt, fmtInt } from '../format';
 import { DuelMatchup } from '../Power';
 import { useGame } from '../useGame';
+import { useGo } from '../go';
 import { BloodlineSeal } from '../Finds';
 
 /**
@@ -81,6 +82,7 @@ export function ClanPage() {
 function Family() {
   const game = useGame();
   const s = game.state;
+  const go = useGo();
   const blocked = childBlocker(s);
   const due = s.clan.expecting;
   const today = Math.floor(s.time.worldSec / DAY_REAL_SEC);
@@ -104,6 +106,13 @@ function Family() {
               </button>
             </div>
             {blocked && <span className="muted text-sm">{blocked}</span>}
+            {blocked && (!s.companions.partner || blocked.startsWith('Your bond')) && (
+              <div>
+                <button type="button" className="small" onClick={() => go('companions')}>
+                  {s.companions.partner ? 'Go to your Dao companion' : 'Find a Dao companion'}
+                </button>
+              </div>
+            )}
           </div>
         )}
       </section>

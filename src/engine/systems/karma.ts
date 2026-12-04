@@ -1,5 +1,6 @@
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
 import { feedDaos } from './dao';
+import { feedRings } from './karmaRings';
 import type { GameContext } from '../state';
 
 // Karma & alignment. See docs/SPEC.md (M4) §1.
@@ -23,6 +24,8 @@ export function addKarma(g: GameContext, delta: number, why = 'Your deeds'): voi
     p.karmaLog = [...(p.karmaLog ?? []), { at: g.state.time.worldSec, delta: Math.round((p.karma - was) * 10) / 10, why }].slice(-KARMA_LOG_MAX);
   }
   feedDaos(g, ['karma'], Math.abs(delta) * 10 * (1 + p.realm));
+  // Karma moved forges the ring of its sign, kept in every life (systems/karmaRings.ts).
+  feedRings(g, delta);
   const after = alignmentOf(p.karma);
   if (after !== before) {
     g.log(`Your deeds have made you ${ALIGNMENT_INFO[after].name} in the eyes of heaven.`, after === 'demonic' ? 'warning' : 'info');

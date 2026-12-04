@@ -1,4 +1,5 @@
-import { BAIT_BY_ID, FISH_BY_ID, LIKED_MULT, POND_BREED_SEC, POND_MAX, SPIRIT_CHANCE, WATER_BY_ID } from '../../data/fishing';
+import { BAIT_BY_ID, FISH_BY_ID, LIKED_MULT, POND_BREED_SEC, POND_FISHING_HALF, POND_MAX, POND_PER_SPRING, SPIRIT_CHANCE, WATER_BY_ID } from '../../data/fishing';
+import { skillLevel } from './skills';
 import { ITEMS } from '../../data/items';
 import type { SkillActionDef } from '../../data/types';
 import { chance } from '../rng';
@@ -72,15 +73,33 @@ export function stockPond(g: GameContext, fishId: string): boolean {
   return true;
 }
 
-/** A pair breeds one more every six hours, up to the pond's fill. */
+/** How many fish the pond holds: wider with each Spirit Spring level. */
+export function pondMax(state: GameState): number {
+  return POND_MAX + POND_PER_SPRING * Math.max(0, roomLevel(state, 'spiritSpring') - 1);
+}
+
+/** How long a brood takes: shorter for a skilled angler. */
+export function pondBreedSec(state: GameState): number {
+  return POND_BREED_SEC / (1 + skillLevel(state, 'fishing') / POND_FISHING_HALF);
+}
+
+/** The young the next brood brings: one for every pair in the pond. */
+export function pondBrood(count: number): number {
+  return Math.max(1, Math.floor(count / 2));
+}
+
+/** Every pair breeds one more each brood, up to the pond's fill. */
 export function tickPond(g: GameContext): void {
   const s = g.state;
   const pond = s.fishing?.pond;
   if (!pond) return;
-  const n = Math.floor((s.time.worldSec - pond.lastSec) / POND_BREED_SEC);
+  const every = pondBreedSec(s);
+  const max = pondMax(s);
+  const n = Math.floor((s.time.worldSec - pond.lastSec) / every);
   if (n <= 0) return;
-  pond.lastSec += n * POND_BREED_SEC;
-  pond.count = Math.min(POND_MAX, pond.count + n);
+  pond.lastSec += n * every;
+  // A long time away fills it whole; the loop is short because each brood grows the pond by half.
+  for (let i = 0; i < n && pond.count < max; i++) pond.count = Math.min(max, pond.count + pondBrood(pond.count));
 }
 
 /** Takes every fish out of the pond (all but a pair, to keep it breeding, when `keepPair`). */

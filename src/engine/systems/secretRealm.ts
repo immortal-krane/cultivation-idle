@@ -4,7 +4,7 @@ import { abilityValue, atUnity } from './daoAbilities';
 import { HEAVEN_RANK } from '../../data/physiqueRanks';
 import { feedDaos } from './dao';
 import { ITEMS } from '../../data/items';
-import { autoHealHolds } from './combat';
+import { autoHealHolds, hitChance } from './combat';
 import { REALMS, realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import { GIFT_PHYSIQUES } from '../../data/roots';
@@ -26,7 +26,14 @@ import {
   STELE_MIN_FLOOR,
   SUPPLY_USES,
   TRAP_DAMAGE,
+  TRAP_FORCE_DAMAGE,
+  TRAP_ODDS_MAX,
+  TRAP_ODDS_MIN,
+  TRAPS,
+  ILLUSION_MARGIN_PER_FLOOR,
+  ILLUSION_MARGIN_SPAN,
   type FloorType,
+  type TrapKind,
   type SecretRealmDef,
   type WeightedItem,
   SECRET_REALMS,
@@ -216,6 +223,10 @@ function pickFloor(g: GameContext, def: SecretRealmDef, run: SecretRealmRun, flo
   const type = weightedPick(s.rng, types, (t) => FLOOR_WEIGHTS[t]);
   if (type === 'beast') return { type, monsterId: def.monsters[randInt(s.rng, 0, def.monsters.length - 1)], ...base };
   if (type === 'rival') return { type, rivalId: rivals[randInt(s.rng, 0, rivals.length - 1)].id, ...base };
+  if (type === 'trap') {
+    const kinds = Object.keys(TRAPS) as TrapKind[];
+    return { type, trap: kinds[randInt(s.rng, 0, kinds.length - 1)], ...base };
+  }
   if (type === 'fork') {
     // Two passages to two different floors, rolled now, so seeing into one shows what is truly there.
     const routes: FloorEvent[] = [];
@@ -279,6 +290,22 @@ export interface FloorChoice {
   guaranteed?: boolean;
 }
 
+/**
+ * The odds of answering a trap by its stat (docs/TRAPS-AND-WEATHER-PLAN.md). Blades: your evasion
+ * against the aim of the realm's beasts at this floor. An illusion: your sense margin over the realm,
+ * a little more asked each floor.
+ */
+export function trapOdds(g: GameContext, def: SecretRealmDef, floor: number, kind: TrapKind): number {
+  let odds: number;
+  if (TRAPS[kind].stat === 'evasion') {
+    const aim = monsterDuelStats(realmBeast(def.monsters[0]), monsterScale(floor, false)).accuracy;
+    odds = 1 - hitChance(aim, floorFighter(g).evasion);
+  } else {
+    odds = 0.5 + (senseMargin(g.state, def.maxRealm) - ILLUSION_MARGIN_PER_FLOOR * floor) / ILLUSION_MARGIN_SPAN;
+  }
+  return Math.max(TRAP_ODDS_MIN, Math.min(TRAP_ODDS_MAX, odds));
+}
+
 /** Share of maximum vitality a failed treasure search costs: the trap, less what Truth lets you foresee. One number for the preview and the outcome. */
 export function trapDamage(state: GameState): number {
   return TRAP_DAMAGE * (1 - abilityValue(state, 'truth') / 100);
@@ -321,6 +348,13 @@ export function floorChoices(g: GameContext): FloorChoice[] {
           ? { id: 'search', label: 'Search the chamber', odds: 1, guaranteed: true }
           : { id: 'search', label: 'Search the chamber', odds: luckCheckOdds(luck, treasureDifficulty(run.floor)), detail: `Failure: a trap for ${vitalityPct(trapDamage(s))} vitality` },
         { id: 'skip', label: 'Leave it', odds: null },
+      ];
+    }
+    case 'trap': {
+      const t = TRAPS[ev.trap ?? 'blades'];
+      return [
+        { id: 'answer', label: t.answer, odds: trapOdds(g, def, run.floor, ev.trap ?? 'blades'), detail: `${t.stat === 'evasion' ? 'Your evasion' : 'Your spiritual sense'}. Failure: ${vitalityPct(trapDamage(s))} vitality, and nothing found` },
+        { id: 'force', label: 'Force your way through', odds: null, detail: `${vitalityPct(TRAP_FORCE_DAMAGE)} vitality, nothing found` },
       ];
     }
     case 'spring':
@@ -598,6 +632,8 @@ export function chooseFloor(g: GameContext, choiceId: string, now: number): void
   }
 
   const max = maxHp(g);
+  // A trap blocks the way: only answering it or forcing through gets past.
+  if (ev.type === 'trap' && choiceId !== 'answer' && choiceId !== 'force') return;
   switch (`${ev.type}:${choiceId}`) {
     case 'beast:fight':
       if (resolveFight(g, def, run, ev.monsterId!, false) === 'ejected') return;
@@ -627,6 +663,27 @@ export function chooseFloor(g: GameContext, choiceId: string, now: number): void
         // What Is So: you saw it coming.
         if (!hurt(g, run, trapDamage(g.state))) return eject(g, ev.result);
       }
+      break;
+    case 'trap:answer': {
+      const kind = ev.trap ?? 'blades';
+      const t = TRAPS[kind];
+      if (chance(s.rng, trapOdds(g, def, run.floor, kind))) {
+        const found = rollWeighted(g, def.treasures);
+        giveBag(run, found.itemId, found.qty);
+        ev.success = true;
+        ev.result = `${t.passed} Beyond it: ${found.qty}× ${ITEMS[found.itemId].name}.`;
+        addStat(s, 'trapsPassed');
+      } else {
+        ev.success = false;
+        ev.result = `${t.sprung} You get through, with nothing.`;
+        if (!hurt(g, run, trapDamage(s))) return eject(g, t.sprung);
+      }
+      break;
+    }
+    case 'trap:force':
+      ev.success = false;
+      ev.result = 'You take the trap on your body and walk through it, bleeding.';
+      if (!hurt(g, run, TRAP_FORCE_DAMAGE)) return eject(g, 'The trap is more than your body can take.');
       break;
     case 'spring:rest':
       run.hp = Math.min(max, run.hp + max * SPRING_HEAL);

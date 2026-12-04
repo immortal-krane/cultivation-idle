@@ -5,6 +5,9 @@ import { RoadLine } from '../RoadLine';
 import { bodyOutlook } from '../../engine/systems/roadOutlook';
 import { WearForThis } from '../WearForThis';
 import {
+  BLEND_MAX,
+  BLEND_SHARE,
+  BLOODLINE_BY_ID,
   BLOODLINE_FAMILIES,
   BLOODLINES,
   FOUND_COST,
@@ -76,6 +79,8 @@ import {
   bloodlineFound,
   findProgress,
   bloodPurity,
+  blendBlocker,
+  blendChoices,
   foundBlocker,
   foundedName,
   foundingStance,
@@ -895,6 +900,7 @@ function FoundPanel() {
       <div className="text-sm">
         <span className="gold">The {founded.name}</span>{' '}
         <span className="muted">is founded: its {STANCE_BY_ID[founded.stance].name} Heritage and a share of the {RANKED_BY_ID[founded.body]?.name ?? 'body'} it began in pass to your children and later lives.</span>
+        <BlendPanel />
       </div>
     );
   }
@@ -926,6 +932,55 @@ function FoundPanel() {
         </ConfirmButton>
         {blocked && <span className="warning-text text-xs">{blocked}</span>}
       </div>
+    </div>
+  );
+}
+
+/** Blend other bloodlines into your founded line (Zacksterkills): up to BLEND_MAX, each a share of its trait. */
+function BlendPanel() {
+  const game = useGame();
+  const s = game.state;
+  const founded = s.legacy.bodyRoad?.founded;
+  if (!founded) return null;
+  const blended = founded.blended ?? [];
+  const choices = blendChoices(s);
+  return (
+    <div className="col stack-1 mt-2">
+      <strong className="text-sm">
+        Blended in ({blended.length} of {BLEND_MAX})
+      </strong>
+      {blended.length > 0 && <div className="text-xs">{blended.map((id) => BLOODLINE_BY_ID[id]?.name).join(', ')}</div>}
+      {blended.length < BLEND_MAX && (
+        <>
+          <div className="faint text-xs">
+            Any bloodline you carried to purity {FOUND_PURITY} in some life can run into your line: {Math.round(BLEND_SHARE * 100)}% of its trait goes to every carrier. Done in a life that carries
+            your line, for what founding cost.
+          </div>
+          {choices.length === 0 ? (
+            <div className="faint text-xs">No bloodline you have carried is pure enough yet.</div>
+          ) : (
+            <div className="row wrap">
+              {choices.map((b) => {
+                const blocked = blendBlocker(s, b.id);
+                return (
+                  <ConfirmButton
+                    key={b.id}
+                    className="small"
+                    disabled={!!blocked}
+                    title={blocked ?? undefined}
+                    question={`Blend the ${b.name} into the ${founded.name}? It cannot be taken out again.`}
+                    confirm="Blend it"
+                    onConfirm={() => game.blendBloodline(b.id)}
+                  >
+                    Blend in the {b.name}
+                  </ConfirmButton>
+                );
+              })}
+            </div>
+          )}
+          {choices.length > 0 && blendBlocker(s, choices[0].id) && <span className="warning-text text-xs">{blendBlocker(s, choices[0].id)}</span>}
+        </>
+      )}
     </div>
   );
 }
