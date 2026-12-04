@@ -540,6 +540,15 @@ export function townHolder(townId: string): string | null {
   return REGION_MAP_BY_ID[townOf(townId).regionId]?.heldBy ?? null;
 }
 
+/**
+ * Whether the sect a clan town was taken from still comes to take it back. A sect that has submitted
+ * to yours, or is allied with it, does not: it already answers to you (Altemus, 2026-12-04).
+ */
+export function comesToRetake(state: GameState, sectId: string): boolean {
+  if (!state.ownSect.founded) return true;
+  return !(state.ownSect.submitted ?? []).includes(sectId) && relationOf(state, sectId).pact !== 'ally';
+}
+
 /** Whether you are at war with a sect: your own sect's war with them, or your sect's war this week. */
 export function atWarWith(state: GameState, sectId: string, now: number): boolean {
   if (state.ownSect.founded && relationOf(state, sectId).pact === 'war') return true;
@@ -658,6 +667,7 @@ function dayOf(ctx: GameContext, day: number): void {
   if (month !== s.clan.retakeMonth) {
     s.clan.retakeMonth = month;
     for (const t of s.clan.towns.filter((x) => !x.bought)) {
+      if (!comesToRetake(s, townHolder(t.id)!)) continue;
       if (!chance(s.rng, RETAKE_CHANCE)) continue;
       const sect = SECT_BY_ID[townHolder(t.id)!];
       if (chance(s.rng, holdChance(s, t.id))) {

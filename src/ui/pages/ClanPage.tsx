@@ -32,6 +32,7 @@ import {
   lessonBlocker,
   moveCost,
   townHolder,
+  comesToRetake,
   townOf,
   townTribute,
   clanLineModifiers,
@@ -459,7 +460,7 @@ function Towns() {
                   🏯 {townOf(t.id).name}, {t.bought ? 'bought outright' : `taken from the ${SECT_BY_ID[townHolder(t.id)!].name}`}
                 </span>
                 <span className="muted">
-                  {townTribute(s, t.id).toLocaleString()} a day{t.bought ? '' : ` · holds ${pct(holdChance(s, t.id))}`}
+                  {townTribute(s, t.id).toLocaleString()} a day{t.bought ? '' : comesToRetake(s, townHolder(t.id)!) ? ` · holds ${pct(holdChance(s, t.id))}` : ` · the ${SECT_BY_ID[townHolder(t.id)!].name} answers to your sect and will not come for it`}
                 </span>
               </li>
             ))}

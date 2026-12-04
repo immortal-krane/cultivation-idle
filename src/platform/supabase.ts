@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { localClockFetch } from './localClockFetch';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -24,5 +25,7 @@ export const supabase: SupabaseClient | null = cloudConfigured
         detectSessionInUrl: true,
         storageKey: 'ascendant-dao-auth',
       },
+      // A device clock that runs fast must not make every sign-in token look spent (localClockFetch.ts).
+      global: { fetch: localClockFetch },
     })
   : null;

@@ -221,6 +221,29 @@ describe('towns from the sects', () => {
   });
 });
 
+describe('a town taken from a sect', () => {
+  // Altemus (2026-12-04): a sect that had submitted to theirs kept coming to retake the clan's town.
+  const keptFor = (relation: 'submitted' | 'ally' | 'war') => {
+    const g = withChild(GROWN_AGE + 1);
+    foundClan(g, 'cloudrest', '');
+    const held = SETTLEMENTS.find((t) => townHolder(t.id))!;
+    const sect = townHolder(held.id)!;
+    g.state.ownSect.founded = true;
+    g.state.ownSect.submitted = relation === 'submitted' ? [sect] : [];
+    g.state.ownSect.relations = { [sect]: { regard: 0, pact: relation === 'ally' ? 'ally' : relation === 'war' ? 'war' : null, giftDay: -1, strikeDay: -1, wins: 0 } };
+    g.state.clan.towns.push({ id: held.id, takenDay: 0 });
+    live(g, DAYS_PER_YEAR * 10);
+    return g.state.clan.towns.some((t) => t.id === held.id);
+  };
+
+  it('is never retaken by a sect that has submitted to yours, or is your ally', () => {
+    expect(keptFor('submitted')).toBe(true);
+    expect(keptFor('ally')).toBe(true);
+    // A sect still at war does come for it: ten years without a guard is long enough to lose it.
+    expect(keptFor('war')).toBe(false);
+  });
+});
+
 describe('the save', () => {
   it('carries the clan and fills it in for an old save', () => {
     const g = withChild(1);
