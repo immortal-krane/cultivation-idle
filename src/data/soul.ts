@@ -340,7 +340,20 @@ export interface SoulMethodDef {
   focus: SoulFocus;
   /** Pace, against an ordinary method's 1. */
   pace: number;
+  /**
+   * A method learned from its own scroll (roadmap stage 64), not with a soul art: its name, realm, the
+   * one thing it does in a fight or a sitting (`trigger`, systems/combat.ts and modifiers), and what it
+   * costs. Its pace already carries a pace drawback.
+   */
+  own?: { name: string; realm: number; trigger: 'pressingGaze' | 'clearBell' | 'smallWorld'; gives: string; drawback: string; drawbackMods?: [ModifierKey, number][]; source: 'boss' | 'pavilion' };
 }
+
+/** Pressing Mountain Gaze: a foe whose realm is at or below your soul's rank strikes this much softer. */
+export const PRESSING_GAZE_SOFTER = 0.12;
+/** Clear Bell Contemplation: insight while held. */
+export const CLEAR_BELL_INSIGHT = 12;
+/** Small World of the Mind: a foe in the field strikes this much slower. */
+export const SMALL_WORLD_SLOWER = 0.12;
 
 export const SOUL_METHODS: SoulMethodDef[] = [
   { techniqueId: 'cat_soul_stillPondMeditation', focus: 'dao', pace: 1.05 },
@@ -366,6 +379,20 @@ export const SOUL_METHODS: SoulMethodDef[] = [
   { techniqueId: 'cat_soul_boundlessSoulSky', focus: 'sight', pace: 1.5 },
   { techniqueId: 'cat_soul_namelessSelfCanon', focus: 'war', pace: 1.5 },
   { techniqueId: 'cat_soul_eternalSoulLamp', focus: 'dao', pace: 1.5 },
+  // Methods of their own (roadmap stage 64): the middle tier, one for each of suppression, insight
+  // and domain. The late tier waits on the roadmap.
+  {
+    techniqueId: 'sm_pressingMountainGaze', focus: 'war', pace: 1.0,
+    own: { name: 'Pressing Mountain Gaze', realm: 5, trigger: 'pressingGaze', gives: `A foe whose realm is no higher than your soul’s rank strikes ${PRESSING_GAZE_SOFTER * 100}% softer.`, drawback: 'Your soul grows at an ordinary pace (×1.00).', source: 'boss' },
+  },
+  {
+    techniqueId: 'sm_clearBellContemplation', focus: 'dao', pace: 1.25,
+    own: { name: 'Clear Bell Contemplation', realm: 5, trigger: 'clearBell', gives: `Insight +${CLEAR_BELL_INSIGHT}% while held.`, drawback: 'Soul defence −10%.', drawbackMods: [['soulDefensePct', -10]], source: 'pavilion' },
+  },
+  {
+    techniqueId: 'sm_smallWorldOfTheMind', focus: 'sight', pace: 1.2,
+    own: { name: 'Small World of the Mind', realm: 6, trigger: 'smallWorld', gives: `Foes in the field it lays strike ${SMALL_WORLD_SLOWER * 100}% slower.`, drawback: 'Max qi −10%, to hold the field up.', drawbackMods: [['maxQiPct', -10]], source: 'boss' },
+  },
 ];
 
 export const SOUL_METHOD_BY: Record<string, SoulMethodDef> = Object.fromEntries(SOUL_METHODS.map((m) => [m.techniqueId, m]));

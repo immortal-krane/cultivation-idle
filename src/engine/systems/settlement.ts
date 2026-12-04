@@ -15,7 +15,8 @@ import {
 import type { GameContext, GameState } from '../state';
 import { here, tradeBlocker as placeTradeBlocker, VENUE_NAMES } from './place';
 import { barredHere, fameOffHere, infamyMarkupHere } from './renown';
-import { addItem, alreadyKnows, itemCount, MEAL_BUFF_ID, removeItem } from './inventory';
+import { addItem, alreadyKnows, haveAnyGrade, itemCount, MEAL_BUFF_ID, removeItem } from './inventory';
+import { readQueue, safeToRemove, type QueueReading } from './queueProjection';
 import { playerStats } from '../stats';
 import { inSeclusion } from './seclusion';
 import { festivalDish } from './festivals';
@@ -194,6 +195,22 @@ export function keptFor(state: GameState, itemId: string): { qty: number; why: s
   const qty = Math.max(goal, restock, queued);
   const why = qty === 0 ? null : qty === queued ? 'the queue' : qty === goal ? 'your goal' : 'a low-stock suggestion';
   return { qty, why };
+}
+
+/**
+ * How many of this exact stack can be sold without touching what you asked to keep (stage 67, "Sell
+ * spare"): the queue's runs, reserves kept (queueProjection.ts, safeToRemove); a goal or a low-stock
+ * suggestion, counted across every grade you hold; and the copy a natal bond lives in. A locked item has
+ * none spare.
+ */
+export function spareToSell(state: GameState, itemId: string, reading?: QueueReading): number {
+  if (isLocked(state, itemId)) return 0;
+  const held = Math.floor(itemCount(state, itemId));
+  const base = ITEMS[itemId]?.baseId ?? itemId;
+  const want = Math.max(state.goals.find((g) => g.itemId === base)?.qty ?? 0, state.restock.find((r) => r.itemId === base)?.to ?? 0);
+  const elsewhere = haveAnyGrade(state, base) - held;
+  const forGoal = Math.max(0, held - Math.max(0, want - Math.max(0, elsewhere)));
+  return Math.max(0, Math.min(forGoal, natalSpares(state, itemId), safeToRemove(state, itemId, reading ?? readQueue(state))));
 }
 
 /**

@@ -56,6 +56,8 @@ import {
   sectDefence,
   sectGroundsBlocker,
   sectRealm,
+  bandCoreTier,
+  herdedCore,
   termsBlocker,
   TERMS_DISCIPLES,
   veinOfferedBy,
@@ -76,7 +78,8 @@ import { compareItems } from '../../data/itemNames';
 import { HALL_BY_ID } from '../../data/ownSect';
 import { REALMS, realmTitle } from '../../data/realms';
 import { PageGlyph } from '../art/Art';
-import { ConfirmButton, ModifierList, PageHeader } from '../components';
+import { ConfirmButton, ModifierList, PageHeader, SteadySelect } from '../components';
+import { coreId } from '../../data/beastCores';
 import { useScrollCue } from '../useScrollCue';
 import { fmt, pct, fmtInt } from '../format';
 import { useGame } from '../useGame';
@@ -509,6 +512,7 @@ function Halls() {
             </div>
             <span className="muted text-sm detail-2">{h.description}</span>
             <span className="text-sm">Each level: {h.effect}</span>
+            {h.id === 'beastGarden' && level > 0 && <HerdChoice />}
             {maxed ? (
               <span className="muted text-sm">{blocked ?? 'Built as high as it goes.'}</span>
             ) : (
@@ -537,6 +541,31 @@ function Halls() {
         );
       })}
     </div>
+  );
+}
+
+/**
+ * Which cores the Beast Garden herds (Inirlan; roadmap stage 66): the band's own, or a lower tier at
+ * twice as many for each tier down.
+ */
+function HerdChoice() {
+  const game = useGame();
+  const s = game.state;
+  const band = sectBand(sectRealm(s));
+  const top = bandCoreTier(band);
+  const now = herdedCore(s, band);
+  return (
+    <label className="row wrap text-sm">
+      <span>Its herders bring</span>
+      <SteadySelect aria-label="Cores the Beast Garden herds" value={String(now.tier)} onChange={(e) => game.setHerdCore(Number(e.target.value) === top ? null : Number(e.target.value))}>
+        {Array.from({ length: top }, (_, i) => top - i).map((t) => (
+          <option key={t} value={t}>
+            {ITEMS[coreId(t)]?.name ?? coreId(t)}
+            {t === top ? ' (its own)' : ` (×${2 ** (top - t)} as many)`}
+          </option>
+        ))}
+      </SteadySelect>
+    </label>
   );
 }
 

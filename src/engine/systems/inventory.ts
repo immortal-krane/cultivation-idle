@@ -1,4 +1,5 @@
 import { parseSlip, SLIP_HEAD_START } from '../../data/jadeSlips';
+import { methodName } from './soul';
 import { earnStones } from '../state';
 import { sellValue } from './unions';
 import { seasonToxicityMult } from './weather';
@@ -414,6 +415,7 @@ export function setTalismanSlot(g: GameContext, slot: number, itemId: string | n
 export function alreadyKnows(state: GameState, itemId: string): boolean {
   const t = ITEMS[itemId]?.teaches;
   if (!t) return false;
+  if (t.kind === 'method') return state.player.foundMethods?.includes(t.id) ?? false;
   const list = t.kind === 'manual' ? state.player.learnedManuals : t.kind === 'technique' ? state.player.learnedTechniques : state.physique.learned;
   return list.includes(t.id);
 }
@@ -423,8 +425,10 @@ export function readManual(g: GameContext, itemId: string): void {
   const def = ITEMS[itemId];
   if (!def?.teaches || itemCount(s, itemId) <= 0) return;
   const { kind, id } = def.teaches;
-  const list = kind === 'manual' ? s.player.learnedManuals : kind === 'technique' ? s.player.learnedTechniques : s.physique.learned;
-  const name = kind === 'manual' ? MANUALS[id]?.name : kind === 'technique' ? TECHNIQUES[id]?.name : `the method of the ${ACQUIRED_BY_ID[id]?.name}`;
+  // A path's own body or soul method (roadmap stage 64): kept apart from the arts.
+  if (kind === 'method') s.player.foundMethods ??= [];
+  const list = kind === 'manual' ? s.player.learnedManuals : kind === 'technique' ? s.player.learnedTechniques : kind === 'method' ? s.player.foundMethods! : s.physique.learned;
+  const name = kind === 'manual' ? MANUALS[id]?.name : kind === 'technique' ? TECHNIQUES[id]?.name : kind === 'method' ? methodName(id) : `the method of the ${ACQUIRED_BY_ID[id]?.name}`;
   if (list.includes(id)) {
     g.log(`You have already comprehended ${name}.`, 'warning');
     return;

@@ -7,7 +7,7 @@ import { AmountPicker } from '../AmountPicker';
 import { LINE_CORE_PURITY, lineCoreSpecies } from '../../data/lineCores';
 import { feedEach, foodsToLevel } from '../../engine/systems/beasts';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
-import { LIKED_DISH, BEAST_BY_ID, BEAST_GIFT_BY_ID, EVOLUTIONS, EVOLVE_CORES, EVOLVE_LEVEL, EVOLVE_PURITY, evolveCore, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, BRED_PURITY_SWING, CORE_PURITY, FEED_PURITY_CAP, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, HUNT_KILL_SEC, PURITY_BONUS, PURITY_MAX, SPECIES_BY_EGG } from '../../data/beasts';
+import { CROSS_SHARE, CROSS_TAMING_LEVEL, LIKED_DISH, BEAST_BY_ID, BEAST_GIFT_BY_ID, EVOLUTIONS, EVOLVE_CORES, EVOLVE_LEVEL, EVOLVE_PURITY, evolveCore, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, CORE_PURITY, FEED_PURITY_CAP, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, HUNT_KILL_SEC, PURITY_BONUS, PURITY_MAX, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, READINGS } from '../../data/divination';
 import { ITEMS } from '../../data/items';
 import { compareItems, itemName } from '../../data/itemNames';
@@ -44,9 +44,10 @@ import { attuneCheck, mansionCap, mansionRank, readingBlocker, readingCost, rero
 import { combatPuppetIn, combatPuppetSlots, EXTRA_PUPPET_SHARE, hasCombatPuppetSlot, PUPPET_LAYOUTS_MAX, PUPPETEER_SLOT_LEVELS, puppetLayoutInUse, puppetLayoutMissing, puppetLayouts, puppetPowerMult, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
 import { spiritualSense } from '../../engine/systems/sense';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
-import { eggCheck, eggRequirements, huntBlocker } from '../../engine/systems/beasts';
+import { breedPreview, eggCheck, eggRequirements, huntBlocker, isCross } from '../../engine/systems/beasts';
 import { Bar, ConfirmButton, Modal, ModifierList, SteadySelect } from '../components';
-import { duration, fmt, fmtInt, pct } from '../format';
+import { describeModifier, duration, fmt, fmtInt, pct } from '../format';
+import type { BeastInstance } from '../../engine/state';
 import { useGame } from '../useGame';
 import { TREATISE_ITEM } from '../../data/dungeons';
 import { FavStar } from '../FavStar';
@@ -152,7 +153,6 @@ function BreedingPen() {
   if (pair) {
     const a = s.beasts.owned.find((b) => b.uid === pair.a);
     const b = s.beasts.owned.find((x) => x.uid === pair.b);
-    const mid = a && b ? Math.round((beastPurity(a) + beastPurity(b)) / 2) : 0;
     return (
       <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-breeding" aria-label="Breeding pen">
         <div className="spread wrap">
@@ -169,9 +169,7 @@ function BreedingPen() {
             : `Next egg in ${duration(Math.max(0, PAIR_EGG_SEC - pair.progressSec) / waitSpeed(s))}`}
           {pair.laid > 0 ? ` · ${pair.laid} laid so far` : ''}
         </span>
-        <span className="text-xs">
-          A young of theirs hatches with blood purity about {mid} ({Math.max(1, mid + BRED_PURITY_SWING[0])} to {Math.min(PURITY_MAX, mid + BRED_PURITY_SWING[1])}), more often above than below.
-        </span>
+        {a && b && <BreedPreviewLines a={a} b={b} onSwap={a.species !== b.species ? () => game.swapPair() : undefined} swapNote="Keeps the year's progress; an egg already laid keeps its blood." />}
         <ConfirmButton
           className="small"
           question={pair.egg ? 'Part the pair? The egg waiting for an incubator is lost.' : 'Part the pair? What they have done toward the next egg is lost.'}
@@ -186,14 +184,21 @@ function BreedingPen() {
 
   const mature = s.beasts.owned.filter((b) => beastLevel(s, b) >= PAIR_MIN_LEVEL);
   const firstBeast = mature.find((b) => String(b.uid) === first);
-  const mates = firstBeast ? mature.filter((b) => b.species === firstBeast.species && b.uid !== firstBeast.uid) : [];
+  // Two of different kinds cross from Beast Taming CROSS_TAMING_LEVEL (roadmap stage 66): its own kind first.
+  const crossing = skillLevel(s, 'beastTaming') >= CROSS_TAMING_LEVEL;
+  const mates = firstBeast
+    ? mature.filter((b) => b.uid !== firstBeast.uid && (crossing || b.species === firstBeast.species)).sort((x, y) => Number(y.species === firstBeast.species) - Number(x.species === firstBeast.species))
+    : [];
+  const secondBeast = mates.find((b) => String(b.uid) === second);
   const why = first && second ? pairBlocker(s, Number(first), Number(second)) : null;
   const atSide = [first, second].filter((u) => u && s.beasts.companions.includes(Number(u)));
   return (
     <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-breeding" aria-label="Breeding pen">
       <div className="spread wrap">
         <h3>Breeding</h3>
-        <span className="faint">Two Mature beasts of one kind lay an egg once a year: one real day.</span>
+        <span className="faint">
+          Two Mature beasts of one kind lay an egg once a year: one real day.{crossing ? ' Two of different kinds cross.' : ` Different kinds cross from Beast Taming ${CROSS_TAMING_LEVEL}.`}
+        </span>
       </div>
       {mature.length < 2 ? (
         <span className="faint">Raise two beasts of one kind to level {PAIR_MIN_LEVEL} (Mature) to breed them. Their young take their blood.</span>
@@ -209,10 +214,11 @@ function BreedingPen() {
               ))}
             </SteadySelect>
             <SteadySelect aria-label="Its mate" value={second} disabled={!firstBeast} onChange={(e) => setSecond(e.target.value)}>
-              <option value="">{!firstBeast ? 'Then its mate…' : mates.length ? 'Choose its mate…' : 'No other Mature beast of its kind'}</option>
+              <option value="">{!firstBeast ? 'Then its mate…' : mates.length ? 'Choose its mate…' : crossing ? 'No other Mature beast' : 'No other Mature beast of its kind'}</option>
               {mates.map((b) => (
                 <option key={b.uid} value={b.uid}>
                   {name(b.uid)} · Lv {beastLevel(s, b)} · purity {Math.floor(beastPurity(b))}
+                  {firstBeast && b.species !== firstBeast.species ? ' · a cross' : ''}
                 </option>
               ))}
             </SteadySelect>
@@ -226,10 +232,75 @@ function BreedingPen() {
               {atSide.length === 2 ? 'Both leave your side' : `${name(Number(atSide[0]))} leaves your side`} while they breed.
             </span>
           )}
-          <span className="faint text-xs">The young takes its parents' blood purity, a little more or less; now and then one hatches with a gift of its own, which it can pass on.</span>
+          {firstBeast && secondBeast && (
+            <BreedPreviewLines
+              a={firstBeast}
+              b={secondBeast}
+              onSwap={
+                isCross(firstBeast, secondBeast)
+                  ? () => {
+                      // Only the choice turns round: nothing starts until Pair them.
+                      setFirst(String(secondBeast.uid));
+                      setSecond(String(firstBeast.uid));
+                    }
+                  : undefined
+              }
+            />
+          )}
+          <span className="faint text-xs">
+            The young takes its parents' blood purity, a little more or less; now and then one hatches with a gift of its own, which it can pass on.
+            {crossing ? '' : ` Two of different kinds cross from Beast Taming ${CROSS_TAMING_LEVEL}.`}
+          </span>
         </>
       )}
     </section>
+  );
+}
+
+/**
+ * What a pair would give (stage 66, systems/beasts.ts breedPreview): the young's kind, the second kind's
+ * bonuses a cross carries, its purity and odds, and the named gift's separate roll. Short lines, so a
+ * phone reads it whole. A cross can be turned round, since the young takes the first one's kind.
+ */
+function BreedPreviewLines({ a, b, onSwap, swapNote }: { a: BeastInstance; b: BeastInstance; onSwap?: () => void; swapNote?: string }) {
+  const p = breedPreview(a, b);
+  const kind = BEAST_BY_ID[p.species];
+  const other = p.cross ? BEAST_BY_ID[p.cross] : null;
+  const per = (n: number) => `${Math.round(n * 100)}%`;
+  const giftNames = p.gift.fromParents.map((id) => BEAST_GIFT_BY_ID[id]?.name ?? id);
+  return (
+    <div className="col text-xs breed-preview" style={{ gap: 2 }}>
+      <span>
+        The young: {kind.icon} <strong>{kind.name}</strong>
+        {other && (
+          <>
+            {' '}
+            with {other.icon} {other.name} blood
+          </>
+        )}
+        . Purity about {p.purity.mid} ({p.purity.low} to {p.purity.high}){p.crossCost ? `, ${p.crossCost} thinner for the cross` : ''}.
+      </span>
+      {other && (
+        <span>
+          From its {other.name} blood, each level: {p.secondaryPerLevel.map((m) => describeModifier(m.key, m.value)).join(', ')} ({per(CROSS_SHARE)} of a {other.name}'s).
+        </span>
+      )}
+      <span>
+        {other ? `Each year's egg quickens ${per(p.take)} of the time.` : 'An egg every year.'}{' '}
+        {giftNames.length
+          ? `A named gift is its own roll: ${per(p.gift.inheritChance)} to inherit ${giftNames.join(' or ')}, else ${per(p.gift.newChance / (1 - p.gift.inheritChance))} for a new one.`
+          : `A named gift is its own roll: ${per(p.gift.newChance)} for one of its own.`}
+      </span>
+      {other && <span className="faint">The {other.name} blood is the young's alone: its own young breed as its kind, the {kind.name}.</span>}
+      {onSwap && (
+        <span className="row wrap" style={{ gap: 6, alignItems: 'center' }}>
+          <button className="small" onClick={onSwap} title={`The young takes the first one's kind: a ${other?.name ?? ''} with ${kind.name} blood instead`}>
+            ⇄ Swap parents
+          </button>
+          {swapNote && <span className="faint">{swapNote}</span>}
+        </span>
+      )}
+    </div>
   );
 }
 
@@ -259,6 +330,7 @@ function Incubator({ index }: { index: number }) {
           <span className="text-xs">
             Bred in your pen · purity {inc.blood.purity}
             {inc.blood.gift && BEAST_GIFT_BY_ID[inc.blood.gift] ? ` · ${BEAST_GIFT_BY_ID[inc.blood.gift].name}` : ''}
+            {inc.blood.cross && BEAST_BY_ID[inc.blood.cross] ? ` · crossed with ${BEAST_BY_ID[inc.blood.cross].name}` : ''}
           </span>
         )}
         <Bar value={inc.progressSec} max={species.hatchSec} kind="gold" />
@@ -481,6 +553,13 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
       {gift && (
         <span className="jade text-xs">
           A gift of its own: {gift.name}. {gift.description}
+        </span>
+      )}
+      {beast.cross && BEAST_BY_ID[beast.cross] && (
+        <span className="jade text-xs">
+          Crossblood: {BEAST_BY_ID[beast.cross].icon} {BEAST_BY_ID[beast.cross].name} in its blood, adding{' '}
+          {BEAST_BY_ID[beast.cross].perLevel.map((m) => describeModifier(m.key, Math.round(m.value * CROSS_SHARE * beastLevel(s, beast) * 100) / 100)).join(', ')} at its level
+          ({Math.round(CROSS_SHARE * 100)}% of a {BEAST_BY_ID[beast.cross].name}'s, before purity). Its own young breed as its kind.
         </span>
       )}
       {(beast.bound ?? 0) > 0 && (

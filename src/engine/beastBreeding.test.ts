@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { beastXpForLevel, BEAST_GIFTS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, PURITY_MAX, WILD_PURITY } from '../data/beasts';
+import { beastXpForLevel, BEAST_GIFTS, CROSS_PURITY_COST, CROSS_TAKE, CROSS_TAKE_PURITY, PAIR_EGG_SEC, PAIR_MIN_LEVEL, PURITY_MAX, WILD_PURITY } from '../data/beasts';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION, type BeastInstance } from './state';
-import { beastModifiers, beastPurity, bindBlocker, inPair, pairBlocker, tickBeasts, youngBlood } from './systems/beasts';
+import { beastLevel, beastModifiers, beastPurity, bindBlocker, breedPreview, crossTake, inPair, pairBlocker, tickBeasts, youngBlood } from './systems/beasts';
+import { BEAST_BY_ID, CROSS_SHARE } from '../data/beasts';
 
 // Roadmap stage 56, Release 1: pairs, eggs and young (docs/STAGE-56-BEASTS-PLAN.md).
 
-function game(): Game {
-  const g = new Game(createInitialState(7, 0), 'test');
+function game(seed = 7): Game {
+  const g = new Game(createInitialState(seed, 0), 'test');
   g.createCharacter({
     name: 'Test',
     root: { grade: 'human', elements: [{ element: 'wood', purity: 50 }, { element: 'fire', purity: 50 }] },
@@ -32,7 +33,11 @@ describe('pairs lay eggs', () => {
     const g = game();
     g.state.beasts.owned = [beast(1, 'cloudFox'), beast(2, 'cloudFox'), beast(3, 'jadeRabbit'), beast(4, 'cloudFox', 10)];
     g.state.beasts.companions = [1, null, null, null];
-    expect(pairBlocker(g.state, 1, 3)).toMatch(/one kind/);
+    // Two kinds cross only from Beast Taming 50 (roadmap stage 66).
+    const xp = g.state.skills.beastTaming.xp;
+    g.state.skills.beastTaming.xp = 0;
+    expect(pairBlocker(g.state, 1, 3)).toMatch(/different kinds cross only/);
+    g.state.skills.beastTaming.xp = xp;
     expect(pairBlocker(g.state, 1, 4)).toMatch(/Mature/);
     expect(pairBlocker(g.state, 1, 1)).toMatch(/itself/);
     expect(g.setPair(1, 2)).toBe(true);
@@ -117,5 +122,113 @@ describe('pairs lay eggs', () => {
     expect(loaded.beasts.owned[0].purity).toBe(35);
     expect(loaded.beasts.pair).toBeNull();
     expect(beastPurity({ uid: 9, species: 'jadeRabbit', xp: 0, bound: 0 })).toBe(35);
+  });
+});
+
+describe('crosses between two kinds (roadmap stage 66)', () => {
+  it('a cross may not quicken; one that takes hatches the first kind with the second blood, thinner, and a share of its gifts', () => {
+    const g = game();
+    g.state.beasts.owned = [beast(1, 'cloudFox', mature, 60), beast(2, 'jadeRabbit', mature, 60)];
+    expect(pairBlocker(g.state, 1, 2)).toBeNull();
+    expect(g.setPair(1, 2)).toBe(true);
+    const take = CROSS_TAKE + CROSS_TAKE_PURITY * 0.6;
+    expect(crossTake(g.state.beasts.owned[0], g.state.beasts.owned[1])).toBeCloseTo(take);
+    // Year after year until one egg quickens; the failed years are said and lay nothing.
+    let years = 0;
+    while (g.state.beasts.pair!.laid === 0 && years < 40) {
+      tickBeasts(g, PAIR_EGG_SEC + 1);
+      years++;
+    }
+    expect(g.state.beasts.pair!.laid).toBe(1);
+    if (years > 1) expect(g.state.log.some((l) => l.text.includes('did not quicken'))).toBe(true);
+    const inc = g.state.beasts.incubators.find((i) => i !== null)!;
+    expect(inc.eggItem).toBe('egg_cloudFox');
+    expect(inc.blood!.cross).toBe('jadeRabbit');
+    expect(inc.blood!.purity).toBeLessThanOrEqual(60 + 7 - CROSS_PURITY_COST);
+    g.partPair();
+    tickBeasts(g, 1e6);
+    const young = g.state.beasts.owned.find((b) => b.uid >= 10)!;
+    expect(young.species).toBe('cloudFox');
+    expect(young.cross).toBe('jadeRabbit');
+    const pure = { ...young, cross: undefined };
+    const keys = (b: BeastInstance) => beastModifiers(g.state, b).length;
+    expect(keys(young)).toBeGreaterThan(keys(pure));
+  });
+
+  it('over many years a cross takes about as often as it says (five seeds: one alone runs hot or cold)', () => {
+    let laid = 0;
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const g = game(seed);
+      g.state.beasts.owned = [beast(1, 'cloudFox', mature, 40), beast(2, 'jadeRabbit', mature, 40)];
+      g.setPair(1, 2);
+      const p = g.state.beasts.pair!;
+      for (let i = 0; i < 200; i++) {
+        p.egg = null;
+        g.state.beasts.incubators = g.state.beasts.incubators.map(() => null);
+        // A whole year whatever the pace of waiting: one try a tick.
+        p.progressSec = PAIR_EGG_SEC;
+        tickBeasts(g, 1);
+      }
+      laid += p.laid;
+    }
+    const share = laid / 1000;
+    expect(share).toBeGreaterThan(CROSS_TAKE + CROSS_TAKE_PURITY * 0.4 - 0.05);
+    expect(share).toBeLessThan(CROSS_TAKE + CROSS_TAKE_PURITY * 0.4 + 0.05);
+  });
+
+  it('the preview is what hatches: kind, blood, purity range, and the second kind’s bonuses kept through a save', () => {
+    const g = game();
+    const x = beast(1, 'cloudFox', mature, 60);
+    const y = beast(2, 'jadeRabbit', mature, 70);
+    g.state.beasts.owned = [x, y];
+    const p = breedPreview(x, y);
+    expect(p.species).toBe('cloudFox');
+    expect(p.cross).toBe('jadeRabbit');
+    expect(p.take).toBeCloseTo(crossTake(x, y));
+    expect(p.secondaryPerLevel.map((m) => m.key)).toEqual(BEAST_BY_ID.jadeRabbit.perLevel.map((m) => m.key));
+    g.setPair(1, 2);
+    let years = 0;
+    while (g.state.beasts.pair!.laid === 0 && years++ < 40) tickBeasts(g, PAIR_EGG_SEC + 1);
+    g.partPair();
+    tickBeasts(g, 1e6);
+    const young = g.state.beasts.owned.find((b) => b.uid >= 10)!;
+    expect(young.species).toBe(p.species);
+    expect(young.cross).toBe(p.cross);
+    expect(young.purity!).toBeGreaterThanOrEqual(p.purity.low);
+    expect(young.purity!).toBeLessThanOrEqual(p.purity.high);
+    // What its rabbit blood adds is the preview's per-level share, scaled like everything it gives.
+    const pure = beastModifiers(g.state, { ...young, cross: undefined });
+    const crossed = beastModifiers(g.state, young);
+    expect(crossed.length).toBe(pure.length + p.secondaryPerLevel.length);
+    expect(p.secondaryPerLevel[0].value).toBeCloseTo(BEAST_BY_ID.jadeRabbit.perLevel[0].value * CROSS_SHARE, 3);
+    expect(beastLevel(g.state, young)).toBeGreaterThanOrEqual(1);
+    // Saved and loaded, it keeps its lineage.
+    const loaded = upgradeRaw(JSON.parse(serialize(g.state)));
+    expect(loaded.beasts.owned.find((b) => b.uid === young.uid)!.cross).toBe('jadeRabbit');
+  });
+
+  it('swapping parents flips the young’s kind in the preview, and swapping a pair in the pen keeps its year', () => {
+    const g = game();
+    const x = beast(1, 'cloudFox', mature, 60);
+    const y = beast(2, 'jadeRabbit', mature, 60);
+    g.state.beasts.owned = [x, y];
+    expect(breedPreview(y, x).species).toBe('jadeRabbit');
+    expect(breedPreview(y, x).cross).toBe('cloudFox');
+    // A preview alone starts nothing.
+    expect(g.state.beasts.pair).toBeNull();
+    g.setPair(1, 2);
+    tickBeasts(g, 1000);
+    const progress = g.state.beasts.pair!.progressSec;
+    g.swapPair();
+    expect(g.state.beasts.pair!.a).toBe(2);
+    expect(g.state.beasts.pair!.progressSec).toBe(progress);
+  });
+
+  it('a crossblood breeds as its own kind: the cross is not handed down', () => {
+    const g = game();
+    const crossed = { ...beast(1, 'cloudFox', mature, 60), cross: 'jadeRabbit' };
+    const mate = beast(2, 'cloudFox', mature, 60);
+    expect(breedPreview(crossed, mate).cross).toBeNull();
+    expect(youngBlood(g.state, crossed, mate).cross).toBeUndefined();
   });
 });

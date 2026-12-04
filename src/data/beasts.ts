@@ -249,6 +249,19 @@ export const PAIR_EGG_SEC = YEAR_REAL_SEC;
 /** Beast Taming for each egg a pair lays, per taming level of its kind (hatching gives 25). */
 export const PAIR_TAMING_XP_PER_LEVEL = 60;
 
+/**
+ * Crosses between two kinds (roadmap stage 66, docs/STAGE-66-LOOSE-ENDS-PLAN.md). Two Mature beasts of
+ * different kinds pair once Beast Taming is this high. The young is of the first's kind with the
+ * second's blood in it: thinner blood, and a share of the second kind's gifts. A cross's egg does not
+ * always quicken: each year it takes at CROSS_TAKE, and up to CROSS_TAKE_PURITY more as both parents'
+ * blood nears 100. A year it fails still teaches half the taming.
+ */
+export const CROSS_TAMING_LEVEL = 50;
+export const CROSS_TAKE = 0.35;
+export const CROSS_TAKE_PURITY = 0.35;
+export const CROSS_PURITY_COST = 10;
+export const CROSS_SHARE = 0.3;
+
 /** A small gift of its own a bred young sometimes hatches with, and passes on half the time. */
 export interface BeastGiftDef {
   id: string;

@@ -2,23 +2,23 @@
 
 > **Generated file.** Produced by `npm run fairness` (roadmap stage 47, Fairer balance). Do not edit by hand.
 
-Generated 2026-11-29T21:32:13.260Z (799 s simulating). It measures; nothing in the game is changed by it.
+Generated 2026-12-04T10:18:05.752Z (1882 s simulating). It measures; nothing in the game is changed by it.
 
 The bot is the balance bot (src/engine/balance/sim.ts): it meditates on the best route, pushes Dao bottlenecks, waits out injuries and toxicity, and tries each breakthrough at the peak. It keeps its starter manual and never hunts, crafts or joins a sect, so read hours against each other, not as a player's.
 
 ## Findings
 
-- Roots: at Spirit Severing the Heavenly Root takes 30.3 h, the Human 57.0 h (×1.9), the slowest ordinary grade 84.0 h (×2.8). Target: rare roots up to about ×2.
+- Roots: at Spirit Severing the Heavenly Root takes 29.4 h, the Human 59.4 h (×2.0), the slowest ordinary grade 82.2 h (×2.8). Target: rare roots up to about ×2.
 - Roots that did not reach Body Integration in 160 hours (median): Heavenly (wood, purity 78); Variant (wind, purity 78); Earth (wood, fire, purity 68); Human (3, purity 65); Mixed (4, purity 65); Pseudo (5, purity 65); Human, worst roll (purity 30); Pseudo, worst roll (purity 30).
-- Luck: to Spirit Severing, the unluckiest of 40 seeds took ×1.38 the median (1 in 10: ×1.21).
+- Luck: to Spirit Severing, the unluckiest of 40 seeds took ×1.31 the median (1 in 10: ×1.24).
 - Failure streaks: median longest 5, worst 9 in a row.
-- Paths in a hunt: weakest Gun Cultivation ×0.60 of the median, strongest Kuilei Cultivation ×1.59.
-- Arts: slotted arts add 198% to a hunt on average, 26% to a world boss assault, 131% to a blow on a secret realm's floor.
+- Paths in a hunt: weakest Gun Cultivation ×0.62 of the median, strongest Kuilei Cultivation ×1.53.
+- Arts: slotted arts add 205% to a hunt on average, 26% to a world boss assault, 131% to a blow on a secret realm's floor.
 - No thin realm: every realm has 3 or more beasts and a dungeon, and none goes two realms running without a new recipe.
 - The daily pill last changes at Golden Immortal (Heavenly Dao Pill); disciples reach Beyond Creation behind a cultivator at True Eternity.
 - Sect contribution: the slowest rank is Grand Elder, about 181 missions from the rank below.
 - Soul cultivation: all nine ranks take about 4160 hours of nurturing; section 9 gives each rank's share of its realm and what it gives.
-- Later lives: Core Formation took 3.5 h in a first life and 1.9 h in a tenth (×0.54).
+- Later lives: Core Formation took 4.2 h in a first life and 1.5 h in a tenth (×0.35).
 
 ## 1. Spirit roots
 
@@ -26,27 +26,27 @@ The bot is the balance bot (src/engine/balance/sim.ts): it meditates on the best
 
 | Root | Speed | Manual | Qi Refining | Foundation Establishment | Core Formation | Nascent Soul | Spirit Severing | Void Refinement | Body Integration | Breakthroughs failed |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Heavenly (wood, purity 78) | ×1.28 | Azure Wood Scripture | 13 min | 48 min | 3.0 h | 14.1 h | 30.3 h | 102.4 h | — | 60% |
-| Variant (wind, purity 78) | ×1.28 | Azure Wood Scripture | 13 min | 48 min | 3.1 h | 14.2 h | 30.8 h | 105.5 h | — | 61% |
-| Earth (wood, fire, purity 68) | ×0.84 | Azure Wood Scripture | 14 min | 57 min | 3.2 h | 19.2 h | 45.8 h | 138.6 h | — | 64% |
-| Human (3, purity 65) | ×0.64 | Azure Wood Scripture | 15 min | 1.1 h | 3.6 h | 24.1 h | 57.0 h | — | — | 62% |
-| Mixed (4, purity 65) | ×0.55 | Azure Wood Scripture | 15 min | 1.2 h | 3.8 h | 29.8 h | 77.4 h | — | — | 58% |
-| Pseudo (5, purity 65) | ×0.50 | Azure Wood Scripture | 16 min | 1.3 h | 4.3 h | 32.2 h | 84.0 h | — | — | 71% |
-| Human, worst roll (purity 30) | ×0.44 | Azure Wood Scripture | 17 min | 1.3 h | 4.4 h | 38.6 h | 86.8 h | — | — | 62% |
-| Pseudo, worst roll (purity 30) | ×0.35 | Azure Wood Scripture | 18 min | 1.7 h | 5.4 h | 45.7 h | 115.9 h | — | — | 71% |
+| Heavenly (wood, purity 78) | ×1.28 | Azure Wood Scripture | 13 min | 48 min | 2.9 h | 13.4 h | 29.4 h | 92.5 h | — | 63% |
+| Variant (wind, purity 78) | ×1.28 | Azure Wood Scripture | 13 min | 48 min | 2.9 h | 13.1 h | 28.8 h | 95.2 h | — | 59% |
+| Earth (wood, fire, purity 68) | ×0.84 | Azure Wood Scripture | 14 min | 56 min | 3.1 h | 18.2 h | 45.8 h | 129.3 h | — | 64% |
+| Human (3, purity 65) | ×0.64 | Azure Wood Scripture | 15 min | 1.1 h | 3.6 h | 24.3 h | 59.4 h | — | — | 67% |
+| Mixed (4, purity 65) | ×0.55 | Azure Wood Scripture | 15 min | 1.1 h | 3.9 h | 29.1 h | 70.6 h | — | — | 62% |
+| Pseudo (5, purity 65) | ×0.50 | Azure Wood Scripture | 16 min | 1.3 h | 4.2 h | 31.7 h | 82.2 h | — | — | 70% |
+| Human, worst roll (purity 30) | ×0.44 | Azure Wood Scripture | 16 min | 1.3 h | 4.4 h | 33.0 h | 83.5 h | — | — | 62% |
+| Pseudo, worst roll (purity 30) | ×0.35 | Azure Wood Scripture | 18 min | 1.6 h | 5.2 h | 41.8 h | 104.7 h | — | — | 71% |
 
 Times against the Human Root (the common one), at the last realm every root reached:
 
 | Root | Spirit Severing | Against Human |
 |---|---|---|
-| Heavenly (wood, purity 78) | 30.3 h | ×0.53 |
-| Variant (wind, purity 78) | 30.8 h | ×0.54 |
-| Earth (wood, fire, purity 68) | 45.8 h | ×0.80 |
-| Human (3, purity 65) | 57.0 h | ×1.00 |
-| Mixed (4, purity 65) | 77.4 h | ×1.36 |
-| Pseudo (5, purity 65) | 84.0 h | ×1.47 |
-| Human, worst roll (purity 30) | 86.8 h | ×1.52 |
-| Pseudo, worst roll (purity 30) | 115.9 h | ×2.03 |
+| Heavenly (wood, purity 78) | 29.4 h | ×0.49 |
+| Variant (wind, purity 78) | 28.8 h | ×0.48 |
+| Earth (wood, fire, purity 68) | 45.8 h | ×0.77 |
+| Human (3, purity 65) | 59.4 h | ×1.00 |
+| Mixed (4, purity 65) | 70.6 h | ×1.19 |
+| Pseudo (5, purity 65) | 82.2 h | ×1.38 |
+| Human, worst roll (purity 30) | 83.5 h | ×1.41 |
+| Pseudo, worst roll (purity 30) | 104.7 h | ×1.76 |
 
 ## 2. Unlucky runs
 
@@ -55,12 +55,12 @@ Human Root, prepared bot, 40 seeds. A failed breakthrough already adds 5% to the
 | Realm | Median | Unlucky (1 in 10) | Worst | Worst ÷ median |
 |---|---|---|---|---|
 | Qi Refining | 15 min | 20 min | 45 min | ×3.05 |
-| Foundation Establishment | 1.1 h | 1.2 h | 1.6 h | ×1.55 |
-| Core Formation | 3.6 h | 4.8 h | 5.3 h | ×1.50 |
-| Nascent Soul | 24.1 h | 27.8 h | 34.6 h | ×1.44 |
-| Spirit Severing | 56.7 h | 68.5 h | 78.0 h | ×1.38 |
+| Foundation Establishment | 1.1 h | 1.2 h | 1.6 h | ×1.48 |
+| Core Formation | 3.6 h | 4.7 h | 5.6 h | ×1.59 |
+| Nascent Soul | 24.7 h | 27.9 h | 30.1 h | ×1.22 |
+| Spirit Severing | 58.8 h | 72.8 h | 77.3 h | ×1.31 |
 
-Longest run of failed breakthroughs in a row: median 5, 1 in 10 6, worst 9.
+Longest run of failed breakthroughs in a row: median 5, 1 in 10 7, worst 9.
 
 ## 3. What preparing is worth
 
@@ -69,10 +69,10 @@ Human Root, 10 seeds, median hours. "meditation" brings nothing; "prepared" brin
 | Realm | Meditation | Prepared | Saved |
 |---|---|---|---|
 | Qi Refining | 15 min | 15 min | 0% |
-| Foundation Establishment | 1.1 h | 1.1 h | 7% |
-| Core Formation | 26.3 h | 3.4 h | 87% |
-| Nascent Soul | — | 25.2 h | — |
-| Spirit Severing | — | 59.4 h | — |
+| Foundation Establishment | 1.2 h | 1.1 h | 14% |
+| Core Formation | 6.8 h | 3.6 h | 48% |
+| Nascent Soul | — | 24.3 h | — |
+| Spirit Severing | — | 61.4 h | — |
 
 What one breakthrough asks you to make, and the crafting time for it (the time at the bench, not gathering the inputs):
 
@@ -104,27 +104,27 @@ A cultivator of each path, geared for the realm (its own weapon, the realm's rob
 
 | Path | Qi Refining | Core Formation | Spirit Severing | Body Integration | Earth Immortal | True Immortal | Immortal Lord | Immortal Emperor | Dao Ancestor |
 |---|---|---|---|---|---|---|---|---|---|
-| Jian Cultivation | 3.0 | 0.3 | 0.8 | shut | 0.9 | 0.6 | 0.3 † | 0.3 † | 0.2 † |
-| Dao Cultivation | 6.2 | 1.0 | 0.7 | shut | 0.9 | 0.6 | 0.3 | 0.3 | 0.2 † |
-| Qiang Cultivation | 7.1 | 1.0 | 0.7 | shut | 0.8 | 0.5 | 0.3 † | 0.3 † | 0.2 † |
-| Gun Cultivation | 3.0 | 0.3 | 0.4 | shut | 0.5 | 0.3 | 0.2 | 0.2 | 0.1 † |
-| Bian Cultivation | 7.2 | 0.8 | 0.8 | shut | 0.8 † | 0.5 † | 0.3 † | 0.3 † | 0.2 † |
+| Jian Cultivation | 3.0 | 0.3 | 0.9 | shut | 0.9 | 0.7 | 0.3 † | 0.3 † | 0.2 † |
+| Dao Cultivation | 6.8 | 1.1 | 0.8 | shut | 0.9 | 0.6 | 0.4 | 0.3 | 0.2 † |
+| Qiang Cultivation | 7.1 | 1.0 | 0.8 | shut | 0.9 | 0.6 | 0.3 † | 0.3 † | 0.2 † |
+| Gun Cultivation | 3.1 | 0.3 | 0.4 | shut | 0.5 | 0.3 | 0.2 | 0.2 | 0.1 |
+| Bian Cultivation | 7.4 | 0.8 | 0.8 | shut | 0.8 | 0.5 † | 0.3 † | 0.3 † | 0.2 † |
 | Shan Cultivation | 6.6 | 0.8 | 0.8 | shut | 0.7 † | 0.5 † | 0.3 † | 0.3 † | 0.2 † |
-| Gong Cultivation | 7.7 | 1.2 | 0.9 | shut | 0.9 † | 0.6 † | 0.3 † | 0.3 † | 0.2 † |
-| Kuilei Cultivation | 7.6 | 1.1 | 0.9 | shut | 1.2 | 0.8 | 0.6 † | 0.6 † | 0.5 † |
-| Hua Cultivation | 7.7 | 1.0 | 0.8 | shut | 0.7 † | 0.5 † | 0.3 † | 0.2 † | 0.2 † |
-| Shu Cultivation | 7.6 | 1.0 | 0.8 | shut | 0.7 † | 0.5 | 0.3 † | 0.3 † | 0.2 † |
+| Gong Cultivation | 7.5 | 1.3 | 0.9 | shut | 1.0 | 0.6 † | 0.3 † | 0.3 † | 0.2 † |
+| Kuilei Cultivation | 7.5 | 1.1 | 0.9 | shut | 1.2 | 0.8 | 0.7 | 0.7 | 0.6 † |
+| Hua Cultivation | 7.7 | 1.0 | 0.8 | shut | 0.7 † | 0.5 † | 0.3 † | 0.3 † | 0.2 † |
+| Shu Cultivation | 8.7 | 1.0 | 0.9 | shut | 0.8 † | 0.5 † | 0.3 † | 0.3 † | 0.2 † |
 | Quan Cultivation | 3.1 | 0.5 | 0.4 | shut | 0.5 | 0.3 | 0.2 | 0.2 | 0.1 |
-| Soul Cultivation | 6.2 | 0.7 | 0.8 | shut | 0.5 † | 0.3 † | 0.2 † | 0.2 † | 0.1 † |
+| Soul Cultivation | 6.2 | 0.7 | 0.8 | shut | 0.5 | 0.4 † | 0.2 † | 0.2 † | 0.1 † |
 | Five Elements Spellcraft | 4.4 | 1.0 | 0.9 | shut | 0.8 † | 0.5 † | 0.4 † | 0.3 † | 0.2 † |
-| Poison & Gu Arts | 5.4 | 1.1 | 1.0 | shut | 1.0 † | 0.7 | 0.5 † | 0.4 † | 0.3 † |
-| Formation Combat | 4.4 | 0.7 | 0.6 | shut | 0.6 † | 0.4 | 0.3 † | 0.2 † | 0.1 † |
+| Poison & Gu Arts | 5.4 | 1.1 | 1.0 | shut | 1.0 | 0.7 † | 0.5 † | 0.4 † | 0.3 † |
+| Formation Combat | 4.6 | 0.6 | 0.5 | shut | 0.6 | 0.4 | 0.3 † | 0.2 † | 0.2 † |
 
 Compared where the median path deals a beast's worth in five minutes: Qi Refining, Core Formation, Spirit Severing, Earth Immortal, True Immortal, Immortal Lord, Immortal Emperor. Past those the bot's plain gear is the wall for every path (a player carries Daos, legacy and much more).
 
 Each path against the median path (damage a minute, median over the realms):
 
-Gun Cultivation ×0.60, Quan Cultivation ×0.64, Soul Cultivation ×0.69 (died 4×), Formation Combat ×0.79 (died 3×), Shan Cultivation ×0.94 (died 4×), Hua Cultivation ×0.94 (died 4×), Bian Cultivation ×1.00 (died 4×), Shu Cultivation ×1.00 (died 3×), Qiang Cultivation ×1.02 (died 2×), Five Elements Spellcraft ×1.03 (died 4×), Dao Cultivation ×1.09, Gong Cultivation ×1.13 (died 4×), Jian Cultivation ×1.13 (died 2×), Poison & Gu Arts ×1.25 (died 3×), Kuilei Cultivation ×1.59 (died 2×).
+Gun Cultivation ×0.62, Quan Cultivation ×0.62, Soul Cultivation ×0.71 (died 3×), Formation Combat ×0.73 (died 2×), Shan Cultivation ×0.86 (died 4×), Hua Cultivation ×0.98 (died 4×), Bian Cultivation ×1.00 (died 3×), Shu Cultivation ×1.02 (died 4×), Five Elements Spellcraft ×1.04 (died 4×), Qiang Cultivation ×1.04 (died 2×), Jian Cultivation ×1.10 (died 2×), Dao Cultivation ×1.11, Gong Cultivation ×1.16 (died 3×), Poison & Gu Arts ×1.25 (died 3×), Kuilei Cultivation ×1.53.
 
 ## 5. What arts are worth in each kind of fight
 
@@ -132,21 +132,21 @@ A cultivator at Spirit Severing, with their arts slotted and with none. Hunts us
 
 | Path | Hunt, arts | Hunt, none | Arts add | World boss share, arts | World boss share, none | Arts add | Secret realm floor, arts add |
 |---|---|---|---|---|---|---|---|
-| Jian Cultivation | 0.8 | 0.2 | 287% | 1.95% | 1.57% | 24% | 119% |
-| Dao Cultivation | 0.7 | 0.2 | 228% | 2.03% | 1.64% | 23% | 117% |
-| Qiang Cultivation | 0.7 | 0.2 | 311% | 1.67% | 1.32% | 26% | 132% |
-| Gun Cultivation | 0.4 | 0.2 | 106% | 2.00% | 1.55% | 29% | 144% |
-| Bian Cultivation | 0.8 | 0.3 | 186% | 2.44% | 1.93% | 26% | 132% |
+| Jian Cultivation | 0.9 | 0.2 | 301% | 1.95% | 1.57% | 24% | 119% |
+| Dao Cultivation | 0.8 | 0.2 | 276% | 2.03% | 1.64% | 23% | 117% |
+| Qiang Cultivation | 0.8 | 0.2 | 340% | 1.67% | 1.32% | 26% | 132% |
+| Gun Cultivation | 0.4 | 0.2 | 104% | 2.00% | 1.55% | 29% | 144% |
+| Bian Cultivation | 0.8 | 0.3 | 192% | 2.44% | 1.93% | 26% | 132% |
 | Shan Cultivation | 0.8 | 0.2 | 245% | 1.75% | 1.41% | 24% | 122% |
-| Gong Cultivation | 0.9 | 0.2 | 318% | 1.84% | 1.43% | 29% | 145% |
-| Kuilei Cultivation | 0.9 | 0.5 | 84% | 1.84% | 1.45% | 28% | 138% |
-| Hua Cultivation | 0.8 | 0.3 | 234% | 2.00% | 1.56% | 28% | 140% |
-| Shu Cultivation | 0.8 | 0.3 | 208% | 2.04% | 1.61% | 27% | 134% |
+| Gong Cultivation | 0.9 | 0.2 | 333% | 1.84% | 1.43% | 29% | 145% |
+| Kuilei Cultivation | 0.9 | 0.5 | 86% | 1.84% | 1.45% | 28% | 138% |
+| Hua Cultivation | 0.8 | 0.3 | 238% | 2.00% | 1.56% | 28% | 140% |
+| Shu Cultivation | 0.9 | 0.3 | 226% | 2.04% | 1.61% | 27% | 134% |
 | Quan Cultivation | 0.4 | 0.2 | 81% | 2.38% | 1.81% | 32% | 159% |
-| Soul Cultivation | 0.8 | 0.3 | 160% | 1.72% | 1.36% | 26% | 130% |
-| Five Elements Spellcraft | 0.9 | 0.2 | 269% | 1.96% | 1.46% | 34% | 170% |
-| Poison & Gu Arts | 1.0 | 0.7 | 50% | 1.65% | 1.36% | 21% | 105% |
-| Formation Combat | 0.6 | 0.2 | 208% | 1.55% | 1.34% | 16% | 80% |
+| Soul Cultivation | 0.8 | 0.3 | 163% | 1.72% | 1.36% | 26% | 130% |
+| Five Elements Spellcraft | 0.9 | 0.2 | 266% | 1.96% | 1.46% | 34% | 170% |
+| Poison & Gu Arts | 1.0 | 0.7 | 48% | 1.65% | 1.36% | 21% | 105% |
+| Formation Combat | 0.5 | 0.2 | 172% | 1.55% | 1.34% | 16% | 80% |
 
 ## 6. Coming back after a rebirth
 
@@ -154,9 +154,9 @@ Human Root, 4 seeds, prepared bot, no imprints spent. Median hours of the new li
 
 | Life | Qi Refining | Foundation Establishment | Core Formation | Nascent Soul | Spirit Severing | Void Refinement | Body Integration |
 |---|---|---|---|---|---|---|---|
-| First life | 15 min | 1.1 h | 3.5 h | 28.3 h | 91.9 h | 151.8 h | — |
-| After a short first life (30 h) | 15 min | 1.6 h | 3.4 h | 24.3 h | 56.7 h | 173.9 h | — |
-| After a long first life (150 h) | 15 min | 1.1 h | 3.8 h | 29.1 h | 66.4 h | 196.8 h | — |
+| First life | 15 min | 1.1 h | 4.2 h | 25.6 h | 64.8 h | 174.3 h | — |
+| After a short first life (30 h) | 15 min | 1.1 h | 3.0 h | 25.9 h | 55.1 h | 170.5 h | — |
+| After a long first life (150 h) | 15 min | 1.1 h | 2.8 h | 21.7 h | 54.6 h | 162.8 h | — |
 
 ## 7. Content by realm
 
@@ -164,25 +164,25 @@ What each open realm has to do. Recipes count those that open at the realm (by r
 
 | Realm | Beasts | Bosses | Dungeons | Secret realms | World bosses | Recipes | Daily pill | Disciples reach |
 |---|---|---|---|---|---|---|---|---|
-| Grade 1 · Body Tempering | 6 | 0 | 1 | 1 | 0 | 86 | Qi Gathering Pill | Spirit Severing |
-| Grade 2 · Qi Refining | 10 | 2 | 3 | 2 | 1 | 81 | Base Consolidation Pill | Spirit Severing |
-| Grade 3 · Foundation Establishment | 21 | 3 | 4 | 2 | 1 | 75 | Purity Refining Pill | Spirit Severing |
-| Grade 4 · Core Formation | 18 | 7 | 3 | 2 | 1 | 71 | Thunder-Warding Pill | Spirit Severing |
-| Grade 5 · Nascent Soul | 17 | 6 | 2 | 1 | 1 | 66 | Heart-Calming Pill | Spirit Severing |
-| Grade 6 · Spirit Severing | 12 | 2 | 1 | 1 | 0 | 30 | Bodhi Insight Pill | Spirit Severing |
+| Grade 1 · Body Tempering | 6 | 0 | 1 | 1 | 0 | 108 | Qi Gathering Pill | Spirit Severing |
+| Grade 2 · Qi Refining | 10 | 2 | 3 | 2 | 1 | 99 | Base Consolidation Pill | Spirit Severing |
+| Grade 3 · Foundation Establishment | 21 | 3 | 4 | 2 | 1 | 89 | Purity Refining Pill | Spirit Severing |
+| Grade 4 · Core Formation | 18 | 7 | 3 | 2 | 1 | 83 | Thunder-Warding Pill | Spirit Severing |
+| Grade 5 · Nascent Soul | 17 | 6 | 2 | 1 | 1 | 72 | Heart-Calming Pill | Spirit Severing |
+| Grade 6 · Spirit Severing | 12 | 2 | 1 | 1 | 0 | 36 | Bodhi Insight Pill | Spirit Severing |
 | Grade 7 · Void Refinement | 12 | 2 | 1 | 1 | 1 | 45 | Bodhi Insight Pill | Void Refinement |
 | Grade 8 · Body Integration | 12 | 2 | 1 | 1 | 0 | 1 | Bodhi Insight Pill | Body Integration |
 | Grade 9 · Great Ascension | 12 | 2 | 1 | 1 | 1 | 19 | Cloudsea Marrow Pill | Great Ascension |
-| Earth Immortal | 12 | 2 | 1 | 1 | 1 | 51 | Cloudsea Marrow Pill | Great Ascension |
+| Earth Immortal | 12 | 2 | 1 | 1 | 1 | 58 | Cloudsea Marrow Pill | Great Ascension |
 | Heaven Immortal | 14 | 3 | 1 | 1 | 0 | 3 | Cloudsea Marrow Pill | Great Ascension |
 | True Immortal | 7 | 1 | 1 | 1 | 1 | 19 | Cloudsea Marrow Pill | Earth Immortal |
-| Golden Immortal | 7 | 1 | 1 | 1 | 0 | 30 | Heavenly Dao Pill | Heaven Immortal |
+| Golden Immortal | 7 | 1 | 1 | 1 | 0 | 37 | Heavenly Dao Pill | Heaven Immortal |
 | Immortal Lord | 7 | 1 | 1 | 1 | 1 | 22 | Heavenly Dao Pill | True Immortal |
 | Immortal King | 7 | 1 | 1 | 1 | 0 | 1 | Heavenly Dao Pill | Golden Immortal |
-| Immortal Emperor | 7 | 1 | 1 | 1 | 1 | 50 | Heavenly Dao Pill | Immortal Lord |
+| Immortal Emperor | 7 | 1 | 1 | 1 | 1 | 57 | Heavenly Dao Pill | Immortal Lord |
 | Immortal Venerate | 7 | 1 | 1 | 1 | 1 | 0 | Heavenly Dao Pill | Immortal King |
 | Dao Ancestor | 10 | 2 | 1 | 1 | 1 | 19 | Heavenly Dao Pill | Immortal Emperor |
-| Dao Sovereign | 9 | 1 | 1 | 1 | 0 | 31 | Heavenly Dao Pill | Immortal Venerate |
+| Dao Sovereign | 9 | 1 | 1 | 1 | 0 | 38 | Heavenly Dao Pill | Immortal Venerate |
 | Dao Emperor | 7 | 1 | 1 | 1 | 1 | 21 | Heavenly Dao Pill | Dao Ancestor |
 | Dao Supreme | 8 | 2 | 1 | 1 | 0 | 21 | Heavenly Dao Pill | Dao Sovereign |
 | Heavenly Transcendent | 9 | 1 | 1 | 1 | 0 | 0 | Heavenly Dao Pill | Dao Emperor |
@@ -255,7 +255,7 @@ Human Root, 4 seeds, prepared bot. Every earlier life ends at late Void Refineme
 
 | Life | Qi Refining | Foundation Establishment | Core Formation | Nascent Soul | Spirit Severing |
 |---|---|---|---|---|---|
-| Life 1 | 15 min | 1.1 h | 3.5 h | 28.3 h | 50.3 h |
-| Life 2 | 18 min | 1.0 h | 2.4 h | 20.8 h | 50.2 h |
-| Life 5 | 11 min | 43 min | 1.6 h | 10.2 h | 24.6 h |
-| Life 10 | 10 min | 41 min | 1.9 h | 9.2 h | 19.1 h |
+| Life 1 | 15 min | 1.1 h | 4.2 h | 25.6 h | 64.8 h |
+| Life 2 | 18 min | 57 min | 2.8 h | 16.9 h | 37.7 h |
+| Life 5 | 11 min | 38 min | 1.5 h | 10.8 h | 26.2 h |
+| Life 10 | 10 min | 41 min | 1.5 h | 9.0 h | 22.6 h |

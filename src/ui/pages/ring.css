@@ -123,6 +123,7 @@
 .ring-detail-title h2:focus { outline: none; }
 .ring-detail-title h2:focus-visible { outline: 2px solid var(--border-strong); outline-offset: 2px; }
 .ring-detail-close { display: none; }
+.ring-detail-top { display: flex; flex-direction: column; gap: 10px; }
 .ring-actions { gap: 8px; }
 .ring-actions .primary { min-width: 96px; }
 
@@ -164,6 +165,16 @@
     .ring-detail.sheet-open { transform: translateY(105%); }
   }
   .ring-detail-close { display: inline-block; }
+  /* The name and the actions stay pinned at the sheet's top while its details scroll under them. */
+  .ring-detail-top {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: -18px -20px 0;
+    padding: 18px 20px 10px;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--border);
+  }
   .ring-tools { gap: 8px; }
   .ring-sort { flex: 1 1 140px; }
   .ring-sort select { width: 100%; }

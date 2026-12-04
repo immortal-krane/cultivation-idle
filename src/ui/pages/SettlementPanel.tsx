@@ -1,3 +1,4 @@
+import { queueShortOf, queueUses, readQueue, removalHoldsUp } from '../../engine/systems/queueProjection';
 import { useRef, useState } from 'react';
 import { lastMeal, rememberMeal } from '../recentPlaces';
 import { ITEMS } from '../../data/items';
@@ -6,7 +7,7 @@ import { WithCompare } from '../Comparison';
 import { TIERS, type DishEntry, type SettlementDef, type StallEntry, type TeaDef } from '../../data/settlements';
 import { itemCount } from '../../engine/systems/inventory';
 import { activeMeal, mealDuration, mealOutcome } from '../../engine/systems/inventory';
-import { isJunk, isLocked, junkForSale, menuHere, stallsHere, teasHere } from '../../engine/systems/settlement';
+import { isJunk, isLocked, junkForSale, menuHere, spareToSell, stallsHere, teasHere } from '../../engine/systems/settlement';
 import { NATAL_KEPT, natalSpares } from '../../engine/systems/natal';
 import { courtesyHere } from '../../engine/systems/recognition';
 import { AmountSlider, ModifierList } from '../components';
@@ -265,6 +266,9 @@ function SellList() {
   }
   placed.current = { key, ids };
   const junk = junkForSale(s);
+  // What the queue will use of each, and what can go without holding it up (stage 67): read once for
+  // the whole list, each stack worked out only when a craft could take from it.
+  const plan = readQueue(s);
 
   if (sellable.length === 0 && !open) return <div className="faint text-sm">You are carrying nothing anyone here wants.</div>;
 
@@ -296,6 +300,10 @@ function SellList() {
         const amount = isOpen ? Math.max(1, Math.min(open.qty, spare)) : 1;
         const locked = isLocked(s, id);
         const said = sold && sold.id === id ? sold : null;
+        const wanted = queueUses(s, id, plan);
+        const spareNow = isOpen ? spareToSell(s, id, plan) : 0;
+        const holdsUp = isOpen && removalHoldsUp(s, id, amount, plan);
+        const alreadyShort = isOpen && !holdsUp && queueShortOf(s, id, plan);
         return (
           <div key={id} className={`stall-row sell-row${gone ? ' sold-out' : ''}`}>
             {/* The name on a line of its own: what changes as you sell (how many are left) sits on
@@ -307,6 +315,7 @@ function SellList() {
               {locked && <span className="faint text-xs"> · 🔒 locked</span>}
               {kept && <span className="faint text-xs"> · your natal treasure, and it stays</span>}
               {!kept && spare < qty && <span className="faint text-xs"> · one is your natal treasure and stays</span>}
+              {wanted > 0 && <span className="warning-text text-xs"> · your queue will use {fmt(wanted)}</span>}
             </div>
             <div className="sell-row-line">
               <span className="sell-held faint text-xs">{gone ? 'none left' : `×${fmt(qty)} held`}</span>
@@ -332,6 +341,15 @@ function SellList() {
                 <fieldset className="sell-slider" disabled={gone || kept}>
                   <AmountSlider value={amount} max={Math.max(1, spare)} onChange={(n) => setOpen({ id, qty: n })} label={`How many ${itemName(id)} to sell`} />
                 </fieldset>
+                {/* Fills in what can go and nothing more; the Sell button still sells it. */}
+                <button
+                  className="small sell-spare"
+                  disabled={gone || locked || kept || spareNow < 1}
+                  title={spareNow < 1 ? 'None spare: your queue, a goal or a low-stock suggestion counts on all of these' : 'Fill in how many can go without holding up your queue or a goal'}
+                  onClick={() => setOpen({ id, qty: spareNow })}
+                >
+                  Sell spare{spareNow > 0 ? ` (${fmt(spareNow)})` : ''}
+                </button>
                 <button
                   className="primary small sell-go"
                   disabled={gone || locked || kept}
@@ -357,6 +375,8 @@ function SellList() {
                   )}
                 </button>
                 {/* Room kept for what was sold, so the line appearing moves nothing. */}
+                {holdsUp && <span className="warning-text text-xs">Selling {fmt(amount)} makes a queued craft wait.</span>}
+                {alreadyShort && <span className="faint text-xs">A queued craft is already short of this; selling {fmt(amount)} does not make it wait longer.</span>}
                 <span className="sell-feedback text-xs" role="status">
                   {said ? `Sold ${fmt(said.n)} for 💠 ${fmt(said.paid)}${gone ? ', the last of them' : ''}.` : ''}
                 </span>

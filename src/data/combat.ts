@@ -1,3 +1,5 @@
+import { coldArt, natureOfArt } from './blowNatures';
+import { addPathManualDrops } from './pathManuals';
 import { buildForm } from './artForms';
 import { buildCreatedArt, CREATED_ART_REALM } from './createdArts';
 import { terrorMonsters } from './terrors';
@@ -416,6 +418,12 @@ const techniques: TechniqueDef[] = [
     description: '20 Soul Energy: a needle of will, 160% soul damage and 15% suppression for 4s.',
   },
   {
+    // The ice Soul art (players, 2026-11-21; roadmap stage 65): a thought gone cold. Leaves the Chilled mark.
+    id: 'hoarfrostThought', path: 'soul', innate: true, name: 'Hoarfrost Thought', grade: 'mortal', pathLevel: 8, realm: 0, element: 'ice',
+    cooldownSec: 10, qiCost: 0, resourceCost: 30, damageMult: 1.9,
+    description: '30 Soul Energy: a thought gone cold, 190% soul damage as ice.',
+  },
+  {
     id: 'mindShatter', path: 'soul', name: 'Mind Shatter', grade: 'mortal', shelf: 'spiritual', pathLevel: 12, realm: 0,
     cooldownSec: 14, qiCost: 0, resourceCost: 40, damageMult: 2.4, stunSec: 1.5,
     description: '40 Soul Energy: 240% soul damage and a 1.5s stun.',
@@ -584,6 +592,13 @@ for (const t of techniques) {
   t.ammo = t.resourceCost === 'all' ? 3 : typeof t.resourceCost === 'number' ? 2 : 1;
 }
 
+// Ice and the natures (roadmap stage 65, data/blowNatures.ts): an art with a cold name and no element
+// carries ice; a Judgement is karmic and what withers takes life.
+for (const t of techniques) {
+  if (!t.element && coldArt(t.name)) t.element = 'ice';
+  t.nature ??= natureOfArt(t.name);
+}
+
 // No later chapter hits softer than an earlier realm's (data/chapterFloor.ts). Last, over every art.
 floorChapters(techniques);
 
@@ -741,7 +756,7 @@ const monsters: MonsterDef[] = [
   // Frostpeak Range
   {
     id: 'frostWolf', name: 'Frostfang Wolf', icon: '🐺', realm: 2, stage: 7,
-    hp: 6000, attack: 150, accuracy: 600, evasion: 520, defense: 80, attackIntervalSec: 2.2, element: 'water', damageType: 'physical',
+    hp: 6000, attack: 150, accuracy: 600, evasion: 520, defense: 80, attackIntervalSec: 2.2, element: 'ice', damageType: 'physical',
     pathXp: 700, spiritStones: [90, 160],
     loot: [{ itemId: 'frost_wolf_fang', min: 1, max: 2, chance: 0.7 }],
     description: 'Hunts in blizzards where it cannot be seen.',
@@ -755,7 +770,7 @@ const monsters: MonsterDef[] = [
   },
   {
     id: 'iceWraith', name: 'Ice Soul Wraith', icon: '👻', realm: 3, stage: 1,
-    hp: 12000, attack: 280, accuracy: 1000, evasion: 800, defense: 90, attackIntervalSec: 2.4, element: 'water', damageType: 'soul',
+    hp: 12000, attack: 280, accuracy: 1000, evasion: 800, defense: 90, attackIntervalSec: 2.4, element: 'ice', damageType: 'soul',
     pathXp: 1700, spiritStones: [260, 480],
     loot: [{ itemId: 'frost_jade', min: 1, max: 2, chance: 0.5 }, { itemId: 'frostbone_gauntlets', min: 1, max: 1, chance: 0.02 }, { itemId: 'manual_frozen_heart', min: 1, max: 1, chance: 0.015 }, { itemId: 'heart_calming_pill', min: 1, max: 1, chance: 0.03 }, { itemId: 'manual_moon_tide', min: 1, max: 1, chance: 0.01 }],
     description: 'Attacks the soul directly. Physique is no defence.',
@@ -769,7 +784,7 @@ const monsters: MonsterDef[] = [
   },
   {
     id: 'frostWyrm', name: 'Frostpeak Wyrm', icon: '🐉', realm: 3, stage: 3,
-    hp: 90000, attack: 520, accuracy: 1500, evasion: 1000, defense: 320, attackIntervalSec: 3, element: 'water', damageType: 'qi',
+    hp: 90000, attack: 520, accuracy: 1500, evasion: 1000, defense: 320, attackIntervalSec: 3, element: 'ice', damageType: 'qi',
     pathXp: 9000, spiritStones: [2500, 4500],
     loot: [{ itemId: 'beast_core_4', min: 1, max: 1, chance: 0.5 }, { itemId: 'manual_frozen_heart', min: 1, max: 1, chance: 0.06 }, { itemId: 'star_iron_sword', min: 1, max: 1, chance: 0.05 }, { itemId: 'heart_calming_pill', min: 1, max: 2, chance: 0.3 }, { itemId: 'dao_seed_water', min: 1, max: 1, chance: 0.05 }],
     description: 'Boss. A wyrm that has slept under the glacier for an age.',
@@ -926,6 +941,7 @@ monsters.push(...belowM);
 export const MONSTERS: Record<string, MonsterDef> = Object.fromEntries(monsters.map((m) => [m.id, m]));
 // Their scrolls fall from the bosses of their realm.
 addCatalogueDrops(MONSTERS);
+addPathManualDrops(MONSTERS);
 // The sealed vaults' guardians (roadmap stage 46, data/roads.ts), made from their realms' bosses
 // once those have their scrolls. Not lords of any realm: they wait behind a sealed door.
 for (const g of vaultGuardians(monsters)) MONSTERS[g.id] = g;

@@ -127,3 +127,17 @@ export const MERCHANTS: MerchantDef[] = [
 ];
 
 export const MERCHANT_BY_ID: Record<string, MerchantDef> = Object.fromEntries(MERCHANTS.map((m) => [m.id, m]));
+
+/**
+ * The standing order (stage 66, O_foR: an immortal materials market "by subscription"). From Earth
+ * Immortal, the merchants will bring one immortal material you choose every day, paid a world month
+ * at a time. It saves a trip and never replaces the hunt: a real hour of deliveries comes to a third
+ * of what an hour gathering it gives, and it is dear.
+ */
+export const ORDER_REALM = 9;
+/** What a month costs, against the material's worth. */
+export const ORDER_MARKUP = 3;
+/** World days a payment covers. */
+export const ORDER_MONTH_DAYS = 30;
+/** Share of an hour's gathering a real hour of deliveries comes to. */
+export const ORDER_GATHER_SHARE = 1 / 3;

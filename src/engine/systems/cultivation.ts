@@ -1,4 +1,5 @@
 import { seasonToxicityMult, weatherCultivation } from './weather';
+import { heldText, roadHeld } from './routes';
 import { healShare } from './aroundFights';
 import { bloodAwake, bloodHeld, BLOODLINE_NUMBERS } from '../../data/bodyRoad';
 import { ageCultivation } from './arcs';
@@ -420,6 +421,10 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   // A core you chose to steady before forming it (roadmap stage 59, systems/quietRealms.ts) holds the try until it is done.
   const steady = coreSteadyNow(s);
   if (steady) requirements.push({ label: `Core steadied for ${steady.hours} ${steady.hours === 1 ? 'hour' : 'hours'} (${Math.floor(steady.sec / 60)} of ${steady.need / 60} minutes)`, met: steady.done });
+
+  // A route under way on the Qi road holds its next breakthrough (roadmap stage 64, systems/routes.ts).
+  const route = roadHeld(s, 'qi');
+  if (route) requirements.push({ label: heldText(route), met: false, go: 'legacy' });
 
   // Past Dao Ancestor, the road runs through the universe you forge there (data/universe.ts).
   const epochs = epochsToEnter(target.index);

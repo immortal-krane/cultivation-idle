@@ -1,3 +1,5 @@
+import { NATURES } from '../../data/blowNatures';
+import { methodSource, modifierChange } from '../MethodSource';
 import { MASTERY_TIERS, PATHS, TECHNIQUE_LIST, TECHNIQUES } from '../../data/combat';
 import { JOB_LINES, jobOf, milestoneGift } from '../../data/moments';
 import { roleOf } from '../../data/techniqueRole';
@@ -6,7 +8,7 @@ import type { ArtRuleKind } from '../../engine/state';
 import { GameIcon } from '../art/GameIcon';
 import { elementArt, pathArt } from '../art/gameArt';
 import { ITEMS } from '../../data/items';
-import { MANUAL_LIST } from '../../data/manuals';
+import { MANUAL_LIST, MANUALS } from '../../data/manuals';
 import { howToAwaken, howToLearn } from '../../data/techniqueSources';
 import { carriedFrom, FAMILIES, FAMILY_OF, ROLES } from '../../data/techniqueFamilies';
 import { REALMS, realmTitle } from '../../data/realms';
@@ -156,7 +158,8 @@ export function TechniquesPage() {
           return (
             <div key={m.id} className={`card ${active ? 'active' : ''} ${learned ? '' : 'locked'}`}>
               <div className="spread">
-                <strong>{learned ? m.name : '???'}</strong>
+                {/* The routes' manuals (stage 64) are named before they are found, with where to find them. */}
+                <strong>{learned || m.own ? m.name : '???'}</strong>
                 {active && <span className="tag state-tag">In use</span>}
                 <GradeTag grade={m.grade} />
               </div>
@@ -171,6 +174,8 @@ export function TechniquesPage() {
                   </div>
                   <div className="muted text-sm">{m.description}</div>
                   <ModifierList modifiers={m.modifiers} />
+                  {m.own && <span className="warning-text text-xs">Costs: {m.own.drawback}</span>}
+                  {m.own && !active && MANUALS[p.manual] && <span className="faint text-xs">Against yours: {modifierChange(m.modifiers, MANUALS[p.manual].modifiers)}</span>}
                   {active ? (
                     <span className="jade">Main method</span>
                   ) : (
@@ -180,7 +185,15 @@ export function TechniquesPage() {
                   )}
                 </>
               )}
-              {!learned && <div className="faint text-xs">Manual scrolls drop from enemies and dungeons.</div>}
+              {!learned && !m.own && <div className="faint text-xs">Manual scrolls drop from enemies and dungeons.</div>}
+              {!learned && m.own && (
+                <>
+                  <div className="muted text-xs">
+                    A {m.own.style} manual. Costs: {m.own.drawback}
+                  </div>
+                  <div className="faint text-xs">{methodSource(m.id)}</div>
+                </>
+              )}
             </div>
           );
         })}
@@ -545,6 +558,10 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
             {ELEMENT_INFO[t.element].name}
           </>
         )}
+        {/* Three things apart (stage 65): what armour it meets (its damage type), its element, and the
+            nature karma or death gives it on top. */}
+        {(t.damageType ?? PATHS[t.path]?.damageType) && ` · ${t.damageType ?? PATHS[t.path].damageType} damage`}
+        {t.nature && <span title={NATURES[t.nature].line}>{` · ${NATURES[t.nature].icon} ${NATURES[t.nature].name} nature`}</span>}
         {fam && ` · ${ROLES[fam.role].name}, chapter ${family.chapter} of ${fam.chapters.length}`}
       </div>
       {/* What it still asks, by name, before anything is clicked (the UI review, 2026-11-30). */}

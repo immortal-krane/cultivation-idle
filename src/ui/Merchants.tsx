@@ -1,4 +1,9 @@
+import { useState } from 'react';
 import { ITEMS } from '../data/items';
+import { ORDER_MONTH_DAYS, ORDER_REALM } from '../data/merchants';
+import { DAY_REAL_SEC } from '../data/time';
+import { orderBlocker, orderFee, orderMaterials, orderPerDay } from '../engine/systems/standingOrder';
+import { ConfirmButton, SteadySelect } from './components';
 import { WithCompare } from './Comparison';
 import { allMerchants, merchantBlocker, merchantsHere, merchantStock, type MerchantWhere } from '../engine/systems/merchants';
 import { duration, fmtInt } from './format';
@@ -92,7 +97,80 @@ export function MerchantRounds() {
           <span className={w.here ? 'jade text-sm' : 'faint text-sm'}>{line(w)}</span>
         </div>
       ))}
+      <StandingOrder />
     </div>
+  );
+}
+
+/**
+ * The merchants' standing order (stage 66, systems/standingOrder.ts): from Earth Immortal, one
+ * immortal material each world day, paid a world month ahead. Nothing shows before then.
+ */
+function StandingOrder() {
+  const game = useGame();
+  const s = game.state;
+  const materials = orderMaterials(s);
+  const order = s.standingOrder;
+  const [choice, setChoice] = useState('');
+  if (s.player.realm < ORDER_REALM || (!materials.length && !order)) return null;
+  const pick = choice || order?.itemId || materials[0]?.outputs[0].itemId || '';
+  const why = pick ? orderBlocker(s, pick) : null;
+  const untilDay = (d: number) => Math.max(0, d * DAY_REAL_SEC - s.time.worldSec);
+  return (
+    <section className="panel col stack-1" aria-label="Standing order">
+      <strong>📦 A standing order</strong>
+      <span className="muted text-sm">
+        From Earth Immortal the merchants will bring one immortal material every day, paid a month ({ORDER_MONTH_DAYS} days) ahead. It saves a trip:
+        an hour of it is a third of what an hour gathering it gives, at three times its worth.
+      </span>
+      {order && (
+        <div className="col text-sm" style={{ gap: 2 }}>
+          <span>
+            {ITEMS[order.itemId].icon} {orderPerDay(order.itemId)} {ITEMS[order.itemId].name} a day · {fmtInt(orderFee(order.itemId))} stones a month
+          </span>
+          {order.lapsed ? (
+            <span className="warning-text">Lapsed: a month’s fee could not be paid. Nothing comes until you take it up again.</span>
+          ) : order.ends ? (
+            <span className="faint">Cancelled: the paid days come for {duration(untilDay(order.paidTo))} more, then it ends. Nothing more is charged.</span>
+          ) : (
+            <span className="faint">
+              Next delivery in {duration(untilDay(order.deliveredTo))} · next charge in {duration(untilDay(order.paidTo))}. A month you cannot pay lapses the order;
+              days you are away are brought when you return, each once.
+            </span>
+          )}
+          <span className="row wrap" style={{ gap: 6 }}>
+            {order.lapsed && (
+              <button className="small" disabled={s.spiritStones < orderFee(order.itemId)} onClick={() => game.resumeStandingOrder()}>
+                Take it up again · {fmtInt(orderFee(order.itemId))} stones
+              </button>
+            )}
+            {!order.ends && (
+              <ConfirmButton className="small" question="Cancel the order? The days already paid for still come; nothing more is charged." confirm="Cancel it" onConfirm={() => game.cancelStandingOrder()}>
+                {order.lapsed ? 'Drop the order' : 'Cancel the order'}
+              </ConfirmButton>
+            )}
+          </span>
+        </div>
+      )}
+      {!order && materials.length > 0 && (
+        <div className="row wrap" style={{ gap: 6 }}>
+          <SteadySelect aria-label="Material for the standing order" value={pick} onChange={(e) => setChoice(e.target.value)}>
+            {materials.map((a) => {
+              const id = a.outputs[0].itemId;
+              return (
+                <option key={id} value={id}>
+                  {ITEMS[id].name}: {orderPerDay(id)} a day, {fmtInt(orderFee(id))} a month
+                </option>
+              );
+            })}
+          </SteadySelect>
+          <button className="small primary" disabled={!!why} title={why ?? 'The first month is paid now; the first delivery comes tomorrow'} onClick={() => game.placeStandingOrder(pick)}>
+            Place the order
+          </button>
+          {why && <span className="faint text-xs">{why}</span>}
+        </div>
+      )}
+    </section>
   );
 }
 

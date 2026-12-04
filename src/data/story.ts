@@ -69,6 +69,12 @@ export interface StoryChoice {
   /** What happens, shown after choosing. */
   result: string[];
   effect?: StoryEffect;
+  /**
+   * Other ways to take this same choice, opened by a route finished in this life (roadmap stage 64):
+   * its words and its result are its own, but it is this choice for everything the story does after,
+   * so no road it leads to is new and none is lost.
+   */
+  earned?: { route: import('./routes').RouteId; label: string; result: string[] }[];
 }
 
 export interface StoryLine {
@@ -1170,12 +1176,31 @@ const ACT_FOUR: StoryBeat[] = [
         label: 'Spare him, and ask him to remember',
         effect: { karma: 8 },
         result: ['"Remember what you gave up," you tell him. "The Gate asked you for something, and you paid it without looking. Look now."', 'He does not answer. But when you go, he does not raise the alarm, and the mark on his brow, you would swear, is a little dimmer than it was.'],
+        earned: [
+          {
+            route: 'nineTurnCore',
+            label: 'Lay a hand on his core, and show him what it is to recast one',
+            result: ['You let him feel it: a core melted down and set again, nine times, each time with less in it that was not yours. "The Gate filled you with someone else," you tell him. "You can pour it out. It hurts. Do it anyway."', 'He is shaking when you take your hand away. The mark on his brow flickers, as a flame does when a door opens somewhere.'],
+          },
+          {
+            route: 'dreamingLantern',
+            label: 'Lift the lantern, and let him see the room the Gate emptied',
+            result: ['For a breath your sea and his are one, and the lantern shows him a room in himself with nothing in it but a boy holding a wooden sword.', '"That was mine," he says. "I had forgotten it was mine." When you go he is still looking at the place where the light was.'],
+          },
+        ],
       },
       {
         id: 'strike',
         label: 'Strike him down',
         effect: { karma: -8 },
         result: ['He does not close his eyes. "First of our generation," he says, very quietly, and then nothing at all.', 'The mark on his brow goes out like a lamp. It is the only one up here you ever saw go out.'],
+        earned: [
+          {
+            route: 'unbrokenFrame',
+            label: 'Let him take one free blow at you, stand through it, then end it',
+            result: ['You lower your sword and let him strike. It is the best blow of his life, and you stand through it, as you stood through the others the world gave you.', '"So that is how far you came," he says, and does not lift his sword again. You end it cleanly. The mark on his brow goes out like a lamp.'],
+          },
+        ],
       },
     ],
   },

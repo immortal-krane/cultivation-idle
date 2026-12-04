@@ -1,4 +1,7 @@
 import { kinOfTheSlain } from './renown';
+import { finishedThisLife, frameHolds } from './routes';
+import { FRAME_COUNTER_PER_MISSING, LANTERN_VERDICT_MULT } from '../../data/routes';
+import { PRESSING_GAZE_SOFTER, SMALL_WORLD_SLOWER } from '../../data/soul';
 import { refineBlood } from './karmaRings';
 import { meditationRate } from './cultivation';
 import { addCultivatedQi, addTurbulence } from './circulation';
@@ -40,7 +43,9 @@ import { UNBROKEN_MULT } from '../../data/daoTrials';
 import { failDaoTrial, judgeDaoTrial } from './daoTrials';
 import { pathLevel } from '../modifiers';
 import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from '../../data/roots';
-import type { BaseElement, DamageType, LootEntry, Modifier, MonsterDef, PathId, TechniqueDef } from '../../data/types';
+import type { BaseElement, BlowNature, CombatElement, DamageType, LootEntry, Modifier, MonsterDef, PathId, TechniqueDef } from '../../data/types';
+import { deathResist, karmicResist, natureMult, RING_NATURE_PER_TURN } from '../../data/blowNatures';
+import { turnsLit } from './karmaRings';
 import { chance, randInt, randRange } from '../rng';
 import { CHEST_CORE_CHANCE, CHEST_CORE_QTY, coreId, coreTierOf } from '../../data/beastCores';
 import { addStat, type CombatState, type DaoFight, type DungeonRecord, type HabitFight, type DefeatReport, type EnemyEffects, type GameContext, type GameState, type ModifierTotals, earnStones, spendStones } from '../state';
@@ -53,7 +58,7 @@ import { wholeDaoAnswers } from './daoIdeas';
 import { DAY_REAL_SEC } from '../../data/time';
 import { levelFromXp } from '../xp';
 import { weaponMatches } from './weaponStyle';
-import { masteredElements, rootCount } from './character';
+import { elementBase, masteredElements, rootCount } from './character';
 import { feedDaos } from './dao';
 import { invasionHeld } from './invasion';
 import { addItem, haveForCost, itemCount, removeItem, useItem } from './inventory';
@@ -75,7 +80,7 @@ import { onDiscipleKill } from './lineage';
 import { BEAST_BY_ID, COMPANION_STRIKE_SEC } from '../../data/beasts';
 import { activeCompanions, beastName, companionPower, onCompanionLoss } from './beasts';
 import { amount, theName } from '../numText';
-import { anchorHolds, soulGuardHeld, soulSpoils } from './soul';
+import { anchorHolds, soulGuardHeld, soulSpoils, soulTrigger } from './soul';
 import { markFightWon, markKill, markTalismanEscape } from './lifeMarks';
 import { bossRoadFind } from './roads';
 import { PEAK_DEATHS_DOOR } from './peak';
@@ -181,7 +186,7 @@ interface Combatant {
   defense: Record<DamageType, number>;
   /** A monster's armour of each kind before anything cut it: what a cut is measured against (damageReduction, `whole`). */
   whole?: Record<DamageType, number>;
-  element: BaseElement | null;
+  element: CombatElement | null;
   critChance: number;
   critMult?: number;
   /** Elements this fighter's root has mastered, and how strongly (data/roots.ts). */
@@ -212,6 +217,12 @@ interface Combatant {
   noYield?: boolean;
   /** A Stone shell is up: blows do only a share of their damage (data/bossHabits.ts). */
   shell?: boolean;
+  /** Shares of every blow turned karmic and to death by the rings of karma (data/blowNatures.ts). Yours. */
+  karmicShare?: number;
+  deathShare?: number;
+  /** What this foe turns aside of a karmic and a death blow (data/blowNatures.ts). A foe's. */
+  karmicResist?: number;
+  deathResist?: number;
 }
 
 // ── Formulas ─────────────────────────────────────────────
@@ -236,6 +247,9 @@ export function monsterCombatant(m: MonsterDef, effects?: EnemyEffects): Combata
     soulWeak: soulWeak(m.name),
     // A Stone shell hardening (data/bossHabits.ts).
     shell: (effects?.shellSec ?? 0) > 0,
+    // What it is, against karma and death (roadmap stage 65).
+    karmicResist: karmicResist(m),
+    deathResist: deathResist(m),
   };
 }
 
@@ -250,6 +264,11 @@ function pressed(state: GameState, c: Combatant): Combatant {
 function playerCombatant(state: GameState, stats: CombatStats): Combatant {
   const root = state.player.root;
   const me: Combatant = { ...stats, ward: true, element: MANUALS[state.player.manual]?.element ?? null, mastered: masteredElements(root), mastery: giftShare(rootCount(root)) };
+  // The rings of karma turn a share of every blow (data/blowNatures.ts): merit karmic, sin to death.
+  const merit = turnsLit(state, 'merit') * RING_NATURE_PER_TURN;
+  const sin = turnsLit(state, 'sin') * RING_NATURE_PER_TURN;
+  if (merit) me.karmicShare = merit;
+  if (sin) me.deathShare = sin;
   const metal = abilityValue(state, 'metal');
   if (metal) me.pierce = metal / 100;
   const body = roadPierce(state);
@@ -299,9 +318,11 @@ function playerCombatant(state: GameState, stats: CombatStats): Combatant {
 export function masteryMultiplier(
   a: { mastered?: BaseElement[]; mastery?: number },
   d: { mastered?: BaseElement[]; mastery?: number },
-  element: BaseElement | null,
+  blow: CombatElement | null,
 ): number {
-  if (!element) return 1;
+  if (!blow) return 1;
+  // A Water or an Ice root masters cold: a root's mastery is of its base element.
+  const element = elementBase(blow);
   let m = 1;
   if (a.mastered?.includes(element)) m *= 1 + MASTERY_DAMAGE * (a.mastery ?? 0);
   if (d.mastered?.includes(element)) m *= 1 - MASTERY_RESIST * (d.mastery ?? 0);
@@ -316,8 +337,17 @@ export function hitChance(accuracy: number, evasion: number): number {
 /** Fire against Wood: not the full cycle's overcoming, but more than even. */
 export const FIRE_BURNS_WOOD = 1.1;
 
-export function elementMultiplier(att: BaseElement | null, def: BaseElement | null): number {
+/**
+ * Ice fights as itself (roadmap stage 65, docs/STAGE-65-ICE-KARMA-DEATH-PLAN.md): it kills what grows
+ * and melts in fire; fire melts it, and water and cold only feed it. Anything else meets it evenly.
+ */
+export const ICE_VERSUS: Partial<Record<CombatElement, number>> = { wood: 1.3, fire: 0.8, ice: 0.8 };
+export const VERSUS_ICE: Partial<Record<CombatElement, number>> = { fire: 1.3, water: 0.8, ice: 0.8 };
+
+export function elementMultiplier(att: CombatElement | null, def: CombatElement | null): number {
   if (!att || !def) return 1;
+  if (att === 'ice') return ICE_VERSUS[def] ?? 1;
+  if (def === 'ice') return VERSUS_ICE[att] ?? 1;
   if (OVERCOMES[att] === def) return 1.3;
   if (GENERATES[att] === def) return 0.8;
   // Fire takes the wood that feeds it (players, 2026-11-21): a Fire cultivator's strikes burn a Wood
@@ -410,11 +440,11 @@ export function blowAt(g: GameContext, m: MonsterDef, mult: number) {
  * An art's blow struck by hand (hunt.ts, castByHand): the idle fight's roll with the art's own
  * multiplier, damage type and element.
  */
-export function artBlowAt(g: GameContext, m: MonsterDef, mult: number, type: DamageType, element: BaseElement | null, cannotMiss = false) {
+export function artBlowAt(g: GameContext, m: MonsterDef, mult: number, type: DamageType, element: CombatElement | null, cannotMiss = false, nature?: BlowNature) {
   const s = g.state;
   const stats = playerStats(s, g.mods());
   const me = playerCombatant(s, stats);
-  return roll(g, me, monsterCombatant(m), mult, type, cannotMiss, element ?? me.element);
+  return roll(g, me, monsterCombatant(m), mult, type, cannotMiss, element ?? me.element, nature);
 }
 export function blowFrom(g: GameContext, m: MonsterDef) {
   const s = g.state;
@@ -448,7 +478,59 @@ export function enemyStrikeChance(g: GameContext, m: MonsterDef, effects?: Enemy
   return strikeOdds(pressed(s, monsterCombatant(m, effects)), playerCombatant(s, playerStats(s, g.mods())), cannotMiss);
 }
 
-function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: DamageType, cannotMiss = false, element = a.element) {
+/**
+ * Karma and death on a blow (roadmap stage 65, data/blowNatures.ts). An art of a nature is judged in full
+ * against the foe's resistance; otherwise the rings' shares each land as their nature only where that
+ * bites deeper than an ordinary blow, so a ring never makes a blow weaker.
+ */
+export function natureFactor(a: Pick<Combatant, 'karmicShare' | 'deathShare'>, d: Pick<Combatant, 'karmicResist' | 'deathResist'>, nature?: BlowNature): number {
+  const resist = (n: BlowNature) => (n === 'karmic' ? d.karmicResist : d.deathResist) ?? 0;
+  if (nature) return natureMult(nature, resist(nature));
+  let f = 1;
+  if (a.karmicShare) f += a.karmicShare * Math.max(0, natureMult('karmic', resist('karmic')) - 1);
+  if (a.deathShare) f += a.deathShare * Math.max(0, natureMult('death', resist('death')) - 1);
+  return f;
+}
+
+/** One line of what karma and death come to against a foe, as `natureFactor` reckons it in the fight. */
+export interface NatureReading {
+  nature: BlowNature;
+  /** A belted art of this nature (judged in full), or a lit ring's share of every blow. */
+  from: 'art' | 'ring';
+  /** The art's name, for an art. */
+  name?: string;
+  /** A blow of this nature against this foe, against an ordinary blow's 1. */
+  mult: number;
+  /** For a ring: its share of each blow, and what every blow comes to with it (1 where it does not bite). */
+  share?: number;
+  factor?: number;
+}
+
+/**
+ * Karma and death against this foe for what you carry (stage 65): each belted art of a nature, and
+ * each lit ring. The very numbers a blow is struck with (natureFactor, playerCombatant, monsterCombatant),
+ * so the card says what the fight does. Empty for anyone who carries neither.
+ */
+export function natureReadout(g: GameContext, m: MonsterDef, effects?: EnemyEffects): NatureReading[] {
+  const s = g.state;
+  const me = playerCombatant(s, playerStats(s, g.mods()));
+  const foe = monsterCombatant(m, effects);
+  const out: NatureReading[] = [];
+  for (const id of s.player.loadout) {
+    const t = id ? TECHNIQUES[id] : undefined;
+    if (t?.nature) out.push({ nature: t.nature, from: 'art', name: t.name, mult: natureFactor({}, foe, t.nature) });
+  }
+  const ring = (nature: BlowNature, share: number | undefined) => {
+    if (!share) return;
+    const only = nature === 'karmic' ? { karmicShare: share } : { deathShare: share };
+    out.push({ nature, from: 'ring', share, mult: natureFactor({}, foe, nature), factor: natureFactor(only, foe) });
+  };
+  ring('karmic', me.karmicShare);
+  ring('death', me.deathShare);
+  return out;
+}
+
+function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: DamageType, cannotMiss = false, element = a.element, nature?: BlowNature) {
   const rng = g.state.rng;
   // Half-There misses even what cannot miss.
   if (d.fade && chance(rng, d.fade)) return { hit: false, amount: 0, crit: false, faded: true };
@@ -474,6 +556,7 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
     elementMultiplier(element, d.element) *
     masteryMultiplier(a, d, element) *
     realmSuppression(a.realm, d.realm) *
+    natureFactor(a, d, nature) *
     (1 - turned(d, type, pierce, type === 'soul' && d.soulWeak ? SOUL_WEAK_CAP : 0.75)) *
     (d.shell ? SHELL_TAKES[type] : 1);
   return { hit: true, amount: Math.max(1, Math.round(amount)), crit };
@@ -916,8 +999,10 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   // Spellcraft: the generating chain.
   let chainMult = 1;
   if (t.element) {
-    c.chain = c.lastElement && GENERATES[c.lastElement] === t.element ? Math.min(PATHS.spell.resourceMax, c.chain + 1) : 1;
-    c.lastElement = t.element;
+    // Ice runs the chain as water, the base it grew from.
+    const el = elementBase(t.element);
+    c.chain = c.lastElement && GENERATES[c.lastElement] === el ? Math.min(PATHS.spell.resourceMax, c.chain + 1) : 1;
+    c.lastElement = el;
     chainMult = 1 + CHAIN_BONUS_PER_LINK * (c.chain - 1);
   }
   let links = 0;
@@ -963,7 +1048,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     const target = monsterCombatant(m, c.effects);
     landed = false;
     for (let i = 0; i < (t.hits ?? 1) && c.enemyHp > 0; i++) {
-      const r = roll(g, me, target, mult, t.damageType ?? path.damageType, t.cannotMiss, t.element ?? me.element);
+      const r = roll(g, me, target, mult, t.damageType ?? path.damageType, t.cannotMiss, t.element ?? me.element, t.nature);
       if (r.hit) {
         applyPlayerHit(g, r.amount, stats);
         afterBlow(g, r.amount, r.crit, stats);
@@ -1153,7 +1238,7 @@ function beforeTheFight(g: GameContext, m: MonsterDef): void {
 
 function spawn(g: GameContext, monsterId: string): void {
   const c = g.state.combat!;
-  const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0, frozen: false, walled: false, skin: false, rocFirst: false, roadStored: false, roadCharge: 0, unbroken: false, dragonBlows: 0, scale: false, ember: false, qilinStruck: false, kunBraced: false, bellRung: false, foxUsed: false, afterimage: false, hundunRead: false, qiongqiStrikes: 0 } : undefined;
+  const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0, frozen: false, walled: false, skin: false, rocFirst: false, roadStored: false, roadCharge: 0, unbroken: false, dragonBlows: 0, scale: false, ember: false, qilinStruck: false, kunBraced: false, bellRung: false, foxUsed: false, afterimage: false, hundunRead: false, qiongqiStrikes: 0, frame: false, frameCounter: false, ninth: false, verdict: false } : undefined;
   const cloud = c.cloud;
   const keep = { cooldowns: c.cooldowns, resource: c.resource, chain: c.chain, lastElement: c.lastElement, dungeonElapsed: c.dungeonElapsed, dao, coat: c.coat };
   // Wildfire: the burns go with you.
@@ -1848,7 +1933,8 @@ export function tickCombat(g: GameContext, dt: number): void {
     windupAt(g, 'foe', c.enemyAttackTimer, c.enemyAttackTimer - dt, m.attackIntervalSec);
     c.enemyAttackTimer -= dt;
     while (c.enemyAttackTimer <= 0) {
-      c.enemyAttackTimer += (m.attackIntervalSec * (atUnity(s, 'gravity') ? 1.1 : 1)) / lastStandSpeed(s, c, m);
+      // Small World of the Mind (stage 64): the field it lays slows the foe's strikes.
+      c.enemyAttackTimer += (m.attackIntervalSec * (atUnity(s, 'gravity') ? 1.1 : 1) * (soulTrigger(s) === 'smallWorld' ? 1 + SMALL_WORLD_SLOWER : 1)) / lastStandSpeed(s, c, m);
       if (c.dao) c.dao.slow = 0;
       // Be Believed: the image takes it.
       const image = abilityValue(s, 'illusion');
@@ -1877,6 +1963,8 @@ export function tickCombat(g: GameContext, dt: number): void {
       }
       // A boss's blow seen coming: a Sense margin of 150 over its realm, and the Origin Soul's warning.
       if (r.hit && m.boss) r.amount *= 1 - bossForewarned(s, m.realm);
+      // Pressing Mountain Gaze (stage 64): a foe whose realm is no higher than your soul's rank strikes softer.
+      if (r.hit && soulTrigger(s) === 'pressingGaze' && s.soul.rank >= m.realm) r.amount *= 1 - PRESSING_GAZE_SOFTER;
       if (r.hit) {
         // Held back, its blows count for more by the same share yours count for less (stage 61).
         r.amount = Math.max(1, Math.round(struckFor(g, r.amount, stats, m.damageType) / heldShare(s)));
@@ -1928,6 +2016,15 @@ export function tickCombat(g: GameContext, dt: number): void {
         if (indestructible(s) && !fightOf(c).unbroken) {
           fightOf(c).unbroken = true;
           p.hp = 1;
+          continue;
+        }
+        // The Unbroken Frame (roadmap stage 64, systems/routes.ts): once a foe, after the Indestructible
+        // Body, before any favour or talisman. A blow after it, even the next of the same flurry, can end you.
+        if (frameHolds(s) && !fightOf(c).frame) {
+          fightOf(c).frame = true;
+          fightOf(c).frameCounter = true;
+          p.hp = 1;
+          g.log('🧭 The Frame holds. The blow that should have ended you leaves you standing on 1.', 'info');
           continue;
         }
         // The Widow of the Ash Gate holds the line once (systems/favours.ts); then an Escape Talisman.
@@ -2095,6 +2192,27 @@ function chaosTurns(g: GameContext): boolean {
   return true;
 }
 
+/** What the routes' signature arts add to this plain strike, spending what each spends. */
+function signatureMult(s: GameState, c: CombatState, stats: CombatStats): number {
+  let mult = 1;
+  // Only a fight that has a route art in play keeps count (an untouched fight keeps no record).
+  if (!c.dao?.frameCounter && !finishedThisLife(s, 'nineTurnCore') && !finishedThisLife(s, 'dreamingLantern')) return mult;
+  const f = fightOf(c);
+  if (finishedThisLife(s, 'nineTurnCore') && !f.ninth) {
+    f.ninth = true;
+    mult *= 1 + s.circulation.purity / 200;
+  }
+  if (f.frameCounter) {
+    f.frameCounter = false;
+    mult *= 1 + FRAME_COUNTER_PER_MISSING * Math.max(0, 1 - s.player.hp / stats.maxHp);
+  }
+  if (finishedThisLife(s, 'dreamingLantern') && !f.verdict && c.read?.mark) {
+    f.verdict = true;
+    mult *= LANTERN_VERDICT_MULT;
+  }
+  return mult;
+}
+
 /** What a plain strike carries: the first strike at a foe, a held-back one, and every kill so far. */
 function plainStrike(g: GameContext, me: Combatant, stats: CombatStats): { me: Combatant; mult: number; again?: boolean } {
   const s = g.state;
@@ -2137,6 +2255,8 @@ function plainStrike(g: GameContext, me: Combatant, stats: CombatStats): { me: C
       }
     }
   }
+  // The routes' signature arts (roadmap stage 64, data/routes.ts): they fire by themselves, on any path.
+  still *= signatureMult(s, c, stats);
   const darkness = abilityValue(s, 'darkness');
   const bow = abilityValue(s, 'bow');
   const saber = abilityValue(s, 'saber');
@@ -2540,7 +2660,7 @@ function castSecond(g: GameContext, t: TechniqueDef, stats: CombatStats, m: Mons
     const me = playerCombatant(s, stats);
     const target = monsterCombatant(m, c.effects);
     for (let i = 0; i < (t.hits ?? 1) && c.enemyHp > 0; i++) {
-      const r = roll(g, me, target, t.damageMult * share, t.damageType ?? PATHS[t.path].damageType, t.cannotMiss, t.element ?? me.element);
+      const r = roll(g, me, target, t.damageMult * share, t.damageType ?? PATHS[t.path].damageType, t.cannotMiss, t.element ?? me.element, t.nature);
       if (r.hit) {
         applyPlayerHit(g, r.amount, stats);
         landed = true;

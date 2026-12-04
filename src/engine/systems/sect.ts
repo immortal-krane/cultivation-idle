@@ -661,5 +661,6 @@ function championPrize(s: GameState, sect: SectDef, tier: TournamentTier): strin
 function knowsItem(s: GameState, itemId: string): boolean {
   const teaches = ITEMS[itemId]?.teaches;
   if (!teaches) return false;
+  if (teaches.kind === 'method') return s.player.foundMethods?.includes(teaches.id) ?? false;
   return teaches.kind === 'manual' ? s.player.learnedManuals.includes(teaches.id) : s.player.learnedTechniques.includes(teaches.id);
 }

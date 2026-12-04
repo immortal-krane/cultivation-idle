@@ -1,3 +1,4 @@
+import { heldText, roadHeld } from './routes';
 import {
   AUTO_GUARD,
   AUTO_PILL_BELOW,
@@ -977,6 +978,9 @@ export function trialBlocker(state: GameState): string | null {
   if (!next) return 'Your body has walked the whole road';
   if (!next.open) return `${next.name} opens in a later update`;
   if (r.trial) return null;
+  // A route under way on the Body road holds its next trial (roadmap stage 64, systems/routes.ts).
+  const route = roadHeld(state, 'body');
+  if (route) return heldText(route);
   if (r.stage < BODY_STAGES) return 'Temper all three stages first';
   if (state.player.realm < next.qiRealm) return `Needs ${realmTitle(next.qiRealm)}`;
   if (r.injurySec > 0) return 'Your injury has to heal first';

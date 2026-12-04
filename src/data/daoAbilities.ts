@@ -165,3 +165,16 @@ DAO_ABILITIES.push(
 );
 
 export const DAO_ABILITY_BY_DAO: Partial<Record<DaoId, DaoAbilityDef>> = Object.fromEntries(DAO_ABILITIES.map((a) => [a.dao, a]));
+
+/**
+ * The shadow clone (stage 66, O_foR: "the shadow becomes a 10% clone"): the Dao of Darkness's own
+ * reward, for those who walk it. From Earth Immortal, with Darkness at Dao Seed, your shadow stands up
+ * and strikes beside you as an ally does (systems/allies.ts): a share of your attack, plain and sure,
+ * on the allies' timer. It never crits, steals life, marks, chains or casts, and a kill it lands is
+ * your kill, paid once; nothing it does can call up another shadow.
+ */
+export const SHADOW_CLONE_REALM = 9;
+export const SHADOW_CLONE_POWER = 0.1;
+/** What each realm past Earth Immortal adds, up to the most. */
+export const SHADOW_CLONE_PER_REALM = 0.01;
+export const SHADOW_CLONE_MAX = 0.2;

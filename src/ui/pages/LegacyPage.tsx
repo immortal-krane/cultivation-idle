@@ -1,4 +1,5 @@
 import { Fragment } from 'react';
+import { RoutesPanel } from './RoutesPanel';
 import { CarryTag } from '../CarryTag';
 import { ORIGIN_BY_ID, STORY_BEAT_BY_ID, STORY_ORDER } from '../../data/story';
 import type { LifeStory } from '../../engine/state';
@@ -153,6 +154,8 @@ export function LegacyPage() {
       </section>
 
       <PerkShop />
+
+      <RoutesPanel />
 
       {s.legacy.pastLives.length > 0 && (
         <section className="panel col mt-4">

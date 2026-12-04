@@ -35,6 +35,11 @@ import {
   PAIR_EGG_SEC,
   PAIR_MIN_LEVEL,
   PAIR_TAMING_XP_PER_LEVEL,
+  CROSS_PURITY_COST,
+  CROSS_SHARE,
+  CROSS_TAKE,
+  CROSS_TAKE_PURITY,
+  CROSS_TAMING_LEVEL,
   PURITY_BONUS,
   PURITY_MAX,
   WILD_PURITY,
@@ -193,6 +198,7 @@ function hatch(g: GameContext, slot: number): void {
   const blood = inc.blood ?? { purity: randInt(s.rng, WILD_PURITY[0], WILD_PURITY[1]) };
   const beast: BeastInstance = { uid: s.beasts.nextUid++, species: species.id, xp: 0, bound: 0, purity: blood.purity };
   if (blood.gift) beast.gift = blood.gift;
+  if (blood.cross && BEAST_BY_ID[blood.cross]) beast.cross = blood.cross;
   s.beasts.owned.push(beast);
   s.codex.beasts[species.id] = (s.codex.beasts[species.id] ?? 0) + 1;
   addStat(s, 'beastsHatched');
@@ -405,6 +411,9 @@ export function beastModifiers(state: GameState, beast: BeastInstance): Modifier
   const level = beastLevel(state, beast);
   const boost = boundBoost(beast) * purityBoost(beast) * (isEvolved(beast) ? EVOLVED_BONUS : 1) * feelingOf(beast).mult;
   const out = BEAST_BY_ID[beast.species].perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * level * boost * 100) / 100 }));
+  // A crossblood gives a share of its other kind's gifts too (roadmap stage 66).
+  const other = beast.cross ? BEAST_BY_ID[beast.cross] : undefined;
+  if (other) for (const m of other.perLevel) out.push({ key: m.key, value: Math.round(m.value * level * boost * CROSS_SHARE * 100) / 100 });
   const gift = beast.gift ? BEAST_GIFT_BY_ID[beast.gift] : undefined;
   return gift ? [...out, ...gift.modifiers] : out;
 }
@@ -616,7 +625,7 @@ export function pairBlocker(state: GameState, a: number, b: number): string | nu
   const x = findBeast(state, a);
   const y = findBeast(state, b);
   if (!x || !y) return 'Choose two beasts you own.';
-  if (x.species !== y.species) return 'Only two of one kind breed.';
+  if (x.species !== y.species && skillLevel(state, 'beastTaming') < CROSS_TAMING_LEVEL) return `Two of different kinds cross only from Beast Taming ${CROSS_TAMING_LEVEL}.`;
   if (beastLevel(state, x) < PAIR_MIN_LEVEL || beastLevel(state, y) < PAIR_MIN_LEVEL) return `Both must be Mature: level ${PAIR_MIN_LEVEL} or more.`;
   return null;
 }
@@ -632,8 +641,11 @@ export function setPair(g: GameContext, a: number, b: number): boolean {
   s.beasts.companions = s.beasts.companions.map((c) => (c === a || c === b ? null : c));
   for (const u of [a, b]) findBeast(s, u)!.hunt = null;
   s.beasts.pair = { a, b, progressSec: 0, egg: null, laid: 0 };
-  const name = BEAST_BY_ID[findBeast(s, a)!.species].name;
-  g.log(`🐾 Two of your ${name} settle into the pen together. An egg comes once a year.`, 'info');
+  const x = findBeast(s, a)!;
+  const y = findBeast(s, b)!;
+  const name = BEAST_BY_ID[x.species].name;
+  if (x.species === y.species) g.log(`🐾 Two of your ${name} settle into the pen together. An egg comes once a year.`, 'info');
+  else g.log(`🐾 Your ${name} and ${BEAST_BY_ID[y.species].name} settle into the pen together. A cross: each year's egg may not quicken (about ${Math.round(crossTake(x, y) * 100)}%).`, 'info');
   g.invalidate();
   return true;
 }
@@ -643,6 +655,63 @@ export function partPair(g: GameContext): void {
   if (!g.state.beasts.pair) return;
   g.state.beasts.pair = null;
   g.invalidate();
+}
+
+/** Whether a pair is a cross between two kinds. */
+export function isCross(a: BeastInstance, b: BeastInstance): boolean {
+  return a.species !== b.species;
+}
+
+/** The chance a cross's egg quickens in a year: more with purer blood on both sides. */
+export function crossTake(a: BeastInstance, b: BeastInstance): number {
+  return CROSS_TAKE + (CROSS_TAKE_PURITY * (beastPurity(a) + beastPurity(b))) / (2 * PURITY_MAX);
+}
+
+/**
+ * What a pair would give, before it is made (stage 66): the young's kind (the first beast's), any
+ * blood of the second's kind, its purity, how often a year's egg quickens, the second kind's bonuses
+ * it would carry, and the separate roll for a named gift. The pen, the beast card and the hatch read
+ * the same rules (youngBlood, tickPair, beastModifiers), so the preview is what hatches.
+ */
+export interface BreedPreview {
+  species: string;
+  /** The second kind, for a cross; it does not pass on to a later generation. */
+  cross: string | null;
+  purity: { mid: number; low: number; high: number };
+  /** Purity a cross costs against a pure young. */
+  crossCost: number;
+  /** Chance a year's egg quickens: 1 for two of one kind. */
+  take: number;
+  /** For a cross: what the second kind adds, each level of the young, before its purity and bonds. */
+  secondaryPerLevel: Modifier[];
+  /** A named gift is its own roll: one of the parents' with this chance, else a new one now and then. */
+  gift: { fromParents: string[]; inheritChance: number; newChance: number };
+}
+
+export function breedPreview(a: BeastInstance, b: BeastInstance): BreedPreview {
+  const cross = isCross(a, b) && BEAST_BY_ID[b.species] ? b.species : null;
+  const cost = cross ? CROSS_PURITY_COST : 0;
+  const mid = Math.round((beastPurity(a) + beastPurity(b)) / 2);
+  const clamp = (n: number) => Math.max(1, Math.min(PURITY_MAX, n));
+  const parentGifts = [a.gift, b.gift].filter((t): t is string => !!t && !!BEAST_GIFT_BY_ID[t]);
+  return {
+    species: a.species,
+    cross,
+    purity: { mid: Math.max(1, clamp(mid) - cost), low: Math.max(1, clamp(mid + BRED_PURITY_SWING[0]) - cost), high: Math.max(1, clamp(mid + BRED_PURITY_SWING[1]) - cost) },
+    crossCost: cost,
+    take: cross ? crossTake(a, b) : 1,
+    secondaryPerLevel: cross ? BEAST_BY_ID[cross].perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * CROSS_SHARE * 1000) / 1000 })) : [],
+    gift: { fromParents: [...new Set(parentGifts)], inheritChance: parentGifts.length ? GIFT_INHERIT_CHANCE : 0, newChance: parentGifts.length ? (1 - GIFT_INHERIT_CHANCE) * NEW_GIFT_CHANCE : NEW_GIFT_CHANCE },
+  };
+}
+
+/** Turn the pair round (the young takes the first one's kind), keeping what they have done toward the next egg. */
+export function swapPair(g: GameContext): boolean {
+  const p = g.state.beasts.pair;
+  if (!p) return false;
+  g.state.beasts.pair = { ...p, a: p.b, b: p.a };
+  g.invalidate();
+  return true;
 }
 
 /** The blood a young of these two parents hatches with. */
@@ -686,10 +755,20 @@ function tickPair(g: GameContext, dt: number): void {
   p.progressSec += dt * waitSpeed(s);
   if (p.progressSec < PAIR_EGG_SEC) return;
   p.progressSec = 0;
+  // A cross's egg does not always quicken (roadmap stage 66): a year that fails still teaches half.
+  if (isCross(a, b) && !chance(s.rng, crossTake(a, b))) {
+    tamingXp(g, (PAIR_TAMING_XP_PER_LEVEL * (species.tamingLevel + 1)) / 2);
+    g.log(`🥚 Your ${species.name} and ${BEAST_BY_ID[b.species]?.name ?? 'its mate'}: this year's egg did not quicken. A cross takes when it takes.`, 'info');
+    return;
+  }
   p.laid++;
   addStat(s, 'beastEggsLaid');
   tamingXp(g, PAIR_TAMING_XP_PER_LEVEL * (species.tamingLevel + 1));
   const blood = youngBlood(s, a, b);
+  if (isCross(a, b)) {
+    blood.purity = Math.max(1, blood.purity - CROSS_PURITY_COST);
+    blood.cross = b.species;
+  }
   const placed = settleLaidEgg(s, species.eggItem, blood);
   if (!placed) p.egg = blood;
   g.log(

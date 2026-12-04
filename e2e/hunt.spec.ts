@@ -56,7 +56,8 @@ test.describe('hunting by hand', () => {
       await standBeside(page, prey.uid);
       await expect(panel).toContainText(name, { timeout: 1000 });
       await page.keyboard.press('KeyJ');
-      await expect(page.locator('.walk-toast')).toHaveText(new RegExp(`^${name} falls: \\d+ spirit stones`), { timeout: 1500 });
+      // The fight's own line, not the battle-advice line beside it (a provoked foe brings that one up).
+      await expect(page.locator('.walk-toast:not(.walk-advice)')).toHaveText(new RegExp(`^${name} falls: \\d+ spirit stones`), { timeout: 1500 });
     }).toPass({ timeout: 40_000 });
     expect((await new AxeBuilder({ page }).include('.walk-mode').withTags(WCAG).analyze()).violations).toEqual([]);
   });
@@ -98,7 +99,7 @@ test.describe('hunting by hand', () => {
     const qi = await page.evaluate(() => (window as unknown as { __game: { state: { player: { qi: number } } } }).__game.state.player.qi);
     await page.keyboard.press('Digit1');
     await expect.poll(() => page.evaluate(() => (window as unknown as { __game: { state: { player: { qi: number } } } }).__game.state.player.qi)).toBeLessThanOrEqual(qi);
-    await expect(page.locator('.walk-toast')).toContainText(/Cloud-Piercing Thrust|falls/);
+    await expect(page.locator('.walk-toast:not(.walk-advice)')).toContainText(/Cloud-Piercing Thrust|falls/);
   });
 
   test('a click on the scene strikes too; a drag only turns the camera', async ({ page }) => {

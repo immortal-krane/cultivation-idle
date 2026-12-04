@@ -67,6 +67,7 @@ export function habitOf(m: Pick<MonsterDef, 'boss' | 'element' | 'damageType'>):
   if (!m.boss) return null;
   if (m.damageType === 'soul') return 'soulBacklash';
   if (m.element === 'earth' || m.element === 'metal') return 'stoneShell';
-  if (m.element === 'wood' || m.element === 'water') return 'venomTide';
+  // Ice was water until roadmap stage 65, and its bosses keep the habit they had.
+  if (m.element === 'wood' || m.element === 'water' || m.element === 'ice') return 'venomTide';
   return 'lastStand';
 }

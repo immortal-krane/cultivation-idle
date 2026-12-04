@@ -31,4 +31,34 @@ describe('beast meat', () => {
     }
     expect(g.state.ownSect.pending.items.beast_meat ?? 0).toBeGreaterThan(10);
   });
+
+  it('the herders bring a lower core tier when asked, twice as many for each tier down (roadmap stage 66)', () => {
+    const run = (tier: number | null) => {
+      const g = new Game(createInitialState(3, 0), 'test');
+      g.createCharacter({ name: 'T', root: { grade: 'human', elements: [{ element: 'wood', purity: 50 }] }, physique: null, luck: 50, manual: 'azureWoodScripture', path: 'jian' });
+      g.state.player.realm = 4;
+      g.state.spiritStones = FOUND_COST;
+      g.foundOwnSect('Core Test', 'neutral', 'sword');
+      const d = (uid: number): DiscipleState => ({ uid, name: `D${uid}`, gender: 'male', grade: 'human', realm: 4, progress: 0, loyalty: 60, duty: 'herding', joinedAt: 0, trait: 'quiet', story: [], away: null, bond: null });
+      g.state.ownSect.disciples = Array.from({ length: 12 }, (_, i) => d(i + 1));
+      g.state.ownSect.halls = { discipleHall: 5, beastGarden: 5 };
+      g.setHerdCore(tier);
+      g.state.time.worldSec = 100 * DAY_REAL_SEC + 10;
+      g.state.ownSect.incomeDay = 100;
+      for (let i = 0; i < 40; i++) {
+        g.state.time.worldSec += DAY_REAL_SEC;
+        tickOwnSect(g, 0);
+      }
+      return g.state.ownSect.pending.items;
+    };
+    const own = run(null);
+    expect(own.beast_core_4 ?? 0).toBeGreaterThan(0);
+    const lower = run(2);
+    expect(lower.beast_core_4 ?? 0).toBe(0);
+    expect(lower.beast_core_2 ?? 0).toBeGreaterThan((own.beast_core_4 ?? 0) * 2.5);
+    // Never above the band's own.
+    const higher = run(8);
+    expect(higher.beast_core_8 ?? 0).toBe(0);
+    expect(higher.beast_core_4 ?? 0).toBeGreaterThan(0);
+  });
 });

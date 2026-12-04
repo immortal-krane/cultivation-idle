@@ -10,6 +10,7 @@ import { ammoItems } from './ammo';
 import { highRealmParts } from './highRealms';
 import { SECT_GEAR_IDS, sectGear } from './sectGear';
 import { ROAD_ITEMS } from './roads';
+import { pathManualItems } from './pathManuals';
 import { decorItems } from './abodeRooms';
 import { festivalItems } from './festivals';
 import { belowItems } from './worldBelow';
@@ -775,6 +776,8 @@ list.push(
 list.push(...sectGear());
 // Rare finds that open new roads (roadmap stage 46, data/roads.ts).
 list.push(...ROAD_ITEMS);
+// The routes' manuals and the paths' own methods (roadmap stage 64, data/pathManuals.ts).
+list.push(...pathManualItems());
 // The Body Road's baths and the rare materials its trials take (roadmap stage 49, data/bodyRoad.ts).
 list.push(...BODY_ROAD_ITEMS);
 list.push(...LIFE_PILL_ITEMS);

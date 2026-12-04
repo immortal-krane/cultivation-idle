@@ -7,7 +7,7 @@ import { ActivityQueue } from '../ActivityQueue';
 import { FightQueueControl } from '../CardQueue';
 import { DraftNumber } from '../DraftNumber';
 import { ProvingGrounds } from '../ProvingGrounds';
-import type { Blow } from '../../engine/state';
+import type { Blow, GameState } from '../../engine/state';
 import { belowBlocker } from '../../engine/systems/worldBelow';
 import { useState, type CSSProperties } from 'react';
 import { practiceFight, type PracticeResult } from '../../engine/practice';
@@ -29,8 +29,9 @@ import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import { pathLevel } from '../../engine/modifiers';
 import { playerStats } from '../../engine/stats';
 import { DUNGEON_BY_ID, DUNGEON_SHOWN_AHEAD, DUNGEONS, VAULT_DUNGEONS } from '../../data/dungeons';
-import { AUTO_HEAL_DESPERATE, secondBeltArts, beastLore, chaosOpen, chaosPrize, elementMultiplier, fightHabit, enemyStrikeChance, realmSuppression, resourceValue, resumeBlocker, yourStrikeChance } from '../../engine/systems/combat';
+import { AUTO_HEAL_DESPERATE, secondBeltArts, beastLore, chaosOpen, chaosPrize, elementMultiplier, fightHabit, enemyStrikeChance, natureReadout, realmSuppression, resourceValue, resumeBlocker, yourStrikeChance } from '../../engine/systems/combat';
 import { weaponMismatch, type WeaponMismatch } from '../../engine/systems/weaponStyle';
+import { elementBase } from '../../engine/systems/character';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ConfirmButton, ElementTag, PageHeader, PageTabs, SteadySelect } from '../components';
 import { WorldEventsPanel } from './WorldEventsPage';
@@ -45,7 +46,9 @@ import { Portrait } from '../art/Portrait';
 import { ELEMENT_PITCH, playSfx } from '../../audio/engine';
 import { ELEMENT_COLOR } from '../../data/palette';
 import { alignmentOf } from '../../data/sects';
-import type { BaseElement, PathId } from '../../data/types';
+import type { BaseElement, BlowNature, CombatElement, MonsterDef, PathId } from '../../data/types';
+import { NATURES } from '../../data/blowNatures';
+import { turnsLit } from '../../engine/systems/karmaRings';
 import { useSettings } from '../../platform/settings';
 import { useBlows, type ShownBlow } from '../useBlows';
 import { battlegroundArt, monsterArt } from '../art/gameArt';
@@ -325,6 +328,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
   const m = MONSTERS[monsterId];
   const fighting = s.action?.type === 'combat' && s.action.monsterId === monsterId;
   const myElement = MANUALS[s.player.manual].element;
+  const natures = carriedNatures(s);
   const suppression = realmSuppression(s.player.realm, m.realm);
   const kills = s.stats[`kill_${m.id}`] ?? 0;
   const gap = m.realm - s.player.realm;
@@ -354,6 +358,8 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
       <MatchupLine mine={myElement ?? null} foe={m.element ?? null} damageType={m.damageType} />
       {/* Which of your belted arts its element yields to, and which it shrugs off (ElOP: counters). */}
       {m.element && <ElementEdge foe={m.element} loadout={s.player.loadout} />}
+      {/* Karma and death against it, when you carry either (roadmap stage 65). */}
+      <NatureEdge m={m} natures={natures} />
       {/* Its strength against yours, in one number, and the stats behind it on request. */}
       <div className="spread text-sm">
         <span className="faint">Its power against you</span>
@@ -442,7 +448,7 @@ const PATH_SOUND: Record<PathId, 'slash' | 'impact' | 'spell'> = {
 
 /** Each element's note, as a ratio of the spell bell's pitch: five notes of one pentatonic scale. */
 
-const colourOf = (e: BaseElement | null | undefined) => (e ? ELEMENT_COLOR[e] : 'var(--text)');
+const colourOf = (e: CombatElement | null | undefined) => (e ? ELEMENT_COLOR[e] : 'var(--text)');
 
 /** The newest blow matching `test`, if it is still on screen. */
 /**
@@ -535,7 +541,7 @@ function BattlePanel() {
       if (b.crit) playSfx('crit');
       else {
         const sound = b.technique && b.element ? 'spell' : PATH_SOUND[p.activePath];
-        playSfx(sound, sound === 'spell' && b.element ? ELEMENT_PITCH[b.element] : 1);
+        playSfx(sound, sound === 'spell' && b.element ? ELEMENT_PITCH[elementBase(b.element)] : 1);
       }
     } else if (b.kind === 'miss') playSfx('whoosh');
     else if (b.kind === 'struck') playSfx('hurt');
@@ -1315,12 +1321,12 @@ function LoreLine({ monsterId }: { monsterId: string }) {
  * element; an art carries its own when it has one, otherwise the manual's (the rule in combat.ts,
  * roll). Its blows meet your manual's element the same way.
  */
-function MatchupLine({ mine, foe, damageType }: { mine: BaseElement | null; foe: BaseElement | null; damageType: string }) {
+function MatchupLine({ mine, foe, damageType }: { mine: BaseElement | null; foe: CombatElement | null; damageType: string }) {
   if (!mine && !foe) return null;
   const out = elementMultiplier(mine, foe);
   const inn = elementMultiplier(foe, mine);
   const word = (x: number) => (x > 1 ? 'overcomes' : x < 1 ? 'feeds' : 'even');
-  const name = (e: BaseElement | null) => (e ? e[0].toUpperCase() + e.slice(1) : 'none');
+  const name = (e: CombatElement | null) => (e ? e[0].toUpperCase() + e.slice(1) : 'none');
   // An even matchup both ways says nothing a Simple card needs; one that tips either way always shows.
   return (
     <div className={`text-xs${out === 1 && inn === 1 ? ' detail-2' : ''}`}>
@@ -1335,7 +1341,7 @@ function MatchupLine({ mine, foe, damageType }: { mine: BaseElement | null; foe:
   );
 }
 
-function ElementEdge({ foe, loadout }: { foe: BaseElement; loadout: (string | null)[] }) {
+function ElementEdge({ foe, loadout }: { foe: CombatElement; loadout: (string | null)[] }) {
   const arts = loadout.map((id) => (id ? TECHNIQUES[id] : null)).filter((t): t is NonNullable<typeof t> => !!t?.element);
   const strong = arts.filter((t) => elementMultiplier(t.element!, foe) > 1);
   const weak = arts.filter((t) => elementMultiplier(t.element!, foe) < 1);
@@ -1347,6 +1353,57 @@ function ElementEdge({ foe, loadout }: { foe: BaseElement; loadout: (string | nu
       {weak.length > 0 && <span className="warning-text">{names(weak)} {weak.length === 1 ? 'feeds' : 'feed'} it (−{Math.round((1 - elementMultiplier(weak[0].element!, foe)) * 100)}%).</span>}
     </div>
   );
+}
+
+/**
+ * What karma and death come to against this foe, for what you carry (stage 65): each belted art of a
+ * nature, judged in full, and each lit ring, whose share lands as its nature only where that bites and
+ * as ordinary damage where it does not. The fight's own numbers (combat.ts, natureReadout). Nothing for
+ * anyone who carries neither.
+ */
+function NatureEdge({ m, natures }: { m: MonsterDef; natures: BlowNature[] }) {
+  const game = useGame();
+  if (!natures.length) return null;
+  const lines = natureReadout(game, m);
+  if (!lines.length) return null;
+  const tone = (x: number) => (x > 1 ? 'jade' : x < 1 ? 'warning-text' : 'muted');
+  const RING = { karmic: 'Ring of Merit', death: 'Sin Ring' } as const;
+  return (
+    <div className="text-xs detail-2">
+      {lines.map((l, i) => (
+        <span key={`${l.from}${l.nature}${l.name ?? ''}`} title={NATURES[l.nature].line}>
+          {i > 0 && <span className="faint"> · </span>}
+          {l.from === 'art' ? (
+            <span className={tone(l.mult)}>
+              {NATURES[l.nature].icon} {NATURES[l.nature].name} art ×{l.mult.toFixed(2)}
+              <span className="faint"> ({l.name})</span>
+            </span>
+          ) : l.mult > 1 ? (
+            <span className="jade">
+              {NATURES[l.nature].icon} Your {RING[l.nature]}: {Math.round(l.share! * 100)}% of each blow as {NATURES[l.nature].name.toLowerCase()} ×{l.mult.toFixed(2)}, blows ×
+              {l.factor!.toFixed(2)}
+            </span>
+          ) : (
+            <span className="muted">
+              {NATURES[l.nature].icon} Your {RING[l.nature]} uses ordinary damage here
+            </span>
+          )}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** The natures you carry: a lit ring of karma's, and your belted arts'. */
+function carriedNatures(s: GameState): BlowNature[] {
+  const out = new Set<BlowNature>();
+  if (turnsLit(s, 'merit') > 0) out.add('karmic');
+  if (turnsLit(s, 'sin') > 0) out.add('death');
+  for (const id of s.player.loadout) {
+    const n = id ? TECHNIQUES[id]?.nature : undefined;
+    if (n) out.add(n);
+  }
+  return [...out];
 }
 
 /** How many runs a dungeon is entered for: keep going while you can pay, or a set number. */

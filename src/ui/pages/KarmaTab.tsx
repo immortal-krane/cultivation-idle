@@ -1,4 +1,5 @@
 import { BLOOD_MODES, BLOOD_REALM_FALLOFF, BLOOD_SEC, RING_ORDER, RING_TURNS, RINGS, turnNeed, type BloodMode, type RingId } from '../../data/karmaRings';
+import { NATURES, RING_NATURE_PER_TURN } from '../../data/blowNatures';
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
 import { disfavourWord } from '../../engine/systems/disfavour';
 import { bloodBlocker, bloodMode, karmaRings, ringLit, ringProgress, ringTurns } from '../../engine/systems/karmaRings';
@@ -45,6 +46,8 @@ function RingCard({ id }: { id: RingId }) {
   const turns = ringTurns(points);
   const lit = ringLit(s, id);
   const litTurns = turns * lit;
+  // Merit judges, sin takes life (roadmap stage 65, data/blowNatures.ts).
+  const nature = id === 'merit' ? 'karmic' : 'death';
   return (
     <div className="card col stack-1">
       <strong>
@@ -64,12 +67,17 @@ function RingCard({ id }: { id: RingId }) {
         label={turns >= RING_TURNS ? 'Every turn' : `${Math.floor(points)} / ${turnNeed(turns + 1)} karma toward turn ${turns + 1}`}
       />
       <span className="faint text-xs">
-        Grows from {def.grows}. Each turn lit: {Math.round(def.heavenPerTurn * 1000) / 10}% {def.heavenText}, and
+        Grows from {def.grows}. Each turn lit: {Math.round(def.heavenPerTurn * 1000) / 10}% {def.heavenText},{' '}
+        <span title={NATURES[nature].line}>
+          {RING_NATURE_PER_TURN * 100}% of every blow lands as {nature === 'karmic' ? 'karma' : 'death'}
+        </span>
+        , and
       </span>
       <ModifierList modifiers={def.perTurn} />
       {litTurns > 0 && (
         <span className="text-xs">
-          Now: {Math.round(litTurns * def.heavenPerTurn * 1000) / 10}% {def.heavenText}, and the gifts above ×{litTurns}.
+          Now: {Math.round(litTurns * def.heavenPerTurn * 1000) / 10}% {def.heavenText}, {Math.round(litTurns * RING_NATURE_PER_TURN * 1000) / 10}% of every blow lands as{' '}
+          {nature === 'karmic' ? 'karma' : 'death'} where the foe is open to it, and the gifts above ×{litTurns}.
         </span>
       )}
     </div>

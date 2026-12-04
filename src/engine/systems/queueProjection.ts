@@ -1,9 +1,10 @@
 import { MONSTERS } from '../../data/combat';
-import { ITEMS } from '../../data/items';
+import { isGraded, ITEMS } from '../../data/items';
 import { SKILL_ACTIONS } from '../../data/skills';
 import type { SkillActionDef } from '../../data/types';
 import type { GameState } from '../state';
-import { haveForCost } from './inventory';
+import { costIds, haveForCost, itemCount } from './inventory';
+import { QUALITY_SKILLS } from '../../data/crafting';
 import { skillLevel } from './skills';
 
 // What the queue will leave you with, job by job (bug sprint 2026-11-24): the projection the batch
@@ -34,21 +35,69 @@ export interface Projection {
 }
 
 /**
- * Walk the queue in order, as it will run: each craft's remaining runs (the one under way counts only
- * what it has still to make) spend their ingredients and add what they surely make. A craft that
- * cannot afford all its runs is counted only for the runs it can afford, keeping its own reserve, so
- * a plan never leans on output that will not come. Fights add nothing certain: their drops are
- * flagged, not counted.
+ * The queue walked stack by stack, as the crafts will really take from your ring (stage 67, 2026-12-04).
+ * A cost takes every grade it accepts, lowest first (inventory.ts, payCost); a recipe that names one
+ * grade takes only that one. A craft stops while paying would leave less than its reserve, so it is
+ * counted only for the runs it can afford keeping it. A pill the queue brews comes out at a grade
+ * nobody knows yet: it answers a cost that takes any grade of it, never one that names a grade.
  */
-export function projectQueue(state: GameState, jobs = state.activityQueue): Projection {
-  const pool = new Map<string, number>();
-  const uncertain = new Set<string>();
-  const get = (id: string) => {
-    const k = keyOf(id);
-    if (!pool.has(k)) pool.set(k, haveForCost(state, k));
-    return pool.get(k)!;
+interface Walk {
+  /** Runs each job will make, in queue order (0 for a fight, or a craft that waits). */
+  runs: number[];
+  /** Runs each craft still wants: its count, or what reaching its "until" takes. */
+  wants: number[];
+  /** Of each stack the queue spends from, the fewest it is left holding as the queue runs. */
+  low: Map<string, number>;
+  /** How many of a cost you hold at the end: every grade it accepts, and brewed pills of unknown grade where it takes any. */
+  have: (itemId: string) => number;
+  /** What each craft is short of for all the runs it wants, when its turn comes. */
+  missing: { itemId: string; qty: number }[][];
+  pool: Map<string, number>;
+  uncertain: Set<string>;
+}
+
+/** Whether a cost of this item takes every grade a brew could turn out. */
+const takesAnyGrade = (itemId: string) => !!ITEMS[itemId]?.pill && costIds(itemId).length > 1;
+
+function walk(state: GameState, jobs: GameState['activityQueue'], minus?: { id: string; n: number }): Walk {
+  const stock = new Map<string, number>();
+  /** Brewed pills of a grade not known yet, by the pill. */
+  const brewed = new Map<string, number>();
+  const low = new Map<string, number>();
+  const at = (id: string) => {
+    if (!stock.has(id)) stock.set(id, Math.max(0, itemCount(state, id) - (minus && minus.id === id ? minus.n : 0)));
+    return stock.get(id)!;
   };
+  const have = (itemId: string) => costIds(itemId).reduce((n, id) => n + at(id), 0) + (takesAnyGrade(itemId) ? (brewed.get(keyOf(itemId)) ?? 0) : 0);
+  /** Held toward an "until": every grade of what it makes. */
+  const held = (itemId: string) => have(keyOf(itemId));
+  const take = (itemId: string, qty: number) => {
+    let left = qty;
+    const k = keyOf(itemId);
+    // What the queue brewed was most likely made at the plain grade, and is spent first.
+    if (takesAnyGrade(itemId) && (brewed.get(k) ?? 0) > 0) {
+      const t = Math.min(left, brewed.get(k)!);
+      brewed.set(k, brewed.get(k)! - t);
+      left -= t;
+    }
+    for (const id of costIds(itemId)) {
+      if (left <= 0) break;
+      const t = Math.min(left, at(id));
+      if (t <= 0) continue;
+      stock.set(id, at(id) - t);
+      low.set(id, Math.min(low.get(id) ?? Infinity, stock.get(id)!));
+      left -= t;
+    }
+  };
+  const uncertain = new Set<string>();
+  const runs: number[] = [];
+  const wants: number[] = [];
+  const missing: { itemId: string; qty: number }[][] = [];
   for (const job of jobs) {
+    runs.push(0);
+    wants.push(0);
+    missing.push([]);
+    const j = runs.length - 1;
     if (job.kind === 'fight') {
       for (const d of MONSTERS[job.monsterId]?.loot ?? []) uncertain.add(keyOf(d.itemId));
       continue;
@@ -62,17 +111,118 @@ export function projectQueue(state: GameState, jobs = state.activityQueue): Proj
       continue;
     }
     const main = def.outputs[0];
+    const keep = job.keep ?? 0;
     let left = Math.max(0, job.qty - job.made);
-    if (job.until !== undefined && main) left = Math.min(left, Math.ceil(Math.max(0, job.until - get(main.itemId)) / Math.max(1, main.qty)));
-    for (const i of def.inputs) left = Math.min(left, Math.floor(Math.max(0, get(i.itemId) - (job.keep ?? 0)) / i.qty));
+    if (job.until !== undefined && main) left = Math.min(left, Math.ceil(Math.max(0, job.until - held(main.itemId)) / Math.max(1, main.qty)));
+    wants[j] = left;
     if (left <= 0) continue;
-    for (const i of def.inputs) pool.set(keyOf(i.itemId), get(i.itemId) - i.qty * left);
+    missing[j] = def.inputs.map((i) => ({ itemId: i.itemId, qty: i.qty * left + keep - have(i.itemId) })).filter((m) => m.qty > 0);
+    let can = left;
+    for (const i of def.inputs) can = Math.min(can, Math.floor(Math.max(0, have(i.itemId) - keep) / i.qty));
+    runs[j] = can;
+    if (can <= 0) continue;
+    for (const i of def.inputs) take(i.itemId, i.qty * can);
     for (const o of def.outputs) {
-      if (certain(o)) pool.set(keyOf(o.itemId), get(o.itemId) + o.qty * left);
-      else uncertain.add(keyOf(o.itemId));
+      if (!certain(o)) {
+        uncertain.add(keyOf(o.itemId));
+        continue;
+      }
+      const graded = def.skill in QUALITY_SKILLS && !!ITEMS[o.itemId]?.pill && isGraded(o.itemId);
+      if (graded) brewed.set(keyOf(o.itemId), (brewed.get(keyOf(o.itemId)) ?? 0) + o.qty * can);
+      else stock.set(o.itemId, at(o.itemId) + o.qty * can);
     }
   }
+  const pool = new Map<string, number>();
+  for (const id of [...stock.keys(), ...brewed.keys()]) pool.set(keyOf(id), held(id));
+  return { runs, wants, low, have, missing, pool, uncertain };
+}
+
+/**
+ * Walk the queue in order, as it will run: each craft's remaining runs (the one under way counts only
+ * what it has still to make) spend their ingredients and add what they surely make. A craft that
+ * cannot afford all its runs is counted only for the runs it can afford, keeping its own reserve, so
+ * a plan never leans on output that will not come. Fights add nothing certain: their drops are
+ * flagged, not counted.
+ */
+export function projectQueue(state: GameState, jobs = state.activityQueue): Projection {
+  const { pool, uncertain } = walk(state, jobs);
   return { pool, uncertain };
+}
+
+/**
+ * The queue read once, for a page that asks of many stacks (the market's sell list, the ring): what it
+ * will make as things stand, and each stack's answer kept once worked out.
+ */
+export interface QueueReading {
+  base: Walk;
+  /** The stacks a craft could take from: only these can be short. */
+  touched: Set<string>;
+  spare: Map<string, number>;
+}
+
+export function readQueue(state: GameState): QueueReading {
+  const base = walk(state, state.activityQueue);
+  const touched = new Set<string>();
+  for (const job of state.activityQueue) {
+    if (job.kind !== 'craft') continue;
+    const def = SKILL_ACTIONS[job.actionId];
+    if (!def) continue;
+    for (const i of def.inputs) for (const id of costIds(i.itemId)) touched.add(id);
+    // Selling what an "until" craft counts toward makes it craft more, and spend more.
+    if (job.until !== undefined && def.outputs[0]) for (const id of costIds(keyOf(def.outputs[0].itemId))) touched.add(id);
+  }
+  return { base, touched, spare: new Map() };
+}
+
+/** Whether every craft still makes as many runs as it would have. */
+function undisturbed(state: GameState, r: QueueReading, id: string, n: number): boolean {
+  const after = walk(state, state.activityQueue, { id, n });
+  return after.runs.every((runs, j) => runs >= r.base.runs[j]);
+}
+
+/**
+ * "How many will my queue use?": of this exact stack, how many the queue takes as it runs. What it
+ * makes on the way and spends again is not counted, only what it takes from what you hold.
+ */
+export function queueUses(state: GameState, itemId: string, r: QueueReading = readQueue(state)): number {
+  const lowest = r.base.low.get(itemId);
+  if (lowest === undefined) return 0;
+  return Math.max(0, itemCount(state, itemId) - Math.max(0, lowest));
+}
+
+/**
+ * "How many can I take from this stack without holding the queue up?": sold or given, the rest still
+ * pays every run each craft would make, reserves kept, with a stack of another grade standing in where
+ * the recipe takes it. A craft already short stays as short as it was; only what a sale would add counts.
+ */
+export function safeToRemove(state: GameState, itemId: string, r: QueueReading = readQueue(state)): number {
+  const held = itemCount(state, itemId);
+  if (!r.touched.has(itemId)) return held;
+  const cached = r.spare.get(itemId);
+  if (cached !== undefined) return cached;
+  // The most that can go: the queue's runs only fall as more is taken, so search for the edge.
+  let lo = 0;
+  let hi = held;
+  while (lo < hi) {
+    const mid = Math.ceil((lo + hi) / 2);
+    if (undisturbed(state, r, itemId, mid)) lo = mid;
+    else hi = mid - 1;
+  }
+  r.spare.set(itemId, lo);
+  return lo;
+}
+
+/** Whether taking `n` from this stack makes a queued craft wait that would have run. */
+export function removalHoldsUp(state: GameState, itemId: string, n: number, r: QueueReading = readQueue(state)): boolean {
+  return n > safeToRemove(state, itemId, r);
+}
+
+/**
+ * Whether a craft that takes from this stack is short already, before anything is sold or given: the
+ * queue will wait on it whatever you do here. Said apart from a shortage a sale would make.
+ */
+export function queueShortOf(state: GameState, itemId: string, r: QueueReading = readQueue(state)): boolean {
+  return r.base.missing.some((m) => m.some((x) => costIds(x.itemId).includes(itemId)));
 }
 
 /**
@@ -104,26 +254,16 @@ export interface CraftRuns {
 export function runsAt(state: GameState, index: number): CraftRuns | null {
   const job = state.activityQueue[index];
   if (job?.kind !== 'craft') return null;
-  const def = SKILL_ACTIONS[job.actionId];
-  if (!def) return null;
-  const { pool } = projectQueue(state, state.activityQueue.slice(0, index));
-  const have = (id: string) => {
-    const k = keyOf(id);
-    return pool.has(k) ? pool.get(k)! : haveForCost(state, k);
-  };
-  const main = def.outputs[0];
-  let left = Math.max(0, job.qty - job.made);
-  if (job.until !== undefined && main) left = Math.min(left, Math.ceil(Math.max(0, job.until - have(main.itemId)) / Math.max(1, main.qty)));
+  if (!SKILL_ACTIONS[job.actionId]) return null;
+  const w = walk(state, state.activityQueue.slice(0, index + 1));
+  const left = w.wants[index];
   if (left <= 0) return { left: 0, affordable: 0, missing: [] };
-  let affordable = left;
-  for (const i of def.inputs) affordable = Math.min(affordable, Math.max(0, Math.floor((have(i.itemId) - (job.keep ?? 0)) / i.qty)));
-  const missing = def.inputs.map((inp) => ({ itemId: inp.itemId, qty: inp.qty * left + (job.keep ?? 0) - have(inp.itemId) })).filter((m) => m.qty > 0);
-  return { left, affordable, missing };
+  return { left, affordable: w.runs[index], missing: w.missing[index] };
 }
 
 /** How many of an item you will hold once the queue has run: what it surely makes counted, chance not. */
 export function heldAfterQueue(state: GameState, itemId: string): number {
   const k = keyOf(itemId);
-  const { pool } = projectQueue(state);
+  const { pool } = walk(state, state.activityQueue);
   return pool.has(k) ? pool.get(k)! : haveForCost(state, k);
 }

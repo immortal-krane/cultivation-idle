@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BODY_METHODS } from '../data/bodyMethods';
 import { TECHNIQUES } from '../data/combat';
+import { PATH_SCROLL_BY_ID } from '../data/pathManuals';
 import {
   AWAKENED_RANK,
   essencePerStage,
@@ -61,11 +62,17 @@ function toPeak(g: Game) {
 
 describe('the methods', () => {
   it('are the owner’s Soul Arts and body refinement arts, learned from their scrolls', () => {
-    for (const m of SOUL_METHODS) expect(TECHNIQUES[m.techniqueId]?.path, m.techniqueId).toBe('soul');
-    for (const m of BODY_METHODS) expect(TECHNIQUES[m.techniqueId]?.path, m.techniqueId).toBe('quan');
+    // Methods of their own (roadmap stage 64) are learned from their own scrolls instead.
+    const fromArts = <T extends { own?: unknown }>(list: T[]) => list.filter((m) => !m.own);
+    for (const m of fromArts(SOUL_METHODS)) expect(TECHNIQUES[m.techniqueId]?.path, m.techniqueId).toBe('soul');
+    for (const m of fromArts(BODY_METHODS)) expect(TECHNIQUES[m.techniqueId]?.path, m.techniqueId).toBe('quan');
+    for (const m of [...SOUL_METHODS, ...BODY_METHODS].filter((x) => x.own)) expect(PATH_SCROLL_BY_ID[m.techniqueId], m.techniqueId).toBeDefined();
     // Ten each, and eleven later chapters (release 5, 2026-11-12).
-    expect(SOUL_METHODS).toHaveLength(21);
-    expect(BODY_METHODS).toHaveLength(21);
+    expect(fromArts(SOUL_METHODS)).toHaveLength(21);
+    expect(fromArts(BODY_METHODS)).toHaveLength(21);
+    // Stage 64: three soul methods and a body method for each of the fourteen paths.
+    expect(SOUL_METHODS.filter((m) => m.own)).toHaveLength(3);
+    expect(BODY_METHODS.filter((m) => m.own)).toHaveLength(14);
   });
 });
 

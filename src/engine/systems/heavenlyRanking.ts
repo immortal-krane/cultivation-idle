@@ -106,7 +106,7 @@ export function trustedBuild(e: RankingEntry): DuelStats | null {
   const nums = [b.realm, b.maxHp, b.attack, b.accuracy, b.evasion, b.attackIntervalSec, b.critChance, b.defense?.physical, b.defense?.qi, b.defense?.soul];
   if (!nums.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0)) return null;
   if (b.realm !== e.realm || !REALMS[b.realm] || b.attackIntervalSec! < 0.2) return null;
-  if (!ELEMENTS.includes(b.element ?? null) || !DAMAGE.includes(b.damageType as DamageType)) return null;
+  if (!ELEMENTS.includes((b.element ?? null) as BaseElement | null) || !DAMAGE.includes(b.damageType as DamageType)) return null;
   const build: DuelStats = {
     realm: b.realm!, maxHp: b.maxHp!, attack: b.attack!, accuracy: b.accuracy!, evasion: b.evasion!,
     defense: { physical: b.defense!.physical, qi: b.defense!.qi, soul: b.defense!.soul },

@@ -24,7 +24,7 @@ import { HOME_REGION } from '../data/map';
 import { RIVALS } from '../data/rivals';
 import type { Alignment } from '../data/sects';
 import { treasureSlots } from '../data/treasures';
-import type { BaseElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
+import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
 export const SAVE_VERSION = 158;
@@ -279,6 +279,12 @@ export interface LegacyState {
   /** Ships out between your worlds (release 4), by real time. */
   expeditions: Expedition[];
   /**
+   * Routes (roadmap stage 64, systems/routes.ts): those found, kept for every life; those finished,
+   * with the life they were first finished in (the rebirth benefit counts from the life after); and
+   * the clue each unfound route is at, with the stat's value when that clue began. Optional (save 158).
+   */
+  routes?: { found: import('../data/routes').RouteId[]; done: Partial<Record<import('../data/routes').RouteId, number>>; clues: Partial<Record<import('../data/routes').RouteId, { step: number; from: number }>> };
+  /**
    * The Body Road across lives (roadmap stage 49): the highest body realm any life reached, which a new
    * life retrains faster, and the realms whose rare material a life won, whose trials it meets readier.
    */
@@ -464,6 +470,8 @@ export interface BeastInstance {
   purity?: number;
   /** A gift of its own (data/beasts.ts, BEAST_GIFTS), sometimes hatched with by a bred young. */
   gift?: string;
+  /** A crossblood's other kind (roadmap stage 66, data/beasts.ts CROSS_SHARE): a share of its gifts too. */
+  cross?: string;
   /** 0 its first form, 1 evolved (data/beasts.ts, EVOLUTIONS). Missing reads as 0. */
   form?: number;
   /** How it feels about you, 0 to 100 (data/beasts.ts, FEELINGS). Missing reads as 50, Content. */
@@ -489,6 +497,8 @@ export interface BeastHunt {
 export interface BeastBlood {
   purity: number;
   gift?: string;
+  /** A cross's other kind, hatched into the young (BeastInstance.cross). */
+  cross?: string;
 }
 
 /** Two beasts of one kind breeding in the pen (roadmap stage 56). */
@@ -1131,6 +1141,14 @@ export interface FightsState {
   favourite: string | null;
 }
 
+/** A route taken up this life (roadmap stage 64): its trial and the step within it, and the Lantern's rooms. */
+export interface RouteRun {
+  status: 'active' | 'suspended' | 'done';
+  trial: number;
+  step: number;
+  demons?: import('../data/routes').DemonTrick[];
+}
+
 export function freshFights(): FightsState {
   return { reactions: [], combos: [], bossCasts: {}, favourite: null };
 }
@@ -1321,6 +1339,11 @@ export interface DaoFight {
   roadStored?: boolean;
   roadCharge?: number;
   unbroken?: boolean;
+  /** Routes (stage 64): the Frame's stand spent, the counter it readied, Ninth Revolution's first strike, the Verdict spent. */
+  frame?: boolean;
+  frameCounter?: boolean;
+  ninth?: boolean;
+  verdict?: boolean;
   /** The eighteen bloodlines found in the world (data/bodyRoad.ts): a dragon's scale and the blows
    *  that grow it, a phoenix's ember, a qilin's foreseen strike, the Kun-Peng's brace, the bell rung,
    *  a fox's afterimage, Hundun's slow first read, and Qiongqi's count of strikes. */
@@ -1670,6 +1693,8 @@ export interface PlayerState {
   lightningRefinement: number;
   deviations: number;
   learnedTechniques: string[];
+  /** Body and soul methods learned from scrolls of their own (roadmap stage 64, data/pathManuals.ts). Optional (save 158). */
+  foundMethods?: string[];
   /** The belt you are fighting with right now, for the active path. */
   loadout: (string | null)[];
   /** A second path from Nascent Soul, its arts at part strength (roadmap stage 61, Release 3). Null for none. */
@@ -1886,6 +1911,11 @@ export interface OwnSectState {
   autoCollect: boolean;
   /** Absolute in-game day already paid out, so offline catch-up knows how many days it owes. */
   incomeDay: number;
+  /**
+   * The core tier the Beast Garden herds (Inirlan; roadmap stage 66), at or below the sect's band's:
+   * twice as many for each tier lower. Missing herds the band's own.
+   */
+  herdCore?: number;
   recruitDays: number;
   raidDays: number;
   raidsWon: number;
@@ -2364,6 +2394,8 @@ export interface StoryState {
   talkDay: number;
   /** Scenes played in this life (data/storyPlay.ts) and how they went (roadmap stage 45, release 3). */
   played: Record<string, 'good' | 'poor'>;
+  /** Choices taken by the way a finished route opened (roadmap stage 64), beat id to route. Optional (save 158). */
+  earned?: Record<string, import('../data/routes').RouteId>;
 }
 
 export interface GameState {
@@ -2631,6 +2663,21 @@ export interface GameState {
     fateUsed: number;
   };
   /** What you have bought from each travelling merchant on their current visit (systems/merchants.ts). */
+  /**
+   * The merchants' standing order for an immortal material (stage 66, systems/standingOrder.ts). Days
+   * are world days (worldSec / DAY_REAL_SEC). `paidTo` is the first day not paid for; `deliveredTo`
+   * the first day not yet delivered, so a reload at a boundary never brings or charges a day twice.
+   * `ends` once cancelled: nothing more is charged, and the paid days still come. `lapsed` when a
+   * month could not be paid. Absent: no order (save 158, optional).
+   */
+  /**
+   * The Arena on the Martial Stage (stage 66, systems/arena.ts): the trials tried on `day` (the daily
+   * date), the Gauntlet's best run, and trials come through whole. Absent until first entered (save 158).
+   */
+  arena?: { day: string; tried: string[]; best: number; gauntlets: number; wards: number };
+  standingOrder?: { itemId: string; paidTo: number; deliveredTo: number; ends?: boolean; lapsed?: boolean };
+  /** This life's routes (roadmap stage 64, systems/routes.ts). A new life starts with none. Optional (save 158). */
+  routes?: Partial<Record<import('../data/routes').RouteId, RouteRun>>;
   merchants: Record<string, { visit: number; bought: string[]; /** The realm this visit's stall was laid out at (absent in older saves: the realm you have now). */ realm?: number }>;
   time: TimeState;
   daily: DailyState;
@@ -2728,7 +2775,7 @@ export type ModifierTotals = Record<ModifierKey, number>;
  * these back, and they are never saved.
  */
 export type Blow =
-  | { kind: 'strike'; by: 'you' | 'ally'; amount: number; crit: boolean; technique?: string; element: BaseElement | null; /** Which ally struck: its icon and name (roadmap stage 56). */ who?: string }
+  | { kind: 'strike'; by: 'you' | 'ally'; amount: number; crit: boolean; technique?: string; element: CombatElement | null; /** Which ally struck: its icon and name (roadmap stage 56). */ who?: string }
   | { kind: 'miss'; by: 'you' | 'foe'; technique?: string }
   | { kind: 'struck'; amount: number; crit: boolean }
   | { kind: 'kill'; monsterId: string }

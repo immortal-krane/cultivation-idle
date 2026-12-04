@@ -455,7 +455,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   // A strike, or a burst: rolled by the engine, landed on whatever is in reach.
   // What a fight looks like (CombatFx.tsx): your element's colour, an art's own where it has one.
   const myColor = ELEMENT_COLOR[MANUALS[s.player.manual]?.element ?? 'metal'] ?? ELEMENT_COLOR.metal;
-  const sparkAt = (f: Foe, color = myColor) => walker.addFx('spark', f.x, f.z, sizeOf(f).height * 0.6, 0, color);
+  const sparkAt = (f: Foe, color: string = myColor) => walker.addFx('spark', f.x, f.z, sizeOf(f).height * 0.6, 0, color);
   // A foe struck down: what it left, said once.
   const felled = (t: Foe) => {
     const raider = t.raider;

@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { itemStatLines } from '../itemStats';
 import { howToLearn, sourcesOf } from '../../data/techniqueSources';
 import { MARK_NAMES, ORIGIN_BY_ID } from '../../data/story';
-import { choiceRecords, fill, otherRoadOpen, roadFrom, seenBeats, storyLeads, wasPassed, worldRemembers } from '../../engine/systems/story';
+import { choiceRecords, choiceResult, fill, otherRoadOpen, roadFrom, seenBeats, storyLeads, wasPassed, worldRemembers } from '../../engine/systems/story';
 import { StoryLines, StoryReplay, StoryScene } from '../StoryWindow';
 import { STORY_BEAT_BY_ID } from '../../data/story';
 import { sceneArt, storyArt } from '../art/gameArt';
@@ -735,7 +735,7 @@ function StoryTab() {
                 {c.beat.title}: <strong>{fill(s, c.choice.label)}</strong> <span className="faint text-xs">· {c.open ? 'still unfolding' : 'settled'}</span>
               </summary>
               {!c.asked && <span className="faint text-sm">Chosen for you: you had already climbed past this moment.</span>}
-              {c.choice.result.map((t, i) => (
+              {choiceResult(s, c.beat, c.choice).map((t, i) => (
                 <p key={i} className="muted text-sm">
                   {fill(s, t)}
                 </p>

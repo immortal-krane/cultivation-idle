@@ -5,7 +5,14 @@ export type WeaponType = 'jian' | 'dao' | 'qiang' | 'gun' | 'bian' | 'shan' | 'f
 
 export type Element = 'metal' | 'wood' | 'water' | 'fire' | 'earth' | 'lightning' | 'ice' | 'wind';
 export type BaseElement = 'metal' | 'wood' | 'water' | 'fire' | 'earth';
+/** What a blow carries in a fight: the five phases, and ice, which fights as itself (docs/STAGE-65-ICE-KARMA-DEATH-PLAN.md). */
+export type CombatElement = BaseElement | 'ice';
 export type DamageType = 'physical' | 'qi' | 'soul';
+/**
+ * A blow's nature, beside its damage type: karmic (judged by karma) or death (it takes life). It keeps
+ * its type's armour, then meets the foe's own resistance to it (data/blowNatures.ts).
+ */
+export type BlowNature = 'karmic' | 'death';
 
 export type ModifierKey =
   | 'cultivationPct'
@@ -201,7 +208,7 @@ export interface ItemDef {
   };
   pill?: PillEffect;
   /** Reading a manual teaches a cultivation manual, technique or physique forging method. */
-  teaches?: { kind: 'manual' | 'technique' | 'physique'; id: string };
+  teaches?: { kind: 'manual' | 'technique' | 'physique' | 'method'; id: string };
   /** Consumed to push a Dao breakthrough. `dao` limits it to one Dao. */
   daoCatalyst?: { bonus: number; dao?: string };
   /** Grade variants point back at their Mid-Grade/Common base item. */
@@ -304,6 +311,11 @@ export interface CultivationManualDef {
    * more to balance means more that can go wrong.
    */
   elements?: BaseElement[];
+  /**
+   * A manual of the routes' first tier (roadmap stage 64): how it plays, what it costs (its negative
+   * modifiers), and where it is found. `markSecMult` lengthens the element marks its arts leave.
+   */
+  own?: { style: 'burst' | 'sustain' | 'control'; drawback: string; source: 'boss' | 'pavilion'; markSecMult?: number };
 }
 
 /**
@@ -447,8 +459,10 @@ export interface TechniqueDef {
   healPctMaxHp?: number;
   stunSec?: number;
   buff?: { id: string; name: string; modifiers: Modifier[]; durationSec: number };
-  /** Spellcraft element; drives the generating chain. */
-  element?: BaseElement;
+  /** Spellcraft element; drives the generating chain. Ice counts as water there. */
+  element?: CombatElement;
+  /** Karmic or death: judged in full against the foe's resistance to it (data/blowNatures.ts). */
+  nature?: BlowNature;
   /** Consumes the element chain: +chainDamagePerLink per link. */
   chainDamagePerLink?: number;
   /** Venom stacks applied to the enemy. */
@@ -494,7 +508,7 @@ export interface MonsterDef {
   evasion: number;
   defense: number;
   attackIntervalSec: number;
-  element: BaseElement | null;
+  element: CombatElement | null;
   damageType: DamageType;
   pathXp: number;
   spiritStones: [number, number];

@@ -1,4 +1,5 @@
 import { MONSTERS, PATHS, TECHNIQUES } from '../../data/combat';
+import { MANUALS } from '../../data/manuals';
 import {
   BREAK_WINDOW_SEC,
   COMBO_KEPT_TIER,
@@ -68,6 +69,8 @@ export const markSec = (tier: number) => (tier >= 1 ? MARK_SEC_MINOR : MARK_SEC)
  * adds to the blow, to be dealt by the caller.
  */
 export function touchElement(g: GameContext, el: MarkElement | null | undefined, blow: number, from: 'art' | 'dao', sec = MARK_SEC, by?: string): { reaction: ReactionDef | null; burst: number } {
+  // The Binding Current Sutra (roadmap stage 64): the marks your arts leave last longer.
+  if (from === 'art') sec *= MANUALS[g.state.player.manual]?.own?.markSecMult ?? 1;
   const none = { reaction: null, burst: 0 };
   const s = g.state;
   const c = s.combat;

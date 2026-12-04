@@ -107,7 +107,7 @@ import type { PhaseId } from '../data/arcs';
 import { buyAndCut, buyGhostLot, challengeMaster, fightArena, openGrave, openSeal, sealInheritance, tickFinds, waitOnMaster } from './systems/finds';
 import { deliverRequest, dropRequest, dropRumour, fightTerror, listenInTeahouse, takeRequest, tickWilds } from './systems/wilds';
 import { markTidesSeen, tickHeaven } from './systems/heavensWill';
-import { buyFromOwnShelf, disbandSect, expandSectGrounds, giveToDisciple, holdBanquet, setGateRoot, setSectGate, takeElite, takeTerms, type PeaceTerm } from './systems/ownSect';
+import { buyFromOwnShelf, disbandSect, expandSectGrounds, giveToDisciple, holdBanquet, setGateRoot, setHerdCore, setSectGate, takeElite, takeTerms, type PeaceTerm } from './systems/ownSect';
 import { holdSectTournament, type SectTournamentReport } from './systems/sectTournament';
 import { promoteDisciple } from './systems/lineage';
 import { pickBonusFriend } from './systems/friendship';
@@ -151,7 +151,11 @@ import {
   tickCompanions,
 } from './systems/companions';
 import { relocate, upgradeRoom, tickAbode, expandGrounds, setAbodeGuard, defendAbode, setRaidAnswerer } from './systems/abode';
-import { bindBeast, chooseKeptBeast, companionSlotCount, evolveBeast, feedBeast, findBeast, moveBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setHunting, setPair, tickBeasts } from './systems/beasts';
+import { runArena, type ArenaRun, type ArenaTrial, type WardStance } from './systems/arena';
+import { cancelOrder, placeOrder, resumeOrder, tickStandingOrder } from './systems/standingOrder';
+import { commitRoute, descend, recast, resumeRoute, standFrame, suspendRoute, tickRoutes } from './systems/routes';
+import type { DemonTrick, LanternAnswer, RouteId } from '../data/routes';
+import { bindBeast, chooseKeptBeast, companionSlotCount, evolveBeast, feedBeast, findBeast, moveBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setHunting, setPair, swapPair, tickBeasts } from './systems/beasts';
 import { attuneMansion, castReading, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
 import { answerMoment, emerge, enterSeclusion, faceWall, inSeclusion, setSeclusionRepeat, tickSeclusion, type EmergeReport } from './systems/seclusion';
@@ -586,6 +590,8 @@ export class Game implements GameContext {
     this.guard('tickSect', () => tickSect(this));
     this.guard('tickOwnSect', () => tickOwnSect(this, s.lastUpdate));
     this.guard('tickAuction', () => tickAuction(this));
+    this.guard('tickStandingOrder', () => tickStandingOrder(this));
+    this.guard('tickRoutes', () => tickRoutes(this));
     this.guard('tickInvasion', () => tickInvasion(this, this.replayClock ?? Date.now()));
     this.guard('tickWilds', () => tickWilds(this));
     this.guard('tickFinds', () => tickFinds(this));
@@ -3645,6 +3651,12 @@ export class Game implements GameContext {
     this.commit();
   }
 
+  /** The core tier your Beast Garden herds, or null for the band's own (systems/ownSect.ts). */
+  setHerdCore(tier: number | null): void {
+    setHerdCore(this.state, tier);
+    this.commit();
+  }
+
   collectSectIncome(): { stones: number; items: Record<string, number> } | null {
     if (this.maskShuts('ownSect')) return null;
     const r = collectSectPending(this);
@@ -3705,6 +3717,84 @@ export class Game implements GameContext {
     if (ok) this.save();
     this.commit();
     return ok;
+  }
+
+  // ── Routes (roadmap stage 64, systems/routes.ts) ──
+  commitRoute(id: RouteId): boolean {
+    const ok = commitRoute(this, id);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  suspendRoute(id: RouteId): boolean {
+    const ok = suspendRoute(this, id);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  resumeRoute(id: RouteId): boolean {
+    const ok = resumeRoute(this, id);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  recastCore(): { ok: boolean; cost: number } | null {
+    const r = recast(this);
+    if (r) this.save();
+    this.commit();
+    return r;
+  }
+
+  standFrame(): { stood: boolean; blows: number; of: number } | null {
+    const r = standFrame(this);
+    if (r) this.save();
+    this.commit();
+    return r;
+  }
+
+  descendLantern(answer: LanternAnswer): { lit: boolean; trick: DemonTrick } | null {
+    const r = descend(this, answer);
+    if (r) this.save();
+    this.commit();
+    return r;
+  }
+
+  /** A trial of the Arena on the Martial Stage, once a day each (stage 66, systems/arena.ts). */
+  runArena(trial: ArenaTrial, stance?: WardStance): ArenaRun | null {
+    const run = runArena(this, trial, stance);
+    if (run) this.save();
+    this.commit();
+    return run;
+  }
+
+  /** The merchants' standing order for an immortal material (stage 66, systems/standingOrder.ts). */
+  placeStandingOrder(itemId: string): boolean {
+    const ok = placeOrder(this, itemId);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  cancelStandingOrder(): void {
+    cancelOrder(this);
+    this.save();
+    this.commit();
+  }
+
+  resumeStandingOrder(): boolean {
+    const ok = resumeOrder(this);
+    if (ok) this.save();
+    this.commit();
+    return ok;
+  }
+
+  /** Turn the pair in the pen round, keeping its progress toward the next egg (stage 66). */
+  swapPair(): void {
+    if (swapPair(this)) this.save();
+    this.commit();
   }
 
   partPair(): void {
@@ -4334,10 +4424,10 @@ export class Game implements GameContext {
     this.save();
   }
 
-  chooseStory(choiceId: string): boolean {
+  chooseStory(choiceId: string, route?: RouteId): boolean {
     const b = currentBeat(this.state);
     if (b) autoPlay(this, b.id);
-    const ok = chooseBeat(this, choiceId);
+    const ok = chooseBeat(this, choiceId, route);
     this.commit();
     this.save();
     return ok;

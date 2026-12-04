@@ -1,8 +1,9 @@
 import { chancePct } from '../oddsText';
 import { KeepUpSeat } from '../KeepUp';
-import { TECHNIQUES } from '../../data/combat';
-import { BODY_METHOD_BY } from '../../data/bodyMethods';
-import { bodyMethodModifiers, knownBodyMethods } from '../../engine/systems/soul';
+import { PATHS } from '../../data/combat';
+import { BODY_METHOD_BY, PATH_METHOD_OFF_PATH, PATH_METHODS } from '../../data/bodyMethods';
+import { methodSource, modifierChange } from '../MethodSource';
+import { bodyMethodModifiers, bodyMethodModifiersFor, knownBodyMethods, methodName } from '../../engine/systems/soul';
 import { haveForCost } from '../../engine/systems/inventory';
 import { ITEMS } from '../../data/items';
 import {
@@ -857,16 +858,60 @@ function BodyMethodPanel() {
             <option value="">· None ·</option>
             {known.map((id) => (
               <option key={id} value={id}>
-                {TECHNIQUES[id]?.name}
+                {methodName(id)}
               </option>
             ))}
           </select>
           {def && <span className="muted text-sm">{def.line}</span>}
+          {def?.own && (
+            <span className="faint text-xs">
+              {PATHS[def.own.path].name}&rsquo;s own method, {def.own.style}. On its own path it gives all of itself; on another, {PATH_METHOD_OFF_PATH * 100}%, cost
+              and all.
+            </span>
+          )}
           <ModifierList modifiers={bodyMethodModifiers(s)} />
           <span className="faint text-xs detail-2">It grows with your body&rsquo;s rank, and with the art&rsquo;s grade.</span>
         </>
       )}
+      <PathMethodsFold />
     </section>
+  );
+}
+
+/**
+ * A body for each path (roadmap stage 64): every path's own method, where its scroll is found, and for
+ * one you have, what it gives on your path now, what it costs, and the change from the one you hold.
+ */
+function PathMethodsFold() {
+  const s = useGame().state;
+  const known = new Set(knownBodyMethods(s));
+  const held = bodyMethodModifiers(s);
+  return (
+    <details className="art-fold">
+      <summary className="text-sm">A method for each path ({PATH_METHODS.filter((m) => known.has(m.techniqueId)).length} of {PATH_METHODS.length} found)</summary>
+      <div className="col stack-1">
+        {PATH_METHODS.map((m) => {
+          const own = m.own!;
+          const has = known.has(m.techniqueId);
+          const mods = bodyMethodModifiersFor(s, m.techniqueId);
+          return (
+            <div key={m.techniqueId} className="col text-sm" style={{ gap: 2 }}>
+              <span>
+                <strong className={has ? '' : 'faint'}>{own.name}</strong> <span className="faint">· {PATHS[own.path].name} · {own.style}</span>
+              </span>
+              <span className="muted text-xs">{methodSource(m.techniqueId)}</span>
+              {has && (
+                <>
+                  <span className="text-xs">Gives now: {mods.filter((x) => x.value > 0).map((x) => describeModifier(x.key, x.value)).join(', ')}</span>
+                  <span className="warning-text text-xs">Costs now: {mods.filter((x) => x.value < 0).map((x) => describeModifier(x.key, x.value)).join(', ')}</span>
+                  {s.bodyMethod !== m.techniqueId && <span className="faint text-xs">Against yours: {modifierChange(mods, held)}</span>}
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </details>
   );
 }
 

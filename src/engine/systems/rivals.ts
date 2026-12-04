@@ -9,7 +9,7 @@ import { epochsToEnter, UNIVERSE_REALM } from '../../data/universe';
 import { pickLine, saltOf, type Line } from '../../data/linePicker';
 import { fillPronouns } from '../../data/pronouns';
 import { GRUDGE_MAX, GRUDGE_STEP, npcEdge, RIVAL_BY_ID, RIVAL_EDGE, RIVAL_GEAR_MULT, RIVAL_HEAD_START_DAYS, RIVAL_LINES, RIVAL_VARIANCE, RIVAL_VOICE, rivalLag, RIVALS, SURGE_LEAD, type RivalCtx, type RivalDef } from '../../data/rivals';
-import type { BaseElement, DamageType, RootGrade } from '../../data/types';
+import type { BaseElement, CombatElement, DamageType, RootGrade } from '../../data/types';
 import { chance, nextFloat, randRange, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { critMultOf, playerStats, stageMult } from '../stats';
@@ -187,7 +187,8 @@ export interface DuelStats {
   critChance: number;
   /** A crit's damage, × (stats.ts, critMultOf): 1.5 unless crit chance has passed 100%. */
   critMult?: number;
-  element: BaseElement | null;
+  /** A beast's may be ice (roadmap stage 65); a cultivator's is their manual's. */
+  element: CombatElement | null;
   damageType: DamageType;
   /** Elements this fighter's root has mastered, and how strongly (data/roots.ts, giftShare). */
   mastered?: BaseElement[];

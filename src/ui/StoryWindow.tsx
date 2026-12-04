@@ -5,7 +5,8 @@ import { STORY_PLAYS, type Stance } from '../data/storyPlay';
 import type { StoryFightResult } from '../engine/systems/storyPlay';
 import { StoryFightShow, StoryPlayPanel } from './StoryPlay';
 import { MARK_NAMES, ORIGIN_BY_ID, type StoryBeat } from '../data/story';
-import { choiceBlocker, choiceMade, currentBeat, fill } from '../engine/systems/story';
+import { choiceBlocker, choiceMade, choiceResult, currentBeat, earnedChoices, fill } from '../engine/systems/story';
+import { ROUTE_BY_ID, type RouteId } from '../data/routes';
 import type { GameState } from '../engine/state';
 import { regionArt, sceneArt, storyArt } from './art/gameArt';
 import { useDialogFocus } from './useDialogFocus';
@@ -31,7 +32,7 @@ export function StoryWindow() {
       state={s}
       chosen={s.story.choices[beat.id]}
       art={storyArt(beat.id, s.player.gender) ?? regionArt(s.map.regionId) ?? sceneArt('cultivation')}
-      onChoose={(id) => game.chooseStory(id)}
+      onChoose={(id, route) => game.chooseStory(id, route)}
       onDone={() => game.dismissStoryBeat()}
       onLater={() => game.setStoryAside(true)}
       onFight={(stance) => game.playStoryFight(stance)}
@@ -86,7 +87,7 @@ export function StoryScene({
   state: GameState;
   chosen?: string;
   art?: string;
-  onChoose?: (choiceId: string) => void;
+  onChoose?: (choiceId: string, route?: RouteId) => void;
   onDone: () => void;
   /** Put the story aside for now (the game's own scenes; not a replay, not the prologue). */
   onLater?: () => void;
@@ -155,7 +156,7 @@ export function StoryScene({
           </div>
           {choice && (
             <div className="story-result" aria-live="polite">
-              {choice.result.map((t, i) => (
+              {choiceResult(state, beat, choice).map((t, i) => (
                 <p key={i}>{fill(state, t)}</p>
               ))}
             </div>
@@ -182,6 +183,17 @@ export function StoryScene({
                     {fill(state, c.label)}
                     {blocked && <span className="text-xs"> ({blocked})</span>}
                     {heard && <span className="text-xs"> · {heard}</span>}
+                  </button>
+                );
+              })}
+              {/* A finished route's own way of taking one of the choices (roadmap stage 64). */}
+              {earnedChoices(state, beat).map((e, i) => {
+                const n = beat.choices!.length + i + 1;
+                return (
+                  <button key={`${e.choice.id}:${e.route}`} className="primary story-choice" data-choice={n} disabled={!!choiceBlocker(state, e.choice.effect)} onClick={() => onChoose?.(e.choice.id, e.route)}>
+                    {n < 10 && <ChoiceKey n={n} />}
+                    {fill(state, e.label)}
+                    <span className="text-xs"> · earned by {ROUTE_BY_ID[e.route].name}</span>
                   </button>
                 );
               })}

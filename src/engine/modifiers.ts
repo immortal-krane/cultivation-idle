@@ -1,4 +1,5 @@
 import { ideaModifierSources } from './systems/daoIdeas';
+import { routeModifierSources } from './systems/routes';
 import { gardenSources } from './systems/garden';
 import { plotCount } from './systems/farming';
 import { fetterModifierSources } from './systems/fetters';
@@ -271,6 +272,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...setModifierSources(state));
   sources.push(...supremeModifierSources(state));
   sources.push(...soulModifierSources(state));
+  sources.push(...routeModifierSources(state));
 
   // The path, reduced when you are holding something it does not know. A martial path IS a weapon
   // style, so a spear cultivator with a fan in hand keeps only a fraction of what the path gives.

@@ -1,4 +1,6 @@
 import { BEAST_BY_ID } from '../../data/beasts';
+import { ABILITY_LEVEL, SHADOW_CLONE_MAX, SHADOW_CLONE_PER_REALM, SHADOW_CLONE_POWER, SHADOW_CLONE_REALM } from '../../data/daoAbilities';
+import { daoLevel } from './dao';
 import type { GameState } from '../state';
 import { activeCompanions, beastName, companionPower } from './beasts';
 import { circleAllies } from './circle';
@@ -41,5 +43,14 @@ export function combatAllies(state: GameState, playerAttack: number): Ally[] {
   allies.push(...retinueAllies(state));
   const being = beingAlly(state);
   if (being) allies.push(being);
+  const shadow = shadowClone(state);
+  if (shadow) allies.push(shadow);
   return allies;
+}
+
+/** Your shadow, stood up beside you: the Dao of Darkness's reward from Earth Immortal (data/daoAbilities.ts). */
+export function shadowClone(state: GameState): Ally | null {
+  if (state.player.realm < SHADOW_CLONE_REALM || daoLevel(state, 'darkness') < ABILITY_LEVEL) return null;
+  const power = Math.min(SHADOW_CLONE_MAX, SHADOW_CLONE_POWER + SHADOW_CLONE_PER_REALM * (state.player.realm - SHADOW_CLONE_REALM));
+  return { name: 'Your shadow', icon: '👤', power };
 }

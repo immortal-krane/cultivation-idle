@@ -266,6 +266,54 @@ const list: CultivationManualDef[] = [
   },
 ];
 
+// The first tier of manuals that play differently (roadmap stage 64): burst, sustain and control,
+// for Core Formation to Nascent Soul. Each says what it costs. Neutral, so any root can hold one.
+list.push(
+  {
+    id: 'thousandSparksCanon',
+    name: 'Thousand Sparks Canon',
+    grade: 'earth', realm: 3,
+    element: null,
+    cultivationMult: 2.3,
+    modifiers: [
+      { key: 'critChancePct', value: 8 },
+      { key: 'attackPct', value: 12 },
+      { key: 'maxHpPct', value: -8 },
+    ],
+    description: 'Qi circulated in short, bright bursts, each spark lighting the next. You hit hard and often find the gap; you are easier to hurt.',
+    own: { style: 'burst', drawback: 'Max vitality −8%.', source: 'boss' },
+  },
+  {
+    id: 'deepWellScripture',
+    name: 'Deep Well Scripture',
+    grade: 'earth', realm: 3,
+    element: null,
+    cultivationMult: 2.3,
+    modifiers: [
+      { key: 'maxQiPct', value: 25 },
+      { key: 'qiRegenPct', value: 20 },
+      { key: 'hpRegenPct', value: 15 },
+      { key: 'attackSpeedPct', value: -8 },
+    ],
+    description: 'A dantian dug like a well: deep, slow to empty, slow to stir. You outlast a fight rather than end it quickly. It eases the Nine-Turn Core.',
+    own: { style: 'sustain', drawback: 'Attack speed −8%.', source: 'pavilion' },
+  },
+  {
+    id: 'bindingCurrentSutra',
+    name: 'Binding Current Sutra',
+    grade: 'earth', realm: 4,
+    element: null,
+    cultivationMult: 2.4,
+    modifiers: [
+      { key: 'accuracyPct', value: 10 },
+      { key: 'evasionPct', value: 8 },
+      { key: 'attackPct', value: -6 },
+    ],
+    description: 'Qi that runs like a current around a stone and will not let go of it. The element marks your arts leave last half as long again, so reactions come easier; plain strikes land a little lighter.',
+    own: { style: 'control', drawback: 'Attack −6%.', source: 'boss', markSecMult: 1.5 },
+  },
+);
+
 // The owner's catalogue of methods (data/catalogueArts.ts).
 list.push(...CATALOGUE_MANUALS);
 

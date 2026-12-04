@@ -391,7 +391,8 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
       </div>
       <div className="muted text-sm detail-2">{def.personality}</div>
       <Nature def={def} />
-      <span className="muted text-sm detail-2">{bondWord(aff, heartProgress(s, def.id).won, def.gender)}</span>
+      {/* A stranger's card says "Stranger" already: the line for how close you are waits for any warmth. */}
+      {aff > 0 && <span className="muted text-sm detail-2">{bondWord(aff, heartProgress(s, def.id).won, def.gender)}</span>}
       <div className="spread">
         <span style={{ color: stage.color }}>{stage.name}</span>
         {/* A rival has a second measure, the rivalry, which the vow also asks for: named on the same

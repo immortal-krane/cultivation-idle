@@ -1,4 +1,5 @@
 import { RANK, VALENCE } from './palette';
+import { pavilionShelf } from './pathManuals';
 import type { Modifier, RootGrade } from './types';
 
 // Sects, ranks, treasuries and scripture pavilions. See docs/SPEC.md (M4) §2.
@@ -270,6 +271,9 @@ export const SECTS: SectDef[] = [
     ],
   },
 ];
+// Every pavilion shelves the routes' pavilion scrolls (roadmap stage 64, data/pathManuals.ts).
+for (const s of SECTS) s.library.push(...pavilionShelf());
+
 
 /**
  * The sects of the Upper Lands (ElOP: more sects in the upper realm, more paths to walk). The six

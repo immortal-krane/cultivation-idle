@@ -41,6 +41,8 @@ import { useGame } from '../useGame';
 import { useSettings } from '../../platform/settings';
 import { DuelPlaybackChoice, DuelReplay, DuelRules, type DuelShow } from '../DuelReplay';
 import { deedOutlookLine } from '../../engine/systems/natures';
+import { ARENA_PURSE_PER_ROUND, ARENA_REALM_PRICE, GAUNTLET_ROUNDS, WARD_GUARD_FORM, WARD_GUARD_TARGETED, WARD_HP_SHARE, WARD_ROUNDS, WARD_TARGETED } from '../../data/arena';
+import { arenaBlocker, arenaOpen, type ArenaRun, type ArenaTrial, type WardStance } from '../../engine/systems/arena';
 
 /**
  * The Martial Stage: one place for every fight that is against a person rather than a beast.
@@ -55,13 +57,14 @@ import { deedOutlookLine } from '../../engine/systems/natures';
  * Heavenly Ranking and your friends) are on a page of their own, Fellow Daoists.
  */
 
-type Tab = 'stele' | 'upper' | 'rivals' | 'open' | 'wagers' | 'bouts';
+type Tab = 'stele' | 'upper' | 'rivals' | 'open' | 'arena' | 'wagers' | 'bouts';
 
 const TABS: [Tab, string][] = [
   ['stele', 'The Stele'],
   ['upper', 'The Upper Slab'],
   ['rivals', 'Rivals'],
   ['open', 'Open Tournament'],
+  ['arena', 'The Arena'],
   ['wagers', 'Wagers'],
   ['bouts', 'Sect Bouts'],
 ];
@@ -73,8 +76,10 @@ export function MartialStagePage() {
   const [chosenTab, setTab] = usePageTab<Tab>('martial', TAB_IDS, 'stele');
   // The Upper Slab is a tab only once it has opened to you (at Spirit Severing).
   const upperOpen = upperSlabOpen(s);
-  const tab = chosenTab === 'upper' && !upperOpen ? 'stele' : chosenTab;
-  const tabs = TABS.filter(([id]) => id !== 'upper' || upperOpen);
+  // The Arena likewise, from Core Formation.
+  const arenaIsOpen = arenaOpen(s);
+  const tab = (chosenTab === 'upper' && !upperOpen) || (chosenTab === 'arena' && !arenaIsOpen) ? 'stele' : chosenTab;
+  const tabs = TABS.filter(([id]) => (id !== 'upper' || upperOpen) && (id !== 'arena' || arenaIsOpen));
   const [message, setMessage] = useState<string | null>(null);
   const { duelPlayback } = useSettings();
   const [duel, setDuel] = useState<DuelShow | null>(null);
@@ -160,6 +165,7 @@ export function MartialStagePage() {
       {tab === 'upper' && <UpperSlab onDuel={onDuel} />}
       {tab === 'rivals' && <RivalRoster />}
       {tab === 'open' && <OpenTournament />}
+      {tab === 'arena' && <ArenaPanel />}
       {tab === 'wagers' && <Wagers />}
       {tab === 'bouts' && <SectBouts />}
     </div>
@@ -492,6 +498,95 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
           );
         })}
       </div>
+    </>
+  );
+}
+
+/**
+ * The Arena (stage 66; engine/systems/arena.ts): two trials, each tried once a day, fought to the
+ * fall with what you have left carried from bout to bout. The stage 62 walk is where it will stand
+ * later; until then it is fought here.
+ */
+function ArenaPanel() {
+  const game = useGame();
+  const s = game.state;
+  const [run, setRun] = useState<ArenaRun | null>(null);
+  const [stance, setStance] = useState<WardStance>('press');
+  const roundPay = Math.round(ARENA_PURSE_PER_ROUND * ARENA_REALM_PRICE ** s.player.realm);
+  const a = s.arena;
+  const trials: { id: ArenaTrial; name: string; rounds: number; says: string }[] = [
+    {
+      id: 'gauntlet',
+      name: 'The Gauntlet',
+      rounds: GAUNTLET_ROUNDS,
+      says: `Survive ${GAUNTLET_ROUNDS} rounds, one fighter after another, each a little nearer your own strength. What you lose in one bout you carry into the next, with a short breath between.`,
+    },
+    {
+      id: 'ward',
+      name: 'The Ward',
+      rounds: WARD_ROUNDS,
+      says: `Protect an outer-sect junior through ${WARD_ROUNDS} rounds. She has ${pct(WARD_HP_SHARE)} of your vitality and no armour, and the foe goes for her. If she falls, the trial ends.`,
+    },
+  ];
+  const fellText = (r: ArenaRun) => (r.fell === 'ward' ? 'Your junior went down.' : r.fell === 'time' ? 'The bell rang on a bout you could not finish.' : r.fell === 'you' ? 'You went down.' : '');
+  return (
+    <>
+      <section className="panel col mb-4">
+        <h3>The Arena</h3>
+        <span className="muted text-sm detail-2">
+          A walled ring below the stele, for fighters between Core Formation and the immortal realms. Each trial is tried once a day. It pays for each round won, never
+          for a loss.
+        </span>
+        <div className="kv">
+          <span>Each round won</span>
+          <span>{fmt(roundPay)} stones</span>
+          <span>Best Gauntlet</span>
+          <span>
+            {a?.best ?? 0} of {GAUNTLET_ROUNDS} rounds
+          </span>
+          <span>Trials finished</span>
+          <span>
+            {a?.gauntlets ?? 0} Gauntlets, {a?.wards ?? 0} Wards
+          </span>
+        </div>
+      </section>
+      {trials.map((t) => {
+        const blocked = arenaBlocker(s, t.id);
+        return (
+          <section key={t.id} className="panel col mb-4">
+            <h3>{t.name}</h3>
+            <span className="muted text-sm">{t.says}</span>
+            {t.id === 'ward' && (
+              <label className="col text-sm" style={{ gap: 4 }}>
+                <span className="muted">How you stand</span>
+                <SteadySelect value={stance} onChange={(e) => setStance(e.target.value as WardStance)}>
+                  <option value="press">{`Press the attack: she takes ${pct(WARD_TARGETED)} of the blows`}</option>
+                  <option value="guard">{`Guard her: she takes ${pct(WARD_GUARD_TARGETED)}, you strike at ${pct(WARD_GUARD_FORM)}`}</option>
+                </SteadySelect>
+              </label>
+            )}
+            {blocked ? (
+              <span className="muted text-sm">{blocked}</span>
+            ) : (
+              <ConfirmButton
+                className="primary"
+                question={`Step into ${t.name}? You fight until you fall or win all ${t.rounds} rounds.`}
+                confirm="Step into the ring"
+                onConfirm={() => setRun(game.runArena(t.id, t.id === 'ward' ? stance : undefined))}
+              >
+                Begin
+              </ConfirmButton>
+            )}
+          </section>
+        );
+      })}
+      {run && (
+        <section className="panel col mb-4" aria-live="polite">
+          <h3>{run.won ? 'All rounds won' : `${run.rounds} of ${run.trial === 'gauntlet' ? GAUNTLET_ROUNDS : WARD_ROUNDS} rounds`}</h3>
+          {!run.won && <span className="muted text-sm">{fellText(run)}</span>}
+          <span>{run.purse > 0 ? `${fmt(run.purse)} spirit stones` : 'No purse'}</span>
+        </section>
+      )}
     </>
   );
 }

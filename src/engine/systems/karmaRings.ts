@@ -12,7 +12,7 @@ import {
   type BloodMode,
   type RingId,
 } from '../../data/karmaRings';
-import type { MonsterDef } from '../../data/combat';
+import type { MonsterDef } from '../../data/types';
 import { alignmentOf } from '../../data/sects';
 import type { Modifier } from '../../data/types';
 import { addStat, type GameContext, type GameState } from '../state';

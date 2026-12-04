@@ -1,3 +1,4 @@
+import { QueueHoldLine } from '../QueueHold';
 import { KeepUp } from '../KeepUp';
 import { SPECIES_BY_EGG } from '../../data/beasts';
 import { eggCheck, incubatorCount } from '../../engine/systems/beasts';
@@ -868,30 +869,34 @@ function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; 
       )}
       {sel && (
         <>
-          <div className="ring-detail-head">
-            <span className="text-2xl" aria-hidden="true">
-              {sel.icon}
-            </span>
-            <div className="ring-detail-title">
-              <h2 ref={heading} tabIndex={-1}>
-                {itemName(sel.id)} <FavStar fav={`item:${sel.baseId ?? sel.id}`} name={itemName(sel.id)} />
-              </h2>
-              <span className="tag">{sel.category}</span>
+          {/* Its name and what you can do with it: kept at the top of a phone's sheet while the rest
+              is read (roadmap stage 66: the main action stays within reach). */}
+          <div className="ring-detail-top">
+            <div className="ring-detail-head">
+              <span className="text-2xl" aria-hidden="true">
+                {sel.icon}
+              </span>
+              <div className="ring-detail-title">
+                <h2 ref={heading} tabIndex={-1}>
+                  {itemName(sel.id)} <FavStar fav={`item:${sel.baseId ?? sel.id}`} name={itemName(sel.id)} />
+                </h2>
+                <span className="tag">{sel.category}</span>
+              </div>
+              <button className="small ring-detail-close" onClick={onClose} aria-label="Close the item">
+                <CloseMark />
+              </button>
             </div>
-            <button className="small ring-detail-close" onClick={onClose} aria-label="Close the item">
-              <CloseMark />
-            </button>
+            {held.length > 1 && (
+              <div className="row wrap" role="group" aria-label="Grade" style={{ gap: 4 }}>
+                {held.map((id) => (
+                  <button key={id} className={`small ${id === selId ? 'active' : ''}`} aria-pressed={id === selId} onClick={() => setGrade(id)}>
+                    {gradeName(id) || 'Plain'} ×{fmt(s.bank[id], 0)}
+                  </button>
+                ))}
+              </div>
+            )}
+            <ItemActions sel={sel} />
           </div>
-          {held.length > 1 && (
-            <div className="row wrap" role="group" aria-label="Grade" style={{ gap: 4 }}>
-              {held.map((id) => (
-                <button key={id} className={`small ${id === selId ? 'active' : ''}`} aria-pressed={id === selId} onClick={() => setGrade(id)}>
-                  {gradeName(id) || 'Plain'} ×{fmt(s.bank[id], 0)}
-                </button>
-              ))}
-            </div>
-          )}
-          <ItemActions sel={sel} />
           {sel.equip && (
             <>
               <WornBeside itemId={sel.id} />
@@ -961,6 +966,7 @@ function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; 
               💠 <Num n={sellValue(s, sel.id)} />
             </span>
           </div>
+          <QueueHoldLine itemId={sel.id} />
           <PillPreviewLine itemId={sel.id} />
           <StudyLine itemId={sel.id} />
           <EggPlace itemId={sel.id} />

@@ -76,10 +76,10 @@ export const WOUNDS: Record<WoundId, WoundDef> = {
 
 export const WOUND_IDS = Object.keys(WOUNDS) as WoundId[];
 
-/** The wound a foe leaves: a soul blow scars the soul, water chills the qi, wood poisons, the rest crack meridians. */
+/** The wound a foe leaves: a soul blow scars the soul, water and ice chill the qi, wood poisons, the rest crack meridians. */
 export function woundFrom(foe: { damageType: string; element?: string | null }): WoundId {
   if (foe.damageType === 'soul') return 'soulScar';
-  if (foe.element === 'water') return 'coldQi';
+  if (foe.element === 'water' || foe.element === 'ice') return 'coldQi';
   if (foe.element === 'wood') return 'poisoned';
   return 'crackedMeridians';
 }

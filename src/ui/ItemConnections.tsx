@@ -74,13 +74,19 @@ function UseRow({ use, here }: { use: ItemUse; here?: string }) {
   const s = useGame().state;
   const go = useGo();
   const page = use.page;
-  const open = !!page && page !== here && isUnlocked(s, page.startsWith('skill:') ? page : page.split(':')[0]);
+  const unlocked = !!page && isUnlocked(s, page.startsWith('skill:') ? page : page.split(':')[0]);
+  const open = unlocked && page !== here;
+  // Uses are listed before their page opens, so say why there is no Go (as a source does).
+  const shut = !!page && !unlocked;
   return (
     <span className="spread text-xs" style={{ gap: 6, alignItems: 'flex-start' }}>
-      <span className="muted">
-        {use.verb && <strong>{use.verb}: </strong>}
-        {use.text}
-        <span className="faint"> · {USE_EFFECT_WORDS[use.spends ?? 'spent']}</span>
+      <span className="col" style={{ gap: 0 }}>
+        <span className="muted">
+          {use.verb && <strong>{use.verb}: </strong>}
+          {use.text}
+          <span className="faint"> · {USE_EFFECT_WORDS[use.spends ?? 'spent']}</span>
+        </span>
+        {shut && <span className="faint">A page you have not opened yet</span>}
       </span>
       {open && (
         <button className="small" onClick={() => go(use.to ?? page!, use.focus)} title="Opens the page; nothing is used until you choose there">

@@ -1,4 +1,6 @@
 import { LANDMARKS } from '../../data/explore';
+import { finishedThisLife } from './routes';
+import type { RouteId } from '../../data/routes';
 import { ITEMS } from '../../data/items';
 import { REGIONS } from '../../data/combat';
 import { REALMS, realmStageName } from '../../data/realms';
@@ -168,15 +170,34 @@ export function dismissBeat(g: GameContext): void {
   g.invalidate();
 }
 
-export function chooseBeat(g: GameContext, choiceId: string): boolean {
+/**
+ * The ways a finished route opens of taking a beat's choices (roadmap stage 64): each is one of the
+ * choices, worded and answered its own way, for a route finished in this life.
+ */
+export function earnedChoices(state: GameState, b: StoryBeat): { choice: StoryChoice; route: RouteId; label: string }[] {
+  const out: { choice: StoryChoice; route: RouteId; label: string }[] = [];
+  for (const c of b.choices ?? []) for (const e of c.earned ?? []) if (finishedThisLife(state, e.route)) out.push({ choice: c, route: e.route, label: e.label });
+  return out;
+}
+
+/** What came of a choice, as it was taken: its own words, or a route's way of taking it. */
+export function choiceResult(state: GameState, b: StoryBeat, c: StoryChoice): string[] {
+  const route = state.story.earned?.[b.id];
+  return (route && c.earned?.find((e) => e.route === route)?.result) || c.result;
+}
+
+export function chooseBeat(g: GameContext, choiceId: string, route?: RouteId): boolean {
   const s = g.state;
   const b = currentBeat(s);
   const c = b?.choices?.find((x) => x.id === choiceId);
   if (!b || !c || s.story.choices[b.id] || choiceBlocker(s, c.effect)) return false;
+  const way = route ? c.earned?.find((e) => e.route === route) : undefined;
+  if (route && (!way || !finishedThisLife(s, route))) return false;
   applyEffect(g, c.effect);
   // Stays on screen so its result can be read; dismissBeat moves on.
   s.story.choices[b.id] = c.id;
-  g.log(`📜 ${b.title}: ${c.label}.`, 'realm');
+  if (way) (s.story.earned ??= {})[b.id] = way.route;
+  g.log(`📜 ${b.title}: ${way ? way.label : c.label}.`, 'realm');
   g.invalidate();
   return true;
 }

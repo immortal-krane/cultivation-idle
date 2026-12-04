@@ -1,7 +1,8 @@
 import { METHOD_RANKS_PER_REALM } from '../../data/bodyRoad';
+import { heldText, roadHeld } from './routes';
 import { TYRANTS_FRAME_ID } from '../../data/roots';
 import { abilityValue } from './daoAbilities';
-import { BODY_METHOD_BY } from '../../data/bodyMethods';
+import { BODY_METHOD_BY, PATH_METHOD_OFF_PATH } from '../../data/bodyMethods';
 import { TECHNIQUES } from '../../data/combat';
 import { oldGradeStep } from '../../data/grades';
 import { realmStageName, realmTitle } from '../../data/realms';
@@ -20,6 +21,7 @@ import {
   SOUL_GUARD_RANK,
   SOUL_MENDING,
   SOUL_METHOD_BY,
+  CLEAR_BELL_INSIGHT,
   SOUL_PILL,
   SOUL_RANK_BONUS,
   SOUL_RANK_BY,
@@ -352,6 +354,9 @@ export function soulTrialBlocker(state: GameState): string | null {
   if (!next) return 'There is no rank beyond the Eternal Soul.';
   if (s.rank < AWAKENED_RANK) return 'The first realms have no trial: they go on by themselves.';
   if (!atPeak(state)) return `Nurture it to the peak of ${soulRankName(s.rank)} first.`;
+  // A route under way on the Soul road holds its next trial (roadmap stage 64, systems/routes.ts).
+  const route = roadHeld(state, 'soul');
+  if (route) return `${heldText(route)}.`;
   if (state.player.realm < next.realmReq) return `${next.name} asks for ${realmTitle(next.realmReq)}.`;
   const talent = soulTalent(state);
   if (next.rank > talent.ceiling) return `A ${talent.strength} soul goes no higher than ${soulRankName(talent.ceiling)}. Mend it first.`;
@@ -631,11 +636,21 @@ export function sightManualHeld(state: GameState): boolean {
 
 /** The Soul Arts you have learned, and so may hold as your Soul Manual. */
 export function knownSoulMethods(state: GameState): string[] {
-  return state.player.learnedTechniques.filter((id) => SOUL_METHOD_BY[id]);
+  return [...state.player.learnedTechniques, ...(state.player.foundMethods ?? [])].filter((id) => SOUL_METHOD_BY[id]);
 }
 
 export function knownBodyMethods(state: GameState): string[] {
-  return state.player.learnedTechniques.filter((id) => BODY_METHOD_BY[id]);
+  return [...state.player.learnedTechniques, ...(state.player.foundMethods ?? [])].filter((id) => BODY_METHOD_BY[id]);
+}
+
+/** The fight-or-sitting trigger of the soul method held, for a method of its own (stage 64), or null. */
+export function soulTrigger(state: GameState): 'pressingGaze' | 'clearBell' | 'smallWorld' | null {
+  return (state.soul.method && SOUL_METHOD_BY[state.soul.method]?.own?.trigger) || null;
+}
+
+/** A body or soul method's name: its art's, or its own for one learned from its own scroll (stage 64). */
+export function methodName(id: string): string {
+  return BODY_METHOD_BY[id]?.own?.name ?? SOUL_METHOD_BY[id]?.own?.name ?? TECHNIQUES[id]?.name ?? id;
 }
 
 export function setSoulMethod(g: GameContext, id: string | null): void {
@@ -656,8 +671,8 @@ export function setBodyMethod(g: GameContext, id: string | null): void {
  * became bands (2026-11-11).
  */
 function methodPower(techniqueId: string): number {
-  const t = TECHNIQUES[techniqueId];
-  return t ? 0.7 + 0.07 * oldGradeStep(t.realm ?? 0) : 1;
+  const realm = TECHNIQUES[techniqueId]?.realm ?? BODY_METHOD_BY[techniqueId]?.own?.realm ?? SOUL_METHOD_BY[techniqueId]?.own?.realm;
+  return realm !== undefined ? 0.7 + 0.07 * oldGradeStep(realm) : 1;
 }
 
 /** What the soul gives: its depth, and its manual's focus at that depth. */
@@ -676,11 +691,19 @@ export function soulModifiers(state: GameState): Modifier[] {
 
 /** What the body method gives, at the body's rank. */
 export function bodyMethodModifiers(state: GameState): Modifier[] {
-  const def = state.bodyMethod ? BODY_METHOD_BY[state.bodyMethod] : null;
+  return state.bodyMethod ? bodyMethodModifiersFor(state, state.bodyMethod) : [];
+}
+
+/** What a body method would give if held, at the body's rank and on your path now. */
+export function bodyMethodModifiersFor(state: GameState, id: string): Modifier[] {
+  const def = BODY_METHOD_BY[id];
   if (!def) return [];
   // It grows with the body's rank, and with each body realm on the Body Road (data/bodyRoad.ts).
   const rank = currentBody(state).rank + (state.bodyRoad?.realm ?? 0) * METHOD_RANKS_PER_REALM;
-  return def.perRank.map(([key, v]) => ({ key, value: Math.round(v * rank * methodPower(def.techniqueId) * 10) / 10 }));
+  // A path's own method (stage 64) gives all of itself on its path, PATH_METHOD_OFF_PATH elsewhere; its drawback too.
+  const share = def.own && def.own.path !== state.player.activePath ? PATH_METHOD_OFF_PATH : 1;
+  const parts = [...def.perRank, ...(def.own?.drawback ?? [])];
+  return parts.map(([key, v]) => ({ key, value: Math.round(v * rank * methodPower(def.techniqueId) * share * 10) / 10 }));
 }
 
 export function soulModifierSources(state: GameState): ModifierSource[] {
@@ -688,6 +711,13 @@ export function soulModifierSources(state: GameState): ModifierSource[] {
   const soul = soulModifiers(state);
   if (soul.length) out.push({ source: soulStageName(state), modifiers: soul });
   const body = bodyMethodModifiers(state);
-  if (body.length && state.bodyMethod) out.push({ source: `${TECHNIQUES[state.bodyMethod]?.name ?? 'Body method'} (body method)`, modifiers: body });
+  if (body.length && state.bodyMethod) out.push({ source: `${methodName(state.bodyMethod)} (body method)`, modifiers: body });
+  // A soul method of its own (stage 64): what it gives in a sitting, and what it costs, while held.
+  const own = state.soul.method ? SOUL_METHOD_BY[state.soul.method]?.own : undefined;
+  if (own) {
+    const mods: Modifier[] = (own.drawbackMods ?? []).map(([key, value]) => ({ key, value }));
+    if (own.trigger === 'clearBell') mods.unshift({ key: 'insightPct', value: CLEAR_BELL_INSIGHT });
+    if (mods.length) out.push({ source: `${own.name} (soul method)`, modifiers: mods });
+  }
   return out;
 }

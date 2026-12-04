@@ -1,4 +1,5 @@
 import { chancePct } from '../oddsText';
+import { methodSource } from '../MethodSource';
 import { KeepUpSeat } from '../KeepUp';
 import { wholeOrZero } from '../numberField';
 import { Fragment, useState } from 'react';
@@ -16,6 +17,7 @@ import {
   INCENSE_ID,
   SOUL_FOCUS,
   SOUL_METHOD_BY,
+  SOUL_METHODS,
   MARGIN_SEE_BLOW,
   MARGIN_SEE_DOOR,
   palaceArtMult,
@@ -39,6 +41,7 @@ import {
   atPeak,
   deepHoursFunded,
   knownSoulMethods,
+  methodName,
   mendBlocker,
   mendingCost,
   needsAnchor,
@@ -545,14 +548,57 @@ function MethodPanel() {
             <option value="">· None ·</option>
             {known.map((id) => (
               <option key={id} value={id}>
-                {TECHNIQUES[id]?.name} ({SOUL_FOCUS[SOUL_METHOD_BY[id].focus].name}, pace ×{SOUL_METHOD_BY[id].pace})
+                {methodName(id)} ({SOUL_FOCUS[SOUL_METHOD_BY[id].focus].name}, pace ×{SOUL_METHOD_BY[id].pace})
               </option>
             ))}
           </select>
           {method && <span className="muted text-sm">{SOUL_FOCUS[method.focus].line}</span>}
+          {method?.own && (
+            <span className="text-sm">
+              {method.own.gives} <span className="warning-text">{method.own.drawback}</span>
+            </span>
+          )}
         </>
       )}
+      <OwnSoulMethodsFold />
     </section>
+  );
+}
+
+/**
+ * The soul methods of their own (roadmap stage 64): where each is found, what it does and what it
+ * costs, and its pace against the one you hold.
+ */
+function OwnSoulMethodsFold() {
+  const s = useGame().state;
+  const known = new Set(knownSoulMethods(s));
+  const held = s.soul.method ? SOUL_METHOD_BY[s.soul.method] : null;
+  const own = SOUL_METHODS.filter((m) => m.own);
+  return (
+    <details className="art-fold">
+      <summary className="text-sm">Methods of their own ({own.filter((m) => known.has(m.techniqueId)).length} of {own.length} found)</summary>
+      <div className="col stack-1">
+        {own.map((m) => (
+          <div key={m.techniqueId} className="col text-sm" style={{ gap: 2 }}>
+            <span>
+              <strong className={known.has(m.techniqueId) ? '' : 'faint'}>{m.own!.name}</strong>{' '}
+              <span className="faint">
+                · {SOUL_FOCUS[m.focus].name} · pace ×{m.pace}
+              </span>
+            </span>
+            <span className="muted text-xs">{methodSource(m.techniqueId)}</span>
+            <span className="text-xs">
+              {m.own!.gives} <span className="warning-text">{m.own!.drawback}</span>
+            </span>
+            {known.has(m.techniqueId) && held && held.techniqueId !== m.techniqueId && (
+              <span className="faint text-xs">
+                Against yours: pace ×{m.pace} for ×{held.pace}, {SOUL_FOCUS[m.focus].name} for {SOUL_FOCUS[held.focus].name}.
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    </details>
   );
 }
 

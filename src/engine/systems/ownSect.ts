@@ -1,3 +1,4 @@
+import { CORE_TIERS, coreId } from '../../data/beastCores';
 import { ITEMS } from '../../data/items';
 import { wardMult } from './quietRealms';
 import { abilityValue } from './daoAbilities';
@@ -22,6 +23,7 @@ import {
   hallCap,
   MAX_GROUNDS,
   sectBand,
+  type SectBand,
   FOUND_COST,
   FOUND_REALM_REQ,
   gateStrength,
@@ -125,6 +127,27 @@ export function foundSect(
 function some(s: GameState, amount: number): number {
   const whole = Math.floor(amount);
   return whole + (chance(s.rng, amount - whole) ? 1 : 0);
+}
+
+/** The core tier a band's Beast Garden herds of itself. */
+export function bandCoreTier(band: SectBand): number {
+  return Number(band.core.replace('beast_core_', '')) || 1;
+}
+
+/**
+ * What the Beast Garden herds (Inirlan, 2026-11-10; roadmap stage 66): the tier you chose, at or below
+ * the band's own, and twice as many for each tier lower, so the herd is worth about the same in cores.
+ */
+export function herdedCore(state: GameState, band: SectBand): { tier: number; id: string; mult: number } {
+  const top = bandCoreTier(band);
+  const tier = Math.max(1, Math.min(top, state.ownSect.herdCore ?? top));
+  return { tier, id: coreId(tier), mult: 2 ** (top - tier) };
+}
+
+/** Choose the core tier the Beast Garden herds, or null for the band's own. */
+export function setHerdCore(state: GameState, tier: number | null): void {
+  if (tier === null) delete state.ownSect.herdCore;
+  else state.ownSect.herdCore = Math.max(1, Math.min(CORE_TIERS, Math.round(tier)));
 }
 
 /** The sect's band (data/ownSect.ts, SECT_BANDS): its strongest disciple's realm, no higher than yours. */
@@ -724,7 +747,8 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
   const garden = hallLevel(s, 'beastGarden');
   const herding = work.herding ?? 0;
   if (garden > 0 && herding > 0) {
-    addPending(s, band.core, some(s, herding * (0.006 + 0.0025 * garden)));
+    const herd = herdedCore(s, band);
+    addPending(s, herd.id, some(s, herding * (0.006 + 0.0025 * garden) * herd.mult));
     // And meat, which is most of what keeping beasts gives anyone (a player's Gu went hungry).
     addPending(s, 'beast_meat', some(s, herding * (0.3 + 0.1 * garden)));
     if (chance(s.rng, Math.min(0.03, 0.003 * garden))) {

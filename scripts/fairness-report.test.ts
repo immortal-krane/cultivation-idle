@@ -196,6 +196,18 @@ describe.skipIf(!RUN)('fairness report', () => {
       const worstCommon = Math.max(rootMedians[3][col]!, rootMedians[4][col]!, rootMedians[5][col]!);
       finds.push(`Roots: at ${REALMS[lastAll].name} the Heavenly Root takes ${fmtH(heaven)}, the Human ${fmtH(human)} (×${(human / heaven).toFixed(1)}), the slowest ordinary grade ${fmtH(worstCommon)} (×${(worstCommon / heaven).toFixed(1)}). Target: rare roots up to about ×2.`);
     }
+    // How many seeds missed each realm inside the time limit, and the slowest that made it (stage 67):
+    // a median hides both.
+    md.push('', `Seeds that did not reach each realm within ${ROOT_HOURS} hours (of ${ROOT_SEEDS}), and the slowest seed that did:`, '');
+    md.push('| Root | ' + realmsShown.map((r) => REALMS[r].name).join(' | ') + ' |', '|---|' + realmsShown.map(() => '---').join('|') + '|');
+    rootRuns.forEach((r) => {
+      const cells = realmsShown.map((realm) => {
+        const hs = r.runs.map((x) => x.realmHours[realm]).filter((h): h is number => h !== null);
+        const missed = r.runs.length - hs.length;
+        return hs.length ? `${missed} missed · slowest ${fmtH(Math.max(...hs))}` : `${missed} missed`;
+      });
+      md.push(`| ${r.label} | ${cells.join(' | ')} |`);
+    });
     const stuck = rootRuns.filter((r, i) => rootMedians[i].some((h) => h === null));
     if (stuck.length) finds.push(`Roots that did not reach ${REALMS[ROOT_UNTIL].name} in ${ROOT_HOURS} hours (median): ${stuck.map((r) => r.label).join('; ')}.`);
 

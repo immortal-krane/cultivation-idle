@@ -249,7 +249,7 @@ export function castByHand(g: GameContext, slot: number, target: MonsterDef | nu
   if (t.damageMult && target) {
     const mult = (t.damageMult + (t.damagePerResource ?? 0) * consumed) * eff * (target.boss && t.bossMult ? t.bossMult : 1) * arrowMult * (t.id === s.soul.palaceArt ? palaceArtMult(s.soul.rank) : 1);
     const type = t.damageType ?? PATHS[t.path].damageType;
-    for (let i = 0; i < (t.hits ?? 1); i++) blows.push(artBlowAt(g, target, mult, type, t.element ?? null, t.cannotMiss));
+    for (let i = 0; i < (t.hits ?? 1); i++) blows.push(artBlowAt(g, target, mult, type, t.element ?? null, t.cannotMiss, t.nature));
   }
   addStat(s, `cast_${t.id}`);
   addStat(s, 'artsByHand');
