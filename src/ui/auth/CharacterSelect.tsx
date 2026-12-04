@@ -5,6 +5,7 @@ import { NEWER_SAVE_NOTE, session } from '../../platform/session';
 import type { SlotSummary } from '../../platform/cloudSaves';
 import { BrandRoundel, RealmEmblem } from '../art/Art';
 import { ConfirmButton } from '../components';
+import { reloadToNewest } from '../pwa/reloadToNewest';
 import { useSession } from './useSession';
 
 function duration(sec: number): string {
@@ -81,7 +82,7 @@ export function CharacterSelect() {
           {(error ?? snap.message) === NEWER_SAVE_NOTE && (
             <>
               {' '}
-              <button className="small" onClick={() => window.location.reload()}>
+              <button className="small" onClick={() => void reloadToNewest()}>
                 Reload now
               </button>
             </>

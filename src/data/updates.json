@@ -1,58 +1,177 @@
 [
   {
-    "date": "2026-12-02",
-    "title": "Fights that read the moment",
+    "date": "2026-12-04",
+    "title": "Routes, ice and karma",
+    "intro": "Routes (Legacy page, Routes)",
+    "sections": [
+      {
+        "heading": "What changed",
+        "items": [
+          "Three routes, one for each road: the Nine-Turn Core (qi), the Unbroken Frame (body) and the Lantern in the Dreaming Sea (soul).",
+          "Each is found once through three clues, then kept for every life. Taken up, it holds its road's next breakthrough until its three trials are done, or you set it aside.",
+          "Finishing one gives a reward for the rest of that life, a signature art that fires by itself on any path, and a gift to every later life."
+        ]
+      },
+      {
+        "heading": "Manuals and methods",
+        "items": [
+          "Fourteen new body methods, one for each combat path, carried by bosses or kept in the sect scripture pavilion (Physique page).",
+          "New middle tiers of qi and soul methods (Qi Cultivation and Soul Cultivation pages). Each card says where its scroll is found.",
+          "Some story choices now open only to those who earned them.",
+          "Ice, karma and death (Combat)",
+          "Ice is its own element: strong on wood, melted by fire. Frost beasts and frost arts are ice now, and icy arts chill, freeze and shatter.",
+          "A new soul art, Hoarfrost Thought, at Soul level 8 (Soul Cultivation page).",
+          "Karmic and death blows: the dead shrug off death, demons fear karma, and the heavens resist it.",
+          "The karmic and the demonic path (Character page, Karma tab)",
+          "Rings of Karma: a gold ring for kind deeds and a red one for cruel ones, kept across lives, each turn a gift for its path.",
+          "Blood Refining for the Demonic: cultivate fast from what you slay, at a cost to your heart. Its switch is on the Combat page.",
+          "Life as a price (Character page)",
+          "Draw life essence from your own years, for three heaven-defying pills at the Alchemy furnace.",
+          "Secrets of the Heavens at Divination: pay years for a Dao secret, a glimpse of the future or a kinder storm."
+        ]
+      },
+      {
+        "heading": "The mask, your town and the world",
+        "items": [
+          "A mask is its own face now, with its own relations; while you wear it, your sect, partner and abode stand apart (Character page, Your Name).",
+          "The town below your abode grows on: city, kingdom, empire and a world, each gated by realm and Daos (Cave Abode page).",
+          "Trapped floors in secret realms, passed by evasion or sense.",
+          "Violent weather, one day in six, in the lower world and under the heavenly calamity."
+        ]
+      },
+      {
+        "heading": "Arena and allies",
+        "items": [
+          "The Arena, from Core Formation: the Gauntlet and the Ward, one try a day each (Martial Stage, Arena tab).",
+          "A standing order for an immortal material, from Earth Immortal (The World, end of the merchants' rounds).",
+          "With the Dao of Darkness at Dao Seed, your shadow stands up and fights beside you (Dao page, Darkness card)."
+        ]
+      },
+      {
+        "heading": "Beasts and crafts",
+        "items": [
+          "Beasts of two different kinds can cross, from Beast Taming 50. The pen shows the young's kind, purity and odds before you pair them.",
+          "Send a spare beast out to hunt for meat, feathers and parts, offline too (Beast Taming).",
+          "The pond breeds every pair, and grows with the Spirit Spring.",
+          "Blend up to two pure bloodlines into your family line (Bloodlines tab).",
+          "Your crafting queue warns you before a sale or gift takes what it is counting on."
+        ]
+      },
+      {
+        "heading": "From your reports",
+        "items": [
+          "Tribulation resistance counts for more as it doubles, and you can court a harder storm for a better breakthrough (Breakthrough panel).",
+          "Your realm emblem sits beside your name; your second path's arts show their own row in combat.",
+          "A gate warden: post a combat puppet to hold a besieged town (World Events, Invasions).",
+          "Bodies you climbed past keep a little of their gift (Physique page, Bodies outgrown).",
+          "Fixed: the epoch supplies bar, the Moonlit Bai Ze egg with Beast Taming mastered, walking in abode rooms, resolve shown with long decimals, and the pill keep-up wording.",
+          "Crit past 60% counts half, and the natal weapon's crit no longer grows with tempering.",
+          "A stranger's card on the Dao Companion page is shorter."
+        ]
+      }
+    ],
+    "next": "a whole world to walk."
+  },
+  {
+    "date": "2026-12-03",
+    "title": "What you asked for",
     "intro": "",
     "sections": [
       {
-        "heading": "Arts that work together",
+        "heading": "Fixes",
         "items": [
-          "A blow with an element leaves a mark on the foe, and the next element can react with it: eight reactions in all.",
-          "Named combos: two arts of your path that feed each other, used within a few seconds, found once and kept in every life.",
-          "Every path's resource surges when it is full, as the sword's always did.",
-          "Each mastery tier gives a clear gift, and at Great Perfection breakers can break a blow and waiters can open the guard.",
-          "Art cards show the art's job, its next gift and the combos you have found; the Codex lists reactions and combos."
+          "Guarding a friend's breakthrough can be kept now: 48 minutes to give your 30 minutes of watch, time away counts, and their ask waits while you are in seclusion.",
+          "Leaving a master by the Facing Trial no longer brings The Empty Seat.",
+          "Steady the core keeps what you have sat when you switch to \"Form it when ready\".",
+          "A far-land deed only asks as many roads as the map open to you holds.",
+          "Wheel-Worn Soul counts your reincarnations.",
+          "You can drive raiders out of your abode while in seclusion.",
+          "The opened-pages count no longer reads 46 of 45.",
+          "Friends and companions (Fellow Daoists page)",
+          "Open all gifts at once, and send every friend a red envelope with one button.",
+          "Friends who mind something kind you did no longer turn into sworn enemies over it.",
+          "An automatic answer to a martial-stage challenge now says in the Chronicle who minded it.",
+          "Companion requests wait while you are in seclusion."
         ]
       },
       {
-        "heading": "Before and after the fight",
+        "heading": "Crafts",
         "items": [
-          "A foe a realm or more above you presses on you for the first seconds; a strong Dao Heart shrugs it off.",
-          "Hold back against weaker foes: fight them at their measure for twice the insight and more rare drops.",
-          "With enough Spiritual Sense you feel a boss or terror coming, and your first shield talisman goes up.",
-          "A fight lost, or won at death's door, can leave a wound for a few hours, healed by rest, the right pill or a town doctor.",
-          "New settings: Flashes and shake, apart from Reduced motion, and battle advice for new cultivators."
+          "A fishing rod, forged at the anvil in every grade (Forging page), set up on the Fishing page.",
+          "The Wooden Gatherer Puppet fishes with your bait (Puppet Workshop).",
+          "Worker layouts: save up to five, lay one out, or fill every empty slot with one puppet (Puppet Workshop).",
+          "Merge every pair of weapons at once (Forging, Gear work).",
+          "Beast Taming and Spirit Farming have the \"Gear for\" row like every other craft.",
+          "The union market shows how many of each item you hold.",
+          "Soul-Calming Incense can be ticked in Keep up."
         ]
       },
       {
-        "heading": "Foes that learn, and harder dungeons",
+        "heading": "Your abode and beasts",
         "items": [
-          "Bosses and land terrors learn an art you lean on, and the next life's boss remembers your favourite.",
-          "Chaos dungeons open after ten clears: every foe has a habit, healing is short, and a cache waits at the end.",
-          "From Nascent Soul, a second path: a belt of three of its arts, cast beside yours at part strength."
+          "Choose who answers raiders while you are away: yourself or a spare combat puppet (Abode, Defence).",
+          "Put your beasts in your own order with the arrows on each card (Beast Taming)."
         ]
       },
       {
-        "heading": "Arts of your own",
+        "heading": "Lives and legacy",
         "items": [
-          "Forbidden arts: at the art maker, take a drawback for an extra. Vitality-costing arts are Forbidden.",
-          "A Perfected art used hard against bosses and stronger foes offers a Split or Gathered form.",
-          "Write a Perfected art into a jade slip with your name on it, to keep, sell or give.",
-          "Arts you made yourself can now go on your belt."
+          "Hands that remember: keep up to two crafts, which begin your next life at half their best level (Legacy page and the rebirth screen).",
+          "From your second life, character creation lets you leave Fated's luck behind for a faster start under misfortune.",
+          "Weapons your past lives left in the world are listed, and you can let any of them rest for good (Legacy page, Left in the world).",
+          "The clan seal pays a tenth at birth and the rest as you reach each realm again (Clan page)."
+        ]
+      },
+      {
+        "heading": "Opportunities and the world",
+        "items": [
+          "Encounters you have not met in a long while come round more often.",
+          "The opportunity record shows what each choice gave you last time (Opportunities page).",
+          "The Dao riddle's list says who is still free to debate on each Dao.",
+          "Breaking a seclusion early now calls up its own heart demon.",
+          "Travelling merchants and the Tally Exchange still trade past Dao Ancestor.",
+          "A crown marks the capital whose Throne you hold (World map).",
+          "The sect treasury and your own sect's shelves have filters and sorting, like the market."
+        ]
+      }
+    ],
+    "next": "a whole world to walk."
+  },
+  {
+    "date": "2026-12-03",
+    "title": "Bloodlines found in the world, and storms you prepare for",
+    "intro": "Bloodlines (Physique → Bloodlines)",
+    "sections": [
+      {
+        "heading": "What changed",
+        "items": [
+          "Eighteen more bloodlines, twenty-four in all: the Azure Dragon, Vermilion Phoenix, Jade Qilin, Kun-Peng, the three chaos beasts, the Ferryman of the Yellow Springs, the Unwritten Ancestor and more.",
+          "Each is found by something you do: hatching its beast, opening a past life's grave, climbing the Tower of the Last Bell, living three lives. Once found, it stays found in every life.",
+          "Each has a trait your children can carry, an ability you awaken and gifts as its blood grows purer.",
+          "The tab lists the ones still hidden, with a hint and how close you are.",
+          "Tribulations (Qi Cultivation → Breakthrough)",
+          "From Spirit Severing, a big body alone no longer carries you through a storm: bring wards, pills or a formation. The panel shows what you are and what you brought.",
+          "Each bolt is harder than the last, and dodging in person counts for more than any one item.",
+          "Losing late costs far less: a lost storm or a failed breakthrough now takes hours of meditation, not weeks, and the panel says how much before you try.",
+          "A steady soul keeps more of it, a little more each soul realm.",
+          "Burning life (Character → Lifespan)",
+          "Each burn in one life costs more than the last, and the question shows the next price.",
+          "Epochs and rebirth (Universe, and the end-of-life screen)",
+          "An epoch you have begun keeps growing through rebirth, between lives and while you are away.",
+          "Three works hurry a forming epoch, once each: stones, spoils or supplies.",
+          "The Beast That Waits (Legacy → Life branch): one beast you choose returns in your next life as an egg."
         ]
       },
       {
         "heading": "Also new",
         "items": [
-          "Kin of the people you kill may swear vengeance.",
-          "Line cores from each egg's wild kind raise a beast's blood purity three times as fast.",
-          "Your beasts fight in frames beside you.",
-          "The Vow of the Hunted Life: a harder life for more imprints and more drops.",
-          "The Legacy page keeps a record of your deeds across every life.",
-          "Pills and talismans that help an activity are listed on its own page.",
-          "The screen edge answers what you are doing: calm while meditating, a warning in Qi Deviation or at low vitality.",
-          "Quick Search can meditate, stop, hunt and enter dungeons.",
-          "New Heavenly Ranking boards: Master Crafters, Most Feared and Young Talents."
+          "Dao Companion: your partner cultivates half again as fast while you dual cultivate.",
+          "Each breakthrough says in the Chronicle what the new realm opens to you.",
+          "Soul: holding Soul Essence while sitting Still, the page offers Deep contemplation.",
+          "Core Formation's new pages arrive across its four stages; Achievements and the Codex open at Foundation.",
+          "A full Storage Ring opens about ten times faster, and the walk's outlines are sharper on a computer.",
+          "Clearer buttons: Queue kills, Queue a batch, Face the one waiting. Ageless at True Eternity.",
+          "In Simple detail, an even element matchup on a beast card folds away."
         ]
       }
     ],
@@ -136,6 +255,65 @@
       }
     ],
     "next": "fights that read the moment."
+  },
+  {
+    "date": "2026-12-02",
+    "title": "Fights that read the moment",
+    "intro": "",
+    "sections": [
+      {
+        "heading": "Arts that work together",
+        "items": [
+          "A blow with an element leaves a mark on the foe, and the next element can react with it: eight reactions in all.",
+          "Named combos: two arts of your path that feed each other, used within a few seconds, found once and kept in every life.",
+          "Every path's resource surges when it is full, as the sword's always did.",
+          "Each mastery tier gives a clear gift, and at Great Perfection breakers can break a blow and waiters can open the guard.",
+          "Art cards show the art's job, its next gift and the combos you have found; the Codex lists reactions and combos."
+        ]
+      },
+      {
+        "heading": "Before and after the fight",
+        "items": [
+          "A foe a realm or more above you presses on you for the first seconds; a strong Dao Heart shrugs it off.",
+          "Hold back against weaker foes: fight them at their measure for twice the insight and more rare drops.",
+          "With enough Spiritual Sense you feel a boss or terror coming, and your first shield talisman goes up.",
+          "A fight lost, or won at death's door, can leave a wound for a few hours, healed by rest, the right pill or a town doctor.",
+          "New settings: Flashes and shake, apart from Reduced motion, and battle advice for new cultivators."
+        ]
+      },
+      {
+        "heading": "Foes that learn, and harder dungeons",
+        "items": [
+          "Bosses and land terrors learn an art you lean on, and the next life's boss remembers your favourite.",
+          "Chaos dungeons open after ten clears: every foe has a habit, healing is short, and a cache waits at the end.",
+          "From Nascent Soul, a second path: a belt of three of its arts, cast beside yours at part strength."
+        ]
+      },
+      {
+        "heading": "Arts of your own",
+        "items": [
+          "Forbidden arts: at the art maker, take a drawback for an extra. Vitality-costing arts are Forbidden.",
+          "A Perfected art used hard against bosses and stronger foes offers a Split or Gathered form.",
+          "Write a Perfected art into a jade slip with your name on it, to keep, sell or give.",
+          "Arts you made yourself can now go on your belt."
+        ]
+      },
+      {
+        "heading": "Also new",
+        "items": [
+          "Kin of the people you kill may swear vengeance.",
+          "Line cores from each egg's wild kind raise a beast's blood purity three times as fast.",
+          "Your beasts fight in frames beside you.",
+          "The Vow of the Hunted Life: a harder life for more imprints and more drops.",
+          "The Legacy page keeps a record of your deeds across every life.",
+          "Pills and talismans that help an activity are listed on its own page.",
+          "The screen edge answers what you are doing: calm while meditating, a warning in Qi Deviation or at low vitality.",
+          "Quick Search can meditate, stop, hunt and enter dungeons.",
+          "New Heavenly Ranking boards: Master Crafters, Most Feared and Young Talents."
+        ]
+      }
+    ],
+    "next": "a whole world to walk."
   },
   {
     "date": "2026-11-30",
@@ -943,57 +1121,6 @@
   },
   {
     "date": "2026-11-20",
-    "title": "The Foothills come alive",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "The Azure Foothills (the walk)",
-        "items": [
-          "Pines on the ridges lean one way with the wind; the sheltered ones stand straight.",
-          "White farmhouses stand on the terraces, and two terrace ponds hold koi that swim slow loops.",
-          "Irrigation channels run along the terraces, each with a humped stone footbridge to walk over.",
-          "The Sword Courtyard: a walled terrace yard up a flight of stone stairs, with covered galleries round three sides. Climb the stairs, walk the galleries.",
-          "Flowers grow on level ground, ferns and mushrooms in the trees' shade, fungus up the trunks, bushes off the paths."
-        ]
-      },
-      {
-        "heading": "A sword you carry",
-        "items": [
-          "On the sword path your jian hangs at your hip in a lacquered scabbard.",
-          "Press X to draw or sheathe it (change the key in Settings). A cut or an art draws it in the same motion.",
-          "It goes back by itself a little after a fight, and when you step inside.",
-          "Cloud-Piercing Thrust lunges with a white streak, Sword Qi Crescent throws a crescent, Flowing Water Sword makes your cuts trail water for its eight seconds, and Plum Blossom Sword strikes five points in a burst of petals."
-        ]
-      },
-      {
-        "heading": "A smoother walk",
-        "items": [
-          "The full drawing runs faster: trees and stones are drawn in patches, and the glow and outlines cost less."
-        ]
-      },
-      {
-        "heading": "Treasures",
-        "items": [
-          "A treasure's potency now grows by what each meal is worth, not by how many it eats. Feeding scraps no longer beats feeding proper treasures. Treasures you already fed keep what they have."
-        ]
-      },
-      {
-        "heading": "From the Discord",
-        "items": [
-          "Sealed vaults keep going while your keys last, a key for each run.",
-          "\"Keep up while meditating\" on pills and talismans with a timed bonus: taken again as the bonus runs out, never past your toxicity limit.",
-          "The Character page keeps what moved your karma, and why.",
-          "Pop-ups of a kind merge into one (\"Rare find ×4\"), and on phones they sit small at the top.",
-          "Perfection and Beyond Peak crafts no longer pop up every batch, and the Chronicle can hide them.",
-          "The Storage Ring says how many natal treasures you can bind, and which trials open more.",
-          "The Codex shows a beast's level 1 bonuses, titles grouped by effect can show only the strongest, and the saber Dao's ability says plainly it comes once every 8 seconds."
-        ]
-      }
-    ],
-    "next": "Blackwind Marsh in the walk."
-  },
-  {
-    "date": "2026-11-20",
     "title": "The Soul Road",
     "intro": "",
     "sections": [
@@ -1060,116 +1187,5 @@
       }
     ],
     "next": "your say in what comes next."
-  },
-  {
-    "date": "2026-11-19",
-    "title": "The Body Road",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "The Body Road (Physique page)",
-        "items": [
-          "A second road beside your qi realms: twelve body realms, from Skin Tempering to the Dao Body, each tied to a qi realm. It opens at Qi Refining.",
-          "Each realm is tempered in three stages. Sessions spend materials, and from Flesh Tempering on every stage needs a medicinal bath brewed at alchemy.",
-          "Each realm's trial needs one rare material, won from a king once a life. It is never sold.",
-          "The trial of endurance is played: guard each impact as the bar fills, take pills, or let it run. The percentage shown is a forecast, and good timing beats it.",
-          "A failed trial keeps every stage and leaves an injury that heals in real time.",
-          "Every realm gives something you notice. The first physical blow of a fight is softened, and Body Might adds to your Attack (double on the fist path). Golden Body pierces armour, and the Indestructible Body stands once a fight on its last breath.",
-          "The panel shows when you are resting, what the rest of a stage needs, and where to brew the next bath.",
-          "Existing bodies start a few realms along the road, by their rank."
-        ]
-      },
-      {
-        "heading": "Stances and inheritances",
-        "items": [
-          "Mountain, River and Swallow open at Sinew Tempering, and each suits a different kind of trial.",
-          "Stances grow with use, and keep their mastery from life to life.",
-          "Kings guard eight inheritances: body arts with a skill of their own in a trial, kept in every life."
-        ]
-      },
-      {
-        "heading": "Bloodlines (new tab)",
-        "items": [
-          "Six bloodlines: Iron-Shell Tortoise, Thunder Roc, Willowmere Reed, Red Dust Physician, Frost Soul Serpent and Blood Jiao.",
-          "Choose one at Blood Refining for its trait, then awaken it for the rest.",
-          "Your children can carry its trait, and a life born into your clan has it from birth."
-        ]
-      },
-      {
-        "heading": "Seated cultivators",
-        "items": [
-          "Cultivation, Meridians, the Body Road and Soul pages show a new seated painting of your cultivator, larger, with qi routes, tempered body and soul drawn on it."
-        ]
-      },
-      {
-        "heading": "The world map and markets",
-        "items": [
-          "Each land's card says whether its king is slain and whether a wanderer is out today.",
-          "A new setting puts a tick on items you have already had, in markets, the restaurant, the auction and merchants."
-        ]
-      },
-      {
-        "heading": "A smoother start",
-        "items": [
-          "A shorter opening: the creation screen's tour is gone, and the fortune sticks show only on Overview and Cultivation.",
-          "Big numbers in the Chronicle and the away report read as 270.0B, not thirty digits.",
-          "Coming back after time away loads about a third faster."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "An unknown trial or pace can no longer leave a fight going below zero vitality.",
-          "Tempering no longer eats food for a session that cannot run.",
-          "A fused body's card still lists the other fusions for a later life."
-        ]
-      }
-    ],
-    "next": "the Soul Road."
-  },
-  {
-    "date": "2026-11-19",
-    "title": "Practice against a boss, and the auction watchlist",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "Practice against a boss",
-        "items": [
-          "After a defeat, the report on the Combat page lets you fight that foe again on a copy of yourself, as you are or in any saved set.",
-          "Two ways of fighting side by side, against the same opening blows: how long you lasted, how much of the foe was left, and which arts did the most.",
-          "It is free. Nothing is spent, gained or changed."
-        ]
-      },
-      {
-        "heading": "Watch for it at auction",
-        "items": [
-          "Anything an auction hall sells has Watch for it on its Codex card.",
-          "When it is on a board, the Overview says where and how long the hall stays open, and takes you to that hall."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "A new sect board keeps finished missions until you claim them, and asks before it throws away progress.",
-          "Starting an assault on another Meridian gate warns which gate loses its pressure.",
-          "The batch planner gathers enough to keep your reserve as well as to spend.",
-          "The Storage Ring goal box shows each item's own goal, and a gift of zero is refused.",
-          "Open on a finished daily task goes to the Almanac, a Dao opens in its own category, and quick search opens a place's sheet and the Codex's Items tab.",
-          "Recipes you have not learned from a torn page stay out of quick search.",
-          "The steward ledger shows from your first steward, and picking a world from the list scrolls to it.",
-          "Invasion links go straight to the siege.",
-          "A ripe crop asks before you dig it up.",
-          "Saved sets list their Daos and formation.",
-          "Find a beast shows how many matched and has Show more."
-        ]
-      },
-      {
-        "heading": "New",
-        "items": [
-          "Closest to completion on the Achievements page: the three deeds you are nearest."
-        ]
-      }
-    ],
-    "next": "the rest of the monster portraits and the technique pictures."
   }
 ]
