@@ -417,8 +417,8 @@ export function rootPaceFor(state: GameState): number {
 
 /** Whether you circulate the Five Elements Sutra with every element it asks for held. */
 function sutraHeld(state: GameState): boolean {
-  const held = masteredElements(state.player.root);
-  return state.player.manual === CHAOS_SUTRA && (MANUALS[CHAOS_SUTRA].elements ?? []).every((e) => held.includes(e));
+  const held = new Set(masteredElements(state.player.root));
+  return state.player.manual === CHAOS_SUTRA && (MANUALS[CHAOS_SUTRA].elements ?? []).every((e) => held.has(e));
 }
 
 /** A stage settled in meditation (systems/circulation.ts): one toward the Chaos deed, if it was under the Sutra. */
@@ -916,10 +916,11 @@ export function starNow(state: GameState): string | null {
 export function chooseStar(g: GameContext, id: string): boolean {
   const s = g.state;
   const r = s.rootLife;
-  if (!namedRootActive(s, 'starfall') || r.star === id || !CONSTELLATIONS.some((c) => c.id === id)) return false;
+  const star = CONSTELLATIONS.find((c) => c.id === id);
+  if (!namedRootActive(s, 'starfall') || r.star === id || !star) return false;
   r.starAt = r.star ? s.time.worldSec + STAR_SWITCH_SEC : s.time.worldSec;
   r.star = id;
-  const name = CONSTELLATIONS.find((c) => c.id === id)!.name;
+  const name = star.name;
   g.log(r.starAt > s.time.worldSec ? `🌠 You turn to the ${name}. Its stars will answer in a day.` : `🌠 You turn to the ${name}, and its stars answer.`, 'info');
   g.invalidate();
   return true;
@@ -1004,9 +1005,9 @@ function recordOrigin(s: GameState): void {
 /** Elements held at Nascent Soul in a former life that the root does not hold now. */
 export function carriedElements(state: GameState): BaseElement[] {
   const life = state.legacy.lives + 1;
-  const held = masteredElements(state.player.root);
+  const held = new Set(masteredElements(state.player.root));
   return Object.entries(state.legacy.originHeld ?? {})
-    .filter(([el, at]) => at < life && !held.includes(el as BaseElement))
+    .filter(([el, at]) => at < life && !held.has(el as BaseElement))
     .map(([el]) => el as BaseElement);
 }
 
