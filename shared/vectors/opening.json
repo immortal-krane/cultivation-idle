@@ -1,0 +1,137 @@
+[
+ {
+  "local": {
+   "playSec": 100,
+   "lastUpdate": 1796378400000
+  },
+  "base": {
+   "stamp": "2026-12-04T10:00:00.000123+00:00",
+   "touched": true
+  },
+  "cloud": {
+   "playSec": 90,
+   "updatedAt": 1796378399000,
+   "stamp": "2026-12-04T10:00:00.000123+00:00"
+  },
+  "expect": "local"
+ },
+ {
+  "local": {
+   "playSec": 100,
+   "lastUpdate": 1796378400000
+  },
+  "base": {
+   "stamp": "2026-12-04T10:00:00.000123Z",
+   "touched": false
+  },
+  "cloud": {
+   "playSec": 90,
+   "updatedAt": 1796378399000,
+   "stamp": "2026-12-04T10:00:00.000123+00:00"
+  },
+  "expect": "local"
+ },
+ {
+  "local": {
+   "playSec": 100,
+   "lastUpdate": 1796378400000
+  },
+  "base": {
+   "stamp": "2026-12-04T10:00:00.000123+00:00",
+   "touched": false
+  },
+  "cloud": {
+   "playSec": 500,
+   "updatedAt": 1796378401000,
+   "stamp": "2026-12-04T11:00:00.000456+00:00"
+  },
+  "expect": "cloud"
+ },
+ {
+  "local": {
+   "playSec": 100,
+   "lastUpdate": 1796378400000
+  },
+  "base": {
+   "stamp": "2026-12-04T10:00:00.000123+00:00",
+   "touched": true
+  },
+  "cloud": {
+   "playSec": 500,
+   "updatedAt": 1796378401000,
+   "stamp": "2026-12-04T11:00:00.000456+00:00"
+  },
+  "expect": "ask"
+ },
+ {
+  "local": {
+   "playSec": 100,
+   "lastUpdate": 1796378400000
+  },
+  "base": {
+   "stamp": "unknown",
+   "touched": true
+  },
+  "cloud": {
+   "playSec": 110,
+   "updatedAt": 1796378391000,
+   "stamp": "2026-12-04T11:00:00.000456+00:00"
+  },
+  "expect": "local"
+ },
+ {
+  "local": {
+   "playSec": 1000,
+   "lastUpdate": 1796378400000
+  },
+  "base": null,
+  "cloud": {
+   "playSec": 100,
+   "updatedAt": 1796378398000,
+   "stamp": "2026-12-04T11:00:00.000456+00:00"
+  },
+  "expect": "local"
+ },
+ {
+  "local": {
+   "playSec": 100,
+   "lastUpdate": 1796378340000
+  },
+  "base": null,
+  "cloud": {
+   "playSec": 1000,
+   "updatedAt": 1796378400000,
+   "stamp": "2026-12-04T11:00:00.000456+00:00"
+  },
+  "expect": "cloud"
+ },
+ {
+  "local": {
+   "playSec": 1000,
+   "lastUpdate": 1796378340000
+  },
+  "base": null,
+  "cloud": {
+   "playSec": 100,
+   "updatedAt": 1796378400000,
+   "stamp": "2026-12-04T11:00:00.000456+00:00"
+  },
+  "expect": "ask"
+ },
+ {
+  "local": {
+   "playSec": 100,
+   "lastUpdate": 1796378400000
+  },
+  "base": {
+   "stamp": "unknown",
+   "touched": false
+  },
+  "cloud": {
+   "playSec": 5000,
+   "updatedAt": 1796378400000,
+   "stamp": "2026-12-04T11:00:00.000456+00:00"
+  },
+  "expect": "cloud"
+ }
+]

@@ -48,7 +48,9 @@
     "notfound": "node scripts/check-not-found.mjs",
     "auth-check": "node scripts/check-auth-settings.mjs",
     "updates": "node scripts/updates.mjs",
-    "doctor": "npx react-doctor@latest"
+    "doctor": "npx react-doctor@latest",
+    "shared": "vitest run scripts/export-shared.test.ts --mode shared",
+    "crossplay": "vitest run scripts/crossplay-check.test.ts --mode crossplay"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.1",

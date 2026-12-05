@@ -2,7 +2,7 @@ import type { GiftKind } from '../data/gifts';
 import type { CalamityForm } from '../data/heavenBoss';
 import type { ExpeditionPlace, OrderKind } from '../data/sectWork';
 import type { Game } from '../engine/game';
-import type { Receipt } from '../engine/systems/receipts';
+import { receiptPaid, type Receipt } from '../engine/systems/receipts';
 import { supabase } from './supabase';
 
 /**
@@ -80,7 +80,10 @@ export async function collect(game: Game, receipts: Receipt[]): Promise<string[]
   const { said, saved } = game.payReceipts(receipts);
   if (saved) {
     try {
-      await settleReceipts(receipts.map((r) => r.id));
+      // Only what the save holds: a receipt this version could not pay (an errand from a newer
+      // edition) stays with the server, handed back until a version that knows it pays it.
+      const paid = receipts.filter((r) => receiptPaid(game.state, r.id)).map((r) => r.id);
+      if (paid.length) await settleReceipts(paid);
     } catch {
       // Left unsettled: handed back next time, and the save already knows it paid them.
     }
