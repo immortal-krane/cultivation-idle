@@ -14,6 +14,12 @@ describe('Heaven’s Gift in words (roadmap stage 55)', () => {
     expect(wandererWords(root('variant'))).not.toContain('{element}');
   });
 
+  it('the Heavenly Root states the odds it really rolls at', () => {
+    const total = Object.values(ROOT_GRADES).reduce((sum, g) => sum + g.weight, 0);
+    expect(total / ROOT_GRADES.heavenly.weight).toBe(50);
+    expect(ROOT_GRADES.heavenly.description).toContain('One roll in fifty.');
+  });
+
   it('one sentence on the start: pace, body, fortune', () => {
     expect(fateSummary({ root: root('heavenly'), physique: 'none', luck: 80 })).toBe('A swift start, an ordinary body, and fortune on your side.');
     expect(fateSummary({ root: five, physique: 'none', luck: 10 })).toBe('A slow start, an ordinary body, and ill fortune, which hardens you.');

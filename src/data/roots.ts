@@ -44,7 +44,7 @@ export const ROOT_GRADES: Record<
   { name: string; mult: number; tribulationMult: number; weight: number; description: string }
 > = {
   // A Heavenly or Variant Root's heavier lightning is a step of the heavens' disfavour now (systems/disfavour.ts), shown before every storm.
-  heavenly: { name: 'Heavenly Root', mult: 3.0, tribulationMult: 1, weight: 2, description: 'A single pure element. Once in ten thousand.' },
+  heavenly: { name: 'Heavenly Root', mult: 3.0, tribulationMult: 1, weight: 2, description: 'A single pure element. One roll in fifty.' },
   variant: { name: 'Variant Root', mult: 2.6, tribulationMult: 1, weight: 3, description: 'A mutated element, lightning, ice or wind.' },
   earth: { name: 'Earth Root', mult: 1.8, tribulationMult: 1.2, weight: 12, description: 'Two elements. Prized by every sect.' },
   human: { name: 'Human Root', mult: 1.2, tribulationMult: 1.0, weight: 30, description: 'Three elements. The common cultivator.' },
