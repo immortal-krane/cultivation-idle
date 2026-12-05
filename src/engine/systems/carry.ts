@@ -3,7 +3,7 @@
 //
 // systems/legacy.ts imports this for rebirth, so it must not reach back there, or to the page unlocks.
 
-import { BOSSES_REMEMBERED, DISCIPLE_TASKS, KIND_DEEDS, VERSE_CAP, VERSE_SHARE, WALL_REFUND_SHARE, MARGIN_EXTRA, type CarryPerk, type DiscipleTask } from '../../data/carry';
+import { BOSSES_REMEMBERED, DISCIPLE_TASK, KIND_DEEDS, VERSE_CAP, VERSE_SHARE, WALL_REFUND_SHARE, MARGIN_EXTRA, type CarryPerk, type DiscipleTask } from '../../data/carry';
 import { HABITS, habitOf } from '../../data/bossHabits';
 import { MONSTERS } from '../../data/combat';
 import { ALL_DAO_ORDER, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
@@ -186,7 +186,7 @@ export function nextCarry(old: GameState): CarryState | undefined {
 export const deedLine = (d: KindDeed) => `You ${KIND_DEEDS[d.deed].deed(d.place)}.`;
 export const bossName = (id: string) => MONSTERS[id]?.name ?? id;
 export const recipeName = (id: string) => LOST_RECIPES.find((r) => r.id === id)?.name ?? id;
-export const taskName = (id: DiscipleTask) => DISCIPLE_TASKS.find((t) => t.id === id)!.name;
+export const taskName = (id: DiscipleTask) => DISCIPLE_TASK[id].name;
 
 /** What the next life would carry for this perk, or how to come by something to carry (null: nothing to say). */
 export function nextLifeLine(state: GameState, perk: CarryPerk): { ready: boolean; text: string } {
@@ -207,7 +207,8 @@ export function nextLifeLine(state: GameState, perk: CarryPerk): { ready: boolea
     }
     case 'mastersMargin': {
       const id = chosenMargin(state);
-      return id ? will(`${recipeName(id)}: your first batch makes ${MARGIN_EXTRA} more ${ITEMS[LOST_RECIPES.find((r) => r.id === id)!.outputs[0].itemId].name}.`) : none('Make a batch of a lost recipe.');
+      const recipe = LOST_RECIPES.find((r) => r.id === id);
+      return recipe ? will(`${recipe.name}: your first batch makes ${MARGIN_EXTRA} more ${ITEMS[recipe.outputs[0].itemId].name}.`) : none('Make a batch of a lost recipe.');
     }
     case 'unpaidKindness': {
       const d = chosenKindness(state);

@@ -48,11 +48,12 @@ export const KINDNESS_POINTS = 5;
 
 export type DiscipleTask = 'garden' | 'teaching' | 'letter';
 
-export const DISCIPLE_TASKS: { id: DiscipleTask; name: string; line: string }[] = [
-  { id: 'garden', name: 'Tend the garden', line: 'A crop waits for you, further along the longer they had.' },
-  { id: 'teaching', name: 'Keep my teaching', line: 'Comprehension in the Dao you worked hardest at, more the longer they studied it.' },
-  { id: 'letter', name: 'Finish my letter', line: 'What became of your unfinished work, and where to take it up.' },
-];
+export const DISCIPLE_TASK: Record<DiscipleTask, { name: string; line: string }> = {
+  garden: { name: 'Tend the garden', line: 'A crop waits for you, further along the longer they had.' },
+  teaching: { name: 'Keep my teaching', line: 'Comprehension in the Dao you worked hardest at, more the longer they studied it.' },
+  letter: { name: 'Finish my letter', line: 'What became of your unfinished work, and where to take it up.' },
+};
+export const DISCIPLE_TASKS = (Object.keys(DISCIPLE_TASK) as DiscipleTask[]).map((id) => ({ id, ...DISCIPLE_TASK[id] }));
 
 /** World seconds since the task was given that mark the second and third outcomes: one hour and twelve. */
 export const DISCIPLE_TIER_SEC = [3600, 43_200] as const;
