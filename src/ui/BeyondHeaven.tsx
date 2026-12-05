@@ -43,7 +43,8 @@ import { CHAOS_SPECIES } from '../data/beasts';
 import { MONSTERS } from '../data/combat';
 import { PRINCIPLE_SLOTS, PRINCIPLES } from '../data/principles';
 import { ITEMS } from '../data/items';
-import { RACES, raceOf } from '../data/races';
+import { raceOf } from '../data/races';
+import { raceChoices } from '../engine/systems/races';
 import { realmTitle } from '../data/realms';
 import { PHYSIQUES, ROOT_GRADES } from '../data/roots';
 import type { EquipSlot } from '../data/types';
@@ -193,7 +194,7 @@ function RewriteFate() {
           <details>
             <summary className="text-sm">Race: {raceOf(s).name}</summary>
             <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
-              {RACES.filter((r) => r.id !== raceOf(s).id).map((r) => (
+              {raceChoices(s).filter((r) => r.id !== raceOf(s).id).map((r) => (
                 <button key={r.id} className="small" disabled={!!blocked} title={blocked ?? r.strength} onClick={() => game.rewriteFateRace(r.id)}>
                   {r.icon} {r.name}
                 </button>

@@ -153,3 +153,41 @@ export function buyFromMerchant(ctx: GameContext, merchantId: string, itemId: st
   ctx.invalidate();
   return true;
 }
+
+/**
+ * Where an item stands with a merchant now, from the same timetable and stall the buying reads
+ * (merchantWhere, merchantStock), so "Comes from" never says one thing and the stall another:
+ * - `onStall`: in a town, with one laid out and not yet bought.
+ * - `onRoadWithIt`: on the road, and the stall they will lay out on arrival has one.
+ * - `soldOut`: you bought this visit's one.
+ * - `otherStock`: they carry other goods this visit; `next` is the next visit that has one.
+ * - `outOfBand`: not carried for a cultivator of your realm (`band`: the realms it is carried for).
+ * A future visit is read at your realm now: a breakthrough before then can change it.
+ */
+export interface MerchantItemStatus {
+  kind: 'onStall' | 'onRoadWithIt' | 'soldOut' | 'otherStock' | 'outOfBand';
+  where: MerchantWhere;
+  next?: { town: SettlementDef; secondsUntil: number };
+  band?: [number, number];
+}
+
+/** How many visits ahead to look for the next stall that carries an item. */
+const LOOK_AHEAD_VISITS = 40;
+
+export function merchantItemStatus(state: GameState, m: MerchantDef, itemId: string): MerchantItemStatus | null {
+  const lot = m.goods.find((g) => g.itemId === itemId);
+  if (!lot) return null;
+  const where = merchantWhere(state, m);
+  const shelf = Math.min(state.player.realm, merchantTopRealm(m));
+  if (shelf < lot.minRealm || shelf > lot.maxRealm) return { kind: 'outOfBand', where, band: [lot.minRealm, lot.maxRealm] };
+  const offer = merchantStock(state, m, where.visit).find((o) => o.itemId === itemId);
+  if (offer && !offer.sold) return { kind: where.here ? 'onStall' : 'onRoadWithIt', where };
+  // The next visit whose stall has one: visit v begins on world day v × CYCLE − offset.
+  let next: MerchantItemStatus['next'];
+  for (let v = where.visit + 1; v <= where.visit + LOOK_AHEAD_VISITS && !next; v++) {
+    if (!merchantStock(state, m, v).some((o) => o.itemId === itemId)) continue;
+    const town = SETTLEMENT_BY_ID[m.route[((v % m.route.length) + m.route.length) % m.route.length]];
+    next = { town, secondsUntil: Math.max(0, (v * CYCLE - m.offset) * DAY_REAL_SEC - state.time.worldSec) };
+  }
+  return { kind: offer?.sold ? 'soldOut' : 'otherStock', where, next };
+}

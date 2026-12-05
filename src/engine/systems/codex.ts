@@ -7,10 +7,14 @@ import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST } from '../../data/combat';
 import { LOT_POOL } from '../../data/auction';
 import { RUINED_OUTPUT } from '../../data/crafting';
 import { DUNGEONS, TREATISE_ITEM } from '../../data/dungeons';
+import { MERCHANTS, MERCHANT_BY_ID } from '../../data/merchants';
+import { realmTitle } from '../../data/realms';
+import { DAY_REAL_SEC } from '../../data/time';
+import { merchantItemStatus } from './merchants';
 import { EXCHANGE_POOL, TALLY } from '../../data/caches';
 import { ROAD_FIND_WEIGHTS } from '../../data/roads';
 import { ITEM_LIST, ITEMS } from '../../data/items';
-import { ALL_MAP_REGIONS } from '../../data/map';
+import { ALL_MAP_REGIONS, daysText } from '../../data/map';
 import { COMMON_TREASURY, SECT_BY_ID, SECT_RANKS, SECTS } from '../../data/sects';
 import { sectGearShelf } from '../../data/sectGear';
 import { OPPORTUNITIES, type Outcome } from '../../data/opportunities';
@@ -88,6 +92,10 @@ export interface ItemSource {
   sect?: { id: string | null; rank: number; cost: number };
   /** Not certain: a chance at a drop, an encounter's draw, a rare find. */
   chance?: boolean;
+  /** A dungeon's one-time reward for its first clear (judged against your record: claimed or not). */
+  firstClear?: string;
+  /** A travelling merchant's goods (data/merchants.ts): judged against where they are and their stall now. */
+  merchant?: string;
 }
 
 const fmtCost = (n: number) => n.toLocaleString('en-US');
@@ -128,8 +136,19 @@ function buildSources(): Record<string, ItemSource[]> {
 
   // A dungeon's chest, or its first clear.
   for (const d of DUNGEONS) {
-    for (const l of d.chest.loot) add(l.itemId, { text: `In the chest of the ${d.name}`, hint: 'In a dungeon’s chest', page: 'combat', to: 'combat:dungeons' });
-    for (const f of d.firstClear) add(f.itemId, { text: `For clearing the ${d.name} the first time`, hint: 'For clearing a dungeon', page: 'combat', to: 'combat:dungeons' });
+    // Go lands on the dungeon's own card (WalterGrey: not just the list). A chest roll is a chance unless it always comes.
+    const focus = `dungeon:${d.id}`;
+    for (const l of d.chest.loot) {
+      const sure = l.chance >= 1;
+      add(l.itemId, { text: sure ? `Every clear of the ${d.name}: always in its chest` : `In the chest of the ${d.name}, ${Math.round(l.chance * 100)}% a clear`, hint: 'In a dungeon’s chest', page: 'combat', to: 'combat:dungeons', focus, chance: !sure });
+    }
+    for (const f of d.firstClear) add(f.itemId, { text: `Once only: for clearing the ${d.name} the first time`, hint: 'For clearing a dungeon', page: 'combat', to: 'combat:dungeons', focus, firstClear: d.id });
+  }
+
+  // What a travelling merchant carries (data/merchants.ts). Where they are and what is on the stall is
+  // read live (usableSources), from the same timetable the buying reads.
+  for (const m of MERCHANTS) {
+    for (const g of m.goods) add(g.itemId, { text: `${m.name}, ${m.title}, carries it on his rounds of the towns`, hint: 'From a travelling merchant', page: 'world', merchant: m.id, chance: true });
   }
 
   // What the ground gives up while you gather in a region.
@@ -226,6 +245,34 @@ export function itemSources(itemId: string): ItemSource[] {
   return sources[ITEMS[itemId]?.baseId ?? itemId] ?? [];
 }
 
+const days = (sec: number) => daysText(Math.max(0.1, sec / DAY_REAL_SEC));
+
+/**
+ * A merchant source said as it stands now (merchants.ts, merchantItemStatus): which town, whether
+ * the stall has one, and when it next will. Go opens the town where they are, or are going.
+ */
+function judgeMerchant(state: GameState, src: ItemSource, itemId: string): UsableSource {
+  const m = MERCHANT_BY_ID[src.merchant!];
+  const st = m ? merchantItemStatus(state, m, itemId) : null;
+  if (!m || !st) return { ...src, ok: false, why: 'Not carried now' };
+  const who = `${m.name}, ${m.title}`;
+  const { town, secondsLeft } = st.where;
+  const at = { to: `world:${town.regionId}`, focus: `merchant:${m.id}` };
+  const nextLine = st.next ? `He next brings one to ${st.next.town.name}, in ${days(st.next.secondsUntil)} (at your realm now).` : 'Not on his next rounds at your realm.';
+  switch (st.kind) {
+    case 'onStall':
+      return { ...src, ...at, chance: false, text: `${who}, has one in ${town.name} now, for ${days(secondsLeft)} more`, ok: true };
+    case 'onRoadWithIt':
+      return { ...src, ...at, chance: false, text: `${who}, is on the road to ${town.name} with one, there in ${days(secondsLeft)}`, ok: true, now: false, wait: 'On the road: buy it in his stall once he arrives.' };
+    case 'soldOut':
+      return { ...src, ...at, text: `${who}: you bought this visit’s one in ${town.name}`, ok: true, now: false, wait: nextLine };
+    case 'otherStock':
+      return { ...src, ...at, text: `${who}, ${st.where.here ? `in ${town.name}` : `on the road to ${town.name}`}, carries other goods this visit`, ok: true, now: false, wait: nextLine };
+    case 'outOfBand':
+      return { ...src, ok: false, why: state.player.realm < st.band![0] ? `${m.name} carries it for cultivators from ${realmTitle(st.band![0])}` : `${m.name} carries it only for cultivators up to ${realmTitle(st.band![1])}` };
+  }
+}
+
 /** A source of an item, and whether you can use it now (and if not, why). */
 export interface UsableSource extends ItemSource {
   /** You can get there and do it: the page is open, and nothing about you rules it out. */
@@ -248,6 +295,9 @@ export interface UsableSource extends ItemSource {
  */
 export function usableSources(state: GameState, itemId: string): UsableSource[] {
   const judge = (src: ItemSource): UsableSource => {
+    if (src.firstClear && state.dungeonRecords[src.firstClear]?.firstClearClaimed) {
+      return { ...src, text: `${src.text} · claimed`, ok: false, why: 'Already claimed: a first clear is given once' };
+    }
     if (!src.page) return { ...src, ok: false, why: 'Not a place you can go' };
     const page = src.page.startsWith('skill:') ? src.page : src.page.split(':')[0];
     if (!isUnlocked(state, page)) return { ...src, ok: false, why: 'A page you have not opened yet' };
@@ -268,6 +318,7 @@ export function usableSources(state: GameState, itemId: string): UsableSource[] 
       if (state.sect.rank < src.sect.rank) return { ...src, ok: false, why: `Needs the rank of ${SECT_RANKS[src.sect.rank]?.name ?? 'a higher rank'}` };
       if (state.sect.contribution < src.sect.cost) return { ...src, ok: true, now: false, wait: `Costs ${fmtCost(src.sect.cost)} contribution; you have ${fmtCost(Math.floor(state.sect.contribution))}` };
     }
+    if (src.merchant) return judgeMerchant(state, src, itemId);
     if (src.to?.startsWith('combat:') && src.focus?.startsWith('beast:')) {
       const region = REGIONS.find((r) => r.id === src.to!.slice(7));
       const blocked = region ? belowBlocker(state, region) : null;
@@ -277,7 +328,8 @@ export function usableSources(state: GameState, itemId: string): UsableSource[] 
     return { ...src, ok: true };
   };
   // Usable now first, then within reach, then the rest; a certain source before a chance at one.
-  const order = (u: UsableSource) => (u.ok ? (u.now === false ? 1 : 0) : 2) * 2 + (u.chance ? 1 : 0);
+  // A first clear already claimed goes below everything that can still give one.
+  const order = (u: UsableSource) => (u.ok ? (u.now === false ? 1 : 0) : u.firstClear ? 3 : 2) * 2 + (u.chance ? 1 : 0);
   return itemSources(itemId)
     .map(judge)
     .sort((a, b) => order(a) - order(b));

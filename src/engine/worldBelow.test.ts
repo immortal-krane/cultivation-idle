@@ -3,7 +3,10 @@ import { BEAST_BY_ID } from '../data/beasts';
 import { MONSTERS, REGIONS, regionFloor } from '../data/combat';
 import { ITEMS } from '../data/items';
 import { REALMS } from '../data/realms';
-import { RACE_BY_ID, RACES, type RaceId } from '../data/races';
+import { readdirSync, readFileSync } from 'node:fs';
+import { RACE_BY_ID, RACE_NUMBERS, RACES, raceExtras, raceOf, type RaceId } from '../data/races';
+import { CARD_RACES } from '../data/profileCard';
+import { computeTotals } from './modifiers';
 import { BELOW_GATE_REGION, BELOW_OPENS, BELOW_SPECIES, DEMONIC_KARMA } from '../data/worldBelow';
 import { Game } from './game';
 import { collectSources } from './modifiers';
@@ -33,7 +36,8 @@ describe('the races', () => {
   it('give a strength and a cost each, the human none, so a save from before races is unchanged', () => {
     expect(RACE_BY_ID.human.modifiers).toEqual([]);
     for (const r of RACES.filter((x) => x.id !== 'human')) {
-      expect(r.modifiers.some((m) => m.value > 0), `${r.id} has a strength`).toBe(true);
+      // A race found in the world (stage 63) has a mechanic for its strength (systems/races.ts), not a number.
+      if (!r.find) expect(r.modifiers.some((m) => m.value > 0), `${r.id} has a strength`).toBe(true);
       expect(r.modifiers.some((m) => m.value < 0), `${r.id} has a cost`).toBe(true);
     }
     expect(collectSources(born('human').state).some((x) => x.source.startsWith('Born'))).toBe(false);
@@ -80,6 +84,66 @@ describe('the races', () => {
     expect(deserialize(JSON.stringify(old)).player.race).toBe('human');
   });
 });
+
+describe('the races, life to life', () => {
+  it('a later life born as another race takes its karma and modifiers, and none of the last', () => {
+    const g = born('demon');
+    g.state.player.realm = 3;
+    g.state.player.karma = -80;
+    g.endLife();
+    g.reincarnate();
+    g.createCharacter({
+      name: 'Again', root: { grade: 'human', elements: [{ element: 'wood', purity: 60 }] }, physique: null, luck: 50, manual: 'basicBreathing', path: 'jian', race: 'divine',
+    });
+    const s = deserialize(serialize(g.state));
+    expect(raceOf(s).id).toBe('divine');
+    expect(s.player.karma).toBe(RACE_BY_ID.divine.karma);
+    const birth = collectSources(s).filter((x) => x.source.startsWith('Born'));
+    expect(birth.map((x) => x.source)).toEqual(['Born divine']);
+    // Each race modifier counted once: the totals hold exactly the race's own share.
+    expect(computeTotals(s).tribulationResistPct).toBe(computeTotals(born_('human')).tribulationResistPct + 20);
+    expect(computeTotals(s).bloodQiGainPct).toBe(computeTotals(born_('human')).bloodQiGainPct);
+  });
+
+  it('reads a race this version does not know as human, and saves it so', () => {
+    const g = born('fox');
+    const raw = JSON.parse(serialize(g.state));
+    raw.player.race = 'toString';
+    const s = deserialize(JSON.stringify(raw));
+    expect(s.player.race).toBe('human');
+    expect(raceOf({ player: { race: 'nobody' as RaceId } }).id).toBe('human');
+  });
+
+  it('says on the card only numbers the race really has', () => {
+    for (const r of RACES) {
+      // The found races' mechanics say their own numbers (data/races.ts, RACE_NUMBERS).
+      const nums = Object.values(RACE_NUMBERS).flat() as number[];
+      const mechanic = [
+        100 - RACE_NUMBERS.ghostPillHeal * 100,
+        ...nums,
+        ...nums.map((n) => Math.round(n * 100)),
+        // A full dragon pearl: its power times the share of maximum qi it holds.
+        RACE_NUMBERS.dragonPower * RACE_NUMBERS.dragonCapPct,
+      ];
+      const real = new Set([...RACES.flatMap((x) => x.modifiers.map((m) => Math.abs(m.value))), r.nightCultivationPct, ...mechanic]);
+      for (const m of r.firstHours.matchAll(/(\d+)%/g)) expect(real.has(Number(m[1])), `${r.id}: ${m[0]}`).toBe(true);
+      expect(raceExtras(r).length).toBe([r.karma, r.nightCultivationPct, r.charm - 1].filter(Boolean).length);
+    }
+  });
+
+  it('every race the game knows is one the server accepts (the race-content stage needs a migration first)', () => {
+    const dir = 'supabase/migrations';
+    const lists = readdirSync(dir).sort().flatMap((f) => [...readFileSync(`${dir}/${f}`, 'utf8').matchAll(/race\s+(?:not\s+)?in\s*\(([^)]*)\)/g)].map((m) => m[1]));
+    expect(lists.length).toBeGreaterThan(0);
+    const allowed = new Set(lists.at(-1)!.match(/'([a-z]+)'/g)!.map((q) => q.slice(1, -1)));
+    expect(CARD_RACES).toEqual(RACES.map((r) => r.id));
+    for (const r of RACES) expect(allowed.has(r.id), `${r.id} is refused by the server`).toBe(true);
+  });
+});
+
+function born_(race: RaceId) {
+  return born(race).state;
+}
 
 describe('the world below', () => {
   const below = REGIONS.filter((r) => r.below);

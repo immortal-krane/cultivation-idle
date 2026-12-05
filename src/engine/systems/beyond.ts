@@ -1,3 +1,4 @@
+import { raceFound } from './races';
 import { MONSTERS } from '../../data/combat';
 import { DAOS, daoFruitFor, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { ITEMS } from '../../data/items';
@@ -209,7 +210,7 @@ function spendFate(ctx: GameContext, kind: FateRewrite, line: string): boolean {
 
 export function rewriteRace(ctx: GameContext, race: RaceId): boolean {
   const s = ctx.state;
-  if (fateBlocker(s) || !RACE_BY_ID[race] || race === raceOf(s).id) return false;
+  if (fateBlocker(s) || !RACE_BY_ID[race] || race === raceOf(s).id || !raceFound(s, race)) return false;
   s.player.race = race;
   return spendFate(ctx, 'race', `You cut the thread you were born on and tie on another: you are ${RACE_BY_ID[race].name} now, and always were.`);
 }

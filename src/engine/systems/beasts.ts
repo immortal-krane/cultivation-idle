@@ -78,7 +78,7 @@ import { MONSTERS } from '../../data/combat';
 import type { Modifier, MonsterDef } from '../../data/types';
 import { addStat, type BeastBlood, type BeastInstance, type GameContext, type GameState } from '../state';
 import { roomLevel } from './abode';
-import { addItem, itemCount, removeItem } from './inventory';
+import { addItem, itemCount, removeItem, returnToRing } from './inventory';
 import { MAX_DAO_LEVEL } from '../../data/daos';
 import { gainSkillXp, skillLevel } from './skills';
 
@@ -186,7 +186,7 @@ export function placeEgg(g: GameContext, slot: number, eggItem: string): boolean
 export function removeEgg(g: GameContext, slot: number): void {
   const inc = g.state.beasts.incubators[slot];
   if (!inc) return;
-  addItem(g.state, inc.eggItem, 1);
+  returnToRing(g.state, inc.eggItem);
   g.state.beasts.incubators[slot] = null;
 }
 
@@ -393,6 +393,11 @@ export function releaseBeast(g: GameContext, uid: number): void {
   const level = beastLevel(s, beast);
   if (inPair(s, uid)) s.beasts.pair = null;
   s.beasts.owned = s.beasts.owned.filter((b) => b.uid !== uid);
+  // Gone from you, so no longer a Beastkin's packmate (systems/races.ts): the bond goes with it.
+  if (s.raceLife.packmate === uid) {
+    s.raceLife.packmate = null;
+    s.raceLife.bond = 0;
+  }
   s.beasts.companions = s.beasts.companions.map((c) => (c === uid ? null : c));
   tamingXp(g, level * 20);
   g.log(`You release the ${BEAST_BY_ID[beast.species].name} back into the wilds.`, 'info');
@@ -566,6 +571,11 @@ export function bindBeast(g: GameContext, uid: number, intoUid?: number): boolea
   target.xp += spare.xp * BIND_XP_SHARE;
   target.bound = (target.bound ?? 0) + 1;
   s.beasts.owned = s.beasts.owned.filter((b) => b.uid !== uid);
+  // Gone from you, so no longer a Beastkin's packmate (systems/races.ts): the bond goes with it.
+  if (s.raceLife.packmate === uid) {
+    s.raceLife.packmate = null;
+    s.raceLife.bond = 0;
+  }
   tamingXp(g, level * 10);
   addStat(s, 'beastsBound');
   const name = BEAST_BY_ID[target.species].name;

@@ -8,10 +8,11 @@
  * A weapon counts its deeds while it is in your hand, and enough of them earn it a name (data/lifeMarks.ts).
  */
 import { MONSTERS } from '../../data/combat';
+import { ARTIFACT_NAMED_REALM } from './races';
 import { ITEMS } from '../../data/items';
 import { DEED_WORTH, NAME_RANKS, NARROW_BELOW, WEAPON_NAME_MAX, WEAPON_NAMES } from '../../data/lifeMarks';
 import type { MonsterDef } from '../../data/types';
-import type { GameContext, GameState, LifeRecord, WeaponDeeds } from '../state';
+import { addStat, type GameContext, type GameState, type LifeRecord, type WeaponDeeds } from '../state';
 
 const newDeeds = (): WeaponDeeds => ({ kills: 0, bosses: 0, storms: 0, felled: null, name: null, namedAge: -1 });
 
@@ -95,6 +96,8 @@ function weaponDeed(g: GameContext, add: (d: WeaponDeeds) => void): void {
   if (!d.name) {
     d.name = earnedName(s, itemId, d);
     d.namedAge = Math.floor(s.player.ageYears);
+    // Named past Nascent Soul: the Awakened Artifact is found, for every life after (roadmap stage 63).
+    if (s.player.realm >= ARTIFACT_NAMED_REALM) addStat(s, 'namedPastNascent');
     g.log(`⚔️ Your ${item} has earned a name: ${d.name}, ${nameDeed(d)}.`, 'realm');
   } else {
     g.log(`⚔️ ${d.name} is ${NAME_RANKS[after].word.toLowerCase()} now.`, 'success');

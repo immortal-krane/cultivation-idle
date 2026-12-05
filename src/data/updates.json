@@ -1,5 +1,95 @@
 [
   {
+    "date": "2026-12-05",
+    "title": "Twelve new races",
+    "intro": "New races (found by deeds, chosen when you make a new life; your race's gift is on the Character page)",
+    "sections": [
+      {
+        "heading": "What changed",
+        "items": [
+          "Ghost Cultivator: cross the Yellow Springs to the Naihe Bridge. Soul arts build Spiritual Sense; healing pills mend you 15% less.",
+          "Phoenixkin: hatch a Vermilion Phoenix Chick. Ember feathers carry you through one killing blow, then take a day to grow back.",
+          "Moon Hare Spirit: bring the Jade Rabbit home from Mid-Autumn, or reach Alchemy 60. Split healing pills into doses.",
+          "Spirit Beastkin: hatch ten beasts. One packmate fights beside you with a move of its own.",
+          "Verdant Spirit: grow your spirit tree into a Shade Tree. Take root in an abode field; a hunt or a journey ends it.",
+          "Stoneborn: defeat the Broken Sword Patriarch in the Kunlun Highlands. Absorb ore while tempering, and it comes out finer.",
+          "Jiaoren Pearlfolk: defeat the Turtle Who Carries an Isle in the Thousand Isles. A spirit pearl becomes a second ward.",
+          "Gu Spirit: refine a Gu as far up as it goes. Send part of the swarm away, at a cost to your vitality.",
+          "Dragonkin: slay the Abyssal Leviathan off Leviathan Coast. A dragon pearl stores qi for the fight.",
+          "Dreamborn: clear the Tomb of the Ghost King beneath the Valley of Wailing Souls. Rehearse an art in seclusion for a stronger first cast.",
+          "Paper Spirit: walk the Ghost Gate Hollow. Inscribe a body talisman that fires on a trigger.",
+          "Awakened Artifact: forge a masterpiece, or name a weapon past Nascent Soul. Your vessel grows each time you reforge it.",
+          "Every race card shows its numbers. Each race is a little slower at the professions and the Dao than a human."
+        ]
+      },
+      {
+        "heading": "Items and pills",
+        "items": [
+          "Spirit fruit is never used up on roots that are already full.",
+          "Expedition pills cost the same as any other dose, and toxicity from bulk use adds up the same way as one at a time.",
+          "Bulk use and Eat until full say once why they stopped.",
+          "The pill preview shows your own numbers.",
+          "A heal with no copies left no longer wipes your venom.",
+          "Equipping and unequipping no longer counts toward Obtained in the Codex."
+        ]
+      },
+      {
+        "heading": "Fixes and small things",
+        "items": [
+          "Comes from points at Old Hu's stall where that is the source.",
+          "Dungeons say whether they are once only or already claimed.",
+          "A missing breakthrough ingredient has a Go button to where it is found.",
+          "Story scenes pick up where they were after a reload.",
+          "Number boxes no longer jump while you type.",
+          "An unbound remnant on the Soul page says which region to hunt it in."
+        ]
+      }
+    ],
+    "next": "the 3D world to walk, and the Steam release."
+  },
+  {
+    "date": "2026-12-05",
+    "title": "Ranked Ascent",
+    "intro": "Ranked Ascent (Your Cultivators, the Ranked Ascent card)",
+    "sections": [
+      {
+        "heading": "What changed",
+        "items": [
+          "Seasons of eight weeks, the first one open now until 30 January. A season cultivator is a fresh first life: you choose a name and a martial path, and the server rolls the rest of your fate.",
+          "No legacy, gifts, trades or imports. Every few minutes the server replays what you did and keeps its own result, so the season board shows only what was earned.",
+          "The season board stands first on the Heavenly Ranking (Fellow Daoists page): highest realm first, and a tie goes to whoever got there first.",
+          "The other boards are now called open boards: what each player's own game sent, with edited saves kept off.",
+          "The account chip in the corner says when the server last checked your season play."
+        ]
+      },
+      {
+        "heading": "New methods",
+        "items": [
+          "Early and late tiers of qi methods, each with a strength and a cost: Cinder Spark, Slow Spring Breathing, Reed-Bending Circulation, Heaven-Splitting Breath, Unending Tide Canon and Still Lake Mandate (Qi Cultivation page).",
+          "A late tier of soul methods: Heaven-Pressing Will, Thousand-Mirror Reflection and Sovereign Sea Domain (Soul Cultivation page).",
+          "Their scrolls come from bosses or the sect scripture pavilion, and each card says which.",
+          "Heaven-Splitting Breath steadies the Nine-Turn Core and Heaven-Pressing Will the Lantern in the Dreaming Sea, like the methods before them (Legacy page, Routes).",
+          "Martial arts (Techniques page)",
+          "\"Compare with your belt\" on every art you know: pick a slot, see both arts side by side, and put it there. A full belt no longer stops you.",
+          "An art you have not learned has a Go button to where its scroll is found, and Back brings you to its card again.",
+          "Report a bug (bottom of the sidebar, and Settings, Community)",
+          "Writes a short note of your version, page, realm and what you were doing, with room for what happened. Read it, copy it and paste it in the Discord. Nothing is sent by itself, and it never holds your account or save."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "No more sign-outs on a computer whose clock runs fast.",
+          "A new version takes over as soon as it arrives, and Reload on the cultivator screen really updates. A PC that could not open a save made on a newer phone now can.",
+          "The game updates itself on the main menu, never during play.",
+          "A sect that submitted to yours, or is allied with it, no longer comes back for the towns your clan took from it.",
+          "The Lantern's room on the Routes tab no longer breaks when a soul method steadies it."
+        ]
+      }
+    ],
+    "next": "twelve new races."
+  },
+  {
     "date": "2026-12-04",
     "title": "Routes, ice and karma",
     "intro": "Routes (Legacy page, Routes)",
@@ -1030,162 +1120,5 @@
       }
     ],
     "next": "more of the 3D world, Blackwind Marsh first."
-  },
-  {
-    "date": "2026-11-21",
-    "title": "Your feedback, built",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "The queue",
-        "items": [
-          "Planning a batch now counts what the jobs ahead will spend and make, so two recipes sharing an ingredient both get enough.",
-          "Queue a beast or a recipe straight from its card, with a count, from any page.",
-          "Drag jobs to reorder (or use the arrows), tick several and remove them at once. A reorder that leaves a job short says so.",
-          "Pick a default for when the queue runs out: meditate, train the Soul or temper the Body."
-        ]
-      },
-      {
-        "heading": "Treasures",
-        "items": [
-          "The devour menu stays open after each feed, with a checklist to feed several at once.",
-          "Potency is now capped by treasure group (Heavenly 100, Immortal 200). You see the cap and what a feed adds before you spend anything."
-        ]
-      },
-      {
-        "heading": "Your loadout",
-        "items": [
-          "One panel shows your weapon, robe, treasures, talismans and healing pills, with their rules.",
-          "Natal slots show used and total, and what opens the next one.",
-          "Toxicity has its own tag and value.",
-          "Restaurants and teahouses show your current meal and its time left, and whether ordering replaces it."
-        ]
-      },
-      {
-        "heading": "The Three Thousand",
-        "items": [
-          "A \"Worked on\" filter and a way to jump straight back into a world."
-        ]
-      },
-      {
-        "heading": "Daos",
-        "items": [
-          "Every Dao ability says whether it is working, and why not if it isn't.",
-          "Dao of the World now also speeds world tending.",
-          "Lightning and Spear can be fused.",
-          "At Dao Ancestor, make your own arts from two mastered Daos.",
-          "A mastered, slotted Dao of Beast Taming waives the Jiao's and the Koi's hatching conditions."
-        ]
-      },
-      {
-        "heading": "Gear",
-        "items": [
-          "The material you forge with chooses the stat; your Forging level sets how high it can roll.",
-          "Boss and secret-realm materials give traits that form sets.",
-          "Merge two matching weapons into a stronger one (30% for the first tier, 20% for the second). Both are lost if it fails, and you see that before you try."
-        ]
-      },
-      {
-        "heading": "Bodies, Soul and Body speed",
-        "items": [
-          "Steadier odds at the top forged-body trials, and a choice to specialise your body or lay it down for a new one.",
-          "Pills, arrays, glyphs and forged gear can now speed Soul training and Body tempering.",
-          "Three baths can now be brewed while they still help."
-        ]
-      },
-      {
-        "heading": "The world",
-        "items": [
-          "Eras turn every three world years and change qi and gathering. The current era shows where it matters.",
-          "Elemental matchups are shown both ways. Fire burns Wood.",
-          "The Proving Grounds: an optional elite at every realm for well-prepared builds."
-        ]
-      },
-      {
-        "heading": "The walk",
-        "items": [
-          "Town buildings take their region's colours cleanly. Roofs, walls and pillars no longer come out patchy."
-        ]
-      },
-      {
-        "heading": "Fixes",
-        "items": [
-          "The cave abode works again: you can walk and arrange your rooms. Town buildings' insides walk again too.",
-          "The Three Thousand's list reads normally again; a world's progress no longer squeezes into a thin column.",
-          "The time to your next stage at the top of the page now matches the one on the Cultivation page.",
-          "The Body Road shows what sets your tempering pace (qi realm, Body path level, tempering bonuses), so you can see why two cultivators temper at different speeds."
-        ]
-      }
-    ],
-    "next": "Ice, Karmic and Death damage, and new routes and manuals for Qi, Body and Soul."
-  },
-  {
-    "date": "2026-11-20",
-    "title": "The Soul Road",
-    "intro": "",
-    "sections": [
-      {
-        "heading": "The Soul Road (Soul page)",
-        "items": [
-          "Soul cultivation is now a full road beside qi and the body: eighteen soul realms, from Soul Sensing to the True Self.",
-          "It opens at Core Formation. Soul Sensing, Spirit Gathering and Sea Opening come first and go on by themselves; Awakened Soul forms at the Nascent Soul.",
-          "Spirit Gathering gives everyone Still Pond Meditation, a first Soul Manual, and Soul Essence for a first deep sitting.",
-          "At Sea Opening you place one memory in the Sea of Consciousness: your master's words, someone you protected, or your own name.",
-          "Your soul keeps its realm by name: a Soul Lamp is still a Soul Lamp."
-        ]
-      },
-      {
-        "heading": "Sitting with the soul",
-        "items": [
-          "Still Contemplation is free and slower, works offline and behind a sealed door, and restores Clarity.",
-          "Deep Contemplation is the full pace, spends Soul Essence, and clouds Clarity. A reserve you set is never spent.",
-          "Deeper realms sit on refined essence and then soul dew, brewed at alchemy.",
-          "Soul-calming incense burns through a stage: the soul goes faster and deep sitting stops clouding the Sea.",
-          "Each realm now takes about the same share of its qi realm's time, and gives more to match."
-        ]
-      },
-      {
-        "heading": "Trials of the self",
-        "items": [
-          "An answer you do not meet can no longer be clicked, and luck answers show the real chance.",
-          "The memory you placed opens a fourth, personal answer in every trial.",
-          "A failed trial keeps every stage. Steady the soul with Still sitting or a Soul Nourishing Pill instead of waiting an hour.",
-          "From Condensed Soul each trial asks for a remnant, won once a life from a king.",
-          "Filling the Eternal Soul's last bar earns Eternal Memory: one answer carried into every life after.",
-          "Six new realms past the Eternal Soul, each with a trial of its own, lead to the True Self."
-        ]
-      },
-      {
-        "heading": "What your soul can do",
-        "items": [
-          "Soul blows strike harder as the soul climbs, and golems, revenants and statues take more of them.",
-          "Soul Ward now turns soul blows, and the soul guard arts give soul defence.",
-          "The later realms each give something: read a soul blow before it lands, scout a place you have been, survive a killing soul blow, imprint a Dao on your avatar, carry an art through rebirth, place a soul art at the palace's centre.",
-          "Each kind of Soul Manual brings an ability: War catches a soul blow, Sight reads an echo, Craft catches a slip at the bench, Dao steadies you against heart demons."
-        ]
-      },
-      {
-        "heading": "Spiritual Sense",
-        "items": [
-          "Sense is no longer bought with spirit stones. What you bought is kept.",
-          "It grows with every soul stage, and the Soul page shows what the next stage adds.",
-          "Sense far beyond a foe's realm lets you see a boss's blow coming."
-        ]
-      },
-      {
-        "heading": "Secret realms",
-        "items": [
-          "The way sometimes forks into two passages, each hiding a floor of its own.",
-          "The Soul Lamp, a Sight manual, or strong enough Sense shows what lies down a passage."
-        ]
-      },
-      {
-        "heading": "The hunt by hand",
-        "items": [
-          "The soul path keeps Soul Energy in the walk, with a meter under your qi, and Heavenly Soul Execution strikes as it does in an idle fight."
-        ]
-      }
-    ],
-    "next": "your say in what comes next."
   }
 ]

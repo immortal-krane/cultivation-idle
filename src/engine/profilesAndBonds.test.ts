@@ -56,7 +56,9 @@ describe('the migration', () => {
   });
 
   it('takes no free text: every column is a number or a fixed word', () => {
-    for (const r of RACES) expect(CODE).toContain(`'${r.id}'`);
+    // The cards' race list is migration 035's now, which replaced 026's.
+    const races = readFileSync('supabase/migrations/035_more_races.sql', 'utf8').replace(/--.*$/gm, '');
+    for (const r of RACES) expect(races).toContain(`'${r.id}'`);
     for (const e of CARD_ELEMENTS) expect(CODE).toContain(`'${e}'`);
     for (const a of CARD_ALIGNMENTS) expect(CODE).toContain(`'${a}'`);
     for (const g of CARD_GENDERS) expect(CODE).toContain(`'${g}'`);

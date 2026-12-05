@@ -1,3 +1,4 @@
+import { DraftNumber } from '../DraftNumber';
 import { QueueHoldLine } from '../QueueHold';
 import { KeepUp } from '../KeepUp';
 import { SPECIES_BY_EGG } from '../../data/beasts';
@@ -8,11 +9,12 @@ import { GoalAction } from '../GoalAction';
 import { startTransition, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { GameState } from '../../engine/state';
 import { GearSets } from '../GearSets';
-import { allGradesOf, isGraded, ITEMS } from '../../data/items';
+import { allGradesOf, doseItemId, isGraded, ITEMS, splittable } from '../../data/items';
+import { RACE_NUMBERS, raceOf } from '../../data/races';
 import { REALMS, realmTitle, statGrowth } from '../../data/realms';
 import type { EquipSlot, ItemCategory, Modifier } from '../../data/types';
 import { MAX_REFINEMENT, REFINE_BONUS_PER_LEVEL, REFINE_DROP_FROM, refineCost } from '../../data/crafting';
-import { alreadyKnows, isBreakthroughOnly, pillPreview, usesStack } from '../../engine/systems/inventory';
+import { alreadyKnows, isBreakthroughOnly, pillPreview, splitBlocker, usesStack } from '../../engine/systems/inventory';
 import { setBonus, setCounts, setOf } from '../../engine/systems/equipSets';
 import type { EquipSetDef } from '../../data/equipSets';
 import { describeModifier } from '../format';
@@ -968,6 +970,7 @@ function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; 
           </div>
           <QueueHoldLine itemId={sel.id} />
           <PillPreviewLine itemId={sel.id} />
+          <SplitLine itemId={sel.id} />
           <StudyLine itemId={sel.id} />
           <EggPlace itemId={sel.id} />
           {/* Keeping or clearing out, apart from what the item is for (the UI cleanup, 2026-11-25): a
@@ -1244,7 +1247,7 @@ function TrackGoal({ id }: { id: string }) {
     <div className="row wrap">
       <label className="row" style={{ gap: 4 }}>
         <span className="muted">Goal</span>
-        <input type="number" min={1} value={qty} onChange={(e) => setQty(Math.floor(Number(e.target.value)) || 0)} style={{ width: '7em' }} />
+        <DraftNumber live min={1} aria-label="Goal: how many to hold" value={qty} onCommit={setQty} style={{ width: '7em' }} />
       </label>
       <button className="small" disabled={full || !(qty >= 1)} title={full ? `You track ${GOALS_MAX} goals already. Remove one from the sidebar first.` : undefined} onClick={() => game.addGoal(base, qty)}>
         {current ? 'Change the goal' : 'Track as a goal'}
@@ -1259,6 +1262,31 @@ function TrackGoal({ id }: { id: string }) {
  * What one of this pill would do for you now (roadmap stage 52), worked as taking it works: what it
  * gives in your numbers, toxicity before and after, and how much weaker the next one would be.
  */
+/** A Moon Hare Spirit pounds a healing pill into doses (roadmap stage 63, systems/inventory.ts splitPill). */
+function SplitLine({ itemId }: { itemId: string }) {
+  const game = useGame();
+  const s = game.state;
+  if (raceOf(s).id !== 'hare' || !splittable(ITEMS[itemId])) return null;
+  const held = s.bank[itemId] ?? 0;
+  const blocked = splitBlocker(s, itemId);
+  const dose = ITEMS[doseItemId(itemId)];
+  return (
+    <div className="row wrap text-sm" style={{ gap: 6, alignItems: 'center' }}>
+      <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.splitPill(itemId)}>
+        Split into {RACE_NUMBERS.hareDoses} doses
+      </button>
+      {held > 1 && (
+        <button className="small" disabled={!!blocked} onClick={() => game.splitPill(itemId, held)}>
+          Split all {held}
+        </button>
+      )}
+      <span className="faint text-xs">
+        Each heals {dose?.pill?.heal} and carries {dose?.pill?.toxicity} toxicity; each builds resistance like a whole pill.
+      </span>
+    </div>
+  );
+}
+
 function PillPreviewLine({ itemId }: { itemId: string }) {
   const game = useGame();
   const p = pillPreview(game, itemId);
@@ -1270,6 +1298,8 @@ function PillPreviewLine({ itemId }: { itemId: string }) {
         <span className="muted">One now gives </span>
         {p.gives.join(', ')}.
       </span>
+      {/* Said before the press, from the same check the press makes (inventory.ts, pillRefusal). */}
+      {p.refused && <span className="warning-text text-xs">Not taken now: {p.refused}.</span>}
       <span className="faint text-xs">
         Toxicity {Math.round(p.toxicityFrom)} → {Math.round(p.toxicityTo)}
         {p.efficacy < 0.995 ? `; it works at ${Math.round(p.efficacy * 100)}% now` : ''}

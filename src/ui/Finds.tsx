@@ -1,3 +1,4 @@
+import { DraftNumber } from './DraftNumber';
 import { useMemo, useState } from 'react';
 import { ARENA_ROUNDS, MASTER_WAIT_DAYS, SEAL_MAX_SHARE } from '../data/finds';
 import { ITEMS } from '../data/items';
@@ -274,7 +275,7 @@ export function BloodlineSeal() {
         <div className="row wrap">
           <label className="row">
             <span className="text-sm">Stones</span>
-            <input type="number" min={0} max={most} step={1} value={amount} onChange={(e) => setAmount(Math.max(0, Math.min(most, Math.floor(Number(e.target.value) || 0))))} aria-label="Spirit stones to seal" />
+            <DraftNumber live min={0} max={most} value={amount} onCommit={setAmount} aria-label="Spirit stones to seal" />
           </label>
           <ConfirmButton
             className="small"

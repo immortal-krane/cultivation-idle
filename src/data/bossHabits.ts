@@ -39,7 +39,7 @@ export const HABITS: Record<HabitId, HabitDef> = {
   venomTide: {
     id: 'venomTide',
     name: 'Venom tide',
-    line: `Every ${TIDE_EVERY_SEC}s its venom rises in you, up to ${TIDE_MAX_STACKS} times, each draining ${TIDE_DRAIN_PCT}% of your vitality a second. It wears you thin; its blows finish you.`,
+    line: `Every ${TIDE_EVERY_SEC}s its venom rises in you, up to ${TIDE_MAX_STACKS} times, each draining ${TIDE_DRAIN_PCT}% of your vitality a second. It wears you thin; its blows finish you. Any healing pill or dish you take washes the venom out.`,
     answer: 'Vitality regeneration, lifesteal and healing pills on auto-heal.',
   },
   stoneShell: {

@@ -1,3 +1,5 @@
+import { pillHealShare } from './races';
+import { RACE_NUMBERS, raceOf } from '../../data/races';
 import { parseSlip, SLIP_HEAD_START } from '../../data/jadeSlips';
 import { methodName } from './soul';
 import { earnStones } from '../state';
@@ -5,7 +7,7 @@ import { sellValue } from './unions';
 import { seasonToxicityMult } from './weather';
 import { abilityValue, atUnity } from './daoAbilities';
 import { TECHNIQUES } from '../../data/combat';
-import { gradedItemId, gradesOf, isGraded, ITEMS } from '../../data/items';
+import { doseItemId, gradedItemId, gradesOf, isGraded, ITEMS, splittable } from '../../data/items';
 import { PILL_GRADES } from '../../data/crafting';
 import { LONGEVITY_DIMINISH } from '../../data/legacy';
 import { MANUALS } from '../../data/manuals';
@@ -13,7 +15,7 @@ import { ACQUIRED_BY_ID } from '../../data/physiques';
 import { realmTitle } from '../../data/realms';
 import type { EquipSlot, PathId, PillEffect } from '../../data/types';
 import type { GameContext, GameState } from '../state';
-import { pillEfficacy, playerStats } from '../stats';
+import { pillEfficacy, playerStats, toxicityThreshold } from '../stats';
 import { addCultivatedQi, addStability, purityCap } from './circulation';
 import { tradeBlocker } from './place';
 import { natalKeptLine, natalSpares } from './natal';
@@ -29,6 +31,16 @@ export function addItem(state: GameState, itemId: string, qty: number): void {
   state.bank[itemId] = (state.bank[itemId] ?? 0) + qty;
   const base = ITEMS[itemId]?.baseId ?? itemId;
   state.codex.items[base] = (state.codex.items[base] ?? 0) + qty;
+}
+
+/**
+ * Put back in the ring something you already had: a worn piece taken off or set aside for another,
+ * a tool or disc replaced, an egg lifted from its nest. It moves; it is not obtained again, so the
+ * Codex's "Obtained" count stays as it was (it counted every unequip as a new find).
+ */
+export function returnToRing(state: GameState, itemId: string, qty = 1): void {
+  if (qty <= 0) return;
+  state.bank[itemId] = (state.bank[itemId] ?? 0) + qty;
 }
 
 // ── Paying a cost in pills ──────────────────────────────────────────────────────────────────────
@@ -168,7 +180,7 @@ export function equipItem(g: GameContext, itemId: string): void {
   const slot = def.equip.slot;
   const current = s.equipment[slot];
   removeItem(s, itemId, 1);
-  if (current) addItem(s, current, 1);
+  if (current) returnToRing(s, current);
   s.equipment[slot] = itemId;
   g.invalidate();
   clampVitals(g);
@@ -177,7 +189,7 @@ export function equipItem(g: GameContext, itemId: string): void {
 export function unequipSlot(g: GameContext, slot: EquipSlot): void {
   const current = g.state.equipment[slot];
   if (!current) return;
-  addItem(g.state, current, 1);
+  returnToRing(g.state, current);
   g.state.equipment[slot] = null;
   g.invalidate();
   clampVitals(g);
@@ -206,13 +218,130 @@ export function isBreakthroughOnly(pill: PillEffect): boolean {
 /** Pill impurities: every pill muddies qi purity a little, in proportion to its toxicity. */
 export const PILL_IMPURITY_PER_TOXICITY = 0.15;
 
-/** Consume a pill outside of breakthroughs. Returns false if it could not be used. */
+/**
+ * One dose of a pill as it would go now, worked once and read by everything that gives one: the
+ * ring's preview, a single use, "Use as many as is safe", and a secret realm's supplies. Its strength
+ * after toxicity and your body's resistance to it, the toxicity it adds after the Dao of Medicine and
+ * the season, and the resistance it leaves behind.
+ */
+/**
+ * Whose resistance a pill builds: its own, or for a dose split by a Moon Hare Spirit, the whole pill's,
+ * so splitting a pill never sidesteps what taking it teaches the body (data/races.ts).
+ */
+export function resistanceKey(itemId: string): string {
+  return ITEMS[itemId]?.doseOf ?? itemId;
+}
+
+/**
+ * Split one whole healing pill into doses (a Moon Hare Spirit, roadmap stage 63). They go to the ring as
+ * the pill they were: nothing is newly obtained. Null when it can be done, or why not.
+ */
+export function splitBlocker(state: GameState, itemId: string): string | null {
+  if (raceOf(state).id !== 'hare') return 'Only a Moon Hare Spirit splits pills';
+  if (!splittable(ITEMS[itemId])) return 'Only a healing pill splits, and not a dose of one';
+  if (itemCount(state, itemId) <= 0) return 'You have none';
+  return null;
+}
+
+export function splitPill(g: GameContext, itemId: string, qty = 1): number {
+  const s = g.state;
+  let n = 0;
+  while (n < qty && !splitBlocker(s, itemId)) {
+    removeItem(s, itemId, 1);
+    returnToRing(s, doseItemId(itemId), RACE_NUMBERS.hareDoses);
+    n++;
+  }
+  if (n) g.log(`🐇 You pound ${n === 1 ? 'a' : n} ${ITEMS[itemId].name} into ${n * RACE_NUMBERS.hareDoses} doses.`, 'info');
+  return n;
+}
+
+export interface PillDose {
+  efficacy: number;
+  resistanceFrom: number;
+  resistanceTo: number;
+  toxicityAdded: number;
+  toxicityTo: number;
+}
+
+export function pillDose(g: GameContext, itemId: string): PillDose | null {
+  const s = g.state;
+  const pill = ITEMS[itemId]?.pill;
+  if (!pill) return null;
+  const resistanceFrom = pill.book ? 0 : (s.resistance.byPill[resistanceKey(itemId)] ?? 0);
+  const efficacy = pill.book ? 1 : pillEfficacy(s.player.toxicity, g.mods()) * potency(resistanceFrom);
+  const toxicityAdded = pill.toxicity * (1 - abilityValue(s, 'medicine') / 100) * seasonToxicityMult(s);
+  const resistanceTo = pill.book ? 0 : Math.min(RESISTANCE_CAP, resistanceFrom + RESISTANCE_PER_DOSE * (atUnity(s, 'medicine') ? 0.5 : 1));
+  return { efficacy, resistanceFrom, resistanceTo, toxicityAdded, toxicityTo: s.player.toxicity + toxicityAdded };
+}
+
+/**
+ * Pay for one dose: the pill leaves the ring, its toxicity and the resistance it leaves are taken
+ * on, once. What it does is the caller's (consumePill for you, useSupplies for an expedition's own
+ * vitality). Returns the strength it was taken at.
+ */
+export function takeDose(g: GameContext, itemId: string, silent = false): number {
+  const s = g.state;
+  const dose = pillDose(g, itemId)!;
+  removeItem(s, itemId, 1);
+  s.player.toxicity = dose.toxicityTo;
+  if (!ITEMS[itemId].pill!.book) s.resistance.byPill[resistanceKey(itemId)] = dose.resistanceTo;
+  if (dose.resistanceFrom < RESISTANCE_CAP && dose.resistanceTo >= RESISTANCE_CAP && !silent) {
+    g.log(`Your body has stopped answering ${ITEMS[itemId].name}. Leave it alone a while, or purge.`, 'warning');
+  }
+  return dose.efficacy;
+}
+
+/** What a pill that purifies the roots would add to each of them now: up to its amount, never past 100. */
+export function rootGains(state: GameState, pill: PillEffect): { element: string; from: number; gain: number }[] {
+  return state.player.root.elements.map((e) => ({ element: e.element, from: e.purity, gain: Math.max(0, Math.min(pill.rootPurity ?? 0, 100 - e.purity)) }));
+}
+
+/** Whether a pill does anything at all besides purifying the roots. */
+function onlyPurifiesRoots(pill: PillEffect): boolean {
+  return !!pill.rootPurity && !pill.heal && !pill.cultivation && !pill.stability && !pill.purity && !pill.turbulence && !pill.cleanse?.length && !pill.buff && !pill.lifespan;
+}
+
+/**
+ * Why a pill cannot be taken now, or would be wasted, in a few words ("every spirit root is already
+ * at 100 purity"); null when it can. Read by a single use, by bulk use and by the ring's preview, so
+ * a refused dose leaves the ring, resistance and you exactly as they were.
+ */
+export function pillRefusal(g: GameContext, itemId: string): string | null {
+  const s = g.state;
+  const pill = ITEMS[itemId]?.pill;
+  if (!pill) return 'it is not a pill';
+  if (itemCount(s, itemId) <= 0) return 'you have none left';
+  if (isBreakthroughOnly(pill)) return 'it is used when attempting a breakthrough';
+  if (pill.stability && s.circulation.phase === 'accumulate' && !pill.heal && !pill.buff && !pill.purity) return 'it can only consolidate a base that is settling or stabilizing';
+  if (onlyPurifiesRoots(pill) && rootGains(s, pill).every((r) => r.gain <= 0)) return 'every spirit root is already at 100 purity';
+  return null;
+}
+
+/**
+ * Why "Use as many as is safe" (and Use 5, Use 10) takes no more of a pill: anything that refuses a
+ * single dose, a body that has stopped answering it, or a dose whose toxicity would go over your limit.
+ * Worked from pillDose, the same toxicity the dose itself adds. Null to take another.
+ */
+export function bulkStop(g: GameContext, itemId: string): string | null {
+  const refused = pillRefusal(g, itemId);
+  if (refused) return refused;
+  const dose = pillDose(g, itemId)!;
+  if (!ITEMS[itemId].pill!.book && dose.resistanceFrom >= RESISTANCE_CAP) return 'resistance reached its limit';
+  const limit = toxicityThreshold(g.mods());
+  // A dose that lands exactly on the limit is within it (a hair of rounding is not "over").
+  if (dose.toxicityTo > limit + 1e-9) return `another would carry your toxicity to ${Math.round(dose.toxicityTo)}, over your limit of ${Math.round(limit)}`;
+  return null;
+}
+
+const elementName = (e: string) => e.charAt(0).toUpperCase() + e.slice(1);
+
 /**
  * What one of a pill would do for you now, worked the way consumePill works it (the roadmap's stage
  * 52: a pill that says what it will do before you take it): its strength after toxicity and your
- * body's resistance to it, what it gives in your own numbers, and toxicity before and after. Also
- * how strong the next one would be, since each dose dulls the one after. Null for what is not taken
- * this way (a breakthrough pill, or nothing held).
+ * body's resistance to it, what it gives in your own numbers (only the vitality you are missing, only
+ * the purity a root has room for), and toxicity before and after. Also how strong the next one would
+ * be, since each dose dulls the one after. `refused`: why it would not be taken now. Null for what is
+ * not taken this way (a breakthrough pill).
  */
 export interface PillPreview {
   efficacy: number;
@@ -220,30 +349,43 @@ export interface PillPreview {
   toxicityFrom: number;
   toxicityTo: number;
   gives: string[];
+  refused?: string;
 }
 
 export function pillPreview(g: GameContext, itemId: string): PillPreview | null {
   const s = g.state;
   const pill = ITEMS[itemId]?.pill;
   if (!pill || isBreakthroughOnly(pill)) return null;
-  const resistance = pill.book ? 0 : (s.resistance.byPill[itemId] ?? 0);
+  const dose = pillDose(g, itemId)!;
   const mods = g.mods();
-  const efficacy = pill.book ? 1 : pillEfficacy(s.player.toxicity, mods) * potency(resistance);
-  const toxicityTo = s.player.toxicity + pill.toxicity * (1 - abilityValue(s, 'medicine') / 100) * seasonToxicityMult(s);
-  const nextResistance = pill.book ? 0 : Math.min(RESISTANCE_CAP, resistance + RESISTANCE_PER_DOSE * (atUnity(s, 'medicine') ? 0.5 : 1));
-  const nextEfficacy = pill.book ? 1 : pillEfficacy(toxicityTo, mods) * potency(nextResistance);
+  const { efficacy, toxicityTo } = dose;
+  const nextEfficacy = pill.book ? 1 : pillEfficacy(toxicityTo, mods) * potency(dose.resistanceTo);
   const gives: string[] = [];
-  if (pill.heal) gives.push(`${amountText(pill.heal * efficacy)} vitality`);
+  if (pill.heal) {
+    const missing = Math.max(0, playerStats(s, mods).maxHp - s.player.hp);
+    const healed = Math.min(pill.heal * efficacy * pillHealShare(s), missing);
+    if (healed <= 0) gives.push('no vitality (you are at full)');
+    else gives.push(`${amountText(healed)} vitality${healed < pill.heal * efficacy * pillHealShare(s) - 0.5 ? ' (all you are missing)' : ''}`);
+  }
   if (pill.cultivation) gives.push(`${amountText(pill.cultivation * efficacy * (1 + s.player.realm * 4))} qi`);
   if (pill.stability) gives.push(`${amountText(pill.stability * efficacy)} stability`);
   if (pill.purity) gives.push(`${amountText(pill.purity * efficacy)} purity`);
-  if (pill.rootPurity) gives.push(`+${pill.rootPurity} purity to every spirit root`);
+  if (pill.rootPurity) {
+    const roots = rootGains(s, pill);
+    if (roots.every((r) => r.gain === pill.rootPurity)) gives.push(`+${pill.rootPurity} purity to every spirit root`);
+    else gives.push(roots.map((r) => (r.gain > 0 ? `${elementName(r.element)} root +${r.gain} (to ${r.from + r.gain})` : `${elementName(r.element)} root nothing (already 100)`)).join(', '));
+  }
+  if (pill.cleanse?.length) {
+    const cured = s.buffs.filter((b) => pill.cleanse!.includes(b.id));
+    if (cured.length) gives.push(`cures ${cured.map((b) => b.name).join(', ')}`);
+  }
   if (pill.lifespan) {
     const used = s.player.longevityPills[ITEMS[itemId].baseId ?? itemId] ?? 0;
     gives.push(`${(pill.lifespan * efficacy * Math.pow(LONGEVITY_DIMINISH, used)).toFixed(1)} years of lifespan`);
   }
   if (pill.buff) gives.push(`${pill.buff.name} for ${Math.round((pill.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100)) / 60)} min, at ${Math.round(efficacy * 100)}% strength`);
-  return { efficacy, nextEfficacy, toxicityFrom: s.player.toxicity, toxicityTo, gives };
+  const refused = pillRefusal(g, itemId) ?? undefined;
+  return { efficacy, nextEfficacy, toxicityFrom: s.player.toxicity, toxicityTo, gives, refused };
 }
 
 export function consumePill(g: GameContext, itemId: string, silent = false): boolean {
@@ -252,35 +394,26 @@ export function consumePill(g: GameContext, itemId: string, silent = false): boo
   const def = ITEMS[itemId];
   const pill = def?.pill;
   if (!pill || itemCount(s, itemId) <= 0) return false;
-  if (isBreakthroughOnly(pill)) {
-    if (!silent) g.log(`${def.name} is used when attempting a breakthrough.`, 'warning');
-    return false;
-  }
-  if (pill.stability && c.phase === 'accumulate' && !pill.heal && !pill.buff && !pill.purity) {
-    if (!silent) g.log(`${def.name} can only consolidate a base that is settling or stabilizing.`, 'warning');
+  const refused = pillRefusal(g, itemId);
+  if (refused) {
+    // Refused before anything is taken: the ring, resistance and you are as they were.
+    if (!silent) g.log(`${def.name}: ${refused}.`, 'warning');
     return false;
   }
 
   // Global toxicity dulls everything; resistance dulls this particular pill (docs/SPEC.md (M13) §1).
-  const resistance = pill.book ? 0 : (s.resistance.byPill[itemId] ?? 0);
-  const efficacy = pill.book ? 1 : pillEfficacy(s.player.toxicity, g.mods()) * potency(resistance);
-  removeItem(s, itemId, 1);
-  s.player.toxicity += pill.toxicity * (1 - abilityValue(s, 'medicine') / 100) * seasonToxicityMult(s);
-  if (!pill.book) s.resistance.byPill[itemId] = Math.min(RESISTANCE_CAP, resistance + RESISTANCE_PER_DOSE * (atUnity(s, 'medicine') ? 0.5 : 1));
-  if (resistance < RESISTANCE_CAP && s.resistance.byPill[itemId] >= RESISTANCE_CAP && !silent) {
-    g.log(`Your body has stopped answering ${def.name}. Leave it alone a while, or purge.`, 'warning');
-  }
+  const efficacy = takeDose(g, itemId, silent);
 
   if (pill.heal) {
     const stats = playerStats(s, g.mods());
-    s.player.hp = Math.min(stats.maxHp, s.player.hp + pill.heal * efficacy);
+    s.player.hp = Math.min(stats.maxHp, s.player.hp + pill.heal * efficacy * pillHealShare(s));
   }
   if (pill.cultivation) {
     addCultivatedQi(g, pill.cultivation * efficacy * (1 + s.player.realm * 4));
   }
   if (pill.rootPurity) {
     for (const e of s.player.root.elements) e.purity = Math.min(100, e.purity + pill.rootPurity);
-    g.log('Your spirit roots grow purer.', 'success');
+    if (!silent) g.log('Your spirit roots grow purer.', 'success');
     g.invalidate();
   }
   if (pill.purity) c.purity += pill.purity * efficacy;
@@ -386,22 +519,28 @@ export function useTalismanBuff(g: GameContext, itemId: string, silent = false):
   return true;
 }
 
-/** Use any consumable item: pill, food or buff talisman. */
-/** A healing pill in a fight washes out a venom tide, and breaks the Trial of Thrift (data/bossHabits.ts, daoTrials.ts). */
-function healedInFight(state: GameState): void {
+/**
+ * Healing taken in a fight, once it has really been taken (an item with no copies changes nothing).
+ * Two rules, kept apart:
+ * - Venom tide (data/bossHabits.ts): any healing swallowed, pill or dish, washes the venom out.
+ * - The Trial of Thrift (data/daoTrials.ts): "without a healing pill", as written. A dish is not a pill.
+ */
+export function healedInFight(state: GameState, byPill: boolean): void {
   const c = state.combat;
   if (!c) return;
   if (c.habit) c.habit.stacks = 0;
-  if (c.trial) c.trial.healed = true;
+  if (c.trial && byPill) c.trial.healed = true;
 }
 
+/** Use any consumable item: pill, food or buff talisman. */
 export function useItem(g: GameContext, itemId: string, silent = false): boolean {
   const def = ITEMS[itemId];
-  if (def?.pill?.heal || def?.food?.heal) healedInFight(g.state);
-  if (def?.pill) return consumePill(g, itemId, silent);
-  if (def?.food) return consumeFood(g, itemId, silent);
-  if (def?.talisman?.buff) return useTalismanBuff(g, itemId, silent);
-  return false;
+  let used = false;
+  if (def?.pill) used = consumePill(g, itemId, silent);
+  else if (def?.food) used = consumeFood(g, itemId, silent);
+  else if (def?.talisman?.buff) used = useTalismanBuff(g, itemId, silent);
+  if (used && (def?.pill?.heal || def?.food?.heal)) healedInFight(g.state, !!def.pill?.heal);
+  return used;
 }
 
 export function setTalismanSlot(g: GameContext, slot: number, itemId: string | null): void {
@@ -468,7 +607,7 @@ export function wearPathGear(g: GameContext, path: PathId): number {
     if (!def?.equip || def.equip.slot !== slot || itemCount(s, id) <= 0 || s.player.realm < def.equip.realmReq) continue;
     removeItem(s, id, 1);
     const current = s.equipment[slot];
-    if (current) addItem(s, current, 1);
+    if (current) returnToRing(s, current);
     s.equipment[slot] = id;
     changed++;
   }
@@ -493,12 +632,22 @@ export function usesStack(itemId: string): 'pill' | 'food' | null {
 export function eatUntilFull(g: GameContext, itemId: string): number {
   const def = ITEMS[itemId];
   if (!def?.food?.heal) return 0;
+  const s = g.state;
+  const maxHp = () => playerStats(s, g.mods()).maxHp;
+  const full = () => s.player.hp >= maxHp() - 0.5;
+  const hpBefore = s.player.hp;
   let eaten = 0;
-  while (itemCount(g.state, itemId) > 0 && g.state.player.hp < playerStats(g.state, g.mods()).maxHp - 0.5) {
+  while (itemCount(s, itemId) > 0 && !full()) {
     if (!consumeFood(g, itemId, true)) break;
     eaten++;
   }
-  if (eaten) g.log(`You eat ${eaten} × ${def.name} and are full.`, 'info');
-  else g.log('You are already at full vitality.', 'info');
+  // Each dish swallowed in a fight counts as healing there, as one eaten by hand does.
+  if (eaten) healedInFight(s, false);
+  const vit = (hp: number) => Math.floor(hp);
+  const now = `${vit(s.player.hp)} of ${vit(maxHp())}`;
+  if (!eaten && full()) g.log(`You are already at full vitality (${now}).`, 'info');
+  else if (!eaten) g.log(`You have no ${def.name} left to eat. Vitality ${now}.`, 'warning');
+  else if (full()) g.log(`You eat ${eaten} × ${def.name}: vitality ${vit(hpBefore)} → ${now}, full.`, 'info');
+  else g.log(`You eat ${eaten} × ${def.name}, the last you had: vitality ${vit(hpBefore)} → ${now}. Not yet full.`, 'warning');
   return eaten;
 }

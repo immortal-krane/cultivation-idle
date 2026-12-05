@@ -1,3 +1,4 @@
+import { RacePanel } from '../RacePanel';
 import { YourNamePanel } from '../Renown';
 import { KarmaTab } from './KarmaTab';
 import { doctorFee, WOUNDS, type WoundId } from '../../data/aroundFights';
@@ -197,6 +198,7 @@ function SelfTab() {
   return (
     <>
       <GlancePanel />
+      <RacePanel />
       <div className="two-col">
         <div className="col stack-4">
           <section className="panel col">

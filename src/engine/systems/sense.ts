@@ -1,3 +1,4 @@
+import { ghostSense } from './races';
 import { SOUL_SCAR_SENSE_PCT } from '../../data/aroundFights';
 import { SOUL_STRENGTHS } from '../../data/realms';
 import { MARGIN_PER_REALM, soulSense } from '../../data/soul';
@@ -23,7 +24,7 @@ export function spiritualSense(state: GameState): number {
   const fromRealm = state.player.realm * SENSE_PER_REALM + state.player.stage * SENSE_PER_STAGE;
   // A soul scar from a fight dulls it for a while (roadmap stage 61, Release 2).
   const scar = state.buffs.some((x) => x.id === 'soulScar') ? 1 - SOUL_SCAR_SENSE_PCT / 100 : 1;
-  return Math.round((fromRealm + strengthSense(state) + soulRankSense(state) + state.sense.tempered) * scar);
+  return Math.round((fromRealm + strengthSense(state) + soulRankSense(state) + state.sense.tempered + ghostSense(state)) * scar);
 }
 
 /**
@@ -48,6 +49,7 @@ export function senseBreakdown(state: GameState): { label: string; value: number
   if (soulIndex >= 0) out.push({ label: SOUL_STRENGTHS[soulIndex].name, value: strengthSense(state) });
   if (soulRankSense(state) > 0) out.push({ label: 'Soul cultivation', value: soulRankSense(state) });
   if (state.sense.tempered > 0) out.push({ label: 'Trained by hand', value: state.sense.tempered });
+  if (ghostSense(state) > 0) out.push({ label: 'Soul arts (Ghost Cultivator)', value: ghostSense(state) });
   return out;
 }
 

@@ -27,7 +27,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 158;
+export const SAVE_VERSION = 161;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -1282,6 +1282,13 @@ export interface CombatState {
   dungeonElapsed: number;
   /** Companion beasts and combat puppets strike on a shared timer. */
   allyTimer: number;
+  /** Seconds to the Beastkin packmate's next move (systems/races.ts). Missing reads as the full wait. */
+  packSec?: number;
+  /** A Jiaoren's pearl woven into the shield talisman raised last: it rises at half strength when that one ends. */
+  pearlWard?: { key: string; name: string; modifiers: Modifier[]; sec: number } | null;
+  /** A Dragonkin's pearl: qi held this fight. The Awakened bell: rung this fight. */
+  dragonPearl?: number;
+  bellRung?: boolean;
   /** What your Dao abilities are keeping count of in this fight. Only there once one has needed it. */
   dao?: DaoFight;
   /** What this boss's habit is keeping count of; absent for an ordinary beast. */
@@ -2229,6 +2236,10 @@ export interface MapState {
  * so that a storm cannot be escaped by closing the game: one found on load strikes out in full.
  */
 export interface StormState {
+  /** A Jiaoren's pearl this storm: ready once a warding talisman has been spent, then spent (systems/races.ts). */
+  pearl?: 'ready' | 'spent';
+  /** A Paper Spirit's inscription fired at this storm's first bolt. */
+  paperFired?: boolean;
   /** The realm being broken into, and the breakthrough's chance (it decides a grade on success). */
   target: number;
   chance: number;
@@ -2334,6 +2345,53 @@ export interface ResistanceState {
   lastDecayDay: number;
   purges: number;
 }
+
+/** The found races' own state through one life (data/races.ts, RACE_NUMBERS; systems/races.ts). */
+/** A life's found-race state at its beginning (roadmap stage 63), a fresh object each time. */
+export function raceLifeStart(): RaceLifeState {
+  return {
+    sense: 0, senseDay: '', senseToday: 0, embersBurntAt: null, packmate: null, bond: 0,
+    rootedPlot: null, rootedWhole: false, stoneOre: null, pearls: 0, pearlAt: 0, pearlsForStorms: false,
+    swarm: { tend: null, scout: null, fight: false },
+    dragonForBosses: false, rehearsed: null, rehearsedReady: false, inscribed: null, vessel: null, vesselStep: 0,
+  };
+}
+
+export interface RaceLifeState {
+  /** Ghost: Spiritual Sense built by soul arts this life, and how much on the day `senseDay` (a local date key). */
+  sense: number;
+  senseDay: string;
+  senseToday: number;
+  /** Phoenixkin: world seconds when the ember feathers last burned, or null while they are grown. */
+  embersBurntAt: number | null;
+  /** Beastkin: the uid of the beast that is your packmate, and foes slain together since it became one. */
+  packmate: number | null;
+  bond: number;
+  /** Verdant: the field you are rooted in, or null, and whether its crop has grown wholly while rooted. */
+  rootedPlot: number | null;
+  rootedWhole: boolean;
+  /** Stoneborn: ore held in the body until the Body Road stage ends. */
+  stoneOre: { itemId: string; qty: number } | null;
+  /** Jiaoren: pearls counted at `pearlAt` (world seconds); more form from then. Kept for storms only when set. */
+  pearls: number;
+  pearlAt: number;
+  pearlsForStorms: boolean;
+  /** Gu Spirit: the swarm's shares away: the Gu it tends (uid), the hunting ground it scouts, and whether it fights. */
+  swarm: { tend: number | null; scout: string | null; fight: boolean };
+  /** Dragonkin: keep a full pearl for a boss rather than the next attack art. */
+  dragonForBosses: boolean;
+  /** Dreamborn: the art rehearsed, and whether a seclusion served has readied it. */
+  rehearsed: string | null;
+  rehearsedReady: boolean;
+  /** Paper Spirit: the talisman inscribed on the body and what sets it off. */
+  inscribed: { itemId: string; trigger: PaperTrigger } | null;
+  /** Awakened Artifact: the vessel chosen this life and its reforging steps. */
+  vessel: VesselKind | null;
+  vesselStep: number;
+}
+
+export type PaperTrigger = 'low' | 'boss' | 'soul' | 'storm';
+export type VesselKind = 'sword' | 'bell' | 'mirror' | 'cauldron';
 
 export interface SenseState {
   /** Points bought by tempering, which persist. */
@@ -2628,6 +2686,8 @@ export interface GameState {
   auction: AuctionState;
   seclusion: SeclusionState;
   sense: SenseState;
+  /** What a found race keeps through this life (roadmap stage 63, systems/races.ts). Starts empty each life. */
+  raceLife: RaceLifeState;
   resistance: ResistanceState;
   stele: SteleState;
   upperSlab: UpperSlabState;
@@ -2989,6 +3049,7 @@ export function createInitialState(seed: number, now: number): GameState {
       veinDay: -1,
     },
     sense: { tempered: 0, temperCount: 0 },
+    raceLife: raceLifeStart(),
     resistance: { byPill: {}, lastDecayDay: -1, purges: 0 },
     stele: { lastChallengeDay: -1, pending: null, answered: 0, refused: 0, bestRank: 99, order: [], firstSince: -1, purseMonth: -1, checkedDay: -1, card: [], bet: null, openWeek: -1 },
     upperSlab: { openedAt: -1, anchor: 5, place: 30, best: 99, day: -1, fought: [], defendDay: -1, purseMonth: -1, wins: 0, losses: 0 },

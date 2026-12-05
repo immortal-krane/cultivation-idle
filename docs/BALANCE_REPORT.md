@@ -1,6 +1,6 @@
 # Balance Report
 
-Generated 2026-12-02T23:02:36.857Z by `npm run balance` (13 s simulating).
+Generated 2026-12-05T08:06:08.013Z by `npm run balance` (7 s simulating).
 
 Bot: human-grade root (3 roots at purity 60), Azure Wood Scripture, no formations or abode. It meditates on the best route,
 pushes Dao bottlenecks when a realm requires insight, waits out injuries, and attempts each breakthrough once stabilized at the peak.
@@ -16,14 +16,14 @@ Design targets are cumulative hours from GAME_DESIGN §4.1. Up to 40 simulated h
 |---|---|---|---|---|---|
 | Qi Refining | 10 min | 15 min | 15 min | 15 min | ×1.50 |
 | Foundation Establishment | 1.7 h | 1.2 h | 1.2 h | 1.2 h | ×0.69 |
-| Core Formation | 7.7 h | — | 22.3 h | 38.7 h | — |
+| Core Formation | 7.7 h | 35.9 h | 5.9 h | — | — |
 | Nascent Soul | 27.7 h | — | — | — | — |
 
 | Seed | Reached | Breakthroughs tried | Failed | Tribulations survived / failed | Items used | Dao attempts | Final state |
 |---|---|---|---|---|---|---|---|
-| 1 | Grade 3 · Foundation Establishment, Level 9 (40.0 h) | 53 | 36 | 0 / 15 | 0 | 1 | meditate · stabilize 100% · turbulence 0 · deviations 4 · Dao Heart 50 · buffs: Grievous Injury · Dao: wood L1 (100%); wind L0 (100%) |
-| 2 | Grade 4 · Core Formation, Late Stage (40.0 h) | 31 | 20 | 1 / 8 | 0 | 1 | meditate · accumulate 0% · turbulence 54 · deviations 0 · Dao Heart 50 · buffs: none · Dao: wood L1 (100%); wind L0 (100%) |
-| 3 | Grade 4 · Core Formation, Early Stage (40.0 h) | 46 | 28 | 1 / 15 | 0 | 1 | meditate · accumulate 0% · turbulence 26 · deviations 4 · Dao Heart 49 · buffs: Heart Demon · Dao: wood L1 (100%); wind L0 (100%) |
+| 1 | Grade 4 · Core Formation, Early Stage (40.0 h) | 48 | 31 | 1 / 14 | 0 | 1 | meditate · accumulate 0% · turbulence 21 · deviations 0 · Dao Heart 50 · buffs: none · Dao: wood L1 (100%); wind L0 (100%) |
+| 2 | Grade 4 · Core Formation, Peak Stage (40.0 h) | 8 | 4 | 1 / 1 | 0 | 3 | meditate · stabilize 100% · turbulence 43 · deviations 0 · Dao Heart 50 · buffs: none · Dao: wood L2 (100%); wind L0 (100%) |
+| 3 | Grade 3 · Foundation Establishment, Level 9 (40.0 h) | 46 | 28 | 0 / 16 | 0 | 1 | meditate · stabilize 24% · turbulence 0 · deviations 2 · Dao Heart 50 · buffs: none · Dao: wood L1 (100%); wind L0 (100%) |
 
 ## Time to reach each realm — prepared
 
@@ -32,11 +32,11 @@ Design targets are cumulative hours from GAME_DESIGN §4.1. Up to 40 simulated h
 | Qi Refining | 10 min | 15 min | 15 min | 15 min | ×1.50 |
 | Foundation Establishment | 1.7 h | 1.6 h | 1.1 h | 1.1 h | ×0.64 |
 | Core Formation | 7.7 h | 4.2 h | 4.2 h | 3.4 h | ×0.54 |
-| Nascent Soul | 27.7 h | 27.7 h | 27.9 h | 21.3 h | ×1.00 |
+| Nascent Soul | 27.7 h | 22.9 h | 27.9 h | 21.3 h | ×0.83 |
 
 | Seed | Reached | Breakthroughs tried | Failed | Tribulations survived / failed | Items used | Dao attempts | Final state |
 |---|---|---|---|---|---|---|---|
-| 1 | Grade 5 · Nascent Soul, Early Stage (27.7 h) | 16 | 11 | 2 / 1 | 62 | 4 | meditate · settle 2% · turbulence 0 · deviations 5 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (35%); wind L0 (100%) |
+| 1 | Grade 5 · Nascent Soul, Early Stage (22.9 h) | 8 | 4 | 2 / 0 | 30 | 6 | meditate · settle 3% · turbulence 1 · deviations 3 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (4%); wind L0 (100%) |
 | 2 | Grade 5 · Nascent Soul, Early Stage (27.9 h) | 9 | 5 | 2 / 0 | 32 | 3 | meditate · settle 4% · turbulence 1 · deviations 2 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (10%); wind L0 (100%) |
 | 3 | Grade 5 · Nascent Soul, Early Stage (21.3 h) | 6 | 2 | 2 / 0 | 26 | 6 | meditate · settle 3% · turbulence 2 · deviations 0 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (0%); wind L0 (100%) |
 
@@ -75,7 +75,7 @@ Design targets are cumulative hours from GAME_DESIGN §4.1. Up to 40 simulated h
 | Grade 4 · Core Formation, Middle Stage | 10.9 h | 6.6 h |
 | Grade 4 · Core Formation, Late Stage | 14.4 h | 3.5 h |
 | Grade 4 · Core Formation, Peak Stage | 18.1 h | 3.7 h |
-| Grade 5 · Nascent Soul, Early Stage | 27.7 h | 9.6 h |
+| Grade 5 · Nascent Soul, Early Stage | 22.9 h | 4.7 h |
 
 ## Tribulations: survival odds at the previous realm’s peak
 
@@ -83,44 +83,44 @@ Overall success (lightning and, where present, the heart demon). **Bare** = star
 
 | Tribulation | Bare | Geared | Supplied | Full |
 |---|---|---|---|---|
-| Core Formation | 0% | 54% | 100% | 100% |
-| Nascent Soul | 0% | 30% | 61% | 97% |
-| Spirit Severing | 0% | 0% | 56% | 100% |
+| Core Formation | 0% | 41% | 100% | 100% |
+| Nascent Soul | 0% | 25% | 61% | 97% |
+| Spirit Severing | 0% | 0% | 0% | 100% |
 | Void Refinement | 0% | 0% | 0% | 89% |
-| Body Integration | 0% | 0% | 0% | 77% |
-| Great Ascension | 0% | 0% | 0% | 85% |
-| Earth Immortal | 0% | 0% | 0% | 81% |
-| Heaven Immortal | 0% | 0% | 0% | 84% |
-| True Immortal | 0% | 0% | 0% | 77% |
-| Golden Immortal | 0% | 0% | 0% | 80% |
-| Immortal Lord | 0% | 0% | 0% | 74% |
-| Immortal King | 0% | 0% | 0% | 88% |
-| Immortal Emperor | 0% | 0% | 0% | 87% |
-| Immortal Venerate | 0% | 0% | 0% | 88% |
-| Dao Ancestor | 0% | 0% | 0% | 82% |
+| Body Integration | 0% | 0% | 0% | 89% |
+| Great Ascension | 0% | 0% | 0% | 90% |
+| Earth Immortal | 0% | 0% | 4% | 88% |
+| Heaven Immortal | 0% | 0% | 4% | 84% |
+| True Immortal | 0% | 0% | 4% | 86% |
+| Golden Immortal | 0% | 0% | 6% | 87% |
+| Immortal Lord | 0% | 0% | 5% | 86% |
+| Immortal King | 0% | 0% | 2% | 85% |
+| Immortal Emperor | 0% | 0% | 3% | 85% |
+| Immortal Venerate | 0% | 0% | 1% | 81% |
+| Dao Ancestor | 0% | 0% | 0% | 84% |
 | Dao Sovereign | 0% | 0% | 0% | 83% |
-| Dao Emperor | 0% | 0% | 0% | 78% |
-| Dao Supreme | 0% | 0% | 0% | 83% |
-| Heavenly Transcendent | 0% | 0% | 0% | 80% |
-| Fate Severing | 0% | 0% | 0% | 82% |
-| Eternal Sovereign | 0% | 0% | 10% | 80% |
-| Primordial Monarch | 0% | 0% | 0% | 78% |
-| Primordial Emperor | 0% | 0% | 0% | 79% |
-| Chaos Sovereign | 0% | 0% | 0% | 84% |
-| Chaos Emperor | 0% | 0% | 10% | 83% |
-| Chaos Supreme | 0% | 0% | 8% | 78% |
-| Origin Lord | 0% | 0% | 0% | 80% |
+| Dao Emperor | 0% | 0% | 0% | 82% |
+| Dao Supreme | 0% | 0% | 0% | 84% |
+| Heavenly Transcendent | 0% | 0% | 0% | 81% |
+| Fate Severing | 0% | 0% | 0% | 81% |
+| Eternal Sovereign | 0% | 0% | 0% | 80% |
+| Primordial Monarch | 0% | 0% | 0% | 80% |
+| Primordial Emperor | 0% | 0% | 0% | 75% |
+| Chaos Sovereign | 0% | 0% | 0% | 79% |
+| Chaos Emperor | 0% | 0% | 0% | 81% |
+| Chaos Supreme | 0% | 0% | 0% | 80% |
+| Origin Lord | 0% | 0% | 0% | 82% |
 | Origin Sovereign | 0% | 0% | 0% | 80% |
-| Origin Emperor | 0% | 0% | 0% | 79% |
+| Origin Emperor | 0% | 0% | 0% | 82% |
 | Genesis Supreme | 0% | 0% | 0% | 82% |
-| Boundless Transcendent | 0% | 0% | 14% | 77% |
-| Eternal Origin | 0% | 0% | 12% | 78% |
-| Nameless One | 0% | 0% | 0% | 73% |
-| Void Walker | 0% | 0% | 0% | 84% |
-| Abyssal Origin | 0% | 0% | 0% | 79% |
+| Boundless Transcendent | 0% | 0% | 0% | 80% |
+| Eternal Origin | 0% | 0% | 0% | 81% |
+| Nameless One | 0% | 0% | 0% | 80% |
+| Void Walker | 0% | 0% | 0% | 83% |
+| Abyssal Origin | 0% | 0% | 0% | 77% |
 | Unbound Existence | 0% | 0% | 0% | 80% |
-| Beyond Creation | 0% | 0% | 0% | 71% |
-| The Unwritten | 0% | 0% | 0% | 72% |
+| Beyond Creation | 0% | 0% | 0% | 79% |
+| The Unwritten | 0% | 0% | 0% | 81% |
 | True Eternity | 0% | 0% | 0% | 78% |
 
 ## Combat: 15 minutes against each monster at its own realm & stage
@@ -134,7 +134,7 @@ Real combat engine. The cultivator is geared for the realm (best common-grade sw
 | Azure Cloud Foothills | Green Scale Serpent | Grade 1 · Body Tempering, Level 8 | 2.5 | held out |
 | Azure Cloud Foothills | Iron-back Boar | Grade 2 · Qi Refining, Level 1 | 4.7 | held out |
 | Azure Cloud Foothills | Rogue Cultivator | Grade 2 · Qi Refining, Level 4 | 2.9 | held out |
-| Azure Cloud Foothills | Moonshadow Wolf King | Grade 2 · Qi Refining, Level 9 | 0.9 | ⚠️ defeated after 10 min |
+| Azure Cloud Foothills | Moonshadow Wolf King | Grade 2 · Qi Refining, Level 9 | 0.9 | ⚠️ defeated after 11 min |
 | Blackwind Marsh | Venomous Marsh Toad | Grade 2 · Qi Refining, Level 5 | 2.7 | held out |
 | Blackwind Marsh | Blackwind Python | Grade 2 · Qi Refining, Level 8 | 1.5 | held out |
 | Blackwind Marsh | Corpse Silk Spider | Grade 3 · Foundation Establishment, Level 1 | 0.9 | held out |
@@ -145,11 +145,11 @@ Real combat engine. The cultivator is geared for the realm (best common-grade sw
 | Scorched Ember Wastes | Scorch Iron Golem | Grade 3 · Foundation Establishment, Level 7 | 0.6 | held out |
 | Scorched Ember Wastes | Ashen Wanderer | Grade 3 · Foundation Establishment, Level 9 | 0.3 | ⚠️ defeated after 9 min |
 | Scorched Ember Wastes | Blazing Salamander King | Grade 4 · Core Formation, Early Stage | 0.1 | held out |
-| Frostpeak Range | Frostfang Wolf | Grade 3 · Foundation Establishment, Level 8 | 0.4 | held out |
+| Frostpeak Range | Frostfang Wolf | Grade 3 · Foundation Establishment, Level 8 | 0.3 | ⚠️ defeated after 9 min |
 | Frostpeak Range | Thunder Roc | Grade 4 · Core Formation, Early Stage | 0.4 | held out |
 | Frostpeak Range | Ice Soul Wraith | Grade 4 · Core Formation, Middle Stage | 0.7 | held out |
 | Frostpeak Range | Snowpeak Ape Elder | Grade 4 · Core Formation, Late Stage | 0.4 | held out |
-| Frostpeak Range | Frostpeak Wyrm | Grade 4 · Core Formation, Peak Stage | 0.0 | ⚠️ defeated after 10 min |
+| Frostpeak Range | Frostpeak Wyrm | Grade 4 · Core Formation, Peak Stage | 0.0 | ⚠️ defeated after 7 min |
 | Leviathan Coast | Tide Serpent | Grade 4 · Core Formation, Late Stage | 0.2 | held out |
 | Leviathan Coast | Blood Moon Elder | Grade 4 · Core Formation, Peak Stage | 0.1 | held out |
 | Leviathan Coast | Abyssal Leviathan | Grade 5 · Nascent Soul, Early Stage | 0.2 | ⚠️ defeated after 12 min |
@@ -160,7 +160,7 @@ Real combat engine. The cultivator is geared for the realm (best common-grade sw
 | Myriad Venom Jungle | Crimson Poison Frog | Grade 3 · Foundation Establishment, Level 4 | 0.7 | held out |
 | Myriad Venom Jungle | Gold-Thread Gu Centipede | Grade 3 · Foundation Establishment, Level 6 | 0.5 | ⚠️ defeated after 14 min |
 | Myriad Venom Jungle | Venom Sect Shaman | Grade 3 · Foundation Establishment, Level 8 | 0.6 | held out |
-| Myriad Venom Jungle | Myriad Venom Mother | Grade 4 · Core Formation, Early Stage | 0.2 | ⚠️ defeated after 12 min |
+| Myriad Venom Jungle | Myriad Venom Mother | Grade 4 · Core Formation, Early Stage | 0.1 | ⚠️ defeated after 11 min |
 | Battlefield of Fallen Gods | Revenant Soldier | Grade 4 · Core Formation, Late Stage | 0.2 | held out |
 | Battlefield of Fallen Gods | God-Blood Wraith | Grade 4 · Core Formation, Peak Stage | 0.1 | held out |
 | Battlefield of Fallen Gods | Fallen Divine General | Grade 5 · Nascent Soul, Early Stage | 0.5 | held out |
@@ -169,7 +169,7 @@ Real combat engine. The cultivator is geared for the realm (best common-grade sw
 | Willowmere Plains | Willow Goose | Grade 1 · Body Tempering, Level 5 | 3.9 | held out |
 | Willowmere Plains | Spirit Water Buffalo | Grade 1 · Body Tempering, Level 8 | 2.5 | held out |
 | Willowmere Plains | Walking Scarecrow | Grade 2 · Qi Refining, Level 1 | 4.0 | held out |
-| Willowmere Plains | Old Whiskers, the Golden Carp | Grade 2 · Qi Refining, Level 9 | 0.9 | ⚠️ defeated after 10 min |
+| Willowmere Plains | Old Whiskers, the Golden Carp | Grade 2 · Qi Refining, Level 9 | 0.8 | ⚠️ defeated after 9 min |
 | Red Dust Crossroads | Dust Jackal | Grade 2 · Qi Refining, Level 5 | 3.1 | held out |
 | Red Dust Crossroads | Red Dust Bandit | Grade 2 · Qi Refining, Level 4 | 3.1 | held out |
 | Red Dust Crossroads | Red Sand Viper | Grade 2 · Qi Refining, Level 8 | 2.3 | held out |
@@ -195,7 +195,7 @@ Real combat engine. The cultivator is geared for the realm (best common-grade sw
 | Ghostlight Fens | Mire Leech | Grade 4 · Core Formation, Late Stage | 0.3 | held out |
 | Ghostlight Fens | Bog-Drowned Corpse | Grade 4 · Core Formation, Late Stage | 0.2 | held out |
 | Ghostlight Fens | The Pale Bride | Grade 4 · Core Formation, Peak Stage | 0.2 | held out |
-| Ghostlight Fens | The Lantern Keeper | Grade 4 · Core Formation, Early Stage | 0.2 | held out |
+| Ghostlight Fens | The Lantern Keeper | Grade 4 · Core Formation, Early Stage | 0.1 | held out |
 | Cloudpiercer Peaks | Cloud Crane | Grade 5 · Nascent Soul, Early Stage | 2.4 | held out |
 | Cloudpiercer Peaks | Summit Snow Leopard | Grade 5 · Nascent Soul, Peak Stage | 2.5 | held out |
 | Cloudpiercer Peaks | Cliff Ape | Grade 5 · Nascent Soul, Peak Stage | 2.4 | held out |
@@ -205,7 +205,7 @@ Real combat engine. The cultivator is geared for the realm (best common-grade sw
 | The Southern Wilds | Canopy Weaver | Grade 5 · Nascent Soul, Early Stage | 2.1 | held out |
 | The Southern Wilds | Shadow-Striped Tiger | Grade 5 · Nascent Soul, Peak Stage | 2.8 | held out |
 | The Southern Wilds | Walking Elder Tree | Grade 5 · Nascent Soul, Peak Stage | 1.7 | held out |
-| The Southern Wilds | The White Stag of the Deep Wood | Grade 5 · Nascent Soul, Early Stage | 0.2 | ⚠️ defeated after 12 min |
+| The Southern Wilds | The White Stag of the Deep Wood | Grade 5 · Nascent Soul, Early Stage | 0.2 | ⚠️ defeated after 11 min |
 | The Sundered Monastery | Ash Monk | Grade 5 · Nascent Soul, Early Stage | 1.7 | held out |
 | The Sundered Monastery | Bell-Broken Novice | Grade 6 · Spirit Severing, Peak Stage | 1.1 | held out |
 | The Sundered Monastery | Kneeling Statue | Grade 5 · Nascent Soul, Peak Stage | 2.4 | held out |
@@ -237,7 +237,7 @@ Real combat engine. The cultivator is geared for the realm (best common-grade sw
 | The Nine Cauldron Vault | Vault Keeper’s Shade | Grade 8 · Body Integration, Peak Stage | 0.7 | held out |
 | The Nine Cauldron Vault | Ninefold Flame | Grade 9 · Great Ascension, Peak Stage | 1.3 | held out |
 | The Nine Cauldron Vault | Recipe Thief | Grade 8 · Body Integration, Early Stage | 0.4 | ⚠️ defeated after 7 min |
-| The Nine Cauldron Vault | The Ninth Cauldron | Grade 9 · Great Ascension, Peak Stage | 0.1 | ⚠️ defeated after 15 min |
+| The Nine Cauldron Vault | The Ninth Cauldron | Grade 9 · Great Ascension, Peak Stage | 0.1 | ⚠️ defeated after 8 min |
 | The Ascension Gate | Failed Ascender | Grade 9 · Great Ascension, Early Stage | 0.7 | held out |
 | The Ascension Gate | Tribulation Remnant | Earth Immortal, Peak Stage | 1.1 | held out |
 | The Ascension Gate | Gate Warden | Grade 9 · Great Ascension, Peak Stage | 0.7 | held out |

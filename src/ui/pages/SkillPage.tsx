@@ -1,3 +1,4 @@
+import { DraftNumber } from '../DraftNumber';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { itemName } from '../../data/itemNames';
 import { WearForThis } from '../WearForThis';
@@ -599,7 +600,7 @@ function WorkQueue({ skill }: { skill: SkillId }) {
       {hasInputs && (
         <label className="row text-sm" style={{ gap: 6 }}>
           <span className="muted">Keep at least</span>
-          <input type="number" min={0} max={CRAFT_JOB_MAX} value={keep} onChange={(e) => setKeep(Math.max(0, Number(e.target.value) || 0))} style={{ width: '5em' }} />
+          <DraftNumber live min={0} max={CRAFT_JOB_MAX} aria-label="Keep at least, of each ingredient" value={keep} onCommit={setKeep} style={{ width: '5em' }} />
           <span className="muted">of each ingredient</span>
         </label>
       )}

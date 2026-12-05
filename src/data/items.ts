@@ -27,6 +27,7 @@ import { HIDDEN_ITEMS } from './hiddenRecipes';
 import { GARDEN_ITEMS } from './garden';
 import { FISHING_ITEMS } from './fishing';
 import type { ItemDef, Modifier } from './types';
+import { RACE_NUMBERS } from './races';
 
 const list: ItemDef[] = [
   // ── Herbs ────────────────────────────────────────────────
@@ -804,6 +805,46 @@ for (const base of list) {
 
 const all = [...list, ...variants, ...LINE_CORE_ITEMS];
 
+// ── Doses (roadmap stage 63): a Moon Hare Spirit splits a healing pill into smaller ones ──────────
+//
+// Built when first asked for, like a forged piece, and kept out of ITEM_LIST: a dose is not a grade,
+// so the Codex, the markets and every cost "in any grade" never see it.
+
+export const DOSE_SUFFIX = '~dose';
+
+/** Whether a pill can be split into doses: one that heals, and does nothing a smaller share would spoil. */
+export function splittable(def: ItemDef | undefined): boolean {
+  const p = def?.pill;
+  return !!p && !!p.heal && !def!.doseOf && !p.book && !p.breakthroughBonus && !p.breachBonus && !p.cultivation && !p.rootPurity && !p.lifespan && !p.stability && !p.purity;
+}
+
+export function doseItemId(pillId: string): string {
+  return pillId + DOSE_SUFFIX;
+}
+
+function buildDose(whole: ItemDef | undefined): ItemDef | undefined {
+  if (!whole || !splittable(whole)) return undefined;
+  const p = whole.pill!;
+  const m = RACE_NUMBERS.hareDoseStrength;
+  return {
+    ...whole,
+    id: doseItemId(whole.id),
+    name: `${whole.name}, one dose`,
+    description: `A third of a ${whole.name}, pounded apart in a jade mortar. ${Math.round(m * 100)}% as strong as the whole pill.`,
+    sellPrice: Math.floor(whole.sellPrice / RACE_NUMBERS.hareDoses),
+    baseId: undefined,
+    grade: undefined,
+    doseOf: whole.id,
+    pill: {
+      ...p,
+      heal: round3(p.heal! * m),
+      toxicity: round3(p.toxicity * RACE_NUMBERS.hareDoseToxicity),
+      turbulence: p.turbulence && round3(p.turbulence * m),
+      buff: p.buff && { ...p.buff, modifiers: p.buff.modifiers.map((x) => ({ key: x.key, value: round3(x.value * m) })) },
+    },
+  };
+}
+
 const ITEM_TABLE: Record<string, ItemDef> = Object.fromEntries(all.map((i) => [i.id, i]));
 /**
  * Every item by id. A forged or merged piece of gear (`iron_sword@edge3r2+m1`, data/gearAffixes.ts) is
@@ -821,6 +862,11 @@ export const ITEMS: Record<string, ItemDef> = new Proxy(ITEM_TABLE, {
       if (!FORGED.has(k)) FORGED.set(k, buildSlip(k, (id) => TECHNIQUES[id]));
       return FORGED.get(k);
     }
+    // One dose of a healing pill, split by a Moon Hare Spirit (roadmap stage 63).
+    if (k.endsWith(DOSE_SUFFIX)) {
+      if (!FORGED.has(k)) FORGED.set(k, buildDose(t[k.slice(0, -DOSE_SUFFIX.length)]));
+      return FORGED.get(k);
+    }
     if (!k.includes('@')) return v;
     // An invented elixir (roadmap stage 58, data/refined.ts) or a forged piece.
     if (!FORGED.has(k)) FORGED.set(k, buildElixir(k) ?? buildForgedItem(k, (id) => t[id]));
@@ -829,6 +875,7 @@ export const ITEMS: Record<string, ItemDef> = new Proxy(ITEM_TABLE, {
   has(t, k) {
     if (k in t) return true;
     if (typeof k === 'string' && k.startsWith(SLIP_PREFIX)) return !!buildSlip(k, (id) => TECHNIQUES[id]);
+    if (typeof k === 'string' && k.endsWith(DOSE_SUFFIX)) return !!buildDose(t[k.slice(0, -DOSE_SUFFIX.length)]);
     return typeof k === 'string' && k.includes('@') && !!(buildElixir(k) ?? buildForgedItem(k, (id) => t[id]));
   },
 });

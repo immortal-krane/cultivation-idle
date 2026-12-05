@@ -43,7 +43,9 @@ describe('what the database will take', () => {
   });
 
   it('accepts every race, realm and achievement count the game can send', () => {
-    for (const r of RACES) expect(SQL).toContain(`'${r.id}'`);
+    // The races past the first four were let in by migration 035, which replaced 005's list.
+    const races = readFileSync('supabase/migrations/035_more_races.sql', 'utf8').replace(/--.*$/gm, '');
+    for (const r of RACES) expect(races).toContain(`'${r.id}'`);
     expect(SQL_BEYOND).toContain(`realm between 0 and ${REALMS.length - 1}`);
     expect(ACHIEVEMENTS.length).toBeLessThanOrEqual(1000);
   });

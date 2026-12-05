@@ -5,7 +5,7 @@ import { ITEMS } from '../../data/items';
 import { SKILLS } from '../../data/skills';
 import type { SkillActionDef, SkillId, ToolKind } from '../../data/types';
 import type { GameContext, GameState } from '../state';
-import { addItem, itemCount, removeItem } from './inventory';
+import { itemCount, removeItem, returnToRing } from './inventory';
 import { effectiveLuck, luckyRoll } from './luck';
 import { comprehension, skillLevel } from './skills';
 
@@ -111,7 +111,7 @@ export function equipTool(g: GameContext, itemId: string): boolean {
   if (!tool || itemCount(s, itemId) <= 0) return false;
   const current = s.crafting[tool.kind];
   removeItem(s, itemId, 1);
-  if (current) addItem(s, current, 1);
+  if (current) returnToRing(s, current);
   s.crafting[tool.kind] = itemId;
   g.log(`You set up the ${ITEMS[itemId].name}.`, 'info');
   return true;
@@ -121,6 +121,6 @@ export function unequipTool(g: GameContext, kind: ToolKind): void {
   const s = g.state;
   const current = s.crafting[kind];
   if (!current) return;
-  addItem(s, current, 1);
+  returnToRing(s, current);
   s.crafting[kind] = null;
 }

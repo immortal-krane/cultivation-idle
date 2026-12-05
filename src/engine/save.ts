@@ -1,4 +1,5 @@
 import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST, TECHNIQUE_SLOTS, TECHNIQUES } from '../data/combat';
+import { isRaceId } from '../data/races';
 import { BEAST_BY_ID } from '../data/beasts';
 import { DUNGEON_BY_ID } from '../data/dungeons';
 import { MANUALS } from '../data/manuals';
@@ -299,6 +300,21 @@ const migrations: Record<number, Migration> = {
       raw.legacy.keptBeast ??= null;
       raw.legacy.waitingBeast ??= null;
     }
+    return raw;
+  },
+  160: (raw) => {
+    // Roadmap stage 63, batch 3: nothing held, rehearsed, inscribed or chosen yet.
+    raw.raceLife = { dragonForBosses: false, rehearsed: null, rehearsedReady: false, inscribed: null, vessel: null, vesselStep: 0, ...raw.raceLife };
+    return raw;
+  },
+  159: (raw) => {
+    // Roadmap stage 63, batch 2: four more found races. Nobody is one yet: nothing rooted, held, formed or sent.
+    raw.raceLife = { rootedPlot: null, rootedWhole: false, stoneOre: null, pearls: 0, pearlAt: 0, pearlsForStorms: false, swarm: { tend: null, scout: null, fight: false }, ...raw.raceLife };
+    return raw;
+  },
+  158: (raw) => {
+    // Roadmap stage 63: the found races. Nobody is one yet, so nothing is built, burnt or bonded.
+    raw.raceLife ??= { sense: 0, senseDay: '', senseToday: 0, embersBurntAt: null, packmate: null, bond: 0 };
     return raw;
   },
   157: (raw) => {
@@ -1584,6 +1600,9 @@ function repair(state: GameState): void {
   const p = state.player;
   p.realm = clampIndex(p.realm, REALMS.length);
   p.stage = clampIndex(p.stage, REALMS[p.realm].stageNames.length);
+  // A race this version does not know (a hand-edited save) reads as human everywhere: say so in the
+  // save too, so the ranking and the profile card never send the server a race it refuses.
+  if (!isRaceId(p.race)) p.race = 'human';
   // The Body Road's realm and stage index its tables.
   const road = state.bodyRoad;
   road.realm = clampIndex(road.realm, BODY_TOP + 1);

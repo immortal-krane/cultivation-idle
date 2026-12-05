@@ -63,6 +63,7 @@ import { treasureSources } from './systems/treasures';
 import { setModifierSources } from './systems/equipSets';
 import { supremeModifierSources } from './systems/supreme';
 import { soulModifierSources } from './systems/soul';
+import { raceSources } from './systems/races';
 
 export interface ModifierSource {
   source: string;
@@ -177,6 +178,8 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...immortalSources(state));
   const race = raceOf(state);
   if (race.modifiers.length) sources.push({ source: `Born ${race.name === 'Divine' ? 'divine' : `a ${race.name.toLowerCase()}`}`, modifiers: race.modifiers });
+  // What a found race's state costs now: a Gu Spirit's swarm away (systems/races.ts).
+  sources.push(...raceSources(state));
 
   // The title you wear (data/titles.ts): a little of the deed that earned it.
   const titleId = wornTitleId(state);

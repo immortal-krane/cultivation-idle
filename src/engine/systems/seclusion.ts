@@ -1,4 +1,5 @@
 import { addSoulForce, nurtureBlocker, sitForce } from './soul';
+import { rehearsalServed } from './races';
 import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
 import { DAY_REAL_SEC } from '../../data/time';
 import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, momentsFor, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type MomentKind, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
@@ -199,7 +200,11 @@ export function emerge(ctx: GameContext, force = false): EmergeReport | null {
     addStat(s, 'seclusionsBroken');
   }
   // A term served to its end, for the deed a realm's peak may ask (systems/peak.ts).
-  else addStat(s, 'seclusionsServed');
+  else {
+    addStat(s, 'seclusionsServed');
+    // A Dreamborn's rehearsed art comes out ready (roadmap stage 63).
+    rehearsalServed(ctx);
+  }
 
   const missed = [...s.seclusion.missed];
   const wall = facingWall(s) ? s.seclusion.wall : null;

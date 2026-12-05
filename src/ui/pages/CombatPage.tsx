@@ -827,7 +827,7 @@ function DungeonList() {
     const running = s.action?.type === 'dungeon' && s.action.dungeonId === d.id;
     const boss = MONSTERS[d.monsters[d.monsters.length - 1]];
     return (
-      <div key={d.id} className={`card ${running ? 'active' : ''}`}>
+      <div key={d.id} className={`card ${running ? 'active' : ''}`} data-focus={`dungeon:${d.id}`}>
         <div className="spread">
           <strong>
             {d.icon} {d.name}

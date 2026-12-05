@@ -364,8 +364,12 @@ export function soulTrialBlocker(state: GameState): string | null {
   if (next.rank > talent.ceiling) return `A ${talent.strength} soul goes no higher than ${soulRankName(talent.ceiling)}. Mend it first.`;
   if (s.clarity < CLARITY_FOR_TRIAL) return `Steady the soul first: Clarity ${Math.floor(s.clarity)} of ${CLARITY_FOR_TRIAL}.`;
   if (next.rank >= REMNANT_FROM && !s.remnant && haveForCost(state, remnantId(next.rank)) < 1) {
-    const holder = MONSTERS[remnantHolder(next.rank) ?? ''];
-    return `Needs the ${ITEMS[remnantId(next.rank)]?.name ?? 'remnant'}, left by ${holder ? theName(holder.name) : 'a king'}, once a life.`;
+    const holderId = remnantHolder(next.rank) ?? '';
+    const holder = MONSTERS[holderId];
+    // Players read the answers' "met" and took the greyed buttons for a bug: say where the king is (2026-12-03).
+    const region = REGIONS.find((r) => r.monsters.includes(holderId));
+    const where = region ? ` Hunt it in ${region.name}.` : '';
+    return `Needs the ${ITEMS[remnantId(next.rank)]?.name ?? 'remnant'} before any answer can be given: ${holder ? theName(holder.name) : 'a king'} leaves it, once a life.${where}`;
   }
   return null;
 }

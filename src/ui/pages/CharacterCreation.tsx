@@ -21,7 +21,8 @@ import { BrandRoundel } from '../art/Art';
 import { headerArt } from '../art/gameArt';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO, type Gender } from '../../data/pronouns';
-import { RACES, type RaceId } from '../../data/races';
+import { RACES, raceExtras, type RaceDef, type RaceId } from '../../data/races';
+import { raceChoices, racesHidden } from '../../engine/systems/races';
 import { Bar, ElementTag, GradeTag, ModifierList } from '../components';
 import { RootGifts } from '../RootGifts';
 import { fateSummary, wandererWords } from '../fate';
@@ -130,7 +131,7 @@ export function CharacterCreation() {
       <div className="creation-inner" ref={top}>
         <CreationHeader lives={s.legacy.lives} step={step} goTo={goTo} />
         {step === 'identity' && (
-          <IdentityStep name={name} gender={gender} race={race} nature={draft.nature} element={manual ? MANUALS[manual].element : null} onChange={set} />
+          <IdentityStep name={name} gender={gender} race={race} races={raceChoices(s)} hidden={racesHidden(s)} nature={draft.nature} element={manual ? MANUALS[manual].element : null} onChange={set} />
         )}
         {step === 'gift' && (
           <GiftStep
@@ -300,7 +301,7 @@ function CreationNav({ step, draft, missing, goTo, begin }: { step: Step; draft:
 }
 
 /** Step 1: name, gender and race. */
-function IdentityStep({ name, gender, race, nature, element, onChange }: { name: string; gender: Gender | null; race: RaceId; nature: string[]; element: (typeof MANUALS)[string]['element'] | null; onChange: (p: Partial<Draft>) => void }) {
+function IdentityStep({ name, gender, race, races, hidden, nature, element, onChange }: { name: string; gender: Gender | null; race: RaceId; races: RaceDef[]; hidden: RaceDef[]; nature: string[]; element: (typeof MANUALS)[string]['element'] | null; onChange: (p: Partial<Draft>) => void }) {
   return (
     <>
       <section className="panel col" data-tour="gender">
@@ -326,7 +327,7 @@ function IdentityStep({ name, gender, race, nature, element, onChange }: { name:
         <h2>What Were You Born As?</h2>
         <span className="muted text-sm">Each has a strength and a price. This life keeps it; you choose again at every rebirth.</span>
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
-          {RACES.map((r) => (
+          {races.map((r) => (
             <button key={r.id} className={`card clickable col ${race === r.id ? 'active' : ''}`} style={{ gap: 4, textAlign: 'left' }} aria-pressed={race === r.id} onClick={() => onChange({ race: r.id })}>
               <strong>
                 {r.icon} {r.name}
@@ -338,10 +339,34 @@ function IdentityStep({ name, gender, race, nature, element, onChange }: { name:
               <span className="text-sm">
                 <span className="warning-text">Cost:</span> {r.cost}
               </span>
+              <span className="text-sm">
+                <span className="jade">Early on:</span> {r.firstHours}
+              </span>
               <ModifierList modifiers={r.modifiers} />
+              {raceExtras(r).length > 0 && (
+                <ul className="mod-list detail-2">
+                  {raceExtras(r).map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              )}
             </button>
           ))}
         </div>
+        {/* The races found in the world (roadmap stage 63): one line each until found, so a first
+            life's choice stays between the four. */}
+        {hidden.length > 0 && (
+          <details className="text-sm">
+            <summary className="muted">{hidden.length} more {hidden.length === 1 ? 'race' : 'races'} not yet found</summary>
+            <ul className="col stack-1" style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+              {hidden.map((r) => (
+                <li key={r.id}>
+                  {r.icon} <strong>{r.name}</strong>: <span className="muted">{r.find!.hint}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </section>
 
       <section className="panel col" data-tour="nature">

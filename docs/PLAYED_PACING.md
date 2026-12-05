@@ -2,7 +2,7 @@
 
 > **Generated file.** Produced by `npm run playedpacing`. Do not edit by hand.
 
-The balance bot plays a first life for 2400 hours of game time on seeds 1, 2, 3, in 5-second steps: realm gear at each realm, pills and wards as it can make them, a breakthrough as soon as one can be tried. It is a bot, not a person: it never leaves the cushion to fight for fun, and it never gives up on a wall. Simulated in 176 s.
+The balance bot plays a first life for 2400 hours of game time on seeds 1, 2, 3, in 5-second steps: realm gear at each realm, pills and wards as it can make them, a breakthrough as soon as one can be tried. It is a bot, not a person: it never leaves the cushion to fight for fun, and it never gives up on a wall. Simulated in 148 s.
 
 | Realm | Seed 1 | Seed 2 | Seed 3 | In that realm (median) |
 |---|---|---|---|---|

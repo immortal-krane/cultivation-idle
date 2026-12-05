@@ -3,7 +3,7 @@ import { BIND_BONUS, BIND_XP_SHARE, MAX_BOUND } from '../data/beasts';
 import { HEART_SETTLE_PER_DAY, heartAfter } from '../data/seclusion';
 import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
-import { serialize, upgradeRaw } from './save';
+import { deserialize, serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION, type BeastInstance } from './state';
 import { beastModifiers, bindBlocker, bindTarget, companionPower } from './systems/beasts';
 
@@ -70,6 +70,25 @@ describe('binding spare beasts', () => {
     const g = game();
     g.state.beasts.owned = [beast(1, 'jadeRabbit', 5000, MAX_BOUND), beast(2, 'jadeRabbit', 10)];
     expect(bindBlocker(g.state, 2)).toMatch(/all it can/);
+  });
+
+  it('a fresh, unlevelled spare binds into the levelled one, and both survive a reload as shown', () => {
+    const g = game();
+    g.state.beasts.owned = [beast(1, 'jadeRabbit', 5000), beast(7, 'jadeRabbit', 0)];
+    g.state.beasts.companions = [1, null, null];
+    // The fresh one is the spare: it goes, and the levelled one keeps everything it had.
+    expect(g.bindBeast(7, 1)).toBe(true);
+    const loaded = deserialize(serialize(g.state));
+    expect(loaded.beasts.owned.map((b) => b.uid)).toEqual([1]);
+    expect(loaded.beasts.owned[0]).toMatchObject({ uid: 1, xp: 5000, bound: 1 });
+    expect(loaded.beasts.companions[0]).toBe(1);
+    // A levelled spare binding into a fresh one: the fresh one is the one kept.
+    const h = game();
+    h.state.beasts.owned = [beast(1, 'jadeRabbit', 5000), beast(7, 'jadeRabbit', 0)];
+    expect(h.bindBeast(1, 7)).toBe(true);
+    const kept = deserialize(serialize(h.state)).beasts.owned;
+    expect(kept).toHaveLength(1);
+    expect(kept[0]).toMatchObject({ uid: 7, xp: 5000 * BIND_XP_SHARE, bound: 1 });
   });
 
   it('an old save’s beasts have nothing bound into them', () => {

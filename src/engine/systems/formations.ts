@@ -8,7 +8,7 @@ import { gradeMult, gradeNameOf, ITEMS } from '../../data/items';
 import type { Modifier } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { roomLevel } from './abode';
-import { addItem, itemCount, removeItem } from './inventory';
+import { addItem, itemCount, removeItem, returnToRing } from './inventory';
 import { skillLevel } from './skills';
 
 // Cave abode formations. See docs/SPEC.md (M2) §5.
@@ -59,7 +59,7 @@ export function installFormation(g: GameContext, slot: number, itemId: string): 
   if (!def || slot < 0 || slot >= formationSlotCount(s) || itemCount(s, itemId) <= 0) return false;
   const current = s.formations.slots[slot];
   removeItem(s, itemId, 1);
-  if (current) addItem(s, current, 1);
+  if (current) returnToRing(s, current);
   s.formations.slots[slot] = itemId;
   g.log(`You lay out the ${def.name}. Qi begins to flow along its flags.`, 'success');
   g.invalidate();
@@ -70,7 +70,7 @@ export function removeFormation(g: GameContext, slot: number): void {
   const s = g.state;
   const current = s.formations.slots[slot];
   if (!current) return;
-  addItem(s, current, 1);
+  returnToRing(s, current);
   s.formations.slots[slot] = null;
   g.invalidate();
 }

@@ -23,6 +23,8 @@ import { onPartnerTribulation, partnerDef, tribulationAbsorb } from './companion
 import { feedDaos, gainInsight } from './dao';
 import { healAmount as itemHealAmount, itemCount, removeItem } from './inventory';
 import { karmaHeartDemonBonus } from './karma';
+import { spendPearl, stormInscribed, stormPearlReady, takeInscription } from './races';
+import { RACE_NUMBERS } from '../../data/races';
 import { DEMON_STEP, disfavourDemon, disfavourPowerMult, disfavourSteps, heavenFavour, overcomeDisfavour, stepBolts } from './disfavour';
 import { effectiveLuck, luckyRoll } from './luck';
 import { favourWaiting, HERMIT_CUT, MONK_SAVE_BELOW, spendFavour } from './favours';
@@ -219,6 +221,10 @@ export interface StormSetup {
   /** Steps of the heavens' disfavour (systems/disfavour.ts), and whether they call a heart demon here. */
   steps: number;
   forcedDemon: boolean;
+  /** A Jiaoren's pearl (systems/races.ts): once the last warding talisman is spent, it takes half a talisman's share of one more bolt. */
+  pearl?: boolean;
+  /** A Paper Spirit's inscribed warding talisman: it takes a talisman's share of the first bolt, on top of any other. */
+  paper?: boolean;
 }
 
 /** How much stronger heaven makes this storm for a body of this much health, at the realm it is leaving. */
@@ -265,6 +271,8 @@ export function stormSetup(g: GameContext, targetRealm: number): StormSetup {
     defy: defying(s),
     steps,
     forcedDemon: !trib.heartDemon && steps >= DEMON_STEP,
+    pearl: stormPearlReady(s),
+    paper: stormInscribed(s),
   };
 }
 
@@ -293,6 +301,7 @@ export function simulateLightning(rng: RngState, st: StormSetup, wrath?: number)
   const fixed = wrath !== undefined;
   const storm = fixed ? wrath : st.gentle ? WRATH_MIN : rollWrath(rng, st.luck);
   let monkUsed = false;
+  let pearlUsed = false;
   for (let i = 0; i < st.bolts; i++) {
     const jitter = fixed ? 1 : 1 - BOLT_JITTER + 2 * BOLT_JITTER * nextFloat(rng);
     let damage = boltDamage(st, i, storm * jitter);
@@ -300,6 +309,12 @@ export function simulateLightning(rng: RngState, st: StormSetup, wrath?: number)
     if (talisman) {
       damage *= 1 - TALISMAN_ABSORB;
       talismans--;
+    }
+    if (i === 0 && st.paper) damage *= 1 - TALISMAN_ABSORB;
+    if (!talisman && st.pearl && !pearlUsed && st.talismans > 0) {
+      // The pearl woven into the last talisman: once a storm, half its ward.
+      damage *= 1 - TALISMAN_ABSORB * RACE_NUMBERS.pearlWard;
+      pearlUsed = true;
     }
     // The Sky-Sealing Monk stands in the one bolt that would break you.
     if (st.monkSave && !monkUsed && hp - damage < st.maxHp * MONK_SAVE_BELOW) {
@@ -320,7 +335,7 @@ export function simulateLightning(rng: RngState, st: StormSetup, wrath?: number)
     bolts.push({ index: i, damage: Math.round(damage), talisman, healed: Math.round(healed), hpAfter: Math.max(0, Math.round(hp)) });
     if (hp <= 0) break;
   }
-  return { bolts, survived: hp > 0, talismansUsed: st.talismans - talismans, healsUsed: st.heals - heals, monkUsed };
+  return { bolts, survived: hp > 0, talismansUsed: st.talismans - talismans, healsUsed: st.heals - heals, monkUsed, pearlUsed, paperUsed: !!st.paper && bolts.length > 0 };
 }
 
 /**
@@ -446,6 +461,8 @@ export function runTribulation(g: GameContext, targetRealm: number): Tribulation
 
   const sim = simulateLightning(s.rng, st);
   removeItem(s, TALISMAN_ID, sim.talismansUsed);
+  if (sim.paperUsed && takeInscription(s, 'storm')) g.log('📜 The warding talisman inscribed on you meets the first bolt, and burns away.', 'info');
+  if (sim.pearlUsed && spendPearl(s)) g.log('🫧 The pearl woven into your last warding talisman takes its share of one more bolt.', 'info');
   if (st.healId && sim.healsUsed > 0) {
     removeItem(s, st.healId, sim.healsUsed);
     p.toxicity += (ITEMS[st.healId].pill?.toxicity ?? 0) * sim.healsUsed * seasonToxicityMult(s);
@@ -623,6 +640,19 @@ export function strikeStorm(g: GameContext, graze: boolean, at: { x: number; z: 
   }
   const talisman = removeItem(s, TALISMAN_ID, 1);
   if (talisman) damage *= 1 - TALISMAN_ABSORB;
+  // A Paper Spirit's inscribed warding talisman meets the first bolt as well.
+  if (i === 0 && !storm.paperFired && takeInscription(s, 'storm')) {
+    storm.paperFired = true;
+    damage *= 1 - TALISMAN_ABSORB;
+    g.log('📜 The warding talisman inscribed on you meets the first bolt, and burns away.', 'info');
+  }
+  // A Jiaoren's pearl, woven into the warding talismans: once the last is spent, half a ward for one bolt more.
+  if (talisman && !storm.pearl) storm.pearl = 'ready';
+  else if (!talisman && storm.pearl === 'ready' && spendPearl(s)) {
+    storm.pearl = 'spent';
+    damage *= 1 - TALISMAN_ABSORB * RACE_NUMBERS.pearlWard;
+    g.log('🫧 The pearl woven into your last warding talisman takes its share of this bolt.', 'info');
+  }
   // Once, your Dao companion throws themself in front of the bolt that would break you.
   let companion = false;
   if (!storm.companionSaved && partnerDef(s) && hp - damage < st.maxHp * COMPANION_SAVE_BELOW) {

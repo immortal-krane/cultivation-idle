@@ -1,6 +1,6 @@
 import type { Gender } from './pronouns';
 import type { Alignment } from './sects';
-import type { RaceId } from './races';
+import { RACES, type RaceId } from './races';
 import type { BaseElement } from './types';
 import { isProfileStatus } from './profileStatus';
 
@@ -28,7 +28,8 @@ export interface ProfileCard {
 export const CARD_ELEMENTS: BaseElement[] = ['metal', 'wood', 'water', 'fire', 'earth'];
 export const CARD_ALIGNMENTS: Alignment[] = ['righteous', 'neutral', 'demonic'];
 export const CARD_GENDERS: Gender[] = ['male', 'female'];
-export const CARD_RACES: RaceId[] = ['human', 'demon', 'divine', 'fox'];
+/** Every race this version knows (data/races.ts). The server keeps its own list: see races.test.ts. */
+export const CARD_RACES: RaceId[] = RACES.map((r) => r.id);
 
 const int = (n: unknown, lo: number, hi: number): n is number => typeof n === 'number' && Number.isInteger(n) && n >= lo && n <= hi;
 

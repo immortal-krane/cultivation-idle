@@ -1,5 +1,5 @@
+import { burnEmbers, pillHealShare } from './races';
 import { awakenInnate, currentRank } from './ascent';
-import { seasonToxicityMult } from './weather';
 import { abilityValue, atUnity } from './daoAbilities';
 import { HEAVEN_RANK } from '../../data/physiqueRanks';
 import { feedDaos } from './dao';
@@ -47,10 +47,10 @@ import { pathLevel } from '../modifiers';
 import { chance, randInt, weightedPick } from '../rng';
 import { coreId, coreTierOf, GUARDIAN_CORE_QTY } from '../../data/beastCores';
 import { addStat, type FloorEvent, type GameContext, type GameState, type SecretRealmRun, earnStones } from '../state';
-import { pillEfficacy, playerStats } from '../stats';
+import { playerStats } from '../stats';
 import { purityCap } from './circulation';
 import { talentMultiplier } from './gates';
-import { addItem, healAmount, itemCount, removeItem } from './inventory';
+import { addItem, healAmount, itemCount, removeItem, takeDose } from './inventory';
 import { pronouns } from '../../data/pronouns';
 import { effectiveLuck, luckyRoll } from './luck';
 import { luckCheckOdds } from './opportunities';
@@ -421,6 +421,15 @@ function resolveFight(g: GameContext, def: SecretRealmDef, run: SecretRealmRun, 
   const r = simulateFight(s.rng, floorFighter(g), run.hp, enemy, enemy.maxHp, REALM_FIGHT_MAX_SEC);
   run.hp = r.playerHp;
   if (r.died) {
+    // A Phoenixkin's ember feathers burn in place of you, once until they grow back (systems/races.ts):
+    // you stand again, and the fight is not won, so you withdraw from it alive.
+    const ember = burnEmbers(g, maxHp(g));
+    if (ember > 0) {
+      run.hp = ember;
+      run.event.success = false;
+      run.event.result = `The ${m.name} strikes you down, and your ember feathers burn in your place. You withdraw, alive.`;
+      return 'withdrew';
+    }
     eject(g, `The ${m.name} strikes you down.`);
     return 'ejected';
   }
@@ -535,16 +544,17 @@ function resolveTrial(g: GameContext, def: SecretRealmDef, run: SecretRealmRun):
   g.log(`Inheritance received: ${ITEMS[prize.itemId].name}! It is already in your Storage Ring, apart from the haul.`, 'loot');
 }
 
-function useSupplies(g: GameContext, run: SecretRealmRun): void {
+export function useSupplies(g: GameContext, run: SecretRealmRun): void {
   const s = g.state;
   const id = s.autoHeal.itemId;
   const max = maxHp(g);
   // As auto-heal in a fight (combat.ts, autoHealHolds): no pill over the toxicity limit until near death.
   while (id && run.supplies > 0 && run.hp < max * 0.5 && itemCount(s, id) > 0 && healAmount(id) > 0 && !autoHealHolds(g, run.hp / max)) {
-    const pill = ITEMS[id].pill;
-    removeItem(s, id, 1);
-    run.hp = Math.min(max, run.hp + healAmount(id) * (pill ? pillEfficacy(s.player.toxicity, g.mods()) : 1));
-    if (pill) s.player.toxicity += pill.toxicity * seasonToxicityMult(s);
+    // A pill is paid for as any dose is (inventory.ts, takeDose): its strength after toxicity and your
+    // resistance to it, its toxicity after the Dao of Medicine and the season, and the resistance it
+    // leaves. It heals the expedition's own vitality, not yours outside it. A dish heals in full.
+    const efficacy = ITEMS[id].pill ? takeDose(g, id, true) : (removeItem(s, id, 1), 1);
+    run.hp = Math.min(max, run.hp + healAmount(id) * efficacy * (ITEMS[id].pill ? pillHealShare(s) : 1));
     run.supplies--;
   }
 }

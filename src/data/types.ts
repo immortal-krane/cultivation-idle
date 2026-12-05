@@ -214,6 +214,8 @@ export interface ItemDef {
   /** Grade variants point back at their Mid-Grade/Common base item. */
   baseId?: string;
   grade?: string;
+  /** One dose of a whole pill, split by a Moon Hare Spirit (data/items.ts, doseItemId): the pill it came from. */
+  doseOf?: string;
   food?: { heal: number; buff?: { name: string; modifiers: Modifier[]; durationSec: number } };
   /** `gather`: a gathering tool's speed and double-haul bonus to its own craft (data/gatheringTools.ts). */
   tool?: { kind: ToolKind; quality: number; gather?: { speedPct: number; yieldPct: number } };

@@ -98,7 +98,14 @@ export function StoryScene({
   const dialog = useRef<HTMLDivElement>(null);
   const band = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const [shown, setShown] = useState(1);
+  // How far the scene was read is kept on this device, so a reload goes on from the same paragraph
+  // (a scene of many parts started again from its first line). A choice already made shows it all.
+  const readKey = `ad.storyRead:${state.createdAt}:${beat.id}`;
+  const [shown, setShownRaw] = useState(() => (chosen ? beat.lines.length : Math.max(1, Math.min(beat.lines.length, readShown(readKey)))));
+  const setShown = (n: number) => {
+    setShownRaw(n);
+    keepShown(readKey, n);
+  };
   // A scene you play (roadmap stage 45): its lines stop at the play, and go on once it is played.
   const play = STORY_PLAYS[beat.id];
   const played = state.story.played?.[beat.id];
@@ -236,4 +243,21 @@ export function StoryLines({ beat, state }: { beat: StoryBeat; state: GameState 
       )}
     </div>
   );
+}
+
+/** How many paragraphs of a scene were read on this device (StoryWindow), or 1. */
+function readShown(key: string): number {
+  try {
+    return Number(localStorage.getItem(key)) || 1;
+  } catch {
+    return 1;
+  }
+}
+
+function keepShown(key: string, n: number): void {
+  try {
+    localStorage.setItem(key, String(n));
+  } catch {
+    // Private browsing or storage full: the scene simply starts at its first paragraph next time.
+  }
 }

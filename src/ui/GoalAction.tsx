@@ -40,9 +40,21 @@ export function GoalAction({ itemId, qty, compact = false }: { itemId: string; q
   }
   const source = usableSources(s, itemId).find((src) => src.ok && src.page);
   if (!source) return null;
-  return (
+  const button = (
     <button className="small" title={source.text} aria-label={`Go: ${source.hint}`} onClick={() => go(source.to ?? source.page!, source.focus)}>
       {compact ? 'Go' : `Go: ${source.hint}`}
     </button>
+  );
+  // A travelling merchant moves and changes stock: say where they are and what they carry, in words,
+  // where the goal is tracked (read from the same stall the buying reads, systems/merchants.ts).
+  if (!source.merchant) return button;
+  return (
+    <span className="col" style={{ gap: 2 }}>
+      <span className="faint text-xs">
+        {source.text}
+        {source.now === false && source.wait ? `. ${source.wait}` : ''}
+      </span>
+      {button}
+    </span>
   );
 }

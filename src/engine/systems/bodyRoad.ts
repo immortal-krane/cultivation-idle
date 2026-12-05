@@ -90,6 +90,7 @@ import { nextFloat } from '../rng';
 import { addStat, spendStones, type BodyTrialRun, type GameContext, type GameState, type GuardQuality, type TrialBlow } from '../state';
 import { playerStats } from '../stats';
 import { addItem, haveForCost, payCost } from './inventory';
+import { drawOutOre, stoneTemperMult } from './races';
 
 // The Body Road (data/bodyRoad.ts, docs/BODY-ROAD-PLAN.md): body refining as a second road beside
 // the qi realms. Tempered with the same sessions as every body (systems/physique.ts, with the focus on
@@ -188,7 +189,8 @@ export function roadDrainMult(state: GameState): number {
 /** A session of road tempering, paid for already (systems/physique.ts, tickTempering). */
 export function gainRoad(g: GameContext, gain: number): void {
   const r = g.state.bodyRoad;
-  r.progress = Math.min(roadStageTarget(g.state), r.progress + gain);
+  // Ore held in a Stoneborn body quickens it (roadmap stage 63).
+  r.progress = Math.min(roadStageTarget(g.state), r.progress + gain * stoneTemperMult(g.state));
 }
 
 /** The stage's tempering is done: the next stage begins, or the trial waits. True if the trial waits. */
@@ -199,6 +201,8 @@ export function completeRoadStage(g: GameContext): boolean {
   if (!next || r.progress < roadStageTarget(s)) return false;
   r.stage++;
   r.progress = 0;
+  // A Stoneborn draws out the ore it held through the stage, as ingots (roadmap stage 63).
+  drawOutOre(g);
   // A stage tempered in a bath washes the blood purer (stage 54).
   if (r.bath) raisePurity(g, PURITY_GAIN.bathStage, 'a stage tempered in its bath');
   if (r.stage >= BODY_STAGES) {

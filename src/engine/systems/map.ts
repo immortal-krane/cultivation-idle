@@ -1,3 +1,4 @@
+import { YELLOW_SPRINGS_FAR_BANK } from './races';
 import { seasonAmbushMult, weatherAmbushMult, floodDays } from './weather';
 import { checkRumours, terrorSlain } from './wilds';
 import { TERROR_SLAIN_AMBUSH_MULT } from '../../data/terrors';
@@ -239,6 +240,8 @@ export function teleportTo(ctx: GameContext, toId: string): boolean {
   s.map.regionId = toId;
   const first = !s.map.visited.includes(toId);
   if (first) s.map.visited.push(toId);
+  // Over the Yellow Springs to the far bank: how the Ghost Cultivator is found (systems/races.ts).
+  if (toId === YELLOW_SPRINGS_FAR_BANK) s.stats.crossedYellowSprings = (s.stats.crossedYellowSprings ?? 0) + 1;
   notePeakArrival(ctx, toId);
   ctx.log(`🌀 The array blazes and folds the distance shut: you stand in ${regionName(toId)}. (−${amount(cost)} spirit stones)`, 'info');
   greetArrival(ctx, toId);
@@ -265,6 +268,8 @@ export function tickTravel(ctx: GameContext): void {
   s.map.regionId = toId;
   const first = !s.map.visited.includes(toId);
   if (first) s.map.visited.push(toId);
+  // Over the Yellow Springs to the far bank: how the Ghost Cultivator is found (systems/races.ts).
+  if (toId === YELLOW_SPRINGS_FAR_BANK) s.stats.crossedYellowSprings = (s.stats.crossedYellowSprings ?? 0) + 1;
   s.map.journeys++;
   notePeakArrival(ctx, toId);
 

@@ -14,6 +14,7 @@ import { addItem, itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillCap, skillLevel } from './skills';
 import { skillCatchUp } from './memory';
+import { rootCheck, rootGrowthMult, rootHarvest, rootSown } from './races';
 
 // Spirit Farming. See docs/SPEC.md (M2) §6.
 
@@ -60,6 +61,7 @@ export function plant(g: GameContext, index: number, cropId: string, silent = fa
     return false;
   }
   s.farming.plots[index] = { crop: cropId, growthSec: 0, fertilized: false };
+  rootSown(s, index);
   return true;
 }
 
@@ -91,7 +93,8 @@ export function harvest(g: GameContext, index: number): boolean {
   // The fertiliser on it, as it suits the crop, and the Herb Garden's top levels (roadmap stage 58, systems/garden.ts).
   const fert = fertiliserOn(plot);
   const grown = (1 + fertiliserYield(fert, crop)) * (1 + (g.mods().farmingYieldPct + gatherToolBonus(s, 'farming').yieldPct) / 100 + gardenTopYield(s));
-  const qty = Math.round(randInt(s.rng, crop.yield[0], crop.yield[1]) * grown);
+  // A Verdant Spirit's field grown wholly rooted beside it bears half again (roadmap stage 63).
+  const qty = Math.round(randInt(s.rng, crop.yield[0], crop.yield[1]) * grown * rootHarvest(s, index));
   addItem(s, crop.harvest, qty);
   if (crop.bonus && chance(s.rng, crop.bonus.chance * (fert?.rareMult ?? 1) * luckChanceMult(effectiveLuck(s, g.mods())))) {
     addItem(s, crop.bonus.itemId, 1);
@@ -124,6 +127,7 @@ export function harvest(g: GameContext, index: number): boolean {
   if (regrowth && chance(s.rng, regrowth / 100)) {
     // Forest Memory: it remembers being half grown.
     s.farming.plots[index] = { crop: crop.id, growthSec: atUnity(s, 'wood') ? growthTarget(crop) / 2 : 0, fertilized: false };
+    if (s.farming.plots[index].growthSec === 0) rootSown(s, index);
     // Auto-replant fertilises a regrown field as it does a sown one: it returned before it did
     // (TvStatic, 2026-12-01: Forge Ash missing on the fields Regrowth brought back).
     if (s.farming.auto) fertiliseBest(g, index, crop);
@@ -165,12 +169,14 @@ export function tickFarming(g: GameContext, dt: number): void {
   const count = plotCount(s);
   const rate = growthRate(g);
   tickGarden(g);
+  rootCheck(g);
   for (let i = 0; i < count; i++) {
     const plot = s.farming.plots[i];
     const crop = plot.crop ? CROP_BY_ID[plot.crop] : undefined;
     if (!crop) continue;
     // Forge Ash quickens its own field (roadmap stage 58).
-    const quick = 1 + (fertiliserOn(plot)?.speedPct ?? 0) / 100;
+    // A Verdant Spirit rooted beside it while cultivating (roadmap stage 63).
+    const quick = (1 + (fertiliserOn(plot)?.speedPct ?? 0) / 100) * rootGrowthMult(s, i);
     plot.growthSec = Math.min(growthTarget(crop), plot.growthSec + dt * rate * quick);
     if (s.farming.auto && plot.growthSec >= growthTarget(crop)) harvest(g, i);
   }

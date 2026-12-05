@@ -24,6 +24,7 @@
     "connections": "vitest run scripts/connections-report.test.ts --mode connections",
     "routes": "vitest run scripts/routes-report.test.ts --mode routes",
     "fairness": "vitest run scripts/fairness-report.test.ts --mode fairness",
+    "races": "vitest run scripts/race-report.test.ts --mode races",
     "bodyroad": "vitest run scripts/body-road-report.test.ts --mode bodyroad",
     "waiting": "vitest run scripts/waiting-report.test.ts --mode waiting",
     "soulroad": "vitest run scripts/soul-road-report.test.ts --mode soulroad",

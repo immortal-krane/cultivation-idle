@@ -1,5 +1,6 @@
+import { raceFound } from './races';
 
-import { RACE_BY_ID, type RaceId } from '../../data/races';
+import { RACE_BY_ID, isRaceId, type RaceId } from '../../data/races';
 import { rollBirthBody, rollSleepingBody } from './ascent';
 import { MANUALS } from '../../data/manuals';
 import { PATHS, TECHNIQUE_LIST } from '../../data/combat';
@@ -145,7 +146,8 @@ export function createCharacter(
   // About one life in sixteen carries a body asleep in its blood (roadmap stage 54). Rolled from a
   // stream of its own, so the life's other rolls come out as they would have without it.
   p.sleepingBody = rollSleepingBody({ seed: (state.rng.seed ^ SLEEPING_SEED_SALT) | 0 }, opts.physique);
-  p.race = RACE_BY_ID[opts.race ?? 'human'] ? (opts.race ?? 'human') : 'human';
+  // A race found in the world only once it is found (systems/races.ts); anything else is born human.
+  p.race = isRaceId(opts.race) && raceFound(state, opts.race) ? opts.race : 'human';
   // A demon is born with heaven's suspicion, and the divine with its favour.
   p.karma = RACE_BY_ID[p.race].karma;
   // The body's history begins with the one it was born with (systems/ascent.ts).

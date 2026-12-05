@@ -1,3 +1,4 @@
+import { usableSources } from '../../engine/systems/codex';
 import { keyed } from '../keys';
 import { AtYourSide, CoreSteadyChoice, GuardCard } from '../BreakthroughCircle';
 import { compareItems, itemName } from '../../data/itemNames';
@@ -1763,7 +1764,34 @@ function RealmPillHint({ target }: { target: number }) {
         <span className="text-xs">
           {/* The whole recipe is a figure to compare with (Standard and up); what is still missing, and where it is found, is what Simple keeps. */}
           <span className="detail-2">It asks for {recipe.inputs.map((i) => `${i.qty} ${itemName(i.itemId)}`).join(', ')}. </span>You still need:{' '}
-          {missing.map((i) => `${itemName(i.itemId)} (${whereFound(i.itemId)})`).join('; ')}.
+          {missing.map((i, n) => {
+            // A way to the nearest source you can use, and back to this panel with the pills you ticked
+            // (kept in the save) once you hold enough. Going never spends anything.
+            const src = usableSources(s, i.itemId).find((x) => x.ok && x.page);
+            return (
+              <span key={i.itemId}>
+                {n > 0 ? '; ' : ''}
+                {itemName(i.itemId)} ({whereFound(i.itemId)})
+                {src && (
+                  <>
+                    {' '}
+                    <button
+                      className="small"
+                      title={src.text}
+                      aria-label={`Go for ${itemName(i.itemId)}: ${src.hint}`}
+                      onClick={() => {
+                        setReturnTrip({ label: `the breakthrough to ${REALMS[target]?.name ?? 'the next realm'}`, page: 'cultivation', focus: 'breakthrough', itemId: i.itemId, need: i.qty });
+                        go(src.to ?? src.page!, src.focus);
+                      }}
+                    >
+                      Go
+                    </button>
+                  </>
+                )}
+              </span>
+            );
+          })}
+          .
         </span>
       )}
       {level >= recipe.level && (

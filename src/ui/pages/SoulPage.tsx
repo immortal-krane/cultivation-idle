@@ -351,7 +351,8 @@ function TrialAnswers({ toRank, onAnswer }: { toRank: number; onAnswer: (r: { ok
   const blocked = soulTrialBlocker(s);
   return (
     <>
-      {blocked && <span className="faint text-sm">{blocked}</span>}
+      {/* What stops every answer leads the list, not faint under it: players took the greyed buttons for a bug. */}
+      {blocked && <span className="warning-text text-sm">{blocked}</span>}
       {s.soul.clarity < CLARITY_FOR_TRIAL && <SteadySoul />}
       <div className="col stack-2">
         {trialChoices(s, toRank).map((c, i) => (

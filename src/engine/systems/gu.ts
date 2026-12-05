@@ -1,4 +1,5 @@
-import { spendStones } from '../state';
+import { addStat, spendStones } from '../state';
+import { guTended } from './races';
 import { abilityValue, atUnity } from './daoAbilities';
 import {
   apertureCapacity,
@@ -155,6 +156,8 @@ export function refineUpward(ctx: GameContext, uid: number): boolean {
   for (const i of cost.items) payCost(s, i.itemId, i.qty);
   inst.grade = (inst.grade ?? 0) + 1;
   s.gu.refined++;
+  // As far upward as it goes: the Gu Spirit is found (roadmap stage 63, systems/races.ts).
+  if (inst.grade >= GU_MAX_GRADE) addStat(s, 'guRaisedFull');
   ctx.log(`${guDef(inst)!.icon} Your ${guDef(inst)!.name} takes another of its kind into itself and grows heavier, and stronger.`, 'realm');
   ctx.invalidate();
   return true;
@@ -204,8 +207,10 @@ export function tickGu(ctx: GameContext): void {
       const def = guDef(inst);
       if (!def) continue;
       const need = upkeepOf(inst, s);
-      if (haveForCost(s, need.itemId) >= need.qty) {
-        payCost(s, need.itemId, need.qty);
+      // A Gu Spirit's swarm tends this one: it eats nothing of yours (roadmap stage 63).
+      const tended = guTended(s, inst.uid);
+      if (tended || haveForCost(s, need.itemId) >= need.qty) {
+        if (!tended) payCost(s, need.itemId, need.qty);
         inst.fedTotal += need.qty;
         feedDaos(ctx, ['gu'], 20 * (1 + s.player.realm));
         if (inst.hungryDays > 0) report.fed.push(def.name);

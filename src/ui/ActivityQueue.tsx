@@ -1,3 +1,4 @@
+import { DraftNumber } from './DraftNumber';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { RestockDue } from './Restock';
 import { onOpenQueueDrawer } from './queueDrawer';
@@ -309,14 +310,14 @@ function JobEditor({ job, index, onDone }: { job: QueueJob; index: number; onDon
       {job.kind !== 'timed' && (
         <label className="row" style={{ gap: 4 }}>
           <span className="muted">{job.kind === 'craft' ? 'keep at least' : 'stop at my last'}</span>
-          <input type="number" min={0} aria-label={job.kind === 'craft' ? 'Keep at least, of each ingredient' : 'Stop at my last healing items'} value={keep} onChange={(e) => setKeep(num(e.target.value))} style={{ width: '5em' }} />
+          <DraftNumber live min={0} aria-label={job.kind === 'craft' ? 'Keep at least, of each ingredient' : 'Stop at my last healing items'} value={keep} onCommit={setKeep} style={{ width: '5em' }} />
           <span className="muted">{job.kind === 'craft' ? 'of each ingredient' : 'healing'}</span>
         </label>
       )}
       {job.kind === 'fight' && drops.length > 0 && (
         <label className="row" style={{ gap: 4 }}>
           <span className="muted">until I hold</span>
-          <input type="number" min={1} aria-label="How many of the drop to hold" value={huntQty} disabled={!huntItem} onChange={(e) => setHuntQty(Math.max(1, num(e.target.value)))} style={{ width: '5em' }} />
+          <DraftNumber live min={1} aria-label="How many of the drop to hold" value={huntQty} disabled={!huntItem} onCommit={setHuntQty} style={{ width: '5em' }} />
           <select aria-label="Drop to hunt for" value={huntItem} onChange={(e) => setHuntItem(e.target.value)}>
             <option value="">any drop (kills only)</option>
             {drops.map((d) => (

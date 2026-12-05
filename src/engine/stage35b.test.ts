@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { HABITS, habitOf, SHELL_EVERY_SEC, TIDE_EVERY_SEC } from '../data/bossHabits';
 import { MONSTERS, REGIONS, realmLords } from '../data/combat';
 import { ACHIEVEMENTS } from '../data/achievements';
+import { ITEMS } from '../data/items';
 import { DAO_TRIAL_REALM, DAO_TRIALS } from '../data/daoTrials';
 import { newSimGame } from './balance/sim';
 import { serialize, upgradeRaw } from './save';
@@ -48,6 +49,52 @@ describe('boss habits', () => {
       g.usePill(pill);
       expect(s.combat?.habit?.stacks ?? 0).toBe(0);
     }
+  });
+
+  it('healing counts only once it is taken: none held changes nothing; a dish washes venom but keeps Thrift, a pill breaks it', () => {
+    const { g, s } = fighting('venomTide');
+    const pill = Object.values(ITEMS).find((i) => i.pill?.heal && !i.pill.breakthroughBonus)!.id;
+    const dish = Object.values(ITEMS).find((i) => i.food?.heal)!.id;
+    g.simulate(TIDE_EVERY_SEC + 1, 0.25);
+    s.combat!.trial = { id: 'thrift', sec: 0, landed: 0, qiSpent: 0, qiBudget: 1e9, healed: false };
+    s.combat!.habit!.stacks = 3;
+    s.player.hp = 10;
+    for (const id of [pill, dish]) {
+      s.bank[id] = 0;
+      g.usePill(id);
+      expect(s.player.hp).toBe(10);
+      expect(s.combat!.habit!.stacks).toBe(3);
+      expect(s.combat!.trial!.healed).toBe(false);
+    }
+    s.bank[dish] = 2;
+    g.usePill(dish);
+    expect(s.combat!.habit!.stacks).toBe(0);
+    expect(s.combat!.trial!.healed).toBe(false);
+    s.combat!.habit!.stacks = 2;
+    g.eatUntilFull(dish);
+    expect(s.combat!.habit!.stacks).toBe(0);
+    expect(s.combat!.trial!.healed).toBe(false);
+    s.bank[pill] = 1;
+    s.player.hp = 10;
+    g.usePill(pill);
+    expect(s.combat!.trial!.healed).toBe(true);
+  });
+
+  it('eating until full says how far it got and why it stopped', () => {
+    const { g, s } = fighting('stoneShell');
+    const dish = Object.values(ITEMS).find((i) => i.food?.heal)!.id;
+    const lines = () => s.log.slice(-1)[0].text;
+    s.bank[dish] = 0;
+    s.player.hp = 1;
+    expect(g.eatUntilFull(dish)).toBe(0);
+    expect(lines()).toMatch(/no .* left to eat\. Vitality 1 of/);
+    s.bank[dish] = 1;
+    expect(g.eatUntilFull(dish)).toBe(1);
+    expect(lines()).toMatch(/the last you had: vitality 1 → \d+ of \d+\. Not yet full/);
+    s.player.hp = playerStats(s, g.mods()).maxHp;
+    s.bank[dish] = 3;
+    expect(g.eatUntilFull(dish)).toBe(0);
+    expect(lines()).toMatch(/already at full vitality/);
   });
 
   it('a stone shell hardens on its beat, and a stun cracks it', () => {

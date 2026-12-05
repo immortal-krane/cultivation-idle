@@ -1,6 +1,31 @@
 # More races: plan
 
-Written 2026-12-03 from the owner's list of twelve. Nothing is built. Roadmap stage 63.
+Written 2026-12-03 from the owner's list of twelve. Roadmap stage 63.
+
+**Batch 1 built 2026-12-05 (uncommitted, worktree `ascendant-races-systems-51e2f7`, save 159).** Code in
+`src/data/races.ts` (RACE_NUMBERS) and `src/engine/systems/races.ts`; server migration
+`supabase/migrations/035_more_races.sql` must be applied before the build goes live. Choices made
+where the plan left room:
+- Ghost: 0.25 Sense per soul art landed, 3 a day (local date), at most 10 per realm reached; healing pills 85% (was 75%, softened after the race report).
+- Phoenixkin: stands on 30% vitality; feathers regrow in 86,400 world seconds or for 100 x 4^realm stones,
+  never while out. Hunts, dungeons, invasions and Secret Realm fights; not traps, storms, duels, the stage.
+- Moon Hare: three doses at 40% heal, each half the whole pill's toxicity and a whole step of resistance on
+  the whole pill. Healing pills only. Found by the Jade Rabbit keepsake or Alchemy 60 (this life or remembered).
+- Beastkin: bond steps at 25, 100, 300 foes slain together; a move every 10 s at twice the first strength (stun length unchanged); found by ten hatched (the
+  Southern Wilds taming route was not built). Moves by kind in PACK_MOVES; any kind not named bleeds.
+- Weighed 2026-12-05 with `npm run races` (docs/RACE_REPORT.md, 30 seeds): to Nascent Soul every found race is
+  5.4% slower than the human (the learning cost), so none breaks the 5% bar. In fights, a Ghost at its Sense
+  ceiling fell to the Foundation foe in all 6 runs where the human never did (pills heal 25% less); the
+  Beastkin's packmate move changed kills by about 2% either way; feathers never burned. The Core and
+  Nascent foes gave no kills to anyone in the bot, so those rows say nothing. Owner chose to tune both: rerun after (pills 85%, move every 10 s, doubled): Ghost still falls once in each
+  Tomb Guardian run. A probe showed that foe is a knife edge (a human without a beast falls in 1 of 2 runs; a Ghost
+  with full healing fights exactly as the human), so any healing cost tips it there; elsewhere no change. Beastkin
+  with a Thunder Roc (stun): +2.5%, +0.8%, -2.4%, still within noise for a stunning beast.
+  By kind (report section 3, after doubling): bleed (Ember Salamander) +23% to +32% foes a minute, too much;
+  mend (Jade Rabbit) same speed but Tomb Guardian falls 6 -> 0; shield, stun and shred within about 4%.
+  Evened (owner, 2026-12-05): bleed back to 30% a step, stun 2 to 3.5 s, armour-break 30% to 50%. Rerun:
+  bleed +13% to +15%, armour-break +3% to +13%, mend still 6 -> 0 falls, shield and stun within about 4% (the stun
+  barely tells against these foes).
 
 ## Where races stand today
 
@@ -135,6 +160,33 @@ human form.
 - Found by: raising a Gu to its final stage, or clearing the Myriad Venom Jungle dungeon (recommended:
   the Gu, since Gu Cultivation is its home).
 
+#### Batch 2 as built (2026-12-05)
+
+Where the code did not fit the plan, the nearest honest version, for the owner to confirm:
+- **Verdant Spirit**: found when the spirit tree reaches the Shade Tree (fourth stage, kept across lives).
+  Rooted beside one field (Character page), that field grows 2× while you meditate, nurture the soul,
+  refine the dantian or contemplate. Herbs have no grades, so "one grade finer" became **half again the
+  harvest** for a crop grown wholly while rooted (sown or regrown from nothing). A hunt, a dungeon, a
+  journey or a secret realm pulls the roots up; the crop keeps what it grew.
+- **Stoneborn**: found by defeating the Broken Sword Patriarch (Kunlun's lord). Up to 10 smelts of an ore the
+  smith smelts (copper, iron, black iron, frost jade; not silk) go into the body for the Body Road stage
+  under way. Tempering is 10% faster while held; when the stage ends it comes out as 1.5× the smith's
+  ingots, with no Forging experience. Refined materials have no grades either, so "a better grade"
+  became more ingots. The ore cannot come back out early.
+- **Jiaoren Pearlfolk**: the Thousand Isles has no fishing water, so it is found by the Isles' lord (the
+  Turtle Who Carries an Isle), the plan's other choice. A pearl forms every 8 hours of play, up to 3.
+  No crafting step: a pearl is woven into a shield talisman when it is raised, and when that shield ends
+  it rises again at half strength (the pearl is spent then). In a tribulation, once the last warding
+  talisman is spent, a pearl takes half a talisman's share (20%) of one more bolt, once a storm. A
+  setting keeps the pearls for storms only.
+- **Gu Spirit**: found by refining a Gu upward as far as it goes. Three shares, each −10% maximum
+  vitality: **tend** (that Gu eats nothing of yours), **scout** (in that hunting ground every foe starts
+  its fight with 20% torn from its defence for 10 s), **fight** (a swarm ally at 10% of your attack a
+  strike). Showing a ground's rare-drop chance and elite timing before entering was left out for now.
+- Measured (RACE_REPORT, 2026-12-05): all four at +5.4% to Nascent Soul, the cost every found race pays.
+  Gu Spirit with fight and scout out (-20% vitality): +7.0% / +2.4% / 0% foes a minute, but 5 of 6 falls to
+  the Tomb Guardian where the human falls 0. The other three have no fight mechanic to measure.
+
 ### Batch 3: races that change how a fight or a session is planned
 
 **Dragonkin (龍)**, descendants of flood dragons from the Leviathan Coast, horned and river-scaled.
@@ -185,6 +237,31 @@ wish.
 - Found by: a weapon earning a name (stage 46) and carrying it past Nascent Soul (recommended), or
   forging a masterpiece (stage 58).
 
+#### Batch 3 as built (2026-12-05, kept by the owner)
+
+- **Dragonkin**: found by slaying the Abyssal Leviathan (the Leviathan Coast's lord). 15% of qi paid for
+  arts goes into the pearl, up to 20% of maximum qi; while it holds qi, qi is held below the maximum by
+  as much. Release has no belt rule yet: a full pearl breaks into the next attack art (×1.5 when full),
+  or, with "keep for a boss" ticked, waits for a boss. Lost when the fight ends.
+- **Dreamborn**: found by clearing the Tomb of the Ghost King (the dungeon under the Valley). Rehearse an
+  art on the belt (Character page); a seclusion served to its end (not broken) readies it. First cast:
+  attack arts crit, control / weaken / affliction arts ignore a boss's learned guard, heals ×2, stances
+  and guards last ×2. Off the belt, the rehearsal is gone.
+- **Paper Spirit**: found by walking the Ghost Gate Hollow. One inscription, spending a held talisman:
+  shield, attack or coating talismans fire below 35% vitality, as a boss appears, or on a soul blow; a
+  Lightning Warding Talisman can be set for a storm, where it takes 40% off the first bolt on top of any
+  other talisman. Inscribing over one burns the old one.
+- **Awakened Artifact**: found by a masterpiece, or a weapon earning its name past Nascent Soul. The
+  vessel is chosen on the Character page once a life (not at creation), and fills one treasure slot.
+  Five reforgings, each asking a realm (0, 2, 4, 6, 8), spirit stones (500 ×6 each step) and the smith's
+  metal (copper, iron, black iron, frost jade): sword +3% crit and +2% attack a step; bell breaks one
+  wind-up a fight and stuns 0.3 s a step; mirror returns 6% of each soul blow a step; cauldron 15% a step
+  for a pill a grade finer. "Pierce" for the sword became attack. The vessel's own materials became one
+  ladder of metals for all four.
+- Measured (RACE_REPORT, 2026-12-05): all four at +5.4% to Nascent Soul. Dragonkin in fights +1.5% / +0.8% / 0%
+  foes a minute, no falls: the pearl fills slowly in short fights against ordinary foes. Its weight is in long
+  boss fights, which the report does not run.
+
 ## Balance
 
 Each race is weighed before it ships with the existing reports, over 30 to 40 seeds (one seed flips on
@@ -192,6 +269,14 @@ chance): `npm run balance`, `npm run fairness` and `npm run playedpacing`. The b
 Nascent Soul than the human by more than 5%, and no race whose strength removes a system's waiting
 (the owner: a change that trivialises an hour of play is wrong). The four batch-1 races are the safest
 and ship first.
+
+Run 2026-12-05 on the races branch (these three play a human only; the races are in RACE_REPORT):
+- Played pacing (2400 h, seeds 1-3): every realm reached at exactly the hour of the committed report.
+- Fairness (8 seeds): Spirit Severing 2-10% slower per root than the committed copy, which used 30 seeds.
+- Balance (3 seeds): prepared Nascent Soul median 22.9 h against a 27.7 h target.
+- Fairness and balance rerun on the last release (812bf65) came out identical, line for line: the races
+  branch changes nothing for a human. The differences from the committed copies are older (the 12-03/12-04
+  releases, and fairness now running 8 seeds where its copy ran 30).
 
 ## Questions, with the recommended answer
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MONSTERS } from '../data/combat';
+import { MONSTERS, REGIONS } from '../data/combat';
 import { ITEMS } from '../data/items';
 import { SKILL_ACTIONS } from '../data/skills';
 import {
@@ -72,6 +72,8 @@ describe('remnants', () => {
     const g = game(5, 4);
     toPeak(g);
     expect(soulTrialBlocker(g.state)).toMatch(/Remnant of Condensed Soul/);
+    const where = REGIONS.find((r) => r.monsters.includes(remnantHolder(5)!))!;
+    expect(soulTrialBlocker(g.state)).toContain(`Hunt it in ${where.name}.`);
     soulSpoils(g, remnantHolder(5)!);
     soulSpoils(g, remnantHolder(5)!);
     expect(g.state.bank[remnantId(5)]).toBe(1);

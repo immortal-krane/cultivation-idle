@@ -1,3 +1,4 @@
+import { DraftNumber } from './DraftNumber';
 import { useState } from 'react';
 import { ITEMS } from '../data/items';
 import { RESTOCK_MAX, restockDue } from '../engine/systems/routines';
@@ -19,9 +20,9 @@ export function RestockRuleEditor({ itemId }: { itemId: string }) {
   return (
     <div className="row wrap text-sm" style={{ gap: 6 }}>
       <span className="muted">Suggest restocking below</span>
-      <input type="number" min={1} aria-label="Suggest restocking below" value={below} onChange={(e) => setBelow(Math.max(1, Math.floor(Number(e.target.value)) || 1))} style={{ width: '5em' }} />
+      <DraftNumber live min={1} aria-label="Suggest restocking below" value={below} onCommit={setBelow} style={{ width: '5em' }} />
       <span className="muted">back to</span>
-      <input type="number" min={2} aria-label="Restock back to" value={to} onChange={(e) => setTo(Math.max(2, Math.floor(Number(e.target.value)) || 2))} style={{ width: '5em' }} />
+      <DraftNumber live min={2} aria-label="Restock back to" value={to} onCommit={setTo} style={{ width: '5em' }} />
       <button className="small" disabled={full || to <= below} title={full ? `${RESTOCK_MAX} suggestions already. Remove one first.` : to <= below ? 'Back to must be more than below' : undefined} onClick={() => game.setRestock(base, below, to)}>
         {rule ? 'Change' : 'Suggest it'}
       </button>

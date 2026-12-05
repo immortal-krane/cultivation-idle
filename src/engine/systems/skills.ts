@@ -1,4 +1,5 @@
 import { craftJobCheck, deferJob, finishJob, queueRunning, runningJob } from './activityQueue';
+import { cauldronFiner } from './races';
 import { gatherToolBonus } from './enchanting';
 import { takeHand } from './handcraft';
 import { forgeInto, spendWorkedIn, workedIn } from './refined';
@@ -298,7 +299,10 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
     let itemId = out.itemId;
     if (isQualitySkill(def.skill) && out.chance === undefined && isGraded(out.itemId)) {
       const creation = abilityValue(s, 'creation');
-      const higher = creation > 0 && chance(s.rng, creation / 100) ? (atUnity(s, 'creation') && chance(s.rng, 0.25) ? 2 : 1) : 0;
+      const higher =
+        (creation > 0 && chance(s.rng, creation / 100) ? (atUnity(s, 'creation') && chance(s.rng, 0.25) ? 2 : 1) : 0) +
+        // An Awakened cauldron: a pill a grade finer, now and then (roadmap stage 63).
+        (def.skill === 'alchemy' && cauldronFiner(s, s.rng) ? 1 : 0);
       // Held at the top grade a roll can reach: the grade above it is a masterpiece's alone (below).
       const tier = cappedTier(s, def.skill, Math.min(QUALITY_THRESHOLDS.length, qualityTier(rollQuality(g, def) + hand.quality) + higher));
       itemId = gradedItemId(out.itemId, tier);

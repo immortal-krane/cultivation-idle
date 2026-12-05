@@ -18,7 +18,8 @@ function dayIndex(state: GameState): number {
 }
 
 export function resistanceOf(state: GameState, itemId: string): number {
-  return state.resistance.byPill[itemId] ?? 0;
+  // A Moon Hare's dose answers to its whole pill's resistance (systems/inventory.ts, resistanceKey).
+  return state.resistance.byPill[ITEMS[itemId]?.doseOf ?? itemId] ?? 0;
 }
 
 /** Every pill your body currently has an opinion about, worst first. */

@@ -2,13 +2,13 @@
 
 > **Generated file.** Produced by `npm run fairness` (roadmap stage 47, Fairer balance). Do not edit by hand.
 
-Generated 2026-12-04T10:18:05.752Z (1882 s simulating). It measures; nothing in the game is changed by it.
+Generated 2026-12-05T08:15:42.765Z (500 s simulating). It measures; nothing in the game is changed by it.
 
 The bot is the balance bot (src/engine/balance/sim.ts): it meditates on the best route, pushes Dao bottlenecks, waits out injuries and toxicity, and tries each breakthrough at the peak. It keeps its starter manual and never hunts, crafts or joins a sect, so read hours against each other, not as a player's.
 
 ## Findings
 
-- Roots: at Spirit Severing the Heavenly Root takes 29.4 h, the Human 59.4 h (×2.0), the slowest ordinary grade 82.2 h (×2.8). Target: rare roots up to about ×2.
+- Roots: at Spirit Severing the Heavenly Root takes 30.7 h, the Human 62.3 h (×2.0), the slowest ordinary grade 82.2 h (×2.7). Target: rare roots up to about ×2.
 - Roots that did not reach Body Integration in 160 hours (median): Heavenly (wood, purity 78); Variant (wind, purity 78); Earth (wood, fire, purity 68); Human (3, purity 65); Mixed (4, purity 65); Pseudo (5, purity 65); Human, worst roll (purity 30); Pseudo, worst roll (purity 30).
 - Luck: to Spirit Severing, the unluckiest of 40 seeds took ×1.31 the median (1 in 10: ×1.24).
 - Failure streaks: median longest 5, worst 9 in a row.
@@ -22,31 +22,44 @@ The bot is the balance bot (src/engine/balance/sim.ts): it meditates on the best
 
 ## 1. Spirit roots
 
-30 seeds each, up to 160 hours, the prepared bot (realm gear, the realm's breakthrough pill and tribulation supplies). Each root takes the starter manual creation ranks first for it. Median hours to reach each realm, and the speed of the root itself (count and purity, before the manual).
+8 seeds each, up to 160 hours, the prepared bot (realm gear, the realm's breakthrough pill and tribulation supplies). Each root takes the starter manual creation ranks first for it. Median hours to reach each realm, and the speed of the root itself (count and purity, before the manual).
 
 | Root | Speed | Manual | Qi Refining | Foundation Establishment | Core Formation | Nascent Soul | Spirit Severing | Void Refinement | Body Integration | Breakthroughs failed |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Heavenly (wood, purity 78) | ×1.28 | Azure Wood Scripture | 13 min | 48 min | 2.9 h | 13.4 h | 29.4 h | 92.5 h | — | 63% |
-| Variant (wind, purity 78) | ×1.28 | Azure Wood Scripture | 13 min | 48 min | 2.9 h | 13.1 h | 28.8 h | 95.2 h | — | 59% |
-| Earth (wood, fire, purity 68) | ×0.84 | Azure Wood Scripture | 14 min | 56 min | 3.1 h | 18.2 h | 45.8 h | 129.3 h | — | 64% |
-| Human (3, purity 65) | ×0.64 | Azure Wood Scripture | 15 min | 1.1 h | 3.6 h | 24.3 h | 59.4 h | — | — | 67% |
-| Mixed (4, purity 65) | ×0.55 | Azure Wood Scripture | 15 min | 1.1 h | 3.9 h | 29.1 h | 70.6 h | — | — | 62% |
-| Pseudo (5, purity 65) | ×0.50 | Azure Wood Scripture | 16 min | 1.3 h | 4.2 h | 31.7 h | 82.2 h | — | — | 70% |
-| Human, worst roll (purity 30) | ×0.44 | Azure Wood Scripture | 16 min | 1.3 h | 4.4 h | 33.0 h | 83.5 h | — | — | 62% |
-| Pseudo, worst roll (purity 30) | ×0.35 | Azure Wood Scripture | 18 min | 1.6 h | 5.2 h | 41.8 h | 104.7 h | — | — | 71% |
+| Heavenly (wood, purity 78) | ×1.28 | Azure Wood Scripture | 13 min | 48 min | 2.9 h | 13.5 h | 30.7 h | 103.6 h | — | 64% |
+| Variant (wind, purity 78) | ×1.28 | Azure Wood Scripture | 13 min | 48 min | 2.9 h | 13.4 h | 29.9 h | 103.6 h | — | 63% |
+| Earth (wood, fire, purity 68) | ×0.84 | Azure Wood Scripture | 14 min | 56 min | 3.2 h | 18.0 h | 50.3 h | 135.3 h | — | 67% |
+| Human (3, purity 65) | ×0.64 | Azure Wood Scripture | 15 min | 1.1 h | 3.6 h | 25.5 h | 62.3 h | — | — | 67% |
+| Mixed (4, purity 65) | ×0.55 | Azure Wood Scripture | 15 min | 1.2 h | 3.9 h | 30.3 h | 70.6 h | — | — | 62% |
+| Pseudo (5, purity 65) | ×0.50 | Azure Wood Scripture | 16 min | 1.3 h | 4.3 h | 33.7 h | 82.2 h | — | — | 70% |
+| Human, worst roll (purity 30) | ×0.44 | Azure Wood Scripture | 16 min | 1.4 h | 4.8 h | 36.1 h | 87.8 h | — | — | 69% |
+| Pseudo, worst roll (purity 30) | ×0.35 | Azure Wood Scripture | 23 min | 1.6 h | 5.8 h | 39.4 h | 112.7 h | — | — | 64% |
 
 Times against the Human Root (the common one), at the last realm every root reached:
 
 | Root | Spirit Severing | Against Human |
 |---|---|---|
-| Heavenly (wood, purity 78) | 29.4 h | ×0.49 |
-| Variant (wind, purity 78) | 28.8 h | ×0.48 |
-| Earth (wood, fire, purity 68) | 45.8 h | ×0.77 |
-| Human (3, purity 65) | 59.4 h | ×1.00 |
-| Mixed (4, purity 65) | 70.6 h | ×1.19 |
-| Pseudo (5, purity 65) | 82.2 h | ×1.38 |
-| Human, worst roll (purity 30) | 83.5 h | ×1.41 |
-| Pseudo, worst roll (purity 30) | 104.7 h | ×1.76 |
+| Heavenly (wood, purity 78) | 30.7 h | ×0.49 |
+| Variant (wind, purity 78) | 29.9 h | ×0.48 |
+| Earth (wood, fire, purity 68) | 50.3 h | ×0.81 |
+| Human (3, purity 65) | 62.3 h | ×1.00 |
+| Mixed (4, purity 65) | 70.6 h | ×1.13 |
+| Pseudo (5, purity 65) | 82.2 h | ×1.32 |
+| Human, worst roll (purity 30) | 87.8 h | ×1.41 |
+| Pseudo, worst roll (purity 30) | 112.7 h | ×1.81 |
+
+Seeds that did not reach each realm within 160 hours (of 8), and the slowest seed that did:
+
+| Root | Qi Refining | Foundation Establishment | Core Formation | Nascent Soul | Spirit Severing | Void Refinement | Body Integration |
+|---|---|---|---|---|---|---|---|
+| Heavenly (wood, purity 78) | 0 missed · slowest 13 min | 0 missed · slowest 53 min | 0 missed · slowest 4.5 h | 0 missed · slowest 15.2 h | 0 missed · slowest 41.2 h | 0 missed · slowest 132.4 h | 8 missed |
+| Variant (wind, purity 78) | 0 missed · slowest 13 min | 0 missed · slowest 53 min | 0 missed · slowest 4.5 h | 0 missed · slowest 15.2 h | 0 missed · slowest 32.7 h | 1 missed · slowest 129.3 h | 8 missed |
+| Earth (wood, fire, purity 68) | 0 missed · slowest 14 min | 0 missed · slowest 1.0 h | 0 missed · slowest 3.7 h | 0 missed · slowest 22.1 h | 0 missed · slowest 52.7 h | 1 missed · slowest 145.5 h | 8 missed |
+| Human (3, purity 65) | 0 missed · slowest 15 min | 0 missed · slowest 1.1 h | 0 missed · slowest 5.1 h | 0 missed · slowest 28.3 h | 0 missed · slowest 68.2 h | 7 missed · slowest 149.4 h | 8 missed |
+| Mixed (4, purity 65) | 0 missed · slowest 20 min | 0 missed · slowest 1.2 h | 0 missed · slowest 4.8 h | 0 missed · slowest 35.1 h | 0 missed · slowest 94.7 h | 8 missed | 8 missed |
+| Pseudo (5, purity 65) | 0 missed · slowest 21 min | 0 missed · slowest 1.4 h | 0 missed · slowest 5.5 h | 0 missed · slowest 38.6 h | 0 missed · slowest 106.1 h | 8 missed | 8 missed |
+| Human, worst roll (purity 30) | 0 missed · slowest 21 min | 0 missed · slowest 1.9 h | 0 missed · slowest 5.5 h | 0 missed · slowest 42.4 h | 0 missed · slowest 100.9 h | 8 missed | 8 missed |
+| Pseudo, worst roll (purity 30) | 0 missed · slowest 23 min | 0 missed · slowest 2.2 h | 0 missed · slowest 6.2 h | 0 missed · slowest 48.9 h | 0 missed · slowest 117.6 h | 8 missed | 8 missed |
 
 ## 2. Unlucky runs
 

@@ -1,4 +1,5 @@
 import { GENERATES, OVERCOMES, VARIANT_BASE } from '../../data/roots';
+import { vesselTakesSlot } from './races';
 import { unboundTreasureSlots } from './beyondPath';
 import { coreOfRealm } from '../../data/highRealms';
 import {
@@ -44,7 +45,8 @@ export function slotCount(state: GameState): number {
   const fromRealm = treasureSlots(state.player.realm);
   const total = fromRealm + (fromRealm > 0 ? senseTreasureSlots(state) : 0);
   // The last place is only ever an Unbound Existence's, whatever their sense would allow.
-  return Math.min(state.treasures.attuned.length, Math.min(MAX_TREASURE_SLOTS - 1, total) + unboundTreasureSlots(state));
+  // An Awakened Artifact's vessel fills one for the life (roadmap stage 63).
+  return Math.max(0, Math.min(state.treasures.attuned.length, Math.min(MAX_TREASURE_SLOTS - 1, total) + unboundTreasureSlots(state)) - vesselTakesSlot(state));
 }
 
 export function attunedTreasures(state: GameState): TreasureInstance[] {

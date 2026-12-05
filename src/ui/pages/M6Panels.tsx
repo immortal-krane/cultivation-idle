@@ -1,6 +1,8 @@
+import { RACE_NUMBERS, raceOf } from '../../data/races';
+import { packMoveOf, packMoveText, packmateBlocker, packStep } from '../../engine/systems/races';
 import { IdleHour } from '../IdleHour';
 import { beastKey } from '../../engine/systems/natures';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CarryTag } from '../CarryTag';
 import { itemCount } from '../../engine/systems/inventory';
 import { AmountPicker } from '../AmountPicker';
@@ -484,6 +486,34 @@ function FeedAmount({ uid, food, level, cap }: { uid: number; food: string; leve
   );
 }
 
+function PackmateLine({ uid }: { uid: number }) {
+  const game = useGame();
+  const s = game.state;
+  const beast = s.beasts.owned.find((b) => b.uid === uid)!;
+  const move = packMoveOf(beast.species);
+  if (s.raceLife.packmate === uid) {
+    const step = packStep(s);
+    return (
+      <span className="text-xs">
+        🐾 Your packmate. {step > 0 ? `In a fight it ${packMoveText(move, step)}.` : `${s.raceLife.bond} of ${RACE_NUMBERS.packSteps[0]} foes slain together before it learns its move.`}
+      </span>
+    );
+  }
+  const blocked = packmateBlocker(s, beast);
+  const switching = s.raceLife.packmate !== null && s.raceLife.bond > 0;
+  return (
+    <span className="row wrap text-xs" style={{ gap: 6, alignItems: 'center' }}>
+      <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.setPackmate(uid)}>
+        Make it your packmate
+      </button>
+      <span className="muted">
+        Its move: it {packMoveText(move, 1)}.{switching ? ' Your bond with the one before starts again from nothing.' : ''}
+      </span>
+      {blocked && <span className="faint">{blocked}.</span>}
+    </span>
+  );
+}
+
 function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolean; onBound: (r: BindResult) => void }) {
   const game = useGame();
   const s = game.state;
@@ -503,12 +533,18 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
   const name = beastName(beast);
   const liked = LIKED_DISH[beast.species];
   // Its favourite first, then the rest by what each gives it.
+  // The beast that took a spare in is brought into view, so it is found among many (a fresh bind
+  // seemed to make a beast vanish when the one that took it in sat off-screen).
+  const cardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (justBound) cardRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [justBound]);
   const foods = Object.keys(s.bank)
     .filter((id) => s.bank[id] > 0 && feedValue(id) > 0)
     .sort((a, b) => (capped ? Number(purityPerFeed(b, beast.species) > 0) - Number(purityPerFeed(a, beast.species) > 0) : 0) || Number(b === liked) - Number(a === liked) || feedEach(s, b, beast.species) - feedEach(s, a, beast.species));
 
   return (
-    <div className={`card ${isCompanion ? 'active' : ''}`}>
+    <div ref={cardRef} className={`card ${isCompanion ? 'active' : ''}`}>
       <div className="spread wrap">
         <strong>
           <FavStar fav={`beast:${uid}`} name={name} />
@@ -614,6 +650,8 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
         {beast.hunt && <span className="text-xs">Hunting: a kill's worth of game every {Math.round(HUNT_KILL_SEC / 60)} minute, nothing above its own grade, no bosses.</span>}
         {(beast.brought?.length ?? 0) > 0 && <span className="faint text-xs">Brought home lately: {beast.brought!.join(', ')}.</span>}
       </div>
+      {/* A Spirit Beastkin's packmate (roadmap stage 63, systems/races.ts): one at a time. */}
+      {raceOf(s).id === 'beastkin' && <PackmateLine uid={uid} />}
       <ConfirmButton
         className="small danger"
         question={`Release your ${name}? This cannot be undone.`}

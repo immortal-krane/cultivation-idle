@@ -1,3 +1,6 @@
+import { armPearlWard, burnEmbers, dragonRelease, dragonStore, ghostSoulArtLanded, mirrorReturn, packKill, raceFoeAppears, takeInscription, takeRehearsal, tickPack, tickRaceFight } from './races';
+import { RACE_NUMBERS } from '../../data/races';
+import type { PaperTrigger } from '../state';
 import { kinOfTheSlain } from './renown';
 import { finishedThisLife, frameHolds } from './routes';
 import { FRAME_COUNTER_PER_MISSING, LANTERN_VERDICT_MULT } from '../../data/routes';
@@ -941,6 +944,8 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   if (!free) soulBacklash(g, stats, m);
   const role = roleOf(t);
   const perfected = tier >= PERFECTION_TIER;
+  // A Dreamborn's rehearsed art, its first cast out of seclusion (roadmap stage 63).
+  const gift = takeRehearsal(s, t);
 
   // The Inexhaustible: every fifth comes free. One Sword Breaks All Laws: cast at full intent, it bites deeper.
   const fullIntent = atUnity(s, 'sword') && path.resource === 'swordIntent' && c.resource >= path.resourceMax;
@@ -954,7 +959,8 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   const combo = t.damageMult ? comboFor(g, t, (id) => masteryTier(s, id)) : null;
   const opened = t.damageMult ? throughOpenGuard(c, t) : false;
   // A boss or named foe that has learned this art guards against it (roadmap stage 61, Release 3).
-  const guard = learnFrom(g, t, m);
+  const learned = learnFrom(g, t, m);
+  const guard = gift === 'sure' ? Math.max(1, learned) : learned;
   let freeCast = free;
   if (!free && atUnity(s, 'yang')) {
     const f = fightOf(c);
@@ -965,6 +971,8 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     const paid = techniqueQiCost(s, t);
     p.qi -= paid;
     if (c.trial) c.trial.qiSpent += paid;
+    // A Dragonkin's pearl takes its share of the qi spent (roadmap stage 63).
+    dragonStore(s, paid, stats.maxQi);
   }
   c.cooldowns[t.id] = t.cooldownSec * masteryCooldownMult(tier);
   s.techniqueMastery[baseArtId(t.id)] = masteryUses(s, t.id) + (atUnity(s, 'calligraphy') ? 2 : 1);
@@ -988,9 +996,10 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   const readMult = t.ammo ? readWords(c.effects, t) : 1;
   if (t.ammo) writeWord(c.effects, t);
   if (t.hpCostPct) p.hp -= (stats.maxHp * t.hpCostPct) / 100;
-  if (t.healPctMaxHp) p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * t.healPctMaxHp * eff * (perfected && role === 'mend' ? PERFECTION_MEND_SHARE : 1)) / 100);
+  const dream = RACE_NUMBERS.dreamDouble;
+  if (t.healPctMaxHp) p.hp = Math.min(stats.maxHp, p.hp + (stats.maxHp * t.healPctMaxHp * eff * (perfected && role === 'mend' ? PERFECTION_MEND_SHARE : 1) * (gift === 'heal' ? dream : 1)) / 100);
   if (t.buff) {
-    const lasts = perfected && (role === 'stance' || role === 'guard') ? PERFECTION_BUFF_SHARE : 1;
+    const lasts = (perfected && (role === 'stance' || role === 'guard') ? PERFECTION_BUFF_SHARE : 1) * (gift === 'last' ? dream : 1);
     s.buffs = s.buffs.filter((b) => b.id !== t.buff!.id);
     s.buffs.push({ id: t.buff.id, name: t.buff.name, kind: 'technique', modifiers: masteredBuff(t.buff.modifiers, eff), remainingSec: t.buff.durationSec * lasts });
     g.invalidate();
@@ -1038,6 +1047,8 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
       (combo ? COMBO_MULT : 1) *
       (opened ? OPENED_MULT : 1) *
       (surge?.kind === 'mult' ? surge.value : 1) *
+      // A Dragonkin's full pearl, broken into the art (roadmap stage 63).
+      dragonRelease(g, !!m.boss, stats.maxQi) *
       guard;
     // A technique may strike more than once. Each blow is rolled on its own, so a five-strike art
     // can partly miss, and the technique counts as landed if any of them did.
@@ -1045,7 +1056,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     if (fullIntent) me.pierce = Math.max(me.pierce ?? 0, 0.5);
     if (surge?.kind === 'pierce') me.pierce = Math.max(me.pierce ?? 0, surge.value);
     if (perfected && PERFECTION_PIERCE[role]) me.pierce = Math.max(me.pierce ?? 0, PERFECTION_PIERCE[role]!);
-    if (surge?.kind === 'crit') me.critChance = Math.max(me.critChance, 100);
+    if (surge?.kind === 'crit' || gift === 'crit') me.critChance = Math.max(me.critChance, 100);
     const target = monsterCombatant(m, c.effects);
     landed = false;
     for (let i = 0; i < (t.hits ?? 1) && c.enemyHp > 0; i++) {
@@ -1084,6 +1095,8 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     openGuard(c, t);
     if (isSetup(t)) noteSetup(c, t);
   }
+  // A Ghost Cultivator's soul arts build Spiritual Sense as they land (systems/races.ts).
+  if (landed && t.damageMult && (t.damageType ?? path.damageType) === 'soul') ghostSoulArtLanded(s);
   if (landed && t.damageMult) {
     // The art's element lingers on the foe, or reacts with what lingers there.
     const touched = touchElement(g, markEl, dealt, 'art', markSec(tier), t.id);
@@ -1210,8 +1223,27 @@ function raiseShield(g: GameContext, id: string, kept: boolean): void {
   // A shield made for an earlier realm still holds: its flat numbers grow with yours (statGrowth).
   const modifiers = effect.modifiers.map((x) => ({ key: x.key, value: x.value * statGrowth(x.key, effect.realm ?? 0, s.player.realm) }));
   s.buffs.push({ id: key, name: ITEMS[id].name, kind: 'technique', modifiers, remainingSec: effect.durationSec });
+  // A Jiaoren's pearl woven into it rises when it ends (roadmap stage 63).
+  armPearlWard(s, key, ITEMS[id].name, modifiers, effect.durationSec);
   g.invalidate();
   addStat(s, 'talismansUsed');
+}
+
+/** A Paper Spirit's inscribed talisman fires by itself, once, and burns away (roadmap stage 63). */
+function firePaper(g: GameContext, stats: CombatStats, m: MonsterDef, trigger: PaperTrigger): void {
+  const s = g.state;
+  const c = s.combat;
+  if (!c) return;
+  const id = takeInscription(s, trigger);
+  const effect = id ? ITEMS[id]?.talisman?.combat : undefined;
+  if (!id || !effect) return;
+  g.log(`📜 The ${ITEMS[id].name} inscribed on you flares and burns away.`, 'info');
+  if (effect.kind === 'shield') raiseShield(g, id, true);
+  else if (effect.kind === 'coat') c.coat = { itemId: id, blows: effect.blows };
+  else if (effect.kind === 'attack' && c.enemyHp > 0) {
+    const r = roll(g, playerCombatant(s, stats), monsterCombatant(m, c.effects), effect.mult, effect.damageType, true);
+    applyPlayerHit(g, r.amount, stats);
+  }
 }
 
 /**
@@ -1539,6 +1571,7 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   // Now and then a boss leaves a road behind (systems/roads.ts).
   bossRoadFind(g, m);
   onCompanionKill(g, m);
+  packKill(g);
   onPartnerKill(g);
   onDiscipleKill(g);
 }
@@ -1850,6 +1883,9 @@ export function tickCombat(g: GameContext, dt: number): void {
   if (!c.ambushed) {
     c.ambushed = true;
     beforeTheFight(g, m);
+    if (m.boss) firePaper(g, stats, m, 'boss');
+    // A Gu Spirit's scouting swarm has marked the foes of its hunting ground (roadmap stage 63).
+    raceFoeAppears(s, s.action?.type === 'combat' ? s.action.regionId : null);
     daoOnFoe(g, path.resource, path.resourceMax);
     if (p.activePath === 'formation') {
       const dr = turned(monsterCombatant(m), 'physical');
@@ -1892,6 +1928,9 @@ export function tickCombat(g: GameContext, dt: number): void {
     }
   }
   if (c.enemyHp > 0) tickAllies(g, dt, stats, m);
+  // A Spirit Beastkin's packmate, with the move its bond has taught it (systems/races.ts).
+  if (c.enemyHp > 0) tickPack(g, c, dt, stats.maxHp);
+  tickRaceFight(g, c, stats.maxQi);
 
   const arms = armsChance(s);
   if (c.enemyHp > 0) {
@@ -1970,6 +2009,13 @@ export function tickCombat(g: GameContext, dt: number): void {
         // Held back, its blows count for more by the same share yours count for less (stage 61).
         r.amount = Math.max(1, Math.round(struckFor(g, r.amount, stats, m.damageType) / heldShare(s)));
         p.hp -= r.amount;
+        // An Awakened mirror turns part of a soul blow back; a Paper Spirit's inscription may answer it (roadmap stage 63).
+        if (m.damageType === 'soul') {
+          const back = mirrorReturn(s, r.amount);
+          if (back > 0) dealDirect(g, back);
+          firePaper(g, stats, m, 'soul');
+        }
+        if (p.hp > 0 && p.hp < (stats.maxHp * RACE_NUMBERS.paperLowPct) / 100) firePaper(g, stats, m, 'low');
         // The Immortal Soul's anchor holds, once a fight, against the soul blow that would end you.
         if (p.hp <= 0 && m.damageType === 'soul' && !c.anchorHeld && anchorHolds(s)) {
           c.anchorHeld = true;
@@ -2026,6 +2072,13 @@ export function tickCombat(g: GameContext, dt: number): void {
           fightOf(c).frameCounter = true;
           p.hp = 1;
           g.log('🧭 The Frame holds. The blow that should have ended you leaves you standing on 1.', 'info');
+          continue;
+        }
+        // A Phoenixkin's ember feathers burn in place of you, once until they grow back (systems/races.ts).
+        // Hunts, dungeons and invasions only: a storm, a duel and the Martial Stage are fought elsewhere.
+        const ember = burnEmbers(g, stats.maxHp);
+        if (ember > 0) {
+          p.hp = ember;
           continue;
         }
         // The Widow of the Ash Gate holds the line once (systems/favours.ts); then an Escape Talisman.
@@ -2670,6 +2723,7 @@ function castSecond(g: GameContext, t: TechniqueDef, stats: CombatStats, m: Mons
     }
   }
   if (landed && t.stunSec) c.enemyStunSec = Math.max(c.enemyStunSec, t.stunSec * SECOND_PATH_SHARE);
+  if (landed && t.damageMult && (t.damageType ?? PATHS[t.path].damageType) === 'soul') ghostSoulArtLanded(s);
   addStat(s, 'secondPathCasts');
 }
 

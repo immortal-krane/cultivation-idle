@@ -10,6 +10,7 @@ import { pastLifeEchoes } from './beyond';
 import { beingAlly } from './beyondPath';
 import { retinueAllies } from './immortal';
 import { activeCombatPuppets, EXTRA_PUPPET_SHARE, puppetPowerMult } from './puppets';
+import { swarmAlly } from './races';
 
 // Companion beasts, combat puppets, your Dao companion, a disciple, and from Eternal Origin the echoes
 // of your past lives, strike beside the player.
@@ -41,6 +42,9 @@ export function combatAllies(state: GameState, playerAttack: number): Ally[] {
   if (disciple) allies.push({ name: disciple.name, icon: '🙇', power: discipleAllyPower(state) });
   for (const echo of pastLifeEchoes(state)) allies.push({ name: `Echo of ${echo.name}`, icon: '👥', power: echo.power });
   allies.push(...retinueAllies(state));
+  // A Gu Spirit's fighting swarm (roadmap stage 63).
+  const swarm = swarmAlly(state);
+  if (swarm) allies.push(swarm);
   const being = beingAlly(state);
   if (being) allies.push(being);
   const shadow = shadowClone(state);

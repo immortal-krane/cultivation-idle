@@ -29,7 +29,7 @@ export function MerchantStalls() {
         const m = w.merchant;
         const stock = merchantStock(s, m, w.visit);
         return (
-          <section key={m.id} className="col stack-1 merchant-stall" aria-label={`${m.name}, ${m.title}`}>
+          <section key={m.id} className="col stack-1 merchant-stall" aria-label={`${m.name}, ${m.title}`} data-focus={`merchant:${m.id}`}>
             <div className="spread wrap">
               <strong>
                 {m.icon} {m.name}, {m.title}
@@ -180,8 +180,13 @@ export function MerchantsInTown({ settlementId }: { settlementId: string }) {
   const here = allMerchants(s).filter((w) => w.here && w.town.id === settlementId);
   if (!here.length) return null;
   return (
-    <span className="jade text-sm">
-      {here.map((w) => `${w.merchant.icon} ${w.merchant.name}, ${w.merchant.title}, is trading here for ${duration(w.secondsLeft)} more.`).join(' ')}
+    <span className="col" style={{ gap: 2 }}>
+      {here.map((w) => (
+        // Found by "Comes from" (systems/codex.ts): a Go to this town lights the merchant it named.
+        <span key={w.merchant.id} className="jade text-sm" data-focus={`merchant:${w.merchant.id}`}>
+          {`${w.merchant.icon} ${w.merchant.name}, ${w.merchant.title}, is trading here for ${duration(w.secondsLeft)} more.`}
+        </span>
+      ))}
     </span>
   );
 }

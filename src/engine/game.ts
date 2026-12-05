@@ -1,4 +1,4 @@
-import { seasonToxicityMult, tickSeasonWarning, tickWeather } from './systems/weather';
+import { tickSeasonWarning, tickWeather } from './systems/weather';
 import { setBloodMode } from './systems/karmaRings';
 import type { BloodMode } from '../data/karmaRings';
 import { WOUNDS } from '../data/aroundFights';
@@ -51,8 +51,6 @@ import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
 import { BIO_MAX, createInitialState, type Blow, type GameContext, type GameState, type GearSetParts, type GlyphHolder, type LogEntry, type LogKind, type ModifierTotals, type TimedActivity, type IdleActivity, type ArtRule } from './state';
 import { activityKey, activityLabel, awayStory, stretchKind, stretchTotals, waitingReason, WORK_STRETCHES_MAX, type StretchKind, type WorkStretch } from './systems/away';
-import { toxicityThreshold } from './stats';
-import { RESISTANCE_CAP } from '../data/resistance';
 import { ITEMS } from '../data/items';
 import { createCharacter, renameCharacter, type CharacterOptions } from './systems/character';
 import { forceAdvance, guideQi, setPace, setRoute, tickCirculation, type GuideResult } from './systems/circulation';
@@ -98,7 +96,7 @@ import {
   trialTakePill,
 } from './systems/bodyRoad';
 import type { StanceId } from '../data/bodyRoad';
-import type { GearSet, GuardQuality, QueueJob, RoutineJob } from './state';
+import type { GearSet, GuardQuality, PaperTrigger, QueueJob, RoutineJob, VesselKind } from './state';
 import { buyTreasureLead, dropTreasureLead, setWanted } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion, setTownWarden } from './systems/invasion';
@@ -120,7 +118,9 @@ import { tickCast } from './systems/cast';
 import { reportTask, spar, takeTrial, tickMasterBond } from './systems/masterBond';
 import { attemptSoulTrial, chooseAnchor, chooseMemory, lightIncense, mendSoul, nurtureBlocker, reachWithSoul, scoutWithSoul, setBodyMethod, setImprint, setKeptArt, setPalaceArt, setSoulDeep, setSoulMethod, setSoulReserve, steadySoul, tickSoul } from './systems/soul';
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
-import { eatUntilFull, equipItem, itemCount, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
+import { chooseVessel, holdOre, hurryEmbers, inscribe, pullRoots, reforgeVessel, rehearse, sendSwarm, setDragonForBosses, setPackmate, setPearlsForStorms, takeRoot, type SwarmPart } from './systems/races';
+import { plotCount as racePlotCount } from './systems/farming';
+import { bulkStop, splitPill, eatUntilFull, equipItem, itemCount, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
 import { ALL_PARTS, addGoal, deleteGearSet, removeGoal, saveGearSet, setGearSetPart, setMissing, setWorn, snapshotSet } from './systems/presets';
 import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
@@ -2412,23 +2412,115 @@ export class Game implements GameContext {
   }
 
   /**
-   * Take up to `n` of a pill, one after another, stopping before one would carry toxicity over your
-   * limit, once your body stops answering it, or when a dose is refused. How many were taken.
+   * Take up to `n` of a pill, one after another. Before each dose it asks what stops a single one
+   * (none left, a phase that refuses it, every root already pure) and what stops bulk use (a body
+   * that has stopped answering it, toxicity over your limit), worked from the same dose the pill then
+   * gives (systems/inventory.ts, pillDose). One line says how it went, and why it stopped. How many were taken.
    */
   usePills(itemId: string, n: number): number {
-    const pill = ITEMS[itemId]?.pill;
-    if (!pill) return 0;
+    const def = ITEMS[itemId];
+    if (!def?.pill) return 0;
     let used = 0;
+    let why: string | null = null;
     while (used < n) {
-      if (this.state.player.toxicity + pill.toxicity * seasonToxicityMult(this.state) > toxicityThreshold(this.mods())) break;
-      if ((this.state.resistance.byPill[itemId] ?? 0) >= RESISTANCE_CAP) break;
-      if (!useItem(this, itemId, used > 0)) break;
+      why = bulkStop(this, itemId);
+      if (why) break;
+      if (!useItem(this, itemId, true)) {
+        why = 'it could not be taken';
+        break;
+      }
       used++;
     }
-    if (used > 1) this.log(`You take ${used} ${ITEMS[itemId].name}${used < n ? ', and stop there: another would do more harm than good' : ''}.`, 'info');
-    else if (used === 0 && this.state.player.toxicity + pill.toxicity * seasonToxicityMult(this.state) > toxicityThreshold(this.mods())) this.log(`Another ${ITEMS[itemId].name} would carry your toxicity over its limit.`, 'warning');
+    const pills = (k: number) => `${k} ${k === 1 ? 'pill' : 'pills'}`;
+    if (used === n) this.log(`You take ${used} × ${def.name}.`, 'info');
+    else if (used > 0) this.log(`Took ${pills(used)} of ${def.name}. Stopped because ${why}.`, 'warning');
+    else this.log(`${def.name} not taken: ${why}.`, 'warning');
     this.commit();
     return used;
+  }
+
+  // The found races (roadmap stage 63, systems/races.ts)
+  splitPill(itemId: string, qty = 1): number {
+    const n = splitPill(this, itemId, qty);
+    if (n) this.commit();
+    return n;
+  }
+
+  hurryEmbers(): boolean {
+    const ok = hurryEmbers(this);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  setPackmate(uid: number): boolean {
+    const ok = setPackmate(this, uid);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Verdant Spirit: take root beside a field, or pull the roots up (roadmap stage 63). */
+  takeRoot(index: number): boolean {
+    const ok = takeRoot(this, index, racePlotCount(this.state));
+    if (ok) this.commit();
+    return ok;
+  }
+
+  pullRoots(): void {
+    pullRoots(this);
+    this.commit();
+  }
+
+  /** Stoneborn: hold so many smelts of an ore in the body until the Body Road stage ends. */
+  holdOre(oreId: string, loads: number): boolean {
+    const ok = holdOre(this, oreId, loads);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Jiaoren: keep the pearls for tribulations, or weave them into a hunt's shields too. */
+  setPearlsForStorms(on: boolean): void {
+    setPearlsForStorms(this, on);
+    this.commit();
+  }
+
+  /** Dragonkin: keep a full pearl for a boss. */
+  setDragonForBosses(on: boolean): void {
+    setDragonForBosses(this, on);
+    this.commit();
+  }
+
+  /** Dreamborn: rehearse an art on the belt through the next seclusion, or stop. */
+  rehearse(artId: string | null): boolean {
+    const ok = rehearse(this, artId);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Paper Spirit: inscribe a talisman on the body, with what sets it off. */
+  inscribe(itemId: string, trigger: PaperTrigger): boolean {
+    const ok = inscribe(this, itemId, trigger);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Awakened Artifact: choose the vessel (once a life), and reforge it. */
+  chooseVessel(kind: VesselKind): boolean {
+    const ok = chooseVessel(this, kind);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  reforgeVessel(): boolean {
+    const ok = reforgeVessel(this);
+    if (ok) this.commit();
+    return ok;
+  }
+
+  /** Gu Spirit: send a share of the swarm out, or call it back. */
+  sendSwarm(part: SwarmPart, to: number | string | boolean | null): boolean {
+    const ok = sendSwarm(this, part, to);
+    if (ok) this.commit();
+    return ok;
   }
 
   // Crafting
