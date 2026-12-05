@@ -69,6 +69,9 @@ namespace AscendantDao.Game
         /// <summary>migration 034 claim_commission: one receipt per cultivator, commission and week; a retry gets the same one.</summary>
         public JsonValue ClaimCommission(string which, int slot, string week)
         {
+            // As migration 034: no receipt for a cultivator this account has no save for. (The errand's id
+            // comes from the shared data the scene was built from, so it is always one the game has.)
+            if (!File.Exists(SlotFile(slot))) throw new InvalidOperationException("no such cultivator");
             var all = File.Exists(ReceiptsFile) ? JsonValue.Parse(File.ReadAllText(ReceiptsFile)) : JsonValue.NewArray();
             JsonValue found = null;
             double next = 1;
@@ -240,6 +243,14 @@ namespace AscendantDao.Game
             catch (IOException e)
             {
                 Note = e.Message + " It will be sent again; the reward cannot arrive twice.";
+                return null;
+            }
+            catch (InvalidOperationException e)
+            {
+                // The server said no (not a lost reply): sending it again would get the same answer.
+                outbox.Remove(key);
+                SaveOutbox();
+                Note = "The errand was not accepted (" + e.Message + ").";
                 return null;
             }
         }

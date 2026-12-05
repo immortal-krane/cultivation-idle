@@ -60,6 +60,9 @@ first) is claimed from the server, not added to the save:
 - `claim_commission(which, for_slot)` makes one receipt per account, slot, errand and server week, and
   hands back the same receipt when asked again. A reply lost on the way back is safe: the retry gets
   the receipt that was already made (case 2).
+- It refuses an errand the game does not have and a slot the account has no save for (case 2c). A
+  refusal is not retried: the client drops it from the outbox and says so. It cannot prove the errand
+  was walked, so errand rewards stay small (see the plan's owner decision 3).
 - The client keeps claims it could not send in an outbox file and sends them again when it can.
 - The engine pays open receipts when it next runs (`collectWaiting`, `payReceipt`), records the id in
   `online.receipts`, and only then settles it. `collect` settles only receipts the save has paid

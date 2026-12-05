@@ -11,6 +11,7 @@
  * - claim_commission answers a retry with the same receipt (migration 034); open/settle as in 019.
  * - A reply can be lost after the server acted (`dropNextReply`), as a dropped connection does.
  */
+import { COMMISSIONS } from '../data/commissions';
 
 type Raw = Record<string, unknown>;
 interface Row {
@@ -111,6 +112,9 @@ export class FakeServer {
     if (fn === 'claim_commission') {
       const slot = args.for_slot as number;
       const which = args.which as string;
+      // As migration 034: only an errand the game has, only for a cultivator this account has.
+      if (!Object.prototype.hasOwnProperty.call(COMMISSIONS, which)) throw new Error('no such errand');
+      if (!this.rows.has(this.key(me, slot))) throw new Error('no such cultivator');
       let r = this.receipts.find((x) => x.user_id === me && x.slot === slot && x.kind === 'commission' && x.commission === which && x.week === this.week);
       if (!r) {
         r = { id: this.nextReceipt++, user_id: me, slot, kind: 'commission', commission: which, week: this.week, created_at: this.now(), settled_at: null };

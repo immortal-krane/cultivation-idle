@@ -159,6 +159,16 @@ describe('one cultivator across the website and Steam', () => {
     expect(g.state.online.receipts).not.toContain(90);
   });
 
+  it('case 2c: an errand the game does not have, or a cultivator the account does not have, gets no receipt', async () => {
+    const g = cultivator();
+    await m.cloud.pushCloudSave(USER, g.state, 0, null);
+    const made = await server.client().rpc('claim_commission', { which: 'freeStones', for_slot: 0 });
+    expect(made.error?.message).toBe('no such errand');
+    const empty = await server.client().rpc('claim_commission', { which: 'waystationTea', for_slot: 4 });
+    expect(empty.error?.message).toBe('no such cultivator');
+    expect(server.receipts).toHaveLength(0);
+  });
+
   it('case 3: a browser tab left open cannot write over newer progress, and says so', async () => {
     const g = cultivator();
     const first = await m.cloud.pushCloudSave(USER, g.state, 0, null);

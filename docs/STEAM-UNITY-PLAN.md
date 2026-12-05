@@ -77,8 +77,20 @@ Nothing here uploads anything.
    the web walk; confirm or point to the right painting.
 2. ⚑ The waystation and tea garden on the Red Dust road (Azure Foothills sheet no. 11 says "New: a
    waystation and a tea garden on the slope"), its keeper and the weekly tea errand: yes, change, or no.
-3. ⚑ Apply migration `034_commission_receipts.sql` (Steam errands as server receipts), first on a
-   Supabase branch.
+3. ⚑ Apply migration `034_commission_receipts.sql` (Steam errands as server receipts). **Not before
+   phase 3** (the Steam build signs in to the real account): until then nothing calls it, and it changes
+   nothing for players. When the time comes:
+   - Run it on a Supabase test project or branch first, with a test Steam build pointed at it: one
+     errand claim, a retry after a dropped reply (same receipt), the website paying it once.
+   - Apply it in number order with the other unapplied migrations (main has `035_more_races.sql`). If a
+     later migration replaces `receipt_json`, check 034's copy of it still lists every field.
+   - Then apply it live in the same release that ships the Steam sign-in.
+   - What the server checks: only errands the game has (a list kept equal to `data/commissions.ts` by
+     `src/crossplay/commissionsSql.test.ts`), only for a cultivator the account has a save for, once a
+     week each. What it cannot check: that the errand was really walked. Any signed-in player could
+     claim each errand weekly from a browser console, so keep errand rewards small (today a third of a
+     sect hall's weekly share), and give a bigger errand its own check first (recommendation: a
+     server-side record of the visit, or Steam's own ownership ticket once Steamworks is in).
 4. ⚑ Price, supporter benefits, Steam app ownership.
 5. ⚑ Steam Cloud only for PC-only cultivators (recommended), or not at all.
 6. ⚑ The Electron release 1: park it as a fallback, or drop it.
