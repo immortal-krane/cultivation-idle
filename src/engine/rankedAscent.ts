@@ -68,7 +68,7 @@ export interface RankedChoice {
  * by the words such commands use, so a later method with one of them in its name is refused too.
  */
 const BLOCKED = new Set([
-  'constructor', 'emit', 'log', 'mods', 'invalidate', 'dispose', 'update', 'step', 'simulate', 'tickRealTime',
+  'constructor', 'emit', 'log', 'guard', 'mods', 'invalidate', 'dispose', 'update', 'step', 'simulate', 'tickRealTime',
   'catchUp', 'catchingUp', 'startCatchUp', 'settleAfterAway', 'createCharacter', 'endLife', 'reincarnate',
   'replaceState', 'hardReset', 'save', 'saveNow', 'exportSave', 'importSave', 'giftSent', 'receiveGift',
   'tradeWithFriend', 'payReceipts', 'earnHallReward', 'payHallGift', 'sendSectGift', 'pickBonusFriend',

@@ -25,13 +25,17 @@ export interface Recorder {
   stop(): void;
 }
 
+/** Plain JSON all the way down: a function or undefined would arrive at the server as null or nothing. */
 function plain(args: unknown[]): boolean {
-  try {
-    const text = JSON.stringify(args);
-    return text !== undefined && JSON.stringify(JSON.parse(text)) === text;
-  } catch {
+  const ok = (v: unknown, depth: number): boolean => {
+    if (depth > 8) return false;
+    if (v === null || typeof v === 'string' || typeof v === 'boolean') return true;
+    if (typeof v === 'number') return Number.isFinite(v);
+    if (Array.isArray(v)) return v.every((x) => ok(x, depth + 1));
+    if (typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype) return Object.values(v as object).every((x) => ok(x, depth + 1));
     return false;
-  }
+  };
+  return args.every((a) => ok(a, 0));
 }
 
 export function recordCommands(game: Game, clock: () => number, floor: () => number = () => -Infinity): Recorder {
@@ -40,13 +44,16 @@ export function recordCommands(game: Game, clock: () => number, floor: () => num
   const proto = Game.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
   const wrapped: string[] = [];
   let depth = 0;
+  // Every method is wrapped, the blocked ones and reads too, so that whatever runs inside one (the
+  // tick's guard('queue', run), a craft that logs) counts as the game's own call and is not noted.
+  // Only a call from outside every method, made by the page, is the player's.
   for (const op of Object.getOwnPropertyNames(Game.prototype)) {
-    if (READS.has(op) || typeof proto[op] !== 'function') continue;
-    if (commandBlocker({ at: 0, op, args: [] })) continue;
+    if (op === 'constructor' || typeof proto[op] !== 'function') continue;
     if (Object.prototype.hasOwnProperty.call(own, op)) continue;
+    const noted = !READS.has(op) && !commandBlocker({ at: 0, op, args: [] });
     const original = proto[op];
     own[op] = function (this: unknown, ...args: unknown[]) {
-      if (depth === 0 && plain(args)) {
+      if (noted && depth === 0 && plain(args)) {
         const last = queue[queue.length - 1];
         // Never before the last revision or the last note: the server refuses commands out of order.
         const at = Math.max(clock(), floor(), last?.at ?? -Infinity);

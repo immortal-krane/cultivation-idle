@@ -36,6 +36,31 @@ describe('the ranked recorder', () => {
     game.dispose();
   });
 
+  it('the game’s own tick is not noted: nothing it calls inside update reaches the server (onko342, 2026-12-05)', () => {
+    const born = newRankedCharacter(9, START, choice);
+    const game = new Game(deserialize(born.json), 'ranked-test');
+    let now = START;
+    const rec = recordCommands(game, () => now, () => START);
+    game.meditate();
+    for (let i = 1; i <= 8; i++) game.update((now = START + i * 250));
+    // Only what the player did: the tick's guard('queue', run) once came through as guard('queue', null).
+    expect(rec.waiting().map((c) => c.op)).toEqual(['meditate']);
+    const r = replaySegment(born.json, START, { id: 'seg-tick-0001', base: 0, endAt: now, commands: rec.take(now), hash: '' });
+    expect(deserialize(r.json).log.some((l) => /Something went wrong/.test(l.text))).toBe(false);
+    rec.stop();
+    game.dispose();
+  });
+
+  it('a call carrying a function or nothing is not noted: it would arrive as null', () => {
+    const game = new Game(deserialize(newRankedCharacter(9, START, choice).json), 'ranked-test');
+    const rec = recordCommands(game, () => START);
+    (game as unknown as { meditate: (...a: unknown[]) => void }).meditate(() => 1);
+    (game as unknown as { meditate: (...a: unknown[]) => void }).meditate(undefined);
+    expect(rec.waiting()).toEqual([]);
+    rec.stop();
+    game.dispose();
+  });
+
   it('a page that records its play gets that play back from the server’s replay', () => {
     const born = newRankedCharacter(9, START, choice);
     const game = new Game(deserialize(born.json), 'ranked-test');

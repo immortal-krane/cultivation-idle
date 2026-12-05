@@ -63,6 +63,7 @@ describe('a ranked season character', () => {
     expect(commandBlocker({ at: 0, op: 'receiveGift', args: [] })).toMatch(/not allowed/);
     expect(commandBlocker({ at: 0, op: 'reincarnate', args: [] })).toMatch(/not allowed/);
     expect(commandBlocker({ at: 0, op: 'update', args: [0] })).toMatch(/not allowed/);
+    expect(commandBlocker({ at: 0, op: 'guard', args: ['queue', null] })).toMatch(/not allowed/);
     expect(commandBlocker({ at: 0, op: 'noSuchThing', args: [] })).toMatch(/not a command/);
     expect(commandBlocker({ at: 0, op: '__proto__', args: [] })).toBe('not a command');
     expect(commandBlocker({ at: 0, op: 'meditate', args: [] })).toBeNull();
