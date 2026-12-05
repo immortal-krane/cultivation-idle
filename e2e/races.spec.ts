@@ -64,6 +64,21 @@ test('a Moon Hare splits a healing pill into three doses from the Storage Ring',
   await expect(page.getByRole('region', { name: /Moon Hare Spirit: what it does now/ })).toBeVisible();
 });
 
+test('during a life the Character page lists the races open, and the rest with their hints', async ({ page }) => {
+  const save = JSON.parse(moonHare());
+  save.stats.beastsHatched = 0;
+  await enter(page, JSON.stringify(save));
+  await openPage(page, 'Character');
+  const races = page.getByRole('region', { name: 'Races', exact: true });
+  await expect(races.getByText(/\d+ of 16 open to you/)).toBeVisible();
+  await expect(races.getByRole('listitem').filter({ hasText: 'Moon Hare Spirit' })).toContainText('this life');
+  await expect(races.getByText(/hatches ten beasts/)).toBeHidden();
+  await races.getByText(/more races? not yet found/).click();
+  await expect(races.getByText(/hatches ten beasts/)).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include('section[aria-label="Races"]').withTags(WCAG).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+});
+
 test('a Gu Spirit sends a share of its swarm to fight, and pays for it in vitality', async ({ page }) => {
   const save = JSON.parse(readFileSync('e2e/.shot-save.json', 'utf8'));
   save.action = null;

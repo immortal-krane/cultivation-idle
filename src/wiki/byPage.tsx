@@ -668,7 +668,9 @@ export function CultivationGuide() {
           others pay for that with gifts of their own. A demon has a stronger body and blood and cultivates faster at night,
           but faces harder tribulations and starts low in karma. The divine shrug off tribulations and blows to the soul but
           have a fragile body and start high in karma. A fox spirit is lucky, hard to hit and easy to like, with less
-          vitality. A cultivator from before races were born human, and chooses again in the next life.
+          vitality. Those four are open from the first life. Each of the others is found by a deed done in any life, and stays
+          open to every life after; the Character page&rsquo;s You tab lists the ones you have, with a hint for each of the
+          rest. A cultivator from before races were born human, and chooses again in the next life.
         </p>
         <p>
           <strong>The Almanac</strong> is a tab of its own: the calendar and what the hour and season do for your manual,
