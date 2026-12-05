@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { UNLOCKS } from '../src/data/unlocks';
 
@@ -106,4 +107,57 @@ test('the whole tree at once, branches gone to, and an engraving that says what 
   const where = page.getByRole('dialog').or(page.locator('.imprint-inspector'));
   await where.getByRole('button', { name: /^Engrave for / }).click();
   await expect(page.getByRole('status').filter({ hasText: /engraved, rank 2/ })).toBeVisible();
+});
+
+// What a life carries forward: chosen on the Legacy page, and taken up where it waits.
+test('what you carry forward is chosen and taken up on a phone-sized page too', async ({ page }) => {
+  const s = JSON.parse(save());
+  s.legacy.perks = { soulBoundAbode: 1, discipleRemembers: 1, familiarOpponent: 1 };
+  s.lineage.disciples = [{ uid: 7, name: 'Lin Shu', gender: 'female', grade: 'earth', realm: 1, progress: 0, taughtCount: 0, takenAt: 0, background: 'ashVillage', closeness: 70, read: 0, choice: null, timeDate: null }];
+  s.legacy.carry = {
+    life: {},
+    picks: {},
+    active: { disciple: { who: { name: 'Mei Ran', gender: 'female', grade: 'earth', nature: 'patient', closeness: 70, task: 'letter', origin: 'abode', startedSec: 0, dao: 'sword', daoPercent: 40 } } },
+  };
+  await page.addInitScript(
+    ([k, v, sk]) => {
+      if (!localStorage.getItem(k)) localStorage.setItem(k, v);
+      localStorage.setItem(sk, JSON.stringify({ detail: 3, detailChosen: true, muted: true, visualEffects: false }));
+    },
+    ['ascendant-dao:local:0', JSON.stringify(s), 'ascendant-dao:settings:v1'] as const,
+  );
+  await page.goto('/');
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
+  if (await local.isVisible().catch(() => false)) await local.click();
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  const nav = page.getByRole('navigation', { name: 'Sections' });
+  await expect(nav.or(menu).first()).toBeVisible({ timeout: 30_000 });
+  const away = page.getByRole('dialog');
+  if (await away.isVisible().catch(() => false)) await away.getByRole('button', { name: 'Continue cultivating' }).click();
+  const go = async (name: string) => {
+    if (await menu.isVisible()) await menu.click();
+    await nav.getByRole('button', { name }).first().click();
+  };
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const clean = async (selector: string) => {
+    const { violations } = await new AxeBuilder({ page }).include(selector).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
+  };
+
+  await go('Legacy');
+  const panel = page.getByRole('region', { name: 'What you carry forward' });
+  await panel.getByLabel('Disciple').selectOption({ label: 'Lin Shu' });
+  await expect(panel.getByText('Will carry')).toBeVisible();
+  await expect(panel.getByText('Waiting this life')).toBeVisible();
+  expect(await fits()).toBeLessThanOrEqual(0);
+  await clean('[aria-label="What you carry forward"]');
+  await panel.screenshot({ path: `test-results/carry-panel-${test.info().project.name}.png` });
+
+  await go('Cave Abode');
+  const waiting = page.getByRole('region', { name: 'A disciple remembers' });
+  await waiting.getByRole('button', { name: 'Visit Mei Ran' }).click();
+  await expect(waiting.getByText(/holds a letter under their name/)).toBeVisible();
+  expect(await fits()).toBeLessThanOrEqual(0);
+  await clean('[aria-label="A disciple remembers"]');
+  await waiting.screenshot({ path: `test-results/carry-visit-${test.info().project.name}.png` });
 });

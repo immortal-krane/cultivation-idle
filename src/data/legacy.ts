@@ -79,7 +79,8 @@ export const huntedLife = (state: { legacy: { vow: string | null } }): boolean =
 export const ECHO_BY_ID: Record<string, EchoDef> = Object.fromEntries(ECHOES.map((e) => [e.id, e]));
 export const VOW_BY_ID: Record<string, VowDef> = Object.fromEntries(VOWS.map((v) => [v.id, v]));
 
-export type PerkKind = 'birth' | 'passive';
+/** 'carry': the next life answers to something this one did (data/carry.ts). */
+export type PerkKind = 'birth' | 'passive' | 'carry';
 
 export interface PerkDef {
   id: string;
@@ -120,7 +121,7 @@ export const PERKS: PerkDef[] = [
   { id: 'purityRemembered', name: 'Purity Remembered', icon: '💎', kind: 'passive', maxRank: 5, baseCost: 22, growth: 1.5, perRank: [{ key: 'purityCapFlat', value: 1 }], description: 'Qi refined clean in one life is refined a little cleaner in the next.' },
   { id: 'unshakenBase', name: 'Unshaken Base', icon: '🗻', kind: 'passive', maxRank: 3, baseCost: 20, growth: 1.6, perRank: [{ key: 'stabilityPct', value: 5 }], description: 'The foundation holds, as it held before.' },
   { id: 'heartOfDao', name: 'Heart of the Dao', icon: '🪷', kind: 'passive', maxRank: 3, baseCost: 12, growth: 1.6, perRank: [{ key: 'heartDemonResist', value: 5 }], description: 'Demons that were faced once are smaller the second time.' },
-  { id: 'acupointEcho', name: 'Acupoint Echo', icon: '✨', kind: 'passive', maxRank: 4, baseCost: 14, growth: 1.5, perRank: [{ key: 'acupointChancePct', value: 5 }], description: 'Meridians opened before open more willingly.' },
+  { id: 'acupointEcho', name: 'Acupoint Echo', icon: '✨', kind: 'passive', maxRank: 4, baseCost: 14, growth: 1.5, perRank: [{ key: 'acupointChancePct', value: 5 }], description: 'The Heavenly and Immortal Gates give way more readily: +5% breach chance a rank (the odds still stop at 60%).' },
   { id: 'tribulationMemory', name: 'Lightning Remembered', icon: '⚡', kind: 'passive', maxRank: 4, baseCost: 24, growth: 1.5, perRank: [{ key: 'tribulationResistPct', value: 5 }], description: 'A soul that has stood under heaven’s lightning flinches less.' },
   { id: 'bodyMemory', name: 'Body Remembered', icon: '🫀', kind: 'passive', maxRank: 5, baseCost: 8, growth: 1.45, perRank: [{ key: 'maxHpPct', value: 4 }], description: 'Flesh that was tempered once takes the shape again.' },
   { id: 'warriorMemory', name: 'Warrior’s Echo', icon: '⚔️', kind: 'passive', maxRank: 5, baseCost: 10, growth: 1.45, perRank: [{ key: 'attackPct', value: 3 }], description: 'The hand remembers every blow it struck.' },
@@ -149,6 +150,13 @@ export const PERKS: PerkDef[] = [
   { id: 'childOfHeaven', name: 'Child of Heaven', icon: '☀️', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'luckFlat', value: 5 }, { key: 'lootChancePct', value: 5 }], description: 'Heaven has noticed you, and for once it is pleased.' },
   { id: 'ageless', name: 'Ageless', icon: '⏳', kind: 'passive', maxRank: 1, baseCost: 220, growth: 1, perRank: [{ key: 'lifespanPct', value: 25 }], description: 'A quarter more lifespan in every realm, and Wisdom of Age grows to +25% a rank. Time takes a little less from a soul this old.' },
   { id: 'pillTolerance', name: 'Seasoned Meridians', icon: '🧪', kind: 'passive', maxRank: 4, baseCost: 10, growth: 1.5, perRank: [{ key: 'toxicityThreshold', value: 5 }], description: 'A body that has taken many pills takes a few more.' },
+  // What a life carries forward (data/carry.ts): each answers to a deed of the life before.
+  { id: 'wallRemembers', name: 'The Wall Remembers', icon: '🧱', kind: 'carry', maxRank: 1, baseCost: 24, growth: 1, description: 'A failed breakthrough into a realm an earlier life broke into gives back half the Qi it took, once for each realm in a life.' },
+  { id: 'unfinishedVerse', name: 'The Unfinished Verse', icon: '🖋️', kind: 'carry', maxRank: 1, baseCost: 24, growth: 1, description: 'Inscribe one unfinished Dao. Once it wakes in the next life, your first gain in it brings a quarter of what you earned in it this life, up to 20 comprehension. What was carried or given does not count.' },
+  { id: 'familiarOpponent', name: 'A Familiar Opponent', icon: '👹', kind: 'carry', maxRank: 1, baseCost: 30, growth: 1, description: 'Remember one boss you defeated. In the next life, the first time its habit would show against you, it does not.' },
+  { id: 'mastersMargin', name: 'The Master’s Margin', icon: '📝', kind: 'carry', maxRank: 1, baseCost: 35, growth: 1, description: 'Note one lost recipe you made. The first batch of it in the next life makes one piece more, at its usual cost.' },
+  { id: 'unpaidKindness', name: 'An Unpaid Kindness', icon: '🎐', kind: 'carry', maxRank: 1, baseCost: 45, growth: 1, description: 'Someone you helped remembers. In the next life they seek you out and repay it: shelter, a merchant’s introduction, or what their elder learned.' },
+  { id: 'discipleRemembers', name: 'A Disciple Remembers', icon: '🪴', kind: 'carry', maxRank: 1, baseCost: 90, growth: 1, description: 'Give a disciple a task before the wheel: a garden, your teaching or a letter. Return to them in the next life. The longer they had, the more waits.' },
 ];
 
 /**
@@ -228,6 +236,14 @@ export const TREE: TreeNode[] = [
   { perk: 'pillTolerance', branch: 'life', ring: 3, side: 1, from: ['inheritedWealth'] },
   { perk: 'soulBoundAbode', branch: 'life', ring: 4, side: 0, from: ['rememberedManuals', 'pillTolerance'] },
   { perk: 'beastThatWaits', branch: 'life', ring: 4, side: -1, from: ['rememberedManuals'] },
+
+  // What a life carries forward, each beside the node it grows from.
+  { perk: 'wallRemembers', branch: 'cultivation', ring: 2.2, side: 0, angle: -116.5, from: ['steadyBase'] },
+  { perk: 'unfinishedVerse', branch: 'dao', ring: 2.65, side: 0, angle: -46, from: ['daoMemory'] },
+  { perk: 'familiarOpponent', branch: 'body', ring: 3.35, side: 0, angle: 30, from: ['warriorMemory'] },
+  { perk: 'mastersMargin', branch: 'craft', ring: 4, side: 0, angle: 72, from: ['artisanHands'] },
+  { perk: 'unpaidKindness', branch: 'fortune', ring: 5, side: 0, angle: 161, from: ['heavensFavor'] },
+  { perk: 'discipleRemembers', branch: 'life', ring: 5, side: 0, angle: 222, from: ['soulBoundAbode'] },
 
   // The keystones, at the end of each branch.
   { perk: 'heartOfFurnace', branch: 'cultivation', ring: 5, side: 0, from: ['purityRemembered', 'unshakenBase'], needs: 'all', tier: 'keystone' },

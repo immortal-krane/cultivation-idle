@@ -1,3 +1,4 @@
+import { DiscipleReturn } from './CarryPanel';
 import { chancePct } from '../oddsText';
 import { masked } from '../../engine/systems/maskFace';
 import { InnerWorldPanel, OwnTownPanel } from '../Arcs';
@@ -64,6 +65,8 @@ export function AbodePage() {
         title="Cave Abode"
         subtitle="Your seat of cultivation. Expand its rooms with spirit stones and materials, and move to richer spirit veins as your realm rises."
       />
+
+      <DiscipleReturn origin="abode" />
 
       <section className="panel col mb-4">
         <div className="spread wrap">

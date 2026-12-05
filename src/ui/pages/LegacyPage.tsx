@@ -1,3 +1,4 @@
+import { CarryPanel } from './CarryPanel';
 import { Fragment } from 'react';
 import { RoutesPanel } from './RoutesPanel';
 import { CarryTag } from '../CarryTag';
@@ -155,6 +156,8 @@ export function LegacyPage() {
 
       <PerkShop />
 
+      <CarryPanel className="mt-4" />
+
       <RoutesPanel />
 
       {s.legacy.pastLives.length > 0 && (
@@ -279,6 +282,8 @@ function WhenItCounts() {
         <span>The moment you engrave them, in this life and every one after (<CarryTag thing="engraved" />)</span>
         <span>Birth perks (square nodes)</span>
         <span>At your next birth: a reroll, purity, fortune, stones</span>
+        <span>Carried perks (leaf-shaped nodes)</span>
+        <span>In the next life, from something you did in this one</span>
         <span>Dao Imprints</span>
         <span>When this life ends, to spend in the next</span>
         <span>A turn of the wheel</span>

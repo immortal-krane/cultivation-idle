@@ -1,3 +1,5 @@
+import { declineKindness, noteKindDeed, offerKindness, settleKindness } from './carryVisits';
+import { KINDNESS_ID } from '../../data/carry';
 import { PATHS } from '../../data/combat';
 import { atUnity, knottedThread } from './daoAbilities';
 import { daoOpen, DAOS, type DaoId } from '../../data/daos';
@@ -180,6 +182,7 @@ export function arriveFollowUps(g: GameContext, now = wallClock()): void {
 }
 
 export function tickOpportunities(g: GameContext, dt: number): void {
+  offerKindness(g);
   if (g.state.opportunities.pending.length) arriveFollowUps(g);
   const source = opportunitySource(g.state);
   if (!source || g.state.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return;
@@ -192,7 +195,8 @@ export function tickOpportunities(g: GameContext, dt: number): void {
 
 export function expireOpportunities(g: GameContext, now: number): void {
   const inbox = g.state.opportunities.inbox;
-  const kept = inbox.filter((o) => now - o.foundAt < OPPORTUNITY_EXPIRE_MS);
+  // A debt remembered waits for you (systems/carryVisits.ts): it is owed, not found.
+  const kept = inbox.filter((o) => o.id === KINDNESS_ID || now - o.foundAt < OPPORTUNITY_EXPIRE_MS);
   if (kept.length < inbox.length) {
     g.state.opportunities.inbox = kept;
     g.log(`${inbox.length - kept.length} opportunity(s) slipped away while you hesitated.`, 'warning');
@@ -485,6 +489,8 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
   const success = choice.check ? passes(g, choice.check, inst) || knottedThread(g) : true;
   const outcome = success ? choice.success : (choice.failure ?? { text: 'Nothing comes of it.' });
   const gained = applyOutcome(g, outcome, inst);
+  if (inst.id === KINDNESS_ID) gained.push(...settleKindness(g, choice.id));
+  noteKindDeed(s, inst, choice.id, success);
   settleEcho(s, inst.echo);
   s.opportunities.inbox = s.opportunities.inbox.filter((o) => o.uid !== uid);
   addStat(s, 'opportunitiesResolved');
@@ -498,5 +504,6 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
 }
 
 export function dismissOpportunity(g: GameContext, uid: number): void {
+  if (g.state.opportunities.inbox.some((o) => o.uid === uid && o.id === KINDNESS_ID)) declineKindness(g.state);
   g.state.opportunities.inbox = g.state.opportunities.inbox.filter((o) => o.uid !== uid);
 }

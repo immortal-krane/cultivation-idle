@@ -73,7 +73,7 @@ const BLOCKED = new Set([
   'replaceState', 'hardReset', 'save', 'saveNow', 'exportSave', 'importSave', 'giftSent', 'receiveGift',
   'tradeWithFriend', 'payReceipts', 'earnHallReward', 'payHallGift', 'sendSectGift', 'pickBonusFriend',
   'setRanked', 'setProfileStatus', 'setBio', 'strikeCalamity', 'challengeCultivator', 'buyPerk',
-  'rewriteFateRoot', 'rewriteFatePhysique', 'rewriteFateRace', 'chooseEcho', 'chooseVow', 'letEchoRest',
+  'rewriteFateRoot', 'rewriteFatePhysique', 'rewriteFateRace', 'chooseEcho', 'chooseVow', 'letEchoRest', 'carryChoose', 'visitDisciple',
 ]);
 const BLOCKED_WORDS = /save|import|export|gift|receipt|friend|ranked|profile|supporter|reset|replace|reincarnat|legacy|perk/i;
 

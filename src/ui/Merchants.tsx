@@ -5,7 +5,7 @@ import { DAY_REAL_SEC } from '../data/time';
 import { orderBlocker, orderFee, orderMaterials, orderPerDay } from '../engine/systems/standingOrder';
 import { ConfirmButton, SteadySelect } from './components';
 import { WithCompare } from './Comparison';
-import { allMerchants, merchantBlocker, merchantsHere, merchantStock, type MerchantWhere } from '../engine/systems/merchants';
+import { allMerchants, merchantBlocker, merchantsHere, merchantStock, type MerchantWhere, introduced } from '../engine/systems/merchants';
 import { duration, fmtInt } from './format';
 import { useGame } from './useGame';
 import { CodexTick } from './ItemTip';
@@ -37,6 +37,7 @@ export function MerchantStalls() {
               <span className="faint text-sm">In town for {duration(w.secondsLeft)} more</span>
             </div>
             <span className="muted text-sm">“{m.greeting}”</span>
+            {introduced(s) && <span className="jade text-sm">Your letter of introduction: 15% off your next purchase, already in these prices.</span>}
             {stock.length ? (
               stock.map((o) => {
                 const blocked = o.sold ? null : merchantBlocker(s, m.id, o.itemId);

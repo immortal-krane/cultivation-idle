@@ -1,3 +1,4 @@
+import type { DiscipleTask, KindDeedId } from '../data/carry';
 import type { RiddleState } from './systems/daoRiddle';
 import type { RequestKind, RumourKind } from '../data/wilds';
 import type { CurseId } from '../data/curses';
@@ -27,7 +28,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 161;
+export const SAVE_VERSION = 162;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -185,7 +186,68 @@ export interface LifetimeRecord {
   bestClimb: number;
 }
 
+/** An unpaid kindness (data/carry.ts): the deed, who owes it, and where it was done. */
+export interface KindDeed {
+  key: string;
+  deed: KindDeedId;
+  who: string;
+  place: string;
+}
+
+/** A disciple given a task to keep across the wheel (data/carry.ts), as they were when you left them. */
+export interface CarriedDisciple {
+  name: string;
+  gender: 'male' | 'female';
+  grade: RootGrade;
+  /** A sentence's worth of who they were: their story's title, or their trait. */
+  nature: string;
+  closeness: number;
+  task: DiscipleTask;
+  /** Your own disciple waits at your abode; one of your sect, at its gate. */
+  origin: 'abode' | 'sect';
+  sectName?: string;
+  /** time.worldSec when the task was given; world time runs on across the wheel. */
+  startedSec: number;
+  /** The Dao you had worked hardest at when you died, and how far into its level you were. */
+  dao?: DaoId;
+  daoPercent?: number;
+}
+
+/** What a life carries forward (engine/systems/carry.ts). Absent until something is first recorded. */
+export interface CarryState {
+  /** Deeds of the life being lived, which the next one may answer to. */
+  life: {
+    /** Comprehension earned by your own work in each Dao, in points of 100 a level. */
+    daoEarned?: Partial<Record<DaoId, number>>;
+    /** Bosses defeated, the latest last. */
+    bosses?: string[];
+    /** Lost recipes you made a batch of, the latest last. */
+    recipes?: string[];
+    deeds?: KindDeed[];
+  };
+  /** Chosen in this life for the next. Anything left unchosen takes the latest. */
+  picks: {
+    verse?: DaoId;
+    familiar?: string;
+    margin?: string;
+    kindness?: string;
+    disciple?: { uid: number; origin: 'abode' | 'sect'; task: DiscipleTask; startedSec: number };
+  };
+  /** What the life before delivered into this one, each with whether it has been used. */
+  active: {
+    /** Realms whose wall has already given back, this life. */
+    wall?: { realms: number[]; refunded: number; last?: { realm: number; qi: number } };
+    verse?: { dao: DaoId; points: number; used?: boolean };
+    familiar?: { monsterId: string; used?: boolean };
+    margin?: { recipe: string; used?: boolean };
+    kindness?: { deed: KindDeed; status: 'waiting' | 'offered' | 'used'; notBefore?: number; chosen?: string; discount?: boolean };
+    disciple?: { who: CarriedDisciple; used?: boolean; outcome?: string };
+  };
+}
+
 export interface LegacyState {
+  /** What a life carries forward (engine/systems/carry.ts). */
+  carry?: CarryState;
   /** Rings of Karma (systems/karmaRings.ts): karma moved each way, in every life. Never shrinks. */
   karmaRings: { merit: number; sin: number };
   /** The elixirs you have invented (roadmap stage 58, systems/refined.ts), by their properties; kept for every life. */
@@ -757,6 +819,8 @@ export interface HabitFight {
   stacks: number;
   /** When you last cast an art, on the clock above. */
   lastCast: number;
+  /** A Familiar Opponent has already undone this foe's last stand (data/carry.ts). */
+  countered?: boolean;
 }
 
 export interface DungeonRecord {

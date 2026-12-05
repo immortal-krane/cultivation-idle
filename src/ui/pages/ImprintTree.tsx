@@ -1,5 +1,6 @@
+import { ownedCarryPerks } from '../../engine/systems/carry';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent } from 'react';
-import { PERK_BY_ID, perkCost, TREE, TREE_BRANCHES, TREE_BY_PERK, treePosition, treeRadius, WISDOM_DAYS_PER_PCT } from '../../data/legacy';
+import { PERK_BY_ID, perkCost, TREE, TREE_BRANCHES, TREE_BY_PERK, treePosition, treeRadius, WISDOM_DAYS_PER_PCT, type PerkKind } from '../../data/legacy';
 import { legacyModifierSources, perkBuyCheck, perkRank, wisdomOfAge } from '../../engine/systems/legacy';
 import { imprintRoute, legacyTotals, masteryCost } from '../../engine/systems/legacyPlan';
 import { Modal, ModifierList } from '../components';
@@ -32,6 +33,12 @@ const ZOOM_ROOM = 2.5;
 const INSPECTOR_FROM_PX = 980;
 /** How long a fresh engraving's links are traced, once. */
 const TRACE_MS = 1400;
+
+const KIND_WORDS: Record<PerkKind, string> = {
+  passive: 'Soul perk: works now, in this life and every one after',
+  birth: 'Birth perk: shapes your next birth',
+  carry: 'Carried perk: the next life answers to what you did in this one',
+};
 
 type NodeState = 'mastered' | 'owned' | 'open' | 'dear' | 'locked';
 
@@ -310,6 +317,9 @@ export function ImprintTree() {
           <span className="key-dot square" /> Birth perk, at your next birth
         </span>
         <span>
+          <span className="key-dot leaf" /> Carried perk, from what you did
+        </span>
+        <span>
           <span className="key-dot keystone" /> Keystone
         </span>
         <span>
@@ -381,7 +391,7 @@ function NodeDetail({ perk, planned, onPlan, onEngrave }: { perk: string; planne
         {def.icon}
       </span>
       <span className="faint text-xs">
-        {kind} · {def.kind === 'passive' ? 'Soul perk: works now, in this life and every one after' : 'Birth perk: shapes your next birth'}
+        {kind} · {KIND_WORDS[def.kind]}
       </span>
       <span className="tag" style={{ alignSelf: 'flex-start' }}>
         Rank {rank} / {def.maxRank}
@@ -476,6 +486,7 @@ function SoulDetail() {
   const others = legacyModifierSources(s).filter((x) => x.kind !== 'engraved');
   const all = legacyTotals(s);
   const births = TREE.filter((n) => PERK_BY_ID[n.perk].kind === 'birth' && perkRank(s, n.perk) > 0).map((n) => PERK_BY_ID[n.perk]);
+  const carried = ownedCarryPerks(s).map((id) => PERK_BY_ID[id]);
   const when: Record<string, string> = { wheel: 'from lives already lived, in every life after', echo: 'this life only, chosen at its birth', vow: 'this life only, sworn at its birth' };
   return (
     <div className="imprint-detail col">
@@ -485,6 +496,7 @@ function SoulDetail() {
       <span className="text-sm">Engraved in your soul, kept every life</span>
       {engraved.length ? <ModifierList modifiers={engraved.map((t) => ({ key: t.key, value: r(t.value) }))} /> : <span className="faint text-xs">Nothing engraved yet. Start beside the soul, on any branch.</span>}
       {births.length > 0 && <span className="faint text-xs">At your next birth: {births.map((b) => `${b.name} ${perkRank(s, b.id)}`).join(', ')}.</span>}
+      {carried.length > 0 && <span className="faint text-xs">Carried from what you do: {carried.map((c) => c.name).join(', ')}.</span>}
       {others.length > 0 && (
         <>
           <span className="text-sm">Also from your past lives, not engraved</span>

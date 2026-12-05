@@ -1,3 +1,4 @@
+import { claimFamiliar, familiarWaiting, noteBoss } from './carryRecords';
 import { armPearlWard, burnEmbers, dragonRelease, dragonStore, ghostSoulArtLanded, mirrorReturn, packKill, raceFoeAppears, takeInscription, takeRehearsal, tickPack, tickRaceFight } from './races';
 import { RACE_NUMBERS } from '../../data/races';
 import type { PaperTrigger } from '../state';
@@ -787,7 +788,7 @@ function tickHabit(g: GameContext, dt: number, stats: CombatStats, m: MonsterDef
     h.timer += dt;
     while (h.timer >= TIDE_EVERY_SEC) {
       h.timer -= TIDE_EVERY_SEC;
-      if (h.stacks < TIDE_MAX_STACKS) h.stacks++;
+      if (!undoHabit(g, m) && h.stacks < TIDE_MAX_STACKS) h.stacks++;
     }
     if (h.stacks > 0) {
       const p = g.state.player;
@@ -803,9 +804,18 @@ function tickHabit(g: GameContext, dt: number, stats: CombatStats, m: MonsterDef
     h.timer += dt;
     if (h.timer >= SHELL_EVERY_SEC) {
       h.timer -= SHELL_EVERY_SEC;
-      if (!cracked) e.shellSec = SHELL_SEC;
+      if (!cracked && !undoHabit(g, m)) e.shellSec = SHELL_SEC;
     }
+  } else if (id === 'lastStand' && !h.countered && c.enemyHp > 0 && c.enemyHp < m.hp * LAST_STAND_BELOW && undoHabit(g, m)) {
+    h.countered = true;
   }
+}
+
+/** A Familiar Opponent (systems/carryRecords.ts): the habit of a foe an earlier life beat fails the first time it shows. */
+function undoHabit(g: GameContext, m: MonsterDef): boolean {
+  if (!claimFamiliar(g.state, m.id)) return false;
+  g.log(`👹 You have seen this before: ${m.name}’s habit comes to nothing.`, 'success');
+  return true;
 }
 
 /** Soul backlash: an art cast too soon after the last one strikes back, softened by your soul defence. */
@@ -813,7 +823,7 @@ function soulBacklash(g: GameContext, stats: CombatStats, m: MonsterDef): void {
   const s = g.state;
   if (fightHabit(m, s) !== 'soulBacklash') return;
   const h = habitFight(s.combat!);
-  if (h.clock - h.lastCast < BACKLASH_WINDOW_SEC) {
+  if (h.clock - h.lastCast < BACKLASH_WINDOW_SEC && !undoHabit(g, m)) {
     const me = playerCombatant(s, stats);
     // Weighed as a blow at you is (roll): it was the old yardstick, which turned three quarters of it
     // from Void Refinement whatever your soul defence.
@@ -826,6 +836,7 @@ function soulBacklash(g: GameContext, stats: CombatStats, m: MonsterDef): void {
 
 /** Last stand: how much faster it strikes now. */
 function lastStandSpeed(s: GameState, c: CombatState, m: MonsterDef): number {
+  if (c.habit?.countered || familiarWaiting(s, m.id)) return 1;
   return fightHabit(m, s) === 'lastStand' && c.enemyHp < m.hp * LAST_STAND_BELOW ? LAST_STAND_SPEED : 1;
 }
 
@@ -1551,6 +1562,7 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   secondPathXp(g, m);
   addStat(s, 'kills');
   addStat(s, `kill_${m.id}`);
+  if (m.boss) noteBoss(s, m.id);
   bloodOnKill(g, m);
   // Blood Refining (systems/karmaRings.ts): a Demonic cultivator's kills feed the dantian.
   refineBlood(
@@ -1728,6 +1740,7 @@ export function defeatReport(g: GameContext, m: MonsterDef): DefeatReport {
   // Its habit, and what answers it (data/bossHabits.ts).
   const habit = fightHabit(m, g.state);
   if (habit) tips.push(`Its habit is ${HABITS[habit].name}: ${HABITS[habit].line} Answered by: ${HABITS[habit].answer}`);
+  if (habit && familiarWaiting(g.state, m.id)) tips.push('You beat it in your last life: the first time its habit would show, it will not.');
   if (!tips.length) tips.push('It was close. A little more of anything, or a better moment, may be enough.');
   return { monsterId: m.id, at: wallClock(), seconds: t.sec, foeLeft, biggestHit, heals: t.heals, qiShort: short, ratio, tips };
 }
