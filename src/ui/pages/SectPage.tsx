@@ -1,3 +1,4 @@
+import { DiscipleReturn } from './CarryPanel';
 import { tideContributionMult } from '../../engine/systems/heavensWill';
 import { useState, type CSSProperties } from 'react';
 import { itemStatLines } from '../itemStats';
@@ -40,6 +41,7 @@ export function SectPage() {
   const sect = currentSect(game.state);
   return (
     <div>
+      <DiscipleReturn origin="sect" />
       {sect ? <MemberView sect={sect} /> : <JoinView />}
     </div>
   );

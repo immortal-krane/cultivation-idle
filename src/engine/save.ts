@@ -14,6 +14,7 @@ import { ITEMS } from '../data/items';
 import { MAX_WORKERS } from '../data/puppets';
 import { ALL_DAO_ORDER, DAOS, daoLevelFromInsight, insightForLevel, insightToNext } from '../data/daos';
 import { REALMS } from '../data/realms';
+import { repairCarry } from './systems/carryRecords';
 import { createInitialState, newBodyRoad, newClan, newSoulState, SAVE_VERSION, type GameState, type PastLife } from './state';
 import { RANKED_BY_ID } from '../data/physiqueRanks';
 import { BLOODLINE_REALM, BODY_STAGES, BODY_TOP, PURITY_GAIN, PURITY_MAX } from '../data/bodyRoad';
@@ -1456,6 +1457,9 @@ const migrations: Record<number, Migration> = {
   },
 };
 
+// 161 → 162 adds legacy.carry, what a life carries forward (systems/carry.ts). It is made only when a
+// first deed is recorded, so an older save needs nothing: what it did before is not made up.
+
 // 11 → 12 adds Heaven and Earth Treasures and your own sect (docs/SPEC.md (M9)). Both slices come
 // from mergeDefaults, and their day counters start at 0, which each tick reads as "start today".
 
@@ -1637,6 +1641,7 @@ function repair(state: GameState): void {
     state.log = state.log.filter((e) => isObject(e));
     state.log.forEach((e, i) => (e.id = i + 1));
   }
+  repairCarry(state);
   const fixed = repairContent(state);
   if (fixed.length) {
     const id = state.log.reduce((max, e) => Math.max(max, e.id), 0) + 1;

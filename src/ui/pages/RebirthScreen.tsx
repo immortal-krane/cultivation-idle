@@ -1,3 +1,4 @@
+import { CarryPanel } from './CarryPanel';
 import { Fragment } from 'react';
 import { OLD_AGE_IMPRINT_MULT } from '../../data/legacy';
 import { realmStageName } from '../../data/realms';
@@ -85,6 +86,7 @@ export function RebirthScreen() {
           <PerkShop />
         </section>
 
+        <CarryPanel />
         <WheelChoices />
         <HandsKeptChoice />
         <KeptBeastChoice />

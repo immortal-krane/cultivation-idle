@@ -1,3 +1,4 @@
+import { claimMargin, noteLostRecipe } from './carryRecords';
 import { craftJobCheck, deferJob, finishJob, queueRunning, runningJob } from './activityQueue';
 import { cauldronFiner } from './races';
 import { gatherToolBonus } from './enchanting';
@@ -343,6 +344,17 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
     addStat(s, `made_${itemId}`, qty);
   }
   if (worked) spendWorkedIn(s, worked);
+  // A lost recipe made is one the next life can note in its margin (systems/carryRecords.ts).
+  if (def.lost && !ruined && !burst) {
+    noteLostRecipe(s, def.id);
+    const more = claimMargin(s, def.id);
+    if (more > 0) {
+      const made = def.outputs[0].itemId;
+      addItem(s, made, more);
+      addStat(s, `made_${made}`, more);
+      g.log(`📝 The note in the margin holds: ${more} more ${ITEMS[made].name} from the batch.`, 'success');
+    }
+  }
   // Now and then the ground gives up what only grows where you are standing (data/map.ts natives).
   // The map promised this on every region's card and nothing ever paid it out.
   if (kind === 'gathering' && !ruined) {

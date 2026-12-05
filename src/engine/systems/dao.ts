@@ -1,3 +1,4 @@
+import { claimVerse, noteDaoEarned } from './carryRecords';
 import { weatherInsightPct } from './weather';
 import { tideInsightMult } from './heavensWill';
 import { IMPRINT_INSIGHT_MULT, IMPRINT_RANK } from '../../data/soul';
@@ -201,6 +202,25 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
     return;
   }
   const gained = amount * (1 + (g.mods().insightPct + weatherInsightPct(s)) / 100);
+  const had = d.percent + (d.banked ?? 0);
+  learn(g, id, gained);
+  const earned = d.percent + (d.banked ?? 0) - had;
+  if (earned <= 0) return;
+  // Earned by your own work: what a verse for the next life is paid from (systems/carryRecords.ts).
+  noteDaoEarned(s, id, earned);
+  // The Unfinished Verse of the life before, read once. Not counted as earned.
+  const verse = claimVerse(s, id);
+  if (verse > 0) {
+    addComprehension(s, id, verse);
+    g.log(`🖋️ The unfinished verse of the ${DAOS[id].name} comes back to you: +${verse} comprehension.`, 'success');
+    g.invalidate();
+  }
+}
+
+/** Insight, already raised by your bonuses, into a Dao that can take it: the level first, then the bank. */
+function learn(g: GameContext, id: DaoId, gained: number): void {
+  const s = g.state;
+  const d = s.daos[id];
   if (d.percent >= DAO_PERCENT_MAX) {
     bankInsight(s, id, gained);
     return;

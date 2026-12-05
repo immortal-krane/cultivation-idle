@@ -39,6 +39,7 @@ import type { BonusLayer, Modifier, SkillId } from '../../data/types';
 import { SKILLS } from '../../data/skills';
 import { BEAST_WAITS_PERK, beastName, carryKeptBeast, keptBeast } from './beasts';
 import { applyHandsKept, awakenDaos, handsKeptLevel, keepHands, rememberLife } from './memory';
+import { nextCarry } from './carry';
 import { lifeRecord } from './lifeMarks';
 import { echoesOfLife, keepEchoes } from './lifeEchoes';
 import { handDown } from './finds';
@@ -423,6 +424,10 @@ export function rebirthState(old: GameState): GameState | null {
       inheritance: handDown(old, ending.life, ending.name, ending.realm),
     },
   };
+  // What this life carries into the next: choices and perks, read from the life that ended (systems/carry.ts).
+  const carry = nextCarry(old);
+  if (carry) next.legacy.carry = carry;
+  else delete next.legacy.carry;
   // The lost recipes of every earlier life are known again from birth.
   next.roads = { ...next.roads, recipes: [...next.legacy.inheritance.recipes] };
   // Born into the clan: its name and seat stand, founded already. The children, towns and caravans

@@ -97,6 +97,8 @@ export interface OpportunityDef {
   choices: Choice[];
   /** Only ever arrives as a follow-up to an earlier choice, never at random. */
   followUpOnly?: boolean;
+  /** Comes only from what a past life carried (data/carry.ts): never drawn, and listed once met. */
+  carried?: boolean;
   /** Meets something a past life left in the world (systems/lifeEchoes.ts); only while one of this kind waits. */
   echo?: 'heirloom' | 'line' | 'art';
   /** Met only on foot, out in the wilds of the walk (data/wanderers.ts). */
@@ -362,6 +364,16 @@ export const OPPORTUNITIES: OpportunityDef[] = [
       { id: 'give', label: 'Give them five Minor Healing Pills', cost: { items: [{ itemId: 'minor_healing_pill', qty: 5 }] }, success: { text: 'The village lives. Their prayers settle warmly in your heart.', karma: 12, daoHeart: 3, insight: { dao: 'wood', amount: 80 } } },
       { id: 'sell', label: 'Sell them five pills, dearly', cost: { items: [{ itemId: 'minor_healing_pill', qty: 5 }] }, success: { text: 'They pay with everything they have.', stones: 250, karma: -8 } },
       { id: 'leave', label: 'Leave them to fate', success: { text: 'Heaven sees all, the old saying goes.', karma: -3 } },
+    ],
+  },
+  // What a life carried forward (data/carry.ts): the words are filled from the deed.
+  {
+    id: 'kindnessReturned', title: 'A Debt Remembered', icon: '🎐', sources: [], minRealm: 0, weight: 0, followUpOnly: true, carried: true,
+    text: 'A young stranger bows low. “I come from {who}. Our elders still tell how you {deed}, in a life before this one. Let us repay it, as you choose.”',
+    choices: [
+      { id: 'shelter', label: 'Take their shelter', success: { text: 'You rest under their roof, tended as one of their own. Your wounds close and your qi runs easy.', buff: { id: 'kindnessShelter', name: 'Their Shelter', kind: 'pill', modifiers: [{ key: 'hpRegenPct', value: 50 }, { key: 'cultivationPct', value: 10 }], durationSec: 3600 } } },
+      { id: 'merchant', label: 'Take a letter to the merchants', success: { text: 'They write you an introduction that any wandering merchant will honour, once.' } },
+      { id: 'pointer', label: 'Hear what their elder learned', success: { text: 'Their eldest sets out what was learned since, and you see a little further.' } },
     ],
   },
   // ── M4: rival encounters ─────────────────────────────────

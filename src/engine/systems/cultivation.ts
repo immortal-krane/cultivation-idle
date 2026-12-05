@@ -1,3 +1,5 @@
+import { wallRefund } from './carryRecords';
+import { amount } from '../numText';
 import { seasonToxicityMult, weatherCultivation } from './weather';
 import { heldText, roadHeld } from './routes';
 import { healShare } from './aroundFights';
@@ -508,6 +510,8 @@ export function gradeOutlook(state: GameState, chance: number, steadied = 0, luc
 }
 
 export interface BreakthroughOutcome {
+  /** Qi given back by The Wall Remembers on a failure. */
+  refunded?: number;
   success: boolean;
   chance: number;
   tribulation: TribulationReport | null;
@@ -691,7 +695,8 @@ export function breakSetbackCapHours(targetRealm: number): number {
   return Math.round((BREAK_SETBACK_BASE_HOURS + BREAK_SETBACK_HOURS_PER_REALM * targetRealm) * 10) / 10;
 }
 
-export function failBreakthrough(g: GameContext): void {
+/** Returns the Qi The Wall Remembers gave back (systems/carryRecords.ts), usually none. */
+export function failBreakthrough(g: GameContext): number {
   const s = g.state;
   const p = s.player;
   const c = s.circulation;
@@ -702,12 +707,14 @@ export function failBreakthrough(g: GameContext): void {
   // The Dream Butterfly: a failed breakthrough is half a dream (data/bodyRoad.ts).
   const dream = (bloodHeld(s, 'dreamButterfly') ? BLOODLINE_NUMBERS.dreamKeep : 0) + (bloodAwake(s, 'dreamButterfly') ? BLOODLINE_NUMBERS.dreamKeepAwake : 0);
   const lost = Math.min(p.cultivation * randRange(s.rng, 0.2, 0.5), ceiling) * (1 - soulKeepsPct(s.soul.rank, s.soul.stage) / 100) * (1 - dream);
-  p.cultivation -= lost;
+  const refunded = wallRefund(s, p.realm + 1, lost);
+  p.cultivation -= lost - refunded;
   c.phase = 'accumulate';
   c.stability = 0;
   s.buffs = s.buffs.filter((b) => b.id !== 'meridianInjury');
   s.buffs.push({ id: 'meridianInjury', name: 'Meridian Injury', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -50 }], remainingSec: BREAKTHROUGH_INJURY_SEC * (p.physique === HAIRLINE_JADE_ID ? HAIRLINE_INJURY_MULT : 1) });
   g.log('The breakthrough fails! Your meridians tear and your base collapses, rebuild and stabilize it.', 'danger');
+  if (refunded > 0) g.log(`🧱 The Wall Remembers: you have stood against it before, and ${amount(refunded)} of the Qi lost comes back to you.`, 'success');
 
   // Still Water.
   const deviation = (0.1 * (1 - p.daoHeart / 100) + p.toxicity / 200 + c.turbulence / 400) * (atUnity(s, 'yin') ? 0.5 : 1);
@@ -723,6 +730,7 @@ export function failBreakthrough(g: GameContext): void {
   }
   g.invalidate();
   addStat(s, 'breakthroughFailures');
+  return refunded;
 }
 
 /** Why the next tribulation cannot be faced in person right now, or null if it can. */
@@ -754,8 +762,8 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson:
   const certain = spendFavour(g, 'fallingStarMistress', 'the hour was named, and it held.');
   if (!certain && nextFloat(s.rng) >= preview.chance) {
     recordAttempt(s, 'failed', preview.chance);
-    failBreakthrough(g);
-    return { success: false, chance: preview.chance, tribulation: null };
+    const refunded = failBreakthrough(g);
+    return { success: false, chance: preview.chance, tribulation: null, ...(refunded > 0 && { refunded }) };
   }
 
   const target = REALMS[s.player.realm + 1];

@@ -1,3 +1,4 @@
+import { WallGaveBack } from './CarryPanel';
 import { usableSources } from '../../engine/systems/codex';
 import { keyed } from '../keys';
 import { AtYourSide, CoreSteadyChoice, GuardCard } from '../BreakthroughCircle';
@@ -1081,6 +1082,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
       <RealmPillHint target={next.index} />
       <PillChoices pills={pills} active={active} preview={preview} />
       <AfterAFailure target={next.index} preview={preview} pills={pills} active={active} />
+      <WallGaveBack target={next.index} />
 
       {/* The press, its chance and its cost together (roadmap stage 55): the chance on the button, the
           cost said once beside it (it was said twice, once for each level of detail). */}

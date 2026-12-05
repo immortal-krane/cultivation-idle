@@ -106,7 +106,8 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
           {def.icon} {fillText(inst, def.title)}
         </h3>
         <span className="faint text-xs">
-          Found in {realmTitle(inst.realm)} · fades in {duration(remaining)} <RealClock />
+          Found in {realmTitle(inst.realm)}
+          {def.carried ? ' · it waits for you' : <> · fades in {duration(remaining)} <RealClock /></>}
         </span>
       </div>
       <div className="muted">{fillText(inst, def.text)}</div>
@@ -200,7 +201,7 @@ function Record() {
   // Echoes of past lives (roadmap stage 46) come only from what an earlier life left: listed once met.
   const drawn = OPPORTUNITIES.filter((o) => !o.followUpOnly && (!o.echo || record[o.id]) && (!o.path || o.path === s.player.activePath || record[o.id]));
   // Travellers met on foot in the walk (roadmap stage 46) are not ones that came back.
-  const returns = OPPORTUNITIES.filter((o) => o.followUpOnly && !o.wanderer);
+  const returns = OPPORTUNITIES.filter((o) => o.followUpOnly && !o.wanderer && (!o.carried || record[o.id]));
   const met = drawn.filter((o) => record[o.id]).length;
   const bands = [...new Set(drawn.map((o) => o.minRealm))].sort((a, b) => a - b);
   const returned = returns.filter((o) => record[o.id]);

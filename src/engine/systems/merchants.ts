@@ -1,3 +1,4 @@
+import { KINDNESS_DISCOUNT } from '../../data/carry';
 import { ITEMS } from '../../data/items';
 import { MERCHANT_BY_ID, MERCHANT_LOTS, MERCHANT_REALM_PRICE, MERCHANT_ROAD_DAYS, MERCHANT_STAY_DAYS, MERCHANTS, type MerchantDef } from '../../data/merchants';
 import { SETTLEMENT_BY_ID, type SettlementDef } from '../../data/settlements';
@@ -79,6 +80,9 @@ export function merchantTopRealm(m: MerchantDef): number {
   return Math.max(...m.goods.map((g) => g.maxRealm));
 }
 
+/** Carrying an introduction from a debt repaid (data/carry.ts), good for one purchase. */
+export const introduced = (state: GameState): boolean => !!state.legacy.carry?.active.kindness?.discount;
+
 /**
  * What a merchant lays out on a visit, for the cultivator you are: up to MERCHANT_LOTS of the goods
  * that suit your realm, picked by the visit (the same for that visit however often you look).
@@ -104,7 +108,7 @@ export function merchantStock(state: GameState, m: MerchantDef, visit: number): 
     qty: g.qty,
     // Dearer the further into the good's own band you are, as at the auction (openingBid): late
     // goods are already priced for their realm, and counting from realm 0 made them 30-100x too dear.
-    price: Math.max(50, Math.round(ITEMS[g.itemId].sellPrice * g.qty * m.markup * Math.pow(MERCHANT_REALM_PRICE, Math.max(0, realm - g.minRealm)))),
+    price: Math.max(50, Math.round(ITEMS[g.itemId].sellPrice * g.qty * m.markup * Math.pow(MERCHANT_REALM_PRICE, Math.max(0, realm - g.minRealm)) * (introduced(state) ? 1 - KINDNESS_DISCOUNT : 1))),
     sold: bought.includes(g.itemId),
   }));
 }
@@ -144,6 +148,7 @@ export function buyFromMerchant(ctx: GameContext, merchantId: string, itemId: st
   const where = merchantsHere(s).find((w) => w.merchant.id === merchantId)!;
   const offer = merchantStock(s, m, where.visit).find((o) => o.itemId === itemId)!;
   spendStones(s, offer.price, 'Wandering merchants');
+  if (introduced(s)) s.legacy.carry!.active.kindness!.discount = false;
   addItem(s, itemId, offer.qty);
   addStat(s, 'merchantBuys');
   const record = s.merchants[m.id];

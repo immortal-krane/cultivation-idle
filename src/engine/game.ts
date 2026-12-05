@@ -139,6 +139,8 @@ import { tearDownPath } from './systems/cultivation';
 import { lifespanNotice } from './systems/goals';
 import { claimTrial } from './systems/trials';
 import { earnHallReward, payHallGift, setHallLevel } from './systems/sectHall';
+import { carryChoose, type CarryChoice } from './systems/carry';
+import { visitDisciple } from './systems/carryVisits';
 import { buyPerk, checkLifespan, chooseEcho, chooseHandsKept, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife, drawEssence, turnHourglass } from './systems/legacy';
 import { beginTutorial, markAnnounced, markIntroSeen, PROLOGUE_INTRO, seedTutorial } from './systems/tutorial';
 import {
@@ -2825,6 +2827,18 @@ export class Game implements GameContext {
 
   chooseEcho(id: string | null): void {
     if (chooseEcho(this, id)) this.save();
+    this.commit();
+  }
+
+  /** Choose what the next life carries (systems/carry.ts). */
+  carryChoose(choice: CarryChoice): void {
+    if (carryChoose(this, choice)) this.save();
+    this.commit();
+  }
+
+  /** Go to the disciple who kept a task for you, and take up what they kept (systems/carryVisits.ts). */
+  visitDisciple(): void {
+    if (visitDisciple(this) !== null) this.save();
     this.commit();
   }
 

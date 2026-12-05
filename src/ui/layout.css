@@ -2574,6 +2574,8 @@ details > summary { transition: color 0.15s; }
 .imprint-node.mastered { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 22%, var(--bg-2)); box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 55%, transparent); }
 /* Birth perks are square-cornered, so the two kinds read apart at a glance. */
 .imprint-node.birth { border-radius: 28%; }
+/* A carried perk (data/carry.ts): leaf-cornered, round on two sides and sharp on two. */
+.imprint-node.carry { border-radius: 50% 12%; }
 /* A confluence, between two branches: a little larger, in a double ring. */
 .imprint-node.confluence { --size: 48px; border-style: double; border-width: 4px; }
 /* A keystone ends its branch: the largest node, ringed twice like a seal. */
@@ -2666,6 +2668,7 @@ details > summary { transition: color 0.15s; }
   border-radius: 50%;
 }
 .key-dot.square { border-radius: 3px; }
+.key-dot.leaf { border-radius: 50% 12%; }
 .key-dot.keystone { width: 13px; height: 13px; outline: 1px solid var(--gold-line); outline-offset: 1px; }
 .key-dot.owned { border-color: var(--jade); background: color-mix(in srgb, var(--jade) 30%, transparent); }
 .key-dot.mastered { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 35%, transparent); }

@@ -23,7 +23,8 @@ export const oppKey = (id: string) => `opp:${id}`;
 export function standingOffered(state: GameState, oppId: string, choiceId: string): boolean {
   const def = OPPORTUNITY_BY_ID[oppId];
   const choice = def?.choices.find((c) => c.id === choiceId);
-  if (!choice) return false;
+  // What a past life carried is chosen each time it is offered.
+  if (!choice || def.carried) return false;
   const cost = choiceCost(choice, 0);
   const free = cost.stones === 0 && cost.items.length === 0 && cost.hpPct === 0;
   return free && (state.opportunities.record[oppId]?.chose[choiceId] ?? 0) >= STANDING_AFTER;
