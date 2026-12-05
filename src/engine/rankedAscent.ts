@@ -74,6 +74,11 @@ const BLOCKED = new Set([
   'tradeWithFriend', 'payReceipts', 'earnHallReward', 'payHallGift', 'sendSectGift', 'pickBonusFriend',
   'setRanked', 'setProfileStatus', 'setBio', 'strikeCalamity', 'challengeCultivator', 'buyPerk',
   'rewriteFateRoot', 'rewriteFatePhysique', 'rewriteFateRace', 'chooseEcho', 'chooseVow', 'letEchoRest', 'carryChoose', 'visitDisciple',
+  // Named roots stay off until a season is made for them (the Spirit Roots plan).
+  'awakenNamedRoot',
+  'bindWorldseed',
+  'chooseStar',
+  'chooseOrigin',
 ]);
 const BLOCKED_WORDS = /save|import|export|gift|receipt|friend|ranked|profile|supporter|reset|replace|reincarnat|legacy|perk/i;
 

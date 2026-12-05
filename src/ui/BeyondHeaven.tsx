@@ -108,6 +108,7 @@ import {
 } from '../engine/systems/beyondOrigin';
 import { itemCount } from '../engine/systems/inventory';
 import { ModifierList } from './components';
+import { sleepsOnRewrite } from '../engine/systems/namedRoots';
 import { duration, fmt, pct } from './format';
 import { useGame } from './useGame';
 
@@ -179,6 +180,8 @@ function RewriteFate() {
   const root = s.player.root;
   const rootTo = ROOT_REWRITTEN[root.grade];
   const rootBlocked = blocked ?? rootRewriteBlocker(s);
+  // A rewrite that lets go an element your named root needs puts it to sleep: said before the press.
+  const sleeps = sleepsOnRewrite(s);
   const thread = ITEMS.severed_thread.name;
   return (
     <section className="panel col" style={{ gap: 6 }}>
@@ -204,6 +207,11 @@ function RewriteFate() {
           <details>
             <summary className="text-sm">Root: {ROOT_GRADES[root.grade].name}</summary>
             <div style={{ marginTop: 6 }}>
+              {sleeps && (
+                <div className="warning-text text-sm">
+                  The element let go is one your {sleeps.name} needs ({sleeps.needs}): it will sleep for the rest of this life.
+                </div>
+              )}
               <button className="small" disabled={!!rootBlocked} title={rootBlocked ?? undefined} onClick={() => game.rewriteFateRoot()}>
                 {rootTo ? `Rewrite it as a ${ROOT_GRADES[rootTo].name}` : 'No higher root'}
               </button>

@@ -1,6 +1,8 @@
 import { COMPANION_BY_ID } from '../../data/companions';
 import { COMBO_MULT, COMBO_WINDOW_SEC, comboName, MARKS, REACTIONS } from '../../data/moments';
 import { reactionsFound } from '../../engine/systems/moments';
+import { NAMED_ROOTS } from '../../data/namedRoots';
+import { rootFound } from '../../engine/systems/namedRoots';
 import { techniqueEffects } from '../techniqueEffects';
 import type { ReactNode } from 'react';
 import { itemStatLines } from '../itemStats';
@@ -473,6 +475,31 @@ function TechniquesTab() {
               </div>
             ) : (
               <Unknown key={x.id} hint={`Land ${x.by === 'lightning' ? 'lightning' : x.by === 'ice' ? 'cold' : `a ${x.by} art`} on a foe already ${MARKS[x.on].name.toLowerCase()}.`} />
+            ),
+          )
+        }
+      />
+      {/* Named roots, found by a deed and kept for every life (data/namedRoots.ts). */}
+      <CodexSection
+        title={<>🌱 Spirit Roots</>}
+        found={NAMED_ROOTS.filter((r) => rootFound(game.state, r.id)).length}
+        total={NAMED_ROOTS.length}
+        cards={() =>
+          NAMED_ROOTS.map((r) =>
+            rootFound(game.state, r.id) ? (
+              <div key={r.id} className="card">
+                <strong>
+                  {r.icon} {r.name}
+                </strong>
+                <span className="faint text-xs">
+                  {r.says} Needs {r.needs}.
+                </span>
+                <span className="text-xs">
+                  {r.effect} {r.cost}
+                </span>
+              </div>
+            ) : (
+              <Unknown key={r.id} hint={r.deed} />
             ),
           )
         }

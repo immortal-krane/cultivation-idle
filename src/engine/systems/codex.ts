@@ -32,6 +32,7 @@ import { REGION_GOODS, STEP_GOODS_LEVEL } from '../../data/worldGrowth';
 import type { ItemDef, ToolKind } from '../../data/types';
 import { TALISMAN_ID as TRIBULATION_TALISMAN } from './tribulation';
 import { ESSENCE_ITEM, HOURGLASS_ITEM } from '../../data/lifespan';
+import { STORM_BARK } from '../../data/namedRoots';
 import { FESTIVALS } from '../../data/festivals';
 import { SECRET_REALMS, sealItemId } from '../../data/secretRealms';
 import { marketStock, SETTLEMENTS } from '../../data/settlements';
@@ -228,6 +229,7 @@ function buildSources(): Record<string, ItemSource[]> {
 
   // Life Essence (docs/LIFESPAN-CURRENCY-PLAN.md): drawn out of your own years on the Character page.
   add(ESSENCE_ITEM, { text: 'Drawn from your own years of life: Draw life essence, on the Character page', hint: 'Drawn from your own life', page: 'character' });
+  add(STORM_BARK, { text: 'Harvested from a field a Thunderwood Root charged in a storm', hint: 'From a storm-charged field', page: null });
 
   // One line per place: a recipe listed twice, or two sects' identical shelves, read as one.
   for (const id of Object.keys(out)) {

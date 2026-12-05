@@ -18,7 +18,9 @@ import { ITEMS } from '../../data/items';
 import { realmTitle, stageRequirement } from '../../data/realms';
 import { nextFloat } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
-import { rootTalent } from './character';
+import { averagePurity, rootTalent } from './character';
+import { chaosActive } from './namedRoots';
+import { CHAOS_TALENT } from '../../data/namedRoots';
 import { addTurbulence } from './circulation';
 import { itemCount, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
@@ -63,7 +65,9 @@ export const BREACH_TRY_CAP = 0.25;
 
 /** Talent: spirit root quality, with a bonus for an innate physique. 1.0 ≈ an average Human Root. */
 export function talentMultiplier(state: GameState): number {
-  return (rootTalent(state.player.root) / 1.2) * (bornGenius(state) ? INNATE_TALENT_MULT : 1);
+  // An awake Chaos Root weighs as CHAOS_TALENT, a grade between Earth and Variant (data/namedRoots.ts).
+  const talent = chaosActive(state) ? CHAOS_TALENT * (0.5 + averagePurity(state.player.root) / 100) : rootTalent(state.player.root);
+  return (talent / 1.2) * (bornGenius(state) ? INNATE_TALENT_MULT : 1);
 }
 
 /**

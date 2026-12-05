@@ -9,7 +9,7 @@ import { REALMS, realmTitle } from '../../data/realms';
 import { PHYSIQUES, ROOT_GRADES } from '../../data/roots';
 import type { SecretRealmDef, WeightedItem } from '../../data/secretRealms';
 import type { EquipSlot, MonsterDef, Modifier, RootGrade } from '../../data/types';
-import { addStat, type GameContext, type GameState } from '../state';
+import { addStat, type GameContext, type GameState, type SpiritRoot } from '../state';
 import { daoPower } from './dao';
 import { addItem, itemCount, removeItem } from './inventory';
 import { localDateKey } from './time';
@@ -220,14 +220,21 @@ export function rootRewriteBlocker(state: GameState): string | null {
   return ROOT_REWRITTEN[state.player.root.grade] ? null : 'Your root is already as high as fate reaches.';
 }
 
+/** The root a rewrite makes: a grade better, one element fewer (the weakest let go). Null when none is higher. */
+export function rewrittenRoot(root: SpiritRoot): SpiritRoot | null {
+  const to = ROOT_REWRITTEN[root.grade];
+  if (!to) return null;
+  const weakest = root.elements.reduce((lo, e, i, all) => (e.purity < all[lo].purity ? i : lo), 0);
+  return { grade: to, elements: root.elements.filter((_, i) => i !== weakest) };
+}
+
 export function rewriteRoot(ctx: GameContext): boolean {
   const s = ctx.state;
   const root = s.player.root;
   const to = ROOT_REWRITTEN[root.grade];
-  if (fateBlocker(s) || !to) return false;
-  // One element fewer: the weakest is the one let go.
-  const weakest = root.elements.reduce((lo, e, i, all) => (e.purity < all[lo].purity ? i : lo), 0);
-  s.player.root = { grade: to, elements: root.elements.filter((_, i) => i !== weakest) };
+  const next = rewrittenRoot(root);
+  if (fateBlocker(s) || !to || !next) return false;
+  s.player.root = next;
   return spendFate(ctx, 'root', `Your root is rewritten: a ${ROOT_GRADES[to].name} now, as if it had been one from birth.`);
 }
 

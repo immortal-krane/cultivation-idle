@@ -1,4 +1,5 @@
 import { burnEmbers, pillHealShare } from './races';
+import { onGuardianFelled } from './namedRoots';
 import { awakenInnate, currentRank } from './ascent';
 import { abilityValue, atUnity } from './daoAbilities';
 import { HEAVEN_RANK } from '../../data/physiqueRanks';
@@ -439,6 +440,8 @@ function resolveFight(g: GameContext, def: SecretRealmDef, run: SecretRealmRun, 
     return 'withdrew';
   }
   if (guardian) {
+    // The Sunken Sutra Library's guardian finds a Void Root (systems/namedRoots.ts).
+    onGuardianFelled(g, def.id);
     const prize = rollWeighted(g, def.guardianLoot);
     giveBag(run, prize.itemId, prize.qty);
     // And the core of its realm (roadmap stage 47, data/beastCores.ts).

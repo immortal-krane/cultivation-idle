@@ -28,7 +28,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 162;
+export const SAVE_VERSION = 163;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -254,6 +254,10 @@ export interface LegacyState {
   inventions?: string[];
   /** Hidden recipes found (roadmap stage 58, data/hiddenRecipes.ts), by action id; kept for every life. */
   hiddenFound?: string[];
+  /** Named roots found by their deed (data/namedRoots.ts), kept for every life; woken one a life (rootLife). */
+  rootsFound?: string[];
+  /** Each base element held at Nascent Soul or later, with the first life it was held in (the Returning Origin Root). */
+  originHeld?: Record<string, number>;
   /** Crafts kept in hand (systems/memory.ts): up to two begin the next life at half their best level. */
   handsKept?: SkillId[];
   /** The Beast That Waits (systems/beasts.ts): the beast chosen to return, by uid, in the life being lived. */
@@ -885,6 +889,8 @@ export interface PlotState {
   fertilizer?: string;
   /** Auto-replant could not plant this field again: the crop it last grew (roadmap stage 52, to say why). */
   last?: string;
+  /** Charged by a storm a Thunderwood Root stood through (data/namedRoots.ts): its next harvest gives bark. */
+  storm?: boolean;
 }
 
 export interface FormationState {
@@ -1408,6 +1414,19 @@ export interface DaoFight {
    *  Tortoise's stored force, a strike charged by thunder, and the Indestructible Body's stand spent. */
   rocFirst?: boolean;
   roadStored?: boolean;
+  /** Named roots (systems/namedRoots.ts): Steam made this fight; Steam Veil's last element, cooldown and guard (fight clock); Deepfrost's stacks; Mirror Lake's blow seen; Thunderline's momentum and last element; Withered Spring's overflow kept and whether you fell below 15%. */
+  steamMade?: boolean;
+  veilLast?: 'fire' | 'water' | null;
+  veilCd?: number;
+  veilGuard?: number;
+  frost?: number;
+  mirrored?: boolean;
+  momentum?: number;
+  momentumEl?: 'metal' | 'wood' | null;
+  /** Primordial Five-Phase: steps of the generating cycle cast in order. */
+  phaseStep?: number;
+  overflow?: number;
+  lowHp?: boolean;
   roadCharge?: number;
   unbroken?: boolean;
   /** Routes (stage 64): the Frame's stand spent, the counter it readied, Ninth Revolution's first strike, the Verdict spent. */
@@ -2410,6 +2429,74 @@ export interface ResistanceState {
   purges: number;
 }
 
+/** A named root through one life: which is awake, and the Magma Root's heat. */
+export interface RootLifeState {
+  /** The named root woken this life, or null. */
+  named: string | null;
+  /** Magma: steps of heat, the world second the last batch left the forge, and when the next release is ready. */
+  heat: number;
+  heatAt: number;
+  releaseAt: number;
+  /** Chaos: stages settled circulating the Five Elements Sutra, the five phases hunted so far (0 to 5), and meditation toward the next point of tempering. */
+  sutraStages: number;
+  phases: number;
+  temperSec: number;
+  /** Yin–Yang Twin: stages settled under a fire and under a water method; the side meditated on now and for how long; the side leant to, and the world second the lean ends after changing sides (0: holds while you stay). */
+  fireStage: boolean;
+  waterStage: boolean;
+  twinSide: 'fire' | 'water' | null;
+  twinSec: number;
+  lean: 'fire' | 'water' | null;
+  leanUntil: number;
+  /** Worldseed: the world bound (a world key), and the world second its last delivery was counted from. */
+  seedWorld: string | null;
+  seedAt: number;
+  /** Void: qi banked from won fights, for a cast your own qi cannot pay. */
+  voidQi: number;
+  /** Emberheart: heat 0-100, when it was last counted, and whether it gives now; the Salamander King beaten for its deed. */
+  emberHeat: number;
+  emberAt: number;
+  emberBand: boolean;
+  salamander: boolean;
+  /** Mountain Marrow: the region stayed in, its level and when the level was last counted. */
+  marrowRegion: string | null;
+  marrowLevel: number;
+  marrowAt: number;
+  /** Jadevine: harvests of each crop for its deed; the world day and seconds of qi fed that day. */
+  vine: Record<string, number>;
+  vineDay: number;
+  vineUsed: number;
+  /** Black Iron: heavy blows taken in Mountain for its deed, and the vitality stored. */
+  ironBlows: number;
+  ironStore: number;
+  /** Tidal: seconds meditated without break under the Moon-Tide Classic, when last counted, and the tide's half now (-1 unknown). */
+  tideSec: number;
+  tideAt: number;
+  tidePhase: number;
+  /** Steam Veil: fights won with Steam made, for its deed. Mirror Lake: wins over a boss or named foe after its heavy blow. Withered Spring: the world day and seconds of qi fed that day. */
+  steamWins: number;
+  mirrorWins: number;
+  springDay: number;
+  springUsed: number;
+  /** Returning Origin: the element carried back. Starfall: the constellation chosen, when it answers, and whether it does now. Karmic Thread: a kept thread's end, a broken one, and whether a kept one gives now. Yellow Springs: its stacks. */
+  originEl: string | null;
+  star: string | null;
+  starAt: number;
+  starLit: boolean;
+  threadUntil: number;
+  threadBroken: boolean;
+  threadLit: boolean;
+  yellowStacks: number;
+}
+
+/** A life's named-root state at its beginning, a fresh object each time. */
+export function rootLifeStart(): RootLifeState {
+  return {
+    named: null, heat: 0, heatAt: 0, releaseAt: 0, sutraStages: 0, phases: 0, temperSec: 0,
+    fireStage: false, waterStage: false, twinSide: null, twinSec: 0, lean: null, leanUntil: 0, seedWorld: null, seedAt: 0, voidQi: 0, emberHeat: 0, emberAt: -1, emberBand: false, salamander: false, marrowRegion: null, marrowLevel: 0, marrowAt: 0, vine: {}, vineDay: -1, vineUsed: 0, ironBlows: 0, ironStore: 0, tideSec: 0, tideAt: 0, tidePhase: -1, steamWins: 0, mirrorWins: 0, springDay: -1, springUsed: 0, originEl: null, star: null, starAt: 0, starLit: false, threadUntil: 0, threadBroken: false, threadLit: false, yellowStacks: 0,
+  };
+}
+
 /** The found races' own state through one life (data/races.ts, RACE_NUMBERS; systems/races.ts). */
 /** A life's found-race state at its beginning (roadmap stage 63), a fresh object each time. */
 export function raceLifeStart(): RaceLifeState {
@@ -2752,6 +2839,8 @@ export interface GameState {
   sense: SenseState;
   /** What a found race keeps through this life (roadmap stage 63, systems/races.ts). Starts empty each life. */
   raceLife: RaceLifeState;
+  /** The named root woken this life and what it holds (data/namedRoots.ts, systems/namedRoots.ts). Starts empty each life. */
+  rootLife: RootLifeState;
   resistance: ResistanceState;
   stele: SteleState;
   upperSlab: UpperSlabState;
@@ -3114,6 +3203,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     sense: { tempered: 0, temperCount: 0 },
     raceLife: raceLifeStart(),
+    rootLife: rootLifeStart(),
     resistance: { byPill: {}, lastDecayDay: -1, purges: 0 },
     stele: { lastChallengeDay: -1, pending: null, answered: 0, refused: 0, bestRank: 99, order: [], firstSince: -1, purseMonth: -1, checkedDay: -1, card: [], bet: null, openWeek: -1 },
     upperSlab: { openedAt: -1, anchor: 5, place: 30, best: 99, day: -1, fought: [], defendDay: -1, purseMonth: -1, wins: 0, losses: 0 },

@@ -303,6 +303,19 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  162: (raw) => {
+    // Named roots (the Spirit Roots plan, Release 2): none found, none woken, no field charged.
+    raw.rootLife = {
+      named: null, heat: 0, heatAt: 0, releaseAt: 0, sutraStages: 0, phases: 0, temperSec: 0,
+      fireStage: false, waterStage: false, twinSide: null, twinSec: 0, lean: null, leanUntil: 0, seedWorld: null, seedAt: 0, voidQi: 0, emberHeat: 0, emberAt: -1, emberBand: false, salamander: false, marrowRegion: null, marrowLevel: 0, marrowAt: 0, vine: {}, vineDay: -1, vineUsed: 0, ironBlows: 0, ironStore: 0, tideSec: 0, tideAt: 0, tidePhase: -1, steamWins: 0, mirrorWins: 0, springDay: -1, springUsed: 0, originEl: null, star: null, starAt: 0, starLit: false, threadUntil: 0, threadBroken: false, threadLit: false, yellowStacks: 0,
+      ...raw.rootLife,
+    };
+    if (raw.legacy) {
+      raw.legacy.rootsFound ??= [];
+      raw.legacy.originHeld ??= {};
+    }
+    return raw;
+  },
   160: (raw) => {
     // Roadmap stage 63, batch 3: nothing held, rehearsed, inscribed or chosen yet.
     raw.raceLife = { dragonForBosses: false, rehearsed: null, rehearsedReady: false, inscribed: null, vessel: null, vesselStep: 0, ...raw.raceLife };

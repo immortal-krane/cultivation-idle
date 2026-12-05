@@ -1,3 +1,4 @@
+import { onGraveOpened } from './namedRoots';
 import { MONSTERS, REGIONS } from '../../data/combat';
 import {
   ARENA_FIGHT_SEC,
@@ -274,6 +275,8 @@ export function openGrave(g: GameContext, life: number): boolean {
   if (grave.stones > 0) earnStones(s, grave.stones, 'Graves and inheritances');
   for (const it of grave.items) addItem(s, it.itemId, it.qty);
   addStat(s, 'gravesOpened');
+  // The Yellow Springs Root (systems/namedRoots.ts).
+  onGraveOpened(g);
   const what = [grave.stones > 0 ? `${amount(grave.stones)} spirit stones` : '', ...grave.items.map((x) => `${x.qty} ${ITEMS[x.itemId]?.name ?? x.itemId}`)].filter(Boolean).join(', ');
   g.log(`🪦 You sweep the grave of ${grave.name} and burn incense. The seal knows you, and opens: ${what || 'nothing but a letter in your own hand'}.`, 'success');
   g.invalidate();

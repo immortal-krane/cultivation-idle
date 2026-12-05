@@ -1,3 +1,4 @@
+import { onAskAnswered, onAskLapsed } from './namedRoots';
 import { COMPANION_BY_ID, COMPANIONS, type CompanionDef } from '../../data/companions';
 import {
   ASK_AFFINITY,
@@ -154,6 +155,8 @@ export function answerAsk(ctx: GameContext): string | null {
   if (s.companions.partner === a.id) gainBond(ctx, ASK_BOND);
   if (a.kind === 'meet') giveInsight(ctx, 30 * (1 + s.player.realm));
   s.companions.ask = null;
+  // A promise kept: the Karmic Thread Root (systems/namedRoots.ts).
+  onAskAnswered(ctx);
   const text = fill(def, sayFor(s, a.id, ASK_THANKS[a.kind], ASK_THANKS_IF[a.kind]), a);
   ctx.log(`💌 ${text}`, 'success');
   ctx.invalidate();
@@ -250,6 +253,7 @@ export function tickCompanionAsks(ctx: GameContext): void {
     changeAffinity(ctx, c.ask.id, -ASK_LAPSE_AFFINITY);
     ctx.log(`💌 ${def?.name ?? 'Someone'} stopped waiting for an answer.`, 'warning');
     c.ask = null;
+    onAskLapsed(ctx);
   } else if (!c.ask) {
     // Rolled only when somebody could ask: a roll every day for nobody shifted every later roll of
     // a young cultivator's life.

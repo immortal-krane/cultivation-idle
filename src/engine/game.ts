@@ -133,6 +133,8 @@ import type { RoomId } from '../data/abode';
 import type { Gender } from '../data/pronouns';
 import { checkAchievements } from './systems/achievements';
 import { checkHarmonyDeeds } from './systems/harmony';
+import { awakenNamedRoot, bindWorldseed, checkNamedRoots, chooseOrigin, chooseStar, onManualChanged, twinFreeSwitch } from './systems/namedRoots';
+import type { NamedRootId } from '../data/namedRoots';
 import { noteSecretBodies } from './systems/secretBodies';
 import { graspIdea } from './systems/daoIdeas';
 import { beginRiddle, guessRiddle, leaveRiddle, type RiddleMark } from './systems/daoRiddle';
@@ -745,6 +747,7 @@ export class Game implements GameContext {
     this.tickRealTime(now);
     checkAchievements(this, now);
     checkHarmonyDeeds(this);
+    checkNamedRoots(this);
     noteSecretBodies(this);
     this.emit();
   }
@@ -4068,6 +4071,26 @@ export class Game implements GameContext {
     return this.did(rewriteRace(this, race));
   }
 
+  /** Wakes a found named root for this life (data/namedRoots.ts). */
+  awakenNamedRoot(id: NamedRootId): boolean {
+    return this.did(awakenNamedRoot(this, id));
+  }
+
+  /** Binds an awake Worldseed Root to one of your worlds grown to Habitable. */
+  bindWorldseed(key: string): boolean {
+    return this.did(bindWorldseed(this, key));
+  }
+
+  /** Turns an awake Starfall Root to a constellation. */
+  chooseStar(id: string): boolean {
+    return this.did(chooseStar(this, id));
+  }
+
+  /** Chooses the element an awake Returning Origin Root carries back. */
+  chooseOrigin(el: string): boolean {
+    return this.did(chooseOrigin(this, el));
+  }
+
   rewriteFateRoot(): boolean {
     return this.did(rewriteRoot(this));
   }
@@ -4486,8 +4509,10 @@ export class Game implements GameContext {
     // Only while the level is filling: once it is full the qi is set into the base, and a stabilizing
     // level cannot take more, so what a switch scattered could never come back and the bar ran down
     // toward nothing with every switch (Laughterer, 2026-11-12).
-    if (this.state.circulation.phase === 'accumulate') p.cultivation -= p.cultivation * MANUAL_SWITCH_LOSS;
+    // An awake Yin–Yang Twin Root changes between fire and water methods without scattering any (systems/namedRoots.ts).
+    if (this.state.circulation.phase === 'accumulate' && !twinFreeSwitch(this.state, p.manual, manualId)) p.cultivation -= p.cultivation * MANUAL_SWITCH_LOSS;
     p.manual = manualId;
+    onManualChanged(this, manualId);
     this.log(`You reverse your qi circulation to follow the ${MANUALS[manualId].name}.`, 'info');
     this.commit();
   }

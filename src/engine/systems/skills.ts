@@ -1,3 +1,4 @@
+import { magmaForgeSpeedPct, onBrewed, onForged } from './namedRoots';
 import { claimMargin, noteLostRecipe } from './carryRecords';
 import { craftJobCheck, deferJob, finishJob, queueRunning, runningJob } from './activityQueue';
 import { cauldronFiner } from './races';
@@ -53,7 +54,9 @@ export function effectiveInterval(g: GameContext, def: SkillActionDef): number {
   const more = 1 + Math.max(0, g.mods().skillSpeedMorePct) / 100;
   // The River's Bank quickens every craft; A Place for Everything, the crafts of your queue.
   const held = waitSpeed(g.state) * (queueRunning(g.state) ? 1 + abilityValue(g.state, 'order') / 100 : 1);
-  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / held / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct + gatherToolBonus(g.state, def.skill).speedPct) / 100) / more;
+  // A Magma Root's heat quickens the forge (systems/namedRoots.ts).
+  const heat = def.skill === 'forging' ? 1 + magmaForgeSpeedPct(g.state) / 100 : 1;
+  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / held / heat / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct + gatherToolBonus(g.state, def.skill).speedPct) / 100) / more;
 }
 
 /** The most a double haul or kept ingredients can be: past it the share turns into overflowChance. */
@@ -366,6 +369,10 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   if (def.skill === 'mining' && fusedIs(s, 'goldAndStone') && chance(s.rng, 0.05)) addItem(s, REFINING_STONE, 1);
 
   addStat(s, 'skillActions');
+  // A forging batch out whole: the Magma Root's deed, and a step of its heat.
+  if (def.skill === 'forging' && !ruined && !burst) onForged(g);
+  // A batch of pills out whole: the Emberheart Root's deed.
+  if (def.skill === 'alchemy' && !ruined && !burst) onBrewed(g);
   // Works crafted, for the record of your deeds (roadmap stage 52).
   if (kind !== 'gathering' && !ruined) addStat(s, 'worksCrafted');
   const daos = SKILL_DAOS[def.skill];
