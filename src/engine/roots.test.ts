@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { giftShare, ROOT_GIFTS, rootPace } from '../data/roots';
+import { giftShare, HARMONY_KEEP, PURITY_FLOOR, ROOT_GIFTS, ROOT_GRADES, rootBinding, rootOdds, rootOddsText, rootPace } from '../data/roots';
+import { MANUALS } from '../data/manuals';
+import type { RootGrade } from '../data/types';
 import { WAR_BATTLES_PER_DAY } from '../data/sectWar';
 import { DAY_REAL_SEC } from '../data/time';
 import type { Element } from '../data/types';
 import { Game } from './game';
 import { createInitialState, type SpiritRoot } from './state';
-import { rootGiftSources, rootMultiplier } from './systems/character';
+import { rollSpiritRoot, rootGiftSources, rootMultiplier } from './systems/character';
+import { checkHarmonyDeeds, harmonyProgress } from './systems/harmony';
 import { masteryMultiplier } from './systems/combat';
-import { breakthroughChance } from './systems/cultivation';
+import { breakthroughChance, failBreakthrough, manualCompatibility } from './systems/cultivation';
+import { deserialize, serialize } from './save';
 import { npcProgress } from './systems/rivals';
 import { fightWarBattle, nextOpponent } from './systems/sectWar';
 
@@ -108,5 +112,91 @@ describe('the sect war runs on its own clock', () => {
     expect(result.stones).toBe(Math.round(15 * Math.pow(4, before.realm)));
     expect(g.state.sectWar.bestRealm).toBe(before.realm);
     expect(WAR_BATTLES_PER_DAY).toBeGreaterThan(1);
+  });
+});
+
+// The root balance pass of 2026-12-05.
+describe('odds, purity and Harmony methods', () => {
+  const five = () => root('metal', 'wood', 'water', 'fire', 'earth');
+
+  it('shown odds are the weights, and the roll lands on them', () => {
+    expect(rootOddsText('heavenly')).toBe('2 in 100 rolls');
+    expect(rootOddsText('pseudo')).toBe('23 in 100 rolls');
+    const rng = { seed: 77 };
+    const seen: Partial<Record<RootGrade, number>> = {};
+    for (let i = 0; i < 100000; i++) {
+      const g = rollSpiritRoot(rng).grade;
+      seen[g] = (seen[g] ?? 0) + 1;
+    }
+    for (const g of Object.keys(ROOT_GRADES) as RootGrade[]) expect((seen[g] ?? 0) / 100000).toBeCloseTo(rootOdds(g), 2);
+  });
+
+  it('new rolls keep to each grade’s purity floor, and a root already born keeps its purity', () => {
+    const rng = { seed: 9 };
+    const lowest: Partial<Record<RootGrade, number>> = {};
+    for (let i = 0; i < 20000; i++) {
+      const r = rollSpiritRoot(rng);
+      for (const e of r.elements) lowest[r.grade] = Math.min(lowest[r.grade] ?? 100, e.purity);
+    }
+    expect([lowest.human, lowest.mixed, lowest.pseudo]).toEqual([30, 40, 40]);
+    expect([PURITY_FLOOR.earth, PURITY_FLOOR.heavenly]).toEqual([35, 55]);
+    const old = five();
+    old.elements.forEach((e) => (e.purity = 31));
+    const g = newGame(old);
+    expect(deserialize(serialize(g.state)).player.root.elements.every((e) => e.purity === 31)).toBe(true);
+  });
+
+  it('binding four roots costs 10 points of breakthrough and five cost 12', () => {
+    expect([1, 2, 3, 4, 5].map(rootBinding)).toEqual([0, 0.04, 0.08, 0.1, 0.12]);
+    const g = newGame(five());
+    expect(breakthroughChance(g, []).parts.find((p) => p.label.startsWith('Binding'))!.value).toBeCloseTo(-0.12);
+  });
+
+  it('a Harmony method held whole is balanced lightly; held in part, and other methods, are not', () => {
+    expect(manualCompatibility(five(), 'fiveElementsPrimordialSutra').mult).toBeCloseTo(1.5 / 1.4);
+    expect(manualCompatibility(five(), 'threeTalentScripture').mult).toBeCloseTo(1.5 / 1.2);
+    expect(manualCompatibility(root('earth', 'water'), 'threeTalentScripture').mult).toBeCloseTo(0.45 / 1.44);
+    expect(manualCompatibility(five(), 'waterFireDualCanon').mult).toBeCloseTo(1.5 / 1.22);
+  });
+
+  it('a failed breakthrough takes less Qi under a Harmony method held whole', () => {
+    const lostWith = (manual: string) => {
+      const g = newGame(five());
+      g.state.player.realm = 4;
+      g.state.player.manual = manual;
+      g.state.player.cultivation = 100;
+      g.state.rng = { seed: 3 };
+      failBreakthrough(g);
+      return 100 - g.state.player.cultivation;
+    };
+    expect(MANUALS.azureWoodScripture.harmony).toBeUndefined();
+    expect(lostWith('fiveElementsPrimordialSutra')).toBeCloseTo(lostWith('azureWoodScripture') * (1 - HARMONY_KEEP), 4);
+  });
+
+  it('Three Talents teaches at Foundation, once, and only a root that holds all three', () => {
+    const g = newGame(root('earth', 'water', 'wood'));
+    g.state.player.realm = 1;
+    checkHarmonyDeeds(g);
+    expect(g.state.player.learnedManuals).not.toContain('threeTalentScripture');
+    g.state.player.realm = 2;
+    checkHarmonyDeeds(g);
+    checkHarmonyDeeds(g);
+    expect(g.state.player.learnedManuals.filter((m) => m === 'threeTalentScripture')).toHaveLength(1);
+    const other = newGame(root('earth', 'water', 'fire'));
+    other.state.player.realm = 2;
+    expect(harmonyProgress(other.state)).toEqual([]);
+  });
+
+  it('Five Lamps asks for all five elemental Daos and Nascent Soul, and says what is left', () => {
+    const g = newGame(five());
+    g.state.player.realm = 3;
+    for (const id of ['metal', 'wood', 'water', 'fire'] as const) g.state.daos[id].level = 2;
+    checkHarmonyDeeds(g);
+    const lamps = () => harmonyProgress(g.state).find((h) => h.name === 'Five Lamps')!;
+    expect(lamps().next).toBe('Raise the Dao of Earth (0 of 2), and reach Nascent Soul.');
+    g.state.daos.earth.level = 2;
+    g.state.player.realm = 4;
+    g.update(g.state.lastUpdate + 1000);
+    expect(lamps().done).toBe(true);
   });
 });

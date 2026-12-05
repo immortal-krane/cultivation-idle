@@ -6,16 +6,7 @@ import { MANUALS } from '../../data/manuals';
 import { PATHS, TECHNIQUE_LIST } from '../../data/combat';
 import type { MartialPathId } from '../../data/types';
 import { REALMS } from '../../data/realms';
-import {
-  BASE_ELEMENTS,
-  DEPTH_PER_ROOT_PCT,
-  giftShare,
-  ROOT_COUNT,
-  ROOT_GIFTS,
-  ROOT_GRADES,
-  rootPace,
-  VARIANT_BASE,
-} from '../../data/roots';
+import { BASE_ELEMENTS, DEPTH_PER_ROOT_PCT, giftShare, PURITY_FLOOR, ROOT_COUNT, ROOT_GIFTS, ROOT_GRADES, rootPace, VARIANT_BASE } from '../../data/roots';
 import type { BaseElement, Element, Modifier, RootGrade } from '../../data/types';
 import { randInt, weightedPick, type RngState } from '../rng';
 import type { GameContext, GameState, SpiritRoot } from '../state';
@@ -28,9 +19,6 @@ import { birthPerks } from './legacy';
 
 /** Salts the sleeping body's own stream (stage 54), apart from the life's shared one. */
 const SLEEPING_SEED_SALT = 0x51ee9;
-
-/** The lowest purity a Human, Mixed or Pseudo Root rolls (it was 15). */
-export const COMMON_PURITY_FLOOR = 30;
 
 export function rollSpiritRoot(rng: RngState, purityBonus = 0): SpiritRoot {
   const grades = Object.keys(ROOT_GRADES) as RootGrade[];
@@ -48,9 +36,7 @@ export function rollSpiritRoot(rng: RngState, purityBonus = 0): SpiritRoot {
     }
   }
 
-  // Fewer roots → higher purity on average. The common grades rolled from 15, and a root of many
-  // elements that also rolled low was a wall rather than a slow road (roadmap stage 47).
-  const purityFloor = grade === 'heavenly' || grade === 'variant' ? 55 : grade === 'earth' ? 35 : COMMON_PURITY_FLOOR;
+  const purityFloor = PURITY_FLOOR[grade];
   return {
     grade,
     elements: elements.map((element) => ({ element, purity: Math.min(100, randInt(rng, purityFloor, 100) + purityBonus) })),

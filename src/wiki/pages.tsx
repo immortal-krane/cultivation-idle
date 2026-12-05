@@ -6,7 +6,8 @@ import { PATHS } from '../data/combat';
 import { PACES } from '../data/cycles';
 import { MANUALS, STARTER_MANUALS } from '../data/manuals';
 import { REALMS, realmTitle } from '../data/realms';
-import { ELEMENT_INFO, ROOT_GRADES } from '../data/roots';
+import { ELEMENT_INFO, FIVE_LAMPS_LEVEL, PURITY_FLOOR, ROOT_COUNT, ROOT_GRADES, rootOddsText, rootPace } from '../data/roots';
+import type { RootGrade } from '../data/types';
 import { MARTIAL_PATHS } from '../data/types';
 import { UNLOCKS } from '../data/unlocks';
 import { MAX_OFFLINE_SEC } from '../engine/game';
@@ -70,11 +71,12 @@ function Layout({ page, all, children }: { page: WikiPage; all: WikiPage[]; chil
   );
 }
 
-const pct = (n: number) => `×${n.toFixed(1)}`;
+/** Cultivation pace at the middle of a grade's purity roll: its number of roots, moved by purity (systems/character.ts, rootMultiplier). */
+const middlePace = (grade: RootGrade) => rootPace(ROOT_COUNT[grade]) * (0.5 + Math.round((PURITY_FLOOR[grade] + 100) / 2) / 100);
 
 export function GettingStarted() {
   const inGame = useContext(InGame);
-  const roots = Object.values(ROOT_GRADES);
+  const roots = Object.keys(ROOT_GRADES) as RootGrade[];
   const pages = UNLOCKS.filter((u) => !['legal', 'settings', 'guide'].includes(u.key) && !u.key.startsWith('skill:'));
   const professions = UNLOCKS.filter((u) => u.key.startsWith('skill:'));
   return (
@@ -93,8 +95,9 @@ export function GettingStarted() {
       <h3>Your spirit root</h3>
       <p>
         Your spirit root decides how fast you cultivate and which elements come easily to you. It is rolled for you, and you
-        can test it again {ROOT_REROLLS} times before you accept one. The fewer elements a root has, the purer and faster it
-        is.
+        can test it again {ROOT_REROLLS} times before you accept one. The fewer elements a root has, the faster it
+        cultivates and the purer it tends to be. Its grade also carries a talent, which counts at the Heavenly Gates and in
+        how fast your children grow, not in your own cultivation.
       </p>
       <Scroll label="The spirit roots">
       <table>
@@ -102,21 +105,32 @@ export function GettingStarted() {
         <thead>
           <tr>
             <th scope="col">Root</th>
-            <th scope="col">Cultivation speed</th>
+            <th scope="col">Chance</th>
+            <th scope="col">Elements</th>
+            <th scope="col">Cultivation pace</th>
+            <th scope="col">Grade talent</th>
             <th scope="col">What it is</th>
           </tr>
         </thead>
         <tbody>
-          {roots.map((r) => (
-            <tr key={r.name}>
-              <th scope="row">{r.name}</th>
-              <td>{pct(r.mult)}</td>
-              <td>{r.description}</td>
+          {roots.map((g) => (
+            <tr key={g}>
+              <th scope="row">{ROOT_GRADES[g].name}</th>
+              <td>{rootOddsText(g)}</td>
+              <td>{ROOT_COUNT[g]}</td>
+              <td>×{middlePace(g).toFixed(2)}</td>
+              <td>×{ROOT_GRADES[g].mult.toFixed(1)}</td>
+              <td>{ROOT_GRADES[g].description}</td>
             </tr>
           ))}
         </tbody>
       </table>
       </Scroll>
+      <p>
+        The pace shown is for a root in the middle of its purity roll. A root holding earth, water and wood is taught the{' '}
+        {MANUALS.threeTalentScripture.name} at {REALMS[2].name}. A root holding all five elements that raises all five of
+        their Daos to level {FIVE_LAMPS_LEVEL} is taught the {MANUALS.fiveElementsPrimordialSutra.name} at {REALMS[4].name}.
+      </p>
       <p>
         Most cultivators are born with a Human or Mixed root, and that is fine: a common root climbs more slowly, not less
         far. You are also given a fortune (your luck), and, rarely, a special physique with gifts of its own.

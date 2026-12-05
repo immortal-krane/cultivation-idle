@@ -44,13 +44,30 @@ export const ROOT_GRADES: Record<
   { name: string; mult: number; tribulationMult: number; weight: number; description: string }
 > = {
   // A Heavenly or Variant Root's heavier lightning is a step of the heavens' disfavour now (systems/disfavour.ts), shown before every storm.
-  heavenly: { name: 'Heavenly Root', mult: 3.0, tribulationMult: 1, weight: 2, description: 'A single pure element. One roll in fifty.' },
+  heavenly: { name: 'Heavenly Root', mult: 3.0, tribulationMult: 1, weight: 2, description: 'A single pure element.' },
   variant: { name: 'Variant Root', mult: 2.6, tribulationMult: 1, weight: 3, description: 'A mutated element, lightning, ice or wind.' },
-  earth: { name: 'Earth Root', mult: 1.8, tribulationMult: 1.2, weight: 12, description: 'Two elements. Prized by every sect.' },
+  earth: { name: 'Earth-Grade Root', mult: 1.8, tribulationMult: 1.2, weight: 12, description: 'Two elements. Prized by every sect.' },
   human: { name: 'Human Root', mult: 1.2, tribulationMult: 1.0, weight: 30, description: 'Three elements. The common cultivator.' },
   mixed: { name: 'Mixed Root', mult: 0.8, tribulationMult: 0.9, weight: 30, description: 'Four elements. A slow, crowded path.' },
   pseudo: { name: 'Pseudo Root', mult: 0.5, tribulationMult: 0.8, weight: 23, description: 'All five elements. Most sects turn you away.' },
 };
+
+/** How often one roll gives this grade, 0 to 1: read from the weights the roll itself uses, so no screen states odds of its own. */
+export function rootOdds(grade: RootGrade): number {
+  return ROOT_GRADES[grade].weight / Object.values(ROOT_GRADES).reduce((sum, g) => sum + g.weight, 0);
+}
+
+/** The odds in words: "2 in 100 rolls". */
+export function rootOddsText(grade: RootGrade): string {
+  return `${Math.round(rootOdds(grade) * 1000) / 10} in 100 rolls`;
+}
+
+/**
+ * The lowest purity each grade rolls: fewer roots, purer ones. The common grades rolled from 15, then
+ * from 30; four and five roots roll from 40 since the root balance pass of 2026-12-05. A root already
+ * born keeps what it rolled.
+ */
+export const PURITY_FLOOR: Record<RootGrade, number> = { heavenly: 55, variant: 55, earth: 35, human: 30, mixed: 40, pseudo: 40 };
 
 export const PHYSIQUES: PhysiqueDef[] = [
   {
@@ -259,8 +276,25 @@ export const ROOT_GIFTS: Record<Element, { name: string; modifiers: Modifier[] }
 /** A deeper foundation: each root beyond the first adds this % to vitality and attack. */
 export const DEPTH_PER_ROOT_PCT = 8;
 
-/** Breakthrough chance lost for each root beyond the first: more to bind into one. */
-export const BREAKTHROUGH_PER_ROOT = 0.04;
+/**
+ * Breakthrough chance lost binding one to five roots into one. Four and five lost 12 and 16 points
+ * until 2026-12-05: over 30 seeded lives the five-root cut reached Spirit Severing 13% sooner at
+ * middle purity, and the four-root one was too small to measure.
+ */
+export const ROOT_BINDING = [0, 0.04, 0.08, 0.1, 0.12];
+
+export function rootBinding(count: number): number {
+  return ROOT_BINDING[Math.min(ROOT_BINDING.length, Math.max(1, Math.round(count))) - 1];
+}
+
+/** How much each element past the first slows a manual that asks for several. */
+export const MULTI_PER_ELEMENT = 0.22;
+/** The same for a Harmony manual (data/manuals.ts) with every one of its elements held. */
+export const HARMONY_PER_ELEMENT = 0.1;
+/** With every element of the Harmony manual you circulate held, a failed breakthrough takes this much less Qi. */
+export const HARMONY_KEEP = 0.35;
+/** Five Lamps: the level every elemental Dao of the five must reach (systems/harmony.ts). */
+export const FIVE_LAMPS_LEVEL = 2;
 
 /** Element mastery, whole: blows of an element you hold strike this much harder... */
 export const MASTERY_DAMAGE = 0.3;

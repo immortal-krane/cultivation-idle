@@ -28,7 +28,8 @@ import { xpForLevel } from '../src/engine/xp';
 import { monsterDuelStats, simulateFight } from '../src/engine/systems/quickFight';
 import { artsForm, playerDuelStats } from '../src/engine/systems/rivals';
 import { playerStats } from '../src/engine/stats';
-import { COMMON_PURITY_FLOOR, rootMultiplier } from '../src/engine/systems/character';
+import { rootMultiplier } from '../src/engine/systems/character';
+import { PURITY_FLOOR } from '../src/data/roots';
 
 const RUN = import.meta.env.MODE === 'fairness';
 const env = (k: string, d: number) => Number(process.env[k] ?? d);
@@ -45,19 +46,19 @@ const median = (xs: number[]) => quantile(xs, 0.5);
 /** The starter manual a player with this root picks: the one creation ranks first for it. */
 const bestStarter = (root: SpiritRoot) => [...STARTER_MANUALS].sort((a, b) => manualCompatibility(root, b).mult - manualCompatibility(root, a).mult)[0];
 
-/** The middle of a common root's purity roll. */
-const MID = Math.round((COMMON_PURITY_FLOOR + 100) / 2);
+/** The middle of a grade's purity roll. */
+const mid = (grade: 'human' | 'mixed' | 'pseudo') => Math.round((PURITY_FLOOR[grade] + 100) / 2);
 
 /** Each grade at the middle of its purity roll (data/roots.ts rollSpiritRoot), and the worst rolls of the common grades. */
 const ROOTS: { label: string; root: SpiritRoot }[] = [
   { label: 'Heavenly (wood, purity 78)', root: { grade: 'heavenly', elements: [{ element: 'wood', purity: 78 }] } },
   { label: 'Variant (wind, purity 78)', root: { grade: 'variant', elements: [{ element: 'wind', purity: 78 }] } },
   { label: 'Earth (wood, fire, purity 68)', root: { grade: 'earth', elements: [{ element: 'wood', purity: 68 }, { element: 'fire', purity: 68 }] } },
-  { label: `Human (3, purity ${MID})`, root: { grade: 'human', elements: ['wood', 'fire', 'earth'].map((e) => ({ element: e as 'wood', purity: MID })) } },
-  { label: `Mixed (4, purity ${MID})`, root: { grade: 'mixed', elements: ['wood', 'fire', 'earth', 'metal'].map((e) => ({ element: e as 'wood', purity: MID })) } },
-  { label: `Pseudo (5, purity ${MID})`, root: { grade: 'pseudo', elements: ['wood', 'fire', 'earth', 'metal', 'water'].map((e) => ({ element: e as 'wood', purity: MID })) } },
-  { label: `Human, worst roll (purity ${COMMON_PURITY_FLOOR})`, root: { grade: 'human', elements: ['wood', 'fire', 'earth'].map((e) => ({ element: e as 'wood', purity: COMMON_PURITY_FLOOR })) } },
-  { label: `Pseudo, worst roll (purity ${COMMON_PURITY_FLOOR})`, root: { grade: 'pseudo', elements: ['wood', 'fire', 'earth', 'metal', 'water'].map((e) => ({ element: e as 'wood', purity: COMMON_PURITY_FLOOR })) } },
+  { label: `Human (3, purity ${mid('human')})`, root: { grade: 'human', elements: ['wood', 'fire', 'earth'].map((e) => ({ element: e as 'wood', purity: mid('human') })) } },
+  { label: `Mixed (4, purity ${mid('mixed')})`, root: { grade: 'mixed', elements: ['wood', 'fire', 'earth', 'metal'].map((e) => ({ element: e as 'wood', purity: mid('mixed') })) } },
+  { label: `Pseudo (5, purity ${mid('pseudo')})`, root: { grade: 'pseudo', elements: ['wood', 'fire', 'earth', 'metal', 'water'].map((e) => ({ element: e as 'wood', purity: mid('pseudo') })) } },
+  { label: `Human, worst roll (purity ${PURITY_FLOOR.human})`, root: { grade: 'human', elements: ['wood', 'fire', 'earth'].map((e) => ({ element: e as 'wood', purity: PURITY_FLOOR.human })) } },
+  { label: `Pseudo, worst roll (purity ${PURITY_FLOOR.pseudo})`, root: { grade: 'pseudo', elements: ['wood', 'fire', 'earth', 'metal', 'water'].map((e) => ({ element: e as 'wood', purity: PURITY_FLOOR.pseudo })) } },
 ];
 const HUMAN = ROOTS[3].root;
 

@@ -105,27 +105,34 @@ like it is "stealing" from cultivation.
 
 #### 3.1 Spirit Roots
 
-Rolled at character creation (limited rerolls; more via reincarnation perks).
+Rolled at character creation (limited rerolls; more via reincarnation perks). The numbers live in
+`data/roots.ts`; the screens read odds from the same weights the roll uses.
 
-| Grade | Roots | Base cultivation mult **[T]** | Tribulation strength mult |
-|---|---|---|---|
-| Heavenly Root | 1 element | ×3.0 | ×1.5 |
-| Variant Root | 1 variant (Lightning / Ice / Wind) | ×2.6 | ×1.4 |
-| Earth Root | 2 elements | ×1.8 | ×1.2 |
-| Human Root | 3 elements | ×1.2 | ×1.0 |
-| Mixed Root | 4 elements | ×0.8 | ×0.9 |
-| Pseudo Root | 5 elements | ×0.5 | ×0.8 |
-| Chaos Root (secret) | all, perfectly balanced | ×2.2, no element penalties | ×2.0 |
+| Grade | Elements | Chance per roll | Purity rolls | Grade talent | Storm mult | Breakthrough lost binding them |
+|---|---|---|---|---|---|---|
+| Heavenly | 1 | 2 in 100 | 55–100 | ×3.0 | ×1.0 | 0 |
+| Variant (Lightning / Ice / Wind) | 1 | 3 in 100 | 55–100 | ×2.6 | ×1.0 | 0 |
+| Earth-grade | 2 | 12 in 100 | 35–100 | ×1.8 | ×1.2 | 4 points |
+| Human | 3 | 30 in 100 | 30–100 | ×1.2 | ×1.0 | 8 points |
+| Mixed | 4 | 30 in 100 | 40–100 | ×0.8 | ×0.9 | 10 points |
+| Pseudo | 5 | 23 in 100 | 40–100 | ×0.5 | ×0.8 | 12 points |
 
-- Each root has **purity 1–100**; effective mult = `gradeMult × (0.5 + avgPurity/100)`.
-- **Elements:** Metal, Wood, Water, Fire, Earth; variants Lightning (Metal+Wood… flavour), Ice (Water), Wind (Wood).
-- Manual compatibility: a cultivation manual of a root element gives **+50%**; an element your root *overcomes* the
-  manual's gives no penalty; one that *overcomes your root* gives **−30%**.
-- Roots can be improved later: Root-Washing Pill (purity), Heaven-Reversing Marrow (add/remove a root), bloodline
-  awakening.
+- **Cultivation pace** is the number of elements and their purity: `rootPace(count) × (0.5 + avgPurity/100)`, where a
+  stage takes 1, 1.4, 1.8, 2.1 or 2.3 times as long for one to five elements.
+- **Grade talent** (`gradeTalent × (0.5 + avgPurity/100)`) is not the player's pace. It counts at the Heavenly Gates and
+  in how fast children grow. Grade also decides sect entrance, children's roots and heaven's disfavour.
+- **Elements:** Metal, Wood, Water, Fire, Earth; variants count as a base element (Lightning = Metal, Ice = Water,
+  Wind = Wood). Every element gives a gift and a mastery, smaller the more a root holds.
+- **Manuals:** a single-element manual of a held element runs ×1.5, one your root overcomes ×0.7, one your root
+  nourishes ×1.1. A manual asking for several elements runs ×1.5 held whole or ×0.45 in part, divided by
+  `1 + 0.22 × (elements − 1)`.
+- **Harmony methods** (Three Talent Scripture, Five Elements Primordial Sutra): held whole, the divisor uses 0.10 in
+  place of 0.22, and a failed breakthrough takes 35% less Qi. A root holding earth, water and wood is taught the
+  Scripture at Foundation. A five-element root with all five elemental Daos at level 2 is taught the Sutra at Nascent
+  Soul (`engine/systems/harmony.ts`).
 
-"Heaven envies talent": better roots cultivate faster but draw stronger tribulations. Pseudo roots are slow early
-but have unique late-game catch-up (the *Five Elements in Harmony* manual line).
+"Heaven envies talent": single roots cultivate faster and draw heaven's disfavour. Roots of many elements are slower,
+and answer with more gifts, a deeper foundation and the Harmony methods.
 
 #### 3.2 Special Physiques
 

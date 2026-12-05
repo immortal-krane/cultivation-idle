@@ -25,7 +25,7 @@ import { toxicityDecayPerSec } from '../../engine/systems/cultivation';
 import { effectiveLuck, luckLabel, misfortuneBonus } from '../../engine/systems/luck';
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
 import { disfavourWord } from '../../engine/systems/disfavour';
-import { ROOT_GRADES } from '../../data/roots';
+import { ROOT_GRADES, rootOddsText } from '../../data/roots';
 import { rankDef } from '../../data/physiqueRanks';
 import { currentBody } from '../../engine/systems/ascent';
 import type { BonusLayer, ModifierKey } from '../../data/types';
@@ -33,6 +33,7 @@ import { breakdown, contributionOf, LAYER_NAMES, layersOf } from '../../engine/m
 import { BASE_CRIT_CHANCE, CRIT_KNEE, critMultOf, playerStats, STAT_LABELS, statSteps, statValue, type StatKey } from '../../engine/stats';
 import { StatSum, SumRows, type SumRow } from '../StatSum';
 import { rootMultiplier } from '../../engine/systems/character';
+import { harmonyProgress } from '../../engine/systems/harmony';
 import { elementCompatibility } from '../../engine/systems/cultivation';
 import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader, PageTabs, ToxicityTag } from '../components';
 import { BIO_MAX } from '../../engine/state';
@@ -232,7 +233,10 @@ function RootSection() {
     <>
       <div className="spread">
         <h3>{ROOT_GRADES[p.root.grade].name}</h3>
-        <span>×{rootMultiplier(p.root).toFixed(2)} cultivation</span>
+        <span>×{rootMultiplier(p.root).toFixed(2)} cultivation pace</span>
+      </div>
+      <div className="faint text-xs">
+        {p.root.elements.length} {p.root.elements.length === 1 ? 'element' : 'elements'}. {rootOddsText(p.root.grade)} give this grade.
       </div>
       {p.root.elements.map((e) => (
         <div key={e.element} className="row">
@@ -245,6 +249,11 @@ function RootSection() {
         </div>
       ))}
       <RootGifts root={p.root} />
+      {harmonyProgress(s).map((h) => (
+        <div key={h.manualId} className="muted text-sm">
+          <span className="gold">{h.name}</span>: {h.done ? `${MANUALS[h.manualId].name} learned.` : h.next} {!h.done && <span className="faint">Teaches the {MANUALS[h.manualId].name}.</span>}
+        </div>
+      ))}
       <div className="muted text-sm detail-2">
         {MANUALS[p.manual].name}: {fit.label}{fit.label.includes("(×") ? ", in all" : ""} ×{Math.round(fit.mult * 100) / 100}
       </div>

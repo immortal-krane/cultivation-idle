@@ -1,5 +1,5 @@
-import { BREAKTHROUGH_PER_ROOT, ELEMENT_INFO, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, rootTime } from '../data/roots';
-import { masteredElements, rootCount, rootGiftSources } from '../engine/systems/character';
+import { ELEMENT_INFO, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, ROOT_GRADES, rootBinding, rootTime } from '../data/roots';
+import { masteredElements, rootCount, rootGiftSources, rootTalent } from '../engine/systems/character';
 import type { SpiritRoot } from '../engine/state';
 import { ModifierList } from './components';
 
@@ -21,7 +21,7 @@ export function RootGifts({ root }: { root: SpiritRoot }) {
       <div className="col text-sm" style={{ gap: 6, marginTop: 6 }}>
         {n > 1 && (
           <div className="muted">
-            Breakthroughs −{Math.round((n - 1) * BREAKTHROUGH_PER_ROOT * 100)}%, with more roots to bind into one.
+            Breakthroughs −{Math.round(rootBinding(n) * 100)}%, with more roots to bind into one.
           </div>
         )}
         <div className="muted">
@@ -34,6 +34,10 @@ export function RootGifts({ root }: { root: SpiritRoot }) {
             <ModifierList modifiers={g.modifiers} />
           </div>
         ))}
+        <div className="muted">
+          Grade talent ×{rootTalent(root).toFixed(2)} ({ROOT_GRADES[root.grade].name}, with purity): it counts at the Heavenly Gates and in how fast your children
+          grow. Your own cultivation pace comes from the number of elements and their purity.
+        </div>
       </div>
     </details>
   );

@@ -7,7 +7,7 @@ import { PATHS } from '../../data/combat';
 import { MARTIAL_PATHS, type MartialPathId } from '../../data/types';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
-import { ELEMENT_INFO, ROOT_GRADES } from '../../data/roots';
+import { ELEMENT_INFO, ROOT_GRADES, rootOddsText } from '../../data/roots';
 import { HEAVEN_RANK, RANKED_BY_ID, rankDef } from '../../data/physiqueRanks';
 import { SECRET_BODY_BY_ID } from '../../data/secretBodies';
 import { earnedSecretBodies } from '../../engine/systems/secretBodies';
@@ -473,7 +473,15 @@ function GiftStep({
           <span className="faint text-sm">Spirit root</span>
           <span>
             <strong className="jade">{grade.name}</strong> <span className="gold num">×{rootMultiplier(fate.root).toFixed(2)}</span>{' '}
-            <span className="faint text-xs">cultivation</span>
+            <span className="faint text-xs">cultivation pace · {rootOddsText(fate.root.grade)}</span>
+          </span>
+          <span className="faint text-sm">Elements</span>
+          <span className="row wrap">
+            {fate.root.elements.map((e) => (
+              <span key={e.element}>
+                <ElementTag element={e.element} /> <span className="faint text-xs">purity</span> <span className="num">{e.purity}</span>
+              </span>
+            ))}
           </span>
           <span className="faint text-sm">Body</span>
           <span>

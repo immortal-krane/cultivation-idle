@@ -18,7 +18,7 @@ import { ITEMS } from '../../data/items';
 import { spendFavour } from './favours';
 import { MANUALS } from '../../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, gradeForScore, REALMS, SOUL_STRENGTHS, stageRequirement, realmTitle } from '../../data/realms';
-import { BREAKTHROUGH_PER_ROOT, GENERATES, HAIRLINE_INJURY_MULT, HAIRLINE_JADE_ID, OVERCOMES, rootPace, VARIANT_BASE } from '../../data/roots';
+import { GENERATES, HAIRLINE_INJURY_MULT, HAIRLINE_JADE_ID, HARMONY_KEEP, HARMONY_PER_ELEMENT, MULTI_PER_ELEMENT, OVERCOMES, rootBinding, rootPace, VARIANT_BASE } from '../../data/roots';
 import type { BaseElement, Element } from '../../data/types';
 import { nextFloat, randRange } from '../rng';
 import { addStat, type BreakthroughRecord, type GameContext, type GameState, type ModifierTotals, type SpiritRoot } from '../state';
@@ -71,8 +71,13 @@ export function elementCompatibility(state: GameState): { mult: number; label: s
  * A multi-element manual demands every element it names, and runs slower for each one past the
  * first. Balancing two is harder than one; balancing five is most of why nobody does it.
  */
-export function multiElementPenalty(count: number): number {
-  return count <= 1 ? 1 : 1 / (1 + (count - 1) * 0.22);
+export function multiElementPenalty(count: number, perElement = MULTI_PER_ELEMENT): number {
+  return count <= 1 ? 1 : 1 / (1 + (count - 1) * perElement);
+}
+
+/** Whether this is a Harmony manual and the root holds every element it names. */
+export function harmonyHeld(root: SpiritRoot, manualId: string): boolean {
+  return !!MANUALS[manualId]?.harmony && !manualRequirement(root, manualId);
 }
 
 export function manualRequirement(root: SpiritRoot, manualId: string): string | null {
@@ -89,7 +94,8 @@ export function manualCompatibility(root: SpiritRoot, manualId: string): { mult:
   if (manual?.elements?.length) {
     const roots = new Set(root.elements.map((e) => baseOf(e.element)));
     const have = manual.elements.filter((e) => roots.has(e)).length;
-    const penalty = multiElementPenalty(manual.elements.length);
+    const harmony = harmonyHeld(root, manualId);
+    const penalty = multiElementPenalty(manual.elements.length, harmony ? HARMONY_PER_ELEMENT : MULTI_PER_ELEMENT);
     if (have < manual.elements.length) {
       // Circulating an element you do not hold is worse than not trying.
       return { mult: 0.45 * penalty, label: `Missing ${manual.elements.length - have} of its elements` };
@@ -98,7 +104,7 @@ export function manualCompatibility(root: SpiritRoot, manualId: string): { mult:
     // (flawzz, WNGMN05): it is ×1.5 for holding them all, less the work of balancing so many.
     return {
       mult: 1.5 * penalty,
-      label: `All ${manual.elements.length} of its elements held (×1.5), less the work of balancing ${manual.elements.length} (×${penalty.toFixed(2)})`,
+      label: `All ${manual.elements.length} of its elements held (×1.5), less the work of balancing ${manual.elements.length}${harmony ? ', light in a Harmony manual' : ''} (×${penalty.toFixed(2)})`,
     };
   }
 
@@ -355,7 +361,7 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   parts.push({ label: `Luck (${Math.round(luck)})`, value: luckBreakthroughBonus(luck) });
   // Every root beyond the first is one more stream to bind into the new realm (data/roots.ts).
   const roots = rootCount(p.root);
-  if (roots > 1) parts.push({ label: `Binding ${roots} roots into one`, value: -(roots - 1) * BREAKTHROUGH_PER_ROOT });
+  if (roots > 1) parts.push({ label: `Binding ${roots} roots into one`, value: -rootBinding(roots) });
   if (s.circulation.flaws) parts.push({ label: `Foundation Flaws (${s.circulation.flaws})`, value: -s.circulation.flaws * FLAW_BREAKTHROUGH_PENALTY });
 
   const overTox = Math.max(0, p.toxicity - toxicityThreshold(mods));
@@ -702,12 +708,16 @@ export function failBreakthrough(g: GameContext): void {
   // The Dream Butterfly: a failed breakthrough is half a dream (data/bodyRoad.ts).
   const dream = (bloodHeld(s, 'dreamButterfly') ? BLOODLINE_NUMBERS.dreamKeep : 0) + (bloodAwake(s, 'dreamButterfly') ? BLOODLINE_NUMBERS.dreamKeepAwake : 0);
   const lost = Math.min(p.cultivation * randRange(s.rng, 0.2, 0.5), ceiling) * (1 - soulKeepsPct(s.soul.rank, s.soul.stage) / 100) * (1 - dream);
-  p.cultivation -= lost;
+  // A Harmony manual held whole keeps its elements turning through the collapse.
+  const harmony = harmonyHeld(p.root, p.manual);
+  const taken = harmony ? lost * (1 - HARMONY_KEEP) : lost;
+  p.cultivation -= taken;
   c.phase = 'accumulate';
   c.stability = 0;
   s.buffs = s.buffs.filter((b) => b.id !== 'meridianInjury');
   s.buffs.push({ id: 'meridianInjury', name: 'Meridian Injury', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -50 }], remainingSec: BREAKTHROUGH_INJURY_SEC * (p.physique === HAIRLINE_JADE_ID ? HAIRLINE_INJURY_MULT : 1) });
   g.log('The breakthrough fails! Your meridians tear and your base collapses, rebuild and stabilize it.', 'danger');
+  if (harmony && lost > 0) g.log(`The elements of the ${MANUALS[p.manual].name} keep turning: ${Math.round(HARMONY_KEEP * 100)}% less of your Qi is lost.`, 'success');
 
   // Still Water.
   const deviation = (0.1 * (1 - p.daoHeart / 100) + p.toxicity / 200 + c.turbulence / 400) * (atUnity(s, 'yin') ? 0.5 : 1);

@@ -132,6 +132,7 @@ import { inscribeGlyph } from './systems/enchanting';
 import type { RoomId } from '../data/abode';
 import type { Gender } from '../data/pronouns';
 import { checkAchievements } from './systems/achievements';
+import { checkHarmonyDeeds } from './systems/harmony';
 import { noteSecretBodies } from './systems/secretBodies';
 import { graspIdea } from './systems/daoIdeas';
 import { beginRiddle, guessRiddle, leaveRiddle, type RiddleMark } from './systems/daoRiddle';
@@ -741,6 +742,7 @@ export class Game implements GameContext {
     expireOpportunities(this, now);
     this.tickRealTime(now);
     checkAchievements(this, now);
+    checkHarmonyDeeds(this);
     noteSecretBodies(this);
     this.emit();
   }

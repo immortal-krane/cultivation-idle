@@ -41,6 +41,7 @@ const list: CultivationManualDef[] = [
     grade: 'earth', realm: 3,
     element: null,
     elements: ['earth', 'water', 'wood'],
+    harmony: true,
     cultivationMult: 2.4,
     modifiers: [
       { key: 'maxHpPct', value: 14 },
@@ -48,7 +49,7 @@ const list: CultivationManualDef[] = [
       { key: 'gatherYieldPct', value: 10 },
       { key: 'lifespanFlat', value: 25 },
     ],
-    description: 'Heaven, earth and man, or so the title claims. Three elements held at once, and slow going.',
+    description: 'Heaven, earth and man, or so the title claims. A Harmony method: hold all three and balancing them is light, and a failed breakthrough takes 35% less Qi.',
   },
   {
     id: 'fiveElementsPrimordialSutra',
@@ -56,6 +57,7 @@ const list: CultivationManualDef[] = [
     grade: 'earth', realm: 4,
     element: null,
     elements: ['metal', 'wood', 'water', 'fire', 'earth'],
+    harmony: true,
     cultivationMult: 3.6,
     modifiers: [
       { key: 'attackPct', value: 12 },
@@ -67,7 +69,7 @@ const list: CultivationManualDef[] = [
       { key: 'tribulationResistPct', value: 10 },
     ],
     description:
-      'The whole cycle, turning at once. Only a Pseudo Root holds all five, which is why the worst root in the world is also the only one that can read this.',
+      'The whole cycle, turning at once. Only a Pseudo Root holds all five, which is why the worst root in the world is also the only one that can read this. A Harmony method: balancing them is light, and a failed breakthrough takes 35% less Qi.',
   },
 
   {

@@ -8,7 +8,8 @@ import { SOUL_FOCUS, SOUL_RANK_BONUS } from '../data/soul';
 import { DISCIPLE_LAG, DISCIPLE_MAX_REALM, discipleRealmCap, MAX_GROUNDS } from '../data/ownSect';
 import { LAST_OPEN_REALM } from '../data/realms';
 import { gearUp, newSimGame } from './balance/sim';
-import { COMMON_PURITY_FLOOR, rollSpiritRoot } from './systems/character';
+import { rollSpiritRoot } from './systems/character';
+import { PURITY_FLOOR } from '../data/roots';
 import { ARTS_FORM_PER_SLOT, artsForm, artWorth, duelArts, floorFighter, playerDuelStats, TYPICAL_ARTS } from './systems/rivals';
 
 describe('a common root is a slow road, not a wall', () => {
@@ -19,7 +20,7 @@ describe('a common root is a slow road, not a wall', () => {
       const r = rollSpiritRoot(rng);
       if (r.grade !== 'human' && r.grade !== 'mixed' && r.grade !== 'pseudo') continue;
       common++;
-      for (const e of r.elements) expect(e.purity).toBeGreaterThanOrEqual(COMMON_PURITY_FLOOR);
+      for (const e of r.elements) expect(e.purity).toBeGreaterThanOrEqual(PURITY_FLOOR[r.grade]);
     }
     expect(common).toBeGreaterThan(1000);
   });

@@ -313,6 +313,8 @@ export interface CultivationManualDef {
    * more to balance means more that can go wrong.
    */
   elements?: BaseElement[];
+  /** A Harmony manual: with every element held, balancing them is light and a failed breakthrough takes less (data/roots.ts). */
+  harmony?: boolean;
   /**
    * A manual of the routes' first tier (roadmap stage 64): how it plays, what it costs (its negative
    * modifiers), and where it is found. `markSecMult` lengthens the element marks its arts leave.
