@@ -60,3 +60,6 @@ graphify-out/
 
 # Python caches from the Blender scripts (scripts/blender)
 __pycache__/
+
+# Built by scripts/build-ranked-engine.mjs before each `supabase functions deploy ranked-ascent`
+supabase/functions/ranked-ascent/engine.js

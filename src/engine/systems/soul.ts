@@ -21,6 +21,7 @@ import {
   SOUL_GUARD_RANK,
   SOUL_MENDING,
   SOUL_METHOD_BY,
+  type SoulMethodTrigger,
   CLEAR_BELL_INSIGHT,
   SOUL_PILL,
   SOUL_RANK_BONUS,
@@ -69,6 +70,7 @@ import {
   type SoulFocus,
 } from '../../data/soul';
 import { discoverOpportunity } from './opportunities';
+import { wallClock } from '../clock';
 
 // Soul cultivation, the Soul Road (data/soul.ts, docs/SOUL-ROAD-PLAN.md), and the body method
 // (data/bodyMethods.ts).
@@ -545,7 +547,7 @@ export function soulGuardHeld(state: GameState): boolean {
 // ── What the later realms let the soul do ───────────────────────────
 
 /** Why the soul cannot walk out and scout today (Yang Spirit), or null. */
-export function scoutBlocker(state: GameState, now = Date.now()): string | null {
+export function scoutBlocker(state: GameState, now = wallClock()): string | null {
   if (state.soul.rank < SCOUT_RANK) return `The soul walks out of the body from ${soulRankName(SCOUT_RANK)}.`;
   if (state.soul.scoutDay === localDateKey(now)) return 'It has walked out once today already.';
   if (!scoutPlaces(state).length) return 'There is nowhere you have been that it could scout.';
@@ -557,7 +559,7 @@ function scoutPlaces(state: GameState) {
 }
 
 /** Yang Spirit: the soul walks out to a place you have been, and brings back what a beast there would have left. */
-export function scoutWithSoul(g: GameContext, now = Date.now()): string | null {
+export function scoutWithSoul(g: GameContext, now = wallClock()): string | null {
   const s = g.state;
   if (scoutBlocker(s, now)) return null;
   const places = scoutPlaces(s);
@@ -605,14 +607,14 @@ export function setPalaceArt(g: GameContext, id: string | null): boolean {
 }
 
 /** Why the World Soul cannot reach out today, or null. */
-export function worldBlocker(state: GameState, now = Date.now()): string | null {
+export function worldBlocker(state: GameState, now = wallClock()): string | null {
   if (state.soul.rank < WORLD_SOUL_RANK) return `Your sense reaches into the world from ${soulRankName(WORLD_SOUL_RANK)}.`;
   if (state.soul.worldDay === localDateKey(now)) return 'It has reached out once today already.';
   return null;
 }
 
 /** World Soul: once a day, your sense goes out into the world and draws a chance encounter to you. */
-export function reachWithSoul(g: GameContext, now = Date.now()): boolean {
+export function reachWithSoul(g: GameContext, now = wallClock()): boolean {
   const s = g.state;
   if (worldBlocker(s, now)) return false;
   if (!discoverOpportunity(g, 'explore', now)) return false;
@@ -644,7 +646,7 @@ export function knownBodyMethods(state: GameState): string[] {
 }
 
 /** The fight-or-sitting trigger of the soul method held, for a method of its own (stage 64), or null. */
-export function soulTrigger(state: GameState): 'pressingGaze' | 'clearBell' | 'smallWorld' | null {
+export function soulTrigger(state: GameState): SoulMethodTrigger | null {
   return (state.soul.method && SOUL_METHOD_BY[state.soul.method]?.own?.trigger) || null;
 }
 
@@ -715,7 +717,7 @@ export function soulModifierSources(state: GameState): ModifierSource[] {
   // A soul method of its own (stage 64): what it gives in a sitting, and what it costs, while held.
   const own = state.soul.method ? SOUL_METHOD_BY[state.soul.method]?.own : undefined;
   if (own) {
-    const mods: Modifier[] = (own.drawbackMods ?? []).map(([key, value]) => ({ key, value }));
+    const mods: Modifier[] = [...(own.givesMods ?? []), ...(own.drawbackMods ?? [])].map(([key, value]) => ({ key, value }));
     if (own.trigger === 'clearBell') mods.unshift({ key: 'insightPct', value: CLEAR_BELL_INSIGHT });
     if (mods.length) out.push({ source: `${own.name} (soul method)`, modifiers: mods });
   }

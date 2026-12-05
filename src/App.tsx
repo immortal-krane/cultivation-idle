@@ -20,6 +20,7 @@ import { AbodePage } from './ui/pages/AbodePage';
 import { PathGlyph, SkillGlyph, PageGlyph, RealmEmblem } from './ui/art/Art';
 import { BRAND_HAN, CHRONICLE_HAN, NAV_GROUP_HAN } from './ui/han';
 import { OpenGuideContext, PageKeyContext } from './ui/pageKey';
+import { BugReportButton } from './ui/BugReport';
 import { FxLayer } from './ui/fx/FxLayer';
 import { PowerTag } from './ui/Power';
 import { GoContext } from './ui/go';
@@ -586,6 +587,7 @@ function Sidebar({ page, onPage }: { page: Page; onPage: (p: Page) => void }) {
               Back to the usual order
             </button>
           )}
+          {!arranging && <BugReportButton page={pageKey(page)} />}
         </div>
       </div>
     </nav>

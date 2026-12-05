@@ -28,7 +28,9 @@ import {
   routeRun,
   stepBlocker,
   turnsCast,
+  easedBy,
 } from '../../engine/systems/routes';
+import { methodName } from '../../engine/systems/soul';
 import { ConfirmButton } from '../components';
 import { fmt, pct } from '../format';
 import { useGame } from '../useGame';
@@ -38,7 +40,8 @@ const ROAD_NAME = { qi: 'Qi road', body: 'Body road', soul: 'Soul road' } as con
 /** What eases a route's trials, by name. */
 function easesName(def: RouteDef): string {
   if (def.eases === 'guard') return 'any guard body method';
-  return MANUALS[def.eases]?.name ?? SOUL_METHOD_BY[def.eases]?.own?.name ?? BODY_METHOD_BY[def.eases]?.own?.name ?? def.eases;
+  const names = def.eases.map((id) => MANUALS[id]?.name ?? SOUL_METHOD_BY[id]?.own?.name ?? BODY_METHOD_BY[id]?.own?.name ?? id);
+  return names.join(' or ');
 }
 
 /**
@@ -171,7 +174,7 @@ function RouteTrials({ def }: { def: RouteDef }) {
               </span>
               <span>
                 A recasting spends {fmt(recastCost(s))} qi of the {fmt(Math.floor(s.player.cultivation))} cultivated in this stage, and holds {pct(recastChance(s))} of the time.
-                {s.player.manual === def.eases ? ` The Deep Well Scripture steadies it (+${pct(RECAST_EASED)}).` : ''}
+                {easedBy(def, s.player.manual) ? ` ${MANUALS[s.player.manual]?.name ?? 'Your manual'} steadies it (+${pct(RECAST_EASED)}).` : ''}
               </span>
               <button className="primary" disabled={!!blocked} onClick={() => game.recastCore()} style={{ alignSelf: 'flex-start' }}>
                 Recast the core
@@ -214,7 +217,7 @@ function LanternRoom() {
       <span className="muted">{DEMON_TELL[trick]}</span>
       <span className="faint text-xs">
         The answer that fits its trick holds {pct(right)} of the time; any other, {pct(LANTERN_WRONG)}.
-        {s.soul.method === 'sm_pressingMountainGaze' ? ` Pressing Mountain Gaze steadies you (+${pct(LANTERN_EASED)}).` : ''}
+        {easedBy(ROUTES.find((d) => d.id === 'dreamingLantern')!, s.soul.method) ? ` ${methodName(s.soul.method!)} steadies you (+${pct(LANTERN_EASED)}).` : ''}
       </span>
       <div className="row wrap" style={{ gap: 6 }}>
         {ANSWERS.map((a) => (

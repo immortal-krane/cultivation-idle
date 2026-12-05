@@ -34,6 +34,10 @@ export function weightedPick<T>(rng: RngState, entries: readonly T[], weight: (e
   return entries[entries.length - 1];
 }
 
+/**
+ * A fresh seed for a new world, for the caller to pick (the page, the session). The engine itself never
+ * calls it in play: every roll after creation comes from `state.rng`, so a replay is exact.
+ */
 export function newSeed(): number {
   return (Math.random() * 0xffffffff) | 0;
 }

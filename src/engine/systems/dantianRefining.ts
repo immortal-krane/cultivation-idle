@@ -15,6 +15,7 @@ import { addStat, type GameContext, type GameState, spendStones } from '../state
 import { haveForCost, payCost } from './inventory';
 import { effectiveLuck } from './luck';
 import { amount } from '../numText';
+import { wallClock } from '../clock';
 
 // Refining the dantian (data/dantianRefining.ts): a Foundation or a Golden Core raised one grade at
 // a time, by hours of refining in the meditation slot and then a trial that can fail.
@@ -53,7 +54,7 @@ export function refineBlocker(state: GameState, target: DantianTarget): string |
   const step = refineStep(state, target);
   if (!step) return `${currentGradeName(state, target)} is the highest there is.`;
   if (state.player.realm < step.realmReq) return `Refining it to ${gradeName(target, step.to)} asks for ${realmTitle(step.realmReq)}.`;
-  const wait = state.dantianWork.retryAt - Date.now();
+  const wait = state.dantianWork.retryAt - wallClock();
   if (wait > 0) {
     const hours = Math.ceil(wait / 3_600_000);
     return `Your dantian is still settling from the last trial, for ${hours === 1 ? 'up to an hour' : `about ${hours} hours`} more.`;
@@ -162,7 +163,7 @@ export function attemptRefining(g: GameContext): { ok: boolean; text: string } |
     g.invalidate();
     return { ok: true, text };
   }
-  w.retryAt = Date.now() + REFINE_RETRY_MS;
+  w.retryAt = wallClock() + REFINE_RETRY_MS;
   s.buffs = s.buffs.filter((b) => b.id !== 'dantianBacklash');
   s.buffs.push({
     id: 'dantianBacklash',

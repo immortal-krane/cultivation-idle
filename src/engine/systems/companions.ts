@@ -51,6 +51,7 @@ import { effectiveLuck, luckyRoll } from './luck';
 import { changeRelation, cultivationAt, npcProgress, rivalGone, rivalProgress, rivalStats, statsAtProgress, type DuelStats } from './rivals';
 import { localDateKey } from './time';
 import { amount } from '../numText';
+import { wallClock } from '../clock';
 
 // Dao companions. See docs/SPEC.md ("Dao Companions").
 
@@ -351,7 +352,7 @@ export function proposeVow(g: GameContext, id: string): boolean {
   spendStones(s, vowCost(s), 'Dao companion');
   s.companions.partner = id;
   s.companions.bond = 0;
-  s.companions.vowAt = Date.now();
+  s.companions.vowAt = wallClock();
   s.companions.dualCultivation = true;
   if (def.kind === 'rival') s.rivals[id].relation = 100;
   addStat(s, 'daoVows');

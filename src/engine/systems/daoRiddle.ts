@@ -7,6 +7,7 @@ import { PATH_DAOS } from './combat';
 import { changeAffinity } from './companions';
 import { daoForElement, gainInsight } from './dao';
 import { localDateKey } from './time';
+import { wallClock } from '../clock';
 
 // A Riddle of the Dao (roadmap stage 54, Release 4): contemplation as a short puzzle, optional, beside
 // contemplation that runs by itself. Twelve tiles, five of them the Dao's own ideas (data/daoIdeas.ts):
@@ -75,7 +76,7 @@ export function debaterGuesses(id: string): number {
 }
 
 /** Why this riddle cannot be begun now, or null. */
-export function riddleBlocker(state: GameState, dao: DaoId, against: string | null, now = Date.now()): string | null {
+export function riddleBlocker(state: GameState, dao: DaoId, against: string | null, now = wallClock()): string | null {
   const r = state.daoRiddle;
   if (r && !r.done) return 'A riddle is already under way';
   if ((state.daos[dao]?.level ?? 0) < 1) return 'The Dao must be glimpsed first';
@@ -90,7 +91,7 @@ export function riddleBlocker(state: GameState, dao: DaoId, against: string | nu
 }
 
 /** Begin a riddle: for yourself, or a debate against someone who shares the Dao. */
-export function beginRiddle(g: GameContext, dao: DaoId, against: string | null = null, now = Date.now()): boolean {
+export function beginRiddle(g: GameContext, dao: DaoId, against: string | null = null, now = wallClock()): boolean {
   const s = g.state;
   if (riddleBlocker(s, dao, against, now)) return false;
   const today = localDateKey(now);

@@ -15,6 +15,7 @@ import { wildsKill } from './wilds';
 import { ammoHeld, spendAmmo } from './ammo';
 import { skinSoftens } from './bodyRoad';
 import { AMMO } from '../../data/ammo';
+import { wallClock } from '../clock';
 
 /**
  * Hunting by hand (docs/SPEC.md (M19), M19.6; the grounds and the feel of the fight are
@@ -84,7 +85,7 @@ function handSoulPath(state: GameState): boolean {
 }
 
 /** Soul Energy held in the hunt now (it fills while you are away from it too, to the full pool). */
-export function handSoulEnergy(state: GameState, now = Date.now()): number {
+export function handSoulEnergy(state: GameState, now = wallClock()): number {
   const h = state.handSoul;
   const max = PATHS.soul.resourceMax;
   if (!h) return max;
@@ -92,7 +93,7 @@ export function handSoulEnergy(state: GameState, now = Date.now()): number {
   return Math.min(max, h.energy + (Math.max(0, now - h.at) / 1000) * (PATHS.soul.resourceRegenPerSec ?? 0));
 }
 
-function setHandSoul(state: GameState, energy: number, now = Date.now()): void {
+function setHandSoul(state: GameState, energy: number, now = wallClock()): void {
   state.handSoul = { energy: Math.max(0, Math.min(PATHS.soul.resourceMax, energy)), at: now };
 }
 

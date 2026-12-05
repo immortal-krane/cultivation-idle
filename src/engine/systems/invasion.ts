@@ -26,6 +26,7 @@ import { simulateDuel } from './rivals';
 import { monsterDuelStats } from './quickFight';
 import { addItem, itemCount, removeItem } from './inventory';
 import { PUPPET_BY_ITEM } from '../../data/puppets';
+import { wallClock } from '../clock';
 
 // Invasions (data/invasions.ts): a town besieged now and then, held by fighting its line of
 // invaders on the Combat page, or lost.
@@ -48,7 +49,7 @@ export function invasionsOpen(state: GameState): boolean {
 }
 
 /** Whether a town has fallen and is still shut. */
-export function townFallen(state: GameState, townId: string, now = Date.now()): boolean {
+export function townFallen(state: GameState, townId: string, now = wallClock()): boolean {
   return (state.invasion?.fallen[townId] ?? 0) > now;
 }
 
@@ -74,7 +75,7 @@ function fill(text: string, townId: string): string {
 }
 
 /** Called from the tick, on real time: invaders arrive, a town falls, a fallen town is retaken. */
-export function tickInvasion(g: GameContext, now = Date.now()): void {
+export function tickInvasion(g: GameContext, now = wallClock()): void {
   const s = g.state;
   const inv = s.invasion;
   if (!invasionsOpen(s)) return;

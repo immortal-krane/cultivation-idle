@@ -2,6 +2,7 @@ import { REGIONS } from '../../data/combat';
 import { HOME_REGION, REGION_MAP_BY_ID, type RegionMapDef } from '../../data/map';
 import { settlementOf, type SettlementDef, type VenueKind } from '../../data/settlements';
 import type { GameState } from '../state';
+import { wallClock } from '../clock';
 
 /**
  * Where you are standing, and what is open there.
@@ -57,8 +58,8 @@ export function tradeBlocker(state: GameState, venue: VenueKind): string | null 
   // A town taken by invaders (systems/invasion.ts) is shut until it is retaken, on its own, and the
   // message says when: "until it is retaken" alone sent a player looking for a way to retake it (Durendal).
   const fallenUntil = state.invasion?.fallen[town.id] ?? 0;
-  if (fallenUntil > Date.now()) {
-    const hours = Math.max(1, Math.ceil((fallenUntil - Date.now()) / 3_600_000));
+  if (fallenUntil > wallClock()) {
+    const hours = Math.max(1, Math.ceil((fallenUntil - wallClock()) / 3_600_000));
     return `${town.name} has fallen to invaders. Its people retake it on their own in about ${hours === 1 ? 'an hour' : `${hours} hours`}; until then its doors are shut.`;
   }
   return null;

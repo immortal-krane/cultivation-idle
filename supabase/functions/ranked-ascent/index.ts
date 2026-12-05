@@ -1,0 +1,140 @@
+// Ascendant Dao: Ranked Ascent, the seasonal board the server checks (docs/VERIFIED-RANKING-PLAN.md,
+// step 2). A Supabase Edge Function (Deno).
+//
+// It runs the game's own engine (src/engine/rankedAscent.ts, bundled into engine.js beside this file),
+// so a season character is born from a seed only the server knows and moves forward only by the server
+// replaying what the player did with the server's clock. The board row is written from that replay,
+// never from numbers the page sends. Tables and the two writing functions: migration 036.
+//
+// To ship (the owner runs these, after migration 036 is applied):
+//
+//   node scripts/build-ranked-engine.mjs
+//   supabase functions deploy ranked-ascent
+//
+// Rebuild and redeploy whenever a new season pins a new game version (ranked_seasons.engine_version):
+// the function refuses a season whose version is not the engine it carries.
+// (SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY are given to every function by Supabase.)
+//
+// POST, signed in (the Authorization header the game's client sends), JSON body:
+//   { action: 'create',  season, name, gender, path }  -> { revision: 0, lastAt, state }
+//   { action: 'open',    season }                      -> { revision, lastAt, state }
+//   { action: 'segment', season, segment }             -> { revision, lastAt, state, matched, refused }
+// Every answer also has `now`, the server's clock. `state` is always the player's copy (seed taken out). A refused segment answers 409 with the
+// stored revision, so the page takes it and plays on from there.
+
+import { createClient } from 'npm:@supabase/supabase-js@2';
+// @ts-ignore: built by scripts/build-ranked-engine.mjs, plain JS without types.
+import * as engine from './engine.js';
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+};
+/** The biggest body accepted: a full segment of commands with room to spare. */
+const MAX_BODY = 1_000_000;
+
+/** Every answer carries the server's time, so the page plays on the server's clock (segments may not end after it). */
+const json = (body: Record<string, unknown>, status = 200) =>
+  new Response(JSON.stringify({ ...body, now: Date.now() }), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+
+function randomSeed(): number {
+  const a = new Int32Array(1);
+  crypto.getRandomValues(a);
+  return a[0] || 1;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
+  if (req.method !== 'POST') return json({ error: 'Not here.' }, 405);
+
+  const url = Deno.env.get('SUPABASE_URL');
+  const anon = Deno.env.get('SUPABASE_ANON_KEY');
+  const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!url || !anon || !service) return json({ error: 'Not set up.' }, 500);
+
+  // Who is asking: the signed-in player, proved by their own token.
+  const auth = req.headers.get('Authorization') ?? '';
+  const asPlayer = createClient(url, anon, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
+  const { data: who } = await asPlayer.auth.getUser();
+  const userId = who?.user?.id;
+  if (!userId) return json({ error: 'Sign in first.' }, 401);
+
+  const text = await req.text();
+  if (text.length > MAX_BODY) return json({ error: 'Too big: send segments more often.' }, 413);
+  let body: Record<string, unknown>;
+  try {
+    body = JSON.parse(text);
+  } catch {
+    return json({ error: 'Not JSON.' }, 400);
+  }
+
+  const db = createClient(url, service, { auth: { persistSession: false } });
+  const now = Date.now();
+
+  // The season must be open now, and pinned to the engine this function carries.
+  const seasonId = typeof body.season === 'string' ? body.season : '';
+  const { data: season } = await db.from('ranked_seasons').select('*').eq('id', seasonId).maybeSingle();
+  if (!season) return json({ error: 'No such season.' }, 404);
+  if (now < Date.parse(season.starts_at) || now >= Date.parse(season.ends_at)) return json({ error: 'The season is not open.' }, 409);
+  if (season.engine_version !== engine.RANKED_ENGINE_VERSION)
+    return json({ error: `This season plays on version ${season.engine_version}; the server has ${engine.RANKED_ENGINE_VERSION}.` }, 503);
+
+  if (body.action === 'create') {
+    const choice = { name: body.name, gender: body.gender, path: body.path };
+    const why = engine.choiceBlocker(choice);
+    if (why) return json({ error: `Choose ${why}.` }, 400);
+    const seed = randomSeed();
+    const born = engine.newRankedCharacter(seed, now, choice);
+    const player = engine.forPlayer(born.json);
+    const { data: made, error } = await db.rpc('ranked_begin', {
+      p_user: userId, p_season: seasonId, p_seed: seed, p_full: born.json, p_player: player, p_hash: born.hash,
+      p_last_at: now, p_name: born.state.player.name, p_realm: born.state.player.realm, p_stage: born.state.player.stage,
+    });
+    if (error) return json({ error: 'Could not store the character.' }, 500);
+    if (!made) return json({ error: 'You already have a character this season.' }, 409);
+    return json({ revision: 0, lastAt: now, state: player });
+  }
+
+  if (body.action === 'open') {
+    const { data: char } = await db.from('ranked_characters').select('revision, state, last_at').eq('user_id', userId).eq('season', seasonId).maybeSingle();
+    if (!char) return json({ error: 'No character this season yet.' }, 404);
+    return json({ revision: char.revision, lastAt: Number(char.last_at), state: char.state });
+  }
+
+  if (body.action === 'segment') {
+    const seg = body.segment as Record<string, unknown> | undefined;
+    const [{ data: secret }, { data: char }] = await Promise.all([
+      db.from('ranked_secrets').select('state').eq('user_id', userId).eq('season', seasonId).maybeSingle(),
+      db.from('ranked_characters').select('revision, state, last_at').eq('user_id', userId).eq('season', seasonId).maybeSingle(),
+    ]);
+    if (!secret || !char) return json({ error: 'No character this season yet.' }, 404);
+    const lastAt = Number(char.last_at);
+    const stored = { revision: char.revision, lastAt, state: char.state };
+
+    // A retried request: answer what was stored, apply nothing twice.
+    if (seg && typeof seg.id === 'string') {
+      const { data: seen } = await db.from('ranked_segments').select('result').eq('user_id', userId).eq('season', seasonId).eq('segment_id', seg.id).maybeSingle();
+      if (seen) return json({ ...stored, ...seen.result, repeat: true });
+    }
+    const why = engine.segmentBlocker(seg, char.revision, lastAt, now);
+    if (why) return json({ error: why, ...stored }, 409);
+
+    const r = engine.replaySegment(secret.state, lastAt, seg);
+    const player = engine.forPlayer(r.json);
+    const result = { revision: char.revision + 1, lastAt: seg!.endAt, matched: r.matched, refused: r.refused };
+    const { data: done, error } = await db.rpc('ranked_accept', {
+      p_user: userId, p_season: seasonId, p_segment: seg!.id, p_base: char.revision, p_full: r.json, p_player: player,
+      p_hash: r.hash, p_last_at: seg!.endAt, p_realm: r.realm, p_stage: r.stage, p_result: result,
+    });
+    if (error) return json({ error: 'Could not store the segment.' }, 500);
+    // Another tab moved the character on meanwhile: this segment was built on an old revision.
+    if (done?.conflict) {
+      const { data: fresh } = await db.from('ranked_characters').select('revision, state, last_at').eq('user_id', userId).eq('season', seasonId).maybeSingle();
+      return json({ error: 'built on an old revision', revision: fresh?.revision, lastAt: Number(fresh?.last_at), state: fresh?.state }, 409);
+    }
+    return json({ ...result, state: player });
+  }
+
+  return json({ error: 'No such action.' }, 400);
+});

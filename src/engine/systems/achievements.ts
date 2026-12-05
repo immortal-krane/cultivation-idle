@@ -2,6 +2,7 @@ import { ACHIEVEMENTS, type AchievementDef } from '../../data/achievements';
 import { titleName } from '../../data/titles';
 import type { GameContext, GameState } from '../state';
 import { amount } from '../numText';
+import { wallClock } from '../clock';
 
 // Achievements. See docs/SPEC.md (M7) §3.
 
@@ -11,7 +12,7 @@ export function achievementProgress(state: GameState, def: AchievementDef): { va
 }
 
 /** Unlock every achievement whose condition is met, granting its Dao Imprints once. */
-export function checkAchievements(g: GameContext, now = Date.now()): string[] {
+export function checkAchievements(g: GameContext, now = wallClock()): string[] {
   const s = g.state;
   if (!s.created) return [];
   const unlocked: string[] = [];

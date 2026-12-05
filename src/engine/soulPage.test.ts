@@ -70,8 +70,8 @@ describe('the methods', () => {
     // Ten each, and eleven later chapters (release 5, 2026-11-12).
     expect(fromArts(SOUL_METHODS)).toHaveLength(21);
     expect(fromArts(BODY_METHODS)).toHaveLength(21);
-    // Stage 64: three soul methods and a body method for each of the fourteen paths.
-    expect(SOUL_METHODS.filter((m) => m.own)).toHaveLength(3);
+    // Stage 64: six soul methods (the middle and late tiers) and a body method for each of the fourteen paths.
+    expect(SOUL_METHODS.filter((m) => m.own)).toHaveLength(6);
     expect(BODY_METHODS.filter((m) => m.own)).toHaveLength(14);
   });
 });

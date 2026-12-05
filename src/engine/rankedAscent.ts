@@ -1,0 +1,213 @@
+// Ranked Ascent: the seasonal board the server checks (docs/VERIFIED-RANKING-PLAN.md, step 2).
+//
+// This module is the contract between the page and the server. Both run the same code: the server
+// (supabase/functions/ranked-ascent, bundled by scripts/build-ranked-engine.mjs) creates the season
+// character from a seed only it knows, and accepts each segment of play by replaying its commands with
+// its own clock. The page (step 3) plays with a copy whose seed is taken out (`forPlayer`), since a
+// player who knew the seed could foresee every roll and time a breakthrough to a lucky one. So the
+// page's state is an estimate: after each segment the server's replay replaces it.
+//
+// What the server owns, and so the player cannot claim: the seed, the fate rolled at birth (root,
+// physique, luck), the time (no segment ends after the server's now, and none starts before the last
+// accepted one ended), and the board row, which is written from the server's replay, never from the
+// client's numbers. A mismatched hash is not an accusation: the server's state simply replaces the
+// client's.
+
+import { MANUALS, STARTER_MANUALS } from '../data/manuals';
+import type { Gender } from '../data/pronouns';
+import { MARTIAL_PATHS, type MartialPathId } from '../data/types';
+import { withClock } from './clock';
+import { Game, MAX_OFFLINE_SEC } from './game';
+import { deserialize, serialize } from './save';
+import { createInitialState, type GameState } from './state';
+import { rollPhysique, rollSpiritRoot } from './systems/character';
+import { manualCompatibility } from './systems/cultivation';
+import { rollInnateLuck } from './systems/luck';
+
+/** The game version this engine is: a season replays only with the version it pinned. */
+export const RANKED_ENGINE_VERSION: string = __APP_VERSION__;
+
+/** How often the loop ticks while the player is there. The page's replay and the server's must agree. */
+export const RANKED_FRAME_MS = 250;
+/** A gap longer than this between commands is time away, caught up in one update, as the page does. */
+export const RANKED_AWAY_MS = 60_000;
+/** A segment's most commands, and its longest span of play: segments are sent every few minutes. */
+export const RANKED_MAX_COMMANDS = 2_000;
+export const RANKED_MAX_SPAN_MS = MAX_OFFLINE_SEC * 1000 + 30 * 60_000;
+/** The longest name, as the game's own creation screen allows. */
+const NAME_MAX = 24;
+
+/** One thing the player did: a Game method by name, its arguments as plain JSON, and when (epoch ms). */
+export interface RankedCommand {
+  at: number;
+  op: string;
+  args: unknown[];
+}
+
+/** A stretch of play the page sends: built on `base`, ending at `endAt`, with the hash it reached. */
+export interface RankedSegment {
+  /** Chosen by the page, so a retried request is answered from what was stored and not applied twice. */
+  id: string;
+  base: number;
+  endAt: number;
+  commands: RankedCommand[];
+  hash: string;
+}
+
+/** What the player chooses at a season's start; the rest is heaven's, rolled by the server. */
+export interface RankedChoice {
+  name: string;
+  gender: Gender;
+  path: MartialPathId;
+}
+
+/**
+ * Commands that may never be replayed for a season character: anything that brings in or sends out
+ * something the simulation did not make (saves, gifts, trades, other players, shared rewards), resets
+ * or replaces the state, drives the loop itself, or carries a life past this one. Matched by name, and
+ * by the words such commands use, so a later method with one of them in its name is refused too.
+ */
+const BLOCKED = new Set([
+  'constructor', 'emit', 'log', 'mods', 'invalidate', 'dispose', 'update', 'step', 'simulate', 'tickRealTime',
+  'catchUp', 'catchingUp', 'startCatchUp', 'settleAfterAway', 'createCharacter', 'endLife', 'reincarnate',
+  'replaceState', 'hardReset', 'save', 'saveNow', 'exportSave', 'importSave', 'giftSent', 'receiveGift',
+  'tradeWithFriend', 'payReceipts', 'earnHallReward', 'payHallGift', 'sendSectGift', 'pickBonusFriend',
+  'setRanked', 'setProfileStatus', 'setBio', 'strikeCalamity', 'challengeCultivator', 'buyPerk',
+  'rewriteFateRoot', 'rewriteFatePhysique', 'rewriteFateRace', 'chooseEcho', 'chooseVow', 'letEchoRest',
+]);
+const BLOCKED_WORDS = /save|import|export|gift|receipt|friend|ranked|profile|supporter|reset|replace|reincarnat|legacy|perk/i;
+
+/** Why a command cannot be replayed, or null when it can. */
+export function commandBlocker(cmd: RankedCommand): string | null {
+  if (!cmd || typeof cmd.op !== 'string' || !/^[a-z][A-Za-z0-9]*$/.test(cmd.op)) return 'not a command';
+  if (BLOCKED.has(cmd.op) || BLOCKED_WORDS.test(cmd.op)) return `${cmd.op} is not allowed in a ranked season`;
+  if (typeof (Game.prototype as unknown as Record<string, unknown>)[cmd.op] !== 'function') return `${cmd.op} is not a command`;
+  if (!Array.isArray(cmd.args) || cmd.args.length > 8) return 'bad arguments';
+  if (JSON.stringify(cmd.args).length > 4_000) return 'arguments too long';
+  if (!Number.isFinite(cmd.at)) return 'no time';
+  return null;
+}
+
+/** A stable hash of the whole state (FNV-1a over its JSON). */
+export function hashState(state: GameState): string {
+  const json = JSON.stringify(state);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < json.length; i++) {
+    h ^= json.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, '0');
+}
+
+/** Why a choice cannot begin a season character, or null. */
+export function choiceBlocker(c: RankedChoice): string | null {
+  if (!c || typeof c.name !== 'string' || !c.name.trim() || c.name.trim().length > NAME_MAX) return 'a name of 1 to 24 letters';
+  if (c.gender !== 'male' && c.gender !== 'female') return 'a gender';
+  if (!(MARTIAL_PATHS as readonly string[]).includes(c.path)) return 'a martial path';
+  return null;
+}
+
+/**
+ * A season character, made as the creation screen makes one but with heaven's roll from the server's
+ * seed: a first life, a human, no legacy. Its manual is the starter that best suits the root it was
+ * dealt; the player may change it with `setManual` in the first segment, as on any first day.
+ */
+export function newRankedCharacter(seed: number, now: number, choice: RankedChoice): { state: GameState; json: string; hash: string } {
+  const why = choiceBlocker(choice);
+  if (why) throw new Error(`Choose ${why}.`);
+  return withClock(() => now, () => {
+    const state = createInitialState(seed, now);
+    const fate = { seed: (seed ^ 0x5eed5eed) | 0 };
+    const root = rollSpiritRoot(fate);
+    const physique = rollPhysique(fate);
+    const luck = rollInnateLuck(fate);
+    const manual = [...STARTER_MANUALS].sort((a, b) => manualCompatibility(root, b).mult - manualCompatibility(root, a).mult)[0];
+    const game = new Game(state, 'ranked');
+    game.createCharacter({ name: choice.name.trim(), gender: choice.gender, root, physique, luck, manual: MANUALS[manual] ? manual : STARTER_MANUALS[0], path: choice.path, race: 'human' });
+    game.update(now);
+    const json = serialize(game.state);
+    return { state: game.state, json, hash: hashState(deserialize(json)) };
+  });
+}
+
+/** Tick a game from `now` to `target` as the page's loop does: frames while present, one catch-up when away. */
+function stepTo(game: Game, now: number, target: number): number {
+  if (target - now > RANKED_AWAY_MS) {
+    game.update(target);
+    return target;
+  }
+  while (now < target) {
+    now = Math.min(target, now + RANKED_FRAME_MS);
+    game.update(now);
+  }
+  return now;
+}
+
+export interface SegmentResult {
+  /** What the replay reached, stored as the next revision whatever the page claimed. */
+  json: string;
+  hash: string;
+  /**
+   * Whether the page's hash agreed. With the seed kept from the page this is rare, and never an
+   * accusation: the page takes the server's state (`forPlayer`) in place of its own either way.
+   */
+  matched: boolean;
+  /** Commands that could not run, in order, with why. They are skipped, not fatal. */
+  refused: { index: number; why: string }[];
+  realm: number;
+  stage: number;
+}
+
+/** Why a segment cannot be replayed on this revision at all, or null. */
+export function segmentBlocker(seg: RankedSegment, revision: number, lastAt: number, serverNow: number): string | null {
+  if (!seg || typeof seg.id !== 'string' || seg.id.length < 8 || seg.id.length > 64) return 'a segment needs an id';
+  if (seg.base !== revision) return 'built on an old revision';
+  if (!Number.isFinite(seg.endAt) || seg.endAt < lastAt) return 'ends before the last revision';
+  if (seg.endAt > serverNow) return 'ends after the server’s now';
+  if (seg.endAt - lastAt > RANKED_MAX_SPAN_MS) return 'too long: send segments more often';
+  if (!Array.isArray(seg.commands) || seg.commands.length > RANKED_MAX_COMMANDS) return 'too many commands';
+  let at = lastAt;
+  for (const c of seg.commands) {
+    if (!c || !Number.isFinite(c.at) || c.at < at || c.at > seg.endAt) return 'commands out of order or out of the segment';
+    at = c.at;
+  }
+  return null;
+}
+
+/**
+ * Replay a segment on the stored revision: from `lastAt`, each command at its time, then on to
+ * `endAt`. The server calls it after `segmentBlocker`; the page calls it to know the hash it will send.
+ */
+export function replaySegment(revisionJson: string, lastAt: number, seg: RankedSegment): SegmentResult {
+  let now = lastAt;
+  return withClock(() => now, () => {
+    const game = new Game(deserialize(revisionJson), 'ranked');
+    const refused: SegmentResult['refused'] = [];
+    seg.commands.forEach((cmd, index) => {
+      now = stepTo(game, now, cmd.at);
+      const why = commandBlocker(cmd);
+      if (why) return void refused.push({ index, why });
+      try {
+        (game as unknown as Record<string, (...a: unknown[]) => unknown>)[cmd.op](...cmd.args);
+      } catch (e) {
+        refused.push({ index, why: e instanceof Error ? e.message : 'failed' });
+      }
+      game.update(now);
+    });
+    now = stepTo(game, now, seg.endAt);
+    const json = serialize(game.state);
+    // Hashed as it will be read back, so the page and the server compare like with like.
+    const hash = hashState(deserialize(json));
+    return { json, hash, matched: hash === seg.hash, refused, realm: game.state.player.realm, stage: game.state.player.stage };
+  });
+}
+
+/**
+ * The state as the player may see it: the same, with the random seed taken out (the season's seeds are
+ * shown only once it is over). The page draws its own rolls meanwhile; the server's replay decides.
+ */
+export function forPlayer(json: string): string {
+  const state = deserialize(json);
+  state.rng = { seed: 0 };
+  return serialize(state);
+}

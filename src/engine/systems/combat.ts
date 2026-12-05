@@ -1,7 +1,7 @@
 import { kinOfTheSlain } from './renown';
 import { finishedThisLife, frameHolds } from './routes';
 import { FRAME_COUNTER_PER_MISSING, LANTERN_VERDICT_MULT } from '../../data/routes';
-import { PRESSING_GAZE_SOFTER, SMALL_WORLD_SLOWER } from '../../data/soul';
+import { HEAVEN_PRESSING_SLOWER, PRESSING_GAZE_SOFTER, SMALL_WORLD_SLOWER } from '../../data/soul';
 import { refineBlood } from './karmaRings';
 import { meditationRate } from './cultivation';
 import { addCultivatedQi, addTurbulence } from './circulation';
@@ -89,6 +89,7 @@ import { BLOODLINE_BY_ID, BLOODLINE_NUMBERS as BLOOD } from '../../data/bodyRoad
 import { COMBO_MULT, OPENED_MULT, PERFECTION_BUFF_SHARE, PERFECTION_HOLD_SEC, PERFECTION_LINGER_SEC, PERFECTION_MEND_SHARE, PERFECTION_PIERCE, reactionOf, SURGE_EFFECT_SEC, type MarkElement, type SurgeDef } from '../../data/moments';
 import { roleOf } from '../../data/techniqueRole';
 import { breakBlow, comboFor, finisherNear, fightRead, inWindup, marksOn, isSetup, markSec, noteMarker, noteSetup, openGuard, show as showRead, takeSurge, throughOpenGuard, tickRead, touchElement } from './moments';
+import { wallClock } from '../clock';
 
 /** The mastery tier whose gift is the art's own extra (data/moments.ts): Perfection. */
 const PERFECTION_TIER = 3;
@@ -1695,7 +1696,7 @@ export function defeatReport(g: GameContext, m: MonsterDef): DefeatReport {
   const habit = fightHabit(m, g.state);
   if (habit) tips.push(`Its habit is ${HABITS[habit].name}: ${HABITS[habit].line} Answered by: ${HABITS[habit].answer}`);
   if (!tips.length) tips.push('It was close. A little more of anything, or a better moment, may be enough.');
-  return { monsterId: m.id, at: Date.now(), seconds: t.sec, foeLeft, biggestHit, heals: t.heals, qiShort: short, ratio, tips };
+  return { monsterId: m.id, at: wallClock(), seconds: t.sec, foeLeft, biggestHit, heals: t.heals, qiShort: short, ratio, tips };
 }
 
 function onDefeat(g: GameContext, m: MonsterDef): void {
@@ -1934,7 +1935,7 @@ export function tickCombat(g: GameContext, dt: number): void {
     c.enemyAttackTimer -= dt;
     while (c.enemyAttackTimer <= 0) {
       // Small World of the Mind (stage 64): the field it lays slows the foe's strikes.
-      c.enemyAttackTimer += (m.attackIntervalSec * (atUnity(s, 'gravity') ? 1.1 : 1) * (soulTrigger(s) === 'smallWorld' ? 1 + SMALL_WORLD_SLOWER : 1)) / lastStandSpeed(s, c, m);
+      c.enemyAttackTimer += (m.attackIntervalSec * (atUnity(s, 'gravity') ? 1.1 : 1) * (soulTrigger(s) === 'smallWorld' ? 1 + SMALL_WORLD_SLOWER : 1) * (soulTrigger(s) === 'heavenPressing' && s.soul.rank > m.realm ? 1 + HEAVEN_PRESSING_SLOWER : 1)) / lastStandSpeed(s, c, m);
       if (c.dao) c.dao.slow = 0;
       // Be Believed: the image takes it.
       const image = abilityValue(s, 'illusion');
@@ -2030,7 +2031,7 @@ export function tickCombat(g: GameContext, dt: number): void {
         // The Widow of the Ash Gate holds the line once (systems/favours.ts); then an Escape Talisman.
         if (supremeRebirthSaves(g)) return;
         // A Golden Immortal's body turns one killing blow a day (systems/immortal.ts).
-        if (goldenBodyHolds(g, playerStats(s, g.mods()).maxHp, Date.now())) return;
+        if (goldenBodyHolds(g, playerStats(s, g.mods()).maxHp, wallClock())) return;
         if (turnDefeatAside(g)) return;
         if (doorHeldOpen(g)) return;
         if (tryEscape(g)) markTalismanEscape(s, m);

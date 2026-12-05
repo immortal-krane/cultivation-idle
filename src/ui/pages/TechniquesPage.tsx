@@ -9,7 +9,11 @@ import { GameIcon } from '../art/GameIcon';
 import { elementArt, pathArt } from '../art/gameArt';
 import { ITEMS } from '../../data/items';
 import { MANUAL_LIST, MANUALS } from '../../data/manuals';
-import { howToAwaken, howToLearn } from '../../data/techniqueSources';
+import { howToAwaken, howToLearn, scrollFor } from '../../data/techniqueSources';
+import { usableSources } from '../../engine/systems/codex';
+import { useFocusRequest } from '../focus';
+import { useGo } from '../go';
+import { setReturnTrip } from '../returnTrip';
 import { carriedFrom, FAMILIES, FAMILY_OF, ROLES } from '../../data/techniqueFamilies';
 import { REALMS, realmTitle } from '../../data/realms';
 import { itemCount } from '../../engine/systems/inventory';
@@ -19,7 +23,7 @@ import { beltedSupreme, guardianOdds, nextStageNeeds, stageName, supremeEffectLi
 import { domainChoices, domainFor, DOMAIN_COOLDOWN_SEC, DOMAIN_REALM } from '../../engine/systems/domain';
 import { DAOS } from '../../data/daos';
 import { daoLevel } from '../../engine/systems/dao';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ELEMENT_INFO } from '../../data/roots';
 import type { PathId, TechniqueDef } from '../../data/types';
 import { pathLevel } from '../../engine/modifiers';
@@ -62,6 +66,10 @@ export function TechniquesPage() {
   const p = s.player;
   const mismatch = weaponMismatch(s);
   const [tab, setTab] = usePageTab('techniques', TECHNIQUE_TAB_IDS, 'belt');
+  // Back from where an art is taught (ArtSource) finds its card among every martial art.
+  useFocusRequest((key) => {
+    if (key.startsWith('art:')) setTab('paths');
+  });
   const available = [...TECHNIQUE_LIST, ...ownArts(s)].filter(
     (t) => t.path === p.activePath && p.learnedTechniques.includes(t.id) && techniqueReached(s, t),
   );
@@ -527,6 +535,100 @@ function SlipButton({ t }: { t: TechniqueDef }) {
   );
 }
 
+/**
+ * An art set against what a belt slot holds (roadmap stage 52), opened on the card itself so the list,
+ * its filters and its search stay as they are. It starts on the slot holding an art of the same role,
+ * else the first empty one, else the last; any slot can be chosen, and the art put in it from here.
+ */
+function SlotCompare({ t, tier, children }: { t: TechniqueDef; tier: number; children?: ReactNode }) {
+  const game = useGame();
+  const s = game.state;
+  const belt = s.player.loadout;
+  // Arts you made yourself are not in the list of every art.
+  const art = (id: string | null) => (id ? (TECHNIQUES[id] ?? ownArts(s).find((x) => x.id === id) ?? null) : null);
+  const sameRole = belt.findIndex((id) => art(id) && roleOf(art(id)!) === roleOf(t));
+  const fallback = sameRole >= 0 ? sameRole : belt.indexOf(null) >= 0 ? belt.indexOf(null) : belt.length - 1;
+  const [open, setOpen] = useState(false);
+  const [slot, setSlot] = useState(fallback);
+  const at = Math.min(slot, belt.length - 1);
+  const heldId = belt[at];
+  const held = art(heldId);
+  const heldTier = held ? masteryTier(s, held.id) : 0;
+  const cd = (x: TechniqueDef, k: number) => x.cooldownSec * masteryCooldownMult(k);
+  const qi = (x: TechniqueDef, k: number) => x.qiCost * masteryCostMult(k);
+  const line = (label: string, mine: number, theirs: number, show: (n: number) => string) => (
+    <li className={mine === theirs ? 'faint' : mine < theirs ? 'jade' : 'danger-text'}>
+      {label}: {show(theirs)} → {show(mine)}
+    </li>
+  );
+  return (
+    <div className="col" style={{ gap: 4 }}>
+      <div className="row wrap" style={{ gap: 6 }}>
+        {children}
+        <button className="small" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          {open ? 'Hide compare' : 'Compare with your belt'}
+        </button>
+      </div>
+      {open && belt.length > 0 && (
+        <div className="col" style={{ gap: 4, borderTop: '1px solid var(--border)', paddingTop: 6 }}>
+          <label className="row text-sm" style={{ gap: 6 }}>
+            <span className="muted">Against</span>
+            <select aria-label={`Compare ${t.name} with a belt slot`} value={at} onChange={(e) => setSlot(Number(e.target.value))}>
+              {belt.map((id, i) => (
+                <option key={i} value={i}>
+                  Slot {i + 1}: {art(id)?.name ?? 'empty'}
+                </option>
+              ))}
+            </select>
+          </label>
+          {held ? (
+            <>
+              <ul className="mod-list">
+                {line('Cooldown', cd(t, tier), cd(held, heldTier), (n) => `${n.toFixed(1)}s`)}
+                {line('Qi a cast', qi(t, tier), qi(held, heldTier), (n) => fmt(n))}
+                <li className="faint">
+                  Role: {ROLES[roleOf(held)].name} → {ROLES[roleOf(t)].name} · mastery: {MASTERY_TIERS[heldTier].name} → {MASTERY_TIERS[tier].name}
+                </li>
+              </ul>
+              <span className="muted text-xs">{held.name} now does:</span>
+              <TechniqueEffectLines t={held} eff={masteryEffectMult(heldTier)} />
+            </>
+          ) : (
+            <span className="faint text-xs">Slot {at + 1} is empty: this art would only add to your belt.</span>
+          )}
+          <button className="small" style={{ alignSelf: 'flex-start' }} onClick={() => game.setLoadoutSlot(at, t.id)}>
+            Put it in slot {at + 1}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Where an art you do not know is taught, as a button (roadmap stage 52): the first source of its
+ * scroll you can use now (the beast or boss that drops it, the dungeon, the sect shelf), and a bar on
+ * every page after with the way back to this card. Arts a path teaches by walking it have no scroll.
+ */
+function ArtSource({ t }: { t: TechniqueDef }) {
+  const game = useGame();
+  const go = useGo();
+  const scroll = scrollFor(t.id);
+  if (!scroll) return null;
+  if (itemCount(game.state, scroll) > 0) return <span className="jade text-xs">You hold its scroll: read it from the Storage Ring.</span>;
+  const src = usableSources(game.state, scroll).find((x) => x.ok && x.page);
+  if (!src) return null;
+  const goThere = () => {
+    setReturnTrip({ label: 'your martial arts', page: 'techniques', focus: `art:${t.id}`, itemId: scroll, need: 1 });
+    go(src.to ?? src.page!, src.focus);
+  };
+  return (
+    <button className="small" style={{ alignSelf: 'flex-start' }} title={src.text} onClick={goThere}>
+      Go: {src.hint}
+    </button>
+  );
+}
+
 function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: boolean }) {
   const game = useGame();
   const s = game.state;
@@ -542,7 +644,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
   const beltFull = !s.player.loadout.includes(null);
 
   return (
-    <div className={`card ${learned ? '' : 'locked'}`}>
+    <div className={`card ${learned ? '' : 'locked'}`} data-focus={`art:${t.id}`}>
       <div className="spread">
         {/* Great Perfection writes the art's name in gold (roadmap stage 61). */}
         <strong className={learned && tier >= MASTERY_TIERS.length - 1 ? 'gold' : undefined}>{learned ? t.name : '???'}</strong>
@@ -573,6 +675,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
       <div className="muted text-sm">
         {learned ? t.description : `Not yet comprehended. ${t.innate && !isPathAwakened(s, t.path) ? `${howToAwaken(t.path).replace('Unawakened. ', '')} ` : ''}${howToLearn(t)}`}
       </div>
+      {!learned && <ArtSource t={t} />}
       {learned && (
         <>
           <TechniqueEffectLines t={t} eff={masteryEffectMult(tier)} />
@@ -595,14 +698,16 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
               Starts from half of {TECHNIQUES[carried.id].name}’s mastery, an earlier chapter of its family.
             </span>
           )}
-          {beltable &&
-            (onBelt ? (
-              <span className="jade text-xs">On your belt</span>
-            ) : (
-              <button className="small" disabled={beltFull} onClick={() => game.beltTechnique(t.id)}>
-                {beltFull ? 'Belt is full' : 'Belt it'}
-              </button>
-            ))}
+          {beltable && onBelt && <span className="jade text-xs">On your belt</span>}
+          {!onBelt && t.path === s.player.activePath && techniqueReached(s, t) && (
+            <SlotCompare t={t} tier={tier}>
+              {beltable && !beltFull && (
+                <button className="small" onClick={() => game.beltTechnique(t.id)}>
+                  Belt it
+                </button>
+              )}
+            </SlotCompare>
+          )}
         </>
       )}
     </div>

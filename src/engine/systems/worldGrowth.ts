@@ -18,6 +18,7 @@ import { addItem, itemCount, removeItem } from './inventory';
 import { natalSpares } from './natal';
 import { bestDaoLevel, mainWorldLit, smallWorldLit } from './worlds';
 import { amount } from '../numText';
+import { wallClock } from '../clock';
 
 /**
  * Growing a lit world, seed to sanctuary, by tending it (roadmap stage 42, release 3; the numbers and
@@ -434,7 +435,7 @@ export function recallSteward(g: GameContext, key: string): boolean {
 }
 
 /** A second of tending, or a long stretch of it while away: yours, and your stewards'. */
-export function tickTending(g: GameContext, dt: number, now = Date.now()): void {
+export function tickTending(g: GameContext, dt: number, now = wallClock()): void {
   const s = g.state;
   let yours: string | null = null;
   if (s.action?.type === 'tendWorld') {
@@ -621,7 +622,7 @@ export function chooseLand(g: GameContext, key: string, land: number, region: st
 }
 
 /** Tides: store one at high water. */
-export function storeTide(g: GameContext, key: string, region: string, now = Date.now()): boolean {
+export function storeTide(g: GameContext, key: string, region: string, now = wallClock()): boolean {
   if (worldRule(key) !== 'tides' || !worldKeyLit(g.state, key)) return false;
   const dev = devFor(g.state, key, region);
   if (!canStoreTide(dev, now)) return false;

@@ -1,0 +1,110 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { wallClock } from '../engine/clock';
+import { Game } from '../engine/game';
+import { forPlayer, newRankedCharacter, replaySegment, segmentBlocker, type RankedSegment } from '../engine/rankedAscent';
+import { deserialize } from '../engine/save';
+import { RankedPlay, SEGMENT_EVERY_MS, type RankedSend } from './rankedAscent';
+
+// Ranked Ascent, step 3: the page plays a season character and the server's replay decides. The
+// "server" here is the same core the Edge Function runs (engine/rankedAscent.ts), with its own clock.
+
+const START = Date.UTC(2026, 11, 6, 12, 0, 0);
+const choice = { name: 'Season', gender: 'male' as const, path: 'jian' as const };
+
+function fakeServer(seed: number, serverNow: () => number) {
+  const born = newRankedCharacter(seed, START, choice);
+  const store = { revision: 0, lastAt: START, full: born.json, seen: new Map<string, unknown>(), calls: 0, down: false };
+  const send: RankedSend = async (body) => {
+    store.calls++;
+    if (store.down) throw new Error('offline');
+    const seg = body.segment as RankedSegment;
+    const seen = store.seen.get(seg.id);
+    if (seen) return { status: 200, answer: { ...(seen as object), now: serverNow() } };
+    const why = segmentBlocker(seg, store.revision, store.lastAt, serverNow());
+    if (why) return { status: 409, answer: { error: why, revision: store.revision, lastAt: store.lastAt, state: forPlayer(store.full), now: serverNow() } };
+    const r = replaySegment(store.full, store.lastAt, seg);
+    store.full = r.json;
+    store.revision++;
+    store.lastAt = seg.endAt;
+    const answer = { revision: store.revision, lastAt: seg.endAt, state: forPlayer(r.json), matched: r.matched, refused: r.refused };
+    store.seen.set(seg.id, answer);
+    return { status: 200, answer: { ...answer, now: serverNow() } };
+  };
+  return { store, send, player: forPlayer(born.json) };
+}
+
+describe('playing a ranked season character', () => {
+  let play: RankedPlay | null = null;
+  afterEach(() => {
+    play?.stop();
+    play?.game.dispose();
+    play = null;
+  });
+
+  it('runs on the server’s clock, sends what was played, and takes the server’s state', async () => {
+    // This device's clock is an hour fast; the server's is the one that counts.
+    let server = START;
+    const device = () => server + 3_600_000;
+    const s = fakeServer(3, () => server);
+    const game = new Game(deserialize(s.player), 'ranked-test');
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: server }, s.send, device);
+    expect(Math.abs(wallClock() - server)).toBeLessThan(5);
+
+    server += 2_000;
+    game.meditate();
+    server += SEGMENT_EVERY_MS;
+    game.update(play.clock());
+    play.tick();
+    await play.flush();
+    expect(s.store.revision).toBe(1);
+    expect(play.revision).toBe(1);
+    expect(play.status.problem).toBeNull();
+    // The page now holds what the server reached, its seed still kept back.
+    expect(game.state.rng.seed).not.toBe(deserialize(s.store.full).rng.seed);
+    expect(deserialize(s.store.full).action?.type).toBe('meditate');
+    expect(game.state.action?.type).toBe('meditate');
+  });
+
+  it('offline, the same segment goes again with the same id and is counted once', async () => {
+    let server = START;
+    const s = fakeServer(4, () => server);
+    const game = new Game(deserialize(s.player), 'ranked-test');
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: server }, s.send, () => server);
+    server += 60_000;
+    game.meditate();
+    server += 60_000;
+    s.store.down = true;
+    await play.flush();
+    expect(play.status.problem).toMatch(/Could not reach/);
+    expect(s.store.revision).toBe(0);
+    s.store.down = false;
+    server += 10_000;
+    await play.flush();
+    expect(s.store.revision).toBe(1);
+    expect(play.revision).toBe(1);
+    expect(play.status.problem).toBeNull();
+  });
+
+  it('a segment built on an old revision (a second tab) is refused, and the page takes the server’s state', async () => {
+    let server = START;
+    const s = fakeServer(5, () => server);
+    const game = new Game(deserialize(s.player), 'ranked-test');
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: server }, s.send, () => server);
+    // Another tab moved the character on.
+    s.store.revision = 7;
+    server += 30_000;
+    await play.flush();
+    expect(play.revision).toBe(7);
+    expect(play.status.problem).toMatch(/did not take/);
+  });
+
+  it('stopping gives the engine the device clock back and stops noting', () => {
+    const server = START;
+    const s = fakeServer(6, () => server);
+    const game = new Game(deserialize(s.player), 'ranked-test');
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: server }, s.send, () => server);
+    play.stop();
+    expect(Math.abs(wallClock() - Date.now())).toBeLessThan(1_000);
+    expect(Object.prototype.hasOwnProperty.call(game, 'meditate')).toBe(false);
+  });
+});

@@ -1,3 +1,4 @@
+import { BugReportButton } from '../BugReport';
 import { SupporterSection } from '../SupporterSection';
 import { isSupporter } from '../../engine/supporter';
 import { DISCORD_INVITE } from '../../data/links';
@@ -364,6 +365,7 @@ function CommunitySection() {
         <a className="button-link" href={DISCORD_INVITE} target="_blank" rel="noopener noreferrer">
           💬 Join the Discord
         </a>
+        <BugReportButton className="" />
       </div>
     </section>
   );

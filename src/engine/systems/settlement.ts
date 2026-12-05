@@ -23,6 +23,7 @@ import { festivalDish } from './festivals';
 import { courtesyHere } from './recognition';
 import { lastNatalCopy, NATAL_KEPT, natalKeptLine, natalSpares } from './natal';
 import { amount } from '../numText';
+import { wallClock } from '../clock';
 
 // Where you are standing lives in `place`, which imports nothing else in the engine, because the
 // storage ring has to ask it too and half the engine reaches the ring.
@@ -279,7 +280,7 @@ export function sellJunk(g: GameContext): number {
 // ── The restaurant ───────────────────────────────────────
 
 /** What the restaurant here serves, the festival's dish first while one is on (systems/festivals.ts). */
-export function menuHere(state: GameState, now = Date.now()) {
+export function menuHere(state: GameState, now = wallClock()) {
   const town = here(state);
   if (!town) return [];
   const dish = festivalDish(now);
@@ -290,7 +291,7 @@ export function menuHere(state: GameState, now = Date.now()) {
  * Eating out. The plate is served, eaten and cleared: it never enters your storage ring, so this is
  * a way to spend stones on an effect rather than a way to stock up cheaply on food you could cook.
  */
-export function dine(g: GameContext, itemId: string, now = Date.now()): boolean {
+export function dine(g: GameContext, itemId: string, now = wallClock()): boolean {
   const s = g.state;
   if (!canTrade(g, 'restaurant')) return false;
 

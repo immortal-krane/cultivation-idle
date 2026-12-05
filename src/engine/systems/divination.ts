@@ -16,6 +16,7 @@ import { readHeavensCalendar } from './heavensWill';
 import { amount } from '../numText';
 import { spendYears, yearsBlocker, yearsPrice } from './legacy';
 import { grantInsight, heldInsight } from './enlightenment';
+import { wallClock } from '../clock';
 
 // Divination. See docs/SPEC.md (M6) §4.
 
@@ -34,7 +35,7 @@ export function readingCost(state: GameState, id: string): { threads: number; fr
   const r = READING_BY_ID[id];
   const years = r.years ? yearsPrice(state, r.years) : 0;
   // Fixed Stars: the first of the day (threads only: years are never free).
-  if (atUnity(state, 'constellation') && state.daoPowers.readDay !== localDateKey(Date.now())) return { threads: 0, fragments: r.fragments, years };
+  if (atUnity(state, 'constellation') && state.daoPowers.readDay !== localDateKey(wallClock())) return { threads: 0, fragments: r.fragments, years };
   return { threads: Math.ceil(r.threads * rerollCost(state) * (1 - abilityValue(state, 'constellation') / 100)), fragments: r.fragments, years };
 }
 

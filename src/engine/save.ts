@@ -19,6 +19,7 @@ import { BLOODLINE_REALM, BODY_STAGES, BODY_TOP, PURITY_GAIN, PURITY_MAX } from 
 import { ETERNAL_RANK, GATHERING_MANUAL, SOUL_STAGES } from '../data/soul';
 import { mergeWorldAliases } from './systems/worldGrowth';
 import { creditedBodyRealm } from './systems/bodyRoad';
+import { wallClock } from './clock';
 
 /** Pre-accounts save key (a single anonymous save per device). */
 export const LEGACY_STORAGE_KEY = 'ascendant-dao-save';
@@ -1321,7 +1322,7 @@ const migrations: Record<number, Migration> = {
         // The next id, as the game numbers them. This was once Number.MAX_SAFE_INTEGER - 1, and no
         // line written after it could be told apart (repair() renumbers the saves that carry it).
         id: raw.log.reduce((max: number, e: { id?: unknown } | null) => Math.max(max, Number(e?.id) || 0), 0) + 1,
-        time: Date.now(),
+        time: wallClock(),
         kind: 'realm',
         text: `Arts you had already worked out were not on your belt, so nothing was casting them: ${belted.join(', ')}. They have been placed in the empty slots.`,
       });
@@ -1523,7 +1524,7 @@ function sayReplaced(state: GameState, replaced: string[], keptAside: boolean): 
   if (!replaced.length) return;
   const id = state.log.reduce((max, e) => Math.max(max, e.id), 0) + 1;
   const kept = keptAside ? ' The save as it was is kept in Settings.' : '';
-  state.log.push({ id, time: Date.now(), text: `Parts of your save could not be read and were started afresh: ${listParts(replaced, PARTS_IN_CHRONICLE)}.${kept}`, kind: 'warning' });
+  state.log.push({ id, time: wallClock(), text: `Parts of your save could not be read and were started afresh: ${listParts(replaced, PARTS_IN_CHRONICLE)}.${kept}`, kind: 'warning' });
 }
 
 /** The load itself, and the path of every part it had to start afresh, at any depth (mergeDefaults). */
@@ -1556,7 +1557,7 @@ function upgrade(input: unknown, source: SaveSource = 'stored'): { state: GameSt
     raw.version = v + 1;
   }
   const replaced: string[] = [];
-  const state = mergeDefaults(createInitialState(0, Date.now()), raw, replaced) as GameState;
+  const state = mergeDefaults(createInitialState(0, wallClock()), raw, replaced) as GameState;
   padSlotArrays(state);
   repair(state);
   // Once true, it stays true: the point of the mark is that it survives being saved again.
@@ -1620,7 +1621,7 @@ function repair(state: GameState): void {
   const fixed = repairContent(state);
   if (fixed.length) {
     const id = state.log.reduce((max, e) => Math.max(max, e.id), 0) + 1;
-    state.log.push({ id, time: Date.now(), text: `Your save named things the game no longer has, and they were put right: ${fixed.join('; ')}.`, kind: 'warning' });
+    state.log.push({ id, time: wallClock(), text: `Your save named things the game no longer has, and they were put right: ${fixed.join('; ')}.`, kind: 'warning' });
   }
 }
 

@@ -12,6 +12,7 @@ import { fmt } from './format';
 import { DuelMatchup } from './Power';
 import { cardOfRanking } from '../data/profileCard';
 import { ProfileCard } from './ProfileCard';
+import { RankedBoard } from './RankedBoard';
 import { useGame } from './useGame';
 
 /**
@@ -130,13 +131,20 @@ export function HeavenlyRanking() {
 
   return (
     <div className="col" style={{ gap: 12 }}>
+      <RankedBoard playing={!!snap.ranked} />
       <section className="panel col" style={{ gap: 6 }}>
-        <h3 style={{ margin: 0 }}>The Heavenly Ranking</h3>
+        <h3 style={{ margin: 0 }}>The Heavenly Ranking: open boards</h3>
         <span className="text-sm muted">
           Real cultivators, on boards shared between every player who chose to be on them. A duel is fought by the build each of you last
           published, once a day against each cultivator. Nothing changes hands: it is for the standing.
         </span>
-        {!me ? (
+        <span className="text-sm muted">
+          These boards are open: each standing is what that player's own game sent. Edited saves are kept off, but no server replays the play
+          behind them.
+        </span>
+        {snap.ranked ? (
+          <span className="text-sm">A season cultivator stands only on the Ranked Ascent board. Play one of your own cultivators to join these.</span>
+        ) : !me ? (
           <span className="text-sm">Sign in with a cloud save to join the ranking and challenge the cultivators on it. Anyone can look.</span>
         ) : ineligible ? (
           <span className="text-sm" role="note">

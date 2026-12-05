@@ -345,8 +345,11 @@ export interface SoulMethodDef {
    * one thing it does in a fight or a sitting (`trigger`, systems/combat.ts and modifiers), and what it
    * costs. Its pace already carries a pace drawback.
    */
-  own?: { name: string; realm: number; trigger: 'pressingGaze' | 'clearBell' | 'smallWorld'; gives: string; drawback: string; drawbackMods?: [ModifierKey, number][]; source: 'boss' | 'pavilion' };
+  own?: { name: string; realm: number; trigger: SoulMethodTrigger; gives: string; givesMods?: [ModifierKey, number][]; drawback: string; drawbackMods?: [ModifierKey, number][]; source: 'boss' | 'pavilion' };
 }
+
+/** What a soul method of its own does: in a fight (systems/combat.ts) or as plain modifiers while held. */
+export type SoulMethodTrigger = 'pressingGaze' | 'clearBell' | 'smallWorld' | 'heavenPressing' | 'thousandMirror' | 'sovereignSea';
 
 /** Pressing Mountain Gaze: a foe whose realm is at or below your soul's rank strikes this much softer. */
 export const PRESSING_GAZE_SOFTER = 0.12;
@@ -354,6 +357,8 @@ export const PRESSING_GAZE_SOFTER = 0.12;
 export const CLEAR_BELL_INSIGHT = 12;
 /** Small World of the Mind: a foe in the field strikes this much slower. */
 export const SMALL_WORLD_SLOWER = 0.12;
+/** Heaven-Pressing Will: a foe whose realm is below your soul's rank strikes this much slower. */
+export const HEAVEN_PRESSING_SLOWER = 0.2;
 
 export const SOUL_METHODS: SoulMethodDef[] = [
   { techniqueId: 'cat_soul_stillPondMeditation', focus: 'dao', pace: 1.05 },
@@ -380,7 +385,7 @@ export const SOUL_METHODS: SoulMethodDef[] = [
   { techniqueId: 'cat_soul_namelessSelfCanon', focus: 'war', pace: 1.5 },
   { techniqueId: 'cat_soul_eternalSoulLamp', focus: 'dao', pace: 1.5 },
   // Methods of their own (roadmap stage 64): the middle tier, one for each of suppression, insight
-  // and domain. The late tier waits on the roadmap.
+  // and domain, then the late tier of the same three.
   {
     techniqueId: 'sm_pressingMountainGaze', focus: 'war', pace: 1.0,
     own: { name: 'Pressing Mountain Gaze', realm: 5, trigger: 'pressingGaze', gives: `A foe whose realm is no higher than your soul’s rank strikes ${PRESSING_GAZE_SOFTER * 100}% softer.`, drawback: 'Your soul grows at an ordinary pace (×1.00).', source: 'boss' },
@@ -392,6 +397,18 @@ export const SOUL_METHODS: SoulMethodDef[] = [
   {
     techniqueId: 'sm_smallWorldOfTheMind', focus: 'sight', pace: 1.2,
     own: { name: 'Small World of the Mind', realm: 6, trigger: 'smallWorld', gives: `Foes in the field it lays strike ${SMALL_WORLD_SLOWER * 100}% slower.`, drawback: 'Max qi −10%, to hold the field up.', drawbackMods: [['maxQiPct', -10]], source: 'boss' },
+  },
+  {
+    techniqueId: 'sm_heavenPressingWill', focus: 'war', pace: 1.1,
+    own: { name: 'Heaven-Pressing Will', realm: 7, trigger: 'heavenPressing', gives: `A foe whose realm is below your soul’s rank strikes ${HEAVEN_PRESSING_SLOWER * 100}% slower under its weight. It eases the Lantern in the Dreaming Sea.`, drawback: 'Heart demons find you easier: heart demon resistance −10.', drawbackMods: [['heartDemonResist', -10]], source: 'boss' },
+  },
+  {
+    techniqueId: 'sm_thousandMirrorReflection', focus: 'dao', pace: 1.3,
+    own: { name: 'Thousand-Mirror Reflection', realm: 7, trigger: 'thousandMirror', gives: 'Insight +20% and stability +10% while held.', givesMods: [['insightPct', 20], ['stabilityPct', 10]], drawback: 'Attack −6%.', drawbackMods: [['attackPct', -6]], source: 'pavilion' },
+  },
+  {
+    techniqueId: 'sm_sovereignSeaDomain', focus: 'sight', pace: 1.25,
+    own: { name: 'Sovereign Sea Domain', realm: 8, trigger: 'sovereignSea', gives: 'The weight of your sea wraps you: qi shield +15% and soul defence +15% while held.', givesMods: [['qiShieldPct', 15], ['soulDefensePct', 15]], drawback: 'Max qi −12%, to hold the sea up.', drawbackMods: [['maxQiPct', -12]], source: 'boss' },
   },
 ];
 

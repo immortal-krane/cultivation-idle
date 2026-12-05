@@ -22,6 +22,7 @@ import { gainInsight } from './dao';
 import { addItem, itemCount, removeItem } from './inventory';
 import { echoFill, echoWaiting } from './lifeEchoes';
 import { currentRegionId, isTravelling, regionName } from './place';
+import { wallClock } from '../clock';
 
 const today = (s: GameState) => Math.floor(s.time.worldSec / DAY_REAL_SEC);
 
@@ -147,7 +148,7 @@ export function followRoad(g: GameContext, itemId: string): string | null {
   } else if (road === 'echo') {
     const def = echoKindWaiting(s)!;
     const echo = echoWaiting(s, def.echo!)!;
-    s.opportunities.inbox.push({ uid: s.opportunities.nextUid++, id: def.id, foundAt: Date.now(), realm: s.player.realm, echo: echo.uid, fill: echoFill(echo) });
+    s.opportunities.inbox.push({ uid: s.opportunities.nextUid++, id: def.id, foundAt: wallClock(), realm: s.player.realm, echo: echo.uid, fill: echoFill(echo) });
     said = `🔮 The array hums, and something an earlier life left behind comes to you. It waits among your opportunities.`;
   } else if (road === 'glint') {
     const regionId = currentRegionId(s);
@@ -217,7 +218,7 @@ export function meetWanderer(g: GameContext, regionId: string): number | null {
   s.roads.wanderers = [...s.roads.wanderers.filter((k) => Number(k.split(':')[1]) >= day - 1), glintKey(regionId, day)];
   const uid = s.opportunities.nextUid++;
   // Answered on the spot, so it may stand in a full inbox for the moment it takes.
-  s.opportunities.inbox.push({ uid, id: def.id, foundAt: Date.now(), realm: s.player.realm });
+  s.opportunities.inbox.push({ uid, id: def.id, foundAt: wallClock(), realm: s.player.realm });
   addStat(s, 'wanderersMet');
   g.invalidate();
   return uid;

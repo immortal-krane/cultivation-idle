@@ -11,6 +11,7 @@ import { highestDaoLevel } from './dao';
 import { haveForCost, payCost } from './inventory';
 import { simulateFight } from './quickFight';
 import { playerDuelStats, type DuelStats } from './rivals';
+import { wallClock } from '../clock';
 
 // Supreme Inheritance Arts and the Nine Sages (data/supremeArts.ts): their trials, their slot, their
 // stages, and what they do in a fight. The combat engine calls the hooks at the bottom.
@@ -92,7 +93,7 @@ export function bySubmission(state: GameState, def: SupremeArtDef): boolean {
   return !!def.sect && state.sect.id !== def.sect && state.ownSect.founded && (state.ownSect.submitted ?? []).includes(def.sect);
 }
 
-export function trialBlocker(g: GameContext, id: string, now = Date.now()): string | null {
+export function trialBlocker(g: GameContext, id: string, now = wallClock()): string | null {
   const s = g.state;
   const def = SUPREME_BY_ID[id];
   if (!def) return 'No such inheritance.';
@@ -145,7 +146,7 @@ export interface TrialResult {
 }
 
 /** Attempt the current step of an inheritance trial. */
-export function attemptTrial(g: GameContext, id: string, now = Date.now()): TrialResult {
+export function attemptTrial(g: GameContext, id: string, now = wallClock()): TrialResult {
   const s = g.state;
   const def = SUPREME_BY_ID[id];
   const blocked = trialBlocker(g, id, now);

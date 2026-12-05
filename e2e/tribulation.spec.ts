@@ -111,6 +111,11 @@ async function audit(page: Page, context: string) {
 }
 
 test.describe('the tribulation', () => {
+  // The service worker takes over the page as soon as it first loads (vite.config.ts, clientsClaim,
+  // since 812bf65), and then serves the scene's animation library itself, where `page.route` cannot
+  // hold it back (holdAnimator). These cases are about the storm, not about caching: no service worker.
+  test.use({ serviceWorkers: 'block' });
+
   test('fills the screen and plays the storm bolt by bolt, to a verdict', async ({ page }) => {
     await open(page);
     const scene = await storm(page, VICTORY);

@@ -44,6 +44,7 @@ import { echoesOfLife, keepEchoes } from './lifeEchoes';
 import { handDown } from './finds';
 import { addStat, createInitialState, type GameContext, type GameState, type LifeStory, type LifetimeRecord, type ModifierTotals, type PastLife } from '../state';
 import { amount } from '../numText';
+import { wallClock } from '../clock';
 
 // Lifespan, death and reincarnation. See docs/SPEC.md (M7) §1–2.
 
@@ -323,7 +324,7 @@ export function endLife(g: GameContext, cause: PastLife['cause']): PastLife {
     cause,
     imprints: lifeImprints(s, cause),
     ageYears: p.ageYears,
-    endedAt: Date.now(),
+    endedAt: wallClock(),
     breakdown: lifeImprintBreakdown(s),
     story: lifeStory(s),
     marks: lifeRecord(s),

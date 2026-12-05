@@ -5,7 +5,7 @@ import { keepStandingFresh } from './heavenlyRanking';
 import type { User } from '@supabase/supabase-js';
 import { Game } from '../engine/game';
 import { newSeed } from '../engine/rng';
-import { clearStorage, LEGACY_STORAGE_KEY, listLocalSlots, loadFromStorage, storageKeyFor } from '../engine/save';
+import { clearStorage, deserialize, LEGACY_STORAGE_KEY, listLocalSlots, loadFromStorage, storageKeyFor } from '../engine/save';
 import { createInitialState, type GameState } from '../engine/state';
 import {
   deleteCloudSave,
@@ -24,6 +24,9 @@ import type { AuthFailure } from './authErrors';
 import { cloudConfigured, openedBySignInLink, supabase } from './supabase';
 import { clearSyncBase, readSyncBase, resolveOpening, sameStamp, writeSyncBase, type SyncBase } from './syncRules';
 import { collectWaiting } from './receipts';
+import { RankedPlay, startRanked, type RankedStart, type RankedStatus } from './rankedAscent';
+import type { RankedChoice } from '../engine/rankedAscent';
+import { setClock } from '../engine/clock';
 
 const UPDATE_MS = 100;
 export const AUTOSAVE_MS = 15_000;
@@ -82,6 +85,12 @@ export interface SessionSnapshot {
    * not theirs (security audit 2026-12-01: a link can carry anyone's sign-in).
    */
   linkSignIn: boolean;
+  /**
+   * A Ranked Ascent season character is being played (docs/VERIFIED-RANKING-PLAN.md, step 3): which
+   * season, and how the server's checking stands. Like a guest, the mode is 'local' meanwhile, so it
+   * reaches no cloud save and no open board; its state is the server's and goes back in segments.
+   */
+  ranked: { season: string; status: RankedStatus } | null;
 }
 
 /** Where the device's own cultivator is kept: played without an account, or on itch. */
@@ -166,17 +175,25 @@ export class SessionController {
     menu: true,
     guest: false,
     linkSignIn: false,
+    ranked: null,
   };
   /** The sign-in link of this page load has been shown already (it is shown once). */
   private linkShown = false;
   private listeners = new Set<() => void>();
   private user: User | null = null;
 
+  /** The signed-in account's id, whatever is being played (a guest or season cultivator too); null when signed out. */
+  get userId(): string | null {
+    return this.user?.id ?? null;
+  }
+
   /** The signed-in account and the character being played, for the Heavenly Ranking; null when playing on the device alone. */
   get account(): { userId: string; slot: number } | null {
     return this.user && this.snap.mode === 'cloud' && this.snap.slot !== null ? { userId: this.user.id, slot: this.snap.slot } : null;
   }
   private timers: ReturnType<typeof setInterval>[] = [];
+  /** The season character being played, if one is: its clock, notes and segments. */
+  private rankedPlay: RankedPlay | null = null;
   private dirty = false;
   private pushing = false;
   private pending: { key: string; local: GameState | null; cloud: CloudSave | null; legacy: GameState | null; slot?: number } | null = null;
@@ -351,13 +368,14 @@ export class SessionController {
   async returnToMenu(): Promise<void> {
     this.flushLocal(false);
     await this.lastPush();
+    await this.rankedPlay?.flush();
     this.stopGame();
     this.dirty = false;
     this.key = null;
     // Out of 'ready' in the same step as the game goes: while the roster loads behind the menu, 'ready'
     // with no game drew the game with nothing in it, and it fell over (a player's error on returning
     // to the menu, 2026-11-15).
-    this.set({ menu: true, status: 'loading', game: null, slot: null, guest: false, sync: { state: 'local', lastSyncedAt: null, error: null } });
+    this.set({ menu: true, status: 'loading', game: null, slot: null, guest: false, ranked: null, sync: { state: 'local', lastSyncedAt: null, error: null } });
     // From a guest cultivator too: the account was signed in all along, and its cultivators come back.
     if (this.user) {
       this.set({ mode: 'cloud' });
@@ -384,6 +402,43 @@ export class SessionController {
     clearStorage(GUEST_SAVE_KEY);
     forgetBackups(GUEST_SAVE_KEY);
     this.set({});
+  }
+
+  /**
+   * Play this account's Ranked Ascent character for a season, beginning it first when a choice is
+   * given (docs/VERIFIED-RANKING-PLAN.md, step 3). The state always comes from the server, which also
+   * gives its clock: the game runs on it, so a device clock that is wrong changes nothing. Its copy on
+   * this device is a cache under its own key, never a slot, never pushed to the cloud saves.
+   */
+  async playRanked(season: string, choice: RankedChoice | null): Promise<string | null> {
+    const user = this.user;
+    if (!user) return 'Sign in to play a ranked season.';
+    let start: RankedStart;
+    try {
+      start = await startRanked(season, choice);
+    } catch (e) {
+      return (e as Error).message;
+    }
+    if (this.user?.id !== user.id) return null;
+    const offset = start.now - Date.now();
+    setClock(() => Date.now() + offset);
+    const key = `ascendant-dao-ranked:${user.id}:${season}`;
+    this.key = key;
+    this.base = { stamp: null, touched: false };
+    this.set({ mode: 'local', guest: false, status: 'resolving', slot: null, message: null, ranked: { season, status: { checkedAt: null, problem: null, corrected: false, refused: [] } } });
+    let game: Game;
+    try {
+      game = Game.fromState(deserialize(start.state), key, Date.now() + offset);
+    } catch (e) {
+      setClock(null);
+      this.set({ ranked: null, status: 'roster', mode: 'cloud' });
+      return (e as Error).message;
+    }
+    const play = new RankedPlay(game, season, start);
+    play.onStatus = () => this.snap.ranked && this.set({ ranked: { season, status: play.status } });
+    this.rankedPlay = play;
+    this.ready(game, key, false, null);
+    return null;
   }
 
   /** Play without an account: the one cultivator kept on this device. */
@@ -506,6 +561,8 @@ export class SessionController {
   async leaveCharacter(): Promise<void> {
     this.flushLocal(false);
     await this.lastPush();
+    await this.rankedPlay?.flush();
+    if (this.rankedPlay) this.set({ ranked: null, mode: 'cloud' });
     this.stopGame();
     this.dirty = false;
     await this.loadRoster();
@@ -674,7 +731,13 @@ export class SessionController {
     // Any other tab playing this cultivator gives way to this one.
     this.tabs?.postMessage({ type: 'claim', key, tab: TAB_ID });
 
-    this.timers.push(setInterval(() => game.update(Date.now()), UPDATE_MS));
+    const ranked = this.rankedPlay;
+    this.timers.push(
+      setInterval(() => {
+        game.update(ranked ? ranked.clock() : Date.now());
+        ranked?.tick();
+      }, UPDATE_MS),
+    );
     this.timers.push(setInterval(() => game.save(), AUTOSAVE_MS));
     if (this.snap.mode === 'cloud') this.timers.push(setInterval(() => void this.pushIfDirty(), CLOUD_SYNC_MS));
     // A gift or sect share claimed but never saved (the tab closed in between) arrives now (platform/receipts.ts).
@@ -931,11 +994,14 @@ export class SessionController {
     this.beginSeq++;
     for (const t of this.timers) clearInterval(t);
     this.timers = [];
+    this.rankedPlay?.stop();
+    this.rankedPlay = null;
     this.snap.game?.dispose();
   }
 
   private flushLocal(alsoCloud: boolean): void {
     this.snap.game?.save();
+    if (alsoCloud) void this.rankedPlay?.flush();
     if (alsoCloud) void this.pushIfDirty();
   }
 
@@ -957,9 +1023,10 @@ export class SessionController {
       roster: status === 'signedOut' ? [] : this.snap.roster,
       sync: { state: 'local', lastSyncedAt: null, error: null },
       guest: false,
+      ranked: null,
       ...(status === 'signedOut' ? { linkSignIn: false } : {}),
       // Signed out from a guest cultivator (played in 'local' mode), the menu is the account one again.
-      ...(status === 'signedOut' && this.snap.guest ? { mode: cloudConfigured ? ('cloud' as const) : ('local' as const) } : {}),
+      ...(status === 'signedOut' && (this.snap.guest || this.snap.ranked) ? { mode: cloudConfigured ? ('cloud' as const) : ('local' as const) } : {}),
     });
   }
 }

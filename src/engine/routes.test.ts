@@ -15,7 +15,7 @@ import { purityCap } from './systems/circulation';
 import { addItem } from './systems/inventory';
 import { endLife, rebirthState } from './systems/legacy';
 import { commitBlocker, lanternChance, recastChance, recastCost, roadHeld, roomDemon, routeModifierSources, tickRoutes, turnsCast } from './systems/routes';
-import { bodyMethodModifiersFor, knownBodyMethods } from './systems/soul';
+import { bodyMethodModifiersFor, knownBodyMethods, soulModifierSources } from './systems/soul';
 import { choiceResult, chooseBeat, earnedChoices } from './systems/story';
 
 // Stage 64: routes and the manuals that ease them (docs/STAGE-64-ROUTES-AND-MANUALS-PLAN.md).
@@ -130,6 +130,16 @@ describe('the Nine-Turn Core', () => {
     expect(recastChance(g.state)).toBeGreaterThan(without);
     expect(without).toBeGreaterThan(0.5);
   });
+
+  it('the late Heaven-Splitting Breath steadies a recasting as the Deep Well Scripture does', () => {
+    const g = game();
+    found(g, 'nineTurnCore');
+    g.commitRoute('nineTurnCore');
+    const without = recastChance(g.state);
+    g.state.player.learnedManuals.push('heavenSplittingBreath');
+    g.state.player.manual = 'heavenSplittingBreath';
+    expect(recastChance(g.state)).toBeGreaterThan(without);
+  });
 });
 
 describe('finishing a route', () => {
@@ -228,6 +238,22 @@ describe('the Lantern in the Dreaming Sea', () => {
     expect(g.state.soul.clarity).toBe(100 - LANTERN_FAIL_CLARITY);
     expect(roomDemon(g.state)).toBe(trick);
   });
+
+  it('the late soul methods: Heaven-Pressing Will steadies a room, and a method held gives and costs what it says', () => {
+    const g = game(4, 8);
+    found(g, 'dreamingLantern');
+    g.state.soul.rank = 6;
+    g.state.soul.clarity = 0;
+    g.commitRoute('dreamingLantern');
+    const right = ANSWER_FOR[roomDemon(g.state)!];
+    const without = lanternChance(g.state, right);
+    g.state.player.foundMethods = [...(g.state.player.foundMethods ?? []), 'sm_heavenPressingWill', 'sm_thousandMirrorReflection'];
+    g.state.soul.method = 'sm_heavenPressingWill';
+    expect(lanternChance(g.state, right)).toBeGreaterThan(without);
+    g.state.soul.method = 'sm_thousandMirrorReflection';
+    const held = soulModifierSources(g.state).find((x) => x.source.startsWith('Thousand-Mirror Reflection'))!;
+    expect(held.modifiers).toEqual(expect.arrayContaining([{ key: 'insightPct', value: 20 }, { key: 'attackPct', value: -6 }]));
+  });
 });
 
 describe('a route kept through a save', () => {
@@ -287,10 +313,11 @@ describe('the new manuals', () => {
   });
 
   it('every qi manual of the tier says what it costs, and every new scroll is found somewhere', () => {
-    for (const id of ['thousandSparksCanon', 'deepWellScripture', 'bindingCurrentSutra']) {
-      const m = MANUALS[id];
-      expect(m.own?.drawback).toBeTruthy();
-      expect(m.modifiers.some((x) => x.value < 0)).toBe(true);
+    const tiers = Object.values(MANUALS).filter((m) => m.own);
+    expect(tiers).toHaveLength(9);
+    for (const m of tiers) {
+      expect(m.own?.drawback, m.id).toBeTruthy();
+      expect(m.modifiers.some((x) => x.value < 0), m.id).toBe(true);
     }
     for (const sc of PATH_MANUAL_SCROLLS) {
       const where =
@@ -301,6 +328,6 @@ describe('the new manuals', () => {
       // A boss scroll falls in its own realm or the first above it with a boss: reachable while it is useful.
       if (sc.source === 'boss') expect((where[0] as (typeof MONSTERS)[string]).realm - sc.realm, sc.itemId).toBeLessThanOrEqual(1);
     }
-    expect(PATH_MANUAL_SCROLLS).toHaveLength(3 + 14 + 3);
+    expect(PATH_MANUAL_SCROLLS).toHaveLength(9 + 14 + 6);
   });
 });

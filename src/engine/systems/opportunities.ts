@@ -34,6 +34,7 @@ import { amount } from '../numText';
 import { echoFill, echoWaiting, meetEcho, settleEcho } from './lifeEchoes';
 import { teachHermitArt } from './roads';
 import { witness } from './natures';
+import { wallClock } from '../clock';
 
 // Opportunities (机缘). See docs/SPEC.md (M1.5) §2 and docs/SPEC.md (M4) §3–4.
 
@@ -109,7 +110,7 @@ export function catchUpFactor(drought: number, share: number): number {
   return overdue <= 0 ? 1 : Math.min(CATCH_UP_CAP, 1 + CATCH_UP_RISE * overdue);
 }
 
-export function discoverOpportunity(g: GameContext, source: OpportunitySource, now = Date.now()): boolean {
+export function discoverOpportunity(g: GameContext, source: OpportunitySource, now = wallClock()): boolean {
   const s = g.state;
   if (s.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return false;
   const present = new Set(s.opportunities.inbox.map((o) => o.id));
@@ -163,7 +164,7 @@ function noteMet(s: GameState, id: string): void {
 }
 
 /** Encounters coming back whose time has come, while the inbox has room for them. */
-export function arriveFollowUps(g: GameContext, now = Date.now()): void {
+export function arriveFollowUps(g: GameContext, now = wallClock()): void {
   const s = g.state;
   const due = s.opportunities.pending.filter((p) => p.dueSec <= s.time.worldSec);
   for (const p of due) {

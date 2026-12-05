@@ -8,6 +8,7 @@ import { itemCount, removeItem } from './inventory';
 import { effectiveLuck } from './luck';
 import { skillLevel } from './skills';
 import { amount } from '../numText';
+import { wallClock } from '../clock';
 
 // Refinement runes on equipment slots. See docs/SPEC.md (M2) §3.
 
@@ -27,7 +28,7 @@ export function refineChance(g: GameContext, slot: EquipSlot): number {
 export function daoRefineCost(state: GameState, level: number): ReturnType<typeof refineCost> {
   const cost = refineCost(level);
   // The Earth's Heart: the first of the day is free.
-  if (atUnity(state, 'magma') && state.daoPowers.magmaDay !== localDateKey(Date.now())) return { ...cost, stones: 0 };
+  if (atUnity(state, 'magma') && state.daoPowers.magmaDay !== localDateKey(wallClock())) return { ...cost, stones: 0 };
   return { ...cost, stones: Math.round(cost.stones * (1 - abilityValue(state, 'magma') / 100)) };
 }
 
@@ -49,7 +50,7 @@ export function attemptRefine(g: GameContext, slot: EquipSlot): boolean | null {
   const successChance = refineChance(g, slot);
   removeItem(s, REFINING_STONE, cost.refiningStones);
   spendStones(s, cost.stones, 'Refining gear');
-  if (atUnity(s, 'magma')) s.daoPowers.magmaDay = localDateKey(Date.now());
+  if (atUnity(s, 'magma')) s.daoPowers.magmaDay = localDateKey(wallClock());
   addStat(s, 'refineAttempts');
 
   if (nextFloat(s.rng) < successChance) {

@@ -6,6 +6,7 @@ import type { SlotSummary } from '../../platform/cloudSaves';
 import { BrandRoundel, RealmEmblem } from '../art/Art';
 import { ConfirmButton } from '../components';
 import { reloadToNewest } from '../pwa/reloadToNewest';
+import { RankedSeasonCard } from './RankedSeason';
 import { useSession } from './useSession';
 
 function duration(sec: number): string {
@@ -109,6 +110,8 @@ export function CharacterSelect() {
           ),
         )}
       </ul>
+
+      <RankedSeasonCard busy={busy} run={run} />
 
       <footer className="roster-foot">
         <span className="faint text-xs">

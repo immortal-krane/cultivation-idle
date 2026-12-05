@@ -10,6 +10,7 @@ import { spendStones, type GameContext, type GameState } from '../state';
 import { gainInsightSpilling } from './dao';
 import { addItem } from './inventory';
 import { goodsAt, worldDao, worldDev, worldKeyLit, worldStage } from './worldGrowth';
+import { wallClock } from '../clock';
 
 /**
  * Expeditions (roadmap stage 42, release 4; the owner's choice of 2026-11-15): a ship from one of your
@@ -51,7 +52,7 @@ export function expeditionBlocker(s: GameState, from: string, to: string, toRegi
   return null;
 }
 
-export function sendExpedition(g: GameContext, from: string, to: string, toRegion: string, now = Date.now()): boolean {
+export function sendExpedition(g: GameContext, from: string, to: string, toRegion: string, now = wallClock()): boolean {
   const s = g.state;
   if (expeditionBlocker(s, from, to, toRegion)) return false;
   const hours = expeditionHours(worldDev(s, from)!.region, toRegion);
@@ -63,7 +64,7 @@ export function sendExpedition(g: GameContext, from: string, to: string, toRegio
 }
 
 /** Ships home: what they bring back. */
-export function tickExpeditions(g: GameContext, now = Date.now()): void {
+export function tickExpeditions(g: GameContext, now = wallClock()): void {
   const s = g.state;
   const list = s.legacy.expeditions ?? [];
   if (!list.some((e) => e.back <= now)) return;

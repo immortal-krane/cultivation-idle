@@ -17,6 +17,7 @@ import { canPerform, completeAction, effectiveInterval } from './skills';
 import { localDateKey } from './time';
 import { UNIVERSE_REALM } from '../../data/universe';
 import { realmTitle } from '../../data/realms';
+import { wallClock } from '../clock';
 
 // Dao abilities (data/daoAbilities.ts): which are awake, and how strong. What each one does in a fight
 // is at the moment it happens, in systems/combat.ts.
@@ -159,7 +160,7 @@ export function waitSpeed(state: GameState): number {
 }
 
 /** The band of the player's own day an ability is watching, so the bonuses change when it turns. */
-export function clockBand(now = Date.now()): string {
+export function clockBand(now = wallClock()): string {
   const hour = new Date(now).getHours();
   return `${hour >= SUN_HOURS[0] && hour < SUN_HOURS[1]}:${hour >= HIGH_NOON_UNTIL}:${hour >= MOON_HOURS[0] && hour < MOON_HOURS[1]}:${isFullMoon(now)}`;
 }
@@ -170,14 +171,14 @@ const LUNAR_MONTH_DAYS = 29.53059;
 const HIGH_NOON_UNTIL = 18;
 
 /** Whether tonight is one of the nights around a real full moon. */
-export function isFullMoon(now = Date.now()): boolean {
+export function isFullMoon(now = wallClock()): boolean {
   const days = (now - NEW_MOON_MS) / 86_400_000;
   const age = ((days % LUNAR_MONTH_DAYS) + LUNAR_MONTH_DAYS) % LUNAR_MONTH_DAYS;
   return Math.abs(age - LUNAR_MONTH_DAYS / 2) <= 1;
 }
 
 /** The abilities that run by themselves as time passes. */
-export function tickDaoUtility(ctx: GameContext, dt: number, offline: boolean, now = Date.now()): void {
+export function tickDaoUtility(ctx: GameContext, dt: number, offline: boolean, now = wallClock()): void {
   const s = ctx.state;
   const powers = s.daoPowers;
   // The sun and moon: bonuses are worked out once, so they have to be told when the hour turns.
@@ -250,7 +251,7 @@ function longestWait(state: GameState): { kind: 'egg' | 'crop'; index: number; l
 }
 
 /** Why River and Banks cannot step ahead now, or null. */
-export function stepAheadBlocker(state: GameState, now = Date.now()): string | null {
+export function stepAheadBlocker(state: GameState, now = wallClock()): string | null {
   if (!abilityValue(state, 'spacetime')) return 'River and Banks is not awake.';
   const used = state.daoPowers.stepDay === localDateKey(now) ? state.daoPowers.stepUsed : 0;
   if (used >= (atUnity(state, 'spacetime') ? 2 : 1)) return 'You have stepped ahead today. Tomorrow.';
@@ -259,7 +260,7 @@ export function stepAheadBlocker(state: GameState, now = Date.now()): string | n
 }
 
 /** Step ahead on the longest wait. Its next tick finishes it, if this was enough. */
-export function stepAhead(ctx: GameContext, now = Date.now()): boolean {
+export function stepAhead(ctx: GameContext, now = wallClock()): boolean {
   const s = ctx.state;
   if (stepAheadBlocker(s, now)) return false;
   const wait = longestWait(s)!;
@@ -273,7 +274,7 @@ export function stepAhead(ctx: GameContext, now = Date.now()): boolean {
 }
 
 /** Whether Knotted Thread can still turn a failed check today, spending it if so. */
-export function knottedThread(ctx: GameContext, now = Date.now()): boolean {
+export function knottedThread(ctx: GameContext, now = wallClock()): boolean {
   const s = ctx.state;
   const fate = abilityValue(s, 'fate');
   if (!fate) return false;
@@ -305,7 +306,7 @@ export function daoAbilitySources(state: GameState): { source: string; modifiers
   if (yin) add('yin', [{ key: 'stabilityPct', value: yin }, { key: 'turbulenceDecayPct', value: yin }]);
   const oblivion = abilityExtra(state, 'oblivion');
   if (oblivion) add('oblivion', [{ key: 'heartDemonResist', value: oblivion }]);
-  const hour = new Date().getHours();
+  const hour = new Date(wallClock()).getHours();
   const sun = abilityValue(state, 'sun');
   if (sun && hour >= SUN_HOURS[0] && hour < (atUnity(state, 'sun') ? HIGH_NOON_UNTIL : SUN_HOURS[1])) add('sun', [{ key: 'cultivationPct', value: sun }, { key: 'attackPct', value: sun }, { key: 'skillSpeedPct', value: sun }]);
   const moon = abilityValue(state, 'moon');

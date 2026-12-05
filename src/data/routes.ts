@@ -35,8 +35,8 @@ export interface RouteDef {
   rebirth: string;
   rebirthMods: Modifier[];
   art: { name: string; text: string };
-  /** The manual that eases its trials (never needed). */
-  eases: string;
+  /** The manuals that ease its trials (never needed): any one held is enough, or 'guard' for any guard body method. */
+  eases: string[] | 'guard';
 }
 
 // ── The Nine-Turn Core ───────────────────────────────────────────────
@@ -115,7 +115,7 @@ export const ROUTES: RouteDef[] = [
     rebirth: 'Every later life starts with the first turn already cast: purity cap +1.',
     rebirthMods: [{ key: 'purityCapFlat', value: 1 }],
     art: { name: 'Ninth Revolution', text: 'Your first plain strike at each foe lands ×(1 + Qi purity ÷ 200).' },
-    eases: 'deepWellScripture',
+    eases: ['deepWellScripture', 'heavenSplittingBreath'],
   },
   {
     id: 'unbrokenFrame',
@@ -158,7 +158,7 @@ export const ROUTES: RouteDef[] = [
     rebirth: 'Every later life starts with the first room lit: the soul grows 10% faster.',
     rebirthMods: [{ key: 'soulPacePct', value: 10 }],
     art: { name: 'Lantern-Light Verdict', text: `Your first plain strike at a foe carrying an element mark lands ×${LANTERN_VERDICT_MULT}, once a fight.` },
-    eases: 'sm_pressingMountainGaze',
+    eases: ['sm_pressingMountainGaze', 'sm_heavenPressingWill'],
   },
 ];
 

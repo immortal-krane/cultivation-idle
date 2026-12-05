@@ -27,6 +27,13 @@ export function pavilionFloor(techniqueId: string): number | null {
   return shelved.get(techniqueId) ?? null;
 }
 
+let scrolls: Map<string, string> | null = null;
+/** The scroll that teaches a technique, or null (a path's own arts are taught by walking it). */
+export function scrollFor(techniqueId: string): string | null {
+  scrolls ??= new Map(Object.values(ITEMS).flatMap((i) => (i.teaches?.kind === 'technique' ? [[i.teaches.id, i.id] as [string, string]] : [])));
+  return scrolls.get(techniqueId) ?? null;
+}
+
 export function howToLearn(t: TechniqueDef): string {
   const path = PATHS[t.path];
   if (t.innate) {

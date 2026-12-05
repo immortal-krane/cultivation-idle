@@ -83,3 +83,54 @@ test.describe('the belt says what it costs', () => {
     await expect(page.getByLabel('Technique slot 2')).not.toHaveValue('');
   });
 });
+
+// Roadmap stage 52: an art set against what a slot holds, on its own card so the list stays put,
+// and an art you do not know leading to where its scroll is found, with the way back.
+test.describe('arts against the belt, and where they are taught', () => {
+  test('a full belt compares an art with a slot of your choice and puts it there', async ({ page }) => {
+    const save = JSON.parse(starvedFormation());
+    await openTechniques(page, JSON.stringify(save));
+    // Pinned by its own id: the button's name changes once it is pressed.
+    const key = await page.locator('[data-focus^="art:"]', { has: page.getByRole('button', { name: 'Compare with your belt' }) }).first().getAttribute('data-focus');
+    const card = page.locator(`[data-focus="${key}"]`).first();
+    await card.getByRole('button', { name: 'Compare with your belt' }).click();
+    const against = card.getByLabel(/^Compare .* with a belt slot$/);
+    await expect(against).toBeVisible();
+    await against.selectOption('2');
+    await expect(card.getByText(/^Cooldown: /)).toBeVisible();
+    const id = key!.slice('art:'.length);
+    await card.getByRole('button', { name: 'Put it in slot 3' }).click();
+    await expect(page.getByLabel('Technique slot 3')).toHaveValue(id);
+  });
+
+  test('an art you do not know goes to where its scroll is found, and Back finds its card again', async ({ page }) => {
+    await openTechniques(page, starvedFormation());
+    await page.getByRole('tab', { name: 'Paths and arts' }).click();
+    await page.getByLabel('Path', { exact: true }).selectOption('all');
+    await page.getByLabel('Show', { exact: true }).selectOption('now');
+    const folds = page.locator('details.art-fold > summary');
+    const card = page.locator('.card.locked').filter({ has: page.getByRole('button', { name: /^Go: / }) }).first();
+    for (let i = 0; i < (await folds.count()) && !(await card.isVisible().catch(() => false)); i++) await folds.nth(i).click();
+    const key = (await card.getAttribute('data-focus'))!;
+    await card.getByRole('button', { name: /^Go: / }).click();
+    const back = page.getByRole('button', { name: 'Back to your martial arts' });
+    await expect(back).toBeVisible();
+    await back.click();
+    await expect(page.locator(`[data-focus="${key}"]`)).toBeVisible();
+  });
+});
+
+// The Report Bug button ("Between the stages" on the roadmap): from the sidebar on any page, a note to
+// read over and copy, naming the page it was opened on.
+test('Report a bug opens from the sidebar with the page filled in and what you write', async ({ page }) => {
+  await openTechniques(page, starvedFormation());
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Report a bug' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Report a bug' });
+  await dialog.getByLabel('What happened').fill('the belt emptied');
+  const report = dialog.getByLabel('The report');
+  await expect(report).toContainText('Page: techniques');
+  await expect(report).toContainText('What happened: the belt emptied');
+  await expect(dialog.getByRole('button', { name: 'Copy the report' })).toBeVisible();
+});

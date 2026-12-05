@@ -218,6 +218,11 @@ function finish(g: GameContext, id: RouteId): void {
   g.invalidate();
 }
 
+/** Whether the manual or method held is one that eases this route (never needed). */
+export function easedBy(def: RouteDef, held: string | null | undefined): boolean {
+  return !!held && Array.isArray(def.eases) && def.eases.includes(held);
+}
+
 // ── The Nine-Turn Core ───────────────────────────────────────────────
 
 /** The qi one recasting spends, from the qi cultivated in the stage under way: a share of what the stage asks for. */
@@ -226,7 +231,7 @@ export function recastCost(state: GameState): number {
 }
 
 export function recastChance(state: GameState): number {
-  const eased = state.player.manual === ROUTE_BY_ID.nineTurnCore.eases ? RECAST_EASED : 0;
+  const eased = easedBy(ROUTE_BY_ID.nineTurnCore, state.player.manual) ? RECAST_EASED : 0;
   return Math.min(RECAST_MAX, RECAST_BASE + state.circulation.purity / RECAST_PURITY_DIV + eased);
 }
 
@@ -312,7 +317,7 @@ export function lanternChance(state: GameState, answer: LanternAnswer): number {
   const trick = roomDemon(state);
   if (!trick) return 0;
   if (ANSWER_FOR[trick] !== answer) return LANTERN_WRONG;
-  const eased = state.soul.method === ROUTE_BY_ID.dreamingLantern.eases ? LANTERN_EASED : 0;
+  const eased = easedBy(ROUTE_BY_ID.dreamingLantern, state.soul.method) ? LANTERN_EASED : 0;
   return Math.min(LANTERN_MAX, LANTERN_RIGHT + state.soul.clarity / LANTERN_CLARITY_DIV + eased);
 }
 

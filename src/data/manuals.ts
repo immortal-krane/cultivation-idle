@@ -1,4 +1,5 @@
 import { CATALOGUE_MANUALS } from './catalogueArts';
+import { gradeForRealm } from './grades';
 import type { CultivationManualDef } from './types';
 
 const list: CultivationManualDef[] = [
@@ -311,6 +312,96 @@ list.push(
     ],
     description: 'Qi that runs like a current around a stone and will not let go of it. The element marks your arts leave last half as long again, so reactions come easier; plain strikes land a little lighter.',
     own: { style: 'control', drawback: 'Attack −6%.', source: 'boss', markSecMult: 1.5 },
+  },
+);
+
+// The early and late tiers of the same three styles (roadmap stage 64): Qi Refining to Foundation,
+// and Spirit Severing to Void Refinement. Each says what it costs; the late burst manual eases the
+// Nine-Turn Core as the Deep Well Scripture does (data/routes.ts).
+list.push(
+  {
+    id: 'cinderSparkMethod',
+    name: 'Cinder Spark Method',
+    grade: gradeForRealm(1), realm: 1,
+    element: null,
+    cultivationMult: 1.65,
+    modifiers: [
+      { key: 'critChancePct', value: 6 },
+      { key: 'attackPct', value: 6 },
+      { key: 'qiRegenPct', value: -12 },
+    ],
+    description: 'Qi struck like flint: a spark at a time, each one hot. You find the gap sooner; your qi comes back slower.',
+    own: { style: 'burst', drawback: 'Qi regeneration −12%.', source: 'boss' },
+  },
+  {
+    id: 'slowSpringBreathing',
+    name: 'Slow Spring Breathing',
+    grade: gradeForRealm(1), realm: 1,
+    element: null,
+    cultivationMult: 1.6,
+    modifiers: [
+      { key: 'qiRegenPct', value: 15 },
+      { key: 'hpRegenPct', value: 15 },
+      { key: 'attackPct', value: -4 },
+    ],
+    description: 'Breath that rises like a spring under a stone, slow and never failing. You recover between blows; your own land a little lighter.',
+    own: { style: 'sustain', drawback: 'Attack −4%.', source: 'pavilion' },
+  },
+  {
+    id: 'reedBendingCirculation',
+    name: 'Reed-Bending Circulation',
+    grade: gradeForRealm(2), realm: 2,
+    element: null,
+    cultivationMult: 1.7,
+    modifiers: [
+      { key: 'accuracyPct', value: 8 },
+      { key: 'evasionPct', value: 6 },
+      { key: 'attackSpeedPct', value: -6 },
+    ],
+    description: 'Qi that bends with the current like a reed and springs back. The element marks your arts leave last a third longer; your own blows come a little slower.',
+    own: { style: 'control', drawback: 'Attack speed −6%.', source: 'boss', markSecMult: 1.3 },
+  },
+  {
+    id: 'heavenSplittingBreath',
+    name: 'Heaven-Splitting Breath',
+    grade: gradeForRealm(5), realm: 5,
+    element: null,
+    cultivationMult: 2.45,
+    modifiers: [
+      { key: 'attackPct', value: 14 },
+      { key: 'critChancePct', value: 6 },
+      { key: 'turbulenceDecayPct', value: -20 },
+    ],
+    description: 'One breath drawn as if to split the sky, and let out in a single blow. You strike very hard; the qi settles slower after each stage. It eases the Nine-Turn Core.',
+    own: { style: 'burst', drawback: 'Turbulence settles 20% slower.', source: 'boss' },
+  },
+  {
+    id: 'unendingTideCanon',
+    name: 'Unending Tide Canon',
+    grade: gradeForRealm(6), realm: 6,
+    element: null,
+    cultivationMult: 2.5,
+    modifiers: [
+      { key: 'lifestealPct', value: 4 },
+      { key: 'hpRegenPct', value: 20 },
+      { key: 'critChancePct', value: -5 },
+    ],
+    description: 'Qi that goes out and comes back like the tide, taking a little of the shore each time. Your blows mend you; they rarely find the gap.',
+    own: { style: 'sustain', drawback: 'Critical chance −5%.', source: 'pavilion' },
+  },
+  {
+    id: 'stillLakeMandate',
+    name: 'Still Lake Mandate',
+    grade: gradeForRealm(6), realm: 6,
+    element: null,
+    cultivationMult: 2.5,
+    modifiers: [
+      { key: 'evasionPct', value: 10 },
+      { key: 'qiShieldPct', value: 12 },
+      { key: 'attackPct', value: -8 },
+    ],
+    description: 'A lake so still a stone thrown in leaves no ring. The element marks your arts leave last three quarters longer again, and blows slide off you; your own strike lighter.',
+    own: { style: 'control', drawback: 'Attack −8%.', source: 'boss', markSecMult: 1.75 },
   },
 );
 

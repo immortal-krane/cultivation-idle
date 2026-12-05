@@ -275,6 +275,7 @@ import { startDaoTrial } from './systems/daoTrials';
 import type { DaoTrialId } from '../data/daoTrials';
 import { DUNGEON_BY_ID } from '../data/dungeons';
 import { toggleFavourite } from './systems/presets';
+import { wallClock } from './clock';
 
 export const TICK_SEC = 0.05;
 /** The step time away is caught up in while a fight is going on. */
@@ -432,16 +433,16 @@ export class Game implements GameContext {
   }
 
   /** Load the local save for this key (or start fresh) and catch up on time away. */
-  static load(storageKey: string, now = Date.now()): Game {
+  static load(storageKey: string, now = wallClock(), seed = newSeed()): Game {
     const saved = loadFromStorage(storageKey);
-    return Game.fromState(saved ?? createInitialState(newSeed(), now), storageKey, now);
+    return Game.fromState(saved ?? createInitialState(seed, now), storageKey, now);
   }
 
   /**
    * `deferCatchUp`: leave the time away for the caller to catch up in slices (startCatchUp), then
    * call settleAfterAway (the session does, so its loading screen keeps moving).
    */
-  static fromState(state: GameState, storageKey: string, now = Date.now(), opts: { deferCatchUp?: boolean } = {}): Game {
+  static fromState(state: GameState, storageKey: string, now = wallClock(), opts: { deferCatchUp?: boolean } = {}): Game {
     const game = new Game(state, storageKey);
     if (state.created) {
       // A full level whose qi a manual switch had scattered (setManual, Laughterer 2026-11-12): it is
@@ -487,12 +488,12 @@ export class Game implements GameContext {
   }
 
   blow(b: Blow): void {
-    this.blows.push({ ...b, id: ++this.blowSeq, at: Date.now() });
+    this.blows.push({ ...b, id: ++this.blowSeq, at: wallClock() });
     if (this.blows.length > 24) this.blows.splice(0, this.blows.length - 24);
   }
 
   log(text: string, kind: LogKind = 'info'): void {
-    const entry: LogEntry = { id: ++this.logSeq, time: Date.now(), text, kind };
+    const entry: LogEntry = { id: ++this.logSeq, time: wallClock(), text, kind };
     this.state.log.push(entry);
     const cap = this.awayCapture;
     if (cap) {
@@ -574,7 +575,7 @@ export class Game implements GameContext {
     this.guard('tickProjection', () => tickProjection(this, dt));
     this.guard('tickDuty', () => tickDuty(this));
     this.guard('tickGuard', () => tickGuard(this, dt));
-    this.guard('tickEnlightenment', () => tickEnlightenment(this, dt, offline, this.replayClock ?? Date.now()));
+    this.guard('tickEnlightenment', () => tickEnlightenment(this, dt, offline, this.replayClock ?? wallClock()));
     this.guard('tickDaos', () => tickDaos(this, dt));
     this.guard('tickOpportunities', () => tickOpportunities(this, dt));
     this.guard('tickFarming', () => tickFarming(this, dt));
@@ -592,11 +593,11 @@ export class Game implements GameContext {
     this.guard('tickAuction', () => tickAuction(this));
     this.guard('tickStandingOrder', () => tickStandingOrder(this));
     this.guard('tickRoutes', () => tickRoutes(this));
-    this.guard('tickInvasion', () => tickInvasion(this, this.replayClock ?? Date.now()));
+    this.guard('tickInvasion', () => tickInvasion(this, this.replayClock ?? wallClock()));
     this.guard('tickWilds', () => tickWilds(this));
     this.guard('tickFinds', () => tickFinds(this));
     this.guard('tickArcs', () => tickArcs(this));
-    this.guard('tickHeaven', () => tickHeaven(this, this.replayClock ?? Date.now()));
+    this.guard('tickHeaven', () => tickHeaven(this, this.replayClock ?? wallClock()));
     this.guard('tickJealousy', () => tickJealousy(this, dt));
     this.guard('tickSeclusion', () => tickSeclusion(this));
     this.guard('tickLineage', () => tickLineage(this));
@@ -929,7 +930,7 @@ export class Game implements GameContext {
   }
 
   createCharacter(opts: CharacterOptions): void {
-    const now = Date.now();
+    const now = wallClock();
     // The prologue may already have been read, on the creation screen before this cultivator existed.
     const prologueRead = this.state.tutorial.seen.includes(PROLOGUE_INTRO);
     createCharacter(this.state, opts);
@@ -1487,7 +1488,7 @@ export class Game implements GameContext {
 
   /** Ask to be reminded when something opens, or take it back. Returns whether it is now asked for. */
   toggleRemindMe(key: string, title: string, at: number): boolean {
-    const on = toggleRemindMe(this.state, key, title, at, Date.now());
+    const on = toggleRemindMe(this.state, key, title, at, wallClock());
     this.commit();
     return on;
   }
@@ -1680,7 +1681,7 @@ export class Game implements GameContext {
   // Circulation
   guide(touch = false): GuideResult {
     const result = guideQi(this, touch);
-    if (result.result !== 'none') this.lastGuide = { result: result.result, at: Date.now(), point: result.result === 'resonance' ? result.point : undefined };
+    if (result.result !== 'none') this.lastGuide = { result: result.result, at: wallClock(), point: result.result === 'resonance' ? result.point : undefined };
     this.emit();
     return result;
   }
@@ -1881,7 +1882,7 @@ export class Game implements GameContext {
 
   runTournament(tier: TournamentTier = 'outer'): TournamentReport | null {
     if (this.maskShuts('sect')) return null;
-    const report = runTournament(this, Date.now(), tier);
+    const report = runTournament(this, wallClock(), tier);
     if (report) this.tournamentReport = report;
     this.commit();
     this.save();
@@ -1896,26 +1897,26 @@ export class Game implements GameContext {
   // Secret realms
   /** Open a realm with its seal (systems/secretRealm.ts): once a day, whenever you choose. */
   enterWithSeal(realmId: string): void {
-    enterWithSeal(this, realmId, Date.now());
+    enterWithSeal(this, realmId, wallClock());
     this.commit();
     this.save();
   }
 
   enterSecretRealm(realmId: string): void {
-    enterSecretRealm(this, realmId, Date.now());
+    enterSecretRealm(this, realmId, wallClock());
     this.commit();
     this.save();
   }
 
   chooseFloor(choiceId: string): void {
-    chooseFloor(this, choiceId, Date.now());
+    chooseFloor(this, choiceId, wallClock());
     this.commit();
     this.save();
   }
 
   // World boss
   assaultWorldBoss(): WorldBossAssault | null {
-    const result = assaultWorldBoss(this, Date.now());
+    const result = assaultWorldBoss(this, wallClock());
     this.lastWorldBossAssault = result;
     this.commit();
     this.save();
@@ -1930,7 +1931,7 @@ export class Game implements GameContext {
 
   // Sect war
   fightWarBattle(): WarBattleResult | null {
-    const result = fightWarBattle(this, Date.now());
+    const result = fightWarBattle(this, wallClock());
     this.lastWarBattle = result;
     this.commit();
     this.save();
@@ -2123,7 +2124,7 @@ export class Game implements GameContext {
 
   /** Spend a held enlightenment (roadmap stage 59): on your qi, one Dao, or a craft's ceiling this life. */
   spendInsight(on: { qi: true } | { dao: DaoId } | { craft: SkillId }): boolean {
-    const now = this.replayClock ?? Date.now();
+    const now = this.replayClock ?? wallClock();
     const ok = 'qi' in on ? spendOnQi(this, now) : 'dao' in on ? spendOnDao(this, on.dao, now) : spendOnCraft(this, on.craft, now);
     this.commit();
     this.save();
@@ -2555,7 +2556,7 @@ export class Game implements GameContext {
 
   // Dao companions
   giveCompanionGift(id: string, itemId: string, qty = 1): void {
-    const points = giveGift(this, id, itemId, Date.now(), qty);
+    const points = giveGift(this, id, itemId, wallClock(), qty);
     if (points !== null) {
       // At a full bond, gifts go on as favours owed (roadmap stage 60).
       if (points > 0) bankFavour(this, id);
@@ -2571,7 +2572,7 @@ export class Game implements GameContext {
   }
 
   spendTimeWith(id: string): void {
-    if (spendTime(this, id, Date.now()) !== null) {
+    if (spendTime(this, id, wallClock()) !== null) {
       bankFavour(this, id);
       this.save();
     }
@@ -3089,7 +3090,7 @@ export class Game implements GameContext {
   /** Enter this week's Open Tournament on the Martial Stage and fight it through. */
   enterOpenTournament(): OpenTournamentReport | null {
     if (this.maskShuts('stage')) return null;
-    const r = runOpenTournament(this, Date.now());
+    const r = runOpenTournament(this, wallClock());
     if (r) {
       this.commit();
       this.save();
@@ -3175,14 +3176,14 @@ export class Game implements GameContext {
   }
 
   /** An afternoon with a disciple of your lineage: closeness, once a day. */
-  spendTimeWithDisciple(uid: number, now = Date.now()): string | null {
+  spendTimeWithDisciple(uid: number, now = wallClock()): string | null {
     const r = spendTimeWithDisciple(this, uid, now);
     this.commit();
     return r;
   }
 
   giveToLineageDisciple(uid: number, itemId: string): boolean {
-    return this.did(giveToLineageDisciple(this, uid, itemId, Date.now()));
+    return this.did(giveToLineageDisciple(this, uid, itemId, wallClock()));
   }
 
   /** Bring a disciple into your fights, or (null) send them back to their training. */
@@ -3445,7 +3446,7 @@ export class Game implements GameContext {
 
   // ── Your own sect (docs/SPEC.md (M9) §2) ───────────────────────
   foundOwnSect(name: string, alignment: Alignment, specialty: string): boolean {
-    const ok = foundSect(this, name, alignment, specialty, Date.now());
+    const ok = foundSect(this, name, alignment, specialty, wallClock());
     this.commit();
     return ok;
   }
@@ -3489,7 +3490,7 @@ export class Game implements GameContext {
 
   /** Name the terms of a beaten sect's peace (systems/ownSect.ts). */
   takePeaceTerms(sectId: string, term: PeaceTerm): string | null {
-    const r = takeTerms(this, sectId, term, Date.now());
+    const r = takeTerms(this, sectId, term, wallClock());
     this.commit();
     return r;
   }
@@ -3860,7 +3861,7 @@ export class Game implements GameContext {
   }
 
   rerollFortune(): void {
-    if (rerollFortune(this, Date.now()) !== null) this.save();
+    if (rerollFortune(this, wallClock()) !== null) this.save();
     this.commit();
   }
 
@@ -3888,12 +3889,12 @@ export class Game implements GameContext {
 
   /** Duel another player's cultivator by the build they published. */
   challengeCultivator(e: RankingEntry, me: { userId: string; slot: number } | null): ReturnType<typeof challengeCultivator> {
-    return this.did(challengeCultivator(this, e, me, Date.now()));
+    return this.did(challengeCultivator(this, e, me, wallClock()));
   }
 
   /** A gift from a friend, opened on the server: what it holds, by your realm (systems/gifts.ts). */
   receiveGift(kind: GiftKind, line: number, from: string): string {
-    const said = receiveGift(this, kind, line, from, Date.now());
+    const said = receiveGift(this, kind, line, from, wallClock());
     this.commit();
     this.save();
     return said;
@@ -3904,7 +3905,7 @@ export class Game implements GameContext {
    * each said, and whether the save was written, so the caller settles them only then.
    */
   payReceipts(receipts: Receipt[]): { said: string[]; saved: boolean } {
-    const now = Date.now();
+    const now = wallClock();
     const said = receipts.map((r) => payReceipt(this, r, now)).filter((x): x is string => x !== null);
     this.commit();
     return { said, saved: this.saveNow() };
@@ -3940,7 +3941,7 @@ export class Game implements GameContext {
 
   // The realms past Dao Ancestor (systems/beyond.ts)
   seatThrone(ids: DaoId[]): boolean {
-    return this.did(seatThrone(this, ids, Date.now()));
+    return this.did(seatThrone(this, ids, wallClock()));
   }
 
   chooseSupremeDao(id: DaoId): boolean {
@@ -3968,7 +3969,7 @@ export class Game implements GameContext {
   }
 
   stepOutsideTime(kind: Quickening): boolean {
-    return this.did(quickenTime(this, kind, Date.now()));
+    return this.did(quickenTime(this, kind, wallClock()));
   }
 
   temperInPrimordialQi(slot: EquipSlot): boolean {
@@ -3980,11 +3981,11 @@ export class Game implements GameContext {
   }
 
   askTribute(kind: Tribute): boolean {
-    return this.did(receiveTribute(this, kind, Date.now()));
+    return this.did(receiveTribute(this, kind, wallClock()));
   }
 
   faceChaosTribulation(): boolean {
-    return this.did(!!faceChaosStorm(this, Date.now()));
+    return this.did(!!faceChaosStorm(this, wallClock()));
   }
 
   drawOriginWell(): boolean {
@@ -3992,15 +3993,15 @@ export class Game implements GameContext {
   }
 
   setPrinciples(ids: string[]): boolean {
-    return this.did(rewritePrinciples(this, ids, Date.now()));
+    return this.did(rewritePrinciples(this, ids, wallClock()));
   }
 
   remakeEpoch(which: UniverseKey, index: number, shapeId: string): boolean {
-    return this.did(remakeShape(this, which, index, shapeId, Date.now()));
+    return this.did(remakeShape(this, which, index, shapeId, wallClock()));
   }
 
   bringBackShape(friend: string, shapeId: string): boolean {
-    return this.did(borrowShape(this, friend, shapeId, Date.now()));
+    return this.did(borrowShape(this, friend, shapeId, wallClock()));
   }
 
   /** The Path Beyond the Dao (systems/beyondPath.ts). */
@@ -4050,7 +4051,7 @@ export class Game implements GameContext {
 
   // The immortal realms' own things (systems/immortal.ts)
   stepIntoRift(): boolean {
-    return this.did(!!enterRift(this, Date.now()));
+    return this.did(!!enterRift(this, wallClock()));
   }
 
   setAvatarWork(actionId: string | null): boolean {
@@ -4058,15 +4059,15 @@ export class Game implements GameContext {
   }
 
   lectureOn(dao: DaoId): boolean {
-    return this.did(giveLecture(this, dao, Date.now()));
+    return this.did(giveLecture(this, dao, wallClock()));
   }
 
   growCaveHeaven(): boolean {
-    return this.did(growCaveHeaven(this, Date.now()));
+    return this.did(growCaveHeaven(this, wallClock()));
   }
 
   pullThread(rivalId: string, cut: boolean): boolean {
-    return this.did(cut ? cutThread(this, rivalId, Date.now()) : strengthenThread(this, rivalId, Date.now()));
+    return this.did(cut ? cutThread(this, rivalId, wallClock()) : strengthenThread(this, rivalId, wallClock()));
   }
 
   fuseLaw(a: DaoId, b: DaoId): boolean {
@@ -4078,15 +4079,15 @@ export class Game implements GameContext {
   }
 
   claimTerritory(): boolean {
-    return this.did(claimTerritory(this, Date.now()));
+    return this.did(claimTerritory(this, wallClock()));
   }
 
   collectLandTribute(): boolean {
-    return this.did(collectLandTribute(this, Date.now()));
+    return this.did(collectLandTribute(this, wallClock()));
   }
 
   defendTerritory(): boolean {
-    return this.did(!!defendTerritory(this, Date.now()));
+    return this.did(!!defendTerritory(this, wallClock()));
   }
 
   recruitGuard(): boolean {
@@ -4102,11 +4103,11 @@ export class Game implements GameContext {
   }
 
   issueEdict(kind: Edict): boolean {
-    return this.did(issueEdict(this, kind, Date.now()));
+    return this.did(issueEdict(this, kind, wallClock()));
   }
 
   writeArt(name: string, daos: DaoId[]): boolean {
-    return this.did(writeArt(this, name, daos, Date.now()));
+    return this.did(writeArt(this, name, daos, wallClock()));
   }
 
   // Your universe (systems/universe.ts)
@@ -4141,19 +4142,19 @@ export class Game implements GameContext {
   }
 
   teachChild(uid: number): boolean {
-    return this.did(teachChild(this, uid, Date.now()));
+    return this.did(teachChild(this, uid, wallClock()));
   }
 
   giveToChild(uid: number, itemId: string): boolean {
-    return this.did(giveToChild(this, uid, itemId, Date.now()));
+    return this.did(giveToChild(this, uid, itemId, wallClock()));
   }
 
   giveToDisciple(uid: number, itemId: string): boolean {
-    return this.did(giveToDisciple(this, uid, itemId, Date.now()));
+    return this.did(giveToDisciple(this, uid, itemId, wallClock()));
   }
 
   takeElite(sectId: string, index: number): boolean {
-    return this.did(takeElite(this, sectId, index, Date.now()));
+    return this.did(takeElite(this, sectId, index, wallClock()));
   }
 
   setGateRoot(root: RootGrade | null): void {
@@ -4162,7 +4163,7 @@ export class Game implements GameContext {
   }
 
   spendTimeWithChild(uid: number): boolean {
-    return this.did(spendTimeWithChild(this, uid, Date.now()));
+    return this.did(spendTimeWithChild(this, uid, wallClock()));
   }
 
   setChildDuty(uid: number, duty: ChildDuty, townId: string | null = null): boolean {
@@ -4189,7 +4190,7 @@ export class Game implements GameContext {
   }
 
   fightSectBout(them: SectEntry, mine: { userId: string; slot: number } | null): { won: boolean; text: string } | null {
-    const r = fightBout(this, them, mine, Date.now());
+    const r = fightBout(this, them, mine, wallClock());
     this.commit();
     this.save();
     return r;
@@ -4227,19 +4228,19 @@ export class Game implements GameContext {
   }
 
   castReading(id: string): string | null {
-    const r = castReading(this, id, Date.now());
+    const r = castReading(this, id, wallClock());
     this.commit();
     return r;
   }
 
   contestTown(townId: string): ReturnType<typeof contestTown> {
-    return this.did(contestTown(this, townId, Date.now()));
+    return this.did(contestTown(this, townId, wallClock()));
   }
 
   // Festivals of the calendar (systems/festivals.ts)
   /** Keep the day's rite of the festival on now. */
   keepFestivalRite(): string | null {
-    const said = keepRite(this, Date.now());
+    const said = keepRite(this, wallClock());
     if (said) {
       this.commit();
       this.save();
@@ -4249,7 +4250,7 @@ export class Game implements GameContext {
 
   /** Guess the riddle on today's lantern. */
   guessRiddle(riddleId: string, answer: string): boolean | null {
-    const right = answerRiddle(this, riddleId, answer, Date.now());
+    const right = answerRiddle(this, riddleId, answer, wallClock());
     if (right !== null) {
       this.commit();
       this.save();
@@ -4259,7 +4260,7 @@ export class Game implements GameContext {
 
   /** Row in the Dragon Boat race, with the strokes pulled in time. */
   rowBoatRace(strokes: number): { place: number; purse: number } | null {
-    const r = rowRace(this, strokes, Date.now());
+    const r = rowRace(this, strokes, wallClock());
     if (r) {
       this.commit();
       this.save();
@@ -4697,7 +4698,7 @@ export class Game implements GameContext {
   saveNow(): boolean {
     if (!this.state.created) return false;
     const ok = saveToStorage(this.state, this.storageKey);
-    if (ok) this.lastSavedAt = Date.now();
+    if (ok) this.lastSavedAt = wallClock();
     // Said once when it starts failing and once when it works again, not every fifteen seconds.
     if (ok === this.saveFailed) {
       this.saveFailed = !ok;
@@ -4724,7 +4725,7 @@ export class Game implements GameContext {
 
   importSave(str: string): void {
     const state = importString(str);
-    state.lastUpdate = Date.now();
+    state.lastUpdate = wallClock();
     this.replaceState(state);
   }
 
@@ -4764,9 +4765,9 @@ export class Game implements GameContext {
     this.save();
   }
 
-  hardReset(): void {
+  hardReset(seed = newSeed()): void {
     clearStorage(this.storageKey);
-    this.state = createInitialState(newSeed(), Date.now());
+    this.state = createInitialState(seed, wallClock());
     this.offlineSummary = null;
     this.tribulationReport = null;
     this.commit();

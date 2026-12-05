@@ -8,6 +8,7 @@ import { ROLE_ORDER, ROLES, roleOf, type TechniqueRole } from '../../data/techni
 import type { PathId, TechniqueDef } from '../../data/types';
 import type { GameState } from '../../engine/state';
 import { GradeTag } from '../components';
+import { peekFocus } from '../focus';
 import { useGame } from '../useGame';
 
 /**
@@ -155,9 +156,12 @@ export function ArtBrowser({ order, Card }: { order: PathId[]; Card: ComponentTy
 
 /** One realm's arts. Closed to begin with, and its cards drawn only once it is opened: there are over a thousand. */
 function RealmFold({ realm, here, arts, known, Card }: { realm: number; here: boolean; arts: TechniqueDef[]; known: number; Card: ComponentType<{ t: TechniqueDef }> }) {
-  const [open, setOpen] = useState(false);
+  // Its cards are drawn at once when the page was asked to find one of its arts (Back from where it is
+  // taught), so the card is there to be found: the focus request (ui/focus.ts) then opens this fold.
+  // It never opens itself (ui/folds.test.ts).
+  const [drawn, setDrawn] = useState(() => arts.some((t) => peekFocus() === `art:${t.id}`));
   return (
-    <details className="art-fold" onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}>
+    <details className="art-fold" onToggle={(e) => setDrawn((e.target as HTMLDetailsElement).open)}>
       <summary className="muted">
         {REALMS[realm].name} <GradeTag grade={gradeForRealm(realm)} />
         {here && <span className="fold-here"> your realm</span>}
@@ -166,7 +170,7 @@ function RealmFold({ realm, here, arts, known, Card }: { realm: number; here: bo
           · {arts.length} {arts.length === 1 ? 'art' : 'arts'}, {known} comprehended
         </span>
       </summary>
-      {open && <div className="grid">{arts.map((t) => <Card key={t.id} t={t} />)}</div>}
+      {drawn && <div className="grid">{arts.map((t) => <Card key={t.id} t={t} />)}</div>}
     </details>
   );
 }

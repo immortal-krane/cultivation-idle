@@ -40,6 +40,7 @@ import { localDateKey } from './time';
 import { companionSlotCount } from './beasts';
 import { slotCount } from './treasures';
 import { amount } from '../numText';
+import { wallClock } from '../clock';
 
 /**
  * The Path Beyond the Dao: the power of each of the six realms past the Nameless One.
@@ -77,7 +78,7 @@ function oddsAgainst(ctx: GameContext, them: DuelStats): number {
 
 // ── Void Walker ──────────────────────────────────────────
 
-export function voidBlocker(state: GameState, now = Date.now()): string | null {
+export function voidBlocker(state: GameState, now = wallClock()): string | null {
   if (state.player.realm < VOID_REALM) return `From ${realmTitle(VOID_REALM)}.`;
   if (state.beyond.voidWalk) return 'You are out in the gaps already.';
   if (state.beyond.voidDay === localDateKey(now)) return 'You have walked the gaps today. Tomorrow.';
@@ -85,7 +86,7 @@ export function voidBlocker(state: GameState, now = Date.now()): string | null {
 }
 
 /** Set out: the walk is for today, whether you get far or not. */
-export function startVoidWalk(ctx: GameContext, now = Date.now()): boolean {
+export function startVoidWalk(ctx: GameContext, now = wallClock()): boolean {
   const s = ctx.state;
   if (voidBlocker(s, now)) return false;
   s.beyond.voidDay = localDateKey(now);
@@ -175,7 +176,7 @@ function ordinal(n: number): string {
 
 // ── Abyssal Origin ───────────────────────────────────────
 
-export function pactBlocker(state: GameState, id: string | null, now = Date.now()): string | null {
+export function pactBlocker(state: GameState, id: string | null, now = wallClock()): string | null {
   if (state.player.realm < PACT_REALM) return `From ${realmTitle(PACT_REALM)}.`;
   if (id !== null && !PACT_BY_ID[id]) return 'There is no such pact.';
   if (id === state.beyond.pact) return id ? 'You are sworn to it already.' : 'You are sworn to nothing.';
@@ -185,7 +186,7 @@ export function pactBlocker(state: GameState, id: string | null, now = Date.now(
 }
 
 /** Swear to a pact, or (with null) break the one you have. */
-export function swearPact(ctx: GameContext, id: string | null, now = Date.now()): boolean {
+export function swearPact(ctx: GameContext, id: string | null, now = wallClock()): boolean {
   const s = ctx.state;
   if (pactBlocker(s, id, now)) return false;
   s.beyond.pact = id;
@@ -212,7 +213,7 @@ export function beltSize(state: GameState): number {
 export const unboundTreasureSlots = (state: GameState) => (unbound(state, 'treasure') ? 1 : 0);
 export const unboundCompanionSlots = (state: GameState) => (unbound(state, 'companion') ? 1 : 0);
 
-export function unbindBlocker(state: GameState, what: Unbinding, now = Date.now()): string | null {
+export function unbindBlocker(state: GameState, what: Unbinding, now = wallClock()): string | null {
   if (state.player.realm < UNBIND_REALM) return `From ${realmTitle(UNBIND_REALM)}.`;
   if (state.beyond.unbound === what) return 'That one is untied already.';
   if (state.beyond.unboundDay === localDateKey(now)) return 'A rule takes a day to tie and untie. Tomorrow.';
@@ -231,7 +232,7 @@ function fitBelts(state: GameState): void {
 }
 
 /** Untie one rule. The one you untied before goes back on, and what it held goes back with it. */
-export function unbind(ctx: GameContext, what: Unbinding, now = Date.now()): boolean {
+export function unbind(ctx: GameContext, what: Unbinding, now = wallClock()): boolean {
   const s = ctx.state;
   if (unbindBlocker(s, what, now)) return false;
   s.beyond.unbound = what;
@@ -395,14 +396,14 @@ export function ladderOdds(ctx: GameContext): number {
   return oddsAgainst(ctx, ladderFoe(ctx.state));
 }
 
-export function ladderBlocker(state: GameState, now = Date.now()): string | null {
+export function ladderBlocker(state: GameState, now = wallClock()): string | null {
   if (state.player.realm < ETERNITY_REALM) return `From ${realmTitle(ETERNITY_REALM)}.`;
   if (state.beyond.ladder.shutDay === localDateKey(now)) return 'A rung has beaten you today. It will still be there tomorrow.';
   if (state.beyond.ladder.rung >= LADDER_MAX) return 'Nobody could count further.';
   return null;
 }
 
-export function climbLadder(ctx: GameContext, now = Date.now()): WalkStep | null {
+export function climbLadder(ctx: GameContext, now = wallClock()): WalkStep | null {
   const s = ctx.state;
   if (ladderBlocker(s, now)) return null;
   const won = simulateDuel(s.rng, playerDuelStats(ctx), ladderFoe(s), effectiveLuck(s, ctx.mods())).won;
