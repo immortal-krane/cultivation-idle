@@ -6,7 +6,7 @@ import { DAY_REAL_SEC } from '../data/time';
 import { NO_INK_LAYER } from './InkPass';
 import type { LandProfile } from './regions';
 import { skyAt, tint } from './sky';
-import { nextEase, SETTLE_SEC, WINDOW_SEC } from './smooth';
+import { middleFrame, nextEase, nextRecover, SETTLE_SEC, SMOOTH_FRAME_SEC, WINDOW_SEC, type Ease, type SmoothMemory } from './smooth';
 import { fbm, HALF } from './terrain';
 import { walkSkipped } from './skipped';
 import { mirrorFrame } from './alternate';
@@ -228,7 +228,7 @@ export function Clouds({ land, worldSec, cover = 1 }: { land: LandProfile; world
     [land, cover],
   );
   const materials = useMemo(
-    () => textures.map((map) => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, opacity: 0.9, side: THREE.DoubleSide })),
+    () => textures.map((map) => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, fog: false, opacity: 0.9, side: THREE.DoubleSide, forceSinglePass: true })),
     [textures],
   );
   useEffect(
@@ -398,26 +398,48 @@ export function FarMountains({ land, worldSec }: { land: LandProfile; worldSec: 
  * extra sharpness, then the mirrored water, then the lighter drawing. Frames from a hidden tab or a
  * stall longer than a quarter second are not counted, so a hitch is not mistaken for a slow machine.
  */
-export function KeepSmooth({ light, reflecting, crisp = false, onSharpness, onReflections, onLighter }: { light: boolean; reflecting: boolean; crisp?: boolean; onSharpness: () => void; onReflections: () => void; onLighter: () => void }) {
+export function KeepSmooth({ light, reflecting, crisp = false, memory, onEase }: {
+  light: boolean;
+  reflecting: boolean;
+  crisp?: boolean;
+  /** What has been given up and tried back this visit (smooth.ts), kept by the walk. */
+  memory: SmoothMemory;
+  /** Give `ease` up (back false) or try it again (back true). */
+  onEase: (ease: Exclude<Ease, null>, back: boolean) => void;
+}) {
   // The canvas's own pixel ratio is the walk's to set (WalkMode), or it would undo this.
   const dpr = useThree((st) => st.viewport.dpr);
-  const watch = useRef({ age: 0, sum: 0, n: 0 });
+  const watch = useRef({ age: 0, sum: 0, frames: [] as number[], smoothFor: 0 });
   useFrame((_, dt) => {
     const w = watch.current;
     if (document.hidden || dt > 0.25) return;
     w.age += dt;
     if (w.age < SETTLE_SEC) return;
     w.sum += dt;
-    w.n += 1;
+    w.frames.push(dt);
     if (w.sum < WINDOW_SEC) return;
-    const ease = nextEase(w.sum / w.n, { dpr, reflecting, light, crisp });
+    const middle = middleFrame(w.frames);
+    const span = w.sum;
     w.sum = 0;
-    w.n = 0;
-    if (ease === 'sharpness') onSharpness();
-    else if (ease === 'reflections') onReflections();
-    else if (ease === 'lighter') onLighter();
-    // Each change takes a moment to show in the frames: judge again from a fresh start.
-    if (ease) w.age = SETTLE_SEC - 1;
+    w.frames.length = 0;
+    const ease = nextEase(middle, { dpr, reflecting, light, crisp });
+    // Given up already, and the player has put it back (Lighter): theirs to choose, so left be.
+    if (ease && !memory.given.includes(ease)) {
+      memory.given.push(ease);
+      w.smoothFor = 0;
+      onEase(ease, false);
+      // Each change takes a moment to show in the frames: judge again from a fresh start.
+      w.age = SETTLE_SEC - 1;
+      return;
+    }
+    w.smoothFor = middle <= SMOOTH_FRAME_SEC ? w.smoothFor + span : 0;
+    const back = nextRecover(w.smoothFor, memory.given, memory.triedBack);
+    if (!back) return;
+    memory.given.pop();
+    memory.triedBack.push(back);
+    w.smoothFor = 0;
+    onEase(back, true);
+    w.age = SETTLE_SEC - 1;
   });
   return null;
 }

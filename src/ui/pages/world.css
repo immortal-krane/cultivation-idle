@@ -583,6 +583,16 @@
 .loading-what { color: var(--text-dim); font-size: var(--text-sm); letter-spacing: 0.06em; }
 /* The way in once the scene is ready: the one primary button here, apart from Next tip (LoadingScroll.tsx). */
 .loading-enter { min-width: 200px; min-height: 46px; font-size: var(--text-md); }
+/* The first moments of a walk's wait: the dark alone, at once, so nothing half-built shows. */
+.loading-cover { animation: none; }
+/* A model the walk needs would not load: which, and Retry or Return (LoadingScroll.tsx). */
+.loading-failed { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); max-width: 70ch; text-align: center; }
+.loading-failed p, .loading-failed ul { margin: 0; }
+.loading-failed ul { padding: 0; list-style: none; }
+.loading-file { color: var(--text-dim); overflow-wrap: anywhere; }
+.loading-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.loading-actions button { min-width: 140px; min-height: 44px; }
+.loading-return { min-height: 44px; }
 
 /* ── The map's mounting (docs/SPEC.md ("The redesign")) ──
    The painting mounted as a handscroll: a border of silk brocade, and a wooden roller with gilt

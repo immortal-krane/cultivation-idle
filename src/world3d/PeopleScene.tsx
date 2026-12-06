@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { angleDelta } from './controller';
 import { figureParts } from './figures';
@@ -16,6 +16,12 @@ import { castModelFor, townsfolkModelFor } from './playerModel';
 import type { Site } from './site';
 import { SiteScene } from './SiteScene';
 import type { Walker } from './walker';
+import { figurePatch } from './contact';
+import type { FootMarks } from './ContactShadows';
+import { useEntry } from './entry';
+
+/** How near where you arrive someone must be for the walk to wait for their model (entry.ts). */
+const PEOPLE_WAITED_WITHIN = 45;
 
 /**
  * The people of a region, drawn and moving (docs/SPEC.md (M19), M19.4).
@@ -51,7 +57,7 @@ interface Live {
   drill: boolean;
 }
 
-export function PeopleScene({ site, npcs, props, walker, still, ramp, worldSec, onNear }: { site: Site; npcs: Npc[]; props: Site['pieces']; walker: Walker; still: boolean; ramp: THREE.Texture; worldSec: () => number; onNear: (npc: Npc | null) => void }) {
+export function PeopleScene({ site, npcs, props, walker, still, ramp, worldSec, onNear, marks }: { site: Site; npcs: Npc[]; props: Site['pieces']; walker: Walker; still: boolean; ramp: THREE.Texture; worldSec: () => number; onNear: (npc: Npc | null) => void; /** Their contact shading (ContactShadows.tsx). */ marks?: FootMarks }) {
   const live = useRef<Live[]>(npcs.map((n, i) => ({ x: n.x, z: n.z, facing: n.facing, leg: 1, pause: (i % 3) * 1.3, phase: i * 1.7, moving: false, drill: false })));
   // The cast whose models have arrived (drawn from them), and whose will not (drawn as figures).
   const [modelled, setModelled] = useState<ReadonlyMap<string, boolean>>(new Map());
@@ -65,6 +71,18 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, worldSec, 
   const materials = useMemo(() => ({ body: bodyMaterial(ramp), ink: inkMaterial(0.03) }), [ramp]);
   const parts = useMemo(() => npcs.map((n) => figureParts(n.look)), [npcs]);
   const propSite = useMemo(() => ({ ...site, pieces: props }), [site, props]);
+  const urls = useMemo(() => npcs.map((n) => (n.castId ? castModelFor(n.castId) : n.model ? townsfolkModelFor(n.model) : null)), [npcs]);
+  // The walk waits for the models of the people about where you arrive (entry.ts), so they are
+  // there when it is shown, not stick figures swapped for them; those further off arrive as you walk.
+  const watch = useEntry();
+  const [start] = useState(() => ({ x: walker.mover.x, z: walker.mover.z }));
+  useLayoutEffect(() => {
+    if (!watch) return;
+    npcs.forEach((n, i) => {
+      const url = urls[i];
+      if (url && Math.hypot(n.x - start.x, n.z - start.z) < PEOPLE_WAITED_WITHIN) watch.expect(`cast:${url}`, 'The townsfolk', url, 'wait');
+    });
+  }, [watch, npcs, urls, start]);
 
   useFrame((_, raw) => {
     const dt = Math.min(raw, 0.1);
@@ -118,6 +136,7 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, worldSec, 
         g.position.set(p.x, y + bob, p.z);
         g.rotation.y = p.facing;
         g.scale.setScalar(n.look.height ?? 1);
+        if (toMe < 32) marks?.put(figurePatch(p.x, p.z, n.look.height ?? 1, 0.5));
       }
       // Arms: swinging as they walk, drilling a disciple's form, or at rest.
       let swing = 0;
@@ -146,13 +165,29 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, worldSec, 
 
   return (
     <>
-      {props.length > 0 && <SiteScene site={propSite} ramp={ramp} />}
+      {props.length > 0 && <SiteScene site={propSite} ramp={ramp} from={start} />}
       {npcs.map((n, i) => {
-        const url = n.castId ? castModelFor(n.castId) : n.model ? townsfolkModelFor(n.model) : null;
-        const drawn = !url || modelled.get(n.id) !== true;
+        const url = urls[i];
+        // In the walk, the drawn figure only for one with no model, or whose model will not load.
+        const drawn = !url || (watch ? modelled.get(n.id) === false : modelled.get(n.id) !== true);
         return (
           <group key={n.id} ref={(el) => { groups.current[i] = el; }} position={[n.x, 0, n.z]}>
-            {url && modelled.get(n.id) !== false && <CastFigure url={url} live={live.current[i]} ramp={ramp} still={still} onReady={() => settle(n.id, true)} onFail={() => settle(n.id, false)} />}
+            {url && modelled.get(n.id) !== false && (
+              <CastFigure
+                url={url}
+                live={live.current[i]}
+                ramp={ramp}
+                still={still}
+                onReady={() => {
+                  settle(n.id, true);
+                  watch?.ready(`cast:${url}`);
+                }}
+                onFail={() => {
+                  settle(n.id, false);
+                  watch?.fail(`cast:${url}`);
+                }}
+              />
+            )}
             {drawn && (
               <>
                 <mesh geometry={parts[i].body} material={materials.body} />

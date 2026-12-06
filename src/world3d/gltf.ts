@@ -19,7 +19,7 @@ export const MODEL_PATIENCE = 60_000;
 
 /** Every model load of this visit, by address: the browser tests check that none failed. */
 export const modelLoads: { loaded: string[]; failed: { url: string; why: string }[] } = { loaded: [], failed: [] };
-if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') (window as unknown as { __models: typeof modelLoads }).__models = modelLoads;
+if ((import.meta.env.DEV || import.meta.env.MODE === 'a11y') && typeof window !== 'undefined') (window as unknown as { __models: typeof modelLoads }).__models = modelLoads;
 
 /** A glTF loader that reads the game's compressed models. */
 export function gltfLoader(): GLTFLoader {

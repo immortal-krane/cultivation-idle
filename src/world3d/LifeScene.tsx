@@ -135,7 +135,7 @@ function Fliers({ kind, count, still, ground }: { kind: LifeKind; count: number;
   const look = LIFE_LOOK[kind];
   const list = useMemo(() => motes(kind, count), [kind, count]);
   const geometry = useMemo(() => (kind === 'butterflies' ? wings(look.size) : new THREE.PlaneGeometry(look.size, look.size * 0.6)), [kind, look.size]);
-  const material = useMemo(() => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: false, transparent: true, opacity: 0.95, depthWrite: false }), []);
+  const material = useMemo(() => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: false, transparent: true, opacity: 0.95, depthWrite: false, forceSinglePass: true }), []);
   const mesh = useRef<THREE.InstancedMesh>(null);
   useEffect(() => () => {
     geometry.dispose();

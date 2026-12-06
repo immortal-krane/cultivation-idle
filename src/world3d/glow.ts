@@ -41,3 +41,24 @@ export function seenByGlow(o: THREE.Object3D): void {
 export function glowing(o: THREE.Object3D): void {
   o.traverse((c) => c.layers.enable(GLOW_LAYER));
 }
+
+/**
+ * Compiles shining things as the glow's drawing will draw them (InkPass.tsx): off screen, with no
+ * fog. That is a second shader beside the one the picture uses, and the first blow of a fight, or the
+ * first lantern to come into view, waited on it (Blackwind Marsh, 2026-12-04).
+ */
+export function compileForGlow(gl: THREE.WebGLRenderer, objects: readonly THREE.Object3D[], camera: THREE.Camera, scene: THREE.Scene): void {
+  if (!objects.length) return;
+  const target = new THREE.WebGLRenderTarget(1, 1);
+  const before = gl.getRenderTarget();
+  const fog = scene.fog;
+  scene.fog = null;
+  gl.setRenderTarget(target);
+  try {
+    for (const o of objects) gl.compile(o, camera, scene);
+  } finally {
+    gl.setRenderTarget(before);
+    scene.fog = fog;
+    target.dispose();
+  }
+}
