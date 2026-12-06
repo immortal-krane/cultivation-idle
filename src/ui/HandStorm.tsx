@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { REALMS } from '../data/realms';
 import { GRAZE, plantBlocker, treasuresToRaise } from '../engine/systems/tribulation';
 import { newStormClock, tickStorm, warnFor } from '../world3d/storm';
@@ -35,7 +35,11 @@ export function HandStorm() {
   const storm = s.storm;
   const settings = useSettings();
   const flashes = settings.visualEffects && !settings.reducedMotion;
-  const total = storm ? (REALMS[storm.target].tribulation?.bolts ?? 0) : 0;
+  // The storm's own count: a courted storm, heaven's disfavour and the Dao of Heaven change it.
+  const stormTarget = storm?.target ?? -1;
+  const total = useMemo(() => (stormTarget >= 0 ? game.stormTotal() : 0), [game, stormTarget]);
+  const totalRef = useRef(total);
+  totalRef.current = total;
   const me = useRef({ x: 0, z: 0, vx: 0, vz: 0 });
   const goal = useRef<{ x: number; z: number } | null>(null);
   const held = useRef(new Set<string>());
@@ -91,7 +95,7 @@ export function HandStorm() {
       const g = game.state.storm;
       if (g) {
         const mark = clock.current.mark;
-        const hit = tickStorm(clock.current, dt, p, REALMS[g.target].tribulation?.bolts ?? 0);
+        const hit = tickStorm(clock.current, dt, p, totalRef.current);
         if (hit.struck) {
           if (mark) setStrike({ x: mark.x, z: mark.z, id: hit.i });
           const r = game.stormBolt(hit.graze, { x: p.x, z: p.z });

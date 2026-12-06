@@ -41,6 +41,13 @@ describe('element bodies follow the root', () => {
     expect(affinity(newGame(['fire', 'earth'], 'earth').state, def('iceBody'))).toBe(0);
   });
 
+  it('a Thunder, Ice or Wind root forges its base body at the same share, so its fusion can be reached', () => {
+    expect(affinity(newGame(['ice'], 'variant').state, def('waterBody'))).toBe(VARIANT_VIA_BASE);
+    expect(affinity(newGame(['wind'], 'variant').state, def('woodBody'))).toBe(VARIANT_VIA_BASE);
+    expect(affinity(newGame(['lightning'], 'variant').state, def('metalBody'))).toBe(VARIANT_VIA_BASE);
+    expect(affinity(newGame(['ice'], 'variant').state, def('fireBody'))).toBe(0);
+  });
+
   it('the found methods are open to any root, once found', () => {
     const s = newGame(['fire']).state;
     expect(knowsMethod(s, def('ironBone'))).toBe(false);

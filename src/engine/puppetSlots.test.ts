@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { QUEUE_MAX } from './systems/activityQueue';
-import { MAX_WORKERS, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL, WORKER_ROOM } from '../data/puppets';
+import { MAX_WORKERS, PUPPET_BY_ITEM, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL, WORKER_ROOM } from '../data/puppets';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { puppetLayoutInUse, puppetLayoutMissing, puppetXpMult, senseWorkerSlots, workerSlotCount } from './systems/puppets';
+import { puppetLayoutInUse, puppetLayoutMissing, puppetXpMult, senseWorkerSlots, workerSlotCount, workerTasks } from './systems/puppets';
 import { addItem, itemCount } from './systems/inventory';
 
 // O_foR_LiL_olD, 2026-11-03: a puppet on each resource and another crafting. More worker slots as
@@ -106,5 +106,15 @@ describe('worker layouts', () => {
     expect(filled).toHaveLength(open - 1);
     expect(filled.every((w) => w.actionId === 'gather_spirit_grass')).toBe(true);
     expect(itemCount(s, GATHERER)).toBe(0);
+  });
+});
+
+describe('a gathering puppet set to Fishing', () => {
+  it('is offered the casts, which spend only bait, and none of the crafts', () => {
+    const gatherer = PUPPET_BY_ITEM.puppet_woodenGatherer;
+    const casts = workerTasks(gatherer, 'fishing');
+    expect(casts.length).toBeGreaterThan(0);
+    expect(casts.every((a) => a.skill === 'fishing')).toBe(true);
+    expect(workerTasks(gatherer, 'herbGathering').every((a) => a.inputs.length === 0)).toBe(true);
   });
 });

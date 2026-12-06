@@ -26,7 +26,7 @@ import { nextFloat, randRange } from '../rng';
 import { addStat, type BreakthroughRecord, type GameContext, type GameState, type ModifierTotals, type SpiritRoot } from '../state';
 import { playerStats, toxicityThreshold } from '../stats';
 import { currentLocation, qiDensity } from './abode';
-import { effectiveLifespan } from './legacy';
+import { easeBurnPrice, effectiveLifespan } from './legacy';
 import { averagePurity, rootCount } from './character';
 import { compatRoot, originElement, paceRoots, rootPaceFor } from './namedRoots';
 import { ORIGIN_MATCH_MULT, VOID_MATCH_MULT } from '../../data/namedRoots';
@@ -617,6 +617,8 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
 
   p.realm++;
   p.stage = 0;
+  // A new realm eases the price of burning life by half (hentaiko, 2026-12-05); the years burned stay gone.
+  easeBurnPrice(s);
   // A body asleep in the blood may wake at a tribulation survived or a major breakthrough (stage 54).
   if (target.tribulation) stirSleepingBody(g, 'tribulation');
   else if (target.id === 'foundation' || target.id === 'coreFormation' || target.id === 'nascentSoul') stirSleepingBody(g, 'breakthrough');

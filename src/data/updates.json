@@ -1,6 +1,42 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Your reports, and faster breeding",
+    "intro": "Fixes from your bug reports, four things you asked for, and three balance changes",
+    "sections": [
+      {
+        "heading": "Fixed",
+        "items": [
+          "Soul-Bound Abode now keeps the town below your cave and the world inside you through rebirth.",
+          "A courted storm faced by hand or on the walk marks every bolt, not only the realm's usual number.",
+          "Meridian Mending and Blood Jade Rebirth Pills cure Torn Meridians.",
+          "A gathering puppet set to Fishing offers your casts.",
+          "On phones, the Storage Ring's item sheet no longer hides the item's first line.",
+          "The Unbroken Frame's Body Road trial clue counts once your Body Road has no trial left.",
+          "Manuals from the Scripture Pavilion name the rank they need (“from the rank of Elder”)."
+        ]
+      },
+      {
+        "heading": "You asked for",
+        "items": [
+          "Beast layouts: keep who is at your side and who hunts, and call the pack again with one press.",
+          "Formations: take up every disc at once, or lay out several of one disc in the empty slots.",
+          "Cultivation Manuals run from the lowest grade to the highest, with an Element filter.",
+          "A Thunder, Ice or Wind root forges its base element's body at 70%, so Frost Soul and Cloud-Treading can be reached."
+        ]
+      },
+      {
+        "heading": "Balance",
+        "items": [
+          "Crit chance counts whole up to 80% (was 60%); past that each point still counts half.",
+          "Each major realm halves how much dearer burning life has become. The years burned stay gone.",
+          "A breeding pair lays an egg every 8 hours (was one a day), and a bred egg hatches four times faster."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Twelve new races",
     "intro": "New races (found by deeds, chosen when you make a new life; your race's gift is on the Character page)",
     "sections": [

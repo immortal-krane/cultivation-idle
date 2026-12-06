@@ -1,6 +1,7 @@
 import { MONSTERS } from '../data/combat';
 import { PATH_SCROLL_BY_ID, PATH_SCROLL_DROP, pavilionRank } from '../data/pathManuals';
 import { realmTitle } from '../data/realms';
+import { SECT_RANKS } from '../data/sects';
 import type { Modifier } from '../data/types';
 import { describeModifier } from './format';
 
@@ -11,7 +12,8 @@ import { describeModifier } from './format';
 export function methodSource(id: string): string | null {
   const scroll = PATH_SCROLL_BY_ID[id];
   if (!scroll) return null;
-  if (scroll.source === 'pavilion') return `Every sect’s scripture pavilion, from rank ${pavilionRank(scroll.realm)}.`;
+  // The rank by name, as the pavilion's shelf shows it: "rank 4" sent players looking for a fourth floor (memx86, 2026-12-05).
+  if (scroll.source === 'pavilion') return `Every sect’s Scripture Pavilion, under “The sect’s own teachings”, from the rank of ${SECT_RANKS[pavilionRank(scroll.realm)].name}.`;
   const boss = Object.values(MONSTERS).find((m) => m.loot.some((l) => l.itemId === scroll.itemId));
   return boss ? `${boss.name}, a boss of ${realmTitle(boss.realm)}, leaves its scroll ${Math.round(PATH_SCROLL_DROP * 100)}% of the time.` : null;
 }

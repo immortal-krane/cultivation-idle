@@ -588,6 +588,52 @@ function FormationSlot({ index }: { index: number }) {
   );
 }
 
+/**
+ * Every disc up at once, and one formation into every empty slot at once: a layout laid by hand was one
+ * slot at a time (allhailgingging, 2026-12-04).
+ */
+function FormationFill() {
+  const game = useGame();
+  const s = game.state;
+  const open = formationSlotCount(s);
+  const empty = s.formations.slots.slice(0, open).filter((id) => !id).length;
+  const laid = s.formations.slots.filter(Boolean).length;
+  const discs = Object.keys(s.bank).filter((id) => ITEMS[id]?.formation && s.bank[id] > 0).sort(compareItems);
+  const [choice, setChoice] = useState('');
+  const [count, setCount] = useState('');
+  const disc = choice && (s.bank[choice] ?? 0) > 0 ? choice : '';
+  const most = disc ? Math.min(empty, s.bank[disc]) : 0;
+  const n = Math.max(0, Math.min(most, count === '' ? most : Math.floor(Number(count)) || 0));
+  return (
+    <div className="row wrap" style={{ gap: 6 }}>
+      {empty > 0 && discs.length > 0 && (
+        <>
+          <SteadySelect aria-label="Formation disc for the empty slots" value={disc} onChange={(e) => setChoice(e.target.value)}>
+            <option value="">Choose a disc…</option>
+            {discs.map((id) => (
+              <option key={id} value={id}>
+                {formationOf(id)?.name} ({s.bank[id]})
+              </option>
+            ))}
+          </SteadySelect>
+          <label className="row text-sm" style={{ gap: 6 }}>
+            <span className="muted">How many</span>
+            <input type="number" min={1} max={most || empty} value={count} placeholder={String(most || empty)} style={{ width: '5em' }} onChange={(e) => setCount(e.target.value)} />
+          </label>
+          <button className="small primary" disabled={!disc || n <= 0} onClick={() => { game.fillFormations(disc, n); setCount(''); }}>
+            {disc && n > 0 ? `Lay out ${n} in the empty slots` : 'Lay out in the empty slots'}
+          </button>
+        </>
+      )}
+      {laid > 0 && (
+        <button className="small" onClick={() => game.clearFormations()}>
+          Take up every disc
+        </button>
+      )}
+    </div>
+  );
+}
+
 /** Named layouts to change into at a press. */
 function FormationPresets() {
   const game = useGame();
@@ -654,6 +700,7 @@ export function FormationSlots() {
         Upkeep 💠 {fmt(upkeep)}/hour
         {upkeep > 0 && `, your ${fmt(s.spiritStones)} spirit stones last ${duration((s.spiritStones / upkeep) * 3600)}`}
       </div>
+      <FormationFill />
       <div className="grid">
         {s.formations.slots.map((_, i) => (
           <FormationSlot key={i} index={i} />

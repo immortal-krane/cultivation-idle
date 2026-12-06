@@ -5,7 +5,7 @@ import { ITEMS } from '../data/items';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
-import { huntBlocker, huntTable, tickBeasts } from './systems/beasts';
+import { beastLayoutInUse, huntBlocker, huntTable, tickBeasts } from './systems/beasts';
 
 function game(): Game {
   const g = new Game(createInitialState(7, 0), 'test');
@@ -68,5 +68,40 @@ describe('beasts hunting', () => {
     expect(up.version).toBe(SAVE_VERSION);
     expect(up.beasts.owned[0].hunt).toBeNull();
     expect(up.beasts.owned[0].brought).toEqual([]);
+  });
+});
+
+describe('beast layouts', () => {
+  it('keep who is at your side and who hunts, and lay the pack out again with one press', () => {
+    const g = game();
+    add(g, 1, 'jadeRabbit');
+    add(g, 2, 'jadeRabbit');
+    add(g, 3, 'jadeRabbit');
+    g.setCompanion(0, 1);
+    g.setBeastHunting(2, true);
+    g.saveBeastLayout(0, 'Fighting');
+    expect(beastLayoutInUse(g.state, g.state.beasts.layouts[0])).toBe(true);
+    // The pack moved about since.
+    g.setCompanion(0, 3);
+    g.setBeastHunting(2, false);
+    g.setBeastHunting(1, true);
+    expect(beastLayoutInUse(g.state, g.state.beasts.layouts[0])).toBe(false);
+    expect(g.loadBeastLayout(0)).toEqual([]);
+    expect(g.state.beasts.companions[0]).toBe(1);
+    expect(g.state.beasts.owned.find((b) => b.uid === 2)!.hunt).toBeTruthy();
+    expect(g.state.beasts.owned.find((b) => b.uid === 3)!.hunt ?? null).toBeNull();
+    expect(beastLayoutInUse(g.state, g.state.beasts.layouts[0])).toBe(true);
+    // A beast released since is said, and its slot left empty.
+    g.state.beasts.owned = g.state.beasts.owned.filter((b) => b.uid !== 1);
+    g.state.beasts.companions[0] = null;
+    expect(g.loadBeastLayout(0).join()).toMatch(/no longer yours/);
+    expect(g.state.beasts.companions[0]).toBeNull();
+  });
+
+  it('an older save comes in with none kept', () => {
+    const raw = JSON.parse(JSON.stringify(game().state));
+    raw.version = SAVE_VERSION - 1;
+    delete raw.beasts.layouts;
+    expect(upgradeRaw(raw).beasts.layouts).toEqual([]);
   });
 });

@@ -166,9 +166,11 @@
   }
   .ring-detail-close { display: inline-block; }
   /* The name and the actions stay pinned at the sheet's top while its details scroll under them. */
+  /* Its top is the sheet's padding pulled back (-18px), as its margin is: at 0 it stuck 18px down,
+     inside the padding, and covered the item's first line (Aaru, 2026-12-04). */
   .ring-detail-top {
     position: sticky;
-    top: 0;
+    top: -18px;
     z-index: 1;
     margin: -18px -20px 0;
     padding: 18px 20px 10px;

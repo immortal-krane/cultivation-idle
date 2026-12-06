@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { beastXpForLevel, BEAST_GIFTS, CROSS_PURITY_COST, CROSS_TAKE, CROSS_TAKE_PURITY, PAIR_EGG_SEC, PAIR_MIN_LEVEL, PURITY_MAX, WILD_PURITY } from '../data/beasts';
+import { beastXpForLevel, BEAST_GIFTS, BRED_HATCH_MULT, CROSS_PURITY_COST, CROSS_TAKE, CROSS_TAKE_PURITY, PAIR_EGG_SEC, PAIR_MIN_LEVEL, PURITY_MAX, WILD_PURITY } from '../data/beasts';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION, type BeastInstance } from './state';
@@ -48,7 +48,7 @@ describe('pairs lay eggs', () => {
     expect(g.state.beasts.companions[0]).toBeNull();
   });
 
-  it('lays one egg a year into a free incubator, which hatches a young with its parents’ blood', () => {
+  it('lays an egg every 8 hours into a free incubator, which hatches four times faster with its parents’ blood', () => {
     const g = game();
     g.state.beasts.owned = [beast(1, 'cloudFox', mature, 80), beast(2, 'cloudFox', mature, 90)];
     g.setPair(1, 2);
@@ -60,7 +60,8 @@ describe('pairs lay eggs', () => {
     expect(inc.blood!.purity).toBeGreaterThanOrEqual(81);
     expect(inc.blood!.purity).toBeLessThanOrEqual(92);
     expect(g.state.beasts.pair!.laid).toBe(1);
-    tickBeasts(g, 1800);
+    expect(PAIR_EGG_SEC).toBe(8 * 3600);
+    tickBeasts(g, BEAST_BY_ID.cloudFox.hatchSec / BRED_HATCH_MULT + 5);
     const young = g.state.beasts.owned.find((b) => b.uid >= 10)!;
     expect(young.species).toBe('cloudFox');
     expect(young.purity).toBe(inc.blood!.purity);

@@ -263,7 +263,8 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   (has('rememberedManuals') ? keep : lose).push(plural(p.learnedManuals.length, 'cultivation manual'));
   (has('rememberedTechniques') ? keep : lose).push(plural(p.learnedTechniques.length, 'combat technique'));
   if (state.physique.learned.length) (has('rememberedTechniques') ? keep : lose).push(plural(state.physique.learned.length, 'forging method') + ' for forged bodies');
-  (has('soulBoundAbode') ? keep : lose).push('Your cave abode and its rooms');
+  (has('soulBoundAbode') ? keep : lose).push(state.arcs?.town ? 'Your cave abode, its rooms and the town below it' : 'Your cave abode and its rooms');
+  if (state.arcs && Object.values(state.arcs.inner).some((n) => n > 0)) (has('soulBoundAbode') ? keep : lose).push('The world inside you');
   if ((state.soul?.rank ?? 0) > 0) lose.push('Soul cultivation (its worth is in the imprints)');
   if (state.trials.done.length) lose.push(`${plural(state.trials.done.length, 'realm trial')} and the cultivation they gave`);
   const partner = state.companions.partner;
@@ -474,7 +475,12 @@ export function rebirthState(old: GameState): GameState | null {
   if (kept && !next.player.learnedTechniques.includes(kept)) next.player.learnedTechniques = [...next.player.learnedTechniques, kept];
   // The place, its rooms and its grounds carry over; not raiders at the door, nor a disciple of the old life on guard.
   // A puppet set to answer raids goes the way of the life's other puppets; answering yourself carries.
-  if (perkRank(old, 'soulBoundAbode')) next.abode = { ...old.abode, guard: null, answer: old.abode.answer === 'self' ? 'self' : null, raid: null, nextRaidAt: -1 };
+  if (perkRank(old, 'soulBoundAbode')) {
+    next.abode = { ...old.abode, guard: null, answer: old.abode.answer === 'self' ? 'self' : null, raid: null, nextRaidAt: -1 };
+    // The town below the cave and the world inside you are the abode's too, though they are kept in
+    // `arcs`: both were lost with the perk held (hentaiko, 2026-12-04). A throne is a mortal kingdom's, not the abode's.
+    if (old.arcs) next.arcs = { ...next.arcs, town: old.arcs.town ? { ...old.arcs.town } : null, inner: { ...old.arcs.inner } };
+  }
   // Eternal Vow: a partner of bond level 10 seeks you out again in the next life.
   const partner = old.companions.partner;
   if (partner && bondLevel(old) >= ETERNAL_VOW_LEVEL) {
@@ -638,11 +644,23 @@ export interface BurnPreview {
   /** The share of this life burned, now and afterwards (0 to 1). */
   burnedNow: number;
   burnedAfter: number;
+  /** The share pricing the next burn afterwards (burnPriceShare). */
+  priceAfter: number;
   /** What the same burn would cost next time, having made this one. */
   yearsNext: number;
   /** What it gives, and for how long (real seconds). */
   modifiers: Modifier[];
   durationSec: number;
+}
+
+/** The share that prices the next burn: what has been burned, eased by half at each major realm since. */
+export function burnPriceShare(state: GameState): number {
+  return Math.max(0, Math.min(1, state.player.burnPrice ?? state.player.lifeBurned ?? 0));
+}
+
+/** At a major breakthrough the price of burning eases by half; the years burned stay gone. */
+export function easeBurnPrice(state: GameState): void {
+  state.player.burnPrice = burnPriceShare(state) / 2;
 }
 
 /** The share of the whole life that `years` are, and so what burning them adds to player.lifeBurned. */
@@ -655,10 +673,12 @@ export function burnPreview(state: GameState, mods: ModifierTotals, id: string):
   const def = LIFE_BURN_BY_ID[id];
   if (!def) return null;
   const burnedNow = state.player.lifeBurned ?? 0;
-  const years = burnYears(def, state.player.realm, burnedNow);
-  const burnedAfter = Math.min(1, burnedNow + shareOfLife(state, mods, years));
+  const priceNow = burnPriceShare(state);
+  const years = burnYears(def, state.player.realm, priceNow);
+  const share = shareOfLife(state, mods, years);
+  const burnedAfter = Math.min(1, burnedNow + share);
   const leftNow = yearsLeft(state, mods);
-  return { years, leftNow, leftAfter: leftNow - years, burnedNow, burnedAfter, yearsNext: burnYears(def, state.player.realm, burnedAfter), modifiers: def.buff.modifiers, durationSec: def.buff.durationSec };
+  return { years, leftNow, leftAfter: leftNow - years, burnedNow, burnedAfter, priceAfter: Math.min(1, priceNow + share), yearsNext: burnYears(def, state.player.realm, Math.min(1, priceNow + share)), modifiers: def.buff.modifiers, durationSec: def.buff.durationSec };
 }
 
 /** Why this burn cannot be made now, or null. */
@@ -681,6 +701,7 @@ export function burnLife(g: GameContext, id: string): boolean {
   // The years are taken from the life as you have it, as a share of the whole of it (review F37: a
   // lifespan bonus must not make them cost more than was shown).
   s.player.lifeBurned = pv.burnedAfter;
+  s.player.burnPrice = pv.priceAfter;
   s.buffs = s.buffs.filter((b) => b.id !== `lifeBurn_${def.id}`);
   s.buffs.push({ id: `lifeBurn_${def.id}`, name: def.buff.name, kind: 'pill', modifiers: def.buff.modifiers, remainingSec: def.buff.durationSec });
   addStat(s, 'yearsBurned', years);
@@ -693,7 +714,7 @@ export function burnLife(g: GameContext, id: string): boolean {
 
 /** The years a price of `base` scaling years costs now: as a burn's, dearer for every life burned. */
 export function yearsPrice(state: GameState, base: number): number {
-  return burnYears({ ...ESSENCE_DRAW, years: base }, state.player.realm, state.player.lifeBurned ?? 0);
+  return burnYears({ ...ESSENCE_DRAW, years: base }, state.player.realm, burnPriceShare(state));
 }
 
 /** Why this many years cannot be paid now, or null. */
@@ -707,7 +728,9 @@ export function yearsBlocker(state: GameState, mods: ModifierTotals, years: numb
 /** Pay years from this life: a share of the whole, gone for good, and later burns dearer for it. */
 export function spendYears(g: GameContext, years: number): void {
   const s = g.state;
-  s.player.lifeBurned = Math.min(1, (s.player.lifeBurned ?? 0) + shareOfLife(s, g.mods(), years));
+  const share = shareOfLife(s, g.mods(), years);
+  s.player.lifeBurned = Math.min(1, (s.player.lifeBurned ?? 0) + share);
+  s.player.burnPrice = Math.min(1, burnPriceShare(s) + share);
   addStat(s, 'yearsBurned', years);
   g.invalidate();
 }

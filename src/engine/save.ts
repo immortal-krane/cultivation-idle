@@ -1463,6 +1463,7 @@ const migrations: Record<number, Migration> = {
 // 162 → 163 adds legacy.discipline and legacy.disciplinesKept (data/disciplines.ts). Both come from
 // mergeDefaults (none held, none kept), so an older save needs nothing. When this meets the save-164
 // branches, nothing is added to their cutover list: mergeDefaults fills these whatever the version.
+
 /** Named roots (the Spirit Roots plan): none found, none woken, no field charged. Part of the 163 cutover (cutover163): it only fills what is missing. */
 function fillNamedRoots163(raw: Raw): Raw {
   // Named roots (the Spirit Roots plan, Release 2): none found, none woken, no field charged.
@@ -1478,6 +1479,15 @@ function fillNamedRoots163(raw: Raw): Raw {
   return raw;
 }
 
+/** The player bug batch (2026-12-05): beast layouts, and the burn price that eases with each realm. Part of the 163 cutover (cutover163): it only fills what is missing. */
+function fillBugBatch163(raw: Raw): Raw {
+  // Beast layouts (Genocidio, 2026-12-05): none kept yet.
+  if (raw.beasts) raw.beasts.layouts ??= [];
+  // A burn's price eases with each major realm now: it begins where the share burned stands.
+  if (raw.player) raw.player.burnPrice ??= raw.player.lifeBurned ?? 0;
+  return raw;
+}
+
 /**
  * The 163 cutover (2026-12-06). Four branches each took saves 162 -> 163 with a fill of their own: the
  * player bug batch, named roots, season rebirth and Treasures Under Heaven. A development save stamped
@@ -1488,7 +1498,7 @@ function fillNamedRoots163(raw: Raw): Raw {
  * 164 -> 165.
  */
 function cutover163(raw: Raw): Raw {
-  for (const step of [fillNamedRoots163]) raw = step(raw);
+  for (const step of [fillNamedRoots163, fillBugBatch163]) raw = step(raw);
   return raw;
 }
 

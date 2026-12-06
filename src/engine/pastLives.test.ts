@@ -79,18 +79,18 @@ describe('crit chance past 100%', () => {
     expect(stats.critMult).toBeCloseTo(1.6);
   });
 
-  it('counts whole to 60%, then each point half: 100% takes 140% raw (2026-12-04)', () => {
+  it('counts whole to 80%, then each point half: 100% takes 120% raw (2026-12-05)', () => {
     const g = game();
     buff(g.state, 'critChancePct', CRIT_KNEE - 5);
     g.invalidate();
     expect(playerStats(g.state, g.mods()).critChance).toBe(CRIT_KNEE);
     g.state.buffs = [];
-    buff(g.state, 'critChancePct', 135);
+    buff(g.state, 'critChancePct', 115);
     g.invalidate();
     const stats = playerStats(g.state, g.mods());
     expect(stats.critChance).toBe(100);
     expect(stats.critMult).toBeCloseTo(1.5);
-    expect(critCounted(100)).toBe(80);
+    expect(critCounted(100)).toBe(90);
   });
 
   it('changes nothing for crit chance under 100%', () => {

@@ -244,8 +244,14 @@ export const MIGRATED_PURITY = 35;
 
 /** Two beasts of one kind breed once they are Mature (data GROWTH_STAGES). */
 export const PAIR_MIN_LEVEL = 25;
-/** A pair lays one egg a game year: one real day, as the owner chose (docs/STAGE-56-BEASTS-PLAN.md). */
-export const PAIR_EGG_SEC = YEAR_REAL_SEC;
+/**
+ * A pair lays an egg every 8 real hours. It was one a real day (docs/STAGE-56-BEASTS-PLAN.md), a
+ * single purity roll a day, and players found breeding too slow to try (hentaiko, 2026-12-05); the
+ * owner chose three a day over the four asked for.
+ */
+export const PAIR_EGG_SEC = YEAR_REAL_SEC / 3;
+/** A bred egg hatches this many times faster than one found in the wild: its blood was warm when laid. */
+export const BRED_HATCH_MULT = 4;
 /** Beast Taming for each egg a pair lays, per taming level of its kind (hatching gives 25). */
 export const PAIR_TAMING_XP_PER_LEVEL = 60;
 

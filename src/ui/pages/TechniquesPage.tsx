@@ -24,7 +24,8 @@ import { domainChoices, domainFor, DOMAIN_COOLDOWN_SEC, DOMAIN_REALM } from '../
 import { DAOS } from '../../data/daos';
 import { daoLevel } from '../../engine/systems/dao';
 import { useState, type ReactNode } from 'react';
-import { ELEMENT_INFO } from '../../data/roots';
+import { BASE_ELEMENTS, ELEMENT_INFO } from '../../data/roots';
+import { manualsShown, type ManualElementFilter } from '../manualOrder';
 import type { PathId, TechniqueDef } from '../../data/types';
 import { pathLevel } from '../../engine/modifiers';
 import { loadoutEconomy } from '../../engine/systems/loadout';
@@ -67,6 +68,7 @@ export function TechniquesPage() {
   const p = s.player;
   const mismatch = weaponMismatch(s);
   const [tab, setTab] = usePageTab('techniques', TECHNIQUE_TAB_IDS, 'belt');
+  const [manualElement, setManualElement] = useState<ManualElementFilter>('all');
   // Back from where an art is taught (ArtSource) finds its card among every martial art.
   useFocusRequest((key) => {
     if (key.startsWith('art:')) setTab('paths');
@@ -159,8 +161,24 @@ export function TechniquesPage() {
       <div className="muted text-sm" style={{ marginBottom: 10 }}>
         Switching your main method reverses your qi flow and scatters 10% of your current stage progress while the level is still filling.
       </div>
+      {/* Lowest grade first, and an element to narrow it to, as the art browser has (Adorian, 2026-12-05). */}
+      <div className="row wrap" style={{ gap: 12, marginBottom: 10 }}>
+        <label className="row text-sm" style={{ gap: 6 }}>
+          <span className="muted">Element</span>
+          <select aria-label="Element" value={manualElement} onChange={(e) => setManualElement(e.target.value as ManualElementFilter)}>
+            <option value="all">Every element</option>
+            {BASE_ELEMENTS.map((el) => (
+              <option key={el} value={el}>
+                {ELEMENT_INFO[el].name}
+              </option>
+            ))}
+            <option value="several">Several elements</option>
+          </select>
+        </label>
+        {manualElement !== 'all' && <span className="faint text-xs">Only the manuals you have read show their element.</span>}
+      </div>
       <div className="grid">
-        {MANUAL_LIST.map((m) => {
+        {manualsShown(MANUAL_LIST, (id) => p.learnedManuals.includes(id), manualElement).map((m) => {
           const learned = p.learnedManuals.includes(m.id);
           const active = p.manual === m.id;
           const compat = manualCompatibility(p.root, m.id, compatRoot(game.state), originElement(game.state));

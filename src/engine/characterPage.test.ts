@@ -7,7 +7,7 @@ import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { cultivationRate } from './systems/cultivation';
 import { playerStats } from './stats';
-import { burnBlocker, burnPreview, effectiveLifespan, yearsLeft } from './systems/legacy';
+import { burnBlocker, burnPreview, burnPriceShare, easeBurnPrice, effectiveLifespan, yearsLeft } from './systems/legacy';
 
 // The Character page pass: lifespans that matter all game, burning years for power, and titles in
 // the colour of their rarity.
@@ -145,6 +145,18 @@ describe('a life that has been burned burns dearer', () => {
     const share = (g: Game) => 1 - effectiveLifespan(g.state, g.mods()) / REALMS[g.state.player.realm].lifespan;
     expect(share(before)).toBeCloseTo(share(after), 2);
     expect(share(before)).toBeGreaterThan(0.12);
+  });
+
+  it('eases by half at each major realm, while the years burned stay gone', () => {
+    const g = game();
+    for (let i = 0; i < 4; i++) g.burnLife('burnQi');
+    const burned = g.state.player.lifeBurned;
+    const price = burnPriceShare(g.state);
+    expect(price).toBeCloseTo(burned, 6);
+    easeBurnPrice(g.state);
+    expect(burnPriceShare(g.state)).toBeCloseTo(price / 2, 6);
+    expect(g.state.player.lifeBurned).toBe(burned);
+    expect(burnPreview(g.state, g.mods(), 'burnQi')!.years).toBe(burnYears(LIFE_BURN_BY_ID.burnQi, g.state.player.realm, price / 2));
   });
 
   it('shows before the burn exactly what it then takes, with lifespan bonuses in play', () => {

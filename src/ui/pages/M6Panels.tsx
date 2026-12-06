@@ -43,10 +43,11 @@ import {
   isEvolved,
 } from '../../engine/systems/beasts';
 import { attuneCheck, mansionCap, mansionRank, readingBlocker, readingCost, rerollCheck, rerollCost } from '../../engine/systems/divination';
-import { combatPuppetIn, combatPuppetSlots, EXTRA_PUPPET_SHARE, hasCombatPuppetSlot, PUPPET_LAYOUTS_MAX, PUPPETEER_SLOT_LEVELS, puppetLayoutInUse, puppetLayoutMissing, puppetLayouts, puppetPowerMult, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerSpeed } from '../../engine/systems/puppets';
+import { combatPuppetIn, combatPuppetSlots, EXTRA_PUPPET_SHARE, hasCombatPuppetSlot, PUPPET_LAYOUTS_MAX, PUPPETEER_SLOT_LEVELS, puppetLayoutInUse, puppetLayoutMissing, puppetLayouts, puppetPowerMult, puppetXpMult, workerActionCheck, workerCanTake, workerSlotCount, workerTasks, workerSpeed } from '../../engine/systems/puppets';
 import { spiritualSense } from '../../engine/systems/sense';
 import { effectiveInterval, skillLevel } from '../../engine/systems/skills';
-import { breedPreview, eggCheck, eggRequirements, huntBlocker, isCross } from '../../engine/systems/beasts';
+import { BEAST_LAYOUTS_MAX, beastLayoutInUse, beastLayoutMissing, beastLayouts, breedPreview, findBeast, eggCheck, eggRequirements, huntBlocker, isCross } from '../../engine/systems/beasts';
+import type { BeastLayout } from '../../engine/state';
 import { Bar, ConfirmButton, Modal, ModifierList, SteadySelect } from '../components';
 import { describeModifier, duration, fmt, fmtInt, pct } from '../format';
 import type { BeastInstance } from '../../engine/state';
@@ -110,6 +111,7 @@ export function BeastPanel() {
             <CompanionSlot key={i} index={i} />
           ))}
         </div>
+        {s.beasts.owned.length > 0 && <BeastLayouts />}
       </section>
 
       <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-beasts">
@@ -137,7 +139,7 @@ export function BeastPanel() {
 }
 
 /**
- * The breeding pen (roadmap stage 56): two Mature beasts of one kind lay an egg once a game year, which
+ * The breeding pen (roadmap stage 56): two Mature beasts of one kind lay an egg every 8 real hours, which
  * goes into a free incubator and hatches with its parents' blood. Same kind only for now: crosses
  * wait for their portraits (docs/STAGE-56-BEASTS-PLAN.md).
  */
@@ -159,7 +161,7 @@ function BreedingPen() {
       <section className="panel col mb-4 jump-target" tabIndex={-1} id="beast-breeding" aria-label="Breeding pen">
         <div className="spread wrap">
           <h3>Breeding</h3>
-          <span className="faint">An egg once a year: one real day.</span>
+          <span className="faint">An egg every 8 hours, hatching four times faster than a wild one.</span>
         </div>
         <span>
           {name(pair.a)} and {name(pair.b)}
@@ -199,7 +201,7 @@ function BreedingPen() {
       <div className="spread wrap">
         <h3>Breeding</h3>
         <span className="faint">
-          Two Mature beasts of one kind lay an egg once a year: one real day.{crossing ? ' Two of different kinds cross.' : ` Different kinds cross from Beast Taming ${CROSS_TAMING_LEVEL}.`}
+          Two Mature beasts of one kind lay an egg every 8 hours, and a bred egg hatches four times faster than a wild one.{crossing ? ' Two of different kinds cross.' : ` Different kinds cross from Beast Taming ${CROSS_TAMING_LEVEL}.`}
         </span>
       </div>
       {mature.length < 2 ? (
@@ -288,7 +290,7 @@ function BreedPreviewLines({ a, b, onSwap, swapNote }: { a: BeastInstance; b: Be
         </span>
       )}
       <span>
-        {other ? `Each year's egg quickens ${per(p.take)} of the time.` : 'An egg every year.'}{' '}
+        {other ? `Each egg quickens ${per(p.take)} of the time.` : 'An egg every 8 hours.'}{' '}
         {giftNames.length
           ? `A named gift is its own roll: ${per(p.gift.inheritChance)} to inherit ${giftNames.join(' or ')}, else ${per(p.gift.newChance / (1 - p.gift.inheritChance))} for a new one.`
           : `A named gift is its own roll: ${per(p.gift.newChance)} for one of its own.`}
@@ -882,6 +884,75 @@ export function PuppetPanel() {
  * Worker layouts (Ava, Legion: "saved puppet setups like formations"): the worker slots kept under a
  * name and laid out again with one press, from the puppets you hold, saying what is short.
  */
+/**
+ * The pack kept as a layout and called again with one press: the beast in each companion slot and the
+ * beasts sent out hunting (Genocidio, 2026-12-05). Worker layouts' own card, for beasts.
+ */
+function BeastLayouts() {
+  const game = useGame();
+  const s = game.state;
+  const [name, setName] = useState('');
+  const layouts = beastLayouts(s);
+  const named = (uid: number) => {
+    const b = findBeast(s, uid);
+    return b ? `${beastName(b)} #${uid}` : `#${uid}, gone`;
+  };
+  const describe = (layout: BeastLayout) => {
+    const side = layout.companions.flatMap((uid) => (uid === null ? [] : [named(uid)]));
+    const parts = [side.length ? `At your side: ${side.join(', ')}` : 'No one at your side'];
+    if (layout.hunting.length) parts.push(`Hunting: ${layout.hunting.map(named).join(', ')}`);
+    return parts.join(' · ');
+  };
+  return (
+    <div className="card col" style={{ gap: 6 }}>
+      <strong>Beast layouts</strong>
+      <span className="faint text-xs detail-2">
+        Keep your pack as a layout and call it again with one press: which beast is at your side in each slot, and which are out hunting. Up to {BEAST_LAYOUTS_MAX}.
+      </span>
+      {layouts.map((layout, i) => {
+        const inUse = beastLayoutInUse(s, layout);
+        const missing = beastLayoutMissing(s, layout);
+        return (
+          <div key={i} className={`card col ${inUse ? 'active' : ''}`} style={{ gap: 4 }} aria-current={inUse ? 'true' : undefined}>
+            <strong>
+              {layout.name} {inUse && <span className="tag jade">In use</span>}
+            </strong>
+            <span className="muted text-xs">{describe(layout)}</span>
+            {missing.length > 0 && <span className="warning-text text-xs">Short of: {missing.join(', ')}</span>}
+            <div className="row wrap">
+              <button className="small" disabled={inUse} onClick={() => game.loadBeastLayout(i)}>
+                {inUse ? 'Laid out' : 'Lay out'}
+              </button>
+              <button className="small" onClick={() => game.saveBeastLayout(i, layout.name)}>
+                Save the pack as it is now
+              </button>
+              <ConfirmButton className="small" question={`Forget the layout "${layout.name}"?`} confirm="Forget it" onConfirm={() => game.deleteBeastLayout(i)}>
+                Forget
+              </ConfirmButton>
+            </div>
+          </div>
+        );
+      })}
+      {layouts.length < BEAST_LAYOUTS_MAX && (
+        <div className="row wrap">
+          <label className="row stack-1 text-sm">
+            Name
+            <input aria-label="Name for a new beast layout" placeholder={`Layout ${layouts.length + 1}`} maxLength={24} value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <button
+            onClick={() => {
+              game.saveBeastLayout(layouts.length, name);
+              setName('');
+            }}
+          >
+            Save the pack as a layout
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function PuppetLayouts() {
   const game = useGame();
   const s = game.state;
@@ -1032,7 +1103,7 @@ function WorkerSlot({ index }: { index: number }) {
   // can do now comes first, best first, and what it cannot yet after.
   const skills = puppet.skills ?? [];
   const shown = picked && skills.includes(picked) ? picked : (def?.skill ?? skills[0]);
-  const all = Object.values(SKILL_ACTIONS).filter((a) => a.skill === shown && (puppet.crafts || a.inputs.length === 0));
+  const all = workerTasks(puppet, shown);
   const can = all.filter((a) => workerCanTake(s, index, a.id).ok).sort((a, b) => b.level - a.level);
   const cannot = all.filter((a) => !workerCanTake(s, index, a.id).ok).sort((a, b) => a.level - b.level);
   const actions = [...can, ...cannot];

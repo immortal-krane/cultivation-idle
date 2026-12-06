@@ -126,7 +126,7 @@ import type { FireMode } from '../data/crafting';
 import type { ToolKind } from '../data/types';
 import { equipTool, setFireMode, setQualityCap, unequipTool } from './systems/crafting';
 import { clearPlot, fertilize, harvest, plant, plantEmpty, tickFarming } from './systems/farming';
-import { applyFormationPreset, deleteFormationPreset, installFormation, layOut, removeFormation, saveFormationPreset, tickFormations } from './systems/formations';
+import { applyFormationPreset, clearFormations, deleteFormationPreset, fillFormations, installFormation, layOut, removeFormation, saveFormationPreset, tickFormations } from './systems/formations';
 import { attemptRefine } from './systems/refinement';
 import { inscribeGlyph } from './systems/enchanting';
 import type { RoomId } from '../data/abode';
@@ -161,7 +161,7 @@ import { runArena, type ArenaRun, type ArenaTrial, type WardStance } from './sys
 import { cancelOrder, placeOrder, resumeOrder, tickStandingOrder } from './systems/standingOrder';
 import { commitRoute, descend, recast, resumeRoute, standFrame, suspendRoute, tickRoutes } from './systems/routes';
 import type { DemonTrick, LanternAnswer, RouteId } from '../data/routes';
-import { bindBeast, chooseKeptBeast, companionSlotCount, evolveBeast, feedBeast, findBeast, moveBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setHunting, setPair, swapPair, tickBeasts } from './systems/beasts';
+import { bindBeast, chooseKeptBeast, companionSlotCount, deleteBeastLayout, evolveBeast, loadBeastLayout, saveBeastLayout, feedBeast, findBeast, moveBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setHunting, setPair, swapPair, tickBeasts } from './systems/beasts';
 import { attuneMansion, castReading, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
 import { answerMoment, emerge, enterSeclusion, faceWall, inSeclusion, setSeclusionRepeat, tickSeclusion, type EmergeReport } from './systems/seclusion';
@@ -275,7 +275,7 @@ import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sec
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault } from './systems/worldBoss';
 import { canPerform, tickSkill } from './systems/skills';
 import { checkDailyReset, claimDailyTask, claimDailyTasks, dailyRewardText, tickTime } from './systems/time';
-import { plantArray, raiseTreasure, type StormStrike, type TribulationReport } from './systems/tribulation';
+import { plantArray, raiseTreasure, stormBoltTotal, type StormStrike, type TribulationReport } from './systems/tribulation';
 import { titleEarned } from '../data/titles';
 import { startDaoTrial } from './systems/daoTrials';
 import type { DaoTrialId } from '../data/daoTrials';
@@ -1765,6 +1765,11 @@ export class Game implements GameContext {
     return name;
   }
 
+  /** How many bolts the storm overhead brings in all (0 with none). */
+  stormTotal(): number {
+    return stormBoltTotal(this);
+  }
+
   /** Walking away from a storm: the rest strikes in full. */
   abandonStorm(): void {
     if (!this.state.storm) return;
@@ -2641,6 +2646,16 @@ export class Game implements GameContext {
   removeFormation(slot: number): void {
     removeFormation(this, slot);
     this.commit();
+  }
+
+  /** Every disc back to the ring. */
+  clearFormations(): void {
+    if (clearFormations(this)) this.commit();
+  }
+
+  /** Up to `count` discs of one formation into the empty slots. */
+  fillFormations(itemId: string, count: number): void {
+    if (fillFormations(this, itemId, count)) this.commit();
   }
 
   setGender(gender: Gender): void {
@@ -3805,6 +3820,22 @@ export class Game implements GameContext {
   feedBeast(uid: number, itemId: string, qty = 1): void {
     feedBeast(this, uid, itemId, qty);
     this.commit();
+  }
+
+  saveBeastLayout(index: number, name: string): void {
+    if (saveBeastLayout(this.state, index, name)) this.commit();
+  }
+
+  deleteBeastLayout(index: number): void {
+    deleteBeastLayout(this.state, index);
+    this.commit();
+  }
+
+  /** Lay the pack out as a saved layout; returns what was left out. */
+  loadBeastLayout(index: number): string[] {
+    const left = loadBeastLayout(this, index);
+    this.commit();
+    return left;
   }
 
   setCompanion(slot: number, uid: number | null): void {

@@ -321,7 +321,9 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   // Heaven's lightning, faced in person (Roadmap stage 2): the storm is in the game's state.
   // A storm faced by hand is met on the Cultivation page, not here (ui/HandStorm.tsx).
   const storm = s.storm && !s.storm.byHand ? s.storm : null;
-  const stormTotal = storm ? (REALMS[storm.target].tribulation?.bolts ?? 0) : 0;
+  // The storm's own count, courted or not (systems/tribulation.ts, stormBoltTotal).
+  const stormTarget = storm?.target ?? -1;
+  const stormTotal = useMemo(() => (stormTarget >= 0 ? game.stormTotal() : 0), [game, stormTarget]);
   // Under the storm the vitality that counts is the storm's: the game's own slow healing between
   // bolts does not carry into the next one (systems/tribulation.ts, strikeStorm).
   const hpShown = storm ? Math.min(storm.hp, s.player.hp) : s.player.hp;

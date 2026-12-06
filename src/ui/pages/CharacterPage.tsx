@@ -52,7 +52,7 @@ import { GENDER_INFO } from '../../data/pronouns';
 import { earnedTitles, groupTitles, strongestTitles, titleBonus, titleName, TITLES, wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { ESSENCE_DRAW, ESSENCE_ITEM, ESSENCE_PER_DRAW, LIFE_BURNS, burnDearer } from '../../data/lifespan';
-import { burnBlocker, burnPreview, hourglassBlocker, yearsBlocker, yearsPrice, hourglassHeld, hourglassPreview, lifeStatus, yearsLeft, type LifeStatus } from '../../engine/systems/legacy';
+import { burnBlocker, burnPreview, burnPriceShare, hourglassBlocker, yearsBlocker, yearsPrice, hourglassHeld, hourglassPreview, lifeStatus, yearsLeft, type LifeStatus } from '../../engine/systems/legacy';
 import { itemCount } from '../../engine/systems/inventory';
 import { PROFILE_STATUSES } from '../../data/profileStatus';
 import { HOURGLASS_MAX_LEVEL } from '../../data/lifespan';
@@ -1053,11 +1053,11 @@ function LifespanPanel() {
         <div className="col stack-1" style={{ marginTop: 6 }}>
           <span className="faint text-xs">
             Years of this life spent for a burst of power. They are gone for good, a breakthrough does not win them back, and a life that has
-            been burned burns dearer: every burn raises the price of the next. Burning again refreshes the burst rather than stacking it.
+            been burned burns dearer: every burn raises the price of the next, and each major realm halves that rise. Burning again refreshes the burst rather than stacking it.
           </span>
           {(s.player.lifeBurned ?? 0) > 0 && (
             <span className="warning-text text-xs">
-              {pct(s.player.lifeBurned ?? 0, 1)} of this life is burned. Every burn now costs {pct(burnDearer(s.player.lifeBurned ?? 0) - 1)} more than its first price.
+              {pct(s.player.lifeBurned ?? 0, 1)} of this life is burned. Every burn now costs {pct(burnDearer(burnPriceShare(s)) - 1)} more than its first price.
             </span>
           )}
           {LIFE_BURNS.map((b) => {
