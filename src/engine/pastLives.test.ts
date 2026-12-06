@@ -75,8 +75,8 @@ describe('crit chance past 100%', () => {
     g.invalidate();
     const stats = playerStats(g.state, g.mods());
     expect(stats.critChance).toBe(100);
-    // 5 base + 155 = 160 raw, counted 60 + 100/2 = 110: ten over.
-    expect(stats.critMult).toBeCloseTo(1.6);
+    // 5 base + 155 = 160 raw, counted 80 + 80/2 = 120 (the knee at 80%, 2026-12-05): twenty over.
+    expect(stats.critMult).toBeCloseTo(1.7);
   });
 
   it('counts whole to 80%, then each point half: 100% takes 120% raw (2026-12-05)', () => {
