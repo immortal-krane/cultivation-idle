@@ -108,6 +108,10 @@ export interface River {
   surface?: number;
   /** A stream across a shelf to a fall's lip (site.ts): water of its own like a channel's, but not one of the terraces' channels. */
   stream?: boolean;
+  /** Cut after the ground is levelled, not before: a town's own water, drawn by its plan close by its houses (townPlan.ts). */
+  dug?: boolean;
+  /** A mill's race: a road does not bridge it by rule; the plan's own bridge spans it. */
+  race?: boolean;
   /** Its bounds, widened by its banks, so most of the land can skip it at once. */
   box: { x0: number; x1: number; z0: number; z1: number };
 }
@@ -152,7 +156,7 @@ export function wetness(land: Shaped, x: number, z: number): { w: number; bed: n
     if (k > w) {
       w = k;
       bed = r.bed;
-      dug = !!r.stream;
+      dug = !!r.stream || !!r.dug;
     }
   }
   for (const l of land.lakes ?? []) {

@@ -10,6 +10,7 @@ import { bridgeRoads, layLake, layLavaFlow, layRiver, roadKeep } from './water';
 import { FOOTBRIDGE_RISE, fieldCrossings, footbridges, inChannel, layChannels } from './channels';
 import { courtyard, GALLERY, STAIR_RUN, UNIT, type PartKind } from './sets';
 import { GROUND_RADIUS } from '../data/hunt';
+import { anchorAt, laneTo, plotOf, rad, TOWN_PLANS, type Edition, type TownPlan } from './townPlan';
 import { HIDDEN_PLACES } from '../data/hiddenPlaces';
 import { fallFor, groundsOf, groundSpot, LANDMARK_SIZE, landmarksOf, landmarkSpot, placeSecrets, placeSpots, roadAlong, roadOut, WAYSTONE_RADIUS, wayBearings, type Fall, type GatherSpot, type GroundSpot, type Keep, type LandmarkSpot, type SecretSpot, type Waystone } from './wilds';
 
@@ -51,6 +52,8 @@ export type PieceKind =
   | 'swords' | 'jaw' | 'tideBell' | 'furnace' | 'tallBanner'
   /** A stone bridge carrying a road over a river (water.ts). */
   | 'bridge'
+  /** A mill's great waterwheel in its frame over the millrace (townPlan.ts, extras): the frame is drawn here, the wheel turns (MillWheel.tsx). */
+  | 'millWheel'
   /** A small arched footbridge carrying a road over a terrace's channel (channels.ts). */
   | 'footbridge'
   /** The building sets (sets.ts): the covered gallery's parts and the stone terrace's. */
@@ -99,6 +102,8 @@ export interface Piece {
   mark?: string;
   /** A bridge's deck height, which the land under it does not decide. */
   top?: number;
+  /** A humped bridge: how much higher its deck is in the middle than at its ends. */
+  rise?: number;
   /** A footbridge's water, under its arch (channels.ts): the channel's own, not the region's. */
   water?: number;
   /** A gallery's end bay (sets.ts): which of its ends its gable closes. */
@@ -107,6 +112,8 @@ export interface Piece {
   steps?: { from: number; to: number };
   /** How far the ground falls away under it, at its lowest: a stone foundation is drawn that deep. */
   foot?: number;
+  /** Its id in its town's plan (townPlan.ts), where it has one: the same in the Steam game. */
+  id?: string;
   solid: boolean;
 }
 
@@ -137,6 +144,10 @@ export interface Door {
   home?: boolean;
   /** How the prompt names it: "the Auction House". */
   name: string;
+  /** The building it is the door of, by its id in the town's plan. */
+  of?: string;
+  /** Where its keeper stands, where the building's model says (townPlan.ts, anchors). */
+  keeper?: { x: number; z: number };
 }
 
 /** A walkable surface above the ground, like a pier's deck over the water. */
@@ -367,96 +378,55 @@ const PLOT_OF: Record<string, { w?: number; d?: number; aside?: number; kind?: P
 
 /**
  * A town laid out from its place on the world map (docs/MORTAL-LANDS-FROM-THE-MAP-PLAN.md), not by the
- * rule for its size: each building by what it is, where it stands in metres as built, and which way
- * it faces. The main lane still runs straight north and south through the market, because the
- * townsfolk walk it (people.ts); everything else stands loosely round it, as painted. A town with a
- * plan has no wall and no gates unless its plan gives them.
+ * rule for its size: its plan is one hand-edited file (townPlan.ts, towns/), each building by what it
+ * is, where it stands in metres as built, and which way it faces. The main lane still runs straight
+ * north and south through the market, because the townsfolk walk it (people.ts); everything else
+ * stands loosely round it, as painted. A town with a plan has no wall and no gates unless its plan
+ * gives them.
  */
-interface PlannedBuilding {
-  is: Exclude<VenueKind, 'market'> | 'house' | 'shrine' | 'well';
-  /** A house drawn as something else: an apothecary, a pair of shophouses. */
-  model?: string;
-  x: number;
-  z: number;
-  rot: number;
-}
-const TOWN_PLAN: Record<string, PlannedBuilding[]> = {
-  // Cloudrest, the village under the waterfalls (docs/map-sheets/azure-foothills.md): the larger hall
-  // north-west of the square, the eating houses to the south, the shrine towards the cliff.
-  azureFoothills: [
-    { is: 'auction', x: -25, z: -13, rot: FACE_EAST - 0.4 },
-    { is: 'restaurant', x: -18, z: 21, rot: FACE_EAST + 0.2 },
-    { is: 'teahouse', x: 17, z: 22, rot: FACE_WEST - 0.2 },
-    { is: 'shrine', x: 19, z: -16, rot: FACE_WEST + 0.5 },
-    { is: 'house', model: 'apothecary', x: 24, z: 5, rot: FACE_WEST - 0.1 },
-    // The pair of shophouses stands square to the lane: two fronts in one line.
-    { is: 'house', model: 'shophouse', x: -21, z: 6, rot: FACE_EAST },
-    { is: 'house', x: -31.5, z: 7.5, rot: 0.35 },
-    // (Clear of the herbs that were gathered south of here before there was a house: PINNED.)
-    { is: 'house', x: -34, z: 24.5, rot: FACE_EAST - 0.6 },
-    { is: 'house', x: 31, z: -8, rot: FACE_WEST + 0.5 },
-    { is: 'house', x: 30, z: 25, rot: FACE_WEST - 0.5 },
-    { is: 'well', x: 9, z: 12.5, rot: FACE_WEST },
-  ],
-};
-
-/**
- * The lanes of a town laid out from the map, in metres as built: `main` is the lane through its
- * square, and each other one runs from the square to where the road out to that region begins
- * (wilds.ts lays the roads; a walled town's start at its gates). Each keeps clear of every wall,
- * door and keeper, and of the well.
- */
-const TOWN_LANES: Record<string, Record<string, [number, number][]>> = {
-  azureFoothills: {
-    main: [[0, 37.5], [0, -36.5]],
-    // East between the stalls, then south-east between the apothecary and the tea house.
-    redDust: [[3.5, 0.5], [12.5, 1.5], [17, 8], [23.5, 12.3], [30.5, 13.8]],
-    // Off the lane's south end.
-    blackwindMarsh: [[0, 30], [-6.5, 35]],
-    // South-west between the shophouses and the restaurant, then out between the last two houses.
-    willowmere: [[-3.5, 7], [-11.5, 13], [-26, 16.2], [-36.5, 16.4]],
-  },
-};
-
-/** A planned town's pieces, in the town's own frame before it is grown. */
-function layPlannedTown(town: SettlementDef, style: Style, regionId: string, plan: PlannedBuilding[]): { pieces: Piece[]; places: Place[] } {
+function layPlannedTown(town: SettlementDef, style: Style, regionId: string, plan: TownPlan, edition: Edition): { pieces: Piece[]; places: Place[] } {
   const pieces: Piece[] = [];
   const places: Place[] = [];
   const look = TOWN_LOOK[regionId];
+  const drawn = (s: { edition: Edition }) => s.edition === 'all' || edition === 'steam';
+  // The plan is in metres as built; the town's own frame is grown by BUILD_SCALE afterwards.
+  const own = (v: number) => v / BUILD_SCALE;
   // The market square, as a town's: stalls either side of the lane.
   if (town.venues.includes('market')) {
-    for (const sx of [-6, 6]) for (const sz of [-4, 4]) pieces.push(piece('stall', sx, sz, sx < 0 ? FACE_EAST : FACE_WEST, 3, 2, style, { venue: 'market' }));
+    for (const st of plan.stalls.filter(drawn)) pieces.push(piece('stall', own(st.x), own(st.z), rad(st.rot), 3, 2, style, { venue: 'market', id: st.id }));
     places.push({ name: `${town.name} Market`, x: 0, z: 0, r: 9, venue: 'market' });
   }
-  for (const b of plan) {
-    // The plan is in metres as built; the town's own frame is grown by BUILD_SCALE afterwards.
-    const x = b.x / BUILD_SCALE;
-    const z = b.z / BUILD_SCALE;
-    if (b.is === 'shrine') pieces.push(piece('shrine', x, z, b.rot, 4, 4, style));
-    else if (b.is === 'well') pieces.push(piece('well', x, z, b.rot, 3.6, 3.6, style));
-    else if (b.is === 'house') {
-      const plot = b.model ? PLOT_OF[b.model] : undefined;
+  for (const b of plan.buildings.filter(drawn)) {
+    const x = own(b.x);
+    const z = own(b.z);
+    const rot = rad(b.rot);
+    const plot = plotOf(b, 1);
+    if (b.type === 'hut') pieces.push(piece('hut', x, z, rot, plot.w, plot.d, style, { storeys: 1, model: b.model, id: b.id }));
+    else if (b.type === 'shrine') pieces.push(piece('shrine', x, z, rot, plot.w, plot.d, style, { id: b.id }));
+    else if (b.type === 'well') pieces.push(piece('well', x, z, rot, plot.w, plot.d, style, { id: b.id }));
+    else if (b.type === 'house') {
       // A narrow house stands as a pair, side by side along its own front.
-      const sides = plot?.aside ? [-plot.aside, plot.aside] : [0];
+      const sides = plot.aside ? [-plot.aside, plot.aside] : [0];
       for (const side of sides) {
-        pieces.push(piece('house', x + Math.cos(b.rot) * side, z - Math.sin(b.rot) * side, b.rot, plot?.w ?? 7, plot?.d ?? 7, style, { storeys: plot?.aside ? 2 : 1, model: b.model }));
+        pieces.push(piece('house', x + Math.cos(rot) * side, z - Math.sin(rot) * side, rot, plot.w, plot.d, style, { storeys: plot.aside ? 2 : 1, model: b.model, id: b.id }));
       }
     } else {
-      const big = b.is === 'auction';
-      pieces.push(piece(VENUE_KIND[b.is], x, z, b.rot, big ? 12 : 7, big ? 9 : 7, style, { venue: b.is, label: VENUE_NAME[b.is], storeys: big || b.is === 'teahouse' ? 2 : 1 }));
-      places.push({ name: `${town.name} ${VENUE_NAME[b.is]}`, x, z, r: big ? 9 : 7, venue: b.is });
+      const big = b.type === 'auction';
+      pieces.push(piece(VENUE_KIND[b.type], x, z, rot, plot.w, plot.d, style, { venue: b.type, label: VENUE_NAME[b.type], storeys: big || b.type === 'teahouse' ? 2 : 1, id: b.id }));
+      places.push({ name: `${town.name} ${VENUE_NAME[b.type]}`, x, z, r: big ? 9 : 7, venue: b.type });
     }
   }
   // Lanterns down the lane, hung out over it.
-  for (const z of [17, 6, -6, -17]) for (const x of [-3.4, 3.4]) pieces.push(piece('lantern', x, z, x < 0 ? FACE_EAST : FACE_WEST, 0.3, 0.3, style, { solid: false }));
-  pieces.push(...dress(pieces, town, look, style));
+  for (const l of plan.lanterns.filter(drawn)) pieces.push(piece('lantern', own(l.x), own(l.z), rad(l.rot), 0.3, 0.3, style, { solid: false, id: l.id }));
+  // Dressed by its own list, or by the rule every town is.
+  if (plan.props) for (const pr of plan.props.filter(drawn)) pieces.push({ ...prop(pr.model, own(pr.x), own(pr.z), rad(pr.rot), style), id: pr.id });
+  else pieces.push(...dress(pieces, town, look, style));
   return grownTown(pieces, places);
 }
 
 /** The town: its buildings, in the town's own frame (centre at the origin, north along -z). */
-function layTown(town: SettlementDef, style: Style, regionId: string): { pieces: Piece[]; places: Place[] } {
-  const plan = TOWN_PLAN[regionId];
-  if (plan) return layPlannedTown(town, style, regionId, plan);
+function layTown(town: SettlementDef, style: Style, regionId: string, plan: TownPlan | undefined, edition: Edition): { pieces: Piece[]; places: Place[] } {
+  if (plan) return layPlannedTown(town, style, regionId, plan, edition);
   const pieces: Piece[] = [];
   const places: Place[] = [];
   const R = TOWN_BASE[town.tier];
@@ -869,7 +839,7 @@ function layLandmark(kind: LandmarkSpot['kind'], mark: string, x: number, z: num
 /** Pieces that stand on posts, on water or over a river, or are flat on the ground already. */
 /** The building sets' parts, which stand at their courtyard's floor (sets.ts). */
 const SET_KINDS = new Set<PieceKind>(['galleryRun', 'galleryCorner', 'galleryEnd', 'galleryStair', 'terraceWall', 'terraceCorner', 'terraceStair']);
-const NO_FOUNDATION = new Set<PieceKind>(['prop', 'pier', 'boat', 'bridge', 'footbridge', 'terraceStair', 'galleryRun', 'galleryCorner', 'galleryEnd', 'galleryStair', 'post', 'stairs', 'pool', 'crater', 'stones', 'swords', 'lantern']);
+const NO_FOUNDATION = new Set<PieceKind>(['millWheel', 'prop', 'pier', 'boat', 'bridge', 'footbridge', 'terraceStair', 'galleryRun', 'galleryCorner', 'galleryEnd', 'galleryStair', 'post', 'stairs', 'pool', 'crater', 'stones', 'swords', 'lantern']);
 
 /** The lowest ground under a piece's footprint, sampled across it. */
 export function lowestUnder(land: LandProfile & Shaped, p: Pick<Piece, 'x' | 'z' | 'w' | 'd' | 'rot'>): number {
@@ -910,21 +880,9 @@ const CLIFF_STAIR: Record<string, { x: number; foot: number; head: number; name:
  * moves what a search finds, and nothing a player has walked to should wander off because a cliff
  * went in somewhere else.
  */
-const PINNED: Record<string, { landmarks?: Record<string, [number, number]>; farms?: [number, number][]; ponds?: [number, number][]; spots?: [number, number][] }> = {
-  azureFoothills: {
-    // The gathering spots where they were before the map was built (they are picked each as far from
-    // the others as it can be, so one lost under a cliff moved most of the rest). Any that now lies
-    // under the cliff or a building goes to the nearest free ground (wilds.ts, placeSpots).
-    spots: [[-75.54, -35.44], [109.83, 37.65], [-23.15, 104.01], [60.1, -99.21], [-100.94, 50.89], [57.77, 101.76], [48.93, -25.01], [-32.53, 38.4], [114.11, -28.91], [40.09, 39.17],
-      [-7.69, -54.03], [-61.59, -86.09], [-71.56, 87.6], [18.08, 81.08], [73.25, -60.05], [-85.7, 4.56], [90.96, 73.29], [82.79, 12.3], [-42.9, -54.99], [38.18, -59.46], [-41.36, 73.87],
-      [-65.15, 32.99], [-107.76, -37.53], [59.57, 65.94]],
-    // The great old tree under the cliff, and the ruined steps in the mist of the falls.
-    landmarks: { patriarchPine: [36, -34], cloudWashingSteps: [-38, -36] },
-    // Two farms where they were; the third stood where the cliff now runs, and is on the shelf's east end.
-    farms: [[-131, -26], [-139, 38], [104, -60]],
-    ponds: [[-108.85425492511985, -15.83512502940917], [58.18970541401042, 111.75848148498926]],
-  },
-};
+const PINNED: Record<string, NonNullable<TownPlan['pinned']>> = {};
+/** A region's pinned places: its town's plan keeps them (townPlan.ts), or the table above. */
+const pinnedOf = (regionId: string, plan?: TownPlan) => plan?.pinned ?? PINNED[regionId];
 /**
  * The small fields a region's map paints (docs/map-sheets): where each lies and which way its rows
  * run, in metres as built. Each is level ground with a young crop on it, low enough to walk over.
@@ -980,6 +938,13 @@ function cliffSolids(shelf: Shelf, land: LandProfile & Shaped): Solid[] {
   }
   return out;
 }
+
+/**
+ * The mill's great wheel (art/blender/props/greatWheel.py and millFrame.py): how far across it is,
+ * its frame's own footprint, how far its lowest paddle dips under the water, and how far the
+ * frame's stone goes down below that.
+ */
+export const MILL_WHEEL = { across: 14, frame: [7.6, 5.5] as [number, number], dip: 0.4, sunk: 1.4 };
 
 const cache = new Map<string, Site>();
 
@@ -1090,9 +1055,13 @@ export function pondSpots(land: LandProfile & Shaped, count: number, keep: Keep[
   return out;
 }
 
-export function siteFor(regionId: string): Site {
-  const hit = cache.get(regionId);
+export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: Edition }): Site {
+  // A plan handed in (a test's, the Steam layout's) is laid fresh and never kept.
+  const kept = !with_;
+  const hit = kept ? cache.get(regionId) : undefined;
   if (hit) return hit;
+  const plan = with_?.plan ?? TOWN_PLANS[regionId];
+  const edition = with_?.edition ?? 'all';
   const land = landFor(regionId);
   const town = SETTLEMENT_BY_REGION[regionId] ?? null;
   const style = TOWN_STYLE[regionId] ?? TOWN_STYLE.azureFoothills;
@@ -1105,21 +1074,23 @@ export function siteFor(regionId: string): Site {
   const decks: Deck[] = [];
 
   if (town) {
-    const t = layTown(town, style, regionId);
+    const t = layTown(town, style, regionId, plan, edition);
     pieces.push(...t.pieces);
     places.push(...t.places);
     // Level ground a little beyond the town, so you arrive on the flat outside its gate.
-    pads.push({ x: 0, z: 0, r: R + 6, h: groundY, falloff: 12 });
+    pads.push({ x: 0, z: 0, r: plan?.ground?.r ?? R + 6, h: groundY, falloff: plan?.ground?.falloff ?? 12 });
+    // Where its plan lands you somewhere else (a ferry landing), that is levelled too.
+    if (plan?.spawn) pads.push({ x: plan.spawn.x, z: plan.spawn.z, r: 6, h: groundY, falloff: 8 });
     // The lane through a planned town's square, from where you arrive to the way north.
-    const main = TOWN_LANES[regionId]?.main;
-    if (main) roads.push({ a: { x: main[0][0], z: main[0][1], h: groundY }, b: { x: main[1][0], z: main[1][1], h: groundY }, width: 4.5 });
+    const main = laneTo(plan, 'main');
+    if (main) roads.push({ a: { x: main.points[0][0], z: main.points[0][1], h: groundY }, b: { x: main.points[1][0], z: main.points[1][1], h: groundY }, width: main.width });
     // A town laid out from the map spreads further than a street's rows did: a building out near
     // the edge of that ground has its own, so none hangs over the first terrace.
-    if (TOWN_PLAN[regionId]) {
+    if (plan) {
       for (const p of t.pieces) {
         if (p.kind === 'stall' || p.kind === 'lantern' || p.kind === 'prop') continue;
         const reach = Math.hypot(p.w, p.d) / 2;
-        if (Math.hypot(p.x, p.z) + reach > R) pads.push({ x: p.x, z: p.z, r: reach + 1.5, h: groundY, falloff: 5 });
+        if (Math.hypot(p.x, p.z) + reach > (plan.ground?.r ?? R)) pads.push({ x: p.x, z: p.z, r: reach + 1.5, h: groundY, falloff: 5 });
       }
     }
   }
@@ -1127,8 +1098,10 @@ export function siteFor(regionId: string): Site {
   // The sect on its plateau to the north, and the road straight up to its gate. (A road that
   // doubled back on itself bent its own two halves where they ran close, tilting it sideways.)
   let sect: Site['sect'] = null;
-  const spawnZ = town ? R + 3 : 10;
-  const route: { x: number; z: number }[] = [{ x: 0, z: spawnZ }, { x: 0, z: 0 }, { x: 0, z: -R - 1 }];
+  const spawnZ = plan?.spawn ? plan.spawn.z : town ? R + 3 : 10;
+  const spawnX = plan?.spawn?.x ?? 0;
+  // From where you arrive, by the stops of the town's own route, to the square and out of its north end.
+  const route: { x: number; z: number }[] = [{ x: spawnX, z: spawnZ }, ...(plan?.routes[0] && plan.stops ? plan.routes[0].via.map((v) => (typeof v === 'string' ? plan.stops!.find((st) => st.id === v)! : { x: v[0], z: v[1] })).filter(Boolean).map((v) => ({ x: v.x, z: v.z })) : []), ...(plan?.routes[1] && plan.stops ? plan.routes[1].via.slice(1).map((v) => (typeof v === 'string' ? plan.stops!.find((st) => st.id === v)! : { x: v[0], z: v[1] })).map((v) => ({ x: v.x, z: v.z })) : []), { x: 0, z: 0 }, { x: 0, z: -R - 1 }];
   const heldBy = REGION_MAP_BY_ID[regionId]?.heldBy ?? null;
   if (heldBy) {
     const sz = -(R + SECT_GAP + SECT_RADIUS);
@@ -1246,7 +1219,7 @@ export function siteFor(regionId: string): Site {
   }
   // The teleportation array (systems/map.ts, teleportTo): on level ground just outside the town's
   // south gate, to the side of the way in, or beside the shrine where there is no town.
-  const tele = town ? { x: R * 0.5, z: R + 9 } : { x: 8, z: 6 };
+  const tele = plan?.array ? { x: plan.array[0], z: plan.array[1] } : town ? { x: R * 0.5, z: R + 9 } : { x: 8, z: 6 };
   pads.push({ x: tele.x, z: tele.z, r: 6, h: town ? groundY : clearingHeight(land), falloff: 8 });
   pieces.push(piece('array', tele.x, tele.z, 0, 7, 7, { ...style, base: '#8a857a' }, { solid: false, mark: 'teleport', label: 'Teleportation Array' }));
   places.push({ name: 'Teleportation Array', x: tele.x, z: tele.z, r: 5 });
@@ -1266,11 +1239,13 @@ export function siteFor(regionId: string): Site {
     // Out from the town, unless the region's map draws this one from the sect's seat (SEAT_PLAN).
     const viaSeat = SEAT_PLAN[regionId]?.ways?.[w.to];
     const end = { x: Math.sin(w.bearing) * (WAYSTONE_RADIUS + 2), z: Math.cos(w.bearing) * (WAYSTONE_RADIUS + 2) };
-    const way = viaSeat ? roadAlong(shapedSoFar(), [...viaSeat.map(([vx, vz]) => ({ x: vx, z: vz })), end]) : roadOut(shapedSoFar(), from, w.bearing, WAYSTONE_RADIUS + 2);
+    // Or the town's own plan draws it, all the way from its square (townPlan.ts, ways).
+    const drawn = viaSeat ?? plan?.ways?.[w.to];
+    const way = drawn ? roadAlong(shapedSoFar(), [...drawn.map(([vx, vz]) => ({ x: vx, z: vz })), end]) : roadOut(shapedSoFar(), from, w.bearing, WAYSTONE_RADIUS + 2);
     roads.push(...way);
     // A village with no wall has lanes, not gates: one runs from its square to where each road out begins.
-    const lane = viaSeat ? undefined : TOWN_LANES[regionId]?.[w.to];
-    if (lane) roads.push(...roadAlong(shapedSoFar(), [...lane.map(([lx, lz]) => ({ x: lx, z: lz })), way[0].a], 3));
+    const lane = drawn ? undefined : laneTo(plan, w.to);
+    if (lane) roads.push(...roadAlong(shapedSoFar(), [...lane.points.map(([lx, lz]) => ({ x: lx, z: lz })), way[0].a], lane.width));
     const x = Math.sin(w.bearing) * WAYSTONE_RADIUS;
     const z = Math.cos(w.bearing) * WAYSTONE_RADIUS;
     // Beside the road's end, facing back down it towards the town.
@@ -1286,16 +1261,26 @@ export function siteFor(regionId: string): Site {
     ...pads.map((p) => ({ x: p.x, z: p.z, r: p.r + (p.falloff ?? 10) })),
     ...decks.map((d) => ({ x: d.x, z: d.z, r: d.hd + 10 })),
     ...waystones.map((w) => ({ x: w.x, z: w.z, r: 10 })),
-    { x: 0, z: spawnZ, r: 14 },
+    { x: spawnX, z: spawnZ, r: 14 },
   ];
-  const river = layRiver(regionId, land, waterKeep, roads);
+  // A town whose plan draws its water has that water and no other (townPlan.ts): cut after the
+  // ground is levelled, so a channel can run close by a house. Its paths are laid first, on dry land.
+  for (const pa of plan?.paths ?? []) roads.push(...roadAlong(shapedSoFar(), pa.points.map(([x, z]) => ({ x, z })), pa.width));
+  for (const rv of plan?.water?.rivers ?? []) {
+    const pts = rv.points.map(([x, z]) => ({ x, z }));
+    const xs = pts.map((q) => q.x);
+    const zs = pts.map((q) => q.z);
+    const reach = rv.halfWidth + rv.bank;
+    rivers.push({ pts, hw: rv.halfWidth, bank: rv.bank, bed: land.waterLevel - (rv.race ? 0.9 : 1.3), dug: true, race: rv.race, box: { x0: Math.min(...xs) - reach, x1: Math.max(...xs) + reach, z0: Math.min(...zs) - reach, z1: Math.max(...zs) + reach } });
+  }
+  const river = plan?.water ? null : layRiver(regionId, land, waterKeep, roads);
   if (river) {
     rivers.push(river);
     const lake = layLake(regionId, land, river, [...waterKeep, ...roadKeep(roads)]);
     if (lake) lakes.push(lake);
   }
   // Koi ponds on the low terraces (docs/3D-WORLD-PLAN.md, release 1; koi.ts), where the painting has them.
-  const pondsAt = PINNED[regionId]?.ponds;
+  const pondsAt = pinnedOf(regionId, plan)?.ponds;
   if (pondsAt) {
     for (const [x, z] of pondsAt) {
       const h = heightAt(shapedSoFar(), x, z);
@@ -1348,7 +1333,33 @@ export function siteFor(regionId: string): Site {
   // flow from a molten pool to one edge runs instead, which can be walked around, or no lava at all
   // if none fits. (Until the Wastes' roads changed, 2026-10-23, no road happened to cross it.)
   // (A seat's stream is a hand deep: a path crosses it by a footbridge, further down, not by a bridge.)
-  const bridged = bridgeRoads(roads, rivers.filter((r) => !r.stream), land.waterLevel);
+  // A bridge the plan draws spans what the plan says, a race beside the river and all: the water
+  // under it is looked for as one wide crossing, in place of the river's own line there.
+  const planBridges = plan?.bridges ?? [];
+  const crossed: River[] = rivers.filter((r) => !r.stream && !r.race).flatMap((r) => {
+    if (!planBridges.length) return [r];
+    const runs: River[] = [];
+    let run: { x: number; z: number }[] = [];
+    for (let i = 0; i < r.pts.length - 1; i++) {
+      const under = planBridges.some((b) => alongSegment(b.x, b.z, r.pts[i], r.pts[i + 1]).d < b.span / 2 + 2);
+      if (under) {
+        if (run.length > 1) runs.push({ ...r, pts: run });
+        run = [];
+      } else {
+        if (!run.length) run.push(r.pts[i]);
+        run.push(r.pts[i + 1]);
+      }
+    }
+    if (run.length > 1) runs.push({ ...r, pts: run });
+    return runs;
+  });
+  for (const b of planBridges) {
+    const c = Math.cos(rad(b.rot));
+    const sn = Math.sin(rad(b.rot));
+    // Across the way, a line of water as wide as the span (water.ts takes a metre off each end).
+    crossed.push({ pts: [{ x: b.x - c * 12, z: b.z + sn * 12 }, { x: b.x + c * 12, z: b.z - sn * 12 }], hw: b.span / 2 - 2, bank: 1, bed: 0, box: { x0: b.x - 14, x1: b.x + 14, z0: b.z - 14, z1: b.z + 14 } });
+  }
+  const bridged = bridgeRoads(roads, crossed, land.waterLevel);
   if (land.lava) {
     rivers.length = 0;
     lakes.length = 0;
@@ -1359,10 +1370,33 @@ export function siteFor(regionId: string): Site {
     }
   } else {
     roads.splice(0, roads.length, ...bridged.roads);
+    const drawn = new Set<string>();
     for (const b of bridged.bridges) {
-      decks.push({ x: b.x, z: b.z, hw: b.width / 2, hd: b.half + 1, rot: b.rot, h: b.h });
-      pieces.push(piece('bridge', b.x, b.z, b.rot, b.width, (b.half + 1) * 2, style, { solid: false, top: b.h }));
+      const drawnAs = planBridges.find((pb) => Math.hypot(pb.x - b.x, pb.z - b.z) < 3);
+      // Two ways over the one bridge (the road and a path that joins it) are one deck, not two.
+      if (drawnAs && drawn.has(drawnAs.id)) continue;
+      if (drawnAs) drawn.add(drawnAs.id);
+      decks.push({ x: b.x, z: b.z, hw: b.width / 2, hd: b.half + 1, rot: b.rot, h: b.h, ...(drawnAs ? { rise: drawnAs.rise } : {}) });
+      pieces.push(piece('bridge', b.x, b.z, b.rot, b.width, (b.half + 1) * 2, style, { solid: false, top: b.h, ...(drawnAs ? { rise: drawnAs.rise, id: drawnAs.id, label: drawnAs.name } : {}) }));
     }
+    // What the plan stands that is not a building: a pier over the water, boats, the mill's wheel.
+    for (const e of plan?.extras ?? []) {
+      if (e.edition === 'steam' && edition !== 'steam') continue;
+      const rot = rad(e.rot);
+      if (e.kind === 'pier') {
+        const len = e.length ?? 9;
+        const top = land.waterLevel + 0.9;
+        decks.push({ x: e.x, z: e.z, hw: 1.8, hd: len / 2, rot, h: top });
+        pieces.push(piece('pier', e.x, e.z, rot, 3.6, len, style, { solid: false, top, id: e.id }));
+      } else if (e.kind === 'boat') pieces.push(piece('boat', e.x, e.z, rot, 2.6, 8, style, { id: e.id }));
+      else if (e.kind === 'millWheel') {
+        // Its frame is the piece (the model's own size, so it is drawn at one scale); the wheel's
+        // own width is what you bump into, so nobody walks through it as it turns.
+        pieces.push(piece('millWheel', e.x, e.z, rot, MILL_WHEEL.frame[0], MILL_WHEEL.frame[1], style, { id: e.id, top: land.waterLevel - MILL_WHEEL.dip }));
+        pieces.push(piece('post', e.x, e.z, rot, MILL_WHEEL.across, 2.6, style));
+      } else if (e.kind === 'prop' && e.model) pieces.push({ ...prop(e.model, e.x, e.z, rot, style), id: e.id });
+    }
+    for (const st of plan?.stops ?? []) places.push({ name: st.name, x: st.x, z: st.z, r: st.r });
     // The terraces' channels (channels.ts), clear of everything laid so far, and a footbridge
     // wherever a road crosses one, its deck at the road's height before the channel was cut.
     // The terraces' channels keep to the terraces: none is looked for up on a shelf or across its cliff.
@@ -1421,7 +1455,7 @@ export function siteFor(regionId: string): Site {
       continue;
     }
     const solidsSoFar = pieces.filter((p) => p.solid).map(footprint);
-    const pin = PINNED[regionId]?.landmarks?.[def.id];
+    const pin = pinnedOf(regionId, plan)?.landmarks?.[def.id];
     const at = pin ? { x: pin[0], z: pin[1] } : landmarkSpot(shapedSoFar(), def, solidsSoFar, keep());
     const size = LANDMARK_SIZE[def.kind];
     const rot = Math.atan2(-at.x, -at.z);
@@ -1440,10 +1474,11 @@ export function siteFor(regionId: string): Site {
       ...landmarks.map((l) => ({ x: l.x, z: l.z, r: LANDMARK_SIZE[l.kind] + GROUND_RADIUS * 0.4 })),
       ...waystones.map((w) => ({ x: w.x, z: w.z, r: GROUND_RADIUS * 0.6 })),
       ...grounds.map((g) => ({ x: g.x, z: g.z, r: GROUND_RADIUS * 1.6 })),
-      { x: 0, z: spawnZ, r: GROUND_RADIUS + 10 },
+      { x: spawnX, z: spawnZ, r: GROUND_RADIUS + 10 },
       ...channelKeep,
     ];
-    const at = groundSpot(shapedSoFar(), def, solidsSoFar, keepOut);
+    const pinG = pinnedOf(regionId, plan)?.grounds?.[def.id];
+    const at = pinG ? { x: pinG[0], z: pinG[1] } : groundSpot(shapedSoFar(), def, solidsSoFar, keepOut);
     grounds.push({ id: def.id, name: def.name, x: at.x, z: at.z, r: GROUND_RADIUS });
     places.push({ name: def.name, x: at.x, z: at.z, r: GROUND_RADIUS });
   }
@@ -1458,7 +1493,7 @@ export function siteFor(regionId: string): Site {
       ...waystones.map((w) => ({ x: w.x, z: w.z, r: 8 })),
       ...bridged.bridges.map((b) => ({ x: b.x, z: b.z, r: b.half + 4 })),
       ...channelKeep,
-      { x: 0, z: spawnZ, r: 14 },
+      { x: spawnX, z: spawnZ, r: 14 },
       ...grounds.map((g) => ({ x: g.x, z: g.z, r: g.r })),
       ...(sect ? [{ x: sect.x, z: sect.z, r: SECT_RADIUS + 12 }] : []),
       ...lakes.map((l) => ({ x: l.x, z: l.z, r: l.r + l.bank + 3 })),
@@ -1525,7 +1560,7 @@ export function siteFor(regionId: string): Site {
       ...lakes.map((l) => ({ x: l.x, z: l.z, r: l.r + l.bank + 4 })),
     ];
     const solidsSoFar = pieces.filter((p) => p.solid).map(footprint);
-    const farmsAt = PINNED[regionId]?.farms?.map(([x, z]) => ({ x, z, h: heightAt(shapedSoFar(), x, z) })) ?? farmsteadSpots(shapedSoFar(), farms, keepOut, solidsSoFar);
+    const farmsAt = pinnedOf(regionId, plan)?.farms?.map(([x, z]) => ({ x, z, h: heightAt(shapedSoFar(), x, z) })) ?? farmsteadSpots(shapedSoFar(), farms, keepOut, solidsSoFar);
     for (const at of farmsAt) {
       // Level ground for the house and the walled yard before it (the farmhouse model, buildingModels.ts).
       pads.push({ x: at.x, z: at.z, r: 7, h: at.h, falloff: 5 });
@@ -1579,13 +1614,20 @@ export function siteFor(regionId: string): Site {
   const doors: Door[] = [];
   for (const p of pieces) {
     const inFront = (dist: number) => ({ x: p.x + Math.sin(p.rot) * dist, z: p.z + Math.cos(p.rot) * dist });
-    if (p.venue && p.venue !== 'market') doors.push({ ...inFront(p.d / 2 + 1.6), r: 2.4, venue: p.venue, name: `the ${VENUE_NAME[p.venue]}` });
+    if (p.venue && p.venue !== 'market') {
+      // Where its model says you stand to be offered the door, and its keeper beside you; a building
+      // with no anchors of its own (a hut, a house on stilts) keeps the rule every door had.
+      const model = p.id && !p.style.thatch && !p.model ? p.kind : '';
+      const prompt = anchorAt(model, 'prompt', p);
+      const keeper = anchorAt(model, 'keeper', p);
+      doors.push({ ...(prompt ? { x: prompt.x, z: prompt.z } : inFront(p.d / 2 + 1.6)), r: 2.4, venue: p.venue, name: `the ${VENUE_NAME[p.venue]}`, ...(p.id ? { of: p.id } : {}), ...(keeper ? { keeper: { x: keeper.x, z: keeper.z } } : {}) });
+    }
     if (p.kind === 'hall' && p.label && sect) doors.push({ ...inFront(p.d / 2 + 1.6), r: 2.6, sect: sect.id, name: `the ${p.label}` });
     if (p.mark === 'teleport') doors.push({ x: p.x, z: p.z, r: 3.6, teleport: true, name: 'the Teleportation Array' });
   }
   if (town?.venues.includes('market')) doors.push({ x: 0, z: 0, r: town.tier === 'village' ? 3.5 : 3, venue: 'market', name: `${town.name} Market` });
   const shaped: LandProfile & Shaped = { ...land, rivers, lakes, pads, roads };
-  for (const p of pieces) p.y = p.kind === 'pier' ? decks[0].h - 0.5 : p.kind === 'bridge' || p.kind === 'footbridge' ? p.top! - 0.35 : SET_KINDS.has(p.kind) ? p.top! : p.steps ? p.steps.from : heightAt(shaped, p.x, p.z);
+  for (const p of pieces) p.y = p.kind === 'millWheel' ? p.top! - MILL_WHEEL.sunk : p.kind === 'pier' ? (p.top ?? decks[0].h) - 0.5 : p.kind === 'bridge' || p.kind === 'footbridge' ? p.top! - 0.35 : SET_KINDS.has(p.kind) ? p.top! : p.steps ? p.steps.from : heightAt(shaped, p.x, p.z);
   // Nothing stands over open air: where the ground falls away under a piece, its foundation goes
   // down to meet it (a wall along a slope showed a gap of five metres under it).
   for (const p of pieces) {
@@ -1600,10 +1642,13 @@ export function siteFor(regionId: string): Site {
     ...channelKeep,
     ...landmarks.map((l) => ({ x: l.x, z: l.z, r: LANDMARK_SIZE[l.kind] + 3 })),
     ...waystones.map((w) => ({ x: w.x, z: w.z, r: 8 })),
-    { x: 0, z: spawnZ, r: 14 },
+    { x: spawnX, z: spawnZ, r: 14 },
   ];
-  const secrets = placeSecrets(regionId, shaped, solids, around, landmarks, waystones);
-  const spots = placeSpots(regionId, shaped, solids, [...around, ...secrets.map((x) => ({ x: x.x, z: x.z, r: 10 }))], PINNED[regionId]?.spots);
+  const secrets = placeSecrets(regionId, shaped, solids, around, landmarks, waystones).map((sc) => {
+    const pinS = pinnedOf(regionId, plan)?.secrets?.[sc.id];
+    return pinS ? { ...sc, x: pinS[0], z: pinS[1] } : sc;
+  });
+  const spots = placeSpots(regionId, shaped, solids, [...around, ...secrets.map((x) => ({ x: x.x, z: x.z, r: 10 }))], pinnedOf(regionId, plan)?.spots);
   // Trees planted where the map paints them (GROVES): down both banks of the channel nearest the
   // place, turn and turn about, off the water, the roads, the bridges and anything gathered or built.
   const planted: Site['planted'] = [];
@@ -1651,6 +1696,7 @@ export function siteFor(regionId: string): Site {
       planted.push({ model: grove.model, x, z, scale: 0.9 + chance(i, 4) * 0.4 });
     }
   }
+  for (const e of plan?.extras ?? []) if (e.kind === 'tree' && e.model && (e.edition === 'all' || edition === 'steam')) planted.push({ model: e.model, x: e.x, z: e.z, scale: e.scale ?? 1 });
   // Where the map paints falls off a cliff, those are the land's falls, and the rim has none.
   const falls: Fall[] = [];
   if (twin && shelf) {
@@ -1676,7 +1722,7 @@ export function siteFor(regionId: string): Site {
     pieces,
     solids,
     places,
-    spawn: { x: 0, z: spawnZ, facing: FACE_NORTH },
+    spawn: { x: spawnX, z: spawnZ, facing: plan?.spawn ? rad(plan.spawn.facing) : FACE_NORTH },
     route,
     waystones,
     landmarks,
@@ -1687,7 +1733,7 @@ export function siteFor(regionId: string): Site {
     falls,
     planted,
   };
-  cache.set(regionId, site);
+  if (kept) cache.set(regionId, site);
   return site;
 }
 

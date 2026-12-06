@@ -1,0 +1,108 @@
+{
+  "id": "willowmere",
+  "regionId": "willowmere",
+  "note": "Willowmere, from its map sheet (docs/map-sheets, Willowmere Plains): the fall from the north feeds two channels, the village's green lies between them, the south channel turns the mill's great wheel through a race of its own and runs on under the humped bridge on the Marsh road, with the ferry landing and its boats below. The sheet is drawn at 0.27 m a pixel; the walk is smaller than the painting, so it is laid here at 0.17 m a pixel about the village, and the banks are moved where a landmark or a road players already know was in the way. Same rules as cloudrest.json. The walking route is stops A to E.",
+  "ground": {
+    "r": 24,
+    "falloff": 8
+  },
+  "spawn": {
+    "x": 57,
+    "z": 58.5,
+    "facing": 180
+  },
+  "array": [76, 70],
+  "buildings": [
+    { "id": "willowmere.restaurant", "type": "restaurant", "x": -10.5, "z": 10.5, "rot": 90, "size": [ 6.9, 5.75 ], "edition": "all" },
+    { "id": "willowmere.hut.west", "type": "hut", "x": -10.5, "z": -3.5, "rot": 90, "edition": "all" },
+    { "id": "willowmere.cottage.northWest", "type": "hut", "model": "thatchCottage", "x": -10.5, "z": -15, "rot": 90, "edition": "all" },
+    { "id": "willowmere.granary", "type": "hut", "model": "granary", "x": -18, "z": 3.5, "rot": 90, "size": [ 4.49, 6.21 ], "edition": "all" },
+    { "id": "willowmere.cottage.southEast", "type": "hut", "model": "thatchCottage", "x": 11.5, "z": 13, "rot": -90, "edition": "all" },
+    { "id": "willowmere.hut.east", "type": "hut", "x": 11.5, "z": -9, "rot": -90, "edition": "all" },
+    { "id": "willowmere.cottage.northEast", "type": "hut", "model": "thatchCottage", "x": 11.5, "z": -19.5, "rot": -90, "edition": "all" },
+    { "id": "willowmere.mill", "type": "hut", "model": "thatchCottage", "x": 39, "z": 13.2, "rot": 0, "size": [ 9.2, 6.9 ], "edition": "all" },
+    { "id": "willowmere.mill.granary", "type": "hut", "model": "granary", "x": 28, "z": 12.5, "rot": 0, "size": [ 4.49, 6.21 ], "edition": "all" },
+    { "id": "willowmere.mill.house", "type": "hut", "model": "thatchCottage", "x": 53, "z": -1, "rot": 0, "edition": "all" },
+    { "id": "willowmere.ferry.house", "type": "hut", "model": "fisherHut", "x": 40, "z": 54, "rot": 90, "size": [ 7.4, 4.4 ], "edition": "all" }
+  ],
+  "stalls": [
+    { "id": "willowmere.stall.west", "x": -5.18, "z": 0, "rot": 90, "edition": "all" },
+    { "id": "willowmere.stall.east", "x": 5.18, "z": 0, "rot": -90, "edition": "all" }
+  ],
+  "lanterns": [],
+  "lanes": [
+    { "id": "willowmere.lane.main", "to": "main", "width": 3, "points": [ [ 0, 18 ], [ 0, -24 ] ] },
+    { "id": "willowmere.lane.azureFoothills", "to": "azureFoothills", "width": 3, "points": [ [ 0, -5 ], [ 8, -4.5 ], [ 17, -3.5 ] ] },
+    { "id": "willowmere.lane.soulValley", "to": "soulValley", "width": 3, "points": [ [ 0, -24 ], [ 0, -27 ] ] }
+  ],
+  "ways": {
+    "blackwindMarsh": [[0, 5], [8, 5], [16, 6], [30, 4], [46, 6], [58, 12], [65, 22], [66, 30], [66, 41.5], [66, 53], [66, 57], [63, 74]]
+  },
+  "paths": [
+    { "id": "willowmere.path.ferryLanding", "to": "ferryLanding", "width": 3, "points": [ [ 66, 57 ], [ 58, 54 ], [ 50, 51.5 ] ] },
+    { "id": "willowmere.path.willowBank", "to": "willowBank", "width": 3, "points": [ [ 66, 57 ], [ 74, 59 ], [ 82, 60 ] ] },
+    { "id": "willowmere.path.millYard", "to": "millYard", "width": 3, "points": [ [ 60, 14 ], [ 53, 18 ], [ 46.5, 18.5 ] ] }
+  ],
+  "water": {
+    "rivers": [
+      { "id": "willowmere.river.fall", "points": [ [ -40, -160 ], [ -40, -100 ], [ -30, -70 ] ], "halfWidth": 4, "bank": 3 },
+      { "id": "willowmere.river.northChannel", "points": [ [ -30, -70 ], [ -5, -52 ], [ 25, -46 ], [ 55, -50 ], [ 95, -62 ], [ 165, -88 ] ], "halfWidth": 3.5, "bank": 3 },
+      { "id": "willowmere.river.southChannel", "points": [ [ -30, -70 ], [ -44, -48 ], [ -46, -18 ], [ -40, 6 ], [ -26, 22 ], [ 0, 27 ], [ 26, 30 ], [ 52, 40 ], [ 80, 48 ], [ 120, 52 ], [ 165, 56 ] ], "halfWidth": 4, "bank": 3 },
+      { "id": "willowmere.river.millrace", "points": [ [ 20, 29.3 ], [ 26, 24.5 ], [ 32, 22 ], [ 46, 22 ], [ 56, 27 ], [ 63, 34 ], [ 71, 37 ], [ 79, 44 ], [ 82, 48.2 ] ], "halfWidth": 1.3, "bank": 1, "race": true }
+    ]
+  },
+  "bridges": [
+    { "id": "willowmere.bridge.willowFerry", "name": "Willow Ferry bridge", "x": 66, "z": 41.5, "rot": 0, "span": 21, "rise": 1.3 }
+  ],
+  "stops": [
+    { "id": "willowmere.stop.ferryLanding", "name": "Ferry landing", "x": 50, "z": 51.5, "r": 6 },
+    { "id": "willowmere.stop.willowBank", "name": "Willow bank", "x": 82, "z": 60, "r": 6 },
+    { "id": "willowmere.stop.humpedBridge", "name": "Humped stone bridge", "x": 66, "z": 41.5, "r": 7 },
+    { "id": "willowmere.stop.millYard", "name": "Mill yard", "x": 53, "z": 18, "r": 5 },
+    { "id": "willowmere.stop.waterwheel", "name": "The great waterwheel", "x": 45.5, "z": 18.5, "r": 5 }
+  ],
+  "routes": [
+    { "id": "willowmere.route.ferryToWheel", "name": "Ferry landing to the waterwheel", "via": [ "willowmere.stop.ferryLanding", [ 58, 54 ], [ 66, 57 ], [ 74, 59 ], "willowmere.stop.willowBank", [ 74, 59 ], [ 66, 57 ], "willowmere.stop.humpedBridge", [ 66, 28 ], [ 62, 17 ], "willowmere.stop.millYard", "willowmere.stop.waterwheel" ] },
+    { "id": "willowmere.route.wheelToGreen", "name": "The waterwheel to the green", "via": [ "willowmere.stop.waterwheel", [ 49, 10 ], [ 46, 6 ], [ 30, 4 ], [ 16, 6 ], [ 8, 5 ], [ 0, 3 ] ] }
+  ],
+  "extras": [
+    { "id": "willowmere.ferry.pier", "kind": "pier", "x": 50, "z": 42.5, "rot": 180, "length": 9, "edition": "all" },
+    { "id": "willowmere.ferry.boat.west", "kind": "boat", "x": 44, "z": 39.6, "rot": 69, "edition": "all" },
+    { "id": "willowmere.ferry.boat.east", "kind": "boat", "x": 57, "z": 43.3, "rot": 74, "edition": "all" },
+    { "id": "willowmere.mill.wheel", "kind": "millWheel", "x": 39, "z": 22, "rot": 0, "edition": "all" },
+    { "id": "willowmere.willow.green", "kind": "tree", "model": "willow", "x": -5, "z": 17, "rot": 0, "scale": 1.5, "edition": "all" },
+    { "id": "willowmere.willow.bank", "kind": "tree", "model": "willow", "x": 86, "z": 58, "rot": 0, "scale": 1.7, "edition": "all" },
+    { "id": "willowmere.willow.mill", "kind": "tree", "model": "willow", "x": 20, "z": 38.5, "rot": 0, "scale": 1.6, "edition": "all" },
+    { "id": "willowmere.willow.west", "kind": "tree", "model": "willow", "x": -36.5, "z": -30, "rot": 0, "scale": 1.6, "edition": "all" }
+  ],
+  "props": [
+    { "id": "willowmere.prop.noticeBoard", "model": "noticeBoard", "x": 5.5, "z": 8.2, "rot": 180, "edition": "all" },
+    { "id": "willowmere.prop.wineJars", "model": "wineJars", "x": -5.8, "z": 13, "rot": 90, "edition": "all" },
+    { "id": "willowmere.prop.well", "model": "villageWell", "x": 4.2, "z": -12.5, "rot": -90, "edition": "all" },
+    { "id": "willowmere.prop.firewood", "model": "firewood", "x": -10.5, "z": -8.3, "rot": 0, "edition": "all" },
+    { "id": "willowmere.prop.wheelbarrow", "model": "wheelbarrow", "x": -6.5, "z": -8.7, "rot": 23, "edition": "all" },
+    { "id": "willowmere.prop.grainSacks", "model": "grainSacks", "x": 47.5, "z": 14.5, "rot": -90, "edition": "all" }
+  ],
+  "reserved": [
+    { "id": "willowmere.reserve.millraceDistrict", "name": "Millrace district and field lanes", "edition": "steam", "points": [ [ -30, 60 ], [ 34, 60 ], [ 52, 66 ], [ 54, 84 ], [ -30, 84 ] ], "rejoins": "willowmere.stop.willowBank" },
+    { "id": "willowmere.reserve.rearCottages", "name": "Rear cottage plots", "edition": "steam", "points": [ [ -72, 40 ], [ -44, 40 ], [ -44, 62 ], [ -72, 62 ] ], "rejoins": "willowmere.stop.willowBank" },
+    { "id": "willowmere.reserve.fieldLanes", "name": "Old Farmstead field lanes", "edition": "steam", "points": [ [ -94, -64 ], [ -62, -64 ], [ -62, -50 ], [ -94, -50 ] ], "rejoins": "willowmere.stop.willowBank" }
+  ],
+  "pinned": {
+    "spots": [[-28.76, 70.34], [31.47, -113.72], [115.44, 7.21], [-105.39, -50.97], [68.21, 93.83], [30.96, -23.26], [-108.89, 42.7], [-44.83, -4.4], [-37.34, -83.9], [36.4, 41.12], [0.17, 117.9], [59.31, -70.72], [-11.21, -45.76], [-111.72, -5.27], [-61.38, 100.02], [70.05, 16.07], [28.98, 81.75], [-66.54, -57.58], [6.29, -80.5], [-17.45, -116.24], [-50.28, 32.62], [-88.6, 74.88], [-76.82, 9.86], [-74.69, -24.03]],
+    "landmarks": {
+      "grandmotherWillow": [55.12, -11.03],
+      "rainCallingStele": [-60.99, -42.43],
+      "riceMother": [15.26, 102.67]
+    },
+    "grounds": {
+      "floodedPaddies": [92, 18],
+      "willowWeir": [-98.33, 38.8]
+    },
+    "secrets": {
+      "willowUrn": [16.36, 110.09],
+      "willowChest": [72.1, 80.14],
+      "willowCairn": [-96, -68]
+    }
+  }
+}

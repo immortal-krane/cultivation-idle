@@ -4,6 +4,7 @@ import { buildSite } from './architecture';
 import { BuildingScene, type BuildingGroup } from './BuildingScene';
 import { buildingModelName, buildingModelUrl, coloursFor, groupKey } from './buildingModels';
 import { bodyMaterial, glowMaterial, inkMaterial } from './kit';
+import { MillWheels } from './MillWheel';
 import { PlaqueMesh } from './Plaques';
 import type { Piece, Site } from './site';
 
@@ -53,6 +54,7 @@ export function SiteScene({ site, ramp }: { site: Site; ramp: THREE.Texture }) {
         <PlaqueMesh key={i} p={p} />
       ))}
       {groups.length > 0 && <BuildingScene groups={groups} onReady={onReady} />}
+      <MillWheels site={site} />
     </>
   );
 }

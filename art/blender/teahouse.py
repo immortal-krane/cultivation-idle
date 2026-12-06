@@ -10,6 +10,19 @@ import kit
 import parts as P
 
 
+# Where the game stands things at this building (scripts/building-anchors.mjs reads these into
+# src/world3d/buildingAnchors.json): metres in this recipe's own frame, x across, y back (the front is
+# -y), z up. `door` is the threshold, `stepFoot` where the steps meet the ground, `sign` the middle of
+# the blank board, `keeper` where the tea master stands, `prompt` where you stand to be offered the door.
+ANCHORS = {
+    'door': (0, -2.6, 0.6),
+    'stepFoot': (0, -4.12, 0),
+    'sign': (0, -3.88, 4.0),
+    'keeper': (2.94, -6.21, 0),
+    'prompt': (0, -6.21, 0),
+}
+
+
 def build():
     m = kit.Model('teahouse')
     red, wood = P.timber(P.RED_DARK), P.timber(P.WOOD)

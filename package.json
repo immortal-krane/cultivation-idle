@@ -35,6 +35,8 @@
     "wiki": "vitest run scripts/wiki.test.ts --mode wiki",
     "icons": "node scripts/generate-icons.mjs",
     "art": "node scripts/build-art.mjs",
+    "anchors": "node scripts/building-anchors.mjs",
+    "layout": "vitest run scripts/export-layout.test.ts --mode layout",
     "fonts": "node scripts/build-fonts.mjs",
     "cover": "node scripts/make-cover.mjs",
     "contrast": "node scripts/check-contrast.mjs",

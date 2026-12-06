@@ -172,7 +172,8 @@ describe('the new town buildings', () => {
     cloudpiercer: { snowLodge: 2, mountainTemple: 1 },
     blackwindMarsh: { fisherHut: 1 },
     venomJungle: { bambooHouse: 3 },
-    willowmere: { thatchCottage: 3, granary: 1 },
+    // Stage 62: the mill, its granary and house, and the ferry house joined the village.
+    willowmere: { thatchCottage: 5, granary: 2, fisherHut: 1 },
     kunlun: { snowLodge: 3 },
     ghostlightFens: { thatchCottage: 2 },
     southernWilds: { bambooHouse: 3 },

@@ -3,6 +3,7 @@ import { glowing } from './glow';
 import * as THREE from 'three';
 import { loadGltf } from './gltf';
 import type { Plaque } from './architecture';
+import { anchorLocal } from './townPlan';
 import { afloat, changesColour, eavesOf, fitBuilding, GLOW_OF, GLOWING_PAINT_OF, glowingPaint, groupKey, keepsGilt, keptColours, paintedIn, paintParts, paintZones, plinthOf, recolour, SIGN_AT, signOn, skyLightOf, turnOf, type Box } from './buildingModels';
 import { hullMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
@@ -234,7 +235,11 @@ function build(group: BuildingGroup, model: Model): Built {
   const plaques: Plaque[] = [];
   if (at) {
     for (const p of group.pieces) {
-      const { local, w, h, emblem } = signOn(model.box, p, at, eavesOf(group.name));
+      const hung = signOn(model.box, p, at, eavesOf(group.name));
+      // A model with anchors of its own says where its board is (townPlan.ts); the rest are measured (SIGN_AT).
+      const board = p.id ? anchorLocal(group.name, 'sign', p) : null;
+      const { w, h, emblem } = hung;
+      const local: [number, number, number] = board ? [board[0], board[1], board[2] + 0.2] : hung.local;
       const c = Math.cos(p.rot);
       const sn = Math.sin(p.rot);
       const place = (l: [number, number, number]) => ({ x: p.x + l[0] * c + l[2] * sn, y: p.y + l[1], z: p.z - l[0] * sn + l[2] * c, rot: p.rot });
