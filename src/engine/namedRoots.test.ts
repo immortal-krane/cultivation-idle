@@ -18,7 +18,7 @@ import { addKarma } from './systems/karma';
 import { STAR_SWITCH_SEC } from '../data/namedRoots';
 import { STEAM_WINS, MIRROR_WINS } from '../data/namedRoots';
 import { checkNamedRoots, emberHeat, ironRelease, marrowLevel, namedRootSources, onHarvested as harvestHook, onMountainBlow, onSeclusionDone, tideNow, tideTick, vineLeft } from './systems/namedRoots';
-import { EMBER_BATCHES, EMBER_RISE_SEC, IRON_BLOWS, JADEVINE_DAY_CAP_SEC, JADEVINE_HARVESTS, MARROW_LEVEL_SEC, TIDE_SEC } from '../data/namedRoots';
+import { EMBER_BAND, EMBER_BATCHES, EMBER_CULTIVATION_PCT, EMBER_RISE_SEC, IRON_BLOWS, IRON_CAP, IRON_POWER, JADEVINE_DAY_CAP_SEC, JADEVINE_HARVESTS, JADEVINE_SEC, MARROW_LEVEL_SEC, SPRING_DAY_CAP_SEC, TIDE_SEC, VOID_ART_PCT } from '../data/namedRoots';
 import { HOME_REGION, REGION_MAP_BY_ID } from '../data/map';
 import { bankVoid, drawVoid, onGuardianFelled, voidQi } from './systems/namedRoots';
 import { manualCompatibility } from './systems/cultivation';
@@ -361,7 +361,7 @@ describe('the Yin–Yang Twin and Worldseed Roots', () => {
 });
 
 describe('the Void Root', () => {
-  it('is found by the Sunken Sutra Library guardian, banks a quarter of unspent qi, pays a short cast, and matches at ×1.25', () => {
+  it('is found by the Sunken Sutra Library guardian, banks a quarter of unspent qi, pays arts first and harder, and matches at ×1.25', () => {
     const g = newGame(root('fire'));
     const s = g.state;
     s.player.realm = 4;
@@ -380,11 +380,14 @@ describe('the Void Root', () => {
     s.player.qi = 10_000;
     bankVoid(g, 1000);
     expect(voidQi(s)).toBe(1000);
-    // A cast of 300 with 50 qi takes the 250 short from the void.
+    // The void pays a cast of 300 first, and an art it paid all of strikes harder.
     s.player.qi = 50;
-    drawVoid(g, 300);
-    expect(s.player.qi).toBe(300);
-    expect(voidQi(s)).toBe(750);
+    expect(drawVoid(g, 300)).toBeCloseTo(1 + VOID_ART_PCT / 100);
+    expect(s.player.qi).toBe(350);
+    expect(voidQi(s)).toBe(700);
+    // A cast the void can pay only part of takes what is left, at no extra strength.
+    expect(drawVoid(g, 900)).toBe(1);
+    expect(voidQi(s)).toBe(0);
     // Its cost: a matching method gives ×1.25.
     const fit = manualCompatibility(s.player.root, 'blazingSunArt', 'void');
     expect(fit.mult).toBe(1.25);
@@ -396,7 +399,7 @@ describe('the single-element roots (Release 6)', () => {
   const found = (g: Game, id: string) => namedRootProgress(g.state).find((r) => r.def.id === id)?.found;
   const mod = (g: Game, key: string) => namedRootSources(g.state).flatMap((s) => s.modifiers).filter((m) => m.key === key).reduce((a, m) => a + m.value, 0);
 
-  it('Emberheart: found by brewing and the Salamander King; fire meditation stokes the heat into its band, then overheats', () => {
+  it('Emberheart: found by brewing and the Salamander King; steady fire meditation holds the heat in its band, a forceful pace overheats it', () => {
     const g = newGame(root('fire'));
     const s = g.state;
     s.player.realm = 3;
@@ -411,12 +414,20 @@ describe('the single-element roots (Release 6)', () => {
     s.player.manual = 'blazingSunArt';
     s.action = { type: 'meditate' } as typeof s.action;
     checkNamedRoots(g);
+    s.circulation.pace = 'steady';
     s.time.worldSec += 50 * EMBER_RISE_SEC;
     checkNamedRoots(g);
     expect(Math.round(emberHeat(s))).toBe(50);
-    expect(mod(g, 'cultivationPct')).toBe(8);
+    expect(mod(g, 'cultivationPct')).toBe(EMBER_CULTIVATION_PCT);
+    // A day of steady meditation holds it at the top of the band.
+    s.time.worldSec += 24 * 3600;
+    checkNamedRoots(g);
+    expect(emberHeat(s)).toBe(EMBER_BAND[1]);
+    expect(mod(g, 'cultivationPct')).toBe(EMBER_CULTIVATION_PCT);
+    // A forceful pace drives it past the band, and it overheats.
+    s.circulation.pace = 'forceful';
     const turbulence = s.circulation.turbulence;
-    s.time.worldSec += 45 * EMBER_RISE_SEC;
+    s.time.worldSec += 20 * EMBER_RISE_SEC;
     checkNamedRoots(g);
     expect(mod(g, 'cultivationPct')).toBe(0);
     expect(s.circulation.turbulence).toBeGreaterThan(turbulence);
@@ -439,7 +450,7 @@ describe('the single-element roots (Release 6)', () => {
     expect(marrowLevel(s)).toBe(2);
   });
 
-  it('Jadevine: found by 20 harvests of one crop; harvests then feed qi, at most 30 minutes a day', () => {
+  it('Jadevine: found by 20 harvests of one crop; harvests then feed qi, at most 90 minutes a day', () => {
     const g = newGame(root('wood'));
     const s = g.state;
     s.player.realm = 1;
@@ -451,22 +462,24 @@ describe('the single-element roots (Release 6)', () => {
     s.player.cultivation = 0;
     harvestHook(g, plot);
     expect(s.player.cultivation).toBeGreaterThan(0);
-    for (let i = 0; i < 40; i++) harvestHook(g, plot);
+    for (let i = 0; i < JADEVINE_DAY_CAP_SEC / JADEVINE_SEC; i++) harvestHook(g, plot);
     expect(vineLeft(s)).toBe(0);
-    expect(JADEVINE_DAY_CAP_SEC).toBe(1800);
+    expect(JADEVINE_DAY_CAP_SEC).toBe(5400);
   });
 
-  it('Black Iron: found by heavy blows in Mountain; stores up to 30% of vitality and spends it on a strike', () => {
+  it('Black Iron: found by 200 blows in Mountain; stores up to 30% of vitality and spends it on a strike', () => {
     const g = newGame(root('metal'));
     const s = g.state;
     s.player.realm = 3;
-    for (let i = 0; i < IRON_BLOWS; i++) onMountainBlow(g, 300, 1000);
+    for (let i = 0; i < IRON_BLOWS - 1; i++) onMountainBlow(g, 30, 1000);
+    expect(found(g, 'blackIron')).toBe(false);
+    onMountainBlow(g, 30, 1000);
     expect(found(g, 'blackIron')).toBe(true);
     expect(g.awakenNamedRoot('blackIron')).toBe(true);
     onMountainBlow(g, 250, 1000);
     onMountainBlow(g, 250, 1000);
     expect(s.rootLife.ironStore).toBe(300);
-    expect(ironRelease(g, 1000)).toBeCloseTo(1.6);
+    expect(ironRelease(g, 1000)).toBeCloseTo(1 + IRON_POWER * IRON_CAP);
     expect(ironRelease(g, 1000)).toBe(1);
   });
 
@@ -521,7 +534,7 @@ describe('the two-element roots (Release 7)', () => {
     expect(found(t, 'thunderline')).toBe(true);
   });
 
-  it('Mirror Lake: 5 wins over bosses or named foes after their heavy blow, at Nascent Soul', () => {
+  it('Mirror Lake: 5 wins over bosses or named foes beaten before, at Nascent Soul', () => {
     const g = newGame(root('water', 'metal'));
     g.state.player.realm = 4;
     for (let i = 0; i < MIRROR_WINS; i++) onFightWon(g, { mirrored: true }, 1000, false);
@@ -530,7 +543,7 @@ describe('the two-element roots (Release 7)', () => {
     expect(found(g, 'mirrorLake')).toBe(true);
   });
 
-  it('Withered Spring: a win from below 15% finds it; overflowed healing then feeds cultivation, 30 minutes a day', () => {
+  it('Withered Spring: a win from below 15% finds it; overflowed healing then feeds cultivation, 90 minutes a day', () => {
     const g = newGame(root('wood'));
     const s = g.state;
     s.player.realm = 3;
@@ -539,10 +552,10 @@ describe('the two-element roots (Release 7)', () => {
     expect(g.awakenNamedRoot('witheredSpring')).toBe(true);
     s.circulation.phase = 'accumulate';
     s.player.cultivation = 0;
-    // A full bar overflowed keeps a quarter: 150 s of qi.
+    // A full bar overflowed keeps a quarter: 300 s of qi.
     onFightWon(g, { overflow: 1000 }, 1000, false);
     expect(s.player.cultivation).toBeGreaterThan(0);
-    expect(springLeft(s)).toBe(1800 - 150);
+    expect(springLeft(s)).toBe(SPRING_DAY_CAP_SEC - 300);
     for (let i = 0; i < 20; i++) onFightWon(g, { overflow: 4000 }, 1000, false);
     expect(springLeft(s)).toBe(0);
   });

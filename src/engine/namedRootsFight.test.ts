@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MONSTERS } from '../data/combat';
 import { MARK_SEC } from '../data/moments';
-import { FROST_SLOW, MIRROR_PCT, VEIL_COOLDOWN_SEC, VEIL_GUARD_PCT, type NamedRootId } from '../data/namedRoots';
+import { FROST_SLOW, FROST_STACKS, MIRROR_BOSS_PCT, MOMENTUM_MAX, MOMENTUM_PCT, PRIMAL_CYCLE_PCT, PRIMAL_STEP_PCT, VEIL_COOLDOWN_SEC, VEIL_GUARD_PCT, type NamedRootId } from '../data/namedRoots';
 import type { Element } from '../data/types';
 import { gearUp, newSimGame } from './balance/sim';
 import type { Game } from './game';
@@ -55,37 +55,38 @@ describe('named roots in a fight', () => {
     expect(namedRootTakes(g, 100, playerStats(s, g.mods()))).toBeCloseTo(100 * (1 - VEIL_GUARD_PCT / 100));
   });
 
-  it('Thunderline: alternating metal and wood builds momentum, the same twice breaks it', () => {
+  it('Thunderline: alternating metal and wood builds momentum; the same twice loses a step', () => {
     const g = rooted('thunderline', 'metal', 'wood');
     expect(elementArtRoots(g, 'metal')).toBe(1);
-    expect(elementArtRoots(g, 'wood')).toBeCloseTo(1.04);
-    expect(elementArtRoots(g, 'metal')).toBeCloseTo(1.08);
+    expect(elementArtRoots(g, 'wood')).toBeCloseTo(1 + MOMENTUM_PCT / 100);
+    expect(elementArtRoots(g, 'metal')).toBeCloseTo(1 + (2 * MOMENTUM_PCT) / 100);
     for (let i = 0; i < 6; i++) elementArtRoots(g, i % 2 ? 'metal' : 'wood');
-    expect(fightOf(g.state.combat!).momentum).toBe(5);
-    expect(elementArtRoots(g, 'metal')).toBe(1);
+    expect(fightOf(g.state.combat!).momentum).toBe(MOMENTUM_MAX);
+    expect(elementArtRoots(g, 'metal')).toBeCloseTo(1 + ((MOMENTUM_MAX - 1) * MOMENTUM_PCT) / 100);
   });
 
-  it('Deepfrost: three heavy blows taken put the foe’s next attack back a quarter swing; light blows build nothing', () => {
+  it('Deepfrost: every three blows taken put the foe’s next attack back a quarter swing', () => {
     const g = rooted('deepfrost', 'water', 'earth');
     const c = g.state.combat!;
     const stats = playerStats(g.state, g.mods());
     const timer = c.enemyAttackTimer;
+    for (let i = 0; i < FROST_STACKS - 1; i++) namedRootTakes(g, 1, stats);
+    expect(c.enemyAttackTimer).toBe(timer);
     namedRootTakes(g, 1, stats);
-    expect(fightOf(c).frost ?? 0).toBe(0);
-    for (let i = 0; i < 3; i++) namedRootTakes(g, stats.maxHp / 2, stats);
     expect(c.enemyAttackTimer).toBeCloseTo(timer + MONSTERS[c.monsterId].attackIntervalSec * FROST_SLOW);
+    expect(fightOf(c).frost).toBe(0);
   });
 
-  it('Mirror Lake: the first heavy blow of a boss beaten before lands 20% lighter; a new foe’s does not', () => {
+  it('Mirror Lake: every blow of a boss beaten before lands 15% lighter; a new foe’s does not', () => {
     const g = rooted('mirrorLake', 'water', 'metal');
     const s = g.state;
     const stats = playerStats(s, g.mods());
-    const heavy = stats.maxHp / 2;
-    expect(namedRootTakes(g, heavy, stats)).toBe(heavy);
-    s.combat = newCombatState(s.combat!.monsterId);
-    s.stats[`kill_${s.combat.monsterId}`] = 1;
-    expect(namedRootTakes(g, heavy, stats)).toBeCloseTo(heavy * (1 - MIRROR_PCT / 100));
-    expect(namedRootTakes(g, heavy, stats)).toBe(heavy);
+    const blow = stats.maxHp / 20;
+    expect(namedRootTakes(g, blow, stats)).toBe(blow);
+    s.stats[`kill_${s.combat!.monsterId}`] = 1;
+    expect(namedRootTakes(g, blow, stats)).toBeCloseTo(blow * (1 - MIRROR_BOSS_PCT / 100));
+    expect(namedRootTakes(g, blow, stats)).toBeCloseTo(blow * (1 - MIRROR_BOSS_PCT / 100));
+    expect(fightOf(s.combat!).mirrored).toBe(true);
   });
 
   it('Withered Spring: healing past full vitality is counted, and only with the root awake', () => {
@@ -98,17 +99,20 @@ describe('named roots in a fight', () => {
     expect(fightOf(g.state.combat!).overflow).toBe(300);
   });
 
-  it('Primordial Five-Phase: a whole cycle finds it; awake, each step in order is 4% stronger and the fifth 20%', () => {
+  it('Primordial Five-Phase: four elements then one more close the cycle and find it; awake, each new element a step and the closer 40%', () => {
     const g = rooted('primordial', 'wood', 'fire', 'earth', 'metal', 'water');
     g.state.rootLife.named = null;
     g.state.legacy.rootsFound = [];
-    for (const el of ['wood', 'fire', 'earth', 'metal', 'water']) elementArtRoots(g, el);
+    for (const el of ['metal', 'wood', 'wood', 'water', 'fire', 'earth']) elementArtRoots(g, el);
     expect(g.state.legacy.rootsFound).toContain('primordial');
     g.state.rootLife.named = 'primordial';
-    expect(elementArtRoots(g, 'wood')).toBeCloseTo(1.04);
-    expect(elementArtRoots(g, 'fire')).toBeCloseTo(1.08);
+    expect(elementArtRoots(g, 'fire')).toBe(1);
+    expect(elementArtRoots(g, 'water')).toBeCloseTo(1 + PRIMAL_STEP_PCT / 100);
+    // A repeat holds the step it stands on.
+    expect(elementArtRoots(g, 'water')).toBeCloseTo(1 + PRIMAL_STEP_PCT / 100);
+    expect(elementArtRoots(g, 'earth')).toBeCloseTo(1 + (2 * PRIMAL_STEP_PCT) / 100);
+    expect(elementArtRoots(g, 'wood')).toBeCloseTo(1 + (3 * PRIMAL_STEP_PCT) / 100);
+    expect(elementArtRoots(g, 'wood')).toBeCloseTo(1 + PRIMAL_CYCLE_PCT / 100);
     expect(elementArtRoots(g, 'metal')).toBe(1);
-    for (const el of ['wood', 'fire', 'earth', 'metal']) elementArtRoots(g, el);
-    expect(elementArtRoots(g, 'water')).toBeCloseTo(1.2);
   });
 });

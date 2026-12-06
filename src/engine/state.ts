@@ -1423,8 +1423,9 @@ export interface DaoFight {
   mirrored?: boolean;
   momentum?: number;
   momentumEl?: 'metal' | 'wood' | null;
-  /** Primordial Five-Phase: steps of the generating cycle cast in order. */
+  /** Primordial Five-Phase: elements answered in this cycle, and the elements themselves, comma-joined. */
   phaseStep?: number;
+  phaseEls?: string;
   overflow?: number;
   lowHp?: boolean;
   roadCharge?: number;

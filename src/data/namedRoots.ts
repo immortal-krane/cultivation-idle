@@ -34,7 +34,7 @@ export const NAMED_ROOTS: NamedRootDef[] = [
     needs: 'Fire and Earth',
     realm: 3,
     says: 'Fire and earth in one root, run together until they flow like the earth’s own blood.',
-    effect: 'Each forging batch in a row adds a step of heat, up to 5: forging runs 2% faster a step. In a fight, once a minute, a plain strike lets the heat out, 60% harder and 10% more for each step, and spends it.',
+    effect: 'Each forging batch in a row adds a step of heat, up to 5: forging runs 2% faster a step. In a fight, every 20 seconds, your next art or plain strike lets the heat out, 60% harder and 10% more for each step, and spends it.',
     cost: 'Heat cools a step for every 10 minutes the forge is cold.',
     deed: 'Hold Fire and Earth, raise the Dao of Magma to 3, and forge 30 batches, at Core Formation or later.',
   },
@@ -89,7 +89,7 @@ export const NAMED_ROOTS: NamedRootDef[] = [
     needs: 'any root',
     realm: 5,
     says: 'A root with an emptiness at its centre, which keeps what is poured into it.',
-    effect: 'When you win a fight, a quarter of the qi you did not spend sinks into the void, up to one full bar. An art you lack the qi for draws the rest from it.',
+    effect: 'When you win a fight, a quarter of the qi you did not spend sinks into the void, up to one full bar. Your arts draw on it first, and an art paid from the void strikes 25% harder.',
     cost: 'Emptiness holds an element loosely: a method matching your root gives ×1.25, not ×1.5.',
     deed: 'At Spirit Severing or later, defeat the guardian at the bottom of the Sunken Sutra Library.',
   },
@@ -100,8 +100,8 @@ export const NAMED_ROOTS: NamedRootDef[] = [
     needs: 'Fire',
     realm: 3,
     says: 'A fire root banked low and kept alive, like coals carried from one hearth to the next.',
-    effect: 'Meditating under a fire method stokes your heat; anything else lets it cool. Heat runs from 0 to 100; kept between 40 and 75, it gives +8% cultivation.',
-    cost: 'Past 90 it overheats, and every minute adds turbulence until you let it cool.',
+    effect: 'Meditating under a fire method stokes your heat, up to 75 at a gentle or steady pace. Between 40 and 75 it gives +10% cultivation.',
+    cost: 'Anything but fire meditation lets it cool. A forceful pace stokes it past 75 and out of the band; past 90 it overheats, and every minute adds turbulence until you let it cool.',
     deed: 'Hold Fire and, at Core Formation or later, brew 50 batches of pills whole and defeat the Blazing Salamander King.',
   },
   {
@@ -122,8 +122,8 @@ export const NAMED_ROOTS: NamedRootDef[] = [
     needs: 'Wood',
     realm: 1,
     says: 'A wood root that has grown into your fields, so what they give up feeds you too.',
-    effect: 'Every harvest you bring in feeds your cultivation two minutes’ worth of qi.',
-    cost: 'No more than 30 minutes’ worth a day.',
+    effect: 'Every harvest you bring in feeds your cultivation five minutes’ worth of qi.',
+    cost: 'No more than 90 minutes’ worth a day.',
     deed: 'Hold Wood and, at Foundation Establishment or later, harvest the same crop 20 times.',
   },
   {
@@ -133,9 +133,9 @@ export const NAMED_ROOTS: NamedRootDef[] = [
     needs: 'Metal',
     realm: 3,
     says: 'A metal root hammered by every blow it has taken, and harder for it.',
-    effect: 'A heavy blow taken in Mountain stance is stored, up to 30% of your vitality. Your next plain strike spends it, up to 60% harder.',
+    effect: 'Every blow you take in Mountain stance is stored, up to 30% of your vitality. Your next art or plain strike spends it, up to 150% harder.',
     cost: 'With the Iron-Shell Tortoise awake, its stored strike and this one do not add: only the larger applies.',
-    deed: 'Hold Metal and, at Core Formation or later, take 20 heavy blows in Mountain stance.',
+    deed: 'Hold Metal and, at Core Formation or later, take 200 blows in Mountain stance.',
   },
   {
     id: 'tidal',
@@ -155,8 +155,8 @@ export const NAMED_ROOTS: NamedRootDef[] = [
     needs: 'Fire and Water',
     realm: 3,
     says: 'Fire and water that meet in you as mist, and hide you in it.',
-    effect: 'A fire art then a water art wraps you in steam: +15% evasion for 4 seconds. A water art then a fire art hardens it: 15% less damage taken for 3 seconds.',
-    cost: 'It can wake once every 12 seconds.',
+    effect: 'A fire art then a water art wraps you in steam: +15% evasion for 6 seconds. A water art then a fire art hardens it: 15% less damage taken for 6 seconds.',
+    cost: 'It can wake once every 8 seconds.',
     deed: 'Hold Fire and Water and, at Core Formation or later, find the Steam reaction and win 20 fights in which you made it.',
   },
   {
@@ -166,8 +166,8 @@ export const NAMED_ROOTS: NamedRootDef[] = [
     needs: 'Water and Earth',
     realm: 3,
     says: 'Water held in earth so long it has frozen through, and the cold comes up through you.',
-    effect: 'Every heavy blow you take leaves a stack of frost on the foe. At 3 stacks its next attack is delayed by a quarter of its swing.',
-    cost: 'Only heavy blows build frost, so it asks you to take them.',
+    effect: 'Every blow you take leaves a stack of frost on the foe. At 3 stacks its next attack is delayed by a quarter of its swing.',
+    cost: 'Only blows that land build frost: one you dodge leaves none.',
     deed: 'Hold Water and Earth and, at Core Formation or later, defeat the Frostpeak Wyrm.',
   },
   {
@@ -177,9 +177,9 @@ export const NAMED_ROOTS: NamedRootDef[] = [
     needs: 'Water and Metal',
     realm: 4,
     says: 'Still water over polished metal: whatever strikes it, it shows back, and remembers.',
-    effect: 'Against a boss or named foe you have beaten before, the first heavy blow of each fight lands 20% lighter, since you have seen it before.',
-    cost: 'Nothing against a foe new to you, and nothing after its first heavy blow.',
-    deed: 'Hold Water and Metal and, at Nascent Soul or later, take a heavy blow from a boss or named foe and still beat it, 5 times.',
+    effect: 'A foe you have beaten before strikes you 10% lighter, since you have seen its blows; a boss or named foe, 15% lighter.',
+    cost: 'Nothing against a foe new to you.',
+    deed: 'Hold Water and Metal and, at Nascent Soul or later, beat a boss or named foe you have beaten before, 5 times.',
   },
   {
     id: 'witheredSpring',
@@ -188,8 +188,8 @@ export const NAMED_ROOTS: NamedRootDef[] = [
     needs: 'Wood',
     realm: 3,
     says: 'A wood root that has nearly died and come back, and keeps what overflows.',
-    effect: 'A quarter of the healing that spills past full vitality in a fight is kept. When you win, it feeds your cultivation: a full bar kept is ten minutes’ worth of qi.',
-    cost: 'No more than 30 minutes’ worth a day.',
+    effect: 'A quarter of the healing that spills past full vitality in a fight is kept. When you win, it feeds your cultivation: a full bar kept is twenty minutes’ worth of qi.',
+    cost: 'No more than 90 minutes’ worth a day.',
     deed: 'Hold Wood and, at Core Formation or later, win a fight after falling below 15% vitality in it.',
   },
   {
@@ -199,8 +199,8 @@ export const NAMED_ROOTS: NamedRootDef[] = [
     needs: 'Metal and Wood, or Lightning with the Dao of Wind at 3, or Wind with the Dao of Lightning at 3',
     realm: 3,
     says: 'A root that runs like the line between a storm and the ground: every change of direction quickens it.',
-    effect: 'Alternating metal and wood arts, whatever your root, builds momentum, up to 5: each step makes your element arts 4% stronger.',
-    cost: 'Casting the same element twice in a row breaks it to nothing.',
+    effect: 'Alternating metal and wood arts, whatever your root, builds momentum, up to 5: each step makes your element arts 5% stronger.',
+    cost: 'Casting the same element twice in a row loses a step.',
     deed: 'Hold the elements above and, at Core Formation or later, defeat the Thunder Roc.',
   },
   {
@@ -210,9 +210,9 @@ export const NAMED_ROOTS: NamedRootDef[] = [
     needs: 'all five elements',
     realm: 4,
     says: 'Five elements that remember the order the world made them in, and turn in it.',
-    effect: 'Element arts cast in the generating order (Wood, Fire, Earth, Metal, Water) grow 4% stronger each step. The fifth closes the cycle and strikes 20% harder.',
-    cost: 'An art out of order breaks the cycle, and it starts again from Wood.',
-    deed: 'Hold all five elements and, at Nascent Soul or later, cast a whole generating cycle in one fight: a Wood art, then Fire, Earth, Metal and Water.',
+    effect: 'Each element art of an element not yet cast in the cycle grows the cycle a step: 8% stronger a step. Once four elements have answered, the next element art closes it, 40% harder, and a new cycle begins.',
+    cost: 'An element cast again adds no step, so the cycle asks for four elements on your belt.',
+    deed: 'Hold all five elements and, at Nascent Soul or later, close the cycle in one fight: element arts of four different elements, then one more.',
   },
   {
     id: 'starfall',
@@ -276,7 +276,7 @@ export const MAGMA_COOL_SEC = 600;
 /** The release: a plain strike this much harder, and this much more per step of heat. */
 export const MAGMA_RELEASE_MULT = 1.6;
 export const MAGMA_RELEASE_PER_HEAT = 0.1;
-export const MAGMA_RELEASE_COOLDOWN_SEC = 60;
+export const MAGMA_RELEASE_COOLDOWN_SEC = 20;
 
 // ── Thunderwood ──────────────────────────────────────────────────────────────────────────────────
 
@@ -380,6 +380,8 @@ export const VOID_REALM = 'sunkenSutraLibrary';
 export const VOID_BANK_SHARE = 0.25;
 /** What a method matching the root gives with a Void Root awake, in place of ×1.5. */
 export const VOID_MATCH_MULT = 1.25;
+/** An art paid from the void strikes this much harder, %. */
+export const VOID_ART_PCT = 25;
 
 // ── Emberheart ───────────────────────────────────────────────────────────────────────────────────
 
@@ -392,7 +394,7 @@ export const EMBER_COOL_SEC = 60;
 /** The band that gives, and where it overheats. */
 export const EMBER_BAND: [number, number] = [40, 75];
 export const EMBER_OVERHEAT = 90;
-export const EMBER_CULTIVATION_PCT = 8;
+export const EMBER_CULTIVATION_PCT = 10;
 /** Turbulence a minute past EMBER_OVERHEAT. */
 export const EMBER_TURBULENCE_PER_MIN = 2;
 
@@ -406,15 +408,15 @@ export const MARROW_PCT = 2;
 
 export const JADEVINE_HARVESTS = 20;
 /** Seconds of cultivation a harvest feeds, and at most this many a day (86,400 world seconds). */
-export const JADEVINE_SEC = 120;
-export const JADEVINE_DAY_CAP_SEC = 1800;
+export const JADEVINE_SEC = 300;
+export const JADEVINE_DAY_CAP_SEC = 5400;
 
 // ── Black Iron ───────────────────────────────────────────────────────────────────────────────────
 
-export const IRON_BLOWS = 20;
+export const IRON_BLOWS = 200;
 /** Stored at most this share of vitality; the strike is 1 + IRON_POWER × the share stored. */
 export const IRON_CAP = 0.3;
-export const IRON_POWER = 2;
+export const IRON_POWER = 5;
 
 // ── Tidal ────────────────────────────────────────────────────────────────────────────────────────
 
@@ -428,10 +430,10 @@ export const TIDE_EBBING_PCT = 25;
 
 export const STEAM_WINS = 20;
 export const VEIL_EVASION_PCT = 15;
-export const VEIL_EVASION_SEC = 4;
+export const VEIL_EVASION_SEC = 6;
 export const VEIL_GUARD_PCT = 15;
-export const VEIL_GUARD_SEC = 3;
-export const VEIL_COOLDOWN_SEC = 12;
+export const VEIL_GUARD_SEC = 6;
+export const VEIL_COOLDOWN_SEC = 8;
 
 // ── Deepfrost ────────────────────────────────────────────────────────────────────────────────────
 
@@ -443,27 +445,31 @@ export const FROST_SLOW = 0.25;
 // ── Mirror Lake ──────────────────────────────────────────────────────────────────────────────────
 
 export const MIRROR_WINS = 5;
-export const MIRROR_PCT = 20;
+export const MIRROR_PCT = 10;
+/** A boss or named foe beaten before: its blows this much lighter. */
+export const MIRROR_BOSS_PCT = 15;
 
 // ── Withered Spring ──────────────────────────────────────────────────────────────────────────────
 
 export const SPRING_LOW = 0.15;
 export const SPRING_KEEP = 0.25;
 /** Seconds of cultivation a full bar of vitality kept is worth, and at most this many a day. */
-export const SPRING_SEC_PER_BAR = 600;
-export const SPRING_DAY_CAP_SEC = 1800;
+export const SPRING_SEC_PER_BAR = 1200;
+export const SPRING_DAY_CAP_SEC = 5400;
 
 // ── Thunderline ──────────────────────────────────────────────────────────────────────────────────
 
 export const THUNDERLINE_FOE = 'thunderEagle';
 export const THUNDERLINE_DAO = 3;
 export const MOMENTUM_MAX = 5;
-export const MOMENTUM_PCT = 4;
+export const MOMENTUM_PCT = 5;
 
 // ── Primordial Five-Phase ────────────────────────────────────────────────────────────────────────
 
-export const PRIMAL_STEP_PCT = 4;
-export const PRIMAL_CYCLE_PCT = 20;
+export const PRIMAL_STEP_PCT = 8;
+export const PRIMAL_CYCLE_PCT = 40;
+/** Elements that answer before the next element art closes the cycle. */
+export const PRIMAL_ELEMENTS = 4;
 
 // ── Starfall ─────────────────────────────────────────────────────────────────────────────────────
 

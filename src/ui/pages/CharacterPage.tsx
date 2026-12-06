@@ -38,7 +38,7 @@ import { StatSum, SumRows, type SumRow } from '../StatSum';
 import { harmonyProgress } from '../../engine/systems/harmony';
 import { chaosActive, habitableWorlds, holdsFor, magmaHeat, magmaReleaseReady, namedRootProgress, rootPaceFor, seedWorld, carriedElements, chooseOriginLabel, springLeft, starNow, temperTarget, tideNow, twinLean, vineLeft, voidQi, worldseedGoods, emberHeat, marrowLevel, marrowRegionName } from '../../engine/systems/namedRoots';
 import { worldName } from '../../engine/systems/worldGrowth';
-import { CHAOS_PACE_ROOTS, MAGMA_MAX_HEAT, TWIN_LEAN_SEC } from '../../data/namedRoots';
+import { CHAOS_PACE_ROOTS, EMBER_CULTIVATION_PCT, JADEVINE_DAY_CAP_SEC, MAGMA_MAX_HEAT, SPRING_DAY_CAP_SEC, TWIN_LEAN_SEC } from '../../data/namedRoots';
 import { elementCompatibility } from '../../engine/systems/cultivation';
 import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader, PageTabs, ToxicityTag } from '../components';
 import { BIO_MAX } from '../../engine/state';
@@ -309,11 +309,11 @@ function NamedRoots() {
                 {def.id === 'twin' && ` ${twinState(s)}`}
                 {def.id === 'worldseed' && <WorldseedBond />}
                 {def.id === 'void' && ` ${Math.floor(voidQi(s))} qi held in the void.`}
-                {def.id === 'emberheart' && ` Heat ${Math.floor(emberHeat(s))} of 100${emberHeat(s) > 90 ? ', overheating' : emberHeat(s) > 75 ? ', running hot' : emberHeat(s) >= 40 ? ', +8% cultivation' : ''}.`}
+                {def.id === 'emberheart' && ` Heat ${Math.floor(emberHeat(s))} of 100${emberHeat(s) > 90 ? ', overheating' : emberHeat(s) > 75 ? ', running hot' : emberHeat(s) >= 40 ? ', +${EMBER_CULTIVATION_PCT}% cultivation' : ''}.`}
                 {def.id === 'marrow' && ` Level ${marrowLevel(s)} of 5 in ${marrowRegionName(s)}.`}
-                {def.id === 'jadevine' && ` ${Math.floor(vineLeft(s) / 60)} of your 30 minutes’ worth left today.`}
+                {def.id === 'jadevine' && ` ${Math.floor(vineLeft(s) / 60)} of your ${JADEVINE_DAY_CAP_SEC / 60} minutes’ worth left today.`}
                 {def.id === 'blackIron' && ` ${Math.floor(s.rootLife.ironStore)} vitality stored, at most 30% of yours.`}
-                {def.id === 'witheredSpring' && ` ${Math.floor(springLeft(s) / 60)} of your 30 minutes’ worth left today.`}
+                {def.id === 'witheredSpring' && ` ${Math.floor(springLeft(s) / 60)} of your ${SPRING_DAY_CAP_SEC / 60} minutes’ worth left today.`}
                 {def.id === 'starfall' && <StarChoice />}
                 {def.id === 'karmicThread' && ` ${threadState(s)}`}
                 {def.id === 'yellowSprings' && ` ${s.rootLife.yellowStacks} of 10 stacks.`}

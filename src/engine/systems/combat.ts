@@ -93,7 +93,7 @@ import { activeStance, hasAwakened, hasTrait, indestructible, masteryOnKill, roa
 import { BLOODLINE_BY_ID, BLOODLINE_NUMBERS as BLOOD } from '../../data/bodyRoad';
 import { COMBO_MULT, OPENED_MULT, PERFECTION_BUFF_SHARE, PERFECTION_HOLD_SEC, PERFECTION_LINGER_SEC, PERFECTION_MEND_SHARE, PERFECTION_PIERCE, reactionOf, SURGE_EFFECT_SEC, type MarkElement, type SurgeDef } from '../../data/moments';
 import { roleOf } from '../../data/techniqueRole';
-import { FIVE_PHASES, PRIMAL_CYCLE_PCT, PRIMAL_STEP_PCT, FROST_SLOW, FROST_STACKS, MIRROR_PCT, MOMENTUM_MAX, MOMENTUM_PCT, SPRING_LOW, VEIL_COOLDOWN_SEC, VEIL_EVASION_PCT, VEIL_EVASION_SEC, VEIL_GUARD_PCT, VEIL_GUARD_SEC } from '../../data/namedRoots';
+import { FIVE_PHASES, PRIMAL_CYCLE_PCT, PRIMAL_ELEMENTS, PRIMAL_STEP_PCT, FROST_SLOW, FROST_STACKS, MIRROR_BOSS_PCT, MIRROR_PCT, MOMENTUM_MAX, MOMENTUM_PCT, SPRING_LOW, VEIL_COOLDOWN_SEC, VEIL_EVASION_PCT, VEIL_EVASION_SEC, VEIL_GUARD_PCT, VEIL_GUARD_SEC } from '../../data/namedRoots';
 import { breakBlow, comboFor, finisherNear, fightRead, inWindup, marksOn, isSetup, markSec, noteMarker, noteSetup, openGuard, show as showRead, takeSurge, throughOpenGuard, tickRead, touchElement } from './moments';
 import { wallClock } from '../clock';
 
@@ -756,25 +756,31 @@ export function elementArtRoots(g: GameContext, el: string): number {
     }
     f.veilLast = el;
   }
-  // The generating cycle, Wood to Water: the Primordial Five-Phase Root's deed, and its strength once awake.
+  // The cycle of the elements: the Primordial Five-Phase Root's deed, and its strength once awake. Each element
+  // not yet cast in the cycle is a step; once PRIMAL_ELEMENTS have answered, the next element art closes it.
   let phase = 1;
   if ((FIVE_PHASES as string[]).includes(el)) {
-    const step = f.phaseStep ?? 0;
-    f.phaseStep = el === FIVE_PHASES[step] ? step + 1 : el === FIVE_PHASES[0] ? 1 : 0;
+    const seen = f.phaseEls ? f.phaseEls.split(',') : [];
     const awake = namedRootActive(s, 'primordial');
-    if (f.phaseStep >= FIVE_PHASES.length) {
+    if (seen.length >= PRIMAL_ELEMENTS) {
+      f.phaseEls = '';
       f.phaseStep = 0;
       onPhaseCycle(g);
       if (awake) {
         phase = 1 + PRIMAL_CYCLE_PCT / 100;
         showRead(c, '☯️ The cycle closes');
       }
-    } else if (awake) phase = 1 + (PRIMAL_STEP_PCT * f.phaseStep) / 100;
+    } else {
+      if (!seen.includes(el)) seen.push(el);
+      f.phaseEls = seen.join(',');
+      f.phaseStep = seen.length;
+      if (awake) phase = 1 + (PRIMAL_STEP_PCT * (seen.length - 1)) / 100;
+    }
   }
   if (!namedRootActive(s, 'thunderline')) return phase;
   if (el === 'metal' || el === 'wood') {
     const prev = f.momentumEl;
-    f.momentum = prev === el ? 0 : prev ? Math.min(MOMENTUM_MAX, (f.momentum ?? 0) + 1) : (f.momentum ?? 0);
+    f.momentum = prev === el ? Math.max(0, (f.momentum ?? 0) - 1) : prev ? Math.min(MOMENTUM_MAX, (f.momentum ?? 0) + 1) : (f.momentum ?? 0);
     f.momentumEl = el;
   }
   return phase * (1 + (MOMENTUM_PCT * (f.momentum ?? 0)) / 100);
@@ -788,10 +794,11 @@ export function namedRootTakes(g: GameContext, taken: number, stats: CombatStats
   const f = fightOf(c);
   const m = MONSTERS[c.monsterId];
   if ((f.veilGuard ?? 0) > fightRead(c).clock) taken *= 1 - VEIL_GUARD_PCT / 100;
-  if (!m || taken < stats.maxHp * BLOOD.reedHeavyAt) return taken;
-  if (!f.mirrored) {
+  if (!m || taken <= 0) return taken;
+  // A foe beaten before: marked for the Mirror Lake's deed, and its blows foreseen once awake.
+  if ((s.stats[`kill_${m.id}`] ?? 0) > 0) {
     f.mirrored = true;
-    if (learns(m) && (s.stats[`kill_${m.id}`] ?? 0) > 0 && namedRootActive(s, 'mirrorLake')) taken *= 1 - MIRROR_PCT / 100;
+    if (namedRootActive(s, 'mirrorLake')) taken *= 1 - (learns(m) ? MIRROR_BOSS_PCT : MIRROR_PCT) / 100;
   }
   if (namedRootActive(s, 'deepfrost')) {
     f.frost = (f.frost ?? 0) + 1;
@@ -1053,6 +1060,8 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   const learned = learnFrom(g, t, m);
   const guard = gift === 'sure' ? Math.max(1, learned) : learned;
   let freeCast = free;
+  // An awake Void Root's arts paid from the void strike harder (systems/namedRoots.ts).
+  let voidMult = 1;
   if (!free && atUnity(s, 'yang')) {
     const f = fightOf(c);
     f.casts = (f.casts ?? 0) + 1;
@@ -1060,8 +1069,8 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   }
   if (!freeCast) {
     const paid = techniqueQiCost(s, t);
-    // An awake Void Root pays what your qi is short (systems/namedRoots.ts).
-    drawVoid(g, paid);
+    // An awake Void Root pays first, from the void (systems/namedRoots.ts).
+    voidMult = drawVoid(g, paid);
     p.qi -= paid;
     if (c.trial) c.trial.qiSpent += paid;
     // A Dragonkin's pearl takes its share of the qi spent (roadmap stage 63).
@@ -1108,8 +1117,9 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     c.lastElement = el;
     chainMult = 1 + CHAIN_BONUS_PER_LINK * (c.chain - 1);
   }
-  // Named roots that read an art's element (systems/namedRoots.ts): Steam Veil and Thunderline.
-  const rootArtMult = t.element ? elementArtRoots(g, elementBase(t.element)) : 1;
+  // Named roots that read an art's element (systems/namedRoots.ts): Steam Veil, Thunderline and the Primordial Five-Phase.
+  // A striking art also lets out a Magma Root's heat and a Black Iron Root's stored blows, as a plain strike does.
+  const rootArtMult = (t.element ? elementArtRoots(g, elementBase(t.element)) : 1) * (t.damageMult ? voidMult * magmaRelease(g) * ironRelease(g, stats.maxHp) : 1);
   let links = 0;
   if (t.chainDamagePerLink) {
     links = c.chain;
@@ -1367,7 +1377,7 @@ function beforeTheFight(g: GameContext, m: MonsterDef): void {
 
 function spawn(g: GameContext, monsterId: string): void {
   const c = g.state.combat!;
-  const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0, frozen: false, walled: false, skin: false, rocFirst: false, roadStored: false, roadCharge: 0, unbroken: false, dragonBlows: 0, scale: false, ember: false, qilinStruck: false, kunBraced: false, bellRung: false, foxUsed: false, afterimage: false, hundunRead: false, qiongqiStrikes: 0, frame: false, frameCounter: false, ninth: false, verdict: false, steamMade: false, veilLast: null, veilCd: 0, veilGuard: 0, frost: 0, mirrored: false, momentum: 0, momentumEl: null, overflow: 0, lowHp: false, phaseStep: 0 } : undefined;
+  const dao = c.dao ? { ...c.dao, first: true, bigHit: false, slow: 0, frozen: false, walled: false, skin: false, rocFirst: false, roadStored: false, roadCharge: 0, unbroken: false, dragonBlows: 0, scale: false, ember: false, qilinStruck: false, kunBraced: false, bellRung: false, foxUsed: false, afterimage: false, hundunRead: false, qiongqiStrikes: 0, frame: false, frameCounter: false, ninth: false, verdict: false, steamMade: false, veilLast: null, veilCd: 0, veilGuard: 0, frost: 0, mirrored: false, momentum: 0, momentumEl: null, overflow: 0, lowHp: false, phaseStep: 0, phaseEls: '' } : undefined;
   const cloud = c.cloud;
   const keep = { cooldowns: c.cooldowns, resource: c.resource, chain: c.chain, lastElement: c.lastElement, dungeonElapsed: c.dungeonElapsed, dao, coat: c.coat };
   // Wildfire: the burns go with you.
@@ -2395,7 +2405,7 @@ function plainStrike(g: GameContext, me: Combatant, stats: CombatStats): { me: C
     still *= c.dao.roadCharge;
     c.dao.roadCharge = 0;
   }
-  // A Magma Root lets its heat out, once a minute (systems/namedRoots.ts).
+  // A Magma Root lets its heat out, every 20 seconds (systems/namedRoots.ts).
   still *= magmaRelease(g);
   if (hasAwakened(s, 'bloodJiao') && s.player.activePath === 'quan' && s.player.hp < stats.maxHp * BLOOD.jiaoBelow) {
     s.player.hp -= (s.player.hp * BLOOD.jiaoCostPct) / 100;
@@ -2662,7 +2672,7 @@ function bloodAnswers(g: GameContext, amount: number, stats: CombatStats, m: Mon
   // Iron-Shell Tortoise: a heavy blow taken in Mountain is stored, for the next strike.
   if (stance === 'mountain' && share >= BLOOD.tortoiseStoreAt && hasAwakened(s, 'ironShellTortoise')) fightOf(c).roadStored = true;
   // Black Iron Root: the same heavy blow in Mountain, stored as vitality (systems/namedRoots.ts).
-  if (stance === 'mountain' && share >= BLOOD.tortoiseStoreAt) onMountainBlow(g, amount, stats.maxHp);
+  if (stance === 'mountain' && amount > 0) onMountainBlow(g, amount, stats.maxHp);
   // Willowmere Reed: a heavy hit in River opens a counter, stronger the heavier the blow.
   if (stance === 'river' && share >= BLOOD.reedHeavyAt && hasAwakened(s, 'willowmereReed') && c.enemyHp > 0) {
     dealDirect(g, stats.attack * (BLOOD.reedCounterBase + BLOOD.reedCounterPerShare * share));

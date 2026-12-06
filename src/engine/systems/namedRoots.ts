@@ -31,6 +31,7 @@ import {
   WORLDSEED_QTY,
   WORLDSEED_STAGE,
   WORLDSEED_STORE,
+  VOID_ART_PCT,
   VOID_BANK_SHARE,
   EMBER_BAND,
   EMBER_BATCHES,
@@ -646,15 +647,18 @@ export function bankVoid(g: GameContext, maxQi: number): void {
   s.rootLife.voidQi = Math.min(maxQi, s.rootLife.voidQi + Math.max(0, s.player.qi) * VOID_BANK_SHARE);
 }
 
-/** An art about to be paid for (systems/combat.ts): what your qi is short, drawn from the void into it. */
-export function drawVoid(g: GameContext, cost: number): void {
+/**
+ * An art about to be paid for (systems/combat.ts): the void pays first, into your qi, before your own is spent.
+ * Returns how much harder the art strikes: VOID_ART_PCT when the void paid all of it, else nothing.
+ */
+export function drawVoid(g: GameContext, cost: number): number {
   const s = g.state;
-  const short = cost - s.player.qi;
   const bank = voidQi(s);
-  if (short <= 0 || bank <= 0) return;
-  const took = Math.min(short, bank);
+  if (cost <= 0 || bank <= 0) return 1;
+  const took = Math.min(cost, bank);
   s.rootLife.voidQi = bank - took;
   s.player.qi += took;
+  return took >= cost ? 1 + VOID_ART_PCT / 100 : 1;
 }
 
 // ── Everything a named root gives as modifiers ──────────────────────────────────────────────────
@@ -674,7 +678,7 @@ export function emberHeat(state: GameState): number {
   return namedRootActive(state, 'emberheart') ? state.rootLife.emberHeat : 0;
 }
 
-/** Fire meditation stokes the heat, anything else cools it; past EMBER_OVERHEAT it adds turbulence. */
+/** Fire meditation stokes the heat (past the band only at a forceful pace), anything else cools it; past EMBER_OVERHEAT it adds turbulence. */
 function emberTick(g: GameContext): void {
   const s = g.state;
   const r = s.rootLife;
@@ -684,7 +688,11 @@ function emberTick(g: GameContext): void {
   r.emberAt = now;
   if (!namedRootActive(s, 'emberheart') || dt <= 0) return;
   const was = r.emberHeat;
-  r.emberHeat = onFireSide(s) ? Math.min(EMBER_MAX, was + dt / EMBER_RISE_SEC) : Math.max(0, was - dt / EMBER_COOL_SEC);
+  // A gentle or steady pace stokes it to the top of the band and holds it there; only a forceful one drives it past.
+  const top = s.circulation.pace === 'forceful' ? EMBER_MAX : EMBER_BAND[1];
+  if (!onFireSide(s)) r.emberHeat = Math.max(0, was - dt / EMBER_COOL_SEC);
+  else if (was > top) r.emberHeat = Math.max(top, was - dt / EMBER_COOL_SEC);
+  else r.emberHeat = Math.min(top, was + dt / EMBER_RISE_SEC);
   if (r.emberHeat > EMBER_OVERHEAT) {
     s.circulation.turbulence += (EMBER_TURBULENCE_PER_MIN * dt) / 60;
     if (was <= EMBER_OVERHEAT) g.log('🔥 Your heat climbs past 90: it overheats, and stirs your qi. Let it cool.', 'warning');
@@ -790,7 +798,7 @@ function vineHarvest(g: GameContext, plot: PlotState): void {
 
 // ── Black Iron ───────────────────────────────────────────────────────────────────────────────────
 
-/** A heavy blow taken in Mountain stance (systems/combat.ts): toward the deed, and stored once awake. */
+/** A blow taken in Mountain stance (systems/combat.ts): toward the deed, and stored once awake. */
 export function onMountainBlow(g: GameContext, amount: number, maxHp: number): void {
   const s = g.state;
   const r = s.rootLife;
@@ -801,7 +809,7 @@ export function onMountainBlow(g: GameContext, amount: number, maxHp: number): v
   if (namedRootActive(s, 'blackIron')) r.ironStore = Math.min(maxHp * IRON_CAP, r.ironStore + amount);
 }
 
-/** A plain strike: how much harder the stored blows make it, spending them; 1 with nothing stored. */
+/** An art or a plain strike: how much harder the stored blows make it, spending them; 1 with nothing stored. */
 export function ironRelease(g: GameContext, maxHp: number): number {
   const s = g.state;
   const stored = namedRootActive(s, 'blackIron') ? s.rootLife.ironStore : 0;

@@ -203,7 +203,8 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
   const game = opts.game ?? newSimGame(seed, opts.root, opts.manual);
   const s = game.state;
   let pillsUsed = 0;
-  if (policy === 'prepared') gearUp(game, 0);
+  // A life played on from a later realm keeps the gear of the realm it stands in.
+  if (policy === 'prepared') gearUp(game, opts.game ? s.player.realm : 0);
   game.meditate();
 
   const realmHours: (number | null)[] = REALMS.map((_, i) => (i === 0 ? 0 : null));
