@@ -17,7 +17,8 @@ import type { GameState } from '../state';
  */
 
 /** Pages that are open from the first breath, computed once. */
-const ALWAYS: PageKey[] = UNLOCKS.filter((u) => u.when === null).map((u) => u.key);
+/** Pages open from the start. Read when asked, not at load: data/unlocks.ts reaches back into the engine, so UNLOCKS may not be set yet when this file loads. */
+const always = (): PageKey[] => UNLOCKS.filter((u) => u.when === null).map((u) => u.key);
 
 export function isUnlocked(s: GameState, key: PageKey | string): boolean {
   // Remembered first. A reveal is permanent — see the note above about rebirth.
@@ -105,7 +106,7 @@ export const PROLOGUE_INTRO = 'prologue';
  */
 export function beginTutorial(s: GameState): void {
   s.tutorial.seeded = true;
-  markAnnounced(s, ALWAYS);
+  markAnnounced(s, always());
   if (s.legacy.lives > 0) {
     s.tutorial.opened = true;
     // The painting's mark is never carried on: a reborn cultivator is not shown the creation

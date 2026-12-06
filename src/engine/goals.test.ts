@@ -98,7 +98,7 @@ describe('the next goal', () => {
 
   it('held by the universe, says the epoch is taking shape and when it is whole at its own pace', () => {
     const g = novice();
-    const realm = REALMS.findIndex((r, i) => i > 0 && epochsToEnter(i + 1) > 0);
+    const realm = REALMS.findIndex((_, i) => i > 0 && epochsToEnter(i + 1) > 0);
     const p = g.state.player;
     p.realm = realm;
     p.stage = REALMS[realm].stageNames.length - 1;

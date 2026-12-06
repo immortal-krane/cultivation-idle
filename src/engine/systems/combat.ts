@@ -790,20 +790,21 @@ export function elementArtRoots(g: GameContext, el: string): number {
 }
 
 /** A blow taken, through the named roots: Steam Veil's guard, Mirror Lake's foreseen blow, Deepfrost's frost. */
-export function namedRootTakes(g: GameContext, taken: number, stats: CombatStats): number {
+export function namedRootTakes(g: GameContext, taken: number, _stats: CombatStats): number {
   const s = g.state;
   const c = s.combat;
   if (!c) return taken;
-  const f = fightOf(c);
   const m = MONSTERS[c.monsterId];
-  if ((f.veilGuard ?? 0) > fightRead(c).clock) taken *= 1 - VEIL_GUARD_PCT / 100;
+  if ((c.dao?.veilGuard ?? 0) > fightRead(c).clock) taken *= 1 - VEIL_GUARD_PCT / 100;
   if (!m || taken <= 0) return taken;
-  // A foe beaten before: marked for the Mirror Lake's deed, and its blows foreseen once awake.
+  // A foe beaten before: a boss or named foe is marked for the Mirror Lake's deed (the only foes it
+  // counts), and its blows foreseen once awake. An ordinary foe starts no fight record of its own.
   if ((s.stats[`kill_${m.id}`] ?? 0) > 0) {
-    f.mirrored = true;
+    if (learns(m)) fightOf(c).mirrored = true;
     if (namedRootActive(s, 'mirrorLake')) taken *= 1 - (learns(m) ? MIRROR_BOSS_PCT : MIRROR_PCT) / 100;
   }
   if (namedRootActive(s, 'deepfrost')) {
+    const f = fightOf(c);
     f.frost = (f.frost ?? 0) + 1;
     if (f.frost >= FROST_STACKS) {
       f.frost = 0;

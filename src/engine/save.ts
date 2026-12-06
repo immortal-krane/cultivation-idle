@@ -307,9 +307,6 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
-  // 162 -> 163, and again 163 -> 164: the 163 cutover (cutover163, below).
-  162: (raw) => cutover163(raw),
-  163: (raw) => cutover163(raw),
   160: (raw) => {
     // Roadmap stage 63, batch 3: nothing held, rehearsed, inscribed or chosen yet.
     raw.raceLife = { dragonForBosses: false, rehearsed: null, rehearsedReady: false, inscribed: null, vessel: null, vesselStep: 0, ...raw.raceLife };

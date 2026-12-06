@@ -1,4 +1,5 @@
 import { ESSENCE_ITEM } from '../data/lifespan';
+import { STORM_BARK } from '../data/namedRoots';
 import { describe, expect, it } from 'vitest';
 import { ROUTES } from '../data/cycles';
 import { REALMS, stageRequirement } from '../data/realms';
@@ -636,6 +637,8 @@ describe('content integrity', () => {
     }
     // Life Essence is drawn from your own years (Character page, systems/legacy.ts drawEssence).
     found.add(ESSENCE_ITEM);
+    // Storm-Touched Bark comes from a field a Thunderwood Root charged in a storm (systems/namedRoots.ts).
+    found.add(STORM_BARK);
     return found;
   }
 

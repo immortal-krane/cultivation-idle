@@ -354,7 +354,7 @@ function NamedRoots() {
                 {def.id === 'twin' && ` ${twinState(s)}`}
                 {def.id === 'worldseed' && <WorldseedBond />}
                 {def.id === 'void' && ` ${Math.floor(voidQi(s))} qi held in the void.`}
-                {def.id === 'emberheart' && ` Heat ${Math.floor(emberHeat(s))} of 100${emberHeat(s) > 90 ? ', overheating' : emberHeat(s) > 75 ? ', running hot' : emberHeat(s) >= 40 ? ', +${EMBER_CULTIVATION_PCT}% cultivation' : ''}.`}
+                {def.id === 'emberheart' && ` Heat ${Math.floor(emberHeat(s))} of 100${emberHeat(s) > 90 ? ', overheating' : emberHeat(s) > 75 ? ', running hot' : emberHeat(s) >= 40 ? `, +${EMBER_CULTIVATION_PCT}% cultivation` : ''}.`}
                 {def.id === 'marrow' && ` Level ${marrowLevel(s)} of 5 in ${marrowRegionName(s)}.`}
                 {def.id === 'jadevine' && ` ${Math.floor(vineLeft(s) / 60)} of your ${JADEVINE_DAY_CAP_SEC / 60} minutes’ worth left today.`}
                 {def.id === 'blackIron' && ` ${Math.floor(s.rootLife.ironStore)} vitality stored, at most 30% of yours.`}

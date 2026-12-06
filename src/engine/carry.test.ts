@@ -521,7 +521,6 @@ describe('Last Good Seed', () => {
     turn(g);
     g.state.bank = {};
     g.state.skills.farming.xp = 0;
-    g.state.inventory = [];
     tickFarming(g, 1);
     const fields = plotCount(g.state);
     if (fields === 0) {
