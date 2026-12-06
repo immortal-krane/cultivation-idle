@@ -1,3 +1,4 @@
+import { onHarvested } from './namedRoots';
 import { gatherToolBonus } from './enchanting';
 import { bestFertiliser, feedTree, fertiliserOn, fertiliserYield, gardenTopYield, tickGarden } from './garden';
 import { FERTILISER_BY_ID } from '../../data/garden';
@@ -110,6 +111,8 @@ export function harvest(g: GameContext, index: number): boolean {
   addStat(s, 'skillActions');
   addStat(s, 'harvests');
   feedTree(g, crop);
+  // A field a Thunderwood Root charged gives its bark (systems/namedRoots.ts).
+  onHarvested(g, plot);
   // Spirit Farming feeds the Dao of Wood and the Dao of Life (data/daos.ts: Life is fed by "Farming"), shared like any profession's.
   feedDaos(g, ['wood', 'life'], crop.growthMin * 0.5);
   // Monsoon (Dao of Rain at Unity): what comes in waters the rest, each a tenth nearer ready. It used to

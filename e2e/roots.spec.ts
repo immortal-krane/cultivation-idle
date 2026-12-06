@@ -66,3 +66,100 @@ test('root inspection in the wiki gives each grade its chance and its real pace'
   expect(violations.map((v) => v.id)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+test('root inspection lets a found named root be woken, after saying what it costs', async ({ page }, info) => {
+  const save = JSON.parse(readFileSync('e2e/.shot-save.json', 'utf8'));
+  save.action = null;
+  save.player.root = { grade: 'earth', elements: ['fire', 'earth'].map((element) => ({ element, purity: 60 })) };
+  save.player.realm = Math.max(3, save.player.realm);
+  save.legacy.rootsFound = ['magma'];
+  save.rootLife = { named: null, heat: 0, heatAt: 0, releaseAt: 0, sutraStages: 0, phases: 0, temperSec: 0, fireStage: false, waterStage: false, twinSide: null, twinSec: 0, lean: null, leanUntil: 0, seedWorld: null, seedAt: 0, voidQi: 0, emberHeat: 0, emberAt: -1, emberBand: false, salamander: false, marrowRegion: null, marrowLevel: 0, marrowAt: 0, vine: {}, vineDay: -1, vineUsed: 0, ironBlows: 0, ironStore: 0, tideSec: 0, tideAt: 0, tidePhase: -1, steamWins: 0, mirrorWins: 0, springDay: -1, springUsed: 0, originEl: null, star: null, starAt: 0, starLit: false, threadUntil: 0, threadBroken: false, threadLit: false, yellowStacks: 0 };
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify(save)] as const);
+  await page.goto('/');
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
+  if (await local.isVisible().catch(() => false)) await local.click();
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
+  const away = page.getByRole('dialog');
+  if (await away.isVisible().catch(() => false)) {
+    await away.getByRole('button', { name: 'Close' }).click();
+    await expect(away).toBeHidden();
+  }
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Character' }).first().click();
+  const panel = page.locator('section.panel', { has: page.getByRole('heading', { name: 'Earth-Grade Root' }) });
+  await expect(panel.getByText('Ready to wake.')).toBeVisible();
+  await panel.getByRole('button', { name: 'Wake it' }).click();
+  const ask = page.getByRole('dialog', { name: 'Wake it' });
+  await expect(ask.getByText(/your one named root for this life/)).toBeVisible();
+  const { violations: inDialog } = await new AxeBuilder({ page }).include('[role="dialog"]').withTags(WCAG).analyze();
+  expect(inDialog.map((v) => v.id)).toEqual([]);
+  await ask.getByRole('button', { name: 'Wake it' }).click();
+  await expect(panel.getByText(/Awake\. Each forging batch/)).toBeVisible();
+  await expect(panel.getByText(/Heat 0 of 5, ready to let out\./)).toBeVisible();
+  await panel.screenshot({ path: info.outputPath('named-root.png') });
+  const { violations } = await new AxeBuilder({ page }).include('section.panel').withTags(WCAG).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('root inspection in the Codex lists the named roots, found and still to find', async ({ page }) => {
+  const save = JSON.parse(readFileSync('e2e/.shot-save.json', 'utf8'));
+  save.action = null;
+  save.legacy.rootsFound = ['magma'];
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify(save)] as const);
+  await page.goto('/');
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
+  if (await local.isVisible().catch(() => false)) await local.click();
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
+  const away = page.getByRole('dialog');
+  if (await away.isVisible().catch(() => false)) {
+    await away.getByRole('button', { name: 'Close' }).click();
+    await expect(away).toBeHidden();
+  }
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Codex' }).first().click();
+  await page.getByRole('button', { name: /^📜 Techniques/ }).click();
+  const fold = page.locator('details', { has: page.getByText('Spirit Roots') });
+  await expect(fold.getByText('1 / 21 recorded')).toBeVisible();
+  await fold.locator('summary').click();
+  await expect(fold.getByText('🌋 Magma Root')).toBeVisible();
+  await expect(fold.getByText(/stand through a storm at Core Formation or later with a field planted/)).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include('details.panel').withTags(WCAG).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test('root inspection shows a Pseudo Root the road to Chaos, and what tempering is raising', async ({ page }, info) => {
+  const save = JSON.parse(readFileSync('e2e/.shot-save.json', 'utf8'));
+  save.action = null;
+  save.player.root = { grade: 'pseudo', elements: ['metal', 'wood', 'water', 'fire', 'earth'].map((element, i) => ({ element, purity: i === 2 ? 52 : 75 })) };
+  save.player.realm = Math.max(4, save.player.realm);
+  if (!save.player.learnedManuals.includes('fiveElementsPrimordialSutra')) save.player.learnedManuals.push('fiveElementsPrimordialSutra');
+  save.player.manual = 'fiveElementsPrimordialSutra';
+  save.rootLife = { named: null, heat: 0, heatAt: 0, releaseAt: 0, sutraStages: 1, phases: 2, temperSec: 0, fireStage: false, waterStage: false, twinSide: null, twinSec: 0, lean: null, leanUntil: 0, seedWorld: null, seedAt: 0, voidQi: 0, emberHeat: 0, emberAt: -1, emberBand: false, salamander: false, marrowRegion: null, marrowLevel: 0, marrowAt: 0, vine: {}, vineDay: -1, vineUsed: 0, ironBlows: 0, ironStore: 0, tideSec: 0, tideAt: 0, tidePhase: -1, steamWins: 0, mirrorWins: 0, springDay: -1, springUsed: 0, originEl: null, star: null, starAt: 0, starLit: false, threadUntil: 0, threadBroken: false, threadLit: false, yellowStacks: 0 };
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [KEY, JSON.stringify(save)] as const);
+  await page.goto('/');
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
+  if (await local.isVisible().catch(() => false)) await local.click();
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
+  const away = page.getByRole('dialog');
+  if (await away.isVisible().catch(() => false)) {
+    await away.getByRole('button', { name: 'Close' }).click();
+    await expect(away).toBeHidden();
+  }
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Character' }).first().click();
+  const panel = page.locator('section.panel', { has: page.getByRole('heading', { name: 'Pseudo Root' }) });
+  const line = panel.locator('div', { hasText: /^🌌 Chaos Root:/ });
+  await expect(line).toContainText(/Temper Water \(5\d of 70\)/);
+  await expect(line).toContainText('settle 2 more stages circulating it');
+  await expect(line).toContainText('hunt the five phases in order (2 of 5, next an Earth foe)');
+  await expect(line).toContainText('Meditating under the Sutra tempers your Water now.');
+  await panel.screenshot({ path: info.outputPath('chaos-road.png') });
+  const { violations } = await new AxeBuilder({ page }).include('section.panel').withTags(WCAG).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+});

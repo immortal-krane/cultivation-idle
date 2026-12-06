@@ -35,6 +35,7 @@ import { ArtBrowser } from './ArtBrowser';
 import { byGradeThenName } from './techniqueOrder';
 import { isPathAwakened, pathDaos, masteryCooldownMult, masteryCostMult, masteryEffectMult, masteryTier, masteryUses, techniqueReached } from '../../engine/systems/combat';
 import { manualCompatibility } from '../../engine/systems/cultivation';
+import { compatRoot, originElement } from '../../engine/systems/namedRoots';
 import { levelProgress } from '../../engine/xp';
 import { Bar, ElementTag, GradeTag, ModifierList, PageHeader, PageTabs } from '../components';
 import { usePageTab } from '../usePageTab';
@@ -162,7 +163,7 @@ export function TechniquesPage() {
         {MANUAL_LIST.map((m) => {
           const learned = p.learnedManuals.includes(m.id);
           const active = p.manual === m.id;
-          const compat = manualCompatibility(p.root, m.id);
+          const compat = manualCompatibility(p.root, m.id, compatRoot(game.state), originElement(game.state));
           return (
             <div key={m.id} className={`card ${active ? 'active' : ''} ${learned ? '' : 'locked'}`}>
               <div className="spread">

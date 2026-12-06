@@ -14,6 +14,8 @@ import { ageless } from '../../engine/systems/beyondPath';
 import { StoneLedger } from '../StoneLedger';
 import { GearSets } from '../GearSets';
 import { Fragment, useEffect, useState } from 'react';
+import type { GameState } from '../../engine/state';
+import { CONSTELLATIONS } from '../../data/divination';
 import { Term } from '../Term';
 import { MANUALS } from '../../data/manuals';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, SOUL_STRENGTHS } from '../../data/realms';
@@ -25,15 +27,18 @@ import { toxicityDecayPerSec } from '../../engine/systems/cultivation';
 import { effectiveLuck, luckLabel, misfortuneBonus } from '../../engine/systems/luck';
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
 import { disfavourWord } from '../../engine/systems/disfavour';
-import { ROOT_GRADES, rootOddsText } from '../../data/roots';
+import { ELEMENT_INFO, ROOT_GRADES, rootOddsText } from '../../data/roots';
+import { masteredElements, rootMultiplier } from '../../engine/systems/character';
 import { rankDef } from '../../data/physiqueRanks';
 import { currentBody } from '../../engine/systems/ascent';
 import type { BonusLayer, ModifierKey } from '../../data/types';
 import { breakdown, contributionOf, LAYER_NAMES, layersOf } from '../../engine/modifiers';
 import { BASE_CRIT_CHANCE, CRIT_KNEE, critMultOf, playerStats, STAT_LABELS, statSteps, statValue, type StatKey } from '../../engine/stats';
 import { StatSum, SumRows, type SumRow } from '../StatSum';
-import { rootMultiplier } from '../../engine/systems/character';
 import { harmonyProgress } from '../../engine/systems/harmony';
+import { chaosActive, habitableWorlds, holdsFor, magmaHeat, magmaReleaseReady, namedRootProgress, rootPaceFor, seedWorld, carriedElements, chooseOriginLabel, springLeft, starNow, temperTarget, tideNow, twinLean, vineLeft, voidQi, worldseedGoods, emberHeat, marrowLevel, marrowRegionName } from '../../engine/systems/namedRoots';
+import { worldName } from '../../engine/systems/worldGrowth';
+import { CHAOS_PACE_ROOTS, EMBER_CULTIVATION_PCT, JADEVINE_DAY_CAP_SEC, MAGMA_MAX_HEAT, SPRING_DAY_CAP_SEC, TWIN_LEAN_SEC } from '../../data/namedRoots';
 import { elementCompatibility } from '../../engine/systems/cultivation';
 import { Bar, ConfirmButton, ElementTag, ModifierList, PageHeader, PageTabs, ToxicityTag } from '../components';
 import { BIO_MAX } from '../../engine/state';
@@ -233,7 +238,7 @@ function RootSection() {
     <>
       <div className="spread">
         <h3>{ROOT_GRADES[p.root.grade].name}</h3>
-        <span>×{rootMultiplier(p.root).toFixed(2)} cultivation pace</span>
+        <span>×{rootPaceFor(s).toFixed(2)} cultivation pace</span>
       </div>
       <div className="faint text-xs">
         {p.root.elements.length} {p.root.elements.length === 1 ? 'element' : 'elements'}. {rootOddsText(p.root.grade)} give this grade.
@@ -248,15 +253,179 @@ function RootSection() {
           </div>
         </div>
       ))}
-      <RootGifts root={p.root} />
+      <RootGifts root={p.root} chaos={chaosActive(s)} />
       {harmonyProgress(s).map((h) => (
         <div key={h.manualId} className="muted text-sm">
           <span className="gold">{h.name}</span>: {h.done ? `${MANUALS[h.manualId].name} learned.` : h.next} {!h.done && <span className="faint">Teaches the {MANUALS[h.manualId].name}.</span>}
         </div>
       ))}
+      <NamedRoots />
       <div className="muted text-sm detail-2">
         {MANUALS[p.manual].name}: {fit.label}{fit.label.includes("(×") ? ", in all" : ""} ×{Math.round(fit.mult * 100) / 100}
       </div>
+    </>
+  );
+}
+
+/**
+ * Named roots (data/namedRoots.ts): the one woken this life, those found and ready, and the deed of
+ * any not found that your root could wake. A root whose elements you do not hold says nothing.
+ */
+function NamedRoots() {
+  const game = useGame();
+  const s = game.state;
+  // Chaos asks five elements at purity 70: a Pseudo Root sees its deed before the purity is there.
+  const p = s.player;
+  // The Worldseed and the Void fit any root: the one speaks once you have a world of your own, the other a realm before its own.
+  const shown = namedRootProgress(s).filter((r) => {
+    if (r.found) return true;
+    if (r.def.id === 'worldseed') return Object.keys(s.legacy.worlds ?? {}).length > 0;
+    // The later roots speak from a realm before their own, so a new cultivator is not shown every deed at once.
+    if (r.def.id === 'void') return p.realm >= r.def.realm - 1;
+    if (r.def.id === 'returningOrigin' && s.legacy.lives < 1) return false;
+    if (LATER_ROOTS.includes(r.def.id)) return holdsFor(s, r.def.id) && p.realm >= r.def.realm - 1;
+    return holdsFor(s, r.def.id) || (r.def.id === 'chaos' && masteredElements(p.root).length === 5);
+  });
+  const tempering = temperTarget(s);
+  return (
+    <>
+      {shown.map(({ def, found, woken, active, blocker, next }) => (
+        <div key={def.id} className="muted text-sm">
+          <span className="gold">
+            {def.icon} {def.name}
+          </span>
+          {': '}
+          {!found ? (
+            <>
+              {next}
+              {def.id === 'chaos' && tempering && ` Meditating under the Sutra tempers your ${ELEMENT_INFO[tempering].name} now.`}{' '}
+              <span className="faint">Found once, kept for every life.</span>
+            </>
+          ) : woken ? (
+            active ? (
+              <>
+                Awake. {def.effect}
+                {def.id === 'magma' && ` Heat ${magmaHeat(s)} of ${MAGMA_MAX_HEAT}${magmaReleaseReady(s) ? ', ready to let out' : ''}.`}
+                {def.id === 'twin' && ` ${twinState(s)}`}
+                {def.id === 'worldseed' && <WorldseedBond />}
+                {def.id === 'void' && ` ${Math.floor(voidQi(s))} qi held in the void.`}
+                {def.id === 'emberheart' && ` Heat ${Math.floor(emberHeat(s))} of 100${emberHeat(s) > 90 ? ', overheating' : emberHeat(s) > 75 ? ', running hot' : emberHeat(s) >= 40 ? ', +${EMBER_CULTIVATION_PCT}% cultivation' : ''}.`}
+                {def.id === 'marrow' && ` Level ${marrowLevel(s)} of 5 in ${marrowRegionName(s)}.`}
+                {def.id === 'jadevine' && ` ${Math.floor(vineLeft(s) / 60)} of your ${JADEVINE_DAY_CAP_SEC / 60} minutes’ worth left today.`}
+                {def.id === 'blackIron' && ` ${Math.floor(s.rootLife.ironStore)} vitality stored, at most 30% of yours.`}
+                {def.id === 'witheredSpring' && ` ${Math.floor(springLeft(s) / 60)} of your ${SPRING_DAY_CAP_SEC / 60} minutes’ worth left today.`}
+                {def.id === 'starfall' && <StarChoice />}
+                {def.id === 'karmicThread' && ` ${threadState(s)}`}
+                {def.id === 'yellowSprings' && ` ${s.rootLife.yellowStacks} of 10 stacks.`}
+                {def.id === 'returningOrigin' && <OriginChoice />}
+                {def.id === 'tidal' && ` ${tideNow(s).ebbing ? 'Ebbing' : 'Rising'}, turning in ${tideNow(s).turnsInMin} min.`}
+              </>
+            ) : (
+              next
+            )
+          ) : (
+            <>
+              {next}{' '}
+              <ConfirmButton
+                className="small"
+                disabled={!!blocker}
+                title={blocker ?? undefined}
+                question={`Wake the ${def.name}? ${def.id === 'chaos' ? `Cultivation pace ×${rootPaceFor(s).toFixed(2)} becomes ×${rootMultiplier(p.root, CHAOS_PACE_ROOTS).toFixed(2)}. ` : ''}${def.effect} ${def.cost} It is your one named root for this life: no other can wake until you are reborn.${def.id === 'worldseed' || def.id === 'void' ? '' : ` It sleeps if your root stops holding ${def.needs}.`}`}
+                confirm="Wake it"
+                onConfirm={() => game.awakenNamedRoot(def.id)}
+              >
+                Wake it
+              </ConfirmButton>
+            </>
+          )}
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** The named roots of Releases 6 to 8 (data/namedRoots.ts), shown from a realm before their own. */
+const LATER_ROOTS: string[] = ['emberheart', 'marrow', 'jadevine', 'blackIron', 'tidal', 'steamVeil', 'deepfrost', 'mirrorLake', 'witheredSpring', 'thunderline', 'primordial', 'starfall', 'karmicThread', 'yellowSprings', 'returningOrigin'];
+
+/** Where an awake Yin–Yang Twin Root stands: leaning, or in balance and how near a lean. */
+function twinState(s: GameState): string {
+  const lean = twinLean(s);
+  const r = s.rootLife;
+  if (lean) return r.leanUntil ? `Leaning ${lean}, letting go in ${Math.max(1, Math.ceil((r.leanUntil - s.time.worldSec) / 60))} min.` : `Leaning ${lean}.`;
+  if (!r.twinSide) return 'In balance.';
+  return `In balance; ${Math.floor(r.twinSec / 3600)} of ${TWIN_LEAN_SEC / 3600} hours on the ${r.twinSide} side.`;
+}
+
+/** The world an awake Worldseed Root is bound to, and the others it could be. */
+function WorldseedBond() {
+  const game = useGame();
+  const s = game.state;
+  const bound = seedWorld(s);
+  const worlds = habitableWorlds(s).filter((k) => k !== bound);
+  const goods = bound ? worldseedGoods(s, bound) : null;
+  return (
+    <>
+      {bound && goods ? ` Bound to ${worldName(bound)}: ${goods.qty} ${ITEMS[goods.itemId]?.name ?? goods.itemId} every two hours.` : worlds.length ? ' Bind a world:' : ' Grow a world to Habitable to bind it.'}
+      {worlds.map((k) => (
+        <Fragment key={k}>
+          {' '}
+          <button className="small" onClick={() => game.bindWorldseed(k)}>
+            {bound ? `Move to ${worldName(k)}` : worldName(k)}
+          </button>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** A Karmic Thread Root's threads: one kept and for how long, and one broken. */
+function threadState(s: GameState): string {
+  const r = s.rootLife;
+  const left = r.threadUntil - s.time.worldSec;
+  const kept = left > 0 ? `A thread is kept for ${Math.ceil(left / 3600)} more hours.` : 'No thread kept now.';
+  return r.threadBroken ? `${kept} A thread is broken: raise your karma to tie it again.` : kept;
+}
+
+/** The constellation an awake Starfall Root shines on, and the others it could turn to. */
+function StarChoice() {
+  const game = useGame();
+  const s = game.state;
+  const r = s.rootLife;
+  const now = starNow(s);
+  const name = (id: string | null) => CONSTELLATIONS.find((c) => c.id === id)?.name ?? '';
+  const waiting = r.star && !now ? ` Turning to the ${name(r.star)}: its stars answer in ${Math.max(1, Math.ceil((r.starAt - s.time.worldSec) / 3600))} h.` : '';
+  return (
+    <>
+      {now ? ` Shining on the ${name(now)}.` : r.star ? waiting : ' Choose a constellation:'}
+      {CONSTELLATIONS.filter((c) => c.id !== r.star).map((c) => (
+        <Fragment key={c.id}>
+          {' '}
+          <button className="small" onClick={() => game.chooseStar(c.id)}>
+            {r.star ? `Turn to the ${c.name}` : `${c.icon} ${c.name}`}
+          </button>
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+/** The element an awake Returning Origin Root carries back, and the others it could. */
+function OriginChoice() {
+  const game = useGame();
+  const s = game.state;
+  const chosen = s.rootLife.originEl;
+  const others = carriedElements(s).filter((el) => el !== chosen);
+  return (
+    <>
+      {chosen && carriedElements(s).includes(chosen as never) ? ` Carrying ${ELEMENT_INFO[chosen as keyof typeof ELEMENT_INFO].name} back.` : others.length ? ' Choose an element to carry back:' : ' Nothing a former life held is missing from your root.'}
+      {others.map((el) => (
+        <Fragment key={el}>
+          {' '}
+          <button className="small" onClick={() => game.chooseOrigin(el)}>
+            {chooseOriginLabel(el, !!chosen)}
+          </button>
+        </Fragment>
+      ))}
     </>
   );
 }

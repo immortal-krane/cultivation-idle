@@ -1,3 +1,5 @@
+import { chaosActive, onStormStood } from './namedRoots';
+import { CHAOS_STORM_MULT } from '../../data/namedRoots';
 import { meditationRate } from './cultivation';
 import { seasonToxicityMult, weatherTribulationPct } from './weather';
 import { defiantBreakthrough } from './jealousy';
@@ -253,7 +255,8 @@ export function stormSetup(g: GameContext, targetRealm: number): StormSetup {
     hp: Math.min(stats.maxHp, Math.max(1, s.player.hp)),
     resist: stormResist(s, mods).total,
     mitigation: 0.5 * ((drPhys + drQi) / 2),
-    rootMult: ROOT_GRADES[s.player.root.grade].tribulationMult,
+    // An awake Chaos Root is struck as any root is, not as a Pseudo Root (data/namedRoots.ts).
+    rootMult: chaosActive(s) ? CHAOS_STORM_MULT : ROOT_GRADES[s.player.root.grade].tribulationMult,
     bodyAbsorb: s.player.activePath === 'quan' ? BODY_PATH_ABSORB : 0,
     talismans: itemCount(s, TALISMAN_ID),
     healId,
@@ -538,6 +541,8 @@ function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: Bo
 
   report.success = true;
   addStat(s, 'tribulationsSurvived');
+  // The Thunderwood Root: found in a storm stood with a field planted, and charging fields once awake.
+  onStormStood(g, targetRealm);
   overcomeDisfavour(g, targetRealm, st.steps);
   defiantBreakthrough(g, targetRealm, st.steps, st.defy);
   // The storm is part of this life's record, and of the weapon in hand's (systems/lifeMarks.ts).

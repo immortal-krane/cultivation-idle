@@ -63,8 +63,8 @@ export function rootCount(root: SpiritRoot): number {
  * Cultivation speed from the spirit root: a single root sets the pace, every extra root slows it
  * (data/roots.ts, rootPace), and purity moves it either way.
  */
-export function rootMultiplier(root: SpiritRoot): number {
-  return rootPace(rootCount(root)) * (0.5 + averagePurity(root) / 100);
+export function rootMultiplier(root: SpiritRoot, count = rootCount(root)): number {
+  return rootPace(count) * (0.5 + averagePurity(root) / 100);
 }
 
 /** A root's quality by grade, as talent: what the Heavenly Gates weigh (gates.ts). 1.2 is a Human Root. */

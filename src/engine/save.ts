@@ -303,6 +303,9 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  // 162 -> 163, and again 163 -> 164: the 163 cutover (cutover163, below).
+  162: (raw) => cutover163(raw),
+  163: (raw) => cutover163(raw),
   160: (raw) => {
     // Roadmap stage 63, batch 3: nothing held, rehearsed, inscribed or chosen yet.
     raw.raceLife = { dragonForBosses: false, rehearsed: null, rehearsedReady: false, inscribed: null, vessel: null, vesselStep: 0, ...raw.raceLife };
@@ -1460,6 +1463,34 @@ const migrations: Record<number, Migration> = {
 // 162 → 163 adds legacy.discipline and legacy.disciplinesKept (data/disciplines.ts). Both come from
 // mergeDefaults (none held, none kept), so an older save needs nothing. When this meets the save-164
 // branches, nothing is added to their cutover list: mergeDefaults fills these whatever the version.
+/** Named roots (the Spirit Roots plan): none found, none woken, no field charged. Part of the 163 cutover (cutover163): it only fills what is missing. */
+function fillNamedRoots163(raw: Raw): Raw {
+  // Named roots (the Spirit Roots plan, Release 2): none found, none woken, no field charged.
+  raw.rootLife = {
+    named: null, heat: 0, heatAt: 0, releaseAt: 0, sutraStages: 0, phases: 0, temperSec: 0,
+    fireStage: false, waterStage: false, twinSide: null, twinSec: 0, lean: null, leanUntil: 0, seedWorld: null, seedAt: 0, voidQi: 0, emberHeat: 0, emberAt: -1, emberBand: false, salamander: false, marrowRegion: null, marrowLevel: 0, marrowAt: 0, vine: {}, vineDay: -1, vineUsed: 0, ironBlows: 0, ironStore: 0, tideSec: 0, tideAt: 0, tidePhase: -1, steamWins: 0, mirrorWins: 0, springDay: -1, springUsed: 0, originEl: null, star: null, starAt: 0, starLit: false, threadUntil: 0, threadBroken: false, threadLit: false, yellowStacks: 0,
+    ...raw.rootLife,
+  };
+  if (raw.legacy) {
+    raw.legacy.rootsFound ??= [];
+    raw.legacy.originHeld ??= {};
+  }
+  return raw;
+}
+
+/**
+ * The 163 cutover (2026-12-06). Four branches each took saves 162 -> 163 with a fill of their own: the
+ * player bug batch, named roots, season rebirth and Treasures Under Heaven. A development save stamped
+ * 163 by one of them never ran the others', so the cutover runs every step at 162 and again at 163:
+ * whichever branch wrote a 163 save, it gains the rest. Each step only fills what is missing, so running
+ * twice changes nothing. Merging another of the four adds its step to this list and nothing else; the
+ * merge order does not matter. Once a build at 164 has shipped, the list is closed: later changes take
+ * 164 -> 165.
+ */
+function cutover163(raw: Raw): Raw {
+  for (const step of [fillNamedRoots163]) raw = step(raw);
+  return raw;
+}
 
 // 161 → 162 adds legacy.carry, what a life carries forward (systems/carry.ts). It is made only when a
 // first deed is recorded, so an older save needs nothing: what it did before is not made up.

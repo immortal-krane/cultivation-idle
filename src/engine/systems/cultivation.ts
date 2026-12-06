@@ -27,7 +27,9 @@ import { addStat, type BreakthroughRecord, type GameContext, type GameState, typ
 import { playerStats, toxicityThreshold } from '../stats';
 import { currentLocation, qiDensity } from './abode';
 import { effectiveLifespan } from './legacy';
-import { averagePurity, rootCount, rootMultiplier } from './character';
+import { averagePurity, rootCount } from './character';
+import { compatRoot, originElement, paceRoots, rootPaceFor } from './namedRoots';
+import { ORIGIN_MATCH_MULT, VOID_MATCH_MULT } from '../../data/namedRoots';
 import { addCultivatedQi, isLastStage, lapSeconds, PERMANENT_SEC, routeDef, UNSETTLED_BUFF_ID } from './circulation';
 import { BREAKTHROUGH_GRADES, currentDeed, fineness, gradeName, gradeNow, PEAK_DEED_CHANCE, perfectionKind, perfectionReached, plainGraded, PUSH_PCT, pushNow, SCENE_CHANCE, sceneScore } from './peak';
 import { SCENE_BEATS } from '../../data/breakthroughScenes';
@@ -66,7 +68,7 @@ function baseOf(e: Element): BaseElement {
 }
 
 export function elementCompatibility(state: GameState): { mult: number; label: string } {
-  return manualCompatibility(state.player.root, state.player.manual);
+  return manualCompatibility(state.player.root, state.player.manual, compatRoot(state), originElement(state));
 }
 
 /**
@@ -90,13 +92,22 @@ export function manualRequirement(root: SpiritRoot, manualId: string): string | 
   return missing.length ? `Your spirit root lacks ${missing.join(', ')}.` : null;
 }
 
-export function manualCompatibility(root: SpiritRoot, manualId: string): { mult: number; label: string } {
+/**
+ * `named`: an awake root that changes the match (systems/namedRoots.ts, compatRoot). A Chaos Root balances
+ * every element a method asks for without effort; a Void Root holds a matched element loosely (×1.25, not ×1.5).
+ */
+export function manualCompatibility(root: SpiritRoot, manualId: string, named: 'chaos' | 'void' | null = null, origin: string | null = null): { mult: number; label: string } {
+  const match = named === 'void' ? VOID_MATCH_MULT : 1.5;
+  const voidNote = named === 'void' ? ', held loosely by your Void Root' : '';
   const manual = MANUALS[manualId];
 
   if (manual?.elements?.length) {
     const roots = new Set(root.elements.map((e) => baseOf(e.element)));
     const have = manual.elements.filter((e) => roots.has(e)).length;
     const harmony = harmonyHeld(root, manualId);
+    if (named === 'chaos' && have === manual.elements.length && have > 1) {
+      return { mult: 1.5, label: `All ${have} of its elements held (×1.5), balanced without effort by your Chaos Root` };
+    }
     const penalty = multiElementPenalty(manual.elements.length, harmony ? HARMONY_PER_ELEMENT : MULTI_PER_ELEMENT);
     if (have < manual.elements.length) {
       // Circulating an element you do not hold is worse than not trying.
@@ -105,14 +116,16 @@ export function manualCompatibility(root: SpiritRoot, manualId: string): { mult:
     // Said as the one figure it comes to. "×0.53 for the extra ones" read as half speed for every root
     // (flawzz, WNGMN05): it is ×1.5 for holding them all, less the work of balancing so many.
     return {
-      mult: 1.5 * penalty,
-      label: `All ${manual.elements.length} of its elements held (×1.5), less the work of balancing ${manual.elements.length}${harmony ? ', light in a Harmony manual' : ''} (×${penalty.toFixed(2)})`,
+      mult: match * penalty,
+      label: `All ${manual.elements.length} of its elements held (×${match}${voidNote}), less the work of balancing ${manual.elements.length}${harmony ? ', light in a Harmony manual' : ''} (×${penalty.toFixed(2)})`,
     };
   }
 
   if (!manual?.element) return { mult: 1, label: 'Neutral manual' };
   const roots = root.elements.map((e) => baseOf(e.element));
-  if (roots.includes(manual.element)) return { mult: 1.5, label: 'Matches your spirit root' };
+  if (roots.includes(manual.element)) return { mult: match, label: `Matches your spirit root${named === 'void' ? ' (×1.25, held loosely by your Void Root)' : ''}` };
+  // A Returning Origin Root carries an element back from a former life, for matching only (systems/namedRoots.ts).
+  if (origin === manual.element) return { mult: ORIGIN_MATCH_MULT, label: `Matches the element your Returning Origin Root carried back (×${ORIGIN_MATCH_MULT})` };
   if (roots.some((r) => OVERCOMES[manual.element!] === r)) return { mult: 0.7, label: 'Clashes with your spirit root' };
   if (roots.some((r) => GENERATES[r] === manual.element)) return { mult: 1.1, label: 'Nourished by your spirit root' };
   return { mult: 1, label: 'No affinity' };
@@ -163,7 +176,7 @@ const signedPct = (n: number) => `${n >= 0 ? '+' : ''}${+n.toFixed(n % 1 ? 1 : 0
 export function cultivationRate(state: GameState, mods: ModifierTotals): RateBreakdown {
   const p = state.player;
   const realm = REALMS[p.realm];
-  const root = rootMultiplier(p.root);
+  const root = rootPaceFor(state);
   const manual = MANUALS[p.manual];
   const compat = elementCompatibility(state);
   const hour = dayNightCultivation(state);
@@ -363,7 +376,9 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   parts.push({ label: `Luck (${Math.round(luck)})`, value: luckBreakthroughBonus(luck) });
   // Every root beyond the first is one more stream to bind into the new realm (data/roots.ts).
   const roots = rootCount(p.root);
-  if (roots > 1) parts.push({ label: `Binding ${roots} roots into one`, value: -rootBinding(roots) });
+  // An awake Chaos Root binds its five as three (systems/namedRoots.ts).
+  const binds = paceRoots(s);
+  if (roots > 1) parts.push({ label: binds < roots ? `Binding ${roots} roots into one, as ${binds} (Chaos Root)` : `Binding ${roots} roots into one`, value: -rootBinding(binds) });
   if (s.circulation.flaws) parts.push({ label: `Foundation Flaws (${s.circulation.flaws})`, value: -s.circulation.flaws * FLAW_BREAKTHROUGH_PENALTY });
 
   const overTox = Math.max(0, p.toxicity - toxicityThreshold(mods));

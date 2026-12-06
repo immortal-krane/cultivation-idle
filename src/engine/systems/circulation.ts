@@ -22,6 +22,7 @@ import { MANUALS } from '../../data/manuals';
 import { REALMS, realmStageName, stageRequirement } from '../../data/realms';
 import { addStat, type GameContext, type GameState } from '../state';
 import { cultivationRate } from './cultivation';
+import { onStageSettled, temperRoot, tideTick, twinTick } from './namedRoots';
 import { daoForElement, feedDaos, gainInsight } from './dao';
 import { calendar } from './time';
 import { DAY_DAOS, NIGHT_DAOS, REGION_DAOS } from '../../data/daos';
@@ -122,6 +123,8 @@ function advanceStage(g: GameContext): void {
     return;
   }
   s.player.stage++;
+  // One toward a Chaos Root, under the Five Elements Sutra (systems/namedRoots.ts).
+  onStageSettled(g);
   s.player.cultivation = 0;
   c.phase = 'accumulate';
   c.stability = 0;
@@ -266,6 +269,12 @@ export function tickCirculation(g: GameContext, dt: number): void {
   const decay = TURBULENCE_DECAY_PER_SEC * (0.5 + s.player.daoHeart / 100) * (1 + g.mods().turbulenceDecayPct / 100);
   c.turbulence = Math.max(0, c.turbulence - decay * dt);
   if (s.action?.type !== 'meditate') return;
+  // Under the Five Elements Sutra, meditation tempers the weakest element (systems/namedRoots.ts).
+  temperRoot(g, dt);
+  // A Yin–Yang Twin Root leans to the side it is kept on.
+  twinTick(g, dt);
+  // Toward a Tidal Root, under the Moon-Tide Classic.
+  tideTick(g, dt);
 
   c.lapProgress += dt / lapSeconds(s);
   while (c.lapProgress >= 1 && s.action?.type === 'meditate') {

@@ -26,6 +26,7 @@ import { puppetModifierSources } from './systems/puppets';
 import { acquiredModifierSources } from './systems/physique';
 import { bodyRoadModifierSources } from './systems/bodyRoad';
 import { rootModifierSources } from './systems/character';
+import { namedRootSources } from './systems/namedRoots';
 import { misfortuneSources } from './systems/luck';
 import { worldSource } from '../data/story';
 import { titleBonus, titleName, wornTitleId } from '../data/titles';
@@ -159,6 +160,8 @@ export function collectSources(state: GameState): ModifierSource[] {
 
   // The spirit root's gifts: one per element, thinner the more there are (data/roots.ts).
   sources.push(...rootModifierSources(state));
+  // An awake named root (systems/namedRoots.ts).
+  sources.push(...namedRootSources(state));
   // An unlucky birth cultivates the faster for it (systems/luck.ts).
   sources.push(...misfortuneSources(state));
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { STORM_BARK } from './namedRoots';
 import { BEAST_SPECIES } from './beasts';
 import { MONSTERS, PATHS, REGIONS, STARTER_TECHNIQUES, TECHNIQUES, TECHNIQUE_LIST } from './combat';
 import { DUNGEONS } from './dungeons';
@@ -85,6 +86,8 @@ function obtainableItems(): Set<string> {
   }
   // Life Essence is drawn from your own years (Character page, systems/legacy.ts drawEssence).
   out.add(ESSENCE_ITEM);
+  // Storm-Touched Bark grows in a field a Thunderwood Root charged (systems/namedRoots.ts).
+  out.add(STORM_BARK);
   return out;
 }
 

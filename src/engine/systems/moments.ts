@@ -23,6 +23,7 @@ import {
   type SurgeDef,
 } from '../../data/moments';
 import { roleOf } from '../../data/techniqueRole';
+import { fightOf } from './combat';
 import type { TechniqueDef } from '../../data/types';
 import { addStat, freshFights, type CombatState, type FightRead, type GameContext, type GameState } from '../state';
 
@@ -135,6 +136,8 @@ function react(g: GameContext, c: CombatState, x: ReactionDef, blow: number): nu
       break;
   }
   addStat(s, 'reactions');
+  // Steam made in this fight: toward a Steam Veil Root (systems/namedRoots.ts).
+  if (x.id === 'steam') fightOf(c).steamMade = true;
   const f = fights(s);
   if (!f.reactions.includes(x.id)) {
     f.reactions.push(x.id);

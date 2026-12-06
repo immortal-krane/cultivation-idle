@@ -1,4 +1,5 @@
 import { addSoulForce, nurtureBlocker, sitForce } from './soul';
+import { onSeclusionDone } from './namedRoots';
 import { rehearsalServed } from './races';
 import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
 import { DAY_REAL_SEC } from '../../data/time';
@@ -322,6 +323,8 @@ export function tickSeclusion(ctx: GameContext): void {
     const wall = facingWall(s);
     const unread = s.seclusion.pendingReport ?? null;
     const report = emerge(ctx);
+    // A term carried to its end: the Mountain Marrow Root's deed (systems/namedRoots.ts).
+    if (report && !report.early) onSeclusionDone(ctx);
     // A report not yet read is added to, not written over (review F34).
     if (report) s.seclusion.pendingReport = unread && unread.karmaBefore === undefined && report.karmaBefore === undefined ? addReports(unread, report) : report;
     // Sealed again at once, for a cultivator away for long stretches, if they asked for it.

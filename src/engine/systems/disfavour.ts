@@ -1,3 +1,4 @@
+import { chaosActive } from './namedRoots';
 import { isHeavenJealous } from '../../data/physiqueRanks';
 import { meritFavour } from './karmaRings';
 import { ROOT_GRADES } from '../../data/roots';
@@ -43,6 +44,8 @@ export function heavenResents(state: GameState): string[] {
   const out: string[] = [];
   const grade = state.player.root.grade;
   if (grade === 'heavenly' || grade === 'variant') out.push(`a ${ROOT_GRADES[grade].name}`);
+  // Five elements moving as one, which heaven did not plan for (data/namedRoots.ts).
+  if (chaosActive(state)) out.push('a Chaos Root');
   const body = currentBody(state);
   if (isHeavenJealous(body)) out.push(`the ${body.name}`);
   return out;

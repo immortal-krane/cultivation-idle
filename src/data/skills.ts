@@ -14,6 +14,7 @@ import { hiddenActions } from './hiddenRecipes';
 import { gardenActions } from './garden';
 import { fishingActions } from './fishing';
 import { LOST_RECIPES } from './roads';
+import { NAMED_ROOT_ACTIONS } from './namedRoots';
 
 export const SKILLS: Record<SkillId, SkillDef> = {
   herbGathering: {
@@ -543,6 +544,8 @@ actions.push(...LIFE_PILL_RECIPES);
 actions.push(...SOUL_RECIPES);
 // Refined materials and blade poisons (roadmap stage 58).
 actions.push(...refinedActions(), ...poisonActions(), ...hiddenActions(), ...gardenActions(), ...fishingActions());
+// The Thunderwood Root's two recipes, found with the first Storm-Touched Bark (data/namedRoots.ts).
+actions.push(...NAMED_ROOT_ACTIONS);
 
 export const SKILL_ACTIONS: Record<string, SkillActionDef> = Object.fromEntries(actions.map((a) => [a.id, a]));
 

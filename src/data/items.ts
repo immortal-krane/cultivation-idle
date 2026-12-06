@@ -24,6 +24,7 @@ import { buildSlip, SLIP_PREFIX } from './jadeSlips';
 import { TECHNIQUES } from './combat';
 import { LINE_CORE_ITEMS } from './lineCores';
 import { HIDDEN_ITEMS } from './hiddenRecipes';
+import { NAMED_ROOT_ITEMS } from './namedRoots';
 import { GARDEN_ITEMS } from './garden';
 import { FISHING_ITEMS } from './fishing';
 import type { ItemDef, Modifier } from './types';
@@ -785,6 +786,8 @@ list.push(...LIFE_PILL_ITEMS);
 list.push(...SOUL_ROAD_ITEMS);
 // Refined materials and blade poisons (roadmap stage 58, data/refined.ts).
 list.push(...REFINED_ITEMS, ...BLADE_POISON_ITEMS, ...HIDDEN_ITEMS, ...GARDEN_ITEMS, ...FISHING_ITEMS);
+// Storm-Touched Bark and what it makes (the Thunderwood Root, data/namedRoots.ts).
+list.push(...NAMED_ROOT_ITEMS);
 
 const variants: ItemDef[] = [];
 for (const base of list) {

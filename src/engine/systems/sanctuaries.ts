@@ -3,6 +3,7 @@ import type { Modifier } from '../../data/types';
 import { FORBIDDEN_SANCTUARY, SANCTUARY, SANCTUARY_LEVELS, SANCTUARY_SLOTS, slotsAt, SMALL_SANCTUARY_LEVELS } from '../../data/worldGrowth';
 import { MAIN_DAO_REGION } from '../../data/worlds';
 import type { GameContext, GameState } from '../state';
+import { seedWorld } from './namedRoots';
 import { worldDev, worldName, worldStage } from './worldGrowth';
 
 /**
@@ -12,7 +13,8 @@ import { worldDev, worldName, worldStage } from './worldGrowth';
  */
 
 export function sanctuarySlots(s: GameState): number {
-  return slotsAt(SANCTUARY_SLOTS, s.player.realm);
+  // A Worldseed Root's bond takes one place while it holds (systems/namedRoots.ts).
+  return Math.max(0, slotsAt(SANCTUARY_SLOTS, s.player.realm) - (seedWorld(s) ? 1 : 0));
 }
 
 /** The sanctuaries at work now: grown whole, chosen, and within your slots. */

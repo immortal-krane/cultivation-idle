@@ -15,6 +15,7 @@
     "balance": "vitest run scripts/balance-report.test.ts --mode balance",
     "prompts": "vitest run scripts/art-prompts.test.ts scripts/design-prompts.test.ts --mode prompts && node scripts/join-prompts.mjs",
     "pacing": "vitest run scripts/pacing-report.test.ts --mode pacing",
+    "roots": "vitest run scripts/roots-report.test.ts --mode roots",
     "playedpacing": "vitest run scripts/played-pacing.test.ts --mode playedpacing",
     "tribulations": "vitest run scripts/tribulation-report.test.ts --mode tribulation",
     "lifespan": "vitest run scripts/lifespan-report.test.ts --mode lifespan",
