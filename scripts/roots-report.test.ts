@@ -89,7 +89,7 @@ const FIGHTS: FightCase[] = [
       g.state.rootLife.heat = 5;
       g.state.rootLife.heatAt = g.state.time.worldSec;
     },
-    note: 'Full heat (5 steps) at the start, then a release a minute.',
+    note: 'Full heat (5 steps) at the start, then a release every 20 seconds.',
   },
   {
     id: 'blackIron',
@@ -207,7 +207,7 @@ describe.skipIf(!RUN)('named roots report', () => {
       md.push(
         '## 1. The climb',
         '',
-        `${SEEDS} seeds, the prepared bot. The root wakes at its own realm and the clock runs from there to ${REALMS[UNTIL].name}. Median hours; a seed that misses the realm within ${HOURS} h is left out.`,
+        `${SEEDS} seeds, the prepared bot. The root wakes at its own realm and the clock runs from there to ${REALMS[UNTIL].name}. Median hours; a seed that misses the realm within ${HOURS} h is left out. Much of a climb is spent at breakthrough walls, which cultivation speed does not shorten, so a root that only adds speed shows less here than its rate.`,
         '',
         `| Root | Wakes at | Asleep | Awake | Change | Setup |`,
         '|---|---|---|---|---|---|',

@@ -433,6 +433,19 @@ describe('the single-element roots (Release 6)', () => {
     expect(s.circulation.turbulence).toBeGreaterThan(turbulence);
   });
 
+  it('Emberheart: time the game simulates, as offline catch-up does, stokes the heat too', () => {
+    const g = newGame(root('fire'));
+    const s = g.state;
+    s.player.realm = 3;
+    s.legacy.rootsFound = ['emberheart'];
+    s.rootLife.named = 'emberheart';
+    s.player.learnedManuals.push('blazingSunArt');
+    s.player.manual = 'blazingSunArt';
+    g.meditate();
+    g.simulate(3 * 3600, 1, true);
+    expect(emberHeat(s)).toBe(EMBER_BAND[1]);
+  });
+
   it('Mountain Marrow: found by a finished seclusion; an hour a level in one region, and a change of region loses one', () => {
     const g = newGame(root('earth'));
     const s = g.state;

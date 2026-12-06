@@ -133,7 +133,7 @@ import type { RoomId } from '../data/abode';
 import type { Gender } from '../data/pronouns';
 import { checkAchievements } from './systems/achievements';
 import { checkHarmonyDeeds } from './systems/harmony';
-import { awakenNamedRoot, bindWorldseed, checkNamedRoots, chooseOrigin, chooseStar, onManualChanged, twinFreeSwitch } from './systems/namedRoots';
+import { awakenNamedRoot, bindWorldseed, checkNamedRoots, chooseOrigin, chooseStar, onManualChanged, tickNamedRoots, twinFreeSwitch } from './systems/namedRoots';
 import type { NamedRootId } from '../data/namedRoots';
 import { noteSecretBodies } from './systems/secretBodies';
 import { graspIdea } from './systems/daoIdeas';
@@ -575,6 +575,8 @@ export class Game implements GameContext {
     this.guard('tickCultivation', () => tickCultivation(this, dt));
     this.guard('tickAutoBuffs', () => tickAutoBuffs(this));
     this.guard('tickCirculation', () => tickCirculation(this, dt));
+    // An awake named root's heat, tide, levels and deliveries keep time with the world (systems/namedRoots.ts).
+    this.guard('tickNamedRoots', () => tickNamedRoots(this));
     this.guard('tickPeak', () => tickPeak(this));
     this.guard('tickCoreSteady', () => tickCoreSteady(this, dt));
     this.guard('tickProjection', () => tickProjection(this, dt));

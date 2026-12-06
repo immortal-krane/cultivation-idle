@@ -322,6 +322,16 @@ export function checkNamedRoots(g: GameContext): void {
   if (!s.created) return;
   recordOrigin(s);
   for (const id of ['magma', 'chaos', 'twin', 'worldseed', 'emberheart', 'starfall', 'returningOrigin'] as const) if (!rootFound(s, id) && !deedSteps(s, NAMED_ROOT_BY_ID[id]).length) findNamedRoot(g, id);
+  tickNamedRoots(g);
+}
+
+/**
+ * What an awake root does as world time passes: a lean that ends, the Worldseed's goods, the Emberheart's heat,
+ * the Mountain Marrow's levels, the tide's turn and a star or thread lit. Every step of the game's time
+ * (Game.step), so time away and simulated time count as played time does.
+ */
+export function tickNamedRoots(g: GameContext): void {
+  if (!g.state.created || !g.state.rootLife) return;
   endLean(g);
   deliverWorldseed(g);
   emberTick(g);
