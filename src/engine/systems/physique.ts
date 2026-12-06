@@ -45,7 +45,7 @@ import {
 } from './bodyRoad';
 import { realmTitle } from '../../data/realms';
 import { ELEMENT_INFO, VARIANT_BASE } from '../../data/roots';
-import type { Modifier } from '../../data/types';
+import type { Element, Modifier } from '../../data/types';
 import { pathLevel } from '../modifiers';
 import { nextFloat } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
@@ -74,10 +74,18 @@ export function affinity(state: GameState, def: AcquiredPhysiqueDef): number {
   if (held.includes(el)) return 1;
   const base = VARIANT_BASE[el as keyof typeof VARIANT_BASE];
   if (base && held.includes(base)) return VARIANT_VIA_BASE;
+  // The other way too: a Thunder, Ice or Wind root forges its base element's body at the same share, so
+  // a pure Ice root can reach Frost Soul (Ice and Water) and a pure Wind root Cloud-Treading (Drysh, 2026-12-05).
+  if (variantsOf(el).some((v) => held.includes(v))) return VARIANT_VIA_BASE;
   return 0;
 }
 
 /** Whether you know how to forge a body: a scroll for a found method, your root for an element body. */
+/** The variant elements (Thunder, Ice, Wind) whose base is this element. */
+function variantsOf(el: string): Element[] {
+  return (Object.keys(VARIANT_BASE) as (keyof typeof VARIANT_BASE)[]).filter((v) => VARIANT_BASE[v] === el);
+}
+
 export function knowsMethod(state: GameState, def: AcquiredPhysiqueDef): boolean {
   return def.element ? affinity(state, def) > 0 : state.physique.learned.includes(def.id);
 }
@@ -90,8 +98,11 @@ export function affinityNote(state: GameState, def: AcquiredPhysiqueDef): string
   const name = ELEMENT_INFO[el].name;
   if (a === 1) return `Your root holds ${name}.`;
   const base = VARIANT_BASE[el as keyof typeof VARIANT_BASE];
-  if (a > 0 && base) return `Through your ${ELEMENT_INFO[base].name}: ${Math.round(a * 100)}% of its strength.`;
-  return base ? `Needs ${name} or ${ELEMENT_INFO[base].name} in your root.` : `Needs ${name} in your root.`;
+  const held = state.player.root.elements.map((e) => e.element);
+  const through = base ?? variantsOf(el).find((v) => held.includes(v));
+  if (a > 0 && through) return `Through your ${ELEMENT_INFO[through].name}: ${Math.round(a * 100)}% of its strength.`;
+  const others = base ? [base] : variantsOf(el);
+  return others.length ? `Needs ${name} or ${others.map((o) => ELEMENT_INFO[o].name).join(' or ')} in your root.` : `Needs ${name} in your root.`;
 }
 
 export function slotCount(state: GameState): number {

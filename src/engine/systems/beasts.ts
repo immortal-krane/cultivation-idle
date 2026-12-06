@@ -33,6 +33,7 @@ import {
   HUNT_REPORT_SEC,
   huntRealm,
   PAIR_EGG_SEC,
+  BRED_HATCH_MULT,
   PAIR_MIN_LEVEL,
   PAIR_TAMING_XP_PER_LEVEL,
   CROSS_PURITY_COST,
@@ -76,7 +77,7 @@ import { chance, randInt } from '../rng';
 import { ITEMS } from '../../data/items';
 import { MONSTERS } from '../../data/combat';
 import type { Modifier, MonsterDef } from '../../data/types';
-import { addStat, type BeastBlood, type BeastInstance, type GameContext, type GameState } from '../state';
+import { addStat, type BeastBlood, type BeastInstance, type BeastLayout, type GameContext, type GameState } from '../state';
 import { roomLevel } from './abode';
 import { addItem, itemCount, removeItem, returnToRing } from './inventory';
 import { MAX_DAO_LEVEL } from '../../data/daos';
@@ -279,7 +280,8 @@ export function tickBeasts(g: GameContext, dt: number): void {
       continue;
     }
     // The Southern Wilds Beastcaller's Shared Breath: eggs hatch a quarter faster.
-    inc.progressSec += dt * waitSpeed(s) * tideBeastMult(s) * (bloodHeld(s, 'southernBeastcaller') ? BLOODLINE_NUMBERS.beastcallerHatch : 1);
+    // A bred egg hatches faster (hentaiko, 2026-12-05).
+    inc.progressSec += dt * waitSpeed(s) * tideBeastMult(s) * (bloodHeld(s, 'southernBeastcaller') ? BLOODLINE_NUMBERS.beastcallerHatch : 1) * (inc.blood?.bred ? BRED_HATCH_MULT : 1);
     if (inc.progressSec >= species.hatchSec) hatch(g, i);
   }
   tickPair(g, dt);
@@ -654,8 +656,8 @@ export function setPair(g: GameContext, a: number, b: number): boolean {
   const x = findBeast(s, a)!;
   const y = findBeast(s, b)!;
   const name = BEAST_BY_ID[x.species].name;
-  if (x.species === y.species) g.log(`🐾 Two of your ${name} settle into the pen together. An egg comes once a year.`, 'info');
-  else g.log(`🐾 Your ${name} and ${BEAST_BY_ID[y.species].name} settle into the pen together. A cross: each year's egg may not quicken (about ${Math.round(crossTake(x, y) * 100)}%).`, 'info');
+  if (x.species === y.species) g.log(`🐾 Two of your ${name} settle into the pen together. An egg comes every 8 hours, and hatches four times faster than a wild one.`, 'info');
+  else g.log(`🐾 Your ${name} and ${BEAST_BY_ID[y.species].name} settle into the pen together. A cross: each egg may not quicken (about ${Math.round(crossTake(x, y) * 100)}%).`, 'info');
   g.invalidate();
   return true;
 }
@@ -768,13 +770,13 @@ function tickPair(g: GameContext, dt: number): void {
   // A cross's egg does not always quicken (roadmap stage 66): a year that fails still teaches half.
   if (isCross(a, b) && !chance(s.rng, crossTake(a, b))) {
     tamingXp(g, (PAIR_TAMING_XP_PER_LEVEL * (species.tamingLevel + 1)) / 2);
-    g.log(`🥚 Your ${species.name} and ${BEAST_BY_ID[b.species]?.name ?? 'its mate'}: this year's egg did not quicken. A cross takes when it takes.`, 'info');
+    g.log(`🥚 Your ${species.name} and ${BEAST_BY_ID[b.species]?.name ?? 'its mate'}: this egg did not quicken. A cross takes when it takes.`, 'info');
     return;
   }
   p.laid++;
   addStat(s, 'beastEggsLaid');
   tamingXp(g, PAIR_TAMING_XP_PER_LEVEL * (species.tamingLevel + 1));
-  const blood = youngBlood(s, a, b);
+  const blood: BeastBlood = { ...youngBlood(s, a, b), bred: true };
   if (isCross(a, b)) {
     blood.purity = Math.max(1, blood.purity - CROSS_PURITY_COST);
     blood.cross = b.species;
@@ -979,4 +981,90 @@ function tickHunts(g: GameContext, dt: number): void {
     }
     if (kills > 0) g.invalidate();
   }
+}
+
+// ── Beast layouts (Genocidio, 2026-12-05: "same as we have for formations or puppets") ──────────
+//
+// Who is at your side, slot by slot, and who is out hunting, kept under a name and laid out again
+// with one press. A gear set already brings its companions; a layout is the whole pack, hunters too.
+
+/** How many beast layouts a save keeps. */
+export const BEAST_LAYOUTS_MAX = 5;
+
+export function beastLayouts(state: GameState): BeastLayout[] {
+  return state.beasts.layouts ?? [];
+}
+
+/** Keep the pack as it is now as layout `index` (a new one past the end). */
+export function saveBeastLayout(state: GameState, index: number, name: string): boolean {
+  const layouts = (state.beasts.layouts ??= []);
+  if (index < 0 || index > layouts.length || index >= BEAST_LAYOUTS_MAX) return false;
+  layouts[index] = {
+    name: name.trim().slice(0, 24) || layouts[index]?.name || `Layout ${index + 1}`,
+    companions: state.beasts.companions.slice(0, companionSlotCount(state)),
+    hunting: state.beasts.owned.filter((b) => b.hunt).map((b) => b.uid),
+  };
+  return true;
+}
+
+export function deleteBeastLayout(state: GameState, index: number): void {
+  const layouts = state.beasts.layouts;
+  if (layouts && index >= 0 && index < layouts.length) layouts.splice(index, 1);
+}
+
+/** Whether the pack stands as this layout now: every open slot as it says, and the same beasts out hunting. */
+export function beastLayoutInUse(state: GameState, layout: BeastLayout): boolean {
+  const open = companionSlotCount(state);
+  for (let i = 0; i < open; i++) if ((state.beasts.companions[i] ?? null) !== (layout.companions[i] ?? null)) return false;
+  const hunting = state.beasts.owned.filter((b) => b.hunt).map((b) => b.uid);
+  return hunting.length === layout.hunting.length && layout.hunting.every((uid) => hunting.includes(uid));
+}
+
+/** What laying a layout out would leave out, in words: beasts gone or breeding, and slots not open to you. */
+export function beastLayoutMissing(state: GameState, layout: BeastLayout): string[] {
+  const open = companionSlotCount(state);
+  const out: string[] = [];
+  const named = (uid: number) => {
+    const b = findBeast(state, uid);
+    return b ? beastName(b) : null;
+  };
+  layout.companions.forEach((uid, i) => {
+    if (uid === null) return;
+    const name = named(uid);
+    if (!name) out.push(`a beast no longer yours (slot ${i + 1})`);
+    else if (i >= open) out.push(`${name} (slot ${i + 1} is not open)`);
+    else if (inPair(state, uid)) out.push(`${name} (in the pen)`);
+  });
+  for (const uid of layout.hunting) {
+    const name = named(uid);
+    if (!name) out.push('a hunter no longer yours');
+    else if (inPair(state, uid)) out.push(`${name} (in the pen)`);
+  }
+  return out;
+}
+
+/**
+ * Lay the pack out as a saved layout: every slot as it says (a beast gone or breeding leaves its slot
+ * empty), then the hunters out and everyone else home. What could not be done is returned, not failed.
+ */
+export function loadBeastLayout(g: GameContext, index: number): string[] {
+  const s = g.state;
+  const layout = s.beasts.layouts?.[index];
+  if (!layout) return [];
+  const missing = beastLayoutMissing(s, layout);
+  const open = companionSlotCount(s);
+  // Home first: a hunter wanted at your side, and a companion wanted on the hunt, are free to move.
+  for (const b of s.beasts.owned) if (b.hunt && !layout.hunting.includes(b.uid)) b.hunt = null;
+  for (let i = 0; i < open; i++) s.beasts.companions[i] = null;
+  for (let i = 0; i < open; i++) {
+    const uid = layout.companions[i] ?? null;
+    if (uid !== null && findBeast(s, uid) && !inPair(s, uid)) setCompanion(g, i, uid);
+  }
+  for (const uid of layout.hunting) {
+    const b = findBeast(s, uid);
+    if (b && !b.hunt && !huntBlocker(s, uid)) b.hunt = { killSec: 0, reportSec: 0, bag: {} };
+  }
+  g.log(missing.length ? `You call your beasts as ${layout.name}, short of: ${missing.join(', ')}.` : `You call your beasts as ${layout.name}.`, missing.length ? 'warning' : 'success');
+  g.invalidate();
+  return missing;
 }

@@ -75,6 +75,46 @@ export function removeFormation(g: GameContext, slot: number): void {
   g.invalidate();
 }
 
+/** Take every disc up, back to your ring. The number taken up. */
+export function clearFormations(g: GameContext): number {
+  const s = g.state;
+  let n = 0;
+  s.formations.slots.forEach((id, i) => {
+    if (!id) return;
+    returnToRing(s, id);
+    s.formations.slots[i] = null;
+    n++;
+  });
+  if (n) {
+    g.log(`You take up ${n} formation ${n === 1 ? 'disc' : 'discs'}.`, 'info');
+    g.invalidate();
+  }
+  return n;
+}
+
+/**
+ * Set up to `count` discs of one formation in the empty open slots, as many as the ring holds: a
+ * layout laid by hand was one slot at a time, 36 choices to clear and lay out again (allhailgingging,
+ * 2026-12-04). The number laid.
+ */
+export function fillFormations(g: GameContext, itemId: string, count: number): number {
+  const s = g.state;
+  const def = formationOf(itemId);
+  if (!def || count <= 0) return 0;
+  let n = 0;
+  for (let i = 0; i < formationSlotCount(s) && n < count; i++) {
+    if (s.formations.slots[i] || itemCount(s, itemId) <= 0) continue;
+    removeItem(s, itemId, 1);
+    s.formations.slots[i] = itemId;
+    n++;
+  }
+  if (n) {
+    g.log(`You lay out ${n} ${def.name} ${n === 1 ? 'disc' : 'discs'}.`, 'success');
+    g.invalidate();
+  }
+  return n;
+}
+
 export function tickFormations(g: GameContext, dt: number): void {
   const s = g.state;
   const cost = (upkeepPerHour(s) / 3600) * dt;

@@ -25,6 +25,26 @@ function game(): Game {
 describe('formation presets', () => {
   const discs = Object.keys(ITEMS).filter((id) => ITEMS[id].formation && !ITEMS[id].baseId).slice(0, 2);
 
+  it('fill the empty slots with one formation, as many as asked and held, and all come up at once', () => {
+    const g = game();
+    g.state.player.realm = 20;
+    gainSkillXp(g, 'formations', xpForLevel(99));
+    const room = formationSlotCount(g.state);
+    expect(room).toBeGreaterThan(2);
+    g.state.formations.slots = g.state.formations.slots.map(() => null);
+    g.state.formations.slots[0] = discs[1];
+    addItem(g.state, discs[0], room);
+    g.fillFormations(discs[0], 2);
+    expect(g.state.formations.slots.filter((id) => id === discs[0])).toHaveLength(2);
+    g.fillFormations(discs[0], 99);
+    expect(g.state.formations.slots.slice(0, room).every(Boolean)).toBe(true);
+    expect(g.state.formations.slots[0]).toBe(discs[1]);
+    g.clearFormations();
+    expect(g.state.formations.slots.every((id) => id === null)).toBe(true);
+    expect(itemCount(g.state, discs[0])).toBe(room);
+    expect(itemCount(g.state, discs[1])).toBe(1);
+  });
+
   it('keep a layout, and change into it, with the discs going back to the ring', () => {
     const g = game();
     g.state.formations.slots = [discs[0], null, null, null];

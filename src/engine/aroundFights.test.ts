@@ -171,6 +171,17 @@ describe('wounds that outlast a fight', () => {
     expect(s.spiritStones).toBe(0);
   });
 
+  it('the meridian pills knit the Torn Meridians a Heart-Devouring Pill leaves', () => {
+    for (const pill of ['meridian_mending_pill', 'blood_jade_rebirth_pill']) {
+      const g = cultivator();
+      const s = g.state;
+      s.buffs.push({ id: 'tornMeridians', name: 'Torn Meridians', kind: 'pill', modifiers: [{ key: 'cultivationPct', value: -40 }], remainingSec: 1800 });
+      addItem(s, pill, 1);
+      useItem(g, pill);
+      expect(s.buffs.some((b) => b.id === 'tornMeridians')).toBe(false);
+    }
+  });
+
   it('cracked meridians make arts cost more, a soul scar dulls the Sense, and poison halves healing', () => {
     const g = cultivator();
     const s = g.state;

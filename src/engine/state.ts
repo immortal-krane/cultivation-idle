@@ -28,7 +28,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 162;
+export const SAVE_VERSION = 164;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -561,6 +561,8 @@ export interface BeastBlood {
   gift?: string;
   /** A cross's other kind, hatched into the young (BeastInstance.cross). */
   cross?: string;
+  /** Laid by a pair in your pen: it hatches BRED_HATCH_MULT times faster. */
+  bred?: boolean;
 }
 
 /** Two beasts of one kind breeding in the pen (roadmap stage 56). */
@@ -583,6 +585,15 @@ export interface BeastsState {
   companions: (number | null)[];
   /** The breeding pair, if any. Neither can be at your side while it breeds. */
   pair: BeastPair | null;
+  /** Beast layouts kept under a name (Genocidio, 2026-12-05, systems/beasts.ts): who is at your side, and who hunts. */
+  layouts: BeastLayout[];
+}
+
+/** A saved beast layout: the beast in each companion slot, and the beasts sent out hunting. */
+export interface BeastLayout {
+  name: string;
+  companions: (number | null)[];
+  hunting: number[];
 }
 
 export interface WorkerPuppetState {
@@ -1797,6 +1808,13 @@ export interface PlayerState {
    * burned before save 157 stay where they were, in lifespanBonus.
    */
   lifeBurned: number;
+  /**
+   * The share that prices the next burn (data/lifespan.ts, burnDearer): it grows with every burn as
+   * lifeBurned does, and halves at each major breakthrough, so a life burned early is not dearer
+   * for the rest of it (hentaiko, 2026-12-05; the owner chose halving). The years stay gone: the
+   * lifespan still reads lifeBurned.
+   */
+  burnPrice: number;
   /**
    * A life already under the Vow of Few Years when the vow began to cost its years (save 110): that
    * life keeps the lifespan it was living with, and the vow costs in full from the next one sworn.
@@ -3027,6 +3045,7 @@ export function createInitialState(seed: number, now: number): GameState {
       livedSec: 0,
       lifespanBonus: 0,
       lifeBurned: 0,
+      burnPrice: 0,
       longevityPills: {},
       lifespanWarning: 0,
     },
@@ -3097,7 +3116,7 @@ export function createInitialState(seed: number, now: number): GameState {
       auto: true,
     },
     abode: { location: 'hollow', rooms: {}, expansions: 0, guard: null, raid: null, nextRaidAt: -1, raidsRepelled: 0, raidsLost: 0, lastRaid: null, placed: {}, layouts: {} },
-    beasts: { owned: [], nextUid: 1, incubators: Array.from({ length: MAX_INCUBATORS }, () => null), companions: Array.from({ length: MAX_COMPANIONS }, () => null), pair: null },
+    beasts: { owned: [], nextUid: 1, incubators: Array.from({ length: MAX_INCUBATORS }, () => null), companions: Array.from({ length: MAX_COMPANIONS }, () => null), pair: null, layouts: [] },
     puppets: { workers: Array.from({ length: WORKER_ROOM }, () => ({ puppet: null, actionId: null, progressSec: 0 })), combat: null, readTreatise: false, extraCombat: [null, null, null] },
     divination: { mansions: {}, rerollDate: '', readings: {} },
     heaven: { tides: [], seen: [], read: [], overcome: [], jealousy: 0, quietSec: 0, huntDueSec: -1, hunt: null, fetters: {} },

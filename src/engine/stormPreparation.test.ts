@@ -8,7 +8,7 @@ import { breakSetbackCapHours, failBreakthrough, meditationRate } from './system
 import { PERMANENT_SEC } from './systems/circulation';
 import { BREAKTHROUGH_GRADES, COURT_STEPS, courtBlocker, gradeNow, setCourting } from './systems/peak';
 import {
-  estimateTribulation, lastingCounts, LASTING_FULL, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, runTribulation, setbackCapHours, STORM_HEAL_FLOOR, stormResist, stormSetback, stormSetup, tribulationNeeds,
+  beginStorm, estimateTribulation, lastingCounts, stormBoltTotal, LASTING_FULL, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, runTribulation, setbackCapHours, STORM_HEAL_FLOOR, stormResist, stormSetback, stormSetup, tribulationNeeds,
 } from './systems/tribulation';
 
 // Storms that ask to be prepared for (the December 2026 audit, docs/TRIBULATION_REPORT.md). Before
@@ -247,6 +247,17 @@ describe('courting the heavens', () => {
     runTribulation(game, t);
     expect(s.player.courting).toBe(0);
     expect(s.stats.heavensCourted).toBe(1);
+  });
+
+  it('a courted storm faced in person has as many marks as it has bolts', () => {
+    const t = realm('Void Refinement');
+    const game = atPeak(t);
+    const plainBolts = stormSetup(game, t).bolts;
+    expect(setCourting(game, 3)).toBe(true);
+    beginStorm(game, t, 1, true);
+    // The hand and walk storms count from this, not the realm's bare number (Chaim, 2026-12-04).
+    expect(stormBoltTotal(game)).toBe(Math.round(plainBolts * (1 + COURT_STEPS[3].bolts)));
+    expect(stormBoltTotal(game)).toBeGreaterThan(REALMS[t].tribulation!.bolts);
   });
 
   it('cannot be asked of a realm with no storm, or once the storm is overhead', () => {

@@ -115,6 +115,22 @@ describe('the ledger says what the wheel does', () => {
     expect(rebirthState(g.state)!.player.learnedTechniques).toContain('cloudPiercingThrust');
   });
 
+  it('carries the town below the abode and the world inside you with the Soul-Bound Abode', () => {
+    const g = made();
+    g.state.player.realm = 4;
+    g.state.arcs.town = { level: 3, taxDay: 2 };
+    g.state.arcs.inner = { wood: 2, fire: 1, earth: 0, metal: 0, water: 0 };
+    expect(rebirthLedger(g.state).lose.join()).toMatch(/world inside you/);
+    g.state.legacy.perks.soulBoundAbode = 1;
+    const ledger = rebirthLedger(g.state);
+    expect(ledger.keep.join()).toMatch(/town below it/);
+    expect(ledger.keep.join()).toMatch(/world inside you/);
+    endLife(g, 'voluntary');
+    const next = rebirthState(g.state)!;
+    expect(next.arcs.town?.level).toBe(3);
+    expect(next.arcs.inner.wood).toBe(2);
+  });
+
   it('lists star mansions and the day as kept, and Gu as lost, as rebirth does', () => {
     const g = made();
     g.state.player.realm = 4;

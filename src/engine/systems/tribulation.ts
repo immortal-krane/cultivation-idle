@@ -689,6 +689,16 @@ export function strikeStorm(g: GameContext, graze: boolean, at: { x: number; z: 
   return { bolt, of: st.bolts, report };
 }
 
+/**
+ * How many bolts the storm overhead brings in all: the realm's own, with what a courted storm, heaven's
+ * disfavour and the Dao of Heaven add or take. The storm faced by hand or on the walk counts these, not
+ * the realm's bare number, or the marks stopped at that and the rest struck unseen (Chaim, 2026-12-04).
+ */
+export function stormBoltTotal(g: GameContext): number {
+  const storm = g.state.storm;
+  return storm ? stormSetup(g, storm.target).bolts : 0;
+}
+
 /** The rest of the storm, struck in full: walked away from, or found waiting when the game opens. */
 export function stormUnattended(g: GameContext): StormStrike | null {
   let last: StormStrike | null = null;

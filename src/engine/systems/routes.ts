@@ -34,6 +34,7 @@ import { nextFloat, randInt } from '../rng';
 import type { GameContext, GameState, RouteRun } from '../state';
 import { amount } from '../numText';
 import { currentRequirement } from './cultivation';
+import { nextRoadRealm } from './bodyRoad';
 
 /**
  * Routes (roadmap stage 64, data/routes.ts). The rules, in one place:
@@ -93,6 +94,17 @@ export function nextClue(state: GameState, def: RouteDef): { step: number; text:
 }
 
 /**
+ * A clue nothing left in this life can give, which counts as followed: a Body Road trial once the road
+ * has no trial left to pass (walked to its end, or its next realm not yet in the game). A player whose
+ * road was finished before the routes came could never find the Unbroken Frame (Haru, 2026-12-05).
+ */
+function clueOutOfReach(state: GameState, stat: string): boolean {
+  if (stat !== 'temperingTrials') return false;
+  const next = nextRoadRealm(state);
+  return !next || !next.open;
+}
+
+/**
  * Count the clues: each is something done after its road has come far enough, measured from the
  * stat's value when that clue began. Cheap: three routes, one number each.
  */
@@ -106,7 +118,7 @@ export function tickRoutes(g: GameContext): void {
     const now = s.stats[def.clues[clue.step].stat] ?? 0;
     // A stat read lower than where the clue began (an old save) starts the clue again from here.
     if (now < clue.from) clue.from = now;
-    if (now <= clue.from) continue;
+    if (now <= clue.from && !clueOutOfReach(s, def.clues[clue.step].stat)) continue;
     clue.step++;
     if (clue.step >= def.clues.length) {
       lr.found.push(def.id);

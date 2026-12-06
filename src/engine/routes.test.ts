@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PATH_METHOD_OFF_PATH } from '../data/bodyMethods';
 import { MANUALS } from '../data/manuals';
+import { BODY_TOP } from '../data/bodyRoad';
 import { MONSTERS } from '../data/combat';
 import { PATH_MANUAL_SCROLLS } from '../data/pathManuals';
 import { SECTS } from '../data/sects';
@@ -59,6 +60,17 @@ describe('finding a route', () => {
     expect(s.routes?.nineTurnCore).toBeUndefined();
     endLife(g, 'voluntary');
     expect(rebirthState(g.state)!.legacy.routes!.found).toEqual(['nineTurnCore']);
+  });
+});
+
+describe('a Body Road walked to its end', () => {
+  it('counts the Unbroken Frame’s trial clue, since no trial is left to pass', () => {
+    const g = game(1, 20);
+    const s = g.state;
+    s.bodyRoad.realm = BODY_TOP;
+    s.legacy.routes = { found: [], done: {}, clues: { unbrokenFrame: { step: 1, from: s.stats.temperingTrials ?? 0 } } };
+    tickRoutes(g);
+    expect(s.legacy.routes!.clues.unbrokenFrame!.step).toBe(2);
   });
 });
 

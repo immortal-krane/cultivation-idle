@@ -13,10 +13,11 @@ export const CRIT_MULT = 1.5;
  * of crit damage (a player asked whether 120% was wasted: it was).
  *
  * Past CRIT_KNEE each point counts half (allhailgingging, 2026-12-04: 100% by Void Refining or Body
- * Integration for anyone who went looking, and then a crit is no event, only a flat ×1.5). 100% now
- * takes 140% raw; what is past that still becomes crit damage, at the same half.
+ * Integration for anyone who went looking, and then a crit is no event, only a flat ×1.5). The knee
+ * stood at 60 and fights ran long (hentaiko, 2026-12-05); at 80 (the owner's call) 100% takes 120%
+ * raw. What is past that still becomes crit damage, at the same half.
  */
-export const CRIT_KNEE = 60;
+export const CRIT_KNEE = 80;
 
 /** Crit chance as it counts, from the raw sum: whole to CRIT_KNEE, half past it. Not capped. */
 export function critCounted(raw: number): number {

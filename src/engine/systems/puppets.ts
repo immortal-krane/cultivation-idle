@@ -4,7 +4,7 @@ import { abilityValue, atUnity } from './daoAbilities';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
 import { PUPPET_BY_ITEM, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL, SENSE_WORKER_MARKS, SENSE_WORKERS_WORKSHOP, type PuppetDef } from '../../data/puppets';
 import { SKILL_ACTIONS } from '../../data/skills';
-import type { Modifier } from '../../data/types';
+import type { Modifier, SkillActionDef, SkillId } from '../../data/types';
 import { chance } from '../rng';
 import { addStat, type GameContext, type GameState, type PuppetLayout } from '../state';
 import { roomLevel } from './abode';
@@ -116,6 +116,15 @@ export function workerCanTake(state: GameState, slot: number, actionId: string):
   const check = canPerform(state, def);
   if (!check.ok && check.reason?.startsWith('Missing')) return { ok: true };
   return check;
+}
+
+/**
+ * The tasks a worker puppet is offered in one of its professions: every action of that skill a crafting
+ * puppet, and for a gathering one the actions that take nothing, and the casts, which spend only bait.
+ * The casts were left out, and a Wooden Gatherer set to Fishing offered only Idle (ssuprema8888, 2026-12-05).
+ */
+export function workerTasks(puppet: PuppetDef, skill: SkillId): SkillActionDef[] {
+  return Object.values(SKILL_ACTIONS).filter((a) => a.skill === skill && (puppet.crafts || a.inputs.length === 0 || !!a.fishing));
 }
 
 /** Whether a worker puppet can do its action right now: as above, and the materials to hand. */

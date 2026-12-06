@@ -162,8 +162,8 @@ const list: ItemDef[] = [
   },
   {
     id: 'meridian_mending_pill', name: 'Meridian Mending Pill', category: 'pill', icon: '🩹', sellPrice: 70,
-    description: 'Knits torn meridians. Cures Meridian Injury, Cracked Meridians and Qi Deviation.',
-    pill: { toxicity: 6, cleanse: ['meridianInjury', 'crackedMeridians', 'qiDeviation'] },
+    description: 'Knits torn meridians. Cures Meridian Injury, Torn Meridians, Cracked Meridians and Qi Deviation.',
+    pill: { toxicity: 6, cleanse: ['meridianInjury', 'tornMeridians', 'crackedMeridians', 'qiDeviation'] },
   },
   {
     id: 'purity_refining_pill', name: 'Purity Refining Pill', category: 'pill', icon: '💎', sellPrice: 160,
@@ -659,7 +659,7 @@ const list: ItemDef[] = [
   { id: 'craft_treatise', name: 'Treatise on the Crafts', category: 'pill', icon: '📜', sellPrice: 500, description: 'Somebody wrote down what took them a lifetime. (Double experience in every profession for 30 min. Now and then in the chest of a dungeon at your own level.)', pill: { toxicity: 0, book: true, buff: { id: 'craftTreatise', name: 'Treatise on the Crafts', modifiers: [{ key: 'skillXpPct', value: 100 }], durationSec: 1800 } } },
   { id: 'bodhi_insight_pill', name: 'Bodhi Insight Pill', category: 'pill', icon: '🍃', sellPrice: 4450, description: 'For half an hour every thought arrives finished. (+30% insight for 30 min)', pill: { toxicity: 10, buff: { id: 'bodhiInsight', name: 'Bodhi Insight', modifiers: [{ key: 'insightPct', value: 30 }], durationSec: 1800 } } },
   { id: 'void_crossing_pill', name: 'Void Crossing Pill', category: 'pill', icon: '🌫️', sellPrice: 20600, description: 'A step taken halfway into nothing, and back. (+12% breakthrough chance into Void Refinement)', pill: { toxicity: 35, breakthroughBonus: 0.12, breakthroughRealm: 6 } },
-  { id: 'blood_jade_rebirth_pill', name: 'Blood Jade Rebirth Pill', category: 'pill', icon: '🫀', sellPrice: 3780, description: 'Restores 600,000 vitality and cures Meridian Injury, Cracked Meridians, Qi Deviation and Heart Demon.', pill: { toxicity: 10, heal: 600000, cleanse: ['meridianInjury', 'crackedMeridians', 'qiDeviation', 'heartDemon'] } },
+  { id: 'blood_jade_rebirth_pill', name: 'Blood Jade Rebirth Pill', category: 'pill', icon: '🫀', sellPrice: 3780, description: 'Restores 600,000 vitality and cures Meridian Injury, Torn Meridians, Cracked Meridians, Qi Deviation and Heart Demon.', pill: { toxicity: 10, heal: 600000, cleanse: ['meridianInjury', 'tornMeridians', 'crackedMeridians', 'qiDeviation', 'heartDemon'] } },
   { id: 'tribulation_lotus_pill', name: 'Tribulation Lotus Pill', category: 'pill', icon: '⚡', sellPrice: 8380, description: 'Lightning recognises its own. (+35% tribulation resistance for 60 min)', pill: { toxicity: 16, buff: { id: 'tribulationLotus', name: 'Lotus of Lightning', modifiers: [{ key: 'tribulationResistPct', value: 35 }], durationSec: 3600 } } },
   { id: 'immortal_peach_pill', name: 'Immortal Peach Pill', category: 'pill', icon: '🌸', sellPrice: 16600, description: 'Adds 50 years of lifespan and 20 Qi Purity. Each further one adds half the years.', pill: { toxicity: 20, lifespan: 50, purity: 20 } },
 ];
