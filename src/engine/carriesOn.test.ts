@@ -19,6 +19,8 @@ describe('what carries on to the next life', () => {
     s.legacy.lifetime.turned = 2;
     s.legacy.echo = 'someEcho';
     s.legacy.vow = 'someVow';
+    s.legacy.discipline = 'noStar';
+    s.legacy.disciplinesKept = { bareHands: 1 };
     endLife(g, 'voluntary');
     const next = rebirthState(s)!;
     const actual: Record<CarryThing, boolean> = {
@@ -29,6 +31,8 @@ describe('what carries on to the next life', () => {
       wheel: next.legacy.lifetime.turned >= 2,
       echo: next.legacy.echo === 'someEcho',
       vow: next.legacy.vow === 'someVow',
+      discipline: next.legacy.discipline === 'noStar',
+      disciplineKept: next.legacy.disciplinesKept.bareHands === 1,
     };
     for (const k of Object.keys(actual) as CarryThing[]) expect(carriesOn(k), k).toBe(actual[k]);
     expect(carryWords('mansions')).toBe('Carries on');

@@ -1,3 +1,4 @@
+import { birthLuckCap, holds } from './disciplines';
 import { earnStones } from '../state';
 import { discipleBreaksThrough, fineGrowth } from './breakthroughCircle';
 import { abilityValue, atUnity } from './daoAbilities';
@@ -597,7 +598,7 @@ function applyChoice(ctx: GameContext, e: DiscipleChoiceEffect): void {
     addKarma(ctx, e.karma, 'A choice for a disciple');
     witness(ctx, e.karma > 0 ? 'kind' : 'cruel', 'A choice for a disciple');
   }
-  if (e.luck) p.luck = Math.max(0, Math.min(100, p.luck + e.luck));
+  if (e.luck && !holds(ctx.state, 'noStar')) p.luck = Math.max(0, Math.min(birthLuckCap(ctx.state), p.luck + e.luck));
   if (e.daoHeart) p.daoHeart = Math.max(0, Math.min(100, p.daoHeart + e.daoHeart));
   // Scaled by realm the way an opportunity's stones are.
   if (e.stones) earnStones(s, Math.round(e.stones * Math.pow(4, p.realm)), 'Master and disciples');

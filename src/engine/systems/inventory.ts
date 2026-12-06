@@ -1,3 +1,4 @@
+import { holds, refusedBy } from './disciplines';
 import { pillHealShare } from './races';
 import { RACE_NUMBERS, raceOf } from '../../data/races';
 import { parseSlip, SLIP_HEAD_START } from '../../data/jadeSlips';
@@ -173,6 +174,7 @@ export function equipItem(g: GameContext, itemId: string): void {
   const s = g.state;
   const def = ITEMS[itemId];
   if (!def?.equip || itemCount(s, itemId) <= 0) return;
+  if (refusedBy(g, 'bareHands')) return;
   if (s.player.realm < def.equip.realmReq) {
     g.log(`${def.name} requires ${realmTitle(def.equip.realmReq)}.`, 'warning');
     return;
@@ -564,6 +566,8 @@ export function readManual(g: GameContext, itemId: string): void {
   const def = ITEMS[itemId];
   if (!def?.teaches || itemCount(s, itemId) <= 0) return;
   const { kind, id } = def.teaches;
+  // Self-Taught: no art from a scroll or a jade slip; manuals and methods are allowed.
+  if (kind === 'technique' && refusedBy(g, 'selfTaught')) return;
   // A path's own body or soul method (roadmap stage 64): kept apart from the arts.
   if (kind === 'method') s.player.foundMethods ??= [];
   const list = kind === 'manual' ? s.player.learnedManuals : kind === 'technique' ? s.player.learnedTechniques : kind === 'method' ? s.player.foundMethods! : s.physique.learned;
@@ -599,7 +603,7 @@ export function rememberGear(state: GameState): void {
 export function wearPathGear(g: GameContext, path: PathId): number {
   const s = g.state;
   const saved = s.player.gearByPath?.[path];
-  if (!saved) return 0;
+  if (!saved || holds(s, 'bareHands')) return 0;
   let changed = 0;
   for (const [slot, id] of Object.entries(saved) as [EquipSlot, string | null][]) {
     if (!id || s.equipment[slot] === id) continue;

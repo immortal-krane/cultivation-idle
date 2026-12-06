@@ -1,3 +1,4 @@
+import { birthLuckCap, holds } from './disciplines';
 import { raceFound } from './races';
 
 import { RACE_BY_ID, isRaceId, type RaceId } from '../../data/races';
@@ -138,7 +139,8 @@ export function createCharacter(
   p.karma = RACE_BY_ID[p.race].karma;
   // The body's history begins with the one it was born with (systems/ascent.ts).
   state.physique.ascent = { target: null, progress: 0, history: opts.physique ? [opts.physique] : [] };
-  p.luck = Math.max(1, Math.min(100, Math.round(opts.luck)));
+  // No Star is born with none; a kept No Star lets birth luck reach higher (data/disciplines.ts).
+  p.luck = holds(state, 'noStar') ? 0 : Math.max(1, Math.min(birthLuckCap(state), Math.round(opts.luck)));
   if (MANUALS[opts.manual]) {
     p.manual = opts.manual;
     if (!p.learnedManuals.includes(opts.manual)) p.learnedManuals.push(opts.manual);
@@ -166,6 +168,12 @@ export function createCharacter(
   // starting at MISMATCH_POTENCY with their own techniques refusing to fire.
   const weapon = PATHS[opts.path].starterWeapon ?? 'wooden_sword';
   state.equipment = { weapon, robe: 'hemp_robe', treasure: null };
+  // Bare Hands: the starting weapon and robe go in the ring, for a later life's use.
+  if (holds(state, 'bareHands')) {
+    state.equipment = { weapon: null, robe: null, treasure: null };
+    addItem(state, weapon, 1);
+    addItem(state, 'hemp_robe', 1);
+  }
   // A bow is handed with a quiver, so its first art has something to loose (roadmap stage 41).
   if (opts.path === 'gong') addItem(state, 'bamboo_arrow', STARTER_ARROWS);
   // A puppeteer with a puppet already at its side, and spare parts for its arts.

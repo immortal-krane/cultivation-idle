@@ -1,6 +1,7 @@
 import { nextFloat, randInt, type RngState } from '../rng';
 import type { Modifier } from '../../data/types';
 import type { GameState, ModifierTotals } from '../state';
+import { holds } from './disciplines';
 
 /** Innate fortune: average of three d100 rolls, a bell curve centred on ~50. */
 export function rollInnateLuck(rng: RngState): number {
@@ -8,6 +9,8 @@ export function rollInnateLuck(rng: RngState): number {
 }
 
 export function effectiveLuck(state: GameState, mods: ModifierTotals): number {
+  // The discipline of No Star (data/disciplines.ts): nothing raises it, not the day, gear or a Dao.
+  if (holds(state, 'noStar')) return 0;
   return Math.max(0, Math.min(150, state.player.luck + state.daily.fortune + mods.luckFlat));
 }
 
@@ -57,7 +60,8 @@ export function misfortuneBonus(luck: number): number {
 }
 
 export function misfortuneSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
-  const pct = misfortuneBonus(state.player.luck);
+  // No Star does not pay it: measured, the bonus made a life without luck faster than one with it.
+  const pct = holds(state, 'noStar') ? 0 : misfortuneBonus(state.player.luck);
   return pct > 0 ? [{ source: 'Hardened by misfortune', modifiers: [{ key: 'cultivationPct', value: pct }] }] : [];
 }
 

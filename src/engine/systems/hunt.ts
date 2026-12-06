@@ -1,3 +1,4 @@
+import { masteryStep } from './disciplines';
 import { baseArtId } from '../../data/artForms';
 import { palaceArtMult } from '../../data/soul';
 import { turnDefeatAside } from './favours';
@@ -225,7 +226,7 @@ export function castByHand(g: GameContext, slot: number, target: MonsterDef | nu
   if (t.hpCostPct) s.player.hp -= (stats.maxHp * t.hpCostPct) / 100;
   if (t.flagCost) payCost(s, t.flagCost.itemId, t.flagCost.qty);
   const arrowMult = t.ammo ? spendAmmo(s, t.path, t.ammo) : 1;
-  s.techniqueMastery[baseArtId(t.id)] = masteryUses(s, t.id) + 1;
+  s.techniqueMastery[baseArtId(t.id)] = masteryUses(s, t.id) + masteryStep(s, t.id);
   const newTier = masteryTier(s, t.id);
   if (newTier > tier) g.log(`${t.name} reaches ${MASTERY_TIERS[newTier].name}!`, 'success');
   let healed = 0;

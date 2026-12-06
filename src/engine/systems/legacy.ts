@@ -1,3 +1,4 @@
+import { birthLuckCap, disciplineModifiers, holds } from './disciplines';
 import { STORY_BEAT_BY_ID } from '../../data/story';
 import { roadLegacy } from './bodyRoad';
 import { soulImprints } from '../../data/soul';
@@ -339,6 +340,8 @@ export function endLife(g: GameContext, cause: PastLife['cause']): PastLife {
   s.legacy.totalImprints += life.imprints;
   // A vow is for the life it was sworn for; the next is chosen on the end-of-life screen.
   s.legacy.vow = null;
+  // So is a discipline: one not kept by now is set down with the life (data/disciplines.ts).
+  s.legacy.discipline = null;
   s.action = null;
   s.combat = null;
   s.secretRealms.run = null;
@@ -357,7 +360,7 @@ export function endLife(g: GameContext, cause: PastLife['cause']): PastLife {
  * "Carries on"). Written beside rebirthState, which hands these over (or does not); a test turns a
  * life and checks every entry against it, so a change there cannot leave a wrong tag behind.
  */
-export type CarryThing = 'mansions' | 'fortune' | 'readingEffect' | 'engraved' | 'wheel' | 'echo' | 'vow';
+export type CarryThing = 'mansions' | 'fortune' | 'readingEffect' | 'engraved' | 'wheel' | 'echo' | 'vow' | 'discipline' | 'disciplineKept';
 const CARRIES_ON: Record<CarryThing, boolean> = {
   mansions: true,
   fortune: true,
@@ -366,6 +369,9 @@ const CARRIES_ON: Record<CarryThing, boolean> = {
   wheel: true,
   echo: true,
   vow: false,
+  // A discipline held is for its life; one kept holds in every life after (data/disciplines.ts).
+  discipline: false,
+  disciplineKept: true,
 };
 export function carriesOn(thing: CarryThing): boolean {
   return CARRIES_ON[thing];
@@ -492,6 +498,10 @@ export interface BirthPerks {
   luckBonus: number;
   physiqueChanceBonus: number;
   stones: number;
+  /** Birth luck's ceiling: 100, or more once No Star is kept (data/disciplines.ts). */
+  luckCap: number;
+  /** This life is held to No Star: born with no luck at all. */
+  noStar: boolean;
 }
 
 export function birthPerks(state: GameState): BirthPerks {
@@ -502,6 +512,8 @@ export function birthPerks(state: GameState): BirthPerks {
     luckBonus: perkRank(state, 'innateLuck') * 3,
     physiqueChanceBonus: perkRank(state, 'physiqueChance') * 0.05,
     stones: perkRank(state, 'inheritedWealth') * 500,
+    luckCap: birthLuckCap(state),
+    noStar: holds(state, 'noStar'),
   };
 }
 
@@ -561,6 +573,8 @@ export function legacyModifierSources(state: GameState): { source: string; modif
   if (echo) out.push({ source: echo.name, modifiers: echo.modifiers, layer: 'pastLives', kind: 'echo' });
   const vow = VOW_BY_ID[state.legacy.vow ?? ''];
   if (vow) out.push({ source: vow.name, modifiers: vow.modifiers, layer: 'vow', kind: 'vow' });
+  // A discipline kept in an earlier life holds for good, as an engraved perk does.
+  for (const d of disciplineModifiers(state)) out.push({ ...d, layer: 'pastLives', kind: 'engraved' });
   const wisdom = wisdomOfAge(state).pct;
   if (wisdom > 0) {
     out.push({ source: `${PERK_BY_ID.longLife.name} ${perkRank(state, 'longLife')}`, modifiers: [{ key: 'cultivationPct', value: wisdom }, { key: 'skillXpPct', value: wisdom }], layer: 'pastLives', kind: 'engraved' });

@@ -1,3 +1,5 @@
+import { DISCIPLINE_BY_ID, DISCIPLINES } from '../../data/disciplines';
+import { disciplineProgress } from '../../engine/systems/disciplines';
 import { CarryPanel } from './CarryPanel';
 import { Fragment } from 'react';
 import { RoutesPanel } from './RoutesPanel';
@@ -39,6 +41,8 @@ export function LegacyPage() {
   const turned = wheelTurnings(s);
   const echo = ECHO_BY_ID[s.legacy.echo ?? ''];
   const vow = VOW_BY_ID[s.legacy.vow ?? ''];
+  const discipline = DISCIPLINE_BY_ID[s.legacy.discipline ?? ''];
+  const disciplinesKept = DISCIPLINES.filter((d) => s.legacy.disciplinesKept?.[d.id]);
 
   return (
     <div>
@@ -90,6 +94,34 @@ export function LegacyPage() {
               </span>
             </div>
           )}
+          {discipline && (
+            <div className="kv">
+              <span>{discipline.name}</span>
+              <span className="col" style={{ gap: 4 }}>
+                <span className="warning-text">
+                  {discipline.rule} Goal: {discipline.goal} {disciplineProgress(s)} <CarryTag thing="discipline" />
+                </span>
+                <ConfirmButton
+                  className="small"
+                  question={`Set the discipline of ${discipline.name} down? This life goes on as any other, and its reward is not earned this life.`}
+                  confirm="Set it down"
+                  onConfirm={() => game.setDisciplineDown()}
+                >
+                  Set it down
+                </ConfirmButton>
+              </span>
+            </div>
+          )}
+          {disciplinesKept.map((d) => (
+            <div key={d.id} className="kv">
+              <span>
+                {d.name}, kept in life {s.legacy.disciplinesKept[d.id]}
+              </span>
+              <span className="jade">
+                {d.reward} <CarryTag thing="disciplineKept" />
+              </span>
+            </div>
+          ))}
           <LegacyBonuses />
         </section>
 

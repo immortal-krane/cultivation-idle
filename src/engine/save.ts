@@ -1457,6 +1457,10 @@ const migrations: Record<number, Migration> = {
   },
 };
 
+// 162 → 163 adds legacy.discipline and legacy.disciplinesKept (data/disciplines.ts). Both come from
+// mergeDefaults (none held, none kept), so an older save needs nothing. When this meets the save-164
+// branches, nothing is added to their cutover list: mergeDefaults fills these whatever the version.
+
 // 161 → 162 adds legacy.carry, what a life carries forward (systems/carry.ts). It is made only when a
 // first deed is recorded, so an older save needs nothing: what it did before is not made up.
 

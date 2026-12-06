@@ -44,7 +44,9 @@ function roll(rng: { seed: number }, perks: BirthPerks) {
   const physique = rollPhysique(rng, perks.physiqueChanceBonus);
   const bare = rollInnateLuck(rng);
   // `bare` is heaven's roll before Fated (legacy), so a reborn cultivator may leave Fated's gift behind.
-  return { root, physique, luck: Math.min(100, bare + perks.luckBonus), bare: bare as number | undefined };
+  // No Star (data/disciplines.ts) is born with no luck; a kept No Star lets birth luck reach higher.
+  if (perks.noStar) return { root, physique, luck: 0, bare: undefined as number | undefined };
+  return { root, physique, luck: Math.min(perks.luckCap, bare + perks.luckBonus), bare: bare as number | undefined };
 }
 
 type Fate = ReturnType<typeof roll>;
@@ -579,7 +581,9 @@ function GiftStep({
             </div>
             <div className="faint text-xs">
               Fortune colours every roll: breakthroughs, the quality of your foundation and core, rare finds and tribulation lightning.
-              {misfortuneBonus(fate.luck) > 0 && ` Hardened by misfortune: under 50, you cultivate ${misfortuneBonus(fate.luck)}% faster.`}
+              {birthPerks(s).noStar
+                ? ' Your discipline of No Star: no luck this life, and nothing raises it. Hardened by misfortune does not pay.'
+                : misfortuneBonus(fate.luck) > 0 && ` Hardened by misfortune: under 50, you cultivate ${misfortuneBonus(fate.luck)}% faster.`}
             </div>
             {reborn && typeof rolled.bare === 'number' && rolled.luck > rolled.bare && (
               <label className="row text-sm" style={{ gap: 6, alignItems: 'flex-start' }}>

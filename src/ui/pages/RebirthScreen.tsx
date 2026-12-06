@@ -4,7 +4,7 @@ import { OLD_AGE_IMPRINT_MULT } from '../../data/legacy';
 import { realmStageName } from '../../data/realms';
 import { RealmEmblem } from '../art/Art';
 import { PerkShop } from './LegacyPage';
-import { HandsKeptChoice, KeptBeastChoice, RebirthLedgerPanel, WheelChoices } from './RebirthLedger';
+import { DisciplineChoice, HandsKeptChoice, KeptBeastChoice, RebirthLedgerPanel, WheelChoices } from './RebirthLedger';
 import { fmt } from '../format';
 import { RecordLines } from './LifeRecord';
 import { useGame } from '../useGame';
@@ -88,6 +88,7 @@ export function RebirthScreen() {
 
         <CarryPanel />
         <WheelChoices />
+        <DisciplineChoice />
         <HandsKeptChoice />
         <KeptBeastChoice />
 

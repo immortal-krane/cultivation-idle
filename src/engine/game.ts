@@ -133,6 +133,7 @@ import type { RoomId } from '../data/abode';
 import type { Gender } from '../data/pronouns';
 import { checkAchievements } from './systems/achievements';
 import { checkHarmonyDeeds } from './systems/harmony';
+import { checkDisciplines, chooseDiscipline, setDisciplineDown } from './systems/disciplines';
 import { noteSecretBodies } from './systems/secretBodies';
 import { graspIdea } from './systems/daoIdeas';
 import { beginRiddle, guessRiddle, leaveRiddle, type RiddleMark } from './systems/daoRiddle';
@@ -745,6 +746,7 @@ export class Game implements GameContext {
     this.tickRealTime(now);
     checkAchievements(this, now);
     checkHarmonyDeeds(this);
+    checkDisciplines(this);
     noteSecretBodies(this);
     this.emit();
   }
@@ -2847,6 +2849,18 @@ export class Game implements GameContext {
   /** On the end-of-life screen: the Vow for the coming life, from the fifth (null for none). */
   chooseVow(id: string | null): void {
     if (chooseVow(this, id)) this.save();
+    this.commit();
+  }
+
+  /** On the end-of-life screen: the discipline for the coming life, from the second (null for none). */
+  chooseDiscipline(id: string | null): void {
+    if (chooseDiscipline(this, id)) this.save();
+    this.commit();
+  }
+
+  /** Set this life's discipline down: the life goes on as any other, and its reward is not earned. */
+  setDisciplineDown(): void {
+    if (setDisciplineDown(this)) this.save();
     this.commit();
   }
 

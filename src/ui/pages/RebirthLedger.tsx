@@ -4,6 +4,8 @@ import { echoOpen, rebirthLedger, vowOpen } from '../../engine/systems/legacy';
 import { BEAST_GIFT_BY_ID } from '../../data/beasts';
 import { BEAST_WAITS_PERK, beastLevel, beastName, keptBeast } from '../../engine/systems/beasts';
 import { HANDS_KEPT, handsKeptLevel } from '../../engine/systems/memory';
+import { DISCIPLINES } from '../../data/disciplines';
+import { disciplineOpen } from '../../engine/systems/disciplines';
 import { useGame } from '../useGame';
 
 /** What going through the wheel means for this cultivator: kept, lost, gained. */
@@ -63,6 +65,40 @@ export function WheelChoices() {
           {picker(VOWS, s.legacy.vow, (id) => game.chooseVow(id), (id) => `, for +${VOWS.find((v) => v.id === id)!.imprintPct}% imprints`)}
         </>
       )}
+    </section>
+  );
+}
+
+/** A discipline for the coming life, from the second (docs/CHALLENGE-RUNS-PLAN.md). Beside a Vow, not instead of one. */
+export function DisciplineChoice() {
+  const game = useGame();
+  const s = game.state;
+  if (!disciplineOpen(s)) return null;
+  const chosen = s.legacy.discipline;
+  const keptIn = (id: string) => s.legacy.disciplinesKept?.[id];
+  return (
+    <section className="panel col">
+      <h2>Disciplines</h2>
+      <span className="muted text-sm">
+        A rule the coming life keeps. Reach its goal and its reward is yours in every life after, once. You can set it down at any time on the Legacy page, and
+        the life goes on as any other. A Vow can be sworn beside it.
+      </span>
+      <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
+        <button type="button" className="small wheel-pick" aria-pressed={chosen === null} onClick={() => game.chooseDiscipline(null)}>
+          {chosen === null && '✓ '}None
+        </button>
+        {DISCIPLINES.map((d) => (
+          <button key={d.id} type="button" className="small wheel-pick" aria-pressed={chosen === d.id} onClick={() => game.chooseDiscipline(d.id)}>
+            {chosen === d.id && '✓ '}
+            <span aria-hidden="true">{d.icon}</span> {d.name}
+            {keptIn(d.id) ? `, kept in life ${keptIn(d.id)}` : ''}
+            <br />
+            <span className="text-xs">
+              {d.rule} Goal: {d.goal} {keptIn(d.id) ? 'Its reward is already yours.' : `Reward: ${d.reward}`}
+            </span>
+          </button>
+        ))}
+      </div>
     </section>
   );
 }

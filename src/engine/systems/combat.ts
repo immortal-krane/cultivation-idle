@@ -1,3 +1,4 @@
+import { disciplineKill, masteryStep } from './disciplines';
 import { claimFamiliar, familiarWaiting, noteBoss } from './carryRecords';
 import { armPearlWard, burnEmbers, dragonRelease, dragonStore, ghostSoulArtLanded, mirrorReturn, packKill, raceFoeAppears, takeInscription, takeRehearsal, tickPack, tickRaceFight } from './races';
 import { RACE_NUMBERS } from '../../data/races';
@@ -986,7 +987,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     dragonStore(s, paid, stats.maxQi);
   }
   c.cooldowns[t.id] = t.cooldownSec * masteryCooldownMult(tier);
-  s.techniqueMastery[baseArtId(t.id)] = masteryUses(s, t.id) + (atUnity(s, 'calligraphy') ? 2 : 1);
+  s.techniqueMastery[baseArtId(t.id)] = masteryUses(s, t.id) + masteryStep(s, t.id, atUnity(s, 'calligraphy') ? 2 : 1);
   const newTier = masteryTier(s, t.id);
   if (newTier > tier) g.log(`${t.name} reaches ${MASTERY_TIERS[newTier].name}!`, 'success');
 
@@ -1563,6 +1564,7 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   addStat(s, 'kills');
   addStat(s, `kill_${m.id}`);
   if (m.boss) noteBoss(s, m.id);
+  disciplineKill(g, m.id);
   bloodOnKill(g, m);
   // Blood Refining (systems/karmaRings.ts): a Demonic cultivator's kills feed the dantian.
   refineBlood(
@@ -2713,7 +2715,7 @@ function castSecond(g: GameContext, t: TechniqueDef, stats: CombatStats, m: Mons
   const share = masteryEffectMult(tier) * SECOND_PATH_SHARE;
   s.player.qi -= techniqueQiCost(s, t);
   c.cooldowns[secondKey(t.id)] = t.cooldownSec * masteryCooldownMult(tier);
-  s.techniqueMastery[baseArtId(t.id)] = masteryUses(s, t.id) + 1;
+  s.techniqueMastery[baseArtId(t.id)] = masteryUses(s, t.id) + masteryStep(s, t.id);
   const newTier = masteryTier(s, t.id);
   if (newTier > tier) g.log(`${t.name} reaches ${MASTERY_TIERS[newTier].name}!`, 'success');
   if (t.healPctMaxHp) s.player.hp = Math.min(stats.maxHp, s.player.hp + (stats.maxHp * t.healPctMaxHp * share) / 100);

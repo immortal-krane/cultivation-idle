@@ -1,3 +1,4 @@
+import { birthLuckCap, holds } from './disciplines';
 import { LANDMARKS } from '../../data/explore';
 import { finishedThisLife } from './routes';
 import type { RouteId } from '../../data/routes';
@@ -210,7 +211,7 @@ function applyEffect(g: GameContext, e: StoryEffect | undefined): void {
     addKarma(g, e.karma, 'A choice in your story');
     witness(g, e.karma > 0 ? 'kind' : 'cruel', 'A choice in your story');
   }
-  if (e.luck) p.luck = Math.max(0, Math.min(100, p.luck + e.luck));
+  if (e.luck && !holds(s, 'noStar')) p.luck = Math.max(0, Math.min(birthLuckCap(s), p.luck + e.luck));
   if (e.daoHeart) p.daoHeart = Math.max(0, Math.min(100, p.daoHeart + e.daoHeart));
   const stones = e.stones ?? 0;
   if (stones > 0) earnStones(s, stones, 'The story');

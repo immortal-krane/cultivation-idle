@@ -57,6 +57,15 @@ const RESIST_SUPPLIES: [item: string, realm: number][] = [
  */
 export type SimPolicy = 'meditation' | 'prepared';
 
+/**
+ * A discipline held for the life (docs/CHALLENGE-RUNS-PLAN.md), as the sim plays it, to measure its cost:
+ * noStar        luck 0 at birth and effective luck held at 0; Hardened by misfortune still pays.
+ * noStarFlat    the same, without the misfortune bonus (birth luck 50 under a fortune of nothing).
+ * bareHands     no weapon, robe or treasure, ever.
+ * selfTaught    only a path's innate arts, no scrolls.
+ */
+export type SimRule = 'noStar' | 'noStarFlat' | 'bareHands' | 'selfTaught';
+
 export interface ProgressionResult {
   seed: number;
   policy: SimPolicy;
@@ -87,6 +96,17 @@ export interface ProgressionOptions {
   policy?: SimPolicy;
   /** Play on from this character, a life after the first, instead of a new one. */
   game?: Game;
+  /** A discipline the life keeps (docs/CHALLENGE-RUNS-PLAN.md). */
+  rule?: SimRule;
+}
+
+/** Hold luck where a discipline puts it: called at the start and after every decision, so a new day's fortune cannot lift it. */
+export function holdRule(game: Game, rule: SimRule | undefined): void {
+  if (rule !== 'noStar' && rule !== 'noStarFlat') return;
+  const s = game.state;
+  s.player.luck = rule === 'noStar' ? 0 : 50;
+  // effectiveLuck clamps at 0, so no fortune, gear or Dao can lift it.
+  s.daily.fortune = -1000;
 }
 
 export function newSimGame(seed: number, root = SIM_ROOT, manual = 'azureWoodScripture', path: MartialPathId = 'jian'): Game {
@@ -127,10 +147,11 @@ const COMBAT_TREASURE_KEYS = new Set(['attackFlat', 'critChancePct', 'maxHpPct',
  * treasure the realm allows, sword path at ~60% of the realm's skill cap with every technique it unlocks, and healing
  * pills on auto-consume.
  */
-export function gearUp(game: Game, realm: number, path: PathId = 'jian'): void {
+export function gearUp(game: Game, realm: number, path: PathId = 'jian', rule?: SimRule): void {
   const s = game.state;
   // A path's own weapon; the paths that hold none (soul, spell, poison, formation) keep the sword.
   const kinds: string[] = PATHS[path].weapons?.length ? PATHS[path].weapons! : ['jian'];
+  // By weapon type: the swords are named *_sword, so an id holding "jian" matched none and left the sword bare.
   const ownWeapon = (i: ItemDef) => (path === 'jian' ? i.id.includes('jian') : kinds.includes(i.equip!.weaponType ?? ''));
   s.equipment = {
     weapon: bestEquip('weapon', realm, ownWeapon) ?? bestEquip('weapon', realm, (i) => i.id.includes('jian')),
@@ -139,7 +160,8 @@ export function gearUp(game: Game, realm: number, path: PathId = 'jian'): void {
   };
   const level = Math.max(1, Math.round(REALMS[realm].skillCap * 0.6));
   if (levelFromXp(s.paths[path].xp) < level) s.paths[path].xp = xpForLevel(level);
-  const techniques = TECHNIQUE_LIST.filter((t) => t.path === path && t.pathLevel <= level).map((t) => t.id);
+  if (rule === 'bareHands') s.equipment = { weapon: null, robe: null, treasure: null };
+  const techniques = TECHNIQUE_LIST.filter((t) => t.path === path && t.pathLevel <= level && (rule !== 'selfTaught' || t.innate)).map((t) => t.id);
   s.player.learnedTechniques = [...new Set([...s.player.learnedTechniques, ...techniques])];
   s.player.activePath = path;
   s.player.loadout = Array.from({ length: TECHNIQUE_SLOTS }, (_, i) => techniques.slice(-TECHNIQUE_SLOTS)[i] ?? null);
@@ -203,7 +225,8 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
   const game = opts.game ?? newSimGame(seed, opts.root, opts.manual);
   const s = game.state;
   let pillsUsed = 0;
-  if (policy === 'prepared') gearUp(game, 0);
+  holdRule(game, opts.rule);
+  if (policy === 'prepared') gearUp(game, 0, 'jian', opts.rule);
   game.meditate();
 
   const realmHours: (number | null)[] = REALMS.map((_, i) => (i === 0 ? 0 : null));
@@ -214,13 +237,14 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
   while (elapsed < opts.hours * 3600) {
     game.simulate(decide, step);
     elapsed += decide;
+    holdRule(game, opts.rule);
     if (s.legacy.ending) break;
     const hours = elapsed / 3600;
 
     if (s.player.realm !== last.realm || s.player.stage !== last.stage) {
       if (s.player.realm !== last.realm) {
         if (realmHours[s.player.realm] === null) realmHours[s.player.realm] = hours;
-        if (policy === 'prepared') gearUp(game, s.player.realm);
+        if (policy === 'prepared') gearUp(game, s.player.realm, 'jian', opts.rule);
       }
       stages.push({ realm: s.player.realm, stage: s.player.stage, hours });
       last = { realm: s.player.realm, stage: s.player.stage };

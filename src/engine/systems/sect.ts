@@ -1,3 +1,4 @@
+import { refusedBy } from './disciplines';
 import { tideContributionMult } from './heavensWill';
 import { sectGearShelf } from '../../data/sectGear';
 import { MONSTERS, REGIONS } from '../../data/combat';
@@ -540,6 +541,7 @@ export function studyScripture(g: GameContext, key: string): boolean {
   const s = g.state;
   const entry = availableScriptures(s).find((e) => e.key === key);
   if (!entry || knowsScripture(s, entry)) return false;
+  if (entry.kind !== 'manual' && refusedBy(g, 'selfTaught')) return false;
   if (s.sect.contribution < entry.cost) return false;
 
   s.sect.contribution -= entry.cost;
