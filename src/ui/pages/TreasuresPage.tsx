@@ -5,6 +5,7 @@ import { elementArt } from '../art/gameArt';
 import { ELEMENT_INFO } from '../../data/roots';
 import {
   DEVOURS_PER_RANK,
+  HEAVENLY_COLLECTION,
   MAX_DEVOUR_RANK_GAP,
   NASCENT_RECIPES,
   IMMORTAL_RANKED,
@@ -40,7 +41,10 @@ import {
   temperClimbs,
   temperCost,
   TEMPER_POINTS,
+  heavenlyCollected,
 } from '../../engine/systems/treasures';
+import { ACHIEVEMENT_BY_ID } from '../../data/achievements';
+import { useFocusRequest } from '../focus';
 import type { TreasureInstance } from '../../engine/state';
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
@@ -57,6 +61,10 @@ export function TreasuresPage() {
   const s = game.state;
   const [tab, setTab] = useState<Tab>('vault');
   const [message, setMessage] = useState<string | null>(null);
+  // From the Achievements page: Treasures Under Heaven points at the Heavenly Ranking.
+  useFocusRequest((key) => {
+    if (key.startsWith('treasures:')) setTab('ranking');
+  });
 
   return (
     <div>
@@ -727,20 +735,45 @@ function FeedList({ inst, onMessage, onClose }: { inst: TreasureInstance; onMess
   );
 }
 
+/** Held now: subdued if any copy is, wild if every copy still fights you. */
+type Holding = 'subdued' | 'wild';
+
 function Ranking() {
   const game = useGame();
   const s = game.state;
-  const held = new Set(s.treasures.owned.map((t) => t.defId));
+  const held = new Map<string, Holding>();
+  for (const t of s.treasures.owned) if (held.get(t.defId) !== 'subdued') held.set(t.defId, t.subdued ? 'subdued' : 'wild');
+  const before = new Set(s.legacy.heavenlyTreasures);
+  const collected = heavenlyCollected(s);
+  const deed = ACHIEVEMENT_BY_ID.treasuresUnderHeaven;
+  const earned = !!s.legacy.achievements[deed.id];
 
   return (
     <>
-      <section className="panel col mb-4">
-        <h3>The Heavenly Treasure Ranking</h3>
+      <section className="panel col mb-4" data-focus="treasures:heavenly" aria-labelledby="heavenly-ranking">
+        <h3 id="heavenly-ranking">The Heavenly Treasure Ranking</h3>
         <p className="muted">
           Every treasure worth a name holds a number. The first four have never been found, only made, by a
           treasure that ate enough of its rivals to climb there.
         </p>
-        <RankingTable list={RANKED_TREASURES} label="Heavenly Treasure Ranking" held={held} realm={s.player.realm} devourOnly={DEVOUR_ONLY_TOP.mortal} />
+        <div className="col" style={{ gap: 4 }}>
+          <div className="spread wrap">
+            <strong>
+              {deed.icon} {deed.name}
+            </strong>
+            <span className={earned ? 'jade text-sm' : 'muted text-sm'}>
+              {collected} / {HEAVENLY_COLLECTION.length} held{earned ? ' · earned' : ''}
+            </span>
+          </div>
+          <Bar kind="gold" value={collected} max={HEAVENLY_COLLECTION.length} label={`${collected} of ${HEAVENLY_COLLECTION.length} places held`} />
+          <span className="muted text-sm">
+            Hold each place at least once, in this life or any before it. Ranks 5 to 24 are found: in encounters on the road, by
+            following a lead, at the auction house, or pushed up by your sect&rsquo;s spirit vein. Ranks 1 to 4 are only made, by
+            devouring: tempering takes a treasure no higher than rank 5. A place counts the moment the treasure is yours, wild or
+            subdued, or the moment one of yours climbs into it, and stays counted when it is eaten or left behind.
+          </span>
+        </div>
+        <RankingTable list={RANKED_TREASURES} label="Heavenly Treasure Ranking" held={held} before={before} realm={s.player.realm} devourOnly={DEVOUR_ONLY_TOP.mortal} />
       </section>
       <section className="panel col">
         <h3>The Immortal Ranking</h3>
@@ -748,13 +781,14 @@ function Ranking() {
           Past Spirit Severing the first Ranking runs out, and a second begins. The two stand apart: a treasure on one cannot
           devour a treasure on the other. Its top two are made by devouring, as the first&rsquo;s top four are.
         </p>
-        <RankingTable list={IMMORTAL_RANKED} label="Immortal Ranking" held={held} realm={s.player.realm} devourOnly={DEVOUR_ONLY_TOP.immortal} />
+        <RankingTable list={IMMORTAL_RANKED} label="Immortal Ranking" held={held} before={null} realm={s.player.realm} devourOnly={DEVOUR_ONLY_TOP.immortal} />
       </section>
     </>
   );
 }
 
-function RankingTable({ list, label, held, realm, devourOnly }: { list: TreasureDef[]; label: string; held: Set<string>; realm: number; devourOnly: number }) {
+/** `before`: the places held in any life (Treasures Under Heaven), or null for a Ranking that does not count. */
+function RankingTable({ list, label, held, before, realm, devourOnly }: { list: TreasureDef[]; label: string; held: Map<string, Holding>; before: Set<string> | null; realm: number; devourOnly: number }) {
   return (
     <div className="legal-table" role="table" aria-label={label}>
       <div role="row" className="legal-row legal-head">
@@ -764,7 +798,7 @@ function RankingTable({ list, label, held, realm, devourOnly }: { list: Treasure
         <span role="columnheader">Needs</span>
       </div>
       {list.map((t) => (
-        <RankingRow key={t.id} def={t} held={held.has(t.id)} realm={realm} devourOnly={t.rank <= devourOnly} />
+        <RankingRow key={t.id} def={t} held={held.get(t.id) ?? null} heldBefore={!!before?.has(t.id)} realm={realm} devourOnly={t.rank <= devourOnly} />
       ))}
     </div>
   );
@@ -819,9 +853,11 @@ function Leads() {
   );
 }
 
-function RankingRow({ def, held, realm, devourOnly }: { def: TreasureDef; held: boolean; realm: number; devourOnly: boolean }) {
+function RankingRow({ def, held, heldBefore, realm, devourOnly }: { def: TreasureDef; held: Holding | null; heldBefore: boolean; realm: number; devourOnly: boolean }) {
   const el = ELEMENT_INFO[def.element];
-  const known = held || realm >= def.realmReq;
+  const known = !!held || heldBefore || realm >= def.realmReq;
+  // Held now says how; otherwise once held, in this life or a past one.
+  const status = held === 'subdued' ? 'held, subdued' : held === 'wild' ? 'held, not yet subdued' : heldBefore ? 'held before' : null;
   return (
     <div role="row" className="legal-row">
       <span role="cell">
@@ -830,7 +866,7 @@ function RankingRow({ def, held, realm, devourOnly }: { def: TreasureDef; held: 
       <span role="cell">
         {known ? (
           <>
-            {def.icon} {def.name} {held && <span className="muted text-sm">held</span>}
+            {def.icon} {def.name} {status && <span className={held ? 'muted text-sm' : 'faint text-sm'}>{status}</span>}
           </>
         ) : (
           <span className="muted">A name you have not earned</span>

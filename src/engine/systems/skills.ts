@@ -192,15 +192,25 @@ export function isSkillCapped(state: GameState, skill: SkillId): boolean {
 }
 const SKILL_INSIGHT_PER_SEC = 0.15;
 
+/**
+ * Why a recipe is not yours to make yet, or null: a lost recipe no torn page has taught (roadmap stage
+ * 46, data/roads.ts), or a hidden one no experiment or study has found (roadmap stage 58). The one test
+ * the craft, the queue's forecast, the planner, the codex and routines all ask: the forecast once asked
+ * only the first, and planned a hidden pill the craft then refused (the idle audit, 2026-12-06).
+ */
+export function recipeUnknown(state: GameState, def: SkillActionDef): string | null {
+  if (def.lost && !state.roads.recipes.includes(def.id)) return 'A lost recipe you have not found';
+  if (def.hidden && !(state.legacy.hiddenFound ?? []).includes(def.id)) return 'A hidden recipe you have not found';
+  return null;
+}
+
 export function canPerform(state: GameState, def: SkillActionDef): { ok: boolean; reason?: string } {
   if (def.realmReq !== undefined && state.player.realm < def.realmReq) {
     return { ok: false, reason: `Requires ${realmTitle(def.realmReq)}` };
   }
   if (skillLevel(state, def.skill) < def.level) return { ok: false, reason: `Requires level ${def.level}` };
-  // A lost recipe is made only once a torn page has taught it (roadmap stage 46, data/roads.ts).
-  if (def.lost && !state.roads.recipes.includes(def.id)) return { ok: false, reason: 'A lost recipe you have not found' };
-  // A hidden recipe is made only once an experiment or a study has found it (roadmap stage 58).
-  if (def.hidden && !(state.legacy.hiddenFound ?? []).includes(def.id)) return { ok: false, reason: 'A hidden recipe you have not found' };
+  const unknown = recipeUnknown(state, def);
+  if (unknown) return { ok: false, reason: unknown };
   for (const input of def.inputs) {
     if (haveForCost(state, input.itemId) < input.qty) {
       return { ok: false, reason: `Missing ${ITEMS[input.itemId].name}${madeWhere(input.itemId, def.skill)}` };
@@ -429,7 +439,20 @@ export function tickSkill(g: GameContext, dt: number): void {
     // A mastered recipe is made two at a time, when there is enough for two (XjoeCZ), and the
     // queue's job has two left to make and no reserve to keep.
     const room = job ? job.qty - job.made : Infinity;
-    if (room >= 2 && !job?.keep && madeTwoAtATime(g.state, def) && canPerform(g.state, def).ok && hasForTwo(g.state, def) && completeAction(g, def) && job) job.made++;
+    if (room >= 2 && !job?.keep && madeTwoAtATime(g.state, def) && canPerform(g.state, def).ok && hasForTwo(g.state, def) && completeAction(g, def) && job) {
+      job.made++;
+      // The first of the pair may already hold enough: asked again, so the second is not spent on
+      // stock nobody wanted (the idle audit, 2026-12-06: a goal of two made four).
+      const again = craftJobCheck(g.state, job);
+      if (again === 'done') {
+        finishJob(g, `${def.name} done: you hold ${amount(job.until!)}.`);
+        return;
+      }
+      if (again) {
+        deferJob(g, again);
+        return;
+      }
+    }
     if (!completeAction(g, def)) {
       // Out of what it needs: in the queue it waits its turn again, so whatever feeds it can run
       // first; by hand, back to meditation rather than standing idle at a tenth of the cultivation.

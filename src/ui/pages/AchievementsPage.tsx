@@ -1,14 +1,38 @@
-import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS } from '../../data/achievements';
+import { ACHIEVEMENT_CATEGORIES, ACHIEVEMENTS, COUNTS_LABEL, type AchievementDef } from '../../data/achievements';
+import type { GameState } from '../../engine/state';
 import { achievementProgress } from '../../engine/systems/achievements';
 import { Bar, PageHeader } from '../components';
 import { fmt, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
 import { earnedTitles, titleName, TITLES } from '../../data/titles';
+import { isUnlocked } from '../../engine/systems/tutorial';
+import { useGo } from '../go';
+
+/** How many of a collection's missing names are listed before "and N more". */
+const MISSING_SHOWN = 6;
+
+/** A collection's names still to find, under its bar, until it is earned. */
+function StillMissing({ s, a }: { s: GameState; a: AchievementDef }) {
+  const left = a.missing?.(s) ?? [];
+  if (left.length === 0) return null;
+  const shown = left.slice(0, MISSING_SHOWN).join(', ');
+  const more = left.length - MISSING_SHOWN;
+  return (
+    <span className="faint text-xs">
+      Still to find: {shown}
+      {more > 0 ? `, and ${more} more` : ''}
+    </span>
+  );
+}
+
+/** " · across lives", or nothing for the older deeds that do not say. */
+const countsNote = (a: AchievementDef) => (a.counts ? ` · ${COUNTS_LABEL[a.counts]}` : '');
 
 export function AchievementsPage() {
   const game = useGame();
   const s = game.state;
+  const go = useGo();
   const unlocked = ACHIEVEMENTS.filter((a) => s.legacy.achievements[a.id]);
   const imprintsEarned = unlocked.reduce((sum, a) => sum + a.imprints, 0);
   // The three unfinished deeds you are nearest, by share done: a goal to come back to (a review).
@@ -45,11 +69,13 @@ export function AchievementsPage() {
                   {a.icon} {a.name}
                 </strong>
                 <span className="faint text-xs">
-                  {fmtInt(prog.value)} / {fmtInt(prog.target)} · +{fmt(a.imprints)} Dao Imprints
+                  {fmtInt(prog.value)} / {fmtInt(prog.target)}
+                  {countsNote(a)} · +{fmt(a.imprints)} Dao Imprints
                 </span>
               </div>
               <span className="faint text-sm">{a.description}</span>
               <Bar kind="violet" value={prog.value} max={prog.target} />
+              <StillMissing s={s} a={a} />
             </div>
           ))}
         </section>
@@ -86,16 +112,25 @@ export function AchievementsPage() {
                     </div>
                     <span className="faint text-sm">{a.description}</span>
                     {a.title && <span className={at ? 'gold text-xs' : 'muted text-xs'}>Title: the {titleName(a.id, s.player.gender)}</span>}
+                    {a.where && isUnlocked(s, a.where.page) && (
+                      <div>
+                        <button type="button" className="small" onClick={() => go(a.where!.page, a.where!.focus)}>
+                          {a.where.label}
+                        </button>
+                      </div>
+                    )}
                     {at ? (
                       <span className="jade text-xs">✓ Unlocked {new Date(at).toLocaleDateString()}</span>
                     ) : (
                       <>
                         <Bar kind="violet" value={prog.value} max={prog.target} />
-                        {prog.target > 1 && (
+                        {(prog.target > 1 || a.counts) && (
                           <span className="faint text-xs">
-                            {fmtInt(prog.value)} / {fmtInt(prog.target)}
+                            {prog.target > 1 ? `${fmtInt(prog.value)} / ${fmtInt(prog.target)}` : 'Not yet'}
+                            {countsNote(a)}
                           </span>
                         )}
+                        <StillMissing s={s} a={a} />
                       </>
                     )}
                   </div>

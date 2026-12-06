@@ -28,7 +28,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 162;
+export const SAVE_VERSION = 164;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -250,6 +250,12 @@ export interface LegacyState {
   carry?: CarryState;
   /** Rings of Karma (systems/karmaRings.ts): karma moved each way, in every life. Never shrinks. */
   karmaRings: { merit: number; sin: number };
+  /**
+   * The places of the Heavenly Treasure Ranking this cultivator has held, in any life, by treasure id
+   * (data/treasures.ts, HEAVENLY_COLLECTION): found, bought or led to, or climbed into by devouring or
+   * tempering. Never shrinks; eating, losing or leaving one behind at rebirth does not take it back.
+   */
+  heavenlyTreasures: string[];
   /** The elixirs you have invented (roadmap stage 58, systems/refined.ts), by their properties; kept for every life. */
   inventions?: string[];
   /** Hidden recipes found (roadmap stage 58, data/hiddenRecipes.ts), by action id; kept for every life. */
@@ -3199,7 +3205,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { karmaRings: { merit: 0, sin: 0 }, lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], secretBodies: [], inheritance: freshInheritance(), daoIdeas: {}, worlds: {}, sanctuaries: [], pinnedWorlds: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null, purity: {}, founded: null } },
+    legacy: { karmaRings: { merit: 0, sin: 0 }, heavenlyTreasures: [], lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], secretBodies: [], inheritance: freshInheritance(), daoIdeas: {}, worlds: {}, sanctuaries: [], pinnedWorlds: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null, purity: {}, founded: null } },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1, lift: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

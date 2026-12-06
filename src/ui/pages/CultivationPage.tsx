@@ -52,8 +52,8 @@ import {
   PASSIVE_CULTIVATION,
   toxicityDecayPerSec,
 } from '../../engine/systems/cultivation';
-import { isCultivationPill } from '../../engine/systems/inventory';
-import { skillLevel } from '../../engine/systems/skills';
+import { haveForCost, isCultivationPill } from '../../engine/systems/inventory';
+import { canPerform, recipeUnknown, skillLevel } from '../../engine/systems/skills';
 import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
 import { simulatedOdds, capLine, pillCapNote, chancePct } from '../oddsText';
 import { DEMON_CHANCE, estimateTribulation, heartDemonParts, LASTING_FULL, LASTING_PER_DOUBLING, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, RESOLVE_LUCK, tribulationNeeds } from '../../engine/systems/tribulation';
@@ -1755,12 +1755,24 @@ function RealmPillHint({ target }: { target: number }) {
   // What the brew asks for that you do not have, and where each is found. A player at the peak of
   // Qi Refining had the herbs and not the beast core, and nothing said where cores of that tier
   // come from.
-  const missing = recipe.inputs.filter((i) => (s.bank[i.itemId] ?? 0) < i.qty);
+  // Counted as the brew counts them (inventory.ts, haveForCost): every grade the recipe takes, not
+  // the one plain stack, so the panel never asks for what the furnace would accept (the idle audit).
+  const missing = recipe.inputs.filter((i) => haveForCost(s, i.itemId) < i.qty);
+  // Ready only when the brew itself would start (skills.ts, canPerform), not on the level alone.
+  const ready = canPerform(s, recipe).ok;
+  const realmShort = recipe.realmReq !== undefined && s.player.realm < recipe.realmReq;
+  const unknown = recipeUnknown(s, recipe);
   return (
     <div className="faint text-sm col stack-1">
       <span>
         {pill.icon} A {pill.name} adds +{pct(pill.pill!.breakthroughBonus!)} to this attempt. Alchemy {recipe.level} brews it
-        {level >= recipe.level ? ', and you can brew it now.' : ` (yours is ${level}).`}
+        {ready
+          ? ', and you can brew it now.'
+          : level < recipe.level
+            ? ` (yours is ${level}).`
+            : realmShort || unknown
+              ? `. ${unknown ?? `It needs ${realmTitle(recipe.realmReq!)}`}.`
+              : '. Your Alchemy is high enough; it waits on the ingredients below.'}
       </span>
       {missing.length > 0 && (
         <span className="text-xs">
@@ -1796,7 +1808,7 @@ function RealmPillHint({ target }: { target: number }) {
           .
         </span>
       )}
-      {level >= recipe.level && (
+      {level >= recipe.level && !realmShort && !unknown && (
         <span>
           {/* Off to brew it, with the way back to this panel as you left it (roadmap stage 52). */}
           <button

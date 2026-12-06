@@ -1,10 +1,18 @@
-import { ACHIEVEMENTS, type AchievementDef } from '../../data/achievements';
+import { ACHIEVEMENT_BY_ID, ACHIEVEMENTS, FOUND_RACES, type AchievementDef } from '../../data/achievements';
 import { titleName } from '../../data/titles';
 import type { GameContext, GameState } from '../state';
 import { amount } from '../numText';
 import { wallClock } from '../clock';
+import { raceFound } from './races';
 
 // Achievements. See docs/SPEC.md (M7) §3.
+
+// Many Forms of Life counts the races found (systems/races.ts). The data file cannot import that
+// system without a load cycle, so its count is filled in here.
+const racesFound = (s: GameState) => FOUND_RACES.filter((r) => raceFound(s, r.id));
+ACHIEVEMENT_BY_ID.manyForms.progress = (s) => [racesFound(s).length, FOUND_RACES.length];
+ACHIEVEMENT_BY_ID.manyForms.missing = (s) => FOUND_RACES.filter((r) => !raceFound(s, r.id)).map((r) => r.name);
+ACHIEVEMENT_BY_ID.faceBeyondGate.progress = (s) => [Math.min(1, racesFound(s).length), 1];
 
 export function achievementProgress(state: GameState, def: AchievementDef): { value: number; target: number; done: boolean } {
   const [value, target] = def.progress(state);

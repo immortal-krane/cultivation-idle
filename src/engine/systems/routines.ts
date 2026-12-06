@@ -7,7 +7,7 @@ import type { GameState, QueueJob, RestockRule, Routine, RoutineJob } from '../s
 import { jobName, queueRoom } from './activityQueue';
 import { heldAfterQueue, planBatch } from './batchPlan';
 import { haveForCost } from './inventory';
-import { skillLevel } from './skills';
+import { recipeUnknown, skillLevel } from './skills';
 import { belowBlocker } from './worldBelow';
 import { realmTitle } from '../../data/realms';
 
@@ -65,8 +65,7 @@ function blocker(state: GameState, job: RoutineJob): string | null {
     if (!def) return 'That recipe is gone';
     if (def.realmReq !== undefined && state.player.realm < def.realmReq) return `Requires ${realmTitle(def.realmReq)}`;
     if (skillLevel(state, def.skill) < def.level) return `Requires ${SKILLS[def.skill].name} level ${def.level}`;
-    if (def.lost && !state.roads.recipes.includes(def.id)) return 'A lost recipe you have not found';
-    return null;
+    return recipeUnknown(state, def);
   }
   if (job.kind === 'fight') {
     const region = REGIONS.find((r) => r.id === job.regionId);

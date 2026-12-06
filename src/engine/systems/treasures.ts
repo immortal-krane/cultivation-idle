@@ -8,6 +8,8 @@ import {
   DEVOUR_POTENCY_STEP,
   devourOnlyRank,
   FINDABLE_TREASURES,
+  HEAVENLY_COLLECTION,
+  inHeavenlyCollection,
   NASCENT_RECIPE_BY_ELEMENT,
   rankingOf,
   TREASURE_BY_ID,
@@ -175,6 +177,25 @@ export function subdueOdds(state: GameState, ctx: GameContext, inst: TreasureIns
   return { chance, power, difficulty, blocked };
 }
 
+/**
+ * Treasures Under Heaven (data/achievements.ts): mark a place of the Heavenly Ranking as held by this
+ * cultivator, once, whatever the copies. Called the moment a real treasure arrives (grantTreasure) and
+ * the moment one climbs into a new place (climbIfReady), so a meal that climbs twice marks both. A
+ * preview works on a copy and never comes here. True when the place is new.
+ */
+export function recordHeavenlyTreasure(state: GameState, defId: string): boolean {
+  if (!inHeavenlyCollection(defId)) return false;
+  const seen = state.legacy.heavenlyTreasures;
+  if (seen.includes(defId)) return false;
+  seen.push(defId);
+  return true;
+}
+
+/** How many of the twenty-four Heavenly places this cultivator has held, in any life. */
+export function heavenlyCollected(state: GameState): number {
+  return HEAVENLY_COLLECTION.filter((id) => state.legacy.heavenlyTreasures.includes(id)).length;
+}
+
 /** Grant a found treasure. Arrives wild. */
 export function grantTreasure(ctx: GameContext, defId: string, now: number): TreasureInstance | null {
   const def = TREASURE_BY_ID[defId];
@@ -190,6 +211,7 @@ export function grantTreasure(ctx: GameContext, defId: string, now: number): Tre
     temperedDay: -1,
   };
   ctx.state.treasures.owned.push(inst);
+  recordHeavenlyTreasure(ctx.state, defId);
   ctx.log(`${def.icon} You have found ${def.name}${def.rank ? `, rank ${def.rank} on the ${def.tier === 'immortal' ? 'Immortal' : 'Heavenly'} Ranking` : ''}.`, 'loot');
   ctx.invalidate();
   return inst;
@@ -335,6 +357,7 @@ function climbIfReady(ctx: GameContext, inst: TreasureInstance): boolean {
   const next = rankingOf(def).find((t) => t.rank === def.rank - 1);
   if (!next) return false;
   inst.defId = next.id;
+  recordHeavenlyTreasure(ctx.state, next.id);
   ctx.log(`${next.icon} Your treasure climbs to rank ${next.rank}: ${next.name}.`, 'realm');
   return true;
 }
