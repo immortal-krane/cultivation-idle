@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { beastPose } from './beastMotion';
 import { figureParts } from './figures';
@@ -12,9 +12,6 @@ import { beastModelFor, castModelFor, townsfolkModelFor } from './playerModel';
 import { feedBend, playFor, useRiggedModel } from './riggedModel';
 import { BODY_PLAN, type BodyPlan } from './bodyBend';
 import type { Walker } from './walker';
-import { beastPatch, figurePatch } from './contact';
-import type { FootMarks } from './ContactShadows';
-import { useWaited } from './entry';
 
 /**
  * Who walks with you, drawn (followers.ts): your Dao companion from their model (or the drawn figure
@@ -32,7 +29,7 @@ function followHeight(f: Follower): number {
   return (f.monsterId ? foeSize(f.monsterId, false).height : 1.7) * TAME;
 }
 
-export function FollowersScene({ followers, walker, still, ramp, marks }: { followers: Follower[]; walker: Walker; still: boolean; ramp: THREE.Texture; /** Their contact shading (ContactShadows.tsx). */ marks?: FootMarks }) {
+export function FollowersScene({ followers, walker, still, ramp }: { followers: Follower[]; walker: Walker; still: boolean; ramp: THREE.Texture }) {
   const live = useRef<(FollowState & { phase: number; speed: number })[]>([]);
   const groups = useRef<(THREE.Group | null)[]>([]);
 
@@ -63,9 +60,7 @@ export function FollowersScene({ followers, walker, still, ramp, marks }: { foll
       if (g) {
         g.position.set(next.x, walker.rough(next.x, next.z), next.z);
         g.rotation.y = next.facing;
-        const size = nearCameraScale(Math.hypot(next.x - camera.position.x, next.z - camera.position.z));
-        g.scale.setScalar(size);
-        marks?.put(f.kind === 'beast' ? beastPatch(next.x, next.z, next.facing, followHeight(f) * size) : figurePatch(next.x, next.z, size));
+        g.scale.setScalar(nearCameraScale(Math.hypot(next.x - camera.position.x, next.z - camera.position.z)));
       }
     });
   });
@@ -88,23 +83,18 @@ export function FollowersScene({ followers, walker, still, ramp, marks }: { foll
 /** Where somebody drawn here is now, read each frame: the walk's followers, and the abode's residents (residents.ts). */
 export type LiveOf = () => (FollowState & { phase: number; speed: number }) | undefined;
 
-/**
- * In the walk, the walk waits for those who walk with you (entry.ts), so they are there when it is
- * shown; nothing is drawn while their model comes, and the drawn figure or the card only if it
- * will not load.
- */
 export function PersonFollower({ follower, live, ramp, still }: { follower: Follower; live: LiveOf; ramp: THREE.Texture; still: boolean }) {
   const url = follower.castId ? castModelFor(follower.castId) : follower.model ? townsfolkModelFor(follower.model) : null;
-  const w = useWaited(url ? `follower:${follower.key}` : null, follower.name, url, 'need');
-  return url && !w.failed ? (
-    <ModelPerson key={w.attempt} url={url} live={live} ramp={ramp} still={still} onReady={w.onReady} onFail={w.onFail} />
+  const [failed, setFailed] = useState(false);
+  return url && !failed ? (
+    <ModelPerson url={url} live={live} ramp={ramp} still={still} onFail={() => setFailed(true)} />
   ) : (
     <DrawnPerson follower={follower} live={live} ramp={ramp} />
   );
 }
 
-function ModelPerson({ url, live, ramp, still, onReady, onFail }: { url: string; live: LiveOf; ramp: THREE.Texture; still: boolean; onReady: () => void; onFail: () => void }) {
-  const loaded = useRiggedModel(url, ramp, onReady, onFail);
+function ModelPerson({ url, live, ramp, still, onFail }: { url: string; live: LiveOf; ramp: THREE.Texture; still: boolean; onFail: () => void }) {
+  const loaded = useRiggedModel(url, ramp, undefined, onFail);
   const playing = useRef<string | null>(null);
   useFrame((_, dt) => {
     const l = live();
@@ -146,17 +136,17 @@ function DrawnPerson({ follower, live, ramp }: { follower: Follower; live: LiveO
 /** A beast; `tallest` caps its height, for the cave abode's pen, where a toad the size of a cart would fill the room. */
 export function BeastFollower({ follower, live, ramp, tallest = Infinity }: { follower: Follower; live: LiveOf; ramp: THREE.Texture; tallest?: number }) {
   const url = follower.species ? beastModelFor(follower.species) : null;
-  const w = useWaited(url ? `follower:${follower.key}` : null, follower.name, url, 'need');
+  const [failed, setFailed] = useState(false);
   const height = Math.min(tallest, followHeight(follower));
-  return url && !w.failed ? (
-    <ModelBeast key={w.attempt} url={url} plan={follower.species ? BODY_PLAN[follower.species] : undefined} height={height} live={live} ramp={ramp} onReady={w.onReady} onFail={w.onFail} />
+  return url && !failed ? (
+    <ModelBeast url={url} plan={follower.species ? BODY_PLAN[follower.species] : undefined} height={height} live={live} ramp={ramp} onFail={() => setFailed(true)} />
   ) : (
     <CardBeast species={follower.species ?? '?'} icon={follower.icon ?? '?'} height={height} />
   );
 }
 
-function ModelBeast({ url, plan, height, live, ramp, onReady, onFail }: { url: string; plan?: BodyPlan; height: number; live: LiveOf; ramp: THREE.Texture; onReady: () => void; onFail: () => void }) {
-  const loaded = useRiggedModel(url, ramp, onReady, onFail, height, plan);
+function ModelBeast({ url, plan, height, live, ramp, onFail }: { url: string; plan?: BodyPlan; height: number; live: LiveOf; ramp: THREE.Texture; onFail: () => void }) {
+  const loaded = useRiggedModel(url, ramp, undefined, onFail, height, plan);
   const pose = useRef<THREE.Group>(null);
   const playing = useRef<string | null>(null);
   useFrame((_, dt) => {
@@ -197,7 +187,7 @@ function CardBeast({ species, icon, height }: { species: string; icon: string; h
   return (
     <mesh ref={card} position={[0, height / 2, 0]}>
       <planeGeometry args={[height, height]} />
-      <meshBasicMaterial map={texture} transparent alphaTest={0.3} side={THREE.DoubleSide} toneMapped={false} forceSinglePass />
+      <meshBasicMaterial map={texture} transparent alphaTest={0.3} side={THREE.DoubleSide} toneMapped={false} />
     </mesh>
   );
 }

@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import * as THREE from 'three';
-import { riggedGltf } from './riggedModel';
-import { useWaited } from './entry';
+import { loadGltf } from './gltf';
 import { hullMaterial } from './kit';
 
 /**
@@ -41,25 +40,15 @@ function ink(root: THREE.Object3D, ramp: THREE.Texture) {
   }
 }
 
-/**
- * The jian and scabbard, once loaded (null until then, or if they are not shipped). One pair per
- * caller, copied from one load a visit (riggedModel.ts, riggedGltf). `waited`: the walk is not shown
- * until they have come (entry.ts), so the player's sword is at the hip from the first frame.
- */
-export function useGear(ramp: THREE.Texture, waited = false): Gear | null {
+/** The jian and scabbard, once loaded (null until then, or if they are not shipped). One pair per caller. */
+export function useGear(ramp: THREE.Texture): Gear | null {
   const [gear, setGear] = useState<Gear | null>(null);
-  const j = gearUrl('jian');
-  const s = gearUrl('scabbard');
-  const w = useWaited(waited && j && s ? 'gear' : null, 'Your sword', j, 'need');
-  const { onReady, onFail } = w;
-  const ready = useRef(onReady);
-  ready.current = onReady;
-  const fail = useRef(onFail);
-  fail.current = onFail;
   useEffect(() => {
+    const j = gearUrl('jian');
+    const s = gearUrl('scabbard');
     if (!j || !s) return;
     let alive = true;
-    Promise.all([riggedGltf(j), riggedGltf(s)]).then(
+    Promise.all([loadGltf(j), loadGltf(s)]).then(
       ([a, b]) => {
         if (!alive) return;
         const jian = a.scene.clone(true);
@@ -67,15 +56,12 @@ export function useGear(ramp: THREE.Texture, waited = false): Gear | null {
         ink(jian, ramp);
         ink(scabbard, ramp);
         setGear({ jian, scabbard });
-        ready.current();
       },
-      () => {
-        if (alive) fail.current();
-      },
+      () => undefined,
     );
     return () => {
       alive = false;
     };
-  }, [ramp, j, s, w.attempt]);
+  }, [ramp]);
   return gear;
 }

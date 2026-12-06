@@ -447,10 +447,6 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
         striking: 0,
         // Indoors the sword stays in its scabbard (sword.ts); the figure reads it every frame.
         sword: swordAway(),
-        // Nor is it raised to guard: the figure reads that every frame too (swordPlay.ts), and
-        // without it a swordsman's model stopped the room's every frame (2026-12-04).
-        guard: { up: false, since: -Infinity, endedAt: -Infinity },
-        clock: 0,
         ground,
       }) as unknown as Walker,
     [ground],

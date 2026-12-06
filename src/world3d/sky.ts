@@ -67,24 +67,6 @@ export function skyAt(dayProgress: number, land: LandProfile): SkyLight {
   };
 }
 
-/** The lowest the sun's light comes from (the y of its direction before it is made unit length). */
-export const LIGHT_FLOOR = 0.3;
-
-/**
- * Where the sun's light and shadows come from: the hour's direction, but never lower than
- * LIGHT_FLOOR, about seventeen degrees. At the hour's own height, a seventh of a radian at dawn, every
- * rise in the land threw a shadow forty paces long, and a valley at first light was one shadow with
- * the cultivator lost in it (the phone HUD's rendering check, 2026-12-04, Cloudrest in morning mist).
- * The sun's disc, the gold of the light and the mist keep the hour as it is.
- */
-export function lightFrom(dir: { x: number; y: number; z: number }): { x: number; y: number; z: number } {
-  if (dir.y >= LIGHT_FLOOR) return dir;
-  // The same bearing, raised to the floor, still one long.
-  const flat = Math.hypot(dir.x, dir.z) || 1;
-  const k = Math.sqrt(1 - LIGHT_FLOOR * LIGHT_FLOOR) / flat;
-  return { x: dir.x * k, y: LIGHT_FLOOR, z: dir.z * k };
-}
-
 /** A colour of the land's darkened towards night and warmed towards dusk: its fog, its sky. */
 export function tint(colour: string, light: SkyLight): string {
   const nightBlue = mix(colour, '#26314c', 0.58);

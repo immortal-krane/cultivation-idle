@@ -143,8 +143,6 @@ function feed(material: THREE.ShaderMaterial, name: string, value: unknown): voi
  */
 export function InkPass({ strength = 1, glow = true, crisp = false }: { strength?: number; glow?: boolean; crisp?: boolean }) {
   const size = useThree((st) => st.size);
-  // The canvas's own pixels per point: the depth is sized from the picture drawn, not from the page.
-  const dpr = useThree((st) => st.viewport.dpr);
   const glowDrawn = useRef(false);
   const scan = useMemo(() => ({ list: [] as THREE.Object3D[], frames: 0 }), []);
   // The glow: the shining things drawn into a half-size picture that shares the solid world's depth
@@ -189,15 +187,11 @@ export function InkPass({ strength = 1, glow = true, crisp = false }: { strength
     return { material, scene: s, camera: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
   }, [target, strength]);
 
-  // Depth at the page's size when crisp, or half the picture's: the half costs a quarter as much.
+  // Depth at the screen's size when crisp, or half of it: the half costs a quarter as much.
   // ('half ink' is the performance audit's switch, to measure the two side by side.)
-  // Measured against the picture, not the page: on a phone drawing two pixels to the point, half
-  // the page's size was a quarter of the picture's, and every line came out four pixels wide in
-  // blocks, a staircase round the figure and every roof (the phone HUD's rendering check, 2026-12-04).
   const full = crisp && !walkSkipped('half ink');
   useEffect(() => {
-    // Crisp stays at the page's size, as the desktop audit set it.
-    const k = full ? 1 : 0.5 * dpr;
+    const k = full ? 1 : 0.5;
     const w = Math.max(1, Math.round(size.width * k));
     const h = Math.max(1, Math.round(size.height * k));
     target.setSize(w, h);
@@ -206,7 +200,7 @@ export function InkPass({ strength = 1, glow = true, crisp = false }: { strength
     // a picture this size were a sixth of the whole frame's time (docs/FRAME_TIME_REPORT.md).
     sizeGlow(glowTargets, Math.round(size.width * 0.5), Math.round(size.height * 0.5));
     (overlay.material.uniforms.texel.value as THREE.Vector2).set(1 / w, 1 / h);
-  }, [size, target, overlay, glowTargets, full, dpr]);
+  }, [size, target, overlay, glowTargets, full]);
   useEffect(
     () => () => {
       target.dispose();

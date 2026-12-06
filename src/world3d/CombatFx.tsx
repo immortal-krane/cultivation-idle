@@ -1,9 +1,8 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import * as THREE from 'three';
 import { NO_INK_LAYER } from './InkPass';
-import { compileForGlow, glowing } from './glow';
-import { GlowPool } from './fxPool';
+import { glowing } from './glow';
 import { FX_SEC, type FxEvent } from './moves';
 import type { Walker } from './walker';
 
@@ -35,9 +34,20 @@ const CRESCENT = new THREE.RingGeometry(1.1, 1.6, 32, 1, Math.PI / 2 - 1.1, 2.2)
 const PETAL = new THREE.CircleGeometry(0.09, 5);
 const RIPPLE = new THREE.TorusGeometry(1.25, 0.06, 6, 40);
 
+function glow(color: string, opacity = 0.9): THREE.MeshBasicMaterial {
+  return new THREE.MeshBasicMaterial({
+    color,
+    transparent: true,
+    opacity,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+  });
+}
+
 /** The effect, built at its place, facing its way. */
-function build(e: FxEvent, pool: GlowPool): Live {
-  const glow = (color: string, opacity?: number) => pool.take(color, opacity);
+function build(e: FxEvent): Live {
   const group = new THREE.Group();
   group.position.set(e.x, e.y, e.z);
   group.rotation.y = e.facing;
@@ -155,7 +165,7 @@ function animate(l: Live, k: number) {
   const fade = 1 - k;
   const e = l.event;
   l.mats.forEach((m) => {
-    m.opacity = (m.userData.base as number) * fade * fade;
+    m.opacity = (m.userData.base ??= m.opacity) * fade * fade;
   });
   const meshes = l.obj.children as THREE.Mesh[];
   switch (e.kind) {
@@ -189,8 +199,7 @@ function animate(l: Live, k: number) {
     case 'petal':
       for (const m of meshes) {
         m.position.copy((m.userData.dir as THREE.Vector3).clone().multiplyScalar(k * 1.1)).add(new THREE.Vector3(0, 1.1 - k * 0.4, 0.9));
-        // Spun by how far through it is, not by frames: the same at 30 frames a second as at 144.
-        m.rotation.z = (m.userData.spin ??= m.rotation.z) + k * 6;
+        m.rotation.z += 0.15;
       }
       break;
     case 'ripple':
@@ -207,21 +216,7 @@ export function CombatFx({ walker, enabled }: { walker: Walker; enabled: boolean
   const live = useRef(new Map<number, Live>());
   // Which effects this frame still has, one set reused every frame.
   const seenNow = useRef(new Set<number>());
-  const { camera, gl, scene } = useThree();
-  const pool = useRef<GlowPool | null>(null);
-  pool.current ??= new GlowPool();
-  // Compiled as the walk opens, so the first blow does not wait for it: the effect's shader, as the
-  // scene will draw it (its fog, its lights' shadows), in the background where the card allows.
-  useEffect(() => {
-    const p = pool.current!;
-    const probe = new THREE.Mesh(SPARK, p.sample());
-    probe.layers.set(NO_INK_LAYER);
-    glowing(probe);
-    void gl.compileAsync(probe, camera, scene).catch(() => {});
-    // And as the glow's drawing draws it, where the ink pass is (the full drawing).
-    compileForGlow(gl, [probe], camera, scene);
-    return () => p.dispose();
-  }, [gl, scene, camera]);
+  const { camera } = useThree();
   useFrame(() => {
     const g = group.current;
     if (!g) return;
@@ -232,7 +227,7 @@ export function CombatFx({ walker, enabled }: { walker: Walker; enabled: boolean
         seen.add(e.id);
         let l = live.current.get(e.id);
         if (!l) {
-          l = build(e, pool.current!);
+          l = build(e);
           live.current.set(e.id, l);
           g.add(l.obj);
         }
@@ -244,7 +239,7 @@ export function CombatFx({ walker, enabled }: { walker: Walker; enabled: boolean
     for (const [id, l] of live.current) {
       if (seen.has(id)) continue;
       g.remove(l.obj);
-      pool.current!.give(l.mats);
+      for (const m of l.mats) m.dispose();
       live.current.delete(id);
     }
   });

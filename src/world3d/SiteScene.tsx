@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { buildSite } from './architecture';
 import { BuildingScene, type BuildingGroup } from './BuildingScene';
@@ -6,26 +6,14 @@ import { buildingModelName, buildingModelUrl, coloursFor, groupKey } from './bui
 import { bodyMaterial, glowMaterial, inkMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
 import type { Piece, Site } from './site';
-import { useAttempt, useEntry } from './entry';
-
-/**
- * How near where you arrive a building must stand to be waited for before the walk is shown
- * (entry.ts): what you can see from the gate. Those further off arrive while you walk.
- */
-export const WAIT_FOR_WITHIN = 70;
-
-/** The wait for one building model group (entry.ts). */
-export const buildingWait = (key: string) => `building:${key}`;
 
 /**
  * A region's town, sect and landmarks, drawn (docs/SPEC.md (M19), M19.2): everything built in three
  * draws (body, outline, glow), and a signboard for each venue and hall. A building that has a 3D
- * model is drawn from it instead (BuildingScene). Its old block shape is no longer drawn while the
- * model comes: the walk waits for the buildings near where you arrive (entry.ts), and those further
- * off arrive as you walk. Only a model that will not load leaves its building drawn from shapes.
+ * model is drawn from it instead (BuildingScene), once the model has arrived.
  */
 
-export function SiteScene({ site, ramp, from }: { site: Site; ramp: THREE.Texture; /** Where the walk begins: the buildings near it are waited for. */ from?: { x: number; z: number } }) {
+export function SiteScene({ site, ramp }: { site: Site; ramp: THREE.Texture }) {
   // Which group of models draws each piece, if any: the pieces gathered by model and colours.
   const { modelOf, groups } = useMemo(() => {
     const modelOf = new Map<Piece, string>();
@@ -42,30 +30,9 @@ export function SiteScene({ site, ramp, from }: { site: Site; ramp: THREE.Textur
     }
     return { modelOf, groups: [...byKey.values()] };
   }, [site]);
-  const watch = useEntry();
-  const attempt = useAttempt();
-  // Where the walk began, as it was then: the buildings waited for do not change as you walk.
-  const [start] = useState(from);
-  useLayoutEffect(() => {
-    if (!watch || !start) return;
-    for (const g of groups) {
-      if (!g.pieces.some((p) => Math.hypot(p.x - start.x, p.z - start.z) < WAIT_FOR_WITHIN)) continue;
-      watch.expect(buildingWait(groupKey(g.name, g.style)), `The ${g.name.replace(/[-_]/g, ' ')}`, g.url, 'need');
-    }
-  }, [watch, start, groups]);
-  // The models that would not load this try: their buildings are drawn from shapes.
-  const [failed, setFailed] = useState<{ attempt: number; urls: ReadonlySet<string> }>({ attempt: 0, urls: new Set() });
-  const failedNow = failed.attempt === attempt ? failed.urls : null;
-  const onReady = useCallback((keys: string[]) => keys.forEach((k) => watch?.ready(buildingWait(k))), [watch]);
-  const onFail = useCallback(
-    (url: string) => {
-      setFailed((had) => (had.attempt === attempt && had.urls.has(url) ? had : { attempt, urls: new Set(had.attempt === attempt ? [...had.urls, url] : [url]) }));
-      for (const g of groups) if (g.url === url) watch?.fail(buildingWait(groupKey(g.name, g.style)));
-    },
-    [attempt, groups, watch],
-  );
-  const urlOf = useMemo(() => new Map(groups.map((g) => [groupKey(g.name, g.style), g.url])), [groups]);
-  const built = useMemo(() => buildSite(site, (p) => { const k = modelOf.get(p); return !!k && !failedNow?.has(urlOf.get(k)!); }), [site, modelOf, urlOf, failedNow]);
+  const [ready, setReady] = useState<ReadonlySet<string>>(new Set());
+  const onReady = useCallback((keys: string[]) => setReady((had) => (keys.every((k) => had.has(k)) ? had : new Set([...had, ...keys]))), []);
+  const built = useMemo(() => buildSite(site, (p) => ready.has(modelOf.get(p) ?? '')), [site, modelOf, ready]);
   const materials = useMemo(() => ({ body: bodyMaterial(ramp), ink: inkMaterial(0.05), glow: glowMaterial() }), [ramp]);
   useEffect(
     () => () => {
@@ -85,7 +52,7 @@ export function SiteScene({ site, ramp, from }: { site: Site; ramp: THREE.Textur
       {built.plaques.map((p, i) => (
         <PlaqueMesh key={i} p={p} />
       ))}
-      {groups.length > 0 && <BuildingScene groups={groups} attempt={attempt} onReady={onReady} onFail={onFail} />}
+      {groups.length > 0 && <BuildingScene groups={groups} onReady={onReady} />}
     </>
   );
 }

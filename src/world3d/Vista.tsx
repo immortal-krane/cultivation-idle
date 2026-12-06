@@ -76,7 +76,7 @@ export function MistBand({ land, worldSec }: { land: LandProfile; worldSec: () =
   });
   return (
     <mesh geometry={geometry} position={[0, 18, 0]} renderOrder={-1} layers={NO_INK_LAYER}>
-      <meshBasicMaterial ref={material} map={texture} transparent fog={false} depthWrite={false} side={THREE.DoubleSide} forceSinglePass />
+      <meshBasicMaterial ref={material} map={texture} transparent fog={false} depthWrite={false} side={THREE.DoubleSide} />
     </mesh>
   );
 }
@@ -192,7 +192,7 @@ export function FloatingIsles({ land, worldSec }: { land: LandProfile; worldSec:
             <meshBasicMaterial ref={(m) => { rocks.current[i] = m; }} fog={false} side={THREE.DoubleSide} />
           </mesh>
           <mesh geometry={shapes[i].fall} renderOrder={-1} layers={NO_INK_LAYER}>
-            <meshBasicMaterial ref={(m) => { waters.current[i] = m; }} fog={false} transparent opacity={0.7} side={THREE.DoubleSide} depthWrite={false} forceSinglePass />
+            <meshBasicMaterial ref={(m) => { waters.current[i] = m; }} fog={false} transparent opacity={0.7} side={THREE.DoubleSide} depthWrite={false} />
           </mesh>
         </group>
       ))}

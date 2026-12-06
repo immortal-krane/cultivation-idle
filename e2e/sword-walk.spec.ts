@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { intoAFight, openWorld, walk, where } from './walking';
+import { openWorld, walk } from './walking';
 
 // The carried jian in the walk (src/world3d/sword.ts, swordDriver.ts): one sword, drawn from the
 // scabbard into the hand on the frame the hand closes on the hilt, and home again; the guard and
@@ -104,13 +104,10 @@ test.describe('the carried jian', () => {
     }), { timeout: 30_000 }).toBe('parried');
   });
 
-  test('has a Guard button on a phone, in a fight, that guards while it is held, walking or not', async ({ page, isMobile }) => {
+  test('has a Guard button on a phone that guards while it is held', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the touch controls are the phone\'s');
     await swordsman(page);
-    // Guard is a fighting button (touchHud.ts): none out of a fight.
     const guard = page.getByRole('button', { name: /^Guard/ });
-    await expect(guard).toHaveCount(0);
-    await intoAFight(page);
     await expect(guard).toBeVisible();
     const box = (await guard.boundingBox())!;
     // At least the 44 px a thumb needs.
@@ -118,23 +115,7 @@ test.describe('the carried jian', () => {
     await guard.dispatchEvent('pointerdown', { pointerId: 7, pointerType: 'touch', isPrimary: true });
     // From the sheath the sword is drawn first; the guard rises once the hand has it.
     await expect.poll(async () => (await sword(page))!.guard, { timeout: 60_000 }).toBe(true);
-    // The other thumb walks with the stick, and the guard stays up.
-    const stick = page.getByRole('application', { name: /Walk: push the stick/ });
-    const pad = (await stick.boundingBox())!;
-    const start = (await where(page))!;
-    await page.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(pad.x + pad.width / 2, pad.y + pad.height / 2 - 40, { steps: 4 });
-    await expect
-      .poll(async () => {
-        const m = (await where(page))!;
-        return Math.hypot(m.x - start.x, m.z - start.z) > 0.5;
-      }, { timeout: 30_000 })
-      .toBe(true);
-    expect((await sword(page))!.guard).toBe(true);
-    // Lifting the Guard finger lowers it, the walking thumb still down.
     await guard.dispatchEvent('pointerup', { pointerId: 7, pointerType: 'touch', isPrimary: true });
     await expect.poll(async () => (await sword(page))!.guard).toBe(false);
-    await page.mouse.up();
   });
 });

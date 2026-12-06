@@ -406,7 +406,7 @@ const TOWN_PLAN: Record<string, PlannedBuilding[]> = {
  * (wilds.ts lays the roads; a walled town's start at its gates). Each keeps clear of every wall,
  * door and keeper, and of the well.
  */
-export const TOWN_LANES: Record<string, Record<string, [number, number][]>> = {
+const TOWN_LANES: Record<string, Record<string, [number, number][]>> = {
   azureFoothills: {
     main: [[0, 37.5], [0, -36.5]],
     // East between the stalls, then south-east between the apothecary and the tea house.

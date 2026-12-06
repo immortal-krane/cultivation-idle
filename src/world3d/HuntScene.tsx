@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import * as THREE from 'three';
 import { FOE_WINDUP_SEC, HERD_RETURN_SEC, KING_RETURN_SEC } from '../data/hunt';
 import { ALERT_SEC, type Foe, type HerdEvent } from './herd';
@@ -130,7 +130,7 @@ function FoeFigure({ foe, walker, targeted, ramp }: { foe: Foe; walker: Walker; 
       ) : (
         <mesh ref={card} position={[0, size.height / 2, 0]}>
           <planeGeometry args={[size.height, size.height]} />
-          <meshBasicMaterial ref={material} map={texture} transparent alphaTest={0.3} side={THREE.DoubleSide} toneMapped={false} forceSinglePass />
+          <meshBasicMaterial ref={material} map={texture} transparent alphaTest={0.3} side={THREE.DoubleSide} toneMapped={false} />
         </mesh>
       )}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
@@ -280,20 +280,8 @@ function BeastModel({ url, foe, height, ramp, turnedBy, onFallsByClip, onFail }:
 function Floats({ field }: { field: HuntField }) {
   const group = useRef<THREE.Group>(null);
   const live = useRef(new Map<number, THREE.Sprite>());
-  // Sprites kept between numbers, as CombatFx keeps its materials: thrown away with each number, the
-  // last one gone took its compiled shader with it, and the next blow compiled it again.
-  const spare = useRef<THREE.Sprite[]>([]);
   // Which effects this frame still has, one set reused every frame.
   const seenNow = useRef(new Set<number>());
-  useEffect(
-    () => () => {
-      for (const s of [...live.current.values(), ...spare.current]) {
-        s.material.map?.dispose();
-        s.material.dispose();
-      }
-    },
-    [],
-  );
   useFrame(() => {
     const g = group.current;
     if (!g) return;
@@ -303,8 +291,7 @@ function Floats({ field }: { field: HuntField }) {
       seen.add(f.id);
       let s = live.current.get(f.id);
       if (!s) {
-        s = spare.current.pop() ?? new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthTest: false, toneMapped: false }));
-        s.material.map = floatTexture(f);
+        s = new THREE.Sprite(new THREE.SpriteMaterial({ map: floatTexture(f), transparent: true, depthTest: false, toneMapped: false }));
         s.scale.set(1.6, 0.6, 1);
         s.renderOrder = 10;
         s.layers.set(NO_INK_LAYER);
@@ -319,8 +306,7 @@ function Floats({ field }: { field: HuntField }) {
       if (seen.has(id)) continue;
       g.remove(s);
       s.material.map?.dispose();
-      s.material.map = null;
-      spare.current.push(s);
+      s.material.dispose();
       live.current.delete(id);
     }
   });

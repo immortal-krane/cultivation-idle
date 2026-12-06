@@ -63,7 +63,7 @@ export function PlaqueMesh({ p }: { p: Plaque }) {
   return (
     <mesh position={[p.x, p.y, p.z]} rotation={[0, p.rot, 0]}>
       <planeGeometry args={[p.w, p.h]} />
-      <meshBasicMaterial map={texture} transparent={!p.text} alphaTest={p.text ? 0 : 0.4} toneMapped={false} side={THREE.DoubleSide} forceSinglePass />
+      <meshBasicMaterial map={texture} transparent={!p.text} alphaTest={p.text ? 0 : 0.4} toneMapped={false} side={THREE.DoubleSide} />
     </mesh>
   );
 }
