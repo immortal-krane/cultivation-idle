@@ -7,7 +7,7 @@ import { wounds } from '../../engine/systems/aroundFights';
 import { keyed } from '../keys';
 import { DAY_REAL_SEC } from '../../data/time';
 import { standingLabel } from '../../engine/systems/standing';
-import { raceOf } from '../../data/races';
+import { RACES, raceOf } from '../../data/races';
 import { CHARACTER_NAME_MAX } from '../../engine/systems/character';
 import { LIGHTNING_REFINEMENT_HP_PCT } from '../../engine/modifiers';
 import { ageless } from '../../engine/systems/beyondPath';
@@ -66,6 +66,7 @@ import { RootGifts } from '../RootGifts';
 import { DEED_WORDS, DRIFT_AT, NATURE_BY_ID } from '../../data/natures';
 import { ownNature, ownNatureBlocker } from '../../engine/systems/natures';
 import { NaturePicker } from './CharacterCreation';
+import { raceChoices, racesHidden } from '../../engine/systems/races';
 
 const CHARACTER_TAB_IDS = ['self', 'strength', 'bonuses', 'karma', 'records', 'almanac'] as const;
 const CHARACTER_TABS = [
@@ -221,11 +222,55 @@ function SelfTab() {
         <div className="col stack-4">
           {p.gender && <GenderPanel />}
           <NaturePanel />
+          <RacesPanel />
           <YourNamePanel />
           <TitlePanel />
         </div>
       </div>
     </>
+  );
+}
+
+/**
+ * Which races are open to you, readable during a life (Inirlan asked): creation shows the same only
+ * after a rebirth. The unfound ones fold away with their hints, as they do there.
+ */
+function RacesPanel() {
+  const s = useGame().state;
+  const open = raceChoices(s);
+  const hidden = racesHidden(s);
+  return (
+    <section className="panel col" aria-label="Races">
+      <div className="spread wrap">
+        <h3>Races</h3>
+        <span className="muted text-sm">
+          {open.length} of {RACES.length} open to you
+        </span>
+      </div>
+      <span className="muted text-sm detail-2">Any open race can be chosen at your next rebirth.</span>
+      <ul className="col stack-1 text-sm" style={{ margin: 0, paddingLeft: 18 }}>
+        {open.map((r) => (
+          <li key={r.id}>
+            {r.icon} <strong>{r.name}</strong>
+            {r.id === raceOf(s).id && <span className="muted"> · this life</span>}
+          </li>
+        ))}
+      </ul>
+      {hidden.length > 0 && (
+        <details className="text-sm">
+          <summary className="muted">
+            {hidden.length} more {hidden.length === 1 ? 'race' : 'races'} not yet found
+          </summary>
+          <ul className="col stack-1" style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+            {hidden.map((r) => (
+              <li key={r.id}>
+                {r.icon} <strong>{r.name}</strong>: <span className="muted">{r.find!.hint}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+    </section>
   );
 }
 
