@@ -16,6 +16,8 @@ export function RebirthScreen() {
   const s = game.state;
   const life = s.legacy.ending!;
   const oldAge = life.cause === 'oldAge';
+  // A season cultivator (data/rankedStart.ts): the next life is born at once with the season's fate.
+  const seasonal = s.legacy.seasonal;
 
   return (
     <div className="creation">
@@ -86,9 +88,9 @@ export function RebirthScreen() {
           <PerkShop />
         </section>
 
-        <CarryPanel />
-        <WheelChoices />
-        <DisciplineChoice />
+        {!seasonal && <CarryPanel />}
+        {!seasonal && <WheelChoices />}
+        {!seasonal && <DisciplineChoice />}
         <HandsKeptChoice />
         <KeptBeastChoice />
 
@@ -99,10 +101,12 @@ export function RebirthScreen() {
 
         <section className="panel row wrap">
           <span className="muted" style={{ flex: 1, minWidth: 200 }}>
-            Anything you do not spend now can still be spent when the wanderer tests your new roots.
+            {seasonal
+              ? 'In the season your next life is born at once, to the same fate as every other season cultivator, with your name and martial path. Imprints you keep can be spent on the Legacy page.'
+              : 'Anything you do not spend now can still be spent when the wanderer tests your new roots.'}
           </span>
-          <button className="primary" onClick={() => game.reincarnate()}>
-            Enter the wheel of reincarnation
+          <button className="primary" onClick={() => (seasonal ? game.turnSeasonWheel() : game.reincarnate())}>
+            {seasonal ? 'Begin your next season life' : 'Enter the wheel of reincarnation'}
           </button>
         </section>
       </div>

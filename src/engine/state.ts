@@ -246,6 +246,11 @@ export interface CarryState {
 }
 
 export interface LegacyState {
+  /**
+   * A Ranked Ascent season cultivator (engine/rankedAscent.ts), in every life it lives: each is born
+   * with the season's one fate, and the season's rules for the wheel apply (data/rankedStart.ts).
+   */
+  seasonal: boolean;
   /** What a life carries forward (engine/systems/carry.ts). */
   carry?: CarryState;
   /** Rings of Karma (systems/karmaRings.ts): karma moved each way, in every life. Never shrinks. */
@@ -3319,7 +3324,7 @@ export function createInitialState(seed: number, now: number): GameState {
     },
     caches: { day: -1, dug: [] },
     exchange: { week: -1, bought: [] },
-    legacy: { karmaRings: { merit: 0, sin: 0 }, heavenlyTreasures: [], lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, discipline: null, disciplinesKept: {}, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], secretBodies: [], inheritance: freshInheritance(), daoIdeas: {}, worlds: {}, sanctuaries: [], pinnedWorlds: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null, purity: {}, founded: null } },
+    legacy: { seasonal: false, karmaRings: { merit: 0, sin: 0 }, heavenlyTreasures: [], lives: 0, imprints: 0, totalImprints: 0, perks: {}, achievements: {}, pastLives: [], echoes: [], echoUid: 1, ending: null, highestRealm: 0, lifetime: { turned: 0, furthest: 0, bestClimb: 0 }, echo: null, vow: null, discipline: null, disciplinesKept: {}, seal: null, universe: { epoch: 0, shapes: [], begun: false, hours: 0 }, universe2: { epoch: 0, shapes: [], begun: false, hours: 0 }, nameInDao: null, remembered: { skills: {}, daos: {}, daoProgress: {} }, daoBuild: { combat: [], utility: [] }, clanLine: null, daoTrials: [], secretBodies: [], inheritance: freshInheritance(), daoIdeas: {}, worlds: {}, sanctuaries: [], pinnedWorlds: [], expeditions: [], bodyRoad: { highest: 0, won: [], inheritances: [], practised: [], mastery: {}, bloodline: null, bornTrait: null, purity: {}, founded: null } },
     codex: { items: {}, techniques: {}, beasts: {} },
     companions: { met: [], affinity: {}, giftDate: {}, timeDate: {}, partner: null, bond: 0, vowAt: null, dualCultivation: true, exes: [], tradeDay: {}, bonusPick: [], ask: null, askDay: -1, outing: null, outingDoneDay: -1, lift: {} },
     time: { worldSec: 0, onlineSec: 0, offlineSec: 0, realmSec: {} },

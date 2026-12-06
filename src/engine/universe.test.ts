@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MONSTERS } from '../data/combat';
 import { DAOS } from '../data/daos';
 import { ITEM_LIST, ITEMS } from '../data/items';
+import { SEASON_EPOCH_HOURS } from '../data/rankedStart';
 import { EPOCHS, UNIVERSE_REALM, UNIVERSES, type UniverseKey } from '../data/universe';
 import { Game } from './game';
 import { collectSources } from './modifiers';
@@ -366,5 +367,21 @@ describe('the works of a forming world', () => {
     expect(epochProject(next.state)!.works.find((w) => w.id === 'stone')!.given).toBe(true);
     // A life fresh from the wheel has nothing the other two ask for.
     expect(epochProject(next.state)!.works.filter((w) => !w.given).every((w) => w.blocker)).toBe(true);
+  });
+});
+
+describe('a season epoch (hentaiko)', () => {
+  it('forms in 12 hours in a Ranked Ascent season, and a regular one does not', () => {
+    const season = ancestor();
+    season.state.legacy.seasonal = true;
+    const regular = ancestor();
+    for (const g of [season, regular]) {
+      prepare(g);
+      expect(beginEpoch(g)).toBe(true);
+      tickUniverse(g, SEASON_EPOCH_HOURS * 3600);
+    }
+    expect(epochReady(season.state)).toBe(true);
+    expect(epochReady(regular.state)).toBe(false);
+    expect(currentEpoch(regular.state)!.hours).toBeGreaterThan(SEASON_EPOCH_HOURS);
   });
 });

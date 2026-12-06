@@ -1492,6 +1492,13 @@ function fillBugBatch163(raw: Raw): Raw {
   return raw;
 }
 
+/** Season rebirth (2026-12-05): no season cultivator existed in a save before it. Part of the 163 cutover (cutover163): it only fills what is missing. */
+function fillSeasonRebirth163(raw: Raw): Raw {
+  // Season rebirth (2026-12-05): no season cultivator existed in a save before it (season 1 was cleared).
+  if (raw.legacy) raw.legacy.seasonal ??= false;
+  return raw;
+}
+
 /**
  * The 163 cutover (2026-12-06). Four branches each took saves 162 -> 163 with a fill of their own: the
  * player bug batch, named roots, season rebirth and Treasures Under Heaven. A development save stamped
@@ -1502,7 +1509,7 @@ function fillBugBatch163(raw: Raw): Raw {
  * 164 -> 165.
  */
 function cutover163(raw: Raw): Raw {
-  for (const step of [fillNamedRoots163, fillBugBatch163]) raw = step(raw);
+  for (const step of [fillNamedRoots163, fillBugBatch163, seedHeavenlyTreasures, fillSeasonRebirth163]) raw = step(raw);
   return raw;
 }
 

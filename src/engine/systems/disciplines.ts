@@ -32,7 +32,8 @@ export function kept(state: GameState, id: DisciplineId): boolean {
 /** The number of the life about to begin, on the end-of-life screen (legacy.ts's nextLifeNumber). */
 const nextLife = (state: GameState) => state.legacy.lives + 2;
 
-export const disciplineOpen = (state: GameState) => nextLife(state) >= DISCIPLINE_FROM_LIFE;
+/** From the second life; never in a season, where every cultivator is born to the same fate and the wheel's choices are closed. */
+export const disciplineOpen = (state: GameState) => !state.legacy.seasonal && nextLife(state) >= DISCIPLINE_FROM_LIFE;
 
 /** Take up a discipline for the coming life, on the end-of-life screen; null for none. */
 export function chooseDiscipline(g: GameContext, id: string | null): boolean {

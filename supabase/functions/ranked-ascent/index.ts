@@ -133,6 +133,11 @@ Deno.serve(async (req) => {
       const { data: fresh } = await db.from('ranked_characters').select('revision, state, last_at').eq('user_id', userId).eq('season', seasonId).maybeSingle();
       return json({ error: 'built on an old revision', revision: fresh?.revision, lastAt: Number(fresh?.last_at), state: fresh?.state }, 409);
     }
+    // Firsts and season deeds, from this replay (src/engine/seasonMarks.ts). The segment is already
+    // stored, so a failure here only waits for the next one, which checks them all again.
+    if (!done?.repeat && (r.marks.firsts.length || r.marks.deeds.length)) {
+      await db.rpc('ranked_marks', { p_user: userId, p_season: seasonId, p_firsts: r.marks.firsts, p_deeds: r.marks.deeds });
+    }
     return json({ ...result, state: player });
   }
 

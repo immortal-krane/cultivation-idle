@@ -107,4 +107,91 @@ describe('playing a ranked season character', () => {
     expect(Math.abs(wallClock() - Date.now())).toBeLessThan(1_000);
     expect(Object.prototype.hasOwnProperty.call(game, 'meditate')).toBe(false);
   });
+
+  it('a burst of play past what one segment takes goes in two, and none of it is lost (onko342, 2026-12-05)', async () => {
+    let server = START;
+    const s = fakeServer(7, () => server);
+    const game = new Game(deserialize(s.player), 'ranked-test');
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: server }, s.send, () => server);
+    for (let i = 0; i < 2_500; i++) {
+      server += 10;
+      game.guide();
+    }
+    game.meditate();
+    server += 10_000;
+    game.update(play.clock());
+    await play.flush();
+    expect(play.status.problem).toBeNull();
+    await play.flush();
+    expect(play.status.problem).toBeNull();
+    expect(s.store.revision).toBe(2);
+    expect(deserialize(s.store.full).action?.type).toBe('meditate');
+  });
+
+  it('ten minutes of play a frame at a time: the server keeps what the page reached', async () => {
+    let server = START;
+    const s = fakeServer(3, () => server);
+    const game = new Game(deserialize(s.player), 'ranked-test');
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: server }, s.send, () => server);
+    server += 1_000;
+    game.guide();
+    game.meditate();
+    for (let i = 0; i < 10 * 60 * 4; i++) {
+      server += 250;
+      game.update(play.clock());
+      play.tick();
+      await Promise.resolve();
+    }
+    await play.flush();
+    const kept = deserialize(s.store.full);
+    expect(kept.action?.type).toBe('meditate');
+    expect(kept.player.stage).toBe(game.state.player.stage);
+    expect(kept.stats.qiCultivated).toBeGreaterThan(100);
+  });
+
+  it('an action that rolls dice goes to the server within seconds, and the page says a verdict is coming', async () => {
+    let server = START;
+    const s = fakeServer(8, () => server);
+    const game = new Game(deserialize(s.player), 'ranked-test');
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: server }, s.send, () => server);
+    server += 5_000;
+    game.meditate();
+    server += 1_000;
+    play.tick();
+    await Promise.resolve();
+    expect(s.store.calls).toBe(0);
+    game.listenInTeahouse();
+    play.tick();
+    expect(play.status.verdict).toBe(true);
+    for (let i = 0; i < 10 && s.store.revision === 0; i++) {
+      server += 250;
+      game.update(play.clock());
+      play.tick();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    expect(s.store.revision).toBe(1);
+    expect(server - START).toBeLessThan(10_000);
+    play.tick();
+    expect(play.status.verdict).toBe(false);
+  });
+
+  it('a segment a moment ahead of the server’s clock is sent again, not thrown away', async () => {
+    let server = START;
+    let ahead = 0;
+    const s = fakeServer(9, () => server);
+    const game = new Game(deserialize(s.player), 'ranked-test');
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: server }, s.send, () => server + ahead);
+    server += 10_000;
+    game.meditate();
+    ahead = 5_000;
+    server += 1_000;
+    await play.flush();
+    expect(s.store.revision).toBe(0);
+    expect(game.state.action?.type).toBe('meditate');
+    server += 6_000;
+    play.tick();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s.store.revision).toBe(1);
+    expect(deserialize(s.store.full).action?.type).toBe('meditate');
+  });
 });

@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { deserialize } from './save';
+import { deserialize, serialize, upgradeRaw } from './save';
+import { createInitialState, SAVE_VERSION } from './state';
+import { SEASON_CLOSED_CARRY } from '../data/rankedStart';
+import { perkBuyCheck } from './systems/legacy';
 import { commandBlocker, forPlayer, newRankedCharacter, replaySegment, segmentBlocker, type RankedSegment } from './rankedAscent';
 
 // Ranked Ascent (docs/VERIFIED-RANKING-PLAN.md, step 2): the server makes the character from its own
@@ -26,12 +29,17 @@ function segment(base: number, at0: number, extra: Partial<RankedSegment> = {}):
 describe('a ranked season character', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('is rolled from the server’s seed: the same seed gives the same fate, another seed another', () => {
+  it('is born with the season’s one hard fate whatever the server’s seed: the seed is only the luck to come', () => {
     const a = newRankedCharacter(77, START, choice);
     const b = newRankedCharacter(77, START, choice);
     const c = newRankedCharacter(78, START, choice);
     expect(a.hash).toBe(b.hash);
     expect(c.hash).not.toBe(a.hash);
+    for (const x of [a, c]) {
+      expect(x.state.player.root).toEqual({ grade: 'pseudo', elements: ['metal', 'wood', 'water', 'fire', 'earth'].map((element) => ({ element, purity: 30 })) });
+      expect(x.state.player.luck).toBe(1);
+      expect(x.state.player.physique).toBe('ordinaryBody');
+    }
     expect(a.state.player.name).toBe('Season');
     expect(a.state.legacy.lives).toBe(0);
     expect(() => newRankedCharacter(1, START, { ...choice, path: 'nonsense' as never })).toThrow(/martial path/);
@@ -92,5 +100,61 @@ describe('a ranked season character', () => {
     expect(mine.rng.seed).toBe(0);
     expect(born.state.rng.seed).not.toBe(0);
     expect(mine.player).toEqual(deserialize(born.json).player);
+  });
+});
+
+describe('the season’s wheel', () => {
+  /** A season cultivator at `realm`, as the server holds it. */
+  function at(realm: number, pastRealms: number[] = []): string {
+    const s = deserialize(newRankedCharacter(5, START, choice).json);
+    s.player.realm = realm;
+    s.player.stage = 0;
+    for (const r of pastRealms) s.legacy.pastLives.push({ ...(s.legacy.pastLives[0] ?? {}), life: s.legacy.pastLives.length + 1, realm: r } as never);
+    return JSON.stringify(s);
+  }
+  const wheel = (json: string, ops: [string, unknown[]][]) =>
+    deserialize(replaySegment(json, START, { id: 'seg-wheel-0001', base: 0, endAt: START + 60_000, commands: ops.map(([op, args], i) => ({ at: START + 1_000 * (i + 1), op, args })), hash: '' }).json);
+
+  it('from Nascent Soul a life ends and the next is born to the same fate; fate perks stay closed', () => {
+    const s = wheel(at(4), [['endLife', []], ['buyPerk', ['innateLuck']], ['buyPerk', ['cultivationMemory']], ['turnSeasonWheel', []]]);
+    expect(s.legacy.lives).toBe(1);
+    expect(s.legacy.seasonal).toBe(true);
+    expect(s.legacy.ending).toBeNull();
+    expect(s.player.realm).toBe(0);
+    expect(s.player.name).toBe('Season');
+    expect(s.player.root).toEqual({ grade: 'pseudo', elements: ['metal', 'wood', 'water', 'fire', 'earth'].map((element) => ({ element, purity: 30 })) });
+    expect(s.player.luck).toBe(1);
+    expect(s.player.physique).toBe('ordinaryBody');
+    expect(s.legacy.perks.cultivationMemory).toBe(1);
+    expect(s.legacy.perks.innateLuck ?? 0).toBe(0);
+  });
+
+  it('carried perks stay closed in a season, and open outside one', () => {
+    const season = createInitialState(1, START);
+    season.legacy.seasonal = true;
+    const regular = createInitialState(1, START);
+    for (const id of SEASON_CLOSED_CARRY) {
+      expect(perkBuyCheck(season, id).reason, id).toMatch(/Closed in a season/);
+      expect(perkBuyCheck(regular, id).reason ?? '', id).not.toMatch(/Closed in a season/);
+    }
+  });
+
+  it('no life ends before Nascent Soul, nor at a realm an earlier life already ended at', () => {
+    expect(wheel(at(3), [['endLife', []]]).legacy.ending).toBeNull();
+    expect(wheel(at(4, [4]), [['endLife', []]]).legacy.ending).toBeNull();
+    expect(wheel(at(5, [4]), [['endLife', []]]).legacy.ending).not.toBeNull();
+    // The ordinary wheel, with its creation screen, is never a season command.
+    expect(commandBlocker({ at: START, op: 'reincarnate', args: [] })).toMatch(/not allowed/);
+  });
+});
+
+describe('saves from before the season’s wheel', () => {
+  it('are no season cultivator', () => {
+    const raw = JSON.parse(serialize(createInitialState(1, START)));
+    delete raw.legacy.seasonal;
+    raw.version = 162;
+    const out = upgradeRaw(raw);
+    expect(out.version).toBe(SAVE_VERSION);
+    expect(out.legacy.seasonal).toBe(false);
   });
 });
