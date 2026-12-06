@@ -19,7 +19,7 @@ export function AccountChip() {
   // A season cultivator is checked by the server, not synced (platform/rankedAscent.ts).
   const ranked = snap.ranked?.status;
   const label = ranked
-    ? { icon: '🏔️', text: ranked.problem ? 'Season: not checked' : 'Ranked season', className: ranked.problem ? 'warning-text' : 'jade' }
+    ? { icon: '🏔️', text: ranked.problem ? 'Season: not checked' : ranked.verdict ? 'Season: awaiting verdict' : 'Ranked season', className: ranked.problem ? 'warning-text' : 'jade' }
     : snap.guest
       ? { icon: '📱', text: 'Guest', className: 'muted' }
       : SYNC_LABEL[snap.sync.state];
@@ -38,6 +38,7 @@ export function AccountChip() {
               <span className="faint">
                 {ranked.checkedAt ? `The server last checked your play at ${new Date(ranked.checkedAt).toLocaleTimeString()}.` : 'The server checks your play every few minutes.'}
               </span>
+              {ranked.verdict && <span className="faint">Something you did rolled the dice: the server's verdict arrives in a moment, and it is the one that counts.</span>}
               {ranked.corrected && <span className="faint">Its rolls went otherwise than this page guessed, so its result replaced the page's.</span>}
               {ranked.refused.length > 0 && <span className="warning-text">Not allowed in a season: {ranked.refused.join('; ')}.</span>}
               {ranked.problem && <span className="warning-text">{ranked.problem}</span>}

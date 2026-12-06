@@ -1,3 +1,4 @@
+import { SEASON_BARRED_PERKS, SEASON_CLOSED_CARRY, SEASON_REBIRTH_REALM } from '../../data/rankedStart';
 import { STORY_BEAT_BY_ID } from '../../data/story';
 import { roadLegacy } from './bodyRoad';
 import { soulImprints } from '../../data/soul';
@@ -32,6 +33,7 @@ import {
 } from '../../data/legacy';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, realmTitle, SOUL_STRENGTHS } from '../../data/realms';
 import { UNIVERSES, type UniverseKey } from '../../data/universe';
+import { epochHours } from './universe';
 import { COMPANION_BY_ID, ETERNAL_VOW_AFFINITY, ETERNAL_VOW_LEVEL, RIVAL_COURT_RELATION } from '../../data/companions';
 import { pronouns } from '../../data/pronouns';
 import { bondLevel } from './companions';
@@ -247,10 +249,11 @@ export function rebirthLedger(state: GameState): RebirthLedger {
     const u = which === 'first' ? state.legacy.universe : state.legacy.universe2;
     const epoch = UNIVERSES[which].epochs[u.epoch];
     if (!u.begun || !epoch) continue;
-    const left = Math.max(0, epoch.hours - u.hours);
+    const hours = epochHours(state, epoch);
+    const left = Math.max(0, hours - u.hours);
     keep.push(
       left > 0
-        ? `The ${epoch.name}, underway: its ${Math.round(u.hours)} of ${epoch.hours} hours, and it goes on taking shape from your first day (the next epoch still waits for ${realmTitle(UNIVERSES[which].realm)})`
+        ? `The ${epoch.name}, underway: its ${Math.round(u.hours)} of ${hours} hours, and it goes on taking shape from your first day (the next epoch still waits for ${realmTitle(UNIVERSES[which].realm)})`
         : `The ${epoch.name}, whole: its shape can be chosen in the next life`,
     );
   }
@@ -293,6 +296,11 @@ export function rebirthLedger(state: GameState): RebirthLedger {
     gain.push(`Left in the world, to be met in a later life: ${[...named, ...lines, ...art].join(', ')}`);
   }
   const next = nextLifeNumber(state);
+  // A season's lives are all born to its one fate: no echoes or vows (data/rankedStart.ts).
+  if (state.legacy.seasonal) {
+    gain.push("The next life at once, born to the season's fate, with your name and martial path");
+    return { keep, lose, gain };
+  }
   if (next < ECHO_FROM_LIFE) gain.push(`Echoes open at your ${ordinal(ECHO_FROM_LIFE)} life: a gift chosen at each birth`);
   else if (next === ECHO_FROM_LIFE) gain.push('Echoes open: choose a gift for the next life');
   if (next >= ECHO_FROM_LIFE && next < VOW_FROM_LIFE) gain.push(`Vows open at your ${ordinal(VOW_FROM_LIFE)} life: a hardship sworn for more imprints`);
@@ -310,6 +318,12 @@ export function lifeImprints(state: GameState, cause: PastLife['cause']): number
 export function voluntaryCheck(state: GameState): { ok: boolean; reason?: string } {
   if (!state.created || state.legacy.ending) return { ok: false, reason: 'This life has already ended' };
   if (state.player.realm < VOLUNTARY_REALM_REQ) return { ok: false, reason: `Requires ${realmTitle(VOLUNTARY_REALM_REQ)}` };
+  // A season's wheel (data/rankedStart.ts): from Nascent Soul, and each life deeper than any before it.
+  if (state.legacy.seasonal) {
+    if (state.player.realm < SEASON_REBIRTH_REALM) return { ok: false, reason: `In a season, requires ${realmTitle(SEASON_REBIRTH_REALM)}` };
+    const deepest = Math.max(-1, ...state.legacy.pastLives.map((l) => l.realm));
+    if (state.player.realm <= deepest) return { ok: false, reason: `In a season, go deeper than ${realmTitle(deepest)}, where an earlier life ended` };
+  }
   return { ok: true };
 }
 
@@ -510,6 +524,8 @@ export function perkBuyCheck(state: GameState, id: string): { ok: boolean; reaso
   if (!perk) return { ok: false, reason: 'Unknown perk', cost: null };
   const rank = perkRank(state, id);
   if (rank >= perk.maxRank) return { ok: false, reason: 'Mastered', cost: null };
+  if (state.legacy.seasonal && SEASON_BARRED_PERKS.includes(id)) return { ok: false, reason: 'Closed in a season: every season cultivator is born with the same fate', cost: null };
+  if (state.legacy.seasonal && (SEASON_CLOSED_CARRY as string[]).includes(id)) return { ok: false, reason: 'Closed in a season: what it carries is chosen in ways the season cannot check', cost: null };
   // The imprint tree: a node grows from one nearer the soul, which must have a rank first. A rank
   // already held stands, so a perk bought before the tree existed can still be raised.
   const node = TREE_BY_PERK[id];

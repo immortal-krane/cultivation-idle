@@ -14,15 +14,17 @@
 // client's.
 
 import { MANUALS, STARTER_MANUALS } from '../data/manuals';
+import { seasonStart } from '../data/rankedStart';
 import type { Gender } from '../data/pronouns';
 import { MARTIAL_PATHS, type MartialPathId } from '../data/types';
 import { withClock } from './clock';
 import { Game, MAX_OFFLINE_SEC } from './game';
 import { deserialize, serialize } from './save';
 import { createInitialState, type GameState } from './state';
-import { rollPhysique, rollSpiritRoot } from './systems/character';
 import { manualCompatibility } from './systems/cultivation';
-import { rollInnateLuck } from './systems/luck';
+import { seasonMarks } from './seasonMarks';
+
+export { SEASON_DEEDS, firstWords, seasonMarks } from './seasonMarks';
 
 /** The game version this engine is: a season replays only with the version it pinned. */
 export const RANKED_ENGINE_VERSION: string = __APP_VERSION__;
@@ -54,7 +56,7 @@ export interface RankedSegment {
   hash: string;
 }
 
-/** What the player chooses at a season's start; the rest is heaven's, rolled by the server. */
+/** What the player chooses at a season's start: who, and which path. The fate is the same for all (data/rankedStart.ts). */
 export interface RankedChoice {
   name: string;
   gender: Gender;
@@ -69,18 +71,24 @@ export interface RankedChoice {
  */
 const BLOCKED = new Set([
   'constructor', 'emit', 'log', 'guard', 'mods', 'invalidate', 'dispose', 'update', 'step', 'simulate', 'tickRealTime',
-  'catchUp', 'catchingUp', 'startCatchUp', 'settleAfterAway', 'createCharacter', 'endLife', 'reincarnate',
+  'catchUp', 'catchingUp', 'startCatchUp', 'settleAfterAway', 'createCharacter', 'reincarnate',
   'replaceState', 'hardReset', 'save', 'saveNow', 'exportSave', 'importSave', 'giftSent', 'receiveGift',
   'tradeWithFriend', 'payReceipts', 'earnHallReward', 'payHallGift', 'sendSectGift', 'pickBonusFriend',
-  'setRanked', 'setProfileStatus', 'setBio', 'strikeCalamity', 'challengeCultivator', 'buyPerk',
+  'setRanked', 'setProfileStatus', 'setBio', 'strikeCalamity', 'challengeCultivator',
   'rewriteFateRoot', 'rewriteFatePhysique', 'rewriteFateRace', 'chooseEcho', 'chooseVow', 'letEchoRest', 'carryChoose', 'visitDisciple',
 ]);
 const BLOCKED_WORDS = /save|import|export|gift|receipt|friend|ranked|profile|supporter|reset|replace|reincarnat|legacy|perk/i;
+/**
+ * The season's wheel (data/rankedStart.ts): ending a life by choice, engraving perks with its imprints,
+ * and the next life born to the same fate. The engine keeps the season's rules for each (a season life
+ * ends only from Nascent Soul and deeper than any before it; perks that change the fate are closed).
+ */
+const SEASON_WHEEL = new Set(['endLife', 'buyPerk', 'turnSeasonWheel']);
 
 /** Why a command cannot be replayed, or null when it can. */
 export function commandBlocker(cmd: RankedCommand): string | null {
   if (!cmd || typeof cmd.op !== 'string' || !/^[a-z][A-Za-z0-9]*$/.test(cmd.op)) return 'not a command';
-  if (BLOCKED.has(cmd.op) || BLOCKED_WORDS.test(cmd.op)) return `${cmd.op} is not allowed in a ranked season`;
+  if (!SEASON_WHEEL.has(cmd.op) && (BLOCKED.has(cmd.op) || BLOCKED_WORDS.test(cmd.op))) return `${cmd.op} is not allowed in a ranked season`;
   if (typeof (Game.prototype as unknown as Record<string, unknown>)[cmd.op] !== 'function') return `${cmd.op} is not a command`;
   if (!Array.isArray(cmd.args) || cmd.args.length > 8) return 'bad arguments';
   if (JSON.stringify(cmd.args).length > 4_000) return 'arguments too long';
@@ -108,21 +116,22 @@ export function choiceBlocker(c: RankedChoice): string | null {
 }
 
 /**
- * A season character, made as the creation screen makes one but with heaven's roll from the server's
- * seed: a first life, a human, no legacy. Its manual is the starter that best suits the root it was
- * dealt; the player may change it with `setManual` in the first segment, as on any first day.
+ * A season character, made as the creation screen makes one but with the season's one fate
+ * (data/rankedStart.ts): a first life, a human, no legacy, and no roll at birth, so every season
+ * cultivator starts the same. The server's seed is the rest of the life's luck. Its manual
+ * is the starter that best suits the root; the player may change it with `setManual` in the first
+ * segment, as on any first day.
  */
 export function newRankedCharacter(seed: number, now: number, choice: RankedChoice): { state: GameState; json: string; hash: string } {
   const why = choiceBlocker(choice);
   if (why) throw new Error(`Choose ${why}.`);
   return withClock(() => now, () => {
     const state = createInitialState(seed, now);
-    const fate = { seed: (seed ^ 0x5eed5eed) | 0 };
-    const root = rollSpiritRoot(fate);
-    const physique = rollPhysique(fate);
-    const luck = rollInnateLuck(fate);
+    const { root, physique, luck } = seasonStart();
     const manual = [...STARTER_MANUALS].sort((a, b) => manualCompatibility(root, b).mult - manualCompatibility(root, a).mult)[0];
     const game = new Game(state, 'ranked');
+    // Marked before the first life begins, so the season's rules hold in it and every life after.
+    state.legacy.seasonal = true;
     game.createCharacter({ name: choice.name.trim(), gender: choice.gender, root, physique, luck, manual: MANUALS[manual] ? manual : STARTER_MANUALS[0], path: choice.path, race: 'human' });
     game.update(now);
     const json = serialize(game.state);
@@ -156,6 +165,8 @@ export interface SegmentResult {
   refused: { index: number; why: string }[];
   realm: number;
   stage: number;
+  /** The firsts this cultivator could claim and the deeds it has done, read from the replay (seasonMarks.ts). */
+  marks: { firsts: string[]; deeds: string[] };
 }
 
 /** Why a segment cannot be replayed on this revision at all, or null. */
@@ -198,7 +209,7 @@ export function replaySegment(revisionJson: string, lastAt: number, seg: RankedS
     const json = serialize(game.state);
     // Hashed as it will be read back, so the page and the server compare like with like.
     const hash = hashState(deserialize(json));
-    return { json, hash, matched: hash === seg.hash, refused, realm: game.state.player.realm, stage: game.state.player.stage };
+    return { json, hash, matched: hash === seg.hash, refused, realm: game.state.player.realm, stage: game.state.player.stage, marks: seasonMarks(game.state) };
   });
 }
 

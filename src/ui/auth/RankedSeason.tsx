@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 import { PATHS } from '../../data/combat';
 import { GENDER_INFO, type Gender } from '../../data/pronouns';
+import { SEASON_FORTUNE, SEASON_PURITY, SEASON_REBIRTH_REALM } from '../../data/rankedStart';
+import { REALMS } from '../../data/realms';
 import { MARTIAL_PATHS, type MartialPathId } from '../../data/types';
-import { hasRankedCharacter, openSeason, type RankedSeason } from '../../platform/rankedAscent';
+import { hasRankedCharacter, openSeason, upcomingSeason, type RankedSeason } from '../../platform/rankedAscent';
 import { session } from '../../platform/session';
 
 /**
  * Ranked Ascent on the roster (docs/VERIFIED-RANKING-PLAN.md, step 3): the season open now, and your
- * season cultivator in it. Shown only while a season is open. A season cultivator is a first life
- * whose fate the server rolls; the server checks every few minutes of play by replaying it.
+ * season cultivator in it. Shown while a season is open, and for two weeks before one opens, counting
+ * down, so everyone can begin at the same moment. A season cultivator is a first life
+ * born with the same hard fate as everyone's (data/rankedStart.ts); the server checks every few
+ * minutes of play by replaying it.
  */
 export function RankedSeasonCard({ busy, run }: { busy: boolean; run: (fn: () => Promise<string | null | void>) => void }) {
   const [season, setSeason] = useState<RankedSeason | null>(null);
@@ -17,28 +21,51 @@ export function RankedSeasonCard({ busy, run }: { busy: boolean; run: (fn: () =>
   const [gender, setGender] = useState<Gender>('female');
   const [path, setPath] = useState<MartialPathId>('jian');
 
+  // Which season, and whether it is open yet; looked for again when a countdown reaches the start.
+  const [look, setLook] = useState(0);
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     let live = true;
-    void openSeason().then(async (s) => {
+    void (async () => {
+      const open = await openSeason().catch(() => null);
+      const s = open ?? (await upcomingSeason().catch(() => null));
       if (!live || !s) return;
       setSeason(s);
-      const has = await hasRankedCharacter(s.id).catch(() => false);
+      const has = open ? await hasRankedCharacter(s.id).catch(() => false) : false;
       if (live) setMine(has);
-    });
+    })();
     return () => {
       live = false;
     };
-  }, []);
+  }, [look]);
+  const waiting = !!season && now < season.startsAt;
+  useEffect(() => {
+    if (!waiting) return;
+    const t = setInterval(() => {
+      const t2 = Date.now();
+      setNow(t2);
+      if (season && t2 >= season.startsAt) setLook((n) => n + 1);
+    }, 1000);
+    return () => clearInterval(t);
+  }, [waiting, season]);
 
   if (!season || mine === null) return null;
   const ends = new Date(season.endsAt).toLocaleDateString();
+  const opens = new Date(season.startsAt).toLocaleString([], { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   return (
     <section className="panel col ranked-season backdrop-plate" aria-label="Ranked Ascent" style={{ gap: 8 }}>
       <h2 className="slot-name">Ranked Ascent</h2>
       <span className="muted text-sm">
-        A season to {ends}. A new first life whose fate the server rolls, with no legacy, gifts or imports. Every few minutes the server replays what
-        you did and keeps its own result, so the season board shows only what was earned.
+        A season to {ends}. A new first life, born like everyone else in the season: a Pseudo Root of all five elements at purity {SEASON_PURITY}, fortune {SEASON_FORTUNE} and an ordinary body, with no legacy, gifts or imports. Every few minutes the server replays what
+        you did and keeps its own result, so the season board shows only what was earned. Be the first to a realm or to slay a boss, and do the season deeds, for
+        marks beside your name (listed on the Heavenly Ranking). From {REALMS[SEASON_REBIRTH_REALM].name} you may end a life and be born again to the same fate,
+        each time from deeper than before; the board keeps your furthest.
       </span>
+      {waiting && (
+        <span className="text-sm" role="timer" aria-live="off">
+          Opens {opens}, in <strong>{untilWords(season.startsAt - now)}</strong>. Everyone begins at the same moment: fill in your cultivator now, and Begin opens at the start.
+        </span>
+      )}
       {mine ? (
         <button className="primary" disabled={busy} onClick={() => run(() => session.playRanked(season.id, null))}>
           Play your season cultivator
@@ -49,6 +76,7 @@ export function RankedSeasonCard({ busy, run }: { busy: boolean; run: (fn: () =>
           style={{ gap: 8, alignItems: 'end' }}
           onSubmit={(e) => {
             e.preventDefault();
+            if (waiting) return;
             run(() => session.playRanked(season.id, { name: name.trim(), gender, path }));
           }}
         >
@@ -76,11 +104,23 @@ export function RankedSeasonCard({ busy, run }: { busy: boolean; run: (fn: () =>
               ))}
             </select>
           </label>
-          <button className="primary" type="submit" disabled={busy || !name.trim()}>
+          <button className="primary" type="submit" disabled={busy || waiting || !name.trim()}>
             Begin a season cultivator
           </button>
         </form>
       )}
     </section>
   );
+}
+
+/** Time to the start in words: 3 d 4 h, 2 h 14 min, 4 min 09 s. */
+function untilWords(ms: number): string {
+  const sec = Math.max(0, Math.ceil(ms / 1000));
+  const d = Math.floor(sec / 86400);
+  const h = Math.floor((sec % 86400) / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (d > 0) return `${d} d ${h} h`;
+  if (h > 0) return `${h} h ${m} min`;
+  return `${m} min ${String(s).padStart(2, '0')} s`;
 }

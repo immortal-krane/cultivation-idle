@@ -1,6 +1,25 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Ranked Ascent starts again, the same for everyone",
+    "intro": "Ranked Ascent (Your Cultivators, the Ranked Ascent card)",
+    "sections": [
+      {
+        "heading": "What changed",
+        "items": [
+          "Everyone starts from the same hard fate, as you asked: a Pseudo Root of all five elements at purity 30, the lowest fortune and an ordinary body. Only your name, who you are and your martial path are chosen.",
+          "Season challenges: the first to reach each realm from Foundation Establishment on, and the first to slay each boss, takes a mark beside their name. Nine season deeds anyone can earn, such as reaching Core Formation without a failed breakthrough. The list is under the Ranked Ascent board; the order of the board does not change.",
+          "Limited rebirth, as you asked: from Nascent Soul a season cultivator may end a life and be born again to the same fate, with the imprints for perks that leave the fate alone. Each rebirth must come from deeper than the last, so there is no looping at Core Formation (we simulated it: that was a quarter faster than one life). The board keeps your furthest realm.",
+          "The season card counts down to the start, so everyone begins at the same moment. Fill in your cultivator early; Begin opens at the start.",
+          "A breakthrough or anything else that rolls the dice goes to the server at once, and the corner chip says its verdict is coming, so a result is no longer shown and then undone minutes later.",
+          "Fixed: the season’s server check lost your play and filled the Chronicle with “run is not a function”. What you play now always reaches the server, however busy the moment.",
+          "The first season starts again from nothing, so the three cultivators made this morning are gone."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Twelve new races",
     "intro": "New races (found by deeds, chosen when you make a new life; your race's gift is on the Character page)",
     "sections": [
@@ -1038,84 +1057,6 @@
         "heading": "Heaven's fetters (from Dao Ancestor)",
         "items": [
           "Before each breakthrough, break heaven's fetters one by one for a lasting bonus, hide your strength to cool its notice, and stop before its hand closes. Or let it play itself."
-        ]
-      }
-    ],
-    "next": "more of the 3D world, Blackwind Marsh first."
-  },
-  {
-    "date": "2026-11-22",
-    "title": "Small things that save time",
-    "intro": "What you voted for most: fewer clicks for the things you do every day, and time away that tells you the truth.",
-    "sections": [
-      {
-        "heading": "The queue",
-        "items": [
-          "A missing ingredient in a batch plan has a Go button that opens the exact beast, gathering spot or recipe it comes from. A bar at the top counts what you hold, and Back returns you to the same plan and amount.",
-          "A stuck job says what it lacks and how many. Plan the missing puts the crafts that make it just before it, and the job starts again the moment the ingredients arrive. A paused queue stays paused.",
-          "The queue leads with one line: what is running, what comes next, and the first thing that will stop it: done in, runs short in, or needs you.",
-          "Keep your queue as a named routine and load it again in two presses. It works out the gathering again from what you hold, so loading it twice never counts the same stock twice.",
-          "Again queues the last batch or hunt anew, and R does the same from any page.",
-          "Change a queued job's amount, reserve or hours in place with the pencil.",
-          "A beast's card can hunt until you hold enough of one drop, with a kill limit, the real chance per kill and an estimate of how long."
-        ]
-      },
-      {
-        "heading": "Goals and amounts",
-        "items": [
-          "Tracked goals have a Plan button that opens the recipe with \"until I hold\" set, or says the queue already makes enough.",
-          "Set a low-stock suggestion on any item in the Storage Ring: \"Refining Stone: 1 left. Back to 20?\" It never buys or queues by itself.",
-          "Feed a beast to the next level or to your taming limit in one press. Markets and sect vaults offer exactly what your goal or plan still needs.",
-          "Claim every finished daily task at once, from the Almanac or straight from Overview."
-        ]
-      },
-      {
-        "heading": "Cultivation",
-        "items": [
-          "Qi, Body and Soul each have a line: what you are training, when the next result comes, and what will stop you first.",
-          "The breakthrough keeps the pills you ticked. Brew it takes you to the recipe and back to the panel as you left it.",
-          "A pill in the Storage Ring says what one would give you now, and your toxicity before and after.",
-          "At Simple detail, a short line beside the breakthrough, feeding treasures and binding a beast says what is at stake."
-        ]
-      },
-      {
-        "heading": "Crafts, fields and storage",
-        "items": [
-          "New recipe filters: one ingredient short, and for a goal. Each recipe names the other recipes for the same thing, and the queue opens on your last recipe and amount.",
-          "Plant every empty field in one press. A field says when auto-replant stopped for want of seeds.",
-          "An egg in the Storage Ring names the free incubator. The Gu page names the first loss coming.",
-          "Mark junk by pressing items in a row, and an Already learned filter. Junk sales keep back what a goal, a suggestion or the queue still needs.",
-          "The devour list can tick the best meals that fit before the cap, and the Storage Ring moves to the next item when one runs out."
-        ]
-      },
-      {
-        "heading": "Combat, sect and worlds",
-        "items": [
-          "Dungeons, the Body trial and every profession page can put on a saved gear set, and Put back what you had afterwards.",
-          "Dungeon runs can stop once you hold a drop you want, or at your healing reserve.",
-          "Claim every finished sect mission at once, and send several disciples on one errand.",
-          "Arts filter by close to next mastery, and remember your filters.",
-          "The Cave Abode names the next room to build up, and The Three Thousand the next world to move forward."
-        ]
-      },
-      {
-        "heading": "Getting around",
-        "items": [
-          "Order again at restaurants, recent places on the map, and a market opened from a plan finds the item for you.",
-          "Quick Search shows where it last took you. Number keys pick story and opportunity choices.",
-          "Active cards say In use, Contemplating, At your side or Ready, not only a coloured border.",
-          "Compact view in Settings: tighter spacing on every page, nothing hidden.",
-          "The game offers once to keep a pill up while meditating, to eat while tempering, and to keep your gear as a set, when each would have helped."
-        ]
-      },
-      {
-        "heading": "Time away",
-        "items": [
-          "The away report tells real work from the default activity filling in and from the queue waiting, says why it waited, and opens the queue on the fix.",
-          "Remind me on secret realm openings and the world boss's return, with reminders switched on.",
-          "Routine queue and craft lines within a minute gather into one Chronicle line.",
-          "Standing answers: always accept Martial Stage challenges that do not stake a setback, and always give your usual free answer to an encounter you have met three times. Undo them on the Character page.",
-          "Warnings ahead, each a switch in Settings and off until you choose: lifespan, festivals, the world boss, the end of a seclusion, a favourable tide."
         ]
       }
     ],

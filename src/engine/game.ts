@@ -42,10 +42,11 @@ import { MONSTERS, PATHS, REGIONS, TECHNIQUES } from '../data/combat';
 import { techniqueReached, woundBlocker } from './systems/combat';
 import type { PaceId } from '../data/cycles';
 import { DAOS, type DaoId, DAO_AUTO_THRESHOLDS, DAO_QUEUE_MAX } from '../data/daos';
-import { MANUALS } from '../data/manuals';
+import { MANUALS, STARTER_MANUALS } from '../data/manuals';
+import { seasonStart } from '../data/rankedStart';
 import type { SeclusionFocus } from '../data/seclusion';
 import { SKILL_ACTIONS } from '../data/skills';
-import type { EquipSlot, PathId, RootGrade, SkillId } from '../data/types';
+import { MARTIAL_PATHS, type EquipSlot, type MartialPathId, type PathId, type RootGrade, type SkillId } from '../data/types';
 import { computeTotals, pathLevel } from './modifiers';
 import { newSeed } from './rng';
 import { clearStorage, exportString, importString, loadFromStorage, saveToStorage } from './save';
@@ -67,7 +68,7 @@ import { autoPlay, playStoryCraft, playStoryFight, type StoryFightResult } from 
 import type { Stance } from '../data/storyPlay';
 import { chooseBeat, currentBeat, dismissBeat, markRead, rollOrigin, storyForExistingSave, tickStory, worldRemembers } from './systems/story';
 import { awakenByWeapon, isPathAwakened, learnAllReachedArts, learnReachedArts, newCombatState, pauseDungeon, resumeBlocker, resumeDungeon, startDungeon, stopAfterThisRun, tickCombat } from './systems/combat';
-import { attemptBreakthrough, finishStorm, stormBolt, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
+import { attemptBreakthrough, finishStorm, manualCompatibility, stormBolt, tickCultivation, type BreakthroughOutcome } from './systems/cultivation';
 import { favourAtOnce } from './systems/favours';
 import { tickExpeditions, sendExpedition } from './systems/expeditions';
 import { setSanctuary } from './systems/sanctuaries';
@@ -2860,12 +2861,37 @@ export class Game implements GameContext {
 
   /** Step onto the wheel: begin character creation for the next life. */
   reincarnate(): void {
+    // A season cultivator has no creation screen: the season's wheel bears the next life at once.
+    if (this.state.legacy.seasonal) return this.turnSeasonWheel();
     const next = rebirthState(this.state);
     if (!next) return;
     this.state = next;
     this.offlineSummary = null;
     this.tribulationReport = null;
     this.log(`Life ${next.legacy.lives + 1} begins. The wanderer waits at the crossroads once more.`, 'realm');
+    this.commit();
+    this.save();
+  }
+
+  /**
+   * A season cultivator steps onto the wheel (data/rankedStart.ts): the next life is born at once, with
+   * the season's one fate, the same name, who you are and martial path, and the starter manual that
+   * suits the root. No creation screen: in a season there is nothing to choose.
+   */
+  turnSeasonWheel(): void {
+    const old = this.state;
+    if (!old.legacy.seasonal || !old.legacy.ending) return;
+    const { name, gender, activePath } = old.player;
+    const path: MartialPathId = (MARTIAL_PATHS as readonly string[]).includes(activePath) ? (activePath as MartialPathId) : 'jian';
+    const next = rebirthState(old);
+    if (!next) return;
+    this.state = next;
+    this.offlineSummary = null;
+    this.tribulationReport = null;
+    const { root, physique, luck } = seasonStart();
+    const manual = [...STARTER_MANUALS].sort((a, b) => manualCompatibility(root, b).mult - manualCompatibility(root, a).mult)[0];
+    this.createCharacter({ name, gender, root, physique, luck, manual: MANUALS[manual] ? manual : STARTER_MANUALS[0], path, race: 'human' });
+    this.log(`Life ${next.legacy.lives + 1} of the season begins, born to the same fate as every other.`, 'realm');
     this.commit();
     this.save();
   }

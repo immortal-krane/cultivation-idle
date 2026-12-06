@@ -9,6 +9,7 @@ import {
   epochDaoNames,
   epochLevels,
   epochOffering,
+  epochHours,
   epochReady,
   myriadDaos,
   smallDaos,
@@ -221,7 +222,7 @@ function EpochWorks({ which }: { which: UniverseKey }) {
       </span>
       <ul className="overview-list">
         {project.works.map((w) => {
-          const after = Math.min(epoch.hours, u.hours + project.hoursEach);
+          const after = Math.min(epochHours(s, epoch), u.hours + project.hoursEach);
           return (
             <li key={w.id} className="spread wrap" style={{ gap: 8 }}>
               <span className="col">
@@ -245,8 +246,8 @@ function EpochWorks({ which }: { which: UniverseKey }) {
                         {w.takes.length > 0 && <>: {w.takes.map((t) => `${t.qty} ${ITEMS[t.itemId].name}`).join(', ')}</>}.
                       </span>
                       <span className="text-sm">
-                        The {epoch.name} takes {each} of its shape at once: {duration(((epoch.hours - u.hours) * 3600) / shapingSpeed(s))} left becomes{' '}
-                        {duration(((epoch.hours - after) * 3600) / shapingSpeed(s))}. It cannot be given twice to one epoch, and nothing is returned.
+                        The {epoch.name} takes {each} of its shape at once: {duration(((epochHours(s, epoch) - u.hours) * 3600) / shapingSpeed(s))} left becomes{' '}
+                        {duration(((epochHours(s, epoch) - after) * 3600) / shapingSpeed(s))}. It cannot be given twice to one epoch, and nothing is returned.
                       </span>
                     </div>
                   }
@@ -302,7 +303,7 @@ function EpochUnderway({ which }: { which: UniverseKey }) {
         </div>
       ) : u.begun ? (
         <div className="col" style={{ gap: 6 }}>
-          <Bar value={u.hours} max={epoch.hours} label={`${duration(((epoch.hours - u.hours) * 3600) / shapingSpeed(s))} left`} ariaLabel={`${epoch.name} taking shape`} />
+          <Bar value={u.hours} max={epochHours(s, epoch)} label={`${duration(((epochHours(s, epoch) - u.hours) * 3600) / shapingSpeed(s))} left`} ariaLabel={`${epoch.name} taking shape`} />
           <span className="text-sm jade">Taking shape, whatever you are doing, even while you are away, and through reincarnation.</span>
           {shapingSlowed(s) && <span className="muted text-sm">{shapingSlowed(s)}</span>}
           {s.player.realm < def.realm && (
@@ -324,7 +325,7 @@ function EpochUnderway({ which }: { which: UniverseKey }) {
               {epochOffering(s, epoch)} {ITEMS[def.offering].name}s ({itemCount(s, def.offering)} in your ring)
             </span>
             <span>Shaping</span>
-            <span>{duration((epoch.hours * 3600) / shapingSpeed(s))} of cultivation</span>
+            <span>{duration((epochHours(s, epoch) * 3600) / shapingSpeed(s))} of cultivation</span>
           </div>
           <div>
             <button className={blocked ? '' : 'primary'} disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.beginEpoch(which)}>

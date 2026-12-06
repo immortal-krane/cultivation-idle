@@ -1,4 +1,5 @@
 import { CarryPanel } from './CarryPanel';
+import { SEASON_REBIRTH_REALM } from '../../data/rankedStart';
 import { Fragment } from 'react';
 import { RoutesPanel } from './RoutesPanel';
 import { CarryTag } from '../CarryTag';
@@ -139,8 +140,11 @@ export function LegacyPage() {
         <KeptBeastChoice />
         <WhenItCounts />
         <span className="faint text-sm">
-          Choosing the wheel earns full imprints; dying of old age earns 80%. Requires {realmTitle(VOLUNTARY_REALM_REQ)}. The perks of past
-          lives multiply your other bonuses instead of adding to them.
+          Choosing the wheel earns full imprints; dying of old age earns 80%.{' '}
+          {s.legacy.seasonal
+            ? `In a season: from ${realmTitle(SEASON_REBIRTH_REALM)} on, and only from deeper than any earlier life ended. Every life is born to the season's fate, so the Fortune perks are closed.`
+            : `Requires ${realmTitle(VOLUNTARY_REALM_REQ)}.`}{' '}
+          The perks of past lives multiply your other bonuses instead of adding to them.
         </span>
         <ConfirmButton
           className="danger"
@@ -156,7 +160,7 @@ export function LegacyPage() {
 
       <PerkShop />
 
-      <CarryPanel className="mt-4" />
+      {!s.legacy.seasonal && <CarryPanel className="mt-4" />}
 
       <RoutesPanel />
 

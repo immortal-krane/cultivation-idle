@@ -9,7 +9,7 @@
 
 import { Game } from '../engine/game';
 import { setClock } from '../engine/clock';
-import { hashState, type RankedChoice, type RankedSegment } from '../engine/rankedAscent';
+import { hashState, RANKED_MAX_COMMANDS, type RankedChoice, type RankedSegment } from '../engine/rankedAscent';
 import { recordCommands, type Recorder } from '../engine/rankedRecorder';
 import { deserialize } from '../engine/save';
 import { supabase } from './supabase';
@@ -17,7 +17,9 @@ import { supabase } from './supabase';
 /** How often a segment goes while playing. Short, so each replay stays well inside the server's time limit. */
 export const SEGMENT_EVERY_MS = 3 * 60_000;
 /** A segment ends this far before the page's estimate of the server's now, so a small clock error is never refused. */
-const SAFETY_MS = 3_000;
+const SAFETY_MS = 1_000;
+/** How soon a segment the server found ahead of its clock goes again. */
+const RETRY_MS = 1_500;
 
 export interface RankedSeason {
   id: string;
@@ -43,6 +45,25 @@ export async function openSeason(): Promise<RankedSeason | null> {
   if (!supabase) return null;
   const now = new Date().toISOString();
   const { data, error } = await supabase.from('ranked_seasons').select('*').lte('starts_at', now).gt('ends_at', now).order('starts_at', { ascending: false }).limit(1);
+  if (error || !data?.length) return null;
+  const s = data[0];
+  return { id: s.id, startsAt: Date.parse(s.starts_at), endsAt: Date.parse(s.ends_at), engineVersion: s.engine_version };
+}
+
+/** How far ahead a season's card shows its countdown. */
+export const SEASON_NOTICE_MS = 14 * 24 * 3600 * 1000;
+
+/** The next season to open within the notice, so its card can count down to the start; null if none. */
+export async function upcomingSeason(): Promise<RankedSeason | null> {
+  if (!supabase) return null;
+  const now = Date.now();
+  const { data, error } = await supabase
+    .from('ranked_seasons')
+    .select('*')
+    .gt('starts_at', new Date(now).toISOString())
+    .lte('starts_at', new Date(now + SEASON_NOTICE_MS).toISOString())
+    .order('starts_at', { ascending: true })
+    .limit(1);
   if (error || !data?.length) return null;
   const s = data[0];
   return { id: s.id, startsAt: Date.parse(s.starts_at), endsAt: Date.parse(s.ends_at), engineVersion: s.engine_version };
@@ -82,6 +103,35 @@ export async function fetchSeasonBoard(season: string): Promise<SeasonStanding[]
     .limit(SEASON_BOARD_SIZE);
   if (error) throw new Error(error.message);
   return (data ?? []).map((r) => ({ userId: r.user_id, name: r.name, realm: r.realm, stage: r.stage, reachedAt: Date.parse(r.reached_at) }));
+}
+
+/** A season's firsts (key → who holds it) and deeds (who has done what), shown beside the names. */
+export interface SeasonMarks {
+  firsts: { key: string; userId: string; name: string }[];
+  deeds: { userId: string; deed: string }[];
+}
+
+/** The season's firsts and deeds, as the server's replays stored them. A hidden cultivator's never come (RLS). */
+export async function fetchSeasonMarks(season: string): Promise<SeasonMarks> {
+  if (!supabase) return { firsts: [], deeds: [] };
+  const [f, d] = await Promise.all([
+    supabase.from('ranked_firsts').select('key, user_id, done_at').eq('season', season).order('done_at', { ascending: true }),
+    supabase.from('ranked_deeds').select('user_id, deed').eq('season', season).limit(5000),
+  ]);
+  if (f.error) throw new Error(f.error.message);
+  if (d.error) throw new Error(d.error.message);
+  // The names of the firsts' holders, who may stand below the board's top rows.
+  const holders = [...new Set((f.data ?? []).map((r) => r.user_id as string))];
+  const names: Record<string, string> = {};
+  if (holders.length) {
+    const n = await supabase.from('ranked_ascent').select('user_id, name').eq('season', season).in('user_id', holders);
+    if (n.error) throw new Error(n.error.message);
+    for (const r of n.data ?? []) names[r.user_id] = r.name;
+  }
+  return {
+    firsts: (f.data ?? []).map((r) => ({ key: r.key, userId: r.user_id, name: names[r.user_id] ?? '' })),
+    deeds: (d.data ?? []).map((r) => ({ userId: r.user_id, deed: r.deed })),
+  };
 }
 
 /** Whether this account has a character in a season (read from its own row, RLS: owner only). */
@@ -130,6 +180,8 @@ export interface RankedStatus {
   corrected: boolean;
   /** Notes refused at the last check, said plainly. */
   refused: string[];
+  /** Something that rolled dice is on its way to the server, whose verdict is the one that counts. */
+  verdict?: boolean;
 }
 
 /**
@@ -147,6 +199,10 @@ export class RankedPlay {
   private recorder: Recorder;
   private outstanding: RankedSegment | null = null;
   private sending = false;
+  /** The outstanding segment holds a roll awaiting its verdict. */
+  private outstandingRolled = false;
+  /** The server found the outstanding segment a moment ahead of its clock: send it again soon. */
+  private retrySoon = false;
   private lastSent: number;
 
   readonly game: Game;
@@ -177,20 +233,38 @@ export class RankedPlay {
 
   /** Called by the loop: a segment goes when it is time, or when many notes are waiting. */
   tick(): void {
-    if (this.deviceNow() - this.lastSent >= SEGMENT_EVERY_MS || this.recorder.full()) void this.flush();
+    const rolled = this.recorder.rolledAt();
+    const verdict = rolled !== null || !!this.outstandingRolled;
+    if (verdict !== !!this.status.verdict) {
+      this.status = { ...this.status, verdict };
+      this.onStatus?.();
+    }
+    const due =
+      this.deviceNow() - this.lastSent >= SEGMENT_EVERY_MS ||
+      this.recorder.full() ||
+      // A roll goes for its verdict as soon as the server's clock is surely past it.
+      (rolled !== null && this.clock() - SAFETY_MS >= rolled) ||
+      (this.outstanding !== null && this.retrySoon && this.deviceNow() - this.lastSent >= RETRY_MS);
+    if (due) void this.flush();
   }
 
   /** Send what was played up to now (or resend the one that did not arrive). Resolves when answered. */
   async flush(): Promise<void> {
     if (this.sending) return;
     if (!this.outstanding) {
-      const endAt = Math.floor(this.clock() - SAFETY_MS);
-      if (endAt <= this.lastAt) return;
+      const until = Math.floor(this.clock() - SAFETY_MS);
+      if (until <= this.lastAt) return;
+      // Never more commands than the server takes in one segment: a refused segment loses its play.
+      // Past the limit, this segment ends at its last command and the rest go in the next one.
+      this.outstandingRolled = this.recorder.rolledAt() !== null && this.recorder.rolledAt()! <= until;
+      const commands = this.recorder.take(until, RANKED_MAX_COMMANDS);
+      const more = this.recorder.waiting().some((c) => c.at <= until);
+      const endAt = more ? commands[commands.length - 1].at : until;
       this.outstanding = {
         id: `${this.season.slice(0, 16)}-${this.revision}-${crypto.randomUUID().slice(0, 18)}`,
         base: this.revision,
         endAt,
-        commands: this.recorder.take(endAt),
+        commands,
         hash: hashState(this.game.state),
       };
     }
@@ -200,15 +274,21 @@ export class RankedPlay {
     try {
       const { status, answer } = await this.send({ action: 'segment', season: this.season, segment: seg });
       if (typeof answer.now === 'number') this.offset = answer.now - this.deviceNow();
+      // Ahead of the server's clock by a moment (a slow answer, a clock just set): the same segment goes
+      // again shortly. Taking the server's state here would throw away the play in it.
+      this.retrySoon = status === 409 && /after the server/.test(answer.error ?? '');
+      if (this.retrySoon) return;
       if (answer.state && typeof answer.revision === 'number') {
         // Taken (200), or refused with the server's own revision (409): either way the server's state is the one.
         this.outstanding = null;
+        this.outstandingRolled = false;
         this.adopt(answer);
         this.status = {
           checkedAt: this.deviceNow(),
           problem: status === 200 ? null : `The server did not take the last few minutes (${answer.error ?? 'refused'}), so the game is back where the server last checked it.`,
           corrected: status === 200 && answer.matched === false,
           refused: (answer.refused ?? []).map((r) => `${seg.commands[r.index]?.op ?? 'an action'}: ${r.why}`),
+          verdict: this.recorder.rolledAt() !== null,
         };
       } else {
         // The season closed, or the server cannot replay it: keep the segment for when it can.
@@ -227,16 +307,19 @@ export class RankedPlay {
   private adopt(answer: RankedAnswer): void {
     this.revision = answer.revision!;
     this.lastAt = answer.lastAt ?? this.lastAt;
-    this.game.replaceState(deserialize(answer.state!));
-    const proto = Game.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
-    for (const cmd of this.recorder.waiting()) {
-      try {
-        proto[cmd.op].apply(this.game, cmd.args);
-      } catch {
-        // It may not apply to the server's state (a roll went otherwise); the server will say so too.
+    // Quietly: these are notes already waiting, played again on the server's state, not new ones.
+    this.recorder.quietly(() => {
+      this.game.replaceState(deserialize(answer.state!));
+      const proto = Game.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
+      for (const cmd of this.recorder.waiting()) {
+        try {
+          proto[cmd.op].apply(this.game, cmd.args);
+        } catch {
+          // It may not apply to the server's state (a roll went otherwise); the server will say so too.
+        }
       }
-    }
-    this.game.update(this.clock());
+      this.game.update(this.clock());
+    });
   }
 
   /** Stop noting, and give the engine the device clock back. */

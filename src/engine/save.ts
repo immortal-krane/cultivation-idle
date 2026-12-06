@@ -303,6 +303,9 @@ const migrations: Record<number, Migration> = {
     }
     return raw;
   },
+  // 162 -> 163, and again 163 -> 164: the 163 cutover (cutover163, below).
+  162: (raw) => cutover163(raw),
+  163: (raw) => cutover163(raw),
   160: (raw) => {
     // Roadmap stage 63, batch 3: nothing held, rehearsed, inscribed or chosen yet.
     raw.raceLife = { dragonForBosses: false, rehearsed: null, rehearsedReady: false, inscribed: null, vessel: null, vesselStep: 0, ...raw.raceLife };
@@ -1456,6 +1459,27 @@ const migrations: Record<number, Migration> = {
     return raw;
   },
 };
+
+/** Season rebirth (2026-12-05): no season cultivator existed in a save before it. Part of the 163 cutover (cutover163): it only fills what is missing. */
+function fillSeasonRebirth163(raw: Raw): Raw {
+  // Season rebirth (2026-12-05): no season cultivator existed in a save before it (season 1 was cleared).
+  if (raw.legacy) raw.legacy.seasonal ??= false;
+  return raw;
+}
+
+/**
+ * The 163 cutover (2026-12-06). Four branches each took saves 162 -> 163 with a fill of their own: the
+ * player bug batch, named roots, season rebirth and Treasures Under Heaven. A development save stamped
+ * 163 by one of them never ran the others', so the cutover runs every step at 162 and again at 163:
+ * whichever branch wrote a 163 save, it gains the rest. Each step only fills what is missing, so running
+ * twice changes nothing. Merging another of the four adds its step to this list and nothing else; the
+ * merge order does not matter. Once a build at 164 has shipped, the list is closed: later changes take
+ * 164 -> 165.
+ */
+function cutover163(raw: Raw): Raw {
+  for (const step of [fillSeasonRebirth163]) raw = step(raw);
+  return raw;
+}
 
 // 161 → 162 adds legacy.carry, what a life carries forward (systems/carry.ts). It is made only when a
 // first deed is recorded, so an older save needs nothing: what it did before is not made up.

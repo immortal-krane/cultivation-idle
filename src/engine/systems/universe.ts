@@ -4,6 +4,7 @@ import { MONSTERS } from '../../data/combat';
 import { worthOf } from '../../data/highCrafting';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
+import { SEASON_EPOCH_HOURS } from '../../data/rankedStart';
 import type { Modifier } from '../../data/types';
 import { MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, MYRIAD_FROM_UNITY, MYRIAD_PER_EPOCH, MYRIAD_PER_REALM, SMALL_DAOS_TOTAL, UNIVERSE_REALM, UNIVERSES, type EpochDef, type UniverseKey } from '../../data/universe';
 import { addStat, spendStones, type GameContext, type GameState } from '../state';
@@ -71,11 +72,16 @@ export function beginEpoch(ctx: GameContext, which: UniverseKey = 'first'): bool
   return true;
 }
 
+/** The hours an epoch takes to form: its own, or a season's 12 (data/rankedStart.ts). */
+export function epochHours(state: GameState, epoch: EpochDef): number {
+  return state.legacy.seasonal ? SEASON_EPOCH_HOURS : epoch.hours;
+}
+
 /** Whether the epoch underway is whole and waits for you to choose how it formed. */
 export function epochReady(state: GameState, which: UniverseKey = 'first'): boolean {
   const u = world(state, which);
   const epoch = currentEpoch(state, which);
-  return !!epoch && u.begun && u.hours >= epoch.hours;
+  return !!epoch && u.begun && u.hours >= epochHours(state, epoch);
 }
 
 /**
@@ -114,7 +120,7 @@ export function tickUniverse(ctx: GameContext, dt: number): void {
     if (!shaping(s, which)) continue;
     const epoch = currentEpoch(s, which)!;
     const u = world(s, which);
-    u.hours = Math.min(epoch.hours, u.hours + (dt / 3600) * shapingSpeed(s));
+    u.hours = Math.min(epochHours(s, epoch), u.hours + (dt / 3600) * shapingSpeed(s));
     if (epochReady(s, which)) {
       ctx.log(`🌌 The ${epoch.name} is whole. Choose how it formed, on the Universe page.`, 'realm');
       ctx.invalidate();
@@ -246,7 +252,7 @@ export function epochProject(state: GameState, which: UniverseKey = 'first'): Ep
   if (!epoch || !u.begun || epochReady(state, which)) return null;
   const realm = UNIVERSES[which].realm;
   return {
-    hoursEach: (epoch.hours * PROJECT_WORK_PCT) / 100,
+    hoursEach: (epochHours(state, epoch) * PROJECT_WORK_PCT) / 100,
     works: PROJECT_WORKS.map((w) => {
       const given = !!u.works?.includes(w.id);
       const takes = workTakes(state, which, w.id);
@@ -278,7 +284,7 @@ export function giveToEpoch(ctx: GameContext, which: UniverseKey, id: ProjectWor
   const u = world(s, which);
   const epoch = currentEpoch(s, which)!;
   u.works = [...(u.works ?? []), id];
-  u.hours = Math.min(epoch.hours, u.hours + project.hoursEach);
+  u.hours = Math.min(epochHours(s, epoch), u.hours + project.hoursEach);
   ctx.log(`🌌 ${work.name}: the ${epoch.name} takes ${Math.round(project.hoursEach * 10) / 10} hours of its shape at once.`, 'realm');
   if (epochReady(s, which)) ctx.log(`🌌 The ${epoch.name} is whole. Choose how it formed, on the Universe page.`, 'realm');
   ctx.invalidate();
