@@ -152,9 +152,9 @@ export function gearUp(game: Game, realm: number, path: PathId = 'jian', rule?: 
   // A path's own weapon; the paths that hold none (soul, spell, poison, formation) keep the sword.
   const kinds: string[] = PATHS[path].weapons?.length ? PATHS[path].weapons! : ['jian'];
   // By weapon type: the swords are named *_sword, so an id holding "jian" matched none and left the sword bare.
-  const ownWeapon = (i: ItemDef) => (path === 'jian' ? i.id.includes('jian') : kinds.includes(i.equip!.weaponType ?? ''));
+  const ownWeapon = (i: ItemDef) => kinds.includes(i.equip!.weaponType ?? '');
   s.equipment = {
-    weapon: bestEquip('weapon', realm, ownWeapon) ?? bestEquip('weapon', realm, (i) => i.id.includes('jian')),
+    weapon: bestEquip('weapon', realm, ownWeapon) ?? bestEquip('weapon', realm, (i) => i.equip!.weaponType === 'jian'),
     robe: bestEquip('robe', realm),
     treasure: bestEquip('treasure', realm, (i) => i.equip!.modifiers.some((m) => COMBAT_TREASURE_KEYS.has(m.key))),
   };

@@ -1,6 +1,6 @@
 # Balance Report
 
-Generated 2026-12-05T08:06:08.013Z by `npm run balance` (7 s simulating).
+Generated 2026-12-06T03:23:27.054Z by `npm run balance` (11 s simulating).
 
 Bot: human-grade root (3 roots at purity 60), Azure Wood Scripture, no formations or abode. It meditates on the best route,
 pushes Dao bottlenecks when a realm requires insight, waits out injuries, and attempts each breakthrough once stabilized at the peak.
@@ -32,13 +32,13 @@ Design targets are cumulative hours from GAME_DESIGN §4.1. Up to 40 simulated h
 | Qi Refining | 10 min | 15 min | 15 min | 15 min | ×1.50 |
 | Foundation Establishment | 1.7 h | 1.6 h | 1.1 h | 1.1 h | ×0.64 |
 | Core Formation | 7.7 h | 4.2 h | 4.2 h | 3.4 h | ×0.54 |
-| Nascent Soul | 27.7 h | 22.9 h | 27.9 h | 21.3 h | ×0.83 |
+| Nascent Soul | 27.7 h | 22.0 h | 27.9 h | 24.1 h | ×0.87 |
 
 | Seed | Reached | Breakthroughs tried | Failed | Tribulations survived / failed | Items used | Dao attempts | Final state |
 |---|---|---|---|---|---|---|---|
-| 1 | Grade 5 · Nascent Soul, Early Stage (22.9 h) | 8 | 4 | 2 / 0 | 30 | 6 | meditate · settle 3% · turbulence 1 · deviations 3 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (4%); wind L0 (100%) |
+| 1 | Grade 5 · Nascent Soul, Early Stage (22.0 h) | 7 | 3 | 2 / 0 | 27 | 5 | meditate · settle 3% · turbulence 2 · deviations 2 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (3%); wind L0 (100%) |
 | 2 | Grade 5 · Nascent Soul, Early Stage (27.9 h) | 9 | 5 | 2 / 0 | 32 | 3 | meditate · settle 4% · turbulence 1 · deviations 2 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (10%); wind L0 (100%) |
-| 3 | Grade 5 · Nascent Soul, Early Stage (21.3 h) | 6 | 2 | 2 / 0 | 26 | 6 | meditate · settle 3% · turbulence 2 · deviations 0 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (0%); wind L0 (100%) |
+| 3 | Grade 5 · Nascent Soul, Early Stage (24.1 h) | 11 | 7 | 2 / 0 | 39 | 4 | meditate · settle 3% · turbulence 0 · deviations 0 · Dao Heart 46 · buffs: Thunder Warding, Calm Heart, Heart Demon, Unsettled Realm · Dao: wood L3 (20%); wind L0 (100%) |
 
 ## Stage timeline (prepared, seed 1)
 
@@ -75,7 +75,7 @@ Design targets are cumulative hours from GAME_DESIGN §4.1. Up to 40 simulated h
 | Grade 4 · Core Formation, Middle Stage | 10.9 h | 6.6 h |
 | Grade 4 · Core Formation, Late Stage | 14.4 h | 3.5 h |
 | Grade 4 · Core Formation, Peak Stage | 18.1 h | 3.7 h |
-| Grade 5 · Nascent Soul, Early Stage | 22.9 h | 4.7 h |
+| Grade 5 · Nascent Soul, Early Stage | 22.0 h | 3.9 h |
 
 ## Tribulations: survival odds at the previous realm’s peak
 
@@ -129,73 +129,73 @@ Real combat engine. The cultivator is geared for the realm (best common-grade sw
 
 | Region | Monster | Player at | Kills / min | Outcome |
 |---|---|---|---|---|
-| Azure Cloud Foothills | Spirit Rabbit | Grade 1 · Body Tempering, Level 2 | 6.7 | held out |
-| Azure Cloud Foothills | Grey Foothill Wolf | Grade 1 · Body Tempering, Level 5 | 3.5 | held out |
-| Azure Cloud Foothills | Green Scale Serpent | Grade 1 · Body Tempering, Level 8 | 2.5 | held out |
-| Azure Cloud Foothills | Iron-back Boar | Grade 2 · Qi Refining, Level 1 | 4.7 | held out |
-| Azure Cloud Foothills | Rogue Cultivator | Grade 2 · Qi Refining, Level 4 | 2.9 | held out |
-| Azure Cloud Foothills | Moonshadow Wolf King | Grade 2 · Qi Refining, Level 9 | 0.9 | ⚠️ defeated after 11 min |
-| Blackwind Marsh | Venomous Marsh Toad | Grade 2 · Qi Refining, Level 5 | 2.7 | held out |
-| Blackwind Marsh | Blackwind Python | Grade 2 · Qi Refining, Level 8 | 1.5 | held out |
-| Blackwind Marsh | Corpse Silk Spider | Grade 3 · Foundation Establishment, Level 1 | 0.9 | held out |
-| Blackwind Marsh | Blood Moon Disciple | Grade 3 · Foundation Establishment, Level 2 | 0.6 | held out |
-| Blackwind Marsh | Blackwater Crocodile King | Grade 3 · Foundation Establishment, Level 4 | 0.2 | ⚠️ defeated after 10 min |
-| Scorched Ember Wastes | Ember Scorpion | Grade 3 · Foundation Establishment, Level 3 | 0.6 | held out |
-| Scorched Ember Wastes | Flame Spirit Wisp | Grade 3 · Foundation Establishment, Level 5 | 0.6 | ⚠️ defeated after 13 min |
-| Scorched Ember Wastes | Scorch Iron Golem | Grade 3 · Foundation Establishment, Level 7 | 0.6 | held out |
-| Scorched Ember Wastes | Ashen Wanderer | Grade 3 · Foundation Establishment, Level 9 | 0.3 | ⚠️ defeated after 9 min |
-| Scorched Ember Wastes | Blazing Salamander King | Grade 4 · Core Formation, Early Stage | 0.1 | held out |
-| Frostpeak Range | Frostfang Wolf | Grade 3 · Foundation Establishment, Level 8 | 0.3 | ⚠️ defeated after 9 min |
-| Frostpeak Range | Thunder Roc | Grade 4 · Core Formation, Early Stage | 0.4 | held out |
-| Frostpeak Range | Ice Soul Wraith | Grade 4 · Core Formation, Middle Stage | 0.7 | held out |
-| Frostpeak Range | Snowpeak Ape Elder | Grade 4 · Core Formation, Late Stage | 0.4 | held out |
-| Frostpeak Range | Frostpeak Wyrm | Grade 4 · Core Formation, Peak Stage | 0.0 | ⚠️ defeated after 7 min |
-| Leviathan Coast | Tide Serpent | Grade 4 · Core Formation, Late Stage | 0.2 | held out |
-| Leviathan Coast | Blood Moon Elder | Grade 4 · Core Formation, Peak Stage | 0.1 | held out |
+| Azure Cloud Foothills | Spirit Rabbit | Grade 1 · Body Tempering, Level 2 | 15.4 | held out |
+| Azure Cloud Foothills | Grey Foothill Wolf | Grade 1 · Body Tempering, Level 5 | 7.7 | held out |
+| Azure Cloud Foothills | Green Scale Serpent | Grade 1 · Body Tempering, Level 8 | 5.9 | held out |
+| Azure Cloud Foothills | Iron-back Boar | Grade 2 · Qi Refining, Level 1 | 11.5 | held out |
+| Azure Cloud Foothills | Rogue Cultivator | Grade 2 · Qi Refining, Level 4 | 7.9 | held out |
+| Azure Cloud Foothills | Moonshadow Wolf King | Grade 2 · Qi Refining, Level 9 | 2.6 | held out |
+| Blackwind Marsh | Venomous Marsh Toad | Grade 2 · Qi Refining, Level 5 | 6.6 | held out |
+| Blackwind Marsh | Blackwind Python | Grade 2 · Qi Refining, Level 8 | 3.8 | held out |
+| Blackwind Marsh | Corpse Silk Spider | Grade 3 · Foundation Establishment, Level 1 | 3.3 | held out |
+| Blackwind Marsh | Blood Moon Disciple | Grade 3 · Foundation Establishment, Level 2 | 2.4 | held out |
+| Blackwind Marsh | Blackwater Crocodile King | Grade 3 · Foundation Establishment, Level 4 | 0.9 | held out |
+| Scorched Ember Wastes | Ember Scorpion | Grade 3 · Foundation Establishment, Level 3 | 2.1 | held out |
+| Scorched Ember Wastes | Flame Spirit Wisp | Grade 3 · Foundation Establishment, Level 5 | 2.5 | held out |
+| Scorched Ember Wastes | Scorch Iron Golem | Grade 3 · Foundation Establishment, Level 7 | 1.6 | held out |
+| Scorched Ember Wastes | Ashen Wanderer | Grade 3 · Foundation Establishment, Level 9 | 1.1 | held out |
+| Scorched Ember Wastes | Blazing Salamander King | Grade 4 · Core Formation, Early Stage | 0.6 | held out |
+| Frostpeak Range | Frostfang Wolf | Grade 3 · Foundation Establishment, Level 8 | 1.3 | held out |
+| Frostpeak Range | Thunder Roc | Grade 4 · Core Formation, Early Stage | 1.8 | held out |
+| Frostpeak Range | Ice Soul Wraith | Grade 4 · Core Formation, Middle Stage | 2.5 | held out |
+| Frostpeak Range | Snowpeak Ape Elder | Grade 4 · Core Formation, Late Stage | 1.3 | held out |
+| Frostpeak Range | Frostpeak Wyrm | Grade 4 · Core Formation, Peak Stage | 0.1 | ⚠️ defeated after 9 min |
+| Leviathan Coast | Tide Serpent | Grade 4 · Core Formation, Late Stage | 0.9 | held out |
+| Leviathan Coast | Blood Moon Elder | Grade 4 · Core Formation, Peak Stage | 0.5 | held out |
 | Leviathan Coast | Abyssal Leviathan | Grade 5 · Nascent Soul, Early Stage | 0.2 | ⚠️ defeated after 12 min |
-| Valley of Wailing Souls | Wailing Ghost | Grade 2 · Qi Refining, Level 6 | 1.8 | held out |
-| Valley of Wailing Souls | Soul-Eating Moth | Grade 2 · Qi Refining, Level 9 | 1.1 | held out |
-| Valley of Wailing Souls | Hollow General’s Armor | Grade 3 · Foundation Establishment, Level 2 | 0.7 | held out |
-| Valley of Wailing Souls | Ghost King of the Valley | Grade 3 · Foundation Establishment, Level 5 | 0.2 | held out |
-| Myriad Venom Jungle | Crimson Poison Frog | Grade 3 · Foundation Establishment, Level 4 | 0.7 | held out |
-| Myriad Venom Jungle | Gold-Thread Gu Centipede | Grade 3 · Foundation Establishment, Level 6 | 0.5 | ⚠️ defeated after 14 min |
-| Myriad Venom Jungle | Venom Sect Shaman | Grade 3 · Foundation Establishment, Level 8 | 0.6 | held out |
-| Myriad Venom Jungle | Myriad Venom Mother | Grade 4 · Core Formation, Early Stage | 0.1 | ⚠️ defeated after 11 min |
-| Battlefield of Fallen Gods | Revenant Soldier | Grade 4 · Core Formation, Late Stage | 0.2 | held out |
-| Battlefield of Fallen Gods | God-Blood Wraith | Grade 4 · Core Formation, Peak Stage | 0.1 | held out |
+| Valley of Wailing Souls | Wailing Ghost | Grade 2 · Qi Refining, Level 6 | 5.3 | held out |
+| Valley of Wailing Souls | Soul-Eating Moth | Grade 2 · Qi Refining, Level 9 | 3.5 | held out |
+| Valley of Wailing Souls | Hollow General’s Armor | Grade 3 · Foundation Establishment, Level 2 | 2.5 | held out |
+| Valley of Wailing Souls | Ghost King of the Valley | Grade 3 · Foundation Establishment, Level 5 | 0.7 | held out |
+| Myriad Venom Jungle | Crimson Poison Frog | Grade 3 · Foundation Establishment, Level 4 | 2.4 | held out |
+| Myriad Venom Jungle | Gold-Thread Gu Centipede | Grade 3 · Foundation Establishment, Level 6 | 1.9 | held out |
+| Myriad Venom Jungle | Venom Sect Shaman | Grade 3 · Foundation Establishment, Level 8 | 1.8 | held out |
+| Myriad Venom Jungle | Myriad Venom Mother | Grade 4 · Core Formation, Early Stage | 0.7 | held out |
+| Battlefield of Fallen Gods | Revenant Soldier | Grade 4 · Core Formation, Late Stage | 0.7 | held out |
+| Battlefield of Fallen Gods | God-Blood Wraith | Grade 4 · Core Formation, Peak Stage | 0.5 | held out |
 | Battlefield of Fallen Gods | Fallen Divine General | Grade 5 · Nascent Soul, Early Stage | 0.5 | held out |
 | Battlefield of Fallen Gods | Corpse of a Fallen God | Grade 5 · Nascent Soul, Late Stage | 0.0 | ⚠️ defeated after 6 min |
-| Willowmere Plains | Paddy Crab | Grade 1 · Body Tempering, Level 2 | 5.9 | held out |
-| Willowmere Plains | Willow Goose | Grade 1 · Body Tempering, Level 5 | 3.9 | held out |
-| Willowmere Plains | Spirit Water Buffalo | Grade 1 · Body Tempering, Level 8 | 2.5 | held out |
-| Willowmere Plains | Walking Scarecrow | Grade 2 · Qi Refining, Level 1 | 4.0 | held out |
-| Willowmere Plains | Old Whiskers, the Golden Carp | Grade 2 · Qi Refining, Level 9 | 0.8 | ⚠️ defeated after 9 min |
-| Red Dust Crossroads | Dust Jackal | Grade 2 · Qi Refining, Level 5 | 3.1 | held out |
-| Red Dust Crossroads | Red Dust Bandit | Grade 2 · Qi Refining, Level 4 | 3.1 | held out |
-| Red Dust Crossroads | Red Sand Viper | Grade 2 · Qi Refining, Level 8 | 2.3 | held out |
-| Red Dust Crossroads | Counterfeit Immortal | Grade 3 · Foundation Establishment, Level 1 | 1.1 | held out |
-| Red Dust Crossroads | Bandit Captain | Grade 3 · Foundation Establishment, Level 2 | 0.6 | held out |
-| Red Dust Crossroads | The Toll King of Red Dust | Grade 3 · Foundation Establishment, Level 4 | 0.2 | ⚠️ defeated after 13 min |
-| Kunlun Highlands | Stonehorn Ram | Grade 3 · Foundation Establishment, Level 3 | 0.9 | held out |
-| Kunlun Highlands | Ruin Sentinel | Grade 3 · Foundation Establishment, Level 7 | 0.6 | held out |
-| Kunlun Highlands | Highland Vulture | Grade 3 · Foundation Establishment, Level 8 | 0.3 | ⚠️ defeated after 6 min |
-| Kunlun Highlands | Unquiet Disciple of Kunlun | Grade 3 · Foundation Establishment, Level 9 | 0.5 | ⚠️ defeated after 7 min |
-| Kunlun Highlands | The Broken Sword Patriarch | Grade 4 · Core Formation, Early Stage | 0.1 | held out |
-| Mirage Sands | Glass Scorpion | Grade 3 · Foundation Establishment, Level 3 | 1.0 | held out |
-| Mirage Sands | Mirage Fox | Grade 3 · Foundation Establishment, Level 5 | 0.7 | ⚠️ defeated after 11 min |
-| Mirage Sands | Dune Wurm | Grade 3 · Foundation Establishment, Level 7 | 0.5 | held out |
-| Mirage Sands | Tomb Guardian | Grade 3 · Foundation Establishment, Level 9 | 0.4 | ⚠️ defeated after 10 min |
-| Mirage Sands | The Sleeping Queen of the Sands | Grade 4 · Core Formation, Early Stage | 0.2 | held out |
-| The Thousand Isles | Coral-Shell Crab | Grade 4 · Core Formation, Early Stage | 0.3 | held out |
-| The Thousand Isles | Reef Shark | Grade 4 · Core Formation, Late Stage | 0.3 | held out |
-| The Thousand Isles | Drowned Pearl Diver | Grade 4 · Core Formation, Middle Stage | 0.7 | held out |
-| The Thousand Isles | Isle Pirate | Grade 4 · Core Formation, Peak Stage | 0.1 | ⚠️ defeated after 9 min |
-| The Thousand Isles | The Turtle Who Carries an Isle | Grade 4 · Core Formation, Peak Stage | 0.0 | ⚠️ defeated after 10 min |
-| Ghostlight Fens | Fen Light | Grade 4 · Core Formation, Middle Stage | 0.7 | held out |
-| Ghostlight Fens | Mire Leech | Grade 4 · Core Formation, Late Stage | 0.3 | held out |
-| Ghostlight Fens | Bog-Drowned Corpse | Grade 4 · Core Formation, Late Stage | 0.2 | held out |
-| Ghostlight Fens | The Pale Bride | Grade 4 · Core Formation, Peak Stage | 0.2 | held out |
-| Ghostlight Fens | The Lantern Keeper | Grade 4 · Core Formation, Early Stage | 0.1 | held out |
+| Willowmere Plains | Paddy Crab | Grade 1 · Body Tempering, Level 2 | 15.7 | held out |
+| Willowmere Plains | Willow Goose | Grade 1 · Body Tempering, Level 5 | 8.9 | held out |
+| Willowmere Plains | Spirit Water Buffalo | Grade 1 · Body Tempering, Level 8 | 5.9 | held out |
+| Willowmere Plains | Walking Scarecrow | Grade 2 · Qi Refining, Level 1 | 10.4 | held out |
+| Willowmere Plains | Old Whiskers, the Golden Carp | Grade 2 · Qi Refining, Level 9 | 2.7 | held out |
+| Red Dust Crossroads | Dust Jackal | Grade 2 · Qi Refining, Level 5 | 8.6 | held out |
+| Red Dust Crossroads | Red Dust Bandit | Grade 2 · Qi Refining, Level 4 | 7.5 | held out |
+| Red Dust Crossroads | Red Sand Viper | Grade 2 · Qi Refining, Level 8 | 5.5 | held out |
+| Red Dust Crossroads | Counterfeit Immortal | Grade 3 · Foundation Establishment, Level 1 | 3.6 | held out |
+| Red Dust Crossroads | Bandit Captain | Grade 3 · Foundation Establishment, Level 2 | 2.5 | held out |
+| Red Dust Crossroads | The Toll King of Red Dust | Grade 3 · Foundation Establishment, Level 4 | 0.7 | held out |
+| Kunlun Highlands | Stonehorn Ram | Grade 3 · Foundation Establishment, Level 3 | 2.8 | held out |
+| Kunlun Highlands | Ruin Sentinel | Grade 3 · Foundation Establishment, Level 7 | 1.7 | held out |
+| Kunlun Highlands | Highland Vulture | Grade 3 · Foundation Establishment, Level 8 | 1.4 | ⚠️ defeated after 14 min |
+| Kunlun Highlands | Unquiet Disciple of Kunlun | Grade 3 · Foundation Establishment, Level 9 | 1.4 | held out |
+| Kunlun Highlands | The Broken Sword Patriarch | Grade 4 · Core Formation, Early Stage | 0.7 | held out |
+| Mirage Sands | Glass Scorpion | Grade 3 · Foundation Establishment, Level 3 | 3.2 | held out |
+| Mirage Sands | Mirage Fox | Grade 3 · Foundation Establishment, Level 5 | 2.7 | held out |
+| Mirage Sands | Dune Wurm | Grade 3 · Foundation Establishment, Level 7 | 1.4 | held out |
+| Mirage Sands | Tomb Guardian | Grade 3 · Foundation Establishment, Level 9 | 1.2 | held out |
+| Mirage Sands | The Sleeping Queen of the Sands | Grade 4 · Core Formation, Early Stage | 1.0 | held out |
+| The Thousand Isles | Coral-Shell Crab | Grade 4 · Core Formation, Early Stage | 1.5 | held out |
+| The Thousand Isles | Reef Shark | Grade 4 · Core Formation, Late Stage | 0.9 | held out |
+| The Thousand Isles | Drowned Pearl Diver | Grade 4 · Core Formation, Middle Stage | 2.3 | held out |
+| The Thousand Isles | Isle Pirate | Grade 4 · Core Formation, Peak Stage | 0.5 | ⚠️ defeated after 14 min |
+| The Thousand Isles | The Turtle Who Carries an Isle | Grade 4 · Core Formation, Peak Stage | 0.2 | ⚠️ defeated after 12 min |
+| Ghostlight Fens | Fen Light | Grade 4 · Core Formation, Middle Stage | 2.7 | held out |
+| Ghostlight Fens | Mire Leech | Grade 4 · Core Formation, Late Stage | 0.9 | held out |
+| Ghostlight Fens | Bog-Drowned Corpse | Grade 4 · Core Formation, Late Stage | 0.7 | held out |
+| Ghostlight Fens | The Pale Bride | Grade 4 · Core Formation, Peak Stage | 0.7 | held out |
+| Ghostlight Fens | The Lantern Keeper | Grade 4 · Core Formation, Early Stage | 0.7 | held out |
 | Cloudpiercer Peaks | Cloud Crane | Grade 5 · Nascent Soul, Early Stage | 2.4 | held out |
 | Cloudpiercer Peaks | Summit Snow Leopard | Grade 5 · Nascent Soul, Peak Stage | 2.5 | held out |
 | Cloudpiercer Peaks | Cliff Ape | Grade 5 · Nascent Soul, Peak Stage | 2.4 | held out |

@@ -27,8 +27,6 @@ foothills, or gathering herbs - the way a newcomer pokes at new things. It never
 | Sects | Reach Grade 2 · Qi Refining, Level 6 | 1 h 1 min | 1 h 1 min | 1 h 1 min | 1 h 1 min |
 | Martial Stage | Reach Grade 2 · Qi Refining, Level 6 | 1 h 1 min | 1 h 1 min | 1 h 1 min | 1 h 1 min |
 | Fellow Daoists | Reach Grade 2 · Qi Refining, Level 6 | 1 h 1 min | 1 h 1 min | 1 h 1 min | 1 h 1 min |
-| Achievements | Reach Grade 2 · Qi Refining, Level 7 | 1 h 11 min | 1 h 11 min | 1 h 11 min | 1 h 11 min |
-| Codex | Reach Grade 2 · Qi Refining, Level 7 | 1 h 11 min | 1 h 11 min | 1 h 11 min | 1 h 11 min |
 | Body · Physique | Reach Grade 2 · Qi Refining, Level 8 | 1 h 22 min | 1 h 22 min | 1 h 22 min | 1 h 22 min |
 | Cave Abode | Reach Grade 2 · Qi Refining, Level 9 | 1 h 34 min | 1 h 34 min | 1 h 34 min | 1 h 34 min |
 | Spirit Woodcutting | Reach Grade 3 · Foundation Establishment | 1 h 46 min | 1 h 46 min | 1 h 53 min | 1 h 46 min |
@@ -40,24 +38,29 @@ foothills, or gathering herbs - the way a newcomer pokes at new things. It never
 | Opportunities | Have fortune find you once | 5 h 25 min | 1 h 16 min | 2 h 49 min | 2 h 49 min |
 | Dao Companion | Reach Grade 3 · Foundation Establishment, Level 4 | 2 h 57 min | 2 h 57 min | 3 h 6 min | 2 h 57 min |
 | Master & Disciples | Reach Grade 3 · Foundation Establishment, Level 5 | 3 h 31 min | 3 h 31 min | 3 h 41 min | 3 h 31 min |
+| Achievements | Reach Grade 3 · Foundation Establishment, Level 6 | 4 h 3 min | 4 h 3 min | 4 h 14 min | 4 h 3 min |
+| Codex | Reach Grade 3 · Foundation Establishment, Level 7 | 4 h 36 min | 4 h 36 min | 4 h 50 min | 4 h 36 min |
 | Soul Cultivation | Reach Grade 4 · Core Formation | — | — | — | — |
-| Clan | A Dao companion, or Grade 4 · Core Formation | — | — | — | — |
+| Clan | A Dao companion, or Grade 4 · Core Formation, Peak Stage | — | — | — | — |
 | Universe | Reach Dao Ancestor | — | — | — | — |
 | Talisman Crafting | Reach Grade 4 · Core Formation | — | — | — | — |
-| Beast Taming | Reach Grade 4 · Core Formation | — | — | — | — |
-| Formations | Reach Grade 4 · Core Formation | — | — | — | — |
-| Divination | Reach Grade 4 · Core Formation | — | — | — | — |
-| Puppetry | Reach Grade 4 · Core Formation | — | — | — | — |
-| Enchanting | Reach Grade 4 · Core Formation | — | — | — | — |
+| Beast Taming | Reach Grade 4 · Core Formation, Middle Stage | — | — | — | — |
+| Formations | Reach Grade 4 · Core Formation, Middle Stage | — | — | — | — |
+| Divination | Reach Grade 4 · Core Formation, Late Stage | — | — | — | — |
+| Puppetry | Reach Grade 4 · Core Formation, Peak Stage | — | — | — | — |
+| Enchanting | Reach Grade 4 · Core Formation, Late Stage | — | — | — | — |
 | Legacy | Reach Grade 4 · Core Formation | — | — | — | — |
 | Gu Cultivation | Raise Beast Taming to level 5 | — | — | — | — |
 | My Sect | Reach the realm at which a sect will follow you | — | — | — | — |
 
 ## Quiet stretches (20 minutes or more with nothing new)
 
+- **1 h 1 min to 1 h 22 min** (21 min): nothing new opens, then Body · Physique.
 - **1 h 46 min to 2 h 8 min** (21 min): nothing new opens, then Spirit Farming, Spirit Cuisine.
 - **2 h 8 min to 2 h 31 min** (24 min): nothing new opens, then Seclusion.
 - **2 h 57 min to 3 h 31 min** (34 min): nothing new opens, then Master & Disciples.
+- **3 h 31 min to 4 h 3 min** (33 min): nothing new opens, then Achievements.
+- **4 h 3 min to 4 h 36 min** (33 min): nothing new opens, then Codex.
 
 Not reached in 6 hours by this bot: Soul Cultivation, Clan, Universe, Talisman Crafting, Beast Taming, Formations, Divination, Puppetry, Enchanting, Legacy, Gu Cultivation, My Sect.
 

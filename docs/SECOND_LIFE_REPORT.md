@@ -13,10 +13,10 @@ with no perks bought. The bot brings the pill made for each realm and waits out 
 |---|---|---|---|---|---|
 | Grade 2 · Qi Refining | 15 min | 15 min | 15 min | 15 min | 15 min |
 | Grade 3 · Foundation Establishment | 1.1 h | 1.1 h | 1.1 h | 1.1 h | 1.1 h |
-| Grade 4 · Core Formation | 4.0 h | 3.9 h | 3.8 h | 3.3 h | 3.3 h |
-| Grade 5 · Nascent Soul | 27.4 h | 26.9 h | 26.1 h | 25.9 h | 25.1 h |
-| Grade 6 · Spirit Severing | 58.8 h | 62.4 h | 65.3 h | 61.3 h | 56.3 h |
-| Grade 7 · Void Refinement | 215.1 h | 187.8 h | 197.9 h | 213.4 h | 164.3 h |
+| Grade 4 · Core Formation | 4.0 h | 4.1 h | 3.6 h | 3.3 h | 3.3 h |
+| Grade 5 · Nascent Soul | 26.5 h | 25.8 h | 26.7 h | 24.6 h | 23.7 h |
+| Grade 6 · Spirit Severing | 60.4 h | 66.5 h | 63.9 h | 58.4 h | 56.4 h |
+| Grade 7 · Void Refinement | 191.9 h | 183.1 h | 207.6 h | 173.0 h | 165.7 h |
 
 ## The Dao study that keeping saves
 
@@ -33,8 +33,8 @@ studies gets back. Hours of contemplation at the base rate to climb one Elementa
 
 ## Where each second life ended
 
-- **First life:** Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Middle Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Peak Stage
-- **Daos start again:** Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Early Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Late Stage
-- **Daos start again, full Dao Memory (old rule):** Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Peak Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Peak Stage; Grade 6 · Spirit Severing, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Middle Stage
-- **Daos kept (new rule):** Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage
-- **Daos kept, 40 at Unity:** Grade 8 · Body Integration, Early Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Middle Stage
+- **First life:** Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage
+- **Daos start again:** Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Peak Stage
+- **Daos start again, full Dao Memory (old rule):** Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Peak Stage
+- **Daos kept (new rule):** Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Middle Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Late Stage
+- **Daos kept, 40 at Unity:** Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Peak Stage; Grade 7 · Void Refinement, Late Stage; Grade 7 · Void Refinement, Peak Stage

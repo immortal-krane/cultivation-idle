@@ -2,7 +2,7 @@
 
 > **Generated file.** Produced by `npm run bodyroad`. Do not edit by hand.
 
-Generated 2026-11-20. Measures only; changes nothing in the game.
+Generated 2026-12-06. Measures only; changes nothing in the game.
 
 Each body realm is measured at the qi realm it asks for, by a cultivator geared for that realm (the sword path, and the fist path whose level speeds tempering), with no Tempering Pool and no food: sessions drain vitality and the body rests by itself. Supplies are timed at base speed (the action's interval, no tools, levels or Daos), and drops by real kills against the best beast of your realm. The qi realm's hours are the design pace for a Human Root (data/realms.ts), or for the first four realms the prepared bot's median over three seeds.
 
@@ -10,20 +10,20 @@ Each body realm is measured at the qi realm it asks for, by a cultivator geared 
 
 | Body realm | Qi realm | Tempering (sword) | Tempering (fist) | Supplies | Injuries waited | Road total | Qi realm hours | Share |
 |---|---|---|---|---|---|---|---|---|
-| Skin Tempering | Grade 2 · Qi Refining | 44 min | 32 min | 45 min | 2 min | 1.5 h | 53 min | 172% |
-| Flesh Tempering | Grade 3 · Foundation Establishment | 1.2 h | 48 min | 1.2 h | 6 min | 2.5 h | 2.4 h | 104% |
-| Sinew Tempering | Grade 4 · Core Formation | 1.8 h | 1.1 h | 2.7 h | 21 min | 4.9 h | 16.3 h | 30% |
+| Skin Tempering | Grade 2 · Qi Refining | 44 min | 32 min | 25 min | 2 min | 1.2 h | 49 min | 147% |
+| Flesh Tempering | Grade 3 · Foundation Establishment | 1.2 h | 48 min | 1.1 h | 6 min | 2.5 h | 2.4 h | 101% |
+| Sinew Tempering | Grade 4 · Core Formation | 1.8 h | 1.1 h | 1.8 h | 21 min | 4.0 h | 16.3 h | 25% |
 | Bone Forging | Grade 5 · Nascent Soul | 2.8 h | 1.4 h | 3.6 h | 9 min | 6.5 h | 65.1 h | 10% |
-| Blood Refining | Grade 6 · Spirit Severing | 5.6 h | 2.7 h | 7.8 h | 8 min | 13.5 h | 195.3 h | 7% |
-| Organ Tempering | Grade 7 · Void Refinement | 11.9 h | 5.6 h | 15.5 h* | 4 min | 27.5 h | 390.7 h | 7% |
-| Marrow Washing | Grade 8 · Body Integration | 15.9 h | 7.5 h | 24.8 h* | 9 min | 40.9 h | 586.0 h | 7% |
-| Golden Body | Earth Immortal | 23.9 h | 11.2 h | 40.4 h | 25 min | 64.7 h | 976.7 h | 7% |
-| Indestructible Body | True Immortal | 27.5 h | 12.9 h | 68.1 h* | 9 min | 95.8 h | 1367.4 h | 7% |
-| Immortal Body | Immortal Lord | 44.3 h | 20.7 h | 77.1 h | 17 min | 121.6 h | 1758.1 h | 7% |
+| Blood Refining | Grade 6 · Spirit Severing | 5.6 h | 2.7 h | 7.6 h | 8 min | 13.3 h | 195.3 h | 7% |
+| Organ Tempering | Grade 7 · Void Refinement | 11.9 h | 5.6 h | 15.6 h | 4 min | 27.6 h | 390.7 h | 7% |
+| Marrow Washing | Grade 8 · Body Integration | 15.9 h | 7.5 h | 25.0 h | 9 min | 41.0 h | 586.0 h | 7% |
+| Golden Body | Earth Immortal | 23.9 h | 11.2 h | 40.2 h | 25 min | 64.5 h | 976.7 h | 7% |
+| Indestructible Body | True Immortal | 27.5 h | 12.9 h | 68.8 h | 9 min | 96.5 h | 1367.4 h | 7% |
+| Immortal Body | Immortal Lord | 44.3 h | 20.7 h | 77.0 h | 17 min | 121.6 h | 1758.1 h | 7% |
 | Saint Body | Immortal Emperor | 56.9 h | 26.6 h | 107.1 h | 15 min | 164.3 h | 2344.1 h | 7% |
 | Dao Body | Dao Ancestor | 45.4 h | 21.3 h | 172.1 h | 1.3 h | 218.8 h | 3125.4 h | 7% |
 
-\* not counted: a bath whose inputs include something this measure found no gathering, recipe or beast for at that realm (Fifth-Tier Beast Core, Sixth-Tier Beast Core).
+\* not counted: a bath whose inputs include something this measure found no gathering, recipe or beast for at that realm (none).
 
 ## The trials
 
@@ -70,7 +70,7 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 | Item | Needed | Hours | From |
 |---|---|---|---|
 | Cold Iron Ore | 216 | 14 min | mining |
-| Iron-back Boar Tusk | 108 | 31 min | drop: Iron-back Boar |
+| Iron-back Boar Tusk | 108 | 10 min | drop: Iron-back Boar |
 
 **Flesh Tempering** (177 sessions)
 
@@ -79,7 +79,7 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 | Crimson Bloodvine | 354 | 24 min | herbGathering |
 | Earth Marrow Root | 177 | 21 min | herbGathering |
 | Beast Meat | 354 | 19 min | drop: Spirit Rabbit |
-| Flesh-Tempering Bath | 3 | 9 min | Flesh-Tempering Bath (alchemy) |
+| Flesh-Tempering Bath | 3 | 5 min | Flesh-Tempering Bath (alchemy) |
 
 **Sinew Tempering** (267 sessions)
 
@@ -87,8 +87,8 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 |---|---|---|---|
 | Black Meteoric Iron | 534 | 53 min | mining |
 | Thunderstruck Wood Bark | 267 | 36 min | herbGathering |
-| Corpse Spider Silk | 267 | 39 min | drop: Corpse Silk Spider |
-| Sinew-Stretching Bath | 3 | 36 min | Sinew-Stretching Bath (alchemy) |
+| Corpse Spider Silk | 267 | 12 min | drop: Corpse Silk Spider |
+| Sinew-Stretching Bath | 3 | 9 min | Sinew-Stretching Bath (alchemy) |
 
 **Bone Forging** (399 sessions)
 
@@ -97,7 +97,7 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 | Earth Marrow Crystal | 399 | 50 min | mining |
 | Golden Essence Ore | 399 | 1.2 h | mining |
 | Nether Iron | 399 | 1.4 h | mining |
-| Bone-Forging Bath | 3 | 8 min | Bone-Forging Bath (alchemy) |
+| Bone-Forging Bath | 3 | 7 min | Bone-Forging Bath (alchemy) |
 
 **Blood Refining** (813 sessions)
 
@@ -105,7 +105,7 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 |---|---|---|---|
 | Dragon Blood Grass | 813 | 2.5 h | herbGathering |
 | Coiling Dragon Root | 813 | 3.2 h | herbGathering |
-| Blood Essence | 1,626 | 2.0 h | drop: Mire Leech |
+| Blood Essence | 1,626 | 1.8 h | drop: Mire Leech |
 | Blood-Refining Bath | 3 | 8 min | Blood-Refining Bath (alchemy) |
 
 **Organ Tempering** (1740 sessions)
@@ -114,7 +114,7 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 |---|---|---|---|
 | Starfall Core Iron | 1,740 | 7.5 h | mining |
 | Blood Jade Ginseng | 1,740 | 8.0 h | herbGathering |
-| Organ-Cleansing Bath | 3 | — | no source measured |
+| Organ-Cleansing Bath | 3 | 8 min | Organ-Cleansing Bath (alchemy) |
 
 **Marrow Washing** (2481 sessions)
 
@@ -122,7 +122,7 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 |---|---|---|---|
 | Sky-Mending Stone | 2,481 | 12.4 h | mining |
 | Immortal Peach Blossom | 2,481 | 12.4 h | herbGathering |
-| Marrow-Washing Bath | 3 | — | no source measured |
+| Marrow-Washing Bath | 3 | 9 min | Marrow-Washing Bath (alchemy) |
 
 **Golden Body** (3744 sessions)
 
@@ -130,7 +130,7 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 |---|---|---|---|
 | Cloudsea Silver | 3,744 | 19.8 h | mining |
 | Cloudsea Lingzhi | 3,744 | 19.8 h | herbGathering |
-| Golden Body Bath | 3 | 51 min | Golden Body Bath (alchemy) |
+| Golden Body Bath | 3 | 39 min | Golden Body Bath (alchemy) |
 
 **Indestructible Body** (4302 sessions)
 
@@ -138,7 +138,7 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 |---|---|---|---|
 | Cloudsea Silver | 8,604 | 45.4 h | mining |
 | Cloudsea Pine Heartwood | 4,302 | 22.7 h | woodcutting |
-| Indestructible Bath | 3 | — | no source measured |
+| Indestructible Bath | 3 | 43 min | Indestructible Bath (alchemy) |
 
 **Immortal Body** (6918 sessions)
 
@@ -163,5 +163,5 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 | Dao-Pattern Ore | 14,190 | 82.8 h | mining |
 | Nine-Revolution Immortal Lotus | 7,095 | 41.4 h | herbGathering |
 | Immortal Bodhi Wood | 7,095 | 41.4 h | woodcutting |
-| Dao Body Bath | 3 | 6.6 h | Dao Body Bath (alchemy) |
+| Dao Body Bath | 3 | 6.5 h | Dao Body Bath (alchemy) |
 
