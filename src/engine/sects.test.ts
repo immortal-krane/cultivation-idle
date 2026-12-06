@@ -11,7 +11,8 @@ import { Game } from './game';
 import { createInitialState } from './state';
 import { playerStats } from './stats';
 import { setModifierSources } from './systems/equipSets';
-import { promotionRequirements, treasuryEntries } from './systems/sect';
+import { rebirthLedger } from './systems/legacy';
+import { promotionGains, promotionRequirements, stipendAmount, treasuryEntries } from './systems/sect';
 import { trialBlocker } from './systems/supreme';
 
 // The Sects pass (2026-10-18), as the owner chose: ranks past Nascent Soul, each sect's own gear
@@ -51,6 +52,25 @@ describe('the ranks', () => {
     expect(promotionRequirements(g.state)!.every((r) => r.met)).toBe(true);
     g.promoteInSect();
     expect(g.state.sect.rank).toBe(6);
+  });
+
+  it('the promotion box says what the next rank gives: the stipend it pays and the bonus it multiplies', () => {
+    const g = member('azureCloud', 5, 6);
+    const gains = promotionGains(g.state)!;
+    const before = stipendAmount(g.state);
+    expect(gains[0]).toContain(before.toLocaleString('en'));
+    expect(gains[1]).toBe(`The sect's bonuses: ×${SECT_RANKS[5].mult} to ×${SECT_RANKS[6].mult}`);
+    g.state.sect.rank = SECT_RANKS.length - 1;
+    expect(promotionGains(g.state)).toBeNull();
+  });
+
+  it('the rebirth ledger names the sect that will remember you, and what it gives back', () => {
+    const g = member('azureCloud', 1, 2);
+    g.state.sect.totalContribution = 10000;
+    const said = () => rebirthLedger(g.state).keep.find((l) => l.includes('remembers you'));
+    expect(said()).toBeUndefined(); // an Outer Disciple is not remembered
+    g.state.sect.rank = 2;
+    expect(said()).toBe('The Azure Cloud Sword Sect remembers you: join it again and it gives back 2,000 contribution');
   });
 });
 

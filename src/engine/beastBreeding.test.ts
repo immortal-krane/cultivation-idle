@@ -5,6 +5,7 @@ import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION, type BeastInstance } from './state';
 import { beastLevel, beastModifiers, beastPurity, bindBlocker, breedPreview, crossTake, inPair, pairBlocker, tickBeasts, youngBlood } from './systems/beasts';
 import { BEAST_BY_ID, CROSS_SHARE } from '../data/beasts';
+import { nextCarry } from './systems/carry';
 
 // Roadmap stage 56, Release 1: pairs, eggs and young (docs/STAGE-56-BEASTS-PLAN.md).
 
@@ -231,5 +232,27 @@ describe('crosses between two kinds (roadmap stage 66)', () => {
     const mate = beast(2, 'cloudFox', mature, 60);
     expect(breedPreview(crossed, mate).cross).toBeNull();
     expect(youngBlood(g.state, crossed, mate).cross).toBeUndefined();
+  });
+});
+
+// Bloodline Ledger (Imprint Tree, stage 69): a pairing written down lays its first egg at once next life.
+describe('the bloodline ledger', () => {
+  it('records a pairing that laid, and next life its first egg comes at once and a cross quickens', () => {
+    const g = game();
+    g.state.beasts.owned = [beast(1, 'cloudFox'), beast(2, 'jadeRabbit')];
+    g.state.legacy.perks.bloodlineLedger = 1;
+    g.state.legacy.carry = { life: { pairings: ['cloudFox+jadeRabbit'] }, picks: {}, active: {} };
+    expect(nextCarry(g.state)?.active.ledger).toEqual({ key: 'cloudFox+jadeRabbit' });
+    g.state.legacy.carry = { life: {}, picks: {}, active: { ledger: { key: 'cloudFox+jadeRabbit' } } };
+    // A cross that would never take on its own.
+    g.state.beasts.owned = [beast(1, 'cloudFox', mature, 1), beast(2, 'jadeRabbit', mature, 1)];
+    g.setPair(1, 2);
+    tickBeasts(g, 1);
+    expect(g.state.beasts.pair!.laid).toBe(1);
+    expect(g.state.legacy.carry.active.ledger!.used).toBe(true);
+    expect(g.state.legacy.carry.life.pairings).toEqual(['cloudFox+jadeRabbit']);
+    // The second egg keeps the ordinary pace.
+    tickBeasts(g, 1);
+    expect(g.state.beasts.pair!.laid).toBe(1);
   });
 });

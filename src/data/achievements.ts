@@ -26,6 +26,8 @@ import { realmTitle } from '../data/realms';
 import { FIRST_HALLS, MAX_HALL_LEVEL, REPUTATION_TIERS } from './ownSect';
 import { DAO_TRIALS } from './daoTrials';
 import { SECT_RANKS } from './sects';
+import { FISH } from './fishing';
+import { REACTIONS } from './moments';
 
 // Achievements. See docs/SPEC.md (M7) §3.
 
@@ -97,6 +99,9 @@ const LAST_TREE = TREE_STAGES[TREE_STAGES.length - 1];
 const IDEAS_IN_A_DAO = Math.min(...ALL_DAO_ORDER.map((id) => DAO_IDEAS[id]?.length ?? 5));
 /** The kings of the hunting grounds, and how many you have brought down on foot. */
 const KINGS = HUNTING_GROUNDS.flatMap((g) => (g.king ? [g.king] : []));
+/** Fish caught in any life (a lifelong count), or in this life's fish book (saves from before that count). */
+const fishCaught = (s: GameState, id: string) => stat(s, `caught_${id}`) > 0 || Object.values(s.fishing?.book ?? {}).some((seen) => seen.includes(id));
+const fishKnown = (s: GameState) => FISH.filter((f) => fishCaught(s, f.id)).length;
 const kingsHunted = (s: GameState) => KINGS.filter((id) => stat(s, `hunted_${id}`) > 0).length;
 const skillLevels = (s: GameState) =>
   (Object.keys(s.skills) as SkillId[]).map((k) => levelFromXp(s.skills[k].xp, professionCap(s.player.realm)));
@@ -212,6 +217,17 @@ const LIST: AchievementDef[] = [
   statA('retinueFull', 'A Court of Three', '🛡️', 'sect', 10, 'Raise a retinue of three immortal guards.', 'guardsRaised', 3),
   statA('edictIssued', 'By Imperial Decree', '📯', 'fortune', 8, 'Issue an edict.', 'edictsIssued', 1),
   statA('artWritten', 'An Art of One’s Own', '✒️', 'dao', 15, 'Write an art of your own.', 'artsWritten', 1),
+  // From the waiting lists of the achievement audit (docs/ACHIEVEMENT-AUDIT-STATUS.md), stage 69.
+  statA('pastThePeak', 'Past the Peak', '🗻', 'cultivation', 10, 'Find the tenth layer of a realm that the manuals never named.', 'tenthLayersFound', 1),
+  statA('leftBehind', 'What They Left Behind', '🧑‍🏫', 'legacy', 8, 'Go back to the disciple you left in a past life.', 'disciplesVisited', 1),
+  statA('beastCameBack', 'The Beast That Came Back', '🥚', 'legacy', 8, 'Find the beast you kept waiting for you as an egg in a new life.', 'beastsReturned', 1),
+  statA('outAndHome', 'Out and Home Again', '⛵', 'fortune', 8, 'Bring ten ships home from other worlds.', 'expeditionsHome', 10),
+  statA('clashOfIdeas', 'A Clash of Ideas', '🗣️', 'dao', 8, 'Out-reason a companion in a debate on a Dao five times.', 'debatesWon', 5),
+  a('elementsTalk', 'Elements in Conversation', '🌈', 'combat', 10, 'Find every reaction the elements make with each other in a fight.', (s) => [s.fights?.reactions.length ?? 0, REACTIONS.length]),
+  statA('oneBreath', 'One Breath from Death', '💀', 'combat', 8, 'Bring down a boss with a twentieth of your life or less left.', 'bossNarrowWins', 1),
+  statA('restraint', 'Skilled Restraint', '🤲', 'combat', 8, 'Win twenty-five fights while holding back.', 'heldBackWins', 25),
+  a('fishBook', 'Keeper of the Fish Book', '🐟', 'artisan', 10, 'Catch every kind of fish in the world’s waters.', (s) => [fishKnown(s), FISH.length]),
+  statA('twoBloods', 'Two Bloods, One Egg', '🧬', 'artisan', 8, 'Hatch a beast of two bloods.', 'crossesHatched', 1),
   a('lightningBody', 'Lightning-Tempered', '⚡', 'cultivation', 5, 'Reach 10 stacks of Lightning Refinement.', (s) => [s.player.lightningRefinement, 10]),
   statA('boltsInPerson', 'Dancing with Lightning', '🌩️', 'cultivation', 6, 'Live through 100 tribulation bolts, counted over every storm of every life.', 'boltsSurvived', 100),
   // Seclusion settles the heart (HEART_SETTLE_PER_DAY) toward 100 but never quite to it.
@@ -484,6 +500,7 @@ const COUNTS_OF: Record<string, AchievementCounts> = {
   beastEvolved: 'lives', sameBoughs: 'lives', terrorStilled: 'lives',
   townsThanks: 'lives', teahouseHeard: 'lives', bondSworn: 'life',
   faceBeyondGate: 'lives', manyForms: 'lives', ancientHand: 'lives', fourTrials: 'lives',
+  outAndHome: 'lives', clashOfIdeas: 'lives', elementsTalk: 'lives', restraint: 'lives', fishBook: 'lives',
 };
 
 /** The collections: what is still missing, by name (Many Forms of Life's is set in engine/systems/achievements.ts). */
@@ -492,6 +509,8 @@ const MISSING_OF: Record<string, (s: GameState) => string[]> = {
   twentyFound: (s) => FINDABLE_HEAVENLY.filter((id) => !s.legacy.heavenlyTreasures.includes(id)).map(treasureName),
   threeRoads: (s) => ROUTES.filter((r) => s.legacy.routes?.done?.[r.id] === undefined).map((r) => r.name),
   fourTrials: (s) => DAO_TRIALS.filter((t) => !(s.legacy.daoTrials ?? []).includes(t.id)).map((t) => t.name),
+  elementsTalk: (s) => REACTIONS.filter((r) => !(s.fights?.reactions ?? []).includes(r.id)).map((r) => r.name),
+  fishBook: (s) => FISH.filter((f) => !fishCaught(s, f.id)).map((f) => f.name),
 };
 
 export const ACHIEVEMENTS: AchievementDef[] = LIST.map((d) => ({

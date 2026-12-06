@@ -40,7 +40,7 @@ export function setWanted(state: GameState, defId: string, on: boolean): void {
 }
 
 /** The regions a lead may point to: the three highest you can hunt in. */
-function leadRegions(state: GameState): string[] {
+export function leadRegions(state: GameState): string[] {
   return REGIONS.filter((r) => regionFloor(r) <= state.player.realm)
     .sort((a, b) => regionFloor(b) - regionFloor(a))
     .slice(0, 3)

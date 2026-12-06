@@ -7,7 +7,7 @@ import { CarryTag } from '../CarryTag';
 import { itemCount } from '../../engine/systems/inventory';
 import { AmountPicker } from '../AmountPicker';
 import { LINE_CORE_PURITY, lineCoreSpecies } from '../../data/lineCores';
-import { feedEach, foodsToLevel } from '../../engine/systems/beasts';
+import { feedEach, foodsToLevel, waitingEggLine } from '../../engine/systems/beasts';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { CROSS_SHARE, CROSS_TAMING_LEVEL, LIKED_DISH, BEAST_BY_ID, BEAST_GIFT_BY_ID, EVOLUTIONS, EVOLVE_CORES, EVOLVE_LEVEL, EVOLVE_PURITY, evolveCore, beastXpForLevel, BIND_BONUS, BIND_XP_SHARE, CORE_PURITY, FEED_PURITY_CAP, growthStage, MAX_BOUND, MAX_COMPANIONS, MAX_INCUBATORS, PAIR_EGG_SEC, PAIR_MIN_LEVEL, HUNT_KILL_SEC, PURITY_BONUS, PURITY_MAX, SPECIES_BY_EGG } from '../../data/beasts';
 import { CONSTELLATIONS, READINGS } from '../../data/divination';
@@ -75,12 +75,14 @@ export function BeastPanel() {
   const s = game.state;
   const pen = roomLevel(s, 'beastPen');
   const [lastBind, setLastBind] = useState<BindResult | null>(null);
+  const waiting = waitingEggLine(s);
 
   if (pen === 0) {
     return (
       <section className="panel col mb-4">
         <h3>Beast Pen</h3>
         <span className="faint">Build a Beast Pen in your Cave Abode to incubate eggs and keep companions. Eggs drop rarely from spirit beasts.</span>
+        {waiting && <span className="text-sm">🥚 {waiting}</span>}
       </section>
     );
   }
@@ -92,6 +94,7 @@ export function BeastPanel() {
           <h3>Incubators</h3>
           <span className="faint">Eggs hatch in real time, even while you are away.</span>
         </div>
+        {waiting && <span className="text-sm">🥚 {waiting}</span>}
         <div className="grid">
           {Array.from({ length: MAX_INCUBATORS }, (_, i) => (
             <Incubator key={i} index={i} />

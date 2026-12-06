@@ -13,6 +13,15 @@ let writes = 0;
 let newerOnAccount = false;
 
 vi.mock('./supabase', () => ({ cloudConfigured: true, supabase: null }));
+// The copy kept before a conflict replaces one (idle audit, Phase 3 row 9): seen here, not in IndexedDB.
+const keptBackups: GameState[] = [];
+vi.mock('./backups', async (actual) => ({
+  ...(await actual<typeof import('./backups')>()),
+  keepBackup: async (_k: string, state: GameState) => {
+    keptBackups.push(state);
+    return true;
+  },
+}));
 let downloads = 0;
 
 vi.mock('./cloudSaves', async (actual) => {
@@ -179,6 +188,14 @@ describe('one character, two devices', () => {
     await settle();
     expect(phone.getSnapshot().status).toBe('conflict');
     expect(account.get(0)!.stamp).toBe(deskVersion);
+    // Each copy says which life it is in and what it carries, and the one not chosen is kept.
+    const c = phone.getSnapshot().conflict!;
+    expect(c.localDetail?.life).toBe(1);
+    expect(c.cloudDetail?.life).toBe(1);
+    keptBackups.length = 0;
+    phone.resolveConflict('cloud');
+    expect(keptBackups).toHaveLength(1);
+    expect(keptBackups[0].playSec).toBeLessThan(account.get(0)!.state.playSec);
   }, 20_000);
 
   it('one device on its own syncs as before', async () => {

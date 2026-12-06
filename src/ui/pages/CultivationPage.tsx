@@ -80,7 +80,7 @@ import { useGame } from '../useGame';
 import { nextRealmFor } from '../../engine/systems/secretRealm';
 import { introSeen, isUnlocked } from '../../engine/systems/tutorial';
 import { breakSetbackCapHours, BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, failedTries, inPersonBlocker, tearDownBlocker, type BreakthroughPreview } from '../../engine/systems/cultivation';
-import { summonDemons, trialDifficulty, trialResolve } from '../../engine/systems/heartDemon';
+import { mirrorAnswerable, summonDemons, trialDifficulty, trialResolve } from '../../engine/systems/heartDemon';
 import { GRAZE, setbackCapHours } from '../../engine/systems/tribulation';
 import { soulKeepsPct } from '../../data/soul';
 import { useSettings } from '../../platform/settings';
@@ -1075,6 +1075,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
       )}
       <HeavensFetters />
       <MindTrial />
+      <MirrorAnswers />
 
       <PushPastGoal target={next.index} />
       <PastThePeak target={next.index} />
@@ -1808,6 +1809,7 @@ function RealmPillHint({ target }: { target: number }) {
           .
         </span>
       )}
+      <PillOtherWays pillId={pill.id} pillName={pill.name} target={target} />
       {level >= recipe.level && !realmShort && !unknown && (
         <span>
           {/* Off to brew it, with the way back to this panel as you left it (roadmap stage 52). */}
@@ -1823,6 +1825,50 @@ function RealmPillHint({ target }: { target: number }) {
         </span>
       )}
     </div>
+  );
+}
+
+/**
+ * The other ways to a breakthrough pill than the furnace (the idle audit, phase 2): a market, a sect's
+ * treasury, a dungeon, a drop, a merchant, the auction house, each with what it asks of you now. Folded,
+ * so the brew stays the plain first answer, and it says the pill is optional: a breakthrough can always
+ * be tried without one.
+ */
+function PillOtherWays({ pillId, pillName, target }: { pillId: string; pillName: string; target: number }) {
+  const game = useGame();
+  const go = useGo();
+  const s = game.state;
+  const ways = usableSources(s, pillId).filter((w) => !w.page?.startsWith('skill:'));
+  if (!ways.length) return null;
+  return (
+    <details className="art-fold">
+      <summary>Other ways to a {pillName}</summary>
+      <div className="col stack-1 text-xs">
+        <span>Optional: the breakthrough can be tried without one. The pill only raises the chance.</span>
+        {ways.map((w) => (
+          <span key={w.text}>
+            {w.text}
+            {w.chance ? ' (not certain)' : ''}
+            {!w.ok ? `: ${w.why}.` : w.now === false && w.wait ? `: ${w.wait}.` : '.'}
+            {w.ok && w.page && (
+              <>
+                {' '}
+                <button
+                  className="small"
+                  aria-label={`Go for ${pillName}: ${w.hint}`}
+                  onClick={() => {
+                    setReturnTrip({ label: `the breakthrough to ${REALMS[target]?.name ?? 'the next realm'}`, page: 'cultivation', focus: 'breakthrough', itemId: pillId, need: 1 });
+                    go(w.to ?? w.page!, w.focus);
+                  }}
+                >
+                  Go
+                </button>
+              </>
+            )}
+          </span>
+        ))}
+      </div>
+    </details>
   );
 }
 
@@ -1863,6 +1909,29 @@ function MindTrial() {
         </span>
       </div>
     </details>
+  );
+}
+
+/** Mirror Answers (Imprint Tree): what you say back to each demon of the last trial, once a life. */
+function MirrorAnswers() {
+  const game = useGame();
+  const open = mirrorAnswerable(game.state);
+  if (!open.length) return null;
+  return (
+    <div className="col text-xs" style={{ gap: 4, marginTop: 6 }}>
+      <span>Mirror Answers: what do you say to the demons of your last trial? Owning it gives 8% more resolve when it next comes; a changed answer that holds doubles your cultivation for an hour.</span>
+      {open.map((d) => (
+        <div key={d.id} className="row" style={{ gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+          <span>{d.name}</span>
+          <button type="button" onClick={() => game.answerDemon(d.id, 'own')}>
+            Own it
+          </button>
+          <button type="button" onClick={() => game.answerDemon(d.id, 'deny')}>
+            Answer differently
+          </button>
+        </div>
+      ))}
+    </div>
   );
 }
 

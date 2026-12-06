@@ -1,6 +1,8 @@
 import { disciplineKill, masteryStep } from './disciplines';
 import { magmaRelease, bankVoid, drawVoid, ironRelease, namedRootActive, onFightWon, onPhaseCycle, onFoeFelled, onMountainBlow, voidQi } from './namedRoots';
-import { claimFamiliar, familiarWaiting, noteBoss } from './carryRecords';
+import { carries, claimFamiliar, familiarWaiting, noteBoss } from './carryRecords';
+import { OFF_HAND_MULT, OFF_HAND_SHARE } from '../../data/carry';
+import { noteLordBeaten } from './lordNod';
 import { armPearlWard, burnEmbers, dragonRelease, dragonStore, ghostSoulArtLanded, mirrorReturn, packKill, raceFoeAppears, takeInscription, takeRehearsal, tickPack, tickRaceFight } from './races';
 import { RACE_NUMBERS } from '../../data/races';
 import type { PaperTrigger } from '../state';
@@ -65,7 +67,7 @@ import { DAY_REAL_SEC } from '../../data/time';
 import { levelFromXp } from '../xp';
 import { weaponMatches } from './weaponStyle';
 import { elementBase, masteredElements, rootCount } from './character';
-import { feedDaos } from './dao';
+import { daoLevelsOpen, feedDaos } from './dao';
 import { invasionHeld } from './invasion';
 import { addItem, haveForCost, itemCount, removeItem, useItem } from './inventory';
 import { ammoHeld, spendAmmo } from './ammo';
@@ -1633,6 +1635,9 @@ export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef)
  * opens with it), insight into the path's Dao, the kill counts, and what the companions make of it.
  * The idle fight and the hunt on foot (hunt.ts) both call this, so a kill is a kill.
  */
+/** A boss won with this share of your life left or less counts as won by a breath (achievement). */
+export const BOSS_NARROW_SHARE = 0.05;
+
 export function killExperience(g: GameContext, m: MonsterDef): void {
   const s = g.state;
   const mods = g.mods();
@@ -1658,6 +1663,7 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   secondPathXp(g, m);
   addStat(s, 'kills');
   addStat(s, `kill_${m.id}`);
+  noteLordBeaten(s, m);
   if (m.boss) noteBoss(s, m.id);
   disciplineKill(g, m.id);
   bloodOnKill(g, m);
@@ -1676,6 +1682,9 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   // The deeds a realm's peak may ask (systems/peak.ts, roadmap stage 59).
   if (s.player.hp < playerStats(s, mods).maxHp * PEAK_DEATHS_DOOR) addStat(s, 'deathsDoorWins');
   if (m.boss && m.realm === s.player.realm) addStat(s, 'equalsDefeated');
+  // A boss brought down with a twentieth of your life left, and wins won holding back (achievements).
+  if (m.boss && s.player.hp <= playerStats(s, mods).maxHp * BOSS_NARROW_SHARE) addStat(s, 'bossNarrowWins');
+  if (held > 1) addStat(s, 'heldBackWins');
   markKill(g, m);
   // Now and then a boss leaves a road behind (systems/roads.ts).
   bossRoadFind(g, m);
@@ -1835,6 +1844,11 @@ export function defeatReport(g: GameContext, m: MonsterDef): DefeatReport {
   const heal = s.autoHeal.itemId;
   const tips: string[] = [];
   if (ratio < 0.7) tips.push(`${m.name} was about ${(1 / ratio).toFixed(1)} times your strength in this matchup. Grow stronger, or fight something nearer your level first.`);
+  // A lord or a dungeon: say what the Daos still open to the realm would give (idle audit, Phase 3 row 3).
+  if (m.boss || s.action?.type === 'dungeon') {
+    const open = daoLevelsOpen(s);
+    if (open.levels > 0) tips.push(`${open.daos} of your Daos can still climb in this realm, ${open.levels} levels in all. Contemplating them on the Dao page is the biggest step in strength for a fight like this.`);
+  }
   if (foeLeft > 0.5) tips.push(`It still had ${Math.round(foeLeft * 100)}% of its vitality: your blows were too light. A better weapon, refined gear or harder-hitting arts would help most.`);
   if (!heal) tips.push('No healing is set to be eaten in a fight. Choose a pill or a dish under Auto-heal on this page.');
   else if (itemCount(s, heal) === 0) tips.push(`You ran out of ${ITEMS[heal]?.name ?? 'healing'}. Make or buy more, or set a healing item you hold more of.`);
@@ -2860,7 +2874,10 @@ function secondPathXp(g: GameContext, m: MonsterDef): void {
   if (!second || second === s.player.activePath || s.player.realm < SECOND_PATH_REALM) return;
   const cap = REALMS[s.player.realm].skillCap;
   const before = levelFromXp(s.paths[second].xp, cap);
-  s.paths[second].xp += m.pathXp * SECOND_PATH_XP_SHARE * (1 + g.mods().pathXpPct / 100);
+  // Off Hand (Imprint Tree): a second path of the life before learns faster until half its old level.
+  const off = carries(s, 'offHand') ? s.legacy.carry?.active.offHand : undefined;
+  const remembered = off && off.path === second && before < Math.floor(off.level * OFF_HAND_SHARE) ? OFF_HAND_MULT : 1;
+  s.paths[second].xp += m.pathXp * SECOND_PATH_XP_SHARE * (1 + g.mods().pathXpPct / 100) * remembered;
   if (levelFromXp(s.paths[second].xp, cap) > before) {
     for (const t of learnReachedArts(s, second)) g.log(`Your second path opens ${t.name}.`, 'realm');
     g.invalidate();

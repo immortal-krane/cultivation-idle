@@ -1,10 +1,11 @@
 # Achievement audit: what was built and what waits
 
-The achievement audit of 2026-12-06 listed 64 candidates. 26 are built (214 achievements in all).
+The achievement audit of 2026-12-06 listed 64 candidates. 36 are built (224 achievements in all): 26 on
+2026-12-06, ten more with stage 69 ("Lives and legacy") the same day.
 The rest wait, each for the reason given: most need the game to start recording something it does
 not keep today, which means a save change, or depend on work still in another worktree.
 
-Ranking ceiling: migration 038 (188 to 214), not applied. 037 is the season's ranked marks, in another worktree.
+Ranking ceiling: migration 038 (188 to 224), not applied. 037 is the season's ranked marks, in another worktree.
 
 ## Built
 
@@ -42,20 +43,35 @@ Every one reads what a save already keeps, so an old save that did the deed is p
 The Achievements page now says, beside each of these, what its count reaches over, and for the
 collections (Heavenly 24 and 20, Routes, races, Dao Trials) names what is still missing.
 
+### Built with stage 69
+
+These count from now on: the game did not keep these records before, so a deed done before this build
+is not paid, except the fish book and the reactions, which read records saves already had.
+
+| # | Achievement | Rule | Imprints | Counts |
+|---:|---|---|---:|---|
+| 10 | Past the Peak | Find a realm's hidden tenth layer (`tenthLayersFound`) | 10 | across lives |
+| 19 | What They Left Behind | Go back to the disciple left in a past life (`disciplesVisited`) | 8 | across lives |
+| 21 | The Beast That Came Back | The kept beast settles in as an egg in the new life (`beastsReturned`) | 8 | across lives |
+| 25 | Out and Home Again | Ten ships home from other worlds (`expeditionsHome`) | 8 | across lives |
+| 26 | A Clash of Ideas | Win five Dao debates against a companion (`debatesWon`) | 8 | across lives |
+| 31 | Elements in Conversation | Find every elemental reaction (the distinct ones found, kept over lives) | 10 | across lives |
+| 33 | One Breath from Death | Kill a boss with 5% of your vitality or less (`bossNarrowWins`) | 8 | across lives |
+| 35 | Skilled Restraint | Win 25 fights holding back (`heldBackWins`) | 8 | across lives |
+| 43 | Keeper of the Fish Book | Catch every fish (`caught_<fish>`, or this life's fish book) | 10 | across lives |
+| 45 | Two Bloods, One Egg | Hatch a crossbred beast (`crossesHatched`) | 8 | across lives |
+
+None needs a realm or a life, so the ranking ceiling rises by ten at every realm and life.
+
 ## Waiting: needs a new record (a save change)
 
 - 4 Crown of the Immortal Treasury: no ledger of Immortal-ranked treasures held.
 - 5 Made from Mortal Hands: no record of a Nascent Treasure refined by your own hand.
-- 10 Past the Peak: no record of a hidden tenth layer reached.
 - 14 A Worthy Deed, 15 Heaven Came Prepared: need the deed, the ward and the breakthrough tied to one event.
 - 18 Harder by Choice: the Vow of the Hunted Life's end-of-life payoff is not kept.
-- 19 What They Left Behind, 20 Hands Still Remember, 21 The Beast That Came Back: need the payoff event recorded with where it came from.
-- 25 Out and Home Again, 26 A Clash of Ideas: no count of expeditions settled or debates won.
-- 30 Word of the Ward, 33 One Breath from Death, 34 With the Right Counter, 35 Skilled Restraint, 36 Duet of Blades: need a per-fight record of the stance, vitality or counter used.
-- 31 Elements in Conversation: `reactions` counts every reaction, not distinct kinds.
+- 20 Hands Still Remember: needs the payoff event recorded with where it came from.
+- 30 Word of the Ward, 34 With the Right Counter, 36 Duet of Blades: need a per-fight record of the stance or counter used.
 - 32 A Form of Your Own: alternate forms need checking for a durable unlock record.
-- 43 Keeper of the Fish Book: no list of species caught.
-- 45 Two Bloods, One Egg: no record of a crossbred hatch.
 - 47 A Worthy Companion: needs the fight tied to that beast.
 - 48 The Ring of Four Seasons, 49 Craftsman's Estate: need crop-season pairs or a set rule.
 - 57 The One Who Returned, 58 One Story, Many Lives, 59 The Villages Remember: need the story outcomes named first.

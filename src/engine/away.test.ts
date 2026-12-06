@@ -94,3 +94,30 @@ describe('the story of an absence', () => {
     expect(story).toContain('A tide of insight rises (×3)');
   });
 });
+
+describe('the away report kept until read (idle audit, Phase 3 row 1)', () => {
+  it('comes back after a reload in the same tab, and not once it is read', () => {
+    const kept = new Map<string, string>();
+    const store = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) };
+    const was = (globalThis as { sessionStorage?: unknown }).sessionStorage;
+    (globalThis as { sessionStorage?: unknown }).sessionStorage = store;
+    try {
+      const g = novice();
+      g.meditate();
+      const back = g.state.lastUpdate + 2 * 3600 * 1000;
+      g.catchUp(back);
+      g.settleAfterAway(back);
+      expect(g.offlineSummary).not.toBeNull();
+      // The tab reloads a second later: no time to catch up, but the report is still unread.
+      const reloaded = new Game(g.state, 'test');
+      reloaded.settleAfterAway(back + 1000);
+      expect(reloaded.offlineSummary?.cycles).toBe(g.offlineSummary!.cycles);
+      reloaded.dismissOfflineSummary();
+      const again = new Game(g.state, 'test');
+      again.settleAfterAway(back + 2000);
+      expect(again.offlineSummary).toBeNull();
+    } finally {
+      (globalThis as { sessionStorage?: unknown }).sessionStorage = was;
+    }
+  });
+});

@@ -34,6 +34,13 @@ export function scrollFor(techniqueId: string): string | null {
   return scrolls.get(techniqueId) ?? null;
 }
 
+let manualScrolls: Map<string, string> | null = null;
+/** The scroll that teaches a cultivation manual, or null for one no scroll teaches. */
+export function manualScrollFor(manualId: string): string | null {
+  manualScrolls ??= new Map(Object.values(ITEMS).flatMap((i) => (i.teaches?.kind === 'manual' ? [[i.teaches.id, i.id] as [string, string]] : [])));
+  return manualScrolls.get(manualId) ?? null;
+}
+
 export function howToLearn(t: TechniqueDef): string {
   const path = PATHS[t.path];
   if (t.innate) {

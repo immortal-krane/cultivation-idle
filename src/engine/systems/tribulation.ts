@@ -23,7 +23,8 @@ import { PERMANENT_SEC } from './circulation';
 import { damageReduction } from './combat';
 import { onPartnerTribulation, partnerDef, tribulationAbsorb } from './companions';
 import { feedDaos, gainInsight } from './dao';
-import { healAmount as itemHealAmount, itemCount, removeItem } from './inventory';
+import { readyThisLife, spendThisLife } from './carryRecords';
+import { addItem, healAmount as itemHealAmount, itemCount, removeItem } from './inventory';
 import { karmaHeartDemonBonus } from './karma';
 import { spendPearl, stormInscribed, stormPearlReady, takeInscription } from './races';
 import { RACE_NUMBERS } from '../../data/races';
@@ -520,6 +521,12 @@ function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: Bo
   if (st.hermitCut) spendFavour(g, 'swordHermit', 'his sword met the lightning beside yours.');
   spendFavour(g, 'theOneWhoReturned', 'you walked into heaven’s storm knowing what was in it.');
   if (!sim.survived) {
+    // Ashes of the Storm (Imprint Tree): once a life, a ward the failed storm burned is found whole.
+    if (sim.bolts.some((b) => b.talisman) && readyThisLife(s, 'ashesOfStorm')) {
+      spendThisLife(s, 'ashesOfStorm');
+      addItem(s, TALISMAN_ID, 1);
+      g.log('⚱️ In the ashes of the storm, one warding talisman is still whole.', 'success');
+    }
     failTribulation(g, `Bolt ${sim.bolts.length} of ${st.bolts} strikes you down.`);
     onPartnerTribulation(g, false);
     return report;

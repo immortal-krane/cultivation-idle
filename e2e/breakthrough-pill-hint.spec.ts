@@ -47,3 +47,13 @@ test('with everything held, it says you can brew it now and lists nothing missin
   await expect(page.getByText(/you can brew it now/).first()).toBeVisible();
   await expect(page.getByText(/You still need:/)).toHaveCount(0);
 });
+
+test('the other ways to the pill are folded beside it, and it says the pill is optional', async ({ page }) => {
+  await enter(page, prepared({}));
+  const fold = page.locator('details', { has: page.getByText('Other ways to a Void Crossing Pill') }).first();
+  await expect(fold).toBeVisible();
+  await fold.locator('summary').click();
+  await expect(fold.getByText(/Optional: the breakthrough can be tried without one/)).toBeVisible();
+  await expect(fold.getByText(/auction house/)).toBeVisible();
+  await expect(fold.getByText(/carries it on rounds of the towns/)).toBeVisible();
+});

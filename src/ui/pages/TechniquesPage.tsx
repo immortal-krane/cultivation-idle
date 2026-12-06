@@ -9,7 +9,7 @@ import { GameIcon } from '../art/GameIcon';
 import { elementArt, pathArt } from '../art/gameArt';
 import { ITEMS } from '../../data/items';
 import { MANUAL_LIST, MANUALS } from '../../data/manuals';
-import { howToAwaken, howToLearn, scrollFor } from '../../data/techniqueSources';
+import { howToAwaken, howToLearn, manualScrollFor, scrollFor } from '../../data/techniqueSources';
 import { usableSources } from '../../engine/systems/codex';
 import { useFocusRequest } from '../focus';
 import { useGo } from '../go';
@@ -183,7 +183,7 @@ export function TechniquesPage() {
           const active = p.manual === m.id;
           const compat = manualCompatibility(p.root, m.id, compatRoot(game.state), originElement(game.state));
           return (
-            <div key={m.id} className={`card ${active ? 'active' : ''} ${learned ? '' : 'locked'}`}>
+            <div key={m.id} className={`card ${active ? 'active' : ''} ${learned ? '' : 'locked'}`} data-focus={`manual:${m.id}`}>
               <div className="spread">
                 {/* The routes' manuals (stage 64) are named before they are found, with where to find them. */}
                 <strong>{learned || m.own ? m.name : '???'}</strong>
@@ -212,7 +212,7 @@ export function TechniquesPage() {
                   )}
                 </>
               )}
-              {!learned && !m.own && <div className="faint text-xs">Manual scrolls drop from enemies and dungeons.</div>}
+              {!learned && !m.own && <ManualSource manualId={m.id} />}
               {!learned && m.own && (
                 <>
                   <div className="muted text-xs">
@@ -645,6 +645,42 @@ function ArtSource({ t }: { t: TechniqueDef }) {
     <button className="small" style={{ alignSelf: 'flex-start' }} title={src.text} onClick={goThere}>
       Go: {src.hint}
     </button>
+  );
+}
+
+/**
+ * Where an unfound manual's scroll comes from (idle audit, Phase 3 row 8): the engine knows for 53 of
+ * the 54, and the card used to say only that scrolls drop from enemies and dungeons. The nearest source
+ * you can use, with Go and the way back; else the nearest, with what stands in the way.
+ */
+function ManualSource({ manualId }: { manualId: string }) {
+  const game = useGame();
+  const go = useGo();
+  const scroll = manualScrollFor(manualId);
+  const sources = scroll ? usableSources(game.state, scroll) : [];
+  if (!scroll || !sources.length) return <div className="faint text-xs">Manual scrolls drop from enemies and dungeons.</div>;
+  if (itemCount(game.state, scroll) > 0) return <span className="jade text-xs">You hold its scroll: read it from the Storage Ring.</span>;
+  const src = sources.find((x) => x.ok && x.page) ?? sources[0];
+  const more = sources.length - 1;
+  const goThere = () => {
+    setReturnTrip({ label: 'your cultivation manuals', page: 'techniques', focus: `manual:${manualId}`, itemId: scroll, need: 1 });
+    go(src.to ?? src.page!, src.focus);
+  };
+  return (
+    <div className="col text-xs" style={{ gap: 2 }}>
+      <span className="muted">
+        Its scroll: {src.text}
+        {src.chance ? ' (a chance)' : ''}
+        {more > 0 ? `, and ${more} more ${more === 1 ? 'place' : 'places'} in the Codex` : ''}.
+      </span>
+      {src.ok && src.page ? (
+        <button className="small" style={{ alignSelf: 'flex-start' }} onClick={goThere}>
+          Go: {src.hint}
+        </button>
+      ) : (
+        src.why && <span className="faint">{src.why}</span>
+      )}
+    </div>
   );
 }
 

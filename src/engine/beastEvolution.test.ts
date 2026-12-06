@@ -53,7 +53,12 @@ describe('evolution', () => {
     const b = g.state.beasts.owned[0];
     expect(canEvolve(g.state, b)).toBe(false);
     expect(evolveNeeds(g.state, b).filter((n) => !n.met).map((n) => n.label).join()).toMatch(/purity.*cores|cores.*purity|purity/i);
+    // What raises it, from where it stands (idle audit, Phase 3 row 5): one point short.
+    b.purity = 35;
+    const purity = evolveNeeds(g.state, b).find((n) => n.label.startsWith('Blood purity'))!.label;
+    expect(purity).toMatch(/^Blood purity 60 \(now 35: feed it 17 .+, or 50 .+\)$/);
     b.purity = 60;
+    expect(evolveNeeds(g.state, b).find((n) => n.label.startsWith('Blood purity'))!.label).toBe('Blood purity 60');
     addItem(g.state, evolveCore(8), EVOLVE_CORES);
     const before = { mod: beastModifiers(g.state, b)[0].value, power: companionPower(g.state, b) };
     expect(canEvolve(g.state, b)).toBe(true);

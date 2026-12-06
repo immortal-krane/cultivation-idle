@@ -4,7 +4,7 @@ import { REALMS, stageRequirement } from '../../data/realms';
 import { SECLUSION_REALM_REQ } from '../../data/seclusion';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { SCENE_BEATS, sceneTheme } from '../../data/breakthroughScenes';
-import type { GameContext, GameState } from '../state';
+import { addStat, type GameContext, type GameState } from '../state';
 import { isLastStage } from './circulation';
 import { masterPrepared } from './breakthroughCircle';
 import { ALL_MAP_REGIONS, neighboursOf } from '../../data/map';
@@ -425,6 +425,7 @@ export function addPerfection(g: GameContext, qi: number): void {
   s.player.perfection = { realm: s.player.realm, qi: Math.min(need, had + qi * PERFECTION_RATE) };
   const realm = s.player.realm;
   if (first && perfectionKind(realm) === 'tenth') {
+    addStat(s, 'tenthLayersFound');
     g.log(`Past the ninth level, a tenth opens that the manuals never named. Your qi goes on gathering toward it, slowly. Break through whenever you like.`, 'realm');
     g.invalidate();
   }

@@ -1,4 +1,5 @@
 import { chancePct } from '../oddsText';
+import { usableSources } from '../../engine/systems/codex';
 import { wholeOrZero } from '../numberField';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { RoadLine } from '../RoadLine';
@@ -417,6 +418,36 @@ function Pace() {
   );
 }
 
+/**
+ * What stops a queued tempering first (the idle audit, phase 2): the one supply that runs out soonest,
+ * when, and the nearest place to get more. Supplies take longer than the tempering itself on most of
+ * the road (docs/BODY_ROAD_REPORT.md), so this, not the session count, is what a player needs to know.
+ */
+function RunsOutFirst() {
+  const game = useGame();
+  const go = useGo();
+  const s = game.state;
+  const first = roadSessionCost(s)
+    .map((m) => ({ ...m, sessions: Math.floor(spendable(s, m.itemId) / m.qty) }))
+    .sort((a, b) => a.sessions - b.sessions)[0];
+  if (!first) return null;
+  const name = ITEMS[first.itemId]?.name ?? first.itemId;
+  const src = usableSources(s, first.itemId).find((x) => x.ok && x.page);
+  return (
+    <div>
+      <span className="faint">
+        {name} runs out first{first.sessions > 0 ? `, after ${fmtInt(first.sessions)} ${first.sessions === 1 ? 'session' : 'sessions'} (about ${duration(first.sessions * TEMPER_SESSION_SEC)})` : ': none left for a session'}.
+        {src ? ` Nearest: ${src.text}${src.chance ? ' (not certain)' : ''}. ` : ' '}
+      </span>
+      {src && (
+        <button className="small" aria-label={`Go for ${name}: ${src.hint}`} onClick={() => go(src.to ?? src.page!, src.focus)}>
+          Go
+        </button>
+      )}
+    </div>
+  );
+}
+
 function Materials() {
   const game = useGame();
   const s = game.state;
@@ -435,7 +466,10 @@ function Materials() {
       <div className="text-xs">
         <span className="muted">About {duration(sessions * TEMPER_SESSION_SEC)} of tempering left in this stage</span>
         {covered < sessions ? (
-          <span className="warning-text"> · supplies for {fmtInt(covered)} of {fmtInt(sessions)} sessions</span>
+          <>
+            <span className="warning-text"> · supplies for {fmtInt(covered)} of {fmtInt(sessions)} sessions</span>
+            <RunsOutFirst />
+          </>
         ) : (
           <span className="faint"> · supplies for all of it</span>
         )}

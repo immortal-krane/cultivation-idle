@@ -1,4 +1,6 @@
-import { declineKindness, noteKindDeed, offerKindness, settleKindness } from './carryVisits';
+import { declineKindness, noteKindDeed, offerKindness, offerRoad, settleKindness } from './carryVisits';
+import { noteDeclined, notePlace } from './carryRecords';
+import { regionName } from './place';
 import { KINDNESS_ID } from '../../data/carry';
 import { PATHS } from '../../data/combat';
 import { atUnity, knottedThread } from './daoAbilities';
@@ -183,6 +185,7 @@ export function arriveFollowUps(g: GameContext, now = wallClock()): void {
 
 export function tickOpportunities(g: GameContext, dt: number): void {
   offerKindness(g);
+  offerRoad(g);
   if (g.state.opportunities.pending.length) arriveFollowUps(g);
   const source = opportunitySource(g.state);
   if (!source || g.state.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return;
@@ -491,6 +494,7 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
   const gained = applyOutcome(g, outcome, inst);
   if (inst.id === KINDNESS_ID) gained.push(...settleKindness(g, choice.id));
   noteKindDeed(s, inst, choice.id, success);
+  notePlace(s, inst.id, inst.uid, choice.id, success, regionName(s.map.regionId));
   settleEcho(s, inst.echo);
   s.opportunities.inbox = s.opportunities.inbox.filter((o) => o.uid !== uid);
   addStat(s, 'opportunitiesResolved');
@@ -505,5 +509,8 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
 
 export function dismissOpportunity(g: GameContext, uid: number): void {
   if (g.state.opportunities.inbox.some((o) => o.uid === uid && o.id === KINDNESS_ID)) declineKindness(g.state);
+  const passed = g.state.opportunities.inbox.find((o) => o.uid === uid);
+  if (passed) noteDeclined(g.state, passed.id);
+  if (passed) notePlace(g.state, passed.id, passed.uid, 'pass', false, regionName(g.state.map.regionId));
   g.state.opportunities.inbox = g.state.opportunities.inbox.filter((o) => o.uid !== uid);
 }

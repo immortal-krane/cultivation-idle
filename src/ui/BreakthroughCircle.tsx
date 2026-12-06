@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { COMPANION_BY_ID } from '../data/companions';
+import { FRIEND_GUARD_CHANCE } from '../data/gifts';
 import { REALMS } from '../data/realms';
 import { SKILL_ACTIONS, SKILLS } from '../data/skills';
 import type { PersonalDiscipleState } from '../engine/state';
@@ -74,7 +75,8 @@ export function AtYourSide() {
   const blocked = masterPrepareBlocker(s);
   const guard = guardingYou(s);
   const canAsk = master && !blocked;
-  if (!prepared && !canAsk && !guard) return null;
+  const friend = s.player.friendGuard;
+  if (!prepared && !canAsk && !guard && !friend) return null;
   return (
     <div className="col stack-1 text-sm">
       {prepared && master && (
@@ -93,6 +95,11 @@ export function AtYourSide() {
       {guard && (
         <div>
           {guard} will stand guard at your door: +{Math.round(GUARD_CHANCE * 100)}% chance on this try.
+        </div>
+      )}
+      {friend && (
+        <div>
+          {friend}, a friend online, keeps watch at your door: +{Math.round(FRIEND_GUARD_CHANCE * 100)}% chance on this try.
         </div>
       )}
     </div>

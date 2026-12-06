@@ -24,6 +24,8 @@ import { monsterDuelStats } from './quickFight';
 import { playerDuelStats } from './rivals';
 import { senseMargin } from './sense';
 import { inSeclusion } from './seclusion';
+import { carryOf, readyThisLife, spendThisLife } from './carryRecords';
+import { SCRIPTURE_WOUNDS } from '../../data/carry';
 
 // Before and after the fight (roadmap stage 61, Release 2; data/aroundFights.ts). combat.ts calls
 // these as a foe stands before you, as blows land, and as a fight ends.
@@ -88,6 +90,15 @@ export function takeWound(g: GameContext, id: WoundId, sec: number, why: string)
   if (had) {
     had.remainingSec = Math.max(had.remainingSec, sec);
     return;
+  }
+  // Scars into Scripture (Imprint Tree): once a life, a wound healed from before comes back for half as long.
+  const life = carryOf(s).life;
+  const known = (life.wounds ??= []).includes(id);
+  if (!known) life.wounds.push(id);
+  if (known && (SCRIPTURE_WOUNDS as readonly string[]).includes(id) && readyThisLife(s, 'scarsIntoScripture')) {
+    spendThisLife(s, 'scarsIntoScripture');
+    sec /= 2;
+    g.log(`📜 You have healed from ${w.name.toLowerCase()} before, and your body remembers how: it will pass in half the time.`, 'success');
   }
   s.buffs.push({ id, name: w.name, kind: 'injury', modifiers: w.modifiers.map((x) => ({ ...x })), remainingSec: sec });
   g.log(`${w.icon} ${why}: ${w.name}, ${w.slows}. It heals with time, faster at rest; a pill or a town doctor ends it now.`, 'warning');

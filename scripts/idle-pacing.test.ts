@@ -9,14 +9,20 @@
 //   IDLE_STEP=5       seconds a simulation step
 //   IDLE_CHECKPOINTS=1  also save each seed's state on reaching each realm, in scripts/.checkpoints/
 //   IDLE_FROM=<file>  start every seed from a saved checkpoint instead of a new character
+//   IDLE_OUT=<file>   write the report there instead
+//   IDLE_REBIRTH=voluntary|oldAge  with IDLE_FROM: end that life there, spend its imprints as players
+//                     said they would, and play the next life from its first day
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MONSTERS } from '../src/data/combat';
 import { ITEMS } from '../src/data/items';
 import { REALMS, realmStageName } from '../src/data/realms';
-import { newSimGame, simulateProgression, type ProgressionResult } from '../src/engine/balance/sim';
+import { newSimGame, SIM_ROOT, simulateProgression, type ProgressionResult } from '../src/engine/balance/sim';
+import { endLife, perkBuyCheck } from '../src/engine/systems/legacy';
 import { Game } from '../src/engine/game';
 import { deserialize, serialize } from '../src/engine/save';
+import { SKILLS } from '../src/data/skills';
+import { levellingSec, making } from './making';
 
 const RUN = import.meta.env.MODE === 'idlepacing';
 const seedsFrom = (v: string) => (v.includes('-') ? (([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i))(v.split('-').map(Number)) : v.split(',').map(Number));
@@ -25,6 +31,9 @@ const DAYS = Number(process.env.IDLE_DAYS ?? 150);
 const STEP = Number(process.env.IDLE_STEP ?? 5);
 const CHECKPOINTS = !!process.env.IDLE_CHECKPOINTS;
 const FROM = process.env.IDLE_FROM;
+const REBIRTH = process.env.IDLE_REBIRTH as 'voluntary' | 'oldAge' | undefined;
+/** The order a player at the end of a first life said they would spend imprints in (scripts/rebirth-report.test.ts). */
+const PERKS = ['soulBoundAbode', 'skillRetention', 'rememberedTechniques', 'rememberedManuals', 'cultivationMemory', 'daoMemory', 'craftMemory', 'innateLuck', 'rootPurity', 'longLife', 'heavensFavor', 'inheritedWealth', 'physiqueChance', 'rootRerolls'];
 
 const span = (h: number) => (h < 48 ? `${h.toFixed(1)} h` : `${(h / 24).toFixed(1)} days`);
 const quantile = (xs: number[], q: number) => {
@@ -40,6 +49,18 @@ function start(seed: number): Game {
   state.rng = { seed };
   const game = new Game(state, 'idle-pacing');
   game.save = () => {};
+  if (REBIRTH) {
+    endLife(game, REBIRTH);
+    // Spent on the end-of-life screen, before the wheel.
+    for (let bought = true; bought; ) {
+      const id = PERKS.find((p) => perkBuyCheck(game.state, p).ok);
+      bought = !!id;
+      if (id) game.buyPerk(id);
+    }
+    game.reincarnate();
+    game.createCharacter({ name: 'Simulated Disciple', root: SIM_ROOT, physique: null, luck: 50, manual: 'azureWoodScripture', path: 'jian' });
+    game.save = () => {};
+  }
   return game;
 }
 
@@ -55,7 +76,7 @@ describe.skipIf(!RUN)('idle pacing (the idle audit, phase 1)', () => {
         policy: 'prepared',
         stepSec: STEP,
         game: start(seed),
-        onRealm: CHECKPOINTS ? (realm, game) => writeFileSync(`scripts/.checkpoints/seed-${seed}-realm-${realm}.json`, serialize(game.state)) : undefined,
+        onRealm: CHECKPOINTS ? (realm, game) => writeFileSync(`scripts/.checkpoints/${REBIRTH ? `life2-${REBIRTH}-` : ''}seed-${seed}-realm-${realm}.json`, serialize(game.state)) : undefined,
       }),
     }));
     const n = runs.length;
@@ -65,7 +86,7 @@ describe.skipIf(!RUN)('idle pacing (the idle audit, phase 1)', () => {
       '',
       '> **Generated file.** Produced by `npm run idlepacing`. Do not edit by hand. Plan: docs/IDLE-AUDIT-PLAN.md.',
       '',
-      `**Played**: the prepared bot plays ${FROM ? `on from the checkpoint \`${FROM}\`` : 'a first life from a new character'} for ${DAYS} game days on ${n} seeds (${SEEDS[0]} to ${SEEDS[n - 1]}), in ${STEP}-second steps. Simulated in ${Math.round((Date.now() - began) / 60_000)} min.`,
+      `**Played**: the prepared bot plays ${REBIRTH ? `a second life, after ending the first at the checkpoint \`${FROM}\` (${REBIRTH === 'oldAge' ? 'of old age' : 'by choice'}) and spending its imprints` : FROM ? `on from the checkpoint \`${FROM}\`` : 'a first life from a new character'} for ${DAYS} game days on ${n} seeds (${SEEDS[0]} to ${SEEDS[n - 1]}), in ${STEP}-second steps. Simulated in ${Math.round((Date.now() - began) / 60_000)} min.`,
       '',
       'What it does: realm gear at each realm, meditation on the best route, each breakthrough as soon as the base is full, a Dao worked when a realm asks for one. From Earth Immortal on it also takes a Dao of its own (the pair of Daos nearest Unity), raises it, and fights the weakest lord of its realm. It never fights for fun, gathers or crafts.',
       '',
@@ -120,11 +141,29 @@ describe.skipIf(!RUN)('idle pacing (the idle audit, phase 1)', () => {
     for (const { r } of runs) owns.set(r.ownDao ?? 'none taken', (owns.get(r.ownDao ?? 'none taken') ?? 0) + 1);
     md.push(`- Own Dao at the end: ${[...owns].sort((a, b) => b[1] - a[1]).map(([k, c]) => `${k} (${c})`).join(', ')}.`);
 
-    md.push('', '## Given, not made', '', 'What the bot was handed over the run, per run (median). Each is time a player spends making or buying it.', '', '| Item | Per run (median) |', '|---|---|');
+    md.push(
+      '',
+      '## Given, not made',
+      '',
+      'What the bot was handed over the run, per run (median), and the work to make it (**projected**, not played: scripts/making.ts). Making is at base speed, every input gathered, no skill speed or double hauls, so a real player is faster. Levelling is each profession from nothing to the level its recipes ask, on its best work, once for the whole life.',
+      '',
+      '| Item | Per run (median) | Making it (projected) |',
+      '|---|---|---|',
+    );
     const items = [...new Set(runs.flatMap(({ r }) => Object.keys(r.given)))];
-    for (const id of items.sort((a, b) => median(runs.map(({ r }) => r.given[b] ?? 0)) - median(runs.map(({ r }) => r.given[a] ?? 0)))) {
-      md.push(`| ${ITEMS[id]?.name ?? id} | ${median(runs.map(({ r }) => r.given[id] ?? 0))} |`);
+    const handed = Object.fromEntries(items.map((id) => [id, median(runs.map(({ r }) => r.given[id] ?? 0))]));
+    for (const id of items.sort((a, b) => handed[b] - handed[a])) {
+      md.push(`| ${ITEMS[id]?.name ?? id} | ${handed[id]} | ${span(making({ [id]: handed[id] }).makeSec / 3600)} |`);
     }
+    const all = making(handed);
+    const top = Math.max(...runs.map(({ r }) => r.stages[r.stages.length - 1].realm));
+    const levelling = Object.entries(all.levels).map(([k, lv]) => ({ k, lv: lv!, sec: levellingSec(k as keyof typeof SKILLS, lv!, top) }));
+    md.push(
+      '',
+      `- Making all of it: about ${span(all.makeSec / 3600)} of work in a life (projected).`,
+      `- Professions it asks for, levelled once (projected): ${levelling.map((l) => `${SKILLS[l.k as keyof typeof SKILLS]?.name ?? l.k} ${l.lv} (${span(l.sec / 3600)})`).join(', ')}; ${span(levelling.reduce((n, l) => n + l.sec, 0) / 3600)} in all.`,
+      `- Not made by any recipe, so hunted or bought: ${Object.entries(all.found).map(([id, n]) => `${Math.round(n)} ${ITEMS[id]?.name ?? id}`).join(', ') || 'nothing'}.`,
+    );
 
     md.push('', '## Where each run ended', '');
     for (const { seed, r } of runs) {
@@ -132,7 +171,7 @@ describe.skipIf(!RUN)('idle pacing (the idle audit, phase 1)', () => {
       md.push(`- Seed ${seed}: ${realmStageName(last.realm, last.stage)}, reached at ${span(last.hours)}. ${r.finalDetail}`);
     }
     md.push('');
-    writeFileSync('docs/IDLE-PACING-REPORT.md', md.join('\n'));
+    writeFileSync(process.env.IDLE_OUT ?? 'docs/IDLE-PACING-REPORT.md', md.join('\n'));
     expect(n).toBe(SEEDS.length);
   });
 });

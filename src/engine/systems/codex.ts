@@ -14,7 +14,7 @@ import { merchantItemStatus } from './merchants';
 import { EXCHANGE_POOL, TALLY } from '../../data/caches';
 import { ROAD_FIND_WEIGHTS } from '../../data/roads';
 import { ITEM_LIST, ITEMS } from '../../data/items';
-import { ALL_MAP_REGIONS, daysText } from '../../data/map';
+import { ALL_MAP_REGIONS, daysText, REGION_MAP_BY_ID } from '../../data/map';
 import { COMMON_TREASURY, SECT_BY_ID, SECT_RANKS, SECTS } from '../../data/sects';
 import { sectGearShelf } from '../../data/sectGear';
 import { OPPORTUNITIES, type Outcome } from '../../data/opportunities';
@@ -149,12 +149,12 @@ function buildSources(): Record<string, ItemSource[]> {
   // What a travelling merchant carries (data/merchants.ts). Where they are and what is on the stall is
   // read live (usableSources), from the same timetable the buying reads.
   for (const m of MERCHANTS) {
-    for (const g of m.goods) add(g.itemId, { text: `${m.name}, ${m.title}, carries it on his rounds of the towns`, hint: 'From a travelling merchant', page: 'world', merchant: m.id, chance: true });
+    for (const g of m.goods) add(g.itemId, { text: `${m.name}, ${m.title}, carries it on rounds of the towns`, hint: 'From a travelling merchant', page: 'world', merchant: m.id });
   }
 
   // What the ground gives up while you gather in a region.
   for (const r of ALL_MAP_REGIONS) {
-    for (const n of r.natives) add(n.itemId, { text: `Turns up while gathering in ${regionName(r.id)}`, hint: `Grows wild in ${regionName(r.id)}`, page: 'world', to: `world:${r.id}` });
+    for (const n of r.natives) add(n.itemId, { text: `Turns up while gathering in ${regionName(r.id)}`, hint: `Grows wild in ${regionName(r.id)}`, page: 'world', to: `world:${r.id}`, chance: true });
   }
 
   // Sold over a counter: which towns' markets, and which sects' treasuries.
@@ -186,7 +186,7 @@ function buildSources(): Record<string, ItemSource[]> {
   add(TALLY, { text: 'Dug up from the caches buried in every land each day: walk a land to find them', hint: 'Buried out in the wilds', page: 'world' });
   // Rare finds that open roads (roadmap stage 46, data/roads.ts).
   for (const r of ROAD_FIND_WEIGHTS) {
-    add(r.itemId, { text: 'Glinting in the wilds of a land now and then: walk it and pick it up by hand. Sometimes a boss leaves one', hint: 'A glint in the walk', page: 'world' });
+    add(r.itemId, { text: 'Glinting in the wilds of a land now and then: walk it and pick it up by hand. Sometimes a boss leaves one', hint: 'A glint in the walk', page: 'world', chance: true });
   }
   for (const e of EXCHANGE_POOL) add(e.itemId, { text: `The Tally Exchange, for ${e.price} Jade Tallies, in the weeks it is on the shelf`, hint: 'From the Tally Exchange', page: 'world' });
   for (const b of WORLD_BOSSES) {
@@ -209,10 +209,10 @@ function buildSources(): Record<string, ItemSource[]> {
     for (const id of given) add(id, { text: `A chance encounter: ${o.title}`, hint: 'From a chance encounter', page: 'opportunities', chance: true });
     for (const id of drawn) if (!given.has(id)) add(id, { text: `Perhaps, in a chance encounter: ${o.title}`, hint: 'From a chance encounter', page: 'opportunities', chance: true });
   }
-  for (const l of LOT_POOL) if (l.kind === 'item') add(l.id, { text: 'Now and then at the auction house', hint: 'At the auction house', page: 'world' });
+  for (const l of LOT_POOL) if (l.kind === 'item') add(l.id, { text: 'Now and then at the auction house', hint: 'At the auction house', page: 'world', chance: true });
   add(RUINED_OUTPUT, { text: 'What a ruined batch of pills leaves in the furnace', hint: 'Left by a ruined batch', page: null });
   // A secret realm's seal (systems/secretRealm.ts, rollRealmSeal): any dungeon's chest, now and then.
-  for (const r of SECRET_REALMS) add(sealItemId(r.id), { text: 'Now and then in a cleared dungeon’s chest', hint: 'In a dungeon’s chest', page: 'combat' });
+  for (const r of SECRET_REALMS) add(sealItemId(r.id), { text: 'Now and then in a cleared dungeon’s chest', hint: 'In a dungeon’s chest', page: 'combat', chance: true });
 
   add(TREATISE_ITEM, { text: 'Now and then in the chest of a dungeon at your own level', hint: 'In a dungeon’s chest', page: 'combat' });
   // The Body Road's rare materials (data/bodyRoad.ts): won from a king, once a life, never bought.
@@ -260,12 +260,12 @@ function judgeMerchant(state: GameState, src: ItemSource, itemId: string): Usabl
   const who = `${m.name}, ${m.title}`;
   const { town, secondsLeft } = st.where;
   const at = { to: `world:${town.regionId}`, focus: `merchant:${m.id}` };
-  const nextLine = st.next ? `He next brings one to ${st.next.town.name}, in ${days(st.next.secondsUntil)} (at your realm now).` : 'Not on his next rounds at your realm.';
+  const nextLine = st.next ? `${m.name} next brings one to ${st.next.town.name}, in ${days(st.next.secondsUntil)} (at your realm now).` : `Not on ${m.name}’s next rounds at your realm.`;
   switch (st.kind) {
     case 'onStall':
       return { ...src, ...at, chance: false, text: `${who}, has one in ${town.name} now, for ${days(secondsLeft)} more`, ok: true };
     case 'onRoadWithIt':
-      return { ...src, ...at, chance: false, text: `${who}, is on the road to ${town.name} with one, there in ${days(secondsLeft)}`, ok: true, now: false, wait: 'On the road: buy it in his stall once he arrives.' };
+      return { ...src, ...at, chance: false, text: `${who}, is on the road to ${town.name} with one, there in ${days(secondsLeft)}`, ok: true, now: false, wait: `On the road: buy it at ${m.name}’s stall on arrival.` };
     case 'soldOut':
       return { ...src, ...at, text: `${who}: you bought this visit’s one in ${town.name}`, ok: true, now: false, wait: nextLine };
     case 'otherStock':
@@ -322,6 +322,9 @@ export function usableSources(state: GameState, itemId: string): UsableSource[] 
       if (state.sect.contribution < src.sect.cost) return { ...src, ok: true, now: false, wait: `Costs ${fmtCost(src.sect.cost)} contribution; you have ${fmtCost(Math.floor(state.sect.contribution))}` };
     }
     if (src.merchant) return judgeMerchant(state, src, itemId);
+    // A land is offered only when your realm may travel there (map.ts, travelBlocker).
+    const land = src.to?.startsWith('world:') ? REGION_MAP_BY_ID[src.to.slice(6)] : undefined;
+    if (land && state.player.realm < land.realmReq) return { ...src, ok: false, why: `The land wants ${realmTitle(land.realmReq)}` };
     if (src.to?.startsWith('combat:') && src.focus?.startsWith('beast:')) {
       const region = REGIONS.find((r) => r.id === src.to!.slice(7));
       const blocked = region ? belowBlocker(state, region) : null;

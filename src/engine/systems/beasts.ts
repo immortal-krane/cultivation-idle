@@ -1,4 +1,4 @@
-import { LINE_CORE_FEED_XP, LINE_CORE_PURITY, lineCoreSpecies } from '../../data/lineCores';
+import { LINE_CORE_FEED_XP, LINE_CORE_PURITY, lineCoreId, lineCoreSpecies } from '../../data/lineCores';
 import { raceOf } from '../../data/races';
 import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
 import { tideBeastMult } from './heavensWill';
@@ -82,6 +82,7 @@ import { roomLevel } from './abode';
 import { addItem, itemCount, removeItem, returnToRing } from './inventory';
 import { MAX_DAO_LEVEL } from '../../data/daos';
 import { gainSkillXp, skillLevel } from './skills';
+import { ledgerWaiting, notePairing } from './carryRecords';
 
 // Beast Taming. See docs/SPEC.md (M6) §2.
 
@@ -204,6 +205,7 @@ function hatch(g: GameContext, slot: number): void {
   s.codex.beasts[species.id] = (s.codex.beasts[species.id] ?? 0) + 1;
   addStat(s, 'beastsHatched');
   if (species.bindableBy === 'chaos') addStat(s, 'chaosBeastsHatched');
+  if (beast.cross) addStat(s, 'crossesHatched');
   tamingXp(g, HATCH_TAMING_XP_PER_LEVEL * (species.tamingLevel + 1));
   const gift = blood.gift ? BEAST_GIFT_BY_ID[blood.gift] : undefined;
   g.log(`The egg cracks open, a ${species.name} ${species.icon} blinks up at you! Blood purity ${blood.purity}${gift ? `, and a gift of its own: ${gift.name}` : ''}.`, 'loot');
@@ -246,6 +248,20 @@ export function carryKeptBeast(old: GameState, next: GameState): void {
   else next.legacy.waitingBeast = old.legacy.waitingBeast ?? null;
 }
 
+/**
+ * The egg that waits, said where a player looks (idle audit, Phase 3 row 5): it waited unseen for a pen
+ * in the new life, and the perk looked as though it had done nothing. Null when none waits.
+ */
+export function waitingEggLine(state: GameState): string | null {
+  const w = state.legacy.waitingBeast;
+  const species = w ? BEAST_SPECIES.find((b) => b.id === w.species) : undefined;
+  if (!species) return null;
+  // A free incubator takes it on the next tick, with its own line.
+  if (state.beasts.incubators.slice(0, incubatorCount(state)).some((inc) => !inc)) return null;
+  const where = roomLevel(state, 'beastPen') === 0 ? 'a Beast Pen in your Cave Abode' : 'a free incubator in your Beast Pen';
+  return `Your ${species.name} from your last life waits as an egg for ${where}, and settles in on its own.`;
+}
+
 /** The egg that waited settles into the first free incubator, asking nothing: it knows you. */
 function settleWaiting(g: GameContext): void {
   const s = g.state;
@@ -261,6 +277,7 @@ function settleWaiting(g: GameContext): void {
     if (s.beasts.incubators[i]) continue;
     s.beasts.incubators[i] = { eggItem: species.eggItem, progressSec: 0, blood: w.gift ? { purity: WAITED_PURITY, gift: w.gift } : { purity: WAITED_PURITY } };
     s.legacy.waitingBeast = null;
+    addStat(s, 'beastsReturned');
     g.log(`🥚 An egg is in your beast pen that you did not put there: a ${species.name}, the one that waited for you.`, 'loot');
     g.invalidate();
     return;
@@ -655,6 +672,11 @@ export function setPair(g: GameContext, a: number, b: number): boolean {
   s.beasts.pair = { a, b, progressSec: 0, egg: null, laid: 0 };
   const x = findBeast(s, a)!;
   const y = findBeast(s, b)!;
+  // Bloodline Ledger (Imprint Tree): a pairing a life before wrote down lays its first egg at once.
+  if (ledgerWaiting(s, x.species, y.species)) {
+    s.beasts.pair.progressSec = PAIR_EGG_SEC;
+    g.log('📒 You know this pairing from a life before: the first egg will come at once.', 'success');
+  }
   const name = BEAST_BY_ID[x.species].name;
   if (x.species === y.species) g.log(`🐾 Two of your ${name} settle into the pen together. An egg comes every 8 hours, and hatches four times faster than a wild one.`, 'info');
   else g.log(`🐾 Your ${name} and ${BEAST_BY_ID[y.species].name} settle into the pen together. A cross: each egg may not quicken (about ${Math.round(crossTake(x, y) * 100)}%).`, 'info');
@@ -768,12 +790,15 @@ function tickPair(g: GameContext, dt: number): void {
   if (p.progressSec < PAIR_EGG_SEC) return;
   p.progressSec = 0;
   // A cross's egg does not always quicken (roadmap stage 66): a year that fails still teaches half.
-  if (isCross(a, b) && !chance(s.rng, crossTake(a, b))) {
+  const ledger = ledgerWaiting(s, a.species, b.species);
+  if (ledger) s.legacy.carry!.active.ledger!.used = true;
+  if (isCross(a, b) && !ledger && !chance(s.rng, crossTake(a, b))) {
     tamingXp(g, (PAIR_TAMING_XP_PER_LEVEL * (species.tamingLevel + 1)) / 2);
     g.log(`🥚 Your ${species.name} and ${BEAST_BY_ID[b.species]?.name ?? 'its mate'}: this egg did not quicken. A cross takes when it takes.`, 'info');
     return;
   }
   p.laid++;
+  notePairing(s, a.species, b.species);
   addStat(s, 'beastEggsLaid');
   tamingXp(g, PAIR_TAMING_XP_PER_LEVEL * (species.tamingLevel + 1));
   const blood: BeastBlood = { ...youngBlood(s, a, b), bred: true };
@@ -859,6 +884,22 @@ export interface EvolveNeed {
   met: boolean;
 }
 
+/**
+ * What raises a beast's purity to evolve, from where it stands (idle audit, Phase 3 row 5): cores of its
+ * own line, or the strongest tier of beast core. Empty when it is already pure enough.
+ */
+function purityWay(beast: BeastInstance): string {
+  const now = beastPurity(beast);
+  const short = EVOLVE_PURITY - now;
+  if (short <= 0) return '';
+  const ways: string[] = [];
+  const line = lineCoreId(beast.species);
+  if (ITEMS[line]) ways.push(`${Math.ceil(short / LINE_CORE_PURITY)} ${ITEMS[line].name}`);
+  const [tier, each] = Object.entries(CORE_PURITY).sort((a, b) => b[1] - a[1])[0];
+  ways.push(`${Math.ceil(short / each)} ${ITEMS[tier]?.name ?? tier}`);
+  return ` (now ${Math.floor(now * 10) / 10}: feed it ${ways.join(', or ')})`;
+}
+
 /** Everything an evolution asks, met or not. Empty for a beast that has evolved or has no form to take. */
 export function evolveNeeds(state: GameState, beast: BeastInstance): EvolveNeed[] {
   const species = BEAST_BY_ID[beast.species];
@@ -867,7 +908,7 @@ export function evolveNeeds(state: GameState, beast: BeastInstance): EvolveNeed[
   const core = evolveCore(species.tamingLevel);
   return [
     { label: `Level ${EVOLVE_LEVEL} (Sovereign)`, met: beastLevel(state, beast) >= EVOLVE_LEVEL },
-    { label: `Blood purity ${EVOLVE_PURITY}`, met: beastPurity(beast) >= EVOLVE_PURITY },
+    { label: `Blood purity ${EVOLVE_PURITY}${purityWay(beast)}`, met: beastPurity(beast) >= EVOLVE_PURITY },
     { label: `You at ${REALMS[realm]?.name ?? `realm ${realm + 1}`}`, met: state.player.realm >= realm },
     { label: `${EVOLVE_CORES} ${ITEMS[core]?.name ?? core} (you hold ${itemCount(state, core)})`, met: itemCount(state, core) >= EVOLVE_CORES },
   ];

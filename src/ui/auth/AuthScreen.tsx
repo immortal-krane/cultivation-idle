@@ -11,6 +11,7 @@ import { InstallButton } from '../pwa/InstallButton';
 import { useSession } from './useSession';
 import { HumanCheck, type HumanCheckHandle } from './HumanCheck';
 import { TURNSTILE_SITE_KEY } from '../../platform/turnstile';
+import { lifeWarning, type CopyDetail } from '../../platform/conflictDetail';
 import './auth.css';
 
 type Tab = 'signIn' | 'signUp' | 'reset';
@@ -304,14 +305,21 @@ function NewPasswordForm() {
 
 
 
-function SaveSummary({ label, meta }: { label: string; meta: { name: string; realm: number; stage: number; playSec: number; updatedAt: number } }) {
+function SaveSummary({ label, meta, detail }: { label: string; meta: { name: string; realm: number; stage: number; playSec: number; updatedAt: number }; detail?: CopyDetail }) {
   return (
     <div className="card">
       <strong>{label}</strong>
       <div>{meta.name}</div>
       <div className="muted text-sm">
+        {detail ? `Life ${detail.life}: ` : ''}
         {REALMS[meta.realm]?.name}, {REALMS[meta.realm]?.stageNames[meta.stage]}
       </div>
+      {detail && (
+        <div className="muted text-xs">
+          {detail.imprints.toLocaleString('en')} imprints · {detail.perks} Imprint Tree perks · {detail.namedRoots} named roots · {detail.races} races ·{' '}
+          {detail.achievements} achievements · {detail.codex} Codex items
+        </div>
+      )}
       <div className="faint text-xs">
         {duration(meta.playSec)} played · saved {new Date(meta.updatedAt).toLocaleString()}
       </div>
@@ -322,15 +330,20 @@ function SaveSummary({ label, meta }: { label: string; meta: { name: string; rea
 export function ConflictScreen() {
   const snap = useSession();
   const c = snap.conflict!;
+  const warning = c.localDetail && c.cloudDetail ? lifeWarning(c.localDetail, c.cloudDetail) : null;
   return (
     <div className="auth">
       <div className="auth-card panel col">
         <h2>Two paths diverge</h2>
-        <div className="muted">This cultivator was played here and on another device since they last synced. Choose which to keep; the other will be replaced.</div>
-        <div className="grid">
-          <SaveSummary label="📱 This device" meta={c.local} />
-          <SaveSummary label="☁️ Cloud" meta={c.cloud} />
+        <div className="muted">
+          This cultivator was played here and on another device since they last synced. Choose which to keep; the other is kept on
+          this device under Settings, Earlier copies, then replaced.
         </div>
+        <div className="grid">
+          <SaveSummary label="📱 This device" meta={c.local} detail={c.localDetail} />
+          <SaveSummary label="☁️ Cloud" meta={c.cloud} detail={c.cloudDetail} />
+        </div>
+        {warning && <div className="warning-text text-sm">{warning}</div>}
         <div className="row wrap">
           <button className="primary" onClick={() => session.resolveConflict('local')}>
             Keep this device’s save

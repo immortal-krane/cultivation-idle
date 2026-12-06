@@ -43,7 +43,8 @@ describe('a merchant as a source', () => {
     const after = merchantItemStatus(g.state, HU, EGG)!;
     expect(after.kind).toBe('soldOut');
     expect(huLine(g)).toMatchObject({ ok: true, now: false });
-    expect(huLine(g).wait).toMatch(/He next brings one to .+, in [\d.]+ days?/);
+    expect(huLine(g).wait).toMatch(/Old Hu next brings one to .+, in [\d.]+ days?/);
+    expect(huLine(g).chance).toBeFalsy(); // a timetable, not luck
   });
 
   it('in town with other goods: says so, and the visit it names really has one', () => {

@@ -139,6 +139,27 @@ export function ownDaoGateMet(state: GameState, level: number): boolean {
   return (!!u.id && u.level >= level) || unityDaoCount(state) >= unityInPlaceOfOwn(level);
 }
 
+/**
+ * The Dao levels your realm already allows and you have not reached: how many Daos can still climb
+ * now, and how many levels in all. Daos decide a lord or a dungeon more than gear does (idle audit,
+ * Phase 3 row 3: raising them turned the Earth Immortal lord from 0 wins in 5 to 5 in 5).
+ */
+export function daoLevelsOpen(state: GameState): { daos: number; levels: number } {
+  let daos = 0;
+  let levels = 0;
+  for (const id of ALL_DAO_ORDER) {
+    const d = state.daos[id];
+    if (!d || !daoOpen(state.player.realm, id) || daoStillWaking(state, id)) continue;
+    let n = 0;
+    for (let l = d.level + 1; l <= MAX_DAO_LEVEL && daoLevelRealmReq(id, l) <= state.player.realm; l++) n++;
+    if (n > 0) {
+      daos++;
+      levels += n;
+    }
+  }
+  return { daos, levels };
+}
+
 /** Why this Dao cannot break through yet, or null when it can. */
 export function daoRealmBlocker(state: GameState, id: DaoId): string | null {
   const d = state.daos[id];

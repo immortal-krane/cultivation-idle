@@ -113,6 +113,16 @@ export function shapingSlowed(state: GameState): string | null {
   return 'At its plain pace, an hour for an hour. Held Whole quickened it in your last life, and will again once the Dao of the World wakes in this one.';
 }
 
+/**
+ * Real seconds until the epoch under way is whole at its own pace (the idle audit, phase 2), or null
+ * when none is taking shape. Wall-clock only: the three works shape more at once, and are shown apart.
+ */
+export function epochSecondsLeft(state: GameState, which: UniverseKey = 'first'): number | null {
+  if (!shaping(state, which)) return null;
+  const epoch = currentEpoch(state, which)!;
+  return (Math.max(0, epoch.hours - world(state, which).hours) * 3600) / shapingSpeed(state);
+}
+
 /** Each moment shapes the epoch underway in each universe. */
 export function tickUniverse(ctx: GameContext, dt: number): void {
   const s = ctx.state;

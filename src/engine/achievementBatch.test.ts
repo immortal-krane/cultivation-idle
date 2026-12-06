@@ -10,6 +10,12 @@ import { ROUTES } from '../data/routes';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { achievementProgress, checkAchievements } from './systems/achievements';
+import { MONSTERS } from '../data/combat';
+import { FISH } from '../data/fishing';
+import { REACTIONS } from '../data/moments';
+import { BOSS_NARROW_SHARE, killExperience } from './systems/combat';
+import { tickExpeditions } from './systems/expeditions';
+import { playerStats } from './stats';
 
 // The achievement batch from the achievement audit (2026-12-05): seven deeds the game already
 // records, each paid once, and each read from what a save already keeps, so an old save that did the
@@ -185,5 +191,38 @@ describe('the rest of the audit', () => {
       'riverInPalm', 'sameBoughs', 'terrorStilled', 'townsThanks', 'teahouseHeard', 'bondSworn', 'faceBeyondGate', 'ancientHand', 'fourTrials'];
     for (const id of newer) expect(ACHIEVEMENT_BY_ID[id]?.counts, id).toBeDefined();
     expect(new Set(ACHIEVEMENTS.map((a) => a.id)).size).toBe(ACHIEVEMENTS.length);
+  });
+});
+
+describe('the waiting achievements of stage 69', () => {
+  it('a boss won by a breath, ships home, every fish and every reaction each pay once', () => {
+    const g = game();
+    const boss = Object.values(MONSTERS).find((m) => m.boss)!;
+    g.state.player.hp = 1;
+    expect(1).toBeLessThanOrEqual(playerStats(g.state, g.mods()).maxHp * BOSS_NARROW_SHARE);
+    killExperience(g, boss);
+    paysOnce(g, 'oneBreath');
+
+    g.state.legacy.expeditions = Array.from({ length: 10 }, () => ({ from: 'a', to: 'b', toRegion: 'Somewhere', fromStage: 0, depart: 0, back: 1 }));
+    tickExpeditions(g, 2);
+    paysOnce(g, 'outAndHome');
+
+    // An old save's fish book counts, and so does the lifelong count after a rebirth emptied it.
+    g.state.fishing = { book: { cast: FISH.slice(0, 3).map((f) => f.id) }, pond: null };
+    for (const f of FISH.slice(3)) g.state.stats[`caught_${f.id}`] = 1;
+    paysOnce(g, 'fishBook');
+
+    g.state.fights.reactions = REACTIONS.slice(1).map((r) => r.id);
+    expect(achievementProgress(g.state, ACHIEVEMENT_BY_ID.elementsTalk).value).toBe(REACTIONS.length - 1);
+    expect(has(g, 'elementsTalk')).toBe(false);
+    g.state.fights.reactions.push(REACTIONS[0].id);
+    paysOnce(g, 'elementsTalk');
+  });
+
+  it('the new counters count at any realm and in any life, so the ranking ceiling counts them all', () => {
+    for (const id of ['pastThePeak', 'leftBehind', 'beastCameBack', 'outAndHome', 'clashOfIdeas', 'elementsTalk', 'oneBreath', 'restraint', 'fishBook', 'twoBloods']) {
+      expect(ACHIEVEMENT_BY_ID[id], id).toBeDefined();
+      expect(ACHIEVEMENT_BY_ID[id].needs, id).toBeUndefined();
+    }
   });
 });

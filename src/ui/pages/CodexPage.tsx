@@ -319,7 +319,7 @@ function ItemCard({ id }: { id: string }) {
       <span className="faint text-xs">
         Obtained {fmtInt(s.codex.items[id] ?? 0)}× · you hold {fmtInt(goalHave(s, id))}
       </span>
-      <SourceLines id={id} />
+      <SourceLines id={id} back={{ label: `${i.name} in the Codex`, page: 'codex' }} />
       <UseLines uses={uses} here="codex" />
       <AuctionWatch id={id} />
     </div>

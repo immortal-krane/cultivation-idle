@@ -2,6 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { nextGoal, nextUnlock, secondsToNextStage } from './systems/goals';
+import { addItem } from './systems/inventory';
+import { TALISMAN_ID } from './systems/tribulation';
+import { REALMS } from '../data/realms';
+import { realmLords } from '../data/combat';
+import { noteLordBeaten } from './systems/lordNod';
+import { shapingSpeed } from './systems/universe';
+import { epochsToEnter, UNIVERSES } from '../data/universe';
 
 // The next goal in the top bar (systems/goals.ts). An estimate that is wrong is worse than none:
 // "about 12 minutes" that takes an hour teaches a player to ignore the line. So the estimate is
@@ -64,6 +71,47 @@ describe('the next goal', () => {
     const goal = nextGoal(g);
     expect(goal.kind).toBe('breakthrough');
     expect(goal.text).toBe('Break through to Grade 2 · Qi Refining');
+  });
+
+  it('before the first storm, says to fetch warding talismans and where, once and only then', () => {
+    const g = novice();
+    const storm = REALMS.findIndex((r) => r.tribulation);
+    const p = g.state.player;
+    p.realm = storm - 1;
+    p.stage = REALMS[storm - 1].stageNames.length - 1;
+    g.state.circulation.phase = 'stabilize';
+    g.state.circulation.stability = 100;
+    // Every other requirement met: the storm is all that is left.
+    for (const d of Object.values(g.state.daos)) d.level = 3;
+    const goal = nextGoal(g);
+    expect(goal.kind, goal.text + ' ' + REALMS[storm].name).toBe('prepare');
+    expect(goal.text).toMatch(/first storm.*Lightning Warding Talismans/);
+    expect(goal.go, 'takes you where they are sold or made').toBeTruthy();
+    // One held, and the goal is the breakthrough again.
+    addItem(g.state, TALISMAN_ID, 1);
+    expect(nextGoal(g).kind).toBe('breakthrough');
+    // A storm already survived, in this life or a past one: never asked again.
+    g.state.bank[TALISMAN_ID] = 0;
+    g.state.stats.tribulationsSurvived = 1;
+    expect(nextGoal(g).kind).toBe('breakthrough');
+  });
+
+  it('held by the universe, says the epoch is taking shape and when it is whole at its own pace', () => {
+    const g = novice();
+    const realm = REALMS.findIndex((r, i) => i > 0 && epochsToEnter(i + 1) > 0);
+    const p = g.state.player;
+    p.realm = realm;
+    p.stage = REALMS[realm].stageNames.length - 1;
+    g.state.circulation.phase = 'stabilize';
+    g.state.circulation.stability = 100;
+    for (const d of Object.values(g.state.daos)) d.level = 9;
+    g.state.uniqueDao = { ...g.state.uniqueDao, id: 'fire' as never, level: 9 };
+    for (const m of realmLords(realm)) noteLordBeaten(g.state, m);
+    g.state.stats.tribulationsSurvived = 1;
+    g.state.legacy.universe = { ...g.state.legacy.universe, epoch: 0, begun: true, hours: 0 };
+    const goal = nextGoal(g);
+    expect(goal.text, goal.text).toMatch(/epoch.*forged.*: one is taking shape$/);
+    expect(goal.etaSec).toBeCloseTo((UNIVERSES.first.epochs[0].hours * 3600) / shapingSpeed(g.state), 0);
   });
 
   it('names what opens next, and what it takes', () => {

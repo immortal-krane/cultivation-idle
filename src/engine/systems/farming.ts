@@ -16,6 +16,7 @@ import { effectiveLuck, luckChanceMult } from './luck';
 import { skillCap, skillLevel } from './skills';
 import { skillCatchUp } from './memory';
 import { rootCheck, rootGrowthMult, rootHarvest, rootSown } from './races';
+import { carries, noteHarvest } from './carryRecords';
 
 // Spirit Farming. See docs/SPEC.md (M2) §6.
 
@@ -110,6 +111,7 @@ export function harvest(g: GameContext, index: number): boolean {
   if (after > before) g.log(`Spirit Farming reached level ${after}.`, 'success');
   addStat(s, 'skillActions');
   addStat(s, 'harvests');
+  noteHarvest(s, crop.id);
   feedTree(g, crop);
   // A field a Thunderwood Root charged gives its bark (systems/namedRoots.ts).
   onHarvested(g, plot);
@@ -171,6 +173,13 @@ export function tickFarming(g: GameContext, dt: number): void {
   const s = g.state;
   const count = plotCount(s);
   const rate = growthRate(g);
+  // Last Good Seed (Imprint Tree): the seed a life before set aside, once there is a field for it.
+  const seed = s.legacy.carry?.active.seed;
+  if (count > 0 && seed && !seed.given && carries(s, 'lastGoodSeed')) {
+    seed.given = true;
+    addItem(s, seed.itemId, 1);
+    g.log(`🌱 Among your things, wrapped in paper from a life before: one ${ITEMS[seed.itemId].name}.`, 'loot');
+  }
   tickGarden(g);
   rootCheck(g);
   for (let i = 0; i < count; i++) {

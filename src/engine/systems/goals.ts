@@ -7,6 +7,10 @@ import { breakthroughChance, isAtBottleneck, nextRealmAvailable } from './cultiv
 import { ageless } from './beyondPath';
 import { deathAge, effectiveLifespan, hourglassBlocker, hourglassHeld, hourglassPreview } from './legacy';
 import { currentTrial, trialReady } from './trials';
+import { usableSources } from './codex';
+import { beginBlocker, epochReady, epochSecondsLeft } from './universe';
+import { itemCount } from './inventory';
+import { TALISMAN_ID } from './tribulation';
 import { isUnlocked } from './tutorial';
 
 /**
@@ -19,7 +23,7 @@ import { isUnlocked } from './tutorial';
  * going, worked out the way the engine works it out (circulation.ts), so the estimate is honest.
  */
 
-export type GoalKind = 'lifespan' | 'trial' | 'breakthrough' | 'stage' | 'stabilize' | 'settle' | 'meditate' | 'peak';
+export type GoalKind = 'lifespan' | 'trial' | 'breakthrough' | 'prepare' | 'stage' | 'stabilize' | 'settle' | 'meditate' | 'peak';
 
 export interface Goal {
   kind: GoalKind;
@@ -149,6 +153,38 @@ export function lifespanNotice(g: GameContext): string | null {
  */
 export const MEDITATE_FOCUS = 'cult:meditate';
 
+/**
+ * The first preparation (the idle audit, phase 2): before the first storm a cultivator ever faces
+ * (Core Formation's), with the base nearly or wholly ready and not one warding talisman held, the goal
+ * says to fetch some and takes you where they are sold. Meditation alone reached Core Formation in
+ * 23.5 h against 3.5 h prepared, and none of 30 such runs ever reached Nascent Soul (docs/ROUTES-REPORT.md):
+ * the storm is where a player first has to buy or make something, and nothing said so. Once a storm has
+ * been survived, in any life, it is never asked again.
+ */
+function firstPreparation(g: GameContext, base: { then: Unlock | null; page: PageKey }): Goal | null {
+  const s = g.state;
+  if (!REALMS[s.player.realm + 1]?.tribulation || (s.stats.tribulationsSurvived ?? 0) > 0 || itemCount(s, TALISMAN_ID) > 0) return null;
+  const src = usableSources(s, TALISMAN_ID).find((x) => x.ok && x.page);
+  return {
+    ...base,
+    kind: 'prepare',
+    text: 'Before your first storm: carry Lightning Warding Talismans',
+    etaSec: null,
+    ...(src ? { go: src.to ?? src.page!, focus: src.focus } : {}),
+  };
+}
+
+/**
+ * What the epoch under way waits on, beside the epochs a breakthrough asks for (the idle audit, phase
+ * 2): a Dao Ancestor's goal said only how many epochs were forged, never that one was whole and waiting
+ * for its choice, or not yet begun.
+ */
+function epochStep(s: GameState): string {
+  if (epochReady(s)) return ': one is whole, choose how it formed';
+  if (epochSecondsLeft(s) !== null) return ': one is taking shape';
+  return beginBlocker(s) ? '' : ': begin the next';
+}
+
 export function nextGoal(g: GameContext): Goal {
   const s = g.state;
   const notice = lifespanNotice(g);
@@ -164,13 +200,16 @@ export function nextGoal(g: GameContext): Goal {
     if (!nextRealmAvailable(s)) return { ...base, kind: 'peak', text: 'You stand at the peak of this world', etaSec: null };
     // Ready by every bar and yet refused: the goal says what is missing, not just "break through".
     const missing = breakthroughChance(g, []).requirements.find((r) => !r.met);
+    const prepare = missing ? null : firstPreparation(g, base);
+    if (prepare) return prepare;
     return {
       ...base,
       // Nothing missing: the press lights the breakthrough's own button on the Cultivation page (stage 55).
       ...(missing?.go ? { go: missing.go, focus: missing.focus } : missing ? {} : { focus: 'breakthrough' }),
       kind: 'breakthrough',
-      text: missing ? `To break through: ${missing.label}` : `Break through to ${realmTitle(s.player.realm + 1)}`,
-      etaSec: null,
+      text: missing ? `To break through: ${missing.label}${missing.go === 'universe' ? epochStep(s) : ''}` : `Break through to ${realmTitle(s.player.realm + 1)}`,
+      // Held by the universe: when the epoch under way is whole at its own pace (the works shape more).
+      etaSec: missing?.go === 'universe' ? epochSecondsLeft(s) : null,
     };
   }
 
@@ -187,6 +226,8 @@ export function nextGoal(g: GameContext): Goal {
   // that would take.
   if (!meditating) return { ...base, kind: 'meditate', focus: MEDITATE_FOCUS, text: `Meditate to reach ${nextStageName(s)}`, etaSec: eta };
   const nextRealm = REALMS[s.player.realm + 1];
+  const prepare = isLastStage(s) ? firstPreparation(g, base) : null;
+  if (prepare) return prepare;
   return {
     ...base,
     kind: 'stage',

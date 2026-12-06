@@ -2,7 +2,7 @@
 
 > **Generated file.** Produced by `npm run soulroad`. Do not edit by hand.
 
-Generated 2026-11-20. Measures only; changes nothing in the game.
+Generated 2026-12-06. Measures only; changes nothing in the game.
 
 Hours to sit a realm's four stages: Deep at an ordinary pace (a Stable soul, no manual), Still (free, 40% of the pace), and the best (a Divine soul and a manual of pace ×1.5, ×2.25). The qi realm's hours are the design pace for a Human Root (data/realms.ts). The target is 6 to 8% for every realm from Awakened Soul, and about 9% of Core Formation for the first three together.
 

@@ -1,4 +1,6 @@
 import { chancePct } from '../oddsText';
+import { usableSources } from '../../engine/systems/codex';
+import { useGo } from '../go';
 import { methodSource } from '../MethodSource';
 import { KeepUpSeat } from '../KeepUp';
 import { wholeOrZero } from '../numberField';
@@ -183,6 +185,7 @@ function SittingChoice() {
         </button>
       </div>
       <span className="faint text-xs">{sittingLine(s)}</span>
+      <EssenceSource />
       {/* Still is how every soul begins, and whole realms were sat at 40% with Essence in the ring
           (docs/SOUL_LEGACY_REPORT.md). Offered, never switched for the player: Deep clouds Clarity. */}
       {!soul.deep && soul.rank > 0 && spendableEssence(s) >= 1 && (
@@ -192,6 +195,30 @@ function SittingChoice() {
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * Where to get the Essence a Deep sitting burns, while there is none to spend (the idle audit, phase 2):
+ * the first source you can actually reach now, not the richest. Without it a player sits Still, 2.5
+ * times as long (docs/SOUL_ROAD_REPORT.md), and nothing said a few minutes' hunting changes that.
+ */
+function EssenceSource() {
+  const game = useGame();
+  const go = useGo();
+  const s = game.state;
+  if (s.soul.rank < 1 || spendableEssence(s) >= 1) return null;
+  const fuel = soulFuel(s);
+  const src = usableSources(s, fuel).find((x) => x.ok && x.page);
+  if (!src) return null;
+  return (
+    <span className="faint text-xs">
+      Nearest {ITEMS[fuel]?.name ?? 'Soul Essence'} you can reach: {src.text}
+      {src.chance ? ' (not certain)' : ''}.{' '}
+      <button className="small" aria-label={`Go for ${ITEMS[fuel]?.name ?? 'Soul Essence'}: ${src.hint}`} onClick={() => go(src.to ?? src.page!, src.focus)}>
+        Go
+      </button>
+    </span>
   );
 }
 

@@ -145,7 +145,8 @@ import { lifespanNotice } from './systems/goals';
 import { claimTrial } from './systems/trials';
 import { earnHallReward, payHallGift, setHallLevel } from './systems/sectHall';
 import { carryChoose, type CarryChoice } from './systems/carry';
-import { visitDisciple } from './systems/carryVisits';
+import type { IncenseAnswer } from '../data/carry';
+import { answerIncense, openAlmanac, readLetter, setAsideSeed, visitDisciple } from './systems/carryVisits';
 import { buyPerk, checkLifespan, chooseEcho, chooseHandsKept, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife, drawEssence, turnHourglass } from './systems/legacy';
 import { beginTutorial, markAnnounced, markIntroSeen, PROLOGUE_INTRO, seedTutorial } from './systems/tutorial';
 import {
@@ -162,10 +163,11 @@ import { runArena, type ArenaRun, type ArenaTrial, type WardStance } from './sys
 import { cancelOrder, placeOrder, resumeOrder, tickStandingOrder } from './systems/standingOrder';
 import { commitRoute, descend, recast, resumeRoute, standFrame, suspendRoute, tickRoutes } from './systems/routes';
 import type { DemonTrick, LanternAnswer, RouteId } from '../data/routes';
-import { bindBeast, chooseKeptBeast, companionSlotCount, deleteBeastLayout, evolveBeast, loadBeastLayout, saveBeastLayout, feedBeast, findBeast, moveBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setHunting, setPair, swapPair, tickBeasts } from './systems/beasts';
+import { bindBeast, chooseKeptBeast, companionSlotCount, deleteBeastLayout, evolveBeast, loadBeastLayout, saveBeastLayout, feedBeast, findBeast, moveBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setHunting, setPair, swapPair, tickBeasts, waitingEggLine } from './systems/beasts';
 import { attuneMansion, castReading, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
-import { answerMoment, emerge, enterSeclusion, faceWall, inSeclusion, setSeclusionRepeat, tickSeclusion, type EmergeReport } from './systems/seclusion';
+import { answerDemon } from './systems/heartDemon';
+import { answerMoment, emerge, enterSeclusion, faceWall, holdBreath, inSeclusion, resumeBreath, setSeclusionRepeat, tickSeclusion, type EmergeReport } from './systems/seclusion';
 import {
   askGuidance,
   callFavour,
@@ -275,10 +277,10 @@ import { announceRealms, checkRealmClosing, chooseFloor, enterSecretRealm, enter
 import { fightWarBattle, tickSectWar, type WarBattleResult } from './systems/sectWar';
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss, type WorldBossAssault } from './systems/worldBoss';
 import { canPerform, tickSkill } from './systems/skills';
-import { checkDailyReset, claimDailyTask, claimDailyTasks, dailyRewardText, tickTime } from './systems/time';
+import { checkDailyReset, claimDailyTask, claimDailyTasks, dailyRewardText, nextMidnight, tickTime } from './systems/time';
 import { plantArray, raiseTreasure, stormBoltTotal, type StormStrike, type TribulationReport } from './systems/tribulation';
 import { titleEarned } from '../data/titles';
-import { startDaoTrial } from './systems/daoTrials';
+import { startDaoTrial, startTruthTrial } from './systems/daoTrials';
 import type { DaoTrialId } from '../data/daoTrials';
 import { DUNGEON_BY_ID } from '../data/dungeons';
 import { toggleFavourite } from './systems/presets';
@@ -697,6 +699,8 @@ export class Game implements GameContext {
   /** After the time away is caught up: the day's reset, opportunities that lapsed, the real-time systems. */
   settleAfterAway(now: number): void {
     if (!this.state.created) return;
+    // A reload right after returning: the report not yet read comes back (idle audit, Phase 3 row 1).
+    this.offlineSummary ??= unreadAwayReport(this.storageKey, now);
     checkDailyReset(this, now);
     expireOpportunities(this, now);
     this.tickRealTime(now);
@@ -822,6 +826,9 @@ export class Game implements GameContext {
     let done = 0;
     let finished = false;
     let sinceClock = 0;
+    // The day turns at midnight inside the absence, as it does online, so the work after it counts
+    // for the new day's tasks (idle audit, Phase 3 row 1). It used to turn once, at the return.
+    let midnight = nextMidnight(now - simulated * 1000);
     const advance = (budgetMs: number): boolean => {
       if (finished) return true;
       const until = performance.now() + budgetMs;
@@ -833,6 +840,11 @@ export class Game implements GameContext {
           this.step(dt, true);
           done += dt;
           sinceClock += dt;
+          const at = now - (simulated - done) * 1000;
+          if (at >= midnight) {
+            checkDailyReset(this, at);
+            midnight = nextMidnight(at);
+          }
           const now2 = stretchKey();
           if (now2 !== key) {
             work.push({ label, sec: done - since, why: capture.why, kind, waitingFor });
@@ -919,6 +931,7 @@ export class Game implements GameContext {
       opportunities: stat('opportunitiesFound') - before.opportunities,
       defeated: stat('defeats') > before.defeats,
     };
+    keepAwayReport(this.storageKey, this.offlineSummary, now);
     };
     return { seconds, simulated, advance, fraction: () => (simulated > 0 ? done / simulated : 1) };
   }
@@ -932,6 +945,7 @@ export class Game implements GameContext {
 
   dismissOfflineSummary(): void {
     this.offlineSummary = null;
+    keepAwayReport(this.storageKey, null);
     this.emit();
   }
 
@@ -957,6 +971,9 @@ export class Game implements GameContext {
     this.log(`${this.state.player.name} sets foot on the path of cultivation.`, 'realm');
     // The world remembers the life before (roadmap stage 45): how it ended, and the world it left.
     for (const line of worldRemembers(this.state)) this.log(`📜 ${line}`, 'realm');
+    // The egg that waits, said on the first day rather than nowhere (idle audit, Phase 3 row 5).
+    const egg = waitingEggLine(this.state);
+    if (egg) this.log(`🥚 ${egg}`, 'info');
     checkDailyReset(this, now);
     // The first day has the tutorial; the fortune sticks can wait for the second.
     this.state.daily.drawn = true;
@@ -1681,6 +1698,14 @@ export class Game implements GameContext {
     if (this.sealedIn() || this.inSecretRealm()) return;
     this.stopCombat();
     startDaoTrial(this, id);
+    this.commit();
+  }
+
+  /** One Breath, Two Truths (Imprint Tree): a Dao trial at your realm's gate, for a Dao. */
+  startTruthTrial(id: DaoTrialId, dao: DaoId): void {
+    if (this.sealedIn() || this.inSecretRealm()) return;
+    this.stopCombat();
+    startTruthTrial(this, id, dao);
     this.commit();
   }
 
@@ -2862,6 +2887,34 @@ export class Game implements GameContext {
   }
 
   /** Go to the disciple who kept a task for you, and take up what they kept (systems/carryVisits.ts). */
+  /** Last Good Seed (Imprint Tree): set a seed aside for the next life, or take it back (null). */
+  setAsideSeed(itemId: string | null): boolean {
+    const ok = setAsideSeed(this, itemId);
+    this.commit();
+    return ok;
+  }
+
+  /** The Empty Chair (Imprint Tree): read the letter a life before left in the abode. */
+  readLetter(): string | null {
+    const r = readLetter(this);
+    this.commit();
+    return r;
+  }
+
+  /** Traveling Almanac (Imprint Tree): take the material a life before wrote down. */
+  openAlmanac(): boolean {
+    const ok = openAlmanac(this);
+    this.commit();
+    return ok;
+  }
+
+  /** Incense Across Lifetimes (Imprint Tree): go back to a village or caravan of a life before. */
+  answerIncense(answer: IncenseAnswer): boolean {
+    const ok = answerIncense(this, answer);
+    this.commit();
+    return ok;
+  }
+
   visitDisciple(): void {
     if (visitDisciple(this) !== null) this.save();
     this.commit();
@@ -2901,6 +2954,7 @@ export class Game implements GameContext {
     if (!next) return;
     this.state = next;
     this.offlineSummary = null;
+    keepAwayReport(this.storageKey, null);
     this.tribulationReport = null;
     this.log(`Life ${next.legacy.lives + 1} begins. The wanderer waits at the crossroads once more.`, 'realm');
     this.commit();
@@ -2921,6 +2975,7 @@ export class Game implements GameContext {
     if (!next) return;
     this.state = next;
     this.offlineSummary = null;
+    keepAwayReport(this.storageKey, null);
     this.tribulationReport = null;
     const { root, physique, luck } = seasonStart();
     const manual = [...STARTER_MANUALS].sort((a, b) => manualCompatibility(root, b).mult - manualCompatibility(root, a).mult)[0];
@@ -3406,6 +3461,27 @@ export class Game implements GameContext {
     const r = emerge(this, true);
     this.commit();
     return r;
+  }
+
+  /** Sealed Breath (Imprint Tree): open the door with the term held, once a life. */
+  holdBreath(): boolean {
+    const ok = holdBreath(this);
+    this.commit();
+    return ok;
+  }
+
+  /** Take a held term up again where it stopped. */
+  resumeBreath(): boolean {
+    const ok = resumeBreath(this);
+    this.commit();
+    return ok;
+  }
+
+  /** Mirror Answers (Imprint Tree): own what a demon of the last trial said, or change your answer. */
+  answerDemon(demon: string, answer: 'own' | 'deny'): boolean {
+    const ok = answerDemon(this, demon, answer);
+    this.commit();
+    return ok;
   }
 
   dismissHeartDemon(): void {
@@ -4924,6 +5000,7 @@ export class Game implements GameContext {
     seedTutorial(state);
     this.logSeq = state.log.reduce((max, e) => Math.max(max, e.id), 0);
     this.offlineSummary = null;
+    keepAwayReport(this.storageKey, null);
     this.tribulationReport = null;
     this.commit();
     this.save();
@@ -4975,6 +5052,7 @@ export class Game implements GameContext {
     clearStorage(this.storageKey);
     this.state = createInitialState(seed, wallClock());
     this.offlineSummary = null;
+    keepAwayReport(this.storageKey, null);
     this.tribulationReport = null;
     this.commit();
   }
@@ -4982,5 +5060,35 @@ export class Game implements GameContext {
   dispose(): void {
     this.listeners.clear();
     this.onSaved = null;
+  }
+}
+
+/** How long an unread away report waits for a reload in the same tab. */
+const AWAY_REPORT_KEPT_MS = 60 * 60 * 1000;
+
+/**
+ * The away report kept in the tab's session storage until it is read, so a phone that reloads the tab
+ * right after the return does not lose it and its "why it stopped". Not in the save: it is about this
+ * return only, and a device that comes back later writes its own.
+ */
+function keepAwayReport(storageKey: string, summary: OfflineSummary | null, at = 0): void {
+  try {
+    const store = globalThis.sessionStorage;
+    if (!store) return;
+    if (summary) store.setItem(`${storageKey}:away-unread`, JSON.stringify({ at, summary }));
+    else store.removeItem(`${storageKey}:away-unread`);
+  } catch {
+    // Storage full or barred: the report is shown as before, only not kept.
+  }
+}
+
+function unreadAwayReport(storageKey: string, now: number): OfflineSummary | null {
+  try {
+    const raw = globalThis.sessionStorage?.getItem(`${storageKey}:away-unread`);
+    if (!raw) return null;
+    const kept = JSON.parse(raw) as { at: number; summary: OfflineSummary };
+    return now - kept.at <= AWAY_REPORT_KEPT_MS ? kept.summary : null;
+  } catch {
+    return null;
   }
 }

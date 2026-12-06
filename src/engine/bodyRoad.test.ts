@@ -142,6 +142,20 @@ describe('the road and its stages', () => {
     expect(canTemper(game, ROAD_BODY).reason).toMatch(/keeping/);
   });
 
+  it('never spends what a queued craft still needs (idle audit Phase 3, row 2)', () => {
+    const game = newGame(1);
+    const s = game.state;
+    giveMaterials(s, 3);
+    const craft = Object.values(SKILL_ACTIONS).find((d) => d.inputs.some((i) => i.itemId === 'iron_ore'))!;
+    const per = craft.inputs.find((i) => i.itemId === 'iron_ore')!.qty;
+    s.activityQueue = [];
+    game.queueCraft(craft.id, Math.floor(itemCount(s, 'iron_ore') / per) - 1);
+    const aside = s.activityQueue.reduce((n, j) => n + (j.kind === 'craft' ? (j.qty - j.made) * per : 0), 0);
+    temperSessions(game, 5);
+    expect(itemCount(s, 'iron_ore')).toBeGreaterThanOrEqual(aside);
+    expect(canTemper(game, ROAD_BODY).reason).toMatch(/set aside for a queued craft/);
+  });
+
   it('needs a bath for every stage from Flesh Tempering on, which lasts the stage', () => {
     const game = newGame(2);
     const s = game.state;

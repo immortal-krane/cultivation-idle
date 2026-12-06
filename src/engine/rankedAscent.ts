@@ -76,6 +76,8 @@ const BLOCKED = new Set([
   'tradeWithFriend', 'payReceipts', 'earnHallReward', 'payHallGift', 'sendSectGift', 'pickBonusFriend',
   'setRanked', 'setProfileStatus', 'setBio', 'strikeCalamity', 'challengeCultivator',
   'rewriteFateRoot', 'rewriteFatePhysique', 'rewriteFateRace', 'chooseEcho', 'chooseVow', 'letEchoRest', 'carryChoose', 'visitDisciple',
+  // The Imprint Tree's nodes of stage 69, each good once a life.
+  'holdBreath', 'resumeBreath', 'answerDemon', 'setAsideSeed', 'readLetter', 'startTruthTrial', 'openAlmanac', 'answerIncense',
   // Named roots stay off until a season is made for them (the Spirit Roots plan).
   'awakenNamedRoot',
   'bindWorldseed',

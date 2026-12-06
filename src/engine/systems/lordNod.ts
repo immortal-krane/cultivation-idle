@@ -76,10 +76,24 @@ export function giftPieces(state: GameState): { itemId: string; qty: number }[] 
 
 const today = (s: GameState) => Math.floor(s.time.worldSec / DAY_REAL_SEC);
 
-/** How the lords of your realm stand toward you: acknowledged, waiting on a word, or not yet. */
+/** How the lords of your realm stand toward you without a fight: acknowledged, waiting on a word, or not yet. */
 export function lordNod(state: GameState): { by: 'gift' | 'word'; daysLeft: number } | null {
-  const n = state.lordNods.find((x) => x.realm === state.player.realm);
-  return n ? { by: n.by, daysLeft: Math.max(0, n.readyDay - today(state)) } : null;
+  const n = state.lordNods.find((x) => x.realm === state.player.realm && x.by !== 'fight');
+  return n && n.by !== 'fight' ? { by: n.by, daysLeft: Math.max(0, n.readyDay - today(state)) } : null;
+}
+
+/**
+ * Whether a lord of this realm fell to you in this life. A lord beaten in a past life does not count:
+ * each life answers its lords again (the owner, 2026-12-06).
+ */
+export function lordBeatenThisLife(state: GameState, realm = state.player.realm): boolean {
+  return state.lordNods.some((x) => x.realm === realm && x.by === 'fight');
+}
+
+/** Note a lord's fall for this life (systems/combat.ts, on a kill). Anything else is not a lord. */
+export function noteLordBeaten(state: GameState, m: MonsterDef): void {
+  if (!m.boss || m.guardian || lordBeatenThisLife(state, m.realm)) return;
+  state.lordNods.push({ realm: m.realm, by: 'fight', readyDay: today(state) });
 }
 
 /** Whether a lord of your realm has acknowledged you without a fight. */
@@ -104,6 +118,7 @@ export function lordAsked(state: GameState): boolean {
 
 export function giftBlocker(state: GameState): string | null {
   if (!lordAsked(state)) return 'No lord of your realm asks for anything.';
+  if (lordBeatenThisLife(state)) return 'You have already beaten a lord of your realm in this life.';
   if (lordNod(state)) return 'A lord of your realm has already been answered.';
   const have = giftPieces(state).reduce((n, p) => n + p.qty, 0);
   if (have < LORD_GIFT_PIECES) return `Needs ${LORD_GIFT_PIECES} crafted pieces from recipes of ${giftFloor(state) === 0 ? 'any realm' : `your best two realms of craft`} (you have ${have}).`;
@@ -134,6 +149,7 @@ export function vouchers(state: GameState): { id: string; name: string }[] {
 
 export function wordBlocker(state: GameState): string | null {
   if (!lordAsked(state)) return 'No lord of your realm asks for anything.';
+  if (lordBeatenThisLife(state)) return 'You have already beaten a lord of your realm in this life.';
   if (lordNod(state)) return 'A lord of your realm has already been answered.';
   if (!vouchers(state).length) return `Nobody can vouch for you yet: a Dao companion at bond level ${WORD_BOND_LEVEL}, a disciple at closeness ${WORD_CLOSENESS}, or a sect you founded.`;
   return null;

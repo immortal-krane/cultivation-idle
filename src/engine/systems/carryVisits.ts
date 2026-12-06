@@ -8,12 +8,20 @@ import { ITEMS } from '../../data/items';
 import { OPPORTUNITY_BY_ID, OPPORTUNITY_INBOX_MAX } from '../../data/opportunities';
 import { DISCIPLE_SURNAMES } from '../../data/ownSect';
 import { wallClock } from '../clock';
-import type { GameContext, GameState, OpportunityInstance } from '../state';
+import { addStat, type GameContext, type GameState, type OpportunityInstance } from '../state';
 import { playerStats } from '../stats';
 import { carries, carryOf } from './carryRecords';
 import { addComprehension, highestOpenDaoPick } from './dao';
 import { cropUnlocked, growthTarget, plotCount } from './farming';
-import { addItem } from './inventory';
+import { addItem, itemCount, removeItem } from './inventory';
+import { gainTreasureLead, leadRegions } from './treasureLeads';
+import { LEAD_KILLS, MAX_LEADS, TREASURE_BY_ID } from '../../data/treasures';
+import { realmTitle } from '../../data/realms';
+import { randInt } from '../rng';
+import { usableSources } from './codex';
+import { ALMANAC_QTY, INCENSE_KARMA, INCENSE_PLACES, INCENSE_REST_SEC, incenseCost, type IncenseAnswer } from '../../data/carry';
+import { addKarma } from './karma';
+import { spendStones } from '../state';
 import { daoStillWaking } from './memory';
 import { regionName } from './place';
 
@@ -55,6 +63,134 @@ export function offerKindness(g: GameContext): void {
   k.status = 'offered';
   const def = OPPORTUNITY_BY_ID[KINDNESS_ID];
   g.log(`${def.icon} A debt remembered: ${k.deed.who} have sent for you. It waits on the Opportunities page.`, 'loot');
+}
+
+/** Incense Across Lifetimes (Imprint Tree): the answers going back offers, by how you left them. */
+export function incenseAnswers(state: GameState): IncenseAnswer[] {
+  const i = state.legacy.carry?.active.incense;
+  if (!i || i.answer || !carries(state, 'incenseAcrossLifetimes')) return [];
+  return i.helped ? ['hospitality', 'repairs'] : ['amends', 'leave'];
+}
+
+/** Go back, and answer them. Hospitality rests you; repairs and amends cost stones and lift your karma; leaving costs nothing. */
+export function answerIncense(g: GameContext, answer: IncenseAnswer): boolean {
+  const s = g.state;
+  const i = s.legacy.carry?.active.incense;
+  if (!i || !incenseAnswers(s).includes(answer)) return false;
+  const cost = incenseCost(s.player.realm);
+  if ((answer === 'repairs' || answer === 'amends') && s.spiritStones < cost) return false;
+  const who = INCENSE_PLACES[i.id] === 'village' ? 'the village' : 'the caravan’s house';
+  switch (answer) {
+    case 'hospitality':
+      s.player.hp = playerStats(s, g.mods()).maxHp;
+      s.buffs = s.buffs.filter((b) => b.id !== 'incenseRest');
+      s.buffs.push({ id: 'incenseRest', name: 'Remembered Hospitality', kind: 'technique', modifiers: [{ key: 'cultivationPct', value: 25 }], remainingSec: INCENSE_REST_SEC });
+      g.log(`🪔 ${who[0].toUpperCase()}${who.slice(1)} near ${i.place} remember a face they have never seen. They feed you and give you a bed: cultivation +25% for an hour.`, 'success');
+      break;
+    case 'repairs':
+    case 'amends':
+      spendStones(s, cost, 'Incense Across Lifetimes');
+      addKarma(g, INCENSE_KARMA, answer === 'repairs' ? `Paid for repairs near ${i.place}` : `Made amends near ${i.place}`);
+      g.log(answer === 'repairs' ? `🪔 You pay for what ${who} near ${i.place} still lacks.` : `🪔 You make amends to ${who} near ${i.place}, for a life they do not know was yours.`, 'success');
+      break;
+    case 'leave':
+      g.log(`🪔 You stand at the edge of ${i.place} and do not go in. They would not know you, and you leave it so.`, 'info');
+      break;
+  }
+  i.answer = answer;
+  g.invalidate();
+  return true;
+}
+
+/** Traveling Almanac (Imprint Tree): why its material cannot be had now, or null. */
+export function almanacBlocker(state: GameState): string | null {
+  const a = state.legacy.carry?.active.almanac;
+  if (!a || a.used || !carries(state, 'travelingAlmanac')) return 'Nothing waits in the almanac.';
+  if (!usableSources(state, a.itemId).some((x) => x.ok)) return `No source of ${ITEMS[a.itemId].name} is open to you yet.`;
+  return null;
+}
+
+export function openAlmanac(g: GameContext): boolean {
+  const s = g.state;
+  const a = s.legacy.carry?.active.almanac;
+  if (!a || almanacBlocker(s)) return false;
+  a.used = true;
+  addItem(s, a.itemId, ALMANAC_QTY);
+  g.log(`📖 The almanac of a life before was right: ${ALMANAC_QTY} ${ITEMS[a.itemId].name}, where it said they would be.`, 'loot');
+  g.invalidate();
+  return true;
+}
+
+/** The Empty Chair (Imprint Tree): why the letter in the abode cannot be read now, or null. */
+export function letterBlocker(state: GameState): string | null {
+  const c = state.legacy.carry?.active.chair;
+  if (!c || c.read || !carries(state, 'emptyChair')) return 'No letter waits.';
+  const def = TREASURE_BY_ID[c.defId];
+  if (state.player.realm < Math.max(2, def.realmReq)) return `The letter speaks of places a cultivator below ${realmTitle(Math.max(2, def.realmReq))} cannot follow. It waits.`;
+  if (state.treasures.leads.length >= MAX_LEADS) return `You are already following ${MAX_LEADS} leads.`;
+  return null;
+}
+
+/** Read the letter: the trail it was about is taken up again, or, if that treasure is yours now, another. */
+export function readLetter(g: GameContext): string | null {
+  const s = g.state;
+  const c = s.legacy.carry?.active.chair;
+  if (!c || letterBlocker(s)) return null;
+  const def = TREASURE_BY_ID[c.defId];
+  const regions = leadRegions(s);
+  const held = s.treasures.owned.some((o) => o.defId === c.defId) || s.treasures.leads.some((l) => l.defId === c.defId);
+  let outcome: string;
+  if (!held && regions.length) {
+    const regionId = regions[randInt(s.rng, 0, regions.length - 1)];
+    s.treasures.leads.push({ defId: c.defId, regionId, progress: 0, need: LEAD_KILLS });
+    outcome = `Your own hand, from a life before: “I never found ${def.name}.” It lies somewhere in ${regionName(regionId)}. Hunt there to find it.`;
+  } else {
+    const other = gainTreasureLead(g);
+    outcome = `Your own hand, from a life before, about ${def.name}. Things have changed since it was written${other ? `; a line at the bottom points elsewhere: ${other}.` : ', and the trail it speaks of is gone.'}`;
+  }
+  c.read = true;
+  c.outcome = outcome;
+  g.log(`🪑 ${outcome}`, 'loot');
+  g.invalidate();
+  return outcome;
+}
+
+/** Last Good Seed (Imprint Tree): the seeds you could set aside, of crops harvested this life and in the bag. */
+export function seedOptions(state: GameState): string[] {
+  const harvested = state.legacy.carry?.life.harvested ?? [];
+  const held = state.legacy.carry?.picks.seed;
+  return [...new Set(CROPS.filter((c) => harvested.includes(c.id) && (itemCount(state, c.seed) > 0 || c.seed === held)).map((c) => c.seed))];
+}
+
+/** Set a seed aside for the next life, taking it from the bag, or take back the one set aside (null). */
+export function setAsideSeed(g: GameContext, itemId: string | null): boolean {
+  const s = g.state;
+  if (!s.created || !carries(s, 'lastGoodSeed')) return false;
+  const p = carryOf(s).picks;
+  if (itemId === p.seed) return false;
+  if (itemId !== null && (!seedOptions(s).includes(itemId) || itemCount(s, itemId) < 1)) return false;
+  if (p.seed) addItem(s, p.seed, 1);
+  if (itemId === null) delete p.seed;
+  else {
+    removeItem(s, itemId, 1);
+    p.seed = itemId;
+  }
+  g.invalidate();
+  return true;
+}
+
+/** The Road Not Taken (Imprint Tree): the encounter a life before let pass comes once more, from its realm. */
+export function offerRoad(g: GameContext): void {
+  const s = g.state;
+  const r = s.legacy.carry?.active.road;
+  if (!r || r.used || !carries(s, 'roadNotTaken')) return;
+  const def = OPPORTUNITY_BY_ID[r.id];
+  if (!def || s.player.realm < def.minRealm || s.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return;
+  if (s.opportunities.inbox.some((o) => o.id === r.id)) return;
+  s.opportunities.inbox.push({ uid: s.opportunities.nextUid++, id: def.id, foundAt: wallClock(), realm: s.player.realm, rivalId: null, companionId: null });
+  (s.opportunities.record[def.id] ??= { met: 0, chose: {} }).met++;
+  r.used = true;
+  g.log(`${def.icon} The road not taken: ${def.title}. A life ago you let it pass; it waits on the Opportunities page.`, 'loot');
 }
 
 /** The repayment chosen: what the encounter's own words do not give is given here. Returns what to list. */
@@ -140,6 +276,7 @@ export function visitDisciple(g: GameContext): string | null {
   const d = s.legacy.carry!.active.disciple!;
   const who = d.who;
   const tier = discipleTier(s);
+  addStat(s, 'disciplesVisited');
   let said: string;
   if (who.task === 'garden') {
     const crop = gardenCrop(s)!;

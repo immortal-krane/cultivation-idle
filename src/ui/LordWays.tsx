@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ITEMS } from '../data/items';
-import { realmLords } from '../data/combat';
-import { giftBlocker, giftPieces, LORD_GIFT_PIECES, LORD_WORD_DAYS, lordAsked, lordNod, vouchers, wordBlocker } from '../engine/systems/lordNod';
+import { giftBlocker, giftPieces, LORD_GIFT_PIECES, LORD_WORD_DAYS, lordAsked, lordBeatenThisLife, lordNod, vouchers, wordBlocker } from '../engine/systems/lordNod';
 import { ConfirmButton } from './components';
 import { useGame } from './useGame';
 
@@ -15,7 +14,7 @@ export function LordWays() {
   const s = game.state;
   const [voucher, setVoucher] = useState<string | null>(null);
   if (!lordAsked(s)) return null;
-  const beaten = realmLords(s.player.realm).some((m) => (s.stats[`kill_${m.id}`] ?? 0) > 0);
+  const beaten = lordBeatenThisLife(s);
   const nod = lordNod(s);
   if (beaten || nod) return null;
   const gift = giftBlocker(s);

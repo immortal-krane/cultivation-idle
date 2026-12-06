@@ -6,7 +6,7 @@ import {
 } from '../../data/worldGrowth';
 import { regionDistance, REGION_BY_NAME } from '../../data/worlds';
 import { chance } from '../rng';
-import { spendStones, type GameContext, type GameState } from '../state';
+import { addStat, spendStones, type GameContext, type GameState } from '../state';
 import { gainInsightSpilling } from './dao';
 import { addItem } from './inventory';
 import { goodsAt, worldDao, worldDev, worldKeyLit, worldStage } from './worldGrowth';
@@ -77,6 +77,7 @@ export function tickExpeditions(g: GameContext, now = wallClock()): void {
     if (dao) gainInsightSpilling(g, dao, daoInsightBar(dao, s.daos[dao].level) * EXPEDITION_INSIGHT * (e.to === dao ? 1 : SMALL_INSIGHT_SHARE));
     const rare = chance(s.rng, EXPEDITION_RARE_CHANCE) ? (s.player.realm >= 6 ? 'stele_rubbing' : 'dao_enlightenment_tea') : null;
     if (rare) addItem(s, rare, 1);
+    addStat(s, 'expeditionsHome');
     g.log(`⛵ A ship comes home from ${e.toRegion} with ${qty} ${ITEMS[goods]?.name ?? goods}${rare ? ` and, wrapped in silk, ${ITEMS[rare].name}` : ''}.`, 'success');
   }
 }

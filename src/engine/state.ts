@@ -1,4 +1,4 @@
-import type { DiscipleTask, KindDeedId } from '../data/carry';
+import type { BonesWay, CarryPerk, DiscipleTask, IncenseAnswer, KindDeedId } from '../data/carry';
 import type { RiddleState } from './systems/daoRiddle';
 import type { RequestKind, RumourKind } from '../data/wilds';
 import type { CurseId } from '../data/curses';
@@ -224,6 +224,22 @@ export interface CarryState {
     /** Lost recipes you made a batch of, the latest last. */
     recipes?: string[];
     deeds?: KindDeed[];
+    /** Villages and caravans met this life, helped or turned away, the latest last (Incense Across Lifetimes). */
+    places?: { key: string; id: string; helped: boolean; place: string }[];
+    /** Realms whose gate this life has fought One Breath, Two Truths at. */
+    truths?: number[];
+    /** Crops harvested this life (Last Good Seed). */
+    harvested?: string[];
+    /** Pairings that laid an egg this life, as `first+second` kinds, the latest last (Bloodline Ledger). */
+    pairings?: string[];
+    /** Ordinary encounters let pass this life, the latest last (The Road Not Taken). */
+    declined?: string[];
+    /** Paths taken up as a second path this life, the latest last (Off Hand). */
+    seconds?: PathId[];
+    /** Fight wounds suffered this life (Scars into Scripture reads them). */
+    wounds?: string[];
+    /** Mirror Answers: what you said back to each heart demon of this life's trials, and whether its next trial has read it. */
+    mirror?: Record<string, { answer: 'own' | 'deny'; used?: boolean }>;
   };
   /** Chosen in this life for the next. Anything left unchosen takes the latest. */
   picks: {
@@ -232,6 +248,17 @@ export interface CarryState {
     margin?: string;
     kindness?: string;
     disciple?: { uid: number; origin: 'abode' | 'sect'; task: DiscipleTask; startedSec: number };
+    offHand?: PathId;
+    road?: string;
+    ledger?: string;
+    /** Last Good Seed: a seed taken from the bag and set aside for the next life; given back if taken back. */
+    seed?: string;
+    /** The Empty Chair: the treasure lead the letter left in the abode is about. */
+    chair?: string;
+    twins?: [DaoId, DaoId];
+    bones?: { body: string; way: BonesWay };
+    almanac?: string;
+    incense?: string;
   };
   /** What the life before delivered into this one, each with whether it has been used. */
   active: {
@@ -242,6 +269,30 @@ export interface CarryState {
     margin?: { recipe: string; used?: boolean };
     kindness?: { deed: KindDeed; status: 'waiting' | 'offered' | 'used'; notBefore?: number; chosen?: string; discount?: boolean };
     disciple?: { who: CarriedDisciple; used?: boolean; outcome?: string };
+    /** Incense Across Lifetimes: a village or caravan of the life before, to go back to once. */
+    incense?: { id: string; helped: boolean; place: string; answer?: IncenseAnswer };
+    /** Traveling Almanac: a material the life before wrote down, three of it once a source is open to you. */
+    almanac?: { itemId: string; used?: boolean };
+    /** Smith's Own Bones: a body the life before finished, forged again faster or with failures forgiven. */
+    bones?: { body: string; way: BonesWay; forgiven?: number };
+    /** Twin Reflections: two Daos mastered in the life before; the first to wake brings the other with it. */
+    twins?: { daos: [DaoId, DaoId]; used?: boolean; woke?: DaoId };
+    /** The Empty Chair: a letter in the abode about a treasure lead the life before was following. */
+    chair?: { defId: string; read?: boolean; outcome?: string };
+    /** Name on the Gate: the sect the life before died an Elder of, which opens to you another way once. */
+    gate?: { sectId: string; used?: boolean };
+    /** Last Good Seed: a seed of the life before, given once farming opens. */
+    seed?: { itemId: string; given?: boolean };
+    /** Bloodline Ledger: a pairing of the life before whose first egg in this one comes at once, and quickens. */
+    ledger?: { key: string; used?: boolean };
+    /** The Road Not Taken: an encounter let pass in the life before, to come once more. */
+    road?: { id: string; used?: boolean };
+    /** Off Hand: a second path of the life before, and the level it had reached. */
+    offHand?: { path: PathId; level: number };
+    /** Sealed Breath: a seclusion term held where it stopped, and the days it had served. */
+    breath?: { held: Omit<SeclusionState, 'pendingReport'>; servedDays: number };
+    /** The perks good once a life that this life has used (Ashes of the Storm and the like). */
+    spent?: CarryPerk[];
   };
 }
 
@@ -1418,6 +1469,8 @@ export interface TrialFight {
   qiBudget: number;
   /** Whether a healing pill was taken. */
   healed: boolean;
+  /** One Breath, Two Truths: the Dao this trial is fought for, for comprehension and no title. */
+  dao?: DaoId;
 }
 
 /** The first four start again with each foe; the rest run on for as long as you keep fighting. */
@@ -1775,6 +1828,8 @@ export interface PlayerState {
   /** A friend at their threshold asking you to stand guard (systems/breakthroughCircle.ts), and the friend who owes you a watch in return. */
   guard: { id: string; untilDay: number; needSec: number; sec: number; accepted: boolean } | null;
   guardOwed: string | null;
+  /** A friend online standing guard over your next breakthrough (data/gifts.ts, the 'guard' gift): their name, until that try. */
+  friendGuard?: string | null;
   /** The last in-game day a friend's threshold was looked for. */
   guardDay: number;
   /** Chosen at creation; null for saves from before genders existed until the player picks one. */
@@ -2104,6 +2159,10 @@ export interface AuctionLotState {
   settled: boolean;
   /** Set once the hammer falls, for the player to read. */
   outcome: string | null;
+  /** You bid on it (One More Bid reads a lot you lost). */
+  youBid?: boolean;
+  /** One More Bid's second seller: the same goods at their opening price, nobody else in the room. */
+  second?: boolean;
 }
 
 export interface ConsignmentState {
@@ -2997,10 +3056,11 @@ export interface GameState {
   /** Each weapon's deeds this life, by item id, and the names they earned. */
   weaponDeeds: Record<string, WeaponDeeds>;
   /**
-   * The lords who acknowledged you without a fight this life (roadmap stage 46, systems/lordNod.ts):
-   * by a gift, or by a word that is answered on `readyDay`.
+   * The lords of each realm answered this life (roadmap stage 46, systems/lordNod.ts): beaten in a
+   * fight, or acknowledged without one by a gift, or by a word that is answered on `readyDay`. A new
+   * life starts with none, so each life answers its lords again.
    */
-  lordNods: { realm: number; by: 'gift' | 'word'; readyDay: number }[];
+  lordNods: { realm: number; by: 'fight' | 'gift' | 'word'; readyDay: number }[];
   /**
    * Roads opened by rare finds this life (roadmap stage 46, systems/roads.ts): the lost recipes
    * known, the hidden places marked and found, today's glints picked (`region:day`), and the lands

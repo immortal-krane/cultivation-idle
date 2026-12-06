@@ -64,8 +64,10 @@ import { domainFor, domainState } from '../../engine/systems/domain';
 import { beltedSupreme, stageName } from '../../engine/systems/supreme';
 import { HABITS, habitOf, LAST_STAND_BELOW } from '../../data/bossHabits';
 import { soulWeak } from '../../data/soul';
-import { DAO_TRIAL_REALM, DAO_TRIALS } from '../../data/daoTrials';
-import { daoTrialBlocker, daoTrialPassed, trialFoeName } from '../../engine/systems/daoTrials';
+import { DAO_TRIAL_REALM, DAO_TRIALS, type DaoTrialId } from '../../data/daoTrials';
+import { daoTrialBlocker, daoTrialPassed, trialFoeName, truthBlocker } from '../../engine/systems/daoTrials';
+import { ALL_DAO_ORDER, DAOS, daoOpen, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
+import { carries } from '../../engine/systems/carryRecords';
 import { DropChance } from '../DropChance';
 import { ammoHeld, bestAmmo } from '../../engine/systems/ammo';
 import { AMMO, ammoMight } from '../../data/ammo';
@@ -1029,7 +1031,51 @@ function DaoTrials() {
           );
         })}
       </div>
+      <TruthTrial />
     </details>
+  );
+}
+
+/** One Breath, Two Truths (Imprint Tree): a trial at the realm's gate, for a Dao's comprehension. */
+function TruthTrial() {
+  const game = useGame();
+  const s = game.state;
+  const daos = ALL_DAO_ORDER.filter((id) => s.daos[id] && daoOpen(s.player.realm, id) && s.daos[id].level < MAX_DAO_LEVEL);
+  const [dao, setDao] = useState<DaoId | ''>('');
+  const [trial, setTrial] = useState<DaoTrialId>(DAO_TRIALS[0].id);
+  if (!carries(s, 'oneBreathTwoTruths') || !daos.length) return null;
+  const chosen = (dao || daos[0]) as DaoId;
+  const why = truthBlocker(game, trial, chosen);
+  return (
+    <div className="card col stack-1 mt-3">
+      <strong>One Breath, Two Truths</strong>
+      <span className="text-sm muted">At your realm’s last stage, fight a trial for a Dao: kept, +10 comprehension. Once a gate, three a life, no title.</span>
+      <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+        <label className="row text-sm" style={{ gap: 6 }}>
+          <span>Dao</span>
+          <select value={chosen} onChange={(e) => setDao(e.target.value as DaoId)}>
+            {daos.map((id) => (
+              <option key={id} value={id}>
+                {DAOS[id].name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="row text-sm" style={{ gap: 6 }}>
+          <span>Trial</span>
+          <select value={trial} onChange={(e) => setTrial(e.target.value as DaoTrialId)}>
+            {DAO_TRIALS.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button className="small" disabled={!!why} title={why ?? undefined} onClick={() => game.startTruthTrial(trial, chosen)}>
+          {why ?? 'Begin'}
+        </button>
+      </div>
+    </div>
   );
 }
 

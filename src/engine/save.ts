@@ -1,4 +1,4 @@
-import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST, TECHNIQUE_SLOTS, TECHNIQUES } from '../data/combat';
+import { MONSTERS, PATHS, realmLords, REGIONS, TECHNIQUE_LIST, TECHNIQUE_SLOTS, TECHNIQUES } from '../data/combat';
 import { isRaceId } from '../data/races';
 import { BEAST_BY_ID } from '../data/beasts';
 import { DUNGEON_BY_ID } from '../data/dungeons';
@@ -1509,7 +1509,23 @@ function fillSeasonRebirth163(raw: Raw): Raw {
  * 164 -> 165.
  */
 function cutover163(raw: Raw): Raw {
-  for (const step of [fillNamedRoots163, fillBugBatch163, seedHeavenlyTreasures, fillSeasonRebirth163]) raw = step(raw);
+  for (const step of [fillNamedRoots163, fillBugBatch163, seedHeavenlyTreasures, fillSeasonRebirth163, creditLordThisLife]) raw = step(raw);
+  return raw;
+}
+
+/**
+ * Lords are answered each life (2026-12-06): the breakthrough asks for a lord beaten in this life, kept
+ * in lordNods, where it used to read the kill counts every life adds to. A save cannot tell which life
+ * a kill came from, so a lord of your present realm with any kill counts as beaten in this one: nobody
+ * loses a lord they are standing past. Other realms start unanswered, as a new life does.
+ */
+function creditLordThisLife(raw: Raw): Raw {
+  const realm = raw.player?.realm;
+  if (typeof realm !== 'number' || !isObject(raw.stats)) return raw;
+  const nods = (raw.lordNods ??= []) as { realm: number; by: string; readyDay: number }[];
+  if (!Array.isArray(nods) || nods.some((n) => n?.realm === realm && n.by === 'fight')) return raw;
+  const stats = raw.stats as Record<string, unknown>;
+  if (realmLords(realm).some((m) => Number(stats[`kill_${m.id}`] ?? 0) > 0)) nods.push({ realm, by: 'fight', readyDay: 0 });
   return raw;
 }
 

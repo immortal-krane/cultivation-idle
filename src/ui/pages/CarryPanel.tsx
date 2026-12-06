@@ -2,8 +2,11 @@
 // wheel. Only the perks engraved are shown, and each says what this life holds and what the next will.
 
 import type { ComponentType } from 'react';
-import { DISCIPLE_TASK, DISCIPLE_TASKS, type CarryPerk, type DiscipleTask } from '../../data/carry';
+import { incenseCost, DISCIPLE_TASK, DISCIPLE_TASKS, type BonesWay, type IncenseAnswer, type CarryPerk, type DiscipleTask } from '../../data/carry';
+import { ACQUIRED_BY_ID } from '../../data/physiques';
 import { DAOS, type DaoId } from '../../data/daos';
+import { PATHS } from '../../data/combat';
+import type { PathId } from '../../data/types';
 import { PERK_BY_ID } from '../../data/legacy';
 import {
   bossName,
@@ -11,20 +14,42 @@ import {
   chosenFamiliar,
   chosenKindness,
   chosenMargin,
+  chairOptions,
+  chosenChair,
+  bonesOptions,
+  bonesWayText,
+  chosenBones,
+  almanacOptions,
+  chosenAlmanac,
+  chosenIncense,
+  chosenLedger,
+  incenseLine,
+  incenseOptions,
+  chosenTwins,
+  chosenOffHand,
+  chosenRoad,
   chosenVerse,
   deedLine,
   discipleOptions,
   familiarOptions,
   kindnessOptions,
   marginOptions,
+  ledgerOptions,
+  offHandOptions,
+  pairingName,
+  roadName,
+  roadOptions,
   nextLifeLine,
   ownedCarryPerks,
   recipeName,
   taskBlocker,
   thisLifeLine,
+  twinOptions,
   verseOptions,
 } from '../../engine/systems/carry';
-import { discipleBlocker, discipleNextIn, discipleTier } from '../../engine/systems/carryVisits';
+import { almanacBlocker, incenseAnswers, discipleBlocker, discipleNextIn, discipleTier, letterBlocker, seedOptions } from '../../engine/systems/carryVisits';
+import { TREASURE_BY_ID } from '../../data/treasures';
+import { ITEMS } from '../../data/items';
 import { amount } from '../../engine/numText';
 import { duration } from '../format';
 import { useGame } from '../useGame';
@@ -56,6 +81,7 @@ export function CarryPanel({ className = '' }: { className?: string }) {
               <span className="tag">{now.used ? 'Used this life' : 'Waiting this life'}</span> {now.text}
             </span>
           )}
+          {now && <NowAction perk={perk} />}
           <span className="text-sm">
             <span className="tag">{next.ready ? 'Will carry' : 'Nothing chosen'}</span> {next.text}
           </span>
@@ -127,6 +153,160 @@ function KindnessChoice() {
   return <Pick label="Debt to carry" value={chosenKindness(s)?.key ?? ''} options={all.map((d) => ({ id: d.key, text: deedLine(d) }))} onPick={(key) => game.carryChoose({ perk: 'unpaidKindness', value: key })} />;
 }
 
+function OffHandChoice() {
+  const game = useGame();
+  const s = game.state;
+  const all = offHandOptions(s);
+  if (!all.length) return null;
+  return <Pick label="Path to remember" value={chosenOffHand(s)?.path ?? ''} options={all.map((o) => ({ id: o.path, text: `${PATHS[o.path].name}, level ${o.level}` }))} onPick={(id) => game.carryChoose({ perk: 'offHand', value: id as PathId })} />;
+}
+
+function RoadChoice() {
+  const game = useGame();
+  const s = game.state;
+  const all = roadOptions(s);
+  if (!all.length) return null;
+  return <Pick label="Encounter to meet again" value={chosenRoad(s) ?? ''} options={all.map((id) => ({ id, text: roadName(id) }))} onPick={(id) => game.carryChoose({ perk: 'roadNotTaken', value: id })} />;
+}
+
+function LedgerChoice() {
+  const game = useGame();
+  const s = game.state;
+  const all = ledgerOptions(s);
+  if (!all.length) return null;
+  return <Pick label="Pairing to write down" value={chosenLedger(s) ?? ''} options={all.map((k) => ({ id: k, text: pairingName(k) }))} onPick={(k) => game.carryChoose({ perk: 'bloodlineLedger', value: k })} />;
+}
+
+function SeedChoice() {
+  const game = useGame();
+  const s = game.state;
+  const all = seedOptions(s);
+  if (!all.length) return null;
+  return (
+    <Pick
+      label="Seed to set aside"
+      value={s.legacy.carry?.picks.seed ?? ''}
+      options={[{ id: '', text: 'None (kept in your bag)' }, ...all.map((id) => ({ id, text: ITEMS[id]?.name ?? id }))]}
+      onPick={(id) => game.setAsideSeed(id || null)}
+    />
+  );
+}
+
+function ChairChoice() {
+  const game = useGame();
+  const s = game.state;
+  const all = chairOptions(s);
+  if (!all.length) return null;
+  return <Pick label="Letter about" value={chosenChair(s) ?? ''} options={all.map((id) => ({ id, text: TREASURE_BY_ID[id].name }))} onPick={(id) => game.carryChoose({ perk: 'emptyChair', value: id })} />;
+}
+
+function TwinChoice() {
+  const game = useGame();
+  const s = game.state;
+  const all = twinOptions(s);
+  const chosen = chosenTwins(s);
+  if (!chosen) return null;
+  const opts = (not: DaoId) => all.map((id) => ({ id, text: DAOS[id].name, disabled: id === not }));
+  return (
+    <div className="row wrap" style={{ gap: 8 }}>
+      <Pick label="First" value={chosen[0]} options={opts(chosen[1])} onPick={(id) => game.carryChoose({ perk: 'twinReflections', value: [id as DaoId, chosen[1]] })} />
+      <Pick label="Second" value={chosen[1]} options={opts(chosen[0])} onPick={(id) => game.carryChoose({ perk: 'twinReflections', value: [chosen[0], id as DaoId] })} />
+    </div>
+  );
+}
+
+function BonesChoice() {
+  const game = useGame();
+  const s = game.state;
+  const chosen = chosenBones(s);
+  if (!chosen) return null;
+  const pick = (body: string, way: BonesWay) => game.carryChoose({ perk: 'smithsOwnBones', value: { body, way } });
+  return (
+    <div className="row wrap" style={{ gap: 8 }}>
+      <Pick label="Body" value={chosen.body} options={bonesOptions(s).map((id) => ({ id, text: ACQUIRED_BY_ID[id].name }))} onPick={(id) => pick(id, chosen.way)} />
+      <Pick label="Forged again" value={chosen.way} options={(['quick', 'forgive'] as const).map((w) => ({ id: w, text: bonesWayText(w) }))} onPick={(w) => pick(chosen.body, w as BonesWay)} />
+    </div>
+  );
+}
+
+function AlmanacChoice() {
+  const game = useGame();
+  const s = game.state;
+  const all = almanacOptions(s);
+  if (!all.length) return null;
+  return <Pick label="Material to write down" value={chosenAlmanac(s) ?? ''} options={all.map((id) => ({ id, text: ITEMS[id].name }))} onPick={(id) => game.carryChoose({ perk: 'travelingAlmanac', value: id })} />;
+}
+
+function OpenAlmanac() {
+  const game = useGame();
+  const a = game.state.legacy.carry?.active.almanac;
+  if (!a || a.used) return null;
+  const why = almanacBlocker(game.state);
+  return (
+    <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+      <button type="button" className="small" onClick={() => game.openAlmanac()} disabled={!!why}>
+        Open the almanac
+      </button>
+      {why && <span className="faint text-xs">{why}</span>}
+    </div>
+  );
+}
+
+function IncenseChoice() {
+  const game = useGame();
+  const s = game.state;
+  const all = incenseOptions(s);
+  if (!all.length) return null;
+  return <Pick label="Place to remember" value={chosenIncense(s)?.key ?? ''} options={all.map((p) => ({ id: p.key, text: incenseLine(p) }))} onPick={(key) => game.carryChoose({ perk: 'incenseAcrossLifetimes', value: key })} />;
+}
+
+const INCENSE_WORDS: Record<IncenseAnswer, string> = { hospitality: 'Accept their hospitality', repairs: 'Pay for repairs', amends: 'Make amends', leave: 'Leave it so' };
+
+function GoBack() {
+  const game = useGame();
+  const s = game.state;
+  const answers = incenseAnswers(s);
+  if (!answers.length) return null;
+  const cost = incenseCost(s.player.realm);
+  return (
+    <div className="row wrap" style={{ gap: 8 }}>
+      {answers.map((a) => {
+        const paid = a === 'repairs' || a === 'amends';
+        return (
+          <button key={a} type="button" className="small" disabled={paid && s.spiritStones < cost} onClick={() => game.answerIncense(a)}>
+            {INCENSE_WORDS[a]}
+            {paid ? ` (${amount(cost)} stones)` : ''}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** The letter the Empty Chair left: read it here. */
+function ReadLetter() {
+  const game = useGame();
+  const s = game.state;
+  const c = s.legacy.carry?.active.chair;
+  if (!c || c.read) return null;
+  const why = letterBlocker(s);
+  return (
+    <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+      <button type="button" className="small" onClick={() => game.readLetter()} disabled={!!why}>
+        Read the letter
+      </button>
+      {why && <span className="faint text-xs">{why}</span>}
+    </div>
+  );
+}
+
+/** What can be done this life with what the last one left. */
+const NOW_ACTIONS: Partial<Record<CarryPerk, ComponentType>> = {
+  emptyChair: ReadLetter,
+  travelingAlmanac: OpenAlmanac,
+  incenseAcrossLifetimes: GoBack,
+};
+
 const discipleKey = (d: { uid: number; origin: string }) => `${d.origin}:${d.uid}`;
 
 function DiscipleChoice() {
@@ -169,7 +349,21 @@ const CHOICES: Partial<Record<CarryPerk, ComponentType>> = {
   mastersMargin: MarginChoice,
   unpaidKindness: KindnessChoice,
   discipleRemembers: DiscipleChoice,
+  offHand: OffHandChoice,
+  roadNotTaken: RoadChoice,
+  bloodlineLedger: LedgerChoice,
+  lastGoodSeed: SeedChoice,
+  emptyChair: ChairChoice,
+  twinReflections: TwinChoice,
+  smithsOwnBones: BonesChoice,
+  travelingAlmanac: AlmanacChoice,
+  incenseAcrossLifetimes: IncenseChoice,
 };
+
+function NowAction({ perk }: { perk: CarryPerk }) {
+  const Act = NOW_ACTIONS[perk];
+  return Act ? <Act /> : null;
+}
 
 function Choice({ perk }: { perk: CarryPerk }) {
   const Offered = CHOICES[perk];

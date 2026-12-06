@@ -406,11 +406,44 @@ function heldBack(state: GameState, job: QueueJob): string | null {
     const short = def?.inputs.find((i) => haveForCost(state, i.itemId) - i.qty < job.keep!);
     if (short) return `Keeping ${amount(job.keep)} of ${ITEMS[short.itemId]?.name ?? 'an ingredient'}`;
   }
+  if (job.kind === 'craft') {
+    const kept = keptForWaiting(state, job);
+    if (kept) return kept;
+  }
   if (job.kind === 'fight' && job.keepHeal !== undefined) {
     const heal = state.autoHeal.itemId;
     if (heal && itemCount(state, heal) <= job.keepHeal) return `Keeping your last ${amount(job.keepHeal)} ${ITEMS[heal]?.name ?? 'healing items'}`;
   }
   return null;
+}
+
+const SET_ASIDE = 'is set aside for';
+
+/**
+ * What a craft waiting its turn still needs is not a later craft's to spend (idle audit, Phase 3 row 2):
+ * an arrow job waiting for Spirit Wood kept no Cold Iron Ore, and the smelting behind it used the ore,
+ * so the arrows were short of ore when the wood came. A craft that makes something the waiting one
+ * uses may still spend it, or a chain would wait on itself; and a craft held only by this rule keeps
+ * nothing back, or two such jobs would hold each other for ever.
+ */
+function keptForWaiting(state: GameState, job: QueueJob & { kind: 'craft' }): string | null {
+  const def = SKILL_ACTIONS[job.actionId];
+  if (!def) return null;
+  const makes = new Set(def.outputs.map((o) => o.itemId));
+  const kept = new Map<string, { qty: number; for: string }>();
+  for (const other of state.activityQueue) {
+    if (other === job || other.kind !== 'craft' || !other.waiting || other.waiting.includes(SET_ASIDE)) continue;
+    const od = SKILL_ACTIONS[other.actionId];
+    if (!od || od.inputs.some((i) => makes.has(i.itemId))) continue;
+    const runs = Math.max(0, other.qty - other.made);
+    for (const i of od.inputs) {
+      const was = kept.get(i.itemId);
+      kept.set(i.itemId, { qty: (was?.qty ?? 0) + i.qty * runs, for: was?.for ?? od.name });
+    }
+  }
+  const short = def.inputs.find((i) => (kept.get(i.itemId)?.qty ?? 0) > 0 && haveForCost(state, i.itemId) - i.qty < kept.get(i.itemId)!.qty);
+  if (!short) return null;
+  return `${ITEMS[short.itemId]?.name ?? 'An ingredient'} ${SET_ASIDE} ${kept.get(short.itemId)!.for}, which waits its turn`;
 }
 
 /**

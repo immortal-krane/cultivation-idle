@@ -5,6 +5,12 @@ import type { MonsterDef } from '../../data/types';
 import { playerStats } from '../stats';
 import type { GameContext, GameState } from '../state';
 import { newCombatState } from './combat';
+import { carries, carryOf } from './carryRecords';
+import { isLastStage } from './circulation';
+import { addComprehension } from './dao';
+import { daoStillWaking } from './memory';
+import { DAOS, daoOpen, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
+import { TRUTH_POINTS, TRUTHS_PER_LIFE } from '../../data/carry';
 
 /**
  * The Dao trials (data/daoTrials.ts): a lord of your realm, fought under a rule. Passed once, kept
@@ -50,6 +56,42 @@ export function startDaoTrial(g: GameContext, id: DaoTrialId): boolean {
   return true;
 }
 
+// ── One Breath, Two Truths (Imprint Tree): a trial at a realm's gate, for a Dao ───────────────────
+
+/** Why this trial cannot be fought now for this Dao, or null. */
+export function truthBlocker(g: GameContext, id: DaoTrialId, dao: DaoId): string | null {
+  const s = g.state;
+  if (!carries(s, 'oneBreathTwoTruths')) return 'Engrave One Breath, Two Truths on the Imprint Tree.';
+  if (!DAO_TRIAL_BY_ID[id]) return 'No such trial.';
+  if (s.player.realm < DAO_TRIAL_REALM) return `From ${realmTitle(DAO_TRIAL_REALM)}.`;
+  if (!isLastStage(s)) return 'Only at the gate of your realm: its last stage.';
+  const tried = s.legacy.carry?.life.truths ?? [];
+  if (tried.includes(s.player.realm)) return 'Fought once at this gate already.';
+  if (tried.length >= TRUTHS_PER_LIFE) return `${TRUTHS_PER_LIFE} a life, and all fought.`;
+  const d = s.daos[dao];
+  if (!d || !daoOpen(s.player.realm, dao) || d.level >= MAX_DAO_LEVEL || daoStillWaking(s, dao)) return 'Choose an awake Dao you have not mastered.';
+  if (s.combat?.trial) return 'You are in a trial already.';
+  if (s.seclusion.termId) return 'Not while in seclusion.';
+  if (!trialFoe(s.player.realm)) return 'No lord stands at your realm to face.';
+  if (s.player.hp < playerStats(s, g.mods()).maxHp * 0.5) return 'You need at least half your vitality.';
+  return null;
+}
+
+/** Begin it: the gate's one try is spent now, won or lost. */
+export function startTruthTrial(g: GameContext, id: DaoTrialId, dao: DaoId): boolean {
+  const s = g.state;
+  if (truthBlocker(g, id, dao)) return false;
+  const life = carryOf(s).life;
+  (life.truths ??= []).push(s.player.realm);
+  const foe = trialFoe(s.player.realm)!;
+  const region = REGIONS.find((r) => r.monsters.includes(foe.id))!;
+  const resource = s.combat?.resource ?? 0;
+  s.action = { type: 'combat', regionId: region.id, monsterId: foe.id };
+  s.combat = { ...newCombatState(foe.id), resource, trial: { id, sec: 0, landed: 0, qiSpent: 0, qiBudget: playerStats(s, g.mods()).maxQi, healed: false, dao } };
+  g.log(`One breath, two truths: ${DAO_TRIAL_BY_ID[id].name}, for the ${DAOS[dao].name}. ${foe.name} stands before you. ${DAO_TRIAL_BY_ID[id].rule}`, 'info');
+  return true;
+}
+
 /** Whether the rule was kept, and if not, why. */
 function ruleKept(state: GameState): string | null {
   const t = state.combat?.trial;
@@ -78,7 +120,14 @@ export function judgeDaoTrial(g: GameContext, m: MonsterDef): void {
   // A trial this version does not know (renamed or gone since the save began it) just ends: it must
   // never stop the kill from settling.
   const broken = def ? ruleKept(s) : 'That trial is no longer held.';
-  if (broken || !def) {
+  if (t.dao && DAOS[t.dao]) {
+    // One Breath, Two Truths: comprehension for its Dao, and no title.
+    if (broken || !def) g.log(`${def?.name ?? 'The trial'} for the ${DAOS[t.dao].name} is not passed. ${broken ?? ''} This gate's try is spent.`, 'warning');
+    else {
+      addComprehension(s, t.dao, TRUTH_POINTS);
+      g.log(`${def.name} kept for the ${DAOS[t.dao].name}: +${TRUTH_POINTS} comprehension.`, 'realm');
+    }
+  } else if (broken || !def) {
     g.log(`${def?.name ?? 'The trial'} is not passed. ${broken} Try again when you are ready.`, 'warning');
   } else {
     s.legacy.daoTrials = [...new Set([...(s.legacy.daoTrials ?? []), t.id])];

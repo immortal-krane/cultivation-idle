@@ -36,6 +36,7 @@ import {
   nextRoadRealm,
   roadCanTemper,
   roadDrainMult,
+  heldBackWords,
   roadSessionCost,
   roadSessionsCovered,
   roadStageTarget,
@@ -51,7 +52,10 @@ import { nextFloat } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { playerStats } from '../stats';
 import { consumeFood, haveForCost, payCost } from './inventory';
+import { setAside } from './quietRealms';
 import { effectiveLuck } from './luck';
+import { bonesFor } from './carryRecords';
+import { BONES_FORGIVE, BONES_QUICK, BONES_QUICK_UNTIL } from '../../data/carry';
 
 // Acquired physiques. See docs/SPEC.md (M1.5) §4.2, and data/physiques.ts for the two kinds.
 //
@@ -286,7 +290,8 @@ export function sessionsCovered(state: GameState, id: string | null): number {
   if (id === ROAD_BODY) return roadSessionsCovered(state);
   const cost = sessionCost(state, id);
   if (!cost.length) return Infinity;
-  return Math.min(...cost.map((m) => Math.floor(haveForCost(state, m.itemId) / m.qty)));
+  const aside = setAside(state);
+  return Math.min(...cost.map((m) => Math.floor(Math.max(0, haveForCost(state, m.itemId) - (aside[m.itemId] ?? 0)) / m.qty)));
 }
 
 /**
@@ -321,8 +326,10 @@ export function canTemper(g: GameContext, id: string | null = g.state.physique.f
   if (!b || !def) return { ok: false, reason: 'No body being forged' };
   if (b.stage >= PHYSIQUE_TOP) return { ok: false, reason: `Already at ${PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]}, wholly reforged` };
   if (b.progress >= progressTarget(s, b.id)) return { ok: false, reason: 'Ready for the Tempering Trial' };
+  // What a queued craft still needs is not a session's to spend (as the road's spendable).
+  const aside = setAside(s);
   for (const m of sessionMaterials(def, b.stage)) {
-    if (haveForCost(s, m.itemId) < m.qty) return { ok: false, reason: `Missing ${ITEMS[m.itemId].name}` };
+    if (haveForCost(s, m.itemId) - (aside[m.itemId] ?? 0) < m.qty) return { ok: false, reason: `Missing ${ITEMS[m.itemId].name}${heldBackWords(s, m.itemId)}` };
   }
   return { ok: true };
 }
@@ -386,7 +393,9 @@ export function tickTempering(g: GameContext, dt: number): void {
       s.physique.ascent.progress = Math.min(ascentProgressTarget(s), s.physique.ascent.progress + gain);
     } else {
       const b = focusBody(s)!;
-      b.progress = Math.min(progressTarget(s, b.id), b.progress + gain);
+      // Smith's Own Bones (Imprint Tree): a body a life before finished comes back faster, to Grade 3.
+      const quick = bonesFor(s, b.id) === 'quick' && b.stage < BONES_QUICK_UNTIL ? 1 + BONES_QUICK : 1;
+      b.progress = Math.min(progressTarget(s, b.id), b.progress + gain * quick);
     }
     addStat(s, 'temperingSessions');
     feedDaos(g, ['strength', 'blood'], 15 * (1 + s.player.realm));
@@ -570,6 +579,14 @@ export function attemptTrial(g: GameContext, id: string | null = g.state.physiqu
     g.log(`Your body is reforged: ${def.name}, ${PHYSIQUE_STAGE_NAMES[b.stage]}!`, 'realm');
     g.invalidate();
     return true;
+  }
+  // Smith's Own Bones (Imprint Tree): the first failures on a body a life before finished are forgiven.
+  const bones = s.legacy.carry?.active.bones;
+  if (bonesFor(s, b.id) === 'forgive' && bones && (bones.forgiven ?? 0) < BONES_FORGIVE) {
+    bones.forgiven = (bones.forgiven ?? 0) + 1;
+    g.log(`The trial fails, but your bones remember being this ${def.name} before: nothing unravels (${bones.forgiven} of ${BONES_FORGIVE} forgiven).`, 'warning');
+    g.invalidate();
+    return false;
   }
   b.progress *= b.stage >= 3 ? HIGH_TRIAL_FAIL_KEPT : TRIAL_FAIL_PROGRESS_KEPT;
   if (b.stage >= 3) b.fails = (b.fails ?? 0) + 1;

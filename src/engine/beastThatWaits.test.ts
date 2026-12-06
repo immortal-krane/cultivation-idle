@@ -5,7 +5,7 @@ import { BEAST_GIFTS, BEAST_SPECIES } from '../data/beasts';
 import { Game } from './game';
 import { deserialize, serialize } from './save';
 import { createInitialState } from './state';
-import { BEAST_WAITS_PERK, WAITED_PURITY } from './systems/beasts';
+import { BEAST_WAITS_PERK, WAITED_PURITY, waitingEggLine } from './systems/beasts';
 import { rebirthLedger } from './systems/legacy';
 
 function elder(): Game {
@@ -47,9 +47,12 @@ describe('the beast that waits', () => {
     const back = new Game(deserialize(serialize(s)), 'test');
     back.simulate(60, 1);
     expect(back.state.beasts.incubators.every((i) => i === null)).toBe(true);
+    // Said where a player looks, not waiting in silence (idle audit, Phase 3 row 5).
+    expect(waitingEggLine(back.state)).toBe(`Your ${SPECIES.name} from your last life waits as an egg for a Beast Pen in your Cave Abode, and settles in on its own.`);
     back.state.abode.rooms.beastPen = 1;
     back.simulate(5, 1);
     expect(back.state.legacy.waitingBeast ?? null).toBeNull();
+    expect(waitingEggLine(back.state)).toBeNull();
     expect(back.state.beasts.incubators[0]).toMatchObject({ eggItem: SPECIES.eggItem, blood: { purity: WAITED_PURITY, gift: GIFT } });
     // It hatches at the ordinary pace, once, as a newborn.
     back.state.beasts.incubators[0]!.progressSec = SPECIES.hatchSec;

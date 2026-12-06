@@ -1,6 +1,7 @@
 import { daoStillWaking } from '../systems/memory';
 import type { MartialPathId, PathId } from '../../data/types';
-import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST, TECHNIQUE_SLOTS } from '../../data/combat';
+import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST, TECHNIQUE_SLOTS, TECHNIQUES } from '../../data/combat';
+import { roleOf } from '../../data/techniqueRole';
 import { TURBULENCE_WARNING } from '../../data/cycles';
 import { ALL_DAO_ORDER, DAO_BARRIER_LEVELS, daoOpen, MAX_DAO_LEVEL, ownDaoRequirement, UNIQUE_DAOS, type DaoId } from '../../data/daos';
 import { ITEM_LIST } from '../../data/items';
@@ -14,7 +15,7 @@ import { createInitialState, type SpiritRoot } from '../state';
 import { playerStats, toxicityThreshold } from '../stats';
 import { availableRoutes } from '../systems/circulation';
 import { breakthroughChance, isAtBottleneck, nextRealmAvailable } from '../systems/cultivation';
-import { lordNodMet, lordsAsked } from '../systems/lordNod';
+import { lordBeatenThisLife, lordNodMet, lordsAsked } from '../systems/lordNod';
 import { daoRealmBlocker, highestDaoId, highestDaoLevel, isDaoAtBottleneck, ownDaoGateMet, uniqueBreakthroughPreview } from '../systems/dao';
 import { addItem, itemCount, removeItem } from '../systems/inventory';
 import { estimateTribulation, TALISMAN_ID } from '../systems/tribulation';
@@ -160,6 +161,8 @@ function bestEquip(slot: EquipSlot, realm: number, filter: (i: ItemDef) => boole
   );
 }
 
+const ATTACK_ROLES = new Set(['strike', 'flurry', 'finisher', 'weaken', 'affliction', 'control']);
+
 const COMBAT_TREASURE_KEYS = new Set(['attackFlat', 'critChancePct', 'maxHpPct', 'maxHpFlat', 'physiqueFlat']);
 
 /**
@@ -185,6 +188,17 @@ export function gearUp(game: Game, realm: number, path: PathId = 'jian', rule?: 
   s.player.learnedTechniques = [...new Set([...s.player.learnedTechniques, ...techniques])];
   s.player.activePath = path;
   s.player.loadout = Array.from({ length: TECHNIQUE_SLOTS }, (_, i) => techniques.slice(-TECHNIQUE_SLOTS)[i] ?? null);
+  // A guard, a stance or a mending art in a slot gives way to the latest attack the realm allows: the
+  // staff and the fist teach mostly guards in their manuals, and the bot belted those, so it hunted at
+  // half the sword's pace and read the paths as weak (idle audit, Phase 5 #16). A belt of attacks
+  // already, which is every path but those few, is left as it was.
+  const attacks = techniques.filter((id) => ATTACK_ROLES.has(roleOf(TECHNIQUES[id])) && (TECHNIQUES[id].realm ?? 0) <= realm);
+  for (let i = 0; i < s.player.loadout.length; i++) {
+    const id = s.player.loadout[i];
+    if (id && ATTACK_ROLES.has(roleOf(TECHNIQUES[id]))) continue;
+    const swap = [...attacks].reverse().find((a) => !s.player.loadout.includes(a));
+    if (swap) s.player.loadout[i] = swap;
+  }
   // The paths that fight with what they make (data/ammo.ts) carry plenty of the best made for the realm,
   // and a puppeteer fields its strongest combat puppets for the realm in every slot it has.
   const ammo = AMMO_TIERS.filter((t) => t.path === path && t.realm <= realm).sort((a, b) => b.realm - a.realm)[0];
@@ -363,7 +377,7 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
       // The fight is the wall too: its time counts against the lord.
       const key = `${REALMS[s.player.realm + 1]?.name}: ${wallKind('lord')}`;
       walls[key] = (walls[key] ?? 0) + decide / 3600;
-      const won = (s.stats[`kill_${lordFight.id}`] ?? 0) > 0;
+      const won = lordBeatenThisLife(s);
       const lost = (s.stats.defeats ?? 0) > lordFight.defeats;
       if (!won && !lost && s.action?.type === 'combat') continue;
       if (lost && !won) {
@@ -429,7 +443,7 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
           continue;
         }
         const lords = lordsAsked(s);
-        if (lords.length && !lords.some((m) => (s.stats[`kill_${m.id}`] ?? 0) > 0) && !lordNodMet(s)) {
+        if (lords.length && !lordBeatenThisLife(s) && !lordNodMet(s)) {
           // The weakest of the realm's lords, geared for it, healed first.
           const lord = [...lords].sort((x, y) => x.stage - y.stage)[0];
           const region = REGIONS.find((r) => r.monsters.includes(lord.id));

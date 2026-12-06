@@ -511,7 +511,9 @@ function ArenaPanel() {
   const game = useGame();
   const s = game.state;
   const [run, setRun] = useState<ArenaRun | null>(null);
-  const [stance, setStance] = useState<WardStance>('press');
+  // Guard first (idle audit, Phase 5 #3): pressing lost the junior in 168 of 180 tries at Core Formation
+  // and Void Refinement over 30 seeds, where guarding won 127; it is the choice for a fighter not well ahead.
+  const [stance, setStance] = useState<WardStance>('guard');
   const roundPay = Math.round(ARENA_PURSE_PER_ROUND * ARENA_REALM_PRICE ** s.player.realm);
   const a = s.arena;
   const trials: { id: ArenaTrial; name: string; rounds: number; says: string }[] = [
@@ -560,9 +562,10 @@ function ArenaPanel() {
               <label className="col text-sm" style={{ gap: 4 }}>
                 <span className="muted">How you stand</span>
                 <SteadySelect value={stance} onChange={(e) => setStance(e.target.value as WardStance)}>
-                  <option value="press">{`Press the attack: she takes ${pct(WARD_TARGETED)} of the blows`}</option>
                   <option value="guard">{`Guard her: she takes ${pct(WARD_GUARD_TARGETED)}, you strike at ${pct(WARD_GUARD_FORM)}`}</option>
+                  <option value="press">{`Press the attack: she takes ${pct(WARD_TARGETED)} of the blows`}</option>
                 </SteadySelect>
+                {stance === 'press' && <span className="faint text-xs">Pressing is for a fighter well ahead of the Arena: she falls in most tries before that.</span>}
               </label>
             )}
             {blocked ? (

@@ -90,6 +90,7 @@ import { nextFloat } from '../rng';
 import { addStat, spendStones, type BodyTrialRun, type GameContext, type GameState, type GuardQuality, type TrialBlow } from '../state';
 import { playerStats } from '../stats';
 import { addItem, haveForCost, payCost } from './inventory';
+import { setAside } from './quietRealms';
 import { drawOutOre, stoneTemperMult } from './races';
 
 // The Body Road (data/bodyRoad.ts, docs/BODY-ROAD-PLAN.md): body refining as a second road beside
@@ -140,9 +141,20 @@ export function roadSessionCost(state: GameState): { itemId: string; qty: number
   return nextRoadRealm(state)?.materials ?? [];
 }
 
-/** What a session may spend of an item: what you hold, less the reserve you keep. */
+/**
+ * What a session may spend of an item: what you hold, less the reserve you keep and what a queued
+ * craft still needs (quietRealms.ts, setAside). Before the idle audit (Phase 3, row 2), tempering as
+ * the default activity spent a waiting craft's ore, and the craft came up short when its wood came.
+ */
 export function spendable(state: GameState, itemId: string): number {
-  return Math.max(0, haveForCost(state, itemId) - (state.bodyRoad.keep[itemId] ?? 0));
+  return Math.max(0, haveForCost(state, itemId) - (state.bodyRoad.keep[itemId] ?? 0) - (setAside(state)[itemId] ?? 0));
+}
+
+/** What holds a material back from a session, said after "Missing X": your reserve, and the queue's. */
+export function heldBackWords(state: GameState, itemId: string, kept = 0): string {
+  const queued = setAside(state)[itemId] ?? 0;
+  const parts = [kept ? `keeping ${kept}` : '', queued && haveForCost(state, itemId) > kept ? `${queued} set aside for a queued craft` : ''].filter(Boolean);
+  return parts.length ? ` (${parts.join('; ')})` : '';
 }
 
 /** Sessions your materials cover, above your reserves. */
@@ -169,8 +181,7 @@ export function roadCanTemper(state: GameState): { ok: boolean; reason?: string 
   if (blocked) return { ok: false, reason: blocked };
   for (const m of roadSessionCost(state)) {
     if (spendable(state, m.itemId) < m.qty) {
-      const kept = state.bodyRoad.keep[m.itemId] ?? 0;
-      return { ok: false, reason: `Missing ${ITEMS[m.itemId].name}${kept ? ` (keeping ${kept})` : ''}` };
+      return { ok: false, reason: `Missing ${ITEMS[m.itemId].name}${heldBackWords(state, m.itemId, state.bodyRoad.keep[m.itemId] ?? 0)}` };
     }
   }
   return { ok: true };

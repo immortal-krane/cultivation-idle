@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { USE_EFFECT_WORDS, usableSources, type ItemUse, type UsableSource } from '../engine/systems/codex';
+import { itemCount } from '../engine/systems/inventory';
 import { isUnlocked } from '../engine/systems/tutorial';
+import { setReturnTrip } from './returnTrip';
 import { useGo } from './go';
 import { useGame } from './useGame';
 
@@ -17,10 +19,16 @@ import { useGame } from './useGame';
 /** How many lines a list shows before folding the rest away. */
 const SHOWN = 3;
 
-export function SourceLines({ id, shown = SHOWN, titled = true }: { id: string; shown?: number; titled?: boolean }) {
+/** Where Go from a source line comes back to: the page and card it was pressed on. */
+export interface SourceBack {
+  label: string;
+  page: string;
+}
+
+export function SourceLines({ id, shown = SHOWN, titled = true, back }: { id: string; shown?: number; titled?: boolean; back?: SourceBack }) {
   const s = useGame().state;
   const lines = usableSources(s, id);
-  return <Folded title={titled ? 'Comes from' : null} noun={['place', 'places']} shown={shown} items={lines.map((src) => <SourceRow key={src.text} src={src} />)} />;
+  return <Folded title={titled ? 'Comes from' : null} noun={['place', 'places']} shown={shown} items={lines.map((src) => <SourceRow key={src.text} src={src} id={id} back={back} />)} />;
 }
 
 export function UseLines({ uses, here, shown = SHOWN, titled = true }: { uses: ItemUse[]; here?: string; shown?: number; titled?: boolean }) {
@@ -48,8 +56,15 @@ function Folded({ title, noun, items, shown }: { title: string | null; noun: [st
   );
 }
 
-function SourceRow({ src }: { src: UsableSource }) {
+function SourceRow({ src, id, back }: { src: UsableSource; id: string; back?: SourceBack }) {
   const go = useGo();
+  const s = useGame().state;
+  // Go sets the way back, as the breakthrough panel and the queue do (idle audit, Phase 3 row 7):
+  // a bar to return to this card once one more is held.
+  const follow = (to: string) => {
+    if (back) setReturnTrip({ label: back.label, page: back.page, focus: `item:${id}`, itemId: id, need: itemCount(s, id) + 1 });
+    go(to, src.focus);
+  };
   const to = src.to ?? src.page;
   const note = src.ok ? (src.now === false ? src.wait : undefined) : src.why;
   return (
@@ -62,7 +77,7 @@ function SourceRow({ src }: { src: UsableSource }) {
         {note && <span className="faint">{note}</span>}
       </span>
       {src.ok && to && (
-        <button className="small" onClick={() => go(to, src.focus)} title={src.now === false ? `Look: ${src.wait ?? 'not yet'}` : 'Go there'}>
+        <button className="small" onClick={() => follow(to)} title={src.now === false ? `Look: ${src.wait ?? 'not yet'}` : 'Go there'}>
           {src.now === false ? 'Look' : 'Go'}
         </button>
       )}

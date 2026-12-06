@@ -2,6 +2,7 @@ import { ALL_DAO_ORDER, daoLevelRealmReq, daoOpen, DAO_PERCENT_MAX, MAX_DAO_LEVE
 import { REALMS } from '../../data/realms';
 import type { SkillId } from '../../data/types';
 import type { GameState } from '../state';
+import { carries } from './carryRecords';
 import { levelFromXp, MAX_LEVEL, xpForLevel } from '../xp';
 
 // Muscle Memory (data/legacy.ts): a new life learns what an old one knew again quickly, up to where the
@@ -88,7 +89,32 @@ export function awakenDaos(state: GameState): number {
     d.percent = d.level >= most ? (kept?.percent ?? 0) : DAO_PERCENT_MAX;
     d.banked = kept?.banked ?? 0;
   }
+  woke += wakeTwin(state);
   return woke;
+}
+
+/**
+ * Twin Reflections (Imprint Tree): once, the first of two Daos a life before mastered to wake brings
+ * the other up beside it, to the same level, though its own realm has not come yet. Returns 1 if it did.
+ */
+function wakeTwin(state: GameState): number {
+  const t = state.legacy.carry?.active.twins;
+  if (!t || t.used || !carries(state, 'twinReflections')) return 0;
+  const [a, b] = t.daos;
+  const first = (state.daos[a]?.level ?? 0) > 0 ? a : (state.daos[b]?.level ?? 0) > 0 ? b : null;
+  if (!first) return 0;
+  const other = first === a ? b : a;
+  const d = state.daos[other];
+  const most = state.legacy.remembered?.daos[other] ?? 0;
+  const level = Math.min(most, state.daos[first].level);
+  t.used = true;
+  t.woke = first;
+  if (!d || level <= d.level) return 0;
+  d.level = level;
+  const kept = level >= most ? state.legacy.remembered?.daoProgress?.[other] : null;
+  d.percent = level >= most ? (kept?.percent ?? 0) : DAO_PERCENT_MAX;
+  d.banked = kept?.banked ?? 0;
+  return 1;
 }
 
 // ── Hands that remember (El, 2026-12-01; the owner said yes) ──

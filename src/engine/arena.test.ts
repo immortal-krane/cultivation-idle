@@ -69,4 +69,8 @@ describe('the Arena', () => {
     }
     expect(guardFell).toBeLessThan(pressFell);
   });
+
+  it('starts on Guard, the stance that wins for a fighter not well ahead (idle audit, Phase 5 #3)', () => {
+    for (let seed = 1; seed <= 5; seed++) expect(game(seed).runArena('ward')).toEqual(game(seed).runArena('ward', 'guard'));
+  });
 });

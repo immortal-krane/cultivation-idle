@@ -33,10 +33,13 @@ export interface WorldBossDef {
 
 const w = (itemId: string, min: number, max: number, weight: number): WeightedItem => ({ itemId, min, max, weight });
 
+// The first three were set against a test fighter with no weapon (the bot carried none until 2026-12-05);
+// a fighter with a sword dealt them 5.5 to 7% an assault, three times the ~2% of every boss after,
+// so Silver came in one assault and Gold in three. Their vitality is now 2.5 to 3 times what it was.
 export const WORLD_BOSSES: WorldBossDef[] = [
   {
     id: 'earthTurtle', name: 'Ancient Earth Dragon-Turtle', icon: '🐢', realm: 1,
-    hp: 40000, attack: 45, accuracy: 250, evasion: 80, defense: 60, attackIntervalSec: 3.2, element: 'earth', damageType: 'physical',
+    hp: 100000, attack: 45, accuracy: 250, evasion: 80, defense: 60, attackIntervalSec: 3.2, element: 'earth', damageType: 'physical',
     description: 'A mountain that walks. Every sect in the region sends disciples to chip at its shell.',
     stones: 400,
     silver: [w('beast_core_1', 3, 5, 3), w('meridian_breaking_pill', 1, 1, 1), w('dao_enlightenment_tea', 2, 3, 2)],
@@ -44,7 +47,7 @@ export const WORLD_BOSSES: WorldBossDef[] = [
   },
   {
     id: 'flameSerpent', name: 'Nine-Headed Flame Serpent', icon: '🐍', realm: 2,
-    hp: 45000, attack: 140, accuracy: 700, evasion: 250, defense: 150, attackIntervalSec: 3, element: 'fire', damageType: 'qi',
+    hp: 145000, attack: 140, accuracy: 700, evasion: 250, defense: 150, attackIntervalSec: 3, element: 'fire', damageType: 'qi',
     description: 'Cut off one head and two burn in its place.',
     stones: 3000,
     silver: [w('beast_core_2', 2, 3, 3), w('core_condensing_pill', 1, 1, 1), w('earth_fire_seed', 1, 1, 1)],
@@ -52,7 +55,7 @@ export const WORLD_BOSSES: WorldBossDef[] = [
   },
   {
     id: 'frostPhoenix', name: 'Frost Phoenix Wraith', icon: '🦚', realm: 3,
-    hp: 130000, attack: 520, accuracy: 2000, evasion: 800, defense: 400, attackIntervalSec: 3, element: 'water', damageType: 'soul',
+    hp: 390000, attack: 520, accuracy: 2000, evasion: 800, defense: 400, attackIntervalSec: 3, element: 'water', damageType: 'soul',
     description: 'A phoenix that died in the cold and would not stay dead.',
     stones: 25000,
     silver: [w('beast_core_3', 2, 3, 3), w('heart_calming_pill', 1, 2, 2), w('cold_soul_flame', 1, 1, 1)],

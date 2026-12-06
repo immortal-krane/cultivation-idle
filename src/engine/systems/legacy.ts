@@ -45,7 +45,9 @@ import { applyHandsKept, awakenDaos, handsKeptLevel, keepHands, rememberLife } f
 import { nextCarry } from './carry';
 import { lifeRecord } from './lifeMarks';
 import { echoesOfLife, keepEchoes } from './lifeEchoes';
-import { handDown } from './finds';
+import { handDown, inheritance } from './finds';
+import { SECT_REMEMBERED_SHARE, SECT_REMEMBERS_RANK } from '../../data/finds';
+import { SECT_BY_ID } from '../../data/sects';
 import { addStat, createInitialState, type GameContext, type GameState, type LifeStory, type LifetimeRecord, type ModifierTotals, type PastLife } from '../state';
 import { amount } from '../numText';
 import { wallClock } from '../clock';
@@ -242,6 +244,12 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   const daos = Object.values(state.daos).filter((d) => d.level > 0).length;
   if (daos) keep.push(`${plural(daos, 'Dao')}, waking again as your realm can hold them`);
   if (state.clan.founded) keep.push(`${state.clan.name}: your clan's name and seat`);
+  // A sect you rose in remembers you (finds.ts, handDown and sectRemembers), as the ledger never said.
+  const risen = state.sect.id && state.sect.rank >= SECT_REMEMBERS_RANK ? { id: state.sect.id, total: state.sect.totalContribution } : null;
+  const older = inheritance(state).sectLine;
+  const line = risen ?? older;
+  const gift = line ? Math.floor(line.total * SECT_REMEMBERED_SHARE) : 0;
+  if (line && gift > 0) keep.push(`The ${SECT_BY_ID[line.id]?.name ?? 'sect'} remembers you: join it again and it gives back ${amount(gift)} contribution`);
   // Your own sect does not follow you, and the list never said so (lan0306, 2026-11-12).
   if (state.ownSect.founded) lose.push(`${state.ownSect.name}, the sect you founded: its halls, disciples and every sect that submitted to it`);
   if (state.legacy.universe.epoch + state.legacy.universe2.epoch > 0) keep.push('Your universe, and the bonus of every epoch formed');
@@ -270,6 +278,7 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   if (state.arcs && Object.values(state.arcs.inner).some((n) => n > 0)) (has('soulBoundAbode') ? keep : lose).push('The world inside you');
   if ((state.soul?.rank ?? 0) > 0) lose.push('Soul cultivation (its worth is in the imprints)');
   if (state.trials.done.length) lose.push(`${plural(state.trials.done.length, 'realm trial')} and the cultivation they gave`);
+  keep.push('Your junk and locked marks, standing answers, queue routines, restock rules, goals and auto-buffs (not gear sets: their gear is gone)');
   const partner = state.companions.partner;
   if (partner && bondLevel(state) >= ETERNAL_VOW_LEVEL) keep.push(`${COMPANION_BY_ID[partner]?.name ?? 'Your partner'}, who seeks you out again`);
   else if (partner) lose.push(`${COMPANION_BY_ID[partner]?.name ?? 'Your partner'}`);
@@ -279,7 +288,7 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   if (memory) gain.push(`Skills learn ${1 + 2 * memory}× faster until they are back where they were`);
   if (has(BEAST_WAITS_PERK)) {
     const beast = keptBeast(state);
-    if (beast) keep.push(`${beastName(beast)}, as an egg: its kind${beast.gift ? ' and its gift' : ''}, not its level or its blood`);
+    if (beast) keep.push(`${beastName(beast)}, as an egg: its kind${beast.gift ? ' and its gift' : ''}, not its level or its blood. It waits for a Beast Pen with a free incubator`);
     else if (state.beasts.owned.length) lose.push('No beast is chosen to wait for you (The Beast That Waits)');
   }
   for (const id of state.legacy.handsKept ?? []) gain.push(`${SKILLS[id]?.name ?? id} kept in hand: it begins at level ${handsKeptLevel(state, id)}`);
@@ -466,6 +475,17 @@ export function rebirthState(old: GameState): GameState | null {
   // Favourite items, recipes and Daos are kept (Legion, 2026-11-29: starring the town's materials again
   // every life); a favourite beast, companion or the like belonged to the life that ended.
   next.favourites = (old.favourites ?? []).filter((k) => /^(item|recipe|dao):/.test(k));
+  // How you like to play is kept too (owner's call, 2026-12-06, idle audit Phase 4): junk and locked
+  // marks, standing answers, queue routines, restock rules, goals and auto-buffs. A routine or goal whose
+  // page is not open yet waits for it. Gear sets go: the gear in them went with the life.
+  const copy = <T,>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
+  next.junk = [...(old.junk ?? [])];
+  next.locked = [...(old.locked ?? [])];
+  next.standing = { ...(old.standing ?? {}) };
+  next.routines = copy(old.routines ?? []);
+  next.restock = copy(old.restock ?? []);
+  next.goals = copy(old.goals ?? []);
+  next.autoBuffs = [...(old.autoBuffs ?? [])];
   // Reactions and combos found are knowledge of the fight, kept for every later life (roadmap stage 61).
   // The art cast most at bosses this life is remembered by the bosses of the next (stage 61, Release 3).
   next.fights = { reactions: [...(old.fights?.reactions ?? [])], combos: [...(old.fights?.combos ?? [])], bossCasts: {}, favourite: mostCast(old.fights?.bossCasts) ?? old.fights?.favourite ?? null };
@@ -498,7 +518,8 @@ export function rebirthState(old: GameState): GameState | null {
   // Eternal Vow: a partner of bond level 10 seeks you out again in the next life.
   const partner = old.companions.partner;
   if (partner && bondLevel(old) >= ETERNAL_VOW_LEVEL) {
-    next.companions = { ...next.companions, met: [...old.companions.met], affinity: { [partner]: ETERNAL_VOW_AFFINITY } };
+    // Only the partner, as the rebirth screen says (owner's call, 2026-12-06): friends are met again.
+    next.companions = { ...next.companions, met: [partner], affinity: { [partner]: ETERNAL_VOW_AFFINITY } };
     // A rival you were vowed to comes back warm too. Their rivalry began the new life cold, below
     // what courting a rival asks, so gifts and time together were shut to them whatever the
     // affinity said (Fish, with Lin Tian).

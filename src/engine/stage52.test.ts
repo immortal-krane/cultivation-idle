@@ -112,6 +112,19 @@ describe('sources you can use come first', () => {
     const src = usableSources(game.state, drop.loot[0].itemId).find((x) => x.to?.startsWith('combat:'));
     expect(src?.focus).toMatch(/^beast:/);
   });
+
+  it('a land your realm cannot reach is not offered (Phase 3: Spirit Severing was sent to The Void Margin)', () => {
+    const game = newSimGame(1);
+    const s = game.state;
+    s.tutorial.announced.push('world');
+    s.player.realm = 5;
+    const margin = usableSources(s, 'starfall_iron').find((x) => x.to === 'world:voidMargin');
+    expect(margin).toMatchObject({ ok: false });
+    expect(margin?.why).toMatch(/wants/);
+    expect(margin?.chance).toBe(true); // the ground gives it up now and then
+    s.player.realm = 6;
+    expect(usableSources(s, 'starfall_iron').find((x) => x.to === 'world:voidMargin')?.ok).toBe(true);
+  });
 });
 
 describe('can I log off', () => {

@@ -1,6 +1,6 @@
 import { forgetSupporter, refreshSupporter, restoreSupporter } from './supporter';
 import { keepProfileShared, keepUniverseShared } from './friends';
-import { backupAfterSave, forgetBackups } from './backups';
+import { backupAfterSave, forgetBackups, keepBackup } from './backups';
 import { keepStandingFresh } from './heavenlyRanking';
 import type { User } from '@supabase/supabase-js';
 import { Game } from '../engine/game';
@@ -27,6 +27,7 @@ import { collectWaiting } from './receipts';
 import { RankedPlay, startRanked, type RankedStart, type RankedStatus } from './rankedAscent';
 import type { RankedChoice } from '../engine/rankedAscent';
 import { setClock } from '../engine/clock';
+import { copyDetail, type CopyDetail } from './conflictDetail';
 
 const UPDATE_MS = 100;
 export const AUTOSAVE_MS = 15_000;
@@ -58,7 +59,7 @@ export interface SessionSnapshot {
   email: string | null;
   game: Game | null;
   sync: { state: SyncState; lastSyncedAt: number | null; error: string | null };
-  conflict: { local: SaveMeta; cloud: SaveMeta } | null;
+  conflict: { local: SaveMeta; cloud: SaveMeta; localDetail?: CopyDetail; cloudDetail?: CopyDetail } | null;
   claim: SaveMeta | null;
   message: string | null;
   /** Every character on the account. The cloud is the authority; local-only rows are marked. */
@@ -626,7 +627,7 @@ export class SessionController {
     if (choice === 'cloud') return this.beginFromCloud(cloud, key, slot);
 
     this.pending = { key, local, cloud, legacy: null, slot };
-    this.set({ status: 'conflict', conflict: { local: localMeta(local), cloud: cloud.meta } });
+    this.set({ status: 'conflict', conflict: { local: localMeta(local), cloud: cloud.meta, localDetail: copyDetail(local), cloudDetail: copyDetail(cloud.state) } });
   }
 
   resolveConflict(choice: 'local' | 'cloud'): void {
@@ -634,6 +635,9 @@ export class SessionController {
     if (!p?.local || !p.cloud) return;
     this.pending = null;
     this.set({ conflict: null });
+    // The copy not chosen is kept as a backup on this device before it is replaced (idle audit,
+    // Phase 3 row 9): Settings, Earlier copies, can bring it back.
+    void keepBackup(p.key, choice === 'local' ? p.cloud.state : p.local, true);
     if (choice === 'local') {
       // Kept over the account's copy: written over exactly that version, and no other.
       this.setBase(p.key, { stamp: p.cloud.stamp, touched: true });
@@ -891,7 +895,7 @@ export class SessionController {
         game.save();
         this.stopGame();
         this.pending = { key, local: game.state, cloud, legacy: null, slot };
-        this.set({ status: 'conflict', game: null, conflict: { local: localMeta(game.state), cloud: cloud.meta } });
+        this.set({ status: 'conflict', game: null, conflict: { local: localMeta(game.state), cloud: cloud.meta, localDetail: copyDetail(game.state), cloudDetail: copyDetail(cloud.state) } });
       }
     } catch (e) {
       if (this.snap.game !== game || this.user?.id !== user.id) return;

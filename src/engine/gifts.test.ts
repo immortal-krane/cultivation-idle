@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ENVELOPE_WAGERS, GIFT_KINDS, GIFTS_OPENED_PER_DAY, LETTER_LINES, MAX_FRIENDS } from '../data/gifts';
+import { ENVELOPE_WAGERS, FRIEND_GUARD_CHANCE, GIFT_KINDS, GIFTS_OPENED_PER_DAY, LETTER_LINES, MAX_FRIENDS } from '../data/gifts';
 import { ITEMS } from '../data/items';
 import { REALMS } from '../data/realms';
 import { wagerFor } from '../data/stele';
@@ -8,10 +8,13 @@ import { Game } from './game';
 import { deserialize, serialize } from './save';
 import { createInitialState } from './state';
 import { giftContents, giftsLeftToday, receiveGift } from './systems/gifts';
+import { breakthroughChance } from './systems/cultivation';
 
 // Friends and gifts (roadmap stage 9, second release).
 
 const SQL = readFileSync('supabase/migrations/006_friends_gifts.sql', 'utf8');
+// The watch at the door joined the gift kinds later (039).
+const GUARD_SQL = readFileSync('supabase/migrations/039_friend_guard_gift.sql', 'utf8');
 const NOW = new Date(2026, 10, 4, 12).getTime();
 
 function cultivator(realm = 3): Game {
@@ -55,7 +58,9 @@ describe('what a gift holds', () => {
 
 describe('the database', () => {
   it('knows the same gifts, letter lines and friend limit as the game', () => {
-    for (const k of GIFT_KINDS) expect(SQL).toContain(`'${k.id}'`);
+    for (const k of GIFT_KINDS) expect(SQL + GUARD_SQL).toContain(`'${k.id}'`);
+    // Both the gifts and the receipts accept every kind.
+    for (const k of GIFT_KINDS) expect(GUARD_SQL.match(new RegExp(`'${k.id}'`, 'g'))?.length, k.id).toBe(2);
     expect(LETTER_LINES.length).toBeLessThanOrEqual(32);
     expect(SQL).toContain(`>= ${MAX_FRIENDS}`);
   });
@@ -80,5 +85,18 @@ describe('the save', () => {
     delete old.online.gifts;
     old.version = 74;
     expect(deserialize(JSON.stringify(old)).online.gifts).toEqual({ day: '', opened: 0 });
+  });
+});
+
+describe('a watch at the door (stage 69)', () => {
+  it('a friend online stands guard over your next try, one at a time, and it is spent on that try', () => {
+    const g = cultivator();
+    receiveGift(g, 'guard', 0, 'Mei', NOW);
+    expect(g.state.player.friendGuard).toBe('Mei');
+    receiveGift(g, 'guard', 0, 'Bo', NOW);
+    expect(g.state.player.friendGuard).toBe('Mei');
+    const part = breakthroughChance(g, []).parts.find((p) => p.label.startsWith('Mei keeps watch'));
+    expect(part?.value).toBe(FRIEND_GUARD_CHANCE);
+    expect(giftContents(g.state, 'guard')).toEqual({ stones: 0, itemId: null, qty: 0 });
   });
 });

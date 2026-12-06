@@ -225,9 +225,9 @@ describe('achievements and kills the game could give (migration 025, Vrekar 2026
   });
 
   it('refuses every achievement in a third life', () => {
-    expect(ACHIEVEMENTS.length).toBe(214);
-    expect(achievementCeiling(40, 3)).toBe(212);
-    expect(214).toBeGreaterThan(sqlCeiling(40, 3));
+    expect(ACHIEVEMENTS.length).toBe(224);
+    expect(achievementCeiling(40, 3)).toBe(222);
+    expect(224).toBeGreaterThan(sqlCeiling(40, 3));
   });
 
   it('marks the achievements that need lives truly: none of them can be earned sooner', () => {

@@ -2,7 +2,7 @@ import { COMPANION_BY_ID } from '../../data/companions';
 import { DAO_IDEAS } from '../../data/daoIdeas';
 import { ALL_DAO_ORDER, DAOS, daoInsightBar, type DaoId } from '../../data/daos';
 import { nextFloat, type RngState } from '../rng';
-import type { GameContext, GameState } from '../state';
+import { addStat, type GameContext, type GameState } from '../state';
 import { PATH_DAOS } from './combat';
 import { changeAffinity } from './companions';
 import { daoForElement, gainInsight } from './dao';
@@ -168,6 +168,7 @@ function finish(g: GameContext, how: 'solved' | 'failed'): void {
   const reward = DEBATE_REWARD[result];
   gainInsight(g, r.dao, bar * reward.insight);
   if (reward.regard) changeAffinity(g, r.against, reward.regard);
+  if (result === 'win') addStat(s, 'debatesWon');
   g.log(
     result === 'win'
       ? `🗣️ You out-reason ${name} on the ${dao.name} (${used} tries to their ${them}). They think better of you for it.`

@@ -3,7 +3,7 @@ import { AUCTION_OPEN_DAYS, minimumRaise, RIVAL_REACH, rivalLimit } from '../dat
 import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { createInitialState, type AuctionLotState } from './state';
-import { lotOpeningBid, placeBid, rivalLimitFor, tickAuction } from './systems/auction';
+import { lotOpeningBid, passLot, placeBid, rivalLimitFor, tickAuction } from './systems/auction';
 
 // A rival's limit on a lot is set by what the lot is worth to them: so many times their interest,
 // times the opening bid, or their purse if that is less. It was worked out from the standing bid,
@@ -240,5 +240,28 @@ describe('what a lot is worth to a rival', () => {
     placeBid(g, lot.uid, opened * 50);
     expect(lotOpeningBid(g.state, lot)).toBe(opened);
     expect(lot.settled).toBe(true);
+  });
+});
+
+// One More Bid (Imprint Tree, stage 69): once a life, a lot you bid on and lost has a second seller.
+describe('one more bid', () => {
+  it('brings a second seller at the opening price, once a life, only for a lot you bid on', () => {
+    const g = game();
+    g.state.legacy.perks.oneMoreBid = 1;
+    openBoard(g);
+    const lot = g.state.auction.lots[0];
+    lot.rivals = [{ id: SEATS[0], purse: DEEP, interest: 1000, out: false }];
+    placeBid(g, lot.uid, lot.bid);
+    passLot(g, lot.uid);
+    const second = g.state.auction.lots.find((l) => l.second)!;
+    expect(second.defId).toBe(lot.defId);
+    expect(second.bid).toBe(lotOpeningBid(g.state, second));
+    expect(placeBid(g, second.uid, second.bid)?.won).toBe(true);
+    // Not a second time.
+    const other = g.state.auction.lots.find((l) => !l.settled)!;
+    other.rivals = [{ id: SEATS[1], purse: DEEP, interest: 1000, out: false }];
+    placeBid(g, other.uid, other.bid);
+    passLot(g, other.uid);
+    expect(g.state.auction.lots.filter((l) => l.second)).toHaveLength(1);
   });
 });

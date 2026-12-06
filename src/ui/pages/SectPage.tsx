@@ -24,7 +24,7 @@ import { useGo } from '../go';
 import { Num } from '../Num';
 import { deedOutlookLine } from '../../engine/systems/natures';
 import { shopCost, shopRank } from '../../engine/systems/sect';
-import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, awaitingAcceptance, PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, rankTrialBlocker, rankTrialJudge, RANK_TRIAL_SHARE, missionProgress, rerollKeeps, monthIndex, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
+import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, awaitingAcceptance, PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, rankTrialBlocker, rankTrialJudge, RANK_TRIAL_SHARE, missionProgress, rerollKeeps, monthIndex, promotionGains, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
@@ -228,6 +228,7 @@ function MemberView({ sect }: { sect: SectDef }) {
     .map((m) => `${missionLabel(m)} (${fmt(missionProgress(s, m).value)} of ${fmt(m.qty)})`);
   const rank = SECT_RANKS[s.sect.rank];
   const promo = promotionRequirements(s);
+  const gains = promotionGains(s);
   const source = sectModifierSource(s);
   const now = Date.now();
   const monthSec = DAY_REAL_SEC * DAYS_PER_MONTH;
@@ -393,6 +394,7 @@ function MemberView({ sect }: { sect: SectDef }) {
                     </li>
                   ))}
                 </ul>
+                {gains && <div className="muted text-sm">It gives: {gains.join('; ')}.</div>}
                 <button className={promo.every((r) => r.met) ? 'primary' : ''} disabled={!promo.every((r) => r.met)} onClick={() => game.promoteInSect()}>
                   Request promotion
                 </button>

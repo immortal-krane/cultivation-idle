@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { noteLordBeaten } from './systems/lordNod';
 import { LORD_GROWTH_UNTIL, MONSTERS, lordGrowth, monsterThreat, realmLords } from '../data/combat';
 import { REALMS } from '../data/realms';
 import { Game } from './game';
@@ -63,7 +64,7 @@ describe('an immortal breakthrough', () => {
       const need = () => breakthroughChance(g, []).requirements.find((r) => r.label.startsWith('Defeat a lord'));
       expect(need()?.met).toBe(false);
       expect(need()?.label).toContain(lords[0].name);
-      g.state.stats[`kill_${lords[lords.length - 1].id}`] = 1;
+      noteLordBeaten(g.state, lords[lords.length - 1]);
       expect(need()?.met).toBe(true);
     }
   });

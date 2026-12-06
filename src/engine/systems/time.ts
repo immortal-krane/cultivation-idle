@@ -173,6 +173,12 @@ export function checkDailyReset(g: GameContext, now: number): boolean {
   // is a new day. (The keys are year-month-day, zero filled, so they sort as dates do.)
   if (s.daily.date > key && s.daily.date <= localDateKey(now + DAY_HELD_BACK_DAYS * 86_400_000)) return false;
 
+  // Yesterday's tasks finished and not claimed are paid as the day turns (idle audit, Phase 3 row 1):
+  // every reward is fixed, and an absence across midnight used to replace them unpaid.
+  let paid = 0;
+  for (let i = 0; i < s.daily.tasks.length; i++) if (giveDailyReward(s, i)) paid++;
+  if (paid > 0) g.log(`Yesterday's finished ${paid === 1 ? 'task is' : 'tasks are'} paid as the day turns: ${dailyRewardText(s, paid)}.`, 'loot');
+
   const fortune = randInt(s.rng, -DAILY_FORTUNE_RANGE, DAILY_FORTUNE_RANGE);
   const pool = [...DAILY_TASKS];
   const tasks = [];
@@ -230,6 +236,13 @@ export function claimDailyTask(g: GameContext, index: number): boolean {
   if (!giveDailyReward(g.state, index)) return false;
   g.log(`Daily task complete: ${dailyRewardText(g.state, 1)}.`, 'loot');
   return true;
+}
+
+/** The next local midnight after `now`, when the day turns. */
+export function nextMidnight(now: number): number {
+  const d = new Date(now);
+  d.setHours(24, 0, 0, 0);
+  return d.getTime();
 }
 
 /**

@@ -1,4 +1,4 @@
-import { ENVELOPE_WAGERS, FEED_BY_REALM, GIFT_BY_KIND, GIFTS_OPENED_PER_DAY, LETTER_LINES, LETTER_LUCK, type GiftKind } from '../../data/gifts';
+import { ENVELOPE_WAGERS, FEED_BY_REALM, FRIEND_GUARD_CHANCE, GIFT_BY_KIND, GIFTS_OPENED_PER_DAY, LETTER_LINES, LETTER_LUCK, type GiftKind } from '../../data/gifts';
 import { ITEM_LIST, ITEMS } from '../../data/items';
 import { REALMS } from '../../data/realms';
 import { wagerFor } from '../../data/stele';
@@ -29,6 +29,7 @@ export function giftContents(state: GameState, kind: GiftKind): { stones: number
     case 'feed':
       return { stones: 0, itemId: FEED_BY_REALM[Math.min(FEED_BY_REALM.length - 1, Math.floor(realm / 2))], qty: 5 };
     case 'letter':
+    case 'guard':
       return { stones: 0, itemId: null, qty: 0 };
   }
 }
@@ -56,6 +57,13 @@ export function receiveGift(ctx: GameContext, kind: GiftKind, line: number, from
     s.buffs = s.buffs.filter((b) => b.id !== 'friendsLetter');
     s.buffs.push({ id: 'friendsLetter', name: 'A Friend’s Letter', kind: 'pill', modifiers: [{ key: 'luckFlat', value: LETTER_LUCK }], remainingSec: 3600 });
     said = `${from} writes: “${LETTER_LINES[line] ?? LETTER_LINES[0]}”`;
+  } else if (kind === 'guard') {
+    // One friend's watch at a time: the first who came keeps the door until your next try.
+    const had = s.player.friendGuard;
+    if (!had) s.player.friendGuard = from.slice(0, 24);
+    said = had
+      ? `${from} comes to stand guard too, but ${had} already keeps your door. They wish you well and go.`
+      : `${from} will stand guard at your door for your next breakthrough: +${Math.round(FRIEND_GUARD_CHANCE * 100)}% chance on that try.`;
   } else if (c.stones) {
     earnStones(s, c.stones, 'Friends’ gifts');
     said = `${from} sends a red envelope: ${amount(c.stones)} spirit stones.`;

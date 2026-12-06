@@ -3,6 +3,7 @@ import { SECOND_BELT_SIZE, SECOND_PATH_REALM } from '../../data/deeperFights';
 import type { PathId, TechniqueDef } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { learnReachedArts, secondFits } from './combat';
+import { noteSecondPath } from './carryRecords';
 
 // A second path (roadmap stage 61, Release 3; the owner's answer: 30% strength, from Nascent Soul).
 // Chosen on the Techniques page; its arts go on a belt of three of their own and are cast in the fight
@@ -32,6 +33,7 @@ export function setSecondPath(g: GameContext, path: PathId | null): boolean {
   if (s.player.secondPath === path) return false;
   s.player.secondPath = path;
   s.player.secondBelt = Array(SECOND_BELT_SIZE).fill(null);
+  if (path) noteSecondPath(s, path);
   if (!path) {
     g.log('You set the second path down.', 'info');
     return true;

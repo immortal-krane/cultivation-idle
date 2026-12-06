@@ -1,5 +1,6 @@
 import { realmLords } from '../data/combat';
 import { describe, expect, it } from 'vitest';
+import { noteLordBeaten } from './systems/lordNod';
 import { DAOS, MAX_DAO_LEVEL, type DaoId } from '../data/daos';
 import { BEYOND_OPEN, DAO_ANCESTOR, LAST_OPEN_REALM, REALMS } from '../data/realms';
 import { epochsToEnter } from '../data/universe';
@@ -145,7 +146,10 @@ describe('climbing it', () => {
     g.state.circulation.flaws = 0;
     p.daoHeart = 100;
     // A lord of the realm beaten, as every immortal breakthrough asks (systems/cultivation.ts).
-    for (const m of realmLords(realm)) g.state.stats[`kill_${m.id}`] = 1;
+    for (const m of realmLords(realm)) {
+      g.state.stats[`kill_${m.id}`] = 1;
+      noteLordBeaten(g.state, m);
+    }
     g.invalidate();
     return g;
   }

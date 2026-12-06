@@ -49,6 +49,7 @@ import { weekIndex } from '../../data/sectWar';
 import { canPerform, skillLevel } from './skills';
 import { localDateKey } from './time';
 import { sectRemembers } from './finds';
+import { gateWaiting } from './carryRecords';
 import { amount } from '../numText';
 import { witness } from './natures';
 import { libraryCost, treasuryRank } from './natures';
@@ -71,9 +72,18 @@ export function joinRequirements(state: GameState, sect: SectDef): { label: stri
     { label: 'Not leading a sect of your own', met: !state.ownSect.founded },
     { label: 'Has not betrayed this sect', met: !state.sect.left.includes(sect.id) },
   ];
-  if (sect.karmaMin !== undefined) reqs.push({ label: `Karma ${sect.karmaMin} or higher`, met: karma >= sect.karmaMin });
-  if (sect.karmaMax !== undefined) reqs.push({ label: `Karma ${sect.karmaMax} or lower`, met: karma <= sect.karmaMax });
+  // Name on the Gate (Imprint Tree): a sect a life before died an Elder of lets you in another way, once.
+  const named = gateWaiting(state, sect.id);
+  if (sect.karmaMin !== undefined) reqs.push({ label: `Karma ${sect.karmaMin} or higher${named && karma < sect.karmaMin ? `: ${gateWay(sect).label}` : ''}`, met: karma >= sect.karmaMin || named });
+  if (sect.karmaMax !== undefined) reqs.push({ label: `Karma ${sect.karmaMax} or lower${named && karma > sect.karmaMax ? `: ${gateWay(sect).label}` : ''}`, met: karma <= sect.karmaMax || named });
   return reqs;
+}
+
+/** How a sect that remembers your name lets you in when your karma would not: by its own nature. */
+function gateWay(sect: SectDef): { label: string; log: string } {
+  if (sect.karmaMin !== undefined) return { label: 'a letter in your old hand opens it', log: `A letter waits at the gate of the ${sect.name}, in a hand you know as your own from a life before. The gatekeeper reads it, and steps aside.` };
+  if (sect.karmaMax !== undefined) return { label: 'your old name is a duel they will grant', log: `You speak a name the ${sect.name} has not forgotten. They give you a duel at the gate instead of a question, and you walk through.` };
+  return { label: 'a service trial in your old name', log: `The ${sect.name} remembers the name you give. They set you a day of service instead of the usual exam, and you serve it.` };
 }
 
 export function joinSect(g: GameContext, sectId: string): boolean {
@@ -82,6 +92,10 @@ export function joinSect(g: GameContext, sectId: string): boolean {
   if (!sect || !joinRequirements(s, sect).every((r) => r.met)) return false;
   // An Upper Lands sect takes in a cultivator who climbed the stair as no servant, whatever their root.
   const rank = Math.max(entranceRank(s.player.root.grade), isUpperSect(sect) ? UPPER_ENTRANCE_RANK : 0);
+  const karma = s.player.karma;
+  const byName = gateWaiting(s, sectId) && ((sect.karmaMin !== undefined && karma < sect.karmaMin) || (sect.karmaMax !== undefined && karma > sect.karmaMax));
+  if (gateWaiting(s, sectId)) s.legacy.carry!.active.gate!.used = true;
+  if (byName) g.log(gateWay(sect).log, 'realm');
   s.sect = { ...s.sect, id: sectId, rank, contribution: 0, totalContribution: 0, missions: [], stipendMonth: monthIndex(s) };
   fillMissions(g);
   g.log(`You pass the entrance exam of the ${sect.name} and are accepted as ${article(SECT_RANKS[rank].name)} ${SECT_RANKS[rank].name}.`, 'realm');
@@ -125,6 +139,21 @@ export function sectModifierSource(state: GameState): { source: string; modifier
   if (!sect) return null;
   const rank = SECT_RANKS[state.sect.rank];
   return { source: `${sect.name} (${rank.name})`, modifiers: sect.modifiers.map((m) => ({ key: m.key, value: m.value * rank.mult })) };
+}
+
+/**
+ * What the next rank gives, said beside what it asks (the idle audit, Phase 3 row 6): the monthly
+ * stipend at your realm now, and the sect's own bonuses, which every rank multiplies.
+ */
+export function promotionGains(state: GameState): string[] | null {
+  const next = SECT_RANKS[state.sect.rank + 1];
+  const now = SECT_RANKS[state.sect.rank];
+  if (!state.sect.id || !next || !now) return null;
+  const month = STIPEND_BASE * Math.pow(4, state.player.realm);
+  return [
+    `Stipend: ${amount(Math.round(month * now.stipend))} to ${amount(Math.round(month * next.stipend))} spirit stones a month`,
+    `The sect's bonuses: ×${now.mult} to ×${next.mult}`,
+  ];
 }
 
 export function promotionRequirements(state: GameState): { label: string; met: boolean }[] | null {

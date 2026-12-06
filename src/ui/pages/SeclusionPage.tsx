@@ -9,7 +9,10 @@ import {
   currentTerm,
   earlyExit,
   facingWall,
+  heldBreath,
+  holdBlocker,
   inSeclusion,
+  resumeBlocker,
   seclusionBlocker,
   seclusionOutlook,
   seclusionProgress,
@@ -103,6 +106,47 @@ const FOCUS: Record<SeclusionFocus, { name: string; description: string }> = {
   },
 };
 
+/** Sealed Breath (Imprint Tree): open the door with the term held, once a life. */
+function HoldBreath() {
+  const game = useGame();
+  const s = game.state;
+  const why = holdBlocker(s);
+  // Shown only to a cultivator who has engraved it and not used it.
+  if (why && /Engrave|once this life/.test(why)) return null;
+  return (
+    <ConfirmButton
+      question="Hold your breath and open the door? The days served and what waits behind it stay as they are, and you can take the term up again later. Once a life."
+      confirm="Hold the term"
+      onConfirm={() => game.holdBreath()}
+      disabled={!!why}
+      title={why ?? undefined}
+    >
+      Hold the term (Sealed Breath)
+    </ConfirmButton>
+  );
+}
+
+/** A term held by Sealed Breath, to take up again. */
+function HeldTerm() {
+  const game = useGame();
+  const s = game.state;
+  const held = heldBreath(s);
+  if (!held) return null;
+  const why = resumeBlocker(s, game);
+  return (
+    <section className="panel col mb-4">
+      <h3>A held term</h3>
+      <p className="muted">
+        {held.term.name}, {Math.floor(held.servedDays)} of {held.term.days} days served. It waits where you left it.
+      </p>
+      <button type="button" onClick={() => game.resumeBreath()} disabled={!!why} title={why ?? undefined}>
+        Take it up again
+      </button>
+      {why && <p className="muted text-sm">{why}</p>}
+    </section>
+  );
+}
+
 function Choose() {
   const game = useGame();
   const s = game.state;
@@ -121,6 +165,8 @@ function Choose() {
         title="Closed-Door Seclusion"
         subtitle="Seal the cave and commit to a stretch of time. Your cultivation runs faster than anywhere else. Nothing outside will wait for you."
       />
+
+      <HeldTerm />
 
       <section className="panel col mb-4">
         <h3>What it costs</h3>
@@ -345,6 +391,7 @@ function Sealed() {
         >
           {wall ? 'Turn from the wall early' : 'Break seclusion early'}
         </ConfirmButton>
+        <HoldBreath />
       </section>
 
       {s.seclusion.missed.length > 0 && (

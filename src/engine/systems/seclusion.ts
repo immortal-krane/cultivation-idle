@@ -2,7 +2,7 @@ import { addSoulForce, nurtureBlocker, sitForce } from './soul';
 import { onSeclusionDone } from './namedRoots';
 import { rehearsalServed } from './races';
 import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
-import { DAY_REAL_SEC } from '../../data/time';
+import { DAY_REAL_SEC, DAYS_PER_YEAR } from '../../data/time';
 import { EARLY_EXIT_DAO_HEART, EARLY_EXIT_KEEP, MOMENTS, momentsFor, SECLUSION_BY_ID, SECLUSION_REALM_REQ, WALL_TERM, WALL_TERM_ID, wallDays, type MomentKind, type SeclusionFocus, type SeclusionTermDef, heartAfter } from '../../data/seclusion';
 import { addKarma } from './karma';
 import { feedDaos, gainInsightSpilling, giveInsight, insightLanding } from './dao';
@@ -16,6 +16,7 @@ import type { EmergeReportState, GameContext, GameState } from '../state';
 import { addStat } from '../state';
 import { isTravelling } from './place';
 import { witness } from './natures';
+import { carries, carryOf, spentThisLife, spendThisLife } from './carryRecords';
 
 // Closed-Door Seclusion. See docs/SPEC.md (M11) §1.
 
@@ -158,6 +159,67 @@ export function enterSeclusion(ctx: GameContext, termId: string, focus: Seclusio
   const aim = focus === 'qi' ? 'for qi alone' : focus === 'heart' ? 'to settle your heart' : focus === 'soul' ? 'to nurture your soul' : 'in search of insight';
   ctx.log(`🚪 You seal the door ${aim}. ${term.name}, and nothing outside is your concern until it opens.`, 'realm');
   witness(ctx, 'withdraw', `Sealed the door for ${term.name}`);
+  ctx.invalidate();
+  return true;
+}
+
+// ── Sealed Breath (Imprint Tree): once a life, a term held where it stopped and taken up later ──
+
+/** The days a held term had served, and the term. Null: none held. */
+export function heldBreath(state: GameState) {
+  const b = state.legacy.carry?.active.breath;
+  return b ? { term: SECLUSION_BY_ID[b.held.termId!], servedDays: b.servedDays, focus: b.held.focus } : null;
+}
+
+/** Why the term behind the door cannot be held now, or null. */
+export function holdBlocker(state: GameState): string | null {
+  if (!carries(state, 'sealedBreath')) return 'Engrave Sealed Breath on the Imprint Tree.';
+  if (spentThisLife(state, 'sealedBreath')) return 'You have held a term once this life.';
+  if (!inSeclusion(state)) return 'You are not sealed in.';
+  if (facingWall(state)) return 'The wall is not left halfway.';
+  if (state.seclusion.moment) return 'Answer what waits behind the door first.';
+  return null;
+}
+
+/** Open the door with the term held: its days served, its moments and its focus wait as they are. */
+export function holdBreath(ctx: GameContext): boolean {
+  const s = ctx.state;
+  if (holdBlocker(s)) return false;
+  const startSec = s.seclusion.startedWorldSec ?? s.seclusion.startedDay * DAY_REAL_SEC;
+  const servedDays = Math.max(0, ((s.time.worldSec - startSec) / DAY_REAL_SEC) * waitSpeed(s));
+  const { pendingReport, ...held } = s.seclusion;
+  spendThisLife(s, 'sealedBreath');
+  carryOf(s).active.breath = { held: { ...held, missed: [...held.missed], momentDays: [...(held.momentDays ?? [])] }, servedDays };
+  s.seclusion = { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, wall: null, focus: held.focus, daoId: held.daoId ?? null, repeat: held.repeat ?? false, momentDays: [], moment: null, pendingReport };
+  s.action = null;
+  ctx.log(`🫁 You seal your breath and open the door. ${SECLUSION_BY_ID[held.termId!].name} waits where you left it.`, 'realm');
+  ctx.invalidate();
+  return true;
+}
+
+/** Why the held term cannot be taken up now, or null. */
+export function resumeBlocker(state: GameState, ctx: GameContext): string | null {
+  const held = heldBreath(state);
+  if (!held) return 'No term is held.';
+  if (inSeclusion(state)) return 'You are already sealed in.';
+  if (isTravelling(state)) return ON_THE_ROAD;
+  if (state.action && state.action.type !== 'meditate') return 'Finish what you are doing first.';
+  const years = (held.term.days - held.servedDays) / DAYS_PER_YEAR / waitSpeed(state);
+  const remaining = deathAge(state, ctx.mods()) - state.player.ageYears;
+  if (years >= remaining) return `You would not live to open the door. You have about ${Math.floor(remaining)} years left.`;
+  return null;
+}
+
+/** Take the held term up again, at the day it stopped. */
+export function resumeBreath(ctx: GameContext): boolean {
+  const s = ctx.state;
+  const b = s.legacy.carry?.active.breath;
+  if (!b || resumeBlocker(s, ctx)) return false;
+  const startedWorldSec = s.time.worldSec - (b.servedDays * DAY_REAL_SEC) / waitSpeed(s);
+  s.seclusion = { ...b.held, startedWorldSec, startedDay: Math.floor(startedWorldSec / DAY_REAL_SEC), startedAt: s.lastUpdate, lastTickDay: dayIndex(s), repeat: s.seclusion.repeat ?? false, pendingReport: s.seclusion.pendingReport ?? null };
+  delete s.legacy.carry!.active.breath;
+  s.action = { type: 'meditate' };
+  ctx.log(`🫁 You seal the door again and let the breath go. ${SECLUSION_BY_ID[b.held.termId!].name}, from day ${Math.floor(b.servedDays)}.`, 'realm');
   ctx.invalidate();
   return true;
 }

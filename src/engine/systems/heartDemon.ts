@@ -3,6 +3,8 @@ import { feedDaos } from './dao';
 import { spendFavour } from './favours';
 import { REALMS } from '../../data/realms';
 import type { GameContext, GameState, HeartDemonState } from '../state';
+import { MIRROR_HOUR_SEC, MIRROR_RESOLVE } from '../../data/carry';
+import { carries, carryOf } from './carryRecords';
 
 // Heart Demon Trials. See docs/SPEC.md (M13) §4.
 
@@ -52,7 +54,36 @@ export function trialDifficulty(state: GameState): number {
 
 export function trialResolve(state: GameState, heartDemonResist: number): number {
   const highest = Object.values(state.daos).reduce((max, d) => Math.max(max, d.level), 0);
-  return resolveScore(state.player.daoHeart, highest, heartDemonResist);
+  return resolveScore(state.player.daoHeart, highest, heartDemonResist) * (mirrorMet(state).some((m) => m.answer === 'own') ? 1 + MIRROR_RESOLVE : 1);
+}
+
+// ── Mirror Answers (Imprint Tree): what you said back to a demon, read at its next trial ───────────
+
+/** The answers waiting for a demon that will come to the next trial. */
+function mirrorMet(state: GameState): { id: string; answer: 'own' | 'deny' }[] {
+  if (!carries(state, 'mirrorAnswers')) return [];
+  const mirror = state.legacy.carry?.life.mirror ?? {};
+  return summonDemons(state)
+    .filter((d) => mirror[d.id] && !mirror[d.id].used)
+    .map((d) => ({ id: d.id, answer: mirror[d.id].answer }));
+}
+
+/** The demons of the last trial you can still answer: once each a life. */
+export function mirrorAnswerable(state: GameState): { id: string; name: string }[] {
+  const report = state.heartDemon.lastReport;
+  if (!report || !carries(state, 'mirrorAnswers')) return [];
+  const mirror = state.legacy.carry?.life.mirror ?? {};
+  return report.demons.filter((d) => !mirror[d.id]).map((d) => ({ id: d.id, name: d.name }));
+}
+
+/** Own what a demon said, for resolve at its next trial; or change your answer, for an hour of Qi if you pass it. */
+export function answerDemon(ctx: GameContext, demon: string, answer: 'own' | 'deny'): boolean {
+  const s = ctx.state;
+  if (!mirrorAnswerable(s).some((d) => d.id === demon)) return false;
+  (carryOf(s).life.mirror ??= {})[demon] = { answer };
+  ctx.log(answer === 'own' ? `🪞 You own what ${DEMONS[demon as DemonSource].name} said. It will find you readier.` : `🪞 You will answer ${DEMONS[demon as DemonSource].name} differently next time.`, 'info');
+  ctx.invalidate();
+  return true;
 }
 
 /** The saved shape, so a report survives a reload as ordinary JSON. */
@@ -66,7 +97,9 @@ export function runTrial(ctx: GameContext, realmIndex: number): TrialReport {
   const s = ctx.state;
   const demons = summonDemons(s);
   const difficulty = trialDifficulty(s);
+  const met = mirrorMet(s);
   const resolve = trialResolve(s, ctx.mods().heartDemonResist);
+  for (const m of met) s.legacy.carry!.life.mirror![m.id].used = true;
   // The Monk Who Counts Stones' favour: faced with company, it is answered (systems/favours.ts).
   const company = spendFavour(ctx, 'wanderingMonk', 'he sat beside you while your heart demon spoke, and it had nothing to say.');
   const passed = company || resolve >= difficulty;
@@ -76,6 +109,12 @@ export function runTrial(ctx: GameContext, realmIndex: number): TrialReport {
     s.player.daoHeart = Math.min(100, s.player.daoHeart + SUCCESS_DAO_HEART);
     feedDaos(ctx, ['dream'], 200 * (1 + realmIndex));
     ctx.log('☯️ The heart demon is answered. Your Dao Heart holds.', 'realm');
+    // A changed answer that held: an hour's cultivation doubled.
+    if (met.some((m) => m.answer === 'deny')) {
+      s.buffs = s.buffs.filter((b) => b.id !== 'mirrorAnswered');
+      s.buffs.push({ id: 'mirrorAnswered', name: 'A New Answer', kind: 'technique', modifiers: [{ key: 'cultivationPct', value: 100 }], remainingSec: MIRROR_HOUR_SEC });
+      ctx.log('🪞 You answered it differently, and it held. Your cultivation runs doubled for an hour.', 'success');
+    }
   } else {
     s.player.daoHeart = Math.max(0, s.player.daoHeart - FAILURE_DAO_HEART);
     s.buffs = s.buffs.filter((b) => b.id !== 'heartDemon');

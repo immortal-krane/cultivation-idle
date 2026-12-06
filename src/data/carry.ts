@@ -1,7 +1,63 @@
 // What a life carries forward: the perks that make the next life answer to something this one did.
 // See docs/SPEC.md (M7) and engine/systems/carry.ts.
 
-export type CarryPerk = 'wallRemembers' | 'unfinishedVerse' | 'familiarOpponent' | 'mastersMargin' | 'unpaidKindness' | 'discipleRemembers';
+export type CarryPerk =
+  | 'wallRemembers'
+  | 'unfinishedVerse'
+  | 'familiarOpponent'
+  | 'mastersMargin'
+  | 'unpaidKindness'
+  | 'discipleRemembers'
+  | 'ashesOfStorm'
+  | 'sealedBreath'
+  | 'mirrorAnswers'
+  | 'scarsIntoScripture'
+  | 'offHand'
+  | 'roadNotTaken'
+  | 'oneMoreBid'
+  | 'bloodlineLedger'
+  | 'lastGoodSeed'
+  | 'nameOnGate'
+  | 'emptyChair'
+  | 'twinReflections'
+  | 'oneBreathTwoTruths'
+  | 'smithsOwnBones'
+  | 'travelingAlmanac'
+  | 'incenseAcrossLifetimes';
+
+/** Mirror Answers: the resolve an owned answer adds to the demon's next trial, and the hour a changed one doubles. */
+export const MIRROR_RESOLVE = 0.08;
+export const MIRROR_HOUR_SEC = 3600;
+
+/** Scars into Scripture: the wounds it reads (cracked meridians have more than one cause, so not those). */
+export const SCRIPTURE_WOUNDS = ['poisoned', 'coldQi', 'soulScar'] as const;
+
+/** Off Hand: how much faster the remembered second path learns, until it is back to this share of its former level. */
+export const OFF_HAND_MULT = 3;
+export const OFF_HAND_SHARE = 0.5;
+
+/** One Breath, Two Truths: comprehension a won trial gives its Dao, and how many a life. */
+export const TRUTH_POINTS = 10;
+export const TRUTHS_PER_LIFE = 3;
+
+/** Smith's Own Bones: the faster forging, to which grade, and how many failed trials are forgiven. */
+export const BONES_QUICK = 0.2;
+export const BONES_QUICK_UNTIL = 3;
+export const BONES_FORGIVE = 2;
+export type BonesWay = 'quick' | 'forgive';
+
+/** Traveling Almanac: how many of the material come, and the kinds of goods it can be. */
+export const ALMANAC_QTY = 3;
+export const ALMANAC_KINDS = ['herb', 'ore', 'material', 'wood'] as const;
+
+/** Incense Across Lifetimes: the encounters it remembers, and what each answer of the return costs or gives. */
+export const INCENSE_PLACES: Record<string, 'village' | 'caravan'> = { villagePlague: 'village', caravanBandits: 'caravan' };
+export const INCENSE_HELPED: Record<string, string> = { villagePlague: 'give', caravanBandits: 'defend' };
+export type IncenseAnswer = 'hospitality' | 'repairs' | 'amends' | 'leave';
+/** Spirit stones repairs or amends cost, by realm. */
+export const incenseCost = (realm: number) => Math.round(60 * Math.pow(3, realm));
+export const INCENSE_KARMA = 8;
+export const INCENSE_REST_SEC = 3600;
 
 /** The Wall Remembers: the share of the Qi a failed breakthrough took that comes back. */
 export const WALL_REFUND_SHARE = 0.5;

@@ -4,7 +4,10 @@
 // realm (engine/systems/gifts.ts): the server holds only its kind, so no account can pass wealth to
 // another, however many accounts there are.
 
-export type GiftKind = 'envelope' | 'pill' | 'feast' | 'feed' | 'letter';
+export type GiftKind = 'envelope' | 'pill' | 'feast' | 'feed' | 'letter' | 'guard';
+
+/** A friend online standing guard over your next breakthrough (roadmap stage 69): what it adds to that try's chance, as a companion's watch does. */
+export const FRIEND_GUARD_CHANCE = 0.05;
 
 export const GIFT_KINDS: { id: GiftKind; name: string; icon: string; says: string }[] = [
   { id: 'envelope', name: 'A red envelope', icon: '🧧', says: 'A few spirit stones, folded in red paper.' },
@@ -12,6 +15,7 @@ export const GIFT_KINDS: { id: GiftKind; name: string; icon: string; says: strin
   { id: 'feast', name: 'A feast', icon: '🍱', says: 'Two good dishes for their realm.' },
   { id: 'feed', name: 'Beast feed', icon: '🥣', says: 'Five portions of feed for their beasts, the kind their realm can make.' },
   { id: 'letter', name: 'A letter', icon: '✉️', says: 'A few kind words, and a little luck for an hour.' },
+  { id: 'guard', name: 'A watch at the door', icon: '🛡️', says: `You stand guard over their next breakthrough: +${Math.round(FRIEND_GUARD_CHANCE * 100)}% chance on that try. One friend’s watch at a time.` },
 ];
 
 export const GIFT_BY_KIND = Object.fromEntries(GIFT_KINDS.map((g) => [g.id, g])) as Record<GiftKind, (typeof GIFT_KINDS)[number]>;

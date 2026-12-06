@@ -99,3 +99,34 @@ describe('a batch that can be ruined', () => {
     expect(projectQueue(s).pool.get('minor_healing_pill')).toBe(2);
   });
 });
+
+describe('a craft waiting its turn', () => {
+  const QI = SKILL_ACTIONS.brew_qi_gathering;
+  // Minor Healing (2 Spirit Grass, 1 Dew Lotus) ×5 waits for Dew Lotus; Qi Gathering (3 Spirit Grass) is behind it.
+  function queued(grass: number) {
+    const g = game();
+    const s = g.state;
+    s.bank.spirit_grass = grass;
+    g.queueCraft(HEALING.id, 5);
+    g.queueCraft(QI.id, 3);
+    g.runQueue();
+    return g;
+  }
+
+  it('keeps what it still needs from the craft behind it (idle audit, Phase 3 row 2)', () => {
+    const g = queued(10);
+    const s = g.state;
+    expect(s.action?.type).not.toBe('skill');
+    expect(s.activityQueue.find((j) => j.kind === 'craft' && j.actionId === QI.id)?.waiting).toMatch(/^Spirit Grass is set aside for .+, which waits its turn$/);
+    expect(haveForCost(s, 'spirit_grass')).toBe(10);
+    // The lotus comes: the first craft starts, with all its grass.
+    s.bank.dew_lotus = 5;
+    g.runQueue();
+    expect(s.action).toMatchObject({ type: 'skill', actionId: HEALING.id });
+  });
+
+  it('lets the craft behind it go on when there is enough for both', () => {
+    const g = queued(19);
+    expect(g.state.action).toMatchObject({ type: 'skill', actionId: QI.id });
+  });
+});

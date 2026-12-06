@@ -83,7 +83,7 @@ function bout(g: GameContext, me: DuelStats, hp: number, foe: DuelStats, ward: {
 }
 
 /** Fight a trial through, once a day, and pay its purse. */
-export function runArena(g: GameContext, trial: ArenaTrial, stance: WardStance = 'press'): ArenaRun | null {
+export function runArena(g: GameContext, trial: ArenaTrial, stance: WardStance = 'guard'): ArenaRun | null {
   const s = g.state;
   if (arenaBlocker(s, trial)) return null;
   const a = arenaState(s);

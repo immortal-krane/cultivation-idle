@@ -10,9 +10,9 @@ Each body realm is measured at the qi realm it asks for, by a cultivator geared 
 
 | Body realm | Qi realm | Tempering (sword) | Tempering (fist) | Supplies | Injuries waited | Road total | Qi realm hours | Share |
 |---|---|---|---|---|---|---|---|---|
-| Skin Tempering | Grade 2 · Qi Refining | 44 min | 32 min | 25 min | 2 min | 1.2 h | 49 min | 147% |
-| Flesh Tempering | Grade 3 · Foundation Establishment | 1.2 h | 48 min | 1.1 h | 6 min | 2.5 h | 2.4 h | 101% |
-| Sinew Tempering | Grade 4 · Core Formation | 1.8 h | 1.1 h | 1.8 h | 21 min | 4.0 h | 16.3 h | 25% |
+| Skin Tempering | Grade 2 · Qi Refining | 44 min | 32 min | 41 min | 2 min | 1.5 h | 49 min | 180% |
+| Flesh Tempering | Grade 3 · Foundation Establishment | 1.2 h | 48 min | 1.2 h | 6 min | 2.5 h | 2.4 h | 103% |
+| Sinew Tempering | Grade 4 · Core Formation | 1.8 h | 1.1 h | 2.4 h | 21 min | 4.5 h | 16.3 h | 28% |
 | Bone Forging | Grade 5 · Nascent Soul | 2.8 h | 1.4 h | 3.6 h | 9 min | 6.5 h | 65.1 h | 10% |
 | Blood Refining | Grade 6 · Spirit Severing | 5.6 h | 2.7 h | 7.6 h | 8 min | 13.3 h | 195.3 h | 7% |
 | Organ Tempering | Grade 7 · Void Refinement | 11.9 h | 5.6 h | 15.6 h | 4 min | 27.6 h | 390.7 h | 7% |
@@ -70,7 +70,7 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 | Item | Needed | Hours | From |
 |---|---|---|---|
 | Cold Iron Ore | 216 | 14 min | mining |
-| Iron-back Boar Tusk | 108 | 10 min | drop: Iron-back Boar |
+| Iron-back Boar Tusk | 108 | 27 min | drop: Iron-back Boar |
 
 **Flesh Tempering** (177 sessions)
 
@@ -79,7 +79,7 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 | Crimson Bloodvine | 354 | 24 min | herbGathering |
 | Earth Marrow Root | 177 | 21 min | herbGathering |
 | Beast Meat | 354 | 19 min | drop: Spirit Rabbit |
-| Flesh-Tempering Bath | 3 | 5 min | Flesh-Tempering Bath (alchemy) |
+| Flesh-Tempering Bath | 3 | 8 min | Flesh-Tempering Bath (alchemy) |
 
 **Sinew Tempering** (267 sessions)
 
@@ -87,8 +87,8 @@ A cultivator at the start of the qi realm, geared for it, meets the king that ho
 |---|---|---|---|
 | Black Meteoric Iron | 534 | 53 min | mining |
 | Thunderstruck Wood Bark | 267 | 36 min | herbGathering |
-| Corpse Spider Silk | 267 | 12 min | drop: Corpse Silk Spider |
-| Sinew-Stretching Bath | 3 | 9 min | Sinew-Stretching Bath (alchemy) |
+| Corpse Spider Silk | 267 | 31 min | drop: Corpse Silk Spider |
+| Sinew-Stretching Bath | 3 | 21 min | Sinew-Stretching Bath (alchemy) |
 
 **Bone Forging** (399 sessions)
 

@@ -111,3 +111,22 @@ describe('insight for a Dao still waking from a past life (WNGMN05)', () => {
     expect(s.daos.gu.percent).toBe(10);
   });
 });
+
+// Smith's Own Bones (Imprint Tree, stage 69): a body a life before finished forgives its first two failed trials.
+describe('smith’s own bones', () => {
+  it('forgives the first two failed trials on the named body, and no more', () => {
+    const game = forgingGame(false);
+    game.state.legacy.perks.smithsOwnBones = 1;
+    game.state.legacy.carry = { life: {}, picks: {}, active: { bones: { body: 'ironBone', way: 'forgive' } } };
+    const body = game.state.physique.bodies.find((b) => b.id === 'ironBone')!;
+    const outcomes: boolean[] = [];
+    for (let i = 0; i < 400 && outcomes.length < 3; i++) {
+      body.stage = 0;
+      body.progress = 1e9;
+      game.state.buffs = [];
+      if (game.attemptTrial() === false) outcomes.push(body.progress === 1e9 && !game.state.buffs.some((b) => b.id === 'temperingBacklash'));
+    }
+    expect(outcomes).toEqual([true, true, false]);
+    expect(game.state.legacy.carry.active.bones!.forgiven).toBe(2);
+  });
+});

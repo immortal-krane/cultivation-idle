@@ -8,7 +8,10 @@ import { Game } from './game';
 import { createInitialState, type PersonalDiscipleState } from './state';
 import { breakthroughChance } from './systems/cultivation';
 import { addItem } from './systems/inventory';
-import { askForWord, giftBlocker, giftFloor, giftPieces, LORD_GIFT_PIECES, LORD_WORD_DAYS, lordAsked, lordNodMet, offerGift, vouchers, wordBlocker } from './systems/lordNod';
+import { askForWord, giftBlocker, giftFloor, giftPieces, LORD_GIFT_PIECES, LORD_WORD_DAYS, lordAsked, lordNodMet, noteLordBeaten, offerGift, vouchers, wordBlocker } from './systems/lordNod';
+import { endLife } from './systems/legacy';
+import { SAVE_VERSION } from './state';
+import { upgradeRaw } from './save';
 
 // Many ways to one goal (roadmap stage 46, release 3): a lord's acknowledgement by a fight, a gift
 // of your crafts, or a word on your behalf.
@@ -42,8 +45,40 @@ describe("a lord's acknowledgement", () => {
   it('is asked for, and a fight still answers it', () => {
     const g = immortal();
     expect(lordReq(g).met).toBe(false);
-    g.state.stats[`kill_${realmLords(realm)[0].id}`] = 1;
+    noteLordBeaten(g.state, realmLords(realm)[0]);
     expect(lordReq(g).met).toBe(true);
+  });
+
+  it('is asked again in each life: a lord beaten in a past life does not count', () => {
+    const g = immortal();
+    const lord = realmLords(realm)[0];
+    g.state.stats[`kill_${lord.id}`] = 1;
+    noteLordBeaten(g.state, lord);
+    expect(lordReq(g).met).toBe(true);
+    endLife(g, 'voluntary');
+    g.reincarnate();
+    g.createCharacter({ name: 'T', root: { grade: 'human', elements: [{ element: 'fire', purity: 60 }] }, physique: null, luck: 50, manual: 'azureWoodScripture', path: 'jian' });
+    g.state.player.realm = realm;
+    // The kill count is kept for life, but the lord must be beaten again.
+    expect(g.state.stats[`kill_${lord.id}`]).toBe(1);
+    expect(lordReq(g).met).toBe(false);
+    noteLordBeaten(g.state, lord);
+    expect(lordReq(g).met).toBe(true);
+  });
+
+  it('an older save keeps a lord of its present realm it has already beaten', () => {
+    const g = immortal();
+    const raw = JSON.parse(JSON.stringify(g.state));
+    raw.stats[`kill_${realmLords(realm)[0].id}`] = 1;
+    raw.lordNods = [];
+    raw.version = 162;
+    const up = upgradeRaw(raw);
+    expect(up.lordNods).toContainEqual({ realm, by: 'fight', readyDay: 0 });
+    const fresh = JSON.parse(JSON.stringify(g.state));
+    fresh.lordNods = [];
+    fresh.version = 162;
+    expect(upgradeRaw(fresh).lordNods).toEqual([]);
+    expect(SAVE_VERSION).toBeGreaterThan(162);
   });
 
   it('a gift of your finest crafts answers it at once, and costs the pieces', () => {

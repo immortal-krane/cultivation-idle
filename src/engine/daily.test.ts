@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DAILY_TASKS } from '../data/daily';
 import { Game } from './game';
 import { createInitialState } from './state';
-import { checkDailyReset, dailyTaskProgress } from './systems/time';
+import { checkDailyReset, dailyTaskProgress, localDateKey } from './systems/time';
 
 // The day's fortune sticks (ui/DailyFortune.tsx) rest on three rules kept here: a new day brings
 // a new draw, the first day has none (it has the tutorial), and the streak counts days in a row.
@@ -63,5 +63,35 @@ describe('a day’s task kept into a new life', () => {
     const { target } = dailyTaskProgress(g.state, 0);
     expect(target).toBeLessThan(1e8);
     expect(target).toBe(DAILY_TASKS.find((t) => t.id === 'qi')!.target(3));
+  });
+});
+
+describe('the day turning (idle audit, Phase 3 row 1)', () => {
+  const noon = new Date(2026, 8, 20, 12).getTime();
+
+  it('pays yesterday’s finished tasks that were never claimed', () => {
+    const g = newcomer(noon);
+    const s = g.state;
+    const task = s.daily.tasks[0];
+    const def = DAILY_TASKS.find((d) => d.id === task.id)!;
+    s.stats[def.stat] = task.base + dailyTaskProgress(s, 0).target;
+    const stones = s.spiritStones;
+    expect(checkDailyReset(g, noon + DAY)).toBe(true);
+    expect(s.spiritStones).toBeGreaterThan(stones);
+    expect(s.log.some((e) => e.text.startsWith('Yesterday’s finished task is paid') || e.text.startsWith("Yesterday's finished task is paid"))).toBe(true);
+  });
+
+  it('turns at midnight inside an absence, so the hours after it count for the new day', () => {
+    const late = new Date(2026, 8, 20, 23).getTime();
+    const g = newcomer(late);
+    g.meditate();
+    g.state.lastUpdate = late;
+    const back = new Date(2026, 8, 21, 2).getTime();
+    g.catchUp(back);
+    const s = g.state;
+    expect(s.daily.date).toBe(localDateKey(back));
+    // The new day's tasks were dealt at midnight: what grew in the two hours after it already counts.
+    const grown = s.daily.tasks.filter((t) => (s.stats[DAILY_TASKS.find((d) => d.id === t.id)!.stat] ?? 0) > t.base);
+    expect(grown.length).toBeGreaterThan(0);
   });
 });

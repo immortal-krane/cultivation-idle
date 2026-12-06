@@ -1221,7 +1221,7 @@ function ItemOrigins({ id }: { id: string }) {
         <summary className="text-sm" style={{ cursor: 'pointer' }}>
           Where it comes from ({itemSources(id).length})
         </summary>
-        <SourceLines id={id} shown={99} titled={false} />
+        <SourceLines id={id} shown={99} titled={false} back={{ label: `${itemName(id)} in the Storage Ring`, page: 'bank' }} />
       </details>
       {uses.length > 0 && (
         <details>

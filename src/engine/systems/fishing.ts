@@ -36,6 +36,7 @@ export function catchFish(g: GameContext, def: SkillActionDef, double: boolean):
   const qty = (spirit ? 1 : fish.likes === cast.bait ? 2 : 1) * (double ? 2 : 1) * (BAIT_BY_ID[cast.bait]?.haul ?? 1);
   addItem(s, fish.id, qty);
   addStat(s, spirit ? 'spiritFishCaught' : 'fishCaught', qty);
+  addStat(s, `caught_${fish.id}`, qty);
   const book = fishingState(s).book;
   const seen = (book[def.id] ??= []);
   if (!seen.includes(fish.id)) {

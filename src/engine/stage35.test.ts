@@ -4,6 +4,7 @@ import { newSimGame } from './balance/sim';
 import { serialize, upgradeRaw } from './save';
 import { playerStats } from './stats';
 import { newCombatState, ruleAllows } from './systems/combat';
+import { daoLevelsOpen } from './systems/dao';
 
 // Stage 35 of the roadmap, release 1: rules for your arts, and why a fight was lost.
 
@@ -74,6 +75,20 @@ describe('why a fight was lost', () => {
     expect(r.tips.join(' ')).toMatch(/strength|too light/);
     g.dismissDefeat();
     expect(s.lastDefeat).toBeNull();
+  });
+
+  it('a lost lord names the Dao levels still open to the realm (idle audit, Phase 3 row 3)', () => {
+    const g = newSimGame(3);
+    const s = g.state;
+    s.player.realm = 3;
+    const region = [...REGIONS].reverse().find((r) => !r.below && r.monsters.some((id) => MONSTERS[id]?.boss))!;
+    const lord = region.monsters.find((id) => MONSTERS[id]?.boss)!;
+    s.action = { type: 'combat', regionId: region.id, monsterId: lord };
+    s.combat = newCombatState(lord);
+    for (let i = 0; i < 4000 && !s.lastDefeat; i++) g.simulate(0.5, 0.5);
+    const open = daoLevelsOpen(s);
+    expect(open.levels).toBeGreaterThan(0);
+    expect(s.lastDefeat!.tips.join(' ')).toContain(`${open.daos} of your Daos can still climb in this realm, ${open.levels} levels in all`);
   });
 });
 

@@ -31,6 +31,7 @@ import { currentRegionId, roadsBetween } from './map';
 import { here, tradeBlocker } from './settlement';
 import { grantTreasure } from './treasures';
 import { noteMissed } from './seclusion';
+import { readyThisLife, spendThisLife } from './carryRecords';
 import { amount, amount as stones } from '../numText';
 
 // The Auction House. See docs/SPEC.md (M10).
@@ -265,6 +266,7 @@ export function placeBid(ctx: GameContext, uid: number, amount: number): BidResu
 
   lot.bid = amount;
   lot.leader = 'you';
+  lot.youBid = true;
 
   // The first rival still in the room answers, if the raise is within what the lot is worth to them.
   const counter = minimumRaise(amount);
@@ -315,6 +317,15 @@ function settleLot(ctx: GameContext, lot: AuctionLotState, forceWin: boolean): v
     lot.outcome = lot.leader
       ? `${bidderName(lot.leader)} takes ${lotName(lot)} for ${amount(lot.bid)}.`
       : `${lotName(lot)} goes unsold.`;
+    // One More Bid (Imprint Tree): once a life, a lot you bid on and lost has a second seller.
+    if (lot.youBid && lot.leader && !lot.second && auctionOpen(s) && readyThisLife(s, 'oneMoreBid')) {
+      spendThisLife(s, 'oneMoreBid');
+      const uid = Math.max(0, ...s.auction.lots.map((l) => l.uid)) + 1;
+      const again: AuctionLotState = { uid, kind: lot.kind, defId: lot.defId, qty: lot.qty, bid: 0, leader: null, rivals: [], settled: false, outcome: null, second: true };
+      again.bid = lotOpeningBid(s, again);
+      s.auction.lots.push(again);
+      ctx.log(`🔨 A second seller steps up: ${lotName(again)}, at its opening price of ${amount(again.bid)}, and nobody else is bidding.`, 'loot');
+    }
     ctx.invalidate();
     return;
   }

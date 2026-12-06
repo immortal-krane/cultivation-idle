@@ -36,6 +36,7 @@ import { SCENE_BEATS } from '../../data/breakthroughScenes';
 import { soulKeepsPct } from '../../data/soul';
 import { realmBrings } from '../../data/realmBrings';
 import { coreSteadyNow, coreSteadyScore } from './quietRealms';
+import { FRIEND_GUARD_CHANCE } from '../../data/gifts';
 import { GUARD_CHANCE, guardingYou, MASTER_PREPARE_CHANCE, masterPrepared } from './breakthroughCircle';
 import { CYCLE_BASE_SEC } from '../../data/cycles';
 import { highestDaoLevel } from './dao';
@@ -47,7 +48,7 @@ import { beginStorm, runTribulation, stormUnattended, strikeStorm, type StormStr
 import { seclusionMultiplier } from './seclusion';
 import { runTrial } from './heartDemon';
 import { learnAllReachedArts } from './combat';
-import { lordNod, lordNodMet, lordsAsked } from './lordNod';
+import { lordBeatenThisLife, lordNod, lordNodMet, lordsAsked } from './lordNod';
 import { stirSleepingBody } from './ascent';
 import { favourHelper, witness } from './natures';
 import { FAVOUR_HELP_CHANCE } from '../../data/natures';
@@ -400,6 +401,7 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   if (masterPrepared(s)) parts.push({ label: 'Prepared by your master', value: MASTER_PREPARE_CHANCE });
   const guard = guardingYou(s);
   if (guard) parts.push({ label: `${guard} stands guard`, value: GUARD_CHANCE });
+  if (s.player.friendGuard) parts.push({ label: `${s.player.friendGuard} keeps watch, a friend online`, value: FRIEND_GUARD_CHANCE });
   // A friend's favour called in for this breakthrough (roadmap stage 60, systems/natures.ts).
   const helper = favourHelper(s);
   if (helper) parts.push({ label: `${helper} came to help`, value: FAVOUR_HELP_CHANCE });
@@ -425,7 +427,8 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   // waited for bars): one of your own realm's lords beaten, in this life.
   const lords = lordsAsked(s);
   if (lords.length) {
-    const beaten = lords.some((m) => (s.stats[`kill_${m.id}`] ?? 0) > 0);
+    // Past lives' kills do not count (kill counts are kept for life; this record is not).
+    const beaten = lordBeatenThisLife(s);
     const named = lords.map((m) => m.name);
     // Or acknowledged without a blow, by a gift of your crafts or a word on your behalf (roadmap
     // stage 46, systems/lordNod.ts). The fight stays the quickest way.
@@ -549,6 +552,7 @@ function recordAttempt(s: GameState, outcome: BreakthroughRecord['outcome'], cha
   p.scene = null;
   p.masterPrepared = null;
   p.guardOwed = null;
+  p.friendGuard = null;
   // A friend's help called in by a favour (roadmap stage 60) is spent on this try, too.
   if (s.natures) s.natures.armed = null;
   p.breakthroughLog = [...(p.breakthroughLog ?? []), { realm: p.realm + 1, chance, outcome, age: Math.floor(p.ageYears), ...(grade ? { grade } : {}) }].slice(
