@@ -39,7 +39,9 @@ export function HandStorm() {
   const stormTarget = storm?.target ?? -1;
   const total = useMemo(() => (stormTarget >= 0 ? game.stormTotal() : 0), [game, stormTarget]);
   const totalRef = useRef(total);
-  totalRef.current = total;
+  useEffect(() => {
+    totalRef.current = total;
+  }, [total]);
   const me = useRef({ x: 0, z: 0, vx: 0, vz: 0 });
   const goal = useRef<{ x: number; z: number } | null>(null);
   const held = useRef(new Set<string>());
