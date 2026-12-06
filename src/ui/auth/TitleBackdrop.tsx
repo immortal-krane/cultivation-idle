@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useSettings } from '../../platform/settings';
-import { headerArt } from '../art/gameArt';
+import titleLandscape from './title-landscape.webp';
 
 /**
  * The world behind the front of the game: peaks rising out of a sea of cloud, with the sun caught
@@ -9,10 +9,6 @@ import { headerArt } from '../art/gameArt';
  * It is the seal from public/icon.svg, opened out and set moving — the same ridgeline, the same
  * three-stop sky, the same banks of cloud. That is deliberate: the mark on the browser tab and the
  * picture behind the title should obviously be the same place.
- *
- * Drawn rather than painted. A 1600-wide image would be the single largest thing the game ships
- * and would still go soft on a tall phone; this is a few hundred bytes of geometry, sharp at any
- * size, and it themes itself.
  *
  * Two rules carried over from the seal, because both are what separates this from clip art:
  *   - the sun is OCCLUDED. A disc floating in clear sky reads as a sticker; cut by a ridge, it
@@ -50,15 +46,11 @@ function bank(period: number, lobes: Lobe[], crest: number, seconds: number, lef
   };
 }
 
-/**
- * Since the redesign (docs/SPEC.md ("The redesign")) there is a painting under it: the cultivator on the cliff
- * above the sea of cloud, from the Cultivation page's header, which is this same picture painted.
- * The drawn peaks and sun step aside for it and the drawn cloud banks stay, drifting across the
- * painting as mist; without the painting, the drawing is whole again.
- */
+/** The menu painting shares the itch landscape. The drawn peaks also serve as its loading-error fallback. */
 export function TitleBackdrop() {
   const settings = useSettings();
-  const painting = headerArt('cultivation');
+  const [paintingFailed, setPaintingFailed] = useState(false);
+  const painting = paintingFailed ? undefined : titleLandscape;
   const still = settings.reducedMotion || !settings.visualEffects;
 
   const banks = useMemo(
@@ -85,7 +77,7 @@ export function TitleBackdrop() {
 
   return (
     <div className={`backdrop ${still ? 'backdrop-still' : ''} ${painting ? 'painted' : ''}`} aria-hidden="true">
-      {painting && <img className="backdrop-painting" src={painting} alt="" />}
+      {painting && <img className="backdrop-painting" src={painting} alt="" onError={() => setPaintingFailed(true)} />}
       <svg className="backdrop-sky" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" focusable="false">
         <defs>
           <radialGradient id="bd-sky" cx="62%" cy="34%" r="80%">
