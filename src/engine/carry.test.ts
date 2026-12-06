@@ -17,6 +17,8 @@ import { killExperience } from './systems/combat';
 import { failBreakthrough } from './systems/cultivation';
 import { gainInsight, highestOpenDaoPick } from './systems/dao';
 import { endLife, perkBuyCheck, rebirthState } from './systems/legacy';
+import { imprintRoute } from './systems/legacyPlan';
+import { TREE } from '../data/legacy';
 import { merchantStock } from './systems/merchants';
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities } from './systems/opportunities';
 import { MERCHANTS } from '../data/merchants';
@@ -282,4 +284,17 @@ describe('a disciple remembers', () => {
     g.state.lineage.disciples = [];
     expect(turn(g).legacy.carry!.active.disciple).toBeUndefined();
   });
+
+describe('the carry nodes on the Imprint Tree', () => {
+  it('stand one on each branch, and the route planner reaches each through the node it grows from', () => {
+    const carry = TREE.filter((n) => PERK_BY_ID[n.perk].kind === 'carry');
+    expect(new Set(carry.map((n) => n.branch)).size).toBe(6);
+    const s = newSimGame(1).state;
+    for (const n of carry) {
+      const route = imprintRoute(s, n.perk)!;
+      expect(route.steps.at(-1)!.perk).toBe(n.perk);
+      for (const from of n.from) expect(route.steps.some((x) => x.perk === from)).toBe(true);
+    }
+  });
+});
 });
