@@ -9,6 +9,16 @@ import { HUNTING_GROUNDS } from './hunt';
 import { RANKED_BY_ID } from './physiqueRanks';
 import type { SkillId } from './types';
 import { DUNGEONS } from './dungeons';
+import { HEAVENLY_COLLECTION } from './treasures';
+import { ROUTES } from './routes';
+import { RACES } from './races';
+import { ALL_DAO_ORDER } from './daos';
+import { DAO_IDEAS } from './daoIdeas';
+import { ARENA_REALM } from './arena';
+import { BODY_REALMS, BODY_TOP } from './bodyRoad';
+import { SOUL_RANKS } from './soul';
+import { TREE_STAGES } from './garden';
+import { TREASURE_BY_ID } from './treasures';
 
 /** The dungeons with a chaos version: every one but the sealed vaults (roadmap stage 61, Release 3). */
 export const CHAOS_DUNGEON_COUNT = DUNGEONS.filter((d) => !d.key).length;
@@ -58,9 +68,33 @@ export interface AchievementDef {
    * first life must stand at, since a realm never falls within a life.
    */
   needs?: { lives?: number; realm?: number };
+  /** Where its progress is shown in full, for a "Go to" on the Achievements page: a page key and the card to find (ui/focus.ts). */
+  where?: { page: string; focus: string; label: string };
+  /** What its count reaches over, said beside its progress: this life, every life, your best ever, or all at once. */
+  counts?: AchievementCounts;
+  /** For a collection: the names still missing, shown until it is earned. */
+  missing?: (s: GameState) => string[];
 }
 
+export type AchievementCounts = 'life' | 'lives' | 'best' | 'atOnce';
+export const COUNTS_LABEL: Record<AchievementCounts, string> = { life: 'this life', lives: 'across lives', best: 'your best ever', atOnce: 'all at once' };
+
 const stat = (s: GameState, key: string) => s.stats[key] ?? 0;
+/** The Routes finished in any life (legacy.routes.done): a first life's is stored as 0, so asked by presence. */
+const routesDone = (s: GameState) => ROUTES.filter((r) => s.legacy.routes?.done?.[r.id] !== undefined).length;
+/** The races found in the world, not chosen at birth (data/races.ts, `find`). */
+export const FOUND_RACES = RACES.filter((r) => r.find);
+/** The most ideas understood in any one Dao, in any life (legacy.daoIdeas). */
+const mostIdeas = (s: GameState) => Math.max(0, ...ALL_DAO_ORDER.map((id) => s.legacy.daoIdeas?.[id]?.length ?? 0));
+/** The Heavenly Ranking's places held in any life, and the twenty that can be found (ranks 5 to 24). */
+const heavenlyHeld = (s: GameState, ids: readonly string[]) => ids.filter((id) => s.legacy.heavenlyTreasures.includes(id));
+const FINDABLE_HEAVENLY = HEAVENLY_COLLECTION.slice(4);
+const FIRST_BENEATH_HEAVEN = HEAVENLY_COLLECTION[0];
+const treasureName = (id: string) => TREASURE_BY_ID[id]?.name ?? id;
+const LAST_BODY = BODY_REALMS[BODY_TOP - 1];
+const LAST_SOUL = SOUL_RANKS[SOUL_RANKS.length - 1];
+const LAST_TREE = TREE_STAGES[TREE_STAGES.length - 1];
+const IDEAS_IN_A_DAO = Math.min(...ALL_DAO_ORDER.map((id) => DAO_IDEAS[id]?.length ?? 5));
 /** The kings of the hunting grounds, and how many you have brought down on foot. */
 const KINGS = HUNTING_GROUNDS.flatMap((g) => (g.king ? [g.king] : []));
 const kingsHunted = (s: GameState) => KINGS.filter((id) => stat(s, `hunted_${id}`) > 0).length;
@@ -179,7 +213,7 @@ const LIST: AchievementDef[] = [
   statA('edictIssued', 'By Imperial Decree', '📯', 'fortune', 8, 'Issue an edict.', 'edictsIssued', 1),
   statA('artWritten', 'An Art of One’s Own', '✒️', 'dao', 15, 'Write an art of your own.', 'artsWritten', 1),
   a('lightningBody', 'Lightning-Tempered', '⚡', 'cultivation', 5, 'Reach 10 stacks of Lightning Refinement.', (s) => [s.player.lightningRefinement, 10]),
-  statA('boltsInPerson', 'Dancing with Lightning', '🌩️', 'cultivation', 6, 'Live through 100 tribulation bolts out in the world, on your own feet.', 'boltsSurvived', 100),
+  statA('boltsInPerson', 'Dancing with Lightning', '🌩️', 'cultivation', 6, 'Live through 100 tribulation bolts, counted over every storm of every life.', 'boltsSurvived', 100),
   // Seclusion settles the heart (HEART_SETTLE_PER_DAY) toward 100 but never quite to it.
   a('stillHeart', 'Still Heart', '🪷', 'cultivation', 5, 'Settle your Dao Heart to 95.', (s) => [Math.floor(s.player.daoHeart), 95]),
   // The body's ranks (data/physiqueRanks.ts) and the forged bodies' last grade (data/physiques.ts).
@@ -188,6 +222,11 @@ const LIST: AchievementDef[] = [
   a('bodyImmortal', 'Immortal Flesh', '🌸', 'cultivation', 8, 'Raise your body to the Immortal rank.', (s) => [bodyRank(s), 9]),
   a('bodyTranscendent', 'Beyond the Body', '⭕', 'cultivation', 15, 'Raise your body to the Transcendent rank.', (s) => [bodyRank(s), 13]),
   a('forgedGrade6', 'Wholly Reforged', '🔨', 'cultivation', 6, 'Temper a forged body to Grade 6.', (s) => [Math.max(0, ...s.physique.bodies.map((b) => b.stage)), 6]),
+  // The three Routes (roadmap stage 64, data/routes.ts), one for each road: kept for every life.
+  a('threeRoads', 'Three Roads Walked', '🛤️', 'cultivation', 15, `Finish all ${ROUTES.length} Routes, the Qi, Body and Soul roads' own, in any of your lives.`, (s) => [routesDone(s), ROUTES.length]),
+  a('temperedRoad', 'The Tempered Road', '🗿', 'cultivation', 15, `Reach ${LAST_BODY.name}, the last realm of the Body Road, in any life.`, (s) => [Math.max(s.legacy.bodyRoad?.highest ?? 0, s.bodyRoad?.realm ?? 0) >= BODY_TOP ? 1 : 0, 1]),
+  a('wholeSelf', 'The Whole Self', '🕯️', 'cultivation', 15, `Raise your soul to ${LAST_SOUL.name}, the last rank of the Soul Road.`, (s) => [(s.soul?.rank ?? 0) >= LAST_SOUL.rank ? 1 : 0, 1]),
+  statA('seclusionServed', 'Weathered in Seclusion', '🚪', 'cultivation', 3, 'Serve a closed-door seclusion to its end, without leaving early.', 'seclusionsServed', 1),
   a('heartDemons', 'Heart-Demon Queller', '👹', 'cultivation', 5, 'Overcome 5 heart demons.', (s) => [s.heartDemon.trials - s.heartDemon.failures, 5]),
 
   // Dao
@@ -195,6 +234,8 @@ const LIST: AchievementDef[] = [
   a('daoAdept', 'Walking the Dao', '🌗', 'dao', 5, 'Reach Dao level 6.', (s) => [Math.max(0, ...daoLevels(s)), 6]),
   a('daoMaster', 'One with the Dao', '🌕', 'dao', 10, 'Reach Dao level 9.', (s) => [Math.max(0, ...daoLevels(s)), 9]),
   a('manyDaos', 'Myriad Paths', '🕸️', 'dao', 5, 'Reach level 3 in four different Daos.', (s) => [daoLevels(s).filter((l) => l >= 3).length, 4]),
+  // The five ideas of a Dao (systems/daoIdeas.ts): kept for every life. The fifth opens at Earth Immortal.
+  needing({ realm: 9 }, a('daoWhole', 'A Dao Made Whole', '☯️', 'dao', 10, `Understand all ${IDEAS_IN_A_DAO} ideas of one Dao.`, (s) => [mostIdeas(s), IDEAS_IN_A_DAO])),
   statA('daoBreakthroughs', 'Bottlenecks Broken', '🔨', 'dao', 3, 'Break through 10 Dao bottlenecks.', 'daoBreakthroughs', 10),
 
   // Combat
@@ -209,7 +250,7 @@ const LIST: AchievementDef[] = [
   statA('chaosAll', 'Chaos Walked', '🌀', 'combat', 15, `Clear the chaos version of every dungeon (${CHAOS_DUNGEON_COUNT}).`, 'chaosDungeons', CHAOS_DUNGEON_COUNT),
   // Invasions (systems/invasion.ts): a town held against a beast tide or a demon incursion.
   statA('gateHeld', 'Held the Gate', '🛡️', 'combat', 2, 'Hold a town against an invasion.', 'invasionsRepelled', 1),
-  statA('gateHeld10', 'Bulwark of the Towns', '🏯', 'combat', 5, 'Hold ten towns against invasions.', 'invasionsRepelled', 10),
+  statA('gateHeld10', 'Bulwark of the Towns', '🏯', 'combat', 5, 'Repel ten invasions, yourself or through a warden you set at the gate. The same town counts again.', 'invasionsRepelled', 10),
   statA('worldBossGold', 'Mountain-Slayer', '🥇', 'combat', 6, 'Earn a gold share of a world boss.', 'worldBoss_gold', 1),
   statA('tournament', 'Champion of the Sect', '🏆', 'combat', 3, 'Win a sect tournament.', 'tournamentsWon', 1),
   statA('secretRealmClear', 'Heir of the Ancients', '🌌', 'combat', 5, 'Clear a secret realm to its final floor.', 'secretRealmClears', 1),
@@ -223,6 +264,9 @@ const LIST: AchievementDef[] = [
   statA('firstNameHeld', 'Unmoved', '🗿', 'combat', 6, 'Hold the First Name on the stele for a month.', 'steleFirstDays', 30),
   a('upperTen', 'One of the Ten', '🔟', 'combat', 6, 'Reach the Ten on the Upper Slab.', (s) => [(s.upperSlab?.best ?? 99) <= 10 ? 1 : 0, 1]),
   a('upperFirst', 'First Under Heaven', '☁️', 'combat', 10, 'Stand first on the Upper Slab.', (s) => [(s.upperSlab?.best ?? 99) === 1 ? 1 : 0, 1]),
+  // The Arena (data/arena.ts), on the Martial Stage from Core Formation. Its tallies are this life's.
+  needing({ realm: ARENA_REALM }, a('gauntletBells', 'Bells of the Gauntlet', '🔔', 'combat', 6, 'Come through all five bouts of the Arena Gauntlet.', (s) => [Math.min(1, s.arena?.gauntlets ?? 0), 1])),
+  needing({ realm: ARENA_REALM }, a('wardHome', 'Bring Them Home', '🛡️', 'combat', 6, 'Win the Arena Ward with the junior beside you still standing.', (s) => [Math.min(1, s.arena?.wards ?? 0), 1])),
   statA('secretRealms10', 'At Home in the Ruins', '🏛️', 'combat', 6, 'Clear secret realms to their final floor 10 times.', 'secretRealmClears', 10),
 
   // Artisan
@@ -233,6 +277,13 @@ const LIST: AchievementDef[] = [
   statA('actions10k', 'Tireless', '⏳', 'artisan', 5, 'Complete 10,000 skill actions.', 'skillActions', 10000),
   a('perfection', 'Perfection', '✨', 'artisan', 3, 'Craft a Peak-Grade pill or Flawless gear.', (s) => [Object.keys(s.stats).some((k) => k.startsWith('quality_') && (k.endsWith('_3') || k.endsWith('_4')) && s.stats[k] > 0) ? 1 : 0, 1]),
   a('beyondPeak', 'Beyond Peak', '🌟', 'artisan', 8, 'Craft a Heaven-Grade pill or Mythic gear.', (s) => [Object.keys(s.stats).some((k) => k.startsWith('quality_') && k.endsWith('_4') && s.stats[k] > 0) ? 1 : 0, 1]),
+  // A grade above the top, made by a master's hand (systems/fineCraft.ts).
+  statA('firstMasterpiece', 'The First Masterpiece', '🏺', 'artisan', 6, 'Make a masterpiece, a grade above the finest an ordinary batch reaches.', 'masterpieces', 1),
+  statA('pillStorm', 'Thunder in the Furnace', '⛈️', 'artisan', 4, 'Let a pill’s own tribulation pass through your cauldron and leave more pills behind.', 'pillStormsStood', 1),
+  statA('unionSeal', 'The Union Seal', '🔏', 'artisan', 4, 'Pass a craft union’s exam and earn its hallmark.', 'unionExamsPassed', 1),
+  a('blankNoLonger', 'A Blank No Longer', '📄', 'artisan', 3, 'Find a hidden recipe.', (s) => [Math.min(1, s.legacy.hiddenFound?.length ?? 0), 1]),
+  a('inventionOwn', 'An Invention of Your Own', '💡', 'artisan', 5, 'Invent an elixir of your own, kept for every life after.', (s) => [Math.min(1, s.legacy.inventions?.length ?? 0), 1]),
+  statA('riverInPalm', 'River in the Palm', '🐟', 'artisan', 3, 'Catch a spirit fish.', 'spiritFishCaught', 1),
   statA('harvests', 'Green Fingers', '🌾', 'artisan', 2, 'Harvest 100 spirit fields.', 'harvests', 100),
   a('refine5', 'Tempered Steel', '💎', 'artisan', 3, 'Refine a piece of equipment to +5.', (s) => [Math.max(...Object.values(s.refinement)), 5]),
   a('refine15', 'Runes Without End', '🔱', 'artisan', 6, 'Refine a piece of equipment to +15, the deepest the runes go.', (s) => [Math.max(...Object.values(s.refinement)), 15]),
@@ -241,6 +292,8 @@ const LIST: AchievementDef[] = [
   statA('abode5', 'Home in the Mountains', '🏡', 'abode', 2, 'Build or expand cave abode rooms 5 times.', 'roomUpgrades', 5),
   statA('abode25', 'Grand Abode', '🏰', 'abode', 5, 'Build or expand cave abode rooms 25 times.', 'roomUpgrades', 25),
   statA('firstBeast', 'Hatchling', '🐣', 'abode', 2, 'Hatch a spirit beast.', 'beastsHatched', 1),
+  statA('beastEvolved', 'A Second Shape', '🦋', 'abode', 5, 'Evolve a spirit beast into its second form.', 'beastsEvolved', 1),
+  a('sameBoughs', 'Beneath the Same Boughs', '🌳', 'abode', 8, `Grow the spirit tree into the ${LAST_TREE.name}.`, (s) => [Math.min(s.legacy.spiritTree?.growth ?? 0, LAST_TREE.growth), LAST_TREE.growth]),
   a('sovereignBeast', 'Beast Sovereign', '🦁', 'abode', 6, 'Raise a beast to level 40.', (s) => {
     const cap = levelFromXp(s.skills.beastTaming.xp, professionCap(s.player.realm));
     return [Math.max(0, ...s.beasts.owned.map((b) => beastLevelFromXp(b.xp, cap))), 40];
@@ -266,9 +319,31 @@ const LIST: AchievementDef[] = [
   a('everyThrone', 'Every Throne Empty', '🗡️', 'combat', 12, `Bring down all ${KINGS.length} kings by hand.`, (s) => [kingsHunted(s), KINGS.length]),
   statA('hunter250', 'Scourge of the Wilds', '🐺', 'combat', 6, 'Bring down 250 monsters by hand.', 'huntKills', 250),
   statA('artsByHand', 'Arts in Hand', '🔥', 'combat', 3, 'Cast 100 arts by hand in the hunt.', 'artsByHand', 100),
+  statA('terrorStilled', 'A Terror Stilled', '🐾', 'combat', 4, 'Track down and slay the terror stalking a region.', 'terrorsSlain', 1),
+  // Heaven and Earth Treasures (data/treasures.ts): every place of the Heavenly Ranking, held at least
+  // once in any life, kept in the legacy (systems/treasures.ts, recordHeavenlyTreasure). No treasure is
+  // found or subdued below Foundation, so a first life cannot have it sooner.
+  {
+    ...needing({ realm: 2 }, a('treasuresUnderHeaven', 'Treasures Under Heaven', '💠', 'fortune', 25,
+      `Hold all ${HEAVENLY_COLLECTION.length} treasures of the Heavenly Ranking at least once, across your lives: found, bought or led to, or climbed into by devouring or tempering.`,
+      (s) => [HEAVENLY_COLLECTION.filter((id) => s.legacy.heavenlyTreasures.includes(id)).length, HEAVENLY_COLLECTION.length])),
+    where: { page: 'treasures', focus: 'treasures:heavenly', label: 'See the Heavenly Ranking' },
+  },
+  {
+    ...needing({ realm: 2 }, a('twentyFound', 'The Twenty Found', '🔶', 'fortune', 12,
+      `Hold all ${FINDABLE_HEAVENLY.length} treasures of the Heavenly Ranking that can be found (ranks 5 to 24) at least once, across your lives.`,
+      (s) => [heavenlyHeld(s, FINDABLE_HEAVENLY).length, FINDABLE_HEAVENLY.length])),
+    where: { page: 'treasures', focus: 'treasures:heavenly', label: 'See the Heavenly Ranking' },
+  },
+  needing({ realm: 2 }, a('firstBeneathHeaven', 'First Beneath Heaven', '🔥', 'fortune', 15,
+    `Grow a treasure into the ${treasureName(FIRST_BENEATH_HEAVEN)}, first of the Heavenly Ranking. It is never found, only devoured into.`,
+    (s) => [heavenlyHeld(s, [FIRST_BENEATH_HEAVEN]).length, 1])),
   statA('merchants', 'Known on the Road', '🐫', 'fortune', 3, 'Buy 20 lots from the travelling merchants.', 'merchantBuys', 20),
+  statA('townsThanks', 'The Town’s Thanks', '📋', 'fortune', 2, 'Finish a request from a town’s board and be paid for it.', 'requestsDone', 1),
+  statA('teahouseHeard', 'What the Teahouse Heard', '🍵', 'fortune', 2, 'Follow a rumour that turns out true.', 'rumoursTrue', 1),
+  a('bondSworn', 'A Bond Sworn', '🍶', 'fortune', 3, 'Swear kinship with a close friend.', (s) => [Math.min(1, s.circle?.sworn?.length ?? 0), 1]),
   // Festivals of the calendar (data/festivals.ts)
-  statA('festivalGoer', 'Festival-Goer', '🏮', 'fortune', 2, 'Keep the rite of three festivals.', 'festivalsKept', 3),
+  statA('festivalGoer', 'Festival-Goer', '🏮', 'fortune', 2, 'Keep the rite in three festival seasons. The same festival in a new year counts again.', 'festivalsKept', 3),
   a('everyFestival', 'Keeper of the Calendar', '🧧', 'fortune', 8, `Hold the keepsake of all ${FESTIVALS.length} festivals.`, (s) => [s.festivals.keepsakes.length, FESTIVALS.length], 'Keeper of the Calendar'),
   statA('boatRace', 'First Across the River', '🐉', 'fortune', 2, 'Win the Dragon Boat race.', 'boatRacesWon', 1),
   // The Heavenly Ranking (data/heavenlyRanking.ts)
@@ -303,7 +378,7 @@ const LIST: AchievementDef[] = [
   a('founderHeir', 'Heir of the Founder', '📜', 'sect', 8, 'Win your sect’s founding inheritance.', (s) => [Object.keys(s.supreme.owned).some((id) => id.startsWith('sect_')) ? 1 : 0, 1]),
 
   // Dao companions
-  statA('companionsMet', 'Kindred Spirits', '🌸', 'fortune', 3, 'Meet all six wandering cultivators.', 'companionsMet', 6),
+  statA('companionsMet', 'Kindred Spirits', '🌸', 'fortune', 3, 'Meet a wandering cultivator six times, counted over all your lives. One met again in a new life counts again.', 'companionsMet', 6),
   statA('daoVow', 'Dao Companion', '💞', 'fortune', 5, 'Swear the Dao vow with a companion.', 'daoVows', 1),
   statA('dualCultivation', 'Two Rivers, One Sea', '☯️', 'fortune', 4, 'Dual cultivate for 10 hours.', 'dualCultivationSec', 36000),
   a('eternalVow', 'Eternal Vow', '♾️', 'fortune', 10, 'Reach bond level 10 with your Dao companion.', (s) => [
@@ -314,6 +389,10 @@ const LIST: AchievementDef[] = [
   // Legacy
   needing({ lives: 2 }, a('rebirth', 'The Wheel Turns', '☸️', 'legacy', 5, 'Complete a life and be reborn.', (s) => [s.legacy.lives, 1])),
   needing({ lives: 6 }, a('samsara', 'Samsara', '♾️', 'legacy', 15, 'Be reborn five times.', (s) => [s.legacy.lives, 5])),
+  // The races found in the world (data/races.ts), each by its own deed.
+  a('faceBeyondGate', 'A Face Beyond the Gate', '🎭', 'legacy', 4, 'Find a race out in the world, beyond the four open at birth.', () => [0, 1]), // counted in engine/systems/achievements.ts
+  a('manyForms', 'Many Forms of Life', '🧬', 'legacy', 12, `Find all ${FOUND_RACES.length} races that are found in the world rather than chosen at birth.`, () => [0, FOUND_RACES.length]), // counted in engine/systems/achievements.ts (a load cycle otherwise)
+  statA('ancientHand', 'An Ancient Hand', '🪦', 'legacy', 4, 'Open the grave of one of your past lives and take what it kept.', 'gravesOpened', 1),
   a('codex100', 'Collector', '📚', 'legacy', 3, 'Discover 100 items in the codex.', (s) => [Object.keys(s.codex.items).length, 100]),
   a('codex250', 'Encyclopedist', '📜', 'legacy', 8, 'Discover 250 items in the codex.', (s) => [Object.keys(s.codex.items).length, 250]),
   a('achievements25', 'Accomplished', '🏅', 'legacy', 5, 'Unlock 25 other achievements.', (s) => [Object.keys(s.legacy.achievements).filter((k) => k !== 'achievements25').length, 25]),
@@ -321,6 +400,7 @@ const LIST: AchievementDef[] = [
 
   // The Dao trials (data/daoTrials.ts): each a title, kept through every life.
   ...DAO_TRIALS.map((t) => a(`daoTrial_${t.id}`, t.name, '⚖️', 'dao', 10, `Pass the ${t.name}: ${t.rule.charAt(0).toLowerCase()}${t.rule.slice(1)}`, (s) => [(s.legacy.daoTrials ?? []).includes(t.id) ? 1 : 0, 1])),
+  a('fourTrials', 'Four Trials, One Name', '⚖️', 'dao', 15, `Pass all ${DAO_TRIALS.length} Dao Trials.`, (s) => [DAO_TRIALS.filter((t) => (s.legacy.daoTrials ?? []).includes(t.id)).length, DAO_TRIALS.length]),
 ];
 
 /**
@@ -386,6 +466,7 @@ const TITLE_OF: Record<string, AchievementDef['title']> = {
   wayfarer: 'Wayfarer',
   everyRoad: 'Walker of Every Road',
   nothingHidden: 'Seeker of Secrets',
+  treasuresUnderHeaven: 'Bearer of the Twenty-Four',
   // Legacy
   samsara: 'Wheel-Turner',
   codex250: 'Encyclopedist',
@@ -394,6 +475,30 @@ const TITLE_OF: Record<string, AchievementDef['title']> = {
   ...Object.fromEntries(DAO_TRIALS.map((t) => [`daoTrial_${t.id}`, t.title])),
 };
 
-export const ACHIEVEMENTS: AchievementDef[] = LIST.map((d) => (TITLE_OF[d.id] ? { ...d, title: TITLE_OF[d.id] } : d));
+/** What each newer deed's count reaches over (the achievement audit, 2026-12-06), said on the Achievements page. */
+const COUNTS_OF: Record<string, AchievementCounts> = {
+  treasuresUnderHeaven: 'lives', twentyFound: 'lives', firstBeneathHeaven: 'lives',
+  threeRoads: 'lives', daoWhole: 'lives', temperedRoad: 'best', wholeSelf: 'life', seclusionServed: 'lives',
+  gauntletBells: 'life', wardHome: 'life',
+  firstMasterpiece: 'lives', pillStorm: 'lives', unionSeal: 'lives', blankNoLonger: 'lives', inventionOwn: 'lives', riverInPalm: 'lives',
+  beastEvolved: 'lives', sameBoughs: 'lives', terrorStilled: 'lives',
+  townsThanks: 'lives', teahouseHeard: 'lives', bondSworn: 'life',
+  faceBeyondGate: 'lives', manyForms: 'lives', ancientHand: 'lives', fourTrials: 'lives',
+};
+
+/** The collections: what is still missing, by name (Many Forms of Life's is set in engine/systems/achievements.ts). */
+const MISSING_OF: Record<string, (s: GameState) => string[]> = {
+  treasuresUnderHeaven: (s) => HEAVENLY_COLLECTION.filter((id) => !s.legacy.heavenlyTreasures.includes(id)).map(treasureName),
+  twentyFound: (s) => FINDABLE_HEAVENLY.filter((id) => !s.legacy.heavenlyTreasures.includes(id)).map(treasureName),
+  threeRoads: (s) => ROUTES.filter((r) => s.legacy.routes?.done?.[r.id] === undefined).map((r) => r.name),
+  fourTrials: (s) => DAO_TRIALS.filter((t) => !(s.legacy.daoTrials ?? []).includes(t.id)).map((t) => t.name),
+};
+
+export const ACHIEVEMENTS: AchievementDef[] = LIST.map((d) => ({
+  ...d,
+  ...(TITLE_OF[d.id] ? { title: TITLE_OF[d.id] } : {}),
+  ...(COUNTS_OF[d.id] ? { counts: COUNTS_OF[d.id] } : {}),
+  ...(MISSING_OF[d.id] ? { missing: MISSING_OF[d.id] } : {}),
+}));
 
 export const ACHIEVEMENT_BY_ID: Record<string, AchievementDef> = Object.fromEntries(ACHIEVEMENTS.map((x) => [x.id, x]));

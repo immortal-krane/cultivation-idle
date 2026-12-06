@@ -201,8 +201,9 @@ describe('the ceiling on wealth', () => {
 
 describe('achievements and kills the game could give (migration 025, Vrekar 2026-11-22)', () => {
   const SQL_COUNTS = readFileSync('supabase/migrations/025_ranking_true_counts.sql', 'utf8');
-  // The achievement ceiling as it stands now: 032 raised it for the chaos achievements (stage 61).
-  const SQL_ACH = readFileSync('supabase/migrations/032_chaos_achievements_ceiling.sql', 'utf8');
+  // The achievement ceiling as it stands now: 032 raised it for the chaos achievements (stage 61),
+  // 038 for the achievement audit.
+  const SQL_ACH = readFileSync('supabase/migrations/038_audit_achievements_ceiling.sql', 'utf8');
 
   /** The migration's achievement ceiling, worked out from the numbers it writes. */
   function sqlCeiling(realm: number, lives: number): number {
@@ -211,6 +212,7 @@ describe('achievements and kills the game could give (migration 025, Vrekar 2026
     for (const m of body.matchAll(/case when for_lives < (\d+) then (\d+) else 0 end/g)) if (lives < Number(m[1])) n -= Number(m[2]);
     const top = Number(/greatest\(0, (\d+) - for_realm\)/.exec(body)![1]);
     if (lives <= 1) n -= Math.max(0, top - realm);
+    for (const m of body.matchAll(/case when for_lives <= 1 and for_realm < (\d+) then (\d+) else 0 end/g)) if (lives <= 1 && realm < Number(m[1])) n -= Number(m[2]);
     return n;
   }
 
@@ -223,9 +225,9 @@ describe('achievements and kills the game could give (migration 025, Vrekar 2026
   });
 
   it('refuses every achievement in a third life', () => {
-    expect(ACHIEVEMENTS.length).toBe(188);
-    expect(achievementCeiling(40, 3)).toBe(186);
-    expect(188).toBeGreaterThan(sqlCeiling(40, 3));
+    expect(ACHIEVEMENTS.length).toBe(214);
+    expect(achievementCeiling(40, 3)).toBe(212);
+    expect(214).toBeGreaterThan(sqlCeiling(40, 3));
   });
 
   it('marks the achievements that need lives truly: none of them can be earned sooner', () => {
@@ -243,7 +245,8 @@ describe('achievements and kills the game could give (migration 025, Vrekar 2026
     const g = cultivator(12);
     for (const d of ACHIEVEMENTS.filter((x) => x.needs?.realm !== undefined && !x.needs.lives)) {
       const [value, target] = d.progress(g.state);
-      expect(value >= target, d.id).toBe(d.needs!.realm! <= 12);
+      // A realm's own achievement is had on reaching it; the others (Treasures Under Heaven) need more.
+      if (d.needs!.realm! > 12 || d.id.startsWith('realm')) expect(value >= target, d.id).toBe(d.needs!.realm! <= 12);
     }
   });
 

@@ -17,6 +17,7 @@
     "pacing": "vitest run scripts/pacing-report.test.ts --mode pacing",
     "roots": "vitest run scripts/roots-report.test.ts --mode roots",
     "playedpacing": "vitest run scripts/played-pacing.test.ts --mode playedpacing",
+    "idlepacing": "vitest run scripts/idle-pacing.test.ts --mode idlepacing",
     "tribulations": "vitest run scripts/tribulation-report.test.ts --mode tribulation",
     "lifespan": "vitest run scripts/lifespan-report.test.ts --mode lifespan",
     "realms": "vitest run scripts/realm-pacing.test.ts --mode realms",

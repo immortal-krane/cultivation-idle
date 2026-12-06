@@ -107,7 +107,7 @@ export function BatchPlan({
               </span>
             )}
             {l.short > 0 && !l.recipe && <ShortSource itemId={l.itemId} short={l.short} onGo={(src) => toSource(l.itemId, l.short, src)} />}
-            {l.uncertain && <span className="faint text-xs">A job already queued may give some by chance; that is not counted.</span>}
+            {l.uncertain && <span className="faint text-xs">A job already queued may give some, but not surely (a chance, or a fire that can ruin the batch); that is not counted.</span>}
           </div>
         ))}
         {runs > 0 && (

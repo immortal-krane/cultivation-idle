@@ -2,7 +2,7 @@ import { daoStillWaking } from '../systems/memory';
 import type { MartialPathId, PathId } from '../../data/types';
 import { MONSTERS, PATHS, REGIONS, TECHNIQUE_LIST, TECHNIQUE_SLOTS } from '../../data/combat';
 import { TURBULENCE_WARNING } from '../../data/cycles';
-import { ALL_DAO_ORDER, DAO_BARRIER_LEVELS, daoOpen } from '../../data/daos';
+import { ALL_DAO_ORDER, DAO_BARRIER_LEVELS, daoOpen, MAX_DAO_LEVEL, ownDaoRequirement, UNIQUE_DAOS, type DaoId } from '../../data/daos';
 import { ITEM_LIST } from '../../data/items';
 import { REALMS, realmStageName, stageRequirement } from '../../data/realms';
 import type { EquipSlot, ItemDef } from '../../data/types';
@@ -13,8 +13,9 @@ import { combatPuppetIn, combatPuppetSlots, setCombatPuppet } from '../systems/p
 import { createInitialState, type SpiritRoot } from '../state';
 import { playerStats, toxicityThreshold } from '../stats';
 import { availableRoutes } from '../systems/circulation';
-import { isAtBottleneck, nextRealmAvailable } from '../systems/cultivation';
-import { highestDaoId, highestDaoLevel, isDaoAtBottleneck } from '../systems/dao';
+import { breakthroughChance, isAtBottleneck, nextRealmAvailable } from '../systems/cultivation';
+import { lordNodMet, lordsAsked } from '../systems/lordNod';
+import { daoRealmBlocker, highestDaoId, highestDaoLevel, isDaoAtBottleneck, ownDaoGateMet, uniqueBreakthroughPreview } from '../systems/dao';
 import { addItem, itemCount, removeItem } from '../systems/inventory';
 import { estimateTribulation, TALISMAN_ID } from '../systems/tribulation';
 import { levelFromXp, xpForLevel } from '../xp';
@@ -82,6 +83,23 @@ export interface ProgressionResult {
   finalLabel: string;
   /** Where the run ended up: action, circulation phase, buffs and best Daos, for spotting walls. */
   finalDetail: string;
+  /**
+   * Hours spent at a full base with a breakthrough held by something else, by what held it: the
+   * walls a player has to learn about (the idle audit, phase 1). Keyed "<realm>: <what held it>".
+   */
+  walls: Record<string, number>;
+  /**
+   * What the prepared bot was handed rather than made or bought (breakthrough pills, tribulation
+   * supplies, Dao catalysts), by item: what a real player has to find for the same climb.
+   */
+  given: Record<string, number>;
+  /** Fights started against a realm's lord for an immortal breakthrough, and how many were lost. */
+  lordFights: number;
+  lordLosses: number;
+  /** Each lord fought: fights, lost, won. */
+  lordTally: Record<string, { fights: number; lost: number; won: number }>;
+  /** Your own Dao, if one was taken, and its level at the end. */
+  ownDao: string | null;
 }
 
 export interface ProgressionOptions {
@@ -96,6 +114,8 @@ export interface ProgressionOptions {
   policy?: SimPolicy;
   /** Play on from this character, a life after the first, instead of a new one. */
   game?: Game;
+  /** Called on arriving in each new realm: for saving checkpoints a later run can start from. */
+  onRealm?: (realm: number, game: Game) => void;
   /** A discipline the life keeps (docs/CHALLENGE-RUNS-PLAN.md). */
   rule?: SimRule;
 }
@@ -190,27 +210,105 @@ export function gearUp(game: Game, realm: number, path: PathId = 'jian', rule?: 
  * against tribulations of up to 83 bolts) and a Thunder-Warding Pill. With `resist`, also burn the
  * resistance supplies the realm can make. Returns items used.
  */
-export function prepareTribulation(game: Game, target: number, resist = false): number {
+export function prepareTribulation(game: Game, target: number, resist = false, given?: Record<string, number>): number {
+  const give = (id: string, n: number) => {
+    addItem(game.state, id, n);
+    if (given && n > 0) given[id] = (given[id] ?? 0) + n;
+  };
   const s = game.state;
   const bolts = REALMS[target].tribulation?.bolts ?? 0;
   const talismans = Math.max(0, bolts - itemCount(s, TALISMAN_ID));
-  addItem(s, TALISMAN_ID, talismans);
+  give(TALISMAN_ID, talismans);
   let used = talismans;
   if (!s.buffs.some((b) => b.id === 'thunderWarding')) {
-    addItem(s, WARDING_PILL, 1);
+    give(WARDING_PILL, 1);
     game.usePill(WARDING_PILL);
     used++;
   }
   if (resist) {
     for (const [item, realm] of RESIST_SUPPLIES) {
       if (s.player.realm < realm) continue;
-      addItem(s, item, 1);
+      give(item, 1);
       game.usePill(item);
       used++;
     }
   }
   s.player.hp = playerStats(s, game.mods()).maxHp;
   return used;
+}
+
+/** What holds a breakthrough, in a word, from a requirement's label (systems/cultivation.ts, breakthroughChance). */
+export function wallKind(label: string): string {
+  if (/own Dao/.test(label)) return 'Your own Dao';
+  if (/Dao at insight/.test(label)) return 'A Dao level';
+  if (/lord/.test(label)) return 'A lord of your realm';
+  if (/epoch/.test(label)) return 'Universe epochs';
+  if (/Core steadied/.test(label)) return 'A steadied core';
+  return label.split(':')[0];
+}
+
+/**
+ * Work a Dao toward its next level as the bot does for a realm's Dao requirement: contemplate it, and
+ * at its bottleneck try the breakthrough (with a catalyst at a barrier, prepared). Returns pills used.
+ */
+export function workDao(game: Game, daoId: DaoId, policy: SimPolicy, given: Record<string, number>): number {
+  const s = game.state;
+  if (isDaoAtBottleneck(s, daoId)) {
+    const catalyst = policy === 'prepared' && DAO_BARRIER_LEVELS.includes(s.daos[daoId].level + 1) ? commonDaoCatalyst() : null;
+    if (catalyst) {
+      addItem(s, catalyst, 1);
+      given[catalyst] = (given[catalyst] ?? 0) + 1;
+    }
+    game.attemptDaoBreakthrough(daoId, catalyst ? [catalyst] : []);
+    if (catalyst) removeItem(s, catalyst, itemCount(s, catalyst));
+    return catalyst ? 1 : 0;
+  }
+  const a = s.action;
+  if (a?.type !== 'contemplate' || a.daoId !== daoId) game.contemplate(daoId);
+  return 0;
+}
+
+/** Game time between tries at a lord that beat the bot: a day spent raising its Daos first. */
+export const LORD_RETRY_SEC = 24 * 3600;
+
+/**
+ * Raise the Daos while a breakthrough is held at a full base, as players do: every Dao that can still
+ * climb in this realm, the lowest first (and of those, the one nearest its next level). Players at
+ * Heaven Immortal hold nearly every Dao at its ninth level, in a first life too (live saves,
+ * 2026-12-05); the bot that only ever meditated held two, and lost to every lord. Returns pills used,
+ * or -1 when no Dao is left to raise.
+ */
+export function workDaos(game: Game, policy: SimPolicy, given: Record<string, number>): number {
+  const s = game.state;
+  const next = ALL_DAO_ORDER.filter((id) => daoOpen(s.player.realm, id) && !daoStillWaking(s, id) && s.daos[id].level < MAX_DAO_LEVEL && s.daos[id].confusionSec <= 0 && !daoRealmBlocker(s, id)).sort(
+    (a, b) => s.daos[a].level - s.daos[b].level || s.daos[b].percent - s.daos[a].percent,
+  )[0];
+  return next ? workDao(game, next, policy, given) : -1;
+}
+
+/**
+ * The immortal realms' ask for your own Dao (data/daos.ts, ownDaoRequirement): the bot chooses the
+ * Dao of its own nearest to hand (the pair of Daos with the fewest levels still to raise to Unity),
+ * raises both, takes it, and comprehends it level by level. Returns pills used.
+ */
+function workOwnDao(game: Game, policy: SimPolicy, given: Record<string, number>): number {
+  const s = game.state;
+  const u = s.uniqueDao;
+  if (u.id) {
+    if (uniqueBreakthroughPreview(game).ready) game.attemptUniqueBreakthrough();
+    else if (s.action?.type !== 'comprehendUnique') game.comprehendUnique();
+    return 0;
+  }
+  const open = (id: DaoId) => daoOpen(s.player.realm, id) && !daoStillWaking(s, id);
+  const short = (id: DaoId) => Math.max(0, MAX_DAO_LEVEL - s.daos[id].level);
+  const pick = UNIQUE_DAOS.filter((d) => d.parents.every(open)).sort((x, y) => x.parents.reduce((n, p) => n + short(p), 0) - y.parents.reduce((n, p) => n + short(p), 0))[0];
+  if (!pick) return 0;
+  const next = pick.parents.filter((p) => short(p) > 0).sort((x, y) => short(x) - short(y))[0];
+  if (!next) {
+    game.takeUniqueDao(pick.id);
+    return 0;
+  }
+  return workDao(game, next, policy, given);
 }
 
 /**
@@ -234,6 +332,13 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
   const stages: ProgressionResult['stages'] = [{ realm: 0, stage: 0, hours: 0 }];
   let elapsed = 0;
   let last = { realm: s.player.realm, stage: s.player.stage };
+  const walls: Record<string, number> = {};
+  const given: Record<string, number> = {};
+  let lordFights = 0;
+  let lordLosses = 0;
+  let lordFight: { id: string; defeats: number } | null = null;
+  let lordRetryAt = 0;
+  const lordTally: ProgressionResult['lordTally'] = {};
 
   while (elapsed < opts.hours * 3600) {
     game.simulate(decide, step);
@@ -245,11 +350,33 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
     if (s.player.realm !== last.realm || s.player.stage !== last.stage) {
       if (s.player.realm !== last.realm) {
         if (realmHours[s.player.realm] === null) realmHours[s.player.realm] = hours;
+        opts.onRealm?.(s.player.realm, game);
         if (policy === 'prepared') gearUp(game, s.player.realm, 'jian', opts.rule);
       }
       stages.push({ realm: s.player.realm, stage: s.player.stage, hours });
       last = { realm: s.player.realm, stage: s.player.stage };
       if (opts.untilRealm !== undefined && s.player.realm >= opts.untilRealm) break;
+    }
+
+    // A lord fight under way: let it run until the lord falls or the bot does.
+    if (lordFight) {
+      // The fight is the wall too: its time counts against the lord.
+      const key = `${REALMS[s.player.realm + 1]?.name}: ${wallKind('lord')}`;
+      walls[key] = (walls[key] ?? 0) + decide / 3600;
+      const won = (s.stats[`kill_${lordFight.id}`] ?? 0) > 0;
+      const lost = (s.stats.defeats ?? 0) > lordFight.defeats;
+      if (!won && !lost && s.action?.type === 'combat') continue;
+      if (lost && !won) {
+        lordLosses++;
+        lordRetryAt = elapsed + LORD_RETRY_SEC;
+      }
+      const tally = (lordTally[lordFight.id] ??= { fights: 0, lost: 0, won: 0 });
+      tally.fights++;
+      if (won) tally.won++;
+      else if (lost) tally.lost++;
+      lordFight = null;
+      game.meditate();
+      continue;
     }
 
     const routes = availableRoutes(s);
@@ -262,8 +389,11 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
     if (isAtBottleneck(s) && nextRealmAvailable(s)) {
       const target = REALMS[s.player.realm + 1];
       // A sensible cultivator heals injuries before gambling on a breakthrough.
+      // (A prepared one raises its Daos while it heals: the base is full, so meditation gains nothing.)
       if (s.buffs.some((b) => b.kind === 'injury')) {
-        if (s.action?.type !== 'meditate') game.meditate();
+        const used = policy === 'prepared' ? workDaos(game, policy, given) : -1;
+        if (used >= 0) pillsUsed += used;
+        else if (s.action?.type !== 'meditate') game.meditate();
         continue;
       }
       if (target.daoRequirement && highestDaoLevel(s) < target.daoRequirement) {
@@ -273,6 +403,7 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
           const catalyst = policy === 'prepared' && DAO_BARRIER_LEVELS.includes(s.daos[daoId].level + 1) ? commonDaoCatalyst() : null;
           if (catalyst) {
             addItem(s, catalyst, 1);
+            given[catalyst] = (given[catalyst] ?? 0) + 1;
             pillsUsed++;
           }
           game.attemptDaoBreakthrough(daoId, catalyst ? [catalyst] : []);
@@ -285,10 +416,53 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
         if (s.action?.type !== 'meditate') game.meditate();
         continue;
       }
+      // What else holds the breakthrough, counted while it holds it.
+      const held = breakthroughChance(game, []).requirements.filter((r) => !r.met);
+      for (const r of held) {
+        const key = `${target.name}: ${wallKind(r.label)}`;
+        walls[key] = (walls[key] ?? 0) + decide / 3600;
+      }
+      if (policy === 'prepared') {
+        const own = ownDaoRequirement(target.index);
+        if (own > 0 && !ownDaoGateMet(s, own)) {
+          pillsUsed += workOwnDao(game, policy, given);
+          continue;
+        }
+        const lords = lordsAsked(s);
+        if (lords.length && !lords.some((m) => (s.stats[`kill_${m.id}`] ?? 0) > 0) && !lordNodMet(s)) {
+          // The weakest of the realm's lords, geared for it, healed first.
+          const lord = [...lords].sort((x, y) => x.stage - y.stage)[0];
+          const region = REGIONS.find((r) => r.monsters.includes(lord.id));
+          // Beaten last time: raise the Daos for a day first (or, with none left to raise, sit it out).
+          if (elapsed < lordRetryAt) {
+            const used = workDaos(game, policy, given);
+            if (used >= 0) pillsUsed += used;
+            else if (s.action?.type !== 'meditate') game.meditate();
+            continue;
+          }
+          if (region) {
+            gearUp(game, s.player.realm);
+            s.player.hp = playerStats(s, game.mods()).maxHp;
+            lordFight = { id: lord.id, defeats: s.stats.defeats ?? 0 };
+            lordFights++;
+            game.startCombat(region.id, lord.id);
+          }
+          continue;
+        }
+      }
+      if (held.length) {
+        const used = policy === 'prepared' ? workDaos(game, policy, given) : -1;
+        if (used >= 0) pillsUsed += used;
+        else if (s.action?.type !== 'meditate') game.meditate();
+        continue;
+      }
       const pills = policy === 'prepared' ? breakthroughPillsFor(target.index) : [];
-      for (const id of pills) addItem(s, id, 1);
+      for (const id of pills) {
+        addItem(s, id, 1);
+        given[id] = (given[id] ?? 0) + 1;
+      }
       pillsUsed += pills.length;
-      if (policy === 'prepared' && target.tribulation) pillsUsed += prepareTribulation(game, target.index, true);
+      if (policy === 'prepared' && target.tribulation) pillsUsed += prepareTribulation(game, target.index, true, given);
       game.attemptBreakthrough(pills);
       // Unused pills do not pile up between attempts.
       for (const id of pills) removeItem(s, id, itemCount(s, id));
@@ -313,6 +487,12 @@ export function simulateProgression(opts: ProgressionOptions): ProgressionResult
     daoAttempts: s.stats.daoAttempts ?? 0,
     finalLabel: realmStageName(s.player.realm, s.player.stage),
     finalDetail: describeState(game),
+    walls,
+    given,
+    lordFights,
+    lordLosses,
+    lordTally,
+    ownDao: s.uniqueDao.id ? `${UNIQUE_DAOS.find((d) => d.id === s.uniqueDao.id)?.name ?? s.uniqueDao.id} L${s.uniqueDao.level}` : null,
   };
 }
 

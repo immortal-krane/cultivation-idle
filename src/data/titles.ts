@@ -82,6 +82,8 @@ const TITLE_KEY: Record<string, ModifierKey> = {
   raidersCut: 'physiquePct', warWon: 'attackPct', graduates: 'insightPct', grandElder: 'insightPct',
   opportunities50: 'opportunityChancePct', righteous: 'heartDemonResist', demonic: 'attackPct',
   wayfarer: 'gatherYieldPct', everyRoad: 'gatherYieldPct', nothingHidden: 'lootChancePct',
+  // Treasures come from chances met on the road (opportunities, leads, the auction): worn, more of them.
+  treasuresUnderHeaven: 'opportunityChancePct',
   samsara: 'cultivationPct', codex250: 'insightPct', achievements60: 'luckFlat',
   everyFestival: 'luckFlat', clanOfTheAge: 'luckFlat', townTaken: 'attackPct', universeWhole: 'cultivationPct',
   // The Dao trials: worn, more of what the trial's own lasting bonus gives (data/daoTrials.ts).

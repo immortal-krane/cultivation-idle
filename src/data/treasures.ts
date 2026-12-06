@@ -733,6 +733,24 @@ export const TREASURE_BY_ID: Record<string, TreasureDef> = Object.fromEntries(
 /** Everything that holds a number on the first Ranking, strongest first. */
 export const RANKED_TREASURES = TREASURES.filter((t) => t.rank > 0 && !t.tier).sort((a, b) => a.rank - b.rank);
 
+/**
+ * The Heavenly Treasure Ranking as it stood when "Treasures Under Heaven" was set (2026-12-05): its
+ * twenty-four places, rank 1 first. Written out rather than read from the Ranking, so a place added
+ * to the Ranking later never moves the goal of a collection already counted toward (a test checks it
+ * still matches ranks 1 to 24). Kept in the legacy (systems/treasures.ts, recordHeavenlyTreasure).
+ */
+export const HEAVENLY_COLLECTION: readonly string[] = [
+  'void_devouring_flame', 'primordial_chaos_water', 'world_root_divine_wood', 'heaven_severing_gold',
+  'nine_serene_wind_flame', 'nine_dragon_lightning', 'six_paths_reincarnation_flame', 'myriad_beast_spirit_wood',
+  'abyssal_cold_marrow', 'yellow_springs_earth_heart', 'gale_severing_wind_spirit', 'star_iron_essence',
+  'fallen_heart_flame', 'sea_heart_flame', 'frost_soul_spring', 'thunder_veined_amber',
+  'turtle_spirit_earth', 'hollow_wind_jade', 'volcanic_rock_flame', 'cold_marrow_ice',
+  'iron_bark_heart', 'dark_yellow_flame', 'stone_vein_essence', 'whisper_wind_pearl',
+];
+const HEAVENLY_COLLECTION_SET: ReadonlySet<string> = new Set(HEAVENLY_COLLECTION);
+/** Whether a treasure id counts toward Treasures Under Heaven. */
+export const inHeavenlyCollection = (defId: string): boolean => HEAVENLY_COLLECTION_SET.has(defId);
+
 /** The Immortal Ranking, strongest first. */
 export const IMMORTAL_RANKED = TREASURES.filter((t) => t.tier === 'immortal').sort((a, b) => a.rank - b.rank);
 

@@ -63,3 +63,5 @@ __pycache__/
 
 # Built by scripts/build-ranked-engine.mjs before each `supabase functions deploy ranked-ascent`
 supabase/functions/ranked-ascent/engine.js
+# Idle pacing checkpoints (npm run idlepacing with IDLE_CHECKPOINTS=1)
+scripts/.checkpoints/

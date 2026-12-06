@@ -14,6 +14,7 @@ import { ITEMS } from '../data/items';
 import { MAX_WORKERS } from '../data/puppets';
 import { ALL_DAO_ORDER, DAOS, daoLevelFromInsight, insightForLevel, insightToNext } from '../data/daos';
 import { REALMS } from '../data/realms';
+import { HEAVENLY_COLLECTION } from '../data/treasures';
 import { repairCarry } from './systems/carryRecords';
 import { createInitialState, newBodyRoad, newClan, newSoulState, SAVE_VERSION, type GameState, type PastLife } from './state';
 import { RANKED_BY_ID } from '../data/physiqueRanks';
@@ -58,6 +59,9 @@ const OLD_FOUNDATION_BASE = 60000;
 
 /** migrations[n] upgrades a save from version n to n + 1. */
 const migrations: Record<number, Migration> = {
+  // 162 -> 163, and again 163 -> 164: the 163 cutover (cutover163, below).
+  162: (raw) => cutover163(raw),
+  163: (raw) => cutover163(raw),
   // 69 -> 70: a rival left behind closes the gap at a pace, instead of at once.
   69: (raw) => {
     for (const r of Object.values((raw.rivals ?? {}) as Record<string, { chase?: number; chaseAt?: number }>)) {
@@ -1504,6 +1508,21 @@ function cutover163(raw: Raw): Raw {
 
 // 161 → 162 adds legacy.carry, what a life carries forward (systems/carry.ts). It is made only when a
 // first deed is recorded, so an older save needs nothing: what it did before is not made up.
+
+/**
+ * 162 → 163: Treasures Under Heaven (legacy.heavenlyTreasures). A save keeps only the treasures in
+ * this life's vault, each at the place it stands on now, so those places are all it can prove: a
+ * treasure eaten, one left behind in a past life, or the places a climber passed on its way up are not
+ * guessed at. Only the twenty-four Heavenly places count; an Immortal, founder's or hand-made one does not.
+ */
+function seedHeavenlyTreasures(raw: Raw): Raw {
+  if (!isObject(raw.legacy)) return raw;
+  const had = Array.isArray(raw.legacy.heavenlyTreasures) ? (raw.legacy.heavenlyTreasures as unknown[]) : [];
+  const owned = isObject(raw.treasures) && Array.isArray(raw.treasures.owned) ? (raw.treasures.owned as unknown[]) : [];
+  const ids = [...had, ...owned.map((t) => (isObject(t) ? t.defId : null))];
+  raw.legacy.heavenlyTreasures = HEAVENLY_COLLECTION.filter((id) => ids.includes(id));
+  return raw;
+}
 
 // 11 → 12 adds Heaven and Earth Treasures and your own sect (docs/SPEC.md (M9)). Both slices come
 // from mergeDefaults, and their day counters start at 0, which each tick reads as "start today".

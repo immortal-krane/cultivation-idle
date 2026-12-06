@@ -5,7 +5,8 @@ import type { SkillActionDef } from '../../data/types';
 import type { GameState } from '../state';
 import { costIds, haveForCost, itemCount } from './inventory';
 import { QUALITY_SKILLS } from '../../data/crafting';
-import { skillLevel } from './skills';
+import { recipeUnknown, skillLevel } from './skills';
+import { ruinChance } from './crafting';
 
 // What the queue will leave you with, job by job (bug sprint 2026-11-24): the projection the batch
 // planner, the queue rows, the outlook and the "queue done" reminder all count from. Kept apart from
@@ -13,11 +14,12 @@ import { skillLevel } from './skills';
 // without an import cycle that left the unlocks list unset at load.
 
 /**
- * Whether you can make this recipe now: its level, its realm, and a lost recipe found. The same gates
- * as making it by hand (skills.ts, canPerform), less the ingredients, which the plan works out.
+ * Whether you can make this recipe now: its level, its realm, and the recipe known (lost or hidden,
+ * skills.ts, recipeUnknown). The same gates as making it by hand (canPerform), less the ingredients,
+ * which the plan works out.
  */
 export function canMakeNow(state: GameState, a: SkillActionDef): boolean {
-  return skillLevel(state, a.skill) >= a.level && (a.realmReq === undefined || state.player.realm >= a.realmReq) && !(a.lost && !state.roads.recipes.includes(a.id));
+  return skillLevel(state, a.skill) >= a.level && (a.realmReq === undefined || state.player.realm >= a.realmReq) && !recipeUnknown(state, a);
 }
 
 /** The key an item is counted under: a pill of any grade counts as the pill (inventory.ts, costIds). */
@@ -122,8 +124,12 @@ function walk(state: GameState, jobs: GameState['activityQueue'], minus?: { id: 
     runs[j] = can;
     if (can <= 0) continue;
     for (const i of def.inputs) take(i.itemId, i.qty * can);
+    // A batch that can be ruined (Fierce fire) still spends its ingredients on every run, but may make
+    // nothing: its runs are attempts, and what they make is not counted on (the idle audit, 2026-12-06,
+    // a queued Minor Healing Pill forecast two and made none).
+    const risky = ruinChance(state, def) > 0;
     for (const o of def.outputs) {
-      if (!certain(o)) {
+      if (risky || !certain(o)) {
         uncertain.add(keyOf(o.itemId));
         continue;
       }

@@ -6,7 +6,7 @@ import type { GameState } from '../state';
 import { queueCraft, queueRoom } from './activityQueue';
 import { usableSources } from './codex';
 import { haveForCost } from './inventory';
-import { skillLevel } from './skills';
+import { recipeUnknown, skillLevel } from './skills';
 import { canMakeNow, certain, heldAfterQueue, keyOf, projectQueue } from './queueProjection';
 
 // The projection lives in queueProjection.ts; these are its names as the planner has always offered them.
@@ -59,12 +59,13 @@ function makersOf(itemId: string): SkillActionDef[] {
 }
 
 
-/** What still stands between you and a recipe, in a few words: a level, a realm, a lost recipe. */
+/** What still stands between you and a recipe, in a few words: a level, a realm, a lost or hidden recipe. */
 function makerNeeds(state: GameState, a: SkillActionDef): string {
   const needs: string[] = [];
   if (skillLevel(state, a.skill) < a.level) needs.push(`level ${a.level}`);
   if (a.realmReq !== undefined && state.player.realm < a.realmReq) needs.push(realmTitle(a.realmReq));
-  if (a.lost && !state.roads.recipes.includes(a.id)) needs.push('found its lost recipe');
+  const unknown = recipeUnknown(state, a);
+  if (unknown) needs.push(unknown.startsWith('A lost') ? 'found its lost recipe' : 'found its hidden recipe');
   return needs.join(' and ');
 }
 
@@ -254,7 +255,7 @@ export function goalMaker(state: GameState, itemId: string, left = 1): SkillActi
   };
   return (
     makersOf(itemId)
-      .filter((a) => skillLevel(state, a.skill) >= a.level && (a.realmReq === undefined || state.player.realm >= a.realmReq) && !(a.lost && !state.roads.recipes.includes(a.id)))
+      .filter((a) => canMakeNow(state, a))
       .sort((a, b) => Number(affords(b)) - Number(affords(a)) || b.level - a.level)[0] ?? null
   );
 }

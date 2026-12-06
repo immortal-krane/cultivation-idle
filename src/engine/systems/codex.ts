@@ -41,7 +41,7 @@ import { WORLD_BOSSES } from '../../data/worldBosses';
 import type { GameState } from '../state';
 import { regionName } from './place';
 import { isUnlocked } from './tutorial';
-import { canPerform, skillLevel } from './skills';
+import { canPerform, recipeUnknown, skillLevel } from './skills';
 import { isNurturing } from './nurture';
 import { goodsAt } from './worldGrowth';
 import { belowBlocker } from './worldBelow';
@@ -307,7 +307,8 @@ export function usableSources(state: GameState, itemId: string): UsableSource[] 
       const def = SKILL_ACTIONS[src.focus.slice(7)];
       if (def?.realmReq !== undefined && state.player.realm < def.realmReq) return { ...src, ok: false, why: 'Needs a higher realm' };
       if (def && skillLevel(state, def.skill) < def.level) return { ...src, ok: false, why: `Needs ${SKILLS[def.skill].name} level ${def.level}` };
-      if (def?.lost && !state.roads.recipes.includes(def.id)) return { ...src, ok: false, why: 'A lost recipe you have not found' };
+      const unknown = def ? recipeUnknown(state, def) : null;
+      if (unknown) return { ...src, ok: false, why: unknown };
       // Within your reach; whether you hold its inputs is the same question the profession asks.
       const can = def ? canPerform(state, def) : null;
       if (can && !can.ok) return { ...src, ok: true, now: false, wait: can.reason };
