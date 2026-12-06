@@ -259,7 +259,7 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
         )}
       </PageHeader>
       {walking && walkOn && (
-        <LoadingThree label={`Walking up to ${sect.name}…`}>
+        <LoadingThree label={`Walking up to ${sect.name}…`} onReturn={() => setWalked(false)}>
           <WalkMode
             home
             onLeave={() => {

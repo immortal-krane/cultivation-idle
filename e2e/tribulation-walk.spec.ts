@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { openWorld, walk } from './walking';
+import { leaveButton, openWorld, walk } from './walking';
 
 // The tribulation faced in person (Roadmap stage 2): the storm overhead in the walk, its count, and
 // leaving it, which lets the rest strike in full. The rules are unit tests (src/engine/storm.test.ts,
@@ -52,7 +52,8 @@ test.describe('a storm faced in person', () => {
     // Nothing to go into or talk to with heaven overhead.
     await expect(page.locator('.walk-door')).toHaveCount(0);
 
-    const leave = page.getByRole('button', { name: /^Leave/ });
+    // On a phone Leave waits in the menu beside the corner map, which stays open after the warning.
+    const leave = await leaveButton(page);
     await leave.click();
     // The first asking only warns (a bolt landing at once can replace the warning on a slow machine,
     // so the test asks only that the walk is still open).

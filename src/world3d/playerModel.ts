@@ -119,14 +119,51 @@ export function fitToHeight(box: { minY: number; maxY: number }, height = 2.35):
  * parts (body, robe, hair), keeps it.
  */
 export function outlinedTriangles(position: ArrayLike<number>, index: ArrayLike<number>, minShare = 0.02): number[] {
-  const corner = new Map<string, number>();
-  const id = new Int32Array(position.length / 3);
-  for (let i = 0; i < id.length; i++) {
-    const key = `${position[3 * i].toFixed(5)},${position[3 * i + 1].toFixed(5)},${position[3 * i + 2].toFixed(5)}`;
-    if (!corner.has(key)) corner.set(key, corner.size);
-    id[i] = corner.get(key)!;
+  // Every copy of a model (the townsfolk who share one) has the same arrays: worked out once.
+  const known = outlined.get(position as object)?.get(index as object);
+  if (known && known.minShare === minShare) return known.keep;
+  const keep = outlineOf(position, index, minShare);
+  let byIndex = outlined.get(position as object);
+  if (!byIndex) outlined.set(position as object, (byIndex = new WeakMap()));
+  byIndex.set(index as object, { minShare, keep });
+  return keep;
+}
+
+const outlined = new WeakMap<object, WeakMap<object, { minShare: number; keep: number[] }>>();
+
+function outlineOf(position: ArrayLike<number>, index: ArrayLike<number>, minShare: number): number[] {
+  // Corners at the same place (to a hundred-thousandth) are one corner. Found with a table of
+  // numbers rather than text keys: a town's worth of models took half a second the other way.
+  const n = position.length / 3;
+  const q = new Int32Array(n * 3);
+  for (let k = 0; k < q.length; k++) q[k] = Math.round(position[k] * 1e5);
+  let cap = 1;
+  while (cap < n * 2) cap <<= 1;
+  const mask = cap - 1;
+  const table = new Int32Array(cap).fill(-1);
+  const id = new Int32Array(n);
+  let corners = 0;
+  const first = new Int32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = q[3 * i], y = q[3 * i + 1], z = q[3 * i + 2];
+    let h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) & mask;
+    for (;;) {
+      const at = table[h];
+      if (at === -1) {
+        table[h] = corners;
+        first[corners] = i;
+        id[i] = corners++;
+        break;
+      }
+      const j = first[at];
+      if (q[3 * j] === x && q[3 * j + 1] === y && q[3 * j + 2] === z) {
+        id[i] = at;
+        break;
+      }
+      h = (h + 1) & mask;
+    }
   }
-  const parent = Int32Array.from({ length: corner.size }, (_, i) => i);
+  const parent = Int32Array.from({ length: corners }, (_, i) => i);
   const find = (x: number) => {
     while (parent[x] !== x) x = parent[x] = parent[parent[x]];
     return x;

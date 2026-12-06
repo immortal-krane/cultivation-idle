@@ -27,7 +27,8 @@ export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, o
   onFail: () => void;
 }) {
   const loaded = useRiggedModel(url, ramp, onReady, onFail);
-  const gear = useGear(ramp);
+  // Yours is waited for (entry.ts): your sword is at your hip from the first frame.
+  const gear = useGear(ramp, sword);
   // A swordsman's model (sockets and sword clips, scripts/blender/swordplay): its own clips for
   // every sword move, and the separate jian and scabbard. Otherwise the old sword parts, if any.
   const rig = useMemo(() => (loaded && SwordRig.fits(loaded) ? new SwordRig(loaded, gear) : null), [loaded, gear]);
