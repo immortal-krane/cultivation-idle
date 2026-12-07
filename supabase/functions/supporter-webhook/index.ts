@@ -8,12 +8,16 @@
 //   supabase secrets set STRIPE_WEBHOOK_SECRET=whsec_...
 //   supabase functions deploy supporter-webhook --no-verify-jwt
 //
+//   supabase secrets set SUPPORTER_PAYMENT_LINK=plink_...   (the pack's Payment Link id, from Stripe)
+//
 // (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are given to every Edge Function by Supabase itself.)
-// In Stripe, send the events `checkout.session.completed` and `charge.refunded` to this function's URL.
-// The game's Payment Link carries the buyer's account id as `client_reference_id`, which comes back here
-// on the checkout session.
+// In Stripe, send the events `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
+// `charge.refunded` and `charge.dispute.closed` to this function's URL. The game's Payment Link carries
+// the buyer's account id as `client_reference_id`, which comes back here on the checkout session.
+// What each event means is decided in decide.ts (fair-play audit F4): only the pack's own link opens it.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { decide, type StripeEvent } from './decide.ts';
 
 const encoder = new TextEncoder();
 /** How old a signed call may be, in seconds, before it is refused as a replay. */
@@ -44,17 +48,12 @@ async function signatureOk(body: string, header: string | null, secret: string):
   return sigs.some((s) => same(s, expected));
 }
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-type StripeEvent = {
-  type?: string;
-  data?: { object?: { id?: string; client_reference_id?: string | null; payment_status?: string; payment_intent?: string | null; refunded?: boolean } };
-};
-
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return new Response('Not here.', { status: 405 });
   const secret = Deno.env.get('STRIPE_WEBHOOK_SECRET');
-  if (!secret) return new Response('Not set up.', { status: 500 });
+  // Without the pack's link nothing could be told apart: refuse, so Stripe keeps the event and tries again.
+  const link = Deno.env.get('SUPPORTER_PAYMENT_LINK');
+  if (!secret || !link) return new Response('Not set up.', { status: 500 });
 
   const body = await req.text();
   if (!(await signatureOk(body, req.headers.get('Stripe-Signature'), secret))) return new Response('Bad signature.', { status: 401 });
@@ -65,31 +64,20 @@ Deno.serve(async (req) => {
   } catch {
     return new Response('Not JSON.', { status: 400 });
   }
-  const obj = event.data?.object;
+  const decision = decide(event, link);
+  if (decision.kind === 'none') return new Response(decision.why === 'ignored' ? 'Ignored.' : 'Nothing to record.', { status: 200 });
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 
-  if (event.type === 'checkout.session.completed') {
-    const userId = obj?.client_reference_id;
-    // A payment that clears later (a bank transfer) is not paid yet; the card payments this sells are.
-    if (!userId || !UUID.test(userId) || obj?.payment_status !== 'paid') return new Response('Nothing to record.', { status: 200 });
-    // The payment's id, which a refund names; the session's when there is none. Each payment is its own
-    // order (migration 029), so a second payment for an account, or a refund of it, leaves the first alone.
-    const orderId = String(obj.payment_intent ?? obj.id);
-    const { data: recorded, error } = await admin.rpc('record_supporter_purchase', { buyer: userId, paid_order: orderId });
+  if (decision.kind === 'purchase') {
+    const { data: recorded, error } = await admin.rpc('record_supporter_purchase', { buyer: decision.buyer, paid_order: decision.order });
     if (error) return new Response('Could not record it.', { status: 500 });
     // No such account: nothing to record, and Stripe should not keep retrying.
     return new Response(recorded ? 'Recorded.' : 'Nothing to record.', { status: 200 });
   }
 
-  if (event.type === 'charge.refunded') {
-    // Only a refund of the whole payment closes the pack. Kept even when its purchase has not arrived
-    // yet, so the purchase cannot open the pack afterwards.
-    if (!obj?.refunded || !obj.payment_intent) return new Response('Nothing to record.', { status: 200 });
-    const { error } = await admin.rpc('record_supporter_refund', { refunded_order: String(obj.payment_intent) });
-    if (error) return new Response('Could not record it.', { status: 500 });
-    return new Response('Recorded.', { status: 200 });
-  }
-
-  // Anything else Stripe sends is acknowledged and ignored, so it does not keep retrying.
-  return new Response('Ignored.', { status: 200 });
+  // A whole refund, or a dispute the seller lost. Kept even when its purchase has not arrived yet, so
+  // the purchase cannot open the pack afterwards.
+  const { error } = await admin.rpc('record_supporter_refund', { refunded_order: decision.order });
+  if (error) return new Response('Could not record it.', { status: 500 });
+  return new Response('Recorded.', { status: 200 });
 });

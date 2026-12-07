@@ -6809,7 +6809,10 @@ Blossom theme; a mark on the Heavenly Ranking and a name on the supporters list,
 Whether an account has it lives on the server, never in a save: `supporters` (migration 012), written only by the
 payment webhook (`supabase/functions/supporter-webhook`, Stripe Managed Payments, `Stripe-Signature` checked with the
 webhook secret; the Payment Link carries the account as `client_reference_id`)
-with the service role key on the server. Players read their own row and change only `show_mark` and `list_name`;
+with the service role key on the server. Only a checkout from the pack's own Payment Link opens it
+(`SUPPORTER_PAYMENT_LINK`, the plink id; the webhook answers 500 without it so Stripe retries), a delayed payment
+opens it when `checkout.session.async_payment_succeeded` arrives, and a whole refund or a lost dispute
+(`charge.dispute.closed`) closes it (`decide.ts`, fair-play audit F4, 2026-12-07). Players read their own row and change only `show_mark` and `list_name`;
 the functions `supporter_marks_among` and `supporter_names` (migration 014, which replaced two views
 the Supabase advisor called critical) show everyone only what supporters chose. The game reads it at
 sign-in (`platform/supporter.ts`) and keeps it on the device for offline play. Until `VITE_SUPPORTER_CHECKOUT_URL`
