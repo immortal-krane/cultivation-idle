@@ -51,13 +51,23 @@ test.describe('hunting by hand', () => {
     const prey = near.find((f) => f.monsterId !== 'spiritRabbit') ?? near[0];
     const name = MONSTERS[prey.monsterId].name;
     const panel = page.getByRole('region', { name: 'In reach' });
+    // Every line the fight's own toast shows (not the battle-advice line beside it, which a provoked
+    // foe brings up), kept: on a slow phone frame the kill can land after a strike's wait has ended,
+    // and the next line replaces it before the next look (2026-12-07, one run in two on phone-walk).
+    await page.evaluate(() => {
+      const seen: string[] = ((window as unknown as { __toasts: string[] }).__toasts = []);
+      const toast = document.querySelector('.walk-toast:not(.walk-advice)')!;
+      new MutationObserver(() => seen.push(toast.textContent ?? '')).observe(toast, { childList: true, characterData: true, subtree: true });
+    });
+    const fell = new RegExp(`^${name} falls: \\d+ spirit stones`);
+    const hasFallen = () => page.evaluate((src) => (window as unknown as { __toasts: string[] }).__toasts.some((t) => new RegExp(src).test(t)), fell.source);
     // Strike until it falls: each time, from beside it (it moves, and it may be missed).
     await expect(async () => {
+      if (await hasFallen()) return;
       await standBeside(page, prey.uid);
       await expect(panel).toContainText(name, { timeout: 1000 });
       await page.keyboard.press('KeyJ');
-      // The fight's own line, not the battle-advice line beside it (a provoked foe brings that one up).
-      await expect(page.locator('.walk-toast:not(.walk-advice)')).toHaveText(new RegExp(`^${name} falls: \\d+ spirit stones`), { timeout: 1500 });
+      await expect.poll(hasFallen, { timeout: 1500 }).toBe(true);
     }).toPass({ timeout: 40_000 });
     expect((await new AxeBuilder({ page }).include('.walk-mode').withTags(WCAG).analyze()).violations).toEqual([]);
   });

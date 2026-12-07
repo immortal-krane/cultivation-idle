@@ -104,5 +104,5 @@ const MODELS = import.meta.glob('../assets/models/nature/*.glb', { eager: true, 
 
 export function groundModelUrl(model: GroundModel): string | null {
   const hit = Object.entries(MODELS).find(([path]) => path.endsWith(`/${model}.glb`));
-  return hit ? hit[1] : null;
+  return hit?.[1] ?? null;
 }

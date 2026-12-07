@@ -15,6 +15,7 @@ import { effectiveLuck } from '../../engine/systems/luck';
 import { RealmTrialPanel } from './RealmTrial';
 import { HandStorm } from '../HandStorm';
 import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useScrollCue } from '../useScrollCue';
 import { Term } from '../Term';
 import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
 import { ITEM_LIST, ITEMS } from '../../data/items';
@@ -312,7 +313,9 @@ function StageRoad() {
     heading?.scrollIntoView({ block: 'start' });
     heading?.focus({ preventScroll: true });
   };
-  const strip = useRef<HTMLOListElement>(null);
+  // On a phone the strip scrolls sideways: the side that still hides stages fades (seat.css), so a
+  // word cut at the edge reads as more this way, not as broken (owner's phone, 2026-12-07).
+  const strip = useScrollCue<HTMLOListElement>();
   // The stage you stand on, in sight in the strip (only the strip scrolls, never the page).
   useEffect(() => {
     const ol = strip.current;

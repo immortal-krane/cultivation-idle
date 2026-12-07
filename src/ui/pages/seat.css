@@ -59,6 +59,11 @@
 /* The road of stages. */
 .cult-road { display: grid; gap: 8px; }
 .cult-steps { position: relative; list-style: none; margin: 0; padding: 0 0 4px; display: flex; overflow-x: auto; scrollbar-width: thin; }
+/* useScrollCue (CultivationPage) names the sides that still hide stages: fade only those,
+   as the tab strips do (layout.css .tabs), so a stage cut at the edge reads as scrollable. */
+.cult-steps[data-more='start'] { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px); mask-image: linear-gradient(to right, transparent 0, #000 36px); }
+.cult-steps[data-more='end'] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent 100%); }
+.cult-steps[data-more='both'] { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%); mask-image: linear-gradient(to right, transparent 0, #000 36px, #000 calc(100% - 36px), transparent 100%); }
 .cult-step { flex: 1 0 88px; display: grid; justify-items: center; gap: 6px; position: relative; text-align: center; min-width: 0; }
 .cult-step::before { content: ''; position: absolute; top: 9px; left: -50%; right: 50%; height: 2px; background: var(--border-strong); z-index: 0; }
 .cult-step:first-child::before { display: none; }

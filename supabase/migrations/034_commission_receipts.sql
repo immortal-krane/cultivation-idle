@@ -1,7 +1,7 @@
 -- 034: errands done in the Steam edition, paid through the receipts (019) exactly once.
 --
--- PROPOSAL, NOT APPLIED. Written with the Steam prototype (docs/STEAM-UNITY-PLAN.md); the owner runs it
--- against a test project first, never the live one, and only once the Steam edition signs in.
+-- Written with the Steam prototype (docs/STEAM-UNITY-PLAN.md). Live: found applied on 2026-12-07 (run by
+-- hand, so it is not in the migration history); kind, column, index, receipt_json and claim_commission all match.
 --
 -- A commission (src/data/commissions.ts) is claimed by the Steam client when the player finishes it.
 -- The claim is keyed by (account, cultivator slot, commission, sect week), so it can be sent again after

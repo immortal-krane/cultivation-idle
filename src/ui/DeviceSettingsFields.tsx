@@ -56,7 +56,7 @@ export function DeviceSettingsFields({ group = 'all' }: { group?: DeviceGroup })
       {show('sound') && toggle('Mute everything', 'muted', 'Silences effects and music.')}
       {show('motion') && toggle('Visual effects', 'visualEffects', 'Breakthrough ripples, flashes and lightning, and the movement and numbers in a fight.')}
       {show('motion') && toggle('Reduced motion', 'reducedMotion', 'Replaces movement with gentle fades.')}
-      {show('motion') && toggle('Screen edge', 'screenEdge', 'The edge of the screen turns calm while you meditate and warns in Qi Deviation or when your vitality runs low in a fight, with a word in the corner.')}
+      {show('motion') && toggle('Screen edge', 'screenEdge', 'The edge of the screen turns calm while you meditate and warns in Qi Deviation or when your vitality runs low in a fight, naming the warning in the corner.')}
       {show('motion') && toggle('Flashes and shake', 'flashes', 'A foe lit up as it is struck, you shaking when hit, the white of a lightning bolt. Off keeps the rest of the movement.')}
       {show('motion') && (
         <label className="setting-row" key="battleAdvice">

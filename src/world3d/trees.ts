@@ -200,7 +200,7 @@ const MODELS = import.meta.glob('../assets/models/trees/*.glb', { eager: true, q
 
 export function treeModelUrl(model: TreeModel): string | null {
   const hit = Object.entries(MODELS).find(([path]) => path.endsWith(`/${model}.glb`));
-  return hit ? hit[1] : null;
+  return hit?.[1] ?? null;
 }
 
 /**

@@ -151,7 +151,12 @@ export default defineConfig(({ mode }) => {
     },
     resolveId(source: string) {
       const m = /assets\/art\/monsters\/([^/?]+)\.webp\?url$/.exec(source)
-      return m && !itchMonsters.has(m[1]) ? '\0itch-no-portrait' : null
+      if (m && !itchMonsters.has(m[1])) return '\0itch-no-portrait'
+      // itch walks only the cave abode (stage 62 edition rules), so the outdoor models stay out too:
+      // with them the zip passed 1,000 files (2026-12-07). The cave keeps its furniture, the cauldron,
+      // the player, cast, beasts and gear. A model left out reads as "no model" in world3d's lookups.
+      const glb = /assets\/models\/(monsters|townsfolk|trees|nature|buildings)\/([^/?]+)\.glb\?url$/.exec(source)
+      return glb && !(glb[1] === 'buildings' && glb[2] === 'cauldron') ? '\0itch-no-portrait' : null
     },
     load(id: string) {
       return id === '\0itch-no-portrait' ? 'export default undefined' : null

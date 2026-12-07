@@ -34,9 +34,12 @@ export function ScreenEdge() {
   const { screenEdge } = useSettings();
   const mood = screenEdge ? edgeMood(game) : null;
   if (!mood) return null;
+  // Meditating needs no word of its own: the top bar already names it beside Stop, so the colour is
+  // never alone. The word floated over the page there and covered its text (owner's phone,
+  // 2026-12-07). The two warnings keep theirs.
   return (
     <div className={`screen-edge screen-edge-${mood}`} aria-hidden="true">
-      <span className="screen-edge-word">{WORD[mood]}</span>
+      {mood !== 'calm' && <span className="screen-edge-word">{WORD[mood]}</span>}
     </div>
   );
 }

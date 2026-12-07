@@ -153,4 +153,19 @@ test.describe('the Cultivation page', () => {
     await page.getByRole('button', { name: 'Slow to Steady' }).click();
     await expect(pace.getByRole('button', { name: 'Steady' })).toHaveAttribute('aria-pressed', 'true');
   });
+
+  // The owner's phone, 2026-12-07: a "Meditating" word floated over the figure's caption, and the
+  // stage strip cut its stage names off at the screen's edge with nothing to say it scrolls.
+  test('while meditating no corner word covers the page, and a stage strip wider than the screen fades where it hides more', async ({ page }) => {
+    await open(page, (s) => {
+      s.action = { type: 'meditate' };
+    });
+    // The edge is still drawn; the top bar names what you are doing, so the edge needs no word.
+    await expect(page.locator('.screen-edge-calm')).toHaveCount(1);
+    await expect(page.locator('.screen-edge-word')).toHaveCount(0);
+    const steps = page.getByRole('list', { name: /^The road through / });
+    const wider = await steps.evaluate((el) => el.scrollWidth > el.clientWidth + 4);
+    if (wider) await expect(steps).toHaveAttribute('data-more', /^(start|end|both)$/);
+    else await expect(steps).toHaveAttribute('data-more', 'none');
+  });
 });

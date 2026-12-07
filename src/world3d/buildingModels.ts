@@ -664,5 +664,5 @@ const MODELS = import.meta.glob('../assets/models/buildings/*.glb', { eager: tru
 
 export function buildingModelUrl(name: string): string | null {
   const hit = Object.entries(MODELS).find(([path]) => path.endsWith(`/${name}.glb`));
-  return hit ? hit[1] : null;
+  return hit?.[1] ?? null;
 }

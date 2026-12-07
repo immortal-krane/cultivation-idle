@@ -1,6 +1,82 @@
 [
   {
     "date": "2026-12-07",
+    "title": "Lives, legacy and the story",
+    "intro": "Imprint perks that work on their own, bigger late rewards, named spirit roots and a story that waits for your choices",
+    "sections": [
+      {
+        "heading": "Legacy and the Imprint Tree (Legacy page)",
+        "items": [
+          "Every ranked Imprint node now opens its own mechanic that pays off on a life lived again, like First Mountain (the first 30 minutes of meditation run twice as fast) and The Hunter's List (a marked drop is sure after five dry kills).",
+          "New Fortune and Life branches, and 28 new perks, from Borrowed Dawn to Guardian at the Gate.",
+          "Perks work on their own once bought. No more arming them by hand every life or realm.",
+          "A disciple you raised can find you again in a later life. Legacy page → What you carry forward.",
+          "Disciplines: from your second life, take up No Star, Bare Hands or Self-Taught on the end-of-life screen for a lasting reward.",
+          "A watch at the door: when a friend asks at their breakthrough, press Stand guard to give their next try a better chance."
+        ]
+      },
+      {
+        "heading": "Progression",
+        "items": [
+          "Big late rewards keep mattering. Bonuses no longer shrink into one pile, so the final gate, Kingdom, epochs and gold titles are felt again.",
+          "New: Dao Laws, bonds of the heart and friend gifts.",
+          "Every point of luck counts, with no steps, and the odds shown are the odds rolled."
+        ]
+      },
+      {
+        "heading": "Spirit roots (Character page)",
+        "items": [
+          "21 named roots, like Magma, Thunderwood, Chaos and Starfall. Each is found through a deed, recorded in the Codex, and woken for one life.",
+          "Roots that barely did anything now pull their weight."
+        ]
+      },
+      {
+        "heading": "The story",
+        "items": [
+          "Big choices (allegiance, fate, the gate, the ending) always wait for you, however far you climb before they come up.",
+          "Scenes a decision needs are always told. The Codex journal keeps the rest."
+        ]
+      },
+      {
+        "heading": "Combat and dungeons (Combat page)",
+        "items": [
+          "Dungeon runs go on the activity queue, with a number of runs, stop-at-a-drop and keep-heal.",
+          "Six Paths arts: six arts any martial path can use, grown by the Merit and Sin rings.",
+          "\"Worth doing now\" on the Overview, and a \"Getting stronger\" section in the Combat guide.",
+          "The sect board holds five missions at three times the pay."
+        ]
+      },
+      {
+        "heading": "Achievements",
+        "items": [
+          "Treasures Under Heaven: hold all 24 places of the Heavenly Ranking across your lives. Achievements page.",
+          "36 new achievements."
+        ]
+      },
+      {
+        "heading": "Your cave abode (Abode page → Enter your abode)",
+        "items": [
+          "Arranging furniture works on phones. A tap shows the piece, Place here sets it down, and a refused spot says why.",
+          "Willowmere has a walkable ferry, a humped bridge and a turning mill wheel."
+        ]
+      },
+      {
+        "heading": "Fixes and fairness",
+        "items": [
+          "A batch queued while you meditate starts at once, so a bedtime batch works overnight.",
+          "A lost storm no longer refines you again for bolts an earlier one already refined.",
+          "Leaving a dungeon run and coming back is the same fight.",
+          "A new life no longer finds today's caches, glints and travellers waiting again.",
+          "Sect and Calamity shares pay for the realm you held the week you earned them.",
+          "Half an item can no longer be sold, then worn as a whole one.",
+          "The title screen no longer reloads itself every few seconds.",
+          "Void Refinement's storm hits a little harder, so full preparation is no longer a sure thing."
+        ]
+      }
+    ]
+  },
+  {
+    "date": "2026-12-07",
     "title": "Imprints that remember",
     "intro": "The Imprint Tree is reworked: every node now pays off on a life lived again",
     "sections": [
