@@ -17,8 +17,8 @@ import { challengeBlocker, challengeCultivator, rankingRow, trustedBuild, type R
 const SQL = readFileSync('supabase/migrations/005_heavenly_ranking.sql', 'utf8');
 /** The realms past Dao Ancestor widened the checks (migrations 007 and 011). */
 const SQL_BEYOND = readFileSync('supabase/migrations/011_path_beyond.sql', 'utf8');
-/** The power ceiling as it stands: ten thousand times a realm's strength (migration 009). */
-const SQL_CEILING = readFileSync('supabase/migrations/011_path_beyond.sql', 'utf8');
+/** The power ceiling as it stands: ten thousand times a realm's strength (009), a hundred times more at True Eternity (041). */
+const SQL_CEILING = readFileSync('supabase/migrations/041_true_eternity_power_room.sql', 'utf8');
 const NOW = new Date(2026, 10, 3, 12).getTime();
 const ME = { userId: 'me-uuid', slot: 0 };
 
@@ -152,7 +152,7 @@ describe('a board read without its builds', () => {
 
 describe('the list of who looks wrong', () => {
   it('holds the same power ceilings as the game', () => {
-    const sql = readFileSync('supabase/migrations/017_ranking_speed_limits.sql', 'utf8');
+    const sql = readFileSync('supabase/migrations/041_true_eternity_power_room.sql', 'utf8');
     const block = sql.slice(sql.indexOf('select (array['), sql.indexOf(']::numeric[])[for_realm'));
     const numbers = [...block.matchAll(/\d\.\d+e\d+/g)].map((m) => Number(m[0]));
     expect(numbers).toHaveLength(REALMS.length);
