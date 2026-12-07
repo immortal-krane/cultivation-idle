@@ -29,7 +29,7 @@ import { addStability, addTurbulence, purityCap, triggerDeviation } from './circ
 import { fatedDaoId, feedDaos, grantEpiphany, gainInsight, highestDaoLevel, highestOpenDaoPick } from './dao';
 import { addItem, haveAnyGrade, payAnyGrade } from './inventory';
 import { addKarma } from './karma';
-import { effectiveLuck, luckyRoll } from './luck';
+import { effectiveLuck, luckDraws, luckyRoll } from './luck';
 import { changeRelation, duelOdds, duelRival, eligibleRivals } from './rivals';
 import { COMPANION_BY_ID } from '../../data/companions';
 import { fillPronouns } from '../../data/pronouns';
@@ -245,7 +245,8 @@ export function fillText(inst: OpportunityInstance, text: string): string {
 
 /** Probability that a luck check passes at the given luck (see luckyRoll). */
 export function luckCheckOdds(luck: number, difficulty: number): number {
-  const draws = 1 + Math.floor(Math.abs(luck - 50) / 25);
+  // As many draws as luckyRoll takes, between the steps too (the progression rework).
+  const draws = luckDraws(luck);
   // A difficulty past 1 read as a negative chance (a secret realm's sneak, -16% on floor 21).
   const d = Math.max(0, Math.min(1, difficulty));
   return luck >= 50 ? 1 - Math.pow(d, draws) : Math.pow(1 - d, draws);
@@ -263,7 +264,7 @@ export const LUCK_NEVER_SURE = 0.05;
 export function checkDifficulty(base: number, realm: number, luck: number): number {
   const d = Math.min(CHECK_MAX_DIFFICULTY, base + realm * CHECK_RISE_PER_REALM);
   if (luck < 50) return d;
-  const draws = 1 + Math.floor((luck - 50) / 25);
+  const draws = luckDraws(luck);
   return Math.max(d, Math.pow(LUCK_NEVER_SURE, 1 / draws));
 }
 

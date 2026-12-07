@@ -26,13 +26,18 @@ function sample(g: GameContext, n = 20000): number {
 }
 
 describe('Fate Unity luck checks', () => {
-  it('preview moves from 50% to 75% with the Weaver at 70 luck', () => {
+  // Luck counts smoothly since the progression rework: 50 is one draw, every 25 past it one more, and
+  // the points between count for their share, so a pass at difficulty d is 1 - d^(1 + (luck - 50) / 25).
+  const smooth = (luck: number) => 1 - Math.pow(0.5, 1 + (luck - 50) / 25);
+
+  it('preview rises with the Weaver at 70 luck', () => {
     const g = game(70);
     const w = game(70, true);
     expect(checkLuck(g)).toBe(70);
     expect(checkLuck(w)).toBe(80);
-    expect(describeCheck(g, luckCheck, inst).odds).toBeCloseTo(0.5, 5);
-    expect(describeCheck(w, luckCheck, inst).odds).toBeCloseTo(0.75, 5);
+    expect(describeCheck(g, luckCheck, inst).odds).toBeCloseTo(smooth(70), 5);
+    expect(describeCheck(w, luckCheck, inst).odds).toBeCloseTo(smooth(80), 5);
+    expect(describeCheck(w, luckCheck, inst).odds!).toBeGreaterThan(describeCheck(g, luckCheck, inst).odds!);
   });
 
   it('preview equals the outcome probability, with and without the Weaver', () => {
@@ -42,15 +47,16 @@ describe('Fate Unity luck checks', () => {
     }
   });
 
-  it('steps at the 75 luck threshold: just below, at, just above', () => {
+  it('every point of luck counts, with no steps: just below, at and just above 75', () => {
     const odds = (l: number) => luckCheckOdds(l, 0.5);
-    expect(odds(74)).toBeCloseTo(0.5, 5);
+    expect(odds(74)).toBeCloseTo(smooth(74), 5);
     expect(odds(75)).toBeCloseTo(0.75, 5);
-    expect(odds(76)).toBeCloseTo(0.75, 5);
-    // The Weaver puts a 65 base luck on the threshold.
-    expect(describeCheck(game(64, true), luckCheck, inst).odds).toBeCloseTo(0.5, 5);
+    expect(odds(76)).toBeCloseTo(smooth(76), 5);
+    expect(odds(74)).toBeLessThan(odds(75));
+    expect(odds(75)).toBeLessThan(odds(76));
+    // The Weaver's 10 luck counts the same way.
     expect(describeCheck(game(65, true), luckCheck, inst).odds).toBeCloseTo(0.75, 5);
-    expect(describeCheck(game(66, true), luckCheck, inst).odds).toBeCloseTo(0.75, 5);
+    expect(describeCheck(game(64, true), luckCheck, inst).odds).toBeCloseTo(smooth(74), 5);
   });
 
   it('the preview never advances the rng', () => {

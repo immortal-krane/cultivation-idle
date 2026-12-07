@@ -44,7 +44,7 @@ import type { ModifierSource } from '../modifiers';
 import { currentBody } from './ascent';
 import { feedDaos } from './dao';
 import { addItem, haveForCost, payCost } from './inventory';
-import { effectiveLuck } from './luck';
+import { effectiveLuck, luckDraws } from './luck';
 import { nextFloat, randInt } from '../rng';
 import { ITEMS } from '../../data/items';
 import { MONSTERS, REGIONS } from '../../data/combat';
@@ -418,7 +418,8 @@ export function lightIncense(g: GameContext): boolean {
 
 /** The share of rolls at this Luck that reach `difficulty` (luck.ts, luckyRoll: the best or worst of several draws). */
 export function luckChance(luck: number, difficulty: number): number {
-  const draws = 1 + Math.floor(Math.abs(luck - 50) / 25);
+  // As many draws as luckyRoll takes, between the steps too (the progression rework).
+  const draws = luckDraws(luck);
   return luck >= 50 ? 1 - Math.pow(difficulty, draws) : Math.pow(1 - difficulty, draws);
 }
 

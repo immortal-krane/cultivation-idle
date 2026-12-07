@@ -222,7 +222,9 @@ describe('the database', () => {
     expect(sql).toMatch(/play_stats_realm_check check \(realm between 0 and 41\)/);
     expect(sql).toMatch(/grant insert \(eternity\)/);
     expect(sql).toMatch(/grant update \(eternity\)/);
-    for (let r = 0; r <= 41; r++) expect(sql).toContain(ceilingLiteral(r));
+    // The ceilings as they stand now: True Eternity was given a hundred times more room (041).
+    const ceilings = readFileSync('supabase/migrations/041_true_eternity_power_room.sql', 'utf8');
+    for (let r = 0; r <= 41; r++) expect(ceilings).toContain(ceilingLiteral(r));
   });
 });
 

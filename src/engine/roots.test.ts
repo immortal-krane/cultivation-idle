@@ -65,8 +65,9 @@ describe('many roots: a jack of all trades', () => {
   it('every extra root deepens the foundation', () => {
     expect(rootGiftSources(root('metal')).some((s) => s.source.startsWith('Deeper'))).toBe(false);
     const deep = rootGiftSources(root('metal', 'wood', 'water')).find((s) => s.source.startsWith('Deeper'))!;
-    // On top of every other bonus (allhailgingging and Chaim, 2026-12-05), 8% a root past the first.
-    expect(deep.modifiers).toEqual([{ key: 'foundationPct', value: 16 }]);
+    // On top of every other bonus (allhailgingging and Chaim, 2026-12-05), 8% a root past the first,
+    // and 6% insight a root past the first (the progression rework, docs/PROGRESSION_REWORK.md).
+    expect(deep.modifiers).toEqual([{ key: 'foundationPct', value: 16 }, { key: 'insightPct', value: 12 }]);
   });
 
   it('every extra root makes a breakthrough harder', () => {

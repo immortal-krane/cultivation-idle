@@ -122,8 +122,12 @@ describe('the odds the panel shows', () => {
   it('are the odds the storm then plays out', () => {
     // A preparation that is a real gamble: realm gear, a talisman a bolt and a Thunder-Warding Pill.
     const t = realm('Great Ascension');
+    // Every cultivator here holds the same luck: since luck counts point by point (the progression
+    // rework), each seed's own birth luck gave it really different odds from the one the panel was read for.
     const prepared = (seed: number) => {
       const game = atPeak(t, seed);
+      game.state.player.luck = 50;
+      game.state.daily.fortune = 0;
       prepareTribulation(game, t);
       return game;
     };

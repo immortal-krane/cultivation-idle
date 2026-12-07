@@ -235,14 +235,16 @@ describe('crosses between two kinds (roadmap stage 66)', () => {
   });
 });
 
-// Bloodline Ledger (Imprint Tree, stage 69): a pairing written down lays its first egg at once next life.
+// Bloodline Ledger (Imprint Tree, stage 69). Since the passive rework it is a floor on a young's purity
+// (docs/LEGACY-PASSIVE-REWORK.md 5.10) and writes nothing at death; a pairing an older save already
+// carries still lays its first egg at once, once.
 describe('the bloodline ledger', () => {
-  it('records a pairing that laid, and next life its first egg comes at once and a cross quickens', () => {
+  it('no longer writes a pairing at death, and one an older save carries lays at once and a cross quickens', () => {
     const g = game();
     g.state.beasts.owned = [beast(1, 'cloudFox'), beast(2, 'jadeRabbit')];
     g.state.legacy.perks.bloodlineLedger = 1;
     g.state.legacy.carry = { life: { pairings: ['cloudFox+jadeRabbit'] }, picks: {}, active: {} };
-    expect(nextCarry(g.state)?.active.ledger).toEqual({ key: 'cloudFox+jadeRabbit' });
+    expect(nextCarry(g.state)?.active.ledger).toBeUndefined();
     g.state.legacy.carry = { life: {}, picks: {}, active: { ledger: { key: 'cloudFox+jadeRabbit' } } };
     // A cross that would never take on its own.
     g.state.beasts.owned = [beast(1, 'cloudFox', mature, 1), beast(2, 'jadeRabbit', mature, 1)];
