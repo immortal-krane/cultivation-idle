@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { keyBytes } from '../platform/push';
 import { Game } from './game';
 import { upgradeRaw } from './save';
+import { queuePaused } from './systems/activityQueue';
 import { foreseeReminders, REMINDER_HORIZON_SEC } from './systems/reminders';
 
 // Roadmap stage 44, release 4: reminders when the game is closed (supabase/migrations/022_push_reminders.sql).
@@ -29,7 +30,9 @@ describe('reminders the game foresees', () => {
   it('foresees no queue that is not running', () => {
     const g = midGame();
     g.state.activityQueue = [];
-    g.queueTimed('meditate', 2);
+    g.queueTimed('meditate', 2); // A first job queued while resting starts at once (2026-12-07)…
+    g.meditate(); // …so pause it, as the player would.
+    expect(queuePaused(g.state)).toBe(true);
     expect(foreseeReminders(g, 1_800_000_000_000).some((r) => r.kind === 'queue')).toBe(false);
   });
 

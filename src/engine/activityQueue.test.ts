@@ -28,6 +28,38 @@ describe('crafts in the queue', () => {
     expect(queuePaused(s)).toBe(false);
   });
 
+  // The whole-game audit (2026-12-07): a batch queued while meditating sat paused all night. A first job
+  // added while you only meditate starts at once; a queue you paused, still holding jobs, stays paused.
+  it('a first job added while you meditate starts at once', () => {
+    const game = newSimGame(3);
+    const s = game.state;
+    s.activityQueue = [];
+    game.meditate();
+    game.queueCraft(gather.id, 3);
+    expect(queueRunning(s)).toBe(true);
+    expect(s.action).toMatchObject({ type: 'skill', actionId: gather.id });
+  });
+
+  it('a job added to a queue you paused leaves it paused', () => {
+    const game = newSimGame(3);
+    const s = game.state;
+    s.activityQueue = [];
+    game.queueCraft(gather.id, 3);
+    game.meditate(); // Pause
+    game.queueCraft(chop.id, 2);
+    expect(queuePaused(s)).toBe(true);
+    expect(s.activityQueue).toHaveLength(2);
+  });
+
+  it('a first job added while you craft by hand does not take over', () => {
+    const game = newSimGame(3);
+    const s = game.state;
+    s.activityQueue = [];
+    game.startSkill(chop.id);
+    game.queueCraft(gather.id, 3);
+    expect(s.action).toMatchObject({ type: 'skill', actionId: chop.id });
+  });
+
   it('does each job its number of times, then the next, then meditates', () => {
     const game = newSimGame(3);
     const s = game.state;

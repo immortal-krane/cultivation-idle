@@ -1457,12 +1457,27 @@ export class Game implements GameContext {
 
   // ── The activity queue (systems/activityQueue.ts) ──
 
+  /**
+   * Jobs were just added. When the queue was empty and you are only resting (meditating, your default
+   * activity, or nothing), it starts at once: a batch queued at bedtime sat paused all night, since
+   * meditating counted as something started by hand (the whole-game audit, 2026-12-07). A queue that
+   * already held jobs keeps its state, so one you paused stays paused, and a craft or fight you started
+   * by hand is not taken over.
+   */
+  private afterQueued(wasEmpty: boolean): void {
+    const a = this.state.action;
+    const resting = !a || a.type === 'meditate' || ('idle' in a && !!a.idle);
+    if (wasEmpty && resting && !this.sealedIn()) this.runQueue();
+    else this.commit();
+  }
+
   /** Add a craft to the queue: this recipe, so many times. */
   queueCraft(actionId: string, qty: number, opts: { until?: number; keep?: number } = {}): boolean {
+    const wasEmpty = this.state.activityQueue.length === 0;
     const ok = queueCraft(this.state, actionId, qty, opts);
     if (ok) {
       rememberJob(this.state, this.state.activityQueue[this.state.activityQueue.length - 1]);
-      this.commit();
+      this.afterQueued(wasEmpty);
     }
     return ok;
   }
@@ -1472,11 +1487,12 @@ export class Game implements GameContext {
    * already queued will leave, then the batch. Nothing is added unless all of it fits. Returns the jobs added.
    */
   queueBatchPlan(actionId: string, runs: number, opts: { until?: number; keep?: number } = {}): number {
+    const wasEmpty = this.state.activityQueue.length === 0;
     const plan = planBatch(this.state, actionId, runs, opts.keep ?? 0);
     const added = queuePlan(this.state, actionId, plan, { qty: opts.until !== undefined ? 1 : runs, ...opts });
     if (added > 0) {
       rememberJob(this.state, this.state.activityQueue[this.state.activityQueue.length - 1]);
-      this.commit();
+      this.afterQueued(wasEmpty);
     }
     return added;
   }
@@ -1494,18 +1510,20 @@ export class Game implements GameContext {
 
   /** Add a fight to the queue: so many kills of this beast. */
   queueFight(regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number; until?: { itemId: string; qty: number } } = {}): boolean {
+    const wasEmpty = this.state.activityQueue.length === 0;
     const ok = queueFight(this.state, regionId, monsterId, qty, opts);
     if (ok) {
       rememberJob(this.state, this.state.activityQueue[this.state.activityQueue.length - 1]);
-      this.commit();
+      this.afterQueued(wasEmpty);
     }
     return ok;
   }
 
   /** Add dungeon runs to the queue (Kit, 2026-12-06), stopping early as a run started by hand can. */
   queueDungeon(dungeonId: string, runs: number, opts: { keepHeal?: number; until?: { itemId: string; qty: number }; chaos?: boolean } = {}): boolean {
+    const wasEmpty = this.state.activityQueue.length === 0;
     const ok = queueDungeon(this.state, dungeonId, runs, opts);
-    if (ok) this.commit();
+    if (ok) this.afterQueued(wasEmpty);
     return ok;
   }
 
@@ -1542,10 +1560,11 @@ export class Game implements GameContext {
   }
 
   private loadJobs(jobs: RoutineJob[]): number {
+    const wasEmpty = this.state.activityQueue.length === 0;
     const added = loadPlanned(this.state, planRoutine(this.state, jobs));
     if (added) {
       if (queueWaiting(this.state)) this.runQueue();
-      else this.commit();
+      else this.afterQueued(wasEmpty);
     }
     return added;
   }
@@ -1589,8 +1608,9 @@ export class Game implements GameContext {
 
   /** Add an activity to the queue for so many hours, or until it stops by itself (0). */
   queueTimed(activity: TimedActivity, hours: number, daoId?: DaoId): boolean {
+    const wasEmpty = this.state.activityQueue.length === 0;
     const ok = queueTimed(this.state, activity, hours, daoId);
-    if (ok) this.commit();
+    if (ok) this.afterQueued(wasEmpty);
     return ok;
   }
 
