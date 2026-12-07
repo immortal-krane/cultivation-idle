@@ -999,7 +999,7 @@ export class Game implements GameContext {
     if (opts.nature) chooseOwnNature(this.state, opts.nature);
     // Each life draws its own origin, and begins its story from the prologue.
     // A life born after the story's end is born into the world it made, and is not told it again.
-    this.state.story = { origin: rollOrigin(this.state), seen: prologueRead ? ['p0'] : [], queue: [], choices: {}, world: this.state.legacy.seal ?? null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {} };
+    this.state.story = { origin: rollOrigin(this.state), seen: prologueRead ? ['p0'] : [], queue: [], choices: {}, world: this.state.legacy.seal ?? null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {}, at: {} };
     // A first life starts its introductions over; a later one keeps those already read (audit AD-0138).
     beginTutorial(this.state);
     this.state.lastUpdate = now;

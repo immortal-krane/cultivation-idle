@@ -47,7 +47,33 @@ export type StoryTrigger =
   | { kind: 'skill'; skill: string }
   | { kind: 'heartDemon' }
   /** A Dao companion at your side. */
-  | { kind: 'partner' };
+  | { kind: 'partner' }
+  /** Whichever of these comes first: an optional road into a scene, or the climb that stands in for it. */
+  | { kind: 'any'; of: StoryTrigger[] };
+
+/**
+ * Where this cultivator stands, read when a line or a choice is shown: who they are, whom they serve
+ * and what they have already chosen. Every field must hold. Affiliation is the sect they belonged to
+ * when the scene was told (systems/story.ts keeps it), so a replay reads as it happened.
+ */
+export interface StoryCond {
+  origin?: OriginId[];
+  /** 'none': no sect. 'palace': the Blood Moon Palace. 'sect': any other sect. */
+  sect?: ('none' | 'sect' | 'palace')[];
+  /** Choices made, every one of them (as StoryBeat.if). */
+  if?: { beat: string; choice: string[] }[];
+  /** At least one of these choices. */
+  ifAny?: { beat: string; choice: string[] }[];
+  /** Scenes already told, all of them. */
+  seen?: string[];
+  /** At least one of these scenes told. */
+  seenAny?: string[];
+  /** Scenes not told. */
+  notSeen?: string[];
+}
+
+/** The kinds of decision the player keeps however far they climb before answering (systems/story.ts, held). */
+export type Pivotal = 'allegiance' | 'fate' | 'gate' | 'ending';
 
 /** What a choice does, beyond being remembered. Small: the story should not be a stat source. */
 export interface StoryEffect {
@@ -57,7 +83,7 @@ export interface StoryEffect {
   stones?: number;
   /** Added to every element of the spirit root. */
   rootPurity?: number;
-  /** Pills given up, up to this many, the cheapest healing pills first. */
+  /** Healing pills given, exactly this many (the cheapest first). The choice waits until you hold them. */
   healingPills?: number;
   /** The story's end: how every life after this one finds the world. */
   seal?: 'open' | 'throne';
@@ -75,12 +101,21 @@ export interface StoryChoice {
    * so no road it leads to is new and none is lost.
    */
   earned?: { route: import('./routes').RouteId; label: string; result: string[] }[];
+  /** Offered only where this holds (an origin's own answer, evidence in hand, a sect's way). */
+  needs?: StoryCond;
+  /**
+   * The same choice said another way where its condition holds, first match wins: a Palace disciple
+   * reports to their own master, evidence changes how mercy is offered. The road it opens is the same.
+   */
+  ways?: { when: StoryCond; label?: string; result?: string[] }[];
 }
 
 export interface StoryLine {
   /** Who speaks. Absent for narration. */
   who?: string;
   text: string;
+  /** Said only where this holds: one exchange that changes with what this cultivator did. */
+  when?: StoryCond;
 }
 
 export interface StoryBeat {
@@ -121,6 +156,20 @@ export interface StoryBeat {
    * to a stretch of the story they have left behind does not open late and out of place.
    */
   before?: number;
+  /** Not told once any of these has been: the other telling of the same clue. */
+  unless?: string[];
+  /**
+   * A decision that belongs to the player: never answered for them, however far they climb before
+   * it is asked (systems/story.ts). The scenes that hang on it wait with it.
+   */
+  pivotal?: Pivotal;
+  /** A scene that sets up a decision: told even if climbed past, so the question never comes cold. */
+  hold?: boolean;
+  /**
+   * What the journal records once this scene is told, where the condition holds: the link between a
+   * decision and what came of it. Never shown before the scene, so nothing is spoiled.
+   */
+  learned?: { when: StoryCond; note: string }[];
   lines: StoryLine[];
   choices?: StoryChoice[];
 }
@@ -217,7 +266,7 @@ const ORIGIN_BEATS: StoryBeat[] = [
     lines: [tell('A rumour in the market: the Blood Moon Palace’s Steward Lu buys up debts, but only from families with a gifted child.')],
   },
   {
-    id: 'debt_3', act: 1, origin: 'debt', mark: 'talk', title: 'Steward Lu', when: { kind: 'auctionWon' }, after: ['debt_2'],
+    id: 'debt_3', act: 1, origin: 'debt', mark: 'talk', title: 'Steward Lu', when: { kind: 'auctionWon' }, after: ['debt_2'], unless: ['debt_3b'],
     lines: [
       tell('Someone bid against you all the way, and lost. He finds you afterwards in the hall: a soft man in silk, with a ledger under his arm.'),
       say('Steward Lu', 'Congratulations, {name}. Yes, I know your name. I wrote it down myself, years ago, in this very book. Under "useless".'),
@@ -225,7 +274,16 @@ const ORIGIN_BEATS: StoryBeat[] = [
     ],
   },
   {
-    id: 'debt_4', act: 1, origin: 'debt', mark: 'choice', title: 'A price in the ledger', when: { kind: 'realm', min: 2 }, after: ['debt_3'], default: 'wait',
+    // The same clue for one who never won at auction: a clerk who wrote the entry (the story rework).
+    id: 'debt_3b', act: 1, origin: 'debt', mark: 'talk', title: 'The ledger clerk', when: { kind: 'realm', min: 2 }, after: ['debt_2'], unless: ['debt_3'],
+    lines: [
+      tell('In a market teahouse a thin clerk with ink on his cuffs hears your family’s name and goes white. He kept the Blood Moon Palace’s debt ledgers for six years, until he lost a finger for a mistake in one.'),
+      say('The clerk', 'Steward Lu bought your family’s debt himself. I wrote the entry. Three times what it was worth, and a line he made me copy exactly: “The child is useless. Watch it anyway.”'),
+      say('The clerk', 'He watches every name in that book. If you have a root now, he knows. Expect a letter.'),
+    ],
+  },
+  {
+    id: 'debt_4', act: 1, origin: 'debt', mark: 'choice', title: 'A price in the ledger', when: { kind: 'realm', min: 2 }, afterAny: ['debt_3', 'debt_3b'], default: 'wait',
     lines: [
       tell('A letter arrives with the Palace’s seal. Steward Lu, all courtesy, offers to sell you back one member of your family. Your sibling, he suggests. The price is 3,000 spirit stones, today only.'),
       tell('One, now. Or none, and a chance at all of them later, if you are strong enough to take them.'),
@@ -274,7 +332,7 @@ const ORIGIN_BEATS: StoryBeat[] = [
     ],
   },
   {
-    id: 'lostMaster_3', act: 1, origin: 'lostMaster', mark: 'talk', title: 'Elder Fang', when: { kind: 'sect' }, after: ['lostMaster_2'],
+    id: 'lostMaster_3', act: 1, origin: 'lostMaster', mark: 'talk', title: 'Elder Fang', when: { kind: 'sect' }, after: ['lostMaster_2'], unless: ['lostMaster_3b'],
     lines: [
       tell('On your first day in {sect}, an elder you have never met asks to see your breathing.'),
       say('Elder Fang', 'Interesting. Very interesting. That third breath, the one that turns back on itself: who taught you that?'),
@@ -283,8 +341,18 @@ const ORIGIN_BEATS: StoryBeat[] = [
     ],
   },
   {
+    // Elder Fang for one who joined no sect: he comes looking (the story rework).
+    id: 'lostMaster_3b', act: 1, origin: 'lostMaster', mark: 'talk', title: 'Elder Fang', when: { kind: 'realm', min: 2 }, after: ['lostMaster_2'], unless: ['lostMaster_3'],
+    lines: [
+      tell('A sect elder you have never met is waiting on the foothill road, as if he had been there a while. His robes are a sect’s you do not belong to. He asks to see your breathing.'),
+      say('Elder Fang', 'Interesting. That third breath, the one that turns back on itself: who taught you that? An old master, you say. Did they ever write to you? No? How sad.'),
+      say('Elder Fang', 'I am Elder Fang. I keep rooms in the town below, for my sins. Come and see me if you ever want to talk about your master. Often.'),
+      tell('He smiles the whole time. You do not go, unless you have to.'),
+    ],
+  },
+  {
     // Once only a place; now a choice, so the Lost Master's thread branches like the others.
-    id: 'lostMaster_4', act: 1, origin: 'lostMaster', mark: 'choice', title: 'Song’s cave', when: { kind: 'realm', min: 2 }, after: ['lostMaster_3'], default: 'keep',
+    id: 'lostMaster_4', act: 1, origin: 'lostMaster', mark: 'choice', title: 'Song’s cave', when: { kind: 'realm', min: 2 }, afterAny: ['lostMaster_3', 'lostMaster_3b'], default: 'keep',
     lines: [
       tell('You find Master Song’s old cave abode at last, high in the foothills, its door grown over with moss.'),
       tell('Inside there is almost nothing, as if it was cleared in a hurry. On the back wall, a stele has been half chiselled away. What is left reads: "…the road is closed above. Whoever reads this, do not…"'),
@@ -389,7 +457,7 @@ const ORIGIN_BEATS: StoryBeat[] = [
     ],
   },
   {
-    id: 'dyingSibling_3', act: 1, origin: 'dyingSibling', mark: 'writing', title: 'The recipe', when: { kind: 'skill', skill: 'alchemy' }, after: ['dyingSibling_2'],
+    id: 'dyingSibling_3', act: 1, origin: 'dyingSibling', mark: 'writing', title: 'The recipe', when: { kind: 'skill', skill: 'alchemy' }, after: ['dyingSibling_2'], unless: ['dyingSibling_3b'],
     lines: [
       tell('Your first real alchemy text has a chapter on wasting illnesses, and in it, word for word, is Doctor Kuang’s tonic.'),
       tell('Except the book does not call it a cure. It calls it the slow form of Withering Root Powder, and notes, in the margin, that it is used "to dim a spirit root so that it cannot be found".'),
@@ -397,13 +465,22 @@ const ORIGIN_BEATS: StoryBeat[] = [
     ],
   },
   {
-    id: 'dyingSibling_4', act: 1, origin: 'dyingSibling', mark: 'choice', title: 'Lan or the truth', when: { kind: 'realm', min: 2 }, after: ['dyingSibling_3'], default: 'truth',
+    // The same truth for one who never took up Alchemy: an apothecary's order book (the story rework).
+    id: 'dyingSibling_3b', act: 1, origin: 'dyingSibling', mark: 'writing', title: 'The apothecary’s book', when: { kind: 'realm', min: 2 }, after: ['dyingSibling_2'], unless: ['dyingSibling_3'],
     lines: [
-      tell('Without the tonic Lan is better, and then worse: the damage is done, and the body is fighting it. Your healing pills would hold the line for a season.'),
+      tell('The apothecary who sells Doctor Kuang his herbs writes down every order, because her mother did. You ask to see the book, and she is glad of the company.'),
+      tell('Every month for a year, the same six herbs for Lan’s tonic. Five are in any physician’s chest. The sixth, withering root, is no medicine at all. Beside it, in the mother’s old hand: “For dimming a root so it cannot be found. Sell only to the Court’s people.”'),
+      tell('You read it four times. Then you go home and pour the tonic into the river.'),
+    ],
+  },
+  {
+    id: 'dyingSibling_4', act: 1, origin: 'dyingSibling', mark: 'choice', title: 'Lan or the truth', when: { kind: 'realm', min: 2 }, afterAny: ['dyingSibling_3', 'dyingSibling_3b'], default: 'truth',
+    lines: [
+      tell('Without the tonic Lan is better, and then worse: the damage is done, and the body is fighting it. Five healing pills would hold the line for a season.'),
       tell('Or you could go after Kuang now, while the trail is fresh, and trust Lan to hold on.'),
     ],
     choices: [
-      { id: 'pills', label: 'Spend your healing pills on Lan', effect: { healingPills: 5, karma: 5 }, result: ['You sit by the bed and feed them one at a time. Lan complains about the taste, which is the best thing you have heard in a year.'] },
+      { id: 'pills', label: 'Give Lan five healing pills', effect: { healingPills: 5, karma: 5 }, result: ['You sit by the bed and feed them one at a time, all five. Lan complains about the taste, which is the best thing you have heard in a year.'] },
       { id: 'truth', label: 'Go after the truth first', result: ['"Go," Lan says. "Find out who did this. I am not going anywhere." It is meant as a joke. Neither of you laughs.'] },
     ],
   },
@@ -570,37 +647,68 @@ const ACT_ONE: StoryBeat[] = [
     ],
   },
   {
-    // Act I's turning: who stands with you in Act II. Your sect, or nobody but the Pill Fox.
-    id: 'a1_who_to_tell', act: 1, mark: 'choice', title: 'Who to tell', when: { kind: 'sect' }, after: ['a1_core'], default: 'keep', before: 5,
+    // Act I's turning: who you trust with the rings. It decides who brings you the next clue, who
+    // expects a favour, and what evidence is on the table at the war council (the story rework).
+    // Asked in a sect, or at Middle Core Formation by one who joined none: nobody is skipped.
+    id: 'a1_who_to_tell', act: 1, mark: 'choice', title: 'Who to tell', when: { kind: 'any', of: [{ kind: 'sect' }, { kind: 'stage', realm: 3, stage: 1 }] }, after: ['a1_core'], default: 'keep', before: 5, pivotal: 'allegiance',
     lines: [
-      tell('You keep the nine rings wrapped in cloth at the bottom of your pack, and you cannot stop thinking about them. Someone above the clouds is removing people like you. Someone in {sect} might know who.'),
-      tell('Or someone in {sect} might be one of them. Elders have carried that mark before. Hei Yan knelt in the mud to a man in clean white robes.'),
+      tell('You keep the nine rings wrapped in cloth at the bottom of your pack, and you cannot stop thinking about them. Someone above the clouds is removing people like you.'),
+      { text: 'You think of Hei Yan, kneeling in the mud to a man in clean white robes, as the old healer told it.', when: { origin: ['burnedVillage'] } },
+      { text: 'You think of Steward Lu, who wrote your name in his ledger with perfect courtesy and never once looked up.', when: { origin: ['debt'] } },
+      { text: 'You think of Elder Fang, who smiled the whole time he asked about your master.', when: { origin: ['lostMaster'] } },
+      { text: 'You think of Lady Mei, who wore a mask over a mask over a mask.', when: { origin: ['prophecy'] } },
+      { text: 'You think of Doctor Kuang, who was kind to Lan for a whole year.', when: { origin: ['dyingSibling'] } },
+      { text: 'You think of Pale Hand Shen, who was gentle, and sad, and very fast.', when: { origin: ['stolenRoot'] } },
+      { text: 'Someone in {sect} might know who. Or someone in {sect} might be one of them. Elders have carried that mark before.', when: { sect: ['sect'] } },
+      { text: 'Your Palace’s elders will know who; the crescent and the rings have been seen together. That may be the trouble. Elders have carried that mark before.', when: { sect: ['palace'] } },
+      { text: 'You have no sect to ask. You do have two people at the Martial Stage who have never lied to you: Gu Yan, who is always there, and Jiang Wanyin, who says what she thinks.', when: { sect: ['none'] } },
+      tell('Whoever you tell will be in this with you. Whoever you do not tell, you will have to buy what you need from.'),
     ],
     choices: [
       {
         id: 'tell',
         label: 'Take the rings to the elders of {sect}',
+        ways: [
+          {
+            when: { sect: ['none'] },
+            label: 'Show the rings to Gu Yan and Jiang Wanyin',
+            result: [
+              'Gu Yan turns the cloth over in his big hands and says nothing for a long time. Jiang Wanyin says a great deal, most of it about what she will do to whoever made the mark.',
+              '“Then we watch your back,” Gu Yan says at last. “Both of us. It is what we are good at.”',
+            ],
+          },
+          {
+            when: { sect: ['palace'] },
+            result: [
+              'The Palace elder unwraps the cloth, and his face closes like a door.',
+              '“Where did you find this?” he asks, very quietly. You tell him. He folds the cloth over the rings and pushes it back across the table as if it burned. “Never show this to anyone outside this room. You are not the first disciple to bring us one of these. You are the first who lived to.” You are not sure whether that is a kindness.',
+            ],
+          },
+        ],
         result: [
           'The white-bearded elder who joked about the ceiling above the ceiling unwraps the cloth, and stops joking.',
-          '"Put that away," he says, very quietly, "and never show it to anyone outside this room. You are not the first to bring us one of these. You are the first who lived to."',
+          '“Put that away,” he says, very quietly, “and never show it to anyone outside this room. You are not the first to bring us one of these. You are the first who lived to.”',
         ],
       },
       {
         id: 'keep',
-        label: 'Keep them to yourself',
+        label: 'Keep them to yourself, and find out alone',
         result: [
           'You keep the cloth at the bottom of your pack and your mouth shut. If you cannot know who to trust, you will trust no one, and find out what you need some other way.',
-          'Word gets round, somehow, that you are asking careful questions. A week later a note is pushed under your door in a very elegant hand: "Information is expensive. Curiosity is more so. Come and see me. M."',
+          'Word gets round, somehow, that you are asking careful questions. A week later a note is pushed under your door in a very elegant hand: “Information is expensive. Curiosity is more so. Come and see me. M.”',
         ],
       },
     ],
   },
   {
-    id: 'a1_sect_wing', act: 1, mark: 'talk', title: 'Under the sect’s wing', when: { kind: 'sect' }, after: ['a1_who_to_tell'], before: 5,
+    id: 'a1_sect_wing', act: 1, mark: 'talk', title: 'Someone at your back', when: { kind: 'any', of: [{ kind: 'sect' }, { kind: 'stage', realm: 3, stage: 1 }] }, after: ['a1_who_to_tell'], before: 5,
     if: [{ beat: 'a1_who_to_tell', choice: ['tell'] }],
     lines: [
-      tell('Afterwards, small things change. A senior sister falls into step beside you on the road to the market and does not explain why. Your door has a ward on it that you did not put there.'),
-      say('The elder', 'Cultivate. Grow strong. When you are strong enough to be told the rest, we will tell you. Until then {sect} stands at your back, and that is more than most of the ones who carried those rings ever had.'),
+      { text: 'Afterwards, small things change. A senior sister falls into step beside you on the road to the market and does not explain why. Your door has a ward on it that you did not put there.', when: { sect: ['sect'] } },
+      { who: 'The elder', text: 'Cultivate. Grow strong. When you are strong enough to be told the rest, we will tell you. Until then {sect} stands at your back, and that is more than most of the ones who carried those rings ever had.', when: { sect: ['sect'] } },
+      { text: 'Afterwards, small things change. A senior brother falls into step beside you in the Palace’s red galleries. Your door has a ward on it that you did not put there. You are not sure it is there to keep anything out.', when: { sect: ['palace'] } },
+      { text: 'Afterwards, Gu Yan takes to doing his morning forms outside your door, and Jiang Wanyin takes to telling anyone who lingers near it to move along.', when: { sect: ['none'] } },
+      { who: 'Jiang Wanyin', text: 'I have seen that mark before. On the saddle of a Blood Moon rider, the year the flood took the lower villages. When we find out who made it, I want to be there.', when: { sect: ['none'] } },
     ],
   },
   {
@@ -609,21 +717,30 @@ const ACT_ONE: StoryBeat[] = [
     lines: [
       tell('The note leads to a pill shop in a back street, and behind the counter, a young woman with a fox’s smile and a fox’s eyes, weighing powders on a tiny brass scale.'),
       say('Mo Qingyu', 'Mo Qingyu. The Pill Fox, people say, which is unkind, because foxes give nothing away and I sell everything. Including, today, a little advice, for free.'),
-      say('Mo Qingyu', 'The thing in your pack. Do not show it to your sect, or to anyone in white robes. When you want to know who made it, come back with stones. I will be here. I am always here.'),
+      say('Mo Qingyu', 'The thing in your pack. Do not show it to any sect, or to anyone in white robes. When you want to know who made it, come back with stones. I will be here. I am always here.'),
     ],
   },
 ];
 
 // ── Act II: The Severed Sky ───────────────────────────────────────
 //
-// Nascent Soul to Void Refinement (realms 4 to 6). The road splits at Xue Wuhen's question: help
-// him spy on his father (the spy road), or tell your sect (the war road, where you meet him on the
-// field and decide his fate). Both meet at the Blood Moon war, told three ways. Act I's choice of
-// who to tell decides how the Pill Fox deals with you. Each beat is passed by, unshown, for a
-// cultivator already past its realm when it was written (`before`).
+// Nascent Soul to Void Refinement (realms 4 to 6). The road splits three ways at Xue Wuhen's
+// question (the story rework, 2026-12-07): help him from inside the Palace (the spy road), take what
+// he said to the coalition (the war road, where you meet him on the field and decide his fate), or
+// warn his father (the Palace road). Every road crosses the convoy at Willow Ford, where you save a
+// witness or take the Palace's orders, and every road meets again in the Palace archive after the
+// war, with what each one carried there. Act I's choice of who to tell decides who vouches for you.
+// Each beat is passed by, unshown, for a cultivator already past its realm (`before`), except the
+// decisions that belong to the player and what hangs on them (`pivotal`, systems/story.ts).
 
 const ON_SPY = [{ beat: 'a2_wuhen_choice', choice: ['help'] }];
 const ON_WAR = [{ beat: 'a2_wuhen_choice', choice: ['sect'] }];
+const ON_WARN = [{ beat: 'a2_wuhen_choice', choice: ['warn'] }];
+/** What you did at Willow Ford: kept a witness alive, or took the Palace's orders. */
+const WITNESS = [{ beat: 'a2_convoy', choice: ['wounded'] }];
+const ORDERS = [{ beat: 'a2_convoy', choice: ['courier'] }];
+const TOLD = [{ beat: 'a1_who_to_tell', choice: ['tell'] }];
+const KEPT = [{ beat: 'a1_who_to_tell', choice: ['keep'] }];
 
 const ACT_TWO: StoryBeat[] = [
   {
@@ -667,25 +784,49 @@ const ACT_TWO: StoryBeat[] = [
     lines: [
       tell('He comes alone, at night, through a window you were sure was warded. Xue Wuhen, the Traceless Blood, the Palace Master’s son. He sits on your sill as if it were his.'),
       say('Xue Wuhen', 'Peace. If I wanted you dead, you would have woken up that way. I came to ask a question.'),
-      say('Xue Wuhen', 'My father serves something he will not name. He kneels to it in a room I am not allowed into, and when he comes out he burns villages. I want to know what it is. I think you do too. I have seen what you carry in your pack.'),
+      { who: 'Xue Wuhen', text: 'You wear my father’s crescent, so I will ask it quietly. He kneels to something he will not name, in a room even his son is not allowed into, and when he comes out he burns villages.', when: { sect: ['palace'] } },
+      { who: 'Xue Wuhen', text: 'My father serves something he will not name. He kneels to it in a room I am not allowed into, and when he comes out he burns villages.', when: { sect: ['none', 'sect'] } },
+      say('Xue Wuhen', 'I want to know what it is. I think you do too. I have seen what you carry in your pack.'),
     ],
   },
   {
-    id: 'a2_wuhen_choice', act: 2, mark: 'choice', title: 'Father and son', when: { kind: 'stage', realm: 4, stage: 2 }, after: ['a2_xue_wuhen'], default: 'sect', before: 5,
+    id: 'a2_wuhen_choice', act: 2, mark: 'choice', title: 'Father and son', when: { kind: 'stage', realm: 4, stage: 2 }, after: ['a2_xue_wuhen'], default: 'sect', before: 5, pivotal: 'allegiance',
     lines: [
       say('Xue Wuhen', 'Help me. I can get you inside the Palace, into the room he kneels in. Nobody else alive could.'),
-      tell('Or you could send him back out of the window, and tell {sect} that the Palace Master’s son is offering to betray his father. A war is coming either way. The question is which side of the wall you will be standing on.'),
+      { text: 'Or you could send him back out of the window and take what he said to {sect} and the sects gathering with it. Or you could take it to his father, and see what a Palace Master pays for his son’s treason.', when: { sect: ['sect'] } },
+      { text: 'Or you could send him back out of the window and carry what he said to the coalition Jiang Wanyin is gathering at the Azure Cloud Sword Sect. Or you could take it to his father, and see what a Palace Master pays for his son’s treason.', when: { sect: ['none'] } },
+      { text: 'Or you could report him to your Palace Master, as a disciple is sworn to. Or you could carry what he said across the lines, to the sects gathering against your own.', when: { sect: ['palace'] } },
+      tell('A war is coming either way. The question is which side of the wall you will be standing on, and who will know you stood there.'),
     ],
     choices: [
       {
         id: 'help',
-        label: 'Help him spy on his father',
-        result: ['Xue Wuhen smiles for the first time, and it makes him look very young.', '"Three nights from now," he says. "Wear something dark. And whatever you see in that room, do not make a sound."'],
+        label: 'Go into the Palace with him, in secret',
+        result: ['Xue Wuhen smiles for the first time, and it makes him look very young.', '“Three nights from now,” he says. “Wear something dark. And whatever you see in that room, do not make a sound.”'],
       },
       {
         id: 'sect',
         label: 'Send him away, and tell {sect}',
-        result: ['He does not argue. "I thought you might," he says, and is gone from the sill without a sound.', 'The elders hear you out in silence. By morning the sect is preparing for war, and somewhere in the Blood Moon Palace, a son is deciding what he will do when it comes.'],
+        ways: [
+          {
+            when: { sect: ['none'] },
+            label: 'Send him away, and take what he said to the coalition',
+            result: ['He does not argue. “I thought you might,” he says, and is gone from the sill without a sound.', 'Jiang Wanyin hears you out in the hall of the Azure Cloud Sword Sect with her arms folded. “The Palace Master’s own son,” she says. “Then they are already rotting from the inside.” By morning you have a place in the coalition’s vanguard.'],
+          },
+          {
+            when: { sect: ['palace'] },
+            label: 'Go over to the coalition with what he said',
+            result: ['He does not argue. “I thought you might,” he says. “Most of us only dream of leaving.”', 'You leave the Palace that night with your sword and nothing else. At the coalition’s gate they nearly kill you for the crescent on your robe, until Jiang Wanyin hears what you have brought them and tells them to put their swords away.'],
+          },
+        ],
+        result: ['He does not argue. “I thought you might,” he says, and is gone from the sill without a sound.', 'The elders hear you out in silence. By morning the sect is preparing for war, and somewhere in the Blood Moon Palace, a son is deciding what he will do when it comes.'],
+      },
+      {
+        id: 'warn',
+        label: 'Warn the Palace Master what his son is planning',
+        effect: { karma: -6 },
+        ways: [{ when: { sect: ['palace'] }, label: 'Report him to your Palace Master, as you are sworn to' }],
+        result: ['Xue Ming hears you out without moving. When you finish he is quiet for a long time, and then he thanks you, very courteously.', 'You are still in the hall when the guards go past on the stairs toward his son’s rooms. They do not hurry.'],
       },
     ],
   },
@@ -704,8 +845,72 @@ const ACT_TWO: StoryBeat[] = [
     id: 'a2_war_council', act: 2, mark: 'talk', title: 'The council of war', when: { kind: 'stage', realm: 4, stage: 3 }, after: ['a2_wuhen_choice'], before: 5, if: ON_WAR,
     lines: [
       tell('The sects meet in the great hall of the Azure Cloud Sword Sect: six banners, six masters, and a great many elders who have spent centuries disliking each other.'),
+      { text: 'Every head turns when you walk in with the Blood Moon crescent still on your robe. A Thunder Monastery elder half draws his blade.', when: { sect: ['palace'] } },
       say('Jiang Wanyin', 'The Palace burned three villages in one night. We can talk about who disliked whom in the year of the flood afterwards. I say we go to them before they come to us.'),
-      tell('They agree, in the end, mostly because Jiang Wanyin does not sit down until they do. You are given a place in the vanguard. Across the hall, a white-bearded elder of {sect} catches your eye, and nods once.'),
+      { text: 'Then the white-bearded elder of {sect} sets a lacquered box on the table and opens it. Inside, on old silk, lie nine-ringed tokens taken from people who did not live to bring them. Yours is the newest. The hall goes quiet.', when: { sect: ['sect'], if: TOLD } },
+      { text: 'Gu Yan stands up at the back, because nobody else will, and tells the hall what you showed him. Jiang Wanyin backs him. Nobody laughs at the turnip from the Martial Stage after that.', when: { sect: ['none'], if: TOLD } },
+      { text: 'Nobody here knows what is in your pack. A boy brings you a folded note in a very elegant hand: “Six banners. Two of their masters bought from me this month. Do not sit near either. M.”', when: { if: KEPT } },
+      { who: 'Jiang Wanyin', text: 'This one came over from the Palace with the son’s own words. That is more than any of you have done. Sit down.', when: { sect: ['palace'] } },
+      tell('They agree, in the end, mostly because Jiang Wanyin does not sit down until they do. You are given a place in the vanguard.'),
+    ],
+    learned: [
+      { when: { if: TOLD, sect: ['sect', 'none'] }, note: 'Because you shared the rings, someone stood up for you at the council of war, with evidence of their own.' },
+      { when: { if: KEPT }, note: 'Because you kept the rings to yourself, nobody at the council could vouch for you; the Pill Fox warned you which masters to avoid.' },
+    ],
+  },
+  // The Palace road.
+  {
+    id: 'a2_warn_palace', act: 2, mark: 'scene', title: 'The Palace Master’s gratitude', when: { kind: 'stage', realm: 4, stage: 3 }, after: ['a2_wuhen_choice'], before: 5, if: ON_WARN,
+    lines: [
+      tell('Xue Ming keeps his word. You are given rooms in the Palace, a red sash that opens doors, and the run of his order-house: a long hall of shelves where the Palace keeps every order it has ever been given.'),
+      tell('The crescent seals the top of each one. At the foot of each, under the Palace Master’s own mark, is a second seal: nine rings, each through the next. The orders did not begin in this Palace. They only passed through it.'),
+      tell('From the hall’s high windows you can see the Red Tower, where they have put his son. On the third evening Xue Wuhen is at its window, looking down at you. He does not look away first.'),
+      { text: 'The coalition hears where you are within the week. A letter comes from Jiang Wanyin with no greeting and one line: “So that is which side.”', when: { sect: ['none', 'sect'] } },
+    ],
+  },
+  // Every road crosses Willow Ford: a witness, or the Palace's orders.
+  {
+    id: 'a2_convoy', act: 2, mark: 'choice', title: 'The convoy at Willow Ford', when: { kind: 'stage', realm: 4, stage: 3 }, afterAny: ['a2_spy_palace', 'a2_war_council', 'a2_warn_palace'], default: 'wounded', before: 5, pivotal: 'fate',
+    lines: [
+      { text: 'Two nights after the room with no handle, Xue Wuhen wakes you. “My father sends his orders north tonight. The courier rides with the riders who will fall on the coalition’s wounded at Willow Ford. I can be in one place. You choose the other.”', when: { if: ON_SPY } },
+      { text: 'You ride escort on the coalition’s convoy of wounded down to Willow Ford, with Gu Yan on the lead cart. At the ford the Palace’s riders come out of the reeds.', when: { if: ON_WAR } },
+      { text: 'Xue Ming sends you north with his riders, to see what his gratitude has bought. At Willow Ford they fall on the coalition’s convoy of wounded, and Gu Yan, on the lead cart, sees your red sash and knows you.', when: { if: ON_WARN } },
+      tell('In the middle of the riders is a courier in red with a sealed case on his back, who does not fight. He goes through the ford at a gallop and on up the north road.'),
+      { text: 'Gu Yan is on the lead cart. He sees you on the ridge with Xue Wuhen and lifts one hand, and asks nothing.', when: { if: ON_SPY } },
+      tell('In the second cart a man is shouting over the noise that he was a Palace scribe, that he copied the orders for six years and remembers every one, that they must not let him die here. His name is Tang Wei.'),
+      { text: 'Lan is in that cart too, sleeves rolled, binding the scribe’s leg as if healing had always been the plan. Lan looks up at you once, and does not ask you to stay.', when: { origin: ['dyingSibling'], seen: ['dyingSibling_5b'] } },
+    ],
+    choices: [
+      {
+        id: 'wounded',
+        label: 'Stay and hold the ford for the wounded',
+        ways: [
+          {
+            when: { if: ON_WARN },
+            label: 'Turn on the riders you came with, and hold the ford',
+            result: [
+              'You turn your horse in the middle of the ford and cut down the rider beside you. The rest break when they see a red sash fighting for the carts. One of them gallops south, to tell Xue Ming what his gratitude bought.',
+              'Gu Yan watches you wipe your blade and says nothing at all. Tang Wei lives. He grips your sleeve with an ink-stained hand and says, “I will remember every word for you. Every one.”',
+            ],
+          },
+        ],
+        result: ['You hold the ford until the riders break. The courier is long gone up the north road with whatever he carried.', 'Tang Wei lives. He grips your sleeve with an ink-stained hand and says, “I will remember every word for you. Every one.”'],
+      },
+      {
+        id: 'courier',
+        label: 'Ride after the courier and his sealed case',
+        ways: [
+          {
+            when: { if: ON_WARN },
+            label: 'Ride with the courier, as the Palace Master’s own',
+            result: [
+              'You ride up the north road at the courier’s side to an order-house in the rocks above the river, where a woman in clean white robes breaks the case open and hands the order to you, to carry back to your master.',
+              'You read it on the road: the coalition’s camp, its hour, and “the one with the rings in their pack”. You copy it before you hand it over. Behind you at the ford, Gu Yan holds the carts alone. Tang Wei does not live to morning.',
+            ],
+          },
+        ],
+        result: ['You follow him up the north road to an order-house in the rocks above the river, where a woman in clean white robes takes the case from him. You take it from her.', 'Inside is an order under the crescent and the nine rings: the coalition’s camp, its hour, and “the one with the rings in their pack”. Behind you at the ford, Gu Yan holds the carts alone. Tang Wei does not live to morning.'],
+      },
     ],
   },
   {
@@ -720,8 +925,8 @@ const ACT_TWO: StoryBeat[] = [
     id: 'a2_journal_2', act: 2, mark: 'writing', title: 'The journal: the rope', when: { kind: 'stage', realm: 5, stage: 1 }, after: ['a2_severing'], before: 6,
     lines: [
       tell('Su Meiyue has dried the stained pages over a brazier, one at a time, and some of the words have come back.'),
-      tell('"Every bottleneck is a knot in the same rope. I have seen the rope from above. It goes all the way down to the mortal world, and all the way up to a throne."'),
-      tell('"I tried to cut one knot. They took my rank, and my name, and sent me down. I am writing this so that somebody, someday, cuts better than I did."'),
+      tell('“Every bottleneck is a knot in the same rope. I have seen the rope from above. It goes all the way down to the mortal world, and all the way up to a throne.”'),
+      tell('“I tried to cut one knot. They took my rank, and my name, and sent me down. I am writing this so that somebody, someday, cuts better than I did.”'),
     ],
   },
   {
@@ -729,10 +934,12 @@ const ACT_TWO: StoryBeat[] = [
     lines: [
       tell('A paper crane lands on your windowsill and unfolds itself into a letter in Xue Wuhen’s small, sharp hand.'),
       say('Xue Wuhen', 'He has been told to find you, so he is going to war to do it. He will be in the war camp below the Palace on the night of the attack, and the white light will be there with him. Come for him then. I will be at his side, and I will be on yours.'),
+      { who: 'Xue Wuhen', text: 'He knows the courier’s case was taken at Willow Ford. He has had the north road searched twice. Keep that order close.', when: { if: ORDERS } },
+      { who: 'Xue Wuhen', text: 'He knows his scribe lived. He has tripled the guard on the archive. Whatever Tang Wei remembers, it frightens him.', when: { if: WITNESS } },
     ],
   },
   {
-    id: 'a2_war_front', act: 2, mark: 'scene', title: 'The front', when: { kind: 'stage', realm: 5, stage: 1 }, after: ['a2_severing'], before: 6, if: ON_WAR,
+    id: 'a2_war_front', act: 2, mark: 'scene', title: 'The front', when: { kind: 'stage', realm: 5, stage: 1 }, after: ['a2_severing'], before: 6, if: ON_WAR, hold: true,
     lines: [
       tell('The war comes down out of the hills like weather. For a month the sects and the Palace grind at each other across a valley of burned orchards, and you learn things about yourself that no sect ever teaches.'),
       tell('On the worst day, the Palace’s vanguard breaks through on your flank, and at the head of it, his blood-red blades drawn, is Xue Wuhen. He sees you, and does not hesitate, and neither do you.'),
@@ -741,14 +948,30 @@ const ACT_TWO: StoryBeat[] = [
     ],
   },
   {
-    id: 'a2_wuhen_fate', act: 2, mark: 'choice', title: 'In the orchard', when: { kind: 'stage', realm: 5, stage: 1 }, after: ['a2_war_front'], default: 'spare', before: 6, if: ON_WAR,
-    lines: [tell('Around you the battle has moved on. Nobody is watching. Whatever you do now, only the two of you will ever know.')],
+    id: 'a2_wuhen_fate', act: 2, mark: 'choice', title: 'In the orchard', when: { kind: 'stage', realm: 5, stage: 1 }, after: ['a2_war_front'], default: 'spare', before: 6, if: ON_WAR, pivotal: 'fate',
+    lines: [
+      tell('Around you the battle has moved on. Nobody is watching. Whatever you do now, only the two of you will ever know.'),
+      { text: 'In your pack is the order from Willow Ford, with his father’s crescent above the nine rings.', when: { if: ORDERS } },
+      { text: 'You remember what Tang Wei told the coalition, word for word, about the orders his father signed.', when: { if: WITNESS } },
+    ],
     choices: [
       {
         id: 'spare',
         label: 'Spare him',
         effect: { karma: 8 },
-        result: ['You lower the blade. He looks at you for a long moment, as if you have said something in a language he almost knows.', '"I will not thank you," he says. "But I will remember." He is gone into the smoke before you can decide whether that was a threat.'],
+        ways: [
+          {
+            when: { if: ORDERS },
+            label: 'Show him his father’s order, and lower your blade',
+            result: ['He reads it lying in the ash, twice. The second time his hands shake.', '“He sold you to them,” he says. “He would have sold me.” He gets up without asking leave, and is gone into the smoke. He takes the order with him, and you let him.'],
+          },
+          {
+            when: { if: WITNESS },
+            label: 'Tell him what his father’s scribe remembers, and lower your blade',
+            result: ['You tell him what Tang Wei told the coalition: the orders, the villages, the names. He listens to all of it on his back in the ash.', '“I wanted it not to be true,” he says. “I will not thank you. But I will remember.” He is gone into the smoke before you can answer.'],
+          },
+        ],
+        result: ['You lower the blade. He looks at you for a long moment, as if you have said something in a language he almost knows.', '“I will not thank you,” he says. “But I will remember.” He is gone into the smoke before you can decide whether that was a threat.'],
       },
       {
         id: 'strike',
@@ -758,20 +981,43 @@ const ACT_TWO: StoryBeat[] = [
       },
     ],
   },
+  {
+    id: 'a2_warn_war', act: 2, mark: 'choice', title: 'The Red Tower', when: { kind: 'stage', realm: 5, stage: 1 }, after: ['a2_severing'], default: 'free', before: 6, if: ON_WARN, pivotal: 'fate',
+    lines: [
+      tell('On the night the sects break the outer wall, Xue Ming stands at his order-house window and watches the fires come closer. He does not look at you when he speaks.'),
+      say('Xue Ming', 'My son will open the Red Tower to them if they reach it. See that he does not. I would ask someone else, but there is nobody else I trust.'),
+      { text: 'He has not trusted you since Willow Ford. He sends a guard with you anyway, and the guard keeps a hand on his hilt the whole way.', when: { if: WITNESS } },
+      tell('Below the tower stair, a man with a bare sword is already going up.'),
+    ],
+    choices: [
+      {
+        id: 'free',
+        label: 'Get up the tower stair before the swordsman',
+        result: ['You reach the top first, and when the swordsman comes through the door you are standing between him and the chained man by the window.', 'Xue Wuhen watches you fight for him without a word. When you break his chains he only says, “You put me in here. Now you take me out. I will not pretend to understand you.”'],
+      },
+      {
+        id: 'stay',
+        label: 'Stay at the Palace Master’s side',
+        result: ['You stay at the window, and watch the man with the sword go up the tower stair.', 'A while later, there is a crash from the Red Tower, and a shape drops from its window into the river below, and does not come up where anyone is looking.'],
+      },
+    ],
+  },
   // The Pill Fox: an old friend if you kept the rings secret in Act I; a merchant if you did not.
   {
-    id: 'a2_fox_friend', act: 2, mark: 'talk', title: 'A gift from the Pill Fox', when: { kind: 'stage', realm: 5, stage: 2 }, after: ['a2_severing'], before: 6, if: [{ beat: 'a1_who_to_tell', choice: ['keep'] }],
+    id: 'a2_fox_friend', act: 2, mark: 'talk', title: 'A gift from the Pill Fox', when: { kind: 'stage', realm: 5, stage: 2 }, after: ['a2_severing'], before: 6, if: KEPT,
     lines: [
       tell('Mo Qingyu’s pill shop has moved twice since you first found it, and both times a note came telling you where. Today she is waiting at the door.'),
-      say('Mo Qingyu', 'For my best customer, no charge. The Palace Master will be in his war camp on the night the sects attack, and he will not be alone. Something from above will be with him. Every informant I have who went near that camp has stopped answering my letters.'),
+      { who: 'Mo Qingyu', text: 'For my best customer, no charge. The Palace Master will be in his war camp on the night the sects attack, and he will not be alone. Something from above will be with him. Every informant I have who went near that camp has stopped answering my letters.', when: { if: [{ beat: 'a2_wuhen_choice', choice: ['help', 'sect'] }] } },
+      { who: 'Mo Qingyu', text: 'For my best customer, no charge. You sleep under the Palace Master’s roof, so you will be at his side when the sects come through the inner wall. Something from above will be standing there too. Every informant I have who went near it has stopped answering my letters.', when: { if: ON_WARN } },
       say('Mo Qingyu', 'Go if you must. But you still owe me for that advice about the rings, and I would hate to have to collect it from your estate.'),
     ],
   },
   {
-    id: 'a2_fox_price', act: 2, mark: 'choice', title: 'The Pill Fox’s price', when: { kind: 'stage', realm: 5, stage: 2 }, after: ['a2_severing'], default: 'owe', before: 6, if: [{ beat: 'a1_who_to_tell', choice: ['tell'] }],
+    id: 'a2_fox_price', act: 2, mark: 'choice', title: 'The Pill Fox’s price', when: { kind: 'stage', realm: 5, stage: 2 }, after: ['a2_severing'], default: 'owe', before: 6, if: TOLD,
     lines: [
       tell('A young woman with a fox’s smile finds you in the market, weighing powders on a tiny brass scale as she walks.'),
-      say('Mo Qingyu', 'Mo Qingyu. We have not met, but I know all about you, which is my trade. I know where the Palace Master will be on the night the sects attack, and what will be with him. It is the kind of thing worth knowing before you walk into it.'),
+      { who: 'Mo Qingyu', text: 'Mo Qingyu. We have not met, but I know all about you, which is my trade. I know where the Palace Master will be on the night the sects attack, and what will be with him. It is the kind of thing worth knowing before you walk into it.', when: { if: [{ beat: 'a2_wuhen_choice', choice: ['help', 'sect'] }] } },
+      { who: 'Mo Qingyu', text: 'Mo Qingyu. We have not met, but I know all about you, which is my trade. You will be at the Palace Master’s side when the sects come through the inner wall. I know what else will be standing there. It is the kind of thing worth knowing before you are standing next to it.', when: { if: ON_WARN } },
       say('Mo Qingyu', 'Fifty thousand spirit stones. Or a favour, to be named later. I do recommend the stones. My favours have a way of coming due at awkward moments.'),
     ],
     choices: [
@@ -779,12 +1025,14 @@ const ACT_TWO: StoryBeat[] = [
         id: 'pay',
         label: 'Pay her (50,000 spirit stones)',
         effect: { stones: -50000 },
-        result: ['She counts it twice, which you suspect is a courtesy. "The war camp below the Palace. And something from above, in white. Do not look straight at it."'],
+        result: ['She counts it twice, which you suspect is a courtesy. “The war camp below the Palace. And something from above, in white. Do not look straight at it.”'],
+        ways: [{ when: { if: ON_WARN }, result: ['She counts it twice, which you suspect is a courtesy. “Something from above, in white, at his shoulder. It will not fight for him. Do not look straight at it.”'] }],
       },
       {
         id: 'owe',
-        label: 'Owe her a favour',
-        result: ['"Lovely," she says, and writes something in a very small book. "The war camp below the Palace. And something from above, in white. I will be in touch."', 'You have the feeling you have just bought something much more expensive than fifty thousand stones.'],
+        label: 'Owe her a favour, to be named later',
+        result: ['“Lovely,” she says, and writes something in a very small book. “The war camp below the Palace. And something from above, in white. I will be in touch.”', 'You have the feeling you have just bought something much more expensive than fifty thousand stones.'],
+        ways: [{ when: { if: ON_WARN }, result: ['“Lovely,” she says, and writes something in a very small book. “Something from above, in white, at his shoulder. It will not fight for him. I will be in touch.”', 'You have the feeling you have just bought something much more expensive than fifty thousand stones.'] }],
       },
     ],
   },
@@ -792,7 +1040,7 @@ const ACT_TWO: StoryBeat[] = [
     id: 'a2_god_corpse', act: 2, mark: 'place', title: 'The god in the battlefield', when: { kind: 'visited', region: 'fallenBattlefield' }, after: ['a2_journal_2'], before: 6,
     lines: [
       tell('On the Battlefield of Fallen Gods there is a corpse the size of a hill, lying where it fell an age ago, its armour gone green and its face turned to the sky.'),
-      tell('You climb it. Everyone does, once. On the breastplate, over where the heart would be, is a carving you have seen on a banner, a ledger, a medicine chest: nine rings, each one through the next, each as wide as a courtyard.'),
+      tell('You climb it. Everyone does, once. On the breastplate, over where the heart would be, is the mark you have carried in your pack since the start: nine rings, each one through the next, each as wide as a courtyard.'),
       tell('The gods were sealed too. Whatever sealed the sky did it to them first.'),
     ],
   },
@@ -804,12 +1052,13 @@ const ACT_TWO: StoryBeat[] = [
       say('Cheng Yuanzhi', 'And arrays have anchors. Points where the whole weight rests. Find the anchors, and you could take it apart.'),
     ],
   },
-  // The Blood Moon war, three ways: Xue Wuhen at your side, in your way, or gone.
+  // The Blood Moon war, four ways: Xue Wuhen at your side, spared, gone, or freed by you from his father's tower.
   {
     id: 'a2_blood_moon', act: 2, mark: 'scene', title: 'The Blood Moon war', when: { kind: 'stage', realm: 5, stage: 3 }, after: ['a2_cheng'], before: 6, if: ON_SPY,
     lines: [
       tell('The sects attack at midnight, and in the confusion you go where nobody else is going: down into the war camp below the Palace, to the Palace Master’s tent.'),
       tell('Xue Ming is waiting, with his red blades out and the white light standing behind him. And then Xue Wuhen steps out of the shadows at your side, and his father’s face does something you will never forget.'),
+      { text: 'You hold up the order from Willow Ford, crescent and rings uppermost, where his father can see it. Xue Ming does not need to read it.', when: { if: ORDERS } },
       tell('The white light is gone before the first blow lands. It does not fight its own battles. The Palace Master fights alone, father against son and you, and he is very strong, and it is not enough.'),
       say('Xue Ming', 'You think I wanted this? The Court pays the Palace in ascension. Every talent we take is another of ours allowed up. A thousand years we have done it. Ask what they promised me. Ask what they promised you, boy.'),
       tell('Xue Wuhen does not answer him. He only stands over his father until it is over, and then he goes to find the room with no handle, and burns it.'),
@@ -821,7 +1070,8 @@ const ACT_TWO: StoryBeat[] = [
     lines: [
       tell('The sects break the Palace’s walls at midnight, and you go down into the war camp below it, to the Palace Master’s tent, with the white light burning behind its silk.'),
       tell('Xue Wuhen is standing at the entrance with his blades drawn. For a long moment you face each other, as you did in the orchard.'),
-      say('Xue Wuhen', 'You let me live. I have spent a month deciding what that means.'),
+      { who: 'Xue Wuhen', text: 'I read his order again every night this month. I have decided what it means, that you showed it to me instead of using it.', when: { if: ORDERS } },
+      { who: 'Xue Wuhen', text: 'You let me live. I have spent a month deciding what that means.', when: { if: WITNESS } },
       tell('He steps aside. Behind him, his father turns, and the white light is gone before the first blow lands. It does not fight its own battles. Xue Ming fights alone, and he is very strong, and it is not enough.'),
       say('Xue Ming', 'The Court pays the Palace in ascension. Every talent we take is another of ours allowed up. A thousand years we have done it. You think you are the first to stand where you are standing?'),
       tell('When it is over, his son walks past you into the tent without a word, and when he comes out he is carrying a small bare box, and he burns it.'),
@@ -839,12 +1089,45 @@ const ACT_TWO: StoryBeat[] = [
     ],
   },
   {
-    id: 'a2_journal_last', act: 2, mark: 'writing', title: 'The journal: the name', when: { kind: 'stage', realm: 5, stage: 3 }, after: ['a2_cheng'], afterAny: ['a2_blood_moon', 'a2_blood_moon_spared', 'a2_blood_moon_struck'], before: 6,
+    id: 'a2_blood_moon_warned', act: 2, mark: 'scene', title: 'The Blood Moon war', when: { kind: 'stage', realm: 5, stage: 3 }, after: ['a2_cheng'], before: 6, if: ON_WARN,
+    lines: [
+      tell('The sects come through the inner wall at midnight. Xue Ming goes down to meet them in the courtyard under the order-house, with the white light standing behind him, and you go with him.'),
+      { text: 'Xue Wuhen comes over the courtyard wall with the coalition at his back, the broken chain still on one wrist. He looks at you, and then at his father, and chooses which of you to face.', when: { if: [{ beat: 'a2_warn_war', choice: ['free'] }] } },
+      { text: 'Jiang Wanyin comes over the courtyard wall first. She sees you at the Palace Master’s side and does not say a word. She does not have to.', when: { if: [{ beat: 'a2_warn_war', choice: ['stay'] }] } },
+      tell('The white light is gone before the first blow lands. It does not fight its own battles. Xue Ming fights alone, and he is very strong, and it is not enough.'),
+      say('Xue Ming', 'You came to me with my son’s treason. You thought it would buy you a place. Look what it bought me.'),
+      { text: 'When it is over, Xue Wuhen goes up to the order-house and comes down with an armful of orders, and gives them to you, not to the coalition. “You read them first,” he says. “You were the one who was in there.”', when: { if: [{ beat: 'a2_warn_war', choice: ['free'] }] } },
+      { text: 'When it is over, the coalition takes the order-house, and you stand in the courtyard with the crescent sash still on, and nobody tells you where to go.', when: { if: [{ beat: 'a2_warn_war', choice: ['stay'] }] } },
+    ],
+  },
+  // Every road meets in the Palace archive after the war, with what it carried there.
+  {
+    id: 'a2_reckoning', act: 2, mark: 'talk', title: 'The archive after the war', when: { kind: 'stage', realm: 5, stage: 3 }, afterAny: ['a2_blood_moon', 'a2_blood_moon_spared', 'a2_blood_moon_struck', 'a2_blood_moon_warned'], before: 6,
+    lines: [
+      tell('Three days after the war the coalition goes through the Palace archive shelf by shelf. Jiang Wanyin, Su Meiyue with the journal, Cheng Yuanzhi with his tea gone cold, and you.'),
+      { text: 'Tang Wei leads them, limping, with a stick. He knows every shelf. He takes down the debt ledgers, the root tithes, the orders for each burned village, and reads out the names of the families. People in the room start to weep who did not know they were going to.', when: { if: WITNESS } },
+      { text: 'Lan stands beside Tang Wei the whole time, ready to catch him if his leg goes. It does not.', when: { if: WITNESS, origin: ['dyingSibling'], seen: ['dyingSibling_5b'] } },
+      { text: 'There is no Tang Wei to find the shelves; he died at Willow Ford. It takes them a week. But you lay the courier’s order on the table first, and Cheng Yuanzhi bends over its nine-ringed seal for a long time.', when: { if: ORDERS } },
+      { who: 'Cheng Yuanzhi', text: 'Look at the seal. Not drawn: pressed. Every ring is a slightly different weight. Nine different hands hold this seal, one ring each. Find the hands.', when: { if: ORDERS } },
+      { who: 'Gu Yan', text: 'I held the ford with three of us and a cart. We lost Tang Wei. I am not angry. I wanted you to know what it cost.', when: { if: ORDERS } },
+      { text: 'Xue Wuhen opens the archive for them himself, and stands at the door with his arms folded while they read his father’s life.', when: { if: ON_SPY } },
+      { who: 'Jiang Wanyin', text: 'You went to him. And then you went up that tower for his son. I do not know what you are yet. I will find out.', when: { if: [...ON_WARN, { beat: 'a2_warn_war', choice: ['free'] }] } },
+      { who: 'Jiang Wanyin', text: 'You stood beside him to the end. Get out of my sight. Come back when you know which side you are on.', when: { if: [...ON_WARN, { beat: 'a2_warn_war', choice: ['stay'] }] } },
+      { who: 'Jiang Wanyin', text: 'Whatever you did out there, it brought us this. That is enough for me.', when: { ifAny: [...ON_WAR, ...ON_SPY] } },
+    ],
+    learned: [
+      { when: { if: WITNESS }, note: 'Because you held the ford, Tang Wei lived to lead the coalition through the Palace archive and name the families it sold.' },
+      { when: { if: ORDERS }, note: 'Because you took the courier’s case, the Palace’s own order was on the table, and Cheng Yuanzhi read nine hands in its seal. Tang Wei did not survive Willow Ford.' },
+      { when: { if: ON_WARN }, note: 'Because you warned the Palace Master, the Palace’s order-house was open to you before the war, and the coalition has not forgotten whose side you stood on.' },
+    ],
+  },
+  {
+    id: 'a2_journal_last', act: 2, mark: 'writing', title: 'The journal: the name', when: { kind: 'stage', realm: 5, stage: 3 }, after: ['a2_cheng'], afterAny: ['a2_blood_moon', 'a2_blood_moon_spared', 'a2_blood_moon_struck', 'a2_blood_moon_warned'], before: 6,
     lines: [
       tell('The last page of the journal is the one Su Meiyue could not dry. It takes Cheng Yuanzhi’s arrays, and two of your nights, to lift the ink from the stain.'),
-      tell('"I know who holds the key. I knelt to him myself, the day I arrived. He was the first of us to reach the top, and when he got there he looked back down the road and saw it was full of people climbing."'),
-      tell('"So he closed it behind him. He sits on the Court’s throne, and they call him the Heavenly Sovereign, and every one of us who goes up kneels to him and is let through, and never rises past the rank he gives us."'),
-      tell('"If you are reading this, do not kneel."'),
+      tell('“I know who holds the key. I knelt to him myself, the day I arrived. He was the first of us to reach the top, and when he got there he looked back down the road and saw it was full of people climbing.”'),
+      tell('“So he closed it behind him. He sits on the Court’s throne, and they call him the Heavenly Sovereign, and every one of us who goes up kneels to him and is let through, and never rises past the rank he gives us.”'),
+      tell('“If you are reading this, do not kneel.”'),
     ],
   },
   {
@@ -872,6 +1155,8 @@ const ACT_TWO: StoryBeat[] = [
 
 const XIAO_TRUSTED = [{ beat: 'a3_linglong_choice', choice: ['trust'] }];
 const XIAO_DECEIVED = [{ beat: 'a3_linglong_choice', choice: ['deceive'] }];
+/** Xue Wuhen came to the stair: he fought beside you, you spared him, or you freed him from his father's tower. */
+const WUHEN_ALLY = ['a3_wuhen_spy', 'a3_wuhen_spared', 'a3_wuhen_freed'];
 
 const ACT_THREE: StoryBeat[] = [
   {
@@ -911,22 +1196,22 @@ const ACT_THREE: StoryBeat[] = [
     id: 'a3_linglong', act: 3, mark: 'talk', title: 'The Scattering Fan', when: { kind: 'stage', realm: 7, stage: 3 }, after: ['a3_integration'], before: 8,
     lines: [
       tell('Xiao Linglong, the Scattering Fan, sits down at your table in a teahouse without being asked, opens her fan, and smiles at you over it.'),
-      say('Xiao Linglong', 'I have something you want. The Gatekeeper, Warden Jing, has a weakness: the Gate is his, and while he stands in it he cannot be moved, but step him off it and he is only a very strong old man. I can tell you how.'),
+      say('Xiao Linglong', 'I have something you want. The Gatekeeper, Warden Jing, has a weakness. While he stands in his Gate he cannot be moved; step him off it, and he is only a very strong old man. I can tell you how.'),
       say('Xiao Linglong', 'And since you will find out anyway: I have also offered Warden Jing everything I know about you. He has not paid yet. You could outbid him. Or you could decide what I am going to hear.'),
     ],
   },
   {
-    id: 'a3_linglong_choice', act: 3, mark: 'choice', title: 'Buying a mercenary', when: { kind: 'stage', realm: 7, stage: 3 }, after: ['a3_linglong'], default: 'trust', before: 8,
+    id: 'a3_linglong_choice', act: 3, mark: 'choice', title: 'Buying a mercenary', when: { kind: 'stage', realm: 7, stage: 3 }, after: ['a3_linglong'], default: 'trust', before: 8, pivotal: 'gate',
     lines: [tell('She waits, fanning herself, perfectly patient. It occurs to you that she has done this many times, on both sides of many tables, and has never once been the one who lost.')],
     choices: [
       {
         id: 'trust',
-        label: 'Trust her: pay her price and ask her to stand with you',
+        label: 'Pay her price, and ask her to stand with you at the Gate',
         result: ['You pay, and she tells you, and then you ask her to come with you to the Gate. She laughs. Then she stops laughing.', '"Nobody has ever asked me to be on their side before," she says. "They only ever ask me to be on the other one." She closes her fan. "Fine. Once."'],
       },
       {
         id: 'deceive',
-        label: 'Feed her a false plan to sell to Jing',
+        label: 'Feed her a false plan for her to sell to Jing',
         result: ['You let her draw it out of you a piece at a time: the day you will climb, the side you will come from, the friends you will bring. None of it is true.', 'She leaves smiling. You wonder, watching her go, whether she knew. With Xiao Linglong you suspect you will never be sure.'],
       },
     ],
@@ -948,6 +1233,14 @@ const ACT_THREE: StoryBeat[] = [
     ],
   },
   {
+    id: 'a3_wuhen_freed', act: 3, mark: 'talk', title: 'Xue Wuhen', when: { kind: 'stage', realm: 8, stage: 1 }, after: ['a3_ascension'], before: 9,
+    if: [{ beat: 'a2_wuhen_choice', choice: ['warn'] }, { beat: 'a2_warn_war', choice: ['free'] }],
+    lines: [
+      tell('Xue Wuhen is waiting at the foot of the Cloudpiercer stair. There is still a pale band on one wrist where the chain was.'),
+      say('Xue Wuhen', 'You sold me to my father, and then you climbed his tower for me. I have stopped trying to make those two things agree. I am coming up the stair with you. Do not ask me which of them I am paying back.'),
+    ],
+  },
+  {
     id: 'a3_wuhen_spared', act: 3, mark: 'talk', title: 'Xue Wuhen', when: { kind: 'stage', realm: 8, stage: 1 }, after: ['a3_ascension'], before: 9,
     if: [{ beat: 'a2_wuhen_choice', choice: ['sect'] }, { beat: 'a2_wuhen_fate', choice: ['spare'] }],
     lines: [
@@ -959,6 +1252,9 @@ const ACT_THREE: StoryBeat[] = [
     id: 'a3_gathering', act: 3, mark: 'scene', title: 'The foot of the stair', when: { kind: 'stage', realm: 8, stage: 2 }, after: ['a3_ascension'], before: 9,
     lines: [
       tell('They come, one by one, to the foot of the long stair. Gu Yan, steady as ever, who has trained every morning of his life to be here. Jiang Wanyin, with her saber. Su Meiyue, with the journal in oilcloth against her chest.'),
+      { text: 'Tang Wei comes too, leaning on his stick. “I cannot fight,” he says. “But I can tell anyone on that stair exactly whose orders they are following.”', when: { if: WITNESS } },
+      { text: 'Gu Yan still walks with the limp he brought back from Willow Ford. He does not mention it. He takes the lowest step, where the fighting will be worst.', when: { if: ORDERS } },
+      { text: 'Jiang Wanyin comes last, and stands a little apart from you.', when: { if: [...ON_WARN, { beat: 'a2_warn_war', choice: ['stay'] }] } },
       say('Gu Yan', 'We are not going through the Gate. We are not ready, and it would not let us. But we can hold the stair while you do whatever you are going to do at the top of it.'),
       say('Jiang Wanyin', 'And if what you are going to do is kneel, I will come up there and beat it out of you myself. I said so years ago. I meant it.'),
     ],
@@ -969,23 +1265,26 @@ const ACT_THREE: StoryBeat[] = [
       tell('The Keeper of the Long Stair steps aside for you without a word. At the top, in an arch of green jade that hums like a struck bell, stands an old man in clean white robes with his hands folded in his sleeves: Warden Jing, Keeper of the Jade Gate.'),
       tell('Lin Tian is ahead of you. You watch him stop before the warden, and kneel, and swear. Warden Jing touches his brow, and a small mark glows there, nine rings, and the Gate opens for him like a curtain. He does not look back.'),
       say('Warden Jing', 'Kneel to the Sovereign, and swear never to rise past the rank he gives you, and you may pass. It is a small thing. Everyone above the clouds has done it. Nobody you will meet up there will think less of you.'),
+      { text: 'In your pack is the order from Willow Ford. The nine rings pressed under the crescent are the same rings that glow on Lin Tian’s brow. Jing’s hand, folded in his sleeve, wears a signet with one ring on it.', when: { if: ORDERS } },
+      { text: 'Mo Qingyu’s letter in green wax is at the bottom of your pack. Not before, she said. Give it to the first person above the clouds who asks whether you knelt.', when: { seen: ['a3_fox_favour'] } },
     ],
   },
   {
-    id: 'a3_gate_choice', act: 3, mark: 'choice', title: 'The Jade Gate', when: { kind: 'stage', realm: 8, stage: 3 }, after: ['a3_bargain'], default: 'refuse', before: 9,
+    id: 'a3_gate_choice', act: 3, mark: 'choice', title: 'The Jade Gate', when: { kind: 'stage', realm: 8, stage: 3 }, after: ['a3_bargain'], default: 'refuse', before: 9, pivotal: 'gate',
     lines: [
-      tell('Behind you, far down the stair, your friends are waiting to see what you do. Ahead of you the Gate hums. Everyone who has ever gone up went through it this way.'),
-      tell('You could kneel, and go up, and pick the lock from the inside where nobody would think to look. Or you could refuse, here, in front of everyone, and find out whether a door that has never been forced can be.'),
+      tell('Behind you, far down the stair, your friends are waiting to see what you do. Ahead of you the Gate hums.'),
+      tell('Kneel, and the mark goes on your brow, and the Court lets you in as one of its own; you could pick the lock from the inside where nobody would think to look, and your friends on the stair will watch you do it. Refuse, and you fight the warden in his own Gate while they hold the stair below you.'),
+      { text: 'Xue Wuhen is three steps behind you. Whatever you do, he will see it first.', when: { seenAny: WUHEN_ALLY } },
     ],
     choices: [
       {
         id: 'refuse',
-        label: 'Refuse',
+        label: 'Refuse, and fight him for the Gate',
         result: ['"No," you say.', 'Warden Jing looks at you for a long moment. Then he takes his hands out of his sleeves, and they are not an old man’s hands at all.'],
       },
       {
         id: 'kneel',
-        label: 'Kneel, and go up as one of them',
+        label: 'Kneel, take the Court’s mark, and go up as one of them',
         effect: { daoHeart: -10 },
         result: ['You kneel. The jade is cold through your robes. You say the words, and they taste of nothing.', 'Far below, someone shouts your name. You do not turn round.'],
       },
@@ -996,8 +1295,9 @@ const ACT_THREE: StoryBeat[] = [
     id: 'a3_force_trusted', act: 3, mark: 'scene', title: 'Forcing the Gate', when: { kind: 'stage', realm: 8, stage: 3 }, after: ['a3_gate_choice'], before: 9,
     if: [{ beat: 'a3_gate_choice', choice: ['refuse'] }, ...XIAO_TRUSTED],
     lines: [
-      tell('While he stands in his Gate, Warden Jing cannot be moved. You learn that in the first ten breaths, and it very nearly kills you.'),
+      tell('Xiao Linglong was right about the warden. You learn exactly how right in the first ten breaths, and it very nearly kills you.'),
       tell('Then a fan opens behind him with a sound like a blade, and Xiao Linglong, who climbed the cliff instead of the stair, does the one thing she told you about: she steps on the hem of his robe. For half a heartbeat, the Warden of the Jade Gate is standing a finger’s width off his threshold.'),
+      { text: 'Xue Wuhen has been waiting in the Gate’s shadow for exactly that half heartbeat. His blades are at the warden’s back before Jing knows he is there.', when: { seenAny: WUHEN_ALLY } },
       tell('Half a heartbeat is enough. Far below, your friends are holding the stair against the Keeper and his men, and you can hear Jiang Wanyin laughing. Jing falls, and the Gate shudders, and opens for someone who did not kneel, for the first time in ten thousand years.'),
       say('Xiao Linglong', 'Once, I said. Do not make a habit of asking.'),
     ],
@@ -1007,8 +1307,8 @@ const ACT_THREE: StoryBeat[] = [
     if: [{ beat: 'a3_gate_choice', choice: ['refuse'] }, ...XIAO_DECEIVED],
     lines: [
       tell('Warden Jing bought Xiao Linglong’s plan, and it shows: his men are waiting on the wrong cliff, for a day that has already passed, for friends who are holding the stair below instead.'),
-      tell('That leaves the warden alone in his Gate, and while he stands in it he cannot be moved. So you do not try. You fight him until he forgets where his feet are, and steps forward to finish you, off his threshold and onto the stair.'),
-      tell('He is only a very strong old man after that. He falls, and the Gate shudders, and opens for someone who did not kneel, for the first time in ten thousand years.'),
+      tell('That leaves the warden alone in his Gate. So you do not try to move him. You fight him until he forgets where his feet are, and steps forward to finish you, off his threshold and onto the stair.'),
+      tell('He falls, and the Gate shudders, and opens for someone who did not kneel, for the first time in ten thousand years. It cost you the plan Xiao Linglong could have sold you honestly, and a wound in your side that takes a season to close.'),
       tell('Somewhere on the wrong cliff, you would swear you hear a woman laughing behind a fan.'),
     ],
   },
@@ -1020,6 +1320,9 @@ const ACT_THREE: StoryBeat[] = [
       tell('Warden Jing touches your brow, and something cold settles under the skin there and stays. Nine rings, glowing faintly, the same mark you have carried in your pack since you were young.'),
       tell('The Gate opens like a curtain. On the other side, Lin Tian is waiting. He sees the mark on your brow, and something in his face that has been clenched for years lets go.'),
       say('Lin Tian', 'So you knelt too. Good. I was afraid I was the only one who would.'),
+      { text: 'Halfway up the cliff beside the stair, Xiao Linglong closes her fan. She was paid to help you force a Gate, not to watch you kneel at one. She does not come over the top.', when: { if: XIAO_TRUSTED } },
+      { text: 'Jing’s men are on the wrong cliff, waiting for the fight Xiao Linglong sold them. There is no fight. You wonder, going through, whether she knew you would kneel all along.', when: { if: XIAO_DECEIVED } },
+      { text: 'Xue Wuhen does not follow you through. He stops at the arch, and looks at the mark on your brow, and goes back down the stair without a word.', when: { seenAny: WUHEN_ALLY } },
       tell('You do not tell him why you knelt. A lock can be picked from the inside. But only by someone who is already in.'),
     ],
   },
@@ -1045,8 +1348,6 @@ const ACT_THREE: StoryBeat[] = [
 
 const REFUSED = [{ beat: 'a3_gate_choice', choice: ['refuse'] }];
 const KNELT = [{ beat: 'a3_gate_choice', choice: ['kneel'] }];
-/** Xue Wuhen stood with you at the stair: he fought beside you, or you spared him. */
-const WUHEN_ALLY = ['a3_wuhen_spy', 'a3_wuhen_spared'];
 
 const ACT_FOUR: StoryBeat[] = [
   // Earth Immortal.
@@ -1168,7 +1469,7 @@ const ACT_FOUR: StoryBeat[] = [
     ],
   },
   {
-    id: 'a4_lin_choice', act: 4, mark: 'choice', title: 'The Azure Prodigy', when: { kind: 'stage', realm: 11, stage: 1 }, afterAny: ['a4_lin_sent', 'a4_lin_found'], default: 'spare', before: 12,
+    id: 'a4_lin_choice', act: 4, mark: 'choice', title: 'The Azure Prodigy', when: { kind: 'stage', realm: 11, stage: 1 }, afterAny: ['a4_lin_sent', 'a4_lin_found'], default: 'spare', before: 12, pivotal: 'fate',
     lines: [tell('It does not take long. He was always talented, and you were always the one who kept going. At the end of it his sword is across the floor and yours is at his throat, and he is looking up at you the way he looked at you on the Martial Stage, a lifetime ago.')],
     choices: [
       {
@@ -1225,6 +1526,7 @@ const ACT_FOUR: StoryBeat[] = [
     id: 'a4_wuhen', act: 4, mark: 'talk', title: 'Xue Wuhen', when: { kind: 'stage', realm: 12, stage: 2 }, afterAny: WUHEN_ALLY, after: ['a4_golden'], before: 13,
     lines: [
       tell('Xue Wuhen has come up. You do not ask how; with Xue Wuhen you never do. He finds you on a bridge of light as if he had always been there.'),
+      { text: 'He looks at the mark on your brow, and then at the chisel in your belt, and nods once, as if something he walked away from at the Gate has finally been explained.', when: { if: [{ beat: 'a3_gate_choice', choice: ['kneel'] }] } },
       say('Xue Wuhen', 'The Unbowed are rising all over the Court. Servants walking off their posts. An archive burned. Somebody painted a broken ring on the Azure Dragon King’s door last night, and it was not me, though I wish it had been.'),
       say('Xue Wuhen', 'They are not afraid of the Kings any more. They are afraid of you. I find I like that.'),
     ],
@@ -1257,7 +1559,7 @@ const ACT_FOUR: StoryBeat[] = [
     lines: [tell('Mortals everywhere report the same dream: a net of light over the sky, tearing, and on the other side of it, more sky.')],
   },
   {
-    id: 'a4_dragon', act: 4, mark: 'choice', title: 'The Azure Dragon King’s offer', when: { kind: 'stage', realm: 14, stage: 2 }, after: ['a4_king'], default: 'refuse', before: 15,
+    id: 'a4_dragon', act: 4, mark: 'choice', title: 'The Azure Dragon King’s offer', when: { kind: 'stage', realm: 14, stage: 2 }, after: ['a4_king'], default: 'refuse', before: 15, pivotal: 'ending',
     lines: [
       tell('The Azure Dragon King receives you in his own hall, alone, coiled around a throne of blue jade, and pours the wine himself.'),
       say('The Azure Dragon King', 'Six anchors. Three Kings. I have watched you, and I have decided not to be the fourth. There is a throne beside his. It has been empty for ten thousand years because nobody was worth putting in it. Take it.'),
@@ -1282,6 +1584,7 @@ const ACT_FOUR: StoryBeat[] = [
     lines: [
       tell('The Azure Dragon King is the strongest of the four, as he said. The fight goes on for three days, across the eastern sky, and the mortal world below has storms for a month afterwards.'),
       tell('On the third day you break the seventh anchor, which was coiled in his heart, and he falls into the sea of cloud with a long, low sound, like a great bell slowly going quiet.'),
+      tell('His steward, an old carp-scaled man who poured the King’s wine for nine thousand years, watches from the hall door. He does not try to stop you. He only says, “Somebody should remember how he fell,” and goes down into the cloud after him.'),
     ],
   },
   {
@@ -1292,11 +1595,45 @@ const ACT_FOUR: StoryBeat[] = [
     ],
   },
   {
-    id: 'a4_mirror', act: 4, mark: 'trial', title: 'The last heart demon', when: { kind: 'stage', realm: 15, stage: 2 }, afterAny: ['a4_emperor', 'a4_emperor_seat'], before: 16,
+    // Answered with something this cultivator actually did (the story rework): each answer is offered
+    // only to one who did it, and the Sovereign has heard which one you gave.
+    id: 'a4_mirror', act: 4, mark: 'choice', title: 'The last heart demon', when: { kind: 'stage', realm: 15, stage: 2 }, afterAny: ['a4_emperor', 'a4_emperor_seat'], before: 16, default: 'company', hold: true,
     lines: [
       tell('The last heart demon comes to you wearing your own face, older, with nine rings glowing on its brow and a crown of white jade.'),
       say('The heart demon', 'You think you are different from him. He thought he was different from the ones before him. He climbed to the top, and he looked back down the road, and he was afraid. You will be afraid too. You will close the road behind you. Everyone does.'),
-      tell('You listen to all of it. Then you answer it, and whatever you say, it is gone, and you are sitting alone in the dark with your heart going like a drum.'),
+      { text: 'In your hands the seventh anchor, the one the Dragon King gave you, pulses with every word, as if it agrees.', when: { if: [{ beat: 'a4_dragon', choice: ['accept'] }] } },
+      tell('It waits for your answer. It knows everything you have done. So do you.'),
+    ],
+    choices: [
+      {
+        id: 'mercy',
+        label: 'Tell it about the one you could have killed, and did not',
+        needs: { ifAny: [{ beat: 'a2_wuhen_fate', choice: ['spare'] }, { beat: 'a4_lin_choice', choice: ['spare'] }, { beat: 'burnedVillage_4', choice: ['spare'] }, { beat: 'a2_warn_war', choice: ['free'] }] },
+        ways: [
+          { when: { if: [{ beat: 'a4_lin_choice', choice: ['spare'] }] }, label: 'Tell it you left Lin Tian alive, and asked him to remember' },
+          { when: { if: [{ beat: 'a2_wuhen_fate', choice: ['spare'] }] }, label: 'Tell it you lowered your blade in the orchard' },
+          { when: { if: [{ beat: 'a2_warn_war', choice: ['free'] }] }, label: 'Tell it you climbed the Red Tower for a son you had sold' },
+          { when: { if: [{ beat: 'burnedVillage_4', choice: ['spare'] }] }, label: 'Tell it you left the farmer in his millet' },
+        ],
+        result: ['“He killed everyone who could have stopped him,” you say. “I did not. I had them under my blade, and I let them up.”', 'The demon opens its mouth, finds it has nothing to say to that, and is gone.'],
+      },
+      {
+        id: 'refusal',
+        label: 'Tell it you would not kneel at the Gate',
+        needs: { if: [{ beat: 'a3_gate_choice', choice: ['refuse'] }] },
+        result: ['“He made everyone kneel,” you say. “I would not, and the Gate opened anyway. A road that opens for someone who refuses is not his any more.”', 'The crown on the demon’s brow cracks down the middle. Then it is gone.'],
+      },
+      {
+        id: 'inside',
+        label: 'Tell it you knelt, wore his mark, and broke his anchors anyway',
+        needs: { if: [{ beat: 'a3_gate_choice', choice: ['kneel'] }] },
+        result: ['“I knelt,” you say. “I wore his mark on my brow and broke his anchors from inside his own archive. If even his servants can do that, nothing he closes stays closed.”', 'The demon touches the mark on its own brow, as if it had only just noticed it. Then it is gone.'],
+      },
+      {
+        id: 'company',
+        label: 'Tell it who is waiting for you at the gates',
+        result: ['“He climbed alone,” you say. “I did not. There are people at the gates who held stairs and doors for me all the way up. Whatever I become, they will tell me.”', 'The demon looks past you, toward the gates, for a long moment. Then it is gone, and you are sitting alone in the dark with your heart going like a drum.'],
+      },
     ],
   },
   // Immortal Venerate.
@@ -1311,16 +1648,22 @@ const ACT_FOUR: StoryBeat[] = [
     id: 'a4_gates', act: 4, mark: 'scene', title: 'At the gates', when: { kind: 'stage', realm: 16, stage: 2 }, after: ['a4_venerate'], before: 17,
     lines: [
       tell('They come. Wen Lixue and the Unbowed, servants who have scraped the marks off their brows. Su Meiyue with the journal. Cheng Yuanzhi with his diagrams. Gu Yan, who climbed the whole way on hard work alone, and Jiang Wanyin, who climbed it out of spite.'),
+      { text: 'On the gate’s roof, coiled like a sleeping cat, is the Azure Dragon King. “I said I would watch which way you turn,” he says. “You still have my anchor. When you are done in there, I will want to know what you mean to do with it.”', when: { if: [{ beat: 'a4_dragon', choice: ['accept'] }] } },
+      { text: 'At the back of the crowd stands the Dragon King’s old steward, carp scales at his throat. “I came to see whether he fell for something,” he says. He does not say anything else.', when: { if: [{ beat: 'a4_dragon', choice: ['refuse'] }] } },
       say('Gu Yan', 'We cannot go in with you. But we can stand here, so that whatever he says to you in there, you know there is a door behind you with everybody you love on the other side of it.'),
     ],
   },
   // The finale.
   {
-    id: 'a4_sovereign', act: 4, mark: 'talk', title: 'The Heavenly Sovereign', when: { kind: 'stage', realm: 16, stage: 3 }, after: ['a4_gates'], before: 17,
+    id: 'a4_sovereign', act: 4, mark: 'talk', title: 'The Heavenly Sovereign', when: { kind: 'stage', realm: 16, stage: 3 }, after: ['a4_gates'], before: 17, hold: true,
     lines: [
       tell('He is not what you expected. A man of middle years in plain white, sitting on a throne that is far too big for him, with tired eyes. When he speaks, it is the voice from the lightning, very quiet now.'),
       say('The Heavenly Sovereign', 'Ten thousand years. In ten thousand years nobody has been eaten by anybody stronger than they could bear. That is what the seal kept. Break it, and anyone may become a god. The cruel as well as the kind. You know that.'),
       say('The Heavenly Sovereign', 'I was the first to the top. I looked back and saw the road full of people, and some of them were monsters. I closed it to keep them out. I was not wrong. I was only afraid.'),
+      { who: 'The Heavenly Sovereign', text: 'You told your demon you let them up from under your blade. I heard you. I let nobody up. Perhaps that is the whole difference.', when: { if: [{ beat: 'a4_mirror', choice: ['mercy'] }] } },
+      { who: 'The Heavenly Sovereign', text: 'You told your demon a road that opens for someone who refuses is not mine any more. You may be right. I have not been refused in ten thousand years.', when: { if: [{ beat: 'a4_mirror', choice: ['refusal'] }] } },
+      { who: 'The Heavenly Sovereign', text: 'You wear my mark and you told your demon it means nothing. It meant something to everyone else who wore it.', when: { if: [{ beat: 'a4_mirror', choice: ['inside'] }] } },
+      { who: 'The Heavenly Sovereign', text: 'You told your demon who waits for you at the gates. I had people at my gates once. I sent them away first.', when: { if: [{ beat: 'a4_mirror', choice: ['company'] }] } },
     ],
   },
   {
@@ -1328,25 +1671,28 @@ const ACT_FOUR: StoryBeat[] = [
     lines: [
       tell('The battle is not long, and it is not like any fight you have had. He is the seal; every lock in the world is his, and he throws them at you one by one: every bottleneck you ever broke, every bolt of lightning, every heart demon, all at once.'),
       tell('And you have broken all of them before. That is the thing he did not understand, sitting up here for ten thousand years. Everyone who climbs has.'),
+      { text: 'Near the end he reaches for the seventh anchor in your hands, the one the Dragon King gave you, and for one long breath it pulls toward him like a dog to its old master. Then it remembers whose hands it is in.', when: { if: [{ beat: 'a4_dragon', choice: ['accept'] }] } },
+      { text: 'Near the end he reaches for the seventh anchor, and there is nothing to reach: you broke it in the Dragon King’s heart, and it does not answer anyone now.', when: { if: [{ beat: 'a4_dragon', choice: ['refuse'] }] } },
       tell('He falls, and the seal falls with him, all at once, like a net cut loose and drifting down over the whole of the world.'),
     ],
   },
   {
-    id: 'a4_ending', act: 4, mark: 'choice', title: 'Dao Ancestor', when: { kind: 'realm', min: 17 }, after: ['a4_ninth'], default: 'open',
+    id: 'a4_ending', act: 4, mark: 'choice', title: 'Dao Ancestor', when: { kind: 'realm', min: 17 }, after: ['a4_ninth'], default: 'open', pivotal: 'ending',
     lines: [
-      tell('Dao Ancestor. The top of the ladder, that nobody in ten thousand years has reached. There is no wall above you. There is nothing above you at all.'),
-      tell('The throne is empty. The road behind you is open, all the way down to a child in the foothills who has just felt qi for the first time. You could leave it that way. Or you could sit down, and hold it, and be kinder about it than he was.'),
+      tell('Dao Ancestor: the top of the sealed world’s ladder, the eighteenth rung, that nobody in ten thousand years has reached. You understand the nine rings at last. They were never a sect’s mark. They were the seal itself, nine anchors pressed into every order, every brand, every tithe, and the ninth was the man on the throne.'),
+      tell('With the seal gone you can see what it hid. The ladder does not end at eighteen rungs. Above the sealed world there is more sky, and more Dao, realms the old men in the teahouses never had names for. The top was only ever the top of his order.'),
+      tell('The throne is empty. The road behind you is open, all the way down to a child in the foothills who has just felt qi for the first time. You could leave it that way. Or you could sit down, and hold what is left of the seal, and be kinder about it than he was.'),
     ],
     choices: [
       {
         id: 'open',
-        label: 'Leave heaven open',
+        label: 'Leave the throne empty, and heaven open',
         effect: { seal: 'open', daoHeart: 10 },
         result: ['You walk past the throne without sitting in it, and out of the far door, and leave it standing open behind you.'],
       },
       {
         id: 'throne',
-        label: 'Take the throne',
+        label: 'Sit on the throne, and hold the seal more kindly',
         effect: { seal: 'throne' },
         result: ['You sit. The throne is far too big, as it was for him. Through it you can feel every lock in the world, loosened now, waiting for your hand.', 'You will be kinder than he was. You are almost sure of it.'],
       },
@@ -1355,14 +1701,20 @@ const ACT_FOUR: StoryBeat[] = [
   {
     id: 'a4_end_open', act: 4, mark: 'scene', title: 'The open road', when: { kind: 'realm', min: 17 }, after: ['a4_ending'], if: [{ beat: 'a4_ending', choice: ['open'] }],
     lines: [
+      tell('Nobody stops you on the way down. Behind you, Wen Lixue’s Unbowed are already taking the palace doors off their hinges.'),
       tell('The road is open, all the way to the top, for everyone who comes after. Some of them will be cruel. More of them will be kind. All of them will be able to try.'),
-      tell('In the mortal world, the bottlenecks still hold, because they are part of how anyone grows. But they are only walls now. Nobody is listening on the other side of them.'),
+      { text: 'On your way down you stop at the edge of the sea of cloud and hold out the seventh anchor. The Azure Dragon King rises to take it, looks at you for a long moment, and crushes it in his teeth. “Which way you turned,” he says. “Good.”', when: { if: [{ beat: 'a4_dragon', choice: ['accept'] }] } },
+      tell('In the mortal world, the bottlenecks still hold, because they are part of how anyone grows. But they are only walls now. Nobody is listening on the other side of them, and nobody is taking a tithe at the gate of the Azure Cloud Sword Sect.'),
+      tell('Su Meiyue copies the old Sovereign’s journal for every sect library that wants one. Cheng Yuanzhi spends a year taking the Jade Gate apart to see how it worked, and then puts it back together without the lock. Gu Yan goes home to the foothills to teach. Jiang Wanyin goes on climbing, out of spite, into the sky above the old top that none of you had a name for.'),
     ],
   },
   {
     id: 'a4_end_throne', act: 4, mark: 'scene', title: 'The new sovereign', when: { kind: 'realm', min: 17 }, after: ['a4_ending'], if: [{ beat: 'a4_ending', choice: ['throne'] }],
     lines: [
       tell('The seal is yours now. You loosen it, a little, everywhere: the bottlenecks stay, but they are fair, and the lightning no longer tells anyone to kneel.'),
+      { text: 'The Azure Dragon King comes up once, to see which way you turned. He looks at you on the throne, with his anchor still warm in your hand, for a long time. Then he goes back down to his sea without a word, and you do not know whether he is disappointed.', when: { if: [{ beat: 'a4_dragon', choice: ['accept'] }] } },
+      tell('Wen Lixue’s Unbowed keep your doors, and they keep them open. Su Meiyue keeps the old Sovereign’s journal on a stand beside the throne, so that you have to walk past it every morning. Cheng Yuanzhi keeps the seal’s workings in order and complains about every change you make.'),
+      tell('Gu Yan goes home to the foothills to teach, and writes once a season to say what the walls feel like from the bottom. Jiang Wanyin will not set foot in your hall. She sends word that she will come and take the throne off you the day you start to like it.'),
       tell('Below, they will call you the Sovereign. Some of them will hate you for it. You sit on the too-large throne in your plain robes and listen to the road, and hope, every day, that you are still the one who climbed it.'),
     ],
   },
@@ -1401,6 +1753,16 @@ const ACT_FOUR: StoryBeat[] = [
     lines: [tell('The burned orchard in the valley grew back. Nobody planted it. There is one tree in the middle of it that never fruits, and you sometimes go and sit under it, and do not say why.')],
   },
   {
+    id: 'ep_wuhen_apart', act: 4, mark: 'scene', title: 'The Red Tower', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'],
+    if: [{ beat: 'a2_warn_war', choice: ['stay'] }],
+    lines: [tell('Fishermen on the river below the old Palace swear a man in a red coat lives in the reeds, and pays for his fish in the Palace’s old coin. You go looking, once. You find a fire still warm and, pressed into the mud beside it, a crescent moon with no rings around it.')],
+  },
+  {
+    id: 'ep_tang', act: 4, mark: 'scene', title: 'The scribe', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'],
+    if: [{ beat: 'a2_convoy', choice: ['wounded'] }],
+    lines: [tell('Tang Wei keeps the Palace archive now, open to anyone, with his stick hooked over the counter. When a family comes asking about a village that burned, he does not look anything up. He tells them from memory, and then he tells them who signed it.')],
+  },
+  {
     id: 'ep_lin', act: 4, mark: 'scene', title: 'Lin Tian', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], if: [{ beat: 'a4_lin_choice', choice: ['spare'] }],
     lines: [tell('Lin Tian scraped the mark off his own brow the day the seal fell, and came back down to the Martial Stage, and teaches there now. He is a hard teacher. He has never once called anybody a turnip.')],
   },
@@ -1414,7 +1776,7 @@ const ACT_FOUR: StoryBeat[] = [
   },
   {
     id: 'ep_linglong_sold', act: 4, mark: 'scene', title: 'Xiao Linglong', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], if: [{ beat: 'a3_linglong_choice', choice: ['deceive'] }],
-    lines: [tell('Xiao Linglong sends you a letter once a year, on the day you forced the Gate. It always says the same thing: "I knew. I sold it anyway. Fair is fair." You have never decided whether you believe her.')],
+    lines: [tell('Xiao Linglong sends you a letter once a year, on the day you went through the Gate. It always says the same thing: "I knew. I sold it anyway. Fair is fair." You have never decided whether you believe her.')],
   },
   {
     id: 'ep_fox', act: 4, mark: 'scene', title: 'The Pill Fox', when: { kind: 'realm', min: 17 }, afterAny: ['a4_end_open', 'a4_end_throne'], after: ['a4_letter'],
@@ -1448,6 +1810,15 @@ const ACT_FOUR: StoryBeat[] = [
     lines: [tell('Above the clouds there is no throne any more. There is a long hall, open at both ends, where anyone may sit, and somebody has carved a broken ring over the door.')],
   },
   {
+    // The open road's price, met in person (the story rework): somebody cruel is climbing too.
+    id: 'w_open_rival', act: 0, mark: 'talk', title: 'Someone else climbing', when: { kind: 'realm', min: 6 }, after: ['w_open_lightning'], world: 'open',
+    lines: [
+      tell('On a mountain pass a cultivator in a black hood is collecting tolls from a line of frightened travellers, one spirit stone a head, or one finger.'),
+      say('The toll-taker', 'Nobody is listening above the clouds any more. Nobody stops anyone. Isn’t that what the open road was for?'),
+      tell('Behind him, carved into the rock of the pass long ago, is a broken ring. Somebody has scratched a new mark across it.'),
+    ],
+  },
+  {
     id: 'w_throne_walls', act: 0, mark: 'chronicle', title: 'A fair wall', when: { kind: 'realm', min: 2 }, after: ['w_throne'], world: 'throne',
     lines: [tell('The bottlenecks feel different in this life: firm, but fair, like a door that knows your name.')],
   },
@@ -1458,6 +1829,15 @@ const ACT_FOUR: StoryBeat[] = [
   {
     id: 'w_throne_court', act: 0, mark: 'chronicle', title: 'The empty throne', when: { kind: 'realm', min: 9 }, after: ['w_throne'], world: 'throne',
     lines: [tell('Above the clouds, the sovereign’s throne stands empty more often than not. The sovereign, they say, prefers to walk the road.')],
+  },
+  {
+    // The sovereign's world, met in person: the throne's warden at a wall, fair and watching.
+    id: 'w_throne_warden', act: 0, mark: 'talk', title: 'The sovereign’s warden', when: { kind: 'realm', min: 6 }, after: ['w_throne_lightning'], world: 'throne',
+    lines: [
+      tell('At the foot of your next wall stands a warden in plain robes, with no mark on his brow, holding a little cauldron.'),
+      say('The warden', 'The sovereign asks nothing of anyone who climbs. But I am asked to see the hands of everyone who reaches this wall, and to write down what I see. The sovereign reads every page.'),
+      tell('He sets the cauldron down in front of you and waits, the way a fair wall waits.'),
+    ],
   },
 ];
 

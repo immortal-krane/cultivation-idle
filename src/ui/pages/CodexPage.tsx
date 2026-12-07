@@ -7,18 +7,35 @@ import { techniqueEffects } from '../techniqueEffects';
 import type { ReactNode } from 'react';
 import { itemStatLines } from '../itemStats';
 import { howToLearn, sourcesOf } from '../../data/techniqueSources';
-import { MARK_NAMES, ORIGIN_BY_ID } from '../../data/story';
-import { choiceRecords, choiceResult, fill, otherRoadOpen, roadFrom, seenBeats, storyLeads, wasPassed, worldRemembers } from '../../engine/systems/story';
-import { StoryLines, StoryReplay, StoryScene } from '../StoryWindow';
+import { MARK_NAMES, ORIGIN_BY_ID, STORY_ORDER, type StoryBeat } from '../../data/story';
+import {
+  beatChoices,
+  beatView,
+  choiceRecords,
+  currentBeat,
+  fillView,
+  learnedOf,
+  liveView,
+  otherRoadOpen,
+  pastView,
+  resultIn,
+  roadFrom,
+  seenBeats,
+  storyLeads,
+  wasPassed,
+  worldRemembers,
+  type StoryView,
+} from '../../engine/systems/story';
+import { StoryLines, StoryReplay, StoryScene, sceneArtFor } from '../StoryWindow';
 import { STORY_BEAT_BY_ID } from '../../data/story';
-import { sceneArt, storyArt } from '../art/gameArt';
+import type { PastLife } from '../../engine/state';
 import { bonds, keepsakes, travelling } from '../../engine/systems/travellers';
 import { metPastLife, pastLifeMeeting } from '../../engine/systems/pastLifeMeeting';
 import { auctionBand } from '../../engine/systems/auction';
 import { LAST_OPEN_REALM, realmTitle } from '../../data/realms';
 import { updateSettings, useSettings } from '../../platform/settings';
 import type { BondDef } from '../../data/travellers';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { useFocusRequest } from '../focus';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
@@ -599,13 +616,19 @@ function OtherRoad({ beatId, onDone }: { beatId: string; onDone: () => void }) {
   const beats = [first, ...road];
   const beat = beats[step];
   if (!beat) return null;
+  // Read as though the other answer had been given: the lines that hang on it are the ones shown.
+  // Only a view: nothing here reaches the game.
+  const live = liveView(s);
+  const view: StoryView = { ...live, choices: { ...live.choices, ...chosen }, seen: [...live.seen.filter((id) => id !== beatId), ...beats.slice(0, step).map((b) => b.id)] };
   return (
     <StoryScene
       key={`${beat.id}:${step}`}
       beat={beat}
       state={s}
+      view={view}
+      played={{}}
       chosen={chosen[beat.id]}
-      art={storyArt(beat.id, s.player.gender) ?? sceneArt('cultivation')}
+      art={sceneArtFor(beat.id, s)}
       onChoose={(id) => setChosen((c) => ({ ...c, [beat.id]: id }))}
       onDone={() => (step + 1 < beats.length ? setStep(step + 1) : onDone())}
     />
@@ -687,6 +710,45 @@ function TravellersPanel() {
 
 const BOND_WORDS: Record<BondDef['kind'], string> = { debt: 'A debt', spared: 'Spared', ended: 'Ended', ally: 'A bond', mark: 'A mark' };
 
+const ACT_NAMES: Record<StoryBeat['act'], string> = { 0: 'The world after', 1: 'Act I: The Mortal Road', 2: 'Act II: The Severed Sky', 3: 'Act III: The Gate', 4: 'Act IV: Above the Clouds' };
+
+/** A told scene as plain prose, with the answer given and what came of it, as it was told. */
+function ToldScene({ beat, view }: { beat: StoryBeat; view: StoryView }) {
+  const made = view.choices[beat.id] ?? (beat.choices?.length ? beat.default : undefined);
+  const c = beat.choices?.find((x) => x.id === made);
+  return (
+    <>
+      <StoryLines beat={beat} view={view} />
+      {c && (
+        <div className="story-result">
+          <p className="story-answer text-sm">
+            {view.choices[beat.id] ? 'You chose' : 'The story took this road for you'}: {fillView(view, beatChoices(view, beat).find((o) => o.choice.id === c.id)?.label ?? c.label)}
+          </p>
+          {resultIn(view, beat, c).map((t, i) => (
+            <p key={i}>{fillView(view, t)}</p>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+/** A past life's answers in story order, in that life's words. */
+function pastChoices(life: PastLife): { beat: StoryBeat; label: string; asked: boolean }[] {
+  const st = life.story;
+  if (!st) return [];
+  return STORY_ORDER.filter((id) => st.choices[id] || (st.seen?.includes(id) && STORY_BEAT_BY_ID[id].choices?.length))
+    .map((id) => STORY_BEAT_BY_ID[id])
+    .map((beat) => {
+      const view = pastView(life, beat.id);
+      const made = st.choices[beat.id] ?? beat.default;
+      const c = beat.choices?.find((x) => x.id === made);
+      const label = c ? (st.choices[beat.id] ? (beatChoices(view, beat).find((o) => o.choice.id === c.id)?.label ?? c.label) : c.label) : '';
+      return { beat, label: fillView(view, label), asked: !!st.choices[beat.id] };
+    })
+    .filter((x) => x.label);
+}
+
 /**
  * The story so far, as a journal (roadmap stage 45): what the world remembers of the life before,
  * the leads still open, every choice with what came of it, and every scene told in this life, read
@@ -698,6 +760,7 @@ function StoryTab() {
   const beats = seenBeats(s);
   const [watching, setWatching] = useState<string | null>(null);
   const [otherRoad, setOtherRoad] = useState<string | null>(null);
+  const [pastScene, setPastScene] = useState<{ life: PastLife; beat: StoryBeat } | null>(null);
   const replay = beats.find((b) => b.id === watching);
   const origin = s.story.origin ? ORIGIN_BY_ID[s.story.origin] : null;
   const leads = storyLeads(s);
@@ -706,6 +769,8 @@ function StoryTab() {
   const read = beats.filter((b) => !wasPassed(s, b.id));
   const passed = beats.filter((b) => wasPassed(s, b.id));
   const waitingNow = s.story.queue.length;
+  const pending = currentBeat(s);
+  const lives = s.legacy.pastLives.filter((l) => l.story && Object.keys(l.story.choices).length > 0);
   return (
     <div className="col stack-4">
       <section className="panel col" aria-labelledby="story-leads">
@@ -726,10 +791,13 @@ function StoryTab() {
             <strong>At the Hall of Past Lives:</strong> {pastLifeMeeting(s)?.text}
           </span>
         )}
-        {waitingNow > 0 && s.story.aside && (
-          <div className="spread wrap">
+        {/* The scene waiting now, so it can be found from here, put aside or not. */}
+        {pending && (
+          <div className="spread wrap" data-focus="story-pending">
             <span>
-              {waitingNow === 1 ? 'A scene is' : `${waitingNow} scenes are`} waiting for you, put aside.
+              {pending.choices?.length ? 'A decision waits' : 'A scene waits'}: <strong>{pending.title}</strong>
+              {waitingNow > 1 && <span className="faint text-xs"> · and {waitingNow - 1} more after it</span>}
+              {s.story.aside && <span className="faint text-xs"> · put aside; your cultivation goes on meanwhile</span>}
             </span>
             <button className="small primary" onClick={() => game.setStoryAside(false)}>
               Open it
@@ -754,32 +822,48 @@ function StoryTab() {
       {choices.length > 0 && (
         <section className="panel col" aria-labelledby="story-choices">
           <h3 id="story-choices">Your choices</h3>
-          {choices.map((c) => (
-            <details key={c.beat.id} className="art-fold">
-              <summary>
-                {c.beat.title}: <strong>{fill(s, c.choice.label)}</strong> <span className="faint text-xs">· {c.open ? 'still unfolding' : 'settled'}</span>
-              </summary>
-              {!c.asked && <span className="faint text-sm">Chosen for you: you had already climbed past this moment.</span>}
-              {choiceResult(s, c.beat, c.choice).map((t, i) => (
-                <p key={i} className="muted text-sm">
-                  {fill(s, t)}
-                </p>
-              ))}
-              {c.cameOf.length > 0 && (
-                <span className="text-sm">
-                  What came of it: {c.cameOf.map((b) => b.title).join(', ')}.
-                </span>
-              )}
-              {c.open && <span className="faint text-sm">More is still to come of it in this life.</span>}
-              {otherRoadOpen(s, c.beat) ? (
-                <button className="small" style={{ alignSelf: 'flex-start' }} onClick={() => setOtherRoad(c.beat.id)}>
-                  Walk the other road
-                </button>
-              ) : (
-                <span className="faint text-xs">Its other road opens to read once you have climbed past this realm.</span>
-              )}
-            </details>
-          ))}
+          {choices.map((c, i) => {
+            const v = beatView(s, c.beat.id);
+            // An answer the story took for an older save is told plainly: the scenes that would colour it
+            // were never played either.
+            const label = c.asked ? (beatChoices(v, c.beat).find((o) => o.choice.id === c.choice.id)?.label ?? c.choice.label) : c.choice.label;
+            const learned = learnedOf(v, c.beat.id);
+            const firstOfAct = i === 0 || choices[i - 1].beat.act !== c.beat.act;
+            return (
+              <Fragment key={c.beat.id}>
+                {firstOfAct && <h4 className="story-act">{ACT_NAMES[c.beat.act]}</h4>}
+                <details className="art-fold">
+                  <summary>
+                    {c.beat.title}: <strong>{fillView(v, label)}</strong> <span className="faint text-xs">· {c.asked ? '' : 'taken for you · '}{c.open ? 'still unfolding' : 'settled'}</span>
+                  </summary>
+                  {c.asked ? (
+                    <span className="faint text-sm">You chose this.</span>
+                  ) : (
+                    <span className="faint text-sm">Not your answer: you had climbed past this moment before it was written, so the story took its first road for you.</span>
+                  )}
+                  {(c.asked ? resultIn(v, c.beat, c.choice) : c.choice.result).map((t, j) => (
+                    <p key={j} className="muted text-sm">
+                      {fillView(v, t)}
+                    </p>
+                  ))}
+                  {learned.map((note) => (
+                    <p key={note} className="text-sm">
+                      {note}
+                    </p>
+                  ))}
+                  {c.cameOf.length > 0 && <span className="text-sm">What came of it: {c.cameOf.map((b) => b.title).join(', ')}.</span>}
+                  {c.open && <span className="faint text-sm">More is still to come of it in this life.</span>}
+                  {otherRoadOpen(s, c.beat) ? (
+                    <button className="small" style={{ alignSelf: 'flex-start' }} onClick={() => setOtherRoad(c.beat.id)}>
+                      Walk the other road
+                    </button>
+                  ) : (
+                    <span className="faint text-xs">Its other road opens to read once you have climbed past this realm.</span>
+                  )}
+                </details>
+              </Fragment>
+            );
+          })}
         </section>
       )}
 
@@ -791,13 +875,48 @@ function StoryTab() {
             <summary>
               {b.title} <span className="faint text-xs">· {MARK_NAMES[b.mark]}</span>
             </summary>
-            <StoryLines beat={b} state={s} />
+            <ToldScene beat={b} view={beatView(s, b.id)} />
             <button className="small" onClick={() => setWatching(b.id)}>
               Watch it again
             </button>
           </details>
         ))}
       </section>
+
+      {/* Earlier lives, by life and act, as they were told (the story rework): read-only. */}
+      {lives.length > 0 && (
+        <section className="panel col" aria-labelledby="story-lives">
+          <h3 id="story-lives">Earlier lives</h3>
+          {lives
+            .slice()
+            .reverse()
+            .map((life) => (
+              <details key={life.life} className="art-fold">
+                <summary>
+                  {life.name}, life {life.life}
+                  {life.story?.origin && <span className="faint text-xs"> · {ORIGIN_BY_ID[life.story.origin].name}</span>}
+                </summary>
+                {pastChoices(life).map(({ beat, label, asked }, i, all) => (
+                  <Fragment key={beat.id}>
+                    {(i === 0 || all[i - 1].beat.act !== beat.act) && <h4 className="story-act">{ACT_NAMES[beat.act]}</h4>}
+                    <div className="spread wrap">
+                      <span className="text-sm">
+                        {beat.title}: <strong>{label}</strong>
+                        {!asked && <span className="faint text-xs"> · taken for them</span>}
+                      </span>
+                      {life.story?.seen && (
+                        <button className="small" onClick={() => setPastScene({ life, beat })}>
+                          Read it
+                        </button>
+                      )}
+                    </div>
+                  </Fragment>
+                ))}
+                {!life.story?.seen && <span className="faint text-xs">This life was kept before its scenes were, so only its answers remain.</span>}
+              </details>
+            ))}
+        </section>
+      )}
 
       {passed.length > 0 && (
         <section className="panel col" aria-labelledby="story-passed">
@@ -817,6 +936,15 @@ function StoryTab() {
       )}
 
       {otherRoad && <OtherRoad key={otherRoad} beatId={otherRoad} onDone={() => setOtherRoad(null)} />}
+      {pastScene && (
+        <StoryReplay
+          key={`${pastScene.life.life}:${pastScene.beat.id}`}
+          beat={pastScene.beat}
+          view={pastView(pastScene.life, pastScene.beat.id)}
+          played={pastScene.life.story?.played ?? {}}
+          onDone={() => setPastScene(null)}
+        />
+      )}
       {replay && (
         <StoryReplay
           key={replay.id}

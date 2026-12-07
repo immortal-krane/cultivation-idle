@@ -106,6 +106,26 @@ export const STORY_PLAYS: Record<string, StoryPlay> = {
     poor: 'He is brilliant, and for a few breaths it could have gone either way. You win the way you always have: by still being there, and you carry his bruises up to Golden Immortal.',
     keepsake: 'swordTip',
   },
+  // A life born after the story's end meets the world it inherited (the story rework). No keepsake:
+  // these are the world answering you, not a prize for having ended it.
+  w_open_rival: {
+    kind: 'fight',
+    at: 2,
+    foe: 'The toll-taker',
+    answer: 'feint',
+    strength: 1.12,
+    prompt: 'The toll-taker laughs and comes at you fast and greedy, all reach and no patience. How do you meet him?',
+    good: 'You give him nothing to grab until he overreaches, and then you put him on his back in the road. The travellers walk past him through the pass, one by one, and none of them pays.',
+    poor: 'It is a long, ugly fight, and you win it bleeding. The travellers have already scattered back down the mountain. The road is open. Nobody promised it would be safe.',
+  },
+  w_throne_warden: {
+    kind: 'craft',
+    at: 2,
+    need: 0.6,
+    prompt: 'The warden pushes the cauldron toward you. “Your hands. Not your rank.” Keep the fire in its band as the pill moves through its three stages.',
+    good: 'The warden writes one line and closes his book. “Good hands,” he says. “The sovereign will be glad. The sovereign is always glad when the climbers are better than the wall.”',
+    poor: 'The warden writes a long time. “The wall will hold you a little longer,” he says, not unkindly. “It is fair. It will let you through when you are ready.”',
+  },
 };
 
 /** Treasures only the story gives, kept for the life that earned them (roadmap stage 45). */

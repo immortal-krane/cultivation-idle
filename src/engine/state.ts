@@ -28,7 +28,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 164;
+export const SAVE_VERSION = 165;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -165,6 +165,12 @@ export interface LifeStory {
   /** Scenes read in that life, and scenes passed by unshown. */
   told: number;
   passed: number;
+  /** The scenes told, the ones passed by, how each was told, and the routes' ways taken (save 165; absent before). */
+  seen?: string[];
+  passedIds?: string[];
+  at?: Record<string, StoryAt>;
+  earned?: Record<string, import('../data/routes').RouteId>;
+  played?: Record<string, 'good' | 'poor'>;
 }
 
 /** A bloodline a cultivator founded (roadmap stage 54, data/bodyRoad.ts FOUNDED_ID). */
@@ -2895,6 +2901,18 @@ export interface StoryState {
   played: Record<string, 'good' | 'poor'>;
   /** Choices taken by the way a finished route opened (roadmap stage 64), beat id to route. Optional (save 158). */
   earned?: Record<string, import('../data/routes').RouteId>;
+  /**
+   * Who the cultivator was when each scene was told (the story rework, save 165): their name, sect and
+   * Dao companion, so a replay reads as it happened. Absent for scenes told before it was kept.
+   */
+  at?: Record<string, StoryAt>;
+}
+
+/** A scene's moment, kept when it was told (StoryState.at). */
+export interface StoryAt {
+  name: string;
+  sect: string | null;
+  partner: string | null;
 }
 
 export interface GameState {
@@ -3604,7 +3622,7 @@ export function createInitialState(seed: number, now: number): GameState {
     renown: freshRenown(),
     fights: freshFights(),
     holdBack: false,
-    story: { origin: null, seen: [], queue: [], choices: {}, world: null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {} },
+    story: { origin: null, seen: [], queue: [], choices: {}, world: null, aside: false, passed: [], company: [], parted: [], talks: 0, talkDay: 0, played: {}, at: {} },
     equipment: { weapon: null, robe: null, treasure: null },
     skills: {
       herbGathering: { xp: 0, comprehension: {} },

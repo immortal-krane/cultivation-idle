@@ -63,6 +63,13 @@ const migrations: Record<number, Migration> = {
   // 162 -> 163, and again 163 -> 164: the 163 cutover (cutover163, below).
   162: (raw) => cutover163(raw),
   163: (raw) => cutover163(raw),
+  // 164 -> 165: the story rework. Each scene keeps who the cultivator was when it was told, so a
+  // replay reads as it happened. Scenes told before this keep nothing and read as the cultivator is
+  // now, as they always did; answers already given, inferred or passed by are left exactly as they are.
+  164: (raw) => {
+    if (raw.story) raw.story.at ??= {};
+    return raw;
+  },
   // 69 -> 70: a rival left behind closes the gap at a pace, instead of at once.
   69: (raw) => {
     for (const r of Object.values((raw.rivals ?? {}) as Record<string, { chase?: number; chaseAt?: number }>)) {

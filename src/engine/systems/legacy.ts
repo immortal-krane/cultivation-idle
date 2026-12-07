@@ -912,6 +912,12 @@ export function lifeStory(state: GameState): LifeStory {
     choices: { ...st.choices },
     told: st.seen.filter((id) => STORY_BEAT_BY_ID[id] && STORY_BEAT_BY_ID[id].mark !== 'chronicle' && !passed.has(id)).length,
     passed: st.passed.length,
+    // Enough to read that life's scenes again as they were (the story rework, save 165).
+    seen: [...st.seen],
+    passedIds: [...st.passed],
+    at: { ...(st.at ?? {}) },
+    earned: { ...(st.earned ?? {}) },
+    played: { ...st.played },
   };
 }
 

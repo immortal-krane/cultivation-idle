@@ -155,7 +155,7 @@ describe('Treasures Under Heaven', () => {
   });
 
   it('seeds an older save from the places its vault proves, and no others', () => {
-    expect(SAVE_VERSION).toBe(164);
+    expect(SAVE_VERSION).toBeGreaterThanOrEqual(164);
     const raw = JSON.parse(JSON.stringify(createInitialState(1, 0)));
     delete raw.legacy.heavenlyTreasures;
     const t = (defId: string, uid: number) => ({ uid, defId, subdued: false, devourPoints: 2.9, devoured: 3, foundAt: 0, temperedDay: -1 });

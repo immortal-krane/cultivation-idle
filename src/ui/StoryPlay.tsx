@@ -28,7 +28,7 @@ export function StoryPlayPanel({
       {play.kind === 'fight' ? (
         <div className="col stack-2" role="group" aria-label={`How do you meet ${play.foe}?`}>
           {STANCES.map((s) => (
-            <button key={s.id} className="primary story-choice" onClick={() => onFight(s.id)}>
+            <button key={s.id} className="primary story-option" onClick={() => onFight(s.id)}>
               {s.label} <span className="text-xs">· {s.what}</span>
             </button>
           ))}
