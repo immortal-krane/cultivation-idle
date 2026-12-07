@@ -116,7 +116,9 @@ export const REALMS: RealmDef[] = [
     skillCap: 99,
     stats: { hp: 210_000, attack: 11_000, accuracy: 26_000, evasion: 19_000, defense: 9_500, maxQi: 42_000 },
     flavor: 'Having severed the self, there is nothing left to refine but the emptiness it stood in.',
-    tribulation: { bolts: 18, power: 9_000, heartDemon: true },
+    // 9,000 until 2026-12-07: once luck counted point by point (the progression rework), a full preparation
+    // carried this storm 98% of the time, past the 97% the owner allows; 9,200 puts it back at 95.8%.
+    tribulation: { bolts: 18, power: 9_200, heartDemon: true },
     daoRequirement: 7,
   },
   {
