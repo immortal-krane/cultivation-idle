@@ -242,6 +242,37 @@ export function stormMeasure(maxHp: number, fromRealm: number): number {
   return maxHp > reference ? Math.pow(maxHp / reference, STORM_GROWTH) : 1;
 }
 
+/**
+ * The storm into `targetRealm` as heaven would send it unasked: the realm's own bolts, less what the
+ * Dao of Heaven takes, and what heaven's disfavour adds. Not the courted extra, which only a storm won
+ * refines you by (fair-play audit F1).
+ */
+export function plainStormBolts(g: GameContext, targetRealm: number): number {
+  const s = g.state;
+  const base = Math.round(Math.max(1, REALMS[targetRealm].tribulation!.bolts - abilityValue(s, 'heaven')));
+  return base + stepBolts(base, disfavourSteps(s).length);
+}
+
+/**
+ * Record a storm's bolts against this life's refinement toward `targetRealm`, and say how many are new
+ * (fair-play audit F1, docs/LOOPHOLE-AUDIT-2026-12-07.md). A lost storm, to the lightning or to the
+ * heart demon, refines only as far as the plain storm (`plain`); a won one, every bolt stood through,
+ * a courted storm's extra bolts with them. Either way only bolts past the furthest already refined
+ * count, so lost storms 8, 8 and 11 bolts deep refine 8, 0 and 3, and the win after them the rest.
+ */
+export function refineStorm(state: GameState, targetRealm: number, plain: number, survived: number, won: boolean): number {
+  const reach = Math.max(0, won ? survived : Math.min(survived, plain));
+  const before = stormRefined(state, targetRealm);
+  if (reach <= before) return 0;
+  state.player.stormCredit = { ...(state.player.stormCredit ?? {}), [targetRealm]: reach };
+  return reach - before;
+}
+
+/** The bolts this life has already been refined by toward `targetRealm`. */
+export function stormRefined(state: GameState, targetRealm: number): number {
+  return state.player.stormCredit?.[targetRealm] ?? 0;
+}
+
 export function stormSetup(g: GameContext, targetRealm: number): StormSetup {
   const s = g.state;
   const mods = g.mods();
@@ -422,6 +453,9 @@ export interface TribulationNeeds {
    * steps of five; 0 if you already have enough, null if even the cap would not be enough alone.
    */
   resistForSure: number | null;
+  /** The plain storm's bolts (no courted extra), and how many this life has already been refined by toward this realm. */
+  plain: number;
+  refined: number;
 }
 
 /**
@@ -436,7 +470,7 @@ export function tribulationNeeds(g: GameContext, targetRealm: number): Tribulati
   const cap = capacity(st);
   const r = stormResist(g.state, g.mods());
   const pct = (n: number) => Math.round(n * 100);
-  const out = { bolts: st.bolts, talismans: st.talismans, resistNow: pct(st.resist), lastingNow: pct(r.lasting), wardsNow: pct(r.wards), lastingHeld: pct(r.lastingHeld), wardsHeld: pct(r.wardsHeld), wardsCanReach: true };
+  const out = { bolts: st.bolts, talismans: st.talismans, resistNow: pct(st.resist), lastingNow: pct(r.lasting), wardsNow: pct(r.wards), lastingHeld: pct(r.lastingHeld), wardsHeld: pct(r.wardsHeld), wardsCanReach: true, plain: plainStormBolts(g, targetRealm), refined: stormRefined(g.state, targetRealm) };
   if (cap >= sure) return { ...out, resistForSure: 0 };
   const wanted = 1 - ((1 - st.resist) * cap) / sure;
   if (wanted > MAX_RESIST) return { ...out, resistForSure: null };
@@ -495,14 +529,19 @@ function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: Bo
   // Taken In (data/daoAbilities.ts): the Dao of Tribulation holds on to this storm until the next.
   s.daoPowers.stormBolts = Math.max(0, survivedBolts);
   g.invalidate();
-  if (survivedBolts > 0) {
-    p.lightningRefinement += survivedBolts * (atUnity(s, 'heaven') ? 2 : 1);
-    gainInsight(g, 'lightning', 40 * survivedBolts * targetRealm);
-    feedDaos(g, ['tribulation'], 40 * survivedBolts * targetRealm);
+  // What the bolts refine is settled once the storm's end is known: a trial won, or one lost to the
+  // lightning or the heart demon (refineStorm).
+  const refine = (won: boolean) => {
+    const fresh = refineStorm(s, targetRealm, plainStormBolts(g, targetRealm), survivedBolts, won);
+    if (fresh <= 0) return;
+    p.lightningRefinement += fresh * (atUnity(s, 'heaven') ? 2 : 1);
+    gainInsight(g, 'lightning', 40 * fresh * targetRealm);
+    feedDaos(g, ['tribulation'], 40 * fresh * targetRealm);
     // Heaven's lightning is the classic moment a body changes into something else.
-    tryRootAwakening(g, survivedBolts);
+    tryRootAwakening(g, fresh);
     g.invalidate();
-  }
+  };
+  // Every bolt stood through counts toward the record over every life, refined by or not.
   addStat(s, 'boltsSurvived', survivedBolts);
 
   const report: TribulationReport = {
@@ -528,6 +567,7 @@ function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: Bo
   if (st.hermitCut) spendFavour(g, 'swordHermit', 'his sword met the lightning beside yours.');
   spendFavour(g, 'theOneWhoReturned', 'you walked into heaven’s storm knowing what was in it.');
   if (!sim.survived) {
+    refine(false);
     ashesOfStorm(g, targetRealm, st, sim.bolts);
     failTribulation(g, `Bolt ${sim.bolts.length} of ${st.bolts} strikes you down.`);
     onPartnerTribulation(g, false);
@@ -540,6 +580,7 @@ function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: Bo
     report.heartDemon = heartDemonCheck(s.rng, s, st.luck, g.mods().heartDemonResist, st.heartCompany);
     spendFavour(g, 'wanderingMonk', 'he sat beside you while your heart demon spoke, and it had nothing to say.');
     if (!report.heartDemon.passed) {
+      refine(false);
       failHeartDemon(g);
       onPartnerTribulation(g, false);
       return report;
@@ -549,6 +590,7 @@ function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: Bo
   }
 
   report.success = true;
+  refine(true);
   addStat(s, 'tribulationsSurvived');
   // The Thunderwood Root: found in a storm stood with a field planted, and charging fields once awake.
   onStormStood(g, targetRealm);

@@ -66,6 +66,8 @@ test.describe('the Cultivation page', () => {
       await first.click();
     }
     await expect(page.locator('.tribulation-fold')).toHaveAttribute('open', '');
+    // What the storm's bolts would refine, said before it (fair-play audit F1).
+    await expect(page.locator('.tribulation-fold')).toContainText(/Lightning Refinement\s*a stack for every bolt you stand through, up to \d+/);
     await expect(page.getByRole('group', { name: 'Pace' })).toBeVisible();
     await audit(page, 'Cultivation page, every fold open');
   });
