@@ -2058,6 +2058,12 @@ export interface PlayerState {
   soulStrength: string | null;
   /** Permanent stacks from surviving tribulation bolts. */
   lightningRefinement: number;
+  /**
+   * The bolts this life has already been refined by, toward each realm (target realm -> bolts). A
+   * storm refines only bolts past this (systems/tribulation.ts, conclude). Optional: absent, nothing
+   * yet, which is where a save from before stands. Goes with the life, as `player` does.
+   */
+  stormCredit?: Record<number, number>;
   deviations: number;
   learnedTechniques: string[];
   /** Body and soul methods learned from scrolls of their own (roadmap stage 64, data/pathManuals.ts). Optional (save 158). */

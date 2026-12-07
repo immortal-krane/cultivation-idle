@@ -580,7 +580,7 @@ function CultivationGrades() {
     {p.lightningRefinement > 0 && (
       <div>
         <span>⚡ Lightning Refinement ×{p.lightningRefinement}</span>
-        <span className="muted text-sm detail-2"> · {describeModifier('maxHpPct', p.lightningRefinement * LIGHTNING_REFINEMENT_HP_PCT)}, from each bolt you have survived this life</span>
+        <span className="muted text-sm detail-2"> · {describeModifier('maxHpPct', p.lightningRefinement * LIGHTNING_REFINEMENT_HP_PCT)}, one for each storm bolt that has refined you this life</span>
       </div>
     )}
     </>

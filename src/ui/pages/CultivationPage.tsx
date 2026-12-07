@@ -1286,11 +1286,32 @@ function CourtTheHeavens() {
           </option>
         ))}
       </select>
-      {step > 0 && <span className="warning-text">Fall in it and the breakthrough fails like any other.</span>}
+      {step > 0 && <span className="warning-text">Fall in it and the breakthrough fails like any other, and its extra bolts refine you only if you win.</span>}
     </label>
   );
 }
 
+
+/**
+ * What the storm's bolts would add to your Lightning Refinement (fair-play audit F1): each bolt
+ * refines you once a life toward a realm, a lost storm only as far as the plain storm, a won one all
+ * of it. Said before the storm, so a retry is not a surprise.
+ */
+function StormRefines({ needs }: { needs: NonNullable<StormNeeds> }) {
+  const fall = Math.max(0, needs.plain - needs.refined);
+  const win = Math.max(0, needs.bolts - needs.refined);
+  return (
+    <div className="kv">
+      <span>Lightning Refinement</span>
+      <span>
+        {needs.refined === 0 && fall === win
+          ? `a stack for every bolt you stand through, up to ${win}`
+          : `up to ${fall} if you fall, ${win} if you win`}
+        {needs.refined > 0 && <span className="muted text-sm"> · {needs.refined} of these bolts refined you already this life</span>}
+      </span>
+    </div>
+  );
+}
 
 type StormEstimate = NonNullable<ReturnType<typeof estimateTribulation>>;
 type StormNeeds = ReturnType<typeof tribulationNeeds> | null;
@@ -1311,6 +1332,7 @@ function StormDetails({ estimate, needs, demon }: { estimate: StormEstimate; nee
         )}
       </div>
       {demon && <HeartDemonOdds />}
+      {needs && <StormRefines needs={needs} />}
       <div className="kv detail-2">
         <span>Warding talismans</span>
         <span className={needs && needs.talismans < needs.bolts ? 'warning-text' : ''}>
