@@ -1,0 +1,50 @@
+{
+  "id": "cloudrest",
+  "regionId": "azureFoothills",
+  "note": "Cloudrest, the village under the waterfalls (docs/map-sheets/azure-foothills.md). This file is the one place its positions are edited: metres as built, x east, z south, the square's middle at 0,0. rot is degrees, 0 faces south, 90 east, 180 north, -90 west. edition is 'all' or 'steam' (drawn only in the Steam game). Heights, foundations, doors and what you bump into are worked out from this by site.ts; the corner map and the Steam layout (npm run layout) read that result.",
+  "buildings": [
+    { "id": "cloudrest.auction", "type": "auction", "x": -25, "z": -13, "rot": 67.0817, "edition": "all" },
+    { "id": "cloudrest.restaurant", "type": "restaurant", "x": -18, "z": 21, "rot": 101.4592, "edition": "all" },
+    { "id": "cloudrest.teahouse", "type": "teahouse", "x": 17, "z": 22, "rot": -101.4592, "edition": "all" },
+    { "id": "cloudrest.shrine", "type": "shrine", "x": 19, "z": -16, "rot": -61.3521, "edition": "all" },
+    { "id": "cloudrest.apothecary", "type": "house", "model": "apothecary", "x": 24, "z": 5, "rot": -95.7296, "edition": "all" },
+    { "id": "cloudrest.shophouses", "type": "house", "model": "shophouse", "x": -21, "z": 6, "rot": 90, "edition": "all" },
+    { "id": "cloudrest.house.west", "type": "house", "x": -31.5, "z": 7.5, "rot": 20.0535, "edition": "all" },
+    { "id": "cloudrest.house.southWest", "type": "house", "x": -34, "z": 24.5, "rot": 55.6225, "edition": "all" },
+    { "id": "cloudrest.house.northEast", "type": "house", "x": 31, "z": -8, "rot": -61.3521, "edition": "all" },
+    { "id": "cloudrest.house.southEast", "type": "house", "x": 30, "z": 25, "rot": -118.6479, "edition": "all" },
+    { "id": "cloudrest.well", "type": "well", "x": 9, "z": 12.5, "rot": -90, "edition": "all" }
+  ],
+  "stalls": [
+    { "id": "cloudrest.stall.northWest", "x": -6.9, "z": -4.6, "rot": 90, "edition": "all" },
+    { "id": "cloudrest.stall.southWest", "x": -6.9, "z": 4.6, "rot": 90, "edition": "all" },
+    { "id": "cloudrest.stall.northEast", "x": 6.9, "z": -4.6, "rot": -90, "edition": "all" },
+    { "id": "cloudrest.stall.southEast", "x": 6.9, "z": 4.6, "rot": -90, "edition": "all" }
+  ],
+  "lanterns": [
+    { "id": "cloudrest.lantern.1w", "x": -3.91, "z": 19.55, "rot": 90, "edition": "all" },
+    { "id": "cloudrest.lantern.1e", "x": 3.91, "z": 19.55, "rot": -90, "edition": "all" },
+    { "id": "cloudrest.lantern.2w", "x": -3.91, "z": 6.9, "rot": 90, "edition": "all" },
+    { "id": "cloudrest.lantern.2e", "x": 3.91, "z": 6.9, "rot": -90, "edition": "all" },
+    { "id": "cloudrest.lantern.3w", "x": -3.91, "z": -6.9, "rot": 90, "edition": "all" },
+    { "id": "cloudrest.lantern.3e", "x": 3.91, "z": -6.9, "rot": -90, "edition": "all" },
+    { "id": "cloudrest.lantern.4w", "x": -3.91, "z": -19.55, "rot": 90, "edition": "all" },
+    { "id": "cloudrest.lantern.4e", "x": 3.91, "z": -19.55, "rot": -90, "edition": "all" }
+  ],
+  "lanes": [
+    { "id": "cloudrest.lane.main", "to": "main", "width": 4.5, "points": [[0, 37.5], [0, -36.5]] },
+    { "id": "cloudrest.lane.redDust", "to": "redDust", "width": 3, "points": [[3.5, 0.5], [12.5, 1.5], [17, 8], [23.5, 12.3], [30.5, 13.8]] },
+    { "id": "cloudrest.lane.blackwindMarsh", "to": "blackwindMarsh", "width": 3, "points": [[0, 30], [-6.5, 35]] },
+    { "id": "cloudrest.lane.willowmere", "to": "willowmere", "width": 3, "points": [[-3.5, 7], [-11.5, 13], [-26, 16.2], [-36.5, 16.4]] }
+  ],
+  "routes": [
+    { "id": "cloudrest.route.restaurantToTeahouse", "name": "Restaurant to Teahouse", "via": ["cloudrest.restaurant", [0, 21], "cloudrest.teahouse"] },
+    { "id": "cloudrest.route.eastShortcut", "name": "The east shortcut to the sect road", "via": ["cloudrest.teahouse", [12, 14], [12.5, 1.5], [9, -12], [4, -30], [0, -36.5]] }
+  ],
+  "pinned": {
+    "spots": [[-75.54, -35.44], [109.83, 37.65], [-23.15, 104.01], [60.1, -99.21], [-100.94, 50.89], [57.77, 101.76], [48.93, -25.01], [-32.53, 38.4], [114.11, -28.91], [40.09, 39.17], [-7.69, -54.03], [-61.59, -86.09], [-71.56, 87.6], [18.08, 81.08], [73.25, -60.05], [-85.7, 4.56], [90.96, 73.29], [82.79, 12.3], [-42.9, -54.99], [38.18, -59.46], [-41.36, 73.87], [-65.15, 32.99], [-107.76, -37.53], [59.57, 65.94]],
+    "landmarks": { "patriarchPine": [36, -34], "cloudWashingSteps": [-38, -36] },
+    "farms": [[-131, -26], [-139, 38], [104, -60]],
+    "ponds": [[-108.85425492511985, -15.83512502940917], [58.18970541401042, 111.75848148498926]]
+  }
+}

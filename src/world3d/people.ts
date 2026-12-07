@@ -266,10 +266,11 @@ function sectAt(site: Site, lx: number, lz: number) {
   return { x: (site.sect?.x ?? 0) + lx * BUILD_SCALE, z: (site.sect?.z ?? 0) + lz * BUILD_SCALE };
 }
 
-const cache = new Map<string, People>();
+/** By the site itself, not its region: a town laid again from an edited plan (townPlan.ts) has its own people. */
+const cache = new WeakMap<Site, People>();
 
 export function peopleFor(site: Site): People {
-  const hit = cache.get(site.regionId);
+  const hit = cache.get(site);
   if (hit) return hit;
   const npcs: Npc[] = [];
   const props: Piece[] = [];
@@ -359,7 +360,8 @@ export function peopleFor(site: Site): People {
       } else {
         const bld = site.pieces.find((p) => p.venue === d.venue && p.kind !== 'stall')!;
         const side = { x: Math.cos(bld.rot), z: -Math.sin(bld.rot) };
-        at = { x: d.x + side.x * 2.6, z: d.z + side.z * 2.6 };
+        // Where the building's own model stands its keeper (townPlan.ts), or two strides to the door's right.
+        at = d.keeper ?? { x: d.x + side.x * 2.6, z: d.z + side.z * 2.6 };
         facing = bld.rot;
       }
       const i = npcs.length;
@@ -543,7 +545,7 @@ export function peopleFor(site: Site): People {
 
   for (const p of props) p.y = heightAt(site.land, p.x, p.z);
   const people = { npcs, props };
-  cache.set(site.regionId, people);
+  cache.set(site, people);
   return people;
 }
 

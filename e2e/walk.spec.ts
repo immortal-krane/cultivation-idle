@@ -24,6 +24,16 @@ test.describe('walking the world', () => {
     expect(fetched.filter((u) => /WalkMode/.test(u)).length, 'the walking mode did not arrive as its own file').toBeGreaterThan(0);
   });
 
+  test('arrives under a cover, which lifts once the town is drawn', async ({ page }) => {
+    // The building models come after the ground, and their old plain shapes stood in for them in
+    // full view (2026-12-06). The cover says where you are arriving, leaves the HUD usable, and goes.
+    await openWorld(page);
+    const scene = await walk(page);
+    await expect(scene.getByRole('button', { name: /^Leave/ }).first()).toBeVisible();
+    await expect(scene.locator('.walk-arriving')).toHaveCount(0, { timeout: 60_000 });
+    await expect(scene.locator('canvas')).toBeVisible();
+  });
+
   test('draws the region, and the keys walk the figure over the land', async ({ page }) => {
     // Its walks wait on the frames, however slowly they come (holdUntil, walking.ts): under the
     // full suite's load a frame or two in fifteen seconds has happened, so four minutes.

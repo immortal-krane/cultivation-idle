@@ -36,6 +36,8 @@ const MODEL_OF: Partial<Record<PieceKind, string>> = {
   well: 'wellPavilion',
   tower: 'watchtower',
   paifang: 'memorialArch',
+  // The frame the mill's great wheel turns in; the wheel itself is drawn turning (MillWheel.tsx).
+  millWheel: 'millFrame',
 };
 
 /**
@@ -106,7 +108,9 @@ const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gateHall:
 const PROPS = new Set(['noticeBoard', 'wineJars', 'crates', 'incenseBurner', 'grainSacks', 'villageWell', 'barrels', 'herbRackOutdoor', 'firewood', 'handCart', 'wheelbarrow', 'marketStack', 'scarecrow', 'beehives', 'waterWheel', 'stele',
   'practiceDummy', 'outdoorWeaponRack', 'crackedBell', 'stoneBath', 'reflectingBasin',
   // A small field of a young crop, where a region's map paints them (art/blender/props/fieldPlot.py).
-  'fieldPlot']);
+  'fieldPlot',
+  // The mill's great wheel and the frame it turns in (art/blender/props/greatWheel.py, millFrame.py).
+  'millFrame', 'greatWheel']);
 /**
  * How much more of the sky's light a model takes than a pale-walled building (BuildingScene). The
  * walk's sky light was set for white plaster; paint much darker than that went black on the side

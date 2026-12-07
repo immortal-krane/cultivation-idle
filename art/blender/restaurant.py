@@ -14,6 +14,18 @@ import parts as P
 CLOTH = '#e3d6b4'
 
 
+# Where the game stands things at this building (see teahouse.py): the threshold between the middle
+# pillars, the foot of the steps, the front beam the name hangs across, the host, and where you stand
+# to be offered the way in.
+ANCHORS = {
+    'door': (0, -3.3, 0.6),
+    'stepFoot': (0, -4.57, 0),
+    'sign': (0, -3.3, 2.95),
+    'keeper': (2.64, -5.77, 0),
+    'prompt': (0, -5.77, 0),
+}
+
+
 def build():
     m = kit.Model('restaurant')
     red, wood = P.timber(P.RED), P.timber(P.WOOD)

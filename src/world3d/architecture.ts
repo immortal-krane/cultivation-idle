@@ -229,12 +229,24 @@ function bridge(out: Out, p: Piece, water: number) {
   const foot = water - p.y - 2.4;
   const half = p.d / 2;
   const mouth = Math.max(2, half - 2.2);
-  const rise = Math.max(1, deck - 0.45 - (water - p.y));
+  // A humped bridge (townPlan.ts): its deck rises to the middle as the one you walk on does
+  // (site.ts, deckHeight), and its arch rises under it.
+  const hump = p.rise ?? 0;
+  const top = (z: number) => 0.35 + hump * (1 - (z / half) ** 2);
+  const rise = Math.max(1, deck - 0.45 - (water - p.y)) + hump * 0.8;
   const face = new THREE.Shape();
   face.moveTo(-half, foot);
   face.lineTo(half, foot);
-  face.lineTo(half, deck);
-  face.lineTo(-half, deck);
+  if (hump) {
+    const n = 16;
+    for (let i = 0; i <= n; i++) {
+      const z = half - (2 * half * i) / n;
+      face.lineTo(z, top(z) - 0.02);
+    }
+  } else {
+    face.lineTo(half, deck);
+    face.lineTo(-half, deck);
+  }
   face.closePath();
   const arch = new THREE.Path();
   arch.moveTo(-mouth, foot);
@@ -249,6 +261,37 @@ function bridge(out: Out, p: Piece, water: number) {
   g.translate((p.w - 0.2) / 2, 0, 0);
   g.computeVertexNormals();
   body.add(g, dark);
+  if (hump) {
+    // The paving and a stone parapet either side, following the hump.
+    const strip = (thick: number, lift: number) => {
+      const sh = new THREE.Shape();
+      const n = 16;
+      for (let i = 0; i <= n; i++) {
+        const z = -half + (2 * half * i) / n;
+        if (i === 0) sh.moveTo(z, top(z) + lift);
+        else sh.lineTo(z, top(z) + lift);
+      }
+      for (let i = n; i >= 0; i--) {
+        const z = -half + (2 * half * i) / n;
+        sh.lineTo(z, top(z) + lift - thick);
+      }
+      sh.closePath();
+      return sh;
+    };
+    const across = (shape: THREE.Shape, width: number, x: number, colour: string) => {
+      const sg = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false, curveSegments: 1 });
+      sg.rotateY(-Math.PI / 2);
+      sg.translate(width / 2 + x, 0, 0);
+      sg.computeVertexNormals();
+      body.add(sg, colour);
+    };
+    across(strip(0.3, 0), p.w, 0, stone);
+    for (const side of [-1, 1]) {
+      across(strip(0.75, 0.75), 0.32, side * (p.w / 2 - 0.16), dark);
+      for (const end of [-1, 1]) body.box(0.5, 1.05, 0.5, dark, side * (p.w / 2 - 0.16), 0.35 + 0.52, end * (half - 0.25));
+    }
+    return;
+  }
   body.box(p.w, 0.35, p.d, stone, 0, 0.175, 0);
   for (const side of [-1, 1]) {
     body.box(0.3, 0.65, p.d, dark, side * (p.w / 2 - 0.15), 0.67, 0);

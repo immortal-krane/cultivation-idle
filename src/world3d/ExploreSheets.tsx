@@ -1,3 +1,4 @@
+import { townMarks } from './townMap';
 import { useEffect, useMemo, useState } from 'react';
 import { DAOS } from '../data/daos';
 import { LANDMARK_BY_ID, SECRET_BY_ID, SECRETS } from '../data/explore';
@@ -180,7 +181,9 @@ export function MiniMap({ site, mover, onOpen }: { site: Site; mover: () => Move
           {(site.land.roads ?? []).map((r, i) => (
             <line key={i} x1={r.a.x} y1={r.a.z} x2={r.b.x} y2={r.b.z} stroke="#e8dcb8" strokeWidth={r.width * 1.4} strokeLinecap="round" opacity={0.8} />
           ))}
-          {site.town && <rect x={-16} y={-16} width={32} height={32} rx={3} fill="#2a2420" stroke="#e8c870" strokeWidth={3} />}
+          {site.town && (townMarks(site)
+            ? townMarks(site)!.map((b, i) => <rect key={`${b.id}:${i}`} x={-b.w / 2} y={-b.d / 2} width={b.w} height={b.d} transform={`translate(${b.x} ${b.z}) rotate(${(-b.rot * 180) / Math.PI})`} fill="#2a2420" stroke="#e8c870" strokeWidth={b.venue ? 2.2 : 1.2} />)
+            : <rect x={-16} y={-16} width={32} height={32} rx={3} fill="#2a2420" stroke="#e8c870" strokeWidth={3} />)}
           {site.landmarks.map((l) => (
             <circle key={l.id} cx={l.x} cy={l.z} r={8} fill={hasFoundLandmark(s, l.id) ? '#e8c870' : '#1a1614'} stroke="#e8c870" strokeWidth={2.5} />
           ))}
@@ -213,7 +216,9 @@ export function RegionMapSheet({ site, me, onClose }: { site: Site; me: Mover; o
           {(site.land.roads ?? []).map((r, i) => (
             <line key={i} x1={r.a.x} y1={r.a.z} x2={r.b.x} y2={r.b.z} stroke="#e8dcb8" strokeWidth={r.width * 0.8} strokeLinecap="round" opacity={0.85} />
           ))}
-          {site.town && <rect x={-18} y={-18} width={36} height={36} rx={3} fill="#2a2420" stroke="#e8c870" strokeWidth={1.5} />}
+          {site.town && (townMarks(site)
+            ? townMarks(site)!.map((b, i) => <rect key={`${b.id}:${i}`} x={-b.w / 2} y={-b.d / 2} width={b.w} height={b.d} transform={`translate(${b.x} ${b.z}) rotate(${(-b.rot * 180) / Math.PI})`} fill="#2a2420" stroke="#e8c870" strokeWidth={b.venue ? 1.4 : 0.7} />)
+            : <rect x={-18} y={-18} width={36} height={36} rx={3} fill="#2a2420" stroke="#e8c870" strokeWidth={1.5} />)}
           {site.sect && <rect x={site.sect.x - 14} y={site.sect.z - 14} width={28} height={28} rx={3} fill="#1e2a3a" stroke="#e8c870" strokeWidth={1.5} />}
           {site.grounds.map((g) => (
             <g key={g.id}>
