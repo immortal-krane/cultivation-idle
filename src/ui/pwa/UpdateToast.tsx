@@ -13,7 +13,7 @@ export function UpdateToast() {
   // Out of the game, a waiting new version takes over by itself (autoUpdate.ts): nothing is lost there.
   const quiet = updateStore.needRefresh && quietToUpdate(snap.status, !!snap.game, typingNow());
   useEffect(() => {
-    if (quiet) void updateStore.apply();
+    if (quiet) void updateStore.applyQuietly();
   }, [quiet]);
   // The game found its stylesheet had not applied and fetched it again (ui/pwa/styleMend.ts).
   const mended = useSyncExternalStore(styleMend.subscribe, styleMend.getState) === 'mended';

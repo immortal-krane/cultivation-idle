@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { UNLOCKS } from '../src/data/unlocks';
+import { xpForLevel } from '../src/engine/xp';
 
 // The Imprint rework's second pass (2026-12-07): the Legacy page's "Your imprints at work" panel,
 // where engraved nodes ask their choices. Borrowed Dawn's first hour, The Spare Pill armed, and the
@@ -68,4 +69,16 @@ test('Ageless offers a final retreat as old age comes, and buys its years once',
   await expect(panel.getByText(/Old age is at the door/)).toBeVisible();
   await panel.getByRole('button', { name: 'Go into retreat' }).click();
   await expect(panel.getByText(/Old age is at the door/)).toHaveCount(0);
+});
+
+test('Muscle Memory says on the skill page how much faster it learns, and until what level', async ({ page }) => {
+  await open(
+    page,
+    save((s) => {
+      s.legacy.perks = { ...s.legacy.perks, skillRetention: 2 };
+      s.legacy.remembered = { ...s.legacy.remembered, skills: { ...s.legacy.remembered?.skills, alchemy: xpForLevel(80) } };
+    }),
+  );
+  await goTo(page, 'Alchemy');
+  await expect(page.getByRole('region', { name: 'Your level' }).getByText('Muscle Memory: 5× XP until Alchemy 80, where a past life stopped.')).toBeVisible();
 });

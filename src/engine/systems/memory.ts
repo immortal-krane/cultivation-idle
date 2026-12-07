@@ -25,6 +25,13 @@ export function skillCatchUp(state: GameState, skill: SkillId): number {
   return catchUp(state.legacy.perks.skillRetention ?? 0, state.skills[skill].xp < most);
 }
 
+/** Muscle Memory at work on a skill: how much faster it learns, and the level a past life brought it to. Null when it does not apply. */
+export function muscleMemory(state: GameState, skill: SkillId): { mult: number; until: number } | null {
+  const mult = skillCatchUp(state, skill);
+  if (mult <= 1) return null;
+  return { mult, until: levelFromXp(state.legacy.remembered?.skills[skill] ?? 0) };
+}
+
 /** The furthest each skill and Dao has been, this life's included: what the next life will remember. */
 export function rememberLife(state: GameState): GameState['legacy']['remembered'] {
   const old = state.legacy.remembered ?? { skills: {}, daos: {} };

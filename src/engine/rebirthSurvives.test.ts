@@ -185,7 +185,9 @@ describe.each(['voluntary', 'oldAge'] as const)('what survives a rebirth (%s)', 
   it('carries every carried perk', () => {
     const { s } = rebirth(cause);
     const active = s.legacy.carry!.active;
-    expect(Object.keys(active).sort()).toEqual(['disciple', 'familiar', 'kindness', 'margin', 'verse']);
+    expect(Object.keys(active).sort()).toEqual(['disciple', 'familiar', 'imp', 'kindness', 'margin', 'verse']);
+    // Remembered Arts keeps the belts too, put back as the arts become usable (the Imprint rework's records).
+    expect(active.imp!.belts).toBeDefined();
     expect(active.familiar!.monsterId).toBe(lord.id);
     expect(active.margin!.recipe).toBe(recipe.id);
     expect(active.disciple!.who).toMatchObject({ name: 'Lin Shu', task: 'garden' });

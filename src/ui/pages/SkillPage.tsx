@@ -28,6 +28,7 @@ import { blanksFor, experimentBlocker } from '../../engine/systems/hiddenRecipes
 import { examBlocker, examFor, examGradeName, examHeld, HALLMARK_SELL_MULT, joinBlocker, joinFee, union, UNION_NAMES, unionMarket } from '../../engine/systems/unions';
 import { duration, fmt, fmtInt, pct, rarePct } from '../format';
 import { useGame } from '../useGame';
+import { muscleMemory } from '../../engine/systems/memory';
 import { pillStormChance, pillStormGift } from '../../engine/systems/fineCraft';
 import { caughtHere } from '../../engine/systems/fishing';
 import { SkillGlyph } from '../art/Art';
@@ -61,6 +62,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
   // The next realm that lifts the ceiling, and what to: past 99 in the immortal realms (data/skills.ts, professionCap).
   const nextRealm = REALMS.find((r) => professionCap(r.index) > cap);
   const eta = nextLevelEta(game, skill);
+  const memory = muscleMemory(s, skill);
   const next = nextSkillTitle(skill, level);
 
   // Just now (DESIGN.md 4a): a craft of this page that stopped because it could not go on, or one
@@ -140,6 +142,11 @@ export function SkillPage({ skill }: { skill: SkillId }) {
           </span>
         </div>
         <Bar value={capped ? 1 : levelProgress(xp, cap)} max={1} kind="gold" />
+        {memory && (
+          <div className="text-sm">
+            <span aria-hidden="true">🛠️</span> Muscle Memory: {memory.mult}× XP until {def.name} {memory.until}, where a past life stopped.
+          </div>
+        )}
         {capped && nextRealm && (
           <div className="warning-text text-sm">
             Your realm caps this skill. Reach {realmTitle(nextRealm.index)} to raise it to {professionCap(nextRealm.index)}.

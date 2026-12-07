@@ -289,7 +289,7 @@ export function tickApprentice(g: GameContext, dt: number): void {
 
 /** A boss's ordinary trophies: the goods it drops that are not keys, treasures or money. */
 function trophies(bossId: string): string[] {
-  const m = MONSTERS.find((x) => x.id === bossId);
+  const m = MONSTERS[bossId];
   return m?.boss ? m.loot.map((l) => l.itemId).filter((id) => ordinaryGood(id) && !ITEMS[id].equip?.slot) : [];
 }
 
@@ -297,7 +297,7 @@ function trophies(bossId: string): string[] {
 export function bargains(state: GameState): { boss: string; give: string; get: string }[] {
   if (!owns(state, 'collectorsBargain')) return [];
   const out: { boss: string; give: string; get: string }[] = [];
-  for (const m of MONSTERS) {
+  for (const m of Object.values(MONSTERS)) {
     if (!m.boss) continue;
     const list = trophies(m.id);
     const give = list.filter((id) => itemCount(state, id) >= BARGAIN_GIVE);

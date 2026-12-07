@@ -8,7 +8,11 @@ import { serialize, upgradeRaw } from './save';
 import { addItem, itemCount } from './systems/inventory';
 import { buildingPurse, creditFor, deepenRoot, payBuilding } from './systems/imprintFortune';
 import { answerRetreat, chooseMeridians, earnRescue, familiarDose, holdForRetreat, noteFamiliarDose, retreatCost, retreatOffered, retreatYears, useRescue } from './systems/imprintLife';
-import { armSpare, borrowDawn, dawnChance, keepSparePill, setDawn, spareBlocker } from './systems/imprintExtras';
+import { armSpare, bargains, bindWorkshop, borrowDawn, dawnChance, keepSparePill, setDawn, spareBlocker, strikeBargain } from './systems/imprintExtras';
+import { MONSTERS } from '../data/combat';
+import { SKILL_ACTIONS, SKILLS } from '../data/skills';
+import { completeAction } from './systems/skills';
+import type { DaoId } from '../data/daos';
 import { impOf } from './systems/imprints';
 
 // The Imprint rework's second pass: Fortune, Life and the twelve extra perks (data/imprints.ts).
@@ -106,6 +110,31 @@ describe('the imprint mechanics', () => {
     keepSparePill(g, 0.3, 0.4, [pill]);
     expect(itemCount(g.state, pill)).toBe(had + 1);
     expect(spareBlocker(g.state)).toMatch(/already/);
+  });
+
+  it('Dao in the Workshop: a craft of the bound skill teaches the bound Dao', () => {
+    const g = newSimGame(12);
+    engrave(g, 'daoWorkshop');
+    const fire = g.state.daos.fire as { level: number; percent: number };
+    fire.level = 1;
+    expect(bindWorkshop(g, 'fire' as DaoId, 'alchemy')).toBe(true);
+    const def = Object.values(SKILL_ACTIONS).find((a) => a.skill === 'alchemy' && SKILLS[a.skill].kind !== 'gathering')!;
+    for (const i of def.inputs) addItem(g.state, i.itemId, i.qty * 2);
+    const before = fire.level * 1000 + fire.percent;
+    expect(() => completeAction(g, def)).not.toThrow();
+    expect(fire.level * 1000 + fire.percent).toBeGreaterThan(before);
+  });
+
+  it('A Collector’s Bargain trades three of one boss trophy for one never had', () => {
+    const g = newSimGame(13);
+    engrave(g, 'collectorsBargain');
+    for (const m of Object.values(MONSTERS)) if (m.boss) for (const l of m.loot) addItem(g.state, l.itemId, 3);
+    for (const id of Object.keys(g.state.codex.items)) delete g.state.codex.items[id];
+    const deal = bargains(g.state)[0];
+    expect(deal).toBeDefined();
+    const had = itemCount(g.state, deal.get);
+    expect(strikeBargain(g, deal.boss, deal.give, deal.get)).toBe(true);
+    expect(itemCount(g.state, deal.get)).toBe(had + 1);
   });
 
   it('keeps the new records through a save, and blocks every new command in a ranked season', () => {

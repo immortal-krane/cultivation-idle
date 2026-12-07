@@ -1,5 +1,30 @@
 [
   {
+    "date": "2026-12-07",
+    "title": "Imprints that remember",
+    "intro": "The Imprint Tree is reworked: every node now pays off on a life lived again",
+    "sections": [
+      {
+        "heading": "New",
+        "items": [
+          "Every ranked Imprint node keeps the bonus its ranks give, and its first rank now also opens something to do: a second try that gains 10 after a failed breakthrough, a first seclusion that clears half your turbulence, a first blow twice as hard against a beast you have beaten before, and many more.",
+          "Twelve new Imprint nodes, from Borrowed Dawn to Guardian at the Gate.",
+          "At birth: choose an element to deepen, a gifted body to sleep in your blood, or building credit in place of stones.",
+          "A fork for the first encounter of each realm, an appointment with fate, a final retreat as old age comes, a familiar pill, fields that replant themselves, and more.",
+          "The Legacy page’s new “Your imprints at work” shows what your nodes ask of you.",
+          "A skill page says how much faster Muscle Memory is teaching it, and until what level."
+        ]
+      },
+      {
+        "heading": "Fixed",
+        "items": [
+          "The title screen no longer reloads itself every few seconds in Firefox.",
+          "Arranging the Cave Abode works on phones, and a spot you cannot use says why."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-06",
     "title": "Rooms you can walk, and your asks",
     "intro": "Fixes from your reports, a long list of things you asked for, and four balance changes",

@@ -29,6 +29,12 @@ export function registerUpdates(): void {
       needRefresh = true;
       notify();
     },
+    // The plugin reloads by itself when a new version takes over, which would pull an open game
+    // out from under the player. The game says a new version is ready instead.
+    onNeedReload() {
+      needRefresh = true;
+      notify();
+    },
     onOfflineReady() {
       offlineReady = true;
       notify();
@@ -61,5 +67,9 @@ export const updateStore = {
   },
   async apply() {
     await reloadToNewest();
+  },
+  /** Out of the game: a new version takes over by itself, once, and never reloads to the same one. */
+  async applyQuietly() {
+    await reloadToNewest({ auto: true });
   },
 };
