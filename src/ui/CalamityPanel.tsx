@@ -105,8 +105,9 @@ export function CalamityPanel({ habit }: { habit: (h: 'venomTide' | 'stoneShell'
         <Bar kind="hp" tall value={Math.max(0, t.pool - t.dealt)} max={t.pool} label={fallen ? 'Fallen' : `${fmt(t.pool - t.dealt)} / ${fmt(t.pool)}`} />
         <span className="text-sm">
           {t.strikers === 1 ? 'One cultivator has' : `${fmt(t.strikers, 0)} cultivators have`} struck it this week.{' '}
-          {fallen ? 'It has fallen.' : `It leaves in ${duration(Math.max(0, (Date.parse(t.ends_at) - Date.now()) / 1000))}.`}
+          {fallen ? 'Its vitality is spent: this week is won. ' : ''}It leaves in {duration(Math.max(0, (Date.parse(t.ends_at) - Date.now()) / 1000))}.
         </span>
+        {fallen && !t.my_claimed && <span className="jade text-sm">It stays until Monday, and every strike still adds to your share.</span>}
         <div className="faint text-xs detail-2">
           Every player fights this one foe together; these are real cultivators. Each strike lasts up to {CALAMITY_STRIKE_SEC} seconds against its form at your own realm, and counts the
           share of that vitality you take, so every realm counts the same.
@@ -117,8 +118,8 @@ export function CalamityPanel({ habit }: { habit: (h: 'venomTide' | 'stoneShell'
           <button className="primary" disabled={busy} onClick={() => void claim()}>
             Claim your share
           </button>
-        ) : fallen ? (
-          <span className="jade text-sm">It has fallen. Your share is claimed. A new Calamity comes on Monday.</span>
+        ) : t.my_claimed ? (
+          <span className="jade text-sm">Your share of this week is claimed. A new Calamity comes on Monday.</span>
         ) : (
           <>
             <button className="primary" disabled={busy || left <= 0 || !!blocked} onClick={() => void strike()}>
@@ -141,8 +142,11 @@ export function CalamityPanel({ habit }: { habit: (h: 'venomTide' | 'stoneShell'
           {fmt(t.my_points)} points from {t.my_strikes} {t.my_strikes === 1 ? 'strike' : 'strikes'} this week.
         </span>
         <span className="muted text-xs">
-          Your share when the week ends: 💠 {fmt(now.stones)}. If it falls: 💠 {fmt(ifFalls.stones)} and a {ITEMS[ifFalls.itemId!].name}. Points past {CALAMITY_POINTS_COUNTED} still bring it
-          down, but the share stops growing.
+          {fallen
+            ? `Your share when the week ends, now that it has fallen: 💠 ${fmt(ifFalls.stones)} and a ${ITEMS[ifFalls.itemId!].name}.`
+            : `Your share when the week ends: 💠 ${fmt(now.stones)}. If it falls: 💠 ${fmt(ifFalls.stones)} and a ${ITEMS[ifFalls.itemId!].name}.`}{' '}
+          Points past {CALAMITY_POINTS_COUNTED} still bring it down, but the share stops growing. Its vitality is set by what everyone dealt last week, so it falls only in a week the
+          world does better.
         </span>
         <h3>Who has dealt most</h3>
         {t.top.length === 0 ? (

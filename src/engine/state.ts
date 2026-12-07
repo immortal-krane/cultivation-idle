@@ -616,6 +616,8 @@ export interface BeastInstance {
   hunt?: BeastHunt | null;
   /** The last few things it brought home, newest last, as "Name x2". Kept after it is called back. */
   brought?: string[];
+  /** A name of your own for it (systems/beasts.ts, renameBeast). Missing: it goes by its kind's name. */
+  nick?: string;
 }
 
 /** A beast out hunting: seconds toward the next kill, toward the next Chronicle line, and what it carries since. */
@@ -993,6 +995,11 @@ export interface Buff {
   remainingSec: number;
   /** What it leaves when it runs out, as an injury (a demonic pill's price, data/lifePills.ts). */
   after?: { id: string; name: string; modifiers: Modifier[]; durationSec: number };
+  /**
+   * Waiting while you are away (the Dao of Eternity's Without End, game.ts step): it neither runs
+   * down nor gives anything until you are back. Set and cleared by the tick; absent on every other buff.
+   */
+  asleep?: boolean;
 }
 
 /** A set of gear and the belt of arts that goes with it, on one path, saved under a name. */
@@ -1089,7 +1096,23 @@ export interface TimedJob {
   waiting?: string;
 }
 
-export type QueueJob = CraftJob | FightJob | TimedJob;
+/** A job in the queue: so many runs of a dungeon (Kit, 2026-12-06), each paid as it begins. */
+export interface DungeonJob {
+  kind: 'dungeon';
+  dungeonId: string;
+  qty: number;
+  /** Runs cleared so far. */
+  done: number;
+  /** The chaos version (roadmap stage 61, Release 3). */
+  chaos?: boolean;
+  /** Stop at the end of a run once your healing items are down to this many. */
+  keepHeal?: number;
+  /** Done once you hold this many of a drop, or at `qty` runs, whichever comes first. */
+  until?: { itemId: string; qty: number };
+  waiting?: string;
+}
+
+export type QueueJob = CraftJob | FightJob | TimedJob | DungeonJob;
 
 /**
  * A queue job kept for later, without its progress (roadmap stage 52: routines and Again). `feeder`
@@ -1099,7 +1122,8 @@ export type QueueJob = CraftJob | FightJob | TimedJob;
 export type RoutineJob =
   | (Omit<CraftJob, 'made' | 'waiting'> & { feeder?: boolean })
   | Omit<FightJob, 'done' | 'waiting'>
-  | Omit<TimedJob, 'spent' | 'waiting'>;
+  | Omit<TimedJob, 'spent' | 'waiting'>
+  | Omit<DungeonJob, 'done' | 'waiting'>;
 
 /** A named set of queue jobs, loaded in one press (systems/routines.ts). */
 export interface Routine {
@@ -1143,6 +1167,8 @@ export type ActionState =
       keepHeal?: number;
       /** The chaos version (roadmap stage 61, Release 3): every foe with a habit, less healing between floors. */
       chaos?: boolean;
+      /** Started by the activity queue (a dungeon job). */
+      queued?: boolean;
     }
   | { type: 'invasion'; index: number };
 
@@ -1341,6 +1367,11 @@ export interface ArcsState {
   pretender: { untilDay: number } | null;
   /** The game day the next pretender rises (-1 until a throne is held). */
   nextPretenderDay: number;
+  /**
+   * A standing order (Xie Yang, 2026-12-05): a pretender still unanswered when the days run out is
+   * fought as you are then, where the court would have called it an abdication. Missing reads as off.
+   */
+  answerAway?: boolean;
   /** The five lands of the inner world, by phase, level 0 to 10. */
   inner: Record<'wood' | 'fire' | 'earth' | 'metal' | 'water', number>;
 }

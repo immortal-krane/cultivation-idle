@@ -1,5 +1,5 @@
 import { queueShortOf, queueUses, readQueue, removalHoldsUp } from '../../engine/systems/queueProjection';
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { lastMeal, rememberMeal } from '../recentPlaces';
 import { ITEMS } from '../../data/items';
 import { compareItems, itemMatches, itemName } from '../../data/itemNames';
@@ -16,7 +16,7 @@ import { useReturnTrip } from '../returnTrip';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
 import { PurseBar } from '../Purse';
-import { CodexTick, ItemName } from '../ItemTip';
+import { CodexTick, ItemName, UpgradeTag } from '../ItemTip';
 import { Num } from '../Num';
 import { useRecordSpend } from '../purseTally';
 import { ITEM_GROUPS, itemGroup, NOT_GEAR } from '../itemGroups';
@@ -150,7 +150,11 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
         (order === 'name' ? 0 : order === 'dear' ? price.get(b.itemId)! - price.get(a.itemId)! : price.get(a.itemId)! - price.get(b.itemId)!) || compareItems(a.itemId, b.itemId),
     );
   // Favourites first (roadmap stage 40, Haru).
-  const shown = favouritesFirst(s, listed, (e) => base(e.itemId));
+  const starred = favouritesFirst(s, listed, (e) => base(e.itemId));
+  // What is made here stands in its own section at the top, whatever the order chosen (Chaim, 2026-12-05).
+  const madeHere = starred.filter((e) => e.local);
+  const shown = [...madeHere, ...starred.filter((e) => !e.local)];
+  const sectioned = madeHere.length > 0 && madeHere.length < shown.length;
 
   return (
     <>
@@ -167,17 +171,21 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
       <Shelves ids={stock.map((e) => e.itemId)} kind={kind} setKind={setKind} order={order} setOrder={setOrder} />
       {shown.length === 0 && <div className="faint text-sm">{needle ? 'Nothing here by that name.' : 'Nothing of that kind on these shelves.'}</div>}
       <div className="col stack-1">
-        {shown.map((e) => {
+        {shown.map((e, at) => {
           const item = ITEMS[e.itemId];
           const own = itemCount(s, e.itemId);
+          const heading = !sectioned ? null : at === 0 ? 'Made here' : at === madeHere.length ? 'Everything else' : null;
           return (
-            <WithCompare key={e.itemId} itemId={e.itemId}>
+            <Fragment key={e.itemId}>
+            {heading && <h4 className="faint text-xs" style={{ margin: at === 0 ? 0 : '8px 0 0' }}>{heading}</h4>}
+            <WithCompare itemId={e.itemId}>
               {(compareButton, comparePanel) => (
             <div className="spread wrap stall-row">
               <span>
                 <FavStar fav={base(e.itemId)} name={itemName(e.itemId)} />
                 {item.icon} <ItemName id={e.itemId} />
                 <CodexTick id={e.itemId} />
+                <UpgradeTag id={e.itemId} />
                 {e.local && <span className="jade text-xs"> · local</span>}
                 {own > 0 && <span className="faint text-xs"> (own <Num n={own} />)</span>}
               </span>
@@ -216,6 +224,7 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
             </div>
               )}
             </WithCompare>
+            </Fragment>
           );
         })}
       </div>

@@ -81,10 +81,20 @@ export const TOURNAMENT_BY_ID: Record<TournamentTier, TournamentDef> = Object.fr
 
 export const SECT_JOIN_REALM = 1;
 export const LEAVE_SECT_KARMA = -10;
-export const MISSION_SLOTS = 3;
+/**
+ * Missions on the board at once. Three, with a perilous one among them, left little to choose from
+ * (Kit, 2026-12-06): five let you take the ones that fit what you are doing.
+ */
+export const MISSION_SLOTS = 5;
 export const MISSION_REROLL_COST = 20;
-/** Half as much again on every mission (flawzz): the higher ranks took days of nothing else. */
-export const MISSION_CONTRIBUTION_MULT = 1.5;
+/**
+ * Every mission pays this many times its base. 1.5 (flawzz) still left Grand Elder about 510 hours of
+ * missions and Supreme Elder 630, measured over 30 seeds of the pacing bot (Kit, 2026-12-06: "one of
+ * the big grinds"); at 3 they are about 255 and 315.
+ */
+export const MISSION_CONTRIBUTION_MULT = 3;
+/** A cultivation mission asks about this long of meditation at your pace (it asked two stages' qi, 130 to 300 hours late on). */
+export const CULTIVATE_MISSION_SEC = 3600;
 /**
  * And more the higher your realm (roadmap stage 47): from Core Formation up a mission pays a third
  * more for each realm past the third, so every late rank takes about 150 missions, where Grand Elder
@@ -271,8 +281,6 @@ export const SECTS: SectDef[] = [
     ],
   },
 ];
-// Every pavilion shelves the routes' pavilion scrolls (roadmap stage 64, data/pathManuals.ts).
-for (const s of SECTS) s.library.push(...pavilionShelf());
 
 
 /**
@@ -347,6 +355,10 @@ export const UPPER_SECTS: SectDef[] = [
   },
 ];
 SECTS.push(...UPPER_SECTS);
+// Every pavilion shelves the routes' pavilion scrolls (roadmap stage 64, data/pathManuals.ts): the
+// Upper Lands' sects too, which were once added after the shelf was filled, so a cultivator who had
+// ascended and joined one could never buy the Unending Tide Canon (memx86, 2026-12-05).
+for (const s of SECTS) s.library.push(...pavilionShelf());
 
 /** The six old sects of the mortal world: its wars, its alliances and its gossip. */
 export const MORTAL_SECTS: SectDef[] = SECTS.filter((s) => !s.realmReq);

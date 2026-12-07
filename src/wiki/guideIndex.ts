@@ -23,6 +23,7 @@ export const GUIDE_PAGE_OF: Partial<Record<string, string>> = {
   abode: 'wiki/domain',
   bank: 'wiki/domain',
   combat: 'wiki/combat',
+  'getting-stronger': 'wiki/combat',
   techniques: 'wiki/combat',
   opportunities: 'wiki/fortune',
   treasures: 'wiki/fortune',

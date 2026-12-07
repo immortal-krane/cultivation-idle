@@ -153,6 +153,8 @@ describe('an avatar', () => {
     expect(itemCount(g.state, out.itemId)).toBeGreaterThan(0);
     expect(g.state.skills[gather.skill].xp).toBeGreaterThan(xp);
     expect(g.state.stats.avatarActions).toBeLessThanOrEqual(10);
+    // The work's own comprehension grows with it, one action's worth for each it finished.
+    expect(g.state.skills[gather.skill].comprehension[gather.id]).toBe(g.state.stats.avatarActions * gather.intervalSec);
     expect(skillLevel(g.state, gather.skill)).toBeGreaterThanOrEqual(1);
     expect(setAvatar(g, null)).toBe(true);
     const held = itemCount(g.state, out.itemId);

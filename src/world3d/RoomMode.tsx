@@ -44,7 +44,7 @@ import { BeastFollower, PersonFollower } from './FollowersScene';
 import type { Follower } from './followers';
 import { firstSpot, freeAt, residentsOf, residentSolids, wanderStep, type Resident, type Wander } from './residents';
 import { PlayerFigure } from './WalkScene';
-import { swordAway } from './sword';
+import { figureAtRest } from './swordPlay';
 import './walk.css';
 import { NoWebgl, WebglGuard } from './WebglGuard';
 import { windowView, type Weather, type WindowView } from './windowView';
@@ -442,11 +442,8 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
         get mover() {
           return body.current;
         },
-        riding: null,
-        move: null,
-        striking: 0,
-        // Indoors the sword stays in its scabbard (sword.ts); the figure reads it every frame.
-        sword: swordAway(),
+        // Indoors the sword stays in its scabbard and no guard is up; the figure reads these every frame.
+        ...figureAtRest(),
         ground,
       }) as unknown as Walker,
     [ground],

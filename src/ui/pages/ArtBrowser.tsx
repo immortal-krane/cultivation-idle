@@ -1,3 +1,4 @@
+import { artFitsPath } from '../../engine/systems/sixPaths';
 import { useState, type ComponentType } from 'react';
 import { masteryTier, masteryUses } from '../../engine/systems/combat';
 import { MASTERY_TIERS } from '../../data/combat';
@@ -29,7 +30,7 @@ type Show = (typeof SHOW)[number][0];
 
 const learnedOf = (s: GameState, t: TechniqueDef) => s.player.learnedTechniques.includes(t.id);
 const beltedOf = (s: GameState, t: TechniqueDef) =>
-  (s.player.loadouts?.[t.path] ?? []).includes(t.id) || (t.path === s.player.activePath && s.player.loadout.includes(t.id));
+  (s.player.loadouts?.[t.path] ?? []).includes(t.id) || (artFitsPath(t, s.player.activePath) && s.player.loadout.includes(t.id));
 
 function shows(s: GameState, t: TechniqueDef, show: Show): boolean {
   const realm = t.realm ?? 0;
@@ -86,7 +87,7 @@ export function ArtBrowser({ order, Card }: { order: PathId[]; Card: ComponentTy
 
   const arts = TECHNIQUE_LIST.filter(
     (t) =>
-      (path === 'all' || t.path === path) &&
+      (path === 'all' || artFitsPath(t, path)) &&
       (role === 'all' || roleOf(t) === role) &&
       shows(s, t, show) &&
       // Only a name you can read is searched: an art not yet comprehended shows as ???.

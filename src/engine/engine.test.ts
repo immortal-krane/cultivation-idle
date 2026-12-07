@@ -22,7 +22,7 @@ import { enemySect, fightWarBattle, tickSectWar } from './systems/sectWar';
 import { assaultWorldBoss, claimWorldBoss, tickWorldBoss } from './systems/worldBoss';
 import { OPPORTUNITY_BY_ID } from '../data/opportunities';
 import { RIVAL_BY_ID, rivalLag, RIVALS } from '../data/rivals';
-import { alignmentOf, MISSION_REPOST_MS, MISSION_REROLL_COST, SECT_BY_ID, SECTS } from '../data/sects';
+import { alignmentOf, MISSION_REPOST_MS, MISSION_REROLL_COST, MISSION_SLOTS, SECT_BY_ID, SECTS } from '../data/sects';
 import { DAYS_PER_MONTH } from '../data/time';
 import { addKarma } from './systems/karma';
 import { disfavourSteps } from './systems/disfavour';
@@ -849,6 +849,8 @@ describe('combat expansion', () => {
       if (['cloudPiercingThrust', 'ironFist'].includes(t.id)) continue;
       // Innate arts come from the path itself, not from a scroll.
       if (t.innate) continue;
+      // A Six Paths art comes from the Dao of Samsara or an encounter's sutra (engine/sixPaths.test.ts).
+      if (t.sixPath) continue;
       const scroll = scrolls.find((i) => i.teaches!.id === t.id);
       expect(scroll, `${t.id} has no scroll`).toBeDefined();
       expect(sources.has(scroll!.id), `${scroll!.id} cannot be obtained`).toBe(true);
@@ -902,7 +904,7 @@ describe('sects, rivals & karma', () => {
     game.joinSect('azureCloud');
     expect(game.state.sect.id).toBe('azureCloud');
     expect(game.state.sect.rank).toBe(1);
-    expect(game.state.sect.missions).toHaveLength(3);
+    expect(game.state.sect.missions).toHaveLength(MISSION_SLOTS);
 
     const bonus = game.mods().swordIntentGainPct;
     expect(bonus).toBeCloseTo(20 * 1.4);
@@ -938,7 +940,7 @@ describe('sects, rivals & karma', () => {
     expect(game.state.sect.contribution).toBe(80);
     expect(game.state.bank.qi_gathering_pill ?? 0).toBe(0);
     expect(game.state.bank.qi_gathering_pill_low ?? 0).toBe(0);
-    expect(game.state.sect.missions).toHaveLength(3);
+    expect(game.state.sect.missions).toHaveLength(MISSION_SLOTS);
     expect(game.state.sect.missions.some((m) => m.uid === 999 || m.uid === 998)).toBe(false);
   });
 
@@ -950,25 +952,25 @@ describe('sects, rivals & karma', () => {
     game.joinSect('nineStar');
     const [first, second] = game.state.sect.missions;
     game.abandonMission(first.uid);
-    expect(game.state.sect.missions).toHaveLength(2);
+    expect(game.state.sect.missions).toHaveLength(MISSION_SLOTS - 1);
     const due = game.state.sect.nextPostAt;
     expect(due).toBe(game.state.lastUpdate + MISSION_REPOST_MS);
     // A second one does not push the first one's hour back.
     game.abandonMission(second.uid);
-    expect(game.state.sect.missions).toHaveLength(1);
+    expect(game.state.sect.missions).toHaveLength(MISSION_SLOTS - 2);
     expect(game.state.sect.nextPostAt).toBe(due);
 
     tickSect(game);
-    expect(game.state.sect.missions).toHaveLength(1);
+    expect(game.state.sect.missions).toHaveLength(MISSION_SLOTS - 2);
     game.state.lastUpdate = due;
     tickSect(game);
-    expect(game.state.sect.missions).toHaveLength(3);
+    expect(game.state.sect.missions).toHaveLength(MISSION_SLOTS);
     expect(game.state.sect.nextPostAt).toBe(0);
 
     game.abandonMission(game.state.sect.missions[0].uid);
     game.state.sect.contribution = MISSION_REROLL_COST;
     game.rerollMissions();
-    expect(game.state.sect.missions).toHaveLength(3);
+    expect(game.state.sect.missions).toHaveLength(MISSION_SLOTS);
     expect(game.state.sect.contribution).toBe(0);
     expect(game.state.sect.nextPostAt).toBe(0);
   });
@@ -1926,6 +1928,21 @@ describe('dao companions', () => {
     expect(s.companions.met).toContain('fengXiao');
     expect(affinity(s, 'fengXiao')).toBe(8);
     expect(eligibleCompanions(s, { stage: 'unmet' }).map((c) => c.id)).not.toContain('fengXiao');
+  });
+
+  it('Beneath the Moon is asked only of one with no Dao companion (JOLicorice, 2026-12-05)', () => {
+    const game = newGame();
+    const s = game.state;
+    const cond = OPPORTUNITY_BY_ID.companionConfession.companion!;
+    expect(cond.unattached).toBe(true);
+    meetCompanion(game, 'heiYao');
+    meetCompanion(game, 'fengXiao');
+    s.companions.affinity.fengXiao = 90;
+    const alone = eligibleCompanions(s, cond).length;
+    s.companions.partner = 'heiYao';
+    expect(eligibleCompanions(s, cond)).toHaveLength(0);
+    // Without the rule the same suitor would still be offered beside a partner.
+    expect(eligibleCompanions(s, { ...cond, unattached: false }).length).toBe(alone);
   });
 
   it('a betrayal can break the bond, and a broken vow is never renewed', () => {

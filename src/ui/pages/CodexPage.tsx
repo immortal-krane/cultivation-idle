@@ -524,18 +524,16 @@ function TechniquesTab() {
           }
         />
       )}
-      {Object.values(PATHS).map((path) => (
+      {[...Object.values(PATHS).map((path) => ({ id: path.id as string, title: <><GameIcon src={pathArt(path.id)} fallback={path.icon} /> {path.name}</>, arts: TECHNIQUE_LIST.filter((t) => t.path === path.id && !t.sixPath) })),
+        // The Six Paths arts belong to no one path (data/sixPaths.ts).
+        { id: 'sixPaths', title: <>☸️ The Six Paths</>, arts: TECHNIQUE_LIST.filter((t) => t.sixPath) }].map((group) => (
         <CodexSection
-          key={path.id}
-          title={
-            <>
-              <GameIcon src={pathArt(path.id)} fallback={path.icon} /> {path.name}
-            </>
-          }
-          found={TECHNIQUE_LIST.filter((t) => t.path === path.id && known.has(t.id)).length}
-          total={TECHNIQUE_LIST.filter((t) => t.path === path.id).length}
+          key={group.id}
+          title={group.title}
+          found={group.arts.filter((t) => known.has(t.id)).length}
+          total={group.arts.length}
           cards={() =>
-            TECHNIQUE_LIST.filter((t) => t.path === path.id).map((t) =>
+            group.arts.map((t) =>
               known.has(t.id) ? (
                 <div key={t.id} className="card">
                   <div className="spread">

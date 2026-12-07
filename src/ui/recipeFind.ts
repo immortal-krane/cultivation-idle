@@ -46,8 +46,26 @@ export function recipeKinds(actions: SkillActionDef[]): string[] {
 function whatItDoes(itemId: string): string {
   const def = ITEMS[itemId];
   if (!def) return '';
-  const mods = [...(def.pill?.buff?.modifiers ?? []), ...(def.talisman?.buff?.modifiers ?? []), ...(def.equip?.modifiers ?? [])];
-  return [def.description ?? '', ...mods.map((m) => modifierLabel(m.key))].join(' ');
+  const mods = [...(def.pill?.buff?.modifiers ?? []), ...(def.food?.buff?.modifiers ?? []), ...(def.talisman?.buff?.modifiers ?? []), ...(def.equip?.modifiers ?? [])];
+  // What a pill does at once has no bonus to name it by, so each is said in the words a player would
+  // type (WellHi, 2026-12-06: "Cultivation" in Alchemy should show everything that gives it).
+  const p = def.pill;
+  const direct = p
+    ? [
+        p.cultivation && 'cultivation qi',
+        p.heal && 'heals vitality healing',
+        p.breakthroughBonus && 'breakthrough chance',
+        p.breachBonus && 'heavenly gate breach',
+        p.purity && p.purity > 0 && 'qi purity',
+        p.stability && 'stability',
+        p.turbulence && p.turbulence < 0 && 'calms turbulence',
+        p.cleanse?.length && 'cures injury heart demon',
+        p.rootPurity && 'spirit root purity',
+        p.lifespan && 'lifespan longevity years',
+      ].filter(Boolean)
+    : [];
+  if (def.food?.heal) direct.push('heals vitality healing');
+  return [def.description ?? '', ...mods.map((m) => modifierLabel(m.key)), ...direct].join(' ');
 }
 
 /**

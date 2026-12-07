@@ -71,6 +71,7 @@ const MODIFIER_LABELS: Record<string, [string, 'pct' | 'flat']> = {
   cultivationMorePct: ['Cultivation speed, on top of every other bonus', 'pct'],
   attackMorePct: ['Attack, on top of every other bonus', 'pct'],
   maxHpMorePct: ['Max vitality, on top of every other bonus', 'pct'],
+  foundationPct: ['Attack and max vitality, multiplied by themselves', 'pct'],
   skillXpPct: ['Skill XP', 'pct'],
   skillSpeedPct: ['Skill speed', 'pct'],
   gatherYieldPct: ['Double gather chance', 'pct'],

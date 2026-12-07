@@ -233,6 +233,14 @@ export function abdicate(g: GameContext): void {
   g.invalidate();
 }
 
+/** Set or lift the standing order to answer a pretender yourself when the days run out. */
+export function setAnswerAway(g: GameContext, on: boolean): void {
+  const a = arcs(g.state);
+  if (on) a.answerAway = true;
+  else delete a.answerAway;
+  g.invalidate();
+}
+
 export function answerBlocker(state: GameState): string | null {
   if (!arcs(state).pretender) return 'Nobody contests your throne.';
   if (state.player.hp <= 1) return 'You are too hurt to answer them.';
@@ -345,6 +353,13 @@ export function tickArcs(g: GameContext): void {
     if (tax > 0) earnStones(s, tax, 'Thrones');
   }
   if (a.pretender && day > a.pretender.untilDay) {
+    // The standing order: on the last day you answer them yourself, as you are, win or lose. A crown
+    // was otherwise lost to every night's sleep (Xie Yang, 2026-12-05).
+    if (a.answerAway && !answerBlocker(s)) {
+      g.log(`👑 The days ran out, and by your standing order you answer the pretender to ${k.name} yourself.`, 'warning');
+      answerPretender(g);
+      return;
+    }
     a.throne = null;
     a.pretender = null;
     a.nextPretenderDay = -1;

@@ -62,3 +62,15 @@ export type StatRowsNow = ReturnType<typeof rows>;
 export function statRowsNow(state: GameState): StatRowsNow {
   return rows(playerStats(state, computeTotals(state)));
 }
+
+/**
+ * Whether wearing this piece would only raise your numbers: gear you may wear now, at least one number
+ * better and none worse (the Storage Ring's "Better than what you wear" asks the same). Kit,
+ * 2026-12-06: "show a mark next to items that can be made that represent an upgrade".
+ */
+export function isUpgrade(state: GameState, itemId: string, wornNow?: StatRowsNow): boolean {
+  const eq = ITEMS[itemId]?.equip;
+  if (!eq || state.player.realm < eq.realmReq) return false;
+  const changes = finalStatChanges(state, itemId, wornNow);
+  return changes.length > 0 && changes.every((c) => c.after > c.before === c.higherIsBetter);
+}

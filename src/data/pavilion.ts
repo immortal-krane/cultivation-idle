@@ -101,7 +101,8 @@ export function pavilionStock(): ScriptureEntry[] {
   shelve(
     'technique',
     // A sect lends what belongs to Spirit Severing and below; what is above that is found, not lent.
-    TECHNIQUE_LIST.filter((t) => !t.innate && (t.realm ?? 0) <= LENT_UP_TO_REALM).map((t) => ({
+    // The Six Paths arts are the wheel's, not a sect's to lend (data/sixPaths.ts).
+    TECHNIQUE_LIST.filter((t) => !t.innate && !t.sixPath && (t.realm ?? 0) <= LENT_UP_TO_REALM).map((t) => ({
       id: t.id,
       name: t.name,
       grade: t.shelf ?? oldGradeForRealm(t.realm ?? 0),

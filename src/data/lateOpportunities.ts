@@ -31,6 +31,23 @@ export const LATE_OPPORTUNITIES: OpportunityDef[] = [
     ],
   },
   {
+    // The Six Paths arts' temple (MMJ, 2026-12-06; data/sixPaths.ts). Each sutra teaches the next art of
+    // its ring the ring has turned far enough for, so it comes back across lives as the rings turn.
+    id: 'sixPathsTemple', title: 'The Temple of the Six Paths', icon: '🛕', sources: ['explore', 'meditate'], minRealm: 4, weight: 3,
+    text: 'A small temple on a pass nobody uses, its walls painted with the great wheel: gods above, beasts and ghosts and fire below, and people in the middle, looking both ways. The old nun sweeping it asks which half of the wheel you came to read.',
+    choices: [
+      {
+        id: 'upper', label: 'Read the upper wheel: Deva, Human, Animal',
+        success: { text: 'She takes down a sutra wrapped in yellow silk. “Merit turns this half,” she says. “Read it when your ring has turned.”', items: [{ itemId: 'sutra_upper_wheel', qty: 1 }], insight: { dao: 'samsara', amount: 60 }, karma: 2 },
+      },
+      {
+        id: 'lower', label: 'Read the lower wheel: Asura, Hungry Ghost, Hell',
+        success: { text: 'She takes down a sutra wrapped in red silk, and does not look at you while she gives it. “Sin turns this half. It turns faster.”', items: [{ itemId: 'sutra_lower_wheel', qty: 1 }], insight: { dao: 'samsara', amount: 60 } },
+      },
+      WALK,
+    ],
+  },
+  {
     id: 'sunkenMonastery', title: 'The Monastery Under the Lake', icon: '🛕', sources: ['explore', 'combat'], minRealm: 4, weight: 4,
     text: 'The drought has dropped the lake enough to show a roof of green tiles. Below it, a bell is still being rung, very slowly, by something that has been dead a long time.',
     choices: [

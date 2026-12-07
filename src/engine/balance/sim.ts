@@ -184,7 +184,7 @@ export function gearUp(game: Game, realm: number, path: PathId = 'jian', rule?: 
   const level = Math.max(1, Math.round(REALMS[realm].skillCap * 0.6));
   if (levelFromXp(s.paths[path].xp) < level) s.paths[path].xp = xpForLevel(level);
   if (rule === 'bareHands') s.equipment = { weapon: null, robe: null, treasure: null };
-  const techniques = TECHNIQUE_LIST.filter((t) => t.path === path && t.pathLevel <= level && (rule !== 'selfTaught' || t.innate)).map((t) => t.id);
+  const techniques = TECHNIQUE_LIST.filter((t) => t.path === path && !t.sixPath && t.pathLevel <= level && (rule !== 'selfTaught' || t.innate)).map((t) => t.id);
   s.player.learnedTechniques = [...new Set([...s.player.learnedTechniques, ...techniques])];
   s.player.activePath = path;
   s.player.loadout = Array.from({ length: TECHNIQUE_SLOTS }, (_, i) => techniques.slice(-TECHNIQUE_SLOTS)[i] ?? null);

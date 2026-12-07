@@ -1,5 +1,5 @@
 import type { Move } from './moves';
-import { inHand, type Sword } from './sword';
+import { inHand, swordAway, type Sword } from './sword';
 import { clipSec, CUTS, eventSec, FINISH_HOLD, moonClip, RECOVERS, type SwordClip } from './swordClips';
 
 /**
@@ -134,6 +134,15 @@ export function hitAfter(m: Move | null): number {
     default:
       return 0;
   }
+}
+
+/**
+ * A figure indoors (RoomMode.tsx): the sword in its scabbard, no guard, no fighting move. Everything
+ * the model reads each frame is here, so a room cannot leave one out: a missing guard once threw on
+ * every frame, and nobody could walk in the cave abode or any building (Dammian and Kyrie, 2026-12-06).
+ */
+export function figureAtRest(): { riding: null; move: null; striking: 0; sword: Sword; guard: Guarding; clock: 0 } {
+  return { riding: null, move: null, striking: 0, sword: swordAway(), guard: { up: false, since: -Infinity, endedAt: -Infinity }, clock: 0 };
 }
 
 /** What to play now. */

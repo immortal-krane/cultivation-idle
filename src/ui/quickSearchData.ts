@@ -33,8 +33,8 @@ export interface Hit {
  * the Cultivation page, and fortune and karma sit on the You tab.
  */
 export const STATS: { id: string; name: string; keys: ModifierKey[] }[] = [
-  { id: 'attack', name: 'Attack', keys: ['attackFlat', 'attackPct', 'attackMorePct'] },
-  { id: 'maxHp', name: 'Max vitality', keys: ['maxHpFlat', 'maxHpPct', 'maxHpMorePct'] },
+  { id: 'attack', name: 'Attack', keys: ['attackFlat', 'attackPct', 'attackMorePct', 'foundationPct'] },
+  { id: 'maxHp', name: 'Max vitality', keys: ['maxHpFlat', 'maxHpPct', 'maxHpMorePct', 'foundationPct'] },
   { id: 'accuracy', name: 'Accuracy', keys: ['accuracyFlat', 'accuracyPct'] },
   { id: 'evasion', name: 'Evasion', keys: ['evasionFlat', 'evasionPct'] },
   { id: 'crit', name: 'Crit chance', keys: ['critChancePct'] },

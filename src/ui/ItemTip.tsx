@@ -3,6 +3,9 @@ import { ITEMS } from '../data/items';
 import { itemName } from '../data/itemNames';
 import { itemSources, itemUses } from '../engine/systems/codex';
 import { goalHave } from '../engine/systems/presets';
+import { alreadyKnows } from '../engine/systems/inventory';
+import { isUpgrade, statRowsNow } from '../engine/systems/gearCompare';
+import type { GameState } from '../engine/state';
 import { fmt } from './format';
 import { HoverCard } from './HoverCard';
 import { itemStatLines } from './itemStats';
@@ -21,6 +24,48 @@ export function CodexTick({ id }: { id: string }) {
   return (
     <span className="jade codex-tick" title="In your codex">
       {' '}✓<span className="sr-only"> in your codex</span>
+    </span>
+  );
+}
+
+/**
+ * A scroll or manual you have already comprehended, said where it is sold (Blackshard and Chaim,
+ * 2026-12-05: the sect's shelves fill with new arts, and nothing said which were still needed).
+ */
+export function LearnedTag({ id }: { id: string }) {
+  const s = useGame().state;
+  if (!ITEMS[id]?.teaches || !alreadyKnows(s, id)) return null;
+  return <span className="jade text-xs"> ✓ learned</span>;
+}
+
+/** What each piece of gear compared to what you wear, kept while what you wear and your realm stay the same (and ten seconds at most). */
+let upgrades: { key: string; at: number; worn: ReturnType<typeof statRowsNow> | null; seen: Map<string, boolean> } | null = null;
+
+/** Whether this gear would only raise your numbers, worked out once a piece rather than on every draw. */
+export function upgradeNow(s: GameState, id: string): boolean {
+  if (!ITEMS[id]?.equip) return false;
+  const key = `${JSON.stringify(s.equipment)}:${s.player.realm}:${s.player.activePath}`;
+  const now = Date.now();
+  if (!upgrades || upgrades.key !== key || now - upgrades.at > 10_000) upgrades = { key, at: now, worn: null, seen: new Map() };
+  let known = upgrades.seen.get(id);
+  if (known === undefined) {
+    upgrades.worn ??= statRowsNow(s);
+    known = isUpgrade(s, id, upgrades.worn);
+    upgrades.seen.set(id, known);
+  }
+  return known;
+}
+
+/**
+ * A small mark on gear that would only raise your numbers, worn now: on recipes that make it and
+ * where it is sold (Kit, 2026-12-06). The same reckoning as the Storage Ring's "Better than what you wear".
+ */
+export function UpgradeTag({ id }: { id: string }) {
+  const s = useGame().state;
+  if (!upgradeNow(s, id)) return null;
+  return (
+    <span className="jade text-xs upgrade-tag" title="Better than what you wear: raises your numbers and lowers none">
+      {' '}↑ upgrade
     </span>
   );
 }

@@ -3,7 +3,7 @@ import type { Receipt } from '../engine/systems/receipts';
 import { supabase } from './supabase';
 
 /**
- * Heaven's Calamity on the server (supabase/migrations/021_heaven_calamity.sql): the week's shared
+ * Heaven's Calamity on the server (supabase/migrations/021_heaven_calamity.sql, 040_calamity_lasts_the_week.sql): the week's shared
  * foe, its pool, your strikes and the ten who have dealt most. Every call is one of the database's own
  * functions. Web only: the itch build has no server.
  */
@@ -20,6 +20,8 @@ export interface CalamityStanding {
   my_strikes: number;
   /** Strikes made today (UTC). */
   today: number;
+  /** This week's share already claimed (only a week that fell before 040): no more strikes count. */
+  my_claimed?: boolean;
   top: { name: string; points: number; me: boolean }[];
   to_claim: boolean;
 }
@@ -30,6 +32,7 @@ export class CalamityMissing extends Error {}
 const SAID: Record<string, string> = {
   'already fallen': 'It has already fallen this week.',
   'no strikes left': 'You have struck three times today already. More tomorrow.',
+  'share claimed': 'You have already claimed this week’s share. A new Calamity comes on Monday.',
 };
 
 async function call<T>(fn: string, args: Record<string, unknown> = {}): Promise<T> {

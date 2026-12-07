@@ -29,7 +29,7 @@ import type { ArtTrade } from '../data/createdArts';
 import { faceAllChallenges, faceChallenge } from './systems/challenges';
 import { layDownBody, specialiseBody } from './systems/physique';
 import { awayQueue, queueBefore, type AwayQueue } from './systems/awayQueue';
-import { editJob, finishJob, jobName, type JobEdit, moveEarlier, moveJob, unqueueMany, setIdleActivity, startIdle, queueWaiting, queueCraft, queueFight, queueRunning, queueTimed, requeue, resumeAfterRoad, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
+import { editJob, finishJob, jobName, type JobEdit, moveEarlier, moveJob, unqueueMany, setIdleActivity, startIdle, queueWaiting, queueCraft, queueDungeon, queueFight, queueRunning, queueTimed, requeue, resumeAfterRoad, startOrWait, tickQueue, unqueue } from './systems/activityQueue';
 import { abilityValue, atUnity } from './systems/daoAbilities';
 import type { DaoAbilitySlot } from '../data/daoAbilities';
 import { abilitySlotCount, setAbilitySlot, setSideJob, stepAhead, tickDaoUtility } from './systems/daoAbilities';
@@ -101,7 +101,7 @@ import type { GearSet, GuardQuality, PaperTrigger, QueueJob, RoutineJob, VesselK
 import { buyTreasureLead, dropTreasureLead, setWanted } from './systems/treasureLeads';
 import { attemptRefining, startRefining, tickRefining } from './systems/dantianRefining';
 import { defendTown, tickInvasion, setTownWarden } from './systems/invasion';
-import { abdicate, answerPretender, claimThrone, growTown, raiseInnerLand, tickArcs } from './systems/arcs';
+import { abdicate, answerPretender, setAnswerAway, claimThrone, growTown, raiseInnerLand, tickArcs } from './systems/arcs';
 import type { PhaseId } from '../data/arcs';
 import { buyAndCut, buyGhostLot, challengeMaster, fightArena, openGrave, openSeal, sealInheritance, tickFinds, waitOnMaster } from './systems/finds';
 import { deliverRequest, dropRequest, dropRumour, fightTerror, listenInTeahouse, takeRequest, tickWilds } from './systems/wilds';
@@ -121,6 +121,7 @@ import { attemptSoulTrial, chooseAnchor, chooseMemory, lightIncense, mendSoul, n
 import { attemptTrial as attemptSupremeTrialStep, beltSupremeArt, type TrialResult } from './systems/supreme';
 import { chooseVessel, holdOre, hurryEmbers, inscribe, pullRoots, reforgeVessel, rehearse, sendSwarm, setDragonForBosses, setPackmate, setPearlsForStorms, takeRoot, type SwarmPart } from './systems/races';
 import { plotCount as racePlotCount } from './systems/farming';
+import { artFitsPath, comprehendSixPaths } from './systems/sixPaths';
 import { bulkStop, splitPill, eatUntilFull, equipItem, itemCount, readManual, rememberGear, sellItem, setTalismanSlot, unequipSlot, useItem, wearPathGear } from './systems/inventory';
 import { ALL_PARTS, addGoal, deleteGearSet, removeGoal, saveGearSet, setGearSetPart, setMissing, setWorn, snapshotSet } from './systems/presets';
 import type { FireMode } from '../data/crafting';
@@ -163,7 +164,7 @@ import { runArena, type ArenaRun, type ArenaTrial, type WardStance } from './sys
 import { cancelOrder, placeOrder, resumeOrder, tickStandingOrder } from './systems/standingOrder';
 import { commitRoute, descend, recast, resumeRoute, standFrame, suspendRoute, tickRoutes } from './systems/routes';
 import type { DemonTrick, LanternAnswer, RouteId } from '../data/routes';
-import { bindBeast, chooseKeptBeast, companionSlotCount, deleteBeastLayout, evolveBeast, loadBeastLayout, saveBeastLayout, feedBeast, findBeast, moveBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setHunting, setPair, swapPair, tickBeasts, waitingEggLine } from './systems/beasts';
+import { bindBeast, chooseKeptBeast, companionSlotCount, deleteBeastLayout, evolveBeast, loadBeastLayout, saveBeastLayout, feedBeast, findBeast, moveBeast, renameBeast, partPair, placeEgg, releaseBeast, removeEgg, setCompanion, setHunting, setPair, swapPair, tickBeasts, waitingEggLine } from './systems/beasts';
 import { attuneMansion, castReading, rerollFortune } from './systems/divination';
 import { consign, passLot, placeBid, tickAuction, type BidResult } from './systems/auction';
 import { answerDemon } from './systems/heartDemon';
@@ -537,11 +538,22 @@ export class Game implements GameContext {
     // These five ran unguarded, so one of them throwing ended every tick (an audit, 2026-11-25).
     this.guard('buffs', () => {
       let expired = false;
+      // Without End: while you are away a pill waits. It does not run down, and it gives nothing
+      // either. It once kept working with its clock stopped, so an hour's pill fed a whole absence
+      // and closing the game was the best way to play (hentaiko and others, 2026-12-05).
+      const waits = offline && atUnity(s, 'eternity');
+      let turned = false;
+      for (const b of s.buffs) {
+        if (b.kind !== 'pill' || !!b.asleep === waits) continue;
+        if (waits) b.asleep = true;
+        else delete b.asleep;
+        turned = true;
+      }
+      if (turned) this.invalidate();
       for (const b of s.buffs) {
         if (b.kind === 'state') continue;
+        if (b.asleep) continue;
         // Cannot Be Hurt: injuries heal faster.
-        // Without End: pills do not run down while you are away.
-        if (b.kind === 'pill' && offline && atUnity(s, 'eternity')) continue;
         // A fight's wound heals faster at rest (roadmap stage 61, Release 2).
         const rest = b.kind === 'injury' && b.id in WOUNDS ? woundHealRate(s) : 1;
         b.remainingSec -= b.kind === 'injury' ? dt * (1 + abilityValue(s, 'oblivion') / 100) * rest : dt;
@@ -758,6 +770,7 @@ export class Game implements GameContext {
     checkDisciplines(this);
     checkNamedRoots(this);
     noteSecretBodies(this);
+    comprehendSixPaths(this);
     this.emit();
   }
 
@@ -1157,6 +1170,12 @@ export class Game implements GameContext {
     return ok;
   }
 
+  /** The standing order to answer a pretender yourself if the days run out. */
+  setAnswerAway(on: boolean): void {
+    setAnswerAway(this, on);
+    this.commit();
+  }
+
   abdicate(): void {
     abdicate(this);
     this.commit();
@@ -1458,6 +1477,13 @@ export class Game implements GameContext {
       rememberJob(this.state, this.state.activityQueue[this.state.activityQueue.length - 1]);
       this.commit();
     }
+    return ok;
+  }
+
+  /** Add dungeon runs to the queue (Kit, 2026-12-06), stopping early as a run started by hand can. */
+  queueDungeon(dungeonId: string, runs: number, opts: { keepHeal?: number; until?: { itemId: string; qty: number }; chaos?: boolean } = {}): boolean {
+    const ok = queueDungeon(this.state, dungeonId, runs, opts);
+    if (ok) this.commit();
     return ok;
   }
 
@@ -1890,6 +1916,39 @@ export class Game implements GameContext {
     if (sent) this.save();
     this.commit();
     return { sent, refused };
+  }
+
+  /**
+   * What queueing a mission would add, or null when it cannot be queued (cultivation, a mission
+   * already done). A hunt is the kills still owed; a gathering or a delivery is the work that makes
+   * what is still short (Kit, 2026-12-05); a dungeon is the clears still owed (Kit, 2026-12-06).
+   */
+  missionJob(uid: number): { kind: 'fight'; regionId: string; monsterId: string; qty: number } | { kind: 'craft'; actionId: string; qty: number } | { kind: 'dungeon'; dungeonId: string; qty: number } | null {
+    const s = this.state;
+    const m = s.sect.missions.find((x) => x.uid === uid);
+    if (!m || missionAwaitsAcceptance(m)) return null;
+    const left = m.qty - missionDone(s, m).value;
+    if (left <= 0) return null;
+    if (m.type === 'hunt') {
+      const region = REGIONS.find((r) => r.monsters.includes(m.target));
+      return region ? { kind: 'fight', regionId: region.id, monsterId: m.target, qty: left } : null;
+    }
+    if (m.type === 'gather' || m.type === 'deliver') {
+      const action = Object.values(SKILL_ACTIONS).find((a) => a.outputs[0]?.itemId === m.target);
+      if (!action) return null;
+      return { kind: 'craft', actionId: action.id, qty: Math.ceil(left / Math.max(1, action.outputs[0].qty ?? 1)) };
+    }
+    if (m.type === 'dungeon') return DUNGEON_BY_ID[m.target] ? { kind: 'dungeon', dungeonId: m.target, qty: left } : null;
+    return null;
+  }
+
+  /** Put a mission's work on the queue, with the crafts that feed it. Returns the jobs added. */
+  queueMission(uid: number): number {
+    const job = this.missionJob(uid);
+    if (!job) return 0;
+    if (job.kind === 'fight') return this.queueFight(job.regionId, job.monsterId, job.qty) ? 1 : 0;
+    if (job.kind === 'dungeon') return this.queueDungeon(job.dungeonId, job.qty) ? 1 : 0;
+    return this.queueBatchPlan(job.actionId, job.qty);
   }
 
   abandonMission(uid: number): void {
@@ -4114,6 +4173,11 @@ export class Game implements GameContext {
     if (moveBeast(this.state, uid, dir)) this.commit();
   }
 
+  /** A name of your own for a beast; an empty one gives it back its kind's. */
+  renameBeast(uid: number, name: string): void {
+    if (renameBeast(this, uid, name)) this.commit();
+  }
+
   // Divination
   attuneMansion(id: string): void {
     if (attuneMansion(this, id)) this.save();
@@ -4739,8 +4803,8 @@ export class Game implements GameContext {
       if (!id) return null;
       const t = TECHNIQUES[id];
       // A technique can be forgotten or out-levelled between visits; drop only those.
-      if (!t || t.path !== path || !known.has(id)) return null;
-      return pathLevel(this.state, path) >= t.pathLevel ? id : null;
+      if (!t || !artFitsPath(t, path) || !known.has(id)) return null;
+      return (t.sixPath ? techniqueReached(this.state, t) : pathLevel(this.state, path) >= t.pathLevel) ? id : null;
     });
     // A path taken up for the first time, or after a breakthrough, has arts already waiting.
     const belted = new Set(p.loadout);
@@ -4808,7 +4872,7 @@ export class Game implements GameContext {
     if (slot < 0 || slot >= beltSize(this.state)) return;
     if (techniqueId) {
       const t = TECHNIQUES[techniqueId];
-      if (!t || !p.learnedTechniques.includes(techniqueId) || t.path !== p.activePath) return;
+      if (!t || !p.learnedTechniques.includes(techniqueId) || !artFitsPath(t, p.activePath)) return;
       if (!techniqueReached(this.state, t)) return;
       p.loadout = p.loadout.map((id) => (id === techniqueId ? null : id));
     }

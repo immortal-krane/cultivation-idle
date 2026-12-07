@@ -265,3 +265,18 @@ export function temperNatal(ctx: GameContext, bond = 0): boolean {
   ctx.invalidate();
   return true;
 }
+
+/**
+ * Whether the weapon in your hand was made (or, a natal treasure, last tempered) two realms or more
+ * below yours, and so hits like a weapon of then (Kit, 2026-12-06: "an early weapon I turned into a
+ * natal treasure and I've just been using it since. I feel like I should have a better weapon by
+ * now"). Forged gear is made to last about two realms (data/highCrafting.ts), so one realm behind is
+ * not yet behind. Null when nothing is held or it keeps up.
+ */
+export function weaponBehind(state: GameState): { itemId: string; realm: number; natal: boolean } | null {
+  const itemId = state.equipment.weapon;
+  if (!itemId || !ITEMS[itemId]?.equip) return null;
+  const bond = bonds(state).find((b) => b.itemId === itemId);
+  const realm = bond ? Math.max(bond.realm, madeFor(itemId)) : madeFor(itemId);
+  return realm <= state.player.realm - 2 ? { itemId, realm, natal: !!bond } : null;
+}

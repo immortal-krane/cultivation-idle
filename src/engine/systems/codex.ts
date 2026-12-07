@@ -335,7 +335,9 @@ export function usableSources(state: GameState, itemId: string): UsableSource[] 
   };
   // Usable now first, then within reach, then the rest; a certain source before a chance at one.
   // A first clear already claimed goes below everything that can still give one.
-  const order = (u: UsableSource) => (u.ok ? (u.now === false ? 1 : 0) : u.firstClear ? 3 : 2) * 2 + (u.chance ? 1 : 0);
+  // A dungeon's chest comes after a beast that drops the same thing, even a chest that always holds it:
+  // a beast is hunted and queued for nothing, a dungeon is paid for run by run (Kit, 2026-12-05).
+  const order = (u: UsableSource) => (u.ok ? (u.now === false ? 1 : 0) : u.firstClear ? 3 : 2) * 3 + (u.to === 'combat:dungeons' ? 2 : u.chance ? 1 : 0);
   return itemSources(itemId)
     .map(judge)
     .sort((a, b) => order(a) - order(b));

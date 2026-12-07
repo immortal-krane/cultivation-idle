@@ -1,3 +1,5 @@
+import { nextWheelArt, sutraRing } from './sixPaths';
+import { longevityScale } from '../../data/lifespan';
 import { holds, refusedBy } from './disciplines';
 import { pillHealShare } from './races';
 import { RACE_NUMBERS, raceOf } from '../../data/races';
@@ -383,7 +385,8 @@ export function pillPreview(g: GameContext, itemId: string): PillPreview | null 
   }
   if (pill.lifespan) {
     const used = s.player.longevityPills[ITEMS[itemId].baseId ?? itemId] ?? 0;
-    gives.push(`${(pill.lifespan * efficacy * Math.pow(LONGEVITY_DIMINISH, used)).toFixed(1)} years of lifespan`);
+    // The plain years at this pill's strength now, and the rest of the same share of this realm's longer life.
+    gives.push(`${amountText(Math.round(pill.lifespan * Math.pow(LONGEVITY_DIMINISH, used) * (efficacy + longevityScale(s.player.realm) - 1) * 10) / 10)} years of lifespan`);
   }
   if (pill.buff) gives.push(`${pill.buff.name} for ${Math.round((pill.buff.durationSec * (1 + abilityValue(s, 'eternity') / 100)) / 60)} min, at ${Math.round(efficacy * 100)}% strength`);
   const refused = pillRefusal(g, itemId) ?? undefined;
@@ -448,7 +451,9 @@ export function consumePill(g: GameContext, itemId: string, silent = false): boo
     const years = pill.lifespan * efficacy * Math.pow(LONGEVITY_DIMINISH, used);
     s.player.longevityPills[base] = used + 1;
     s.player.lifespanBonus += years;
-    g.log(`Life force floods your body: +${years.toFixed(1)} years of lifespan.`, 'success');
+    // Its share of this realm's longer life comes on top, and grows with every realm (legacy.ts, longevityPillYears).
+    const scaled = years + pill.lifespan * Math.pow(LONGEVITY_DIMINISH, used) * (longevityScale(s.player.realm) - 1);
+    g.log(`Life force floods your body: +${amountText(Math.round(scaled * 10) / 10)} years of lifespan.`, 'success');
     g.invalidate();
   }
 
@@ -556,6 +561,9 @@ export function setTalismanSlot(g: GameContext, slot: number, itemId: string | n
 export function alreadyKnows(state: GameState, itemId: string): boolean {
   const t = ITEMS[itemId]?.teaches;
   if (!t) return false;
+  // A wheel sutra is spent only when it has an art of its ring left to teach (systems/sixPaths.ts).
+  const ring = sutraRing(itemId);
+  if (ring) return !nextWheelArt(state, ring);
   if (t.kind === 'method') return state.player.foundMethods?.includes(t.id) ?? false;
   const list = t.kind === 'manual' ? state.player.learnedManuals : t.kind === 'technique' ? state.player.learnedTechniques : state.physique.learned;
   return list.includes(t.id);
@@ -565,6 +573,19 @@ export function readManual(g: GameContext, itemId: string): void {
   const s = g.state;
   const def = ITEMS[itemId];
   if (!def?.teaches || itemCount(s, itemId) <= 0) return;
+  const ring = sutraRing(itemId);
+  if (ring) {
+    const art = nextWheelArt(s, ring);
+    if (!art) {
+      g.log(`The sutra's words slide past you: your ${ring === 'merit' ? 'Golden Ring of Merit' : 'Crimson Ring of Sin'} has not turned far enough for another of its roads, or you know them all.`, 'warning');
+      return;
+    }
+    removeItem(s, itemId, 1);
+    s.player.learnedTechniques.push(art.id);
+    s.codex.techniques[art.id] = 1;
+    g.log(`You comprehend ${art.name}! Any martial path can belt it.`, 'success');
+    return;
+  }
   const { kind, id } = def.teaches;
   // Self-Taught: no art from a scroll or a jade slip; manuals and methods are allowed.
   if (kind === 'technique' && refusedBy(g, 'selfTaught')) return;

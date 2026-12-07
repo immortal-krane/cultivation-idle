@@ -76,6 +76,33 @@ describe('mortal kingdoms', () => {
   });
 });
 
+describe('the standing order against pretenders (Xie Yang, 2026-12-05)', () => {
+  it('fights the pretender when the days run out, where the throne would have been given up', () => {
+    const g = game(5);
+    const k = KINGDOMS[0];
+    g.state.spiritStones = 1e12;
+    g.state.map.regionId = k.capital;
+    let won = false;
+    for (let i = 0; i < 40 && !won; i++) {
+      g.state.player.hp = 1e15;
+      won = g.claimThrone(k.id);
+    }
+    expect(won).toBe(true);
+    g.setAnswerAway(true);
+    g.state.time.worldSec = (g.state.arcs.nextPretenderDay + 1) * DAY_REAL_SEC;
+    g.simulate(0.1, 0.1);
+    expect(g.state.arcs.pretender).toBeTruthy();
+    const beaten = g.state.stats.pretendersBeaten ?? 0;
+    g.state.time.worldSec += (PRETENDER_ANSWER_DAYS + 1) * DAY_REAL_SEC;
+    g.simulate(0.1, 0.1);
+    // Fought, not forfeited: the pretender is gone, and the throne went by the fight.
+    expect(g.state.arcs.pretender).toBeNull();
+    const kept = throneHeld(g.state) !== null;
+    expect((g.state.stats.pretendersBeaten ?? 0) - beaten).toBe(kept ? 1 : 0);
+    expect(g.state.log.some((l) => /by your standing order/.test(l.text))).toBe(true);
+  });
+});
+
 describe('the inner world', () => {
   it('opens late, each land feeds the next, and harmony adds insight', () => {
     const g = game(4);

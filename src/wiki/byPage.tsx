@@ -1,3 +1,4 @@
+import { SAMSARA_LEVEL, SIX_PATH_PER_TURN } from '../data/sixPaths';
 import { Fragment, type ReactNode } from 'react';
 import { DAO_UNITY } from '../data/daoUnity';
 import { DEED_WORTH, NAME_RANKS } from '../data/lifeMarks';
@@ -873,6 +874,34 @@ export function CombatGuide() {
           which are on your belt and which are working for you now. A shield talisman made for an early realm still shields
           later: its numbers grow with yours.
         </p>
+        <h3 id="getting-stronger">Getting stronger</h3>
+        <p>
+          When the hunts slow and a lord will not fall, look at these in order; the first one behind is usually the answer.
+        </p>
+        <ol>
+          <li>
+            <strong>Your weapon and armour for your realm.</strong> Gear is made for a realm, and a piece from two realms back hits
+            and guards like one of then; the Combat page says so when your weapon has fallen behind. Forge it, buy it at a market
+            or a merchant, or win it from the beasts of your realm.
+          </li>
+          <li>
+            <strong>Your natal treasure.</strong> A natal treasure grows with you instead of being replaced: temper it to each new
+            realm in the Storage Ring.
+          </li>
+          <li>
+            <strong>Enchanting and runes.</strong> Sockets take enchantments, and refinement runes raise a piece&rsquo;s grade. Both
+            stay on the piece, so they are worth spending on what you will keep.
+          </li>
+          <li>
+            <strong>Your belt of arts.</strong> Your path teaches two arts at every rank; an art of your element and path does more,
+            and a newer art of a higher grade does more again.
+          </li>
+          <li>
+            <strong>The upgrade mark.</strong> A piece marked &ldquo;&uarr; upgrade&rdquo; in a shop, a market, your sect&rsquo;s
+            treasury or a recipe is better than what you wear in every number it changes. The Storage Ring&rsquo;s &ldquo;Better
+            than what you wear&rdquo; shows by how much.
+          </li>
+        </ol>
         <Scroll label="World bosses">
           <table>
             <caption>The world bosses, and the realm each comes for</caption>
@@ -932,6 +961,13 @@ export function CombatGuide() {
           Primordial grade, each a little stronger than the path&rsquo;s own art of its rank, and {CATALOGUE_MANUALS.length} cultivation
           methods. Their scrolls fall from the bosses of their realm; up to Heaven grade, a sect&rsquo;s Scripture Pavilion teaches
           them too.
+        </p>
+        <p>
+          <strong>The Six Paths arts.</strong> Six arts, one for each road of the wheel, that any martial path can belt beside
+          its own: Deva, Human and Animal are kept by the Golden Ring of Merit, Asura, Hungry Ghost and Hell by the Crimson Ring
+          of Sin. Each asks its ring at a turn and grows {Math.round(SIX_PATH_PER_TURN * 100)}% stronger for every lit turn of
+          it. The Dao of Samsara at {DAO_LEVEL_NAMES[SAMSARA_LEVEL]} works them out as the rings turn; a wheel sutra from the
+          Temple of the Six Paths, met while exploring or meditating, teaches the next one too.
         </p>
         <p>
           <strong>Supreme Inheritance Arts and the Nine Sages.</strong> {SUPREME_ARTS.length} arts that define a whole path, each

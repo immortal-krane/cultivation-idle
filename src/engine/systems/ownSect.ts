@@ -1,3 +1,4 @@
+import { pavilionShelf } from '../../data/pathManuals';
 import { CORE_TIERS, coreId } from '../../data/beastCores';
 import { ITEMS } from '../../data/items';
 import { wardMult } from './quietRealms';
@@ -466,6 +467,10 @@ export function ownShelves(state: GameState): OwnShelfEntry[] {
       if (out.some((o) => o.itemId === e.itemId)) continue;
       out.push({ itemId: e.itemId, price: shelfPrice(e.itemId), hall: 'scripturePavilion', level: e.rank + 1, ...(id !== PATH_LIBRARY[state.ownSect.specialty] ? { from: id } : {}) });
     }
+  }
+  // The routes' pavilion scrolls stand in every pavilion, your own included, whatever path it follows.
+  for (const e of pavilionShelf()) {
+    if (!out.some((o) => o.itemId === e.itemId)) out.push({ itemId: e.itemId, price: shelfPrice(e.itemId), hall: 'scripturePavilion', level: e.rank + 1 });
   }
   return out;
 }

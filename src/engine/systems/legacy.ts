@@ -1,3 +1,6 @@
+import { longevityScale } from '../../data/lifespan';
+import { ITEMS } from '../../data/items';
+import { keepRacesFound } from './races';
 import { birthLuckCap, disciplineModifiers, holds } from './disciplines';
 import { SEASON_BARRED_PERKS, SEASON_CLOSED_CARRY, SEASON_REBIRTH_REALM } from '../../data/rankedStart';
 import { STORY_BEAT_BY_ID } from '../../data/story';
@@ -13,6 +16,7 @@ import { BURN_FLOOR_YEARS, ESSENCE_DRAW, ESSENCE_ITEM, ESSENCE_PER_DRAW, HOURGLA
 import { addItem, itemCount } from './inventory';
 import { PURITY_KEPT } from '../../data/bodyRoad';
 import {
+  LONGEVITY_DIMINISH,
   DEATH_AGE_MULT,
   OLD_AGE_IMPRINT_MULT,
   PERK_BY_ID,
@@ -70,10 +74,29 @@ export function lifespanShare(state: GameState, mods: ModifierTotals): number {
   return Math.max(LIFESPAN_SHARE_FLOOR, 1 + pct / 100);
 }
 
+/**
+ * What the longevity pills taken this life are worth beyond the plain years banked when each was
+ * swallowed (player.lifespanBonus): the same share of this realm's longer life. A pill gave 10 years
+ * whatever the realm while a burn's price doubled with each one, so by Nascent Soul a pill no longer
+ * paid for the cheapest burn (Shinobi, allhailgingging and Legion, 2026-12-05). Worked out from the
+ * count of each pill taken, so it grows with every realm and nothing is gained by hoarding them.
+ */
+export function longevityPillYears(state: GameState): number {
+  const more = longevityScale(state.player.realm) - 1;
+  if (more <= 0) return 0;
+  let years = 0;
+  for (const [id, used] of Object.entries(state.player.longevityPills ?? {})) {
+    const first = ITEMS[id]?.pill?.lifespan ?? 0;
+    // Each further pill of a kind works LONGEVITY_DIMINISH as well: the sum of what `used` of them gave.
+    years += (first * (1 - Math.pow(LONGEVITY_DIMINISH, used))) / (1 - LONGEVITY_DIMINISH);
+  }
+  return years * more;
+}
+
 /** The lifespan before anything was burned from it. */
 export function wholeLifespan(state: GameState, mods: ModifierTotals): number {
   // A share (Ageless) grows with the realm; a flat number of years stops mattering a few realms on.
-  return (REALMS[state.player.realm].lifespan + state.player.lifespanBonus + mods.lifespanFlat) * lifespanShare(state, mods);
+  return (REALMS[state.player.realm].lifespan + state.player.lifespanBonus + longevityPillYears(state) + mods.lifespanFlat) * lifespanShare(state, mods);
 }
 
 export function effectiveLifespan(state: GameState, mods: ModifierTotals): number {
@@ -407,6 +430,8 @@ export const carryWords = (thing: CarryThing): 'Carries on' | 'This life' => (ca
 export function rebirthState(old: GameState): GameState | null {
   const ending = old.legacy.ending;
   if (!ending) return null;
+  // The races this life found, before the map and the weapons that found them are left behind.
+  keepRacesFound(old);
   const fresh = createInitialState(old.rng.seed, old.lastUpdate);
   const next: GameState = {
     ...fresh,

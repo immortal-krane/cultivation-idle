@@ -38,7 +38,7 @@ import { sourcePageOf } from '../../engine/systems/skills';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { useFocusRequest } from '../focus';
-import { ItemName } from '../ItemTip';
+import { ItemName, UpgradeTag } from '../ItemTip';
 import { CRAFT_JOB_MAX, MASTERED_COMPREHENSION } from '../../data/crafting';
 import { recipeKind, recipeKinds, recipeMatches } from '../recipeFind';
 import { CraftingSetup, FarmPanel, FormationSlots, GatherSetup, QualityPreview } from './ArtisanPanels';
@@ -356,7 +356,7 @@ function RecipeList({ skill, level }: { skill: SkillId; level: number }) {
             <input
               type="search"
               aria-label={findLabel}
-              placeholder={crafted ? 'by name, or what it makes or takes' : 'by name, or what it gives'}
+              placeholder={crafted ? 'by name, effect, or what it makes or takes' : 'by name, or what it gives'}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
@@ -766,6 +766,7 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
         <div className="row">
           <span className="icon">{a.icon}</span>
           <strong>{a.name}</strong>
+          {a.outputs[0] && <UpgradeTag id={a.outputs[0].itemId} />}
         </div>
         <span className="tag">Lv {a.level}</span>
       </div>

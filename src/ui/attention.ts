@@ -1,4 +1,4 @@
-import { MASTER_FAVOUR_FOR_TRIAL } from '../data/lineage';
+import { askFaceAway } from '../engine/systems/companionAsks';
 import { PERKS } from '../data/legacy';
 import { perkBuyCheck } from '../engine/systems/legacy';
 import { stalledWorlds } from '../engine/systems/worldGrowth';
@@ -44,6 +44,8 @@ export interface Attention {
     martial: boolean;
     gu: boolean;
     lineage: boolean;
+    /** Somebody you know has asked something of you, and waits for an answer (ZeroGravitas, Xie Yang, 2026-12-05). */
+    companions: boolean;
     /** A Legacy perk you can take now. */
     legacy: boolean;
     /** A world in the Three Thousand whose steward cannot grow it further. */
@@ -86,7 +88,10 @@ export function attention(game: Game, nowMs: number): Attention {
       lineage:
         guidanceReady(s) ||
         s.lineage.disciples.some((d) => chapterWaiting(d) !== null) ||
-        (!!s.lineage.masterId && !!s.lineage.task && s.lineage.favourPts < MASTER_FAVOUR_FOR_TRIAL),
+        // Any task waiting, not only one the trial still needs: it lapses unseen under the day's other lines.
+        (!!s.lineage.masterId && !!s.lineage.task),
+      // A request waiting, asked of the face you are wearing: it lapses in days and costs affinity.
+      companions: !!s.companions.ask && !askFaceAway(s),
       // Imprints enough for a perk you can take now, not imprints alone: it was lit for good (Legion).
       legacy: PERKS.some((p) => perkBuyCheck(s, p.id).ok),
       galaxy: stalledWorlds(s).length > 0,

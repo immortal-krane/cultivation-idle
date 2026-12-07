@@ -1,3 +1,4 @@
+import { COMPANION_BY_ID } from '../../data/companions';
 import { dailyTaskProgress } from '../../engine/systems/time';
 import { GuardCard } from '../BreakthroughCircle';
 import { EnlightenmentCard } from '../Enlightenment';
@@ -36,6 +37,10 @@ import { AwayNote } from '../AwayHeadline';
 import { DailyFortune } from '../DailyFortune';
 import { PageIntro } from '../Guidance';
 import { RaidWarning } from '../RaidWarning';
+import { worthDoing } from '../../engine/systems/worthDoing';
+import { canPerform } from '../../engine/systems/skills';
+import { upgradeNow } from '../ItemTip';
+import { SKILLS } from '../../data/skills';
 import './overview.css';
 
 /**
@@ -99,6 +104,7 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   add(wants.martial, 'martial', 'A challenge or a bout waits on the Martial Stage', 'martial');
   add(wants.gu, 'gu', 'A Gu is starving: feed it before it dies', 'gu');
   add(wants.lineage, 'lineage', 'Your master or a disciple has something for you', 'lineage');
+  add(wants.companions, 'companions', `${COMPANION_BY_ID[s.companions.ask?.id ?? '']?.name ?? 'Someone you know'} has asked something of you`, 'companions');
   add(wants.opportunities, 'opportunities', 'An opportunity waits for your answer', 'opportunities');
   add(wants.treasures, 'treasures', 'A treasure waits to be subdued', 'treasures');
   add(wants.eggs, 'eggs', 'An egg waits, and an incubator stands empty', 'skill:beastTaming');
@@ -333,12 +339,14 @@ function NextPanel() {
   const s = game.state;
   // The next lead in the story's journal (roadmap stage 45), its full list in the Codex.
   const lead = storyLeads(s, 1)[0] ?? null;
-  if (!lead && s.goals.length === 0) return null;
+  const worth = useWorthDoing();
+  if (!lead && s.goals.length === 0 && worth.length === 0) return null;
   return (
     <section className="panel col overview-next" aria-labelledby="ov-next">
       <h2 id="ov-next" className="overview-h">
         Next
       </h2>
+      {worth.length > 0 && <WorthDoingList list={worth} />}
       {lead && (
         <span className="faint text-xs">
           In the story: {lead.who ?? 'the story'} has more to tell {lead.when}.
@@ -367,5 +375,78 @@ function NextPanel() {
         </>
       )}
     </section>
+  );
+}
+
+interface Worth {
+  key: string;
+  text: string;
+  to: string;
+  focus?: string;
+  missionUid?: number;
+}
+
+/**
+ * Beside the top bar's one goal, the few things worth a press now (Kit, 2026-12-06: "what's the next
+ * best thing I could be doing?"): a better piece held or one you can make, then what the engine names
+ * (worthDoing.ts). Three at most: it paces what to do, it does not list everything there is.
+ */
+function useWorthDoing(): Worth[] {
+  const game = useGame();
+  const s = game.state;
+  const out: Worth[] = [];
+  // A better piece in the ring (the dearest such, as the Storage Ring's list puts it first): worn in two presses.
+  const held = Object.keys(s.bank)
+    .filter((id) => {
+      const eq = ITEMS[id]?.equip;
+      return s.bank[id] > 0 && !!eq && eq.realmReq <= s.player.realm && eq.realmReq >= s.player.realm - 2;
+    })
+    .sort((a, b) => ITEMS[b].sellPrice - ITEMS[a].sellPrice)
+    .find((id) => upgradeNow(s, id));
+  if (held) out.push({ key: `wear:${held}`, text: `Wear your ${ITEMS[held].name}: it is better than what you wear`, to: 'bank' });
+  else {
+    // Or one you can make now, of your own band.
+    const make = Object.values(SKILL_ACTIONS).find((a) => {
+      const eq = ITEMS[a.outputs[0]?.itemId ?? '']?.equip;
+      return !a.lost && eq && eq.realmReq <= s.player.realm && eq.realmReq >= s.player.realm - 1 && canPerform(s, a).ok && upgradeNow(s, a.outputs[0].itemId);
+    });
+    if (make) out.push({ key: `make:${make.id}`, text: `Make ${ITEMS[make.outputs[0].itemId].name} (${SKILLS[make.skill].name}): better than what you wear`, to: `skill:${make.skill}`, focus: `recipe:${make.id}` });
+  }
+  for (const w of worthDoing(game, Date.now())) {
+    // A mission the queue cannot take is left to the sect's own page.
+    if (w.missionUid !== undefined && !game.missionJob(w.missionUid)) continue;
+    out.push(w);
+  }
+  return out.slice(0, 3);
+}
+
+function WorthDoingList({ list }: { list: Worth[] }) {
+  const game = useGame();
+  const [said, setSaid] = useState<string | null>(null);
+  return (
+    <>
+      <h3 className="overview-sub">Worth doing now</h3>
+      <ul className="overview-list" aria-label="Worth doing now">
+        {list.map((w) => (
+          <li key={w.key} className="overview-row">
+            <span className="text-sm">{w.text}</span>
+            <span className="overview-verbs">
+              {w.missionUid !== undefined ? (
+                <button className="small" onClick={() => setSaid(game.queueMission(w.missionUid!) ? 'Queued.' : 'That did not fit in the queue.')}>
+                  Queue it
+                </button>
+              ) : (
+                <GoButton to={w.to} focus={w.focus} label="Go" />
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {said && (
+        <span role="status" className="faint text-xs">
+          {said}
+        </span>
+      )}
+    </>
   );
 }

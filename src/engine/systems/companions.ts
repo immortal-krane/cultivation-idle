@@ -482,7 +482,7 @@ export function onPartnerTribulation(g: GameContext, survived: boolean): void {
 /** Candidates eligible for a companion opportunity. */
 export function eligibleCompanions(
   state: GameState,
-  cond: { stage: 'unmet' | 'courting' | 'partner'; minAffinity?: number; jealousy?: boolean; betrayal?: boolean; breakthrough?: boolean },
+  cond: { stage: 'unmet' | 'courting' | 'partner'; minAffinity?: number; jealousy?: boolean; betrayal?: boolean; breakthrough?: boolean; unattached?: boolean },
 ): CompanionDef[] {
   const c = state.companions;
   if (cond.stage === 'unmet') return COMPANIONS.filter((d) => d.kind === 'wanderer' && !c.met.includes(d.id));
@@ -498,6 +498,9 @@ export function eligibleCompanions(
     }
     return [partner];
   }
+  // Asked only of one who walks alone: with a Dao companion already, neither answer led anywhere and
+  // it was let pass every time (JOLicorice, 2026-12-05).
+  if (cond.unattached && c.partner) return [];
   return COMPANIONS.filter((d) => d.id !== c.partner && courtCheck(state, d.id).ok && affinity(state, d.id) >= (cond.minAffinity ?? 0));
 }
 

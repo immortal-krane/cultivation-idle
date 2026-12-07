@@ -205,6 +205,9 @@ export function tickAvatar(g: GameContext, dt: number): void {
     }
     addStat(s, 'avatarActions');
     gainSkillXp(g, def.skill, def.xp * (1 + g.mods().skillXpPct / 100));
+    // And the knack of the work itself, as your own hands earn it (Blackshard, 2026-12-05).
+    const learnt = s.skills[def.skill].comprehension;
+    learnt[def.id] = (learnt[def.id] ?? 0) + def.intervalSec;
   }
 }
 

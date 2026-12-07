@@ -52,6 +52,24 @@ export function raceFound(state: GameState, id: RaceId): boolean {
   const def = RACE_BY_ID[id];
   if (!def) return false;
   if (!def.find || state.player.race === id) return true;
+  return (state.stats[foundStat(id)] ?? 0) > 0 || deedDone(state, id);
+}
+
+/** Where a found race is kept for every life: the stats outlive a life (legacy.ts, rebirthState). */
+const foundStat = (id: RaceId) => `raceFound_${id}`;
+
+/**
+ * Writes down every race found so far, where the next life reads it. Three deeds were read from
+ * what a life does not keep (the map walked for the Ghost Cultivator and the Paper Spirit, a named
+ * weapon for the Awakened Artifact), so they were open while that life lasted and gone from the
+ * creation screen of the next (hentaiko, 2026-12-06). Called as a life ends and as a save loads.
+ */
+export function keepRacesFound(state: GameState): void {
+  for (const r of RACES) if (r.find && raceFound(state, r.id)) state.stats[foundStat(r.id)] = 1;
+}
+
+/** Whether the deed that finds this race is done, as this life alone can tell. */
+function deedDone(state: GameState, id: RaceId): boolean {
   switch (id) {
     case 'ghost':
       return (state.stats.crossedYellowSprings ?? 0) > 0 || state.map.visited.includes(YELLOW_SPRINGS_FAR_BANK);

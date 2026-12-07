@@ -27,4 +27,17 @@ describe('finding a recipe (XjoeCZ)', () => {
     expect(recipeMatches(first, 'zzzz nothing like this')).toBe(false);
     expect(recipeMatches(first, '   ')).toBe(true);
   });
+
+  it('finds a pill by what it does at once, not only by a bonus it gives (WellHi)', () => {
+    const alchemy = actionsForSkill('alchemy');
+    const gives = (word: string, has: (id: string) => boolean) => {
+      const found = alchemy.filter((a) => recipeMatches(a, word));
+      const wanted = alchemy.filter((a) => a.outputs.some((o) => has(o.itemId)));
+      expect(wanted.length, word).toBeGreaterThan(0);
+      for (const a of wanted) expect(found, `${word}: ${a.name}`).toContain(a);
+    };
+    gives('cultivation', (id) => !!ITEMS[id].pill?.cultivation);
+    gives('lifespan', (id) => !!ITEMS[id].pill?.lifespan);
+    gives('heal', (id) => !!ITEMS[id].pill?.heal);
+  });
 });

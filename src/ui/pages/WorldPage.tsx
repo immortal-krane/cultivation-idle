@@ -21,6 +21,7 @@ import { useSettings } from '../../platform/settings';
 import { MerchantRounds } from '../Merchants';
 import { useGame } from '../useGame';
 import { CursePanel } from '../CursePanel';
+import { OnTheRoads } from '../Wilds';
 import { PlaceSheet, type Opened } from './PlaceSheet';
 import { WorldMap } from './WorldMap';
 import { LoadingThree } from '../LoadingScroll';
@@ -116,6 +117,8 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
         </div>
       </PageHeader>
       <CursePanel />
+      {/* What you have taken on out here, where it is done (Kit, 2026-12-06): it was only on the Almanac. */}
+      <OnTheRoads className="mb-4" />
 
       {s.invasion.active && (
         <section className="panel col mb-4 invasion-panel" style={{ gap: 4 }}>

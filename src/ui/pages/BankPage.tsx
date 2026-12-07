@@ -50,7 +50,7 @@ import { compareItems, gradesForSearch, gradeToOpen, itemBaseName, itemMatches, 
 import { JunkSaleButton } from '../JunkSale';
 import { CloseMark } from '../CloseMark';
 
-type FilterId = 'all' | ItemCategory | 'equipment' | 'learned';
+type FilterId = 'all' | ItemCategory | 'equipment' | 'learned' | 'unlearned';
 /**
  * The kinds, in the order players reach for them (the UI cleanup, 2026-11-25): what you use first,
  * then what you make things from. The ids are the ones remembered for the ring (ringView.ts).
@@ -79,6 +79,8 @@ const FILTERS: { id: FilterId; label: string }[] = [
   { id: 'currency', label: 'Seals & Tallies' },
   // Scrolls and recipes you already know, to sell or clear out (roadmap stage 52).
   { id: 'learned', label: 'Already learned' },
+  // And the ones still to read (JOLicorice, 2026-12-05).
+  { id: 'unlearned', label: 'Not learned yet' },
 ];
 /** All and the five kinds always shown; the rest are one press away, under More kinds. */
 const FIRST_FILTERS = 6;
@@ -260,6 +262,7 @@ function inKind(state: GameState, groups: Map<string, string[]>, id: string, f: 
   if (f === 'all') return true;
   if (f === 'equipment') return !!ITEMS[id].equip;
   if (f === 'learned') return (groups.get(id) ?? []).some((g) => alreadyKnows(state, g));
+  if (f === 'unlearned') return (groups.get(id) ?? []).some((g) => !!ITEMS[g]?.teaches && !alreadyKnows(state, g));
   return ITEMS[id].category === f;
 }
 

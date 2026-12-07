@@ -820,9 +820,30 @@ export function isEvolved(beast: BeastInstance): boolean {
   return (beast.form ?? 0) >= 1;
 }
 
-/** The name a beast goes by: its evolved form's once it has changed. */
-export function beastName(beast: BeastInstance): string {
+/** The name of a beast's kind: its evolved form's once it has changed. */
+export function beastKindName(beast: BeastInstance): string {
   return isEvolved(beast) ? (EVOLUTIONS[beast.species]?.name ?? BEAST_BY_ID[beast.species].name) : BEAST_BY_ID[beast.species].name;
+}
+
+/** The name a beast goes by: the one you gave it, or its kind's. */
+export function beastName(beast: BeastInstance): string {
+  return beast.nick || beastKindName(beast);
+}
+
+export const BEAST_NAME_MAX = 24;
+
+/** Give a beast a name of your own (Shinobi, 2026-12-05). An empty name gives it back its kind's. */
+export function renameBeast(g: GameContext, uid: number, name: string): boolean {
+  const beast = findBeast(g.state, uid);
+  if (!beast) return false;
+  const clean = [...name].filter((c) => c >= ' ' && c !== '\u007f').join('').trim().replace(/\s+/g, ' ').slice(0, BEAST_NAME_MAX);
+  if ((beast.nick ?? '') === clean) return false;
+  const was = beastName(beast);
+  if (clean) beast.nick = clean;
+  else delete beast.nick;
+  g.log(clean ? `🐾 Your ${was} answers to ${clean} now.` : `🐾 ${was} goes by its kind’s name again: ${beastKindName(beast)}.`, 'info');
+  g.invalidate();
+  return true;
 }
 
 /** How it feels about you, 0 to 100. */

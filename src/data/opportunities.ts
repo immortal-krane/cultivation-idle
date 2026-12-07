@@ -92,7 +92,7 @@ export interface OpportunityDef {
   /** Involves a rival (text may use {rival}); optional relationship bounds for who can appear. */
   rival?: { minRelation?: number; maxRelation?: number };
   /** Involves a Dao companion candidate (text may use {companion}, {companionTitle}, {companionMeet}). */
-  companion?: { stage: 'unmet' | 'courting' | 'partner'; minAffinity?: number; jealousy?: boolean; betrayal?: boolean; breakthrough?: boolean };
+  companion?: { stage: 'unmet' | 'courting' | 'partner'; minAffinity?: number; jealousy?: boolean; betrayal?: boolean; breakthrough?: boolean; unattached?: boolean };
   text: string;
   choices: Choice[];
   /** Only ever arrives as a follow-up to an earlier choice, never at random. */
@@ -468,7 +468,7 @@ OPPORTUNITIES.push(
     ],
   },
   {
-    id: 'companionConfession', title: 'Beneath the Moon', icon: '🌕', sources: ['meditate'], minRealm: 1, weight: 3, companion: { stage: 'courting', minAffinity: 65 },
+    id: 'companionConfession', title: 'Beneath the Moon', icon: '🌕', sources: ['meditate'], minRealm: 1, weight: 3, companion: { stage: 'courting', minAffinity: 65, unattached: true },
     text: 'Under a full moon, {companion} speaks quietly of the long road ahead, and asks whether you mean to walk it alone.',
     choices: [
       { id: 'together', label: '“Not if you walk it with me.”', success: { text: '{companion} is silent for a long moment, then takes your hand.', companionAffinity: 12, daoHeart: 2 } },

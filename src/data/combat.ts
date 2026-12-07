@@ -10,6 +10,7 @@ import { highRealmMonsters, highRealmRegions } from './highRealms';
 import { belowMonsters, belowRegions } from './worldBelow';
 import { ladderTechniques } from './techniqueLadder';
 import { addCatalogueDrops, catalogueTechniques } from './catalogueArts';
+import { SIX_PATH_ARTS } from './sixPaths';
 import type { DamageType, LootEntry, MonsterDef, PathDef, PathId, RegionDef, TechniqueDef } from './types';
 import { AMMO } from './ammo';
 import { LINE_CORE_CHANCE, LINE_CORE_SOURCES } from './lineCores';
@@ -584,6 +585,8 @@ techniques.push(
 techniques.push(...ladderTechniques(PATHS));
 // The owner's catalogue: hand-written arts for every path's later ranks (data/catalogueArts.ts).
 techniques.push(...catalogueTechniques());
+// The Six Paths arts, one for each road of the wheel, beltable on any martial path (data/sixPaths.ts).
+techniques.push(...SIX_PATH_ARTS);
 // The arts of a path that fights with what it makes spend it (roadmap stage 41, data/ammo.ts): the
 // bow's arrows, the puppeteer's spare parts. One for a plain art, two for one that spends the path's
 // resource, three for one that spends it all. Set here, once, for the ladder and the catalogue.

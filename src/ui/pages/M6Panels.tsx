@@ -35,6 +35,8 @@ import {
   inPair,
   pairBlocker,
   beastName,
+  beastKindName,
+  BEAST_NAME_MAX,
   canEvolve,
   canMoveBeast,
   evolveNeeds,
@@ -555,6 +557,7 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
           <FavStar fav={`beast:${uid}`} name={name} />
           {/* The old portrait stands in, marked, until the evolved form is painted (docs/STAGE-56-BEASTS-PLAN.md). */}
           <span className={evolved ? 'beast-evolved-mark' : undefined}>{species.icon}</span> {name} <span className="faint text-xs">#{uid}</span>
+          {beast.nick && <span className="faint text-xs"> · {beastKindName(beast)}</span>}
         </strong>
         {evolved && <span className="tag state-tag">Evolved</span>}
         {isCompanion && <span className="tag state-tag">At your side</span>}
@@ -657,6 +660,7 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
       </div>
       {/* A Spirit Beastkin's packmate (roadmap stage 63, systems/races.ts): one at a time. */}
       {raceOf(s).id === 'beastkin' && <PackmateLine uid={uid} />}
+      <BeastNaming uid={uid} />
       <ConfirmButton
         className="small danger"
         question={`Release your ${name}? This cannot be undone.`}
@@ -666,6 +670,32 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
         Release
       </ConfirmButton>
     </div>
+  );
+}
+
+/** A name of your own for a beast (Shinobi, 2026-12-05): folded away, since most go by their kind's. */
+function BeastNaming({ uid }: { uid: number }) {
+  const game = useGame();
+  const beast = findBeast(game.state, uid);
+  const [draft, setDraft] = useState(beast?.nick ?? '');
+  if (!beast) return null;
+  const same = draft.trim() === (beast.nick ?? '');
+  return (
+    <details>
+      <summary className="text-xs">{beast.nick ? 'Rename it' : 'Give it a name'}</summary>
+      <form
+        className="row wrap"
+        onSubmit={(e) => {
+          e.preventDefault();
+          game.renameBeast(uid, draft);
+        }}
+      >
+        <input aria-label={`A name for your ${beastKindName(beast)} #${uid}`} maxLength={BEAST_NAME_MAX} value={draft} placeholder={beastKindName(beast)} onChange={(e) => setDraft(e.target.value)} style={{ minWidth: 0, flex: 1 }} />
+        <button type="submit" className="small" disabled={same}>
+          {draft.trim() ? 'Name it' : 'Use its kind’s name'}
+        </button>
+      </form>
+    </details>
   );
 }
 

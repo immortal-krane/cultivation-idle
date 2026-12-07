@@ -72,3 +72,28 @@ describe("Heaven's Calamity", () => {
     expect(itemCount(g.state, fruit)).toBe(had + 1);
   });
 });
+
+describe('migration 040: the Calamity lasts the week', () => {
+  const SQL = readFileSync('supabase/migrations/040_calamity_lasts_the_week.sql', 'utf8');
+  const fn = (name: string) => SQL.slice(SQL.indexOf(`function public.${name}(`), SQL.indexOf('$$;', SQL.indexOf(`function public.${name}(`)));
+
+  it('a fallen Calamity is still struck, and stays fallen', () => {
+    expect(fn('strike_calamity')).not.toContain('already fallen');
+    expect(fn('strike_calamity')).toContain('when fallen_at is not null then fallen_at');
+  });
+
+  it('still names a striker only from their own cultivator on the ranking (030)', () => {
+    expect(fn('strike_calamity')).toMatch(/where c\.user_id = me and not c\.hidden and not exists \(select 1 from public\.ranking_blocked b where b\.user_id = me\)/);
+    expect(fn('strike_calamity')).not.toMatch(/trim\(as_name\)/);
+  });
+
+  it('the next pool follows everything dealt in the week, a quarter more after a fall', () => {
+    expect(fn('calamity_week')).toContain('greatest(600, could * 1.25)');
+    expect(fn('calamity_week')).toContain('greatest(300, could * 1.1)');
+  });
+
+  it('a share is claimed only from a week that is over', () => {
+    expect(fn('claim_calamity_share')).not.toContain('this_week');
+    expect(fn('calamity_standing')).toContain("'my_claimed'");
+  });
+});

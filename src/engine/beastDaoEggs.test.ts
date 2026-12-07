@@ -76,3 +76,20 @@ describe('the egg conditions the Dao sets aside', () => {
     expect(eggRequirements(g.state, JIAO).map((r) => r.status)).toEqual(['met', 'met']);
   });
 });
+
+describe('a name of your own for a beast (Shinobi, 2026-12-05)', () => {
+  it('is kept, trimmed to its length, and given back when cleared', async () => {
+    const { beastName, renameBeast, BEAST_NAME_MAX } = await import('./systems/beasts');
+    const g = newSimGame(4);
+    g.state.beasts.owned.push({ uid: 900, species: 'baize', xp: 0, bound: 0 });
+    const beast = g.state.beasts.owned.find((b) => b.uid === 900)!;
+    const kind = beastName(beast);
+    expect(renameBeast(g, 900, '  Little   Moon  ')).toBe(true);
+    expect(beastName(beast)).toBe('Little Moon');
+    renameBeast(g, 900, 'x'.repeat(60));
+    expect(beastName(beast)).toHaveLength(BEAST_NAME_MAX);
+    renameBeast(g, 900, '   ');
+    expect(beastName(beast)).toBe(kind);
+    expect('nick' in beast).toBe(false);
+  });
+});

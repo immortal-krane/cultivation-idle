@@ -1,5 +1,6 @@
 import { CRAFT_JOB_MAX } from '../../data/crafting';
 import { MONSTERS, REGIONS } from '../../data/combat';
+import { DUNGEON_BY_ID } from '../../data/dungeons';
 import { ITEMS } from '../../data/items';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
 import { roomFor } from '../supporter';
@@ -28,6 +29,9 @@ export function toRoutineJob(job: QueueJob): RoutineJob {
   }
   if (job.kind === 'fight') {
     return { kind: 'fight', regionId: job.regionId, monsterId: job.monsterId, qty: job.qty, ...(job.keepHeal !== undefined ? { keepHeal: job.keepHeal } : {}), ...(job.until ? { until: { ...job.until } } : {}) };
+  }
+  if (job.kind === 'dungeon') {
+    return { kind: 'dungeon', dungeonId: job.dungeonId, qty: job.qty, ...(job.chaos ? { chaos: true } : {}), ...(job.keepHeal !== undefined ? { keepHeal: job.keepHeal } : {}), ...(job.until ? { until: { ...job.until } } : {}) };
   }
   return { kind: 'timed', activity: job.activity, sec: job.sec, ...(job.daoId ? { daoId: job.daoId } : {}) };
 }
@@ -72,6 +76,7 @@ function blocker(state: GameState, job: RoutineJob): string | null {
     if (!region || !MONSTERS[job.monsterId]) return 'That beast is not there';
     return belowBlocker(state, region);
   }
+  if (job.kind === 'dungeon') return DUNGEON_BY_ID[job.dungeonId] ? null : 'That dungeon is gone';
   return null;
 }
 
@@ -116,7 +121,7 @@ export function planRoutine(state: GameState, jobs: RoutineJob[]): RoutinePlan {
       const reserve = r.keep ? { keep: r.keep } : {};
       for (const j of plan.jobs) added.push({ kind: 'craft', actionId: j.actionId, qty: j.qty, made: 0, ...reserve });
       added.push({ kind: 'craft', actionId: r.actionId, qty: r.until !== undefined ? CRAFT_JOB_MAX : r.qty, made: 0, ...(r.until !== undefined ? { until: r.until } : {}), ...reserve });
-    } else if (r.kind === 'fight') {
+    } else if (r.kind === 'fight' || r.kind === 'dungeon') {
       if (r.until && haveForCost(state, r.until.itemId) >= r.until.qty) {
         skipped.push({ name, why: `You hold ${r.until.qty.toLocaleString()} ${ITEMS[r.until.itemId]?.name ?? ''} already` });
         continue;

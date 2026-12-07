@@ -96,7 +96,10 @@ export function rootGiftSources(root: SpiritRoot): { source: string; modifiers: 
   }));
   if (n > 1) {
     const pct = DEPTH_PER_ROOT_PCT * (n - 1);
-    out.push({ source: `Deeper foundation (${n} roots)`, modifiers: [{ key: 'maxHpPct', value: pct }, { key: 'attackPct', value: pct }] });
+    // A multiplier of its own, apart from every other bonus and from Blood Burning's: added in with
+    // the rest, +8% a root was lost among hundreds of percent while a single root's speed multiplied
+    // everything (allhailgingging and Chaim, 2026-12-05).
+    out.push({ source: `Deeper foundation (${n} roots)`, modifiers: [{ key: 'foundationPct', value: pct }] });
   }
   return out;
 }
@@ -149,7 +152,7 @@ export function createCharacter(
   p.activePath = opts.path;
   // The starter technique is the one your own path opens with, so every cultivator begins able to
   // do something, and what they can do differs by the choice they just made.
-  const opener = TECHNIQUE_LIST.filter((t) => t.path === opts.path).sort((a, b) => a.pathLevel - b.pathLevel)[0];
+  const opener = TECHNIQUE_LIST.filter((t) => t.path === opts.path && !t.sixPath).sort((a, b) => a.pathLevel - b.pathLevel)[0];
   // Only your own path's opener. Learning a sword form and a fist form regardless of what you
   // chose made the choice mean less than it should.
   p.learnedTechniques = [...new Set([...p.learnedTechniques, ...(opener ? [opener.id] : [])])];

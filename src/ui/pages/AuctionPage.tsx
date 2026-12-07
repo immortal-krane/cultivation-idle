@@ -31,7 +31,7 @@ import { itemGroup } from '../itemGroups';
 import { Shelves, type Order } from './SettlementPanel';
 import { fmt, purseText, fmtInt } from '../format';
 import { useGame } from '../useGame';
-import { CodexTick } from '../ItemTip';
+import { CodexTick, UpgradeTag } from '../ItemTip';
 
 export function AuctionHall() {
   const game = useGame();
@@ -145,6 +145,7 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
         <strong>
           {treasure ? `${treasure.icon} ${treasure.name}` : `${item?.icon} ${lot.qty > 1 ? `${lot.qty}× ` : ''}${item?.name}`}
           {!treasure && item && <CodexTick id={lot.defId} />}
+          {!treasure && item && <UpgradeTag id={lot.defId} />}
         </strong>
         <span className="muted text-sm">{lot.outcome}</span>
       </section>
@@ -157,6 +158,7 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
         <strong>
           {treasure ? `${treasure.icon} ${treasure.name}` : `${item?.icon} ${lot.qty > 1 ? `${lot.qty}× ` : ''}${item?.name}`}
           {!treasure && item && <CodexTick id={lot.defId} />}
+          {!treasure && item && <UpgradeTag id={lot.defId} />}
         </strong>
         {treasure && (
           <span className="text-sm" style={{ color: ELEMENT_INFO[treasure.element].color }}>

@@ -9,6 +9,7 @@ import { feedPlan, goalMaker, heldAfterQueue } from './systems/batchPlan';
 import { usableSources } from './systems/codex';
 import { queueOutlook } from './systems/queueOutlook';
 import { MONSTERS } from '../data/combat';
+import { DUNGEONS } from '../data/dungeons';
 
 // Stage 52, Release 1 (docs/STAGE-52-SAVE-TIME-R1-PLAN.md): finish routine tasks from where they show.
 
@@ -111,6 +112,25 @@ describe('sources you can use come first', () => {
     const drop = Object.values(MONSTERS).find((m) => m.realm === 0 && m.loot.length)!;
     const src = usableSources(game.state, drop.loot[0].itemId).find((x) => x.to?.startsWith('combat:'));
     expect(src?.focus).toMatch(/^beast:/);
+  });
+
+  it('a beast you can hunt comes before a dungeon chest that holds the same thing (Kit, 2026-12-05)', () => {
+    const game = newSimGame(1);
+    const s = game.state;
+    s.tutorial.announced.push('combat');
+    s.player.realm = 12;
+    let both = 0;
+    for (const d of DUNGEONS) {
+      for (const l of d.chest.loot) {
+        const list = usableSources(s, l.itemId);
+        const beast = list.findIndex((x) => x.ok && x.focus?.startsWith('beast:'));
+        const chest = list.findIndex((x) => x.ok && x.to === 'combat:dungeons');
+        if (beast < 0 || chest < 0) continue;
+        both++;
+        expect(beast, l.itemId).toBeLessThan(chest);
+      }
+    }
+    expect(both).toBeGreaterThan(0);
   });
 
   it('a land your realm cannot reach is not offered (Phase 3: Spirit Severing was sent to The Void Margin)', () => {

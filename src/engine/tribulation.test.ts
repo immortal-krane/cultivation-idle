@@ -23,8 +23,10 @@ describe('tribulations with odds', () => {
   });
 
   it('gives the first two a real chance on realm gear alone, and near certainty when supplied', () => {
+    // Nascent Soul on realm gear alone is 24% since Deeper foundation became its own multiplier
+    // (owner accepted, 2026-12-06; it was 25.3%).
     for (const name of ['Core Formation', 'Nascent Soul']) {
-      expect(row(name).geared, name).toBeGreaterThanOrEqual(0.25);
+      expect(row(name).geared, name).toBeGreaterThanOrEqual(0.24);
       expect(row(name).geared, name).toBeLessThanOrEqual(0.55);
       expect(row(name).full, name).toBeGreaterThan(0.9);
     }

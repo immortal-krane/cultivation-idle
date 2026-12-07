@@ -8,6 +8,8 @@ import { SECTS } from './sects';
 import { WORLD_BOSSES } from './worldBosses';
 import type { TechniqueDef } from './types';
 import { WEAPON_LABELS } from './weapons';
+import { DAO_LEVEL_NAMES } from './daos';
+import { SAMSARA_LEVEL } from './sixPaths';
 
 /**
  * How a technique is learned, in a sentence, for the card of one you do not know yet.
@@ -43,6 +45,11 @@ export function manualScrollFor(manualId: string): string | null {
 
 export function howToLearn(t: TechniqueDef): string {
   const path = PATHS[t.path];
+  // A Six Paths art (data/sixPaths.ts): its ring, then the Dao of Samsara or the temple's sutra.
+  if (t.sixPath) {
+    const ring = t.sixPath.ring === 'merit' ? 'Golden Ring of Merit' : 'Crimson Ring of Sin';
+    return `From ${realmTitle(t.realm ?? 0)}, with your ${ring} at turn ${t.sixPath.turn}: the Dao of Samsara at ${DAO_LEVEL_NAMES[SAMSARA_LEVEL]} works it out, or a ${t.sixPath.ring === 'merit' ? 'Sutra of the Upper Wheel' : 'Sutra of the Lower Wheel'} from the Temple of the Six Paths teaches it.`;
+  }
   if (t.innate) {
     const rank = t.realm ? ` once you have reached ${realmTitle(t.realm)}` : '';
     return `${path.name} teaches this at path level ${t.pathLevel}${rank}.`;

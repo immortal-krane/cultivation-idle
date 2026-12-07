@@ -92,6 +92,19 @@ describe('found races', () => {
     expect(raceFound(next, 'phoenix')).toBe(true);
   });
 
+  it('the races found by the map walked or a weapon named are kept too (hentaiko, 2026-12-06)', () => {
+    const g = born('human', (x) => {
+      x.state.map.visited.push('naiheBridge', 'ghostGateHollow');
+      x.state.player.realm = 5;
+      x.state.weaponDeeds = { anything: { name: 'Old Friend' } } as never;
+    });
+    for (const id of ['ghost', 'paper', 'artifact'] as const) expect(raceFound(g.state, id), id).toBe(true);
+    g.state.legacy.ending = { realm: 5, stage: 0, life: 1, name: 'T', age: 20, cause: 'test' } as never;
+    const next = rebirthState(g.state)!;
+    expect(next.map.visited).not.toContain('ghostGateHollow');
+    for (const id of ['ghost', 'paper', 'artifact'] as const) expect(raceChoices(next).map((r) => r.id), id).toContain(id);
+  });
+
   it('fate cannot rewrite you into a race not yet found', () => {
     const g = born('human');
     g.state.bank.fate_thread = 999;

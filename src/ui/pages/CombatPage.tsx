@@ -2,7 +2,7 @@ import { combatAllies } from '../../engine/systems/allies';
 import { ProjectionCard } from '../BreakthroughCircle';
 import { BELOW_OPENS } from '../../data/worldBelow';
 import { WearForThis } from '../WearForThis';
-import { COMBAT_JOB_MAX } from '../../engine/systems/activityQueue';
+import { COMBAT_JOB_MAX, queueRoom } from '../../engine/systems/activityQueue';
 import { ActivityQueue } from '../ActivityQueue';
 import { FightQueueControl } from '../CardQueue';
 import { DraftNumber } from '../DraftNumber';
@@ -39,6 +39,8 @@ import { eventsWaiting } from './eventsWaiting';
 import { currentRealm } from '../../engine/systems/secretRealm';
 import { describeModifier, duration, fmt, fmtInt, pct, pctDown, fmtBar } from '../format';
 import { useGame } from '../useGame';
+import { useGo } from '../go';
+import { weaponBehind } from '../../engine/systems/natal';
 import { PATH_LOOK, STAMPS } from '../pathLooks';
 import { PathGlyph } from '../art/Art';
 import { MonsterPortrait } from '../art/MonsterPortrait';
@@ -132,6 +134,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
       {/* Above the fight, not inside it. A player who opens this page to pick a region needs to know
           their arts are switched off before they walk into something. */}
       {mismatch && <WeaponWarning mismatch={mismatch} />}
+      <WeaponBehind />
 
       {/* What is under way stays above the sections, whichever is open: the fight, a town at war,
           a secret realm you are inside, and the last defeat. */}
@@ -1218,6 +1221,35 @@ function AutoHealSettings() {
  * everything the path grants. That was true and completely unsignposted: the only hint anywhere in
  * the game was a modifier source reading "(wrong weapon)" on a page most players never open.
  */
+/**
+ * A weapon two realms or more behind yours, said in one line with where to fix it (Kit, 2026-12-06:
+ * "I feel like I should have a better weapon by now"): a natal treasure tempered up in the Storage
+ * Ring, any other weapon replaced by one of your realm. The Guide's "Getting stronger" says the rest.
+ */
+function WeaponBehind() {
+  const game = useGame();
+  const go = useGo();
+  const s = game.state;
+  const behind = weaponBehind(s);
+  if (!behind) return null;
+  return (
+    <div className="card row wrap text-sm" role="status" style={{ gap: 6 }}>
+      <span>
+        Your {itemName(behind.itemId)} {behind.natal ? 'is tempered to' : 'was made for'} {realmTitle(behind.realm)}, and hits like a weapon of then.{' '}
+        {behind.natal ? 'Temper your natal treasure to your realm.' : 'A weapon of your realm, forged or bought, hits far harder.'}
+      </span>
+      <span className="row" style={{ gap: 4 }}>
+        <button className="small" onClick={() => go(behind.natal ? 'bank' : 'skill:forging')}>
+          {behind.natal ? 'To the Storage Ring' : 'To Forging'}
+        </button>
+        <button className="small" onClick={() => go('guide:getting-stronger')}>
+          How to get stronger
+        </button>
+      </span>
+    </div>
+  );
+}
+
 export function WeaponWarning({ mismatch }: { mismatch: WeaponMismatch }) {
   return (
     <div className="card weapon-warning" role="status">
@@ -1465,6 +1497,7 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
   const s = game.state;
   const d = DUNGEON_BY_ID[dungeonId];
   const [runs, setRuns] = useState<number>(0);
+  const [queued, setQueued] = useState<string | null>(null);
   // Stops besides the count (roadmap stage 52): a drop held, or the healing down to a reserve.
   const [untilItem, setUntilItem] = useState('');
   const [untilQty, setUntilQty] = useState(10);
@@ -1534,6 +1567,24 @@ function DungeonControls({ dungeonId, running }: { dungeonId: string; running: b
       >
         Enter dungeon
       </button>
+      <button
+        className="small"
+        disabled={runs === 0 || queueRoom(s) <= 0}
+        title={runs === 0 ? 'Choose a number of runs to queue them' : queueRoom(s) <= 0 ? 'The queue is full' : `Add ${runs} ${runs === 1 ? 'run' : 'runs'} to the queue, after what is already in it`}
+        onClick={() =>
+          setQueued(
+            game.queueDungeon(dungeonId, runs, {
+              ...(untilItem ? { until: { itemId: untilItem, qty: untilQty } } : {}),
+              ...(keepHeal > 0 ? { keepHeal } : {}),
+            })
+              ? `Queued ${runs} ${runs === 1 ? 'run' : 'runs'}.`
+              : 'That did not fit in the queue.',
+          )
+        }
+      >
+        Queue
+      </button>
+      <span role="status" className="faint text-xs">{queued}</span>
       <ChaosButton dungeonId={dungeonId} runs={runs} />
       <details className="text-sm" style={{ flexBasis: '100%' }}>
         <summary className="muted">Stop early when…</summary>

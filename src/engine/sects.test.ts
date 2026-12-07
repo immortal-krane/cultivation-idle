@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { LOT_POOL } from '../data/auction';
+import { REGIONS } from '../data/combat';
 import { ITEMS } from '../data/items';
 import { SECT_GEAR_BANDS, sectGearId, sectGearShelf, SECT_STYLES } from '../data/sectGear';
-import { SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
+import { MISSION_SLOTS, SECT_INHERITANCE_CONTRIBUTION, SECT_INHERITANCE_RANK, SECT_RANKS, SECTS } from '../data/sects';
 import { marketStock, SETTLEMENTS } from '../data/settlements';
 import { SKILL_ACTIONS } from '../data/skills';
 import { SUPREME_ARTS } from '../data/supremeArts';
@@ -12,7 +13,8 @@ import { createInitialState } from './state';
 import { playerStats } from './stats';
 import { setModifierSources } from './systems/equipSets';
 import { rebirthLedger } from './systems/legacy';
-import { promotionGains, promotionRequirements, stipendAmount, treasuryEntries } from './systems/sect';
+import { generateMission, promotionGains, promotionRequirements, stipendAmount, tickSect, treasuryEntries } from './systems/sect';
+import { cultivationRate } from './systems/cultivation';
 import { trialBlocker } from './systems/supreme';
 
 // The Sects pass (2026-10-18), as the owner chose: ranks past Nascent Soul, each sect's own gear
@@ -156,5 +158,57 @@ describe('the founding inheritance', () => {
     expect(g.state.sect.contribution).toBe(10);
     const relic = FOUNDER_TREASURES.find((t) => t.founderOf === 'nineStar')!;
     expect(g.state.treasures.owned.find((t) => t.defId === relic.id)?.subdued).toBe(true);
+  });
+});
+
+describe('the pavilion scrolls', () => {
+  it('stand in every sect, the Upper Lands’ too (memx86, 2026-12-05: no Unending Tide Canon above)', () => {
+    for (const sect of SECTS) {
+      expect(sect.library.some((e) => e.itemId === 'scroll_unendingTideCanon'), sect.name).toBe(true);
+    }
+  });
+});
+
+describe('pills made of years of life', () => {
+  it('are sold in no market (Blackshard, 2026-12-05)', () => {
+    for (const town of SETTLEMENTS) {
+      const ids = marketStock(town).map((e) => e.itemId);
+      for (const id of ['heaven_defying_qi_pill', 'life_bound_body_pill', 'heart_devouring_pill', 'life_essence']) expect(ids, `${town.name}: ${id}`).not.toContain(id);
+    }
+  });
+});
+
+describe('queueing a mission from the board (Kit, 2026-12-05)', () => {
+  it('queues the kills a hunt still owes, and nothing for a mission that cannot be queued', () => {
+    const g = member(SECTS[0].id, 1, 2);
+    g.state.activityQueue = [];
+    const region = REGIONS.find((r) => r.monsters.length > 0)!;
+    const monsterId = region.monsters[0];
+    const stat = `kill_${monsterId}`;
+    g.state.stats[stat] = 4;
+    g.state.sect.missions = [
+      { uid: 901, type: 'hunt', target: monsterId, qty: 12, stat, base: 1, contribution: 10, stones: 1 },
+      { uid: 902, type: 'cultivate', target: '', qty: 100, stat: 'qiCultivated', base: g.state.stats.qiCultivated ?? 0, contribution: 10, stones: 1 },
+    ];
+    expect(g.queueMission(902)).toBe(0);
+    expect(g.queueMission(901)).toBe(1);
+    const job = g.state.activityQueue[0];
+    expect(job).toMatchObject({ kind: 'fight', monsterId, qty: 9 });
+  });
+});
+
+describe('the mission board (Kit, 2026-12-06)', () => {
+  it('fills five places, and a cultivation mission asks about an hour of your meditation', () => {
+    const g = member(SECTS[0].id, 1, 9);
+    g.state.sect.missions = [];
+    g.state.sect.nextPostAt = 0;
+    tickSect(g);
+    expect(g.state.sect.missions).toHaveLength(MISSION_SLOTS);
+    expect(MISSION_SLOTS).toBe(5);
+    const hour = cultivationRate(g.state, g.mods()).total * 3600;
+    for (let i = 0; i < 400; i++) {
+      const m = generateMission(g);
+      if (m.type === 'cultivate') expect(m.qty).toBeLessThanOrEqual(Math.round(hour) + 1);
+    }
   });
 });

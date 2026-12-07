@@ -250,8 +250,12 @@ function completeLap(g: GameContext): void {
 
   c.purity = Math.max(0, Math.min(purityCap(g), c.purity + pace.purity + (route.purity ?? 0)));
   addStat(s, 'cycles');
-  const dao = daoForElement(MANUALS[s.player.manual]?.element);
+  const manual = MANUALS[s.player.manual];
+  const dao = daoForElement(manual?.element);
   if (dao) gainInsight(g, dao, lapSeconds(s) * 0.05);
+  // A manual of several elements teaches each of their Daos, the same insight shared among them:
+  // it taught none, so a root of many elements learned no Dao from its own method (Xie Yang, 2026-12-05).
+  else if (manual?.elements?.length) feedDaos(g, manual.elements.map((e) => daoForElement(e)).filter((d): d is NonNullable<typeof d> => d !== null), lapSeconds(s) * 0.05);
   // Where you sit, and the hour, teach their own Daos (data/daos.ts): Frostpeak's ice and snow, the
   // sun's by day and the moon's by night.
   feedDaos(g, REGION_DAOS[s.map.regionId] ?? [], lapSeconds(s) * 0.02);

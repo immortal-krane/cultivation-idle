@@ -1,3 +1,4 @@
+import { artFitsPath } from '../../engine/systems/sixPaths';
 import { NATURES } from '../../data/blowNatures';
 import { methodSource, modifierChange } from '../MethodSource';
 import { MASTERY_TIERS, PATHS, TECHNIQUE_LIST, TECHNIQUES } from '../../data/combat';
@@ -74,12 +75,12 @@ export function TechniquesPage() {
     if (key.startsWith('art:')) setTab('paths');
   });
   const available = [...TECHNIQUE_LIST, ...ownArts(s)].filter(
-    (t) => t.path === p.activePath && p.learnedTechniques.includes(t.id) && techniqueReached(s, t),
+    (t) => artFitsPath(t, p.activePath) && p.learnedTechniques.includes(t.id) && techniqueReached(s, t),
   );
   // Known but out of reach: most often arts a past life remembered (Remembered Arts), which ask
   // the realm and path level again. They used to be left off the belt with no word why (cerel).
   const waiting = [...TECHNIQUE_LIST, ...ownArts(s)].filter(
-    (t) => t.path === p.activePath && p.learnedTechniques.includes(t.id) && !techniqueReached(s, t),
+    (t) => artFitsPath(t, p.activePath) && p.learnedTechniques.includes(t.id) && !techniqueReached(s, t),
   );
 
   return (
@@ -361,7 +362,7 @@ function LoadoutPanel() {
   const stats = playerStats(s, game.mods());
   const econ = loadoutEconomy(s, stats);
   const available = byGradeThenName(
-    [...TECHNIQUE_LIST, ...ownArts(s)].filter((t) => t.path === p.activePath && p.learnedTechniques.includes(t.id) && techniqueReached(s, t)),
+    [...TECHNIQUE_LIST, ...ownArts(s)].filter((t) => artFitsPath(t, p.activePath) && p.learnedTechniques.includes(t.id) && techniqueReached(s, t)),
   );
   const over = econ.resourceDemandPerMin > econ.resourceIncomePerMin || econ.qiDemandPerMin > econ.qiIncomePerMin;
 
@@ -754,7 +755,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
             </span>
           )}
           {beltable && onBelt && <span className="jade text-xs">On your belt</span>}
-          {!onBelt && t.path === s.player.activePath && techniqueReached(s, t) && (
+          {!onBelt && artFitsPath(t, s.player.activePath) && techniqueReached(s, t) && (
             <SlotCompare t={t} tier={tier}>
               {beltable && !beltFull && (
                 <button className="small" onClick={() => game.beltTechnique(t.id)}>

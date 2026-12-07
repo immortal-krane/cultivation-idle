@@ -67,6 +67,7 @@ function SceneModal({ target, onClose }: { target: number; onClose: () => void }
   const pos = useRef(0);
   const point = useRef<HTMLDivElement>(null);
   const kept = useRef(false);
+  const wentDown = useRef(false);
   const done = results.length >= SCENE_BEATS;
   const beat = Math.min(results.length, SCENE_BEATS - 1);
   const mid = spanAt(target, beat);
@@ -123,10 +124,36 @@ function SceneModal({ target, onClose }: { target: number; onClose: () => void }
               <div className="scene-span" style={{ left: `${(mid - SPAN_WIDTH / 2) * 100}%`, width: `${SPAN_WIDTH * 100}%` }} />
               <div className="scene-point" ref={point} />
             </div>
-            <button className="primary" data-autofocus onClick={press}>
+            {/* Counted the moment the button goes down, as the words below say: a click is only heard
+                when the mouse is let go, so the beat was judged at the release (Pinbat, 2026-12-06). */}
+            <button
+              className="primary"
+              data-autofocus
+              onPointerDown={(e) => {
+                if (e.button !== 0) return;
+                wentDown.current = true;
+                press();
+              }}
+              onKeyDown={(e) => {
+                if (e.key !== ' ' && e.key !== 'Enter') return;
+                e.preventDefault();
+                if (e.repeat) return;
+                wentDown.current = true;
+                press();
+              }}
+              onKeyUp={(e) => {
+                if (e.key === ' ' || e.key === 'Enter') e.preventDefault();
+              }}
+              onClick={() => {
+                // The click that follows a press already counted; one with no press before it is a
+                // screen reader or a switch activating the button.
+                if (wentDown.current) wentDown.current = false;
+                else press();
+              }}
+            >
               Now
             </button>
-            <div className="faint text-xs">Press as the point crosses the marked span: Space, Enter, a click or a tap.</div>
+            <div className="faint text-xs">Press as the point crosses the marked span: Space, Enter, a click or a tap. It counts the moment you press down.</div>
           </>
         ) : (
           <div className="text-sm">

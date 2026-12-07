@@ -11,6 +11,11 @@ import { hallGiftCost } from './sectHalls';
  * striker's own realm: a strike counts the share of that form's vitality it takes, in hundredths
  * (points), as the world boss's assault does. The numbers the server decides are in
  * supabase/migrations/021_heaven_calamity.sql: change both together.
+ *
+ * It stays the whole week (040_calamity_lasts_the_week.sql, 2026-12-06): emptying its vitality wins
+ * the week, and everyone may go on striking for their own share until Monday. Its vitality is what
+ * every player dealt last week and a quarter more (a tenth more after a week it stood), so it falls
+ * only when the world does better than its last week, however many players there are.
  */
 
 export type CalamityForm = 'stormSerpent' | 'jadeColossus' | 'blackSunCrow' | 'hungeringAbyss' | 'thousandArms' | 'sealedEmpress';

@@ -13,6 +13,7 @@ const nameOf = (r: RoutineJob) => jobName({ ...r, made: 0, done: 0, spent: 0 } a
 function routineJobText(r: RoutineJob): string {
   if (r.kind === 'craft') return `${nameOf(r)} ${r.until !== undefined ? `until you hold ${r.until.toLocaleString()}` : `×${r.qty.toLocaleString()}`}`;
   if (r.kind === 'fight') return `${nameOf(r)} ×${r.qty.toLocaleString()}`;
+  if (r.kind === 'dungeon') return `${nameOf(r)} ×${r.qty.toLocaleString()} ${r.qty === 1 ? 'run' : 'runs'}`;
   return `${nameOf(r)} ${r.sec > 0 ? `${Math.round((r.sec / 3600) * 10) / 10} h` : 'until it stops'}`;
 }
 

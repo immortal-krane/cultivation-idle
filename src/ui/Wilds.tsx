@@ -27,6 +27,7 @@ import { DAY_REAL_SEC } from '../data/time';
 import { Bar, ConfirmButton } from './components';
 import { duration, fmtInt } from './format';
 import { useGame } from './useGame';
+import { useGo } from './go';
 
 /**
  * A world that moves (roadmap stage 57, Release 2; systems/wilds.ts): a land's terror on its place
@@ -148,9 +149,14 @@ export function TeahouseTalk() {
   );
 }
 
-/** What you carry and what is heading your way (the Almanac). */
-export function OnTheRoads() {
+/**
+ * What you carry and what is heading your way: on the Almanac, and on the World page (Kit, 2026-12-06:
+ * "There are quests in specific locations, what do these get me? Where are those tracked besides the
+ * city-specific popup?"), each request with what it pays and a Go to where it is done.
+ */
+export function OnTheRoads({ className = '' }: { className?: string } = {}) {
   const game = useGame();
+  const go = useGo();
   const s = game.state;
   const here = currentRegionId(s);
   const now = Date.now();
@@ -178,8 +184,13 @@ export function OnTheRoads() {
   const requests = requestsHeld(s);
   if (!lines.length && !rumours.length && !requests.length) return null;
   return (
-    <section className="panel col stack-2">
+    <section className={`panel col stack-2 ${className}`.trim()}>
       <strong>On the roads</strong>
+      {requests.length > 0 && (
+        <span className="muted text-xs">
+          Requests taken from town boards. Each pays spirit stones when done: a cull or a grudge wherever you are when the last one falls, a delivery when you hand it in at its town.
+        </span>
+      )}
       {lines.map((l) => (
         <span key={l} className="text-sm">
           {l}
@@ -201,9 +212,18 @@ export function OnTheRoads() {
             <span className="text-sm">
               {REQUEST_WORDS[r.kind].icon} {r.text}
             </span>
-            <ConfirmButton className="small" question="Give up this request? It does not come back to the board." confirm="Give it up" onConfirm={() => game.dropRequest(r.id)}>
-              Give up
-            </ConfirmButton>
+            <span className="row" style={{ gap: 4 }}>
+              <button
+                className="small"
+                title={r.kind === 'deliver' ? `To ${SETTLEMENT_BY_ID[r.townId]?.name ?? 'the town'}` : `Hunt ${MONSTERS[r.target]?.name ?? 'it'} in ${regionName(r.regionId)}`}
+                onClick={() => (r.kind === 'deliver' ? go(`world:${SETTLEMENT_BY_ID[r.townId]?.regionId ?? r.regionId}`) : go(`combat:${r.regionId}`, `beast:${r.target}`))}
+              >
+                Go
+              </button>
+              <ConfirmButton className="small" question="Give up this request? It does not come back to the board." confirm="Give it up" onConfirm={() => game.dropRequest(r.id)}>
+                Give up
+              </ConfirmButton>
+            </span>
           </div>
           <Bar
             value={requestProgress(s, r)}

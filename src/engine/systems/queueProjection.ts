@@ -1,4 +1,5 @@
 import { MONSTERS } from '../../data/combat';
+import { dungeonDrops } from '../../data/dungeons';
 import { isGraded, ITEMS } from '../../data/items';
 import { SKILL_ACTIONS } from '../../data/skills';
 import type { SkillActionDef } from '../../data/types';
@@ -102,6 +103,10 @@ function walk(state: GameState, jobs: GameState['activityQueue'], minus?: { id: 
     const j = runs.length - 1;
     if (job.kind === 'fight') {
       for (const d of MONSTERS[job.monsterId]?.loot ?? []) uncertain.add(keyOf(d.itemId));
+      continue;
+    }
+    if (job.kind === 'dungeon') {
+      for (const id of dungeonDrops(job.dungeonId)) uncertain.add(keyOf(id));
       continue;
     }
     if (job.kind !== 'craft') continue;

@@ -74,7 +74,7 @@ export function playerStats(state: GameState, mods: ModifierTotals): CombatStats
   const pct = (n: number) => 1 + n / 100;
   const maxQi = (base.maxQi * sm + mods.maxQiFlat) * pct(mods.maxQiPct);
   // Blood Burning (data/lifespan.ts) multiplies on its own, as Life Fire does for qi.
-  const maxHp = Math.round((base.hp * sm + mods.maxHpFlat) * pct(mods.maxHpPct) * pct(Math.max(0, mods.maxHpMorePct)));
+  const maxHp = Math.round((base.hp * sm + mods.maxHpFlat) * pct(mods.maxHpPct) * pct(Math.max(0, mods.maxHpMorePct)) * pct(Math.max(0, mods.foundationPct)));
   const physical = (base.defense * sm + mods.physiqueFlat) * pct(mods.physiquePct);
   // Body Might (the Body Road, from Bone Forging): added to Attack once, after every multiplier, so
   // nothing that reads Attack gets it twice.
@@ -83,7 +83,7 @@ export function playerStats(state: GameState, mods: ModifierTotals): CombatStats
   return {
     realm: p.realm,
     maxHp,
-    attack: (base.attack * sm + mods.attackFlat) * (1 + mods.attackPct / 100) * pct(Math.max(0, mods.attackMorePct)) + might,
+    attack: (base.attack * sm + mods.attackFlat) * (1 + mods.attackPct / 100) * pct(Math.max(0, mods.attackMorePct)) * pct(Math.max(0, mods.foundationPct)) + might,
     accuracy: (base.accuracy * sm + mods.accuracyFlat) * pct(mods.accuracyPct),
     evasion: (base.evasion * sm + mods.evasionFlat) * pct(mods.evasionPct),
     defense: {
@@ -229,6 +229,12 @@ export function statSteps(state: GameState, mods: ModifierTotals, key: StatKey, 
       v *= 1 + more / 100;
       steps.push({ label: key === 'maxHp' ? 'Blood Burning' : 'Further multipliers', op: 'mul', amount: 1 + more / 100, after: v });
     }
+  }
+  // A many-rooted foundation multiplies Attack and vitality once more, apart from every other bonus.
+  const deep = key === 'attack' || key === 'maxHp' ? Math.max(0, mods.foundationPct) : 0;
+  if (deep) {
+    v *= 1 + deep / 100;
+    steps.push({ label: 'Deeper foundation', op: 'mul', amount: 1 + deep / 100, after: v });
   }
   if (key === 'attack' && stats.might) {
     v += stats.might;

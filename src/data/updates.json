@@ -1,5 +1,53 @@
 [
   {
+    "date": "2026-12-06",
+    "title": "Rooms you can walk, and your asks",
+    "intro": "Fixes from your reports, a long list of things you asked for, and four balance changes",
+    "sections": [
+      {
+        "heading": "Fixed",
+        "items": [
+          "You can walk again inside the Cave Abode and other rooms.",
+          "The breakthrough game counts the moment you press down, as its text says.",
+          "Races you found stay on the creation screen after rebirth.",
+          "The Unending Tide Canon and the other shared scrolls are on every sect’s shelves, and your own sect’s.",
+          "With Without End, pills no longer run on while you are away: they sleep and pick up when you return.",
+          "Beneath the Moon is no longer offered when you already have a Dao companion."
+        ]
+      },
+      {
+        "heading": "You asked for",
+        "items": [
+          "A dot on Lineage for a waiting master’s task, and on Dao Companion for a waiting request.",
+          "Sect missions: Queue it adds the kills or the work a mission still needs.",
+          "A recipe’s Go opens the beast that drops an ingredient before a dungeon chest.",
+          "Sect shelves mark what you have seen and what you have learned.",
+          "Storage Ring filter: Not learned yet.",
+          "Name your beasts.",
+          "Find recipes by what they do (“cultivation”, “lifespan”).",
+          "A held throne can be told to fight a pretender for you when the days run out.",
+          "Markets list what is made there in its own section.",
+          "An avatar or shadow’s gathering now builds that work’s comprehension too.",
+          "Dungeon runs go on the activity queue, and sect dungeon missions can be queued too.",
+          "The sect board holds five missions and pays three times as much; a cultivate mission asks about an hour of your qi.",
+          "The Overview names a few things worth doing now, each with a way there, and The World lists the requests from the roads.",
+          "Gear better than what you wear is marked ↑ upgrade in shops, markets, the sect treasury and recipes; the Guide has a Getting stronger section.",
+          "Six Paths arts: six arts any martial path can belt, kept by the rings of Merit and Sin, learned through the Dao of Samsara or at the Temple of the Six Paths."
+        ]
+      },
+      {
+        "heading": "Balance",
+        "items": [
+          "Longevity pills give more years the higher your realm.",
+          "A deeper foundation (two or more roots) multiplies Attack and vitality by itself: 8% a root past the first.",
+          "A manual of several elements feeds each of its elements’ Daos.",
+          "Markets no longer sell Life Essence or the pills made from it.",
+          "Heaven’s Calamity lasts the whole week: you can keep striking it after it falls, and its vitality follows what everyone dealt the week before, so it falls only when players do better than last time."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-05",
     "title": "Your reports, and faster breeding",
     "intro": "Fixes from your bug reports, four things you asked for, and three balance changes",

@@ -92,6 +92,12 @@ export function KingdomPanel({ regionId }: { regionId: string }) {
           </ConfirmButton>
         </div>
       )}
+      {mine && (
+        <label className="row stack-1 text-sm">
+          <input type="checkbox" checked={!!s.arcs?.answerAway} onChange={(e) => game.setAnswerAway(e.target.checked)} />
+          <span>If a pretender’s days run out unanswered, answer them myself as I am then (otherwise the throne is lost)</span>
+        </label>
+      )}
       {mine && !pretender && (
         <ConfirmButton className="small" question={`Give up the throne of ${k.name}? Its taxes stop, and the court finds someone else.`} confirm="Give it up" onConfirm={() => game.abdicate()}>
           Abdicate

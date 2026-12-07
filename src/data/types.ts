@@ -21,6 +21,8 @@ export type ModifierKey =
   /** Attack and vitality multiplied on their own, after every other bonus (Blood Burning). */
   | 'attackMorePct'
   | 'maxHpMorePct'
+  /** A many-rooted cultivator's deeper foundation: attack and vitality multiplied once more, by themselves (systems/character.ts). */
+  | 'foundationPct'
   | 'skillXpPct'
   | 'skillSpeedPct'
   | 'gatherYieldPct'
@@ -490,6 +492,11 @@ export interface TechniqueDef {
    * beast at your side.
    */
   beastArt?: 'send' | 'mend' | 'together';
+  /**
+   * A Six Paths art (data/sixPaths.ts): any martial path belts it, and its ring's lit turns make it
+   * stronger. `turn` is the ring's turn it asks before it can be learned.
+   */
+  sixPath?: { ring: 'merit' | 'sin'; turn: number };
   description: string;
 }
 

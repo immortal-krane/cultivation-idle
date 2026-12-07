@@ -273,7 +273,7 @@ export const ROOT_GIFTS: Record<Element, { name: string; modifiers: Modifier[] }
   wind: { name: 'Freedom of Wind', modifiers: [{ key: 'attackSpeedPct', value: 10 }, { key: 'opportunityChancePct', value: 15 }, { key: 'skillSpeedPct', value: 10 }] },
 };
 
-/** A deeper foundation: each root beyond the first adds this % to vitality and attack. */
+/** A deeper foundation: each root beyond the first adds this % to vitality and attack, on top of every other bonus. */
 export const DEPTH_PER_ROOT_PCT = 8;
 
 /**

@@ -8,7 +8,7 @@ import { WithCompare } from './Comparison';
 import { allMerchants, merchantBlocker, merchantsHere, merchantStock, type MerchantWhere, introduced } from '../engine/systems/merchants';
 import { duration, fmtInt } from './format';
 import { useGame } from './useGame';
-import { CodexTick } from './ItemTip';
+import { CodexTick, UpgradeTag } from './ItemTip';
 import { useRecordSpend } from './purseTally';
 
 /**
@@ -49,6 +49,7 @@ export function MerchantStalls() {
                       {ITEMS[o.itemId].icon} {o.qty > 1 ? `${o.qty} ` : ''}
                       {ITEMS[o.itemId].name}
                       <CodexTick id={o.itemId} />
+                      <UpgradeTag id={o.itemId} />
                     </span>
                     <span className="row">
                     {compareButton}

@@ -4,7 +4,8 @@ import { DAOS, type DaoId } from '../../data/daos';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { roomFor } from '../supporter';
 import type { ActionState, GameContext, GameState, IdleActivity, QueueJob, TimedActivity } from '../state';
-import { damageReduction, hitChance, newCombatState, RESPAWN_SEC, woundBlocker } from './combat';
+import { damageReduction, dungeonBlocker, hitChance, newCombatState, pauseDungeon, RESPAWN_SEC, resumeBlocker, resumeDungeon, startDungeon, woundBlocker } from './combat';
+import { DUNGEON_BY_ID, DUNGEON_NEXT_ENEMY_SEC, dungeonDrops } from '../../data/dungeons';
 import { critMultOf } from '../stats';
 import { ITEMS } from '../../data/items';
 import { haveForCost, itemCount } from './inventory';
@@ -53,6 +54,7 @@ export function queueRoom(state: GameState): number {
 export function jobName(job: QueueJob): string {
   if (job.kind === 'craft') return SKILL_ACTIONS[job.actionId]?.name ?? 'A craft';
   if (job.kind === 'fight') return MONSTERS[job.monsterId]?.name ?? 'A beast';
+  if (job.kind === 'dungeon') return `${job.chaos ? 'The chaos of the ' : ''}${DUNGEON_BY_ID[job.dungeonId]?.name ?? 'A dungeon'}`;
   if (job.activity === 'contemplate' && job.daoId) return `Contemplate the ${DAOS[job.daoId]?.name ?? 'Dao'}`;
   return TIMED_ACTIVITIES.find((a) => a.id === job.activity)?.name ?? 'An activity';
 }
@@ -63,6 +65,8 @@ export function jobProgress(job: QueueJob): string {
   if (job.kind === 'craft') return `${amount(job.made)} / ${amount(job.qty)}`;
   if (job.kind === 'fight' && job.until) return `${amount(job.done)} / ${amount(job.qty)} kills at most, until you hold ${amount(job.until.qty)} ${ITEMS[job.until.itemId]?.name ?? ''}`;
   if (job.kind === 'fight') return `${amount(job.done)} / ${amount(job.qty)} kills`;
+  if (job.kind === 'dungeon' && job.until) return `${amount(job.done)} / ${amount(job.qty)} runs at most, until you hold ${amount(job.until.qty)} ${ITEMS[job.until.itemId]?.name ?? ''}`;
+  if (job.kind === 'dungeon') return `${amount(job.done)} / ${amount(job.qty)} runs`;
   const h = (sec: number) => `${Math.round((sec / 3600) * 10) / 10}h`;
   return job.sec > 0 ? `${h(job.spent)} / ${h(job.sec)}` : `${h(job.spent)}, until it stops`;
 }
@@ -93,6 +97,23 @@ export function queueFight(state: GameState, regionId: string, monsterId: string
   const holdQty = count(opts.until?.qty);
   const until = opts.until && holdQty && MONSTERS[monsterId].loot.some((l) => l.itemId === opts.until!.itemId) ? { itemId: opts.until.itemId, qty: holdQty } : undefined;
   state.activityQueue.push({ kind: 'fight', regionId, monsterId, qty: n, done: 0, ...(keepHeal !== undefined ? { keepHeal } : {}), ...(until ? { until } : {}) });
+  return true;
+}
+
+/** The most runs one dungeon job may ask for. */
+export const DUNGEON_JOB_MAX = 10_000;
+
+/**
+ * A dungeon: so many runs, each paid as it begins (Kit, 2026-12-06: "queue dungeons like other mobs").
+ * Stops early, as a run started by hand does, once you hold a drop or the healing is down to a reserve.
+ */
+export function queueDungeon(state: GameState, dungeonId: string, qty: number, opts: { keepHeal?: number; until?: { itemId: string; qty: number }; chaos?: boolean } = {}): boolean {
+  const n = Math.min(DUNGEON_JOB_MAX, Math.floor(qty));
+  if (!DUNGEON_BY_ID[dungeonId] || !(n >= 1) || queueRoom(state) <= 0) return false;
+  const keepHeal = count(opts.keepHeal);
+  const holdQty = count(opts.until?.qty);
+  const until = opts.until && holdQty && dungeonDrops(dungeonId).includes(opts.until.itemId) ? { itemId: opts.until.itemId, qty: holdQty } : undefined;
+  state.activityQueue.push({ kind: 'dungeon', dungeonId, qty: n, done: 0, ...(opts.chaos ? { chaos: true } : {}), ...(keepHeal !== undefined ? { keepHeal } : {}), ...(until ? { until } : {}) });
   return true;
 }
 
@@ -167,8 +188,8 @@ export function editJob(state: GameState, index: number, edit: JobEdit): boolean
     delete job.waiting;
     return job.made >= job.qty;
   }
-  if (job.kind === 'fight') {
-    if (edit.qty !== undefined && edit.qty >= 1) job.qty = whole(edit.qty, COMBAT_JOB_MAX);
+  if (job.kind === 'fight' || job.kind === 'dungeon') {
+    if (edit.qty !== undefined && edit.qty >= 1) job.qty = whole(edit.qty, job.kind === 'fight' ? COMBAT_JOB_MAX : DUNGEON_JOB_MAX);
     if (edit.keepHeal !== undefined) {
       if (edit.keepHeal && edit.keepHeal >= 1) job.keepHeal = whole(edit.keepHeal, COMBAT_JOB_MAX);
       else delete job.keepHeal;
@@ -194,6 +215,7 @@ function matches(job: QueueJob | undefined, a: ActionState | null): boolean {
   if ('idle' in a && a.idle) return false;
   if (job.kind === 'craft') return a.type === 'skill' && a.actionId === job.actionId;
   if (job.kind === 'fight') return a.type === 'combat' && a.monsterId === job.monsterId;
+  if (job.kind === 'dungeon') return a.type === 'dungeon' && a.dungeonId === job.dungeonId;
   // A Dao queue on the Dao page may move contemplation on to the next Dao: still the same job.
   return a.type === job.activity;
 }
@@ -298,6 +320,7 @@ function tryStart(g: GameContext, job: QueueJob): string | null {
     s.action = { type: 'combat', regionId: job.regionId, monsterId: job.monsterId, queued: true };
     return null;
   }
+  if (job.kind === 'dungeon') return startDungeonJob(g, job);
   // On the road only qi circulation goes on (the manual buttons say the same, game.ts sealedIn):
   // the rest of the queue waits for the town at the end of it.
   if (isTravelling(s) && job.activity !== 'meditate') return ROAD_REASON;
@@ -349,14 +372,44 @@ function tryStart(g: GameContext, job: QueueJob): string | null {
   }
 }
 
+/**
+ * A queued dungeon: the run left part-way there is taken up first (its entry is paid), else a new one
+ * is entered, for the runs the job still has to go.
+ */
+function startDungeonJob(g: GameContext, job: QueueJob & { kind: 'dungeon' }): string | null {
+  const s = g.state;
+  if (!DUNGEON_BY_ID[job.dungeonId]) return 'No such dungeon';
+  const other = realmFightBlocker(s) ?? woundBlocker(g);
+  if (other) return other;
+  const left = Math.max(1, job.qty - job.done);
+  const resume = !!s.dungeonRecords[job.dungeonId]?.paused && !resumeBlocker(s, job.dungeonId);
+  if (!resume) {
+    const blocked = dungeonBlocker(g, job.dungeonId, !!job.chaos);
+    if (blocked) return blocked;
+  }
+  // A run of another dungeon under way keeps its place, as leaving it by hand does.
+  if (s.action?.type === 'dungeon' && s.action.dungeonId !== job.dungeonId) pauseDungeon(s);
+  leaveCombat(s);
+  const ok = resume ? resumeDungeon(g, job.dungeonId) : startDungeon(g, job.dungeonId, left, { until: job.until, keepHeal: job.keepHeal, chaos: job.chaos });
+  if (!ok || s.action?.type !== 'dungeon') return 'It cannot be entered now';
+  s.action.runs = left - 1;
+  s.action.queued = true;
+  if (job.until) s.action.until = { ...job.until };
+  if (job.keepHeal !== undefined) s.action.keepHeal = job.keepHeal;
+  if (job.chaos) s.action.chaos = true;
+  return null;
+}
+
 /** How often a queue with nothing it can start tries again, in seconds of play. */
 export const QUEUE_RETRY_SEC = 60;
+/** The pause between one run's chest and the next run's first foe (combat.ts, completeDungeon). */
+const DUNGEON_RUN_GAP_SEC = DUNGEON_NEXT_ENEMY_SEC * 3;
 const waitedSec = new WeakMap<GameState, number>();
 
 /** The items the queue's jobs use: each craft's ingredients, and the healing a fight keeps. */
 export function jobItems(state: GameState, job: QueueJob): string[] {
   if (job.kind === 'craft') return (SKILL_ACTIONS[job.actionId]?.inputs ?? []).map((i) => i.itemId);
-  if (job.kind === 'fight' && job.keepHeal !== undefined && state.autoHeal.itemId) return [state.autoHeal.itemId];
+  if ((job.kind === 'fight' || job.kind === 'dungeon') && job.keepHeal !== undefined && state.autoHeal.itemId) return [state.autoHeal.itemId];
   return [];
 }
 
@@ -389,7 +442,7 @@ const tidy = (reason: string) => reason.replace(/\.$/, '');
  * hold" that you already hold.
  */
 function satisfied(state: GameState, job: QueueJob): boolean {
-  if (job.kind === 'fight' && job.until) return haveForCost(state, job.until.itemId) >= job.until.qty;
+  if ((job.kind === 'fight' || job.kind === 'dungeon') && job.until) return haveForCost(state, job.until.itemId) >= job.until.qty;
   if (job.kind !== 'craft' || job.until === undefined) return false;
   const out = SKILL_ACTIONS[job.actionId]?.outputs[0];
   // "Until I hold ten Qi Gathering Pills" counts a pill of any grade, as the plan that sized the job
@@ -410,7 +463,7 @@ function heldBack(state: GameState, job: QueueJob): string | null {
     const kept = keptForWaiting(state, job);
     if (kept) return kept;
   }
-  if (job.kind === 'fight' && job.keepHeal !== undefined) {
+  if ((job.kind === 'fight' || job.kind === 'dungeon') && job.keepHeal !== undefined) {
     const heal = state.autoHeal.itemId;
     if (heal && itemCount(state, heal) <= job.keepHeal) return `Keeping your last ${amount(job.keepHeal)} ${ITEMS[heal]?.name ?? 'healing items'}`;
   }
@@ -458,7 +511,7 @@ export function runQueue(g: GameContext): boolean {
     const job = q[0];
     if (satisfied(g.state, job)) {
       q.shift();
-      g.log(`Queue: ${jobName(job)} done: you hold ${job.kind === 'craft' ? amount(job.until!) : job.kind === 'fight' && job.until ? `${amount(job.until.qty)} ${ITEMS[job.until.itemId]?.name ?? ''}` : ''}.`, 'success');
+      g.log(`Queue: ${jobName(job)} done: you hold ${job.kind === 'craft' ? amount(job.until!) : (job.kind === 'fight' || job.kind === 'dungeon') && job.until ? `${amount(job.until.qty)} ${ITEMS[job.until.itemId]?.name ?? ''}` : ''}.`, 'success');
       tries++;
       continue;
     }
@@ -628,6 +681,11 @@ export function jobEstimate(g: GameContext, job: QueueJob): { sec: number | null
     // A job with nothing left to make needs nothing.
     const missing = left > 0 ? def.inputs.map((i) => ({ itemId: i.itemId, qty: i.qty * left + (job.keep ?? 0) - haveForCost(s, i.itemId) })).filter((m) => m.qty > 0) : [];
     return { sec: left * effectiveInterval(g, def), missing };
+  }
+  if (job.kind === 'dungeon') {
+    // A run takes about as long as your fastest clear; never cleared, it cannot be told.
+    const fastest = s.dungeonRecords[job.dungeonId]?.fastestSec;
+    return { sec: fastest ? Math.max(0, job.qty - job.done) * (fastest + DUNGEON_RUN_GAP_SEC) : null, missing: [] };
   }
   const m = MONSTERS[job.monsterId];
   if (!m) return { sec: null, missing: [] };

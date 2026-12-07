@@ -68,6 +68,14 @@ export const LIFE_BURNS: LifeBurnDef[] = [
 export const LIFE_BURN_BY_ID: Record<string, LifeBurnDef> = Object.fromEntries(LIFE_BURNS.map((b) => [b.id, b]));
 
 /**
+ * How much longer a realm's life is than Qi Refining's 160 years: what a burn's price is scaled by
+ * (burnYears), and what a longevity pill's years are scaled by too (systems/legacy.ts, longevityPillYears).
+ */
+export function longevityScale(realm: number): number {
+  return Math.max(1, (REALMS[realm]?.lifespan ?? 160) / 160);
+}
+
+/**
  * The years a burn costs at this realm. One that scales costs what it does at Qi Refining
  * (160 years of life) in the same proportion to the realm's lifespan, to the nearest five: 10 years
  * there, 80 at Nascent Soul, about 655,000 at Dao Ancestor.

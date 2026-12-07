@@ -5,6 +5,7 @@ import { LIFE_PILL_ITEMS } from './lifePills';
 import { SOUL_ROAD_ITEMS } from './soul';
 import { CRAFT_GRADES, EQUIP_GRADES, MASTERPIECE_GRADES, PILL_GRADES, type GradeDef } from './crafting';
 import { catalogueScrolls } from './catalogueArts';
+import { WHEEL_SUTRA_ITEMS } from './sixPaths';
 import { highGear } from './highCrafting';
 import { ammoItems } from './ammo';
 import { highRealmParts } from './highRealms';
@@ -520,8 +521,8 @@ const list: ItemDef[] = [
   { id: 'dragon_blood_feast', name: 'Dragon Blood Feast', category: 'food', icon: '🍱', sellPrice: 900, description: 'A banquet fit for a Nascent Soul elder.', food: { heal: 9000, buff: { name: 'Dragon’s Feast', modifiers: [{ key: 'attackPct', value: 15 }, { key: 'maxHpPct', value: 10 }], durationSec: 1200 } } },
 
   // ── M7: longevity ────────────────────────────────────────
-  { id: 'longevity_pill', name: 'Longevity Pill', category: 'pill', icon: '🍑', sellPrice: 600, description: 'Adds 10 years of lifespan. Each further Longevity Pill works half as well.', pill: { lifespan: 10, toxicity: 6 } },
-  { id: 'tortoise_longevity_pill', name: 'Black Tortoise Longevity Pill', category: 'pill', icon: '🐢', sellPrice: 8000, description: 'Adds 30 years of lifespan. Each further one works half as well.', pill: { lifespan: 30, toxicity: 12 } },
+  { id: 'longevity_pill', name: 'Longevity Pill', category: 'pill', icon: '🍑', sellPrice: 600, description: 'Adds 10 years of lifespan at Qi Refining, and the same share of a longer life in every realm after. Each further Longevity Pill works half as well.', pill: { lifespan: 10, toxicity: 6 } },
+  { id: 'tortoise_longevity_pill', name: 'Black Tortoise Longevity Pill', category: 'pill', icon: '🐢', sellPrice: 8000, description: 'Adds 30 years of lifespan at Qi Refining, and the same share of a longer life in every realm after. Each further one works half as well.', pill: { lifespan: 30, toxicity: 12 } },
 
   // ── M6: beast taming ─────────────────────────────────────
   ...BEAST_SPECIES.map((b): ItemDef => ({
@@ -652,7 +653,7 @@ const list: ItemDef[] = [
   { id: 'starfall_core', name: 'Starfall Puppet Core', category: 'material', icon: '🌐', sellPrice: 9080, description: 'A core of star iron around a nurtured soul. Puppets built on it do not need telling twice.' },
   // Pills
   { id: 'moonshadow_calming_pill', name: 'Moonshadow Calming Pill', category: 'pill', icon: '🌘', sellPrice: 408, description: 'Qi goes still, the way a pond does at night. (−100 turbulence, +25 stability)', pill: { toxicity: 5, turbulence: -100, stability: 25 } },
-  { id: 'lingzhi_longevity_pill', name: 'Lingzhi Longevity Pill', category: 'pill', icon: '🍄', sellPrice: 2090, description: 'Adds 20 years of lifespan. Each further one works half as well.', pill: { toxicity: 10, lifespan: 20 } },
+  { id: 'lingzhi_longevity_pill', name: 'Lingzhi Longevity Pill', category: 'pill', icon: '🍄', sellPrice: 2090, description: 'Adds 20 years of lifespan at Qi Refining, and the same share of a longer life in every realm after. Each further one works half as well.', pill: { toxicity: 10, lifespan: 20 } },
   { id: 'nine_leaf_fortune_pill', name: 'Nine-Leaf Fortune Pill', category: 'pill', icon: '☘️', sellPrice: 1640, description: 'Luck leans your way for a while. (+8 luck, +15% opportunity chance for 30 min)', pill: { toxicity: 8, buff: { id: 'nineLeafFortune', name: 'Nine-Leaf Fortune', modifiers: [{ key: 'luckFlat', value: 8 }, { key: 'opportunityChancePct', value: 15 }], durationSec: 1800 } } },
   { id: 'spirit_severing_pill', name: 'Spirit Severing Pill', category: 'pill', icon: '✂️', sellPrice: 8550, description: 'Loosens what binds the soul to the world, a little. (+15% breakthrough chance into Spirit Severing)', pill: { toxicity: 32, breakthroughBonus: 0.15, breakthroughRealm: 5 } },
   { id: 'dragon_root_marrow_pill', name: 'Dragon Root Marrow Pill', category: 'pill', icon: '🪢', sellPrice: 4710, description: 'The body coils like the root. (+25% vitality, +15% attack for 20 min)', pill: { toxicity: 12, buff: { id: 'dragonRootMarrow', name: 'Dragon Marrow', modifiers: [{ key: 'maxHpPct', value: 25 }, { key: 'attackPct', value: 15 }], durationSec: 1200 } } },
@@ -758,6 +759,8 @@ list.push(...belowItems());
 list.push({ id: 'jade_tally', name: 'Jade Tally', category: 'currency', icon: '🀄', sellPrice: 0, description: 'A tally of carved jade, buried by somebody who meant to come back for it. The Tally Exchange takes them; nobody else will.' });
 // Scrolls for the owner's catalogue of arts and methods (data/catalogueArts.ts).
 list.push(...catalogueScrolls());
+// The temple's two wheel sutras, each teaching the next Six Paths art of its ring (data/sixPaths.ts).
+list.push(...WHEEL_SUTRA_ITEMS);
 list.push(...highRealmParts());
 // Every profession past 99 (data/pastNinetyNine.ts): the immortal world's materials and what they make.
 list.push(...PAST_99_ITEMS);

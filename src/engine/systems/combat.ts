@@ -24,7 +24,7 @@ import { learnFrom, learns, openLearning } from './foesThatLearn';
 import { HOLD_INSIGHT_MULT, HOLD_RARE_MULT, PRESSURE_PACE, SENSE_DANGER_HOLD_SEC, WOUND_NARROW_SEC, WOUND_SEC, woundFrom } from '../../data/aroundFights';
 import { crackedCostMult, healShare, heldShare, holdShare, holdsBack, pressureSec, sensesDanger, takeWound } from './aroundFights';
 import { daoPress } from './beyond';
-import { deferJob, queueKill, runningJob } from './activityQueue';
+import { deferJob, finishJob, jobName, queueKill, runningJob } from './activityQueue';
 import { abilityExtra, abilityTier, abilityValue, atUnity, fusedIs } from './daoAbilities';
 import { BURN_SEC, BURN_STACKS, CHAOS_EFFECTS, CHAOS_SEC, DEATH_STACKS, BIG_HIT_SHARE, FLOW_GUARD_SEC, LIFE_COOLDOWN_SEC, PAINTING_SEC, ROOTED_AFTER_SEC, ROOTED_HOLD_SHARE, SABER_PAUSE_SEC, SLOW_STACKS } from '../../data/daoAbilities';
 import { beltSize } from './beyondPath';
@@ -54,6 +54,7 @@ import { GENERATES, giftShare, MASTERY_DAMAGE, MASTERY_RESIST, OVERCOMES } from 
 import type { BaseElement, BlowNature, CombatElement, DamageType, LootEntry, Modifier, MonsterDef, PathId, TechniqueDef } from '../../data/types';
 import { deathResist, karmicResist, natureMult, RING_NATURE_PER_TURN } from '../../data/blowNatures';
 import { turnsLit } from './karmaRings';
+import { artFitsPath, sixPathPower } from './sixPaths';
 import { chance, randInt, randRange } from '../rng';
 import { CHEST_CORE_CHANCE, CHEST_CORE_QTY, coreId, coreTierOf } from '../../data/beastCores';
 import { addStat, type CombatState, type DaoFight, type DungeonRecord, type HabitFight, type DefeatReport, type EnemyEffects, type GameContext, type GameState, type ModifierTotals, earnStones, spendStones } from '../state';
@@ -108,7 +109,7 @@ export const RESPAWN_SEC = 1.5;
 /** The healing the fight under way was told to keep: a queued fight's, or a dungeon run's. */
 export function healReserve(s: GameState): number | undefined {
   const job = runningJob(s);
-  if (job?.kind === 'fight' && job.keepHeal !== undefined) return job.keepHeal;
+  if ((job?.kind === 'fight' || job?.kind === 'dungeon') && job.keepHeal !== undefined) return job.keepHeal;
   if (s.action?.type === 'dungeon' && s.action.keepHeal !== undefined) return s.action.keepHeal;
   return undefined;
 }
@@ -119,10 +120,13 @@ function stopAtHealReserve(g: GameContext, itemId: string, reserve: number): voi
   const name = ITEMS[itemId]?.name ?? 'healing items';
   if (s.action?.type === 'dungeon') {
     const d = DUNGEON_BY_ID[s.action.dungeonId];
+    const queued = runningJob(s)?.kind === 'dungeon';
     pauseDungeon(s);
     g.log(`You leave the ${d?.name ?? 'dungeon'}: your ${name} is down to the ${amount(reserve)} you keep. The run waits for you to take it up.`, 'info');
     s.action = { type: 'meditate' };
     s.combat = null;
+    // A queued run waits its turn, and takes up its place when it comes round again.
+    if (queued) deferJob(g, `Keeping your last ${amount(reserve)} ${name}`);
     return;
   }
   deferJob(g, `Keeping your last ${amount(reserve)} ${name}`);
@@ -680,6 +684,8 @@ export function awakenByWeapon(g: GameContext, itemId: string): void {
  * where they have always effectively been.
  */
 export function techniqueReached(state: GameState, t: TechniqueDef): boolean {
+  // A Six Paths art asks its realm and its ring, not a level on a path it is not of.
+  if (t.sixPath) return state.player.realm >= (t.realm ?? 0);
   return state.player.realm >= (t.realm ?? 0) && pathLevel(state, t.path) >= t.pathLevel;
 }
 
@@ -975,7 +981,7 @@ function nextCastFree(s: GameState, c: CombatState): boolean {
 function techniqueReady(g: GameContext, t: TechniqueDef, stats: CombatStats): boolean {
   const s = g.state;
   const c = s.combat!;
-  const path = PATHS[t.path];
+  const path = PATHS[t.sixPath ? s.player.activePath : t.path];
   const costMult = masteryCostMult(masteryTier(s, t.id));
   const qiCost = nextCastFree(s, c) ? 0 : techniqueQiCost(s, t);
   const value = resourceValue(s);
@@ -1039,9 +1045,10 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
   const s = g.state;
   const c = s.combat!;
   const p = s.player;
-  const path = PATHS[t.path];
+  const path = PATHS[t.sixPath ? p.activePath : t.path];
   const tier = masteryTier(s, t.id);
-  const eff = masteryEffectMult(tier);
+  // A Six Paths art: stronger for every lit turn of its ring (data/sixPaths.ts).
+  const eff = masteryEffectMult(tier) * sixPathPower(s, t);
   const costMult = masteryCostMult(tier);
   if (!free) soulBacklash(g, stats, m);
   const role = roleOf(t);
@@ -1455,37 +1462,39 @@ export function rollLoot(g: GameContext, loot: LootEntry[], source: string): voi
 }
 
 /**
+ * Why a dungeon cannot be entered now, or null: its chaos not yet open, a sealed vault beyond your
+ * realm or without its key, the entry not affordable, or too hurt. Asked by the Enter button and by
+ * a queued run (Kit, 2026-12-06), so both refuse for the same reasons in the same words.
+ */
+export function dungeonBlocker(g: GameContext, dungeonId: string, chaos = false): string | null {
+  const s = g.state;
+  const d = DUNGEON_BY_ID[dungeonId];
+  if (!d) return 'No such dungeon';
+  if (chaos && !chaosOpen(s, dungeonId)) return `The chaos of the ${d.name} opens after ${CHAOS_AFTER} clears.`;
+  // A sealed vault (roadmap stage 46, data/roads.ts): a key turned in its door for each run. Run
+  // again as any dungeon is, while the keys last (Laughterer: it stopped after one, keys or not).
+  if (d.key) {
+    const v = MONSTERS[d.monsters[d.monsters.length - 1]];
+    if (v && v.realm > s.player.realm) return `The ${d.name} is sealed beyond your realm.`;
+    if (itemCount(s, d.key) <= 0) return `The ${d.name} opens only to a ${ITEMS[d.key]?.name ?? 'key'}.`;
+  }
+  if (s.spiritStones < d.entryStones) return `Entering the ${d.name} costs ${amount(d.entryStones)} spirit stones.`;
+  if (s.player.hp < playerStats(s, g.mods()).maxHp * 0.5) return 'Recover at least half your vitality before entering a dungeon.';
+  return null;
+}
+
+/**
  * Enter a dungeon for a run, or for `runs` of them (roadmap stage 40, Haru: "select how many dungeon
  * runs you want"), each paid as it begins. Unset, it repeats while you can pay, as it always did.
  * A fresh run lets go of one left part-way there.
  */
 export function startDungeon(g: GameContext, dungeonId: string, runs?: number, stops: { until?: { itemId: string; qty: number }; keepHeal?: number; chaos?: boolean } = {}): boolean {
-  if (stops.chaos && !chaosOpen(g.state, dungeonId)) {
-    g.log(`The chaos of the ${DUNGEON_BY_ID[dungeonId]?.name ?? 'dungeon'} opens after ${CHAOS_AFTER} clears.`, 'warning');
-    return false;
-  }
   const s = g.state;
   const d = DUNGEON_BY_ID[dungeonId];
   if (!d) return false;
-  // A sealed vault (roadmap stage 46, data/roads.ts): a key turned in its door for each run. Run
-  // again as any dungeon is, while the keys last (Laughterer: it stopped after one, keys or not).
-  if (d.key) {
-    const v = MONSTERS[d.monsters[d.monsters.length - 1]];
-    if (v && v.realm > s.player.realm) {
-      g.log(`The ${d.name} is sealed beyond your realm.`, 'warning');
-      return false;
-    }
-    if (itemCount(s, d.key) <= 0) {
-      g.log(`The ${d.name} opens only to a ${ITEMS[d.key]?.name ?? 'key'}.`, 'warning');
-      return false;
-    }
-  }
-  if (s.spiritStones < d.entryStones) {
-    g.log(`Entering the ${d.name} costs ${amount(d.entryStones)} spirit stones.`, 'warning');
-    return false;
-  }
-  if (s.player.hp < playerStats(s, g.mods()).maxHp * 0.5) {
-    g.log('Recover at least half your vitality before entering a dungeon.', 'warning');
+  const blocked = dungeonBlocker(g, dungeonId, !!stops.chaos);
+  if (blocked) {
+    g.log(blocked, 'warning');
     return false;
   }
   spendStones(s, d.entryStones, 'Dungeons');
@@ -1596,24 +1605,29 @@ export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef)
   const left = s.action?.type === 'dungeon' ? s.action.runs : undefined;
   const run = s.action?.type === 'dungeon' ? s.action : null;
   const heal = s.autoHeal.itemId;
+  // A run the queue started (Kit, 2026-12-06): counted, and on leaving the queue moves on, done or
+  // waiting its turn again, rather than stopping in meditation as a run started by hand does.
+  const running = runningJob(s);
+  const job = running?.kind === 'dungeon' ? running : null;
+  if (job) job.done++;
+  const leave = (line: string, done: boolean) => {
+    g.log(`You leave the ${d.name}: ${line}`, 'info');
+    s.action = { type: 'meditate' };
+    s.combat = null;
+    if (!job) return;
+    if (done) finishJob(g, `${jobName(job)} done, ${amount(job.done)} ${job.done === 1 ? 'run' : 'runs'}.`);
+    else deferJob(g, line.replace(/\.$/, ''));
+  };
   if (run?.until && haveForCost(s, run.until.itemId) >= run.until.qty) {
-    g.log(`You leave the ${d.name}: you hold ${amount(run.until.qty)} ${ITEMS[run.until.itemId]?.name ?? ''}, as you set.`, 'info');
-    s.action = { type: 'meditate' };
-    s.combat = null;
+    leave(`you hold ${amount(run.until.qty)} ${ITEMS[run.until.itemId]?.name ?? ''}, as you set.`, true);
   } else if (run?.keepHeal !== undefined && heal && itemCount(s, heal) <= run.keepHeal) {
-    g.log(`You leave the ${d.name}: your ${ITEMS[heal]?.name ?? 'healing'} is down to the ${amount(run.keepHeal)} you keep.`, 'info');
-    s.action = { type: 'meditate' };
-    s.combat = null;
+    leave(`your ${ITEMS[heal]?.name ?? 'healing'} is down to the ${amount(run.keepHeal)} you keep.`, false);
   } else if (left === 0) {
     // The runs asked for are done: out, with no new entry paid.
-    g.log(`You leave the ${d.name}: the runs you set are done.`, 'info');
-    s.action = { type: 'meditate' };
-    s.combat = null;
+    leave('the runs you set are done.', true);
   } else if (d.key && itemCount(s, d.key) <= 0) {
     // A sealed vault takes a key a run: out when the keys are gone.
-    g.log(`You leave the ${d.name}: you have no ${ITEMS[d.key]?.name ?? 'key'} left to open it again.`, 'info');
-    s.action = { type: 'meditate' };
-    s.combat = null;
+    leave(`you have no ${ITEMS[d.key]?.name ?? 'key'} left to open it again.`, false);
   } else if (s.spiritStones >= d.entryStones && s.action?.type === 'dungeon') {
     spendStones(s, d.entryStones, 'Dungeons');
     if (d.key) removeItem(s, d.key, 1);
@@ -1624,6 +1638,8 @@ export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef)
     c.dungeonElapsed = 0;
     c.enemyHp = 0;
     addStat(s, 'dungeonRuns');
+  } else if (job) {
+    leave(`another run costs ${amount(d.entryStones)} spirit stones.`, false);
   } else {
     g.log(`You cannot afford another run of the ${d.name}.`, 'warning');
     s.action = { type: 'meditate' };
@@ -2069,7 +2085,7 @@ export function tickCombat(g: GameContext, dt: number): void {
   if (c.enemyHp > 0) {
     for (const techId of p.loadout) {
       const t = techId ? TECHNIQUES[techId] : undefined;
-      if (!t || t.path !== p.activePath || c.enemyHp <= 0) continue;
+      if (!t || !artFitsPath(t, p.activePath) || c.enemyHp <= 0) continue;
       // A weapon art is a form for one specific weapon, so the wrong weapon stops it dead. The
       // path's OWN techniques are qi and will, not swordsmanship: Bronze Skin Tempering hardens
       // your skin whatever you happen to be holding, and blocking it too turned a penalty into a

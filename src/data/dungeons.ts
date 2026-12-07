@@ -279,3 +279,10 @@ export const DUNGEON_NEXT_ENEMY_SEC = 1;
 
 /** Dungeons whose boss is this many realms above you are listed; deeper ones wait until you are close. */
 export const DUNGEON_SHOWN_AHEAD = 2;
+
+/** The drops a dungeon run can bring: its chest's and its lord's (a queued run stops on one, Kit 2026-12-06). */
+export function dungeonDrops(dungeonId: string): string[] {
+  const d = DUNGEON_BY_ID[dungeonId];
+  if (!d) return [];
+  return [...new Set([...d.chest.loot.map((l) => l.itemId), ...(MONSTERS[d.monsters[d.monsters.length - 1]]?.loot ?? []).map((l) => l.itemId)])];
+}

@@ -19,6 +19,7 @@ import {
   voluntaryCheck,
   vowKept,
   wheelTurnings,
+  longevityPillYears,
 } from '../../engine/systems/legacy';
 import { MAX_OFFLINE_SEC } from '../../engine/game';
 import { legacyTotals, nextMilestones } from '../../engine/systems/legacyPlan';
@@ -145,7 +146,7 @@ export function LegacyPage() {
               </span>
             </>
           )}
-          {p.lifespanBonus > 0 && <span className="jade text-sm">Longevity pills: +{p.lifespanBonus.toFixed(1)} years</span>}
+          {p.lifespanBonus > 0 && <span className="jade text-sm">Longevity pills: +{fmt(Math.round((p.lifespanBonus + longevityPillYears(s)) * 10) / 10)} years</span>}
         </section>
       </div>
 

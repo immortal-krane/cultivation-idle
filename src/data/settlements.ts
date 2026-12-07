@@ -1,6 +1,8 @@
 import { DECOR_BY_ITEM } from './abodeRooms';
 import { FESTIVAL_FOOD_IDS } from './festivals';
 import { ITEMS, ITEM_LIST } from './items';
+import { LIFE_PILL_RECIPES } from './lifePills';
+import { ESSENCE_ITEM } from './lifespan';
 import { SKILL_ACTIONS } from './skills';
 import type { Modifier } from './types';
 
@@ -300,6 +302,8 @@ const MARKET_CATEGORIES = new Set(['pill', 'food', 'herb', 'ore', 'wood', 'mater
  */
 // The cheapest arrows and spare parts too (roadmap stage 41): the bow's and the puppeteer's arts spend
 // them, and a new cultivator of either path should be able to buy more before they can make them.
+/** Everything brewed from Life Essence (data/lifePills.ts), and the essence itself. */
+const LIFE_PRICED = new Set<string>([ESSENCE_ITEM, ...LIFE_PILL_RECIPES.flatMap((r) => (r.outputs ?? []).map((o) => o.itemId))]);
 const STAPLES = new Set(['beast_meat', 'bamboo_arrow', 'wooden_parts', 'xuan_sheet', 'pine_soot_inkstick']);
 
 /**
@@ -345,6 +349,10 @@ export function marketStock(settlement: SettlementDef): StallEntry[] {
     // A manual disguised as a pill is still a manual, and a Dao Seed is not a thing with a price
     // on it: comprehension is not something a market can hand you across a counter.
     if (item.teaches || item.daoCatalyst) continue;
+    // A pill made of years of somebody's life is on no shelf: nobody sells theirs for a few stones.
+    // They stood in every big market by the hundred, so drawing your own essence was never worth it
+    // (Blackshard, 2026-12-05).
+    if (LIFE_PRICED.has(item.id)) continue;
     // Furniture that is made, won or found is not on any shelf (data/abodeRooms.ts, DecorDef.source).
     if (DECOR_BY_ITEM[item.id]?.source) continue;
     // Exceptional work is commissioned or forged. A market sells the standard article, not five

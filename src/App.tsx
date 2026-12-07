@@ -304,6 +304,8 @@ function pageFromKey(key: string): Page {
   if (id === 'skill') return { id: 'skill', skill: at as SkillId };
   if (id === 'combat') return { id: 'combat', region: at };
   if (id === 'world') return { id: 'world', region: at };
+  // `guide:<section>` opens the Guide at that section (the Combat page's "How to get stronger").
+  if (id === 'guide') return { id: 'guide', open: at, asked: Date.now() };
   return { id } as Page;
 }
 
@@ -500,7 +502,7 @@ function sidebarGroups(game: ReturnType<typeof useGame>, page: Page): NavGroupDe
         { page: { id: 'ownSect' }, icon: <PageGlyph name="ownSect" />, label: 'My Sect', extra: dot(wants.ownSect) },
         { page: { id: 'martial' }, icon: <PageGlyph name="martial" />, label: 'Martial Stage', extra: dot(wants.martial) },
         { page: { id: 'daoists' }, icon: <PageGlyph name="daoists" />, label: 'Fellow Daoists' },
-        { page: { id: 'companions' }, icon: <PageGlyph name="companions" />, label: 'Dao Companion', active: isDualCultivating(s) && bondLevel(s) < MAX_BOND_LEVEL },
+        { page: { id: 'companions' }, icon: <PageGlyph name="companions" />, label: 'Dao Companion', active: isDualCultivating(s) && bondLevel(s) < MAX_BOND_LEVEL, extra: dot(wants.companions) },
         { page: { id: 'lineage' }, icon: <PageGlyph name="lineage" />, label: 'Master & Disciples', extra: dot(wants.lineage) },
         { page: { id: 'clan' }, icon: <PageGlyph name="clan" />, label: 'Clan' },
         { page: { id: 'universe' }, icon: <PageGlyph name="universe" />, label: 'Universe' },

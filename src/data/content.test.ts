@@ -148,7 +148,8 @@ describe('content reachability', () => {
     );
     // An innate art is worked out by walking its path, so no scroll should teach it.
     const orphans = TECHNIQUE_LIST.filter(
-      (t) => !taught.has(t.id) && !STARTER_TECHNIQUES.includes(t.id) && !t.innate,
+      // A Six Paths art is worked out through the Dao of Samsara or a temple's sutra (data/sixPaths.ts).
+      (t) => !taught.has(t.id) && !STARTER_TECHNIQUES.includes(t.id) && !t.innate && !t.sixPath,
     ).map((t) => t.id);
     expect(orphans, 'techniques no obtainable manual teaches').toEqual([]);
   });

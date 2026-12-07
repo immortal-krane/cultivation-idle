@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { siteFor } from './site';
 import { GRIP_SEC, inHand } from './sword';
 import { clipSec, CUTS, eventSec, FINISH_HOLD, moonClip, NEEDED, RECOVERS } from './swordClips';
-import { hitAfter, strikeSec, swordWant } from './swordPlay';
+import { figureAtRest, hitAfter, strikeSec, swordWant } from './swordPlay';
 import { GUARD_COOLDOWN, PARRY_WINDOW, Walker } from './walker';
 import { FORM_LOOK } from './swordForms';
 import { STRIKE_SEC } from '../data/hunt';
@@ -390,5 +390,15 @@ describe('one press, one blow, landing only from the hand', () => {
     expect(w.riposteOpen).toBe(false);
     press(w);
     expect(w.move!.kind).toBe('strike');
+  });
+});
+
+describe('a figure indoors', () => {
+  it('has everything the model reads each frame, so walking in a room plays (Dammian and Kyrie, 2026-12-06)', () => {
+    const f = figureAtRest();
+    for (const speed of [0, 2, 9]) {
+      const w = swordWant({ sword: f.sword, move: f.move, speed, riding: !!f.riding, guard: f.guard, clock: f.clock });
+      expect(w.held).toBe(false);
+    }
   });
 });

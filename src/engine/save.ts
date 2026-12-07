@@ -1801,7 +1801,9 @@ function repairContent(state: GameState): string[] {
         ? !!SKILL_ACTIONS[j.actionId]
         : j.kind === 'fight'
           ? !!MONSTERS[j.monsterId] && REGIONS.some((r) => r.id === j.regionId)
-          : j.kind === 'timed' && (j.activity !== 'contemplate' || !!(j.daoId && DAOS[j.daoId]))),
+          : j.kind === 'dungeon'
+            ? !!DUNGEON_BY_ID[j.dungeonId]
+            : j.kind === 'timed' && (j.activity !== 'contemplate' || !!(j.daoId && DAOS[j.daoId]))),
   );
   if (jobs.length !== state.activityQueue.length) {
     fixed.push('queued jobs the game no longer knows were taken out');

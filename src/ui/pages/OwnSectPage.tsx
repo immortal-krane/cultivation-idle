@@ -72,6 +72,7 @@ import {
   type PeaceTerm,
 } from '../../engine/systems/ownSect';
 import { GiftPicker } from '../GiftPicker';
+import { CodexTick, LearnedTag, UpgradeTag } from '../ItemTip';
 import { Shelves, type Order } from './SettlementPanel';
 import { inKind } from '../itemGroups';
 import { compareItems } from '../../data/itemNames';
@@ -423,6 +424,9 @@ function OwnShelves() {
                   <span className="col" style={{ gap: 2, minWidth: 0 }}>
                     <span>
                       {ITEMS[e.itemId]?.icon} {ITEMS[e.itemId]?.name}
+                      <CodexTick id={e.itemId} />
+                      <LearnedTag id={e.itemId} />
+                      <UpgradeTag id={e.itemId} />
                       {e.from && <span className="faint text-xs"> · from the {SECT_BY_ID[e.from]?.name}</span>}
                     </span>
                     {itemStatLines(e.itemId).map((line) => (

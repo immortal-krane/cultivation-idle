@@ -112,7 +112,7 @@ function multiplied(pile: number, layers: number[]): number {
 }
 
 const KEYS: ModifierKey[] = [
-  'cultivationPct', 'cultivationMorePct', 'attackMorePct', 'maxHpMorePct', 'skillXpPct', 'skillSpeedPct', 'gatherYieldPct', 'preserveChancePct', 'breakthroughChance',
+  'cultivationPct', 'cultivationMorePct', 'attackMorePct', 'maxHpMorePct', 'foundationPct', 'skillXpPct', 'skillSpeedPct', 'gatherYieldPct', 'preserveChancePct', 'breakthroughChance',
   'maxHpFlat', 'maxHpPct', 'attackFlat', 'attackPct', 'physiqueFlat', 'qiShieldFlat', 'soulDefenseFlat',
   'accuracyFlat', 'evasionFlat', 'critChancePct', 'attackSpeedPct', 'maxQiFlat', 'qiRegenFlat', 'hpRegenFlat',
   'lifestealPct', 'pathXpPct', 'swordIntentGainPct', 'bloodQiGainPct', 'toxicityThreshold', 'lootChancePct',
@@ -298,7 +298,8 @@ export function collectSources(state: GameState): ModifierSource[] {
   sources.push(...masteryModifierSources(state));
   sources.push(...ideaModifierSources(state));
 
-  for (const buff of state.buffs) sources.push({ source: buff.name, modifiers: buff.modifiers });
+  // A pill waiting out your absence (Without End) gives nothing until you are back.
+  for (const buff of state.buffs) if (!buff.asleep) sources.push({ source: buff.name, modifiers: buff.modifiers });
   // Violent weather takes something while it lasts (docs/TRAPS-AND-WEATHER-PLAN.md).
   const weather = weatherModifierSource(state);
   if (weather) sources.push(weather);

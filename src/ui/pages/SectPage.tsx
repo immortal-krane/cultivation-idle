@@ -1,3 +1,4 @@
+import { CodexTick, LearnedTag, UpgradeTag } from '../ItemTip';
 import { DiscipleReturn } from './CarryPanel';
 import { tideContributionMult } from '../../engine/systems/heavensWill';
 import { useState, type CSSProperties } from 'react';
@@ -24,6 +25,7 @@ import { useGo } from '../go';
 import { Num } from '../Num';
 import { deedOutlookLine } from '../../engine/systems/natures';
 import { shopCost, shopRank } from '../../engine/systems/sect';
+import { queueRoom } from '../../engine/systems/activityQueue';
 import { availableScriptures, currentSect, joinRequirements, knowsScripture, leavesWithBlessing, awaitingAcceptance, PERIL_FAIL_SHARE, PERIL_HOURS, PERIL_REWARD_MULT, rankTrialBlocker, rankTrialJudge, RANK_TRIAL_SHARE, missionProgress, rerollKeeps, monthIndex, promotionGains, promotionRequirements, sectModifierSource, stipendAmount, tournamentsOpen, treasuryEntries } from '../../engine/systems/sect';
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration, fmt } from '../format';
@@ -317,6 +319,7 @@ function MemberView({ sect }: { sect: SectDef }) {
                       ) : (
                         <>
                           {!prog.done && <MissionGoThere m={m} />}
+                          {!prog.done && <MissionQueue m={m} />}
                           <button className={prog.done ? 'small primary' : 'small'} disabled={!prog.done} onClick={() => game.claimMission(m.uid)}>
                             Claim
                           </button>
@@ -533,6 +536,7 @@ function PavilionPanel({ entries }: { entries: ShopEntry[] }) {
               <div key={e.itemId} className={`spread wrap item-row${locked ? ' muted' : ''}`}>
                 <span title={item.description}>
                   {item.icon} {item.name}
+                  <LearnedTag id={e.itemId} />
                   {(s.bank[e.itemId] ?? 0) > 0 && <span className="faint"> (own {s.bank[e.itemId]})</span>}
                 </span>
                 <span className="row">
@@ -626,6 +630,9 @@ function ShelfRow({ entry: e, shop }: { entry: ShopEntry; shop: 'treasury' | 'li
       <span className="col" style={{ gap: 2, minWidth: 0 }}>
         <span title={item.description}>
           {item.icon} {item.name}
+          <CodexTick id={e.itemId} />
+          <LearnedTag id={e.itemId} />
+          <UpgradeTag id={e.itemId} />
           {(s.bank[e.itemId] ?? 0) > 0 && <span className="faint"> (own {s.bank[e.itemId]})</span>}
         </span>
         {/* On the page, not only in a hover a phone never has (flawzz). */}
@@ -682,6 +689,33 @@ function MissionGoThere({ m }: { m: MissionState }) {
     <button className="small" onClick={() => go(target.page)}>
       Go to {target.name}
     </button>
+  );
+}
+
+/** Put what a mission still asks on the queue from the board itself (Kit, 2026-12-05). */
+function MissionQueue({ m }: { m: MissionState }) {
+  const game = useGame();
+  const [said, setSaid] = useState<string | null>(null);
+  const job = game.missionJob(m.uid);
+  if (!job) return null;
+  const what =
+    job.kind === 'fight'
+      ? `${job.qty.toLocaleString()} kills`
+      : job.kind === 'dungeon'
+        ? `${job.qty.toLocaleString()} ${job.qty === 1 ? 'run' : 'runs'} of the ${DUNGEON_BY_ID[job.dungeonId]?.name ?? 'dungeon'}`
+        : `${job.qty.toLocaleString()} rounds of the work`;
+  return (
+    <>
+      <button
+        className="small"
+        disabled={queueRoom(game.state) <= 0}
+        title={queueRoom(game.state) <= 0 ? 'The queue is full' : `Add ${what} to the queue`}
+        onClick={() => setSaid(game.queueMission(m.uid) ? `Queued ${what}.` : 'That did not fit in the queue.')}
+      >
+        Queue it
+      </button>
+      <span role="status" className="faint text-xs">{said}</span>
+    </>
   );
 }
 

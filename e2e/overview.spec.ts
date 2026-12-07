@@ -24,7 +24,7 @@ test('the overview says where you stand, and each line leads to its page', async
   if (await menu.isVisible()) await menu.click();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Overview' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Now' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Now', exact: true })).toBeVisible();
   await expect(page.getByText('🧘 Meditating').first()).toBeVisible();
   // The goal is said by the top bar on every page; the Overview's Next only holds tracked goals and
   // the story's next lead, so with neither it is not drawn (2026-11-25).
@@ -34,6 +34,6 @@ test('the overview says where you stand, and each line leads to its page', async
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`), 'the overview').toEqual([]);
 
   // What you are doing leads to where it is done: meditation, to the Cultivation page.
-  await page.getByRole('region', { name: 'Now' }).getByRole('button', { name: 'Go there' }).click();
+  await page.getByRole('region', { name: 'Now', exact: true }).getByRole('button', { name: 'Go there' }).click();
   await expect(page.getByRole('navigation', { name: 'Sections' }).locator('[aria-current="page"]')).toContainText('Cultivation');
 });

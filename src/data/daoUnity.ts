@@ -51,7 +51,7 @@ export const DAO_UNITY: Record<DaoId, UnityEffect> = {
   desire: { name: 'The Coveted', says: 'One rival walks away from every lot before the bidding starts.' },
   freedom: { name: 'Unbound', says: 'Your job beside runs on the road and behind a sealed door as well.' },
   oblivion: { name: 'Forgetting', says: 'A failed Dao breakthrough brings no Dao Confusion.' },
-  eternity: { name: 'Without End', says: 'What pills give you does not run down while you are away.' },
+  eternity: { name: 'Without End', says: 'While you are away, what pills give you waits: it does not run down, and does not work until you are back.' },
   samsara: { name: 'Turning Again', says: 'A life that ends pays 10% more Dao Imprints.' },
   // Cosmological: combat
   primordial: { name: 'Before Names', says: 'An element that yields to the foe\'s no longer weakens your blow.' },
