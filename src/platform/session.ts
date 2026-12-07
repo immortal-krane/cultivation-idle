@@ -23,7 +23,7 @@ import {
 import type { AuthFailure } from './authErrors';
 import { cloudConfigured, openedBySignInLink, supabase } from './supabase';
 import { clearSyncBase, readSyncBase, resolveOpening, sameStamp, writeSyncBase, type SyncBase } from './syncRules';
-import { collectWaiting } from './receipts';
+import { collectWaiting, followCloud, receiptsRidingWrite } from './receipts';
 import { RankedPlay, startRanked, type RankedStart, type RankedStatus } from './rankedAscent';
 import type { RankedChoice } from '../engine/rankedAscent';
 import { setClock } from '../engine/clock';
@@ -744,6 +744,12 @@ export class SessionController {
     );
     this.timers.push(setInterval(() => game.save(), AUTOSAVE_MS));
     if (this.snap.mode === 'cloud') this.timers.push(setInterval(() => void this.pushIfDirty(), CLOUD_SYNC_MS));
+    // A reward paid into a cloud cultivator is settled once a write to the account carries it, so a
+    // copy opened elsewhere never misses it (platform/receipts.ts, fair-play audit F3).
+    followCloud(this.snap.mode === 'cloud' ? () => {
+      this.dirty = true;
+      void this.pushIfDirty();
+    } : null);
     // A gift or sect share claimed but never saved (the tab closed in between) arrives now (platform/receipts.ts).
     if (this.snap.mode === 'cloud' && slot !== null) void collectWaiting(game, slot);
     // The running game, for the console in development and for the browser tests, which build in
@@ -832,8 +838,12 @@ export class SessionController {
     const touches = this.touches;
     const key = this.key!;
     let refused = false;
+    // The rewards paid so far ride in this write, and are settled if it lands (platform/receipts.ts).
+    const ride = receiptsRidingWrite();
+    let landed = false;
     try {
       const r = await pushCloudSave(this.user.id, game.state, this.snap.slot ?? 0, this.base.stamp);
+      landed = r.ok;
       if (this.snap.game !== game) return this.rememberLateWrite(key, r);
       if (r.ok) {
         this.setBase(this.key!, { stamp: r.stamp, touched: this.touches !== touches });
@@ -856,6 +866,7 @@ export class SessionController {
       this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
     } finally {
       this.pushing = false;
+      ride(landed);
     }
     // Another device wrote first.
     if (refused) await this.reconcile();
@@ -932,8 +943,11 @@ export class SessionController {
     const touches = this.touches;
     const key = this.key!;
     let refused = false;
+    const ride = receiptsRidingWrite();
+    let landed = false;
     try {
       const r = await pushCloudSave(user.id, game.state, this.snap.slot ?? 0, this.base.stamp);
+      landed = r.ok;
       if (this.snap.game !== game) return this.rememberLateWrite(key, r);
       if (r.ok) {
         this.setBase(this.key!, { stamp: r.stamp, touched: this.touches !== touches });
@@ -948,6 +962,7 @@ export class SessionController {
       this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
     } finally {
       this.pushing = false;
+      ride(landed);
     }
     if (refused) await this.reconcile(true);
   }
@@ -996,6 +1011,8 @@ export class SessionController {
 
   private stopGame(): void {
     this.beginSeq++;
+    // Rewards waiting for a write stay unsettled: the server hands them back to whichever copy opens next.
+    followCloud(null);
     for (const t of this.timers) clearInterval(t);
     this.timers = [];
     this.rankedPlay?.stop();
