@@ -62,7 +62,7 @@ function rememberRoster(old: GameState, next: GameState): void {
   const add = (origin: 'abode' | 'sect', d: { uid: number; name: string; gender: 'male' | 'female'; grade: RootGrade }, extra: { trait?: string; background?: string }) => {
     const was = roster.find((r) => r.origin === origin && r.name === d.name && r.grade === d.grade);
     if (was) was.lives = was.lives.includes(life) ? was.lives : [...was.lives, life];
-    else roster.push({ uid: d.uid, origin, name: d.name, gender: d.gender, grade: d.grade, ...extra, lives: [life] });
+    else roster.push({ uid: d.uid, origin, name: d.name, gender: d.gender, grade: d.grade, ...extra, lives: [life], returned: false });
   };
   for (const d of old.ownSect.founded ? old.ownSect.disciples : []) add('sect', d, { trait: d.trait });
   for (const d of old.lineage.disciples) add('abode', d, { background: d.background });

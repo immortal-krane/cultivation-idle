@@ -26,7 +26,7 @@ import { addStat, type GameContext, type GameState } from '../state';
 import { comprehensionFromXp, levelFromXp, xpForLevel, MAX_LEVEL } from '../xp';
 import type { DaoId } from '../../data/daos';
 import { regionGatherBonus } from './map';
-import { feedDaos, gainInsight, giveInsight } from './dao';
+import { feedDaos, giveInsight } from './dao';
 import { addItem, haveForCost, payCost } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { gatherTimeBonusPct } from './time';

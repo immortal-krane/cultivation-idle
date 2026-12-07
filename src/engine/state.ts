@@ -463,7 +463,7 @@ export interface RememberedDisciple {
   /** The lives (legacy.lives at the time) this disciple served beside you. */
   lives: number[];
   /** Back with you in the life being lived. */
-  returned?: number;
+  returned?: boolean;
 }
 
 /** What a life carries forward (engine/systems/carry.ts). Absent until something is first recorded. */

@@ -69,7 +69,6 @@ import { HABITS, habitOf, LAST_STAND_BELOW } from '../../data/bossHabits';
 import { soulWeak } from '../../data/soul';
 import { DAO_TRIAL_REALM, DAO_TRIALS } from '../../data/daoTrials';
 import { daoTrialBlocker, daoTrialPassed, trialFoeName } from '../../engine/systems/daoTrials';
-import { carries } from '../../engine/systems/carryRecords';
 import { DropChance } from '../DropChance';
 import { ammoHeld, bestAmmo } from '../../engine/systems/ammo';
 import { AMMO, ammoMight } from '../../data/ammo';

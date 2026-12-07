@@ -22,7 +22,6 @@ import { takeWound } from './systems/aroundFights';
 import { secondPathChoices } from './systems/secondPath';
 import { xpForLevel } from './xp';
 import { heldBreath, holdBlocker, inSeclusion, seclusionProgress } from './systems/seclusion';
-import { visitDisciple } from './systems/carryVisits';
 import { killExperience } from './systems/combat';
 import { failBreakthrough } from './systems/cultivation';
 import { gainInsight, highestOpenDaoPick } from './systems/dao';

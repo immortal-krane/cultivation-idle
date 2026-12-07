@@ -14,7 +14,6 @@ import { REALMS } from '../../data/realms';
 import type { PathId } from '../../data/types';
 import { levelFromXp } from '../xp';
 import { ALL_DAO_ORDER, DAOS, daoCategory, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
-import { DISCIPLE_BACKGROUNDS } from '../../data/discipleStories';
 import { ITEMS } from '../../data/items';
 import { PERK_BY_ID } from '../../data/legacy';
 import { realmTitle } from '../../data/realms';
@@ -24,9 +23,8 @@ import { SECT_BY_ID, SECT_RANKS } from '../../data/sects';
 import { TREASURE_BY_ID } from '../../data/treasures';
 import { ACQUIRED_BY_ID, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../../data/physiques';
 import { BEAST_BY_ID } from '../../data/beasts';
-import { TRAITS } from '../../data/sectLife';
 import { amount } from '../numText';
-import type { CarriedDisciple, CarryState, GameContext, GameState, KindDeed } from '../state';
+import type { CarryState, GameContext, GameState, KindDeed } from '../state';
 import { carries, carryOf, spentThisLife } from './carryRecords';
 
 const life = (state: GameState) => state.legacy.carry?.life ?? {};
@@ -307,23 +305,6 @@ export function carryChoose(g: GameContext, choice: CarryChoice): boolean {
   }
   g.invalidate();
   return true;
-}
-
-function carriedDisciple(state: GameState): CarriedDisciple | null {
-  const pick = chosenDisciple(state);
-  if (!pick) return null;
-  const dao = teachingDao(state);
-  // A teaching or a letter with no Dao left to be of becomes the garden.
-  const task: DiscipleTask = dao || pick.task === 'garden' ? pick.task : 'garden';
-  const lesson = dao ? { dao, daoPercent: Math.floor(state.daos[dao].percent) } : {};
-  if (pick.origin === 'abode') {
-    const d = state.lineage.disciples.find((x) => x.uid === pick.uid)!;
-    const nature = DISCIPLE_BACKGROUNDS.find((b) => b.id === d.background)?.title ?? 'Your disciple';
-    return { name: d.name, gender: d.gender, grade: d.grade, nature, closeness: d.closeness, task, origin: 'abode', startedSec: pick.startedSec, ...lesson };
-  }
-  const d = state.ownSect.disciples.find((x) => x.uid === pick.uid)!;
-  const nature = TRAITS.find((t) => t.id === d.trait)?.name ?? 'Of your sect';
-  return { name: d.name, gender: d.gender, grade: d.grade, nature, closeness: d.loyalty, task, origin: 'sect', sectName: state.ownSect.name, startedSec: pick.startedSec, ...lesson };
 }
 
 /** The seed the vault keeps for the next life: the one set aside, else pinned, else the last crop harvested. */

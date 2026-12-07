@@ -13,7 +13,7 @@ import { DAY_REAL_SEC } from '../data/time';
 const LAND = 'mortalVillage';
 
 function taken(): Game {
-  const g = new Game(createInitialState(11), 'test');
+  const g = new Game(createInitialState(11, 0), 'test');
   const s = g.state;
   const day = Math.floor(s.time.worldSec / DAY_REAL_SEC);
   s.caches = { day, dug: [`${LAND}:0`, `${LAND}:1`, `${LAND}:2`] };

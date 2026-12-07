@@ -13,7 +13,7 @@ import { harvest } from './systems/farming';
 import { itemCount } from './systems/inventory';
 
 function game(realm = 12): Game {
-  const g = new Game(createInitialState(), 'test');
+  const g = new Game(createInitialState(1, 0), 'test');
   g.save = () => {};
   g.createCharacter({ name: 'Tester', root: { grade: 'heavenly', elements: [{ element: 'wood', purity: 80 }] } as never, physique: null, luck: 50, manual: 'azureWoodScripture', path: 'jian' });
   g.save = () => {};

@@ -14,7 +14,6 @@ import { MERCHANT_BY_ID } from '../../data/merchants';
 import { REALMS } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import { BEAST_BY_ID } from '../../data/beasts';
-import { SKILL_ACTIONS as ACTION_TABLE } from '../../data/skills';
 import type { PathId, SkillId } from '../../data/types';
 import { levelFromXp, xpForLevel } from '../xp';
 import { spendStones, type GameContext, type GameState } from '../state';
@@ -23,7 +22,6 @@ import { impNow, impOf, marksOf, onceIn, owns, prefsNow, prefsOf } from './impri
 import { ordinaryGood } from './imprintCraft';
 import { addItem, itemCount, removeItem } from './inventory';
 
-const SKILL_ACTIONS = Object.values(ACTION_TABLE);
 
 // ── Borrowed Dawn ───────────────────────────────────────────────────────────────────────────────
 

@@ -15,7 +15,7 @@ import { playerStats } from './stats';
 import { bonusFriends } from './systems/friendship';
 
 function game(): Game {
-  const g = new Game(createInitialState(), 'test');
+  const g = new Game(createInitialState(1, 0), 'test');
   g.save = () => {};
   g.createCharacter({ name: 'Tester', root: { grade: 'heavenly', elements: [{ element: 'fire', purity: 80 }] } as never, physique: null, luck: 50, manual: 'azureWoodScripture', path: 'jian' });
   g.save = () => {};

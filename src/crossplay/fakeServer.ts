@@ -157,7 +157,8 @@ export class FakeServer {
       return { data: hit.map((r) => ({ updated_at: r.updated_at })), error: null };
     };
     const b = {
-      select() {
+      // The real client takes the columns to return; the fake returns what it has.
+      select(_columns?: string) {
         return b;
       },
       insert(row: Raw) {
