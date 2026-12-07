@@ -61,6 +61,8 @@ export const TRAVELLERS: TravellerDef[] = [
     who: 'A saber on the Martial Stage who likes a straight fight.',
     joinAfter: ['a1_jiang'],
     leaveAt: 6,
+    // Going over to the Palace Master is the one road she will not walk beside you (the story rework).
+    leaveIf: [{ beat: 'a2_wuhen_choice', choice: ['warn'] }],
     modifiers: [{ key: 'accuracyPct', value: 5 }],
     help: 'Calls your openings: +5% accuracy.',
     joins: 'Jiang Wanyin falls in beside you on the road out of town, her saber across her shoulders. “You fight straight,” she says. “I want to see how long that lasts.”',
@@ -71,6 +73,7 @@ export const TRAVELLERS: TravellerDef[] = [
       '“If you ever start fighting crooked,” Jiang Wanyin says, not looking at you, “I will know before you do.”',
     ],
     leaves: 'Jiang Wanyin stops at the edge of the Void Refinement wilds. “My saber has a road of its own,” she says. “Keep fighting straight. I will hear about it if you do not.”',
+    sentAway: 'Jiang Wanyin is not on the road the morning after you go to the Palace Master. Her saber is gone from beside the fire, and she has left nothing behind, not even a word.',
   },
   {
     id: 'moQingyu',
@@ -96,7 +99,7 @@ export const TRAVELLERS: TravellerDef[] = [
     id: 'xueWuhen',
     name: 'Xue Wuhen',
     who: 'The Traceless Blood, the Palace Master’s son.',
-    joinAfter: ['a3_wuhen_spy', 'a3_wuhen_spared'],
+    joinAfter: ['a3_wuhen_spy', 'a3_wuhen_spared', 'a3_wuhen_freed'],
     leaveAt: 10,
     modifiers: [{ key: 'critChancePct', value: 3 }],
     help: 'Watches the shadows for you: +3% critical chance.',
@@ -186,11 +189,17 @@ export interface BondDef {
 }
 
 export const BONDS: BondDef[] = [
-  { beat: 'a1_who_to_tell', choice: 'tell', kind: 'ally', text: 'Your sect knows what you found, and stands with you.' },
+  { beat: 'a1_who_to_tell', choice: 'tell', kind: 'ally', text: 'You showed the rings to people you trust, and they stand with you.' },
   { beat: 'a1_who_to_tell', choice: 'keep', kind: 'ally', text: 'You kept the rings to yourself. Only the Pill Fox knows.' },
   { beat: 'a2_fox_price', choice: 'owe', kind: 'debt', text: 'You owe Mo Qingyu a favour. She has not said what it is yet.', until: 'a3_fox_favour', then: 'Your debt to Mo Qingyu is a sealed letter, carried until someone above the clouds asks whether you knelt.' },
   { beat: 'a2_fox_price', choice: 'pay', kind: 'ally', text: 'You paid the Pill Fox in full. Nothing is owed either way.' },
   { beat: 'a2_wuhen_choice', choice: 'help', kind: 'ally', text: 'You went into the Blood Palace with Xue Wuhen. He has not forgotten it.' },
+  { beat: 'a2_wuhen_choice', choice: 'sect', kind: 'ally', text: 'You carried Xue Wuhen’s words to the coalition, and stood with it in the war.' },
+  { beat: 'a2_wuhen_choice', choice: 'warn', kind: 'debt', text: 'You gave Xue Wuhen up to his father. The coalition remembers whose side you stood on.' },
+  { beat: 'a2_convoy', choice: 'wounded', kind: 'spared', text: 'You held Willow Ford, and Tang Wei lived to remember every order he copied.' },
+  { beat: 'a2_convoy', choice: 'courier', kind: 'mark', text: 'You took the courier’s case at Willow Ford. Tang Wei did not live to morning.' },
+  { beat: 'a2_warn_war', choice: 'free', kind: 'spared', text: 'You climbed the Red Tower and broke Xue Wuhen’s chains.', until: 'a3_wuhen_freed', then: 'You climbed the Red Tower for Xue Wuhen, and he came up the stair with you.' },
+  { beat: 'a2_warn_war', choice: 'stay', kind: 'ended', text: 'You stayed at the Palace Master’s side while his son went into the river.' },
   { beat: 'a2_wuhen_fate', choice: 'spare', kind: 'spared', text: 'You spared Xue Wuhen in the orchard. He said he would remember.', until: 'a3_wuhen_spared', then: 'You spared Xue Wuhen in the orchard, and he paid it back at the foot of the stair.' },
   { beat: 'a2_wuhen_fate', choice: 'strike', kind: 'ended', text: 'You ended Xue Wuhen in the orchard. The Blood Palace has a long memory.' },
   { beat: 'a3_linglong_choice', choice: 'trust', kind: 'ally', text: 'You bought Xiao Linglong’s blade honestly.' },

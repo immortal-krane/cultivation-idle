@@ -19,8 +19,9 @@ export async function readStory(page: Page, at: Page | FrameLocator = page, sett
     }
     const all = scene.getByRole('button', { name: 'Read it all' });
     if (await all.isVisible().catch(() => false)) await all.click();
-    const choice = scene.locator('.story-choice').first();
-    if (await choice.isVisible().catch(() => false)) await choice.click();
-    await scene.getByRole('button', { name: 'Continue' }).click();
+    // A decision's answers stand inert for a moment as they appear (StoryWindow ARMING_MS).
+    const choice = scene.locator('[data-choices]:not([data-arming]) .story-option:not([disabled])').first();
+    if (await scene.locator('[data-choices]').isVisible().catch(() => false)) await choice.click();
+    await scene.getByRole('button', { name: 'Next' }).click();
   }
 }

@@ -34,21 +34,22 @@ describe('the story remembered', () => {
     s.story.seen.push('a1_core');
     s.player.realm = 5;
     tickStory(game);
-    expect(s.story.seen).toContain('a1_who_to_tell');
-    expect(wasPassed(s, 'a1_who_to_tell')).toBe(true);
+    expect(s.story.seen).toContain('a2_kneel');
+    expect(wasPassed(s, 'a2_kneel')).toBe(true);
+    // A decision that is the player's own is held, never passed by (the story rework).
+    expect(wasPassed(s, 'a1_who_to_tell')).toBe(false);
+    expect(s.story.seen).not.toContain('a1_who_to_tell');
     // A scene read on screen is never counted as passed by.
     expect(wasPassed(s, 'p0')).toBe(false);
-    expect(markRead(s, 'a1_who_to_tell')).toBe(true);
-    expect(wasPassed(s, 'a1_who_to_tell')).toBe(false);
-    expect(markRead(s, 'a1_who_to_tell')).toBe(false);
+    expect(markRead(s, 'a2_kneel')).toBe(true);
+    expect(wasPassed(s, 'a2_kneel')).toBe(false);
+    expect(markRead(s, 'a2_kneel')).toBe(false);
   });
 
-  it('a choice taken for a cultivator who had climbed past it says so', () => {
+  it('a choice an older save had passed with no answer recorded says it was taken for them', () => {
     const game = newGame();
     const s = game.state;
-    s.story.seen.push('a1_core');
-    s.player.realm = 5;
-    tickStory(game);
+    s.story.seen.push('a1_core', 'a1_who_to_tell');
     const rec = choiceRecords(s).find((r) => r.beat.id === 'a1_who_to_tell');
     expect(rec?.asked).toBe(false);
     expect(rec?.choice.id).toBe('keep');

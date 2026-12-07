@@ -31,10 +31,17 @@ function readAll(game: Game): string[] {
     const b = currentBeat(game.state);
     if (!b) break;
     read.push(b.id);
-    if (b.choices?.length && !game.state.story.choices[b.id]) game.chooseStory(b.choices[0].id);
+    answer(game, b.id);
     game.dismissStoryBeat();
   }
   return read;
+}
+
+/** Answer a choice on screen: `want` if it can be given, otherwise the first answer that can. */
+function answer(game: Game, beatId: string, want?: string): void {
+  const b = STORY_BEAT_BY_ID[beatId];
+  if (!b.choices?.length || game.state.story.choices[beatId]) return;
+  for (const id of [...(want ? [want] : []), ...b.choices.map((c) => c.id)]) if (game.chooseStory(id)) return;
 }
 
 describe('the story', () => {
@@ -88,7 +95,7 @@ describe('the story', () => {
       tickStory(game);
       while (currentBeat(game.state) && currentBeat(game.state)!.id !== 'a1_who_to_tell') {
         const b = currentBeat(game.state)!;
-        if (b.choices?.length && !game.state.story.choices[b.id]) game.chooseStory(b.choices[0].id);
+        answer(game, b.id);
         game.dismissStoryBeat();
         tickStory(game);
       }
@@ -106,8 +113,10 @@ describe('the story', () => {
     game.state.player.realm = 6;
     game.state.sect.id = 'azureCloud';
     const read = readAll(game);
-    expect(read).not.toContain('a1_who_to_tell');
-    expect(game.state.story.seen).toContain('a1_who_to_tell');
+    // An incidental scene is passed by; a decision that is the player's own is still asked (the story rework).
+    expect(read).not.toContain('a2_kneel');
+    expect(game.state.story.seen).toContain('a2_kneel');
+    expect(read).toContain('a1_who_to_tell');
   });
 
   it('a new cultivator draws an origin and opens with the prologue, then their own opening', () => {
@@ -204,12 +213,12 @@ describe('the story', () => {
     game.state.player.realm = realm;
     game.state.player.stage = stage;
     const read: string[] = [];
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 200; i++) {
       tickStory(game);
       const b = currentBeat(game.state);
       if (!b) break;
       read.push(b.id);
-      if (b.choices?.length && !game.state.story.choices[b.id]) game.chooseStory(choose[b.id] ?? b.choices[0].id);
+      answer(game, b.id, choose[b.id]);
       game.dismissStoryBeat();
     }
     return read;
@@ -246,12 +255,20 @@ describe('the story', () => {
     }
   });
 
-  it('a cultivator already high in the immortal ranks starts there, and takes the first roads of all before', () => {
+  it('a cultivator already high in the immortal ranks is still asked every decision that is theirs', () => {
     const game = actTwo('tell');
-    expect(climb(game, 9, 0)).toEqual(['a4_earth']);
+    const read = climb(game, 9, 0, { a2_wuhen_choice: 'sect', a2_wuhen_fate: 'strike', a3_gate_choice: 'kneel' });
+    // The pivotal decisions wait, in order, however far the climb went before they were asked.
+    const asked = read.filter((id) => STORY_BEAT_BY_ID[id].pivotal);
+    expect(asked).toEqual(expect.arrayContaining(['a2_wuhen_choice', 'a2_convoy', 'a2_wuhen_fate', 'a3_linglong_choice', 'a3_gate_choice']));
+    expect(asked.indexOf('a2_wuhen_choice')).toBeLessThan(asked.indexOf('a3_gate_choice'));
     expect(choiceMade(game.state, 'a2_wuhen_choice')).toBe('sect');
-    expect(choiceMade(game.state, 'a2_wuhen_fate')).toBe('spare');
-    expect(choiceMade(game.state, 'a3_gate_choice')).toBe('refuse');
+    expect(choiceMade(game.state, 'a2_wuhen_fate')).toBe('strike');
+    expect(choiceMade(game.state, 'a3_gate_choice')).toBe('kneel');
+    // Incidental scenes on the way are passed by, kept for the journal.
+    expect(read).not.toContain('a2_kneel');
+    expect(game.state.story.passed).toContain('a2_kneel');
+    expect(read.at(-1)).toBe('a4_earth_court');
   });
 
   /** Through Act II to the end of Act III, choosing as `choose` says. */
@@ -350,9 +367,10 @@ describe('the story', () => {
       expect(game.state.story.world, end).toBe(end);
       expect(readAll(game), end).toEqual([opening]);
       expect(collectSources(game.state).map((x) => x.source), end).toContain(source);
-      // The sealed world's story is not told in it, however high the new life climbs.
+      // The sealed world's story is not told in it, however high the new life climbs: only the world it
+      // inherited, met in one playable scene of its own (the story rework).
       game.state.player.realm = 9;
-      expect(readAll(game), end).toEqual([]);
+      expect(readAll(game), end).toEqual([end === 'open' ? 'w_open_rival' : 'w_throne_warden']);
     }
   });
 

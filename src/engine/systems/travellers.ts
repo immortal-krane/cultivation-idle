@@ -152,7 +152,9 @@ export interface Bond {
 
 /** Bonds and debts: every story choice that still stands in this life, said as it stands now. */
 export function bonds(state: GameState): Bond[] {
-  return BONDS.filter((b) => made(state, b.beat) === b.choice).map((def) => ({
+  // A decision taken for an older save at a scene it climbed past unread binds it to nothing it never lived.
+  const unlived = (beat: string) => !state.story.choices[beat] && state.story.passed.includes(beat);
+  return BONDS.filter((b) => !unlived(b.beat) && made(state, b.beat) === b.choice).map((def) => ({
     def,
     text: def.until && state.story.seen.includes(def.until) ? (def.then ?? def.text) : def.text,
   }));

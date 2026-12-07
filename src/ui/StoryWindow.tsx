@@ -5,7 +5,7 @@ import { STORY_PLAYS, type Stance } from '../data/storyPlay';
 import type { StoryFightResult } from '../engine/systems/storyPlay';
 import { StoryFightShow, StoryPlayPanel } from './StoryPlay';
 import { MARK_NAMES, ORIGIN_BY_ID, type StoryBeat } from '../data/story';
-import { choiceBlocker, choiceMade, choiceResult, currentBeat, earnedChoices, fill } from '../engine/systems/story';
+import { beatChoices, beatLines, beatView, choiceBlocker, choiceMade, currentBeat, earnedChoices, fillView, liveView, resultIn, type StoryView } from '../engine/systems/story';
 import { ROUTE_BY_ID, type RouteId } from '../data/routes';
 import type { GameState } from '../engine/state';
 import { regionArt, sceneArt, storyArt } from './art/gameArt';
@@ -15,8 +15,10 @@ import './story.css';
 import { deedOfKarma, deedOutlookLine } from '../engine/systems/natures';
 
 /**
- * The story, one beat at a time (data/story.ts), as a painted scene: the painting fills the screen
- * and the words come up on a band across its foot, a paragraph at a press, with the choices last.
+ * The story, one beat at a time (data/story.ts), as a page of a painted book (the story rework,
+ * 2026-12-07): the scene's title, its painting in a thin gold frame that stays put while you read,
+ * then the words in their own scrolling space, with Next on the right. A decision's answers stand
+ * one under another below the passage that asks it, with Later beside them; Next never answers.
  * The owner (2026-10-27): the story's painting comes first, before the game says anything else, so
  * App.tsx puts this ahead of the tour, the tribulation's report and every other window.
  */
@@ -30,8 +32,9 @@ export function StoryWindow() {
       key={beat.id}
       beat={beat}
       state={s}
+      view={liveView(s)}
       chosen={s.story.choices[beat.id]}
-      art={storyArt(beat.id, s.player.gender) ?? regionArt(s.map.regionId) ?? sceneArt('cultivation')}
+      art={sceneArtFor(beat.id, s)}
       onChoose={(id, route) => game.chooseStory(id, route)}
       onDone={() => game.dismissStoryBeat()}
       onLater={() => game.setStoryAside(true)}
@@ -41,42 +44,62 @@ export function StoryWindow() {
   );
 }
 
+/** A scene's painting, or a fitting stand-in where none is painted yet (docs/STORY-AUTHORING.md lists them). */
+export function sceneArtFor(beatId: string, s: GameState): string | undefined {
+  return storyArt(beatId, s.player.gender) ?? regionArt(s.map.regionId) ?? sceneArt('cultivation');
+}
+
 /** The story waiting while it is put aside: one press takes it up again (App.tsx's top bar). */
 export function StoryWaiting() {
   const game = useGame();
   const s = game.state;
   const waiting = s.story.queue.length;
   if (!s.story.aside || waiting === 0) return null;
+  const decision = !!currentBeat(s)?.choices?.length;
   return (
     <button className="small story-waiting" onClick={() => game.setStoryAside(false)} title="The story you put aside">
-      📜 The story waits{waiting > 1 ? ` (${waiting})` : ''}
+      📜 {decision ? 'A decision waits' : 'The story waits'}
+      {waiting > 1 ? ` (${waiting})` : ''}
     </button>
   );
 }
 
-/** A scene already read, played again from the Codex: its choice shown as made, not asked again. */
-export function StoryReplay({ beat, onDone }: { beat: StoryBeat; onDone: () => void }) {
+/**
+ * A scene already read, played again from the Codex, as it was told: the name, sect and companion of
+ * that moment, the answer given, the fight's outcome. Nothing is asked, spent, fought or given again.
+ */
+export function StoryReplay({ beat, onDone, view, played }: { beat: StoryBeat; onDone: () => void; view?: StoryView; played?: Record<string, 'good' | 'poor'> }) {
   const s = useGame().state;
+  const v = view ?? beatView(s, beat.id);
   return (
     <StoryScene
       beat={beat}
       state={s}
-      chosen={choiceMade(s, beat.id) ?? undefined}
-      art={storyArt(beat.id, s.player.gender) ?? regionArt(s.map.regionId) ?? sceneArt('cultivation')}
+      view={v}
+      played={played ?? s.story.played}
+      chosen={(view ? (v.choices[beat.id] ?? (v.seen.includes(beat.id) ? beat.default : undefined)) : choiceMade(s, beat.id)) ?? undefined}
+      art={sceneArtFor(beat.id, s)}
+      replay
       onDone={onDone}
     />
   );
 }
 
+/** How long a decision's answers stand inert after they appear, so a held key or a second tap never picks one. */
+export const ARMING_MS = 600;
+
 /**
- * One beat on its painting. Shared with character creation, where the prologue is shown before
- * the cultivator exists (CharacterCreation.tsx), so it takes everything it shows as props.
+ * One beat on its painting. Shared with character creation, where the prologue is shown before the
+ * cultivator exists (CharacterCreation.tsx), and with the Codex's replays and other roads.
  */
 export function StoryScene({
   beat,
   state,
+  view,
+  played: playedIn,
   chosen,
   art,
+  replay = false,
   onChoose,
   onDone,
   onLater,
@@ -84,9 +107,16 @@ export function StoryScene({
   onCraft,
 }: {
   beat: StoryBeat;
+  /** The live game: what you hold now (for a choice that spends), and where reading was left. */
   state: GameState;
+  /** What the scene is read against: this moment, the moment it was told, or a past life's. */
+  view?: StoryView;
+  /** How the scene's play went, when it is read again. */
+  played?: Record<string, 'good' | 'poor'>;
   chosen?: string;
   art?: string;
+  /** Read again: shown as it was, its answer shown as given, nothing asked. */
+  replay?: boolean;
   onChoose?: (choiceId: string, route?: RouteId) => void;
   onDone: () => void;
   /** Put the story aside for now (the game's own scenes; not a replay, not the prologue). */
@@ -95,132 +125,160 @@ export function StoryScene({
   onFight?: (stance: Stance | null) => StoryFightResult | null;
   onCraft?: (score: number) => void;
 }) {
+  const v = view ?? liveView(state);
   const dialog = useRef<HTMLDivElement>(null);
-  const band = useRef<HTMLDivElement>(null);
+  const text = useRef<HTMLDivElement>(null);
+  const next = useRef<HTMLButtonElement>(null);
+  const answers = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const lines = beatLines(v, beat);
   // How far the scene was read is kept on this device, so a reload goes on from the same paragraph
-  // (a scene of many parts started again from its first line). A choice already made shows it all.
+  // (never past a decision or a play: those are where a reading position stops being safe).
   const readKey = `ad.storyRead:${state.createdAt}:${beat.id}`;
-  const [shown, setShownRaw] = useState(() => (chosen ? beat.lines.length : Math.max(1, Math.min(beat.lines.length, readShown(readKey)))));
+  const [shown, setShownRaw] = useState(() => (chosen || replay ? lines.length : Math.max(1, Math.min(lines.length, readShown(readKey)))));
   const setShown = (n: number) => {
     setShownRaw(n);
-    keepShown(readKey, n);
+    if (!replay) keepShown(readKey, n);
   };
   // A scene you play (roadmap stage 45): its lines stop at the play, and go on once it is played.
   const play = STORY_PLAYS[beat.id];
-  const played = state.story.played?.[beat.id];
-  const playing = !!play && !played && !!onFight && !!onCraft;
+  const played = (playedIn ?? state.story.played)?.[beat.id];
+  const playing = !replay && !!play && !played && !!onFight && !!onCraft;
   const [fight, setFight] = useState<StoryFightResult | null>(null);
   const visible = playing ? Math.min(shown, play.at) : shown;
   const atPlay = playing && shown >= play.at;
-  const all = visible >= beat.lines.length && !atPlay && !fight;
+  const all = visible >= lines.length && !atPlay && !fight;
   const choice = beat.choices?.find((c) => c.id === chosen);
-  const asking = all && !!beat.choices?.length && !choice;
-  // Escape reads the rest at once; with everything read and nothing to choose, it moves on.
-  useDialogFocus(dialog, () => (!all ? setShown(beat.lines.length) : !asking && onDone()));
-
-  // Each new paragraph, the choices and their result come up at the foot of the band: keep the
-  // newest in view, and the keyboard on the control that goes on.
+  const asking = all && !!beat.choices?.length && !choice && !replay;
+  // The answers stand inert for a moment as they appear: a held Enter, a number key still down or a
+  // second tap meant for Next never picks one.
+  const [armed, setArmed] = useState(false);
   useEffect(() => {
-    const b = band.current;
-    if (!b) return;
-    b.scrollTop = b.scrollHeight;
-    b.querySelector<HTMLElement>('button:not(:disabled)')?.focus();
+    if (!asking) return;
+    setArmed(false);
+    const t = window.setTimeout(() => setArmed(true), ARMING_MS);
+    return () => window.clearTimeout(t);
+  }, [asking]);
+  // Escape reads the rest at once; with everything read and nothing to decide, it moves on. It never answers.
+  useDialogFocus(dialog, () => (!all ? setShown(lines.length) : !asking && onDone()));
+
+  // Each new paragraph, the answers and their result come up at the foot of the words: keep the newest
+  // in view. The keyboard stays on Next while there is more to read; when a decision comes, it goes to
+  // the answers' group, not to any one answer, so nothing is chosen by a key that was meant for Next.
+  useEffect(() => {
+    const t = text.current;
+    if (t) t.scrollTop = t.scrollHeight;
+    if (asking) answers.current?.focus({ preventScroll: true });
+    else if (!atPlay && !fight) next.current?.focus({ preventScroll: true });
   }, [shown, chosen, asking, atPlay, fight]);
 
-  const origin = beat.origin && state.story.origin ? ` · ${ORIGIN_BY_ID[state.story.origin].name}` : '';
+  const origin = beat.origin && v.origin ? ` · ${ORIGIN_BY_ID[v.origin].name}` : '';
+  const offered = beatChoices(v, beat);
+  const earned = replay ? [] : earnedChoices(state, beat);
+  const pick = (id: string, route?: RouteId) => {
+    if (armed) onChoose?.(id, route);
+  };
   return (
     <div className="story-stage" ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      {/* The painting in its own space above the words (story.css): filled where the crop is small,
-          shown whole over a soft wash of itself where it would cut a face or a hand away. */}
-      {art && (
-        <div className="story-frame" style={{ '--focus': storyFocus(beat.id) } as CSSProperties}>
-          <img className="story-painting-wash" src={art} alt="" aria-hidden="true" />
-          <img className="story-painting" src={art} alt="" aria-hidden="true" width={1536} height={1024} />
-        </div>
-      )}
-      <div className="story-band" ref={band}>
-        <div className="story">
-          <div>
-            <span className="story-mark text-xs">
-              {MARK_NAMES[beat.mark]}
-              {origin}
-            </span>
-            <h2 id={titleId} className="story-title">
-              {beat.title}
-            </h2>
+      <div className="story-reader">
+        <header className="story-head">
+          <span className="story-mark text-xs">
+            {MARK_NAMES[beat.mark]}
+            {origin}
+            {replay && ' · read again'}
+          </span>
+          <h2 id={titleId} className="story-title">
+            {beat.title}
+          </h2>
+        </header>
+        {/* The painting in a thin gold frame, fixed while the words move: filled where the crop is
+            small, shown whole over a soft wash of itself where it would cut a face or a hand away. */}
+        <figure className="story-figure">
+          <div className="story-frame" style={{ '--focus': storyFocus(beat.id) } as CSSProperties}>
+            {art && <img className="story-painting-wash" src={art} alt="" aria-hidden="true" />}
+            {art && <img className="story-painting" src={art} alt="" aria-hidden="true" width={1536} height={1024} />}
           </div>
-          <div className={`story-lines story-${beat.mark}`} aria-live="polite">
-            {play && played && !fight && play.at === 0 && <p className="story-outcome">{fill(state, play[played])}</p>}
-            {beat.lines.slice(0, visible).map((l, i) => (
-              <Fragment key={i}>
-                <p className={`${i < visible - 1 ? 'story-read' : ''} ${l.who ? 'story-say' : ''}`}>
-                  {l.who && <strong>{fill(state, l.who)}</strong>} {fill(state, l.text)}
-                </p>
-                {play && played && !fight && i === play.at - 1 && <p className="story-outcome">{fill(state, play[played])}</p>}
-              </Fragment>
-            ))}
-          </div>
-          {choice && (
-            <div className="story-result" aria-live="polite">
-              {choiceResult(state, beat, choice).map((t, i) => (
-                <p key={i}>{fill(state, t)}</p>
+        </figure>
+        <div className="story-text" ref={text} tabIndex={-1}>
+          <div className="story">
+            <div className={`story-lines story-${beat.mark}`} aria-live="polite">
+              {play && played && !fight && play.at === 0 && <p className="story-outcome">{fillView(v, play[played])}</p>}
+              {lines.slice(0, visible).map((l, i) => (
+                <Fragment key={i}>
+                  <p className={`${i < visible - 1 ? 'story-read' : ''} ${l.who ? 'story-say' : ''}`}>
+                    {l.who && <strong>{fillView(v, l.who)}</strong>} {fillView(v, l.text)}
+                  </p>
+                  {play && played && !fight && i === play.at - 1 && <p className="story-outcome">{fillView(v, play[played])}</p>}
+                </Fragment>
               ))}
             </div>
+            {choice && (
+              <div className="story-result" aria-live="polite">
+                {replay && <p className="story-answer text-sm">{v.choices[beat.id] ? 'You chose' : 'The story took this road for you'}: {fillView(v, v.choices[beat.id] ? (offered.find((o) => o.choice.id === choice.id)?.label ?? choice.label) : choice.label)}</p>}
+                {/* An answer taken for an older save is told in its own words: what would colour it was never lived. */}
+                {(replay && !v.choices[beat.id] ? choice.result : resultIn(v, beat, choice)).map((t, i) => (
+                  <p key={i}>{fillView(v, t)}</p>
+                ))}
+              </div>
+            )}
+            {fight && <StoryFightShow fight={fight} onDone={() => setFight(null)} />}
+            {!fight && atPlay && <StoryPlayPanel play={play} onFight={(stance) => setFight(onFight!(stance))} onCraft={(score) => onCraft!(score)} />}
+            {!fight && asking && (
+              <div
+                className="story-answers"
+                ref={answers}
+                tabIndex={-1}
+                role="group"
+                aria-label="What do you do?"
+                data-choices=""
+                data-arming={armed ? undefined : ''}
+              >
+                {offered.map(({ choice: c, label }, i) => {
+                  const blocked = choiceBlocker(state, c.effect);
+                  // Who close to you would mind it or be glad of it (roadmap stage 60).
+                  const deed = deedOfKarma(c.effect?.karma);
+                  const heard = deed ? deedOutlookLine(state, deed) : null;
+                  return (
+                    <button key={c.id} className="story-option" data-choice={i + 1} disabled={!!blocked} aria-disabled={!armed || undefined} onClick={() => pick(c.id)}>
+                      {i < 9 && <ChoiceKey n={i + 1} />}
+                      <span className="story-option-label">{fillView(v, label)}</span>
+                      {blocked && <span className="story-option-note text-xs">{blocked}</span>}
+                      {heard && <span className="story-option-note text-xs">{heard}</span>}
+                    </button>
+                  );
+                })}
+                {/* A finished route's own way of taking one of the choices (roadmap stage 64). */}
+                {earned.map((e, i) => {
+                  const n = offered.length + i + 1;
+                  const blocked = choiceBlocker(state, e.choice.effect);
+                  return (
+                    <button key={`${e.choice.id}:${e.route}`} className="story-option" data-choice={n} disabled={!!blocked} aria-disabled={!armed || undefined} onClick={() => pick(e.choice.id, e.route)}>
+                      {n < 10 && <ChoiceKey n={n} />}
+                      <span className="story-option-label">{fillView(v, e.label)}</span>
+                      <span className="story-option-note text-xs">Earned by {ROUTE_BY_ID[e.route].name}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="story-controls">
+          {onLater && (
+            <button className="small" onClick={onLater} title="Put the story aside: it waits in the top bar until you open it, and your cultivation goes on">
+              Later
+            </button>
           )}
-          {fight ? (
-            <StoryFightShow fight={fight} onDone={() => setFight(null)} />
-          ) : atPlay ? (
-            <StoryPlayPanel play={play} onFight={(stance) => setFight(onFight!(stance))} onCraft={(score) => onCraft!(score)} />
-          ) : asking ? (
-            <div className="col stack-2" role="group" aria-label="What do you do?" data-choices="">
-              {onLater && (
-                <button className="small" style={{ alignSelf: 'flex-start' }} onClick={onLater} title="Put the story aside: it waits in the top bar until you open it">
-                  Decide later
-                </button>
-              )}
-              {beat.choices!.map((c, i) => {
-                const blocked = choiceBlocker(state, c.effect);
-                // Who close to you would mind it or be glad of it (roadmap stage 60).
-                const deed = deedOfKarma(c.effect?.karma);
-                const heard = deed ? deedOutlookLine(state, deed) : null;
-                return (
-                  <button key={c.id} className="primary story-choice" data-choice={i + 1} disabled={!!blocked} title={blocked ?? undefined} onClick={() => onChoose?.(c.id)}>
-                    {i < 9 && <ChoiceKey n={i + 1} />}
-                    {fill(state, c.label)}
-                    {blocked && <span className="text-xs"> ({blocked})</span>}
-                    {heard && <span className="text-xs"> · {heard}</span>}
-                  </button>
-                );
-              })}
-              {/* A finished route's own way of taking one of the choices (roadmap stage 64). */}
-              {earnedChoices(state, beat).map((e, i) => {
-                const n = beat.choices!.length + i + 1;
-                return (
-                  <button key={`${e.choice.id}:${e.route}`} className="primary story-choice" data-choice={n} disabled={!!choiceBlocker(state, e.choice.effect)} onClick={() => onChoose?.(e.choice.id, e.route)}>
-                    {n < 10 && <ChoiceKey n={n} />}
-                    {fill(state, e.label)}
-                    <span className="text-xs"> · earned by {ROUTE_BY_ID[e.route].name}</span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="row wrap">
-              <button className="primary" onClick={() => (all ? onDone() : setShown(Math.max(shown, visible) + 1))}>
-                Continue
-              </button>
-              {!all && (
-                <button className="small" onClick={() => setShown(beat.lines.length)}>
-                  Read it all
-                </button>
-              )}
-              {onLater && (
-                <button className="small" onClick={onLater} title="Put the story aside: it waits in the top bar until you open it">
-                  Later
-                </button>
-              )}
-            </div>
+          <span className="story-controls-gap" />
+          {!all && !atPlay && !fight && (
+            <button className="small" onClick={() => setShown(lines.length)}>
+              Read it all
+            </button>
+          )}
+          {!asking && !atPlay && !fight && (
+            <button ref={next} className="primary story-next" onClick={() => (all ? onDone() : setShown(Math.max(shown, visible) + 1))}>
+              {all && replay ? 'Close' : 'Next'}
+            </button>
           )}
         </div>
       </div>
@@ -228,17 +286,17 @@ export function StoryScene({
   );
 }
 
-/** A beat's words as plain prose, for reading the story again in the Codex. */
-export function StoryLines({ beat, state }: { beat: StoryBeat; state: GameState }) {
+/** A beat's words as plain prose, for reading the story again in the Codex, as it was told. */
+export function StoryLines({ beat, view }: { beat: StoryBeat; view: StoryView }) {
   return (
     <div className={`story-lines story-${beat.mark}`}>
-      {beat.lines.map((l, i) =>
+      {beatLines(view, beat).map((l, i) =>
         l.who ? (
           <p key={i} className="story-say">
-            <strong>{fill(state, l.who)}</strong> {fill(state, l.text)}
+            <strong>{fillView(view, l.who)}</strong> {fillView(view, l.text)}
           </p>
         ) : (
-          <p key={i}>{fill(state, l.text)}</p>
+          <p key={i}>{fillView(view, l.text)}</p>
         ),
       )}
     </div>

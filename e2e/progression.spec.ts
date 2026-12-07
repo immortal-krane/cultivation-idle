@@ -89,10 +89,10 @@ test.describe('the game opens as you do', () => {
     await expect(page.getByText('How much do you want to see?')).toHaveCount(0);
     // A paragraph at a press.
     await expect(prologue.locator('.story-lines p')).toHaveCount(1);
-    await prologue.getByRole('button', { name: 'Continue' }).click();
+    await prologue.getByRole('button', { name: 'Next' }).click();
     await expect(prologue.locator('.story-lines p')).toHaveCount(2);
     await prologue.getByRole('button', { name: 'Read it all' }).click();
-    await prologue.getByRole('button', { name: 'Continue' }).click();
+    await prologue.getByRole('button', { name: 'Next' }).click();
     await expect(page.getByText('How much do you want to see?')).toBeVisible();
     await page.getByRole('button', { name: /^Continue with/ }).click();
     await fillCreation(page);

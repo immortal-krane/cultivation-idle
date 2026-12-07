@@ -13,6 +13,7 @@ hand), **report** (written by a command; never edit by hand).
 | --- | --- |
 | [SPEC.md](SPEC.md) | Everything: design, milestones, deploying, itch. |
 | [TECHNIQUES.md](TECHNIQUES.md) | The techniques, by path. |
+| [STORY-AUTHORING.md](STORY-AUTHORING.md) | The story's decisions: how each is kept, what reads it later, scenes still to paint, and a route to play. |
 | [DAO-ABILITY-IDEAS.md](DAO-ABILITY-IDEAS.md) | Ideas for Dao abilities, not all used. |
 | `DESIGN.md`, `GATES.md`, `SECURITY.md`, `README.md` (repo root) | UI rules, every quality gate, security, adding content. |
 
