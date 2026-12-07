@@ -1194,6 +1194,24 @@ const modelUrl = (kind: FurnitureKind): string | undefined =>
 /** A model's meshes, each with its paint, turned to face the room and fitted to the piece. */
 type ModelMesh = { geometry: THREE.BufferGeometry; map: THREE.Texture | null };
 
+/**
+ * A copy of a model's shape with its points and normals as plain floats. The shipped models are
+ * packed (npm run art): points stored as whole numbers from -1 to 1, the node's scale saying how big
+ * they are. Moved into the room as they are, anything more than 1 m from the model's middle was cut
+ * off there: the 4 m rug shrank and the round array circle came out square.
+ */
+function unpacked(source: THREE.BufferGeometry): THREE.BufferGeometry {
+  const g = source.clone();
+  for (const name of ['position', 'normal']) {
+    const a = g.getAttribute(name) as THREE.BufferAttribute | undefined;
+    if (!a || (a.array instanceof Float32Array && !a.normalized)) continue;
+    const out = new Float32Array(a.count * 3);
+    for (let i = 0; i < a.count; i++) out.set([a.getX(i), a.getY(i), a.getZ(i)], i * 3);
+    g.setAttribute(name, new THREE.BufferAttribute(out, 3));
+  }
+  return g;
+}
+
 /** Each model is fetched once a visit, however many rooms show it. */
 const loading = new Map<FurnitureKind, Promise<ModelMesh[]>>();
 
@@ -1208,7 +1226,7 @@ function loadModel(kind: FurnitureKind, url: string): Promise<ModelMesh[]> {
         if (!mesh.isMesh) return;
         const material = (Array.isArray(mesh.material) ? mesh.material[0] : mesh.material) as THREE.MeshStandardMaterial;
         // A generator's model faces +z; the room's pieces face the door, at -z.
-        meshes.push({ geometry: mesh.geometry.clone().applyMatrix4(mesh.matrixWorld).rotateY(Math.PI), map: material.map ?? null });
+        meshes.push({ geometry: unpacked(mesh.geometry).applyMatrix4(mesh.matrixWorld).rotateY(Math.PI), map: material.map ?? null });
       });
       if (!meshes.length) throw new Error(`${url} has no mesh`);
       // Fitted inside the piece's footprint and height, standing on the floor.

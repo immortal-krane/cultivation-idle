@@ -34,6 +34,8 @@ export interface BeastPose {
  */
 export const HOVER: Record<string, number> = {
   flameWisp: 0.5,
+  fenLight: 0.5,
+  highlandVulture: 0.45,
   soulMoth: 0.6,
   thunderEagle: 0.45,
   iceWraith: 0.3,
@@ -105,7 +107,7 @@ export function beastPose(o: { mode: FoeMode; age: number; speed: number; windup
 /** How long a rigged monster takes to fall, its flinch, and which of them strike with an art. */
 export const DIE_SEC = 1.7;
 export const FLINCH_SEC = 0.45;
-const CASTERS = new Set(['jungleShaman', 'demonicElder', 'ashenCultivator']);
+const CASTERS = new Set(['jungleShaman', 'demonicElder', 'ashenCultivator', 'counterfeitImmortal', 'failedAscendant']);
 
 /**
  * What a rigged monster plays now beyond walking and standing (its clips, art/models/monsters):

@@ -35,7 +35,8 @@ export async function openWorld(page: Page, regionId = 'azureFoothills') {
     await page.waitForTimeout(400);
     const dialog = page.getByRole('dialog');
     if (!(await dialog.isVisible().catch(() => false))) break;
-    await dialog.getByRole('button', { name: 'Close' }).first().click();
+    // A story scene (the reader) has Later rather than Close.
+    await dialog.getByRole('button', { name: /^(Close|Later)$/ }).first().click();
   }
   const menu = page.getByRole('button', { name: 'Open menu' });
   if (await menu.isVisible()) await menu.click();

@@ -117,7 +117,9 @@ def moulded_sword(body, side_x):
             for g in me.vertices[i].groups:
                 w[gname[g.group]] += g.weight
         belt = w['Hips'] + w['LeftUpLeg' if side_x > 0 else 'RightUpLeg']
-        if belt < 0.7 * sum(w.values()):
+        # 0.6, not 0.7: a sword hung high on the belt takes some of the lower spine too (the 2026-12-07
+        # player-male's took 69% hips and thigh, 14% spine).
+        if belt < 0.6 * sum(w.values()):
             continue
         pts = [W @ me.vertices[i].co for i in vs]
         c = sum(pts, Vector()) / len(pts)
@@ -139,7 +141,9 @@ def moulded_sword(body, side_x):
     for vs, pts, c, size in found:
         d = c - top
         off = (d - Y * d.dot(Y)).length
-        if off < 0.04 and -0.3 < d.dot(Y) < 1.0:
+        # Above the mouth a hilt may lean off the line (the 2026-12-07 discipleMale's by 5 cm); below
+        # it, the sash and its knot lie close by, so the line is kept tight there.
+        if (off < 0.04 and -0.3 < d.dot(Y) < 1.0) or (off < 0.08 and -0.3 < d.dot(Y) < 0):
             take += vs
     # The hilt is whatever lies above the mouth; the grip's middle is the middle of that.
     every = [W @ me.vertices[i].co for i in take]
