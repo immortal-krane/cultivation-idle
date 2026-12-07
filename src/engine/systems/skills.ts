@@ -8,6 +8,7 @@ import { gatherToolBonus } from './enchanting';
 import { takeHand } from './handcraft';
 import { forgeInto, spendWorkedIn, workedIn } from './refined';
 import { catchFish } from './fishing';
+import { fireLawLift } from './daoLaws';
 import { burstWords, callPillStorm, isOmen, MASTERPIECE_TIER, masterpieceChance, PUSH_BURST, recordMasterpiece, showOmen } from './fineCraft';
 import { REFINING_STONE } from '../../data/crafting';
 import { abilityExtra, abilityValue, atUnity, fusedIs, waitSpeed } from './daoAbilities';
@@ -24,7 +25,7 @@ import { addStat, type GameContext, type GameState } from '../state';
 import { comprehensionFromXp, levelFromXp, xpForLevel, MAX_LEVEL } from '../xp';
 import type { DaoId } from '../../data/daos';
 import { regionGatherBonus } from './map';
-import { feedDaos, gainInsight } from './dao';
+import { feedDaos, gainInsight, giveInsight } from './dao';
 import { addItem, haveForCost, payCost } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { gatherTimeBonusPct } from './time';
@@ -160,7 +161,25 @@ export function realmInsightMult(level: number, cap: number): number {
   return cap - level >= 40 ? 2 : 1;
 }
 
+/**
+ * Insight for each point of skill XP earned by a profession already at level 120, the highest there
+ * is. That XP did nothing at all: the level cannot rise, and a craft's comprehension is its own. Now it
+ * is insight, to your Daos as a lesson's is, and once they are all at Unity, surplus for a Dao Law.
+ * Measured (docs/PROGRESSION_REWORK.md): an hour of the top brew or the top mine at 120 earns 1.4-2.9
+ * million XP before XP bonuses, so an hour of mastered work is about an hour of surplus (LAW_HOUR),
+ * and XP bonuses keep paying past 120.
+ */
+export const MASTERED_XP_INSIGHT = 1 / 2500;
+
+/** XP for a profession at level 120 turned to insight; returns whether it was (so the caller banks nothing). */
+export function masteredXpToInsight(g: GameContext, skill: SkillId, amount: number): boolean {
+  if (amount <= 0 || levelFromXp(g.state.skills[skill].xp) < MAX_LEVEL) return false;
+  giveInsight(g, amount * MASTERED_XP_INSIGHT);
+  return true;
+}
+
 export function gainSkillXp(g: GameContext, skill: SkillId, amount: number): void {
+  if (masteredXpToInsight(g, skill, amount)) return;
   const data = g.state.skills[skill];
   const cap = skillCap(g.state, skill);
   const before = levelFromXp(data.xp, cap);
@@ -324,7 +343,9 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
       // Held at the top grade a roll can reach: the grade above it is a masterpiece's alone (below).
       // A Maker's Mark (Imprint Tree): a grade higher after three in a row below the grade wanted.
       const lift = makersLift(s, def);
-      const tier = cappedTier(s, def.skill, Math.min(QUALITY_THRESHOLDS.length, qualityTier(rollQuality(g, def) + hand.quality) + higher + lift));
+      let tier = cappedTier(s, def.skill, Math.min(QUALITY_THRESHOLDS.length, qualityTier(rollQuality(g, def) + hand.quality) + higher + lift));
+      // The Law of Fire (systems/daoLaws.ts): the batch a grade finer, if the top or your cap leaves one to reach.
+      if (def.skill === 'alchemy' && !marked) tier = fireLawLift(s, tier, cappedTier(s, def.skill, QUALITY_THRESHOLDS.length));
       if (!marked) {
         marked = true;
         noteMade(s, def, tier, lift > 0);

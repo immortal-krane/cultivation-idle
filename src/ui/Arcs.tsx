@@ -145,7 +145,7 @@ export function OwnTownPanel() {
         {kept.map((k) => (
           <div key={k.source} className="col" style={{ gap: 2 }}>
             <span className="text-sm">{k.source}</span>
-            <ModifierList modifiers={k.modifiers} />
+            <ModifierList modifiers={k.modifiers} layered />
           </div>
         ))}
         {next && (
@@ -154,7 +154,7 @@ export function OwnTownPanel() {
               Next it becomes a {next.id === 'world' ? 'world' : next.name.toLowerCase()} (taxes ×{next.taxMult}): {next.gives}.{' '}
               {gate ?? 'You stand where it needs you to.'}
             </span>
-            <ModifierList modifiers={next.modifiers} />
+            <ModifierList modifiers={next.modifiers} layered />
           </div>
         )}
         {cost !== null && (

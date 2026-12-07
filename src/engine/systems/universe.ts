@@ -5,7 +5,7 @@ import { worthOf } from '../../data/highCrafting';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { SEASON_EPOCH_HOURS } from '../../data/rankedStart';
-import type { Modifier } from '../../data/types';
+import type { BonusLayer, Modifier } from '../../data/types';
 import { MYRIAD_BONUS_EVERY, MYRIAD_BONUS_PCT, MYRIAD_FROM_UNITY, MYRIAD_PER_EPOCH, MYRIAD_PER_REALM, SMALL_DAOS_TOTAL, UNIVERSE_REALM, UNIVERSES, type EpochDef, type UniverseKey } from '../../data/universe';
 import { addStat, spendStones, type GameContext, type GameState } from '../state';
 import { itemCount, removeItem } from './inventory';
@@ -375,14 +375,16 @@ export function remakeShape(ctx: GameContext, which: UniverseKey, index: number,
 }
 
 /** What your universes give you, in this life and every other. */
-export function universeSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
+export function universeSources(state: GameState): { source: string; modifiers: Modifier[]; layer?: BonusLayer }[] {
   const myriad = myriadDaos(state);
   const pct = Math.floor(myriad / MYRIAD_BONUS_EVERY) * MYRIAD_BONUS_PCT;
   const small = pct > 0 ? [{ source: `The small Daos of your universe (${amount(myriad)})`, modifiers: MASTERY_KEYS.map((key) => ({ key, value: pct })) }] : [];
   return [...small, ...(Object.keys(UNIVERSES) as UniverseKey[]).flatMap((which) => {
     const shapes = chosenShapes(state, which);
     if (!shapes.length) return [];
-    return [{ source: `${UNIVERSES[which].name} (${shapes.length} of ${UNIVERSES[which].epochs.length} epochs)`, modifiers: shapes.flatMap((x) => x.shape.modifiers) }];
+    // The shapes you gave your universe are a layer of their own (the progression rework): kept from
+    // life to life, they were worth a little less in every realm they stood through.
+    return [{ source: `${UNIVERSES[which].name} (${shapes.length} of ${UNIVERSES[which].epochs.length} epochs)`, modifiers: shapes.flatMap((x) => x.shape.modifiers), layer: 'universe' as const }];
   })];
 }
 

@@ -11,6 +11,8 @@ import { gainInsightSpilling } from './dao';
 import { addItem } from './inventory';
 import { goodsAt, worldDao, worldDev, worldKeyLit, worldStage } from './worldGrowth';
 import { wallClock } from '../clock';
+import { professionCap } from '../../data/skills';
+import { noteRoadSailed } from './daoLaws';
 
 /**
  * Expeditions (roadmap stage 42, release 4; the owner's choice of 2026-11-15): a ship from one of your
@@ -18,6 +20,29 @@ import { wallClock } from '../clock';
  * brings back the far region's goods, insight into its Dao, and now and then a rare find. The galaxy
  * shows them crossing.
  */
+
+/** The highest level of goods a ship brings back, whatever your realm. */
+export const EXPEDITION_GOODS_LEVEL_MAX = 100;
+
+/**
+ * The level of goods a ship brings home: its world's step (data/worldGrowth.ts, STEP_GOODS_LEVEL), or,
+ * once your crafts reach past it, what is 20 levels under your realm's profession ceiling, to 100. The
+ * fitting-out grows with your realm (expeditionCost), but the goods stopped at level 60 whatever you
+ * had become, so a late ship cost ten times an early one to bring back what nobody past Earth Immortal
+ * still used (the progression rework).
+ */
+export function expeditionGoodsLevel(fromStage: number, realm: number): number {
+  const step = STEP_GOODS_LEVEL[Math.min(STEP_GOODS_LEVEL.length - 1, fromStage)];
+  return Math.max(step, Math.min(EXPEDITION_GOODS_LEVEL_MAX, professionCap(realm) - 20));
+}
+
+/** The goods a ship from a world of this stage brings home from that region, as your realm stands now: what the page shows and the ship brings. */
+export function expeditionHaul(s: GameState, fromStage: number, toRegion: string): { itemId: string; qty: number } {
+  return {
+    itemId: goodsAt(REGION_GOODS[toRegion] ?? 'mining', expeditionGoodsLevel(fromStage, s.player.realm)),
+    qty: EXPEDITION_GOODS_BASE + EXPEDITION_GOODS_PER_STAGE * fromStage,
+  };
+}
 
 export function expeditionSlots(s: GameState): number {
   return slotsAt(EXPEDITION_SLOTS, s.player.realm);
@@ -70,14 +95,15 @@ export function tickExpeditions(g: GameContext, now = wallClock()): void {
   if (!list.some((e) => e.back <= now)) return;
   s.legacy.expeditions = list.filter((e) => e.back > now);
   for (const e of list.filter((x) => x.back <= now)) {
-    const goods = goodsAt(REGION_GOODS[e.toRegion] ?? 'mining', STEP_GOODS_LEVEL[Math.min(3, e.fromStage)]);
-    const qty = EXPEDITION_GOODS_BASE + EXPEDITION_GOODS_PER_STAGE * e.fromStage;
+    const { itemId: goods, qty } = expeditionHaul(s, e.fromStage, e.toRegion);
     addItem(s, goods, qty);
     const dao = worldDao(s, e.to, e.toRegion);
     if (dao) gainInsightSpilling(g, dao, daoInsightBar(dao, s.daos[dao].level) * EXPEDITION_INSIGHT * (e.to === dao ? 1 : SMALL_INSIGHT_SHARE));
     const rare = chance(s.rng, EXPEDITION_RARE_CHANCE) ? (s.player.realm >= 6 ? 'stele_rubbing' : 'dao_enlightenment_tea') : null;
     if (rare) addItem(s, rare, 1);
     addStat(s, 'expeditionsHome');
+    // A road sailed home: the Law of Space can fold it next time (systems/daoLaws.ts).
+    noteRoadSailed(s, e.from, e.toRegion);
     g.log(`⛵ A ship comes home from ${e.toRegion} with ${qty} ${ITEMS[goods]?.name ?? goods}${rare ? ` and, wrapped in silk, ${ITEMS[rare].name}` : ''}.`, 'success');
   }
 }

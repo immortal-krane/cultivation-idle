@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BOND_PERKS, BOND_PER_LEVEL_SQ, COMPANION_BY_ID, ETERNAL_VOW_LEVEL, ownGift } from '../data/companions';
+import { BOND_PERKS, BOND_PER_LEVEL_SQ, COMPANION_BY_ID, ETERNAL_VOW_LEVEL, ONE_ROAD_PCT, ownGift } from '../data/companions';
+import { layersOf } from './modifiers';
 import { RIVALS } from '../data/rivals';
 import { Game } from './game';
 import { createInitialState } from './state';
@@ -36,7 +37,10 @@ describe('deeper bond perks', () => {
     const high = bound(9);
     expect(bondLevel(high.state)).toBe(9);
     expect(companionModifierSources(high.state).length).toBeGreaterThan(companionModifierSources(low.state).length);
-    expect(high.mods().cultivationPct).toBeGreaterThanOrEqual(low.mods().cultivationPct + 10);
+    // The bond's rates are a layer of their own (Bonds of the heart): Two Daos, One Road is in it.
+    const bonds = (g: Game) => layersOf(g.mods(), 'cultivationPct').layers.find((l) => l.layer === 'bonds')?.pct ?? 0;
+    expect(bonds(high)).toBeGreaterThanOrEqual(bonds(low) + ONE_ROAD_PCT);
+    expect(high.mods().cultivationPct).toBeGreaterThan(low.mods().cultivationPct);
     expect(high.mods().breakthroughChance).toBeGreaterThanOrEqual(low.mods().breakthroughChance + 3);
   });
 

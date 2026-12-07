@@ -20,8 +20,10 @@ import { ITEMS } from '../../data/items';
 import { compareItems, itemName } from '../../data/itemNames';
 import { ALIGNMENT_INFO } from '../../data/sects';
 import { playerStats } from '../../engine/stats';
-import { CLOSE_FRIEND_AFFINITY, FRIEND_AFFINITY, FRIEND_GIFT, MAX_FRIEND_BONUSES, TRADE_EVERY_DAYS } from '../../data/friendship';
-import { bonusFriends, friendTier, tradeBlocker, tradeOffer } from '../../engine/systems/friendship';
+import { CLOSE_FRIEND_AFFINITY, FRIEND_AFFINITY, FRIEND_GIFT, FRIEND_GIFT_FULL_AFFINITY, friendGiftScale, MAX_FRIEND_BONUSES, TRADE_EVERY_DAYS } from '../../data/friendship';
+import { bonusFriends, friendGift, friendTier, tradeBlocker, tradeOffer } from '../../engine/systems/friendship';
+import { LAYERED, layersOf } from '../../engine/modifiers';
+import type { ModifierKey } from '../../data/types';
 import { favourBlocker, favourOffer, favoursOwed, heartProgress, natureOf, towardNextFavour, type FavourKind } from '../../engine/systems/natures';
 import { DEED_WORDS, FAVOURS_MAX } from '../../data/natures';
 import { circle, comfortBlocker, isSworn, kinWord, loanLine, pastimeBlocker, swearBlocker } from '../../engine/systems/circle';
@@ -33,6 +35,7 @@ import {
   bondLevel,
   companionRealmLabel,
   courtCheck,
+  dualCultivationPct,
   elementHarmony,
   giftableQty,
   giftCheck,
@@ -46,7 +49,7 @@ import {
   vowRequirements,
 } from '../../engine/systems/companions';
 import { Bar, ConfirmButton, PageHeader, SteadySelect } from '../components';
-import { describeModifier, fmt, pct, fmtInt } from '../format';
+import { describeLayered, describeModifier, fmt, pct, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO, pronouns } from '../../data/pronouns';
@@ -311,7 +314,7 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
           <div className="kv text-sm">
             <span>While meditating</span>
             <span>
-              +{10 + 2 * level + harmony}% cultivation, +{5 + level}% stability
+              ×{(1 + (dualCultivationPct(level) + harmony) / 100).toFixed(2)} cultivation, on top of every other bonus; +{5 + level}% stability
             </span>
             <span>Elemental harmony</span>
             <span className={harmony > 0 ? 'jade' : harmony < 0 ? 'danger-text' : 'muted'}>
@@ -322,13 +325,14 @@ function PartnerPanel({ partner }: { partner: CompanionDef }) {
             <span>In combat</span>
             <span>Strikes for {pct(partnerAllyPower(s, attack), 0)} of your attack</span>
           </div>
+          <BondsLayer />
         </div>
         <div className="col">
           <strong>Bond perks</strong>
           {BOND_PERKS.map((p) => (
             <div key={p.name} className={`${level >= p.level ? '' : 'faint'} text-sm`}>
               {level >= p.level ? '✓' : `Lv ${p.level}`} <strong>{p.name}</strong>, {p.text}
-              {p.level === OWN_GIFT_LEVEL && ` For ${partner.name}: ${describeModifier(ownGift(partner).key, ownGift(partner).value)}.`}
+              {p.level === OWN_GIFT_LEVEL && ` For ${partner.name}: ${sayGift(ownGift(partner).key, ownGift(partner).value)}.`}
             </div>
           ))}
           <GiftAndTime def={partner} />
@@ -588,7 +592,10 @@ function Friendship({ def }: { def: CompanionDef }) {
   const game = useGame();
   const s = game.state;
   const tier = friendTier(s, def.id);
-  const gift = FRIEND_GIFT[def.path].map((m) => describeModifier(m.key, m.value)).join(', ');
+  // As it stands now: a close friend's gift grows with the friendship, to twice its size at 100.
+  const gift = (tier === 'close' ? friendGift(s, def) : FRIEND_GIFT[def.path]).map((m) => sayGift(m.key, m.value)).join(', ');
+  const full = FRIEND_GIFT[def.path].map((m) => sayGift(m.key, m.value * friendGiftScale(FRIEND_GIFT_FULL_AFFINITY))).join(', ');
+  const grows = tier === 'close' && affinity(s, def.id) < FRIEND_GIFT_FULL_AFFINITY ? ` At ${FRIEND_GIFT_FULL_AFFINITY} affinity: ${full}.` : '';
   if (tier === 'none') {
     if (s.companions.partner === def.id) return null;
     return (
@@ -608,7 +615,7 @@ function Friendship({ def }: { def: CompanionDef }) {
       <strong>{tier === 'close' ? 'Close friend' : 'Friend'}</strong>
       {tier === 'close' ? (
         <span className={lending ? 'jade' : 'faint'}>
-          {lending ? `Lends you ${gift}.` : `Would lend you ${gift}, but only ${MAX_FRIEND_BONUSES} friends' bonuses count: the ones you choose, then the closest.`}
+          {lending ? `Lends you ${gift}.${grows}` : `Would lend you ${gift}, but only ${MAX_FRIEND_BONUSES} friends' bonuses count: the ones you choose, then the closest.`}
         </span>
       ) : (
         <span className="faint">At {CLOSE_FRIEND_AFFINITY} affinity, lends you {gift}.</span>
@@ -630,6 +637,33 @@ function Friendship({ def }: { def: CompanionDef }) {
           </button>
         </>
       )}
+    </div>
+  );
+}
+
+/** A friend's or partner's bonus: a rate multiplies (Bonds of the heart), anything else adds. */
+function sayGift(key: string, value: number): string {
+  const v = Math.round(value * 10) / 10;
+  return LAYERED.has(key as ModifierKey) ? describeLayered(key, v) : describeModifier(key, v);
+}
+
+/**
+ * What the bond and your close friends come to together, as it stands: one layer that multiplies
+ * every other bonus (the progression rework). So keeping them up shows on the page.
+ */
+function BondsLayer() {
+  const game = useGame();
+  const mods = game.mods();
+  const keys: [ModifierKey, string][] = [['cultivationPct', 'cultivation'], ['attackPct', 'attack'], ['maxHpPct', 'vitality'], ['insightPct', 'Dao insight'], ['skillXpPct', 'skill XP']];
+  const rows = keys
+    .map(([k, label]) => ({ label, pct: layersOf(mods, k).layers.find((l) => l.layer === 'bonds')?.pct ?? 0 }))
+    .filter((r) => r.pct !== 0);
+  if (!rows.length) return null;
+  return (
+    <div className="text-xs">
+      <span className="gold">Bonds of the heart</span>{' '}
+      <span className="muted">(partner and close friends, on top of every other bonus): </span>
+      {rows.map((r) => `×${(1 + r.pct / 100).toFixed(2)} ${r.label}`).join(', ')}
     </div>
   );
 }

@@ -196,7 +196,7 @@ function GateCard({ gateId }: { gateId: string }) {
         <span className={`${open ? 'gold' : 'faint'} text-xs`}>{open ? 'OPEN' : assault ? 'Under assault' : unlocked ? 'Sealed' : 'Locked'}</span>
       </div>
       <div className="faint text-xs detail-2">{gate.meaning}</div>
-      <ModifierList modifiers={gate.modifiers} />
+      <ModifierList modifiers={gate.modifiers} layered={!!gate.layer} />
       {!open && (
         <ul className="req-list">
           {reqs.map((r) => (

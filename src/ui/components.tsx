@@ -9,7 +9,8 @@ import { headerArt, headerFocus } from './art/gameArt';
 import { PAGE_SEAL } from './han';
 import { useOpenGuide, usePageKey } from './pageKey';
 import { GUIDE_PAGE_OF } from '../wiki/guideIndex';
-import { describeModifier, fmt } from './format';
+import { describeLayered, describeModifier, fmt } from './format';
+import { LAYERED } from '../engine/modifiers';
 import { useDialogFocus } from './useDialogFocus';
 import { DraftNumber } from './DraftNumber';
 import { costIds } from '../engine/systems/inventory';
@@ -407,13 +408,17 @@ export function Detail(props: { level: 2 | 3; children: ReactNode; as?: 'div' | 
  * Simple interface is for getting rid of. Hiding it here means a new page written next year is
  * covered without its author having to know this setting exists.
  */
-export function ModifierList({ modifiers }: { modifiers: { key: string; value: number }[] }) {
+/**
+ * A list of bonuses. `layered` for a source in a layer of its own (engine/modifiers.ts): its rates
+ * multiply every other bonus and read as ×1.20; its flat numbers and chances still add.
+ */
+export function ModifierList({ modifiers, layered = false }: { modifiers: { key: string; value: number }[]; layered?: boolean }) {
   if (!modifiers.length) return null;
   return (
     <ul className="mod-list detail-2">
       {modifiers.map((m, i) => (
         <li key={i} className={m.value < 0 ? 'danger-text' : 'jade'}>
-          {describeModifier(m.key, m.value)}
+          {layered && LAYERED.has(m.key as never) ? describeLayered(m.key, m.value) : describeModifier(m.key, m.value)}
         </li>
       ))}
     </ul>

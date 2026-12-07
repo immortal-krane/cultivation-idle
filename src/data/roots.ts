@@ -275,6 +275,13 @@ export const ROOT_GIFTS: Record<Element, { name: string; modifiers: Modifier[] }
 
 /** A deeper foundation: each root beyond the first adds this % to vitality and attack, on top of every other bonus. */
 export const DEPTH_PER_ROOT_PCT = 8;
+/**
+ * A broad root's specialty (the progression rework, docs/PROGRESSION_REWORK.md): each root beyond the
+ * first adds this % to Dao insight. Measured, five roots' +32% attack and vitality never paid back a
+ * climb 2.3 times as long, at equal realm or at equal time. The Daos are not paced by the root, and
+ * they hold the largest late bonuses, so a broad root comprehends more of them, sooner.
+ */
+export const BREADTH_INSIGHT_PER_ROOT_PCT = 6;
 
 /**
  * Breakthrough chance lost binding one to five roots into one. Four and five lost 12 and 16 points

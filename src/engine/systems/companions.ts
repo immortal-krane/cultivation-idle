@@ -32,6 +32,11 @@ import {
   VOW_KARMA_CLASH,
   type CompanionDef,
   MAX_GIFT_QTY,
+  DUAL_BASE_PCT,
+  DUAL_PER_LEVEL_PCT,
+  ETERNAL_VOW_LEVEL,
+  ETERNAL_VOW_MODS,
+  ONE_ROAD_PCT,
 } from '../../data/companions';
 import { ITEMS } from '../../data/items';
 import { pronouns } from '../../data/pronouns';
@@ -42,7 +47,7 @@ import { partnerHeld } from './curse';
 import { masked } from './maskFace';
 import { npcTraining, RIVAL_BY_ID } from '../../data/rivals';
 import { GENERATES, OVERCOMES } from '../../data/roots';
-import type { BaseElement, Modifier } from '../../data/types';
+import type { BaseElement, BonusLayer, Modifier } from '../../data/types';
 import { addStat, type GameContext, type GameState, spendStones } from '../state';
 import { feedDaos, giveInsight } from './dao';
 import { itemCount, removeItem } from './inventory';
@@ -401,30 +406,40 @@ export function elementHarmony(state: GameState): number {
   return 0;
 }
 
-export function companionModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
+/** Dual cultivation's share of cultivation at this bond level, before the elements' harmony. */
+export function dualCultivationPct(level: number): number {
+  return DUAL_BASE_PCT + DUAL_PER_LEVEL_PCT * level;
+}
+
+/**
+ * What the bond gives. Every source is in the Bonds of the heart layer (data/companions.ts): its rates
+ * multiply the pile; luck, chances, resistances and other flat things add as they always did.
+ */
+export function companionModifierSources(state: GameState): { source: string; modifiers: Modifier[]; layer: BonusLayer }[] {
   const partner = partnerDef(state);
   // Held away by a curse (systems/curse.ts, Severed Fate): nothing the bond gives holds.
   if (!partner || partnerHeld(state)) return [];
   const level = bondLevel(state);
-  const out: { source: string; modifiers: Modifier[] }[] = [];
+  const out: { source: string; modifiers: Modifier[]; layer: BonusLayer }[] = [];
+  const push = (source: string, modifiers: Modifier[]) => out.push({ source, modifiers, layer: 'bonds' });
   if (isDualCultivating(state)) {
-    out.push({
-      source: `Dual Cultivation with ${partner.name}`,
-      modifiers: [
-        { key: 'cultivationPct', value: 10 + 2 * level + elementHarmony(state) },
-        { key: 'stabilityPct', value: 5 + level },
-        { key: 'turbulenceDecayPct', value: 10 },
-      ],
-    });
+    push(`Dual Cultivation with ${partner.name}`, [
+      { key: 'cultivationPct', value: dualCultivationPct(level) + elementHarmony(state) },
+      { key: 'stabilityPct', value: 5 + level },
+      { key: 'turbulenceDecayPct', value: 10 },
+    ]);
   }
-  if (level >= SHARED_CRAFT_LEVEL) out.push({ source: 'Shared Craft', modifiers: [{ key: 'skillXpPct', value: 5 }] });
-  if (level >= HEART_LINKED_LEVEL) out.push({ source: `Heart-Linked with ${partner.name}`, modifiers: [{ key: 'heartDemonResist', value: 4 + level }] });
-  if (level >= WATCHES_BACK_LEVEL) out.push({ source: `${partner.name} watches your back`, modifiers: [{ key: 'maxHpPct', value: 8 }] });
-  if (level >= OWN_GIFT_LEVEL) out.push({ source: `${partner.name}'s own gift`, modifiers: [ownGift(partner)] });
-  if (level >= SOUL_RESONANCE_LEVEL) out.push({ source: 'Soul Resonance', modifiers: [{ key: 'luckFlat', value: 5 }, { key: 'insightPct', value: 10 }] });
-  if (level >= ONE_BREATH_LEVEL) out.push({ source: 'One Breath', modifiers: [{ key: 'breakthroughChance', value: 3 }] });
-  if (level >= BOND_SHIELD_LEVEL) out.push({ source: 'Shield of the Bond', modifiers: [{ key: 'tribulationResistPct', value: 8 }] });
-  if (level >= ONE_ROAD_LEVEL) out.push({ source: 'Two Daos, One Road', modifiers: [{ key: 'cultivationPct', value: 10 }] });
+  if (level >= SHARED_CRAFT_LEVEL) push('Shared Craft', [{ key: 'skillXpPct', value: 5 }]);
+  if (level >= HEART_LINKED_LEVEL) push(`Heart-Linked with ${partner.name}`, [{ key: 'heartDemonResist', value: 4 + level }]);
+  if (level >= WATCHES_BACK_LEVEL) push(`${partner.name} watches your back`, [{ key: 'maxHpPct', value: 8 }]);
+  if (level >= OWN_GIFT_LEVEL) push(`${partner.name}'s own gift`, [ownGift(partner)]);
+  if (level >= SOUL_RESONANCE_LEVEL) push('Soul Resonance', [{ key: 'luckFlat', value: 5 }, { key: 'insightPct', value: 10 }]);
+  if (level >= ONE_BREATH_LEVEL) push('One Breath', [{ key: 'breakthroughChance', value: 3 }]);
+  if (level >= BOND_SHIELD_LEVEL) push('Shield of the Bond', [{ key: 'tribulationResistPct', value: 8 }]);
+  if (level >= ONE_ROAD_LEVEL) push('Two Daos, One Road', [{ key: 'cultivationPct', value: ONE_ROAD_PCT }]);
+  // The vow made while you live (the progression rework): a marriage of the Dao is its own step, not
+  // only a promise for the next life.
+  if (level >= ETERNAL_VOW_LEVEL) push(`The Eternal Vow with ${partner.name}`, ETERNAL_VOW_MODS);
   return out;
 }
 

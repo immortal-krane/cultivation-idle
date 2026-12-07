@@ -108,7 +108,43 @@ export const TREE_STAGES: TreeStage[] = [
   { name: 'Fruiting Tree', growth: 3500, gift: { key: 'lifespanFlat', value: 5 }, words: '+5 years of life' },
   { name: 'Ancient Tree', growth: 8000, gift: { key: 'cultivationPct', value: 3 }, words: '+3% cultivation' },
   { name: 'Spirit Tree of Ages', growth: 18000, gift: { key: 'insightPct', value: 5 }, words: '+5% Dao insight' },
+  // Past the Tree of Ages (the progression rework, docs/PROGRESSION_REWORK.md): each stage changes
+  // what you can do in the field or the cave, not only a number. A tree that stopped at 18,000 had
+  // nothing left to grow toward. Six fields at the base pace feed it 36 a farmed hour, so these are
+  // two to six more weeks of farming, kept across lives with the tree.
+  { name: 'Deep-Rooted Spirit Tree', growth: 28000, gift: { key: 'farmingYieldPct', value: 5 }, words: '+5% harvest, and a medicinal crop grown in its roots' },
+  { name: 'Soulshade Canopy', growth: 42000, gift: { key: 'soulPacePct', value: 5 }, words: '+5% Soul cultivation speed, and a canopy to turn over the fields or the chamber' },
+  { name: 'Worldroot', growth: 60000, gift: { key: 'cultivationPct', value: 3 }, words: '+3% cultivation, and a specialty of your choosing' },
 ];
+
+/** The stages that open something to do (the indices into TREE_STAGES). */
+export const DEEP_ROOTED_STAGE = 8;
+export const SOULSHADE_STAGE = 9;
+export const WORLDROOT_STAGE = 10;
+/** The Tree of Ages, the old top, which Beneath the Same Boughs still asks for. */
+export const TREE_OF_AGES_STAGE = 7;
+
+/** Deep-Rooted: a harvest of the root crop every two hours, a day's worth kept while you are away. */
+export const ROOT_HERB_SEC = 2 * 3600;
+export const ROOT_HERB_HELD = 12;
+/** Each widening of the grounds (data/abode.ts, expansions) adds this share to a root harvest. */
+export const ROOT_HERB_PER_EXPANSION = 0.25;
+
+/** Soulshade Canopy: what the shade gives where it is turned. */
+export type CanopyShade = 'fields' | 'chamber';
+export const CANOPY_PCT = 20;
+
+/** Worldroot: one specialty, changed at most once a day. */
+export type WorldrootSpec = 'yield' | 'propagation' | 'soul';
+export const WORLDROOT_SPECS: { id: WorldrootSpec; name: string; says: string }[] = [
+  { id: 'yield', name: 'Medicinal yield', says: '+25% to every harvest, the root crop too' },
+  { id: 'propagation', name: 'Rare propagation', says: 'rare finds in a harvest twice as often, and one harvest in five gives its seed back' },
+  { id: 'soul', name: 'Soul training', says: 'Deep Contemplation spends a quarter less Soul Essence' },
+];
+export const WORLDROOT_YIELD_PCT = 25;
+export const WORLDROOT_RARE_MULT = 2;
+export const WORLDROOT_SEED_BACK = 0.2;
+export const WORLDROOT_ESSENCE_MULT = 0.75;
 
 /** Growth a harvest gives the tree: a tenth of the crop's minutes. */
 export const TREE_GROWTH_PER_MIN = 0.1;

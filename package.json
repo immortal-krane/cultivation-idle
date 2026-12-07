@@ -53,7 +53,8 @@
     "notfound": "node scripts/check-not-found.mjs",
     "auth-check": "node scripts/check-auth-settings.mjs",
     "updates": "node scripts/updates.mjs",
-    "doctor": "npx react-doctor@latest"
+    "doctor": "npx react-doctor@latest",
+    "progression": "vitest run scripts/progression-report.test.ts --mode progression"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.1",

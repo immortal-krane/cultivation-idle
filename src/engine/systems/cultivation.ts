@@ -187,6 +187,17 @@ export function firstMountainMult(state: GameState): number {
   return climbImprints(state.player.realm, state.player.stage) < state.legacy.lifetime.bestClimb ? MOUNTAIN_MULT : 1;
 }
 
+/**
+ * Refined qi (the progression rework): qi purity above 100 runs the faster, 1% for every point. Only
+ * the purity cap's rewards let purity pass 100 (the late manuals' +6, each turn of the Nine-Turn
+ * Core, the Yuzhen Pass), and their +6 changed almost nothing a late cultivator could see: purity
+ * fed the early grades, the gates' odds and a sliver of combat. Now a filled cap is a lasting step.
+ */
+export const REFINED_QI_PER_POINT = 0.01;
+export function refinedQiMult(state: GameState): number {
+  return 1 + Math.max(0, state.circulation.purity - 100) * REFINED_QI_PER_POINT;
+}
+
 /** Seconds of First Mountain's half hour left in this life. */
 export const firstMountainLeft = (state: GameState) => Math.max(0, MOUNTAIN_SEC - (state.legacy.carry?.life.mountainSec ?? 0));
 
@@ -212,8 +223,9 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   // +800% only became +900%, and the years bought almost nothing (a player's report).
   const more = 1 + Math.max(0, mods.cultivationMorePct) / 100;
   const mountain = firstMountainMult(state);
+  const refined = refinedQiMult(state);
   const total =
-    realm.baseRate * root * manual.cultivationMult * compat.mult * density * (1 + pct / 100) * withering * seclusion * more * mountain;
+    realm.baseRate * root * manual.cultivationMult * compat.mult * density * (1 + pct / 100) * withering * seclusion * more * mountain * refined;
 
   const parts = [
     { label: `${realm.name} base`, value: `${realm.baseRate}/s` },
@@ -242,6 +254,7 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   if (seclusion > 1) parts.push({ label: 'Closed-door seclusion', value: `×${seclusion}` });
   if (more > 1) parts.push({ label: 'Life Fire', value: `×${Math.round(more * 100) / 100}` });
   if (mountain > 1) parts.push({ label: `First Mountain (${Math.ceil(firstMountainLeft(state) / 60)} min left)`, value: `×${mountain}` });
+  if (refined > 1) parts.push({ label: `Refined qi (purity ${Math.floor(state.circulation.purity)})`, value: `×${refined.toFixed(2)}` });
 
   // The same numbers, in the order they are used.
   const raw = mods.cultivationPct + hour.pct + season.pct + era.pct + age.pct + tide.pct + weather.pct;
@@ -273,6 +286,7 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   if (seclusion > 1) steps.push({ label: 'Closed-door seclusion', factor: seclusion, text: `×${seclusion}` });
   if (more > 1) steps.push({ label: 'Life Fire', factor: more, text: `×${Math.round(more * 100) / 100}` });
   if (mountain > 1) steps.push({ label: `First Mountain, below the furthest a life before climbed (${Math.ceil(firstMountainLeft(state) / 60)} min left)`, factor: mountain, text: `×${mountain}` });
+  if (refined > 1) steps.push({ label: `Refined qi: purity ${Math.floor(state.circulation.purity)}, 1% for each point past 100`, factor: refined, text: `×${refined.toFixed(2)}` });
   return { total, parts, steps, pct, floored };
 }
 

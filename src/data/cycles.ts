@@ -1,5 +1,5 @@
 // Qi circulation: acupoints on a body map, routes through them, and pacing. See docs/SPEC.md (M1) §3 and (M1.5) §1.
-import type { Modifier } from './types';
+import type { BonusLayer, Modifier } from './types';
 
 export interface AcupointDef {
   id: string;
@@ -198,6 +198,8 @@ export interface MajorAcupointDef {
   positions: { x: number; y: number }[];
   /** The Immortal Gates, past the eight (the Meridians pass); the eight have none. */
   tier?: 'immortal';
+  /** A gate whose reward multiplies the pile instead of joining it (engine/modifiers.ts). */
+  layer?: BonusLayer;
 }
 
 /** The Eight Heavenly Gates. */
@@ -223,7 +225,12 @@ export const MAJOR_ACUPOINTS: MajorAcupointDef[] = [
   { id: 'starMeridian', tier: 'immortal', name: 'Star-River Meridian', meaning: 'A channel that runs out past the body, to the stars', realmReq: 11, requiresMinor: [], requiresMajor: ['immortalBone'], costMult: 16, baseChance: 0.055, modifiers: [{ key: 'attackPct', value: 20 }, { key: 'critChancePct', value: 4 }], positions: [{ x: 130, y: 272 }] },
   { id: 'heavenEye', tier: 'immortal', name: 'Heavenly Eye Gate', meaning: 'The third eye, that sees what is and what is hidden', realmReq: 13, requiresMinor: [], requiresMajor: ['starMeridian'], costMult: 17, baseChance: 0.05, modifiers: [{ key: 'insightPct', value: 30 }, { key: 'lootChancePct', value: 10 }], positions: [{ x: 86, y: 52 }] },
   { id: 'daoHeartGate', tier: 'immortal', name: 'Dao Heart Gate', meaning: 'The heart’s own gate, which only a settled heart can open', realmReq: 15, requiresMinor: [], requiresMajor: ['heavenEye'], costMult: 18, baseChance: 0.045, modifiers: [{ key: 'breakthroughChance', value: 5 }, { key: 'heartDemonResist', value: 25 }, { key: 'stabilityPct', value: 25 }], positions: [{ x: 92, y: 120 }] },
-  { id: 'originGate', tier: 'immortal', name: 'Gate of the Origin', meaning: 'The first gate, before the body was a body', realmReq: 17, requiresMinor: [], requiresMajor: ['daoHeartGate'], costMult: 20, baseChance: 0.04, modifiers: [{ key: 'cultivationPct', value: 40 }, { key: 'maxHpPct', value: 20 }, { key: 'attackPct', value: 20 }], positions: [{ x: 108, y: 226 }] },
+  // The last gate, a multiplier of its own (the progression rework, docs/PROGRESSION_REWORK.md): it
+  // stands open for every realm after Dao Ancestor. Added to the pile, its +40% was +3.5% on a
+  // cultivator with everything (+1,000%); measured on the bot's own climb it was +17% to +30%. A
+  // player asked for x1.10 / x1.05 / x1.05: that cut the ordinary cultivator's gain, so it is x1.20
+  // cultivation and x1.10 attack and vitality, whatever else is owned.
+  { id: 'originGate', tier: 'immortal', name: 'Gate of the Origin', meaning: 'The first gate, before the body was a body', realmReq: 17, requiresMinor: [], requiresMajor: ['daoHeartGate'], costMult: 20, baseChance: 0.04, modifiers: [{ key: 'cultivationPct', value: 20 }, { key: 'maxHpPct', value: 10 }, { key: 'attackPct', value: 10 }], layer: 'gates', positions: [{ x: 108, y: 226 }] },
 ];
 
 /** The eight Heavenly Gates, and the Immortal Gates after them. */

@@ -24,7 +24,8 @@ import { LoadoutPanel } from '../Loadout';
 import { attunedTreasures, treasureDef } from '../../engine/systems/treasures';
 import { effectiveLifespan } from '../../engine/systems/legacy';
 import { toxicityDecayPerSec } from '../../engine/systems/cultivation';
-import { effectiveLuck, luckLabel, misfortuneBonus } from '../../engine/systems/luck';
+import { effectiveLuck, luckLabel, luckOverCap, misfortuneBonus } from '../../engine/systems/luck';
+import { damageReduction } from '../../engine/systems/combat';
 import { ALIGNMENT_INFO, alignmentOf } from '../../data/sects';
 import { disfavourWord } from '../../engine/systems/disfavour';
 import { ELEMENT_INFO, ROOT_GRADES, rootOddsText } from '../../data/roots';
@@ -32,7 +33,7 @@ import { masteredElements, rootMultiplier } from '../../engine/systems/character
 import { rankDef } from '../../data/physiqueRanks';
 import { currentBody } from '../../engine/systems/ascent';
 import type { BonusLayer, ModifierKey } from '../../data/types';
-import { breakdown, contributionOf, LAYER_NAMES, layersOf } from '../../engine/modifiers';
+import { breakdown, contributionOf, LAYER_NAMES, LAYERED, layersOf } from '../../engine/modifiers';
 import { BASE_CRIT_CHANCE, CRIT_KNEE, critMultOf, playerStats, STAT_LABELS, statSteps, statValue, type StatKey } from '../../engine/stats';
 import { StatSum, SumRows, type SumRow } from '../StatSum';
 import { harmonyProgress } from '../../engine/systems/harmony';
@@ -45,7 +46,7 @@ import { BIO_MAX } from '../../engine/state';
 import { usePageTab } from '../usePageTab';
 import { useFocusRequest } from '../focus';
 import { AlmanacPanel } from './AlmanacPage';
-import { describeModifier, duration, fmt, fmtBar, fmtInt, modifierLabel, pct } from '../format';
+import { describeLayered, describeModifier, duration, fmt, fmtBar, fmtInt, modifierLabel, pct } from '../format';
 import { useGame } from '../useGame';
 import { Portrait } from '../art/Portrait';
 import { GENDER_INFO } from '../../data/pronouns';
@@ -84,6 +85,9 @@ const titleEffect = (id: string) => {
   const b = titleBonus(id);
   return b ? modifierLabel(b.key) : 'No bonus';
 };
+
+/** A title's bonus: its rate multiplies everything else (a layer of its own), luck and chances add. */
+const sayTitle = (m: { key: string; value: number }) => (LAYERED.has(m.key as ModifierKey) ? describeLayered(m.key, m.value) : describeModifier(m.key, m.value));
 
 export function CharacterPage() {
   const game = useGame();
@@ -506,6 +510,7 @@ function FortuneAndKarma() {
         <span className="tag">🍀 Fortune {p.luck}</span>
         <span className="muted text-sm detail-2">
           {luckLabel(p.luck)} · effective today {Math.round(effectiveLuck(s, game.mods()))}
+          {luckOverCap(s, game.mods()) > 0 && ` (the most luck can count for; ${Math.round(luckOverCap(s, game.mods()))} more does nothing)`}
           {misfortuneBonus(p.luck) > 0 && ` · hardened by misfortune, +${misfortuneBonus(p.luck)}% cultivation`}
         </span>
       </div>
@@ -651,7 +656,7 @@ function TitlePanel() {
                 {g.titles.map((t) => (
                   <option key={t.id} value={t.id}>
                     the {titleName(t.id, p.gender)} ({t.achievement.name})
-                    {titleBonus(t.id) ? `: ${describeModifier(titleBonus(t.id)!.key, titleBonus(t.id)!.value)}` : ''}
+                    {titleBonus(t.id) ? `: ${sayTitle(titleBonus(t.id)!)}` : ''}
                   </option>
                 ))}
               </optgroup>
@@ -664,7 +669,7 @@ function TitlePanel() {
       {worn && (
         <span className="text-sm">
           Worn: <TitleTag state={s} />
-          {p.title && titleBonus(p.title) && <span className="muted"> · {describeModifier(titleBonus(p.title)!.key, titleBonus(p.title)!.value)}</span>}
+          {p.title && titleBonus(p.title) && <span className="muted"> · {sayTitle(titleBonus(p.title)!)}</span>}
         </span>
       )}
       <span className="faint text-xs detail-2">
@@ -755,11 +760,11 @@ function CombatAttributes() {
         <span>Evasion</span>
         <span>{fmt(stats.evasion)}</span>
         <span>Physical defence</span>
-        <span>{fmt(stats.defense.physical)}</span>
+        <span>{fmt(stats.defense.physical)} · {turnsText(stats.defense.physical, game.state.player.realm)}</span>
         <span>Qi shield (qi defence)</span>
-        <span>{fmt(stats.defense.qi)}</span>
+        <span>{fmt(stats.defense.qi)} · {turnsText(stats.defense.qi, game.state.player.realm)}</span>
         <span>Soul defence</span>
-        <span>{fmt(stats.defense.soul)}</span>
+        <span>{fmt(stats.defense.soul)} · {turnsText(stats.defense.soul, game.state.player.realm)}</span>
       </div>
       <div className="faint text-xs">
         Each defence turns blows of its own kind and no other: physical against the body and the blade, the qi shield against arts of qi, soul defence against strikes at the soul. The more you have for your realm, the more of a blow it turns, up to three quarters.
@@ -1437,3 +1442,15 @@ function DoctorButton() {
     </span>
   );
 }
+
+/**
+ * What a defence turns of a blow at your realm, as a fight weighs it (systems/combat.ts). At the cap,
+ * it says that more does nothing until your realm rises: the max-built save sat at the cap in body and
+ * qi, and every point of defence it went on adding was spent for nothing (the progression rework).
+ */
+function turnsText(defense: number, realm: number): string {
+  const turned = damageReduction(defense, realm, true);
+  return turned >= DEFENCE_CAP - 1e-9 ? `turns ${Math.round(DEFENCE_CAP * 100)}%, the most it can: more does nothing at this realm` : `turns ${Math.round(turned * 100)}% of a blow`;
+}
+
+const DEFENCE_CAP = 0.75;

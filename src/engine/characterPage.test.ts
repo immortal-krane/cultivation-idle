@@ -261,7 +261,8 @@ describe('title bonuses (El)', () => {
     g.invalidate();
     expect(g.mods().cultivationPct).toBe(before);
     g.setTitle('realmDaoAncestor');
-    expect(g.mods().cultivationPct).toBe(before + titleBonus('realmDaoAncestor')!.value);
+    // A layer of its own (the progression rework): the title multiplies everything else, by what it says.
+    expect(g.mods().cultivationPct).toBeCloseTo(((1 + before / 100) * (1 + titleBonus('realmDaoAncestor')!.value / 100) - 1) * 100);
     g.setTitle(null);
     expect(g.mods().cultivationPct).toBe(before);
   });

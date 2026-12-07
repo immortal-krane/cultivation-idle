@@ -1,7 +1,9 @@
+import { takeWoodLaw } from './daoLaws';
+import { WOOD_LAW_MULT } from '../../data/daoLaws';
 import { onHarvested } from './namedRoots';
 import { noteReplanted, replantsNow, tendedByHand } from './imprintLife';
 import { gatherToolBonus } from './enchanting';
-import { bestFertiliser, feedTree, fertiliserOn, fertiliserYield, gardenTopYield, tickGarden } from './garden';
+import { bestFertiliser, feedTree, fertiliserOn, fertiliserYield, gardenTopYield, tickGarden, treeRareMult, treeSeedBack } from './garden';
 import { FERTILISER_BY_ID } from '../../data/garden';
 import { fieldsHalted, weatherFarmingMult } from './weather';
 import { CROP_BY_ID, CROPS, FERTILIZER, PLOT_LEVELS, type CropDef } from '../../data/farming';
@@ -14,7 +16,7 @@ import { levelFromXp } from '../xp';
 import { feedDaos } from './dao';
 import { addItem, itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
-import { skillCap, skillLevel } from './skills';
+import { masteredXpToInsight, skillCap, skillLevel } from './skills';
 import { skillCatchUp } from './memory';
 import { rootCheck, rootGrowthMult, rootHarvest, rootSown } from './races';
 import { carries, noteHarvest } from './carryRecords';
@@ -98,17 +100,25 @@ export function harvest(g: GameContext, index: number): boolean {
   const fert = fertiliserOn(plot);
   const grown = (1 + fertiliserYield(fert, crop)) * (1 + (g.mods().farmingYieldPct + gatherToolBonus(s, 'farming').yieldPct) / 100 + gardenTopYield(s));
   // A Verdant Spirit's field grown wholly rooted beside it bears half again (roadmap stage 63).
-  const qty = Math.round(randInt(s.rng, crop.yield[0], crop.yield[1]) * grown * rootHarvest(s, index));
+  // The Law of Wood (systems/daoLaws.ts): a deed of it ready makes this harvest bear twice over.
+  const law = takeWoodLaw(s) ? WOOD_LAW_MULT : 1;
+  const qty = Math.round(randInt(s.rng, crop.yield[0], crop.yield[1]) * grown * rootHarvest(s, index) * law);
+  if (law > 1) g.log(`🌳 The Law of Wood ripens your ${crop.name}: ${qty} brought in.`, 'success');
   addItem(s, crop.harvest, qty);
-  if (crop.bonus && chance(s.rng, crop.bonus.chance * (fert?.rareMult ?? 1) * luckChanceMult(effectiveLuck(s, g.mods())))) {
+  // The Worldroot's rare propagation (systems/garden.ts): rare finds twice as often, and a seed back.
+  if (crop.bonus && chance(s.rng, crop.bonus.chance * (fert?.rareMult ?? 1) * treeRareMult(s) * luckChanceMult(effectiveLuck(s, g.mods())))) {
     addItem(s, crop.bonus.itemId, 1);
     g.log(`Your ${crop.name} harvest hides a ${ITEMS[crop.bonus.itemId].name}!`, 'loot');
   }
+  const seedBack = treeSeedBack(s);
+  if (seedBack > 0 && chance(s.rng, seedBack)) addItem(s, crop.seed, 1);
 
   const skill = s.skills.farming;
   const cap = skillCap(s, 'farming');
   const before = levelFromXp(skill.xp, cap);
-  skill.xp += crop.xp * (1 + g.mods().skillXpPct / 100) * (before < cap ? skillCatchUp(s, 'farming') : 1);
+  const xp = crop.xp * (1 + g.mods().skillXpPct / 100);
+  // At 120, the highest level there is, the XP becomes insight (systems/skills.ts).
+  if (!masteredXpToInsight(g, 'farming', xp)) skill.xp += xp * (before < cap ? skillCatchUp(s, 'farming') : 1);
   const after = levelFromXp(skill.xp, cap);
   if (after > before) g.log(`Spirit Farming reached level ${after}.`, 'success');
   addStat(s, 'skillActions');

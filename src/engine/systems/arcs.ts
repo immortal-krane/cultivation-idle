@@ -30,7 +30,7 @@ import { ERA_YEARS } from '../../data/eras';
 import { realmTitle } from '../../data/realms';
 import { SETTLEMENT_BY_REGION } from '../../data/settlements';
 import { DAY_REAL_SEC, YEAR_REAL_SEC } from '../../data/time';
-import type { Modifier } from '../../data/types';
+import type { BonusLayer, Modifier } from '../../data/types';
 import { amount } from '../numText';
 import { randInt } from '../rng';
 import { addStat, earnStones, freshArcs, spendStones, type ArcsState, type GameContext, type GameState } from '../state';
@@ -111,9 +111,11 @@ export function tierGateBlocker(state: GameState, tier: TownTierDef): string | n
 }
 
 /** What the tiers your town has reached add to your totals (each kept by those above it). */
-export function townTierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
+export function townTierSources(state: GameState): { source: string; modifiers: Modifier[]; layer: BonusLayer }[] {
   const level = arcs(state).town?.level ?? 0;
-  return TOWN_TIERS.filter((t) => t.modifiers.length && level >= t.from).map((t) => ({ source: t.id === 'world' ? 'A world of your own' : `Your ${t.name.toLowerCase()}'s ${t.gives.replace(/^its /, '')}`, modifiers: t.modifiers }));
+  // Your domain's tiers multiply the pile (the progression rework): a Kingdom's levies were +5% attack
+  // in name and 0.4% on a late cultivator's pile.
+  return TOWN_TIERS.filter((t) => t.modifiers.length && level >= t.from).map((t) => ({ source: t.id === 'world' ? 'A world of your own' : `Your ${t.name.toLowerCase()}'s ${t.gives.replace(/^its /, '')}`, modifiers: t.modifiers, layer: 'domain' as const }));
 }
 
 export function ownTownName(state: GameState): string {
@@ -318,8 +320,8 @@ export function raiseInnerLand(g: GameContext, phase: PhaseId): boolean {
 }
 
 /** What a town of your own, a throne and the inner world add to your totals (modifiers.ts). */
-export function arcSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
-  const out: { source: string; modifiers: Modifier[] }[] = [];
+export function arcSources(state: GameState): { source: string; modifiers: Modifier[]; layer?: BonusLayer }[] {
+  const out: { source: string; modifiers: Modifier[]; layer?: BonusLayer }[] = [];
   if (!state.arcs) return out;
   out.push(...townTierSources(state));
   if (!innerWorldOpen(state)) return out;

@@ -15,6 +15,17 @@ import type { Modifier, PathId } from './types';
 export const FRIEND_AFFINITY = 40;
 /** Affinity at which a friend is close, lends you their bonus and trades more generously. */
 export const CLOSE_FRIEND_AFFINITY = 60;
+/**
+ * A close friend's gift grows with the friendship (the progression rework): its size at close
+ * (60), twice that at 100. Visits, gifts and outings that raise affinity past close used to change
+ * nothing a player could see.
+ */
+export const FRIEND_GIFT_FULL_AFFINITY = 100;
+export function friendGiftScale(affinity: number): number {
+  const t = (affinity - CLOSE_FRIEND_AFFINITY) / (FRIEND_GIFT_FULL_AFFINITY - CLOSE_FRIEND_AFFINITY);
+  return 1 + Math.max(0, Math.min(1, t));
+}
+
 /** How many close friends' bonuses count at once. The closest count first. */
 export const MAX_FRIEND_BONUSES = 3;
 /** In-game days between trades with the same friend: a week. */

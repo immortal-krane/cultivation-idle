@@ -74,6 +74,7 @@ import {
   meetCompanion,
   tribulationAbsorb,
   vowRequirements,
+  dualCultivationPct,
 } from './systems/companions';
 import { fillText } from './systems/opportunities';
 import { fillPronouns } from '../data/pronouns';
@@ -1889,14 +1890,17 @@ describe('dao companions', () => {
     game.invalidate();
     const alone = game.mods().cultivationPct;
     game.meditate();
-    expect(game.mods().cultivationPct).toBeCloseTo(alone + 10 + 2 + elementHarmony(s));
+    // Bonds of the heart multiply the pile (the progression rework): dual cultivation at bond 1 is +10%, with the elements' harmony.
+    const layer = 1 + (dualCultivationPct(1) + elementHarmony(s)) / 100;
+    expect(game.mods().cultivationPct).toBeCloseTo(((1 + alone / 100) * layer - 1) * 100);
     game.simulate(3600, 5);
     expect(s.companions.bond).toBeGreaterThan(29);
     expect(s.stats.dualCultivationSec).toBeCloseTo(3600, -1);
     // Acupoints opened during the hour add their own bonus, so compare dual on/off at the same moment.
     const together = game.mods().cultivationPct;
     game.setDualCultivation(false);
-    expect(together - game.mods().cultivationPct).toBeCloseTo(10 + 2 * bondLevel(s) + elementHarmony(s));
+    const apart = game.mods().cultivationPct;
+    expect((1 + together / 100) / (1 + apart / 100)).toBeCloseTo(1 + (dualCultivationPct(bondLevel(s)) + elementHarmony(s)) / 100);
   });
 
   it('your partner takes lightning in a tribulation and fights beside you', () => {

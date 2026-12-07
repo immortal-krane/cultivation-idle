@@ -5,13 +5,14 @@ import {
   FRIEND_AFFINITY,
   FRIEND_DAO,
   FRIEND_GIFT,
+  friendGiftScale,
   MAX_FRIEND_BONUSES,
   TRADE_EVERY_DAYS,
 } from '../../data/friendship';
 import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
 import { DAY_REAL_SEC } from '../../data/time';
-import type { Modifier } from '../../data/types';
+import type { BonusLayer, Modifier } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { affinity, changeAffinity, isKnown } from './companions';
 import { daoForElement } from './dao';
@@ -56,8 +57,15 @@ export function pickBonusFriend(g: GameContext, id: string, on: boolean): void {
   g.invalidate();
 }
 
-export function friendModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
-  return bonusFriends(state).map((d) => ({ source: `Friendship with ${d.name}`, modifiers: FRIEND_GIFT[d.path] }));
+/** A close friend's gift as it stands now: its size grows with the friendship (data/friendship.ts). */
+export function friendGift(state: GameState, d: CompanionDef): Modifier[] {
+  const scale = friendGiftScale(affinity(state, d.id));
+  return FRIEND_GIFT[d.path].map((m) => ({ key: m.key, value: Math.round(m.value * scale * 10) / 10 }));
+}
+
+/** The close friends' gifts, in the Bonds of the heart layer with your partner's (engine/modifiers.ts). */
+export function friendModifierSources(state: GameState): { source: string; modifiers: Modifier[]; layer: BonusLayer }[] {
+  return bonusFriends(state).map((d) => ({ source: `Friendship with ${d.name}`, modifiers: friendGift(state, d), layer: 'bonds' }));
 }
 
 const dayNow = (state: GameState) => state.time.worldSec / DAY_REAL_SEC;

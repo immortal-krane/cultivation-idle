@@ -71,6 +71,7 @@ import {
 } from '../../data/soul';
 import { discoverOpportunity } from './opportunities';
 import { wallClock } from '../clock';
+import { treeEssenceMult } from './garden';
 
 // Soul cultivation, the Soul Road (data/soul.ts, docs/SOUL-ROAD-PLAN.md), and the body method
 // (data/bodyMethods.ts).
@@ -145,7 +146,7 @@ function essencePerForce(rank: number): number {
 /** Hours of Deep Contemplation your Essence above the reserve pays for. */
 export function deepHoursFunded(state: GameState): number {
   const rank = Math.max(1, state.soul.rank);
-  const perSec = soulRate(state) * essencePerForce(rank);
+  const perSec = soulRate(state) * essencePerForce(rank) * treeEssenceMult(state);
   return perSec > 0 ? (spendableEssence(state) - state.soul.owed) / perSec / 3600 : 0;
 }
 
@@ -160,7 +161,8 @@ export function sitForce(g: GameContext, seconds: number): number {
   if (!sittingDeep(s)) return soulRate(s, mods) * STILL_PACE * seconds;
   const rank = Math.max(1, soul.rank);
   // As far as the Essence above the reserve goes; the rest of the time is Still.
-  const perSec = soulRate(s, mods) * essencePerForce(rank);
+  // The Worldroot's soul training (systems/garden.ts): a quarter less Essence, here and in deepHoursFunded alike.
+  const perSec = soulRate(s, mods) * essencePerForce(rank) * treeEssenceMult(s);
   const deepSec = Math.min(seconds, perSec > 0 ? Math.max(0, spendableEssence(s) - soul.owed) / perSec : seconds);
   soul.owed += perSec * deepSec;
   const pay = Math.min(Math.floor(soul.owed), spendableEssence(s));

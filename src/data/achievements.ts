@@ -17,7 +17,7 @@ import { DAO_IDEAS } from './daoIdeas';
 import { ARENA_REALM } from './arena';
 import { BODY_REALMS, BODY_TOP } from './bodyRoad';
 import { SOUL_RANKS } from './soul';
-import { TREE_STAGES } from './garden';
+import { TREE_OF_AGES_STAGE, TREE_STAGES } from './garden';
 import { TREASURE_BY_ID } from './treasures';
 
 /** The dungeons with a chaos version: every one but the sealed vaults (roadmap stage 61, Release 3). */
@@ -95,7 +95,8 @@ const FIRST_BENEATH_HEAVEN = HEAVENLY_COLLECTION[0];
 const treasureName = (id: string) => TREASURE_BY_ID[id]?.name ?? id;
 const LAST_BODY = BODY_REALMS[BODY_TOP - 1];
 const LAST_SOUL = SOUL_RANKS[SOUL_RANKS.length - 1];
-const LAST_TREE = TREE_STAGES[TREE_STAGES.length - 1];
+// The Tree of Ages, as it was earned before the tree grew past it (the progression rework).
+const LAST_TREE = TREE_STAGES[TREE_OF_AGES_STAGE];
 const IDEAS_IN_A_DAO = Math.min(...ALL_DAO_ORDER.map((id) => DAO_IDEAS[id]?.length ?? 5));
 /** The kings of the hunting grounds, and how many you have brought down on foot. */
 const KINGS = HUNTING_GROUNDS.flatMap((g) => (g.king ? [g.king] : []));

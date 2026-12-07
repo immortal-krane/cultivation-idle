@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENT_BY_ID, ACHIEVEMENTS, FOUND_RACES } from '../data/achievements';
 import { BODY_TOP } from '../data/bodyRoad';
 import { DAO_TRIALS } from '../data/daoTrials';
-import { TREE_STAGES } from '../data/garden';
+import { TREE_OF_AGES_STAGE, TREE_STAGES } from '../data/garden';
 import { SOUL_RANKS } from '../data/soul';
 import { HEAVENLY_COLLECTION, TREASURE_BY_ID } from '../data/treasures';
 import { ARENA_REALM } from '../data/arena';
@@ -132,7 +132,8 @@ describe('the rest of the audit', () => {
     paysOnce(g, 'blankNoLonger');
     g.state.legacy.inventions = ['a+b'];
     paysOnce(g, 'inventionOwn');
-    const last = TREE_STAGES[TREE_STAGES.length - 1].growth;
+    // The Tree of Ages, which the deed still asks for now that the tree grows past it.
+    const last = TREE_STAGES[TREE_OF_AGES_STAGE].growth;
     g.state.legacy.spiritTree = { growth: last - 1 };
     checkAchievements(g, 2);
     expect(has(g, 'sameBoughs')).toBe(false);

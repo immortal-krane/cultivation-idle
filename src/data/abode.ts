@@ -54,7 +54,11 @@ export interface RoomDef {
 
 export const ROOMS: RoomDef[] = [
   { id: 'spiritVein', name: 'Spirit Vein', icon: '💎', maxLevel: 15, perLevel: [{ key: 'cultivationPct', value: 3 }], baseStones: 300, stoneGrowth: 2.6, materialMult: 1.5, description: 'Tap and widen the spirit vein beneath your abode.' },
-  { id: 'meditation', name: 'Meditation Chamber', icon: '🧘', maxLevel: 10, perLevel: [{ key: 'stabilityPct', value: 4 }, { key: 'turbulenceDecayPct', value: 5 }], baseStones: 500, stoneGrowth: 3, materialMult: 1, description: 'A silent chamber carved from warm jade. Qi settles easily here.' },
+  // Soul cultivation speed a level (the progression rework): the chamber's stability and calm only
+  // helped the settling phase, and its costly top levels did nothing a late cultivator could see. The
+  // soul sits here too: Still and Deep Contemplation, seclusion and the hours away all run through
+  // soulRate, so the chamber counts once wherever the soul is trained.
+  { id: 'meditation', name: 'Meditation Chamber', icon: '🧘', maxLevel: 10, perLevel: [{ key: 'stabilityPct', value: 4 }, { key: 'turbulenceDecayPct', value: 5 }, { key: 'soulPacePct', value: 3 }], baseStones: 500, stoneGrowth: 3, materialMult: 1, description: 'A silent chamber carved from warm jade. Qi settles easily here, and the soul sits still.' },
   { id: 'alchemyRoom', name: 'Alchemy Room', icon: '⚗️', maxLevel: 10, perLevel: [{ key: 'craftQualityFlat', value: 1.5 }, { key: 'skillXpPct', value: 1 }], baseStones: 600, stoneGrowth: 3, materialMult: 1, description: 'Vents for the furnace, shelves for ten thousand herbs.' },
   { id: 'forge', name: 'Forge', icon: '⚒️', maxLevel: 10, perLevel: [{ key: 'preserveChancePct', value: 2 }], baseStones: 600, stoneGrowth: 3, materialMult: 1.2, description: 'An earth-fire vent tamed into a forge. Less material is wasted.' },
   { id: 'herbGarden', name: 'Herb Garden', icon: '🌿', maxLevel: 10, perLevel: [{ key: 'farmingSpeedPct', value: 10 }, { key: 'farmingYieldPct', value: HERB_GARDEN_YIELD_PCT }], baseStones: 400, stoneGrowth: 3, materialMult: 0.8, description: 'Spirit soil carried up from the valley. Your fields grow faster, and bear more.' },
