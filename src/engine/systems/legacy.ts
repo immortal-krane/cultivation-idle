@@ -468,6 +468,10 @@ export function rebirthState(old: GameState): GameState | null {
     playSec: old.playSec,
     time: old.time,
     daily: old.daily,
+    // The world's day and week go on through a rebirth, and so does what was taken from them: a cache
+    // dug or a shelf item bought today is not there again for the next life (fair-play audit F7).
+    caches: old.caches,
+    exchange: old.exchange,
     stats: old.stats,
     // A second life must not re-earn the map. See the note in src/data/unlocks.ts.
     // Nor read every page's introduction again: beginTutorial keeps the list for a later life.
@@ -511,7 +515,8 @@ export function rebirthState(old: GameState): GameState | null {
   if (carry) next.legacy.carry = carry;
   else delete next.legacy.carry;
   // The lost recipes of every earlier life are known again from birth.
-  next.roads = { ...next.roads, recipes: [...next.legacy.inheritance.recipes] };
+  // Today's glints picked and travellers met stay taken, as the caches do (fair-play audit F7).
+  next.roads = { ...next.roads, recipes: [...next.legacy.inheritance.recipes], glints: [...old.roads.glints], wanderers: [...old.roads.wanderers] };
   // Born into the clan: its name and seat stand, founded already. The children, towns and caravans
   // were the last life's, and stay with it.
   if (next.legacy.clanLine) {
