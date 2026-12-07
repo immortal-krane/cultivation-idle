@@ -18,7 +18,7 @@ import { wandererToday, wandererWaiting } from '../../engine/systems/roads';
 import { regionArt, townArt } from '../art/gameArt';
 import { SectEmblem } from '../art/SectEmblem';
 import { Bar, ConfirmButton, Modal } from '../components';
-import { useSettings } from '../../platform/settings';
+import { useOutdoor } from '../../platform/edition';
 import { PLACE_SEAL, REGION_HAN } from '../han';
 import { MerchantsInTown } from '../Merchants';
 import { useGame } from '../useGame';
@@ -144,7 +144,7 @@ const REGION_ART_FOCUS: Record<string, string> = { fallenBattlefield: '82% 40%' 
 
 function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: () => void; onGo: (page: 'sect' | 'combat' | 'walk', at?: string) => void }) {
   const game = useGame();
-  const walkOn = useSettings().walking;
+  const walkOn = useOutdoor();
   const s = game.state;
   const r = REGION_MAP_BY_ID[regionId];
   const town = SETTLEMENT_BY_REGION[regionId];

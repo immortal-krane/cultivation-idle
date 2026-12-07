@@ -90,6 +90,14 @@ export function heightField(site: Site): (x: number, z: number) => number {
   };
 }
 
+/**
+ * What a drawn player reads from its walker each frame (WalkScene's Cultivator, ModelFigure). A room
+ * builds one of these by hand (RoomMode.tsx); typing it, not casting a Walker, means a field an
+ * outdoor animation starts to read fails the build there instead of throwing on every frame indoors
+ * (the guard did, twice: 2026-12-04 and 2026-12-06).
+ */
+export type FigureWalker = Pick<Walker, 'mover' | 'riding' | 'striking' | 'ground' | 'sword' | 'move' | 'guard' | 'clock'>;
+
 export class Walker {
   readonly site: Site;
   readonly land: LandProfile & Shaped;

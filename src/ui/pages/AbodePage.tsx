@@ -5,7 +5,7 @@ import { InnerWorldPanel, OwnTownPanel } from '../Arcs';
 import { lazy, useState } from 'react';
 import { nextRoomUpgrade } from '../../engine/systems/abode';
 import { haveForCost } from '../../engine/systems/inventory';
-import { useSettings } from '../../platform/settings';
+import { useCave } from '../../platform/edition';
 import { ABODE_LOCATIONS, expansionCost, MAX_EXPANSIONS, RAID_MIN_REALM, roomCapAt, ROOMS, type RoomDef } from '../../data/abode';
 import { realmTitle } from '../../data/realms';
 import {
@@ -55,7 +55,8 @@ export function AbodePage() {
   const heaven = caveHeavenDensity(s);
   const locIndex = ABODE_LOCATIONS.indexOf(loc);
   // Off with the walk (Settings): a player who has turned 3D off is not offered it here either.
-  const walkOn = useSettings().walking;
+  // The rooms in 3D are every edition's, itch included (platform/edition.ts).
+  const walkOn = useCave();
   const [inside, setInside] = useState(false);
 
   return (

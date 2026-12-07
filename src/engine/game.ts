@@ -48,7 +48,7 @@ import { beltSize, climbLadder, giveBeingPart, makeBeing, startVoidWalk, swearPa
 import { fightBout, type SectEntry } from './systems/sectBouts';
 import { campaign, type CampaignResult } from './systems/lowerRealms';
 import type { RoomKey } from '../data/abodeRooms';
-import { deleteLayout, moveFurniture, placeFurniture, resetRoom, saveLayout, setOutLayout, storeFurniture } from './systems/furniture';
+import { clearTheWay, deleteLayout, moveFurniture, placeFurniture, resetRoom, saveLayout, setOutLayout, storeFurniture } from './systems/furniture';
 import { MONSTERS, PATHS, REGIONS, TECHNIQUES } from '../data/combat';
 import { techniqueReached, woundBlocker } from './systems/combat';
 import type { PaceId } from '../data/cycles';
@@ -3431,15 +3431,15 @@ export class Game implements GameContext {
   }
 
   // The abode's rooms (systems/furniture.ts)
-  placeFurniture(room: RoomKey, itemId: string, x: number, z: number, rot: number): boolean {
-    const ok = placeFurniture(this, room, itemId, x, z, rot);
+  placeFurniture(room: RoomKey, itemId: string, x: number, z: number, rot: number, me?: { x: number; z: number }): boolean {
+    const ok = placeFurniture(this, room, itemId, x, z, rot, me);
     if (ok) this.save();
     this.commit();
     return ok;
   }
 
-  moveFurniture(room: RoomKey, index: number, x: number, z: number, rot: number): boolean {
-    const ok = moveFurniture(this, room, index, x, z, rot);
+  moveFurniture(room: RoomKey, index: number, x: number, z: number, rot: number, me?: { x: number; z: number }): boolean {
+    const ok = moveFurniture(this, room, index, x, z, rot, me);
     if (ok) this.save();
     this.commit();
     return ok;
@@ -3466,6 +3466,12 @@ export class Game implements GameContext {
 
   setOutRoomLayout(room: RoomKey, index: number): void {
     if (setOutLayout(this, room, index)) this.save();
+    this.commit();
+  }
+
+  /** Opens a walled-in room's way through, yours back in the Storage Ring where they must (systems/furniture.ts). */
+  clearTheWay(room: RoomKey): void {
+    if (clearTheWay(this, room)) this.save();
     this.commit();
   }
 

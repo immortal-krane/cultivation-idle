@@ -39,7 +39,7 @@ import { walkSkipped } from './skipped';
 import { loadGltf } from './gltf';
 import { toonRamp } from './toon';
 import type { Npc, People } from './people';
-import { STRIKE_SWING, type Walker } from './walker';
+import { STRIKE_SWING, type FigureWalker, type Walker } from './walker';
 
 /**
  * The region, drawn (docs/SPEC.md (M19), M19.1).
@@ -755,7 +755,7 @@ function Inked({ children, position, rotation, scale = 1, colour, ramp }: { chil
  * robe, jade trim, black hair), until the real model arrives (M19.4). It bobs and swings its arms
  * as it walks, faster as it runs; Reduced motion keeps it still but for turning.
  */
-function Cultivator({ walker, gender, still, ramp }: { walker: Walker; gender: 'male' | 'female'; still: boolean; ramp: THREE.Texture }) {
+function Cultivator({ walker, gender, still, ramp }: { walker: FigureWalker; gender: 'male' | 'female'; still: boolean; ramp: THREE.Texture }) {
   const root = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const armL = useRef<THREE.Group>(null);
@@ -849,7 +849,7 @@ function Cultivator({ walker, gender, still, ramp }: { walker: Walker; gender: '
  * You: the 3D model, if one has been made (M19.7), and the stand-in figure until then. The model is
  * a few megabytes, so the stand-in also walks while it downloads, rather than nobody at all.
  */
-export function PlayerFigure({ walker, gender, still, ramp, sword = true }: { walker: Walker; gender: 'male' | 'female'; still: boolean; ramp: THREE.Texture; sword?: boolean }) {
+export function PlayerFigure({ walker, gender, still, ramp, sword = true }: { walker: FigureWalker; gender: 'male' | 'female'; still: boolean; ramp: THREE.Texture; sword?: boolean }) {
   const url = modelFor(gender);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);

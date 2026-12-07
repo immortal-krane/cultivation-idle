@@ -1,4 +1,4 @@
-import { DECOR_BY_ITEM, DECOR_BY_KIND, footprint, FURNITURE, OWN_PER_ROOM, PAIR_REACH, PAIRS, ROOM_LAYOUT, roomName, roomsOpen, standBlocker, type Furnishing, type FurnitureKind, type RoomKey } from '../../data/abodeRooms';
+import { cutOff, DECOR_BY_ITEM, DECOR_BY_KIND, footprint, FURNITURE, OWN_PER_ROOM, PAIR_REACH, PAIRS, placeProblem, ROOM_LAYOUT, roomName, roomsOpen, standBlocker, type Furnishing, type FurnitureKind, type RoomKey } from '../../data/abodeRooms';
 import type { Modifier } from '../../data/types';
 import type { GameContext, GameState, RoomLayout } from '../state';
 import { addItem, itemCount, removeItem } from './inventory';
@@ -47,19 +47,22 @@ function edit(state: GameState, room: RoomKey): Furnishing[] {
   return kept;
 }
 
+/** Where you stand in the room, when you are in it: a piece must not go down on you or shut you in. */
+type Me = { x: number; z: number };
+
 /** Why a piece of yours cannot be placed here, or null. */
-export function placeBlocker(state: GameState, room: RoomKey, itemId: string, x: number, z: number, rot: number): string | null {
+export function placeBlocker(state: GameState, room: RoomKey, itemId: string, x: number, z: number, rot: number, me?: Me): string | null {
   const decor = DECOR_BY_ITEM[itemId];
   if (!decor) return 'That is not furniture.';
   if (!isOpen(state, room)) return 'That room is not built.';
   if (itemCount(state, itemId) < 1) return `You have no ${FURNITURE[decor.kind].name.toLowerCase()} in your Storage Ring.`;
   const pieces = roomPieces(state, room);
   if (pieces.filter((p) => p.own).length >= OWN_PER_ROOM) return `${roomName(room)} holds ${OWN_PER_ROOM} pieces of your own.`;
-  return standBlocker(pieces, { kind: decor.kind, x, z, rot, own: true });
+  return placeProblem(pieces, { kind: decor.kind, x, z, rot, own: true }, -1, me);
 }
 
-export function placeFurniture(g: GameContext, room: RoomKey, itemId: string, x: number, z: number, rot: number): boolean {
-  const why = placeBlocker(g.state, room, itemId, x, z, rot);
+export function placeFurniture(g: GameContext, room: RoomKey, itemId: string, x: number, z: number, rot: number, me?: Me): boolean {
+  const why = placeBlocker(g.state, room, itemId, x, z, rot, me);
   if (why) {
     g.log(`Cannot place it: ${why}`, 'warning');
     return false;
@@ -71,15 +74,15 @@ export function placeFurniture(g: GameContext, room: RoomKey, itemId: string, x:
 }
 
 /** Why the piece at `index` cannot move here, or null. Any piece moves, the room's own as well. */
-export function moveBlocker(state: GameState, room: RoomKey, index: number, x: number, z: number, rot: number): string | null {
+export function moveBlocker(state: GameState, room: RoomKey, index: number, x: number, z: number, rot: number, me?: Me): string | null {
   const pieces = roomPieces(state, room);
   const p = pieces[index];
   if (!p) return 'There is nothing there.';
-  return standBlocker(pieces, { ...p, x, z, rot }, index);
+  return placeProblem(pieces, { ...p, x, z, rot }, index, me);
 }
 
-export function moveFurniture(g: GameContext, room: RoomKey, index: number, x: number, z: number, rot: number): boolean {
-  if (moveBlocker(g.state, room, index, x, z, rot)) return false;
+export function moveFurniture(g: GameContext, room: RoomKey, index: number, x: number, z: number, rot: number, me?: Me): boolean {
+  if (moveBlocker(g.state, room, index, x, z, rot, me)) return false;
   const p = edit(g.state, room)[index];
   Object.assign(p, { x, z, rot });
   // Moving one can make or break a pair beside it.
@@ -197,7 +200,7 @@ export function setOutLayout(g: GameContext, room: RoomKey, index: number): bool
   for (const p of layout.pieces.filter((q) => q.own)) {
     const decor = DECOR_BY_KIND[p.kind];
     const mine = next.filter((q) => q.own).length;
-    if (!decor || itemCount(s, decor.itemId) < 1 || mine >= OWN_PER_ROOM || standBlocker(next, p)) {
+    if (!decor || itemCount(s, decor.itemId) < 1 || mine >= OWN_PER_ROOM || placeProblem(next, p)) {
       left.push(FURNITURE[p.kind].name);
       continue;
     }
@@ -218,5 +221,53 @@ export function resetRoom(g: GameContext, room: RoomKey): boolean {
   for (const p of s.abode.placed[room]) if (p.own && DECOR_BY_KIND[p.kind]) addItem(s, DECOR_BY_KIND[p.kind]!.itemId, 1);
   delete s.abode.placed[room];
   g.invalidate();
+  return true;
+}
+
+/** The pieces in a room you cannot walk to from its doorway, by name: a room walled in before the way through was checked. */
+export function roomCutOff(state: GameState, room: RoomKey): string[] {
+  const pieces = roomPieces(state, room);
+  return cutOff(pieces).pieces.map((i) => FURNITURE[pieces[i].kind].name);
+}
+
+/**
+ * Opens the way through a room that is walled in (an older version let pieces close it off together):
+ * your own pieces go back to the Storage Ring, the fewest that will do, the one that opens most
+ * first; if that is not enough, the room's own go back where they were built. Nothing is lost.
+ */
+export function clearTheWay(g: GameContext, room: RoomKey): boolean {
+  const s = g.state;
+  if (!isOpen(s, room) || !cutOff(roomPieces(s, room)).pieces.length) return false;
+  const kept = edit(s, room);
+  const away: string[] = [];
+  const blocked = (layout: Furnishing[]) => cutOff(layout).pieces.length;
+  while (blocked(kept)) {
+    let best = -1;
+    let left = blocked(kept);
+    kept.forEach((p, i) => {
+      if (!p.own || !DECOR_BY_KIND[p.kind]) return;
+      const n = blocked(kept.filter((_, k) => k !== i));
+      if (n < left) [best, left] = [i, n];
+    });
+    if (best < 0) break;
+    const [p] = kept.splice(best, 1);
+    addItem(s, DECOR_BY_KIND[p.kind]!.itemId, 1);
+    away.push(FURNITURE[p.kind].name);
+  }
+  let rebuilt = false;
+  if (blocked(kept)) {
+    // The room's own stand where they were built, and yours that no longer fit there go to the ring.
+    const next = ROOM_LAYOUT[room].map((p) => ({ ...p }));
+    for (const p of kept.filter((q) => q.own)) {
+      if (placeProblem(next, p)) {
+        addItem(s, DECOR_BY_KIND[p.kind]!.itemId, 1);
+        away.push(FURNITURE[p.kind].name);
+      } else next.push(p);
+    }
+    s.abode.placed![room] = next;
+    rebuilt = true;
+  }
+  g.invalidate();
+  g.log(`The way through ${roomName(room)} is clear.${away.length ? ` Back in your Storage Ring: ${away.join(', ')}.` : ''}${rebuilt ? " The room's own pieces are back where they were built." : ''}`, 'info');
   return true;
 }

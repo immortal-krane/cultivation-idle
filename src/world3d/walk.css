@@ -699,3 +699,52 @@
 .walk-mode:has(.room-touch) .walk-help:not(:has(> span + span)) { display: none; }
 .walk-mode:has(.room-touch) .walk-help,
 .walk-mode:has(.room-touch) .room-card { bottom: calc(186px + env(safe-area-inset-bottom)); }
+
+/* A piece in your hands (RoomMode.tsx): what it is, whether it can stand where it is shown and why
+   not, and Turn, Place here and Cancel, along the bottom where a thumb reaches them. */
+.room-hold {
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 24px));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: rgba(14, 17, 19, 0.92);
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  color: var(--text);
+}
+.room-hold-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.room-hold-buttons button { flex: 1 1 auto; min-height: 48px; min-width: 88px; }
+/* A room an older version walled in: what cannot be reached, and Clear the way. */
+.room-blocked {
+  left: calc(18px + env(safe-area-inset-left));
+  top: calc(130px + var(--clear-top));
+  width: min(320px, calc(100% - 36px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: rgba(14, 17, 19, 0.92);
+  border: 1px solid rgba(201, 162, 74, 0.45);
+  color: var(--text);
+}
+.room-arrange-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.room-arrange.folded { max-height: none; }
+/* On a phone the list is a sheet along the bottom, low enough that the room (drawn whole while you
+   arrange) shows above it, and the bar of a piece in your hands takes its place there. */
+@media (max-width: 760px) {
+  .room-arrange {
+    top: auto;
+    right: calc(12px + env(safe-area-inset-right));
+    left: calc(12px + env(safe-area-inset-left));
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: 38vh;
+  }
+  .room-blocked { top: calc(130px + var(--clear-top)); }
+}

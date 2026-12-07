@@ -83,7 +83,7 @@ import { breakSetbackCapHours, BREAKTHROUGH_PER_TRY, BREAKTHROUGH_TRY_CAP, faile
 import { mirrorAnswerable, summonDemons, trialDifficulty, trialResolve } from '../../engine/systems/heartDemon';
 import { GRAZE, setbackCapHours } from '../../engine/systems/tribulation';
 import { soulKeepsPct } from '../../data/soul';
-import { useSettings } from '../../platform/settings';
+import { useOutdoor } from '../../platform/edition';
 import { StatsAsk } from '../StatsField';
 import { BeyondHeaven } from '../BeyondHeaven';
 import { ImmortalPowers } from '../ImmortalPowers';
@@ -1022,7 +1022,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
   const selected = s.breakthroughPicks;
   const setSelected = (ids: string[]) => game.setBreakthroughPicks(ids);
   const next = REALMS[s.player.realm + 1];
-  const walkOn = useSettings().walking;
+  const walkOn = useOutdoor();
 
   if (!nextRealmAvailable(s)) {
     return (

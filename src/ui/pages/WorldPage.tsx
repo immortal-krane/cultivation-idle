@@ -17,7 +17,7 @@ import { foundTheGate } from '../../engine/systems/worldBelow';
 import { BELOW_OPENS } from '../../data/worldBelow';
 import { UPPER_MAP, UPPER_OPENS } from '../../data/upperMap';
 import { realmTitle } from '../../data/realms';
-import { useSettings } from '../../platform/settings';
+import { useOutdoor } from '../../platform/edition';
 import { MerchantRounds } from '../Merchants';
 import { useGame } from '../useGame';
 import { CursePanel } from '../CursePanel';
@@ -48,7 +48,8 @@ const WalkMode = lazy(() => import('../../world3d/WalkMode'));
 /** `region`: a place to open on, its sheet up (a town's market, a land's wild goods), as a Go button names it (ui/go.ts). */
 export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'combat' | 'martial', at?: string) => void; region?: string }) {
   const game = useGame();
-  const walkOn = useSettings().walking;
+  // Walking out of doors: not on itch, where the cave abode is the only 3D place (platform/edition.ts).
+  const walkOn = useOutdoor();
   const s = game.state;
   const [sheet, setSheet] = useState<Sheet | null>(opening && REGION_MAP_BY_ID[opening] ? { kind: 'place', region: opening } : null);
   const [walking, setWalking] = useState(false);

@@ -1,6 +1,6 @@
 import { advance, Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { ageText, lessonBlocker } from '../engine/systems/clan';
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import * as THREE from 'three';
 import { loadGltf } from './gltf';
@@ -10,7 +10,7 @@ import { SKILL_ACTIONS } from '../data/skills';
 import { COMPANION_BY_ID } from '../data/companions';
 import { PlotCard } from '../ui/pages/ArtisanPanels';
 import { DECOR, fieldPlots, FURNITURE, OWN_PER_ROOM, ROOM_D, ROOM_ENTRY, ROOM_W, roomName, roomSolids, roomsOpen, standBlocker, WALL_H, type FurnitureKind, type Furnishing, type RoomKey } from '../data/abodeRooms';
-import { furnitureModifierSources, LAYOUTS_MAX, layoutMissing, roomLayouts, roomPieces } from '../engine/systems/furniture';
+import { furnitureModifierSources, LAYOUTS_MAX, layoutMissing, moveBlocker, placeBlocker, roomCutOff, roomLayouts, roomPieces } from '../engine/systems/furniture';
 import { beastLevel, companionSlotCount, findBeast } from '../engine/systems/beasts';
 import { affinity, timeCheck } from '../engine/systems/companions';
 import { growthTarget, isPlotReady, plotCount } from '../engine/systems/farming';
@@ -29,7 +29,7 @@ import { useRoomKeys } from './roomKeys';
 import { RoomTouch } from './TouchControls';
 import { useFingers } from './pointer';
 import { InkPass } from './InkPass';
-import type { Walker } from './walker';
+import type { FigureWalker } from './walker';
 import { startPlay, type HandPlay } from './handGames';
 import { HandWork, StationFx } from './HandWork';
 import { HAND_WORDS, STATION_OF, stationView, type HandSkill } from './handStations';
@@ -73,7 +73,14 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   const [room, setRoom] = useState<RoomKey>('hall');
   const [arranging, setArranging] = useState(false);
   const [holding, setHolding] = useState<Holding | null>(null);
+  // Where a held piece would go down: shown before it is set down, chosen by pointing (a mouse) or
+  // by a tap (a finger, which sets nothing down until Place here), or in front of you (the keys).
+  const [aim, setAim] = useState<{ x: number; z: number } | null>(null);
+  // Where you stand, moved each frame by the scene: a piece must not go down on you or shut you in.
+  const me = useRef<Mover>({ x: ROOM_ENTRY.x, y: 0, z: ROOM_ENTRY.z, vx: 0, vy: 0, vz: 0, facing: 0, grounded: true });
   const [layoutName, setLayoutName] = useState('');
+  // The list beside the room while arranging; folded away, the whole room shows (on a phone, most of it is under the list).
+  const [listOpen, setListOpen] = useState(true);
   // Whoever you have stopped to talk to, by their key (residents.ts), while their card is open.
   const [talking, setTalking] = useState<string | null>(null);
   // The station you are working at by hand, by its piece in the room, and the game under way there
@@ -111,9 +118,34 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   const changed = !!s.abode.placed?.[room];
 
   const turn = useCallback(() => setHolding((h) => (h ? { ...h, rot: (h.rot + Math.PI / 2) % (Math.PI * 2) } : h)), []);
+  /** Lets go of what you hold. Nothing has moved until it is set down, so the piece is where it was. */
+  const letGo = useCallback(() => {
+    setHolding(null);
+    setAim(null);
+  }, []);
   const putAway = () => {
     if (holding?.index !== undefined) game.storeFurniture(room, holding.index);
-    setHolding(null);
+    letGo();
+  };
+  const pickUp = (index: number) => {
+    const p = pieces[index];
+    setHolding({ kind: p.kind, index, rot: p.rot });
+    // Shown where it stands, so the preview is there at once and Place here alone would only turn it.
+    setAim({ x: p.x, z: p.z });
+  };
+  const standing = () => ({ x: me.current.x, z: me.current.z });
+  /** Why the held piece cannot go down at `at`, or null: the same rule that sets it down (furniture.ts). */
+  const whyNot = (at: { x: number; z: number } | null): string | null => {
+    if (!holding || !at) return null;
+    return holding.index !== undefined ? moveBlocker(s, room, holding.index, at.x, at.z, holding.rot, standing()) : placeBlocker(s, room, holding.itemId!, at.x, at.z, holding.rot, standing());
+  };
+  const blocked = whyNot(aim);
+  // A room walled in before the way through was checked (an older version): it says what it cuts off.
+  const cut = roomCutOff(s, room);
+  /** The floor a step and a bit in front of you, on the grid: for the keys, which cannot point. */
+  const inFront = () => {
+    const m = me.current;
+    setAim({ x: snap(m.x + Math.sin(m.facing) * 1.4), z: snap(m.z + Math.cos(m.facing) * 1.4) });
   };
 
   // What is in your hands, for the keys below (Escape and R mean something else while it is).
@@ -133,10 +165,10 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   }, [working]);
   const escape = useCallback(() => {
     if (workingRef.current !== null) setWorking(null);
-    else if (holdingRef.current) setHolding(null);
+    else if (holdingRef.current) letGo();
     else if (talkingRef.current) setTalking(null);
     else onLeave();
-  }, [onLeave, setHolding, setTalking, setWorking]);
+  }, [onLeave, letGo, setTalking, setWorking]);
   const other = useCallback(
     (code: string) => {
       if (code !== 'KeyR' || !holdingRef.current) return false;
@@ -147,11 +179,13 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   );
   useRoomKeys(held, escape, other);
 
-  /** Sets the held piece down at (x, z), if it may stand there; it stays in your hands if not. */
+  /** Sets the held piece down at (x, z), if it may stand there; it stays in your hands if not, and the bar says why. */
   const drop = (x: number, z: number) => {
     if (!holding) return;
-    const ok = holding.index !== undefined ? game.moveFurniture(room, holding.index, x, z, holding.rot) : game.placeFurniture(room, holding.itemId!, x, z, holding.rot);
-    if (ok) setHolding(null);
+    setAim({ x, z });
+    if (whyNot({ x, z })) return;
+    const ok = holding.index !== undefined ? game.moveFurniture(room, holding.index, x, z, holding.rot, standing()) : game.placeFurniture(room, holding.itemId!, x, z, holding.rot, standing());
+    if (ok) letGo();
   };
 
   return createPortal(
@@ -179,7 +213,11 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
             still={settings.reducedMotion}
             arranging={arranging}
             holding={holding}
-            onPick={(index) => setHolding({ kind: pieces[index].kind, index, rot: pieces[index].rot })}
+            aim={aim}
+            fits={!blocked}
+            me={me}
+            onAim={setAim}
+            onPick={pickUp}
             onDrop={drop}
           />
         </Canvas>
@@ -196,7 +234,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
           aria-pressed={arranging}
           onClick={() => {
             setArranging((a) => !a);
-            setHolding(null);
+            letGo();
             setTalking(null);
           }}
         >
@@ -216,7 +254,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
               aria-pressed={r === room}
               onClick={() => {
                 setRoom(r);
-                setHolding(null);
+                letGo();
                 setTalking(null);
               }}
             >
@@ -225,29 +263,63 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
           ))}
         </nav>
       )}
-      {arranging && (
-        <aside className="walk-hud room-arrange" aria-label="Arranging the room">
-          {holding ? (
-            <>
-              <strong>{FURNITURE[holding.kind].name}</strong>
-              <span className="text-sm">Click the floor to set it down. Green where it can stand.</span>
-              <div className="row wrap">
-                <button type="button" className="small" onClick={turn}>
-                  Turn <kbd>R</kbd>
-                </button>
-                {holding.index !== undefined && pieces[holding.index]?.own && (
-                  <button type="button" className="small" onClick={putAway}>
-                    Put away
-                  </button>
-                )}
-                <button type="button" className="small" onClick={() => setHolding(null)}>
-                  Cancel <kbd>Esc</kbd>
-                </button>
-              </div>
-            </>
-          ) : (
-            <span className="text-sm">Click a piece to pick it up, or place one of your own.</span>
-          )}
+      {cut.length > 0 && !holding && (
+        <aside className="walk-hud room-blocked" aria-label="The way is blocked">
+          <span className="text-sm" role="status">
+            You cannot walk to the {cut.map((n) => n.toLowerCase()).join(', ')} from the doorway: furniture stands in the way.
+          </span>
+          <ConfirmButton className="small primary" question={`Open the way through ${roomName(room)}? As few of your own pieces as will do go back to your Storage Ring; nothing is lost.`} confirm="Clear the way" onConfirm={() => game.clearTheWay(room)}>
+            Clear the way
+          </ConfirmButton>
+        </aside>
+      )}
+      {arranging && holding && (
+        <aside className="walk-hud room-hold" aria-label={`Holding the ${FURNITURE[holding.kind].name.toLowerCase()}`}>
+          <strong>{FURNITURE[holding.kind].name}</strong>
+          <span className={`text-sm ${blocked ? 'warning-text' : ''}`} role="status" aria-live="polite">
+            {!aim
+              ? touch
+                ? 'Tap the floor where it should stand.'
+                : 'Point at the floor where it should stand, or put it in front of you.'
+              : blocked
+                ? `It cannot stand there. ${blocked}`
+                : touch
+                  ? 'It can stand there. Place it, or tap somewhere else.'
+                  : 'It can stand there. Click to set it down.'}
+          </span>
+          <div className="room-hold-buttons">
+            <button type="button" onClick={turn}>
+              Turn <kbd>R</kbd>
+            </button>
+            {!touch && (
+              <button type="button" onClick={inFront}>
+                In front of me
+              </button>
+            )}
+            <button type="button" className="primary" disabled={!aim || !!blocked} onClick={() => aim && drop(aim.x, aim.z)}>
+              Place here
+            </button>
+            {holding.index !== undefined && pieces[holding.index]?.own && (
+              <button type="button" onClick={putAway}>
+                Put away
+              </button>
+            )}
+            <button type="button" onClick={letGo}>
+              Cancel <kbd>Esc</kbd>
+            </button>
+          </div>
+        </aside>
+      )}
+      {arranging && !holding && (
+        <aside className={`walk-hud room-arrange ${listOpen ? '' : 'folded'}`} aria-label="Arranging the room">
+          <div className="room-arrange-top">
+            <span className="text-sm">{touch ? 'Tap a piece to pick it up, or place one of your own.' : 'Click a piece to pick it up, or place one of your own.'}</span>
+            <button type="button" className="small" aria-expanded={listOpen} onClick={() => setListOpen((o) => !o)}>
+              {listOpen ? 'Hide the list' : 'Your furniture'}
+            </button>
+          </div>
+          {listOpen && (
+          <>
           <h3>Your furniture</h3>
           {/* How many of your own the room takes, and how many stand in it (Adorian, 2026-11-30). */}
           <span className="text-sm">
@@ -329,6 +401,8 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
               Put the room back as built
             </ConfirmButton>
           )}
+          </>
+          )}
         </aside>
       )}
       {!arranging && talkingTo && <ResidentCard key={talkingTo.key} who={talkingTo} onClose={() => setTalking(null)} />}
@@ -393,7 +467,8 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
           return <HandWork play={play} onDone={done} onCancel={() => setWorking(null)} />;
         })()
       )}
-      {touch && <RoomTouch held={held} hidden={working !== null} />}
+      {/* Put away while arranging, so a thumb placing a piece cannot walk you off as well (and the list has the bottom). */}
+      {touch && <RoomTouch held={held} hidden={working !== null || arranging} />}
       {!arranging && !talking && working === null && (
         <aside className="walk-hud walk-help">
           <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk · <kbd>Shift</kbd> to run</span>
@@ -405,7 +480,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   );
 }
 
-export function RoomScene({ room, sky, garden, colours, pieces, residents, fields, trophies, onStands = [], focus = null, play, talking, onTalk, held, gender, still, arranging, holding, onPick, onDrop }: {
+export function RoomScene({ room, sky, garden, colours, pieces, residents, fields, trophies, onStands = [], focus = null, play, talking, onTalk, held, gender, still, arranging, holding, aim: aimed, fits: fitsHere, me, onAim, onPick, onDrop }: {
   /** Which room, for the tests' hook: one of the abode's, or a town's building. */
   room: string;
   /** The view through the window, if the room has one (windowView.ts), and a garden's grass for a floor. */
@@ -428,6 +503,13 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
   still: boolean;
   arranging: boolean;
   holding: Holding | null;
+  /** Where the held piece is shown, and whether it may stand there (RoomMode says, by furniture.ts's rule). */
+  aim?: { x: number; z: number } | null;
+  fits?: boolean;
+  /** Where you stand, kept by whoever asks where a piece may go. */
+  me?: RefObject<Mover>;
+  /** A spot chosen without setting it down: a finger's tap, which only shows the piece there. */
+  onAim?: (at: { x: number; z: number }) => void;
   onPick: (index: number) => void;
   onDrop: (x: number, z: number) => void;
 }) {
@@ -435,9 +517,14 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
   const ground = useMemo<Ground>(() => ({ height: () => 0, waterLevel: -10, solids: roomSolids(pieces) }), [pieces]);
   // Where the figure stands, moved each frame below; the figure reads it through a walker's shape,
   // neither riding nor striking.
-  const body = useRef<Mover>({ x: ROOM_ENTRY.x, y: 0, z: ROOM_ENTRY.z, vx: 0, vy: 0, vz: 0, facing: 0, grounded: true });
+  const own = useRef<Mover>({ x: ROOM_ENTRY.x, y: 0, z: ROOM_ENTRY.z, vx: 0, vy: 0, vz: 0, facing: 0, grounded: true });
+  const body = me ?? own;
+  // A room opened (or another stepped into) starts you at its door.
+  useLayoutEffect(() => {
+    body.current = { x: ROOM_ENTRY.x, y: 0, z: ROOM_ENTRY.z, vx: 0, vy: 0, vz: 0, facing: 0, grounded: true };
+  }, [body]);
   const walker = useMemo(
-    () =>
+    (): FigureWalker =>
       ({
         get mover() {
           return body.current;
@@ -445,12 +532,19 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
         // Indoors the sword stays in its scabbard and no guard is up; the figure reads these every frame.
         ...figureAtRest(),
         ground,
-      }) as unknown as Walker,
+      }),
     [ground],
   );
   // Each frame: the figure moves, and the camera keeps above and in front of it, looking in. The
   // room stays in view: the camera drifts a little after the figure, never far from the middle.
-  const { camera } = useThree();
+  const { camera, size } = useThree();
+  // On a narrow screen (a phone held upright) the room is wider than the view: walking, the camera
+  // keeps nearer over you so you stay in it; arranging, it draws back until the whole room shows, so
+  // every piece can be reached with a finger (2026-12-06: the side pieces were off the screen).
+  const aspect = size.width / Math.max(1, size.height);
+  const halfWide = Math.atan(Math.tan(((camera as THREE.PerspectiveCamera).fov ?? 40) * (Math.PI / 360)) * aspect);
+  const back = arranging ? Math.min(3, Math.max(1, (ROOM_W / 2 + 0.6) / (Math.hypot(10.5, 12.5) * Math.tan(halfWide)))) : 1;
+  const follow = aspect < 1 ? 0.9 : 0.45;
   // Cards and sprites (a beast with no model, a ripe crop's icon) are kept out of the ink, on a layer
   // of their own that the camera has to be told to draw, as the walk's is (WalkScene.tsx).
   useEffect(() => {
@@ -477,14 +571,24 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
     }
     body.current = step(body.current, held.current ?? { forward: 0, right: 0, sprint: false, jump: false }, 0, dt, ground);
     const m = body.current;
-    camera.position.lerp(camAim.set(m.x * 0.45, 10.5, m.z * 0.35 - 12.5), k);
-    look.current.lerp(camAim.set(m.x * 0.6, 0.8, m.z * 0.5 + 0.6), k);
+    if (back > 1) {
+      // The whole room, from further back and square on.
+      camera.position.lerp(camAim.set(0, 10.5 * back, 0.6 - 13.1 * back), k);
+      look.current.lerp(camAim.set(0, 0.4, 0.6), k);
+    } else {
+      camera.position.lerp(camAim.set(m.x * follow, 10.5, m.z * 0.35 - 12.5), k);
+      look.current.lerp(camAim.set(m.x * Math.max(0.6, follow), 0.8, m.z * 0.5 + 0.6), k);
+    }
     camera.lookAt(look.current);
   });
-  // Where the pointer is on the floor, for a piece in your hands.
-  const [aim, setAim] = useState<{ x: number; z: number } | null>(null);
+  // Where the pointer is on the floor, for a piece in your hands: the room's own say (aimed) when given.
+  const [pointed, setPointed] = useState<{ x: number; z: number } | null>(null);
+  const aim = aimed !== undefined ? aimed : pointed;
+  const setAim = onAim ?? setPointed;
+  // How the floor was last pressed: a mouse sets a piece down with its click, a finger only shows it.
+  const pressedWith = useRef('mouse');
   const ghost: Furnishing | null = holding && aim ? { kind: holding.kind, x: aim.x, z: aim.z, rot: holding.rot, own: holding.index === undefined || pieces[holding.index]?.own } : null;
-  const fits = ghost ? standBlocker(pieces, ghost, holding?.index ?? -1) === null : false;
+  const fits = ghost ? (fitsHere ?? standBlocker(pieces, ghost, holding?.index ?? -1) === null) : false;
   const plotOf = useMemo(() => fieldPlots(pieces), [pieces]);
   // For the tests: the figure, the furniture, and a frame drawn on demand (a hidden page draws none).
   useEffect(() => {
@@ -501,11 +605,19 @@ export function RoomScene({ room, sky, garden, colours, pieces, residents, field
           rotation={[-Math.PI / 2, 0, 0]}
           position={[0, 0.01, 0]}
           visible={false}
-          onPointerMove={(e: ThreeEvent<PointerEvent>) => setAim({ x: snap(e.point.x), z: snap(e.point.z) })}
+          onPointerMove={(e: ThreeEvent<PointerEvent>) => {
+            if (e.nativeEvent.pointerType === 'mouse') setAim({ x: snap(e.point.x), z: snap(e.point.z) });
+          }}
+          onPointerDown={(e: ThreeEvent<PointerEvent>) => {
+            pressedWith.current = e.nativeEvent.pointerType;
+          }}
           onClick={(e: ThreeEvent<MouseEvent>) => {
             if (!holding) return;
             e.stopPropagation();
-            onDrop(snap(e.point.x), snap(e.point.z));
+            const at = { x: snap(e.point.x), z: snap(e.point.z) };
+            // A finger shows the piece there first; Place here sets it down (RoomMode).
+            if (pressedWith.current === 'mouse') onDrop(at.x, at.z);
+            else setAim(at);
           }}
         >
           <planeGeometry args={[ROOM_W, ROOM_D]} />

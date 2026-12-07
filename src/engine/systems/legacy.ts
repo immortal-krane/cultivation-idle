@@ -1,6 +1,8 @@
 import { impActiveOf } from './imprints';
 import { noteFinishedBodies } from './imprintExtras';
 import { holdForRetreat } from './imprintLife';
+import { ABODE_LOCATIONS } from '../../data/abode';
+import { DECOR } from '../../data/abodeRooms';
 import { longevityScale } from '../../data/lifespan';
 import { ITEMS } from '../../data/items';
 import { keepRacesFound } from './races';
@@ -255,6 +257,19 @@ export function chooseVow(g: GameContext, id: string | null): boolean {
   return true;
 }
 
+/** The abode as rebirth sees it: what Soul-Bound Abode carries (rebirthState), and the furniture in the ring it does not. */
+export function abodeCarried(state: GameState): { where: string; rooms: number; expansions: number; standing: number; layouts: number; stored: number } {
+  const a = state.abode;
+  return {
+    where: ABODE_LOCATIONS.find((l) => l.id === a.location)?.name ?? a.location,
+    rooms: Object.values(a.rooms).filter((n) => (n ?? 0) > 0).length,
+    expansions: a.expansions,
+    standing: Object.values(a.placed ?? {}).reduce((n, room) => n + (room ?? []).filter((p) => p.own).length, 0),
+    layouts: Object.values(a.layouts ?? {}).reduce((n, list) => n + (list ?? []).length, 0),
+    stored: DECOR.reduce((n, d) => n + (state.bank[d.itemId] ?? 0), 0),
+  };
+}
+
 export interface RebirthLedger {
   keep: string[];
   lose: string[];
@@ -301,7 +316,15 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   (has('rememberedManuals') ? keep : lose).push(plural(p.learnedManuals.length, 'cultivation manual'));
   (has('rememberedTechniques') ? keep : lose).push(plural(p.learnedTechniques.length, 'combat technique'));
   if (state.physique.learned.length) (has('rememberedTechniques') ? keep : lose).push(plural(state.physique.learned.length, 'forging method') + ' for forged bodies');
-  (has('soulBoundAbode') ? keep : lose).push(state.arcs?.town ? 'Your cave abode, its rooms and the town below it' : 'Your cave abode and its rooms');
+  // Said in full, from what rebirthState keeps (2026-12-06: the line said "its rooms", and a player
+  // could not tell their furniture and layouts went with it, or that furniture in the ring did not).
+  const abode = abodeCarried(state);
+  if (has('soulBoundAbode')) {
+    keep.push(`Your cave abode: ${abode.where}${abode.rooms ? `, ${plural(abode.rooms, 'room')}` : ''}${abode.expansions ? `, ${plural(abode.expansions, 'expansion')}` : ''}${abode.standing ? `, ${plural(abode.standing, 'piece')} of your own furniture where it stands` : ''}${abode.layouts ? ` and ${plural(abode.layouts, 'saved layout')}` : ''}${state.arcs?.town ? ', and the town below it' : ''}`);
+    if (abode.stored) lose.push(`${plural(abode.stored, 'piece')} of furniture in your Storage Ring: only what stands in the abode is kept. Set it out before you go`);
+  } else {
+    lose.push(`Your cave abode${abode.rooms ? `, its ${plural(abode.rooms, 'room')}` : ''}${abode.standing ? `, ${plural(abode.standing, 'piece')} of your own furniture in it` : ''}${abode.layouts ? `, ${plural(abode.layouts, 'saved layout')}` : ''}${state.arcs?.town ? ' and the town below it' : ''}: the next life starts in ${ABODE_LOCATIONS[0].name}`);
+  }
   if (state.arcs && Object.values(state.arcs.inner).some((n) => n > 0)) (has('soulBoundAbode') ? keep : lose).push('The world inside you');
   if ((state.soul?.rank ?? 0) > 0) lose.push('Soul cultivation (its worth is in the imprints)');
   if (state.trials.done.length) lose.push(`${plural(state.trials.done.length, 'realm trial')} and the cultivation they gave`);

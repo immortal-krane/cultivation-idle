@@ -3,7 +3,7 @@ import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { seatHeight } from './riding';
 import { playFor, playMove, useRiggedModel } from './riggedModel';
-import type { Walker } from './walker';
+import type { FigureWalker } from './walker';
 import { inHand } from './sword';
 import { SwordRig } from './swordDriver';
 import { useGear } from './swordGear';
@@ -18,7 +18,7 @@ import { swordWant } from './swordPlay';
 
 export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, onFail }: {
   url: string;
-  walker: Walker;
+  walker: FigureWalker;
   ramp: THREE.Texture;
   still: boolean;
   /** Carries the jian (sword.ts): on the sword path. Otherwise the sword and scabbard are not drawn. */

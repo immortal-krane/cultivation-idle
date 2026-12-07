@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The cave abode's placing rules (../AbodeEdit.cs) against the website's answers (shared/vectors/abode-place.json),
+       and a save moved through them. Uses the Steam client's own JSON and checksum (STEAM_CORE: its Assets/Scripts/Core).
+       Run: dotnet run -p:SteamCore=(that folder), then the arguments vectors and the shared folder. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SteamCore Condition="'$(SteamCore)' == ''">../../../unity/AscendantDaoSteam/Assets/Scripts/Core</SteamCore>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../AbodeEdit.cs" />
+    <Compile Include="$(SteamCore)/Json.cs;$(SteamCore)/JsNumber.cs;$(SteamCore)/Crossplay.cs" />
+  </ItemGroup>
+</Project>

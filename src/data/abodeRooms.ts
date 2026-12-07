@@ -277,14 +277,112 @@ export function overlaps(a: Footprint, b: Footprint, pad = 0): boolean {
  * other solid piece in the room, and clear of the doorway so you can always come in. `ignore` is
  * the piece's own place in the room when it is being moved.
  */
+/** How far a piece keeps from the point you come in at. */
+const DOOR_CLEAR = 0.6;
+
 export function standBlocker(layout: Furnishing[], piece: Furnishing, ignore = -1): string | null {
   const fp = footprint(piece);
   if (cornersOf(fp).some((c) => Math.abs(c.x) > ROOM_W / 2 || Math.abs(c.z) > ROOM_D / 2)) return 'It would go through a wall.';
-  if (within(ROOM_ENTRY.x, ROOM_ENTRY.z, fp, 0.6)) return 'It would block the doorway.';
+  if (within(ROOM_ENTRY.x, ROOM_ENTRY.z, fp, DOOR_CLEAR)) return 'It would block the doorway.';
   if (!FURNITURE[piece.kind].solid) return null;
   for (let i = 0; i < layout.length; i++) {
     if (i === ignore || !FURNITURE[layout[i].kind].solid) continue;
     if (overlaps(fp, footprint(layout[i]))) return `It would stand in the ${FURNITURE[layout[i].kind].name.toLowerCase()}.`;
   }
+  return null;
+}
+
+// ── The way through a room ──────────────────────────────────────────────────────────────────────
+//
+// A piece can fit its own floor and still, with others, wall off the doorway or a station: three
+// pieces each clear of the next, side by side across the room (2026-12-06). So every placing also
+// asks whether you can still walk from the doorway to everything you go up to, and to yourself.
+
+/** Pieces you walk up to: a station worked by hand, a spirit field, a treasure stand. */
+export const REACHED: ReadonlySet<FurnitureKind> = new Set<FurnitureKind>(['cauldron', 'anvil', 'desk', 'stove', 'arrayDisc', 'workbench', 'glyphStone', 'field', 'stand']);
+/** The figure's own width (controller.ts BODY_RADIUS), and how near it must stand to work a piece. */
+const BODY = 0.4;
+const ARM = 0.6;
+const CELL = 0.25;
+/** The numbers above and the doorway's clearance, for the Steam client's port (shared/layout/abode.json). */
+export const PLACE_RULES = { body: BODY, arm: ARM, cell: CELL, door: DOOR_CLEAR } as const;
+const NX = Math.round(ROOM_W / CELL);
+const NZ = Math.round(ROOM_D / CELL);
+
+/** The floor you can walk from the doorway, one cell a quarter metre. */
+function walkable(layout: Furnishing[]): Uint8Array {
+  const solids = layout.filter((p) => FURNITURE[p.kind].solid).map(footprint);
+  const free = (i: number, j: number) => {
+    const x = -ROOM_W / 2 + (i + 0.5) * CELL;
+    const z = -ROOM_D / 2 + (j + 0.5) * CELL;
+    if (Math.abs(x) > ROOM_W / 2 - BODY || Math.abs(z) > ROOM_D / 2 - BODY) return false;
+    return !solids.some((s) => within(x, z, s, BODY));
+  };
+  const seen = new Uint8Array(NX * NZ);
+  const si = Math.floor((ROOM_ENTRY.x + ROOM_W / 2) / CELL);
+  const sj = Math.floor((ROOM_ENTRY.z + ROOM_D / 2) / CELL);
+  if (!free(si, sj)) return seen;
+  const queue = [si + sj * NX];
+  seen[queue[0]] = 1;
+  while (queue.length) {
+    const c = queue.pop()!;
+    const i = c % NX;
+    const j = (c - i) / NX;
+    for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+      if (a < 0 || b < 0 || a >= NX || b >= NZ || seen[a + b * NX] || !free(a, b)) continue;
+      seen[a + b * NX] = 1;
+      queue.push(a + b * NX);
+    }
+  }
+  return seen;
+}
+
+/** Whether some walkable floor lies within `pad` of the footprint. */
+function touches(seen: Uint8Array, fp: Footprint, pad: number): boolean {
+  const r = Math.max(fp.hw, fp.hd) + pad;
+  const i0 = Math.max(0, Math.floor((fp.x - r + ROOM_W / 2) / CELL));
+  const i1 = Math.min(NX - 1, Math.floor((fp.x + r + ROOM_W / 2) / CELL));
+  const j0 = Math.max(0, Math.floor((fp.z - r + ROOM_D / 2) / CELL));
+  const j1 = Math.min(NZ - 1, Math.floor((fp.z + r + ROOM_D / 2) / CELL));
+  for (let j = j0; j <= j1; j++)
+    for (let i = i0; i <= i1; i++) {
+      if (seen[i + j * NX] && within(-ROOM_W / 2 + (i + 0.5) * CELL, -ROOM_D / 2 + (j + 0.5) * CELL, fp, pad)) return true;
+    }
+  return false;
+}
+
+/**
+ * What in a room cannot be walked to from the doorway: each piece you go up to, by its place in the
+ * room, and whether `me` (where you stand) is shut away from the door.
+ */
+export function cutOff(layout: Furnishing[], me?: { x: number; z: number }): { pieces: number[]; me: boolean } {
+  const seen = walkable(layout);
+  const pieces: number[] = [];
+  layout.forEach((p, i) => {
+    if (REACHED.has(p.kind) && !touches(seen, footprint(p), BODY + ARM)) pieces.push(i);
+  });
+  const shut = !!me && !touches(seen, { x: me.x, z: me.z, hw: 0, hd: 0, rot: 0 }, 0.5);
+  return { pieces, me: shut };
+}
+
+/**
+ * Why a piece cannot stand here once the rest of the room is counted, or null: standBlocker's rules,
+ * then the way through. Only what this piece newly cuts off counts, so a room an older version let
+ * you wall in can still be rearranged a piece at a time (and Clear the way, furniture.ts, opens it).
+ */
+export function placeProblem(layout: Furnishing[], piece: Furnishing, ignore = -1, me?: { x: number; z: number }): string | null {
+  const own = standBlocker(layout, piece, ignore);
+  if (own) return own;
+  if (me && FURNITURE[piece.kind].solid && within(me.x, me.z, footprint(piece), BODY - 0.1)) return 'You are standing there.';
+  const after = ignore >= 0 ? layout.map((p, i) => (i === ignore ? piece : p)) : [...layout, piece];
+  const was = cutOff(layout, me);
+  const now = cutOff(after, me);
+  if (now.me && !was.me) return 'It would shut you in, away from the doorway.';
+  const at = ignore >= 0 ? ignore : layout.length;
+  const lost = now.pieces.filter((i) => !was.pieces.includes(i));
+  if (lost.includes(at)) return 'You could not walk up to it there.';
+  if (lost.length) return `It would block the way to the ${FURNITURE[after[lost[0]].kind].name.toLowerCase()}.`;
+  // The doorway itself: walled in from the room, whatever is left reachable.
+  if (walkable(after).every((v) => !v) && !walkable(layout).every((v) => !v)) return 'It would block the doorway.';
   return null;
 }

@@ -8,7 +8,7 @@ import { standTreasures } from '../world3d/trophies';
 import { newSimGame } from './balance/sim';
 import { computeTotals } from './modifiers';
 import { deserialize } from './save';
-import { furnitureModifierSources, LAYOUTS_MAX, layoutMissing, pairsMade, roomLayouts, roomPieces } from './systems/furniture';
+import { furnitureModifierSources, LAYOUTS_MAX, layoutMissing, pairsMade, roomCutOff, roomLayouts, roomPieces } from './systems/furniture';
 import { addItem, itemCount, removeItem } from './systems/inventory';
 
 // Furniture in the cave abode's rooms (systems/furniture.ts): yours placed from the Storage Ring
@@ -208,5 +208,34 @@ describe('layouts of a room', () => {
     game.deleteRoomLayout('hall', 0);
     expect(roomLayouts(game.state, 'hall').map((l) => l.name)).toEqual(['Layout 1', 'Layout 2']);
     expect(roomLayouts(deserialize(JSON.stringify(game.state)), 'hall')).toHaveLength(2);
+  });
+});
+
+describe('a room walled in by an older version', () => {
+  it('Clear the way opens it, putting back as few of yours as will do, and loses none', () => {
+    const game = newSimGame(5);
+    const s = game.state;
+    const screen = DECOR_BY_KIND.screen!.itemId;
+    const lanternItem = DECOR_BY_KIND.lantern!.itemId;
+    const before = { screen: itemCount(s, screen), lantern: itemCount(s, lanternItem) };
+    // As the old rule allowed: four pieces each clear of the next, across the room before the stove.
+    s.abode.placed = {
+      hall: [
+        ...ROOM_LAYOUT.hall.map((p) => ({ ...p })),
+        { kind: 'screen', x: 4.6, z: 3.35, rot: Math.PI / 2, own: true },
+        { kind: 'screen', x: 4.6, z: 0.5, rot: Math.PI / 2, own: true },
+        { kind: 'screen', x: 4.6, z: -2.35, rot: Math.PI / 2, own: true },
+        { kind: 'lantern', x: 4.6, z: -4.2, rot: 0, own: true },
+      ],
+    };
+    expect(roomCutOff(s, 'hall')).toEqual(['Stove']);
+    game.clearTheWay('hall');
+    expect(roomCutOff(s, 'hall')).toEqual([]);
+    const own = roomPieces(s, 'hall').filter((p) => p.own);
+    // One piece put away opens it; the other three stay where they stood.
+    expect(own).toHaveLength(3);
+    const back = itemCount(s, screen) - before.screen + itemCount(s, lanternItem) - before.lantern;
+    expect(back).toBe(1);
+    expect(s.log.at(-1)?.text).toMatch(/The way through Main Hall is clear\. Back in your Storage Ring: /);
   });
 });
