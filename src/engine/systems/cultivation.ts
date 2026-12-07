@@ -1,3 +1,5 @@
+import { wallClock } from '../clock';
+import { noteWeekRealm } from './weekRealm';
 import { ironAfterBreakthrough } from './imprintBody';
 import { familiarDose, noteFamiliarDose } from './imprintLife';
 import { dawnChance, keepSparePill, spendDawn } from './imprintExtras';
@@ -682,6 +684,7 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
   noteGrades(s);
   ironAfterBreakthrough(s);
   p.realm++;
+  noteWeekRealm(s, p.realm, p.realm - 1, wallClock());
   p.stage = 0;
   // A new realm eases the price of burning life by half (hentaiko, 2026-12-05); the years burned stay gone.
   easeBurnPrice(s);

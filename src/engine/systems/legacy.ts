@@ -479,7 +479,7 @@ export function rebirthState(old: GameState): GameState | null {
     // Your place in a hall of other players belongs to the account, not to this life.
     hallLevel: old.hallLevel,
     // So is what the server has already paid this cultivator: a reward handed back after rebirth is not paid twice.
-    online: { ...fresh.online, receipts: old.online.receipts },
+    online: { ...fresh.online, receipts: old.online.receipts, ...(old.online.weekRealm ? { weekRealm: { ...old.online.weekRealm } } : {}) },
     log: old.log,
     divination: old.divination,
     worldBoss: old.worldBoss,

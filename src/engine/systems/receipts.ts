@@ -8,6 +8,7 @@ import { addItem } from './inventory';
 import { receiveGift } from './gifts';
 import { earnHallReward } from './sectHall';
 import { amount } from '../numText';
+import { realmForWeek, sectWeekOf } from './weekRealm';
 
 // Rewards that can never go missing (supabase/migrations/019_reward_receipts.sql). The server hands a
 // receipt for every gift opened and every sect share claimed. The reward goes into the save, the save
@@ -49,19 +50,23 @@ export function payReceipt(ctx: GameContext, r: Receipt, now: number): string | 
   const s = ctx.state;
   if (receiptPaid(s, r.id)) return null;
   let said: string;
+  // Shares are worth the realm held the week they were earned, never more than now (audit F8). Gifts
+  // follow the receiver's realm, as they always have.
+  const at = Date.parse(r.at);
+  const earnedAt = realmForWeek(s, r.week ?? (Number.isFinite(at) ? sectWeekOf(at) : null));
   switch (r.kind) {
     case 'gift':
       said = receiveGift(ctx, r.gift_kind ?? 'envelope', r.gift_line ?? 0, r.from_name ?? 'A friend', now);
       break;
     case 'sect_goal': {
-      const stones = hallGoalReward(s.player.realm);
+      const stones = hallGoalReward(earnedAt);
       earnHallReward(ctx, stones);
       said = `Your share of the sect's weekly goal: ${amount(stones)} spirit stones.`;
       break;
     }
     case 'sect_war': {
       const outcome = r.outcome ?? 'lost';
-      const stones = hallWarReward(s.player.realm, outcome);
+      const stones = hallWarReward(earnedAt, outcome);
       earnHallReward(ctx, stones);
       said = `Last week's sect war (${outcome === 'won' ? 'won' : outcome === 'draw' ? 'a draw' : 'lost'}): ${amount(stones)} spirit stones.`;
       break;
@@ -69,20 +74,20 @@ export function payReceipt(ctx: GameContext, r: Receipt, now: number): string | 
     case 'expedition': {
       const place = r.place ? PLACE_BY_ID[r.place] : null;
       const hours = r.hours ?? place?.hours ?? 4;
-      const stones = expeditionReward(s.player.realm, hours, r.score ?? 0);
+      const stones = expeditionReward(earnedAt, hours, r.score ?? 0);
       earnHallReward(ctx, stones);
       said = `Back from ${place?.name ?? 'an expedition'} (${expeditionScoreText(r.score ?? 0)}): ${amount(stones)} spirit stones.`;
       break;
     }
     case 'sect_order': {
-      const stones = orderReward(s.player.realm);
+      const stones = orderReward(earnedAt);
       earnHallReward(ctx, stones);
       said = `Your share of the week's order${r.order_kind ? ` of ${ORDER_BY_KIND[r.order_kind].name}` : ''}: ${amount(stones)} spirit stones.`;
       break;
     }
     case 'calamity': {
       const fell = r.outcome === 'won';
-      const { stones, itemId } = calamityReward(s.player.realm, r.points ?? 0, fell);
+      const { stones, itemId } = calamityReward(earnedAt, r.points ?? 0, fell);
       earnHallReward(ctx, stones);
       if (itemId) addItem(s, itemId, 1);
       const foe = r.form ? CALAMITY_BY_ID[r.form].name : 'Heaven’s Calamity';

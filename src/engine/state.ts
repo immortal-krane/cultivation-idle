@@ -3020,7 +3020,18 @@ export interface GameState {
    * friends opened today (systems/gifts.ts), and the server receipts this save has already paid
    * (systems/receipts.ts), newest last, so a reward handed back again is never paid twice.
    */
-  online: { ranked: boolean; duels: Record<string, string>; gifts: { day: string; opened: number }; receipts: number[] };
+  online: {
+    ranked: boolean;
+    duels: Record<string, string>;
+    gifts: { day: string; opened: number };
+    receipts: number[];
+    /**
+     * The highest realm reached in each sect week the realm rose (`2026-49`), so a sect or Calamity
+     * share is worth the realm it was earned at (systems/weekRealm.ts, fair-play audit F8). Absent in
+     * older saves, which value shares at the realm held now until the first rise.
+     */
+    weekRealm?: Record<string, number>;
+  };
   /**
    * What the realms past Dao Ancestor have of their own (systems/beyond.ts): the Daos seated on the
    * Dao Throne and the day it was last seated, and your Supreme Dao and how far past the last level;
