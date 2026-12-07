@@ -1076,7 +1076,18 @@ export interface DungeonRecord {
    * A run left part-way (roadmap stage 40, Haru): the floor it stopped on, the vitality you left
    * with and the time it had taken. Resumed without paying the entry again; null when none waits.
    */
-  paused?: { index: number; hp: number; elapsed: number } | null;
+  paused?: {
+    index: number;
+    hp: number;
+    elapsed: number;
+    /** The foe's vitality when you left: coming back is not a fresh foe (fair-play audit F6). */
+    enemyHp?: number;
+    /**
+     * The once-a-fight saves already spent on this floor (`anchor`, `unbroken`, `frame`, `whole`,
+     * `impFrame`, `mind`), so leaving and coming back does not hand them back (fair-play audit F6).
+     */
+    spent?: string[];
+  } | null;
   /** Clears of its chaos version (roadmap stage 61, Release 3). */
   chaosClears?: number;
 }

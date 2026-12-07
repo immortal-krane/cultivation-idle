@@ -1559,8 +1559,37 @@ export function pauseDungeon(state: GameState): string | null {
   const c = state.combat;
   if (a?.type !== 'dungeon' || !c || !DUNGEON_BY_ID[a.dungeonId]) return null;
   const rec = (state.dungeonRecords[a.dungeonId] ??= { clears: 0, fastestSec: null, firstClearClaimed: false });
-  rec.paused = { index: a.index, hp: state.player.hp, elapsed: c.dungeonElapsed };
+  rec.paused = { index: a.index, hp: state.player.hp, elapsed: c.dungeonElapsed, enemyHp: c.enemyHp, spent: spentSaves(c) };
   return a.dungeonId;
+}
+
+/**
+ * The once-a-fight saves this fight has used. Kept with a paused run and put back when it resumes on
+ * the same floor (fair-play audit F6), so a run left and taken up again is the same fight.
+ */
+function spentSaves(c: CombatState): string[] {
+  const out: string[] = [];
+  if (c.anchorHeld) out.push('anchor');
+  if (c.dao?.unbroken) out.push('unbroken');
+  if (c.dao?.frame) out.push('frame');
+  if (c.dao?.wholeAnswered) out.push('whole');
+  if (c.imp?.frame) out.push('impFrame');
+  if (c.imp?.mindUsed) out.push('mind');
+  return out;
+}
+
+function restoreSaves(c: CombatState, spent: readonly string[] | undefined): void {
+  if (!spent?.length) return;
+  const has = (k: string) => spent.includes(k);
+  if (has('anchor')) c.anchorHeld = true;
+  if (has('unbroken')) fightOf(c).unbroken = true;
+  if (has('frame')) fightOf(c).frame = true;
+  if (has('whole')) fightOf(c).wholeAnswered = true;
+  if (has('impFrame') || has('mind')) {
+    c.imp ??= {};
+    if (has('impFrame')) c.imp.frame = true;
+    if (has('mind')) c.imp.mindUsed = true;
+  }
 }
 
 /** Why a run left part-way cannot be taken up again now, or null. */
@@ -1585,6 +1614,11 @@ export function resumeDungeon(g: GameContext, dungeonId: string): boolean {
   s.player.hp = Math.min(s.player.hp, p.hp);
   s.action = { type: 'dungeon', dungeonId, index, runs: 0 };
   s.combat = { ...newCombatState(d.monsters[index]), dungeonElapsed: p.elapsed };
+  // The same foe on the same floor: its wounds and the saves you spent on it stay (fair-play audit F6).
+  if (p.index === index) {
+    if (typeof p.enemyHp === 'number' && Number.isFinite(p.enemyHp) && p.enemyHp > 0) s.combat.enemyHp = Math.min(s.combat.enemyHp, p.enemyHp);
+    restoreSaves(s.combat, p.spent);
+  }
   rec.paused = null;
   g.log(`You go back into the ${d.name}, at floor ${index + 1} of ${d.monsters.length}.`, 'info');
   return true;
