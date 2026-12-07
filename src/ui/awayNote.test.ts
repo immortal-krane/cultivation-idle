@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { awayNoteText } from './AwayHeadline';
+import { awayNoteText } from './awayNote';
 
 // The quiet line over the page after an absence (AwayNote). Past the cap it said "Back after 6d 4h of
 // meditating" while the report a press away counted one day (the whole-game audit, 2026-12-07).
