@@ -19,7 +19,7 @@ import { canDrawGalaxy } from '../../world3d/galaxy/view';
 import { Bar } from '../components';
 import { describeModifier, duration, fmtInt } from '../format';
 import { activeSanctuaries, sanctuaryBonus, sanctuaryName, sanctuarySlots } from '../../engine/systems/sanctuaries';
-import { expeditionBlocker, expeditionCost, expeditionHours, expeditionSlots } from '../../engine/systems/expeditions';
+import { expeditionBlocker, expeditionCost, expeditionHaul, expeditionHours, expeditionSlots } from '../../engine/systems/expeditions';
 import { mainWorldLit } from '../../engine/systems/worlds';
 import { useGame } from '../useGame';
 import { useGo } from '../go';
@@ -229,6 +229,7 @@ function Harbour({ worldKey: key, now }: { worldKey: string; now: number }) {
   const home = worldDev(s, key)?.region ?? '';
   const hours = target ? expeditionHours(home, target.region) : 0;
   const blocker = target ? expeditionBlocker(s, key, target.key, target.region) : 'There is no other lit world to sail to yet.';
+  const haul = target ? expeditionHaul(s, worldStage(s, key), target.region) : null;
   return (
     <div className="col" style={{ gap: 4 }}>
       <strong className="text-sm">Expedition</strong>
@@ -253,7 +254,7 @@ function Harbour({ worldKey: key, now }: { worldKey: string; now: number }) {
             </div>
           )}
           <span className="text-sm muted">
-            {target ? `${hours} hours there and back, for ${fmtInt(expeditionCost(s, hours))} spirit stones. It brings back goods of ${target.region}, insight into its Dao, and sometimes a rare find.` : ''}
+            {target ? `${hours} hours there and back, for ${fmtInt(expeditionCost(s, hours))} spirit stones. It brings back ${haul ? `${haul.qty} ${ITEMS[haul.itemId]?.name ?? haul.itemId}` : `goods of ${target.region}`}, insight into its Dao, and sometimes a rare find.` : ''}
             {blocker ? ` ${blocker}` : ''}
           </span>
         </>

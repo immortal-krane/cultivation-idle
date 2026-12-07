@@ -38,6 +38,7 @@ import { DaoAbilitySlots, DaoCardAbility } from './DaoAbilities';
 import { FavStar } from '../FavStar';
 import { CreatedArtsSection } from './CreatedArts';
 import { UniqueDaoSection } from './UniqueDao';
+import { DaoLawsSection } from './DaoLaws';
 import { BeyondDaos } from '../BeyondDaos';
 import { DaoRiddlePanel } from './DaoRiddle';
 import { DaoFinder } from './DaoFinder';
@@ -185,6 +186,7 @@ export function DaoPage() {
 
       <div id="dao-own" tabIndex={-1} className="jump-target">
         <UniqueDaoSection />
+        <DaoLawsSection />
       </div>
       <div id="dao-arts" tabIndex={-1} className="jump-target">
         <CreatedArtsSection />

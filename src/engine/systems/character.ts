@@ -10,7 +10,7 @@ import { ORDINARY_BODY } from '../../data/physiqueRanks';
 import { PATHS, TECHNIQUE_LIST } from '../../data/combat';
 import type { MartialPathId } from '../../data/types';
 import { REALMS } from '../../data/realms';
-import { BASE_ELEMENTS, DEPTH_PER_ROOT_PCT, giftShare, PURITY_FLOOR, ROOT_COUNT, ROOT_GIFTS, ROOT_GRADES, rootPace, VARIANT_BASE } from '../../data/roots';
+import { BASE_ELEMENTS, BREADTH_INSIGHT_PER_ROOT_PCT, DEPTH_PER_ROOT_PCT, giftShare, PURITY_FLOOR, ROOT_COUNT, ROOT_GIFTS, ROOT_GRADES, rootPace, VARIANT_BASE } from '../../data/roots';
 import type { BaseElement, Element, Modifier, RootGrade } from '../../data/types';
 import { randInt, weightedPick, type RngState } from '../rng';
 import type { GameContext, GameState, SpiritRoot } from '../state';
@@ -102,7 +102,7 @@ export function rootGiftSources(root: SpiritRoot): { source: string; modifiers: 
     // A multiplier of its own, apart from every other bonus and from Blood Burning's: added in with
     // the rest, +8% a root was lost among hundreds of percent while a single root's speed multiplied
     // everything (allhailgingging and Chaim, 2026-12-05).
-    out.push({ source: `Deeper foundation (${n} roots)`, modifiers: [{ key: 'foundationPct', value: pct }] });
+    out.push({ source: `Deeper foundation (${n} roots)`, modifiers: [{ key: 'foundationPct', value: pct }, { key: 'insightPct', value: BREADTH_INSIGHT_PER_ROOT_PCT * (n - 1) }] });
   }
   return out;
 }

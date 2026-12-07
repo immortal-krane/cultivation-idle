@@ -149,7 +149,7 @@ function Universe({ which }: { which: UniverseKey }) {
                 <span className={`text-sm ${done ? 'jade' : 'muted'}`}>{done ? done.shape.name : here ? (u.begun ? 'Taking shape' : 'Next') : 'To come'}</span>
               </div>
               <span className="muted text-sm">{e.description}</span>
-              {done && <ModifierList modifiers={done.shape.modifiers} />}
+              {done && <ModifierList modifiers={done.shape.modifiers} layered />}
               {done && remaking && (
                 <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
                   {e.shapes
@@ -173,11 +173,11 @@ function Universe({ which }: { which: UniverseKey }) {
                               </span>
                               <div className="col stack-1">
                                 <span className="muted text-sm">You give up {done.shape.name.toLowerCase()}</span>
-                                <ModifierList modifiers={done.shape.modifiers} />
+                                <ModifierList modifiers={done.shape.modifiers} layered />
                               </div>
                               <div className="col stack-1">
                                 <span className="muted text-sm">You gain {sh.name.toLowerCase()}</span>
-                                <ModifierList modifiers={sh.modifiers} />
+                                <ModifierList modifiers={sh.modifiers} layered />
                               </div>
                               <span className="text-sm">
                                 It costs {REMAKE_COST} {ITEMS.law_shard.name}s of the {itemCount(s, 'law_shard').toLocaleString()} in your ring, and it is today&rsquo;s one remake, for both
@@ -296,7 +296,7 @@ function EpochUnderway({ which }: { which: UniverseKey }) {
               <button key={sh.id} className="card clickable col" style={{ gap: 4, textAlign: 'left' }} onClick={() => game.chooseUniverseShape(sh.id, which)}>
                 <strong>{sh.name}</strong>
                 <span className="muted text-sm">{sh.description}</span>
-                <ModifierList modifiers={sh.modifiers} />
+                <ModifierList modifiers={sh.modifiers} layered />
               </button>
             ))}
           </div>

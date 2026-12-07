@@ -9,7 +9,7 @@ import { Game } from './game';
 import { collectSources } from './modifiers';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
-import { bonusFriends, friendTier, tradeBlocker, tradeOffer } from './systems/friendship';
+import { bonusFriends, friendGift, friendTier, tradeBlocker, tradeOffer } from './systems/friendship';
 
 // Friendships beyond the Dao vow (data/friendship.ts). A player found that once they had a
 // partner, getting on well with everyone else did nothing.
@@ -59,7 +59,12 @@ describe('friendship', () => {
     expect(lending.map((c) => c.id)).not.toContain(wanderers[MAX_FRIEND_BONUSES].id);
     const sources = collectSources(game.state).filter((x) => x.source.startsWith('Friendship with'));
     expect(sources).toHaveLength(MAX_FRIEND_BONUSES);
-    expect(sources[0].modifiers).toEqual(FRIEND_GIFT[lending[0].path]);
+    expect(sources[0].modifiers).toEqual(friendGift(game.state, lending[0]));
+    // The gift grows with the friendship (the progression rework): at 90 it is 1.75 times its close size.
+    const base = FRIEND_GIFT[lending[0].path][0].value;
+    expect(sources[0].modifiers[0].value).toBeCloseTo(Math.round(base * 1.75 * 10) / 10);
+    // In the Bonds of the heart layer, with a partner's gifts.
+    expect(sources.every((x) => x.layer === 'bonds')).toBe(true);
   });
 
   it('a friend trades something of their path for something they treasure, once a week', () => {

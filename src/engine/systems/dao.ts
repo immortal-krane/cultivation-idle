@@ -350,7 +350,29 @@ export function gainInsightSpilling(g: GameContext, id: DaoId | null, amount: nu
     left -= give;
     target = null;
   }
+  // What no Dao can hold, once there is truly nowhere left to learn it, gathers for a Dao Law.
+  if (left > 0) gatherSurplus(g, left);
   return amount - left;
+}
+
+/**
+ * Whether insight that no Dao can take now is a genuine surplus: every Dao open to your realm stands
+ * at Unity, and your own Dao (if you have one) can hold no more. A Dao still below Unity, full at its
+ * bottleneck or waiting on a realm, will want it later, so that is not surplus (the progression
+ * rework, data/daoLaws.ts).
+ */
+export function insightIsSurplus(state: GameState): boolean {
+  if (ownDaoCanLearn(state)) return false;
+  const open = ALL_DAO_ORDER.filter((id) => state.daos[id] && daoOpen(state.player.realm, id));
+  return open.length > 0 && open.every((id) => state.daos[id].level >= MAX_DAO_LEVEL);
+}
+
+/** Surplus insight, raised by your insight bonuses as any insight is, kept for the Dao Laws. */
+function gatherSurplus(g: GameContext, amount: number): void {
+  const s = g.state;
+  if (amount <= 0 || !insightIsSurplus(s)) return;
+  const law = (s.legacy.daoLaw ??= { surplus: 0, learned: [], worn: null, charges: {}, roads: [] });
+  law.surplus += amount * (1 + (g.mods().insightPct + weatherInsightPct(s)) / 100);
 }
 
 /** Whether a Dao can take insight now (canLearn), for a page that offers one to choose. */

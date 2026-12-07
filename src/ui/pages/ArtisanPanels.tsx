@@ -1,6 +1,6 @@
 import { PROPERTIES, REFINED_BY_ID } from '../../data/refined';
-import { FERTILISERS, GARDEN_TOP_FROM, TREE_STAGES } from '../../data/garden';
-import { bestFertiliser, fertiliserName, fertiliserYield, gardenFull, gardenTopYield, treeGrowth, treePlanted, treeStage } from '../../engine/systems/garden';
+import { CANOPY_PCT, DEEP_ROOTED_STAGE, FERTILISERS, GARDEN_TOP_FROM, ROOT_HERB_HELD, SOULSHADE_STAGE, TREE_STAGES, WORLDROOT_SPECS, WORLDROOT_STAGE } from '../../data/garden';
+import { bestFertiliser, fertiliserName, fertiliserYield, gardenFull, gardenTopYield, treeGrowth, treePlanted, treeStage, canopyShade, rootCrop, rootHarvestQty, rootHerbBlocker, worldrootBlocker, worldrootSpec } from '../../engine/systems/garden';
 import { refinedFor } from '../../engine/systems/refined';
 import { fieldsHalted, weatherFarmingMult, weatherNow } from '../../engine/systems/weather';
 import { isGatherTool, toolBonusWords } from '../../data/gatheringTools';
@@ -712,6 +712,75 @@ export function FormationSlots() {
 }
 
 /**
+ * The spirit tree past the Tree of Ages (the progression rework, systems/garden.ts): what its roots
+ * grow, where its canopy's shade is turned, and the Worldroot's specialty. Each one a thing to do.
+ */
+function TreeBeyondAges() {
+  const game = useGame();
+  const s = game.state;
+  const stage = treeStage(s);
+  const crop = rootCrop(s);
+  const rootBlocked = rootHerbBlocker(s);
+  const shade = canopyShade(s);
+  const spec = worldrootSpec(s);
+  const specBlocked = worldrootBlocker(s);
+  const chamber = roomLevel(s, 'meditation') > 0;
+  const open = CROPS.filter((c) => cropUnlocked(s, c).ok);
+  return (
+    <div className="col stack-1 text-sm">
+      <div className="col" style={{ gap: 2 }}>
+        <strong>{TREE_STAGES[DEEP_ROOTED_STAGE].name}: the root crop</strong>
+        {rootBlocked ? (
+          <span className="muted text-xs">{rootBlocked}</span>
+        ) : (
+          <span className="text-xs">
+            {rootHarvestQty(s)} {crop ? ITEMS[crop.harvest].name : ''} every 2 hours, without a field, while you are away too (up to {ROOT_HERB_HELD} harvests).
+          </span>
+        )}
+        {open.length > 0 && (
+          <SteadySelect aria-label="What the roots grow" value={crop?.id ?? ''} onChange={(e) => game.setTreeRootCrop(e.target.value)}>
+            {open.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </SteadySelect>
+        )}
+      </div>
+      {stage >= SOULSHADE_STAGE && (
+        <div className="col" style={{ gap: 2 }}>
+          <strong>{TREE_STAGES[SOULSHADE_STAGE].name}</strong>
+          <span className="text-xs">
+            Its shade over the fields: they grow {CANOPY_PCT}% faster. Over the Meditation Chamber: +{CANOPY_PCT}% Soul cultivation speed{chamber ? '' : ' (build the chamber first)'}.
+          </span>
+          <div className="row wrap" role="group" aria-label="Where the canopy's shade falls">
+            <button className={`small ${shade === 'fields' ? 'primary' : ''}`} aria-pressed={shade === 'fields'} onClick={() => game.setTreeCanopy('fields')}>
+              Over the fields
+            </button>
+            <button className={`small ${shade === 'chamber' ? 'primary' : ''}`} aria-pressed={shade === 'chamber'} disabled={!chamber} onClick={() => game.setTreeCanopy('chamber')}>
+              Over the chamber
+            </button>
+          </div>
+        </div>
+      )}
+      {stage >= WORLDROOT_STAGE && (
+        <div className="col" style={{ gap: 2 }}>
+          <strong>{TREE_STAGES[WORLDROOT_STAGE].name}: its specialty</strong>
+          <span className="muted text-xs">Changed once a day. {specBlocked ?? ''}</span>
+          <div className="col" role="group" aria-label="The Worldroot's specialty" style={{ gap: 4 }}>
+            {WORLDROOT_SPECS.map((w) => (
+              <button key={w.id} className={`small ${spec === w.id ? 'primary' : ''}`} aria-pressed={spec === w.id} disabled={spec !== w.id && !!specBlocked} onClick={() => game.setWorldroot(w.id)} style={{ textAlign: 'left' }}>
+                {w.name}: {w.says}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * The garden beyond the fields (roadmap stage 58, systems/garden.ts): what a full garden gives, the
  * Herb Garden's top levels, what each fertiliser suits, and the spirit tree that grows across lives.
  */
@@ -752,13 +821,14 @@ function GardenPanel() {
               .map((x) => x.words)
               .join(', ')}.`}
           </span>
+          {stage >= DEEP_ROOTED_STAGE && <TreeBeyondAges />}
         </div>
       ) : (
         <div className="row wrap">
           <button className="small primary" disabled={garden <= 0} onClick={() => game.plantTree()}>
             Plant a spirit tree
           </button>
-          <span className="faint text-xs">Once, for every life after. Every harvest feeds it through seven stages, each with a gift for good.</span>
+          <span className="faint text-xs">Once, for every life after. Every harvest feeds it through ten stages, each with a gift for good.</span>
         </div>
       )}
     </section>

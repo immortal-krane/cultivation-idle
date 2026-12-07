@@ -147,6 +147,11 @@ export function SkillPage({ skill }: { skill: SkillId }) {
             <span aria-hidden="true">🛠️</span> Muscle Memory: {memory.mult}× XP until {def.name} {memory.until}, where a past life stopped.
           </div>
         )}
+        {level >= MAX_LEVEL && (
+          <div className="text-sm">
+            The highest level there is. What this craft would still teach you becomes Dao insight instead, so your XP bonuses keep paying.
+          </div>
+        )}
         {capped && nextRealm && (
           <div className="warning-text text-sm">
             Your realm caps this skill. Reach {realmTitle(nextRealm.index)} to raise it to {professionCap(nextRealm.index)}.

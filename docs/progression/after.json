@@ -1,0 +1,875 @@
+{
+ "results": {
+  "shenque": {
+   "control Qi Refining": {
+    "cult": 9.302325581395344
+   },
+   "control Foundation Establishment": {
+    "cult": 11.538461538461542
+   },
+   "control Core Formation": {
+    "cult": 9.917355371900838
+   },
+   "control Spirit Severing": {
+    "cult": 8.450704225352123
+   },
+   "control Great Ascension": {
+    "cult": 10.526315789473673
+   },
+   "control True Immortal": {
+    "cult": 6.696428571428559
+   },
+   "control Golden Immortal": {
+    "cult": 5.8195926285159905
+   },
+   "max (edited)": {
+    "cult": 1.1334354338622399
+   },
+   "life2 first day": {
+    "cult": 12.39735099337751
+   }
+  },
+  "originGate": {
+   "control Qi Refining": {
+    "cult": 17.068062827225106,
+    "atk": 10.000000000000009,
+    "hp": 10.051546391752586
+   },
+   "control Foundation Establishment": {
+    "cult": 19.638554216867444,
+    "atk": 10.000000000000009,
+    "hp": 10.020876826722347
+   },
+   "control Core Formation": {
+    "cult": 17.488789237668144,
+    "atk": 10.000000000000009,
+    "hp": 10.000000000000009
+   },
+   "control Spirit Severing": {
+    "cult": 18.039215686274513,
+    "atk": 10.000000000000009,
+    "hp": 10.000396487124075
+   },
+   "control Great Ascension": {
+    "cult": 19.999999999999996,
+    "atk": 10.000000000000009,
+    "hp": 9.999998195467331
+   },
+   "control True Immortal": {
+    "cult": 20.158040300276593,
+    "atk": 10.000000000000009,
+    "hp": 9.999999990846774
+   },
+   "control Golden Immortal": {
+    "cult": 18.832306195264348,
+    "atk": 10.000000000000009,
+    "hp": 10.000000001873444
+   },
+   "max (edited)": {
+    "cult": 19.934896790677858,
+    "atk": 10.000000000000009,
+    "hp": 10.000000000000032
+   },
+   "life2 first day": {
+    "cult": 20.403681575972875,
+    "atk": 10.000000000000009,
+    "hp": 9.84848484848484
+   }
+  },
+  "partnerNew": {
+   "control Qi Refining": {
+    "cult": 11.744186046511619,
+    "atk": 0,
+    "hp": 0
+   },
+   "control Foundation Establishment": {
+    "cult": 14.567307692307697,
+    "atk": 0,
+    "hp": 0
+   },
+   "control Core Formation": {
+    "cult": 12.391304347826093,
+    "atk": 0,
+    "hp": 0
+   },
+   "control Spirit Severing": {
+    "cult": 12.887323943661965,
+    "atk": 0,
+    "hp": 0
+   },
+   "control Great Ascension": {
+    "cult": 14.999999999999991,
+    "atk": 0,
+    "hp": 0
+   },
+   "control True Immortal": {
+    "cult": 15.156985871271589,
+    "atk": 0,
+    "hp": 0
+   },
+   "control Golden Immortal": {
+    "cult": 13.903775883069436,
+    "atk": 0,
+    "hp": 0
+   },
+   "max (edited)": {
+    "cult": 9.966856939498348,
+    "atk": 0,
+    "hp": 0
+   },
+   "life2 first day": {
+    "cult": 15.496688741721854,
+    "atk": 0,
+    "hp": 0
+   }
+  },
+  "partnerDeveloped": {
+   "control Qi Refining": {
+    "cult": 19.573643410852704,
+    "atk": 0,
+    "hp": 7.829181494661919,
+    "insight": 10.000000000000009
+   },
+   "control Foundation Establishment": {
+    "cult": 24.278846153846168,
+    "atk": 0,
+    "hp": 7.966260543580139,
+    "insight": 10.000000000000009
+   },
+   "control Core Formation": {
+    "cult": 20.65217391304348,
+    "atk": 0,
+    "hp": 8.012363290537316,
+    "insight": 10.000000000000009
+   },
+   "control Spirit Severing": {
+    "cult": 21.478873239436624,
+    "atk": 0,
+    "hp": 8.000393761689795,
+    "insight": 10.000000000000009
+   },
+   "control Great Ascension": {
+    "cult": 25.00000000000002,
+    "atk": 0,
+    "hp": 8.000001697995929,
+    "insight": 10.000000000000009
+   },
+   "control True Immortal": {
+    "cult": 25.261643118786004,
+    "atk": 0,
+    "hp": 7.999999992623108,
+    "insight": 10.000000000000009
+   },
+   "control Golden Immortal": {
+    "cult": 23.172959805115735,
+    "atk": 0,
+    "hp": 8.000000000835804,
+    "insight": 10.000000000000009
+   },
+   "max (edited)": {
+    "cult": 19.933713878996627,
+    "atk": 0,
+    "hp": 8.000000000000007,
+    "insight": 10.000000000000009
+   },
+   "life2 first day": {
+    "cult": 25.827814569536468,
+    "atk": 0,
+    "hp": 7.291666666666674,
+    "insight": 10.000000000000032
+   }
+  },
+  "vow": {
+   "control Qi Refining": {
+    "cult": 4.798384702179459,
+    "hp": 5.610561056105601
+   },
+   "control Foundation Establishment": {
+    "cult": 5.634981518934357,
+    "hp": 5.555555555555558
+   },
+   "control Core Formation": {
+    "cult": 4.998355804011823,
+    "hp": 5.546995377503849
+   },
+   "control Spirit Severing": {
+    "cult": 5.148222386327661,
+    "hp": 5.55537033950102
+   },
+   "control Great Ascension": {
+    "cult": 5.755395683453224,
+    "hp": 5.555556143307383
+   },
+   "control True Immortal": {
+    "cult": 5.798602900052141,
+    "hp": 5.555555550574587
+   },
+   "control Golden Immortal": {
+    "cult": 5.446461320999463,
+    "hp": 5.5555555585937055
+   },
+   "max (edited)": {
+    "cult": 5.9553704810001,
+    "hp": 5.555555555555558
+   },
+   "life2 first day": {
+    "cult": 5.891238670694876,
+    "hp": 5.825242718446599
+   }
+  },
+  "friend1": {
+   "control Qi Refining": {
+    "atk": 0,
+    "hp": 3.9145907473309594,
+    "insight": 0
+   },
+   "control Foundation Establishment": {
+    "atk": 0,
+    "hp": 3.936269915651369,
+    "insight": 0
+   },
+   "control Core Formation": {
+    "atk": 0,
+    "hp": 3.9942938659058402,
+    "insight": 0
+   },
+   "control Spirit Severing": {
+    "atk": 0,
+    "hp": 4.000243249817559,
+    "insight": 0
+   },
+   "control Great Ascension": {
+    "atk": 0,
+    "hp": 3.9999995689481427,
+    "insight": 0
+   },
+   "control True Immortal": {
+    "atk": 0,
+    "hp": 3.9999999964501765,
+    "insight": 0
+   },
+   "control Golden Immortal": {
+    "atk": 0,
+    "hp": 4.000000000905168,
+    "insight": 0
+   },
+   "max (edited)": {
+    "atk": 0,
+    "hp": 3.9999999999999813,
+    "insight": 0
+   },
+   "life2 first day": {
+    "atk": 0,
+    "hp": 4.166666666666674,
+    "insight": 0
+   }
+  },
+  "friendGrown": {
+   "control Qi Refining": {
+    "hp": 3.767123287671237
+   },
+   "control Foundation Establishment": {
+    "hp": 3.877366997294862
+   },
+   "control Core Formation": {
+    "hp": 3.8637402834933665
+   },
+   "control Spirit Severing": {
+    "hp": 3.846063122139931
+   },
+   "control Great Ascension": {
+    "hp": 3.84615498597507
+   },
+   "control True Immortal": {
+    "hp": 3.8461538498469894
+   },
+   "control Golden Immortal": {
+    "hp": 3.8461538461538547
+   },
+   "max (edited)": {
+    "hp": 3.8461538461538547
+   },
+   "life2 first day": {
+    "hp": 3.0000000000000027
+   }
+  },
+  "loadout": {
+   "control Qi Refining": {
+    "cult": 36.798449612403104,
+    "atk": 6.000000000000005,
+    "hp": 21.70818505338079,
+    "insight": 17.999999999999993
+   },
+   "control Foundation Establishment": {
+    "cult": 45.644230769230745,
+    "atk": 5.999999999999983,
+    "hp": 21.930646672914712,
+    "insight": 17.999999999999993
+   },
+   "control Core Formation": {
+    "cult": 38.82608695652174,
+    "atk": 5.999999999999983,
+    "hp": 22.01616737993344,
+    "insight": 17.999999999999993
+   },
+   "control Spirit Severing": {
+    "cult": 40.38028169014085,
+    "atk": 6.000000000000005,
+    "hp": 22.000304210982023,
+    "insight": 17.999999999999993
+   },
+   "control Great Ascension": {
+    "cult": 47,
+    "atk": 6.000000000000005,
+    "hp": 21.999997864504973,
+    "insight": 17.999999999999993
+   },
+   "control True Immortal": {
+    "cult": 47.49188906331763,
+    "atk": 6.000000000000005,
+    "hp": 22.00000000395217,
+    "insight": 17.999999999999993
+   },
+   "control Golden Immortal": {
+    "cult": 43.565164433617554,
+    "atk": 6.000000000000005,
+    "hp": 22.000000003328466,
+    "insight": 17.999999999999993
+   },
+   "max (edited)": {
+    "cult": 41.86079914589291,
+    "atk": 6.000000000000005,
+    "hp": 21.999999999999996,
+    "insight": 17.999999999999993
+   },
+   "life2 first day": {
+    "cult": 48.556291390728525,
+    "atk": 6.000000000000005,
+    "hp": 21.875,
+    "insight": 18.000000000000014
+   }
+  },
+  "clanAge": {
+   "control Qi Refining": {
+    "cult": 2.294932969779584
+   },
+   "control Foundation Establishment": {
+    "cult": 2.830981967672619
+   },
+   "control Core Formation": {
+    "cult": 2.418328383538393
+   },
+   "control Spirit Severing": {
+    "cult": 2.51270081010575
+   },
+   "control Great Ascension": {
+    "cult": 2.9126213592232997
+   },
+   "control True Immortal": {
+    "cult": 2.9422071886761048
+   },
+   "control Golden Immortal": {
+    "cult": 2.7055212542810736
+   },
+   "max (edited)": {
+    "cult": 2.9032483004385767
+   },
+   "life2 first day": {
+    "cult": 3.006166495375129
+   }
+  },
+  "kingdom": {
+   "control Qi Refining": {
+    "atk": 4.999999999999982,
+    "tax": 417
+   },
+   "control Foundation Establishment": {
+    "atk": 4.999999999999982,
+    "tax": 1888
+   },
+   "control Core Formation": {
+    "atk": 5.000000000000004,
+    "tax": 13075
+   },
+   "control Spirit Severing": {
+    "atk": 5.000000000000004,
+    "tax": 39445
+   },
+   "control Great Ascension": {
+    "atk": 5.000000000000004,
+    "tax": 2130750
+   },
+   "control True Immortal": {
+    "atk": 5.000000000000004,
+    "tax": 156119824
+   },
+   "control Golden Immortal": {
+    "atk": 5.000000000000004,
+    "tax": 2198487631
+   },
+   "max (edited)": {
+    "atk": 5.000000000000004,
+    "tax": 4.831607852701889e+26
+   },
+   "life2 first day": {
+    "atk": 5.000000000000004,
+    "tax": 7
+   }
+  },
+  "epochs": {
+   "control Qi Refining": {
+    "cult": 12.484496124030997
+   },
+   "control Foundation Establishment": {
+    "cult": 15.485576923076927
+   },
+   "control Core Formation": {
+    "cult": 12.65086206896553
+   },
+   "control Spirit Severing": {
+    "cult": 13.200787401574798
+   },
+   "control Great Ascension": {
+    "cult": 15.381578947368446
+   },
+   "control True Immortal": {
+    "cult": 13.72893772893773
+   },
+   "control Golden Immortal": {
+    "cult": 12.846026490066254
+   },
+   "max (edited)": {
+    "cult": 10.414803272404448
+   },
+   "life2 first day": {
+    "cult": 16.5246357615894
+   }
+  },
+  "title": {
+   "control Qi Refining": {
+    "cult": 9.395348837209315
+   },
+   "control Foundation Establishment": {
+    "cult": 11.653846153846192
+   },
+   "control Core Formation": {
+    "cult": 9.913043478260896
+   },
+   "control Spirit Severing": {
+    "cult": 10.309859154929612
+   },
+   "control Great Ascension": {
+    "cult": 12.00000000000001
+   },
+   "control True Immortal": {
+    "cult": 12.125588697017275
+   },
+   "control Golden Immortal": {
+    "cult": 11.123020706455566
+   },
+   "max (edited)": {
+    "cult": 11.960228327398003
+   },
+   "life2 first day": {
+    "cult": 12.39735099337751
+   }
+  },
+  "meditation": {
+   "control Qi Refining": {
+    "soul": 30.000000000000004
+   },
+   "control Foundation Establishment": {
+    "soul": 30.000000000000004
+   },
+   "control Core Formation": {
+    "soul": 30.000000000000004
+   },
+   "control Spirit Severing": {
+    "soul": 30.000000000000004
+   },
+   "control Great Ascension": {
+    "soul": 30.000000000000004
+   },
+   "control True Immortal": {
+    "soul": 30.000000000000004
+   },
+   "control Golden Immortal": {
+    "soul": 30.000000000000004
+   },
+   "max (edited)": {
+    "soul": 30.000000000000004
+   },
+   "life2 first day": {
+    "soul": 30.000000000000004
+   }
+  },
+  "tree": {
+   "control Qi Refining": {
+    "cult": 0,
+    "insight": 4.31034482758621
+   },
+   "control Foundation Establishment": {
+    "cult": 0,
+    "insight": 5.783689994216301
+   },
+   "control Core Formation": {
+    "cult": 0,
+    "insight": 5.714285714285716
+   },
+   "control Spirit Severing": {
+    "cult": 0,
+    "insight": 5.050505050505061
+   },
+   "control Great Ascension": {
+    "cult": 0,
+    "insight": 4.587155963302747
+   },
+   "control True Immortal": {
+    "cult": 0,
+    "insight": 2.898550724637672
+   },
+   "control Golden Immortal": {
+    "cult": 0,
+    "insight": 3.0303030303030276
+   },
+   "max (edited)": {
+    "cult": 0,
+    "insight": 0.9686543453833796
+   },
+   "life2 first day": {
+    "cult": 0,
+    "insight": 4.464285714285721
+   }
+  },
+  "soulshade": {
+   "control Qi Refining": {
+    "soul": 19.23076923076923
+   },
+   "control Foundation Establishment": {
+    "soul": 19.23076923076923
+   },
+   "control Core Formation": {
+    "soul": 19.23076923076923
+   },
+   "control Spirit Severing": {
+    "soul": 19.23076923076923
+   },
+   "control Great Ascension": {
+    "soul": 19.23076923076923
+   },
+   "control True Immortal": {
+    "soul": 19.23076923076923
+   },
+   "control Golden Immortal": {
+    "soul": 19.23076923076923
+   },
+   "max (edited)": {
+    "soul": 19.23076923076923
+   },
+   "life2 first day": {
+    "soul": 19.23076923076923
+   }
+  },
+  "worldroot": {
+   "control Qi Refining": {
+    "cult": 2.272727272727293,
+    "soul": 5.000000000000004
+   },
+   "control Foundation Establishment": {
+    "cult": 2.8037383177569986,
+    "soul": 5.000000000000004
+   },
+   "control Core Formation": {
+    "cult": 2.4193548387096753,
+    "soul": 5.000000000000004
+   },
+   "control Spirit Severing": {
+    "cult": 2.0689655172413834,
+    "soul": 5.000000000000004
+   },
+   "control Great Ascension": {
+    "cult": 2.564102564102577,
+    "soul": 5.000000000000004
+   },
+   "control True Immortal": {
+    "cult": 1.6465422612513603,
+    "soul": 5.000000000000004
+   },
+   "control Golden Immortal": {
+    "cult": 1.434034416825991,
+    "soul": 5.000000000000004
+   },
+   "max (edited)": {
+    "cult": 0.27180606022323417,
+    "soul": 3.8461538461538325
+   },
+   "life2 first day": {
+    "cult": 3.006166495375129,
+    "soul": 5.000000000000004
+   }
+  },
+  "roots3": {
+   "control Qi Refining": {
+    "cult": -44.44444444444445,
+    "atk": 15.999999999999993,
+    "hp": 27.727272727272734
+   },
+   "control Foundation Establishment": {
+    "cult": -44.44444444444443,
+    "atk": 15.999999999999993,
+    "hp": 26.421800947867304
+   },
+   "control Core Formation": {
+    "cult": -44.44444444444442,
+    "atk": 15.999999999999993,
+    "hp": 25.702331141661695
+   },
+   "control Spirit Severing": {
+    "cult": -44.44444444444442,
+    "atk": 15.999999999999993,
+    "hp": 22.905535621954478
+   },
+   "control Great Ascension": {
+    "cult": -44.44444444444443,
+    "atk": 15.999999999999993,
+    "hp": 21.348095680029843
+   },
+   "control True Immortal": {
+    "cult": -44.44444444444443,
+    "atk": 15.999999999999993,
+    "hp": 19.171131818649222
+   },
+   "control Golden Immortal": {
+    "cult": -44.44444444444443,
+    "atk": 15.999999999999993,
+    "hp": 18.979707169560676
+   },
+   "max (edited)": {
+    "cult": -44.44444444444443,
+    "atk": 15.999999999999993,
+    "hp": 16.884146341463424
+   },
+   "life2 first day": {
+    "cult": -44.44444444444444,
+    "atk": 15.999999999999993,
+    "hp": 28.000000000000004
+   }
+  },
+  "roots5": {
+   "control Qi Refining": {
+    "cult": -56.52173913043479,
+    "atk": 42.16361886429261,
+    "hp": 42.72727272727273
+   },
+   "control Foundation Establishment": {
+    "cult": -56.52173913043478,
+    "atk": 41.68807339449538,
+    "hp": 41.46919431279621
+   },
+   "control Core Formation": {
+    "cult": -56.52173913043477,
+    "atk": 41.25503943908853,
+    "hp": 40.82486551105797
+   },
+   "control Spirit Severing": {
+    "cult": -56.52173913043477,
+    "atk": 38.901960784313715,
+    "hp": 38.28574091911878
+   },
+   "control Great Ascension": {
+    "cult": -56.52173913043478,
+    "atk": 38.38066465256797,
+    "hp": 36.868606492410926
+   },
+   "control True Immortal": {
+    "cult": -56.52173913043477,
+    "atk": 35.808150018031014,
+    "hp": 34.88682342592049
+   },
+   "control Golden Immortal": {
+    "cult": -56.52173913043477,
+    "atk": 35.82608695652174,
+    "hp": 34.71256099888815
+   },
+   "max (edited)": {
+    "cult": -56.52173913043479,
+    "atk": 32.74921779108462,
+    "hp": 32.804878048780495
+   },
+   "life2 first day": {
+    "cult": -56.52173913043478,
+    "atk": 42.56000000000002,
+    "hp": 42.66666666666667
+   }
+  },
+  "manual_primordialSeaGatheringArt": {
+   "control Qi Refining": {
+    "cult": 18.518518518518533
+   },
+   "control Foundation Establishment": {
+    "cult": 18.51851851851849
+   },
+   "control Core Formation": {
+    "cult": 18.518518518518512
+   },
+   "control Spirit Severing": {
+    "cult": 18.518518518518512
+   },
+   "control Great Ascension": {
+    "cult": 18.518518518518512
+   },
+   "control True Immortal": {
+    "cult": 18.518518518518512
+   },
+   "control Golden Immortal": {
+    "cult": 18.518518518518512
+   },
+   "max (edited)": {
+    "cult": 18.518518518518533
+   },
+   "life2 first day": {
+    "cult": 18.518518518518512
+   }
+  },
+  "manual_boundlessSkyCommunion": {
+   "control Qi Refining": {
+    "cult": 6.249999999999978
+   },
+   "control Foundation Establishment": {
+    "cult": 6.25
+   },
+   "control Core Formation": {
+    "cult": 6.25
+   },
+   "control Spirit Severing": {
+    "cult": 6.25
+   },
+   "control Great Ascension": {
+    "cult": 6.25
+   },
+   "control True Immortal": {
+    "cult": 6.249999999999978
+   },
+   "control Golden Immortal": {
+    "cult": 6.25
+   },
+   "max (edited)": {
+    "cult": 6.25
+   },
+   "life2 first day": {
+    "cult": 6.25
+   }
+  },
+  "purity": {
+   "control Qi Refining": {
+    "cult": 6.000000000000005
+   },
+   "control Foundation Establishment": {
+    "cult": 6.000000000000005
+   },
+   "control Core Formation": {
+    "cult": 6.000000000000005
+   },
+   "control Spirit Severing": {
+    "cult": 6.000000000000005
+   },
+   "control Great Ascension": {
+    "cult": 6.000000000000005
+   },
+   "control True Immortal": {
+    "cult": 6.000000000000005
+   },
+   "control Golden Immortal": {
+    "cult": 6.000000000000005
+   },
+   "max (edited)": {
+    "cult": 6.000000000000005
+   },
+   "life2 first day": {
+    "cult": 6.000000000000005
+   }
+  },
+  "luckItem": {
+   "control Qi Refining": {
+    "luck": 3
+   },
+   "control Foundation Establishment": {
+    "luck": 3
+   },
+   "control Core Formation": {
+    "luck": 3
+   },
+   "control Spirit Severing": {
+    "luck": 3
+   },
+   "control Great Ascension": {
+    "luck": 3
+   },
+   "control True Immortal": {
+    "luck": 3
+   },
+   "control Golden Immortal": {
+    "luck": 3
+   },
+   "max (edited)": {
+    "luck": 0
+   },
+   "life2 first day": {
+    "luck": 3
+   }
+  }
+ },
+ "pools": {
+  "control Qi Refining": {
+   "cult": 1,
+   "atk": 3.9,
+   "hp": 10
+  },
+  "control Foundation Establishment": {
+   "cult": 1,
+   "atk": 9,
+   "hp": 21
+  },
+  "control Core Formation": {
+   "cult": 0,
+   "atk": 14.1,
+   "hp": 29.5
+  },
+  "control Spirit Severing": {
+   "cult": 14,
+   "atk": 53,
+   "hp": 78
+  },
+  "control Great Ascension": {
+   "cult": 7,
+   "atk": 65.5,
+   "hp": 129
+  },
+  "control True Immortal": {
+   "cult": 78.1,
+   "atk": 179.6,
+   "hp": 277.6
+  },
+  "control Golden Immortal": {
+   "cult": 96.1,
+   "atk": 177.5,
+   "hp": 305.8
+  },
+  "max (edited)": {
+   "cult": 3809.389725999999,
+   "atk": 2815.5732632000004,
+   "hp": 2356.9496
+  },
+  "life2 first day": {
+   "cult": 56,
+   "atk": 0,
+   "hp": 10
+  }
+ },
+ "lawSurplusPerHour": [
+  778,
+  780,
+  778,
+  780
+ ]
+}

@@ -86,8 +86,12 @@ export interface Modifier {
 /**
  * Bonuses that multiply the rest instead of joining them (engine/modifiers.ts, LAYERED): the perks
  * of past lives, and the Gu's killer moves. Everything else adds into one pile.
+ *
+ * The progression rework (docs/PROGRESSION_REWORK.md) gave the investments meant to matter for many
+ * realms a layer of their own: the bonds of the heart, the last gate, the clan, the domain, the
+ * universe you shaped and the title you wear. Ordinary upgrades that later realms outgrow still add.
  */
-export type BonusLayer = 'pastLives' | 'killerMoves' | 'vow' | 'wheel' | 'trials';
+export type BonusLayer = 'pastLives' | 'killerMoves' | 'vow' | 'wheel' | 'trials' | 'bonds' | 'gates' | 'clan' | 'domain' | 'universe' | 'title';
 
 export interface RealmStats {
   hp: number;

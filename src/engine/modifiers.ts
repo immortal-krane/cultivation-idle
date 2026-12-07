@@ -74,7 +74,10 @@ export interface ModifierSource {
   layer?: BonusLayer;
 }
 
-export const LAYER_NAMES: Record<BonusLayer, string> = { pastLives: 'Past lives', killerMoves: 'Killer moves', vow: 'Your vow', wheel: "The wheel's turnings", trials: 'Realm trials' };
+export const LAYER_NAMES: Record<BonusLayer, string> = {
+  pastLives: 'Past lives', killerMoves: 'Killer moves', vow: 'Your vow', wheel: "The wheel's turnings", trials: 'Realm trials',
+  bonds: 'Bonds of the heart', gates: 'The last gate', clan: 'Your clan', domain: 'Your domain', universe: 'Your universe', title: 'Your title',
+};
 
 /**
  * The bonuses that grow you, where a layer multiplies the pile of everything else. All of them
@@ -190,7 +193,9 @@ export function collectSources(state: GameState): ModifierSource[] {
   // The title you wear (data/titles.ts): a little of the deed that earned it.
   const titleId = wornTitleId(state);
   const titleMod = titleId ? titleBonus(titleId) : null;
-  if (titleId && titleMod) sources.push({ source: `Title: the ${titleName(titleId, p.gender)}`, modifiers: [titleMod] });
+  // A layer of its own (the progression rework): the one title worn is worth what it says at every
+  // realm. In the pile a gold title's +12% came to 1% on a late cultivator's +1,000%.
+  if (titleId && titleMod) sources.push({ source: `Title: the ${titleName(titleId, p.gender)}`, modifiers: [titleMod], layer: 'title' });
 
   // A life born after the story's end (data/story.ts, worldSource).
   const world = worldSource(state.story?.world ?? null);
@@ -241,7 +246,7 @@ export function collectSources(state: GameState): ModifierSource[] {
   }
   for (const gateId of state.gates.opened) {
     const gate = MAJOR_ACUPOINTS.find((m) => m.id === gateId);
-    if (gate) sources.push({ source: gate.name, modifiers: gate.modifiers });
+    if (gate) sources.push({ source: gate.name, modifiers: gate.modifiers, layer: gate.layer });
   }
   sources.push(...acquiredModifierSources(state));
   // The Body Road (data/bodyRoad.ts): each realm reached, the stance worn, a trial's injury.

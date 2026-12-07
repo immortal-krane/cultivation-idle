@@ -287,7 +287,7 @@ function Clan() {
             {tier.name} · prestige {clanPrestige(s)}
           </span>
         </div>
-        <ModifierList modifiers={tier.modifiers} />
+        <ModifierList modifiers={tier.modifiers} layered />
         <span className="muted text-sm">
           Prestige comes from your children’s realms, the towns the clan holds and the caravans that come home.
           {next ? ` ${next.name} at ${next.prestige}.` : ''}

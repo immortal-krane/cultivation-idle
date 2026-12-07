@@ -247,19 +247,33 @@ export const ONE_BREATH_LEVEL = 7;
 export const BOND_SHIELD_LEVEL = 8;
 export const ONE_ROAD_LEVEL = 9;
 
+/**
+ * The bond's rates are a layer of their own (Bonds of the heart, engine/modifiers.ts): what a partner
+ * and close friends give to cultivation, attack, vitality, insight and skill XP multiplies every other
+ * bonus instead of joining the pile. Added in, a late cultivator's +1,000% made a partner's gifts
+ * worth 1% to 4% and keeping the bond felt like busywork (the progression rework,
+ * docs/PROGRESSION_REWORK.md). Dual cultivation is a little lower at the start for it (+10% where it
+ * was +12% at bond 1), and the same at the top.
+ */
+export const DUAL_BASE_PCT = 8;
+export const DUAL_PER_LEVEL_PCT = 2;
+export const ONE_ROAD_PCT = 8;
+/** The Eternal Vow, while you live: what the vow itself adds, apart from finding you again. */
+export const ETERNAL_VOW_MODS: Modifier[] = [{ key: 'cultivationPct', value: 6 }, { key: 'maxHpPct', value: 6 }];
+
 export const BOND_PERKS = [
-  { level: 1, name: 'Dual Cultivation', text: 'Meditate together: faster cultivation, steadier base, calmer qi.' },
+  { level: 1, name: 'Dual Cultivation', text: 'Meditate together: ×1.10 cultivation at bond 1, ×1.28 at bond 10, more when your elements agree; steadier base, calmer qi.' },
   { level: 1, name: 'Stands in the Storm', text: 'Takes part of every tribulation bolt.' },
   { level: 1, name: 'Fights Beside You', text: 'Strikes alongside you in combat and world boss assaults.' },
-  { level: SHARED_CRAFT_LEVEL, name: 'Shared Craft', text: '+5% skill XP: an extra pair of hands at every station.' },
+  { level: SHARED_CRAFT_LEVEL, name: 'Shared Craft', text: '×1.05 skill XP: an extra pair of hands at every station.' },
   { level: HEART_LINKED_LEVEL, name: 'Heart-Linked', text: 'Your partner’s presence steadies you against heart demons.' },
-  { level: WATCHES_BACK_LEVEL, name: 'Watches Your Back', text: '+8% max vitality.' },
+  { level: WATCHES_BACK_LEVEL, name: 'Watches Your Back', text: '×1.08 max vitality.' },
   { level: OWN_GIFT_LEVEL, name: 'Their Own Gift', text: 'What they are best at, shared with you.' },
-  { level: SOUL_RESONANCE_LEVEL, name: 'Soul Resonance', text: '+5 luck and +10% Dao insight.' },
+  { level: SOUL_RESONANCE_LEVEL, name: 'Soul Resonance', text: '+5 luck and ×1.10 Dao insight.' },
   { level: ONE_BREATH_LEVEL, name: 'One Breath', text: '+3% breakthrough chance.' },
   { level: BOND_SHIELD_LEVEL, name: 'Shield of the Bond', text: '+8% tribulation resistance.' },
-  { level: ONE_ROAD_LEVEL, name: 'Two Daos, One Road', text: '+10% cultivation at all times, together or apart.' },
-  { level: ETERNAL_VOW_LEVEL, name: 'Eternal Vow', text: 'Your partner will find you again in your next life.' },
+  { level: ONE_ROAD_LEVEL, name: 'Two Daos, One Road', text: '×1.08 cultivation at all times, together or apart.' },
+  { level: ETERNAL_VOW_LEVEL, name: 'Eternal Vow', text: '×1.06 cultivation and vitality while you live, and your partner will find you again in your next life.' },
 ];
 
 /** What each of the cast is best at, given to the one bound to them (Their Own Gift). */

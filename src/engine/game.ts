@@ -30,7 +30,10 @@ import { startStudy, stopStudy, tickStudy, type StudyMode } from './systems/stud
 import { experiment } from './systems/hiddenRecipes';
 import { leaveToAge, takeOut } from './systems/ageing';
 import { buyFromUnion, joinUnion, sitExam } from './systems/unions';
-import { plantTree } from './systems/garden';
+import { plantTree, setCanopy, setRootCrop, setWorldroot } from './systems/garden';
+import type { CanopyShade, WorldrootSpec } from '../data/garden';
+import { learnLaw, useLaw, wearLaw } from './systems/daoLaws';
+import type { DaoLawId } from '../data/daoLaws';
 import { emptyPond, stockPond, tickPond } from './systems/fishing';
 import { planBatch, queueFeeders, queuePlan } from './systems/batchPlan';
 import { deleteRoutine, loadPlanned, planRoutine, rememberJob, removeRestock, saveRoutine, setRestock } from './systems/routines';
@@ -2739,6 +2742,36 @@ export class Game implements GameContext {
   }
 
   /** Plant the spirit tree in the Herb Garden, once for every life (systems/garden.ts). */
+  /** The spirit tree past the Tree of Ages (systems/garden.ts): the root crop, the canopy, the Worldroot. */
+  setTreeRootCrop(cropId: string): void {
+    if (setRootCrop(this, cropId)) this.save();
+  }
+
+  setTreeCanopy(shade: CanopyShade): void {
+    if (setCanopy(this, shade)) this.save();
+  }
+
+  setWorldroot(spec: WorldrootSpec): void {
+    if (setWorldroot(this, spec)) this.save();
+  }
+
+  /** Inscribe a Dao Law with surplus insight (systems/daoLaws.ts). */
+  learnDaoLaw(id: DaoLawId): void {
+    if (learnLaw(this, id)) this.save();
+    this.commit();
+  }
+
+  wearDaoLaw(id: DaoLawId): void {
+    if (wearLaw(this, id)) this.save();
+    this.commit();
+  }
+
+  /** One deed of the worn Law, as its preview says. */
+  useDaoLaw(): void {
+    if (useLaw(this)) this.save();
+    this.commit();
+  }
+
   plantTree(): void {
     if (plantTree(this)) this.save();
     this.commit();

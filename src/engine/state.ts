@@ -587,7 +587,19 @@ export interface LegacyState {
   /** The beast on its way back: its kind and gift, an egg as soon as a beast pen can take it. */
   waitingBeast?: { species: string; gift?: string; nick?: string; cross?: string } | null;
   /** The spirit tree in the Herb Garden (roadmap stage 58, systems/garden.ts), grown across lives. */
-  spiritTree?: { growth: number };
+  /**
+   * The spirit tree (systems/garden.ts). Past the Tree of Ages (the progression rework): the crop its
+   * roots grow and when they last gave, where its canopy's shade is turned, and the Worldroot's
+   * specialty with the day it was last changed. All optional, kept across lives with the tree.
+   */
+  /**
+   * Dao Laws (data/daoLaws.ts): surplus insight gathered once every open Dao is at Unity and your own
+   * Dao is full, the Laws inscribed with it (kept for every life), the one worn, the deeds of each
+   * waiting ready, and the roads your ships have sailed home from (`from>toRegion`), which the Law of
+   * Space can fold. Absent on a save from before: read as empty.
+   */
+  daoLaw?: { surplus: number; learned: ('wood' | 'fire' | 'space')[]; worn: 'wood' | 'fire' | 'space' | null; charges: Partial<Record<'wood' | 'fire' | 'space', number>>; roads: string[] };
+  spiritTree?: { growth: number; rootCrop?: string; rootAt?: number; canopy?: 'fields' | 'chamber'; worldroot?: 'yield' | 'propagation' | 'soul'; worldrootDay?: number };
   /** Lives completed. */
   lives: number;
   /** Unspent Dao Imprints. */

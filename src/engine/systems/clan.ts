@@ -50,7 +50,7 @@ import { SECT_BY_ID } from '../../data/sects';
 import { SETTLEMENTS, type SettlementDef } from '../../data/settlements';
 import { wagerFor } from '../../data/stele';
 import { DAY_REAL_SEC, DAYS_PER_MONTH, DAYS_PER_YEAR, MONTHS_PER_YEAR } from '../../data/time';
-import type { BaseElement, Modifier, RootGrade } from '../../data/types';
+import type { BaseElement, BonusLayer, Modifier, RootGrade } from '../../data/types';
 import { chance, nextFloat, randInt } from '../rng';
 import { addStat, type CaravanState, type ChildState, type GameContext, type GameState, earnStones, spendStones } from '../state';
 import { bondLevel, companionDef, partnerDef } from './companions';
@@ -348,10 +348,13 @@ export function clanLineModifiers(state: GameState): Modifier[] {
 }
 
 /** What the clan's standing gives you, as a bonus source. */
-export function clanSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
+export function clanSources(state: GameState): { source: string; modifiers: Modifier[]; layer?: BonusLayer }[] {
   if (!state.clan.founded) return [];
   const t = clanTier(state);
-  const out = t.modifiers.length ? [{ source: `${state.clan.name} (${t.name.toLowerCase()})`, modifiers: t.modifiers }] : [];
+  // The clan's standing is a layer of its own (the progression rework): a clan of the age's +6%
+  // cultivation was 0.3% on a late cultivator's pile. The line through lives stays in the pile,
+  // priced on its own (docs/PROGRESSION_REWORK.md).
+  const out: { source: string; modifiers: Modifier[]; layer?: BonusLayer }[] = t.modifiers.length ? [{ source: `${state.clan.name} (${t.name.toLowerCase()})`, modifiers: t.modifiers, layer: 'clan' }] : [];
   const line = clanLineModifiers(state);
   if (line.length) out.push({ source: `Born of the ${state.clan.name}`, modifiers: line });
   return out;

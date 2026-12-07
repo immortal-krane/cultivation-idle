@@ -140,6 +140,16 @@ export function describeModifier(key: string, value: number): string {
 }
 
 /**
+ * A bonus that multiplies everything else (engine/modifiers.ts, a layer): "×1.20 Cultivation speed,
+ * on top of every other bonus". The progression rework put lasting milestones in layers, and "+20%"
+ * would read as one more share of the pile.
+ */
+export function describeLayered(key: string, value: number): string {
+  const [label] = MODIFIER_LABELS[key] ?? [key];
+  return `×${(1 + value / 100).toFixed(2)} ${label}, on top of every other bonus`;
+}
+
+/**
  * A number for a bar's label: every digit while that fits, the short form from a million up. A
  * late cultivator's "187,846,472 / 187,846,472" broke onto two lines and out of the top bar.
  */
