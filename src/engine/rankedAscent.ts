@@ -95,6 +95,21 @@ const BLOCKED_WORDS = /save|import|export|gift|receipt|friend|ranked|profile|sup
  */
 const SEASON_WHEEL = new Set(['endLife', 'buyPerk', 'turnSeasonWheel']);
 
+/**
+ * Arguments as a page sends them: short strings, finite numbers, true or false, null, and plain lists
+ * and objects of those a few levels deep (fair-play audit F9). Anything else is refused before replay.
+ */
+function plainArgs(v: unknown, depth: number): boolean {
+  if (v === null || typeof v === 'boolean') return true;
+  if (typeof v === 'number') return Number.isFinite(v);
+  if (typeof v === 'string') return v.length <= 200;
+  if (depth >= 4 || typeof v !== 'object') return false;
+  if (Array.isArray(v)) return v.length <= 64 && v.every((x) => plainArgs(x, depth + 1));
+  if (Object.getPrototypeOf(v) !== Object.prototype) return false;
+  const entries = Object.entries(v as Record<string, unknown>);
+  return entries.length <= 16 && entries.every(([, x]) => plainArgs(x, depth + 1));
+}
+
 /** Why a command cannot be replayed, or null when it can. */
 export function commandBlocker(cmd: RankedCommand): string | null {
   if (!cmd || typeof cmd.op !== 'string' || !/^[a-z][A-Za-z0-9]*$/.test(cmd.op)) return 'not a command';
@@ -102,6 +117,7 @@ export function commandBlocker(cmd: RankedCommand): string | null {
   if (typeof (Game.prototype as unknown as Record<string, unknown>)[cmd.op] !== 'function') return `${cmd.op} is not a command`;
   if (!Array.isArray(cmd.args) || cmd.args.length > 8) return 'bad arguments';
   if (JSON.stringify(cmd.args).length > 4_000) return 'arguments too long';
+  if (!plainArgs(cmd.args, 0)) return 'bad arguments';
   if (!Number.isFinite(cmd.at)) return 'no time';
   return null;
 }
@@ -179,9 +195,28 @@ export interface SegmentResult {
   marks: { firsts: string[]; deeds: string[] };
 }
 
+/**
+ * Why what was sent is not a segment at all, or null. Checked before anything stored is read
+ * (fair-play audit F9): an id, a whole revision, a time, and a list of commands each with a name,
+ * a time and a list of arguments.
+ */
+export function segmentShapeBlocker(seg: unknown): string | null {
+  const g = seg as Partial<RankedSegment> | null;
+  if (!g || typeof g !== 'object' || typeof g.id !== 'string' || g.id.length < 8 || g.id.length > 64) return 'a segment needs an id';
+  if (!Number.isInteger(g.base) || (g.base as number) < 0) return 'a segment needs a revision';
+  if (!Number.isFinite(g.endAt)) return 'a segment needs an end';
+  if (g.hash !== undefined && (typeof g.hash !== 'string' || g.hash.length > 64)) return 'a segment needs a hash';
+  if (!Array.isArray(g.commands) || g.commands.length > RANKED_MAX_COMMANDS) return 'too many commands';
+  for (const c of g.commands) {
+    if (!c || typeof c !== 'object' || typeof c.op !== 'string' || c.op.length > 64 || !Number.isFinite(c.at) || !Array.isArray(c.args)) return 'not a command';
+  }
+  return null;
+}
+
 /** Why a segment cannot be replayed on this revision at all, or null. */
 export function segmentBlocker(seg: RankedSegment, revision: number, lastAt: number, serverNow: number): string | null {
-  if (!seg || typeof seg.id !== 'string' || seg.id.length < 8 || seg.id.length > 64) return 'a segment needs an id';
+  const shape = segmentShapeBlocker(seg);
+  if (shape) return shape;
   if (seg.base !== revision) return 'built on an old revision';
   if (!Number.isFinite(seg.endAt) || seg.endAt < lastAt) return 'ends before the last revision';
   if (seg.endAt > serverNow) return 'ends after the server’s now';

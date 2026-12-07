@@ -25,13 +25,14 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 // @ts-ignore: built by scripts/build-ranked-engine.mjs, plain JS without types.
 import * as engine from './engine.js';
+import { readCapped, tooBigByHeader } from './body.ts';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
-/** The biggest body accepted: a full segment of commands with room to spare. */
+/** The biggest body accepted, in bytes: a full segment of commands with room to spare. */
 const MAX_BODY = 1_000_000;
 
 /** Every answer carries the server's time, so the page plays on the server's clock (segments may not end after it). */
@@ -52,6 +53,8 @@ Deno.serve(async (req) => {
   const anon = Deno.env.get('SUPABASE_ANON_KEY');
   const service = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !anon || !service) return json({ error: 'Not set up.' }, 500);
+  // Too big by its own say-so: refused before the sign-in check costs anything (fair-play audit F9).
+  if (tooBigByHeader(req, MAX_BODY)) return json({ error: 'Too big: send segments more often.' }, 413);
 
   // Who is asking: the signed-in player, proved by their own token.
   const auth = req.headers.get('Authorization') ?? '';
@@ -60,14 +63,16 @@ Deno.serve(async (req) => {
   const userId = who?.user?.id;
   if (!userId) return json({ error: 'Sign in first.' }, 401);
 
-  const text = await req.text();
-  if (text.length > MAX_BODY) return json({ error: 'Too big: send segments more often.' }, 413);
+  // Read no more than MAX_BODY bytes, whatever the header said.
+  const read = await readCapped(req, MAX_BODY);
+  if (!read.ok) return json({ error: read.status === 413 ? 'Too big: send segments more often.' : 'Not JSON.' }, read.status);
   let body: Record<string, unknown>;
   try {
-    body = JSON.parse(text);
+    body = JSON.parse(read.text);
   } catch {
     return json({ error: 'Not JSON.' }, 400);
   }
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'Not JSON.' }, 400);
 
   const db = createClient(url, service, { auth: { persistSession: false } });
   const now = Date.now();
@@ -104,6 +109,9 @@ Deno.serve(async (req) => {
 
   if (body.action === 'segment') {
     const seg = body.segment as Record<string, unknown> | undefined;
+    // Not a segment at all: refused before anything stored is read (fair-play audit F9).
+    const shape = engine.segmentShapeBlocker(seg);
+    if (shape) return json({ error: shape }, 400);
     const [{ data: secret }, { data: char }] = await Promise.all([
       db.from('ranked_secrets').select('state').eq('user_id', userId).eq('season', seasonId).maybeSingle(),
       db.from('ranked_characters').select('revision, state, last_at').eq('user_id', userId).eq('season', seasonId).maybeSingle(),

@@ -3,7 +3,7 @@ import { deserialize, serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { SEASON_CLOSED_CARRY } from '../data/rankedStart';
 import { perkBuyCheck } from './systems/legacy';
-import { commandBlocker, forPlayer, newRankedCharacter, replaySegment, segmentBlocker, type RankedSegment } from './rankedAscent';
+import { commandBlocker, forPlayer, newRankedCharacter, replaySegment, segmentBlocker, segmentShapeBlocker, type RankedSegment } from './rankedAscent';
 
 // Ranked Ascent (docs/VERIFIED-RANKING-PLAN.md, step 2): the server makes the character from its own
 // seed and accepts play only by replaying it. These cases are what the Edge Function relies on.
@@ -92,6 +92,19 @@ describe('a ranked season character', () => {
     early.commands[0].at = START - 1;
     expect(segmentBlocker(early, 0, START, now)).toMatch(/out of order/);
     expect(segmentBlocker(segment(0, START, { id: 'x' }), 0, START, now)).toMatch(/id/);
+  });
+
+  it('what is not a segment, or a command with odd arguments, is refused before replay (audit F9)', () => {
+    expect(segmentShapeBlocker(segment(0, START))).toBeNull();
+    expect(segmentShapeBlocker(null)).toMatch(/id/);
+    expect(segmentShapeBlocker({ ...segment(0, START), base: 0.5 })).toMatch(/revision/);
+    expect(segmentShapeBlocker({ ...segment(0, START), endAt: 'soon' })).toMatch(/end/);
+    expect(segmentShapeBlocker({ ...segment(0, START), commands: [{ at: START, op: 'meditate' }] })).toBe('not a command');
+    expect(segmentShapeBlocker({ ...segment(0, START), commands: [7] })).toBe('not a command');
+    expect(commandBlocker({ at: 0, op: 'meditate', args: [1e400] })).toBe('bad arguments');
+    expect(commandBlocker({ at: 0, op: 'meditate', args: ['x'.repeat(201)] })).toBe('bad arguments');
+    expect(commandBlocker({ at: 0, op: 'meditate', args: [[[[[1]]]]] })).toBe('bad arguments');
+    expect(commandBlocker({ at: 0, op: 'startDungeon', args: ['wolfDen', { until: { itemId: 'x', qty: 3 }, chaos: false }] })).toBeNull();
   });
 
   it('the player’s copy keeps everything but the seed, so the rolls ahead cannot be foreseen', () => {
