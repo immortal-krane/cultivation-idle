@@ -1,7 +1,8 @@
-import { claimMarginBatch, kilnDone, kilnPace, luckyFirst, makersLift, noteMade, notebookMult, orderGather } from './imprintCraft';
-import { workshopCraft } from './imprintExtras';
+import { marginQty, kilnDone, kilnPace, luckyFirst, makersLift, noteMade, notebookMult, orderGather } from './imprintCraft';
+import { workshopPace } from './imprintExtras';
 import { magmaForgeSpeedPct, onBrewed, onForged } from './namedRoots';
 import { almanacGather, noteLostRecipe } from './carryRecords';
+import { ALMANAC_CHANCE } from '../../data/imprints';
 import { craftJobCheck, deferJob, finishJob, queueRunning, runningJob } from './activityQueue';
 import { cauldronFiner } from './races';
 import { gatherToolBonus } from './enchanting';
@@ -24,7 +25,7 @@ import { addStat, type GameContext, type GameState } from '../state';
 import { comprehensionFromXp, levelFromXp, xpForLevel, MAX_LEVEL } from '../xp';
 import type { DaoId } from '../../data/daos';
 import { regionGatherBonus } from './map';
-import { feedDaos, gainInsight } from './dao';
+import { feedDaos } from './dao';
 import { addItem, haveForCost, payCost } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { gatherTimeBonusPct } from './time';
@@ -59,7 +60,10 @@ export function effectiveInterval(g: GameContext, def: SkillActionDef): number {
   // A Magma Root's heat quickens the forge (systems/namedRoots.ts).
   const heat = def.skill === 'forging' ? 1 + magmaForgeSpeedPct(g.state) / 100 : 1;
   // A Day at the Kiln (Imprint Tree): a quarter faster after five of the recipe in a row.
-  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / held / heat / kilnPace(g.state, def) / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct + gatherToolBonus(g.state, def.skill).speedPct) / 100) / more;
+  const sec = (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / held / heat / kilnPace(g.state, def) / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct + gatherToolBonus(g.state, def.skill).speedPct) / 100) / more;
+  // Dao in the Workshop (Imprint Tree): its own factor, and never under a second.
+  const pace = workshopPace(g.state, def.skill);
+  return pace < 1 ? Math.min(sec, Math.max(1, sec * pace)) : sec;
 }
 
 /** The most a double haul or kept ingredients can be: past it the share turns into overflowChance. */
@@ -218,7 +222,7 @@ export function canPerform(state: GameState, def: SkillActionDef): { ok: boolean
   const unknown = recipeUnknown(state, def);
   if (unknown) return { ok: false, reason: unknown };
   for (const input of def.inputs) {
-    if (haveForCost(state, input.itemId) < input.qty) {
+    if (haveForCost(state, input.itemId) < marginQty(state, def, input)) {
       return { ok: false, reason: `Missing ${ITEMS[input.itemId].name}${madeWhere(input.itemId, def.skill)}` };
     }
   }
@@ -274,7 +278,7 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   // Clockwork: now and then the queue makes one from nothing.
   const clockwork = kind === 'artisan' && atUnity(s, 'order') && queueRunning(s) && chance(s.rng, CLOCKWORK_CHANCE);
   if (!(kind === 'artisan' && bonus) && !clockwork) {
-    for (const input of def.inputs) payCost(s, input.itemId, input.qty);
+    for (const input of def.inputs) payCost(s, input.itemId, marginQty(s, def, input));
   }
   // Grandmother Ye's furnace (systems/favours.ts): the next pill she refines for you cannot fail.
   const herFurnace = def.skill === 'alchemy' && spendFavour(g, 'pillCrone', 'she refined it in her own furnace, and it came out whole.');
@@ -368,14 +372,12 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
     addStat(s, `made_${itemId}`, qty);
   }
   if (worked) spendWorkedIn(s, worked);
-  // Traveling Almanac (Imprint Tree): every third gathering of the material a life before wrote down gives it twice.
+  // Traveling Almanac (Imprint Tree): now and then one more of a herb, ore or wood.
   // Gather to Order (Imprint Tree) only where the almanac gave nothing: one targeted bonus a gathering.
-  if (kind === 'gathering' && !ruined && !almanacGather(g, def)) orderGather(g, def);
+  if (kind === 'gathering' && !ruined && !almanacGather(g, def, ALMANAC_CHANCE)) orderGather(g, def);
   // A lost recipe made is one the next life can note in its margin (systems/carryRecords.ts).
   if (def.lost && !ruined && !burst) {
     noteLostRecipe(s, def.id);
-    // The Master's Margin: the first three batches a life give back their dearest ingredient.
-    claimMarginBatch(g, def);
   }
   // Now and then the ground gives up what only grows where you are standing (data/map.ts natives).
   // The map promised this on every region's card and nothing ever paid it out.
@@ -400,7 +402,6 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   // Works crafted, for the record of your deeds (roadmap stage 52).
   if (kind !== 'gathering' && !ruined) addStat(s, 'worksCrafted');
   // Dao in the Workshop (Imprint Tree): the bound Dao learns from the realm's first ten crafts.
-  if (kind !== 'gathering' && !ruined) workshopCraft(g, def.skill, (dao, amount) => gainInsight(g, dao, amount));
   const daos = SKILL_DAOS[def.skill];
   feedDaos(g, daos, def.intervalSec * SKILL_INSIGHT_PER_SEC);
 

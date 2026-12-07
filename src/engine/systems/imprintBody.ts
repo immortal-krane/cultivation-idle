@@ -4,7 +4,7 @@
 // Frame's stand and Mind over Flesh's barrier. combat.ts, physique.ts and aroundFights.ts call in.
 
 import { SCRIPTURE_WOUNDS } from '../../data/carry';
-import { FRAME_SHIELD, IRON_FIGHTS, IRON_SHARE, MIND_AT, MIND_HITS, MIND_QI, MOLD_FAILS, OPENING_MULT, SHADOW_MULT, SHADOW_SHARE } from '../../data/imprints';
+import { FRAME_SHIELD, IRON_FIGHTS, IRON_SHARE, MIND_AT, MIND_HITS, MIND_QI, MOLD_FAILS, OPENING_MULT, SCARS_SHARE, SHADOW_MULT, SHADOW_SHARE } from '../../data/imprints';
 import type { MonsterDef } from '../../data/types';
 import type { CombatState, GameContext, GameState } from '../state';
 import { impNow, impOf, marksOf, onceIn, owns } from './imprints';
@@ -137,3 +137,6 @@ export function noteHealed(state: GameState, wound: string): void {
 }
 
 export const scarKnown = (state: GameState, wound: string) => owns(state, 'scarsIntoScripture') && !!state.legacy.marks?.healed?.includes(wound);
+
+/** How long a listed wound or setback lasts, halved once at the moment it lands if the body healed from it before. */
+export const scarSec = (state: GameState, wound: string, sec: number): number => (scarKnown(state, wound) ? sec * SCARS_SHARE : sec);

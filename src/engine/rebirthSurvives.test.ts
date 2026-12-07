@@ -1,3 +1,4 @@
+import { NOW_PASSIVE } from '../data/carry';
 import { describe, expect, it } from 'vitest';
 import { BEAST_SPECIES } from '../data/beasts';
 import { realmLords } from '../data/combat';
@@ -44,7 +45,7 @@ function buildLife(): Game {
   const s = g.state;
   s.player.realm = REALM;
   s.legacy.highestRealm = REALM;
-  for (const id of [...CARRY_PERKS, ...OTHER_PERKS]) s.legacy.perks[id] = 1;
+  for (const id of [...CARRY_PERKS, ...NOW_PASSIVE, ...OTHER_PERKS]) s.legacy.perks[id] = 1;
   g.invalidate();
 
   // Items and stones.
@@ -185,12 +186,12 @@ describe.each(['voluntary', 'oldAge'] as const)('what survives a rebirth (%s)', 
   it('carries every carried perk', () => {
     const { s } = rebirth(cause);
     const active = s.legacy.carry!.active;
-    expect(Object.keys(active).sort()).toEqual(['disciple', 'familiar', 'imp', 'kindness', 'margin', 'verse']);
+    // The perks made passive in the Legacy rework carry no record of their own: they read the marks.
+    expect(Object.keys(active).sort()).toEqual(['imp', 'kindness', 'verse']);
     // Remembered Arts keeps the belts too, put back as the arts become usable (the Imprint rework's records).
     expect(active.imp!.belts).toBeDefined();
-    expect(active.familiar!.monsterId).toBe(lord.id);
-    expect(active.margin!.recipe).toBe(recipe.id);
-    expect(active.disciple!.who).toMatchObject({ name: 'Lin Shu', task: 'garden' });
+    expect(s.legacy.marks!.beaten).toContain(lord.id);
+    expect(s.legacy.marks!.roster!.map((d) => d.name)).toContain('Lin Shu');
     // The Wall Remembers needs nothing carried: it reads the highest realm, which is kept.
     expect(s.legacy.highestRealm).toBe(REALM);
   });

@@ -10,7 +10,6 @@ import { PHYSIQUES } from '../../data/roots';
 import { RANKED_BY_ID } from '../../data/physiqueRanks';
 import { wallClock } from '../clock';
 import { spendStones, type GameContext, type GameState, type SpiritRoot } from '../state';
-import { carryOf } from './carryRecords';
 import { impNow, impOf, marksOf, onceIn, owns } from './imprints';
 
 const rank = (state: GameState, perk: string) => state.legacy.perks[perk] ?? 0;
@@ -158,27 +157,3 @@ export function favourTurnsWound(g: GameContext, woundName: string): boolean {
 
 // ── The Road Not Taken: called back this life ───────────────────────────────────────────────────
 
-/** Encounters let pass this life that can be called back now: none once one has been. */
-export function recallOptions(state: GameState): string[] {
-  if (!owns(state, 'roadNotTaken') || impNow(state).recalled) return [];
-  return [...(state.legacy.carry?.life.declined ?? [])].reverse().filter((id) => {
-    const d = OPPORTUNITY_BY_ID[id];
-    return !!d && ordinary(d) && d.minRealm <= state.player.realm && !state.opportunities.inbox.some((o) => o.id === id);
-  });
-}
-
-/** Call an encounter let pass back, once this life. The entry is spent: it cannot also go to the next life. */
-export function recallRoad(g: GameContext, id: string): boolean {
-  const s = g.state;
-  if (!recallOptions(s).includes(id) || s.opportunities.inbox.length >= OPPORTUNITY_INBOX_MAX) return false;
-  const def = OPPORTUNITY_BY_ID[id];
-  const c = carryOf(s);
-  c.life.declined = (c.life.declined ?? []).filter((x) => x !== id);
-  if (c.picks.road === id) delete c.picks.road;
-  impOf(s).recalled = true;
-  s.opportunities.inbox.push({ uid: s.opportunities.nextUid++, id, foundAt: wallClock(), realm: s.player.realm, rivalId: null, companionId: null });
-  (s.opportunities.record[id] ??= { met: 0, chose: {} }).met++;
-  g.log(`🛤️ You go back for the road not taken: ${def.title}. It waits on the Opportunities page.`, 'loot');
-  g.invalidate();
-  return true;
-}

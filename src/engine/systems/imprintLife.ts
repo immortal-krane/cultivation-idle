@@ -12,7 +12,7 @@ import { RETREAT_YEARS_SHARE } from '../../data/imprints';
 import { addItem, itemCount } from './inventory';
 import { spendStones, type GameContext, type GameState } from '../state';
 import { carries } from './carryRecords';
-import { impNow, impOf, marksOf, onceIn, owns } from './imprints';
+import { impNow, impOf, marksOf, onceIn, owns, prefsNow, prefsOf } from './imprints';
 import { roomLayouts, setOutLayout } from './furniture';
 import type { RoomKey } from '../../data/abodeRooms';
 
@@ -72,25 +72,33 @@ export function meridianOptions(state: GameState): string[] {
   return [...new Set([...Object.keys(state.resistance.byPill), ...held].map(pillKey))].filter((id) => ITEMS[id]?.pill);
 }
 
-/** Choose the familiar pill, once a life. */
+/** Pin the familiar pill, kept from life to life (unset: the first pill you take in a life). */
 export function chooseMeridians(g: GameContext, itemId: string): boolean {
   const s = g.state;
-  if (impNow(s).meridians || !meridianOptions(s).includes(pillKey(itemId))) return false;
-  impOf(s).meridians = { family: pillKey(itemId), realms: [] };
-  g.log(`🧪 Seasoned Meridians: ${ITEMS[pillKey(itemId)].name} is your familiar pill. Its first dose in each realm leaves no toxicity.`, 'info');
+  if (!owns(s, 'pillTolerance') || !meridianOptions(s).includes(pillKey(itemId))) return false;
+  const family = pillKey(itemId);
+  prefsOf(s).familiarPill = family;
+  impOf(s).meridians = { family, realms: impNow(s).meridians?.realms ?? [] };
+  g.log(`🧪 Seasoned Meridians: ${ITEMS[family].name} is your familiar pill. Its first dose in each realm leaves no toxicity.`, 'info');
   g.invalidate();
   return true;
 }
 
-/** Whether a dose of this pill now leaves no toxicity: the familiar pill's first in this realm. */
+/** The familiar pill of this life: the one it began with, else the one pinned. Null until a first pill decides it. */
+export function familiarFamily(state: GameState): string | null {
+  return impNow(state).meridians?.family ?? prefsNow(state).familiarPill ?? null;
+}
+
+/** Whether a dose of this pill now leaves no toxicity: the familiar pill's first in this realm (the first pill of a life becomes it). */
 export function familiarDose(state: GameState, itemId: string): boolean {
-  const m = impNow(state).meridians;
-  return !!m && owns(state, 'pillTolerance') && m.family === pillKey(itemId) && !m.realms.includes(state.player.realm);
+  if (!owns(state, 'pillTolerance') || !ITEMS[itemId]?.pill) return false;
+  const family = familiarFamily(state) ?? pillKey(itemId);
+  return family === pillKey(itemId) && !impNow(state).meridians?.realms.includes(state.player.realm);
 }
 
 export function noteFamiliarDose(state: GameState, itemId: string): void {
   if (!familiarDose(state, itemId)) return;
-  const m = impOf(state).meridians!;
+  const m = (impOf(state).meridians ??= { family: familiarFamily(state) ?? pillKey(itemId), realms: [] });
   m.realms = onceIn(m.realms, state.player.realm);
 }
 

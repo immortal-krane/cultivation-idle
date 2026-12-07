@@ -1,3 +1,4 @@
+import { BLOODLINE_OVER } from '../../data/imprints';
 import { LINE_CORE_FEED_XP, LINE_CORE_PURITY, lineCoreId, lineCoreSpecies } from '../../data/lineCores';
 import { raceOf } from '../../data/races';
 import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
@@ -764,7 +765,10 @@ export function swapPair(g: GameContext): boolean {
 /** The blood a young of these two parents hatches with. */
 export function youngBlood(state: GameState, a: BeastInstance, b: BeastInstance): BeastBlood {
   const mid = Math.round((beastPurity(a) + beastPurity(b)) / 2);
-  const purity = Math.max(1, Math.min(PURITY_MAX, mid + randInt(state.rng, BRED_PURITY_SWING[0], BRED_PURITY_SWING[1])));
+  const roll = randInt(state.rng, BRED_PURITY_SWING[0], BRED_PURITY_SWING[1]);
+  // Bloodline Ledger (Imprint Tree): never weaker than the parents' average and one.
+  const floor = (state.legacy.perks.bloodlineLedger ?? 0) > 0 ? BLOODLINE_OVER : -Infinity;
+  const purity = Math.max(1, Math.min(PURITY_MAX, mid + Math.max(roll, floor)));
   const parentGifts = [a.gift, b.gift].filter((t): t is string => !!t && !!BEAST_GIFT_BY_ID[t]);
   let gift: string | undefined;
   if (parentGifts.length && chance(state.rng, GIFT_INHERIT_CHANCE)) gift = parentGifts[randInt(state.rng, 0, parentGifts.length - 1)];

@@ -1,3 +1,4 @@
+import { pinChair, tickPassives } from './systems/legacyPassive';
 import { noteHealed } from './systems/imprintBody';
 import * as impBody from './systems/imprintBody';
 import * as impLife from './systems/imprintLife';
@@ -248,12 +249,13 @@ import {
   collectPending as collectSectPending,
   expelDisciple,
   foundSect,
+  inheritSect,
   graduateDisciple,
   setDuty,
   tickOwnSect,
   upgradeHall,
 } from './systems/ownSect';
-import { deletePuppetLayout, fillEmptyWorkers, installWorker, loadPuppetLayout, removeWorker, savePuppetLayout, setCombatPuppet, setWorkerAction, tickPuppets } from './systems/puppets';
+import { deletePuppetLayout, fillEmptyWorkers, installWorker, loadPuppetLayout, removeWorker, savePuppetLayout, setCombatPuppet, setApprentice as setApprenticeSys, setWorkerAction, tickPuppets } from './systems/puppets';
 import {
   attune,
   devour,
@@ -594,6 +596,7 @@ export class Game implements GameContext {
     this.guard('weather', () => tickWeather(this, beforeSec));
     this.guard('layOutStalls', () => layOutStalls(s));
     this.guard('tickDaoUtility', () => tickDaoUtility(this, dt, offline));
+    this.guard('autoRiddle', () => riddleSys.autoRiddle(this));
     this.guard('checkLifespan', () => checkLifespan(this));
     // After death the world keeps turning, but the cultivator does not.
     if (s.legacy.ending) {
@@ -625,8 +628,8 @@ export class Game implements GameContext {
     this.guard('tickAvatar', () => tickAvatar(this, dt));
     this.guard('tickAbode', () => tickAbode(this));
     this.guard('tickImprintExtras', () => {
-      impExtra.tickApprentice(this, dt);
       impExtra.tickHeirloom(this);
+      tickPassives(this);
     });
     this.guard('tickCompanions', () => tickCompanions(this, dt));
     this.guard('tickSect', () => tickSect(this));
@@ -3012,23 +3015,23 @@ export class Game implements GameContext {
 
   // ── The Imprint rework's choices (systems/imprint*.ts), each refused in a season (rankedAscent.ts) ──
 
-  /** A Question Worth Asking: the awake Dao asked of. */
-  askQuestion(dao: DaoId): boolean {
-    const ok = impDao.askQuestion(this, dao);
+  /** Dao Memory and Qi and Truth: the order their doubled insights go in, kept across lives. */
+  setDaoPriority(order: DaoId[]): boolean {
+    const ok = impDao.setDaoPriority(this, order);
     this.commit();
     return ok;
   }
 
-  /** Qi and Truth: the awake Dao whose next three genuine insights double. */
-  chooseTruth(dao: DaoId): boolean {
-    const ok = impDao.chooseTruth(this, dao);
+  /** Enlightened Soul: the earned ability held from birth, outside the slots. */
+  chooseEnlightened(dao: DaoId): boolean {
+    const ok = impDao.chooseEnlightened(this, dao);
     this.commit();
     return ok;
   }
 
-  /** Enlightened Soul: two awake Daos bound for this life. */
-  bindDaos(first: DaoId, second: DaoId): boolean {
-    const ok = impDao.bindDaos(this, first, second);
+  /** One Breath, Two Truths: the two mastered Daos whose stats each life begins with. */
+  chooseBreath(first: DaoId, second: DaoId): boolean {
+    const ok = impDao.chooseBreath(this, first, second);
     this.commit();
     return ok;
   }
@@ -3061,30 +3064,12 @@ export class Game implements GameContext {
     return ok;
   }
 
-  /** Grandmaster's Legacy: the signature recipe. */
-  chooseSignature(recipe: string): boolean {
-    const ok = impCraft.chooseSignature(this, recipe);
-    this.commit();
-    return ok;
-  }
 
-  /** Grandmaster's Legacy: the realm's masterwork of the signature recipe. */
-  makeMasterwork(): boolean {
-    const ok = impCraft.makeMasterwork(this);
-    this.commit();
-    return ok;
-  }
 
-  /** Forged Body: bind the robe you wear. */
-  bindRobe(): boolean {
-    const ok = impCraft.bindRobe(this);
-    this.commit();
-    return ok;
-  }
 
-  /** Heart of the Furnace: armed for the next breakthrough. */
-  armFurnace(on: boolean): boolean {
-    const ok = cultivationSys.armFurnace(this, on);
+  /** Heart of the Furnace: keep the bank rather than burn it on a failure. */
+  keepBank(keep: boolean): boolean {
+    const ok = cultivationSys.keepBank(this, keep);
     this.commit();
     return ok;
   }
@@ -3103,12 +3088,6 @@ export class Game implements GameContext {
     return ok;
   }
 
-  /** The Road Not Taken: an encounter let pass, called back this life. */
-  recallRoad(id: string): boolean {
-    const ok = impFortune.recallRoad(this, id);
-    this.commit();
-    return ok;
-  }
 
   /** Remembered Scriptures and Soul-Bound Abode: what the next life opens with. */
   chooseForNext(what: 'manual' | 'layout', value: string | null): boolean {
@@ -3124,12 +3103,6 @@ export class Game implements GameContext {
     return ok;
   }
 
-  /** Name on the Gate: the privilege chosen. */
-  choosePrivilege(privilege: 'hall' | 'commission'): boolean {
-    const ok = impLife.choosePrivilege(this, privilege);
-    this.commit();
-    return ok;
-  }
 
   /** Ageless: the final retreat, taken or let pass. */
   answerRetreat(take: boolean): boolean {
@@ -3159,16 +3132,10 @@ export class Game implements GameContext {
     return ok;
   }
 
-  /** The Spare Pill: armed for the next breakthrough. */
-  armSpare(on: boolean): boolean {
-    const ok = impExtra.armSpare(this, on);
-    this.commit();
-    return ok;
-  }
 
-  /** A Third Answer: the riddle drawn again for another Dao. */
-  redrawRiddle(dao: DaoId): boolean {
-    const ok = riddleSys.redrawRiddle(this, dao);
+  /** A Third Answer: the day's riddle answers itself, for this Dao. */
+  setRiddleAuto(on: boolean, dao?: DaoId): boolean {
+    const ok = riddleSys.setRiddleAuto(this, on, dao);
     this.commit();
     return ok;
   }
@@ -3180,14 +3147,22 @@ export class Game implements GameContext {
     return ok;
   }
 
-  /** The Body Remembers Its Shape: the gift that wakes a grade early. */
-  chooseShape(body: string, key: string): boolean {
-    const ok = impExtra.chooseShape(this, body, key);
+
+  /** A Rival Worth Keeping: the sparring partner. */
+  /** Smith's Own Bones: pin the body the next life keeps. */
+  chooseBones(body: string): boolean {
+    const ok = impExtra.chooseBones(this, body);
     this.commit();
     return ok;
   }
 
-  /** A Rival Worth Keeping: the sparring partner. */
+  /** The Empty Chair: pin the treasure the next life keeps. */
+  pinChair(uid: number): boolean {
+    const ok = pinChair(this, uid);
+    this.commit();
+    return ok;
+  }
+
   markSparPartner(rival: string): boolean {
     const ok = impExtra.markSparPartner(this, rival);
     this.commit();
@@ -3201,16 +3176,10 @@ export class Game implements GameContext {
     return ok;
   }
 
-  /** Salvage the Prototype: a lowest-grade piece taken apart. */
-  salvage(itemId: string): boolean {
-    const ok = impExtra.salvage(this, itemId);
-    this.commit();
-    return ok;
-  }
 
   /** Master and Apprentice: the recipe set. */
-  setApprentice(recipeId: string): boolean {
-    const ok = impExtra.setApprentice(this, recipeId);
+  setApprentice(actionId: string | null): boolean {
+    const ok = setApprenticeSys(this, actionId);
     this.commit();
     return ok;
   }
@@ -3222,12 +3191,6 @@ export class Game implements GameContext {
     return ok;
   }
 
-  /** Returning Customer: the merchant chosen. */
-  chooseCustomer(merchant: string): boolean {
-    const ok = impExtra.chooseCustomer(this, merchant);
-    this.commit();
-    return ok;
-  }
 
   /** Returning Customer: a listing held at the stall. */
   holdListing(merchant: string, itemId: string): boolean {
@@ -3243,12 +3206,6 @@ export class Game implements GameContext {
     return ok;
   }
 
-  /** The Heirloom Chest: the piece sealed for the next life. */
-  sealHeirloom(itemId: string | null): boolean {
-    const ok = impExtra.sealHeirloom(this, itemId);
-    this.commit();
-    return ok;
-  }
 
   /** Incense Across Lifetimes (Imprint Tree): go back to a village or caravan of a life before. */
   answerIncense(answer: IncenseAnswer): boolean {
@@ -4039,6 +3996,13 @@ export class Game implements GameContext {
   // ── Your own sect (docs/SPEC.md (M9) §2) ───────────────────────
   foundOwnSect(name: string, alignment: Alignment, specialty: string): boolean {
     const ok = foundSect(this, name, alignment, specialty, wallClock());
+    this.commit();
+    return ok;
+  }
+
+  /** Name on the Gate: take up the sect a past life died leading. */
+  inheritOwnSect(): boolean {
+    const ok = inheritSect(this, wallClock());
     this.commit();
     return ok;
   }

@@ -1,3 +1,4 @@
+import { guardiansTurnPretender } from './imprintExtras';
 import {
   AGE_ERAS,
   AGES,
@@ -368,6 +369,14 @@ export function tickArcs(g: GameContext): void {
     return;
   }
   if (!a.pretender && a.nextPretenderDay >= 0 && day >= a.nextPretenderDay) {
+    // Guardian at the Gate (Imprint Tree): the beasts at your side may turn the pretender away.
+    const guards = guardiansTurnPretender(g);
+    if (guards) {
+      a.nextPretenderDay = nextPretender(g);
+      g.log(`🐾 A pretender raised a banner over ${k.name}, and ${guards.join(' and ')} met them at the gate. They did not come back.`, 'success');
+      g.invalidate();
+      return;
+    }
     a.pretender = { untilDay: day + PRETENDER_ANSWER_DAYS };
     g.log(`👑 A pretender to the throne of ${k.name} has raised a banner. Answer them within ${PRETENDER_ANSWER_DAYS} days (the World page, under your town), or the throne is theirs.`, 'warning');
     g.invalidate();

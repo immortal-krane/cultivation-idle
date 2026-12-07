@@ -23,9 +23,9 @@ import { PERMANENT_SEC } from './circulation';
 import { damageReduction } from './combat';
 import { onPartnerTribulation, partnerDef, tribulationAbsorb } from './companions';
 import { feedDaos, gainInsight } from './dao';
-import { impNow, impOf, onceIn, owns } from './imprints';
-import { ROD_MORE } from '../../data/imprints';
-import { addItem, healAmount as itemHealAmount, itemCount, removeItem } from './inventory';
+import { impNow, impOf, owns } from './imprints';
+import { ASHES_MULT, ROD_MORE } from '../../data/imprints';
+import { healAmount as itemHealAmount, itemCount, removeItem } from './inventory';
 import { karmaHeartDemonBonus } from './karma';
 import { spendPearl, stormInscribed, stormPearlReady, takeInscription } from './races';
 import { RACE_NUMBERS } from '../../data/races';
@@ -231,6 +231,8 @@ export interface StormSetup {
   paper?: boolean;
   /** Lightning Rod (Lightning Remembered): the storm's first warding talisman turns half as much again. */
   rod?: boolean;
+  /** Ashes of the Storm: the retry after a storm lost to the lightning strikes softer. */
+  ashes?: boolean;
 }
 
 /** A warding talisman's share of a bolt: the first of a storm turns more under Lightning Rod. */
@@ -315,6 +317,7 @@ export function stormSetup(g: GameContext, targetRealm: number): StormSetup {
     pearl: stormPearlReady(s),
     paper: stormInscribed(s),
     rod: owns(s, 'tribulationMemory'),
+    ashes: owns(s, 'ashesOfStorm') && impNow(s).ashesFor === targetRealm,
   };
 }
 
@@ -322,7 +325,7 @@ export function stormSetup(g: GameContext, targetRealm: number): StormSetup {
 function boltDamage(st: StormSetup, i: number, wrath: number): number {
   return (
     st.power * st.rootMult * (1 + BOLT_GROWTH * i) * wrath * (1 - st.resist) * (1 - st.mitigation) * (1 - st.bodyAbsorb) * (1 - st.companionAbsorb) * (1 - st.hermitCut) *
-    (st.defy ? defyFactor(i) : 1)
+    (st.defy ? defyFactor(i) : 1) * (st.ashes ? ASHES_MULT : 1)
   );
 }
 
@@ -556,6 +559,8 @@ function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: Bo
     companion: st.companionAbsorb > 0 ? { name: partnerDef(s)!.name, absorbPct: st.companionAbsorb } : null,
   };
 
+  // A softer retry waiting for this realm is spent by this storm, however it ended.
+  if (impNow(s).ashesFor === targetRealm) delete impOf(s).ashesFor;
   // A fiercer storm asked for is spent by this one, however it ended.
   const courted = s.player.courting ?? 0;
   s.player.courting = 0;
@@ -810,17 +815,15 @@ function takeSetback(g: GameContext, share: number): void {
 }
 
 /**
- * Ashes of the Storm (Imprint Tree): once a realm, half the warding talismans a failed storm burned
- * (rounded up) are found whole, and the chronicle says what broke you and what would change the rematch.
+ * Ashes of the Storm (Imprint Tree): a storm lost to the lightning leaves its ashes, and the next storm
+ * into the same realm strikes at ASHES_MULT. Every lost retry leaves new ashes; the softening never
+ * stacks. The chronicle says what broke you and what would change the rematch.
  */
 function ashesOfStorm(g: GameContext, targetRealm: number, st: StormSetup, bolts: BoltResult[]): void {
   const s = g.state;
-  if (!owns(s, 'ashesOfStorm') || impNow(s).ashes?.includes(s.player.realm)) return;
-  const imp = impOf(s);
-  imp.ashes = onceIn(imp.ashes, s.player.realm);
+  if (!owns(s, 'ashesOfStorm')) return;
+  impOf(s).ashesFor = targetRealm;
   const burned = bolts.filter((b) => b.talisman).length;
-  const back = Math.ceil(burned / 2);
-  if (back > 0) addItem(s, TALISMAN_ID, back);
   const last = bolts[bolts.length - 1];
   const needs = tribulationNeeds(g, targetRealm);
   const advice =
@@ -829,7 +832,7 @@ function ashesOfStorm(g: GameContext, targetRealm: number, st: StormSetup, bolts
       : needs.resistForSure
         ? `Raise your tribulation resistance toward ${needs.resistForSure}% (you stood at ${needs.resistNow}%).`
         : 'Bring healing pills for the later bolts, which strike hardest.';
-  g.log(`⚱️ Ashes of the Storm: ${back > 0 ? `${back} warding ${back === 1 ? 'talisman is' : 'talismans are'} still whole. ` : ''}Bolt ${last?.index !== undefined ? last.index + 1 : bolts.length} of ${st.bolts} broke you for ${last?.damage ?? 0}. ${advice}`, 'info');
+  g.log(`⚱️ Ashes of the Storm: bolt ${last?.index !== undefined ? last.index + 1 : bolts.length} of ${st.bolts} broke you for ${last?.damage ?? 0}. Your next storm into ${REALMS[targetRealm].name} will strike at ${Math.round(ASHES_MULT * 100)}%. ${advice}`, 'info');
 }
 
 function failTribulation(g: GameContext, reason: string): void {

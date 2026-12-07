@@ -6,7 +6,7 @@
 // wheel, after the deed. The field itself is made only by the first record, so an older save, and a
 // new one, carry nothing until something happens.
 
-import { VERSE_RELEASES, ALMANAC_EVERY, ALMANAC_KINDS, INCENSE_HELPED, INCENSE_PLACES, type BonesWay, BOSSES_REMEMBERED, DISCIPLE_TASKS, KIND_DEEDS, WALL_REFUND_SHARE, type CarryPerk } from '../../data/carry';
+import { VERSE_RELEASES, ALMANAC_KINDS, INCENSE_HELPED, INCENSE_PLACES, type BonesWay, BOSSES_REMEMBERED, DISCIPLE_TASKS, KIND_DEEDS, WALL_REFUND_SHARE, type CarryPerk } from '../../data/carry';
 import { MONSTERS, PATHS } from '../../data/combat';
 import type { PathId } from '../../data/types';
 import { DEMONS } from '../../data/heartDemon';
@@ -25,6 +25,7 @@ import { SECLUSION_BY_ID } from '../../data/seclusion';
 import { addStat, type CarryState, type GameContext, type GameState } from '../state';
 import type { SkillActionDef } from '../../data/types';
 import { addItem } from './inventory';
+import { chance } from '../rng';
 
 export const newCarry = (): CarryState => ({ life: {}, picks: {}, active: {} });
 
@@ -145,16 +146,19 @@ export function noteBoss(state: GameState, monsterId: string): void {
   life.bosses = remember(life.bosses ?? [], monsterId, BOSSES_REMEMBERED);
 }
 
-/** Whether this foe's habit is undone, the first time it would show in each fight against it (the rework of 2026-12-06: every rematch). */
+/**
+ * A Familiar Opponent (Imprint Tree): every boss an earlier life defeated forgets its habit the first
+ * time it would show against you in this life.
+ */
 export function familiarWaiting(state: GameState, monsterId: string): boolean {
-  const f = state.legacy.carry?.active.familiar;
-  return !!f && f.monsterId === monsterId && carries(state, 'familiarOpponent');
+  return carries(state, 'familiarOpponent') && !!state.legacy.marks?.beaten?.includes(monsterId) && !state.legacy.carry?.life.imp?.familiarUsed?.includes(monsterId);
 }
 
 /** Spend it: the habit is showing now. False when there is nothing to spend. */
 export function claimFamiliar(state: GameState, monsterId: string): boolean {
   if (!familiarWaiting(state, monsterId)) return false;
-  state.legacy.carry!.active.familiar!.used = true;
+  const life = (carryOf(state).life.imp ??= {});
+  life.familiarUsed = [...(life.familiarUsed ?? []), monsterId];
   return true;
 }
 
@@ -267,19 +271,19 @@ export function repairCarry(state: GameState): void {
 }
 
 /**
- * Traveling Almanac (Imprint Tree): a gathering done. If it gives the material the almanac names (as a
- * sure output, not a rare find), it counts, and every third gives that output again.
+ * Traveling Almanac (Imprint Tree): a gathering done whose sure output is a herb, ore or wood has
+ * `odds` of one more of it (the first such output). Rolled after the double haul, outside its cap.
  */
-export function almanacGather(g: GameContext, def: SkillActionDef): boolean {
+export function almanacGather(g: GameContext, def: SkillActionDef, odds: number, by?: string): boolean {
   const s = g.state;
-  const a = s.legacy.carry?.active.almanac;
-  if (!a || !carries(s, 'travelingAlmanac')) return false;
-  const out = def.outputs.find((o) => o.itemId === a.itemId && o.chance === undefined);
-  if (!out) return false;
-  a.count = (a.count ?? 0) + 1;
-  if (a.count % ALMANAC_EVERY) return false;
-  addItem(s, out.itemId, out.qty);
-  addStat(s, `made_${out.itemId}`, out.qty);
-  g.log(`📖 The almanac of a life before knew this place: ${out.qty > 1 ? `${out.qty}× ` : ''}${ITEMS[out.itemId].name} more.`, 'find');
+  if (!carries(s, 'travelingAlmanac')) return false;
+  const out = def.outputs.find((o) => o.chance === undefined && almanacKind(o.itemId));
+  if (!out || !chance(s.rng, odds)) return false;
+  addItem(s, out.itemId, 1);
+  addStat(s, `made_${out.itemId}`, 1);
+  if (!by) g.log(`📖 The almanac of a life before knew this place: one more ${ITEMS[out.itemId].name}.`, 'find');
   return true;
 }
+
+/** Whether the almanac counts this good: a herb, ore or wood. */
+export const almanacKind = (itemId: string): boolean => (ALMANAC_KINDS as readonly string[]).includes(ITEMS[itemId]?.category ?? '') && ITEMS[itemId]?.category !== 'material';

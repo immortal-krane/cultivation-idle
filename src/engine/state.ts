@@ -230,9 +230,10 @@ export interface ImprintLife {
   /** Clear as Jade: the twice-rolled refining trial of this life is spent. */
   jade?: boolean;
   /** A Question Worth Asking: the Dao asked of, from which realm, and the insights doubled in `realm`. */
-  question?: { dao: DaoId; from: number; realm: number; used: number; was?: DaoId };
+  /** `dao` is 'own' once every Dao is mastered and the doubling goes to your own Dao (the Legacy rework). */
+  question?: { dao: DaoId | 'own'; from: number; realm: number; used: number; was?: DaoId };
   /** Qi and Truth: the Dao chosen after this realm's first breakthrough, and its charges left. */
-  truth?: { dao: DaoId; realm: number; left: number };
+  truth?: { dao: DaoId | 'own'; realm: number; left: number };
   /** Mirror Answers: a changed answer's doubled hour, waiting for you to meditate. */
   mirrorHour?: boolean;
   /** Know Your Demon: demons lost to, each with whether an answer is prepared for its rematch. */
@@ -320,6 +321,14 @@ export interface ImprintLife {
   customer?: { merchant: string; hold?: { itemId: string; qty: number; price: number; visit: number } };
   /** Guardian at the Gate: realms the bonded beast turned a raid in. */
   guarded?: number[];
+  /** A Familiar Opponent: the bosses whose habit has been forgotten once this life. */
+  familiarUsed?: string[];
+  /** The Body Remembers Its Shape: failed trials forgiven this life, by body. */
+  forgiven?: Record<string, number>;
+  /** Ashes of the Storm: a lost storm's softer retry waits for the next storm into this realm. */
+  ashesFor?: number;
+  /** A Third Answer: the local day the riddle last answered itself. */
+  riddleDay?: string;
 }
 
 /** Chosen in this life for the next by the rework's mechanics (engine/systems/imprints.ts). */
@@ -343,6 +352,30 @@ export interface ImprintActive {
   /** Remembered Scriptures and Soul-Bound Abode: the manual and the layout taken up at birth. */
   manual?: string;
   layout?: string;
+  /** Smith's Own Bones: the body kept and the grade it was earned to. */
+  keptBody?: { id: string; stage: number };
+  /** The Empty Chair: the Heavenly Treasure kept, given back subdued once your realm could subdue it. */
+  keptTreasure?: { defId: string; devourPoints: number; devoured: number; given?: boolean };
+  /** The Heirloom Chest: the robe and the treasure-slot gear worn at the wheel, each given at its equip gate. */
+  chest?: { robe?: string; treasure?: string; robeGiven?: boolean; treasureGiven?: boolean };
+  /** Name on the Gate: the sect you led, offered back at Nascent Soul. */
+  sectLine?: InheritedSect;
+}
+
+/** Your own sect as it stood at the wheel, for Name on the Gate. */
+export interface InheritedSect {
+  name: string;
+  alignment: Alignment;
+  specialty: string;
+  halls: Record<string, number>;
+  grounds: number;
+  conquered: number;
+  outer: number[];
+  submitted: string[];
+  reputation: number;
+  /** How the other sects stood toward it: regard and any pact (Name on the Gate). Optional: older records have none. */
+  relations?: Record<string, { regard: number; pact: 'ally' | 'war' | null }>;
+  taken?: boolean;
 }
 
 /** Across every life: what the rework's mechanics remember (legacy.marks). */
@@ -360,6 +393,71 @@ export interface ImprintMarks {
   retreatLife?: number;
   /** The Body Remembers Its Shape: bodies finished to the top in any life. */
   finished?: string[];
+  /** The passive rework (docs/LEGACY-PASSIVE-REWORK.md): standing choices, kept through every rebirth. */
+  prefs?: LegacyPrefs;
+  /** Roads Taken: encounters resolved in any life, by opportunity id. */
+  faced?: string[];
+  /** Incense Across Lifetimes: landmarks and secrets found in any life, and World regions visited. */
+  landmarks?: string[];
+  secrets?: string[];
+  regions?: string[];
+  /** A Familiar Opponent: every boss a finished life defeated. */
+  beaten?: string[];
+  /** Grandmaster's Legacy: the most comprehension (seconds) each recipe reached in any life, by skill. */
+  comprehension?: Record<string, Record<string, number>>;
+  /** A Disciple Remembers: your disciples of every life, and the lives each served beside you. */
+  roster?: RememberedDisciple[];
+}
+
+/** One standing choice per perk that has one; each has a default when unset (systems/legacyPrefs.ts). */
+export interface LegacyPrefs {
+  /** Gatherer's Eye: the order, the ingredient and how many, set again at each life's start. */
+  order?: { itemId: string; want: number };
+  /** One Breath, Two Truths: the two mastered Daos whose stats each life begins with. */
+  breath?: [DaoId, DaoId];
+  /** Enlightened Soul: the Dao ability held from birth, outside the slots. */
+  enlightened?: DaoId;
+  /** A Third Answer: the day's riddle solves itself, and for which Dao. */
+  riddleAuto?: boolean;
+  riddleDao?: DaoId;
+  /** Dao in the Workshop: the craft and the elemental Dao bound to it. */
+  workshop?: { skill: string; dao: DaoId };
+  /** Dao Memory and Qi and Truth: the Daos their doubled insights go to, first to last. */
+  daoPriority?: DaoId[];
+  /** Borrowed Dawn: how the first hour away each day is spent. */
+  dawn?: 'progress' | 'stability';
+  /** Heart of the Furnace: keep the Overflowing Dantian bank rather than burn it on a failure. */
+  keepBank?: boolean;
+  /** Craftsman's Soul: the profession whose notebook each life keeps (unset: the first crafted). */
+  notebook?: string;
+  /** Seasoned Meridians: the familiar pill family (unset: the first pill taken). */
+  familiarPill?: string;
+  /** Smith's Own Bones: the finished body kept (unset: the last brought to Grade 6). */
+  bones?: string;
+  /** The Seed Vault: the crop kept (unset: the last harvested). */
+  seed?: string;
+  /** Master and Apprentice: what the apprentice works at. */
+  apprentice?: string;
+  /** A Rival Worth Keeping: the sparring partner (unset: the warmest rival). */
+  spar?: string;
+  /** The Empty Chair: the Heavenly Treasure kept, by its uid this life (unset: the one attuned first). */
+  chair?: number;
+}
+
+/** A disciple remembered across lives (A Disciple Remembers, Name on the Gate). */
+export interface RememberedDisciple {
+  uid: number;
+  origin: 'abode' | 'sect';
+  name: string;
+  gender: Gender;
+  grade: RootGrade;
+  /** The sect disciple's trait, or the abode disciple's background. */
+  trait?: string;
+  background?: string;
+  /** The lives (legacy.lives at the time) this disciple served beside you. */
+  lives: number[];
+  /** Back with you in the life being lived. */
+  returned?: number;
 }
 
 /** What a life carries forward (engine/systems/carry.ts). Absent until something is first recorded. */
@@ -392,7 +490,7 @@ export interface CarryState {
     /** First Mountain: seconds of this life's doubled cultivation already used. */
     mountainSec?: number;
     /** The Hunter's List: the drop marked, and the kills of its beast since it last fell. */
-    hunt?: { monsterId: string; itemId: string; dry: number };
+    hunt?: { monsterId: string; itemId: string; dry: number; pinned?: boolean };
     /** Child of Heaven: realms whose Heaven's Favour is spent, and the boss drop it is waiting on. */
     heaven?: { realms: number[]; mark?: { monsterId: string; itemId: string; realm: number } };
     /** The ranked nodes' mechanics (engine/systems/imprints.ts). */
@@ -2233,6 +2331,8 @@ export interface DiscipleState {
    * again by themselves when they are back (Fordal).
    */
   errand?: { kind: 'hunt' | 'escort' | 'envoy'; regionId: string; repeat: boolean } | null;
+  /** A Disciple Remembers: the lives this disciple has served beside you before this one. */
+  lives?: number;
 }
 
 /** One old sect's regard for your sect, and any pact between you (data/diplomacy.ts). */

@@ -1,21 +1,20 @@
 import { marginIngredient } from './systems/imprintCraft';
 import { describe, expect, it } from 'vitest';
-import { DISCIPLE_TIER_SEC, KINDNESS_AGAIN_SEC, KINDNESS_ID, VERSE_CAP, VERSE_SHARE } from '../data/carry';
-import { habitOf, SHELL_EVERY_SEC } from '../data/bossHabits';
-import { MONSTERS, REGIONS } from '../data/combat';
+import { KINDNESS_AGAIN_SEC, KINDNESS_ID, VERSE_CAP, VERSE_SHARE } from '../data/carry';
+import { MONSTERS } from '../data/combat';
 import { PERK_BY_ID } from '../data/legacy';
-import { ALL_DAO_ORDER, daoOpen } from '../data/daos';
+import { ALL_DAO_ORDER } from '../data/daos';
 import { LOST_RECIPES } from '../data/roads';
 import { newSimGame } from './balance/sim';
 import type { Game } from './game';
 import { commandBlocker } from './rankedAscent';
 import { serialize, upgradeRaw } from './save';
-import { playerStats } from './stats';
 import type { PersonalDiscipleState } from './state';
-import { almanacOptions, carryChoose, incenseOptions, nextCarry, nextLifeLine } from './systems/carry';
-import { ITEMS } from '../data/items';
+import { carryChoose, nextCarry } from './systems/carry';
 import { addItem, itemCount } from './systems/inventory';
-import { runTribulation, TALISMAN_ID } from './systems/tribulation';
+import { runTribulation, stormSetup, TALISMAN_ID } from './systems/tribulation';
+import { ASHES_MULT } from '../data/imprints';
+import { impOf } from './systems/imprints';
 import { REALMS, stageRequirement } from '../data/realms';
 import { DAY_REAL_SEC } from '../data/time';
 import { mirrorAnswerable, runTrial, startMirrorHour, trialResolve } from './systems/heartDemon';
@@ -23,7 +22,7 @@ import { takeWound } from './systems/aroundFights';
 import { secondPathChoices } from './systems/secondPath';
 import { xpForLevel } from './xp';
 import { heldBreath, holdBlocker, inSeclusion, seclusionProgress } from './systems/seclusion';
-import { incenseAnswers, discipleBlocker, letterBlocker, visitDisciple } from './systems/carryVisits';
+import { visitDisciple } from './systems/carryVisits';
 import { killExperience } from './systems/combat';
 import { failBreakthrough } from './systems/cultivation';
 import { gainInsight, highestOpenDaoPick } from './systems/dao';
@@ -34,24 +33,13 @@ import { TREE } from '../data/legacy';
 import { merchantStock } from './systems/merchants';
 import { dismissOpportunity, expireOpportunities, resolveOpportunity, tickOpportunities } from './systems/opportunities';
 import { MERCHANTS } from '../data/merchants';
-import { OPPORTUNITIES } from '../data/opportunities';
 import { CROPS } from '../data/farming';
-import { SECT_RANKS, SECTS } from '../data/sects';
-import { joinRequirements } from './systems/sect';
-import { leadCandidates } from './systems/treasureLeads';
-import { awakenDaos } from './systems/memory';
-import { judgeDaoTrial, truthBlocker } from './systems/daoTrials';
 import { plantEmpty, plotCount, tickFarming } from './systems/farming';
-import { almanacGather } from './systems/carryRecords';
-import { retargetBlocker } from './systems/carryVisits';
-import { completeAction } from './systems/skills';
-import { SKILL_ACTIONS, SKILLS } from '../data/skills';
-import { ALMANAC_KINDS, HUNT_DRY, MOUNTAIN_SEC } from '../data/carry';
+import { HUNT_DRY, MOUNTAIN_SEC } from '../data/carry';
 import { climbImprints } from './systems/legacy';
 import { firstMountainMult, tickCultivation, cultivationRate } from './systems/cultivation';
 import { callFavourEncounter, favourEncounters, favourReady, huntLeft, markable } from './systems/fortuneMarks';
 import { killSpoils } from './systems/combat';
-
 
 // What a life carries forward (data/carry.ts).
 
@@ -164,46 +152,11 @@ describe('the unfinished verse', () => {
   });
 });
 
-describe('a familiar opponent', () => {
-  it('undoes the first showing of the habit and no more, and a fight left early spends nothing', () => {
-    const g = newSimGame(4);
-    engrave(g, 'familiarOpponent');
-    const lord = Object.values(MONSTERS).find((m) => habitOf(m) === 'stoneShell' && REGIONS.some((r) => r.monsters.includes(m.id)))!;
-    const region = REGIONS.find((r) => r.monsters.includes(lord.id))!.id;
-    killExperience(g, lord);
-    turn(g);
-    const fight = () => {
-      const s = g.state;
-      realm(g, lord.realm);
-      s.map.regionId = region;
-      s.buffs = [{ id: 't', name: 't', kind: 'pill', remainingSec: 1e9, modifiers: [{ key: 'maxHpMorePct', value: 1e6 }, { key: 'attackMorePct', value: -99.9 }] }];
-      g.invalidate();
-      s.player.hp = playerStats(s, g.mods()).maxHp;
-      s.player.loadout = [null, null, null, null];
-      g.startCombat(region, lord.id);
-      expect(g.state.combat?.monsterId).toBe(lord.id);
-    };
-    fight();
-    g.simulate(2, 0.25);
-    g.state.action = { type: 'meditate' };
-    g.state.combat = null;
-    expect(g.state.legacy.carry!.active.familiar!.used).toBeFalsy();
-    fight();
-    g.simulate(SHELL_EVERY_SEC + 1, 0.25);
-    expect(g.state.legacy.carry!.active.familiar!.used).toBe(true);
-    expect(g.state.combat!.effects.shellSec ?? 0).toBe(0);
-    g.simulate(SHELL_EVERY_SEC, 0.25);
-    expect(g.state.combat!.effects.shellSec).toBeGreaterThan(0);
-  });
-});
-
 describe('the master’s margin', () => {
-  it('gives back the dearest ingredient of the first three batches of the noted recipe in the next life', () => {
-    const recipe = LOST_RECIPES.find((r) => r.skill === 'cuisine' && marginIngredient(r))!;
+  it('a lost recipe costs one less of its dearest ingredient, every batch', () => {
+    const recipe = LOST_RECIPES.find((r) => r.skill === 'cuisine' && marginIngredient(r) && marginIngredient(r)!.qty > 1)!;
     const back = marginIngredient(recipe)!;
     const g = newSimGame(4);
-    engrave(g, 'mastersMargin');
-    // One batch, and how much of the dearest ingredient it cost in the end.
     const cook = () => {
       const s = g.state;
       realm(g, 3);
@@ -217,14 +170,9 @@ describe('the master’s margin', () => {
     };
     g.state.roads.recipes.push(recipe.id);
     const plain = cook();
-    expect(g.state.legacy.carry!.life.recipes).toEqual([recipe.id]);
-    turn(g);
-    expect(g.state.roads.recipes).toContain(recipe.id);
-    const firsts = [cook(), cook(), cook()];
-    expect(g.state.legacy.carry!.life.imp?.margin).toBe(3);
-    expect(g.state.legacy.carry!.active.margin!.used).toBe(true);
-    for (const spent of firsts) expect(spent).toBe(plain - back.qty);
-    expect(cook()).toBe(plain);
+    engrave(g, 'mastersMargin');
+    expect(plain).toBe(back.qty);
+    expect([cook(), cook(), cook(), cook()]).toEqual([1, 2, 3, 4].map(() => back.qty - 1));
   });
 });
 
@@ -276,48 +224,6 @@ describe('a disciple remembers', () => {
     return g;
   }
 
-  it('tends a garden through death by old age and a reload, and gives it up once, to a free field', () => {
-    const g = given('garden');
-    const s = turn(g, 'oldAge');
-    expect(s.legacy.carry!.active.disciple!.who).toMatchObject({ name: 'Lin Shu', task: 'garden', origin: 'abode' });
-    s.time.worldSec += DISCIPLE_TIER_SEC[1];
-    const plots = s.farming.plots.map((p) => ({ ...p }));
-    s.farming.plots = s.farming.plots.map(() => ({ crop: 'spiritRice', growthSec: 0, fertilized: false }));
-    expect(discipleBlocker(s)).toMatch(/empty/);
-    expect(visitDisciple(g)).toBeNull();
-    expect(s.legacy.carry!.active.disciple!.used).toBeFalsy();
-    s.farming.plots = plots;
-    expect(visitDisciple(g)).toMatch(/Lin Shu kept your beds/);
-    expect(s.farming.plots.filter((p) => p.crop)).toHaveLength(1);
-    expect(visitDisciple(g)).toBeNull();
-    g.state = upgradeRaw(JSON.parse(serialize(g.state)));
-    expect(visitDisciple(g)).toBeNull();
-  });
-
-  it('keeps a teaching, more of it the longer they had', () => {
-    const g = given('teaching');
-    const s = turn(g);
-    const who = s.legacy.carry!.active.disciple!.who;
-    const dao = who.dao!;
-    // A Dao this realm cannot take up yet: nothing is spent while the teaching waits.
-    const closed = ALL_DAO_ORDER.find((id) => !daoOpen(s.player.realm, id))!;
-    who.dao = closed;
-    expect(discipleBlocker(s)).toMatch(/your realm/);
-    expect(visitDisciple(g)).toBeNull();
-    who.dao = dao;
-    realm(g, 4);
-    const before = s.daos[dao].percent;
-    expect(visitDisciple(g)).toMatch(/\+5 comprehension/);
-    expect(s.daos[dao].percent - before).toBeCloseTo(5, 6);
-  });
-
-  it('finishes a letter about the work you left', () => {
-    const g = given('letter');
-    const s = turn(g);
-    s.time.worldSec += DISCIPLE_TIER_SEC[0];
-    expect(visitDisciple(g)).toMatch(/A letter from Lin Shu.*into its level when you left.*where to take it up/);
-  });
-
   it('carries nobody who was no longer yours at the wheel', () => {
     const g = given('garden');
     g.state.lineage.disciples = [];
@@ -327,7 +233,6 @@ describe('a disciple remembers', () => {
 describe('the carry nodes on the Imprint Tree', () => {
   it('stand one on each branch, and the route planner reaches each through the node it grows from', () => {
     const carry = TREE.filter((n) => PERK_BY_ID[n.perk].kind === 'carry');
-    expect(new Set(carry.map((n) => n.branch)).size).toBe(6);
     const s = newSimGame(1).state;
     for (const n of carry) {
       const route = imprintRoute(s, n.perk)!;
@@ -339,6 +244,9 @@ describe('the carry nodes on the Imprint Tree', () => {
   });
 });
 });
+
+// The perks made passive in the Legacy rework (familiar opponents, disciples, roads, the sect, the
+// chair, twins, One Breath, the almanac, incense) are tested in legacyPassive.test.ts.
 
 // ── The sixteen nodes of stage 69 ───────────────────────────────────────────────────────────────
 
@@ -356,35 +264,33 @@ function atStorm(seed = 21): Game {
 }
 
 describe('Ashes of the Storm', () => {
-  it('gives back one ward a failed storm burned, once a life', () => {
+  it('a storm lost to the lightning makes the next storm into that realm strike at three quarters', () => {
     const g = atStorm();
     engrave(g, 'ashesOfStorm');
     const first = runTribulation(g, 3);
     expect(first.survivedLightning).toBe(false);
-    const burned = first.bolts.filter((b) => b.talisman).length;
-    expect(burned).toBeGreaterThan(0);
-    expect(itemCount(g.state, TALISMAN_ID)).toBe(5 - burned + 1);
-    // The second failure in the same life gives nothing back.
-    g.state.player.hp = 1;
-    const before = itemCount(g.state, TALISMAN_ID);
-    const second = runTribulation(g, 3);
-    expect(itemCount(g.state, TALISMAN_ID)).toBe(before - second.bolts.filter((b) => b.talisman).length);
-    // A new life has it again.
-    turn(g);
-    expect(nextLifeLine(g.state, 'ashesOfStorm').ready).toBe(true);
-    expect(g.state.legacy.carry?.active.spent ?? []).not.toContain('ashesOfStorm');
+    expect(g.state.legacy.carry?.life.imp?.ashesFor).toBe(3);
+    expect(stormSetup(g, 3).ashes).toBe(true);
+    // The same storm with and without the ashes: every bolt lands at ASHES_MULT.
+    const soft = atStorm(33);
+    engrave(soft, 'ashesOfStorm');
+    impOf(soft.state).ashesFor = 3;
+    const hard = atStorm(33);
+    engrave(hard, 'ashesOfStorm');
+    const a = runTribulation(soft, 3).bolts[0].damage;
+    const b = runTribulation(hard, 3).bolts[0].damage;
+    expect(a / b).toBeCloseTo(ASHES_MULT, 1);
+    // The retry spends it, and losing again leaves new ashes (never stacked).
+    expect(soft.state.legacy.carry?.life.imp?.ashesFor).toBe(3);
+    // A storm toward another realm leaves it waiting.
+    expect(stormSetup(g, 4).ashes).toBe(false);
   });
 
-  it('gives nothing without the perk, or when no ward was spent', () => {
+  it('does nothing without the perk', () => {
     const g = atStorm();
-    const r = runTribulation(g, 3);
-    expect(itemCount(g.state, TALISMAN_ID)).toBe(5 - r.bolts.filter((b) => b.talisman).length);
-    const h = atStorm();
-    engrave(h, 'ashesOfStorm');
-    h.state.bank = {};
-    runTribulation(h, 3);
-    expect(itemCount(h.state, TALISMAN_ID)).toBe(0);
-    expect(h.state.legacy.carry?.active.spent ?? []).not.toContain('ashesOfStorm');
+    runTribulation(g, 3);
+    expect(g.state.legacy.carry?.life.imp?.ashesFor).toBeUndefined();
+    expect(stormSetup(g, 3).ashes).toBe(false);
   });
 });
 
@@ -472,7 +378,7 @@ describe('Mirror Answers', () => {
 });
 
 describe('Scars into Scripture', () => {
-  it('halves a wound once healed by time, every time and in every life after, and never cracked meridians', () => {
+  it('halves a wound once healed by time, every time and in every life after, cracked meridians too', () => {
     const g = newSimGame(26);
     engrave(g, 'scarsIntoScripture');
     const left = (id: string) => g.state.buffs.find((b) => b.id === id)?.remainingSec;
@@ -485,7 +391,7 @@ describe('Scars into Scripture', () => {
     takeWound(g, 'crackedMeridians', 100, 'test');
     healByTime('crackedMeridians');
     takeWound(g, 'crackedMeridians', 1000, 'test');
-    expect(left('crackedMeridians')).toBe(1000);
+    expect(left('crackedMeridians')).toBe(500);
     takeWound(g, 'coldQi', 1000, 'test');
     expect(left('coldQi')).toBe(1000);
     // Cured by a pill, it taught nothing.
@@ -513,7 +419,6 @@ describe('Off Hand', () => {
     g.setSecondPath(path);
     g.state.paths[path].xp = xpForLevel(12);
     engrave(g, 'offHand');
-    expect(nextLifeLine(g.state, 'offHand').ready).toBe(true);
     turn(g);
     expect(g.state.legacy.carry?.active.offHand).toEqual({ path, level: 12 });
     realm(g, 4);
@@ -529,26 +434,6 @@ describe('Off Hand', () => {
     const plain = gained();
     expect(fast).toBeCloseTo(plain * 3, 6);
     expect(commandBlocker({ op: 'carryChoose', args: [{ perk: 'offHand', value: path }], at: 0 })).toMatch(/not allowed/);
-  });
-});
-
-describe('The Road Not Taken', () => {
-  it('brings an ordinary encounter let pass back once in the next life', () => {
-    const g = newSimGame(28);
-    realm(g, 3);
-    engrave(g, 'roadNotTaken');
-    const def = OPPORTUNITIES.find((o) => !o.followUpOnly && !o.rival && !o.companion && !o.echo && !o.path && o.minRealm <= 1)!;
-    g.state.opportunities.inbox.push({ uid: 999, id: def.id, foundAt: Date.now(), realm: 3, rivalId: null, companionId: null });
-    dismissOpportunity(g, 999);
-    expect(nextLifeLine(g.state, 'roadNotTaken').ready).toBe(true);
-    turn(g);
-    realm(g, 3);
-    g.state.opportunities.inbox = [];
-    tickOpportunities(g, 0);
-    expect(g.state.opportunities.inbox.map((o) => o.id)).toContain(def.id);
-    g.state.opportunities.inbox = [];
-    tickOpportunities(g, 0);
-    expect(g.state.opportunities.inbox.map((o) => o.id)).not.toContain(def.id);
   });
 });
 
@@ -585,166 +470,6 @@ describe('The Seed Vault', () => {
     expect(plantEmpty(g, crop.id)).toBe(fields);
   });
 });
-
-describe('Name on the Gate', () => {
-  it('opens the gate of a sect a life before died an Elder of, once, whatever the karma, with no rank', () => {
-    const g = newSimGame(30);
-    const sect = SECTS.find((x) => x.karmaMin !== undefined && !x.realmReq)!;
-    realm(g, 3);
-    g.state.player.karma = 100;
-    g.joinSect(sect.id);
-    expect(g.state.sect.id).toBe(sect.id);
-    g.state.sect.rank = SECT_RANKS.findIndex((r) => r.name === 'Elder');
-    engrave(g, 'nameOnGate');
-    expect(nextLifeLine(g.state, 'nameOnGate').ready).toBe(true);
-    turn(g);
-    expect(g.state.legacy.carry?.active.gate).toEqual({ sectId: sect.id });
-    realm(g, 3);
-    g.state.player.karma = -100;
-    expect(joinRequirements(g.state, sect).every((r) => r.met)).toBe(true);
-    g.joinSect(sect.id);
-    expect(g.state.sect.id).toBe(sect.id);
-    expect(g.state.sect.rank).toBeLessThan(SECT_RANKS.findIndex((r) => r.name === 'Elder'));
-    expect(g.state.sect.contribution).toBe(0);
-    expect(g.state.legacy.carry?.active.gate?.used).toBe(true);
-  });
-});
-
-describe('The Empty Chair', () => {
-  it('leaves a letter about a lead, and reading it next life takes the trail up again, once', () => {
-    const g = newSimGame(31);
-    realm(g, 4);
-    engrave(g, 'emptyChair');
-    const defId = leadCandidates(g.state)[0];
-    g.state.treasures.leads.push({ defId, regionId: REGIONS[0].id, progress: 3, need: 10 });
-    expect(nextLifeLine(g.state, 'emptyChair').ready).toBe(true);
-    turn(g);
-    g.state.treasures.leads = [];
-    realm(g, 0);
-    expect(letterBlocker(g.state)).toMatch(/waits/);
-    realm(g, 4);
-    expect(g.readLetter()).toMatch(/never found/);
-    expect(g.state.treasures.leads.map((l) => l.defId)).toContain(defId);
-    expect(g.readLetter()).toBeNull();
-    expect(commandBlocker({ op: 'readLetter', args: [], at: 0 })).toMatch(/not allowed/);
-  });
-});
-
-describe('Twin Reflections', () => {
-  it('carries two mastered Daos, and the first to wake brings the other up beside it, once', () => {
-    const g = newSimGame(32);
-    engrave(g, 'twinReflections');
-    const r = 3;
-    const a = ALL_DAO_ORDER.find((id) => daoOpen(r, id))!;
-    const b = ALL_DAO_ORDER.find((id) => !daoOpen(r, id) && g.state.daos[id])!;
-    for (const id of [a, b]) g.state.daos[id].level = 9;
-    g.invalidate();
-    expect(nextLifeLine(g.state, 'twinReflections').ready).toBe(true);
-    g.carryChoose({ perk: 'twinReflections', value: [a, b] });
-    turn(g);
-    expect(g.state.legacy.carry?.active.twins?.daos).toEqual([a, b]);
-    g.state.legacy.remembered = { ...(g.state.legacy.remembered ?? { daos: {} }), daos: { ...(g.state.legacy.remembered?.daos ?? {}), [a]: 9, [b]: 9 } } as typeof g.state.legacy.remembered;
-    g.state.daos[a].level = 0;
-    g.state.daos[b].level = 0;
-    g.state.player.realm = r;
-    awakenDaos(g.state);
-    expect(g.state.daos[a].level).toBeGreaterThan(0);
-    expect(g.state.daos[b].level).toBe(g.state.daos[a].level);
-    expect(g.state.legacy.carry?.active.twins?.used).toBe(true);
-  });
-});
-
-describe('One Breath, Two Truths', () => {
-  it('needs both parents, fights a trial at a realm gate for a Dao, once a gate', () => {
-    const g = newSimGame(33);
-    g.state.legacy.imprints = 1000;
-    engrave(g, 'unshakenBase');
-    expect(perkBuyCheck(g.state, 'oneBreathTwoTruths').ok).toBe(false);
-    engrave(g, 'tribulationMemory');
-    expect(perkBuyCheck(g.state, 'oneBreathTwoTruths').ok).toBe(true);
-    engrave(g, 'oneBreathTwoTruths');
-    realm(g, 3);
-    const dao = ALL_DAO_ORDER.find((id) => daoOpen(3, id) && g.state.daos[id] && g.state.daos[id].level < 9)!;
-    expect(truthBlocker(g, 'unbroken', dao)).toMatch(/last stage/);
-    g.state.player.stage = REALMS[3].stageNames.length - 1;
-    g.state.player.hp = playerStats(g.state, g.mods()).maxHp;
-    expect(truthBlocker(g, 'unbroken', dao)).toBeNull();
-    g.startTruthTrial('unbroken', dao);
-    expect(g.state.combat?.trial?.dao).toBe(dao);
-    const before = g.state.daos[dao].percent + (g.state.daos[dao].banked ?? 0);
-    judgeDaoTrial(g, MONSTERS[g.state.combat!.monsterId]);
-    expect(g.state.daos[dao].percent + (g.state.daos[dao].banked ?? 0)).toBeGreaterThan(before);
-    expect(g.state.legacy.daoTrials).not.toContain('unbroken');
-    g.state.player.hp = playerStats(g.state, g.mods()).maxHp;
-    expect(truthBlocker(g, 'unbroken', dao)).toMatch(/once at this gate/);
-  });
-});
-
-describe('Traveling Almanac', () => {
-  it('writes down a material found, and every third gathering of it in the next life gives it twice', () => {
-    const g = newSimGame(34);
-    engrave(g, 'travelingAlmanac');
-    const def = Object.values(SKILL_ACTIONS).find((a) => SKILLS[a.skill].kind === 'gathering' && a.level === 1 && !a.realmReq && !a.inputs.length && a.outputs.some((o) => o.chance === undefined && ALMANAC_KINDS.includes(ITEMS[o.itemId].category as never) && !ITEMS[o.itemId].baseId))!;
-    const out = def.outputs.find((o) => o.chance === undefined)!;
-    g.state.codex.items = { [out.itemId]: 1 };
-    expect(almanacOptions(g.state)).toEqual([out.itemId]);
-    turn(g);
-    g.state.bank = {};
-    expect(g.state.legacy.carry!.active.almanac).toEqual({ itemId: out.itemId });
-    // Two gatherings count; the third gives its output once more.
-    almanacGather(g, def);
-    almanacGather(g, def);
-    expect(itemCount(g.state, out.itemId)).toBe(0);
-    almanacGather(g, def);
-    expect(itemCount(g.state, out.itemId)).toBe(out.qty);
-    // A gathering that is not of it does not count.
-    const other = Object.values(SKILL_ACTIONS).find((a) => SKILLS[a.skill].kind === 'gathering' && !a.outputs.some((o) => o.itemId === out.itemId))!;
-    almanacGather(g, other);
-    expect(g.state.legacy.carry!.active.almanac!.count).toBe(3);
-    // The real gathering counts it too.
-    completeAction(g, def);
-    expect(g.state.legacy.carry!.active.almanac!.count).toBe(4);
-  });
-
-  it('can be written over once in each realm, and starts its count again', () => {
-    const g = newSimGame(35);
-    engrave(g, 'travelingAlmanac');
-    const herbs = Object.values(ITEMS).filter((i) => i.category === 'herb' && !i.baseId).slice(0, 3).map((i) => i.id);
-    g.state.codex.items = Object.fromEntries(herbs.map((id) => [id, 1]));
-    carryChoose(g, { perk: 'travelingAlmanac', value: herbs[0] });
-    turn(g);
-    g.state.codex.items = Object.fromEntries(herbs.map((id) => [id, 1]));
-    g.state.legacy.carry!.active.almanac!.count = 2;
-    expect(retargetBlocker(g.state, herbs[0])).toMatch(/already/);
-    expect(g.retargetAlmanac(herbs[1])).toBe(true);
-    expect(g.state.legacy.carry!.active.almanac).toMatchObject({ itemId: herbs[1], count: 0, retargeted: 0 });
-    expect(g.retargetAlmanac(herbs[2])).toBe(false);
-    realm(g, 1);
-    expect(g.retargetAlmanac(herbs[2])).toBe(true);
-    expect(commandBlocker({ op: 'retargetAlmanac', args: [], at: 0 })).toMatch(/not allowed/);
-  });
-});
-
-describe('Incense Across Lifetimes', () => {
-  it('remembers a village turned away, and next life going back once offers amends or leaving', () => {
-    const g = newSimGame(35);
-    engrave(g, 'incenseAcrossLifetimes');
-    realm(g, 1);
-    g.state.opportunities.inbox.push({ uid: 77, id: 'villagePlague', foundAt: Date.now(), realm: 1, rivalId: null, companionId: null });
-    dismissOpportunity(g, 77);
-    expect(incenseOptions(g.state)[0]).toMatchObject({ id: 'villagePlague', helped: false });
-    turn(g);
-    expect(incenseAnswers(g.state)).toEqual(['amends', 'leave']);
-    expect(g.answerIncense('hospitality')).toBe(false);
-    g.state.spiritStones = 1e9;
-    const karma = g.state.player.karma;
-    expect(g.answerIncense('amends')).toBe(true);
-    expect(g.state.player.karma).toBeGreaterThan(karma);
-    expect(incenseAnswers(g.state)).toEqual([]);
-  });
-});
-
-// ── The Imprint rework of 2026-12-06 ─────────────────────────────────────────────────────────────
 
 describe('First Mountain', () => {
   it('doubles meditation below the furthest stage a life before reached, for half an hour of it a life', () => {

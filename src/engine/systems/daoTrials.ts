@@ -5,12 +5,10 @@ import type { MonsterDef } from '../../data/types';
 import { playerStats } from '../stats';
 import type { GameContext, GameState } from '../state';
 import { newCombatState } from './combat';
-import { carries, carryOf } from './carryRecords';
-import { isLastStage } from './circulation';
+import { carryOf } from './carryRecords';
 import { addComprehension } from './dao';
-import { daoStillWaking } from './memory';
-import { DAOS, daoOpen, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
-import { TRUTH_POINTS, TRUTHS_PER_LIFE } from '../../data/carry';
+import { DAOS, type DaoId } from '../../data/daos';
+import { TRUTH_POINTS } from '../../data/carry';
 
 /**
  * The Dao trials (data/daoTrials.ts): a lord of your realm, fought under a rule. Passed once, kept
@@ -59,22 +57,10 @@ export function startDaoTrial(g: GameContext, id: DaoTrialId): boolean {
 // ── One Breath, Two Truths (Imprint Tree): a trial at a realm's gate, for a Dao ───────────────────
 
 /** Why this trial cannot be fought now for this Dao, or null. */
-export function truthBlocker(g: GameContext, id: DaoTrialId, dao: DaoId): string | null {
-  const s = g.state;
-  if (!carries(s, 'oneBreathTwoTruths')) return 'Engrave One Breath, Two Truths on the Imprint Tree.';
-  if (!DAO_TRIAL_BY_ID[id]) return 'No such trial.';
-  if (s.player.realm < DAO_TRIAL_REALM) return `From ${realmTitle(DAO_TRIAL_REALM)}.`;
-  if (!isLastStage(s)) return 'Only at the gate of your realm: its last stage.';
-  const tried = s.legacy.carry?.life.truths ?? [];
-  if (tried.includes(s.player.realm)) return 'Fought once at this gate already.';
-  if (tried.length >= TRUTHS_PER_LIFE) return `${TRUTHS_PER_LIFE} a life, and all fought.`;
-  const d = s.daos[dao];
-  if (!d || !daoOpen(s.player.realm, dao) || d.level >= MAX_DAO_LEVEL || daoStillWaking(s, dao)) return 'Choose an awake Dao you have not mastered.';
-  if (s.combat?.trial) return 'You are in a trial already.';
-  if (s.seclusion.termId) return 'Not while in seclusion.';
-  if (!trialFoe(s.player.realm)) return 'No lord stands at your realm to face.';
-  if (s.player.hp < playerStats(s, g.mods()).maxHp * 0.5) return 'You need at least half your vitality.';
-  return null;
+export function truthBlocker(_g: GameContext, _id: DaoTrialId, _dao: DaoId): string | null {
+  // One Breath, Two Truths lends two mastered Daos their stats from birth now (systems/imprintDao.ts,
+  // breathPair): its gate trials are no more. One already begun still ends as it always did.
+  return 'One Breath, Two Truths fights no trials now: it lends two mastered Daos their stats from birth.';
 }
 
 /** Begin it: the gate's one try is spent now, won or lost. */

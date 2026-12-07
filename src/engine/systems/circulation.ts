@@ -1,3 +1,4 @@
+import { scarSec } from './imprintBody';
 import {
   ACUPOINT_COST_ESCALATION,
   ACUPOINT_COST_FRACTION,
@@ -173,7 +174,7 @@ export function triggerDeviation(g: GameContext, reason: string): void {
   const c = s.circulation;
   s.buffs = s.buffs.filter((b) => b.id !== 'qiDeviation');
   s.buffs.push({
-    id: 'qiDeviation', name: 'Qi Deviation', kind: 'injury', remainingSec: 1800,
+    id: 'qiDeviation', name: 'Qi Deviation', kind: 'injury', remainingSec: scarSec(s, 'qiDeviation', 1800),
     modifiers: [{ key: 'cultivationPct', value: -30 }, { key: 'attackPct', value: -20 }],
   });
   c.turbulence = 40;

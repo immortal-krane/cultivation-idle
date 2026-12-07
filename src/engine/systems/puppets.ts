@@ -1,4 +1,6 @@
 import { catchFish } from './fishing';
+import { almanacGather } from './carryRecords';
+import { ALMANAC_PUPPET_CHANCE, APPRENTICE_SPEED } from '../../data/imprints';
 import { combatPuppetSlotFor, workerSlotsFor, workshopSpeedBonus } from '../../data/abode';
 import { abilityValue, atUnity } from './daoAbilities';
 import { gradedItemId, isGraded, ITEMS } from '../../data/items';
@@ -395,8 +397,71 @@ export function tickPuppets(g: GameContext, dt: number): void {
         // In the Chronicle only: as a popup with a chime it rang every few seconds (Fish).
         if (out.chance !== undefined && out.chance < RARE_FIND) g.log(`Your ${puppet.name} turns up ${ITEMS[out.itemId].name}!`, 'find');
       }
+      // Traveling Almanac (Imprint Tree): a puppet's gathering now and then brings one more.
+      if (!def.inputs.length && !def.fishing) almanacGather(g, def, ALMANAC_PUPPET_CHANCE, 'puppet');
       addStat(s, 'puppetActions');
       gainSkillXp(g, def.skill, def.xp * puppetXpMult(s) * (1 + g.mods().skillXpPct / 100));
     }
+  }
+  tickApprentice(g, dt);
+}
+
+// ── Master and Apprentice (Imprint Tree) ────────────────────────────────────────────────────────
+
+/** Why the apprentice cannot work at this now, or null. */
+export function apprenticeBlocker(state: GameState, actionId: string): string | null {
+  if ((state.legacy.perks.masterApprentice ?? 0) <= 0) return 'Engrave Master and Apprentice first.';
+  const def = SKILL_ACTIONS[actionId];
+  if (!def) return 'Not a craft.';
+  if (roomLevel(state, 'puppetWorkshop') < 1) return 'Build the Puppet Workshop first.';
+  if (def.fishing) return 'Fishing wants your own hands.';
+  return canPerform(state, def).ok || !def.inputs.length ? null : skillLevel(state, def.skill) < def.level ? 'You do not know this well enough to teach it.' : null;
+}
+
+/** Set the apprentice to a gathering or a recipe, or stand them down (null). It stays set from life to life. */
+export function setApprentice(g: GameContext, actionId: string | null): boolean {
+  const s = g.state;
+  if (actionId && apprenticeBlocker(s, actionId)) return false;
+  const prefs = ((s.legacy.marks ??= {}).prefs ??= {});
+  if (actionId) prefs.apprentice = actionId;
+  else delete prefs.apprentice;
+  g.invalidate();
+  return true;
+}
+
+/**
+ * The apprentice works as one more worker of the Puppet Workshop, at APPRENTICE_SPEED (the workshop's
+ * bonus does not reach them): the action set, paying each batch's inputs, waiting when they run out,
+ * making the plainest grade as a puppet does.
+ */
+export function tickApprentice(g: GameContext, dt: number): void {
+  const s = g.state;
+  const imp = s.legacy.carry?.life.imp;
+  // An apprentice of the old way, mid-way through five paid batches, finishes them at once.
+  const old = imp?.apprentice;
+  if (old && old.left > 0 && SKILL_ACTIONS[old.recipe]) {
+    for (let i = 0; i < old.left; i++) for (const o of SKILL_ACTIONS[old.recipe].outputs) if (o.chance === undefined) addItem(s, gradedItemId(o.itemId, 0), o.qty);
+    old.left = 0;
+  }
+  const id = s.legacy.marks?.prefs?.apprentice;
+  const def = id ? SKILL_ACTIONS[id] : undefined;
+  if (!id || !def || apprenticeBlocker(s, id) || skillLevel(s, def.skill) < def.level) return;
+  const life = ((s.legacy.carry ??= { life: {}, picks: {}, active: {} }).life.imp ??= {});
+  const ap = (life.apprentice = life.apprentice?.recipe === id ? life.apprentice : { recipe: id, left: 0, progress: 0 });
+  ap.progress += dt * APPRENTICE_SPEED;
+  const interval = effectiveInterval(g, def);
+  while (ap.progress >= interval) {
+    if (def.inputs.some((input) => haveForCost(s, input.itemId) < input.qty)) {
+      ap.progress = 0;
+      return;
+    }
+    ap.progress -= interval;
+    for (const input of def.inputs) payCost(s, input.itemId, input.qty);
+    for (const out of def.outputs) {
+      if (out.chance !== undefined && !chance(s.rng, rareOutputChance(g, def, out, false))) continue;
+      addItem(s, out.chance === undefined && isGraded(out.itemId) ? gradedItemId(out.itemId, 0) : out.itemId, out.qty);
+    }
+    addStat(s, 'puppetActions');
+    gainSkillXp(g, def.skill, def.xp * puppetXpMult(s) * (1 + g.mods().skillXpPct / 100));
   }
 }

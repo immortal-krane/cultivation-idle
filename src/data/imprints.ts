@@ -130,3 +130,40 @@ export const SPAR_SHARE = 0.25;
 export const BARGAIN_GIVE = 3;
 /** Master and Apprentice: units the apprentice makes from the ingredients set aside. */
 export const APPRENTICE_UNITS = 5;
+
+// ── The passive rework (docs/LEGACY-PASSIVE-REWORK.md, accepted 2026-12-07) ─────────────────────
+
+/** Ashes of the Storm: the retry storm's bolts strike this hard. */
+export const ASHES_MULT = 0.75;
+/** One Breath, Two Truths: the two chosen Daos count as at least this level from birth. */
+export const BREATH_LEVEL = 5;
+/** A Third Answer: the riddle that answers itself pays this share of a level. */
+export const THIRD_ANSWER_SHARE = 0.25;
+/** Dao in the Workshop: each level of the bound Dao takes this much off the craft's interval. */
+export const WORKSHOP_PER_LEVEL = 0.03;
+/** Off Hand: the second technique's share of damage, healing and buffs (stuns stay at the old share). */
+export const OFF_HAND_CAST_SHARE = 0.5;
+/** Scars Remember: the listed debuffs land at this share. */
+export const SCARS_SHARE = 0.5;
+/** Salvage the Wreck: a Fierce fire's ruin chance with the perk. */
+export const FIERCE_RUIN_WITH_SALVAGE = 0.05;
+/** Almanac: the chance of one extra unit per gathering, and per puppet's finished unit. */
+export const ALMANAC_CHANCE = 0.05;
+export const ALMANAC_PUPPET_CHANCE = 0.01;
+/** Master and Apprentice: the extra worker's speed. */
+export const APPRENTICE_SPEED = 1;
+/** The Collector: boss drop chances are multiplied by this. */
+export const COLLECTOR_MULT = 1.1;
+/** The Hunter's List: beast lore counts each kill this many times. */
+export const HUNTER_LORE_MULT = 2;
+/** Roads Taken: points added to each luck check, and the cap it cannot pass. */
+export const ROADS_POINTS = 0.1;
+export const ROADS_CAP = 0.95;
+/** Incense for the Road: cultivation per place remembered, and region worth in places. */
+export const INCENSE_PER = 0.001;
+export const INCENSE_REGION_WORTH = 3;
+/** A Disciple Remembers: bout odds per shared life and their cap. */
+export const DISCIPLE_POINTS = 0.02;
+export const DISCIPLE_CAP = 0.1;
+/** Bloodline Keeps: young purity floor over the parents' average. */
+export const BLOODLINE_OVER = 1;

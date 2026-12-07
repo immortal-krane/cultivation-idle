@@ -1,5 +1,5 @@
-import { BOUND_SHARE } from '../../data/imprints';
-import { boundPartner, insightDoubling } from './imprintDao';
+import { BREATH_LEVEL } from '../../data/imprints';
+import { breathPair, insightDoubling } from './imprintDao';
 import { genuine } from './imprints';
 import { claimVerse, noteDaoEarned } from './carryRecords';
 import { weatherInsightPct } from './weather';
@@ -41,7 +41,7 @@ import {
   type UniqueDaoDef,
 } from '../../data/daos';
 import { atUnity } from './daoAbilities';
-import { daoStillWaking, daoWakeRealm } from './memory';
+import { daoStillWaking, daoWakeRealm, twinSooner } from './memory';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import type { BaseElement, Modifier } from '../../data/types';
@@ -117,11 +117,18 @@ export function daoPower(state: GameState, id: DaoId): number {
 
 export function daoModifierSources(state: GameState): { source: string; modifiers: Modifier[] }[] {
   const out: { source: string; modifiers: Modifier[] }[] = [];
+  // One Breath, Two Truths: the two named Daos count as at least BREATH_LEVEL, open or not. A max, so
+  // the real level takes over as it climbs past, and nothing is counted twice.
+  const breath = breathPair(state);
   for (const id of ALL_DAO_ORDER) {
-    const power = daoPower(state, id);
+    const real = daoPower(state, id);
+    const lent = breath.includes(id) && real < BREATH_LEVEL;
+    const power = lent ? BREATH_LEVEL : real;
     if (power > 0) {
       const d = state.daos[id];
-      const label = d.percent >= DAO_TENTH ? `${DAOS[id].name} ${d.level} (${Math.floor(d.percent / 10) * 10}%)` : `${DAOS[id].name} ${d.level}`;
+      const label = lent
+        ? `${DAOS[id].name} ${BREATH_LEVEL} (One Breath, Two Truths)`
+        : d.percent >= DAO_TENTH ? `${DAOS[id].name} ${d.level} (${Math.floor(d.percent / 10) * 10}%)` : `${DAOS[id].name} ${d.level}`;
       out.push({
         source: label,
         modifiers: DAOS[id].perLevel.map((m) => ({ key: m.key, value: Math.round(m.value * power * 100) / 100 })),
@@ -168,7 +175,7 @@ export function daoRealmBlocker(state: GameState, id: DaoId): string | null {
   const d = state.daos[id];
   if (!d || d.level >= MAX_DAO_LEVEL) return null;
   // What a past life understood is not studied again: it wakes.
-  if (daoStillWaking(state, id)) return `${DAO_LEVEL_NAMES[d.level + 1]} is yours from a past life, and wakes at ${realmTitle(daoWakeRealm(id, d.level + 1))}.`;
+  if (daoStillWaking(state, id)) return `${DAO_LEVEL_NAMES[d.level + 1]} is yours from a past life, and wakes at ${realmTitle(daoWakeRealm(id, d.level + 1, twinSooner(state, id)))}.`;
   const need = daoLevelRealmReq(id, d.level + 1);
   if (state.player.realm >= need) return null;
   return `${DAO_LEVEL_NAMES[d.level + 1]} is not open to you until ${realmTitle(need)}.`;
@@ -236,9 +243,6 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number, copied = 
   if (earned <= 0) return;
   // Earned by your own work: what a verse for the next life is paid from (systems/carryRecords.ts).
   if (!copied) noteDaoEarned(s, id, earned);
-  // Enlightened Soul: a quarter of a genuine gain in the first bound Dao goes to the second.
-  const bound = real ? boundPartner(s, id) : null;
-  if (bound) gainInsight(g, bound, amount * BOUND_SHARE, true);
   // The Unfinished Verse of the life before, given back over three genuine gains. Not counted as earned.
   const verse = real ? claimVerse(s, id) : 0;
   if (verse > 0) {
@@ -697,6 +701,8 @@ export function gainUniqueInsight(g: GameContext, amount: number): void {
   const u = g.state.uniqueDao;
   const def = uniqueDaoDef(g.state);
   if (!def || amount <= 0 || u.level >= MAX_DAO_LEVEL || u.percent >= DAO_PERCENT_MAX) return;
+  // A genuine insight into your own Dao takes Dao Memory's doubling once every awake Dao is mastered.
+  if (genuine(amount, uniqueInsightToNext(u.level))) amount *= insightDoubling(g, 'own');
   const gained = amount * (1 + g.mods().insightPct / 100);
   const before = u.percent;
   u.percent = Math.min(DAO_PERCENT_MAX, u.percent + (gained / uniqueInsightToNext(u.level)) * DAO_PERCENT_MAX);

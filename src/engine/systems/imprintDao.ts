@@ -1,107 +1,149 @@
-// The Dao branch of the Imprint rework (data/imprints.ts): A Question Worth Asking (Dao Memory),
-// Qi and Truth's three insights, Enlightened Soul's bound pair, Know Your Demon (Heart of the Dao)
+import { uniqueDaoDef } from './dao';
+// The Dao branch of the Imprint rework (data/imprints.ts): Dao Memory's and Qi and Truth's doubled
+// insights (to your Dao priority), Enlightened Soul's ability from birth, Know Your Demon (Heart of the Dao)
 // and A Gate Worn Thin (Acupoint Echo). Only state and data here: dao.ts, heartDemon.ts and gates.ts
 // call in.
 
-import { DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
+import { ALL_DAO_ORDER, DAO_CATEGORIES, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
+import { ABILITY_LEVEL } from '../../data/daoAbilities';
 import { DEMONS, type DemonSource } from '../../data/heartDemon';
 import { GATE_FAILS_FOR_FREE, KNOW_DEMON_SHARE, QUESTION_CHARGES, TRUTH_CHARGES } from '../../data/imprints';
 import type { GameContext, GameState } from '../state';
-import { impNow, impOf, owns } from './imprints';
+import { impNow, impOf, owns, prefsNow, prefsOf } from './imprints';
 
 /** The Daos awake in this life (open and not yet at Unity), that a choice can name. */
 export function awakeDaos(state: GameState): DaoId[] {
   return (Object.keys(state.daos) as DaoId[]).filter((id) => DAOS[id] && (state.daos[id].level > 0 || state.daos[id].percent > 0) && state.daos[id].level < MAX_DAO_LEVEL);
 }
 
-// ── A Question Worth Asking (Dao Memory) ────────────────────────────────────────────────────────
+// ── Dao Memory and Qi and Truth: the Dao priority ───────────────────────────────────────────────
 
-/** The Dao asked of in this realm, and how many of its doubled insights are left here. */
-export function questionNow(state: GameState): { dao: DaoId; left: number; next?: DaoId } | null {
+/**
+ * The Dao the doubled insights go to: the first awake, unmastered Dao of your Dao priority (set on the
+ * Dao page, kept across lives), else the highest awake unmastered Dao. Null when none is awake.
+ */
+export function priorityDao(state: GameState): DaoId | null {
+  const awake = awakeDaos(state);
+  if (!awake.length) return null;
+  for (const id of prefsNow(state).daoPriority ?? []) if (awake.includes(id)) return id;
+  return awake.reduce((best, id) => (daoRank(state, id) > daoRank(state, best) ? id : best), awake[0]);
+}
+const daoRank = (state: GameState, id: DaoId) => state.daos[id].level * 1000 + state.daos[id].percent;
+
+/** Put a Dao first in your Dao priority (it stays from life to life). */
+export function setDaoPriority(g: GameContext, order: DaoId[]): boolean {
+  const list = order.filter((id, i) => DAOS[id] && order.indexOf(id) === i);
+  prefsOf(g.state).daoPriority = list;
+  g.invalidate();
+  return true;
+}
+
+/** Where the doubled insights go: your Dao priority, else, with every awake Dao mastered, your own Dao. */
+export type InsightTarget = DaoId | 'own';
+
+export function insightTarget(state: GameState): InsightTarget | null {
+  const dao = priorityDao(state);
+  if (dao) return dao;
+  const u = state.uniqueDao;
+  return uniqueDaoDef(state) && u.level < MAX_DAO_LEVEL ? 'own' : null;
+}
+
+export const targetName = (state: GameState, t: InsightTarget) => (t === 'own' ? (state.uniqueDao.name ?? uniqueDaoDef(state)?.name ?? 'your own Dao') : DAOS[t].name);
+
+/** Dao Memory's doubled insights left in this realm, and the Dao they go to. */
+export function questionNow(state: GameState): { dao: InsightTarget; left: number } | null {
+  if (!owns(state, 'daoMemory')) return null;
+  const dao = insightTarget(state);
+  if (!dao) return null;
   const q = impNow(state).question;
-  if (!q || !owns(state, 'daoMemory')) return null;
-  const realm = state.player.realm;
-  const dao = q.from <= realm ? q.dao : (q.was ?? null);
-  if (!dao) return { dao: q.dao, left: 0, next: q.dao };
-  const used = q.realm === realm ? q.used : 0;
-  return { dao, left: Math.max(0, QUESTION_CHARGES - used), next: q.from > realm ? q.dao : undefined };
+  const used = q && q.realm === state.player.realm ? q.used : 0;
+  return { dao, left: Math.max(0, QUESTION_CHARGES - used) };
 }
 
-/** Ask of a Dao: the first time at once, a change from the next realm on. */
-export function askQuestion(g: GameContext, dao: DaoId): boolean {
-  const s = g.state;
-  if (!owns(s, 'daoMemory') || !awakeDaos(s).includes(dao)) return false;
-  const imp = impOf(s);
-  const realm = s.player.realm;
-  const q = imp.question;
-  if (!q) imp.question = { dao, from: realm, realm, used: 0 };
-  else {
-    if (q.dao === dao && q.from <= realm) return false;
-    // The Dao asked of until the change takes hold stays the one asked of in this realm.
-    const was = q.from <= realm ? q.dao : q.was;
-    imp.question = { dao, from: realm + 1, realm: q.realm, used: q.used, ...(was ? { was } : {}) };
-  }
-  g.invalidate();
-  return true;
-}
-
-// ── Qi and Truth (confluence) ───────────────────────────────────────────────────────────────────
-
-/** Whether this realm's three insights wait for a Dao to be named. */
-export function truthToChoose(state: GameState): boolean {
-  return owns(state, 'qiAndTruth') && state.player.realm > 0 && impNow(state).truth?.realm !== state.player.realm;
-}
-
-export function chooseTruth(g: GameContext, dao: DaoId): boolean {
-  const s = g.state;
-  if (!truthToChoose(s) || !awakeDaos(s).includes(dao)) return false;
-  impOf(s).truth = { dao, realm: s.player.realm, left: TRUTH_CHARGES };
-  g.invalidate();
-  return true;
+/** Qi and Truth's doubled insights left in this realm (only after the realm's first breakthrough). */
+export function truthNow(state: GameState): { dao: InsightTarget; left: number } | null {
+  if (!owns(state, 'qiAndTruth') || state.player.realm === 0) return null;
+  const dao = insightTarget(state);
+  if (!dao) return null;
+  const t = impNow(state).truth;
+  return { dao, left: t && t.realm === state.player.realm ? t.left : TRUTH_CHARGES };
 }
 
 /**
- * How much a genuine insight into this Dao is multiplied by the Imprint nodes, spending the charge
- * that gives it: A Question Worth Asking first, then Qi and Truth. Two never stack.
+ * How much a genuine insight into this Dao (or your own, 'own') is multiplied by the Imprint nodes,
+ * spending the charge that gives it: Dao Memory first, then Qi and Truth. The two never double the
+ * same gain.
  */
-export function insightDoubling(g: GameContext, id: DaoId): number {
+export function insightDoubling(g: GameContext, id: InsightTarget): number {
   const s = g.state;
+  const realm = s.player.realm;
   const q = questionNow(s);
   if (q && q.dao === id && q.left > 0) {
     const imp = impOf(s);
-    const realm = s.player.realm;
-    if (imp.question!.realm !== realm) {
-      imp.question!.realm = realm;
-      imp.question!.used = 0;
-    }
-    imp.question!.used++;
-    g.log(`☯️ A Question Worth Asking: the ${DAOS[id].name} answers twice over (${q.left - 1} left in this realm).`, 'success');
+    if (!imp.question || imp.question.realm !== realm) imp.question = { dao: id, from: realm, realm, used: 0 };
+    imp.question.used++;
+    g.log(`☯️ Dao Memory: the ${targetName(s, id)} answers twice over (${q.left - 1} left in this realm).`, 'success');
     return 2;
   }
-  const t = impNow(s).truth;
-  if (t && owns(s, 'qiAndTruth') && t.dao === id && t.realm === s.player.realm && t.left > 0) {
-    t.left--;
-    g.log(`🌀 Qi and Truth: the ${DAOS[id].name} answers twice over (${t.left} left).`, 'success');
+  const t = truthNow(s);
+  if (t && t.dao === id && t.left > 0) {
+    impOf(s).truth = { dao: id, realm, left: t.left - 1 };
+    g.log(`🌀 Qi and Truth: the ${targetName(s, id)} answers twice over (${t.left - 1} left in this realm).`, 'success');
     return 2;
   }
   return 1;
 }
 
-// ── Enlightened Soul ────────────────────────────────────────────────────────────────────────────
+// ── One Breath, Two Truths ──────────────────────────────────────────────────────────────────────
 
-/** The second of the bound pair, when `id` is the first. */
-export function boundPartner(state: GameState, id: DaoId): DaoId | null {
-  const b = impNow(state).bound;
-  return b && owns(state, 'enlightenedSoul') && b[0] === id && state.daos[b[1]] ? b[1] : null;
+/** The Daos a past life brought to Unity, that One Breath can name. */
+export function masteredDaos(state: GameState): DaoId[] {
+  return (Object.entries(state.legacy.remembered.daos) as [DaoId, number][]).filter(([id, lv]) => DAOS[id] && lv >= MAX_DAO_LEVEL).map(([id]) => id);
 }
 
-/** Bind two awake Daos for this life (once; a new life binds anew). */
-export function bindDaos(g: GameContext, first: DaoId, second: DaoId): boolean {
-  const s = g.state;
-  const awake = awakeDaos(s);
-  if (!owns(s, 'enlightenedSoul') || impNow(s).bound || first === second || !awake.includes(first) || !awake.includes(second)) return false;
-  impOf(s).bound = [first, second];
-  g.log(`🕉️ Enlightened Soul: the ${DAOS[first].name} and the ${DAOS[second].name} are bound for this life.`, 'info');
+/**
+ * The two Daos One Breath lends their stats from: the pair named, else the two mastered Daos of the
+ * latest-opening categories (the Cosmological first). Empty without the perk or two mastered Daos.
+ */
+export function breathPair(state: GameState): DaoId[] {
+  if (!owns(state, 'oneBreathTwoTruths')) return [];
+  const mastered = masteredDaos(state);
+  if (mastered.length < 2) return mastered.slice(0, 1);
+  const pin = prefsNow(state).breath;
+  if (pin && pin[0] !== pin[1] && pin.every((d) => mastered.includes(d))) return pin;
+  const opens = (id: DaoId) => DAO_CATEGORIES.find((c) => c.id === DAOS[id].category)?.opensAt ?? 0;
+  return [...mastered].sort((a, b) => opens(b) - opens(a) || ALL_DAO_ORDER.indexOf(a) - ALL_DAO_ORDER.indexOf(b)).slice(0, 2);
+}
+
+export function chooseBreath(g: GameContext, first: DaoId, second: DaoId): boolean {
+  const m = masteredDaos(g.state);
+  if (!owns(g.state, 'oneBreathTwoTruths') || first === second || !m.includes(first) || !m.includes(second)) return false;
+  prefsOf(g.state).breath = [first, second];
+  g.invalidate();
+  return true;
+}
+
+// ── Enlightened Soul ────────────────────────────────────────────────────────────────────────────
+
+/** The Daos whose ability a past life earned (brought to Dao Seed), that Enlightened Soul can hold. */
+export function enlightenedOptions(state: GameState): DaoId[] {
+  return (Object.entries(state.legacy.remembered.daos) as [DaoId, number][]).filter(([id, lv]) => DAOS[id] && lv >= ABILITY_LEVEL).map(([id]) => id);
+}
+
+/** The ability Enlightened Soul holds from birth, outside the slots: the one pinned, else the highest earned. */
+export function enlightenedDao(state: GameState): DaoId | null {
+  if (!owns(state, 'enlightenedSoul')) return null;
+  const opts = enlightenedOptions(state);
+  if (!opts.length) return null;
+  const pin = prefsNow(state).enlightened;
+  if (pin && opts.includes(pin)) return pin;
+  const lv = (id: DaoId) => state.legacy.remembered.daos[id] ?? 0;
+  return opts.reduce((best, id) => (lv(id) > lv(best) ? id : best), opts[0]);
+}
+
+export function chooseEnlightened(g: GameContext, dao: DaoId): boolean {
+  if (!owns(g.state, 'enlightenedSoul') || !enlightenedOptions(g.state).includes(dao)) return false;
+  prefsOf(g.state).enlightened = dao;
   g.invalidate();
   return true;
 }

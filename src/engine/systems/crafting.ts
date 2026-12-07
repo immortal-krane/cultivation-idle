@@ -1,3 +1,4 @@
+import { FIERCE_RUIN_WITH_SALVAGE } from '../../data/imprints';
 import { workedIn } from './refined';
 import { FIRE_MODES, FIRE_SKILLS, LEVEL_QUALITY, LEVEL_SPEED_PCT, LEVEL_YIELD_PCT, modeName, QUALITY_BASE, QUALITY_SKILLS, QUALITY_THRESHOLDS, type FireMode } from '../../data/crafting';
 import { atUnity } from './daoAbilities';
@@ -98,7 +99,10 @@ export function craftTimeMult(state: GameState, def: SkillActionDef): number {
 export function ruinChance(state: GameState, def: SkillActionDef): number {
   // The Clean Pill.
   if (def.skill === 'alchemy' && atUnity(state, 'alchemy')) return 0;
-  return isQualitySkill(def.skill) ? FIRE_MODES[state.crafting.fireMode].ruinChance : 0;
+  if (!isQualitySkill(def.skill)) return 0;
+  // Salvage the Prototype (Imprint Tree): a Fierce fire ruins less, and still costs its quality.
+  if (state.crafting.fireMode === 'fierce' && (state.legacy.perks.salvagePrototype ?? 0) > 0) return FIERCE_RUIN_WITH_SALVAGE;
+  return FIRE_MODES[state.crafting.fireMode].ruinChance;
 }
 
 export function setFireMode(g: GameContext, mode: FireMode): void {

@@ -1,4 +1,6 @@
 import { frameStands, imprintGuard, ironAtSpawn, mindOverFlesh, notePathLevel, openingMult, shadowMult } from './imprintBody';
+import { owns } from './imprints';
+import { COLLECTOR_MULT, HUNTER_LORE_MULT, OFF_HAND_CAST_SHARE } from '../../data/imprints';
 import { disciplineKill, masteryStep } from './disciplines';
 import { magmaRelease, bankVoid, drawVoid, ironRelease, namedRootActive, onFightWon, onPhaseCycle, onFoeFelled, onMountainBlow, voidQi } from './namedRoots';
 import { afterSpoils, beforeSpoils } from './fortuneMarks';
@@ -1447,6 +1449,8 @@ export interface DropOdds {
   fortune: number;
   /** Your loot chance bonus, as a multiplier. */
   loot: number;
+  /** A Collector's Bargain, on a boss's drops (1 otherwise). */
+  collector: number;
   /** What you really get, capped at certainty. */
   chance: number;
 }
@@ -1456,10 +1460,12 @@ export interface DropOdds {
  * numbers"): the table's chance, times fortune on a rare drop, times your loot chance bonus. The roll
  * itself uses this, so the working shown is the working done.
  */
-export function dropOdds(state: GameState, mods: ModifierTotals, base: number): DropOdds {
+export function dropOdds(state: GameState, mods: ModifierTotals, base: number, boss = false): DropOdds {
   const fortune = base <= RARE_DROP ? luckChanceMult(effectiveLuck(state, mods)) : 1;
   const loot = 1 + mods.lootChancePct / 100;
-  return { base, fortune, loot, chance: Math.min(1, base * fortune * loot) };
+  // A Collector's Bargain (Imprint Tree): a boss's drops and a dungeon chest's, a tenth more often.
+  const collector = boss && base < 1 && owns(state, 'collectorsBargain') ? COLLECTOR_MULT : 1;
+  return { base, fortune, loot, collector, chance: Math.min(1, base * fortune * loot * collector) };
 }
 
 /** The Cloud Sea doubles a successful loot entry one time in ten: 1.1 items per drop on average. */
@@ -1475,13 +1481,13 @@ function lineCoreRoll(s: GameState): number {
   return x - Math.floor(x);
 }
 
-export function rollLoot(g: GameContext, loot: LootEntry[], source: string): void {
+export function rollLoot(g: GameContext, loot: LootEntry[], source: string, boss = false): void {
   const s = g.state;
   const mods = g.mods();
   for (const entry of loot) {
     // Held back, a rare drop comes more often (roadmap stage 61, Release 2); never more stones.
     const held = s.combat?.read?.heldBack !== undefined && entry.chance <= RARE_DROP ? HOLD_RARE_MULT : 1;
-    const odds = Math.min(1, dropOdds(s, mods, entry.chance).chance * held);
+    const odds = Math.min(1, dropOdds(s, mods, entry.chance, boss).chance * held);
     // A line core (data/lineCores.ts) rolls by a hash, never the game's random stream, so adding it
     // left every other drop, encounter and pacing as it was.
     const line = lineCoreSpecies(entry.itemId) !== null;
@@ -1616,7 +1622,7 @@ export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef)
   rec.fastestSec = rec.fastestSec === null ? c.dungeonElapsed : Math.min(rec.fastestSec, c.dungeonElapsed);
   const stones = randInt(s.rng, d.chest.stones[0], d.chest.stones[1]);
   earnStones(s, stones, 'Dungeons');
-  rollLoot(g, d.chest.loot, `The ${d.name} chest`);
+  rollLoot(g, d.chest.loot, `The ${d.name} chest`, true);
   // And now and then a core of its lord's realm (roadmap stage 47, data/beastCores.ts).
   if (chance(s.rng, CHEST_CORE_CHANCE)) {
     const core = coreId(coreTierOf(boss.realm));
@@ -1626,7 +1632,7 @@ export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef)
   }
   // The Hunter's List and Heaven's Favour read the boss's own drops (systems/fortuneMarks.ts).
   const marked = beforeSpoils(s, boss);
-  rollLoot(g, boss.loot, boss.name);
+  rollLoot(g, boss.loot, boss.name, true);
   afterSpoils(g, boss, marked);
   rollRealmSeal(g);
   rollTreatise(g, boss);
@@ -1720,6 +1726,7 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   secondPathXp(g, m);
   addStat(s, 'kills');
   addStat(s, `kill_${m.id}`);
+  if (owns(s, 'huntersList')) addStat(s, `lore_${m.id}`, HUNTER_LORE_MULT - 1);
   noteLordBeaten(s, m);
   if (m.boss) noteBoss(s, m.id);
   disciplineKill(g, m.id);
@@ -1761,7 +1768,7 @@ export function killSpoils(g: GameContext, m: MonsterDef): void {
   const s = g.state;
   earnStones(s, randInt(s.rng, m.spiritStones[0], m.spiritStones[1]), 'Hunting');
   const marked = beforeSpoils(s, m);
-  rollLoot(g, m.loot, m.name);
+  rollLoot(g, m.loot, m.name, !!m.boss);
   afterSpoils(g, m, marked);
   kingSpoils(g, m);
 }
@@ -2831,7 +2838,9 @@ function doorHeldOpen(g: GameContext): boolean {
 
 /** What you know of a kind of beast: the step reached, the kills so far, and the next step. */
 export function beastLore(state: GameState, monsterId: string): { kills: number; tier: LoreTier | null; next: LoreTier | null } {
-  const kills = state.stats[`kill_${monsterId}`] ?? 0;
+  // The Hunter's List (Imprint Tree) counts each kill twice toward lore: its extra is kept apart, so
+  // kills, loot, achievements and the ranking stay one a kill.
+  const kills = (state.stats[`kill_${monsterId}`] ?? 0) + (state.stats[`lore_${monsterId}`] ?? 0);
   let tier: LoreTier | null = null;
   for (const t of LORE_TIERS) if (kills >= t.kills) tier = t;
   return { kills, tier, next: LORE_TIERS.find((t) => t.kills > kills) ?? null };
@@ -2905,7 +2914,8 @@ function castSecond(g: GameContext, t: TechniqueDef, stats: CombatStats, m: Mons
   const s = g.state;
   const c = s.combat!;
   const tier = masteryTier(s, t.id);
-  const share = masteryEffectMult(tier) * SECOND_PATH_SHARE;
+  // Off Hand (Imprint Tree): damage, mending and buffs at OFF_HAND_CAST_SHARE; a hold stays at the plain share.
+  const share = masteryEffectMult(tier) * (owns(s, 'offHand') ? OFF_HAND_CAST_SHARE : SECOND_PATH_SHARE);
   drawVoid(g, techniqueQiCost(s, t));
   s.player.qi -= techniqueQiCost(s, t);
   c.cooldowns[secondKey(t.id)] = t.cooldownSec * masteryCooldownMult(tier);

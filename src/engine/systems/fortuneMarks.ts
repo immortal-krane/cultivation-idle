@@ -65,7 +65,7 @@ export function setHunt(g: GameContext, mark: { monsterId: string; itemId: strin
     if (huntBlocker(s, mark.monsterId, mark.itemId)) return false;
     const was = life(s)?.hunt;
     if (was && was.monsterId === mark.monsterId && was.itemId === mark.itemId) return false;
-    carryOf(s).life.hunt = { monsterId: mark.monsterId, itemId: mark.itemId, dry: 0 };
+    carryOf(s).life.hunt = { monsterId: mark.monsterId, itemId: mark.itemId, dry: 0, pinned: true };
   }
   g.invalidate();
   return true;
@@ -176,8 +176,27 @@ export function beforeSpoils(state: GameState, m: MonsterDef): number | null {
  * After a beast's loot is rolled: the Hunter's List counts the kill, or gives the drop on the sixth;
  * Heaven's Favour rolls its named drop a second time. `held` is beforeSpoils' answer.
  */
+/** The rarest ordinary drop of this beast you do not hold, that either perk could watch. */
+export function rarestUnheld(state: GameState, m: MonsterDef): LootEntry | null {
+  const open = m.loot.filter((l) => markable(m, l) && itemCount(state, l.itemId) === 0);
+  return open.length ? open.reduce((a, b) => (b.chance < a.chance ? b : a)) : null;
+}
+
 export function afterSpoils(g: GameContext, m: MonsterDef, held: number | null): void {
   const s = g.state;
+  // The Hunter's List watches by itself: unpinned, the rarest drop you lack of the beast you hunt now.
+  if (owns(s, HUNT_PERK)) {
+    const was = life(s)?.hunt;
+    if (!was || (!was.pinned && itemCount(s, was.itemId) > 0)) {
+      const entry = rarestUnheld(s, m);
+      if (entry) carryOf(s).life.hunt = { monsterId: m.id, itemId: entry.itemId, dry: 0 };
+    }
+  }
+  // Heaven's Favour falls by itself on the realm's first boss: its rarest drop you lack, rolled again.
+  if (m.boss && favourReady(s) && !favourMark(s)) {
+    const entry = rarestUnheld(s, m);
+    if (entry) spendFavour(s).mark = { monsterId: m.id, itemId: entry.itemId, realm: s.player.realm };
+  }
   const h = huntMark(s);
   if (h && h.monsterId === m.id && held !== null) {
     const fell = itemCount(s, h.itemId) > held;

@@ -1,14 +1,15 @@
 import { COMPANION_BY_ID } from '../../data/companions';
 import { DAO_IDEAS } from '../../data/daoIdeas';
-import { ALL_DAO_ORDER, DAOS, daoInsightBar, type DaoId } from '../../data/daos';
+import { ALL_DAO_ORDER, DAOS, daoInsightBar, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { nextFloat, type RngState } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { PATH_DAOS } from './combat';
 import { changeAffinity } from './companions';
-import { daoForElement, gainInsight } from './dao';
+import { daoForElement, focusDao, gainInsight } from './dao';
 import { localDateKey } from './time';
 import { wallClock } from '../clock';
-import { noteThirdAnswer, thirdAnswerBlocker } from './imprintExtras';
+import { owns, prefsNow, prefsOf } from './imprints';
+import { THIRD_ANSWER_SHARE } from '../../data/imprints';
 
 // A Riddle of the Dao (roadmap stage 54, Release 4): contemplation as a short puzzle, optional, beside
 // contemplation that runs by itself. Twelve tiles, five of them the Dao's own ideas (data/daoIdeas.ts):
@@ -117,22 +118,42 @@ export function beginRiddle(g: GameContext, dao: DaoId, against: string | null =
   return true;
 }
 
+/** The Dao A Third Answer answers for: the one set, else the Dao you work on, else your lowest awake Dao. */
+export function thirdAnswerDao(state: GameState): DaoId | null {
+  const glimpsed = (id: DaoId | null | undefined): id is DaoId => !!id && (state.daos[id]?.level ?? 0) >= 1 && state.daos[id].level < MAX_DAO_LEVEL;
+  const pin = prefsNow(state).riddleDao;
+  if (glimpsed(pin)) return pin;
+  const focus = focusDao(state);
+  if (glimpsed(focus)) return focus;
+  const awake = ALL_DAO_ORDER.filter(glimpsed);
+  return awake.length ? awake.reduce((low, id) => (state.daos[id].level < state.daos[low].level ? id : low), awake[0]) : null;
+}
+
 /**
- * A Third Answer (Imprint Tree): your own riddle, read and not yet guessed, drawn again for another Dao
- * you have glimpsed. Once a realm; the day's riddle is still the one you have.
+ * A Third Answer (Imprint Tree): turned on, the day's own riddle answers itself at your first moment of
+ * the day, online or in the first step of time away that reaches it, for THIRD_ANSWER_SHARE of a level.
+ * Only today's; days missed are not paid. A riddle begun by hand is never touched.
  */
-export function redrawRiddle(g: GameContext, dao: DaoId, now = wallClock()): boolean {
+export function autoRiddle(g: GameContext, now = wallClock()): boolean {
   const s = g.state;
-  if (thirdAnswerBlocker(s, dao)) return false;
-  const [was, date] = [s.daoRiddle, s.daoRiddleDate];
-  s.daoRiddle = null;
-  s.daoRiddleDate = null;
-  if (!beginRiddle(g, dao, null, now)) {
-    [s.daoRiddle, s.daoRiddleDate] = [was, date];
-    return false;
-  }
-  noteThirdAnswer(s);
-  g.log(`☯️ A Third Answer: you set the riddle aside and draw one of the ${DAOS[dao].name} instead.`, 'info');
+  if (!owns(s, 'thirdAnswer') || !prefsNow(s).riddleAuto) return false;
+  const today = localDateKey(now);
+  if (s.daoRiddleDate === today || (s.daoRiddle && !s.daoRiddle.done)) return false;
+  const dao = thirdAnswerDao(s);
+  if (!dao) return false;
+  s.daoRiddleDate = today;
+  gainInsight(g, dao, daoInsightBar(dao, s.daos[dao].level) * THIRD_ANSWER_SHARE);
+  g.log(`❔ A Third Answer: today's riddle of the ${DAOS[dao].name} answers itself, ${Math.round(THIRD_ANSWER_SHARE * 100)}% of a level’s insight.`, 'success');
+  return true;
+}
+
+/** Turn A Third Answer on or off, and set the Dao it answers for. */
+export function setRiddleAuto(g: GameContext, on: boolean, dao?: DaoId): boolean {
+  if (!owns(g.state, 'thirdAnswer')) return false;
+  const p = prefsOf(g.state);
+  p.riddleAuto = on;
+  if (dao && DAOS[dao]) p.riddleDao = dao;
+  g.invalidate();
   return true;
 }
 

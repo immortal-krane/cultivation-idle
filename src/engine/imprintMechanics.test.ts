@@ -8,10 +8,8 @@ import { serialize, upgradeRaw } from './save';
 import { addItem, itemCount } from './systems/inventory';
 import { buildingPurse, creditFor, deepenRoot, payBuilding } from './systems/imprintFortune';
 import { answerRetreat, chooseMeridians, earnRescue, familiarDose, holdForRetreat, noteFamiliarDose, retreatCost, retreatOffered, retreatYears, useRescue } from './systems/imprintLife';
-import { armSpare, bargains, bindWorkshop, borrowDawn, dawnChance, keepSparePill, setDawn, spareBlocker, strikeBargain } from './systems/imprintExtras';
+import { bargains, bindWorkshop, borrowDawn, dawnChance, keepSparePill, setDawn, spareBlocker, strikeBargain, workshopPace } from './systems/imprintExtras';
 import { MONSTERS } from '../data/combat';
-import { SKILL_ACTIONS, SKILLS } from '../data/skills';
-import { completeAction } from './systems/skills';
 import type { DaoId } from '../data/daos';
 import { impOf } from './systems/imprints';
 
@@ -104,7 +102,6 @@ describe('the imprint mechanics', () => {
     engrave(g, 'sparePill');
     const pill = Object.keys(ITEMS).find((id) => ITEMS[id].pill)!;
     const had = itemCount(g.state, pill);
-    armSpare(g, true);
     keepSparePill(g, 0.5, 0.4, [pill]);
     expect(itemCount(g.state, pill)).toBe(had);
     keepSparePill(g, 0.3, 0.4, [pill]);
@@ -112,17 +109,15 @@ describe('the imprint mechanics', () => {
     expect(spareBlocker(g.state)).toMatch(/already/);
   });
 
-  it('Dao in the Workshop: a craft of the bound skill teaches the bound Dao', () => {
+  it('Dao in the Workshop: the bound craft takes 3% less time for each level of the Dao', () => {
     const g = newSimGame(12);
     engrave(g, 'daoWorkshop');
     const fire = g.state.daos.fire as { level: number; percent: number };
-    fire.level = 1;
+    fire.level = 4;
     expect(bindWorkshop(g, 'fire' as DaoId, 'alchemy')).toBe(true);
-    const def = Object.values(SKILL_ACTIONS).find((a) => a.skill === 'alchemy' && SKILLS[a.skill].kind !== 'gathering')!;
-    for (const i of def.inputs) addItem(g.state, i.itemId, i.qty * 2);
-    const before = fire.level * 1000 + fire.percent;
-    expect(() => completeAction(g, def)).not.toThrow();
-    expect(fire.level * 1000 + fire.percent).toBeGreaterThan(before);
+    expect(workshopPace(g.state, 'alchemy')).toBeCloseTo(0.88);
+    expect(workshopPace(g.state, 'smithing')).toBe(1);
+    expect(g.state.legacy.marks?.prefs?.workshop).toEqual({ skill: 'alchemy', dao: 'fire' });
   });
 
   it('A Collector’s Bargain trades three of one boss trophy for one never had', () => {
@@ -143,7 +138,8 @@ describe('the imprint mechanics', () => {
     earnRescue(g, 'a villager');
     setDawn(g, 'stability');
     const back = upgradeRaw(JSON.parse(serialize(g.state)));
-    expect(back.legacy.carry?.life.imp).toMatchObject({ rescue: true, dawn: 'stability' });
+    expect(back.legacy.carry?.life.imp).toMatchObject({ rescue: true });
+    expect(back.legacy.marks?.prefs?.dawn).toBe('stability');
     for (const op of ['setDawn', 'armSpare', 'answerRetreat', 'chooseMeridians', 'strikeBargain', 'sealHeirloom', 'makeAppointment', 'chooseFork']) {
       expect(commandBlocker({ at: 0, op, args: [] })).toMatch(/not allowed/);
     }

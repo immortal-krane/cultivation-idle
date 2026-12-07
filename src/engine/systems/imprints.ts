@@ -7,7 +7,7 @@
 import { CORE_GRADES, FOUNDATION_GRADES } from '../../data/realms';
 import { DAOS, type DaoId } from '../../data/daos';
 import { GENUINE_INSIGHT_SHARE, STILL_SHARE } from '../../data/imprints';
-import type { GameContext, GameState, ImprintActive, ImprintLife, ImprintMarks } from '../state';
+import type { GameContext, GameState, ImprintActive, ImprintLife, ImprintMarks, LegacyPrefs } from '../state';
 import { carryOf } from './carryRecords';
 
 /** Whether this node has a rank: its mechanic is open. */
@@ -28,6 +28,12 @@ export function impActiveOf(state: GameState): ImprintActive {
 export function marksOf(state: GameState): ImprintMarks {
   return (state.legacy.marks ??= {});
 }
+
+/** The standing choices of the passive perks (made on first need). */
+export function prefsOf(state: GameState): LegacyPrefs {
+  return (marksOf(state).prefs ??= {});
+}
+export const prefsNow = (state: GameState): LegacyPrefs => state.legacy.marks?.prefs ?? {};
 
 /** Push `value` into a list of realms (or ids) once. */
 export function onceIn<T>(list: T[] | undefined, value: T): T[] {
@@ -96,18 +102,21 @@ export const daoName = (id: DaoId) => DAOS[id]?.name ?? id;
 
 // ── Loading ─────────────────────────────────────────────────────────────────────────────────────
 
-type Shape = 'n' | 'b' | 's' | 'nums' | 'strs' | 'rec';
+type Shape = 'n' | 'b' | 's' | 'nums' | 'strs' | 'rec' | 'list';
 const LIFE_SHAPE: Record<string, Shape> = {
   bank: 'n', bankCap: 'n', furnaceArmed: 'b', ashes: 'nums', still: 'nums', jade: 'b', question: 'rec', truth: 'rec', mirrorHour: 'b',
   demons: 'rec', gates: 'rec', rod: 'b', iron: 'n', mold: 'rec', notebook: 'rec', order: 'rec', marks: 'rec', kiln: 'rec', margin: 'n',
   forks: 'nums', fate: 'rec', meridians: 'rec', manual: 's', bound: 'strs', signature: 'rec', furnace: 'nums', mindAuto: 'b', forged: 'rec',
   lucky: 'strs', rescue: 'b', replant: 'b', rest: 'nums', privilege: 's', recalled: 'b', reserve: 'rec', forkOffer: 'rec', ancestral: 's',
   credit: 'n', retreatAt: 'n', retreatTaken: 'b', replanted: 'nums', dawn: 's', dawnPrep: 'n', spareArmed: 'b', spare: 'nums',
-  thirdAnswer: 'nums', workshop: 'rec', shape: 'rec', sparring: 'rec', salvaged: 'nums', apprentice: 'rec', customer: 'rec', guarded: 'nums',
+  thirdAnswer: 'nums', workshop: 'rec', shape: 'rec', sparring: 'rec', salvaged: 'nums', apprentice: 'rec', customer: 'rec', guarded: 'nums', ashesFor: 'n', riddleDay: 's', forgiven: 'rec', familiarUsed: 'strs',
 };
 const PICKS_SHAPE: Record<string, Shape> = { manual: 's', layout: 's', heirloom: 's' };
-const ACTIVE_SHAPE: Record<string, Shape> = { belts: 'rec', offBelt: 'rec', heirloom: 'rec', manual: 's', layout: 's' };
-const MARKS_SHAPE: Record<string, Shape> = { foundation: 's', core: 's', healed: 'strs', paths: 'rec', physiques: 'strs', retreatLife: 'n', finished: 'strs' };
+const ACTIVE_SHAPE: Record<string, Shape> = { belts: 'rec', offBelt: 'rec', heirloom: 'rec', manual: 's', layout: 's', keptBody: 'rec', keptTreasure: 'rec', chest: 'rec', sectLine: 'rec' };
+const MARKS_SHAPE: Record<string, Shape> = {
+  foundation: 's', core: 's', healed: 'strs', paths: 'rec', physiques: 'strs', retreatLife: 'n', finished: 'strs',
+  prefs: 'rec', faced: 'strs', beaten: 'strs', landmarks: 'strs', secrets: 'strs', regions: 'strs', comprehension: 'rec', roster: 'list',
+};
 
 const isRec = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const fits: Record<Shape, (v: unknown) => boolean> = {
@@ -117,6 +126,7 @@ const fits: Record<Shape, (v: unknown) => boolean> = {
   nums: (v) => Array.isArray(v) && v.every((x) => typeof x === 'number'),
   strs: (v) => Array.isArray(v) && v.every((x) => typeof x === 'string'),
   rec: isRec,
+  list: (v) => Array.isArray(v) && v.every(isRec),
 };
 
 /** Keep only the fields of a known shape; the whole is dropped if it is not an object. */
@@ -133,8 +143,8 @@ export function repairImprints(state: GameState): void {
     const life = trim(c.life.imp, LIFE_SHAPE) as ImprintLife | undefined;
     if (life) {
       const dao = (d: unknown): d is DaoId => typeof d === 'string' && !!DAOS[d as DaoId];
-      if (life.question && !dao(life.question.dao)) delete life.question;
-      if (life.truth && !dao(life.truth.dao)) delete life.truth;
+      if (life.question && life.question.dao !== 'own' && !dao(life.question.dao)) delete life.question;
+      if (life.truth && life.truth.dao !== 'own' && !dao(life.truth.dao)) delete life.truth;
       if (life.workshop && !dao(life.workshop.dao)) delete life.workshop;
       if (life.bound && !(life.bound.length === 2 && life.bound.every(dao))) delete life.bound;
       // Lists read with `includes` must be lists.
@@ -154,7 +164,28 @@ export function repairImprints(state: GameState): void {
     if (active) c.active.imp = active;
     else delete c.active.imp;
   }
-  const marks = trim(state.legacy.marks, MARKS_SHAPE);
-  if (marks) state.legacy.marks = marks as ImprintMarks;
+  const marks = trim(state.legacy.marks, MARKS_SHAPE) as ImprintMarks | undefined;
+  if (marks?.roster) marks.roster = marks.roster.filter((d) => typeof d.uid === 'number' && typeof d.name === 'string' && Array.isArray(d.lives));
+  if (marks?.prefs) repairPrefs(marks.prefs);
+  if (marks) state.legacy.marks = marks;
   else delete state.legacy.marks;
+}
+
+/** Standing choices: each kept only if it is still a thing this build knows. */
+function repairPrefs(p: LegacyPrefs): void {
+  const dao = (d: unknown): d is DaoId => typeof d === 'string' && !!DAOS[d as DaoId];
+  if (p.breath && !(Array.isArray(p.breath) && p.breath.length === 2 && p.breath.every(dao))) delete p.breath;
+  if (p.enlightened !== undefined && !dao(p.enlightened)) delete p.enlightened;
+  if (p.riddleDao !== undefined && !dao(p.riddleDao)) delete p.riddleDao;
+  if (p.riddleAuto !== undefined && typeof p.riddleAuto !== 'boolean') delete p.riddleAuto;
+  if (p.workshop && !(isRec(p.workshop) && typeof p.workshop.skill === 'string' && dao(p.workshop.dao))) delete p.workshop;
+  if (p.daoPriority) {
+    if (Array.isArray(p.daoPriority)) p.daoPriority = p.daoPriority.filter(dao);
+    else delete p.daoPriority;
+  }
+  if (p.dawn !== undefined && p.dawn !== 'progress' && p.dawn !== 'stability') delete p.dawn;
+  if (p.keepBank !== undefined && typeof p.keepBank !== 'boolean') delete p.keepBank;
+  for (const k of ['notebook', 'familiarPill', 'bones', 'seed', 'apprentice', 'spar'] as const) if (p[k] !== undefined && typeof p[k] !== 'string') delete p[k];
+  if (p.chair !== undefined && typeof p.chair !== 'number') delete p.chair;
+  if (p.order && !(isRec(p.order) && typeof p.order.itemId === 'string' && typeof p.order.want === 'number' && p.order.want > 0)) delete p.order;
 }
