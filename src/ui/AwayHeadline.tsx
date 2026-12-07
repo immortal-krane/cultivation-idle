@@ -13,6 +13,7 @@ import { setReturnTrip } from './returnTrip';
 import { useGame } from './useGame';
 import { setAwayOpened, useAwayOpened } from './awayOpened';
 import { CloseMark } from './CloseMark';
+import { awayNoteText } from './awayNote';
 
 // Coming back (the interface review, 2026-11-24, brief 4): the away report opens with what became
 // of the queue in one line, and the one thing to do about it beside it. The full report is under it
@@ -122,20 +123,11 @@ export function AwayNote({ inline = false }: { inline?: boolean }) {
   const o = game.offlineSummary;
   const wanted = useAwayOpened();
   if (!o?.quiet || wanted) return null;
-  const doing = o.work.filter((w) => w.sec > 60).sort((a, b) => b.sec - a.sec)[0]?.label?.toLowerCase();
-  const facts = [
-    o.stagesGained > 0 ? `${o.stagesGained} ${o.stagesGained === 1 ? 'step' : 'steps'} forward` : null,
-    o.spiritStones > 0 ? `+${fmt(o.spiritStones)} spirit stones` : null,
-  ].filter(Boolean);
   return (
     // Inline, it is a line of the Overview's Now. Elsewhere a slim strip above the page, not a framed
     // panel: as a panel it took a sixth of a phone's screen on every page until put away (2026-11-25).
     <div className={inline ? 'away-note inline overview-row' : 'away-note away-strip'} role="status">
-      <span className="text-sm away-note-text">
-        Back after {duration(o.seconds)}
-        {doing ? ` of ${doing}` : ''}
-        {facts.length ? `: ${facts.join(', ')}` : ''}.
-      </span>
+      <span className="text-sm away-note-text">{awayNoteText(o)}</span>
       <span className="row" style={{ gap: 6 }}>
         <button className="small" onClick={() => setAwayOpened(true)}>
           What happened

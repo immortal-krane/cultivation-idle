@@ -39,6 +39,8 @@ describe('reordering and taking out several', () => {
       (a) => a.inputs.length === 1 && a.inputs[0].itemId === 'copper_ore',
     );
     if (!smelt) return;
+    // Busy by hand, so the queue stays as it is planned (a first job queued while resting would start).
+    game.startSkill(GATHER);
     game.queueCraft(GATHER, smelt.inputs[0].qty * 2);
     game.queueCraft(smelt.id, 2);
     expect(queueShortages(s)[1]).toEqual([]);

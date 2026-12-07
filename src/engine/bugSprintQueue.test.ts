@@ -168,7 +168,9 @@ describe('14. a job that already holds its target needs nothing', () => {
     const s = g.state;
     s.bank.refining_stone = 10;
     g.queueCraft(forge.id, 1, { until: 10, keep: 5 });
-    expect(queueShortages(s)[0]).toEqual([]);
+    // A first job queued while resting starts at once (2026-12-07), and this one is already met, so it
+    // is done on the spot; either way nothing is short.
+    expect(queueShortages(s)[0] ?? []).toEqual([]);
   });
 });
 
