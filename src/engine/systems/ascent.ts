@@ -1,4 +1,5 @@
 import { ITEMS } from '../../data/items';
+import { scarSec } from './imprintBody';
 import { atUnity } from './daoAbilities';
 import { DAOS } from '../../data/daos';
 import { PATHS } from '../../data/combat';
@@ -224,7 +225,7 @@ export function attemptAscent(g: GameContext): boolean | null {
   // The Unbroken Vessel.
   if (!atUnity(s, 'strength')) {
     s.buffs.push({
-      id: 'temperingBacklash', name: 'Tempering Backlash', kind: 'injury', remainingSec: 1800,
+      id: 'temperingBacklash', name: 'Tempering Backlash', kind: 'injury', remainingSec: scarSec(s, 'temperingBacklash', 1800),
       modifiers: [{ key: 'maxHpPct', value: -25 }, { key: 'attackPct', value: -20 }],
     });
   }

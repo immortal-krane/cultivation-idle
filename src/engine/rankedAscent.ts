@@ -80,7 +80,7 @@ const BLOCKED = new Set([
   'holdBreath', 'resumeBreath', 'answerDemon', 'setAsideSeed', 'readLetter', 'startTruthTrial', 'retargetAlmanac', 'answerIncense',
   // The Imprint rework of 2026-12-06: marks and choices a season's server does not replay.
   'setHunt', 'setFavourBoss', 'callFavourEncounter',
-  'askQuestion', 'chooseTruth', 'bindDaos', 'prepareAnswer', 'setMindAuto', 'chooseNotebook', 'setOrder', 'chooseSignature', 'makeMasterwork', 'bindRobe', 'armFurnace', 'chooseFork', 'makeAppointment', 'recallRoad', 'chooseForNext', 'chooseMeridians', 'choosePrivilege', 'answerRetreat', 'useRestStop', 'setReplant', 'setDawn', 'armSpare', 'redrawRiddle', 'bindWorkshop', 'chooseShape', 'markSparPartner', 'spar', 'salvage', 'setApprentice', 'strikeBargain', 'chooseCustomer', 'holdListing', 'buyHeld', 'sealHeirloom',
+  'setDaoPriority', 'chooseEnlightened', 'chooseBreath', 'chooseBones', 'pinChair', 'inheritOwnSect', 'setRiddleAuto', 'prepareAnswer', 'setMindAuto', 'chooseNotebook', 'setOrder', 'chooseSignature', 'makeMasterwork', 'bindRobe', 'keepBank', 'chooseFork', 'makeAppointment', 'recallRoad', 'chooseForNext', 'chooseMeridians', 'choosePrivilege', 'answerRetreat', 'useRestStop', 'setReplant', 'setDawn', 'armSpare', 'bindWorkshop', 'chooseShape', 'markSparPartner', 'spar', 'salvage', 'setApprentice', 'strikeBargain', 'chooseCustomer', 'holdListing', 'buyHeld', 'sealHeirloom',
   // Named roots stay off until a season is made for them (the Spirit Roots plan).
   'awakenNamedRoot',
   'bindWorldseed',

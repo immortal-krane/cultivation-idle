@@ -1,12 +1,13 @@
 import { wallClock } from '../clock';
 import { noteWeekRealm } from './weekRealm';
-import { ironAfterBreakthrough } from './imprintBody';
+import { incenseMult, incensePlaces } from './legacyPassive';
+import { ironAfterBreakthrough, scarSec } from './imprintBody';
 import { familiarDose, noteFamiliarDose } from './imprintLife';
-import { dawnChance, keepSparePill, spendDawn } from './imprintExtras';
+import { dawnChance, keepSparePill, spar, spendDawn, wakeKeptBody } from './imprintExtras';
 import { carries, carryOf, wallRefund } from './carryRecords';
 import { MOUNTAIN_MULT, MOUNTAIN_SEC } from '../../data/carry';
 import { OVERFLOW_MIN, SECOND_ATTEMPT } from '../../data/imprints';
-import { impNow, impOf, noteGrades, onceIn, owns } from './imprints';
+import { impNow, impOf, noteGrades, onceIn, owns, prefsNow } from './imprints';
 import { amount } from '../numText';
 import { seasonToxicityMult, weatherCultivation } from './weather';
 import { heldText, roadHeld } from './routes';
@@ -214,8 +215,10 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   // +800% only became +900%, and the years bought almost nothing (a player's report).
   const more = 1 + Math.max(0, mods.cultivationMorePct) / 100;
   const mountain = firstMountainMult(state);
+  // Incense Across Lifetimes (Imprint Tree): every place you have ever found, its own multiplier.
+  const incense = incenseMult(state);
   const total =
-    realm.baseRate * root * manual.cultivationMult * compat.mult * density * (1 + pct / 100) * withering * seclusion * more * mountain;
+    realm.baseRate * root * manual.cultivationMult * compat.mult * density * (1 + pct / 100) * withering * seclusion * more * mountain * incense;
 
   const parts = [
     { label: `${realm.name} base`, value: `${realm.baseRate}/s` },
@@ -243,6 +246,7 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   if (withering < 1) parts.push({ label: 'Lifespan exhausted', value: '×0.5' });
   if (seclusion > 1) parts.push({ label: 'Closed-door seclusion', value: `×${seclusion}` });
   if (more > 1) parts.push({ label: 'Life Fire', value: `×${Math.round(more * 100) / 100}` });
+  if (incense > 1) parts.push({ label: `Incense Across Lifetimes (${incensePlaces(state)} places)`, value: `×${incense.toFixed(3)}` });
   if (mountain > 1) parts.push({ label: `First Mountain (${Math.ceil(firstMountainLeft(state) / 60)} min left)`, value: `×${mountain}` });
 
   // The same numbers, in the order they are used.
@@ -692,6 +696,7 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
   if (target.tribulation) stirSleepingBody(g, 'tribulation');
   else if (target.id === 'foundation' || target.id === 'coreFormation' || target.id === 'nascentSoul') stirSleepingBody(g, 'breakthrough');
   const woke = awakenDaos(s);
+  wakeKeptBody(g);
   if (woke > 0) g.log(`What past lives understood wakes in you: ${woke} ${woke === 1 ? 'Dao rises' : 'Daos rise'}.`, 'success');
   p.cultivation = 0;
   // Overflowing Dantian: the bank comes back into the new realm, short of filling its first stage.
@@ -815,7 +820,7 @@ export function failBreakthrough(g: GameContext): number {
   c.phase = 'accumulate';
   c.stability = 0;
   s.buffs = s.buffs.filter((b) => b.id !== 'meridianInjury');
-  s.buffs.push({ id: 'meridianInjury', name: 'Meridian Injury', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -50 }], remainingSec: BREAKTHROUGH_INJURY_SEC * (p.physique === HAIRLINE_JADE_ID ? HAIRLINE_INJURY_MULT : 1) });
+  s.buffs.push({ id: 'meridianInjury', name: 'Meridian Injury', kind: 'injury', modifiers: [{ key: 'cultivationPct', value: -50 }], remainingSec: scarSec(s, 'meridianInjury', BREAKTHROUGH_INJURY_SEC * (p.physique === HAIRLINE_JADE_ID ? HAIRLINE_INJURY_MULT : 1)) });
   g.log('The breakthrough fails! Your meridians tear and your base collapses, rebuild and stabilize it.', 'danger');
   if (harmony && lost > 0) g.log(`The elements of the ${MANUALS[p.manual].name} keep turning: ${Math.round(HARMONY_KEEP * 100)}% less of your Qi is lost.`, 'success');
   if (refunded > 0) g.log(`🧱 The Wall Remembers: you have stood against it before, and ${amount(refunded)} of the Qi lost comes back to you.`, 'success');
@@ -825,7 +830,7 @@ export function failBreakthrough(g: GameContext): number {
   if (nextFloat(s.rng) < deviation) {
     s.buffs = s.buffs.filter((b) => b.id !== 'qiDeviation');
     s.buffs.push({
-      id: 'qiDeviation', name: 'Qi Deviation', kind: 'injury', remainingSec: 1800,
+      id: 'qiDeviation', name: 'Qi Deviation', kind: 'injury', remainingSec: scarSec(s, 'qiDeviation', 1800),
       modifiers: [{ key: 'cultivationPct', value: -30 }, { key: 'attackPct', value: -20 }],
     });
     p.daoHeart = Math.max(0, p.daoHeart - 3);
@@ -879,6 +884,8 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson:
     return { success: false, chance: preview.chance, tribulation: null, ...(refunded > 0 && { refunded }) };
   }
   if (!certain) keepSparePill(g, roll, unassisted, taken);
+  // A Rival Worth Keeping: the realm's first breakthrough brings your rival round to spar.
+  spar(g);
 
   const target = REALMS[s.player.realm + 1];
   if (target.tribulation && ((inPerson === true && !inPersonBlocker(s)) || (inPerson === 'hand' && !s.storm))) {
@@ -908,11 +915,12 @@ export function furnaceBlocker(state: GameState): string | null {
   return null;
 }
 
-/** Arm or disarm the furnace for the next breakthrough. */
-export function armFurnace(g: GameContext, on: boolean): boolean {
-  const s = g.state;
-  if (on && furnaceBlocker(s)) return false;
-  impOf(s).furnaceArmed = on || undefined;
+/** Keep the Overflowing Dantian bank rather than let Heart of the Furnace burn it (kept from life to life). */
+export function keepBank(g: GameContext, keep: boolean): boolean {
+  if (!owns(g.state, 'heartOfFurnace')) return false;
+  const p = ((g.state.legacy.marks ??= {}).prefs ??= {});
+  if (keep) p.keepBank = true;
+  else delete p.keepBank;
   g.invalidate();
   return true;
 }
@@ -920,7 +928,8 @@ export function armFurnace(g: GameContext, on: boolean): boolean {
 /** A failed roll, armed: the bank burns for a second roll; true when the second roll holds. */
 function furnaceSecondRoll(g: GameContext, chance: number): boolean {
   const s = g.state;
-  if (!impNow(s).furnaceArmed || furnaceBlocker(s)) return false;
+  // Heart of the Furnace (Imprint Tree): by itself, unless you keep the bank (Cultivation page).
+  if (prefsNow(s).keepBank || furnaceBlocker(s)) return false;
   const imp = impOf(s);
   delete imp.furnaceArmed;
   imp.furnace = onceIn(imp.furnace, s.player.realm);

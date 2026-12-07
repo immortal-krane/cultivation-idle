@@ -1,4 +1,4 @@
-import { scarKnown } from './imprintBody';
+import { scarKnown, scarSec } from './imprintBody';
 import { favourTurnsWound } from './imprintFortune';
 import {
   ADVICE_UNTIL_REALM,
@@ -89,16 +89,17 @@ export function takeWound(g: GameContext, id: WoundId, sec: number, why: string)
   const w = WOUNDS[id];
   const had = s.buffs.find((b) => b.id === id);
   if (had) {
-    had.remainingSec = Math.max(had.remainingSec, sec);
+    // A refresh is halved too, once, as it lands.
+    had.remainingSec = Math.max(had.remainingSec, scarSec(s, id, sec));
     return;
   }
   // An Unpaid Kindness (Imprint Tree): a favour held turns the wound away.
   if (favourTurnsWound(g, w.name)) return;
-  // Scars into Scripture (Imprint Tree): a wound you once healed from by time comes back for half as long, always.
+  // Scars into Scripture (Imprint Tree): a wound you once healed from by time comes back for half as long.
   const life = carryOf(s).life;
   if (!(life.wounds ??= []).includes(id)) life.wounds.push(id);
   if (scarKnown(s, id)) {
-    sec /= 2;
+    sec = scarSec(s, id, sec);
     g.log(`📜 You have healed from ${w.name.toLowerCase()} before, and your body remembers how: it will pass in half the time.`, 'success');
   }
   s.buffs.push({ id, name: w.name, kind: 'injury', modifiers: w.modifiers.map((x) => ({ ...x })), remainingSec: sec });

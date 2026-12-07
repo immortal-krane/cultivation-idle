@@ -1,5 +1,6 @@
 import { moldFree, noteTrial } from './imprintBody';
-import { shapeFraction, shapeWakes } from './imprintExtras';
+import { bodyRemembered } from './imprintExtras';
+import { impNow, impOf } from './imprints';
 import { forgedSession } from './imprintCraft';
 import { ITEMS } from '../../data/items';
 import { feedDaos } from './dao';
@@ -57,7 +58,6 @@ import { playerStats } from '../stats';
 import { consumeFood, haveForCost, payCost } from './inventory';
 import { setAside } from './quietRealms';
 import { effectiveLuck } from './luck';
-import { bonesFor } from './carryRecords';
 import { BONES_FORGIVE, BONES_QUICK, BONES_QUICK_UNTIL } from '../../data/carry';
 
 // Acquired physiques. See docs/SPEC.md (M1.5) §4.2, and data/physiques.ts for the two kinds.
@@ -199,18 +199,16 @@ export function acquiredModifierSources(state: GameState): { source: string; mod
   if (fused) out.push(fused);
   for (const b of state.physique.bodies) {
     const def = ACQUIRED_BY_ID[b.id];
-    // The Body Remembers Its Shape (Imprint Tree): one gift of a body finished before wakes a grade early.
-    const early = shapeWakes(state, b.id);
-    if (!def || (b.stage <= 0 && !early)) continue;
+    if (!def || b.stage <= 0) continue;
     const aff = affinity(state, def);
     const f = STAGE_BONUS_FRACTION[b.stage] * aff;
-    if (f <= 0 && !early) continue;
+    if (f <= 0) continue;
     const spec = b.spec;
     out.push({
       source: `${def.name} (${PHYSIQUE_STAGE_NAMES[b.stage]}${spec ? `, specialised ${spec.steps}` : ''})`,
       modifiers: def.fullModifiers.map((m) => ({
         key: m.key,
-        value: m.value * shapeFraction(state, b.id, m.key, b.stage) * aff + (spec && spec.key === m.key ? m.value * aff * SPEC_STEP * spec.steps : 0),
+        value: m.value * STAGE_BONUS_FRACTION[b.stage] * aff + (spec && spec.key === m.key ? m.value * aff * SPEC_STEP * spec.steps : 0),
       })),
     });
   }
@@ -402,8 +400,8 @@ export function tickTempering(g: GameContext, dt: number): void {
       s.physique.ascent.progress = Math.min(ascentProgressTarget(s), s.physique.ascent.progress + gain);
     } else {
       const b = focusBody(s)!;
-      // Smith's Own Bones (Imprint Tree): a body a life before finished comes back faster, to Grade 3.
-      const quick = bonesFor(s, b.id) === 'quick' && b.stage < BONES_QUICK_UNTIL ? 1 + BONES_QUICK : 1;
+      // The Body Remembers Its Shape (Imprint Tree): a body a life before finished comes back faster, to Grade 3.
+      const quick = bodyRemembered(s, b.id) && b.stage < BONES_QUICK_UNTIL ? 1 + BONES_QUICK : 1;
       b.progress = Math.min(progressTarget(s, b.id), b.progress + gain * quick);
     }
     addStat(s, 'temperingSessions');
@@ -596,11 +594,10 @@ export function attemptTrial(g: GameContext, id: string | null = g.state.physiqu
     g.invalidate();
     return true;
   }
-  // Smith's Own Bones (Imprint Tree): the first failures on a body a life before finished are forgiven.
-  const bones = s.legacy.carry?.active.bones;
-  if (bonesFor(s, b.id) === 'forgive' && bones && (bones.forgiven ?? 0) < BONES_FORGIVE) {
-    bones.forgiven = (bones.forgiven ?? 0) + 1;
-    g.log(`The trial fails, but your bones remember being this ${def.name} before: nothing unravels (${bones.forgiven} of ${BONES_FORGIVE} forgiven).`, 'warning');
+  // The Body Remembers Its Shape (Imprint Tree): the first failures on a body a life before finished are forgiven.
+  if (bodyRemembered(s, b.id) && (impNow(s).forgiven?.[b.id] ?? 0) < BONES_FORGIVE) {
+    const forgiven = ((impOf(s).forgiven ??= {})[b.id] = (impNow(s).forgiven?.[b.id] ?? 0) + 1);
+    g.log(`The trial fails, but your bones remember being this ${def.name} before: nothing unravels (${forgiven} of ${BONES_FORGIVE} forgiven).`, 'warning');
     g.invalidate();
     return false;
   }

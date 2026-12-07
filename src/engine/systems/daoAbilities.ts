@@ -10,6 +10,7 @@ import { focusDao, gainInsightSpilling, grantEpiphany, highestOpenDaoPick } from
 import { addItem } from './inventory';
 import { addSoulForce, sitForce } from './soul';
 import { chance } from '../rng';
+import { enlightenedDao } from './imprintDao';
 import { growthTarget } from './farming';
 import { isTravelling } from './place';
 import { inSeclusion } from './seclusion';
@@ -24,7 +25,8 @@ import { wallClock } from '../clock';
 
 /** 0 at Dao Seed, 1 at Dao Intent, 2 at Dao Domain and past it. Null below Dao Seed. */
 export function abilityTier(state: GameState, id: DaoId): 0 | 1 | 2 | null {
-  const level = state.daos[id]?.level ?? 0;
+  // Enlightened Soul's ability stands at the tier a past life reached until this one climbs past it.
+  const level = Math.max(state.daos[id]?.level ?? 0, enlightenedDao(state) === id ? (state.legacy.remembered.daos[id] ?? 0) : 0);
   if (level < ABILITY_LEVEL) return null;
   return level === ABILITY_LEVEL ? 0 : level === ABILITY_LEVEL + 1 ? 1 : 2;
 }
@@ -42,6 +44,8 @@ export function abilityAwake(state: GameState, id: DaoId): boolean {
   const def = DAO_ABILITY_BY_DAO[id];
   if (!def || abilityTier(state, id) === null) return false;
   if (state.beyond?.throne?.includes(id)) return true;
+  // Enlightened Soul holds one earned ability from birth, outside the slots.
+  if (enlightenedDao(state) === id) return true;
   // Your own Dao holds both its parents' abilities, with no slot of its own.
   if (state.uniqueDao?.id && UNIQUE_DAO_BY_ID[state.uniqueDao.id]?.parents.includes(id)) return true;
   const at = state.legacy.daoBuild[def.slot].indexOf(id);
@@ -88,6 +92,7 @@ export function abilitySlotBlocker(state: GameState, slot: DaoAbilitySlot, index
   const def = DAO_ABILITY_BY_DAO[id];
   if (!def || def.slot !== slot) return `The ${DAOS[id]?.name ?? 'Dao'} has no ability for that slot.`;
   if (abilityTier(state, id) === null) return `The ${DAOS[id].name} needs ${DAO_LEVEL_NAMES[ABILITY_LEVEL]}.`;
+  if (enlightenedDao(state) === id) return 'Enlightened Soul already holds it, outside the slots.';
   return null;
 }
 

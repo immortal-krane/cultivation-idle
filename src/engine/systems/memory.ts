@@ -55,18 +55,18 @@ export function rememberLife(state: GameState): GameState['legacy']['remembered'
 export const DAO_WAKE_DELAY = 1;
 
 /** The realm a remembered level of this Dao wakes at. */
-export function daoWakeRealm(id: DaoId, level: number): number {
+export function daoWakeRealm(id: DaoId, level: number, sooner = false): number {
   // Never later than the last realm before one that asks for this level: a kept Dao must not stand
   // between you and the next realm, unable to wake until you are past the gate it is needed for.
   const gate = REALMS.find((r) => (r.daoRequirement ?? 0) >= level)?.index ?? Infinity;
-  return Math.min(daoLevelRealmReq(id, level) + DAO_WAKE_DELAY, gate - 1);
+  return Math.min(daoLevelRealmReq(id, level) + (sooner ? 0 : DAO_WAKE_DELAY), gate - 1);
 }
 
 /** The level of what you remember of a Dao that this realm can hold. */
-export function daoAwakeLevel(realm: number, id: DaoId, most: number): number {
+export function daoAwakeLevel(realm: number, id: DaoId, most: number, sooner = false): number {
   if (!daoOpen(realm, id)) return 0;
   let level = Math.min(MAX_DAO_LEVEL, most);
-  while (level > 0 && daoWakeRealm(id, level) > realm) level--;
+  while (level > 0 && daoWakeRealm(id, level, sooner) > realm) level--;
   return level;
 }
 
@@ -87,7 +87,7 @@ export function awakenDaos(state: GameState): number {
     const most = remembered?.daos[id] ?? 0;
     const d = state.daos[id];
     if (!most || !d || d.level >= most || !daoOpen(state.player.realm, id)) continue;
-    const level = daoAwakeLevel(state.player.realm, id, most);
+    const level = daoAwakeLevel(state.player.realm, id, most, twinSooner(state, id));
     if (level > d.level) {
       d.level = level;
       woke++;
@@ -96,32 +96,12 @@ export function awakenDaos(state: GameState): number {
     d.percent = d.level >= most ? (kept?.percent ?? 0) : DAO_PERCENT_MAX;
     d.banked = kept?.banked ?? 0;
   }
-  woke += wakeTwin(state);
   return woke;
 }
 
-/**
- * Twin Reflections (Imprint Tree): once, the first of two Daos a life before mastered to wake brings
- * the other up beside it, to the same level, though its own realm has not come yet. Returns 1 if it did.
- */
-function wakeTwin(state: GameState): number {
-  const t = state.legacy.carry?.active.twins;
-  if (!t || t.used || !carries(state, 'twinReflections')) return 0;
-  const [a, b] = t.daos;
-  const first = (state.daos[a]?.level ?? 0) > 0 ? a : (state.daos[b]?.level ?? 0) > 0 ? b : null;
-  if (!first) return 0;
-  const other = first === a ? b : a;
-  const d = state.daos[other];
-  const most = state.legacy.remembered?.daos[other] ?? 0;
-  const level = Math.min(most, state.daos[first].level);
-  t.used = true;
-  t.woke = first;
-  if (!d || level <= d.level) return 0;
-  d.level = level;
-  const kept = level >= most ? state.legacy.remembered?.daoProgress?.[other] : null;
-  d.percent = level >= most ? (kept?.percent ?? 0) : DAO_PERCENT_MAX;
-  d.banked = kept?.banked ?? 0;
-  return 1;
+/** Twin Reflections (Imprint Tree): a Dao a past life mastered wakes each level a realm sooner. */
+export function twinSooner(state: GameState, id: DaoId): boolean {
+  return carries(state, 'twinReflections') && (state.legacy.remembered?.daos[id] ?? 0) >= MAX_DAO_LEVEL;
 }
 
 // ── Hands that remember (El, 2026-12-01; the owner said yes) ──

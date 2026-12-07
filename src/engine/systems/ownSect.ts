@@ -97,6 +97,55 @@ export function foundBlocker(state: GameState): string | null {
   return null;
 }
 
+/** Name on the Gate (Imprint Tree): the sect you died leading, offered back once you could found one. */
+export function inheritableSect(state: GameState) {
+  const line = state.legacy.carry?.active.imp?.sectLine;
+  if (!line || line.taken || (state.legacy.perks.nameOnGate ?? 0) <= 0) return null;
+  return line;
+}
+
+/** Why the sect of your past life cannot be taken up now, or null. Founding's own rules, without its fee. */
+export function inheritBlocker(state: GameState): string | null {
+  if (!inheritableSect(state)) return 'No sect of yours waits from a life before.';
+  const b = foundBlocker(state);
+  return b && !b.startsWith('You need') ? b : null;
+}
+
+/** Take up the sect you died leading: its halls, grounds, lower realms taken, standing and name, with no founding fee. */
+export function inheritSect(ctx: GameContext, now: number): boolean {
+  const s = ctx.state;
+  const line = inheritableSect(s);
+  if (!line || inheritBlocker(s)) return false;
+  line.taken = true;
+  const o = s.ownSect;
+  o.founded = true;
+  o.name = line.name;
+  o.alignment = line.alignment;
+  o.specialty = SPECIALTY_BY_ID[line.specialty] ? line.specialty : o.specialty;
+  o.foundedAt = now;
+  o.halls = { discipleHall: 1, ...line.halls };
+  o.grounds = line.grounds;
+  o.conquered = line.conquered;
+  o.outer = [...line.outer];
+  o.submitted = [...line.submitted];
+  o.reputation = line.reputation;
+  // The other sects remember how they stood toward it: regard and any pact, the day-to-day reset.
+  for (const [id, r] of Object.entries(line.relations ?? {})) {
+    const was = o.relations[id];
+    o.relations[id] = { ...(was ?? { giftDay: -1, strikeDay: -1, wins: 0 }), regard: r.regard, pact: r.pact, wins: 0, suing: false };
+  }
+  o.incomeDay = dayIndex(s);
+  o.log = [{ at: now, text: `${line.name} remembers its founder. The gate opens again.` }];
+  // Its disciples come back with it, at most at your realm (one roster with A Disciple Remembers).
+  for (const d of s.legacy.marks?.roster ?? []) {
+    if (d.origin !== 'sect' || d.returned) continue;
+    if (rejoinSect(ctx, { name: d.name, gender: d.gender, grade: d.grade, trait: d.trait, realm: Math.min(4, s.player.realm), lives: d.lives.length })) d.returned = true;
+  }
+  ctx.log(`🏯 Name on the Gate: ${line.name} is yours again, as you left it.`, 'realm');
+  ctx.invalidate();
+  return true;
+}
+
 export function foundSect(
   ctx: GameContext,
   name: string,
@@ -254,6 +303,19 @@ export function ownSectModifiers(state: GameState): Modifier[] {
     for (const m of SECT_BY_ID[id]?.modifiers ?? []) out.push({ key: m.key, value: m.value * SUBMITTED_SHARE });
   }
   return out;
+}
+
+/** A disciple remembered from a life before takes their place in your sect again (A Disciple Remembers, Name on the Gate). */
+export function rejoinSect(ctx: GameContext, who: { name: string; gender: DiscipleState['gender']; grade: RootGrade; trait?: string; realm: number; lives: number }): boolean {
+  const s = ctx.state;
+  if (!s.ownSect.founded || s.ownSect.disciples.length >= discipleCap(hallLevel(s, 'discipleHall'), s.ownSect.grounds ?? 0)) return false;
+  const d = newDisciple(ctx, s.time.worldSec, who);
+  d.realm = who.realm;
+  d.loyalty = 60;
+  if (who.trait) d.trait = who.trait;
+  d.lives = who.lives;
+  s.ownSect.disciples.push(d);
+  return true;
 }
 
 function newDisciple(ctx: GameContext, now: number, over?: { name: string; gender: DiscipleState['gender']; grade: RootGrade }): DiscipleState {

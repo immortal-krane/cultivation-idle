@@ -3,9 +3,10 @@
 // now, are shown; each says what it does in a line and offers the choice.
 
 import type { ReactNode } from 'react';
-import { DAOS, type DaoId } from '../../data/daos';
+import { DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
+import { DAO_ABILITY_BY_DAO } from '../../data/daoAbilities';
 import { DEMONS, type DemonSource } from '../../data/heartDemon';
-import { FATE_FAMILIES, WORKSHOP_DAOS, type FateFamily } from '../../data/imprints';
+import { FATE_FAMILIES, WORKSHOP_PER_LEVEL, type FateFamily } from '../../data/imprints';
 import { ITEMS } from '../../data/items';
 import { PERK_BY_ID } from '../../data/legacy';
 import { MANUALS } from '../../data/manuals';
@@ -13,19 +14,24 @@ import { MERCHANT_BY_ID } from '../../data/merchants';
 import { OPPORTUNITY_BY_ID } from '../../data/opportunities';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
-import { ACQUIRED_BY_ID } from '../../data/physiques';
 import type { SkillId } from '../../data/types';
 import { amount } from '../../engine/numText';
-import { furnaceBlocker } from '../../engine/systems/cultivation';
-import { awakeDaos, demonsToAnswer, questionNow, truthToChoose } from '../../engine/systems/imprintDao';
-import { masterworkBlocker, masterworkOutput, orderOptions, signatureOptions } from '../../engine/systems/imprintCraft';
-import { appointmentBlocker, recallOptions } from '../../engine/systems/imprintFortune';
-import { layoutNames, meridianOptions, privilegeOpen, restStopOpen, retreatCost, retreatOffered, retreatYears } from '../../engine/systems/imprintLife';
-import {
-  apprenticeBlocker, bargains, customerOptions, heirloomOptions, heldListing, salvageOptions, shapeOptions, sparBlocker, sparPartners, spareBlocker, workshopDaos,
-} from '../../engine/systems/imprintExtras';
-import { impNow, owns } from '../../engine/systems/imprints';
+import { thirdAnswerDao } from '../../engine/systems/daoRiddle';
+import { awakeDaos, breathPair, demonsToAnswer, enlightenedDao, enlightenedOptions, insightTarget, masteredDaos, priorityDao, questionNow, targetName, truthNow } from '../../engine/systems/imprintDao';
+import { orderOptions } from '../../engine/systems/imprintCraft';
+import { appointmentBlocker } from '../../engine/systems/imprintFortune';
+import { familiarFamily, layoutNames, meridianOptions, restStopOpen, retreatCost, retreatOffered, retreatYears } from '../../engine/systems/imprintLife';
+import { bargains, bonesOptions, customerMerchant, keptBodyChoice, dawnWay, heldListing, sparPartner, sparPartners, workshopBinding, workshopDaos } from '../../engine/systems/imprintExtras';
+import { impNow, owns, prefsNow } from '../../engine/systems/imprints';
 import { merchantsHere, merchantStock, merchantVisit } from '../../engine/systems/merchants';
+import { inheritBlocker, inheritableSect } from '../../engine/systems/ownSect';
+import { apprenticeBlocker } from '../../engine/systems/puppets';
+import { skillLevel } from '../../engine/systems/skills';
+import { chairTreasure } from '../../engine/systems/legacyPassive';
+import { vaultSeed } from '../../engine/systems/carry';
+import { seedOptions } from '../../engine/systems/carryVisits';
+import { ACQUIRED_BY_ID, PHYSIQUE_STAGE_NAMES } from '../../data/physiques';
+import { TREASURE_BY_ID } from '../../data/treasures';
 import type { GameState } from '../../engine/state';
 import { useGame } from '../useGame';
 
@@ -99,19 +105,12 @@ const ROWS: Row[] = [
     shown: () => true,
     Body: function Furnace() {
       const game = useGame();
-      const s = game.state;
-      const why = furnaceBlocker(s);
-      const armed = !!impNow(s).furnaceArmed;
+      const keep = !!prefsNow(game.state).keepBank;
       return (
-        <>
-          <Line>If your next breakthrough roll fails, a full Overflowing Dantian bank burns for a second roll at the same odds. Once a realm.</Line>
-          <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
-            <Button onClick={() => game.armFurnace(!armed)} disabled={!armed && !!why}>
-              {armed ? 'Disarm' : 'Arm the furnace'}
-            </Button>
-            {!armed && <Why text={why} />}
-          </div>
-        </>
+        <label className="row wrap text-sm" style={{ gap: 6 }}>
+          <input type="checkbox" checked={keep} onChange={(e) => game.keepBank(e.target.checked)} />
+          <span>Keep the Overflowing Dantian bank. Unticked, a failed breakthrough burns a full bank for a second roll at the same odds, once a realm.</span>
+        </label>
       );
     },
   },
@@ -122,7 +121,7 @@ const ROWS: Row[] = [
     Body: function Dawn() {
       const game = useGame();
       const s = game.state;
-      const way = impNow(s).dawn ?? 'progress';
+      const way = dawnWay(s);
       const prep = impNow(s).dawnPrep;
       return (
         <>
@@ -140,76 +139,91 @@ const ROWS: Row[] = [
       );
     },
   },
+  // ── Dao ──
   {
-    id: 'spare',
-    perk: 'sparePill',
-    shown: () => true,
-    Body: function Spare() {
+    id: 'priority',
+    perk: 'daoMemory',
+    shown: (s) => !!insightTarget(s),
+    Body: function Priority() {
       const game = useGame();
       const s = game.state;
-      const armed = !!impNow(s).spareArmed;
-      const why = spareBlocker(s);
+      const q = questionNow(s);
+      const t = truthNow(s);
+      const first = priorityDao(s);
+      const order = prefsNow(s).daoPriority ?? [];
       return (
         <>
-          <Line>Armed, a breakthrough that would have held without its pills gives one of them back.</Line>
-          <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
-            <Button onClick={() => game.armSpare(!armed)} disabled={!armed && !!why}>
-              {armed ? 'Disarm' : 'Arm for the next breakthrough'}
-            </Button>
-            {!armed && <Why text={why} />}
+          <Line>
+            {q ? `${targetName(s, q.dao)}: ${q.left} doubled insight${q.left === 1 ? '' : 's'} left in this realm.` : ''}
+            {t && t.left > 0 && owns(s, 'qiAndTruth') ? ` Qi and Truth: ${t.left} more after this realm’s first breakthrough.` : ''}
+          </Line>
+          {awakeDaos(s).length > 0 && (
+            <Pick
+              label="Dao priority, first"
+              value={first ?? ''}
+              options={daoOptions(s)}
+              onPick={(id) => game.setDaoPriority([id as DaoId, ...order.filter((d) => d !== id)])}
+            />
+          )}
+          <Why text="Doubled insights go to the first awake, unmastered Dao in your priority, and to your own Dao once every awake Dao is mastered. It stays from life to life." />
+        </>
+      );
+    },
+  },
+  {
+    id: 'enlightened',
+    perk: 'enlightenedSoul',
+    shown: (s) => enlightenedOptions(s).length > 0,
+    Body: function Enlightened() {
+      const game = useGame();
+      const s = game.state;
+      const held = enlightenedDao(s);
+      return (
+        <>
+          <Line>{held ? `${DAO_ABILITY_BY_DAO[held]?.name ?? DAOS[held].name} works from birth, outside your slots.` : 'Choose an ability a life before earned: it works from birth, outside your slots.'}</Line>
+          <Pick label="Ability" value={held ?? ''} options={enlightenedOptions(s).map((id) => ({ id, text: `${DAO_ABILITY_BY_DAO[id]?.name ?? DAOS[id].name} (${DAOS[id].name})` }))} onPick={(id) => game.chooseEnlightened(id as DaoId)} />
+        </>
+      );
+    },
+  },
+  {
+    id: 'breath',
+    perk: 'oneBreathTwoTruths',
+    shown: (s) => masteredDaos(s).length >= 2,
+    Body: function Breath() {
+      const game = useGame();
+      const s = game.state;
+      const [a, b] = breathPair(s);
+      const opts = (not: DaoId) => masteredDaos(s).filter((id) => id !== not).map((id) => ({ id, text: DAOS[id].name }));
+      return (
+        <>
+          <Line>{`The ${DAOS[a].name} and the ${DAOS[b].name} count as at least level 5 from birth.`}</Line>
+          <div className="row wrap" style={{ gap: 8 }}>
+            <Pick label="First" value={a} options={opts(b)} onPick={(id) => game.chooseBreath(id as DaoId, b)} />
+            <Pick label="Second" value={b} options={opts(a)} onPick={(id) => game.chooseBreath(a, id as DaoId)} />
           </div>
         </>
       );
     },
   },
-  // ── Dao ──
   {
-    id: 'question',
-    perk: 'daoMemory',
-    shown: (s) => awakeDaos(s).length > 0,
-    Body: function Question() {
+    id: 'riddle',
+    perk: 'thirdAnswer',
+    shown: (s) => !!thirdAnswerDao(s),
+    Body: function Riddle() {
       const game = useGame();
       const s = game.state;
-      const q = questionNow(s);
+      const on = !!prefsNow(s).riddleAuto;
+      const dao = thirdAnswerDao(s);
       return (
         <>
-          <Line>
-            {q
-              ? `${DAOS[q.dao].name}: ${q.left} doubled insight${q.left === 1 ? '' : 's'} left in this realm.${q.next ? ` From the next realm: ${DAOS[q.next].name}.` : ''}`
-              : 'Ask of an awake Dao: its first three genuine insights in each realm count twice.'}
-          </Line>
-          <Pick label="Ask of" value={q?.next ?? q?.dao ?? ''} options={daoOptions(s)} onPick={(id) => game.askQuestion(id as DaoId)} />
+          <label className="row wrap text-sm" style={{ gap: 6 }}>
+            <input type="checkbox" checked={on} onChange={(e) => game.setRiddleAuto(e.target.checked)} />
+            <span>Let the day’s riddle answer itself, for a quarter of a level’s insight. One you begin yourself is left to you.</span>
+          </label>
+          {on && <Pick label="Answer for" value={dao ?? ''} options={daoOptions(s).filter((o) => (s.daos[o.id]?.level ?? 0) < MAX_DAO_LEVEL)} onPick={(id) => game.setRiddleAuto(true, id as DaoId)} />}
         </>
       );
-    },
-  },
-  {
-    id: 'truth',
-    perk: 'qiAndTruth',
-    shown: (s) => truthToChoose(s) || (impNow(s).truth?.realm === s.player.realm && (impNow(s).truth?.left ?? 0) > 0),
-    Body: function Truth() {
-      const game = useGame();
-      const s = game.state;
-      const t = impNow(s).truth;
-      if (t && t.realm === s.player.realm) return <Line>{`${DAOS[t.dao].name}: ${t.left} doubled insight${t.left === 1 ? '' : 's'} left.`}</Line>;
-      return (
-        <>
-          <Line>Name an awake Dao: its next three genuine insights in this realm count twice.</Line>
-          <Pick label="Dao" value="" options={daoOptions(s)} onPick={(id) => game.chooseTruth(id as DaoId)} />
-        </>
-      );
-    },
-  },
-  {
-    id: 'bound',
-    perk: 'enlightenedSoul',
-    shown: (s) => awakeDaos(s).length >= 2 || !!impNow(s).bound,
-    Body: function Bound() {
-      const game = useGame();
-      const s = game.state;
-      const b = impNow(s).bound;
-      if (b) return <Line>{`${DAOS[b[0]].name} → ${DAOS[b[1]].name}: a quarter of each genuine insight into the first goes to the second, for this life.`}</Line>;
-      return <BindPair />;
     },
   },
   {
@@ -236,17 +250,17 @@ const ROWS: Row[] = [
   {
     id: 'workshop',
     perk: 'daoWorkshop',
-    shown: (s) => !!impNow(s).workshop || Object.keys(WORKSHOP_DAOS).some((d) => (s.daos[d as DaoId]?.level ?? 0) >= 1),
+    shown: (s) => !!workshopBinding(s),
     Body: function Workshop() {
       const game = useGame();
       const s = game.state;
-      const w = impNow(s).workshop;
-      if (w) return <Line>{`${DAOS[w.dao].name} is bound to ${SKILLS[w.skill as SkillId]?.name ?? w.skill}: ${w.realm === s.player.realm ? 10 - w.count : 10} crafts left to teach it in this realm.`}</Line>;
+      const w = workshopBinding(s)!;
+      const level = s.daos[w.dao]?.level ?? 0;
       const options = (Object.keys(SKILLS) as SkillId[]).flatMap((k) => workshopDaos(s, k).map((d) => ({ id: `${d}:${k}`, text: `${DAOS[d].name} in ${SKILLS[k].name}` })));
       return (
         <>
-          <Line>Bind an awake elemental Dao to a craft that suits it, for this life.</Line>
-          <Pick label="Bind" value="" options={options} onPick={(v) => { const [d, k] = v.split(':'); game.bindWorkshop(d as DaoId, k); }} />
+          <Line>{`${DAOS[w.dao].name} in ${SKILLS[w.skill as SkillId]?.name ?? w.skill}: ${Math.round(level * WORKSHOP_PER_LEVEL * 100)}% less time a batch.`}</Line>
+          <Pick label="Bind" value={`${w.dao}:${w.skill}`} options={options} onPick={(v) => { const [d, k] = v.split(':'); game.bindWorkshop(d as DaoId, k); }} />
         </>
       );
     },
@@ -268,38 +282,16 @@ const ROWS: Row[] = [
     },
   },
   {
-    id: 'shape',
-    perk: 'bodyRemembers',
-    shown: (s) => !!impNow(s).shape || shapeOptions(s).length > 0,
-    Body: function Shape() {
-      const game = useGame();
-      const s = game.state;
-      const sh = impNow(s).shape;
-      if (sh) return <Line>{`${ACQUIRED_BY_ID[sh.body]?.name ?? sh.body}: ${sh.key} counts a grade early.`}</Line>;
-      return (
-        <>
-          <Line>A body a life before finished: choose one of its gifts to count a grade early while you rebuild it.</Line>
-          <Pick label="Gift" value="" options={shapeOptions(s).map((o) => ({ id: `${o.body}:${o.key}`, text: `${ACQUIRED_BY_ID[o.body].name}: ${o.key}` }))} onPick={(v) => { const [b, k] = v.split(':'); game.chooseShape(b, k); }} />
-        </>
-      );
-    },
-  },
-  {
     id: 'spar',
     perk: 'rivalWorthKeeping',
     shown: (s) => sparPartners(s).length > 0,
     Body: function Spar() {
       const game = useGame();
       const s = game.state;
-      const partner = impNow(s).sparring?.rival ?? '';
-      const why = sparBlocker(s);
       return (
         <>
-          <Pick label="Sparring partner" value={partner} options={sparPartners(s).map((id) => ({ id, text: RIVAL_BY_ID[id].name }))} onPick={(id) => game.markSparPartner(id)} />
-          <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
-            <Button onClick={() => game.spar()} disabled={!!why}>Spar</Button>
-            <Why text={why} />
-          </div>
+          <Line>At each realm’s first breakthrough you spar this rival, for a quarter of a level of your path.</Line>
+          <Pick label="Sparring partner" value={sparPartner(s) ?? ''} options={sparPartners(s).map((id) => ({ id, text: RIVAL_BY_ID[id].name }))} onPick={(id) => game.markSparPartner(id)} />
         </>
       );
     },
@@ -307,33 +299,26 @@ const ROWS: Row[] = [
   {
     id: 'robe',
     perk: 'forgedBody',
-    shown: (s) => !!s.equipment.robe,
+    shown: (s) => !!impNow(s).forged,
     Body: function Robe() {
-      const game = useGame();
-      const s = game.state;
-      const f = impNow(s).forged;
-      const robe = s.equipment.robe;
-      return (
-        <>
-          <Line>{f ? `${ITEMS[f.item]?.name ?? f.item}: ${f.gains} of 3 strengthenings, ${f.sessions % 5} of 5 paid sessions toward the next.` : 'Bind the robe you wear: every fifth paid tempering session in it strengthens it.'}</Line>
-          {robe && f?.item !== robe && <Button onClick={() => game.bindRobe()}>Bind {ITEMS[robe]?.name ?? robe}</Button>}
-        </>
-      );
+      const s = useGame().state;
+      const f = impNow(s).forged!;
+      return <Line>{`${ITEMS[f.item]?.name ?? f.item}: ${f.gains} of 3 strengthenings, ${f.sessions % 5} of 5 paid sessions toward the next.`}</Line>;
     },
   },
   // ── Crafts ──
   {
     id: 'notebook',
     perk: 'craftMemory',
-    shown: (s) => !(impNow(s).notebook?.recipes.length),
+    shown: (s) => !impNow(s).notebook,
     Body: function Notebook() {
       const game = useGame();
       const s = game.state;
       const n = impNow(s).notebook;
       return (
         <>
-          <Line>Name a profession: the first five recipes you make in it this life learn three times over.</Line>
-          <Pick label="Profession" value={n?.skill ?? ''} options={(Object.keys(SKILLS) as SkillId[]).filter((k) => SKILLS[k].kind !== 'gathering').map((k) => ({ id: k, text: SKILLS[k].name }))} onPick={(k) => game.chooseNotebook(k as SkillId)} />
+          <Line>The first profession you craft in opens the notebook: its first five recipes learn three times over. Pin another to open it there.</Line>
+          <Pick label="Profession" value={n?.skill ?? prefsNow(s).notebook ?? ''} options={(Object.keys(SKILLS) as SkillId[]).filter((k) => SKILLS[k].kind !== 'gathering').map((k) => ({ id: k, text: SKILLS[k].name }))} onPick={(k) => game.chooseNotebook(k as SkillId)} />
         </>
       );
     },
@@ -355,59 +340,19 @@ const ROWS: Row[] = [
     },
   },
   {
-    id: 'masterwork',
-    perk: 'grandmasterLegacy',
-    shown: (s) => signatureOptions(s).length > 0,
-    Body: function Masterwork() {
-      const game = useGame();
-      const s = game.state;
-      const sig = impNow(s).signature;
-      const why = masterworkBlocker(s);
-      const out = masterworkOutput(s);
-      return (
-        <>
-          <Pick label="Signature recipe" value={sig?.recipe ?? ''} options={signatureOptions(s).map((d) => ({ id: d.id, text: d.name }))} onPick={(id) => game.chooseSignature(id)} />
-          {sig && (
-            <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
-              <Button onClick={() => game.makeMasterwork()} disabled={!!why}>
-                Make {out ? ITEMS[out]?.name : 'the masterwork'} (two batches’ ingredients)
-              </Button>
-              <Why text={why} />
-            </div>
-          )}
-        </>
-      );
-    },
-  },
-  {
-    id: 'salvage',
-    perk: 'salvagePrototype',
-    shown: (s) => salvageOptions(s).length > 0,
-    Body: function Salvage() {
-      const game = useGame();
-      const s = game.state;
-      return (
-        <>
-          <Line>Take a lowest-grade piece apart, once a realm: its ordinary ingredients come back.</Line>
-          <Pick label="Piece" value="" options={salvageOptions(s).map((id) => ({ id, text: ITEMS[id].name }))} onPick={(id) => game.salvage(id)} />
-        </>
-      );
-    },
-  },
-  {
     id: 'apprentice',
     perk: 'masterApprentice',
     shown: () => true,
     Body: function Apprentice() {
       const game = useGame();
       const s = game.state;
-      const a = impNow(s).apprentice;
-      if (a) return <Line>{`Your apprentice is making ${SKILL_ACTIONS[a.recipe]?.name ?? a.recipe}: ${a.left} batch${a.left === 1 ? '' : 'es'} to go.`}</Line>;
-      const known = Object.values(SKILL_ACTIONS).filter((d) => d.inputs.length && SKILLS[d.skill].kind !== 'gathering' && (s.skills[d.skill]?.comprehension[d.id] ?? 0) > 0);
+      const set = prefsNow(s).apprentice;
+      const known = Object.values(SKILL_ACTIONS).filter((d) => !d.fishing && !apprenticeBlocker(s, d.id) && skillLevel(s, d.skill) >= d.level);
       return (
         <>
-          <Line>Set an apprentice to a recipe you have made: five batches, their ingredients set aside now, made at the ordinary pace.</Line>
-          <Pick label="Recipe" value="" options={known.map((d) => ({ id: d.id, text: `${d.name}${apprenticeBlocker(s, d.id) ? ' (not now)' : ''}` }))} onPick={(id) => game.setApprentice(id)} />
+          <Line>{set ? `Your apprentice works at ${SKILL_ACTIONS[set]?.name ?? set} in the Puppet Workshop, at full speed.` : 'Set your apprentice to a gathering or recipe you could do yourself.'}</Line>
+          <Why text={apprenticeBlocker(s, set ?? '') === 'Build the Puppet Workshop first.' ? 'Build the Puppet Workshop first.' : null} />
+          <Pick label="Work at" value={set ?? ''} options={known.map((d) => ({ id: d.id, text: d.name }))} onPick={(id) => game.setApprentice(id)} />
         </>
       );
     },
@@ -460,21 +405,6 @@ const ROWS: Row[] = [
     },
   },
   {
-    id: 'recall',
-    perk: 'roadNotTaken',
-    shown: (s) => recallOptions(s).length > 0,
-    Body: function Recall() {
-      const game = useGame();
-      const s = game.state;
-      return (
-        <>
-          <Line>Go back for an encounter you let pass, once this life. It will not also go to the next.</Line>
-          <Pick label="Call back" value="" options={recallOptions(s).map((id) => ({ id, text: OPPORTUNITY_BY_ID[id].title }))} onPick={(id) => game.recallRoad(id)} />
-        </>
-      );
-    },
-  },
-  {
     id: 'bargain',
     perk: 'collectorsBargain',
     shown: (s) => bargains(s).length > 0,
@@ -492,17 +422,18 @@ const ROWS: Row[] = [
   {
     id: 'customer',
     perk: 'returningCustomer',
-    shown: (s) => customerOptions(s).length > 0,
+    shown: (s) => !!customerMerchant(s),
     Body: function Customer() {
       const game = useGame();
       const s = game.state;
-      const c = impNow(s).customer;
+      const id = customerMerchant(s)!;
+      const c = { merchant: id };
       const held = c ? heldListing(s, merchantVisit(s, c.merchant)) : null;
       const here = c ? merchantsHere(s).find((w) => w.merchant.id === c.merchant) : undefined;
       const stall = here ? merchantStock(s, here.merchant, here.visit).filter((o) => !o.sold) : [];
       return (
         <>
-          <Pick label="Merchant" value={c?.merchant ?? ''} options={customerOptions(s).map((id) => ({ id, text: MERCHANT_BY_ID[id].name }))} onPick={(id) => game.chooseCustomer(id)} />
+          <Line>{`${MERCHANT_BY_ID[id].name}, the merchant you buy from most, will hold one listing for you.`}</Line>
           {held && c && (
             <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
               <Line>{`Held for you: ${held.qty > 1 ? `${held.qty}× ` : ''}${ITEMS[held.itemId].name}, ${amount(held.price)} spirit stones.`}</Line>
@@ -565,27 +496,30 @@ const ROWS: Row[] = [
       const game = useGame();
       const s = game.state;
       const m = impNow(s).meridians;
-      if (m) return <Line>{`${ITEMS[m.family]?.name ?? m.family}: its first dose ${m.realms.includes(s.player.realm) ? 'in this realm is taken' : 'in this realm leaves no toxicity'}.`}</Line>;
+      if (m && !meridianOptions(s).length) return <Line>{`${ITEMS[m.family]?.name ?? m.family}: its first dose ${m.realms.includes(s.player.realm) ? 'in this realm is taken' : 'in this realm leaves no toxicity'}.`}</Line>;
       return (
         <>
-          <Line>Choose a familiar pill, once a life: its first dose in each realm leaves no toxicity.</Line>
-          <Pick label="Pill" value="" options={meridianOptions(s).map((id) => ({ id, text: ITEMS[id].name }))} onPick={(id) => game.chooseMeridians(id)} />
+          <Line>{m ? `${ITEMS[m.family]?.name ?? m.family}: its first dose in each realm leaves no toxicity.` : 'The first pill you take becomes your familiar pill: its first dose in each realm leaves no toxicity.'}</Line>
+          <Pick label="Familiar pill" value={familiarFamily(s) ?? ''} options={meridianOptions(s).map((id) => ({ id, text: ITEMS[id].name }))} onPick={(id) => game.chooseMeridians(id)} />
         </>
       );
     },
   },
   {
-    id: 'privilege',
+    id: 'inherit',
     perk: 'nameOnGate',
-    shown: (s) => privilegeOpen(s),
-    Body: function Privilege() {
+    shown: (s) => !!inheritableSect(s),
+    Body: function Inherit() {
       const game = useGame();
+      const s = game.state;
+      const line = inheritableSect(s)!;
+      const why = inheritBlocker(s);
       return (
         <>
-          <Line>Your old sect remembers you. Choose what it gives back until you rise past an Elder again.</Line>
-          <div className="row wrap" style={{ gap: 8 }}>
-            <Button onClick={() => game.choosePrivilege('hall')}>The training hall (an Elder’s sect bonuses)</Button>
-            <Button onClick={() => game.choosePrivilege('commission')}>An old commission (the next rank’s stipend)</Button>
+          <Line>{`${line.name}, the sect you died leading, waits for you: its halls, grounds and disciples.`}</Line>
+          <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+            <Button onClick={() => game.inheritOwnSect()} disabled={!!why}>Take up {line.name}</Button>
+            <Why text={why} />
           </div>
         </>
       );
@@ -623,29 +557,37 @@ const ROWS: Row[] = [
       );
     },
   },
+  // ── Kept for the next life ──
   {
-    id: 'heirloom',
-    perk: 'heirloomChest',
-    shown: (s) => heirloomOptions(s).length > 0,
-    Body: function Heirloom() {
+    id: 'bones',
+    perk: 'smithsOwnBones',
+    shown: (s) => bonesOptions(s).length > 1,
+    Body: function Bones() {
       const game = useGame();
       const s = game.state;
-      const pick = s.legacy.carry?.picks.imp?.heirloom ?? '';
-      return <Pick label="Seal for the next life" value={pick} options={heirloomOptions(s).map((id) => ({ id, text: ITEMS[id].name }))} onPick={(id) => game.sealHeirloom(id)} />;
+      const kept = keptBodyChoice(s);
+      return <Pick label="The next life keeps the body" value={kept?.id ?? ''} options={bonesOptions(s).map((b) => ({ id: b.id, text: `${ACQUIRED_BY_ID[b.id].name}, ${PHYSIQUE_STAGE_NAMES[b.stage]}` }))} onPick={(id) => game.chooseBones(id)} />;
+    },
+  },
+  {
+    id: 'chair',
+    perk: 'emptyChair',
+    shown: (s) => s.treasures.owned.filter((t) => TREASURE_BY_ID[t.defId]).length > 1,
+    Body: function Chair() {
+      const game = useGame();
+      const s = game.state;
+      const kept = chairTreasure(s);
+      return <Pick label="The next life keeps the treasure" value={kept ? String(kept.uid) : ''} options={s.treasures.owned.filter((t) => TREASURE_BY_ID[t.defId]).map((t) => ({ id: String(t.uid), text: TREASURE_BY_ID[t.defId].name }))} onPick={(id) => game.pinChair(Number(id))} />;
+    },
+  },
+  {
+    id: 'seed',
+    perk: 'lastGoodSeed',
+    shown: (s) => seedOptions(s).length > 1,
+    Body: function Seed() {
+      const game = useGame();
+      const s = game.state;
+      return <Pick label="The vault keeps" value={vaultSeed(s) ?? ''} options={seedOptions(s).map((id) => ({ id, text: ITEMS[id]?.name ?? id }))} onPick={(id) => game.setAsideSeed(id)} />;
     },
   },
 ];
-
-/** Enlightened Soul: two awake Daos, the first feeding the second. */
-function BindPair() {
-  const game = useGame();
-  const s = game.state;
-  const options = daoOptions(s);
-  const pairs = options.flatMap((a) => options.filter((b) => b.id !== a.id).map((b) => ({ id: `${a.id}:${b.id}`, text: `${a.text} → ${b.text}` })));
-  return (
-    <>
-      <Line>Bind two awake Daos for this life: a quarter of each genuine insight into the first goes to the second.</Line>
-      <Pick label="Bind" value="" options={pairs} onPick={(v) => { const [a, b] = v.split(':'); game.bindDaos(a as DaoId, b as DaoId); }} />
-    </>
-  );
-}

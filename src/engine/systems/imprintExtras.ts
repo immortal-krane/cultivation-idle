@@ -3,24 +3,25 @@
 // Prototype, Master and Apprentice, A Collector's Bargain, Returning Customer, The Heirloom Chest and
 // Guardian at the Gate. The systems they touch call in; the Legacy page's Imprint panel chooses.
 
-import { ACQUIRED_BY_ID, PHYSIQUE_TOP, STAGE_BONUS_FRACTION } from '../../data/physiques';
+import { ACQUIRED_BY_ID, gradeRealm, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../../data/physiques';
 import {
-  APPRENTICE_UNITS, BARGAIN_GIVE, DAWN_CHANCE, DAWN_SHARE, SPAR_RELATION, SPAR_SHARE, WORKSHOP_CRAFTS, WORKSHOP_DAOS, WORKSHOP_SHARE,
+  BARGAIN_GIVE, DAWN_CHANCE, DAWN_SHARE, SPAR_RELATION, SPAR_SHARE, WORKSHOP_DAOS, WORKSHOP_PER_LEVEL,
 } from '../../data/imprints';
 import { MONSTERS, PATHS } from '../../data/combat';
-import { DAOS, daoInsightBar, type DaoId } from '../../data/daos';
-import { gradedItemId, ITEMS } from '../../data/items';
+import { DAOS, type DaoId } from '../../data/daos';
+import { ITEMS } from '../../data/items';
 import { MERCHANT_BY_ID } from '../../data/merchants';
 import { REALMS } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
 import { BEAST_BY_ID } from '../../data/beasts';
 import { SKILL_ACTIONS as ACTION_TABLE } from '../../data/skills';
-import type { PathId } from '../../data/types';
+import type { PathId, SkillId } from '../../data/types';
 import { levelFromXp, xpForLevel } from '../xp';
 import { spendStones, type GameContext, type GameState } from '../state';
-import { impNow, impOf, marksOf, onceIn, owns } from './imprints';
+import { chance } from '../rng';
+import { impNow, impOf, marksOf, onceIn, owns, prefsNow, prefsOf } from './imprints';
 import { ordinaryGood } from './imprintCraft';
-import { addItem, haveForCost, itemCount, payCost, removeItem } from './inventory';
+import { addItem, itemCount, removeItem } from './inventory';
 
 const SKILL_ACTIONS = Object.values(ACTION_TABLE);
 
@@ -29,7 +30,8 @@ const SKILL_ACTIONS = Object.values(ACTION_TABLE);
 /** Choose how the first hour away is spent: progress as ever, or half of it set aside for the next breakthrough. */
 export function setDawn(g: GameContext, way: 'progress' | 'stability'): boolean {
   if (!owns(g.state, 'borrowedDawn')) return false;
-  impOf(g.state).dawn = way;
+  // Kept from life to life (the passive rework): set once, on the Cultivation page.
+  prefsOf(g.state).dawn = way;
   g.invalidate();
   return true;
 }
@@ -37,13 +39,16 @@ export function setDawn(g: GameContext, way: 'progress' | 'stability'): boolean 
 /** An hour into time away: with stability chosen, half that hour's Qi is set aside as preparation. */
 export function borrowDawn(g: GameContext, qiThatHour: number): void {
   const s = g.state;
-  if (impNow(s).dawn !== 'stability' || !owns(s, 'borrowedDawn') || qiThatHour <= 0 || impNow(s).dawnPrep) return;
+  if (dawnWay(s) !== 'stability' || !owns(s, 'borrowedDawn') || qiThatHour <= 0 || impNow(s).dawnPrep) return;
   const taken = Math.min(s.player.cultivation, qiThatHour * DAWN_SHARE);
   if (taken <= 0) return;
   s.player.cultivation -= taken;
   impOf(s).dawnPrep = DAWN_CHANCE;
   g.log(`🌅 Borrowed Dawn: half of your first hour away went into steadying yourself: +${Math.round(DAWN_CHANCE * 100)}% on your next breakthrough.`, 'info');
 }
+
+/** How the first hour away is spent: as set (progress unless changed). */
+export const dawnWay = (state: GameState): 'progress' | 'stability' => prefsNow(state).dawn ?? impNow(state).dawn ?? 'progress';
 
 /** The breakthrough chance Borrowed Dawn has set aside, until the next attempt spends it. */
 export const dawnChance = (state: GameState) => (owns(state, 'borrowedDawn') ? (impNow(state).dawnPrep ?? 0) : 0);
@@ -61,74 +66,61 @@ export function spareBlocker(state: GameState): string | null {
   return null;
 }
 
-export function armSpare(g: GameContext, on: boolean): boolean {
-  if (on && spareBlocker(g.state)) return false;
-  impOf(g.state).spareArmed = on || undefined;
-  g.invalidate();
-  return true;
-}
-
-/** After a breakthrough that held: if its roll would have held without the pills, one comes back. */
+/**
+ * The Spare Pill (Imprint Tree), by itself once a realm: a breakthrough that held, and would have held
+ * without its pills, gives back the dearest of them.
+ */
 export function keepSparePill(g: GameContext, roll: number, unassisted: number, pills: string[]): void {
   const s = g.state;
-  if (!impNow(s).spareArmed || spareBlocker(s) || !pills.length || roll >= unassisted) return;
+  if (spareBlocker(s) || !pills.length || roll >= unassisted) return;
   const imp = impOf(s);
   delete imp.spareArmed;
   imp.spare = onceIn(imp.spare, s.player.realm);
-  addItem(s, pills[0], 1);
-  g.log(`💊 The Spare Pill: the breakthrough would have held on its own. ${ITEMS[pills[0]].name} goes back in your ring.`, 'success');
-}
-
-// ── A Third Answer ──────────────────────────────────────────────────────────────────────────────
-
-/** Why the riddle under way cannot be drawn again for another Dao, or null. */
-export function thirdAnswerBlocker(state: GameState, dao: DaoId): string | null {
-  const r = state.daoRiddle;
-  if (!owns(state, 'thirdAnswer')) return 'Engrave A Third Answer first.';
-  if (!r || r.done || r.against) return 'Only your own riddle, while it is under way.';
-  if (r.guesses.length) return 'Only before your first guess.';
-  if (impNow(state).thirdAnswer?.includes(state.player.realm)) return 'You have drawn again in this realm.';
-  if (dao === r.dao || (state.daos[dao]?.level ?? 0) < 1) return 'Choose another Dao you have glimpsed.';
-  return null;
-}
-
-/** Note the redraw; the riddle itself is drawn by daoRiddle.ts. */
-export function noteThirdAnswer(state: GameState): void {
-  const imp = impOf(state);
-  imp.thirdAnswer = onceIn(imp.thirdAnswer, state.player.realm);
+  const dearest = [...pills].sort((a, b) => (ITEMS[b]?.sellPrice ?? 0) - (ITEMS[a]?.sellPrice ?? 0))[0];
+  addItem(s, dearest, 1);
+  g.log(`💊 The Spare Pill: the breakthrough would have held on its own. ${ITEMS[dearest].name} goes back in your ring.`, 'success');
 }
 
 // ── Dao in the Workshop ─────────────────────────────────────────────────────────────────────────
 
-/** Elemental Daos you could bind to this craft. */
+/** The elemental Daos that suit this craft (awake or not: the binding stays from life to life). */
 export function workshopDaos(state: GameState, skill: string): DaoId[] {
   if (!owns(state, 'daoWorkshop')) return [];
-  return (Object.keys(WORKSHOP_DAOS) as DaoId[]).filter((d) => WORKSHOP_DAOS[d]!.includes(skill) && (state.daos[d]?.level ?? 0) >= 1);
+  return (Object.keys(WORKSHOP_DAOS) as DaoId[]).filter((d) => WORKSHOP_DAOS[d]!.includes(skill));
 }
 
-/** Bind an awake elemental Dao to a craft, once a life. */
+/**
+ * The craft and Dao bound: the binding set, else the craft with the most comprehension and its
+ * highest-level suited Dao. Null without the perk or a craft any Dao suits.
+ */
+export function workshopBinding(state: GameState): { skill: string; dao: DaoId } | null {
+  if (!owns(state, 'daoWorkshop')) return null;
+  const pin = prefsNow(state).workshop;
+  if (pin && workshopDaos(state, pin.skill).includes(pin.dao)) return pin;
+  const crafts = [...new Set(Object.values(WORKSHOP_DAOS).flat() as string[])].filter((k) => state.skills[k as SkillId]);
+  const seconds = (k: string) => Object.values(state.skills[k as SkillId].comprehension ?? {}).reduce((a, b) => a + b, 0);
+  const skill = crafts.reduce<string | null>((best, k) => (best === null || seconds(k) > seconds(best) ? k : best), null);
+  if (!skill) return null;
+  const daos = workshopDaos(state, skill);
+  const dao = daos.reduce((best, d) => ((state.daos[d]?.level ?? 0) > (state.daos[best]?.level ?? 0) ? d : best), daos[0]);
+  return { skill, dao };
+}
+
+/** Bind an elemental Dao to a craft that suits it; the binding stays from life to life. */
 export function bindWorkshop(g: GameContext, dao: DaoId, skill: string): boolean {
   const s = g.state;
-  if (impNow(s).workshop || !workshopDaos(s, skill).includes(dao)) return false;
-  impOf(s).workshop = { dao, skill, realm: s.player.realm, count: 0 };
-  g.log(`⚒️ Dao in the Workshop: your ${DAOS[dao].name} is bound to your ${skill}. Its first ${WORKSHOP_CRAFTS} crafts in each realm teach it.`, 'info');
+  if (!workshopDaos(s, skill).includes(dao)) return false;
+  prefsOf(s).workshop = { skill, dao };
+  g.log(`⚒️ Dao in the Workshop: your ${DAOS[dao].name} is bound to your ${skill}.`, 'info');
   g.invalidate();
   return true;
 }
 
-/** A craft made: if it is the bound one, and the realm's ten are not spent, the Dao learns from it. */
-export function workshopCraft(g: GameContext, skill: string, gain: (dao: DaoId, amount: number) => void): void {
-  const s = g.state;
-  const w = impNow(s).workshop;
-  if (!w || w.skill !== skill || !owns(s, 'daoWorkshop')) return;
-  const ws = impOf(s).workshop!;
-  if (ws.realm !== s.player.realm) {
-    ws.realm = s.player.realm;
-    ws.count = 0;
-  }
-  if (ws.count >= WORKSHOP_CRAFTS) return;
-  ws.count++;
-  gain(ws.dao, daoInsightBar(ws.dao, s.daos[ws.dao]?.level ?? 0) * WORKSHOP_SHARE);
+/** What Dao in the Workshop multiplies this craft's time by: 1 − WORKSHOP_PER_LEVEL a level of the bound Dao. */
+export function workshopPace(state: GameState, skill: string): number {
+  const w = workshopBinding(state);
+  if (!w || w.skill !== skill) return 1;
+  return 1 - WORKSHOP_PER_LEVEL * (state.daos[w.dao]?.level ?? 0);
 }
 
 // ── The Body Remembers Its Shape ────────────────────────────────────────────────────────────────
@@ -141,30 +133,71 @@ export function noteFinishedBodies(old: GameState, next: GameState): void {
   for (const id of done) m.finished = onceIn(m.finished, id);
 }
 
-/** The bonuses of a body finished in a life before, any one of which can wake a grade early. */
-export function shapeOptions(state: GameState): { body: string; key: string }[] {
-  if (!owns(state, 'bodyRemembers')) return [];
-  return (state.legacy.marks?.finished ?? []).flatMap((body) => (ACQUIRED_BY_ID[body]?.fullModifiers ?? []).map((m) => ({ body, key: m.key as string })));
+/**
+ * The Body Remembers Its Shape: a body any past life finished, other than the one Smith's Own Bones
+ * keeps, is tempered faster to Grade 3 and its first failed trials are forgiven (Smith's old two ways).
+ */
+export function bodyRemembered(state: GameState, body: string): boolean {
+  return owns(state, 'bodyRemembers') && !!state.legacy.marks?.finished?.includes(body) && state.legacy.carry?.active.imp?.keptBody?.id !== body;
 }
 
-/** Choose the bonus that wakes a grade early, once a life. */
-export function chooseShape(g: GameContext, body: string, key: string): boolean {
-  const s = g.state;
-  if (impNow(s).shape || !shapeOptions(s).some((o) => o.body === body && o.key === key)) return false;
-  impOf(s).shape = { body, key };
-  g.log(`🦴 Your body remembers the shape of the ${ACQUIRED_BY_ID[body].name}: one of its gifts wakes a grade early.`, 'info');
+// ── Smith's Own Bones ───────────────────────────────────────────────────────────────────────────
+
+/** The bodies that can be kept: every forged body past Unformed. */
+export function bonesOptions(state: GameState): { id: string; stage: number }[] {
+  return state.physique.bodies.filter((b) => b.stage > 0 && ACQUIRED_BY_ID[b.id]).map((b) => ({ id: b.id, stage: b.stage }));
+}
+
+/** The body kept at the wheel: the one pinned, else the last finished to the top grade, else the highest graded. */
+export function keptBodyChoice(state: GameState): { id: string; stage: number } | null {
+  if (!owns(state, 'smithsOwnBones')) return null;
+  const all = bonesOptions(state);
+  if (!all.length) return null;
+  const pin = all.find((b) => b.id === prefsNow(state).bones);
+  if (pin) return pin;
+  const top = all.filter((b) => b.stage >= PHYSIQUE_TOP);
+  if (top.length) return top[top.length - 1];
+  return all.reduce((best, b) => (b.stage > best.stage ? b : best), all[0]);
+}
+
+export function chooseBones(g: GameContext, body: string): boolean {
+  if (!bonesOptions(g.state).some((b) => b.id === body)) return false;
+  prefsOf(g.state).bones = body;
   g.invalidate();
   return true;
 }
 
-/** Whether this body has a gift waking a grade early. */
-export const shapeWakes = (state: GameState, body: string) => impNow(state).shape?.body === body && owns(state, 'bodyRemembers');
+/**
+ * The kept body at birth and at each new realm: in the first body slot, its method known, at the
+ * highest grade it earned whose trial your realm has reached. It rises by itself as the realms come.
+ */
+export function wakeKeptBody(g: GameContext): boolean {
+  const grade = raiseKeptBody(g.state);
+  if (grade === null) return false;
+  const def = ACQUIRED_BY_ID[g.state.legacy.carry!.active.imp!.keptBody!.id];
+  g.log(`🦴 Smith's Own Bones: your ${def.name} remembers itself, ${PHYSIQUE_STAGE_NAMES[grade]}.`, 'success');
+  g.invalidate();
+  return true;
+}
 
-/** The bonus fraction a body's modifier counts at, one grade early if it is the shape remembered. */
-export function shapeFraction(state: GameState, body: string, key: string, stage: number): number {
-  const s = impNow(state).shape;
-  const early = s && s.body === body && s.key === key && owns(state, 'bodyRemembers');
-  return STAGE_BONUS_FRACTION[Math.min(STAGE_BONUS_FRACTION.length - 1, stage + (early ? 1 : 0))];
+/** The state half of wakeKeptBody (also at rebirth): the grade it rose to, or null. */
+export function raiseKeptBody(s: GameState): number | null {
+  const kept = s.legacy.carry?.active.imp?.keptBody;
+  const def = kept && ACQUIRED_BY_ID[kept.id];
+  if (!kept || !def || !owns(s, 'smithsOwnBones')) return null;
+  let b = s.physique.bodies.find((x) => x.id === kept.id);
+  if (!b) {
+    b = { id: kept.id, stage: 0, progress: 0 };
+    s.physique.bodies.unshift(b);
+    if (!def.element && !s.physique.learned.includes(kept.id)) s.physique.learned.push(kept.id);
+  }
+  let grade = 0;
+  while (grade < kept.stage && gradeRealm(def, grade) <= s.player.realm) grade++;
+  if (grade <= b.stage) return null;
+  b.stage = grade;
+  b.progress = 0;
+  delete b.fails;
+  return grade;
 }
 
 // ── A Rival Worth Keeping ───────────────────────────────────────────────────────────────────────
@@ -175,29 +208,40 @@ export function sparPartners(state: GameState): string[] {
   return Object.entries(state.rivals).filter(([id, r]) => RIVAL_BY_ID[id] && r.relation >= SPAR_RELATION).map(([id]) => id);
 }
 
+/** Pin the rival you spar with (kept from life to life); unset, the warmest. */
 export function markSparPartner(g: GameContext, rival: string): boolean {
   const s = g.state;
-  if (!sparPartners(s).includes(rival)) return false;
-  const was = impNow(s).sparring;
-  impOf(s).sparring = { rival, realms: was?.realms ?? [] };
+  if (!owns(s, 'rivalWorthKeeping') || !RIVAL_BY_ID[rival]) return false;
+  prefsOf(s).spar = rival;
   g.invalidate();
   return true;
 }
 
+/** The rival you would spar with now: the one pinned if warm enough, else the warmest. */
+export function sparPartner(state: GameState): string | null {
+  const all = sparPartners(state);
+  if (!all.length) return null;
+  const pin = prefsNow(state).spar;
+  if (pin && all.includes(pin)) return pin;
+  return all.reduce((best, id) => (state.rivals[id].relation > state.rivals[best].relation ? id : best), all[0]);
+}
+
 export function sparBlocker(state: GameState): string | null {
-  const sp = impNow(state).sparring;
-  if (!sp || !owns(state, 'rivalWorthKeeping')) return 'Mark a sparring partner first.';
-  if (!sparPartners(state).includes(sp.rival)) return `${RIVAL_BY_ID[sp.rival]?.name ?? 'They'} would not spar with you now.`;
-  if (sp.realms.includes(state.player.realm)) return 'You have sparred in this realm.';
+  if (!owns(state, 'rivalWorthKeeping')) return 'Engrave A Rival Worth Keeping first.';
+  if (!sparPartner(state)) return `No rival thinks well enough of you yet (${SPAR_RELATION} regard).`;
+  if (impNow(state).sparring?.realms.includes(state.player.realm)) return 'You have sparred in this realm.';
   return null;
 }
 
-/** Spar the partner's recorded build, once a realm: a quarter of a level of your path. Win or lose, still friends. */
+/**
+ * A Rival Worth Keeping (Imprint Tree), by itself at a realm's first breakthrough: a spar with the
+ * partner, a quarter of a level of your path. Win or lose, still friends.
+ */
 export function spar(g: GameContext): boolean {
   const s = g.state;
   if (sparBlocker(s)) return false;
-  const sp = impOf(s).sparring!;
-  sp.realms = onceIn(sp.realms, s.player.realm);
+  const rival = sparPartner(s)!;
+  const sp = (impOf(s).sparring = { rival, realms: onceIn(impNow(s).sparring?.realms, s.player.realm) });
   const path = s.player.activePath as PathId;
   const cap = REALMS[s.player.realm].skillCap;
   const level = levelFromXp(s.paths[path].xp, cap);
@@ -209,81 +253,6 @@ export function spar(g: GameContext): boolean {
 }
 
 // ── Salvage the Prototype ───────────────────────────────────────────────────────────────────────
-
-/** Pieces of the lowest grade, of recipes you know, that could be salvaged now: none once one has been this realm. */
-export function salvageOptions(state: GameState): string[] {
-  if (!owns(state, 'salvagePrototype') || impNow(state).salvaged?.includes(state.player.realm)) return [];
-  return Object.keys(state.bank).filter((id) => {
-    if (itemCount(state, id) < 1) return false;
-    const base = SKILL_ACTIONS.find((a) => a.outputs.some((o) => gradedItemId(o.itemId, 0) === id && o.itemId !== id));
-    return !!base && ordinaryGood(id);
-  });
-}
-
-/** Take a lowest-grade piece apart, once a realm: its ordinary ingredients come back. */
-export function salvage(g: GameContext, itemId: string): boolean {
-  const s = g.state;
-  if (!salvageOptions(s).includes(itemId)) return false;
-  const def = SKILL_ACTIONS.find((a) => a.outputs.some((o) => gradedItemId(o.itemId, 0) === itemId));
-  if (!def || !removeItem(s, itemId, 1)) return false;
-  const made = def.outputs.find((o) => gradedItemId(o.itemId, 0) === itemId)!.qty || 1;
-  const back = def.inputs.filter((i) => ordinaryGood(i.itemId)).map((i) => ({ itemId: i.itemId, qty: Math.max(1, Math.floor(i.qty / made)) }));
-  for (const b of back) addItem(s, b.itemId, b.qty);
-  const imp = impOf(s);
-  imp.salvaged = onceIn(imp.salvaged, s.player.realm);
-  g.log(`🔧 You take the ${ITEMS[itemId].name} apart: ${back.map((b) => `${b.qty}× ${ITEMS[b.itemId].name}`).join(', ') || 'nothing worth keeping'} back.`, 'success');
-  g.invalidate();
-  return true;
-}
-
-// ── Master and Apprentice ───────────────────────────────────────────────────────────────────────
-
-/** Why an apprentice cannot be set to this recipe now, or null. */
-export function apprenticeBlocker(state: GameState, recipeId: string): string | null {
-  if (!owns(state, 'masterApprentice')) return 'Engrave Master and Apprentice first.';
-  const def = SKILL_ACTIONS.find((a) => a.id === recipeId);
-  if (!def || !def.inputs.length) return 'Not a recipe.';
-  if (impNow(state).apprentice) return 'Your apprentice is already at work.';
-  if ((state.skills[def.skill]?.xp ?? 0) < xpForLevel(def.level)) return 'You do not know this recipe well enough to teach it.';
-  const short = def.inputs.find((i) => haveForCost(state, i.itemId) < i.qty * APPRENTICE_UNITS);
-  if (short) return `They need ${short.qty * APPRENTICE_UNITS}× ${ITEMS[short.itemId].name} set aside.`;
-  return null;
-}
-
-/** Set the apprentice to make five of a recipe, its ingredients set aside now. */
-export function setApprentice(g: GameContext, recipeId: string): boolean {
-  const s = g.state;
-  if (apprenticeBlocker(s, recipeId)) return false;
-  const def = SKILL_ACTIONS.find((a) => a.id === recipeId)!;
-  for (const i of def.inputs) payCost(s, i.itemId, i.qty * APPRENTICE_UNITS);
-  impOf(s).apprentice = { recipe: recipeId, left: APPRENTICE_UNITS, progress: 0 };
-  g.log(`🧑‍🎓 Your apprentice takes up ${def.name}: ${APPRENTICE_UNITS} to make, at the ordinary pace.`, 'info');
-  g.invalidate();
-  return true;
-}
-
-/** The apprentice's work goes on while you work elsewhere: one unit an ordinary interval, at the lowest grade. */
-export function tickApprentice(g: GameContext, dt: number): void {
-  const s = g.state;
-  const a = impNow(s).apprentice;
-  if (!a) return;
-  const def = SKILL_ACTIONS.find((x) => x.id === a.recipe);
-  if (!def) {
-    delete impOf(s).apprentice;
-    return;
-  }
-  const ap = impOf(s).apprentice!;
-  ap.progress += dt;
-  while (ap.progress >= def.intervalSec && ap.left > 0) {
-    ap.progress -= def.intervalSec;
-    ap.left--;
-    for (const o of def.outputs) addItem(s, gradedItemId(o.itemId, 0), o.qty);
-  }
-  if (ap.left <= 0) {
-    delete impOf(s).apprentice;
-    g.log(`🧑‍🎓 Your apprentice has finished: ${APPRENTICE_UNITS} batches of ${def.name} are in your ring.`, 'success');
-  }
-}
 
 // ── A Collector's Bargain ───────────────────────────────────────────────────────────────────────
 
@@ -326,12 +295,13 @@ export function customerOptions(state: GameState): string[] {
   return Object.entries(state.merchants).filter(([id, r]) => MERCHANT_BY_ID[id] && r.bought.length > 0).map(([id]) => id);
 }
 
-export function chooseCustomer(g: GameContext, merchant: string): boolean {
-  const s = g.state;
-  if (!customerOptions(s).includes(merchant)) return false;
-  impOf(s).customer = { merchant };
-  g.invalidate();
-  return true;
+/** The merchant you are a returning customer of: the one chosen this life, else the one you have bought most from. */
+export function customerMerchant(state: GameState): string | null {
+  if (!owns(state, 'returningCustomer')) return null;
+  const chosen = impNow(state).customer?.merchant;
+  if (chosen && MERCHANT_BY_ID[chosen]) return chosen;
+  const all = customerOptions(state);
+  return all.length ? all.reduce((best, id) => (state.merchants[id].bought.length > state.merchants[best].bought.length ? id : best), all[0]) : null;
 }
 
 /** A hold still good: placed on this visit or the one before it (it lapses at the next restock but one). */
@@ -344,8 +314,8 @@ export function heldListing(state: GameState, visitNow: number): { itemId: strin
 export function holdListing(g: GameContext, offer: { itemId: string; qty: number; price: number }, visit: number, merchant: string): boolean {
   const s = g.state;
   const c = impNow(s).customer;
-  if (!c || c.merchant !== merchant || !owns(s, 'returningCustomer') || (c.hold && visit <= c.hold.visit + 1)) return false;
-  impOf(s).customer!.hold = { itemId: offer.itemId, qty: offer.qty, price: offer.price, visit };
+  if (customerMerchant(s) !== merchant || (c?.hold && visit <= c.hold.visit + 1)) return false;
+  impOf(s).customer = { merchant, hold: { itemId: offer.itemId, qty: offer.qty, price: offer.price, visit } };
   g.log(`🛒 ${MERCHANT_BY_ID[merchant].name} sets ${ITEMS[offer.itemId].name} aside for you at ${offer.price.toLocaleString()} spirit stones, until their next visit.`, 'info');
   g.invalidate();
   return true;
@@ -366,24 +336,6 @@ export function buyHeld(g: GameContext, visitNow: number): boolean {
 
 // ── The Heirloom Chest ──────────────────────────────────────────────────────────────────────────
 
-/** Weapons and tools of yours an heirloom could be sealed from: ordinary, equippable, in the ring or in hand. */
-export function heirloomOptions(state: GameState): string[] {
-  if (!owns(state, 'heirloomChest')) return [];
-  const held = [...Object.keys(state.bank).filter((id) => itemCount(state, id) > 0), state.equipment.weapon].filter((id): id is string => !!id);
-  return [...new Set(held)].filter((id) => ITEMS[id]?.equip && (ITEMS[id].equip!.slot === 'weapon' || ITEMS[id].category === 'tool') && ordinaryGood(id));
-}
-
-/** Seal it for the next life (picks.imp.heirloom); null to unseal. */
-export function sealHeirloom(g: GameContext, itemId: string | null): boolean {
-  const s = g.state;
-  if (itemId !== null && !heirloomOptions(s).includes(itemId)) return false;
-  const picks = ((s.legacy.carry ??= { life: {}, picks: {}, active: {} }).picks.imp ??= {});
-  if (itemId === null) delete picks.heirloom;
-  else picks.heirloom = itemId;
-  g.invalidate();
-  return true;
-}
-
 /** The sealed piece comes back once the new life can take it up. */
 export function tickHeirloom(g: GameContext): void {
   const s = g.state;
@@ -398,14 +350,26 @@ export function tickHeirloom(g: GameContext): void {
 
 // ── Guardian at the Gate ────────────────────────────────────────────────────────────────────────
 
-/** The bonded beast that guards the abode: one at your side, not hunting, while you are secluded. */
-export function guardianBeast(state: GameState): string | null {
-  if (!owns(state, 'guardianGate') || !state.seclusion?.termId || impNow(state).guarded?.includes(state.player.realm)) return null;
-  const uid = state.beasts.companions.find((u) => u !== null);
-  const b = state.beasts.owned.find((x) => x.uid === uid && !x.hunt);
+/** The beasts at your side that can guard: neither out hunting nor breeding in the pen. Their names. */
+export function guardians(state: GameState): string[] {
+  if (!owns(state, 'guardianGate')) return [];
   const pair = state.beasts.pair;
-  if (!b || (pair && (pair.a === b.uid || pair.b === b.uid))) return null;
-  return b.nick ?? BEAST_BY_ID[b.species]?.name ?? 'your beast';
+  return state.beasts.companions
+    .map((uid) => state.beasts.owned.find((x) => x.uid === uid && uid !== null && !x.hunt && !(pair && (pair.a === x.uid || pair.b === x.uid))))
+    .filter((b): b is NonNullable<typeof b> => !!b)
+    .map((b) => b.nick ?? BEAST_BY_ID[b.species]?.name ?? 'your beast');
+}
+
+/** The beast that turns the realm's first raid on your abode, or null once one has this realm. */
+export function guardianBeast(state: GameState): string | null {
+  if (impNow(state).guarded?.includes(state.player.realm)) return null;
+  return guardians(state)[0] ?? null;
+}
+
+/** Guardian at the Gate: a new pretender is turned away by your beasts, a third of the time for each (all three, always). */
+export function guardiansTurnPretender(g: GameContext): string[] | null {
+  const names = guardians(g.state);
+  return names.length && chance(g.state.rng, Math.min(1, names.length / 3)) ? names : null;
 }
 
 /** The guardian turns the raid at the door, once a realm. True if it did. */

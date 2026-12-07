@@ -1,3 +1,4 @@
+import { DISCIPLE_CAP, DISCIPLE_POINTS } from '../../data/imprints';
 import { REALMS } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
 import { chance } from '../rng';
@@ -53,6 +54,14 @@ export function sectTournamentBlocker(state: GameState): string | null {
 }
 
 /** The chance `a` beats `b`: their realms and how far into them, against the luck of the day. */
+/** A bout's odds with A Disciple Remembers: each life shared adds DISCIPLE_POINTS, to DISCIPLE_CAP, kept within 5-95%. */
+export function rememberedBout(state: GameState, a: DiscipleState, b: DiscipleState): number {
+  const base = boutChance(a, b);
+  if ((state.legacy.perks.discipleRemembers ?? 0) <= 0) return base;
+  const edge = (d: DiscipleState) => Math.min(DISCIPLE_CAP, DISCIPLE_POINTS * (d.lives ?? 0));
+  return Math.max(0.05, Math.min(0.95, base + edge(a) - edge(b)));
+}
+
 export function boutChance(a: Pick<DiscipleState, 'realm' | 'progress'>, b: Pick<DiscipleState, 'realm' | 'progress'>): number {
   const gap = a.realm + a.progress - (b.realm + b.progress);
   return 1 / (1 + Math.exp(-gap * REALM_EDGE));
@@ -84,7 +93,7 @@ export function holdSectTournament(ctx: GameContext): SectTournamentReport | nul
     for (let i = 0; i < fighting.length / 2; i++) {
       const a = fighting[i];
       const b = fighting[fighting.length - 1 - i];
-      const winner = chance(s.rng, boutChance(byUid.get(a)!, byUid.get(b)!)) ? a : b;
+      const winner = chance(s.rng, rememberedBout(s, byUid.get(a)!, byUid.get(b)!)) ? a : b;
       bouts.push({ a, b, winner });
       next.push(winner);
     }

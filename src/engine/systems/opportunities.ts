@@ -1,3 +1,5 @@
+import { marksOf, onceIn, owns } from './imprints';
+import { ROADS_CAP, ROADS_POINTS } from '../../data/imprints';
 import { declineKindness, noteKindDeed, offerKindness, offerRoad, settleKindness } from './carryVisits';
 import { earnRescue } from './imprintLife';
 import { noteDeclined, notePlace } from './carryRecords';
@@ -270,12 +272,24 @@ export function checkLuck(g: GameContext): number {
   return effectiveLuck(g.state, g.mods()) + (atUnity(g.state, 'fate') ? 10 : 0);
 }
 
+/**
+ * Roads Taken (Imprint Tree): an ordinary encounter resolved in any life passes its luck checks
+ * ROADS_POINTS more often, never above ROADS_CAP (a check already above it stays as it is). Scripted,
+ * carried and echoed encounters are not roads taken.
+ */
+export function roadsTaken(state: GameState, inst: OpportunityInstance | undefined): boolean {
+  const def = inst && OPPORTUNITY_BY_ID[inst.id];
+  return !!def && !def.followUpOnly && !def.carried && !inst.echo && owns(state, 'roadNotTaken') && !!state.legacy.marks?.faced?.includes(inst.id);
+}
+const roadOdds = (odds: number) => Math.max(odds, Math.min(ROADS_CAP, odds + ROADS_POINTS));
+
 export function describeCheck(g: GameContext, check: Check, inst?: OpportunityInstance): { label: string; odds: number | null; met: boolean | null } {
   const s = g.state;
   switch (check.kind) {
     case 'luck': {
       const luck = checkLuck(g);
-      return { label: 'Luck check', odds: luckCheckOdds(luck, checkDifficulty(check.difficulty, inst?.realm ?? s.player.realm, luck)), met: null };
+      const odds = luckCheckOdds(luck, checkDifficulty(check.difficulty, inst?.realm ?? s.player.realm, luck));
+      return roadsTaken(s, inst) ? { label: 'Luck check (a road taken before)', odds: roadOdds(odds), met: null } : { label: 'Luck check', odds, met: null };
     }
     case 'daoHeart':
       return { label: `Dao Heart ${check.min}+`, odds: null, met: s.player.daoHeart >= check.min };
@@ -295,7 +309,12 @@ export function passes(g: GameContext, check: Check, inst: OpportunityInstance):
   switch (check.kind) {
     case 'luck': {
       const luck = checkLuck(g);
-      return luckyRoll(s.rng, luck) >= checkDifficulty(check.difficulty, inst.realm, luck);
+      const difficulty = checkDifficulty(check.difficulty, inst.realm, luck);
+      if (luckyRoll(s.rng, luck) >= difficulty) return true;
+      if (!roadsTaken(s, inst)) return false;
+      // A second chance, sized so the whole comes to the raised odds exactly.
+      const odds = luckCheckOdds(luck, difficulty);
+      return odds < 1 && chance(s.rng, (roadOdds(odds) - odds) / (1 - odds));
     }
     case 'daoHeart':
       return s.player.daoHeart >= check.min;
@@ -518,6 +537,8 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
   if (kind) earnRescue(g, kind.who);
   notePlace(s, inst.id, inst.uid, choice.id, success, regionName(s.map.regionId));
   settleEcho(s, inst.echo);
+  // Roads Taken remembers every encounter resolved, in every life.
+  marksOf(s).faced = onceIn(s.legacy.marks?.faced, inst.id);
   s.opportunities.inbox = s.opportunities.inbox.filter((o) => o.uid !== uid);
   addStat(s, 'opportunitiesResolved');
   const rec = (s.opportunities.record[def.id] ??= { met: 1, chose: {} });

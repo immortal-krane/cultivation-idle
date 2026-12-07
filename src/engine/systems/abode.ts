@@ -294,10 +294,10 @@ export function tickAbode(g: GameContext): void {
   }
   if (raid.leavesAt === null) {
     if (now < raid.dueAt) return;
-    // Guardian at the Gate (Imprint Tree): the bonded beast turns the realm's first raid while you are secluded.
+    // Guardian at the Gate (Imprint Tree): a beast at your side turns the realm's first raid.
     const guardian = guardianTurns(g);
     if (guardian) {
-      const text = `${guardian} stood at your door while you were sealed away, and the ${raiderKind(raid).party} turned back.`;
+      const text = `${guardian} stood at your door, and the ${raiderKind(raid).party} turned back.`;
       g.log(`🐾 ${text}`, 'success');
       repelled(g, text);
       return;

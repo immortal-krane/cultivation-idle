@@ -26,6 +26,13 @@ export type CarryPerk =
   | 'incenseAcrossLifetimes'
   | 'firstMountain';
 
+/**
+ * Carry perks that became passive in the Legacy rework (docs/LEGACY-PASSIVE-REWORK.md): they work by
+ * themselves and ask nothing before the wheel. A record a life before left for one of them is still
+ * honoured once, so the panel shows it while it waits.
+ */
+export const NOW_PASSIVE: readonly CarryPerk[] = ['familiarOpponent', 'mastersMargin', 'discipleRemembers', 'ashesOfStorm', 'scarsIntoScripture', 'offHand', 'roadNotTaken', 'bloodlineLedger', 'lastGoodSeed', 'nameOnGate', 'emptyChair', 'twinReflections', 'oneBreathTwoTruths', 'smithsOwnBones', 'travelingAlmanac', 'incenseAcrossLifetimes'];
+
 /** First Mountain: how long a life's doubled cultivation lasts, in seconds of cultivating, and by how much. */
 export const MOUNTAIN_SEC = 1800;
 export const MOUNTAIN_MULT = 2;
@@ -38,7 +45,8 @@ export const MIRROR_RESOLVE = 0.08;
 export const MIRROR_HOUR_SEC = 3600;
 
 /** Scars into Scripture: the wounds it reads (cracked meridians have more than one cause, so not those). */
-export const SCRIPTURE_WOUNDS = ['poisoned', 'coldQi', 'soulScar'] as const;
+/** What Scars into Scripture halves once healed by time: the fight wounds and the setbacks of a body (2026-12-07). */
+export const SCRIPTURE_WOUNDS = ['poisoned', 'coldQi', 'soulScar', 'crackedMeridians', 'qiDeviation', 'meridianInjury', 'temperingBacklash'] as const;
 
 /** Off Hand: how much faster the remembered second path learns, until it is back to this share of its former level. */
 export const OFF_HAND_MULT = 3;

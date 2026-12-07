@@ -4,7 +4,7 @@ import { UNLOCKS } from '../src/data/unlocks';
 import { xpForLevel } from '../src/engine/xp';
 
 // The Imprint rework's second pass (2026-12-07): the Legacy page's "Your imprints at work" panel,
-// where engraved nodes ask their choices. Borrowed Dawn's first hour, The Spare Pill armed, and the
+// where engraved nodes ask their choices. Borrowed Dawn's first hour, Heart of the Furnace's bank kept, and the
 // Ageless final retreat once old age is at the door.
 
 const KEY = 'ascendant-dao:local:0';
@@ -44,15 +44,17 @@ async function goTo(page: Page, section: string) {
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: new RegExp(`^${section}( |$)`) }).first().click();
 }
 
-test('Your imprints at work: choose the first hour away, and arm the Spare Pill', async ({ page }) => {
-  await open(page, save((s) => (s.legacy.perks = { ...s.legacy.perks, borrowedDawn: 1, sparePill: 1 })));
+test('Your imprints at work: choose the first hour away, and keep the Overflowing Dantian bank', async ({ page }) => {
+  await open(page, save((s) => (s.legacy.perks = { ...s.legacy.perks, borrowedDawn: 1, heartOfFurnace: 1 })));
   await goTo(page, 'Legacy');
   const panel = page.getByRole('region', { name: 'Your imprints at work' });
   await expect(panel).toBeVisible();
   await panel.getByLabel('First hour away').selectOption('stability');
   await expect(panel.getByLabel('First hour away')).toHaveValue('stability');
-  await panel.getByRole('button', { name: 'Arm for the next breakthrough' }).click();
-  await expect(panel.getByRole('button', { name: 'Disarm' })).toBeVisible();
+  const keep = panel.getByRole('checkbox', { name: /Keep the Overflowing Dantian bank/ });
+  await expect(keep).not.toBeChecked();
+  await keep.check();
+  await expect(keep).toBeChecked();
 });
 
 test('Ageless offers a final retreat as old age comes, and buys its years once', async ({ page }) => {

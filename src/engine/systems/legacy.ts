@@ -1,5 +1,6 @@
+import { passiveRebirth } from './legacyPassive';
 import { impActiveOf } from './imprints';
-import { noteFinishedBodies } from './imprintExtras';
+import { noteFinishedBodies, raiseKeptBody } from './imprintExtras';
 import { holdForRetreat } from './imprintLife';
 import { ABODE_LOCATIONS } from '../../data/abode';
 import { DECOR } from '../../data/abodeRooms';
@@ -567,6 +568,8 @@ export function rebirthState(old: GameState): GameState | null {
   applyHandsKept(old, next);
   // The Body Remembers Its Shape: the bodies this life finished, remembered by every life after.
   noteFinishedBodies(old, next);
+  // The passive perks of the Imprint Tree (systems/legacyPassive.ts).
+  passiveRebirth(old, next);
   // The Beast That Waits: the one chosen comes back hatched, its kind, name, gift and cross kept (beasts.ts).
   carryKeptBeast(old, next);
   // The art the Eternal Soul carries through rebirth (the Soul Road).
@@ -594,6 +597,7 @@ export function rebirthState(old: GameState): GameState | null {
   }
 
   awakenDaos(next);
+  raiseKeptBody(next);
   next.log = [...old.log];
   return next;
 }

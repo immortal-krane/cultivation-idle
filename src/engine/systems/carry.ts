@@ -1,3 +1,5 @@
+import { CROPS } from '../../data/farming';
+import { keptBodyChoice } from './imprintExtras';
 // What a life carries forward (data/carry.ts): the choices made for the next life, what rebirth hands
 // over, and how each stands, for the panel on the Legacy page and at the wheel.
 //
@@ -5,7 +7,7 @@
 
 import { MARGIN_BATCHES } from '../../data/imprints';
 import { marginIngredient } from './imprintCraft';
-import { INCENSE_PLACES, ALMANAC_EVERY, ALMANAC_KINDS, MOUNTAIN_SEC, BONES_FORGIVE, BONES_QUICK, BONES_QUICK_UNTIL, type BonesWay, BOSSES_REMEMBERED, TRUTH_POINTS, TRUTHS_PER_LIFE, OFF_HAND_MULT, OFF_HAND_SHARE, DISCIPLE_TASK, KIND_DEEDS, VERSE_CAP, VERSE_SHARE, type CarryPerk, type DiscipleTask } from '../../data/carry';
+import { INCENSE_PLACES, ALMANAC_EVERY, ALMANAC_KINDS, MOUNTAIN_SEC, BONES_FORGIVE, BONES_QUICK, BONES_QUICK_UNTIL, type BonesWay, BOSSES_REMEMBERED, TRUTH_POINTS, TRUTHS_PER_LIFE, OFF_HAND_MULT, OFF_HAND_SHARE, DISCIPLE_TASK, KIND_DEEDS, VERSE_CAP, VERSE_SHARE, type CarryPerk, type DiscipleTask, NOW_PASSIVE } from '../../data/carry';
 import { HABITS, habitOf } from '../../data/bossHabits';
 import { MONSTERS, PATHS } from '../../data/combat';
 import { REALMS } from '../../data/realms';
@@ -324,6 +326,17 @@ function carriedDisciple(state: GameState): CarriedDisciple | null {
   return { name: d.name, gender: d.gender, grade: d.grade, nature, closeness: d.loyalty, task, origin: 'sect', sectName: state.ownSect.name, startedSec: pick.startedSec, ...lesson };
 }
 
+/** The seed the vault keeps for the next life: the one set aside, else pinned, else the last crop harvested. */
+export function vaultSeed(state: GameState): string | undefined {
+  const harvested = state.legacy.carry?.life.harvested ?? [];
+  const opts = [...new Set(CROPS.filter((c) => harvested.includes(c.id)).map((c) => c.seed))];
+  const picked = state.legacy.carry?.picks.seed;
+  if (picked && opts.includes(picked)) return picked;
+  const pin = state.legacy.marks?.prefs?.seed;
+  if (pin && opts.includes(pin)) return pin;
+  return [...harvested].reverse().map((id) => CROPS.find((c) => c.id === id)?.seed).find((x): x is string => !!x);
+}
+
 /**
  * What the next life is born carrying, worked out from the life that ended and the perks held as the
  * wheel is entered. The records of the old life and its choices end with it, and so does whatever the
@@ -333,44 +346,20 @@ export function nextCarry(old: GameState): CarryState | undefined {
   const active: CarryState['active'] = {};
   const verse = carries(old, 'unfinishedVerse') ? chosenVerse(old) : null;
   if (verse) active.verse = { dao: verse.id, points: verse.points };
-  const boss = carries(old, 'familiarOpponent') ? chosenFamiliar(old) : null;
-  if (boss) active.familiar = { monsterId: boss };
-  const recipe = carries(old, 'mastersMargin') ? chosenMargin(old) : null;
-  if (recipe) active.margin = { recipe };
   const deed = carries(old, 'unpaidKindness') ? chosenKindness(old) : null;
   if (deed) active.kindness = { deed, status: 'waiting' };
-  const who = carries(old, 'discipleRemembers') ? carriedDisciple(old) : null;
-  if (who) active.disciple = { who };
   const off = carries(old, 'offHand') ? chosenOffHand(old) : null;
   if (off) active.offHand = off;
-  const road = carries(old, 'roadNotTaken') ? chosenRoad(old) : null;
-  if (road) active.road = { id: road };
-  const ledger = carries(old, 'bloodlineLedger') ? chosenLedger(old) : null;
-  if (ledger) active.ledger = { key: ledger };
-  const incense = carries(old, 'incenseAcrossLifetimes') ? chosenIncense(old) : null;
-  if (incense) active.incense = { id: incense.id, helped: incense.helped, place: incense.place };
-  const almanac = carries(old, 'travelingAlmanac') ? chosenAlmanac(old) : null;
-  if (almanac) active.almanac = { itemId: almanac };
-  const bones = carries(old, 'smithsOwnBones') ? chosenBones(old) : null;
-  if (bones) active.bones = { ...bones };
-  const twins = carries(old, 'twinReflections') ? chosenTwins(old) : null;
-  if (twins) active.twins = { daos: twins };
-  const chair = carries(old, 'emptyChair') ? chosenChair(old) : null;
-  if (chair) {
-    // The trail's steps already taken are kept, and where it led (The Empty Chair, rework).
-    const lead = old.treasures.leads.find((l) => l.defId === chair);
-    active.chair = { defId: chair, ...(lead ? { progress: lead.progress, regionId: lead.regionId } : {}) };
-  }
-  const gate = carries(old, 'nameOnGate') ? gateSect(old) : null;
-  if (gate) active.gate = { sectId: gate };
-  const seed = carries(old, 'lastGoodSeed') ? picks(old).seed : undefined;
+  // The Seed Vault: the crop registered, else the one pinned, else the last harvested (the passive rework).
+  const seed = carries(old, 'lastGoodSeed') ? vaultSeed(old) : undefined;
   if (seed) active.seed = { itemId: seed };
   // The rework's choices for the next life (systems/imprintLife.ts): taken up as it begins.
   const ip = picks(old).imp;
   if (ip?.manual && (old.legacy.perks.rememberedManuals ?? 0) > 0 && old.player.learnedManuals.includes(ip.manual)) (active.imp ??= {}).manual = ip.manual;
   if (ip?.layout && (old.legacy.perks.soulBoundAbode ?? 0) > 0) (active.imp ??= {}).layout = ip.layout;
-  // The Heirloom Chest: the piece sealed leaves this life's ring and waits for the next.
-  if (ip?.heirloom && (old.legacy.perks.heirloomChest ?? 0) > 0) (active.imp ??= {}).heirloom = { item: ip.heirloom };
+  // Smith's Own Bones: one forged body keeps its grade (systems/imprintExtras.ts, wakeKeptBody).
+  const kept = keptBodyChoice(old);
+  if (kept) (active.imp ??= {}).keptBody = kept;
   return old.legacy.carry || Object.keys(active).length ? { life: {}, picks: {}, active } : undefined;
 }
 
@@ -385,6 +374,8 @@ export const taskName = (id: DiscipleTask) => DISCIPLE_TASK[id].name;
 export function nextLifeLine(state: GameState, perk: CarryPerk): { ready: boolean; text: string } {
   const none = (text: string) => ({ ready: false, text });
   const will = (text: string) => ({ ready: true, text });
+  // A now-passive perk asks nothing of this life for the next (data/carry.ts, NOW_PASSIVE).
+  if (NOW_PASSIVE.includes(perk)) return none('');
   switch (perk) {
     case 'wallRemembers':
       return state.legacy.highestRealm > 0 || state.player.realm > 0
@@ -481,6 +472,8 @@ export function nextLifeLine(state: GameState, perk: CarryPerk): { ready: boolea
 /** What the life before delivered into this one for this perk, and whether it is spent. Null: nothing. */
 export function thisLifeLine(state: GameState, perk: CarryPerk): { used: boolean; text: string } | null {
   const a = state.legacy.carry?.active ?? {};
+  // Storms, scars and Dao trials left no record for a life to come: they work from the Imprint Tree.
+  if (perk === 'scarsIntoScripture' || perk === 'oneBreathTwoTruths' || perk === 'ashesOfStorm') return null;
   switch (perk) {
     case 'wallRemembers': {
       const realms = a.wall?.realms ?? [];
@@ -538,10 +531,6 @@ export function thisLifeLine(state: GameState, perk: CarryPerk): { used: boolean
       const m = Object.values(state.legacy.carry?.life.mirror ?? {});
       return { used: false, text: m.length ? `You have answered ${m.length} ${m.length === 1 ? 'demon' : 'demons'} this life; ${m.filter((x) => !x.used).length} wait for their next trial.` : 'After a heart demon trial, answer what each demon said, on the Cultivation page.' };
     }
-    case 'scarsIntoScripture': {
-      const used = spentThisLife(state, perk);
-      return { used, text: used ? 'A wound you knew passed in half the time.' : 'Once this life, poison, cold qi or a soul scar you have healed from before comes back for half as long.' };
-    }
     case 'incenseAcrossLifetimes':
       return a.incense ? { used: !!a.incense.answer, text: a.incense.answer ? `You went back to ${a.incense.place}.` : `${incenseLine(a.incense)} in a life before. Go back once, from here.` } : null;
     case 'travelingAlmanac': {
@@ -592,18 +581,16 @@ export function thisLifeLine(state: GameState, perk: CarryPerk): { used: boolean
       const used = spentThisLife(state, perk);
       return { used, text: used ? 'A second seller came after a lot you lost.' : 'Once this life, a lot you bid on and lose has a second seller, at its opening price.' };
     }
-    case 'oneBreathTwoTruths': {
-      const n = state.legacy.carry?.life.truths?.length ?? 0;
-      return { used: n >= TRUTHS_PER_LIFE, text: `${n} of ${TRUTHS_PER_LIFE} gates fought this life. At your realm’s last stage, on the Combat page’s Dao Trials.` };
-    }
-    case 'ashesOfStorm': {
-      const used = spentThisLife(state, perk);
-      return { used, text: used ? 'A storm you failed gave back a warding talisman.' : 'Once this life, a tribulation you fail gives back one warding talisman it burned.' };
-    }
   }
 }
 
-export const CARRY_PERKS: CarryPerk[] = ['firstMountain', 'wallRemembers', 'unfinishedVerse', 'familiarOpponent', 'mastersMargin', 'unpaidKindness', 'discipleRemembers', 'sealedBreath', 'ashesOfStorm', 'mirrorAnswers', 'scarsIntoScripture', 'offHand', 'roadNotTaken', 'oneMoreBid', 'bloodlineLedger', 'lastGoodSeed', 'nameOnGate', 'emptyChair', 'twinReflections', 'oneBreathTwoTruths', 'smithsOwnBones', 'travelingAlmanac', 'incenseAcrossLifetimes'];
+export const CARRY_PERKS: CarryPerk[] = ['firstMountain', 'wallRemembers', 'unfinishedVerse', 'unpaidKindness', 'sealedBreath', 'mirrorAnswers', 'oneMoreBid'];
 
-/** The carry perks engraved, in the order the panel shows them. */
-export const ownedCarryPerks = (state: GameState) => CARRY_PERKS.filter((id) => carries(state, id) && PERK_BY_ID[id]);
+/**
+ * The carry perks engraved, in the order the panel shows them; then any now-passive perk with a
+ * record a life before left that still waits (data/carry.ts, NOW_PASSIVE).
+ */
+export const ownedCarryPerks = (state: GameState): CarryPerk[] => [
+  ...CARRY_PERKS.filter((id) => carries(state, id) && PERK_BY_ID[id]),
+  ...NOW_PASSIVE.filter((id) => carries(state, id) && PERK_BY_ID[id] && thisLifeLine(state, id)?.used === false),
+];
