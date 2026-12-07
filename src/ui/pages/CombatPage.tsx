@@ -15,6 +15,7 @@ import { GearSets } from '../GearSets';
 import { wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
 import { MONSTERS, PATHS, REGIONS, regionFloor, TECHNIQUES } from '../../data/combat';
+import { DropMarks } from '../DropMarks';
 import { MARKS } from '../../data/moments';
 import { marksOn, surgeOf } from '../../engine/systems/moments';
 import { gradeMult, gradeNameOf, ITEM_LIST, ITEMS } from '../../data/items';
@@ -417,6 +418,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
               <DropChance base={l.chance} />
               {(kills > 0 || l.chance > 0.1) && <span className="muted"> ({held(s.bank[l.itemId] ?? 0)})</span>}
               {(kills > 0 || l.chance > 0.1) && <LearnedMark itemId={l.itemId} />}
+              <DropMarks m={m} itemId={l.itemId} />
             </span>
           ))}
         </div>

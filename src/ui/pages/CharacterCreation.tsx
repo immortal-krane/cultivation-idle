@@ -179,8 +179,10 @@ function useBirthDraft() {
   const [rng] = useState(() => ({ seed: start.seed }));
   const [fate, setFate] = useState<Fate>(start.fate);
   const [used, setUsed] = useState(start.used);
-  // A first life may keep one fate aside while it spends its tests (roadmap stage 55).
-  const [kept, setKept] = useState<Fate | null>(lives === 0 ? (start.kept ?? null) : null);
+  // A first life may keep one fate aside while it spends its tests (roadmap stage 55), and so may a later
+  // one with Tested Again engraved (the Imprint rework of 2026-12-06).
+  const canKeep = lives === 0 || (s.legacy.perks.rootRerolls ?? 0) > 0;
+  const [kept, setKept] = useState<Fate | null>(canKeep ? (start.kept ?? null) : null);
   const [draft, setDraft] = useState<Draft>(() => readDraft(start.draft));
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   useEffect(() => {
@@ -193,14 +195,14 @@ function useBirthDraft() {
     set({ manual: null });
   };
   // The fate you begin with is always the one shown first; the kept one trades places with it, for no test.
-  const keep = lives === 0 ? () => setKept(fate) : null;
+  const keep = canKeep ? () => setKept(fate) : null;
   const swap = () => {
     if (!kept) return;
     setKept(fate);
     setFate(kept);
     set({ manual: null });
   };
-  // Fated left behind: the same roll at heaven's own fortune. Only a reborn life holds Fated, so `kept` (first life only) is untouched.
+  // Fated left behind: the same roll at heaven's own fortune, shown for whichever fate is in front; a kept one is kept as rolled.
   const shown = draft.unfated && typeof fate.bare === 'number' ? { ...fate, luck: fate.bare } : fate;
   return { fate: shown, rolled: fate, rerolls: ROOT_REROLLS + birthPerks(s).rerolls - used, testAgain, kept, keep, swap, draft, set };
 }

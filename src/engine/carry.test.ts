@@ -12,7 +12,6 @@ import { serialize, upgradeRaw } from './save';
 import { playerStats } from './stats';
 import type { PersonalDiscipleState } from './state';
 import { almanacOptions, carryChoose, incenseOptions, nextCarry, nextLifeLine } from './systems/carry';
-import { usableSources } from './systems/codex';
 import { ITEMS } from '../data/items';
 import { addItem, itemCount } from './systems/inventory';
 import { runTribulation, TALISMAN_ID } from './systems/tribulation';
@@ -23,7 +22,7 @@ import { takeWound } from './systems/aroundFights';
 import { secondPathChoices } from './systems/secondPath';
 import { xpForLevel } from './xp';
 import { heldBreath, holdBlocker, inSeclusion, seclusionProgress } from './systems/seclusion';
-import { almanacBlocker, incenseAnswers, discipleBlocker, letterBlocker, visitDisciple } from './systems/carryVisits';
+import { incenseAnswers, discipleBlocker, letterBlocker, visitDisciple } from './systems/carryVisits';
 import { killExperience } from './systems/combat';
 import { failBreakthrough } from './systems/cultivation';
 import { gainInsight, highestOpenDaoPick } from './systems/dao';
@@ -40,7 +39,17 @@ import { joinRequirements } from './systems/sect';
 import { leadCandidates } from './systems/treasureLeads';
 import { awakenDaos } from './systems/memory';
 import { judgeDaoTrial, truthBlocker } from './systems/daoTrials';
-import { plotCount, tickFarming } from './systems/farming';
+import { plantEmpty, plotCount, tickFarming } from './systems/farming';
+import { almanacGather } from './systems/carryRecords';
+import { retargetBlocker } from './systems/carryVisits';
+import { completeAction } from './systems/skills';
+import { SKILL_ACTIONS, SKILLS } from '../data/skills';
+import { ALMANAC_KINDS, HUNT_DRY, MOUNTAIN_SEC } from '../data/carry';
+import { climbImprints } from './systems/legacy';
+import { firstMountainMult, tickCultivation, cultivationRate } from './systems/cultivation';
+import { callFavourEncounter, favourEncounters, favourReady, huntLeft, markable } from './systems/fortuneMarks';
+import { killSpoils } from './systems/combat';
+
 
 // What a life carries forward (data/carry.ts).
 
@@ -312,7 +321,9 @@ describe('the carry nodes on the Imprint Tree', () => {
     for (const n of carry) {
       const route = imprintRoute(s, n.perk)!;
       expect(route.steps.at(-1)!.perk).toBe(n.perk);
-      for (const from of n.from) expect(route.steps.some((x) => x.perk === from)).toBe(true);
+      // A node that wants every parent reaches each; one that opens from either side, one of them.
+      const reached = n.from.filter((from) => route.steps.some((x) => x.perk === from));
+      expect(reached.length).toBe(n.needs === 'all' ? n.from.length : Math.min(1, n.from.length));
     }
   });
 });
@@ -367,7 +378,7 @@ describe('Ashes of the Storm', () => {
 });
 
 describe('Sealed Breath', () => {
-  it('holds a term where it stopped, once a life, and takes it up at the same day', () => {
+  it('holds a term where it stopped, one at a time and as often as you like, and takes it up at the same day', () => {
     const g = newSimGame(22);
     realm(g, 2);
     engrave(g, 'sealedBreath');
@@ -381,8 +392,14 @@ describe('Sealed Breath', () => {
     expect(g.resumeBreath()).toBe(true);
     expect(seclusionProgress(g.state).served).toBe(10);
     expect(heldBreath(g.state)).toBeNull();
-    // Once a life.
-    expect(holdBlocker(g.state)).toMatch(/once this life/);
+    // No longer once a life: held again after it was taken up.
+    expect(holdBlocker(g.state)).toBeNull();
+    g.state.time.worldSec += DAY_REAL_SEC * 5;
+    expect(g.holdBreath()).toBe(true);
+    expect(heldBreath(g.state)!.servedDays).toBeCloseTo(15, 5);
+    // One at a time: a second term begun while one is held cannot be held too.
+    expect(g.beginSeclusion('season')).toBe(true);
+    expect(holdBlocker(g.state)).toMatch(/already held/);
     expect(g.holdBreath()).toBe(false);
     g.breakSeclusion();
     turn(g);
@@ -505,32 +522,37 @@ describe('The Road Not Taken', () => {
   });
 });
 
-describe('Last Good Seed', () => {
-  it('sets a harvested crop’s seed aside from the bag, takes it back, and gives it once a field opens', () => {
+describe('The Seed Vault', () => {
+  it('registers a harvested crop without taking a seed, and fills every field once it can be grown', () => {
     const g = newSimGame(29);
     engrave(g, 'lastGoodSeed');
-    const crop = CROPS[0];
+    const crop = CROPS.find((c) => c.level > 1 && c.realmReq === undefined)!;
     g.state.legacy.carry = { life: { harvested: [crop.id] }, picks: {}, active: {} };
     g.state.bank = {};
-    addItem(g.state, crop.seed, 2);
     expect(g.setAsideSeed(crop.seed)).toBe(true);
-    expect(itemCount(g.state, crop.seed)).toBe(1);
+    expect(itemCount(g.state, crop.seed)).toBe(0);
     expect(g.setAsideSeed(null)).toBe(true);
-    expect(itemCount(g.state, crop.seed)).toBe(2);
+    expect(g.state.legacy.carry!.picks.seed).toBeUndefined();
+    // Only a crop harvested this life can be registered.
+    expect(g.setAsideSeed(CROPS.find((c) => c.id !== crop.id)!.seed)).toBe(false);
     g.setAsideSeed(crop.seed);
     turn(g);
     g.state.bank = {};
-    g.state.skills.farming.xp = 0;
+    // Fields, but not yet the farming to grow it: it waits.
+    g.state.skills.farming.xp = xpForLevel(1);
+    tickFarming(g, 1);
+    expect(plotCount(g.state)).toBeGreaterThan(0);
+    expect(itemCount(g.state, crop.seed)).toBe(0);
+    expect(g.state.legacy.carry?.active.seed?.given).toBeFalsy();
+    g.state.skills.farming.xp = xpForLevel(crop.level);
     tickFarming(g, 1);
     const fields = plotCount(g.state);
-    if (fields === 0) {
-      expect(itemCount(g.state, crop.seed)).toBe(0);
-      g.state.skills.farming.xp = 1e9;
-    }
-    tickFarming(g, 1);
-    tickFarming(g, 1);
-    expect(itemCount(g.state, crop.seed)).toBe(1);
+    expect(itemCount(g.state, crop.seed)).toBe(fields);
     expect(g.state.legacy.carry?.active.seed?.given).toBe(true);
+    // Once.
+    tickFarming(g, 1);
+    expect(itemCount(g.state, crop.seed)).toBe(fields);
+    expect(plantEmpty(g, crop.id)).toBe(fields);
   });
 });
 
@@ -629,20 +651,47 @@ describe('One Breath, Two Truths', () => {
 });
 
 describe('Traveling Almanac', () => {
-  it('writes down a material found, and gives three of it once a source is open', () => {
+  it('writes down a material found, and every third gathering of it in the next life gives it twice', () => {
     const g = newSimGame(34);
     engrave(g, 'travelingAlmanac');
-    realm(g, 2);
-    const id = Object.values(ITEMS).find((i) => i.category === 'herb' && !i.baseId && usableSources(g.state, i.id).some((x) => x.ok))!.id;
-    g.state.codex.items = { [id]: 1 };
-    expect(almanacOptions(g.state)).toEqual([id]);
+    const def = Object.values(SKILL_ACTIONS).find((a) => SKILLS[a.skill].kind === 'gathering' && a.level === 1 && !a.realmReq && !a.inputs.length && a.outputs.some((o) => o.chance === undefined && ALMANAC_KINDS.includes(ITEMS[o.itemId].category as never) && !ITEMS[o.itemId].baseId))!;
+    const out = def.outputs.find((o) => o.chance === undefined)!;
+    g.state.codex.items = { [out.itemId]: 1 };
+    expect(almanacOptions(g.state)).toEqual([out.itemId]);
     turn(g);
-    realm(g, 2);
     g.state.bank = {};
-    expect(almanacBlocker(g.state)).toBeNull();
-    expect(g.openAlmanac()).toBe(true);
-    expect(itemCount(g.state, id)).toBe(3);
-    expect(g.openAlmanac()).toBe(false);
+    expect(g.state.legacy.carry!.active.almanac).toEqual({ itemId: out.itemId });
+    // Two gatherings count; the third gives its output once more.
+    almanacGather(g, def);
+    almanacGather(g, def);
+    expect(itemCount(g.state, out.itemId)).toBe(0);
+    almanacGather(g, def);
+    expect(itemCount(g.state, out.itemId)).toBe(out.qty);
+    // A gathering that is not of it does not count.
+    const other = Object.values(SKILL_ACTIONS).find((a) => SKILLS[a.skill].kind === 'gathering' && !a.outputs.some((o) => o.itemId === out.itemId))!;
+    almanacGather(g, other);
+    expect(g.state.legacy.carry!.active.almanac!.count).toBe(3);
+    // The real gathering counts it too.
+    completeAction(g, def);
+    expect(g.state.legacy.carry!.active.almanac!.count).toBe(4);
+  });
+
+  it('can be written over once in each realm, and starts its count again', () => {
+    const g = newSimGame(35);
+    engrave(g, 'travelingAlmanac');
+    const herbs = Object.values(ITEMS).filter((i) => i.category === 'herb' && !i.baseId).slice(0, 3).map((i) => i.id);
+    g.state.codex.items = Object.fromEntries(herbs.map((id) => [id, 1]));
+    carryChoose(g, { perk: 'travelingAlmanac', value: herbs[0] });
+    turn(g);
+    g.state.codex.items = Object.fromEntries(herbs.map((id) => [id, 1]));
+    g.state.legacy.carry!.active.almanac!.count = 2;
+    expect(retargetBlocker(g.state, herbs[0])).toMatch(/already/);
+    expect(g.retargetAlmanac(herbs[1])).toBe(true);
+    expect(g.state.legacy.carry!.active.almanac).toMatchObject({ itemId: herbs[1], count: 0, retargeted: 0 });
+    expect(g.retargetAlmanac(herbs[2])).toBe(false);
+    realm(g, 1);
+    expect(g.retargetAlmanac(herbs[2])).toBe(true);
+    expect(commandBlocker({ op: 'retargetAlmanac', args: [], at: 0 })).toMatch(/not allowed/);
   });
 });
 
@@ -662,5 +711,124 @@ describe('Incense Across Lifetimes', () => {
     expect(g.answerIncense('amends')).toBe(true);
     expect(g.state.player.karma).toBeGreaterThan(karma);
     expect(incenseAnswers(g.state)).toEqual([]);
+  });
+});
+
+// ── The Imprint rework of 2026-12-06 ─────────────────────────────────────────────────────────────
+
+describe('First Mountain', () => {
+  it('doubles meditation below the furthest stage a life before reached, for half an hour of it a life', () => {
+    const g = newSimGame(40);
+    const s = g.state;
+    s.action = { type: 'meditate' };
+    s.legacy.lifetime.bestClimb = climbImprints(2, 0);
+    expect(firstMountainMult(s)).toBe(1);
+    engrave(g, 'firstMountain');
+    expect(firstMountainMult(s)).toBe(2);
+    const doubled = cultivationRate(s, g.mods()).total;
+    // Not while doing anything else, and its clock does not run then.
+    s.action = null;
+    expect(firstMountainMult(s)).toBe(1);
+    expect(cultivationRate(s, g.mods()).total).toBeCloseTo(doubled / 2, 6);
+    tickCultivation(g, 600);
+    expect(s.legacy.carry?.life.mountainSec ?? 0).toBe(0);
+    s.action = { type: 'meditate' };
+    tickCultivation(g, 600);
+    expect(s.legacy.carry!.life.mountainSec).toBe(600);
+    // At the old frontier it stops.
+    s.player.realm = 2;
+    s.player.stage = 0;
+    expect(firstMountainMult(s)).toBe(1);
+    s.player.realm = 0;
+    // Spent after the half hour.
+    tickCultivation(g, MOUNTAIN_SEC);
+    expect(s.legacy.carry!.life.mountainSec).toBe(MOUNTAIN_SEC);
+    expect(firstMountainMult(s)).toBe(1);
+    // A new life has it again.
+    turn(g);
+    g.state.action = { type: 'meditate' };
+    expect(firstMountainMult(g.state)).toBe(2);
+  });
+
+  it('does nothing in a first life, with no frontier behind it', () => {
+    const g = newSimGame(41);
+    engrave(g, 'firstMountain');
+    g.state.action = { type: 'meditate' };
+    expect(g.state.legacy.lifetime.bestClimb).toBe(0);
+    expect(firstMountainMult(g.state)).toBe(1);
+  });
+});
+
+const markedBeast = () => Object.values(MONSTERS).find((m) => !m.boss && m.loot.some((l) => markable(m, l) && l.chance <= 0.2))!;
+
+describe('The Hunter’s List', () => {
+  it('makes a marked drop sure after five dry kills, and starts again when it falls', () => {
+    const g = newSimGame(42);
+    const s = g.state;
+    const m = markedBeast();
+    const entry = m.loot.find((l) => markable(m, l) && l.chance <= 0.2)!;
+    expect(g.setHunt({ monsterId: m.id, itemId: entry.itemId })).toBe(false);
+    engrave(g, 'huntersList');
+    // Only a beast that has fallen to you.
+    expect(g.setHunt({ monsterId: m.id, itemId: entry.itemId })).toBe(false);
+    s.stats[`kill_${m.id}`] = 1;
+    expect(g.setHunt({ monsterId: m.id, itemId: entry.itemId })).toBe(true);
+    expect(huntLeft(s)).toBe(HUNT_DRY);
+    // Never more than six kills between drops.
+    let sinceDrop = 0;
+    for (let i = 0; i < 40; i++) {
+      const before = itemCount(s, entry.itemId);
+      killSpoils(g, m);
+      sinceDrop = itemCount(s, entry.itemId) > before ? 0 : sinceDrop + 1;
+      expect(sinceDrop).toBeLessThanOrEqual(HUNT_DRY);
+    }
+    // A drop that always falls cannot be marked, and the mark can be cleared.
+    const always = Object.values(MONSTERS).flatMap((b) => b.loot.filter((l) => l.chance >= 1).map((l) => ({ b, l })))[0];
+    if (always) {
+      s.stats[`kill_${always.b.id}`] = 1;
+      expect(g.setHunt({ monsterId: always.b.id, itemId: always.l.itemId })).toBe(false);
+    }
+    expect(g.setHunt(null)).toBe(true);
+    expect(huntLeft(s)).toBeNull();
+    expect(commandBlocker({ op: 'setHunt', args: [], at: 0 })).toMatch(/not allowed/);
+  });
+});
+
+describe('Heaven’s Favour (Child of Heaven)', () => {
+  it('once a realm: a boss drop rolled a second time on its next fall, or an encounter of three', () => {
+    const g = newSimGame(43);
+    const s = g.state;
+    const boss = Object.values(MONSTERS).find((m) => m.boss && m.loot.some((l) => markable(m, l)))!;
+    const entry = boss.loot.find((l) => markable(boss, l))!;
+    s.stats[`kill_${boss.id}`] = 1;
+    expect(favourReady(s)).toBe(false);
+    engrave(g, 'childOfHeaven');
+    expect(favourReady(s)).toBe(true);
+    // Only a boss.
+    const plain = markedBeast();
+    s.stats[`kill_${plain.id}`] = 1;
+    expect(g.setFavourBoss(plain.id, plain.loot.find((l) => markable(plain, l))!.itemId)).toBe(false);
+    expect(g.setFavourBoss(boss.id, entry.itemId)).toBe(true);
+    expect(favourReady(s)).toBe(false);
+    expect(s.legacy.carry!.life.heaven!.mark).toMatchObject({ monsterId: boss.id, itemId: entry.itemId });
+    // Spent in this realm: no encounter either.
+    expect(callFavourEncounter(g, favourEncounters(s)[0]?.id ?? 'none')).toBe(false);
+    // The boss falls: the mark is used, whatever heaven gave.
+    killSpoils(g, boss);
+    expect(s.legacy.carry!.life.heaven!.mark).toBeUndefined();
+    // The next realm brings it back; the three are the same however often they are looked at.
+    s.player.realm = 1;
+    g.invalidate();
+    expect(favourReady(s)).toBe(true);
+    const three = favourEncounters(s);
+    expect(three.length).toBeGreaterThan(0);
+    expect(three.length).toBeLessThanOrEqual(3);
+    expect(favourEncounters(s).map((o) => o.id)).toEqual(three.map((o) => o.id));
+    for (const o of three) expect(o.minRealm).toBeLessThanOrEqual(1);
+    s.opportunities.inbox = [];
+    expect(g.callFavourEncounter(three[0].id)).toBe(true);
+    expect(s.opportunities.inbox.map((o) => o.id)).toEqual([three[0].id]);
+    expect(favourReady(s)).toBe(false);
+    for (const op of ['setFavourBoss', 'callFavourEncounter']) expect(commandBlocker({ op, args: [], at: 0 })).toMatch(/not allowed/);
   });
 });

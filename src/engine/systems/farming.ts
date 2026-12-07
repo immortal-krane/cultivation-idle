@@ -3,7 +3,7 @@ import { gatherToolBonus } from './enchanting';
 import { bestFertiliser, feedTree, fertiliserOn, fertiliserYield, gardenTopYield, tickGarden } from './garden';
 import { FERTILISER_BY_ID } from '../../data/garden';
 import { fieldsHalted, weatherFarmingMult } from './weather';
-import { CROP_BY_ID, FERTILIZER, PLOT_LEVELS, type CropDef } from '../../data/farming';
+import { CROP_BY_ID, CROPS, FERTILIZER, PLOT_LEVELS, type CropDef } from '../../data/farming';
 import { abilityValue, atUnity, fusedIs, waitSpeed } from './daoAbilities';
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
@@ -173,12 +173,15 @@ export function tickFarming(g: GameContext, dt: number): void {
   const s = g.state;
   const count = plotCount(s);
   const rate = growthRate(g);
-  // Last Good Seed (Imprint Tree): the seed a life before set aside, once there is a field for it.
+  // The Seed Vault (Imprint Tree): the crop a life before registered, a field's worth each, once you can grow it.
   const seed = s.legacy.carry?.active.seed;
   if (count > 0 && seed && !seed.given && carries(s, 'lastGoodSeed')) {
-    seed.given = true;
-    addItem(s, seed.itemId, 1);
-    g.log(`🌱 Among your things, wrapped in paper from a life before: one ${ITEMS[seed.itemId].name}.`, 'loot');
+    const crop = CROPS.find((c) => c.seed === seed.itemId);
+    if (crop && cropUnlocked(s, crop).ok) {
+      seed.given = true;
+      addItem(s, seed.itemId, count);
+      g.log(`🌱 From the vault of a life before: ${count} ${ITEMS[seed.itemId].name}, one for each of your fields.`, 'loot');
+    }
   }
   tickGarden(g);
   rootCheck(g);

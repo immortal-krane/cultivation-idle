@@ -311,7 +311,7 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   if (memory) gain.push(`Skills learn ${1 + 2 * memory}× faster until they are back where they were`);
   if (has(BEAST_WAITS_PERK)) {
     const beast = keptBeast(state);
-    if (beast) keep.push(`${beastName(beast)}, as an egg: its kind${beast.gift ? ' and its gift' : ''}, not its level or its blood. It waits for a Beast Pen with a free incubator`);
+    if (beast) keep.push(`${beastName(beast)}, already hatched: its kind, its name${beast.gift ? ', its gift' : ''}${beast.cross ? ', its cross' : ''}, not its level, form or blood. It comes home once you have a Beast Pen`);
     else if (state.beasts.owned.length) lose.push('No beast is chosen to wait for you (The Beast That Waits)');
   }
   for (const id of state.legacy.handsKept ?? []) gain.push(`${SKILLS[id]?.name ?? id} kept in hand: it begins at level ${handsKeptLevel(state, id)}`);
@@ -527,7 +527,7 @@ export function rebirthState(old: GameState): GameState | null {
   }
   // Crafts kept in hand begin at half their best level (memory.ts).
   applyHandsKept(old, next);
-  // The Beast That Waits: the one chosen comes back as an egg, its kind and gift kept (beasts.ts).
+  // The Beast That Waits: the one chosen comes back hatched, its kind, name, gift and cross kept (beasts.ts).
   carryKeptBeast(old, next);
   // The art the Eternal Soul carries through rebirth (the Soul Road).
   const kept = old.legacy.soulKept;

@@ -1,5 +1,6 @@
 import { disciplineKill, masteryStep } from './disciplines';
 import { magmaRelease, bankVoid, drawVoid, ironRelease, namedRootActive, onFightWon, onPhaseCycle, onFoeFelled, onMountainBlow, voidQi } from './namedRoots';
+import { afterSpoils, beforeSpoils } from './fortuneMarks';
 import { carries, claimFamiliar, familiarWaiting, noteBoss } from './carryRecords';
 import { OFF_HAND_MULT, OFF_HAND_SHARE } from '../../data/carry';
 import { noteLordBeaten } from './lordNod';
@@ -1589,7 +1590,10 @@ export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef)
     addItem(s, core, n);
     g.log(`The ${d.name} chest also holds ${n}× ${ITEMS[core].name}.`, 'loot');
   }
+  // The Hunter's List and Heaven's Favour read the boss's own drops (systems/fortuneMarks.ts).
+  const marked = beforeSpoils(s, boss);
   rollLoot(g, boss.loot, boss.name);
+  afterSpoils(g, boss, marked);
   rollRealmSeal(g);
   rollTreatise(g, boss);
   if (!rec.firstClearClaimed) {
@@ -1720,7 +1724,9 @@ export function bossForewarned(state: GameState, bossRealm: number): number {
 export function killSpoils(g: GameContext, m: MonsterDef): void {
   const s = g.state;
   earnStones(s, randInt(s.rng, m.spiritStones[0], m.spiritStones[1]), 'Hunting');
+  const marked = beforeSpoils(s, m);
   rollLoot(g, m.loot, m.name);
+  afterSpoils(g, m, marked);
   kingSpoils(g, m);
 }
 

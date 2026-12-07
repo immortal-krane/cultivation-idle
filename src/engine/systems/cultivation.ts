@@ -1,4 +1,5 @@
-import { wallRefund } from './carryRecords';
+import { carries, carryOf, wallRefund } from './carryRecords';
+import { MOUNTAIN_MULT, MOUNTAIN_SEC } from '../../data/carry';
 import { amount } from '../numText';
 import { seasonToxicityMult, weatherCultivation } from './weather';
 import { heldText, roadHeld } from './routes';
@@ -26,7 +27,7 @@ import { nextFloat, randRange } from '../rng';
 import { addStat, type BreakthroughRecord, type GameContext, type GameState, type ModifierTotals, type SpiritRoot } from '../state';
 import { playerStats, toxicityThreshold } from '../stats';
 import { currentLocation, qiDensity } from './abode';
-import { easeBurnPrice, effectiveLifespan } from './legacy';
+import { climbImprints, easeBurnPrice, effectiveLifespan } from './legacy';
 import { averagePurity, rootCount } from './character';
 import { compatRoot, originElement, paceRoots, rootPaceFor } from './namedRoots';
 import { ORIGIN_MATCH_MULT, VOID_MATCH_MULT } from '../../data/namedRoots';
@@ -174,6 +175,16 @@ export function meditationRate(state: GameState, mods: ModifierTotals): Meditati
 
 const signedPct = (n: number) => `${n >= 0 ? '+' : ''}${+n.toFixed(n % 1 ? 1 : 0)}%`;
 
+/** First Mountain (Imprint Tree): the doubled cultivation of a life's first half hour, while meditating below the furthest any life before climbed. */
+export function firstMountainMult(state: GameState): number {
+  if (!carries(state, 'firstMountain') || state.action?.type !== 'meditate') return 1;
+  if (firstMountainLeft(state) <= 0) return 1;
+  return climbImprints(state.player.realm, state.player.stage) < state.legacy.lifetime.bestClimb ? MOUNTAIN_MULT : 1;
+}
+
+/** Seconds of First Mountain's half hour left in this life. */
+export const firstMountainLeft = (state: GameState) => Math.max(0, MOUNTAIN_SEC - (state.legacy.carry?.life.mountainSec ?? 0));
+
 export function cultivationRate(state: GameState, mods: ModifierTotals): RateBreakdown {
   const p = state.player;
   const realm = REALMS[p.realm];
@@ -195,8 +206,9 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   // Life Fire (data/lifespan.ts) multiplies on its own. Added to the bonuses, a late cultivator's
   // +800% only became +900%, and the years bought almost nothing (a player's report).
   const more = 1 + Math.max(0, mods.cultivationMorePct) / 100;
+  const mountain = firstMountainMult(state);
   const total =
-    realm.baseRate * root * manual.cultivationMult * compat.mult * density * (1 + pct / 100) * withering * seclusion * more;
+    realm.baseRate * root * manual.cultivationMult * compat.mult * density * (1 + pct / 100) * withering * seclusion * more * mountain;
 
   const parts = [
     { label: `${realm.name} base`, value: `${realm.baseRate}/s` },
@@ -224,6 +236,7 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   if (withering < 1) parts.push({ label: 'Lifespan exhausted', value: '×0.5' });
   if (seclusion > 1) parts.push({ label: 'Closed-door seclusion', value: `×${seclusion}` });
   if (more > 1) parts.push({ label: 'Life Fire', value: `×${Math.round(more * 100) / 100}` });
+  if (mountain > 1) parts.push({ label: `First Mountain (${Math.ceil(firstMountainLeft(state) / 60)} min left)`, value: `×${mountain}` });
 
   // The same numbers, in the order they are used.
   const raw = mods.cultivationPct + hour.pct + season.pct + era.pct + age.pct + tide.pct + weather.pct;
@@ -254,6 +267,7 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   if (withering < 1) steps.push({ label: 'Lifespan exhausted', factor: withering, text: '×0.5' });
   if (seclusion > 1) steps.push({ label: 'Closed-door seclusion', factor: seclusion, text: `×${seclusion}` });
   if (more > 1) steps.push({ label: 'Life Fire', factor: more, text: `×${Math.round(more * 100) / 100}` });
+  if (mountain > 1) steps.push({ label: `First Mountain, below the furthest a life before climbed (${Math.ceil(firstMountainLeft(state) / 60)} min left)`, factor: mountain, text: `×${mountain}` });
   return { total, parts, steps, pct, floored };
 }
 
@@ -294,6 +308,11 @@ export function tickCultivation(g: GameContext, dt: number): void {
     p.qi = Math.min(stats.maxQi, p.qi + stats.qiRegen * dt);
   }
 
+  // First Mountain's half hour runs only while it is doubling.
+  if (firstMountainMult(s) > 1) {
+    const life = carryOf(s).life;
+    life.mountainSec = Math.min(MOUNTAIN_SEC, (life.mountainSec ?? 0) + dt);
+  }
   // Meditation cultivates through cycles (circulation.ts). Anything else yields a trickle.
   condensePrimordial(s, dt);
   fillWell(s, dt);

@@ -147,7 +147,8 @@ import { claimTrial } from './systems/trials';
 import { earnHallReward, payHallGift, setHallLevel } from './systems/sectHall';
 import { carryChoose, type CarryChoice } from './systems/carry';
 import type { IncenseAnswer } from '../data/carry';
-import { answerIncense, openAlmanac, readLetter, setAsideSeed, visitDisciple } from './systems/carryVisits';
+import { answerIncense, readLetter, retargetAlmanac, setAsideSeed, visitDisciple } from './systems/carryVisits';
+import { callFavourEncounter, setFavourBoss, setHunt } from './systems/fortuneMarks';
 import { buyPerk, checkLifespan, chooseEcho, chooseHandsKept, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife, drawEssence, turnHourglass } from './systems/legacy';
 import { beginTutorial, markAnnounced, markIntroSeen, PROLOGUE_INTRO, seedTutorial } from './systems/tutorial';
 import {
@@ -2923,7 +2924,7 @@ export class Game implements GameContext {
   }
 
   /** On the end-of-life screen: the Echo for the coming life, from the third (null for none). */
-  /** The Beast That Waits: the beast that returns as an egg next life (null for none). */
+  /** The Beast That Waits: the beast that comes home hatched next life (null for none). */
   chooseKeptBeast(uid: number | null): void {
     if (chooseKeptBeast(this, uid)) this.save();
     this.commit();
@@ -2946,7 +2947,7 @@ export class Game implements GameContext {
   }
 
   /** Go to the disciple who kept a task for you, and take up what they kept (systems/carryVisits.ts). */
-  /** Last Good Seed (Imprint Tree): set a seed aside for the next life, or take it back (null). */
+  /** The Seed Vault (Imprint Tree): register a crop's seed for the next life, or clear it (null). */
   setAsideSeed(itemId: string | null): boolean {
     const ok = setAsideSeed(this, itemId);
     this.commit();
@@ -2960,9 +2961,30 @@ export class Game implements GameContext {
     return r;
   }
 
-  /** Traveling Almanac (Imprint Tree): take the material a life before wrote down. */
-  openAlmanac(): boolean {
-    const ok = openAlmanac(this);
+  /** Traveling Almanac (Imprint Tree): write another material in the almanac, once a realm. */
+  retargetAlmanac(itemId: string): boolean {
+    const ok = retargetAlmanac(this, itemId);
+    this.commit();
+    return ok;
+  }
+
+  /** The Hunter's List (Imprint Tree): mark one drop of a beast you have defeated, or clear the mark (null). */
+  setHunt(mark: { monsterId: string; itemId: string } | null): boolean {
+    const ok = setHunt(this, mark);
+    this.commit();
+    return ok;
+  }
+
+  /** Child of Heaven (Imprint Tree): spend this realm's Heaven's Favour on a boss drop. */
+  setFavourBoss(monsterId: string, itemId: string): boolean {
+    const ok = setFavourBoss(this, monsterId, itemId);
+    this.commit();
+    return ok;
+  }
+
+  /** Child of Heaven (Imprint Tree): spend this realm's Heaven's Favour on an encounter of three. */
+  callFavourEncounter(opportunityId: string): boolean {
+    const ok = callFavourEncounter(this, opportunityId);
     this.commit();
     return ok;
   }

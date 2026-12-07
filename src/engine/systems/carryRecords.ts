@@ -6,7 +6,7 @@
 // wheel, after the deed. The field itself is made only by the first record, so an older save, and a
 // new one, carry nothing until something happens.
 
-import { ALMANAC_KINDS, INCENSE_HELPED, INCENSE_PLACES, type BonesWay, BOSSES_REMEMBERED, DISCIPLE_TASKS, KIND_DEEDS, MARGIN_EXTRA, WALL_REFUND_SHARE, type CarryPerk } from '../../data/carry';
+import { ALMANAC_EVERY, ALMANAC_KINDS, INCENSE_HELPED, INCENSE_PLACES, type BonesWay, BOSSES_REMEMBERED, DISCIPLE_TASKS, KIND_DEEDS, MARGIN_EXTRA, WALL_REFUND_SHARE, type CarryPerk } from '../../data/carry';
 import { MONSTERS, PATHS } from '../../data/combat';
 import type { PathId } from '../../data/types';
 import { DEMONS } from '../../data/heartDemon';
@@ -22,7 +22,9 @@ import { ALL_DAO_ORDER, type DaoId } from '../../data/daos';
 import { PERK_BY_ID } from '../../data/legacy';
 import { LOST_RECIPES } from '../../data/roads';
 import { SECLUSION_BY_ID } from '../../data/seclusion';
-import type { CarryState, GameState } from '../state';
+import { addStat, type CarryState, type GameContext, type GameState } from '../state';
+import type { SkillActionDef } from '../../data/types';
+import { addItem } from './inventory';
 
 export const newCarry = (): CarryState => ({ life: {}, picks: {}, active: {} });
 
@@ -251,4 +253,37 @@ export function repairCarry(state: GameState): void {
   if (a.breath && !(isRecord(a.breath.held) && typeof a.breath.held.termId === 'string' && SECLUSION_BY_ID[a.breath.held.termId] && Number.isFinite(a.breath.servedDays) && Array.isArray(a.breath.held.missed) && Array.isArray(a.breath.held.momentDays))) delete a.breath;
   if (a.spent !== undefined) a.spent = strings(a.spent, (id) => id in PERK_BY_ID) as CarryPerk[] | undefined;
   if (c.picks.disciple && !(task(c.picks.disciple.task) && Number.isFinite(c.picks.disciple.startedSec))) delete c.picks.disciple;
+  // The rework of 2026-12-06: First Mountain, The Hunter's List, Heaven's Favour, and the almanac's and vault's counts.
+  const count = (n: unknown) => n === undefined || (Number.isInteger(n) && (n as number) >= 0);
+  if (life.mountainSec !== undefined && !(Number.isFinite(life.mountainSec) && life.mountainSec >= 0)) delete life.mountainSec;
+  const drop = (m: unknown) => isRecord(m) && typeof m.monsterId === 'string' && !!MONSTERS[m.monsterId] && typeof m.itemId === 'string' && !!ITEMS[m.itemId];
+  if (life.hunt !== undefined && !(drop(life.hunt) && count(life.hunt.dry) && life.hunt.dry !== undefined)) delete life.hunt;
+  if (life.heaven !== undefined) {
+    if (!(isRecord(life.heaven) && Array.isArray(life.heaven.realms))) delete life.heaven;
+    else {
+      life.heaven.realms = life.heaven.realms.filter((n) => Number.isInteger(n));
+      if (life.heaven.mark !== undefined && !(drop(life.heaven.mark) && Number.isInteger(life.heaven.mark.realm))) delete life.heaven.mark;
+    }
+  }
+  if (a.almanac && !(count(a.almanac.count) && (a.almanac.retargeted === undefined || Number.isInteger(a.almanac.retargeted)))) {
+    delete a.almanac.count;
+    delete a.almanac.retargeted;
+  }
+}
+
+/**
+ * Traveling Almanac (Imprint Tree): a gathering done. If it gives the material the almanac names (as a
+ * sure output, not a rare find), it counts, and every third gives that output again.
+ */
+export function almanacGather(g: GameContext, def: SkillActionDef): void {
+  const s = g.state;
+  const a = s.legacy.carry?.active.almanac;
+  if (!a || !carries(s, 'travelingAlmanac')) return;
+  const out = def.outputs.find((o) => o.itemId === a.itemId && o.chance === undefined);
+  if (!out) return;
+  a.count = (a.count ?? 0) + 1;
+  if (a.count % ALMANAC_EVERY) return;
+  addItem(s, out.itemId, out.qty);
+  addStat(s, `made_${out.itemId}`, out.qty);
+  g.log(`📖 The almanac of a life before knew this place: ${out.qty > 1 ? `${out.qty}× ` : ''}${ITEMS[out.itemId].name} more.`, 'find');
 }

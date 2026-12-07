@@ -106,16 +106,16 @@ const FOCUS: Record<SeclusionFocus, { name: string; description: string }> = {
   },
 };
 
-/** Sealed Breath (Imprint Tree): open the door with the term held, once a life. */
+/** Sealed Breath (Imprint Tree): open the door with the term held, one term at a time. */
 function HoldBreath() {
   const game = useGame();
   const s = game.state;
   const why = holdBlocker(s);
-  // Shown only to a cultivator who has engraved it and not used it.
-  if (why && /Engrave|once this life/.test(why)) return null;
+  // Shown only to a cultivator who has engraved it.
+  if (why && /Engrave/.test(why)) return null;
   return (
     <ConfirmButton
-      question="Hold your breath and open the door? The days served and what waits behind it stay as they are, and you can take the term up again later. Once a life."
+      question="Hold your breath and open the door? The days served and what waits behind it stay as they are, and you can take the term up again later."
       confirm="Hold the term"
       onConfirm={() => game.holdBreath()}
       disabled={!!why}

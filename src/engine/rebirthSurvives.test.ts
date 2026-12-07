@@ -211,25 +211,25 @@ describe.each(['voluntary', 'oldAge'] as const)('what survives a rebirth (%s)', 
     expect(UNIVERSE_REALM).toBeLessThan(SECOND_UNIVERSE_REALM);
   });
 
-  it('resets companions, beasts, disciples and home but for each exception, and keeps a returned egg apart', () => {
+  it('resets companions, beasts, disciples and home but for each exception, and keeps a returned beast apart', () => {
     const { g, s, ended } = rebirth(cause);
     // Eternal Vow: the partner seeks you out again, warm. Nobody else is a companion.
     expect(s.companions.partner).toBeNull();
     expect(s.companions.affinity).toEqual({ [partner.id]: expect.any(Number) });
     // Only the partner is remembered; a friend is met again (owner's call, 2026-12-06).
     expect(s.companions.met).toEqual([partner.id]);
-    // Beasts: none of the last life's; the chosen one waits as an egg of its kind, nothing more.
+    // Beasts: none of the last life's; the chosen one waits to come home, its kind and no more.
     expect(s.beasts.owned).toEqual([]);
     expect(s.legacy.waitingBeast).toEqual({ species: keptKind.id });
     expect(s.legacy.keptBeast).toBeNull();
     expect(ended.beasts.owned).toHaveLength(2);
     expect(s.codex.beasts).toEqual(ended.codex.beasts);
-    // With a pen (the abode kept), the egg settles once, at the wild's middle blood, apart from any beast of the last life.
+    // With a pen (the abode kept), it comes home hatched once, at the wild's middle blood, a newborn, apart from any beast of the last life.
     tickBeasts(g, 1);
     tickBeasts(g, 1);
     expect(s.legacy.waitingBeast).toBeNull();
-    expect(s.beasts.incubators.filter(Boolean)).toEqual([expect.objectContaining({ blood: { purity: WAITED_PURITY } })]);
-    expect(s.beasts.owned).toEqual([]);
+    expect(s.beasts.incubators.filter(Boolean)).toEqual([]);
+    expect(s.beasts.owned).toEqual([expect.objectContaining({ species: keptKind.id, purity: WAITED_PURITY, xp: 0, bound: 0 })]);
     // Disciples: none, but the one remembered is carried as a record, not a disciple.
     expect(s.lineage.disciples).toEqual([]);
     // The abode: kept by Soul-Bound Abode, its guard and raid cleared.

@@ -16,7 +16,7 @@ import type { EmergeReportState, GameContext, GameState } from '../state';
 import { addStat } from '../state';
 import { isTravelling } from './place';
 import { witness } from './natures';
-import { carries, carryOf, spentThisLife, spendThisLife } from './carryRecords';
+import { carries, carryOf } from './carryRecords';
 
 // Closed-Door Seclusion. See docs/SPEC.md (M11) §1.
 
@@ -163,7 +163,7 @@ export function enterSeclusion(ctx: GameContext, termId: string, focus: Seclusio
   return true;
 }
 
-// ── Sealed Breath (Imprint Tree): once a life, a term held where it stopped and taken up later ──
+// ── Sealed Breath (Imprint Tree): a term held where it stopped and taken up later, one at a time ──
 
 /** The days a held term had served, and the term. Null: none held. */
 export function heldBreath(state: GameState) {
@@ -174,7 +174,7 @@ export function heldBreath(state: GameState) {
 /** Why the term behind the door cannot be held now, or null. */
 export function holdBlocker(state: GameState): string | null {
   if (!carries(state, 'sealedBreath')) return 'Engrave Sealed Breath on the Imprint Tree.';
-  if (spentThisLife(state, 'sealedBreath')) return 'You have held a term once this life.';
+  if (state.legacy.carry?.active.breath) return 'A term is already held. Take it up before holding another.';
   if (!inSeclusion(state)) return 'You are not sealed in.';
   if (facingWall(state)) return 'The wall is not left halfway.';
   if (state.seclusion.moment) return 'Answer what waits behind the door first.';
@@ -188,7 +188,6 @@ export function holdBreath(ctx: GameContext): boolean {
   const startSec = s.seclusion.startedWorldSec ?? s.seclusion.startedDay * DAY_REAL_SEC;
   const servedDays = Math.max(0, ((s.time.worldSec - startSec) / DAY_REAL_SEC) * waitSpeed(s));
   const { pendingReport, ...held } = s.seclusion;
-  spendThisLife(s, 'sealedBreath');
   carryOf(s).active.breath = { held: { ...held, missed: [...held.missed], momentDays: [...(held.momentDays ?? [])] }, servedDays };
   s.seclusion = { termId: null, startedDay: -1, startedAt: 0, missed: [], lastTickDay: -1, wall: null, focus: held.focus, daoId: held.daoId ?? null, repeat: held.repeat ?? false, momentDays: [], moment: null, pendingReport };
   s.action = null;

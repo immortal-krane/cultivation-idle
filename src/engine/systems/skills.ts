@@ -1,5 +1,5 @@
 import { magmaForgeSpeedPct, onBrewed, onForged } from './namedRoots';
-import { claimMargin, noteLostRecipe } from './carryRecords';
+import { almanacGather, claimMargin, noteLostRecipe } from './carryRecords';
 import { craftJobCheck, deferJob, finishJob, queueRunning, runningJob } from './activityQueue';
 import { cauldronFiner } from './races';
 import { gatherToolBonus } from './enchanting';
@@ -357,6 +357,8 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
     addStat(s, `made_${itemId}`, qty);
   }
   if (worked) spendWorkedIn(s, worked);
+  // Traveling Almanac (Imprint Tree): every third gathering of the material a life before wrote down gives it twice.
+  if (kind === 'gathering' && !ruined) almanacGather(g, def);
   // A lost recipe made is one the next life can note in its margin (systems/carryRecords.ts).
   if (def.lost && !ruined && !burst) {
     noteLostRecipe(s, def.id);

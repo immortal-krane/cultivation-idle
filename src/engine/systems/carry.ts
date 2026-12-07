@@ -3,7 +3,7 @@
 //
 // systems/legacy.ts imports this for rebirth, so it must not reach back there, or to the page unlocks.
 
-import { INCENSE_PLACES, ALMANAC_KINDS, ALMANAC_QTY, BONES_FORGIVE, BONES_QUICK, BONES_QUICK_UNTIL, type BonesWay, BOSSES_REMEMBERED, TRUTH_POINTS, TRUTHS_PER_LIFE, OFF_HAND_MULT, OFF_HAND_SHARE, DISCIPLE_TASK, KIND_DEEDS, VERSE_CAP, VERSE_SHARE, WALL_REFUND_SHARE, MARGIN_EXTRA, type CarryPerk, type DiscipleTask } from '../../data/carry';
+import { INCENSE_PLACES, ALMANAC_EVERY, ALMANAC_KINDS, MOUNTAIN_SEC, BONES_FORGIVE, BONES_QUICK, BONES_QUICK_UNTIL, type BonesWay, BOSSES_REMEMBERED, TRUTH_POINTS, TRUTHS_PER_LIFE, OFF_HAND_MULT, OFF_HAND_SHARE, DISCIPLE_TASK, KIND_DEEDS, VERSE_CAP, VERSE_SHARE, WALL_REFUND_SHARE, MARGIN_EXTRA, type CarryPerk, type DiscipleTask } from '../../data/carry';
 import { HABITS, habitOf } from '../../data/bossHabits';
 import { MONSTERS, PATHS } from '../../data/combat';
 import { REALMS } from '../../data/realms';
@@ -402,7 +402,7 @@ export function nextLifeLine(state: GameState, perk: CarryPerk): { ready: boolea
         : none(discipleOptions(state).length ? 'Choose a disciple and a task.' : 'Take a disciple, or gather disciples to a sect of your own.');
     }
     case 'sealedBreath':
-      return will('Once, hold a seclusion term where it stopped and take it up later.');
+      return will('Hold a seclusion term where it stopped and take it up later, one term at a time.');
     case 'mirrorAnswers':
       return will('Answer each heart demon once: own it for resolve at its next trial, or change your answer for an hour of doubled cultivation.');
     case 'scarsIntoScripture':
@@ -413,8 +413,12 @@ export function nextLifeLine(state: GameState, perk: CarryPerk): { ready: boolea
     }
     case 'travelingAlmanac': {
       const id = chosenAlmanac(state);
-      return id ? will(`${ITEMS[id].name}: once a source of it is open to you, ${ALMANAC_QTY} of it come.`) : none('Find a herb, ore, wood or material.');
+      return id ? will(`${ITEMS[id].name}: every third gathering of it gives it twice. Once a realm you may write another.`) : none('Find a herb, ore, wood or material.');
     }
+    case 'firstMountain':
+      return state.legacy.lifetime.bestClimb > 0 || state.player.realm > 0 || state.player.stage > 0
+        ? will(`The first ${MOUNTAIN_SEC / 60} minutes of meditation go twice as fast, up to the furthest stage you have reached.`)
+        : none('Climb a stage, for the next life to climb faster.');
     case 'smithsOwnBones': {
       const b = chosenBones(state);
       return b ? will(`${ACQUIRED_BY_ID[b.body].name}, forged again: ${bonesWayText(b.way)}.`) : none(`Temper a body to ${PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]}.`);
@@ -433,7 +437,7 @@ export function nextLifeLine(state: GameState, perk: CarryPerk): { ready: boolea
     }
     case 'lastGoodSeed': {
       const seed = picks(state).seed;
-      return seed ? will(`One ${ITEMS[seed].name}, set aside: it waits for you once you have a field.`) : none('Harvest a crop, then set one of its seeds aside.');
+      return seed ? will(`${ITEMS[seed].name}, in the vault: once you can grow it, a seed for every field you have.`) : none('Harvest a crop, then register it in the vault.');
     }
     case 'bloodlineLedger': {
       const key = chosenLedger(state);
@@ -495,9 +499,8 @@ export function thisLifeLine(state: GameState, perk: CarryPerk): { used: boolean
       return { used: !!d.used, text: d.used ? (d.outcome ?? 'Collected.') : `${d.who.name}: ${taskName(d.who.task)}. Waiting at ${d.who.origin === 'abode' ? 'your cave abode' : `the gate of ${d.who.sectName}, on the Sects page`}.` };
     }
     case 'sealedBreath': {
-      const used = spentThisLife(state, perk);
       const held = a.breath;
-      return { used: used && !held, text: held ? `A term is held at day ${Math.floor(held.servedDays)}. Take it up on the Seclusion page.` : used ? 'You held a term this life.' : 'Once this life, hold a seclusion term where it stopped: on the Seclusion page, behind the door.' };
+      return { used: false, text: held ? `A term is held at day ${Math.floor(held.servedDays)}. Take it up on the Seclusion page.` : 'Hold a seclusion term where it stopped, one at a time: on the Seclusion page, behind the door.' };
     }
     case 'mirrorAnswers': {
       const m = Object.values(state.legacy.carry?.life.mirror ?? {});
@@ -509,8 +512,19 @@ export function thisLifeLine(state: GameState, perk: CarryPerk): { used: boolean
     }
     case 'incenseAcrossLifetimes':
       return a.incense ? { used: !!a.incense.answer, text: a.incense.answer ? `You went back to ${a.incense.place}.` : `${incenseLine(a.incense)} in a life before. Go back once, from here.` } : null;
-    case 'travelingAlmanac':
-      return a.almanac ? { used: !!a.almanac.used, text: a.almanac.used ? `The almanac gave ${ALMANAC_QTY} ${ITEMS[a.almanac.itemId].name}.` : `${ITEMS[a.almanac.itemId].name}: ${ALMANAC_QTY} of it, once a source of it is open to you.` } : null;
+    case 'travelingAlmanac': {
+      const al = a.almanac;
+      if (!al) return null;
+      const left = ALMANAC_EVERY - ((al.count ?? 0) % ALMANAC_EVERY);
+      const again = al.retargeted === state.player.realm ? 'Written over once in this realm.' : 'Once in this realm you may write another material.';
+      return { used: false, text: `${ITEMS[al.itemId].name}: ${left === 1 ? 'the next gathering of it gives' : `${left} more gatherings, and the last gives`} it twice. ${again}` };
+    }
+    case 'firstMountain': {
+      const used = state.legacy.carry?.life.mountainSec ?? 0;
+      const left = Math.max(0, Math.ceil((MOUNTAIN_SEC - used) / 60));
+      if (state.legacy.lifetime.bestClimb <= 0) return null;
+      return { used: left === 0, text: left === 0 ? 'This life’s doubled half hour is spent.' : `${left} ${left === 1 ? 'minute' : 'minutes'} of doubled meditation left, below the furthest stage a life before reached.` };
+    }
     case 'smithsOwnBones': {
       const b = a.bones;
       if (!b) return null;
@@ -526,8 +540,11 @@ export function thisLifeLine(state: GameState, perk: CarryPerk): { used: boolean
       return a.chair ? { used: !!a.chair.read, text: a.chair.read ? (a.chair.outcome ?? 'You read the letter.') : `A letter waits in your abode, in your own hand, about ${TREASURE_BY_ID[a.chair.defId].name}.` } : null;
     case 'nameOnGate':
       return a.gate ? { used: !!a.gate.used, text: a.gate.used ? `The ${SECT_BY_ID[a.gate.sectId].name} remembered your name.` : `The ${SECT_BY_ID[a.gate.sectId].name} remembers your name: once, its gate opens to you even if your karma would not.` } : null;
-    case 'lastGoodSeed':
-      return a.seed ? { used: !!a.seed.given, text: a.seed.given ? `The ${ITEMS[a.seed.itemId].name} a life before set aside has come to you.` : `A ${ITEMS[a.seed.itemId].name} from a life before waits for your first field.` } : null;
+    case 'lastGoodSeed': {
+      const v = a.seed;
+      if (!v) return null;
+      return { used: !!v.given, text: v.given ? `The vault of a life before gave ${ITEMS[v.itemId].name}, a seed for every field.` : `${ITEMS[v.itemId].name} from the vault of a life before: a seed for every field you have, once you can grow it.` };
+    }
     case 'bloodlineLedger':
       return a.ledger ? { used: !!a.ledger.used, text: a.ledger.used ? `${pairingName(a.ledger.key)}: the ledger has been read.` : `${pairingName(a.ledger.key)}: paired in the pen, the first egg comes at once, and a cross's quickens.` } : null;
     case 'roadNotTaken':
@@ -554,7 +571,7 @@ export function thisLifeLine(state: GameState, perk: CarryPerk): { used: boolean
   }
 }
 
-export const CARRY_PERKS: CarryPerk[] = ['wallRemembers', 'unfinishedVerse', 'familiarOpponent', 'mastersMargin', 'unpaidKindness', 'discipleRemembers', 'sealedBreath', 'ashesOfStorm', 'mirrorAnswers', 'scarsIntoScripture', 'offHand', 'roadNotTaken', 'oneMoreBid', 'bloodlineLedger', 'lastGoodSeed', 'nameOnGate', 'emptyChair', 'twinReflections', 'oneBreathTwoTruths', 'smithsOwnBones', 'travelingAlmanac', 'incenseAcrossLifetimes'];
+export const CARRY_PERKS: CarryPerk[] = ['firstMountain', 'wallRemembers', 'unfinishedVerse', 'familiarOpponent', 'mastersMargin', 'unpaidKindness', 'discipleRemembers', 'sealedBreath', 'ashesOfStorm', 'mirrorAnswers', 'scarsIntoScripture', 'offHand', 'roadNotTaken', 'oneMoreBid', 'bloodlineLedger', 'lastGoodSeed', 'nameOnGate', 'emptyChair', 'twinReflections', 'oneBreathTwoTruths', 'smithsOwnBones', 'travelingAlmanac', 'incenseAcrossLifetimes'];
 
 /** The carry perks engraved, in the order the panel shows them. */
 export const ownedCarryPerks = (state: GameState) => CARRY_PERKS.filter((id) => carries(state, id) && PERK_BY_ID[id]);

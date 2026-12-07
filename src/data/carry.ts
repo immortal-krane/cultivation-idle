@@ -23,7 +23,15 @@ export type CarryPerk =
   | 'oneBreathTwoTruths'
   | 'smithsOwnBones'
   | 'travelingAlmanac'
-  | 'incenseAcrossLifetimes';
+  | 'incenseAcrossLifetimes'
+  | 'firstMountain';
+
+/** First Mountain: how long a life's doubled cultivation lasts, in seconds of cultivating, and by how much. */
+export const MOUNTAIN_SEC = 1800;
+export const MOUNTAIN_MULT = 2;
+
+/** The Hunter's List: kills of the marked beast without its drop, after which the next always gives it. */
+export const HUNT_DRY = 5;
 
 /** Mirror Answers: the resolve an owned answer adds to the demon's next trial, and the hour a changed one doubles. */
 export const MIRROR_RESOLVE = 0.08;
@@ -46,8 +54,8 @@ export const BONES_QUICK_UNTIL = 3;
 export const BONES_FORGIVE = 2;
 export type BonesWay = 'quick' | 'forgive';
 
-/** Traveling Almanac: how many of the material come, and the kinds of goods it can be. */
-export const ALMANAC_QTY = 3;
+/** Traveling Almanac: every how many gatherings of the material gives it twice, and the kinds of goods it can be. */
+export const ALMANAC_EVERY = 3;
 export const ALMANAC_KINDS = ['herb', 'ore', 'material', 'wood'] as const;
 
 /** Incense Across Lifetimes: the encounters it remembers, and what each answer of the return costs or gives. */

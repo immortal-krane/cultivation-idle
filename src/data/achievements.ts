@@ -220,7 +220,7 @@ const LIST: AchievementDef[] = [
   // From the waiting lists of the achievement audit (docs/ACHIEVEMENT-AUDIT-STATUS.md), stage 69.
   statA('pastThePeak', 'Past the Peak', '🗻', 'cultivation', 10, 'Find the tenth layer of a realm that the manuals never named.', 'tenthLayersFound', 1),
   statA('leftBehind', 'What They Left Behind', '🧑‍🏫', 'legacy', 8, 'Go back to the disciple you left in a past life.', 'disciplesVisited', 1),
-  statA('beastCameBack', 'The Beast That Came Back', '🥚', 'legacy', 8, 'Find the beast you kept waiting for you as an egg in a new life.', 'beastsReturned', 1),
+  statA('beastCameBack', 'The Beast That Came Back', '🥚', 'legacy', 8, 'Find the beast you kept waiting for you in a new life.', 'beastsReturned', 1),
   statA('outAndHome', 'Out and Home Again', '⛵', 'fortune', 8, 'Bring ten ships home from other worlds.', 'expeditionsHome', 10),
   statA('clashOfIdeas', 'A Clash of Ideas', '🗣️', 'dao', 8, 'Out-reason a companion in a debate on a Dao five times.', 'debatesWon', 5),
   a('elementsTalk', 'Elements in Conversation', '🌈', 'combat', 10, 'Find every reaction the elements make with each other in a fight.', (s) => [s.fights?.reactions.length ?? 0, REACTIONS.length]),

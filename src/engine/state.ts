@@ -240,6 +240,12 @@ export interface CarryState {
     wounds?: string[];
     /** Mirror Answers: what you said back to each heart demon of this life's trials, and whether its next trial has read it. */
     mirror?: Record<string, { answer: 'own' | 'deny'; used?: boolean }>;
+    /** First Mountain: seconds of this life's doubled cultivation already used. */
+    mountainSec?: number;
+    /** The Hunter's List: the drop marked, and the kills of its beast since it last fell. */
+    hunt?: { monsterId: string; itemId: string; dry: number };
+    /** Child of Heaven: realms whose Heaven's Favour is spent, and the boss drop it is waiting on. */
+    heaven?: { realms: number[]; mark?: { monsterId: string; itemId: string; realm: number } };
   };
   /** Chosen in this life for the next. Anything left unchosen takes the latest. */
   picks: {
@@ -272,7 +278,7 @@ export interface CarryState {
     /** Incense Across Lifetimes: a village or caravan of the life before, to go back to once. */
     incense?: { id: string; helped: boolean; place: string; answer?: IncenseAnswer };
     /** Traveling Almanac: a material the life before wrote down, three of it once a source is open to you. */
-    almanac?: { itemId: string; used?: boolean };
+    almanac?: { itemId: string; used?: boolean; count?: number; retargeted?: number };
     /** Smith's Own Bones: a body the life before finished, forged again faster or with failures forgiven. */
     bones?: { body: string; way: BonesWay; forgiven?: number };
     /** Twin Reflections: two Daos mastered in the life before; the first to wake brings the other with it. */
@@ -325,7 +331,7 @@ export interface LegacyState {
   /** The Beast That Waits (systems/beasts.ts): the beast chosen to return, by uid, in the life being lived. */
   keptBeast?: number | null;
   /** The beast on its way back: its kind and gift, an egg as soon as a beast pen can take it. */
-  waitingBeast?: { species: string; gift?: string } | null;
+  waitingBeast?: { species: string; gift?: string; nick?: string; cross?: string } | null;
   /** The spirit tree in the Herb Garden (roadmap stage 58, systems/garden.ts), grown across lives. */
   spiritTree?: { growth: number };
   /** Lives completed. */

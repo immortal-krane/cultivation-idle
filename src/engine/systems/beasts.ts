@@ -201,14 +201,20 @@ function hatch(g: GameContext, slot: number): void {
   const beast: BeastInstance = { uid: s.beasts.nextUid++, species: species.id, xp: 0, bound: 0, purity: blood.purity };
   if (blood.gift) beast.gift = blood.gift;
   if (blood.cross && BEAST_BY_ID[blood.cross]) beast.cross = blood.cross;
+  welcomeBeast(g, species, beast);
+  const gift = blood.gift ? BEAST_GIFT_BY_ID[blood.gift] : undefined;
+  g.log(`The egg cracks open, a ${species.name} ${species.icon} blinks up at you! Blood purity ${blood.purity}${gift ? `, and a gift of its own: ${gift.name}` : ''}.`, 'loot');
+}
+
+/** A beast new to the pen, hatched or come back: counted, and at your side if it is your first. */
+function welcomeBeast(g: GameContext, species: (typeof BEAST_SPECIES)[number], beast: BeastInstance): void {
+  const s = g.state;
   s.beasts.owned.push(beast);
   s.codex.beasts[species.id] = (s.codex.beasts[species.id] ?? 0) + 1;
   addStat(s, 'beastsHatched');
   if (species.bindableBy === 'chaos') addStat(s, 'chaosBeastsHatched');
   if (beast.cross) addStat(s, 'crossesHatched');
   tamingXp(g, HATCH_TAMING_XP_PER_LEVEL * (species.tamingLevel + 1));
-  const gift = blood.gift ? BEAST_GIFT_BY_ID[blood.gift] : undefined;
-  g.log(`The egg cracks open, a ${species.name} ${species.icon} blinks up at you! Blood purity ${blood.purity}${gift ? `, and a gift of its own: ${gift.name}` : ''}.`, 'loot');
   // Your first beast joins you automatically.
   const free = s.beasts.companions.findIndex((c, i) => c === null && i < companionSlotCount(s));
   const hasCompanion = s.beasts.companions.filter((c) => c !== null).length > 0;
@@ -229,7 +235,7 @@ export function keptBeast(state: GameState): BeastInstance | undefined {
   return uid == null ? undefined : findBeast(state, uid);
 }
 
-/** Choose the beast that returns as an egg next life (null: none). Needs the perk, and a beast you own. */
+/** Choose the beast that comes home next life (null: none). Needs the perk, and a beast you own. */
 export function chooseKeptBeast(g: GameContext, uid: number | null): boolean {
   const s = g.state;
   if (!(s.legacy.perks[BEAST_WAITS_PERK] > 0)) return false;
@@ -244,8 +250,13 @@ export function carryKeptBeast(old: GameState, next: GameState): void {
   next.legacy.keptBeast = null;
   if (!(old.legacy.perks[BEAST_WAITS_PERK] > 0)) return;
   const beast = keptBeast(old);
-  if (beast) next.legacy.waitingBeast = beast.gift ? { species: beast.species, gift: beast.gift } : { species: beast.species };
-  else next.legacy.waitingBeast = old.legacy.waitingBeast ?? null;
+  if (beast) {
+    const w: NonNullable<GameState['legacy']['waitingBeast']> = { species: beast.species };
+    if (beast.gift) w.gift = beast.gift;
+    if (beast.nick) w.nick = beast.nick;
+    if (beast.cross && BEAST_BY_ID[beast.cross]) w.cross = beast.cross;
+    next.legacy.waitingBeast = w;
+  } else next.legacy.waitingBeast = old.legacy.waitingBeast ?? null;
 }
 
 /**
@@ -256,13 +267,15 @@ export function waitingEggLine(state: GameState): string | null {
   const w = state.legacy.waitingBeast;
   const species = w ? BEAST_SPECIES.find((b) => b.id === w.species) : undefined;
   if (!species) return null;
-  // A free incubator takes it on the next tick, with its own line.
-  if (state.beasts.incubators.slice(0, incubatorCount(state)).some((inc) => !inc)) return null;
-  const where = roomLevel(state, 'beastPen') === 0 ? 'a Beast Pen in your Cave Abode' : 'a free incubator in your Beast Pen';
-  return `Your ${species.name} from your last life waits as an egg for ${where}, and settles in on its own.`;
+  // A pen takes it on the next tick, with its own line.
+  if (roomLevel(state, 'beastPen') > 0) return null;
+  return `${w!.nick ?? `Your ${species.name}`} from your last life waits for a Beast Pen in your Cave Abode, and comes home on its own once there is one.`;
 }
 
-/** The egg that waited settles into the first free incubator, asking nothing: it knows you. */
+/**
+ * The beast that waited comes home as soon as there is a pen, already hatched, asking nothing: it
+ * knows you (the rework of 2026-12-06; it used to wait as an egg for a free incubator).
+ */
 function settleWaiting(g: GameContext): void {
   const s = g.state;
   const w = s.legacy.waitingBeast;
@@ -272,16 +285,16 @@ function settleWaiting(g: GameContext): void {
     s.legacy.waitingBeast = null;
     return;
   }
-  const count = incubatorCount(s);
-  for (let i = 0; i < count; i++) {
-    if (s.beasts.incubators[i]) continue;
-    s.beasts.incubators[i] = { eggItem: species.eggItem, progressSec: 0, blood: w.gift ? { purity: WAITED_PURITY, gift: w.gift } : { purity: WAITED_PURITY } };
-    s.legacy.waitingBeast = null;
-    addStat(s, 'beastsReturned');
-    g.log(`🥚 An egg is in your beast pen that you did not put there: a ${species.name}, the one that waited for you.`, 'loot');
-    g.invalidate();
-    return;
-  }
+  if (roomLevel(s, 'beastPen') <= 0) return;
+  const beast: BeastInstance = { uid: s.beasts.nextUid++, species: species.id, xp: 0, bound: 0, purity: WAITED_PURITY };
+  if (w.gift && BEAST_GIFT_BY_ID[w.gift]) beast.gift = w.gift;
+  if (w.cross && BEAST_BY_ID[w.cross]) beast.cross = w.cross;
+  if (w.nick) beast.nick = w.nick;
+  s.legacy.waitingBeast = null;
+  welcomeBeast(g, species, beast);
+  addStat(s, 'beastsReturned');
+  g.log(`🐾 ${w.nick ?? `Your ${species.name}`} ${species.icon} is in your beast pen, though you never hatched it: the one that waited for you, come home.`, 'loot');
+  g.invalidate();
 }
 
 export function tickBeasts(g: GameContext, dt: number): void {

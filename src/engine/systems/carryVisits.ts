@@ -10,16 +10,16 @@ import { DISCIPLE_SURNAMES } from '../../data/ownSect';
 import { wallClock } from '../clock';
 import { addStat, type GameContext, type GameState, type OpportunityInstance } from '../state';
 import { playerStats } from '../stats';
+import { almanacOptions } from './carry';
 import { carries, carryOf } from './carryRecords';
 import { addComprehension, highestOpenDaoPick } from './dao';
 import { cropUnlocked, growthTarget, plotCount } from './farming';
-import { addItem, itemCount, removeItem } from './inventory';
+import { addItem } from './inventory';
 import { gainTreasureLead, leadRegions } from './treasureLeads';
 import { LEAD_KILLS, MAX_LEADS, TREASURE_BY_ID } from '../../data/treasures';
 import { realmTitle } from '../../data/realms';
 import { randInt } from '../rng';
-import { usableSources } from './codex';
-import { ALMANAC_QTY, INCENSE_KARMA, INCENSE_PLACES, INCENSE_REST_SEC, incenseCost, type IncenseAnswer } from '../../data/carry';
+import { ALMANAC_EVERY, INCENSE_KARMA, INCENSE_PLACES, INCENSE_REST_SEC, incenseCost, type IncenseAnswer } from '../../data/carry';
 import { addKarma } from './karma';
 import { spendStones } from '../state';
 import { daoStillWaking } from './memory';
@@ -102,21 +102,31 @@ export function answerIncense(g: GameContext, answer: IncenseAnswer): boolean {
   return true;
 }
 
-/** Traveling Almanac (Imprint Tree): why its material cannot be had now, or null. */
-export function almanacBlocker(state: GameState): string | null {
+/** Gatherings of the almanac's material still to go before the next doubled one (1: the next). */
+export function almanacLeft(state: GameState): number | null {
   const a = state.legacy.carry?.active.almanac;
-  if (!a || a.used || !carries(state, 'travelingAlmanac')) return 'Nothing waits in the almanac.';
-  if (!usableSources(state, a.itemId).some((x) => x.ok)) return `No source of ${ITEMS[a.itemId].name} is open to you yet.`;
+  return a && carries(state, 'travelingAlmanac') ? ALMANAC_EVERY - ((a.count ?? 0) % ALMANAC_EVERY) : null;
+}
+
+/** Why the almanac cannot name another material now, or null. Once in each realm. */
+export function retargetBlocker(state: GameState, itemId: string): string | null {
+  const a = state.legacy.carry?.active.almanac;
+  if (!a || !carries(state, 'travelingAlmanac')) return 'No almanac came to you from a life before.';
+  if (a.retargeted === state.player.realm) return 'The almanac has been written over once in this realm already.';
+  if (itemId === a.itemId) return 'The almanac names that already.';
+  if (!almanacOptions(state).includes(itemId)) return 'Write down a herb, ore, wood or material you have found.';
   return null;
 }
 
-export function openAlmanac(g: GameContext): boolean {
+/** Write another material in the almanac: once in each realm. Its count starts again. */
+export function retargetAlmanac(g: GameContext, itemId: string): boolean {
   const s = g.state;
   const a = s.legacy.carry?.active.almanac;
-  if (!a || almanacBlocker(s)) return false;
-  a.used = true;
-  addItem(s, a.itemId, ALMANAC_QTY);
-  g.log(`📖 The almanac of a life before was right: ${ALMANAC_QTY} ${ITEMS[a.itemId].name}, where it said they would be.`, 'loot');
+  if (!a || retargetBlocker(s, itemId)) return false;
+  a.itemId = itemId;
+  a.count = 0;
+  a.retargeted = s.player.realm;
+  g.log(`📖 You write ${ITEMS[itemId].name} over the old line in the almanac.`, 'info');
   g.invalidate();
   return true;
 }
@@ -155,26 +165,24 @@ export function readLetter(g: GameContext): string | null {
   return outcome;
 }
 
-/** Last Good Seed (Imprint Tree): the seeds you could set aside, of crops harvested this life and in the bag. */
+/** The Seed Vault (Imprint Tree): the seeds of the crops harvested this life, any of which can be registered. */
 export function seedOptions(state: GameState): string[] {
   const harvested = state.legacy.carry?.life.harvested ?? [];
-  const held = state.legacy.carry?.picks.seed;
-  return [...new Set(CROPS.filter((c) => harvested.includes(c.id) && (itemCount(state, c.seed) > 0 || c.seed === held)).map((c) => c.seed))];
+  return [...new Set(CROPS.filter((c) => harvested.includes(c.id)).map((c) => c.seed))];
 }
 
-/** Set a seed aside for the next life, taking it from the bag, or take back the one set aside (null). */
+/**
+ * Register a crop's seed in the vault for the next life, or clear it (null). Nothing leaves the bag:
+ * it is the crop that is remembered (it took a seed from the bag while it was Last Good Seed).
+ */
 export function setAsideSeed(g: GameContext, itemId: string | null): boolean {
   const s = g.state;
   if (!s.created || !carries(s, 'lastGoodSeed')) return false;
   const p = carryOf(s).picks;
-  if (itemId === p.seed) return false;
-  if (itemId !== null && (!seedOptions(s).includes(itemId) || itemCount(s, itemId) < 1)) return false;
-  if (p.seed) addItem(s, p.seed, 1);
+  if (itemId === (p.seed ?? null)) return false;
+  if (itemId !== null && !seedOptions(s).includes(itemId)) return false;
   if (itemId === null) delete p.seed;
-  else {
-    removeItem(s, itemId, 1);
-    p.seed = itemId;
-  }
+  else p.seed = itemId;
   g.invalidate();
   return true;
 }

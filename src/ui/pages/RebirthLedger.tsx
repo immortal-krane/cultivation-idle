@@ -1,7 +1,7 @@
 import { ECHOES, VOWS } from '../../data/legacy';
 import { SKILL_ORDER, SKILLS } from '../../data/skills';
 import { echoOpen, rebirthLedger, vowOpen } from '../../engine/systems/legacy';
-import { BEAST_GIFT_BY_ID } from '../../data/beasts';
+import { BEAST_BY_ID, BEAST_GIFT_BY_ID } from '../../data/beasts';
 import { BEAST_WAITS_PERK, beastLevel, beastName, keptBeast } from '../../engine/systems/beasts';
 import { HANDS_KEPT, handsKeptLevel } from '../../engine/systems/memory';
 import { DISCIPLINES } from '../../data/disciplines';
@@ -134,7 +134,7 @@ export function HandsKeptChoice() {
   );
 }
 
-/** The Beast That Waits: one beast returns as an egg in the next life, its kind and gift kept (systems/beasts.ts). */
+/** The Beast That Waits: one beast comes home hatched in the next life, its kind, name, gift and cross kept (systems/beasts.ts). */
 export function KeptBeastChoice() {
   const game = useGame();
   const s = game.state;
@@ -144,8 +144,8 @@ export function KeptBeastChoice() {
     <section className="panel col">
       <h2>The beast that waits</h2>
       <span className="muted text-sm">
-        Choose one beast. It returns in the next life as an egg of its kind, with its gift. Its level, its evolution and its blood purity stay with this
-        life. The egg settles into your beast pen as soon as you have one.
+        Choose one beast. In the next life it comes home to your beast pen as soon as you have one, already hatched: its kind, its name, its gift and its
+        cross. Its level, its evolution and its blood purity stay with this life.
       </span>
       <label className="row text-sm" style={{ gap: 6 }}>
         <span>Beast</span>
@@ -157,6 +157,7 @@ export function KeptBeastChoice() {
               <option key={b.uid} value={b.uid}>
                 {beastName(b)}, level {beastLevel(s, b)}
                 {gift ? `, ${gift.name}` : ''}
+                {b.cross && BEAST_BY_ID[b.cross] ? `, crossed with ${BEAST_BY_ID[b.cross].name}` : ''}
               </option>
             );
           })}

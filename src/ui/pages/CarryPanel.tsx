@@ -47,7 +47,7 @@ import {
   twinOptions,
   verseOptions,
 } from '../../engine/systems/carry';
-import { almanacBlocker, incenseAnswers, discipleBlocker, discipleNextIn, discipleTier, letterBlocker, seedOptions } from '../../engine/systems/carryVisits';
+import { incenseAnswers, retargetBlocker, discipleBlocker, discipleNextIn, discipleTier, letterBlocker, seedOptions } from '../../engine/systems/carryVisits';
 import { TREASURE_BY_ID } from '../../data/treasures';
 import { ITEMS } from '../../data/items';
 import { amount } from '../../engine/numText';
@@ -184,9 +184,9 @@ function SeedChoice() {
   if (!all.length) return null;
   return (
     <Pick
-      label="Seed to set aside"
+      label="Crop to register"
       value={s.legacy.carry?.picks.seed ?? ''}
-      options={[{ id: '', text: 'None (kept in your bag)' }, ...all.map((id) => ({ id, text: ITEMS[id]?.name ?? id }))]}
+      options={[{ id: '', text: 'None' }, ...all.map((id) => ({ id, text: ITEMS[id]?.name ?? id }))]}
       onPick={(id) => game.setAsideSeed(id || null)}
     />
   );
@@ -237,17 +237,19 @@ function AlmanacChoice() {
   return <Pick label="Material to write down" value={chosenAlmanac(s) ?? ''} options={all.map((id) => ({ id, text: ITEMS[id].name }))} onPick={(id) => game.carryChoose({ perk: 'travelingAlmanac', value: id })} />;
 }
 
-function OpenAlmanac() {
+/** Traveling Almanac: write another material over the one a life before chose, once a realm. */
+function RetargetAlmanac() {
   const game = useGame();
-  const a = game.state.legacy.carry?.active.almanac;
-  if (!a || a.used) return null;
-  const why = almanacBlocker(game.state);
+  const s = game.state;
+  const a = s.legacy.carry?.active.almanac;
+  if (!a) return null;
+  const all = almanacOptions(s);
+  const spent = a.retargeted === s.player.realm;
+  const options = (all.includes(a.itemId) ? all : [a.itemId, ...all]).map((id) => ({ id, text: ITEMS[id].name, disabled: id !== a.itemId && !!retargetBlocker(s, id) }));
   return (
-    <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
-      <button type="button" className="small" onClick={() => game.openAlmanac()} disabled={!!why}>
-        Open the almanac
-      </button>
-      {why && <span className="faint text-xs">{why}</span>}
+    <div className="col stack-1">
+      <Pick label="The almanac names" value={a.itemId} options={options} onPick={(id) => game.retargetAlmanac(id)} />
+      <span className="faint text-xs">{spent ? 'Written over once in this realm; the next realm lets you change it again.' : 'Changing it starts the count of three again. Once in each realm.'}</span>
     </div>
   );
 }
@@ -303,7 +305,7 @@ function ReadLetter() {
 /** What can be done this life with what the last one left. */
 const NOW_ACTIONS: Partial<Record<CarryPerk, ComponentType>> = {
   emptyChair: ReadLetter,
-  travelingAlmanac: OpenAlmanac,
+  travelingAlmanac: RetargetAlmanac,
   incenseAcrossLifetimes: GoBack,
 };
 
