@@ -246,6 +246,7 @@ describe('one cultivator across the website and Steam', () => {
     expect(m.place.returnSpot(next).spot).toBe('arrival');
   });
 
+  // 33 hours caught up on a late-game save, twice: slow by nature, like the engine's other long runs.
   it('case 7: both editions advanced offline: one write lands, the other is refused, kept and explained', async () => {
     const g = cultivator();
     const base = await m.cloud.pushCloudSave(USER, g.state, 0, null);
@@ -272,7 +273,7 @@ describe('one cultivator across the website and Steam', () => {
     const kept = m.save.exportString(web.state);
     expect(m.handoff.handoffOf(m.save.importString(kept)).identity).toBe(m.handoff.handoffOf(web.state).identity);
     expect(cloud!.state.time.offlineSec - offWeb0).toBe(m.game.MAX_OFFLINE_SEC);
-  });
+  }, 30_000);
 
   it('linking: a PC-only and an account cultivator are both kept until the player chooses', () => {
     const acct = [{ identity: 100, slot: 0 }];
