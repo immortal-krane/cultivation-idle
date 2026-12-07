@@ -151,9 +151,12 @@ export function readLetter(g: GameContext): string | null {
   const held = s.treasures.owned.some((o) => o.defId === c.defId) || s.treasures.leads.some((l) => l.defId === c.defId);
   let outcome: string;
   if (!held && regions.length) {
-    const regionId = regions[randInt(s.rng, 0, regions.length - 1)];
-    s.treasures.leads.push({ defId: c.defId, regionId, progress: 0, need: LEAD_KILLS });
-    outcome = `Your own hand, from a life before: “I never found ${def.name}.” It lies somewhere in ${regionName(regionId)}. Hunt there to find it.`;
+    // The steps already taken stand, where the region still leads (The Empty Chair, rework).
+    const kept = c.regionId && regions.includes(c.regionId) ? c.regionId : null;
+    const regionId = kept ?? regions[randInt(s.rng, 0, regions.length - 1)];
+    const progress = kept ? Math.min(LEAD_KILLS - 1, c.progress ?? 0) : 0;
+    s.treasures.leads.push({ defId: c.defId, regionId, progress, need: LEAD_KILLS });
+    outcome = `Your own hand, from a life before: “I never found ${def.name}.” It lies somewhere in ${regionName(regionId)}.${progress ? ` ${progress} of ${LEAD_KILLS} hunts there were already done: ${LEAD_KILLS - progress} more find it.` : ' Hunt there to find it.'}`;
   } else {
     const other = gainTreasureLead(g);
     outcome = `Your own hand, from a life before, about ${def.name}. Things have changed since it was written${other ? `; a line at the bottom points elsewhere: ${other}.` : ', and the trail it speaks of is gone.'}`;
@@ -216,6 +219,11 @@ export function settleKindness(g: GameContext, choiceId: string): string[] {
     k.discount = true;
     return ['🛒 15% off your next purchase from a wandering merchant'];
   }
+  if (choiceId === 'favor') {
+    k.favor = true;
+    return ['🎐 Held: your next wound is turned away'];
+  }
+  // An answer of the old kind, from before the favour could be held.
   const dao = highestOpenDaoPick(s);
   addComprehension(s, dao, KINDNESS_POINTS);
   return [`☯️ +${KINDNESS_POINTS} comprehension (${DAOS[dao].name})`];

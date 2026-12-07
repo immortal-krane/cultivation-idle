@@ -1,3 +1,6 @@
+import { moldFree, noteTrial } from './imprintBody';
+import { shapeFraction, shapeWakes } from './imprintExtras';
+import { forgedSession } from './imprintCraft';
 import { ITEMS } from '../../data/items';
 import { feedDaos } from './dao';
 import { atUnity } from './daoAbilities';
@@ -196,15 +199,18 @@ export function acquiredModifierSources(state: GameState): { source: string; mod
   if (fused) out.push(fused);
   for (const b of state.physique.bodies) {
     const def = ACQUIRED_BY_ID[b.id];
-    if (!def || b.stage <= 0) continue;
-    const f = STAGE_BONUS_FRACTION[b.stage] * affinity(state, def);
-    if (f <= 0) continue;
+    // The Body Remembers Its Shape (Imprint Tree): one gift of a body finished before wakes a grade early.
+    const early = shapeWakes(state, b.id);
+    if (!def || (b.stage <= 0 && !early)) continue;
+    const aff = affinity(state, def);
+    const f = STAGE_BONUS_FRACTION[b.stage] * aff;
+    if (f <= 0 && !early) continue;
     const spec = b.spec;
     out.push({
       source: `${def.name} (${PHYSIQUE_STAGE_NAMES[b.stage]}${spec ? `, specialised ${spec.steps}` : ''})`,
       modifiers: def.fullModifiers.map((m) => ({
         key: m.key,
-        value: m.value * f + (spec && spec.key === m.key ? m.value * affinity(state, def) * SPEC_STEP * spec.steps : 0),
+        value: m.value * shapeFraction(state, b.id, m.key, b.stage) * aff + (spec && spec.key === m.key ? m.value * aff * SPEC_STEP * spec.steps : 0),
       })),
     });
   }
@@ -383,7 +389,10 @@ export function tickTempering(g: GameContext, dt: number): void {
       return;
     }
     const focus = s.physique.focus;
-    for (const m of sessionCost(s, focus)) payCost(s, m.itemId, m.qty);
+    const cost = sessionCost(s, focus);
+    for (const m of cost) payCost(s, m.itemId, m.qty);
+    // Forged Body (Imprint Tree): a session paid for in the bound robe strengthens it.
+    if (cost.length) forgedSession(g);
     // Tempered organs feel the drain less (Organ Tempering, data/bodyRoad.ts).
     s.player.hp -= ((maxHp * TEMPER_HP_DRAIN_PCT) / 100) * roadDrainMult(s);
     const gain = progressPerSession(g);
@@ -542,6 +551,8 @@ export interface TrialPreview {
   reason: string | null;
   /** Past Grade 3, the materials the attempt spends. */
   cost: { itemId: string; qty: number; have: number }[];
+  /** Tempering Mold (Imprint Tree): this try's materials are waived. */
+  waived?: boolean;
 }
 
 export function trialPreview(g: GameContext, id: string | null = g.state.physique.focus): TrialPreview {
@@ -553,7 +564,9 @@ export function trialPreview(g: GameContext, id: string | null = g.state.physiqu
   const steady = b.stage >= 3 ? Math.min(TRIAL_STEADY_MAX, (b.fails ?? 0) * TRIAL_STEADY_PER_FAIL) : 0;
   const raw = TRIAL_CHANCE[b.stage] + (luck - 50) * 0.002 + (s.player.daoHeart - 50) * 0.002 + steady;
   const realmReq = gradeRealm(def, b.stage);
-  const cost = gradeTrialCost(b.stage).map((c) => ({ ...c, have: haveForCost(s, c.itemId) }));
+  // Tempering Mold (Imprint Tree): after two failures paid in full, one retry with its materials waived.
+  const waived = moldFree(s, b.id, b.stage) && gradeTrialCost(b.stage).length > 0;
+  const cost = waived ? [] : gradeTrialCost(b.stage).map((c) => ({ ...c, have: haveForCost(s, c.itemId) }));
   let reason: string | null = null;
   if (b.progress < gradeProgress(def, b.stage)) reason = 'Temper your body fully first';
   else if (s.player.realm < realmReq) reason = `Requires ${realmTitle(realmReq)}`;
@@ -561,7 +574,7 @@ export function trialPreview(g: GameContext, id: string | null = g.state.physiqu
     const short = cost.find((c) => c.have < c.qty);
     if (short) reason = `Needs ${short.qty} ${ITEMS[short.itemId].name} (you have ${short.have})`;
   }
-  return { chance: Math.max(0.01, Math.min(0.95, raw)), realmReq, ready: reason === null, reason, cost };
+  return { chance: Math.max(0.01, Math.min(0.95, raw)), realmReq, ready: reason === null, reason, cost, ...(waived && { waived }) };
 }
 
 export function attemptTrial(g: GameContext, id: string | null = g.state.physique.focus): boolean | null {
@@ -572,7 +585,10 @@ export function attemptTrial(g: GameContext, id: string | null = g.state.physiqu
   if (!preview.ready || !b || !def) return null;
   for (const c of preview.cost) payCost(s, c.itemId, c.qty);
   addStat(s, 'temperingTrials');
-  if (nextFloat(s.rng) < preview.chance) {
+  const stage = b.stage;
+  const passed = nextFloat(s.rng) < preview.chance;
+  if (noteTrial(s, b.id, stage, preview.cost.length > 0, !!preview.waived, !passed)) g.log(`🔥 Tempering Mold: two trials paid in full. Your next try at ${PHYSIQUE_STAGE_NAMES[stage + 1] ?? 'this grade'} asks no materials.`, 'info');
+  if (passed) {
     b.stage++;
     b.progress = 0;
     delete b.fails;

@@ -1,4 +1,5 @@
 import { MONSTERS, PATHS, realmLords, REGIONS, TECHNIQUE_LIST, TECHNIQUE_SLOTS, TECHNIQUES } from '../data/combat';
+import { repairImprints } from './systems/imprints';
 import { isRaceId } from '../data/races';
 import { BEAST_BY_ID } from '../data/beasts';
 import { DUNGEON_BY_ID } from '../data/dungeons';
@@ -1726,6 +1727,8 @@ function repair(state: GameState): void {
     state.log.forEach((e, i) => (e.id = i + 1));
   }
   repairCarry(state);
+  // The Imprint rework's records (systems/imprints.ts).
+  repairImprints(state);
   const fixed = repairContent(state);
   if (fixed.length) {
     const id = state.log.reduce((max, e) => Math.max(max, e.id), 0) + 1;

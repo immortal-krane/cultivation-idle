@@ -1,4 +1,5 @@
 import { refusedBy } from './disciplines';
+import { sectRankMult, sectStipendMult } from './imprintLife';
 import { tideContributionMult } from './heavensWill';
 import { sectGearShelf } from '../../data/sectGear';
 import { MONSTERS, REGIONS } from '../../data/combat';
@@ -140,7 +141,7 @@ export function sectModifierSource(state: GameState): { source: string; modifier
   const sect = currentSect(state);
   if (!sect) return null;
   const rank = SECT_RANKS[state.sect.rank];
-  return { source: `${sect.name} (${rank.name})`, modifiers: sect.modifiers.map((m) => ({ key: m.key, value: m.value * rank.mult })) };
+  return { source: `${sect.name} (${rank.name})`, modifiers: sect.modifiers.map((m) => ({ key: m.key, value: m.value * sectRankMult(state) })) };
 }
 
 /**
@@ -246,7 +247,7 @@ export function monthIndex(state: GameState): number {
 }
 
 export function stipendAmount(state: GameState): number {
-  return Math.round(STIPEND_BASE * Math.pow(4, state.player.realm) * SECT_RANKS[state.sect.rank].stipend);
+  return Math.round(STIPEND_BASE * Math.pow(4, state.player.realm) * sectStipendMult(state));
 }
 
 export function tickSect(g: GameContext): void {

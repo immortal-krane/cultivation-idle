@@ -1,4 +1,6 @@
 import { masked } from './maskFace';
+import { guardianTurns } from './imprintExtras';
+import { buildingPurse, payBuilding } from './imprintFortune';
 import {
   CAVE_HEAVEN_DENSITY,
   ABODE_LOCATION_BY_ID,
@@ -78,7 +80,7 @@ export function roomUpgradeCheck(state: GameState, id: RoomId): RoomUpgradeCheck
   const cost = roomUpgradeCost(room, level + 1);
   const cap = roomCap(state, room);
   if (level >= cap) return { ok: false, reason: `Your abode's grounds limit this room to level ${cap}: move somewhere richer, or expand them`, cost };
-  if (state.spiritStones < cost.stones) return { ok: false, reason: 'Not enough spirit stones', cost };
+  if (buildingPurse(state) < cost.stones) return { ok: false, reason: 'Not enough spirit stones', cost };
   const missing = cost.items.find((i) => haveForCost(state, i.itemId) < i.qty);
   if (missing) return { ok: false, reason: `Missing ${ITEMS[missing.itemId].name}`, cost };
   return { ok: true, cost };
@@ -91,7 +93,7 @@ export function upgradeRoom(g: GameContext, id: RoomId): boolean {
     if (check.reason) g.log(`Cannot expand the ${ROOM_BY_ID[id].name}: ${check.reason}.`, 'warning');
     return false;
   }
-  spendStones(s, check.cost.stones, 'Cave abode');
+  payBuilding(s, check.cost.stones);
   for (const i of check.cost.items) payCost(s, i.itemId, i.qty);
   s.abode.rooms[id] = roomLevel(s, id) + 1;
   addStat(s, 'roomUpgrades');
@@ -142,7 +144,7 @@ export function abodeModifierSources(state: GameState): { source: string; modifi
 export function expansionBlocker(state: GameState): string | null {
   const done = state.abode.expansions ?? 0;
   if (done >= MAX_EXPANSIONS) return 'The grounds are as wide as they will go';
-  if (state.spiritStones < expansionCost(done)) return 'Not enough spirit stones';
+  if (buildingPurse(state) < expansionCost(done)) return 'Not enough spirit stones';
   return null;
 }
 
@@ -150,7 +152,7 @@ export function expandGrounds(g: GameContext): boolean {
   const s = g.state;
   if (expansionBlocker(s)) return false;
   const done = s.abode.expansions ?? 0;
-  spendStones(s, expansionCost(done), 'Cave abode');
+  payBuilding(s, expansionCost(done));
   s.abode.expansions = done + 1;
   g.log(`🏗️ Your abode's grounds are widened. Every room can go a level higher (${s.abode.expansions} of ${MAX_EXPANSIONS}).`, 'success');
   g.invalidate();
@@ -292,6 +294,14 @@ export function tickAbode(g: GameContext): void {
   }
   if (raid.leavesAt === null) {
     if (now < raid.dueAt) return;
+    // Guardian at the Gate (Imprint Tree): the bonded beast turns the realm's first raid while you are secluded.
+    const guardian = guardianTurns(g);
+    if (guardian) {
+      const text = `${guardian} stood at your door while you were sealed away, and the ${raiderKind(raid).party} turned back.`;
+      g.log(`🐾 ${text}`, 'success');
+      repelled(g, text);
+      return;
+    }
     if (nextFloat(s.rng) < holdChance(s)) {
       const got = raidSpoils(g, 2);
       const guard = abodeGuard(s);

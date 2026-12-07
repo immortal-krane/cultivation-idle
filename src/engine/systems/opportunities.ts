@@ -1,4 +1,5 @@
 import { declineKindness, noteKindDeed, offerKindness, offerRoad, settleKindness } from './carryVisits';
+import { earnRescue } from './imprintLife';
 import { noteDeclined, notePlace } from './carryRecords';
 import { regionName } from './place';
 import { KINDNESS_ID } from '../../data/carry';
@@ -39,6 +40,7 @@ import { echoFill, echoWaiting, meetEcho, settleEcho } from './lifeEchoes';
 import { teachHermitArt } from './roads';
 import { witness } from './natures';
 import { wallClock } from '../clock';
+import { fateCandidates, forkDue, keepAppointment, offerFork } from './imprintFortune';
 
 // Opportunities (机缘). See docs/SPEC.md (M1.5) §2 and docs/SPEC.md (M4) §3–4.
 
@@ -130,14 +132,31 @@ export function discoverOpportunity(g: GameContext, source: OpportunitySource, n
       (!o.echo || echoWaiting(s, o.echo) !== null),
   );
   if (!candidates.length) return false;
+  // An Appointment with Fate (Imprint Tree): the draw comes from the family asked of, when it can.
+  const fate = fateCandidates(s, candidates);
   // The encounters written for your own band come first; the early ones still turn up, less often,
   // unless they are about the people in your life, who never stop mattering.
   const base = (o: (typeof candidates)[number]) => (o.minRealm < s.player.realm - 4 && !o.rival && !o.companion ? o.weight * 0.1 : o.weight);
   // One long unmet comes up more often the longer it waits (catchUpFactor): rare stays rare, never lost.
   const drought = (s.opportunities.drought ??= {});
-  const total = candidates.reduce((sum, o) => sum + base(o), 0);
-  const def = weightedPick(s.rng, candidates, (o) => base(o) * catchUpFactor(drought[o.id] ?? 0, base(o) / total));
+  const pool = fate.list;
+  const total = pool.reduce((sum, o) => sum + base(o), 0);
+  const def = weightedPick(s.rng, pool, (o) => base(o) * catchUpFactor(drought[o.id] ?? 0, base(o) / total));
   for (const o of candidates) drought[o.id] = o === def ? 0 : (drought[o.id] ?? 0) + 1;
+  if (fate.kept) {
+    keepAppointment(s);
+    g.log(`🌟 Fate keeps its appointment.`, 'info');
+  }
+  // Fork in the Road (Imprint Tree): the realm's first ordinary find is one of two, and you choose.
+  if (forkDue(s, def)) {
+    const others = pool.filter((o) => o !== def && forkDue(s, o));
+    if (others.length) {
+      const other = weightedPick(s.rng, others, (o) => base(o));
+      offerFork(g, def, other);
+      addStat(s, 'opportunitiesFound');
+      return true;
+    }
+  }
   let rivalId: string | null = null;
   if (def.rival) {
     const rivals = eligibleRivals(s, def.rival);
@@ -494,6 +513,9 @@ export function resolveOpportunity(g: GameContext, uid: number, choiceId: string
   const gained = applyOutcome(g, outcome, inst);
   if (inst.id === KINDNESS_ID) gained.push(...settleKindness(g, choice.id));
   noteKindDeed(s, inst, choice.id, success);
+  // Gentle Fate (Imprint Tree): a kindness to someone with a name earns a rescue.
+  const kind = success && s.legacy.carry?.life.deeds?.find((d) => d.key === `${s.legacy.lives + 1}:${inst.uid}`);
+  if (kind) earnRescue(g, kind.who);
   notePlace(s, inst.id, inst.uid, choice.id, success, regionName(s.map.regionId));
   settleEcho(s, inst.echo);
   s.opportunities.inbox = s.opportunities.inbox.filter((o) => o.uid !== uid);

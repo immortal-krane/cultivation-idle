@@ -3,13 +3,15 @@
 //
 // systems/legacy.ts imports this for rebirth, so it must not reach back there, or to the page unlocks.
 
-import { INCENSE_PLACES, ALMANAC_EVERY, ALMANAC_KINDS, MOUNTAIN_SEC, BONES_FORGIVE, BONES_QUICK, BONES_QUICK_UNTIL, type BonesWay, BOSSES_REMEMBERED, TRUTH_POINTS, TRUTHS_PER_LIFE, OFF_HAND_MULT, OFF_HAND_SHARE, DISCIPLE_TASK, KIND_DEEDS, VERSE_CAP, VERSE_SHARE, WALL_REFUND_SHARE, MARGIN_EXTRA, type CarryPerk, type DiscipleTask } from '../../data/carry';
+import { MARGIN_BATCHES } from '../../data/imprints';
+import { marginIngredient } from './imprintCraft';
+import { INCENSE_PLACES, ALMANAC_EVERY, ALMANAC_KINDS, MOUNTAIN_SEC, BONES_FORGIVE, BONES_QUICK, BONES_QUICK_UNTIL, type BonesWay, BOSSES_REMEMBERED, TRUTH_POINTS, TRUTHS_PER_LIFE, OFF_HAND_MULT, OFF_HAND_SHARE, DISCIPLE_TASK, KIND_DEEDS, VERSE_CAP, VERSE_SHARE, type CarryPerk, type DiscipleTask } from '../../data/carry';
 import { HABITS, habitOf } from '../../data/bossHabits';
 import { MONSTERS, PATHS } from '../../data/combat';
 import { REALMS } from '../../data/realms';
 import type { PathId } from '../../data/types';
 import { levelFromXp } from '../xp';
-import { ALL_DAO_ORDER, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
+import { ALL_DAO_ORDER, DAOS, daoCategory, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { DISCIPLE_BACKGROUNDS } from '../../data/discipleStories';
 import { ITEMS } from '../../data/items';
 import { PERK_BY_ID } from '../../data/legacy';
@@ -354,11 +356,21 @@ export function nextCarry(old: GameState): CarryState | undefined {
   const twins = carries(old, 'twinReflections') ? chosenTwins(old) : null;
   if (twins) active.twins = { daos: twins };
   const chair = carries(old, 'emptyChair') ? chosenChair(old) : null;
-  if (chair) active.chair = { defId: chair };
+  if (chair) {
+    // The trail's steps already taken are kept, and where it led (The Empty Chair, rework).
+    const lead = old.treasures.leads.find((l) => l.defId === chair);
+    active.chair = { defId: chair, ...(lead ? { progress: lead.progress, regionId: lead.regionId } : {}) };
+  }
   const gate = carries(old, 'nameOnGate') ? gateSect(old) : null;
   if (gate) active.gate = { sectId: gate };
   const seed = carries(old, 'lastGoodSeed') ? picks(old).seed : undefined;
   if (seed) active.seed = { itemId: seed };
+  // The rework's choices for the next life (systems/imprintLife.ts): taken up as it begins.
+  const ip = picks(old).imp;
+  if (ip?.manual && (old.legacy.perks.rememberedManuals ?? 0) > 0 && old.player.learnedManuals.includes(ip.manual)) (active.imp ??= {}).manual = ip.manual;
+  if (ip?.layout && (old.legacy.perks.soulBoundAbode ?? 0) > 0) (active.imp ??= {}).layout = ip.layout;
+  // The Heirloom Chest: the piece sealed leaves this life's ring and waits for the next.
+  if (ip?.heirloom && (old.legacy.perks.heirloomChest ?? 0) > 0) (active.imp ??= {}).heirloom = { item: ip.heirloom };
   return old.legacy.carry || Object.keys(active).length ? { life: {}, picks: {}, active } : undefined;
 }
 
@@ -376,11 +388,11 @@ export function nextLifeLine(state: GameState, perk: CarryPerk): { ready: boolea
   switch (perk) {
     case 'wallRemembers':
       return state.legacy.highestRealm > 0 || state.player.realm > 0
-        ? will(`A failed breakthrough into any realm up to ${realmTitle(Math.max(state.legacy.highestRealm, state.player.realm))} gives back half the Qi it took, once a realm.`)
+        ? will(`A failed breakthrough into any realm up to ${realmTitle(Math.max(state.legacy.highestRealm, state.player.realm))} gives back all the Qi it took, the first failure at each realm.`)
         : none('Break into a realm past the first.');
     case 'unfinishedVerse': {
       const v = chosenVerse(state);
-      return v ? will(`The verse of the ${DAOS[v.id].name}: +${v.points} comprehension on your first gain once it wakes.`) : none('Earn comprehension in a Dao you have not mastered.');
+      return v ? will(`The verse of the ${DAOS[v.id].name}: +${v.points} comprehension, a third at each of your first three genuine insights once it wakes.`) : none('Earn comprehension in a Dao you have not mastered.');
     }
     case 'familiarOpponent': {
       const id = chosenFamiliar(state);
@@ -389,7 +401,10 @@ export function nextLifeLine(state: GameState, perk: CarryPerk): { ready: boolea
     case 'mastersMargin': {
       const id = chosenMargin(state);
       const recipe = LOST_RECIPES.find((r) => r.id === id);
-      return recipe ? will(`${recipe.name}: your first batch makes ${MARGIN_EXTRA} more ${ITEMS[recipe.outputs[0].itemId].name}.`) : none('Make a batch of a lost recipe.');
+      const back = recipe ? marginIngredient(recipe) : null;
+      return recipe
+        ? will(`${recipe.name}: your first ${MARGIN_BATCHES} batches each give back ${back ? `${back.qty}× ${ITEMS[back.itemId].name}` : 'their dearest ingredient'}.`)
+        : none('Make a batch of a lost recipe.');
     }
     case 'unpaidKindness': {
       const d = chosenKindness(state);
@@ -425,7 +440,10 @@ export function nextLifeLine(state: GameState, perk: CarryPerk): { ready: boolea
     }
     case 'twinReflections': {
       const t = chosenTwins(state);
-      return t ? will(`The ${DAOS[t[0]].name} and the ${DAOS[t[1]].name}: whichever wakes first brings the other up beside it.`) : none('Master two Daos in one life.');
+      if (!t) return none('Master two Daos in one life.');
+      // What the pairing brings forward: each would wake on its own at its category's realm.
+      const opens = (id: DaoId) => `${DAOS[id].name} wakes at ${realmTitle(daoCategory(id).opensAt)}`;
+      return will(`The ${DAOS[t[0]].name} and the ${DAOS[t[1]].name}: whichever wakes first brings the other up beside it. On their own, the ${opens(t[0])} and the ${opens(t[1])}.`);
     }
     case 'emptyChair': {
       const id = chosenChair(state);
@@ -469,17 +487,31 @@ export function thisLifeLine(state: GameState, perk: CarryPerk): { used: boolean
       if (state.legacy.highestRealm <= 0) return null;
       return {
         used: false,
-        text: `Half the Qi of a failed breakthrough comes back (${Math.round(WALL_REFUND_SHARE * 100)}%), once for each realm up to ${realmTitle(state.legacy.highestRealm)}.${
+        text: `The first failed breakthrough at each realm up to ${realmTitle(state.legacy.highestRealm)} gives back all the Qi it took; pills, time and injuries still count.${
           realms.length ? ` Used for ${realms.map(realmTitle).join(', ')}: ${amount(a.wall!.refunded)} Qi back.` : ''
         }`,
       };
     }
     case 'unfinishedVerse':
-      return a.verse ? { used: !!a.verse.used, text: a.verse.used ? `The verse of the ${DAOS[a.verse.dao].name} gave ${a.verse.points} comprehension.` : `+${a.verse.points} comprehension on your first gain in the ${DAOS[a.verse.dao].name}, once it wakes.` } : null;
+      return a.verse
+        ? {
+            used: !!a.verse.used,
+            text: a.verse.used
+              ? `The verse of the ${DAOS[a.verse.dao].name} gave ${a.verse.points} comprehension.`
+              : `+${a.verse.points} comprehension in the ${DAOS[a.verse.dao].name}, a third at each genuine insight once it wakes (${a.verse.left ?? 3} of 3 to come).`,
+          }
+        : null;
     case 'familiarOpponent':
       return a.familiar ? { used: !!a.familiar.used, text: a.familiar.used ? `You undid the first showing of ${bossName(a.familiar.monsterId)}’s habit.` : `${bossName(a.familiar.monsterId)}: its habit will fail the first time it would show.` } : null;
     case 'mastersMargin':
-      return a.margin ? { used: !!a.margin.used, text: a.margin.used ? `Your first batch of ${recipeName(a.margin.recipe)} made more.` : `${recipeName(a.margin.recipe)}: your first batch makes more.` } : null;
+      return a.margin
+        ? {
+            used: !!a.margin.used,
+            text: a.margin.used
+              ? `Your first ${MARGIN_BATCHES} batches of ${recipeName(a.margin.recipe)} gave back their dearest ingredient.`
+              : `${recipeName(a.margin.recipe)}: ${MARGIN_BATCHES - (state.legacy.carry?.life.imp?.margin ?? 0)} more batches give back their dearest ingredient.`,
+          }
+        : null;
     case 'unpaidKindness': {
       const k = a.kindness;
       if (!k) return null;

@@ -1,4 +1,5 @@
 import { onHarvested } from './namedRoots';
+import { noteReplanted, replantsNow, tendedByHand } from './imprintLife';
 import { gatherToolBonus } from './enchanting';
 import { bestFertiliser, feedTree, fertiliserOn, fertiliserYield, gardenTopYield, tickGarden } from './garden';
 import { FERTILISER_BY_ID } from '../../data/garden';
@@ -64,6 +65,7 @@ export function plant(g: GameContext, index: number, cropId: string, silent = fa
   }
   s.farming.plots[index] = { crop: cropId, growthSec: 0, fertilized: false };
   rootSown(s, index);
+  if (!silent) tendedByHand(s, index);
   return true;
 }
 
@@ -138,7 +140,10 @@ export function harvest(g: GameContext, index: number): boolean {
     if (s.farming.auto) fertiliseBest(g, index, crop);
     return true;
   }
-  if (s.farming.auto && itemCount(s, crop.seed) > 0 && plant(g, index, crop.id, true)) {
+  // Patient Fields (Imprint Tree): sown again from your own seed while you cultivate, once a field.
+  const patient = !s.farming.auto && replantsNow(s, index);
+  if ((s.farming.auto || patient) && itemCount(s, crop.seed) > 0 && plant(g, index, crop.id, true)) {
+    if (patient) noteReplanted(s, index);
     fertiliseBest(g, index, crop);
   } else if (s.farming.auto) {
     // Left empty for want of seed: the field remembers what it grew, so it can say why it stopped.
@@ -193,6 +198,6 @@ export function tickFarming(g: GameContext, dt: number): void {
     // A Verdant Spirit rooted beside it while cultivating (roadmap stage 63).
     const quick = (1 + (fertiliserOn(plot)?.speedPct ?? 0) / 100) * rootGrowthMult(s, i);
     plot.growthSec = Math.min(growthTarget(crop), plot.growthSec + dt * rate * quick);
-    if (s.farming.auto && plot.growthSec >= growthTarget(crop)) harvest(g, i);
+    if ((s.farming.auto || replantsNow(s, i)) && plot.growthSec >= growthTarget(crop)) harvest(g, i);
   }
 }

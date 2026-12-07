@@ -23,7 +23,8 @@ import { PERMANENT_SEC } from './circulation';
 import { damageReduction } from './combat';
 import { onPartnerTribulation, partnerDef, tribulationAbsorb } from './companions';
 import { feedDaos, gainInsight } from './dao';
-import { readyThisLife, spendThisLife } from './carryRecords';
+import { impNow, impOf, onceIn, owns } from './imprints';
+import { ROD_MORE } from '../../data/imprints';
 import { addItem, healAmount as itemHealAmount, itemCount, removeItem } from './inventory';
 import { karmaHeartDemonBonus } from './karma';
 import { spendPearl, stormInscribed, stormPearlReady, takeInscription } from './races';
@@ -228,7 +229,12 @@ export interface StormSetup {
   pearl?: boolean;
   /** A Paper Spirit's inscribed warding talisman: it takes a talisman's share of the first bolt, on top of any other. */
   paper?: boolean;
+  /** Lightning Rod (Lightning Remembered): the storm's first warding talisman turns half as much again. */
+  rod?: boolean;
 }
+
+/** A warding talisman's share of a bolt: the first of a storm turns more under Lightning Rod. */
+export const talismanAbsorb = (first: boolean, rod: boolean | undefined) => TALISMAN_ABSORB * (first && rod ? 1 + ROD_MORE : 1);
 
 /** How much stronger heaven makes this storm for a body of this much health, at the realm it is leaving. */
 export function stormMeasure(maxHp: number, fromRealm: number): number {
@@ -277,6 +283,7 @@ export function stormSetup(g: GameContext, targetRealm: number): StormSetup {
     forcedDemon: !trib.heartDemon && steps >= DEMON_STEP,
     pearl: stormPearlReady(s),
     paper: stormInscribed(s),
+    rod: owns(s, 'tribulationMemory'),
   };
 }
 
@@ -311,7 +318,7 @@ export function simulateLightning(rng: RngState, st: StormSetup, wrath?: number)
     let damage = boltDamage(st, i, storm * jitter);
     const talisman = talismans > 0;
     if (talisman) {
-      damage *= 1 - TALISMAN_ABSORB;
+      damage *= 1 - talismanAbsorb(talismans === st.talismans, st.rod);
       talismans--;
     }
     if (i === 0 && st.paper) damage *= 1 - TALISMAN_ABSORB;
@@ -521,12 +528,7 @@ function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: Bo
   if (st.hermitCut) spendFavour(g, 'swordHermit', 'his sword met the lightning beside yours.');
   spendFavour(g, 'theOneWhoReturned', 'you walked into heaven’s storm knowing what was in it.');
   if (!sim.survived) {
-    // Ashes of the Storm (Imprint Tree): once a life, a ward the failed storm burned is found whole.
-    if (sim.bolts.some((b) => b.talisman) && readyThisLife(s, 'ashesOfStorm')) {
-      spendThisLife(s, 'ashesOfStorm');
-      addItem(s, TALISMAN_ID, 1);
-      g.log('⚱️ In the ashes of the storm, one warding talisman is still whole.', 'success');
-    }
+    ashesOfStorm(g, targetRealm, st, sim.bolts);
     failTribulation(g, `Bolt ${sim.bolts.length} of ${st.bolts} strikes you down.`);
     onPartnerTribulation(g, false);
     return report;
@@ -650,8 +652,9 @@ export function strikeStorm(g: GameContext, graze: boolean, at: { x: number; z: 
     storm.treasuresUsed.push(storm.raised);
     storm.raised = null;
   }
+  const firstWard = !storm.pearl;
   const talisman = removeItem(s, TALISMAN_ID, 1);
-  if (talisman) damage *= 1 - TALISMAN_ABSORB;
+  if (talisman) damage *= 1 - talismanAbsorb(firstWard, owns(s, 'tribulationMemory'));
   // A Paper Spirit's inscribed warding talisman meets the first bolt as well.
   if (i === 0 && !storm.paperFired && takeInscription(s, 'storm')) {
     storm.paperFired = true;
@@ -762,6 +765,29 @@ function takeSetback(g: GameContext, share: number): void {
   if (keeps > 0) g.log(`Your soul holds: ${keeps}% of what heaven would have taken stays with you.`, 'info');
   if (capped < p.cultivation * share - 1e-9) g.log(`Heaven takes ${setbackCapHours(p.realm + 1)} hours of your cultivation, not the ${Math.round(share * 100)}% it once did.`, 'info');
   p.cultivation -= lost;
+}
+
+/**
+ * Ashes of the Storm (Imprint Tree): once a realm, half the warding talismans a failed storm burned
+ * (rounded up) are found whole, and the chronicle says what broke you and what would change the rematch.
+ */
+function ashesOfStorm(g: GameContext, targetRealm: number, st: StormSetup, bolts: BoltResult[]): void {
+  const s = g.state;
+  if (!owns(s, 'ashesOfStorm') || impNow(s).ashes?.includes(s.player.realm)) return;
+  const imp = impOf(s);
+  imp.ashes = onceIn(imp.ashes, s.player.realm);
+  const burned = bolts.filter((b) => b.talisman).length;
+  const back = Math.ceil(burned / 2);
+  if (back > 0) addItem(s, TALISMAN_ID, back);
+  const last = bolts[bolts.length - 1];
+  const needs = tribulationNeeds(g, targetRealm);
+  const advice =
+    burned < st.bolts
+      ? `Bring a warding talisman for every bolt (${st.bolts}; you burned ${burned}).`
+      : needs.resistForSure
+        ? `Raise your tribulation resistance toward ${needs.resistForSure}% (you stood at ${needs.resistNow}%).`
+        : 'Bring healing pills for the later bolts, which strike hardest.';
+  g.log(`⚱️ Ashes of the Storm: ${back > 0 ? `${back} warding ${back === 1 ? 'talisman is' : 'talismans are'} still whole. ` : ''}Bolt ${last?.index !== undefined ? last.index + 1 : bolts.length} of ${st.bolts} broke you for ${last?.damage ?? 0}. ${advice}`, 'info');
 }
 
 function failTribulation(g: GameContext, reason: string): void {

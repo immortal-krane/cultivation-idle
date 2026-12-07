@@ -213,6 +213,155 @@ export interface CarriedDisciple {
   daoPercent?: number;
 }
 
+/**
+ * The mechanics the ranked Imprint nodes open at their first rank (the rework's second pass,
+ * engine/systems/imprints.ts), for the life being lived. Every field is optional and checked on load.
+ */
+export interface ImprintLife {
+  /** Overflowing Dantian: Qi banked past a full stage, for the next breakthrough, and the most it holds now. */
+  bank?: number;
+  bankCap?: number;
+  /** Heart of the Furnace: the next failed breakthrough roll burns the bank for a second. */
+  furnaceArmed?: boolean;
+  /** Ashes of the Storm: realms whose failed storm has given back talismans. */
+  ashes?: number[];
+  /** Still Waters: realms whose first seclusion has calmed the turbulence. */
+  still?: number[];
+  /** Clear as Jade: the twice-rolled refining trial of this life is spent. */
+  jade?: boolean;
+  /** A Question Worth Asking: the Dao asked of, from which realm, and the insights doubled in `realm`. */
+  question?: { dao: DaoId; from: number; realm: number; used: number; was?: DaoId };
+  /** Qi and Truth: the Dao chosen after this realm's first breakthrough, and its charges left. */
+  truth?: { dao: DaoId; realm: number; left: number };
+  /** Mirror Answers: a changed answer's doubled hour, waiting for you to meditate. */
+  mirrorHour?: boolean;
+  /** Know Your Demon: demons lost to, each with whether an answer is prepared for its rematch. */
+  demons?: Record<string, boolean>;
+  /** A Gate Worn Thin: failures on each gate since its last free try, and free tries waiting. */
+  gates?: Record<string, { fails: number; free: number }>;
+  /** Lightning Rod: the next storm's first talisman is set to turn more. */
+  rod?: boolean;
+  /** Iron Before Flesh: ordinary fights left with the shield of the last major breakthrough. */
+  iron?: number;
+  /** Tempering Mold: paid failures at each trial since its last free retry, and free retries waiting. */
+  mold?: Record<string, { fails: number; free: number }>;
+  /** Apprentice's Notebook: the profession chosen and the recipes stamped. */
+  notebook?: { skill: string; recipes: string[] };
+  /** Gather to Order: the ingredient, how many are wanted, and the gatherings counted. */
+  order?: { itemId: string; want: number; count: number };
+  /** A Maker's Mark: crafts of each recipe in a row below the quality wanted. */
+  marks?: Record<string, number>;
+  /** A Day at the Kiln: the recipe and its completions in a row. */
+  kiln?: { recipe: string; run: number };
+  /** The Master's Margin: batches of the noted recipe that have given back. */
+  margin?: number;
+  /** Fork in the Road: realms whose first encounter was chosen from two. */
+  forks?: number[];
+  /** An Appointment with Fate: realms whose appointment is spent, and the family it waits on. */
+  fate?: { realms: number[]; family?: string };
+  /** Seasoned Meridians: the pill family chosen, and the realms its first dose was free. */
+  meridians?: { family: string; realms: number[] };
+  /** Remembered Scriptures: the manual to take up as soon as you can. */
+  manual?: string;
+  /** Enlightened Soul: the two Daos bound for this life. */
+  bound?: [DaoId, DaoId];
+  /** Grandmaster's Legacy: the signature recipe, and the realms its masterwork was made in. */
+  signature?: { recipe: string; realms: number[] };
+  /** Heart of the Furnace: realms whose second roll is spent. */
+  furnace?: number[];
+  /** Mind over Flesh: whether the barrier rises by itself. */
+  mindAuto?: boolean;
+  /** Forged Body: the robe bound, its paid tempering sessions in it, and the strength it has taken. */
+  forged?: { item: string; sessions: number; gains: number };
+  /** Lucky Hands: recipes already made once this life. */
+  lucky?: string[];
+  /** Gentle Fate: a rescue earned and not yet used. */
+  rescue?: boolean;
+  /** Patient Fields: fields to sow again with your own seed after the harvest. */
+  replant?: boolean;
+  /** Incense Across Lifetimes: realms whose rest stop has been used. */
+  rest?: number[];
+  /** Name on the Gate: the privilege chosen. */
+  privilege?: 'hall' | 'commission';
+  /** The Road Not Taken: the encounter called back this life. */
+  recalled?: boolean;
+  /** One More Bid: a second seller's lot held until the next visit. */
+  reserve?: { kind: 'item' | 'treasure'; lot: string; qty: number; price: number };
+  /** Fork in the Road: the two encounters offered, waiting for your choice. */
+  forkOffer?: { realm: number; offers: string[] };
+  /** Ancestral Physique: the body asleep in the blood by choice, sure to wake at the first breakthrough. */
+  ancestral?: string;
+  /** Hidden Inheritance: credit toward cave rooms and the grounds, kept apart from stones. */
+  credit?: number;
+  /** Ageless: the age the final retreat was offered at, and whether it has been answered. */
+  retreatAt?: number;
+  retreatTaken?: boolean;
+  /** Patient Fields: fields sown again from your seed, each once until tended by hand. */
+  replanted?: number[];
+  /** Borrowed Dawn: how the first hour away is spent, and the breakthrough chance it set aside. */
+  dawn?: 'progress' | 'stability';
+  dawnPrep?: number;
+  /** The Spare Pill: armed for the next breakthrough, and the realms a pill was kept in. */
+  spareArmed?: boolean;
+  spare?: number[];
+  /** A Third Answer: realms whose riddle was drawn again. */
+  thirdAnswer?: number[];
+  /** Dao in the Workshop: the Dao bound to a craft for this life, and the crafts that taught it this realm. */
+  workshop?: { dao: DaoId; skill: string; realm: number; count: number };
+  /** The Body Remembers Its Shape: the finished body rebuilt, and the bonus it wakes a grade early. */
+  shape?: { body: string; key: string };
+  /** A Rival Worth Keeping: the partner marked, and the realms sparred in. */
+  sparring?: { rival: string; realms: number[] };
+  /** Salvage the Prototype: realms a piece was salvaged in. */
+  salvaged?: number[];
+  /** Master and Apprentice: the recipe, units left, and seconds into the next. */
+  apprentice?: { recipe: string; left: number; progress: number };
+  /** Returning Customer: the merchant chosen, and the listing held for you until their next visit. */
+  customer?: { merchant: string; hold?: { itemId: string; qty: number; price: number; visit: number } };
+  /** Guardian at the Gate: realms the bonded beast turned a raid in. */
+  guarded?: number[];
+}
+
+/** Chosen in this life for the next by the rework's mechanics (engine/systems/imprints.ts). */
+export interface ImprintPicks {
+  /** Remembered Scriptures: the manual the next life takes up as soon as it can. */
+  manual?: string;
+  /** Soul-Bound Abode: the name of the saved furniture layout the next life opens on. */
+  layout?: string;
+  /** The Heirloom Chest: the weapon or tool sealed for the next life. */
+  heirloom?: string;
+}
+
+/** What the life before delivered for the rework's mechanics. */
+export interface ImprintActive {
+  /** Remembered Arts: each path's belt of the life before, put back as its arts become usable. */
+  belts?: Partial<Record<PathId, (string | null)[]>>;
+  /** Off Hand: the second path's belt of the life before. */
+  offBelt?: { path: PathId; belt: (string | null)[] };
+  /** The Heirloom Chest: the item sealed, given at its equip gate. */
+  heirloom?: { item: string; given?: boolean };
+  /** Remembered Scriptures and Soul-Bound Abode: the manual and the layout taken up at birth. */
+  manual?: string;
+  layout?: string;
+}
+
+/** Across every life: what the rework's mechanics remember (legacy.marks). */
+export interface ImprintMarks {
+  /** The finest Foundation and Golden Core any life held, as grade ids. */
+  foundation?: string;
+  core?: string;
+  /** Scars into Scripture: wounds healed by time, never again as long. */
+  healed?: string[];
+  /** Walk Beside My Shadow: the highest level each path reached in any life. */
+  paths?: Record<string, number>;
+  /** Ancestral Physique: physiques awakened in any life. */
+  physiques?: string[];
+  /** Ageless: the final retreat has been taken (once, ever, a life). */
+  retreatLife?: number;
+  /** The Body Remembers Its Shape: bodies finished to the top in any life. */
+  finished?: string[];
+}
+
 /** What a life carries forward (engine/systems/carry.ts). Absent until something is first recorded. */
 export interface CarryState {
   /** Deeds of the life being lived, which the next one may answer to. */
@@ -246,6 +395,8 @@ export interface CarryState {
     hunt?: { monsterId: string; itemId: string; dry: number };
     /** Child of Heaven: realms whose Heaven's Favour is spent, and the boss drop it is waiting on. */
     heaven?: { realms: number[]; mark?: { monsterId: string; itemId: string; realm: number } };
+    /** The ranked nodes' mechanics (engine/systems/imprints.ts). */
+    imp?: ImprintLife;
   };
   /** Chosen in this life for the next. Anything left unchosen takes the latest. */
   picks: {
@@ -265,15 +416,17 @@ export interface CarryState {
     bones?: { body: string; way: BonesWay };
     almanac?: string;
     incense?: string;
+    imp?: ImprintPicks;
   };
   /** What the life before delivered into this one, each with whether it has been used. */
   active: {
     /** Realms whose wall has already given back, this life. */
     wall?: { realms: number[]; refunded: number; last?: { realm: number; qi: number } };
-    verse?: { dao: DaoId; points: number; used?: boolean };
+    /** The Unfinished Verse: the bank, given back a third at a time over `left` genuine gains. */
+    verse?: { dao: DaoId; points: number; used?: boolean; left?: number };
     familiar?: { monsterId: string; used?: boolean };
     margin?: { recipe: string; used?: boolean };
-    kindness?: { deed: KindDeed; status: 'waiting' | 'offered' | 'used'; notBefore?: number; chosen?: string; discount?: boolean };
+    kindness?: { deed: KindDeed; status: 'waiting' | 'offered' | 'used'; notBefore?: number; chosen?: string; discount?: boolean; favor?: boolean };
     disciple?: { who: CarriedDisciple; used?: boolean; outcome?: string };
     /** Incense Across Lifetimes: a village or caravan of the life before, to go back to once. */
     incense?: { id: string; helped: boolean; place: string; answer?: IncenseAnswer };
@@ -284,7 +437,7 @@ export interface CarryState {
     /** Twin Reflections: two Daos mastered in the life before; the first to wake brings the other with it. */
     twins?: { daos: [DaoId, DaoId]; used?: boolean; woke?: DaoId };
     /** The Empty Chair: a letter in the abode about a treasure lead the life before was following. */
-    chair?: { defId: string; read?: boolean; outcome?: string };
+    chair?: { defId: string; read?: boolean; outcome?: string; progress?: number; regionId?: string };
     /** Name on the Gate: the sect the life before died an Elder of, which opens to you another way once. */
     gate?: { sectId: string; used?: boolean };
     /** Last Good Seed: a seed of the life before, given once farming opens. */
@@ -299,6 +452,7 @@ export interface CarryState {
     breath?: { held: Omit<SeclusionState, 'pendingReport'>; servedDays: number };
     /** The perks good once a life that this life has used (Ashes of the Storm and the like). */
     spent?: CarryPerk[];
+    imp?: ImprintActive;
   };
 }
 
@@ -310,6 +464,8 @@ export interface LegacyState {
   seasonal: boolean;
   /** What a life carries forward (engine/systems/carry.ts). */
   carry?: CarryState;
+  /** What the Imprint nodes' mechanics remember across every life (engine/systems/imprints.ts). */
+  marks?: ImprintMarks;
   /** Rings of Karma (systems/karmaRings.ts): karma moved each way, in every life. Never shrinks. */
   karmaRings: { merit: number; sin: number };
   /**
@@ -1439,6 +1595,8 @@ export interface DefeatReport {
 }
 
 export interface CombatState {
+  /** The Imprint nodes in this fight (systems/imprintBody.ts): the shield pool, Mind over Flesh's barrier, what is spent. */
+  imp?: { met?: boolean; shield?: number; barrier?: number; opened?: boolean; frame?: boolean; mindUsed?: boolean; familiar?: boolean };
   /** A blade poison on your blade (roadmap stage 58, data/refined.ts): which, and the blows it has left. */
   coat?: { itemId: string; blows: number } | null;
   /** This foe's fight so far (FightTally); absent in a fight saved before it was kept. */
@@ -2200,6 +2358,8 @@ export interface AuctionLotState {
   youBid?: boolean;
   /** One More Bid's second seller: the same goods at their opening price, nobody else in the room. */
   second?: boolean;
+  /** One More Bid: a second seller's lot held over from the hall before; never held again. */
+  reserved?: boolean;
 }
 
 export interface ConsignmentState {

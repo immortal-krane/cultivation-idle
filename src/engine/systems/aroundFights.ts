@@ -1,3 +1,5 @@
+import { scarKnown } from './imprintBody';
+import { favourTurnsWound } from './imprintFortune';
 import {
   ADVICE_UNTIL_REALM,
   CRACKED_COST_PCT,
@@ -24,8 +26,7 @@ import { monsterDuelStats } from './quickFight';
 import { playerDuelStats } from './rivals';
 import { senseMargin } from './sense';
 import { inSeclusion } from './seclusion';
-import { carryOf, readyThisLife, spendThisLife } from './carryRecords';
-import { SCRIPTURE_WOUNDS } from '../../data/carry';
+import { carryOf } from './carryRecords';
 
 // Before and after the fight (roadmap stage 61, Release 2; data/aroundFights.ts). combat.ts calls
 // these as a foe stands before you, as blows land, and as a fight ends.
@@ -91,12 +92,12 @@ export function takeWound(g: GameContext, id: WoundId, sec: number, why: string)
     had.remainingSec = Math.max(had.remainingSec, sec);
     return;
   }
-  // Scars into Scripture (Imprint Tree): once a life, a wound healed from before comes back for half as long.
+  // An Unpaid Kindness (Imprint Tree): a favour held turns the wound away.
+  if (favourTurnsWound(g, w.name)) return;
+  // Scars into Scripture (Imprint Tree): a wound you once healed from by time comes back for half as long, always.
   const life = carryOf(s).life;
-  const known = (life.wounds ??= []).includes(id);
-  if (!known) life.wounds.push(id);
-  if (known && (SCRIPTURE_WOUNDS as readonly string[]).includes(id) && readyThisLife(s, 'scarsIntoScripture')) {
-    spendThisLife(s, 'scarsIntoScripture');
+  if (!(life.wounds ??= []).includes(id)) life.wounds.push(id);
+  if (scarKnown(s, id)) {
     sec /= 2;
     g.log(`📜 You have healed from ${w.name.toLowerCase()} before, and your body remembers how: it will pass in half the time.`, 'success');
   }

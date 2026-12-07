@@ -1,4 +1,5 @@
 import { burnEmbers, pillHealShare } from './races';
+import { useRescue } from './imprintLife';
 import { onGuardianFelled } from './namedRoots';
 import { awakenInnate, currentRank } from './ascent';
 import { abilityValue, atUnity } from './daoAbilities';
@@ -590,9 +591,17 @@ function eject(g: GameContext, reason: string): void {
   const s = g.state;
   const run = s.secretRealms.run;
   if (!run) return;
-  const lost = Object.keys(run.bag).length + (run.bagStones > 0 ? 1 : 0);
+  let lost = Object.keys(run.bag).length + (run.bagStones > 0 ? 1 : 0);
+  // Gentle Fate (Imprint Tree): a rescue earned keeps half the bag.
+  const saved = lost ? useRescue(g, run.bag, run.bagStones) : null;
   run.bag = {};
   run.bagStones = 0;
+  if (saved) {
+    run.bag = saved.bag;
+    run.bagStones = saved.stones;
+    secureBag(run);
+    lost = 0;
+  }
   run.hp = Math.max(1, run.hp);
   s.buffs = s.buffs.filter((b) => b.id !== 'expulsionWounds');
   s.buffs.push({

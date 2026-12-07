@@ -37,6 +37,7 @@ import { introSeen, PROLOGUE_INTRO } from '../../engine/systems/tutorial';
 import './creation.css';
 import { DEED_WORDS, NATURE_BY_ID, TRAITS_EACH, YOUR_NATURES, naturesClash } from '../../data/natures';
 import { ownNatureBlocker } from '../../engine/systems/natures';
+import { ancestralOptions, creditFor, deepBonus } from '../../engine/systems/imprintFortune';
 
 /** Birth perks from past lives are read at the moment of each test, so newly engraved perks apply to the next roll. */
 function roll(rng: { seed: number }, perks: BirthPerks) {
@@ -80,9 +81,15 @@ interface Draft {
   nature: string[];
   /** Leave Fated's birth luck behind this life, to keep more of Hardened by misfortune (hentaiko). */
   unfated: boolean;
+  /** Roots Run Deep (Imprint Tree): the element given the rank's purity once more. */
+  deep: string | null;
+  /** Ancestral Physique: a body of a life before, asleep in the blood in place of heaven's roll. */
+  ancestral: string | null;
+  /** Hidden Inheritance: its worth twice over as credit toward the cave, in place of stones. */
+  credit: boolean;
 }
 
-const EMPTY: Draft = { step: 'identity', name: '', gender: null, race: 'human', manual: null, path: null, body: null, nature: [], unfated: false };
+const EMPTY: Draft = { step: 'identity', name: '', gender: null, race: 'human', manual: null, path: null, body: null, nature: [], unfated: false, deep: null, ancestral: null, credit: false };
 
 /** A draft read back from the device, each field kept only if this build still knows it. */
 function readDraft(v: unknown): Draft {
@@ -97,6 +104,9 @@ function readDraft(v: unknown): Draft {
     body: typeof d.body === 'string' && SECRET_BODY_BY_ID[d.body] ? d.body : null,
     nature: Array.isArray(d.nature) ? d.nature.filter((t): t is string => typeof t === 'string' && !!NATURE_BY_ID[t]?.yours).slice(0, TRAITS_EACH) : [],
     unfated: d.unfated === true,
+    deep: typeof d.deep === 'string' ? d.deep : null,
+    ancestral: typeof d.ancestral === 'string' ? d.ancestral : null,
+    credit: d.credit === true,
   };
 }
 
@@ -122,7 +132,10 @@ export function CharacterCreation() {
     if (missing.length || !manual || !gender || !path) return;
     // A nature is taken only whole; half of one is chosen later on the Character page.
     const nature = ownNatureBlocker(draft.nature) ? undefined : draft.nature;
-    game.createCharacter({ name, gender, root: fate.root, physique: born.physique, luck: fate.luck, manual, path, race, nature });
+    // The Imprint Tree's birth choices (engine/systems/imprintFortune.ts): checked again by the engine.
+    const deep = draft.deep && fate.root.elements.some((e) => e.element === draft.deep) ? draft.deep : null;
+    const ancestral = !secret && draft.ancestral && ancestralOptions(s).includes(draft.ancestral) ? draft.ancestral : null;
+    game.createCharacter({ name, gender, root: fate.root, physique: born.physique, luck: fate.luck, manual, path, race, nature, deep, ancestral, credit: draft.credit });
     clearBirthRoll(game.storageKey, s.legacy.lives);
   };
 
@@ -151,6 +164,7 @@ export function CharacterCreation() {
             onSecret={(body) => set({ body })}
           />
         )}
+        {step === 'gift' && reborn && <BirthImprints fate={fate} draft={draft} secret={secret} set={set} />}
         {step === 'path' && <PathStep fate={fate} manual={manual} path={path} onChange={set} />}
         {step === 'review' && <ReviewStep fate={born} draft={draft} missing={missing} goTo={goTo} />}
         <CreationNav step={step} draft={draft} missing={missing} goTo={goTo} begin={begin} />
@@ -779,4 +793,56 @@ function CreationGuide({ reborn }: { reborn: boolean }) {
   }
   if (!asked) return <DetailChoice onChosen={() => setAsked(true)} />;
   return null;
+}
+
+/**
+ * The Imprint Tree's choices at birth (the rework of 2026-12-06): which element Roots Run Deep deepens,
+ * a body of a life before asleep in the blood (Ancestral Physique), and Hidden Inheritance as stones or
+ * as credit toward the cave. Each shows its result before you begin.
+ */
+function BirthImprints({ fate, draft, secret, set }: { fate: Fate; draft: Draft; secret: string | null; set: (d: Partial<Draft>) => void }) {
+  const s = useGame().state;
+  const bonus = deepBonus(s);
+  const bodies = ancestralOptions(s);
+  const stones = birthPerks(s).stones;
+  if (bonus <= 0 && !bodies.length && stones <= 0) return null;
+  return (
+    <section className="panel col" aria-label="Your imprints at birth">
+      <h2>Your imprints at birth</h2>
+      {bonus > 0 && (
+        <label className="row wrap text-sm" style={{ gap: 6 }}>
+          <span>Roots Run Deep: +{bonus} purity more to</span>
+          <select value={draft.deep ?? ''} onChange={(e) => set({ deep: e.target.value || null })}>
+            <option value="">No element</option>
+            {fate.root.elements.map((e) => (
+              <option key={e.element} value={e.element}>
+                {ELEMENT_INFO[e.element]?.name ?? e.element}: {e.purity} → {Math.min(100, e.purity + bonus)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {bodies.length > 0 && !secret && (
+        <label className="row wrap text-sm" style={{ gap: 6 }}>
+          <span>Ancestral Physique: trade heaven’s body for</span>
+          <select value={draft.ancestral ?? ''} onChange={(e) => set({ ancestral: e.target.value || null })}>
+            <option value="">Heaven’s roll ({RANKED_BY_ID[fate.physique]?.name ?? 'Ordinary'})</option>
+            {bodies.map((id) => (
+              <option key={id} value={id}>
+                {RANKED_BY_ID[id]?.name ?? id}, asleep until your first breakthrough
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {stones > 0 && (
+        <label className="row wrap text-sm" style={{ gap: 6 }}>
+          <input type="checkbox" checked={draft.credit} onChange={(e) => set({ credit: e.target.checked })} />
+          <span>
+            Hidden Inheritance as {fmt(creditFor(stones))} credit toward cave rooms and the grounds, in place of {fmt(stones)} spirit stones
+          </span>
+        </label>
+      )}
+    </section>
+  );
 }

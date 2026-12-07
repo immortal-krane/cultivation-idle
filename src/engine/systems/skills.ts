@@ -1,5 +1,7 @@
+import { claimMarginBatch, kilnDone, kilnPace, luckyFirst, makersLift, noteMade, notebookMult, orderGather } from './imprintCraft';
+import { workshopCraft } from './imprintExtras';
 import { magmaForgeSpeedPct, onBrewed, onForged } from './namedRoots';
-import { almanacGather, claimMargin, noteLostRecipe } from './carryRecords';
+import { almanacGather, noteLostRecipe } from './carryRecords';
 import { craftJobCheck, deferJob, finishJob, queueRunning, runningJob } from './activityQueue';
 import { cauldronFiner } from './races';
 import { gatherToolBonus } from './enchanting';
@@ -56,7 +58,8 @@ export function effectiveInterval(g: GameContext, def: SkillActionDef): number {
   const held = waitSpeed(g.state) * (queueRunning(g.state) ? 1 + abilityValue(g.state, 'order') / 100 : 1);
   // A Magma Root's heat quickens the forge (systems/namedRoots.ts).
   const heat = def.skill === 'forging' ? 1 + magmaForgeSpeedPct(g.state) / 100 : 1;
-  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / held / heat / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct + gatherToolBonus(g.state, def.skill).speedPct) / 100) / more;
+  // A Day at the Kiln (Imprint Tree): a quarter faster after five of the recipe in a row.
+  return (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / held / heat / kilnPace(g.state, def) / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct + gatherToolBonus(g.state, def.skill).speedPct) / 100) / more;
 }
 
 /** The most a double haul or kept ingredients can be: past it the share turns into overflowChance. */
@@ -294,6 +297,7 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
     g.log(burstWords(def.skill, def.name), 'warning');
   }
   let omened = false;
+  let marked = false;
   // A refined material worked into the batch (systems/refined.ts): read before the roll, spent with the batch.
   const worked = workedIn(s, def);
   const doubling = def.skill === 'alchemy' ? abilityValue(s, 'alchemy') : def.skill === 'cuisine' ? abilityExtra(s, 'cooking') : 0;
@@ -318,7 +322,14 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
         // An Awakened cauldron: a pill a grade finer, now and then (roadmap stage 63).
         (def.skill === 'alchemy' && cauldronFiner(s, s.rng) ? 1 : 0);
       // Held at the top grade a roll can reach: the grade above it is a masterpiece's alone (below).
-      const tier = cappedTier(s, def.skill, Math.min(QUALITY_THRESHOLDS.length, qualityTier(rollQuality(g, def) + hand.quality) + higher));
+      // A Maker's Mark (Imprint Tree): a grade higher after three in a row below the grade wanted.
+      const lift = makersLift(s, def);
+      const tier = cappedTier(s, def.skill, Math.min(QUALITY_THRESHOLDS.length, qualityTier(rollQuality(g, def) + hand.quality) + higher + lift));
+      if (!marked) {
+        marked = true;
+        noteMade(s, def, tier, lift > 0);
+        if (lift > 0) g.log(`🏺 A Maker's Mark: after three that fell short, your hands find the grade: ${ITEMS[gradedItemId(out.itemId, tier)].name}.`, 'craft');
+      }
       itemId = gradedItemId(out.itemId, tier);
       // At the anvil, its property forges itself into a piece whose slot takes it.
       if (worked && def.skill === 'forging') itemId = forgeInto(g, worked, itemId, skillLevel(s, 'forging'));
@@ -358,17 +369,13 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   }
   if (worked) spendWorkedIn(s, worked);
   // Traveling Almanac (Imprint Tree): every third gathering of the material a life before wrote down gives it twice.
-  if (kind === 'gathering' && !ruined) almanacGather(g, def);
+  // Gather to Order (Imprint Tree) only where the almanac gave nothing: one targeted bonus a gathering.
+  if (kind === 'gathering' && !ruined && !almanacGather(g, def)) orderGather(g, def);
   // A lost recipe made is one the next life can note in its margin (systems/carryRecords.ts).
   if (def.lost && !ruined && !burst) {
     noteLostRecipe(s, def.id);
-    const more = claimMargin(s, def.id);
-    if (more > 0) {
-      const made = def.outputs[0].itemId;
-      addItem(s, made, more);
-      addStat(s, `made_${made}`, more);
-      g.log(`📝 The note in the margin holds: ${more} more ${ITEMS[made].name} from the batch.`, 'success');
-    }
+    // The Master's Margin: the first three batches a life give back their dearest ingredient.
+    claimMarginBatch(g, def);
   }
   // Now and then the ground gives up what only grows where you are standing (data/map.ts natives).
   // The map promised this on every region's card and nothing ever paid it out.
@@ -381,16 +388,25 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   if (def.skill === 'mining' && fusedIs(s, 'goldAndStone') && chance(s.rng, 0.05)) addItem(s, REFINING_STONE, 1);
 
   addStat(s, 'skillActions');
+  if (!ruined && !burst) {
+    // Lucky Hands and A Day at the Kiln (Imprint Tree).
+    luckyFirst(g, def);
+    kilnDone(s, def);
+  }
   // A forging batch out whole: the Magma Root's deed, and a step of its heat.
   if (def.skill === 'forging' && !ruined && !burst) onForged(g);
   // A batch of pills out whole: the Emberheart Root's deed.
   if (def.skill === 'alchemy' && !ruined && !burst) onBrewed(g);
   // Works crafted, for the record of your deeds (roadmap stage 52).
   if (kind !== 'gathering' && !ruined) addStat(s, 'worksCrafted');
+  // Dao in the Workshop (Imprint Tree): the bound Dao learns from the realm's first ten crafts.
+  if (kind !== 'gathering' && !ruined) workshopCraft(g, def.skill, (dao, amount) => gainInsight(g, dao, amount));
   const daos = SKILL_DAOS[def.skill];
   feedDaos(g, daos, def.intervalSec * SKILL_INSIGHT_PER_SEC);
 
   const skill = s.skills[def.skill];
+  // Apprentice's Notebook (Imprint Tree): the first five recipes of the profession named learn three times over.
+  if (!ruined) xpMult *= notebookMult(s, def);
   gainSkillXp(g, def.skill, def.xp * xpMult * (1 + g.mods().skillXpPct / 100));
 
   const compBefore = comprehension(s, def);

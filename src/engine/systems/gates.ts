@@ -1,4 +1,5 @@
 import { bornGenius } from './ascent';
+import { familiarDose, noteFamiliarDose } from './imprintLife';
 import { seasonToxicityMult } from './weather';
 import {
   ACUPOINTS,
@@ -23,6 +24,7 @@ import { chaosActive } from './namedRoots';
 import { CHAOS_TALENT } from '../../data/namedRoots';
 import { addTurbulence } from './circulation';
 import { itemCount, removeItem } from './inventory';
+import { freeBreaches, noteBreachFailed, spendFreeBreach } from './imprintDao';
 import { effectiveLuck } from './luck';
 
 // The Eight Heavenly Gates (major acupoints). See docs/SPEC.md (M1.5) §1.2.
@@ -151,13 +153,20 @@ export function attemptBreach(g: GameContext, pillIds: string[]): { success: boo
   const s = g.state;
   const a = s.gates.assault;
   const def = a ? gateDef(a.target) : undefined;
-  if (!a || !def || a.pressure < gateCost(def)) return null;
+  // A Gate Worn Thin (Acupoint Echo): a try earned by two failures asks no pressure.
+  const free = !!a && !!def && a.pressure < gateCost(def) && freeBreaches(s, def.id) > 0;
+  if (!a || !def || (a.pressure < gateCost(def) && !free)) return null;
+  if (free) spendFreeBreach(s, def.id);
 
   // Only the pills that raise the odds are taken; one that would add nothing past the cap is kept.
   const used = usefulBreachPills(g, def, pillIds);
   const { chance } = breachChance(g, def, used);
   for (const id of used) {
-    if (removeItem(s, id, 1)) s.player.toxicity += (ITEMS[id].pill?.toxicity ?? 0) * seasonToxicityMult(s);
+    const free = familiarDose(s, id);
+    if (removeItem(s, id, 1)) {
+      if (free) noteFamiliarDose(s, id);
+      else s.player.toxicity += (ITEMS[id].pill?.toxicity ?? 0) * seasonToxicityMult(s);
+    }
   }
   const kept = [...new Set(pillIds)].filter((id) => !used.includes(id) && breachPills(s).includes(id));
   if (kept.length) g.log(`Your odds were already as high as a gate allows, so you keep the ${kept.map((id) => ITEMS[id].name).join(' and ')}.`, 'info');
@@ -173,7 +182,8 @@ export function attemptBreach(g: GameContext, pillIds: string[]): { success: boo
     return { success: true, chance };
   }
 
-  a.pressure *= BREACH_FAIL_PRESSURE_KEPT;
+  if (!free) a.pressure *= BREACH_FAIL_PRESSURE_KEPT;
+  if (noteBreachFailed(s, def.id, free)) g.log(`✨ A Gate Worn Thin: the ${def.name} has given a little. Your next try at it needs no pressure.`, 'info');
   s.gates.failed ??= {};
   s.gates.failed[def.id] = (s.gates.failed[def.id] ?? 0) + 1;
   s.buffs = s.buffs.filter((b) => b.id !== 'meridianInjury');

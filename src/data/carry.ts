@@ -45,11 +45,11 @@ export const OFF_HAND_MULT = 3;
 export const OFF_HAND_SHARE = 0.5;
 
 /** One Breath, Two Truths: comprehension a won trial gives its Dao, and how many a life. */
-export const TRUTH_POINTS = 10;
+export const TRUTH_POINTS = 25;
 export const TRUTHS_PER_LIFE = 3;
 
 /** Smith's Own Bones: the faster forging, to which grade, and how many failed trials are forgiven. */
-export const BONES_QUICK = 0.2;
+export const BONES_QUICK = 1;
 export const BONES_QUICK_UNTIL = 3;
 export const BONES_FORGIVE = 2;
 export type BonesWay = 'quick' | 'forgive';
@@ -67,18 +67,20 @@ export const incenseCost = (realm: number) => Math.round(60 * Math.pow(3, realm)
 export const INCENSE_KARMA = 8;
 export const INCENSE_REST_SEC = 3600;
 
-/** The Wall Remembers: the share of the Qi a failed breakthrough took that comes back. */
-export const WALL_REFUND_SHARE = 0.5;
+/** The Wall Remembers: the share of the Qi a failed breakthrough took that comes back (all of it, since the rework of 2026-12-06). */
+export const WALL_REFUND_SHARE = 1;
 
-/** The Unfinished Verse: the share of what a life earned in a Dao, and the most it can come to (points of 100 in a level). */
-export const VERSE_SHARE = 0.25;
-export const VERSE_CAP = 20;
+/**
+ * The Unfinished Verse: the share of what a life earned in a Dao, the most it can come to (points of
+ * 100 in a level: a whole level, since the rework of 2026-12-06), and the genuine gains it comes back over.
+ */
+export const VERSE_SHARE = 0.5;
+export const VERSE_CAP = 100;
+export const VERSE_RELEASES = 3;
 
 /** A Familiar Opponent: how many of a life's fallen bosses are remembered to choose from. */
 export const BOSSES_REMEMBERED = 40;
 
-/** The Master's Margin: pieces more from the first batch of the recipe. */
-export const MARGIN_EXTRA = 1;
 
 // ── An Unpaid Kindness ──────────────────────────────────────────────────────────────────────────
 

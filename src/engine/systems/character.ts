@@ -1,9 +1,12 @@
 import { birthLuckCap, holds } from './disciplines';
+import { ancestralOptions, creditFor, deepBonus, deepenRoot, noteBody } from './imprintFortune';
+import { impOf } from './imprints';
 import { raceFound } from './races';
 
 import { RACE_BY_ID, isRaceId, type RaceId } from '../../data/races';
 import { rollBirthBody, rollSleepingBody } from './ascent';
 import { MANUALS } from '../../data/manuals';
+import { ORDINARY_BODY } from '../../data/physiqueRanks';
 import { PATHS, TECHNIQUE_LIST } from '../../data/combat';
 import type { MartialPathId } from '../../data/types';
 import { REALMS } from '../../data/realms';
@@ -122,6 +125,12 @@ export interface CharacterOptions {
   nature?: string[];
   /** What this life is born as (data/races.ts); human when unsaid. */
   race?: RaceId;
+  /** Roots Run Deep (Imprint Tree): the element given the rank's purity once more. */
+  deep?: string | null;
+  /** Ancestral Physique: a body of a life before, asleep in the blood in place of heaven's roll. */
+  ancestral?: string | null;
+  /** Hidden Inheritance: take its worth twice over as credit toward the cave, in place of stones. */
+  credit?: boolean;
 }
 
 export function createCharacter(
@@ -131,17 +140,24 @@ export function createCharacter(
   const p = state.player;
   p.name = opts.name.trim() || 'Nameless Cultivator';
   p.gender = opts.gender ?? null;
-  p.root = opts.root;
-  p.physique = opts.physique;
+  p.root = deepenRoot(opts.root, opts.deep, deepBonus(state));
+  const ancestral = opts.ancestral && ancestralOptions(state).includes(opts.ancestral) ? opts.ancestral : null;
+  // Ancestral Physique trades heaven's roll for the chosen body, asleep until the first breakthrough.
+  p.physique = ancestral ? ORDINARY_BODY : opts.physique;
   // About one life in sixteen carries a body asleep in its blood (roadmap stage 54). Rolled from a
   // stream of its own, so the life's other rolls come out as they would have without it.
-  p.sleepingBody = rollSleepingBody({ seed: (state.rng.seed ^ SLEEPING_SEED_SALT) | 0 }, opts.physique);
+  p.sleepingBody = rollSleepingBody({ seed: (state.rng.seed ^ SLEEPING_SEED_SALT) | 0 }, p.physique);
+  if (ancestral) {
+    p.sleepingBody = ancestral;
+    impOf(state).ancestral = ancestral;
+  }
+  noteBody(state, p.physique);
   // A race found in the world only once it is found (systems/races.ts); anything else is born human.
   p.race = isRaceId(opts.race) && raceFound(state, opts.race) ? opts.race : 'human';
   // A demon is born with heaven's suspicion, and the divine with its favour.
   p.karma = RACE_BY_ID[p.race].karma;
   // The body's history begins with the one it was born with (systems/ascent.ts).
-  state.physique.ascent = { target: null, progress: 0, history: opts.physique ? [opts.physique] : [] };
+  state.physique.ascent = { target: null, progress: 0, history: p.physique ? [p.physique] : [] };
   // No Star is born with none; a kept No Star lets birth luck reach higher (data/disciplines.ts).
   p.luck = holds(state, 'noStar') ? 0 : Math.max(1, Math.min(birthLuckCap(state), Math.round(opts.luck)));
   if (MANUALS[opts.manual]) {
@@ -190,7 +206,9 @@ export function createCharacter(
   }
   for (const id of [weapon, 'hemp_robe']) state.codex.items[id] = (state.codex.items[id] ?? 0) + 1;
   state.autoHeal = { itemId: 'minor_healing_pill', thresholdPct: 40, heldDay: -1 };
-  state.spiritStones = 20 + birthPerks(state).stones;
+  const inherited = birthPerks(state).stones;
+  state.spiritStones = 20 + (opts.credit && inherited ? 0 : inherited);
+  if (opts.credit && inherited) impOf(state).credit = creditFor(inherited);
   state.created = true;
 }
 

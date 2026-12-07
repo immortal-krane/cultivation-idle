@@ -1,3 +1,4 @@
+import { frameStands, imprintGuard, ironAtSpawn, mindOverFlesh, notePathLevel, openingMult, shadowMult } from './imprintBody';
 import { disciplineKill, masteryStep } from './disciplines';
 import { magmaRelease, bankVoid, drawVoid, ironRelease, namedRootActive, onFightWon, onPhaseCycle, onFoeFelled, onMountainBlow, voidQi } from './namedRoots';
 import { afterSpoils, beforeSpoils } from './fortuneMarks';
@@ -644,11 +645,38 @@ export function learnAllReachedArts(g: GameContext): void {
       if (id === s.player.activePath) beltIfRoom(s, t.id);
     }
   }
+  if (restoreBelts(s)) g.invalidate();
   if (!found.length) return;
   const names = found.map((t) => t.name);
   const list = names.length > 4 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : names.join(', ');
   g.log(`What you have become opens arts your paths were holding back: ${list}.`, 'realm');
   g.invalidate();
+}
+
+/**
+ * Remembered Arts and Off Hand (Imprint Tree): the belts of the life before, put back an art at a
+ * time as each becomes usable again, in the slot it had. True when an art went back on.
+ */
+export function restoreBelts(s: GameState): boolean {
+  const imp = s.legacy.carry?.active.imp;
+  if (!imp?.belts && !imp?.offBelt) return false;
+  const p = s.player;
+  const usable = (id: string | null): id is string => !!id && p.learnedTechniques.includes(id) && !!TECHNIQUES[id] && techniqueReached(s, TECHNIQUES[id]);
+  let put = false;
+  const fill = (belt: (string | null)[], saved: (string | null)[] | undefined) => {
+    saved?.forEach((id, i) => {
+      if (i < belt.length && !belt[i] && usable(id) && !belt.includes(id)) {
+        belt[i] = id;
+        put = true;
+      }
+    });
+  };
+  if (imp.belts) {
+    fill(p.loadout, imp.belts[p.activePath]);
+    p.loadouts[p.activePath] = [...p.loadout];
+  }
+  if (imp.offBelt && p.secondPath === imp.offBelt.path) fill(p.secondBelt, imp.offBelt.belt);
+  return put;
 }
 
 /**
@@ -848,6 +876,7 @@ export function newCombatState(monsterId: string): CombatState {
     // Set so a new foe does not inherit the last one's (spawn assigns over the old state).
     habit: undefined,
     read: undefined,
+    imp: undefined,
   };
 }
 
@@ -911,7 +940,10 @@ function tickHabit(g: GameContext, dt: number, stats: CombatStats, m: MonsterDef
 
 /** A Familiar Opponent (systems/carryRecords.ts): the habit of a foe an earlier life beat fails the first time it shows. */
 function undoHabit(g: GameContext, m: MonsterDef): boolean {
-  if (!claimFamiliar(g.state, m.id)) return false;
+  // A Familiar Opponent: the first showing of the habit, in every fight against it this life.
+  const c = g.state.combat;
+  if (!c || c.imp?.familiar || !claimFamiliar(g.state, m.id)) return false;
+  (c.imp ??= {}).familiar = true;
   g.log(`👹 You have seen this before: ${m.name}’s habit comes to nothing.`, 'success');
   return true;
 }
@@ -961,6 +993,8 @@ function dealDirect(g: GameContext, amount: number): void {
 
 function applyPlayerHit(g: GameContext, amount: number, stats: CombatStats): void {
   const s = g.state;
+  // Read the Opening (Imprint Tree): the first blow against a beast beaten before in this life.
+  if (s.combat) amount *= openingMult(s, s.combat);
   dealDirect(g, amount);
   // The River Turned: below half health, doubled.
   const steal = stats.lifesteal * (atUnity(s, 'blood') && s.player.hp < stats.maxHp / 2 ? 2 : 1);
@@ -1665,8 +1699,10 @@ export function killExperience(g: GameContext, m: MonsterDef): void {
   const pathId = s.player.activePath;
   const cap = REALMS[s.player.realm].skillCap;
   const before = levelFromXp(s.paths[pathId].xp, cap);
-  s.paths[pathId].xp += m.pathXp * (1 + mods.pathXpPct / 100);
+  // Walk Beside My Shadow (Imprint Tree): doubled until halfway back to the best a life reached.
+  s.paths[pathId].xp += m.pathXp * (1 + mods.pathXpPct / 100) * shadowMult(s, pathId, before);
   const after = levelFromXp(s.paths[pathId].xp, cap);
+  if (after > before) notePathLevel(s, pathId, after);
   if (after > before) {
     g.log(`${PATHS[pathId].name} reached level ${after}.`, 'success');
     // A path teaches its own arts. Anything it has earned and not yet opened, opens now.
@@ -1978,6 +2014,11 @@ export function tickCombat(g: GameContext, dt: number): void {
   let stats = playerStats(s, mods);
   const path = PATHS[p.activePath];
   if (s.action.type === 'dungeon') c.dungeonElapsed += dt;
+  // Iron Before Flesh (Imprint Tree): an ordinary foe after a major breakthrough is met behind a shield.
+  if (c.respawnSec <= 0 && !c.imp?.met) {
+    (c.imp ??= {}).met = true;
+    ironAtSpawn(g, c, MONSTERS[c.monsterId], stats.maxHp);
+  }
 
   // Between foes the body recovers as if resting; mid-fight only a trickle plus bonuses.
   // A chaos run heals less between floors (roadmap stage 61, Release 3).
@@ -2163,7 +2204,10 @@ export function tickCombat(g: GameContext, dt: number): void {
       if (r.hit) {
         // Held back, its blows count for more by the same share yours count for less (stage 61).
         r.amount = Math.max(1, Math.round(struckFor(g, r.amount, stats, m.damageType) / heldShare(s)));
+        // The Imprint nodes' shield and barrier (systems/imprintBody.ts) take their share first.
+        r.amount = Math.round(imprintGuard(c, r.amount));
         p.hp -= r.amount;
+        mindOverFlesh(g, c, stats.maxHp);
         // An Awakened mirror turns part of a soul blow back; a Paper Spirit's inscription may answer it (roadmap stage 63).
         if (m.damageType === 'soul') {
           const back = mirrorReturn(s, r.amount);
@@ -2229,6 +2273,8 @@ export function tickCombat(g: GameContext, dt: number): void {
           g.log('🧭 The Frame holds. The blow that should have ended you leaves you standing on 1.', 'info');
           continue;
         }
+        // Indomitable Frame (Imprint Tree): once a boss fight, after the bloodlines and routes, before any favour.
+        if (frameStands(g, c, m, stats.maxHp)) continue;
         // A Phoenixkin's ember feathers burn in place of you, once until they grow back (systems/races.ts).
         // Hunts, dungeons and invasions only: a storm, a duel and the Martial Stage are fought elsewhere.
         const ember = burnEmbers(g, stats.maxHp);

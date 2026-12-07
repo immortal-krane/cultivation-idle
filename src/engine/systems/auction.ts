@@ -15,6 +15,7 @@ import {
   houseLikes,
   type LotDef,
 } from '../../data/auction';
+import { impNow, impOf } from './imprints';
 import { abilityValue, atUnity } from './daoAbilities';
 import { ITEMS } from '../../data/items';
 import { DAY_REAL_SEC } from '../../data/time';
@@ -186,6 +187,14 @@ function openAuction(ctx: GameContext): void {
     a.lots.push(buildLot(s, pick, a.nextLotUid++));
   }
 
+  // One More Bid: the lot the second seller held for you is on the board again, at the price they named.
+  const held = impNow(s).reserve;
+  if (held) {
+    delete impOf(s).reserve;
+    a.lots.push({ uid: a.nextLotUid++, kind: held.kind, defId: held.lot, qty: held.qty, bid: held.price, leader: null, rivals: [], settled: false, outcome: null, second: true, reserved: true });
+    ctx.log(`🔨 The second seller kept their word: ${held.qty > 1 ? `${held.qty}× ` : ''}${held.kind === 'treasure' ? (TREASURE_BY_ID[held.lot]?.name ?? held.lot) : (ITEMS[held.lot]?.name ?? held.lot)} waits on the board at ${amount(held.price)}.`, 'loot');
+  }
+
   // Anything consigned for an earlier auction is paid now.
   const due = a.consignments.filter((c) => c.readyAt <= a.number);
   if (due.length) {
@@ -216,7 +225,7 @@ export function tickAuction(ctx: GameContext): void {
 
   // The board is stale: settle anything the player left unfinished before opening a new one.
   if (a.lots.length && a.openedDay >= 0 && today >= a.openedDay + AUCTION_OPEN_DAYS) {
-    for (const lot of a.lots) if (!lot.settled) settleLot(ctx, lot, false);
+    for (const lot of a.lots) if (!lot.settled) settleLot(ctx, lot, false, true);
     a.lots = [];
     ctx.invalidate();
   }
@@ -308,12 +317,19 @@ function lotName(lot: AuctionLotState): string {
   return `${lot.qty > 1 ? `${lot.qty}× ` : ''}${item?.name ?? lot.defId}`;
 }
 
-function settleLot(ctx: GameContext, lot: AuctionLotState, forceWin: boolean): void {
+function settleLot(ctx: GameContext, lot: AuctionLotState, forceWin: boolean, closing = false): void {
   const s = ctx.state;
   lot.settled = true;
   const playerWins = forceWin || lot.leader === 'you';
 
   if (!playerWins) {
+    // One More Bid (Imprint Tree): the second seller's lot, left unbought, is held for your next visit.
+    if (closing && lot.second && !lot.youBid && !lot.reserved) {
+      impOf(s).reserve = { kind: lot.kind, lot: lot.defId, qty: lot.qty, price: lot.bid };
+      lot.outcome = `The second seller holds ${lotName(lot)} for you at ${amount(lot.bid)}, until the hall opens again.`;
+      ctx.invalidate();
+      return;
+    }
     lot.outcome = lot.leader
       ? `${bidderName(lot.leader)} takes ${lotName(lot)} for ${amount(lot.bid)}.`
       : `${lotName(lot)} goes unsold.`;

@@ -373,7 +373,7 @@ export const OPPORTUNITIES: OpportunityDef[] = [
     choices: [
       { id: 'shelter', label: 'Take their shelter', success: { text: 'You rest under their roof, tended as one of their own. Your wounds close and your qi runs easy.', buff: { id: 'kindnessShelter', name: 'Their Shelter', kind: 'pill', modifiers: [{ key: 'hpRegenPct', value: 50 }, { key: 'cultivationPct', value: 10 }], durationSec: 3600 } } },
       { id: 'merchant', label: 'Take a letter to the merchants', success: { text: 'They write you an introduction that any wandering merchant will honour, once.' } },
-      { id: 'pointer', label: 'Hear what their elder learned', success: { text: 'Their eldest sets out what was learned since, and you see a little further.' } },
+      { id: 'favor', label: 'Ask them to hold the favour', success: { text: 'They promise their healer will come the next time you are hurt, wherever you are.' } },
     ],
   },
   // ── M4: rival encounters ─────────────────────────────────

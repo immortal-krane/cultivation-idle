@@ -8,6 +8,7 @@ import { changeAffinity } from './companions';
 import { daoForElement, gainInsight } from './dao';
 import { localDateKey } from './time';
 import { wallClock } from '../clock';
+import { noteThirdAnswer, thirdAnswerBlocker } from './imprintExtras';
 
 // A Riddle of the Dao (roadmap stage 54, Release 4): contemplation as a short puzzle, optional, beside
 // contemplation that runs by itself. Twelve tiles, five of them the Dao's own ideas (data/daoIdeas.ts):
@@ -113,6 +114,25 @@ export function beginRiddle(g: GameContext, dao: DaoId, against: string | null =
   if (against) s.debated = { ...(s.debated ?? {}), [against]: today };
   else s.daoRiddleDate = today;
   g.invalidate();
+  return true;
+}
+
+/**
+ * A Third Answer (Imprint Tree): your own riddle, read and not yet guessed, drawn again for another Dao
+ * you have glimpsed. Once a realm; the day's riddle is still the one you have.
+ */
+export function redrawRiddle(g: GameContext, dao: DaoId, now = wallClock()): boolean {
+  const s = g.state;
+  if (thirdAnswerBlocker(s, dao)) return false;
+  const [was, date] = [s.daoRiddle, s.daoRiddleDate];
+  s.daoRiddle = null;
+  s.daoRiddleDate = null;
+  if (!beginRiddle(g, dao, null, now)) {
+    [s.daoRiddle, s.daoRiddleDate] = [was, date];
+    return false;
+  }
+  noteThirdAnswer(s);
+  g.log(`☯️ A Third Answer: you set the riddle aside and draw one of the ${DAOS[dao].name} instead.`, 'info');
   return true;
 }
 

@@ -1,6 +1,7 @@
 import { DISCIPLINE_BY_ID, DISCIPLINES } from '../../data/disciplines';
 import { disciplineProgress } from '../../engine/systems/disciplines';
 import { CarryPanel } from './CarryPanel';
+import { ImprintPanel } from './ImprintPanel';
 import { SEASON_REBIRTH_REALM } from '../../data/rankedStart';
 import { Fragment } from 'react';
 import { RoutesPanel } from './RoutesPanel';
@@ -194,6 +195,8 @@ export function LegacyPage() {
       <PerkShop />
 
       {!s.legacy.seasonal && <CarryPanel className="mt-4" />}
+
+      {!s.legacy.seasonal && <ImprintPanel className="mt-4" />}
 
       <RoutesPanel />
 

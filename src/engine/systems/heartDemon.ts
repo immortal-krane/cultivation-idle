@@ -5,6 +5,8 @@ import { REALMS } from '../../data/realms';
 import type { GameContext, GameState, HeartDemonState } from '../state';
 import { MIRROR_HOUR_SEC, MIRROR_RESOLVE } from '../../data/carry';
 import { carries, carryOf } from './carryRecords';
+import { demonEased, knowDemon, spendAnswers } from './imprintDao';
+import { impOf } from './imprints';
 
 // Heart Demon Trials. See docs/SPEC.md (M13) §4.
 
@@ -49,7 +51,8 @@ export function summonDemons(state: GameState): SummonedDemon[] {
 }
 
 export function trialDifficulty(state: GameState): number {
-  return baseDifficulty(state.player.realm) + summonDemons(state).reduce((sum, d) => sum + d.weight, 0);
+  // Know Your Demon (Heart of the Dao): a demon you have an answer ready for weighs a quarter less.
+  return baseDifficulty(state.player.realm) + summonDemons(state).reduce((sum, d) => sum + d.weight - demonEased(state, d.id, d.weight), 0);
 }
 
 export function trialResolve(state: GameState, heartDemonResist: number): number {
@@ -100,6 +103,7 @@ export function runTrial(ctx: GameContext, realmIndex: number): TrialReport {
   const met = mirrorMet(s);
   const resolve = trialResolve(s, ctx.mods().heartDemonResist);
   for (const m of met) s.legacy.carry!.life.mirror![m.id].used = true;
+  spendAnswers(s, demons.map((d) => d.id));
   // The Monk Who Counts Stones' favour: faced with company, it is answered (systems/favours.ts).
   const company = spendFavour(ctx, 'wanderingMonk', 'he sat beside you while your heart demon spoke, and it had nothing to say.');
   const passed = company || resolve >= difficulty;
@@ -109,11 +113,10 @@ export function runTrial(ctx: GameContext, realmIndex: number): TrialReport {
     s.player.daoHeart = Math.min(100, s.player.daoHeart + SUCCESS_DAO_HEART);
     feedDaos(ctx, ['dream'], 200 * (1 + realmIndex));
     ctx.log('☯️ The heart demon is answered. Your Dao Heart holds.', 'realm');
-    // A changed answer that held: an hour's cultivation doubled.
+    // A changed answer that held: an hour's cultivation doubled, kept for the next time you meditate.
     if (met.some((m) => m.answer === 'deny')) {
-      s.buffs = s.buffs.filter((b) => b.id !== 'mirrorAnswered');
-      s.buffs.push({ id: 'mirrorAnswered', name: 'A New Answer', kind: 'technique', modifiers: [{ key: 'cultivationPct', value: 100 }], remainingSec: MIRROR_HOUR_SEC });
-      ctx.log('🪞 You answered it differently, and it held. Your cultivation runs doubled for an hour.', 'success');
+      impOf(s).mirrorHour = true;
+      ctx.log('🪞 You answered it differently, and it held. The next time you meditate, your cultivation runs doubled for an hour.', 'success');
     }
   } else {
     s.player.daoHeart = Math.max(0, s.player.daoHeart - FAILURE_DAO_HEART);
@@ -129,6 +132,8 @@ export function runTrial(ctx: GameContext, realmIndex: number): TrialReport {
       remainingSec: FAILURE_INJURY_SEC,
     });
     ctx.log('☯️ The heart demon is not answered. It comes with you.', 'danger');
+    const known = knowDemon(s, demons);
+    if (known) ctx.log(`🪷 Know Your Demon: ${DEMONS[known as DemonSource].name} pressed hardest. Prepare an answer to it on the Cultivation page.`, 'info');
   }
 
   s.heartDemon.trials++;
@@ -146,4 +151,15 @@ export function runTrial(ctx: GameContext, realmIndex: number): TrialReport {
   };
   ctx.invalidate();
   return s.heartDemon.lastReport;
+}
+
+/** Mirror Answers: the hour a changed answer earned, begun the first time you meditate after it. */
+export function startMirrorHour(ctx: GameContext): void {
+  const s = ctx.state;
+  if (!s.legacy.carry?.life.imp?.mirrorHour || s.action?.type !== 'meditate') return;
+  delete impOf(s).mirrorHour;
+  s.buffs = s.buffs.filter((b) => b.id !== 'mirrorAnswered');
+  s.buffs.push({ id: 'mirrorAnswered', name: 'A New Answer', kind: 'technique', modifiers: [{ key: 'cultivationPct', value: 100 }], remainingSec: MIRROR_HOUR_SEC });
+  ctx.log('🪞 Your new answer settles as you meditate: cultivation runs doubled for an hour.', 'success');
+  ctx.invalidate();
 }

@@ -1,3 +1,6 @@
+import { BOUND_SHARE } from '../../data/imprints';
+import { boundPartner, insightDoubling } from './imprintDao';
+import { genuine } from './imprints';
 import { claimVerse, noteDaoEarned } from './carryRecords';
 import { weatherInsightPct } from './weather';
 import { tideInsightMult } from './heavensWill';
@@ -195,7 +198,7 @@ export function isDaoReady(state: GameState, id: DaoId): boolean {
  * Insight raises comprehension toward 100%. Callers still pass absolute insight; the conversion to
  * a percentage lives here so the rest of the game did not have to change.
  */
-export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
+export function gainInsight(g: GameContext, id: DaoId, amount: number, copied = false): void {
   if (amount <= 0) return;
   const s = g.state;
   // The Dao Soul's imprint (the Soul Road): the Dao on the avatar learns faster.
@@ -222,18 +225,25 @@ export function gainInsight(g: GameContext, id: DaoId, amount: number): void {
     gainInsightSpilling(g, null, amount);
     return;
   }
+  // A genuine insight, not the trickle of contemplation (systems/imprints.ts): the Imprint nodes'
+  // doublings read it, the larger alone, and a copied gain never sets another going.
+  const real = !copied && genuine(amount, daoInsightBar(id, d.level));
+  if (real) amount *= insightDoubling(g, id);
   const gained = amount * (1 + (g.mods().insightPct + weatherInsightPct(s)) / 100);
   const had = d.percent + (d.banked ?? 0);
   learn(g, id, gained);
   const earned = d.percent + (d.banked ?? 0) - had;
   if (earned <= 0) return;
   // Earned by your own work: what a verse for the next life is paid from (systems/carryRecords.ts).
-  noteDaoEarned(s, id, earned);
-  // The Unfinished Verse of the life before, read once. Not counted as earned.
-  const verse = claimVerse(s, id);
+  if (!copied) noteDaoEarned(s, id, earned);
+  // Enlightened Soul: a quarter of a genuine gain in the first bound Dao goes to the second.
+  const bound = real ? boundPartner(s, id) : null;
+  if (bound) gainInsight(g, bound, amount * BOUND_SHARE, true);
+  // The Unfinished Verse of the life before, given back over three genuine gains. Not counted as earned.
+  const verse = real ? claimVerse(s, id) : 0;
   if (verse > 0) {
     addComprehension(s, id, verse);
-    g.log(`🖋️ The unfinished verse of the ${DAOS[id].name} comes back to you: +${verse} comprehension.`, 'success');
+    g.log(`🖋️ The unfinished verse of the ${DAOS[id].name} comes back to you: +${Math.round(verse * 10) / 10} comprehension.`, 'success');
     g.invalidate();
   }
 }

@@ -1,3 +1,4 @@
+import { stillWaters } from './imprints';
 import { addSoulForce, nurtureBlocker, sitForce } from './soul';
 import { onSeclusionDone } from './namedRoots';
 import { rehearsalServed } from './races';
@@ -156,6 +157,8 @@ export function enterSeclusion(ctx: GameContext, termId: string, focus: Seclusio
   // had only the idle trickle, a tenth of meditation, which can neither settle nor steady anything
   // (a player in seclusion "can't cultivate").
   s.action = { type: 'meditate' };
+  // Still Waters (Calm Qi): the first seclusion of a realm clears half the turbulence.
+  stillWaters(ctx);
   const aim = focus === 'qi' ? 'for qi alone' : focus === 'heart' ? 'to settle your heart' : focus === 'soul' ? 'to nurture your soul' : 'in search of insight';
   ctx.log(`🚪 You seal the door ${aim}. ${term.name}, and nothing outside is your concern until it opens.`, 'realm');
   witness(ctx, 'withdraw', `Sealed the door for ${term.name}`);

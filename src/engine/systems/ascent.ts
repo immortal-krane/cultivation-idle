@@ -27,6 +27,7 @@ import { masteredDaos } from './dao';
 import { haveForCost, payCost } from './inventory';
 import { effectiveLuck } from './luck';
 import { skillLevel } from './skills';
+import { ancestralSure, noteBody } from './imprintFortune';
 
 // The body that climbs: one physique, Mortal to Transcendent (data/physiqueRanks.ts). You choose
 // the next rank's physique among those that fit you, temper the body (the tempering action, with the
@@ -239,6 +240,7 @@ function becomeBody(g: GameContext, id: string): void {
   const was = bodyId(s);
   if (!a.history.includes(was)) a.history.push(was);
   s.player.physique = id;
+  noteBody(s, id);
   a.target = null;
   a.progress = 0;
   g.invalidate();
@@ -291,7 +293,9 @@ export function stirSleepingBody(g: GameContext, moment: WakeMoment): boolean {
     p.sleepingBody = null;
     return false;
   }
-  if (!chance(g.state.rng, WAKE_CHANCE[moment])) return false;
+  // Ancestral Physique (Imprint Tree): a body chosen to sleep there wakes at the first breakthrough.
+  const sure = moment === 'breakthrough' && ancestralSure(g.state, id);
+  if (!sure && !chance(g.state.rng, WAKE_CHANCE[moment])) return false;
   p.sleepingBody = null;
   if (!awakenInnate(g, id)) return false;
   addStat(g.state, 'sleepingBodiesWoken');

@@ -1,4 +1,5 @@
 import { KINDNESS_DISCOUNT } from '../../data/carry';
+import { buyHeld, holdListing } from './imprintExtras';
 import { ITEMS } from '../../data/items';
 import { MERCHANT_BY_ID, MERCHANT_LOTS, MERCHANT_REALM_PRICE, MERCHANT_ROAD_DAYS, MERCHANT_STAY_DAYS, MERCHANTS, type MerchantDef } from '../../data/merchants';
 import { SETTLEMENT_BY_ID, type SettlementDef } from '../../data/settlements';
@@ -195,4 +196,24 @@ export function merchantItemStatus(state: GameState, m: MerchantDef, itemId: str
     next = { town, secondsUntil: Math.max(0, (v * CYCLE - m.offset) * DAY_REAL_SEC - state.time.worldSec) };
   }
   return { kind: offer?.sold ? 'soldOut' : 'otherStock', where, next };
+}
+
+// ── Returning Customer (Imprint Tree, systems/imprintExtras.ts) ──────────────────────────────────
+
+/** Hold one of this merchant's listings at their stall now, at its posted price. */
+export function holdMerchantListing(ctx: GameContext, merchantId: string, itemId: string): boolean {
+  const s = ctx.state;
+  const m = MERCHANT_BY_ID[merchantId];
+  const where = m && merchantsHere(s).find((w) => w.merchant.id === merchantId);
+  if (!where) return false;
+  const offer = merchantStock(s, m, where.visit).find((o) => o.itemId === itemId && !o.sold);
+  return !!offer && holdListing(ctx, offer, where.visit, merchantId);
+}
+
+/** The visit this merchant is on now, wherever they are. */
+export const merchantVisit = (state: GameState, merchantId: string) => (MERCHANT_BY_ID[merchantId] ? merchantWhere(state, MERCHANT_BY_ID[merchantId]).visit : -1);
+
+/** Collect the listing held for you, from wherever you are. */
+export function buyHeldListing(ctx: GameContext, merchantId: string): boolean {
+  return buyHeld(ctx, merchantVisit(ctx.state, merchantId));
 }

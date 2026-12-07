@@ -1,3 +1,14 @@
+import { noteHealed } from './systems/imprintBody';
+import * as impBody from './systems/imprintBody';
+import * as impLife from './systems/imprintLife';
+import * as impExtra from './systems/imprintExtras';
+import * as impDao from './systems/imprintDao';
+import * as impCraft from './systems/imprintCraft';
+import * as impFortune from './systems/imprintFortune';
+import * as merchantsSys from './systems/merchants';
+import * as riddleSys from './systems/daoRiddle';
+import * as cultivationSys from './systems/cultivation';
+import type { FateFamily } from '../data/imprints';
 import { tickSeasonWarning, tickWeather } from './systems/weather';
 import { setBloodMode } from './systems/karmaRings';
 import type { BloodMode } from '../data/karmaRings';
@@ -562,6 +573,8 @@ export class Game implements GameContext {
       }
       if (expired) {
         for (const b of s.buffs) if (b.kind !== 'state' && b.kind !== 'technique' && b.remainingSec <= 0) this.log(`${b.name} has faded.`, 'info');
+        // Scars into Scripture remembers a wound healed by time (systems/imprintBody.ts).
+        for (const b of s.buffs) if (b.kind === 'injury' && b.remainingSec <= 0) noteHealed(s, b.id);
         // What a spent buff leaves behind (a demonic pill's price): an injury, in its place.
         const left = s.buffs.filter((b) => b.kind !== 'state' && b.remainingSec <= 0 && b.after).map((b) => b.after!);
         s.buffs = s.buffs.filter((b) => b.kind === 'state' || b.remainingSec > 0);
@@ -611,6 +624,10 @@ export class Game implements GameContext {
     this.guard('tickPuppets', () => tickPuppets(this, dt));
     this.guard('tickAvatar', () => tickAvatar(this, dt));
     this.guard('tickAbode', () => tickAbode(this));
+    this.guard('tickImprintExtras', () => {
+      impExtra.tickApprentice(this, dt);
+      impExtra.tickHeirloom(this);
+    });
     this.guard('tickCompanions', () => tickCompanions(this, dt));
     this.guard('tickSect', () => tickSect(this));
     this.guard('tickOwnSect', () => tickOwnSect(this, s.lastUpdate));
@@ -852,6 +869,8 @@ export class Game implements GameContext {
           const fighting = s.action?.type === 'combat' || s.action?.type === 'dungeon' || s.action?.type === 'invasion' || !!s.storm;
           const dt = Math.min(fighting ? OFFLINE_STEP_SEC : OFFLINE_CALM_STEP_SEC, simulated - done);
           this.step(dt, true);
+          // Borrowed Dawn (Imprint Tree): the first hour away, as chosen before leaving.
+          if (done < 3600 && done + dt >= 3600) impExtra.borrowDawn(this, stat('qiCultivated') - before.cultivation);
           done += dt;
           sinceClock += dt;
           const at = now - (simulated - done) * 1000;
@@ -974,6 +993,8 @@ export class Game implements GameContext {
     // The prologue may already have been read, on the creation screen before this cultivator existed.
     const prologueRead = this.state.tutorial.seen.includes(PROLOGUE_INTRO);
     createCharacter(this.state, opts);
+    // The manual and layout a life before chose for this one (Imprint Tree, systems/imprintLife.ts).
+    impLife.afterBirth(this);
     // The nature chosen with them, if one was (roadmap stage 60); otherwise the Character page asks.
     if (opts.nature) chooseOwnNature(this.state, opts.nature);
     // Each life draws its own origin, and begins its story from the prologue.
@@ -2985,6 +3006,246 @@ export class Game implements GameContext {
   /** Child of Heaven (Imprint Tree): spend this realm's Heaven's Favour on an encounter of three. */
   callFavourEncounter(opportunityId: string): boolean {
     const ok = callFavourEncounter(this, opportunityId);
+    this.commit();
+    return ok;
+  }
+
+  // ── The Imprint rework's choices (systems/imprint*.ts), each refused in a season (rankedAscent.ts) ──
+
+  /** A Question Worth Asking: the awake Dao asked of. */
+  askQuestion(dao: DaoId): boolean {
+    const ok = impDao.askQuestion(this, dao);
+    this.commit();
+    return ok;
+  }
+
+  /** Qi and Truth: the awake Dao whose next three genuine insights double. */
+  chooseTruth(dao: DaoId): boolean {
+    const ok = impDao.chooseTruth(this, dao);
+    this.commit();
+    return ok;
+  }
+
+  /** Enlightened Soul: two awake Daos bound for this life. */
+  bindDaos(first: DaoId, second: DaoId): boolean {
+    const ok = impDao.bindDaos(this, first, second);
+    this.commit();
+    return ok;
+  }
+
+  /** Know Your Demon: an answer prepared for a demon's rematch. */
+  prepareAnswer(demon: string): boolean {
+    const ok = impDao.prepareAnswer(this, demon);
+    this.commit();
+    return ok;
+  }
+
+  /** Mind over Flesh: whether the barrier rises by itself. */
+  setMindAuto(on: boolean): boolean {
+    const ok = impBody.setMindAuto(this, on);
+    this.commit();
+    return ok;
+  }
+
+  /** Apprentice's Notebook: the profession whose first recipes learn three times over. */
+  chooseNotebook(skill: SkillId): boolean {
+    const ok = impCraft.chooseNotebook(this, skill);
+    this.commit();
+    return ok;
+  }
+
+  /** Gather to Order: the ingredient wanted, and how many. */
+  setOrder(itemId: string | null, want = 0): boolean {
+    const ok = impCraft.setOrder(this, itemId, want);
+    this.commit();
+    return ok;
+  }
+
+  /** Grandmaster's Legacy: the signature recipe. */
+  chooseSignature(recipe: string): boolean {
+    const ok = impCraft.chooseSignature(this, recipe);
+    this.commit();
+    return ok;
+  }
+
+  /** Grandmaster's Legacy: the realm's masterwork of the signature recipe. */
+  makeMasterwork(): boolean {
+    const ok = impCraft.makeMasterwork(this);
+    this.commit();
+    return ok;
+  }
+
+  /** Forged Body: bind the robe you wear. */
+  bindRobe(): boolean {
+    const ok = impCraft.bindRobe(this);
+    this.commit();
+    return ok;
+  }
+
+  /** Heart of the Furnace: armed for the next breakthrough. */
+  armFurnace(on: boolean): boolean {
+    const ok = cultivationSys.armFurnace(this, on);
+    this.commit();
+    return ok;
+  }
+
+  /** Fork in the Road: the encounter taken. */
+  chooseFork(id: string): boolean {
+    const ok = impFortune.chooseFork(this, id);
+    this.commit();
+    return ok;
+  }
+
+  /** An Appointment with Fate: the family the next encounter comes from. */
+  makeAppointment(family: FateFamily): boolean {
+    const ok = impFortune.makeAppointment(this, family);
+    this.commit();
+    return ok;
+  }
+
+  /** The Road Not Taken: an encounter let pass, called back this life. */
+  recallRoad(id: string): boolean {
+    const ok = impFortune.recallRoad(this, id);
+    this.commit();
+    return ok;
+  }
+
+  /** Remembered Scriptures and Soul-Bound Abode: what the next life opens with. */
+  chooseForNext(what: 'manual' | 'layout', value: string | null): boolean {
+    const ok = impLife.chooseForNext(this, what, value);
+    this.commit();
+    return ok;
+  }
+
+  /** Seasoned Meridians: the familiar pill. */
+  chooseMeridians(itemId: string): boolean {
+    const ok = impLife.chooseMeridians(this, itemId);
+    this.commit();
+    return ok;
+  }
+
+  /** Name on the Gate: the privilege chosen. */
+  choosePrivilege(privilege: 'hall' | 'commission'): boolean {
+    const ok = impLife.choosePrivilege(this, privilege);
+    this.commit();
+    return ok;
+  }
+
+  /** Ageless: the final retreat, taken or let pass. */
+  answerRetreat(take: boolean): boolean {
+    const ok = impLife.answerRetreat(this, take);
+    this.commit();
+    return ok;
+  }
+
+  /** Incense Across Lifetimes: the rest stop, once a realm. */
+  useRestStop(way: 'wounds' | 'supply'): boolean {
+    const ok = impLife.useRestStop(this, way);
+    this.commit();
+    return ok;
+  }
+
+  /** Patient Fields: sow again while you cultivate. */
+  setReplant(on: boolean): boolean {
+    const ok = impLife.setReplant(this, on);
+    this.commit();
+    return ok;
+  }
+
+  /** Borrowed Dawn: how the first hour away is spent. */
+  setDawn(way: 'progress' | 'stability'): boolean {
+    const ok = impExtra.setDawn(this, way);
+    this.commit();
+    return ok;
+  }
+
+  /** The Spare Pill: armed for the next breakthrough. */
+  armSpare(on: boolean): boolean {
+    const ok = impExtra.armSpare(this, on);
+    this.commit();
+    return ok;
+  }
+
+  /** A Third Answer: the riddle drawn again for another Dao. */
+  redrawRiddle(dao: DaoId): boolean {
+    const ok = riddleSys.redrawRiddle(this, dao);
+    this.commit();
+    return ok;
+  }
+
+  /** Dao in the Workshop: an elemental Dao bound to a craft. */
+  bindWorkshop(dao: DaoId, skill: string): boolean {
+    const ok = impExtra.bindWorkshop(this, dao, skill);
+    this.commit();
+    return ok;
+  }
+
+  /** The Body Remembers Its Shape: the gift that wakes a grade early. */
+  chooseShape(body: string, key: string): boolean {
+    const ok = impExtra.chooseShape(this, body, key);
+    this.commit();
+    return ok;
+  }
+
+  /** A Rival Worth Keeping: the sparring partner. */
+  markSparPartner(rival: string): boolean {
+    const ok = impExtra.markSparPartner(this, rival);
+    this.commit();
+    return ok;
+  }
+
+  /** A Rival Worth Keeping: this realm's spar. */
+  spar(): boolean {
+    const ok = impExtra.spar(this);
+    this.commit();
+    return ok;
+  }
+
+  /** Salvage the Prototype: a lowest-grade piece taken apart. */
+  salvage(itemId: string): boolean {
+    const ok = impExtra.salvage(this, itemId);
+    this.commit();
+    return ok;
+  }
+
+  /** Master and Apprentice: the recipe set. */
+  setApprentice(recipeId: string): boolean {
+    const ok = impExtra.setApprentice(this, recipeId);
+    this.commit();
+    return ok;
+  }
+
+  /** A Collector's Bargain: three trophies for one never had. */
+  strikeBargain(boss: string, give: string, get: string): boolean {
+    const ok = impExtra.strikeBargain(this, boss, give, get);
+    this.commit();
+    return ok;
+  }
+
+  /** Returning Customer: the merchant chosen. */
+  chooseCustomer(merchant: string): boolean {
+    const ok = impExtra.chooseCustomer(this, merchant);
+    this.commit();
+    return ok;
+  }
+
+  /** Returning Customer: a listing held at the stall. */
+  holdListing(merchant: string, itemId: string): boolean {
+    const ok = merchantsSys.holdMerchantListing(this, merchant, itemId);
+    this.commit();
+    return ok;
+  }
+
+  /** Returning Customer: the held listing collected. */
+  buyHeld(merchant: string): boolean {
+    const ok = merchantsSys.buyHeldListing(this, merchant);
+    this.commit();
+    return ok;
+  }
+
+  /** The Heirloom Chest: the piece sealed for the next life. */
+  sealHeirloom(itemId: string | null): boolean {
+    const ok = impExtra.sealHeirloom(this, itemId);
     this.commit();
     return ok;
   }

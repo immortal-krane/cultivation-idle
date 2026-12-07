@@ -1,4 +1,5 @@
 import { nextWheelArt, sutraRing } from './sixPaths';
+import { familiarDose, noteFamiliarDose } from './imprintLife';
 import { longevityScale } from '../../data/lifespan';
 import { holds, refusedBy } from './disciplines';
 import { pillHealShare } from './races';
@@ -273,7 +274,8 @@ export function pillDose(g: GameContext, itemId: string): PillDose | null {
   if (!pill) return null;
   const resistanceFrom = pill.book ? 0 : (s.resistance.byPill[resistanceKey(itemId)] ?? 0);
   const efficacy = pill.book ? 1 : pillEfficacy(s.player.toxicity, g.mods()) * potency(resistanceFrom);
-  const toxicityAdded = pill.toxicity * (1 - abilityValue(s, 'medicine') / 100) * seasonToxicityMult(s);
+  // Seasoned Meridians (Imprint Tree): the familiar pill's first dose in a realm leaves no toxicity.
+  const toxicityAdded = familiarDose(s, itemId) ? 0 : pill.toxicity * (1 - abilityValue(s, 'medicine') / 100) * seasonToxicityMult(s);
   const resistanceTo = pill.book ? 0 : Math.min(RESISTANCE_CAP, resistanceFrom + RESISTANCE_PER_DOSE * (atUnity(s, 'medicine') ? 0.5 : 1));
   return { efficacy, resistanceFrom, resistanceTo, toxicityAdded, toxicityTo: s.player.toxicity + toxicityAdded };
 }
@@ -287,6 +289,7 @@ export function takeDose(g: GameContext, itemId: string, silent = false): number
   const s = g.state;
   const dose = pillDose(g, itemId)!;
   removeItem(s, itemId, 1);
+  noteFamiliarDose(s, itemId);
   s.player.toxicity = dose.toxicityTo;
   if (!ITEMS[itemId].pill!.book) s.resistance.byPill[resistanceKey(itemId)] = dose.resistanceTo;
   if (dose.resistanceFrom < RESISTANCE_CAP && dose.resistanceTo >= RESISTANCE_CAP && !silent) {

@@ -1,3 +1,4 @@
+import { marginIngredient } from './systems/imprintCraft';
 import { describe, expect, it } from 'vitest';
 import { DISCIPLE_TIER_SEC, KINDNESS_AGAIN_SEC, KINDNESS_ID, VERSE_CAP, VERSE_SHARE } from '../data/carry';
 import { habitOf, SHELL_EVERY_SEC } from '../data/bossHabits';
@@ -17,7 +18,7 @@ import { addItem, itemCount } from './systems/inventory';
 import { runTribulation, TALISMAN_ID } from './systems/tribulation';
 import { REALMS, stageRequirement } from '../data/realms';
 import { DAY_REAL_SEC } from '../data/time';
-import { mirrorAnswerable, runTrial, trialResolve } from './systems/heartDemon';
+import { mirrorAnswerable, runTrial, startMirrorHour, trialResolve } from './systems/heartDemon';
 import { takeWound } from './systems/aroundFights';
 import { secondPathChoices } from './systems/secondPath';
 import { xpForLevel } from './xp';
@@ -26,6 +27,7 @@ import { incenseAnswers, discipleBlocker, letterBlocker, visitDisciple } from '.
 import { killExperience } from './systems/combat';
 import { failBreakthrough } from './systems/cultivation';
 import { gainInsight, highestOpenDaoPick } from './systems/dao';
+import { daoInsightBar } from '../data/daos';
 import { endLife, perkBuyCheck, rebirthState } from './systems/legacy';
 import { imprintRoute } from './systems/legacyPlan';
 import { TREE } from '../data/legacy';
@@ -107,7 +109,7 @@ describe('engraving the carried perks', () => {
 });
 
 describe('the wall remembers', () => {
-  it('gives back half of what a failure took, once a realm, and nothing for a free failure', () => {
+  it('gives back all a failure took, the first at each realm, and nothing for a free failure', () => {
     const g = newSimGame(4);
     const s = g.state;
     engrave(g, 'wallRemembers');
@@ -118,8 +120,8 @@ describe('the wall remembers', () => {
     s.player.cultivation = 100;
     const back = failBreakthrough(g);
     expect(back).toBeGreaterThan(0);
-    // Half of the loss: what is held fell by exactly as much as came back.
-    expect(100 - s.player.cultivation).toBeCloseTo(back, 6);
+    // All of the loss (the rework of 2026-12-06): nothing held is lost.
+    expect(s.player.cultivation).toBeCloseTo(100, 6);
     s.player.cultivation = 100;
     expect(failBreakthrough(g)).toBe(0);
     // A realm no earlier life broke into gives nothing.
@@ -130,7 +132,7 @@ describe('the wall remembers', () => {
 });
 
 describe('the unfinished verse', () => {
-  it('pays a quarter of what was earned, capped, on the first gain of the next life only', () => {
+  it('banks half of what was earned, up to a level, and gives it back over three genuine insights', () => {
     const g = newSimGame(4);
     realm(g, 3);
     engrave(g, 'unfinishedVerse');
@@ -142,13 +144,23 @@ describe('the unfinished verse', () => {
     const points = s.legacy.carry!.active.verse!.points;
     expect(points).toBeCloseTo(Math.min(VERSE_CAP, earned * VERSE_SHARE), 1);
     realm(g, 3);
-    const before = s.daos[id].percent;
-    gainInsight(g, id, 1);
-    const own = s.legacy.carry!.life.daoEarned![id]!;
-    expect(s.daos[id].percent).toBeCloseTo(before + own + points, 6);
-    const after = s.daos[id].percent;
-    gainInsight(g, id, 1);
-    expect(s.daos[id].percent - after).toBeCloseTo(own, 6);
+    // The trickle of contemplation is no insight: it releases nothing.
+    let before = s.daos[id].percent;
+    gainInsight(g, id, 1e-6);
+    expect(s.legacy.carry!.active.verse!.left).toBeUndefined();
+    const genuineGain = daoInsightBar(id, s.daos[id].level) * 0.02;
+    for (let i = 0; i < 3; i++) {
+      before = s.daos[id].percent;
+      const had = s.legacy.carry!.life.daoEarned![id] ?? 0;
+      gainInsight(g, id, genuineGain);
+      const own = s.legacy.carry!.life.daoEarned![id]! - had;
+      expect(s.daos[id].percent).toBeCloseTo(before + own + points / 3, 6);
+    }
+    expect(s.legacy.carry!.active.verse!.used).toBe(true);
+    const had = s.legacy.carry!.life.daoEarned![id]!;
+    before = s.daos[id].percent;
+    gainInsight(g, id, genuineGain);
+    expect(s.daos[id].percent - before).toBeCloseTo(s.legacy.carry!.life.daoEarned![id]! - had, 6);
   });
 });
 
@@ -186,34 +198,33 @@ describe('a familiar opponent', () => {
 });
 
 describe('the master’s margin', () => {
-  it('makes one piece more from the first batch of the noted recipe in the next life', () => {
-    const recipe = LOST_RECIPES.find((r) => r.skill === 'cuisine')!;
-    const out = recipe.outputs[0].itemId;
+  it('gives back the dearest ingredient of the first three batches of the noted recipe in the next life', () => {
+    const recipe = LOST_RECIPES.find((r) => r.skill === 'cuisine' && marginIngredient(r))!;
+    const back = marginIngredient(recipe)!;
     const g = newSimGame(4);
     engrave(g, 'mastersMargin');
+    // One batch, and how much of the dearest ingredient it cost in the end.
     const cook = () => {
       const s = g.state;
       realm(g, 3);
       s.skills[recipe.skill].xp = 1e7;
       for (const i of recipe.inputs) s.bank[i.itemId] = 1000;
       s.crafting.fireMode = 'gentle';
-      const had = s.bank[out] ?? 0;
       g.startSkill(recipe.id);
       g.simulate(recipe.intervalSec * 1.5, 0.5);
       s.action = { type: 'meditate' };
-      return (s.bank[out] ?? 0) - had;
+      return 1000 - (s.bank[back.itemId] ?? 0);
     };
     g.state.roads.recipes.push(recipe.id);
     const plain = cook();
     expect(g.state.legacy.carry!.life.recipes).toEqual([recipe.id]);
     turn(g);
     expect(g.state.roads.recipes).toContain(recipe.id);
-    const first = cook();
+    const firsts = [cook(), cook(), cook()];
+    expect(g.state.legacy.carry!.life.imp?.margin).toBe(3);
     expect(g.state.legacy.carry!.active.margin!.used).toBe(true);
-    expect(first).toBeGreaterThan(0);
-    expect(plain).toBeGreaterThan(0);
-    const second = cook();
-    expect(first - second).toBe(1);
+    for (const spent of firsts) expect(spent).toBe(plain - back.qty);
+    expect(cook()).toBe(plain);
   });
 });
 
@@ -438,7 +449,7 @@ describe('Mirror Answers', () => {
     expect(commandBlocker({ op: 'answerDemon', args: [demon.id, 'own'], at: 0 })).toMatch(/not allowed/);
   });
 
-  it('a changed answer that holds doubles cultivation for an hour', () => {
+  it('a changed answer that holds doubles cultivation for an hour, from the next meditation', () => {
     const g = newSimGame(25);
     realm(g, 2);
     engrave(g, 'mirrorAnswers');
@@ -448,30 +459,49 @@ describe('Mirror Answers', () => {
     g.state.player.daoHeart = 100;
     for (const d of ALL_DAO_ORDER) if (g.state.daos[d]) g.state.daos[d].level = 9;
     g.invalidate();
+    g.state.action = { type: 'combat', regionId: 'x' } as never;
     const report = runTrial(g, 3);
     expect(report.passed).toBe(true);
+    // Kept while you are away from the cushion, begun when you sit.
+    startMirrorHour(g);
+    expect(g.state.buffs.find((b) => b.id === 'mirrorAnswered')).toBeUndefined();
+    g.state.action = { type: 'meditate' };
+    startMirrorHour(g);
     expect(g.state.buffs.find((b) => b.id === 'mirrorAnswered')?.remainingSec).toBe(3600);
   });
 });
 
 describe('Scars into Scripture', () => {
-  it('halves a wound healed from before, once a life, and never cracked meridians', () => {
+  it('halves a wound once healed by time, every time and in every life after, and never cracked meridians', () => {
     const g = newSimGame(26);
     engrave(g, 'scarsIntoScripture');
     const left = (id: string) => g.state.buffs.find((b) => b.id === id)?.remainingSec;
-    const heal = (id: string) => (g.state.buffs = g.state.buffs.filter((b) => b.id !== id));
-    takeWound(g, 'crackedMeridians', 1000, 'test');
-    heal('crackedMeridians');
+    const cure = (id: string) => (g.state.buffs = g.state.buffs.filter((b) => b.id !== id));
+    // Let it run out on its own: only time teaches the body.
+    const healByTime = (id: string) => {
+      g.state.action = { type: 'meditate' };
+      for (let i = 0; i < 40 && left(id) !== undefined; i++) g.step(10);
+    };
+    takeWound(g, 'crackedMeridians', 100, 'test');
+    healByTime('crackedMeridians');
     takeWound(g, 'crackedMeridians', 1000, 'test');
     expect(left('crackedMeridians')).toBe(1000);
     takeWound(g, 'coldQi', 1000, 'test');
     expect(left('coldQi')).toBe(1000);
-    heal('coldQi');
+    // Cured by a pill, it taught nothing.
+    cure('coldQi');
+    takeWound(g, 'coldQi', 100, 'test');
+    expect(left('coldQi')).toBe(100);
+    healByTime('coldQi');
+    expect(g.state.legacy.marks?.healed).toContain('coldQi');
     takeWound(g, 'coldQi', 1000, 'test');
     expect(left('coldQi')).toBe(500);
-    heal('coldQi');
+    cure('coldQi');
     takeWound(g, 'coldQi', 1000, 'test');
-    expect(left('coldQi')).toBe(1000);
+    expect(left('coldQi')).toBe(500);
+    turn(g);
+    takeWound(g, 'coldQi', 1000, 'test');
+    expect(left('coldQi')).toBe(500);
   });
 });
 

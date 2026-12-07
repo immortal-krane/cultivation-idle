@@ -1,3 +1,4 @@
+import { forgedSources } from './systems/imprintCraft';
 import { ideaModifierSources } from './systems/daoIdeas';
 import { routeModifierSources } from './systems/routes';
 import { gardenSources } from './systems/garden';
@@ -141,6 +142,8 @@ export function collectSources(state: GameState): ModifierSource[] {
   for (const src of lineageSources(state)) sources.push(src);
   // Forged traits worn together (systems/gearForge.ts).
   sources.push(...gearSetSources(state));
+  // Forged Body (Imprint Tree): the bound robe's tempered strength.
+  sources.push(...forgedSources(state));
   for (const src of partingLessonSources(state)) sources.push(src);
 
   // Whatever is living in your aperture (docs/SPEC.md (M15) §2).

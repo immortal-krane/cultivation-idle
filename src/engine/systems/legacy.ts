@@ -1,3 +1,6 @@
+import { impActiveOf } from './imprints';
+import { noteFinishedBodies } from './imprintExtras';
+import { holdForRetreat } from './imprintLife';
 import { longevityScale } from '../../data/lifespan';
 import { ITEMS } from '../../data/items';
 import { keepRacesFound } from './races';
@@ -140,7 +143,8 @@ export function checkLifespan(g: GameContext): void {
     p.lifespanWarning = 2;
     g.log('Your lifespan is exhausted. Your qi withers and cultivation slows by half. Death draws near.', 'danger');
   }
-  if (p.ageYears >= lifespan * DEATH_AGE_MULT) endLife(g, 'oldAge');
+  // Ageless (Imprint Tree): once a life, a final retreat may hold old age off (systems/imprintLife.ts).
+  if (p.ageYears >= lifespan * DEATH_AGE_MULT && !holdForRetreat(g)) endLife(g, 'oldAge');
 }
 
 /** Share of the imprints for a climb an earlier life already made. */
@@ -522,11 +526,19 @@ export function rebirthState(old: GameState): GameState | null {
   }
   if (perkRank(old, 'rememberedTechniques')) {
     next.player.learnedTechniques = [...old.player.learnedTechniques];
+    // The belts too, each art put back in its slot as it becomes usable (systems/combat.ts, restoreBelts).
+    const belts = { ...old.player.loadouts, [old.player.activePath]: [...old.player.loadout] };
+    impActiveOf(next).belts = belts;
     // The forging methods for forged bodies are body arts too: they were lost with both perks held (Agralian, 2026-11-29).
     next.physique.learned = [...new Set([...next.physique.learned, ...old.physique.learned])];
   }
+  // Off Hand: the remembered second path keeps its belt (systems/combat.ts, restoreBelts).
+  const off = next.legacy.carry?.active.offHand;
+  if (off && old.player.secondPath === off.path && old.player.secondBelt.some(Boolean)) impActiveOf(next).offBelt = { path: off.path, belt: [...old.player.secondBelt] };
   // Crafts kept in hand begin at half their best level (memory.ts).
   applyHandsKept(old, next);
+  // The Body Remembers Its Shape: the bodies this life finished, remembered by every life after.
+  noteFinishedBodies(old, next);
   // The Beast That Waits: the one chosen comes back hatched, its kind, name, gift and cross kept (beasts.ts).
   carryKeptBeast(old, next);
   // The art the Eternal Soul carries through rebirth (the Soul Road).

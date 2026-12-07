@@ -1,5 +1,10 @@
+import { ironAfterBreakthrough } from './imprintBody';
+import { familiarDose, noteFamiliarDose } from './imprintLife';
+import { dawnChance, keepSparePill, spendDawn } from './imprintExtras';
 import { carries, carryOf, wallRefund } from './carryRecords';
 import { MOUNTAIN_MULT, MOUNTAIN_SEC } from '../../data/carry';
+import { OVERFLOW_MIN, SECOND_ATTEMPT } from '../../data/imprints';
+import { impNow, impOf, noteGrades, onceIn, owns } from './imprints';
 import { amount } from '../numText';
 import { seasonToxicityMult, weatherCultivation } from './weather';
 import { heldText, roadHeld } from './routes';
@@ -47,7 +52,7 @@ import { dayNightCultivation, seasonCultivation, eraCultivation } from './time';
 import { tideCultivation } from './heavensWill';
 import { beginStorm, runTribulation, stormUnattended, strikeStorm, type StormStrike, type TribulationReport } from './tribulation';
 import { seclusionMultiplier } from './seclusion';
-import { runTrial } from './heartDemon';
+import { runTrial, startMirrorHour } from './heartDemon';
 import { learnAllReachedArts } from './combat';
 import { lordBeatenThisLife, lordNod, lordNodMet, lordsAsked } from './lordNod';
 import { stirSleepingBody } from './ascent';
@@ -313,6 +318,8 @@ export function tickCultivation(g: GameContext, dt: number): void {
     const life = carryOf(s).life;
     life.mountainSec = Math.min(MOUNTAIN_SEC, (life.mountainSec ?? 0) + dt);
   }
+  bankOverflow(s, mods, dt);
+  startMirrorHour(g);
   // Meditation cultivates through cycles (circulation.ts). Anything else yields a trickle.
   condensePrimordial(s, dt);
   fillWell(s, dt);
@@ -320,6 +327,34 @@ export function tickCultivation(g: GameContext, dt: number): void {
     addCultivatedQi(g, cultivationRate(s, mods).total * PASSIVE_CULTIVATION * dt);
   }
 }
+
+// ── Overflowing Dantian (Deep Dantian) ───────────────────
+
+/** The most the bank holds: twenty minutes of your meditation as it is now. */
+export function overflowCap(state: GameState, mods: ModifierTotals): number {
+  return meditationRate(state, mods).perSec * OVERFLOW_MIN * 60;
+}
+
+/**
+ * A full stage wastes nothing with Deep Dantian: what you would have cultivated goes to a bank, up to
+ * twenty minutes of meditation, given back after the next breakthrough. It never pays a breakthrough.
+ */
+function bankOverflow(s: GameState, mods: ModifierTotals, dt: number): void {
+  if (!owns(s, 'deepDantian') || s.player.cultivation < currentRequirement(s)) return;
+  const cap = overflowCap(s, mods);
+  const imp = impOf(s);
+  imp.bankCap = cap;
+  const had = imp.bank ?? 0;
+  if (had >= cap) return;
+  const rate = s.action?.type === 'meditate' ? meditationRate(s, mods).perSec : cultivationRate(s, mods).total * PASSIVE_CULTIVATION;
+  imp.bank = Math.min(cap, had + rate * dt);
+}
+
+/** Whether the bank is full, for Heart of the Furnace's second roll. */
+export const bankFull = (state: GameState) => {
+  const i = impNow(state);
+  return (i.bank ?? 0) > 0 && (i.bank ?? 0) >= (i.bankCap ?? Infinity) * 0.999;
+};
 
 // ── Breakthroughs ────────────────────────────────────────
 
@@ -410,6 +445,12 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   const retry = target.retry ?? { perTry: BREAKTHROUGH_PER_TRY, cap: BREAKTHROUGH_TRY_CAP };
   const steadied = Math.min(retry.cap, tries * retry.perTry);
   if (tries > 0) parts.push({ label: `Earlier attempts (${tries})`, value: steadied });
+  // The Second Attempt (Steady Base): the try after a failure at this same wall.
+  const second = tries > 0 && owns(s, 'steadyBase') ? SECOND_ATTEMPT : 0;
+  if (second) parts.push({ label: 'The Second Attempt (Steady Base)', value: second });
+  // Borrowed Dawn: half an hour of Qi away set aside for this.
+  const dawn = dawnChance(s);
+  if (dawn) parts.push({ label: 'Borrowed Dawn', value: dawn });
   // The deed asked at the peak (systems/peak.ts, roadmap stage 59), once done.
   const deed = currentDeed(s);
   if (deed?.done) parts.push({ label: `Deed at the peak: ${deed.name}`, value: PEAK_DEED_CHANCE });
@@ -482,7 +523,7 @@ export function breakthroughChance(g: GameContext, pillIds: string[]): Breakthro
   const cap = target.breakthroughChance >= 1 ? 1 : 0.95;
   const chance = Math.max(0.01, Math.min(cap, raw));
   // Measured against the chance without them, so a try held at the ceiling is not over-counted.
-  return { chance, raw, cap, steadied: chance - Math.max(0.01, Math.min(cap, raw - steadied)), parts, requirements };
+  return { chance, raw, cap, steadied: chance - Math.max(0.01, Math.min(cap, raw - steadied - second)), parts, requirements };
 }
 
 /** What the deed at the peak adds to the three graded breakthroughs (roadmap stage 59): to the foundation's quality, and to a core's or a soul's score. */
@@ -638,6 +679,8 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
           : (gradeName(plain) ?? undefined),
   );
 
+  noteGrades(s);
+  ironAfterBreakthrough(s);
   p.realm++;
   p.stage = 0;
   // A new realm eases the price of burning life by half (hentaiko, 2026-12-05); the years burned stay gone.
@@ -648,6 +691,13 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
   const woke = awakenDaos(s);
   if (woke > 0) g.log(`What past lives understood wakes in you: ${woke} ${woke === 1 ? 'Dao rises' : 'Daos rise'}.`, 'success');
   p.cultivation = 0;
+  // Overflowing Dantian: the bank comes back into the new realm, short of filling its first stage.
+  const banked = impNow(s).bank ?? 0;
+  if (banked > 0) {
+    p.cultivation = Math.min(banked, stageRequirement(p.realm, 0) * 0.99);
+    impOf(s).bank = 0;
+    g.log(`🌊 Overflowing Dantian: the Qi your full dantian held back flows into ${target.name} (${amount(p.cultivation)}).`, 'success');
+  }
   p.daoHeart = Math.min(100, p.daoHeart + 3);
   c.phase = 'settle';
   c.stability = 0;
@@ -803,19 +853,29 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson:
   if (!nextRealmAvailable(s)) return null;
   const preview = breakthroughChance(g, pillIds);
   if (preview.requirements.some((r) => !r.met)) return null;
+  // The Spare Pill: what the roll would have needed without any pill.
+  const taken = pillsTaken(s, pillIds);
+  const unassisted = taken.length ? breakthroughChance(g, []).chance : 0;
+  spendDawn(s);
 
-  for (const id of pillsTaken(s, pillIds)) {
-    if (removeItem(s, id, 1)) s.player.toxicity += (ITEMS[id].pill?.toxicity ?? 0) * (1 - abilityValue(s, 'medicine') / 100) * seasonToxicityMult(s);
+  for (const id of taken) {
+    const free = familiarDose(s, id);
+    if (removeItem(s, id, 1)) {
+      if (free) noteFamiliarDose(s, id);
+      else s.player.toxicity += (ITEMS[id].pill?.toxicity ?? 0) * (1 - abilityValue(s, 'medicine') / 100) * seasonToxicityMult(s);
+    }
   }
   addStat(s, 'breakthroughAttempts');
 
   // The Mistress of the Falling Star names the hour: this attempt cannot fail (systems/favours.ts).
   const certain = spendFavour(g, 'fallingStarMistress', 'the hour was named, and it held.');
-  if (!certain && nextFloat(s.rng) >= preview.chance) {
+  const roll = certain ? 1 : nextFloat(s.rng);
+  if (!certain && roll >= preview.chance && !furnaceSecondRoll(g, preview.chance)) {
     recordAttempt(s, 'failed', preview.chance);
     const refunded = failBreakthrough(g);
     return { success: false, chance: preview.chance, tribulation: null, ...(refunded > 0 && { refunded }) };
   }
+  if (!certain) keepSparePill(g, roll, unassisted, taken);
 
   const target = REALMS[s.player.realm + 1];
   if (target.tribulation && ((inPerson === true && !inPersonBlocker(s)) || (inPerson === 'hand' && !s.storm))) {
@@ -834,6 +894,37 @@ export function attemptBreakthrough(g: GameContext, pillIds: string[], inPerson:
 
   enterRealm(g, preview.chance, preview.steadied);
   return { success: true, chance: preview.chance, tribulation: null };
+}
+
+/** Heart of the Furnace's second roll: armed, once a realm, with a full Overflowing Dantian bank to burn. */
+export function furnaceBlocker(state: GameState): string | null {
+  if (!owns(state, 'heartOfFurnace')) return 'Engrave Heart of the Furnace on the Imprint Tree.';
+  if (impNow(state).furnace?.includes(state.player.realm)) return 'The furnace has burned once in this realm.';
+  if (!owns(state, 'deepDantian')) return 'It burns an Overflowing Dantian bank: engrave Deep Dantian.';
+  if (!bankFull(state)) return 'Your Overflowing Dantian bank is not yet full.';
+  return null;
+}
+
+/** Arm or disarm the furnace for the next breakthrough. */
+export function armFurnace(g: GameContext, on: boolean): boolean {
+  const s = g.state;
+  if (on && furnaceBlocker(s)) return false;
+  impOf(s).furnaceArmed = on || undefined;
+  g.invalidate();
+  return true;
+}
+
+/** A failed roll, armed: the bank burns for a second roll; true when the second roll holds. */
+function furnaceSecondRoll(g: GameContext, chance: number): boolean {
+  const s = g.state;
+  if (!impNow(s).furnaceArmed || furnaceBlocker(s)) return false;
+  const imp = impOf(s);
+  delete imp.furnaceArmed;
+  imp.furnace = onceIn(imp.furnace, s.player.realm);
+  imp.bank = 0;
+  const held = nextFloat(s.rng) < chance;
+  g.log(held ? '🔆 Heart of the Furnace: the banked Qi burns, and the second roll holds.' : '🔆 Heart of the Furnace: the banked Qi burns for a second roll, and it fails too.', held ? 'success' : 'warning');
+  return held;
 }
 
 /** Closes a storm once it has a report: into the new realm if you came through it. */

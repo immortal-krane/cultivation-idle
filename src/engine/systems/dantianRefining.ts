@@ -16,6 +16,7 @@ import { haveForCost, payCost } from './inventory';
 import { effectiveLuck } from './luck';
 import { amount } from '../numText';
 import { wallClock } from '../clock';
+import { foundationStone, gradeHeldBefore, impNow, impOf, noteGrades, owns } from './imprints';
 
 // Refining the dantian (data/dantianRefining.ts): a Foundation or a Golden Core raised one grade at
 // a time, by hours of refining in the meditation slot and then a trial that can fail.
@@ -128,8 +129,11 @@ export function refineTrial(g: GameContext): RefineTrial | null {
     { label: `Luck ${Math.round(luck)}`, value: (luck - 50) * REFINE_ODDS.luck },
   ];
   if (c.flaws > 0) parts.push({ label: `${c.flaws} ${c.flaws === 1 ? 'flaw' : 'flaws'} in your base`, value: c.flaws * REFINE_ODDS.flaw });
+  // Foundation Stone (Unshaken Base): one grade short of the finest Foundation a life held, it cannot fail.
+  const stone = w.target === 'foundation' && foundationStone(s, step.to);
+  if (stone) parts.push({ label: 'Foundation Stone (Unshaken Base)', value: 1 });
   const raw = parts.reduce((sum, p) => sum + p.value, 0);
-  const chance = Math.max(0.02, Math.min(step.cap, raw));
+  const chance = stone ? 1 : Math.max(0.02, Math.min(step.cap, raw));
   const cost = step.items.map((i) => ({ ...i, have: haveForCost(s, i.itemId) }));
   const stones = refineStones(step);
   let reason = refineBlocker(s, w.target);
@@ -155,9 +159,14 @@ export function attemptRefining(g: GameContext): { ok: boolean; text: string } |
   addStat(s, 'dantianTrials');
   w.progress = 0;
   w.target = null;
-  if (nextFloat(s.rng) < trial.chance) {
+  // Clear as Jade (Purity Remembered): once a life, a trial toward a grade a life before held is rolled twice.
+  const jade = clearAsJade(s, target, step.to);
+  if (jade) impOf(s).jade = true;
+  if (nextFloat(s.rng) < trial.chance || (jade && nextFloat(s.rng) < trial.chance)) {
     if (target === 'foundation') s.player.foundationGrade = step.to;
     else s.player.coreGrade = step.to;
+    noteGrades(s);
+    if (jade) g.log('💎 Clear as Jade: the grade a life before held is found again.', 'success');
     const text = `Your ${TARGET_NAME[target]} holds through the trial, and rises: ${gradeName(target, step.to)}.`;
     g.log(`🏛️ ${text}`, 'realm');
     g.invalidate();
@@ -176,4 +185,9 @@ export function attemptRefining(g: GameContext): { ok: boolean; text: string } |
   g.log(text, 'danger');
   g.invalidate();
   return { ok: false, text };
+}
+
+/** Clear as Jade (Purity Remembered): whether this trial is rolled twice, once a life, toward a grade a life before held. */
+export function clearAsJade(state: GameState, target: DantianTarget, to: string): boolean {
+  return owns(state, 'purityRemembered') && !impNow(state).jade && gradeHeldBefore(state, target, to);
 }

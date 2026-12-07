@@ -1,0 +1,71 @@
+import { readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import { UNLOCKS } from '../src/data/unlocks';
+
+// The Imprint rework's second pass (2026-12-07): the Legacy page's "Your imprints at work" panel,
+// where engraved nodes ask their choices. Borrowed Dawn's first hour, The Spare Pill armed, and the
+// Ageless final retreat once old age is at the door.
+
+const KEY = 'ascendant-dao:local:0';
+
+function save(edit: (s: Record<string, any>) => void): string {
+  const s = JSON.parse(readFileSync('e2e/.shot-save.json', 'utf8'));
+  s.action = null;
+  const keys = UNLOCKS.map((u) => u.key);
+  s.tutorial = { announced: keys, seen: keys, opened: true, seeded: true, off: true };
+  edit(s);
+  delete s.sum;
+  return JSON.stringify(s);
+}
+
+async function open(page: Page, raw: string) {
+  await page.addInitScript(
+    ([k, v, sk]) => {
+      localStorage.setItem(k, v);
+      localStorage.setItem(sk, JSON.stringify({ detail: 3, detailChosen: true, muted: true, visualEffects: false }));
+    },
+    [KEY, raw, 'ascendant-dao:settings:v1'] as const,
+  );
+  await page.goto('/');
+  const local = page.getByRole('button', { name: /^(Continue|Begin your journey)$/ });
+  if (await local.isVisible().catch(() => false)) await local.click();
+}
+
+async function goTo(page: Page, section: string) {
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  await expect(page.getByRole('navigation', { name: 'Sections' }).or(menu).first()).toBeVisible({ timeout: 30_000 });
+  for (let i = 0; i < 4; i++) {
+    const d = page.getByRole('dialog');
+    if (!(await d.isVisible().catch(() => false))) break;
+    await d.getByRole('button').last().click();
+  }
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: new RegExp(`^${section}( |$)`) }).first().click();
+}
+
+test('Your imprints at work: choose the first hour away, and arm the Spare Pill', async ({ page }) => {
+  await open(page, save((s) => (s.legacy.perks = { ...s.legacy.perks, borrowedDawn: 1, sparePill: 1 })));
+  await goTo(page, 'Legacy');
+  const panel = page.getByRole('region', { name: 'Your imprints at work' });
+  await expect(panel).toBeVisible();
+  await panel.getByLabel('First hour away').selectOption('stability');
+  await expect(panel.getByLabel('First hour away')).toHaveValue('stability');
+  await panel.getByRole('button', { name: 'Arm for the next breakthrough' }).click();
+  await expect(panel.getByRole('button', { name: 'Disarm' })).toBeVisible();
+});
+
+test('Ageless offers a final retreat as old age comes, and buys its years once', async ({ page }) => {
+  await open(
+    page,
+    save((s) => {
+      s.legacy.perks = { ...s.legacy.perks, ageless: 1 };
+      s.legacy.carry = { life: { imp: { retreatAt: s.player.ageYears } }, picks: {}, active: {} };
+      s.spiritStones = 1e12;
+    }),
+  );
+  await goTo(page, 'Legacy');
+  const panel = page.getByRole('region', { name: 'Your imprints at work' });
+  await expect(panel.getByText(/Old age is at the door/)).toBeVisible();
+  await panel.getByRole('button', { name: 'Go into retreat' }).click();
+  await expect(panel.getByText(/Old age is at the door/)).toHaveCount(0);
+});
