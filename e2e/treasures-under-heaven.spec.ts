@@ -31,7 +31,7 @@ async function go(page: Page, name: string) {
 function collection(save: Record<string, any>) {
   save.treasures.owned[0].subdued = true;
   save.treasures.owned[1].subdued = false;
-  save.legacy.heavenlyTreasures = ['whisper_wind_pearl'];
+  save.legacy.heavenlyTreasures = [...save.treasures.owned.map((t: { defId: string }) => t.defId), 'whisper_wind_pearl'];
 }
 
 test('the Heavenly Ranking counts the places held and says how each is held', async ({ page }) => {

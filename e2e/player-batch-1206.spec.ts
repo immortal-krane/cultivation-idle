@@ -150,6 +150,9 @@ test('a dungeon can be put on the activity queue for a number of runs (Kit)', as
     s.player.hp = 1e12;
     s.spiritStones = 1e9;
     s.activityQueue = [];
+    // Busy, so the runs wait their turn. A player only meditating starts the first run at once, and
+    // the fight then takes the card's place.
+    s.action = { type: 'skill', actionId: 'cut_peach_wood', progressSec: 0 };
   });
   await go(page, 'Combat');
   await page.getByRole('tab', { name: /Dungeons/ }).click();

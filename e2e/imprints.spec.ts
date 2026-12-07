@@ -146,8 +146,7 @@ test('what you carry forward is chosen and taken up on a phone-sized page too', 
 
   await go('Legacy');
   const panel = page.getByRole('region', { name: 'What you carry forward' });
-  await panel.getByLabel('Disciple').selectOption({ label: 'Lin Shu' });
-  await expect(panel.getByText('Will carry')).toBeVisible();
+  // A disciple finds you again on their own (no choosing since 2026-12-07): the panel says who waits.
   await expect(panel.getByText('Waiting this life')).toBeVisible();
   expect(await fits()).toBeLessThanOrEqual(0);
   await clean('[aria-label="What you carry forward"]');
@@ -156,7 +155,7 @@ test('what you carry forward is chosen and taken up on a phone-sized page too', 
   await go('Cave Abode');
   const waiting = page.getByRole('region', { name: 'A disciple remembers' });
   await waiting.getByRole('button', { name: 'Visit Mei Ran' }).click();
-  await expect(waiting.getByText(/holds a letter under their name/)).toBeVisible();
+  await expect(waiting.getByText(/A letter from Mei Ran/)).toBeVisible();
   expect(await fits()).toBeLessThanOrEqual(0);
   await clean('[aria-label="A disciple remembers"]');
   await waiting.screenshot({ path: `test-results/carry-visit-${test.info().project.name}.png` });
