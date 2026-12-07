@@ -1,0 +1,33 @@
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    /// <summary>The beast at your side: keeps a little behind and to one side, and turns to where it goes.</summary>
+    public sealed class Companion : MonoBehaviour
+    {
+        public Transform owner;
+        public Figure figure;
+        public Vector3 offset = new Vector3(1.6f, 0, -1.4f);
+        public float groundProbe = 30f;
+
+        void LateUpdate()
+        {
+            if (owner == null) return;
+            var want = owner.TransformPoint(offset);
+            var pos = transform.position;
+            var to = want - pos;
+            to.y = 0;
+            float dist = to.magnitude;
+            float speed = dist > 6 ? 9f : dist > 0.5f ? 4.5f : 0;
+            var step = Vector3.ClampMagnitude(to, speed * Time.deltaTime);
+            pos += step;
+            RaycastHit hit;
+            if (Physics.Raycast(pos + Vector3.up * groundProbe * 0.5f, Vector3.down, out hit, groundProbe, ~0, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(owner))
+                pos.y = hit.point.y;
+            if (dist > 25) pos = want;
+            transform.position = pos;
+            if (step.sqrMagnitude > 0.00001f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(step.normalized), 1 - Mathf.Exp(-8 * Time.deltaTime));
+            if (figure != null) figure.Loop(speed > 5 ? "Running" : speed > 0 ? "Walking" : "Idle");
+        }
+    }
+}

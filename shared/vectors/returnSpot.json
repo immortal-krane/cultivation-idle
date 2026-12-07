@@ -1,0 +1,68 @@
+[
+ {
+  "save": "{\"map\":{\"regionId\":\"azureFoothills\",\"travellingTo\":null,\"arrivesOnDay\":-1,\"visited\":[\"azureFoothills\"],\"journeys\":0,\"ambushed\":0,\"ambushesAvoided\":0},\"legacy\":{\"lives\":0},\"player\":{\"realm\":4},\"steam\":{\"place\":{\"regionId\":\"azureFoothills\",\"spot\":\"teahouse:door\",\"x\":12.5,\"z\":-4.25,\"life\":0,\"realmReq\":0,\"at\":1764842400000}}}",
+  "expect": {
+   "regionId": "azureFoothills",
+   "spot": "teahouse:door",
+   "x": 12.5,
+   "z": -4.25,
+   "reason": "kept",
+   "said": null
+  }
+ },
+ {
+  "save": "{\"map\":{\"regionId\":\"willowmere\",\"travellingTo\":null,\"arrivesOnDay\":-1,\"visited\":[\"azureFoothills\"],\"journeys\":0,\"ambushed\":0,\"ambushesAvoided\":0},\"legacy\":{\"lives\":0},\"player\":{\"realm\":4},\"steam\":{\"place\":{\"regionId\":\"azureFoothills\",\"spot\":\"teahouse:door\",\"x\":12.5,\"z\":-4.25,\"life\":0,\"realmReq\":0,\"at\":1764842400000}}}",
+  "expect": {
+   "regionId": "willowmere",
+   "spot": "arrival",
+   "x": 0,
+   "z": 0,
+   "reason": "moved",
+   "said": "You travelled by the map since you were last here, so you arrive where the map left you."
+  }
+ },
+ {
+  "save": "{\"map\":{\"regionId\":\"azureFoothills\",\"travellingTo\":null,\"arrivesOnDay\":-1,\"visited\":[\"azureFoothills\"],\"journeys\":0,\"ambushed\":0,\"ambushesAvoided\":0},\"legacy\":{\"lives\":2},\"player\":{\"realm\":4},\"steam\":{\"place\":{\"regionId\":\"azureFoothills\",\"spot\":\"teahouse:door\",\"x\":12.5,\"z\":-4.25,\"life\":0,\"realmReq\":0,\"at\":1764842400000}}}",
+  "expect": {
+   "regionId": "azureFoothills",
+   "spot": "arrival",
+   "x": 0,
+   "z": 0,
+   "reason": "reborn",
+   "said": "A new life begins where this one was born, not where the last one stood."
+  }
+ },
+ {
+  "save": "{\"map\":{\"regionId\":\"azureFoothills\",\"travellingTo\":\"redDust\",\"arrivesOnDay\":-1,\"visited\":[\"azureFoothills\"],\"journeys\":0,\"ambushed\":0,\"ambushesAvoided\":0},\"legacy\":{\"lives\":0},\"player\":{\"realm\":4},\"steam\":{\"place\":{\"regionId\":\"azureFoothills\",\"spot\":\"teahouse:door\",\"x\":12.5,\"z\":-4.25,\"life\":0,\"realmReq\":0,\"at\":1764842400000}}}",
+  "expect": {
+   "regionId": "azureFoothills",
+   "spot": "arrival",
+   "x": 0,
+   "z": 0,
+   "reason": "travelling",
+   "said": "You are on the road: you set out from here."
+  }
+ },
+ {
+  "save": "{\"map\":{\"regionId\":\"ghostGateHollow\",\"travellingTo\":null,\"arrivesOnDay\":-1,\"visited\":[\"azureFoothills\"],\"journeys\":0,\"ambushed\":0,\"ambushesAvoided\":0},\"legacy\":{\"lives\":0},\"player\":{\"realm\":4},\"steam\":{\"place\":{\"regionId\":\"ghostGateHollow\",\"spot\":\"teahouse:door\",\"x\":12.5,\"z\":-4.25,\"life\":0,\"realmReq\":9,\"at\":1764842400000}}}",
+  "expect": {
+   "regionId": "ghostGateHollow",
+   "spot": "arrival",
+   "x": 0,
+   "z": 0,
+   "reason": "sealed",
+   "said": "Your realm no longer opens the place you left, so you stand at its edge."
+  }
+ },
+ {
+  "save": "{\"map\":{\"regionId\":\"azureFoothills\",\"travellingTo\":null,\"arrivesOnDay\":-1,\"visited\":[\"azureFoothills\"],\"journeys\":0,\"ambushed\":0,\"ambushesAvoided\":0},\"legacy\":{\"lives\":0},\"player\":{\"realm\":4}}",
+  "expect": {
+   "regionId": "azureFoothills",
+   "spot": "arrival",
+   "x": 0,
+   "z": 0,
+   "reason": "none",
+   "said": null
+  }
+ }
+]

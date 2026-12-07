@@ -222,3 +222,7 @@ branch's starting point built beside it and run in the same hour, turn about.
 - **What the rebuild itself costs:** about 1.7 ms a frame in the fuller drawing against the old land with
   the same mend (80 against 90 a second), and nothing in the lighter. Inside the target with room to spare.
 - The rows labelled "profiling run, unminified" are from builds with readable names and are slower: not for comparing.
+| 2026-12-05 | browser, for the Unity comparison | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 948 | 10.7 | 15.1 | 41.3 | 87 | 4.2% | 1.4% |
+| 2026-12-05 | browser, for the Unity comparison | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1549 | 4.7 | 20.4 | 35.4 | 138 | 7.2% | 1.6% |
+| 2026-12-05 | browser, for the Unity comparison | blackwindMarsh | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1071 | 8.6 | 37.9 | 64.3 | 80 | 11.6% | 6.0% |
+| 2026-12-05 | browser, for the Unity comparison | blackwindMarsh | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1537 | 4.0 | 26.2 | 35.0 | 114 | 14.6% | 1.4% |

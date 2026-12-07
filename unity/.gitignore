@@ -1,0 +1,36 @@
+# The Unity prototype keeps its own ignore rules, apart from the website's.
+# Unity's generated folders
+AscendantDaoSteam/[Ll]ibrary/
+AscendantDaoSteam/[Tt]emp/
+AscendantDaoSteam/[Oo]bj/
+AscendantDaoSteam/[Ll]ogs/
+AscendantDaoSteam/[Uu]ser[Ss]ettings/
+AscendantDaoSteam/[Bb]uild/
+AscendantDaoSteam/[Bb]uilds/
+AscendantDaoSteam/*.csproj
+AscendantDaoSteam/*.sln
+AscendantDaoSteam/*.slnx
+AscendantDaoSteam/.vs/
+AscendantDaoSteam/.vscode/
+# Model masters copied in by tools/sync-models.mjs from art/models (one source: never edit these)
+AscendantDaoSteam/Assets/Models/
+AscendantDaoSteam/Assets/Models.meta
+# Shared data copied in by tools/sync-shared.mjs from shared/
+AscendantDaoSteam/Assets/StreamingAssets/shared/
+AscendantDaoSteam/Assets/StreamingAssets/shared.meta
+# The .NET test runner's output
+Core.Tests/bin/
+Core.Tests/obj/
+# Windows builds, logs and benchmark output
+Builds/
+out/
+*.log
+
+# Built by SceneBuilder from shared/ on every build (BuildPlayer.Windows), never edited by hand
+AscendantDaoSteam/Assets/Generated/
+AscendantDaoSteam/Assets/Generated.meta
+AscendantDaoSteam/Assets/Scenes/
+AscendantDaoSteam/Assets/Scenes.meta
+
+# The Unity MCP bridge is an editor tool; manifest.json fetches it from its git URL.
+AscendantDaoSteam/Packages/com.coplaydev.unity-mcp/

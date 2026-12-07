@@ -1,0 +1,32 @@
+// The PC settings: text size, look sensitivity, music and effects volume, window mode, drawing preset.
+// Kept on this PC (PlayerPrefs), never in the cultivator's save: they belong to the machine, not the
+// character, and two PCs may want them different.
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    public static class Settings
+    {
+        public static float TextScale { get { return PlayerPrefs.GetFloat("textScale", 1f); } set { PlayerPrefs.SetFloat("textScale", Mathf.Clamp(value, 0.8f, 1.6f)); } }
+        public static float LookSensitivity { get { return PlayerPrefs.GetFloat("look", 1f); } set { PlayerPrefs.SetFloat("look", Mathf.Clamp(value, 0.2f, 3f)); } }
+        public static bool InvertY { get { return PlayerPrefs.GetInt("invertY", 0) == 1; } set { PlayerPrefs.SetInt("invertY", value ? 1 : 0); } }
+        public static float Music { get { return PlayerPrefs.GetFloat("music", 0.7f); } set { PlayerPrefs.SetFloat("music", Mathf.Clamp01(value)); } }
+        public static float Effects { get { return PlayerPrefs.GetFloat("effects", 0.8f); } set { PlayerPrefs.SetFloat("effects", Mathf.Clamp01(value)); } }
+        public static bool Fullscreen { get { return PlayerPrefs.GetInt("fullscreen", 0) == 1; } set { PlayerPrefs.SetInt("fullscreen", value ? 1 : 0); } }
+        /// <summary>0: fuller drawing, 1: lighter (QualitySettings levels "High" and "Lighter").</summary>
+        public static int Preset { get { return PlayerPrefs.GetInt("preset", 0); } set { PlayerPrefs.SetInt("preset", Mathf.Clamp(value, 0, 1)); } }
+
+        public static void ApplyWindow()
+        {
+            if (Fullscreen) Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
+            else Screen.fullScreenMode = FullScreenMode.Windowed;
+        }
+
+        public static void ApplyPreset()
+        {
+            var names = QualitySettings.names;
+            for (int i = 0; i < names.Length; i++)
+                if (names[i] == (Preset == 0 ? "High" : "Lighter")) { QualitySettings.SetQualityLevel(i, true); break; }
+        }
+    }
+}

@@ -2,7 +2,7 @@ import type { GiftKind } from '../data/gifts';
 import type { CalamityForm } from '../data/heavenBoss';
 import type { ExpeditionPlace, OrderKind } from '../data/sectWork';
 import type { Game } from '../engine/game';
-import type { Receipt } from '../engine/systems/receipts';
+import { receiptPaid, type Receipt } from '../engine/systems/receipts';
 import { supabase } from './supabase';
 
 /**
@@ -140,7 +140,10 @@ function pay(game: Game, receipts: Receipt[]): { said: string[]; settled: Promis
   const { said, saved } = game.payReceipts(receipts);
   // A save that could not be written leaves them unsettled, to be handed back next time.
   if (!saved) return { said, settled: Promise.resolve(false) };
-  const ids = receipts.map((r) => r.id);
+  // Only what the save holds: a receipt this version could not pay (an errand from a newer edition)
+  // stays with the server, handed back until a version that knows it pays it.
+  const ids = receipts.filter((r) => receiptPaid(game.state, r.id)).map((r) => r.id);
+  if (!ids.length) return { said, settled: Promise.resolve(false) };
   if (!requestWrite) return { said, settled: settleNow(ids) };
   const settled = new Promise<boolean>((done) => queued.push({ ids, done }));
   requestWrite();

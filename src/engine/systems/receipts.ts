@@ -3,7 +3,8 @@ import { hallGoalReward, hallWarReward, type WarOutcome } from '../../data/sectH
 import { expeditionReward, expeditionScoreText, ORDER_BY_KIND, orderReward, PLACE_BY_ID, type ExpeditionPlace, type OrderKind } from '../../data/sectWork';
 import { CALAMITY_BY_ID, calamityReward, type CalamityForm } from '../../data/heavenBoss';
 import { ITEMS } from '../../data/items';
-import type { GameContext, GameState } from '../state';
+import { COMMISSIONS } from '../../data/commissions';
+import { earnStones, type GameContext, type GameState } from '../state';
 import { addItem } from './inventory';
 import { receiveGift } from './gifts';
 import { earnHallReward } from './sectHall';
@@ -18,7 +19,7 @@ import { realmForWeek, sectWeekOf } from './weekRealm';
 
 export interface Receipt {
   id: number;
-  kind: 'gift' | 'sect_goal' | 'sect_war' | 'expedition' | 'sect_order' | 'calamity';
+  kind: 'gift' | 'sect_goal' | 'sect_war' | 'expedition' | 'sect_order' | 'calamity' | 'commission';
   gift_kind: GiftKind | null;
   gift_line: number | null;
   from_name: string | null;
@@ -33,6 +34,8 @@ export interface Receipt {
   /** Heaven's Calamity (migration 021): the week's form and the points you dealt; `outcome` won when it fell. */
   form?: CalamityForm | null;
   points?: number | null;
+  /** An errand done in the Steam edition (migration 034): which one (data/commissions.ts). */
+  commission?: string | null;
   at: string;
 }
 
@@ -83,6 +86,21 @@ export function payReceipt(ctx: GameContext, r: Receipt, now: number): string | 
       const stones = orderReward(earnedAt);
       earnHallReward(ctx, stones);
       said = `Your share of the week's order${r.order_kind ? ` of ${ORDER_BY_KIND[r.order_kind].name}` : ''}: ${amount(stones)} spirit stones.`;
+      break;
+    }
+    case 'commission': {
+      // An errand done in the Steam edition (data/commissions.ts). Paid by this engine, on whichever
+      // edition opens the cultivator first, and never twice (receiptPaid above).
+      const def = r.commission ? COMMISSIONS[r.commission] : undefined;
+      if (!def) {
+        said = 'An errand from another edition of the game that this version does not know yet. It waits for an update.';
+        // Not marked paid: a later version pays it.
+        return said;
+      }
+      const stones = def.stones(s.player.realm);
+      earnStones(s, stones, 'Commission');
+      if (def.item) addItem(s, def.item.id, def.item.qty);
+      said = `${def.said}: ${amount(stones)} spirit stones${def.item ? ` and ${def.item.qty} ${ITEMS[def.item.id].name}` : ''}.`;
       break;
     }
     case 'calamity': {
