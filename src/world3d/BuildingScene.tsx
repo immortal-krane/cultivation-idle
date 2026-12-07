@@ -309,7 +309,7 @@ function Group({ group, model, onBuilt }: { group: BuildingGroup; model: Model; 
   );
 }
 
-export function BuildingScene({ groups, onReady }: { groups: BuildingGroup[]; onReady: (keys: string[]) => void }) {
+export function BuildingScene({ groups, onReady, onFailed }: { groups: BuildingGroup[]; onReady: (keys: string[]) => void; onFailed?: (url: string) => void }) {
   const [models, setModels] = useState<ReadonlyMap<string, Model>>(new Map());
   // Groups made ready are told to SiteScene together, after the others waiting with them.
   const pending = useRef<string[]>([]);
@@ -335,13 +335,16 @@ export function BuildingScene({ groups, onReady }: { groups: BuildingGroup[]; on
           if (alive) setModels((had) => new Map(had).set(url, model));
         },
         // A model that will not load leaves its pieces drawn from shapes.
-        () => loading.delete(url),
+        () => {
+          loading.delete(url);
+          if (alive) onFailed?.(url);
+        },
       );
     }
     return () => {
       alive = false;
     };
-  }, [urls]);
+  }, [urls, onFailed]);
   return (
     <>
       {groups.map((g) => {

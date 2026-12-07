@@ -895,8 +895,10 @@ function Follow({ walker, still, onMove }: { walker: Walker; still: boolean; onM
   return null;
 }
 
-export function WalkScene({ walker, people, followers = [], gender, sword = true, still, ready, found, hunt, worldSec, weather, light, bare = false, glow = true, crispInk = false, life = [], water, mist = 0, season = 'summer', onMove, onNear, onSharpness, onLighter }: {
+export function WalkScene({ walker, people, followers = [], gender, sword = true, still, ready, found, hunt, worldSec, weather, light, bare = false, glow = true, crispInk = false, life = [], water, mist = 0, season = 'summer', onMove, onNear, onSharpness, onLighter, onArrived }: {
   walker: Walker;
+  /** The place's buildings are all drawn (SiteScene): the cover over the arrival can lift. */
+  onArrived?: (site: Walker['site']) => void;
   people: People;
   /** Who walks with you: your companion, a disciple, your beasts (followers.ts). */
   followers?: Follower[];
@@ -1043,7 +1045,7 @@ export function WalkScene({ walker, people, followers = [], gender, sword = true
         )}
         <Patches geometry={rock} placed={rocks} ramp={ramp} outline tallness={land.rocks.tall ? 2.6 : 1} />
       </NotMirrored>
-      <M.SiteScene site={walker.site} ramp={ramp} />
+      <M.SiteScene site={walker.site} ramp={ramp} onSettled={onArrived} />
       <NotMirrored name="people">
         <M.WildsScene site={walker.site} walker={walker} ramp={ramp} ready={ready} found={found} still={still} />
         {hunt?.(ramp)}

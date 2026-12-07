@@ -73,7 +73,7 @@ export function layoutOf(site: Site, has: (name: string) => boolean, plan?: Town
     routes: plan?.routes ?? [],
     // What a town with water and a walking route adds. Steam draws the reserved ground's districts; the web game leaves it open.
     stops: plan?.stops ?? [],
-    water: { level: site.land.waterLevel, rivers: site.land.rivers.map((r) => ({ pts: r.pts, hw: r.hw, bed: r.bed, race: !!r.race })) },
+    water: { level: site.land.waterLevel, rivers: (site.land.rivers ?? []).map((r) => ({ pts: r.pts, hw: r.hw, bed: r.bed, race: !!r.race })) },
     bridges: plan?.bridges ?? [],
     decks: site.decks,
     reserved: plan?.reserved ?? [],

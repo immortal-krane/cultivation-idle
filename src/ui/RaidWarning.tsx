@@ -1,7 +1,7 @@
 import { ELDER_BY_ID } from '../data/sectElders';
 import { raidSecondsLeft } from '../engine/systems/raid';
 import { sectDefence } from '../engine/systems/ownSect';
-import { useSettings } from '../platform/settings';
+import { useOutdoor } from '../platform/edition';
 import { useGame } from './useGame';
 
 /**
@@ -11,7 +11,7 @@ import { useGame } from './useGame';
  */
 export function RaidWarning({ onMeet, compact = false }: { onMeet: () => void; compact?: boolean }) {
   const s = useGame().state;
-  const walking = useSettings().walking;
+  const walking = useOutdoor();
   const raid = s.ownSect.founded ? s.ownSect.raid : null;
   if (!raid || raid.endsAt !== null || !walking) return null;
   const sec = Math.ceil(raidSecondsLeft(s));

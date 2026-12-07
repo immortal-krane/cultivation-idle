@@ -17,6 +17,18 @@
 .walk-stage:active { cursor: grabbing; }
 .walk-stage:focus-visible { box-shadow: inset 0 0 0 3px var(--jade); }
 .walk-stage canvas { display: block; }
+/* Until the place's buildings are drawn (WalkMode): over the scene, under the heads-up display. */
+.walk-arriving {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  background-color: inherit;
+  color: var(--text);
+  font-size: var(--text-lg, 1.125rem);
+  pointer-events: none;
+}
 
 .walk-hud {
   position: absolute;

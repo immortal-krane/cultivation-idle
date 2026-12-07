@@ -274,6 +274,14 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const findRef = useRef<Find | null>(null);
   const [reading, setReading] = useState<Waystone | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
+  // The place as it will look: its buildings arrive after the ground does, and until they have, their
+  // old plain shapes stand in. A cover hides the swap, and lifts by itself if a model never comes.
+  const [arrived, setArrived] = useState<unknown>(null);
+  const arrivingAt = walker.site;
+  useEffect(() => {
+    const late = setTimeout(() => setArrived(arrivingAt), 12_000);
+    return () => clearTimeout(late);
+  }, [arrivingAt]);
   const [mapOpen, setMapOpen] = useState(false);
   // The corner map reads where you are a few times a second (ExploreSheets.tsx, MiniMap).
   const readMover = useCallback(() => walker.mover, [walker]);
@@ -1128,6 +1136,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           >
             <WalkScene
               walker={walker}
+              onArrived={setArrived}
               people={people}
               followers={followers}
               gender={s.player.gender === 'female' ? 'female' : 'male'}
@@ -1206,6 +1215,11 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           <NoWebgl />
         )}
       </div>
+      {webgl && arrived !== arrivingAt && (
+        <p className="walk-arriving" role="status">
+          Arriving at {place}…
+        </p>
+      )}
 
       <header className="walk-hud walk-top">
         <div className="walk-where">

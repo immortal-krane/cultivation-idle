@@ -102,3 +102,24 @@ describe.runIf(RUN)('town layouts', () => {
     write(join(ROOT, 'docs/map-sheets', `${name}.png`), await sharp(Buffer.from(svg)).png().toBuffer());
   }, 300_000);
 });
+
+// The cave abode, for the Steam game (roadmap stage 62): the same rooms, furniture kinds and
+// built-in layouts the website draws (src/data/abodeRooms.ts), so one cultivator's home is one home.
+// What the player has moved or set out is the save's (abode.placed, abode.layouts), keyed by the
+// same room and furniture ids; this file is only what a room holds before anybody touches it.
+describe.runIf(RUN)('the cave abode layout', () => {
+  it('writes shared/layout/abode.json', async () => {
+    const { DECOR_BY_KIND, FURNITURE, ROOM_D, ROOM_ENTRY, ROOM_LAYOUT, ROOM_W, WALL_H, roomName } = await import('../src/data/abodeRooms');
+    const rooms = Object.fromEntries(Object.entries(ROOM_LAYOUT).map(([key, pieces]) => [key, { name: roomName(key as keyof typeof ROOM_LAYOUT), pieces }]));
+    const furniture = Object.fromEntries(Object.entries(FURNITURE).map(([kind, def]) => [kind, { ...def, itemId: DECOR_BY_KIND[kind as keyof typeof FURNITURE]?.itemId ?? null }]));
+    const out = {
+      note: 'Made by npm run layout from src/data/abodeRooms.ts. Do not edit. x east, z towards the back wall, metres from the room\'s middle; rot radians, 0 faces the door. A save\'s abode.placed[room] replaces a room\'s pieces whole; a piece with own:true is the player\'s.',
+      room: { w: ROOM_W, d: ROOM_D, h: WALL_H, entry: ROOM_ENTRY },
+      rooms,
+      furniture,
+    };
+    write(join(ROOT, 'shared/layout/abode.json'), JSON.stringify(out));
+    expect(Object.keys(rooms)).toContain('hall');
+    for (const r of Object.values(rooms)) for (const p of r.pieces) expect(furniture[p.kind], p.kind).toBeDefined();
+  });
+});

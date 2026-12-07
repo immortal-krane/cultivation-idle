@@ -3,7 +3,7 @@ import { Fragment, lazy, useState } from 'react';
 import { campaignBlocker, campaignMight, campaignOdds, lowerRealmsShut, outerRoom, realmDefence, SCRIPTURE_EVERY, workedRealms } from '../../engine/systems/lowerRealms';
 import { OUTER_BANDS, LOWER_REALMS_TOTAL } from '../../data/lowerRealms';
 import { itemStatLines } from '../itemStats';
-import { useSettings } from '../../platform/settings';
+import { useOutdoor } from '../../platform/edition';
 import { ITEMS } from '../../data/items';
 import {
   discipleCap,
@@ -238,7 +238,8 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
   const tier = reputationTier(sect.reputation);
   const [tab, setTab] = useState<Tab>('halls');
   const tabsCue = useScrollCue<HTMLDivElement>();
-  const walkOn = useSettings().walking;
+  // Your sect's grounds are out of doors: the website's, not itch's (platform/edition.ts).
+  const walkOn = useOutdoor();
   const [walked, setWalked] = useState(false);
   const walking = walked || meet;
   const pendingItems = Object.entries(sect.pending.items);

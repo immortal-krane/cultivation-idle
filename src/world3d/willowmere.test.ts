@@ -105,7 +105,7 @@ describe('the bridge, the wheel and the race', () => {
   it('the Willow Ferry bridge is humped, and carries you over the channel and the millrace both', () => {
     expect(deck.rise).toBe(bridge.rise);
     expect(deckHeight(deck, 0) - deckHeight(deck, deck.hd)).toBeCloseTo(bridge.rise, 5);
-    const under = site.land.rivers.filter((r) => r.pts.some((p, i) => i > 0 && Math.abs(p.z - bridge.z) < deck.hd + 2 && Math.abs(p.x - bridge.x) < 20));
+    const under = (site.land.rivers ?? []).filter((r) => r.pts.some((p, i) => i > 0 && Math.abs(p.z - bridge.z) < deck.hd + 2 && Math.abs(p.x - bridge.x) < 20));
     expect(under.length).toBeGreaterThanOrEqual(2);
     // Low water under the crown, dry ground at both feet.
     expect(heightAt(site.land, bridge.x, bridge.z)).toBeLessThan(site.land.waterLevel);
