@@ -134,6 +134,9 @@ export function payAnyGrade(state: GameState, itemId: string, qty: number): bool
 }
 
 export function removeItem(state: GameState, itemId: string, qty: number): boolean {
+  // Whole things only. A part left part of an item in the ring, and a negative number added to it
+  // (fair-play audit F2, docs/LOOPHOLE-AUDIT-2026-12-07.md).
+  if (!Number.isInteger(qty) || qty < 0) return false;
   const have = state.bank[itemId] ?? 0;
   if (have < qty) return false;
   if (have === qty) delete state.bank[itemId];
@@ -154,6 +157,8 @@ export function sellBlocker(state: GameState): string | null {
 }
 
 export function sellItem(g: GameContext, itemId: string, qty: number): void {
+  // Whole things only: half a sword sold left half of one in the ring (fair-play audit F2).
+  if (!Number.isInteger(qty) || qty < 1) return;
   const def = ITEMS[itemId];
   const held = Math.min(qty, itemCount(g.state, itemId));
   if (!def || held <= 0) return;
@@ -176,7 +181,9 @@ export function sellItem(g: GameContext, itemId: string, qty: number): void {
 export function equipItem(g: GameContext, itemId: string): void {
   const s = g.state;
   const def = ITEMS[itemId];
-  if (!def?.equip || itemCount(s, itemId) <= 0) return;
+  // A whole one: half a sword (left by an old part-sale) was worn as a whole and taken off as one,
+  // a copy each time (fair-play audit F2, docs/LOOPHOLE-AUDIT-2026-12-07.md).
+  if (!def?.equip || itemCount(s, itemId) < 1) return;
   if (refusedBy(g, 'bareHands')) return;
   if (s.player.realm < def.equip.realmReq) {
     g.log(`${def.name} requires ${realmTitle(def.equip.realmReq)}.`, 'warning');
@@ -184,7 +191,7 @@ export function equipItem(g: GameContext, itemId: string): void {
   }
   const slot = def.equip.slot;
   const current = s.equipment[slot];
-  removeItem(s, itemId, 1);
+  if (!removeItem(s, itemId, 1)) return;
   if (current) returnToRing(s, current);
   s.equipment[slot] = itemId;
   g.invalidate();
@@ -632,8 +639,9 @@ export function wearPathGear(g: GameContext, path: PathId): number {
   for (const [slot, id] of Object.entries(saved) as [EquipSlot, string | null][]) {
     if (!id || s.equipment[slot] === id) continue;
     const def = ITEMS[id];
-    if (!def?.equip || def.equip.slot !== slot || itemCount(s, id) <= 0 || s.player.realm < def.equip.realmReq) continue;
-    removeItem(s, id, 1);
+    if (!def?.equip || def.equip.slot !== slot || s.player.realm < def.equip.realmReq) continue;
+    // A whole one, taken from the ring, or nothing is worn (see equipItem).
+    if (!removeItem(s, id, 1)) continue;
     const current = s.equipment[slot];
     if (current) returnToRing(s, current);
     s.equipment[slot] = id;
