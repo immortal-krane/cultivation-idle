@@ -37,6 +37,8 @@ namespace AscendantDao.Game
         public float OpenedAt { get; private set; }
         readonly HashSet<string> found = new HashSet<string>();
         string sharedDir;
+        /// <summary>The cave abode's room in this scene, furnished from the save (Abode.cs).</summary>
+        Abode abode;
 
         public static string Arg(string name)
         {
@@ -108,6 +110,8 @@ namespace AscendantDao.Game
             }
             session = new SaveSession(account, slot, content.SaveVersion);
             session.Open();
+            abode = FindFirstObjectByType<Abode>(FindObjectsInactive.Include);
+            if (abode != null) abode.Furnish(session.Data, sharedDir);
             var h = session.Hero;
             bool female = h != null && h.Gender == "female";
             if (maleFigure) maleFigure.SetActive(!female);
@@ -220,6 +224,9 @@ namespace AscendantDao.Game
                     break;
                 case SpotKind.Keeper:
                     Menus.Keeper(this, s);
+                    break;
+                case SpotKind.Look:
+                    if (abode != null) hud.Toast(abode.Summary(), 9);
                     break;
             }
         }

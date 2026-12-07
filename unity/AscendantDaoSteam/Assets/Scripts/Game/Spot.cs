@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace AscendantDao.Game
 {
-    public enum SpotKind { Arrival, Door, Inside, Keeper, Landmark }
+    public enum SpotKind { Arrival, Door, Inside, Keeper, Landmark, Look }
 
     public sealed class Spot : MonoBehaviour
     {
@@ -36,6 +36,8 @@ namespace AscendantDao.Game
                 {
                     case SpotKind.Door: return leadsTo != null && leadsTo.EndsWith(":inside") ? "Enter " + title : "Go out to the street";
                     case SpotKind.Keeper: return "Talk to " + title;
+                    // Something to look over where you stand (the cave abode's rooms): the title is the whole prompt.
+                    case SpotKind.Look: return title;
                     default: return null;
                 }
             }

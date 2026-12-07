@@ -564,6 +564,15 @@ namespace AscendantDao.EditorTools
             // ---- Spots.
             var spots = new GameObject("Spots").transform;
             spots.SetParent(world, false);
+            // ---- The cave abode (roadmap stage 62): the website's own main hall, by the same ids.
+            AbodeRoom(world, new Vector3(600, 0, 120), plaster, wood, tile);
+            // PROPOSAL: its way in stands by the south gate until the abode has a place on the map.
+            {
+                double ax = sx + 7, az = sz + 3;
+                var at = U(ax, HeightAt((float)ax, (float)az), az);
+                Block("Abode marker (PROPOSAL)", at + new Vector3(0, 1.1f, 0), new Vector3(0.7f, 2.2f, 0.5f), 0, wood, world);
+                MakeSpot("abode:door", "your cave abode", SpotKind.Door, at + new Vector3(0, 0.1f, -1.2f), 0, spots, leadsTo: "abode:inside", steamOnly: true, reach: 2.2f);
+            }
             float facing = Yaw(spawn["facing"].Number);
             MakeSpot("arrival", "Cloudrest Town", SpotKind.Arrival, U(sx, HeightAt((float)sx, (float)sz) + 0.1, sz), facing, spots, fastTravel: true, reach: 4);
             foreach (var venue in new[] { "restaurant", "teahouse" })
@@ -719,6 +728,80 @@ namespace AscendantDao.EditorTools
             spots.SetParent(room, false);
             MakeSpot(venue + ":inside", title, SpotKind.Inside, at + new Vector3(0, 0.1f, -0.8f), 0, spots, reach: 0.5f);
             MakeSpot(venue + ":exit", title, SpotKind.Door, at + new Vector3(0, 0.1f, -d / 2 + 0.6f), 180, spots, leadsTo: venue + ":door", reach: 1.2f);
+        }
+
+        /// <summary>
+        /// The cave abode's main hall: the website's room (shared/layout/abode.json: 14 by 10 m, the door in
+        /// the near wall), a template of every furniture kind at its real size, and the Abode that stands
+        /// them where the save says when the game opens. A kind with no model here yet is a plain block of
+        /// its footprint, and is named in the report.
+        /// </summary>
+        static void AbodeRoom(Transform world, Vector3 at, Material plaster, Material wood, Material tile)
+        {
+            var shared = JsonValue.Parse(File.ReadAllText("Assets/StreamingAssets/shared/layout/abode.json"));
+            float w = (float)shared["room"]["w"].Number, d = (float)shared["room"]["d"].Number, h = (float)shared["room"]["h"].Number;
+            float ez = (float)shared["room"]["entry"]["z"].Number;
+            var room = new GameObject("Inside your cave abode").transform;
+            room.SetParent(world, false);
+            room.position = at;
+            Block("Floor", at + new Vector3(0, -0.1f, 0), new Vector3(w, 0.2f, d), 0, wood, room);
+            Block("Ceiling", at + new Vector3(0, h, 0), new Vector3(w, 0.2f, d), 0, tile, room);
+            Block("Back wall", at + new Vector3(0, h / 2, d / 2), new Vector3(w, h, 0.3f), 0, plaster, room);
+            Block("Front wall left", at + new Vector3(-w / 2 + 2.5f, h / 2, -d / 2), new Vector3(5, h, 0.3f), 0, plaster, room);
+            Block("Front wall right", at + new Vector3(w / 2 - 2.5f, h / 2, -d / 2), new Vector3(5, h, 0.3f), 0, plaster, room);
+            Block("Lintel", at + new Vector3(0, h - 0.6f, -d / 2), new Vector3(4, 1.2f, 0.3f), 0, wood, room);
+            Block("Left wall", at + new Vector3(-w / 2, h / 2, 0), new Vector3(0.3f, h, d), 0, plaster, room);
+            Block("Right wall", at + new Vector3(w / 2, h / 2, 0), new Vector3(0.3f, h, d), 0, plaster, room);
+            foreach (var x in new[] { -4f, 0f, 4f })
+            {
+                var l = new GameObject("Lantern light", typeof(Light));
+                l.transform.SetParent(room, false);
+                l.transform.position = at + new Vector3(x, h - 0.9f, 0.5f);
+                var light = l.GetComponent<Light>();
+                light.type = LightType.Point;
+                light.color = new Color(1f, 0.74f, 0.45f);
+                light.intensity = 6f;
+                light.range = 9f;
+            }
+            // One of each kind, switched off, far below the floor: Abode.cs copies them into place.
+            var store = new GameObject("Furniture templates").transform;
+            store.SetParent(room, false);
+            var kinds = new List<string>();
+            var templates = new List<GameObject>();
+            foreach (var kind in shared["furniture"].Keys)
+            {
+                var def = shared["furniture"][kind];
+                float fh = (float)def["h"].Number;
+                GameObject t;
+                if (File.Exists(Models + "furniture/" + kind + ".gltf"))
+                {
+                    Place(store, "furniture/" + kind, at, fh, 0);
+                    t = store.GetChild(store.childCount - 1).gameObject;
+                }
+                else
+                {
+                    t = new GameObject(kind);
+                    t.transform.SetParent(store, false);
+                    t.transform.position = at;
+                    var b = Block(kind + " (no model yet)", at + new Vector3(0, fh / 2, 0), new Vector3((float)def["w"].Number, fh, (float)def["d"].Number), 0, wood, t.transform, def["solid"].Bool);
+                    b.isStatic = false;
+                    report.Add("abode: no model for furniture kind " + kind + ", drawn as a block");
+                }
+                t.name = kind;
+                foreach (var tr in t.GetComponentsInChildren<Transform>()) tr.gameObject.isStatic = false;
+                t.SetActive(false);
+                kinds.Add(kind);
+                templates.Add(t);
+            }
+            var abode = room.gameObject.AddComponent<Abode>();
+            abode.room = room;
+            abode.kinds = kinds.ToArray();
+            abode.templates = templates.ToArray();
+            var spots = new GameObject("Spots").transform;
+            spots.SetParent(room, false);
+            MakeSpot("abode:inside", "Your cave abode", SpotKind.Inside, at + new Vector3(0, 0.1f, ez + 0.6f), 0, spots, steamOnly: true, reach: 0.5f);
+            MakeSpot("abode:exit", "Your cave abode", SpotKind.Door, at + new Vector3(0, 0.1f, -d / 2 + 0.6f), 180, spots, leadsTo: "abode:door", steamOnly: true, reach: 1.2f);
+            MakeSpot("abode:look", "Look over your hall", SpotKind.Look, at + new Vector3(0, 0.1f, -1.4f), 0, spots, steamOnly: true, reach: 1.6f);
         }
 
         static void Place(Transform parent, string path, Vector3 at, float height, float yaw, bool hanging = false)

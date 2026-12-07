@@ -31,3 +31,6 @@ AscendantDaoSteam/Assets/Generated/
 AscendantDaoSteam/Assets/Generated.meta
 AscendantDaoSteam/Assets/Scenes/
 AscendantDaoSteam/Assets/Scenes.meta
+
+# The Unity MCP bridge is an editor tool; manifest.json fetches it from its git URL.
+AscendantDaoSteam/Packages/com.coplaydev.unity-mcp/
