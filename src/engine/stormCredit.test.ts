@@ -3,6 +3,7 @@ import { newSimGame } from './balance/sim';
 import type { Game } from './game';
 import { setCourting } from './systems/peak';
 import { stormBolt } from './systems/cultivation';
+import { unwrite } from './systems/beyondPath';
 import { beginStorm, plainStormBolts, stormBoltTotal, stormRefined, type TribulationReport } from './systems/tribulation';
 
 // A storm's bolts refine you once a life (fair-play audit F1, docs/LOOPHOLE-AUDIT-2026-12-07.md).
@@ -26,13 +27,13 @@ function below(target: number, seed = 31): Game {
 }
 
 /** Meet the storm into `target` in person, as the walk does, standing through `stand` bolts and falling to the next (or winning). */
-function storm(g: Game, target: number, stand: number): TribulationReport {
+function storm(g: Game, target: number, stand: number, life = 1e9): TribulationReport {
   const s = g.state;
   beginStorm(g, target, 1);
   for (let i = 0; ; i++) {
     const fall = i >= stand;
-    s.storm!.hp = fall ? 1 : 1e9;
-    s.player.hp = fall ? 1 : 1e9;
+    s.storm!.hp = fall ? 1 : life;
+    s.player.hp = fall ? 1 : life;
     const r = stormBolt(g, false);
     if (r?.report) return r.report;
   }
@@ -109,5 +110,18 @@ describe('a storm refines you once a life', () => {
     expect(stormRefined(g.state, 6)).toBe(0);
     storm(g, 6, 4);
     expect(g.state.player.lightningRefinement).toBe(4);
+  });
+
+  it('a lost storm struck out by The Unwritten and lost again refines nothing new (audit F5)', () => {
+    const g = below(41);
+    const s = g.state;
+    expect(storm(g, 41, 10, 1e28).success).toBe(false);
+    const after = s.player.lightningRefinement;
+    expect(after).toBe(10);
+    expect(unwrite(g, 'failure')).toBe(true);
+    // Unwriting does not hand the bolts back: the record of what refined you stays.
+    expect(stormRefined(s, 41)).toBe(10);
+    expect(storm(g, 41, 10, 1e28).success).toBe(false);
+    expect(s.player.lightningRefinement).toBe(after);
   });
 });

@@ -3,7 +3,7 @@ import { supabase } from './supabase';
 
 // The Supporter Pack, from the account's side (supabase/migrations/012_supporters.sql). Whether an
 // account has it is read from the server when the player signs in, and kept on this device so the room
-// it opens is there before the server answers and while offline. The purchase itself is written only by
+// it opens is there before the server answers and while offline, for a month after the server last said so. The purchase itself is written only by
 // the payment webhook (supabase/functions/supporter-webhook).
 
 /** The pack's Stripe Payment Link, from the build's settings; no link, no button. */
@@ -16,20 +16,35 @@ export interface SupporterRecord {
 }
 
 const KEPT = 'ascendant-dao:supporter:v1';
+/**
+ * How long this device keeps the room open on its own word when the server cannot be asked (fair-play
+ * audit F10): a month after the server last said yes. After that, offline or not, it waits for the server.
+ */
+export const SUPPORTER_TRUST_MS = 30 * 24 * 60 * 60 * 1000;
 
-function keep(userId: string | null): void {
+/** Kept as `<account>|<when the server last said yes>`. */
+function keep(userId: string | null, now = Date.now()): void {
   try {
-    if (userId) localStorage.setItem(KEPT, userId);
+    if (userId) localStorage.setItem(KEPT, `${userId}|${now}`);
     else localStorage.removeItem(KEPT);
   } catch {
     // A blocked store only means the room waits for the server's answer.
   }
 }
 
+/** Whether what this device kept says this account had the pack, recently enough to trust. */
+export function keptFor(kept: string | null, userId: string, now = Date.now()): boolean {
+  if (!kept) return false;
+  const [who, when] = kept.split('|');
+  if (who !== userId) return false;
+  const at = Number(when);
+  return Number.isFinite(at) && at <= now && now - at < SUPPORTER_TRUST_MS;
+}
+
 /** What this device last heard for this account, at once: the server's answer follows (refreshSupporter). */
 export function restoreSupporter(userId: string): void {
   try {
-    setSupporter(localStorage.getItem(KEPT) === userId);
+    setSupporter(keptFor(localStorage.getItem(KEPT), userId));
   } catch {
     setSupporter(false);
   }
@@ -49,7 +64,7 @@ export async function refreshSupporter(userId: string): Promise<SupporterRecord 
     .select('show_mark, list_name, purchased_at, refunded')
     .eq('user_id', userId)
     .maybeSingle();
-  // Not run yet (or offline): keep what this device knew rather than closing a supporter's room.
+  // Not run yet (or offline): keep what this device knew, for as long as SUPPORTER_TRUST_MS allows.
   if (error) return null;
   const row = data as { show_mark: boolean; list_name: string | null; purchased_at: string; refunded: boolean } | null;
   const has = !!row && !row.refunded;

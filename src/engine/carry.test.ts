@@ -356,7 +356,7 @@ function atStorm(seed = 21): Game {
 }
 
 describe('Ashes of the Storm', () => {
-  it('gives back one ward a failed storm burned, once a life', () => {
+  it('gives back one ward a failed storm burned, once a realm', () => {
     const g = atStorm();
     engrave(g, 'ashesOfStorm');
     const first = runTribulation(g, 3);
@@ -364,7 +364,7 @@ describe('Ashes of the Storm', () => {
     const burned = first.bolts.filter((b) => b.talisman).length;
     expect(burned).toBeGreaterThan(0);
     expect(itemCount(g.state, TALISMAN_ID)).toBe(5 - burned + 1);
-    // The second failure in the same life gives nothing back.
+    // The second failure at the same realm gives nothing back.
     g.state.player.hp = 1;
     const before = itemCount(g.state, TALISMAN_ID);
     const second = runTribulation(g, 3);

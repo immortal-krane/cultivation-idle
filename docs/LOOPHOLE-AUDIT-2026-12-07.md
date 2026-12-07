@@ -78,7 +78,7 @@ Measured with a temporary probe over `ACHIEVEMENTS` and `PERKS`:
 - **Possible through ordinary play.** A first life can buy at most about 5,131 Imprints of perks while alive (about 64% of the tree, if every non-legacy achievement is earned). A whole tree is reachable on the end-of-life screen of a first life that reached the top realms, because the life's Imprints are credited at `endLife` (`legacy.ts:399-414`). Lightning farming adds little to Imprints. Its weight is the +0.5 pp vitality per stack.
 - **Not explained by any code path found, except F2.** "Enormous stone balances, items, maxed professions" fits F2 (unbounded stones and items) or an edited save. A save with fractional bank counts points to F2. Without the save this stays unexplained. Keep it apart from confirmed issues, and do not take anything back on the strength of a high total alone.
 
-## F2 fixed (2026-12-07, uncommitted)
+## F2 fixed (2026-12-07)
 
 - `removeItem` refuses part or negative amounts. A negative amount used to add to the ring, which `handInToOrder` would allow.
 - `sellItem` and `consignBlocker` take whole numbers of 1 or more only.
@@ -87,7 +87,7 @@ Measured with a temporary probe over `ACHIEVEMENTS` and `PERKS`:
 - Ranked replay is covered by the same engine checks. A per-command argument schema (F9) is still open.
 - Tests: `src/engine/wholeQuantities.test.ts` (4 cases; 2 failed before the fix), plus natalKept, settlement, stonesAndTreasures, keepProgress, storageRing and itemDoses: 102/102 pass.
 
-## F1 fixed (2026-12-07, uncommitted)
+## F1 fixed (2026-12-07)
 
 - `player.stormCredit` (optional, target realm -> bolts) is the per-life record. It goes with the life, as `player` does. Absent means nothing refined yet, so there is no save bump and old saves start empty. No stacks are taken back.
 - `refineStorm` (`tribulation.ts`) settles each of the three endings in `conclude()`. A loss to the lightning or the heart demon refines up to the plain storm (`plainStormBolts`: the realm's bolts less the Dao of Heaven, plus disfavour). A win refines every bolt, the courted extra included. Only bolts past the record count. Stacks (×2 at Heaven Unity), lightning insight, Tribulation Dao and the awakening roll all use the new bolts only.
@@ -95,7 +95,7 @@ Measured with a temporary probe over `ACHIEVEMENTS` and `PERKS`:
 - The Cultivation page's storm fold says "Lightning Refinement: up to N if you fall, M if you win · K of these bolts refined you already this life". The court picker warns that its extra bolts refine only on a win. The Character page line now says "one for each storm bolt that has refined you this life".
 - Tests: `src/engine/stormCredit.test.ts` (5 cases; 8/8/11 gave 8, 16, 27 before the fix, and a lost courted storm 40 not 33), the 8 other storm test files (160/160 in all), and `e2e/cultivation-page.spec.ts` "leads to the breakthrough from the top" on desktop (passes WCAG with the new line).
 
-## F3 fixed (2026-12-07, uncommitted; migration 042 not applied)
+## F3 fixed (2026-12-07; migration 042 applied)
 
 - `platform/receipts.ts`: rewards are paid and settled 100 at a time (`RECEIPT_BATCH`). The next hundred is asked for only after the last is settled, and the loop stops if a save or settle fails. It works against today's server too, because it takes the first hundred of a longer answer.
 - A cloud cultivator's rewards are settled only after a write to the account lands that set out after the payment (`followCloud`, `receiptsRidingWrite`). They are wired into `session.ts` at open, at `stopGame`, and in both `pushIfDirty` and `pushOnceMore`. A failed write keeps them for the next one. A write that fails after the player switched cultivators hands nothing to the new one. Closing the game before a write leaves them unsettled; the server hands them back, and the save that paid them only settles them.
@@ -104,7 +104,7 @@ Measured with a temporary probe over `ACHIEVEMENTS` and `PERKS`:
 - Tests: `src/platform/receipts.test.ts` (5 cases; 350 waiting paid 600 times' worth before the fix), with engine receipts, sync, syncRaces, syncRules, sectWork and heavenBoss: 47/47. The SQL was not run against a database.
 - Left as is: two devices playing one cultivator at once is the cloud conflict screen's job. The copy kept holds each reward once.
 
-## F4 fixed (2026-12-07, uncommitted; not deployed)
+## F4 fixed (2026-12-07; deployed, secret set, Stripe events added)
 
 - `supabase/functions/supporter-webhook/decide.ts` (pure, tested) decides each event. `index.ts` checks the signature and calls the same two database functions as before.
 - A paid checkout opens the pack only when its `payment_link` is the pack's (`SUPPORTER_PAYMENT_LINK`). `checkout.session.async_payment_succeeded` opens it when a delayed payment clears. `charge.dispute.closed` with status `lost` closes it, as a whole refund does.
@@ -114,6 +114,25 @@ Measured with a temporary probe over `ACHIEVEMENTS` and `PERKS`:
   2. In Stripe, add `checkout.session.async_payment_succeeded` and `charge.dispute.closed` to the webhook's events.
   3. `supabase functions deploy supporter-webhook --no-verify-jwt`.
 - Tests: `src/platform/supporterWebhook.test.ts` 7/7 and `auditFixes.test.ts` 13/13. Not run under Deno (none installed here) and not sent a real signed Stripe event. The dispute fields (`status`, `payment_intent`) follow Stripe's Dispute object; they were not confirmed through the docs tool, since its lookups ran out.
+
+## F5 to F11 and F15 (2026-12-07)
+
+- **F5 (The Unwritten):** no change needed. With F1, the storm record survives an unwrite. Test: `stormCredit.test.ts` "struck out by The Unwritten" (fail at realm 40, unwrite, fail again at the same bolt: no new stacks).
+- **F6 (dungeon pause):** a paused run keeps the foe's vitality and the once-a-fight saves already spent on that floor (`anchor`, `unbroken`, `frame`, `whole`, `impFrame`, `mind` in `rec.paused.spent`). They are put back when it resumes on the same floor. `combat.ts` `pauseDungeon`/`resumeDungeon`. Test: `dungeonPauseSaves.test.ts`.
+- **F7 (same-day re-claims after rebirth):** `rebirthState` carries `caches`, `exchange`, `roads.glints` and `roads.wanderers`. A new day or week still clears them. Test: `rebirthSameDay.test.ts` (fails without the fix).
+- **F8 (shares valued when paid):** shares are now valued at the realm held in the week they were earned, never above the current realm. `systems/weekRealm.ts` keeps the highest realm per sect week (ISO week, UTC, as `sect_week_of`), noted at each breakthrough, with the realm before the first note. It is kept for 12 weeks and through rebirth. `payReceipt` reads the receipt's `week`, or the week of `at` when it has none. Gifts are unchanged. Old saves pay at the current realm until their first breakthrough. This needs no save version bump: the field is optional. Test: `weekRealm.test.ts`.
+- **F9 (ranked request):**
+  - A `Content-Length` over 1,000,000 bytes is refused before the sign-in check. The body is read with a byte cap (`ranked-ascent/body.ts`), and a body that is not a JSON object is refused.
+  - `segmentShapeBlocker` checks the id, a whole revision, a finite end, an optional hash, and every command's op, time and args. It runs before anything stored is read.
+  - `commandBlocker` accepts only plain arguments: short strings, finite numbers, booleans, null, and plain lists and objects four levels deep at most.
+  - There is no per-op schema. The engine's own whole-number checks (F2) cover the counts.
+  - Tests: `rankedAscent.test.ts` "refused before replay", `rankedBody.test.ts`.
+  - **Owner step:** `node scripts/build-ranked-engine.mjs`, then deploy `ranked-ascent`.
+- **F10 (supporter on the device):** the device keeps `<account>|<time>` and trusts it for 30 days after the server last said yes. A bare id, a stale or future time, or another account opens nothing until the server answers. A supporter on an older build sees the room close for the moment before the server's first answer. Test: `supporterKept.test.ts`.
+- **F11 (walk secrets):** no change. `claimSecret` says "once in a lifetime", like dungeon first clears, and no achievement counts `secretsFound`.
+- **F15:** the Ashes of the Storm test now says "once a realm", as the perk does.
+
+Focused run: 16 files, 222 passed.
 
 ## The three fixes to make first
 
@@ -141,6 +160,5 @@ These pass because they test what the code does now. None of them covers a findi
 - F2: no test uses non-integer quantities in `sell`, `consign` or `equip`, or a ranked segment with them.
 - F3: no test has more than 100 unsettled receipts, a second device, or a cloud restore.
 - F4: no webhook tests for another price, async payment or disputes. Live Stripe config was not checked.
-- F6: no test pauses after an anchor fires.
-- F7: no test rebirths and then digs, picks, meets or buys in the same period.
+- F6, F7: covered since (see above).
 - Not traced this session (**unverified**): offline catch-up and clock changes, cloud conflict merges, account-slot ownership of ranking rows and season-end eligibility, crafting, salvage and auction price chains beyond the quantity gap, restored queues, world-boss attempt limits, Dao Trials, story choices and keepsakes, companion and spouse bonuses, Cave Abode facilities, spirit farming. The pattern to look for in each is the one found here: a claim recorded somewhere the next life or the next view does not read, and a count taken without checking that it is a whole number.
