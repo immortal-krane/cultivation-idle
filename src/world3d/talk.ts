@@ -232,7 +232,7 @@ export const TOWN_LINES: Record<string, string[]> = {
     'Do not buy a pill in the night market unless you watched it being made, and not even then.',
     'The Toll King says he keeps the west road safe. From whom, nobody has ever asked him.',
     'I have sold to sect masters and to beggars, and the beggars haggle better.',
-    'The milestone outside the east gate gives the distance to places that are not on the map. Do not go.',
+    'The milestone in the square gives the distance to places that are not on the map. Do not go.',
   ],
   kunlun: [
     'When the bells ring in the old towers, put your pick down. Nobody here has found out why, and nobody wants to.',

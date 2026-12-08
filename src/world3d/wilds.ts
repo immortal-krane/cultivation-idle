@@ -289,7 +289,8 @@ export function placeSpots(regionId: string, land: LandProfile & Shaped, solids:
       if (spot) return;
       const [x, z] = pinned[i];
       const others = kept.filter((k): k is { x: number; z: number } => !!k);
-      const free = pool.filter((p) => others.every((o) => Math.hypot(o.x - p.x, o.z - p.z) > 14));
+      // As far from every other spot as spots are kept apart everywhere (wilds.test.ts: 20 m).
+      const free = pool.filter((p) => others.every((o) => Math.hypot(o.x - p.x, o.z - p.z) > 21));
       free.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
       kept[i] = free[0] ?? { x, z };
     });

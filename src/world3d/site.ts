@@ -566,13 +566,14 @@ const CITY_PLAN: Record<string, CityPlan> = {
         // The west crack, down towards the region's own flow in the south-west.
         { points: [[-64, 26], [-61, 45], [-57, 60]], hw: 3.5 },
         // Cracks between the spires to the south.
-        { points: [[-22, 44], [-30, 66], [-46, 82]], hw: 2.5 },
+        // (It starts south of the moat, so the gathering spot in the pocket between the moat, the
+        // west crack and this one can still be walked to.)
+        { points: [[-29, 62], [-33, 70], [-46, 82]], hw: 2.5 },
         { points: [[-40, 120], [-20, 132], [10, 150]], hw: 3 },
         // Under the bridge, channels braided round tongues of dark rock (docs/map-sheets/
         // BUILT-REGIONS-FIXES.md, Ember 3): one runs along the south, three branch north from it
         // under the spans, and the bridge's piers stand on the rock between them. None closes a
-        // loop, so every tongue of rock is still joined to the land to the north. The west branch
-        // keeps clear of the gathering spot pinned at (42, 70).
+        // loop, so every tongue of rock is still joined to the land to the north.
         { points: [[49, 65], [59, 66], [73, 67], [82, 65]], hw: 3 },
         { points: [[49, 65], [46.5, 58], [48, 49], [50, 42]], hw: 2.5 },
         { points: [[59, 66], [59, 60], [60, 52], [62, 44]], hw: 2.5 },
@@ -584,7 +585,9 @@ const CITY_PLAN: Record<string, CityPlan> = {
     ways: {
       redDust: [[-66, 10], [-80, 4], [-96, 0]],
       kunlun: [[-80, 4], [-84, -30], [-76, -62]],
-      mirageSands: [[104, 70], [86, 80], [56, 80], [44, 90], [14, 94], [2, 100]],
+      // Past the Furnace of the First Pill on the low side, so the road's own grade leaves its
+      // ground level (it stands where players know it).
+      mirageSands: [[94, 66], [86, 80], [56, 80], [44, 90], [14, 94], [-2, 96], [-18, 100]],
     },
     paths: [
       // North from the bridgehead past the Ash Colossus to the obsidian quarry under the cliff.
