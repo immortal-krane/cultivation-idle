@@ -10,7 +10,7 @@ import { bridgeRoads, layLake, layLavaFlow, layRiver, roadKeep } from './water';
 import { FOOTBRIDGE_RISE, fieldCrossings, footbridges, inChannel, layChannels } from './channels';
 import { courtyard, GALLERY, STAIR_RUN, UNIT, type PartKind } from './sets';
 import { GROUND_RADIUS } from '../data/hunt';
-import { anchorAt, laneTo, plotOf, rad, TOWN_PLANS, type Edition, type TownPlan } from './townPlan';
+import { anchorAt, laneTo, OUTSKIRTS, plotOf, rad, TOWN_PLANS, BUILT, type Edition, type TownPlan } from './townPlan';
 import { HIDDEN_PLACES } from '../data/hiddenPlaces';
 import { fallFor, groundsOf, groundSpot, LANDMARK_SIZE, landmarksOf, landmarkSpot, placeSecrets, placeSpots, roadAlong, roadOut, WAYSTONE_RADIUS, wayBearings, type Fall, type GatherSpot, type GroundSpot, type Keep, type LandmarkSpot, type SecretSpot, type Waystone } from './wilds';
 
@@ -219,6 +219,8 @@ const GATE_SCALE = 1.35;
 /** Half the size of the levelled ground a town stands on, by tier, as laid out and as built. */
 const TOWN_BASE = { village: 20, town: 30, city: 42 } as const;
 export const TOWN_RADIUS = { village: TOWN_BASE.village * BUILD_SCALE, town: TOWN_BASE.town * BUILD_SCALE, city: TOWN_BASE.city * BUILD_SCALE } as const;
+/** How far past its square's ground a planned town's building stands on the land's own height rather than the square's. */
+const OWN_GROUND = 45;
 const SECT_BASE = 24;
 const SECT_RADIUS = SECT_BASE * BUILD_SCALE;
 /** How much higher the sect's plateau stands than the town: high enough to look up to. */
@@ -882,7 +884,7 @@ const CLIFF_STAIR: Record<string, { x: number; foot: number; head: number; name:
  */
 const PINNED: Record<string, NonNullable<TownPlan['pinned']>> = {};
 /** A region's pinned places: its town's plan keeps them (townPlan.ts), or the table above. */
-const pinnedOf = (regionId: string, plan?: TownPlan) => plan?.pinned ?? PINNED[regionId];
+const pinnedOf = (regionId: string, plan?: TownPlan) => plan?.pinned ?? OUTSKIRTS[regionId]?.pinned ?? PINNED[regionId];
 /**
  * The small fields a region's map paints (docs/map-sheets): where each lies and which way its rows
  * run, in metres as built. Each is level ground with a young crop on it, low enough to walk over.
@@ -1090,9 +1092,35 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
       for (const p of t.pieces) {
         if (p.kind === 'stall' || p.kind === 'lantern' || p.kind === 'prop') continue;
         const reach = Math.hypot(p.w, p.d) / 2;
-        if (Math.hypot(p.x, p.z) + reach > (plan.ground?.r ?? R)) pads.push({ x: p.x, z: p.z, r: reach + 1.5, h: groundY, falloff: 5 });
+        if (Math.hypot(p.x, p.z) + reach <= (plan.ground?.r ?? R)) continue;
+        // Out in the fields (a farmstead, a hamlet) the land may stand higher or lower than the
+        // square: there a building is levelled on its own ground, not dug down or built up to the town's.
+        const out = Math.hypot(p.x, p.z) > (plan.ground?.r ?? R) + OWN_GROUND;
+        pads.push({ x: p.x, z: p.z, r: reach + 1.5, h: out ? baseHeight(land, p.x, p.z) : groundY, falloff: 5 });
       }
     }
+  }
+
+  // What the region's map paints round a town still laid by its size's rule (townPlan.ts, OUTSKIRTS):
+  // hamlets, farmsteads, mills, manors, shrines, each on level ground of its own; low walls round
+  // a courtyard, fields. Laid before anything is searched for, so the roads, spots and groves keep
+  // clear of them; what was searched for before them is pinned in the same file.
+  const outskirts = OUTSKIRTS[regionId];
+  const drawnHere = (s: { edition: Edition }) => s.edition === 'all' || edition === 'steam';
+  const outskirtPads = new Set<Pad>();
+  for (const b of (outskirts?.buildings ?? []).filter(drawnHere)) {
+    const plot = plotOf(b, BUILT);
+    const kind: PieceKind = b.type === 'shrine' ? 'shrine' : b.type === 'well' ? 'well' : 'hut';
+    pieces.push(piece(kind, b.x, b.z, rad(b.rot), plot.w, plot.d, style, { storeys: 1, model: b.model, id: b.id }));
+    const reach = Math.hypot(plot.w, plot.d) / 2;
+    const out = Math.hypot(b.x, b.z) > R + OWN_GROUND;
+    const pad: Pad = { x: b.x, z: b.z, r: reach + 1.5, h: out ? baseHeight(land, b.x, b.z) : groundY, falloff: 5 };
+    pads.push(pad);
+    outskirtPads.add(pad);
+  }
+  for (const e of (outskirts?.extras ?? []).filter(drawnHere)) {
+    if (e.kind === 'wall') pieces.push(piece('wall', e.x, e.z, rad(e.rot), e.length ?? 10, 1.2, style, { storeys: 1, id: e.id }));
+    else if (e.kind === 'prop' && e.model) pieces.push({ ...prop(e.model, e.x, e.z, rad(e.rot), style), id: e.id });
   }
 
   // The sect on its plateau to the north, and the road straight up to its gate. (A road that
@@ -1258,7 +1286,9 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
   // where you arrive and the waystones, crossing each road it meets squarely and never running
   // along one (water.ts).
   const waterKeep: Keep[] = [
-    ...pads.map((p) => ({ x: p.x, z: p.z, r: p.r + (p.falloff ?? 10) })),
+    // Not the outskirts' own ground: those buildings were placed on the dry land of the water as it
+    // already ran, so the water keeps its course rather than bending round them.
+    ...pads.filter((p) => !outskirtPads.has(p)).map((p) => ({ x: p.x, z: p.z, r: p.r + (p.falloff ?? 10) })),
     ...decks.map((d) => ({ x: d.x, z: d.z, r: d.hd + 10 })),
     ...waystones.map((w) => ({ x: w.x, z: w.z, r: 10 })),
     { x: spawnX, z: spawnZ, r: 14 },
@@ -1395,6 +1425,8 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
         pieces.push(piece('millWheel', e.x, e.z, rot, MILL_WHEEL.frame[0], MILL_WHEEL.frame[1], style, { id: e.id, top: land.waterLevel - MILL_WHEEL.dip }));
         pieces.push(piece('post', e.x, e.z, rot, MILL_WHEEL.across, 2.6, style));
       } else if (e.kind === 'prop' && e.model) pieces.push({ ...prop(e.model, e.x, e.z, rot, style), id: e.id });
+      // A low wall round a courtyard (a manor's, a farm's): a garden wall, as a sect's.
+      else if (e.kind === 'wall') pieces.push(piece('wall', e.x, e.z, rot, e.length ?? 10, 1.2, style, { storeys: 1, id: e.id }));
     }
     for (const st of plan?.stops ?? []) places.push({ name: st.name, x: st.x, z: st.z, r: st.r });
     // The terraces' channels (channels.ts), clear of everything laid so far, and a footbridge
@@ -1571,7 +1603,8 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
   }
   // What a farm keeps outside (docs/PROPS-PLACEMENT.md): a scarecrow out in front of its yard, and
   // beehives on a bench along the yard's side wall. Both on the ground levelled for the farm.
-  for (const farm of pieces.filter((p) => p.model === 'farmhouse')) {
+  // (A farmhouse a map sheet places, by id, stands where its sheet has room for it alone: none.)
+  for (const farm of pieces.filter((p) => p.model === 'farmhouse' && !p.id)) {
     const crow = local(farm.x, farm.z, farm.rot, 3.2, farm.d / 2 + 2.4);
     const hives = local(farm.x, farm.z, farm.rot, -(farm.w / 2 + 1.5), 0.8);
     pieces.push(prop('scarecrow', crow.x, crow.z, farm.rot, style), prop('beehives', hives.x, hives.z, farm.rot + Math.PI / 2, style));
@@ -1696,7 +1729,7 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
       planted.push({ model: grove.model, x, z, scale: 0.9 + chance(i, 4) * 0.4 });
     }
   }
-  for (const e of plan?.extras ?? []) if (e.kind === 'tree' && e.model && (e.edition === 'all' || edition === 'steam')) planted.push({ model: e.model, x: e.x, z: e.z, scale: e.scale ?? 1 });
+  for (const e of [...(plan?.extras ?? []), ...(outskirts?.extras ?? [])]) if (e.kind === 'tree' && e.model && (e.edition === 'all' || edition === 'steam')) planted.push({ model: e.model, x: e.x, z: e.z, scale: e.scale ?? 1 });
   // Where the map paints falls off a cliff, those are the land's falls, and the rim has none.
   const falls: Fall[] = [];
   if (twin && shelf) {

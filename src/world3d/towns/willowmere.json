@@ -11,98 +11,1704 @@
     "z": 58.5,
     "facing": 180
   },
-  "array": [76, 70],
+  "array": [
+    76,
+    70
+  ],
   "buildings": [
-    { "id": "willowmere.restaurant", "type": "restaurant", "x": -10.5, "z": 10.5, "rot": 90, "size": [ 6.9, 5.75 ], "edition": "all" },
-    { "id": "willowmere.hut.west", "type": "hut", "x": -10.5, "z": -3.5, "rot": 90, "edition": "all" },
-    { "id": "willowmere.cottage.northWest", "type": "hut", "model": "thatchCottage", "x": -10.5, "z": -15, "rot": 90, "edition": "all" },
-    { "id": "willowmere.granary", "type": "hut", "model": "granary", "x": -18, "z": 3.5, "rot": 90, "size": [ 4.49, 6.21 ], "edition": "all" },
-    { "id": "willowmere.cottage.southEast", "type": "hut", "model": "thatchCottage", "x": 11.5, "z": 13, "rot": -90, "edition": "all" },
-    { "id": "willowmere.hut.east", "type": "hut", "x": 11.5, "z": -9, "rot": -90, "edition": "all" },
-    { "id": "willowmere.cottage.northEast", "type": "hut", "model": "thatchCottage", "x": 11.5, "z": -19.5, "rot": -90, "edition": "all" },
-    { "id": "willowmere.mill", "type": "hut", "model": "thatchCottage", "x": 39, "z": 13.2, "rot": 0, "size": [ 9.2, 6.9 ], "edition": "all" },
-    { "id": "willowmere.mill.granary", "type": "hut", "model": "granary", "x": 28, "z": 12.5, "rot": 0, "size": [ 4.49, 6.21 ], "edition": "all" },
-    { "id": "willowmere.mill.house", "type": "hut", "model": "thatchCottage", "x": 53, "z": -1, "rot": 0, "edition": "all" },
-    { "id": "willowmere.ferry.house", "type": "hut", "model": "fisherHut", "x": 40, "z": 54, "rot": 90, "size": [ 7.4, 4.4 ], "edition": "all" }
+    {
+      "id": "willowmere.restaurant",
+      "type": "restaurant",
+      "x": -10.5,
+      "z": 10.5,
+      "rot": 90,
+      "size": [
+        6.9,
+        5.75
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.hut.west",
+      "type": "hut",
+      "x": -10.5,
+      "z": -3.5,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.cottage.northWest",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": -10.5,
+      "z": -15,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.granary",
+      "type": "hut",
+      "model": "granary",
+      "x": -18,
+      "z": 3.5,
+      "rot": 90,
+      "size": [
+        4.49,
+        6.21
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.cottage.southEast",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 11.5,
+      "z": 13,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.hut.east",
+      "type": "hut",
+      "x": 11.5,
+      "z": -9,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.cottage.northEast",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 11.5,
+      "z": -19.5,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.mill",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 39,
+      "z": 13.2,
+      "rot": 0,
+      "size": [
+        9.2,
+        6.9
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.mill.granary",
+      "type": "hut",
+      "model": "granary",
+      "x": 28,
+      "z": 12.5,
+      "rot": 0,
+      "size": [
+        4.49,
+        6.21
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.mill.house",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 53,
+      "z": -1,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.ferry.house",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 40,
+      "z": 54,
+      "rot": 90,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.inn",
+      "type": "hut",
+      "model": "inn",
+      "x": -24,
+      "z": -24,
+      "rot": 90,
+      "size": [
+        11.8,
+        8.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.apothecary",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 19.1,
+      "z": -13.3,
+      "rot": -90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.smithy",
+      "type": "hut",
+      "model": "smithy",
+      "x": -19.9,
+      "z": 11.2,
+      "rot": 90,
+      "size": [
+        7.1,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.marketHall",
+      "type": "hut",
+      "model": "house",
+      "x": 23.6,
+      "z": -26.7,
+      "rot": -90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.shrine",
+      "type": "shrine",
+      "x": 7.5,
+      "z": -30.9,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.green.house1",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": -6.4,
+      "z": -35.7,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.green.house2",
+      "type": "hut",
+      "x": 15.3,
+      "z": -37.2,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.green.house3",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 38,
+      "z": -36,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.green.house4",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": -20,
+      "z": -38,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.green.house5",
+      "type": "hut",
+      "x": 38.2,
+      "z": -23.6,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.green.house6",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 51.5,
+      "z": -29.9,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.eastLane.house1",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 74.4,
+      "z": -26.5,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.eastLane.wineShop",
+      "type": "hut",
+      "model": "wineShop",
+      "x": 84.4,
+      "z": -22.8,
+      "rot": 0,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.westLane.house1",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": -32.4,
+      "z": -9.2,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.westLane.house2",
+      "type": "hut",
+      "x": -30,
+      "z": -40,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.mill.cottage",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 12,
+      "z": 44,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.ferry.house2",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 89.3,
+      "z": 67.4,
+      "rot": -90,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.ferry.house3",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 32.5,
+      "z": 56.5,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.ferry.hamlet1",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 84.2,
+      "z": 83,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.ferry.hamlet2",
+      "type": "hut",
+      "x": 96,
+      "z": 92,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.ferry.hamlet3",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 63.5,
+      "z": 102.9,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.farmstead.hall",
+      "type": "hut",
+      "model": "farmhouse",
+      "x": -79.8,
+      "z": -111.2,
+      "rot": 0,
+      "size": [
+        9.9,
+        8.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.farmstead.hall2",
+      "type": "hut",
+      "model": "farmhouse",
+      "x": -58,
+      "z": -119.6,
+      "rot": 0,
+      "size": [
+        9.9,
+        8.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.farmstead.barn",
+      "type": "hut",
+      "model": "granary",
+      "x": -78.2,
+      "z": -80.2,
+      "rot": 0,
+      "size": [
+        4.49,
+        6.21
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.farmstead.shed",
+      "type": "hut",
+      "x": -43.1,
+      "z": -74.3,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.farmstead.house1",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": -107.8,
+      "z": -88.5,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.farmstead.house2",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": -102.9,
+      "z": -98.5,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.farmstead.house3",
+      "type": "hut",
+      "x": -75.5,
+      "z": -120.7,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.paddies.barn",
+      "type": "hut",
+      "model": "granary",
+      "x": -76.4,
+      "z": -73,
+      "rot": 90,
+      "size": [
+        4.49,
+        6.21
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.manor.hall",
+      "type": "hut",
+      "model": "farmhouse",
+      "rot": 0,
+      "size": [
+        9.9,
+        8.3
+      ],
+      "edition": "all",
+      "x": -38.7,
+      "z": 105.7
+    },
+    {
+      "id": "willowmere.manor.east",
+      "type": "hut",
+      "model": "house",
+      "rot": -90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all",
+      "x": -27.2,
+      "z": 115.7
+    },
+    {
+      "id": "willowmere.manor.west",
+      "type": "hut",
+      "model": "granary",
+      "rot": 90,
+      "size": [
+        4.49,
+        6.21
+      ],
+      "edition": "all",
+      "x": -50.7,
+      "z": 115.7
+    },
+    {
+      "id": "willowmere.manor.store",
+      "type": "hut",
+      "model": "thatchCottage",
+      "rot": 90,
+      "edition": "all",
+      "x": -49.7,
+      "z": 104.7
+    },
+    {
+      "id": "willowmere.plum.teahouse",
+      "type": "hut",
+      "model": "wineShop",
+      "x": 108,
+      "z": -44,
+      "rot": 0,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.plum.house1",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 122,
+      "z": -34,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.plum.house2",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 124.4,
+      "z": -57,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.plum.house3",
+      "type": "hut",
+      "x": 95.1,
+      "z": -32.3,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.plum.house4",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 134,
+      "z": -42,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.plum.house5",
+      "type": "hut",
+      "x": 110,
+      "z": -22,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.fishers.hut1",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 49.6,
+      "z": -63.7,
+      "rot": 0,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.fishers.hut2",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 70,
+      "z": -76,
+      "rot": 0,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.fishers.hut3",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 86,
+      "z": -82,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.fishers.hut4",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 30,
+      "z": -64,
+      "rot": 0,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.terraces.barn",
+      "type": "hut",
+      "model": "granary",
+      "x": -14,
+      "z": 100,
+      "rot": 0,
+      "size": [
+        4.49,
+        6.21
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.south.house1",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 44.5,
+      "z": 115.3,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.south.house2",
+      "type": "hut",
+      "x": 58.8,
+      "z": 125.5,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.south.house3",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 19.8,
+      "z": 140.9,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.paddiesEast.barn",
+      "type": "hut",
+      "model": "farmhouse",
+      "x": 96,
+      "z": 4,
+      "rot": -90,
+      "size": [
+        9.9,
+        8.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.millrace.house1",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": -17.5,
+      "z": 70,
+      "rot": 0,
+      "edition": "steam"
+    },
+    {
+      "id": "willowmere.millrace.house2",
+      "type": "hut",
+      "x": -6,
+      "z": 72,
+      "rot": 0,
+      "edition": "steam"
+    },
+    {
+      "id": "willowmere.millrace.house3",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 8,
+      "z": 70,
+      "rot": 0,
+      "edition": "steam"
+    },
+    {
+      "id": "willowmere.millrace.house4",
+      "type": "hut",
+      "x": 22,
+      "z": 74,
+      "rot": 0,
+      "edition": "steam"
+    },
+    {
+      "id": "willowmere.millrace.house5",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": 40.5,
+      "z": 78,
+      "rot": 0,
+      "edition": "steam"
+    },
+    {
+      "id": "willowmere.millrace.workshop",
+      "type": "hut",
+      "model": "smithy",
+      "x": -14.5,
+      "z": 80,
+      "rot": 180,
+      "size": [
+        7.1,
+        5.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "willowmere.rear.house1",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": -63.5,
+      "z": 46,
+      "rot": 90,
+      "edition": "steam"
+    },
+    {
+      "id": "willowmere.rear.house2",
+      "type": "hut",
+      "x": -52,
+      "z": 52,
+      "rot": 90,
+      "edition": "steam"
+    },
+    {
+      "id": "willowmere.rear.house3",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": -64.5,
+      "z": 58.4,
+      "rot": 90,
+      "edition": "steam"
+    },
+    {
+      "id": "willowmere.fieldLanes.house1",
+      "type": "hut",
+      "model": "thatchCottage",
+      "x": -86,
+      "z": -57,
+      "rot": 0,
+      "edition": "steam"
+    },
+    {
+      "id": "willowmere.fieldLanes.barn",
+      "type": "hut",
+      "model": "granary",
+      "x": -72.9,
+      "z": -56.7,
+      "rot": 0,
+      "size": [
+        4.49,
+        6.21
+      ],
+      "edition": "steam"
+    }
   ],
   "stalls": [
-    { "id": "willowmere.stall.west", "x": -5.18, "z": 0, "rot": 90, "edition": "all" },
-    { "id": "willowmere.stall.east", "x": 5.18, "z": 0, "rot": -90, "edition": "all" }
+    {
+      "id": "willowmere.stall.west",
+      "x": -5.18,
+      "z": 0,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.stall.east",
+      "x": 5.18,
+      "z": 0,
+      "rot": -90,
+      "edition": "all"
+    }
   ],
   "lanterns": [],
   "lanes": [
-    { "id": "willowmere.lane.main", "to": "main", "width": 3, "points": [ [ 0, 18 ], [ 0, -24 ] ] },
-    { "id": "willowmere.lane.azureFoothills", "to": "azureFoothills", "width": 3, "points": [ [ 0, -5 ], [ 8, -4.5 ], [ 17, -3.5 ] ] },
-    { "id": "willowmere.lane.soulValley", "to": "soulValley", "width": 3, "points": [ [ 0, -24 ], [ 0, -27 ] ] }
+    {
+      "id": "willowmere.lane.main",
+      "to": "main",
+      "width": 3,
+      "points": [
+        [
+          0,
+          18
+        ],
+        [
+          0,
+          -24
+        ]
+      ]
+    },
+    {
+      "id": "willowmere.lane.azureFoothills",
+      "to": "azureFoothills",
+      "width": 3,
+      "points": [
+        [
+          0,
+          -5
+        ],
+        [
+          8,
+          -4.5
+        ],
+        [
+          17,
+          -3.5
+        ]
+      ]
+    },
+    {
+      "id": "willowmere.lane.soulValley",
+      "to": "soulValley",
+      "width": 3,
+      "points": [
+        [
+          0,
+          -24
+        ],
+        [
+          0,
+          -27
+        ]
+      ]
+    }
   ],
   "ways": {
-    "blackwindMarsh": [[0, 5], [8, 5], [16, 6], [30, 4], [46, 6], [58, 12], [65, 22], [66, 30], [66, 41.5], [66, 53], [66, 57], [63, 74]]
+    "blackwindMarsh": [
+      [
+        0,
+        5
+      ],
+      [
+        8,
+        5
+      ],
+      [
+        16,
+        6
+      ],
+      [
+        30,
+        4
+      ],
+      [
+        46,
+        6
+      ],
+      [
+        58,
+        12
+      ],
+      [
+        65,
+        22
+      ],
+      [
+        66,
+        30
+      ],
+      [
+        66,
+        41.5
+      ],
+      [
+        66,
+        53
+      ],
+      [
+        66,
+        57
+      ],
+      [
+        63,
+        74
+      ]
+    ]
   },
   "paths": [
-    { "id": "willowmere.path.ferryLanding", "to": "ferryLanding", "width": 3, "points": [ [ 66, 57 ], [ 58, 54 ], [ 50, 51.5 ] ] },
-    { "id": "willowmere.path.willowBank", "to": "willowBank", "width": 3, "points": [ [ 66, 57 ], [ 74, 59 ], [ 82, 60 ] ] },
-    { "id": "willowmere.path.millYard", "to": "millYard", "width": 3, "points": [ [ 60, 14 ], [ 53, 18 ], [ 46.5, 18.5 ] ] }
+    {
+      "id": "willowmere.path.ferryLanding",
+      "to": "ferryLanding",
+      "width": 3,
+      "points": [
+        [
+          66,
+          57
+        ],
+        [
+          58,
+          54
+        ],
+        [
+          50,
+          51.5
+        ]
+      ]
+    },
+    {
+      "id": "willowmere.path.willowBank",
+      "to": "willowBank",
+      "width": 3,
+      "points": [
+        [
+          66,
+          57
+        ],
+        [
+          74,
+          59
+        ],
+        [
+          82,
+          60
+        ]
+      ]
+    },
+    {
+      "id": "willowmere.path.millYard",
+      "to": "millYard",
+      "width": 3,
+      "points": [
+        [
+          60,
+          14
+        ],
+        [
+          53,
+          18
+        ],
+        [
+          46.5,
+          18.5
+        ]
+      ]
+    }
   ],
   "water": {
     "rivers": [
-      { "id": "willowmere.river.fall", "points": [ [ -40, -160 ], [ -40, -100 ], [ -30, -70 ] ], "halfWidth": 4, "bank": 3 },
-      { "id": "willowmere.river.northChannel", "points": [ [ -30, -70 ], [ -5, -52 ], [ 25, -46 ], [ 55, -50 ], [ 95, -62 ], [ 165, -88 ] ], "halfWidth": 3.5, "bank": 3 },
-      { "id": "willowmere.river.southChannel", "points": [ [ -30, -70 ], [ -44, -48 ], [ -46, -18 ], [ -40, 6 ], [ -26, 22 ], [ 0, 27 ], [ 26, 30 ], [ 52, 40 ], [ 80, 48 ], [ 120, 52 ], [ 165, 56 ] ], "halfWidth": 4, "bank": 3 },
-      { "id": "willowmere.river.millrace", "points": [ [ 20, 29.3 ], [ 26, 24.5 ], [ 32, 22 ], [ 46, 22 ], [ 56, 27 ], [ 63, 34 ], [ 71, 37 ], [ 79, 44 ], [ 82, 48.2 ] ], "halfWidth": 1.3, "bank": 1, "race": true }
+      {
+        "id": "willowmere.river.fall",
+        "points": [
+          [
+            -40,
+            -160
+          ],
+          [
+            -40,
+            -100
+          ],
+          [
+            -30,
+            -70
+          ]
+        ],
+        "halfWidth": 4,
+        "bank": 3
+      },
+      {
+        "id": "willowmere.river.northChannel",
+        "points": [
+          [
+            -30,
+            -70
+          ],
+          [
+            -5,
+            -52
+          ],
+          [
+            25,
+            -46
+          ],
+          [
+            55,
+            -50
+          ],
+          [
+            95,
+            -62
+          ],
+          [
+            165,
+            -88
+          ]
+        ],
+        "halfWidth": 3.5,
+        "bank": 3
+      },
+      {
+        "id": "willowmere.river.southChannel",
+        "points": [
+          [
+            -30,
+            -70
+          ],
+          [
+            -44,
+            -48
+          ],
+          [
+            -46,
+            -18
+          ],
+          [
+            -40,
+            6
+          ],
+          [
+            -26,
+            22
+          ],
+          [
+            0,
+            27
+          ],
+          [
+            26,
+            30
+          ],
+          [
+            52,
+            40
+          ],
+          [
+            80,
+            48
+          ],
+          [
+            120,
+            52
+          ],
+          [
+            165,
+            56
+          ]
+        ],
+        "halfWidth": 4,
+        "bank": 3
+      },
+      {
+        "id": "willowmere.river.millrace",
+        "points": [
+          [
+            20,
+            29.3
+          ],
+          [
+            26,
+            24.5
+          ],
+          [
+            32,
+            22
+          ],
+          [
+            46,
+            22
+          ],
+          [
+            56,
+            27
+          ],
+          [
+            63,
+            34
+          ],
+          [
+            71,
+            37
+          ],
+          [
+            79,
+            44
+          ],
+          [
+            82,
+            48.2
+          ]
+        ],
+        "halfWidth": 1.3,
+        "bank": 1,
+        "race": true
+      }
     ]
   },
   "bridges": [
-    { "id": "willowmere.bridge.willowFerry", "name": "Willow Ferry bridge", "x": 66, "z": 41.5, "rot": 0, "span": 21, "rise": 1.3 }
+    {
+      "id": "willowmere.bridge.willowFerry",
+      "name": "Willow Ferry bridge",
+      "x": 66,
+      "z": 41.5,
+      "rot": 0,
+      "span": 21,
+      "rise": 1.3
+    }
   ],
   "stops": [
-    { "id": "willowmere.stop.ferryLanding", "name": "Ferry landing", "x": 50, "z": 51.5, "r": 6 },
-    { "id": "willowmere.stop.willowBank", "name": "Willow bank", "x": 82, "z": 60, "r": 6 },
-    { "id": "willowmere.stop.humpedBridge", "name": "Humped stone bridge", "x": 66, "z": 41.5, "r": 7 },
-    { "id": "willowmere.stop.millYard", "name": "Mill yard", "x": 53, "z": 18, "r": 5 },
-    { "id": "willowmere.stop.waterwheel", "name": "The great waterwheel", "x": 45.5, "z": 18.5, "r": 5 }
+    {
+      "id": "willowmere.stop.ferryLanding",
+      "name": "Ferry landing",
+      "x": 50,
+      "z": 51.5,
+      "r": 6
+    },
+    {
+      "id": "willowmere.stop.willowBank",
+      "name": "Willow bank",
+      "x": 82,
+      "z": 60,
+      "r": 6
+    },
+    {
+      "id": "willowmere.stop.humpedBridge",
+      "name": "Humped stone bridge",
+      "x": 66,
+      "z": 41.5,
+      "r": 7
+    },
+    {
+      "id": "willowmere.stop.millYard",
+      "name": "Mill yard",
+      "x": 53,
+      "z": 18,
+      "r": 5
+    },
+    {
+      "id": "willowmere.stop.waterwheel",
+      "name": "The great waterwheel",
+      "x": 45.5,
+      "z": 18.5,
+      "r": 5
+    }
   ],
   "routes": [
-    { "id": "willowmere.route.ferryToWheel", "name": "Ferry landing to the waterwheel", "via": [ "willowmere.stop.ferryLanding", [ 58, 54 ], [ 66, 57 ], [ 74, 59 ], "willowmere.stop.willowBank", [ 74, 59 ], [ 66, 57 ], "willowmere.stop.humpedBridge", [ 66, 28 ], [ 62, 17 ], "willowmere.stop.millYard", "willowmere.stop.waterwheel" ] },
-    { "id": "willowmere.route.wheelToGreen", "name": "The waterwheel to the green", "via": [ "willowmere.stop.waterwheel", [ 49, 10 ], [ 46, 6 ], [ 30, 4 ], [ 16, 6 ], [ 8, 5 ], [ 0, 3 ] ] }
+    {
+      "id": "willowmere.route.ferryToWheel",
+      "name": "Ferry landing to the waterwheel",
+      "via": [
+        "willowmere.stop.ferryLanding",
+        [
+          58,
+          54
+        ],
+        [
+          66,
+          57
+        ],
+        [
+          74,
+          59
+        ],
+        "willowmere.stop.willowBank",
+        [
+          74,
+          59
+        ],
+        [
+          66,
+          57
+        ],
+        "willowmere.stop.humpedBridge",
+        [
+          66,
+          28
+        ],
+        [
+          62,
+          17
+        ],
+        "willowmere.stop.millYard",
+        "willowmere.stop.waterwheel"
+      ]
+    },
+    {
+      "id": "willowmere.route.wheelToGreen",
+      "name": "The waterwheel to the green",
+      "via": [
+        "willowmere.stop.waterwheel",
+        [
+          49,
+          10
+        ],
+        [
+          46,
+          6
+        ],
+        [
+          30,
+          4
+        ],
+        [
+          16,
+          6
+        ],
+        [
+          8,
+          5
+        ],
+        [
+          0,
+          3
+        ]
+      ]
+    }
   ],
   "extras": [
-    { "id": "willowmere.ferry.pier", "kind": "pier", "x": 50, "z": 42.5, "rot": 180, "length": 9, "edition": "all" },
-    { "id": "willowmere.ferry.boat.west", "kind": "boat", "x": 44, "z": 39.6, "rot": 69, "edition": "all" },
-    { "id": "willowmere.ferry.boat.east", "kind": "boat", "x": 57, "z": 43.3, "rot": 74, "edition": "all" },
-    { "id": "willowmere.mill.wheel", "kind": "millWheel", "x": 39, "z": 22, "rot": 0, "edition": "all" },
-    { "id": "willowmere.willow.green", "kind": "tree", "model": "willow", "x": -5, "z": 17, "rot": 0, "scale": 1.5, "edition": "all" },
-    { "id": "willowmere.willow.bank", "kind": "tree", "model": "willow", "x": 86, "z": 58, "rot": 0, "scale": 1.7, "edition": "all" },
-    { "id": "willowmere.willow.mill", "kind": "tree", "model": "willow", "x": 20, "z": 38.5, "rot": 0, "scale": 1.6, "edition": "all" },
-    { "id": "willowmere.willow.west", "kind": "tree", "model": "willow", "x": -36.5, "z": -30, "rot": 0, "scale": 1.6, "edition": "all" }
+    {
+      "id": "willowmere.ferry.pier",
+      "kind": "pier",
+      "x": 50,
+      "z": 42.5,
+      "rot": 180,
+      "length": 9,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.ferry.boat.west",
+      "kind": "boat",
+      "x": 44,
+      "z": 39.6,
+      "rot": 69,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.ferry.boat.east",
+      "kind": "boat",
+      "x": 57,
+      "z": 43.3,
+      "rot": 74,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.mill.wheel",
+      "kind": "millWheel",
+      "x": 39,
+      "z": 22,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.willow.green",
+      "kind": "tree",
+      "model": "willow",
+      "x": -5,
+      "z": 17,
+      "rot": 0,
+      "scale": 1.5,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.willow.bank",
+      "kind": "tree",
+      "model": "willow",
+      "x": 86,
+      "z": 58,
+      "rot": 0,
+      "scale": 1.7,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.willow.mill",
+      "kind": "tree",
+      "model": "willow",
+      "x": 20,
+      "z": 38.5,
+      "rot": 0,
+      "scale": 1.6,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.willow.west",
+      "kind": "tree",
+      "model": "willow",
+      "x": -36.5,
+      "z": -30,
+      "rot": 0,
+      "scale": 1.6,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.field.nw1",
+      "kind": "prop",
+      "model": "fieldPlot",
+      "x": -59.3,
+      "z": -77.9,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.field.nw2",
+      "kind": "prop",
+      "model": "fieldPlot",
+      "x": -61.1,
+      "z": -100,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.field.nw3",
+      "kind": "prop",
+      "model": "fieldPlot",
+      "x": -85,
+      "z": -95.2,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.field.south1",
+      "kind": "prop",
+      "model": "fieldPlot",
+      "x": 22.5,
+      "z": 126,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.field.south2",
+      "kind": "prop",
+      "model": "fieldPlot",
+      "x": 42.5,
+      "z": 130,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.field.south3",
+      "kind": "prop",
+      "model": "fieldPlot",
+      "x": 2.3,
+      "z": 127.7,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.field.east1",
+      "kind": "prop",
+      "model": "fieldPlot",
+      "x": 100.3,
+      "z": 35.4,
+      "rot": 20,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.field.east2",
+      "kind": "prop",
+      "model": "fieldPlot",
+      "x": 106.2,
+      "z": 64.9,
+      "rot": 20,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.manor.wall1",
+      "kind": "wall",
+      "x": -38.7,
+      "z": 97.7,
+      "rot": 0,
+      "length": 36,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.manor.wall2",
+      "kind": "wall",
+      "x": -20.7,
+      "z": 111.7,
+      "rot": -90,
+      "length": 28,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.manor.wall3",
+      "kind": "wall",
+      "x": -56.7,
+      "z": 111.7,
+      "rot": 90,
+      "length": 28,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.manor.wall4",
+      "kind": "wall",
+      "x": -49.2,
+      "z": 125.7,
+      "rot": 0,
+      "length": 15,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.manor.wall5",
+      "kind": "wall",
+      "x": -28.2,
+      "z": 125.7,
+      "rot": 0,
+      "length": 15,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.willow.north",
+      "kind": "tree",
+      "model": "willow",
+      "x": 4,
+      "z": -46,
+      "rot": 0,
+      "scale": 1.6,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.blossom.plum1",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": 118,
+      "z": -62,
+      "rot": 0,
+      "scale": 1,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.blossom.plum2",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": 130,
+      "z": -60,
+      "rot": 0,
+      "scale": 1.1,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.blossom.plum3",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": 140,
+      "z": -30,
+      "rot": 0,
+      "scale": 0.9,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.blossom.plum4",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": 100,
+      "z": -58,
+      "rot": 0,
+      "scale": 1,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.blossom.farm1",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": -120,
+      "z": -110,
+      "rot": 0,
+      "scale": 1,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.blossom.farm2",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": -122,
+      "z": -94,
+      "rot": 0,
+      "scale": 0.9,
+      "edition": "all"
+    }
   ],
   "props": [
-    { "id": "willowmere.prop.noticeBoard", "model": "noticeBoard", "x": 5.5, "z": 8.2, "rot": 180, "edition": "all" },
-    { "id": "willowmere.prop.wineJars", "model": "wineJars", "x": -5.8, "z": 13, "rot": 90, "edition": "all" },
-    { "id": "willowmere.prop.well", "model": "villageWell", "x": 4.2, "z": -12.5, "rot": -90, "edition": "all" },
-    { "id": "willowmere.prop.firewood", "model": "firewood", "x": -10.5, "z": -8.3, "rot": 0, "edition": "all" },
-    { "id": "willowmere.prop.wheelbarrow", "model": "wheelbarrow", "x": -6.5, "z": -8.7, "rot": 23, "edition": "all" },
-    { "id": "willowmere.prop.grainSacks", "model": "grainSacks", "x": 47.5, "z": 14.5, "rot": -90, "edition": "all" }
+    {
+      "id": "willowmere.prop.noticeBoard",
+      "model": "noticeBoard",
+      "x": 5.5,
+      "z": 8.2,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.prop.wineJars",
+      "model": "wineJars",
+      "x": -5.8,
+      "z": 13,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.prop.well",
+      "model": "villageWell",
+      "x": 4.2,
+      "z": -12.5,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.prop.firewood",
+      "model": "firewood",
+      "x": -10.5,
+      "z": -8.3,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.prop.wheelbarrow",
+      "model": "wheelbarrow",
+      "x": -6.5,
+      "z": -8.7,
+      "rot": 23,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.prop.grainSacks",
+      "model": "grainSacks",
+      "x": 47.5,
+      "z": 14.5,
+      "rot": -90,
+      "edition": "all"
+    }
   ],
   "reserved": [
-    { "id": "willowmere.reserve.millraceDistrict", "name": "Millrace district and field lanes", "edition": "steam", "points": [ [ -30, 60 ], [ 34, 60 ], [ 52, 66 ], [ 54, 84 ], [ -30, 84 ] ], "rejoins": "willowmere.stop.willowBank" },
-    { "id": "willowmere.reserve.rearCottages", "name": "Rear cottage plots", "edition": "steam", "points": [ [ -72, 40 ], [ -44, 40 ], [ -44, 62 ], [ -72, 62 ] ], "rejoins": "willowmere.stop.willowBank" },
-    { "id": "willowmere.reserve.fieldLanes", "name": "Old Farmstead field lanes", "edition": "steam", "points": [ [ -94, -64 ], [ -62, -64 ], [ -62, -50 ], [ -94, -50 ] ], "rejoins": "willowmere.stop.willowBank" }
+    {
+      "id": "willowmere.reserve.millraceDistrict",
+      "name": "Millrace district and field lanes",
+      "edition": "steam",
+      "points": [
+        [
+          -30,
+          60
+        ],
+        [
+          34,
+          60
+        ],
+        [
+          52,
+          66
+        ],
+        [
+          54,
+          84
+        ],
+        [
+          -30,
+          84
+        ]
+      ],
+      "rejoins": "willowmere.stop.willowBank"
+    },
+    {
+      "id": "willowmere.reserve.rearCottages",
+      "name": "Rear cottage plots",
+      "edition": "steam",
+      "points": [
+        [
+          -72,
+          40
+        ],
+        [
+          -44,
+          40
+        ],
+        [
+          -44,
+          62
+        ],
+        [
+          -72,
+          62
+        ]
+      ],
+      "rejoins": "willowmere.stop.willowBank"
+    },
+    {
+      "id": "willowmere.reserve.fieldLanes",
+      "name": "Old Farmstead field lanes",
+      "edition": "steam",
+      "points": [
+        [
+          -94,
+          -64
+        ],
+        [
+          -62,
+          -64
+        ],
+        [
+          -62,
+          -50
+        ],
+        [
+          -94,
+          -50
+        ]
+      ],
+      "rejoins": "willowmere.stop.willowBank"
+    }
   ],
   "pinned": {
-    "spots": [[-28.76, 70.34], [31.47, -113.72], [115.44, 7.21], [-105.39, -50.97], [68.21, 93.83], [30.96, -23.26], [-108.89, 42.7], [-44.83, -4.4], [-37.34, -83.9], [36.4, 41.12], [0.17, 117.9], [59.31, -70.72], [-11.21, -45.76], [-111.72, -5.27], [-61.38, 100.02], [70.05, 16.07], [28.98, 81.75], [-66.54, -57.58], [6.29, -80.5], [-17.45, -116.24], [-50.28, 32.62], [-88.6, 74.88], [-76.82, 9.86], [-74.69, -24.03]],
+    "spots": [
+      [
+        -28.76,
+        70.34
+      ],
+      [
+        31.47,
+        -113.72
+      ],
+      [
+        115.44,
+        7.21
+      ],
+      [
+        -105.39,
+        -50.97
+      ],
+      [
+        68.21,
+        93.83
+      ],
+      [
+        30.96,
+        -23.26
+      ],
+      [
+        -108.89,
+        42.7
+      ],
+      [
+        -44.83,
+        -4.4
+      ],
+      [
+        -37.34,
+        -83.9
+      ],
+      [
+        36.4,
+        41.12
+      ],
+      [
+        0.17,
+        117.9
+      ],
+      [
+        59.31,
+        -70.72
+      ],
+      [
+        -11.21,
+        -45.76
+      ],
+      [
+        -111.72,
+        -5.27
+      ],
+      [
+        -61.38,
+        100.02
+      ],
+      [
+        70.05,
+        16.07
+      ],
+      [
+        28.98,
+        81.75
+      ],
+      [
+        -66.54,
+        -57.58
+      ],
+      [
+        6.29,
+        -80.5
+      ],
+      [
+        -17.45,
+        -116.24
+      ],
+      [
+        -50.28,
+        32.62
+      ],
+      [
+        -88.6,
+        74.88
+      ],
+      [
+        -76.82,
+        9.86
+      ],
+      [
+        -74.69,
+        -24.03
+      ]
+    ],
     "landmarks": {
-      "grandmotherWillow": [55.12, -11.03],
-      "rainCallingStele": [-60.99, -42.43],
-      "riceMother": [15.26, 102.67]
+      "grandmotherWillow": [
+        55.12,
+        -11.03
+      ],
+      "rainCallingStele": [
+        -60.99,
+        -42.43
+      ],
+      "riceMother": [
+        15.26,
+        102.67
+      ]
     },
     "grounds": {
-      "floodedPaddies": [124, 18],
-      "willowWeir": [-98.33, 38.8]
+      "floodedPaddies": [
+        124,
+        18
+      ],
+      "willowWeir": [
+        -98.33,
+        38.8
+      ]
     },
     "secrets": {
-      "willowUrn": [16.36, 110.09],
-      "willowChest": [72.1, 80.14],
-      "willowCairn": [-96, -68]
+      "willowUrn": [
+        16.36,
+        110.09
+      ],
+      "willowChest": [
+        72.1,
+        80.14
+      ],
+      "willowCairn": [
+        -96,
+        -68
+      ]
     }
   }
 }

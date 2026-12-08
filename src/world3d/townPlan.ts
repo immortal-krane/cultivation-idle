@@ -1,6 +1,20 @@
 import ANCHOR_DATA from './buildingAnchors.json';
 import cloudrest from './towns/cloudrest.json';
 import willowmere from './towns/willowmere.json';
+import blackwindMarshOut from './outskirts/blackwindMarsh.json';
+import cloudpiercerOut from './outskirts/cloudpiercer.json';
+import emberWastesOut from './outskirts/emberWastes.json';
+import fallenBattlefieldOut from './outskirts/fallenBattlefield.json';
+import frostpeakOut from './outskirts/frostpeak.json';
+import ghostlightFensOut from './outskirts/ghostlightFens.json';
+import kunlunOut from './outskirts/kunlun.json';
+import leviathanCoastOut from './outskirts/leviathanCoast.json';
+import mirageSandsOut from './outskirts/mirageSands.json';
+import redDustOut from './outskirts/redDust.json';
+import soulValleyOut from './outskirts/soulValley.json';
+import southernWildsOut from './outskirts/southernWilds.json';
+import thousandIslesOut from './outskirts/thousandIsles.json';
+import venomJungleOut from './outskirts/venomJungle.json';
 
 /**
  * A town laid out by hand (docs/3D-WORLD-PLAN.md, stage 62): one file per town in `towns/`, the one
@@ -63,12 +77,12 @@ export interface TownStop {
   z: number;
   r: number;
 }
-/** Something that is not a building: a pier out over the water, a boat, the mill's great wheel, a planted tree, a prop. */
+/** Something that is not a building: a pier out over the water, a boat, the mill's great wheel, a planted tree, a prop, a low wall round a courtyard. */
 export interface TownExtra extends Stood {
-  kind: 'pier' | 'boat' | 'millWheel' | 'tree' | 'prop';
+  kind: 'pier' | 'boat' | 'millWheel' | 'tree' | 'prop' | 'wall';
   /** A tree's or a prop's model. */
   model?: string;
-  /** A pier's length; a tree's size beside its model's own. */
+  /** A pier's or a wall's length; a tree's size beside its model's own. */
   length?: number;
   scale?: number;
 }
@@ -125,6 +139,24 @@ export interface TownPlan {
 
 const PLANS = [cloudrest, willowmere] as unknown as TownPlan[];
 export const TOWN_PLANS: Record<string, TownPlan> = Object.fromEntries(PLANS.map((p) => [p.regionId, p]));
+
+/**
+ * What a region's map sheet paints round a town that is still laid by its size's rule (docs/map-sheets,
+ * MORTAL-LANDS-SHEETS.md): its hamlets, farmsteads, mills, manors and shrines, the fields and groves
+ * between them. One file per region in `outskirts/`, written like a town plan's buildings and extras
+ * (metres as built, the town's square at the origin). It also pins the gathering spots, landmarks,
+ * hunting grounds, secrets, farms and ponds where they stood before, since those are searched for
+ * clear of everything built and would otherwise wander.
+ */
+export interface Outskirts {
+  regionId: string;
+  note?: string;
+  pinned: NonNullable<TownPlan['pinned']>;
+  buildings: TownBuilding[];
+  extras?: TownExtra[];
+}
+const OUTSKIRT_FILES = [blackwindMarshOut, cloudpiercerOut, emberWastesOut, fallenBattlefieldOut, frostpeakOut, ghostlightFensOut, kunlunOut, leviathanCoastOut, mirageSandsOut, redDustOut, soulValleyOut, southernWildsOut, thousandIslesOut, venomJungleOut] as unknown as Outskirts[];
+export const OUTSKIRTS: Record<string, Outskirts> = Object.fromEntries(OUTSKIRT_FILES.map((o) => [o.regionId, o]));
 
 /** How much bigger buildings are built than their plots are written (site.ts, BUILD_SCALE, which a test holds to this). */
 export const BUILT = 1.15;

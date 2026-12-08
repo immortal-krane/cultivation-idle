@@ -1,0 +1,1147 @@
+{
+  "regionId": "redDust",
+  "note": "From its map sheet (docs/map-sheets, MORTAL-LANDS-SHEETS.md): what the sky view draws outside the town and the sect, placed clear of everything already there.",
+  "pinned": {
+    "spots": [
+      [
+        112.03,
+        31.12
+      ],
+      [
+        -110.54,
+        -38.53
+      ],
+      [
+        -33.04,
+        109.48
+      ],
+      [
+        33.89,
+        -109.67
+      ],
+      [
+        -52.22,
+        -101.7
+      ],
+      [
+        -60.86,
+        27.47
+      ],
+      [
+        81.19,
+        -44.8
+      ],
+      [
+        43,
+        67.56
+      ],
+      [
+        -52.05,
+        -37.23
+      ],
+      [
+        -0.43,
+        -63.7
+      ],
+      [
+        -84.32,
+        77.15
+      ],
+      [
+        -114.9,
+        13.77
+      ],
+      [
+        62.22,
+        18.15
+      ],
+      [
+        -23.71,
+        63.88
+      ],
+      [
+        86.63,
+        76.81
+      ],
+      [
+        73.2,
+        -88.57
+      ],
+      [
+        -9.61,
+        -114.93
+      ],
+      [
+        112.67,
+        -12.14
+      ],
+      [
+        -86.73,
+        -76.24
+      ],
+      [
+        40.56,
+        -53.2
+      ],
+      [
+        9.02,
+        88.82
+      ],
+      [
+        -79.68,
+        -6.98
+      ],
+      [
+        65.53,
+        -14.36
+      ],
+      [
+        -50.56,
+        82.46
+      ]
+    ],
+    "landmarks": {
+      "milestoneOfRoads": [
+        69.11,
+        27.33
+      ],
+      "caravanBanners": [
+        -45.91,
+        51.99
+      ],
+      "oldCustomsHouse": [
+        58.38,
+        80.33
+      ]
+    },
+    "grounds": {
+      "caravanRoad": [
+        -40.95,
+        79.44
+      ],
+      "tollFort": [
+        -59.35,
+        -78.62
+      ]
+    },
+    "secrets": {
+      "customsChest": [
+        63.38,
+        87.2
+      ],
+      "redDustBones": [
+        86.86,
+        -79.73
+      ],
+      "redDustUrn": [
+        -112,
+        -8
+      ]
+    }
+  },
+  "buildings": [
+    {
+      "id": "redDust.guard2",
+      "type": "hut",
+      "model": "watchtower",
+      "x": 83.5,
+      "z": -94.9,
+      "rot": 0,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.guard3",
+      "type": "hut",
+      "model": "watchtower",
+      "x": 83.3,
+      "z": 22.2,
+      "rot": -90,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.guard4",
+      "type": "hut",
+      "model": "watchtower",
+      "x": -138.9,
+      "z": 22.2,
+      "rot": 90,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.guard5",
+      "type": "hut",
+      "model": "watchtower",
+      "x": -83.7,
+      "z": -97.4,
+      "rot": 0,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.guard6",
+      "type": "hut",
+      "model": "watchtower",
+      "x": 27.8,
+      "z": -94.4,
+      "rot": 0,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.guard7",
+      "type": "hut",
+      "model": "watchtower",
+      "x": -82.8,
+      "z": 22.2,
+      "rot": 90,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.guard8",
+      "type": "hut",
+      "model": "watchtower",
+      "x": -138.4,
+      "z": -36.1,
+      "rot": 90,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.guard9",
+      "type": "hut",
+      "model": "watchtower",
+      "x": 82.9,
+      "z": -32.6,
+      "rot": -90,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue15",
+      "type": "hut",
+      "model": "inn",
+      "x": -39.2,
+      "z": -52.6,
+      "rot": 0,
+      "size": [
+        11.8,
+        8.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue16",
+      "type": "hut",
+      "model": "wineShop",
+      "x": -112.7,
+      "z": -70.6,
+      "rot": 90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue17",
+      "type": "hut",
+      "model": "apothecary",
+      "x": -99.5,
+      "z": -75.8,
+      "rot": 90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue18",
+      "type": "hut",
+      "model": "inn",
+      "x": -103.8,
+      "z": -92.1,
+      "rot": 90,
+      "size": [
+        11.8,
+        8.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue19",
+      "type": "hut",
+      "model": "wineShop",
+      "x": -122.6,
+      "z": -71.6,
+      "rot": 90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue20",
+      "type": "hut",
+      "model": "apothecary",
+      "x": -106.8,
+      "z": -80.5,
+      "rot": 90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue21",
+      "type": "hut",
+      "model": "inn",
+      "x": -102.9,
+      "z": -63.4,
+      "rot": 90,
+      "size": [
+        11.8,
+        8.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home24",
+      "type": "hut",
+      "x": -38.9,
+      "z": -61.6,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home25",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -38.7,
+      "z": -40.3,
+      "rot": 0,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home26",
+      "type": "hut",
+      "model": "house",
+      "x": -80.5,
+      "z": -50.6,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home27",
+      "type": "hut",
+      "x": -60.7,
+      "z": -52.8,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home28",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 15,
+      "z": -71.3,
+      "rot": 0,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home29",
+      "type": "hut",
+      "model": "house",
+      "x": -14.1,
+      "z": -62.5,
+      "rot": 0,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue31",
+      "type": "hut",
+      "model": "wineShop",
+      "x": 63,
+      "z": -77.4,
+      "rot": 0,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.venue32",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 73.3,
+      "z": -75.8,
+      "rot": 0,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.venue33",
+      "type": "hut",
+      "model": "inn",
+      "x": 56.7,
+      "z": -108.4,
+      "rot": 0,
+      "size": [
+        11.8,
+        8.2
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.venue34",
+      "type": "hut",
+      "model": "wineShop",
+      "x": 40.7,
+      "z": -89,
+      "rot": 0,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.venue35",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 71.3,
+      "z": -68.8,
+      "rot": 0,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home36",
+      "type": "hut",
+      "x": -121.9,
+      "z": -32.9,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home37",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -114.6,
+      "z": -60,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home38",
+      "type": "hut",
+      "model": "house",
+      "x": -117.1,
+      "z": -49.9,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home40",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -93.7,
+      "z": -60.4,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home41",
+      "type": "hut",
+      "model": "house",
+      "x": -125.3,
+      "z": -58.2,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home42",
+      "type": "hut",
+      "x": 53,
+      "z": -38.5,
+      "rot": -90,
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home43",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 40.6,
+      "z": -66.5,
+      "rot": 0,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home44",
+      "type": "hut",
+      "model": "house",
+      "x": 39.2,
+      "z": -39.2,
+      "rot": 0,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home45",
+      "type": "hut",
+      "x": 68,
+      "z": -50.8,
+      "rot": -90,
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home46",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 55.5,
+      "z": -58.7,
+      "rot": 0,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home47",
+      "type": "hut",
+      "model": "house",
+      "x": 53.9,
+      "z": -50.4,
+      "rot": 0,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.venue49",
+      "type": "hut",
+      "model": "wineShop",
+      "x": -113.1,
+      "z": -22.2,
+      "rot": 90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue50",
+      "type": "hut",
+      "model": "apothecary",
+      "x": -88.2,
+      "z": -23.8,
+      "rot": 90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue52",
+      "type": "hut",
+      "model": "wineShop",
+      "x": -92.5,
+      "z": 1.5,
+      "rot": 90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home54",
+      "type": "hut",
+      "x": -53,
+      "z": -6.5,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home55",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -65.6,
+      "z": -18.4,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home56",
+      "type": "hut",
+      "model": "house",
+      "x": -73.8,
+      "z": -19.2,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home57",
+      "type": "hut",
+      "x": -66.2,
+      "z": -8.3,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue58",
+      "type": "hut",
+      "model": "wineShop",
+      "x": 52.8,
+      "z": -14.6,
+      "rot": -90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue59",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 76.2,
+      "z": -21.4,
+      "rot": -90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue60",
+      "type": "hut",
+      "model": "inn",
+      "x": 84.8,
+      "z": -18.5,
+      "rot": -90,
+      "size": [
+        11.8,
+        8.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue61",
+      "type": "hut",
+      "model": "wineShop",
+      "x": 61.2,
+      "z": -38.6,
+      "rot": -90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue62",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 59.9,
+      "z": -2.9,
+      "rot": -90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home63",
+      "type": "hut",
+      "x": -106.5,
+      "z": 23.4,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home64",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -133,
+      "z": -19.8,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home65",
+      "type": "hut",
+      "model": "house",
+      "x": -130.8,
+      "z": 14.6,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home66",
+      "type": "hut",
+      "x": -91.7,
+      "z": 11.5,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home67",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -91.6,
+      "z": 22,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home69",
+      "type": "hut",
+      "x": -63.6,
+      "z": 15,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home70",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -66.3,
+      "z": 1.4,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home71",
+      "type": "hut",
+      "model": "house",
+      "x": -53.4,
+      "z": 3.9,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home72",
+      "type": "hut",
+      "x": 40.6,
+      "z": 22.1,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home73",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 52.4,
+      "z": -3.1,
+      "rot": -90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home74",
+      "type": "hut",
+      "model": "house",
+      "x": 75.2,
+      "z": -5.4,
+      "rot": -90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home75",
+      "type": "hut",
+      "x": 83.2,
+      "z": -5.5,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue76",
+      "type": "hut",
+      "model": "wineShop",
+      "x": -40.6,
+      "z": -31.4,
+      "rot": 90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue77",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 66.3,
+      "z": -61.7,
+      "rot": 0,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home78",
+      "type": "hut",
+      "x": -110.4,
+      "z": 61.2,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home80",
+      "type": "hut",
+      "model": "house",
+      "x": -109.9,
+      "z": 73.5,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home81",
+      "type": "hut",
+      "x": -122.2,
+      "z": 60.7,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home82",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -97.4,
+      "z": 35.5,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home83",
+      "type": "hut",
+      "model": "house",
+      "x": -99.7,
+      "z": 45.8,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home84",
+      "type": "hut",
+      "x": -108,
+      "z": 51.9,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home85",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -108.2,
+      "z": 42.3,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue86",
+      "type": "hut",
+      "model": "apothecary",
+      "x": -76.7,
+      "z": 54,
+      "rot": 90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.work87",
+      "type": "hut",
+      "model": "granary",
+      "x": -63.9,
+      "z": 63.9,
+      "rot": 180,
+      "size": [
+        4.49,
+        6.21
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.home88",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -6.3,
+      "z": 74.8,
+      "rot": 180,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home89",
+      "type": "hut",
+      "model": "house",
+      "x": -2.9,
+      "z": 66,
+      "rot": 180,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home90",
+      "type": "hut",
+      "x": 21.1,
+      "z": 70.7,
+      "rot": 180,
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home91",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -30.5,
+      "z": 52.1,
+      "rot": 180,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home92",
+      "type": "hut",
+      "model": "house",
+      "x": -6.1,
+      "z": 83.2,
+      "rot": 180,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home93",
+      "type": "hut",
+      "x": 33.2,
+      "z": 57.1,
+      "rot": 180,
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.work94",
+      "type": "hut",
+      "model": "smithy",
+      "x": -120,
+      "z": 76.7,
+      "rot": 90,
+      "size": [
+        7.1,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.guard95",
+      "type": "hut",
+      "model": "watchtower",
+      "x": 70.9,
+      "z": 64.4,
+      "rot": 180,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.guard97",
+      "type": "hut",
+      "model": "watchtower",
+      "x": 95.2,
+      "z": 106.9,
+      "rot": 180,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.venue98",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 141.8,
+      "z": -7.5,
+      "rot": -90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home99",
+      "type": "hut",
+      "x": 141.1,
+      "z": -17.6,
+      "rot": -90,
+      "edition": "steam"
+    },
+    {
+      "id": "redDust.home101",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 133.2,
+      "z": -16.7,
+      "rot": -90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "steam"
+    }
+  ],
+  "extras": []
+}

@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { besideTrunks, fits, keepTo, prominence, windBent, WIND } from './placement';
-import { PROP_KINDS, siteFor, TOWN_RADIUS } from './site';
+import { PROP_KINDS, siteFor, TOWN_RADIUS, type Site } from './site';
+import { OUTSKIRTS } from './townPlan';
 import { heightAt, scatter, slopeAt } from './terrain';
 import { GROW, growRule, undergrowthFor } from './undergrowth';
 
 const foothills = siteFor('azureFoothills');
 const marsh = siteFor('blackwindMarsh');
+/** A region's own buildings: not what its map sheet adds round it (townPlan.ts, OUTSKIRTS), which outskirts.test.ts holds. */
+const OUTSKIRT_IDS = new Set(Object.values(OUTSKIRTS).flatMap((o) => [...o.buildings.map((b) => b.id), ...(o.extras ?? []).map((e) => e.id)]));
+const ownOf = (site: Site) => site.pieces.filter((p) => !p.id || !OUTSKIRT_IDS.has(p.id));
 
 describe('placement rules', () => {
   it('keeps flowers to level ground above the water', () => {
@@ -173,7 +177,8 @@ describe('the new town buildings', () => {
     blackwindMarsh: { fisherHut: 1 },
     venomJungle: { bambooHouse: 3 },
     // Stage 62: the mill, its granary and house, and the ferry house joined the village.
-    willowmere: { thatchCottage: 5, granary: 2, fisherHut: 1 },
+    // The village, its farmstead, manor, hamlets and fishers from its map sheet (towns/willowmere.json).
+    willowmere: { thatchCottage: 24, granary: 6, fisherHut: 5, inn: 1, apothecary: 1, smithy: 1, house: 2, wineShop: 2, farmhouse: 4 },
     kunlun: { snowLodge: 3 },
     ghostlightFens: { thatchCottage: 2 },
     southernWilds: { bambooHouse: 3 },
@@ -183,7 +188,7 @@ describe('the new town buildings', () => {
     const site = siteFor(regionId);
     const counts: Record<string, number> = {};
     // The buildings only: a prop names its model too, and has its own tests below.
-    for (const p of site.pieces) if (p.model && p.kind !== 'prop' && p.kind !== 'stele') counts[p.model] = (counts[p.model] ?? 0) + 1;
+    for (const p of ownOf(site)) if (p.model && p.kind !== 'prop' && p.kind !== 'stele') counts[p.model] = (counts[p.model] ?? 0) + 1;
     expect(counts).toEqual(given);
   });
 
@@ -218,7 +223,7 @@ describe('the new town buildings', () => {
   it('puts a harbour\'s fishing hut beside its pier, on ground above the water', () => {
     for (const regionId of ['leviathanCoast', 'thousandIsles']) {
       const site = siteFor(regionId);
-      const hut = site.pieces.find((p) => p.model === 'fisherHut')!;
+      const hut = ownOf(site).find((p) => p.model === 'fisherHut')!;
       const pier = site.pieces.find((p) => p.kind === 'pier')!;
       expect(Math.hypot(hut.x - pier.x, hut.z - pier.z), regionId).toBeLessThan(26);
       expect(heightAt(site.land, hut.x, hut.z) - site.land.waterLevel, regionId).toBeGreaterThan(0.2);
@@ -256,7 +261,7 @@ describe('the new town buildings', () => {
 
   it('gives a land where nobody lives none of them', () => {
     for (const regionId of ['soulValley', 'fallenBattlefield']) {
-      expect(siteFor(regionId).pieces.some((p) => (p.model !== undefined && p.kind !== 'prop') || ['well', 'tower', 'paifang'].includes(p.kind)), regionId).toBe(false);
+      expect(ownOf(siteFor(regionId)).some((p) => (p.model !== undefined && p.kind !== 'prop') || ['well', 'tower', 'paifang'].includes(p.kind)), regionId).toBe(false);
     }
   });
 });
@@ -411,9 +416,9 @@ describe('the props in the places of cultivation', () => {
   it.each(['soulValley', 'fallenBattlefield'])('hangs the cracked bell beside the wayside shrine of %s, and nothing else', (regionId) => {
     const site = siteFor(regionId);
     // Down where you arrive, not up in the sect that holds the land.
-    const props = site.pieces.filter((p) => p.kind === 'prop' && Math.hypot(p.x, p.z) < 30);
+    const props = ownOf(site).filter((p) => p.kind === 'prop' && Math.hypot(p.x, p.z) < 30);
     expect(props.map((p) => p.model)).toEqual(['crackedBell']);
-    const shrine = site.pieces.find((p) => p.kind === 'shrine')!;
+    const shrine = ownOf(site).find((p) => p.kind === 'shrine')!;
     expect(Math.hypot(props[0].x - shrine.x, props[0].z - shrine.z)).toBeLessThan(6);
     expect(Math.abs(props[0].y - shrine.y)).toBeLessThan(0.3);
     // Clear of where you arrive and of the way north.

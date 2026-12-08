@@ -1,0 +1,492 @@
+{
+  "regionId": "mirageSands",
+  "note": "From its map sheet (docs/map-sheets, MORTAL-LANDS-SHEETS.md): what the sky view draws outside the town and the sect, placed clear of everything already there.",
+  "pinned": {
+    "spots": [
+      [
+        -58.08,
+        102.39
+      ],
+      [
+        74.16,
+        -91.51
+      ],
+      [
+        -86.76,
+        -62.78
+      ],
+      [
+        80.71,
+        79.65
+      ],
+      [
+        100,
+        -7.31
+      ],
+      [
+        -16.55,
+        -114.34
+      ],
+      [
+        -110.89,
+        36.49
+      ],
+      [
+        11.02,
+        88.02
+      ],
+      [
+        24.23,
+        -43.43
+      ],
+      [
+        -53.37,
+        2.28
+      ],
+      [
+        -113.63,
+        -17.62
+      ],
+      [
+        -34.51,
+        -66.72
+      ],
+      [
+        -41.55,
+        50.92
+      ],
+      [
+        26.21,
+        -93.75
+      ],
+      [
+        104.17,
+        -52.42
+      ],
+      [
+        -56.71,
+        -99.9
+      ],
+      [
+        64.93,
+        -23.58
+      ],
+      [
+        -14.63,
+        116.23
+      ],
+      [
+        -77.8,
+        59.97
+      ],
+      [
+        -59.65,
+        -37.07
+      ],
+      [
+        44.36,
+        72.69
+      ],
+      [
+        60.26,
+        -58.27
+      ],
+      [
+        1.62,
+        -70.01
+      ],
+      [
+        -79.43,
+        26.8
+      ]
+    ],
+    "landmarks": {
+      "halfBuriedGate": [
+        76.61,
+        -40.85
+      ],
+      "sandQueenStatue": [
+        -29.37,
+        56.34
+      ],
+      "deadKingsDial": [
+        -59.42,
+        31.18
+      ]
+    },
+    "grounds": {
+      "glassDunes": [
+        6.03,
+        95.06
+      ],
+      "buriedCourt": [
+        59.13,
+        -79.68
+      ]
+    },
+    "secrets": {
+      "sandUrn": [
+        -32.84,
+        62.99
+      ],
+      "sandBones": [
+        -85.57,
+        74.68
+      ],
+      "sandChest": [
+        -28.49,
+        -41.96
+      ]
+    }
+  },
+  "buildings": [
+    {
+      "id": "mirageSands.venue1",
+      "type": "hut",
+      "model": "wineShop",
+      "x": 76.1,
+      "z": 22.5,
+      "rot": -90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.shrine2",
+      "type": "shrine",
+      "x": 50,
+      "z": 25,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.shrine3",
+      "type": "shrine",
+      "x": 35.1,
+      "z": 42.9,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.shrine4",
+      "type": "shrine",
+      "x": -2.8,
+      "z": 52.4,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.shrine6",
+      "type": "shrine",
+      "x": -72.3,
+      "z": 36.5,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.shrine7",
+      "type": "shrine",
+      "x": -70.5,
+      "z": 8.8,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.shrine8",
+      "type": "shrine",
+      "x": -41.8,
+      "z": 0.9,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home10",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -43.4,
+      "z": 17.1,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home11",
+      "type": "hut",
+      "x": -85.8,
+      "z": 15.6,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home12",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -46.3,
+      "z": -9,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home13",
+      "type": "hut",
+      "x": -93.4,
+      "z": 15.1,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home14",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -34.9,
+      "z": 20.4,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home15",
+      "type": "hut",
+      "x": -66.1,
+      "z": 1,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home16",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -74.1,
+      "z": -4.8,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home17",
+      "type": "hut",
+      "x": 47,
+      "z": 2.8,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home18",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 44.2,
+      "z": -11.9,
+      "rot": -90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home19",
+      "type": "hut",
+      "x": 51.8,
+      "z": 11.9,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home20",
+      "type": "hut",
+      "x": 62.6,
+      "z": 1.6,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home21",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 52.6,
+      "z": -18.2,
+      "rot": -90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home22",
+      "type": "hut",
+      "x": -31.8,
+      "z": 75.7,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home23",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -41.4,
+      "z": 77.1,
+      "rot": 180,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home24",
+      "type": "hut",
+      "x": -0.3,
+      "z": 61.8,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home25",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -1.6,
+      "z": 70.1,
+      "rot": 180,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home26",
+      "type": "hut",
+      "x": -16.3,
+      "z": 47.3,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.venue28",
+      "type": "hut",
+      "model": "wineShop",
+      "x": -50.5,
+      "z": -18.6,
+      "rot": 90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.venue29",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 36.1,
+      "z": -25,
+      "rot": -90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.venue30",
+      "type": "hut",
+      "model": "inn",
+      "x": -63.9,
+      "z": 53,
+      "rot": 90,
+      "size": [
+        11.8,
+        8.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.work31",
+      "type": "hut",
+      "model": "smithy",
+      "x": -99.5,
+      "z": 25.1,
+      "rot": 90,
+      "size": [
+        7.1,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.work32",
+      "type": "hut",
+      "model": "farmhouse",
+      "x": 19,
+      "z": 59.4,
+      "rot": 180,
+      "size": [
+        9.9,
+        8.3
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "mirageSands.venue42",
+      "type": "hut",
+      "model": "inn",
+      "x": -137.4,
+      "z": 25.4,
+      "rot": 90,
+      "size": [
+        11.8,
+        8.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.home43",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -136.5,
+      "z": 37.6,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    }
+  ],
+  "extras": [
+    {
+      "id": "mirageSands.field1",
+      "kind": "prop",
+      "model": "fieldPlot",
+      "x": 28.6,
+      "z": 75.4,
+      "rot": 0,
+      "edition": "steam"
+    },
+    {
+      "id": "mirageSands.field2",
+      "kind": "prop",
+      "model": "fieldPlot",
+      "x": 69.7,
+      "z": 93.3,
+      "rot": 0,
+      "edition": "steam"
+    }
+  ]
+}
