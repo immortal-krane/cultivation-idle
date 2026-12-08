@@ -1,6 +1,6 @@
 {
   "regionId": "redDust",
-  "note": "From its map sheet (docs/map-sheets, MORTAL-LANDS-SHEETS.md): what the sky view draws outside the town and the sect, placed clear of everything already there. Rebuilt for the city laid from the map (docs/map-sheets/red-dust.md, 2026-12-08): the houses where the wider wall stands went into the city, the suburb, Toll Fort, pavilions, stone tower, beacon and maples came, the milestone moved into the square and the hunting grounds to the Toll Fort and the caravan track.",
+  "note": "From its map sheet (docs/map-sheets, MORTAL-LANDS-SHEETS.md): what the sky view draws outside the town and the sect, placed clear of everything already there. Rebuilt for the city laid from the map (docs/map-sheets/red-dust.md, 2026-12-08): the houses where the wider wall stands went into the city, the suburb, Toll Fort, pavilions, stone tower, beacon and maples came, the milestone moved into the square and the hunting grounds to the Toll Fort and the caravan track. Four houses moved out of the wall, three by the south gate and one by the north road, when the pagodas got their own courts and the lane along their fronts (docs/map-sheets/BUILT-REGIONS-FIXES.md, Red Dust 4).",
   "pinned": {
     "spots": [
       [
@@ -987,6 +987,58 @@
       "size": [
         8,
         6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.suburb9",
+      "type": "hut",
+      "model": "house",
+      "x": 34,
+      "z": 49,
+      "rot": 0,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.suburb10",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 44,
+      "z": 50,
+      "rot": 0,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.suburb11",
+      "type": "hut",
+      "model": "house",
+      "x": 24,
+      "z": 47,
+      "rot": 0,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "redDust.suburb12",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 26,
+      "z": -54,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
       ],
       "edition": "all"
     },

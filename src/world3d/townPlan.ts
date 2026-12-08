@@ -127,6 +127,8 @@ export interface TownPlan {
   water?: { rivers: TownRiver[] };
   /** A road out drawn by the map, by the region it leads to: from the square to where the plain road begins. */
   ways?: Record<string, [number, number][]>;
+  /** The square paved, west, north, east and south edges, a kerb round it with gaps where lanes come in: each the side (n, s, e or w), where along it, and how wide. */
+  square?: { x0: number; z0: number; x1: number; z1: number; gaps: [string, number, number][] };
   /** Paths that lead nowhere else: down to a landing, along a bank. */
   paths?: TownLane[];
   bridges?: TownBridge[];

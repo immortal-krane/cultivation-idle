@@ -37,6 +37,7 @@
     { "id": "cloudrest.lane.blackwindMarsh", "to": "blackwindMarsh", "width": 3, "points": [[0, 30], [-6.5, 35]] },
     { "id": "cloudrest.lane.willowmere", "to": "willowmere", "width": 3, "points": [[-3.5, 7], [-11.5, 13], [-26, 16.2], [-36.5, 16.4]] }
   ],
+  "square": { "x0": -16, "z0": -12, "x1": 16, "z1": 10, "gaps": [["n", 0, 6], ["s", 0, 6], ["s", -7.5, 4], ["e", 6.6, 4]] },
   "routes": [
     { "id": "cloudrest.route.restaurantToTeahouse", "name": "Restaurant to Teahouse", "via": ["cloudrest.restaurant", [0, 21], "cloudrest.teahouse"] },
     { "id": "cloudrest.route.eastShortcut", "name": "The east shortcut to the sect road", "via": ["cloudrest.teahouse", [12, 14], [12.5, 1.5], [9, -12], [4, -30], [0, -36.5]] }

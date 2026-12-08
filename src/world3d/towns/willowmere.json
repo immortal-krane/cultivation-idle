@@ -1210,6 +1210,33 @@
       "edition": "all"
     },
     {
+      "id": "willowmere.ferry.northStage",
+      "kind": "pier",
+      "x": 44,
+      "z": 32,
+      "rot": 0,
+      "length": 4,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.race.planks",
+      "kind": "pier",
+      "x": 47,
+      "z": 23,
+      "rot": -26.6,
+      "length": 7,
+      "edition": "all"
+    },
+    {
+      "id": "willowmere.race.sluice",
+      "kind": "prop",
+      "model": "sluiceGate",
+      "x": 27.5,
+      "z": 23.9,
+      "rot": 112.6,
+      "edition": "all"
+    },
+    {
       "id": "willowmere.mill.wheel",
       "kind": "millWheel",
       "x": 39,

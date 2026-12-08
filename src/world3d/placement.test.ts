@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { besideTrunks, fits, keepTo, prominence, windBent, WIND } from './placement';
 import { PROP_KINDS, siteFor, TOWN_RADIUS, type Site } from './site';
 import { OUTSKIRTS } from './townPlan';
-import { heightAt, scatter, slopeAt } from './terrain';
+import { heightAt, scatter, slopeAt, WALK_RADIUS } from './terrain';
 import { GROW, growRule, undergrowthFor } from './undergrowth';
 
 const foothills = siteFor('azureFoothills');
@@ -180,8 +180,9 @@ describe('the new town buildings', () => {
     kingsHunt: { inn: 1, smithy: 1 },
     // Laid from its map (docs/map-sheets/ember-wastes.md): rows of houses round the keep's court.
     emberWastes: { inn: 1, smithy: 2, house: 20, apothecary: 6 },
-    // Laid from its map (docs/map-sheets/red-dust.md): blocks of houses between its streets.
-    redDust: { inn: 1, wineShop: 1, house: 23, earthHouse: 31, apothecary: 7 },
+    // Laid from its map (docs/map-sheets/red-dust.md): blocks of houses between its streets. Four went
+    // out to the suburbs when the pagodas got their courts (BUILT-REGIONS-FIXES.md, Red Dust 4).
+    redDust: { inn: 1, wineShop: 1, house: 22, earthHouse: 28, apothecary: 7 },
     ascensionGate: { inn: 1, apothecary: 1 },
     jadeCourt: { shophouse: 8, wineShop: 1, apothecary: 1 },
     frostpeak: { snowLodge: 3, smithy: 1 },
@@ -251,10 +252,17 @@ describe('the new town buildings', () => {
     expect(Math.abs(site.sect!.x)).toBeLessThan(1);
     expect(site.sect!.z).toBeGreaterThan(at('blackKeep').z);
     // The city stands on its rock, higher than where you arrive's land round it, and the bridge's
-    // deck is level with it, over the lava.
+    // deck is level with it, over the lava: a channel under every span, braided round the rock
+    // its piers stand on, and the rock kept below the deck.
     const deck = site.decks.find((d) => d.hd > 20)!;
     expect(deck.h).toBeGreaterThan(site.land.waterLevel + 4);
-    expect(heightAt(site.land, deck.x, deck.z)).toBeLessThan(site.land.waterLevel);
+    const spans = site.pieces.filter((p) => p.model === 'emberBridge');
+    for (const s of spans) expect(heightAt(site.land, s.x, s.z), 'lava under a span').toBeLessThan(site.land.waterLevel);
+    for (let i = 0; i < spans.length - 1; i++) {
+      const pier = heightAt(site.land, (spans[i].x + spans[i + 1].x) / 2, (spans[i].z + spans[i + 1].z) / 2);
+      expect(pier, 'a pier on rock').toBeGreaterThan(site.land.waterLevel);
+      expect(pier, 'rock under the deck').toBeLessThan(deck.h - 1);
+    }
     // You arrive at the bridgehead, east of the city across the lava, not outside a south gate.
     expect(site.spawn.x).toBeGreaterThan(90);
     // Every house in the city stands inside its wall.
@@ -274,7 +282,18 @@ describe('the new town buildings', () => {
     const site = siteFor('blackwindMarsh');
     const counts: Record<string, number> = {};
     for (const p of site.pieces) if (p.model && SEAT_MODELS.has(p.model)) counts[p.model] = (counts[p.model] ?? 0) + 1;
-    expect(counts).toEqual({ moonGate: 1, palaceHall: 1, palaceTower: 4, palaceSideHall: 4, bloodAltar: 1, lanternBridge: 6 });
+    expect(counts).toEqual({ moonGate: 1, palaceHall: 1, palaceTower: 4, palaceSideHall: 4, bloodAltar: 1, lanternBridge: 4 });
+    // The bridge lands beside the east tower, and the water in front of the moon gate is open: no
+    // span crosses it (docs/map-sheets/BUILT-REGIONS-FIXES.md, Blackwind 2 and 3).
+    const gate = site.pieces.find((p) => p.model === 'moonGate')!;
+    for (const p of site.pieces.filter((q) => q.model === 'lanternBridge')) expect(Math.abs(p.x - gate.x)).toBeGreaterThan(20);
+    expect(heightAt(site.land, gate.x, gate.z + 12)).toBeLessThan(site.land.waterLevel);
+    // A stone quay along the wall's foot from the bridge to the gate, and a plank walk from the
+    // bridge's town foot to the sealed drain gate in the west (Blackwind 4).
+    expect(site.places.some((p) => p.name === 'The Palace Quay')).toBe(true);
+    const drain = site.pieces.find((p) => p.model === 'drainGate')!;
+    expect(drain.x).toBeLessThan(-120);
+    expect(Math.hypot(drain.x, drain.z)).toBeLessThan(WALK_RADIUS - 5);
     // The main hall carries the sect's name; the moon gate is walked through.
     const hall = site.pieces.find((p) => p.model === 'palaceHall')!;
     expect(hall.sect).toBe('bloodMoon');
@@ -382,7 +401,12 @@ describe('koi', () => {
 
 describe('terrace ponds', () => {
   it('lie on the foothills\' terraces with water of their own, clear of the farmhouses', () => {
-    const ponds = (foothills.land.lakes ?? []).filter((l) => l.surface !== undefined);
+    // The falls' pool and the washing pool its stream runs to are not terrace ponds: the pool is
+    // open where the stream leaves it (mapLand.test.ts covers both).
+    const falls = foothills.places.find((p) => p.name === 'Twin Falls')!;
+    const wash = foothills.places.find((p) => p.name === 'The Washing Stream')!;
+    const ponds = (foothills.land.lakes ?? []).filter((l) => l.surface !== undefined
+      && Math.hypot(l.x - falls.x, l.z - falls.z) > l.r + 4 && Math.hypot(l.x - wash.x, l.z - wash.z) > l.r + 12);
     expect(ponds.length).toBeGreaterThanOrEqual(2);
     const farms = foothills.places.filter((p) => p.name === 'A terrace farmhouse');
     for (const p of ponds) {

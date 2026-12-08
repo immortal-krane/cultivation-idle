@@ -217,6 +217,29 @@ function pier(out: Out, p: Piece) {
 }
 
 /**
+ * Stone paving over level ground: slabs about two metres square, laid in courses with a hair of
+ * ground showing between them, each course offset by half a slab.
+ */
+function paving(out: Out, p: Piece) {
+  const slab = 2;
+  const gap = 0.08;
+  const rows = Math.max(1, Math.round(p.d / slab));
+  const cols = Math.max(1, Math.round(p.w / slab));
+  const sd = p.d / rows;
+  const sw = p.w / cols;
+  for (let r = 0; r < rows; r++) {
+    const z = -p.d / 2 + sd * (r + 0.5);
+    const shift = r % 2 ? sw / 2 : 0;
+    for (let c = 0; c <= cols; c++) {
+      const x0 = Math.max(-p.w / 2, -p.w / 2 + c * sw - shift);
+      const x1 = Math.min(p.w / 2, -p.w / 2 + (c + 1) * sw - shift);
+      if (x1 - x0 < 0.3) continue;
+      out.body.box(x1 - x0 - gap, 0.12, sd - gap, p.style.base, (x0 + x1) / 2, 0.04, z);
+    }
+  }
+}
+
+/**
  * A stone bridge: one body of masonry with a broad arch cut through it over the water, footed in
  * each bank, a deck on top and parapets either side, as the old bridges over the valley rivers are.
  */
@@ -228,10 +251,11 @@ function bridge(out: Out, p: Piece, water: number) {
   const deck = 0;
   const foot = water - p.y - 2.4;
   const half = p.d / 2;
-  const mouth = Math.max(2, half - 2.2);
   // A humped bridge (townPlan.ts): its deck rises to the middle as the one you walk on does
-  // (site.ts, deckHeight), and its arch rises under it.
+  // (site.ts, deckHeight), and its arch rises under it. Its abutments are 4 m of masonry each end,
+  // so it reads as footed in the banks (docs/map-sheets/BUILT-REGIONS-FIXES.md, Willowmere 2).
   const hump = p.rise ?? 0;
+  const mouth = Math.max(2, half - (hump ? 4 : 2.2));
   const top = (z: number) => 0.35 + hump * (1 - (z / half) ** 2);
   const rise = Math.max(1, deck - 0.45 - (water - p.y)) + hump * 0.8;
   const face = new THREE.Shape();
@@ -289,6 +313,19 @@ function bridge(out: Out, p: Piece, water: number) {
     for (const side of [-1, 1]) {
       across(strip(0.75, 0.75), 0.32, side * (p.w / 2 - 0.16), dark);
       for (const end of [-1, 1]) body.box(0.5, 1.05, 0.5, dark, side * (p.w / 2 - 0.16), 0.35 + 0.52, end * (half - 0.25));
+    }
+    // Wing walls: from each corner, splayed out into the bank, holding it back either side of the way on.
+    const splay = 0.6;
+    const length = 3.6;
+    const wingTop = 0.75;
+    for (const side of [-1, 1]) {
+      for (const end of [-1, 1]) {
+        const dx = side * Math.sin(splay);
+        const dz = end * Math.cos(splay);
+        const cx = side * (p.w / 2 - 0.2) + dx * (length / 2);
+        const cz = end * half + dz * (length / 2);
+        body.box(0.55, wingTop - foot, length, dark, cx, (wingTop + foot) / 2, cz, Math.atan2(dx, dz));
+      }
     }
     return;
   }
@@ -892,6 +929,8 @@ export function buildSite(site: Site, elsewhere: (p: Piece) => boolean = () => f
       case 'pier': pier(out, p); break;
       case 'boat': boat(out, p, site.land.waterLevel); break;
       case 'bridge': bridge(out, p, site.land.waterLevel); break;
+      case 'paving': paving(out, p); break;
+      case 'kerb': out.body.box(p.w, 0.3, p.d, darker(p.style.base), 0, 0.15, 0); break;
       case 'footbridge': footbridge(out, p); break;
       case 'galleryRun':
       case 'galleryEnd':

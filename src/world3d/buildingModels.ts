@@ -125,7 +125,9 @@ const PROPS = new Set(['noticeBoard', 'wineJars', 'crates', 'incenseBurner', 'gr
   // A small field of a young crop, where a region's map paints them (art/blender/props/fieldPlot.py).
   'fieldPlot',
   // The mill's great wheel and the frame it turns in (art/blender/props/greatWheel.py, millFrame.py).
-  'millFrame', 'greatWheel']);
+  'millFrame', 'greatWheel',
+  // Blackwind's sealed drain gate and Willowmere's sluice (art/blender/props/drainGate.py, sluiceGate.py).
+  'drainGate', 'sluiceGate']);
 /**
  * How much more of the sky's light a model takes than a pale-walled building (BuildingScene). The
  * walk's sky light was set for white plaster; paint much darker than that went black on the side

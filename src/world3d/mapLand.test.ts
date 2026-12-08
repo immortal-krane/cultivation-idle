@@ -107,8 +107,22 @@ describe('Twin Falls', () => {
     const pool = (land.lakes ?? []).find((l) => Math.hypot(l.x - at.x, l.z - at.z) < l.r + 4)!;
     expect(pool).toBeDefined();
     expect(pool.surface!).toBeGreaterThan(land.waterLevel);
+    // Its way out (BUILT-REGIONS-FIXES.md, Azure 1): one stream leaves it, at its own level, and ends
+    // in a washing pool under the steps that holds the same water.
+    const all = (land.rivers ?? []).filter((r) => r.stream);
+    const outs = all.filter((r) => Math.hypot(r.pts[0].x - pool.x, r.pts[0].z - pool.z) < pool.r + pool.bank);
+    expect(outs).toHaveLength(1);
+    const out = outs[0];
+    expect(out.surface).toBeCloseTo(pool.surface!, 5);
+    const end = out.pts[out.pts.length - 1];
+    const basin = (land.lakes ?? []).find((l) => l !== pool && Math.hypot(l.x - end.x, l.z - end.z) < l.r + 2)!;
+    expect(basin).toBeDefined();
+    expect(basin.surface).toBeCloseTo(pool.surface!, 5);
+    // The ring round the pool stands above its water everywhere but where the stream leaves.
+    const exit = Math.atan2(out.pts[1].z - pool.z, out.pts[1].x - pool.x);
     for (let k = 0; k < 16; k++) {
       const b = (k / 16) * Math.PI * 2;
+      if (Math.abs(Math.atan2(Math.sin(b - exit), Math.cos(b - exit))) < 0.6) continue;
       expect(heightAt(land, pool.x + Math.cos(b) * (pool.r + pool.bank + 1), pool.z + Math.sin(b) * (pool.r + pool.bank + 1))).toBeGreaterThan(pool.surface!);
     }
     // Each fall's foot is in it.
@@ -117,11 +131,11 @@ describe('Twin Falls', () => {
       expect(Math.hypot(foot.x - pool.x, foot.z - pool.z)).toBeLessThan(pool.r + pool.bank);
     }
     // The two that end at a lip; the seat's garden stream comes down to where they part.
-    const all = (land.rivers ?? []).filter((r) => r.stream);
-    const streams = all.filter((r) => foothills.falls.some((f) => Math.hypot(f.path[0].x - r.pts[r.pts.length - 1].x, f.path[0].z - r.pts[r.pts.length - 1].z) < 3));
+    const fed = all.filter((r) => r !== out);
+    const streams = fed.filter((r) => foothills.falls.some((f) => Math.hypot(f.path[0].x - r.pts[r.pts.length - 1].x, f.path[0].z - r.pts[r.pts.length - 1].z) < 3));
     expect(streams).toHaveLength(2);
-    expect(all).toHaveLength(3);
-    for (const s of all) {
+    expect(fed).toHaveLength(3);
+    for (const s of fed) {
       expect(s.surface!).toBeGreaterThan(shelf.top - 0.5);
       for (const p of s.pts) expect(onShelf(land, p.x, p.z)).toBe(true);
     }
@@ -256,11 +270,14 @@ describe('the Azure Cloud seat on the shelf', () => {
   });
 
   it('has a garden stream from its pond down to the falls, open water all the way, bridged where a path crosses', () => {
-    const garden = (land.rivers ?? []).find((r) => r.stream && r.pts.length > 4)!;
-    const pond = (land.lakes ?? []).find((l) => l.garden)!;
+    // The seat's garden stream, up on the shelf (the falls' pool lets a stream out far below).
+    const garden = (land.rivers ?? []).filter((r) => r.stream).sort((p, q) => q.surface! - p.surface! || q.pts.length - p.pts.length)[0];
+    // The seat's own pond, up on the shelf: the falls' washing pool below is dug the same way.
+    const pond = (land.lakes ?? []).filter((l) => l.garden).sort((p, q) => q.surface! - p.surface!)[0];
     expect(Math.hypot(garden.pts[0].x - pond.x, garden.pts[0].z - pond.z)).toBeLessThan(1);
     // It ends where the two streams to the falls begin.
-    const parts = (land.rivers ?? []).filter((r) => r.stream && r !== garden).map((r) => r.pts[0]);
+    const parts = (land.rivers ?? []).filter((r) => r.stream && r !== garden && r.surface === garden.surface).map((r) => r.pts[0]);
+    expect(parts).toHaveLength(2);
     const end = garden.pts[garden.pts.length - 1];
     for (const p of parts) expect(Math.hypot(p.x - end.x, p.z - end.z)).toBeLessThan(0.1);
     // Nothing fills it in or stands in it: its bed is under its water from end to end.
