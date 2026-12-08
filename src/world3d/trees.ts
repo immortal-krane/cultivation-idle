@@ -16,7 +16,11 @@ export type TreeModel =
   // so a wood of one kind is not one tree stamped a hundred times.
   | 'roundLeaf' | 'roundLeafTall' | 'twisted' | 'twistedTall' | 'greenPine' | 'greenPineTall' | 'bareTree' | 'bareTreeTall'
   // The twisted tree in the kit's own red leaves: the Kunlun highlands' faded red.
-  | 'redTwisted' | 'redTwistedTall';
+  | 'redTwisted' | 'redTwistedTall'
+  // Built in Blender (art/blender/props/datePalm.py): the palms round Ninewells' pool.
+  | 'datePalm'
+  // Built in Blender (art/blender/props/wisteria.py): the jungle's hanging purple trees.
+  | 'wisteria';
 
 /** How tall each stands at a scatter scale of 1, in metres (the shapes' pine is 6.8). */
 export const TREE_HEIGHT: Record<TreeModel, number> = {
@@ -38,6 +42,8 @@ export const TREE_HEIGHT: Record<TreeModel, number> = {
   bareTree: 6,
   bareTreeTall: 7.5,
   redTwisted: 6.5,
+  datePalm: 9,
+  wisteria: 7,
   redTwistedTall: 8,
 };
 

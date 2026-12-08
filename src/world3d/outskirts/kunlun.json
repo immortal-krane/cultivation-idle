@@ -4,8 +4,8 @@
   "pinned": {
     "spots": [
       [
-        -28.41,
-        -105.98
+        -31.1,
+        -102.35
       ],
       [
         12.11,
@@ -40,8 +40,8 @@
         61.17
       ],
       [
-        10.39,
-        -47.67
+        18.76,
+        -53.39
       ],
       [
         -41.6,
@@ -92,8 +92,8 @@
         60.26
       ],
       [
-        -61.6,
-        -84.23
+        -62,
+        -74
       ],
       [
         63.29,
@@ -197,7 +197,7 @@
       "type": "hut",
       "model": "snowLodge",
       "x": 29.8,
-      "z": -84.3,
+      "z": -98,
       "rot": 0,
       "size": [
         8.9,
@@ -340,7 +340,418 @@
         5.06
       ],
       "edition": "steam"
+    },
+    {
+      "id": "kunlun.keep",
+      "type": "hut",
+      "model": "kunlunKeep",
+      "x": -10,
+      "z": -126,
+      "rot": 0,
+      "size": [
+        34,
+        34
+      ],
+      "edition": "all",
+      "name": "The Stone Keep"
+    },
+    {
+      "id": "kunlun.eldersHall",
+      "type": "hut",
+      "model": "kunlunHall",
+      "x": -56,
+      "z": -122,
+      "rot": 0,
+      "size": [
+        14,
+        12
+      ],
+      "edition": "all",
+      "name": "The Elders' Hall"
+    },
+    {
+      "id": "kunlun.pagoda",
+      "type": "hut",
+      "model": "kunlunPagoda",
+      "x": 24,
+      "z": -116,
+      "rot": 0,
+      "size": [
+        7,
+        7
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.gateTowerWest",
+      "type": "hut",
+      "model": "kunlunTower",
+      "x": -8,
+      "z": -80,
+      "rot": 0,
+      "size": [
+        8,
+        8
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.gateTowerEast",
+      "type": "hut",
+      "model": "kunlunTower",
+      "x": 16,
+      "z": -80,
+      "rot": 0,
+      "size": [
+        8,
+        8
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.towerWest",
+      "type": "hut",
+      "model": "kunlunTower",
+      "x": -96,
+      "z": -98,
+      "rot": 0,
+      "size": [
+        8,
+        8
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.towerFront",
+      "type": "hut",
+      "model": "kunlunTower",
+      "x": -40,
+      "z": -88,
+      "rot": 0,
+      "size": [
+        7,
+        7
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.towerEast",
+      "type": "hut",
+      "model": "kunlunTower",
+      "x": 50,
+      "z": -86,
+      "rot": 0,
+      "size": [
+        7,
+        7
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.towerNorthWest",
+      "type": "hut",
+      "model": "kunlunTower",
+      "x": -94,
+      "z": -114,
+      "rot": 0,
+      "size": [
+        7,
+        7
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.towerNorthEast",
+      "type": "hut",
+      "model": "kunlunTower",
+      "x": 96,
+      "z": -112,
+      "rot": 0,
+      "size": [
+        7,
+        7
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.bastion",
+      "type": "hut",
+      "model": "kunlunBastion",
+      "x": 100,
+      "z": -82,
+      "rot": 0,
+      "size": [
+        14,
+        12
+      ],
+      "edition": "all",
+      "name": "The East Bastion"
+    },
+    {
+      "id": "kunlun.postern",
+      "type": "hut",
+      "model": "gatehouse",
+      "x": -96,
+      "z": -107,
+      "rot": 90,
+      "size": [
+        6,
+        8
+      ],
+      "edition": "all"
     }
   ],
-  "extras": []
+  "extras": [
+    {
+      "id": "kunlun.ruin1",
+      "kind": "prop",
+      "model": "brokenPillar",
+      "x": -40,
+      "z": -60,
+      "rot": -180,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin2",
+      "kind": "prop",
+      "model": "toppledBlock",
+      "x": -24,
+      "z": -48,
+      "rot": -133,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin3",
+      "kind": "prop",
+      "model": "rubbleHeap",
+      "x": -14,
+      "z": -58,
+      "rot": -86,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin4",
+      "kind": "prop",
+      "model": "brokenPillar",
+      "x": 24,
+      "z": -40,
+      "rot": -39,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin5",
+      "kind": "prop",
+      "model": "toppledBlock",
+      "x": 40,
+      "z": -44,
+      "rot": 8,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin6",
+      "kind": "prop",
+      "model": "rubbleHeap",
+      "x": 54,
+      "z": -30,
+      "rot": 55,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin7",
+      "kind": "prop",
+      "model": "brokenPillar",
+      "x": 86,
+      "z": -36,
+      "rot": 102,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin8",
+      "kind": "prop",
+      "model": "toppledBlock",
+      "x": 98,
+      "z": -48,
+      "rot": 149,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin9",
+      "kind": "prop",
+      "model": "rubbleHeap",
+      "x": -52,
+      "z": -36,
+      "rot": -164,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin10",
+      "kind": "prop",
+      "model": "brokenPillar",
+      "x": -30,
+      "z": -28,
+      "rot": -117,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin11",
+      "kind": "prop",
+      "model": "toppledBlock",
+      "x": 64,
+      "z": -54,
+      "rot": -70,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin12",
+      "kind": "prop",
+      "model": "rubbleHeap",
+      "x": 110,
+      "z": -30,
+      "rot": -23,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin13",
+      "kind": "prop",
+      "model": "brokenPillar",
+      "x": 34,
+      "z": -30,
+      "rot": 24,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin14",
+      "kind": "prop",
+      "model": "toppledBlock",
+      "x": -78,
+      "z": -30,
+      "rot": 71,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.ruin15",
+      "kind": "prop",
+      "model": "rubbleHeap",
+      "x": -24,
+      "z": -34,
+      "rot": 118,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.curtain1",
+      "kind": "wall",
+      "x": -66.0,
+      "z": -92.65,
+      "rot": -10.14,
+      "length": 52.83,
+      "storeys": 3,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.curtain2",
+      "kind": "wall",
+      "x": -26.0,
+      "z": -84.5,
+      "rot": -14.04,
+      "length": 28.86,
+      "storeys": 3,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.curtain3",
+      "kind": "wall",
+      "x": 35.0,
+      "z": -83.5,
+      "rot": 9.46,
+      "length": 30.41,
+      "storeys": 3,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.curtain4",
+      "kind": "wall",
+      "x": 57.0,
+      "z": -87.5,
+      "rot": 12.09,
+      "length": 14.32,
+      "storeys": 3,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.curtain5",
+      "kind": "wall",
+      "x": 87.5,
+      "z": -82.75,
+      "rot": -12.8,
+      "length": 11.28,
+      "storeys": 3,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.curtain6",
+      "kind": "wall",
+      "x": -61.0,
+      "z": -133.0,
+      "rot": 25.82,
+      "length": 68.88,
+      "storeys": 3,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.curtain7",
+      "kind": "wall",
+      "x": 98.5,
+      "z": -98.0,
+      "rot": -258.69,
+      "length": 20.4,
+      "storeys": 3,
+      "edition": "all"
+    },
+    {
+      "id": "kunlun.curtain8",
+      "kind": "wall",
+      "x": 66.0,
+      "z": -130.0,
+      "rot": -211.61,
+      "length": 61.06,
+      "storeys": 3,
+      "edition": "all"
+    }
+  ],
+  "paths": [
+    {
+      "id": "kunlun.ramp",
+      "points": [
+        [
+          0,
+          -24
+        ],
+        [
+          2,
+          -40
+        ],
+        [
+          4,
+          -46
+        ],
+        [
+          4,
+          -70
+        ],
+        [
+          4,
+          -80
+        ]
+      ],
+      "heights": [
+        0,
+        0,
+        0,
+        8,
+        8
+      ],
+      "width": 6,
+      "edition": "all"
+    }
+  ]
 }

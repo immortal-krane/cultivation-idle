@@ -80,6 +80,9 @@ export const SIGN_AT: Partial<Record<string, SignAt>> = {
   // Cinderforge's Black Keep (art/blender/blackKeep.py): the board on the black stone over the
   // fire-lit door, between the lower windows; the sect's emblem on the upper block's front, over its windows.
   blackKeep: { up: 0.243, forward: 0.42, board: [5, 1.1], emblemUp: 0.555, emblemForward: 0.31, emblemSize: 2 },
+  // The Heavenly Thunder Bell Tower (art/blender/thunderBellTower.py): the board over its red door;
+  // the sect's emblem on the stone shaft's front, between its slit windows.
+  thunderBellTower: { up: 0.21, forward: 0.39, board: [4, 1], emblemUp: 0.343, emblemForward: 0.365, emblemSize: 2.4 },
   // A road's waystone: the tall blank panel on the tablet's face, close against the stone.
   waystone: { up: 0.5, forward: 0.05, board: [0.75, 1.6] },
 };
@@ -115,7 +118,27 @@ const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gateHall:
   cityPagoda: [0.46, 1.64], cityPagodaWest: [1.26, 2.04], cityGate: [0.6, 1.2], marketTower: 1.06, wallTower: 1.46, tollTower: 2.26,
   // Cinderforge (art/blender/emberfort.py): the keep's steps, a tower's battered foot, the gate's
   // plinth, the bridge's string course and the halls' eaves reach past their plots.
-  blackKeep: [0, 0.91], emberTower: 0.61, fortressGate: [0.9, 0.9], emberBridge: [0.6, 0], emberHall: [1.46, 1.13] };
+  blackKeep: [0, 0.91], emberTower: 0.61, fortressGate: [0.9, 0.9], emberBridge: [0.6, 0], emberHall: [1.46, 1.13],
+  // Frostmarch Hold and the Heavenly Thunder seat (art/blender/frosthold.py), grey granite under slate, built to their plots: the eaves, a gate's skirt roof and lanterns reach past.
+  thunderBellTower: [1.56, 1.85], thunderHall: [1.51, 1.51], thunderGate: [0.6, 1.81], holdTower: 0, holdTowerRoofed: 0, greatLodge: [0.71, 1.11], holdGate: [0.8, 4.06],
+  // The fallen sect's castle on the Kunlun plateau (art/blender/kunlunfort.py), old stone under green-grey tiles: the keep's stair, the halls' and the pagoda's eaves reach past their plots.
+  kunlunKeep: [0, 2.75], kunlunHall: [1.61, 1.61], kunlunPagoda: 2.06, kunlunTower: 0.2, kunlunBastion: 0,
+  // Ninewells' oasis in Mirage Sands (art/blender/oasis.py), sandstone under turquoise tiles: the pagoda's and the pavilion's eaves reach past their plots, the gate's arch past its posts.
+  oasisPagoda: [0.62, 1.26], waterPavilion: [2.76, 1.96], duneGate: [1.2, 2.42], ruinedTower: [1.3, 0.9],
+  // Tidewatch Harbour on its cliff top (art/blender/harbour.py), grey sea-worn stone under slate-blue tiles: the gate's arch roof, the pagodas' and the overlook's eaves reach past their plots.
+  harbourGate: [0.3, 1.66], harbourPagoda: 1.42, overlook: 1.51,
+  // The Valley of Wailing Souls (art/blender/soulvale.py), dusk-violet stone under near-black tiles: the Gate of Wailing stands far wider and deeper than the gate every sect shared, whose plot it keeps; the halls' and the tower's eaves reach past theirs.
+  soulGate: [13.57, 10.27], starHall: [1.46, 1.46], starTower: 0.86,
+  // Pearlhaven in the Thousand Isles (art/blender/tidePagoda.py, pearlHall.py, seaPavilion.py), pale walls in red-brown frames under slate-blue tiles: the pagoda's, the hall's and the pavilion's eaves reach past their plots.
+  tidePagoda: [0.62, 1.26], pearlHall: [2.06, 1.78], seaPavilion: 1.91,
+  // Lampwick in the Ghostlight Fens (art/blender/fens.py), weathered grey wood and lime-washed walls under moss-green tiles, each upright on its own black piles: the shrine's deck is its plot; the pavilion's, the tower's and the halls' eaves reach past theirs.
+  fenShrine: 0, stiltPavilion: 0.51, fenWatchtower: 0.8, drownedHall: [1.76, 1.76], lanternHall: [0.66, 0.46],
+  // Cloudsaddle in Cloudpiercer (art/blender/redcity.py's pale stone and red lacquer): the Sky Bridge's balustrade reaches a little past its deck; the Saddle Pagoda's lowest eaves past its 12 m terrace.
+  skyBridge: [0.28, 0], saddlePagoda: [1.03, 1.22],
+  // The Memorial Temple on the Fallen Battlefield (art/blender/memorialTemple.py, in Red Dust City's colours): its lower eaves reach past its platform's front.
+  memorialTemple: [0.36, 1.45],
+  // The Southern Wilds' Red Cord pagoda and causeway watchtower (docs/map-sheets/southern-wilds.md).
+  redCordTower: 3.26, causewayTower: 0.8 };
 /**
  * The props (docs/PROPS-PLACEMENT.md): each fills its footprint exactly, and is its own wood, stone
  * and bronze in every town.
@@ -127,7 +150,19 @@ const PROPS = new Set(['noticeBoard', 'wineJars', 'crates', 'incenseBurner', 'gr
   // The mill's great wheel and the frame it turns in (art/blender/props/greatWheel.py, millFrame.py).
   'millFrame', 'greatWheel',
   // Blackwind's sealed drain gate and Willowmere's sluice (art/blender/props/drainGate.py, sluiceGate.py).
-  'drainGate', 'sluiceGate']);
+  'drainGate', 'sluiceGate',
+  // The fallen sect's stones strewn over the Kunlun meadow (art/blender/props/brokenPillar.py, toppledBlock.py, rubbleHeap.py).
+  'brokenPillar', 'toppledBlock', 'rubbleHeap', 'rockSpire', 'rockSpireTall', 'soulCrack', 'leviathanSkull', 'leviathanRibsWide', 'leviathanRibsMid', 'leviathanRibsNarrow', 'leviathanTail', 'seaStack', 'seaStackTall',
+  // Nineleaf in the Myriad Venom Jungle (art/blender/canopyTree.py, motherTree.py, props/ropeBridge.py, ropeBridgeLong.py, steppingStones.py).
+  'canopyTree', 'motherTree', 'ropeBridge', 'ropeBridgeLong', 'steppingStones',
+  // The broken pavilion of the Ghostlight Fens' Drowned Shrines (art/blender/props/brokenPavilion.py).
+  'brokenPavilion',
+  // The bridgeheads of Cloudpiercer's bridges (art/blender/props/bridgehead.py).
+  'bridgehead',
+  // The Fallen Battlefield's giant's helm and hand, and its war banners (art/blender/props/giantHelm.py, giantHand.py, warBanner.py).
+  'giantHelm', 'giantHand', 'warBanner',
+  // Redcord Watch's banyans and the Elder Banyan in the Southern Wilds (art/blender/banyan.py, elderBanyan.py).
+  'banyan', 'elderBanyan']);
 /**
  * How much more of the sky's light a model takes than a pale-walled building (BuildingScene). The
  * walk's sky light was set for white plaster; paint much darker than that went black on the side
@@ -146,6 +181,24 @@ const SKY_LIGHT_OF: Record<string, number> = {
   moonGate: 2, palaceTower: 2, bloodAltar: 2, lanternBridge: 3,
   // Cinderforge's black stone, which would be a black wall in its own shade.
   blackKeep: 2, emberTower: 2, fortressGate: 2, emberBridge: 2, emberHall: 2,
+  // Frostmarch Hold's and the Heavenly Thunder seat's granite, a grey wall in its own shade.
+  thunderBellTower: 3, thunderGate: 3, holdTower: 3, holdTowerRoofed: 3, holdGate: 3,
+  // The fallen sect's castle on the Kunlun plateau (art/blender/kunlunfort.py), old stone under green-grey tiles: the keep's stair, the halls' and the pagoda's eaves reach past their plots.
+  kunlunKeep: 3, kunlunHall: 3, kunlunTower: 3, kunlunBastion: 3,
+  // Ninewells' oasis in Mirage Sands (art/blender/oasis.py), sandstone under turquoise tiles: the pagoda's and the pavilion's eaves reach past their plots, the gate's arch past its posts.
+  duneGate: 3, ruinedTower: 3,
+  // Tidewatch Harbour on its cliff top (art/blender/harbour.py), grey sea-worn stone under slate-blue tiles: the gate's arch roof, the pagodas' and the overlook's eaves reach past their plots.
+  harbourGate: 3,
+  // The Valley of Wailing Souls (art/blender/soulvale.py), dusk-violet stone under near-black tiles: the Gate of Wailing stands far wider and deeper than the gate every sect shared, whose plot it keeps; the halls' and the tower's eaves reach past theirs.
+  soulGate: 3, starTower: 3,
+  // Lampwick in the Ghostlight Fens (art/blender/fens.py), weathered grey wood and lime-washed walls under moss-green tiles, each upright on its own black piles: the shrine's deck is its plot; the pavilion's, the tower's and the halls' eaves reach past theirs.
+  fenWatchtower: 3,
+  // Cloudsaddle in Cloudpiercer (art/blender/redcity.py's pale stone and red lacquer): the Sky Bridge's balustrade reaches a little past its deck; the Saddle Pagoda's lowest eaves past its 12 m terrace.
+  saddlePagoda: 3,
+  // The Memorial Temple on the Fallen Battlefield (art/blender/memorialTemple.py, in Red Dust City's colours): its lower eaves reach past its platform's front.
+  memorialTemple: 3,
+  // The Southern Wilds' Red Cord pagoda and causeway watchtower (docs/map-sheets/southern-wilds.md).
+  redCordTower: 3,
 };
 export const skyLightOf = (name: string): number => (PROPS.has(name) ? PROP_SKY_LIGHT : SKY_LIGHT_OF[name] ?? 1);
 export const eavesOf = (name: string): [number, number] => {
@@ -288,8 +341,9 @@ export const turnOf = (name: string): number => TURN_OF[name] ?? 0;
  * not on the ground under its piece.
  */
 // The lantern bridge's posts stand a metre into the Moon Water, its deck level with the shore; the
-// Ember Bridge's piers a metre into the lava, its deck level with the fortress's rock.
-const AFLOAT_OF: Partial<Record<string, number>> = { boat: 0.6, lanternBridge: 1, emberBridge: 1 };
+// Ember Bridge's piers a metre into the lava, its deck level with the fortress's rock; Cloudpiercer's
+// Sky Bridge's piers stand at its water line, under the gorge's floor, its deck level with the saddle.
+const AFLOAT_OF: Partial<Record<string, number>> = { boat: 0.6, lanternBridge: 1, emberBridge: 1, skyBridge: 0 };
 export const afloat = (name: string): number | null => AFLOAT_OF[name] ?? null;
 
 /** The colours the reference pictures were painted in: the Azure Foothills'. */
@@ -382,7 +436,27 @@ const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chi
   // Red Dust City's great buildings, white and slate as the map paints them (art/blender/redcity.py).
   'cityPagoda', 'cityPagodaWest', 'marketTower', 'cityGate', 'wallTower', 'tollTower',
   // Cinderforge's black stone and fire (art/blender/emberfort.py).
-  'blackKeep', 'emberTower', 'fortressGate', 'emberBridge', 'emberHall']);
+  'blackKeep', 'emberTower', 'fortressGate', 'emberBridge', 'emberHall',
+  // Frostmarch Hold and the Heavenly Thunder seat (art/blender/frosthold.py), grey granite under slate, built to their plots: the eaves, a gate's skirt roof and lanterns reach past.
+  'thunderBellTower', 'thunderHall', 'thunderGate', 'holdTower', 'holdTowerRoofed', 'greatLodge', 'holdGate',
+  // The fallen sect's castle on the Kunlun plateau (art/blender/kunlunfort.py), old stone under green-grey tiles: the keep's stair, the halls' and the pagoda's eaves reach past their plots.
+  'kunlunKeep', 'kunlunHall', 'kunlunPagoda', 'kunlunTower', 'kunlunBastion',
+  // Ninewells' oasis in Mirage Sands (art/blender/oasis.py), sandstone under turquoise tiles: the pagoda's and the pavilion's eaves reach past their plots, the gate's arch past its posts.
+  'oasisPagoda', 'waterPavilion', 'duneGate', 'ruinedTower',
+  // Tidewatch Harbour on its cliff top (art/blender/harbour.py), grey sea-worn stone under slate-blue tiles: the gate's arch roof, the pagodas' and the overlook's eaves reach past their plots.
+  'harbourGate', 'harbourPagoda', 'overlook',
+  // The Valley of Wailing Souls (art/blender/soulvale.py), dusk-violet stone under near-black tiles: the Gate of Wailing stands far wider and deeper than the gate every sect shared, whose plot it keeps; the halls' and the tower's eaves reach past theirs.
+  'soulGate', 'starHall', 'starTower',
+  // Pearlhaven in the Thousand Isles (art/blender/tidePagoda.py, pearlHall.py, seaPavilion.py), pale walls in red-brown frames under slate-blue tiles: the pagoda's, the hall's and the pavilion's eaves reach past their plots.
+  'tidePagoda', 'pearlHall', 'seaPavilion',
+  // Lampwick in the Ghostlight Fens (art/blender/fens.py), weathered grey wood and lime-washed walls under moss-green tiles, each upright on its own black piles: the shrine's deck is its plot; the pavilion's, the tower's and the halls' eaves reach past theirs.
+  'fenShrine', 'stiltPavilion', 'fenWatchtower', 'drownedHall', 'lanternHall',
+  // Cloudsaddle in Cloudpiercer (art/blender/redcity.py's pale stone and red lacquer): the Sky Bridge's balustrade reaches a little past its deck; the Saddle Pagoda's lowest eaves past its 12 m terrace.
+  'skyBridge', 'saddlePagoda',
+  // The Memorial Temple on the Fallen Battlefield (art/blender/memorialTemple.py, in Red Dust City's colours): its lower eaves reach past its platform's front.
+  'memorialTemple',
+  // The Southern Wilds' Red Cord pagoda and causeway watchtower (docs/map-sheets/southern-wilds.md).
+  'redCordTower', 'causewayTower']);
 export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
 /** Colours a model keeps in every place, nearer which a pixel is left alone: a bell's bronze. */
 export const keptColours = (name: string): string[] => PAINTED_OF[name]?.keep ?? [];

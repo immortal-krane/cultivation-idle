@@ -487,7 +487,428 @@
         6.3
       ],
       "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.memorialTemple",
+      "type": "hut",
+      "model": "memorialTemple",
+      "x": 50,
+      "z": -21,
+      "rot": 0,
+      "size": [
+        26,
+        17.4
+      ],
+      "name": "The Memorial Temple",
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.memorialArch",
+      "type": "hut",
+      "model": "memorialArch",
+      "x": 0,
+      "z": 40,
+      "rot": 0,
+      "size": [
+        9,
+        1.2
+      ],
+      "name": "The Memorial Arch",
+      "through": 2.4,
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.westLane1",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -120,
+      "z": -86,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.westLane2",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -122,
+      "z": -68,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.westLane3",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -108,
+      "z": -96,
+      "rot": -90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.westLane4",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -105,
+      "z": -76,
+      "rot": -90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.westLane5",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -88,
+      "z": -60,
+      "rot": 0,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.eastLane1",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 40,
+      "z": -118,
+      "rot": 180,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.eastLane2",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 52,
+      "z": -136,
+      "rot": 0,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.eastLane3",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 84,
+      "z": -90,
+      "rot": -90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.eastLane4",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": 62,
+      "z": -80,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all"
     }
   ],
-  "extras": []
+  "extras": [
+    {
+      "id": "fallenBattlefield.map.giantHelm",
+      "kind": "prop",
+      "x": -70,
+      "z": -85,
+      "rot": 0,
+      "model": "giantHelm",
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.giantHand",
+      "kind": "prop",
+      "x": 3.6,
+      "z": -80,
+      "rot": 0,
+      "model": "giantHand",
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.bannerW1",
+      "kind": "prop",
+      "x": -4.5,
+      "z": -26,
+      "rot": 90,
+      "model": "warBanner",
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.bannerE1",
+      "kind": "prop",
+      "x": 4.5,
+      "z": -26,
+      "rot": -90,
+      "model": "warBanner",
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.bannerW2",
+      "kind": "prop",
+      "x": -4.5,
+      "z": -34,
+      "rot": 90,
+      "model": "warBanner",
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.bannerE2",
+      "kind": "prop",
+      "x": 4.5,
+      "z": -34,
+      "rot": -90,
+      "model": "warBanner",
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.bannerW3",
+      "kind": "prop",
+      "x": -4.5,
+      "z": -42,
+      "rot": 90,
+      "model": "warBanner",
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.bannerE3",
+      "kind": "prop",
+      "x": 4.5,
+      "z": -42,
+      "rot": -90,
+      "model": "warBanner",
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.courtWest",
+      "kind": "wall",
+      "x": -15,
+      "z": -11,
+      "rot": 90,
+      "length": 18,
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.courtEast",
+      "kind": "wall",
+      "x": 15,
+      "z": -11,
+      "rot": 90,
+      "length": 18,
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.courtNorthWest",
+      "kind": "wall",
+      "x": -12,
+      "z": -20,
+      "rot": 0,
+      "length": 6,
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.courtNorthEast",
+      "kind": "wall",
+      "x": 12,
+      "z": -20,
+      "rot": 0,
+      "length": 6,
+      "edition": "all"
+    }
+  ],
+  "ways": {
+    "redDust": [
+      [
+        -12,
+        -22
+      ],
+      [
+        -30,
+        -44
+      ],
+      [
+        -30,
+        -78
+      ],
+      [
+        -18,
+        -100
+      ]
+    ],
+    "mirageSands": [
+      [
+        14,
+        4
+      ],
+      [
+        36,
+        10
+      ],
+      [
+        62,
+        8
+      ],
+      [
+        78,
+        -6
+      ],
+      [
+        98,
+        -18
+      ]
+    ],
+    "blackwindMarsh": [
+      [
+        -10,
+        4
+      ],
+      [
+        -24,
+        0
+      ],
+      [
+        -40,
+        -8
+      ],
+      [
+        -55,
+        -20
+      ],
+      [
+        -66,
+        -30
+      ],
+      [
+        -82,
+        -38
+      ],
+      [
+        -96,
+        -36
+      ]
+    ]
+  },
+  "paths": [
+    {
+      "id": "fallenBattlefield.map.wayOfBanners",
+      "points": [
+        [
+          0,
+          -14
+        ],
+        [
+          0,
+          -46
+        ]
+      ],
+      "width": 4,
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.southRoad",
+      "points": [
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          50
+        ]
+      ],
+      "width": 3,
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.westLane",
+      "points": [
+        [
+          -112,
+          -96
+        ],
+        [
+          -114,
+          -80
+        ],
+        [
+          -110,
+          -64
+        ],
+        [
+          -96,
+          -58
+        ],
+        [
+          -80,
+          -46
+        ],
+        [
+          -72,
+          -40
+        ]
+      ],
+      "width": 3,
+      "edition": "all"
+    },
+    {
+      "id": "fallenBattlefield.map.eastLane",
+      "points": [
+        [
+          28,
+          -136
+        ],
+        [
+          44,
+          -128
+        ],
+        [
+          54,
+          -116
+        ],
+        [
+          66,
+          -104
+        ],
+        [
+          76,
+          -92
+        ],
+        [
+          78,
+          -74
+        ]
+      ],
+      "width": 3,
+      "edition": "all"
+    }
+  ]
 }

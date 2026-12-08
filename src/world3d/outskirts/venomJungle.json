@@ -565,5 +565,147 @@
       "edition": "steam"
     }
   ],
-  "extras": []
+  "extras": [
+    {
+      "id": "venomJungle.map.firstClimbTree",
+      "kind": "prop",
+      "model": "canopyTree",
+      "x": -39,
+      "z": 23.6,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.beastTamersTree",
+      "kind": "prop",
+      "model": "canopyTree",
+      "x": -58,
+      "z": -30,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.eastTree",
+      "kind": "prop",
+      "model": "canopyTree",
+      "x": 45,
+      "z": -12,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.farEastTree",
+      "kind": "prop",
+      "model": "canopyTree",
+      "x": 98,
+      "z": -36,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.bridgeMother",
+      "kind": "prop",
+      "model": "ropeBridge",
+      "x": -58.01,
+      "z": 16.68,
+      "rot": -110.0,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.bridgeBeast",
+      "kind": "prop",
+      "model": "ropeBridgeLong",
+      "x": -48.5,
+      "z": -3.2,
+      "rot": -160.5,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.bridgeEast",
+      "kind": "prop",
+      "model": "ropeBridgeLong",
+      "x": 71.5,
+      "z": -24.0,
+      "rot": 114.4,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.wisteria1",
+      "kind": "tree",
+      "model": "wisteria",
+      "x": -112,
+      "z": 30,
+      "rot": 0,
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.wisteria2",
+      "kind": "tree",
+      "model": "wisteria",
+      "x": -118,
+      "z": 44,
+      "rot": 0,
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.wisteria3",
+      "kind": "tree",
+      "model": "wisteria",
+      "x": -96,
+      "z": 50,
+      "rot": 0,
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.wisteria4",
+      "kind": "tree",
+      "model": "wisteria",
+      "x": -110,
+      "z": 56,
+      "rot": 0,
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.wisteria5",
+      "kind": "tree",
+      "model": "wisteria",
+      "x": -90,
+      "z": 30,
+      "rot": 0,
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.wisteria6",
+      "kind": "tree",
+      "model": "wisteria",
+      "x": -124,
+      "z": 58,
+      "rot": 0,
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.steppingStones1",
+      "kind": "prop",
+      "model": "steppingStones",
+      "x": 61,
+      "z": 78.3,
+      "rot": 32,
+      "edition": "all"
+    },
+    {
+      "id": "venomJungle.map.steppingStones2",
+      "kind": "prop",
+      "model": "steppingStones",
+      "x": 21.5,
+      "z": 83.3,
+      "rot": 34,
+      "edition": "all"
+    }
+  ]
 }

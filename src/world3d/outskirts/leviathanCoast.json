@@ -525,6 +525,63 @@
         8.3
       ],
       "edition": "steam"
+    },
+    {
+      "id": "leviathanCoast.map.harbourGate",
+      "type": "hut",
+      "model": "harbourGate",
+      "x": 22.98,
+      "z": 19.28,
+      "rot": -130.0,
+      "size": [
+        14,
+        4
+      ],
+      "through": 3.0,
+      "name": "The Harbour Gate",
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.masterPagoda",
+      "type": "hut",
+      "model": "harbourPagoda",
+      "x": 4,
+      "z": -63,
+      "rot": 90,
+      "size": [
+        7,
+        7
+      ],
+      "name": "The Harbour Master's Pagoda",
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.seaGodPagoda",
+      "type": "hut",
+      "model": "harbourPagoda",
+      "x": 20,
+      "z": 75,
+      "rot": 90,
+      "size": [
+        7,
+        7
+      ],
+      "name": "The Sea God's Pagoda",
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.overlook",
+      "type": "hut",
+      "model": "overlook",
+      "x": 52,
+      "z": 82,
+      "rot": 0,
+      "size": [
+        6,
+        6
+      ],
+      "name": "The Skeleton Overlook",
+      "edition": "all"
     }
   ],
   "extras": [
@@ -545,6 +602,140 @@
       "z": 32,
       "rot": 0,
       "edition": "steam"
+    },
+    {
+      "id": "leviathanCoast.map.skull",
+      "kind": "prop",
+      "model": "leviathanSkull",
+      "x": 32,
+      "z": 123,
+      "rot": 117,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.ribsWide",
+      "kind": "prop",
+      "model": "leviathanRibsWide",
+      "x": 62,
+      "z": 112,
+      "rot": -63,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.ribsMid",
+      "kind": "prop",
+      "model": "leviathanRibsMid",
+      "x": 84,
+      "z": 101,
+      "rot": -63,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.ribsNarrow",
+      "kind": "prop",
+      "model": "leviathanRibsNarrow",
+      "x": 104,
+      "z": 89,
+      "rot": -63,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.tail",
+      "kind": "prop",
+      "model": "leviathanTail",
+      "x": 124,
+      "z": 75,
+      "rot": -63,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.stack1",
+      "kind": "prop",
+      "model": "seaStack",
+      "x": 135,
+      "z": -40,
+      "rot": 20,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.stack2",
+      "kind": "prop",
+      "model": "seaStackTall",
+      "x": 138,
+      "z": 15,
+      "rot": -35,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.pierNorth",
+      "kind": "pier",
+      "x": 89,
+      "z": -2,
+      "rot": 90,
+      "length": 76,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.pierMiddle",
+      "kind": "pier",
+      "x": 90,
+      "z": 16,
+      "rot": 90,
+      "length": 74,
+      "edition": "all"
+    }
+  ],
+  "lakes": [
+    [
+      250,
+      -20,
+      125
+    ],
+    [
+      200,
+      -150,
+      100
+    ],
+    [
+      160,
+      150,
+      90
+    ],
+    [
+      40,
+      235,
+      115
+    ],
+    [
+      100,
+      190,
+      75
+    ]
+  ],
+  "paths": [
+    {
+      "id": "leviathanCoast.map.quay",
+      "points": [
+        [
+          50,
+          -14
+        ],
+        [
+          44,
+          6
+        ],
+        [
+          41,
+          30
+        ]
+      ],
+      "heights": [
+        -11,
+        -11,
+        -11
+      ],
+      "width": 8,
+      "edition": "all"
     }
   ]
 }

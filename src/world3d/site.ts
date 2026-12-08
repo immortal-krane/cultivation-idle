@@ -78,6 +78,8 @@ export interface Piece {
   kind: PieceKind;
   x: number;
   z: number;
+  /** Lies as it fell or as it grew, half sunk in sand, slope or water, rather than on ground levelled for it: a leviathan's bones, a sea stack, a rock spire. */
+  sunk?: boolean;
   /** The ground under it, filled in once the land is shaped. */
   y: number;
   /** Which way its front faces: 0 faces +z (south), PI faces north. */
@@ -270,6 +272,15 @@ export const TOWN_STYLE: Record<string, Style> = {
 /** The harbour towns, each with a pier out to deep water and boats tied up beside it, by its pier's name. */
 const HARBOUR: Record<string, string> = { leviathanCoast: 'Tidewatch Pier', thousandIsles: 'Pearl Quay' };
 
+/**
+ * A harbour below its town's cliff (docs/map-sheets/leviathan-coast.md): the bearing its pier was
+ * laid on and where it ends, kept as it was before the cliff was raised, and how far out (metres from
+ * the town's middle) the stair cut into the face runs: two flights and a landing, down to the pier.
+ */
+const HARBOUR_CLIFF: Record<string, { a: number; reach: number; flights: [number, number, number, number]; hut: [number, number] }> = {
+  leviathanCoast: { a: (10 * Math.PI) / 36, reach: 61.5, flights: [32.5, 42.3, 44.3, 54], hut: [49, 13] },
+};
+
 /** Each sect in its own colours. */
 export const SECT_STYLE: Record<string, Style> = {
   azureCloud: { roof: '#2f5d8f', wall: '#ece9e1', pillar: '#3a5f86', base: '#a7aaa8' },
@@ -415,12 +426,14 @@ interface CityPlan {
   gates: { x: number; z: number; rot: number; w: number; d: number; way: number; model?: string }[];
   /** The towers along the wall, facing out. */
   towers: [number, number, number][];
+  /** Each tower on level ground of its own, where the land round a square wall rises. */
+  towerPads?: boolean;
   /** What draws the towers (Red Dust's wall tower where not given). */
   towerModel?: string;
   /** Where its notice board stands, as built [x, z, rot], when not outside a south gate. */
   board?: [number, number, number];
   /** What stands over the roofs: pagodas, a tower over the market. */
-  great: { kind: PieceKind; model: string; x: number; z: number; rot: number; w: number; d: number; storeys: number }[];
+  great: { kind: PieceKind; model?: string; x: number; z: number; rot: number; w: number; d: number; storeys: number }[];
   /** Where each venue stands and which way its door faces. */
   venues: Partial<Record<Exclude<VenueKind, 'market'>, [number, number, number]>>;
   /** Shops on the main street, each drawn by its model. */
@@ -598,6 +611,50 @@ const CITY_PLAN: Record<string, CityPlan> = {
     north: -22,
     south: 28,
   },
+  // Frostmarch Hold (docs/map-sheets/frostpeak.md): a fortress town walled all round with six towers
+  // and a roofed one on its south wall, its south gate where you arrive, a small west gate to the
+  // Soul Valley road, a small north gate to the Thunder Stair, and the tall east gatehouse where the
+  // Kunlun and Cloudpiercer roads leave. The great lodge on its green in the north-east.
+  frostpeak: {
+    wall: [-44, -38, 44, 34],
+    gates: [
+      { x: 0, z: 34, rot: 0, w: 12, d: 5, way: 2.4 },
+      { x: -44, z: 8, rot: FACE_WEST, w: 12, d: 5, way: 2.4 },
+      { x: 14, z: -38, rot: FACE_NORTH, w: 12, d: 5, way: 2.4 },
+      { x: 44, z: 8, rot: FACE_EAST, w: 16, d: 8, way: 2.4, model: 'holdGate' },
+    ],
+    towers: [[-44, -38, FACE_NORTH], [44, -38, FACE_NORTH], [-44, 34, 0], [44, 34, 0], [22, 34, 0], [-44, -10, FACE_WEST]],
+    towerModel: 'holdTower',
+    towerPads: true,
+    great: [
+      { kind: 'tower', model: 'holdTowerRoofed', x: -22, z: 34, rot: 0, w: 8, d: 8, storeys: 3 },
+      { kind: 'hall', model: 'greatLodge', x: 27, z: -22, rot: 0, w: 18, d: 12, storeys: 2 },
+      { kind: 'shrine', x: -17, z: -3, rot: FACE_EAST, w: 4.4, d: 4.4, storeys: 1 },
+    ],
+    venues: { restaurant: [-11.5, 24, FACE_EAST], teahouse: [11.5, 24, FACE_WEST] },
+    shops: [{ model: 'smithy', x: 31, z: 21, rot: FACE_WEST, w: 8.4, d: 6.8 }],
+    houses: ['snowLodge', 'house', 'snowLodge', 'house', 'house'],
+    streets: [
+      { points: [[0, 32], [0, -10], [14, -36]], width: 8 },
+      { points: [[-42, 8], [42, 8]], width: 8 },
+    ],
+    // The square, and the lodge's green before it with its banners.
+    open: [[-10, -10, 10, 12], [14, -14, 40, 2]],
+    rows: [[-31, 0], [-21, FACE_NORTH], [20, FACE_NORTH], [28.5, 0]],
+    cols: { from: -42, to: 42, step: 1.4 },
+    lanterns: [[-3.9, 28, FACE_EAST], [3.9, 28, FACE_WEST], [-3.9, 18, FACE_EAST], [3.9, 18, FACE_WEST], [-20, 4.1, 0], [20, 11.9, FACE_NORTH], [-34, 4.1, 0], [34, 11.9, FACE_NORTH]],
+    ways: {
+      // (West of the farm homes south of the Hold, which stand where they were.)
+      redDust: [[0, 40], [0, 52], [-26, 66], [-44, 88]],
+      soulValley: [[-50, 8], [-72, 6], [-90, 6]],
+      kunlun: [[52, 8], [66, 20], [86, 36]],
+      cloudpiercer: [[66, 20], [80, 2], [96, -10]],
+    },
+    paths: [],
+    lakes: [],
+    route: [[0, -1], [0, -10], [14, -34]],
+    north: -8,
+  },
 };
 
 /** A city laid from its plan (CITY_PLAN), in the town's own frame like every town. */
@@ -668,7 +725,7 @@ function layCity(town: SettlementDef, style: Style, regionId: string, c: CityPla
     }
   }
   for (const [x, z, rot] of c.towers) add('tower', x, z, rot, 8, 8, { model: c.towerModel ?? 'wallTower' });
-  for (const g of c.great) add(g.kind, g.x, g.z, g.rot, g.w, g.d, { model: g.model, storeys: g.storeys });
+  for (const g of c.great) add(g.kind, g.x, g.z, g.rot, g.w, g.d, { ...(g.model ? { model: g.model } : {}), storeys: g.storeys });
   for (const [v, at] of Object.entries(c.venues) as [Exclude<VenueKind, 'market'>, [number, number, number]][]) {
     if (!town.venues.includes(v)) continue;
     const [w, d] = v === 'auction' ? [13.8, 10.35] : [8.05, 8.05];
@@ -826,8 +883,9 @@ function layPlannedTown(town: SettlementDef, style: Style, regionId: string, pla
 /** The town: its buildings, in the town's own frame (centre at the origin, north along -z). */
 function layTown(town: SettlementDef, style: Style, regionId: string, plan: TownPlan | undefined, edition: Edition): { pieces: Piece[]; places: Place[] } {
   if (plan) return layPlannedTown(town, style, regionId, plan, edition);
+  // A walled town or city laid from its map (CITY_PLAN), whatever its size.
   const city = CITY_PLAN[regionId];
-  if (city && town.tier === 'city') return layCity(town, style, regionId, city);
+  if (city) return layCity(town, style, regionId, city);
   const pieces: Piece[] = [];
   const places: Place[] = [];
   const R = TOWN_BASE[town.tier];
@@ -974,6 +1032,23 @@ const PROP_SIZE: Record<string, [number, number]> = {
   // The sealed drain gate at the end of Blackwind's plank walk: a stone headwall over a barred arch
   // (art/blender/props/drainGate.py), and the sluice at the head of Willowmere's millrace (sluiceGate.py).
   drainGate: [7.88, 4.3], sluiceGate: [4.86, 1.52],
+  // The fallen sect's stones strewn over the Kunlun meadow (docs/map-sheets/kunlun.md, 7).
+  brokenPillar: [3.34, 1.64], toppledBlock: [3.5, 2.1], rubbleHeap: [3.28, 2.61],
+  // Leviathan Coast's leviathan, offshore, and its sea stacks (docs/map-sheets/leviathan-coast.md, 5 and 7).
+  rockSpire: [13.3, 13.28], rockSpireTall: [14.72, 15.06], soulCrack: [2.72, 9.0],
+  leviathanSkull: [20.16, 38.0], leviathanRibsWide: [36.9, 21.12], leviathanRibsMid: [26.78, 20.96], leviathanRibsNarrow: [15.58, 20.72], leviathanTail: [6.82, 24.56], seaStack: [13.11, 13.28], seaStackTall: [11.5, 11.51],
+  // Nineleaf, the camp in the canopy of the Myriad Venom Jungle (docs/map-sheets/venom-jungle.md, 2 to 7).
+  canopyTree: [21.94, 22.44], motherTree: [21.94, 22.44], ropeBridge: [2.24, 30.06], ropeBridgeLong: [2.24, 46.06], steppingStones: [1.96, 10.18],
+  // The broken pavilion of the Ghostlight Fens' Drowned Shrines (docs/map-sheets/ghostlight-fens.md).
+  brokenPavilion: [7.51, 7.91],
+  // A bridgehead at each end of Cloudpiercer's bridges, a stone pillar and lantern either side of the way (docs/map-sheets/cloudpiercer.md).
+  bridgehead: [7.2, 1.6],
+  // The fallen giant's helm and hand on the Fallen Battlefield, and the war banners up the Way of
+  // Banners between them (docs/map-sheets/fallen-battlefield.md).
+  giantHelm: [62.2, 38.34], giantHand: [21.11, 43.26], warBanner: [2.13, 1.4],
+  // Redcord Watch's great banyans over the Southern Wilds' village, and the Elder Banyan on its roots
+  // (docs/map-sheets/southern-wilds.md).
+  banyan: [40.84, 41.08], elderBanyan: [46.96, 47.24],
 };
 /**
  * No settlement has more than this many kinds of prop: each kind costs a little speed, and a street
@@ -981,6 +1056,61 @@ const PROP_SIZE: Record<string, [number, number]> = {
  */
 export const PROP_KINDS = 6;
 const PROP_ORDER = ['noticeBoard', 'wineJars', 'crates', 'incenseBurner', 'grainSacks', 'villageWell', 'barrels', 'herbRackOutdoor', 'firewood', 'handCart', 'wheelbarrow', 'marketStack'];
+
+/** What a region's map lays in the land as it is, not on ground levelled for it (Piece.sunk). */
+const LANDFORM = new Set(['leviathanSkull', 'leviathanRibsWide', 'leviathanRibsMid', 'leviathanRibsNarrow', 'leviathanTail', 'seaStack', 'seaStackTall', 'rockSpire', 'rockSpireTall', 'soulCrack',
+  'canopyTree', 'ropeBridge', 'ropeBridgeLong', 'steppingStones', 'giantHelm', 'giantHand', 'banyan']);
+/**
+ * Props you walk under or over, not into: a rib cage's arches, a tail's bones in the shallows, a
+ * crack in the ground, a giant tree's crown and platforms (its trunk is `TRUNK`), a rope bridge
+ * overhead, stones across a cascade, a bridgehead's pillars either side of the way.
+ */
+const OPEN_PROPS = new Set(['leviathanRibsWide', 'leviathanRibsMid', 'leviathanRibsNarrow', 'leviathanTail', 'soulCrack', 'canopyTree', 'ropeBridge', 'ropeBridgeLong', 'steppingStones', 'bridgehead', 'giantHelm', 'banyan']);
+/**
+ * The Giant's Helm, as what you bump into: its shell's foot all round, a little inside its brim, and
+ * no shell across its visor (the front, its +Z), which you walk in through to the hall inside
+ * (art/blender/props/giantHelm.py: the shell 60 m by 36 m at its foot, the visor 16 m wide and its
+ * frame 1.4 m more each side).
+ */
+const HELM = { a: 29.6, b: 17.6, visor: 9.4, post: 3.2 };
+/** The posts round the Giant's Helm's shell, standing `x`, `z` at `rot`. */
+function helmShell(x: number, z: number, rot: number): { x: number; z: number }[] {
+  const out: { x: number; z: number }[] = [];
+  const n = 60;
+  for (let i = 0; i < n; i++) {
+    const t = (2 * Math.PI * i) / n;
+    const lx = HELM.a * Math.cos(t);
+    const lz = HELM.b * Math.sin(t);
+    if (lz > 0 && Math.abs(lx) < HELM.visor + HELM.post / 2) continue;
+    out.push({ x: x + lx * Math.cos(rot) + lz * Math.sin(rot), z: z - lx * Math.sin(rot) + lz * Math.cos(rot) });
+  }
+  return out;
+}
+/** What you bump into under a giant tree: its trunk, this wide. */
+const TRUNK: Record<string, number> = { canopyTree: 3.6, motherTree: 3.6, banyan: 7, elderBanyan: 8 };
+/** How wide a giant tree's lower platform is, 8 m up: what of it could meet a roof beside it. */
+const PLATFORM: Record<string, number> = { canopyTree: 12.4, motherTree: 12.4, banyan: 8, elderBanyan: 9 };
+/**
+ * The Elder Banyan (art/blender/banyan.py): its six root buttresses, walls
+ * of root from beside its trunk out across the ground, the first along the model's +X and the rest
+ * every 60 degrees; the trail runs in and out between them.
+ */
+const ELDER_ROOTS = { from: 4.2, to: 14, wide: 1.2 };
+/** A piece as it meets what is built beside it: a giant tree by its lower platform, not its crown 20 m up. */
+export function builtReach(p: Piece): Piece {
+  const w = p.model ? PLATFORM[p.model] : undefined;
+  return w ? { ...p, w, d: w } : p;
+}
+/**
+ * Pieces that are one thing where they meet: a rope bridge rests on the platforms of the trees it
+ * hangs between, and the Giant's Helm's shell is one wall all round (HELM).
+ */
+export function meets(a: Piece, b: Piece): boolean {
+  const bridge = (p: Piece) => !!p.model?.startsWith('ropeBridge');
+  const tree = (p: Piece) => !!p.model && !!PLATFORM[p.model];
+  const shellOf = (p: Piece) => p.id?.match(/^(.*)\.shell\d+$/)?.[1];
+  return (bridge(a) && tree(b)) || (bridge(b) && tree(a)) || (!!shellOf(a) && shellOf(a) === shellOf(b));
+}
 
 function prop(model: string, x: number, z: number, rot: number, style: Style): Piece {
   const [w, d] = PROP_SIZE[model];
@@ -1046,13 +1176,20 @@ function grownTown(pieces: Piece[], places: Place[]): { pieces: Piece[]; places:
 }
 
 /** The sect: its gate, walls and halls, and its signature in the courtyard, in its own frame. */
+/** A sect's front gate built as its map paints it, in place of the gate every sect shared. */
+const SECT_GATE: Record<string, string> = {
+  // The Gate of Wailing, closing the sightline up the valley (docs/map-sheets/soul-valley.md, 1).
+  nineStar: 'soulGate',
+};
+
 function laySect(sectId: string): Piece[] {
   const style = SECT_STYLE[sectId] ?? SECT_STYLE.azureCloud;
   const name = SECT_BY_ID[sectId]?.name ?? 'Sect';
   const R = SECT_BASE - 1;
   const G = GATE_SCALE;
+  const gateModel = SECT_GATE[sectId];
   const out: Piece[] = [
-    piece('gate', 0, R - 1, 0, 6.4 * G, 0.8 * G, style, { solid: false, sect: sectId, label: name }),
+    piece('gate', 0, R - 1, 0, 6.4 * G, 0.8 * G, style, { solid: false, sect: sectId, label: name, ...(gateModel ? { model: gateModel } : {}) }),
     ...[-2.8 * G, 2.8 * G].map((x) => piece('post', x, R - 1, 0, 0.8 * G, 0.8 * G, style)),
     // A low wall round the compound, open at the gate.
     wall(-R, R, -3.4 * G, R, style, true), wall(3.4 * G, R, R, R, style, true), wall(-R, -R, R, -R, style, true), wall(-R, -R, -R, R, style, true), wall(R, -R, R, R, style, true),
@@ -1091,6 +1228,8 @@ const SEAT_SIZE = {
   moonGate: [16, 3.2], palaceHall: [30, 18], palaceTower: [7, 7], palaceSideHall: [14, 8], bloodAltar: [10, 7],
   // The Hundred Pills seat inside Cinderforge's Black Keep (docs/map-sheets/ember-wastes.md).
   blackKeep: [22, 22], emberHall: [12, 8], gatehouse: [10, 4],
+  // The Heavenly Thunder seat over Frostmarch Hold (docs/map-sheets/frostpeak.md).
+  thunderGate: [18, 7], thunderBellTower: [12, 12], thunderHall: [16, 10],
 } as const;
 type SeatModel = keyof typeof SEAT_SIZE;
 /** One span of a seat's lantern bridge: its model is this long, and the bridge is as many as it needs. */
@@ -1155,6 +1294,26 @@ interface SeatPlan {
   inCity?: boolean;
 }
 const SEAT_PLAN: Record<string, SeatPlan> = {
+  // The Heavenly Thunder monastery on its shelf over Frostmarch Hold (docs/map-sheets/frostpeak.md):
+  // in through the gatehouse at the head of the Thunder Stair, the court with the bell in its middle,
+  // the main hall and the hall of rites either side of it facing in, the Bell Tower at its back,
+  // whose door is the way into the sect.
+  frostpeak: {
+    gateHall: { x: 13, z: -77 },
+    gate: { model: 'thunderGate', way: 2.6 },
+    door: { model: 'thunderBellTower', x: 0, z: -110, storeys: 3 },
+    built: [
+      { kind: 'hall', model: 'thunderHall', x: -25, z: -93, rot: FACE_EAST, storeys: 2 },
+      { kind: 'hall', model: 'thunderHall', x: 27, z: -93, rot: FACE_WEST, storeys: 2 },
+    ],
+    lanterns: [[10, -84], [16, -84], [10, -94], [16, -94]],
+    drill: [[-14, -84, FACE_EAST], [-6, -84, FACE_WEST], [-14, -91, FACE_EAST], [-6, -91, FACE_WEST]],
+    rack: [-12, -79.5, 0],
+    rivals: [[4, -88], [8, -88], [4, -82], [8, -82]],
+    head: [-4.3, -102],
+    elders: [[4.3, -102], [-7.5, -101.6]],
+    paths: [{ a: [0, -102], b: [0, -99], width: 3 }],
+  },
   // The Azure Cloud seat on its shelf over Cloudrest (docs/map-sheets/azure-foothills.md): the gate
   // hall at the front, the court behind it, the pagoda and the two pavilions to the east, the two
   // stone towers to the west where the Soul Valley road comes up, the pine on its knoll behind.
@@ -1380,7 +1539,24 @@ function layLandmark(kind: LandmarkSpot['kind'], mark: string, x: number, z: num
     // with something of their own on them (nine serpents, weeping water) keep the shapes that show it.
     case 'stele': return [mark === 'serpentStele' || mark === 'weepingStele' ? main('stele', 1.8, 0.8) : { ...main('stele', 2.67, 4.25), model: 'stele' }];
     case 'splitStone': return [main('splitStone', 4, 3, false), post(-1.2, 0, 1.6, 2.8), post(1.2, 0, 1.6, 2.8)];
-    case 'oldTree': return [main('oldTree', 2.2, 2.2)];
+    // The Mother Tree is Nineleaf's great tree, four houses on its platform (docs/map-sheets/venom-jungle.md, 2):
+    // you walk under its crown and bump into its trunk.
+    case 'oldTree': {
+      if (mark === 'motherTree') return [{ ...main('oldTree', PROP_SIZE.motherTree[0], PROP_SIZE.motherTree[1], false), model: 'motherTree', sunk: true }, post(0, 0, TRUNK.motherTree, TRUNK.motherTree)];
+      // The Elder of All Trees is the Southern Wilds' Elder Banyan (docs/map-sheets/southern-wilds.md, 4):
+      // its trunk and each of its six root buttresses are what you bump into; the trail runs between them.
+      if (mark === 'elderOfTrees') {
+        const { from, to, wide } = ELDER_ROOTS;
+        const roots = [...Array(6).keys()].map((k) => {
+          // A model's +X stays +x in the walk, its +Y runs to -z: a root along angle `a` runs at `rot + PI / 2 + a`.
+          const a = rot + Math.PI / 2 + (k * Math.PI) / 3;
+          const r = (from + to) / 2;
+          return piece('post', x + Math.sin(a) * r, z + Math.cos(a) * r, a, wide, to - from, style);
+        });
+        return [{ ...main('oldTree', PROP_SIZE.elderBanyan[0], PROP_SIZE.elderBanyan[1], false), model: 'elderBanyan', sunk: true }, post(0, 0, TRUNK.elderBanyan, TRUNK.elderBanyan), ...roots];
+      }
+      return [main('oldTree', 2.2, 2.2)];
+    }
     case 'deadTree': return [main('deadTree', 1.4, 1.4)];
     case 'ruin': return [main('ruin', 9, 7, false), ...[[-3.5, -2.5], [3.5, -2.5], [-3.5, 2.5], [3.5, 2.5]].map(([lx, lz]) => post(lx, lz, 1, 1))];
     case 'statue': return [main('statue', 5, 4.4)];
@@ -1431,7 +1607,35 @@ function footprint(p: Piece): Solid {
  * Where a cliff stands between a town and its sect (regions.ts, `shelves`), the stair cut up through
  * it: along x, from its foot on the low ground to its head on the shelf.
  */
-const CLIFF_STAIR: Record<string, { x: number; foot: number; head: number; name: string; landing?: { x0: number; x1: number; z0: number; z1: number } }> = {
+interface CliffStair {
+  x: number;
+  foot: number;
+  head: number;
+  name: string;
+  landing?: { x0: number; x1: number; z0: number; z1: number };
+  /**
+   * A stair that turns back on itself up the face, in place of one straight flight (Frostpeak's
+   * Thunder Stair): from `from` (inside the town's gate) along `pts`, each point `rise` metres above
+   * the town. Where two points stand at one height the way is a level landing; where they differ, a
+   * flight. A low wall stands along each of `walls`, the open side of the stair.
+   */
+  flights?: { from: [number, number]; pts: [number, number][]; rise: number[]; landing?: string; walls?: [number, number, number, number][] };
+}
+const CLIFF_STAIR: Record<string, CliffStair> = {
+  // The Thunder Stair (docs/map-sheets/frostpeak.md, number 5): from the Hold's north gate, four
+  // flights turning back on themselves up the face to the landing at +8 m, then the last climb north
+  // through the cliff to the seat's gatehouse at its head. A low wall between each flight and the one
+  // under it, and along the open ends.
+  frostpeak: {
+    x: 23, foot: -41, head: -73, name: 'The Thunder Stair',
+    flights: {
+      from: [14, -36],
+      pts: [[13, -41], [33, -41], [33, -46], [13, -46], [13, -51], [33, -51], [33, -56], [13, -56], [13, -73]],
+      rise: [0, 2.5, 2.5, 5, 5, 8, 8, 8, 13],
+      landing: 'The Cliff Gate Landing',
+      walls: [[10, -43.5, 30.5, -43.5], [15.5, -48.5, 36, -48.5], [10, -53.5, 30.5, -53.5], [36, -39.5, 36, -58.5], [10, -39.5, 10, -53.5]],
+    },
+  },
   // A paved landing at the stair's foot, reaching east towards the Patriarch's Pine on its ledge, so
   // the pine stands at its corner where you turn uphill (BUILT-REGIONS-FIXES.md, Azure 3).
   azureFoothills: { x: 24, foot: -37, head: -63, name: 'The Cliff Stair', landing: { x0: 11, x1: 23, z0: -37, z1: -31 } },
@@ -1465,7 +1669,18 @@ const GROVES: Record<string, { model: string; near: [number, number]; count: num
   azureFoothills: [{ model: 'plumBlossom', near: [-70, -14], count: 18 }],
 };
 /** Falls off a cliff, by where along it they come down, and the name of the place at their foot. */
-const CLIFF_FALLS: Record<string, { xs: number[]; name: string; outlet?: { pts: [number, number][]; pond: [number, number, number] } }> = {
+const CLIFF_FALLS: Record<string, { xs: number[]; name: string; outlet?: { pts: [number, number][]; pond: [number, number, number] }; outletName?: string; outletRiver?: boolean; more?: { xs: number[]; name: string }[] }> = {
+  // Off the plateau's edge beside the east bastion, into a pool on the meadow (docs/map-sheets/kunlun.md, 8).
+  kunlun: { xs: [114], name: 'The Highland Falls' },
+  // Over the valley's mouth beside the river, the Willowmere road passing east of them (docs/map-sheets/soul-valley.md, 7).
+  soulValley: { xs: [-36], name: 'The Falls of the Valley Mouth' },
+  // Two falls west of the Thunder Stair into one pool, and one east of it into its own
+  // (docs/map-sheets/frostpeak.md, number 4); from the west pool a stream runs west past the Hold to
+  // a pool by the Soul Valley road, wide enough that the road crosses it by a bridge (number 9).
+  frostpeak: {
+    xs: [-36, -24], name: 'The Thunder Falls', more: [{ xs: [64], name: 'The East Fall' }],
+    outlet: { pts: [[-48, -42], [-58, -26], [-64, -6], [-76, 12]], pond: [-94, 22, 7] }, outletName: 'The Frostmarch Stream', outletRiver: true,
+  },
   // The pool's way out (docs/map-sheets/BUILT-REGIONS-FIXES.md, Azure 1): a stream from its west
   // side, cut down into the terrace past the Cloud-Washing Steps, to a sunken washing pool below
   // them. (The walk's water lies level, and the west channel runs five metres higher, on the next
@@ -1491,6 +1706,35 @@ function cliffSolids(shelf: Shelf, land: LandProfile & Shaped): Solid[] {
   const first = shelf.pts[0];
   const last = shelf.pts[shelf.pts.length - 1];
   const STEP = 3;
+  const roadThrough = (x: number, z: number) => (land.roads ?? []).some((rd) => alongSegment(x, z, rd.a, rd.b).d < rd.width / 2 + 2.2);
+  if (!shelf.pts.every((p, i) => i === 0 || p.x > shelf.pts[i - 1].x)) {
+    // A cliff that does not run west to east (Leviathan Coast's, south to north): along its line,
+    // run on past each end as its raised land is, the high side to the left of the way it is drawn.
+    const ext = (p: { x: number; z: number }, q: { x: number; z: number }) => {
+      const len = Math.hypot(p.x - q.x, p.z - q.z) || 1;
+      return { x: p.x + ((p.x - q.x) / len) * shelf.taper, z: p.z + ((p.z - q.z) / len) * shelf.taper };
+    };
+    const line = [ext(first, shelf.pts[1]), ...shelf.pts, ext(last, shelf.pts[shelf.pts.length - 2])];
+    for (let i = 0; i < line.length - 1; i++) {
+      const p = line[i];
+      const q = line[i + 1];
+      const len = Math.hypot(q.x - p.x, q.z - p.z);
+      const n = Math.max(1, Math.round(len / STEP));
+      for (let k = 0; k < n; k++) {
+        const a = { x: p.x + ((q.x - p.x) * k) / n, z: p.z + ((q.z - p.z) * k) / n };
+        const b = { x: p.x + ((q.x - p.x) * (k + 1)) / n, z: p.z + ((q.z - p.z) * (k + 1)) / n };
+        const mx = (a.x + b.x) / 2;
+        const mz = (a.z + b.z) / 2;
+        if (roadThrough(mx, mz)) continue;
+        const nx = (q.z - p.z) / len;
+        const nz = -(q.x - p.x) / len;
+        const drop = heightAt(land, mx + nx * shelf.face, mz + nz * shelf.face) - heightAt(land, mx - nx * shelf.face, mz - nz * shelf.face);
+        if (drop < 2.2) continue;
+        out.push({ x: mx, z: mz, hw: Math.hypot(b.x - a.x, b.z - a.z) / 2 + 0.3, hd: shelf.face / 2 + 0.4, rot: Math.atan2(-(b.z - a.z), b.x - a.x) });
+      }
+    }
+    return out;
+  }
   for (let x = first.x - shelf.taper; x < last.x + shelf.taper; x += STEP) {
     const mx = x + STEP / 2;
     const a = { x, z: cliffZ(shelf, Math.min(Math.max(x, first.x - shelf.taper), last.x + shelf.taper)) };
@@ -1644,7 +1888,7 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     pieces.push(...t.pieces);
     places.push(...t.places);
     // A city laid from the map may stand on its own rock, higher than the land round it.
-    const city = !plan && town.tier === 'city' ? CITY_PLAN[regionId] : undefined;
+    const city = !plan ? CITY_PLAN[regionId] : undefined;
     const cityY = groundY + (city?.rise ?? 0);
     // Level ground a little beyond the town, so you arrive on the flat outside its gate.
     pads.push({ x: 0, z: 0, r: plan?.ground?.r ?? R + 6, h: cityY, falloff: plan?.ground?.falloff ?? 12 });
@@ -1683,7 +1927,8 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
         for (let k = 0; k < n; k++) pads.push({ x: ax + ((bx - ax) * k) / n, z: az + ((bz - az) * k) / n, r: 4, h: cityY, falloff: 3 });
       });
       // Its towers stand wider than the wall, out over the rock's edge: each its own footing.
-      if (ring) for (const [x, z] of city.towers) pads.push({ x, z, r: 6.5, h: cityY, falloff: 3 });
+      // (And a square wall's, where its corners stand out on rising ground: Frostmarch Hold's.)
+      if (ring || city.towerPads) for (const [x, z] of city.towers) pads.push({ x, z, r: 6.5, h: cityY, falloff: 3 });
       for (const [x, z, r] of city.landings ?? []) pads.push({ x, z, r, h: cityY, falloff: 6 });
       if (city.spawn) pads.push({ x: city.spawn.x, z: city.spawn.z, r: 6, h: cityY, falloff: 8 });
       for (const st of city.streets) {
@@ -1742,32 +1987,103 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
   const outskirts = OUTSKIRTS[regionId];
   const drawnHere = (s: { edition: Edition }) => s.edition === 'all' || edition === 'steam';
   const outskirtPads = new Set<Pad>();
+  const outskirtDecks = new Set<Deck>();
+  const outskirtRoads = new Set<Road>();
+  /** The outskirts' bridges, whose roads are carried over their gorges (Road.over). */
+  const carried: { a: { x: number; z: number }; b: { x: number; z: number }; w: number }[] = [];
+  const carry = () => {
+    for (const r of roads) {
+      const mid = { x: (r.a.x + r.b.x) / 2, z: (r.a.z + r.b.z) / 2 };
+      if (carried.some((c) => { const { t, d } = alongSegment(mid.x, mid.z, c.a, c.b); return d < c.w / 2 && t > 0 && t < 1; })) r.over = true;
+    }
+  };
   for (const b of (outskirts?.buildings ?? []).filter(drawnHere)) {
     const plot = plotOf(b, BUILT);
     const kind: PieceKind = b.type === 'shrine' ? 'shrine' : b.type === 'well' ? 'well' : 'hut';
-    pieces.push(piece(kind, b.x, b.z, rad(b.rot), plot.w, plot.d, style, { storeys: 1, model: b.model, id: b.id }));
+    pieces.push(piece(kind, b.x, b.z, rad(b.rot), plot.w, plot.d, style, { storeys: 1, model: b.model, id: b.id, ...(b.through ? { solid: false } : {}), ...(b.inWater === 'stilts' ? { stilts: true } : {}) }));
+    if (b.through) {
+      // An arch: the stone either side of its way through is what you bump into.
+      const block = plot.w / 2 - b.through;
+      for (const s of [-1, 1]) {
+        const at = local(b.x, b.z, rad(b.rot), s * (b.through + block / 2), 0);
+        pieces.push(piece('post', at.x, at.z, rad(b.rot), block, plot.d, style, { id: `${b.id}.post${s < 0 ? 'West' : 'East'}` }));
+      }
+    }
+    if (b.name) places.push({ name: b.name, x: b.x, z: b.z, r: Math.hypot(plot.w, plot.d) / 2 + 4 });
+    // On stilts over the water: no ground raised under it.
+    if (b.inWater === 'stilts') continue;
     const reach = Math.hypot(plot.w, plot.d) / 2;
     const out = Math.hypot(b.x, b.z) > R + OWN_GROUND;
-    const pad: Pad = { x: b.x, z: b.z, r: reach + 1.5, h: out ? baseHeight(land, b.x, b.z) : groundY, falloff: 5 };
+    const pad: Pad = { x: b.x, z: b.z, r: reach + 1.5, h: b.ground !== undefined ? groundY + b.ground : out ? baseHeight(land, b.x, b.z) : groundY, falloff: 5 };
     pads.push(pad);
     outskirtPads.add(pad);
   }
   for (const e of (outskirts?.extras ?? []).filter(drawnHere)) {
-    if (e.kind === 'wall') pieces.push(piece('wall', e.x, e.z, rad(e.rot), e.length ?? 10, 1.2, style, { storeys: 1, id: e.id }));
-    else if (e.kind === 'prop' && e.model) pieces.push({ ...prop(e.model, e.x, e.z, rad(e.rot), style), id: e.id });
+    if (e.kind === 'wall') pieces.push(piece('wall', e.x, e.z, rad(e.rot), e.length ?? 10, e.storeys ? 1.6 : 1.2, style, { storeys: e.storeys ?? 1, id: e.id }));
+    else if (e.kind === 'prop' && e.model) {
+      pieces.push({ ...prop(e.model, e.x, e.z, rad(e.rot), style), id: e.id, ...(LANDFORM.has(e.model) ? { sunk: true } : {}), ...(OPEN_PROPS.has(e.model) ? { solid: false } : {}) });
+      const trunk = TRUNK[e.model];
+      if (trunk) pieces.push(piece('post', e.x, e.z, rad(e.rot), trunk, trunk, style, { id: `${e.id}.trunk` }));
+      if (e.model === 'giantHelm') helmShell(e.x, e.z, rad(e.rot)).forEach((q, i) => pieces.push(piece('post', q.x, q.z, rad(e.rot), HELM.post, HELM.post, style, { id: `${e.id}.shell${i}` })));
+      // Stepping stones you cross on: their tops, just above the water.
+      if (e.model === 'steppingStones') {
+        const deck: Deck = { x: e.x, z: e.z, hw: 0.9, hd: PROP_SIZE.steppingStones[1] / 2, rot: rad(e.rot), h: land.waterLevel + 0.6 };
+        decks.push(deck);
+        outskirtDecks.add(deck);
+      }
+    }
     else if (e.kind === 'pier') {
       // A plank walk on posts out over the water, as a town plan's pier (Blackwind's eel-trap walks).
       const len = e.length ?? 9;
       const top = land.waterLevel + 0.9;
-      decks.push({ x: e.x, z: e.z, hw: 1.8, hd: len / 2, rot: rad(e.rot), h: top });
+      const deck: Deck = { x: e.x, z: e.z, hw: 1.8, hd: len / 2, rot: rad(e.rot), h: top };
+      decks.push(deck);
+      outskirtDecks.add(deck);
       pieces.push(piece('pier', e.x, e.z, rad(e.rot), 3.6, len, style, { solid: false, top, id: e.id }));
     } else if (e.kind === 'boat') pieces.push(piece('boat', e.x, e.z, rad(e.rot), 2.6, 8, style, { id: e.id }));
+    else if (e.kind === 'bridge' && e.a && e.b) {
+      // A bridge over a gorge, level with the town's ground at both ends, as many spans of its model
+      // as it needs (as the Ember Bridge is laid): the roads along it are carried, below.
+      const [ax, az] = e.a;
+      const [bx, bz] = e.b;
+      const length = Math.hypot(bx - ax, bz - az);
+      const rot = Math.atan2(ax - bx, az - bz);
+      const width = e.width ?? 5;
+      const top = groundY + 0.35;
+      const spans = Math.max(1, Math.round(length / (e.span ?? 15)));
+      for (let i = 0; i < spans; i++) {
+        const t = (i + 0.5) / spans;
+        pieces.push(piece('pier', bx + (ax - bx) * t, bz + (az - bz) * t, rot, width, length / spans, style, { solid: false, model: e.model ?? 'skyBridge', top, id: `${e.id}.span${i}` }));
+      }
+      const deck: Deck = { x: (ax + bx) / 2, z: (az + bz) / 2, hw: width / 2 - 0.4, hd: length / 2 + 0.6, rot, h: top };
+      decks.push(deck);
+      outskirtDecks.add(deck);
+      carried.push({ a: { x: ax, z: az }, b: { x: bx, z: bz }, w: width });
+      if (e.name) places.push({ name: e.name, x: deck.x, z: deck.z, r: 10 });
+    }
+  }
+  // The tracks the map draws out here: along the land as it lies, or at the heights the map gives
+  // them over the town's ground (a ramp that is level before a gate on a plateau's lip); a stair
+  // drawn as steps where it climbs.
+  for (const path of (outskirts?.paths ?? []).filter(drawnHere)) {
+    const hOf = (i: number) => (path.heights ? groundY + path.heights[i] : baseHeight(land, path.points[i][0], path.points[i][1]));
+    for (let i = 0; i < path.points.length - 1; i++) {
+      const [ax, az] = path.points[i];
+      const [bx, bz] = path.points[i + 1];
+      const a = { x: ax, z: az, h: hOf(i) };
+      const b = { x: bx, z: bz, h: hOf(i + 1) };
+      const climbs = Math.abs(b.h - a.h) > 0.05;
+      const road: Road = { a, b, width: path.width, ...(path.stairs && climbs ? { stairs: true } : {}) };
+      roads.push(road);
+      outskirtRoads.add(road);
+      if (path.stairs && climbs) pieces.push(piece('stairs', (ax + bx) / 2, (az + bz) / 2, Math.atan2(ax - bx, az - bz), path.width + 0.8, Math.hypot(bx - ax, bz - az), style, { solid: false, steps: { from: a.h, to: b.h } }));
+    }
   }
 
   // The sect on its plateau to the north, and the road straight up to its gate. (A road that
   // doubled back on itself bent its own two halves where they ran close, tilting it sideways.)
   let sect: Site['sect'] = null;
-  const cityPlan = town && !plan && town.tier === 'city' ? CITY_PLAN[regionId] : undefined;
+  const cityPlan = town && !plan ? CITY_PLAN[regionId] : undefined;
   const spawnZ = plan?.spawn ? plan.spawn.z : cityPlan?.spawn ? cityPlan.spawn.z : town ? R + 3 : 10;
   const spawnX = plan?.spawn?.x ?? cityPlan?.spawn?.x ?? 0;
   // From where you arrive, by the stops of the town's own route, to the square and out of its north end.
@@ -1832,13 +2148,49 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
       const footY = groundY + 1.5;
       // Up to the landing's west edge where there is one, and level across it to the stair's foot.
       const ld = cliff.landing;
-      if (ld) {
+      const fl = cliff.flights;
+      if (fl) {
+        // Flight by flight, turning on landings, from the town's gate to the head of the cliff.
+        const at = (k: number) => ({ x: fl.pts[k][0], z: fl.pts[k][1], h: groundY + fl.rise[k] });
+        const stairStyle = SECT_STYLE[heldBy] ?? style;
+        roads.push({ a: { x: fl.from[0], z: fl.from[1], h: groundY }, b: at(0), width: 4 });
+        route.push({ x: fl.from[0], z: fl.from[1] });
+        for (let k = 0; k < fl.pts.length - 1; k++) {
+          const a = at(k);
+          const b = at(k + 1);
+          const len = Math.hypot(b.x - a.x, b.z - a.z);
+          const climbs = Math.abs(b.h - a.h) > 0.05;
+          roads.push({ a, b, width: climbs ? 3.6 : 4.2, stairs: climbs || undefined });
+          if (climbs) pieces.push(piece('stairs', (a.x + b.x) / 2, (a.z + b.z) / 2, Math.atan2(a.x - b.x, a.z - b.z), 4.4, len, stairStyle, { solid: false, steps: { from: a.h, to: b.h } }));
+          else {
+            // A landing: level paving where the stair turns.
+            const n = Math.max(1, Math.ceil(len / 3));
+            for (let q = 0; q <= n; q++) pads.push({ x: a.x + ((b.x - a.x) * q) / n, z: a.z + ((b.z - a.z) * q) / n, r: 2.4, h: a.h, falloff: 2 });
+            pieces.push(piece('paving', (a.x + b.x) / 2, (a.z + b.z) / 2, Math.atan2(b.x - a.x, b.z - a.z), 4.4, len + 4.4, stairStyle, { solid: false }));
+          }
+          route.push({ x: b.x, z: b.z });
+        }
+        for (const [ax, az, bx, bz] of fl.walls ?? []) pieces.push(wall(ax, az, bx, bz, stairStyle, true));
+        const last = at(fl.pts.length - 1);
+        roads.push({ a: last, b: { x: plan?.gateHall.x ?? 0, z: front + 2, h: sy }, width: 5 });
+        if (fl.landing) {
+          // The highest landing, where the last flight begins.
+          let mid = -1;
+          fl.rise.forEach((r, k) => {
+            if (k > 0 && r === fl.rise[k - 1] && r > 0) mid = k;
+          });
+          if (mid > 0) places.push({ name: fl.landing, x: (fl.pts[mid - 1][0] + fl.pts[mid][0]) / 2, z: (fl.pts[mid - 1][1] + fl.pts[mid][1]) / 2, r: 7 });
+        }
+        places.push({ name: cliff.name, x: cliff.x, z: (cliff.foot + cliff.head) / 2, r: 12 });
+      } else if (ld) {
         roads.push({ a: { x: 0, z: -R - 2, h: groundY }, b: { x: ld.x0, z: (ld.z0 + ld.z1) / 2, h: footY }, width: 5 });
         roads.push({ a: { x: ld.x0, z: (ld.z0 + ld.z1) / 2, h: footY }, b: { x: cliff.x, z: cliff.foot, h: footY }, width: 5 });
       } else roads.push({ a: { x: 0, z: -R - 2, h: groundY }, b: { x: cliff.x, z: cliff.foot, h: footY }, width: 5 });
-      roads.push({ a: { x: cliff.x, z: cliff.foot, h: footY }, b: { x: cliff.x, z: cliff.head, h: sy }, width: 7, stairs: true });
-      roads.push({ a: { x: cliff.x, z: cliff.head, h: sy }, b: { x: 0, z: front + 2, h: sy }, width: 5 });
-      pieces.push(piece('stairs', cliff.x, (cliff.foot + cliff.head) / 2, 0, 8, cliff.foot - cliff.head, SECT_STYLE[heldBy] ?? style, { solid: false, steps: { from: footY, to: sy } }));
+      if (!fl) {
+        roads.push({ a: { x: cliff.x, z: cliff.foot, h: footY }, b: { x: cliff.x, z: cliff.head, h: sy }, width: 7, stairs: true });
+        roads.push({ a: { x: cliff.x, z: cliff.head, h: sy }, b: { x: 0, z: front + 2, h: sy }, width: 5 });
+        pieces.push(piece('stairs', cliff.x, (cliff.foot + cliff.head) / 2, 0, 8, cliff.foot - cliff.head, SECT_STYLE[heldBy] ?? style, { solid: false, steps: { from: footY, to: sy } }));
+      }
       if (ld) {
         // Level at the stair's foot, paved, with a kerb on its open sides.
         const lz = (ld.z0 + ld.z1) / 2;
@@ -1850,8 +2202,10 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
         pieces.push(piece('kerb', ld.x1, lz, Math.PI / 2, ld.z1 - ld.z0, 0.35, style, { solid: false }));
         places.push({ name: 'The Stair Landing', x: (ld.x0 + ld.x1) / 2, z: lz, r: 7 });
       }
-      places.push({ name: cliff.name, x: cliff.x, z: (cliff.foot + cliff.head) / 2, r: 9 });
-      route.push({ x: cliff.x, z: cliff.foot }, { x: cliff.x, z: cliff.head });
+      if (!fl) {
+        places.push({ name: cliff.name, x: cliff.x, z: (cliff.foot + cliff.head) / 2, r: 9 });
+        route.push({ x: cliff.x, z: cliff.foot }, { x: cliff.x, z: cliff.head });
+      }
     } else {
       // The road climbs gently from the town to the foot of the stairs, and the stairs climb the rest.
       const foot = front + 2 + STAIR_LENGTH;
@@ -1880,7 +2234,43 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
 
   // What only this region has.
   const harbour = HARBOUR[regionId];
-  if (harbour && town) {
+  const cliffHarbour = HARBOUR_CLIFF[regionId];
+  if (harbour && town && cliffHarbour) {
+    // Down the cliff by its stair, two flights and a landing, then a pier out across the flats.
+    const { a, reach, flights, hut } = cliffHarbour;
+    const [top, landing, landed, foot] = flights;
+    const at = (r: number) => ({ x: Math.sin(a) * r, z: Math.cos(a) * r });
+    // The pier is the quay's own stone, 2 m over the water.
+    const pierY = land.waterLevel + 2;
+    const half = (groundY + pierY) / 2;
+    const legs: [number, number, number, number][] = [
+      [R - 2, groundY, top, groundY],
+      [top, groundY, landing, half],
+      [landing, half, landed, half],
+      [landed, half, foot, pierY],
+    ];
+    for (const [r0, h0, r1, h1] of legs.filter(([r0, , r1]) => r1 - r0 > 0.1)) {
+      const p0 = { ...at(r0), h: h0 };
+      const p1 = { ...at(r1), h: h1 };
+      const climbs = Math.abs(h1 - h0) > 0.05;
+      roads.push({ a: p0, b: p1, width: 4, ...(climbs ? { stairs: true } : {}) });
+      if (climbs) pieces.push(piece('stairs', (p0.x + p1.x) / 2, (p0.z + p1.z) / 2, Math.atan2(p0.x - p1.x, p0.z - p1.z), 4.8, r1 - r0, style, { solid: false, steps: { from: h0, to: h1 } }));
+    }
+    const mid = at((foot + reach) / 2);
+    pieces.push(piece('pier', mid.x, mid.z, a, 3.6, reach - foot, style, { solid: false }));
+    decks.push({ x: mid.x, z: mid.z, hw: 1.8, hd: (reach - foot) / 2, rot: a, h: pierY });
+    const end = at(reach);
+    for (const side of [-1, 1]) {
+      const bx = end.x - Math.sin(a) * 6 + Math.cos(a) * side * 4.5;
+      const bz = end.z - Math.cos(a) * 6 - Math.sin(a) * side * 4.5;
+      pieces.push(piece('boat', bx, bz, a, 2.6, 8, style, { solid: true }));
+    }
+    // The fisher's hut on the quay under the cliff, south of the stair, its door to the cliff.
+    const [hx, hz] = hut;
+    pads.push({ x: hx, z: hz, r: 4.5, h: pierY, falloff: 3 });
+    pieces.push(piece('hut', hx, hz, -Math.PI / 2, 7.4, 4.4, style, { storeys: 1, model: 'fisherHut' }));
+    places.push({ name: harbour, x: end.x, z: end.z, r: 8 });
+  } else if (harbour && town) {
     // The harbour: a stone pier out to the nearest deep water, and boats tied up beside it.
     let best = { a: 0, r: 0 };
     for (let a = 0; a < Math.PI * 2 && !best.r; a += Math.PI / 36) {
@@ -1964,8 +2354,9 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     // Out from the town, unless the region's map draws this one from the sect's seat (SEAT_PLAN).
     const viaSeat = SEAT_PLAN[regionId]?.ways?.[w.to];
     const end = { x: Math.sin(w.bearing) * (WAYSTONE_RADIUS + 2), z: Math.cos(w.bearing) * (WAYSTONE_RADIUS + 2) };
-    // Or the town's own plan draws it, all the way from its square (townPlan.ts, ways).
-    const drawn = viaSeat ?? plan?.ways?.[w.to] ?? cityPlan?.ways[w.to];
+    // Or the town's own plan draws it, all the way from its square, or the region's outskirts from
+    // the town's edge (townPlan.ts, ways).
+    const drawn = viaSeat ?? plan?.ways?.[w.to] ?? cityPlan?.ways[w.to] ?? outskirts?.ways?.[w.to];
     const way = drawn ? roadAlong(shapedSoFar(), [...drawn.map(([vx, vz]) => ({ x: vx, z: vz })), end]) : roadOut(shapedSoFar(), from, w.bearing, WAYSTONE_RADIUS + 2);
     roads.push(...way);
     // A village with no wall has lanes, not gates: one runs from its square to where each road out begins.
@@ -1979,14 +2370,15 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     waystones.push({ to: w.to, x, z, r: 4.5, bearing: w.bearing });
     places.push({ name: `The road to ${regionOf(w.to)}`, x, z, r: 7 });
   }
+  carry();
   // The river, and its lake, once the roads are down: clear of the town, the sect, the harbour,
   // where you arrive and the waystones, crossing each road it meets squarely and never running
   // along one (water.ts).
   const waterKeep: Keep[] = [
-    // Not the outskirts' own ground: those buildings were placed on the dry land of the water as it
-    // already ran, so the water keeps its course rather than bending round them.
+    // Not the outskirts' own ground, piers or tracks: those were placed by the water as it already
+    // ran, so the water keeps its course rather than bending round them.
     ...pads.filter((p) => !outskirtPads.has(p)).map((p) => ({ x: p.x, z: p.z, r: p.r + (p.falloff ?? 10) })),
-    ...decks.map((d) => ({ x: d.x, z: d.z, r: d.hd + 10 })),
+    ...decks.filter((d) => !outskirtDecks.has(d)).map((d) => ({ x: d.x, z: d.z, r: d.hd + 10 })),
     ...waystones.map((w) => ({ x: w.x, z: w.z, r: 10 })),
     { x: spawnX, z: spawnZ, r: 14 },
   ];
@@ -2045,12 +2437,14 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     pads.push({ x: e.x, z: e.z, r: 4.5, h: heightAt(shaped, e.x, e.z), falloff: 4 });
     places.push({ name: e.name, x: e.x, z: e.z, r: 7 });
   }
+  // The pools a region's map paints outside its town, filled with its own water.
+  for (const [x, z, r] of outskirts?.lakes ?? []) lakes.push({ x, z, r, bank: 5, bed: land.waterLevel - 1.4 });
   // A city laid from the map has the ponds and pools it paints, and no river of its own.
   for (const [x, z, r] of cityPlan?.lakes ?? []) {
     const h = heightAt(shapedSoFar(), x, z);
     lakes.push({ x, z, r, bank: 5, bed: h - 1.6, surface: h - 0.3 });
   }
-  const river = plan?.water || seatLakes || cityPlan?.lakes.length ? null : layRiver(regionId, land, waterKeep, roads);
+  const river = plan?.water || seatLakes || cityPlan ? null : layRiver(regionId, land, waterKeep, roads.filter((r) => !outskirtRoads.has(r)));
   if (river) {
     rivers.push(river);
     const lake = layLake(regionId, land, river, [...waterKeep, ...roadKeep(roads)]);
@@ -2069,12 +2463,16 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
 
   const twin = CLIFF_FALLS[regionId];
   const shelf = land.shelves?.[0];
-  if (twin && shelf) {
-    const mx = twin.xs.reduce((s, x) => s + x, 0) / twin.xs.length;
+  // Each pool of falls in turn: the first with the outlet and the seat's garden stream, any more (a
+  // fall of its own further along the cliff, Frostpeak's) with only their streams on the shelf.
+  for (const group of twin && shelf ? [twin, ...(twin.more ?? [])] : []) {
+    if (!shelf) break;
+    const first = group === twin;
+    const mx = group.xs.reduce((s, x) => s + x, 0) / group.xs.length;
     const edge = cliffZ(shelf, mx);
     // The pool at their foot: a basin cut into the slope under the cliff, its water just under the
     // lowest of its banks, so it holds what falls into it.
-    const r = Math.max(5, (Math.max(...twin.xs) - Math.min(...twin.xs)) / 2 + 2);
+    const r = Math.max(5, (Math.max(...group.xs) - Math.min(...group.xs)) / 2 + 2);
     const bank = 2.5;
     const before = shapedSoFar();
     let rim = Infinity;
@@ -2085,26 +2483,26 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     lakes.push({ x: mx, z: edge + 7, r, bank, bed: rim - 1.2, surface: rim - 0.3 });
     // On the shelf a stream runs to each fall's lip from where they part: nearer the cliff where a
     // seat's garden stream comes down to them, so the court before its gate hall stays open.
-    const garden = SEAT_PLAN[regionId]?.stream;
+    const garden = first ? SEAT_PLAN[regionId]?.stream : undefined;
     const part = { x: mx, z: edge - (garden ? 8 : 13) };
     const water = { hw: 0.9, bank: 0.9, bed: shelf.top - 0.6, surface: shelf.top - 0.16, stream: true };
-    for (const x of twin.xs) {
+    for (const x of group.xs) {
       const pts = [part, { x: (mx + x) / 2, z: edge - (garden ? 5 : 8) }, { x, z: cliffZ(shelf, x) - 2.2 }];
       rivers.push({ pts, ...water, box: { x0: Math.min(mx, x) - 3, x1: Math.max(mx, x) + 3, z0: edge - 16, z1: edge + 1 } });
     }
-    places.push({ name: twin.name, x: mx, z: edge + 9, r: 9 });
-    const out = twin.outlet;
+    places.push({ name: group.name, x: mx, z: edge + 9, r: 9 });
+    const out = first ? twin!.outlet : undefined;
     if (out) {
       // Level with the pool, dug down through what stands higher on its way.
       const pool = lakes[lakes.length - 1];
-      const level = { hw: 1.1, bank: 3, bed: pool.bed + 0.5, surface: pool.surface, stream: true };
+      const level = { hw: twin!.outletRiver ? 1.8 : 1.1, bank: 3, bed: pool.bed + 0.5, surface: pool.surface, stream: !twin!.outletRiver };
       const pts = [{ x: mx, z: edge + 7 }, ...out.pts.map(([x, z]) => ({ x, z })), { x: out.pond[0], z: out.pond[1] }];
       const xs = pts.map((p) => p.x);
       const zs = pts.map((p) => p.z);
       rivers.push({ pts, ...level, box: { x0: Math.min(...xs) - 5, x1: Math.max(...xs) + 5, z0: Math.min(...zs) - 5, z1: Math.max(...zs) + 5 } });
       const [px, pz, pr] = out.pond;
       lakes.push({ x: px, z: pz, r: pr, bank: 2.5, bed: pool.bed, surface: pool.surface, garden: true });
-      places.push({ name: 'The Washing Stream', x: out.pts[1][0], z: out.pts[1][1], r: 8 });
+      places.push({ name: twin!.outletName ?? 'The Washing Stream', x: out.pts[1][0], z: out.pts[1][1], r: 8 });
     }
     if (garden) {
       // The seat's garden stream (docs/map-sheets): from its pond, down past the gate hall, to where
@@ -2430,12 +2828,23 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     if (p.mark === 'teleport') doors.push({ x: p.x, z: p.z, r: 3.6, teleport: true, name: 'the Teleportation Array' });
   }
   if (town?.venues.includes('market')) doors.push({ x: 0, z: 0, r: town.tier === 'village' ? 3.5 : 3, venue: 'market', name: `${town.name} Market` });
+  // (And any way laid since the roads out that runs onto a bridge.)
+  carry();
   const shaped: LandProfile & Shaped = { ...land, rivers, lakes, pads, roads };
   for (const p of pieces) p.y = p.kind === 'millWheel' ? p.top! - MILL_WHEEL.sunk : p.kind === 'pier' ? (p.top ?? decks[0].h) - 0.5 : p.kind === 'bridge' || p.kind === 'footbridge' ? p.top! - 0.35 : SET_KINDS.has(p.kind) ? p.top! : p.steps ? p.steps.from : heightAt(shaped, p.x, p.z);
+  // A house on stilts keeps its deck (2.4 m up its posts) clear of the water, however deep the bed
+  // under it: in the Thousand Isles' lagoon it stands over water three metres deep.
+  for (const p of pieces) if (p.stilts) p.y = Math.max(p.y, land.waterLevel - 1.6);
+  // A rope bridge hangs between its trees' platforms: it stands at the ground under its two ends, not
+  // in the dip between them.
+  for (const p of pieces) if (p.model?.startsWith('ropeBridge')) {
+    const ends = [-1, 1].map((e) => heightAt(shaped, p.x + Math.sin(p.rot) * e * p.d / 2, p.z + Math.cos(p.rot) * e * p.d / 2));
+    p.y = (ends[0] + ends[1]) / 2;
+  }
   // Nothing stands over open air: where the ground falls away under a piece, its foundation goes
   // down to meet it (a wall along a slope showed a gap of five metres under it).
   for (const p of pieces) {
-    if (NO_FOUNDATION.has(p.kind) || p.stilts) continue;
+    if (NO_FOUNDATION.has(p.kind) || p.stilts || p.sunk) continue;
     const lowest = lowestUnder(shaped, p);
     if (p.y - lowest > 0.15) p.foot = p.y - lowest;
   }
@@ -2504,7 +2913,7 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
   // Where the map paints falls off a cliff, those are the land's falls, and the rim has none.
   const falls: Fall[] = [];
   if (twin && shelf) {
-    for (const x of twin.xs) {
+    for (const x of [twin, ...(twin.more ?? [])].flatMap((g) => g.xs)) {
       const edge = cliffZ(shelf, x);
       const path: Fall['path'] = [];
       for (let z = edge - 2.4; z <= edge + 4.6; z += 0.7) path.push({ x, y: heightAt(shaped, x, z) + 0.35, z });

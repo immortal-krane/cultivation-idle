@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { siteFor } from './site';
+import { builtReach, meets, siteFor } from './site';
 import { alongSegment, wetness } from './terrain';
 import { OUTSKIRTS, rectsOverlap } from './townPlan';
 
@@ -43,9 +43,13 @@ describe.each(ids)('%s outskirts', (regionId) => {
         ...site.landmarks.map((s) => ({ ...s, r: 6, what: s.name })),
         ...site.waystones.map((s) => ({ ...s, r: 3, what: `the waystone to ${s.to}` })),
       ];
+      // What the map stands in the water (an island's pagoda, a pavilion on stilts) is meant to be wet.
+      const wet = new Set(out.buildings.filter((b) => b.inWater).map((b) => b.id));
+      const arches = new Set(out.buildings.filter((b) => b.through).map((b) => b.id));
       for (const p of mine.filter((q) => q.kind !== 'prop' && q.kind !== 'wall' && q.kind !== 'pier' && q.kind !== 'boat')) {
-        expect(wetness(site.land, p.x, p.z).w, `${p.id} in water`).toBe(0);
-        for (const r of site.land.roads ?? []) expect(alongSegment(p.x, p.z, r.a, r.b).d - Math.hypot(p.w, p.d) / 2, `${p.id} on a road`).toBeGreaterThan(-r.width / 2 - 0.5);
+        if (!wet.has(p.id ?? '')) expect(wetness(site.land, p.x, p.z).w, `${p.id} in water`).toBe(0);
+        // An arch stands over its road.
+        if (!arches.has(p.id ?? '')) for (const r of site.land.roads ?? []) expect(alongSegment(p.x, p.z, r.a, r.b).d - Math.hypot(p.w, p.d) / 2, `${p.id} on a road`).toBeGreaterThan(-r.width / 2 - 0.5);
         for (const d of dots) expect(dist(d.x, d.z, p), `${p.id} on ${d.what}`).toBeGreaterThan(d.r);
       }
     });
@@ -53,7 +57,12 @@ describe.each(ids)('%s outskirts', (regionId) => {
     it(`builds nothing of its own on anything else (${edition})`, () => {
       const others = site.pieces.filter((p) => !['tree', 'lantern', 'bridge', 'footbridge', 'stairs'].includes(p.kind));
       for (const p of mine.filter((q) => q.kind !== 'wall')) {
-        for (const o of others) if (o !== p && !(o.kind === 'wall' && o.id?.startsWith(`${regionId}.`))) expect(rectsOverlap(p, o), `${p.id} on ${o.id ?? o.kind} at ${o.x.toFixed(1)}, ${o.z.toFixed(1)}`).toBe(false);
+        // An arch's own stone either side of its way through is part of it.
+        const partOf = (a: typeof p, b: typeof p) => !!a.id && !!b.id && (a.id.startsWith(`${b.id}.`) || b.id.startsWith(`${a.id}.`));
+        // A plank walk may branch off another, or run up onto a deck on stilts.
+        // A giant tree meets its neighbours by its platform; a rope bridge rests on its trees'.
+        const planked = (a: typeof p, b: typeof p) => a.kind === 'pier' && (b.kind === 'pier' || !!b.stilts);
+        for (const o of others) if (o !== p && !partOf(p, o) && !meets(p, o) && !planked(p, o) && !planked(o, p) &&!(o.kind === 'wall' && o.id?.startsWith(`${regionId}.`))) expect(rectsOverlap(builtReach(p), builtReach(o)), `${p.id} on ${o.id ?? o.kind} at ${o.x.toFixed(1)}, ${o.z.toFixed(1)}`).toBe(false);
       }
     });
   }

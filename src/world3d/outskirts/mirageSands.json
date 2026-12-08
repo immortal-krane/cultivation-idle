@@ -141,23 +141,10 @@
   },
   "buildings": [
     {
-      "id": "mirageSands.venue1",
-      "type": "hut",
-      "model": "wineShop",
-      "x": 76.1,
-      "z": 22.5,
-      "rot": -90,
-      "size": [
-        7.5,
-        5.4
-      ],
-      "edition": "all"
-    },
-    {
       "id": "mirageSands.shrine2",
       "type": "shrine",
       "x": 50,
-      "z": 25,
+      "z": 31,
       "rot": -90,
       "edition": "all"
     },
@@ -467,6 +454,117 @@
         6.3
       ],
       "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.pagoda",
+      "type": "hut",
+      "model": "oasisPagoda",
+      "x": 88,
+      "z": 12,
+      "rot": 0,
+      "size": [
+        10,
+        10
+      ],
+      "edition": "all",
+      "name": "The Oasis Pagoda",
+      "inWater": "island"
+    },
+    {
+      "id": "mirageSands.map.pavilion",
+      "type": "hut",
+      "model": "waterPavilion",
+      "x": 80,
+      "z": 31,
+      "rot": 180,
+      "size": [
+        10,
+        8
+      ],
+      "edition": "all",
+      "name": "The Water Pavilion",
+      "inWater": "stilts"
+    },
+    {
+      "id": "mirageSands.map.gate",
+      "type": "hut",
+      "model": "duneGate",
+      "x": 40,
+      "z": 26,
+      "rot": -75,
+      "size": [
+        14,
+        3
+      ],
+      "edition": "all",
+      "name": "The Gate of Dunes",
+      "through": 3.4
+    },
+    {
+      "id": "mirageSands.map.ruin1",
+      "type": "hut",
+      "model": "ruinedTower",
+      "x": 26,
+      "z": -62,
+      "rot": 0,
+      "size": [
+        7,
+        7
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.ruin2",
+      "type": "hut",
+      "model": "ruinedTower",
+      "x": 46,
+      "z": -100,
+      "rot": 30,
+      "size": [
+        7,
+        7
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.ruin3",
+      "type": "hut",
+      "model": "ruinedTower",
+      "x": 92,
+      "z": -58,
+      "rot": -20,
+      "size": [
+        7,
+        7
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.ruin4",
+      "type": "hut",
+      "model": "ruinedTower",
+      "x": -36,
+      "z": -88,
+      "rot": 10,
+      "size": [
+        7,
+        7
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.caravan",
+      "type": "hut",
+      "model": "earthHouse",
+      "x": -100,
+      "z": 0,
+      "rot": 90,
+      "size": [
+        8.2,
+        6.3
+      ],
+      "edition": "all",
+      "name": "The Caravan Stop"
     }
   ],
   "extras": [
@@ -487,6 +585,386 @@
       "z": 93.3,
       "rot": 0,
       "edition": "steam"
+    },
+    {
+      "id": "mirageSands.map.boardwalk",
+      "kind": "pier",
+      "x": 71.5,
+      "z": 13.5,
+      "rot": 93.01,
+      "length": 20.03,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.boardwalkBranch",
+      "kind": "pier",
+      "x": 75.5,
+      "z": 19.5,
+      "rot": 15.26,
+      "length": 12.4,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.well1",
+      "kind": "prop",
+      "model": "villageWell",
+      "x": 56,
+      "z": 20,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.well2",
+      "kind": "prop",
+      "model": "villageWell",
+      "x": 56,
+      "z": 23.5,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.well3",
+      "kind": "prop",
+      "model": "villageWell",
+      "x": 56,
+      "z": 27,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.well4",
+      "kind": "prop",
+      "model": "villageWell",
+      "x": 59.5,
+      "z": 20,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.well5",
+      "kind": "prop",
+      "model": "villageWell",
+      "x": 59.5,
+      "z": 23.5,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.well6",
+      "kind": "prop",
+      "model": "villageWell",
+      "x": 59.5,
+      "z": 27,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.well7",
+      "kind": "prop",
+      "model": "villageWell",
+      "x": 63,
+      "z": 20,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.well8",
+      "kind": "prop",
+      "model": "villageWell",
+      "x": 63,
+      "z": 23.5,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.well9",
+      "kind": "prop",
+      "model": "villageWell",
+      "x": 63,
+      "z": 27,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm1",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 112.0,
+      "z": 16.0,
+      "rot": 0,
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm2",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 110.17,
+      "z": 25.18,
+      "rot": 0,
+      "scale": 1.08,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm3",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 104.97,
+      "z": 32.97,
+      "rot": 0,
+      "scale": 1.16,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm4",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 97.18,
+      "z": 38.17,
+      "rot": 0,
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm5",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 88.0,
+      "z": 40.0,
+      "rot": 0,
+      "scale": 1.08,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm6",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 78.82,
+      "z": 38.17,
+      "rot": 0,
+      "scale": 1.16,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm7",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 64.0,
+      "z": 16.0,
+      "rot": 0,
+      "scale": 1.16,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm8",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 65.83,
+      "z": 6.82,
+      "rot": 0,
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm9",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 71.03,
+      "z": -0.97,
+      "rot": 0,
+      "scale": 1.08,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm10",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 78.82,
+      "z": -6.17,
+      "rot": 0,
+      "scale": 1.16,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm11",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 88.0,
+      "z": -8.0,
+      "rot": 0,
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm12",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 97.18,
+      "z": -6.17,
+      "rot": 0,
+      "scale": 1.08,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm13",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 104.97,
+      "z": -0.97,
+      "rot": 0,
+      "scale": 1.16,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm14",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 110.17,
+      "z": 6.82,
+      "rot": 0,
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm15",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": -6,
+      "z": -34,
+      "rot": 0,
+      "scale": 1,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm16",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 8,
+      "z": -34,
+      "rot": 0,
+      "scale": 1,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm17",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": -30,
+      "z": 34,
+      "rot": 0,
+      "scale": 1,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.palm18",
+      "kind": "tree",
+      "model": "datePalm",
+      "x": 30,
+      "z": 36,
+      "rot": 0,
+      "scale": 1,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.court1",
+      "kind": "wall",
+      "x": 49.0,
+      "z": -94.0,
+      "rot": 0.0,
+      "length": 10.0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.court2",
+      "kind": "wall",
+      "x": 63.5,
+      "z": -94.0,
+      "rot": 0.0,
+      "length": 7.0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.court3",
+      "kind": "wall",
+      "x": 42.0,
+      "z": -84.0,
+      "rot": -90.0,
+      "length": 8.0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.court4",
+      "kind": "wall",
+      "x": 42.0,
+      "z": -71.0,
+      "rot": -90.0,
+      "length": 6.0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.court5",
+      "kind": "wall",
+      "x": 52.0,
+      "z": -66.0,
+      "rot": 0.0,
+      "length": 8.0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.court6",
+      "kind": "wall",
+      "x": 52.0,
+      "z": -80.0,
+      "rot": -90.0,
+      "length": 8.0,
+      "edition": "all"
+    },
+    {
+      "id": "mirageSands.map.court7",
+      "kind": "wall",
+      "x": 70.0,
+      "z": -72.0,
+      "rot": 0.0,
+      "length": 8.0,
+      "edition": "all"
+    }
+  ],
+  "lakes": [
+    [
+      88,
+      16,
+      20
+    ]
+  ],
+  "paths": [
+    {
+      "id": "mirageSands.map.oasisLane",
+      "points": [
+        [
+          18,
+          32
+        ],
+        [
+          40,
+          26
+        ],
+        [
+          56,
+          18
+        ],
+        [
+          62,
+          14
+        ]
+      ],
+      "width": 3,
+      "edition": "all",
+      "heights": [
+        0,
+        0,
+        0,
+        0
+      ]
     }
   ]
 }

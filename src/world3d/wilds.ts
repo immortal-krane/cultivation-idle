@@ -428,13 +428,13 @@ export interface Fall {
 
 /** Which regions have a fall, and of what. The marsh and the battlefield are too flat for one. */
 export const FALLS: Record<string, { lava?: boolean; up?: boolean; at?: number }> = {
-  // The foothills' falls come off the cliff inside the land (site.ts, Twin Falls), not down the rim.
-  frostpeak: {},
+  // The foothills', Frostpeak's, Kunlun's and Soul Valley's falls come off the cliff inside the land (site.ts, CLIFF_FALLS), not down the rim.
   venomJungle: {},
-  leviathanCoast: {},
+  // Leviathan Coast's comes down the north-west, the high falls at its river's head; the east is sea (docs/map-sheets/leviathan-coast.md, 8).
+  leviathanCoast: { at: Math.atan2(-60, -170) },
   emberWastes: { lava: true },
-  soulValley: { up: true },
-  kunlun: {},
+  // The Ghostlight Fens' is Mistfall, off the north cliffs above the fen (docs/map-sheets/ghostlight-fens.md, 8).
+  ghostlightFens: { at: Math.PI },
   cloudpiercer: {},
   southernWilds: {},
   // Red Dust's comes down the cliffs below Kunlun, north-east, into its pool (docs/map-sheets/red-dust.md, 11).

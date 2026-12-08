@@ -15,7 +15,10 @@ import type { Keep } from './wilds';
  * Seeded like everything else here: the same river in the same place on every visit.
  */
 
-/** Each region's water: the river's half-width, and whether a lake sits on it. */
+/**
+ * Each region's water: the river's half-width, and whether a lake sits on it. Cloudpiercer has none:
+ * its monastery stands on a saddle of rock over a sea of cloud (docs/map-sheets/cloudpiercer.md).
+ */
 const WATER_OF: Record<string, { hw: number; lake: boolean }> = {
   azureFoothills: { hw: 4.5, lake: true },
   blackwindMarsh: { hw: 6, lake: true },
@@ -31,7 +34,6 @@ const WATER_OF: Record<string, { hw: number; lake: boolean }> = {
   mirageSands: { hw: 2.5, lake: true },
   thousandIsles: { hw: 4, lake: false },
   ghostlightFens: { hw: 6, lake: true },
-  cloudpiercer: { hw: 3, lake: false },
   southernWilds: { hw: 5, lake: true },
 };
 

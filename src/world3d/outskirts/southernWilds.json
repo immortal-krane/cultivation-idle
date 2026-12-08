@@ -477,7 +477,241 @@
         8.3
       ],
       "edition": "steam"
+    },
+    {
+      "id": "southernWilds.map.redCordTower",
+      "type": "hut",
+      "model": "redCordTower",
+      "x": 16,
+      "z": 106,
+      "rot": 180,
+      "size": [
+        8,
+        8
+      ],
+      "name": "The Red Cord Tower",
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.causewayTower",
+      "type": "hut",
+      "model": "causewayTower",
+      "x": 86,
+      "z": 42,
+      "rot": -90,
+      "size": [
+        6.4,
+        6.4
+      ],
+      "name": "The Causeway Tower",
+      "edition": "all"
     }
   ],
-  "extras": []
+  "extras": [
+    {
+      "id": "southernWilds.map.banyanMarket",
+      "kind": "prop",
+      "x": -25,
+      "z": -5,
+      "rot": 0,
+      "model": "banyan",
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.banyanLane",
+      "kind": "prop",
+      "x": -26,
+      "z": 26,
+      "rot": 30,
+      "model": "banyan",
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.banyanEast",
+      "kind": "prop",
+      "x": 24,
+      "z": -16,
+      "rot": 15,
+      "model": "banyan",
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.trappersTree",
+      "kind": "prop",
+      "x": -84,
+      "z": -25,
+      "rot": 0,
+      "model": "canopyTree",
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.westTree",
+      "kind": "prop",
+      "x": -84,
+      "z": 25,
+      "rot": 0,
+      "model": "canopyTree",
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.trappersBridge",
+      "kind": "prop",
+      "x": -84,
+      "z": 0,
+      "rot": 0,
+      "model": "ropeBridgeLong",
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.tannersTree",
+      "kind": "prop",
+      "x": -122,
+      "z": -8,
+      "rot": 0,
+      "model": "canopyTree",
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.wisteria1",
+      "kind": "tree",
+      "x": 40,
+      "z": -28,
+      "rot": 0,
+      "model": "wisteria",
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.wisteria2",
+      "kind": "tree",
+      "x": 44,
+      "z": 10,
+      "rot": 0,
+      "model": "wisteria",
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.wisteria3",
+      "kind": "tree",
+      "x": 6,
+      "z": -34,
+      "rot": 0,
+      "model": "wisteria",
+      "scale": 1.0,
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.fallsAbutmentN",
+      "kind": "prop",
+      "x": 10.6,
+      "z": 68,
+      "rot": 0,
+      "model": "bridgehead",
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.fallsAbutmentS",
+      "kind": "prop",
+      "x": 12.4,
+      "z": 95,
+      "rot": 0,
+      "model": "bridgehead",
+      "edition": "all"
+    }
+  ],
+  "paths": [
+    {
+      "id": "southernWilds.map.elderTrailIn",
+      "points": [
+        [
+          14,
+          0
+        ],
+        [
+          40,
+          -2
+        ],
+        [
+          50,
+          -10
+        ]
+      ],
+      "width": 3,
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.elderTrailOut",
+      "points": [
+        [
+          68,
+          -6
+        ],
+        [
+          71,
+          10
+        ],
+        [
+          76,
+          24
+        ],
+        [
+          78,
+          40
+        ]
+      ],
+      "width": 3,
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.causeway",
+      "points": [
+        [
+          16,
+          40
+        ],
+        [
+          30,
+          50
+        ],
+        [
+          52,
+          50
+        ],
+        [
+          80,
+          44
+        ]
+      ],
+      "width": 3,
+      "edition": "all"
+    },
+    {
+      "id": "southernWilds.map.fallsPath",
+      "points": [
+        [
+          2,
+          32
+        ],
+        [
+          6,
+          52
+        ],
+        [
+          10,
+          66
+        ],
+        [
+          12,
+          97
+        ],
+        [
+          16,
+          101
+        ]
+      ],
+      "width": 3,
+      "edition": "all"
+    }
+  ]
 }

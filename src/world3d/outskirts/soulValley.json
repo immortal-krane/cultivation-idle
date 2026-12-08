@@ -36,8 +36,8 @@
         45.93
       ],
       [
-        -31.68,
-        -113.41
+        -39.9,
+        -109.11
       ],
       [
         21.69,
@@ -318,7 +318,331 @@
       "z": 94.6,
       "rot": 180,
       "edition": "steam"
+    },
+    {
+      "id": "soulValley.map.westStarHall",
+      "type": "hut",
+      "model": "starHall",
+      "x": -44,
+      "z": -54,
+      "rot": 0,
+      "size": [
+        14,
+        7
+      ],
+      "name": "The West Star Hall",
+      "edition": "all",
+      "ground": 8.2
+    },
+    {
+      "id": "soulValley.map.eastStarHall",
+      "type": "hut",
+      "model": "starHall",
+      "x": 44,
+      "z": -54,
+      "rot": 0,
+      "size": [
+        14,
+        7
+      ],
+      "name": "The East Star Hall",
+      "edition": "all",
+      "ground": 8.2
+    },
+    {
+      "id": "soulValley.map.starTower",
+      "type": "hut",
+      "model": "starTower",
+      "x": 95,
+      "z": 18,
+      "rot": -90,
+      "size": [
+        5,
+        5
+      ],
+      "name": "The Star-Watching Tower",
+      "edition": "all"
     }
   ],
-  "extras": []
+  "extras": [
+    {
+      "id": "soulValley.map.spire1",
+      "kind": "prop",
+      "model": "rockSpireTall",
+      "x": -72,
+      "z": -122,
+      "rot": -143,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.spire2",
+      "kind": "prop",
+      "model": "rockSpireTall",
+      "x": 70,
+      "z": -108,
+      "rot": -106,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.spire3",
+      "kind": "prop",
+      "model": "rockSpireTall",
+      "x": -122,
+      "z": -60,
+      "rot": -69,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.spire4",
+      "kind": "prop",
+      "model": "rockSpireTall",
+      "x": 120,
+      "z": -60,
+      "rot": -32,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.spire5",
+      "kind": "prop",
+      "model": "rockSpire",
+      "x": -125,
+      "z": 5,
+      "rot": 5,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.spire6",
+      "kind": "prop",
+      "model": "rockSpireTall",
+      "x": 118,
+      "z": 48,
+      "rot": 42,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.spire7",
+      "kind": "prop",
+      "model": "rockSpire",
+      "x": -25,
+      "z": -20,
+      "rot": 79,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.spire8",
+      "kind": "prop",
+      "model": "rockSpire",
+      "x": 30,
+      "z": -22,
+      "rot": 116,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.spire9",
+      "kind": "prop",
+      "model": "rockSpire",
+      "x": -26,
+      "z": 63,
+      "rot": 153,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.spire10",
+      "kind": "prop",
+      "model": "rockSpire",
+      "x": 31,
+      "z": 65,
+      "rot": -170,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.spire11",
+      "kind": "prop",
+      "model": "rockSpire",
+      "x": 28,
+      "z": 86,
+      "rot": -133,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.spire12",
+      "kind": "prop",
+      "model": "rockSpire",
+      "x": -27,
+      "z": 96,
+      "rot": -96,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.crack1",
+      "kind": "prop",
+      "model": "soulCrack",
+      "x": -35,
+      "z": 15,
+      "rot": 25,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.crack2",
+      "kind": "prop",
+      "model": "soulCrack",
+      "x": -30,
+      "z": 42,
+      "rot": -15,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.crack3",
+      "kind": "prop",
+      "model": "soulCrack",
+      "x": -40,
+      "z": 72,
+      "rot": 35,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.crack4",
+      "kind": "prop",
+      "model": "soulCrack",
+      "x": 18,
+      "z": 32,
+      "rot": 40,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.crack5",
+      "kind": "prop",
+      "model": "soulCrack",
+      "x": 42,
+      "z": 10,
+      "rot": 70,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.crack6",
+      "kind": "prop",
+      "model": "soulCrack",
+      "x": 60,
+      "z": 42,
+      "rot": 20,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.crack7",
+      "kind": "prop",
+      "model": "soulCrack",
+      "x": 76,
+      "z": 56,
+      "rot": -25,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.crack8",
+      "kind": "prop",
+      "model": "soulCrack",
+      "x": 50,
+      "z": -6,
+      "rot": -60,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.crack9",
+      "kind": "prop",
+      "model": "soulCrack",
+      "x": 70,
+      "z": -52,
+      "rot": 15,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.crack10",
+      "kind": "prop",
+      "model": "soulCrack",
+      "x": 94,
+      "z": -26,
+      "rot": 30,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.crack11",
+      "kind": "prop",
+      "model": "soulCrack",
+      "x": -30,
+      "z": -34,
+      "rot": 5,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.crack12",
+      "kind": "prop",
+      "model": "soulCrack",
+      "x": 20,
+      "z": -40,
+      "rot": -30,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.blossom1",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": -15,
+      "z": 58,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.blossom2",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": -18,
+      "z": 72,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.blossom3",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": 15,
+      "z": 56,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.blossom4",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": 18,
+      "z": 74,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.blossom5",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": -14,
+      "z": 86,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.blossom6",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": 14,
+      "z": 94,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "soulValley.map.blossom7",
+      "kind": "tree",
+      "model": "plumBlossom",
+      "x": -13,
+      "z": 108,
+      "rot": 0,
+      "edition": "all"
+    }
+  ]
 }
