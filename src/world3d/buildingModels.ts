@@ -74,6 +74,9 @@ export const SIGN_AT: Partial<Record<string, SignAt>> = {
   // A seat's gate hall (art/blender/gateHall.py): the dark board on the stone over the arch; the
   // sect's emblem on the plain middle bay of the upper storey's front, over its gallery.
   gateHall: { up: 0.347, forward: 0.487, board: [4.2, 0.8], emblemUp: 0.767, emblemForward: 0.228, emblemSize: 2 },
+  // The Blood Moon Palace's main hall (art/blender/palaceHall.py): the dark board over the second
+  // storey's door, above the gallery; the sect's emblem on the top storey's front, between its windows.
+  palaceHall: { up: 0.521, forward: 0.202, board: [5, 1.1], emblemUp: 0.705, emblemForward: 0.09, emblemSize: 2 },
   // A road's waystone: the tall blank panel on the tablet's face, close against the stone.
   waystone: { up: 0.5, forward: 0.05, board: [0.75, 1.6] },
 };
@@ -100,7 +103,13 @@ export const SIGN_AT: Partial<Record<string, SignAt>> = {
  */
 const EAVES = 2;
 /** Across, and front to back where it differs. */
-const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gateHall: 0.6, greatPagoda: [1.99, 2.75], sectPavilion: [1.57, 2.29], stoneTower: 1.57, pineKnoll: [2.08, 0.22], gate: 1.4, gatehouse: [5, 1.56], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.3, 0.94], chimney: 0.6, waystone: [0.64, 0.5], boat: 0, hut: 1.1, stiltHut: [0.6, 2], wellPavilion: 1.12, shophouse: [0.46, 2.5], smithy: 1.4, inn: [0.8, 1.2], snowLodge: [2, 3.2], mountainTemple: [2, 0.2], granary: [1.13, 1.84], watchtower: 0.91, memorialArch: [2.62, 0.8] };
+const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gateHall: 0.6, greatPagoda: [1.99, 2.75], sectPavilion: [1.57, 2.29], stoneTower: 1.57, pineKnoll: [2.08, 0.22], gate: 1.4, gatehouse: [5, 1.56], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.3, 0.94], chimney: 0.6, waystone: [0.64, 0.5], boat: 0, hut: 1.1, stiltHut: [0.6, 2], wellPavilion: 1.12, shophouse: [0.46, 2.5], smithy: 1.4, inn: [0.8, 1.2], snowLodge: [2, 3.2], mountainTemple: [2, 0.2], granary: [1.13, 1.84], watchtower: 0.91, memorialArch: [2.62, 0.8],
+  // The Blood Moon Palace (art/blender/palace*.py), each built to the size its plot is: only the
+  // gate's lanterns and caps, a tower's lanterns and a hall's eaves reach past it.
+  palaceHall: [0, 0.05], moonGate: [0.4, 1.44], palaceTower: 0.56, palaceSideHall: [0.61, 0.28], bloodAltar: 0, lanternBridge: [0, 0.19],
+  // Red Dust City (art/blender/redcity.py): a pagoda's terrace, a tower's stone foot and the gate's
+  // stone body are their footprints; the stairs, eaves and lanterns reach past.
+  cityPagoda: [0.46, 1.64], cityPagodaWest: [1.26, 2.04], cityGate: [0.6, 1.2], marketTower: 1.06, wallTower: 1.46, tollTower: 2.26 };
 /**
  * The props (docs/PROPS-PLACEMENT.md): each fills its footprint exactly, and is its own wood, stone
  * and bronze in every town.
@@ -125,6 +134,8 @@ const SKY_LIGHT_OF: Record<string, number> = {
   // A sect's seat (docs/map-sheets): a gate hall that is stone to half its height (from the court
   // behind it, its shaded face was a black wall), a tower of stone, a knoll of rock under dark needles.
   gateHall: 3, stoneTower: 3, pineKnoll: 3,
+  // The Blood Moon Palace's dark stone and the bridge's dark planks, in the dim marsh.
+  moonGate: 2, palaceTower: 2, bloodAltar: 2, lanternBridge: 3,
 };
 export const skyLightOf = (name: string): number => (PROPS.has(name) ? PROP_SKY_LIGHT : SKY_LIGHT_OF[name] ?? 1);
 export const eavesOf = (name: string): [number, number] => {
@@ -266,7 +277,8 @@ export const turnOf = (name: string): number => TURN_OF[name] ?? 0;
  * A model that floats, and how far its keel sits under the water in metres: it stands on the water,
  * not on the ground under its piece.
  */
-const AFLOAT_OF: Partial<Record<string, number>> = { boat: 0.6 };
+// The lantern bridge's posts stand a metre into the Moon Water, its deck level with the shore.
+const AFLOAT_OF: Partial<Record<string, number>> = { boat: 0.6, lanternBridge: 1 };
 export const afloat = (name: string): number | null => AFLOAT_OF[name] ?? null;
 
 /** The colours the reference pictures were painted in: the Azure Foothills'. */
@@ -353,7 +365,11 @@ export function coloursFor(p: Piece, name: string): Style {
  * wood wherever they stand, a memorial arch, which is pale stone in every city, and a great pine
  * on its knoll, which is rock, bark and needles.
  */
-const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chimney', 'boat', 'thatchCottage', 'bambooHouse', 'earthHouse', 'fisherHut', 'memorialArch', 'pineKnoll']);
+const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chimney', 'boat', 'thatchCottage', 'bambooHouse', 'earthHouse', 'fisherHut', 'memorialArch', 'pineKnoll',
+  // The Blood Moon Palace, red and black as the map paints it, and its bridge (art/blender/palace.py).
+  'palaceHall', 'moonGate', 'palaceTower', 'palaceSideHall', 'bloodAltar', 'lanternBridge',
+  // Red Dust City's great buildings, white and slate as the map paints them (art/blender/redcity.py).
+  'cityPagoda', 'cityPagodaWest', 'marketTower', 'cityGate', 'wallTower', 'tollTower']);
 export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
 /** Colours a model keeps in every place, nearer which a pixel is left alone: a bell's bronze. */
 export const keptColours = (name: string): string[] => PAINTED_OF[name]?.keep ?? [];

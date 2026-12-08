@@ -43,7 +43,7 @@ describe.each(ids)('%s outskirts', (regionId) => {
         ...site.landmarks.map((s) => ({ ...s, r: 6, what: s.name })),
         ...site.waystones.map((s) => ({ ...s, r: 3, what: `the waystone to ${s.to}` })),
       ];
-      for (const p of mine.filter((q) => q.kind !== 'prop' && q.kind !== 'wall')) {
+      for (const p of mine.filter((q) => q.kind !== 'prop' && q.kind !== 'wall' && q.kind !== 'pier' && q.kind !== 'boat')) {
         expect(wetness(site.land, p.x, p.z).w, `${p.id} in water`).toBe(0);
         for (const r of site.land.roads ?? []) expect(alongSegment(p.x, p.z, r.a, r.b).d - Math.hypot(p.w, p.d) / 2, `${p.id} on a road`).toBeGreaterThan(-r.width / 2 - 0.5);
         for (const d of dots) expect(dist(d.x, d.z, p), `${p.id} on ${d.what}`).toBeGreaterThan(d.r);

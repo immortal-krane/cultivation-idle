@@ -194,6 +194,8 @@ export interface Site {
   spawn: { x: number; z: number; facing: number };
   /** The way from where you arrive to the sect's courtyard, for the tests to walk. */
   route: { x: number; z: number }[];
+  /** How far north the townsfolk walk the main street, where something stands at its head (CITY_PLAN). */
+  streetNorth?: number;
   /** The wilds (M19.5): roads out, landmarks, gathering spots, secrets. */
   waystones: Waystone[];
   landmarks: LandmarkSpot[];
@@ -379,6 +381,209 @@ const PLOT_OF: Record<string, { w?: number; d?: number; aside?: number; kind?: P
 };
 
 /**
+ * A walled city laid out from its place on the world map (docs/map-sheets/red-dust.md), in place of
+ * the rule's square: its wall and gates, the great buildings the map paints over its roofs, its
+ * venues and shops, and blocks of houses between its streets. Metres as built, the square at the
+ * origin, +z south. You still arrive outside the south gate and walk up the main street into the
+ * square, where the market's stalls stand as every city's do.
+ */
+interface CityPlan {
+  /** The wall's west, north, east and south lines. */
+  wall: [number, number, number, number];
+  /** Each gate: where it stands in the wall, the way its arch runs, its footprint, its model, and the half-width of the way through. */
+  gates: { x: number; z: number; rot: number; w: number; d: number; way: number; model?: string }[];
+  /** The towers along the wall, facing out. */
+  towers: [number, number, number][];
+  /** What stands over the roofs: pagodas, a tower over the market. */
+  great: { kind: PieceKind; model: string; x: number; z: number; rot: number; w: number; d: number; storeys: number }[];
+  /** Where each venue stands and which way its door faces. */
+  venues: Partial<Record<Exclude<VenueKind, 'market'>, [number, number, number]>>;
+  /** Shops on the main street, each drawn by its model. */
+  shops: { model: string; x: number; z: number; rot: number; w: number; d: number }[];
+  /** The streets, each a line and a width: drawn on the ground, and kept clear of houses. */
+  streets: { points: [number, number][]; width: number }[];
+  /** Ground no house is built on: the square. */
+  open: [number, number, number, number][];
+  /** The rows of houses between the streets: how far south each stands, and which way it faces. */
+  rows: [number, number][];
+  /** Where a house may stand along a row, west to east, and the gap between two. */
+  cols: { from: number; to: number; step: number };
+  /** Lanterns hung over the streets. */
+  lanterns: [number, number, number][];
+  /** The roads out, by the region each leads to: from its gate to where the plain road begins. */
+  ways: Record<string, [number, number][]>;
+  /** Tracks that lead nowhere else. */
+  paths: { points: [number, number][]; width: number }[];
+  /** Ponds and pools the map paints: where, and how wide. */
+  lakes: [number, number, number][];
+  /** The way the tests walk, after the square: along the streets and out of a gate. */
+  route: [number, number][];
+  /** How far north of the square the townsfolk walk the main street, short of what stands at its head. */
+  north: number;
+}
+
+const CITY_PLAN: Record<string, CityPlan> = {
+  // Red Dust City (docs/map-sheets/red-dust.md): wider than it is deep, its south gate a little west
+  // of the wall's middle as painted, the two pagodas behind the Market Tower at the square's head.
+  redDust: {
+    wall: [-70, -44, 96, 42],
+    gates: [
+      { x: 0, z: 42, rot: 0, w: 20, d: 10, way: 2.4, model: 'cityGate' },
+      { x: 40, z: -44, rot: FACE_NORTH, w: 15.5, d: 6.2, way: 2.8 },
+      { x: -70, z: 0, rot: FACE_WEST, w: 15.5, d: 6.2, way: 2.8 },
+      { x: 96, z: 0, rot: FACE_EAST, w: 15.5, d: 6.2, way: 2.8 },
+    ],
+    towers: [
+      [-70, -44, FACE_NORTH], [96, -44, FACE_NORTH], [-70, 42, 0], [96, 42, 0],
+      [-36, -44, FACE_NORTH], [70, -44, FACE_NORTH], [-36, 42, 0], [70, 42, 0],
+      [-70, -24, FACE_WEST], [-70, 22, FACE_WEST], [96, -24, FACE_EAST], [96, 22, FACE_EAST],
+    ],
+    great: [
+      { kind: 'pagoda', model: 'cityPagoda', x: 17, z: -31, rot: 0, w: 18, d: 18, storeys: 5 },
+      { kind: 'pagoda', model: 'cityPagodaWest', x: -15, z: -32, rot: 0, w: 14, d: 14, storeys: 4 },
+      { kind: 'hall', model: 'marketTower', x: 0, z: -15.5, rot: 0, w: 10, d: 10, storeys: 3 },
+    ],
+    venues: { auction: [31, -12.5, 0], restaurant: [-25, 10.6, FACE_NORTH], teahouse: [25, 10.6, FACE_NORTH] },
+    shops: [
+      { model: 'inn', x: -12.4, z: 29.6, rot: FACE_EAST, w: 11.8, d: 8.2 },
+      { model: 'wineShop', x: 11.4, z: 29.6, rot: FACE_WEST, w: 7.5, d: 5.4 },
+    ],
+    streets: [
+      { points: [[-66, 0], [92, 0]], width: 12 },
+      { points: [[0, 40], [0, -8]], width: 12 },
+      { points: [[40, -40], [40, 38]], width: 8 },
+      { points: [[-36, -40], [-36, 38]], width: 8 },
+      { points: [[70, -40], [70, 38]], width: 6 },
+      { points: [[-66, -24], [92, -24]], width: 6 },
+      { points: [[-66, 22], [92, 22]], width: 6 },
+    ],
+    open: [[-17, -10, 17, 14]],
+    rows: [[-38.8, FACE_NORTH], [-30.4, 0], [-17.6, FACE_NORTH], [-10, 0], [9.2, FACE_NORTH], [15.8, 0], [28.2, FACE_NORTH], [36, 0]],
+    cols: { from: -68, to: 94, step: 1.4 },
+    lanterns: [[-3.9, 37, FACE_EAST], [3.9, 37, FACE_WEST], [-3.9, 24, FACE_EAST], [3.9, 24, FACE_WEST], [-3.9, 17, FACE_EAST], [3.9, 17, FACE_WEST],
+      [-30, -3.9, 0], [-50, -3.9, 0], [30, 3.9, FACE_NORTH], [52, 3.9, FACE_NORTH], [76, -3.9, 0]],
+    ways: {
+      fallenBattlefield: [[0, 50], [-5, 58], [8, 72], [14, 88], [3, 100]],
+      blackwindMarsh: [[-5, 58], [-40, 60], [-72, 58]],
+      azureFoothills: [[-78, 0], [-86, -12], [-92, -30]],
+      frostpeak: [[40, -50], [42, -72]],
+      emberWastes: [[102, 0]],
+      kunlun: [[102, -2], [106, -24]],
+    },
+    paths: [{ points: [[104, 6], [116, 38], [114, 66]], width: 5 }],
+    lakes: [[-100, 98, 10], [89, -103, 9]],
+    route: [[0, 1], [40, 1], [40, -52]],
+    north: -7,
+  },
+};
+
+/** A city laid from its plan (CITY_PLAN), in the town's own frame like every town. */
+function layCity(town: SettlementDef, style: Style, regionId: string, c: CityPlan): { pieces: Piece[]; places: Place[] } {
+  const pieces: Piece[] = [];
+  const places: Place[] = [];
+  const look = TOWN_LOOK[regionId];
+  const own = (v: number) => v / BUILD_SCALE;
+  // A piece written in metres as built, laid in the town's frame (grownTown grows it back).
+  const add = (kind: PieceKind, x: number, z: number, rot: number, w: number, d: number, extra: Partial<Piece> = {}) => {
+    const p = piece(kind, own(x), own(z), rot, own(w), own(d), style, extra);
+    pieces.push(p);
+    return p;
+  };
+  // The market, as every city's: stalls either side of the street through the square.
+  if (town.venues.includes('market')) {
+    for (const sx of [-6, 6]) for (const sz of [-4, 4]) pieces.push(piece('stall', sx, sz, sx < 0 ? FACE_EAST : FACE_WEST, 3, 2, style, { venue: 'market' }));
+    places.push({ name: `${town.name} Market`, x: 0, z: 0, r: 9, venue: 'market' });
+  }
+  // The wall, open where each gate stands in it.
+  const [x0, z0, x1, z1] = c.wall;
+  const side = (ax: number, az: number, bx: number, bz: number) => {
+    const along = ax === bx ? 'z' : 'x';
+    const lo = along === 'x' ? Math.min(ax, bx) : Math.min(az, bz);
+    const hi = along === 'x' ? Math.max(ax, bx) : Math.max(az, bz);
+    const gaps = c.gates
+      .filter((g) => (along === 'x' ? Math.abs(g.z - az) < 0.5 : Math.abs(g.x - ax) < 0.5))
+      .map((g) => [(along === 'x' ? g.x : g.z) - g.w / 2 + 0.5, (along === 'x' ? g.x : g.z) + g.w / 2 - 0.5] as const)
+      .sort((a, b) => a[0] - b[0]);
+    let from = lo;
+    for (const [g0, g1] of [...gaps, [hi, hi] as const]) {
+      if (g0 > from) pieces.push(along === 'x' ? wall(own(from), own(az), own(g0), own(az), style) : wall(own(ax), own(from), own(ax), own(g0), style));
+      from = g1;
+    }
+  };
+  side(x0, z1, x1, z1);
+  side(x0, z0, x1, z0);
+  side(x0, z0, x0, z1);
+  side(x1, z0, x1, z1);
+  // The gatehouses, and the solid stone either side of each one's way through.
+  for (const g of c.gates) {
+    add('gatehouse', g.x, g.z, g.rot, g.w, g.d, { solid: false, model: g.model });
+    const pw = g.w / 2 - g.way;
+    for (const s of [-1, 1]) {
+      const at = local(g.x, g.z, g.rot, s * (g.way + pw / 2), 0);
+      add('post', at.x, at.z, g.rot, pw, g.d);
+    }
+  }
+  for (const [x, z, rot] of c.towers) add('tower', x, z, rot, 8, 8, { model: 'wallTower' });
+  for (const g of c.great) add(g.kind, g.x, g.z, g.rot, g.w, g.d, { model: g.model, storeys: g.storeys });
+  for (const [v, at] of Object.entries(c.venues) as [Exclude<VenueKind, 'market'>, [number, number, number]][]) {
+    if (!town.venues.includes(v)) continue;
+    const [w, d] = v === 'auction' ? [13.8, 10.35] : [8.05, 8.05];
+    add(VENUE_KIND[v], at[0], at[1], at[2], w, d, { venue: v, label: VENUE_NAME[v], storeys: v === 'restaurant' ? 1 : 2 });
+    places.push({ name: `${town.name} ${VENUE_NAME[v]}`, x: own(at[0]), z: own(at[1]), r: v === 'auction' ? 9 : 7, venue: v });
+  }
+  for (const s of c.shops) add('house', s.x, s.z, s.rot, s.w, s.d, { model: s.model });
+  // The memorial arch over the main street, inside the south gate, as the rule's cities have it.
+  if (look?.arch) {
+    const az = 28.4;
+    pieces.push(piece('paifang', 0, az, 0, 9, 1.2, style, { solid: false }));
+    for (const x of [-4.78, -2.49, 2.49, 4.78]) pieces.push(piece('post', x, az, 0, 1.05, 1.05, style));
+  }
+  // The houses: along each row, wherever the plot is clear of the streets, the square and everything
+  // already standing, the wall's inside face and its towers included.
+  const HW = 8.05;
+  const HD = 6.2;
+  const taken = pieces.filter((p) => p.kind !== 'lantern').map((p) => {
+    const c2 = Math.abs(Math.cos(p.rot));
+    const s2 = Math.abs(Math.sin(p.rot));
+    const w = p.w * BUILD_SCALE;
+    const d = p.d * BUILD_SCALE;
+    return { x: p.x * BUILD_SCALE, z: p.z * BUILD_SCALE, hw: (w * c2 + d * s2) / 2, hd: (w * s2 + d * c2) / 2 };
+  });
+  const clearOf = (x: number, z: number, hw: number, hd: number) =>
+    taken.every((t) => Math.abs(x - t.x) >= hw + t.hw + 0.4 || Math.abs(z - t.z) >= hd + t.hd + 0.4) &&
+    c.open.every(([ax, az, bx, bz]) => x + hw <= ax || x - hw >= bx || z + hd <= az || z - hd >= bz) &&
+    c.streets.every((st) => {
+      for (let i = 0; i < st.points.length - 1; i++) {
+        const [ax, az] = st.points[i];
+        const [bx, bz] = st.points[i + 1];
+        const minX = Math.min(ax, bx) - st.width / 2;
+        const maxX = Math.max(ax, bx) + st.width / 2;
+        const minZ = Math.min(az, bz) - st.width / 2;
+        const maxZ = Math.max(az, bz) + st.width / 2;
+        if (!(x + hw <= minX || x - hw >= maxX || z + hd <= minZ || z - hd >= maxZ)) return false;
+      }
+      return true;
+    });
+  const MODELS = ['house', 'earthHouse', 'earthHouse', 'house', 'earthHouse', 'apothecary', 'house', 'earthHouse'];
+  let n = 0;
+  // Packed along each row from its west end: a house wherever one fits, a stride's gap to the next.
+  for (const [z, rot] of c.rows) {
+    for (let x = Math.max(c.cols.from, x0 + 1.5 + HW / 2); x + HW / 2 <= Math.min(c.cols.to, x1 - 1.5);) {
+      if (!clearOf(x, z, HW / 2, HD / 2)) {
+        x += 0.5;
+        continue;
+      }
+      add('house', x, z, rot, HW, HD, { model: MODELS[n++ % MODELS.length] });
+      taken.push({ x, z, hw: HW / 2, hd: HD / 2 });
+      x += HW + c.cols.step;
+    }
+  }
+  for (const [x, z, rot] of c.lanterns) add('lantern', x, z, rot, 0.3 * BUILD_SCALE, 0.3 * BUILD_SCALE, { solid: false });
+  pieces.push(...dress(pieces, town, look, style));
+  return grownTown(pieces, places);
+}
+
+/**
  * A town laid out from its place on the world map (docs/MORTAL-LANDS-FROM-THE-MAP-PLAN.md), not by the
  * rule for its size: its plan is one hand-edited file (townPlan.ts, towns/), each building by what it
  * is, where it stands in metres as built, and which way it faces. The main lane still runs straight
@@ -429,6 +634,8 @@ function layPlannedTown(town: SettlementDef, style: Style, regionId: string, pla
 /** The town: its buildings, in the town's own frame (centre at the origin, north along -z). */
 function layTown(town: SettlementDef, style: Style, regionId: string, plan: TownPlan | undefined, edition: Edition): { pieces: Piece[]; places: Place[] } {
   if (plan) return layPlannedTown(town, style, regionId, plan, edition);
+  const city = CITY_PLAN[regionId];
+  if (city && town.tier === 'city') return layCity(town, style, regionId, city);
   const pieces: Piece[] = [];
   const places: Place[] = [];
   const R = TOWN_BASE[town.tier];
@@ -683,7 +890,14 @@ function sectProps(style: Style): Piece[] {
 }
 
 /** The ground each of a seat's models stands on, across and deep, in metres (buildingModels.ts, EAVES_OF). */
-const SEAT_SIZE = { gateHall: [25.4, 13], greatPagoda: [12.6, 12.6], sectPavilion: [10.2, 8], stoneTower: [6, 6], pineKnoll: [11, 11] } as const;
+const SEAT_SIZE = {
+  gateHall: [25.4, 13], greatPagoda: [12.6, 12.6], sectPavilion: [10.2, 8], stoneTower: [6, 6], pineKnoll: [11, 11],
+  // The Blood Moon Palace (docs/map-sheets/blackwind-marsh.md), at the sizes the map paints.
+  moonGate: [16, 3.2], palaceHall: [30, 18], palaceTower: [7, 7], palaceSideHall: [14, 8], bloodAltar: [10, 7],
+} as const;
+type SeatModel = keyof typeof SEAT_SIZE;
+/** One span of a seat's lantern bridge: its model is this long, and the bridge is as many as it needs. */
+const BRIDGE_SPAN = 10;
 
 /**
  * A sect's seat laid out from its place on the world map (docs/MORTAL-LANDS-FROM-THE-MAP-PLAN.md), not
@@ -696,11 +910,28 @@ const SEAT_SIZE = { gateHall: [25.4, 13], greatPagoda: [12.6, 12.6], sectPavilio
  * their rack, the burners either side of the door, the lanterns along the way.
  */
 interface SeatPlan {
+  /** The way in, which you walk through: by default the gate hall, which is also the hall you go into. */
   gateHall: { x: number; z: number };
+  /** What draws the way in, and how wide its way through is either side of its middle, when it is not the gate hall. */
+  gate?: { model: SeatModel; way: number };
+  /** The hall you go into, when it is not the way in: it carries the sect's name. */
+  door?: { model: SeatModel; x: number; z: number; storeys: number };
+  /** The middle of the court, where the sect's signature stands: straight north of the town unless the map puts it elsewhere. */
+  at?: { x: number; z: number };
+  /** How much higher than the town the seat stands (SECT_RISE unless given). */
+  rise?: number;
+  /** Raised ground the seat stands on out of its water: square pads, x, z and half their side. */
+  island?: [number, number, number][];
+  /** Its walls, each from one end to the other, standing clear of the towers at their ends. */
+  walls?: [number, number, number, number][];
+  /** A bridge on posts from the way in to the shore by the town, in place of the road and stairs up. */
+  bridge?: { a: [number, number]; b: [number, number]; width: number };
+  /** The water the map paints round the seat, in place of the region's river: round lakes, x, z and radius. */
+  lakes?: [number, number, number][];
   /** The other buildings, each by the model that draws it. */
-  built: { kind: PieceKind; model: keyof typeof SEAT_SIZE; x: number; z: number; rot: number; storeys: number }[];
+  built: { kind: PieceKind; model: SeatModel; x: number; z: number; rot: number; storeys: number }[];
   /** The great pine on its knoll, and what the heads-up display calls it. */
-  knoll: { x: number; z: number; name: string };
+  knoll?: { x: number; z: number; name: string };
   lanterns: [number, number][];
   /** Each disciple at drill: x, z and the way they face. The first three have a dummy in front of them. */
   drill: [number, number, number][];
@@ -716,7 +947,7 @@ interface SeatPlan {
    */
   ways?: Record<string, [number, number][]>;
   /** The garden's stream: from a pond, down past the hall, to where the cliff's falls part. */
-  stream: { pond: [number, number, number]; pts: [number, number][] };
+  stream?: { pond: [number, number, number]; pts: [number, number][] };
 }
 const SEAT_PLAN: Record<string, SeatPlan> = {
   // The Azure Cloud seat on its shelf over Cloudrest (docs/map-sheets/azure-foothills.md): the gate
@@ -750,6 +981,47 @@ const SEAT_PLAN: Record<string, SeatPlan> = {
     ways: { soulValley: [[-12, -66.5], [-30, -64.3], [-48, -65], [-65, -62.8], [-80, -65.6]] },
     stream: { pond: [30, -117, 4.2], pts: [[30, -117], [23, -104], [19.5, -92], [18.2, -80], [16.5, -70], [9, -64], [-3, -61.2]] },
   },
+  // The Blood Moon Palace on its island in the Moon Water, north-west of Reedmoor Landing
+  // (docs/map-sheets/blackwind-marsh.md): in through the moon gate from the lantern bridge, the court,
+  // the main hall behind it and the blood altar behind that, a side hall either side of the court,
+  // the disciples' halls at the back, four towers on the wall. The map's distances at 0.7.
+  blackwindMarsh: {
+    at: { x: -74, z: -60 },
+    rise: 0.6,
+    gateHall: { x: -74, z: -42 },
+    gate: { model: 'moonGate', way: 3.2 },
+    door: { model: 'palaceHall', x: -74, z: -84, storeys: 3 },
+    island: [[-94, -72, 34], [-54, -72, 34]],
+    walls: [
+      [-108, -42, -82.6, -42], [-65.4, -42, -40, -42],
+      [-112, -46, -112, -72], [-112, -80, -112, -103], [-36, -46, -36, -72], [-36, -80, -36, -103],
+      [-111.4, -103, -36.6, -103],
+    ],
+    bridge: { a: [-74, -39.6], b: [-28, -6], width: 3.2 },
+    lakes: [[-74, -18, 20], [-48, -16, 13], [-108, -16, 20], [-145, -40, 12], [-92, 14, 20], [-60, 20, 14], [-128, 16, 16]],
+    built: [
+      { kind: 'tower', model: 'palaceTower', x: -112, z: -42, rot: 0, storeys: 2 },
+      { kind: 'tower', model: 'palaceTower', x: -36, z: -42, rot: 0, storeys: 2 },
+      { kind: 'tower', model: 'palaceTower', x: -112, z: -76, rot: FACE_EAST, storeys: 2 },
+      { kind: 'tower', model: 'palaceTower', x: -36, z: -76, rot: FACE_WEST, storeys: 2 },
+      { kind: 'hall', model: 'palaceSideHall', x: -100, z: -60, rot: FACE_EAST, storeys: 1 },
+      { kind: 'hall', model: 'palaceSideHall', x: -48, z: -60, rot: FACE_WEST, storeys: 1 },
+      { kind: 'hall', model: 'palaceSideHall', x: -100, z: -96, rot: 0, storeys: 1 },
+      { kind: 'hall', model: 'palaceSideHall', x: -48, z: -96, rot: 0, storeys: 1 },
+      { kind: 'hall', model: 'bloodAltar', x: -74, z: -97.5, rot: 0, storeys: 1 },
+    ],
+    lanterns: [[-70, -46.5], [-78, -46.5], [-70, -70], [-78, -70]],
+    drill: [[-104, -76, FACE_EAST], [-96, -76, FACE_WEST], [-104, -83, FACE_EAST], [-96, -83, FACE_WEST]],
+    rack: [-94, -86, FACE_EAST],
+    rivals: [[-82, -54], [-66, -54], [-82, -68], [-66, -68]],
+    head: [-78, -72.6],
+    elders: [[-70, -72.6], [-84, -72.4]],
+    paths: [
+      // In under the moon gate to the moon in the court, and on from it to the main hall's steps.
+      { a: [-74, -40], b: [-74, -55], width: 4 },
+      { a: [-74, -65], b: [-74, -74.5], width: 4 },
+    ],
+  },
 };
 
 /** A seat's pieces, the ground they need levelled, its paths, and where its people stand. */
@@ -759,25 +1031,43 @@ function laySeat(plan: SeatPlan, sectId: string, at: { x: number; z: number; y: 
   const pieces: Piece[] = [];
   const pads: Pad[] = [];
   const g = plan.gateHall;
-  const [gw, gd] = SEAT_SIZE.gateHall;
-  // The gate hall is drawn whole, but what you bump into is the stone either side of its way through.
-  pieces.push(piece('hall', g.x, g.z, 0, gw, gd, style, { storeys: 3, label: name, sect: sectId, model: 'gateHall', solid: false }));
-  const way = 2.6;
+  const gateModel = plan.gate?.model ?? 'gateHall';
+  const [gw, gd] = SEAT_SIZE[gateModel];
+  // The way in is drawn whole, but what you bump into is what stands either side of its way through.
+  // It carries the sect's name unless another hall is the one you go into.
+  const named = { label: name, sect: sectId };
+  pieces.push(piece(plan.gate ? 'gate' : 'hall', g.x, g.z, 0, gw, gd, style, { storeys: plan.gate ? 1 : 3, ...(plan.door ? {} : named), model: gateModel, solid: false }));
+  const way = plan.gate?.way ?? 2.6;
   const block = gw / 2 + 0.3 - way;
   for (const s of [-1, 1]) pieces.push(piece('post', g.x + s * (way + block / 2), g.z, 0, block, gd + 0.6, style));
+  // An island the seat stands on, raised out of its water before anything else is levelled.
+  for (const [x, z, half] of plan.island ?? []) pads.push({ x, z, r: half, h: at.y, falloff: 4, square: 0 });
   // Each stands on level ground of its own, no wider than it must be: nothing is gathered on
   // levelled ground or close by it (wilds.ts), and the spots that were here first stay.
   pads.push({ x: g.x, z: g.z, r: Math.hypot(gw, gd) / 2 + 1, h: at.y, falloff: 4 });
+  const door = plan.door;
+  if (door) {
+    const [w, d] = SEAT_SIZE[door.model];
+    pieces.push(piece('hall', door.x, door.z, 0, w, d, style, { storeys: door.storeys, ...named, model: door.model }));
+    pads.push({ x: door.x, z: door.z, r: Math.hypot(w, d) / 2 + 1, h: at.y, falloff: 4 });
+  }
   for (const b of plan.built) {
     const [w, d] = SEAT_SIZE[b.model];
     pieces.push(piece(b.kind, b.x, b.z, b.rot, w, d, style, { model: b.model, storeys: b.storeys }));
     pads.push({ x: b.x, z: b.z, r: Math.hypot(w, d) / 2 + 1, h: at.y, falloff: 4 });
   }
+  for (const [x0, z0, x1, z1] of plan.walls ?? []) {
+    const length = Math.hypot(x1 - x0, z1 - z0);
+    pieces.push(piece('wall', (x0 + x1) / 2, (z0 + z1) / 2, Math.atan2(x1 - x0, z1 - z0) - Math.PI / 2, length, 1.2, style, { storeys: 2 }));
+  }
   // The pine's knoll: drawn whole, its rock what you bump into.
-  const [kw, kd] = SEAT_SIZE.pineKnoll;
-  pieces.push(piece('prop', plan.knoll.x, plan.knoll.z, 0, kw, kd, style, { model: 'pineKnoll', solid: false }));
-  pieces.push(piece('post', plan.knoll.x, plan.knoll.z, 0, 7.6, 7.6, style));
-  pads.push({ x: plan.knoll.x, z: plan.knoll.z, r: 6.5, h: at.y, falloff: 4 });
+  const knoll = plan.knoll;
+  if (knoll) {
+    const [kw, kd] = SEAT_SIZE.pineKnoll;
+    pieces.push(piece('prop', knoll.x, knoll.z, 0, kw, kd, style, { model: 'pineKnoll', solid: false }));
+    pieces.push(piece('post', knoll.x, knoll.z, 0, 7.6, 7.6, style));
+    pads.push({ x: knoll.x, z: knoll.z, r: 6.5, h: at.y, falloff: 4 });
+  }
   // The sect's signature, where every sect has it: the middle of its court.
   pieces.push(placed(grow(piece(SECT_SIGN[sectId] ?? 'sword', 0, 1, 0, 6, 6, style)), at.x, at.z));
   for (const [x, z] of plan.lanterns) pieces.push(piece('lantern', x, z, x < g.x ? FACE_EAST : FACE_WEST, 0.3 * BUILD_SCALE, 0.3 * BUILD_SCALE, style, { solid: false }));
@@ -788,8 +1078,10 @@ function laySeat(plan: SeatPlan, sectId: string, at: { x: number; z: number; y: 
   };
   for (const [x, z, facing] of plan.drill.slice(0, 3)) pieces.push(kept('practiceDummy', x + Math.sin(facing) * 2.2, z + Math.cos(facing) * 2.2, facing + Math.PI));
   pieces.push(kept('outdoorWeaponRack', ...plan.rack));
-  const front = g.z + gd / 2;
-  for (const s of [-1, 1]) pieces.push(kept('incenseBurner', g.x + s * 9.6, front + 1.6, 0));
+  // The front of the hall you go into, and the burners either side of its steps.
+  const doorX = door ? door.x : g.x;
+  const front = door ? door.z + SEAT_SIZE[door.model][1] / 2 : g.z + gd / 2;
+  for (const s of [-1, 1]) pieces.push(kept('incenseBurner', doorX + s * 9.6, front + 1.6, 0));
   const roads: Road[] = plan.paths.map((p) => ({ a: { x: p.a[0], z: p.a[1], h: at.y }, b: { x: p.b[0], z: p.b[1], h: at.y }, width: p.width }));
   const stand: SeatStand = {
     rivals: plan.rivals.map(([x, z]) => [x, z, 0]),
@@ -797,7 +1089,7 @@ function laySeat(plan: SeatPlan, sectId: string, at: { x: number; z: number; y: 
     elder: plan.elders.map(([x, z]) => [x, z, 0]),
     drill: plan.drill,
   };
-  return { pieces, pads, roads, stand, front, places: [{ name: plan.knoll.name, x: plan.knoll.x, z: plan.knoll.z, r: 9 }] as Place[] };
+  return { pieces, pads, roads, stand, front, doorX, places: (knoll ? [{ name: knoll.name, x: knoll.x, z: knoll.z, r: 9 }] : []) as Place[] };
 }
 
 /** A point in a piece's own frame (its front along +z), in the region's. */
@@ -1083,6 +1375,20 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     pads.push({ x: 0, z: 0, r: plan?.ground?.r ?? R + 6, h: groundY, falloff: plan?.ground?.falloff ?? 12 });
     // Where its plan lands you somewhere else (a ferry landing), that is levelled too.
     if (plan?.spawn) pads.push({ x: plan.spawn.x, z: plan.spawn.z, r: 6, h: groundY, falloff: 8 });
+    // A city laid from the map is wider than the square's ground: level all of it inside its wall,
+    // and draw its streets.
+    const city = !plan && town.tier === 'city' ? CITY_PLAN[regionId] : undefined;
+    if (city) {
+      const [x0, z0, x1, z1] = city.wall;
+      for (let x = x0; x <= x1 + 1; x += 16) for (let z = z0; z <= z1 + 1; z += 16) pads.push({ x: Math.min(x, x1), z: Math.min(z, z1), r: 14, h: groundY, falloff: 12 });
+      for (const st of city.streets) {
+        for (let i = 0; i < st.points.length - 1; i++) {
+          const [ax, az] = st.points[i];
+          const [bx, bz] = st.points[i + 1];
+          roads.push({ a: { x: ax, z: az, h: groundY }, b: { x: bx, z: bz, h: groundY }, width: st.width });
+        }
+      }
+    }
     // The lane through a planned town's square, from where you arrive to the way north.
     const main = laneTo(plan, 'main');
     if (main) roads.push({ a: { x: main.points[0][0], z: main.points[0][1], h: groundY }, b: { x: main.points[1][0], z: main.points[1][1], h: groundY }, width: main.width });
@@ -1121,37 +1427,71 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
   for (const e of (outskirts?.extras ?? []).filter(drawnHere)) {
     if (e.kind === 'wall') pieces.push(piece('wall', e.x, e.z, rad(e.rot), e.length ?? 10, 1.2, style, { storeys: 1, id: e.id }));
     else if (e.kind === 'prop' && e.model) pieces.push({ ...prop(e.model, e.x, e.z, rad(e.rot), style), id: e.id });
+    else if (e.kind === 'pier') {
+      // A plank walk on posts out over the water, as a town plan's pier (Blackwind's eel-trap walks).
+      const len = e.length ?? 9;
+      const top = land.waterLevel + 0.9;
+      decks.push({ x: e.x, z: e.z, hw: 1.8, hd: len / 2, rot: rad(e.rot), h: top });
+      pieces.push(piece('pier', e.x, e.z, rad(e.rot), 3.6, len, style, { solid: false, top, id: e.id }));
+    } else if (e.kind === 'boat') pieces.push(piece('boat', e.x, e.z, rad(e.rot), 2.6, 8, style, { id: e.id }));
   }
 
   // The sect on its plateau to the north, and the road straight up to its gate. (A road that
   // doubled back on itself bent its own two halves where they ran close, tilting it sideways.)
   let sect: Site['sect'] = null;
+  const cityPlan = town && !plan && town.tier === 'city' ? CITY_PLAN[regionId] : undefined;
   const spawnZ = plan?.spawn ? plan.spawn.z : town ? R + 3 : 10;
   const spawnX = plan?.spawn?.x ?? 0;
   // From where you arrive, by the stops of the town's own route, to the square and out of its north end.
-  const route: { x: number; z: number }[] = [{ x: spawnX, z: spawnZ }, ...(plan?.routes[0] && plan.stops ? plan.routes[0].via.map((v) => (typeof v === 'string' ? plan.stops!.find((st) => st.id === v)! : { x: v[0], z: v[1] })).filter(Boolean).map((v) => ({ x: v.x, z: v.z })) : []), ...(plan?.routes[1] && plan.stops ? plan.routes[1].via.slice(1).map((v) => (typeof v === 'string' ? plan.stops!.find((st) => st.id === v)! : { x: v[0], z: v[1] })).map((v) => ({ x: v.x, z: v.z })) : []), { x: 0, z: 0 }, { x: 0, z: -R - 1 }];
+  const route: { x: number; z: number }[] = [{ x: spawnX, z: spawnZ }, ...(plan?.routes[0] && plan.stops ? plan.routes[0].via.map((v) => (typeof v === 'string' ? plan.stops!.find((st) => st.id === v)! : { x: v[0], z: v[1] })).filter(Boolean).map((v) => ({ x: v.x, z: v.z })) : []), ...(plan?.routes[1] && plan.stops ? plan.routes[1].via.slice(1).map((v) => (typeof v === 'string' ? plan.stops!.find((st) => st.id === v)! : { x: v[0], z: v[1] })).map((v) => ({ x: v.x, z: v.z })) : []), { x: 0, z: 0 }, ...(cityPlan ? cityPlan.route.map(([x, z]) => ({ x, z })) : [{ x: 0, z: -R - 1 }])];
   const heldBy = REGION_MAP_BY_ID[regionId]?.heldBy ?? null;
   if (heldBy) {
-    const sz = -(R + SECT_GAP + SECT_RADIUS);
-    const sy = groundY + SECT_RISE;
-    sect = { id: heldBy, x: 0, z: sz, y: sy };
-    // Level ground under the whole compound, its corners too: a round pad the width of the square
-    // left the corners' walls hanging over the slope. One pad would have to reach out over the
-    // stairs to cover the corners, so each corner has its own.
-    pads.push({ x: 0, z: sz, r: SECT_RADIUS + 2, h: sy, falloff: 12 });
-    const c = SECT_RADIUS - 5;
-    for (const [cx, cz] of [[-c, -c], [c, -c], [-c, c], [c, c]]) pads.push({ x: cx, z: sz + cz, r: 9, h: sy, falloff: 8 });
+    const plan = SEAT_PLAN[regionId];
+    const sz = plan?.at?.z ?? -(R + SECT_GAP + SECT_RADIUS);
+    const sx = plan?.at?.x ?? 0;
+    const sy = groundY + (plan?.rise ?? SECT_RISE);
+    sect = { id: heldBy, x: sx, z: sz, y: sy };
+    if (!plan?.island) {
+      // Level ground under the whole compound, its corners too: a round pad the width of the square
+      // left the corners' walls hanging over the slope. One pad would have to reach out over the
+      // stairs to cover the corners, so each corner has its own.
+      pads.push({ x: sx, z: sz, r: SECT_RADIUS + 2, h: sy, falloff: 12 });
+      const c = SECT_RADIUS - 5;
+      for (const [cx, cz] of [[-c, -c], [c, -c], [-c, c], [c, c]]) pads.push({ x: sx + cx, z: sz + cz, r: 9, h: sy, falloff: 8 });
+    }
     // A seat laid out from the map (SEAT_PLAN): its own buildings, paths and people's places, on the
     // same levelled ground. The way up ends before its gate hall's arch.
-    const plan = SEAT_PLAN[regionId];
     const seat = plan ? laySeat(plan, heldBy, sect) : null;
     if (seat) {
       sect.stand = seat.stand;
       pads.push(...seat.pads);
     }
     const front = seat ? seat.front + 0.1 : sz + SECT_RADIUS - 1;
+    const doorX = seat?.doorX ?? 0;
     const cliff = CLIFF_STAIR[regionId];
-    if (cliff) {
+    const bridge = plan?.bridge;
+    if (bridge) {
+      // Out over the water on a bridge of planks on posts, from the shore by the town to the way in
+      // (docs/map-sheets/blackwind-marsh.md), a lantern on a pole at every span's end. The lane from
+      // the square runs to its foot; under the way in, the seat's own path takes over.
+      const [ax, az] = bridge.a;
+      const [bx, bz] = bridge.b;
+      const length = Math.hypot(bx - ax, bz - az);
+      const rot = Math.atan2(ax - bx, az - bz);
+      const deckY = groundY + 0.35;
+      const spans = Math.ceil(length / BRIDGE_SPAN);
+      const step = length / spans;
+      for (let i = 0; i < spans; i++) {
+        const t = (i + 0.5) / spans;
+        const x = bx + (ax - bx) * t;
+        const z = bz + (az - bz) * t;
+        pieces.push(piece('pier', x, z, rot, bridge.width, step, SECT_STYLE[heldBy] ?? style, { solid: false, model: 'lanternBridge', top: deckY }));
+      }
+      decks.push({ x: (ax + bx) / 2, z: (az + bz) / 2, hw: bridge.width / 2, hd: length / 2, rot, h: deckY });
+      roads.push({ a: { x: 0, z: 0, h: groundY }, b: { x: bx, z: bz, h: deckY }, width: 4 });
+      route.push({ x: bx, z: bz }, { x: ax, z: az });
+      places.push({ name: 'The Lantern Bridge', x: (ax + bx) / 2, z: (az + bz) / 2, r: 9 });
+    } else if (cliff) {
       // A cliff stands between the town and the sect (docs/map-sheets): the road runs to the foot of a
       // stair cut up through it, and on from the stair's head, level along the shelf, to the gate.
       const footY = groundY + 1.5;
@@ -1176,9 +1516,15 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     } else {
       for (const p of laySect(heldBy)) pieces.push(placed(p, 0, sz));
     }
-    places.push({ name: SECT_BY_ID[heldBy]?.name ?? 'The sect', x: 0, z: front, r: 8 });
-    // To the hall's front, and for a seat on through its arch into the court.
-    route.push({ x: 0, z: front + 2 }, { x: 0, z: plan ? plan.gateHall.z - SEAT_SIZE.gateHall[1] / 2 - 3 : sz + 8 });
+    places.push({ name: SECT_BY_ID[heldBy]?.name ?? 'The sect', x: doorX, z: front, r: 8 });
+    if (plan?.door) {
+      // In under the way in, across the court, to the front of the hall you go into.
+      // (Round the sect's signature in the middle of the court, not over it.)
+      route.push({ x: plan.gateHall.x, z: plan.gateHall.z - SEAT_SIZE[plan.gate?.model ?? 'gateHall'][1] / 2 - 3 }, { x: sx + 7, z: sz + 4 }, { x: sx + 7, z: sz - 4 }, { x: doorX, z: front + 2 });
+    } else {
+      // To the hall's front, and for a seat on through its arch into the court.
+      route.push({ x: 0, z: front + 2 }, { x: 0, z: plan ? plan.gateHall.z - SEAT_SIZE.gateHall[1] / 2 - 3 : sz + 8 });
+    }
   }
 
   // What only this region has.
@@ -1268,7 +1614,7 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     const viaSeat = SEAT_PLAN[regionId]?.ways?.[w.to];
     const end = { x: Math.sin(w.bearing) * (WAYSTONE_RADIUS + 2), z: Math.cos(w.bearing) * (WAYSTONE_RADIUS + 2) };
     // Or the town's own plan draws it, all the way from its square (townPlan.ts, ways).
-    const drawn = viaSeat ?? plan?.ways?.[w.to];
+    const drawn = viaSeat ?? plan?.ways?.[w.to] ?? cityPlan?.ways[w.to];
     const way = drawn ? roadAlong(shapedSoFar(), [...drawn.map(([vx, vz]) => ({ x: vx, z: vz })), end]) : roadOut(shapedSoFar(), from, w.bearing, WAYSTONE_RADIUS + 2);
     roads.push(...way);
     // A village with no wall has lanes, not gates: one runs from its square to where each road out begins.
@@ -1295,7 +1641,7 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
   ];
   // A town whose plan draws its water has that water and no other (townPlan.ts): cut after the
   // ground is levelled, so a channel can run close by a house. Its paths are laid first, on dry land.
-  for (const pa of plan?.paths ?? []) roads.push(...roadAlong(shapedSoFar(), pa.points.map(([x, z]) => ({ x, z })), pa.width));
+  for (const pa of [...(plan?.paths ?? []), ...(cityPlan?.paths ?? [])]) roads.push(...roadAlong(shapedSoFar(), pa.points.map(([x, z]) => ({ x, z })), pa.width));
   for (const rv of plan?.water?.rivers ?? []) {
     const pts = rv.points.map(([x, z]) => ({ x, z }));
     const xs = pts.map((q) => q.x);
@@ -1303,7 +1649,16 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     const reach = rv.halfWidth + rv.bank;
     rivers.push({ pts, hw: rv.halfWidth, bank: rv.bank, bed: land.waterLevel - (rv.race ? 0.9 : 1.3), dug: true, race: rv.race, box: { x0: Math.min(...xs) - reach, x1: Math.max(...xs) + reach, z0: Math.min(...zs) - reach, z1: Math.max(...zs) + reach } });
   }
-  const river = plan?.water ? null : layRiver(regionId, land, waterKeep, roads);
+  // A seat the map paints in its own water (the Moon Water round the Blood Moon Palace) has that
+  // water in place of the region's river: lakes cut first, the seat's island raised out of them.
+  const seatLakes = SEAT_PLAN[regionId]?.lakes;
+  for (const [x, z, r] of seatLakes ?? []) lakes.push({ x, z, r, bank: 8, bed: land.waterLevel - 1.7 });
+  // A city laid from the map has the ponds and pools it paints, and no river of its own.
+  for (const [x, z, r] of cityPlan?.lakes ?? []) {
+    const h = heightAt(shapedSoFar(), x, z);
+    lakes.push({ x, z, r, bank: 5, bed: h - 1.6, surface: h - 0.3 });
+  }
+  const river = plan?.water || seatLakes || cityPlan?.lakes.length ? null : layRiver(regionId, land, waterKeep, roads);
   if (river) {
     rivers.push(river);
     const lake = layLake(regionId, land, river, [...waterKeep, ...roadKeep(roads)]);
@@ -1757,6 +2112,7 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     places,
     spawn: { x: spawnX, z: spawnZ, facing: plan?.spawn ? rad(plan.spawn.facing) : FACE_NORTH },
     route,
+    streetNorth: cityPlan?.north,
     waystones,
     landmarks,
     spots,

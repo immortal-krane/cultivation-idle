@@ -10,6 +10,11 @@ const marsh = siteFor('blackwindMarsh');
 /** A region's own buildings: not what its map sheet adds round it (townPlan.ts, OUTSKIRTS), which outskirts.test.ts holds. */
 const OUTSKIRT_IDS = new Set(Object.values(OUTSKIRTS).flatMap((o) => [...o.buildings.map((b) => b.id), ...(o.extras ?? []).map((e) => e.id)]));
 const ownOf = (site: Site) => site.pieces.filter((p) => !p.id || !OUTSKIRT_IDS.has(p.id));
+/** A seat laid out from the world map (site.ts, SEAT_PLAN) and its bridge, which have their own tests. */
+const SEAT_MODELS = new Set(['moonGate', 'palaceHall', 'palaceTower', 'palaceSideHall', 'bloodAltar', 'lanternBridge']);
+// Red Dust City's great buildings, built for its map (art/blender/redcity.py): they stand in no plot of a house.
+const CITY_MODELS = new Set(['cityPagoda', 'cityPagodaWest', 'marketTower', 'cityGate', 'wallTower', 'tollTower']);
+const townOf = (site: Site) => ownOf(site).filter((p) => !p.model || (!SEAT_MODELS.has(p.model) && !CITY_MODELS.has(p.model)));
 
 describe('placement rules', () => {
   it('keeps flowers to level ground above the water', () => {
@@ -166,7 +171,8 @@ describe('the new town buildings', () => {
   const GIVEN: Record<string, Record<string, number>> = {
     kingsHunt: { inn: 1, smithy: 1 },
     emberWastes: { inn: 1, smithy: 2 },
-    redDust: { inn: 1, wineShop: 1, earthHouse: 8 },
+    // Laid from its map (docs/map-sheets/red-dust.md): blocks of houses between its streets.
+    redDust: { inn: 1, wineShop: 1, house: 23, earthHouse: 31, apothecary: 7 },
     ascensionGate: { inn: 1, apothecary: 1 },
     jadeCourt: { shophouse: 8, wineShop: 1, apothecary: 1 },
     frostpeak: { snowLodge: 3, smithy: 1 },
@@ -188,8 +194,58 @@ describe('the new town buildings', () => {
     const site = siteFor(regionId);
     const counts: Record<string, number> = {};
     // The buildings only: a prop names its model too, and has its own tests below.
-    for (const p of ownOf(site)) if (p.model && p.kind !== 'prop' && p.kind !== 'stele') counts[p.model] = (counts[p.model] ?? 0) + 1;
+    for (const p of townOf(site)) if (p.model && p.kind !== 'prop' && p.kind !== 'stele') counts[p.model] = (counts[p.model] ?? 0) + 1;
     expect(counts).toEqual(given);
+  });
+
+  it('builds Red Dust City as the map paints it: a wide wall, four gates, two pagodas behind the Market Tower', () => {
+    // docs/map-sheets/red-dust.md: the wall's twelve towers, the South Gate, the pagodas, the Market
+    // Tower in the city, the Toll Fort's tower outside it.
+    const site = siteFor('redDust');
+    const counts: Record<string, number> = {};
+    for (const p of site.pieces) if (p.model && CITY_MODELS.has(p.model)) counts[p.model] = (counts[p.model] ?? 0) + 1;
+    expect(counts).toEqual({ cityGate: 1, wallTower: 12, cityPagoda: 1, cityPagodaWest: 1, marketTower: 1, tollTower: 1 });
+    expect(site.pieces.filter((p) => p.kind === 'gatehouse').length).toBe(4);
+    // Wider than it is deep, the pagodas north of the square and the Market Tower between them and it.
+    const walls = site.pieces.filter((p) => p.kind === 'wall' && !p.id);
+    const xs = walls.map((p) => p.x);
+    const zs = walls.map((p) => p.z);
+    expect(Math.max(...xs) - Math.min(...xs)).toBeGreaterThan(1.5 * (Math.max(...zs) - Math.min(...zs)));
+    const at = (model: string) => site.pieces.find((p) => p.model === model)!;
+    expect(at('cityPagoda').z).toBeLessThan(at('marketTower').z);
+    expect(at('cityPagodaWest').z).toBeLessThan(at('marketTower').z);
+    expect(at('marketTower').z).toBeLessThan(0);
+    // You still arrive outside the South Gate, on the main street's line.
+    const gate = at('cityGate');
+    expect(Math.abs(gate.x)).toBeLessThan(0.01);
+    expect(site.spawn.z).toBeGreaterThan(gate.z + gate.d / 2);
+    // Every house in the city stands inside its wall.
+    for (const p of site.pieces.filter((q) => q.kind === 'house')) {
+      expect(p.x, p.model).toBeGreaterThan(Math.min(...xs));
+      expect(p.x, p.model).toBeLessThan(Math.max(...xs));
+      expect(p.z, p.model).toBeGreaterThan(Math.min(...zs));
+      expect(p.z, p.model).toBeLessThan(Math.max(...zs));
+    }
+  });
+
+  it('builds the Blood Moon Palace on its island as the map paints it, reached over the lantern bridge', () => {
+    // docs/map-sheets/blackwind-marsh.md: the main hall, the moon gate, four towers, four halls, the altar.
+    const site = siteFor('blackwindMarsh');
+    const counts: Record<string, number> = {};
+    for (const p of site.pieces) if (p.model && SEAT_MODELS.has(p.model)) counts[p.model] = (counts[p.model] ?? 0) + 1;
+    expect(counts).toEqual({ moonGate: 1, palaceHall: 1, palaceTower: 4, palaceSideHall: 4, bloodAltar: 1, lanternBridge: 6 });
+    // The main hall carries the sect's name; the moon gate is walked through.
+    const hall = site.pieces.find((p) => p.model === 'palaceHall')!;
+    expect(hall.sect).toBe('bloodMoon');
+    expect(site.pieces.find((p) => p.model === 'moonGate')!.solid).toBe(false);
+    // Water between the palace and the landing, under the bridge's middle.
+    const bridge = site.pieces.filter((p) => p.model === 'lanternBridge');
+    const mid = bridge[Math.floor(bridge.length / 2)];
+    expect(heightAt(site.land, mid.x, mid.z)).toBeLessThan(site.land.waterLevel);
+    // The deck is level with the shore and the palace's ground at each end.
+    const deck = site.decks.find((d) => Math.hypot(d.x - mid.x, d.z - mid.z) < 15)!;
+    expect(Math.abs(deck.h - site.sect!.y)).toBeLessThan(0.5);
+    expect(Math.abs(deck.h - heightAt(site.land, 0, 0))).toBeLessThan(0.5);
   });
 
   it('stands a well in Ninewells Oasis and Lampwick, and a watchtower in Redcord Watch', () => {
@@ -203,7 +259,7 @@ describe('the new town buildings', () => {
   it('keeps every venue, and every swapped building the house, hut or hall it was', () => {
     for (const regionId of Object.keys(GIVEN)) {
       const site = siteFor(regionId);
-      for (const p of site.pieces.filter((x) => x.model && x.kind !== 'prop' && x.kind !== 'stele')) {
+      for (const p of townOf(site).filter((x) => x.model && x.kind !== 'prop' && x.kind !== 'stele')) {
         expect(['house', 'hut', 'hall'], `${regionId} ${p.model}`).toContain(p.kind);
         expect(p.venue, `${regionId} ${p.model}`).toBeUndefined();
         expect(p.solid).toBe(true);
@@ -231,7 +287,8 @@ describe('the new town buildings', () => {
   });
 
   it('stands watchtowers in the hunting town and two of the cities, each in place of a house', () => {
-    const towers = (regionId: string) => siteFor(regionId).pieces.filter((p) => p.kind === 'tower');
+    // Red Dust's towers on its wall (CITY_MODELS) are the wall's, not a house's.
+    const towers = (regionId: string) => siteFor(regionId).pieces.filter((p) => p.kind === 'tower' && p.model !== 'wallTower');
     expect(towers('kingsHunt').length).toBe(1);
     expect(towers('emberWastes').length).toBe(1);
     expect(towers('ascensionGate').length).toBe(2);

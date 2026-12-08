@@ -112,11 +112,12 @@ export const GROVE: Record<string, { model: TreeModel; share: number }[]> = {
     { model: 'roundLeaf', share: 0.15 },
     { model: 'roundLeafTall', share: 0.1 },
   ],
+  // Red maples and pines, as the map paints round the city (docs/map-sheets/red-dust.md, 9).
   redDust: [
-    { model: 'willow', share: 0.3 },
-    { model: 'plumBlossom', share: 0.2 },
-    { model: 'tallPine', share: 0.2 },
-    { model: 'roundLeaf', share: 0.3 },
+    { model: 'redTwisted', share: 0.3 },
+    { model: 'plumBlossom', share: 0.15 },
+    { model: 'tallPine', share: 0.3 },
+    { model: 'roundLeaf', share: 0.25 },
   ],
   kunlun: [
     { model: 'huangshanPine', share: 0.35 },

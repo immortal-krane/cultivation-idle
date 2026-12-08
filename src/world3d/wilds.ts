@@ -127,8 +127,18 @@ export function wayBearings(regionId: string): { to: string; bearing: number }[]
     }
     for (const w of ways) w.bearing = angleDelta(0, w.bearing);
   }
+  for (const w of ways) w.bearing = BEARING_OF[regionId]?.[w.to] ?? w.bearing;
   return ways;
 }
+
+/**
+ * A road out whose region's map draws it somewhere the rule above would not: in Blackwind Marsh the
+ * Blood Moon Palace stands north-west, where the Willowmere road would leave, so it leaves just east
+ * of the palace wall, north by north-west, as the map draws it (docs/map-sheets/blackwind-marsh.md).
+ */
+const BEARING_OF: Record<string, Record<string, number>> = {
+  blackwindMarsh: { willowmere: Math.atan2(-15, -110) },
+};
 
 /**
  * A road from the edge of the town out along a bearing: short straight lengths, each graded to
@@ -416,7 +426,7 @@ export interface Fall {
 }
 
 /** Which regions have a fall, and of what. The marsh and the battlefield are too flat for one. */
-export const FALLS: Record<string, { lava?: boolean; up?: boolean }> = {
+export const FALLS: Record<string, { lava?: boolean; up?: boolean; at?: number }> = {
   // The foothills' falls come off the cliff inside the land (site.ts, Twin Falls), not down the rim.
   frostpeak: {},
   venomJungle: {},
@@ -426,6 +436,8 @@ export const FALLS: Record<string, { lava?: boolean; up?: boolean }> = {
   kunlun: {},
   cloudpiercer: {},
   southernWilds: {},
+  // Red Dust's comes down the cliffs below Kunlun, north-east, into its pool (docs/map-sheets/red-dust.md, 11).
+  redDust: { at: Math.atan2(89, -103) },
 };
 
 /**
@@ -436,9 +448,10 @@ export const FALLS: Record<string, { lava?: boolean; up?: boolean }> = {
 export function fallFor(regionId: string, land: LandProfile & Shaped, taken: number[]): Fall | null {
   const kind = FALLS[regionId];
   if (!kind) return null;
-  let best = 0;
+  const { at, ...look } = kind;
+  let best = at ?? 0;
   let bestGap = -1;
-  for (let a = -Math.PI; a < Math.PI; a += Math.PI / 90) {
+  for (let a = -Math.PI; at === undefined && a < Math.PI; a += Math.PI / 90) {
     const gap = Math.min(...taken.map((t) => Math.abs(angleDelta(a, t))));
     if (gap > bestGap) {
       bestGap = gap;
@@ -452,7 +465,7 @@ export function fallFor(regionId: string, land: LandProfile & Shaped, taken: num
     const z = Math.cos(best) * r;
     path.push({ x, y: heightAt(land, x, z) + 0.35, z });
   }
-  return { bearing: best, path, ...kind };
+  return { bearing: best, path, ...look };
 }
 
 

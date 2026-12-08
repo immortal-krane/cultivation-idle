@@ -371,11 +371,13 @@ export function peopleFor(site: Site): People {
     // Townsfolk: walkers up and down the street (and across a city's), and a few at the market.
     const count = { village: 3, town: 6, city: 10 }[town.tier];
     const end = R - 7;
+    // Where something stands at the head of the main street (Red Dust's Market Tower), they turn short of it.
+    const north = site.streetNorth ?? -end;
     const lanes: { x: number; z: number }[][] = [
-      [{ x: -1.6, z: end }, { x: -1.6, z: -end }],
-      [{ x: 1.6, z: -end }, { x: 1.6, z: end }],
+      [{ x: -1.6, z: end }, { x: -1.6, z: north }],
+      [{ x: 1.6, z: north }, { x: 1.6, z: end }],
       [{ x: -1.2, z: 3 }, { x: -1.2, z: end - 2 }],
-      [{ x: 1.2, z: -3 }, { x: 1.2, z: -(end - 2) }],
+      [{ x: 1.2, z: -3 }, { x: 1.2, z: site.streetNorth ?? -(end - 2) }],
     ];
     const across = 17 * BUILD_SCALE;
     if (town.tier === 'city') lanes.push([{ x: -across, z: 1.5 }, { x: across, z: 1.5 }], [{ x: across, z: -1.5 }, { x: -across, z: -1.5 }]);
@@ -411,8 +413,8 @@ export function peopleFor(site: Site): People {
     // a city's), so the town is fullest at midday and quiet by evening.
     const mid = end - 3;
     const busy: { x: number; z: number }[][] = [
-      [{ x: -0.5, z: mid }, { x: -0.5, z: -mid }],
-      [{ x: 0.5, z: -mid }, { x: 0.5, z: mid }],
+      [{ x: -0.5, z: mid }, { x: -0.5, z: Math.max(-mid, north) }],
+      [{ x: 0.5, z: Math.max(-mid, north) }, { x: 0.5, z: mid }],
     ];
     if (town.tier === 'city') busy.push([{ x: -(across - 3), z: 0.5 }, { x: across - 3, z: 0.5 }], [{ x: across - 3, z: -0.5 }, { x: -(across - 3), z: -0.5 }]);
     const crowd = { village: 1, town: 2, city: 4 }[town.tier];

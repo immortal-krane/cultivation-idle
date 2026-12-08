@@ -123,9 +123,12 @@ describe.each(REGIONS)('%s', (id) => {
       return;
     }
     expect(site.sect?.id).toBe(heldBy);
-    // Its gate, or for a seat built from the world map the gate hall that is its way in.
-    expect(site.pieces.some((p) => (p.kind === 'gate' || p.model === 'gateHall') && p.sect === heldBy)).toBe(true);
-    expect(site.sect!.y, 'the sect is not above the town').toBeGreaterThan(heightAt(site.land, 0, 0) + 5);
+    // Its gate, or for a seat built from the world map the hall that carries its name: the gate hall
+    // that is its way in, or the main hall behind a gate you only pass through.
+    expect(site.pieces.some((p) => (p.kind === 'gate' || p.kind === 'hall') && p.sect === heldBy)).toBe(true);
+    // Up on its plateau, except a seat the map paints on an island in its own water (the Blood Moon Palace).
+    const island = id === 'blackwindMarsh';
+    expect(site.sect!.y, 'the sect is not above the town').toBeGreaterThan(heightAt(site.land, 0, 0) + (island ? 0 : 5));
   });
 
   it('grades its roads gently enough to walk', () => {
