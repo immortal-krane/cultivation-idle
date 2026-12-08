@@ -126,9 +126,11 @@ describe.each(REGIONS)('%s', (id) => {
     // Its gate, or for a seat built from the world map the hall that carries its name: the gate hall
     // that is its way in, or the main hall behind a gate you only pass through.
     expect(site.pieces.some((p) => (p.kind === 'gate' || p.kind === 'hall') && p.sect === heldBy)).toBe(true);
-    // Up on its plateau, except a seat the map paints on an island in its own water (the Blood Moon Palace).
+    // Up on its plateau, except a seat the map paints on an island in its own water (the Blood Moon
+    // Palace) or inside its city's wall, on the rock the whole city stands on (Cinderforge's Black Keep).
     const island = id === 'blackwindMarsh';
-    expect(site.sect!.y, 'the sect is not above the town').toBeGreaterThan(heightAt(site.land, 0, 0) + (island ? 0 : 5));
+    const inCity = id === 'emberWastes';
+    expect(site.sect!.y, 'the sect is not above the town').toBeGreaterThan(heightAt(site.land, 0, 0) + (island ? 0 : inCity ? -0.5 : 5));
   });
 
   it('grades its roads gently enough to walk', () => {
@@ -172,8 +174,10 @@ describe.each(REGIONS)('%s', (id) => {
     expect(slopeAt(site.land, site.spawn.x, site.spawn.z)).toBeLessThan(0.1);
   });
 
-  it('can be walked from where you arrive, through the town, up to the sect’s courtyard', () => {
-    const g: Ground = { height: (x, z) => heightAt(site.land, x, z), waterLevel: site.land.waterLevel, lava: site.land.lava, solids: site.solids };
+  it('can be walked from where you arrive, through the town, up to the sect’s courtyard', async () => {
+    // Standing on the decks as the walk does: Cinderforge is reached over its bridge.
+    const { standHeight } = await import('./walker');
+    const g: Ground = { height: (x, z) => standHeight(site, x, z), waterLevel: site.land.waterLevel, lava: site.land.lava, solids: site.solids };
     let m = { x: site.spawn.x, y: g.height(site.spawn.x, site.spawn.z), z: site.spawn.z, vx: 0, vz: 0, vy: 0, facing: site.spawn.facing, grounded: true };
     let next = 0;
     const held: Held = { forward: 1, right: 0, sprint: true, jump: false };

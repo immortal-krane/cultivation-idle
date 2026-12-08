@@ -77,6 +77,9 @@ export const SIGN_AT: Partial<Record<string, SignAt>> = {
   // The Blood Moon Palace's main hall (art/blender/palaceHall.py): the dark board over the second
   // storey's door, above the gallery; the sect's emblem on the top storey's front, between its windows.
   palaceHall: { up: 0.521, forward: 0.202, board: [5, 1.1], emblemUp: 0.705, emblemForward: 0.09, emblemSize: 2 },
+  // Cinderforge's Black Keep (art/blender/blackKeep.py): the board on the black stone over the
+  // fire-lit door, between the lower windows; the sect's emblem on the upper block's front, over its windows.
+  blackKeep: { up: 0.243, forward: 0.42, board: [5, 1.1], emblemUp: 0.555, emblemForward: 0.31, emblemSize: 2 },
   // A road's waystone: the tall blank panel on the tablet's face, close against the stone.
   waystone: { up: 0.5, forward: 0.05, board: [0.75, 1.6] },
 };
@@ -109,7 +112,10 @@ const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gateHall:
   palaceHall: [0, 0.05], moonGate: [0.4, 1.44], palaceTower: 0.56, palaceSideHall: [0.61, 0.28], bloodAltar: 0, lanternBridge: [0, 0.19],
   // Red Dust City (art/blender/redcity.py): a pagoda's terrace, a tower's stone foot and the gate's
   // stone body are their footprints; the stairs, eaves and lanterns reach past.
-  cityPagoda: [0.46, 1.64], cityPagodaWest: [1.26, 2.04], cityGate: [0.6, 1.2], marketTower: 1.06, wallTower: 1.46, tollTower: 2.26 };
+  cityPagoda: [0.46, 1.64], cityPagodaWest: [1.26, 2.04], cityGate: [0.6, 1.2], marketTower: 1.06, wallTower: 1.46, tollTower: 2.26,
+  // Cinderforge (art/blender/emberfort.py): the keep's steps, a tower's battered foot, the gate's
+  // plinth, the bridge's string course and the halls' eaves reach past their plots.
+  blackKeep: [0, 0.91], emberTower: 0.61, fortressGate: [0.9, 0.9], emberBridge: [0.6, 0], emberHall: [1.46, 1.13] };
 /**
  * The props (docs/PROPS-PLACEMENT.md): each fills its footprint exactly, and is its own wood, stone
  * and bronze in every town.
@@ -136,6 +142,8 @@ const SKY_LIGHT_OF: Record<string, number> = {
   gateHall: 3, stoneTower: 3, pineKnoll: 3,
   // The Blood Moon Palace's dark stone and the bridge's dark planks, in the dim marsh.
   moonGate: 2, palaceTower: 2, bloodAltar: 2, lanternBridge: 3,
+  // Cinderforge's black stone, which would be a black wall in its own shade.
+  blackKeep: 2, emberTower: 2, fortressGate: 2, emberBridge: 2, emberHall: 2,
 };
 export const skyLightOf = (name: string): number => (PROPS.has(name) ? PROP_SKY_LIGHT : SKY_LIGHT_OF[name] ?? 1);
 export const eavesOf = (name: string): [number, number] => {
@@ -277,8 +285,9 @@ export const turnOf = (name: string): number => TURN_OF[name] ?? 0;
  * A model that floats, and how far its keel sits under the water in metres: it stands on the water,
  * not on the ground under its piece.
  */
-// The lantern bridge's posts stand a metre into the Moon Water, its deck level with the shore.
-const AFLOAT_OF: Partial<Record<string, number>> = { boat: 0.6, lanternBridge: 1 };
+// The lantern bridge's posts stand a metre into the Moon Water, its deck level with the shore; the
+// Ember Bridge's piers a metre into the lava, its deck level with the fortress's rock.
+const AFLOAT_OF: Partial<Record<string, number>> = { boat: 0.6, lanternBridge: 1, emberBridge: 1 };
 export const afloat = (name: string): number | null => AFLOAT_OF[name] ?? null;
 
 /** The colours the reference pictures were painted in: the Azure Foothills'. */
@@ -369,7 +378,9 @@ const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chi
   // The Blood Moon Palace, red and black as the map paints it, and its bridge (art/blender/palace.py).
   'palaceHall', 'moonGate', 'palaceTower', 'palaceSideHall', 'bloodAltar', 'lanternBridge',
   // Red Dust City's great buildings, white and slate as the map paints them (art/blender/redcity.py).
-  'cityPagoda', 'cityPagodaWest', 'marketTower', 'cityGate', 'wallTower', 'tollTower']);
+  'cityPagoda', 'cityPagodaWest', 'marketTower', 'cityGate', 'wallTower', 'tollTower',
+  // Cinderforge's black stone and fire (art/blender/emberfort.py).
+  'blackKeep', 'emberTower', 'fortressGate', 'emberBridge', 'emberHall']);
 export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
 /** Colours a model keeps in every place, nearer which a pixel is left alone: a bell's bronze. */
 export const keptColours = (name: string): string[] => PAINTED_OF[name]?.keep ?? [];

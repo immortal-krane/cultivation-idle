@@ -196,6 +196,8 @@ export interface Site {
   route: { x: number; z: number }[];
   /** How far north the townsfolk walk the main street, where something stands at its head (CITY_PLAN). */
   streetNorth?: number;
+  /** And how far south, where the street ends at a wall (CITY_PLAN). */
+  streetSouth?: number;
   /** The wilds (M19.5): roads out, landmarks, gathering spots, secrets. */
   waystones: Waystone[];
   landmarks: LandmarkSpot[];
@@ -246,7 +248,8 @@ const FACE_NORTH = Math.PI;
 export const TOWN_STYLE: Record<string, Style> = {
   azureFoothills: { roof: '#3b4550', wall: '#ece5d3', pillar: '#8f2b22', base: '#8d8a80' },
   blackwindMarsh: { roof: '#6f6140', wall: '#8a7a5a', pillar: '#4a3a2a', base: '#4a4a40', thatch: true },
-  emberWastes: { roof: '#2e2826', wall: '#9a8270', pillar: '#8a2e1e', base: '#6a5646' },
+  // Cinderforge's black stone, as its map paints the fortress (docs/map-sheets/ember-wastes.md).
+  emberWastes: { roof: '#2a2527', wall: '#6a605a', pillar: '#7a2418', base: '#3e3836' },
   frostpeak: { roof: '#dfe7ec', wall: '#d8cfbd', pillar: '#6f2a22', base: '#8d98a0' },
   leviathanCoast: { roof: '#2f4656', wall: '#d9d2c0', pillar: '#7a3a2a', base: '#5a5e62' },
   venomJungle: { roof: '#5e6b3a', wall: '#a08a5c', pillar: '#4a3a22', base: '#4d5648', thatch: true },
@@ -388,12 +391,32 @@ const PLOT_OF: Record<string, { w?: number; d?: number; aside?: number; kind?: P
  * square, where the market's stalls stand as every city's do.
  */
 interface CityPlan {
-  /** The wall's west, north, east and south lines. */
+  /** The wall's west, north, east and south lines (round its outline, where it has one). */
   wall: [number, number, number, number];
+  /** A wall that follows the rock it stands on, corner to corner, in place of the square: no house stands outside it. */
+  outline?: [number, number][];
+  /** How much higher than the land round it the city stands, on its own rock (Cinderforge's). */
+  rise?: number;
+  /** Where you arrive, when it is not outside the south gate, the way you face, and the way you walk to the square from there. */
+  spawn?: { x: number; z: number; facing: number; via: [number, number][] };
+  /** More ground at the city's height outside its wall: a landing before a gate, a bridgehead. x, z and radius. */
+  landings?: [number, number, number][];
+  /** A bridge over the city's lava, from `a` (by the gate) to `b`, laid in spans of its model. */
+  bridge?: { a: [number, number]; b: [number, number]; width: number; model: string; span: number; name: string };
+  /** The lava the map paints, in place of the region's own flow: rivers (points and half-width) and round pools. */
+  lava?: { rivers: { points: [number, number][]; hw: number }[]; pools: [number, number, number][] };
+  /** The models the houses are drawn by, in turn (the rule's mix where not given). */
+  houses?: string[];
+  /** Forge chimneys among the houses, glowing at the top: x, z and the way each faces. */
+  chimneys?: [number, number, number][];
   /** Each gate: where it stands in the wall, the way its arch runs, its footprint, its model, and the half-width of the way through. */
   gates: { x: number; z: number; rot: number; w: number; d: number; way: number; model?: string }[];
   /** The towers along the wall, facing out. */
   towers: [number, number, number][];
+  /** What draws the towers (Red Dust's wall tower where not given). */
+  towerModel?: string;
+  /** Where its notice board stands, as built [x, z, rot], when not outside a south gate. */
+  board?: [number, number, number];
   /** What stands over the roofs: pagodas, a tower over the market. */
   great: { kind: PieceKind; model: string; x: number; z: number; rot: number; w: number; d: number; storeys: number }[];
   /** Where each venue stands and which way its door faces. */
@@ -420,6 +443,8 @@ interface CityPlan {
   route: [number, number][];
   /** How far north of the square the townsfolk walk the main street, short of what stands at its head. */
   north: number;
+  /** How far south they walk it, where its south end is a wall, not a gate (Cinderforge). */
+  south?: number;
 }
 
 const CITY_PLAN: Record<string, CityPlan> = {
@@ -475,6 +500,74 @@ const CITY_PLAN: Record<string, CityPlan> = {
     route: [[0, 1], [40, 1], [40, -52]],
     north: -7,
   },
+  // Cinderforge City (docs/map-sheets/ember-wastes.md): a black fortress on a rock in the lava, the
+  // Black Keep at its back (the Hundred Pills seat, SEAT_PLAN), its gate in the south-east opening
+  // onto the Ember Bridge, which you cross from the bridgehead where you arrive. A small west gate
+  // lets the Red Dust and Kunlun roads in.
+  emberWastes: {
+    wall: [-64, -70, 56, 36],
+    outline: [[-55, -62], [-15, -70], [30, -64], [52, -40], [56, 0], [48, 30], [10, 36], [-30, 34], [-58, 20], [-64, -20]],
+    rise: 4,
+    gates: [
+      { x: 30, z: 32.84, rot: Math.atan2(6, 38), w: 16, d: 9, way: 2.4, model: 'fortressGate' },
+      { x: -59.5, z: 10, rot: Math.atan2(-40, 6), w: 14, d: 6, way: 2.6 },
+    ],
+    towers: [[-55, -62, FACE_NORTH], [30, -64, FACE_NORTH], [56, 0, FACE_EAST], [48, 30, 0], [-30, 34, 0], [-64, -20, FACE_WEST]],
+    towerModel: 'emberTower',
+    // The bridgehead tower at the bridge's far end, beside where you arrive.
+    great: [{ kind: 'tower', model: 'emberTower', x: 101, z: 72, rot: Math.atan2(-57, -13), w: 9, d: 9, storeys: 3 }],
+    venues: { auction: [32, -12.5, 0], restaurant: [-24, 12.5, FACE_NORTH], teahouse: [16, 12.5, FACE_NORTH] },
+    shops: [
+      { model: 'inn', x: -34, z: -12.6, rot: 0, w: 11.8, d: 8.2 },
+      { model: 'smithy', x: -44, z: 16, rot: FACE_NORTH, w: 8.4, d: 6.8 },
+      { model: 'smithy', x: 42, z: -26, rot: FACE_WEST, w: 8.4, d: 6.8 },
+    ],
+    streets: [
+      { points: [[-58, 0], [54, 0]], width: 10 },
+      { points: [[0, 34], [0, -23]], width: 10 },
+      { points: [[30, 30], [30, 0]], width: 8 },
+    ],
+    // The square, and the Black Keep's court behind its inner wall (SEAT_PLAN).
+    open: [[-14, -10, 14, 10], [-35, -70, 27, -22]],
+    // Back to back in pairs, a lane between each pair's fronts.
+    rows: [[-9.6, 0], [-16.6, FACE_NORTH], [-26.6, 0], [-33.6, FACE_NORTH], [-43.6, 0], [-50.6, FACE_NORTH], [9.6, FACE_NORTH], [16.6, 0], [26.6, FACE_NORTH]],
+    // The notice board on the landing before the Fortress Gate, beside the way in from the bridge.
+    board: [28.5, 44, FACE_EAST],
+    cols: { from: -62, to: 54, step: 1.4 },
+    houses: ['house', 'house', 'apothecary', 'house', 'house', 'house', 'apothecary', 'house'],
+    chimneys: [[-50, 16, 0], [42, -33, FACE_WEST], [22, -20, 0], [-12, 22, FACE_NORTH]],
+    lanterns: [[-3.9, 30, FACE_EAST], [3.9, 30, FACE_WEST], [-3.9, 18, FACE_EAST], [3.9, 18, FACE_WEST], [-3.9, -18, FACE_EAST], [3.9, -18, FACE_WEST],
+      [26.1, 20, FACE_EAST], [33.9, 10, FACE_WEST], [-30, -3.9, 0], [-48, 3.9, FACE_NORTH], [30, -3.9, 0], [46, 3.9, FACE_NORTH]],
+    spawn: { x: 101, z: 62, facing: Math.atan2(-7, -2), via: [[94, 60], [38, 49], [31, 39.5], [30, 28], [30, 1]] },
+    landings: [[33, 45, 6.5], [100, 62, 10], [101, 72, 6.5]],
+    bridge: { a: [38, 49], b: [94, 60], width: 7, model: 'emberBridge', span: 15, name: 'The Ember Bridge' },
+    lava: {
+      rivers: [
+        // The moat under the south wall.
+        { points: [[-67, 27], [-50, 42], [-28, 50], [-4, 52], [12, 52]], hw: 3.5 },
+        // The west crack, down towards the region's own flow in the south-west.
+        { points: [[-64, 26], [-61, 45], [-57, 60]], hw: 3.5 },
+        // Cracks between the spires to the south.
+        { points: [[-22, 44], [-30, 66], [-46, 82]], hw: 2.5 },
+        { points: [[-40, 120], [-20, 132], [10, 150]], hw: 3 },
+      ],
+      // The lake under the bridge.
+      pools: [[52, 56, 7], [66, 58, 9], [80, 62, 8]],
+    },
+    ways: {
+      redDust: [[-66, 10], [-80, 4], [-96, 0]],
+      kunlun: [[-80, 4], [-84, -30], [-76, -62]],
+      mirageSands: [[104, 70], [86, 80], [56, 80], [44, 90], [14, 94], [2, 100]],
+    },
+    paths: [
+      // North from the bridgehead past the Ash Colossus to the obsidian quarry under the cliff.
+      { points: [[98, 53], [87, 24], [88, -12], [80, -60], [86, -94]], width: 5 },
+    ],
+    lakes: [],
+    route: [[0, -1], [0, -22]],
+    north: -22,
+    south: 28,
+  },
 };
 
 /** A city laid from its plan (CITY_PLAN), in the town's own frame like every town. */
@@ -510,10 +603,31 @@ function layCity(town: SettlementDef, style: Style, regionId: string, c: CityPla
       from = g1;
     }
   };
-  side(x0, z1, x1, z1);
-  side(x0, z0, x1, z0);
-  side(x0, z0, x0, z1);
-  side(x1, z0, x1, z1);
+  // A wall round the rock: corner to corner, open where a gate stands on a stretch of it.
+  const ring = c.outline;
+  if (ring) {
+    ring.forEach(([ax, az], i) => {
+      const [bx, bz] = ring[(i + 1) % ring.length];
+      const len = Math.hypot(bx - ax, bz - az);
+      const ux = (bx - ax) / len;
+      const uz = (bz - az) / len;
+      const gaps = c.gates
+        .map((g) => ({ g, t: (g.x - ax) * ux + (g.z - az) * uz, off: Math.abs((g.x - ax) * uz - (g.z - az) * ux) }))
+        .filter((q) => q.off < 0.5 && q.t > 0 && q.t < len)
+        .map((q) => [q.t - q.g.w / 2 + 0.5, q.t + q.g.w / 2 - 0.5] as const)
+        .sort((a, b) => a[0] - b[0]);
+      let from = 0;
+      for (const [g0, g1] of [...gaps, [len, len] as const]) {
+        if (g0 > from) pieces.push(wall(own(ax + ux * from), own(az + uz * from), own(ax + ux * g0), own(az + uz * g0), style));
+        from = g1;
+      }
+    });
+  } else {
+    side(x0, z1, x1, z1);
+    side(x0, z0, x1, z0);
+    side(x0, z0, x0, z1);
+    side(x1, z0, x1, z1);
+  }
   // The gatehouses, and the solid stone either side of each one's way through.
   for (const g of c.gates) {
     add('gatehouse', g.x, g.z, g.rot, g.w, g.d, { solid: false, model: g.model });
@@ -523,7 +637,7 @@ function layCity(town: SettlementDef, style: Style, regionId: string, c: CityPla
       add('post', at.x, at.z, g.rot, pw, g.d);
     }
   }
-  for (const [x, z, rot] of c.towers) add('tower', x, z, rot, 8, 8, { model: 'wallTower' });
+  for (const [x, z, rot] of c.towers) add('tower', x, z, rot, 8, 8, { model: c.towerModel ?? 'wallTower' });
   for (const g of c.great) add(g.kind, g.x, g.z, g.rot, g.w, g.d, { model: g.model, storeys: g.storeys });
   for (const [v, at] of Object.entries(c.venues) as [Exclude<VenueKind, 'market'>, [number, number, number]][]) {
     if (!town.venues.includes(v)) continue;
@@ -532,6 +646,7 @@ function layCity(town: SettlementDef, style: Style, regionId: string, c: CityPla
     places.push({ name: `${town.name} ${VENUE_NAME[v]}`, x: own(at[0]), z: own(at[1]), r: v === 'auction' ? 9 : 7, venue: v });
   }
   for (const s of c.shops) add('house', s.x, s.z, s.rot, s.w, s.d, { model: s.model });
+  for (const [x, z, rot] of c.chimneys ?? []) add('chimney', x, z, rot, 2.2 * BUILD_SCALE, 2.2 * BUILD_SCALE);
   // The memorial arch over the main street, inside the south gate, as the rule's cities have it.
   if (look?.arch) {
     const az = 28.4;
@@ -549,7 +664,21 @@ function layCity(town: SettlementDef, style: Style, regionId: string, c: CityPla
     const d = p.d * BUILD_SCALE;
     return { x: p.x * BUILD_SCALE, z: p.z * BUILD_SCALE, hw: (w * c2 + d * s2) / 2, hd: (w * s2 + d * c2) / 2 };
   });
+  // Inside a wall round the rock, and far enough in that nothing leans on it.
+  const within = (x: number, z: number, hw: number, hd: number) =>
+    !ring ||
+    [[x - hw, z - hd], [x + hw, z - hd], [x - hw, z + hd], [x + hw, z + hd]].every(([px, pz]) => {
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, zi] = ring[i];
+        const [xj, zj] = ring[j];
+        if (zi > pz !== zj > pz && px < ((xj - xi) * (pz - zi)) / (zj - zi) + xi) inside = !inside;
+        if (alongSegment(px, pz, { x: xi, z: zi }, { x: xj, z: zj }).d < 3) return false;
+      }
+      return inside;
+    });
   const clearOf = (x: number, z: number, hw: number, hd: number) =>
+    within(x, z, hw, hd) &&
     taken.every((t) => Math.abs(x - t.x) >= hw + t.hw + 0.4 || Math.abs(z - t.z) >= hd + t.hd + 0.4) &&
     c.open.every(([ax, az, bx, bz]) => x + hw <= ax || x - hw >= bx || z + hd <= az || z - hd >= bz) &&
     c.streets.every((st) => {
@@ -564,7 +693,7 @@ function layCity(town: SettlementDef, style: Style, regionId: string, c: CityPla
       }
       return true;
     });
-  const MODELS = ['house', 'earthHouse', 'earthHouse', 'house', 'earthHouse', 'apothecary', 'house', 'earthHouse'];
+  const MODELS = c.houses ?? ['house', 'earthHouse', 'earthHouse', 'house', 'earthHouse', 'apothecary', 'house', 'earthHouse'];
   let n = 0;
   // Packed along each row from its west end: a house wherever one fits, a stride's gap to the next.
   for (const [z, rot] of c.rows) {
@@ -579,7 +708,11 @@ function layCity(town: SettlementDef, style: Style, regionId: string, c: CityPla
     }
   }
   for (const [x, z, rot] of c.lanterns) add('lantern', x, z, rot, 0.3 * BUILD_SCALE, 0.3 * BUILD_SCALE, { solid: false });
-  pieces.push(...dress(pieces, town, look, style));
+  const props = dress(pieces, town, look, style);
+  // A city with no south gate keeps its notice board where you do come in (as built, so not grown).
+  const board = props.find((p) => p.model === 'noticeBoard');
+  if (c.board && board) Object.assign(board, { x: c.board[0] / BUILD_SCALE, z: c.board[1] / BUILD_SCALE, rot: c.board[2] });
+  pieces.push(...props);
   return grownTown(pieces, places);
 }
 
@@ -894,6 +1027,8 @@ const SEAT_SIZE = {
   gateHall: [25.4, 13], greatPagoda: [12.6, 12.6], sectPavilion: [10.2, 8], stoneTower: [6, 6], pineKnoll: [11, 11],
   // The Blood Moon Palace (docs/map-sheets/blackwind-marsh.md), at the sizes the map paints.
   moonGate: [16, 3.2], palaceHall: [30, 18], palaceTower: [7, 7], palaceSideHall: [14, 8], bloodAltar: [10, 7],
+  // The Hundred Pills seat inside Cinderforge's Black Keep (docs/map-sheets/ember-wastes.md).
+  blackKeep: [22, 22], emberHall: [12, 8], gatehouse: [10, 4],
 } as const;
 type SeatModel = keyof typeof SEAT_SIZE;
 /** One span of a seat's lantern bridge: its model is this long, and the bridge is as many as it needs. */
@@ -948,6 +1083,8 @@ interface SeatPlan {
   ways?: Record<string, [number, number][]>;
   /** The garden's stream: from a pond, down past the hall, to where the cliff's falls part. */
   stream?: { pond: [number, number, number]; pts: [number, number][] };
+  /** A seat inside its city's wall (CITY_PLAN): reached up the city's own street, with no road or stair of its own. */
+  inCity?: boolean;
 }
 const SEAT_PLAN: Record<string, SeatPlan> = {
   // The Azure Cloud seat on its shelf over Cloudrest (docs/map-sheets/azure-foothills.md): the gate
@@ -1020,6 +1157,34 @@ const SEAT_PLAN: Record<string, SeatPlan> = {
       // In under the moon gate to the moon in the court, and on from it to the main hall's steps.
       { a: [-74, -40], b: [-74, -55], width: 4 },
       { a: [-74, -65], b: [-74, -74.5], width: 4 },
+    ],
+  },
+  // The Hundred Pills seat in Cinderforge's Black Keep (docs/map-sheets/ember-wastes.md): the city's
+  // main street runs north from the square to the inner gate, and through it into the court, the
+  // sect's cauldron in its middle, the keep behind, the alchemy hall and the disciples' hall either
+  // side. The city's wall closes the court's back; its own wall its front and sides.
+  emberWastes: {
+    inCity: true,
+    at: { x: 0, z: -35 },
+    rise: 4,
+    island: [],
+    gateHall: { x: 0, z: -24 },
+    gate: { model: 'gatehouse', way: 2.4 },
+    door: { model: 'blackKeep', x: 0, z: -52, storeys: 4 },
+    walls: [[-34, -24, -5.6, -24], [5.6, -24, 26, -24], [-34, -24, -34, -66], [26, -24, 26, -64.5]],
+    built: [
+      { kind: 'hall', model: 'emberHall', x: -22, z: -50, rot: FACE_EAST, storeys: 2 },
+      { kind: 'hall', model: 'emberHall', x: 16.5, z: -50, rot: FACE_WEST, storeys: 2 },
+    ],
+    lanterns: [[3.6, -28], [-3.6, -28]],
+    drill: [[-29, -37, FACE_EAST], [-21, -37, FACE_WEST], [-29, -32, FACE_EAST], [-21, -32, FACE_WEST]],
+    rack: [-28.5, -43, FACE_EAST],
+    rivals: [[-7, -31], [7, -31], [13, -35], [18, -31]],
+    head: [-4.3, -39.6],
+    elders: [[4.3, -39.6], [-6.8, -39.4]],
+    paths: [
+      { a: [0, -23], b: [0, -29], width: 4 },
+      { a: [0, -39], b: [0, -41], width: 4 },
     ],
   },
 };
@@ -1371,22 +1536,72 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     const t = layTown(town, style, regionId, plan, edition);
     pieces.push(...t.pieces);
     places.push(...t.places);
+    // A city laid from the map may stand on its own rock, higher than the land round it.
+    const city = !plan && town.tier === 'city' ? CITY_PLAN[regionId] : undefined;
+    const cityY = groundY + (city?.rise ?? 0);
     // Level ground a little beyond the town, so you arrive on the flat outside its gate.
-    pads.push({ x: 0, z: 0, r: plan?.ground?.r ?? R + 6, h: groundY, falloff: plan?.ground?.falloff ?? 12 });
+    pads.push({ x: 0, z: 0, r: plan?.ground?.r ?? R + 6, h: cityY, falloff: plan?.ground?.falloff ?? 12 });
     // Where its plan lands you somewhere else (a ferry landing), that is levelled too.
     if (plan?.spawn) pads.push({ x: plan.spawn.x, z: plan.spawn.z, r: 6, h: groundY, falloff: 8 });
     // A city laid from the map is wider than the square's ground: level all of it inside its wall,
     // and draw its streets.
-    const city = !plan && town.tier === 'city' ? CITY_PLAN[regionId] : undefined;
     if (city) {
       const [x0, z0, x1, z1] = city.wall;
-      for (let x = x0; x <= x1 + 1; x += 16) for (let z = z0; z <= z1 + 1; z += 16) pads.push({ x: Math.min(x, x1), z: Math.min(z, z1), r: 14, h: groundY, falloff: 12 });
+      const ring = city.outline;
+      // Round a wall that follows its rock, only the ground under the rock: none spills out over the lava.
+      const onRock = (x: number, z: number) => {
+        if (!ring) return true;
+        let inside = false;
+        let near = Infinity;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+          const [xi, zi] = ring[i];
+          const [xj, zj] = ring[j];
+          if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+          near = Math.min(near, alongSegment(x, z, { x: xi, z: zi }, { x: xj, z: zj }).d);
+        }
+        return inside && near > 5;
+      };
+      const step = ring ? 10 : 16;
+      for (let x = x0; x <= x1 + 1; x += step) {
+        for (let z = z0; z <= z1 + 1; z += step) {
+          const px = Math.min(x, x1);
+          const pz = Math.min(z, z1);
+          if (onRock(px, pz)) pads.push(ring ? { x: px, z: pz, r: 9, h: cityY, falloff: 5 } : { x: px, z: pz, r: 14, h: groundY, falloff: 12 });
+        }
+      }
+      // And under the wall itself, so it stands level all the way round, its rock falling away outside.
+      ring?.forEach(([ax, az], i) => {
+        const [bx, bz] = ring[(i + 1) % ring.length];
+        const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 6);
+        for (let k = 0; k < n; k++) pads.push({ x: ax + ((bx - ax) * k) / n, z: az + ((bz - az) * k) / n, r: 4, h: cityY, falloff: 3 });
+      });
+      // Its towers stand wider than the wall, out over the rock's edge: each its own footing.
+      if (ring) for (const [x, z] of city.towers) pads.push({ x, z, r: 6.5, h: cityY, falloff: 3 });
+      for (const [x, z, r] of city.landings ?? []) pads.push({ x, z, r, h: cityY, falloff: 6 });
+      if (city.spawn) pads.push({ x: city.spawn.x, z: city.spawn.z, r: 6, h: cityY, falloff: 8 });
       for (const st of city.streets) {
         for (let i = 0; i < st.points.length - 1; i++) {
           const [ax, az] = st.points[i];
           const [bx, bz] = st.points[i + 1];
-          roads.push({ a: { x: ax, z: az, h: groundY }, b: { x: bx, z: bz, h: groundY }, width: st.width });
+          roads.push({ a: { x: ax, z: az, h: cityY }, b: { x: bx, z: bz, h: cityY }, width: st.width });
         }
+      }
+      const br = city.bridge;
+      if (br) {
+        // Over the lava on stone arches, from the landing before the gate to the bridgehead, level
+        // with both: as many spans of its model as it needs (docs/map-sheets/ember-wastes.md).
+        const [ax, az] = br.a;
+        const [bx, bz] = br.b;
+        const length = Math.hypot(bx - ax, bz - az);
+        const rot = Math.atan2(ax - bx, az - bz);
+        const deckY = cityY + 0.35;
+        const spans = Math.max(1, Math.round(length / br.span));
+        for (let i = 0; i < spans; i++) {
+          const t = (i + 0.5) / spans;
+          pieces.push(piece('pier', bx + (ax - bx) * t, bz + (az - bz) * t, rot, br.width, length / spans, style, { solid: false, model: br.model, top: deckY }));
+        }
+        decks.push({ x: (ax + bx) / 2, z: (az + bz) / 2, hw: br.width / 2 - 0.4, hd: length / 2 + 0.6, rot, h: deckY });
+        places.push({ name: br.name, x: (ax + bx) / 2, z: (az + bz) / 2, r: 10 });
       }
     }
     // The lane through a planned town's square, from where you arrive to the way north.
@@ -1440,10 +1655,10 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
   // doubled back on itself bent its own two halves where they ran close, tilting it sideways.)
   let sect: Site['sect'] = null;
   const cityPlan = town && !plan && town.tier === 'city' ? CITY_PLAN[regionId] : undefined;
-  const spawnZ = plan?.spawn ? plan.spawn.z : town ? R + 3 : 10;
-  const spawnX = plan?.spawn?.x ?? 0;
+  const spawnZ = plan?.spawn ? plan.spawn.z : cityPlan?.spawn ? cityPlan.spawn.z : town ? R + 3 : 10;
+  const spawnX = plan?.spawn?.x ?? cityPlan?.spawn?.x ?? 0;
   // From where you arrive, by the stops of the town's own route, to the square and out of its north end.
-  const route: { x: number; z: number }[] = [{ x: spawnX, z: spawnZ }, ...(plan?.routes[0] && plan.stops ? plan.routes[0].via.map((v) => (typeof v === 'string' ? plan.stops!.find((st) => st.id === v)! : { x: v[0], z: v[1] })).filter(Boolean).map((v) => ({ x: v.x, z: v.z })) : []), ...(plan?.routes[1] && plan.stops ? plan.routes[1].via.slice(1).map((v) => (typeof v === 'string' ? plan.stops!.find((st) => st.id === v)! : { x: v[0], z: v[1] })).map((v) => ({ x: v.x, z: v.z })) : []), { x: 0, z: 0 }, ...(cityPlan ? cityPlan.route.map(([x, z]) => ({ x, z })) : [{ x: 0, z: -R - 1 }])];
+  const route: { x: number; z: number }[] = [{ x: spawnX, z: spawnZ }, ...(plan?.routes[0] && plan.stops ? plan.routes[0].via.map((v) => (typeof v === 'string' ? plan.stops!.find((st) => st.id === v)! : { x: v[0], z: v[1] })).filter(Boolean).map((v) => ({ x: v.x, z: v.z })) : []), ...(plan?.routes[1] && plan.stops ? plan.routes[1].via.slice(1).map((v) => (typeof v === 'string' ? plan.stops!.find((st) => st.id === v)! : { x: v[0], z: v[1] })).map((v) => ({ x: v.x, z: v.z })) : []), ...(cityPlan?.spawn?.via ?? []).map(([x, z]) => ({ x, z })), { x: 0, z: 0 }, ...(cityPlan ? cityPlan.route.map(([x, z]) => ({ x, z })) : [{ x: 0, z: -R - 1 }])];
   const heldBy = REGION_MAP_BY_ID[regionId]?.heldBy ?? null;
   if (heldBy) {
     const plan = SEAT_PLAN[regionId];
@@ -1470,7 +1685,9 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     const doorX = seat?.doorX ?? 0;
     const cliff = CLIFF_STAIR[regionId];
     const bridge = plan?.bridge;
-    if (bridge) {
+    if (plan?.inCity) {
+      // Inside the city's wall: the city's own street runs to its inner gate.
+    } else if (bridge) {
       // Out over the water on a bridge of planks on posts, from the shore by the town to the way in
       // (docs/map-sheets/blackwind-marsh.md), a lantern on a pole at every span's end. The lane from
       // the square runs to its foot; under the way in, the seat's own path takes over.
@@ -1748,7 +1965,18 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
   if (land.lava) {
     rivers.length = 0;
     lakes.length = 0;
+    // The region's own flow from a molten pool to one edge, and the lava a city's map paints besides
+    // (Cinderforge's moat, lake and cracks), laid so every road goes round it and the bridge crosses it.
+    const painted = cityPlan?.lava;
     const flow = layLavaFlow(land, [...waterKeep, ...roadKeep(roads)], roads);
+    for (const rv of painted?.rivers ?? []) {
+      const pts = rv.points.map(([x, z]) => ({ x, z }));
+      const xs = pts.map((q) => q.x);
+      const zs = pts.map((q) => q.z);
+      const reach = rv.hw + 3;
+      rivers.push({ pts, hw: rv.hw, bank: 3, bed: land.waterLevel - 1.3, dug: true, box: { x0: Math.min(...xs) - reach, x1: Math.max(...xs) + reach, z0: Math.min(...zs) - reach, z1: Math.max(...zs) + reach } });
+    }
+    for (const [x, z, r] of painted?.pools ?? []) lakes.push({ x, z, r, bank: 4, bed: land.waterLevel - 1.7 });
     if (flow) {
       rivers.push(flow.river);
       lakes.push(flow.pool);
@@ -2110,9 +2338,10 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
     pieces,
     solids,
     places,
-    spawn: { x: spawnX, z: spawnZ, facing: plan?.spawn ? rad(plan.spawn.facing) : FACE_NORTH },
+    spawn: { x: spawnX, z: spawnZ, facing: plan?.spawn ? rad(plan.spawn.facing) : cityPlan?.spawn?.facing ?? FACE_NORTH },
     route,
     streetNorth: cityPlan?.north,
+    streetSouth: cityPlan?.south,
     waystones,
     landmarks,
     spots,

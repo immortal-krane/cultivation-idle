@@ -370,7 +370,8 @@ export function peopleFor(site: Site): People {
     }
     // Townsfolk: walkers up and down the street (and across a city's), and a few at the market.
     const count = { village: 3, town: 6, city: 10 }[town.tier];
-    const end = R - 7;
+    // Where the street's south end is a wall, not a gate (Cinderforge), they turn short of it.
+    const end = site.streetSouth ?? R - 7;
     // Where something stands at the head of the main street (Red Dust's Market Tower), they turn short of it.
     const north = site.streetNorth ?? -end;
     const lanes: { x: number; z: number }[][] = [
@@ -442,10 +443,16 @@ export function peopleFor(site: Site): People {
     }
     // A city's gates are guarded.
     if (town.tier === 'city') {
-      // Just outside the south gatehouse, either side of its arch.
+      // Just outside the south gatehouse, either side of its arch, facing out the way it does
+      // (Cinderforge's turns a little east, onto its bridge).
       const gh = site.pieces.find((p) => p.kind === 'gatehouse' && p.z > 0);
-      const gz = gh ? gh.z + gh.d / 2 + 1.2 : R + 1.2;
-      for (const x of [-2.6, 2.6]) npcs.push({ id: `guard:${x}`, kind: 'guard', name: 'Gate guard', x, z: gz, facing: 0, look: { robe: '#5a4a3e', trim: '#8a2e1e', hair: '#17181b', gender: 'male', height: 1.06 }, model: 'guard', lines: GUARD_LINES });
+      const rot = gh?.rot ?? 0;
+      const out = gh ? gh.d / 2 + 1.2 : 0;
+      for (const side of [-2.6, 2.6]) {
+        const x = gh ? gh.x + side * Math.cos(rot) + out * Math.sin(rot) : side;
+        const z = gh ? gh.z - side * Math.sin(rot) + out * Math.cos(rot) : R + 1.2;
+        npcs.push({ id: `guard:${side}`, kind: 'guard', name: 'Gate guard', x, z, facing: rot, look: { robe: '#5a4a3e', trim: '#8a2e1e', hair: '#17181b', gender: 'male', height: 1.06 }, model: 'guard', lines: GUARD_LINES });
+      }
     }
   }
 
