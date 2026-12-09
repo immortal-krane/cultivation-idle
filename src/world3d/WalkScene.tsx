@@ -21,6 +21,9 @@ import { skyAt, tint, type Weather } from './sky';
 import { WaterfallScene } from './WaterfallScene';
 import { Clouds, FarMountains, HorizonGlow, KeepSmooth, NotMirrored, ReflectiveWater } from './Scenery';
 import { WeatherScene } from './WeatherScene';
+import { pastFog } from './fogCull';
+import { mendNormals } from './normals';
+import { COARSE_EVERY, COARSE_FROM, tileGeometry, tileSpecs } from './landTiles';
 import { LifeScene } from './LifeScene';
 import type { LifeKind } from './life';
 import { LANDMARK_SIZE } from './wilds';
@@ -228,7 +231,15 @@ function Scattered({ geometry, map = null, cutOut = false, tint, placed, ramp, o
     };
   }, [placed, tallness, seeThrough, fading, forestKey, cull]);
 
-  useFrame(({ camera }, dt) => {
+  useFrame(({ camera, scene }, dt) => {
+    // A patch wholly past the fog is all fog colour: not drawn at all (fogCull.ts).
+    if (cull && body.current?.boundingSphere) {
+      const s = body.current.boundingSphere;
+      const away = pastFog(camera.position, (scene.fog as THREE.Fog | null)?.far, s.center, s.radius);
+      body.current.visible = !away;
+      if (ink.current) ink.current.visible = !away;
+      if (away) return;
+    }
     const attr = hideAttr.current;
     if (!seeThrough || !clearFor || !bulk || !attr) return;
     const m = clearFor.mover;
@@ -328,7 +339,10 @@ function loadParts(url: string, height: number): Promise<{ parts: ModelPart[]; s
         for (let i = 0; i < packed.count; i++) metres.set([packed.getX(i), packed.getY(i), packed.getZ(i)], i * 3);
         geometry.setAttribute('position', new THREE.BufferAttribute(metres, 3));
       }
-      parts.push({ geometry: geometry.applyMatrix4(mesh.matrixWorld), map: material.map ?? null, cut: material.alphaTest > 0 || material.transparent });
+      geometry.applyMatrix4(mesh.matrixWorld);
+      // Corners facing no way would be lit as not-a-number: black blobs in the water's mirror (normals.ts).
+      mendNormals(geometry.getAttribute('normal') as THREE.BufferAttribute | undefined);
+      parts.push({ geometry, map: material.map ?? null, cut: material.alphaTest > 0 || material.transparent });
     });
     if (!parts.length) throw new Error(`${url} has no mesh`);
     const all = parts.flatMap((p) => Array.from(p.geometry.getAttribute('position').array as ArrayLike<number>));
@@ -475,14 +489,13 @@ function Undergrowth({ land, regionId, ramp, clear, many, trees }: {
   );
 }
 
+/**
+ * The ground, in tiles (landTiles.ts): each drawn fine near you and coarse past COARSE_FROM, and not
+ * at all when out of view or wholly past the fog.
+ */
 function Land({ land, ramp }: { land: LandProfile & Shaped; ramp: THREE.Texture }) {
-  const geometry = useMemo(() => {
-    // About a metre and a half a square, whatever the size of the land.
-    const N = Math.round((HALF * 2) / 1.45);
-    const g = new THREE.PlaneGeometry(HALF * 2, HALF * 2, N, N);
-    g.rotateX(-Math.PI / 2);
-    const pos = g.getAttribute('position');
-    const cols = new Float32Array(pos.count * 3);
+  const material = useMemo(() => new THREE.MeshToonMaterial({ vertexColors: true, gradientMap: ramp }), [ramp]);
+  const tiles = useMemo(() => {
     const c = land.colours;
     const low = new THREE.Color(c.low);
     const mid = new THREE.Color(c.mid);
@@ -490,11 +503,8 @@ function Land({ land, ramp }: { land: LandProfile & Shaped; ramp: THREE.Texture 
     const peak = new THREE.Color(c.peak);
     const ember = new THREE.Color('#9a3818');
     const tmp = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      const y = heightAt(land, x, z);
-      pos.setY(i, y);
+    const height = (x: number, z: number) => heightAt(land, x, z);
+    const colour = (x: number, z: number, y: number) => {
       // Colour by height, then rock on steep ground, then snow on the highest peaks.
       const t = Math.max(0, (y - land.waterLevel) / Math.max(1, land.amp));
       if (t < 0.5) tmp.copy(low).lerp(mid, t / 0.5);
@@ -506,16 +516,35 @@ function Land({ land, ramp }: { land: LandProfile & Shaped; ramp: THREE.Texture 
       if (land.lava) tmp.lerp(ember, Math.max(0, 1 - (y - land.waterLevel) / 0.6) * 0.6);
       // A little unevenness, as in a wash.
       const jitter = ((Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1) * 0.06;
-      cols.set([tmp.r * (1 - jitter), tmp.g * (1 - jitter), tmp.b * (1 - jitter)], i * 3);
-    }
-    g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-    g.computeVertexNormals();
-    return g;
-  }, [land]);
+      return tmp.multiplyScalar(1 - jitter);
+    };
+    return tileSpecs().map((t) => {
+      const lod = new THREE.LOD();
+      lod.position.set(t.cx, 0, t.cz);
+      const fine = new THREE.Mesh(tileGeometry(t, t.fine, height, colour), material);
+      const coarse = new THREE.Mesh(tileGeometry(t, t.fine / COARSE_EVERY, height, colour), material);
+      lod.addLevel(fine, 0);
+      lod.addLevel(coarse, COARSE_FROM);
+      return { lod, sphere: fine.geometry.boundingSphere!.clone().translate(lod.position) };
+    });
+  }, [land, material]);
+  useEffect(
+    () => () => {
+      for (const { lod } of tiles) for (const l of lod.levels) (l.object as THREE.Mesh).geometry.dispose();
+    },
+    [tiles],
+  );
+  useEffect(() => () => material.dispose(), [material]);
+  useFrame(({ camera, scene }) => {
+    const fogFar = (scene.fog as THREE.Fog | null)?.far;
+    for (const { lod, sphere } of tiles) lod.visible = !pastFog(camera.position, fogFar, sphere.center, sphere.radius);
+  });
   return (
-    <mesh geometry={geometry}>
-      <meshToonMaterial vertexColors gradientMap={ramp} />
-    </mesh>
+    <>
+      {tiles.map(({ lod }, i) => (
+        <primitive key={i} object={lod} />
+      ))}
+    </>
   );
 }
 

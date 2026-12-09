@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { glowing } from './glow';
+import { pastFog } from './fogCull';
+import { patches } from './placement';
 import * as THREE from 'three';
 import { loadGltf } from './gltf';
 import type { Plaque } from './architecture';
@@ -208,9 +211,9 @@ function build(group: BuildingGroup, model: Model): Built {
     solid.setMatrixAt(i, m);
     outline.setMatrixAt(i, m);
   });
-  // A town's copies spread across it, so there is nothing to gain from culling them as one.
-  solid.frustumCulled = false;
-  outline.frustumCulled = false;
+  // One patch of the world's copies (Group, patches): culled with its bounds, behind you or past the fog.
+  solid.computeBoundingSphere();
+  outline.computeBoundingSphere();
   // The glowing parts, in the model's own frame, so each copy's matrix places them too.
   const { min, max } = model.box;
   const span = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
@@ -278,32 +281,52 @@ function soon(task: () => void) {
   requestAnimationFrame(step);
 }
 
+/**
+ * A model's copies, in patches of the world (placement.ts, patches), each its own batch: a patch
+ * behind the camera, or wholly past the fog (fogCull.ts), is skipped. One batch for every copy was
+ * drawn whole in every pass, and the larger Mortal World has four times the land to hold them.
+ */
 function Group({ group, model, onBuilt }: { group: BuildingGroup; model: Model; onBuilt: (key: string) => void }) {
-  const [built, setBuilt] = useState<Built | null>(null);
+  const [built, setBuilt] = useState<Built[] | null>(null);
   useEffect(() => {
     let alive = true;
-    let made: Built | null = null;
+    let made: Built[] = [];
     soon(() => {
       if (!alive) return;
-      made = build(group, model);
+      made = patches(group.pieces).map((pieces) => build({ ...group, pieces }, model));
       setBuilt(made);
       onBuilt(groupKey(group.name, group.style));
     });
     return () => {
       alive = false;
-      if (made) dispose(made);
+      made.forEach(dispose);
     };
   }, [group, model, onBuilt]);
+  useFrame(({ camera, scene }) => {
+    if (!built) return;
+    const fogFar = (scene.fog as THREE.Fog | null)?.far;
+    for (const b of built) {
+      const s = b.solid.boundingSphere;
+      if (!s) continue;
+      const near = !pastFog(camera.position, fogFar, s.center, s.radius);
+      b.solid.visible = near;
+      b.outline.visible = near;
+    }
+  });
   if (!built) return null;
   return (
     <>
-      <primitive object={built.solid} />
-      <primitive object={built.outline} />
-      {built.glows.map((g, i) => (
-        <primitive key={`glow${i}`} object={g} />
-      ))}
-      {built.plaques.map((p, i) => (
-        <PlaqueMesh key={`plaque${i}`} p={p} />
+      {built.map((b, k) => (
+        <group key={k}>
+          <primitive object={b.solid} />
+          <primitive object={b.outline} />
+          {b.glows.map((g, i) => (
+            <primitive key={`glow${i}`} object={g} />
+          ))}
+          {b.plaques.map((p, i) => (
+            <PlaqueMesh key={`plaque${i}`} p={p} />
+          ))}
+        </group>
       ))}
     </>
   );
