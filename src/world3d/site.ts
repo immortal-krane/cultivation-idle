@@ -1049,6 +1049,9 @@ const PROP_SIZE: Record<string, [number, number]> = {
   // Redcord Watch's great banyans over the Southern Wilds' village, and the Elder Banyan on its roots
   // (docs/map-sheets/southern-wilds.md).
   banyan: [40.84, 41.08], elderBanyan: [46.96, 47.24],
+  // Red Dust's cairns and stony ground on the caravan track, and Blackwind's sinkhole on the Moon
+  // Water's west shore (art/blender/props/cairn.py, rockOutcrop.py, sinkhole.py).
+  cairn: [1.54, 1.5], rockOutcrop: [5.86, 4.51], sinkhole: [18.4, 18.68],
 };
 /**
  * No settlement has more than this many kinds of prop: each kind costs a little speed, and a street
@@ -1059,7 +1062,7 @@ const PROP_ORDER = ['noticeBoard', 'wineJars', 'crates', 'incenseBurner', 'grain
 
 /** What a region's map lays in the land as it is, not on ground levelled for it (Piece.sunk). */
 const LANDFORM = new Set(['leviathanSkull', 'leviathanRibsWide', 'leviathanRibsMid', 'leviathanRibsNarrow', 'leviathanTail', 'seaStack', 'seaStackTall', 'rockSpire', 'rockSpireTall', 'soulCrack',
-  'canopyTree', 'ropeBridge', 'ropeBridgeLong', 'steppingStones', 'giantHelm', 'giantHand', 'banyan']);
+  'canopyTree', 'ropeBridge', 'ropeBridgeLong', 'steppingStones', 'giantHelm', 'giantHand', 'banyan', 'cairn', 'rockOutcrop', 'sinkhole']);
 /**
  * Props you walk under or over, not into: a rib cage's arches, a tail's bones in the shallows, a
  * crack in the ground, a giant tree's crown and platforms (its trunk is `TRUNK`), a rope bridge
@@ -2024,6 +2027,8 @@ export function siteFor(regionId: string, with_?: { plan?: TownPlan; edition?: E
       pieces.push({ ...prop(e.model, e.x, e.z, rad(e.rot), style), id: e.id, ...(LANDFORM.has(e.model) ? { sunk: true } : {}), ...(OPEN_PROPS.has(e.model) ? { solid: false } : {}) });
       const trunk = TRUNK[e.model];
       if (trunk) pieces.push(piece('post', e.x, e.z, rad(e.rot), trunk, trunk, style, { id: `${e.id}.trunk` }));
+      // A prop that is a place of its own (Blackwind's sinkhole): the heads-up display names it as you reach it.
+      if (e.name) places.push({ name: e.name, x: e.x, z: e.z, r: Math.hypot(...PROP_SIZE[e.model]) / 2 + 4 });
       if (e.model === 'giantHelm') helmShell(e.x, e.z, rad(e.rot)).forEach((q, i) => pieces.push(piece('post', q.x, q.z, rad(e.rot), HELM.post, HELM.post, style, { id: `${e.id}.shell${i}` })));
       // Stepping stones you cross on: their tops, just above the water.
       if (e.model === 'steppingStones') {

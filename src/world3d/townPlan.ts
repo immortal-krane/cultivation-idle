@@ -103,6 +103,7 @@ export interface TownExtra extends Stood {
   b?: [number, number];
   width?: number;
   span?: number;
+  /** A bridge's or a prop's name, where it is a place of its own: the heads-up display names it as you reach it. */
   name?: string;
 }
 /** Ground kept for the Steam game's fuller districts: nothing of the first release is built on it. */

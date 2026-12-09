@@ -121,5 +121,10 @@ Where it differs from the proposal:
 - The plank walks are the game's pier piece; no boat sheds were made.
 - The road stones keep their bearings, except Willowmere's, which turned so it does not land in
   the palace.
-- Not built yet: the sinkhole, Reedmoor Landing's lanes from the sheet (market, eel house, inn)
-  and the red banner gate on the east road. The frame time on the island is not measured yet.
+- Built 2026-12-08: the sinkhole (a ring of rocks round a black throat, 18 m across) on the shore
+  of the west pool, beside the palace; it is named as you reach it, and stays scenery until the
+  World Below is walked (in the Steam game). The red banner gate: two war banners either side of
+  the east road to the Fallen Battlefield. Reedmoor Landing's lanes: one from the village east past
+  the apothecaries to the wine shop, one south-east to the Eel House (the fisher hut by the lane).
+  The village's own grid, market and inns stay as they were.
+- The frame time on the island is not measured yet.

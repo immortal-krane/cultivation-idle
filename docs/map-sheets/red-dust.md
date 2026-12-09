@@ -121,6 +121,8 @@ Where it differs from the proposal:
 - The Great Pagoda is about 29 m tall, not the 34-36 m on the sheet.
 - The stone tower and the beacon reuse the game's stone tower; the three small gates reuse the
   gatehouse model.
-- The rocks and cairns are not built.
+- The rocks and cairns are built (2026-12-08): three rocky outcrops round the stone tower, three
+  cairns along the caravan track, two outcrops and a cairn round the beacon (new Blender props
+  `cairn` and `rockOutcrop`).
 - Frame time in the square: about 20 frames a second on this machine (780M, lighter drawing on,
   the browser pane in the app). No errors in the walk.

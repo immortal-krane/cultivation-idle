@@ -162,7 +162,9 @@ const PROPS = new Set(['noticeBoard', 'wineJars', 'crates', 'incenseBurner', 'gr
   // The Fallen Battlefield's giant's helm and hand, and its war banners (art/blender/props/giantHelm.py, giantHand.py, warBanner.py).
   'giantHelm', 'giantHand', 'warBanner',
   // Redcord Watch's banyans and the Elder Banyan in the Southern Wilds (art/blender/banyan.py, elderBanyan.py).
-  'banyan', 'elderBanyan']);
+  'banyan', 'elderBanyan',
+  // Red Dust's cairns and rocks, Blackwind's sinkhole (art/blender/props/).
+  'cairn', 'rockOutcrop', 'sinkhole']);
 /**
  * How much more of the sky's light a model takes than a pale-walled building (BuildingScene). The
  * walk's sky light was set for white plaster; paint much darker than that went black on the side

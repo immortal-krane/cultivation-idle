@@ -172,7 +172,8 @@
         7.4,
         4.4
       ],
-      "edition": "all"
+      "edition": "all",
+      "name": "The Eel House"
     },
     {
       "id": "blackwindMarsh.home15",
@@ -770,6 +771,78 @@
       "x": -66,
       "z": 28,
       "rot": -8,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.more.sinkhole",
+      "kind": "prop",
+      "model": "sinkhole",
+      "x": -127,
+      "z": -60,
+      "rot": 90,
+      "name": "The Sinkhole",
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.more.bannerGateN",
+      "kind": "prop",
+      "model": "warBanner",
+      "x": 86,
+      "z": 34.5,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.more.bannerGateS",
+      "kind": "prop",
+      "model": "warBanner",
+      "x": 86,
+      "z": 43.5,
+      "rot": 180,
+      "edition": "all"
+    }
+  ],
+  "paths": [
+    {
+      "id": "blackwindMarsh.more.eelLane",
+      "points": [
+        [
+          14,
+          18
+        ],
+        [
+          28,
+          20
+        ],
+        [
+          32,
+          27
+        ]
+      ],
+      "width": 3,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.more.wineLane",
+      "points": [
+        [
+          15,
+          6
+        ],
+        [
+          34,
+          12
+        ],
+        [
+          56,
+          18
+        ],
+        [
+          76,
+          22
+        ]
+      ],
+      "width": 3,
       "edition": "all"
     }
   ]

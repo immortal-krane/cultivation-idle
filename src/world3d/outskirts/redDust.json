@@ -1426,6 +1426,87 @@
       "rot": 0,
       "scale": 1,
       "edition": "all"
+    },
+    {
+      "id": "redDust.more.towerRocks1",
+      "kind": "prop",
+      "model": "rockOutcrop",
+      "x": 134,
+      "z": 40,
+      "rot": 20,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.more.towerRocks2",
+      "kind": "prop",
+      "model": "rockOutcrop",
+      "x": 131,
+      "z": 58,
+      "rot": 140,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.more.towerRocks3",
+      "kind": "prop",
+      "model": "rockOutcrop",
+      "x": 117,
+      "z": 36,
+      "rot": 260,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.more.trackCairn1",
+      "kind": "prop",
+      "model": "cairn",
+      "x": 112,
+      "z": 24,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.more.trackCairn2",
+      "kind": "prop",
+      "model": "cairn",
+      "x": 120,
+      "z": 50,
+      "rot": 40,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.more.trackCairn3",
+      "kind": "prop",
+      "model": "cairn",
+      "x": 113,
+      "z": 64,
+      "rot": 80,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.more.beaconRocks1",
+      "kind": "prop",
+      "model": "rockOutcrop",
+      "x": 106,
+      "z": 98,
+      "rot": 70,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.more.beaconRocks2",
+      "kind": "prop",
+      "model": "rockOutcrop",
+      "x": 84,
+      "z": 100,
+      "rot": 200,
+      "edition": "all"
+    },
+    {
+      "id": "redDust.more.beaconCairn",
+      "kind": "prop",
+      "model": "cairn",
+      "x": 102,
+      "z": 108,
+      "rot": 10,
+      "edition": "all"
     }
   ]
 }
