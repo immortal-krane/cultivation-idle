@@ -164,6 +164,17 @@ export function playOnce(loaded: Loaded, playing: { current: string | null }, st
   loaded.mixer.update(dt);
 }
 
+/** Plays a named clip round and round (somebody talking, waiting), easing from the last one. */
+export function playLoop(loaded: Loaded, playing: { current: string | null }, clip: string, dt: number) {
+  if (clip !== playing.current) {
+    const prev = playing.current ? loaded.actions[playing.current] : null;
+    loaded.actions[clip].reset().setLoop(THREE.LoopRepeat, Infinity).setEffectiveTimeScale(1).fadeIn(0.3).play();
+    prev?.fadeOut(0.3);
+    playing.current = clip;
+  }
+  loaded.mixer.update(dt);
+}
+
 /** Plays the clip for how fast the figure is moving, easing from the last one. */
 export function playFor(loaded: Loaded, playing: { current: string | null }, speed: number, striking: boolean, dt: number) {
   const { clip, rate } = clipFor(loaded.clips, speed, striking);

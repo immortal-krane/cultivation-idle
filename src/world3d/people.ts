@@ -75,6 +75,37 @@ export function presentAt(npc: Pick<Npc, 'hours'>, hour: number): boolean {
 }
 
 /**
+ * What somebody standing still is doing, as a clip their model carries (scripts/blender/motions:
+ * Quaternius' Universal Animation Library, CC0, put on every townsfolk and cast model). Null: their
+ * own standing clip, as before (guards at their post, disciples between forms, anyone walking).
+ *
+ * Whoever you walk up to talks with you, hands and all. A keeper waits at their post and now and
+ * then reaches for their goods; the auctioneer keeps calling bids; about half the townsfolk standing
+ * at the market are chatting, the rest wait. `key` changes when a one-off motion begins again, so it
+ * plays from its start; each person's day is set apart from the others' by where it starts.
+ */
+export const ONE_OFF: Record<string, number> = { Use: 2, Lift: 0.83 };
+
+export function stanceFor(npc: Pick<Npc, 'id' | 'kind' | 'venue' | 'route'>, seconds: number, attending: boolean, moving: boolean): { clip: string; key: string } | null {
+  if (moving || npc.kind === 'disciple' || npc.kind === 'guard') return null;
+  if (attending) return { clip: 'Talk', key: 'attending' };
+  let h = 0;
+  for (const c of npc.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const t = seconds + (h % 97);
+  if (npc.kind === 'keeper') {
+    if (npc.venue === 'auction') return { clip: 'Talk', key: 'calling' };
+    // Fourteen seconds a round: waiting, then a reach for the goods.
+    const round = Math.floor(t / 14);
+    return t - round * 14 < 12 ? { clip: 'Wait', key: 'wait' } : { clip: 'Use', key: `use${round}` };
+  }
+  if (npc.kind === 'townsfolk' && !npc.route && h % 2 === 0) {
+    // Chatting for a while, then a pause.
+    return t % 20 < 13 ? { clip: 'Talk', key: 'chat' } : { clip: 'Wait', key: 'wait' };
+  }
+  return { clip: 'Wait', key: 'wait' };
+}
+
+/**
  * Who F talks to when you are also at a door: whoever you are by, unless they are only passing (a
  * townsperson walking their lane), when the door comes first. Otherwise someone strolling past the
  * market at noon would stand between you and it.

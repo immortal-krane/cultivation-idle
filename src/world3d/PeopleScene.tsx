@@ -1,17 +1,17 @@
 import { useFrame } from '@react-three/fiber';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { angleDelta } from './controller';
 import { figureParts } from './figures';
 import { bodyMaterial, inkMaterial } from './kit';
-import { playFor, useRiggedModel } from './riggedModel';
+import { playFor, playLoop, playOnce, useRiggedModel } from './riggedModel';
 import { SHEATHED, swordStep, swordToggle, type Sword } from './sword';
 import { SwordRig } from './swordDriver';
 import { useGear } from './swordGear';
 import { strikeSec, swordWant } from './swordPlay';
 import type { Move } from './moves';
 import { DAY_REAL_SEC } from '../data/time';
-import { drillsAt, presentAt, type Npc } from './people';
+import { drillsAt, ONE_OFF, presentAt, stanceFor, type Npc } from './people';
 import { castModelFor, townsfolkModelFor } from './playerModel';
 import type { Site } from './site';
 import { SiteScene } from './SiteScene';
@@ -47,12 +47,21 @@ interface Live {
   phase: number;
   /** Walking this frame, for a model's clips. */
   moving: boolean;
+  /** Standing still: what they are doing (people.ts, stanceFor). */
+  stance: { clip: string; key: string } | null;
+  /** The clip their model is playing, for the end-to-end test (e2e/walk.spec.ts). */
+  played?: string | null;
   /** Drilling a form this frame (a disciple at the dummy, nobody at their elbow). */
   drill: boolean;
 }
 
 export function PeopleScene({ site, npcs, props, walker, still, ramp, worldSec, onNear }: { site: Site; npcs: Npc[]; props: Site['pieces']; walker: Walker; still: boolean; ramp: THREE.Texture; worldSec: () => number; onNear: (npc: Npc | null) => void }) {
-  const live = useRef<Live[]>(npcs.map((n, i) => ({ x: n.x, z: n.z, facing: n.facing, leg: 1, pause: (i % 3) * 1.3, phase: i * 1.7, moving: false, drill: false })));
+  const live = useRef<Live[]>(npcs.map((n, i) => ({ x: n.x, z: n.z, facing: n.facing, leg: 1, pause: (i % 3) * 1.3, phase: i * 1.7, moving: false, drill: false, stance: null })));
+  // For the end-to-end test (e2e/walk.spec.ts): what each person is doing, by their id.
+  useEffect(() => {
+    if (!(import.meta.env.DEV || import.meta.env.MODE === 'a11y')) return;
+    Object.assign(window, { __peopleLive: Object.fromEntries(npcs.map((n, i) => [n.id, live.current[i]])) });
+  }, [npcs]);
   // The cast whose models have arrived (drawn from them), and whose will not (drawn as figures).
   const [modelled, setModelled] = useState<ReadonlyMap<string, boolean>>(new Map());
   const settle = useCallback((id: string, ok: boolean) => setModelled((had) => (had.get(id) === ok ? had : new Map(had).set(id, ok))), []);
@@ -66,7 +75,7 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, worldSec, 
   const parts = useMemo(() => npcs.map((n) => figureParts(n.look)), [npcs]);
   const propSite = useMemo(() => ({ ...site, pieces: props }), [site, props]);
 
-  useFrame((_, raw) => {
+  useFrame(({ clock }, raw) => {
     const dt = Math.min(raw, 0.1);
     const me = walker.mover;
     let near: Npc | null = null;
@@ -110,6 +119,7 @@ export function PeopleScene({ site, npcs, props, walker, still, ramp, worldSec, 
       p.phase += dt * (moving ? WALK_SPEED * 2.2 : 1);
       p.moving = moving;
       p.drill = drillsAt(n, hour) && !attending && !moving;
+      p.stance = stanceFor(n, clock.elapsedTime, attending, moving);
 
       if (g) {
         const y = walker.rough(p.x, p.z);
@@ -192,12 +202,22 @@ function CastFigure({ url, live, ramp, still, onReady, onFail }: { url: string; 
   const gear = useGear(ramp);
   const rig = useMemo(() => (loaded && SwordRig.fits(loaded) ? new SwordRig(loaded, gear) : null), [loaded, gear]);
   const playing = useRef<string | null>(null);
+  const started = useRef('');
   const drill = useRef({ sword: SHEATHED as Sword, clock: 0, beat: 4, seq: 0, next: 0, began: 0 });
   useFrame((_, dt) => {
     if (!loaded) return;
     const step = still ? 0 : dt;
     if (!rig) {
-      playFor(loaded, playing, live.moving ? WALK_SPEED : 0, false, step);
+      // Standing still: what they are doing (people.ts, stanceFor), if their model carries it.
+      const s = live.stance;
+      if (s && loaded.actions[s.clip]) {
+        if (ONE_OFF[s.clip]) playOnce(loaded, playing, started, s.key, s.clip, ONE_OFF[s.clip], step);
+        else playLoop(loaded, playing, s.clip, step);
+      } else {
+        started.current = '';
+        playFor(loaded, playing, live.moving ? WALK_SPEED : 0, false, step);
+      }
+      live.played = playing.current;
       return;
     }
     const d = drill.current;

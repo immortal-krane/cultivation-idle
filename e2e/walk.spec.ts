@@ -227,6 +227,16 @@ test.describe('walking the world', () => {
     await expect(talk.getByRole('button', { name: 'Introduce yourself' })).toHaveCount(0);
   });
 
+  test('a keeper waits at their post and talks with you as you come up', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    const played = (id: string) => page.evaluate((who) => (window as unknown as { __peopleLive: Record<string, { played?: string | null }> }).__peopleLive[who]?.played ?? null, id);
+    // Out of reach: waiting, or reaching for the goods (people.ts, stanceFor), once the model is in.
+    await expect.poll(() => played('keeper:teahouse'), { timeout: 60_000 }).toMatch(/^(Wait|Use)$/);
+    await standBy(page, 'keeper:teahouse');
+    await expect.poll(() => played('keeper:teahouse'), { timeout: 10_000 }).toBe('Talk');
+  });
+
   test('a keeper takes you inside, and townsfolk have something to say', async ({ page }) => {
     await openWorld(page);
     await walk(page);
