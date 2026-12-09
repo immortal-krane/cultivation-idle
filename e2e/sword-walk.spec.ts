@@ -6,7 +6,7 @@ import { openWorld, walk } from './walking';
 // parry of Returning Mirror; the Guard button on a phone. The timing and the combo are unit tests
 // (src/world3d/swordPlay.test.ts); these check what only the real scene can: where the sword is.
 
-type Where = { toHand: number; toHip: number; jians: number; state: string; guard: boolean };
+type Where = { toHand: number; toHip: number; jians: number; state: string; guard: boolean; tipUp: number };
 
 /** Where the player's jian is: how far from the hand's socket and from the belt's. */
 const sword = (page: Page) =>
@@ -38,7 +38,10 @@ const sword = (page: Page) =>
     const j = root.getWorldPosition(root.position.clone());
     const h = (hand as O).getWorldPosition((hand as O).position.clone());
     const b = (hip as O).getWorldPosition((hip as O).position.clone());
-    return { toHand: h.distanceTo(j), toHip: b.distanceTo(j), jians: jians.length, state: w.sword.state, guard: w.guard.up } as Where;
+    // Which way the blade points, up (1) or down (-1): the gear's files lay it along -Z, turned
+    // upright on the socket (swordDriver.ts, UPRIGHT).
+    const tip = (root as unknown as { getWorldDirection: (v: unknown) => { y: number }; position: { clone: () => unknown } }).getWorldDirection(root.position.clone());
+    return { toHand: h.distanceTo(j), toHip: b.distanceTo(j), jians: jians.length, state: w.sword.state, guard: w.guard.up, tipUp: -tip.y } as Where;
   });
 
 async function swordsman(page: Page) {
@@ -57,6 +60,9 @@ test.describe('the carried jian', () => {
     const sheathed = (await sword(page))!;
     expect(sheathed.jians).toBe(1);
     expect(sheathed.toHip).toBeLessThan(0.02);
+    // Sheathed, it hangs point down from the belt, not out to the side (as it did when a bake
+    // re-pointed the sockets, 2026-12-08).
+    expect(sheathed.tipUp).toBeLessThan(-0.5);
     await page.keyboard.press('KeyX');
     // Every frame of the draw, it is on one socket or the other: on the belt, then in the hand.
     let left = false;

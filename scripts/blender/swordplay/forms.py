@@ -300,7 +300,7 @@ def draw_cut(fig):
     """The hand to the hilt, closed, a short beat, the blade out along the draw's line up over the
     right shoulder, and straight on down into the chop's finish: the combo's first cut."""
     st = Stage(fig)
-    T = dict(reach=4, grip=6, pull=8, clear=13, raised=15, fin=19)
+    T = dict(reach=4, grip=6, pull=9, clear=14, raised=16, fin=20)
     after = Clip(fig, [
         K(0, sw=None),
         K(T['raised'], hips=(0, 0.04, -0.02, -0.08, -0.04, 0), spine=(0.05, -0.12, 0), head=(0, -0.08),
@@ -318,6 +318,7 @@ def draw_cut(fig):
             k = ease(f / T['reach'])
             p = moves.mix(dict(rgrip=0.0, lgrip=0.0, sword=('hip', 0.0)), dict(p), k)
             p['rhand'] = ('reach', k)
+            p['square'] = k
             p['scabbard'] = present(fig, k)
             p['rgrip'] = -0.35 * k
             p['lhand'] = ('scabbard', k)
@@ -327,16 +328,19 @@ def draw_cut(fig):
         p['lhand'] = ('scabbard', 1.0)
         p['lgrip'] = SCABBARD_FIST
         if f <= T['grip']:
+            # The palm onto the handle, the fingers still open.
             k = ease((f - T['reach']) / (T['grip'] - T['reach']))
             p['rhand'] = ('approach', k)
             p['scabbard'] = present(fig, 1.0)
-            p['rgrip'] = lerp(-0.35, 1.0, k)
+            p['rgrip'] = lerp(-0.35, -0.1, k)
             return p
-        p['rgrip'] = 1.0
         p['rhand'] = ('grip',)
         p['scabbard'] = present(fig, 1.0)
+        # The fingers close, and only then does the blade move.
+        p['rgrip'] = lerp(-0.1, 1.0, ease((f - T['grip']) / (T['pull'] - T['grip'] - 0.5)))
         if f <= T['pull']:
             return p
+        p['rgrip'] = 1.0
         if f <= T['clear']:
             k = (f - T['pull']) / (T['clear'] - T['pull'])
             e = ease_in(k) * 0.5 + ease(k) * 0.5
@@ -403,6 +407,7 @@ def drawing_moon(slant=0.0):
                 k = ease(f / T['poise'])
                 p = stance(dict(sword=('hip', 0.0)), k)
                 p['rhand'] = ('reach', k)
+                p['square'] = k
                 p['scabbard'] = present(fig, k)
                 p['rgrip'] = -0.35 * k
                 p['lhand'] = ('scabbard', k)
@@ -414,16 +419,19 @@ def drawing_moon(slant=0.0):
             p['lgrip'] = SCABBARD_FIST
             p['relbow'] = st.at(-0.40, 0.18, 0.95)
             if f <= T['grip']:
+                # The palm onto the handle, the fingers still open.
                 k = ease((f - T['poise']) / (T['grip'] - T['poise']))
                 p['rhand'] = ('approach', k)
                 p['scabbard'] = present(fig, 1.0)
-                p['rgrip'] = lerp(-0.35, 1.0, k)
+                p['rgrip'] = lerp(-0.35, -0.1, k)
                 return p
-            p['rgrip'] = 1.0
             p['rhand'] = ('grip',)
             p['scabbard'] = present(fig, 1.0)
+            # The fingers close round it, held poised a moment.
+            p['rgrip'] = lerp(-0.1, 1.0, ease((f - T['grip']) / (T['hold'] - T['grip'])))
             if f <= T['hold']:
                 return p
+            p['rgrip'] = 1.0
             if f <= T['pull']:
                 k = (f - T['hold']) / (T['pull'] - T['hold'])
                 e = ease_in(k)
@@ -652,13 +660,22 @@ def sheathe(fig):
         p['scabbard'] = present(fig, 1.0)
         if f <= T['release']:
             return p
-        # The hand opens off the hilt, then both go back to rest.
+        # The fingers open on the seated hilt, the hand lifts off it, then both go back to rest.
         k = ease((f - T['release']) / (T['idle'] - T['release']))
-        p['rhand'] = ('reach', 1 - k) if f > T['release'] + 2 else ('approach', 1 - ease((f - T['release']) / 2))
+        opened, lifted = T['release'] + 2, T['release'] + 4
+        if f <= opened:
+            p['rhand'] = ('grip',)
+            p['rgrip'] = lerp(1.0, -0.2, ease((f - T['release']) / 2))
+        elif f <= lifted:
+            p['rhand'] = ('approach', 1 - ease((f - opened) / 2))
+            p['rgrip'] = -0.2
+        else:
+            p['rhand'] = ('reach', 1 - ease((f - lifted) / (T['idle'] - lifted)))
+            p['rgrip'] = lerp(-0.2, 0.0, ease((f - lifted) / (T['idle'] - lifted)))
         p['scabbard'] = present(fig, 1 - k)
-        p['rgrip'] = lerp(1.0, -0.2, ease((f - T['release']) / 3)) if f < T['release'] + 4 else lerp(-0.2, 0.0, k)
         p['lhand'] = ('scabbard', 1 - k)
         p['lgrip'] = SCABBARD_FIST * (1 - k)
+        p['square'] = 1 - k
         for key in ('head', 'spine', 'hips'):
             p[key] = lerp(look[key], (0,) * len(look[key]), k)
         return p

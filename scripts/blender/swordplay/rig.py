@@ -67,6 +67,67 @@ def old_hip_frame(arm):
     return frame(G, Y, X)
 
 
+# The draw, as moves.py makes it (kept in step by hand): how far the sword travels out before its
+# point clears the mouth, and how far the left hand may draw the scabbard back meanwhile.
+PULL = 0.80
+SLIDES = (0.12, 0.24, 0.36, 0.48)
+
+
+def straightest(sh, Lu, Lf, H):
+    """The least the wrist can bend with the hand at H (its frame; Y toward the fingers), the elbow
+    anywhere round the line from the shoulder `sh`: the forearm keeps a fixed angle to that line."""
+    w = H.translation
+    D = (w - sh).length
+    if D > Lu + Lf:
+        return 180.0
+    cb = max(-1.0, min(1.0, (D * D + Lf * Lf - Lu * Lu) / (2 * D * Lf)))
+    return math.degrees(max(0.0, (w - sh).angle(H.to_3x3().col[1]) - math.acos(cb)))
+
+
+def roll_for_reach(arm, hip, sock):
+    """The sword's turn about its own length in the scabbard, so that the right hand, closing on the
+    hilt as its grip holds a sword (SwordHand, `sock`), lies along the forearm both on the hilt and
+    all along the draw, instead of folding back against it. The old sword hung with its edges one way
+    or another as Meshy happened to make it; the grip puts the edge toward the knuckles, so that turn
+    alone decided which way the hand pointed at the hilt (folded back 120 degrees and more). Each turn
+    is tried against the lines the draw could take (up and across the chest, the scabbard drawn back
+    some way), keeping its best; moves.best_aim then chooses the line itself."""
+    A = arm.matrix_world
+    B = arm.data.bones
+    hand = A @ B['RightHand'].matrix_local
+    sh = A @ B['RightArm'].head_local
+    Lu = (A @ B['RightForeArm'].head_local - sh).length
+    Lf = (A @ B['RightHand'].head_local - A @ B['RightForeArm'].head_local).length
+    h = ((A @ B['head_end'].head_local).z if 'head_end' in B else 1.7) / 1.7
+    from_sock = sock.inverted() @ hand
+    o = hip.translation
+    tried = []
+    for k in range(36):
+        a = math.radians(k * 10)
+        S0 = hip @ Matrix.Rotation(a, 4, 'Y')
+        grip = straightest(sh, Lu, Lf, S0 @ from_sock)
+        pull = 180.0
+        for yaw_deg in range(180, 270, 15):
+            for up_deg in range(15, 76, 10):
+                yaw, up = math.radians(yaw_deg), math.radians(up_deg)
+                d = Vector((math.cos(yaw) * math.cos(up), math.sin(yaw) * math.cos(up), math.sin(up)))
+                q = (-(S0.to_3x3().col[1])).rotation_difference(d)
+                Sa = Matrix.Translation(o) @ q.to_matrix().to_4x4() @ Matrix.Translation(-o) @ S0
+                for slide in SLIDES:
+                    worst = 0.0
+                    for i in range(9):
+                        t = PULL * h * i / 8
+                        S = Matrix.Translation(Sa.to_3x3().col[1] * slide * h * i / 8) @ Sa @ Matrix.Translation((0, -t, 0))
+                        worst = max(worst, straightest(sh, Lu, Lf, S @ from_sock))
+                    pull = min(pull, worst)
+        # The worst of the two first; between near equals, the one straighter at the hilt as well.
+        tried.append((max(grip, pull) + 0.25 * (grip + pull), grip, pull, a))
+    best = min(tried)
+    print('ROLL sword in the scabbard %.0f deg: wrist at the hilt %.0f, along the draw %.0f (unturned: %.0f, %.0f)' % (
+        math.degrees(best[3]), best[1], best[2], tried[0][1], tried[0][2]))
+    return hip @ Matrix.Rotation(best[3], 4, 'Y')
+
+
 def islands(o, only_hips=True):
     me = o.data
     gname = {g.index: g.name for g in o.vertex_groups}
@@ -159,6 +220,34 @@ def remove_vertices(body, indices):
     bm = bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table()
     bmesh.ops.delete(bm, geom=[bm.verts[i] for i in set(indices)], context='VERTS')
     bm.to_mesh(me); bm.free()
+
+
+def skin_vertices(body):
+    """The points of the body painted as skin, read from its base colour: skin is bright and warm (red
+    well above blue, a little above green); the robes are white, green or black, and gold trim is
+    warm but dark. Where two parts meet at a point, the point is skin if most of its corners are."""
+    me = body.data
+    img = None
+    for m in me.materials:
+        if m and m.node_tree:
+            img = next((n.image for n in m.node_tree.nodes if n.type == 'TEX_IMAGE' and n.image), None)
+            if img:
+                break
+    if img is None or not me.uv_layers:
+        return None
+    W, H = img.size
+    px = img.pixels[:]
+    uv = me.uv_layers.active.data
+    votes = defaultdict(lambda: [0, 0])
+    for li, loop in enumerate(me.loops):
+        u, v = uv[li].uv
+        x = min(W - 1, max(0, int((u % 1.0) * W)))
+        y = min(H - 1, max(0, int((v % 1.0) * H)))
+        k = (y * W + x) * 4
+        r, g, b = px[k], px[k + 1], px[k + 2]
+        is_skin = r > 0.55 and 0.1 < r - b < 0.4 and r - g > 0.06 and g - b > 0.02
+        votes[loop.vertex_index][0 if is_skin else 1] += 1
+    return {i for i, (s, c) in votes.items() if s > c}
 
 
 def hand_layout(arm, body, side, force_sign=None):
@@ -279,6 +368,39 @@ def add_hand_bones(arm, body, side, L):
     groups = {n: body.vertex_groups.new(name=n) for n, _, _ in chain}
     hg = body.vertex_groups[side + 'Hand']
     sigma = spacing * 0.42
+    # The hand's skin is the hand's alone. Meshy left the heel of the hand and the thumb's root partly
+    # on the forearm (up to three quarters), and a hand hanging at the thigh partly on the leg, so a
+    # turned wrist or a closed thumb tore a thumb point from its neighbour into a long spike. Skin
+    # past the wrist (by its colour, skin_vertices) gives all its weight to the hand, shared out
+    # below; at the wrist itself it blends into the forearm. (Cloth has already left the hand.)
+    gname = {g.index: g.name for g in body.vertex_groups}
+    me = body.data
+    painted = L.get('skin')
+    taken = 0
+    for i, (p, w) in list(L['pts'].items()):
+        if painted is not None:
+            is_skin = i in painted
+        else:
+            is_skin = math.hypot(p.x - fx, p.z - L['fz']) < 0.5 * ymax
+        skin = smooth(0.0, 0.15 * ymax, p.y) if is_skin else 0.0
+        if skin <= 0.0:
+            continue
+        moved = 0.0
+        for g in list(me.vertices[i].groups):
+            n = gname[g.group]
+            if n == side + 'Hand' or g.weight <= 0.0:
+                continue
+            m = g.weight * skin
+            moved += m
+            if g.weight - m > 1e-3:
+                body.vertex_groups[n].add([i], g.weight - m, 'REPLACE')
+            else:
+                body.vertex_groups[n].remove([i])
+        if moved > 0.0:
+            L['pts'][i] = (p, w + moved)
+            hg.add([i], w + moved, 'REPLACE')
+            taken += 1
+    print('SKIN', side, taken)
     for i, (p, w) in L['pts'].items():
         thumbish = smooth(L['half'] - 0.2, L['half'] + 0.9, (p.x - fx) * s) * (1 - smooth(kn - 0.02 * ymax, kn + 0.04 * ymax, p.y))
         thumbish *= smooth(0.18 * ymax, 0.32 * ymax, p.y)
@@ -519,14 +641,21 @@ def prepare(path):
             hip = frame(o + Vector((0.12, -0.15, 0.0)), Vector((0.12, 0.55, -0.83)), Vector((0, 0, 1)))
     # The hands are mirror images: the thumb's side is read from whichever hand shows it more
     # clearly, and the other hand takes the mirror of it.
+    skin = skin_vertices(body)
+    info['skin_points'] = len(skin) if skin is not None else None
     first = {side: hand_layout(arm, body, side) for side in SIDES}
+    for L in first.values():
+        L['skin'] = skin
     sure = max(SIDES, key=lambda s: first[s]['confidence'])
     other = 'Left' if sure == 'Right' else 'Right'
     layouts = {sure: first[sure], other: hand_layout(arm, body, other, force_sign=-first[sure]['sign'])}
+    layouts[other]['skin'] = skin
     for side in SIDES:
         add_hand_bones(arm, body, side, layouts[side])
+    sock = hand_socket(arm, layouts['Right'])
+    hip = roll_for_reach(arm, hip, sock)
     add_socket(arm, 'SwordHip', 'Hips', hip)
-    add_socket(arm, 'SwordHand', 'RightHand', hand_socket(arm, layouts['Right']))
+    add_socket(arm, 'SwordHand', 'RightHand', sock)
     # The left hand's grip, for holding the scabbard (or, one day, something in the other hand).
     add_socket(arm, 'GripLeft', 'LeftHand', hand_socket(arm, layouts['Left']))
     bpy.context.view_layer.update()

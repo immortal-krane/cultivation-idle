@@ -138,7 +138,9 @@ def keyed(keys, f, curve=ease):
 # scabbard back and the body turns right; once the point is clear, into the ready stance.
 
 PULL = 0.80          # how far the sword travels out before the point clears the mouth
-DRAW = dict(reach=7, grip=10, pull=13, clear=22, ready=29)
+# reach: the hand across and beside the hilt, open; grip: the palm on the handle, the fingers still
+# open; closed: the fingers round it; pull: a beat later, the blade starts to move.
+DRAW = dict(reach=8, grip=11, closed=13, pull=15, clear=24, ready=31)
 
 
 # Where the blade comes out toward: from the left hip up across the chest to the space in front of
@@ -167,7 +169,7 @@ def best_aim(fig):
     R = a + b - 0.015
     chest_front = fig.world('Spine01').translation.y - 0.16 * fig.height / 1.7
     best = None
-    for slide_m in [x * fig.height / 1.7 for x in (SLIDE, SLIDE + 0.04, SLIDE + 0.08, SLIDE + 0.12)]:
+    for slide_m in [x * fig.height / 1.7 for x in (SLIDE, SLIDE + 0.06, SLIDE + 0.12, SLIDE + 0.18, SLIDE + 0.24, SLIDE + 0.30, SLIDE + 0.36)]:
         for yaw_deg in range(180, 270, 5):
             for up_deg in range(5, 76, 5):
                 yaw, up = math.radians(yaw_deg), math.radians(up_deg)
@@ -175,13 +177,22 @@ def best_aim(fig):
                 q = (-(Sh.to_3x3().col[1])).rotation_difference(d)
                 S0 = Matrix.Translation(Sh.translation) @ q.to_matrix().to_4x4() @ Matrix.Translation(-Sh.translation) @ Sh
                 worst = 0.0
+                bent = 0.0
                 for i in range(17):
                     t = PULL * i / 16
                     # The left hand draws the scabbard back as the blade comes out (scabbard_tilt).
                     slide = -fig_present(fig) + (slide_m + fig_present(fig)) * (t / PULL)
                     S = Matrix.Translation(S0.to_3x3().col[1] * slide) @ S0 @ Matrix.Translation((0, -t, 0))
-                    w = (S @ fig.socket_hand).translation
+                    Hs = S @ fig.socket_hand
+                    w = Hs.translation
                     worst = max(worst, (w - sh).length - R)
+                    # The straightest the wrist can be here: the forearm keeps a fixed angle to the
+                    # shoulder-to-hand line (the elbow only swings round it), so the hand can lie no
+                    # nearer the forearm's line than its own angle to that line, less that.
+                    D = min((w - sh).length, a + b - 1e-4)
+                    cb = max(-1.0, min(1.0, (D * D + b * b - a * a) / (2 * D * b)))
+                    off = (w - sh).angle(Hs.to_3x3().col[1]) - math.acos(cb)
+                    bent = max(bent, math.degrees(max(0.0, off)))
                     # The blade's line in front of the chest: grip and the mouth both ahead of the robe.
                     g = S.translation
                     if 0.85 < g.z < 1.6 and abs(g.x) < 0.22 and g.y > chest_front:
@@ -189,13 +200,14 @@ def best_aim(fig):
                 # Prefer a line that does not swing the scabbard far from where it hangs.
                 # And a diagonal across the chest over a draw straight up over the head.
                 # And as little sliding as will do.
-                score = max(worst, 0) + 0.02 * q.angle + 0.12 * max(0.0, up - math.radians(48)) + 0.05 * (slide_m - SLIDE * fig.height / 1.7)
+                # And a line along which the hand can stay in line with the forearm the whole way.
+                score = max(worst, 0) + 0.004 * max(0.0, bent - 30) + 0.02 * q.angle + 0.12 * max(0.0, up - math.radians(48)) + 0.05 * (slide_m - SLIDE * fig.height / 1.7)
                 if best is None or score < best[0]:
-                    best = (score, d, worst, slide_m)
+                    best = (score, d, worst, slide_m, bent)
     fig.draw_aim = best[1]
     fig.slide_m = best[3]
     fig.draw_aim_short = best[2]
-    print('AIM', [round(x, 3) for x in best[1]], 'short', round(best[2], 3), 'slide', round(best[3], 3))
+    print('AIM', [round(x, 3) for x in best[1]], 'short', round(best[2], 3), 'slide', round(best[3], 3), 'wrist at best', round(best[4]))
     return fig.draw_aim
 
 
@@ -275,8 +287,9 @@ def draw_clip(fig):
             k = ease(f / T['reach'])
             p = mix(idle, look, k)
             p['rhand'] = ('reach', k)
+            p['square'] = k
             p['scabbard'] = present(fig, k)
-            p['rgrip'] = -0.35 * ease(f / 4)
+            p['rgrip'] = -0.35 * ease((f - 2) / 5)
             p['lhand'] = ('scabbard', ease(f / (T['reach'] + 1)))
             p['lgrip'] = SCABBARD_FIST * ease((f - 3) / 4)
             p['relbow'] = st.at(-0.40, 0.18, 0.95)
@@ -287,17 +300,21 @@ def draw_clip(fig):
         p['relbow'] = st.at(-0.40, 0.18, 0.95)
         p['scabbard'] = present(fig, 1.0)
         if f <= T['grip']:
-            # Onto the grip, the fingers closing round it.
+            # The palm onto the handle, the back of the hand to the front, the fingers still open.
             k = ease((f - T['reach']) / (T['grip'] - T['reach']))
             p['rhand'] = ('approach', k)
-            p['rgrip'] = lerp(-0.35, 1.0, ease((f - T['reach'] + 1) / (T['grip'] - T['reach'] + 1)))
+            p['rgrip'] = lerp(-0.35, -0.1, k)
             p['sword'] = ('hip', 0.0)
             return p
-        p['rgrip'] = 1.0
         p['rhand'] = ('grip',)
+        p['sword'] = ('hip', 0.0)
+        if f <= T['closed']:
+            # Then the fingers close round it.
+            p['rgrip'] = lerp(-0.1, 1.0, ease((f - T['grip']) / (T['closed'] - T['grip'])))
+            return p
+        p['rgrip'] = 1.0
         if f <= T['pull']:
             # The grip held a beat, before anything moves.
-            p['sword'] = ('hip', 0.0)
             return p
         if f <= T['clear']:
             k = (f - T['pull']) / (T['clear'] - T['pull'])

@@ -105,10 +105,10 @@ def clear():
         bpy.data.actions.remove(a)
 
 
-def load(path):
+def load(path, heuristic):
     before = set(bpy.data.objects)
     acts = set(bpy.data.actions)
-    bpy.ops.import_scene.gltf(filepath=path, bone_heuristic='TEMPERANCE')
+    bpy.ops.import_scene.gltf(filepath=path, bone_heuristic=heuristic)
     new = [o for o in bpy.data.objects if o not in before]
     arm = next(o for o in new if o.type == 'ARMATURE')
     return arm, new, [a for a in bpy.data.actions if a not in acts]
@@ -125,21 +125,37 @@ def rest_world(arm, name):
     return rot(M), M.translation.copy()
 
 
+SOCKETS = ('SwordHand', 'SwordHip', 'GripLeft')
+
+
 def direction(arm, name, toward):
     r, h = rest_world(arm, name)
     if toward:
         return (rest_world(arm, toward)[1] - h).normalized()
     b = arm.data.bones[name]
-    return (arm.matrix_world.to_3x3() @ (b.tail_local - b.head_local)).normalized()
+    if arm is not fig:
+        return (arm.matrix_world.to_3x3() @ (b.tail_local - b.head_local)).normalized()
+    # The figure is read with its bones as the file has them (their tails say nothing), so an end
+    # bone points toward its children (a hand to its middle finger, the head to its top), or on
+    # along its parent's line if it has none.
+    kids = [c for c in b.children if c.name not in SOCKETS]
+    mid = [c for c in kids if 'Middle1' in c.name]
+    if mid or kids:
+        to = sum((rest_world(arm, c.name)[1] for c in (mid or kids)), Vector()) / len(mid or kids)
+        return (to - h).normalized()
+    return (h - rest_world(arm, b.parent.name)[1]).normalized()
 
 
 clear()
-fig, fig_objs, fig_acts = load(fig_path)
+# The figure as its file has it (Blender's default reading keeps each bone's frame the file's own,
+# so the sword sockets come out as they went in); the library with its bones pointed at their
+# children, which its offsets below are worked out from.
+fig, fig_objs, fig_acts = load(fig_path, 'BLENDER')
 # Run again on its own output, the clips it made before are made afresh, not doubled.
 for a in fig_acts:
     if a.name.split('.')[0] in CLIPS:
         bpy.data.actions.remove(a)
-lib, lib_objs, lib_acts = load(lib_path)
+lib, lib_objs, lib_acts = load(lib_path, 'TEMPERANCE')
 scene = bpy.context.scene
 fps = scene.render.fps
 

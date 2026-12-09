@@ -2,10 +2,10 @@
   "fps": 24,
   "clips": {
     "SwordDraw": {
-      "frames": 29,
-      "seconds": 1.2083,
-      "grip": 10,
-      "clear": 22
+      "frames": 31,
+      "seconds": 1.2917,
+      "grip": 11,
+      "clear": 24
     },
     "SwordReady": {
       "frames": 48,
@@ -19,11 +19,11 @@
       "mouth": 9
     },
     "SwordDrawCut": {
-      "frames": 19,
-      "seconds": 0.7917,
+      "frames": 20,
+      "seconds": 0.8333,
       "grip": 6,
-      "clear": 13,
-      "hit": 18
+      "clear": 14,
+      "hit": 19
     },
     "SwordCut1": {
       "frames": 10,
