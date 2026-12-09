@@ -1,4 +1,5 @@
 import type { Move } from './moves';
+import type { Act } from './playerActs';
 import { inHand, swordAway, type Sword } from './sword';
 import { clipSec, CUTS, eventSec, FINISH_HOLD, moonClip, RECOVERS, type SwordClip } from './swordClips';
 
@@ -19,10 +20,16 @@ import { clipSec, CUTS, eventSec, FINISH_HOLD, moonClip, RECOVERS, type SwordCli
 export type OldClip = 'idle' | 'walk' | 'run' | 'dodge' | 'flinch' | 'cast';
 
 export interface Layer {
-  clip: SwordClip | OldClip;
+  /** A sword clip, a plain one the driver finds by role, or one played by name (playerActs.ts). */
+  clip: SwordClip | OldClip | ActClip;
   /** Seconds into the clip. For the old locomotion clips, the driver keeps its own phase instead. */
   t: number;
+  /** Wrapped round the clip's length (an act that loops: swimming, talking). */
+  loop?: boolean;
 }
+
+/** The clips played by name for what the body does beyond walking and fighting (playerActs.ts). */
+export type ActClip = 'JumpAir' | 'JumpLand' | 'Swim' | 'Tread' | 'Kneel' | 'Lift' | 'Talk';
 
 export interface Want {
   /** The whole body, or the upper body when `legs` is set. */
@@ -53,6 +60,8 @@ export interface PlayInput {
   riding: boolean;
   guard: Guarding;
   clock: number;
+  /** Jumping, swimming, gathering, talking (playerActs.ts, actFor): with the sword at the belt only. */
+  act?: Act | null;
 }
 
 /** Faster than this is walking; faster than RUN_SPEED is running (playerModel.ts, clipFor). */
@@ -141,8 +150,8 @@ export function hitAfter(m: Move | null): number {
  * the model reads each frame is here, so a room cannot leave one out: a missing guard once threw on
  * every frame, and nobody could walk in the cave abode or any building (Dammian and Kyrie, 2026-12-06).
  */
-export function figureAtRest(): { riding: null; move: null; striking: 0; sword: Sword; guard: Guarding; clock: 0 } {
-  return { riding: null, move: null, striking: 0, sword: swordAway(), guard: { up: false, since: -Infinity, endedAt: -Infinity }, clock: 0 };
+export function figureAtRest(): { riding: null; move: null; striking: 0; sword: Sword; guard: Guarding; clock: 0; busy: null; busySince: 0 } {
+  return { riding: null, move: null, striking: 0, sword: swordAway(), guard: { up: false, since: -Infinity, endedAt: -Infinity }, clock: 0, busy: null, busySince: 0 };
 }
 
 /** What to play now. */
@@ -171,6 +180,9 @@ export function swordWant(i: PlayInput): Want {
   if (held && !i.riding) {
     const d = clipSec('SwordReady');
     return { body: { clip: 'SwordReady', t: i.clock % d }, legs: gait, key: 'ready', fade: 0.18, held };
+  }
+  if (i.act && !i.riding) {
+    return { body: { clip: i.act.clip as ActClip, t: i.act.t, loop: i.act.loop }, key: `act:${i.act.clip}`, fade: i.act.clip === 'JumpLand' ? 0.08 : 0.2, held };
   }
   const loco: OldClip = gait ?? 'idle';
   return { body: { clip: loco, t: 0 }, key: loco, fade: 0.18, held };

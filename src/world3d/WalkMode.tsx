@@ -433,9 +433,14 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       setGathered(got ? `You gather ${got.map((g) => `${g.qty} ${ITEMS[g.itemId]?.name ?? g.itemId}`).join(', ') || 'nothing worth keeping'}.` : null);
     }, GATHER_MS);
   };
+  // What the figure's body shows (playerActs.ts): kneeling while you gather, talking while you talk.
+  useEffect(() => {
+    walker.setBusy(talking || meeting !== null ? 'talk' : gathering ? 'gather' : null);
+  }, [talking, meeting, gathering, walker]);
   const actOn = (f: Find) => {
     if (f.kind === 'glint') {
       stop();
+      walker.setBusy('lift');
       const got = game.pickGlint(regionId);
       if (got) setGathered(`You pick up what glints in the grass: ${ITEMS[got]?.name ?? got}. Read it from your Storage Ring.`);
       return;
@@ -449,6 +454,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     if (f.kind === 'spot') gather(f.spot);
     else if (f.kind === 'cache') {
       stop();
+      walker.setBusy('lift');
       const got = game.digCache(regionId, f.cache.i);
       if (got) setGathered(`You dig up a buried cache: ${got.map((g) => `${g.qty} ${ITEMS[g.itemId]?.name ?? g.itemId}`).join(', ')}.`);
     }

@@ -9,6 +9,7 @@ import { inHand, SHEATHED, swordAway, swordFight, swordInterrupt, swordStep, swo
 import { clipSec, eventSec, moonClip } from './swordClips';
 import { hitAfter, strikeSec, type Guarding } from './swordPlay';
 import { FLOWING_SEC, FORM_LOOK, type FormId } from './swordForms';
+import type { Busy } from './playerActs';
 
 /**
  * One walk through a region: the figure, the camera's orbit and the keys held, and the only things
@@ -96,7 +97,7 @@ export function heightField(site: Site): (x: number, z: number) => number {
  * outdoor animation starts to read fails the build there instead of throwing on every frame indoors
  * (the guard did, twice: 2026-12-04 and 2026-12-06).
  */
-export type FigureWalker = Pick<Walker, 'mover' | 'riding' | 'striking' | 'ground' | 'sword' | 'move' | 'guard' | 'clock'>;
+export type FigureWalker = Pick<Walker, 'mover' | 'riding' | 'striking' | 'ground' | 'sword' | 'move' | 'guard' | 'clock' | 'busy' | 'busySince'>;
 
 export class Walker {
   readonly site: Site;
@@ -133,6 +134,15 @@ export class Walker {
   threatened = false;
   /** How many times you have been put down by a fight, for the walk to say so. */
   throws = 0;
+  /** What you are busy with (playerActs.ts): kneeling to gather, picking up, talking; and since when, on the walk's clock. */
+  busy: Busy | null = null;
+  busySince = 0;
+  /** Sets what you are busy with; the same thing again keeps its start. */
+  setBusy(b: Busy | null) {
+    if (b === this.busy && b !== 'lift') return;
+    this.busy = b;
+    this.busySince = this.clock;
+  }
   /** The sword you carry (sword.ts): at the hip, in the hand, or on its way between. */
   sword: Sword = SHEATHED;
   /** Carries a jian on the sword path: the four cuts of Four Currents Sword, the guard, the sword clips' timing. */

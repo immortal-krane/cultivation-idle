@@ -237,6 +237,21 @@ test.describe('walking the world', () => {
     await expect.poll(() => played('keeper:teahouse'), { timeout: 10_000 }).toBe('Talk');
   });
 
+  test('the figure leaps with the library jump, and talks with its hands in a conversation', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    const playing = () => page.evaluate(() => (window as unknown as { __playerRig?: { playing: string[] } }).__playerRig?.playing.join(' ') ?? '');
+    await expect.poll(playing, { timeout: 60_000 }).toMatch(/Idle/);
+    await page.locator('.walk-stage').focus();
+    await page.keyboard.down('Space');
+    await expect.poll(playing, { timeout: 5_000, intervals: [50] }).toMatch(/JumpAir/);
+    await page.keyboard.up('Space');
+    await standBy(page, 'keeper:teahouse');
+    await page.keyboard.press('KeyF');
+    await expect(page.getByRole('dialog', { name: /tea master/ })).toBeVisible();
+    await expect.poll(playing, { timeout: 5_000 }).toMatch(/Talk/);
+  });
+
   test('a keeper takes you inside, and townsfolk have something to say', async ({ page }) => {
     await openWorld(page);
     await walk(page);

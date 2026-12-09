@@ -1,6 +1,9 @@
 """Puts motions from Quaternius' Universal Animation Library (CC0) on a Meshy-rigged figure.
 
-blender --background --python scripts/blender/motions/retarget.py -- <library.glb> <figure.glb> <out.glb> [--only Talk,Kneel] [--preview <dir>]
+blender --background --python scripts/blender/motions/retarget.py -- <library.glb> <figure.glb> <out.glb> [--set player] [--only Talk,Kneel] [--preview <dir>]
+
+The players: --set player, on art/models/player-male.glb and player-female.glb (their sword clips
+are kept). Everybody else (townsfolk, cast): no --set.
 
 The library is a 65-bone mannequin; the cast and townsfolk are Meshy's 24-bone rig (Hips, three
 spine bones, neck, Head, the arms to the hands, the legs to the toes). Each figure bone follows the
@@ -21,8 +24,14 @@ args = sys.argv[sys.argv.index('--') + 1:]
 lib_path, fig_path, out_path = args[0], args[1], args[2]
 opt = {args[i][2:]: args[i + 1] for i in range(3, len(args) - 1) if args[i].startswith('--')}
 
-# The game's name for each clip, and the library clip it is made from.
-CLIPS = {
+# The game's name for each clip, and the library clip it is made from. A name the figure already
+# has is replaced: its plain moves (Stand, Walk, Run; the player's Idle, Dodge, Flinch, Cast and
+# unarmed strikes) all come from the library now. The sword clips (Sword*) are never touched: the
+# library has nothing for drawing, cutting, guarding or sheathing a jian.
+PEOPLE = {
+    'Stand': 'Idle_Loop',
+    'Walk': 'Walk_Loop',
+    'Run': 'Jog_Fwd_Loop',
     'Wait': 'Idle_Loop',
     'Talk': 'Idle_Talking_Loop',
     'Kneel': 'Fixing_Kneeling',
@@ -35,6 +44,33 @@ CLIPS = {
     'Stroll': 'Walk_Formal_Loop',
     'Dance': 'Dance_Loop',
 }
+
+# The player (--set player): the plain moves the sword rig borrows by name (swordPlay.ts, OldClip),
+# the unarmed strikes, and what the walk plays when you jump, swim, gather, open a cache or talk.
+PLAYER = {
+    'Idle': 'Idle_Loop',
+    'Stand': 'Idle_Loop',
+    'Walk': 'Walk_Loop',
+    'Run': 'Sprint_Loop',
+    'Dodge': 'Roll',
+    'Flinch': 'Hit_Chest',
+    'Cast': 'Spell_Simple_Shoot',
+    'Attack': 'Punch_Jab',
+    'Slash2': 'Punch_Cross',
+    'Slash3': 'Punch_Jab',
+    'Heavy': 'Sword_Attack',
+    'JumpAir': 'Jump_Loop',
+    'JumpLand': 'Jump_Land',
+    'Swim': 'Swim_Fwd_Loop',
+    'Tread': 'Swim_Idle_Loop',
+    'Kneel': 'Fixing_Kneeling',
+    'Lift': 'PickUp_Table',
+    'Talk': 'Idle_Talking_Loop',
+}
+# The players' files are the biggest (their own sword clips and fingers): near the 6 MB the art
+# build ships (scripts/build-art.mjs, MODEL_LIMIT), so they carry only what the walk plays.
+
+CLIPS = PLAYER if opt.get('set') == 'player' else PEOPLE
 
 # Figure bone: (library bone, the bone it points toward, in each skeleton; None: along its own length).
 MAP = {

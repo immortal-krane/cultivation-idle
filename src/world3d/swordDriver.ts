@@ -75,8 +75,8 @@ export class SwordRig {
     this.scabbard = gear ? gear.scabbard.clone(true) : null;
     if (this.jian) this.gear.add(this.jian);
     if (this.scabbard) this.gear.add(this.scabbard);
-    // Development only: lets a test page read which clip the figure is playing.
-    if (import.meta.env.DEV) {
+    // Development and test builds: lets a test page read which clip the figure is playing.
+    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') {
       const w = window as unknown as { __swordRigs?: SwordRig[] };
       (w.__swordRigs ??= []).push(this);
     }
@@ -98,7 +98,7 @@ export class SwordRig {
 
   private layersFor(want: Want, speed: number, dt: number) {
     const out: { name: string; part: Part; t: number }[] = [];
-    const named = (clip: string, t: number, part: Part) => {
+    const named = (clip: string, t: number, part: Part, loop = false) => {
       const old = ['idle', 'walk', 'run', 'dodge', 'flinch', 'cast'].includes(clip);
       const name = old ? this.oldName(clip as OldClip) : clip;
       if (!name || !this.actions.has(`${name}|full`)) return;
@@ -106,12 +106,13 @@ export class SwordRig {
       let time = t;
       if (clip === 'idle' || clip === 'walk' || clip === 'run') time = this.locoTime(name, clip, speed, dt) % d;
       else if (clip === 'dodge' || clip === 'flinch' || clip === 'cast') time = t * d;
+      else if (loop) time = t % d;
       out.push({ name, part, t: Math.max(0, Math.min(time, d - 1e-4)) });
     };
     if (want.legs) {
-      named(want.body.clip, want.body.t, 'upper');
+      named(want.body.clip, want.body.t, 'upper', want.body.loop);
       named(want.legs, 0, 'lower');
-    } else named(want.body.clip, want.body.t, 'full');
+    } else named(want.body.clip, want.body.t, 'full', want.body.loop);
     return out;
   }
 
