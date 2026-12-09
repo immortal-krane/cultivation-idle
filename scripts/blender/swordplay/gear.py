@@ -20,7 +20,7 @@ GRIP_HALF = 0.062      # grip from the middle to the guard and to the pommel
 GUARD_Y = 0.074        # where the guard starts
 GUARD_H = 0.022        # its thickness along the blade
 BLADE_Y0 = GUARD_Y + GUARD_H
-BLADE_LEN = 0.70
+BLADE_LEN = 0.50        # short enough to come clear of the scabbard with the wrist straight (2026-12-09)
 TIP_Y = BLADE_Y0 + BLADE_LEN
 POMMEL_Y = -0.082
 

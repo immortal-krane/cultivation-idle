@@ -2,21 +2,21 @@
   "fps": 24,
   "clips": {
     "SwordDraw": {
-      "frames": 31,
-      "seconds": 1.2917,
-      "grip": 11,
-      "clear": 24
+      "frames": 36,
+      "seconds": 1.5,
+      "grip": 9,
+      "clear": 19
     },
     "SwordReady": {
       "frames": 48,
       "seconds": 2.0
     },
     "SwordSheathe": {
-      "frames": 31,
-      "seconds": 1.2917,
-      "release": 19,
-      "seat": 19,
-      "mouth": 9
+      "frames": 30,
+      "seconds": 1.25,
+      "release": 21,
+      "seat": 21,
+      "mouth": 15
     },
     "SwordDrawCut": {
       "frames": 20,

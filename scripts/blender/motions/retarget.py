@@ -1,6 +1,11 @@
 """Puts motions from Quaternius' Universal Animation Library (CC0) on a Meshy-rigged figure.
 
 blender --background --python scripts/blender/motions/retarget.py -- <library.glb> <figure.glb> <out.glb> [--set player] [--only Talk,Kneel] [--preview <dir>]
+blender --background --python scripts/blender/motions/retarget.py -- <clips.fbx,...> <figure.glb> <out.glb> --rig iglesias --as SwordTryDraw,SwordTrySheathe
+
+--rig iglesias: Kevin Iglesias' animations (one clip an FBX, his own 56-bone skeleton, "B-hips",
+"B-hand.R"), each FBX's clip added under the name in --as, in order.
+--rig mixamo: Mixamo's (one clip an FBX downloaded without skin; "mixamorig:Hips", "...:RightHand").
 
 The players: --set player, on art/models/player-male.glb and player-female.glb (their sword clips
 are kept). Everybody else (townsfolk, cast): no --set.
@@ -71,6 +76,10 @@ PLAYER = {
 # build ships (scripts/build-art.mjs, MODEL_LIMIT), so they carry only what the walk plays.
 
 CLIPS = PLAYER if opt.get('set') == 'player' else PEOPLE
+RIG = opt.get('rig', 'quaternius')
+FBX_RIGS = ('iglesias', 'mixamo')
+if RIG in FBX_RIGS:
+    CLIPS = {name: f'fbx{i}' for i, name in enumerate(opt['as'].split(','))}
 
 # Figure bone: (library bone, the bone it points toward, in each skeleton; None: along its own length).
 MAP = {
@@ -81,7 +90,8 @@ MAP = {
     'neck': ('neck_01', 'Head', 'Head'),
     'Head': ('Head', None, None),
 }
-for side, s in (('Left', 'l'), ('Right', 'r')):
+PELVIS, FEET = 'pelvis', ['foot_l', 'foot_r']
+for side, s in (('Left', 'l'), ('Right', 'r')) if RIG == 'quaternius' else ():
     MAP.update({
         f'{side}Shoulder': (f'clavicle_{s}', f'{side}Arm', f'upperarm_{s}'),
         f'{side}Arm': (f'upperarm_{s}', f'{side}ForeArm', f'lowerarm_{s}'),
@@ -96,6 +106,33 @@ for side, s in (('Left', 'l'), ('Right', 'r')):
     for finger, lib_finger, n in (('Index', 'index', 3), ('Middle', 'middle', 3), ('Ring', 'ring', 3), ('Pinky', 'pinky', 3), ('Thumb', 'thumb', 2)):
         for k in range(1, n + 1):
             MAP[f'{side}{finger}{k}'] = (f'{lib_finger}_0{k}_{s}', f'{side}{finger}{k + 1}' if k < n else None, f'{lib_finger}_0{k + 1}_{s}' if k < n else None)
+
+
+if RIG == 'iglesias':
+    # His skeleton: one chest bone where the figure has two spine bones under the neck (both follow it).
+    MAP = {
+        'Hips': ('B-hips', 'Spine02', 'B-spine'),
+        'Spine02': ('B-spine', 'Spine01', 'B-chest'),
+        'Spine01': ('B-chest', 'Spine', 'B-neck'),
+        'Spine': ('B-chest', 'neck', 'B-neck'),
+        'neck': ('B-neck', 'Head', 'B-head'),
+        'Head': ('B-head', None, None),
+    }
+    PELVIS, FEET = 'B-hips', ['B-foot.L', 'B-foot.R']
+    for side, s in (('Left', 'L'), ('Right', 'R')):
+        MAP.update({
+            f'{side}Shoulder': (f'B-shoulder.{s}', f'{side}Arm', f'B-upperArm.{s}'),
+            f'{side}Arm': (f'B-upperArm.{s}', f'{side}ForeArm', f'B-forearm.{s}'),
+            f'{side}ForeArm': (f'B-forearm.{s}', f'{side}Hand', f'B-hand.{s}'),
+            f'{side}Hand': (f'B-hand.{s}', None, f'B-middleFinger01.{s}'),
+            f'{side}UpLeg': (f'B-thigh.{s}', f'{side}Leg', f'B-shin.{s}'),
+            f'{side}Leg': (f'B-shin.{s}', f'{side}Foot', f'B-foot.{s}'),
+            f'{side}Foot': (f'B-foot.{s}', f'{side}ToeBase', f'B-toe.{s}'),
+            f'{side}ToeBase': (f'B-toe.{s}', None, None),
+        })
+        for finger, lib_finger, n in (('Index', 'indexFinger', 3), ('Middle', 'middleFinger', 3), ('Ring', 'ringFinger', 3), ('Pinky', 'pinky', 3), ('Thumb', 'thumb', 2)):
+            for k in range(1, n + 1):
+                MAP[f'{side}{finger}{k}'] = (f'B-{lib_finger}0{k}.{s}', f'{side}{finger}{k + 1}' if k < n else None, f'B-{lib_finger}0{k + 1}.{s}' if k < n else None)
 
 
 def clear():
@@ -155,9 +192,63 @@ fig, fig_objs, fig_acts = load(fig_path, 'BLENDER')
 for a in fig_acts:
     if a.name.split('.')[0] in CLIPS:
         bpy.data.actions.remove(a)
-lib, lib_objs, lib_acts = load(lib_path, 'TEMPERANCE')
 scene = bpy.context.scene
 fps = scene.render.fps
+if RIG in FBX_RIGS:
+    lib_objs, lib_acts = [], []
+    for i, path in enumerate(lib_path.split(',')):
+        before, acts = set(bpy.data.objects), set(bpy.data.actions)
+        bpy.ops.import_scene.fbx(filepath=path, automatic_bone_orientation=True)
+        new = [o for o in bpy.data.objects if o not in before]
+        a = next(a for a in bpy.data.actions if a not in acts)
+        a.name = f'fbx{i}'  # as CLIPS names it
+        # His root is keyed with a quarter turn and a hundredfold scale that undo the file's own
+        # (the armature's): gone, the motion stands in the same frame as his rest.
+        for bag in (cb for layer in a.layers for strip in layer.strips for cb in strip.channelbags):
+            for fc in [fc for fc in bag.fcurves if '"B-root"' in fc.data_path]:
+                bag.fcurves.remove(fc)
+        lib_objs += new
+        lib_acts.append(a)
+    lib = next(o for o in lib_objs if o.type == 'ARMATURE')
+    if RIG == 'iglesias':
+        # The files stand him up along -Y facing -Z; the figure stands up +Z facing -Y.
+        lib.matrix_world = Matrix.Rotation(-math.pi / 2, 4, 'X') @ lib.matrix_world
+    else:
+        # Mixamo's names carry a prefix ("mixamorig:", sometimes with a digit): the same bones as
+        # the figure's own (Meshy rigs after Mixamo), but three spine bones where it has three too.
+        pre = next(b.name for b in lib.data.bones if b.name.endswith('Hips'))[:-4]
+        MAP = {
+            'Hips': (pre + 'Hips', 'Spine02', pre + 'Spine'),
+            'Spine02': (pre + 'Spine', 'Spine01', pre + 'Spine1'),
+            'Spine01': (pre + 'Spine1', 'Spine', pre + 'Spine2'),
+            'Spine': (pre + 'Spine2', 'neck', pre + 'Neck'),
+            'neck': (pre + 'Neck', 'Head', pre + 'Head'),
+            'Head': (pre + 'Head', None, pre + 'HeadTop_End'),
+        }
+        PELVIS, FEET = pre + 'Hips', [pre + 'LeftFoot', pre + 'RightFoot']
+        for side in ('Left', 'Right'):
+            M = lambda n: pre + side + n
+            MAP.update({
+                f'{side}Shoulder': (M('Shoulder'), f'{side}Arm', M('Arm')),
+                f'{side}Arm': (M('Arm'), f'{side}ForeArm', M('ForeArm')),
+                f'{side}ForeArm': (M('ForeArm'), f'{side}Hand', M('Hand')),
+                f'{side}Hand': (M('Hand'), None, M('HandMiddle1')),
+                f'{side}UpLeg': (M('UpLeg'), f'{side}Leg', M('Leg')),
+                f'{side}Leg': (M('Leg'), f'{side}Foot', M('Foot')),
+                f'{side}Foot': (M('Foot'), f'{side}ToeBase', M('ToeBase')),
+                f'{side}ToeBase': (M('ToeBase'), None, M('Toe_End')),
+            })
+            for finger, n in (('Index', 3), ('Middle', 3), ('Ring', 3), ('Pinky', 3), ('Thumb', 2)):
+                for k in range(1, n + 1):
+                    MAP[f'{side}{finger}{k}'] = (M(f'Hand{finger}{k}'), f'{side}{finger}{k + 1}' if k < n else None, M(f'Hand{finger}{k + 1}'))
+    lib_fps = scene.render.fps  # the importer sets the scene's rate to the file's
+    scene.render.fps = fps
+    for o in lib_objs[1:]:
+        if o is not lib and o.type == 'ARMATURE':
+            o.hide_render = True
+else:
+    lib, lib_objs, lib_acts = load(lib_path, 'TEMPERANCE')
+    lib_fps = fps
 
 # Each figure bone's turn from its library bone, fixed once at rest.
 offset = {}
@@ -166,7 +257,14 @@ for t, (s, t_to, s_to) in MAP.items():
         continue
     S_rest, _ = rest_world(lib, s)
     T_rest, _ = rest_world(fig, t)
-    swing = direction(fig, t, t_to).rotation_difference(direction(lib, s, s_to)).to_matrix()
+    if RIG == 'iglesias' and t == 'Head':
+        # His head bone's own direction is a guess (its one child, the jaw, sits on it): both heads
+        # are set on along their necks.
+        d_fig = (rest_world(fig, t)[1] - rest_world(fig, 'neck')[1]).normalized()
+        d_lib = (rest_world(lib, s)[1] - rest_world(lib, 'B-neck')[1]).normalized()
+    else:
+        d_fig, d_lib = direction(fig, t, t_to), direction(lib, s, s_to)
+    swing = d_fig.rotation_difference(d_lib).to_matrix()
     offset[t] = S_rest.inverted() @ (swing @ T_rest)
 
 fig_obj_rot = rot(fig.matrix_world)
@@ -177,8 +275,8 @@ def foot_height(arm, hips, feet):
     return rest_world(arm, hips)[1].z - min(rest_world(arm, f)[1].z for f in feet)
 
 
-scale = foot_height(fig, 'Hips', ['LeftFoot', 'RightFoot']) / foot_height(lib, 'pelvis', ['foot_l', 'foot_r'])
-_, lib_pelvis_rest = rest_world(lib, 'pelvis')
+scale = foot_height(fig, 'Hips', ['LeftFoot', 'RightFoot']) / foot_height(lib, PELVIS, FEET)
+_, lib_pelvis_rest = rest_world(lib, PELVIS)
 _, fig_hips_rest = rest_world(fig, 'Hips')
 
 # Parents before children.
@@ -205,12 +303,23 @@ for game_name, lib_name in CLIPS.items():
     lib.animation_data.action = src
     if hasattr(lib.animation_data, 'action_slot') and src.slots:
         lib.animation_data.action_slot = src.slots[0]
-    f0, f1 = (int(round(x)) for x in src.frame_range)
+    a0, a1 = src.frame_range
+    # Sampled at the figure's rate, whatever the library's.
+    f0, f1 = 0, int(round((a1 - a0) * fps / lib_fps))
     act = bpy.data.actions.new(game_name)
     act.use_fake_user = True
     fig.animation_data.action = act
+    unit = 1.0
+    if RIG in FBX_RIGS:
+        # His hips are keyed in their own units: they move as his pelvis moves from the clip's
+        # first frame (each clip starts standing), measured in his own leg lengths.
+        scene.frame_set(int(a0))
+        world = lambda n: (lib.matrix_world @ lib.pose.bones[n].matrix).translation
+        lib_pelvis_rest = world(PELVIS).copy()
+        unit = foot_height(lib, PELVIS, FEET) / (lib_pelvis_rest.z - min(world(n).z for n in FEET))
     for f in range(f0, f1 + 1):
-        scene.frame_set(f)
+        at = a0 + f * lib_fps / fps
+        scene.frame_set(int(math.floor(at)), subframe=at - math.floor(at))
         pose = {}  # figure bone: its pose in armature space, worked out down the chain
         for b in order:
             pb = fig.pose.bones[b.name]
@@ -224,8 +333,8 @@ for game_name, lib_name in CLIPS.items():
                 S = rot(lib.matrix_world @ lib.pose.bones[s].matrix)
                 R = fig_obj_rot.inverted() @ (S @ offset[b.name])
                 if not b.parent or b.name == 'Hips':
-                    moved = (lib.matrix_world @ lib.pose.bones['pelvis'].matrix).translation - lib_pelvis_rest
-                    p = fig_obj_inv @ (fig_hips_rest + moved * scale)
+                    moved = (lib.matrix_world @ lib.pose.bones[PELVIS].matrix).translation - lib_pelvis_rest
+                    p = fig_obj_inv @ (fig_hips_rest + moved * unit * scale)
                 else:
                     p = chain.translation
                 want = Matrix.Translation(p) @ R.to_4x4()
