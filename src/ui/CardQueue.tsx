@@ -53,6 +53,8 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
   // Hunt until you hold enough of one drop (roadmap stage 52), the kills above being the most it takes.
   const [huntFor, setHuntFor] = useState('');
   const [holdQty, setHoldQty] = useState(10);
+  // With a drop chosen: make so many from these kills (Alexandregd), or hunt until you hold so many.
+  const [huntMode, setHuntMode] = useState<'make' | 'until'>('make');
   const room = queueRoom(s);
   if (!open) {
     return (
@@ -73,11 +75,13 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
         className="small primary"
         disabled={!ok}
         onClick={() => {
-          const added = game.queueFight(regionId, monsterId, qty, { ...(keepHeal > 0 ? { keepHeal } : {}), ...(hunt ? { until: hunt } : {}) });
+          const added = game.queueFight(regionId, monsterId, qty, { ...(keepHeal > 0 ? { keepHeal } : {}), ...(hunt ? (huntMode === 'make' ? { make: hunt } : { until: hunt }) : {}) });
           setSaid(
             added
               ? hunt
-                ? `Queued: hunt until you hold ${hunt.qty.toLocaleString()} ${ITEMS[hunt.itemId]?.name ?? ''}, ${qty.toLocaleString()} kills at most.`
+                ? huntMode === 'make'
+                  ? `Queued: make ${hunt.qty.toLocaleString()} ${ITEMS[hunt.itemId]?.name ?? ''} from these kills, ${qty.toLocaleString()} kills at most.`
+                  : `Queued: hunt until you hold ${hunt.qty.toLocaleString()} ${ITEMS[hunt.itemId]?.name ?? ''}, ${qty.toLocaleString()} kills at most.`
                 : `Queued ${qty.toLocaleString()} kills, place ${game.state.activityQueue.length} in the queue.`
               : 'The queue is full.',
           );
@@ -91,8 +95,11 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
     </div>
       {drops.length > 0 && (
         <label className="row wrap text-sm" style={{ gap: 4 }}>
-          <span className="muted">until I hold</span>
-          <DraftNumber min={1} live aria-label="How many of the drop to hold" value={holdQty} disabled={!huntFor} onCommit={setHoldQty} style={{ width: '5em' }} />
+          <select aria-label="Make or hold the drop" value={huntMode} disabled={!huntFor} onChange={(e) => setHuntMode(e.target.value as 'make' | 'until')}>
+            <option value="make">make</option>
+            <option value="until">until I hold</option>
+          </select>
+          <DraftNumber min={1} live aria-label={huntMode === 'make' ? 'How many of the drop to make' : 'How many of the drop to hold'} value={holdQty} disabled={!huntFor} onCommit={setHoldQty} style={{ width: '5em' }} />
           <select aria-label="Drop to hunt for" value={huntFor} onChange={(e) => setHuntFor(e.target.value)}>
             <option value="">(any drop: kills only)</option>
             {drops.map((d) => (
@@ -103,7 +110,7 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
           </select>
         </label>
       )}
-      {hunt && <HuntOdds regionId={regionId} monsterId={monsterId} itemId={hunt.itemId} hold={hunt.qty} limit={qty} />}
+      {hunt && <HuntOdds regionId={regionId} monsterId={monsterId} itemId={hunt.itemId} hold={hunt.qty} limit={qty} make={huntMode === 'make'} />}
       {keepHeal > 0 && <span className="faint text-xs">Stops at your last {keepHeal} healing items.</span>}
       {said && (
         <span className="faint text-xs" role="status">
@@ -118,13 +125,14 @@ export function FightQueueControl({ regionId, monsterId, name, perJob, keepHeal 
  * The real chance of the drop per kill and an estimate of the kills and time to hold enough, from your
  * kill rate now: an estimate, said as one, since every kill is a fresh roll.
  */
-function HuntOdds({ regionId, monsterId, itemId, hold, limit }: { regionId: string; monsterId: string; itemId: string; hold: number; limit: number }) {
+function HuntOdds({ regionId, monsterId, itemId, hold, limit, make = false }: { regionId: string; monsterId: string; itemId: string; hold: number; limit: number; make?: boolean }) {
   const game = useGame();
   const s = game.state;
   const entry = MONSTERS[monsterId]?.loot.find((d) => d.itemId === itemId);
   if (!entry) return null;
   const odds = dropOdds(s, game.mods(), entry.chance).chance;
-  const need = Math.max(0, hold - haveForCost(s, itemId));
+  // Make counts only what these kills drop; holding counts what you have already.
+  const need = make ? hold : Math.max(0, hold - haveForCost(s, itemId));
   const doubling = lootDoubling(s);
   const each = ((entry.min + entry.max) / 2) * doubling;
   const kills = need === 0 ? 0 : Math.ceil(need / Math.max(1e-9, odds * each));
@@ -151,6 +159,8 @@ export function CraftQueueControl({ actionId }: { actionId: string }) {
   const [open, setOpen] = useState(!!restore);
   const { field, opener } = useCountFocus(open);
   const [qty, setQty] = useState(restore?.qty ?? 10);
+  // Make by default (Alexandregd, 2026-12-10): so many of the product, doubles counted; or so many times.
+  const [mode, setMode] = useState<'make' | 'times'>(restore?.mode === 'times' ? 'times' : 'make');
   const [said, setSaid] = useState<string | null>(null);
   if (!def) return null;
   const room = queueRoom(s);
@@ -165,13 +175,22 @@ export function CraftQueueControl({ actionId }: { actionId: string }) {
   return (
     <div className="col stack-1" role="group" aria-label={`Queue ${def.name}`}>
       <div className="card-queue">
-        <DraftNumber ref={field} aria-label="How many times" min={1} max={CRAFT_JOB_MAX} live value={qty} onCommit={setQty} />
-        <span className="muted text-sm">times</span>
+        <select aria-label="Make or times" value={mode} onChange={(e) => setMode(e.target.value as 'make' | 'times')}>
+          <option value="make">make</option>
+          <option value="times">times</option>
+        </select>
+        <DraftNumber ref={field} aria-label={mode === 'make' ? 'How many to make' : 'How many times'} min={1} max={CRAFT_JOB_MAX} live value={qty} onCommit={setQty} />
         {def.inputs.length === 0 && (
           <button
             className="small primary"
             disabled={!valid || room <= 0}
-            onClick={() => setSaid(game.queueCraft(actionId, qty) ? `Queued ${qty.toLocaleString()}, place ${game.state.activityQueue.length} in the queue.` : 'The queue is full.')}
+            onClick={() =>
+              setSaid(
+                game.queueCraft(actionId, qty, mode === 'make' ? { make: qty } : {})
+                  ? `Queued: ${mode === 'make' ? `make ${qty.toLocaleString()}` : `${qty.toLocaleString()} times`}, place ${game.state.activityQueue.length} in the queue.`
+                  : 'The queue is full.',
+              )
+            }
           >
             Add to the queue
           </button>
@@ -187,8 +206,8 @@ export function CraftQueueControl({ actionId }: { actionId: string }) {
       </div>
       {/* With ingredients: the plan shows what is held, what the queue ahead will leave, and queues it all or nothing. */}
       {/* Spent for certain, then what may come out (the Foundations audit, 8 Dec 2026). */}
-      {valid && <CraftStakes actionId={actionId} mode="times" qty={qty} />}
-      {def.inputs.length > 0 && valid && <BatchPlan actionId={actionId} qty={qty} hold={null} startOpen where="card" />}
+      {valid && <CraftStakes actionId={actionId} mode={mode} qty={qty} />}
+      {def.inputs.length > 0 && valid && <BatchPlan actionId={actionId} qty={mode === 'times' ? qty : null} hold={null} make={mode === 'make' ? qty : null} startOpen where="card" />}
     </div>
   );
 }

@@ -76,7 +76,7 @@ describe('arts by hand count what the idle fight counts', () => {
     expect(eff).toBeGreaterThan(1);
     castByHand(g, 0, null);
     const buff = g.state.buffs.find((b) => b.id === 'flowingWater')!;
-    expect(buff.modifiers.find((m) => m.key === 'evasionFlat')!.value).toBeCloseTo(80 * eff);
+    expect(buff.modifiers.find((m) => m.key === 'evasionFlat')!.value).toBeCloseTo(160 * eff);
   });
 
   it("Yang's discount lowers the qi a hand cast costs and asks for", () => {

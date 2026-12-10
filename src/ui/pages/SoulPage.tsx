@@ -34,13 +34,13 @@ import {
   soulSense,
   stageForce,
   STILL_PACE,
-  essencePerStage,
   SOUL_KEEPS_CAP,
   SOUL_KEEPS_PCT,
   soulKeepsPct,
 } from '../../data/soul';
 import {
   atPeak,
+  deepBlocker,
   deepHoursFunded,
   knownSoulMethods,
   methodName,
@@ -49,10 +49,10 @@ import {
   needsAnchor,
   nurtureBlocker,
   rankNeeds,
+  sittingCompare,
   sittingDeep,
   sittingRate,
   soulFuel,
-  soulRate,
   spendableEssence,
   soulGuardHeld,
   scoutBlocker,
@@ -71,7 +71,7 @@ import {
 } from '../../engine/systems/soul';
 import { haveForCost } from '../../engine/systems/inventory';
 import { ALL_DAO_ORDER, DAOS } from '../../data/daos';
-import { opportunityBonusPct, SENSE_TIERS, senseTier, soulDefenceFromSense } from '../../data/sense';
+import { ambushAwareness, opportunityBonusPct, SENSE_PER_TREASURE_SLOT, SENSE_TIERS, senseTier, soulDefenceFromSense } from '../../data/sense';
 import { awareness, senseBreakdown, senseMargin, senseTreasureSlots, spiritualSense } from '../../engine/systems/sense';
 import { PageGlyph } from '../art/Art';
 import { SEA_PAINTINGS, seaArt } from '../art/gameArt';
@@ -186,21 +186,50 @@ function SittingChoice() {
         <button className={`small ${!soul.deep ? 'primary' : ''}`} aria-pressed={!soul.deep} onClick={() => game.setSoulDeep(false)}>
           Still Contemplation
         </button>
-        <button className={`small ${soul.deep ? 'primary' : ''}`} aria-pressed={soul.deep} onClick={() => game.setSoulDeep(true)}>
+        <button className={`small ${soul.deep ? 'primary' : ''}`} aria-pressed={soul.deep} disabled={!soul.deep && !!deepBlocker(s)} onClick={() => game.setSoulDeep(true)}>
           Deep Contemplation
         </button>
       </div>
-      <span className="faint text-xs">{sittingLine(s)}</span>
+      <span className="faint text-xs">{(!soul.deep && deepBlocker(s)) || sittingLine(s)}</span>
+      <SittingCompare />
       <EssenceSource />
       {/* Still is how every soul begins, and whole realms were sat at 40% with Essence in the ring
           (docs/SOUL_LEGACY_REPORT.md). Offered, never switched for the player: Deep clouds Clarity. */}
-      {!soul.deep && soul.rank > 0 && spendableEssence(s) >= 1 && (
+      {!soul.deep && soul.rank > 0 && spendableEssence(s) >= 1 && !deepBlocker(s) && (
         <div className="row wrap">
           <span className="jade text-xs">You hold {spendableEssence(s)} {ITEMS[soulFuel(s)]?.name ?? 'Soul Essence'} a Deep sitting could spend.</span>
           <button className="small" onClick={() => game.setSoulDeep(true)}>Sit Deep with it</button>
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * Still and Deep side by side for the stage under way (the Foundations audit, 8 Dec 2026): how long
+ * each takes, what Deep burns, and how long the Essence you hold keeps it going. It was one sentence,
+ * shown only while sitting Still.
+ */
+function SittingCompare() {
+  const s = useGame().state;
+  const cmp = sittingCompare(s);
+  if (!cmp) return null;
+  const fuel = ITEMS[soulFuel(s)]?.name ?? 'Soul Essence';
+  const held =
+    cmp.fundedSec <= 0
+      ? 'you hold none above your reserve'
+      : cmp.fundedSec >= cmp.deepSec
+        ? `what you hold covers it (${duration(cmp.fundedSec)} of Deep)`
+        : `what you hold pays for ${duration(cmp.fundedSec)}, then it sits Still`;
+  return (
+    <div className="kv text-xs" aria-label="This stage, Still or Deep">
+      <span className="muted">Still, free</span>
+      <span>this stage in {duration(cmp.stillSec)}, for as long as you sit</span>
+      <span className="muted">Deep, with {fuel}</span>
+      <span>
+        this stage in {duration(cmp.deepSec)} for about {fmtInt(cmp.deepEssence)}; {held}
+      </span>
+    </div>
   );
 }
 
@@ -232,13 +261,9 @@ function sittingLine(s: ReturnType<typeof useGame>['state']): string {
   if (sittingDeep(s)) return `Deep: the full pace, paid with Soul Essence, and it clouds Clarity. Your Essence above the reserve pays for about ${duration(deepHoursFunded(s) * 3600)}.`;
   if (s.soul.deep) return `No Soul Essence above your reserve: sitting Still, at ${Math.round(STILL_PACE * 100)}% of the pace, until there is.`;
   // What the choice is worth for the stage under way (players sat Still for whole realms, 2.5 times
-  // as long, without knowing a few minutes' hunting pays for Deep: docs/SOUL_LEGACY_REPORT.md).
-  const left = Math.max(0, stageForce(Math.max(1, s.soul.rank)) - s.soul.force);
-  const rate = soulRate(s);
-  const fuel = ITEMS[soulFuel(s)]?.name ?? 'Soul Essence';
-  const asks = Math.ceil((left / stageForce(Math.max(1, s.soul.rank))) * essencePerStage(Math.max(1, s.soul.rank)));
-  const trade = s.soul.rank > 0 && rate > 0 && left > 0 ? ` This stage: ${duration(left / rate / STILL_PACE)} Still, or ${duration(left / rate)} Deep for about ${asks} ${fuel} (you hold ${spendableEssence(s)} to spend).` : '';
-  return `Still: free, at ${Math.round(STILL_PACE * 100)}% of the full pace, and it restores Clarity. It works offline and behind a sealed door.${trade}`;
+  // as long, without knowing a few minutes' hunting pays for Deep: docs/SOUL_LEGACY_REPORT.md) is
+  // now shown for both, side by side, by SittingCompare (the Foundations audit, 8 Dec 2026).
+  return `Still: free, at ${Math.round(STILL_PACE * 100)}% of the full pace, and it restores Clarity. It works offline and behind a sealed door.`;
 }
 
 /** The Soul Essence never spent. */
@@ -727,6 +752,14 @@ function SensePanel() {
         {nextGain > 0 && SOUL_RANK_BY[soul.rank + (last || soul.rank === 0 ? 1 : 0)] ? `The next ${last || soul.rank === 0 ? 'realm' : 'stage'} adds ${nextGain}.` : ''}
         {nextTier ? ` ${nextTier.name} at ${fmtInt(nextTier.min)}.` : ''}
       </span>
+      {/* What the next tier brings, before you work toward it (the Foundations audit, 8 Dec 2026). */}
+      {nextTier && (
+        <span className="faint text-xs">
+          {nextTier.name}: {nextTier.description} At {fmtInt(nextTier.min)}, opportunities +{opportunityBonusPct(nextTier.min)}%, notice an ambush{' '}
+          {Math.round(ambushAwareness(nextTier.min) * 100)}%, soul defence +{fmtInt(soulDefenceFromSense(nextTier.min))}
+          {Math.floor(nextTier.min / SENSE_PER_TREASURE_SLOT) > senseTreasureSlots(s) ? `, ${Math.floor(nextTier.min / SENSE_PER_TREASURE_SLOT)} extra treasure slots` : ''}.
+        </span>
+      )}
 
       <div className="kv detail-3">
         {senseBreakdown(s).map((b) => (

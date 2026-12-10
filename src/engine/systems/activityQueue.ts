@@ -61,6 +61,8 @@ export function jobName(job: QueueJob): string {
 
 /** How far along a job is, in a few words. */
 export function jobProgress(job: QueueJob): string {
+  if (job.kind === 'craft' && job.make !== undefined) return `${amount(job.produced ?? 0)} / ${amount(job.make)} made`;
+  if (job.kind === 'fight' && job.make) return `${amount(job.got ?? 0)} / ${amount(job.make.qty)} ${ITEMS[job.make.itemId]?.name ?? ''} made, ${amount(job.done)} / ${amount(job.qty)} kills at most`;
   if (job.kind === 'craft' && job.until !== undefined) return `${amount(job.made)} made, until you hold ${amount(job.until)}`;
   if (job.kind === 'craft') return `${amount(job.made)} / ${amount(job.qty)}`;
   if (job.kind === 'fight' && job.until) return `${amount(job.done)} / ${amount(job.qty)} kills at most, until you hold ${amount(job.until.qty)} ${ITEMS[job.until.itemId]?.name ?? ''}`;
@@ -74,21 +76,86 @@ export function jobProgress(job: QueueJob): string {
 /** A whole number of at least 1, or undefined: a condition left empty is no condition. */
 const count = (n: number | undefined) => (n !== undefined && Number.isFinite(n) && n >= 1 ? Math.floor(n) : undefined);
 
+/** The runs a Make job still expects: what is left to make, a batch at a time. */
+function runsToMake(actionId: string, left: number): number {
+  return Math.ceil(Math.max(0, left) / Math.max(1, SKILL_ACTIONS[actionId]?.outputs[0]?.qty ?? 1));
+}
+
 /**
  * A craft: so many times, or `until` you hold so many of what it makes (then `qty` is the most it will
- * make), never using an ingredient below `keep`.
+ * make), or `make` so many more of it from this job (Make: `qty` is then the runs it expects), never
+ * using an ingredient below `keep`.
  */
-export function queueCraft(state: GameState, actionId: string, qty: number, opts: { until?: number; keep?: number } = {}): boolean {
+export function queueCraft(state: GameState, actionId: string, qty: number, opts: { until?: number; keep?: number; make?: number } = {}): boolean {
+  const make = opts.until === undefined ? count(opts.make) : undefined;
   const until = count(opts.until);
-  const n = until !== undefined ? CRAFT_JOB_MAX : Math.min(CRAFT_JOB_MAX, Math.floor(qty));
+  const capped = make !== undefined ? Math.min(CRAFT_JOB_MAX, make) : undefined;
+  const n = until !== undefined ? CRAFT_JOB_MAX : capped !== undefined ? Math.min(CRAFT_JOB_MAX, runsToMake(actionId, capped)) : Math.min(CRAFT_JOB_MAX, Math.floor(qty));
   if (!SKILL_ACTIONS[actionId] || !(n >= 1) || queueRoom(state) <= 0) return false;
   const keep = count(opts.keep);
-  state.activityQueue.push({ kind: 'craft', actionId, qty: n, made: 0, ...(until !== undefined ? { until } : {}), ...(keep !== undefined ? { keep } : {}) });
+  state.activityQueue.push({
+    kind: 'craft',
+    actionId,
+    qty: n,
+    made: 0,
+    ...(until !== undefined ? { until } : {}),
+    ...(capped !== undefined ? { make: capped, produced: 0 } : {}),
+    ...(keep !== undefined ? { keep } : {}),
+  });
   return true;
 }
 
+/** How many of what a Make craft makes you hold now, taken before a run to count what the run adds; null for any other job. */
+export function craftMark(state: GameState, job: QueueJob | null): number | null {
+  if (job?.kind !== 'craft' || job.make === undefined) return null;
+  const out = SKILL_ACTIONS[job.actionId]?.outputs[0];
+  return out ? haveForCost(state, out.itemId) : null;
+}
+
+/**
+ * One run of a queued craft is over: counted, and for Make what landed in the bag (a double haul, an
+ * extra batch, a masterpiece all count; a ruined batch adds nothing), and the runs it still expects
+ * worked out again. Returns whether the job is done.
+ */
+export function craftRunDone(state: GameState, job: QueueJob & { kind: 'craft' }, mark: number | null): boolean {
+  job.made++;
+  if (job.make === undefined) return job.made >= job.qty;
+  const out = SKILL_ACTIONS[job.actionId]?.outputs[0];
+  if (out && mark !== null) job.produced = (job.produced ?? 0) + Math.max(0, haveForCost(state, out.itemId) - mark);
+  const left = job.make - (job.produced ?? 0);
+  // A safety stop: a recipe that never yields does not run for ever.
+  if (left <= 0 || job.made >= CRAFT_JOB_MAX * 2) return true;
+  job.qty = job.made + runsToMake(job.actionId, left);
+  return false;
+}
+
+/** What a finished job says in the Chronicle, after "Queue: ". */
+export function jobDoneLine(job: QueueJob): string {
+  const name = jobName(job);
+  if (job.kind === 'craft' && job.make !== undefined) return `${name} done, ${amount(job.produced ?? 0)} made.`;
+  if (job.kind === 'craft' && job.until !== undefined) return `${name} done: you hold ${amount(job.until)}.`;
+  if (job.kind === 'craft') return `${name} done, ${amount(job.qty)} times.`;
+  if (job.kind === 'fight' && job.make) return `${name} done: ${amount(job.got ?? 0)} ${ITEMS[job.make.itemId]?.name ?? ''} made, after ${amount(job.done)} ${job.done === 1 ? 'kill' : 'kills'}.`;
+  if ((job.kind === 'fight' || job.kind === 'dungeon') && job.until) return `${name} done: you hold ${amount(job.until.qty)} ${ITEMS[job.until.itemId]?.name ?? ''}.`;
+  return `${name} done.`;
+}
+
+/** Before a kill's spoils: how many of the drop a Make fight wants you hold, when this beast is its job's. */
+export function fightMark(state: GameState, monsterId: string): number | null {
+  const job = runningJob(state);
+  if (job?.kind !== 'fight' || !job.make || job.monsterId !== monsterId) return null;
+  return haveForCost(state, job.make.itemId);
+}
+
+/** After a kill's spoils: what of the drop landed counts toward the Make fight. */
+export function fightGot(state: GameState, mark: number | null): void {
+  const job = runningJob(state);
+  if (mark === null || job?.kind !== 'fight' || !job.make) return;
+  job.got = (job.got ?? 0) + Math.max(0, haveForCost(state, job.make.itemId) - mark);
+}
+
 /** A fight: so many kills, waiting whenever the healing you eat is down to `keepHeal`. */
-export function queueFight(state: GameState, regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number; until?: { itemId: string; qty: number } } = {}): boolean {
+export function queueFight(state: GameState, regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number; until?: { itemId: string; qty: number }; make?: { itemId: string; qty: number } } = {}): boolean {
   const n = Math.min(COMBAT_JOB_MAX, Math.floor(qty));
   const region = REGIONS.find((r) => r.id === regionId);
   if (!region?.monsters.includes(monsterId) || !MONSTERS[monsterId] || !(n >= 1) || queueRoom(state) <= 0) return false;
@@ -96,7 +163,10 @@ export function queueFight(state: GameState, regionId: string, monsterId: string
   // Hunting until you hold a drop: only one this beast can drop, and `qty` stays the kill limit.
   const holdQty = count(opts.until?.qty);
   const until = opts.until && holdQty && MONSTERS[monsterId].loot.some((l) => l.itemId === opts.until!.itemId) ? { itemId: opts.until.itemId, qty: holdQty } : undefined;
-  state.activityQueue.push({ kind: 'fight', regionId, monsterId, qty: n, done: 0, ...(keepHeal !== undefined ? { keepHeal } : {}), ...(until ? { until } : {}) });
+  // Make so many of a drop from this job's kills: counted from what lands, not what you held before.
+  const makeQty = until ? undefined : count(opts.make?.qty);
+  const make = opts.make && makeQty && MONSTERS[monsterId].loot.some((l) => l.itemId === opts.make!.itemId) ? { itemId: opts.make.itemId, qty: makeQty } : undefined;
+  state.activityQueue.push({ kind: 'fight', regionId, monsterId, qty: n, done: 0, ...(keepHeal !== undefined ? { keepHeal } : {}), ...(until ? { until } : {}), ...(make ? { make, got: 0 } : {}) });
   return true;
 }
 
@@ -151,12 +221,16 @@ export interface JobEdit {
   qty?: number;
   /** A craft: hold so many of what it makes; null goes back to "times". */
   until?: number | null;
+  /** A craft: make so many more from this job (Make); null goes back to "times". */
+  make?: number | null;
   /** A craft: keep at least so many of each ingredient; 0 or null keeps none. */
   keep?: number | null;
   /** A fight: stop at your last so many healing items; 0 or null does not. */
   keepHeal?: number | null;
   /** A fight: done once you hold so many of a drop; null hunts by kills only. */
   hunt?: { itemId: string; qty: number } | null;
+  /** A fight: done once its kills have dropped so many of an item (Make); null fights by kills only. */
+  huntMake?: { itemId: string; qty: number } | null;
   /** A timed job: hours; 0 runs until it stops by itself, where the activity can. */
   hours?: number;
 }
@@ -171,16 +245,31 @@ export function editJob(state: GameState, index: number, edit: JobEdit): boolean
   if (!job) return null;
   const whole = (n: number, max: number) => Math.max(1, Math.min(max, Math.floor(n)));
   if (job.kind === 'craft') {
+    if (edit.make !== undefined) {
+      if (edit.make === null) {
+        if (job.make !== undefined && edit.qty === undefined) job.qty = Math.max(job.made + 1, job.qty);
+        delete job.make;
+        delete job.produced;
+      } else if (edit.make >= 1) {
+        delete job.until;
+        job.make = whole(edit.make, CRAFT_JOB_MAX);
+        job.produced ??= 0;
+        // Nothing left to make leaves qty at made, so the job reads as done below.
+        job.qty = job.made + runsToMake(job.actionId, job.make - job.produced);
+      }
+    }
     if (edit.until !== undefined) {
       if (edit.until === null) {
         delete job.until;
         if (job.qty >= CRAFT_JOB_MAX && edit.qty === undefined) job.qty = Math.max(job.made + 1, 10);
       } else if (edit.until >= 1) {
+        delete job.make;
+        delete job.produced;
         job.until = whole(edit.until, CRAFT_JOB_MAX);
         job.qty = CRAFT_JOB_MAX;
       }
     }
-    if (edit.qty !== undefined && edit.qty >= 1 && job.until === undefined) job.qty = whole(edit.qty, CRAFT_JOB_MAX);
+    if (edit.qty !== undefined && edit.qty >= 1 && job.until === undefined && job.make === undefined) job.qty = whole(edit.qty, CRAFT_JOB_MAX);
     if (edit.keep !== undefined) {
       if (edit.keep && edit.keep >= 1) job.keep = whole(edit.keep, CRAFT_JOB_MAX);
       else delete job.keep;
@@ -198,8 +287,19 @@ export function editJob(state: GameState, index: number, edit: JobEdit): boolean
       if (edit.hunt && edit.hunt.qty >= 1) job.until = { itemId: edit.hunt.itemId, qty: whole(edit.hunt.qty, COMBAT_JOB_MAX) };
       else delete job.until;
     }
+    if (job.kind === 'fight' && edit.huntMake !== undefined) {
+      if (edit.huntMake && edit.huntMake.qty >= 1) {
+        // A different drop starts its count again; the same one keeps what it has made.
+        if (job.make?.itemId !== edit.huntMake.itemId) job.got = 0;
+        job.make = { itemId: edit.huntMake.itemId, qty: whole(edit.huntMake.qty, COMBAT_JOB_MAX) };
+        delete job.until;
+      } else {
+        delete job.make;
+        delete job.got;
+      }
+    }
     delete job.waiting;
-    return job.done >= job.qty;
+    return job.done >= job.qty || (job.kind === 'fight' && !!job.make && (job.got ?? 0) >= job.make.qty);
   }
   if (edit.hours !== undefined && !timedHoursProblem(job.activity, edit.hours, job.sec)) {
     job.sec = Math.round(edit.hours * 3600);
@@ -442,6 +542,8 @@ const tidy = (reason: string) => reason.replace(/\.$/, '');
  * hold" that you already hold.
  */
 function satisfied(state: GameState, job: QueueJob): boolean {
+  if (job.kind === 'craft' && job.make !== undefined) return (job.produced ?? 0) >= job.make;
+  if (job.kind === 'fight' && job.make) return (job.got ?? 0) >= job.make.qty;
   if ((job.kind === 'fight' || job.kind === 'dungeon') && job.until) return haveForCost(state, job.until.itemId) >= job.until.qty;
   if (job.kind !== 'craft' || job.until === undefined) return false;
   const out = SKILL_ACTIONS[job.actionId]?.outputs[0];
@@ -511,7 +613,7 @@ export function runQueue(g: GameContext): boolean {
     const job = q[0];
     if (satisfied(g.state, job)) {
       q.shift();
-      g.log(`Queue: ${jobName(job)} done: you hold ${job.kind === 'craft' ? amount(job.until!) : (job.kind === 'fight' || job.kind === 'dungeon') && job.until ? `${amount(job.until.qty)} ${ITEMS[job.until.itemId]?.name ?? ''}` : ''}.`, 'success');
+      g.log(`Queue: ${jobDoneLine(job)}`, 'success');
       tries++;
       continue;
     }
@@ -676,7 +778,7 @@ export function jobEstimate(g: GameContext, job: QueueJob): { sec: number | null
     const per = def.outputs[0]?.qty ?? 1;
     const left = Math.max(
       0,
-      job.until !== undefined ? Math.min(job.qty - job.made, Math.ceil(Math.max(0, job.until - haveForCost(s, def.outputs[0]?.itemId ?? '')) / per)) : job.qty - job.made,
+      job.make !== undefined ? job.qty - job.made : job.until !== undefined ? Math.min(job.qty - job.made, Math.ceil(Math.max(0, job.until - haveForCost(s, def.outputs[0]?.itemId ?? '')) / per)) : job.qty - job.made,
     );
     // A job with nothing left to make needs nothing.
     const missing = left > 0 ? def.inputs.map((i) => ({ itemId: i.itemId, qty: i.qty * left + (job.keep ?? 0) - haveForCost(s, i.itemId) })).filter((m) => m.qty > 0) : [];
@@ -733,7 +835,13 @@ export function tickQueue(g: GameContext, dt: number, wasRunning: boolean): void
 export function queueKill(g: GameContext): void {
   const job = runningJob(g.state);
   if (job?.kind !== 'fight') return;
-  if (++job.done >= job.qty) {
+  ++job.done;
+  // Make: done once this job's kills have dropped enough (counted in combat.ts, killSpoils).
+  if (job.make && (job.got ?? 0) >= job.make.qty) {
+    finishJob(g, jobDoneLine(job));
+    return;
+  }
+  if (job.done >= job.qty) {
     finishJob(g, `${jobName(job)} done, ${amount(job.qty)} ${job.qty === 1 ? 'kill' : 'kills'}.`);
     return;
   }

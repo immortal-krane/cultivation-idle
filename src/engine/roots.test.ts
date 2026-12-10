@@ -161,6 +161,14 @@ describe('odds, purity and Harmony methods', () => {
     expect(manualCompatibility(five(), 'waterFireDualCanon').mult).toBeCloseTo(1.5 / 1.22);
   });
 
+  it('a neutral manual gains 0.05 for each element of your root', () => {
+    expect(manualCompatibility(root('fire'), 'basicBreathing').mult).toBeCloseTo(1.05);
+    expect(manualCompatibility(five(), 'basicBreathing').mult).toBeCloseTo(1.25);
+    expect(manualCompatibility(five(), 'basicBreathing').label).toMatch(/each of your 5 root elements/);
+    // A manual that names its own elements is not neutral, and keeps its own match.
+    expect(manualCompatibility(five(), 'waterFireDualCanon').mult).toBeCloseTo(1.5 / 1.22);
+  });
+
   it('a failed breakthrough takes less Qi under a Harmony method held whole', () => {
     const lostWith = (manual: string) => {
       const g = newGame(five());

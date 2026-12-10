@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { SECRET_REALMS, TRAP_DAMAGE } from '../data/secretRealms';
 import { Game } from './game';
 import { createInitialState } from './state';
-import { chooseFloor, floorChoices, trapDamage } from './systems/secretRealm';
+import { chooseFloor, fightOddsNote, floorChoices, trapDamage } from './systems/secretRealm';
 import { playerStats } from './stats';
 import { ABILITY_LEVEL } from '../data/daoAbilities';
 import { MAX_DAO_LEVEL } from '../data/daos';
@@ -69,5 +69,12 @@ describe('the treasure search preview', () => {
     expect(c.detail).toBeUndefined();
     chooseFloor(g, 'search', NOW);
     expect(g.state.secretRealms.run!.event.result).toMatch(/Hidden in the dust/);
+  });
+});
+
+describe('fight odds say what they count', () => {
+  it('a floor with a fight says the odds are an estimate that leaves out lifesteal and regeneration; others say nothing', () => {
+    for (const type of ['beast', 'guardian', 'rival']) expect(fightOddsNote(type), type).toMatch(/estimate.*lifesteal and regeneration is not counted/);
+    for (const type of ['herbs', 'treasure', 'spring', 'fork', 'trap']) expect(fightOddsNote(type), type).toBeNull();
   });
 });

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { fmt } from '../format';
 import { MANUALS, STARTER_MANUALS } from '../../data/manuals';
 import { PATHS } from '../../data/combat';
-import { MARTIAL_PATHS, type MartialPathId } from '../../data/types';
+import { MARTIAL_PATHS, type MartialPathId, type RootGrade } from '../../data/types';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
 import { ELEMENT_INFO, ROOT_GRADES, rootOddsText } from '../../data/roots';
@@ -12,7 +12,8 @@ import { HEAVEN_RANK, RANKED_BY_ID, rankDef } from '../../data/physiqueRanks';
 import { SECRET_BODY_BY_ID } from '../../data/secretBodies';
 import { earnedSecretBodies } from '../../engine/systems/secretBodies';
 import { newSeed } from '../../engine/rng';
-import { ROOT_REROLLS, rollPhysique, rollSpiritRoot, rootMultiplier } from '../../engine/systems/character';
+import { heavenElements, heavenRootValid, ROOT_REROLLS, rollBirthRoot, rollPhysique, rootMultiplier, type HeavenRoot } from '../../engine/systems/character';
+import { HEAVEN_ROOT_CHANCE } from '../../data/legacy';
 import { manualCompatibility } from '../../engine/systems/cultivation';
 import { birthPerks, type BirthPerks } from '../../engine/systems/legacy';
 import { luckLabel, misfortuneBonus, rollInnateLuck } from '../../engine/systems/luck';
@@ -41,8 +42,9 @@ import { ownNatureBlocker } from '../../engine/systems/natures';
 import { ancestralOptions, creditFor, deepBonus } from '../../engine/systems/imprintFortune';
 
 /** Birth perks from past lives are read at the moment of each test, so newly engraved perks apply to the next roll. */
-function roll(rng: { seed: number }, perks: BirthPerks) {
-  const root = rollSpiritRoot(rng, perks.purityBonus);
+function roll(rng: { seed: number }, perks: BirthPerks, heaven: HeavenRoot | null = null) {
+  // Child of Heaven: the root and element named here come up on an even chance (systems/character.ts).
+  const root = rollBirthRoot(rng, perks.purityBonus, heaven);
   const physique = rollPhysique(rng, perks.physiqueChanceBonus);
   const bare = rollInnateLuck(rng);
   // `bare` is heaven's roll before Fated (legacy), so a reborn cultivator may leave Fated's gift behind.
@@ -88,9 +90,11 @@ interface Draft {
   ancestral: string | null;
   /** Hidden Inheritance: its worth twice over as credit toward the cave, in place of stones. */
   credit: boolean;
+  /** Child of Heaven: the root and element each test may give in place of heaven's roll. */
+  heaven: HeavenRoot | null;
 }
 
-const EMPTY: Draft = { step: 'identity', name: '', gender: null, race: 'human', manual: null, path: null, body: null, nature: [], unfated: false, deep: null, ancestral: null, credit: false };
+const EMPTY: Draft = { step: 'identity', name: '', gender: null, race: 'human', manual: null, path: null, body: null, nature: [], unfated: false, deep: null, ancestral: null, credit: false, heaven: null };
 
 /** A draft read back from the device, each field kept only if this build still knows it. */
 function readDraft(v: unknown): Draft {
@@ -108,6 +112,7 @@ function readDraft(v: unknown): Draft {
     deep: typeof d.deep === 'string' ? d.deep : null,
     ancestral: typeof d.ancestral === 'string' ? d.ancestral : null,
     credit: d.credit === true,
+    heaven: heavenRootValid(d.heaven as HeavenRoot | null) ? (d.heaven as HeavenRoot) : null,
   };
 }
 
@@ -153,6 +158,7 @@ export function CharacterCreation() {
         {step === 'identity' && (
           <IdentityStep name={name} gender={gender} race={race} races={raceChoices(s)} hidden={racesHidden(s)} nature={draft.nature} element={manual ? MANUALS[manual].element : null} onChange={set} />
         )}
+        {step === 'gift' && (s.legacy.perks.childOfHeaven ?? 0) > 0 && <HeavenChoice choice={draft.heaven} onChange={(heaven) => set({ heaven })} />}
         {step === 'gift' && (
           <GiftStep
             fate={fate}
@@ -208,7 +214,8 @@ function useBirthDraft() {
     saveBirthRoll(game.storageKey, lives, { fate, seed: rng.seed, used, draft, kept: kept ?? undefined });
   }, [game.storageKey, lives, fate, rng, used, draft, kept]);
   const testAgain = () => {
-    setFate(roll(rng, birthPerks(game.state)));
+    const heaven = (game.state.legacy.perks.childOfHeaven ?? 0) > 0 ? draft.heaven : null;
+    setFate(roll(rng, birthPerks(game.state), heaven));
     setUsed(used + 1);
     // The manuals that suit a root change with it, so the one picked for the old root is let go.
     set({ manual: null });
@@ -879,6 +886,52 @@ function BirthImprints({ fate, draft, secret, set }: { fate: Fate; draft: Draft;
           </span>
         </label>
       )}
+    </section>
+  );
+}
+
+const HEAVEN_GRADES: RootGrade[] = ['heavenly', 'variant', 'earth', 'human', 'mixed', 'pseudo'];
+
+/** Child of Heaven (Imprint Tree): the root and element named before you test, and what naming them does. */
+function HeavenChoice({ choice, onChange }: { choice: HeavenRoot | null; onChange: (c: HeavenRoot | null) => void }) {
+  const pct = Math.round(HEAVEN_ROOT_CHANCE * 100);
+  const pickGrade = (grade: string) => {
+    if (!grade) return onChange(null);
+    const g = grade as RootGrade;
+    const elements = heavenElements(g);
+    onChange({ grade: g, element: choice && elements.includes(choice.element) ? choice.element : elements[0] });
+  };
+  return (
+    <section className="panel col" aria-label="Child of Heaven">
+      <h2>☀️ Child of Heaven</h2>
+      <span className="text-sm">
+        Name a spirit root and an element. Each test from now on has a {pct}% chance to give that root, with that element, in place of heaven’s own roll.
+      </span>
+      <div className="row wrap text-sm" style={{ gap: 6 }}>
+        <label className="row" style={{ gap: 6 }}>
+          <span>Root</span>
+          <select value={choice?.grade ?? ''} onChange={(e) => pickGrade(e.target.value)}>
+            <option value="">None named: heaven’s roll only</option>
+            {HEAVEN_GRADES.map((g) => (
+              <option key={g} value={g}>
+                {ROOT_GRADES[g].name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {choice && (
+          <label className="row" style={{ gap: 6 }}>
+            <span>Element</span>
+            <select value={choice.element} onChange={(e) => onChange({ grade: choice.grade, element: e.target.value as HeavenRoot['element'] })}>
+              {heavenElements(choice.grade).map((el) => (
+                <option key={el} value={el}>
+                  {ELEMENT_INFO[el]?.name ?? el}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </div>
     </section>
   );
 }

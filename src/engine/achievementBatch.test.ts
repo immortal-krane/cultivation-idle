@@ -227,3 +227,26 @@ describe('the waiting achievements of stage 69', () => {
     }
   });
 });
+
+// Heavenly Demon (a player's suggestion, 2026-12-10): a Demon at Nascent Soul or higher, karma −60 or lower.
+describe('Heavenly Demon', () => {
+  it('is earned by a Demon at Nascent Soul with karma −60, not by another race or a lighter heart', () => {
+    const def = ACHIEVEMENT_BY_ID.heavenlyDemon;
+    expect(def).toMatchObject({ title: 'Heavenly Demon', needs: { realm: 4 } });
+    const g = game(3);
+    g.state.player.race = 'demon';
+    g.state.player.karma = -100;
+    checkAchievements(g, 2);
+    expect(has(g, 'heavenlyDemon')).toBe(false); // below Nascent Soul
+    g.state.player.realm = 4;
+    g.state.player.karma = -59;
+    checkAchievements(g, 2);
+    expect(has(g, 'heavenlyDemon')).toBe(false); // not deep enough
+    g.state.player.race = 'human';
+    g.state.player.karma = -60;
+    checkAchievements(g, 2);
+    expect(has(g, 'heavenlyDemon')).toBe(false); // not a Demon
+    g.state.player.race = 'demon';
+    paysOnce(g, 'heavenlyDemon');
+  });
+});

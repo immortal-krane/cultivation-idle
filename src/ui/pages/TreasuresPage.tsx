@@ -6,6 +6,8 @@ import { ELEMENT_INFO } from '../../data/roots';
 import {
   DEVOURS_PER_RANK,
   HEAVENLY_COLLECTION,
+  IMMORTAL_COLLECTION,
+  immortalHeldIds,
   MAX_DEVOUR_RANK_GAP,
   NASCENT_RECIPES,
   IMMORTAL_RANKED,
@@ -42,6 +44,7 @@ import {
   temperCost,
   TEMPER_POINTS,
   heavenlyCollected,
+  immortalCollected,
 } from '../../engine/systems/treasures';
 import { ACHIEVEMENT_BY_ID } from '../../data/achievements';
 import { useFocusRequest } from '../focus';
@@ -778,6 +781,11 @@ function Ranking() {
   const collected = heavenlyCollected(s);
   const deed = ACHIEVEMENT_BY_ID.treasuresUnderHeaven;
   const earned = !!s.legacy.achievements[deed.id];
+  // Treasures Under Immortal, the same for the second Ranking.
+  const immortalBefore = new Set(immortalHeldIds(s.legacy.immortalTreasures, s.treasures.owned));
+  const immortalCount = immortalCollected(s);
+  const immortalDeed = ACHIEVEMENT_BY_ID.treasuresUnderImmortal;
+  const immortalEarned = !!s.legacy.achievements[immortalDeed.id];
 
   return (
     <>
@@ -806,19 +814,35 @@ function Ranking() {
         </div>
         <RankingTable list={RANKED_TREASURES} label="Heavenly Treasure Ranking" held={held} before={before} realm={s.player.realm} devourOnly={DEVOUR_ONLY_TOP.mortal} />
       </section>
-      <section className="panel col">
-        <h3>The Immortal Ranking</h3>
+      <section className="panel col" data-focus="treasures:immortal" aria-labelledby="immortal-ranking">
+        <h3 id="immortal-ranking">The Immortal Ranking</h3>
         <p className="muted">
           Past Spirit Severing the first Ranking runs out, and a second begins. The two stand apart: a treasure on one cannot
           devour a treasure on the other. Its top two are made by devouring, as the first&rsquo;s top four are.
         </p>
-        <RankingTable list={IMMORTAL_RANKED} label="Immortal Ranking" held={held} before={null} realm={s.player.realm} devourOnly={DEVOUR_ONLY_TOP.immortal} />
+        <div className="col" style={{ gap: 4 }}>
+          <div className="spread wrap">
+            <strong>
+              {immortalDeed.icon} {immortalDeed.name}
+            </strong>
+            <span className={immortalEarned ? 'jade text-sm' : 'muted text-sm'}>
+              {immortalCount} / {IMMORTAL_COLLECTION.length} held{immortalEarned ? ' · earned' : ''}
+            </span>
+          </div>
+          <Bar kind="gold" value={immortalCount} max={IMMORTAL_COLLECTION.length} label={`${immortalCount} of ${IMMORTAL_COLLECTION.length} places held`} />
+          <span className="muted text-sm">
+            Hold each place at least once, in this life or any before it. Ranks 3 to {IMMORTAL_COLLECTION.length} are found, as the
+            first Ranking&rsquo;s are; ranks 1 and 2 are only made, by devouring. A place counts the moment the treasure is yours, wild
+            or subdued, or the moment one of yours climbs into it, and stays counted when it is eaten or left behind.
+          </span>
+        </div>
+        <RankingTable list={IMMORTAL_RANKED} label="Immortal Ranking" held={held} before={immortalBefore} realm={s.player.realm} devourOnly={DEVOUR_ONLY_TOP.immortal} />
       </section>
     </>
   );
 }
 
-/** `before`: the places held in any life (Treasures Under Heaven), or null for a Ranking that does not count. */
+/** `before`: the places held in any life (Treasures Under Heaven, or Under Immortal), or null for a Ranking that does not count. */
 function RankingTable({ list, label, held, before, realm, devourOnly }: { list: TreasureDef[]; label: string; held: Map<string, Holding>; before: Set<string> | null; realm: number; devourOnly: number }) {
   return (
     <div className="legal-table" role="table" aria-label={label}>

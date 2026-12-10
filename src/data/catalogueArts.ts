@@ -1,5 +1,5 @@
 import { gradeForRealm, oldGradeForRealm, type OldGrade } from './grades';
-import { LADDER_TOP, lateGrowth } from './techniqueLadder';
+import { LADDER_TOP, STANCE_BOOST, STUN_STRIKE_SHARE, lateGrowth } from './techniqueLadder';
 import { REALMS } from './realms';
 import type { BaseElement, CultivationManualDef, ItemDef, MonsterDef, PathId, TechniqueDef } from './types';
 
@@ -32,6 +32,8 @@ interface Row {
   text: string;
   /** The realm it opens at. */
   realm?: number;
+  /** A share of its kind's damage, for an art that measured above the plain arts of its path (docs/COMBAT-DAO-SIM.md). */
+  power?: number;
 }
 
 const P = (name: string, grade: OldGrade, kind: Kind, text: string, extra: Partial<Row> = {}): Row => ({ name, grade, kind, text, ...extra });
@@ -123,7 +125,7 @@ const ARTS: Record<PathId, Row[]> = {
     at(0, P('Hidden Sleeve Knife', 'mortal', 'pierce', 'Conceals a short blade within ordinary hand movements.')),
     at(1, P('Butcher’s Clean Cut', 'spiritual', 'shred', 'Targets openings with minimal wasted motion.')),
     at(3, P('Twin Fang Knife Dance', 'earth', 'multi', 'Uses paired knives for trapping and rapid counterattacks.', { hits: 2 })),
-    at(3, P('Red Sand Saber Scripture', 'earth', 'control', 'Sweeping cuts obscure the timing of the next attack.')),
+    at(3, P('Red Sand Saber Scripture', 'earth', 'control', 'Sweeping cuts obscure the timing of the next attack.', { power: 0.6 })),
     at(4, P('Returning Crescent Blade', 'heaven', 'pierce', 'Sends curved blade qi around shields and obstacles.')),
     at(6, P('Night Ferry Assassination Art', 'king', 'burst', 'Masks killing intent until the final approach.')),
     at(8, P('Mountain-Splitting Tyrant Saber', 'emperor', 'strike', 'Sacrifices subtlety for overwhelming downward strikes.')),
@@ -478,7 +480,8 @@ function build(path: PathId, row: Row, realm: number): TechniqueDef {
       return { ...base, cooldownSec: 28, qiCost: Math.round(maxQi * 0.16), damageMult: mult, cannotMiss: true, description: say(`${asPct(mult)} damage. Cannot miss.`) };
     }
     case 'control': {
-      const mult = round2((1 + lr * 0.14) * HAND * late);
+      // A stun lands most of a strike of its realm on top of its own blow (techniqueLadder.ts, STUN_STRIKE_SHARE).
+      const mult = round2(((1 + lr * 0.14) * HAND * late + strike * STUN_STRIKE_SHARE) * (row.power ?? 1));
       const stunSec = Math.round((1.2 + Math.min(3, lr * 0.16)) * 10) / 10;
       return { ...base, cooldownSec: 22, damageMult: mult, stunSec, cannotMiss: true, description: say(`${asPct(mult)} damage and a ${stunSec}s stun. Cannot miss.`) };
     }
@@ -493,21 +496,26 @@ function build(path: PathId, row: Row, realm: number): TechniqueDef {
       };
     }
     case 'stance': {
-      const crit = Math.round(value / 2);
+      // Doubled (techniqueLadder.ts, STANCE_BOOST): a stance had given a fraction of what a strike did.
+      const attack = value * STANCE_BOOST;
+      const crit = Math.round(value / 2) * STANCE_BOOST;
       return {
         ...base,
         cooldownSec: 26,
-        buff: { id: base.id, name: row.name, durationSec, modifiers: [{ key: 'attackPct', value }, { key: 'critChancePct', value: crit }] },
-        description: say(`+${value}% attack and +${crit}% critical chance for ${durationSec}s.`),
+        buff: { id: base.id, name: row.name, durationSec, modifiers: [{ key: 'attackPct', value: attack }, { key: 'critChancePct', value: crit }] },
+        description: say(`+${attack}% attack and +${crit}% critical chance for ${durationSec}s.`),
       };
     }
-    case 'speed':
+    case 'speed': {
+      const speed = Math.round(value * 0.8) * STANCE_BOOST;
+      const evasion = round2(REALMS[realm].stats.evasion * 0.3 * STANCE_BOOST);
       return {
         ...base,
         cooldownSec: 26,
-        buff: { id: base.id, name: row.name, durationSec, modifiers: [{ key: 'attackSpeedPct', value: Math.round(value * 0.8) }, { key: 'evasionFlat', value: round2(REALMS[realm].stats.evasion * 0.3) }] },
-        description: say(`+${Math.round(value * 0.8)}% attack speed and +${round2(REALMS[realm].stats.evasion * 0.3)} evasion for ${durationSec}s.`),
+        buff: { id: base.id, name: row.name, durationSec, modifiers: [{ key: 'attackSpeedPct', value: speed }, { key: 'evasionFlat', value: evasion }] },
+        description: say(`+${speed}% attack speed and +${evasion} evasion for ${durationSec}s.`),
       };
+    }
     case 'guard': {
       const physique = round2(Math.max(value * 3, def * (0.25 + lr * 0.01) * HAND));
       const shield = round2(Math.max(value * 5, def * (0.4 + lr * 0.015) * HAND));

@@ -104,7 +104,8 @@ const list: CultivationManualDef[] = [
     name: 'Iron Mountain Canon',
     grade: 'mortal', realm: 0,
     element: 'earth',
-    cultivationMult: 1.2,
+    // ×1.3 like the other four element manuals; at ×1.2 it was the only one behind (allhailgingging).
+    cultivationMult: 1.3,
     modifiers: [{ key: 'maxHpPct', value: 10 }, { key: 'physiqueFlat', value: 4 }],
     description: 'Slow and unshakable. Favoured by body cultivators.',
   },

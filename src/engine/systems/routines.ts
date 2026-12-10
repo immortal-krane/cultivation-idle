@@ -25,10 +25,10 @@ export const RESTOCK_MAX = 10;
 /** A queue job as a routine keeps it: its amounts, not its progress. */
 export function toRoutineJob(job: QueueJob): RoutineJob {
   if (job.kind === 'craft') {
-    return { kind: 'craft', actionId: job.actionId, qty: job.qty, ...(job.until !== undefined ? { until: job.until } : {}), ...(job.keep !== undefined ? { keep: job.keep } : {}) };
+    return { kind: 'craft', actionId: job.actionId, qty: job.qty, ...(job.until !== undefined ? { until: job.until } : {}), ...(job.make !== undefined ? { make: job.make } : {}), ...(job.keep !== undefined ? { keep: job.keep } : {}) };
   }
   if (job.kind === 'fight') {
-    return { kind: 'fight', regionId: job.regionId, monsterId: job.monsterId, qty: job.qty, ...(job.keepHeal !== undefined ? { keepHeal: job.keepHeal } : {}), ...(job.until ? { until: { ...job.until } } : {}) };
+    return { kind: 'fight', regionId: job.regionId, monsterId: job.monsterId, qty: job.qty, ...(job.keepHeal !== undefined ? { keepHeal: job.keepHeal } : {}), ...(job.until ? { until: { ...job.until } } : {}), ...(job.make ? { make: { ...job.make } } : {}) };
   }
   if (job.kind === 'dungeon') {
     return { kind: 'dungeon', dungeonId: job.dungeonId, qty: job.qty, ...(job.chaos ? { chaos: true } : {}), ...(job.keepHeal !== undefined ? { keepHeal: job.keepHeal } : {}), ...(job.until ? { until: { ...job.until } } : {}) };
@@ -108,7 +108,8 @@ export function planRoutine(state: GameState, jobs: RoutineJob[]): RoutinePlan {
     if (r.kind === 'craft') {
       const def = SKILL_ACTIONS[r.actionId];
       const out = def.outputs[0];
-      let runs = r.qty;
+      // Make: the runs it expects for the whole amount again, not what was left when it was kept.
+      let runs = r.make !== undefined ? Math.ceil(r.make / Math.max(1, out?.qty ?? 1)) : r.qty;
       if (r.until !== undefined && out) {
         const after = heldAfterQueue(view(), out.itemId);
         runs = Math.max(0, Math.ceil((r.until - after) / Math.max(1, out.qty)));
@@ -120,13 +121,13 @@ export function planRoutine(state: GameState, jobs: RoutineJob[]): RoutinePlan {
       const plan = planBatch(view(), r.actionId, Math.min(runs, CRAFT_JOB_MAX), r.keep ?? 0);
       const reserve = r.keep ? { keep: r.keep } : {};
       for (const j of plan.jobs) added.push({ kind: 'craft', actionId: j.actionId, qty: j.qty, made: 0, ...reserve });
-      added.push({ kind: 'craft', actionId: r.actionId, qty: r.until !== undefined ? CRAFT_JOB_MAX : r.qty, made: 0, ...(r.until !== undefined ? { until: r.until } : {}), ...reserve });
+      added.push({ kind: 'craft', actionId: r.actionId, qty: r.until !== undefined ? CRAFT_JOB_MAX : runs, made: 0, ...(r.until !== undefined ? { until: r.until } : {}), ...(r.make !== undefined ? { make: r.make, produced: 0 } : {}), ...reserve });
     } else if (r.kind === 'fight' || r.kind === 'dungeon') {
       if (r.until && haveForCost(state, r.until.itemId) >= r.until.qty) {
         skipped.push({ name, why: `You hold ${r.until.qty.toLocaleString()} ${ITEMS[r.until.itemId]?.name ?? ''} already` });
         continue;
       }
-      added.push({ ...r, done: 0 });
+      added.push(r.kind === 'fight' && r.make ? { ...r, make: { ...r.make }, done: 0, got: 0 } : { ...r, done: 0 });
     } else {
       added.push({ ...r, spent: 0 });
     }

@@ -754,6 +754,29 @@ export const inHeavenlyCollection = (defId: string): boolean => HEAVENLY_COLLECT
 /** The Immortal Ranking, strongest first. */
 export const IMMORTAL_RANKED = TREASURES.filter((t) => t.tier === 'immortal').sort((a, b) => a.rank - b.rank);
 
+/**
+ * The Immortal Ranking as it stood when "Treasures Under Immortal" was set (2026-12-10): its sixteen
+ * places, rank 1 first. Written out for the same reason as HEAVENLY_COLLECTION (a test checks it still
+ * matches). Kept in the legacy (systems/treasures.ts, recordHeavenlyTreasure, legacy.immortalTreasures).
+ */
+export const IMMORTAL_COLLECTION: readonly string[] = [
+  'chaos_origin_flame', 'primordial_tribulation_thunder', 'jianmu_heart', 'taiyi_gold_essence',
+  'heavenly_river_origin_water', 'moon_palace_cold_essence', 'nine_heavens_mountain_heart', 'primal_chaos_wind',
+  'samadhi_true_fire', 'purple_heaven_thunder', 'fusang_sun_root', 'heavens_edge_gold',
+  'abyssal_weak_water', 'breathing_soil', 'ninth_underworld_frost', 'void_crossing_wind',
+];
+const IMMORTAL_COLLECTION_SET: ReadonlySet<string> = new Set(IMMORTAL_COLLECTION);
+/** Whether a treasure id counts toward Treasures Under Immortal. */
+export const inImmortalCollection = (defId: string): boolean => IMMORTAL_COLLECTION_SET.has(defId);
+/**
+ * The Immortal places held in any life: the legacy's list, and any held right now (a save from before
+ * the list began counts what it still carries).
+ */
+export function immortalHeldIds(held: readonly string[] | undefined, owned: readonly { defId: string }[]): string[] {
+  const now = new Set([...(held ?? []), ...owned.map((t) => t.defId)]);
+  return IMMORTAL_COLLECTION.filter((id) => now.has(id));
+}
+
 /** The Ranking a treasure stands on, strongest first. */
 export function rankingOf(def: TreasureDef): TreasureDef[] {
   return def.tier === 'immortal' ? IMMORTAL_RANKED : RANKED_TREASURES;

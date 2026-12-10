@@ -135,3 +135,26 @@ describe('craft unions', () => {
     expect(examHeld(game.state, exam)).toBe(had);
   });
 });
+
+describe('the study desk, kept going', () => {
+  it('keep going takes apart every one held, then stops', () => {
+    const game = newSimGame(5);
+    addItem(game.state, 'toad_breath_pill', 3);
+    expect(game.startStudy('toad_breath_pill', 'apart', true)).toBe(true);
+    pass(game, APART_SEC);
+    expect(game.state.crafting.study?.itemId).toBe('toad_breath_pill');
+    expect(itemCount(game.state, 'toad_breath_pill')).toBe(1);
+    pass(game, APART_SEC);
+    pass(game, APART_SEC);
+    expect(game.state.crafting.study).toBeNull();
+    expect(itemCount(game.state, 'toad_breath_pill')).toBe(0);
+  });
+  it('studying runs once even when kept going, since the item comes back', () => {
+    const game = newSimGame(5);
+    addItem(game.state, 'toad_breath_pill', 1);
+    expect(game.startStudy('toad_breath_pill', 'study', true)).toBe(true);
+    pass(game, STUDY_SEC);
+    expect(game.state.crafting.study).toBeNull();
+    expect(itemCount(game.state, 'toad_breath_pill')).toBe(1);
+  });
+});

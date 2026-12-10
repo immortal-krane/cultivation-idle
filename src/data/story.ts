@@ -1169,7 +1169,7 @@ const ACT_THREE: StoryBeat[] = [
   {
     id: 'a3_lin_tian', act: 3, mark: 'talk', title: 'The first of our generation', when: { kind: 'stage', realm: 7, stage: 1 }, after: ['a3_integration'], before: 8,
     lines: [
-      tell('Lin Tian, the Azure Prodigy, has reached Great Ascension a full realm ahead of you, and has come down off his mountain to say so.'),
+      tell('Lin Tian, the Azure Prodigy, is already at the foot of the Jade Gate, and has come down off his mountain to say so.'),
       say('Lin Tian', 'I will be the first of our generation through the Jade Gate. I wanted you to hear it from me. You climbed further than I thought you would, turnip fields, and I find I would like you to watch.'),
       say('Lin Tian', 'They say the Gate asks something of everyone who goes through. I do not care what. Whatever it is, I will pay it, and then I will be an immortal, and nobody will ever look at me the way they looked at you on that stage.'),
     ],

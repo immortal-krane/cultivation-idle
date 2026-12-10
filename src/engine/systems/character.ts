@@ -12,7 +12,8 @@ import type { MartialPathId } from '../../data/types';
 import { REALMS } from '../../data/realms';
 import { BASE_ELEMENTS, BREADTH_INSIGHT_PER_ROOT_PCT, DEPTH_PER_ROOT_PCT, giftShare, PURITY_FLOOR, ROOT_COUNT, ROOT_GIFTS, ROOT_GRADES, rootPace, VARIANT_BASE } from '../../data/roots';
 import type { BaseElement, Element, Modifier, RootGrade } from '../../data/types';
-import { randInt, weightedPick, type RngState } from '../rng';
+import { chance, randInt, weightedPick, type RngState } from '../rng';
+import { HEAVEN_ROOT_CHANCE } from '../../data/legacy';
 import type { GameContext, GameState, SpiritRoot } from '../state';
 import type { Gender } from '../../data/pronouns';
 import { STARTING_AGE } from '../../data/time';
@@ -45,6 +46,38 @@ export function rollSpiritRoot(rng: RngState, purityBonus = 0): SpiritRoot {
     grade,
     elements: elements.map((element) => ({ element, purity: Math.min(100, randInt(rng, purityFloor, 100) + purityBonus) })),
   };
+}
+
+/** Child of Heaven (Imprint Tree): the root and element named at birth. */
+export interface HeavenRoot {
+  grade: RootGrade;
+  element: Element;
+}
+
+const VARIANT_ELEMENTS: Element[] = ['lightning', 'ice', 'wind'];
+
+/** The elements a root of this grade can be named with: a Variant Root's own three, else the five. */
+export function heavenElements(grade: RootGrade): Element[] {
+  return grade === 'variant' ? VARIANT_ELEMENTS : [...BASE_ELEMENTS];
+}
+
+export function heavenRootValid(choice: HeavenRoot | null | undefined): choice is HeavenRoot {
+  return !!choice && choice.grade in ROOT_GRADES && heavenElements(choice.grade).includes(choice.element);
+}
+
+/**
+ * One test of the spirit root. With Child of Heaven's root named, an even chance gives that grade with
+ * the named element among its roots (the others and every purity rolled as ever); else heaven's roll.
+ */
+export function rollBirthRoot(rng: RngState, purityBonus = 0, choice: HeavenRoot | null = null): SpiritRoot {
+  if (!heavenRootValid(choice) || !chance(rng, HEAVEN_ROOT_CHANCE)) return rollSpiritRoot(rng, purityBonus);
+  const elements: Element[] = [choice.element];
+  if (choice.grade !== 'variant') {
+    const pool = BASE_ELEMENTS.filter((e) => e !== choice.element);
+    for (let i = 1; i < ROOT_COUNT[choice.grade]; i++) elements.push(pool.splice(randInt(rng, 0, pool.length - 1), 1)[0]);
+  }
+  const floor = PURITY_FLOOR[choice.grade];
+  return { grade: choice.grade, elements: elements.map((element) => ({ element, purity: Math.min(100, randInt(rng, floor, 100) + purityBonus) })) };
 }
 
 /** The body a new life is born with (systems/ascent.ts): heaven's now and then, else Mortal or Tempered. */

@@ -28,9 +28,9 @@ import { learnFrom, learns, openLearning } from './foesThatLearn';
 import { HOLD_INSIGHT_MULT, HOLD_RARE_MULT, PRESSURE_PACE, SENSE_DANGER_HOLD_SEC, WOUND_NARROW_SEC, WOUND_SEC, woundFrom } from '../../data/aroundFights';
 import { crackedCostMult, healShare, heldShare, holdShare, holdsBack, pressureSec, sensesDanger, takeWound } from './aroundFights';
 import { daoPress } from './beyond';
-import { deferJob, finishJob, jobName, queueKill, runningJob } from './activityQueue';
+import { deferJob, fightGot, fightMark, finishJob, jobName, queueKill, runningJob } from './activityQueue';
 import { abilityExtra, abilityTier, abilityValue, atUnity, fusedIs } from './daoAbilities';
-import { BURN_SEC, BURN_STACKS, CHAOS_EFFECTS, CHAOS_SEC, DEATH_STACKS, BIG_HIT_SHARE, FLOW_GUARD_SEC, LIFE_COOLDOWN_SEC, PAINTING_SEC, ROOTED_AFTER_SEC, ROOTED_HOLD_SHARE, SABER_PAUSE_SEC, SLOW_STACKS } from '../../data/daoAbilities';
+import { BOW_STRIKES, WALL_SEC, WALL_SHARE, SPEAR_UNITY_HP_SHARE, SPEAR_UNITY_ATTACK_CAP, BURN_SEC, BURN_STACKS, CHAOS_EFFECTS, CHAOS_SEC, DEATH_STACKS, FLOW_GUARD_SEC, SPEAR_PIERCE, LIFE_COOLDOWN_SEC, PAINTING_SEC, ROOTED_AFTER_SEC, ROOTED_HOLD_SHARE, SABER_PAUSE_SEC, SLOW_STACKS } from '../../data/daoAbilities';
 import { beltSize } from './beyondPath';
 import { rollRealmSeal } from './secretRealm';
 import { turnDefeatAside } from './favours';
@@ -104,6 +104,7 @@ import { roleOf } from '../../data/techniqueRole';
 import { FIVE_PHASES, PRIMAL_CYCLE_PCT, PRIMAL_ELEMENTS, PRIMAL_STEP_PCT, FROST_SLOW, FROST_STACKS, MIRROR_BOSS_PCT, MIRROR_PCT, MOMENTUM_MAX, MOMENTUM_PCT, SPRING_LOW, VEIL_COOLDOWN_SEC, VEIL_EVASION_PCT, VEIL_EVASION_SEC, VEIL_GUARD_PCT, VEIL_GUARD_SEC } from '../../data/namedRoots';
 import { breakBlow, comboFor, finisherNear, fightRead, inWindup, marksOn, isSetup, markSec, noteMarker, noteSetup, openGuard, show as showRead, takeSurge, throughOpenGuard, tickRead, touchElement } from './moments';
 import { wallClock } from '../clock';
+import { isTravelling } from './place';
 
 /** The mastery tier whose gift is the art's own extra (data/moments.ts): Perfection. */
 const PERFECTION_TIER = 3;
@@ -559,7 +560,8 @@ function roll(g: GameContext, a: Combatant, d: Combatant, mult: number, type: Da
     for (const e of a.rootElements) if (elementMultiplier(e, d.element) > elementMultiplier(element, d.element)) element = e;
     mult *= 1 + (a.rootBonus ?? 0);
   }
-  if (a.overcome && elementMultiplier(element, d.element) > 1) mult *= 1 + a.overcome;
+  // See Through: a foe's weakness, or one of your own root's elements (2026-12-10: it never woke otherwise).
+  if (a.overcome && (elementMultiplier(element, d.element) > 1 || (!!element && !!a.mastered?.includes(elementBase(element))))) mult *= 1 + a.overcome;
   // Before Names: what would yield no longer does.
   if (a.noYield && elementMultiplier(element, d.element) < 1) mult /= elementMultiplier(element, d.element);
   const pierce = Math.max(a.pierce ?? 0, a.flawPierce && elementMultiplier(element, d.element) > 1 ? a.flawPierce : 0, type === 'physical' ? (a.bodyPierce ?? 0) : 0);
@@ -1207,7 +1209,7 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
     // A technique may strike more than once. Each blow is rolled on its own, so a five-strike art
     // can partly miss, and the technique counts as landed if any of them did.
     const me = playerCombatant(s, stats);
-    if (fullIntent) me.pierce = Math.max(me.pierce ?? 0, 0.5);
+    if (fullIntent) me.pierce = Math.max(me.pierce ?? 0, 0.25);
     if (surge?.kind === 'pierce') me.pierce = Math.max(me.pierce ?? 0, surge.value);
     if (perfected && PERFECTION_PIERCE[role]) me.pierce = Math.max(me.pierce ?? 0, PERFECTION_PIERCE[role]!);
     if (surge?.kind === 'crit' || gift === 'crit') me.critChance = Math.max(me.critChance, 100);
@@ -1511,6 +1513,7 @@ export function dungeonBlocker(g: GameContext, dungeonId: string, chaos = false)
   const s = g.state;
   const d = DUNGEON_BY_ID[dungeonId];
   if (!d) return 'No such dungeon';
+  if (isTravelling(s)) return 'You are on the road.';
   if (chaos && !chaosOpen(s, dungeonId)) return `The chaos of the ${d.name} opens after ${CHAOS_AFTER} clears.`;
   // A sealed vault (roadmap stage 46, data/roads.ts): a key turned in its door for each run. Run
   // again as any dungeon is, while the keys last (Laughterer: it stopped after one, keys or not).
@@ -1602,6 +1605,7 @@ function restoreSaves(c: CombatState, spent: readonly string[] | undefined): voi
 export function resumeBlocker(state: GameState, dungeonId: string): string | null {
   const p = state.dungeonRecords[dungeonId]?.paused;
   if (!p) return 'No run waits there.';
+  if (isTravelling(state)) return 'You are on the road.';
   if (p.hp <= 0) return 'You left with no vitality to carry back in.';
   return null;
 }
@@ -1801,10 +1805,13 @@ export function bossForewarned(state: GameState, bossRealm: number): number {
 export function killSpoils(g: GameContext, m: MonsterDef): void {
   const s = g.state;
   earnStones(s, randInt(s.rng, m.spiritStones[0], m.spiritStones[1]), 'Hunting');
+  // A queued fight's Make counts what of its drop these spoils put in the bag (activityQueue.ts).
+  const making = fightMark(s, m.id);
   const marked = beforeSpoils(s, m);
   rollLoot(g, m.loot, m.name, !!m.boss);
   afterSpoils(g, m, marked);
   kingSpoils(g, m);
+  fightGot(s, making);
 }
 
 /**
@@ -2293,7 +2300,7 @@ export function tickCombat(g: GameContext, dt: number): void {
         // A Breath of Air: the fan takes back what the miss stirred up; The Wind Sent Back returns it.
         const fan = abilityValue(s, 'fan');
         if (fan) p.qi = Math.min(stats.maxQi, p.qi + stats.maxQi * (fan / 100));
-        if (fan && atUnity(s, 'fan')) dealDirect(g, stats.attack * 0.5);
+        if (fan && atUnity(s, 'fan')) dealDirect(g, stats.attack * 0.25);
         g.blow?.({ kind: 'miss', by: 'foe' });
       }
       // A whole Dao answers once a fight, when a blow leaves you low (stage 54).
@@ -2567,12 +2574,17 @@ function plainStrike(g: GameContext, me: Combatant, stats: CombatStats): { me: C
   let blow = base;
   let mult = (1 + (f.kills * death) / 100) * still;
   let again = false;
+  // The Only Moment holds for the first few strikes on each foe, counted from the first.
+  const bowNow = bow > 0 && (f.first || (f.bowLeft ?? 0) > 0);
+  if (bowNow) {
+    f.bowLeft = f.first ? BOW_STRIKES - 1 : (f.bowLeft ?? 0) - 1;
+    blow = { ...blow, critChance: blow.critChance + bow, critMult: critMultOf(blow) * (1 + abilityExtra(s, 'bow') / 100) };
+  }
   if (f.first) {
     f.first = false;
     if (darkness) mult *= 1 + darkness / 100;
     // Unseen: it never knew.
     if (darkness && atUnity(s, 'darkness')) c.enemyStunSec = Math.max(c.enemyStunSec, 2);
-    if (bow) blow = { ...blow, critChance: blow.critChance + bow, critMult: critMultOf(blow) * (1 + abilityExtra(s, 'bow') / 100) };
     if (bow && atUnity(s, 'bow')) again = true;
   }
   if (saber && f.saberSec <= 0) {
@@ -2582,9 +2594,9 @@ function plainStrike(g: GameContext, me: Combatant, stats: CombatStats): { me: C
     if (atUnity(s, 'saber') && c.enemyHp < m.hp / 2) mult *= 2;
   }
   if (spear && ++f.strikes % spear === 0) {
-    blow = { ...blow, pierce: 1 };
+    blow = { ...blow, pierce: Math.max(blow.pierce ?? 0, SPEAR_PIERCE) };
     // Through and Through.
-    if (atUnity(s, 'spear')) dealDirect(g, Math.min(m.hp * 0.05, stats.attack * 5));
+    if (atUnity(s, 'spear')) dealDirect(g, Math.min(m.hp * SPEAR_UNITY_HP_SHARE, stats.attack * SPEAR_UNITY_ATTACK_CAP));
   }
   return { me: blow, mult, again };
 }
@@ -2609,7 +2621,7 @@ function afterBlow(g: GameContext, amount: number, crit: boolean, stats: CombatS
     const touched = touchElement(g, 'lightning', fork, 'dao');
     if (touched.burst > 0) dealDirect(g, touched.burst);
     // Chain Without End.
-    for (let i = 0; atUnity(s, 'lightning') && i < 8 && chance(s.rng, 0.5); i++) {
+    for (let i = 0; atUnity(s, 'lightning') && i < 8 && chance(s.rng, 1 / 3); i++) {
       fork *= lightning / 100;
       dealDirect(g, fork);
     }
@@ -2682,9 +2694,9 @@ function afterPlainStrike(g: GameContext, stats: CombatStats): void {
     }
   }
   // The Mountain Answers.
-  if (atUnity(s, 'earth') && (c.dao?.rootedSec ?? 0) >= ROOTED_AFTER_SEC) dealDirect(g, stats.maxHp * 0.005);
+  if (atUnity(s, 'earth') && (c.dao?.rootedSec ?? 0) >= ROOTED_AFTER_SEC) dealDirect(g, stats.maxHp * 0.0025);
   // Thunder Within.
-  if (atUnity(s, 'tribulation') && s.daoPowers.stormBolts > 0 && chance(s.rng, 0.05)) dealDirect(g, stats.attack * Math.min(3, s.daoPowers.stormBolts * 0.1));
+  if (atUnity(s, 'tribulation') && s.daoPowers.stormBolts > 0 && chance(s.rng, 0.05)) dealDirect(g, stats.attack * Math.min(1.5, s.daoPowers.stormBolts * 0.1));
   // The Falling Blades.
   if (fusedIs(s, 'myriadBlades')) {
     const f = fightOf(c);
@@ -2719,7 +2731,8 @@ export function struckFor(g: GameContext, amount: number, stats: CombatStats, ty
   if (water || earth) {
     const f = fightOf(c);
     if (water) {
-      if (!f.bigHit && taken >= stats.maxHp * BIG_HIT_SHARE) {
+      // The first hit from each foe (2026-12-10: a "big" hit at any share of health never came from a realm's own beasts).
+      if (!f.bigHit) {
         f.bigHit = true;
         f.guardSec = FLOW_GUARD_SEC;
         // Returning Tide.
@@ -2733,11 +2746,16 @@ export function struckFor(g: GameContext, amount: number, stats: CombatStats, ty
   }
   if (shield && combatAllies(s, stats.attack).length > 0) {
     taken *= 1 - shield / 100;
-    // The Wall: the first from each foe is theirs to take.
+    // The Wall: the first hit from each foe is theirs to share, but no more often than once every
+    // WALL_SEC. Cancelling the hit outright, even on that cooldown, was still worth far more than any
+    // other Dao on the puppeteer (docs/COMBAT-DAO-SIM.md, 2026-12-10), so it halves it.
     const f = fightOf(c);
     if (atUnity(s, 'shield') && !f.walled) {
       f.walled = true;
-      taken = 0;
+      if ((c.cooldowns.wall ?? 0) <= 0) {
+        c.cooldowns.wall = WALL_SEC;
+        taken *= 1 - WALL_SHARE;
+      }
     }
   }
   // The Summit.
@@ -2843,7 +2861,7 @@ function answerBlow(g: GameContext, amount: number, stats: CombatStats, me: Comb
       g.blow?.({ kind: 'strike', by: 'you', amount: r.amount, crit: r.crit, element: me.element });
     }
     // The Firm Answer.
-    if (atUnity(s, 'staff')) c.enemyStunSec = Math.max(c.enemyStunSec, 0.5);
+    if (atUnity(s, 'staff')) c.enemyStunSec = Math.max(c.enemyStunSec, 1.5);
   }
 }
 
@@ -2920,7 +2938,7 @@ export function secondBeltArts(s: GameState): TechniqueDef[] {
   if (!second || second === s.player.activePath || s.player.realm < SECOND_PATH_REALM) return [];
   return (s.player.secondBelt ?? []).flatMap((id) => {
     const t = id ? TECHNIQUES[id] : undefined;
-    return t && t.path === second && secondFits(t) && s.player.learnedTechniques.includes(t.id) ? [t] : [];
+    return t && t.path === second && secondFits(t) && techniqueReached(s, t) && s.player.learnedTechniques.includes(t.id) ? [t] : [];
   });
 }
 
@@ -2929,7 +2947,8 @@ export function secondBeltArts(s: GameState): TechniqueDef[] {
  * resource, a chain, stacks, arrows, flags, beasts, a weapon) and costs no vitality.
  */
 export function secondFits(t: TechniqueDef): boolean {
-  return !t.innate && t.resourceCost === undefined && !t.ammo && !t.flagCost && !t.beastArt && !t.detonatePerStack && !t.chainDamagePerLink && !t.hpCostPct && !t.damagePerResource;
+  // An innate art of a weapon path is a form for that weapon; the other paths' innate arts are plain qi.
+  return (!t.innate || !PATHS[t.path]?.weapons) && t.resourceCost === undefined && !t.ammo && !t.flagCost && !t.beastArt && !t.detonatePerStack && !t.chainDamagePerLink && !t.hpCostPct && !t.damagePerResource;
 }
 
 const secondKey = (id: string) => `second:${id}`;

@@ -92,8 +92,9 @@ export function qualityTierRange(g: GameContext, def: SkillActionDef): [number, 
   return [qualityTier(base - LUCK_QUALITY_SPREAD / 2), qualityTier(base + LUCK_QUALITY_SPREAD / 2)];
 }
 
-export function craftTimeMult(state: GameState, def: SkillActionDef): number {
-  return isQualitySkill(def.skill) ? FIRE_MODES[state.crafting.fireMode].timeMult : 1;
+export function craftTimeMult(state: GameState, def: SkillActionDef, plain = false): number {
+  // A puppet or apprentice always works at the Steady pace, whatever you chose: they make no quality.
+  return isQualitySkill(def.skill) && !plain ? FIRE_MODES[state.crafting.fireMode].timeMult : 1;
 }
 
 export function ruinChance(state: GameState, def: SkillActionDef): number {

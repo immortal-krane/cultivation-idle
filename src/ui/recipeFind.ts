@@ -124,3 +124,14 @@ export function recipeMatches(a: SkillActionDef, query: string): boolean {
   const said = [a.name, a.description ?? '', ...[...a.outputs, ...a.inputs].map((i) => ITEMS[i.itemId]?.name ?? ''), ...a.outputs.map((o) => whatItDoes(o.itemId))].join(' ').toLowerCase();
   return words.every((w) => said.includes(w));
 }
+
+/**
+ * A band's recipes in the order a player looks for them: what you can take on now first, then the
+ * lowest level first, so a recipe a level just opened is the next one down. Ties keep data order.
+ */
+export function byUnlockLevel(actions: SkillActionDef[], open: (a: SkillActionDef) => boolean = () => true): SkillActionDef[] {
+  return actions
+    .map((a, i) => ({ a, i }))
+    .sort((x, y) => Number(open(y.a)) - Number(open(x.a)) || x.a.level - y.a.level || x.i - y.i)
+    .map((e) => e.a);
+}

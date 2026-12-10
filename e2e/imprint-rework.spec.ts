@@ -4,8 +4,8 @@ import { MONSTERS } from '../src/data/combat';
 import { UNLOCKS } from '../src/data/unlocks';
 
 // The Imprint rework's first patch (2026-12-06): the controls the new perks put on the pages.
-// The Hunter's List on a beast's drops, Child of Heaven's Heaven's Favour on the Opportunities page,
-// and Tested Again keeping a fate aside on a reborn cultivator's birth screen.
+// The Hunter's List on a beast's drops, Child of Heaven's named root on the birth screen, and Tested
+// Again keeping a fate aside on a reborn cultivator's birth screen.
 
 const KEY = 'ascendant-dao:local:0';
 
@@ -60,25 +60,23 @@ test('The Hunter’s List marks a drop of a beast you have beaten, and clears it
   await expect(page.getByText(/🎯 marked/)).toHaveCount(0);
 });
 
-test('Heaven’s Favour calls one of three encounters, once in a realm', async ({ page }) => {
+test('Child of Heaven names a root and element at birth, kept through each test', async ({ page }) => {
   await open(
     page,
     save((s) => {
+      s.created = false;
+      s.legacy.lives = 1;
       s.legacy.perks = { ...s.legacy.perks, childOfHeaven: 1 };
-      s.opportunities.inbox = [];
     }),
   );
-  await goTo(page, 'Opportunities');
-  const panel = page.locator('details').filter({ hasText: 'Heaven’s Favour' });
-  await panel.getByText('Heaven’s Favour').click();
-  const offers = panel.getByRole('button');
-  await expect(offers).toHaveCount(3);
-  const title = (await offers.first().innerText()).replace(/^\S+\s/, '').trim();
-  await offers.first().click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Spend the favour' }).click();
-  await expect(page.getByRole('heading', { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })).toBeVisible();
-  // Spent in this realm: the panel is gone.
-  await expect(page.locator('details').filter({ hasText: 'Heaven’s Favour' })).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: /Heaven’s gift/ }).click();
+  const panel = page.getByRole('region', { name: 'Child of Heaven' });
+  await expect(panel.getByText(/50% chance to give that root/)).toBeVisible();
+  await panel.getByLabel('Root').selectOption({ label: 'Heavenly Root' });
+  await panel.getByLabel('Element').selectOption('fire');
+  await page.getByRole('button', { name: 'Test again' }).click();
+  await expect(panel.getByLabel('Root')).toHaveValue('heavenly');
+  await expect(panel.getByLabel('Element')).toHaveValue('fire');
 });
 
 test('Tested Again lets a reborn cultivator keep a fate aside while testing', async ({ page }) => {

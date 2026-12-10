@@ -28,7 +28,7 @@ import { createInitialState, newSoulState, SAVE_VERSION } from './state';
 import { effectiveLuck, luckyRoll } from './systems/luck';
 import { lifeImprintBreakdown } from './systems/legacy';
 import { spiritualSense } from './systems/sense';
-import { bodyMethodModifiers, luckChance, nurtureBlocker, sittingDeep, soulModifiers, soulRankName, soulTalent, soulTrialBlocker, trialChance } from './systems/soul';
+import { bodyMethodModifiers, deepBlocker, luckChance, nurtureBlocker, sittingDeep, soulModifiers, soulRankName, soulTalent, soulTrialBlocker, trialChance } from './systems/soul';
 
 // Soul cultivation and the body method (data/soul.ts, data/bodyMethods.ts), as the owner approved:
 // strength sets pace and ceiling, nurturing takes the action slot, ranks end in a played trial, sense
@@ -411,5 +411,25 @@ describe('nothing spends spirit stones on the soul road', () => {
     g.state.bank[SOUL_PILL] = 5;
     g.mendSoul();
     expect(g.state.spiritStones).toBe(1000);
+  });
+});
+
+describe('Deep Contemplation needs Clarity', () => {
+  it('is refused at 0 Clarity, and falls back to Still when Clarity runs out', () => {
+    const none = game(4);
+    none.state.soul.rank = AWAKENED_RANK;
+    none.state.soul.clarity = 0;
+    none.setSoulDeep(true);
+    expect(none.state.soul.deep).toBe(false);
+    expect(deepBlocker(none.state)).toMatch(/Clarity is 0/);
+    const g = game(4);
+    g.state.soul.rank = AWAKENED_RANK;
+    g.state.soul.deep = true;
+    g.state.soul.clarity = 5;
+    g.state.bank[SOUL_ESSENCE] = 1000;
+    g.nurtureSoul();
+    g.simulate(3600, 5);
+    expect(g.state.soul.deep).toBe(false);
+    expect(g.state.soul.clarity).toBeGreaterThan(0);
   });
 });

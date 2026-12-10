@@ -603,9 +603,12 @@ function NavItem({ entry, here, onPage }: { entry: NavEntry; here: boolean; onPa
       <span className="icon">{entry.icon}</span>
       <span>{entry.label}</span>
       {entry.active && <span className="pulse" />}
+      {/* A profession keeps its level and can still say something waits there (an egg and a free
+          incubator). The dot comes before the level, so the level stays in the column the others
+          are in: after it, both pushed for the right edge and the level slid to the middle of the
+          row on a phone (Belberith). */}
+      {entry.dot && extra !== DOT && <span className="nav-dot" aria-label="needs your attention" />}
       {extra === DOT ? <span className="nav-dot" aria-label="needs your attention" /> : extra !== undefined && <span className="lvl">{extra}</span>}
-      {/* A profession keeps its level and can still say something waits there (an egg and a free incubator). */}
-      {entry.dot && <span className="nav-dot" aria-label="needs your attention" />}
     </button>
   );
 }

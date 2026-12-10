@@ -6,6 +6,7 @@ import type { SkillId } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { runsToHold } from './batchPlan';
 import { cappedTier, qualityTierRange, ruinChance } from './crafting';
+import { handAt } from './handcraft';
 import { marginQty } from './imprintCraft';
 import { itemCount } from './inventory';
 import { workedIn } from './refined';
@@ -88,6 +89,14 @@ export function craftStakes(g: GameContext, actionId: string, mode: StakeMode, q
     grades,
     extraChance: def.inputs.length ? overflowChance(g, def) : 0,
   };
+}
+
+/**
+ * The batch a push or a hand at this station changes (systems/fineCraft.ts, handcraft.ts): the one
+ * made by hand if there is one, else your main work's batch once tended. Its name, or null.
+ */
+export function handTarget(state: GameState, skill: SkillId): string | null {
+  return handAt(state, skill)?.def.name ?? null;
 }
 
 /** The batch of this craft under way that the chosen refined material goes into now, or null. */

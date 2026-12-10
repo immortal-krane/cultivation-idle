@@ -70,6 +70,16 @@ const migrations: Record<number, Migration> = {
     if (raw.story) raw.story.at ??= {};
     return raw;
   },
+  // 165 -> 166: the player-asks batch of 2026-12-09. Every new field is optional and reads as "none"
+  // when missing: a queue job's Make target and count (an old job runs as Times), a batch made by hand
+  // beside the main action, a fused body's tempering toward its next grade, the Immortal treasures
+  // held, the Supreme arts Keeper of Legacies keeps. Nothing is filled in. Child of Heaven no longer
+  // grants a favour once a realm, so a favour waiting from the old node is let go.
+  165: (raw) => {
+    const life = raw.legacy?.carry?.life;
+    if (isObject(life)) delete (life as Record<string, unknown>).heaven;
+    return raw;
+  },
   // 69 -> 70: a rival left behind closes the gap at a pace, instead of at once.
   69: (raw) => {
     for (const r of Object.values((raw.rivals ?? {}) as Record<string, { chase?: number; chaseAt?: number }>)) {

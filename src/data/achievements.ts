@@ -9,7 +9,7 @@ import { HUNTING_GROUNDS } from './hunt';
 import { RANKED_BY_ID } from './physiqueRanks';
 import type { SkillId } from './types';
 import { DUNGEONS } from './dungeons';
-import { HEAVENLY_COLLECTION } from './treasures';
+import { HEAVENLY_COLLECTION, IMMORTAL_COLLECTION, immortalHeldIds } from './treasures';
 import { ROUTES } from './routes';
 import { RACES } from './races';
 import { ALL_DAO_ORDER } from './daos';
@@ -92,7 +92,14 @@ const mostIdeas = (s: GameState) => Math.max(0, ...ALL_DAO_ORDER.map((id) => s.l
 const heavenlyHeld = (s: GameState, ids: readonly string[]) => ids.filter((id) => s.legacy.heavenlyTreasures.includes(id));
 const FINDABLE_HEAVENLY = HEAVENLY_COLLECTION.slice(4);
 const FIRST_BENEATH_HEAVEN = HEAVENLY_COLLECTION[0];
+/** The Immortal Ranking's places held in any life (Treasures Under Immortal). */
+const immortalHeld = (s: GameState) => immortalHeldIds(s.legacy.immortalTreasures, s.treasures.owned);
+/** The lowest realm any Immortal place needs: none is found or subdued sooner. */
+const IMMORTAL_REALM = Math.min(...IMMORTAL_COLLECTION.map((id) => TREASURE_BY_ID[id]?.realmReq ?? 0));
 const treasureName = (id: string) => TREASURE_BY_ID[id]?.name ?? id;
+/** Heavenly Demon: a Demon at Nascent Soul or higher, deep in the Demonic band (data/sects.ts, alignmentOf: −30). */
+export const HEAVENLY_DEMON_REALM = 4;
+export const HEAVENLY_DEMON_KARMA = -60;
 const LAST_BODY = BODY_REALMS[BODY_TOP - 1];
 const LAST_SOUL = SOUL_RANKS[SOUL_RANKS.length - 1];
 // The Tree of Ages, as it was earned before the tree grew past it (the progression rework).
@@ -324,6 +331,11 @@ const LIST: AchievementDef[] = [
   statA('sectMissions', 'Loyal Disciple', '🏯', 'fortune', 4, 'Complete 50 sect missions.', 'sectMissions', 50),
   a('righteous', 'Righteous Path', '😇', 'fortune', 4, 'Reach +100 karma, the most heaven counts.', (s) => [s.player.karma, 100]),
   a('demonic', 'Demonic Path', '😈', 'fortune', 4, 'Reach −100 karma, the least heaven counts.', (s) => [-s.player.karma, 100]),
+  // A player's suggestion (2026-12-10): a Demon who rises high and walks deep in the dark. Nascent Soul is
+  // where a first life's cultivator is first known abroad; −60 is twice the Demonic band's edge (−30).
+  needing({ realm: HEAVENLY_DEMON_REALM }, a('heavenlyDemon', 'Heavenly Demon', '👹', 'fortune', 6,
+    `As one of the Demon race, stand at ${realmTitle(HEAVENLY_DEMON_REALM)} or higher with karma of −${-HEAVENLY_DEMON_KARMA} or lower.`,
+    (s) => [s.player.race === 'demon' && s.player.realm >= HEAVENLY_DEMON_REALM && s.player.karma <= HEAVENLY_DEMON_KARMA ? 1 : 0, 1])),
 
   // Walking the world (docs/SPEC.md (M19), M19.5)
   a('wayfarer', 'Wayfarer', '🗺️', 'fortune', 3, 'Find 12 landmarks, walking the regions yourself.', (s) => [s.walk.landmarks.length, 12]),
@@ -345,6 +357,13 @@ const LIST: AchievementDef[] = [
       `Hold all ${HEAVENLY_COLLECTION.length} treasures of the Heavenly Ranking at least once, across your lives: found, bought or led to, or climbed into by devouring or tempering.`,
       (s) => [HEAVENLY_COLLECTION.filter((id) => s.legacy.heavenlyTreasures.includes(id)).length, HEAVENLY_COLLECTION.length])),
     where: { page: 'treasures', focus: 'treasures:heavenly', label: 'See the Heavenly Ranking' },
+  },
+  // The same for the Immortal Ranking (data/treasures.ts, IMMORTAL_COLLECTION), kept in legacy.immortalTreasures.
+  {
+    ...needing({ realm: IMMORTAL_REALM }, a('treasuresUnderImmortal', 'Treasures Under Immortal', '🌌', 'fortune', 25,
+      `Hold all ${IMMORTAL_COLLECTION.length} treasures of the Immortal Ranking at least once, across your lives: found, bought or led to, or climbed into by devouring or tempering.`,
+      (s) => [immortalHeld(s).length, IMMORTAL_COLLECTION.length])),
+    where: { page: 'treasures', focus: 'treasures:immortal', label: 'See the Immortal Ranking' },
   },
   {
     ...needing({ realm: 2 }, a('twentyFound', 'The Twenty Found', '🔶', 'fortune', 12,
@@ -480,10 +499,12 @@ const TITLE_OF: Record<string, AchievementDef['title']> = {
   opportunities50: 'Child of Fortune',
   righteous: 'Righteous Paragon',
   demonic: 'Demonic Overlord',
+  heavenlyDemon: 'Heavenly Demon',
   wayfarer: 'Wayfarer',
   everyRoad: 'Walker of Every Road',
   nothingHidden: 'Seeker of Secrets',
   treasuresUnderHeaven: 'Bearer of the Twenty-Four',
+  treasuresUnderImmortal: 'Bearer of the Sixteen',
   // Legacy
   samsara: 'Wheel-Turner',
   codex250: 'Encyclopedist',
@@ -494,7 +515,7 @@ const TITLE_OF: Record<string, AchievementDef['title']> = {
 
 /** What each newer deed's count reaches over (the achievement audit, 2026-12-06), said on the Achievements page. */
 const COUNTS_OF: Record<string, AchievementCounts> = {
-  treasuresUnderHeaven: 'lives', twentyFound: 'lives', firstBeneathHeaven: 'lives',
+  treasuresUnderHeaven: 'lives', treasuresUnderImmortal: 'lives', twentyFound: 'lives', firstBeneathHeaven: 'lives',
   threeRoads: 'lives', daoWhole: 'lives', temperedRoad: 'best', wholeSelf: 'life', seclusionServed: 'lives',
   gauntletBells: 'life', wardHome: 'life',
   firstMasterpiece: 'lives', pillStorm: 'lives', unionSeal: 'lives', blankNoLonger: 'lives', inventionOwn: 'lives', riverInPalm: 'lives',
@@ -507,6 +528,7 @@ const COUNTS_OF: Record<string, AchievementCounts> = {
 /** The collections: what is still missing, by name (Many Forms of Life's is set in engine/systems/achievements.ts). */
 const MISSING_OF: Record<string, (s: GameState) => string[]> = {
   treasuresUnderHeaven: (s) => HEAVENLY_COLLECTION.filter((id) => !s.legacy.heavenlyTreasures.includes(id)).map(treasureName),
+  treasuresUnderImmortal: (s) => { const held = immortalHeld(s); return IMMORTAL_COLLECTION.filter((id) => !held.includes(id)).map(treasureName); },
   twentyFound: (s) => FINDABLE_HEAVENLY.filter((id) => !s.legacy.heavenlyTreasures.includes(id)).map(treasureName),
   threeRoads: (s) => ROUTES.filter((r) => s.legacy.routes?.done?.[r.id] === undefined).map((r) => r.name),
   fourTrials: (s) => DAO_TRIALS.filter((t) => !(s.legacy.daoTrials ?? []).includes(t.id)).map((t) => t.name),

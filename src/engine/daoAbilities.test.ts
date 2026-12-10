@@ -3,7 +3,7 @@ import { FLOOD_LANDS } from '../data/weather';
 import { BEAST_SPECIES, beastXpForLevel, FEED_XP, SPECIES_BY_EGG } from '../data/beasts';
 import { xpForLevel } from './xp';
 import { beastLevel, beastLevelCap, feedBeast } from './systems/beasts';
-import { ABILITY_LEVEL, DAO_ABILITIES, DAO_ABILITY_BY_DAO, ORIGIN_UNTIL_REALM } from '../data/daoAbilities';
+import { ABILITY_LEVEL, DAO_ABILITIES, DAO_ABILITY_BY_DAO, ORIGIN_UNTIL_REALM, SHADOW_CLONE_REALM, WALL_SHARE } from '../data/daoAbilities';
 import { ITEM_LIST } from '../data/items';
 import { SKILL_ACTIONS, SKILLS } from '../data/skills';
 import { REFINING_STONE } from '../data/crafting';
@@ -21,7 +21,8 @@ import { upgradeRaw } from './save';
 import { createInitialState } from './state';
 import { abilityAwake, abilitySlotBlocker, abilitySlotCount, abilityTier, abilityValue, atUnity, daoAbilitySources, isFullMoon, knottedThread, sideJobs, stepAheadBlocker, tickDaoUtility, waitSpeed } from './systems/daoAbilities';
 import { growthRate, growthTarget, harvest, MONSOON_SHARE } from './systems/farming';
-import { addItem, itemCount } from './systems/inventory';
+import { addItem, consumeFood, FEAST_HEAL_SHARE, itemCount } from './systems/inventory';
+import { playerStats } from './stats';
 import { attemptRefine, daoRefineCost } from './systems/refinement';
 import { localDateKey } from './systems/time';
 import { reachable, roadDaysTo, teleportCost } from './systems/map';
@@ -30,7 +31,7 @@ import { endLife, lifeImprintBreakdown, lifeImprints, rebirthState } from './sys
 import { awakenDaos, daoWakeRealm } from './systems/memory';
 import { daoPower, daoRealmBlocker, gainInsight, isDaoReady, ownDaoGateMet } from './systems/dao';
 import { myriadDaos, shapingSpeed, smallDaos, tickUniverse, universeSources } from './systems/universe';
-import { newCombatState, tickCombat } from './systems/combat';
+import { newCombatState, struckFor, tickCombat } from './systems/combat';
 
 function game(): Game {
   const g = new Game(createInitialState(7, 0), 'test');
@@ -181,6 +182,34 @@ describe('Dao abilities', () => {
     } finally {
       MONSTERS[someMonster].accuracy /= 1e6;
     }
+  });
+
+  it('Flow Around cuts the first hit from each foe, however small, then guards', () => {
+    const g = game();
+    slot(g, 'water');
+    fight(g, someMonster);
+    const stats = playerStats(g.state, g.mods());
+    const hit = stats.maxHp * 0.01;
+    const cut = abilityValue(g.state, 'water');
+    const guard = DAO_ABILITY_BY_DAO.water!.extra![0];
+    expect(struckFor(g, hit, stats, 'physical')).toBeCloseTo(hit * (1 - cut / 100));
+    expect(struckFor(g, hit, stats, 'physical')).toBeCloseTo(hit * (1 - guard / 100));
+  });
+
+  it('The Wall halves the first hit from a foe, not cancels it, then waits', () => {
+    const g = game();
+    slot(g, 'shield', MAX_DAO_LEVEL);
+    // Your shadow stands beside you: an ally for the Wall to stand with.
+    g.state.player.realm = SHADOW_CLONE_REALM;
+    g.state.daos.darkness.level = ABILITY_LEVEL;
+    g.invalidate();
+    fight(g, someMonster);
+    const stats = playerStats(g.state, g.mods());
+    const hit = stats.maxHp * 0.01;
+    const cut = 1 - abilityValue(g.state, 'shield') / 100;
+    expect(cut).toBeLessThan(1);
+    expect(struckFor(g, hit, stats, 'physical')).toBeCloseTo(hit * cut * (1 - WALL_SHARE));
+    expect(struckFor(g, hit, stats, 'physical')).toBeCloseTo(hit * cut);
   });
 });
 
@@ -414,6 +443,32 @@ describe('Unity, and the fused Daos', () => {
     expect(daoRefineCost(g.state, 0).stones).toBe(0);
     g.state.daoPowers.magmaDay = localDateKey(Date.now());
     expect(daoRefineCost(g.state, 0).stones).toBeGreaterThan(0);
+  });
+
+  it('The Feast makes a dish heal its own amount and a tenth of your health, never to full from one cheap dish', () => {
+    const heal = 50; // Steamed Spirit Rice (data/items.ts)
+    const eat = (g: Game) => {
+      g.state.player.realm = 4; // vitality well past a dish and a tenth
+      g.invalidate();
+      const max = playerStats(g.state, g.mods()).maxHp;
+      g.state.player.hp = 1;
+      addItem(g.state, 'steamed_spirit_rice', 1);
+      expect(consumeFood(g, 'steamed_spirit_rice', true)).toBe(true);
+      return { hp: g.state.player.hp, max };
+    };
+    const plain = eat(game());
+    expect(plain.hp).toBe(1 + heal);
+    const feast = eat(unity('cooking'));
+    expect(FEAST_HEAL_SHARE).toBe(0.1);
+    expect(feast.hp).toBeCloseTo(Math.min(feast.max, 1 + heal + feast.max * 0.1));
+    expect(feast.hp).toBeLessThan(feast.max);
+    // Capped at full: a dish never heals past your vitality.
+    const g = unity('cooking');
+    const max = playerStats(g.state, g.mods()).maxHp;
+    g.state.player.hp = max - 10;
+    addItem(g.state, 'steamed_spirit_rice', 1);
+    consumeFood(g, 'steamed_spirit_rice', true);
+    expect(g.state.player.hp).toBe(max);
   });
 
   it('Unbroken keeps a failed rune where it was', () => {
@@ -731,5 +786,27 @@ describe('the Dao of the Whip and the Dao of the Fan', () => {
     const up = upgradeRaw(raw);
     expect(up.daos.whip).toMatchObject({ level: 0, percent: 0, epiphany: false, confusionSec: 0 });
     expect(up.daos.fan.level).toBe(0);
+  });
+});
+
+describe('combat Daos retuned from the Dao simulation (docs/COMBAT-DAO-SIM.md, 2026-12-10)', () => {
+  const sourceOf = (g: Game, name: string) => daoAbilitySources(g.state).find((x) => x.source === name);
+
+  it('Nothing Between counts the fist path\'s own weapons as an empty hand, and nothing else', () => {
+    const g = game();
+    slot(g, 'fist');
+    g.state.equipment.weapon = null;
+    expect(sourceOf(g, 'Nothing Between')).toBeDefined();
+    g.state.equipment.weapon = 'iron_knuckles';
+    expect(sourceOf(g, 'Nothing Between')).toBeDefined();
+    g.state.equipment.weapon = 'iron_sword';
+    expect(sourceOf(g, 'Nothing Between')).toBeUndefined();
+  });
+
+  it('The River Inside brings lifesteal of its own, so its heal works on any path', () => {
+    const g = game();
+    const before = playerStats(g.state, g.mods()).lifesteal;
+    slot(g, 'blood');
+    expect(playerStats(g.state, g.mods()).lifesteal).toBeCloseTo(before + DAO_ABILITY_BY_DAO.blood!.extra![0]);
   });
 });

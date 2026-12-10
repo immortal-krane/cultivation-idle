@@ -22,6 +22,7 @@ export function BatchPlan({
   actionId,
   qty,
   hold,
+  make = null,
   keep = 0,
   startOpen = false,
   where = 'adder',
@@ -29,6 +30,8 @@ export function BatchPlan({
   actionId: string;
   qty: number | null;
   hold: number | null;
+  /** Make so many from the batch (Alexandregd): planned as the runs that many take, a batch at a time. */
+  make?: number | null;
   keep?: number;
   startOpen?: boolean;
   /** Where the plan is being made, so Back from a source returns to it (ui/returnTrip.ts). */
@@ -40,34 +43,35 @@ export function BatchPlan({
   const def = SKILL_ACTIONS[actionId];
   const [added, setAdded] = useState<number | null>(null);
   if (!def || def.inputs.length === 0) return null;
-  const runs = hold !== null ? runsToHold(s, actionId, hold) : Math.max(0, Math.floor(qty ?? 0));
+  const per = Math.max(1, def.outputs[0]?.qty ?? 1);
+  const runs = hold !== null ? runsToHold(s, actionId, hold) : make !== null ? Math.max(0, Math.ceil(Math.floor(make) / per)) : Math.max(0, Math.floor(qty ?? 0));
   const plan = planBatch(s, actionId, runs, keep);
   const short = plan.lines.filter((l) => l.short > 0 && l.depth === 0);
   const room = queueRoom(s);
   // Every job it would add, the batch split at the job size as it will be (batchPlan.ts, batchJobs).
-  const needs = batchJobs(plan, actionId, hold !== null ? { qty: 1, until: hold } : { qty: runs }).length;
+  const needs = batchJobs(plan, actionId, hold !== null ? { qty: 1, until: hold } : make !== null ? { qty: runs, make } : { qty: runs }).length;
   const ahead = s.activityQueue.length;
   // Off to where a missing ingredient comes from, with the way back to this plan as it stands.
   const toSource = (itemId: string, short: number, src: { page: string | null; to?: string; focus?: string }) => {
-    const amountNow = hold ?? qty ?? 0;
+    const amountNow = hold ?? make ?? qty ?? 0;
     setReturnTrip({
       label: `${def.name} ×${amountNow.toLocaleString()}`,
       page: `skill:${def.skill}`,
       focus: where === 'card' ? `recipe:${actionId}` : 'queue-adder',
       itemId,
       need: haveForCost(s, itemId) + short,
-      restore: { actionId, mode: hold !== null ? 'until' : 'times', qty: amountNow, keep, where },
+      restore: { actionId, mode: hold !== null ? 'until' : make !== null ? 'make' : 'times', qty: amountNow, keep, where },
     });
     go(src.to ?? src.page!, src.focus);
   };
   const queueAll = () => {
     // The reserve goes with every job, so the crafts that feed the batch keep it too. All or nothing.
-    setAdded(game.queueBatchPlan(actionId, runs, { ...(hold !== null ? { until: hold } : {}), ...(keep > 0 ? { keep } : {}) }));
+    setAdded(game.queueBatchPlan(actionId, runs, { ...(hold !== null ? { until: hold } : {}), ...(make !== null ? { make } : {}), ...(keep > 0 ? { keep } : {}) }));
   };
   return (
     <details className="text-sm" {...(startOpen ? { open: true } : {})}>
       <summary className="muted">
-        Plan this batch {runs > 0 ? `(${runs.toLocaleString()} ${runs === 1 ? 'time' : 'times'})` : ''}
+        Plan this batch {runs > 0 ? `(${make !== null ? `make ${Math.floor(make).toLocaleString()}, about ` : ''}${runs.toLocaleString()} ${runs === 1 ? 'time' : 'times'})` : ''}
         {short.length ? ' · something is missing' : runs > 0 ? ' · you have everything' : ''}
       </summary>
       <div className="col stack-1" style={{ marginTop: 6 }}>

@@ -3,8 +3,9 @@ import { shadowClone } from '../../engine/systems/allies';
 import { DAO_LEVEL_NAMES, DAOS, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { DAO_UNITY } from '../../data/daoUnity';
 import { realmTitle } from '../../data/realms';
-import { abilitiesOpen, abilityAwake, atUnity, abilitySlotBlocker, abilitySlotCount, abilityText, abilityStatus, abilityValue, sideJobs, stepAheadBlocker } from '../../engine/systems/daoAbilities';
+import { abilitiesOpen, abilityAwake, atUnity, abilitySlotBlocker, abilitySlotCount, abilityText, abilityStatus, abilityValue, groupSideJobs, sideJobs, stepAheadBlocker } from '../../engine/systems/daoAbilities';
 import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
+import { useState } from 'react';
 import { useGame } from '../useGame';
 import { DaoFightPreview } from './DaoFightPreview'; // the Foundations audit, 8 Dec 2026
 
@@ -47,6 +48,42 @@ function SlotRow({ slot, index }: { slot: DaoAbilitySlot; index: number }) {
   );
 }
 
+/** No Master's picker: a search box over the gathering jobs, grouped by profession. */
+function SideJobPicker({ jobs }: { jobs: ReturnType<typeof sideJobs> }) {
+  const game = useGame();
+  const side = game.state.daoPowers.side ?? '';
+  const [query, setQuery] = useState('');
+  const groups = groupSideJobs(jobs, query);
+  const current = jobs.find((a) => a.id === side);
+  const shown = groups.some((g) => g.jobs.some((a) => a.id === side));
+  return (
+    <div className="col text-sm" style={{ gap: 4 }}>
+      <label className="col" style={{ gap: 4 }}>
+        <span className="muted">No Master: search the jobs</span>
+        <input type="search" value={query} placeholder="Search jobs or professions" onChange={(e) => setQuery(e.target.value)} />
+      </label>
+      <label className="col" style={{ gap: 4 }}>
+        <span className="muted">No Master: the job beside what you are doing</span>
+        <select value={side} onChange={(e) => game.setDaoSideJob(e.target.value || null)}>
+          <option value="">None</option>
+          {/* The chosen job stays listed while a search hides it, so the box never shows a wrong value. */}
+          {current && !shown && <option value={current.id}>{current.name}</option>}
+          {groups.map((g) => (
+            <optgroup key={g.skill} label={g.name}>
+              {g.jobs.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </label>
+      {query.trim() && !groups.length && <span className="faint">No gathering job matches that.</span>}
+    </div>
+  );
+}
+
 /** What two of the abilities ask you to choose or press. */
 function AbilityControls() {
   const game = useGame();
@@ -59,17 +96,7 @@ function AbilityControls() {
   return (
     <div className="col" style={{ gap: 6 }}>
       {freedom > 0 && (
-        <label className="col text-sm" style={{ gap: 4 }}>
-          <span className="muted">No Master: the job beside what you are doing</span>
-          <select value={s.daoPowers.side ?? ''} onChange={(e) => game.setDaoSideJob(e.target.value || null)}>
-            <option value="">None</option>
-            {jobs.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SideJobPicker jobs={jobs} />
       )}
       {step > 0 && (
         <div className="row wrap" style={{ gap: 8 }}>

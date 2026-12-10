@@ -375,7 +375,7 @@ export function tickPuppets(g: GameContext, dt: number): void {
     const def = SKILL_ACTIONS[w.actionId];
     if (!puppet || !def || !workerActionCheck(s, i, w.actionId).ok) continue;
     w.progressSec += dt * workerSpeed(s, puppet);
-    const interval = effectiveInterval(g, def);
+    const interval = effectiveInterval(g, def, true);
     while (w.progressSec >= interval) {
       w.progressSec -= interval;
       // A crafting puppet spends the recipe's materials, and stops at the end of what you have.
@@ -391,7 +391,10 @@ export function tickPuppets(g: GameContext, dt: number): void {
       for (const out of def.fishing ? [] : def.outputs) {
         if (out.chance !== undefined && !chance(s.rng, rareOutputChance(g, def, out, false))) continue;
         // What a puppet makes is always plain: the lowest grade, never better.
-        addItem(s, out.chance === undefined && isGraded(out.itemId) ? gradedItemId(out.itemId, 0) : out.itemId, out.qty);
+        const madeId = out.chance === undefined && isGraded(out.itemId) ? gradedItemId(out.itemId, 0) : out.itemId;
+        addItem(s, madeId, out.qty);
+        // Sect missions to make an item count what a puppet makes, as they count your own hands.
+        addStat(s, `made_${madeId}`, out.qty);
         // Said only when it is truly rare: a find that comes one time in ten or more (Starlight
         // Essence at the higher star readings) filled the chronicle when it was said every time.
         // In the Chronicle only: as a popup with a chime it rang every few seconds (Fish).
@@ -449,7 +452,7 @@ export function tickApprentice(g: GameContext, dt: number): void {
   const life = ((s.legacy.carry ??= { life: {}, picks: {}, active: {} }).life.imp ??= {});
   const ap = (life.apprentice = life.apprentice?.recipe === id ? life.apprentice : { recipe: id, left: 0, progress: 0 });
   ap.progress += dt * APPRENTICE_SPEED;
-  const interval = effectiveInterval(g, def);
+  const interval = effectiveInterval(g, def, true);
   while (ap.progress >= interval) {
     if (def.inputs.some((input) => haveForCost(s, input.itemId) < input.qty)) {
       ap.progress = 0;
@@ -459,7 +462,9 @@ export function tickApprentice(g: GameContext, dt: number): void {
     for (const input of def.inputs) payCost(s, input.itemId, input.qty);
     for (const out of def.outputs) {
       if (out.chance !== undefined && !chance(s.rng, rareOutputChance(g, def, out, false))) continue;
-      addItem(s, out.chance === undefined && isGraded(out.itemId) ? gradedItemId(out.itemId, 0) : out.itemId, out.qty);
+      const madeId = out.chance === undefined && isGraded(out.itemId) ? gradedItemId(out.itemId, 0) : out.itemId;
+      addItem(s, madeId, out.qty);
+      addStat(s, `made_${madeId}`, out.qty);
     }
     addStat(s, 'puppetActions');
     gainSkillXp(g, def.skill, def.xp * puppetXpMult(s) * (1 + g.mods().skillXpPct / 100));

@@ -13,10 +13,10 @@ export interface UnityEffect {
 export const DAO_UNITY: Record<DaoId, UnityEffect> = {
   // Elemental: combat
   fire: { name: 'Wildfire', says: 'Your burns pass to the next foe when this one falls.' },
-  water: { name: 'Returning Tide', says: 'What Flow Around takes from a big hit goes back at the foe.' },
-  earth: { name: 'The Mountain Answers', says: 'While Rooted, your plain strikes add 0.5% of your health as damage.' },
+  water: { name: 'Returning Tide', says: 'What Flow Around takes from the first hit of each foe goes back at it.' },
+  earth: { name: 'The Mountain Answers', says: 'While Rooted, your plain strikes add 0.25% of your health as damage.' },
   metal: { name: 'Sundering', says: 'Each blow wears the foe\'s defence down a little more, as far as 30%.' },
-  lightning: { name: 'Chain Without End', says: 'A Forked Strike can fork again, with an even chance each time.' },
+  lightning: { name: 'Chain Without End', says: 'A Forked Strike can fork again, with a one in three chance each time.' },
   ice: { name: 'The Frozen Moment', says: 'When Slowing Cold is full, the foe freezes for a moment, once a foe.' },
   mist: { name: 'Vanish', says: 'After a hit misses through Half-There, your next plain strike is a sure crit.' },
   crystal: { name: 'The Flaw Found', says: 'Blows on a foe\'s weakness also ignore a quarter of its armour.' },
@@ -76,16 +76,16 @@ export const DAO_UNITY: Record<DaoId, UnityEffect> = {
   world: { name: 'The World\'s Heart', says: 'Each epoch asks for one fewer offering, never below one.' },
   astral: { name: 'Beyond the Body', says: 'Your soul is nurtured at a quarter of its pace whatever you are doing.' },
   // Specialized: combat
-  sword: { name: 'One Sword Breaks All Laws', says: 'A technique cast at full sword intent ignores half of the foe\'s armour.' },
+  sword: { name: 'One Sword Breaks All Laws', says: 'A technique cast at full sword intent ignores a quarter of the foe\'s armour.' },
   saber: { name: 'One Cut', says: 'All the Weight doubles again on a foe below half its health.' },
-  spear: { name: 'Through and Through', says: 'A strike that ignores armour also does 5% of the foe\'s health, up to five times your attack.' },
+  spear: { name: 'Through and Through', says: 'A strike that ignores armour also does 5% of the foe\'s health, up to half your attack.' },
   bow: { name: 'The Second Arrow', says: 'Your first strike against each foe is loosed twice.' },
-  staff: { name: 'The Firm Answer', says: 'A Firm Stand also stuns the foe for half a second.' },
-  fist: { name: 'The Empty Hand', says: '+15% attack speed while you hold no weapon.' },
+  staff: { name: 'The Firm Answer', says: 'A Firm Stand also stuns the foe for a second and a half.' },
+  fist: { name: 'The Empty Hand', says: '+15% attack speed while your hand is empty or holds a fist weapon.' },
   whip: { name: 'No Line to Block', says: 'Your plain strikes cannot miss.' },
-  fan: { name: 'The Wind Sent Back', says: 'A blow that misses you sends the air back at the foe for half your attack.' },
+  fan: { name: 'The Wind Sent Back', says: 'A blow that misses you sends the air back at the foe for a quarter of your attack.' },
   palm: { name: 'The Inner Wound', says: 'Every tenth blow bursts inside the foe for your whole attack.' },
-  shield: { name: 'The Wall', says: 'While a beast or puppet fights beside you, it takes the first hit from each foe.' },
+  shield: { name: 'The Wall', says: 'While a beast or puppet fights beside you, it takes half the first hit from each foe for you, at most once every 12 seconds.' },
   poison: { name: 'Blood Rot', says: 'A foe with How Little\'s venom full hits 15% softer.' },
   soul: { name: 'Soul Flame', says: 'Your soul blows give back 1% of your qi.' },
   blood: { name: 'The River Turned', says: 'Below half health, your lifesteal is doubled.' },
@@ -102,7 +102,7 @@ export const DAO_UNITY: Record<DaoId, UnityEffect> = {
   gu: { name: 'The Queen', says: 'An unfed Gu goes dormant and never dies.' },
   strength: { name: 'The Unbroken Vessel', says: 'A failed tempering trial leaves no injury.' },
   calligraphy: { name: 'The Word Made Flesh', says: 'Each cast counts twice toward a technique\'s mastery.' },
-  cooking: { name: 'The Feast', says: 'A meal also restores your health in full.' },
+  cooking: { name: 'The Feast', says: 'A meal heals its own amount and a tenth of your health, up to your full health.' },
 };
 
 /** What each fused Dao adds to the two it holds. */

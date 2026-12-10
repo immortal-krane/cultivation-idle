@@ -226,6 +226,38 @@ export function lateGrowth(realm: number): number {
   return 1 + Math.max(0, realm - LADDER_TOP) / Math.max(1, REALMS.length - 1 - LADDER_TOP);
 }
 
+/**
+ * What a weapon-resource move is raised by, measured against a plain damage art of its path and realm
+ * (docs/COMBAT-DAO-SIM.md, "Weapon-resource moves"; the owner approved it, 2026-12-10). A stance gave
+ * a seventh to a quarter of what a strike did, so its buff is doubled. A stun gave a third to a half,
+ * so it also lands most of a strike of its realm. A finisher gave half to two-thirds up to True
+ * Immortal and nearly caught up by Immortal Venerate, so its pay per point spent is raised there.
+ * Past True Immortal the pay holds where it reached until the curve climbs past it, so no later
+ * finisher pays less a point than an earlier one.
+ */
+export const STANCE_BOOST = 2;
+/** The share of a strike of its realm a stun lands on top of its own damage: less than a strike, so a stun is not simply better. */
+export const STUN_STRIKE_SHARE = 0.7;
+/**
+ * The share of a finisher's budget the fan's finisher (a gale: it also heals and gives evasion)
+ * spends in damage. At 0.6 it reached only two-thirds to three-quarters of a plain fan art at every
+ * realm (docs/COMBAT-DAO-SIM.md, 2026-12-10); this brings it near nine-tenths, still under a strike.
+ */
+export const GALE_SHARE = 1.3;
+/** The last realm a finisher's full raise holds at (True Immortal). */
+const FINISHER_BOOST_TOP = 11;
+export function finisherBoost(realm: number): number {
+  return realm <= FINISHER_BOOST_TOP ? 1.4 : Math.max(1, (signatureBudget(FINISHER_BOOST_TOP) * 1.4) / signatureBudget(realm));
+}
+/** What a signature is worth in damage at full resource (signatureFor, `budget`). */
+function signatureBudget(realm: number): number {
+  return (2.4 + Math.min(realm, LADDER_TOP) * 0.42) * lateGrowth(realm);
+}
+/** A strike of a realm at the average cooldown, as a multiplier: what a stun adds (STUN_STRIKE_SHARE). */
+export function realmStrike(realm: number): number {
+  return (1.6 + Math.min(realm, LADDER_TOP) * 0.26) * lateGrowth(realm);
+}
+
 /** A strike's cooldown at a rank, and the average the damage is measured against. */
 const strikeCooldown = (realm: number) => 6 + (realm % 4) * 2;
 const STRIKE_COOLDOWN_MEAN = 9;
@@ -281,14 +313,14 @@ function signatureFor(path: PathId, realm: number, l: PathLadder, resourceMax: n
   const lr = Math.min(realm, LADDER_TOP);
   const value = Math.round(12 + lr * 2.5);
   const durationSec = 12 + lr;
-  const budget = (2.4 + lr * 0.42) * lateGrowth(realm);
+  const budget = signatureBudget(realm);
   const stunSec = Math.round((1 + Math.min(3, lr * 0.15)) * 10) / 10;
   const def = REALMS[realm].stats.defense;
   const round3 = (n: number) => Math.round(n * 1000) / 1000;
   // Paid whatever the pool holds, and per point spent: a full pool is the whole budget.
   const spend = (share: number) => ({
     damageMult: round2(budget * share * 0.4),
-    damagePerResource: round3((budget * share * 0.6) / resourceMax),
+    damagePerResource: round3((budget * share * 0.6 * finisherBoost(realm)) / resourceMax),
     resourceCost: 'all' as const,
   });
   const spendLine = (d: { damageMult: number; damagePerResource: number }, hits = 1) =>
@@ -312,13 +344,14 @@ function signatureFor(path: PathId, realm: number, l: PathLadder, resourceMax: n
 
   switch (form) {
     case 'stance': {
-      const crit = Math.round(value / 2);
+      const attack = value * STANCE_BOOST;
+      const crit = Math.round(value / 2) * STANCE_BOOST;
       const gain = Math.max(1, Math.round(resourceMax * 0.3));
       return {
         ...base,
         resourceGain: gain,
-        buff: { id: base.id, name, durationSec, modifiers: [{ key: 'attackPct', value }, { key: 'critChancePct', value: crit }] },
-        description: `+${value}% attack and +${crit}% critical chance for ${durationSec}s, and +${gain} ${resourceName}.`,
+        buff: { id: base.id, name, durationSec, modifiers: [{ key: 'attackPct', value: attack }, { key: 'critChancePct', value: crit }] },
+        description: `+${attack}% attack and +${crit}% critical chance for ${durationSec}s, and +${gain} ${resourceName}.`,
       };
     }
     case 'guard': {
@@ -333,7 +366,7 @@ function signatureFor(path: PathId, realm: number, l: PathLadder, resourceMax: n
       };
     }
     case 'control': {
-      const mult = round2(budget * 0.55);
+      const mult = round2(budget * 0.55 + realmStrike(realm) * STUN_STRIKE_SHARE);
       const element = l.element?.(realm);
       return {
         ...base,
@@ -380,7 +413,7 @@ function signatureFor(path: PathId, realm: number, l: PathLadder, resourceMax: n
       };
     }
     case 'gale': {
-      const d = spend(0.6);
+      const d = spend(GALE_SHARE);
       const heal = Math.min(30, 10 + Math.round(lr / 2));
       const evade = Math.round(value / 2);
       return {

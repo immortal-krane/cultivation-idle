@@ -1379,13 +1379,14 @@ function StudyLine({ itemId }: { itemId: string }) {
   const game = useGame();
   const s = game.state;
   const desk = s.crafting.study;
+  const [repeat, setRepeat] = useState(false);
   const def = studiedRecipe(itemId);
   if (!def && !desk) return null;
   if (desk) {
     return (
       <div className="row wrap text-sm">
         <span className="muted">
-          Study desk: {desk.mode === 'study' ? 'studying' : 'taking apart'} {ITEMS[desk.itemId]?.name}, {duration(studyLeft(s))} left.
+          Study desk: {desk.mode === 'study' ? 'studying' : 'taking apart'} {ITEMS[desk.itemId]?.name}, {duration(studyLeft(s))} left{desk.repeat ? ', then again while you hold one' : ''}.
         </span>
         <button className="small" onClick={() => game.stopStudy()}>
           {desk.mode === 'study' ? 'Put it away' : 'Stop'}
@@ -1400,9 +1401,12 @@ function StudyLine({ itemId }: { itemId: string }) {
         <button className="small" disabled={!!why} onClick={() => game.startStudy(itemId, 'study')}>
           Study it ({duration(STUDY_SEC)})
         </button>
-        <button className="small" disabled={!!why} onClick={() => game.startStudy(itemId, 'apart')}>
+        <button className="small" disabled={!!why} onClick={() => game.startStudy(itemId, 'apart', repeat)}>
           Take it apart ({duration(APART_SEC)})
         </button>
+        <label className="row text-sm">
+          <input type="checkbox" checked={repeat} onChange={(e) => setRepeat(e.target.checked)} /> Take apart every one you hold
+        </label>
       </div>
       <span className="faint text-xs">
         {why ?? `Either way you understand ${def!.name} as ${STUDY_BATCHES} batches would teach you. Studying gives it back; taking it apart spends it for one of its materials.`}
@@ -1411,6 +1415,7 @@ function StudyLine({ itemId }: { itemId: string }) {
       {!why && (
         <span className="faint text-xs">
           Study: {commitWords(studyStakes(itemId, 'study'))} Take apart: {commitWords(studyStakes(itemId, 'apart'))}
+          {repeat ? ' With every one ticked, each you hold goes the same way, one after another.' : ''}
         </span>
       )}
     </div>

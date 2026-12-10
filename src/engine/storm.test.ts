@@ -213,3 +213,18 @@ describe('a storm faced by hand (the tribulation by hand)', () => {
     expect(game.state.storm).toBeNull();
   });
 });
+
+describe('healing between bolts in a storm faced in person', () => {
+  /** Pills eaten across the first bolts of a storm at this heal threshold. */
+  function pillsUsed(thresholdPct: number): number {
+    const game = underStorm();
+    game.state.bank.minor_healing_pill = 50;
+    game.state.autoHeal = { itemId: 'minor_healing_pill', thresholdPct, heldDay: -1 };
+    game.state.storm!.hp = game.state.storm!.hp * 0.6;
+    for (let i = 0; i < 3 && game.state.storm; i++) stormBolt(game, true);
+    return 50 - game.state.bank.minor_healing_pill;
+  }
+  it('eats pills by the set threshold, not at 100%', () => {
+    expect(pillsUsed(5)).toBeLessThan(pillsUsed(95));
+  });
+});

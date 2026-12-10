@@ -151,7 +151,7 @@ export const PERKS: PerkDef[] = [
   { id: 'enlightenedSoul', name: 'Enlightened Soul', icon: '🕉️', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'insightPct', value: 50 }], description: '+50% Dao insight. Choose one Dao ability you have earned (a Dao a life before brought to Dao Seed). It works from birth, at the tier you reached, and never needs a slot.' },
   { id: 'indomitableFrame', name: 'Indomitable Frame', icon: '🏯', kind: 'passive', maxRank: 1, baseCost: 240, growth: 1, perRank: [{ key: 'maxHpPct', value: 25 }, { key: 'attackPct', value: 15 }], description: '+25% health and +15% attack. Once a boss fight, a blow that would end you leaves you on 1, behind a shield.' },
   { id: 'grandmasterLegacy', name: 'Grandmaster’s Legacy', icon: '🎖️', kind: 'passive', maxRank: 1, baseCost: 220, growth: 1, perRank: [{ key: 'skillXpPct', value: 30 }, { key: 'craftQualityFlat', value: 3 }], description: '+30% skill XP and +3 craft quality. Every recipe keeps the comprehension it reached in any life: its faster pace, better yield and quality come back at once.' },
-  { id: 'childOfHeaven', name: 'Child of Heaven', icon: '☀️', kind: 'passive', maxRank: 1, baseCost: 180, growth: 1, perRank: [{ key: 'luckFlat', value: 5 }, { key: 'lootChancePct', value: 5 }], description: 'Heaven has noticed you, and for once it is pleased. Once a realm, Heaven’s Favour falls by itself on the first boss you defeat, rolling its rarest drop you do not hold a second time, unless you spend it first on an encounter chosen from three.' },
+  { id: 'childOfHeaven', name: 'Child of Heaven', icon: '☀️', kind: 'passive', maxRank: 1, baseCost: 180, growth: 1, perRank: [{ key: 'luckFlat', value: 5 }, { key: 'lootChancePct', value: 5 }], description: 'Heaven has noticed you, and for once it is pleased. At each birth, name a spirit root and an element: every test of your root has an even chance to give that root, with that element, in place of heaven’s own roll.' },
   { id: 'ageless', name: 'Ageless', icon: '⏳', kind: 'passive', maxRank: 1, baseCost: 220, growth: 1, perRank: [{ key: 'lifespanPct', value: 25 }], description: 'A quarter more lifespan in every realm, and Wisdom of Age grows to +25% a rank. Once a life, as old age comes, buy a final retreat: a tenth of this realm’s lifespan more, for spirit stones.' },
   { id: 'pillTolerance', name: 'Seasoned Meridians', icon: '🧪', kind: 'passive', maxRank: 4, baseCost: 10, growth: 1.5, perRank: [{ key: 'toxicityThreshold', value: 5 }], description: '+5 toxicity tolerance per rank. The first pill you take in a life becomes your familiar pill (pin another on the Legacy page): its first dose in each realm leaves no toxicity.' },
   // What a life carries forward (data/carry.ts): each answers to a deed of the life before.
@@ -190,6 +190,9 @@ export const PERKS: PerkDef[] = [
   { id: 'returningCustomer', name: 'Returning Customer', icon: '🛒', kind: 'passive', maxRank: 1, baseCost: 40, growth: 1, description: 'The wandering merchant you have bought from most is your returning customer: at their stall, have one listing held at its price until their next visit, and collect it from wherever you are. One hold at a time.' },
   { id: 'heirloomChest', name: 'The Heirloom Chest', icon: '🧰', kind: 'passive', maxRank: 1, baseCost: 90, growth: 1, description: 'Your robe and your treasure-slot gear, as you wear them at the wheel, wait in a chest. Each returns as its base piece once you can wear it. Named weapons come back on their own, as Life Echoes.' },
   { id: 'guardianGate', name: 'Guardian at the Gate', icon: '🐾', kind: 'passive', maxRank: 1, baseCost: 60, growth: 1, description: 'Beasts at your side guard your kingdom: each one turns away a third of pretenders (all three, every one). The first raid on your abode each realm is turned too.' },
+  // hentaiko's asks, approved by the owner (2026-12-10).
+  { id: 'keeperOfLegacies', name: 'Keeper of Legacies', icon: '📿', kind: 'passive', maxRank: 1, baseCost: 200, growth: 1, description: 'Every Supreme Inheritance Art you held is kept, at its stage and mastery, sealed until you again reach the realm its inheritance first opened at. Then it wakes, stage by stage as your realm allows, as a remembered Dao does.' },
+  { id: 'masterOfDaos', name: 'Master of the 3000 Daos', icon: '🌌', kind: 'passive', maxRank: 1, baseCost: 10_000, growth: 1, description: 'Every world of the Three Thousand grown to a sanctuary gives a tenth of its sanctuary bonus without being made active, and tending your worlds goes half as fast again.' },
 ];
 
 /**
@@ -229,7 +232,17 @@ export interface TreeNode {
   tier?: 'keystone' | 'confluence';
   /** Set for a node between two branches: where it points, in degrees. */
   angle?: number;
+  /** Kept off the board, and closed, until this many Dao Imprints have been engraved in all (systems/legacy.ts, imprintsInvested). */
+  hiddenUntil?: number;
 }
+
+/** Master of the 3000 Daos stays hidden until this many Dao Imprints are engraved in all. */
+export const MASTER_DAOS_REVEAL = 5000;
+/** Master of the 3000 Daos: the share of each idle sanctuary's bonus, and how much faster tending goes. */
+export const MASTER_DAOS_IDLE_SHARE = 0.1;
+export const MASTER_DAOS_TENDING_MULT = 1.5;
+/** Child of Heaven: the chance a test of your root gives the root and element named at birth. */
+export const HEAVEN_ROOT_CHANCE = 0.5;
 
 export const TREE: TreeNode[] = [
   { perk: 'cultivationMemory', branch: 'cultivation', ring: 1, side: 0, from: [] },
@@ -309,6 +322,11 @@ export const TREE: TreeNode[] = [
   { perk: 'returningCustomer', branch: 'fortune', ring: 1.75, side: 0, angle: 124, from: ['innateLuck'] },
   { perk: 'heirloomChest', branch: 'life', ring: 5.75, side: 0, angle: 201, from: ['inheritedWealth'] },
   { perk: 'guardianGate', branch: 'life', ring: 5.55, side: 0, angle: 233, from: ['inheritedWealth'] },
+
+  // hentaiko's asks (2026-12-10): a keeper beyond the Life keystone, and a node by the soul that shows
+  // itself only to a soul already deep in the tree.
+  { perk: 'keeperOfLegacies', branch: 'life', ring: 6.1, side: 0, angle: 215, from: ['emptyChair', 'heirloomChest'] },
+  { perk: 'masterOfDaos', branch: 'dao', ring: 1.5, side: 0, angle: 0, from: [], hiddenUntil: MASTER_DAOS_REVEAL },
 
   // The keystones, at the end of each branch.
   { perk: 'heartOfFurnace', branch: 'cultivation', ring: 5, side: 0, from: ['purityRemembered', 'unshakenBase'], needs: 'all', tier: 'keystone' },

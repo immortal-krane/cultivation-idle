@@ -16,6 +16,7 @@ import { TREASURE_BY_ID } from '../../data/treasures';
 import { attunedTreasures } from './treasures';
 import { addItem } from './inventory';
 import { INCENSE_PER, INCENSE_REGION_WORTH } from '../../data/imprints';
+import { STAGE_NAMES, stageRealm, SUPREME_BY_ID } from '../../data/supremeArts';
 
 /** Everything the passive perks carry from `old` into `next`. */
 export function passiveRebirth(old: GameState, next: GameState): void {
@@ -27,6 +28,7 @@ export function passiveRebirth(old: GameState, next: GameState): void {
   fillChest(old, next);
   rememberRoster(old, next);
   keepSectLine(old, next);
+  keepArts(old, next);
 }
 
 /** Name on the Gate: the sect you die leading, as it stands at the wheel. */
@@ -45,6 +47,7 @@ export function tickPassives(g: GameContext): void {
   giveKeptTreasure(g);
   openChest(g);
   disciplesReturn(g);
+  wakeKeptArts(g);
 }
 
 // ── A Disciple Remembers ────────────────────────────────────────────────────────────────────────
@@ -210,5 +213,62 @@ function keepComprehension(old: GameState, next: GameState): void {
     const s = next.skills[skill as SkillId];
     if (!s) continue;
     for (const [recipe, sec] of Object.entries(row)) s.comprehension[recipe] = Math.max(s.comprehension[recipe] ?? 0, sec);
+  }
+}
+
+// ── Keeper of Legacies (hentaiko, approved 2026-12-10) ─────────────────────────────────────────
+
+export const KEEPER_PERK = 'keeperOfLegacies';
+
+/**
+ * At the wheel: every Supreme Inheritance Art this life held goes into the keeping, at the furthest
+ * stage and mastery any life took it. Kept only by a life that ends with the perk engraved.
+ */
+function keepArts(old: GameState, next: GameState): void {
+  if (!owns(old, KEEPER_PERK)) return;
+  const kept = { ...(old.legacy.marks?.keptArts ?? {}) };
+  for (const [id, own] of Object.entries(old.supreme?.owned ?? {})) {
+    if (!SUPREME_BY_ID[id]) continue;
+    const was = kept[id];
+    kept[id] = { stage: Math.max(was?.stage ?? 0, own.stage), mastery: Math.max(was?.mastery ?? 0, own.mastery) };
+  }
+  if (Object.keys(kept).length) marksOf(next).keptArts = kept;
+}
+
+/** The stage a kept art is awake at in this realm: its kept stage, no further than the realm allows. */
+export function keptArtStage(state: GameState, id: string): number {
+  const def = SUPREME_BY_ID[id];
+  const kept = state.legacy.marks?.keptArts?.[id];
+  if (!def || !kept || state.player.realm < def.realm) return 0;
+  let stage = Math.max(1, kept.stage);
+  while (stage > 1 && stageRealm(def, stage) > state.player.realm) stage--;
+  return stage;
+}
+
+/**
+ * Like a remembered Dao (systems/memory.ts, awakenDaos): a kept art wakes once your realm reaches the one
+ * its inheritance first opened at, its mastery whole, and climbs back stage by stage as the realm allows.
+ * One won again by its trial this life rises to the kept stage too; it never falls.
+ */
+function wakeKeptArts(g: GameContext): void {
+  const s = g.state;
+  const kept = s.legacy.marks?.keptArts;
+  if (!kept || !owns(s, KEEPER_PERK) || !s.supreme) return;
+  for (const [id, k] of Object.entries(kept)) {
+    const def = SUPREME_BY_ID[id];
+    const stage = keptArtStage(s, id);
+    if (!def || stage === 0) continue;
+    const own = s.supreme.owned[id];
+    if (!own) {
+      s.supreme.owned[id] = { stage, mastery: k.mastery };
+      delete s.supreme.trials[id];
+      if (!s.supreme.belted) s.supreme.belted = id;
+      g.log(`📿 Keeper of Legacies: ${def.name} wakes in you again, ${STAGE_NAMES[stage - 1] ?? ''}, its mastery whole.`, 'realm');
+      g.invalidate();
+    } else if (own.stage < stage || own.mastery < k.mastery) {
+      own.stage = Math.max(own.stage, stage);
+      own.mastery = Math.max(own.mastery, k.mastery);
+      g.invalidate();
+    }
   }
 }

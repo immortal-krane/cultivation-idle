@@ -34,7 +34,7 @@ import { examBlocker, examFor, examGradeName, examHeld, HALLMARK_SELL_MULT, join
 import { duration, fmt, fmtInt, pct, rarePct } from '../format';
 import { useGame } from '../useGame';
 import { muscleMemory } from '../../engine/systems/memory';
-import { pillStormChance, pillStormGift } from '../../engine/systems/fineCraft';
+import { byHandBatch, byHandProgress, mainWaitsForHand } from '../../engine/systems/handcraft';
 import { caughtHere } from '../../engine/systems/fishing';
 import { SkillGlyph } from '../art/Art';
 import './profession.css';
@@ -46,7 +46,7 @@ import { useGo } from '../go';
 import { useFocusRequest } from '../focus';
 import { ItemName, UpgradeTag } from '../ItemTip';
 import { CRAFT_JOB_MAX, MASTERED_COMPREHENSION } from '../../data/crafting';
-import { recipeKind, recipeKinds, recipeMatches } from '../recipeFind';
+import { byUnlockLevel, recipeKind, recipeKinds, recipeMatches } from '../recipeFind';
 import { CraftingSetup, FarmPanel, FormationSlots, GatherSetup, QualityPreview } from './ArtisanPanels';
 import { BeastPanel, DivinationPanel, PuppetPanel } from './M6Panels';
 import { EnchantingPanel } from '../EnchantingPanel';
@@ -118,7 +118,7 @@ export function SkillPage({ skill }: { skill: SkillId }) {
 
       <RefuseContext.Provider value={setHalt}>
         <ProfessionNow skill={skill} halt={shownHalt} />
-        {skill === 'alchemy' && <PillStormCard />}
+        <ByHandCard skill={skill} />
 
         {ownPanel}
 
@@ -575,7 +575,8 @@ function WorkQueue({ skill }: { skill: SkillId }) {
   });
   const [pick, setPick] = useState(restore?.actionId ?? '');
   const [qty, setQty] = useState(restore?.qty ?? 10);
-  const [mode, setMode] = useState<'times' | 'until'>(restore?.mode ?? 'times');
+  // Make by default (Alexandregd, 2026-12-10): so many of the product, doubles counted. Times as before when chosen.
+  const [mode, setMode] = useState<'times' | 'make' | 'until'>(restore?.mode ?? 'make');
   const [keep, setKeep] = useState(restore?.keep ?? 0);
   const chosen = open.some((a) => a.id === pick) ? pick : (open[0]?.id ?? '');
   const hasInputs = (SKILL_ACTIONS[chosen]?.inputs.length ?? 0) > 0;
@@ -584,7 +585,8 @@ function WorkQueue({ skill }: { skill: SkillId }) {
   // so a fold the player closes stays closed.
   const [trackedShort] = useState(() => {
     if (!restore || restore.back) return false;
-    const runs = restore.mode === 'until' ? runsToHold(s, restore.actionId, restore.qty) : restore.qty;
+    const per = Math.max(1, SKILL_ACTIONS[restore.actionId]?.outputs[0]?.qty ?? 1);
+    const runs = restore.mode === 'until' ? runsToHold(s, restore.actionId, restore.qty) : restore.mode === 'make' ? Math.ceil(restore.qty / per) : restore.qty;
     return runs > 0 && planBatch(s, restore.actionId, runs, restore.keep).lines.some((l) => l.short > 0 && l.depth === 0);
   });
   const adder = open.length > 0 && (
@@ -597,13 +599,14 @@ function WorkQueue({ skill }: { skill: SkillId }) {
             </option>
           ))}
         </select>
-        <select aria-label="How long" value={mode} onChange={(e) => setMode(e.target.value as 'times' | 'until')}>
+        <select aria-label="How long" value={mode} onChange={(e) => setMode(e.target.value as 'times' | 'make' | 'until')}>
+          <option value="make">make</option>
           <option value="times">times</option>
           <option value="until">until I hold</option>
         </select>
         <input
           type="number"
-          aria-label={mode === 'times' ? 'How many times' : 'How many to hold'}
+          aria-label={mode === 'times' ? 'How many times' : mode === 'make' ? 'How many to make' : 'How many to hold'}
           min={1}
           max={CRAFT_JOB_MAX}
           value={qty}
@@ -613,7 +616,7 @@ function WorkQueue({ skill }: { skill: SkillId }) {
         <button
           disabled={!chosen || !(qty >= 1)}
           onClick={() => {
-            game.queueCraft(chosen, qty, { ...(mode === 'until' ? { until: qty } : {}), ...(hasInputs && keep > 0 ? { keep } : {}) });
+            game.queueCraft(chosen, qty, { ...(mode === 'until' ? { until: qty } : mode === 'make' ? { make: qty } : {}), ...(hasInputs && keep > 0 ? { keep } : {}) });
             game.setLastRecipe(skill, { actionId: chosen, mode, qty, keep });
           }}
         >
@@ -629,7 +632,7 @@ function WorkQueue({ skill }: { skill: SkillId }) {
       )}
       {/* Spent for certain, then what may come out (the Foundations audit, 8 Dec 2026). */}
       {chosen && <CraftStakes actionId={chosen} mode={mode} qty={qty} />}
-      {chosen && <BatchPlan actionId={chosen} qty={mode === 'times' ? qty : null} hold={mode === 'until' ? qty : null} keep={hasInputs ? keep : 0} startOpen={!!restore?.back || trackedShort} />}
+      {chosen && <BatchPlan actionId={chosen} qty={mode === 'times' ? qty : null} hold={mode === 'until' ? qty : null} make={mode === 'make' ? qty : null} keep={hasInputs ? keep : 0} startOpen={!!restore?.back || trackedShort} />}
     </div>
   );
   return <ActivityQueue adder={adder} startOpen={trackedShort} />;
@@ -717,7 +720,7 @@ function bandsFor(actions: SkillActionDef[], level: number, realm: number): Band
     .sort(([a], [b]) => a - b)
     .map(([floor, list]) => ({
       floor,
-      actions: [...list].sort((a, b) => Number(open(b)) - Number(open(a))),
+      actions: byUnlockLevel(list, open),
       available: list.filter((a) => level >= a.level && open(a)).length,
       here: false,
     }));
@@ -935,33 +938,30 @@ function makersByOutput(): Record<string, SkillActionDef[]> {
 }
 
 /**
- * A Heaven-Grade pill's own tribulation (roadmap stage 58, systems/fineCraft.ts), waiting on the
- * Alchemy page until you stand through it or let it pass. Letting it pass costs nothing.
+ * A batch worked by hand at this craft's station in the cave abode (systems/handcraft.ts, JOLicorice),
+ * made beside the main work: how far it is, and setting it down from here. A pill's own tribulation
+ * waits at the cauldron, where the batch that called it came out.
  */
-function PillStormCard() {
+function ByHandCard({ skill }: { skill: SkillId }) {
   const game = useGame();
   const s = game.state;
-  const storm = s.crafting.pillStorm;
-  if (!storm) return null;
-  const name = ITEMS[storm.itemId]?.name ?? 'pill';
+  const by = byHandBatch(s, skill);
+  const storm = skill === 'alchemy' ? s.crafting.pillStorm : null;
+  if (!by && !storm) return null;
   return (
-    <section className="panel col stack-1 mb-3 prof-now" aria-label="A pill's tribulation" role="status">
-      <div className="prof-now-line">
-        <span>
-          <strong>⛈️ Clouds over your {name}</strong>
-        </span>
-        <span className="row">
-          <button className="primary small" onClick={() => game.answerPillStorm(true)}>
-            Stand through it
+    <section className="panel col stack-1 mb-3 prof-now" aria-label="Made by hand" role="status">
+      {by && (
+        <div className="prof-now-line">
+          <span>
+            By hand at your station: <strong>{by.name}</strong>, {pct(byHandProgress(game), 0)} done
+          </span>
+          <button className="small" onClick={() => game.stopByHand()}>
+            Set the {by.name} down
           </button>
-          <button className="small" onClick={() => game.answerPillStorm(false)}>
-            Let it pass
-          </button>
-        </span>
-      </div>
-      <span className="muted text-sm">
-        A {pct(pillStormChance(s), 0)} chance of {pillStormGift(storm.qty)} more. If a bolt gets through, one {name} is lost. Letting it pass costs nothing.
-      </span>
+        </div>
+      )}
+      {by && mainWaitsForHand(s) && <span className="text-sm">Your {SKILLS[skill].name} work waits until it is out.</span>}
+      {storm && <span className="text-sm">⛈️ Clouds wait over your {ITEMS[storm.itemId]?.name ?? 'pill'} at the cauldron in the cave abode. Stand through them or let them pass there.</span>}
     </section>
   );
 }

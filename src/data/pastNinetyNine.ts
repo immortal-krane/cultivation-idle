@@ -54,6 +54,7 @@ export const PAST_99_ITEMS: ItemDef[] = [
   { id: 'starcore_knife', name: 'Star-Core Carving Knife', category: 'tool', icon: '🔪', sellPrice: 40_000, description: 'It cuts along the lines the wood wanted to break on. (+80 puppetry quality)', tool: { kind: 'knife', quality: 80 } },
   { id: 'cloudsea_brush', name: 'Cloudsea Pine Brush', category: 'tool', icon: '🖌️', sellPrice: 40_000, description: 'Its strokes stay wet until the whole talisman is written. (+80 talisman quality)', tool: { kind: 'brush', quality: 80 } },
   { id: 'starcore_compass', name: 'Star-Core Array Compass', category: 'tool', icon: '🧭', sellPrice: 40_000, description: 'Its needle points at whatever the stars are watching. (+80 formation quality)', tool: { kind: 'compass', quality: 80 } },
+  { id: 'heaven_forge_flame', name: 'Heaven-Forge Flame', category: 'tool', icon: '🔥', sellPrice: 90_000, description: 'A flame that has burned since before the Jade Court kept ledgers. (+40 quality)', tool: { kind: 'flame', quality: 40 } },
 
   // ── Pills ──
   { id: 'cloudsea_marrow_pill', name: 'Cloudsea Marrow Pill', category: 'pill', icon: '☁️', sellPrice: 30_000, description: 'Qi from the sea of clouds, rolled into a pill. (+40% cultivation and +10% insight for 60 min)', pill: { toxicity: 18, buff: { id: 'cloudseaMarrow', name: 'Cloudsea Marrow', modifiers: [{ key: 'cultivationPct', value: 40 }, { key: 'insightPct', value: 10 }], durationSec: 3600 } } },

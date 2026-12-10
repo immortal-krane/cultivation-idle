@@ -1161,7 +1161,7 @@ function WorkerSlot({ index }: { index: number }) {
   const cannot = all.filter((a) => !workerCanTake(s, index, a.id).ok).sort((a, b) => a.level - b.level);
   const actions = [...can, ...cannot];
   const check = w.actionId ? workerActionCheck(s, index, w.actionId) : null;
-  const interval = def ? effectiveInterval(game, def) : 1;
+  const interval = def ? effectiveInterval(game, def, true) : 1;
   const empties = s.puppets.workers.slice(0, workerSlotCount(s)).filter((x) => !x.puppet).length;
   const spare = s.bank[w.puppet!] ?? 0;
   return (

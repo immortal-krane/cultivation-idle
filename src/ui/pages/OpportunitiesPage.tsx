@@ -14,7 +14,6 @@ import { PageGlyph } from '../art/Art';
 import { meetingArt, momentArt } from '../art/gameArt';
 import { deedOfKarma, deedOutlookLine } from '../../engine/systems/natures';
 import { HeirloomStats } from './LifeRecord';
-import { favourEncounterBlocker, favourEncounters, favourReady, HEAVEN_PERK } from '../../engine/systems/fortuneMarks';
 
 export function OpportunitiesPage() {
   const game = useGame();
@@ -56,9 +55,7 @@ export function OpportunitiesPage() {
               ⏳ {coming === 1 ? 'Someone from an earlier encounter is' : `${coming} people from earlier encounters are`} on the way back to you.
             </section>
           )}
-          <HeavensFavour />
-          {/* With the favour to spend, the page is not empty: "none await" under it read as a contradiction (the UI review, 2026-12-09). */}
-          {inbox.length === 0 && !favourOffered(game.state) && (
+          {inbox.length === 0 && (
             <section className="panel muted">No opportunities await. Keep meditating, gathering and fighting, fortune finds those who keep moving.</section>
           )}
 
@@ -87,44 +84,6 @@ export function OpportunitiesPage() {
         </Modal>
       )}
     </div>
-  );
-}
-
-/** Child of Heaven (Imprint Tree): once a realm, the next encounter chosen from three (systems/fortuneMarks.ts). */
-/** Heaven's Favour is unspent and has encounters to offer: the card below draws. */
-function favourOffered(s: ReturnType<typeof useGame>['state']): boolean {
-  return (s.legacy.perks[HEAVEN_PERK] ?? 0) > 0 && favourReady(s) && favourEncounters(s).length > 0;
-}
-
-function HeavensFavour() {
-  const game = useGame();
-  const s = game.state;
-  if (!favourOffered(s)) return null;
-  const offers = favourEncounters(s);
-  return (
-    <details className="panel mb-4">
-      <summary style={{ cursor: 'pointer' }}>
-        ☀️ <strong>Heaven’s Favour</strong> <span className="muted text-sm">is unspent in this realm: choose an encounter, or keep it for a boss drop on the Combat page.</span>
-      </summary>
-      <div className="row wrap mt-2" style={{ gap: 8 }}>
-        {offers.map((o) => {
-          const why = favourEncounterBlocker(s, o.id);
-          return (
-            <ConfirmButton
-              key={o.id}
-              className="small"
-              question={`Spend this realm’s Heaven’s Favour on ${o.title}? It comes to this page at once. The favour returns in the next realm.`}
-              confirm="Spend the favour"
-              onConfirm={() => game.callFavourEncounter(o.id)}
-              disabled={!!why}
-              title={why ?? undefined}
-            >
-              {o.icon} {o.title}
-            </ConfirmButton>
-          );
-        })}
-      </div>
-    </details>
   );
 }
 

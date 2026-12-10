@@ -56,3 +56,26 @@ export function techniqueEffects(t: TechniqueDef, eff = 1): string[] {
   if (t.flagCost) out.push(`Uses ${t.flagCost.qty}× ${ITEMS[t.flagCost.itemId]?.name ?? t.flagCost.itemId}.`);
   return out;
 }
+
+/**
+ * Damage as a share of your attack for each second of cooldown, from the same numbers the card shows:
+ * every strike counted, over the mastered cooldown, and over the base cooldown for "before mastery".
+ * A finisher's extra per resource spent is left out: the card's base is what it shows. Null for an art
+ * that deals no damage, or has no cooldown to divide by.
+ * @param eff what mastery multiplies its effect by
+ * @param cooldownMult what mastery multiplies its cooldown by
+ */
+export function damagePerSecond(t: TechniqueDef, eff = 1, cooldownMult = 1): { now: number; before: number } | null {
+  if (!t.damageMult || t.cooldownSec <= 0) return null;
+  const total = t.damageMult * (t.hits && t.hits > 1 ? t.hits : 1);
+  return { now: (total * eff * 100) / (t.cooldownSec * cooldownMult), before: (total * 100) / t.cooldownSec };
+}
+
+/** The card's one line: "38% of your attack a second (28% before mastery)". Null when there is nothing to say. */
+export function damagePerSecondLine(t: TechniqueDef, eff = 1, cooldownMult = 1): string | null {
+  const d = damagePerSecond(t, eff, cooldownMult);
+  if (!d) return null;
+  const now = Math.round(d.now);
+  const before = Math.round(d.before);
+  return `${now}% of your attack a second${now !== before ? ` (${before}% before mastery)` : ''}`;
+}

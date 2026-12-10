@@ -203,6 +203,9 @@
 /* When a page is both running and asking for you, the running pulse comes first and the dot sits
    beside it rather than shoving it off the row. */
 .nav-item .pulse + .nav-dot { margin-left: 0; }
+/* A dot beside a level: the dot takes the free space and the level stays at the row's right edge. */
+.nav-item .nav-dot + .lvl { margin-left: 0; }
+.nav-item .pulse + .nav-dot + .lvl { margin-left: auto; }
 
 .nav-item .pulse {
   width: 7px;
@@ -946,10 +949,23 @@ button.card:active:not(:disabled) { transform: none; }
 .modal {
   width: min(560px, 100%);
   max-height: 90vh;
-  overflow-y: auto;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+/* What the dialog holds scrolls here, under its title and Close, so a theme's wash over the frame
+   reaches the bottom of a long list. A little room at the sides keeps focus rings from being cut. */
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 -4px;
+  padding: 0 4px 2px;
 }
 
 /* ── Policies (docs/SPEC.md ("Compliance")) ─────── */

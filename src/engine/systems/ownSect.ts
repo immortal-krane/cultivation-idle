@@ -879,7 +879,7 @@ function runDay(ctx: GameContext, now: number, day: number, today = false): void
   sect.reputation = computeReputation(s);
 }
 
-/** Days between raids: a bigger name is hit more often, and a sect at war oftener still. */
+/** Days between raids: a bigger name is hit more often, and a sect at war more often still. */
 export function raidEvery(state: GameState): number {
   return Math.max(4, Math.round(raidIntervalDays(state.ownSect.reputation) * (enemies(state).length ? WAR_RAID_INTERVAL : 1)));
 }

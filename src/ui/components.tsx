@@ -123,7 +123,10 @@ export function Modal(props: {
           </button>
         )}
       </div>
-      {props.children}
+      {/* The list scrolls inside the frame, not the frame itself: the frame's theme wash (themes.css)
+          is laid over the frame, and when the frame scrolled it covered only the first screen of a
+          long list, and Moonlit Indigo stopped halfway down the away report (9thsliceofpie). */}
+      <div className="modal-body">{props.children}</div>
     </div>
   );
 

@@ -148,7 +148,7 @@ describe('a second path', () => {
     const own = g.state.player.activePath;
     for (const path of Object.keys(PATHS) as PathId[]) {
       if (path === own) continue;
-      const t = TECHNIQUE_LIST.find((x) => x.path === path && secondFits(x) && x.damageMult);
+      const t = TECHNIQUE_LIST.find((x) => x.path === path && secondFits(x) && x.damageMult && (x.realm ?? 0) <= SECOND_PATH_REALM && x.pathLevel <= 1);
       if (t) return { path, art: t.id };
     }
     throw new Error('no second path with a fitting art');
@@ -202,6 +202,34 @@ describe('a second path', () => {
     const before = s.paths[path].xp;
     killExperience(g, beast);
     expect(s.paths[path].xp - before).toBeCloseTo(beast.pathXp * SECOND_PATH_XP_SHARE * (1 + g.mods().pathXpPct / 100), 5);
+  });
+
+  it('offers a path\'s own ladder strike when the path needs no weapon (Five Elements Spellcraft)', () => {
+    const g = cultivator();
+    const s = g.state;
+    s.player.activePath = s.player.activePath === 'spell' ? 'poison' : s.player.activePath;
+    s.player.realm = 5;
+    const lance = TECHNIQUE_LIST.find((t) => t.path === 'spell' && t.name === 'Verdant Lance')!;
+    expect(lance).toBeTruthy();
+    expect(setSecondPath(g, 'spell')).toBe(true);
+    s.paths.spell.xp = 1e15;
+    if (!s.player.learnedTechniques.includes(lance.id)) s.player.learnedTechniques.push(lance.id);
+    expect(secondArts(s).map((t) => t.id)).toContain(lance.id);
+  });
+
+  it('keeps an art above your realm off the second belt', () => {
+    const g = cultivator();
+    const s = g.state;
+    const { path } = otherPath(g);
+    setSecondPath(g, path);
+    const high = TECHNIQUE_LIST.find((t) => t.path === path && secondFits(t) && t.damageMult && (t.realm ?? 0) > s.player.realm)!;
+    expect(high).toBeTruthy();
+    s.player.learnedTechniques.push(high.id);
+    expect(secondArts(s).map((t) => t.id)).not.toContain(high.id);
+    expect(setSecondBelt(s, 0, high.id)).toBe(false);
+    // Already belted from before the cap: it does not fire.
+    s.player.secondBelt[0] = high.id;
+    expect(secondBeltArts(s).map((t) => t.id)).not.toContain(high.id);
   });
 
   it('rests in a new life until it reaches the realm again', () => {

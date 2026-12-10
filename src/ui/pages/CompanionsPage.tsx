@@ -1,5 +1,6 @@
 import { RANK } from '../../data/palette';
-import { Fragment, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
+import { keepOrder } from '../keepOrder';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
 import { PATHS } from '../../data/combat';
@@ -84,13 +85,19 @@ export function CompanionsPage() {
   const courtable = COMPANIONS.filter((c) => c.id !== partner?.id && c.gender !== s.player.gender);
   // Whoever you are closest to comes first: the list is long enough now that the person you are
   // actually courting should not be somewhere in the middle of it.
-  const known = courtable.filter((c) => isKnown(s, c.id)).sort((a, b) => affinity(s, b.id) - affinity(s, a.id));
+  const knownNow = courtable.filter((c) => isKnown(s, c.id)).sort((a, b) => affinity(s, b.id) - affinity(s, a.id));
   const unmet = courtable.filter((c) => !isKnown(s, c.id));
   // Everyone else you know. They will never take the vow with you, but they can be friends, and a
   // friend is worth something now (data/friendship.ts).
-  const friends = COMPANIONS.filter((c) => c.id !== partner?.id && c.gender === s.player.gender && isKnown(s, c.id)).sort(
+  const friendsNow = COMPANIONS.filter((c) => c.id !== partner?.id && c.gender === s.player.gender && isKnown(s, c.id)).sort(
     (a, b) => affinity(s, b.id) - affinity(s, a.id),
   );
+  // The order you arrived with holds while you stay on the page: a gift or a trade that lifts someone a
+  // rank must not make the card jump from under your thumb. It is sorted again on the next visit.
+  const arrived = useRef<string[] | null>(null);
+  if (arrived.current === null) arrived.current = [...knownNow, ...friendsNow].map((c) => c.id);
+  const known = keepOrder(knownNow, arrived.current, (c) => c.id);
+  const friends = keepOrder(friendsNow, arrived.current, (c) => c.id);
 
   return (
     <div>
@@ -111,12 +118,12 @@ export function CompanionsPage() {
             Win someone’s heart with gifts, time together and the choices you make in Opportunities. At {VOW_AFFINITY} affinity you may propose the Dao vow.
             Rivals must first warm to you; wandering cultivators must first be met.
             {/* The next step, by name (the UI review, 2026-12-09): who is nearest the vow, and how near. */}
-            {known[0] && (
+            {knownNow[0] && (
               <>
                 {' '}
                 <span>
-                  Nearest the vow: <strong>{known[0].name}</strong>, {Math.floor(affinity(s, known[0].id))} of {VOW_AFFINITY} affinity
-                  {affinity(s, known[0].id) >= VOW_AFFINITY ? <span className="jade">, ready to be asked</span> : null}.
+                  Nearest the vow: <strong>{knownNow[0].name}</strong>, {Math.floor(affinity(s, knownNow[0].id))} of {VOW_AFFINITY} affinity
+                  {affinity(s, knownNow[0].id) >= VOW_AFFINITY ? <span className="jade">, ready to be asked</span> : null}.
                 </span>
               </>
             )}

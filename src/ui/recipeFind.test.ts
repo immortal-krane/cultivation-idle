@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ITEMS } from '../data/items';
 import { actionsForSkill } from '../data/skills';
-import { recipeKind, recipeKinds, recipeMatches } from './recipeFind';
+import { byUnlockLevel, recipeKind, recipeKinds, recipeMatches } from './recipeFind';
+import type { SkillActionDef } from '../data/types';
 
 describe('finding a recipe (XjoeCZ)', () => {
   it('sorts puppets by their work and weapons by what they are', () => {
@@ -49,5 +50,12 @@ describe('finding a recipe (XjoeCZ)', () => {
     gives('cultivation', (id) => !!ITEMS[id].pill?.cultivation);
     gives('lifespan', (id) => !!ITEMS[id].pill?.lifespan);
     gives('heal', (id) => !!ITEMS[id].pill?.heal);
+  });
+
+  it('lists recipes lowest level first, open ones before locked, ties in data order', () => {
+    const mk = (id: string, level: number, realmReq?: number) => ({ id, level, realmReq }) as unknown as SkillActionDef;
+    const list = [mk('c', 9), mk('a', 3), mk('locked', 1, 5), mk('b', 3), mk('d', 5)];
+    const out = byUnlockLevel(list, (x) => x.realmReq === undefined).map((x) => x.id);
+    expect(out).toEqual(['a', 'b', 'd', 'c', 'locked']);
   });
 });

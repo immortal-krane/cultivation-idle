@@ -179,7 +179,7 @@ export function declareWar(ctx: GameContext, sectId: string): boolean {
   r.regard = Math.min(r.regard + WAR_REGARD, WAR_REGARD);
   r.wins = 0;
   r.strikeDay = -1;
-  const text = `You declare war on the ${SECT_BY_ID[sectId].name}. Their raids will come oftener now.`;
+  const text = `You declare war on the ${SECT_BY_ID[sectId].name}. Their raids will come more often now.`;
   sectLog(ctx, text);
   ctx.log(`⚔️ ${text}`, 'danger');
   ctx.invalidate();

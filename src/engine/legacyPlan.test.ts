@@ -40,7 +40,8 @@ describe('the legacy bonuses together (F30)', () => {
 
 describe('the Imprint Tree route planner', () => {
   it('for every node, buying the planned route costs exactly what it says, in an order the tree allows', () => {
-    for (const node of TREE) {
+    // A node hidden until enough is engraved (Master of the 3000 Daos) is not on the board to plan for.
+    for (const node of TREE.filter((n) => !n.hiddenUntil)) {
       const g = made();
       g.state.legacy.imprints = 1e9;
       const route = imprintRoute(g.state, node.perk)!;

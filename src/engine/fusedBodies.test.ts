@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { ACQUIRED_BY_ID, FUSED_BODIES, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP } from '../data/physiques';
+import { ACQUIRED_BY_ID, FUSED_BODIES, PHYSIQUE_STAGE_NAMES, PHYSIQUE_TOP, STAGE_BONUS_FRACTION } from '../data/physiques';
 import { nextSkillTitle, skillTitle } from '../data/skills';
 import type { Element } from '../data/types';
 import { Game } from './game';
 import { createInitialState } from './state';
-import { fuseBlocker, slotsUsed } from './systems/physique';
+import { fuseBlocker, fuseChanges, slotsUsed } from './systems/physique';
 
 // Fused bodies (data/physiques.ts), physique grades, and profession titles (data/skills.ts).
 
@@ -73,6 +73,19 @@ describe('fused bodies', () => {
     g.beginForging('fireBody');
     g.state.physique.bodies.find((b) => b.id === 'fireBody')!.stage = PHYSIQUE_TOP;
     expect(fuseBlocker(g.state, 'magmaBody')).toMatch(/for this life/);
+  });
+
+  // The fusion card says which slot, form and benefit change (the Foundations audit, 8 Dec 2026).
+  it('says before fusing: one slot frees, both halves end, the fused body starts at its grade', () => {
+    const g = newGame();
+    forge(g, 'fireBody', 'woodBody');
+    const c = fuseChanges(g.state, 'phoenixBody');
+    expect(c.slotsBefore).toBe(2);
+    expect(c.slotsAfter).toBe(1);
+    expect(c.ends.map((e) => e.name).sort()).toEqual([ACQUIRED_BY_ID.fireBody.name, ACQUIRED_BY_ID.woodBody.name].sort());
+    const full = Math.round(STAGE_BONUS_FRACTION[PHYSIQUE_TOP] * 100);
+    expect(c.startsPct).toBe(full);
+    for (const e of c.ends) expect(e.pct).toBe(full);
   });
 });
 

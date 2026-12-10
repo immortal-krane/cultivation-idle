@@ -475,6 +475,8 @@ export function consumePill(g: GameContext, itemId: string, silent = false): boo
 }
 
 export const MEAL_BUFF_ID = 'meal';
+/** The share of your health a dish heals on top of its own under The Feast, the Dao of Cooking's unity (data/daoUnity.ts). */
+export const FEAST_HEAL_SHARE = 0.1;
 
 export function healAmount(itemId: string | null): number {
   const def = itemId ? ITEMS[itemId] : undefined;
@@ -509,7 +511,10 @@ export function consumeFood(g: GameContext, itemId: string, silent = false): boo
   if (!food || itemCount(s, itemId) <= 0) return false;
   removeItem(s, itemId, 1);
   const stats = playerStats(s, g.mods());
-  s.player.hp = atUnity(s, 'cooking') ? stats.maxHp : Math.min(stats.maxHp, s.player.hp + food.heal);
+  // The Feast (Dao of Cooking's unity): a dish heals its own amount and a tenth of your health. It healed
+  // to full, which made one Spirit Rice worth any healing pill in any fight; then three times the dish,
+  // which was nothing next to a late realm's health (both changed 2026-12-10).
+  s.player.hp = Math.min(stats.maxHp, s.player.hp + food.heal + (atUnity(s, 'cooking') ? stats.maxHp * FEAST_HEAL_SHARE : 0));
   // One meal at a time: a second dish's buff takes the place of the first, and says so (cerel had a
   // mooncake and a tea and could not tell why only one held).
   const before = s.buffs.find((b) => b.id === MEAL_BUFF_ID);

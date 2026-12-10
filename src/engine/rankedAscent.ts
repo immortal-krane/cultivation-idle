@@ -79,7 +79,7 @@ const BLOCKED = new Set([
   // The Imprint Tree's nodes of stage 69, each good once a life.
   'holdBreath', 'resumeBreath', 'answerDemon', 'setAsideSeed', 'readLetter', 'startTruthTrial', 'retargetAlmanac', 'answerIncense',
   // The Imprint rework of 2026-12-06: marks and choices a season's server does not replay.
-  'setHunt', 'setFavourBoss', 'callFavourEncounter',
+  'setHunt',
   'setDaoPriority', 'chooseEnlightened', 'chooseBreath', 'chooseBones', 'pinChair', 'inheritOwnSect', 'setRiddleAuto', 'prepareAnswer', 'setMindAuto', 'chooseNotebook', 'setOrder', 'chooseSignature', 'makeMasterwork', 'bindRobe', 'keepBank', 'chooseFork', 'makeAppointment', 'recallRoad', 'chooseForNext', 'chooseMeridians', 'choosePrivilege', 'answerRetreat', 'useRestStop', 'setReplant', 'setDawn', 'armSpare', 'bindWorkshop', 'chooseShape', 'markSparPartner', 'spar', 'salvage', 'setApprentice', 'strikeBargain', 'chooseCustomer', 'holdListing', 'buyHeld', 'sealHeirloom',
   // Named roots stay off until a season is made for them (the Spirit Roots plan).
   'awakenNamedRoot',

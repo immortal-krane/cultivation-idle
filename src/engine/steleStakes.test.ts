@@ -6,7 +6,7 @@ import { Game } from './game';
 import { deserialize, serialize } from './save';
 import { createInitialState } from './state';
 import { applyStanding, steleKey } from './systems/standing';
-import { challenge, hostileRival, REFUSE_KARMA, REFUSE_RELATION, refusalCost, tickStele } from './systems/stele';
+import { challenge, challengeAll, duelCooldown, hostileRival, REFUSE_KARMA, REFUSE_RELATION, refusalCost, tickStele } from './systems/stele';
 
 // Rival challenges and friendship (Zacksterkills, 2026-11-25): a Sworn Friend at +100 cut a
 // life-and-death challenge, and winning a challenge a rival had made dropped them from +27 to -3.
@@ -232,5 +232,32 @@ describe('lethal challenges already waiting', () => {
     g.state.stele.pending = { rivalId: id, stake: 'setback', atDay: 0 };
     tickStele(g);
     expect(g.state.stele.pending?.stake).toBe('setback');
+  });
+});
+
+describe('challenge all', () => {
+  it('starts from the weakest, stops at the first loss and fights nobody after', () => {
+    const g = game();
+    for (const r of RIVALS) g.state.rivals[r.id].setback = 0;
+    g.state.player.realm = 1;
+    const [b, a] = g.state.stele.order.slice(-2);
+    const r = challengeAll(g, 'nothing')!;
+    expect(r.won).toEqual([]);
+    expect(r.lostTo).toBe(a);
+    expect(duelCooldown(g.state, a)).toBeGreaterThan(0);
+    expect(duelCooldown(g.state, b)).toBe(0);
+  });
+
+  it('beats everyone when all are broken, and skips those on cooldown', () => {
+    const g = game();
+    for (const r of RIVALS) g.state.rivals[r.id].setback = 0.99;
+    g.state.player.realm = 14;
+    const first = g.state.stele.order[1];
+    g.state.rivals[first].lastDuelDay = Math.floor(g.state.time.worldSec / DAY_REAL_SEC);
+    const r = challengeAll(g, 'nothing')!;
+    expect(r.lostTo).toBeNull();
+    expect(r.skipped).toBe(1);
+    expect(r.won).not.toContain(first);
+    expect(r.won.length).toBeGreaterThan(0);
   });
 });

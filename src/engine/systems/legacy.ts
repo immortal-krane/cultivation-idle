@@ -29,7 +29,9 @@ import {
   PERKS,
   perkCost,
   REALM_IMPRINTS,
+  TREE,
   TREE_BY_PERK,
+  type TreeNode,
   VOLUNTARY_REALM_REQ,
   WISDOM_CAP,
   WISDOM_CAP_AGELESS,
@@ -637,6 +639,23 @@ export function birthPerks(state: GameState): BirthPerks {
   };
 }
 
+/** Dao Imprints engraved in all: what every rank held has cost. */
+export function imprintsInvested(state: GameState): number {
+  let sum = 0;
+  for (const perk of PERKS) for (let r = 0; r < perkRank(state, perk.id); r++) sum += perkCost(perk, r);
+  return sum;
+}
+
+/** Whether a node shows on the board: one held always does; a hidden one once enough is engraved. */
+export function nodeRevealed(state: GameState, node: TreeNode): boolean {
+  return !node.hiddenUntil || perkRank(state, node.perk) > 0 || imprintsInvested(state) >= node.hiddenUntil;
+}
+
+/** The nodes on the board now. */
+export function visibleTree(state: GameState): TreeNode[] {
+  return TREE.filter((n) => nodeRevealed(state, n));
+}
+
 export function perkBuyCheck(state: GameState, id: string): { ok: boolean; reason?: string; cost: number | null } {
   const perk = PERK_BY_ID[id];
   if (!perk) return { ok: false, reason: 'Unknown perk', cost: null };
@@ -647,6 +666,7 @@ export function perkBuyCheck(state: GameState, id: string): { ok: boolean; reaso
   // The imprint tree: a node grows from one nearer the soul, which must have a rank first. A rank
   // already held stands, so a perk bought before the tree existed can still be raised.
   const node = TREE_BY_PERK[id];
+  if (node && !nodeRevealed(state, node)) return { ok: false, reason: `Something stirs once ${node.hiddenUntil} imprints are engraved`, cost: null };
   if (node && rank === 0 && node.from.length) {
     const held = (p: string) => perkRank(state, p) > 0;
     // A keystone wants every node it grows from; any other node, one of them.

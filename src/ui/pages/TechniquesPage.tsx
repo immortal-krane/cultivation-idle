@@ -45,7 +45,7 @@ import { levelProgress } from '../../engine/xp';
 import { Bar, ElementTag, GradeTag, ModifierList, PageHeader, PageTabs } from '../components';
 import { usePageTab } from '../usePageTab';
 import { describeModifier, fmt, pct, pctDown } from '../format';
-import { techniqueEffects } from '../techniqueEffects';
+import { damagePerSecondLine, techniqueEffects } from '../techniqueEffects';
 import { useGame } from '../useGame';
 import { DaoFightPreview } from './DaoFightPreview'; // the Foundations audit, 8 Dec 2026
 import { PageGlyph } from '../art/Art';
@@ -55,7 +55,7 @@ import { FORM_TIER, FORM_USES, formable, FORMS, type FormKind } from '../../data
 import { formProgress, formsOffered, ownArts, slipBlocker } from '../../engine/systems/artForms';
 import { SLIP_COST, SLIP_TIER } from '../../data/jadeSlips';
 import { SECOND_BELT_SIZE, SECOND_PATH_REALM, SECOND_PATH_SHARE, SECOND_PATH_XP_SHARE } from '../../data/deeperFights';
-import { secondArts, secondPathChoices, secondPathOpen } from '../../engine/systems/secondPath';
+import { secondArts, secondArtsWaiting, secondPathChoices, secondPathOpen } from '../../engine/systems/secondPath';
 
 const PATH_ORDER: PathId[] = ['jian', 'dao', 'qiang', 'gun', 'bian', 'shan', 'quan', 'gong', 'kuilei', 'hua', 'shu', 'soul', 'spell', 'poison', 'formation'];
 
@@ -773,9 +773,12 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
             {t.flagCost && ` · ${t.flagCost.qty}× ${ITEMS[t.flagCost.itemId].name} (you hold ${fmt(itemCount(s, t.flagCost.itemId))})`}
             {t.ammo && AMMO[t.path] && ` · ${t.ammo} ${t.ammo === 1 ? AMMO[t.path]!.one : AMMO[t.path]!.many}`}
           </div>
+          {damagePerSecondLine(t, masteryEffectMult(tier), masteryCooldownMult(tier)) && (
+            <div className="faint text-xs">{damagePerSecondLine(t, masteryEffectMult(tier), masteryCooldownMult(tier))}</div>
+          )}
           <div className="spread text-xs">
             <span className={tier > 0 ? '' : 'faint'}>{MASTERY_TIERS[tier].name}</span>
-            <span className="faint">{tier > 0 && `effect ${pct(masteryEffectMult(tier) - 1)} · `}{uses} casts</span>
+            <span className="faint">{tier > 0 && `effect ${pct(masteryEffectMult(tier) - 1)} · `}{fmt(Math.floor(uses))} {Math.floor(uses) === 1 ? 'cast' : 'casts'}</span>
           </div>
           {next && <Bar kind="violet" value={uses - MASTERY_TIERS[tier].uses} max={next.uses - MASTERY_TIERS[tier].uses} />}
           <ArtMoments t={t} tier={tier} />
@@ -822,6 +825,7 @@ function SecondPathPanel() {
   }
   const second = p.secondPath && p.secondPath !== p.activePath ? p.secondPath : null;
   const arts = byGradeThenName(secondArts(s));
+  const waiting = second ? secondArtsWaiting(s) : [];
   const belt = p.secondBelt ?? [];
   return (
     <section className="panel col mb-4" style={{ gap: 6 }}>
@@ -856,6 +860,11 @@ function SecondPathPanel() {
         ) : (
           <span className="faint text-sm">No art of {PATHS[second].name} fits yet. Fight with it held and its level opens them.</span>
         ))}
+      {waiting.length > 0 && (
+        <span className="muted text-sm">
+          Known but not yet within reach, so they do not fire: {waiting.map((t) => `${t.name} (${REALMS[t.realm ?? 0].name}, level ${t.pathLevel})`).join(', ')}.
+        </span>
+      )}
     </section>
   );
 }
@@ -1030,6 +1039,8 @@ export function InheritanceCard({ def, onMessage }: { def: SupremeArtDef; onMess
   const reachable = s.player.realm >= def.realm;
   const blocked = trialBlocker(game, def.id);
   const { stages } = potentialOf(def);
+  // Keeper of Legacies: an art a past life held, sealed until its realm (systems/legacyPassive.ts).
+  const kept = (s.legacy.perks.keeperOfLegacies ?? 0) > 0 ? s.legacy.marks?.keptArts?.[def.id] : undefined;
   return (
     <div className={`card col ${own ? 'active' : reachable ? '' : 'locked'}`} style={{ gap: 4 }}>
       <div className="spread">
@@ -1073,6 +1084,8 @@ export function InheritanceCard({ def, onMessage }: { def: SupremeArtDef; onMess
           </button>
           {blocked && <span className="faint text-xs">{blocked}</span>}
         </>
+      ) : kept ? (
+        <span className="text-xs">📿 Sealed by Keeper of Legacies: it wakes at {realmTitle(def.realm)}, {stageName(kept.stage)}, its mastery whole.</span>
       ) : (
         <span className="faint text-xs">Its inheritance has not shown itself to you yet.</span>
       )}

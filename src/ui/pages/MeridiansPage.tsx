@@ -17,6 +17,24 @@ import { PageGlyph } from '../art/Art';
 
 const MINOR_POINTS = Object.keys(MINOR_BENEFITS);
 
+/** Whether the opened-acupoints fold is left open, kept in this browser (a per-device choice, not the save). */
+const OPENED_FOLD_KEY = 'ascendant-dao:meridians-opened-fold';
+function rememberedOpen(): boolean {
+  try {
+    return localStorage.getItem(OPENED_FOLD_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+function rememberOpen(open: boolean) {
+  try {
+    if (open) localStorage.setItem(OPENED_FOLD_KEY, '1');
+    else localStorage.removeItem(OPENED_FOLD_KEY);
+  } catch {
+    // Private windows refuse storage; the fold just is not remembered.
+  }
+}
+
 export function MeridiansPage() {
   const game = useGame();
   const s = game.state;
@@ -120,7 +138,7 @@ export function MeridiansPage() {
             </div>
             {/* A phone: the finished ones folded away, so the unfinished are what you see. */}
             {opened > 0 && (
-              <details>
+              <details open={rememberedOpen()} onToggle={(e) => rememberOpen(e.currentTarget.open)}>
                 <summary className="text-sm" style={{ cursor: 'pointer' }}>
                   {opened} opened
                 </summary>

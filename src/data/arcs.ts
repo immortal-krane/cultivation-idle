@@ -36,7 +36,7 @@ export const AGE_ERAS = 4;
 export const AGES: AgeDef[] = [
   { id: 'golden', name: 'A Golden Age', icon: '🌞', says: 'The sects are at peace, the roads are safe and the granaries full. Cultivation comes easier, and the demons keep to the dark.', cultivationPct: 5, invasionGap: 1.5, demonShare: 0.3, taxMult: 1.25, pretenderGap: 1.5 },
   { id: 'waning', name: 'The Age Waning', icon: '🌇', says: 'The good years are ending, and everyone can feel it. Nothing has gone wrong yet.', cultivationPct: 0, invasionGap: 1, demonShare: 0.5, taxMult: 1, pretenderGap: 1 },
-  { id: 'decline', name: 'An Age of Decline', icon: '🌑', says: 'Qi thins, harvests fail and cultivators turn demonic for want of anything better. Invasions come oftener, and more of them are demons; thrones change hands.', cultivationPct: -5, invasionGap: 0.7, demonShare: 0.75, taxMult: 0.75, pretenderGap: 0.5 },
+  { id: 'decline', name: 'An Age of Decline', icon: '🌑', says: 'Qi thins, harvests fail and cultivators turn demonic for want of anything better. Invasions come more often, and more of them are demons; thrones change hands.', cultivationPct: -5, invasionGap: 0.7, demonShare: 0.75, taxMult: 0.75, pretenderGap: 0.5 },
   { id: 'recovering', name: 'The Age Recovering', icon: '🌄', says: 'The worst is over. People are planting again, and some of them are planting sects.', cultivationPct: 2, invasionGap: 1, demonShare: 0.5, taxMult: 1, pretenderGap: 1 },
 ];
 

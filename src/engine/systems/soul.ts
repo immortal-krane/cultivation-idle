@@ -1,6 +1,7 @@
 import { METHOD_RANKS_PER_REALM } from '../../data/bodyRoad';
 import { heldText, roadHeld } from './routes';
-import { TYRANTS_FRAME_ID } from '../../data/roots';
+import { PHYSIQUES, TYRANTS_FRAME_ID } from '../../data/roots';
+import { HEAVEN_RANK, rankDef } from '../../data/physiqueRanks';
 import { abilityValue } from './daoAbilities';
 import { BODY_METHOD_BY, PATH_METHOD_OFF_PATH } from '../../data/bodyMethods';
 import { TECHNIQUES } from '../../data/combat';
@@ -85,10 +86,26 @@ export function soulSealedByBody(state: GameState): boolean {
   return state.player.physique === TYRANTS_FRAME_ID;
 }
 
+/**
+ * The exact block when the body seals the Soul Road, and what lifts it (the Foundations audit, 8 Dec
+ * 2026): the body by name, and the rank trial past Heaven that trades it for another, with its realm.
+ */
+export function soulSealDetail(state: GameState): { body: string; lift: string } | null {
+  if (!soulSealedByBody(state)) return null;
+  const body = PHYSIQUES.find((p) => p.id === TYRANTS_FRAME_ID)?.name ?? 'Tyrant’s Frame';
+  const next = rankDef(HEAVEN_RANK + 1);
+  const ready = state.player.realm >= next.realmReq;
+  return {
+    body,
+    lift: `Climb the body to the ${next.name} rank on the Body page: choose a ${next.name} physique, temper it and pass its trial${ready ? ', open to you now' : `, open from ${realmTitle(next.realmReq)}`}. The new body leaves the ${body} and its seal behind.`,
+  };
+}
+
 /** Why the soul is closed to you, in a sentence. */
 export function soulClosedReason(state: GameState): string {
-  return soulSealedByBody(state)
-    ? 'Your Tyrant’s Frame keeps the soul shut. It opens if the body climbs past the Heaven rank.'
+  const seal = soulSealDetail(state);
+  return seal
+    ? `Your ${seal.body}, a Heaven-rank body, keeps the Soul Road shut. ${seal.lift}`
     : `The soul is not yours to sit with until ${realmTitle(SOUL_REALM)}.`;
 }
 
@@ -148,6 +165,24 @@ export function deepHoursFunded(state: GameState): number {
   const rank = Math.max(1, state.soul.rank);
   const perSec = soulRate(state) * essencePerForce(rank) * treeEssenceMult(state);
   return perSec > 0 ? (spendableEssence(state) - state.soul.owed) / perSec / 3600 : 0;
+}
+
+/**
+ * Still against Deep for the stage under way, side by side (the Foundations audit, 8 Dec 2026): how
+ * long each takes, the Essence Deep would burn, and how long what you hold above the reserve keeps
+ * Deep going. Null before the soul is sensed or at a stage's peak.
+ */
+export function sittingCompare(state: GameState): { stillSec: number; deepSec: number; deepEssence: number; fundedSec: number } | null {
+  const rank = Math.max(1, state.soul.rank);
+  const left = Math.max(0, stageForce(rank) - state.soul.force);
+  const rate = soulRate(state);
+  if (state.soul.rank < 1 || left <= 0 || rate <= 0) return null;
+  return {
+    stillSec: left / rate / STILL_PACE,
+    deepSec: left / rate,
+    deepEssence: Math.ceil(left * essencePerForce(rank) * treeEssenceMult(state)),
+    fundedSec: Math.max(0, deepHoursFunded(state) * 3600),
+  };
 }
 
 /**
@@ -272,6 +307,12 @@ export function tickSoul(g: GameContext, dt: number): void {
   const deep = !full && sittingDeep(st);
   const change = deep ? (s.incense ? 0 : DEEP_CLARITY_PER_SEC) : STILL_CLARITY_PER_SEC;
   s.clarity = Math.max(0, Math.min(CLARITY_MAX, s.clarity + change * dt));
+  // The Sea is clouded through: Deep gives way to Still by itself, so Clarity can climb back.
+  if (s.deep && s.clarity <= 0 && !s.incense) {
+    s.deep = false;
+    g.log('👁️ Your Clarity is gone. You sit Still instead of Deep until the Sea clears.', 'info');
+    g.invalidate();
+  }
   if (!full) addSoulForce(g, sitForce(g, dt));
   advanceFront(g);
 }
@@ -504,7 +545,13 @@ export function steadySoul(g: GameContext): boolean {
   return true;
 }
 
+/** Why Deep Contemplation cannot be chosen now, or null: it clouds the Sea, so it needs some Clarity left. */
+export function deepBlocker(state: GameState): string | null {
+  return state.soul.clarity <= 0 ? 'Your Clarity is 0: Deep Contemplation would cloud the Sea further. Sit Still until it clears.' : null;
+}
+
 export function setSoulDeep(g: GameContext, deep: boolean): void {
+  if (deep && deepBlocker(g.state)) return;
   g.state.soul.deep = deep;
   g.invalidate();
 }

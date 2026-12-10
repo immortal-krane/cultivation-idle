@@ -283,6 +283,19 @@ function monsterScale(floor: number, guardian: boolean): number {
   return guardian ? GUARDIAN_SCALE : 1 + MONSTER_SCALE_PER_FLOOR * (floor - 1);
 }
 
+/**
+ * What a fight's odds count, said under the choices (NorrynNovis saw 0% against a guardian beaten
+ * every time, 2026-12-10). The odds are an estimate from trial fights of the two sides' power; the
+ * math is unchanged, only said.
+ */
+export const FIGHT_ODDS_NOTE =
+  'Fight odds are an estimate from trial fights of your power against theirs: attack, defence, speed, accuracy and evasion, critical strikes, and your vitality as it stands. Sustain such as lifesteal and regeneration is not counted.';
+
+/** The note for a floor that offers a fight, or null. */
+export function fightOddsNote(type: string): string | null {
+  return type === 'beast' || type === 'guardian' || type === 'rival' ? FIGHT_ODDS_NOTE : null;
+}
+
 export interface FloorChoice {
   id: string;
   label: string;

@@ -108,7 +108,7 @@ export const DUNGEONS: DungeonDef[] = [
     description: 'A sunken arena in the Golden Wastes where one champion has never lost. Everyone who tried is still in the stands, gilded.',
     monsters: ['goldBlindPilgrim', 'gildedRevenant', 'moltenTally', 'glassDuellist', 'sunSwornLion', 'theUndefeated'],
     entryStones: 4_300_000_000,
-    chest: { stones: [6_000_000_000, 10_500_000_000], loot: [{ itemId: 'beast_core_6', min: 2, max: 4, chance: 1 }, { itemId: 'void_iron', min: 5, max: 9, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.08 }, { itemId: 'heaven_defying_fruit', min: 1, max: 1, chance: 0.05 }] },
+    chest: { stones: [6_000_000_000, 10_500_000_000], loot: [{ itemId: 'beast_core_6', min: 2, max: 4, chance: 1 }, { itemId: 'void_iron', min: 5, max: 9, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.08 }, { itemId: 'heaven_defying_fruit', min: 1, max: 1, chance: 0.05 }, { itemId: 'heaven_forge_flame', min: 1, max: 1, chance: 0.08 }] },
     firstClear: [{ itemId: 'dao_seed_lightning', qty: 1 }],
   },
   {
@@ -116,7 +116,7 @@ export const DUNGEONS: DungeonDef[] = [
     description: 'An Immortal King’s court on the Throne of Ages, where nobody has grown a day older in ten thousand years and nobody has been allowed to leave.',
     monsters: ['throneShadow', 'consortSBlade', 'agelessConcubine', 'borderHerald', 'skyHoundOfTheKing', 'anImmortalKing'],
     entryStones: 62_000_000_000,
-    chest: { stones: [87_000_000_000, 150_000_000_000], loot: [{ itemId: 'beast_core_7', min: 2, max: 4, chance: 1 }, { itemId: 'dao_fragment', min: 3, max: 6, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.1 }, { itemId: 'heaven_defying_fruit', min: 1, max: 1, chance: 0.06 }] },
+    chest: { stones: [87_000_000_000, 150_000_000_000], loot: [{ itemId: 'beast_core_7', min: 2, max: 4, chance: 1 }, { itemId: 'dao_fragment', min: 3, max: 6, chance: 1 }, { itemId: 'immortal_peach_pill', min: 1, max: 1, chance: 0.1 }, { itemId: 'heaven_defying_fruit', min: 1, max: 1, chance: 0.06 }, { itemId: 'heaven_forge_flame', min: 1, max: 1, chance: 0.1 }] },
     firstClear: [{ itemId: 'dao_seed_metal', qty: 1 }],
   },
   {

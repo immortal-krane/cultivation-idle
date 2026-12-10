@@ -94,6 +94,9 @@ export function harmonyHeld(root: SpiritRoot, manualId: string): boolean {
   return !!MANUALS[manualId]?.harmony && !manualRequirement(root, manualId);
 }
 
+/** What a neutral manual (no element of its own) gains for each element held in your spirit root. */
+export const NEUTRAL_PER_ELEMENT = 0.05;
+
 export function manualRequirement(root: SpiritRoot, manualId: string): string | null {
   const manual = MANUALS[manualId];
   if (!manual?.elements?.length) return null;
@@ -131,7 +134,14 @@ export function manualCompatibility(root: SpiritRoot, manualId: string, named: '
     };
   }
 
-  if (!manual?.element) return { mult: 1, label: 'Neutral manual' };
+  if (!manual?.element) {
+    // A neutral manual draws a little on every element your root holds (a player's suggestion,
+    // approved 2026-12-10): +0.05 for each. Never near a matched manual's ×1.5.
+    const held = new Set(root.elements.map((e) => baseOf(e.element))).size;
+    if (!held) return { mult: 1, label: 'Neutral manual' };
+    const mult = 1 + NEUTRAL_PER_ELEMENT * held;
+    return { mult, label: `Neutral manual: +${NEUTRAL_PER_ELEMENT} for each of your ${held} root ${held === 1 ? 'element' : 'elements'}` };
+  }
   const roots = root.elements.map((e) => baseOf(e.element));
   if (roots.includes(manual.element)) return { mult: match, label: `Matches your spirit root${named === 'void' ? ' (×1.25, held loosely by your Void Root)' : ''}` };
   // A Returning Origin Root carries an element back from a former life, for matching only (systems/namedRoots.ts).

@@ -17,6 +17,7 @@ import {
 } from './systems/autoBuffs';
 import { addItem, itemCount } from './systems/inventory';
 import { INCENSE_ID } from '../data/soul';
+import { SECLUSION_TERMS } from '../data/seclusion';
 
 // Durendal, 2026-11-20: keep cultivation pills and talismans up while meditating, by themselves.
 
@@ -97,6 +98,25 @@ describe('keeping a bonus up while meditating', () => {
     tickAutoBuffs(g);
     expect(itemCount(s, 'craft_treatise')).toBe(1);
     expect(autoBuffStatus(g, 'craft_treatise').label).toBe('Buff active');
+  });
+
+  it('counts a seclusion sealed in for the soul as nurturing it, so kept-up incense is lit there', () => {
+    const g = game();
+    const s = g.state;
+    s.soul.rank = 1;
+    s.soul.stage = 0;
+    s.soul.force = 0;
+    addItem(s, INCENSE_ID, 2);
+    expect(toggleAutoBuff(g, INCENSE_ID)).toBe(true);
+    // Sealed in for qi: still waits for the soul.
+    s.seclusion.termId = SECLUSION_TERMS[0].id;
+    s.seclusion.focus = 'qi';
+    expect(autoBuffStatus(g, INCENSE_ID).label).toBe('Waits for soul nurturing');
+    s.seclusion.focus = 'soul';
+    expect(autoBuffStatus(g, INCENSE_ID).label).toBe('Lit now');
+    tickAutoBuffs(g);
+    expect(s.soul.incense).toBe(true);
+    expect(itemCount(s, INCENSE_ID)).toBe(1);
   });
 
   it('lights kept-up incense again as each stage of the soul begins (Juria)', () => {

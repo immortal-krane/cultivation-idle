@@ -3,10 +3,10 @@ import { workshopPace } from './imprintExtras';
 import { magmaForgeSpeedPct, onBrewed, onForged } from './namedRoots';
 import { almanacGather, noteLostRecipe } from './carryRecords';
 import { ALMANAC_CHANCE } from '../../data/imprints';
-import { craftJobCheck, deferJob, finishJob, queueRunning, runningJob } from './activityQueue';
+import { craftJobCheck, craftMark, craftRunDone, deferJob, finishJob, jobDoneLine, queueRunning, runningJob } from './activityQueue';
 import { cauldronFiner } from './races';
 import { gatherToolBonus } from './enchanting';
-import { takeHand } from './handcraft';
+import { mainWaitsForHand, takeHand } from './handcraft';
 import { forgeInto, spendWorkedIn, workedIn } from './refined';
 import { catchFish } from './fishing';
 import { fireLawLift } from './daoLaws';
@@ -31,7 +31,6 @@ import { addItem, haveForCost, payCost } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { gatherTimeBonusPct } from './time';
 import { skillCatchUp } from './memory';
-import { amount } from '../numText';
 
 /**
  * How high a profession can climb at your realm (data/skills.ts, professionCap): past 99 in the
@@ -52,7 +51,8 @@ export function comprehension(state: GameState, def: SkillActionDef): number {
   return comprehensionFromXp(state.skills[def.skill].comprehension[def.id] ?? 0);
 }
 
-export function effectiveInterval(g: GameContext, def: SkillActionDef): number {
+/** `helper`: a puppet or apprentice at work, who keeps the Steady pace whatever craft speed you set. */
+export function effectiveInterval(g: GameContext, def: SkillActionDef, helper = false): number {
   const c = comprehension(g.state, def);
   // Hands of a Hundred Years (data/lifespan.ts) multiplies on its own, as Life Fire does for qi.
   const more = 1 + Math.max(0, g.mods().skillSpeedMorePct) / 100;
@@ -61,10 +61,15 @@ export function effectiveInterval(g: GameContext, def: SkillActionDef): number {
   // A Magma Root's heat quickens the forge (systems/namedRoots.ts).
   const heat = def.skill === 'forging' ? 1 + magmaForgeSpeedPct(g.state) / 100 : 1;
   // A Day at the Kiln (Imprint Tree): a quarter faster after five of the recipe in a row.
-  const sec = (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def)) / held / heat / kilnPace(g.state, def) / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct + gatherToolBonus(g.state, def.skill).speedPct) / 100) / more;
+  const sec = (def.intervalSec * (1 - c * 0.002) * craftTimeMult(g.state, def, helper)) / held / heat / kilnPace(g.state, def) / (1 + (g.mods().skillSpeedPct + professionLevelBonus(g.state, def.skill).speedPct + gatherToolBonus(g.state, def.skill).speedPct) / 100) / more;
   // Dao in the Workshop (Imprint Tree): its own factor, and never under a second.
   const pace = workshopPace(g.state, def.skill);
   return pace < 1 ? Math.min(sec, Math.max(1, sec * pace)) : sec;
+}
+
+/** Crafts that can keep their materials: every artisan profession, and Beast Taming's feed (its kind is 'passive' for the page, but mixing feed is a craft). */
+export function keepsMaterials(skill: SkillId): boolean {
+  return SKILLS[skill].kind === 'artisan' || skill === 'beastTaming';
 }
 
 /** The most a double haul or kept ingredients can be: past it the share turns into overflowChance. */
@@ -101,7 +106,7 @@ export const CLOCKWORK_CHANCE = 0.05;
  * promise: what the stock surely covers is runsToHold (batchPlan.ts). Artisan crafts only.
  */
 export function preserveChances(g: GameContext, def: SkillActionDef): { manual: number; queued: number; clockwork: number } {
-  if (SKILLS[def.skill].kind !== 'artisan') return { manual: 0, queued: 0, clockwork: 0 };
+  if (!keepsMaterials(def.skill)) return { manual: 0, queued: 0, clockwork: 0 };
   const ordinary = bonusChance(g, def);
   const clockwork = atUnity(g.state, 'order') ? CLOCKWORK_CHANCE : 0;
   return { manual: ordinary, queued: 1 - (1 - ordinary) * (1 - clockwork), clockwork };
@@ -295,8 +300,9 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
   // Past the cap: a third, rolled only on a double, so the page's two chances read as at least x2 and x3.
   const third = bonus && chance(s.rng, overflowChance(g, def) / BONUS_CAP);
   // Clockwork: now and then the queue makes one from nothing.
-  const clockwork = kind === 'artisan' && atUnity(s, 'order') && queueRunning(s) && chance(s.rng, CLOCKWORK_CHANCE);
-  if (!(kind === 'artisan' && bonus) && !clockwork) {
+  const keeps = keepsMaterials(def.skill);
+  const clockwork = keeps && atUnity(s, 'order') && queueRunning(s) && chance(s.rng, CLOCKWORK_CHANCE);
+  if (!(keeps && bonus) && !clockwork) {
     for (const input of def.inputs) payCost(s, input.itemId, marginQty(s, def, input));
   }
   // Grandmother Ye's furnace (systems/favours.ts): the next pill she refines for you cannot fail.
@@ -335,7 +341,7 @@ export function completeAction(g: GameContext, def: SkillActionDef): boolean {
     // A breakthrough pill of your own brewing, for the deed a realm's peak may ask (systems/peak.ts).
     const forRealm = ITEMS[out.itemId]?.pill?.breakthroughRealm;
     if (forRealm !== undefined) addStat(s, `brewedBreakthrough_${forRealm}`);
-    const haul = kind === 'gathering' && bonus ? (third ? 3 : 2) : kind === 'artisan' && third ? 2 : 1;
+    const haul = kind === 'gathering' && bonus ? (third ? 3 : 2) : keeps && third ? 2 : 1;
     const qty = (out.chance === undefined ? out.qty * haul : out.qty) * (twice && out.chance === undefined ? 2 : 1);
     let itemId = out.itemId;
     if (isQualitySkill(def.skill) && out.chance === undefined && isGraded(out.itemId)) {
@@ -464,6 +470,8 @@ export function tickSkill(g: GameContext, dt: number): void {
     g.state.action = null;
     return;
   }
+  // A batch of the same craft by hand has its station (systems/handcraft.ts): this waits until it is out.
+  if (mainWaitsForHand(g.state)) return;
   // The queue's first job, when the queue is what started this.
   const running = runningJob(g.state);
   const job = running?.kind === 'craft' ? running : null;
@@ -475,7 +483,7 @@ export function tickSkill(g: GameContext, dt: number): void {
     if (job) {
       const check = craftJobCheck(g.state, job);
       if (check === 'done') {
-        finishJob(g, `${def.name} done: you hold ${amount(job.until!)}.`);
+        finishJob(g, jobDoneLine(job));
         return;
       }
       if (check) {
@@ -486,13 +494,19 @@ export function tickSkill(g: GameContext, dt: number): void {
     // A mastered recipe is made two at a time, when there is enough for two (XjoeCZ), and the
     // queue's job has two left to make and no reserve to keep.
     const room = job ? job.qty - job.made : Infinity;
+    // Make counts what lands in the bag (activityQueue.ts, craftRunDone), so each run is marked first.
+    let mark = craftMark(g.state, job);
     if (room >= 2 && !job?.keep && madeTwoAtATime(g.state, def) && canPerform(g.state, def).ok && hasForTwo(g.state, def) && completeAction(g, def) && job) {
-      job.made++;
+      if (craftRunDone(g.state, job, mark)) {
+        finishJob(g, jobDoneLine(job));
+        return;
+      }
+      mark = craftMark(g.state, job);
       // The first of the pair may already hold enough: asked again, so the second is not spent on
       // stock nobody wanted (the idle audit, 2026-12-06: a goal of two made four).
       const again = craftJobCheck(g.state, job);
       if (again === 'done') {
-        finishJob(g, `${def.name} done: you hold ${amount(job.until!)}.`);
+        finishJob(g, jobDoneLine(job));
         return;
       }
       if (again) {
@@ -507,8 +521,8 @@ export function tickSkill(g: GameContext, dt: number): void {
       else backToMeditation(g);
       return;
     }
-    if (job && ++job.made >= job.qty) {
-      finishJob(g, `${def.name} done, ${amount(job.qty)} times.`);
+    if (job && craftRunDone(g.state, job, mark)) {
+      finishJob(g, jobDoneLine(job));
       return;
     }
     interval = effectiveInterval(g, def);

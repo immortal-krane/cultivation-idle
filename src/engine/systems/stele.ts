@@ -276,6 +276,51 @@ export function challenge(ctx: GameContext, rivalId: string, stake: StakeKind, a
   return { won: result.won, rankBefore, rankAfter, text: `${margin} ${detail}`, blows: result.blows ?? [] };
 }
 
+export interface ChallengeAllOutcome {
+  /** Rivals beaten, in the order fought. */
+  won: string[];
+  /** The rival who beat you, which ended the run (null if none did). */
+  lostTo: string | null;
+  /** Rivals passed over because a single challenge would have been refused. */
+  skipped: number;
+  /** The last bout fought, to be watched. */
+  last: DuelOutcome | null;
+  rankBefore: number;
+  rankAfter: number;
+}
+
+/**
+ * Challenge every rival on the slab, top to bottom as it stood when you began, one bout after another,
+ * and stop at the first loss. A rival who would refuse a single challenge (cooldown, mending, purse,
+ * your own stones) is passed over; the same rules and costs apply to each bout. Null if nobody could
+ * be challenged at all.
+ */
+export function challengeAll(ctx: GameContext, stake: StakeKind): ChallengeAllOutcome | null {
+  const s = ctx.state;
+  // The weakest first, from the foot of the slab up: a run that stops at the first loss wins the most that way.
+  const ids = steleOrder(s, ctx).filter((id) => id !== 'you').reverse();
+  const out: ChallengeAllOutcome = { won: [], lostTo: null, skipped: 0, last: null, rankBefore: playerRank(s), rankAfter: playerRank(s) };
+  for (const id of ids) {
+    if (duelBlocker(s, id, stake)) {
+      out.skipped++;
+      continue;
+    }
+    const r = challenge(ctx, id, stake);
+    if (!r) {
+      out.skipped++;
+      continue;
+    }
+    out.last = r;
+    if (!r.won) {
+      out.lostTo = id;
+      break;
+    }
+    out.won.push(id);
+  }
+  out.rankAfter = playerRank(s);
+  return out.last ? out : null;
+}
+
 // ── The slab moving without you ──────────────────────────────────────
 
 /**

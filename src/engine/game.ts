@@ -23,7 +23,7 @@ import { applyStanding, setStanding } from './systems/standing';
 import { toggleRemindMe } from './systems/reminders';
 import { autoFetters, hideFromHeaven, standUnfettered, strikeFetter } from './systems/fetters';
 import { stageRequirement } from '../data/realms';
-import { tendByHand } from './systems/handcraft';
+import { startByHand, stopByHand, tendByHand, tickByHand } from './systems/handcraft';
 import { letPillStormPass, pushHand, standPillStorm } from './systems/fineCraft';
 import { brewInvention, setWorkedIn } from './systems/refined';
 import { startStudy, stopStudy, tickStudy, type StudyMode } from './systems/study';
@@ -163,7 +163,7 @@ import { earnHallReward, payHallGift, setHallLevel } from './systems/sectHall';
 import { carryChoose, type CarryChoice } from './systems/carry';
 import type { IncenseAnswer } from '../data/carry';
 import { answerIncense, readLetter, retargetAlmanac, setAsideSeed, visitDisciple } from './systems/carryVisits';
-import { callFavourEncounter, setFavourBoss, setHunt } from './systems/fortuneMarks';
+import { setHunt } from './systems/fortuneMarks';
 import { buyPerk, checkLifespan, chooseEcho, chooseHandsKept, chooseVow, endLife, rebirthState, voluntaryCheck, burnLife, drawEssence, turnHourglass } from './systems/legacy';
 import { beginTutorial, markAnnounced, markIntroSeen, PROLOGUE_INTRO, seedTutorial } from './systems/tutorial';
 import {
@@ -200,7 +200,7 @@ import {
   tickLineage,
 } from './systems/lineage';
 import { purge, tickResistance } from './systems/resistance';
-import { answerChallenge, challenge, placeBet, tickStele, withdrawBet, type ChallengeAnswer, type DuelOutcome } from './systems/stele';
+import { answerChallenge, challenge, challengeAll, placeBet, tickStele, withdrawBet, type ChallengeAllOutcome, type ChallengeAnswer, type DuelOutcome } from './systems/stele';
 import { tickRivalChase, type DuelResult } from './systems/rivals';
 import { bindNatal, releaseNatal, temperNatal } from './systems/natal';
 import { setAutoBuffPause, tickAutoBuffs, toggleAutoBuff } from './systems/autoBuffs';
@@ -686,6 +686,8 @@ export class Game implements GameContext {
       else if (s.action?.type === 'nurtureSoul') tickSoul(this, dt);
       else if (s.action?.type === 'refineDantian') tickRefining(this, dt);
     });
+    // A batch worked by hand at its station cooks beside the main work (systems/handcraft.ts).
+    this.guard('tickByHand', () => tickByHand(this, dt));
     this.guard('tickQueue', () => tickQueue(this, dt, queueWasRunning));
     // An activity that stopped by itself (a body tempered as far as it goes, a soul at its peak, a
     // craft out of ingredients) gives way to the default activity, not to nothing. A fight lost, or
@@ -1478,7 +1480,7 @@ export class Game implements GameContext {
   }
 
   /** Add a craft to the queue: this recipe, so many times. */
-  queueCraft(actionId: string, qty: number, opts: { until?: number; keep?: number } = {}): boolean {
+  queueCraft(actionId: string, qty: number, opts: { until?: number; keep?: number; make?: number } = {}): boolean {
     const wasEmpty = this.state.activityQueue.length === 0;
     const ok = queueCraft(this.state, actionId, qty, opts);
     if (ok) {
@@ -1492,7 +1494,7 @@ export class Game implements GameContext {
    * Plan and queue a batch whole (systems/batchPlan.ts): the crafts that feed it, counting what the jobs
    * already queued will leave, then the batch. Nothing is added unless all of it fits. Returns the jobs added.
    */
-  queueBatchPlan(actionId: string, runs: number, opts: { until?: number; keep?: number } = {}): number {
+  queueBatchPlan(actionId: string, runs: number, opts: { until?: number; keep?: number; make?: number } = {}): number {
     const wasEmpty = this.state.activityQueue.length === 0;
     const plan = planBatch(this.state, actionId, runs, opts.keep ?? 0);
     const added = queuePlan(this.state, actionId, plan, { qty: opts.until !== undefined ? 1 : runs, ...opts });
@@ -1515,7 +1517,7 @@ export class Game implements GameContext {
   }
 
   /** Add a fight to the queue: so many kills of this beast. */
-  queueFight(regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number; until?: { itemId: string; qty: number } } = {}): boolean {
+  queueFight(regionId: string, monsterId: string, qty: number, opts: { keepHeal?: number; until?: { itemId: string; qty: number }; make?: { itemId: string; qty: number } } = {}): boolean {
     const wasEmpty = this.state.activityQueue.length === 0;
     const ok = queueFight(this.state, regionId, monsterId, qty, opts);
     if (ok) {
@@ -1582,7 +1584,7 @@ export class Game implements GameContext {
   }
 
   /** What a profession's queue adder opens on next time: the last recipe and amount you added. */
-  setLastRecipe(skill: string, last: { actionId: string; mode: 'times' | 'until'; qty: number; keep: number }): void {
+  setLastRecipe(skill: string, last: { actionId: string; mode: 'times' | 'until' | 'make'; qty: number; keep: number }): void {
     if (!SKILL_ACTIONS[last.actionId]) return;
     this.state.lastRecipe = { ...this.state.lastRecipe, [skill]: { ...last } };
     this.commit();
@@ -3052,20 +3054,6 @@ export class Game implements GameContext {
     return ok;
   }
 
-  /** Child of Heaven (Imprint Tree): spend this realm's Heaven's Favour on a boss drop. */
-  setFavourBoss(monsterId: string, itemId: string): boolean {
-    const ok = setFavourBoss(this, monsterId, itemId);
-    this.commit();
-    return ok;
-  }
-
-  /** Child of Heaven (Imprint Tree): spend this realm's Heaven's Favour on an encounter of three. */
-  callFavourEncounter(opportunityId: string): boolean {
-    const ok = callFavourEncounter(this, opportunityId);
-    this.commit();
-    return ok;
-  }
-
   // ── The Imprint rework's choices (systems/imprint*.ts), each refused in a season (rankedAscent.ts) ──
 
   /** Dao Memory and Qi and Truth: the order their doubled insights go in, kept across lives. */
@@ -3356,6 +3344,20 @@ export class Game implements GameContext {
     return added;
   }
 
+  /** Start a batch by hand at its station, worked with how well it went, beside your main work (systems/handcraft.ts). */
+  startByHand(actionId: string, score: number): { quality: number; double: number } | null {
+    const added = this.sealedIn() ? null : startByHand(this, actionId, score);
+    if (added !== null) this.save();
+    this.commit();
+    return added;
+  }
+
+  /** Set the batch by hand down: nothing in it was spent. */
+  stopByHand(): void {
+    if (stopByHand(this)) this.save();
+    this.commit();
+  }
+
   /** Push the batch you worked by hand: more quality and a chance it bursts (systems/fineCraft.ts). */
   pushHand(skill: SkillId): boolean {
     const ok = pushHand(this, skill);
@@ -3380,8 +3382,8 @@ export class Game implements GameContext {
   }
 
   /** Put an item on the study desk, to study or take apart (systems/study.ts). */
-  startStudy(itemId: string, mode: StudyMode): boolean {
-    const ok = startStudy(this, itemId, mode);
+  startStudy(itemId: string, mode: StudyMode, repeat = false): boolean {
+    const ok = startStudy(this, itemId, mode, repeat);
     if (ok) this.save();
     this.commit();
     return ok;
@@ -3664,6 +3666,14 @@ export class Game implements GameContext {
   challengeRival(rivalId: string, stake: StakeKind): DuelOutcome | null {
     if (this.maskShuts('stage')) return null;
     const r = challenge(this, rivalId, stake);
+    this.commit();
+    return r;
+  }
+
+  /** Challenge every rival who will take the field, one after another, stopping at the first loss. */
+  challengeAllRivals(stake: StakeKind): ChallengeAllOutcome | null {
+    if (this.maskShuts('stage')) return null;
+    const r = challengeAll(this, stake);
     this.commit();
     return r;
   }

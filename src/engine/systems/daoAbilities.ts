@@ -19,6 +19,8 @@ import { localDateKey } from './time';
 import { UNIVERSE_REALM } from '../../data/universe';
 import { realmTitle } from '../../data/realms';
 import { wallClock } from '../clock';
+import { PATHS } from '../../data/combat';
+import { equippedWeaponType } from './weaponStyle';
 
 // Dao abilities (data/daoAbilities.ts): which are awake, and how strong. What each one does in a fight
 // is at the moment it happens, in systems/combat.ts.
@@ -227,6 +229,20 @@ export function sideJobs(state: GameState): SkillActionDef[] {
   return Object.values(SKILL_ACTIONS).filter((a) => SKILLS[a.skill].kind === 'gathering' && canPerform(state, a).ok);
 }
 
+/** The side jobs matching a search, grouped by profession in the order the professions are listed. */
+export function groupSideJobs(jobs: SkillActionDef[], query: string): { skill: string; name: string; jobs: SkillActionDef[] }[] {
+  const q = query.trim().toLowerCase();
+  const groups = new Map<string, { skill: string; name: string; jobs: SkillActionDef[] }>();
+  for (const a of jobs) {
+    const name = SKILLS[a.skill].name;
+    if (q && !a.name.toLowerCase().includes(q) && !name.toLowerCase().includes(q)) continue;
+    const g = groups.get(a.skill) ?? { skill: a.skill, name, jobs: [] };
+    g.jobs.push(a);
+    groups.set(a.skill, g);
+  }
+  return [...groups.values()];
+}
+
 export function setSideJob(ctx: GameContext, actionId: string | null): boolean {
   const s = ctx.state;
   const def = actionId ? SKILL_ACTIONS[actionId] : null;
@@ -292,6 +308,15 @@ export function knottedThread(ctx: GameContext, now = wallClock()): boolean {
   return true;
 }
 
+/**
+ * Whether your hand counts as empty to the Dao of the Fist: nothing in it, or one of the fist path's own
+ * weapons. Going truly bare cost far more than Nothing Between gave back (docs/COMBAT-DAO-SIM.md, 2026-12-10).
+ */
+export function fistHand(state: GameState): boolean {
+  const type = equippedWeaponType(state);
+  return !type || (PATHS.quan.weapons ?? []).includes(type);
+}
+
 /** The abilities that are plain bonuses. The rest happen at their moment. */
 export function daoAbilitySources(state: GameState): { source: string; modifiers: Modifier[] }[] {
   const out: { source: string; modifiers: Modifier[] }[] = [];
@@ -318,7 +343,7 @@ export function daoAbilitySources(state: GameState): { source: string; modifiers
   if (moon && hour >= MOON_HOURS[0] && hour < MOON_HOURS[1]) add('moon', [{ key: 'cultivationPct', value: atUnity(state, 'moon') && isFullMoon() ? moon * 2 : moon }]);
   // Heart to Heart.
   if (atUnity(state, 'emotion') && state.companions.partner) add('emotion', [{ key: 'cultivationPct', value: bondLevel(state) * 0.5 }]);
-  if (atUnity(state, 'fist') && !state.equipment.weapon) add('fist', [{ key: 'attackSpeedPct', value: 15 }]);
+  if (atUnity(state, 'fist') && fistHand(state)) add('fist', [{ key: 'attackSpeedPct', value: 15 }]);
   // The Wheel: a little more for each life, each less than the last, never past its limit.
   const wheel = abilityFromBirth(state, 'samsara');
   if (wheel && state.legacy.lives > 0) add('samsara', [{ key: 'cultivationPct', value: Math.round(wheel * (1 - Math.pow(SAMSARA_KEEP_PER_LIFE, state.legacy.lives)) * 10) / 10 }]);
@@ -327,7 +352,10 @@ export function daoAbilitySources(state: GameState): { source: string; modifiers
   const forked = abilityExtra(state, 'lightning');
   if (forked) add('lightning', [{ key: 'tribulationResistPct', value: forked }]);
   const fist = abilityValue(state, 'fist');
-  if (fist && !state.equipment.weapon) add('fist', [{ key: 'attackPct', value: fist }]);
+  if (fist && fistHand(state)) add('fist', [{ key: 'attackPct', value: fist }]);
+  // The River Inside brings a little lifesteal of its own, so its heal works on any path (2026-12-10).
+  const river = abilityExtra(state, 'blood');
+  if (river) add('blood', [{ key: 'lifestealPct', value: river }]);
   const storm = abilityValue(state, 'tribulation');
   if (storm && state.daoPowers.stormBolts > 0) add('tribulation', [{ key: 'attackPct', value: Math.min(STORM_ATTACK_MAX_PCT, storm * state.daoPowers.stormBolts) }]);
   return out;

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { QUEUE_MAX } from './systems/activityQueue';
-import { MAX_WORKERS, PUPPET_BY_ITEM, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL, WORKER_ROOM } from '../data/puppets';
+import { MAX_WORKERS, PUPPET_BY_ITEM, puppetItemId, PUPPET_XP_MULT, PUPPET_XP_MULT_FULL, WORKER_ROOM } from '../data/puppets';
 import { Game } from './game';
 import { upgradeRaw } from './save';
 import { createInitialState } from './state';
-import { puppetLayoutInUse, puppetLayoutMissing, puppetXpMult, senseWorkerSlots, workerSlotCount, workerTasks } from './systems/puppets';
+import { SKILL_ACTIONS } from '../data/skills';
+import { puppetLayoutInUse, tickPuppets, puppetLayoutMissing, puppetXpMult, senseWorkerSlots, workerSlotCount, workerTasks } from './systems/puppets';
 import { addItem, itemCount } from './systems/inventory';
 
 // O_foR_LiL_olD, 2026-11-03: a puppet on each resource and another crafting. More worker slots as
@@ -116,5 +117,20 @@ describe('a gathering puppet set to Fishing', () => {
     expect(casts.length).toBeGreaterThan(0);
     expect(casts.every((a) => a.skill === 'fishing')).toBe(true);
     expect(workerTasks(gatherer, 'herbGathering').every((a) => a.inputs.length === 0)).toBe(true);
+  });
+});
+
+describe('puppet output and sect missions', () => {
+  it('a crafting puppet raises the made_ count a sect mission reads', () => {
+    const g = game(5, 5);
+    const s = g.state;
+    const def = SKILL_ACTIONS.brew_sinew_bath;
+    for (const i of def.inputs) addItem(s, i.itemId, i.qty * 3);
+    s.skills.alchemy.xp = 1e9;
+    s.puppets.workers[0] = { puppet: puppetItemId('furnaceTender'), actionId: def.id, progressSec: 0 } as never;
+    const before = s.stats.made_sinew_stretching_bath ?? 0;
+    tickPuppets(g, 1000);
+    expect(itemCount(s, 'sinew_stretching_bath')).toBeGreaterThan(0);
+    expect((s.stats.made_sinew_stretching_bath ?? 0) - before).toBe(itemCount(s, 'sinew_stretching_bath'));
   });
 });

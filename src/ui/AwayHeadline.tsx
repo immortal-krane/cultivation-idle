@@ -30,6 +30,7 @@ function howFar(job: QueueJob): string {
     const out = def?.outputs[0];
     const per = out?.qty ?? 1;
     const name = (out && ITEMS[out.itemId]?.name) ?? jobName(job);
+    if (job.make !== undefined) return `${name}: ${n(job.produced ?? 0)} / ${n(job.make)} made`;
     if (job.until !== undefined) return `${name}: ${n(job.made * per)} made, toward holding ${n(job.until)}`;
     return `${name}: ${n(job.made * per)} of ${n(job.qty * per)} made`;
   }

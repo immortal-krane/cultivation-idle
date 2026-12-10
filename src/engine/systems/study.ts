@@ -38,11 +38,13 @@ export function studyBlocker(state: GameState, itemId: string): string | null {
 }
 
 /** Puts an item on the desk, to study or to take apart. */
-export function startStudy(g: GameContext, itemId: string, mode: StudyMode): boolean {
+/** `repeat` keeps taking apart while one is held. Studying gives the item back, so it never runs
+ *  out: kept going, one item would teach a recipe forever, idle. It runs once. */
+export function startStudy(g: GameContext, itemId: string, mode: StudyMode, repeat = false): boolean {
   const s = g.state;
   if (studyBlocker(s, itemId)) return false;
   removeItem(s, itemId, 1);
-  s.crafting.study = { itemId, mode, endsAt: s.time.worldSec + (mode === 'study' ? STUDY_SEC : APART_SEC) };
+  s.crafting.study = { itemId, mode, endsAt: s.time.worldSec + (mode === 'study' ? STUDY_SEC : APART_SEC), ...(repeat && mode === 'apart' ? { repeat: true } : {}) };
   g.log(mode === 'study' ? `You sit down to study a ${ITEMS[itemId].name}.` : `You start taking a ${ITEMS[itemId].name} apart.`, 'info');
   g.invalidate();
   return true;
@@ -88,4 +90,6 @@ export function tickStudy(g: GameContext): void {
   const hidden = HIDDEN_BY_ACTION[def.id];
   if (hidden) findHidden(g, hidden, `Studying the ${name}`);
   g.invalidate();
+  // "Keep going until none are left": the same again on the same item, while you hold one.
+  if (st.repeat && !startStudy(g, st.itemId, st.mode, true)) g.log(`You have no more ${name} to ${st.mode === 'study' ? 'study' : 'take apart'}.`, 'info');
 }

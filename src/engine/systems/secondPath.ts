@@ -2,7 +2,7 @@ import { PATHS, TECHNIQUES } from '../../data/combat';
 import { SECOND_BELT_SIZE, SECOND_PATH_REALM } from '../../data/deeperFights';
 import type { PathId, TechniqueDef } from '../../data/types';
 import type { GameContext, GameState } from '../state';
-import { learnReachedArts, secondFits } from './combat';
+import { learnReachedArts, secondFits, techniqueReached } from './combat';
 import { noteSecondPath } from './carryRecords';
 // For artBeltsLine (the Foundations audit, 8 Dec 2026).
 import { REALMS } from '../../data/realms';
@@ -26,7 +26,14 @@ export function secondPathChoices(s: GameState): PathId[] {
 export function secondArts(s: GameState): TechniqueDef[] {
   const second = s.player.secondPath;
   if (!second) return [];
-  return s.player.learnedTechniques.map((id) => TECHNIQUES[id]).filter((t): t is TechniqueDef => !!t && t.path === second && secondFits(t));
+  return s.player.learnedTechniques.map((id) => TECHNIQUES[id]).filter((t): t is TechniqueDef => !!t && t.path === second && secondFits(t) && techniqueReached(s, t));
+}
+
+/** Learned arts of the second path that fit its belt but ask more than you have reached (the first belt names these too). */
+export function secondArtsWaiting(s: GameState): TechniqueDef[] {
+  const second = s.player.secondPath;
+  if (!second) return [];
+  return s.player.learnedTechniques.map((id) => TECHNIQUES[id]).filter((t): t is TechniqueDef => !!t && t.path === second && secondFits(t) && !techniqueReached(s, t));
 }
 
 export function setSecondPath(g: GameContext, path: PathId | null): boolean {

@@ -14,7 +14,7 @@ import { PowerTag } from '../Power';
 import { HABITS, LAST_STAND_BELOW, LAST_STAND_SPEED, SHELL_EVERY_SEC, SHELL_SEC, SHELL_TAKES, TIDE_DRAIN_PCT, TIDE_EVERY_SEC, TIDE_MAX_STACKS } from '../../data/bossHabits';
 import { WORLD_BOSS_ASSAULT_SEC, WORLD_BOSS_ATTEMPTS_PER_DAY, WORLD_BOSS_RESPAWN_HOURS, WORLD_BOSS_TIERS, WORLD_DAMAGE_PCT_PER_HOUR, type WorldBossDef } from '../../data/worldBosses';
 import { playerStats } from '../../engine/stats';
-import { currentRealm, entryRequirements, floorChoices, realmSchedule, sealBlocker, visibleRealms } from '../../engine/systems/secretRealm';
+import { currentRealm, entryRequirements, fightOddsNote, floorChoices, realmSchedule, sealBlocker, visibleRealms } from '../../engine/systems/secretRealm';
 import { itemCount } from '../../engine/systems/inventory';
 import { festivalNow } from '../../engine/systems/festivals';
 import { FestivalsPanel } from '../FestivalsPanel';
@@ -497,6 +497,7 @@ function RunPanel() {
               );
             })}
           </div>
+          {!ev.resolved && fightOddsNote(ev.type) && <div className="faint text-xs">{fightOddsNote(ev.type)}</div>}
         </section>
       </div>
 

@@ -11,7 +11,7 @@ const nameOf = (r: RoutineJob) => jobName({ ...r, made: 0, done: 0, spent: 0 } a
 
 /** A routine job in a few words: "Healing Pill ×20", "Gate Lion ×50", "until you hold 200". */
 function routineJobText(r: RoutineJob): string {
-  if (r.kind === 'craft') return `${nameOf(r)} ${r.until !== undefined ? `until you hold ${r.until.toLocaleString()}` : `×${r.qty.toLocaleString()}`}`;
+  if (r.kind === 'craft') return `${nameOf(r)} ${r.until !== undefined ? `until you hold ${r.until.toLocaleString()}` : r.make !== undefined ? `make ${r.make.toLocaleString()}` : `×${r.qty.toLocaleString()}`}`;
   if (r.kind === 'fight') return `${nameOf(r)} ×${r.qty.toLocaleString()}`;
   if (r.kind === 'dungeon') return `${nameOf(r)} ×${r.qty.toLocaleString()} ${r.qty === 1 ? 'run' : 'runs'}`;
   return `${nameOf(r)} ${r.sec > 0 ? `${Math.round((r.sec / 3600) * 10) / 10} h` : 'until it stops'}`;
@@ -26,7 +26,7 @@ function Preview({ jobs, onConfirm, onCancel }: { jobs: RoutineJob[]; onConfirm:
       {plan.jobs.length > 0 ? (
         <span>
           Adds {plan.jobs.length} {plan.jobs.length === 1 ? 'job' : 'jobs'}, worked out from what you hold now:{' '}
-          {plan.jobs.map((j) => (j.kind === 'craft' ? `${jobName(j)} ×${j.until !== undefined ? `until ${j.until.toLocaleString()}` : j.qty.toLocaleString()}` : jobName(j))).join(', ')}.
+          {plan.jobs.map((j) => (j.kind === 'craft' ? `${jobName(j)} ${j.until !== undefined ? `×until ${j.until.toLocaleString()}` : j.make !== undefined ? `make ${j.make.toLocaleString()}` : `×${j.qty.toLocaleString()}`}` : jobName(j))).join(', ')}.
         </span>
       ) : (
         <span className="faint">Nothing to add now.</span>

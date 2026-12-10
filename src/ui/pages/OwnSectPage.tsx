@@ -940,7 +940,7 @@ function SixSects() {
           Each old sect’s regard for yours settles toward where its nature and yours put it, and moves with what you do. Send gifts,
           or a disciple with your word (an errand, from their card). At {ALLY_AT} they will ally with you: an ally never raids you, and
           stands at your gate when somebody else does. An alliance that falls below {ALLY_LAPSE} lapses. At war, the enemy raids
-          oftener, and you can strike back at them every {STRIKE_DAYS} days; beaten {WINS_FOR_PEACE} times, they sue for peace.
+          more often, and you can strike back at them every {STRIKE_DAYS} days; beaten {WINS_FOR_PEACE} times, they sue for peace.
         </span>
         {help > 0 && <span className="muted text-sm">Your allies add {help.toLocaleString()} to your gate.</span>}
         {said && <span role="status">{said}</span>}
@@ -1023,7 +1023,7 @@ function SixSects() {
                     </button>
                   )}
                   {!war && (
-                    <ConfirmButton className="small danger" question={`Declare war on the ${sect.name}? Their raids will come oftener.`} confirm="Declare war" onConfirm={() => game.declareWar(sect.id)}>
+                    <ConfirmButton className="small danger" question={`Declare war on the ${sect.name}? Their raids will come more often.`} confirm="Declare war" onConfirm={() => game.declareWar(sect.id)}>
                       Declare war
                     </ConfirmButton>
                   )}

@@ -1,7 +1,7 @@
 import { ownedCarryPerks } from '../../engine/systems/carry';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FocusEvent } from 'react';
-import { PERK_BY_ID, perkCost, TREE, TREE_BRANCHES, TREE_BY_PERK, treePosition, treeRadius, WISDOM_DAYS_PER_PCT, type PerkKind } from '../../data/legacy';
-import { legacyModifierSources, perkBuyCheck, perkRank, wisdomOfAge } from '../../engine/systems/legacy';
+import { MASTER_DAOS_REVEAL, PERK_BY_ID, perkCost, TREE, TREE_BRANCHES, TREE_BY_PERK, treePosition, treeRadius, WISDOM_DAYS_PER_PCT, type PerkKind } from '../../data/legacy';
+import { imprintsInvested, legacyModifierSources, perkBuyCheck, perkRank, visibleTree, wisdomOfAge } from '../../engine/systems/legacy';
 import { imprintRoute, legacyTotals, masteryCost } from '../../engine/systems/legacyPlan';
 import { Modal, ModifierList } from '../components';
 import { describeModifier, fmt } from '../format';
@@ -53,7 +53,9 @@ function arc(a: { x: number; y: number }, b: { x: number; y: number }): string {
 export function ImprintTree() {
   const game = useGame();
   const s = game.state;
-  const firstOpen = TREE.find((n) => perkBuyCheck(s, n.perk).ok)?.perk ?? TREE[0].perk;
+  // A node kept hidden until enough is engraved (Master of the 3000 Daos) is left off the board.
+  const tree = visibleTree(s);
+  const firstOpen = tree.find((n) => perkBuyCheck(s, n.perk).ok)?.perk ?? tree[0].perk;
   const [picked, setPicked] = useState<string>(firstOpen);
   const [hovered, setHovered] = useState<string | null>(null);
   const [branch, setBranch] = useState<string | null>(null);
@@ -111,7 +113,7 @@ export function ImprintTree() {
   const showBranch = (id: string | null) => {
     setBranch(id);
     if (!id) return focus(0.5, 0.5, fit);
-    const nodes = TREE.filter((n) => n.branch === id).map((n) => at(n.perk));
+    const nodes = tree.filter((n) => n.branch === id).map((n) => at(n.perk));
     focus(nodes.reduce((a, p) => a + p.x, 0) / nodes.length, nodes.reduce((a, p) => a + p.y, 0) / nodes.length, fit);
   };
   const engrave = (perk: string) => {
@@ -138,7 +140,7 @@ export function ImprintTree() {
     // Open by the tree, short only of imprints.
     return check.cost !== null ? 'dear' : 'locked';
   };
-  const engraved = TREE.filter((n) => perkRank(s, n.perk) > 0).length;
+  const engraved = tree.filter((n) => perkRank(s, n.perk) > 0).length;
   // The way to the picked node, and only that: the cheapest parents it needs, not every node it could
   // grow from or everything that grows from it (the review: alternatives read as requirements).
   const pickedRoute = picked === 'soul' ? null : imprintRoute(s, picked);
@@ -165,7 +167,7 @@ export function ImprintTree() {
       <div className="spread wrap">
         <h3>The Imprint Tree</h3>
         <span className="gold">
-          {fmt(s.legacy.imprints)} Dao Imprints <span className="faint text-xs">· {engraved} of {TREE.length} engraved</span>
+          {fmt(s.legacy.imprints)} Dao Imprints <span className="faint text-xs">· {engraved} of {tree.length} engraved</span>
         </span>
       </div>
       <div className="row wrap imprint-legend" role="group" aria-label="Go to one branch">
@@ -203,7 +205,7 @@ export function ImprintTree() {
                   {[1, 2, 3, 4, 5].map((ring) => (
                     <ellipse key={ring} cx={500} cy={500} rx={treeRadius(ring) * kx * 1000} ry={treeRadius(ring) * ky * 1000} className="imprint-ring" />
                   ))}
-                  {TREE.map((n) => {
+                  {tree.map((n) => {
                     const to = at(n.perk);
                     const froms = n.from.length ? n.from.map((f) => ({ id: f, p: at(f) })) : [{ id: 'soul', p: { x: 0.5, y: 0.5 } }];
                     return froms.map((f) => {
@@ -226,7 +228,7 @@ export function ImprintTree() {
                     });
                   })}
                 </svg>
-                <button type="button" className={`imprint-soul ${picked === 'soul' ? 'picked' : ''}`} aria-label="Your soul: what you carry" aria-pressed={picked === 'soul'} onClick={() => open('soul')}>
+                <button type="button" className={`imprint-soul ${picked === 'soul' ? 'picked' : ''}`} aria-label={`Your soul: what you carry${perkRank(s, 'masterOfDaos') === 0 && imprintsInvested(s) < MASTER_DAOS_REVEAL ? `. Something stirs at ${fmt(MASTER_DAOS_REVEAL)} imprints invested (${fmt(imprintsInvested(s))}/${fmt(MASTER_DAOS_REVEAL)})` : ''}`} aria-pressed={picked === 'soul'} onClick={() => open('soul')}>
                   <span className="han" aria-hidden="true">
                     魂
                   </span>
@@ -242,7 +244,7 @@ export function ImprintTree() {
                     </span>
                   );
                 })}
-                {TREE.map((n) => {
+                {tree.map((n) => {
                   const def = PERK_BY_ID[n.perk];
                   const rank = perkRank(s, n.perk);
                   const st = stateOf(n.perk);
@@ -431,10 +433,10 @@ function NodeDetail({ perk, planned, onPlan, onGo, onEngrave }: { perk: string; 
           {node.needs === 'all' && node.from.length > 1 ? ', both' : ''}.
         </span>
       )}
-      {TREE.some((n) => n.from.includes(perk)) && (
+      {visibleTree(s).some((n) => n.from.includes(perk)) && (
         <span className="faint text-xs row wrap" style={{ gap: 4 }}>
           Leads to{' '}
-          {TREE.filter((n) => n.from.includes(perk)).map((n, i, all) => (
+          {visibleTree(s).filter((n) => n.from.includes(perk)).map((n, i, all) => (
             <span key={n.perk}>
               <button type="button" className="link-button" onClick={() => onGo(n.perk)}>
                 {PERK_BY_ID[n.perk].name}
@@ -519,6 +521,7 @@ function SoulDetail() {
       </span>
       <span className="text-sm">Engraved in your soul, kept every life</span>
       {engraved.length ? <ModifierList modifiers={engraved.map((t) => ({ key: t.key, value: r(t.value) }))} /> : <span className="faint text-xs">Nothing engraved yet. Start beside the soul, on any branch.</span>}
+      <MasterStirs />
       {births.length > 0 && <span className="faint text-xs">At your next birth: {births.map((b) => `${b.name} ${perkRank(s, b.id)}`).join(', ')}.</span>}
       {carried.length > 0 && <span className="faint text-xs">Carried from what you do: {carried.map((c) => c.name).join(', ')}.</span>}
       {others.length > 0 && (
@@ -544,6 +547,22 @@ function SoulDetail() {
         </>
       )}
     </div>
+  );
+}
+
+/**
+ * Master of the 3000 Daos is off the board until enough is engraved (data/legacy.ts, hiddenUntil): the
+ * soul hints at it, with how far you are, and says when it has shown itself.
+ */
+function MasterStirs() {
+  const s = useGame().state;
+  const invested = imprintsInvested(s);
+  if (perkRank(s, 'masterOfDaos') > 0) return null;
+  if (invested >= MASTER_DAOS_REVEAL) return <span className="gold text-xs">Something has stirred beside your soul: a node waits between the Dao and Body branches.</span>;
+  return (
+    <span className="text-xs">
+      Something stirs once {fmt(MASTER_DAOS_REVEAL)} imprints are invested ({fmt(invested)}/{fmt(MASTER_DAOS_REVEAL)}).
+    </span>
   );
 }
 

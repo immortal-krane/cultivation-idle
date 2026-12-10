@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { MAX_DAO_LEVEL } from '../data/daos';
 import { SKILL_ACTIONS } from '../data/skills';
 import { rarePct } from '../ui/format';
 import { newSimGame } from './balance/sim';
 import type { Game } from './game';
+import { addItem, itemCount } from './systems/inventory';
 import { effectiveLuck } from './systems/luck';
-import { CLOCKWORK_CHANCE, completeAction, furnaceProtects, preserveChances, rareOutputChance } from './systems/skills';
+import { CLOCKWORK_CHANCE, completeAction, furnaceProtects, overflowChance, preserveChances, rareOutputChance } from './systems/skills';
 
 const yearStar = SKILL_ACTIONS.div_year_star;
 const starFragment = yearStar.outputs.find((o) => o.itemId === 'star_fragment')!;
@@ -83,5 +84,25 @@ describe('queued crafting preservation', () => {
     const g = newSimGame(5);
     const gather = Object.values(SKILL_ACTIONS).find((a) => a.skill === 'herbGathering')!;
     expect(preserveChances(g, gather)).toEqual({ manual: 0, queued: 0, clockwork: 0 });
+  });
+
+  it('Beast Taming feed keeps its materials and over-cap extras like any other craft', () => {
+    const g = newSimGame(5);
+    const s = g.state;
+    const honey = SKILL_ACTIONS.mix_sunfire_honey;
+    // Raise the preserve share well past the 80% cap.
+    s.skills.beastTaming.comprehension[honey.id] = 10_000_000;
+    s.skills.beastTaming.xp = 1e12;
+    s.player.realm = Math.max(s.player.realm, 4);
+    const real = g.mods();
+    vi.spyOn(g, 'mods').mockReturnValue({ ...real, preserveChancePct: 130 });
+    expect(preserveChances(g, honey).manual).toBeCloseTo(0.8, 10);
+    expect(overflowChance(g, honey)).toBeGreaterThan(0.2);
+    const runs = 200;
+    const ing = honey.inputs[0].itemId;
+    for (const i of honey.inputs) addItem(s, i.itemId, runs * i.qty);
+    for (let i = 0; i < runs; i++) completeAction(g, honey);
+    expect(itemCount(s, ing)).toBeGreaterThan(0);
+    expect(itemCount(s, 'sunfire_honey')).toBeGreaterThan(runs);
   });
 });

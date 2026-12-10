@@ -4,7 +4,7 @@ import { MONSTERS } from '../data/combat';
 import { Game } from './game';
 import { createInitialState } from './state';
 import { deserialize, serialize } from './save';
-import { completeDungeon } from './systems/combat';
+import { completeDungeon, dungeonBlocker, resumeBlocker, resumeDungeon, startDungeon } from './systems/combat';
 import { queueDungeon, queueTimed } from './systems/activityQueue';
 
 // Dungeon runs as a queue job (Kit, 2026-12-06: "Enable users to queue dungeons like other mobs").
@@ -66,5 +66,18 @@ describe('queued dungeon runs', () => {
     queueDungeon(g.state, DEN, 3, { keepHeal: 2 });
     const back = deserialize(serialize(g.state));
     expect(back.activityQueue[0]).toMatchObject({ kind: 'dungeon', dungeonId: DEN, qty: 3, done: 0, keepHeal: 2 });
+  });
+});
+
+describe('a dungeon on the road', () => {
+  it('cannot be entered or resumed while travelling, as hunting cannot', () => {
+    const g = fresh();
+    g.state.map.travellingTo = 'blackwindMarsh';
+    expect(dungeonBlocker(g, DEN)).toBe('You are on the road.');
+    expect(startDungeon(g, DEN)).toBe(false);
+    expect(g.state.action?.type).not.toBe('dungeon');
+    g.state.dungeonRecords[DEN] = { clears: 0, fastestSec: null, firstClearClaimed: false, paused: { index: 0, hp: 10, elapsed: 0, enemyHp: 1, spent: 0 } as never };
+    expect(resumeBlocker(g.state, DEN)).toBe('You are on the road.');
+    expect(resumeDungeon(g, DEN)).toBe(false);
   });
 });

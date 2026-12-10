@@ -47,7 +47,10 @@ import {
   progressTarget,
   fuseBlocker,
   fusePreview,
+  fuseChanges,
   fusedModifierSource,
+  fusedGradeOf,
+  isFusedFocus,
   sessionCost,
   sessionsCovered,
   slotCount,
@@ -415,7 +418,8 @@ function AscentTempering({ targetName, rankName }: { targetName: string; rankNam
       {!ready && (
         <div className="row wrap">
           <button className={tempering ? 'danger' : 'primary'} disabled={!tempering && !check.ok} onClick={() => (tempering ? game.stopAction() : game.temper(CORE_BODY))}>
-            {tempering ? 'Stop tempering' : 'Temper your body'}
+            {/* Plain words for what the button does (the Foundations audit, 8 Dec 2026). */}
+            {tempering ? 'Stop tempering' : 'Train your birth body'}
           </button>
           {!check.ok && !tempering && <span className="warning-text text-sm">{check.reason}</span>}
         </div>
@@ -451,7 +455,7 @@ function AscentTrial({ targetName, rankName }: { targetName: string; rankName: s
       <div className="faint text-xs">Requires {realmTitle(preview.realmReq)}. Luck and Dao Heart shift the odds. Failure unravels half the tempering{atUnity(game.state, 'strength') ? '. The Unbroken Vessel: it leaves no injury.' : ' and leaves Tempering Backlash for 30 minutes.'}</div>
       {preview.reason && <div className="warning-text text-sm">{preview.reason}</div>}
       <button className="primary" disabled={!preview.ready} onClick={() => game.attemptAscent()}>
-        Face the trial
+        Face the trial: raise your birth body
       </button>
     </div>
   );
@@ -529,6 +533,7 @@ function NextBodyChoice() {
   const s = game.state;
   const options = [
     { id: CORE_BODY, label: 'Your own body' },
+    ...(s.physique.fused && fusedGradeOf(s) < PHYSIQUE_TOP ? [{ id: s.physique.fused, label: `The ${FUSED_BY_ID[s.physique.fused].name}` }] : []),
     ...s.physique.bodies.filter((b) => b.stage < PHYSIQUE_TOP).map((b) => ({ id: b.id, label: `The ${ACQUIRED_BY_ID[b.id].name}` })),
   ];
   return (
@@ -593,7 +598,7 @@ function BodyCard({ id }: { id: string }) {
         confirm="Abandon it"
         onConfirm={() => game.abandonBody(id)}
       >
-        Abandon
+        Abandon this forged body
       </ConfirmButton>
     </div>
   );
@@ -603,15 +608,15 @@ function BodyCard({ id }: { id: string }) {
 function BodyTempering({ id }: { id: string }) {
   const game = useGame();
   const s = game.state;
-  const b = bodyOf(s, id);
-  if (!b) return null;
+  if (!bodyOf(s, id) && !isFusedFocus(s, id)) return null;
+  const progress = progressOf(s, id);
   const tempering = s.physique.focus === id && s.action?.type === 'temper';
   const target = progressTarget(s, id);
   const check = canTemper(game, id);
-  const ready = b.progress >= target;
+  const ready = progress >= target;
   return (
     <>
-      <Bar kind="violet" tall value={b.progress} max={target} label={`Tempering ${b.progress.toFixed(1)} / ${target}`} />
+      <Bar kind="violet" tall value={progress} max={target} label={`Tempering ${progress.toFixed(1)} / ${target}`} />
       {tempering && s.action?.type === 'temper' && <Bar value={s.action.progressSec} max={TEMPER_SESSION_SEC} />}
       <div className="text-sm">
         <span className="faint">Each {TEMPER_SESSION_SEC}s session: </span>
@@ -625,7 +630,8 @@ function BodyTempering({ id }: { id: string }) {
       </div>
       <div className="row wrap">
         <button className={tempering ? 'danger' : ready ? '' : 'primary'} disabled={!tempering && !check.ok} onClick={() => (tempering ? game.stopAction() : game.temper(id))}>
-          {tempering ? 'Stop tempering' : 'Temper this body'}
+          {/* Plain words for what the button does (the Foundations audit, 8 Dec 2026). */}
+          {tempering ? 'Stop tempering' : isFusedFocus(s, id) ? 'Train your fused body' : 'Train this forged body'}
         </button>
         {!check.ok && !tempering && <span className="warning-text text-sm">{check.reason}</span>}
       </div>
@@ -640,14 +646,17 @@ function BodyTrial({ id }: { id: string }) {
   const s = game.state;
   const b = bodyOf(s, id);
   const def = ACQUIRED_BY_ID[id];
-  if (!b || !def) return null;
-  const aff = affinity(s, def);
+  const fusedDef = isFusedFocus(s, id) ? FUSED_BY_ID[id] : null;
+  if (!fusedDef && (!b || !def)) return null;
+  // A fused body is as strong as the lesser of its halves takes to your root.
+  const aff = fusedDef ? Math.min(...fusedDef.parents.map((p) => affinity(s, ACQUIRED_BY_ID[p]))) : affinity(s, def);
+  const stage = fusedDef ? fusedGradeOf(s) : b!.stage;
   const trial = trialPreview(game, id);
-  const fails = b.fails ?? 0;
+  const fails = (fusedDef ? s.physique.fusedFails : b!.fails) ?? 0;
   return (
     <div className="card" style={{ background: 'var(--bg-2)' }}>
       <div className="spread">
-        <strong>Tempering Trial → {PHYSIQUE_STAGE_NAMES[b.stage + 1]}</strong>
+        <strong>Tempering Trial → {PHYSIQUE_STAGE_NAMES[stage + 1]}</strong>
         <strong>{chancePct(trial.chance)}</strong>
       </div>
       {trial.cost.length > 0 && (
@@ -659,19 +668,19 @@ function BodyTrial({ id }: { id: string }) {
         </div>
       )}
       <div className="faint text-xs">
-        Requires {realmTitle(trial.realmReq)}. Luck and Dao Heart shift the odds. About {expectedTries(trial.chance, b.stage).toFixed(1)} tries
-        {b.stage >= 3 ? ', each failure steadying the next (+5%, up to +20%)' : ''}.
+        Requires {realmTitle(trial.realmReq)}. Luck and Dao Heart shift the odds. About {expectedTries(trial.chance, stage).toFixed(1)} tries
+        {stage >= 3 ? ', each failure steadying the next (+5%, up to +20%)' : ''}.
         {fails > 0 ? ` ${fails} failed so far at this grade: +${Math.round(Math.min(0.2, fails * 0.05) * 100)}% now.` : ''}
       </div>
       <div className="faint text-xs">
-        If it holds: {PHYSIQUE_STAGE_NAMES[b.stage + 1]}, {Math.round(STAGE_BONUS_FRACTION[b.stage + 1] * aff * 100)}% of the body&rsquo;s full bonuses
-        (from {Math.round(STAGE_BONUS_FRACTION[b.stage] * aff * 100)}%).
+        If it holds: {PHYSIQUE_STAGE_NAMES[stage + 1]}, {Math.round(STAGE_BONUS_FRACTION[stage + 1] * aff * 100)}% of the body&rsquo;s full bonuses
+        (from {Math.round(STAGE_BONUS_FRACTION[stage] * aff * 100)}%).
       </div>
       {trial.reason && <div className="warning-text text-sm">{trial.reason}</div>}
       <button className="primary" disabled={!trial.ready} onClick={() => game.attemptTrial(id)}>
-        Face the trial
+        Face the trial: raise this body a grade
       </button>
-      <div className="faint text-xs">Failure unravels {b.stage >= 3 ? 'a quarter' : 'half'} of your progress{atUnity(game.state, 'strength') ? '. The Unbroken Vessel: it leaves no injury.' : ' and inflicts Tempering Backlash for 30 minutes.'}</div>
+      <div className="faint text-xs">Failure unravels {stage >= 3 ? 'a quarter' : 'half'} of your progress{atUnity(game.state, 'strength') ? '. The Unbroken Vessel: it leaves no injury.' : ' and inflicts Tempering Backlash for 30 minutes.'}</div>
     </div>
   );
 }
@@ -758,8 +767,9 @@ function BeginForging({ def }: { def: AcquiredPhysiqueDef }) {
   const blocked = beginBlocker(s, def.id);
   if (blocked) return knowsMethod(s, def) ? <span className="faint text-xs">{blocked}</span> : null;
   return (
+    // Plain words: this forges a body beside your birth body (the Foundations audit, 8 Dec 2026).
     <button className="small" onClick={() => game.beginForging(def.id)}>
-      Begin forging
+      Forge an additional body
     </button>
   );
 }
@@ -791,6 +801,17 @@ function FusedPanel() {
           {fused.description} Fused from the {ACQUIRED_BY_ID[fused.parents[0]].name} and the {ACQUIRED_BY_ID[fused.parents[1]].name}; yours for this life.
         </div>
         {source && <ModifierList modifiers={source.modifiers} />}
+        {fusedGradeOf(s) < PHYSIQUE_TOP ? (
+          <>
+            <div className="faint text-xs detail-2">
+              A fused body keeps growing. Each grade asks the tempering and materials both halves would have needed, the {ACQUIRED_BY_ID[fused.parents[0]].name}&rsquo;s first, then the{' '}
+              {ACQUIRED_BY_ID[fused.parents[1]].name}&rsquo;s, and its trial spends both halves&rsquo; materials.
+            </div>
+            <BodyTempering id={fused.id} />
+          </>
+        ) : (
+          <div className="gold">{PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]}. This body has been wholly reforged.</div>
+        )}
         <details className="detail-2">
           <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
             The other fusions, for a later life
@@ -818,14 +839,18 @@ function FusedPanel() {
         </span>
       </summary>
       <div className="faint text-sm detail-2">
-        Two element bodies at {PHYSIQUE_STAGE_NAMES[FUSE_GRADE]} or above fuse into one rare body, one a life, as strong as the lesser of the two is graded. The two are gone, and the fused body takes one slot.
+        Two element bodies at {PHYSIQUE_STAGE_NAMES[FUSE_GRADE]} or above fuse into one rare body, one a life, starting at the grade of the lesser of the two. The two are gone, and the fused body takes one slot. It keeps growing after: you temper it on toward {PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]}, so fusing early loses nothing.
       </div>
       {sorted.map((f) => {
         const blocked = fuseBlocker(s, f.id);
+        // Which slot, form and benefit a fusion changes, said before it is made (the Foundations audit, 8 Dec 2026).
+        const change = fuseChanges(s, f.id);
+        const changeText = (name: string, grade: number) =>
+          `Slots: ${change.slotsBefore} of ${change.slots} used, then ${change.slotsAfter}. Ends ${change.ends.map((e) => `the ${e.name} (${e.pct}% of its full bonuses)`).join(' and ')}. Becomes the ${name} at ${PHYSIQUE_STAGE_NAMES[grade]}, ${change.startsPct}% of the bonuses above.`;
         const fuseQuestion = (id: string, name: string) => {
           const { grade, lost } = fusePreview(s, id);
           const gone = lost.length ? ` You lose ${lost.join(' and ')}.` : '';
-          return `Fuse the two into the ${name} at ${PHYSIQUE_STAGE_NAMES[grade]}? It stays at that grade for this life, the two bodies are gone, and no other body can be fused until you are reborn.${gone}`;
+          return `Fuse the two into the ${name} at ${PHYSIQUE_STAGE_NAMES[grade]}? ${changeText(name, grade)} You can temper it on from there, the two bodies are gone, and no other body can be fused until you are reborn.${gone}`;
         };
         return (
           <div key={f.id} className={`card ${blocked ? 'locked' : ''}`}>
@@ -845,6 +870,8 @@ function FusedPanel() {
             {blocked ? (
               <span className="faint text-xs">{blocked}</span>
             ) : (
+              <>
+              <div className="faint text-xs">{changeText(f.name, fusePreview(s, f.id).grade)}</div>
               <ConfirmButton
                 className="primary small"
                 question={fuseQuestion(f.id, f.name)}
@@ -853,6 +880,7 @@ function FusedPanel() {
               >
                 Fuse into the {f.name}
               </ConfirmButton>
+              </>
             )}
           </div>
         );

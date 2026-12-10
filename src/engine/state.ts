@@ -28,7 +28,7 @@ import { treasureSlots } from '../data/treasures';
 import type { BaseElement, CombatElement, Element, EquipSlot, Modifier, ModifierKey, PathId, RootGrade, SkillId } from '../data/types';
 import type { RngState } from './rng';
 
-export const SAVE_VERSION = 165;
+export const SAVE_VERSION = 166;
 /** What holds glyphs (systems/enchanting.ts): the gear slots, and the gathering tools. */
 export type GlyphHolder = EquipSlot | 'axe' | 'pickaxe' | 'sickle' | 'leash' | 'board' | 'hoe' | 'stylus' | 'rod';
 
@@ -413,6 +413,8 @@ export interface ImprintMarks {
   comprehension?: Record<string, Record<string, number>>;
   /** A Disciple Remembers: your disciples of every life, and the lives each served beside you. */
   roster?: RememberedDisciple[];
+  /** Keeper of Legacies: each Supreme Inheritance Art held in a life that ended with the perk, at the furthest stage and mastery any such life took it. */
+  keptArts?: Record<string, { stage: number; mastery: number }>;
 }
 
 /** One standing choice per perk that has one; each has a default when unset (systems/legacyPrefs.ts). */
@@ -578,6 +580,11 @@ export interface LegacyState {
    * tempering. Never shrinks; eating, losing or leaving one behind at rebirth does not take it back.
    */
   heavenlyTreasures: string[];
+  /**
+   * The same for the Immortal Ranking (data/treasures.ts, IMMORTAL_COLLECTION), for Treasures Under
+   * Immortal. Optional: a save from before it starts empty. Never shrinks.
+   */
+  immortalTreasures?: string[];
   /** The elixirs you have invented (roadmap stage 58, systems/refined.ts), by their properties; kept for every life. */
   inventions?: string[];
   /** Hidden recipes found (roadmap stage 58, data/hiddenRecipes.ts), by action id; kept for every life. */
@@ -1237,6 +1244,11 @@ export interface CraftingState {
    * it comes out, or, for a craft with no grades, the chance it comes out twice.
    */
   hand?: { actionId: string; quality: number; double?: number; pushed?: boolean } | null;
+  /**
+   * A batch started and worked by hand at its station (systems/handcraft.ts, JOLicorice): one batch, made
+   * beside whatever you are doing, never in its place. Its own hand rides with it. Optional: absent is none.
+   */
+  byHand?: { actionId: string; progressSec: number; quality: number; double: number; pushed?: boolean } | null;
   /** A Heaven-Grade pill's own tribulation, waiting for you to stand through it or let it pass (systems/fineCraft.ts). */
   pillStorm?: { itemId: string; qty: number } | null;
   /** Every masterpiece made this life (roadmap stage 58): what, by which craft, at what age and by whom. */
@@ -1246,7 +1258,7 @@ export interface CraftingState {
   /** When you last invented something new (world seconds): one invention a game year. */
   inventedAt?: number | null;
   /** The item on the study desk (roadmap stage 58, systems/study.ts): studied or taken apart, done at endsAt (world seconds). */
-  study?: { itemId: string; mode: 'study' | 'apart'; endsAt: number } | null;
+  study?: { itemId: string; mode: 'study' | 'apart'; endsAt: number; /** Start the same again when done, while you hold one (optional: older saves just lack it). */ repeat?: boolean } | null;
 }
 
 export interface PlotState {
@@ -1353,6 +1365,14 @@ export interface CraftJob {
   until?: number;
   /** Never use an ingredient below this many. */
   keep?: number;
+  /**
+   * Make (Alexandregd, 2026-12-10): done once this job has put this many of what it makes in the bag,
+   * doubles and extra batches counted, however many times that takes. `qty` is then the runs it still
+   * expects, kept up to date as it goes. Absent: Times, `qty` runs.
+   */
+  make?: number;
+  /** For `make`: how many of what it makes this job has put in the bag so far (absent: none). */
+  produced?: number;
   /** Why it could not start last time it was tried, while it waits its turn again. */
   waiting?: string;
 }
@@ -1368,6 +1388,10 @@ export interface FightJob {
   keepHeal?: number;
   /** Done once you hold this many of a drop, or at `qty` kills, whichever comes first (roadmap stage 52). */
   until?: { itemId: string; qty: number };
+  /** Make: done once this job's kills have dropped this many of an item, or at `qty` kills, whichever comes first. */
+  make?: { itemId: string; qty: number };
+  /** For `make`: how many of the item this job's kills have dropped so far (absent: none). */
+  got?: number;
   waiting?: string;
 }
 
@@ -1809,6 +1833,8 @@ export interface DaoFight {
   /** What the Unity effects count. The first three start again with each foe. */
   frozen?: boolean;
   walled?: boolean;
+  /** The Only Moment's strikes still to come on this foe, after the first. */
+  bowLeft?: number;
   /** Skin Tempering has softened this foe's first physical blow (data/bodyRoad.ts). */
   skin?: boolean;
   /** The Body Road's bloodlines and late realms (data/bodyRoad.ts): Thunder Roc's first miss seen, a
@@ -2059,8 +2085,12 @@ export interface PhysiqueState {
   focus: string | null;
   /** The fused body taken this life, if any (data/physiques.ts, FUSED_BODIES). It takes a slot. */
   fused: string | null;
-  /** The grade its halves had when fused, which its strength follows (3 before grades went past 3). */
+  /** The fused body's grade, which its strength follows: its halves' when fused, raised by its own trials since. */
   fusedGrade: number;
+  /** Tempering done on the fused body toward its next trial (systems/physique.ts). Absent is 0. */
+  fusedProgress?: number;
+  /** Failed trials at the fused body's current grade, which steady the next. Absent is 0. */
+  fusedFails?: number;
   /** The body tempering moves on to when the one in focus is ready for its trial (`CORE_BODY` for your own). */
   next: string | null;
   /** Heaven awakened an innate body in you this life (systems/ascent.ts, awakenInnate): genius talent, as one born to it. */
@@ -3089,7 +3119,7 @@ export interface GameState {
   /** The pills ticked for the next breakthrough, kept while you go and make one (roadmap stage 52). */
   breakthroughPicks: string[];
   /** Each profession's last recipe and amount in its queue adder, so it opens as you left it. */
-  lastRecipe: Record<string, { actionId: string; mode: 'times' | 'until'; qty: number; keep: number }>;
+  lastRecipe: Record<string, { actionId: string; mode: 'times' | 'until' | 'make'; qty: number; keep: number }>;
   /** Openings you asked to be reminded of while the game is closed (systems/reminders.ts, roadmap stage 52). */
   remindMe: { key: string; title: string; at: number }[];
   /** Standing answers to prompts that keep coming back (systems/standing.ts, roadmap stage 52). */

@@ -9,7 +9,9 @@ import {
   devourOnlyRank,
   FINDABLE_TREASURES,
   HEAVENLY_COLLECTION,
+  immortalHeldIds,
   inHeavenlyCollection,
+  inImmortalCollection,
   NASCENT_RECIPE_BY_ELEMENT,
   rankingOf,
   TREASURE_BY_ID,
@@ -184,6 +186,13 @@ export function subdueOdds(state: GameState, ctx: GameContext, inst: TreasureIns
  * preview works on a copy and never comes here. True when the place is new.
  */
 export function recordHeavenlyTreasure(state: GameState, defId: string): boolean {
+  // Treasures Under Immortal: the same, for the Immortal Ranking, in its own optional list.
+  if (inImmortalCollection(defId)) {
+    const held = (state.legacy.immortalTreasures ??= []);
+    if (held.includes(defId)) return false;
+    held.push(defId);
+    return true;
+  }
   if (!inHeavenlyCollection(defId)) return false;
   const seen = state.legacy.heavenlyTreasures;
   if (seen.includes(defId)) return false;
@@ -194,6 +203,11 @@ export function recordHeavenlyTreasure(state: GameState, defId: string): boolean
 /** How many of the twenty-four Heavenly places this cultivator has held, in any life. */
 export function heavenlyCollected(state: GameState): number {
   return HEAVENLY_COLLECTION.filter((id) => state.legacy.heavenlyTreasures.includes(id)).length;
+}
+
+/** How many of the sixteen Immortal places this cultivator has held, in any life. */
+export function immortalCollected(state: GameState): number {
+  return immortalHeldIds(state.legacy.immortalTreasures, state.treasures.owned).length;
 }
 
 /** Grant a found treasure. Arrives wild. */

@@ -46,7 +46,7 @@ export function AgeLine() {
     <div className="col" style={{ gap: 2 }}>
       <span className="text-sm">
         {age.icon} <strong>{age.name}</strong>: {age.cultivationPct ? `${age.cultivationPct > 0 ? '+' : ''}${age.cultivationPct}% cultivation` : 'cultivation as usual'}
-        {age.invasionGap !== 1 ? `, invasions ${age.invasionGap > 1 ? 'rarer' : 'oftener'}` : ''}
+        {age.invasionGap !== 1 ? `, invasions ${age.invasionGap > 1 ? 'rarer' : 'more often'}` : ''}
         {age.taxMult !== 1 ? `, taxes ×${age.taxMult}` : ''}.
       </span>
       <span className="faint text-xs">

@@ -10,6 +10,7 @@ import {
   TIDE_STORE_AT, TIDE_STORES_MAX, TIME_LANDS, VENT_RATES, VENT_SEC_PER_POINT, WORLD_STAGES, type GatherSkill, type WorldRule, type WorldStage,
 } from '../../data/worldGrowth';
 import { realmTitle } from '../../data/realms';
+import { MASTER_DAOS_TENDING_MULT } from '../../data/legacy';
 import { smallDaoAt } from '../../data/smallDaos';
 import { spendStones, type GameContext, type GameState, type WorldDev } from '../state';
 import { gainInsightSpilling } from './dao';
@@ -217,7 +218,12 @@ export function canStoreTide(dev: WorldDev, now: number): boolean {
 
 /** How fast tending this world goes now. */
 export function tendingPace(s: GameState, key: string, now: number): number {
-  return rulePace(s, key, now) * heldWholePace(s);
+  return rulePace(s, key, now) * heldWholePace(s) * masterDaosPace(s);
+}
+
+/** Master of the 3000 Daos (Imprint Tree): tending every world goes half as fast again. */
+export function masterDaosPace(s: GameState): number {
+  return (s.legacy.perks.masterOfDaos ?? 0) > 0 ? MASTER_DAOS_TENDING_MULT : 1;
 }
 
 /**

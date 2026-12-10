@@ -6,7 +6,7 @@ import type { SkillId, ToolKind } from '../../data/types';
 import { chance } from '../rng';
 import { addStat, type GameContext, type GameState } from '../state';
 import { roomLevel } from './abode';
-import { batchInHand } from './handcraft';
+import { handAt } from './handcraft';
 import { addItem, itemCount, removeItem } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { skillLevel } from './skills';
@@ -87,9 +87,10 @@ export function showOmen(g: GameContext, skill: SkillId, itemName: string): void
 
 /** Why the batch of `skill` cannot be pushed now, or null. */
 export function pushBlocker(state: GameState, skill: SkillId): string | null {
-  const def = batchInHand(state, skill);
-  const hand = state.crafting.hand;
-  if (!def || hand?.actionId !== def.id) return 'Work the batch by hand first.';
+  // The batch by hand beside your main work (systems/handcraft.ts), or the main work's batch once tended.
+  const at = handAt(state, skill);
+  if (!at) return 'Work the batch by hand first.';
+  const hand = at.hand;
   if (!isQualitySkill(skill) || hand.quality <= 0) return 'Only a batch with grades to raise can be pushed.';
   if (hand.pushed) return 'You have pushed this batch already.';
   return null;
@@ -99,10 +100,10 @@ export function pushBlocker(state: GameState, skill: SkillId): string | null {
 export function pushHand(g: GameContext, skill: SkillId): boolean {
   const s = g.state;
   if (pushBlocker(s, skill)) return false;
-  const hand = s.crafting.hand!;
+  const { def, hand } = handAt(s, skill)!;
   hand.quality += PUSH_QUALITY;
   hand.pushed = true;
-  g.log(`You push the ${batchInHand(s, skill)!.name} past where it wants to stop: +${PUSH_QUALITY} quality, and a ${Math.round(PUSH_BURST * 100)}% chance it bursts.`, 'info');
+  g.log(`You push the ${def.name} past where it wants to stop: +${PUSH_QUALITY} quality, and a ${Math.round(PUSH_BURST * 100)}% chance it bursts.`, 'info');
   g.invalidate();
   return true;
 }
@@ -125,7 +126,7 @@ export const pillStormGift = (qty: number) => Math.max(1, Math.floor(qty / 2));
 /** Clouds over the cauldron for a Heaven-Grade batch worked by hand. */
 export function callPillStorm(g: GameContext, itemId: string, qty: number): void {
   g.state.crafting.pillStorm = { itemId, qty };
-  g.log(`⛈️ Clouds gather over your ${ITEMS[itemId]?.name ?? 'pill'}. Stand through them on the Alchemy page, or let them pass.`, 'warning');
+  g.log(`⛈️ Clouds gather over your ${ITEMS[itemId]?.name ?? 'pill'}. Stand through them at the cauldron, or let them pass.`, 'warning');
 }
 
 /** Stands through the pill's tribulation: more of the pill, or one lost to the lightning. */

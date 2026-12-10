@@ -403,6 +403,7 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
   const [stake, setStake] = useState<StakeKind>('nothing');
   const me = playerDuelStats(game);
   const myPower = duelPower(me).power;
+  const readyCount = board.filter((e) => !e.isPlayer && !duelBlocker(s, e.id, stake)).length;
 
   return (
     <>
@@ -446,6 +447,29 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
       </section>
 
       <div className="section-title">The slab</div>
+      {readyCount > 0 && (
+        <div className="col stack-1 mb-3">
+          <ConfirmButton
+            className="primary"
+            question={`Challenge ${readyCount} ${readyCount === 1 ? 'rival' : 'rivals'}, weakest first, stopping at the first loss? Stake: ${STAKES.find((x) => x.id === stake)!.name.toLowerCase()}.`}
+            confirm="Step onto the field"
+            onConfirm={() => {
+              const r = game.challengeAllRivals(stake);
+              if (!r || !r.last) return;
+              const nameOf = (id: string) => RIVAL_BY_ID[id]?.name ?? id;
+              const summary =
+                `Won ${r.won.length}` +
+                (r.lostTo ? `, then lost to ${nameOf(r.lostTo)}.` : '. Nobody beat you.') +
+                (r.rankAfter !== r.rankBefore ? ` You stand at ${r.rankAfter} on the slab (was ${r.rankBefore}).` : '') +
+                (r.skipped > 0 ? ` ${r.skipped} could not be challenged.` : '');
+              onDuel({ them: r.lostTo ? nameOf(r.lostTo) : nameOf(r.won[r.won.length - 1]), blows: r.last.blows, won: r.last.won, text: `${summary} ${r.last.text}` });
+            }}
+          >
+            Challenge all {readyCount}, weakest first
+          </ConfirmButton>
+          <span className="muted text-xs">Fights each rival who will take the field, top of the slab first, and stops at your first loss.</span>
+        </div>
+      )}
       <div className="col stack-2">
         {board.map((entry) => {
           const rival = entry.isPlayer ? null : RIVAL_BY_ID[entry.id];

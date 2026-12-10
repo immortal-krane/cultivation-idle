@@ -7,6 +7,7 @@ import { abilityValue } from './daoAbilities';
 import { isBreakthroughOnly, itemCount, useItem } from './inventory';
 import { resistanceOf } from './resistance';
 import { INCENSE_ID } from '../../data/soul';
+import { WALL_TERM_ID } from '../../data/seclusion';
 import { atPeak, lightIncense } from './soul';
 
 // Pills and talismans kept up while meditating (Durendal, 2026-11-20: "a setting to automatically
@@ -77,6 +78,9 @@ export function autoBuffWhen(itemId: string): AutoBuffWhen {
 
 /** What you are doing now, as autoBuffWhen names it, or null when it is none of them. */
 function doingNow(state: GameState): AutoBuffWhen | null {
+  // Sealed in for the soul: the door nurtures it ("A sealed door can nurture it too"), though the action is meditation.
+  const sealed = state.seclusion;
+  if (sealed.termId !== null && sealed.termId !== WALL_TERM_ID && sealed.focus === 'soul') return 'nurtureSoul';
   switch (state.action?.type) {
     case 'meditate':
       return 'meditate';

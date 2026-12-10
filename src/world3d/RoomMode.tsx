@@ -14,11 +14,14 @@ import { furnitureModifierSources, LAYOUTS_MAX, layoutMissing, moveBlocker, plac
 import { beastLevel, companionSlotCount, findBeast } from '../engine/systems/beasts';
 import { affinity, timeCheck } from '../engine/systems/companions';
 import { growthTarget, isPlotReady, plotCount } from '../engine/systems/farming';
-import { batchInHand, HAND_DOUBLE_MAX, HAND_QUALITY_MAX, handBlocker } from '../engine/systems/handcraft';
+import { batchInHand, byHandBatch, byHandProgress, HAND_DOUBLE_MAX, HAND_QUALITY_MAX, handBlocker } from '../engine/systems/handcraft';
+import { handTarget } from '../engine/systems/craftStakes'; // the Foundations audit, 8 Dec 2026
 import { isQualitySkill } from '../engine/systems/crafting';
 import { itemCount } from '../engine/systems/inventory';
 import { canPerform, skillLevel } from '../engine/systems/skills';
-import { MASTERPIECE_LEVEL, masterpieceNeeds, PUSH_BURST, PUSH_QUALITY, pushBlocker } from '../engine/systems/fineCraft';
+import { MASTERPIECE_LEVEL, masterpieceNeeds, pillStormChance, pillStormGift, PUSH_BURST, PUSH_QUALITY, pushBlocker } from '../engine/systems/fineCraft';
+import { ITEMS } from '../data/items';
+import { pct } from '../ui/format';
 import { currentMaster, guidanceReady, timeBlocker } from '../engine/systems/lineage';
 import { useSettings } from '../platform/settings';
 import { canvasShadows, useShadows } from './sunShadows';
@@ -88,6 +91,8 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
   const [working, setWorking] = useState<number | null>(null);
   const play = useRef<HandPlay | null>(null);
   const [handSaid, setHandSaid] = useState<string | null>(null);
+  // The recipe the game under way starts by hand beside your main work, or null when it tends the main work's batch.
+  const starting = useRef<string | null>(null);
   const titleId = useId();
   const stage = useRef<HTMLDivElement>(null);
   const held = useRef<Held>({ forward: 0, right: 0, sprint: false, jump: false });
@@ -451,16 +456,27 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
           said={handSaid}
           onTend={() => {
             setHandSaid(null);
+            starting.current = null;
+            play.current = startPlay(stationSkill);
+            setWorking(stationAt);
+          }}
+          onStart={(actionId) => {
+            setHandSaid(null);
+            starting.current = actionId;
             play.current = startPlay(stationSkill);
             setWorking(stationAt);
           }}
           onClose={() => setTalking(null)}
         />
       )}
+      {/* A pill's own tribulation (systems/fineCraft.ts), at the end of the batch that called it: with no card open, it has the room's card. */}
+      {!arranging && !talking && working === null && s.crafting.pillStorm && <PillStormCard />}
       {working !== null && workSkill && (
         (() => {
           const done = (score: number) => {
-            game.tendByHand(workSkill, score);
+            if (starting.current) game.startByHand(starting.current, score);
+            else game.tendByHand(workSkill, score);
+            starting.current = null;
             setHandSaid(game.state.log.at(-1)?.text ?? null);
             setWorking(null);
           };
@@ -469,7 +485,7 @@ export default function RoomMode({ onLeave }: { onLeave: () => void }) {
       )}
       {/* Put away while arranging, so a thumb placing a piece cannot walk you off as well (and the list has the bottom). */}
       {touch && <RoomTouch held={held} hidden={working !== null || arranging} />}
-      {!arranging && !talking && working === null && (
+      {!arranging && !talking && working === null && !s.crafting.pillStorm && (
         <aside className="walk-hud walk-help">
           <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk · <kbd>Shift</kbd> to run</span>
           {rooms.length === 1 && <span>Build rooms on the Cave Abode page and they open here.</span>}
@@ -746,24 +762,52 @@ function Trophies({ hung, ramp, onLook }: { hung: ReturnType<typeof trophiesOf>;
 }
 
 /**
- * A station you have stepped up to (the cauldron, the anvil, the desk...): what is being made at it, and working that batch
- * by hand, or starting a recipe here if nothing of its craft is under way.
+ * A station you have stepped up to (the cauldron, the anvil, the desk...): a batch started and worked
+ * here by hand, made beside whatever you are doing (JOLicorice), set down or swapped for another here;
+ * and the main work's own batch of this craft, if it is under way, to tend by hand as before.
  */
-function StationCard({ name, skill, said, onTend, onClose }: { name: string; skill: HandSkill; said: string | null; onTend: () => void; onClose: () => void }) {
+function StationCard({ name, skill, said, onTend, onStart, onClose }: { name: string; skill: HandSkill; said: string | null; onTend: () => void; onStart: (actionId: string) => void; onClose: () => void }) {
   const game = useGame();
   const s = game.state;
+  const by = byHandBatch(s, skill);
+  const elsewhere = by ? null : byHandBatch(s);
   const batch = batchInHand(s, skill);
   const why = handBlocker(s, skill);
   const words = HAND_WORDS[skill];
   const can = Object.values(SKILL_ACTIONS).filter((a) => a.skill === skill && canPerform(s, a).ok);
   const [pick, setPick] = useState('');
+  const push = !pushBlocker(s, skill) && (
+    <>
+      {/* Roadmap stage 58: once worked, a batch with grades may be pushed, which is the only way it bursts. */}
+      {/* Which batch the push changes, said over it (the Foundations audit, 8 Dec 2026). */}
+      {handTarget(s, skill) && <span className="text-xs">Pushing changes only your {handTarget(s, skill)}:</span>}
+      <button type="button" className="small" onClick={() => game.pushHand(skill)}>
+        Push it further
+      </button>
+      <span className="text-xs">
+        +{PUSH_QUALITY} quality, and a {Math.round(PUSH_BURST * 100)}% chance the batch bursts. A burst loses this batch and nothing else.
+      </span>
+    </>
+  );
   return (
     <aside className="walk-hud room-card" aria-label={name}>
       <button type="button" className="small room-card-close" aria-label="Close" onClick={onClose}>
         <CloseMark />
       </button>
       <strong>{name}</strong>
-      {batch ? (
+      {by ? (
+        <>
+          <span className="text-sm">
+            By hand: {by.name}, {pct(byHandProgress(game), 0)} done
+          </span>
+          {batch && <span className="text-xs">Your {batch.name} waits here until it is out.</span>}
+          {push}
+          <button type="button" className="small" onClick={() => game.stopByHand()}>
+            Set the {by.name} down
+          </button>
+          <span className="text-xs">Nothing in it is spent until it comes out.</span>
+        </>
+      ) : batch ? (
         <>
           <span className="text-sm">
             {words.making}: {batch.name}
@@ -772,36 +816,30 @@ function StationCard({ name, skill, said, onTend, onClose }: { name: string; ski
             {words.act}
           </button>
           {why && <span className="text-xs">{why}</span>}
-          {/* Roadmap stage 58: once worked, a batch with grades may be pushed, which is the only way it bursts. */}
-          {!pushBlocker(s, skill) && (
-            <>
-              <button type="button" className="small" onClick={() => game.pushHand(skill)}>
-                Push it further
-              </button>
-              <span className="text-xs">
-                +{PUSH_QUALITY} quality, and a {Math.round(PUSH_BURST * 100)}% chance the batch bursts. A burst loses this batch and nothing else.
-              </span>
-            </>
-          )}
+          {push}
         </>
       ) : (
-        <>
-          <span className="text-sm">{words.idle} Start a recipe here, then work it by hand.</span>
-          <div className="row wrap">
-            <select aria-label="Recipe to start" value={pick} onChange={(e) => setPick(e.target.value)}>
-              <option value="">Choose a recipe…</option>
-              {can.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-            <button type="button" className="small" disabled={!pick} onClick={() => game.startSkill(pick)}>
-              Start
-            </button>
-          </div>
-        </>
+        <span className="text-sm">{words.idle}</span>
       )}
+      <span className="text-sm">{by ? 'Or start another by hand instead:' : 'Start a batch by hand:'}</span>
+      <div className="row wrap">
+        <select aria-label="Recipe to start by hand" value={pick} onChange={(e) => setPick(e.target.value)}>
+          <option value="">Choose a recipe…</option>
+          {can.map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.name}
+            </option>
+          ))}
+        </select>
+        <button type="button" className="small" disabled={!pick} onClick={() => onStart(pick)}>
+          Start by hand
+        </button>
+      </div>
+      <span className="text-xs">
+        One batch, made beside what you are doing: meditating, gathering or a fight goes on.
+        {batch && !by ? ` Your ${batch.name} waits while it is made.` : ''}
+        {elsewhere ? ` Your ${elsewhere.name} by hand is set down for it.` : ''}
+      </span>
       <span className="text-xs">
         {isQualitySkill(skill)
           ? `A steady hand adds up to +${HAND_QUALITY_MAX} quality to the batch when it comes out, or for something with no grades, up to a ${Math.round(HAND_DOUBLE_MAX * 100)}% chance it comes out twice.`
@@ -817,7 +855,44 @@ function StationCard({ name, skill, said, onTend, onClose }: { name: string; ski
         </span>
       )}
       {said && <span className="text-sm room-card-said">{said}</span>}
+      {skill === 'alchemy' && s.crafting.pillStorm && <PillStormLines />}
     </aside>
+  );
+}
+
+/**
+ * A Heaven-Grade pill's own tribulation (roadmap stage 58, systems/fineCraft.ts), at the end of the
+ * batch worked by hand that called it, until you stand through it or let it pass. Letting it pass costs nothing.
+ */
+function PillStormCard() {
+  return (
+    <aside className="walk-hud room-card" aria-label="A pill's tribulation" role="status">
+      <PillStormLines />
+    </aside>
+  );
+}
+
+function PillStormLines() {
+  const game = useGame();
+  const s = game.state;
+  const storm = s.crafting.pillStorm;
+  if (!storm) return null;
+  const name = ITEMS[storm.itemId]?.name ?? 'pill';
+  return (
+    <>
+      <strong>⛈️ Clouds over your {name}</strong>
+      <span className="text-xs">
+        A {pct(pillStormChance(s), 0)} chance of {pillStormGift(storm.qty)} more. If a bolt gets through, one {name} is lost. Letting it pass costs nothing.
+      </span>
+      <div className="row wrap">
+        <button type="button" className="primary small" onClick={() => game.answerPillStorm(true)}>
+          Stand through it
+        </button>
+        <button type="button" className="small" onClick={() => game.answerPillStorm(false)}>
+          Let it pass
+        </button>
+      </div>
+    </>
   );
 }
 

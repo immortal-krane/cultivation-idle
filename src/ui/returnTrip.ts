@@ -7,7 +7,7 @@ import { useSyncExternalStore } from 'react';
 /** A craft plan to put back as it was: which recipe, how many, and where it was being planned. */
 export interface PlanRestore {
   actionId: string;
-  mode: 'times' | 'until';
+  mode: 'times' | 'until' | 'make';
   qty: number;
   keep: number;
   /** The queue's recipe adder on the profession page, or the recipe's own card. */

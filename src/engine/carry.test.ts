@@ -37,7 +37,7 @@ import { plantEmpty, plotCount, tickFarming } from './systems/farming';
 import { HUNT_DRY, MOUNTAIN_SEC } from '../data/carry';
 import { climbImprints } from './systems/legacy';
 import { firstMountainMult, tickCultivation, cultivationRate } from './systems/cultivation';
-import { callFavourEncounter, favourEncounters, favourReady, huntLeft, markable } from './systems/fortuneMarks';
+import { huntLeft, markable } from './systems/fortuneMarks';
 import { killSpoils } from './systems/combat';
 
 // What a life carries forward (data/carry.ts).
@@ -92,6 +92,18 @@ describe('engraving the carried perks', () => {
     expect(upgradeRaw(raw).legacy.carry).toBeUndefined();
     raw.legacy.carry = { life: { bosses: ['nobody'] }, picks: 5, active: { familiar: { monsterId: 'nobody' } } };
     expect(upgradeRaw(raw).legacy.carry).toMatchObject({ life: { bosses: [] }, picks: {}, active: {} });
+  });
+
+  it('lets go of a favour left by the old Child of Heaven at save 166', () => {
+    const g = newSimGame(4);
+    const raw = JSON.parse(serialize(g.state));
+    delete raw.sum;
+    raw.version = 165;
+    raw.legacy.carry = { life: { bosses: [], heaven: { realms: [1, 2] } }, picks: {}, active: {} };
+    const up = upgradeRaw(raw);
+    expect(up.version).toBe(166);
+    expect(up.legacy.carry.life.heaven).toBeUndefined();
+    expect(up.legacy.carry.life.bosses).toEqual([]);
   });
 });
 
@@ -548,41 +560,3 @@ describe('The Hunter’s List', () => {
   });
 });
 
-describe('Heaven’s Favour (Child of Heaven)', () => {
-  it('once a realm: a boss drop rolled a second time on its next fall, or an encounter of three', () => {
-    const g = newSimGame(43);
-    const s = g.state;
-    const boss = Object.values(MONSTERS).find((m) => m.boss && m.loot.some((l) => markable(m, l)))!;
-    const entry = boss.loot.find((l) => markable(boss, l))!;
-    s.stats[`kill_${boss.id}`] = 1;
-    expect(favourReady(s)).toBe(false);
-    engrave(g, 'childOfHeaven');
-    expect(favourReady(s)).toBe(true);
-    // Only a boss.
-    const plain = markedBeast();
-    s.stats[`kill_${plain.id}`] = 1;
-    expect(g.setFavourBoss(plain.id, plain.loot.find((l) => markable(plain, l))!.itemId)).toBe(false);
-    expect(g.setFavourBoss(boss.id, entry.itemId)).toBe(true);
-    expect(favourReady(s)).toBe(false);
-    expect(s.legacy.carry!.life.heaven!.mark).toMatchObject({ monsterId: boss.id, itemId: entry.itemId });
-    // Spent in this realm: no encounter either.
-    expect(callFavourEncounter(g, favourEncounters(s)[0]?.id ?? 'none')).toBe(false);
-    // The boss falls: the mark is used, whatever heaven gave.
-    killSpoils(g, boss);
-    expect(s.legacy.carry!.life.heaven!.mark).toBeUndefined();
-    // The next realm brings it back; the three are the same however often they are looked at.
-    s.player.realm = 1;
-    g.invalidate();
-    expect(favourReady(s)).toBe(true);
-    const three = favourEncounters(s);
-    expect(three.length).toBeGreaterThan(0);
-    expect(three.length).toBeLessThanOrEqual(3);
-    expect(favourEncounters(s).map((o) => o.id)).toEqual(three.map((o) => o.id));
-    for (const o of three) expect(o.minRealm).toBeLessThanOrEqual(1);
-    s.opportunities.inbox = [];
-    expect(g.callFavourEncounter(three[0].id)).toBe(true);
-    expect(s.opportunities.inbox.map((o) => o.id)).toEqual([three[0].id]);
-    expect(favourReady(s)).toBe(false);
-    for (const op of ['setFavourBoss', 'callFavourEncounter']) expect(commandBlocker({ op, args: [], at: 0 })).toMatch(/not allowed/);
-  });
-});

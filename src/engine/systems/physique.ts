@@ -134,8 +134,8 @@ export function fuseBlocker(state: GameState, id: string): string | null {
 }
 
 /**
- * What a fusion would give and take, said before it is made (review F18): the grade it is fixed at
- * for the life, and what of the two parents does not carry into it.
+ * What a fusion would give and take, said before it is made (review F18): the grade it starts at (it
+ * tempers on from there), and what of the two parents does not carry into it.
  */
 export function fusePreview(state: GameState, id: string): { grade: number; lost: string[] } {
   const def = FUSED_BY_ID[id];
@@ -150,6 +150,30 @@ export function fusePreview(state: GameState, id: string): { grade: number; lost
     if (b.progress > 0) lost.push(`the tempering under way on the ${name}`);
   }
   return { grade, lost };
+}
+
+/**
+ * What a fusion changes, said on the card before it is made (the Foundations audit, 8 Dec 2026):
+ * the slots used before and after (two bodies become one, so one slot frees), the bonuses the two
+ * halves give now (they end), and the share of its full bonuses the fused body starts at.
+ */
+export function fuseChanges(state: GameState, id: string): {
+  slotsBefore: number;
+  slotsAfter: number;
+  slots: number;
+  ends: { name: string; pct: number }[];
+  startsPct: number;
+} {
+  const def = FUSED_BY_ID[id];
+  const { grade } = fusePreview(state, id);
+  const carried = def.parents.filter((p) => bodyOf(state, p));
+  const ends = carried.map((p) => {
+    const parent = ACQUIRED_BY_ID[p];
+    return { name: parent.name, pct: Math.round(STAGE_BONUS_FRACTION[bodyOf(state, p)!.stage] * affinity(state, parent) * 100) };
+  });
+  const startsPct = Math.round(Math.min(...def.parents.map((p) => affinity(state, ACQUIRED_BY_ID[p]))) * STAGE_BONUS_FRACTION[grade] * 100);
+  const slotsBefore = slotsUsed(state);
+  return { slotsBefore, slotsAfter: slotsBefore - carried.length + 1, slots: slotCount(state), ends, startsPct };
 }
 
 /** Fuse two bodies at Grade 3 into one rare body. The two are gone; the fused body takes one slot. */
@@ -167,6 +191,8 @@ export function fuseBodies(g: GameContext, id: string): boolean {
   }
   s.physique.fused = id;
   s.physique.fusedGrade = grade;
+  delete s.physique.fusedProgress;
+  delete s.physique.fusedFails;
   g.log(`The ${ACQUIRED_BY_ID[def.parents[0]].name} and the ${ACQUIRED_BY_ID[def.parents[1]].name} become one: the ${def.name}.`, 'realm');
   g.invalidate();
   return true;
@@ -179,6 +205,48 @@ export function fusedModifierSource(state: GameState): { source: string; modifie
   const f = Math.min(...def.parents.map((p) => affinity(state, ACQUIRED_BY_ID[p]))) * STAGE_BONUS_FRACTION[state.physique.fusedGrade ?? FUSE_GRADE];
   if (f <= 0) return null;
   return { source: def.name, modifiers: def.modifiers.map((m) => ({ key: m.key, value: m.value * f })) };
+}
+
+// A fused body keeps growing (Harimi, 2026-12-10). Before, it was fixed at the grade it was fused at,
+// so the only right play was to wait for Grade 6 halves. Now it tempers on toward Grade 6 by exactly
+// the tempering its two halves would each have needed unfused: the first half's tempering and
+// materials, then the second's, and one trial that spends both halves' trial materials. Its bonus
+// follows `fusedGrade` alone, so a body fused at Grade 3 and raised to 5 is the one fused at Grade 5.
+
+/** True when this id names the fused body you carry, as a tempering focus. */
+export function isFusedFocus(state: GameState, id: string | null): boolean {
+  return !!id && id === state.physique.fused && !!FUSED_BY_ID[id];
+}
+
+/** The fused body's grade. */
+export function fusedGradeOf(state: GameState): number {
+  return state.physique.fusedGrade ?? FUSE_GRADE;
+}
+
+/** Each half's tempering toward the next grade, as it would have been unfused. Empty at the top. */
+function fusedHalves(state: GameState): { def: AcquiredPhysiqueDef; need: number }[] {
+  const def = state.physique.fused ? FUSED_BY_ID[state.physique.fused] : null;
+  const grade = fusedGradeOf(state);
+  if (!def || grade >= PHYSIQUE_TOP) return [];
+  return def.parents.map((p) => ACQUIRED_BY_ID[p]).map((d) => ({ def: d, need: gradeProgress(d, grade) }));
+}
+
+/** Tempering the fused body needs before its next trial: both halves' together. */
+export function fusedProgressTarget(state: GameState): number {
+  return fusedHalves(state).reduce((n, h) => n + h.need, 0);
+}
+
+/** A session on the fused body spends the materials of the half being tempered: the first, then the second. */
+function fusedSessionMaterials(state: GameState): { itemId: string; qty: number }[] {
+  const halves = fusedHalves(state);
+  if (!halves.length) return [];
+  const half = (state.physique.fusedProgress ?? 0) < halves[0].need ? halves[0] : halves[1];
+  return sessionMaterials(half.def, fusedGradeOf(state));
+}
+
+/** The fused body's trial spends what both halves' trials would have, together. */
+function fusedTrialCost(grade: number): { itemId: string; qty: number }[] {
+  return gradeTrialCost(grade).map((c) => ({ itemId: c.itemId, qty: c.qty * 2 }));
 }
 
 // ── The bodies you carry ────────────────────────────────────────────────────────────────────────
@@ -231,6 +299,12 @@ export function beginBlocker(state: GameState, id: string): string | null {
 /** Begin forging a body in a free slot, or turn to one already begun. It becomes the one tempered. */
 export function beginForging(g: GameContext, id: string): boolean {
   const s = g.state;
+  if (isFusedFocus(s, id)) {
+    if (s.physique.focus !== id && s.action?.type === 'temper') s.action = null;
+    s.physique.focus = id;
+    g.invalidate();
+    return true;
+  }
   if (beginBlocker(s, id)) return false;
   const def = ACQUIRED_BY_ID[id];
   if (!bodyOf(s, id)) {
@@ -266,6 +340,7 @@ export function abandonBody(g: GameContext, id: string): boolean {
 export function progressTarget(state: GameState, id: string | null = state.physique.focus): number {
   if (id === CORE_BODY) return ascentProgressTarget(state);
   if (id === ROAD_BODY) return roadStageTarget(state);
+  if (isFusedFocus(state, id)) return fusedProgressTarget(state);
   const b = bodyOf(state, id);
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
   if (!b || !def || b.stage >= PHYSIQUE_TOP) return 0;
@@ -276,6 +351,7 @@ export function progressTarget(state: GameState, id: string | null = state.physi
 export function progressOf(state: GameState, id: string | null): number {
   if (id === CORE_BODY) return state.physique.ascent.progress;
   if (id === ROAD_BODY) return state.bodyRoad.progress;
+  if (isFusedFocus(state, id)) return state.physique.fusedProgress ?? 0;
   return bodyOf(state, id)?.progress ?? 0;
 }
 
@@ -283,6 +359,7 @@ export function progressOf(state: GameState, id: string | null): number {
 export function sessionCost(state: GameState, id: string | null): { itemId: string; qty: number }[] {
   if (id === CORE_BODY) return [];
   if (id === ROAD_BODY) return roadSessionCost(state);
+  if (isFusedFocus(state, id)) return fusedSessionMaterials(state);
   const b = bodyOf(state, id);
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
   return b && def ? sessionMaterials(def, b.stage) : [];
@@ -325,14 +402,16 @@ export function canTemper(g: GameContext, id: string | null = g.state.physique.f
     return blocked ? { ok: false, reason: blocked } : { ok: true };
   }
   if (id === ROAD_BODY) return roadCanTemper(s);
+  const fusedOn = isFusedFocus(s, id);
   const b = bodyOf(s, id);
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
-  if (!b || !def) return { ok: false, reason: 'No body being forged' };
-  if (b.stage >= PHYSIQUE_TOP) return { ok: false, reason: `Already at ${PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]}, wholly reforged` };
-  if (b.progress >= progressTarget(s, b.id)) return { ok: false, reason: 'Ready for the Tempering Trial' };
+  if (!fusedOn && (!b || !def)) return { ok: false, reason: 'No body being forged' };
+  const stage = fusedOn ? fusedGradeOf(s) : b!.stage;
+  if (stage >= PHYSIQUE_TOP) return { ok: false, reason: `Already at ${PHYSIQUE_STAGE_NAMES[PHYSIQUE_TOP]}, wholly reforged` };
+  if (progressOf(s, id) >= progressTarget(s, id)) return { ok: false, reason: 'Ready for the Tempering Trial' };
   // What a queued craft still needs is not a session's to spend (as the road's spendable).
   const aside = setAside(s);
-  for (const m of sessionMaterials(def, b.stage)) {
+  for (const m of sessionCost(s, id)) {
     if (haveForCost(s, m.itemId) - (aside[m.itemId] ?? 0) < m.qty) return { ok: false, reason: `Missing ${ITEMS[m.itemId].name}${heldBackWords(s, m.itemId)}` };
   }
   return { ok: true };
@@ -342,6 +421,7 @@ export function canTemper(g: GameContext, id: string | null = g.state.physique.f
 function temperedName(s: GameState, id: string | null): string {
   if (id === CORE_BODY) return 'your own body';
   if (id === ROAD_BODY) return `the Body Road (${nextRoadRealm(s)?.name ?? 'the road'})`;
+  if (isFusedFocus(s, id)) return `your ${FUSED_BY_ID[id!].name}`;
   return `your ${ACQUIRED_BY_ID[bodyOf(s, id)?.id ?? '']?.name ?? 'body'}`;
 }
 
@@ -398,6 +478,11 @@ export function tickTempering(g: GameContext, dt: number): void {
       gainRoad(g, gain);
     } else if (focus === CORE_BODY) {
       s.physique.ascent.progress = Math.min(ascentProgressTarget(s), s.physique.ascent.progress + gain);
+    } else if (isFusedFocus(s, focus)) {
+      // The first half's tempering stops at its own need, as it would unfused: none spills into the second.
+      const was = s.physique.fusedProgress ?? 0;
+      const first = fusedHalves(s)[0]?.need ?? 0;
+      s.physique.fusedProgress = Math.min(was < first ? first : fusedProgressTarget(s), was + gain);
     } else {
       const b = focusBody(s)!;
       // The Body Remembers Its Shape (Imprint Tree): a body a life before finished comes back faster, to Grade 3.
@@ -419,6 +504,8 @@ export function tickTempering(g: GameContext, dt: number): void {
       if (focus === CORE_BODY) {
         const t = ascentTarget(s);
         g.log(`Your body has taken all the tempering it can. The trial into the ${rankDef(t?.rank ?? 1).name} rank awaits.`, 'success');
+      } else if (isFusedFocus(s, focus)) {
+        g.log(`Your ${FUSED_BY_ID[focus!].name} has absorbed all it can. The Tempering Trial for ${PHYSIQUE_STAGE_NAMES[fusedGradeOf(s) + 1]} awaits.`, 'success');
       } else {
         const b = focusBody(s)!;
         g.log(`Your ${ACQUIRED_BY_ID[b.id].name} has absorbed all it can. The Tempering Trial for ${PHYSIQUE_STAGE_NAMES[b.stage + 1]} awaits.`, 'success');
@@ -438,7 +525,7 @@ function moveOnToNext(g: GameContext): boolean {
   const s = g.state;
   const next = s.physique.next;
   if (!next || next === s.physique.focus) return false;
-  if (next !== CORE_BODY && next !== ROAD_BODY && !bodyOf(s, next)) return false;
+  if (next !== CORE_BODY && next !== ROAD_BODY && !isFusedFocus(s, next) && !bodyOf(s, next)) return false;
   if (!canTemper(g, next).ok) return false;
   s.physique.focus = next;
   g.log(`Tempering moves on to ${temperedName(s, next)}.`, 'info');
@@ -448,7 +535,7 @@ function moveOnToNext(g: GameContext): boolean {
 /** Choose the body tempering moves on to (`CORE_BODY` for your own), or none. */
 export function setNextBody(g: GameContext, id: string | null): void {
   const s = g.state;
-  if (id !== null && id !== CORE_BODY && id !== ROAD_BODY && !bodyOf(s, id)) return;
+  if (id !== null && id !== CORE_BODY && id !== ROAD_BODY && !isFusedFocus(s, id) && !bodyOf(s, id)) return;
   s.physique.next = id;
 }
 
@@ -555,6 +642,7 @@ export interface TrialPreview {
 
 export function trialPreview(g: GameContext, id: string | null = g.state.physique.focus): TrialPreview {
   const s = g.state;
+  if (isFusedFocus(s, id)) return fusedTrialPreview(g);
   const b = bodyOf(s, id);
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
   if (!b || !def || b.stage >= PHYSIQUE_TOP) return { chance: 0, realmReq: 0, ready: false, reason: 'Nothing to trial', cost: [] };
@@ -577,6 +665,7 @@ export function trialPreview(g: GameContext, id: string | null = g.state.physiqu
 
 export function attemptTrial(g: GameContext, id: string | null = g.state.physique.focus): boolean | null {
   const s = g.state;
+  if (isFusedFocus(s, id)) return attemptFusedTrial(g);
   const preview = trialPreview(g, id);
   const b = bodyOf(s, id);
   const def = b ? ACQUIRED_BY_ID[b.id] : null;
@@ -606,6 +695,60 @@ export function attemptTrial(g: GameContext, id: string | null = g.state.physiqu
   s.buffs = s.buffs.filter((x) => x.id !== 'temperingBacklash');
   // The Unbroken Vessel: it was honoured only on a rank's ascent, never on a grade's trial
   // (DavidWWolf and Inirlan, 2026-11-12).
+  if (!atUnity(s, 'strength')) {
+    s.buffs.push({
+      id: 'temperingBacklash', name: 'Tempering Backlash', kind: 'injury', remainingSec: 1800,
+      modifiers: [{ key: 'maxHpPct', value: -25 }, { key: 'attackPct', value: -20 }],
+    });
+  }
+  g.log(`The trial breaks you. Your ${def.name} tempering partially unravels.`, 'danger');
+  g.invalidate();
+  return false;
+}
+
+// ── The fused body's trial ──────────────────────────────────────────────────────────────────────
+
+/** The fused body's trial into its next grade: a forged body's odds and realm, both halves' materials. */
+function fusedTrialPreview(g: GameContext): TrialPreview {
+  const s = g.state;
+  const def = s.physique.fused ? FUSED_BY_ID[s.physique.fused] : null;
+  const grade = fusedGradeOf(s);
+  if (!def || grade >= PHYSIQUE_TOP) return { chance: 0, realmReq: 0, ready: false, reason: 'Nothing to trial', cost: [] };
+  const luck = effectiveLuck(s, g.mods());
+  const steady = Math.min(TRIAL_STEADY_MAX, (s.physique.fusedFails ?? 0) * TRIAL_STEADY_PER_FAIL);
+  const raw = TRIAL_CHANCE[grade] + (luck - 50) * 0.002 + (s.player.daoHeart - 50) * 0.002 + steady;
+  const realmReq = Math.max(...def.parents.map((p) => gradeRealm(ACQUIRED_BY_ID[p], grade)));
+  const cost = fusedTrialCost(grade).map((c) => ({ ...c, have: haveForCost(s, c.itemId) }));
+  let reason: string | null = null;
+  if ((s.physique.fusedProgress ?? 0) < fusedProgressTarget(s)) reason = 'Temper your body fully first';
+  else if (s.player.realm < realmReq) reason = `Requires ${realmTitle(realmReq)}`;
+  else {
+    const short = cost.find((c) => c.have < c.qty);
+    if (short) reason = `Needs ${short.qty} ${ITEMS[short.itemId].name} (you have ${short.have})`;
+  }
+  return { chance: Math.max(0.01, Math.min(0.95, raw)), realmReq, ready: reason === null, reason, cost };
+}
+
+/** Try the fused body's trial. Passing raises `fusedGrade`, which is all its bonus follows. */
+function attemptFusedTrial(g: GameContext): boolean | null {
+  const s = g.state;
+  const preview = fusedTrialPreview(g);
+  const def = s.physique.fused ? FUSED_BY_ID[s.physique.fused] : null;
+  if (!preview.ready || !def) return null;
+  for (const c of preview.cost) payCost(s, c.itemId, c.qty);
+  addStat(s, 'temperingTrials');
+  if (nextFloat(s.rng) < preview.chance) {
+    s.physique.fusedGrade = fusedGradeOf(s) + 1;
+    s.physique.fusedProgress = 0;
+    delete s.physique.fusedFails;
+    g.log(`Your body is reforged: ${def.name}, ${PHYSIQUE_STAGE_NAMES[s.physique.fusedGrade]}!`, 'realm');
+    g.invalidate();
+    return true;
+  }
+  // Fused bodies are always past Grade 3: a failure keeps three quarters and steadies the next try.
+  s.physique.fusedProgress = (s.physique.fusedProgress ?? 0) * HIGH_TRIAL_FAIL_KEPT;
+  s.physique.fusedFails = (s.physique.fusedFails ?? 0) + 1;
+  s.buffs = s.buffs.filter((x) => x.id !== 'temperingBacklash');
   if (!atUnity(s, 'strength')) {
     s.buffs.push({
       id: 'temperingBacklash', name: 'Tempering Backlash', kind: 'injury', remainingSec: 1800,

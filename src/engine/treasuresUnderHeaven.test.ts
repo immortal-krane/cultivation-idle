@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENT_BY_ID } from '../data/achievements';
 import { titleEarned } from '../data/titles';
-import { FOUNDER_TREASURES, HEAVENLY_COLLECTION, IMMORTAL_RANKED, NASCENT_TREASURES, RANKED_TREASURES, TREASURE_BY_ID } from '../data/treasures';
+import { FOUNDER_TREASURES, HEAVENLY_COLLECTION, IMMORTAL_COLLECTION, IMMORTAL_RANKED, NASCENT_TREASURES, RANKED_TREASURES, TREASURE_BY_ID } from '../data/treasures';
 import { Game } from './game';
 import { deserialize, serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
@@ -10,7 +10,7 @@ import { tickAuction } from './systems/auction';
 import { addItem } from './systems/inventory';
 import { resolveOpportunity } from './systems/opportunities';
 import { progressLeads } from './systems/treasureLeads';
-import { findTreasure, grantTreasure, heavenlyCollected, previewFeed, temperBlocker, temperCost, temperTreasure, treasureDef } from './systems/treasures';
+import { findTreasure, grantTreasure, heavenlyCollected, immortalCollected, previewFeed, temperBlocker, temperCost, temperTreasure, treasureDef } from './systems/treasures';
 import { DAY_REAL_SEC } from '../data/time';
 
 // Treasures Under Heaven: every place of the Heavenly Treasure Ranking held at least once, across
@@ -191,5 +191,52 @@ describe('Treasures Under Heaven', () => {
     const b = game(2);
     expect(seen(a)).toEqual(['whisper_wind_pearl']);
     expect(seen(b)).toEqual([]);
+  });
+});
+
+// Treasures Under Immortal: the same for the Immortal Ranking, in legacy.immortalTreasures (optional).
+describe('Treasures Under Immortal', () => {
+  const IMM = ACHIEVEMENT_BY_ID.treasuresUnderImmortal;
+
+  it('counts exactly the sixteen places of the Immortal Ranking, paid 25 Dao Imprints and a title', () => {
+    expect(IMMORTAL_COLLECTION).toEqual(IMMORTAL_RANKED.map((t) => t.id));
+    expect(IMMORTAL_RANKED.map((t) => t.rank)).toEqual(Array.from({ length: 16 }, (_, i) => i + 1));
+    expect(IMM).toMatchObject({ imprints: 25, title: 'Bearer of the Sixteen', needs: { realm: Math.min(...IMMORTAL_RANKED.map((t) => t.realmReq)) } });
+    expect(IMM.progress(game().state)).toEqual([0, 16]);
+  });
+
+  it('counts an Immortal treasure once, apart from the Heavenly ones, and keeps it through rebirth', () => {
+    const g = game(12);
+    const s = g.state;
+    delete s.legacy.immortalTreasures; // a save from before the list began
+    const last = IMMORTAL_COLLECTION.at(-1)!;
+    grantTreasure(g, last, 0);
+    grantTreasure(g, last, 0);
+    expect(s.legacy.immortalTreasures).toEqual([last]);
+    expect(s.legacy.heavenlyTreasures).toEqual([]);
+    expect(immortalCollected(s)).toBe(1);
+
+    s.legacy.immortalTreasures = IMMORTAL_COLLECTION.filter((id) => id !== IMMORTAL_COLLECTION[0]);
+    expect(checkAchievements(g)).not.toContain(IMM.id);
+    expect(IMM.progress(s)).toEqual([15, 16]);
+    const imprints = s.legacy.imprints;
+    grantTreasure(g, IMMORTAL_COLLECTION[0], 0);
+    expect(checkAchievements(g)).toContain(IMM.id);
+    expect(s.legacy.imprints).toBe(imprints + 25);
+    expect(titleEarned(s, IMM.id)).toBe(true);
+
+    expect(deserialize(serialize(s)).legacy.immortalTreasures).toHaveLength(16);
+    g.endLife();
+    g.reincarnate();
+    expect(g.state.treasures.owned).toEqual([]);
+    expect(g.state.legacy.immortalTreasures).toHaveLength(16);
+    expect(IMM.progress(g.state)).toEqual([16, 16]);
+  });
+
+  it('counts an Immortal treasure a save from before the list still carries', () => {
+    const g = game(12);
+    delete g.state.legacy.immortalTreasures;
+    g.state.treasures.owned.push({ uid: 99, defId: IMMORTAL_COLLECTION[5], subdued: true, devourPoints: 0, devoured: 0, foundAt: 0, temperedDay: -1 });
+    expect(IMM.progress(g.state)).toEqual([1, 16]);
   });
 });

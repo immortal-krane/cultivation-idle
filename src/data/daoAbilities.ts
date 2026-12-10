@@ -32,8 +32,6 @@ export const ABILITY_SLOTS_MAX = ABILITY_SLOT_REALMS.length;
 /** Below this share of your health, Rooted lets go. */
 export const ROOTED_HOLD_SHARE = 0.5;
 export const ROOTED_AFTER_SEC = 10;
-/** A hit this share of your health is a big one, to Flow Around. */
-export const BIG_HIT_SHARE = 0.15;
 export const FLOW_GUARD_SEC = 5;
 export const BURN_SEC = 6;
 export const BURN_STACKS = 6;
@@ -44,6 +42,17 @@ export const CHAOS_SEC = 30;
 export const LIFE_COOLDOWN_SEC = 1800;
 export const PAINTING_SEC = 300;
 export const STORM_ATTACK_MAX_PCT = 30;
+/** The Only Moment holds for this many strikes against each foe. */
+export const BOW_STRIKES = 3;
+/** The Wall (Shield's Unity) halves the first hit from each foe, at most once in this many seconds of fighting. */
+export const WALL_SEC = 12;
+/** The share of that hit The Wall takes (all of it was still worth four times a Dao on the puppeteer, 2026-12-10). */
+export const WALL_SHARE = 0.5;
+/** Through and Through (Spear's Unity): a share of the foe's health, up to this many times your attack (1× was still worth three times a Dao, 2026-12-10). */
+export const SPEAR_UNITY_HP_SHARE = 0.05;
+export const SPEAR_UNITY_ATTACK_CAP = 0.5;
+/** The share of armour The Straightest Line's strike goes through (all of it was worth three times a Dao, 2026-12-10). */
+export const SPEAR_PIERCE = 0.5;
 
 /** Before the Places: a set list, so that it can be strong and still be tested. */
 export const CHAOS_EFFECTS: { name: string; modifier: Modifier }[] = [
@@ -59,19 +68,19 @@ const combat = (dao: DaoId, name: string, values: DaoTiers, says: DaoAbilityDef[
 
 export const DAO_ABILITIES: DaoAbilityDef[] = [
   // Elemental
-  combat('fire', 'Lingering Burn', [15, 25, 35], (v) => `Your strikes set a burn: ${v}% of your attack over ${BURN_SEC} seconds, up to ${BURN_STACKS} burns at once.`),
-  combat('water', 'Flow Around', [33, 40, 50], (v, x) => `The first big hit from each foe is cut by ${v}%, and for ${FLOW_GUARD_SEC} seconds after it you take ${x}% less.`, [10, 15, 20]),
+  combat('fire', 'Lingering Burn', [10, 17, 25], (v) => `Your strikes set a burn: ${v}% of your attack over ${BURN_SEC} seconds, up to ${BURN_STACKS} burns at once.`),
+  combat('water', 'Flow Around', [33, 40, 50], (v, x) => `The first hit from each foe is cut by ${v}%, and for ${FLOW_GUARD_SEC} seconds after it you take ${x}% less.`, [10, 15, 20]),
   combat('earth', 'Rooted', [10, 15, 20], (v) => `After ${ROOTED_AFTER_SEC} seconds of fighting you take ${v}% less, until you are knocked below half health.`),
   combat('metal', 'Severing Edge', [10, 15, 20], (v) => `Your blows ignore ${v}% of the enemy's defence.`),
   combat('lightning', 'Forked Strike', [30, 40, 50], (v, x) => `A crit jumps for ${v}% of its damage again, and you have +${x}% tribulation resistance.`, [5, 8, 12]),
-  combat('ice', 'Slowing Cold', [3, 4, 5], (v) => `Each hit delays the enemy's next attack by ${v}% of its time, up to ${SLOW_STACKS} times.`),
+  combat('ice', 'Slowing Cold', [5, 7, 10], (v) => `Each hit delays the enemy's next attack by ${v}% of its time, up to ${SLOW_STACKS} times.`),
   combat('mist', 'Half-There', [4, 6, 8], (v) => `A ${v}% chance that any hit misses you, even a sure one.`),
-  combat('crystal', 'See Through', [5, 8, 12], (v) => `Blows of an element the enemy is weak to do ${v}% more.`),
+  combat('crystal', 'See Through', [5, 8, 12], (v) => `Blows of an element the enemy is weak to, or of one of your root's elements, do ${v}% more.`),
   combat('darkness', 'Before It Was Shown', [50, 65, 80], (v) => `Your first strike against each foe does ${v}% more damage.`),
   // Conceptual
   combat('life', 'The Door Held Open', [10, 15, 20], (v) => `Once per ${LIFE_COOLDOWN_SEC / 60} minutes of fighting, a fatal blow leaves you at ${v}% health instead.`),
   combat('death', 'The Other Door', [1, 1.5, 2], (v) => `Each kill adds ${v}% to your plain strikes, up to ${DEATH_STACKS} kills, until you stop fighting.`),
-  combat('karma', 'The Thread Pulled', [8, 12, 16], (v) => `A foe that strikes you takes ${v}% of the blow back.`),
+  combat('karma', 'The Thread Pulled', [15, 22, 30], (v) => `A foe that strikes you takes ${v}% of the blow back.`),
   combat('balance', 'Neither Side', [20, 35, 50], (v) => `Your weakest defence (physical, qi or soul) closes ${v}% of the gap to the average of the three.`),
   combat('chaos', 'Before the Places', [100, 125, 150], (v) => `Every ${CHAOS_SEC} seconds of fighting, one of six effects at ${v}% strength: attack, crit chance, attack speed, health, health regeneration or qi regeneration.`),
   combat('illusion', 'Be Believed', [60, 45, 30], (v) => `An image takes one hit for you, then needs ${v} seconds of fighting to form again.`),
@@ -85,19 +94,19 @@ export const DAO_ABILITIES: DaoAbilityDef[] = [
   // Specialized
   combat('sword', 'One Edge', [25, 40, 60], (v) => `On the Sword path, sword intent starts each foe at ${v}% at least.`),
   combat('saber', 'All the Weight', [100, 150, 200], (v) => `Once every ${SABER_PAUSE_SEC} seconds, your next strike lands with all its weight: ${v}% more damage.`),
-  combat('spear', 'The Straightest Line', [5, 4, 3], (v) => `Every ${v === 3 ? 'third' : v === 4 ? 'fourth' : 'fifth'} plain strike ignores all armour.`),
-  combat('bow', 'The Only Moment', [40, 55, 70], (v, x) => `Your first strike against each foe has +${v}% crit chance and +${x}% crit damage.`, [25, 35, 50]),
+  combat('spear', 'The Straightest Line', [5, 4, 3], (v) => `Every ${v === 3 ? 'third' : v === 4 ? 'fourth' : 'fifth'} plain strike ignores ${SPEAR_PIERCE * 100}% of the enemy's armour.`),
+  combat('bow', 'The Only Moment', [40, 55, 70], (v, x) => `Your first ${BOW_STRIKES} strikes against each foe have +${v}% crit chance and +${x}% crit damage.`, [25, 35, 50]),
   combat('whip', 'The Crack at the End', [20, 30, 40], (v) => `When a plain strike crits, your next comes ${v}% of its time sooner.`),
   combat('fan', 'A Breath of Air', [2, 3, 4], (v) => `Each blow that misses you gives back ${v}% of your qi.`),
-  combat('staff', 'A Firm Stand', [10, 15, 20], (v) => `When hit, a ${v}% chance to answer at once with a strike.`),
-  combat('fist', 'Nothing Between', [20, 30, 40], (v) => `+${v}% attack while you hold no weapon.`),
-  combat('palm', 'Strikes Inward', [6, 9, 12], (v) => `Each blow also sends ${v}% of your attack to the soul, past all armour.`),
+  combat('staff', 'A Firm Stand', [25, 35, 50], (v) => `When hit, a ${v}% chance to answer at once with a strike.`),
+  combat('fist', 'Nothing Between', [20, 30, 40], (v) => `+${v}% attack while your hand is empty or holds a fist weapon.`),
+  combat('palm', 'Strikes Inward', [4, 6, 8], (v) => `Each blow also sends ${v}% of your attack to the soul, past all armour.`),
   combat('shield', 'So Others Need Not', [5, 8, 12], (v) => `While a beast or puppet fights beside you, you take ${v}% less.`),
   combat('poison', 'How Little', [5, 8, 10], (v) => `Your plain strikes add venom to the enemy, on any path, up to ${v} stacks.`),
-  combat('soul', 'What Looks Out', [15, 25, 35], (v, x) => `Your soul blows do ${v}% more, and soul blows against you do ${x}% less.`, [10, 15, 20]),
-  combat('blood', 'The River Inside', [3, 5, 7], (v) => `In a fight, you also heal ${v}% of your lifesteal as a share of your health each second.`),
-  combat('music', 'A Note Held True', [10, 15, 20], (v) => `Your beasts and puppets strike ${v}% faster.`),
-  combat('painting', 'The Mountain Moves', [50, 75, 100], (v) => `Once a day, the strongest beast you have killed this life is painted beside you for ${PAINTING_SEC / 60} minutes, striking for ${v}% of your attack.`),
+  combat('soul', 'What Looks Out', [10, 18, 25], (v, x) => `Your soul blows do ${v}% more, and soul blows against you do ${x}% less.`, [10, 15, 20]),
+  combat('blood', 'The River Inside', [3, 5, 7], (v, x) => `+${x}% lifesteal, and in a fight you also heal ${v}% of your lifesteal as a share of your health each second.`, [2, 3, 4]),
+  combat('music', 'A Note Held True', [25, 35, 50], (v) => `Your beasts and puppets strike ${v}% faster.`),
+  combat('painting', 'The Mountain Moves', [30, 45, 60], (v) => `Once a day, the strongest beast you have killed this life is painted beside you for ${PAINTING_SEC / 60} minutes, striking for ${v}% of your attack.`),
 ];
 
 const utility = (dao: DaoId, name: string, values: DaoTiers, says: DaoAbilityDef['says'], extra?: DaoTiers): DaoAbilityDef => ({ dao, slot: 'utility', name, values, extra, says });

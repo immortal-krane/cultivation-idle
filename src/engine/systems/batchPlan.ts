@@ -168,8 +168,9 @@ export function inJobs(actionId: string, qty: number): { actionId: string; qty: 
  * rest; a batch "until you hold" is one job). What the button counts, what the room is checked
  * against, and what goes in, are this one list.
  */
-export function batchJobs(plan: BatchPlan, actionId: string, last: { qty: number; until?: number }): { actionId: string; qty: number; until?: number }[] {
-  const tail = last.until !== undefined ? [{ actionId, qty: CRAFT_JOB_MAX, until: last.until }] : inJobs(actionId, last.qty);
+export function batchJobs(plan: BatchPlan, actionId: string, last: { qty: number; until?: number; make?: number }): { actionId: string; qty: number; until?: number; make?: number }[] {
+  // Make (so many from the batch itself) is one job, as "until you hold" is.
+  const tail = last.until !== undefined ? [{ actionId, qty: CRAFT_JOB_MAX, until: last.until }] : last.make !== undefined ? [{ actionId, qty: last.qty, make: last.make }] : inJobs(actionId, last.qty);
   return [...plan.jobs, ...tail];
 }
 
@@ -177,17 +178,18 @@ export function batchJobs(plan: BatchPlan, actionId: string, last: { qty: number
  * Queue a plan whole: the crafts that feed it, then the batch. Nothing is added unless every job fits,
  * so the queue never holds half a chain. Returns how many jobs were added (0 when it did not fit).
  */
-export function queuePlan(state: GameState, actionId: string, plan: BatchPlan, last: { qty: number; until?: number; keep?: number }): number {
+export function queuePlan(state: GameState, actionId: string, plan: BatchPlan, last: { qty: number; until?: number; keep?: number; make?: number }): number {
   // Nothing to make (no runs, or a hold below one): refused before anything changes (bug sprint 2026-11-24).
   const until = last.until !== undefined && Number.isFinite(last.until) && last.until >= 1 ? Math.floor(last.until) : undefined;
   if (last.until !== undefined && until === undefined) return 0;
   if (until === undefined && !(Number.isFinite(last.qty) && last.qty >= 1)) return 0;
-  const all = batchJobs(plan, actionId, { qty: last.qty, ...(until !== undefined ? { until } : {}) });
+  const make = until === undefined && last.make !== undefined && Number.isFinite(last.make) && last.make >= 1 ? Math.floor(last.make) : undefined;
+  const all = batchJobs(plan, actionId, { qty: last.qty, ...(until !== undefined ? { until } : {}), ...(make !== undefined ? { make } : {}) });
   if (queueRoom(state) < all.length || !SKILL_ACTIONS[actionId]) return 0;
   const reserve = last.keep && last.keep > 0 ? { keep: last.keep } : {};
   const before = state.activityQueue.length;
   for (const j of all) {
-    if (!queueCraft(state, j.actionId, j.qty, { ...(j.until !== undefined ? { until: j.until } : {}), ...reserve })) {
+    if (!queueCraft(state, j.actionId, j.qty, { ...(j.until !== undefined ? { until: j.until } : {}), ...(j.make !== undefined ? { make: j.make } : {}), ...reserve })) {
       // One would not go in: none of it does, and the queue is as it was.
       state.activityQueue.length = before;
       return 0;
