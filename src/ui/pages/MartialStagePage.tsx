@@ -43,6 +43,7 @@ import { DuelPlaybackChoice, DuelReplay, DuelRules, type DuelShow } from '../Due
 import { deedOutlookLine } from '../../engine/systems/natures';
 import { ARENA_PURSE_PER_ROUND, ARENA_REALM_PRICE, GAUNTLET_ROUNDS, WARD_GUARD_FORM, WARD_GUARD_TARGETED, WARD_HP_SHARE, WARD_ROUNDS, WARD_TARGETED } from '../../data/arena';
 import { arenaBlocker, arenaOpen, type ArenaRun, type ArenaTrial, type WardStance } from '../../engine/systems/arena';
+import { BoutStakes } from '../BoutStakesLine'; // who, win and loss before each fight: the Foundations audit, 8 Dec 2026
 
 /**
  * The Martial Stage: one place for every fight that is against a person rather than a beast.
@@ -313,6 +314,8 @@ function PendingChallenge({ onMessage, onDuel }: { onMessage: (m: string) => voi
         {lethal ? 'no quarter, and the loser is broken badly enough that their cultivation is set back.' : stakeName.description}
         {pending.stake === 'stones' && <> {fmt(wagerAgainst(s, pending.rivalId))} spirit stones each.</>}
       </p>
+      {/* Who, what a win gets, what a loss costs, on their terms: the Foundations audit, 8 Dec 2026. */}
+      <BoutStakes kind={pending.stake} rivalId={pending.rivalId} answering />
       {lethal && (
         <p className="text-sm">
           They named the terms, so winning costs you no favour with them. Lose, and your cultivation is set back and you are injured for a while. Or
@@ -472,6 +475,8 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
                 </span>
               )}
               {rival && theirs && <PowerCompare mine={duelSide(me)} theirs={duelSide(theirs)} name={rival.name} />}
+              {/* The chosen stake said against this rival: the Foundations audit, 8 Dec 2026. */}
+              {rival && !blocked && <BoutStakes kind={stake} rivalId={rival.id} />}
               {entry.isPlayer ? (
                 <span className="muted text-sm">Your name, cut where everyone can read it.</span>
               ) : blocked ? (
@@ -560,6 +565,8 @@ function ArenaPanel() {
           <section key={t.id} className="panel col mb-4">
             <h3>{t.name}</h3>
             <span className="muted text-sm">{t.says}</span>
+            {/* A protective bout, not a death match: the Foundations audit, 8 Dec 2026. */}
+            {!blocked && <BoutStakes kind={t.id} />}
             {t.id === 'ward' && (
               <label className="col text-sm" style={{ gap: 4 }}>
                 <span className="muted">How you stand</span>
@@ -623,6 +630,8 @@ function OpenTournament() {
             </Fragment>
           ))}
         </div>
+        {/* The bracket's stakes in one line: the Foundations audit, 8 Dec 2026. */}
+        {!blocked && <BoutStakes kind="open" />}
         {blocked ? (
           <span className="muted text-sm">{blocked}</span>
         ) : (
@@ -912,6 +921,8 @@ function SectBouts() {
           bout makes you champion. The Outer is held each day, the Inner each week, the Elder each month, and in the Elder one of
           the sect’s own elders comes down to test the finalists.
         </div>
+        {/* Sparring: a loss takes nothing (the Foundations audit, 8 Dec 2026). */}
+        <BoutStakes kind="sect" />
         {TOURNAMENTS.map((t) => {
           const blocked = tournamentBlocker(s, now, t.id);
           return (

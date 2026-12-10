@@ -4,6 +4,14 @@ import type { CombatStats } from '../stats';
 import type { GameState } from '../state';
 import { masteryCooldownMult, masteryCostMult, masteryTier, techniqueQiCost } from './combat';
 import { atUnity } from './daoAbilities';
+// What a stalled slot is short of (the Foundations audit, 8 Dec 2026).
+import { AMMO } from '../../data/ammo';
+import { ITEMS } from '../../data/items';
+import { ammoHeld } from './ammo';
+import { activeCompanions } from './beasts';
+import { resourceValue } from './combat';
+import { itemCount } from './inventory';
+import { voidQi } from './namedRoots';
 
 /**
  * What the belt costs to run, against what the path earns.
@@ -151,4 +159,34 @@ export function loadoutEconomy(state: GameState, stats: CombatStats): LoadoutEco
     fifthCastFree,
     firstStarved,
   };
+}
+
+/**
+ * What a belted art is waiting on right now, in one line, or null when nothing it pays is short
+ * (the Foundations audit, 8 Dec 2026). The same checks combat makes before a cast (combat.ts,
+ * techniqueReady), each with its figure: "Waiting: needs 40 qi, you have 12". The path's own
+ * resource is only judged in a fight, where it is built; out of one it is always empty.
+ */
+export function beltSlotShortfall(state: GameState, t: TechniqueDef): string | null {
+  const qiCost = techniqueQiCost(state, t);
+  const qiHave = state.player.qi + voidQi(state);
+  if (qiCost > 0 && qiHave < qiCost) return `Waiting: needs ${Math.ceil(qiCost)} qi, you have ${Math.floor(qiHave)}.`;
+  if (t.ammo) {
+    const held = ammoHeld(state, t.path);
+    const names = AMMO[t.path];
+    if (held < t.ammo) return held === 0 ? `Waiting: no ${names?.many ?? 'ammunition'} left.` : `Waiting: needs ${t.ammo} ${names?.many ?? 'ammunition'}, you have ${held}.`;
+  }
+  if (t.flagCost) {
+    const held = itemCount(state, t.flagCost.itemId);
+    const name = ITEMS[t.flagCost.itemId]?.name ?? t.flagCost.itemId;
+    if (held < t.flagCost.qty) return held === 0 ? `Waiting: no ${name} left.` : `Waiting: needs ${t.flagCost.qty} ${name}, you have ${held}.`;
+  }
+  if (t.beastArt && activeCompanions(state).length === 0) return 'Waiting: no beast at your side.';
+  if (state.combat && t.resourceCost !== undefined) {
+    const path = PATHS[t.sixPath ? state.player.activePath : t.path];
+    const need = t.resourceCost === 'all' ? path.resourceMax / 2 : t.resourceCost * masteryCostMult(masteryTier(state, t.id));
+    const have = resourceValue(state);
+    if (have < need) return `Waiting: needs ${Math.ceil(need)} ${path.resourceName}, you have ${Math.floor(have)}.`;
+  }
+  return null;
 }

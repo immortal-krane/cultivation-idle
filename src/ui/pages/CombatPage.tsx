@@ -71,6 +71,7 @@ import { DAO_TRIAL_REALM, DAO_TRIALS } from '../../data/daoTrials';
 import { daoTrialBlocker, daoTrialPassed, trialFoeName } from '../../engine/systems/daoTrials';
 import { DropChance } from '../DropChance';
 import { ammoHeld, bestAmmo } from '../../engine/systems/ammo';
+import { lastHuntStop } from '../huntStops';
 import { AMMO, ammoMight } from '../../data/ammo';
 
 /** The four parts of the Combat page (roadmap stage 38): where you hunt, the dungeons and trials, world events, and getting ready. */
@@ -134,6 +135,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
           their arts are switched off before they walk into something. */}
       {mismatch && <WeaponWarning mismatch={mismatch} />}
       <WeaponBehind />
+      <PathSupply />
 
       {/* What is under way stays above the sections, whichever is open: the fight, a town at war,
           a secret realm you are inside, and the last defeat. */}
@@ -181,6 +183,7 @@ export function CombatPage({ region: opening }: { region?: string } = {}) {
 
       {section === 'hunting' && (
         <>
+      <HuntSupplies />
       <FoeSearch regions={[...reachable, ...below]} perJob={perJob} setPerJob={setPerJob} keepHeal={keepHeal} setKeepHeal={setKeepHeal} />
 
       <div className="tabs">
@@ -868,7 +871,8 @@ function DungeonList() {
           ) : (
             <span className={s.spiritStones < d.entryStones ? 'danger-text' : ''}>💠 {fmt(d.entryStones)}</span>
           )}
-          <span>Chest</span>
+          {/* Which reward comes every clear and which only once, said in the labels (the Foundations audit, 8 Dec 2026). */}
+          <span>Chest, every clear</span>
           <span>
             💠 {fmt(d.chest.stones[0])}–{fmt(d.chest.stones[1])}
           </span>
@@ -877,14 +881,14 @@ function DungeonList() {
             {rec?.clears ?? 0}
             {rec?.fastestSec != null && ` · best ${duration(rec.fastestSec)}`}
           </span>
-          <span>First clear</span>
+          <span>First clear only</span>
           <span className={rec?.firstClearClaimed ? 'faint' : ''}>
             {d.firstClear.map((i) => ITEMS[i.itemId].name).join(', ')}
-            {rec?.firstClearClaimed && ' ✓'}
+            {rec?.firstClearClaimed && ' ✓ given; later clears do not repeat it'}
           </span>
         </div>
         <details className="detail-2">
-          <summary className="muted text-xs" style={{ cursor: 'pointer' }}>Chest loot</summary>
+          <summary className="muted text-xs" style={{ cursor: 'pointer' }}>Chest loot, a chance every clear</summary>
           <div className="col text-xs" style={{ gap: 2, marginTop: 4 }}>
             {d.chest.loot.map((l) => (
               <span key={l.itemId}>
@@ -1602,6 +1606,46 @@ function Page() {
         ? `Written on it: ${words.map((w) => `${w.char} ${w.meaning} ${Math.ceil(w.sec)}s`).join(' · ')}. Each wears at it; a great art reads them all out.`
         : 'Nothing written on it yet: each art writes a word; the great arts read them out.'}
     </span>
+  );
+}
+
+/**
+ * The supply the equipped path spends and where it is made, beside the path (the Foundations audit,
+ * 8 Dec 2026). Only for a path that spends one: a sword never sees it.
+ */
+function PathSupply() {
+  const s = useGame().state;
+  const path = s.player.activePath;
+  const def = AMMO[path];
+  if (!def) return null;
+  const held = ammoHeld(s, path);
+  const next = bestAmmo(s, path);
+  return (
+    <div className={`text-sm mb-3 ${held === 0 ? 'warning-text' : 'muted'}`}>
+      {def.icon} {PATHS[path].name} spends {def.many} on its arts: {held === 0 ? 'none left' : `${fmtInt(held)} held${next ? `, ${next.name} next` : ''}`}. Made at{' '}
+      {def.skillName}.
+    </div>
+  );
+}
+
+/**
+ * What a hunt draws on and why the last one stopped (the Foundations audit, 8 Dec 2026): the
+ * healing it eats and what it keeps back, the path's ammunition, and the chronicle's line for the stop.
+ */
+function HuntSupplies() {
+  const s = useGame().state;
+  const heal = s.autoHeal.itemId;
+  const heals = heal ? (s.bank[heal] ?? 0) : 0;
+  const stop = s.combat ? null : lastHuntStop(s.log);
+  return (
+    <div className="col text-sm mb-3" style={{ gap: 2 }}>
+      <span className={!heal || heals === 0 ? 'warning-text' : 'muted'}>
+        {heal
+          ? `Healing in a fight: ${itemName(heal)}, ${fmtInt(heals)} held, eaten below ${s.autoHeal.thresholdPct}% vitality.`
+          : 'No healing set for fights: a hard fight is lost rather than healed through (Preparation).'}
+      </span>
+      {stop && <span className="faint">Last stop: {stop.text.replace(/^Queue: /, '')}</span>}
+    </div>
   );
 }
 

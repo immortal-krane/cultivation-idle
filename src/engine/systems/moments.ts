@@ -89,6 +89,7 @@ export function touchElement(g: GameContext, el: MarkElement | null | undefined,
         r.held = null;
       }
       const burst = react(g, c, reaction, blow);
+      showInOrder(c, MARKS[reaction.by].icon, m?.by, by, reaction.name);
       return { reaction, burst };
     }
   }
@@ -103,6 +104,19 @@ export function touchElement(g: GameContext, el: MarkElement | null | undefined,
     r.mark = { el, sec, by };
   }
   return none;
+}
+
+// the Foundations audit, 8 Dec 2026: the last combo or reaction names both arts in the order they
+// landed ("Frost Lance, then Ember Palm: Steam"). Only what just happened is named, so nothing
+// undiscovered is given away. A Dao's touch has no art, so it keeps the short name alone.
+export function inOrderText(icon: string, firstId: string | undefined, secondId: string | undefined, name: string): string {
+  const first = firstId ? TECHNIQUES[firstId]?.name : undefined;
+  const second = secondId ? TECHNIQUES[secondId]?.name : undefined;
+  return first && second && firstId !== secondId ? `${icon} ${first}, then ${second}: ${name}` : `${icon} ${name}`;
+}
+
+function showInOrder(c: CombatState, icon: string, firstId: string | undefined, secondId: string | undefined, name: string): void {
+  show(c, inOrderText(icon, firstId, secondId, name));
 }
 
 /** The marks on the foe now, newest first. */
@@ -192,7 +206,7 @@ export function comboFor(g: GameContext, t: TechniqueDef, tierOf: (id: string) =
     f.combos.push(id);
     g.log(`🎴 A combo found: ${name}, ${first.name} then ${t.name}. Kept for every life to come.`, 'success');
   }
-  show(c, `🎴 ${name}`);
+  showInOrder(c, '🎴', setup.id, t.id, name);
   return { id, name };
 }
 

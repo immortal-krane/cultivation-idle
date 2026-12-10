@@ -1,8 +1,10 @@
 import { ITEMS } from '../../data/items';
-import type { DamageType } from '../../data/types';
+import type { DamageType, Modifier } from '../../data/types';
 import { computeTotals } from '../modifiers';
 import type { GameState } from '../state';
 import { playerStats, type CombatStats } from '../stats';
+import { setBonus, setCounts, setOf } from './equipSets';
+import { isNatal } from './natal';
 
 // What wearing a piece really does to you, from the same calculation combat uses: natal growth,
 // tempering, refinement, attack speed and every layered bonus counted. Comparing only the numbers
@@ -73,4 +75,36 @@ export function isUpgrade(state: GameState, itemId: string, wornNow?: StatRowsNo
   if (!eq || state.player.realm < eq.realmReq) return false;
   const changes = finalStatChanges(state, itemId, wornNow);
   return changes.length > 0 && changes.every((c) => c.after > c.before === c.higherIsBetter);
+}
+
+// ── What a swap breaks (the Foundations audit, 8 Dec 2026) ──
+// The ring said a set lost a piece but not what that cost, and never that the piece coming off was
+// your natal treasure. This names the set bonus that stops and the bond that stops counting.
+
+/** A set bonus that stops, or a natal treasure taken off, by wearing a piece (the Foundations audit, 8 Dec 2026). */
+export interface SwapLoss {
+  kind: 'set' | 'natal';
+  /** The set's name, or the natal treasure's. */
+  name: string;
+  /** For a set: the pieces worn now, whose bonus is the one lost. */
+  pieces?: number;
+  /** For a set: the bonuses that stop. */
+  lost: Modifier[];
+}
+
+/** The set bonuses and natal bonds wearing this piece would break (the Foundations audit, 8 Dec 2026). */
+export function swapLosses(state: GameState, itemId: string): SwapLoss[] {
+  const slot = ITEMS[itemId]?.equip?.slot;
+  if (!slot) return [];
+  const off = state.equipment[slot];
+  if (!off || off === itemId) return [];
+  const out: SwapLoss[] = [];
+  const oldSet = setOf(off);
+  if (oldSet && oldSet !== setOf(itemId)) {
+    const now = setCounts(state.equipment).get(oldSet) ?? 0;
+    const lost = setBonus(oldSet, now).slice(setBonus(oldSet, now - 1).length);
+    if (lost.length > 0) out.push({ kind: 'set', name: oldSet.name, pieces: Math.min(now, 3), lost });
+  }
+  if (isNatal(state, off)) out.push({ kind: 'natal', name: ITEMS[off]?.name ?? off, lost: [] });
+  return out;
 }

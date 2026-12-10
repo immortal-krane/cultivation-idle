@@ -30,6 +30,9 @@ import { manualsShown, type ManualElementFilter } from '../manualOrder';
 import type { PathId, TechniqueDef } from '../../data/types';
 import { pathLevel } from '../../engine/modifiers';
 import { loadoutEconomy } from '../../engine/systems/loadout';
+// the Foundations audit, 8 Dec 2026: a stalled slot's shortfall, and which belts an art fits.
+import { beltSlotShortfall } from '../../engine/systems/loadout';
+import { artBeltsLine } from '../../engine/systems/secondPath';
 import { playerStats } from '../../engine/stats';
 import { weaponMismatch } from '../../engine/systems/weaponStyle';
 import { WeaponWarning } from './CombatPage';
@@ -44,6 +47,7 @@ import { usePageTab } from '../usePageTab';
 import { describeModifier, fmt, pct, pctDown } from '../format';
 import { techniqueEffects } from '../techniqueEffects';
 import { useGame } from '../useGame';
+import { DaoFightPreview } from './DaoFightPreview'; // the Foundations audit, 8 Dec 2026
 import { PageGlyph } from '../art/Art';
 import './cultivation.css';
 import { AMMO } from '../../data/ammo';
@@ -454,6 +458,7 @@ function LoadoutPanel() {
                     take one of them off.
                   </div>
                 )}
+                <SlotWaiting t={slot.technique} />
               </>
             )}
           </div>
@@ -758,6 +763,7 @@ function TechniqueCard({ t, beltable = false }: { t: TechniqueDef; beltable?: bo
         {learned ? t.description : `Not yet comprehended. ${t.innate && !isPathAwakened(s, t.path) ? `${howToAwaken(t.path).replace('Unawakened. ', '')} ` : ''}${howToLearn(t)}`}
       </div>
       {!learned && <ArtSource t={t} />}
+      {!learned && <ArtBeltsNote t={t} />}
       {learned && (
         <>
           <TechniqueEffectLines t={t} eff={masteryEffectMult(tier)} />
@@ -921,6 +927,8 @@ function DomainPanel() {
             Unfolds when a foe appears, for {d.durationSec}s: the foe {d.suppressPct}% weaker and {d.shredPct}% easier to wound. Then it gathers for {DOMAIN_COOLDOWN_SEC}s.
           </span>
           <ModifierList modifiers={d.self} />
+          {/* the Foundations audit, 8 Dec 2026: what this domain will do in the next fight. */}
+          <DaoFightPreview slots={false} />
           {choices.length > 1 && (
             <label className="row wrap">
               <span className="muted text-sm">Shaped by</span>
@@ -1036,6 +1044,7 @@ export function InheritanceCard({ def, onMessage }: { def: SupremeArtDef; onMess
       {/* What it gives, on every card (roadmap stage 40, flawzz: "add the stats for them so we dont
           have to select one at a time"): at your stage once it is yours, else at its first and last. */}
       <InheritanceStats def={def} stage={own?.stage ?? null} />
+      {!own && <SupremeBeltNote />}
       {own ? (
         <>
           <StageProgress id={def.id} />
@@ -1069,4 +1078,25 @@ export function InheritanceCard({ def, onMessage }: { def: SupremeArtDef; onMess
       )}
     </div>
   );
+}
+
+/**
+ * A belted art that cannot fire now, and exactly what it is short of (the Foundations audit, 8 Dec
+ * 2026): "Waiting: needs 40 qi, you have 12", "Waiting: no arrows left". Nothing when it can pay.
+ */
+function SlotWaiting({ t }: { t: TechniqueDef }) {
+  const s = useGame().state;
+  const why = beltSlotShortfall(s, t);
+  return why ? <div className="warning-text text-xs">{why}</div> : null;
+}
+
+/** Which belts an art fits, on its card before it is learned or paid for (the Foundations audit, 8 Dec 2026). */
+function ArtBeltsNote({ t }: { t: TechniqueDef }) {
+  const s = useGame().state;
+  return <div className="faint text-xs">{artBeltsLine(s, t)}</div>;
+}
+
+/** Where a Supreme Inheritance Art is held, before its trial is paid (the Foundations audit, 8 Dec 2026). */
+function SupremeBeltNote() {
+  return <span className="faint text-xs">Held in its own Supreme slot, beside the belt of any path.</span>;
 }

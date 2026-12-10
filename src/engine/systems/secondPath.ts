@@ -4,6 +4,8 @@ import type { PathId, TechniqueDef } from '../../data/types';
 import type { GameContext, GameState } from '../state';
 import { learnReachedArts, secondFits } from './combat';
 import { noteSecondPath } from './carryRecords';
+// For artBeltsLine (the Foundations audit, 8 Dec 2026).
+import { REALMS } from '../../data/realms';
 
 // A second path (roadmap stage 61, Release 3; the owner's answer: 30% strength, from Nascent Soul).
 // Chosen on the Techniques page; its arts go on a belt of three of their own and are cast in the fight
@@ -54,4 +56,17 @@ export function setSecondBelt(s: GameState, slot: number, techniqueId: string | 
   if (techniqueId) for (let i = 0; i < belt.length; i++) if (belt[i] === techniqueId) belt[i] = null;
   belt[slot] = techniqueId;
   return true;
+}
+
+/**
+ * Which belts can hold an art, said before it is paid for (the Foundations audit, 8 Dec 2026). A Six
+ * Paths art goes on any martial path's belt; any other on its own path's, and on the second belt
+ * too when it needs nothing its own path's fight builds (secondFits), once a second path can be had.
+ */
+export function artBeltsLine(s: GameState, t: TechniqueDef): string {
+  if (t.sixPath) return 'Fits the belt of any martial path (a Six Paths art).';
+  const name = PATHS[t.path]?.name ?? t.path;
+  const own = t.path === s.player.activePath ? `the ${name} belt (your path)` : `the ${name} belt`;
+  if (!secondFits(t)) return `Fits ${own} only.`;
+  return `Fits ${own}, or the second belt with ${name} as your second path${secondPathOpen(s) ? '' : ` (from ${REALMS[SECOND_PATH_REALM]?.name ?? 'Nascent Soul'})`}.`;
 }

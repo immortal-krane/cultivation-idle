@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ITEMS } from '../data/items';
 import { itemName } from '../data/itemNames';
 import { compareEquip } from '../engine/systems/equipSets';
-import { finalStatChanges, isGear, type FinalStatChange } from '../engine/systems/gearCompare';
+import { finalStatChanges, isGear, swapLosses, type FinalStatChange } from '../engine/systems/gearCompare';
 import { describeModifier, fmt } from './format';
 import { useGame } from './useGame';
 
@@ -47,7 +47,33 @@ export function Comparison({ itemId }: { itemId: string }) {
       )}
       {cmp.joins && cmp.joins.pieces >= 2 && <span className="jade text-xs">{cmp.joins.pieces >= 3 ? 'Completes' : 'Starts'} the {cmp.joins.set.name} set ({cmp.joins.pieces} of 3).</span>}
       {cmp.breaks && <span className="warning-text text-xs">Takes a piece from the {cmp.breaks.set.name} set ({cmp.breaks.pieces} of 3 left).</span>}
+      <SwapBreaks itemId={itemId} />
     </div>
+  );
+}
+
+/**
+ * The set bonus that stops and the natal treasure taken off by this swap, said plainly
+ * (the Foundations audit, 8 Dec 2026).
+ */
+function SwapBreaks({ itemId }: { itemId: string }) {
+  const s = useGame().state;
+  const losses = swapLosses(s, itemId);
+  if (losses.length === 0) return null;
+  return (
+    <>
+      {losses.map((l) =>
+        l.kind === 'set' ? (
+          <span key={`set-${l.name}`} className="danger-text text-xs">
+            Breaks {l.name} {l.pieces}-piece: {l.lost.map((m) => describeModifier(m.key, -m.value)).join(', ')}
+          </span>
+        ) : (
+          <span key={`natal-${l.name}`} className="danger-text text-xs">
+            Takes off your natal treasure {l.name}: its bond and tempering stop counting until you wear it again.
+          </span>
+        ),
+      )}
+    </>
   );
 }
 

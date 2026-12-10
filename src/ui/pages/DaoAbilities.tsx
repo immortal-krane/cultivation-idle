@@ -6,6 +6,7 @@ import { realmTitle } from '../../data/realms';
 import { abilitiesOpen, abilityAwake, atUnity, abilitySlotBlocker, abilitySlotCount, abilityText, abilityStatus, abilityValue, sideJobs, stepAheadBlocker } from '../../engine/systems/daoAbilities';
 import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
 import { useGame } from '../useGame';
+import { DaoFightPreview } from './DaoFightPreview'; // the Foundations audit, 8 Dec 2026
 
 const SLOT_NAMES: Record<DaoAbilitySlot, string> = { combat: 'Combat', utility: 'Utility' };
 
@@ -99,6 +100,8 @@ export function DaoAbilitySlots() {
         A Dao at {DAO_LEVEL_NAMES[ABILITY_LEVEL]} gives an ability, and it works while it sits in a slot. {DAO_LEVEL_NAMES[ABILITY_LEVEL + 1]} and{' '}
         {DAO_LEVEL_NAMES[ABILITY_LEVEL + 2]} strengthen it. Your choices are kept from life to life.
       </div>
+      {/* the Foundations audit, 8 Dec 2026: the next fight, slots and cooldowns in sight. */}
+      <DaoFightPreview />
       {kinds.map((slot) => (
         <div key={slot} className="col" style={{ gap: 6 }}>
           <strong className="text-sm">{SLOT_NAMES[slot]}</strong>
