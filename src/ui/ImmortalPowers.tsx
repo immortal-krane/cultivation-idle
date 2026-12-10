@@ -60,6 +60,7 @@ import {
 } from '../engine/systems/immortal';
 import { currentRegionId, regionName } from '../engine/systems/place';
 import { ModifierList } from './components';
+import { ImmortalNow } from './ImmortalNow'; // the Foundations audit, 8 Dec 2026
 import { duration, fmt } from './format';
 import { useGame } from './useGame';
 
@@ -77,6 +78,8 @@ export function ImmortalPowers() {
   if (realm < RIFT_REALM) return null;
   return (
     <>
+      {/* What needs you now, first (the Foundations audit, 8 Dec 2026) */}
+      <ImmortalNow />
       <VoidRifts />
       {realm >= AVATAR_REALM && <Avatar />}
       {realm >= LECTURE_REALM && <Lectures />}

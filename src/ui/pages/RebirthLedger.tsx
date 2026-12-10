@@ -8,6 +8,7 @@ import { DISCIPLINES } from '../../data/disciplines';
 import { disciplineOpen } from '../../engine/systems/disciplines';
 import { useGame } from '../useGame';
 import { CommitmentExample } from '../FoundationsCarry'; // the Foundations audit, 8 Dec 2026
+import { EpochAcrossLives } from '../FoundationsUniverse'; // the Foundations audit, 8 Dec 2026
 
 /** What going through the wheel means for this cultivator: kept, lost, gained. */
 export function RebirthLedgerPanel() {
@@ -30,6 +31,8 @@ export function RebirthLedgerPanel() {
       {asleep.length > 0 && column('Kept, waking later', asleep, 'jade')}
       {running.length > 0 && column('Goes on while you are reborn', running, 'jade')}
       {column('You lose', lose, 'warning-text')}
+      {/* Your universe: the epoch now, its time left, what the next life asks again (the Foundations audit, 8 Dec 2026). */}
+      <EpochAcrossLives wide />
     </div>
   );
 }

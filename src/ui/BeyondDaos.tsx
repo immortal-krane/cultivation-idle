@@ -23,6 +23,8 @@ import { itemCount } from '../engine/systems/inventory';
 import { Modal, ModifierList } from './components';
 import { pct } from './format';
 import { useGame } from './useGame';
+// The Foundations audit, 8 Dec 2026
+import { ThroneNotKingdom } from './BeyondStakes';
 
 /**
  * What the realms past Dao Ancestor do with the Daos (systems/beyond.ts), on the Dao page: the Dao
@@ -62,6 +64,8 @@ function Throne() {
   return (
     <section className="panel col mb-4" style={{ gap: 6 }}>
       <h3 style={{ margin: 0 }}>The Dao Throne</h3>
+      {/* The Foundations audit, 8 Dec 2026: not the mortal kingdom's throne. */}
+      <ThroneNotKingdom />
       <span className="text-sm">
         A {realmTitle(THRONE_REALM)} rules the Daos rather than studying them. Up to {THRONE_SEATS} Daos you have mastered can sit on the throne,
         and each gives what it gives twice. It can be seated once a day.

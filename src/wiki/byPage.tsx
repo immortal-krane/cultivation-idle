@@ -1,6 +1,7 @@
 import { SAMSARA_LEVEL, SIX_PATH_PER_TURN } from '../data/sixPaths';
 import { Fragment, type ReactNode } from 'react';
 import { DAO_UNITY } from '../data/daoUnity';
+import { ThreeCountersExample } from '../ui/FoundationsDaoCounters'; // the Foundations audit, 8 Dec 2026
 import { DEED_WORTH, NAME_RANKS } from '../data/lifeMarks';
 import { ART_REMEMBERED, LINES_PER_LIFE } from '../data/lifeEchoes';
 import { REGARDS } from '../data/recognition';
@@ -437,6 +438,8 @@ export function CultivationGuide() {
           Your own Daos light their worlds at {DAO_LEVEL_NAMES[WORLD_LIT_LEVEL]}, in any life; the small Daos light theirs as they arrive
           in a universe of your own. Turn and zoom the galaxy, fly to a region or a world, or search the list of every Dao.
         </p>
+        {/* The Dao page, the Three Thousand and the Universe's count told apart (the Foundations audit, 8 Dec 2026). */}
+        <ThreeCountersExample />
         <p>
           <strong>Growing a world.</strong> A lit world opens into a planet of its own, one of {Object.keys(WORLD_KIND_NAMES).length} kinds
           by its Dao&apos;s name and region, and grows in five steps: {WORLD_STAGES.join(', ')}. Each step asks an offering of its

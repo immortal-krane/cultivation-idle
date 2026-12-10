@@ -111,6 +111,10 @@ import { ModifierList } from './components';
 import { sleepsOnRewrite } from '../engine/systems/namedRoots';
 import { duration, fmt, pct } from './format';
 import { useGame } from './useGame';
+// The Foundations audit, 8 Dec 2026: what defying, rewriting, stepping outside time and tempering change.
+import { BirthRewriteStakes, DefyStakes, ForgeStakes, QuickenStakes, RootRewriteStakes } from './BeyondStakes';
+import { PathDecisionLead } from './PathDecision'; // the Foundations audit, 8 Dec 2026
+import { ActionLead, ActionNote, ThresholdLink, thresholdTarget } from './FoundationsBeyond'; // the Foundations audit, 8 Dec 2026: what each Beyond button does
 
 /**
  * What the realms that defy heaven have of their own (systems/beyond.ts), on the Cultivation page:
@@ -167,6 +171,8 @@ function Defy() {
         <input type="checkbox" checked={on} onChange={(e) => game.setDefyHeaven(e.target.checked)} />
         Strike back at my next tribulation
       </label>
+      {/* The Foundations audit, 8 Dec 2026: the changed storm, quoted before the commitment. */}
+      <DefyStakes />
       <span className="muted text-xs">The chances on the breakthrough panel count it either way.</span>
     </section>
   );
@@ -196,6 +202,8 @@ function RewriteFate() {
         <>
           <details>
             <summary className="text-sm">Race: {raceOf(s).name}</summary>
+            {/* The Foundations audit, 8 Dec 2026 */}
+            <BirthRewriteStakes kind="race" />
             <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
               {raceChoices(s).filter((r) => r.id !== raceOf(s).id).map((r) => (
                 <button key={r.id} className="small" disabled={!!blocked} title={blocked ?? r.strength} onClick={() => game.rewriteFateRace(r.id)}>
@@ -207,6 +215,8 @@ function RewriteFate() {
           <details>
             <summary className="text-sm">Root: {ROOT_GRADES[root.grade].name}</summary>
             <div style={{ marginTop: 6 }}>
+              {/* The Foundations audit, 8 Dec 2026 */}
+              <RootRewriteStakes />
               {sleeps && (
                 <div className="warning-text text-sm">
                   The element let go is one your {sleeps.name} needs ({sleeps.needs}): it will sleep for the rest of this life.
@@ -219,6 +229,8 @@ function RewriteFate() {
           </details>
           <details>
             <summary className="text-sm">Physique: {PHYSIQUES.find((p) => p.id === s.player.physique)?.name ?? 'none'}</summary>
+            {/* The Foundations audit, 8 Dec 2026 */}
+            <BirthRewriteStakes kind="physique" />
             <div className="row" style={{ gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
               {PHYSIQUES.filter((p) => p.id !== s.player.physique).map((p) => (
                 <button key={p.id} className="small" disabled={!!blocked} title={blocked ?? p.description} onClick={() => game.rewriteFatePhysique(p.id)}>
@@ -251,6 +263,8 @@ function OutsideTime() {
           </button>
         ))}
       </div>
+      {/* The Foundations audit, 8 Dec 2026 */}
+      {!blocked && <QuickenStakes />}
       {blocked && <span className="muted text-sm">{blocked}</span>}
     </section>
   );
@@ -290,6 +304,8 @@ function PrimordialForge() {
             ) : (
               <span className="jade text-sm">Tempered as far as it goes</span>
             )}
+            {/* The Foundations audit, 8 Dec 2026 */}
+            <ForgeStakes slot={slot} />
           </div>
         );
       })}
@@ -366,9 +382,11 @@ function OwnRealm() {
       </div>
       <div>
         <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.shapeOwnRealm(design)}>
+          <ActionLead action="shapeRealm" />
           {made ? 'Shape it again' : 'Shape it'}
         </button>
       </div>
+      <ActionNote action="shapeRealm" />
       {blocked && <span className="muted text-sm">{blocked}</span>}
     </section>
   );
@@ -418,12 +436,14 @@ function Peoples() {
         return (
           <div key={k} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <button className="small" disabled={!!blocked} title={blocked ?? TRIBUTES[k].says} onClick={() => game.askTribute(k)}>
+              <ActionLead action="tribute" />
               {TRIBUTES[k].name}
             </button>
             <span className="muted text-sm">{t.items.length ? listed(t.items) : TRIBUTES[k].says}</span>
           </div>
         );
       })}
+      <ActionNote action="tribute" />
       {tributeBlocker(s, 'qi', now) && <span className="muted text-sm">{tributeBlocker(s, 'qi', now)}</span>}
     </section>
   );
@@ -451,9 +471,11 @@ function ChaosStorm() {
       </span>
       <div>
         <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.faceChaosTribulation()}>
+          <ActionLead action="storm" />
           Call it down
         </button>
       </div>
+      <ActionNote action="storm" />
       {blocked && <span className="muted text-sm">{blocked}</span>}
     </section>
   );
@@ -479,9 +501,11 @@ function OriginWell() {
       <span className="muted text-sm">A draw now: {listed(wellDraw(s))}.</span>
       <div>
         <button className="small" disabled={ready < 1} title={ready < 1 ? 'The well is still filling.' : undefined} onClick={() => game.drawOriginWell()}>
+          <ActionLead action="well" />
           Draw from the well
         </button>
       </div>
+      <ActionNote action="well" />
       <span className="muted text-xs">{fmt(s.beyond.wellSec / 3600)} hours of filling stored.</span>
     </section>
   );
@@ -501,6 +525,7 @@ function Principles() {
         The first principles of the world are an {realmTitle(PRINCIPLE_REALM)}&rsquo;s to rewrite, for themselves. Choose up to {PRINCIPLE_SLOTS}: each bends
         the world your way and takes a little back. They can be rewritten once a day.
       </span>
+      <ThresholdLink which="principles" />
       <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(220px, 100%), 1fr))' }}>
         {PRINCIPLES.map((pr) => {
           const on = chosen.includes(pr.id);
@@ -517,7 +542,7 @@ function Principles() {
           );
         })}
       </div>
-      <div>
+      <div id={thresholdTarget('principles')}>
         <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.setPrinciples(chosen)}>
           Rewrite the principles
         </button>
@@ -564,6 +589,7 @@ function AcrossUniverses() {
         The walls between universes are rooms a {realmTitle(ACROSS_REALM)} has walked out of. Once a day you can step into a friend&rsquo;s universe and
         bring back one of the shapes it took, its bonus yours for a day.
       </span>
+      <ThresholdLink which="shapes" />
       {!snap.cloudConfigured || !me ? (
         <span className="muted text-sm">
           {snap.cloudConfigured
@@ -576,7 +602,7 @@ function AcrossUniverses() {
         <span className="muted text-sm">You have no friends to visit yet. Add them on the Fellow Daoists page.</span>
       ) : (
         <>
-          <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+          <div id={thresholdTarget('shapes')} className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
             {friends.map((f) => (
               <button key={f.id} className={`small ${visiting?.id === f.id ? 'active' : ''}`} onClick={() => void visit(f)}>
                 {f.name}
@@ -614,6 +640,7 @@ function Echoes() {
         An {realmTitle(ECHO_REALM)} is where existence comes from, your own earlier lives included. Echoes of the three greatest of them fight
         beside you, each striking for a share of your attack, the higher that life climbed the more.
       </span>
+      <ThresholdLink which="echoes" />
       {echoes.length === 0 ? (
         <span className="muted text-sm">You have no past lives yet to call on. They come with rebirth.</span>
       ) : (
@@ -641,6 +668,7 @@ function NameInDao() {
         At the end of the Dao there is a blank page, and the {realmTitle(NAME_REALM)} can write their name on it beside one Dao. In every life after,
         that Dao gives from birth as if it had {NAME_LEVELS} levels more. One writing a life.
       </span>
+      <ThresholdLink which="name" />
       {written && DAOS[written.dao] && (
         <span className="jade text-sm">
           {written.name}, written beside the {DAOS[written.dao].name}.
@@ -661,7 +689,7 @@ function NameInDao() {
             ))}
           </select>
         </label>
-        <button className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.writeNameInDao(dao, name)}>
+        <button id={thresholdTarget('name')} className="small" disabled={!!blocked} title={blocked ?? undefined} onClick={() => game.writeNameInDao(dao, name)}>
           Write it
         </button>
       </div>
@@ -694,6 +722,8 @@ function VoidWalk() {
   return (
     <section className="panel col" style={{ gap: 6 }}>
       <h3 style={{ margin: 0 }}>The gaps between universes</h3>
+      {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
+      <PathDecisionLead realm={VOID_REALM} />
       <span className="text-sm">
         Once a day a {realmTitle(VOID_REALM)} can walk out into the gaps. Each one has something in it to fight, harder than the last, and each one
         you get through fills your purse faster, with a piece of what lies out there every {VOID_MATERIAL_EVERY}. Go home whenever you like with all of it. Lose a
@@ -755,6 +785,8 @@ function Pacts() {
   return (
     <section className="panel col" style={{ gap: 6 }}>
       <h3 style={{ margin: 0 }}>Pacts in the abyss</h3>
+      {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
+      <PathDecisionLead realm={PACT_REALM} />
       <span className="text-sm">
         The deep will give an {realmTitle(PACT_REALM)} a great deal of one thing for some of another. One pact at a time, a new one once a day. You can break a pact whenever you like,
         and you get back what you gave.
@@ -795,6 +827,8 @@ function Unbinding() {
   return (
     <section className="panel col" style={{ gap: 6 }}>
       <h3 style={{ margin: 0 }}>A rule untied</h3>
+      {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
+      <PathDecisionLead realm={UNBIND_REALM} />
       <span className="text-sm">
         One of the rules has let go of an {realmTitle(UNBIND_REALM)}, and you choose which. Only one at a time, and it takes a day to change. Whatever the old rule was
         giving room to goes back: a technique to your list, a beast to its pen, a treasure to your store.
@@ -834,6 +868,8 @@ function MadeBeing() {
     return (
       <section className="panel col" style={{ gap: 6 }}>
         <h3 style={{ margin: 0 }}>Something of your own making</h3>
+        {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
+        <PathDecisionLead realm={CREATION_REALM} />
         <span className="text-sm">
           The tools are lying about, and {realmTitle(CREATION_REALM)} knows how to use them. Make one being, once a life. It fights beside you, and it grows with the parts you work into it.
         </span>
@@ -867,6 +903,8 @@ function MadeBeing() {
       <h3 style={{ margin: 0 }}>
         {being.icon} {being.name}
       </h3>
+      {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
+      <PathDecisionLead realm={CREATION_REALM} />
       <span className="text-sm">
         It strikes beside you for {pct(beingPower(s))} of your attack. It has {being.parts.length} of {BEING_PARTS_MAX} parts
         {being.parts.length > 0 && <>: {being.parts.map((id) => ITEMS[id].name).join(', ')}</>}.
@@ -904,6 +942,8 @@ function Unwriting() {
   return (
     <section className="panel col" style={{ gap: 6 }}>
       <h3 style={{ margin: 0 }}>Unwriting</h3>
+      {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
+      <PathDecisionLead realm={UNWRITE_REALM} />
       <span className="text-sm">
         Once a life, {realmTitle(UNWRITE_REALM)} can strike one thing out: your last failed breakthrough or tribulation, with everything it took, or a curse someone has laid on you. It does not
         give you what you were trying for. It only makes the failure never have happened.
@@ -933,6 +973,8 @@ function EndlessLadder() {
   return (
     <section className="panel col" style={{ gap: 6 }}>
       <h3 style={{ margin: 0 }}>The endless ladder</h3>
+      {/* the Foundations audit, 8 Dec 2026: this realm's one decision */}
+      <PathDecisionLead realm={ETERNITY_REALM} />
       <span className="text-sm">
         There is nothing above {realmTitle(ETERNITY_REALM)}, and there is a ladder anyway. Every rung is a fight harder than the last, and every rung you hold adds to your attack and vitality, up to
         +{LADDER_BONUS_MAX}%. Climb as far as you can. When a rung beats you, the ladder is shut until tomorrow. It has no top, and the Heavenly Ranking keeps a board for it.

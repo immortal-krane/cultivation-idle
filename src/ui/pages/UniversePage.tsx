@@ -28,6 +28,7 @@ import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration } from '../format';
 import { useGo } from '../go';
 import { useGame } from '../useGame';
+import { EpochAcrossLives } from '../FoundationsUniverse'; // the Foundations audit, 8 Dec 2026
 
 /**
  * Your universe (systems/universe.ts): beyond Dao Ancestor, nine epochs of genesis, each begun by
@@ -66,6 +67,11 @@ export function UniversePage() {
           )}
         </section>
       )}
+      {/* The epoch now, its time left, and what the next life asks again (the Foundations audit, 8 Dec 2026). */}
+      <section className="panel col mb-4" style={{ gap: 6 }}>
+        <h3 style={{ margin: 0 }}>Now, and in your next life</h3>
+        <EpochAcrossLives />
+      </section>
       <MyriadDaos />
       <Universe which="first" />
       {second && <Universe which="second" />}
