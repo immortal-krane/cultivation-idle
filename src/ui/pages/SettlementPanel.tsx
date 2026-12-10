@@ -1,5 +1,6 @@
 import { queueShortOf, queueUses, readQueue, removalHoldsUp } from '../../engine/systems/queueProjection';
 import { Fragment, useRef, useState } from 'react';
+import { SpendableNote } from '../PlanningClarity'; // the Foundations audit, 8 Dec 2026
 import { lastMeal, rememberMeal } from '../recentPlaces';
 import { ITEMS } from '../../data/items';
 import { compareItems, itemMatches, itemName } from '../../data/itemNames';
@@ -173,6 +174,8 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
           <span className="faint text-xs">Your purse</span>
           <span className="gold">💠 <Num n={s.spiritStones} /></span>
         </span>
+        {/* The Foundations audit, 8 Dec 2026: what of the purse is already promised. */}
+        <SpendableNote />
       </div>
       <Shelves ids={stock.map((e) => e.itemId)} kind={kind} setKind={setKind} order={order} setOrder={setOrder} />
       {shown.length === 0 && <div className="faint text-sm">{needle ? 'Nothing here by that name.' : 'Nothing of that kind on these shelves.'}</div>}

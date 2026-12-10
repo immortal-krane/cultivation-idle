@@ -4,6 +4,7 @@ import { exportString } from '../../engine/save';
 import type { GameState } from '../../engine/state';
 import { backupData, BACKUPS_KEPT, keepBackup, readBackups, type BackupInfo } from '../../platform/backups';
 import { latestChoice, readLatest } from './latestChoice';
+import { replaceQuestion, savedStamp, whoOfSummary } from './saveIdentity'; // the Foundations audit, 8 Dec 2026
 import { previewSave, summarize, type SavePreview, type SaveSummary } from '../../platform/savePreview';
 import { RealmEmblem } from '../art/Art';
 import { ConfirmButton } from '../components';
@@ -181,7 +182,8 @@ export function EarlierCopies({ target, onMessage }: { target: SaveTarget; onMes
                 <Compare
                   incoming={looking.preview}
                   target={target}
-                  question={`Restore the copy kept ${new Date(c.at).toLocaleString()}? Anything played since then is replaced.`}
+                  // The Foundations audit, 8 Dec 2026: both saves named by realm, life and when last played.
+                  question={`${replaceQuestion(whoOfSummary(looking.preview.summary), target.current?.created ? whoOfSummary(summarize(target.current)) : null, Date.now(), 'Restore the copy kept ' + savedStamp(c.at))} Anything played since then is replaced.`}
                   confirm="Restore this copy"
                   onCancel={() => setLooking(null)}
                   onDone={(m) => {
@@ -244,7 +246,8 @@ export function ImportTools({ target, onMessage }: { target: SaveTarget; onMessa
           <Compare
             incoming={preview}
             target={target}
-            question={`Put ${preview.summary.name} in place of ${target.current?.created ? target.current.player.name || 'your cultivator' : 'nothing'}?`}
+            // The Foundations audit, 8 Dec 2026: both saves named by realm, life and when last played.
+            question={replaceQuestion(whoOfSummary(preview.summary), target.current?.created ? whoOfSummary(summarize(target.current)) : null, Date.now())}
             confirm="Replace with this save"
             onCancel={() => read('')}
             onDone={(m) => {

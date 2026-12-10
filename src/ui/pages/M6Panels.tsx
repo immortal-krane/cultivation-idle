@@ -1,5 +1,6 @@
 import { RACE_NUMBERS, raceOf } from '../../data/races';
 import { packMoveOf, packMoveText, packmateBlocker, packStep } from '../../engine/systems/races';
+import { BeastStakes } from '../FoundationsBodySoulBeast'; // the Foundations audit, 8 Dec 2026
 import { IdleHour } from '../IdleHour';
 import { PuppetPostNote } from '../FoundationsNotes'; // the Foundations audit, 8 Dec 2026
 import { beastKey } from '../../engine/systems/natures';
@@ -749,7 +750,13 @@ function EvolveLine({ uid }: { uid: number }) {
       {canEvolve(s, beast) && (
         <ConfirmButton
           className="small primary"
-          question={`Evolve your ${species.name} #${uid} into the ${evo.name}? It takes ${EVOLVE_CORES} ${ITEMS[evolveCore(species.tamingLevel)]?.name ?? 'cores'}, and the change is for good.`}
+          question={
+            <>
+              {`Evolve your ${species.name} #${uid} into the ${evo.name}? It takes ${EVOLVE_CORES} ${ITEMS[evolveCore(species.tamingLevel)]?.name ?? 'cores'}, and the change is for good.`}
+              {/* Which beast changes, that it is for good, and what it keeps (the Foundations audit, 8 Dec 2026). */}
+              <BeastStakes uid={uid} />
+            </>
+          }
           confirm="Evolve it"
           onConfirm={() => {
             if (game.evolveBeast(uid)) setMoment({ from: species.name, to: evo.name, line: evo.line, icon: species.icon });
@@ -864,6 +871,8 @@ function BindButton({ uid, onBound }: { uid: number; onBound: (r: BindResult) =>
             ) : (
               <span className="danger-text">{why}</span>
             )}
+            {/* What the spare takes with it, and which beast changes (the Foundations audit, 8 Dec 2026). */}
+            {plan && <BeastStakes uid={uid} intoUid={intoUid} />}
             <span className="faint text-xs">
               Each one bound in makes it {Math.round(BIND_BONUS * 100)}% stronger for good, and it takes {Math.round(BIND_XP_SHARE * 100)}% of the spare's experience.
             </span>

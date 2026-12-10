@@ -8,10 +8,18 @@ import { useGame } from './useGame';
  * Each universe's epoch now, the time left in it, and what the next life keeps and asks again.
  * Shown on the Universe page and beside the rebirth ledger; nothing before a universe is in reach.
  */
-export function EpochAcrossLives({ wide = false }: { wide?: boolean }) {
+export function EpochAcrossLives({ wide = false, asPanel = false }: { wide?: boolean; asPanel?: boolean }) {
   const s = useGame().state;
   const all = epochsNow(s);
   if (!all.length) return null;
+  // On the Universe page it is its own panel, drawn only when there is something in it.
+  if (asPanel)
+    return (
+      <section className="panel col mb-4" style={{ gap: 6 }}>
+        <h3 style={{ margin: 0 }}>Now, and in your next life</h3>
+        <EpochAcrossLives />
+      </section>
+    );
   return (
     <div className="col" style={{ gap: 8, ...(wide ? { gridColumn: '1 / -1' } : {}) }} aria-label="Your universe, now and next life" role="group">
       {all.map((e) => (

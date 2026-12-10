@@ -270,7 +270,8 @@ function Choose() {
                   </>
                 )}
               </div>
-              {focus === 'insight' && landing.lands > 0 && <span className="faint text-xs detail-2">Into {landingWhere(landing)}.</span>}
+              {/* At every detail level: a cost, deadline or result is never hidden (the Foundations audit, 8 Dec 2026). */}
+              {focus === 'insight' && landing.lands > 0 && <span className="faint text-xs">Into {landingWhere(landing)}.</span>}
               {blocked ? (
                 <span className="muted text-sm">{blocked}</span>
               ) : (

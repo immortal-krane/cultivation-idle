@@ -11,6 +11,7 @@ import { findBeast } from '../engine/systems/beasts';
 import { findTreasure, treasureDef } from '../engine/systems/treasures';
 import { ALL_PARTS, GEAR_SETS_MAX, gearSetMissing, gearSetPath, gearSetWorn, PART_NAMES } from '../engine/systems/presets';
 import { ConfirmButton } from './components';
+import { setTakesOff } from '../engine/systems/planningClarity'; // the Foundations audit, 8 Dec 2026
 import { useGame } from './useGame';
 
 /**
@@ -62,6 +63,8 @@ export function GearSets() {
             {(beasts.length > 0 || treasures.length > 0) && <span className="muted text-xs">{[...beasts, ...treasures].join(' · ')}</span>}
             {extras.length > 0 && <span className="muted text-xs">{extras.join(' · ')}</span>}
             {missing.length > 0 && <span className="warning-text text-xs">You no longer have: {missing.join(', ')}</span>}
+            {/* The Foundations audit, 8 Dec 2026: what changing into it takes off you. */}
+            {!worn && setTakesOff(s, set).length > 0 && <span className="faint text-xs">Takes off: {setTakesOff(s, set).join(', ')}</span>}
             <PartsPicker parts={on} onChange={(part, value) => game.setGearSetPart(i, part, value)} label={`What ${set.name} changes`} />
             <div className="row wrap">
               <button className="small" disabled={worn} onClick={() => game.wearGearSet(i)}>

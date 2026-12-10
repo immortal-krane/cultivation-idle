@@ -1,5 +1,6 @@
 import { chancePct } from '../oddsText';
 import { usableSources } from '../../engine/systems/codex';
+import { BloodlineLineage, StanceSwitchNote } from '../FoundationsBodySoulBeast'; // the Foundations audit, 8 Dec 2026
 import { wholeOrZero } from '../numberField';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { RoadLine } from '../RoadLine';
@@ -779,6 +780,8 @@ function StancePanel() {
                 {st.trialLine}
                 {inTrial && <span className="faint"> Guard turns {Math.round(inTrial.guard.perfect * 100)}% perfect, {Math.round(inTrial.guard.good * 100)}% in time here.</span>}
               </div>
+              {/* What switching does to the next trial (the Foundations audit, 8 Dec 2026). */}
+              {open && <StanceSwitchNote to={worn ? null : (st.id as StanceId)} />}
               {open && (
                 <button className="small" disabled={!!blocked} onClick={() => game.setStance(worn ? null : (st.id as StanceId))}>
                   {worn ? 'Stand down' : 'Take this stance'}
@@ -817,6 +820,8 @@ export function BloodlineTab() {
         <BloodlineNotes />
         <ChosenBloodline />
         {carried && <PurityPanel b={carried} purity={bloodPurity(s)} />}
+        {/* Where it came from and who can carry it on (the Foundations audit, 8 Dec 2026). */}
+        <BloodlineLineage />
         <FoundPanel />
         <BloodCarriers />
       </section>

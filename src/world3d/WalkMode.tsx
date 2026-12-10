@@ -30,6 +30,7 @@ import { skyAt, weatherAt, type WeatherKind } from './sky';
 import { pinchZoom } from './touch';
 import { TouchControls, type BeltArt } from './TouchControls';
 import { MenuButton, WalkCard, WalkMenu } from './PhoneHud';
+import { CornerLeaveButton } from './CornerLeaveButton'; // the Foundations audit, 8 Dec 2026
 import { ControlsButton, ControlsPanel, DeskBelt } from './DeskHud';
 import { beltMarks, firstWord, gatherVerb, inFight, type ContextOption } from './touchHud';
 import { roleOf } from '../data/techniqueRole';
@@ -1491,7 +1492,11 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
             </WalkCard>
             <div className="walk-phone-corner">
               {!mapOpen && <MiniMap site={site} mover={readMover} onOpen={() => setMapOpen(true)} />}
-              <MenuButton open={menuOpen} controls={menuId} onOpen={() => setMenuOpen((o) => !o)} />
+              {/* The way out in sight under the menu, not only inside it (the Foundations audit, 8 Dec 2026). */}
+              <div className="walk-corner-stack">
+                <MenuButton open={menuOpen} controls={menuId} onOpen={() => setMenuOpen((o) => !o)} />
+                <CornerLeaveButton words={leaveWords} armed={leaveArmed && (!!s.storm || (home && raidOn))} onLeave={leave} />
+              </div>
             </div>
           </div>
           {stormSection}

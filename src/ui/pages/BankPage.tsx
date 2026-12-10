@@ -32,6 +32,7 @@ import { sellValue } from '../../engine/systems/unions';
 // Where an item sells best that you know of (the Foundations audit, 8 Dec 2026).
 import { SaleRouteLine } from '../SaleRoute';
 import { useGame } from '../useGame';
+import { ScrollLead } from '../FoundationsScrolls'; // the Foundations audit, 8 Dec 2026
 import { setRingView, useRingView } from '../ringView';
 import './ring.css';
 import { useNarrow } from '../useNarrow';
@@ -921,6 +922,8 @@ function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; 
               {isNatal(s, sel.id) && <NatalControl itemId={sel.id} />}
             </>
           )}
+          {/* What reading a scroll does, said first (the Foundations audit, 8 Dec 2026). */}
+          {sel.teaches && <ScrollLead itemId={sel.id} />}
           <div className="muted">{sel.description}</div>
           {sel.pill?.buff && (
             <div className="faint">

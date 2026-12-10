@@ -14,6 +14,7 @@ import { useGame } from './useGame';
 import { setAwayOpened, useAwayOpened } from './awayOpened';
 import { CloseMark } from './CloseMark';
 import { awayNoteText } from './awayNote';
+import { AwayFunding } from './PlanningClarity'; // the Foundations audit, 8 Dec 2026
 
 // Coming back (the interface review, 2026-11-24, brief 4): the away report opens with what became
 // of the queue in one line, and the one thing to do about it beside it. The full report is under it
@@ -29,7 +30,8 @@ function howFar(job: QueueJob): string {
     const def = SKILL_ACTIONS[job.actionId];
     const out = def?.outputs[0];
     const per = out?.qty ?? 1;
-    const name = (out && ITEMS[out.itemId]?.name) ?? jobName(job);
+    // The job's own name, as its queue card says it (the Foundations audit, 8 Dec 2026).
+    const name = jobName(job);
     if (job.make !== undefined) return `${name}: ${n(job.produced ?? 0)} / ${n(job.make)} made`;
     if (job.until !== undefined) return `${name}: ${n(job.made * per)} made, toward holding ${n(job.until)}`;
     return `${name}: ${n(job.made * per)} of ${n(job.qty * per)} made`;
@@ -103,6 +105,8 @@ export function AwayHeadline({ o, onDone }: { o: OfflineSummary; onDone: () => v
   return (
     <div className="away-headline" role="status">
       <p className="away-first">{firstLine(q)}</p>
+      {/* The Foundations audit, 8 Dec 2026: the stuck craft by the same count and name as its queue card. */}
+      {q.state === 'short' && <AwayFunding />}
       <button
         className="primary"
         onClick={() => {

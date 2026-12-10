@@ -24,6 +24,8 @@ import { mainWorldLit } from '../../engine/systems/worlds';
 import { useGame } from '../useGame';
 import { useGo } from '../go';
 import { setCameFrom } from '../cameFrom';
+import { SanctuaryWhen, TendingGate } from '../FoundationsThreeThousand'; // the Foundations audit, 8 Dec 2026
+import { anySanctuary } from '../../engine/systems/foundationsThreeThousand';
 
 const WorldPlanet = lazy(() => import('../../world3d/galaxy/WorldPlanet'));
 
@@ -110,8 +112,12 @@ export function WorldGrowthPanel({ world }: { world: WorldEntry }) {
         </div>
       )}
 
-      {stage < SANCTUARY && <Steward worldKey={key} region={region} />}
-      {rule && stage < SANCTUARY && <RulePanel worldKey={key} region={region} tending={tending || (dev?.steward !== undefined && !!dev.paid)} now={now} />}
+      {/* Folded away until this world can be tended, saying when (the Foundations audit, 8 Dec 2026). */}
+      <TendingGate worldKey={key}>
+        {stage < SANCTUARY && <Steward worldKey={key} region={region} />}
+        {rule && stage < SANCTUARY && <RulePanel worldKey={key} region={region} tending={tending || (dev?.steward !== undefined && !!dev.paid)} now={now} />}
+      </TendingGate>
+      <SanctuaryWhen worldKey={key} />
       {stage >= SANCTUARY && <Sanctuary worldKey={key} />}
       {stage >= EXPEDITION_FROM_STAGE && <Harbour worldKey={key} now={now} />}
     </div>
@@ -281,7 +287,8 @@ export function WorldsSummary({ onWorld }: { onWorld?: (key: string) => void } =
     <div className="card col" style={{ gap: 4 }}>
       <strong>Your worlds</strong>
       <span className="text-sm">
-        {grown} grown past Seed · {sanctuaries.length} of {sanctuarySlots(s)} sanctuaries active · {ships.length} of {expeditionSlots(s)} ships out · {stewards}{' '}
+        {/* Sanctuaries counted once one is grown (the Foundations audit, 8 Dec 2026). */}
+        {grown} grown past Seed · {anySanctuary(s) ? `${sanctuaries.length} of ${sanctuarySlots(s)} sanctuaries active · ` : ''}{ships.length} of {expeditionSlots(s)} ships out · {stewards}{' '}
         {stewards === 1 ? 'steward' : 'stewards'} at work
       </span>
       {sanctuaries.length > 0 && <span className="text-sm muted">Active: {sanctuaries.map((k) => sanctuaryName(s, k)).join(', ')}.</span>}

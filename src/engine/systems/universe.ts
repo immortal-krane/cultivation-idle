@@ -120,7 +120,7 @@ export function shapingSlowed(state: GameState): string | null {
 export function epochSecondsLeft(state: GameState, which: UniverseKey = 'first'): number | null {
   if (!shaping(state, which)) return null;
   const epoch = currentEpoch(state, which)!;
-  return (Math.max(0, epoch.hours - world(state, which).hours) * 3600) / shapingSpeed(state);
+  return (Math.max(0, epochHours(state, epoch) - world(state, which).hours) * 3600) / shapingSpeed(state);
 }
 
 /** Each moment shapes the epoch underway in each universe. */

@@ -68,10 +68,7 @@ export function UniversePage() {
         </section>
       )}
       {/* The epoch now, its time left, and what the next life asks again (the Foundations audit, 8 Dec 2026). */}
-      <section className="panel col mb-4" style={{ gap: 6 }}>
-        <h3 style={{ margin: 0 }}>Now, and in your next life</h3>
-        <EpochAcrossLives />
-      </section>
+      <EpochAcrossLives asPanel />
       <MyriadDaos />
       <Universe which="first" />
       {second && <Universe which="second" />}

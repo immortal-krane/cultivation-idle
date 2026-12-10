@@ -4,6 +4,7 @@ import { queueRunning } from './activityQueue';
 import { queueOutlook } from './queueOutlook';
 import { nextGoal } from './goals';
 import { inSeclusion, seclusionProgress } from './seclusion';
+import { isJobReminder, jobReminderNow } from './foundationsReminders'; // the Foundations audit, 8 Dec 2026
 
 // Reminders when the game is closed (roadmap stage 44, release 4; supabase/migrations/022_push_reminders.sql).
 // As the game goes out of sight it works out when the things it can foresee will happen and hands the
@@ -16,7 +17,7 @@ export const REMINDER_KINDS: { id: ReminderKind; label: string }[] = [
   { id: 'queue', label: 'Your queue is done' },
   { id: 'seclusion', label: 'Your seclusion has ended' },
   { id: 'breakthrough', label: 'Your base is steady for the breakthrough' },
-  { id: 'opening', label: 'Something you asked to be reminded of opens' },
+  { id: 'opening', label: 'Something you asked to be reminded of: an opening, or a job ending' }, // the Foundations audit, 8 Dec 2026
   { id: 'gift', label: 'A friend sent you a gift' },
   { id: 'expedition', label: 'Your sect’s expedition is back' },
   { id: 'sectWar', label: 'Your sect is at war and you have not struck today' },
@@ -61,7 +62,15 @@ export function foreseeReminders(g: GameContext, now: number): Reminder[] {
     add('breakthrough', goal.etaSec, 'Your base should be steady', 'The breakthrough is waiting on you now.');
   }
   // Openings you asked about (roadmap stage 52): a secret realm, the world boss's return.
-  for (const r of s.remindMe) add('opening', (r.at - now) / 1000, r.title, 'It is open now.');
+  for (const r of s.remindMe) {
+    // A job you asked about, timed again as it stands (the Foundations audit, 8 Dec 2026).
+    if (isJobReminder(r.key)) {
+      const job = jobReminderNow(g, r.key, now);
+      if (job) add('opening', job.sec, job.title, job.body);
+      continue;
+    }
+    add('opening', (r.at - now) / 1000, r.title, 'It is open now.');
+  }
   return out.sort((a, b) => a.at - b.at);
 }
 

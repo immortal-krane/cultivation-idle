@@ -7,6 +7,7 @@ import { BrandRoundel, RealmEmblem } from '../art/Art';
 import { ConfirmButton } from '../components';
 import { reloadToNewest } from '../pwa/reloadToNewest';
 import { RankedSeasonCard } from './RankedSeason';
+import { deleteQuestion } from '../saves/saveIdentity'; // the Foundations audit, 8 Dec 2026
 import { useSession } from './useSession';
 
 function duration(sec: number): string {
@@ -170,7 +171,8 @@ function CultivatorCard({ c, busy, run }: { c: SlotSummary; busy: boolean; run: 
         <ConfirmButton
           className="small danger"
           disabled={busy}
-          question={`Delete ${c.name} permanently? Everything they have done is lost, on every device. This cannot be undone.`}
+          // The Foundations audit, 8 Dec 2026: named by realm and when last played, with the way back.
+          question={deleteQuestion({ name: c.name, realm: c.realm, stage: c.stage, at: c.updatedAt }, Date.now())}
           confirm={`Delete ${c.name}`}
           onConfirm={() => void run(() => session.deleteCharacter(c.slot))}
         >

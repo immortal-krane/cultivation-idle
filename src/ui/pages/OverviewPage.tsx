@@ -137,7 +137,8 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   add(wants.ownSect, 'ownSect', 'Your own sect has something waiting', 'ownSect');
   add(openRealms > 0, 'realms', `${openRealms} secret ${openRealms === 1 ? 'realm is' : 'realms are'} open to you now`, 'combat', 'events-realms');
   add(wants.sect, 'sect', 'A sect mission is done: claim its reward', 'sect');
-  add(claimable > 0, 'daily', `${claimable} of today’s tasks ${claimable === 1 ? 'is' : 'are'} done: claim ${claimable === 1 ? 'it' : 'them'}`, 'character', undefined, firstDone);
+  // It keeps: an unclaimed task is paid as the day turns (systems/time.ts), so it says so (the Foundations audit, 8 Dec 2026).
+  add(claimable > 0, 'daily', `${claimable} of today’s tasks ${claimable === 1 ? 'is' : 'are'} done: claim ${claimable === 1 ? 'it' : 'them'}, or ${claimable === 1 ? 'it is' : 'they are'} paid as the day turns`, 'character', undefined, firstDone);
   // The tasks are on the Almanac tab of Character: the press says the tab, where they are.
   const daily = out.find((w) => w.key === 'daily');
   if (daily) daily.where = 'Almanac';
@@ -225,7 +226,7 @@ export function OverviewPage({ onMeetRaid }: { onMeetRaid: () => void }) {
                 <li key={w.key} className="overview-row">
                   <span className="text-sm">{w.text}</span>
                   <span className="overview-verbs">
-                    {w.key === 'daily' && <ClaimAllDaily onClaimed={setClaimed} />}
+                    {w.key === 'daily' && <ClaimAllDaily quiet onClaimed={setClaimed} />}
                     <GoButton to={w.at ? `${w.page}:${w.at}` : w.page} focus={w.focus} label={w.where ?? placeName(w.at ? `${w.page}:${w.at}` : w.page)} />
                   </span>
                 </li>

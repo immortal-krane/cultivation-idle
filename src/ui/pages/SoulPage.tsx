@@ -1,5 +1,6 @@
 import { chancePct } from '../oddsText';
 import { usableSources } from '../../engine/systems/codex';
+import { SoulTrialStakesNote } from '../FoundationsBodySoulBeast'; // the Foundations audit, 8 Dec 2026
 import { useGo } from '../go';
 import { methodSource } from '../MethodSource';
 import { KeepUpSeat } from '../KeepUp';
@@ -323,7 +324,8 @@ function NurtureButton() {
             {s.soul.rank === 0 ? 'Sit with the soul' : 'Nurture the soul'}
           </button>
         )}
-        <span className="faint text-xs detail-2">It takes the slot meditation would: time on the soul is time off qi. A sealed door can nurture it too.</span>
+        {/* At every detail level: a cost, deadline or result is never hidden (the Foundations audit, 8 Dec 2026). */}
+        <span className="faint text-xs">It takes the slot meditation would: time on the soul is time off qi. A sealed door can nurture it too.</span>
       </div>
       {blocked && !nurturing && <span className="faint text-xs">{blocked}</span>}
       <KeepUpSeat when="nurtureSoul" />
@@ -412,6 +414,8 @@ function TrialAnswers({ toRank, onAnswer }: { toRank: number; onAnswer: (r: { ok
       {/* What stops every answer leads the list, not faint under it: players took the greyed buttons for a bug. */}
       {blocked && <span className="warning-text text-sm">{blocked}</span>}
       {s.soul.clarity < CLARITY_FOR_TRIAL && <SteadySoul />}
+      {/* The clue and the cost of failing, before any answer (the Foundations audit, 8 Dec 2026). */}
+      <SoulTrialStakesNote />
       <div className="col stack-2">
         {trialChoices(s, toRank).map((c, i) => (
           <TrialAnswer key={c.label} toRank={toRank} index={i} label={c.label} pass={c.pass} line={trialCheckLine(game, c)} blocked={!!blocked} onAnswer={onAnswer} />

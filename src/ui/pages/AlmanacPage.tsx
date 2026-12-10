@@ -3,6 +3,7 @@ import { HeavenLine } from '../HeavensWill';
 import { OnTheRoads } from '../Wilds';
 import { AgeLine } from '../Arcs';
 import { ClaimAllDaily } from '../ClaimAllDaily';
+import { dailyResetText } from '../FoundationsReminders'; // the Foundations audit, 8 Dec 2026
 import { DAILY_TASKS, dailyReward } from '../../data/daily';
 import { ITEMS } from '../../data/items';
 import { almanacFor, SEASONS } from '../../data/time';
@@ -18,11 +19,6 @@ import type { SkillId } from '../../data/types';
 import { currentEra } from '../../engine/systems/time';
 
 
-function untilLocalMidnight(now: number): number {
-  const next = new Date(now);
-  next.setHours(24, 0, 0, 0);
-  return (next.getTime() - now) / 1000;
-}
 
 export function AlmanacPanel() {
   const game = useGame();
@@ -89,7 +85,7 @@ export function AlmanacPanel() {
           <section className="panel col">
             <div className="spread">
               <h3>Daily Cultivation Tasks</h3>
-              <span className="faint text-xs">Real time · resets at your midnight, in {duration(untilLocalMidnight(now))} <RealClock /></span>
+              <span className="faint text-xs">Real time · {dailyResetText(now)} <RealClock /></span>
             </div>
             <div className="faint text-sm">
               Reward each: 💠 {fmt(reward.spiritStones)} spirit stones + {reward.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}

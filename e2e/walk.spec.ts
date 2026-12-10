@@ -53,7 +53,7 @@ test.describe('walking the world', () => {
     const scene = await walk(page);
     // The list of controls waits behind a button: the phone's menu, a computer's Controls (or ?).
     await scene.getByRole('button', isMobile ? { name: 'Menu', exact: true } : { name: /^Controls/ }).click();
-    await expect(scene.getByRole('button', { name: /Leave/ })).toBeVisible();
+    await expect(scene.getByRole('button', { name: /Leave/ }).first()).toBeVisible();
     await expect(scene.getByRole('complementary', { name: 'Controls' })).toContainText('to walk');
     const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`), 'the walking mode').toEqual([]);

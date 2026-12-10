@@ -25,6 +25,8 @@ import { useGo } from '../go';
 import { useFocusRequest } from '../focus';
 import { useGame } from '../useGame';
 import { WorldGrowthPanel, WorldsSummary } from './WorldGrowthPanel';
+import { FirstWorldsIntro } from '../FoundationsThreeThousand'; // the Foundations audit, 8 Dec 2026
+import { worldLitBy } from '../../engine/systems/foundationsThreeThousand';
 
 const GalaxyScene = lazy(() => import('../../world3d/galaxy/GalaxyScene'));
 
@@ -130,6 +132,13 @@ export function GalaxyPage() {
         title="The Three Thousand"
         subtitle="Every Dao there is, each a world in one galaxy. Yours light their worlds as you come to understand them, and they stay lit in every life."
       />
+      {/* The first lit worlds, named from their Daos (the Foundations audit, 8 Dec 2026). */}
+      <FirstWorldsIntro
+        onWorld={(key) => {
+          const i = worldIndexOf(key);
+          if (i >= 0) showWorld(i);
+        }}
+      />
 
       <section className="panel col mb-4 galaxy-panel" style={{ gap: 8 }}>
         <div className="spread wrap" style={{ gap: 8 }}>
@@ -220,7 +229,7 @@ function WorldCard({ world, lit, small, onRegion, go }: { world: WorldEntry; lit
       <span className="text-sm">
         {world.daoId
           ? lit
-            ? `Lit since you reached ${DAO_LEVEL_NAMES[WORLD_LIT_LEVEL]} in it. Your best: ${DAO_LEVEL_NAMES[level]}.`
+            ? `${worldLitBy(s, world.daoId) ?? `Lit since you reached ${DAO_LEVEL_NAMES[WORLD_LIT_LEVEL]} in it.`} Your best: ${DAO_LEVEL_NAMES[level]}.` /* the Foundations audit, 8 Dec 2026 */
             : `Lights when you reach ${DAO_LEVEL_NAMES[WORLD_LIT_LEVEL]} in it, in any life. Your best so far: ${DAO_LEVEL_NAMES[level]}.`
           : lit
             ? 'Arrived as your universe formed.'

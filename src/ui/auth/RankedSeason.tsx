@@ -6,6 +6,7 @@ import { REALMS } from '../../data/realms';
 import { MARTIAL_PATHS, type MartialPathId } from '../../data/types';
 import { hasRankedCharacter, openSeason, upcomingSeason, type RankedSeason } from '../../platform/rankedAscent';
 import { session } from '../../platform/session';
+import { RANKED_CONTINUE_LINE, rankedEntryLine } from './rankedEntry'; // the Foundations audit, 8 Dec 2026
 
 /**
  * Ranked Ascent on the roster (docs/VERIFIED-RANKING-PLAN.md, step 3): the season open now, and your
@@ -70,7 +71,10 @@ export function RankedSeasonCard({ busy, run }: { busy: boolean; run: (fn: () =>
         <button className="primary" disabled={busy} onClick={() => run(() => session.playRanked(season.id, null))}>
           Play your season cultivator
         </button>
-      ) : (
+      ) : null}
+      {/* The Foundations audit, 8 Dec 2026: who, which mode, and what it touches, before entering. */}
+      {mine && <span className="muted text-xs">{RANKED_CONTINUE_LINE}</span>}
+      {mine ? null : (
         <form
           className="row wrap"
           style={{ gap: 8, alignItems: 'end' }}
@@ -107,6 +111,10 @@ export function RankedSeasonCard({ busy, run }: { busy: boolean; run: (fn: () =>
           <button className="primary" type="submit" disabled={busy || waiting || !name.trim()}>
             Begin a season cultivator
           </button>
+          {/* The Foundations audit, 8 Dec 2026: who, which mode, and what it touches, before entering. */}
+          <span className="muted text-xs" style={{ flexBasis: '100%' }}>
+            {rankedEntryLine(name, PATHS[path]?.name ?? path, ends)}
+          </span>
         </form>
       )}
     </section>

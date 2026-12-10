@@ -1,4 +1,5 @@
 import { DraftNumber } from './DraftNumber';
+import { RemindJobEnd } from './FoundationsReminders'; // the Foundations audit, 8 Dec 2026
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { RestockDue } from './Restock';
 import { onOpenQueueDrawer } from './queueDrawer';
@@ -27,6 +28,8 @@ import { useDialogFocus } from './useDialogFocus';
 import { useGame } from './useGame';
 import { CloseMark } from './CloseMark';
 import { offerUndo } from './undo';
+// The Foundations audit, 8 Dec 2026: funded now, expected, next.
+import { FundingNote, OutlookFunding } from './PlanningClarity';
 
 /**
  * One queue for every activity (engine/systems/activityQueue.ts): crafts, fights and timed
@@ -227,10 +230,13 @@ function JobRow({ job, index, last, estimate, short, picked, onPick, dragging, o
           {job.kind === 'craft' && job.keep ? `${estimate.sec ? ' · ' : ''}keeps ${job.keep.toLocaleString()} of each ingredient` : ''}
           {(job.kind === 'fight' || job.kind === 'dungeon') && job.keepHeal ? `${estimate.sec ? ' · ' : ''}stops at your last ${job.keepHeal.toLocaleString()} healing` : ''}
         </span>
+        {/* The Foundations audit, 8 Dec 2026: funded now, expected, and what pays for the rest; the plain shortage if it cannot be told. */}
         {short.length > 0 && (
+          <FundingNote index={index}>
           <span className="warning-text text-xs">
             Short when its turn comes: {short.map((m) => `${m.qty.toLocaleString()} ${ITEMS[m.itemId]?.name ?? m.itemId}`).join(', ')}
           </span>
+          </FundingNote>
         )}
         {job.waiting && <span className="warning-text text-xs">Waiting: {job.waiting}.</span>}
         {(job.waiting || short.length > 0) && <StuckHelp job={job} index={index} />}
@@ -391,10 +397,14 @@ function Outlook() {
         <span className="text-sm">
           Now: {o.now.name}
           {o.now.sec !== null && o.now.sec > 0 ? `, ${about(o.now.sec)} left` : ''}
-          {o.next ? ` · Next: ${o.next}` : ''}
+          {o.next ? ` · Next: ${o.next}` : ''}{' '}
+          {/* A reminder for this job alone, if you want one (the Foundations audit, 8 Dec 2026). */}
+          <RemindJobEnd />
         </span>
       )}
       <span className={`text-sm ${tone}`}>{line}</span>
+      {/* The Foundations audit, 8 Dec 2026: the craft that runs short, counted as its card counts it. */}
+      {stop.kind === 'runsOut' && <OutlookFunding />}
     </div>
   );
 }

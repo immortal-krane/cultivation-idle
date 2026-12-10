@@ -12,6 +12,7 @@ import { useSession } from './useSession';
 import { HumanCheck, type HumanCheckHandle } from './HumanCheck';
 import { TURNSTILE_SITE_KEY } from '../../platform/turnstile';
 import { lifeWarning, type CopyDetail } from '../../platform/conflictDetail';
+import { playedAgo, savedStamp } from '../saves/saveIdentity'; // the Foundations audit, 8 Dec 2026
 import './auth.css';
 
 type Tab = 'signIn' | 'signUp' | 'reset';
@@ -321,7 +322,8 @@ function SaveSummary({ label, meta, detail }: { label: string; meta: { name: str
         </div>
       )}
       <div className="faint text-xs">
-        {duration(meta.playSec)} played · saved {new Date(meta.updatedAt).toLocaleString()}
+        {/* The Foundations audit, 8 Dec 2026: how long ago, so the two copies are told apart at a glance. */}
+        {duration(meta.playSec)} played · last played {playedAgo(meta.updatedAt, Date.now())} ({savedStamp(meta.updatedAt)})
       </div>
     </div>
   );

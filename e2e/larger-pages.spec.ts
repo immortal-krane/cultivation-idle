@@ -31,7 +31,8 @@ test('the Almanac tells the world clock from the real one', async ({ page }) => 
   await go(page, 'Character');
   await page.getByRole('tab', { name: 'Almanac' }).click();
   await expect(page.getByText('World time · a day passes every 4 minutes')).toBeVisible();
-  await expect(page.getByText(/^Real time · resets at your midnight, in /)).toBeVisible();
+  // On the player's own clock (the Foundations audit, 8 Dec 2026).
+  await expect(page.getByText(/^Real time · resets at .+ your time, in /)).toBeVisible();
 });
 
 test('the Codex keeps its search when you come back to it', async ({ page }) => {

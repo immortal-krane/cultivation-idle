@@ -6,6 +6,7 @@ import { planRoutine, ROUTINES_MAX } from '../engine/systems/routines';
 import { roomFor } from '../engine/supporter';
 import { useGame } from './useGame';
 import { CloseMark } from './CloseMark';
+import { RoutineEffectNote } from './PlanningClarity'; // the Foundations audit, 8 Dec 2026
 
 const nameOf = (r: RoutineJob) => jobName({ ...r, made: 0, done: 0, spent: 0 } as unknown as QueueJob);
 
@@ -34,6 +35,8 @@ function Preview({ jobs, onConfirm, onCancel }: { jobs: RoutineJob[]; onConfirm:
       {plan.skipped.length > 0 && (
         <span className="warning-text text-xs">Left out: {plan.skipped.map((s) => `${s.name} (${s.why.replace(/\.$/, '')})`).join('; ')}.</span>
       )}
+      {/* The Foundations audit, 8 Dec 2026: what it goes in behind, and what will not run in full. */}
+      <RoutineEffectNote plan={plan} />
       {!plan.fits && plan.jobs.length > 0 && <span className="warning-text text-xs">It does not fit in the queue now. Nothing is added unless all of it fits.</span>}
       <span className="row" style={{ gap: 6 }}>
         <button className="small primary" disabled={!plan.fits} onClick={onConfirm}>

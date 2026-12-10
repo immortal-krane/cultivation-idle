@@ -271,7 +271,8 @@ function GateCard({ gateId }: { gateId: string }) {
               Begin assault
             </button>
           )}
-          <span className="faint text-xs detail-2">Pressure needed: {fmt(cost)} qi · breach chance now {chancePct(preview.chance)}</span>
+          {/* At every detail level: a cost, deadline or result is never hidden (the Foundations audit, 8 Dec 2026). */}
+          <span className="faint text-xs">Pressure needed: {fmt(cost)} qi · breach chance now {chancePct(preview.chance)}</span>
         </div>
       )}
       {assault && (

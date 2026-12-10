@@ -1,4 +1,5 @@
 import { isLocked } from '../../engine/systems/settlement';
+import { SpendableNote } from '../PlanningClarity'; // the Foundations audit, 8 Dec 2026
 import { chancePct } from '../oddsText';
 import { useState } from 'react';
 import {
@@ -220,6 +221,8 @@ function Lot({ lot, onMessage }: { lot: AuctionLotState; onMessage: (m: string) 
         )}
       </WithCompare>
       {bid > s.spiritStones && <span className="danger-text text-sm">More than you have.</span>}
+      {/* The Foundations audit, 8 Dec 2026: what of your stones your other leads already promise. */}
+      <SpendableNote exceptLot={lot.uid} />
     </section>
   );
 }

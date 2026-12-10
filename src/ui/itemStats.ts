@@ -7,6 +7,7 @@ import { SKILLS } from '../data/skills';
 import { realmTitle } from '../data/realms';
 import type { Modifier } from '../data/types';
 import { setOf } from '../engine/systems/equipSets';
+import { scrollKindLead } from '../engine/systems/foundationsScrolls'; // the Foundations audit, 8 Dec 2026
 import { describeModifier, duration, fmt } from './format';
 
 const list = (mods: Modifier[]) => mods.map((m) => describeModifier(m.key, m.value)).join(', ');
@@ -74,6 +75,9 @@ export function itemStatLines(id: string): string[] {
     if (puppet.modifiers?.length) out.push(`While it works: ${list(puppet.modifiers)}`);
   }
   if (def.daoCatalyst) out.push(`+${Math.round(def.daoCatalyst.bonus * 100)}% to a Dao breakthrough`);
+  // What reading it does, first (the Foundations audit, 8 Dec 2026): a combat art or a meditation rate.
+  const lead = scrollKindLead(id);
+  if (lead) out.push(`${lead}.`);
   if (def.teaches?.kind === 'technique' && TECHNIQUES[def.teaches.id]) {
     const art = TECHNIQUES[def.teaches.id];
     out.push(`Teaches ${art.name}: ${art.description}`);

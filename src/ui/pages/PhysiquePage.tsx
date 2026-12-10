@@ -137,7 +137,8 @@ function SecretBodiesPanel() {
                 {!got && d.also ? ` Still needs ${d.also}.` : ''}
               </div>
               <div className="faint text-xs detail-2">{b.description}</div>
-              {b.fallen && <div className="faint text-xs detail-2">It must be kept: {b.fallen.when} it falls, and gives less until you clean your karma.</div>}
+              {/* At every detail level: a cost, deadline or result is never hidden (the Foundations audit, 8 Dec 2026). */}
+              {b.fallen && <div className="faint text-xs">It must be kept: {b.fallen.when} it falls, and gives less until you clean your karma.</div>}
             </li>
           );
         })}

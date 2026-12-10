@@ -12,6 +12,7 @@ import { duration } from './format';
 import { useGo } from './go';
 import { setReturnTrip } from './returnTrip';
 import { useGame } from './useGame';
+import { BatchFundingNote } from './PlanningClarity'; // the Foundations audit, 8 Dec 2026
 
 /**
  * Plan a batch (engine/systems/batchPlan.ts): every ingredient of so many crafts, what you hold, what
@@ -76,6 +77,8 @@ export function BatchPlan({
       </summary>
       <div className="col stack-1" style={{ marginTop: 6 }}>
         {runs === 0 && <span className="faint text-xs">You already hold that many.</span>}
+        {/* The Foundations audit, 8 Dec 2026: funded now, expected, and what pays for the rest, as the queue card says it. */}
+        <BatchFundingNote actionId={actionId} runs={runs} keep={keep} />
         {ahead > 0 && runs > 0 && (
           <span className="faint text-xs">
             Counted after the {ahead} {ahead === 1 ? 'job' : 'jobs'} already queued: what they spend and surely make.

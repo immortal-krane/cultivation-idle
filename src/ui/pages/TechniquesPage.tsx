@@ -164,6 +164,8 @@ export function TechniquesPage() {
       {tab === 'methods' && (
         <>
       <div className="section-title">Cultivation Manuals</div>
+      {/* Which scroll does what (the Foundations audit, 8 Dec 2026). */}
+      <div className="text-sm">A cultivation manual changes your meditation rate. A martial scroll teaches a combat art for your belt instead.</div>
       <div className="muted text-sm" style={{ marginBottom: 10 }}>
         Switching your main method reverses your qi flow and scatters 10% of your current stage progress while the level is still filling.
       </div>

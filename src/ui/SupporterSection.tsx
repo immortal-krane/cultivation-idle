@@ -3,6 +3,7 @@ import { MAX_SLOTS, SUPPORTER_SLOTS } from '../platform/cloudSaves';
 import { session } from '../platform/session';
 import { checkoutUrl, fetchSupporterList, LIST_NAME_MAX, refreshSupporter, updateSupporterShow, type SupporterRecord } from '../platform/supporter';
 import { useSession } from './auth/useSession';
+import { SlotCapacity } from './FoundationsReminders'; // the Foundations audit, 8 Dec 2026
 
 /** What the pack opens, as the Settings page and the guide say it. It sells no power. */
 const SUPPORTER_PERKS = [
@@ -68,6 +69,8 @@ export function SupporterSection() {
           <li key={p}>{p}</li>
         ))}
       </ul>
+      {/* The slots in use now, and how to free one without the pack (the Foundations audit, 8 Dec 2026). */}
+      <SlotCapacity />
 
       {!userId ? (
         <span className="faint text-xs">The pack belongs to an account, so it needs you signed in on ascendantdao.com.</span>

@@ -66,6 +66,8 @@ test('a missing ingredient opens its source, and Back returns to the same plan',
   const queue = page.locator('details.work-queue');
   await queue.evaluate((d) => ((d as HTMLDetailsElement).open = true));
   await queue.getByLabel('Recipe to queue').selectOption('forge_refining_stone');
+  // A new craft starts on "how many to make"; this plan is counted in times.
+  await queue.getByLabel('How long').selectOption('times');
   await queue.getByLabel('How many times').fill('7');
   await queue.getByText(/^Plan this batch/).click();
   await queue.getByRole('button', { name: /^Go to Spirit Copper in Mining/ }).click();

@@ -9,6 +9,7 @@ import { allMerchants, merchantBlocker, merchantsHere, merchantStock, type Merch
 import { duration, fmtInt } from './format';
 // The Foundations audit, 8 Dec 2026: a standing order's terms in plain numbers.
 import { OrderQuoteLine } from './FoundationsClarity';
+import { SpendableNote } from './PlanningClarity';
 import { useGame } from './useGame';
 import { CodexTick, UpgradeTag } from './ItemTip';
 import { useRecordSpend } from './purseTally';
@@ -39,6 +40,8 @@ export function MerchantStalls() {
               <span className="faint text-sm">In town for {duration(w.secondsLeft)} more</span>
             </div>
             <span className="muted text-sm">“{m.greeting}”</span>
+            {/* The Foundations audit, 8 Dec 2026: what of your stones is already promised. */}
+            <SpendableNote />
             {introduced(s) && <span className="jade text-sm">Your letter of introduction: 15% off your next purchase, already in these prices.</span>}
             {stock.length ? (
               stock.map((o) => {

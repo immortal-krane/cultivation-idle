@@ -11,6 +11,7 @@ import type { Blow, GameState } from '../../engine/state';
 import { belowBlocker } from '../../engine/systems/worldBelow';
 import { useState, type CSSProperties } from 'react';
 import { practiceFight, type PracticeResult } from '../../engine/practice';
+import { practiceSeasonNote } from '../auth/rankedEntry'; // the Foundations audit, 8 Dec 2026
 import { GearSets } from '../GearSets';
 import { wornTitle } from '../../data/titles';
 import { TitleTag } from '../TitleTag';
@@ -1108,6 +1109,8 @@ function PracticePanel({ monsterId }: { monsterId: string }) {
     <div className="col stack-2 practice">
       <strong className="text-sm">Practise against {MONSTERS[monsterId].name}</strong>
       <span className="faint text-xs">Fought again on a copy of you, by the usual rules and with the same opening blows for both. Free: nothing is spent, gained or changed.</span>
+      {/* The Foundations audit, 8 Dec 2026: practice is kept apart from what the season counts. */}
+      {practiceSeasonNote(!!s.legacy.seasonal) && <span className="faint text-xs">{practiceSeasonNote(!!s.legacy.seasonal)}</span>}
       <div className="row wrap">
         {pick(a, setA, 'First way to fight')}
         <span className="faint text-sm">against</span>

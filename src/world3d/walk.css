@@ -732,6 +732,24 @@
   pointer-events: auto;
 }
 .walk-menu-button[aria-expanded='true'] { border-color: var(--gold); }
+/* The way out in sight under the menu button on a phone (the Foundations audit, 8 Dec 2026). */
+.walk-corner-stack { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+.walk-corner-leave {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-2);
+  border-radius: 22px;
+  color: var(--text);
+  background: var(--hud-surface);
+  border: 1px solid var(--hud-line);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.walk-corner-leave.armed { border-color: var(--warning); }
 
 /* A storm, a raid, what is in reach: in the column, full width under the card, never over it. */
 .walk-phone-top .walk-storm,

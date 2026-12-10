@@ -175,9 +175,9 @@ export async function wilds(page: Page) {
  * corner map on a phone. Opens the menu when it is shut.
  */
 export async function leaveButton(page: Page) {
-  const menu = page.getByRole('button', { name: 'Menu', exact: true });
-  if ((await menu.isVisible()) && (await menu.getAttribute('aria-expanded')) !== 'true') await menu.click();
-  return page.getByRole('button', { name: /^Leave/ });
+  // A phone's Leave is in sight under the menu button too, so no menu need open (the Foundations
+  // audit, 8 Dec 2026); the first is that one, the menu's own coming after it.
+  return page.getByRole('button', { name: /^Leave/ }).first();
 }
 
 /**
