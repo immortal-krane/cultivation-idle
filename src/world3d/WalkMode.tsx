@@ -1,6 +1,6 @@
 import { walkSkipped } from './skipped';
 import { Canvas } from '@react-three/fiber';
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { MONSTERS, PATHS } from '../data/combat';
 import { SECRET_BY_ID } from '../data/explore';
@@ -28,10 +28,16 @@ import { calendar } from '../engine/systems/time';
 import { DAY_REAL_SEC } from '../data/time';
 import { skyAt, weatherAt, type WeatherKind } from './sky';
 import { pinchZoom } from './touch';
-import { TouchControls } from './TouchControls';
+import { TouchControls, type BeltArt } from './TouchControls';
+import { MenuButton, WalkCard, WalkMenu } from './PhoneHud';
+import { ControlsButton, ControlsPanel, DeskBelt } from './DeskHud';
+import { beltMarks, firstWord, gatherVerb, inFight, type ContextOption } from './touchHud';
+import { roleOf } from '../data/techniqueRole';
+import { elementArt, pathArt, techniqueArt } from '../ui/art/gameArt';
 import { keyName, updateSettings, useSettings } from '../platform/settings';
 import { carriesSword } from './sword';
 import { hitAfter } from './swordPlay';
+import { timingFor } from './swordClips';
 import { FORM_COLOUR, FORM_OF, formFx } from './swordForms';
 import { Bar, Modal } from '../ui/components';
 import { AuctionHall } from '../ui/pages/AuctionPage';
@@ -41,6 +47,8 @@ import { fmtBar } from '../ui/format';
 import { useDialogFocus } from '../ui/useDialogFocus';
 import { pressable } from '../ui/shortcuts';
 import { useGame } from '../ui/useGame';
+import { LoadingHold } from '../ui/LoadingScroll';
+import { EntryWatch } from './entry';
 import { inside as inWall, type Mover } from './controller';
 import { LandmarkCard, MiniMap, RegionMapSheet, SecretSheet, WaystoneSheet } from './ExploreSheets';
 import { SEARCH_VERB } from './finds';
@@ -73,6 +81,7 @@ import { glintToday, glintWaiting, hiddenPlaceShown, wandererToday, wandererWait
 import { isDug } from '../engine/systems/caches';
 import { NoWebgl, WebglGuard } from './WebglGuard';
 import { useFingers } from './pointer';
+import { canvasDpr, type SmoothMemory } from './smooth';
 import './walk.css';
 
 /**
@@ -178,6 +187,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const [walker] = useState(() => new Walker(site));
   // On the sword path: Four Currents Sword's four cuts, the guard, and the sword clips' timing.
   walker.swordsman = carries;
+  // The sword clips' timing is the player's own model's (swordClips.ts).
+  walker.timing = timingFor(`player-${s.player.gender === 'female' ? 'female' : 'male'}`);
   // Today's buried caches (data/caches.ts): somewhere new each day, clear of everything else here.
   // Your own sect's grounds have none: nobody buries things in their own courtyard.
   const [caches] = useState<CacheSpot[]>(() =>
@@ -274,34 +285,65 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const findRef = useRef<Find | null>(null);
   const [reading, setReading] = useState<Waystone | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
-  // The place as it will look: its buildings arrive after the ground does, and until they have, their
-  // old plain shapes stand in. A cover hides the swap, and lifts by itself if a model never comes.
-  const [arrived, setArrived] = useState<unknown>(null);
-  const arrivingAt = walker.site;
-  useEffect(() => {
-    const late = setTimeout(() => setArrived(arrivingAt), 12_000);
-    return () => clearTimeout(late);
-  }, [arrivingAt]);
   const [mapOpen, setMapOpen] = useState(false);
   // The corner map reads where you are a few times a second (ExploreSheets.tsx, MiniMap).
   const readMover = useCallback(() => walker.mover, [walker]);
   const [landmark, setLandmark] = useState<string | null>(null);
   const [gathering, setGathering] = useState<GatherSpot | null>(null);
   const [gathered, setGathered] = useState<string | null>(null);
-  // Anything open over the scene (a venue, a conversation, a sheet) has the keyboard.
-  const busy = !!inside || !!talking || !!reading || !!opened || mapOpen || !!gathering || meeting !== null;
+  // On a phone (PhoneHud.tsx): the card's details unfolded, and the menu beside the corner map open.
+  const [cardOpen, setCardOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  // A computer's list of controls, folded behind one button in the corner (DeskHud.tsx): ? opens it.
+  const [helpOpen, setHelpOpen] = useState(false);
+  const menuId = useId();
+  // What the walk waits for before it is shown (entry.ts), behind the loading scroll; until then
+  // nothing moves and nothing can be pressed. With no WebGL there is nothing to wait for.
+  const [entry] = useState(() => new EntryWatch());
+  useEffect(() => {
+    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') Object.assign(window, { __entry: entry });
+  }, [entry]);
+  const [webgl, setWebgl] = useState(true);
+  const revealed = useSyncExternalStore(entry.subscribe, () => entry.state().phase === 'shown');
+  const shown = revealed || !webgl;
+  const shownRef = useRef(shown);
+  shownRef.current = shown;
+  const hold = useContext(LoadingHold);
+  // For the tests: no figure to find once the walk is left, until the next one is shown.
+  useEffect(
+    () => () => {
+      if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') delete (window as unknown as { __walk?: Mover }).__walk;
+    },
+    [],
+  );
+  useLayoutEffect(() => {
+    if (!hold) return;
+    const send = () => hold(webgl ? { ...entry.state(), retry: () => entry.retry() } : null);
+    send();
+    const off = entry.subscribe(send);
+    return () => {
+      off();
+      hold(null);
+    };
+  }, [hold, entry, webgl]);
+  // Anything open over the scene (a venue, a conversation, a sheet, the phone's menu) has the keyboard.
+  const busy = !shown || !!inside || !!talking || !!reading || !!opened || mapOpen || !!gathering || meeting !== null || menuOpen;
   const insideRef = useRef(false);
   insideRef.current = busy;
   const down = useRef(new Set<string>());
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const helpId = useId();
-  const [webgl, setWebgl] = useState(true);
   // A finger rather than a mouse: the thumbstick and buttons (M19.8).
   const touch = useFingers();
   // The lightest drawing is the lighter one with still less in it.
   const bare = settings.bareWalk;
-  const light = settings.lightWalk || bare;
+  // The lighter drawing the walk took on by itself to stay smooth (smooth.ts): for this visit only,
+  // so the player's own setting is never written over.
+  const [easedLight, setEasedLight] = useState(false);
+  const light = settings.lightWalk || bare || easedLight;
+  // What the walk has given up and tried back this visit, kept across the scene's redraws.
+  const smooth = useRef<SmoothMemory>({ given: [], triedBack: [] });
   const stats = playerStats(s, game.mods());
   const [target, setTarget] = useState<{ uid: number; monsterId: string; hp: number; maxHp: number; name: string; rank: number } | null>(null);
   const targetRef = useRef<Foe | null>(null);
@@ -309,6 +351,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   // Said once, when the walk switches itself to the lighter drawing (smooth.ts).
   const [eased, setEased] = useState<string | null>(null);
   const easedOnce = useRef(false);
+  const choseFull = useRef(false);
   // The extra sharpness of a high-density screen, until the walk finds it cannot afford it.
   const [sharp, setSharp] = useState(true);
   useEffect(() => {
@@ -398,6 +441,12 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const raiseRef = useRef(raise);
   raiseRef.current = raise;
   useDialogFocus(dialog, leave, !busy);
+  // Shown at last (it loaded inert, under the scroll): the scene takes focus, as it does on opening.
+  useEffect(() => {
+    if (!revealed || !hold) return;
+    const root = dialog.current;
+    if (root && !root.contains(document.activeElement)) root.querySelector<HTMLElement>('.walk-stage')?.focus();
+  }, [revealed, hold]);
 
   // Inside a building the sword is put away (sword.ts), however you came in.
   useEffect(() => {
@@ -419,6 +468,30 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     down.current.clear();
     walker.hold({ forward: 0, right: 0, sprint: false, jump: false });
   };
+  // Anything that takes the controls away lets go of all of them: a sheet or the menu opening over
+  // the scene, the phone turning, the page hidden. Nothing walks on, and no guard stays up, unheld.
+  useEffect(() => {
+    if (!busy) return;
+    down.current.clear();
+    walker.hold({ forward: 0, right: 0, sprint: false, jump: false });
+    walker.guardUp();
+  }, [busy, walker]);
+  useEffect(() => {
+    const letGo = () => {
+      down.current.clear();
+      walker.hold({ forward: 0, right: 0, sprint: false, jump: false });
+      walker.guardUp();
+    };
+    const hidden = () => {
+      if (document.hidden) letGo();
+    };
+    window.addEventListener('orientationchange', letGo);
+    document.addEventListener('visibilitychange', hidden);
+    return () => {
+      window.removeEventListener('orientationchange', letGo);
+      document.removeEventListener('visibilitychange', hidden);
+    };
+  }, [walker]);
   // Gathering by hand: a moment standing still, then what the spot gave. Leaving part-way through
   // gathers nothing.
   const gatherTimer = useRef(0);
@@ -495,14 +568,14 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       // when the key is pressed; the blow itself was rolled the moment it was asked for.
       if (burst) {
         walker.heavy(t);
-        walker.addFxLater(carries ? hitAfter(walker.move) : 0, 'heavy', m.x, m.z, 0, walker.mover.facing, myColor);
+        walker.addFxLater(carries ? hitAfter(walker.move, walker.timing) : 0, 'heavy', m.x, m.z, 0, walker.mover.facing, myColor);
         playSfx('slash', 0.7);
       } else {
         walker.strike(t);
         const mv = walker.move;
         const combo = mv?.combo ?? 0;
         const colour = walker.flowing ? FORM_COLOUR.water : myColor;
-        const after = carries ? hitAfter(mv) : 0;
+        const after = carries ? hitAfter(mv, walker.timing) : 0;
         // Four Currents' last cut is a thrust: a straight streak, not an arc.
         if (mv?.kind === 'strike' && combo === 3) walker.addFxLater(after, 'streak', m.x, m.z, 0, walker.mover.facing, colour);
         else walker.addFxLater(after, 'arc', m.x, m.z, 0, walker.mover.facing, colour, mv?.kind === 'riposte' ? 1 : combo % 3);
@@ -588,8 +661,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       walker.schedule('art', t, slot);
       const color = tech.element ? (ELEMENT_COLOR[tech.element] ?? myColor) : myColor;
       const me = walker.mover;
-      const lead = hitAfter(walker.move);
-      for (const f of formFx(form, !!t)) {
+      const lead = hitAfter(walker.move, walker.timing);
+      for (const f of formFx(form, !!t, walker.timing)) {
         const at = f.at === 'target' && t ? t : me;
         walker.addFxLater(lead || f.after, f.kind, at.x, at.z, 0, f.at === 'target' && t ? Math.atan2(me.x - t.x, me.z - t.z) : me.facing, f.colour ?? color);
       }
@@ -611,7 +684,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     const where = t ?? walker.mover;
     if (form) {
       const me = walker.mover;
-      for (const f of formFx(form, !!t)) {
+      for (const f of formFx(form, !!t, walker.timing)) {
         const at = f.at === 'target' && t ? t : me;
         walker.addFxLater(f.after, f.kind, at.x, at.z, 0, f.at === 'target' && t ? Math.atan2(me.x - t.x, me.z - t.z) : me.facing, f.colour ?? color);
       }
@@ -742,11 +815,29 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     } else if (mount) {
       walker.mount(mount);
       setRiding(true);
-      setFought(`You climb onto your ${mount.name}. R to get down.`);
+      setFought(`You climb onto your ${mount.name}. ${touch ? 'Dismount' : 'R'} to get down.`);
     } else setFought(noMountReason(followers));
   };
   const rideRef = useRef(ride);
   rideRef.current = ride;
+
+  // Whether the phone's cluster is in a fight (touchHud.ts): read from the hunt itself a few times a
+  // second, as the battle advice is, since a beast's turn to attack lives there and not in the game.
+  const [fighting, setFighting] = useState(false);
+  const fightSigns = useRef({ storm: false, raid: false });
+  fightSigns.current = { storm: !!storm, raid: raidOn };
+  useEffect(() => {
+    if (!touch) return;
+    let last = -Infinity;
+    const id = window.setInterval(() => {
+      const foe = field.target(walker.mover);
+      const engaged = !!foe && foe.mode !== 'dead' && foe.mode !== 'roam' && foe.mode !== 'home';
+      const r = inFight(performance.now() / 1000, { target: engaged, threatened: walker.threatened, ...fightSigns.current }, last);
+      last = r.lastSign;
+      setFighting(r.fighting);
+    }, 200);
+    return () => window.clearInterval(id);
+  }, [touch, field, walker]);
 
   // Keys held, read by the scene every frame. Held keys are cleared if the window loses focus, so
   // the figure never walks off on its own after an alt-tab.
@@ -813,6 +904,11 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
         if (!e.repeat) rideRef.current();
         return;
       }
+      if (e.key === '?') {
+        e.preventDefault();
+        if (!e.repeat) setHelpOpen((o) => !o);
+        return;
+      }
       if (e.code === 'KeyM') {
         e.preventDefault();
         down.current.clear();
@@ -872,6 +968,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
     return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
   };
   const onPointerDown = (e: React.PointerEvent) => {
+    if (!shownRef.current) return;
     fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     drag.current = { x: e.clientX, y: e.clientY };
     // A second finger makes it a pinch, not a tap.
@@ -905,7 +1002,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
 
   // For the end-to-end tests only: where the figure is.
   const onMove = (m: Mover) => {
-    if (import.meta.env.DEV || import.meta.env.MODE === 'a11y') (window as unknown as { __walk: Mover }).__walk = m;
+    // Only once the walk is shown: the tests wait for it, as a player does.
+    if ((import.meta.env.DEV || import.meta.env.MODE === 'a11y') && shownRef.current) (window as unknown as { __walk: Mover }).__walk = m;
     // Put down by a fight (a beast coming for you, or your own strike): say so, once.
     if (riding && !walker.riding) {
       setRiding(false);
@@ -991,9 +1089,72 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   };
 
   const place = home ? s.ownSect.name : town ? `${town.name}, ${regionName(regionId)}` : regionName(regionId);
+  const title = home ? s.ownSect.name : town ? town.name : regionName(regionId);
+
+  // What the phone's contextual button can do where you stand (TouchControls.tsx), the likeliest
+  // first, in the order F chooses (act): somebody to talk to, a door, a find. Then the saddle. With
+  // heaven overhead, only getting down.
+  const options: ContextOption[] = [];
+  if (!storm) {
+    const talkOpt = npc ? { key: `talk:${npc.id}`, verb: 'Talk', label: `Talk to ${npc.name}`, target: npc.name, run: () => talk(npc) } : null;
+    const doorOpt = door
+      ? { key: `door:${door.name}`, verb: door.teleport ? 'Use' : 'Enter', label: `${door.teleport ? 'Use' : 'Enter'} ${door.name}`, target: door.name, run: () => enter(door) }
+      : null;
+    const first = talkOpt && talkFirst(npc, !!door) ? [talkOpt, doorOpt] : [doorOpt, talkOpt];
+    for (const o of first) if (o) options.push(o);
+    if (find && !(find.kind === 'spot' && spotBlocker(s, regionId, find.spot.i))) {
+      const use = () => actOn(find);
+      const key = `find:${findKey(find)}`;
+      if (find.kind === 'spot') {
+        const name = SKILL_ACTIONS[find.spot.actionId]?.name ?? 'it';
+        const verb = gatherVerb(find.spot.kind);
+        options.push({ key, verb, label: `${verb} ${name}`, target: name, run: use });
+      } else if (find.kind === 'glint') options.push({ key, verb: 'Pick up', label: 'Pick up what glints', target: 'What glints', run: use });
+      else if (find.kind === 'wanderer') options.push({ key, verb: 'Speak', label: 'Speak with the traveller', target: 'Traveller', run: use });
+      else if (find.kind === 'cache') options.push({ key, verb: 'Dig', label: 'Dig up the buried cache', target: 'Buried cache', run: use });
+      else if (find.kind === 'secret') {
+        const phrase = SEARCH_VERB[SECRET_BY_ID[find.secret.id].kind];
+        options.push({ key, verb: firstWord(phrase), label: phrase, target: phrase.slice(firstWord(phrase).length + 1).replace(/^./, (c) => c.toUpperCase()), run: use });
+      } else options.push({ key, verb: 'Read', label: `Read the waystone: to ${regionName(find.way.to)}`, target: `To ${regionName(find.way.to)}`, run: use });
+    }
+  }
+  if (mount && (riding || !storm)) {
+    options.push(
+      riding
+        ? { key: 'dismount', verb: 'Dismount', label: `Get down from your ${mount.name}`, target: mount.name, run: ride }
+        : { key: 'ride', verb: 'Ride', label: `Ride your ${mount.name}`, target: mount.name, run: ride },
+    );
+  }
+  // A spot that cannot be picked yet says why, where the prompt would be.
+  const blocked = find?.kind === 'spot' ? spotBlocker(s, regionId, find.spot.i) : null;
+  const blockedNote = find?.kind === 'spot' && blocked ? `${SKILL_ACTIONS[find.spot.actionId]?.name ?? 'It'}: ${blocked}` : null;
+  // The arts on the belt, for the phone's belt: each with its painted icon, or its element's or path's.
+  const marks = beltMarks([0, 1, 2, 3].map((i) => beltArt(s, i)?.name ?? null));
+  const beltArts: (BeltArt | null)[] = [0, 1, 2, 3].map((i) => {
+    const a = beltArt(s, i);
+    if (!a) return null;
+    return {
+      id: a.id,
+      name: a.name,
+      wait: field.artWait(a.id),
+      cooldown: artCooldown(s, a),
+      icon: techniqueArt(a.id) ?? (a.element ? elementArt(a.element) : undefined) ?? pathArt(a.path),
+      glyph: a.name[0],
+      mark: marks[i] ?? '',
+      role: roleOf(a),
+    };
+  });
+  // Leave, as it means here (leave): walking out from under a storm or a raid is said before it is done.
+  const leaveWords = s.storm
+    ? { label: 'Leave the storm', hint: 'Every bolt still to come strikes in full.' }
+    : home && raidOn
+      ? { label: 'Leave the raid', hint: 'The gate meets the rest of them without you.' }
+      : { label: 'Leave', hint: home ? 'Back to your sect.' : 'Back to the World page.' };
   // The hour and the weather (M19.7), from the game's own clock.
   const cal = calendar(s);
   const weather = weatherAt(regionId, Math.floor(s.time.worldSec / DAY_REAL_SEC), cal.hour, cal.season, site.land.seed);
+  // Said on the phone's card even folded: the weather turned violent, little vitality left.
+  const alerts = [weather.violent && !storm ? `${weather.label} today` : null, hpShown < stats.maxHp * 0.25 ? 'Vitality low' : null].filter((x): x is string => !!x);
   // The small life of the place (life.ts), by the hour, the season and the weather.
   const night = skyAt((s.time.worldSec % DAY_REAL_SEC) / DAY_REAL_SEC, site.land).night;
   // Mist lies on the water from dusk to dawn (thickest before first light), and in any mist.
@@ -1076,16 +1237,26 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
   const help = (
     <aside className={`walk-hud walk-help ${touch ? 'walk-help-touch' : ''}`} id={helpId} aria-label="Controls">
       {touch ? (
+        <>
         <details>
           <summary>Controls</summary>
           <span>Push the stick to walk, all the way to run</span>
           <span>Drag the scene to turn · pinch to zoom</span>
-          <span>Tap the scene, or Strike, to strike · Roll to roll out of the way</span>
-          <span>The row above the buttons casts the arts on your belt</span>
-          {mount && <span>Ride to climb onto your {mount.name}</span>}
-          <span>The prompt at the bottom talks, goes in, gathers or searches</span>
-          <LightSwitch light={light} />
+          <span>Tap the scene, or Strike, to strike</span>
+          <span>In a fight, Roll stands beside Strike and Burst above it{carries ? '; hold Guard to parry' : ''}</span>
+          <span>The belt above the buttons casts your arts; rest a finger on one to read its name</span>
+          <span>The button beside Strike talks, goes in, gathers{mount ? ' or rides' : ''}; its corner lists everything in reach</span>
+          <span>Tap the round map to open the region’s map</span>
         </details>
+        {/* The drawing's weight, at hand in the menu rather than folded away with the controls. */}
+        <LightSwitch
+          light={light}
+          onFull={() => {
+            choseFull.current = true;
+            setEasedLight(false);
+          }}
+        />
+        </>
       ) : (
         <>
           <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows to walk</span>
@@ -1097,22 +1268,88 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           <span><kbd>1</kbd>–<kbd>4</kbd> for the arts on your belt</span>
           {carries && <span><kbd>{keyName(settings.swordKey)}</kbd> to draw or sheathe your sword</span>}
           {carries && <span>Hold <kbd>I</kbd> to guard: raise it as a blow comes to parry, then strike back</span>}
-          {mount && <span><kbd>R</kbd> to ride your {mount.name}</span>}
-          <LightSwitch light={light} />
+          {mount && <span><kbd>R</kbd> to ride your {mount.name}, and to get down</span>}
+          <span><kbd>?</kbd> for this list · <kbd>Esc</kbd> to close what is open, then to leave</span>
+          <LightSwitch
+            light={light}
+            onFull={() => {
+              choseFull.current = true;
+              setEasedLight(false);
+            }}
+          />
         </>
       )}
     </aside>
   );
 
+  // The list of controls is only there to point at while it is open: in the phone's menu, behind a
+  // computer's Controls button.
+  const helpShown = touch ? menuOpen : helpOpen;
+
+  // Heaven's storm overhead, the raid at the gate, and what a strike would land on: under the
+  // header on a computer, in the phone's column under its card.
+  const stormSection = storm && (
+    <section className="walk-hud walk-storm" aria-label="Heavenly tribulation">
+      <strong>
+        ⚡ The Tribulation of {REALMS[storm.target].name} · bolt {Math.min(storm.bolt + 1, stormTotal)} of {stormTotal}
+      </strong>
+      <span role="status">{stormNote ?? 'Each bolt marks the ground first. Get out from under the mark before it strikes.'}</span>
+      {(canPlant || storm.array || toRaise > 0 || storm.raised !== null) && (
+        <div className="row wrap" style={{ justifyContent: 'center' }}>
+          {canPlant && (
+            <button className="small" onClick={plant}>
+              🌩️ Plant your array <kbd>1</kbd>
+            </button>
+          )}
+          {storm.array && <span className="faint text-xs">Your array stands. Stay inside it.</span>}
+          {toRaise > 0 && storm.raised === null && (
+            <button className="small" onClick={raise}>
+              💎 Raise a treasure <kbd>2</kbd> · {toRaise} left
+            </button>
+          )}
+          {storm.raised !== null && <span className="faint text-xs">A treasure is held up for the next bolt.</span>}
+        </div>
+      )}
+    </section>
+  );
+  const raidSection = raidFrom && (field.party || raid) && (
+    <section className="walk-hud walk-storm" aria-label="Raid at the gate">
+      <strong>
+        ⚔️ Raiders of the {raidFrom}
+        {raid ? ` · ${raid.cut.length} of ${raid.party} cut down` : ''}
+      </strong>
+      <span role="status">
+        {raidNote ??
+          (raidOn && raid
+            ? `Every one you cut down weakens the raid. What is left of it: ${fmtBar(raidLeft(raid))}, against a gate of ${fmtBar(sectDefence(s))}. ${clock(raidSecondsLeft(s))} before they storm it.`
+            : raid
+              ? 'They are coming up the road.'
+              : (s.ownSect.lastRaid?.text ?? ''))}
+      </span>
+    </section>
+  );
+  const targetSection = target && !busy && (
+    <section className="walk-hud walk-target" aria-label="In reach">
+      <div className="spread">
+        <strong>{target.name}</strong>
+        <span className="faint text-sm">{REALMS[target.rank]?.name}</span>
+      </div>
+      <Bar kind="hp" value={target.hp} max={target.maxHp} label={`${fmtBar(target.hp)} / ${fmtBar(target.maxHp)}`} ariaLabel={`${target.name} health`} />
+      <span className="walk-target-keys">
+        <kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst ({burstCost(game)} qi) · <kbd>L</kbd> to roll{carries && <> · <kbd>I</kbd> to guard</>}
+      </span>
+    </section>
+  );
+
   return createPortal(
-    <div className="walk-mode" ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={helpId}>
+    <div className={`walk-mode ${touch ? 'walk-mode-touch' : ''}`} ref={dialog} inert={!shown && !!hold} role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={helpShown ? helpId : undefined}>
       {/* The scene takes focus first, so the keys move the figure straight away. */}
       <div
         className="walk-stage"
         tabIndex={0}
         role="application"
         aria-label={`${place}. The world, drawn around you.`}
-        aria-describedby={helpId}
+        aria-describedby={helpShown ? helpId : undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -1120,7 +1357,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
         onWheel={onWheel}
       >
         {webgl ? (
-          <WebglGuard fallback={<NoWebgl />}>
+          <WebglGuard fallback={<NoWebgl />} onRefused={() => setWebgl(false)}>
           <Canvas
             // The street holds still while you are inside a building: one scene drawn at a time. And
             // behind the market's stalls or an array's list, under the dim of the sheet: drawn on
@@ -1128,7 +1365,7 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
             // the market's list (and the game's own clock) waited behind them.
             frameloop={inside ? 'never' : 'always'}
             camera={{ fov: 55, near: 0.1, far: 900 }}
-            dpr={light || !sharp ? 1 : touch ? [1, 2] : [1, 1.5]}
+            dpr={canvasDpr(sharp, light, bare, touch)}
             // No edge smoothing from the graphics card: it cost seven frames a second on the owner's
             // machine (docs/FRAME_TIME_REPORT.md, speed pass 2026-11-20), and measured again in
             // December 2026 it took a frame from about 12 ms to 18 (docs/PERF_AUDIT.md). 'msaa' is that
@@ -1141,8 +1378,8 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
             }}
           >
             <WalkScene
+              entry={entry}
               walker={walker}
-              onArrived={setArrived}
               people={people}
               followers={followers}
               gender={s.player.gender === 'female' ? 'female' : 'male'}
@@ -1160,12 +1397,19 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
               mist={settings.visualEffects ? mist : 0}
               season={cal.season}
               crispInk={sharp && !touch}
-              onSharpness={() => setSharp(false)}
-              onLighter={() => {
-                // Once a visit: a player who turns the full drawing back on has chosen it.
+              smooth={smooth.current}
+              onSharpness={setSharp}
+              onLighter={(on) => {
+                if (!on) {
+                  setEasedLight(false);
+                  return;
+                }
+                // A player who turned the full drawing back on has chosen it.
+                if (choseFull.current) return;
+                setEasedLight(true);
+                // Said the first time a visit.
                 if (easedOnce.current) return;
                 easedOnce.current = true;
-                updateSettings({ lightWalk: true });
                 setEased('Drawing lighter to keep the walk smooth. The Lighter button turns it back.');
               }}
               hunt={(ramp) => (
@@ -1221,148 +1465,123 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
           <NoWebgl />
         )}
       </div>
-      {webgl && arrived !== arrivingAt && (
-        <p className="walk-arriving" role="status">
-          Arriving at {place}…
-        </p>
-      )}
 
-      <header className="walk-hud walk-top">
-        <div className="walk-where">
-          <h2 id={titleId}>{home ? s.ownSect.name : town ? town.name : regionName(regionId)}</h2>
-          <span className="walk-region">{home ? 'Your sect' : regionName(regionId)}</span>
-          {cacheHint && (
-            <span className="walk-cache text-xs" role="status">
-              🀄 {cacheHint}
-            </span>
-          )}
-          {wildsHint && (
-            <span className="walk-cache text-xs" role="status">
-              {wildsHint}
-            </span>
-          )}
-          {/* The hour (by its shichen) and the weather: what the light and the sky are showing. */}
-          <span className="walk-hour">
-            {cal.shichen} · {weather.label}
-          </span>
-          {/* On a phone the list of controls folds away under the place's name, out of the thumbs' way. */}
-          {touch && help}
-        </div>
-        <div className="walk-vitals">
-          <Bar kind="hp" value={hpShown} max={stats.maxHp} label={`${fmtBar(hpShown)} / ${fmtBar(stats.maxHp)}`} ariaLabel="Health" />
-          <Bar kind="qi" value={s.player.qi} max={stats.maxQi} label={`Qi ${fmtBar(s.player.qi)}`} ariaLabel="Qi" />
-          {/* The soul path's Soul Energy, kept by hand as the idle fight keeps it (systems/hunt.ts). */}
-          {PATHS[s.player.activePath]?.resource === 'soulEnergy' && (
-            <Bar kind="violet" value={handSoulEnergy(s)} max={PATHS.soul.resourceMax} label={`Soul Energy ${Math.floor(handSoulEnergy(s))}`} ariaLabel="Soul Energy" />
-          )}
-        </div>
-        <button className="walk-map-button" onClick={() => setMapOpen(true)}>
-          Map <kbd>M</kbd>
-        </button>
-        <button className="walk-leave" onClick={leave}>
-          Leave <kbd>Esc</kbd>
-        </button>
-      </header>
-
-      {/* Where you are standing: read out as it changes. */}
-      <p className="walk-hud walk-by" role="status">
-        {by ? by.name : ''}
-      </p>
-
-      {/* What F does here: talk, go in, or whatever there is to find. */}
-      {!busy && !storm && (npc && talkFirst(npc, !!door) ? (
-        <button className="walk-hud walk-door" onClick={() => talk(npc)}>
-          Talk to {npc.name} <kbd>F</kbd>
-        </button>
-      ) : door ? (
-        <button className="walk-hud walk-door" onClick={() => enter(door)}>
-          {door.teleport ? 'Use' : 'Enter'} {door.name} <kbd>F</kbd>
-        </button>
-      ) : find ? (
-        <FindPrompt find={find} regionId={regionId} onUse={() => actOn(find)} />
-      ) : null)}
-
-      {gathering && (
-        <div className="walk-hud walk-gathering" role="status">
-          <span>Gathering {SKILL_ACTIONS[gathering.actionId]?.name ?? ''}…</span>
-          <span className="walk-gathering-bar" style={{ animationDuration: `${GATHER_MS}ms` }} />
-        </div>
-      )}
-      <p className="walk-hud walk-toast" role="status">
-        {fought ?? gathered ?? eased ?? ''}
-      </p>
-      {!busy && !storm && <HuntAdviceLine field={field} walker={walker} touch={touch} />}
-
-      {/* The storm overhead: which bolt, and what the last one did. */}
-      {storm && (
-        <section className="walk-hud walk-storm" aria-label="Heavenly tribulation">
-          <strong>
-            ⚡ The Tribulation of {REALMS[storm.target].name} · bolt {Math.min(storm.bolt + 1, stormTotal)} of {stormTotal}
-          </strong>
-          <span role="status">{stormNote ?? 'Each bolt marks the ground first. Get out from under the mark before it strikes.'}</span>
-          {(canPlant || storm.array || toRaise > 0 || storm.raised !== null) && (
-            <div className="row wrap" style={{ justifyContent: 'center' }}>
-              {canPlant && (
-                <button className="small" onClick={plant}>
-                  🌩️ Plant your array <kbd>1</kbd>
-                </button>
-              )}
-              {storm.array && <span className="faint text-xs">Your array stands. Stay inside it.</span>}
-              {toRaise > 0 && storm.raised === null && (
-                <button className="small" onClick={raise}>
-                  💎 Raise a treasure <kbd>2</kbd> · {toRaise} left
-                </button>
-              )}
-              {storm.raised !== null && <span className="faint text-xs">A treasure is held up for the next bolt.</span>}
+      {touch ? (
+        <div className="walk-hud walk-phone-top">
+          <div className="walk-phone-row">
+            <WalkCard
+              titleId={titleId}
+              title={title}
+              open={cardOpen}
+              onToggle={() => setCardOpen((o) => !o)}
+              hp={hpShown}
+              maxHp={stats.maxHp}
+              qi={s.player.qi}
+              maxQi={stats.maxQi}
+              soul={PATHS[s.player.activePath]?.resource === 'soulEnergy' ? { value: handSoulEnergy(s), max: PATHS.soul.resourceMax } : undefined}
+              alerts={alerts}
+            >
+              <span className="walk-region">{home ? 'Your sect' : regionName(regionId)}</span>
+              {/* The hour (by its shichen) and the weather: what the light and the sky are showing. */}
+              <span className="walk-hour">
+                {cal.shichen} · {weather.label}
+              </span>
+              {cacheHint && <span className="walk-cache text-xs">🀄 {cacheHint}</span>}
+              {wildsHint && <span className="walk-cache text-xs">{wildsHint}</span>}
+            </WalkCard>
+            <div className="walk-phone-corner">
+              {!mapOpen && <MiniMap site={site} mover={readMover} onOpen={() => setMapOpen(true)} />}
+              <MenuButton open={menuOpen} controls={menuId} onOpen={() => setMenuOpen((o) => !o)} />
             </div>
-          )}
-        </section>
-      )}
-
-      {/* The raid at your gate: how many are down, the gate against what is left, and the time. */}
-      {raidFrom && (field.party || raid) && (
-        <section className="walk-hud walk-storm" aria-label="Raid at the gate">
-          <strong>
-            ⚔️ Raiders of the {raidFrom}
-            {raid ? ` · ${raid.cut.length} of ${raid.party} cut down` : ''}
-          </strong>
-          <span role="status">
-            {raidNote ??
-              (raidOn && raid
-                ? `Every one you cut down weakens the raid. What is left of it: ${fmtBar(raidLeft(raid))}, against a gate of ${fmtBar(sectDefence(s))}. ${clock(raidSecondsLeft(s))} before they storm it.`
-                : raid
-                  ? 'They are coming up the road.'
-                  : (s.ownSect.lastRaid?.text ?? ''))}
-          </span>
-        </section>
-      )}
-
-      {/* What a strike would land on: its name, its rank, what it has left. */}
-      {target && !busy && (
-        <section className="walk-hud walk-target" aria-label="In reach">
-          <div className="spread">
-            <strong>{target.name}</strong>
-            <span className="faint text-sm">{REALMS[target.rank]?.name}</span>
           </div>
-          <Bar kind="hp" value={target.hp} max={target.maxHp} label={`${fmtBar(target.hp)} / ${fmtBar(target.maxHp)}`} ariaLabel={`${target.name} health`} />
-          <span className="walk-target-keys">
-            <kbd>J</kbd> or click to strike · <kbd>K</kbd> to burst ({burstCost(game)} qi) · <kbd>L</kbd> to roll{carries && <> · <kbd>I</kbd> to guard</>}
-          </span>
-          {/* The arts on your belt, by their keys (with heaven overhead, 1 and 2 are the storm's). */}
-          {[0, 1, 2, 3].some((i) => beltArt(s, i)) && (
-            <span className="walk-target-keys">
-              {[0, 1, 2, 3].map((i) => {
-                const a = beltArt(s, i);
-                return a ? (
-                  <span key={i}>
-                    <kbd>{i + 1}</kbd> {a.name}{' '}
-                  </span>
-                ) : null;
-              })}
+          {stormSection}
+          {raidSection}
+          {targetSection}
+        </div>
+      ) : (
+        <div className="walk-hud walk-desk-top">
+          <WalkCard
+            titleId={titleId}
+            title={title}
+            region={title !== regionName(regionId) || home ? <span className="walk-region">{home ? 'Your sect' : regionName(regionId)}</span> : undefined}
+            weather={weather.label}
+            open={cardOpen}
+            onToggle={() => setCardOpen((o) => !o)}
+            hp={hpShown}
+            maxHp={stats.maxHp}
+            qi={s.player.qi}
+            maxQi={stats.maxQi}
+            soul={PATHS[s.player.activePath]?.resource === 'soulEnergy' ? { value: handSoulEnergy(s), max: PATHS.soul.resourceMax } : undefined}
+            alerts={alerts}
+          >
+            {/* The hour (by its shichen) and the weather: what the light and the sky are showing. */}
+            <span className="walk-hour">
+              {cal.shichen} · {weather.label}
             </span>
-          )}
-        </section>
+            {cacheHint && <span className="walk-cache text-xs">🀄 {cacheHint}</span>}
+            {wildsHint && <span className="walk-cache text-xs">{wildsHint}</span>}
+          </WalkCard>
+          {/* The corner: the way to the map and the way out, over the small map itself. */}
+          <div className="walk-desk-corner">
+            <div className="walk-desk-buttons">
+              <button className="walk-map-button" onClick={() => setMapOpen(true)}>
+                Map <kbd>M</kbd>
+              </button>
+              <button className="walk-leave" onClick={leave}>
+                Leave <kbd>Esc</kbd>
+              </button>
+            </div>
+            {!mapOpen && !busy && <MiniMap site={site} mover={readMover} onOpen={() => setMapOpen(true)} />}
+          </div>
+        </div>
       )}
+
+      {/* The line of news over the scene, bottom up: where you are standing, what F does here (on a
+          phone, the button beside Strike does it), gathering under way, what just happened, and the
+          battle advice. One column, so nothing in it ever lands on anything else in it. */}
+      <div className="walk-hud walk-feed">
+        <p className="walk-by" role="status">
+          {by ? by.name : ''}
+        </p>
+        {!busy && !storm && (touch ? (
+          blockedNote && (
+            <p className="walk-door walk-note" role="status">
+              {blockedNote}
+            </p>
+          )
+        ) : npc && talkFirst(npc, !!door) ? (
+          <button className="walk-door" onClick={() => talk(npc)}>
+            Talk to {npc.name} <kbd>F</kbd>
+          </button>
+        ) : door ? (
+          <button className="walk-door" onClick={() => enter(door)}>
+            {door.teleport ? 'Use' : 'Enter'} {door.name} <kbd>F</kbd>
+          </button>
+        ) : find ? (
+          <FindPrompt find={find} regionId={regionId} onUse={() => actOn(find)} />
+        ) : riding && mount ? (
+          // In the saddle, the way down is at hand (R, or this).
+          <button className="walk-door" onClick={ride}>
+            Get down from your {mount.name} <kbd>R</kbd>
+          </button>
+        ) : null)}
+        {gathering && (
+          <div className="walk-gathering" role="status">
+            <span>Gathering {SKILL_ACTIONS[gathering.actionId]?.name ?? ''}…</span>
+            <span className="walk-gathering-bar" style={{ animationDuration: `${GATHER_MS}ms` }} />
+          </div>
+        )}
+        <p className="walk-toast" role="status">
+          {fought ?? gathered ?? eased ?? ''}
+        </p>
+        {!busy && !storm && <HuntAdviceLine field={field} walker={walker} touch={touch} />}
+      </div>
+
+      {/* The storm overhead, the raid at your gate, and what a strike would land on: on a phone
+          they stand in the column under the card (above). */}
+      {!touch && stormSection}
+      {!touch && raidSection}
+      {!touch && targetSection}
 
       {landmark && <LandmarkCard id={landmark} onClose={() => setLandmark(null)} />}
       {hiddenFound && <HiddenPlaceCard id={hiddenFound} onClose={() => setHiddenFound(null)} />}
@@ -1377,7 +1596,18 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
       )}
       {reading && <WaystoneSheet way={reading} onClose={() => setReading(null)} onSetOut={leave} />}
       {opened && <SecretSheet id={opened} onClose={() => setOpened(null)} />}
-      {!mapOpen && !busy && <MiniMap site={site} mover={readMover} onOpen={() => setMapOpen(true)} />}
+      {!touch && (
+        <div className="walk-hud walk-desk-help">
+          {helpOpen && <ControlsPanel onClose={() => setHelpOpen(false)}>{help}</ControlsPanel>}
+          <ControlsButton open={helpOpen} controls={helpId} onToggle={() => setHelpOpen((o) => !o)} />
+        </div>
+      )}
+      {!touch && !busy && <DeskBelt arts={beltArts} onArt={art} storm={!!storm} />}
+      {touch && menuOpen && (
+        <WalkMenu id={menuId} onClose={() => setMenuOpen(false)} leave={{ ...leaveWords, note: leaveArmed ? (stormNote ?? raidNote) : null, onLeave: leave }}>
+          {help}
+        </WalkMenu>
+      )}
       {mapOpen && <RegionMapSheet site={site} me={walker.mover} onClose={() => setMapOpen(false)} />}
 
       {talking && (
@@ -1475,30 +1705,32 @@ export default function WalkMode({ onLeave, onGo, home = false }: {
         <TouchControls
           walker={walker}
           busy={busy}
+          fighting={fighting}
           onStrike={strike}
           burstCost={burstCost(game)}
-          riding={mount ? riding : null}
-          onRide={ride}
           onDodge={roll}
           onGuard={carries ? (up) => (up ? walker.guardDown() : walker.guardUp()) : undefined}
-          arts={[0, 1, 2, 3].map((i) => {
-            const a = beltArt(s, i);
-            return a ? { name: a.name, wait: field.artWait(a.id) } : null;
-          })}
+          arts={beltArts}
           onArt={art}
+          options={options}
         />
       )}
-
-      {!touch && help}
     </div>,
     document.body,
   );
 }
 
 /** The drawing's weight: lighter for a phone or a slower computer (the same device setting as on Settings). */
-function LightSwitch({ light }: { light: boolean }) {
+function LightSwitch({ light, onFull }: { light: boolean; /** Turned off: the lighter drawing the walk took on by itself goes too. */ onFull: () => void }) {
   return (
-    <button className="walk-light small" aria-pressed={light} onClick={() => updateSettings(light ? { lightWalk: false, bareWalk: false } : { lightWalk: true })}>
+    <button
+      className="walk-light small"
+      aria-pressed={light}
+      onClick={() => {
+        if (light) onFull();
+        updateSettings(light ? { lightWalk: false, bareWalk: false } : { lightWalk: true });
+      }}
+    >
       Lighter drawing: {light ? 'on' : 'off'}
     </button>
   );
@@ -1512,47 +1744,47 @@ function FindPrompt({ find, regionId, onUse }: { find: Find; regionId: string; o
     const why = spotBlocker(game.state, regionId, find.spot.i);
     if (why) {
       return (
-        <p className="walk-hud walk-door walk-note" role="status">
+        <p className="walk-door walk-note" role="status">
           {name}: {why}
         </p>
       );
     }
     return (
-      <button className="walk-hud walk-door" onClick={onUse}>
+      <button className="walk-door" onClick={onUse}>
         {find.spot.kind === 'tree' ? 'Cut' : find.spot.kind === 'ore' ? 'Mine' : 'Gather'} {name} <kbd>F</kbd>
       </button>
     );
   }
   if (find.kind === 'glint') {
     return (
-      <button className="walk-hud walk-door" onClick={onUse}>
+      <button className="walk-door" onClick={onUse}>
         Pick up what glints <kbd>F</kbd>
       </button>
     );
   }
   if (find.kind === 'wanderer') {
     return (
-      <button className="walk-hud walk-door" onClick={onUse}>
+      <button className="walk-door" onClick={onUse}>
         Speak with the traveller <kbd>F</kbd>
       </button>
     );
   }
   if (find.kind === 'cache') {
     return (
-      <button className="walk-hud walk-door" onClick={onUse}>
+      <button className="walk-door" onClick={onUse}>
         Dig up the buried cache <kbd>F</kbd>
       </button>
     );
   }
   if (find.kind === 'secret') {
     return (
-      <button className="walk-hud walk-door" onClick={onUse}>
+      <button className="walk-door" onClick={onUse}>
         {SEARCH_VERB[SECRET_BY_ID[find.secret.id].kind]} <kbd>F</kbd>
       </button>
     );
   }
   return (
-    <button className="walk-hud walk-door" onClick={onUse}>
+    <button className="walk-door" onClick={onUse}>
       Read the waystone: to {regionName(find.way.to)} <kbd>F</kbd>
     </button>
   );
@@ -1618,7 +1850,7 @@ function HuntAdviceLine({ field, walker, touch }: { field: HuntField; walker: Wa
   });
   if (!advice) return null;
   return (
-    <p className="walk-hud walk-toast walk-advice" role="status">
+    <p className="walk-toast walk-advice" role="status">
       💡 {touch ? '' : `${advice.slot + 1}: `}{advice.why}
     </p>
   );

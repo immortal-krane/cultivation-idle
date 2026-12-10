@@ -2,6 +2,14 @@
 
 blender --background --python scripts/blender/motions/retarget.py -- <library.glb> <figure.glb> <out.glb> [--set player] [--only Talk,Kneel] [--preview <dir>]
 blender --background --python scripts/blender/motions/retarget.py -- <clips.fbx,...> <figure.glb> <out.glb> --rig iglesias --as SwordTryDraw,SwordTrySheathe
+blender --background --python scripts/blender/motions/retarget.py -- <library.glb> <figure.glb> <out.glb> --set player --figure mixamo --fps 30 --extra SwordReady=Sword_Idle,...
+
+--figure mixamo: the figure is rigged by Mixamo (its bones named without "mixamorig:", fingers as
+RightIndex1), so its spine runs Hips, Spine, Spine1, Spine2, Neck rather than Meshy's
+Hips, Spine02, Spine01, Spine, neck.
+--fps: the rate the figure's own clips were made at, kept as they are (otherwise the scene's 24).
+--extra Name=LibraryClip,...: more clips to add under the game's names.
+--rig manny: the library is on Unreal's UE5 mannequin (the Cosindra combat clips), not Quaternius's.
 
 --rig iglesias: Kevin Iglesias' animations (one clip an FBX, his own 56-bone skeleton, "B-hips",
 "B-hand.R"), each FBX's clip added under the name in --as, in order.
@@ -75,7 +83,10 @@ PLAYER = {
 # The players' files are the biggest (their own sword clips and fingers): near the 6 MB the art
 # build ships (scripts/build-art.mjs, MODEL_LIMIT), so they carry only what the walk plays.
 
-CLIPS = PLAYER if opt.get('set') == 'player' else PEOPLE
+CLIPS = dict(PLAYER if opt.get('set') == 'player' else PEOPLE)
+for pair in filter(None, opt.get('extra', '').split(',')):
+    name, lib_clip = pair.split('=')
+    CLIPS[name] = lib_clip
 RIG = opt.get('rig', 'quaternius')
 FBX_RIGS = ('iglesias', 'mixamo')
 if RIG in FBX_RIGS:
@@ -91,7 +102,7 @@ MAP = {
     'Head': ('Head', None, None),
 }
 PELVIS, FEET = 'pelvis', ['foot_l', 'foot_r']
-for side, s in (('Left', 'l'), ('Right', 'r')) if RIG == 'quaternius' else ():
+for side, s in (('Left', 'l'), ('Right', 'r')) if RIG in ('quaternius', 'manny') else ():
     MAP.update({
         f'{side}Shoulder': (f'clavicle_{s}', f'{side}Arm', f'upperarm_{s}'),
         f'{side}Arm': (f'upperarm_{s}', f'{side}ForeArm', f'lowerarm_{s}'),
@@ -133,6 +144,25 @@ if RIG == 'iglesias':
         for finger, lib_finger, n in (('Index', 'indexFinger', 3), ('Middle', 'middleFinger', 3), ('Ring', 'ringFinger', 3), ('Pinky', 'pinky', 3), ('Thumb', 'thumb', 2)):
             for k in range(1, n + 1):
                 MAP[f'{side}{finger}{k}'] = (f'B-{lib_finger}0{k}.{s}', f'{side}{finger}{k + 1}' if k < n else None, f'B-{lib_finger}0{k + 1}.{s}' if k < n else None)
+
+
+if RIG == 'manny':
+    # Unreal's own mannequin (UE5 Manny: the Cosindra combat clips), the library's names but five
+    # spine bones and two in the neck: every other one carries the figure's three.
+    MAP.update({
+        'Hips': ('pelvis', 'Spine02', 'spine_01'),
+        'Spine02': ('spine_01', 'Spine01', 'spine_03'),
+        'Spine01': ('spine_03', 'Spine', 'spine_05'),
+        'Spine': ('spine_05', 'neck', 'neck_01'),
+        'neck': ('neck_01', 'Head', 'head'),
+        'Head': ('head', None, None),
+    })
+
+
+if opt.get('figure') == 'mixamo':
+    # Mixamo's spine and neck names on the figure's side; the library's side is unchanged.
+    FIG = {'Spine02': 'Spine', 'Spine01': 'Spine1', 'Spine': 'Spine2', 'neck': 'Neck'}
+    MAP = {FIG.get(t, t): (s_, FIG.get(tt, tt) if tt else None, ss) for t, (s_, tt, ss) in MAP.items()}
 
 
 def clear():
@@ -184,13 +214,17 @@ def direction(arm, name, toward):
 
 
 clear()
+if 'fps' in opt:
+    bpy.context.scene.render.fps = int(opt['fps'])
 # The figure as its file has it (Blender's default reading keeps each bone's frame the file's own,
 # so the sword sockets come out as they went in); the library with its bones pointed at their
 # children, which its offsets below are worked out from.
 fig, fig_objs, fig_acts = load(fig_path, 'BLENDER')
-# Run again on its own output, the clips it made before are made afresh, not doubled.
+# Run again on its own output, the clips it made before are made afresh, not doubled. With --only,
+# only those: the figure keeps every other clip it has.
+only = set(opt['only'].split(',')) if 'only' in opt else None
 for a in fig_acts:
-    if a.name.split('.')[0] in CLIPS:
+    if a.name.split('.')[0] in CLIPS and (not only or a.name.split('.')[0] in only):
         bpy.data.actions.remove(a)
 scene = bpy.context.scene
 fps = scene.render.fps
@@ -292,7 +326,6 @@ for b in fig.data.bones:
 fig.animation_data_create()
 lib.animation_data_create()
 made = []
-only = set(opt['only'].split(',')) if 'only' in opt else None
 for game_name, lib_name in CLIPS.items():
     if only and game_name not in only:
         continue
@@ -310,8 +343,8 @@ for game_name, lib_name in CLIPS.items():
     act.use_fake_user = True
     fig.animation_data.action = act
     unit = 1.0
-    if RIG in FBX_RIGS:
-        # His hips are keyed in their own units: they move as his pelvis moves from the clip's
+    if RIG in FBX_RIGS or RIG == 'manny':
+        # His hips are keyed in their own units (and the mannequin's root moves under its pelvis): they move as his pelvis moves from the clip's
         # first frame (each clip starts standing), measured in his own leg lengths.
         scene.frame_set(int(a0))
         world = lambda n: (lib.matrix_world @ lib.pose.bones[n].matrix).translation

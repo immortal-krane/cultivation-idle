@@ -502,7 +502,7 @@ describe('the props in the places of cultivation', () => {
   it.each(HELD)('gives the sect in %s three dummies, a weapon rack and a burner either side of its hall', (regionId) => {
     const site = siteFor(regionId);
     const sect = site.sect!;
-    const inSect = site.pieces.filter((p) => p.kind === 'prop' && ofTheSect(site, p));
+    const inSect = site.pieces.filter((p) => p.kind === 'prop' && p.model !== 'stoneLion' && ofTheSect(site, p));
     expect(count(inSect, 'practiceDummy')).toBe(3);
     expect(count(inSect, 'outdoorWeaponRack')).toBe(1);
     expect(count(inSect, 'incenseBurner')).toBe(2);
@@ -519,6 +519,22 @@ describe('the props in the places of cultivation', () => {
         expect(Math.hypot(p.x - q.x, p.z - q.z), `${p.model} in ${q.kind}`).toBeGreaterThan(Math.min(q.w, q.d) / 2 + Math.min(p.w, p.d) / 2);
       }
     }
+  });
+
+  it.each(HELD)('sets a pair of stone lions before the gate of the sect in %s, one either side of its way', (regionId) => {
+    const site = siteFor(regionId);
+    const lions = site.pieces.filter((p) => p.model === 'stoneLion');
+    if (lions.length === 0) return;
+    // The way in: a sect's own gate, or a planned seat's gate hall, whichever stands nearest them.
+    const mid = { x: (lions[0].x + lions[1].x) / 2, z: (lions[0].z + lions[1].z) / 2 };
+    const gate = site.pieces
+      .filter((p) => p.kind === 'gate' || p.model === 'gateHall')
+      .sort((a, b) => Math.hypot(a.x - mid.x, a.z - mid.z) - Math.hypot(b.x - mid.x, b.z - mid.z))[0];
+    expect(lions.length).toBe(2);
+    for (const l of lions) expect(Math.hypot(l.x - gate.x, l.z - gate.z)).toBeLessThan(gate.w / 2 + 6);
+    // One either side of the way in.
+    const side = (l: (typeof lions)[number]) => Math.sign((l.x - gate.x) * Math.cos(gate.rot) - (l.z - gate.z) * Math.sin(gate.rot));
+    expect(side(lions[0]) * side(lions[1])).toBe(-1);
   });
 
   it('stands three dummies and a rack in the sword courtyard, on its floor and off its galleries', () => {

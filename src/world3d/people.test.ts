@@ -124,7 +124,7 @@ describe('the townsfolk models', () => {
   });
 
   it('dress each as who they are: a model of their own sex, the keeper of their own venue', () => {
-    const female = new Set(['townswoman', 'oldWoman', 'stallholder', 'teaMaster', 'discipleFemale']);
+    const female = new Set(['townswoman', 'oldWoman', 'stallholder', 'teaMaster', 'discipleFemale', 'child', 'washerwoman']);
     for (const n of everyone.filter((x) => x.model)) expect(female.has(n.model!) ? 'female' : 'male', `${n.region} ${n.id}`).toBe(n.look.gender);
     const keepers = everyone.filter((n) => n.kind === 'keeper');
     expect(new Set(keepers.map((n) => `${n.venue}:${n.model}`))).toEqual(new Set(['market:stallholder', 'auction:auctioneer', 'restaurant:host', 'teahouse:teaMaster'].filter((k) => keepers.some((n) => k.startsWith(`${n.venue}:`)))));
@@ -180,14 +180,35 @@ describe('a town keeps the day', () => {
 
 describe('what people do standing still', () => {
   const keeper = { id: 'keeper:market', kind: 'keeper' as const, venue: 'market' as const };
-  it('turns to talking with you as you come up, whoever they are but a guard or a disciple', () => {
+  it('turns to talking with you as you come up, whoever they are, a guard or a disciple too', () => {
     expect(stanceFor(keeper, 3, true, false)).toEqual({ clip: 'Talk', key: 'attending' });
     expect(stanceFor({ id: 'cast:x', kind: 'cast' }, 3, true, false)?.clip).toBe('Talk');
-    expect(stanceFor({ id: 'guard:n', kind: 'guard' }, 3, true, false)).toBeNull();
+    expect(stanceFor({ id: 'guard:n', kind: 'guard' }, 3, true, false)?.clip).toBe('Talk');
+    expect(stanceFor({ id: 'd1', kind: 'disciple' }, 3, true, false)?.clip).toBe('Talk');
+    // Left alone, a guard keeps his post and a disciple drills.
+    expect(stanceFor({ id: 'guard:n', kind: 'guard' }, 3, false, false)).toBeNull();
     expect(stanceFor({ id: 'd1', kind: 'disciple' }, 3, false, false)).toBeNull();
   });
   it('walks as before when walking', () => {
     expect(stanceFor({ id: 't1', kind: 'townsfolk', route: [{ x: 0, z: 0 }] }, 3, false, true)).toBeNull();
+  });
+  it('has the old, the monk and the scholar stroll, and everyone else walk', () => {
+    for (const model of ['oldMan', 'oldWoman', 'monk', 'scholar']) expect(stanceFor({ id: 't1', kind: 'townsfolk', model, route: [{ x: 0, z: 0 }] }, 3, false, true)?.clip, model).toBe('Stroll');
+    expect(stanceFor({ id: 't1', kind: 'townsfolk', model: 'porter', route: [{ x: 0, z: 0 }] }, 3, false, true)).toBeNull();
+  });
+  it('sets each trade to its own work when standing: kneeling, crouching, lifting, playing', () => {
+    const seen = (model: string) => {
+      const out = new Set<string>();
+      for (let s = 0; s < 60; s += 0.5) out.add(stanceFor({ id: 'folk', kind: 'townsfolk', model }, s, false, false)!.clip);
+      return out;
+    };
+    expect(seen('washerwoman')).toEqual(new Set(['Kneel', 'Wait']));
+    expect(seen('farmer')).toEqual(new Set(['Crouch', 'Lift', 'Wait']));
+    expect(seen('fisherman')).toEqual(new Set(['Crouch', 'Wait']));
+    expect(seen('porter')).toEqual(new Set(['Lift', 'Push', 'Wait']));
+    expect(seen('child')).toEqual(new Set(['Dance', 'Wait']));
+    // Coming up to them, they stop and talk.
+    expect(stanceFor({ id: 'folk', kind: 'townsfolk', model: 'washerwoman' }, 1, true, false)?.clip).toBe('Talk');
   });
   it('has a keeper wait, and reach for the goods now and then, from the start each time', () => {
     const seen = new Map<string, number>();

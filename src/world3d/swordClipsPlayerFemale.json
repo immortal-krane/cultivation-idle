@@ -1,0 +1,151 @@
+{
+  "fps": 30,
+  "clips": {
+    "SwordCut1": {
+      "frames": 22,
+      "seconds": 0.7333,
+      "hit": 15
+    },
+    "SwordCut2": {
+      "frames": 22,
+      "seconds": 0.7333,
+      "hit": 15
+    },
+    "SwordCut3": {
+      "frames": 22,
+      "seconds": 0.7333,
+      "hit": 15
+    },
+    "SwordCut4": {
+      "frames": 22,
+      "seconds": 0.7333,
+      "hit": 15
+    },
+    "SwordDraw": {
+      "frames": 46,
+      "seconds": 1.5333,
+      "grip": 16,
+      "clear": 25
+    },
+    "SwordDrawCut": {
+      "frames": 72,
+      "seconds": 2.4,
+      "grip": 16,
+      "clear": 25,
+      "hit": 41
+    },
+    "SwordFlowing": {
+      "frames": 140,
+      "seconds": 4.6667,
+      "hit1": 15,
+      "hit2": 39,
+      "hit3": 63,
+      "hit4": 87,
+      "hit5": 111
+    },
+    "SwordGuard": {
+      "frames": 51,
+      "seconds": 1.7,
+      "set": 1
+    },
+    "SwordGuardEnd": {
+      "frames": 51,
+      "seconds": 1.7
+    },
+    "SwordMoon": {
+      "frames": 79,
+      "seconds": 2.6333,
+      "grip": 16,
+      "clear": 25,
+      "hit": 41,
+      "fin": 44
+    },
+    "SwordMoonDrawn": {
+      "frames": 53,
+      "seconds": 1.7667,
+      "hit": 15,
+      "fin": 18
+    },
+    "SwordMoonSlant": {
+      "frames": 79,
+      "seconds": 2.6333,
+      "grip": 16,
+      "clear": 25,
+      "hit": 41,
+      "fin": 44
+    },
+    "SwordMoonSlantDrawn": {
+      "frames": 53,
+      "seconds": 1.7667,
+      "hit": 15,
+      "fin": 18
+    },
+    "SwordMyriad": {
+      "frames": 260,
+      "seconds": 8.6667,
+      "hit1": 15,
+      "hit2": 39,
+      "hit3": 63,
+      "hit4": 87,
+      "hit5": 111,
+      "hit6": 135,
+      "hit7": 159,
+      "hit8": 183,
+      "hit9": 207,
+      "hit10": 231
+    },
+    "SwordParry": {
+      "frames": 18,
+      "seconds": 0.6,
+      "contact": 12
+    },
+    "SwordPlum": {
+      "frames": 144,
+      "seconds": 4.8,
+      "hit1": 15,
+      "hit2": 39,
+      "hit3": 63,
+      "hit4": 87,
+      "hit5": 111
+    },
+    "SwordReady": {
+      "frames": 228,
+      "seconds": 7.6
+    },
+    "SwordRecover1": {
+      "frames": 25,
+      "seconds": 0.8333
+    },
+    "SwordRecover2": {
+      "frames": 29,
+      "seconds": 0.9667
+    },
+    "SwordRecover3": {
+      "frames": 25,
+      "seconds": 0.8333
+    },
+    "SwordRecover4": {
+      "frames": 29,
+      "seconds": 0.9667
+    },
+    "SwordRiposte": {
+      "frames": 47,
+      "seconds": 1.5667,
+      "hit": 12
+    },
+    "SwordSheathe": {
+      "frames": 51,
+      "seconds": 1.7,
+      "mouth": 26,
+      "seat": 35,
+      "release": 35
+    },
+    "SwordThrust": {
+      "frames": 48,
+      "seconds": 1.6,
+      "lunge_from": 7,
+      "lunge_to": 15,
+      "hit": 15
+    }
+  }
+}

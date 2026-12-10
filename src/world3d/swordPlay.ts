@@ -1,7 +1,7 @@
 import type { Move } from './moves';
 import type { Act } from './playerActs';
 import { inHand, swordAway, type Sword } from './sword';
-import { clipSec, CUTS, eventSec, FINISH_HOLD, moonClip, RECOVERS, type SwordClip } from './swordClips';
+import { clipSec, CUTS, DEFAULT_TIMING, eventSec, finishHold, hasClip, moonClip, RECOVERS, type SwordClip, type Timing } from './swordClips';
 
 /**
  * What a swordsman's body is doing, frame by frame: which clip plays and how far into it, for the
@@ -62,6 +62,8 @@ export interface PlayInput {
   clock: number;
   /** Jumping, swimming, gathering, talking (playerActs.ts, actFor): with the sword at the belt only. */
   act?: Act | null;
+  /** The figure's own sword timing (swordClips.ts, timingFor); the shared one when absent. */
+  timing?: Timing;
 }
 
 /** Faster than this is walking; faster than RUN_SPEED is running (playerModel.ts, clipFor). */
@@ -69,31 +71,37 @@ export const WALK_SPEED = 0.4;
 export const RUN_SPEED = 7;
 
 /** How long a strike of the combo lasts in all: its cut, its finish held, its way back. */
-export function strikeSec(combo: number, fromSheath: boolean): number {
+export function strikeSec(combo: number, fromSheath: boolean, T: Timing = DEFAULT_TIMING): number {
   const n = combo % CUTS.length;
   const cut: SwordClip = fromSheath && n === 0 ? 'SwordDrawCut' : CUTS[n];
-  return clipSec(cut) + FINISH_HOLD + clipSec(RECOVERS[n]);
+  return clipSec(cut, T) + finishHold(T) + clipSec(RECOVERS[n], T);
 }
 
 /** A cut's pieces, for a strike `e` seconds in: the cut, its held finish, then its way back. */
-function strikeLayer(combo: number, fromSheath: boolean, e: number): Layer {
+function strikeLayer(combo: number, fromSheath: boolean, e: number, T: Timing): Layer {
   const n = combo % CUTS.length;
   const cut: SwordClip = fromSheath && n === 0 ? 'SwordDrawCut' : CUTS[n];
-  const d = clipSec(cut);
-  if (e < d + FINISH_HOLD) return { clip: cut, t: Math.min(e, d) };
-  return { clip: RECOVERS[n], t: Math.min(e - d - FINISH_HOLD, clipSec(RECOVERS[n])) };
+  const d = clipSec(cut, T);
+  const hold = finishHold(T);
+  if (e < d + hold) return { clip: cut, t: Math.min(e, d) };
+  return { clip: RECOVERS[n], t: Math.min(e - d - hold, clipSec(RECOVERS[n], T)) };
 }
 
+/** The arts some models have a clip of their own for: played whole, from its start. */
+const ART_CLIP: Partial<Record<string, SwordClip>> = { plum: 'SwordPlum', flowing: 'SwordFlowing', myriad: 'SwordMyriad' };
+
 /** The layer for a fighting move `e` seconds in, and whether the legs may walk under it. */
-function moveLayer(m: Move, e: number): { layer: Layer; walkable: boolean } {
+function moveLayer(m: Move, e: number, T: Timing): { layer: Layer; walkable: boolean } {
   const k = m.total > 0 ? Math.min(1, e / m.total) : 1;
   switch (m.kind) {
     case 'strike':
-      return { layer: strikeLayer(m.combo, !!m.fromSheath, e), walkable: true };
+      return { layer: strikeLayer(m.combo, !!m.fromSheath, e, T), walkable: true };
     case 'heavy':
       // The burst is the chop, laid on harder (its own sweep of light, CombatFx.tsx).
-      return { layer: strikeLayer(0, !!m.fromSheath, e), walkable: true };
-    case 'cast':
+      return { layer: strikeLayer(0, !!m.fromSheath, e, T), walkable: true };
+    case 'cast': {
+      const own = m.form ? ART_CLIP[m.form] : undefined;
+      if (own && hasClip(own, T)) return { layer: { clip: own, t: Math.min(e, clipSec(own, T)) }, walkable: true };
       switch (m.form) {
         case 'thrust':
           return { layer: { clip: 'SwordThrust', t: e }, walkable: false };
@@ -103,14 +111,15 @@ function moveLayer(m: Move, e: number): { layer: Layer; walkable: boolean } {
         }
         case 'plum': {
           // Five quick points: the thrust of the combo, five times over in the move's time.
-          const d = clipSec('SwordCut4');
+          const d = clipSec('SwordCut4', T);
           return { layer: { clip: 'SwordCut4', t: ((k * 5) % 1) * d }, walkable: true };
         }
         case 'flowing':
-          return { layer: { clip: 'SwordCut2', t: k * clipSec('SwordCut2') }, walkable: true };
+          return { layer: { clip: 'SwordCut2', t: k * clipSec('SwordCut2', T) }, walkable: true };
         default:
           return { layer: { clip: 'cast', t: k }, walkable: true };
       }
+    }
     case 'parry':
       return { layer: { clip: 'SwordParry', t: e }, walkable: true };
     case 'riposte':
@@ -126,19 +135,19 @@ function moveLayer(m: Move, e: number): { layer: Layer; walkable: boolean } {
  * How long after a move begins its blade gets where it is going (its clip's `hit`): when its trail
  * or its light is drawn. 0 for a move with no such moment.
  */
-export function hitAfter(m: Move | null): number {
+export function hitAfter(m: Move | null, T: Timing = DEFAULT_TIMING): number {
   if (!m) return 0;
   const cutOf = (combo: number): SwordClip => (m.fromSheath && combo % CUTS.length === 0 ? 'SwordDrawCut' : CUTS[combo % CUTS.length]);
   switch (m.kind) {
     case 'strike':
-      return eventSec(cutOf(m.combo), 'hit');
+      return eventSec(cutOf(m.combo), 'hit', 0, T);
     case 'heavy':
-      return eventSec(cutOf(0), 'hit');
+      return eventSec(cutOf(0), 'hit', 0, T);
     case 'riposte':
-      return eventSec('SwordRiposte', 'hit');
+      return eventSec('SwordRiposte', 'hit', 0, T);
     case 'cast':
-      if (m.form === 'thrust') return eventSec('SwordThrust', 'hit');
-      if (m.form === 'crescent') return eventSec(moonClip(!!m.fromSheath), 'hit');
+      if (m.form === 'thrust') return eventSec('SwordThrust', 'hit', 0, T);
+      if (m.form === 'crescent') return eventSec(moonClip(!!m.fromSheath), 'hit', 0, T);
       return 0;
     default:
       return 0;
@@ -156,18 +165,19 @@ export function figureAtRest(): { riding: null; move: null; striking: 0; sword: 
 
 /** What to play now. */
 export function swordWant(i: PlayInput): Want {
-  const held = inHand(i.sword);
+  const T = i.timing ?? DEFAULT_TIMING;
+  const held = inHand(i.sword, T);
   const gait: 'walk' | 'run' | undefined = i.riding || i.speed <= WALK_SPEED ? undefined : i.speed > RUN_SPEED ? 'run' : 'walk';
   if (i.move && !i.riding) {
     const e = i.move.total - i.move.left;
-    const { layer, walkable } = moveLayer(i.move, e);
+    const { layer, walkable } = moveLayer(i.move, e, T);
     return { body: layer, legs: walkable ? gait : undefined, key: `move${i.move.seq}:${layer.clip}`, fade: layer.t < 0.02 && e < 0.05 ? 0.06 : 0.08, held };
   }
   if (i.guard.up && held) {
-    return { body: { clip: 'SwordGuard', t: Math.min(i.clock - i.guard.since, clipSec('SwordGuard')) }, legs: gait, key: `guard${i.guard.since}`, fade: 0.06, held };
+    return { body: { clip: 'SwordGuard', t: Math.min(i.clock - i.guard.since, clipSec('SwordGuard', T)) }, legs: gait, key: `guard${i.guard.since}`, fade: 0.06, held };
   }
   const sinceGuard = i.clock - i.guard.endedAt;
-  if (held && i.sword.state === 'drawn' && sinceGuard >= 0 && sinceGuard < clipSec('SwordGuardEnd')) {
+  if (held && i.sword.state === 'drawn' && sinceGuard >= 0 && sinceGuard < clipSec('SwordGuardEnd', T)) {
     return { body: { clip: 'SwordGuardEnd', t: sinceGuard }, legs: gait, key: `guardEnd${i.guard.endedAt}`, fade: 0.06, held };
   }
   const s = i.sword;
@@ -178,7 +188,7 @@ export function swordWant(i: PlayInput): Want {
     return { body: { clip: 'SwordSheathe', t: s.t }, legs: gait, key: 'sheathe', fade: 0.12, held };
   }
   if (held && !i.riding) {
-    const d = clipSec('SwordReady');
+    const d = clipSec('SwordReady', T);
     return { body: { clip: 'SwordReady', t: i.clock % d }, legs: gait, key: 'ready', fade: 0.18, held };
   }
   if (i.act && !i.riding) {

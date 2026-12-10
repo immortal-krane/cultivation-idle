@@ -114,7 +114,7 @@ export const LAND: Record<string, LandProfile> = {
     // The cliff between Cloudrest and the sect, as the world map paints it (docs/map-sheets/azure-foothills.md):
     // the sect's plateau behind it, 13 m over the village, Twin Falls coming off it.
     shelves: [{ pts: AZURE_CLIFF, top: 15.4, face: 3.2, taper: 30, foot: 4.2, apron: 14 }],
-    colours: { low: '#5f8c43', mid: '#8fb35a', high: '#8e9a8c', peak: '#dfe7ea', water: '#5fa7b8', fog: '#cfe0e6', skyTop: '#6fa7d8', sun: '#fff4dc' },
+    colours: { low: '#66843f', mid: '#97a95c', high: '#8e9a8c', peak: '#dfe7ea', water: '#5fa7b8', fog: '#cfe0e6', skyTop: '#6fa7d8', sun: '#fff4dc' },
     fogFar: 230,
     trees: { kind: 'pine', count: 420, colour: '#2f5a3a' },
     rocks: { count: 120, colour: '#8a918c' },

@@ -9,7 +9,7 @@ import { openWorld, standOn, walk, walkFor, wilds, WCAG } from './walking';
 
 test.describe('exploring a region', () => {
   // Drawn in software here, as the walking tests are (e2e/walk.spec.ts): two minutes each.
-  test.describe.configure({ timeout: 120_000 });
+  test.describe.configure({ timeout: 180_000 });
   test('a spot is gathered by hand, and says when it will grow back', async ({ page }) => {
     await openWorld(page);
     await walk(page);
@@ -80,8 +80,8 @@ test.describe('exploring a region', () => {
     await page.keyboard.press('Escape');
     await expect(map).toHaveCount(0);
     await expect(scene).toBeVisible();
-    // The Map button does the same.
-    await page.getByRole('button', { name: /^Map( M)?$/ }).click();
+    // The Map button does the same; a phone's is its corner map.
+    await page.getByRole('button', { name: /^(Map( M)?|Map of the region: open the full map)$/ }).first().click();
     await expect(map).toBeVisible();
   });
 

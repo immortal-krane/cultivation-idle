@@ -657,6 +657,24 @@ const CITY_PLAN: Record<string, CityPlan> = {
   },
 };
 
+/**
+ * The lanes of a town laid out from the map, in metres as built: `main` is the lane through its
+ * square, and each other one runs from the square to where the road out to that region begins
+ * (wilds.ts lays the roads; a walled town's start at its gates). Each keeps clear of every wall,
+ * door and keeper, and of the well.
+ */
+export const TOWN_LANES: Record<string, Record<string, [number, number][]>> = {
+  azureFoothills: {
+    main: [[0, 37.5], [0, -36.5]],
+    // East between the stalls, then south-east between the apothecary and the tea house.
+    redDust: [[3.5, 0.5], [12.5, 1.5], [17, 8], [23.5, 12.3], [30.5, 13.8]],
+    // Off the lane's south end.
+    blackwindMarsh: [[0, 30], [-6.5, 35]],
+    // South-west between the shophouses and the restaurant, then out between the last two houses.
+    willowmere: [[-3.5, 7], [-11.5, 13], [-26, 16.2], [-36.5, 16.4]],
+  },
+};
+
 /** A city laid from its plan (CITY_PLAN), in the town's own frame like every town. */
 function layCity(town: SettlementDef, style: Style, regionId: string, c: CityPlan): { pieces: Piece[]; places: Place[] } {
   const pieces: Piece[] = [];
@@ -1026,7 +1044,7 @@ const PROP_SIZE: Record<string, [number, number]> = {
   // Out on the farms and the terraces.
   scarecrow: [1.7, 0.87], beehives: [2, 0.7], waterWheel: [3.2, 2.12],
   // In the places of cultivation.
-  practiceDummy: [1.1, 1.17], outdoorWeaponRack: [1.84, 0.8], crackedBell: [3.4, 1.8], stoneBath: [2.51, 1.45], reflectingBasin: [1.73, 1.74],
+  practiceDummy: [1.1, 1.17], outdoorWeaponRack: [1.84, 0.8], stoneLion: [0.84, 1.08], crackedBell: [3.4, 1.8], stoneBath: [2.51, 1.45], reflectingBasin: [1.73, 1.74],
   // A field, where a region's map paints them (FIELDS).
   fieldPlot: [12.09, 9],
   // The sealed drain gate at the end of Blackwind's plank walk: a stone headwall over a barred arch
@@ -1204,6 +1222,9 @@ function laySect(sectId: string): Piece[] {
   ];
   for (const z of [7, 12, 17]) for (const x of [-3.2, 3.2]) out.push(piece('lantern', x, z, x < 0 ? FACE_EAST : FACE_WEST, 0.3, 0.3, style, { solid: false }));
   out.push(...sectProps(style));
+  // A pair of stone lions guarding the gate, before its posts, looking out along the road: no wider
+  // than the posts, so the way in and the path along the wall stay as open as they were.
+  for (const s of [-1, 1]) out.push(prop('stoneLion', s * 2.8 * G, R + 0.3, 0, style));
   return out.map(grow);
 }
 
@@ -1490,6 +1511,9 @@ function laySeat(plan: SeatPlan, sectId: string, at: { x: number; z: number; y: 
   const doorX = door ? door.x : g.x;
   const front = door ? door.z + SEAT_SIZE[door.model][1] / 2 : g.z + gd / 2;
   for (const s of [-1, 1]) pieces.push(kept('incenseBurner', doorX + s * 9.6, front + 1.6, 0));
+  // A pair of stone lions before the gate, either side of its way, where it stands on dry ground:
+  // hard against its front, clear of the path that runs along it to the court.
+  if (!plan.island) for (const s of [-1, 1]) pieces.push(kept('stoneLion', g.x + s * (way + 2.4), g.z + gd / 2 + PROP_SIZE.stoneLion[1] * BUILD_SCALE / 2 + 0.1, 0));
   const roads: Road[] = [...plan.paths, ...(plan.quay ? [plan.quay] : [])].map((p) => ({ a: { x: p.a[0], z: p.a[1], h: at.y }, b: { x: p.b[0], z: p.b[1], h: at.y }, width: p.width }));
   const quay = plan.quay;
   if (quay) {

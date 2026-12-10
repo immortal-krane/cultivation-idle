@@ -28,7 +28,8 @@ export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, o
   onFail: () => void;
 }) {
   const loaded = useRiggedModel(url, ramp, onReady, onFail);
-  const gear = useGear(ramp);
+  // Yours is waited for (entry.ts): your sword is at your hip from the first frame.
+  const gear = useGear(ramp, sword);
   // A swordsman's model (sockets and sword clips, scripts/blender/swordplay): its own clips for
   // every sword move, and the separate jian and scabbard. Otherwise the old sword parts, if any.
   const rig = useMemo(() => (loaded && SwordRig.fits(loaded) ? new SwordRig(loaded, gear) : null), [loaded, gear]);
@@ -81,7 +82,7 @@ export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, o
             busyFor: walker.clock - walker.busySince,
             clock: air.clock,
           });
-      const want = swordWant({ sword: walker.sword, move: walker.move, speed, riding: !!ride, guard: walker.guard, clock: walker.clock, act });
+      const want = swordWant({ sword: walker.sword, move: walker.move, speed, riding: !!ride, guard: walker.guard, clock: walker.clock, act, timing: walker.timing });
       // Swimming, the body is held at the surface, not walked along the bed.
       if (want.body.clip === 'Swim' || want.body.clip === 'Tread') h.position.y = g.waterLevel - SWIM_SINK;
       if (!sword) want.held = false;
@@ -104,7 +105,7 @@ export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, o
     undo();
     if (carried) {
       // At the hip or in the hand (sword.ts): it changes hands halfway through a draw or a sheathe.
-      const held = sword && inHand(walker.sword);
+      const held = sword && inHand(walker.sword, walker.timing);
       carried.scabbard.visible = sword;
       carried.atHip.visible = sword && !held;
       carried.inHand.visible = held;

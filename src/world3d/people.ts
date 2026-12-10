@@ -86,9 +86,27 @@ export function presentAt(npc: Pick<Npc, 'hours'>, hour: number): boolean {
  */
 export const ONE_OFF: Record<string, number> = { Use: 2, Lift: 0.83 };
 
-export function stanceFor(npc: Pick<Npc, 'id' | 'kind' | 'venue' | 'route'>, seconds: number, attending: boolean, moving: boolean): { clip: string; key: string } | null {
-  if (moving || npc.kind === 'disciple' || npc.kind === 'guard') return null;
+/** Who walks the slow, upright walk of age or office: the old, the monk, the scholar, the elder. */
+const STROLLERS = new Set<string>(['oldMan', 'oldWoman', 'monk', 'scholar', 'sectElder']);
+
+/**
+ * What a townsperson standing at their spot works at, by trade (2026-12-09): the washerwoman kneels at
+ * her washing, the farmer and the fisherman crouch to their work, the porter lifts and pushes his
+ * loads, the child plays. Each is a round: the work, then a while just standing.
+ */
+const TRADE: Partial<Record<string, { round: number; work: [clip: string, sec: number][] }>> = {
+  washerwoman: { round: 16, work: [['Kneel', 12]] },
+  farmer: { round: 18, work: [['Crouch', 9], ['Lift', 0.83]] },
+  fisherman: { round: 20, work: [['Crouch', 14]] },
+  porter: { round: 15, work: [['Lift', 0.83], ['Push', 6]] },
+  child: { round: 14, work: [['Dance', 8]] },
+};
+
+export function stanceFor(npc: Pick<Npc, 'id' | 'kind' | 'venue' | 'route'> & { model?: string }, seconds: number, attending: boolean, moving: boolean): { clip: string; key: string } | null {
+  if (moving) return npc.kind === 'townsfolk' && npc.model && STROLLERS.has(npc.model) ? { clip: 'Stroll', key: 'stroll' } : null;
   if (attending) return { clip: 'Talk', key: 'attending' };
+  // Guards keep their post, and disciples their forms (PeopleScene draws the drill), but talk back.
+  if (npc.kind === 'disciple' || npc.kind === 'guard') return null;
   let h = 0;
   for (const c of npc.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const t = seconds + (h % 97);
@@ -97,6 +115,16 @@ export function stanceFor(npc: Pick<Npc, 'id' | 'kind' | 'venue' | 'route'>, sec
     // Fourteen seconds a round: waiting, then a reach for the goods.
     const round = Math.floor(t / 14);
     return t - round * 14 < 12 ? { clip: 'Wait', key: 'wait' } : { clip: 'Use', key: `use${round}` };
+  }
+  const trade = npc.kind === 'townsfolk' && !npc.route && npc.model ? TRADE[npc.model] : undefined;
+  if (trade) {
+    const round = Math.floor(t / trade.round);
+    let at = t - round * trade.round;
+    for (const [clip, sec] of trade.work) {
+      if (at < sec) return { clip, key: ONE_OFF[clip] ? `${clip}${round}` : clip };
+      at -= sec;
+    }
+    return { clip: 'Wait', key: 'wait' };
   }
   if (npc.kind === 'townsfolk' && !npc.route && h % 2 === 0) {
     // Chatting for a while, then a pause.
@@ -124,8 +152,23 @@ export const TOWNSFOLK_MODELS = [
   'townsman', 'townswoman', 'oldMan', 'oldWoman', 'porter',
   'stallholder', 'auctioneer', 'host', 'teaMaster',
   'discipleMale', 'discipleFemale', 'guard',
+  'fisherman', 'merchant', 'scholar', 'monk', 'farmer', 'child', 'washerwoman', 'sectElder',
 ] as const;
 export type TownsfolkModel = (typeof TOWNSFOLK_MODELS)[number];
+
+/** A model drawn shorter than a grown figure (the walk's 2.35): the child is a girl of about eight. */
+export const MODEL_HEIGHT: Partial<Record<TownsfolkModel, number>> = { child: 1.5 };
+
+/** The townsfolk whose names say who they are, drawn as that: the fisherman, the scribe, the monk. */
+const NAMED_MODEL: Record<string, TownsfolkModel> = {
+  'Fisherman Lu': 'fisherman',
+  'Merchant Zhou': 'merchant',
+  'Scribe Fang': 'scholar',
+  'Brother Chen': 'monk',
+  'Carter Ma': 'farmer',
+  'Little Mei': 'child',
+  'Auntie Liu': 'washerwoman',
+};
 
 /** Each venue's keeper, and whether they are a man or a woman (the model decides). */
 const KEEPER_MODEL: Record<VenueKind, { model: TownsfolkModel; gender: 'male' | 'female' }> = {
@@ -186,6 +229,8 @@ function townsfolkHours(i: number, model: TownsfolkModel, walks: boolean, tier: 
   if (walks && i === 0 && tier !== 'village') return undefined;
   if (!walks) return [8, 18];
   if (model === 'oldMan' || model === 'oldWoman') return [7, 19];
+  // A child is out in the day only, home before dusk.
+  if (model === 'child') return [8, 17];
   if (model === 'porter') return [5, 20];
   return [6.5 + (i % 3) * 0.5, 20 + (i % 3)];
 }
@@ -193,6 +238,7 @@ function townsfolkHours(i: number, model: TownsfolkModel, walks: boolean, tier: 
 /** A townsperson's model, from who they are: an elder, a porter under his straw hat, or neither. */
 export function townsfolkModel(name: string, gender: 'male' | 'female', hat: boolean): TownsfolkModel {
   if (ELDERS.has(name)) return gender === 'male' ? 'oldMan' : 'oldWoman';
+  if (NAMED_MODEL[name]) return NAMED_MODEL[name];
   if (hat && gender === 'male') return 'porter';
   return gender === 'male' ? 'townsman' : 'townswoman';
 }
@@ -349,7 +395,8 @@ export function peopleFor(site: Site): People {
         ...at,
         facing: 0,
         look: { robe: style?.roof ?? '#3a4a5a', trim: style?.wall ?? '#e0dcd0', hair: '#9a9a9a', gender: e.gender },
-        model: e.role === 'head' ? (e.gender === 'female' ? 'oldWoman' : 'oldMan') : e.gender === 'female' ? 'discipleFemale' : 'discipleMale',
+        // A sect's head in the white and gold of a master; a woman who heads one as an old woman.
+        model: e.role === 'head' ? (e.gender === 'female' ? 'oldWoman' : 'sectElder') : e.gender === 'female' ? 'discipleFemale' : 'discipleMale',
         hours: [6, 20],
         lines: e.lines,
       });
@@ -511,7 +558,8 @@ export function peopleFor(site: Site): People {
         break;
       case 'muChengfeng': {
         const s = shore(site);
-        props.push(piece('boat', s.water.x, s.water.z, s.water.a + Math.PI / 2, 2.4, 7, style, { solid: false }));
+        // His own ferry: the long sampan with its mat canopy (art/blender/props/ferryBoat.py).
+        props.push(piece('boat', s.water.x, s.water.z, s.water.a + Math.PI / 2, 2.4, 7, style, { solid: false, model: 'ferryBoat' }));
         place(id, s.land, facingFrom(s.land.x, s.land.z, s.water.x, s.water.z));
         break;
       }
