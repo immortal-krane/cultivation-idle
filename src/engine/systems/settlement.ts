@@ -3,7 +3,8 @@ import { SKILL_ACTIONS } from '../../data/skills';
 import { REFINING_STONE } from '../../data/crafting';
 import { chance } from '../rng';
 import { CORE_MARKUP, coresBelow } from '../../data/beastCores';
-import { abilityValue, atUnity } from './daoAbilities';
+import { atUnity } from './daoAbilities';
+import { sellValue } from './unions';
 import { ITEMS } from '../../data/items';
 import {
   marketPays,
@@ -115,8 +116,8 @@ export function sellToMarket(g: GameContext, itemId: string, qty = 1): boolean {
     return false;
   }
 
-  // To Unmake: gear is worth more in pieces.
-  const paid = Math.round(marketPays(itemId) * n * (ITEMS[itemId]?.equip ? 1 + abilityValue(g.state, 'destruction') / 100 : 1));
+  // One price wherever it is sold: a hallmark's share, and To Unmake on gear (systems/unions.ts).
+  const paid = sellValue(g.state, itemId) * n;
   // Ashes to Runes.
   if (ITEMS[itemId]?.equip && atUnity(g.state, 'destruction') && chance(g.state.rng, 0.2)) addItem(g.state, REFINING_STONE, 1);
   if (!removeItem(s, itemId, n)) return false;
@@ -173,7 +174,7 @@ export function junkForSale(state: GameState): { itemId: string; qty: number; pa
       keep.set(base, keep.get(base)! - held);
       // The copy a natal bond lives in stays with whatever is kept back; only its spares are junk.
       const sold = Math.min(qty - held, natalSpares(state, itemId));
-      return { itemId, qty: sold, paid: marketPays(itemId) * sold };
+      return { itemId, qty: sold, paid: sellValue(state, itemId) * sold };
     })
     .filter((j) => j.qty > 0);
 }

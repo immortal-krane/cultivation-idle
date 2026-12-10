@@ -8,15 +8,15 @@
 
 import { ITEMS } from '../../data/items';
 import { REGION_MAP_BY_ID } from '../../data/map';
-import { marketPays, SETTLEMENTS } from '../../data/settlements';
+import { SETTLEMENTS } from '../../data/settlements';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { GameState } from '../state';
 import { wallClock } from '../clock';
-import { abilityValue } from './daoAbilities';
 import { planRoute } from './map';
 import { currentRegionId, isTravelling } from './place';
 import { BARRED_VENUES, INFAMY_TIERS } from '../../data/renown';
 import { renownIn } from './renown';
+import { sellValue } from './unions';
 import { isLocked, PEDLAR_SHARE, tradeBlocker } from './settlement';
 
 export interface SaleRoute {
@@ -36,8 +36,7 @@ export interface SaleRoute {
 
 /** What a market counter pays for one of these, as sellToMarket pays it (systems/settlement.ts). */
 export function marketPaysYou(state: GameState, itemId: string): number {
-  const base = marketPays(itemId);
-  return ITEMS[itemId]?.equip ? Math.round(base * (1 + abilityValue(state, 'destruction') / 100)) : base;
+  return sellValue(state, itemId);
 }
 
 /** Whether a known town's market would serve you today: not fallen to invaders, not barred by your name there. */
@@ -55,7 +54,7 @@ export function saleRoute(state: GameState, itemId: string): SaleRoute | null {
   const onRoad = isTravelling(state);
   const hereOpen = !onRoad && tradeBlocker(state, 'market') === null;
   const auctionHere = !onRoad && tradeBlocker(state, 'auction') === null;
-  const pedlarEach = !isLocked(state, itemId) ? Math.floor(marketPays(itemId) * PEDLAR_SHARE) : null;
+  const pedlarEach = !isLocked(state, itemId) ? Math.floor(sellValue(state, itemId) * PEDLAR_SHARE) : null;
 
   let nearest: SaleRoute['nearest'] = null;
   if (!hereOpen && !onRoad) {

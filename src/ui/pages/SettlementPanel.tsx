@@ -15,6 +15,7 @@ import { stillNeeded } from '../stillNeeded';
 import { useReturnTrip } from '../returnTrip';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
+import { sellValue } from '../../engine/systems/unions';
 import { PurseBar } from '../Purse';
 import { CodexTick, ItemName, UpgradeTag } from '../ItemTip';
 import { Num } from '../Num';
@@ -334,7 +335,7 @@ function SellList() {
             </div>
             <div className="sell-row-line">
               <span className="sell-held faint text-xs">{gone ? 'none left' : `×${fmt(qty)} held`}</span>
-              <span className="gold sell-each">💠 {fmt(item.sellPrice)} each</span>
+              <span className="gold sell-each">💠 {fmt(sellValue(s, id))} each</span>
               <button
                 className="small sell-toggle"
                 aria-expanded={isOpen}

@@ -4,6 +4,7 @@ import { REFINED } from '../../data/refined';
 import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
 import type { SkillActionDef, SkillId } from '../../data/types';
 import { addStat, spendStones, type GameContext, type GameState } from '../state';
+import { abilityValue } from './daoAbilities';
 import { addItem, itemCount, removeItem } from './inventory';
 import { recipeFor, skillLevel } from './skills';
 import { calendar } from './time';
@@ -112,12 +113,18 @@ export function sitExam(g: GameContext, skill: SkillId): boolean {
   return true;
 }
 
-/** What an item sells for, with a hallmark's share when its craft's union has passed you. */
+/**
+ * What one of an item sells for at a market, wherever it is sold (the ring, the counter, a junk
+ * sale): a hallmark's share when its craft's union has passed you, and To Unmake's on gear. The
+ * ring once showed the hallmark and the counter paid To Unmake, each without the other.
+ */
 export function sellValue(state: GameState, itemId: string): number {
   const def = ITEMS[itemId];
   if (!def) return 0;
   const by = recipeFor(itemId);
-  return by && state.unions?.[by.skill]?.hallmark ? Math.round(def.sellPrice * HALLMARK_SELL_MULT) : def.sellPrice;
+  const hallmark = by && state.unions?.[by.skill]?.hallmark ? HALLMARK_SELL_MULT : 1;
+  const unmake = def.equip ? 1 + abilityValue(state, 'destruction') / 100 : 1;
+  return Math.round(def.sellPrice * hallmark * unmake);
 }
 
 /** The union market's goods for a craft: the refined materials worked into it, at a fair price. */
