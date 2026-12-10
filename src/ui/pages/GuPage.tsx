@@ -215,7 +215,11 @@ function Held() {
                 {eats.qty} <ItemName id={eats.itemId} />
               </span>
               <span>Food left</span>
-              <span className={food < FOOD_WARNING_DAYS ? 'danger-text' : food < FOOD_WARNING_DAYS * 4 ? 'warning-text' : ''}>{realTime(food)}</span>
+              {food === Infinity ? (
+                <span>Your swarm feeds it: none of yours</span>
+              ) : (
+                <span className={food < FOOD_WARNING_DAYS ? 'danger-text' : food < FOOD_WARNING_DAYS * 4 ? 'warning-text' : ''}>{realTime(food)}</span>
+              )}
             </div>
             {inst.hungryDays > 0 && (
               <span className={guCanStarve(s) ? 'danger-text text-sm' : 'warning-text text-sm'}>

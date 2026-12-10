@@ -8,6 +8,7 @@ import { createInitialState } from './state';
 import { isQualitySkill } from './systems/crafting';
 import { guLarder, guWaitingText, orderQuote, readingOnBreakthrough, readingOnCraft } from './systems/foundationsClarity';
 import { addItem } from './systems/inventory';
+import { dailyUpkeep, daysOfFood } from './systems/gu';
 import { orderMaterials } from './systems/standingOrder';
 
 // The Foundations audit, 8 Dec 2026: Gu food in real time with protected Gu apart, today's reading
@@ -68,6 +69,14 @@ describe('the Foundations audit, 8 Dec 2026', () => {
     expect(larder.ordinary).toHaveLength(1);
     expect(larder.protectedGu.map((p) => p.why).join()).toContain('swarm');
     expect(larder.lines.find((l) => l.itemId === food)!.eaters).toHaveLength(1);
+    // The Gu page's older figures follow the same rule: the tended one is off the daily bill, the
+    // other's food lasts as long as the larder says, and the tended one never runs out.
+    const bill = dailyUpkeep(g.state).find((x) => x.itemId === food)!;
+    expect(bill.qty).toBe(larder.lines.find((l) => l.itemId === food)!.perDay);
+    const tendedGu = g.state.gu.held.find((x) => x.uid === second)!;
+    const otherGu = g.state.gu.held.find((x) => x.uid !== second)!;
+    expect(daysOfFood(g.state, tendedGu)).toBe(Infinity);
+    expect(daysOfFood(g.state, otherGu)).toBe(larder.lines.find((l) => l.itemId === food)!.days);
 
     // At Unity none can die: every Gu protected, and the Overview says it only sleeps.
     g.state.raceLife.swarm.tend = null;

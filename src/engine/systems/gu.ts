@@ -268,14 +268,16 @@ export function hungriestGu(state: GameState): { name: string; days: number; can
 /** How many days of food you actually have for each Gu, so the bill is visible in advance. */
 export function daysOfFood(state: GameState, inst: GuInstance): number {
   if (!guDef(inst)) return 0;
+  // A Gu the swarm tends eats nothing of yours, so its food never runs out, and the day charges
+  // nothing for it: it is left out of the others' bill too (roadmap stage 63).
+  if (guTended(state, inst.uid)) return Infinity;
   // Every Gu that eats the same thing eats from the same stack: counted once, not once each, and at
   // the bill the day really charges (the Gu Dao's saving included: review F15).
   const item = upkeepOf(inst, state).itemId;
-  const perDay = state.gu.held.filter((g) => guDef(g) && upkeepOf(g, state).itemId === item).reduce((sum, g) => sum + upkeepOf(g, state).qty, 0);
+  const perDay = state.gu.held.filter((g) => guDef(g) && !guTended(state, g.uid) && upkeepOf(g, state).itemId === item).reduce((sum, g) => sum + upkeepOf(g, state).qty, 0);
   return Math.floor(haveForCost(state, item) / perDay);
 }
 
-/** The whole daily bill, across everything you hold. */
 /**
  * If your Gu eat this item, what spending `spend` of it leaves them: what they eat a day and the
  * in-game days of food left after. Null when no Gu eats it. A pill batch that spends Spirit Grass
@@ -287,10 +289,11 @@ export function guFoodAfter(state: GameState, itemId: string, spend: number): { 
   return { perDay: bill.qty, days: Math.floor(Math.max(0, bill.have - spend) / bill.qty) };
 }
 
+/** The whole daily bill, across everything you hold: a Gu the swarm tends costs nothing (roadmap stage 63). */
 export function dailyUpkeep(state: GameState): { itemId: string; qty: number; have: number }[] {
   const totals = new Map<string, number>();
   for (const inst of state.gu.held) {
-    if (!guDef(inst)) continue;
+    if (!guDef(inst) || guTended(state, inst.uid)) continue;
     const need = upkeepOf(inst, state);
     totals.set(need.itemId, (totals.get(need.itemId) ?? 0) + need.qty);
   }
