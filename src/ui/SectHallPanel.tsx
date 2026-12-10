@@ -7,6 +7,7 @@ import { HallWorkView } from './HallWork';
 import { useSession } from './auth/useSession';
 import { ConfirmButton } from './components';
 import { useGame } from './useGame';
+import { HallLedger } from './FoundationsOnline'; // the Foundations audit, 8 Dec 2026
 
 /**
  * Sect halls (platform/sectHalls.ts): a sect that players run together. Found one from the sect you
@@ -191,6 +192,8 @@ function HallView({ hall, standing, work, busy, act }: { hall: MyHall; standing:
         {hall.motto && <span className="text-sm">“{hall.motto}”</span>}
       </div>
 
+      {/* What waits to be claimed, what was collected, yours beside the hall's (the Foundations audit, 8 Dec 2026). */}
+      <HallLedger standing={standing} work={work} myId={hall.members.find((m) => m.me)?.id ?? null} />
       {standing && <HallStandingView standing={standing} founder={hall.mine} busy={busy} act={act} />}
       {work && <HallWorkView work={work} busy={busy} act={act} />}
 

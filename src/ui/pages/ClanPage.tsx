@@ -47,6 +47,8 @@ import { Bar, ModifierList, PageHeader } from '../components';
 import { duration, pct, fmt, fmtInt } from '../format';
 import { DuelMatchup } from '../Power';
 import { useGame } from '../useGame';
+// Whose each asset is (the Foundations audit, 8 Dec 2026).
+import { HoldingTagLine } from '../FoundationsClanSect';
 import { useGo } from '../go';
 import { BloodlineSeal } from '../Finds';
 
@@ -91,6 +93,8 @@ function Family() {
     <>
       <div className="section-title">Your family</div>
       <section className="panel col mb-4" style={{ gap: 10 }}>
+        {/* Whose: your own, not the clan's (the Foundations audit, 8 Dec 2026). */}
+        {s.clan.children.length > 0 && <HoldingTagLine asset={{ kind: 'child' }} />}
         {due ? (
           <span>
             A child is on the way: in {Math.max(0, due.dueDay - today)} days of the world ({duration(Math.max(0, due.dueDay - today) * DAY_REAL_SEC)}).
@@ -433,6 +437,8 @@ function TradingHouse() {
             })}
           </ul>
         )}
+        {/* Whose: the clan's goods (the Foundations audit, 8 Dec 2026). */}
+        {s.clan.caravans.length > 0 && <HoldingTagLine asset={{ kind: 'caravan' }} />}
         <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
           <TownSelect label="To" value={to} onChange={setTo} exclude={s.clan.seat} />
           <label className="row text-sm" style={{ gap: 6 }}>
@@ -495,6 +501,8 @@ function Towns() {
               <li key={t.id} className="spread text-sm">
                 <span>
                   🏯 {townOf(t.id).name}, {t.bought ? 'bought outright' : `taken from the ${SECT_BY_ID[townHolder(t.id)!].name}`}
+                  {/* Whose: clan property (the Foundations audit, 8 Dec 2026). */}
+                  <HoldingTagLine asset={{ kind: 'town', bought: t.bought }} />
                 </span>
                 <span className="muted">
                   {townTribute(s, t.id).toLocaleString()} a day{t.bought ? '' : comesToRetake(s, townHolder(t.id)!) ? ` · holds ${pct(holdChance(s, t.id))}` : ` · the ${SECT_BY_ID[townHolder(t.id)!].name} answers to your sect and will not come for it`}
@@ -512,6 +520,8 @@ function Towns() {
                 <strong>
                   {t.name}, held by the {SECT_BY_ID[townHolder(t.id)!].name}
                 </strong>
+                {/* Whose: the sect's, until stormed (the Foundations audit, 8 Dec 2026). */}
+                <HoldingTagLine asset={{ kind: 'sectTown', townId: t.id }} />
                 <span className="text-sm muted">Its commander, against you and your family:</span>
                 <DuelMatchup me={familyDuelStats(game)} them={g[2].stats} />
                 <div>
@@ -553,7 +563,7 @@ function TownDeals() {
     <details className="col stack-1">
       <summary className="muted text-sm">Buy or rent a town</summary>
       <span className="faint text-xs">
-        Bought, a town is the clan’s for good, and no sect comes for it. Rented, it pays its tribute and runs a caravan for a month, with no prestige in it.
+        Bought, a town is the clan’s for the rest of this life, and no sect comes for it. Rented, it pays its tribute and runs a caravan for a month, with no prestige in it.
       </span>
       {towns.map((t) => {
         const lease = (s.clan.leases ?? []).find((l) => l.id === t.id);

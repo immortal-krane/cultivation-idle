@@ -8,6 +8,7 @@ import { session } from '../platform/session';
 import { useSession } from './auth/useSession';
 import { fmt, pct } from './format';
 import { useGame } from './useGame';
+import { OpponentTag } from './FoundationsOnline'; // the Foundations audit, 8 Dec 2026
 
 /**
  * Players' sects, ranked by what they can field, and a bout a day against one in your own tier of
@@ -101,9 +102,13 @@ export function SectRanking() {
             return (
               <section key={`${e.user_id}:${e.slot}`} className="card">
                 <div className="spread wrap">
-                  <strong>
-                    {i + 1}. {e.name}
-                  </strong>
+                  <span>
+                    <strong>
+                      {i + 1}. {e.name}
+                    </strong>
+                    {/* A real player's sect, fought as last published (the Foundations audit, 8 Dec 2026). */}
+                    <OpponentTag kind="snapshot" />
+                  </span>
                   <span className="gold text-sm">⚔ {fmt(Number(e.might))}</span>
                 </div>
                 <span className="muted text-sm">

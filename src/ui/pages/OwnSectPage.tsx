@@ -1,5 +1,6 @@
 import { chancePct } from '../oddsText';
 import { OnFootNote } from '../OnFootNotes'; // the Foundations audit, 8 Dec 2026
+import { DispatchNote, FieldNote, RosterSummary, SectFirstStep } from '../SectFirstStep'; // the Foundations audit, 8 Dec 2026: first order, roster at a glance, what a dispatch leaves at the gate
 import { Fragment, lazy, useState } from 'react';
 import { campaignBlocker, campaignMight, campaignOdds, lowerRealmsShut, outerRoom, realmDefence, SCRIPTURE_EVERY, workedRealms } from '../../engine/systems/lowerRealms';
 import { OUTER_BANDS, LOWER_REALMS_TOTAL } from '../../data/lowerRealms';
@@ -276,6 +277,8 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
       )}
 
       <SectRequest />
+      {/* the Foundations audit, 8 Dec 2026: the founder's first concrete order, one line and one button. */}
+      <SectFirstStep />
 
       <div className="two-col mb-4">
         <section className="panel col">
@@ -654,6 +657,8 @@ function Errand({ uid }: { uid: number }) {
         </button>
       </div>
       {c.blocker && <span className="muted text-sm">{c.blocker}</span>}
+      {/* the Foundations audit, 8 Dec 2026: what sending them leaves at the gate. */}
+      {!c.blocker && <DispatchNote uids={[uid]} kind={c.kind as ErrandKind} />}
       {i === last && repeat}
     </div>
   );
@@ -808,6 +813,8 @@ function Disciples() {
   return (
     <div className="grid">
       {gate}
+      {/* the Foundations audit, 8 Dec 2026: the roster by duty, by who is away, and by who needs you. */}
+      <RosterSummary />
       <SendSeveral />
       {list.map((d) => {
         const grade = ROOT_GRADES[d.grade];
@@ -1025,6 +1032,8 @@ function SixSects() {
               {/* Only what is not plain from the card itself: when the next strike can go, or that a
                   gift has gone today. (What an alliance needs is said once, above.) */}
               {r.pact === 'war' && strike && <span className="muted text-sm">{strike}</span>}
+              {/* the Foundations audit, 8 Dec 2026: who a strike takes, and that the gate keeps its guards. */}
+              {r.pact === 'war' && !strike && <FieldNote kind="strike" />}
               {r.pact !== 'war' && r.giftDay === Math.floor(s.time.worldSec / DAY_REAL_SEC) && <span className="muted text-sm">A gift went to them today.</span>}
             </section>
           );
@@ -1083,6 +1092,8 @@ function LowerRealms() {
           March on the next ({pct(campaignOdds(s, game))})
         </button>
         {blocked && <span className="faint text-sm">{blocked}</span>}
+        {/* the Foundations audit, 8 Dec 2026: who marches, and what the gate keeps. */}
+        {!blocked && <FieldNote kind="campaign" />}
         {said && <span role="status">{said}</span>}
       </section>
     </div>
@@ -1152,6 +1163,8 @@ function Veins() {
           <span>Taken / lost / held</span>
           <span>{s.veins.seized} / {s.veins.lost} / {s.veins.defended}</span>
         </div>
+        {/* the Foundations audit, 8 Dec 2026: who an assault takes, and what it can cost. */}
+        <FieldNote kind="assault" />
         <span className="muted text-sm">
           Might comes from the Guardian Formation, every disciple on guarding duty, and you. Every vein
           you already hold ties down part of it, so taking a second is harder than taking the first.
@@ -1266,6 +1279,8 @@ function SendSeveral() {
             </button>
           </div>
         )}
+        {/* the Foundations audit, 8 Dec 2026: forces committed and what is left defending. */}
+        {live.length > 0 && c && <DispatchNote uids={live} kind={c.kind as ErrandKind} />}
         <span className="faint text-xs">Their duties at home pause while they are away, as for one.</span>
         {said && (
           <span className="faint text-xs" role="status">

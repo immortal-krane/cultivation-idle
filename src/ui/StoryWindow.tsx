@@ -13,6 +13,8 @@ import { useDialogFocus } from './useDialogFocus';
 import { useGame } from './useGame';
 import './story.css';
 import { deedOfKarma, deedOutlookLine } from '../engine/systems/natures';
+// The Foundations audit, 8 Dec 2026: a scene recalls the answers it hangs on.
+import { StoryRecall } from './StoryRecall';
 
 /**
  * The story, one beat at a time (data/story.ts), as a page of a painted book (the story rework,
@@ -201,6 +203,8 @@ export function StoryScene({
         </figure>
         <div className="story-text" ref={text} tabIndex={-1}>
           <div className="story">
+            {/* The earlier answers this scene hangs on (the Foundations audit, 8 Dec 2026). */}
+            <StoryRecall beat={beat} view={v} />
             <div className={`story-lines story-${beat.mark}`} aria-live="polite">
               {play && played && !fight && play.at === 0 && <p className="story-outcome">{fillView(v, play[played])}</p>}
               {lines.slice(0, visible).map((l, i) => (

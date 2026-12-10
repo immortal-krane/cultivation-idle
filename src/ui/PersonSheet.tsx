@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { geniusEdge } from '../data/cast';
 import { PATHS } from '../data/combat';
-import { affinityStage, COMPANION_BY_ID } from '../data/companions';
+import { COMPANION_BY_ID } from '../data/companions';
 import { ELEMENT_INFO, ROOT_GRADES } from '../data/roots';
 import { relationLabel, RIVAL_BY_ID } from '../data/rivals';
 import { GENDER_INFO } from '../data/pronouns';
 import { personBeast, personGear } from '../engine/systems/cast';
-import { affinity, companionRealmLabel, companionStats, FEAT_STRENGTH } from '../engine/systems/companions';
+import { companionRealmLabel, companionStats, FEAT_STRENGTH } from '../engine/systems/companions';
 import { playerDuelStats, rivalLine } from '../engine/systems/rivals';
 import { Portrait } from './art/Portrait';
 import { Modal } from './components';
@@ -14,6 +14,9 @@ import { DuelMatchup, PowerCompare } from './Power';
 import { duelSide } from './powerTone';
 import { useGame } from './useGame';
 import { FEATS_COUNTED } from '../data/deeds';
+import { WhoKnowsYouNote } from './WhoKnowsYou'; // the Foundations audit, 8 Dec 2026
+// The Foundations audit, 8 Dec 2026: one place per person for now, waiting and next.
+import { PersonNext } from './PersonNext';
 
 /**
  * A page for each person you meet (the cast pass, 2026-10-19): where they stand, what they are, what
@@ -42,7 +45,6 @@ function PersonSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const them = companionStats(s, id);
   const gear = personGear(s, id);
   const beast = personBeast(s, id);
-  const aff = affinity(s, id);
   const rival = def.kind === 'rival' ? s.rivals[id] : null;
   const el = def.element ? ELEMENT_INFO[def.element] : null;
   return (
@@ -96,11 +98,10 @@ function PersonSheet({ id, onClose }: { id: string; onClose: () => void }) {
       <DuelMatchup me={me} them={them} />
       <PowerCompare mine={duelSide(me)} theirs={duelSide(them)} name={def.name} />
       <div className="section-title">Between you</div>
+      {/* Where you stand, what waits, what opens next (the Foundations audit, 8 Dec 2026). */}
+      <PersonNext id={id} />
       <div className="kv text-sm">
-        <span>Affinity</span>
-        <span>
-          {affinityStage(aff).name} ({Math.round(aff)})
-        </span>
+        {/* Affinity's stage and number lead the Now row above (the Foundations audit, 8 Dec 2026). */}
         {rival && (
           <>
             <span>Relationship</span>
@@ -127,6 +128,8 @@ function PersonSheet({ id, onClose }: { id: string; onClose: () => void }) {
           </>
         )}
       </div>
+      {/* Who knows you here, and as whom: the Foundations audit, 8 Dec 2026. */}
+      <div className="mt-2"><WhoKnowsYouNote personId={id} /></div>
       {rival && RIVAL_BY_ID[id] && <p className="muted text-sm mt-2">{rivalLine(s, RIVAL_BY_ID[id])}</p>}
     </Modal>
   );

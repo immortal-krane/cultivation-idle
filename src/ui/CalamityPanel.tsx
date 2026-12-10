@@ -10,6 +10,7 @@ import { Bar } from './components';
 import { CalamityLabels } from './FoundationsWorld'; // the Foundations audit, 8 Dec 2026
 import { duration, fmt } from './format';
 import { useGame } from './useGame';
+import { OpponentTag } from './FoundationsOnline'; // the Foundations audit, 8 Dec 2026
 
 /**
  * Heaven's Calamity (data/heavenBoss.ts, platform/calamity.ts): the week's foe every signed-in player
@@ -99,6 +100,8 @@ export function CalamityPanel({ habit }: { habit: (h: 'venomTide' | 'stoneShell'
         <div className="spread">
           <h3>
             {form.icon} {form.name}
+            {/* One foe for every player (the Foundations audit, 8 Dec 2026). */}
+            <OpponentTag kind="shared" />
           </h3>
           <span className="tag">Heaven’s Calamity</span>
         </div>

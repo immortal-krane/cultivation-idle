@@ -23,6 +23,7 @@ import { chancePct } from './oddsText';
 import { useGame } from './useGame';
 import { maskShut } from '../engine/systems/maskFace';
 import type { ReactNode } from 'react';
+import { WhoKnowsYouNote } from './WhoKnowsYou'; // the Foundations audit, 8 Dec 2026
 
 /** What a mask is, said where it is put on (docs/MASK-IDENTITY-PLAN.md). */
 const MASK_TERMS =
@@ -131,6 +132,8 @@ export function YourNamePanel() {
       )}
       <div className="col text-sm" style={{ gap: 4 }}>
         <strong>A mask</strong>
+        {/* Under which name this land knows what you do: the Foundations audit, 8 Dec 2026. */}
+        <WhoKnowsYouNote />
         {mask && !mask.exposed ? (
           <>
             <span className={maskOn(s) ? 'jade' : 'faint'}>
@@ -176,6 +179,8 @@ export function TownAnswers() {
   return (
     <section className="panel col stack-2" data-focus="town-answers">
       <strong>Here you are {wordsFor(words)}</strong>
+      {/* Your own name or a mask's, said in town: the Foundations audit, 8 Dec 2026. */}
+      <WhoKnowsYouNote />
       {offer && (
         <div className="spread wrap text-sm">
           <span>

@@ -38,6 +38,8 @@ import { Portrait } from '../art/Portrait';
 import { Bar, ConfirmButton, Modal, PageHeader, SteadySelect } from '../components';
 import { fmt, pct, fmtInt } from '../format';
 import { useGame } from '../useGame';
+import { OpponentTag } from '../FoundationsOnline'; // the Foundations audit, 8 Dec 2026
+import { WhoKnowsYouNote } from '../WhoKnowsYou'; // the Foundations audit, 8 Dec 2026
 import { useSettings } from '../../platform/settings';
 import { DuelPlaybackChoice, DuelReplay, DuelRules, type DuelShow } from '../DuelReplay';
 import { deedOutlookLine } from '../../engine/systems/natures';
@@ -316,6 +318,8 @@ function PendingChallenge({ onMessage, onDuel }: { onMessage: (m: string) => voi
       </p>
       {/* Who, what a win gets, what a loss costs, on their terms: the Foundations audit, 8 Dec 2026. */}
       <BoutStakes kind={pending.stake} rivalId={pending.rivalId} answering />
+      {/* Who knows you, and as whom, before you answer: the Foundations audit, 8 Dec 2026. */}
+      <WhoKnowsYouNote personId={pending.rivalId} />
       {lethal && (
         <p className="text-sm">
           They named the terms, so winning costs you no favour with them. Lose, and your cultivation is set back and you are injured for a while. Or
@@ -460,7 +464,7 @@ function SteleBoard({ onDuel }: { onDuel: (d: DuelShow) => void }) {
                   <PowerTag power={match ? match.theirs : myPower} mine={match ? match.mine : myPower} you={!rival} />
                 </span>
               </div>
-              {rival && <span className="muted text-xs">{rival.title}</span>}
+              {rival && <span className="muted text-xs">{rival.title}{/* No player behind them (the Foundations audit, 8 Dec 2026). */}<OpponentTag kind="npc" /></span>}
               {rival && surging(s, rival.id) && <span className="warning-text text-xs">Out of seclusion, a step past you</span>}
               {rival && grudgeMult(s, rival.id) > 1 && (
                 <span className="faint text-xs">Trained for the rematch: {pct(grudgeMult(s, rival.id) - 1)} stronger since you last beat them</span>

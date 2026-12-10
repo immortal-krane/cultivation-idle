@@ -30,6 +30,8 @@ import { availableScriptures, currentSect, joinRequirements, knowsScripture, lea
 import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
+// The next rank's preview and the price of leaving (the Foundations audit, 8 Dec 2026).
+import { LeavingPrice, NextRankPreview } from '../FoundationsClanSect';
 import './cultivation.css';
 import { PageGlyph } from '../art/Art';
 import { SectEmblem } from '../art/SectEmblem';
@@ -400,6 +402,8 @@ function MemberView({ sect }: { sect: SectDef }) {
                   ))}
                 </ul>
                 {gains && <div className="muted text-sm">It gives: {gains.join('; ')}.</div>}
+                {/* What the next rank opens and still takes (the Foundations audit, 8 Dec 2026). */}
+                <NextRankPreview />
                 <button className={promo.every((r) => r.met) ? 'primary' : ''} disabled={!promo.every((r) => r.met)} onClick={() => game.promoteInSect()}>
                   Request promotion
                 </button>
@@ -460,6 +464,8 @@ function MemberView({ sect }: { sect: SectDef }) {
                 gates stay shut behind you, as for every disciple who ascends.
               </span>
             )}
+            {/* Whose your standing is, and the price of going (the Foundations audit, 8 Dec 2026). */}
+            <LeavingPrice />
             <ConfirmButton
               className={leavesWithBlessing(game.state) ? '' : 'danger'}
               question={

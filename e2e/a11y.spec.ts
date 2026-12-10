@@ -36,15 +36,13 @@ async function createCharacter(page: Page) {
   await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
 
   // Before anything else on the creation screen: the story's opening scene, the first thing anybody
-  // sees, so audited and not trusted. Then how much to show, and the creation screen itself (its
-  // tour was taken out, 2026-11-19: the four steps name themselves).
+  // sees, so audited and not trusted. Then the creation screen itself (its tour was taken out,
+  // 2026-11-19: the four steps name themselves). How much to show is no longer asked here: the
+  // game asks it later, once there is something to show (the Foundations audit, 8 Dec 2026).
   await expect(page.locator('.story-stage')).toBeVisible();
   await audit(page, 'opening story scene');
   await readStory(page);
-  const picker = page.getByRole('button', { name: /^Continue with/ });
-  await expect(picker).toBeVisible();
-  await audit(page, 'detail question');
-  await picker.click();
+  await expect(page.getByRole('button', { name: /^Continue with/ })).toHaveCount(0);
   await expect(page.locator('.spotlight')).toHaveCount(0);
   await audit(page, 'character creation');
 

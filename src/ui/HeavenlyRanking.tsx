@@ -14,6 +14,7 @@ import { cardOfRanking } from '../data/profileCard';
 import { ProfileCard } from './ProfileCard';
 import { RankedBoard } from './RankedBoard';
 import { useGame } from './useGame';
+import { OpponentTag } from './FoundationsOnline'; // the Foundations audit, 8 Dec 2026
 
 /**
  * The Heavenly Ranking (systems/heavenlyRanking.ts, platform/heavenlyRanking.ts): real players on
@@ -249,6 +250,8 @@ export function HeavenlyRanking() {
                       </span>
                     )}
                     {e.title && <span className="muted text-sm"> · {e.title}</span>}
+                    {/* A real player, fought as their saved build (the Foundations audit, 8 Dec 2026). */}
+                    {!mine && <OpponentTag kind="snapshot" />}
                   </span>
                   <span className="gold text-sm">{valueOf(e)}</span>
                 </div>

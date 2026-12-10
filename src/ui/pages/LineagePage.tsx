@@ -37,6 +37,7 @@ import { cameFromFor, setCameFrom } from '../cameFrom';
 import { GiftPicker } from '../GiftPicker';
 import { GATHERING_BOUTS, gatheringBlocker, gatheringChance, type GatheringResult } from '../../engine/systems/discipleGathering';
 import { discipleKey, isHeld } from '../../engine/systems/natures';
+import { LineageFirstStep } from '../LineageFirstStep'; // the Foundations audit, 8 Dec 2026
 
 export function LineagePage() {
   const game = useGame();
@@ -77,6 +78,8 @@ export function LineagePage() {
           <span>{message}</span>
         </section>
       )}
+      {/* The first action you qualify for, and teaching when it opens: the Foundations audit, 8 Dec 2026. */}
+      <LineageFirstStep onMessage={setMessage} />
 
       {/* Who to see now first, the history after (the UI review, 2026-12-09): a cultivator past
           every master leads with the disciples at the door; anyone else with a master to find or

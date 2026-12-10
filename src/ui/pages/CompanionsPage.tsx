@@ -55,6 +55,7 @@ import { Portrait } from '../art/Portrait';
 import { GENDER_INFO, pronouns } from '../../data/pronouns';
 import { PageGlyph } from '../art/Art';
 import { PersonButton } from '../PersonSheet';
+import { PersonNext } from '../PersonNext'; // the Foundations audit, 8 Dec 2026
 import { DAY_REAL_SEC } from '../../data/time';
 import { REGION_MAP_BY_ID } from '../../data/map';
 import { OUTING_DAYS } from '../../data/companionAsks';
@@ -395,6 +396,8 @@ export function CandidateCard({ def, courtable = true }: { def: CompanionDef; co
       <div className="muted text-sm">
         {def.title} · {def.kind === 'rival' ? 'Rival' : 'Wanderer'}
       </div>
+      {/* What waits on you, else what opens next (the Foundations audit, 8 Dec 2026). */}
+      <PersonNext id={def.id} compact />
       <div className="kv text-sm detail-2">
         <span>Cultivation</span>
         <span>{companionRealmLabel(s, def.id)}</span>
