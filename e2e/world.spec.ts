@@ -251,7 +251,8 @@ test.describe('the world', () => {
     // the top, which scrolls it into view. So the sheet snapped back to the top a tick after every
     // scroll and nothing below the first screen of a town could be reached.
     await openPlace(page, saveIn('azureFoothills'), /^Cloudrest Town/);
-    const sheet = page.getByRole('dialog', { name: 'Cloudrest Town' });
+    // The dialog's frame holds still and its body scrolls under the heading (c69efe1).
+    const sheet = page.getByRole('dialog', { name: 'Cloudrest Town' }).locator('.modal-body').first();
     const top = () => sheet.evaluate((el) => el.scrollTop);
     const room = await sheet.evaluate((el) => el.scrollHeight - el.clientHeight);
     expect(room, 'the town fits on one screen, so this proves nothing').toBeGreaterThan(400);
