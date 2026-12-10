@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { REGION_MAP, REGION_MAP_BY_ID } from '../data/map';
 import { SETTLEMENT_BY_REGION } from '../data/settlements';
 import { angleDelta, inside, pushOut, step, type Ground, type Held, type Solid } from './controller';
-import { siteFor, type Piece, type Site } from './site';
+import { builtReach, meets, siteFor, type Piece, type Site } from './site';
 import { alongSegment, heightAt, slopeAt, WALK_RADIUS } from './terrain';
 
 /** Within a deck's footprint: a pier, or a bridge (water.ts), where you stand above the ground. */
@@ -94,12 +94,14 @@ describe.each(REGIONS)('%s', (id) => {
   it('never builds one thing on top of another', () => {
     const built = site.pieces.filter((p) => BUILT.includes(p.kind));
     const clashes: string[] = [];
-    for (let i = 0; i < built.length; i++) for (let j = i + 1; j < built.length; j++) if (overlaps(built[i], built[j])) clashes.push(`${built[i].kind}@${built[i].x},${built[i].z} / ${built[j].kind}@${built[j].x},${built[j].z}`);
+    for (let i = 0; i < built.length; i++) for (let j = i + 1; j < built.length; j++) if (!meets(built[i], built[j]) && overlaps(builtReach(built[i]), builtReach(built[j]))) clashes.push(`${built[i].kind}@${built[i].x},${built[i].z} / ${built[j].kind}@${built[j].x},${built[j].z}`);
     expect(clashes).toEqual([]);
   });
 
   it('stands its buildings on level ground', () => {
-    for (const p of site.pieces.filter((q) => BUILT.includes(q.kind) && q.kind !== 'boat')) {
+    // (What lies sunk in the land as it fell, a leviathan's bones or a rock spire, has no level ground
+    // of its own; nor does a house on stilts over the water, whose posts reach the bed wherever it is.)
+    for (const p of site.pieces.filter((q) => BUILT.includes(q.kind) && q.kind !== 'boat' && !q.sunk && !q.stilts)) {
       for (const c of corners(p)) expect(Math.abs(heightAt(site.land, c.x, c.z) - p.y), `${p.kind} at ${p.x}, ${p.z} hangs over a slope`).toBeLessThan(1.2);
     }
   });
@@ -123,9 +125,14 @@ describe.each(REGIONS)('%s', (id) => {
       return;
     }
     expect(site.sect?.id).toBe(heldBy);
-    // Its gate, or for a seat built from the world map the gate hall that is its way in.
-    expect(site.pieces.some((p) => (p.kind === 'gate' || p.model === 'gateHall') && p.sect === heldBy)).toBe(true);
-    expect(site.sect!.y, 'the sect is not above the town').toBeGreaterThan(heightAt(site.land, 0, 0) + 5);
+    // Its gate, or for a seat built from the world map the hall that carries its name: the gate hall
+    // that is its way in, or the main hall behind a gate you only pass through.
+    expect(site.pieces.some((p) => (p.kind === 'gate' || p.kind === 'hall') && p.sect === heldBy)).toBe(true);
+    // Up on its plateau, except a seat the map paints on an island in its own water (the Blood Moon
+    // Palace) or inside its city's wall, on the rock the whole city stands on (Cinderforge's Black Keep).
+    const island = id === 'blackwindMarsh';
+    const inCity = id === 'emberWastes';
+    expect(site.sect!.y, 'the sect is not above the town').toBeGreaterThan(heightAt(site.land, 0, 0) + (island ? 0 : inCity ? -0.5 : 5));
   });
 
   it('grades its roads gently enough to walk', () => {
@@ -169,8 +176,10 @@ describe.each(REGIONS)('%s', (id) => {
     expect(slopeAt(site.land, site.spawn.x, site.spawn.z)).toBeLessThan(0.1);
   });
 
-  it('can be walked from where you arrive, through the town, up to the sect’s courtyard', () => {
-    const g: Ground = { height: (x, z) => heightAt(site.land, x, z), waterLevel: site.land.waterLevel, lava: site.land.lava, solids: site.solids };
+  it('can be walked from where you arrive, through the town, up to the sect’s courtyard', async () => {
+    // Standing on the decks as the walk does: Cinderforge is reached over its bridge.
+    const { standHeight } = await import('./walker');
+    const g: Ground = { height: (x, z) => standHeight(site, x, z), waterLevel: site.land.waterLevel, lava: site.land.lava, solids: site.solids };
     let m = { x: site.spawn.x, y: g.height(site.spawn.x, site.spawn.z), z: site.spawn.z, vx: 0, vz: 0, vy: 0, facing: site.spawn.facing, grounded: true };
     let next = 0;
     const held: Held = { forward: 1, right: 0, sprint: true, jump: false };
@@ -247,8 +256,9 @@ describe('the harbour', () => {
   it('has a pier you can walk out along, standing on its deck above the water', async () => {
     const { Walker } = await import('./walker');
     const site = siteFor('leviathanCoast');
-    const pier = site.pieces.find((p) => p.kind === 'pier')!;
-    const deck = site.decks[0];
+    // The harbour's own pier, not one the map lays out across the flats (an outskirts piece, with an id).
+    const pier = site.pieces.find((p) => p.kind === 'pier' && !p.id)!;
+    const deck = site.decks.find((d) => Math.hypot(d.x - pier.x, d.z - pier.z) < 0.01)!;
     expect(pier && deck).toBeTruthy();
     // The far end of the pier is over deep water.
     const endX = pier.x + Math.sin(pier.rot) * (pier.d / 2 - 1);

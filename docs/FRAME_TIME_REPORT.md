@@ -226,3 +226,16 @@ branch's starting point built beside it and run in the same hour, turn about.
 | 2026-12-05 | browser, for the Unity comparison | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1549 | 4.7 | 20.4 | 35.4 | 138 | 7.2% | 1.6% |
 | 2026-12-05 | browser, for the Unity comparison | blackwindMarsh | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1071 | 8.6 | 37.9 | 64.3 | 80 | 11.6% | 6.0% |
 | 2026-12-05 | browser, for the Unity comparison | blackwindMarsh | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1537 | 4.0 | 26.2 | 35.0 | 114 | 14.6% | 1.4% |
+| 2026-12-09 | before larger world | redDust | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1387 | 12.6 | 17.3 | 27.0 | 83 | 6.3% | 0.6% |
+| 2026-12-09 | before larger world | redDust | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2227 | 4.9 | 18.8 | 32.8 | 128 | 12.3% | 0.9% |
+| 2026-12-09 | before larger world | redDust | fuller, without ink | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1711 | 9.8 | 14.3 | 24.8 | 103 | 1.8% | 0.5% |
+| 2026-12-09 | before larger world | redDust | fuller, without mirror | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1489 | 8.3 | 27.7 | 47.8 | 87 | 17.4% | 2.7% |
+| 2026-12-09 | before larger world | redDust | fuller, without shadows | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1577 | 11.0 | 15.4 | 24.5 | 91 | 2.6% | 0.5% |
+| 2026-12-09 | before larger world | redDust | fuller, without small | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1527 | 11.4 | 15.4 | 20.9 | 92 | 3.2% | 0.5% |
+| 2026-12-09 | before larger world | redDust | fuller, without people | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1611 | 10.8 | 15.0 | 18.7 | 97 | 2.2% | 0.4% |
+| 2026-12-09 | before larger world | redDust | fuller, without weather | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1470 | 11.8 | 15.9 | 26.6 | 88 | 3.7% | 0.3% |
+| 2026-12-09 | before larger world | redDust | fuller, without forest | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1604 | 10.5 | 14.9 | 18.9 | 97 | 2.2% | 0.3% |
+| 2026-12-09 | ground tiles, fog cull, building patches | redDust | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1651 | 9.5 | 14.1 | 28.6 | 98 | 2.5% | 0.7% |
+| 2026-12-09 | ground tiles, fog cull, building patches | redDust | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 2498 | 4.7 | 17.5 | 25.3 | 141 | 8.2% | 0.6% |
+| 2026-12-09 | ground tiles, fog cull, building patches | azureFoothills | fuller | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 897 | 10.9 | 17.8 | 45.4 | 80 | 7.1% | 1.4% |
+| 2026-12-09 | ground tiles, fog cull, building patches | azureFoothills | lighter | ANGLE (AMD, AMD Radeon 780M Graphics (0x00001900) Direct3D11 vs_5_0 ps_5_0, D3D11) | 1596 | 5.6 | 11.2 | 26.3 | 141 | 2.8% | 0.6% |

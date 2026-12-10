@@ -1,6 +1,20 @@
 import ANCHOR_DATA from './buildingAnchors.json';
 import cloudrest from './towns/cloudrest.json';
 import willowmere from './towns/willowmere.json';
+import blackwindMarshOut from './outskirts/blackwindMarsh.json';
+import cloudpiercerOut from './outskirts/cloudpiercer.json';
+import emberWastesOut from './outskirts/emberWastes.json';
+import fallenBattlefieldOut from './outskirts/fallenBattlefield.json';
+import frostpeakOut from './outskirts/frostpeak.json';
+import ghostlightFensOut from './outskirts/ghostlightFens.json';
+import kunlunOut from './outskirts/kunlun.json';
+import leviathanCoastOut from './outskirts/leviathanCoast.json';
+import mirageSandsOut from './outskirts/mirageSands.json';
+import redDustOut from './outskirts/redDust.json';
+import soulValleyOut from './outskirts/soulValley.json';
+import southernWildsOut from './outskirts/southernWilds.json';
+import thousandIslesOut from './outskirts/thousandIsles.json';
+import venomJungleOut from './outskirts/venomJungle.json';
 
 /**
  * A town laid out by hand (docs/3D-WORLD-PLAN.md, stage 62): one file per town in `towns/`, the one
@@ -36,6 +50,14 @@ export interface TownBuilding extends Stood {
   model?: string;
   /** Its plot, across and front to back, where it is not its type's own: metres as built. */
   size?: [number, number];
+  /** What the heads-up display calls the ground round it, where it is a place of its own (a fortress's keep). */
+  name?: string;
+  /** An arch you walk through, not a building: half the width of its way through, stone either side. */
+  through?: number;
+  /** Stands in the water by design: on its own island of raised ground, or on stilts over it (no ground raised). */
+  inWater?: 'island' | 'stilts';
+  /** Metres over the town's ground its own ground stands, where it is not the land's: the Star Halls up level with the Nine Star gate. */
+  ground?: number;
 }
 /** Water the map paints: a river's line, half its bed's width and how far its banks run up. A race is a mill's own narrow channel. */
 export interface TownRiver {
@@ -63,14 +85,26 @@ export interface TownStop {
   z: number;
   r: number;
 }
-/** Something that is not a building: a pier out over the water, a boat, the mill's great wheel, a planted tree, a prop. */
+/** Something that is not a building: a pier out over the water, a boat, the mill's great wheel, a planted tree, a prop, a low wall round a courtyard. */
 export interface TownExtra extends Stood {
-  kind: 'pier' | 'boat' | 'millWheel' | 'tree' | 'prop';
+  kind: 'pier' | 'boat' | 'millWheel' | 'tree' | 'prop' | 'wall' | 'bridge';
   /** A tree's or a prop's model. */
   model?: string;
-  /** A pier's length; a tree's size beside its model's own. */
+  /** A pier's or a wall's length; a tree's size beside its model's own. */
   length?: number;
   scale?: number;
+  /** A wall's height in storeys, where it is not a low garden wall: a fortress's curtain is 2 or 3. */
+  storeys?: number;
+  /**
+   * A bridge over a gorge (site.ts): from `a` to `b`, level with the town's ground, `width` wide,
+   * laid as spans of its model `span` metres long; a road along it is carried, not built up under it.
+   */
+  a?: [number, number];
+  b?: [number, number];
+  width?: number;
+  span?: number;
+  /** A bridge's or a prop's name, where it is a place of its own: the heads-up display names it as you reach it. */
+  name?: string;
 }
 /** Ground kept for the Steam game's fuller districts: nothing of the first release is built on it. */
 export interface TownReserve {
@@ -113,6 +147,8 @@ export interface TownPlan {
   water?: { rivers: TownRiver[] };
   /** A road out drawn by the map, by the region it leads to: from the square to where the plain road begins. */
   ways?: Record<string, [number, number][]>;
+  /** The square paved, west, north, east and south edges, a kerb round it with gaps where lanes come in: each the side (n, s, e or w), where along it, and how wide. */
+  square?: { x0: number; z0: number; x1: number; z1: number; gaps: [string, number, number][] };
   /** Paths that lead nowhere else: down to a landing, along a bank. */
   paths?: TownLane[];
   bridges?: TownBridge[];
@@ -125,6 +161,36 @@ export interface TownPlan {
 
 const PLANS = [cloudrest, willowmere] as unknown as TownPlan[];
 export const TOWN_PLANS: Record<string, TownPlan> = Object.fromEntries(PLANS.map((p) => [p.regionId, p]));
+
+/**
+ * What a region's map sheet paints round a town that is still laid by its size's rule (docs/map-sheets,
+ * MORTAL-LANDS-SHEETS.md): its hamlets, farmsteads, mills, manors and shrines, the fields and groves
+ * between them. One file per region in `outskirts/`, written like a town plan's buildings and extras
+ * (metres as built, the town's square at the origin). It also pins the gathering spots, landmarks,
+ * hunting grounds, secrets, farms and ponds where they stood before, since those are searched for
+ * clear of everything built and would otherwise wander.
+ */
+export interface Outskirts {
+  regionId: string;
+  note?: string;
+  pinned: NonNullable<TownPlan['pinned']>;
+  buildings: TownBuilding[];
+  extras?: TownExtra[];
+  /**
+   * Tracks the map draws out here (a ramp up onto a plateau, a way through a breach): each runs
+   * along the land as it lies at its points, so one from the meadow to a shelf climbs its cliff.
+   */
+  paths?: { id: string; points: [number, number][]; width: number; edition: Edition; heights?: number[]; stairs?: boolean }[];
+  /** Pools the map paints out here, filled with the region's own water: x, z and radius. */
+  lakes?: [number, number, number][];
+  /**
+   * A road out the map draws its own way, by the region it leads to: the points it runs through
+   * from the town's edge on its way to that region's road stone (site.ts, the wilds).
+   */
+  ways?: Record<string, [number, number][]>;
+}
+const OUTSKIRT_FILES = [blackwindMarshOut, cloudpiercerOut, emberWastesOut, fallenBattlefieldOut, frostpeakOut, ghostlightFensOut, kunlunOut, leviathanCoastOut, mirageSandsOut, redDustOut, soulValleyOut, southernWildsOut, thousandIslesOut, venomJungleOut] as unknown as Outskirts[];
+export const OUTSKIRTS: Record<string, Outskirts> = Object.fromEntries(OUTSKIRT_FILES.map((o) => [o.regionId, o]));
 
 /** How much bigger buildings are built than their plots are written (site.ts, BUILD_SCALE, which a test holds to this). */
 export const BUILT = 1.15;

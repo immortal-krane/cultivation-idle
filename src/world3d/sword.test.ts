@@ -122,14 +122,17 @@ describe('the carried sword', () => {
 });
 
 describe('the sword arts\' forms', () => {
-  it('belong to four real sword arts, and change nothing about them', async () => {
+  it('belong to five real sword arts, and change nothing about them', async () => {
     const { FORM_OF } = await import('./swordForms');
     const { TECHNIQUES } = await import('../data/combat');
     for (const id of Object.keys(FORM_OF)) {
       expect(TECHNIQUES[id], id).toBeDefined();
       expect(TECHNIQUES[id].path).toBe('jian');
     }
-    expect(Object.keys(FORM_OF)).toHaveLength(4);
+    expect(Object.keys(FORM_OF)).toHaveLength(5);
+    // Ten Thousand Swords keeps the column of light every art without a form has.
+    const { formFx } = await import('./swordForms');
+    expect(formFx('myriad', true)).toEqual([{ kind: 'cast', after: 0, at: 'target', colour: null }]);
   });
 
   it('give Plum Blossom five points, each with its petals, and the thrust a lunge', async () => {

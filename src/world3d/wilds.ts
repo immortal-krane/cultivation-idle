@@ -127,8 +127,18 @@ export function wayBearings(regionId: string): { to: string; bearing: number }[]
     }
     for (const w of ways) w.bearing = angleDelta(0, w.bearing);
   }
+  for (const w of ways) w.bearing = BEARING_OF[regionId]?.[w.to] ?? w.bearing;
   return ways;
 }
+
+/**
+ * A road out whose region's map draws it somewhere the rule above would not: in Blackwind Marsh the
+ * Blood Moon Palace stands north-west, where the Willowmere road would leave, so it leaves just east
+ * of the palace wall, north by north-west, as the map draws it (docs/map-sheets/blackwind-marsh.md).
+ */
+const BEARING_OF: Record<string, Record<string, number>> = {
+  blackwindMarsh: { willowmere: Math.atan2(-15, -110) },
+};
 
 /**
  * A road from the edge of the town out along a bearing: short straight lengths, each graded to
@@ -279,7 +289,8 @@ export function placeSpots(regionId: string, land: LandProfile & Shaped, solids:
       if (spot) return;
       const [x, z] = pinned[i];
       const others = kept.filter((k): k is { x: number; z: number } => !!k);
-      const free = pool.filter((p) => others.every((o) => Math.hypot(o.x - p.x, o.z - p.z) > 14));
+      // As far from every other spot as spots are kept apart everywhere (wilds.test.ts: 20 m).
+      const free = pool.filter((p) => others.every((o) => Math.hypot(o.x - p.x, o.z - p.z) > 21));
       free.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
       kept[i] = free[0] ?? { x, z };
     });
@@ -416,16 +427,18 @@ export interface Fall {
 }
 
 /** Which regions have a fall, and of what. The marsh and the battlefield are too flat for one. */
-export const FALLS: Record<string, { lava?: boolean; up?: boolean }> = {
-  // The foothills' falls come off the cliff inside the land (site.ts, Twin Falls), not down the rim.
-  frostpeak: {},
+export const FALLS: Record<string, { lava?: boolean; up?: boolean; at?: number }> = {
+  // The foothills', Frostpeak's, Kunlun's and Soul Valley's falls come off the cliff inside the land (site.ts, CLIFF_FALLS), not down the rim.
   venomJungle: {},
-  leviathanCoast: {},
+  // Leviathan Coast's comes down the north-west, the high falls at its river's head; the east is sea (docs/map-sheets/leviathan-coast.md, 8).
+  leviathanCoast: { at: Math.atan2(-60, -170) },
   emberWastes: { lava: true },
-  soulValley: { up: true },
-  kunlun: {},
+  // The Ghostlight Fens' is Mistfall, off the north cliffs above the fen (docs/map-sheets/ghostlight-fens.md, 8).
+  ghostlightFens: { at: Math.PI },
   cloudpiercer: {},
   southernWilds: {},
+  // Red Dust's comes down the cliffs below Kunlun, north-east, into its pool (docs/map-sheets/red-dust.md, 11).
+  redDust: { at: Math.atan2(89, -103) },
 };
 
 /**
@@ -436,9 +449,10 @@ export const FALLS: Record<string, { lava?: boolean; up?: boolean }> = {
 export function fallFor(regionId: string, land: LandProfile & Shaped, taken: number[]): Fall | null {
   const kind = FALLS[regionId];
   if (!kind) return null;
-  let best = 0;
+  const { at, ...look } = kind;
+  let best = at ?? 0;
   let bestGap = -1;
-  for (let a = -Math.PI; a < Math.PI; a += Math.PI / 90) {
+  for (let a = -Math.PI; at === undefined && a < Math.PI; a += Math.PI / 90) {
     const gap = Math.min(...taken.map((t) => Math.abs(angleDelta(a, t))));
     if (gap > bestGap) {
       bestGap = gap;
@@ -452,7 +466,7 @@ export function fallFor(regionId: string, land: LandProfile & Shaped, taken: num
     const z = Math.cos(best) * r;
     path.push({ x, y: heightAt(land, x, z) + 0.35, z });
   }
-  return { bearing: best, path, ...kind };
+  return { bearing: best, path, ...look };
 }
 
 

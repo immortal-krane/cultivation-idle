@@ -16,7 +16,11 @@ export type TreeModel =
   // so a wood of one kind is not one tree stamped a hundred times.
   | 'roundLeaf' | 'roundLeafTall' | 'twisted' | 'twistedTall' | 'greenPine' | 'greenPineTall' | 'bareTree' | 'bareTreeTall'
   // The twisted tree in the kit's own red leaves: the Kunlun highlands' faded red.
-  | 'redTwisted' | 'redTwistedTall';
+  | 'redTwisted' | 'redTwistedTall'
+  // Built in Blender (art/blender/props/datePalm.py): the palms round Ninewells' pool.
+  | 'datePalm'
+  // Built in Blender (art/blender/props/wisteria.py): the jungle's hanging purple trees.
+  | 'wisteria';
 
 /** How tall each stands at a scatter scale of 1, in metres (the shapes' pine is 6.8). */
 export const TREE_HEIGHT: Record<TreeModel, number> = {
@@ -38,6 +42,8 @@ export const TREE_HEIGHT: Record<TreeModel, number> = {
   bareTree: 6,
   bareTreeTall: 7.5,
   redTwisted: 6.5,
+  datePalm: 9,
+  wisteria: 7,
   redTwistedTall: 8,
 };
 
@@ -112,11 +118,12 @@ export const GROVE: Record<string, { model: TreeModel; share: number }[]> = {
     { model: 'roundLeaf', share: 0.15 },
     { model: 'roundLeafTall', share: 0.1 },
   ],
+  // Red maples and pines, as the map paints round the city (docs/map-sheets/red-dust.md, 9).
   redDust: [
-    { model: 'willow', share: 0.3 },
-    { model: 'plumBlossom', share: 0.2 },
-    { model: 'tallPine', share: 0.2 },
-    { model: 'roundLeaf', share: 0.3 },
+    { model: 'redTwisted', share: 0.3 },
+    { model: 'plumBlossom', share: 0.15 },
+    { model: 'tallPine', share: 0.3 },
+    { model: 'roundLeaf', share: 0.25 },
   ],
   kunlun: [
     { model: 'huangshanPine', share: 0.35 },

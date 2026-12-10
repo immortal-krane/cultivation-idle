@@ -1,0 +1,849 @@
+{
+  "regionId": "blackwindMarsh",
+  "note": "From its map sheet (docs/map-sheets, MORTAL-LANDS-SHEETS.md): what the sky view draws outside the town and the sect, placed clear of everything already there. Moved 2026-12-08 for the Moon Water and the Blood Moon Palace on its island: the Drowned Shrine and its offering jar to the lake’s south-east shore, the Oath Willow off the new bank, both hunting grounds to the lake’s south shore, seven gathering spots and the marsh cairn onto dry ground; two watchtowers in the new water taken away.",
+  "pinned": {
+    "spots": [
+      [
+        -7.37,
+        58.29
+      ],
+      [
+        -35.26,
+        -110.99
+      ],
+      [
+        105.09,
+        -53.02
+      ],
+      [
+        -68.55,
+        61.05
+      ],
+      [
+        21.44,
+        -39.41
+      ],
+      [
+        111.13,
+        25.26
+      ],
+      [
+        -79.06,
+        82.39
+      ],
+      [
+        53.81,
+        -99.09
+      ],
+      [
+        49.43,
+        24.33
+      ],
+      [
+        -27.7,
+        114.15
+      ],
+      [
+        40.4,
+        78.1
+      ],
+      [
+        -2.18,
+        -103.74
+      ],
+      [
+        79.5,
+        -14.1
+      ],
+      [
+        -19.76,
+        -52.61
+      ],
+      [
+        -47.54,
+        36.16
+      ],
+      [
+        -57.2,
+        97.93
+      ],
+      [
+        61.19,
+        -52.6
+      ],
+      [
+        7.33,
+        96.96
+      ],
+      [
+        116.46,
+        -10.92
+      ],
+      [
+        -50.86,
+        2.12
+      ],
+      [
+        84.04,
+        -79.77
+      ],
+      [
+        -49.86,
+        69.44
+      ],
+      [
+        -24.46,
+        84.75
+      ],
+      [
+        -14.3,
+        -80.38
+      ]
+    ],
+    "landmarks": {
+      "drownedShrine": [
+        -76,
+        31
+      ],
+      "hangingWillow": [
+        -36,
+        31
+      ],
+      "serpentStele": [
+        14.91,
+        81.76
+      ]
+    },
+    "grounds": {
+      "toadShallows": [
+        -120,
+        45
+      ],
+      "blackWater": [
+        -75,
+        45
+      ]
+    },
+    "secrets": {
+      "marshBones": [
+        9.79,
+        110.7
+      ],
+      "marshUrn": [
+        -71,
+        36
+      ],
+      "marshCairn": [
+        -102,
+        86
+      ]
+    }
+  },
+  "buildings": [
+    {
+      "id": "blackwindMarsh.home12",
+      "type": "hut",
+      "x": 20.4,
+      "z": 27.3,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.venue13",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 25.1,
+      "z": 36.7,
+      "rot": 180,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home14",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 38.3,
+      "z": 30,
+      "rot": -90,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all",
+      "name": "The Eel House"
+    },
+    {
+      "id": "blackwindMarsh.home15",
+      "type": "hut",
+      "x": 44.5,
+      "z": 41.5,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.venue16",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 73.3,
+      "z": 16.7,
+      "rot": -90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home17",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 79.8,
+      "z": 46.4,
+      "rot": -90,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.venue18",
+      "type": "hut",
+      "model": "wineShop",
+      "x": 81.2,
+      "z": 25.6,
+      "rot": -90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.venue19",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 91.5,
+      "z": 30.5,
+      "rot": -90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home20",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 42.8,
+      "z": 49.2,
+      "rot": 180,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home21",
+      "type": "hut",
+      "x": 26.7,
+      "z": 53.5,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.venue22",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 40,
+      "z": 63.1,
+      "rot": 180,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.venue23",
+      "type": "hut",
+      "model": "inn",
+      "x": 27.8,
+      "z": 68.9,
+      "rot": 180,
+      "size": [
+        11.8,
+        8.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home24",
+      "type": "hut",
+      "x": 45.9,
+      "z": 89.3,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.venue25",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 32.2,
+      "z": 98,
+      "rot": 180,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "blackwindMarsh.home26",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 45.5,
+      "z": 107.6,
+      "rot": 180,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "blackwindMarsh.home27",
+      "type": "hut",
+      "x": 35,
+      "z": 120.2,
+      "rot": 180,
+      "edition": "steam"
+    },
+    {
+      "id": "blackwindMarsh.home28",
+      "type": "hut",
+      "model": "stiltHut",
+      "x": 52.8,
+      "z": 76.1,
+      "rot": 180,
+      "size": [
+        5.75,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home29",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 58.7,
+      "z": 88.9,
+      "rot": 180,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "blackwindMarsh.home30",
+      "type": "hut",
+      "x": 72.2,
+      "z": 78.6,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home31",
+      "type": "hut",
+      "model": "stiltHut",
+      "x": 82.5,
+      "z": 92.1,
+      "rot": 180,
+      "size": [
+        5.75,
+        6.3
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "blackwindMarsh.home32",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 96,
+      "z": 81.8,
+      "rot": -90,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home33",
+      "type": "hut",
+      "x": 105.9,
+      "z": 94.9,
+      "rot": -90,
+      "edition": "steam"
+    },
+    {
+      "id": "blackwindMarsh.home34",
+      "type": "hut",
+      "model": "stiltHut",
+      "x": 116.1,
+      "z": 81.5,
+      "rot": -90,
+      "size": [
+        5.75,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.venue35",
+      "type": "hut",
+      "model": "inn",
+      "x": 13.9,
+      "z": 47.2,
+      "rot": 180,
+      "size": [
+        11.8,
+        8.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.venue36",
+      "type": "hut",
+      "model": "wineShop",
+      "x": 69.6,
+      "z": 58.8,
+      "rot": -90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.venue37",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 82.4,
+      "z": 115.9,
+      "rot": 180,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "blackwindMarsh.home38",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": -6.8,
+      "z": 104.5,
+      "rot": 180,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home39",
+      "type": "hut",
+      "x": -9.6,
+      "z": 86.8,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home41",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": -16.4,
+      "z": 98.6,
+      "rot": 180,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home42",
+      "type": "hut",
+      "x": 0.3,
+      "z": 81,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home43",
+      "type": "hut",
+      "model": "stiltHut",
+      "x": -14.6,
+      "z": 77.4,
+      "rot": 180,
+      "size": [
+        5.75,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home44",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": -28.5,
+      "z": 97.7,
+      "rot": 180,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home45",
+      "type": "hut",
+      "x": -116.3,
+      "z": 82.2,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home46",
+      "type": "hut",
+      "model": "stiltHut",
+      "x": -108,
+      "z": 91.8,
+      "rot": 180,
+      "size": [
+        5.75,
+        6.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.work47",
+      "type": "hut",
+      "model": "granary",
+      "x": -58.3,
+      "z": 86.1,
+      "rot": 180,
+      "size": [
+        4.49,
+        6.21
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.work49",
+      "type": "hut",
+      "model": "farmhouse",
+      "x": 124.1,
+      "z": 63.6,
+      "rot": -90,
+      "size": [
+        9.9,
+        8.3
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.work51",
+      "type": "hut",
+      "model": "smithy",
+      "x": 75,
+      "z": 102.8,
+      "rot": 180,
+      "size": [
+        7.1,
+        5.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "blackwindMarsh.home52",
+      "type": "hut",
+      "model": "stiltHut",
+      "x": 97.5,
+      "z": -30.2,
+      "rot": -90,
+      "size": [
+        5.75,
+        6.3
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "blackwindMarsh.home53",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 84.5,
+      "z": -31.9,
+      "rot": -90,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home54",
+      "type": "hut",
+      "x": 114.4,
+      "z": -42.9,
+      "rot": -90,
+      "edition": "steam"
+    },
+    {
+      "id": "blackwindMarsh.home55",
+      "type": "hut",
+      "model": "stiltHut",
+      "x": 121.1,
+      "z": -55.1,
+      "rot": -90,
+      "size": [
+        5.75,
+        6.3
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "blackwindMarsh.home56",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": 122.5,
+      "z": -68.9,
+      "rot": -90,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.home57",
+      "type": "hut",
+      "x": 106.2,
+      "z": -75.4,
+      "rot": -90,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.venue58",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 130.6,
+      "z": -30.6,
+      "rot": -90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "blackwindMarsh.guard59",
+      "type": "hut",
+      "model": "watchtower",
+      "x": 58.3,
+      "z": -27.8,
+      "rot": -90,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.guard60",
+      "type": "hut",
+      "model": "watchtower",
+      "x": 137.3,
+      "z": 41.4,
+      "rot": -90,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.guard61",
+      "type": "hut",
+      "model": "watchtower",
+      "x": 139,
+      "z": 34.2,
+      "rot": -90,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.shore1",
+      "type": "hut",
+      "model": "stiltHut",
+      "x": -28,
+      "z": 44,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.shore2",
+      "type": "hut",
+      "model": "stiltHut",
+      "x": -76,
+      "z": 46,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.shore3",
+      "type": "hut",
+      "model": "stiltHut",
+      "x": -108,
+      "z": 46,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.shore4",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": -138,
+      "z": 40,
+      "rot": 160,
+      "edition": "all"
+    }
+  ],
+  "extras": [
+    {
+      "id": "blackwindMarsh.walk1",
+      "kind": "pier",
+      "x": -60,
+      "z": 36,
+      "rot": 0,
+      "length": 12,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.walk2",
+      "kind": "pier",
+      "x": -92,
+      "z": 36,
+      "rot": 0,
+      "length": 12,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.walk3",
+      "kind": "pier",
+      "x": -124,
+      "z": 35,
+      "rot": 0,
+      "length": 10,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.skiff1",
+      "kind": "boat",
+      "x": -86,
+      "z": 27,
+      "rot": 10,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.skiff2",
+      "kind": "boat",
+      "x": -66,
+      "z": 28,
+      "rot": -8,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.more.sinkhole",
+      "kind": "prop",
+      "model": "sinkhole",
+      "x": -127,
+      "z": -60,
+      "rot": 90,
+      "name": "The Sinkhole",
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.more.bannerGateN",
+      "kind": "prop",
+      "model": "warBanner",
+      "x": 86,
+      "z": 34.5,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.more.bannerGateS",
+      "kind": "prop",
+      "model": "warBanner",
+      "x": 86,
+      "z": 43.5,
+      "rot": 180,
+      "edition": "all"
+    }
+  ],
+  "paths": [
+    {
+      "id": "blackwindMarsh.more.eelLane",
+      "points": [
+        [
+          14,
+          18
+        ],
+        [
+          28,
+          20
+        ],
+        [
+          32,
+          27
+        ]
+      ],
+      "width": 3,
+      "edition": "all"
+    },
+    {
+      "id": "blackwindMarsh.more.wineLane",
+      "points": [
+        [
+          15,
+          6
+        ],
+        [
+          34,
+          12
+        ],
+        [
+          56,
+          18
+        ],
+        [
+          76,
+          22
+        ]
+      ],
+      "width": 3,
+      "edition": "all"
+    }
+  ]
+}

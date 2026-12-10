@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { seatHeight } from './riding';
 import { playFor, playMove, useRiggedModel } from './riggedModel';
@@ -8,6 +8,7 @@ import { inHand } from './sword';
 import { SwordRig } from './swordDriver';
 import { useGear } from './swordGear';
 import { swordWant } from './swordPlay';
+import { actFor, SWIM_SINK } from './playerActs';
 
 /**
  * The player as a 3D model, when one has been made (docs/SPEC.md (M19), M19.7; the rules are
@@ -27,10 +28,15 @@ export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, o
   onFail: () => void;
 }) {
   const loaded = useRiggedModel(url, ramp, onReady, onFail);
-  const gear = useGear(ramp);
+  // Yours is waited for (entry.ts): your sword is at your hip from the first frame.
+  const gear = useGear(ramp, sword);
   // A swordsman's model (sockets and sword clips, scripts/blender/swordplay): its own clips for
   // every sword move, and the separate jian and scabbard. Otherwise the old sword parts, if any.
   const rig = useMemo(() => (loaded && SwordRig.fits(loaded) ? new SwordRig(loaded, gear) : null), [loaded, gear]);
+  // For the end-to-end test (e2e/walk.spec.ts): the player's rig, to read which clip it plays.
+  useEffect(() => {
+    if (rig && (import.meta.env.DEV || import.meta.env.MODE === 'a11y')) Object.assign(window, { __playerRig: rig });
+  }, [rig]);
   const carried = useMemo(() => (loaded && !rig ? swordParts(loaded.root) : null), [loaded, rig]);
   const holder = useRef<THREE.Group>(null);
   const playing = useRef<string | null>(null);
@@ -39,6 +45,8 @@ export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, o
 
   // How high the hips stand above the feet, measured once standing: in the saddle the hips go on the seat.
   const hips = useRef<number | null>(null);
+  // When the feet left the ground, the last time in the air and when it ended, on the figure's own clock.
+  const airs = useRef({ clock: 0, leftAt: null as number | null, lastAir: 0, landedAt: -Infinity });
 
   useFrame((_, dt) => {
     const h = holder.current;
@@ -49,7 +57,34 @@ export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, o
     h.rotation.y = m.facing;
     if (rig) {
       const speed = ride ? 0 : Math.hypot(m.vx, m.vz);
-      const want = swordWant({ sword: walker.sword, move: walker.move, speed, riding: !!ride, guard: walker.guard, clock: walker.clock });
+      // In the air, landing, swimming, busy with something (playerActs.ts).
+      const air = airs.current;
+      air.clock += dt;
+      if (!m.grounded) {
+        if (air.leftAt === null) air.leftAt = air.clock;
+      } else if (air.leftAt !== null) {
+        air.lastAir = air.clock - air.leftAt;
+        air.landedAt = air.clock;
+        air.leftAt = null;
+      }
+      const g = walker.ground;
+      const depth = g.lava || !Number.isFinite(g.waterLevel) ? 0 : g.waterLevel - m.y;
+      const act = ride
+        ? null
+        : actFor({
+            grounded: m.grounded,
+            airFor: air.leftAt === null ? 0 : air.clock - air.leftAt,
+            sinceLanded: air.clock - air.landedAt,
+            lastAir: air.lastAir,
+            depth,
+            speed,
+            busy: walker.busy,
+            busyFor: walker.clock - walker.busySince,
+            clock: air.clock,
+          });
+      const want = swordWant({ sword: walker.sword, move: walker.move, speed, riding: !!ride, guard: walker.guard, clock: walker.clock, act, timing: walker.timing });
+      // Swimming, the body is held at the surface, not walked along the bed.
+      if (want.body.clip === 'Swim' || want.body.clip === 'Tread') h.position.y = g.waterLevel - SWIM_SINK;
       if (!sword) want.held = false;
       rig.play(want, speed, still ? 0 : dt);
       if (hips.current === null) hips.current = hipsHeight(loaded.root, h);
@@ -70,7 +105,7 @@ export function ModelFigure({ url, walker, ramp, still, sword = true, onReady, o
     undo();
     if (carried) {
       // At the hip or in the hand (sword.ts): it changes hands halfway through a draw or a sheathe.
-      const held = sword && inHand(walker.sword);
+      const held = sword && inHand(walker.sword, walker.timing);
       carried.scabbard.visible = sword;
       carried.atHip.visible = sword && !held;
       carried.inHand.visible = held;

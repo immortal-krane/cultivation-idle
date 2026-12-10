@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { glowing } from './glow';
+import { pastFog } from './fogCull';
+import { patches } from './placement';
 import * as THREE from 'three';
 import { loadGltf } from './gltf';
 import type { Plaque } from './architecture';
 import { anchorLocal } from './townPlan';
-import { afloat, changesColour, eavesOf, fitBuilding, GLOW_OF, GLOWING_PAINT_OF, glowingPaint, groupKey, keepsGilt, keptColours, paintedIn, paintParts, paintZones, plinthOf, recolour, SIGN_AT, signOn, skyLightOf, turnOf, type Box } from './buildingModels';
+import { afloat, changesColour, eavesOf, fitBuilding, GLOW_OF, GLOWING_PAINT_OF, glowingPaint, groupKey, keepsGilt, keptColours, paintedIn, plinthOf, SIGN_AT, signOn, skyLightOf, turnOf, type Box } from './buildingModels';
 import { hullMaterial } from './kit';
 import { PlaqueMesh } from './Plaques';
 import { outlinedTriangles } from './playerModel';
 import { unpacked } from './unpacked';
+import { repaint, type PaintDone, type PaintJob } from './paintJob';
 import type { Piece, Style } from './site';
 
 /**
@@ -73,26 +77,6 @@ function loadModel(url: string, name: string): Promise<Model> {
   return hit;
 }
 
-/** Which part each pixel of the model's paint is, a triangle at a time (paintParts), from its paint as made. */
-function partsOf(model: Model, pixels: Uint8ClampedArray, width: number, height: number): Int8Array | null {
-  if (model.parts === undefined) {
-    const { geometry, name } = model;
-    const uv = geometry.attributes.uv;
-    model.parts = uv && geometry.index ? paintParts(geometry.attributes.position.array, uv.array, geometry.index.array, pixels, width, height, paintedIn(name), plinthOf(name), keepsGilt(name)) : null;
-  }
-  return model.parts;
-}
-
-function zonesOf(model: Model): Uint8Array | null {
-  if (model.zones === undefined) {
-    const image = model.map?.image as { width: number; height: number } | undefined;
-    const { geometry } = model;
-    const uv = geometry.attributes.uv;
-    model.zones = image && uv && geometry.index ? paintZones(geometry.attributes.position.array, uv.array, geometry.index.array, image.width, image.height, plinthOf(model.name)) : null;
-  }
-  return model.zones;
-}
-
 /** The light the model's paint gives, the same everywhere (GLOWING_PAINT_OF), or none. */
 function lightOf(model: Model): THREE.Texture | null {
   if (model.light === undefined) {
@@ -121,8 +105,56 @@ function lightOf(model: Model): THREE.Texture | null {
   return model.light;
 }
 
-/** The model's paint in a place's colours (buildingModels.ts), or as it is where they are its own. */
-function paintFor(model: Model, style: Style): THREE.Texture | null {
+/** The paint worker (paint.worker.ts), started when first needed; null where there is none. */
+let worker: Worker | null | undefined;
+const waiting = new Map<number, (done: PaintDone | null) => void>();
+let nextJob = 1;
+
+function painter(): Worker | null {
+  if (worker !== undefined) return worker;
+  try {
+    worker = typeof Worker === 'undefined' ? null : new Worker(new URL('./paint.worker.ts', import.meta.url), { type: 'module' });
+  } catch {
+    worker = null;
+  }
+  if (worker) {
+    worker.onmessage = (e: MessageEvent<PaintDone & { id: number }>) => {
+      const { id, ...done } = e.data;
+      waiting.get(id)?.(done);
+      waiting.delete(id);
+    };
+    // A worker that cannot start or breaks: the page repaints for itself from then on.
+    worker.onerror = () => {
+      worker?.terminate();
+      worker = null;
+      for (const back of waiting.values()) back(null);
+      waiting.clear();
+    };
+  }
+  return worker;
+}
+
+/**
+ * Repaints in the worker if there is one, else here. The job's pixels go to the worker, so `again`
+ * makes the job anew should the worker fail on the way.
+ */
+function repaintSoon(again: () => PaintJob): Promise<PaintDone> {
+  const w = painter();
+  if (!w) return Promise.resolve(repaint(again()));
+  const job = again();
+  const id = nextJob++;
+  return new Promise<PaintDone>((resolve) => {
+    waiting.set(id, (done) => resolve(done ?? repaint(again())));
+    w.postMessage({ id, ...job }, [job.pixels.buffer, job.guide.buffer]);
+  });
+}
+
+/**
+ * The model's paint in a place's colours (buildingModels.ts), or as it is where they are its own.
+ * Reading the paint's pixels is done here; the repainting itself, the slow part, in the paint
+ * worker, so arriving in a town does not stop the picture for each kind of building.
+ */
+async function paintFor(model: Model, style: Style): Promise<THREE.Texture | null> {
   const { map, name } = model;
   if (!map || !changesColour(paintedIn(name), style)) return map;
   const image = map.image as CanvasImageSource & { width: number; height: number };
@@ -131,19 +163,40 @@ function paintFor(model: Model, style: Style): THREE.Texture | null {
   canvas.height = image.height;
   const g = canvas.getContext('2d', { willReadFrequently: true });
   if (!g) return map;
-  // A softened copy says which part each pixel belongs to (recolour): the paint shrunk to a quarter
-  // and stretched back, which every browser does smoothly.
   const small = document.createElement('canvas');
   small.width = Math.max(1, Math.round(image.width / 4));
   small.height = Math.max(1, Math.round(image.height / 4));
   small.getContext('2d')?.drawImage(image, 0, 0, small.width, small.height);
-  g.drawImage(small, 0, 0, canvas.width, canvas.height);
-  const guide = g.getImageData(0, 0, canvas.width, canvas.height);
-  g.drawImage(image, 0, 0);
-  const data = g.getImageData(0, 0, canvas.width, canvas.height);
-  const parts = partsOf(model, data.data, canvas.width, canvas.height) ?? undefined;
-  if (!recolour(data.data, paintedIn(name), style, guide.data, zonesOf(model) ?? undefined, keepsGilt(name), keptColours(name), parts)) return map;
-  g.putImageData(data, 0, 0);
+  const { geometry } = model;
+  const uv = geometry.attributes.uv;
+  const job = (): PaintJob => {
+    // A softened copy says which part each pixel belongs to (recolour): the paint shrunk to a quarter
+    // and stretched back, which every browser does smoothly.
+    g.drawImage(small, 0, 0, canvas.width, canvas.height);
+    const guide = g.getImageData(0, 0, canvas.width, canvas.height);
+    g.drawImage(image, 0, 0);
+    const data = g.getImageData(0, 0, canvas.width, canvas.height);
+    const known = model.parts !== undefined && model.zones !== undefined;
+    return {
+      pixels: data.data,
+      guide: guide.data,
+      width: canvas.width,
+      height: canvas.height,
+      from: paintedIn(name),
+      to: style,
+      gilt: keepsGilt(name),
+      keep: keptColours(name),
+      plinth: plinthOf(name),
+      mesh: !known && uv && geometry.index ? { position: geometry.attributes.position.array, uv: uv.array, index: geometry.index.array } : null,
+      parts: model.parts,
+      zones: model.zones,
+    };
+  };
+  const done = await repaintSoon(job);
+  model.parts = done.parts;
+  model.zones = done.zones;
+  if (!done.changed) return map;
+  g.putImageData(new ImageData(done.pixels as Uint8ClampedArray<ArrayBuffer>, canvas.width, canvas.height), 0, 0);
   const t = new THREE.CanvasTexture(canvas);
   t.flipY = map.flipY;
   t.colorSpace = map.colorSpace;
@@ -171,8 +224,7 @@ interface Built {
   plaques: Plaque[];
 }
 
-function build(group: BuildingGroup, model: Model): Built {
-  const map = paintFor(model, group.style);
+function build(group: BuildingGroup, model: Model, map: THREE.Texture | null): Built {
   const light = lightOf(model);
   // Soft light, not the three bands the rest of the kit is drawn in. A generated model's faces lie at
   // uneven angles, and a hard band cut across them left dark wedges on plain walls. The owner found them
@@ -208,9 +260,9 @@ function build(group: BuildingGroup, model: Model): Built {
     solid.setMatrixAt(i, m);
     outline.setMatrixAt(i, m);
   });
-  // A town's copies spread across it, so there is nothing to gain from culling them as one.
-  solid.frustumCulled = false;
-  outline.frustumCulled = false;
+  // One patch of the world's copies (Group, patches): culled with its bounds, behind you or past the fog.
+  solid.computeBoundingSphere();
+  outline.computeBoundingSphere();
   // The glowing parts, in the model's own frame, so each copy's matrix places them too.
   const { min, max } = model.box;
   const span = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
@@ -278,38 +330,78 @@ function soon(task: () => void) {
   requestAnimationFrame(step);
 }
 
+/**
+ * A model's copies, in patches of the world (placement.ts, patches), each its own batch: a patch
+ * behind the camera, or wholly past the fog (fogCull.ts), is skipped. One batch for every copy was
+ * drawn whole in every pass, and the larger Mortal World has four times the land to hold them.
+ */
 function Group({ group, model, onBuilt }: { group: BuildingGroup; model: Model; onBuilt: (key: string) => void }) {
-  const [built, setBuilt] = useState<Built | null>(null);
+  const [built, setBuilt] = useState<Built[] | null>(null);
   useEffect(() => {
     let alive = true;
-    let made: Built | null = null;
+    let made: Built[] = [];
+    // The paint first (in the paint worker), then the copies laid out, a frame of their own.
     soon(() => {
       if (!alive) return;
-      made = build(group, model);
-      setBuilt(made);
-      onBuilt(groupKey(group.name, group.style));
+      void paintFor(model, group.style).then((map) => {
+        if (!alive) {
+          if (map && map !== model.map) map.dispose();
+          return;
+        }
+        soon(() => {
+          if (!alive) {
+            if (map && map !== model.map) map.dispose();
+            return;
+          }
+          made = patches(group.pieces).map((pieces) => build({ ...group, pieces }, model, map));
+          setBuilt(made);
+          onBuilt(groupKey(group.name, group.style));
+        });
+      });
     });
     return () => {
       alive = false;
-      if (made) dispose(made);
+      made.forEach(dispose);
     };
   }, [group, model, onBuilt]);
+  useFrame(({ camera, scene }) => {
+    if (!built) return;
+    const fogFar = (scene.fog as THREE.Fog | null)?.far;
+    for (const b of built) {
+      const s = b.solid.boundingSphere;
+      if (!s) continue;
+      const near = !pastFog(camera.position, fogFar, s.center, s.radius);
+      b.solid.visible = near;
+      b.outline.visible = near;
+    }
+  });
   if (!built) return null;
   return (
     <>
-      <primitive object={built.solid} />
-      <primitive object={built.outline} />
-      {built.glows.map((g, i) => (
-        <primitive key={`glow${i}`} object={g} />
-      ))}
-      {built.plaques.map((p, i) => (
-        <PlaqueMesh key={`plaque${i}`} p={p} />
+      {built.map((b, k) => (
+        <group key={k}>
+          <primitive object={b.solid} />
+          <primitive object={b.outline} />
+          {b.glows.map((g, i) => (
+            <primitive key={`glow${i}`} object={g} />
+          ))}
+          {b.plaques.map((p, i) => (
+            <PlaqueMesh key={`plaque${i}`} p={p} />
+          ))}
+        </group>
       ))}
     </>
   );
 }
 
-export function BuildingScene({ groups, onReady, onFailed }: { groups: BuildingGroup[]; onReady: (keys: string[]) => void; onFailed?: (url: string) => void }) {
+export function BuildingScene({ groups, attempt = 0, onReady, onFail }: {
+  groups: BuildingGroup[];
+  /** Retry pressed (entry.ts): the models that failed are fetched again. */
+  attempt?: number;
+  onReady: (keys: string[]) => void;
+  /** A model that would not load: its buildings are drawn from shapes. */
+  onFail?: (url: string) => void;
+}) {
   const [models, setModels] = useState<ReadonlyMap<string, Model>>(new Map());
   // Groups made ready are told to SiteScene together, after the others waiting with them.
   const pending = useRef<string[]>([]);
@@ -327,24 +419,29 @@ export function BuildingScene({ groups, onReady, onFailed }: { groups: BuildingG
     [onReady],
   );
   const urls = useMemo(() => [...new Map(groups.map((g) => [g.url, g.name])).entries()], [groups]);
+  const fail = useRef(onFail);
+  fail.current = onFail;
+  const have = useRef(models);
+  have.current = models;
   useEffect(() => {
     let alive = true;
     for (const [url, name] of urls) {
+      if (have.current.has(url)) continue;
       loadModel(url, name).then(
         (model) => {
           if (alive) setModels((had) => new Map(had).set(url, model));
         },
-        // A model that will not load leaves its pieces drawn from shapes.
+        // A model that will not load is forgotten, so Retry fetches it again; meanwhile its pieces are drawn from shapes.
         () => {
           loading.delete(url);
-          if (alive) onFailed?.(url);
+          if (alive) fail.current?.(url);
         },
       );
     }
     return () => {
       alive = false;
     };
-  }, [urls, onFailed]);
+  }, [urls, attempt]);
   return (
     <>
       {groups.map((g) => {

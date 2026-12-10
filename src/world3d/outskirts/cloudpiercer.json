@@ -1,0 +1,753 @@
+{
+  "regionId": "cloudpiercer",
+  "note": "From its map sheet (docs/map-sheets, MORTAL-LANDS-SHEETS.md): what the sky view draws outside the town and the sect, placed clear of everything already there.",
+  "pinned": {
+    "spots": [
+      [
+        -107.91,
+        -15.81
+      ],
+      [
+        116.42,
+        17.42
+      ],
+      [
+        -18.36,
+        112.89
+      ],
+      [
+        35.24,
+        -104.19
+      ],
+      [
+        -59.14,
+        -98.5
+      ],
+      [
+        67.37,
+        92.45
+      ],
+      [
+        -80.13,
+        62.65
+      ],
+      [
+        52.32,
+        -25.07
+      ],
+      [
+        -16.3,
+        -52.4
+      ],
+      [
+        34.53,
+        42.33
+      ],
+      [
+        105.45,
+        -46.52
+      ],
+      [
+        -24.05,
+        54.74
+      ],
+      [
+        -54.03,
+        -3.33
+      ],
+      [
+        -72.28,
+        -47.92
+      ],
+      [
+        75.43,
+        -81.25
+      ],
+      [
+        71.57,
+        15.58
+      ],
+      [
+        12.82,
+        80.71
+      ],
+      [
+        93.47,
+        53.27
+      ],
+      [
+        -57.57,
+        97.94
+      ],
+      [
+        -109.47,
+        25.55
+      ],
+      [
+        -19.53,
+        -109.34
+      ],
+      [
+        -59.83,
+        32.1
+      ],
+      [
+        4.47,
+        -83.16
+      ],
+      [
+        94.66,
+        -8.75
+      ]
+    ],
+    "landmarks": {
+      "stairFoot": [
+        70.06,
+        -22.41
+      ],
+      "cloudSeaPine": [
+        -91.08,
+        -11.8
+      ],
+      "upstruckStone": [
+        38.12,
+        61.06
+      ]
+    },
+    "grounds": {
+      "cloudLedges": [
+        -65.19,
+        24.27
+      ],
+      "longStair": [
+        18.3,
+        -93.33
+      ]
+    },
+    "secrets": {
+      "peakCairn": [
+        -88,
+        12
+      ],
+      "peakBones": [
+        -89.98,
+        -68.67
+      ],
+      "peakUrn": [
+        75.3,
+        -24.08
+      ]
+    }
+  },
+  "buildings": [
+    {
+      "id": "cloudpiercer.guard2",
+      "type": "hut",
+      "model": "watchtower",
+      "x": -54.1,
+      "z": -86.6,
+      "rot": 0,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.guard3",
+      "type": "hut",
+      "model": "watchtower",
+      "x": -28,
+      "z": -54,
+      "rot": 0,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.venue4",
+      "type": "hut",
+      "model": "inn",
+      "x": -12.1,
+      "z": -36,
+      "rot": 0,
+      "size": [
+        11.8,
+        8.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.venue5",
+      "type": "hut",
+      "model": "wineShop",
+      "x": -60,
+      "z": -36,
+      "rot": 90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.venue6",
+      "type": "hut",
+      "model": "apothecary",
+      "x": -60,
+      "z": -24,
+      "rot": 90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.venue8",
+      "type": "hut",
+      "model": "wineShop",
+      "x": -28.2,
+      "z": -25.1,
+      "rot": 90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.venue11",
+      "type": "hut",
+      "model": "apothecary",
+      "x": -34.3,
+      "z": -15.5,
+      "rot": 90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.home13",
+      "type": "hut",
+      "model": "snowLodge",
+      "x": -34.5,
+      "z": -5.3,
+      "rot": 90,
+      "size": [
+        8.9,
+        8.5
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.home14",
+      "type": "hut",
+      "model": "house",
+      "x": -33,
+      "z": 28,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.home15",
+      "type": "hut",
+      "model": "snowLodge",
+      "x": -25.3,
+      "z": -15,
+      "rot": 90,
+      "size": [
+        8.9,
+        8.5
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.venue16",
+      "type": "hut",
+      "model": "wineShop",
+      "x": 10.9,
+      "z": -38.5,
+      "rot": 0,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.venue19",
+      "type": "hut",
+      "model": "wineShop",
+      "x": 94.2,
+      "z": -67.2,
+      "rot": -90,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.home20",
+      "type": "hut",
+      "model": "snowLodge",
+      "x": 122.7,
+      "z": -18.1,
+      "rot": -90,
+      "size": [
+        8.9,
+        8.5
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.home21",
+      "type": "hut",
+      "model": "house",
+      "x": 116,
+      "z": -28,
+      "rot": -90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.home22",
+      "type": "hut",
+      "model": "snowLodge",
+      "x": 70.6,
+      "z": -39.8,
+      "rot": -90,
+      "size": [
+        8.9,
+        8.5
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.home23",
+      "type": "hut",
+      "model": "house",
+      "x": 88.9,
+      "z": -77,
+      "rot": -90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.shrine24",
+      "type": "shrine",
+      "x": -109.9,
+      "z": -75.6,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.home25",
+      "type": "hut",
+      "model": "house",
+      "x": -122.4,
+      "z": -64.6,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.home26",
+      "type": "hut",
+      "model": "snowLodge",
+      "x": -131.9,
+      "z": 3.5,
+      "rot": 90,
+      "size": [
+        8.9,
+        8.5
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "cloudpiercer.home27",
+      "type": "hut",
+      "model": "house",
+      "x": -113.7,
+      "z": -0.3,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "cloudpiercer.home30",
+      "type": "hut",
+      "model": "house",
+      "x": 67.1,
+      "z": 34.7,
+      "rot": -90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.home32",
+      "type": "hut",
+      "model": "house",
+      "x": 128.2,
+      "z": 23.9,
+      "rot": -90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "cloudpiercer.shrine33",
+      "type": "shrine",
+      "x": -9.8,
+      "z": 63.5,
+      "rot": 180,
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.saddlePagoda",
+      "type": "hut",
+      "model": "saddlePagoda",
+      "x": 2.5,
+      "z": -50,
+      "rot": 0,
+      "size": [
+        12,
+        12
+      ],
+      "name": "The Saddle Pagoda",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.bellWest",
+      "type": "hut",
+      "model": "bellTower",
+      "x": -7,
+      "z": -46,
+      "rot": 0,
+      "size": [
+        5,
+        5
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.bellEast",
+      "type": "hut",
+      "model": "bellTower",
+      "x": 16,
+      "z": -49,
+      "rot": 0,
+      "size": [
+        5,
+        5
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.monasteryGate",
+      "type": "hut",
+      "model": "harbourGate",
+      "x": -32,
+      "z": 12,
+      "rot": 90,
+      "size": [
+        14,
+        4
+      ],
+      "name": "The Monastery Gate",
+      "through": 3.0,
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.northEastGate",
+      "type": "hut",
+      "model": "harbourGate",
+      "x": 54,
+      "z": -49,
+      "rot": 25.2,
+      "size": [
+        14,
+        4
+      ],
+      "name": "The North-East Gate",
+      "through": 3.0,
+      "edition": "all"
+    }
+  ],
+  "extras": [
+    {
+      "id": "cloudpiercer.map.saddleBridge",
+      "kind": "bridge",
+      "x": -46,
+      "z": 12,
+      "rot": 0,
+      "a": [
+        -52,
+        12
+      ],
+      "b": [
+        -40.5,
+        12
+      ],
+      "width": 5,
+      "span": 15,
+      "name": "The Saddle Bridge",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.skyBridge",
+      "kind": "bridge",
+      "x": 103.5,
+      "z": -20,
+      "rot": 0,
+      "a": [
+        97,
+        -20
+      ],
+      "b": [
+        110,
+        -20
+      ],
+      "width": 5,
+      "span": 15,
+      "name": "The Sky Bridge",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.headSaddleWest",
+      "kind": "prop",
+      "x": -54,
+      "z": 12,
+      "rot": 90,
+      "model": "bridgehead",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.headSaddleEast",
+      "kind": "prop",
+      "x": -38.5,
+      "z": 12,
+      "rot": 90,
+      "model": "bridgehead",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.headSkyWest",
+      "kind": "prop",
+      "x": 95,
+      "z": -20,
+      "rot": 90,
+      "model": "bridgehead",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.headSkyEast",
+      "kind": "prop",
+      "x": 112,
+      "z": -20,
+      "rot": 90,
+      "model": "bridgehead",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.pillar1",
+      "kind": "prop",
+      "x": -57,
+      "z": -128,
+      "rot": 20,
+      "model": "rockSpireTall",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.pillar2",
+      "kind": "prop",
+      "x": 64,
+      "z": -122,
+      "rot": 70,
+      "model": "rockSpire",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.pillar3",
+      "kind": "prop",
+      "x": 109,
+      "z": -87,
+      "rot": 130,
+      "model": "rockSpireTall",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.pillar4",
+      "kind": "prop",
+      "x": 128,
+      "z": 56,
+      "rot": 10,
+      "model": "rockSpire",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.pillar5",
+      "kind": "prop",
+      "x": 102,
+      "z": 95,
+      "rot": 200,
+      "model": "rockSpireTall",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.pillar6",
+      "kind": "prop",
+      "x": 38,
+      "z": 134,
+      "rot": 300,
+      "model": "rockSpire",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.pillar7",
+      "kind": "prop",
+      "x": -89,
+      "z": 108,
+      "rot": 250,
+      "model": "rockSpireTall",
+      "edition": "all"
+    },
+    {
+      "id": "cloudpiercer.map.pillar8",
+      "kind": "prop",
+      "x": -115,
+      "z": 83,
+      "rot": 40,
+      "model": "rockSpire",
+      "edition": "all"
+    }
+  ],
+  "ways": {
+    "frostpeak": [
+      [
+        -26,
+        12
+      ],
+      [
+        -55,
+        12
+      ],
+      [
+        -66,
+        8
+      ],
+      [
+        -82,
+        2
+      ],
+      [
+        -100,
+        6
+      ]
+    ],
+    "kunlun": [
+      [
+        -26,
+        12
+      ],
+      [
+        -55,
+        12
+      ],
+      [
+        -66,
+        8
+      ],
+      [
+        -80,
+        12
+      ],
+      [
+        -80,
+        40
+      ],
+      [
+        -68,
+        64
+      ]
+    ]
+  },
+  "paths": [
+    {
+      "id": "cloudpiercer.map.longStair",
+      "points": [
+        [
+          62,
+          -32
+        ],
+        [
+          54,
+          -49
+        ],
+        [
+          48,
+          -60
+        ],
+        [
+          38,
+          -76
+        ],
+        [
+          31,
+          -92
+        ],
+        [
+          25,
+          -110
+        ],
+        [
+          15,
+          -126
+        ],
+        [
+          12,
+          -146
+        ]
+      ],
+      "width": 3.2,
+      "edition": "all",
+      "stairs": true,
+      "heights": [
+        0,
+        0,
+        -5,
+        -10,
+        -10,
+        -8,
+        -4,
+        0
+      ]
+    }
+  ]
+}

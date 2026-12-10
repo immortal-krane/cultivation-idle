@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-import { holdUntil, openWorld, standAt, standBy, standOn, untilWalked, walk, walkFor, where, WCAG, type Mover } from './walking';
+import { holdUntil, leaveButton, openWorld, standAt, standBy, standOn, untilWalked, walk, walkFor, where, WCAG, type Mover } from './walking';
 
 // Walking a region in third person (docs/SPEC.md (M19), M19.1): the scene opens from the World page,
 // the keyboard walks the figure over the land, and Escape brings you back to the map.
@@ -22,16 +22,6 @@ test.describe('walking the world', () => {
     expect(fetched.filter((u) => /WalkMode/.test(u)), 'the 3D code was downloaded before anybody asked to walk').toEqual([]);
     await walk(page);
     expect(fetched.filter((u) => /WalkMode/.test(u)).length, 'the walking mode did not arrive as its own file').toBeGreaterThan(0);
-  });
-
-  test('arrives under a cover, which lifts once the town is drawn', async ({ page }) => {
-    // The building models come after the ground, and their old plain shapes stood in for them in
-    // full view (2026-12-06). The cover says where you are arriving, leaves the HUD usable, and goes.
-    await openWorld(page);
-    const scene = await walk(page);
-    await expect(scene.getByRole('button', { name: /^Leave/ }).first()).toBeVisible();
-    await expect(scene.locator('.walk-arriving')).toHaveCount(0, { timeout: 60_000 });
-    await expect(scene.locator('canvas')).toBeVisible();
   });
 
   test('draws the region, and the keys walk the figure over the land', async ({ page }) => {
@@ -58,18 +48,58 @@ test.describe('walking the world', () => {
     await holdUntil(page, [], (m) => m.grounded, 'the figure is not on the ground');
   });
 
-  test('is a dialog: read out properly, and Escape goes back to the map', async ({ page }) => {
+  test('is a dialog: read out properly, and Escape shuts what is open, then goes back to the map', async ({ page, isMobile }) => {
     await openWorld(page);
     const scene = await walk(page);
+    // The list of controls waits behind a button: the phone's menu, a computer's Controls (or ?).
+    await scene.getByRole('button', isMobile ? { name: 'Menu', exact: true } : { name: /^Controls/ }).click();
     await expect(scene.getByRole('button', { name: /Leave/ })).toBeVisible();
     await expect(scene.getByRole('complementary', { name: 'Controls' })).toContainText('to walk');
     const { violations } = await new AxeBuilder({ page }).withTags(WCAG).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`), 'the walking mode').toEqual([]);
+    // The first Escape shuts the list; the walk is still there.
+    await page.keyboard.press('Escape');
+    await expect(scene.getByRole('complementary', { name: 'Controls' })).toHaveCount(0);
+    await expect(page.locator('.walk-mode')).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('group', { name: 'World map' })).toBeVisible();
     // Focus goes back to the button that opened it.
     await expect(page.getByRole('button', { name: /^Walk / })).toBeFocused();
+  });
+
+  test('on a computer the HUD keeps to its corners: ? lists the controls, the map shuts before the walk, the belt names its arts', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'a computer’s keys');
+    await openWorld(page);
+    const scene = await walk(page);
+    const controls = scene.getByRole('complementary', { name: 'Controls' });
+    // Folded away until asked for.
+    await expect(controls).toHaveCount(0);
+    await page.locator('.walk-stage').focus();
+    await page.keyboard.press('Shift+Slash');
+    await expect(controls).toContainText('for the arts on your belt');
+    await expect(controls.getByRole('button', { name: /Lighter drawing/ })).toBeVisible();
+    // Space still jumps with it open: the focus is on its heading, not on the drawing's switch.
+    const pressed = await controls.getByRole('button', { name: /Lighter drawing/ }).getAttribute('aria-pressed');
+    await page.keyboard.press('Space');
+    await expect(controls.getByRole('button', { name: /Lighter drawing/ })).toHaveAttribute('aria-pressed', pressed!);
+    await page.keyboard.press('Shift+Slash');
+    await expect(controls).toHaveCount(0);
+    // M opens the map; Escape shuts it, and the walk is still there.
+    await page.keyboard.press('KeyM');
+    await expect(page.getByRole('dialog')).toHaveCount(2);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    // The belt: one place for each art, named in full, with its key.
+    const belt = scene.getByRole('group', { name: 'Arts on your belt' });
+    // Four places that keep their order: each art named in full with its key, the rest standing empty.
+    const arts = belt.getByRole('button');
+    await expect(arts.first()).toHaveAccessibleName('Cloud-Piercing Thrust, key 1');
+    const n = await arts.count();
+    expect(n).toBeGreaterThan(0);
+    await expect(belt.locator('.walk-dbelt-empty')).toHaveCount(4 - n);
+    for (let i = 0; i < n; i++) await expect(arts.nth(i)).toHaveAccessibleName(new RegExp(`, key ${i + 1}$`));
+    expect((await new AxeBuilder({ page }).include('.walk-mode').withTags(WCAG).analyze()).violations).toEqual([]);
   });
 
   test('the town is built: its places are named as you reach them, and its walls are solid', async ({ page }) => {
@@ -227,6 +257,31 @@ test.describe('walking the world', () => {
     await expect(talk.getByRole('button', { name: 'Introduce yourself' })).toHaveCount(0);
   });
 
+  test('a keeper waits at their post and talks with you as you come up', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    const played = (id: string) => page.evaluate((who) => (window as unknown as { __peopleLive: Record<string, { played?: string | null }> }).__peopleLive[who]?.played ?? null, id);
+    // Out of reach: waiting, or reaching for the goods (people.ts, stanceFor), once the model is in.
+    await expect.poll(() => played('keeper:teahouse'), { timeout: 60_000 }).toMatch(/^(Wait|Use)$/);
+    await standBy(page, 'keeper:teahouse');
+    await expect.poll(() => played('keeper:teahouse'), { timeout: 10_000 }).toBe('Talk');
+  });
+
+  test('the figure leaps with the library jump, and talks with its hands in a conversation', async ({ page }) => {
+    await openWorld(page);
+    await walk(page);
+    const playing = () => page.evaluate(() => (window as unknown as { __playerRig?: { playing: string[] } }).__playerRig?.playing.join(' ') ?? '');
+    await expect.poll(playing, { timeout: 60_000 }).toMatch(/Idle/);
+    await page.locator('.walk-stage').focus();
+    await page.keyboard.down('Space');
+    await expect.poll(playing, { timeout: 5_000, intervals: [50] }).toMatch(/JumpAir/);
+    await page.keyboard.up('Space');
+    await standBy(page, 'keeper:teahouse');
+    await page.keyboard.press('KeyF');
+    await expect(page.getByRole('dialog', { name: /tea master/ })).toBeVisible();
+    await expect.poll(playing, { timeout: 5_000 }).toMatch(/Talk/);
+  });
+
   test('a keeper takes you inside, and townsfolk have something to say', async ({ page }) => {
     await openWorld(page);
     await walk(page);
@@ -301,8 +356,8 @@ test.describe('walking the world', () => {
     const scene = page.getByRole('dialog', { name: 'Cloudrest Town' });
     await expect(scene.getByText('This browser would not draw the 3D world.')).toBeVisible({ timeout: 45_000 });
     await expect(page.getByText('Something went wrong')).toHaveCount(0);
-    // The way out still works, and the map is where it was.
-    await scene.getByRole('button', { name: /Leave/ }).click();
+    // The way out still works (on a phone, from its menu), and the map is where it was.
+    await (await leaveButton(page)).click();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.getByRole('group', { name: 'World map' })).toBeVisible();
   });

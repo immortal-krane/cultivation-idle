@@ -6,9 +6,10 @@ import { deckHeight, type Site } from './site';
 import { HALF, heightAt, type Shaped } from './terrain';
 import type { LandProfile } from './regions';
 import { inHand, SHEATHED, swordAway, swordFight, swordInterrupt, swordStep, swordToggle, type Sword } from './sword';
-import { clipSec, eventSec, moonClip } from './swordClips';
+import { clipSec, DEFAULT_TIMING, eventSec, hasClip, moonClip, type SwordClip, type Timing } from './swordClips';
 import { hitAfter, strikeSec, type Guarding } from './swordPlay';
 import { FLOWING_SEC, FORM_LOOK, type FormId } from './swordForms';
+import type { Busy } from './playerActs';
 
 /**
  * One walk through a region: the figure, the camera's orbit and the keys held, and the only things
@@ -96,7 +97,7 @@ export function heightField(site: Site): (x: number, z: number) => number {
  * outdoor animation starts to read fails the build there instead of throwing on every frame indoors
  * (the guard did, twice: 2026-12-04 and 2026-12-06).
  */
-export type FigureWalker = Pick<Walker, 'mover' | 'riding' | 'striking' | 'ground' | 'sword' | 'move' | 'guard' | 'clock'>;
+export type FigureWalker = Pick<Walker, 'mover' | 'riding' | 'striking' | 'ground' | 'sword' | 'move' | 'guard' | 'clock' | 'busy' | 'busySince'> & Partial<Pick<Walker, 'timing'>>;
 
 export class Walker {
   readonly site: Site;
@@ -133,10 +134,21 @@ export class Walker {
   threatened = false;
   /** How many times you have been put down by a fight, for the walk to say so. */
   throws = 0;
+  /** What you are busy with (playerActs.ts): kneeling to gather, picking up, talking; and since when, on the walk's clock. */
+  busy: Busy | null = null;
+  busySince = 0;
+  /** Sets what you are busy with; the same thing again keeps its start. */
+  setBusy(b: Busy | null) {
+    if (b === this.busy && b !== 'lift') return;
+    this.busy = b;
+    this.busySince = this.clock;
+  }
   /** The sword you carry (sword.ts): at the hip, in the hand, or on its way between. */
   sword: Sword = SHEATHED;
   /** Carries a jian on the sword path: the four cuts of Four Currents Sword, the guard, the sword clips' timing. */
   swordsman = false;
+  /** The sword timing of the figure's own model (swordClips.ts, timingFor). */
+  timing: Timing = DEFAULT_TIMING;
   /** Returning Mirror: the guard held, since when, and when it was last let go. */
   guard: Guarding = { up: false, since: -Infinity, endedAt: -Infinity };
   /**
@@ -237,8 +249,8 @@ export class Walker {
       const f = this.mover.facing;
       // A swordsman's thrust gathers first and travels only in its lunge (swordClips.ts): the
       // same distance as ever, once.
-      const from = this.swordsman ? eventSec('SwordThrust', 'lunge_from', 0) : 0;
-      const span = this.swordsman ? Math.max(0.05, eventSec('SwordThrust', 'lunge_to', 0.25) - from) : 0.25;
+      const from = this.swordsman ? eventSec('SwordThrust', 'lunge_from', 0, this.timing) : 0;
+      const span = this.swordsman ? Math.max(0.05, eventSec('SwordThrust', 'lunge_to', 0.25, this.timing) - from) : 0.25;
       this.lunge = { x: Math.sin(f), z: Math.cos(f), speed: look.lunge / span, left: span, wait: from };
     }
     if (form === 'flowing') this.flowingUntil = this.clock + FLOWING_SEC;
@@ -259,7 +271,7 @@ export class Walker {
   flinch() {
     if (!flinchable(this.move)) return;
     this.pending = null;
-    this.sword = swordInterrupt(this.sword);
+    this.sword = swordInterrupt(this.sword, this.timing);
     this.lowerGuard(false);
     this.begin('flinch', null);
   }
@@ -271,7 +283,7 @@ export class Walker {
   guardDown() {
     if (!this.swordsman || this.riding) return;
     this.guardWanted = true;
-    if (!inHand(this.sword) && this.sword.state !== 'drawing') this.sword = swordToggle(this.sword);
+    if (!inHand(this.sword, this.timing) && this.sword.state !== 'drawing') this.sword = swordToggle(this.sword, this.timing);
     this.raiseIfReady();
   }
 
@@ -282,7 +294,7 @@ export class Walker {
   }
 
   private raiseIfReady() {
-    if (!this.guardWanted || this.guard.up || this.riding || !inHand(this.sword) || this.clock < this.guardReadyAt) return;
+    if (!this.guardWanted || this.guard.up || this.riding || !inHand(this.sword, this.timing) || this.clock < this.guardReadyAt) return;
     if (this.move && this.move.kind !== 'strike' && this.move.kind !== 'heavy') return;
     this.sword = { state: 'drawn', t: 0, quiet: 0 };
     this.move = null;
@@ -322,7 +334,7 @@ export class Walker {
    */
   schedule(kind: Blow['kind'], target: unknown, slot?: number): number {
     if (!this.move) return 0;
-    const after = hitAfter(this.move);
+    const after = hitAfter(this.move, this.timing);
     this.pending = { kind, slot, target, seq: this.move.seq, due: this.clock + after };
     return after;
   }
@@ -353,7 +365,7 @@ export class Walker {
     const angle = pushing ? this.orbit.yaw + Math.atan2(-this.held.right, this.held.forward) : this.mover.facing;
     this.dodgeDir = { x: Math.sin(angle), z: Math.cos(angle) };
     this.dodgeReadyAt = this.clock + DODGE_COOLDOWN;
-    this.sword = swordInterrupt(this.sword);
+    this.sword = swordInterrupt(this.sword, this.timing);
     this.lowerGuard(false);
     this.pending = null;
     this.begin('dodge', null);
@@ -382,7 +394,7 @@ export class Walker {
       fromSheath = fought.fromSheath;
     }
     const combo = kind === 'strike' ? this.combo : 0;
-    const total = this.swordsman ? swordMoveSec(kind, combo, fromSheath, form) : MOVE_SEC[kind];
+    const total = this.swordsman ? swordMoveSec(kind, combo, fromSheath, form, this.timing) : MOVE_SEC[kind];
     this.move = { kind, left: total, total, seq: this.moves, combo, form, fromSheath };
     this.last = this.move;
     if (at) this.mover = { ...this.mover, facing: Math.atan2(at.x - this.mover.x, at.z - this.mover.z) };
@@ -401,7 +413,7 @@ export class Walker {
     // A cut still going back to ready is let go: the sheathe starts from where the body is.
     if (this.move && (this.move.kind === 'strike' || this.move.kind === 'heavy')) this.move = null;
     this.pending = null;
-    this.sword = swordToggle(this.sword);
+    this.sword = swordToggle(this.sword, this.timing);
   }
 
   /** Into a building: the sword is put away at once. */
@@ -479,7 +491,7 @@ export class Walker {
     this.striking = Math.max(0, this.striking - dt);
     this.clock += dt;
     // Guarding is fighting: the sword does not go back by itself while the guard is up.
-    this.sword = swordStep(this.sword, Math.min(dt, 0.25), this.threatened || this.guard.up);
+    this.sword = swordStep(this.sword, Math.min(dt, 0.25), this.threatened || this.guard.up, this.timing);
     this.raiseIfReady();
     // A blow comes due: it lands if its move is still the one under way.
     if (this.pending && this.clock >= this.pending.due) {
@@ -532,20 +544,24 @@ export class Walker {
 }
 
 /** How long a swordsman's move lasts: its clip (and for a cut, its finish held and its way back). */
-export function swordMoveSec(kind: MoveKind, combo: number, fromSheath: boolean, form?: FormId): number {
+export function swordMoveSec(kind: MoveKind, combo: number, fromSheath: boolean, form?: FormId, T: Timing = DEFAULT_TIMING): number {
   switch (kind) {
     case 'strike':
-      return strikeSec(combo, fromSheath);
+      return strikeSec(combo, fromSheath, T);
     case 'heavy':
-      return strikeSec(0, fromSheath);
+      return strikeSec(0, fromSheath, T);
     case 'parry':
-      return clipSec('SwordParry');
+      return clipSec('SwordParry', T);
     case 'riposte':
-      return clipSec('SwordRiposte');
-    case 'cast':
-      if (form === 'thrust') return clipSec('SwordThrust');
-      if (form === 'crescent') return clipSec(moonClip(fromSheath));
+      return clipSec('SwordRiposte', T);
+    case 'cast': {
+      if (form === 'thrust') return clipSec('SwordThrust', T);
+      if (form === 'crescent') return clipSec(moonClip(fromSheath), T);
+      // An art the model has a clip of its own for lasts as long as that clip (swordPlay.ts).
+      const own: SwordClip | undefined = form === 'plum' ? 'SwordPlum' : form === 'flowing' ? 'SwordFlowing' : form === 'myriad' ? 'SwordMyriad' : undefined;
+      if (own && hasClip(own, T)) return clipSec(own, T);
       return MOVE_SEC.cast;
+    }
     default:
       return MOVE_SEC[kind];
   }

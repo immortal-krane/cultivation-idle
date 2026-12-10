@@ -158,8 +158,8 @@ test('what you carry forward is chosen and taken up on a phone-sized page too', 
   await go('Cave Abode');
   const waiting = page.getByRole('region', { name: 'A disciple remembers' });
   await waiting.getByRole('button', { name: 'Visit Mei Ran' }).click();
-  // The letter's wording follows how long she waited (carryVisits.ts): the test save's world is old
-  // enough now that a successor may hold it for her.
+  // Her letter, in whichever words the time since she left gives it (carryVisits.ts): left at the
+  // save's first second, it is long enough that a successor holds it under her name.
   await expect(waiting.getByText(/A letter from Mei Ran|Mei Ran is gone from here\. A successor holds a letter/)).toBeVisible();
   expect(await fits()).toBeLessThanOrEqual(0);
   await clean('[aria-label="A disciple remembers"]');

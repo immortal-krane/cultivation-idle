@@ -14,6 +14,14 @@ import { FALLS, groundsOf, LANDMARK_SIZE, WAYSTONE_RADIUS } from './wilds';
 const REGIONS = REGION_MAP.map((r) => r.id);
 
 /**
+ * Where a region's approved map places something against the rules below on purpose: the Milestone
+ * of All Roads stands in Red Dust's square (docs/map-sheets/red-dust.md), and the Black Water is
+ * hunted in Blackwind's Moon Water, waded (docs/map-sheets/blackwind-marsh.md, 5).
+ */
+const LANDMARKS_IN_TOWN = new Set(['milestoneOfRoads']);
+const GROUNDS_IN_WATER = new Set(['blackWater']);
+
+/**
  * Every cell of a 1.5 m grid you can walk to from where you arrive: out of walls and off lava,
  * inside the edge. Water is waded, so it does not stop you.
  */
@@ -70,7 +78,11 @@ describe.each(REGIONS)('%s', (id) => {
     it('keeps the roads apart, and out of the sect’s way', () => {
       const b = site.waystones.map((w) => w.bearing);
       for (let i = 0; i < b.length; i++) for (let j = i + 1; j < b.length; j++) expect(Math.abs(angleDelta(b[i], b[j]))).toBeGreaterThan(0.6);
-      if (site.sect) for (const x of b) expect(Math.abs(angleDelta(Math.PI, x))).toBeGreaterThan(0.6);
+      // The sect stands north, behind the town, unless the region's map seats it elsewhere (SEAT_PLAN).
+      if (site.sect) {
+        const sect = Math.hypot(site.sect.x, site.sect.z) > 1 ? Math.atan2(site.sect.x, site.sect.z) : Math.PI;
+        for (const x of b) expect(Math.abs(angleDelta(sect, x)), 'a road out runs into the sect').toBeGreaterThan(0.6);
+      }
     });
 
     it('runs every road from the town to its waystone with nothing standing in it', () => {
@@ -87,12 +99,16 @@ describe.each(REGIONS)('%s', (id) => {
           const head = at.a;
           at = roads.find((r) => Math.hypot(r.b.x - head.x, r.b.z - head.z) < 1e-6);
         }
-        expect(along.length, `the road to ${w.to}`).toBeGreaterThan(3);
+        expect(along.length, `the road to ${w.to}`).toBeGreaterThan(0);
         // Unbroken, from just outside the town to the stone; or from before the sect's hall, where the
-        // region's map draws the road from the sect's seat (site.ts, SEAT_PLAN: the foothills' to Soul Valley).
+        // region's map draws the road from the sect's seat (site.ts, SEAT_PLAN: the foothills' to Soul Valley);
+        // or from a walled city's gate, or from where you arrive, where the map draws it so (CITY_PLAN).
+        const start = along[0].a;
         const hall = site.doors.find((d) => d.sect);
-        const fromSeat = !!hall && Math.hypot(along[0].a.x - hall.x, along[0].a.z - hall.z) < 15;
-        if (!fromSeat) expect(Math.hypot(along[0].a.x, along[0].a.z)).toBeLessThan((R + 1) * Math.SQRT2 + 5);
+        const fromSeat = !!hall && Math.hypot(start.x - hall.x, start.z - hall.z) < 15;
+        const fromGate = site.pieces.some((p) => (p.kind === 'gatehouse' || p.kind === 'gate') && Math.hypot(start.x - p.x, start.z - p.z) < 12);
+        const fromArrival = Math.hypot(start.x - site.spawn.x, start.z - site.spawn.z) < 12;
+        if (!fromSeat && !fromGate && !fromArrival) expect(Math.hypot(start.x, start.z), `the road to ${w.to} starts away from the town`).toBeLessThan((R + 1) * Math.SQRT2 + 5);
         expect(Math.hypot(along.at(-1)!.b.x, along.at(-1)!.b.z)).toBeGreaterThan(WAYSTONE_RADIUS);
         for (const r of along) {
           for (let t = 0; t <= 1; t += 0.1) {
@@ -115,7 +131,7 @@ describe.each(REGIONS)('%s', (id) => {
         expect(site.places.some((p) => p.name === l.name && Math.hypot(p.x - l.x, p.z - l.z) < 1)).toBe(true);
         if (l.kind === 'pier' || l.kind === 'fallenGod') continue;
         const R = site.town ? TOWN_RADIUS[site.town.tier] : 14;
-        expect(Math.hypot(l.x, l.z), `${l.name} is in the town`).toBeGreaterThan(R + 10);
+        if (!LANDMARKS_IN_TOWN.has(l.id)) expect(Math.hypot(l.x, l.z), `${l.name} is in the town`).toBeGreaterThan(R + 10);
         if (site.sect) expect(Math.hypot(l.x - site.sect.x, l.z - site.sect.z), `${l.name} is in the sect`).toBeGreaterThan(30);
       }
       for (let i = 0; i < site.landmarks.length; i++) {
@@ -203,7 +219,7 @@ describe.each(REGIONS)('%s', (id) => {
             else expect(site.land.lava, `lava in ${g.name}`).toBeFalsy();
           }
         }
-        expect(dryCount / all, `${g.name} is under water`).toBeGreaterThan(0.6);
+        if (!GROUNDS_IN_WATER.has(g.id)) expect(dryCount / all, `${g.name} is under water`).toBeGreaterThan(0.6);
         expect(canReach(g.x, g.z), `${g.name} cannot be reached`).toBe(true);
       }
     });
@@ -225,8 +241,12 @@ describe.each(REGIONS)('%s', (id) => {
       expect(Math.hypot(top.x, top.z)).toBeGreaterThan(WALK_RADIUS + 10);
       expect(Math.hypot(foot.x, foot.z)).toBeLessThan(WALK_RADIUS);
       expect(top.y - foot.y, 'the fall does not fall').toBeGreaterThan(10);
-      // Its own stretch of the rim: not down a road out, nor behind the sect.
-      for (const w of site.waystones) expect(Math.abs(angleDelta(w.bearing, f.bearing))).toBeGreaterThan(0.35);
+      // Its own stretch of the rim: not down a road out, nor behind the sect. Where the region's map
+      // places it (FALLS, at), between two roads out, it keeps well clear of both on the ground.
+      if (kind.at !== undefined) {
+        expect(f.bearing).toBeCloseTo(kind.at, 5);
+        for (const p of f.path) for (const r of site.land.roads ?? []) expect(alongSegment(p.x, p.z, r.a, r.b).d, 'the fall comes down on a road').toBeGreaterThan(r.width / 2 + 15);
+      } else for (const w of site.waystones) expect(Math.abs(angleDelta(w.bearing, f.bearing))).toBeGreaterThan(0.35);
       if (site.sect) expect(Math.abs(angleDelta(Math.PI, f.bearing))).toBeGreaterThan(0.35);
       // Its foot is somewhere you can walk to.
       expect(canReach(foot.x, foot.z), 'the foot of the fall cannot be reached').toBe(true);

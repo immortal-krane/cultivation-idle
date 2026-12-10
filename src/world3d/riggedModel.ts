@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { farSwitch, loadGltf } from './gltf';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { hullMaterial } from './kit';
@@ -41,7 +42,7 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
 
   useEffect(() => {
     let alive = true;
-    loadGltf(url).then(
+    riggedGltf(url).then(
       (gltf) => {
         if (!alive) return;
         const root = cloneSkinned(gltf.scene);
@@ -49,7 +50,9 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
         // a scaled armature (Meshy's and Mixamo's are 0.01) measured 100 times too small, and the
         // figure was drawn 100 times too tall.
         root.updateMatrixWorld(true);
-        const box = new THREE.Box3().setFromObject(root);
+        // Every copy of a model measures the same (all start in the file's pose): measured once.
+        let box = measured.get(gltf.scene);
+        if (!box) measured.set(gltf.scene, (box = new THREE.Box3().setFromObject(root)));
         const fit = fitToHeight({ minY: box.min.y, maxY: box.max.y }, height);
         root.scale.setScalar(fit.scale);
         root.position.y = fit.lift;
@@ -80,12 +83,7 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
           // A skinned mesh's outline is skinned to the same skeleton, so it bends with it.
           const skinned = mesh as THREE.SkinnedMesh;
           // Only the big parts are outlined (outlinedTriangles): the eyes and lips are not.
-          let shell = mesh.geometry;
-          const corners = shell.index;
-          if (corners) {
-            shell = shell.clone();
-            shell.setIndex(outlinedTriangles(shell.attributes.position.array, corners.array));
-          }
+          const shell = shellOf(mesh.geometry);
           let hull: THREE.Mesh;
           if (skinned.isSkinnedMesh) {
             const s = new THREE.SkinnedMesh(shell, ink);
@@ -116,6 +114,25 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
     };
   }, [url, ramp, height, plan]);
   return loaded;
+}
+
+/**
+ * Each rigged model is fetched and read once a visit, and every figure wearing it is a copy: the
+ * townsfolk sharing one model, and the player walking back into a town, no longer fetch and read it
+ * again. One that failed is forgotten, so trying again (the loading scroll's Retry) really does.
+ */
+const rigged = new Map<string, Promise<GLTF>>();
+
+export function riggedGltf(url: string): Promise<GLTF> {
+  let hit = rigged.get(url);
+  if (!hit) {
+    hit = loadGltf(url);
+    rigged.set(url, hit);
+    hit.catch(() => {
+      if (rigged.get(url) === hit) rigged.delete(url);
+    });
+  }
+  return hit;
 }
 
 /**
@@ -164,6 +181,17 @@ export function playOnce(loaded: Loaded, playing: { current: string | null }, st
   loaded.mixer.update(dt);
 }
 
+/** Plays a named clip round and round (somebody talking, waiting), easing from the last one. */
+export function playLoop(loaded: Loaded, playing: { current: string | null }, clip: string, dt: number) {
+  if (clip !== playing.current) {
+    const prev = playing.current ? loaded.actions[playing.current] : null;
+    loaded.actions[clip].reset().setLoop(THREE.LoopRepeat, Infinity).setEffectiveTimeScale(1).fadeIn(0.3).play();
+    prev?.fadeOut(0.3);
+    playing.current = clip;
+  }
+  loaded.mixer.update(dt);
+}
+
 /** Plays the clip for how fast the figure is moving, easing from the last one. */
 export function playFor(loaded: Loaded, playing: { current: string | null }, speed: number, striking: boolean, dt: number) {
   const { clip, rate } = clipFor(loaded.clips, speed, striking);
@@ -185,4 +213,25 @@ export function feedBend(loaded: Loaded | null, speed: number, dt: number) {
   b.uBendTime.value += dt;
   const want = Math.min(1, speed / 5);
   b.uGait.value += (want - b.uGait.value) * Math.min(1, dt * 4);
+}
+
+/**
+ * The geometry the outline is drawn from: the model's own, with only the big parts' triangles
+ * (outlinedTriangles). Every copy of one model (the townsfolk who share it) shares one, worked out
+ * once: making it for each figure held the first seconds in a town still (2026-12-04).
+ */
+const shells = new WeakMap<THREE.BufferGeometry, THREE.BufferGeometry>();
+
+/** Each model's size as first measured, for its later copies (measuring a rig walks every vertex through its bones). */
+const measured = new WeakMap<THREE.Object3D, THREE.Box3>();
+function shellOf(geometry: THREE.BufferGeometry): THREE.BufferGeometry {
+  const corners = geometry.index;
+  if (!corners) return geometry;
+  let shell = shells.get(geometry);
+  if (!shell) {
+    shell = geometry.clone();
+    shell.setIndex(outlinedTriangles(geometry.attributes.position.array, corners.array));
+    shells.set(geometry, shell);
+  }
+  return shell;
 }

@@ -105,8 +105,13 @@ class Figure:
         bpy.context.scene.frame_set(idle_frame)
         bpy.context.view_layer.update()
         self.idle = {pb.name: (pb.location.copy(), pb.rotation_quaternion.copy()) for pb in arm.pose.bones}
+        # The fingers as the idle holds them (the library's idle rests them a little curled; a figure
+        # without finger keys, straight): a grip of 0 is that rest, 1 closed, below 0 opened (curl).
+        self.finger_idle = {}
         for side in ('Right', 'Left'):
             for n in [f'{f}{k}' for f in ('Index', 'Middle', 'Ring', 'Pinky') for k in (1, 2, 3)] + ['Thumb1', 'Thumb2']:
+                if side + n in self.idle:
+                    self.finger_idle[side + n] = self.idle[side + n][1].copy()
                 self.idle[side + n] = (Vector(), Quaternion())
         for n in ('SwordHand', 'SwordHip', 'GripLeft'):
             self.idle[n] = (Vector(), Quaternion())
@@ -173,6 +178,13 @@ class Figure:
         self.idle_elbow = {s: self.world(f'{s}ForeArm').translation.copy() for s in ('Right', 'Left')}
         self.idle_knee = {s: self.world(f'{s}Leg').translation.copy() for s in ('Right', 'Left')}
         self.shoulder = {s: self.world(f'{s}Arm').translation.copy() for s in ('Right', 'Left')}
+        # How far the idle stands turned (the library's idle rests with the shoulders a little to one
+        # side): the sword poses are written for a figure square to the front, so pose() turns the
+        # hips back by this, `square` of the way (1 unless a pose says otherwise: those blending to or
+        # from the idle itself).
+        v = self.shoulder['Left'] - self.shoulder['Right']
+        self.square_yaw = math.atan2(v.y, v.x)
+        print('SQUARE', round(math.degrees(self.square_yaw), 1))
         self.reach_short = 0.0
         # How each hand sits on its forearm at rest, to tell a wrist's twist from it.
         self.rest_rel = {f'{s}Hand': self.world(f'{s}ForeArm').to_quaternion().inverted() @ self.world(f'{s}Hand').to_quaternion() for s in ('Right', 'Left')}
@@ -361,6 +373,9 @@ class Figure:
             self.wrist_clamped[end] = abs(twist) > self.TWIST_MAX or sw_angle > self.SWING_MAX
         return max(0.0, dist - d)
 
+    # How far ahead of the chest's middle a swordsman's shoulder joints are carried (metres, 1.70 m).
+    SHOULDER_AHEAD = 0.03
+
     # The joints' limits (radians): the forearm's turn either way, the wrist's bend, and how much of
     # a hand's turn the forearm takes (the rest is the wrist's own, at most 18 degrees).
     TWIST_MAX = math.radians(90)
@@ -373,7 +388,8 @@ class Figure:
         rig.fit_grip), below 0 opened out past the rest."""
         for name, (axis, angle) in self.info['grip'][side].items():
             a = angle * k if k >= 0 else angle * k * (0.5 if 'Thumb' in name else 0.35)
-            self.arm.pose.bones[name].rotation_quaternion = Quaternion(axis, a)
+            rest = self.finger_idle.get(name, Quaternion()).slerp(Quaternion(), min(1.0, abs(k)))
+            self.arm.pose.bones[name].rotation_quaternion = Quaternion(axis, a) @ rest
 
     def sheath_frame(self, pull=0.0):
         """The sword in the scabbard (or `pull` metres out along its line), as the hips stand now."""
@@ -412,16 +428,66 @@ class Figure:
     HOLD_AT = 0.14
     HOLD_ROUND = math.radians(200)
 
-    def scabbard_hold(self):
-        """Where the left hand goes to hold the scabbard as it stands now."""
-        Sh = self.world('SwordHip')
-        G = Sh @ Matrix.Translation((0, self.HOLD_AT, 0)) @ Matrix.Rotation(self.HOLD_ROUND, 4, 'Y') @ Matrix.Rotation(math.pi, 4, 'X')
+    def scabbard_hold(self, round_=None, at=None, flip=None, Sh=None):
+        """Where the left hand goes to hold the scabbard as it stands now: `at` metres down it from
+        the grip's rest point, from `round_` radians round it, the thumb toward the mouth (or with
+        `flip`, toward the tip). fit_left_hold picks this figure's."""
+        Sh = Sh if Sh is not None else self.world('SwordHip')
+        r = round_ if round_ is not None else getattr(self, 'hold_round', self.HOLD_ROUND)
+        at = at if at is not None else getattr(self, 'hold_at', self.HOLD_AT)
+        flip = flip if flip is not None else getattr(self, 'hold_flip', False)
+        G = Sh @ Matrix.Translation((0, at, 0)) @ Matrix.Rotation(r, 4, 'Y') @ Matrix.Rotation(0.0 if flip else math.pi, 4, 'X')
         return G @ self.left_grip_rel.inverted()
+
+    def fit_left_hold(self, aim, slide):
+        """Where the left hand takes the scabbard: of the places down it, the sides round it and the
+        two ways round (thumb to the mouth or to the tip), the one whose worst wrist, with the scabbard
+        hanging and with it aimed up for the pull (moves.best_aim), is straightest; near the given
+        hold if that does about as well."""
+        self.pose(dict(rhand=('grip',), sword=('hip', 0.0), lhand=('scabbard', 1.0), square=1.0))
+        Sh = self.world('SwordHip')
+        o = Sh.translation.copy()
+        q = (-(Sh.to_3x3().col[1])).rotation_difference(Vector(aim).normalized())
+        Sa = Matrix.Translation(o) @ q.to_matrix().to_4x4() @ Matrix.Translation(-o) @ Sh
+        Sa = Matrix.Translation(Sa.to_3x3().col[1] * slide) @ Sa
+        h = self.height / 1.70
+        tried = []
+        for flip in (False, True):
+            for at in (0.08, 0.14, 0.20, 0.26):
+                for k in range(36):
+                    r = math.radians(k * 10)
+                    worst = max(self.best_elbow(norm(self.scabbard_hold(r, at * h, flip, S)), 'Left')[1] for S in (Sh, Sa))
+                    d = abs((math.degrees(r - self.HOLD_ROUND) + 180) % 360 - 180)
+                    tried.append((worst + 0.03 * d + (5 if flip else 0) + 20 * abs(at - self.HOLD_AT), worst, r, at * h, flip))
+        was = max(self.best_elbow(norm(self.scabbard_hold(self.HOLD_ROUND, self.HOLD_AT * h, False, S)), 'Left')[1] for S in (Sh, Sa))
+        _, worst, self.hold_round, self.hold_at, self.hold_flip = min(tried)
+        print('LEFT HOLD %.0f deg round, %.2f m down, thumb to the %s: wrist at worst %.0f deg (was %.0f)' % (
+            math.degrees(self.hold_round), self.hold_at, 'tip' if self.hold_flip else 'mouth', worst, was))
 
     def pose(self, p):
         """Poses the figure for the pose dict `p` (see the module's notes)."""
         self.reset()
         self.update()
+        c = p.get('square', 1.0) * getattr(self, 'square_yaw', 0.0)
+        if abs(c) > 1e-5:
+            M = self.world('Hips')
+            o = M.translation.copy()
+            self.set_world('Hips', Matrix.Translation(o) @ Matrix.Rotation(-c, 4, 'Z') @ Matrix.Translation(-o) @ M)
+            self.update()
+            # And the shoulders brought forward from the idle's rolled-back rest, to where a
+            # swordsman carries them: the shoulder joint a little ahead of the chest's middle.
+            k_ = p.get('square', 1.0)
+            mid = self.world('Spine02').translation
+            for side in ('Right', 'Left'):
+                joint = self.world(f'{side}Arm').translation
+                ahead = joint.y - mid.y
+                want = -self.SHOULDER_AHEAD * self.height / 1.70
+                if ahead > want:
+                    root = self.world(f'{side}Shoulder').translation
+                    r0 = joint - root
+                    r1 = r0 + Vector((0, (want - ahead) * k_, 0))
+                    self.turn_world(f'{side}Shoulder', r0.rotation_difference(r1), pivot=root)
+            self.update()
         hips = p.get('hips')
         if hips:
             dx, dy, dz, yaw, pitch, roll = hips
@@ -518,6 +584,11 @@ class Figure:
         for s, Mh, key in (('Right', H, 'relbow'), ('Left', L, 'lelbow')):
             pole = Vector(p[key]) if p.get(key) is not None else self.idle_elbow[s] + Vector((-0.3 * out[s], 0.25, -0.1))
             Mh = norm(Mh)
+            if s == 'Right':
+                pole = self.hilt_elbow(Mh, pole)
+            elif lh[0] == 'scabbard' and getattr(self, 'hilt_ready', False):
+                # The left elbow carried where its forearm runs on into the hand on the scabbard.
+                pole = pole.lerp(self.best_elbow(Mh, 'Left')[0], lh[1])
             if s == 'Right' and rh[0] == 'wrist':
                 sh_ = self.world('RightArm').translation
                 ax_ = (Mh.translation - sh_).normalized()
@@ -542,6 +613,99 @@ class Figure:
             if s == 'Right':
                 short = got
         self.reach_short = short
+
+    # How far the hilt travels from the belt as the sword is drawn (moves.PULL, metres, 1.70 m figure),
+    # and how far from that line the right hand must be before its elbow is its own again.
+    HILT_RUN = 0.80
+    HILT_NEAR = (0.06, 0.32)
+
+    def on_sheath(self, t):
+        """The right hand on the sheathed sword's grip, the sword drawn t metres along its line."""
+        return self.hand_for(self.sheath_frame(t))
+
+    def hilt_elbow(self, Mh, pole):
+        """The right elbow while the hand is at the hilt, taking it, or drawing the sword along the
+        scabbard's line: carried where the forearm runs straight on into the hand on the grip
+        (best_elbow), so the hand meets the hilt and pulls the blade with the wrist near straight,
+        not folded back on the forearm. Blended in as the hand comes within reach of that line, so
+        every clip meets the hilt the same way and leaves it smoothly."""
+        if not getattr(self, 'hilt_ready', False):
+            return pole
+        run = self.HILT_RUN * self.height / 1.70
+        a = self.on_sheath(0.0).translation
+        b = self.on_sheath(run).translation
+        ab = b - a
+        t = max(0.0, min(1.0, (Mh.translation - a).dot(ab) / max(1e-9, ab.length_squared)))
+        G = self.on_sheath(run * t)
+        d = (Mh.translation - G.translation).length
+        lo, hi = (x * self.height / 1.70 for x in self.HILT_NEAR)
+        u = max(0.0, min(1.0, (d - lo) / (hi - lo)))
+        w = 1.0 - u * u * (3 - 2 * u)
+        if w <= 0.0:
+            return pole
+        # Kept low on the seated hilt, free to rise as the blade is drawn up out of the mouth.
+        lift = self.ELBOW_LIFT + 70.0 * t * t * (3 - 2 * t)
+        return pole.lerp(self.best_elbow(norm(G), lift=lift)[0], w)
+
+    ELBOW_LIFT = 65.0
+
+    def best_elbow(self, G, side='Right', lift=None):
+        """For the right hand at G (its frame): round the line from the shoulder to the hand, the
+        elbow where the forearm best runs on into the hand (its turn along its length is the
+        forearm's own, which it has plenty of), never behind the back nor across into the chest.
+        Returns (a pole beyond that elbow, the forearm-to-hand angle in degrees)."""
+        sh = self.world(f'{side}Arm').translation
+        Lu, Lf = self.arm_len[side]
+        wr = G.translation
+        # The hand's line as it is seen, wrist to the knuckles (not quite the hand bone's own axis).
+        along = (G.to_3x3() @ self.knuckle_dir[side]).normalized()
+        axis = wr - sh
+        D = max(1e-6, min(axis.length, Lu + Lf - 1e-4))
+        axis.normalize()
+        x = (D * D + Lu * Lu - Lf * Lf) / (2 * D)
+        r = math.sqrt(max(0.0, Lu * Lu - x * x))
+        C = sh + axis * x
+        u = axis.orthogonal().normalized()
+        v = axis.cross(u)
+        chest = self.world('Spine02').translation
+        best = None
+        for k in range(72):
+            th = math.radians(k * 5)
+            E = C + (u * math.cos(th) + v * math.sin(th)) * r
+            f = (wr - E).normalized()
+            bend = math.degrees(f.angle(along))
+            # Never inside the body: an oval round the chest, as wide as the shoulders and as deep as
+            # the ribs (more than the elbow's own thickness from it).
+            h = self.height / 1.70
+            dx = (E.x - chest.x) / (abs(sh.x - chest.x) + 0.02 * h)
+            dy = (E.y - chest.y) / (0.16 * h)
+            inside = max(0.0, 1.0 - math.hypot(dx, dy)) * 200
+            # Nor winged up at the shoulder: past ELBOW_LIFT from hanging, each degree the upper arm
+            # lifts costs as much as a degree of wrist (a lifted elbow crumples the shoulder's cloth).
+            raised = math.degrees((E - sh).angle(Vector((0, 0, -1))))
+            winged = max(0.0, raised - (lift if lift is not None else self.ELBOW_LIFT))
+            if best is None or bend + inside + winged < best[0]:
+                best = (bend + inside + winged, E, bend)
+        E = best[1]
+        out = (E - C).normalized() if r > 1e-4 else u
+        return E + out * 0.3 * self.height / 1.70, best[2]
+
+    def find_hilt_elbow(self):
+        """Readies best_elbow (the arm's lengths) and reports the elbow on the sheathed hilt."""
+        self.hilt_ready = False
+        self.pose(dict(rhand=('grip',), sword=('hip', 0.0), lhand=('scabbard', 1.0), square=1.0, rgrip=1.0))
+        self.arm_len = {}
+        self.knuckle_dir = {}
+        for side in ('Right', 'Left'):
+            sh = self.world(f'{side}Arm').translation
+            el = self.world(f'{side}ForeArm').translation
+            wr = self.world(f'{side}Hand').translation
+            self.arm_len[side] = ((el - sh).length, (wr - el).length)
+            k = (self.world(f'{side}Index1').translation + self.world(f'{side}Pinky1').translation) / 2
+            self.knuckle_dir[side] = (norm(self.world(f'{side}Hand')).to_3x3().inverted() @ (k - wr)).normalized()
+        P, bend = self.best_elbow(norm(self.on_sheath(0.0)))
+        self.hilt_ready = True
+        print('HILT ELBOW right forearm-to-hand %.0f deg' % bend)
 
     def turned_elbow(self, s, Mh, pole, deg):
         names = (f'{s}Arm', f'{s}ForeArm', f'{s}Hand')
@@ -580,6 +744,17 @@ class Figure:
         self.elbow_turn[s] = best[1]
         return self.solve2(*names, Mh.translation, p2, Mh)
 
+    def see_wrist(self, f):
+        """The right wrist as the player will see it: the angle between the forearm's line (elbow to
+        wrist) and the hand's (wrist to the knuckles), whatever the limits were asked or held to. The
+        clip's worst [degrees, frame] goes in seen_wrist."""
+        e = self.world('RightForeArm').translation
+        w = self.world('RightHand').translation
+        k = (self.world('RightIndex1').translation + self.world('RightPinky1').translation) / 2
+        a = round(math.degrees((w - e).angle(k - w)))
+        if a > self.seen_wrist[0]:
+            self.seen_wrist = [a, f]
+
     def record(self):
         """The basis of every bone as the figure stands now."""
         return {pb.name: (pb.location.copy(), pb.rotation_quaternion.copy().normalized()) for pb in self.arm.pose.bones}
@@ -598,11 +773,13 @@ class Figure:
         self.prev_twist, self.prev_turn, self.prev_swing_axis, self.prev_delta, self.prev_bend = {}, {}, {}, {}, {}
         self.prev_sword = None
         self.exact_frames = []
+        self.seen_wrist = [0, 0]
         for f in range(frames + 1):
             # Over the last four frames the limits' corrections fade out, so a clip ends exactly on
             # its planned pose (the next clip starts from it).
             self.settle = min(1.0, (frames - f) / 4.0)
             self.pose(fn(f))
+            self.see_wrist(f)
             self.prev_twist = dict(self.last_twist)
             self.prev_turn = dict(self.elbow_turn)
             self.prev_swing_axis = dict(self.last_swing_axis)

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { siteFor } from './site';
 import { GRIP_SEC, inHand } from './sword';
-import { clipSec, CUTS, eventSec, FINISH_HOLD, moonClip, NEEDED, RECOVERS } from './swordClips';
+import { clipSec, CUTS, DEFAULT_TIMING, eventSec, FINISH_HOLD, hasClip, hitsSec, moonClip, NEEDED, RECOVERS, timingFor } from './swordClips';
 import { figureAtRest, hitAfter, strikeSec, swordWant } from './swordPlay';
 import { GUARD_COOLDOWN, PARRY_WINDOW, Walker } from './walker';
-import { FORM_LOOK } from './swordForms';
+import { FORM_LOOK, formFx } from './swordForms';
 import { STRIKE_SEC } from '../data/hunt';
 
 const swordsman = () => {
@@ -400,5 +400,52 @@ describe('a figure indoors', () => {
       const w = swordWant({ sword: f.sword, move: f.move, speed, riding: !!f.riding, guard: f.guard, clock: f.clock });
       expect(w.held).toBe(false);
     }
+  });
+});
+
+describe.each(['player-male', 'player-female'])("%s's own clips (the owner's Mixamo sword clips)", (model) => {
+  const T = timingFor(model);
+  const his = () => {
+    const w = swordsman();
+    w.timing = T;
+    return w;
+  };
+  const hisWant = (w: Walker) => swordWant({ sword: w.sword, move: w.move, speed: 0, riding: false, guard: w.guard, clock: w.clock, timing: w.timing });
+
+  it('has every sword clip, its own arts, and a timing of its own; everyone else keeps the shared one', () => {
+    for (const c of NEEDED) expect(hasClip(c, T), c).toBe(true);
+    for (const c of ['SwordPlum', 'SwordFlowing', 'SwordMyriad'] as const) expect(hasClip(c, T), c).toBe(true);
+    expect(T).not.toBe(DEFAULT_TIMING);
+    expect(timingFor('discipleMale')).toBe(DEFAULT_TIMING);
+    expect(eventSec('SwordDraw', 'grip', 0, T)).toBeLessThan(clipSec('SwordDraw', T));
+  });
+
+  it("lands each basic cut inside the game's wait between blows, so fights keep their pace", () => {
+    for (const c of CUTS) expect(eventSec(c, 'hit', 0, T), c).toBeLessThanOrEqual(STRIKE_SEC);
+  });
+
+  it("plays the arts with clips of their own whole, Plum Blossom's petals where its five cuts land", () => {
+    const w = his();
+    w.toggleSword();
+    tick(w, clipSec('SwordDraw', T) + 0.1);
+    w.cast(null, 'plum');
+    expect(w.move?.total).toBeCloseTo(clipSec('SwordPlum', T));
+    expect(hisWant(w).body.clip).toBe('SwordPlum');
+    expect(formFx('plum', true, T).map((f) => f.after)).toEqual(hitsSec('SwordPlum', T));
+    expect(hitsSec('SwordPlum', T)).toHaveLength(5);
+    expect(hitsSec('SwordMyriad', T)).toHaveLength(10);
+    // A model without them plays the art as it always has.
+    const old = drawn();
+    old.cast(null, 'plum');
+    expect(want(old).body.clip).toBe('SwordCut4');
+  });
+
+  it("takes the sword into the hand at the player's own draw's grip", () => {
+    const w = his();
+    w.toggleSword();
+    tick(w, eventSec('SwordDraw', 'grip', 0, T) - 0.05);
+    expect(inHand(w.sword, T)).toBe(false);
+    tick(w, 0.1);
+    expect(inHand(w.sword, T)).toBe(true);
   });
 });

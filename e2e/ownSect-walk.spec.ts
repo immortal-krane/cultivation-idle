@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { leaveButton, where } from './walking';
 
 // The sect you founded, as a place to walk (Roadmap stage 3). The layout and the people are unit
 // tests (src/world3d/ownSect.test.ts); this checks that the page opens it and you come back.
@@ -71,9 +72,10 @@ test.describe('walking your own sect', () => {
     await expect(hud).toContainText('1 of 5 cut down');
 
     // Leaving is asked once; the second time, the gate meets the rest.
-    await scene.getByRole('button', { name: /Leave/ }).click();
+    // On a phone Leave waits in the menu beside the corner map (leaveButton, walking.ts).
+    await (await leaveButton(page)).click();
     await expect(hud).toContainText('Leave again to go');
-    await scene.getByRole('button', { name: /Leave/ }).click();
+    await (await leaveButton(page)).click();
     await expect(scene).toHaveCount(0);
     await expect(warning).toHaveCount(0);
     await expect(page.getByText(/cut down 1 of 5\. The rest break through/)).toBeVisible();
@@ -94,6 +96,8 @@ test.describe('walking your own sect', () => {
     await page.getByRole('button', { name: /Walk your sect/ }).click();
     const scene = page.getByRole('dialog', { name: 'Cloud-Piercing Sect' });
     await expect(scene).toBeVisible({ timeout: 45_000 });
+    // Shown: the loading scroll has lifted, and the doors answer (walking.ts, walk).
+    await expect.poll(() => where(page), { timeout: 90_000 }).not.toBeNull();
     await expect(scene.locator('.walk-region')).toHaveText('Your sect');
     // Its disciples are there, at their duties.
     const people = await page.evaluate(() => (window as unknown as { __people: { npcs: { name: string }[] } }).__people.npcs.map((n) => n.name));

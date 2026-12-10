@@ -26,6 +26,12 @@ export interface Shelf {
    */
   foot?: number;
   apron?: number;
+  /**
+   * A shelf all the way round: its line is a loop (drawn round with the raised land on its left, as
+   * a west-to-east line has it to the north), the land inside raised and nothing easing down past
+   * ends it does not have: a saddle of rock, a spire.
+   */
+  closed?: boolean;
 }
 
 export interface LandProfile {
@@ -40,6 +46,11 @@ export interface LandProfile {
   terrace: number;
   /** Anything below this is water (or lava). */
   waterLevel: number;
+  /**
+   * How far over the water the town's ground stands, where it is not the usual 1.2 m: Tidewatch
+   * Harbour on its cliff top, the quay and the tide flats below it (docs/map-sheets/leviathan-coast.md).
+   */
+  clearing?: number;
   /** Lava rather than water: it glows, and it is not for wading. */
   lava?: boolean;
   colours: {
@@ -64,6 +75,31 @@ export interface LandProfile {
 /** The foothills' cliff, west to east: its edge, as traced from the world map. */
 export const AZURE_CLIFF = [[-78, -40], [-50, -50], [-20, -53], [10, -51], [45, -49], [80, -44], [98, -39]].map(([x, z]) => ({ x, z }));
 
+/** Frostpeak's cliff, west to east: the Heavenly Thunder seat's shelf behind it (docs/map-sheets/frostpeak.md). */
+export const FROST_CLIFF = [[-185, -50], [-110, -56], [-40, -58], [20, -56], [55, -48], [100, -42], [185, -50]].map(([x, z]) => ({ x, z }));
+
+/** The edge of the Kunlun plateau, west to east: the fallen sect's castle on it, 8 m over the meadow (docs/map-sheets/kunlun.md). */
+/**
+ * Leviathan Coast's cliff, south to north (so the land west of it is the high side): the town on its
+ * top, the quay and the tide flats at its foot, the sea past them (docs/map-sheets/leviathan-coast.md).
+ */
+export const LEVIATHAN_CLIFF = [[40, 185], [40, 100], [37, 70], [35, 40], [36, 10], [46, -25], [58, -60], [76, -100], [90, -145], [98, -185]].map(([x, z]) => ({ x, z }));
+/**
+ * The Valley of Wailing Souls' mouth, west to east: a low cliff across the south, the river falling
+ * over it, the Willowmere road passing down beside the falls (docs/map-sheets/soul-valley.md, 7).
+ * It swings south round the farms either side, so they stand on the valley's floor.
+ */
+/**
+ * Cloudpiercer's rock (docs/map-sheets/cloudpiercer.md, "Changed after your notes"): the saddle the
+ * monastery stands on, and the west and east spires either side of it across their gorges, each a
+ * closed loop with the cloud's low ground all round.
+ */
+export const CLOUD_SADDLE = [[-43, -34], [-43, 10], [-40, 60], [-8, 74], [20, 74], [52, 72], [74, 42], [100, 10], [100, -40], [72, -54], [40, -57], [24, -64], [-24, -64], [-40, -56]].map(([x, z]) => ({ x, z }));
+export const WEST_SPIRE = [[-130, -90], [-74, -86], [-49, -44], [-49, 74], [-100, 72], [-140, 42], [-152, -28]].map(([x, z]) => ({ x, z }));
+export const EAST_SPIRE = [[110, -34], [134, -44], [153, -18], [150, 22], [126, 34], [107, 22]].map(([x, z]) => ({ x, z }));
+export const SOUL_MOUTH = [[-185, 130], [-110, 128], [-70, 126], [-45, 110], [-25, 104], [0, 102], [25, 104], [42, 112], [55, 128], [110, 130], [185, 132]].map(([x, z]) => ({ x, z }));
+export const KUNLUN_EDGE = [[-185, -98], [-130, -96], [-96, -92], [-40, -82], [-8, -74], [16, -74], [50, -80], [64, -84], [82, -80], [100, -76], [140, -80], [185, -84]].map(([x, z]) => ({ x, z }));
+
 export const LAND: Record<string, LandProfile> = {
   // The mountain you founded your sect on (Roadmap stage 3; site.ts, ownSectSite): high, green, misted.
   ownSect: {
@@ -78,7 +114,7 @@ export const LAND: Record<string, LandProfile> = {
     // The cliff between Cloudrest and the sect, as the world map paints it (docs/map-sheets/azure-foothills.md):
     // the sect's plateau behind it, 13 m over the village, Twin Falls coming off it.
     shelves: [{ pts: AZURE_CLIFF, top: 15.4, face: 3.2, taper: 30, foot: 4.2, apron: 14 }],
-    colours: { low: '#5f8c43', mid: '#8fb35a', high: '#8e9a8c', peak: '#dfe7ea', water: '#5fa7b8', fog: '#cfe0e6', skyTop: '#6fa7d8', sun: '#fff4dc' },
+    colours: { low: '#66843f', mid: '#97a95c', high: '#8e9a8c', peak: '#dfe7ea', water: '#5fa7b8', fog: '#cfe0e6', skyTop: '#6fa7d8', sun: '#fff4dc' },
     fogFar: 230,
     trees: { kind: 'pine', count: 420, colour: '#2f5a3a' },
     rocks: { count: 120, colour: '#8a918c' },
@@ -102,6 +138,9 @@ export const LAND: Record<string, LandProfile> = {
   },
   frostpeak: {
     seed: 41, amp: 28, scale: 0.016, terrace: 0, waterLevel: 0.6,
+    // The heights the monastery stands on, 13 m over Frostmarch Hold, three falls coming off them
+    // (docs/map-sheets/frostpeak.md).
+    shelves: [{ pts: FROST_CLIFF, top: 14.8, face: 5, taper: 30, foot: 1.8, apron: 14 }],
     colours: { low: '#cfd9df', mid: '#e8eef1', high: '#8d98a0', peak: '#ffffff', water: '#a8d4e6', fog: '#dfe8ee', skyTop: '#6f9fd6', sun: '#ffffff' },
     fogFar: 200,
     trees: { kind: 'snowpine', count: 160, colour: '#2f4a44' },
@@ -109,6 +148,8 @@ export const LAND: Record<string, LandProfile> = {
   },
   leviathanCoast: {
     seed: 53, amp: 12, scale: 0.02, terrace: 0, waterLevel: 2.4,
+    clearing: 13,
+    shelves: [{ pts: LEVIATHAN_CLIFF, top: 15.4, face: 5, taper: 30, foot: 2.9, apron: 60 }],
     colours: { low: '#2f3134', mid: '#5d7a5a', high: '#55595c', peak: '#8a9194', water: '#2d6e8e', fog: '#aab8c0', skyTop: '#5c7d95', sun: '#eef3f5' },
     fogFar: 210,
     trees: { kind: 'pine', count: 120, colour: '#2a4a3a' },
@@ -116,6 +157,8 @@ export const LAND: Record<string, LandProfile> = {
   },
   soulValley: {
     seed: 67, amp: 20, scale: 0.019, terrace: 0, waterLevel: 1.0,
+    clearing: 6,
+    shelves: [{ pts: SOUL_MOUTH, top: 7, face: 4, taper: 30, foot: 2, apron: 14 }],
     colours: { low: '#453c55', mid: '#5b4d6e', high: '#6f6680', peak: '#9d93b0', water: '#8a6fc0', fog: '#7b6a99', skyTop: '#4e3f6e', sun: '#e3d6ff' },
     fogFar: 150,
     light: 1.25,
@@ -154,6 +197,8 @@ export const LAND: Record<string, LandProfile> = {
   },
   kunlun: {
     seed: 131, amp: 15, scale: 0.014, terrace: 0, waterLevel: 0.7,
+    // The plateau the fallen sect's castle stands on, its edge a cliff, the falls off it in the east.
+    shelves: [{ pts: KUNLUN_EDGE, top: 9.9, face: 4, taper: 30, foot: 1.9, apron: 12 }],
     colours: { low: '#a09a62', mid: '#c2b77a', high: '#6f7478', peak: '#b4b8b8', water: '#7aa0b0', fog: '#d4d4c4', skyTop: '#6f9cc8', sun: '#fff4dc' },
     fogFar: 260,
     trees: { kind: 'pine', count: 80, colour: '#3a5440' },
@@ -183,7 +228,12 @@ export const LAND: Record<string, LandProfile> = {
     rocks: { count: 60, colour: '#5f6662' },
   },
   cloudpiercer: {
-    seed: 173, amp: 32, scale: 0.015, terrace: 0, waterLevel: 0.4,
+    // The sea of cloud is low misty ground you can walk; the saddle and the spires stand 14 m over it,
+    // the gorges between them their cliffs' feet.
+    // Its water lies under the lowest of the cloud's ground: there is none to wade, only cloud.
+    seed: 173, amp: 9, scale: 0.015, terrace: 0, waterLevel: -0.6,
+    clearing: 14.6,
+    shelves: [CLOUD_SADDLE, WEST_SPIRE, EAST_SPIRE].map((pts) => ({ pts, top: 14, face: 5, taper: 30, foot: 2.4, apron: 24, closed: true })),
     colours: { low: '#8a948c', mid: '#a8b0ac', high: '#7a8088', peak: '#f4f6f8', water: '#a8d0e4', fog: '#eef2f4', skyTop: '#5f94d0', sun: '#fff8e8' },
     fogFar: 220,
     trees: { kind: 'snowpine', count: 130, colour: '#2f4a44' },

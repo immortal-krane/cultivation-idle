@@ -67,7 +67,7 @@ export function fbm(x: number, z: number, seed: number): number {
 
 /** The height of the town's clearing: a little above the water, whatever the land around it does. */
 export function clearingHeight(land: LandProfile): number {
-  return land.waterLevel + 1.2;
+  return land.waterLevel + (land.clearing ?? 1.2);
 }
 
 /**
@@ -88,6 +88,8 @@ export interface Pad {
 export interface Road {
   /** Stairs: steeper than a road may be, because the steps take it (site.ts). */
   stairs?: boolean;
+  /** Carried over a gorge on a bridge (site.ts, outskirts bridges): it shapes no ground under it. */
+  over?: boolean;
   a: { x: number; z: number; h: number };
   b: { x: number; z: number; h: number };
   width: number;
@@ -188,6 +190,7 @@ export function heightAt(land: LandProfile & Shaped, x: number, z: number): numb
   // grades meet (a road and the stairs it runs into), each reaching a few metres past its end.
   let near: { h: number; w: number; d: number } | null = null;
   for (const r of land.roads ?? []) {
+    if (r.over) continue;
     const { t, d } = alongSegment(x, z, r.a, r.b);
     // A road does not dam a river: where it crosses one, a bridge carries it (water.ts).
     const w = (1 - smoothstep(r.width / 2, r.width / 2 + 4, d)) * (1 - wet.w);
@@ -239,6 +242,7 @@ export function shelfLift(shelf: Shelf, x: number, z: number): number {
  * along the line, easing to 0 past either end of it).
  */
 function shelfAt(shelf: Shelf, x: number, z: number): { d: number; ends: number } {
+  if (shelf.closed) return loopAt(shelf.pts, x, z);
   let best = Infinity;
   let side = 0;
   let beyond = 0;
@@ -264,6 +268,19 @@ function shelfAt(shelf: Shelf, x: number, z: number): { d: number; ends: number 
   return { d: side * best, ends: 1 - smoothstep(0, shelf.taper, beyond) };
 }
 
+/** As shelfAt, round a closed loop: how far from its line, positive inside it; no ends to ease past. */
+function loopAt(pts: { x: number; z: number }[], x: number, z: number): { d: number; ends: number } {
+  let best = Infinity;
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[j];
+    const b = pts[i];
+    best = Math.min(best, alongSegment(x, z, a, b).d);
+    if ((b.z > z) !== (a.z > z) && x < ((a.x - b.x) * (z - b.z)) / (a.z - b.z) + b.x) inside = !inside;
+  }
+  return { d: inside ? best : -best, ends: 1 };
+}
+
 /** Whether a point is up on one of the land's shelves, or on a cliff's face. */
 export function onShelf(land: LandProfile, x: number, z: number): boolean {
   return (land.shelves ?? []).some((s) => shelfLift(s, x, z) > 0.02);
@@ -284,10 +301,14 @@ export function baseHeight(land: LandProfile, x: number, z: number): number {
     h = (Math.floor(q) + smoothstep(0.78, 1, f)) * land.terrace;
   }
   // A shelf: level ground at its height behind its cliff, keeping a little of any hill that stood higher.
-  for (const s of land.shelves ?? []) {
-    const { d, ends } = shelfAt(s, x, z);
+  // Every shelf's foot is pressed down before any is raised, so one shelf's apron does not press down
+  // the top of another beside it (Cloudpiercer's saddle between its spires).
+  const at = (land.shelves ?? []).map((s) => ({ s, ...shelfAt(s, x, z) }));
+  for (const { s, d, ends } of at) {
     // In front of the cliff the ground is pressed down to its foot, easing back to the land over the apron.
     if (s.foot !== undefined && d < s.face / 2 && h > s.foot) h += (s.foot - h) * (1 - smoothstep(0, s.apron ?? 20, -d)) * ends;
+  }
+  for (const { s, d, ends } of at) {
     const k = smoothstep(-s.face / 2, s.face / 2, d) * ends;
     if (k > 0) h += (Math.max(s.top, s.top + (h - s.top) * 0.3) - h) * k;
   }

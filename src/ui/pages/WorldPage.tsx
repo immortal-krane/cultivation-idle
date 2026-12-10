@@ -25,6 +25,7 @@ import { OnTheRoads } from '../Wilds';
 import { PlaceSheet, type Opened } from './PlaceSheet';
 import { WorldMap } from './WorldMap';
 import { LoadingThree } from '../LoadingScroll';
+import { regionArt } from '../art/gameArt';
 
 /**
  * The world, as a map and nothing else.
@@ -211,7 +212,7 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
       )}
       {(sheet?.kind === 'place' || sheet?.kind === 'sect') && <PlaceSheet opened={sheet} onClose={() => setSheet(null)} onGo={go} />}
       {walkingNow && walkOn && (
-        <LoadingThree key={currentRegionId(s)} label={`Walking out into ${regionName(currentRegionId(s))}…`}>
+        <LoadingThree key={currentRegionId(s)} label={`Walking out into ${regionName(currentRegionId(s))}…`} painting={regionArt(currentRegionId(s))} onReturn={() => setWalking(false)}>
           {/* Keyed by the region, so stepping off a teleportation array builds the new one. */}
           <WalkMode
             key={currentRegionId(s)}

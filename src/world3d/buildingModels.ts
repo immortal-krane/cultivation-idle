@@ -1,6 +1,7 @@
 import { stallCloth } from './architecture';
 import type { Piece, PieceKind, Style } from './site';
 import { TOWN_STYLE } from './site';
+import { PLINTH, rgb } from './paintPixels';
 
 /**
  * Buildings made as 3D models (docs/SPEC.md (M19)): which model draws which piece, how it is fitted
@@ -74,6 +75,15 @@ export const SIGN_AT: Partial<Record<string, SignAt>> = {
   // A seat's gate hall (art/blender/gateHall.py): the dark board on the stone over the arch; the
   // sect's emblem on the plain middle bay of the upper storey's front, over its gallery.
   gateHall: { up: 0.347, forward: 0.487, board: [4.2, 0.8], emblemUp: 0.767, emblemForward: 0.228, emblemSize: 2 },
+  // The Blood Moon Palace's main hall (art/blender/palaceHall.py): the dark board over the second
+  // storey's door, above the gallery; the sect's emblem on the top storey's front, between its windows.
+  palaceHall: { up: 0.521, forward: 0.202, board: [5, 1.1], emblemUp: 0.705, emblemForward: 0.09, emblemSize: 2 },
+  // Cinderforge's Black Keep (art/blender/blackKeep.py): the board on the black stone over the
+  // fire-lit door, between the lower windows; the sect's emblem on the upper block's front, over its windows.
+  blackKeep: { up: 0.243, forward: 0.42, board: [5, 1.1], emblemUp: 0.555, emblemForward: 0.31, emblemSize: 2 },
+  // The Heavenly Thunder Bell Tower (art/blender/thunderBellTower.py): the board over its red door;
+  // the sect's emblem on the stone shaft's front, between its slit windows.
+  thunderBellTower: { up: 0.21, forward: 0.39, board: [4, 1], emblemUp: 0.343, emblemForward: 0.365, emblemSize: 2.4 },
   // A road's waystone: the tall blank panel on the tablet's face, close against the stone.
   waystone: { up: 0.5, forward: 0.05, board: [0.75, 1.6] },
 };
@@ -100,17 +110,64 @@ export const SIGN_AT: Partial<Record<string, SignAt>> = {
  */
 const EAVES = 2;
 /** Across, and front to back where it differs. */
-const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gateHall: 0.6, greatPagoda: [1.99, 2.75], sectPavilion: [1.57, 2.29], stoneTower: 1.57, pineKnoll: [2.08, 0.22], gate: 1.4, gatehouse: [5, 1.56], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.3, 0.94], chimney: 0.6, waystone: [0.64, 0.5], boat: 0, hut: 1.1, stiltHut: [0.6, 2], wellPavilion: 1.12, shophouse: [0.46, 2.5], smithy: 1.4, inn: [0.8, 1.2], snowLodge: [2, 3.2], mountainTemple: [2, 0.2], granary: [1.13, 1.84], watchtower: 0.91, memorialArch: [2.62, 0.8] };
+const EAVES_OF: Partial<Record<string, number | [number, number]>> = { gateHall: 0.6, greatPagoda: [1.99, 2.75], sectPavilion: [1.57, 2.29], stoneTower: 1.57, pineKnoll: [2.08, 0.22], gate: 1.4, gatehouse: [5, 1.56], swordMonument: -0.6, bellTower: 0.5, cauldron: -1.2, starArray: 0.8, shrine: 0, lantern: [0.3, 0.94], chimney: 0.6, waystone: [0.64, 0.5], boat: 0, hut: 1.1, stiltHut: [0.6, 2], wellPavilion: 1.12, shophouse: [0.46, 2.5], smithy: 1.4, inn: [0.8, 1.2], snowLodge: [2, 3.2], mountainTemple: [2, 0.2], granary: [1.13, 1.84], watchtower: 0.91, memorialArch: [2.62, 0.8],
+  // The Blood Moon Palace (art/blender/palace*.py), each built to the size its plot is: only the
+  // gate's lanterns and caps, a tower's lanterns and a hall's eaves reach past it.
+  palaceHall: [0, 0.05], moonGate: [0.4, 1.44], palaceTower: 0.56, palaceSideHall: [0.61, 0.28], bloodAltar: 0, lanternBridge: [0, 0.19],
+  // Red Dust City (art/blender/redcity.py): a pagoda's terrace, a tower's stone foot and the gate's
+  // stone body are their footprints; the stairs, eaves and lanterns reach past.
+  cityPagoda: [0.46, 1.64], cityPagodaWest: [1.26, 2.04], cityGate: [0.6, 1.2], marketTower: 1.06, wallTower: 1.46, tollTower: 2.26,
+  // Cinderforge (art/blender/emberfort.py): the keep's steps, a tower's battered foot, the gate's
+  // plinth, the bridge's string course and the halls' eaves reach past their plots.
+  blackKeep: [0, 0.91], emberTower: 0.61, fortressGate: [0.9, 0.9], emberBridge: [0.6, 0], emberHall: [1.46, 1.13],
+  // Frostmarch Hold and the Heavenly Thunder seat (art/blender/frosthold.py), grey granite under slate, built to their plots: the eaves, a gate's skirt roof and lanterns reach past.
+  thunderBellTower: [1.56, 1.85], thunderHall: [1.51, 1.51], thunderGate: [0.6, 1.81], holdTower: 0, holdTowerRoofed: 0, greatLodge: [0.71, 1.11], holdGate: [0.8, 4.06],
+  // The fallen sect's castle on the Kunlun plateau (art/blender/kunlunfort.py), old stone under green-grey tiles: the keep's stair, the halls' and the pagoda's eaves reach past their plots.
+  kunlunKeep: [0, 2.75], kunlunHall: [1.61, 1.61], kunlunPagoda: 2.06, kunlunTower: 0.2, kunlunBastion: 0,
+  // Ninewells' oasis in Mirage Sands (art/blender/oasis.py), sandstone under turquoise tiles: the pagoda's and the pavilion's eaves reach past their plots, the gate's arch past its posts.
+  oasisPagoda: [0.62, 1.26], waterPavilion: [2.76, 1.96], duneGate: [1.2, 2.42], ruinedTower: [1.3, 0.9],
+  // Tidewatch Harbour on its cliff top (art/blender/harbour.py), grey sea-worn stone under slate-blue tiles: the gate's arch roof, the pagodas' and the overlook's eaves reach past their plots.
+  harbourGate: [0.3, 1.66], harbourPagoda: 1.42, overlook: 1.51,
+  // The Valley of Wailing Souls (art/blender/soulvale.py), dusk-violet stone under near-black tiles: the Gate of Wailing stands far wider and deeper than the gate every sect shared, whose plot it keeps; the halls' and the tower's eaves reach past theirs.
+  soulGate: [13.57, 10.27], starHall: [1.46, 1.46], starTower: 0.86,
+  // Pearlhaven in the Thousand Isles (art/blender/tidePagoda.py, pearlHall.py, seaPavilion.py), pale walls in red-brown frames under slate-blue tiles: the pagoda's, the hall's and the pavilion's eaves reach past their plots.
+  tidePagoda: [0.62, 1.26], pearlHall: [2.06, 1.78], seaPavilion: 1.91,
+  // Lampwick in the Ghostlight Fens (art/blender/fens.py), weathered grey wood and lime-washed walls under moss-green tiles, each upright on its own black piles: the shrine's deck is its plot; the pavilion's, the tower's and the halls' eaves reach past theirs.
+  fenShrine: 0, stiltPavilion: 0.51, fenWatchtower: 0.8, drownedHall: [1.76, 1.76], lanternHall: [0.66, 0.46],
+  // Cloudsaddle in Cloudpiercer (art/blender/redcity.py's pale stone and red lacquer): the Sky Bridge's balustrade reaches a little past its deck; the Saddle Pagoda's lowest eaves past its 12 m terrace.
+  skyBridge: [0.28, 0], saddlePagoda: [1.03, 1.22],
+  // The Memorial Temple on the Fallen Battlefield (art/blender/memorialTemple.py, in Red Dust City's colours): its lower eaves reach past its platform's front.
+  memorialTemple: [0.36, 1.45],
+  // The Southern Wilds' Red Cord pagoda and causeway watchtower (docs/map-sheets/southern-wilds.md).
+  redCordTower: 3.26, causewayTower: 0.8 };
 /**
  * The props (docs/PROPS-PLACEMENT.md): each fills its footprint exactly, and is its own wood, stone
  * and bronze in every town.
  */
 const PROPS = new Set(['noticeBoard', 'wineJars', 'crates', 'incenseBurner', 'grainSacks', 'villageWell', 'barrels', 'herbRackOutdoor', 'firewood', 'handCart', 'wheelbarrow', 'marketStack', 'scarecrow', 'beehives', 'waterWheel', 'stele',
   'practiceDummy', 'outdoorWeaponRack', 'crackedBell', 'stoneBath', 'reflectingBasin',
+  // The stone guardian lions at a sect's gate (made with Meshy, 2026-12-07).
+  'stoneLion',
   // A small field of a young crop, where a region's map paints them (art/blender/props/fieldPlot.py).
   'fieldPlot',
   // The mill's great wheel and the frame it turns in (art/blender/props/greatWheel.py, millFrame.py).
-  'millFrame', 'greatWheel']);
+  'millFrame', 'greatWheel',
+  // Blackwind's sealed drain gate and Willowmere's sluice (art/blender/props/drainGate.py, sluiceGate.py).
+  'drainGate', 'sluiceGate',
+  // The fallen sect's stones strewn over the Kunlun meadow (art/blender/props/brokenPillar.py, toppledBlock.py, rubbleHeap.py).
+  'brokenPillar', 'toppledBlock', 'rubbleHeap', 'rockSpire', 'rockSpireTall', 'soulCrack', 'leviathanSkull', 'leviathanRibsWide', 'leviathanRibsMid', 'leviathanRibsNarrow', 'leviathanTail', 'seaStack', 'seaStackTall',
+  // Nineleaf in the Myriad Venom Jungle (art/blender/canopyTree.py, motherTree.py, props/ropeBridge.py, ropeBridgeLong.py, steppingStones.py).
+  'canopyTree', 'motherTree', 'ropeBridge', 'ropeBridgeLong', 'steppingStones',
+  // The broken pavilion of the Ghostlight Fens' Drowned Shrines (art/blender/props/brokenPavilion.py).
+  'brokenPavilion',
+  // The bridgeheads of Cloudpiercer's bridges (art/blender/props/bridgehead.py).
+  'bridgehead',
+  // The Fallen Battlefield's giant's helm and hand, and its war banners (art/blender/props/giantHelm.py, giantHand.py, warBanner.py).
+  'giantHelm', 'giantHand', 'warBanner',
+  // Redcord Watch's banyans and the Elder Banyan in the Southern Wilds (art/blender/banyan.py, elderBanyan.py).
+  'banyan', 'elderBanyan',
+  // Red Dust's cairns and rocks, Blackwind's sinkhole (art/blender/props/).
+  'cairn', 'rockOutcrop', 'sinkhole']);
 /**
  * How much more of the sky's light a model takes than a pale-walled building (BuildingScene). The
  * walk's sky light was set for white plaster; paint much darker than that went black on the side
@@ -121,10 +178,32 @@ const PROPS = new Set(['noticeBoard', 'wineJars', 'crates', 'incenseBurner', 'gr
 const PROP_SKY_LIGHT = 4;
 const SKY_LIGHT_OF: Record<string, number> = {
   wellPavilion: 3, snowLodge: 3, granary: 3, fisherHut: 3, watchtower: 3, thatchCottage: 3, memorialArch: 3, stiltHut: 3, earthHouse: 2,
-  chimney: 3, cauldron: 3, boat: 3, waystone: 4, swordMonument: 2, starArray: 2,
+  chimney: 3, cauldron: 3, boat: 3, ferryBoat: 3, waystone: 4, swordMonument: 2, starArray: 2,
   // A sect's seat (docs/map-sheets): a gate hall that is stone to half its height (from the court
   // behind it, its shaded face was a black wall), a tower of stone, a knoll of rock under dark needles.
   gateHall: 3, stoneTower: 3, pineKnoll: 3,
+  // The Blood Moon Palace's dark stone and the bridge's dark planks, in the dim marsh.
+  moonGate: 2, palaceTower: 2, bloodAltar: 2, lanternBridge: 3,
+  // Cinderforge's black stone, which would be a black wall in its own shade.
+  blackKeep: 2, emberTower: 2, fortressGate: 2, emberBridge: 2, emberHall: 2,
+  // Frostmarch Hold's and the Heavenly Thunder seat's granite, a grey wall in its own shade.
+  thunderBellTower: 3, thunderGate: 3, holdTower: 3, holdTowerRoofed: 3, holdGate: 3,
+  // The fallen sect's castle on the Kunlun plateau (art/blender/kunlunfort.py), old stone under green-grey tiles: the keep's stair, the halls' and the pagoda's eaves reach past their plots.
+  kunlunKeep: 3, kunlunHall: 3, kunlunTower: 3, kunlunBastion: 3,
+  // Ninewells' oasis in Mirage Sands (art/blender/oasis.py), sandstone under turquoise tiles: the pagoda's and the pavilion's eaves reach past their plots, the gate's arch past its posts.
+  duneGate: 3, ruinedTower: 3,
+  // Tidewatch Harbour on its cliff top (art/blender/harbour.py), grey sea-worn stone under slate-blue tiles: the gate's arch roof, the pagodas' and the overlook's eaves reach past their plots.
+  harbourGate: 3,
+  // The Valley of Wailing Souls (art/blender/soulvale.py), dusk-violet stone under near-black tiles: the Gate of Wailing stands far wider and deeper than the gate every sect shared, whose plot it keeps; the halls' and the tower's eaves reach past theirs.
+  soulGate: 3, starTower: 3,
+  // Lampwick in the Ghostlight Fens (art/blender/fens.py), weathered grey wood and lime-washed walls under moss-green tiles, each upright on its own black piles: the shrine's deck is its plot; the pavilion's, the tower's and the halls' eaves reach past theirs.
+  fenWatchtower: 3,
+  // Cloudsaddle in Cloudpiercer (art/blender/redcity.py's pale stone and red lacquer): the Sky Bridge's balustrade reaches a little past its deck; the Saddle Pagoda's lowest eaves past its 12 m terrace.
+  saddlePagoda: 3,
+  // The Memorial Temple on the Fallen Battlefield (art/blender/memorialTemple.py, in Red Dust City's colours): its lower eaves reach past its platform's front.
+  memorialTemple: 3,
+  // The Southern Wilds' Red Cord pagoda and causeway watchtower (docs/map-sheets/southern-wilds.md).
+  redCordTower: 3,
 };
 export const skyLightOf = (name: string): number => (PROPS.has(name) ? PROP_SKY_LIGHT : SKY_LIGHT_OF[name] ?? 1);
 export const eavesOf = (name: string): [number, number] => {
@@ -266,7 +345,10 @@ export const turnOf = (name: string): number => TURN_OF[name] ?? 0;
  * A model that floats, and how far its keel sits under the water in metres: it stands on the water,
  * not on the ground under its piece.
  */
-const AFLOAT_OF: Partial<Record<string, number>> = { boat: 0.6 };
+// The lantern bridge's posts stand a metre into the Moon Water, its deck level with the shore; the
+// Ember Bridge's piers a metre into the lava, its deck level with the fortress's rock; Cloudpiercer's
+// Sky Bridge's piers stand at its water line, under the gorge's floor, its deck level with the saddle.
+const AFLOAT_OF: Partial<Record<string, number>> = { boat: 0.6, ferryBoat: 0.5, lanternBridge: 1, emberBridge: 1, skyBridge: 0 };
 export const afloat = (name: string): number | null => AFLOAT_OF[name] ?? null;
 
 /** The colours the reference pictures were painted in: the Azure Foothills'. */
@@ -353,308 +435,44 @@ export function coloursFor(p: Piece, name: string): Style {
  * wood wherever they stand, a memorial arch, which is pale stone in every city, and a great pine
  * on its knoll, which is rock, bark and needles.
  */
-const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chimney', 'boat', 'thatchCottage', 'bambooHouse', 'earthHouse', 'fisherHut', 'memorialArch', 'pineKnoll']);
+const FIXED = new Set(['swordMonument', 'cauldron', 'starArray', 'lantern', 'chimney', 'boat', 'ferryBoat', 'thatchCottage', 'bambooHouse', 'earthHouse', 'fisherHut', 'memorialArch', 'pineKnoll',
+  // The Blood Moon Palace, red and black as the map paints it, and its bridge (art/blender/palace.py).
+  'palaceHall', 'moonGate', 'palaceTower', 'palaceSideHall', 'bloodAltar', 'lanternBridge',
+  // Red Dust City's great buildings, white and slate as the map paints them (art/blender/redcity.py).
+  'cityPagoda', 'cityPagodaWest', 'marketTower', 'cityGate', 'wallTower', 'tollTower',
+  // Cinderforge's black stone and fire (art/blender/emberfort.py).
+  'blackKeep', 'emberTower', 'fortressGate', 'emberBridge', 'emberHall',
+  // Frostmarch Hold and the Heavenly Thunder seat (art/blender/frosthold.py), grey granite under slate, built to their plots: the eaves, a gate's skirt roof and lanterns reach past.
+  'thunderBellTower', 'thunderHall', 'thunderGate', 'holdTower', 'holdTowerRoofed', 'greatLodge', 'holdGate',
+  // The fallen sect's castle on the Kunlun plateau (art/blender/kunlunfort.py), old stone under green-grey tiles: the keep's stair, the halls' and the pagoda's eaves reach past their plots.
+  'kunlunKeep', 'kunlunHall', 'kunlunPagoda', 'kunlunTower', 'kunlunBastion',
+  // Ninewells' oasis in Mirage Sands (art/blender/oasis.py), sandstone under turquoise tiles: the pagoda's and the pavilion's eaves reach past their plots, the gate's arch past its posts.
+  'oasisPagoda', 'waterPavilion', 'duneGate', 'ruinedTower',
+  // Tidewatch Harbour on its cliff top (art/blender/harbour.py), grey sea-worn stone under slate-blue tiles: the gate's arch roof, the pagodas' and the overlook's eaves reach past their plots.
+  'harbourGate', 'harbourPagoda', 'overlook',
+  // The Valley of Wailing Souls (art/blender/soulvale.py), dusk-violet stone under near-black tiles: the Gate of Wailing stands far wider and deeper than the gate every sect shared, whose plot it keeps; the halls' and the tower's eaves reach past theirs.
+  'soulGate', 'starHall', 'starTower',
+  // Pearlhaven in the Thousand Isles (art/blender/tidePagoda.py, pearlHall.py, seaPavilion.py), pale walls in red-brown frames under slate-blue tiles: the pagoda's, the hall's and the pavilion's eaves reach past their plots.
+  'tidePagoda', 'pearlHall', 'seaPavilion',
+  // Lampwick in the Ghostlight Fens (art/blender/fens.py), weathered grey wood and lime-washed walls under moss-green tiles, each upright on its own black piles: the shrine's deck is its plot; the pavilion's, the tower's and the halls' eaves reach past theirs.
+  'fenShrine', 'stiltPavilion', 'fenWatchtower', 'drownedHall', 'lanternHall',
+  // Cloudsaddle in Cloudpiercer (art/blender/redcity.py's pale stone and red lacquer): the Sky Bridge's balustrade reaches a little past its deck; the Saddle Pagoda's lowest eaves past its 12 m terrace.
+  'skyBridge', 'saddlePagoda',
+  // The Memorial Temple on the Fallen Battlefield (art/blender/memorialTemple.py, in Red Dust City's colours): its lower eaves reach past its platform's front.
+  'memorialTemple',
+  // The Southern Wilds' Red Cord pagoda and causeway watchtower (docs/map-sheets/southern-wilds.md).
+  'redCordTower', 'causewayTower']);
 export const keepsGilt = (name: string): boolean => PAINTED_OF[name]?.gilt ?? true;
 /** Colours a model keeps in every place, nearer which a pixel is left alone: a bell's bronze. */
 export const keptColours = (name: string): string[] => PAINTED_OF[name]?.keep ?? [];
 
-const PARTS = ['roof', 'wall', 'pillar', 'base'] as const;
+export { changesColour, isGilt, NO_PART, paintParts, paintZones, PLINTH, recolour, ZONE } from './paintPixels';
 
-/** Where on a model a pixel of its paint lies (paintZones): which parts it can belong to. */
-export const ZONE = { anywhere: 0, low: 1, high: 2 } as const;
-
-/** By zone, whether each part (in PARTS' order) is allowed: low is stone or wood, high not stone. */
-const ALLOWED: readonly (readonly boolean[])[] = [
-  [true, true, true, true],
-  [false, false, true, true],
-  [true, true, true, false],
-];
-
-/**
- * How high the plinth, its steps and its balustrade reach, as a share of a model's height: a fifth
- * on a hall or a house, much less on a tall pagoda, whose first storey's walls start low.
- */
-export const PLINTH = 0.2;
 // A well pavilion's stone runs up to the well's rim, a quarter of its height; a watchtower's to a
 // third; a granary stands on stone stilts and a lodge on a tall stone base. A gate hall is stone to
 // the floor of the hall on it, a stone tower to its lookout; a great pagoda's terrace is a low step.
 const PLINTH_OF: Partial<Record<string, number>> = { gateHall: 0.44, stoneTower: 0.7, greatPagoda: 0.09, pagoda: 0.075, gate: 0.22, stiltHut: 0.33, gatehouse: 0.675, wellPavilion: 0.26, watchtower: 0.36, granary: 0.24, snowLodge: 0.27, mountainTemple: 0.18 };
 export const plinthOf = (name: string) => PLINTH_OF[name] ?? PLINTH;
-
-/**
- * Which zone each pixel of a model's paint is in, from the triangles painted with it: a triangle
- * whose middle is in the bottom `plinth` of the model's height is low, any other high; a pixel no triangle
- * uses can be anything. `uv` and `position` are the mesh's, `index` its triangles; the paint is
- * `width` by `height`, its first row at v = 0, as glTF lays it out.
- */
-export function paintZones(position: ArrayLike<number>, uv: ArrayLike<number>, index: ArrayLike<number>, width: number, height: number, plinth = PLINTH): Uint8Array {
-  let lo = Infinity;
-  let hi = -Infinity;
-  for (let i = 1; i < position.length; i += 3) {
-    lo = Math.min(lo, position[i]);
-    hi = Math.max(hi, position[i]);
-  }
-  const cut = lo + (hi - lo) * plinth;
-  const zones = new Uint8Array(width * height);
-  for (let t = 0; t < index.length; t += 3) {
-    const a = index[t], b = index[t + 1], c = index[t + 2];
-    const zone = (position[3 * a + 1] + position[3 * b + 1] + position[3 * c + 1]) / 3 < cut ? ZONE.low : ZONE.high;
-    fillTriangle(zones, width, height, zone, uv[2 * a] * width, uv[2 * a + 1] * height, uv[2 * b] * width, uv[2 * b + 1] * height, uv[2 * c] * width, uv[2 * c + 1] * height);
-  }
-  return zones;
-}
-
-/** Marks every pixel whose centre a triangle (in pixels) covers, edges included. */
-function fillTriangle(out: Uint8Array | Int8Array, w: number, h: number, value: number, ax: number, ay: number, bx: number, by: number, cx: number, cy: number) {
-  eachPixel(w, h, ax, ay, bx, by, cx, cy, (i) => {
-    out[i] = value;
-  });
-}
-
-/** Calls `on` with the index of every pixel whose centre a triangle (in pixels) covers, edges included. */
-function eachPixel(w: number, h: number, ax: number, ay: number, bx: number, by: number, cx: number, cy: number, on: (i: number) => void) {
-  const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(w - 1, Math.ceil(Math.max(ax, bx, cx)));
-  const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(h - 1, Math.ceil(Math.max(ay, by, cy)));
-  const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
-  if (Math.abs(area) < 1e-9) return;
-  for (let y = y0; y <= y1; y++) {
-    for (let x = x0; x <= x1; x++) {
-      const px = x + 0.5, py = y + 0.5;
-      const w0 = ((bx - px) * (cy - py) - (by - py) * (cx - px)) / area;
-      const w1 = ((cx - px) * (ay - py) - (cy - py) * (ax - px)) / area;
-      const w2 = 1 - w0 - w1;
-      // A little slack, so a seam between two triangles leaves no pixel unclaimed.
-      if (w0 >= -0.02 && w1 >= -0.02 && w2 >= -0.02) on(y * w + x);
-    }
-  }
-}
-
-/** No part decided for this pixel (`paintParts`): no triangle is painted with it. */
-export const NO_PART = -1;
-const ROOF = 0;
-/** How far up a triangle may face and still be upright, not roof: the y of its unit normal. */
-const STEEP = 0.3;
-
-/** A colour as lightness and two hue axes (red against green, yellow against blue). */
-function opponent(r: number, g: number, b: number): [number, number, number] {
-  return [lum(r, g, b), r - g, (r + g) / 2 - b];
-}
-
-/** The y of a triangle's unit normal: 1 facing straight up, 0 upright. */
-function upness(position: ArrayLike<number>, a: number, b: number, c: number): number {
-  const ux = position[3 * b] - position[3 * a], uy = position[3 * b + 1] - position[3 * a + 1], uz = position[3 * b + 2] - position[3 * a + 2];
-  const vx = position[3 * c] - position[3 * a], vy = position[3 * c + 1] - position[3 * a + 1], vz = position[3 * c + 2] - position[3 * a + 2];
-  const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-  const len = Math.hypot(nx, ny, nz);
-  return len > 0 ? ny / len : 0;
-}
-
-/**
- * Which part of the building (in PARTS' order: roof, wall, pillar, base) each pixel of a model's paint
- * belongs to, decided a triangle at a time rather than a pixel at a time. Judged alone, a tile's lit
- * edge looked like wall and a shadowed one like roof, and a repainted roof came out blotched in two
- * colours; a triangle's paint taken together is plainly roof. Each triangle takes the part nearest its
- * average colour that its height allows (ZONE, `plinth` as paintZones), then follows its neighbours
- * where most of them agree on another, so a stray bright triangle in a roof stays roof. Gilding is left
- * out of the average (recolour keeps it as painted). A pixel no triangle uses is NO_PART.
- */
-export function paintParts(position: ArrayLike<number>, uv: ArrayLike<number>, index: ArrayLike<number>, pixels: ArrayLike<number>, width: number, height: number, from: Style, plinth = PLINTH, gilt = true): Int8Array {
-  let lo = Infinity;
-  let hi = -Infinity;
-  for (let i = 1; i < position.length; i += 3) {
-    lo = Math.min(lo, position[i]);
-    hi = Math.max(hi, position[i]);
-  }
-  const cut = lo + (hi - lo) * plinth;
-  // Told apart by hue more than by lightness: a model's paint is lighter or darker than the colours it
-  // is said to be painted in, and by lightness alone dark stone came out red pillar and dark wood roof.
-  const src = PARTS.map((k) => opponent(...rgb(from[k])));
-  const triangles = index.length / 3;
-  const part = new Int8Array(triangles);
-  const near = (r: number, g: number, b: number, zone: number, steep: boolean) => {
-    const [l, x, y] = opponent(r, g, b);
-    let best = 0;
-    let bestD = Infinity;
-    for (let k = 0; k < src.length; k++) {
-      if (!ALLOWED[zone][k]) continue;
-      // A wall, a door or a window is upright; a roof slopes. Its upright edges follow their neighbours.
-      if (steep && k === ROOF) continue;
-      const [sl, sx, sy] = src[k];
-      const d = (l - sl) ** 2 + 3 * ((x - sx) ** 2 + (y - sy) ** 2);
-      if (d < bestD) {
-        bestD = d;
-        best = k;
-      }
-    }
-    return best;
-  };
-  const zoneOf = new Uint8Array(triangles);
-  for (let t = 0; t < triangles; t++) {
-    const a = index[3 * t], b = index[3 * t + 1], c = index[3 * t + 2];
-    const zone = (position[3 * a + 1] + position[3 * b + 1] + position[3 * c + 1]) / 3 < cut ? ZONE.low : ZONE.high;
-    zoneOf[t] = zone;
-    const steep = Math.abs(upness(position, a, b, c)) < STEEP;
-    let r = 0, g = 0, bl = 0, n = 0;
-    eachPixel(width, height, uv[2 * a] * width, uv[2 * a + 1] * height, uv[2 * b] * width, uv[2 * b + 1] * height, uv[2 * c] * width, uv[2 * c + 1] * height, (i) => {
-      const p = 4 * i;
-      if (gilt && isGilt(pixels[p], pixels[p + 1], pixels[p + 2])) return;
-      r += pixels[p];
-      g += pixels[p + 1];
-      bl += pixels[p + 2];
-      n++;
-    });
-    if (n === 0) {
-      // Too small to cover a pixel's centre: its paint is the pixel at its middle.
-      const x = Math.min(width - 1, Math.max(0, Math.floor(((uv[2 * a] + uv[2 * b] + uv[2 * c]) / 3) * width)));
-      const y = Math.min(height - 1, Math.max(0, Math.floor(((uv[2 * a + 1] + uv[2 * b + 1] + uv[2 * c + 1]) / 3) * height)));
-      const p = 4 * (y * width + x);
-      r = pixels[p];
-      g = pixels[p + 1];
-      bl = pixels[p + 2];
-      n = 1;
-    }
-    part[t] = near(r / n, g / n, bl / n, zone, steep);
-  }
-  smoothParts(part, zoneOf, position, index);
-  const out = new Int8Array(width * height).fill(NO_PART);
-  for (let t = 0; t < triangles; t++) {
-    const a = index[3 * t], b = index[3 * t + 1], c = index[3 * t + 2];
-    fillTriangle(out, width, height, part[t], uv[2 * a] * width, uv[2 * a + 1] * height, uv[2 * b] * width, uv[2 * b + 1] * height, uv[2 * c] * width, uv[2 * c + 1] * height);
-  }
-  return out;
-}
-
-/**
- * A triangle whose neighbours (sharing an edge in space, however the paint is cut) mostly agree on
- * another part takes theirs, if its height allows it. Twice over, so a pair of strays goes too.
- */
-function smoothParts(part: Int8Array, zoneOf: Uint8Array, position: ArrayLike<number>, index: ArrayLike<number>) {
-  // Corners at the same place are one corner, though a seam in the paint gives them two indices.
-  const corner = new Map<string, number>();
-  const id = (v: number) => {
-    const key = `${Math.round(position[3 * v] * 1e4)},${Math.round(position[3 * v + 1] * 1e4)},${Math.round(position[3 * v + 2] * 1e4)}`;
-    let hit = corner.get(key);
-    if (hit === undefined) {
-      hit = corner.size;
-      corner.set(key, hit);
-    }
-    return hit;
-  };
-  const triangles = part.length;
-  const ids = new Int32Array(index.length);
-  for (let i = 0; i < index.length; i++) ids[i] = id(index[i]);
-  const edges = new Map<number, number[]>();
-  const edgeKey = (p: number, q: number) => (p < q ? p * 4_194_304 + q : q * 4_194_304 + p);
-  for (let t = 0; t < triangles; t++) {
-    for (let e = 0; e < 3; e++) {
-      const k = edgeKey(ids[3 * t + e], ids[3 * t + ((e + 1) % 3)]);
-      const list = edges.get(k);
-      if (list) list.push(t);
-      else edges.set(k, [t]);
-    }
-  }
-  const neighbours: number[][] = Array.from({ length: triangles }, () => []);
-  for (const list of edges.values()) {
-    for (const t of list) for (const u of list) if (t !== u) neighbours[t].push(u);
-  }
-  for (let pass = 0; pass < 2; pass++) {
-    const next = Int8Array.from(part);
-    for (let t = 0; t < triangles; t++) {
-      const ns = neighbours[t];
-      if (ns.length < 2) continue;
-      const votes = [0, 0, 0, 0];
-      for (const u of ns) votes[part[u]]++;
-      let best = part[t];
-      for (let k = 0; k < votes.length; k++) if (votes[k] > votes[best]) best = k;
-      if (best !== part[t] && votes[best] * 2 > ns.length && ALLOWED[zoneOf[t]][best]) next[t] = best;
-    }
-    part.set(next);
-  }
-}
-
-function rgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-const lum = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-
-/** Whether painting in `to` changes anything of a model painted in `from`. */
-export function changesColour(from: Style, to: Style): boolean {
-  return PARTS.some((k) => from[k].toLowerCase() !== to[k].toLowerCase());
-}
-
-/**
- * Gilding: bright, warm, strongly coloured gold, which stays gold in every place's colours (an
- * auction house's gilded pillars, a hall's brackets). Wood is browner and darker, and is repainted.
- */
-export function isGilt(r: number, g: number, b: number): boolean {
-  return r > 140 && g > 0.6 * r && g < 0.95 * r && (r - b) / r > 0.5;
-}
-
-/**
- * A model's paint turned into another place's colours, in place. Each pixel is taken for the part of
- * a building its colour is nearest (roof, wall, pillar or base, as `from` paints them) and painted
- * in `to`'s colour for that part, as light or as dark as it was against `from`'s: the tiles, the
- * grain and the shading stay, the colours change. Painting a model in its own colours changes
- * nothing. Returns whether anything changed.
- *
- * Which part a pixel belongs to is read from `guide`, a softened copy of the same paint, when there
- * is one: a dark mortar line between stones, judged alone, looks like roof, and came out in the
- * roof's colour, a speckle across every plinth; judged with the stone round it, it is stone.
- *
- * `zones`, one per pixel, says where on the model the pixel is painted (`ZONE`): low down, on the
- * plinth and the steps, it can only be stone or wood; above, never stone. Stone in shadow is as
- * dark as a roof, and colour alone took whole balustrades for roof.
- *
- * `parts`, one per pixel (paintParts), says outright which part a pixel belongs to where a triangle
- * decided it; colour then only says whether it is gilding or a kept colour. Where it is NO_PART the
- * pixel is judged by colour as above.
- */
-export function recolour(pixels: Uint8ClampedArray, from: Style, to: Style, guide: Uint8ClampedArray = pixels, zones?: Uint8Array, gilt = true, keep: string[] = [], parts?: Int8Array): boolean {
-  if (!changesColour(from, to)) return false;
-  const kept = keep.map(rgb);
-  const src = PARTS.map((k) => rgb(from[k]));
-  const dst = PARTS.map((k) => rgb(to[k]));
-  const srcLum = src.map(([r, g, b]) => Math.max(8, lum(r, g, b)));
-  // A part that keeps its colour here is left exactly as painted, every shade of it.
-  const same = PARTS.map((k) => from[k].toLowerCase() === to[k].toLowerCase());
-  for (let i = 0; i < pixels.length; i += 4) {
-    if (gilt && isGilt(pixels[i], pixels[i + 1], pixels[i + 2])) continue;
-    const r = guide[i], g = guide[i + 1], b = guide[i + 2];
-    const zone = zones ? zones[i >> 2] : ZONE.anywhere;
-    const decided = parts ? parts[i >> 2] : NO_PART;
-    let best = 0;
-    let bestD = Infinity;
-    let keeps = false;
-    for (const [sr, sg, sb] of kept) {
-      const d = 2 * (r - sr) ** 2 + 4 * (g - sg) ** 2 + 3 * (b - sb) ** 2;
-      if (d < bestD) {
-        bestD = d;
-        keeps = true;
-      }
-    }
-    for (let k = 0; k < src.length; k++) {
-      if (decided !== NO_PART ? k !== decided : !ALLOWED[zone][k]) continue;
-      const [sr, sg, sb] = src[k];
-      // Weighted the way the eye weighs them, so a grey roof and a grey plinth are told apart by
-      // how light they are.
-      const d = 2 * (r - sr) ** 2 + 4 * (g - sg) ** 2 + 3 * (b - sb) ** 2;
-      if (d < bestD) {
-        bestD = d;
-        best = k;
-        keeps = false;
-      }
-    }
-    if (keeps) continue;
-    if (same[best]) continue;
-    const k = lum(pixels[i], pixels[i + 1], pixels[i + 2]) / srcLum[best];
-    pixels[i] = Math.min(255, dst[best][0] * k);
-    pixels[i + 1] = Math.min(255, dst[best][1] * k);
-    pixels[i + 2] = Math.min(255, dst[best][2] * k);
-  }
-  return true;
-}
 
 /** A group of a model's copies in one set of colours, by name: its model and its colours. */
 export const groupKey = (name: string, style: Style) => `${name}|${JSON.stringify(style)}`;

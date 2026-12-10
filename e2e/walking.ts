@@ -146,8 +146,10 @@ export async function walk(page: Page, name: string | RegExp = 'Cloudrest Town')
   // software rendering, beside the rest of the suite, that has taken more than 20s. The walking
   // tests have two minutes each (walk.spec.ts), so the opening gets 45s of them.
   await expect(scene).toBeVisible({ timeout: 45_000 });
-  // Drawing: the figure's position is published once the frame loop is running.
-  await expect.poll(() => where(page), { timeout: 45_000 }).not.toBeNull();
+  // Shown: the figure's position is published once everything round where you arrive has loaded and
+  // a few quiet frames of it have been drawn (entry.ts). Behind the loading scroll that has taken
+  // 50-80 s in software rendering, so the shown walk gets 90 s.
+  await expect.poll(() => where(page), { timeout: 90_000 }).not.toBeNull();
   return scene;
 }
 
@@ -166,4 +168,43 @@ export async function wilds(page: Page) {
     const site = (window as unknown as { __walker: { site: { spots: { i: number; actionId: string; x: number; z: number }[]; secrets: { id: string; kind: string; x: number; z: number }[]; landmarks: { id: string; name: string; x: number; z: number; r: number }[]; waystones: { to: string; x: number; z: number }[] } } }).__walker.site;
     return { spots: site.spots, secrets: site.secrets, landmarks: site.landmarks, waystones: site.waystones };
   });
+}
+
+/**
+ * Leave, where it is (WalkMode.tsx): the header's button on a computer, inside the menu beside the
+ * corner map on a phone. Opens the menu when it is shut.
+ */
+export async function leaveButton(page: Page) {
+  const menu = page.getByRole('button', { name: 'Menu', exact: true });
+  if ((await menu.isVisible()) && (await menu.getAttribute('aria-expanded')) !== 'true') await menu.click();
+  return page.getByRole('button', { name: /^Leave/ });
+}
+
+/**
+ * Into a fight on a phone (touchHud.ts): the figure stands beside a beast of the grounds and strikes
+ * it until the cluster turns to its fighting buttons. The beast is made too hardy to fall, so the
+ * fight lasts as long as the test needs it.
+ */
+export async function intoAFight(page: Page) {
+  await expect
+    .poll(
+      async () => {
+        await page.evaluate(() => {
+          const win = window as unknown as {
+            __hunt: { herds: { foes: { uid: number; x: number; z: number; mode: string; monsterId: string; hp: number; maxHp?: number }[] }[] };
+            __walker: { mover: object; ground: { height: (x: number, z: number) => number } };
+          };
+          const foes = win.__hunt.herds.flatMap((h) => h.foes).filter((f) => f.mode !== 'dead' && f.monsterId !== 'spiritRabbit');
+          const f = foes.find((x) => x.mode !== 'roam' && x.mode !== 'home') ?? foes[0];
+          if (!f) return;
+          f.hp = 1e9;
+          const w = win.__walker;
+          w.mover = { ...w.mover, x: f.x + 1.2, z: f.z, y: w.ground.height(f.x + 1.2, f.z), vx: 0, vz: 0, facing: -Math.PI / 2 };
+        });
+        await page.getByRole('button', { name: 'Strike', exact: true }).click();
+        return page.getByRole('button', { name: 'Roll', exact: true }).isVisible();
+      },
+      { timeout: 60_000, intervals: [700] },
+    )
+    .toBe(true);
 }

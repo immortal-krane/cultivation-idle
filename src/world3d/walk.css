@@ -18,18 +18,6 @@
 .walk-stage:focus-visible { box-shadow: inset 0 0 0 3px var(--jade); }
 .walk-stage canvas { display: block; }
 /* Until the place's buildings are drawn (WalkMode): over the scene, under the heads-up display. */
-.walk-arriving {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  display: grid;
-  place-items: center;
-  background-color: inherit;
-  color: var(--text);
-  font-size: var(--text-lg, 1.125rem);
-  pointer-events: none;
-}
-
 .walk-hud {
   position: absolute;
   z-index: 1;
@@ -79,11 +67,24 @@
   gap: 8px;
   background: rgba(14, 17, 19, 0.88);
 }
-.walk-by {
+/* The line of news over the scene (WalkMode.tsx): one column at the bottom, read from the bottom up,
+   so a prompt, a note and the advice never land on one another. Only its buttons take a tap; the
+   rest lets the camera be turned through it. */
+.walk-feed {
   left: 50%;
   bottom: 22px;
-  margin: 0;
   transform: translateX(-50%);
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px));
+}
+.walk-hud.walk-feed > * { pointer-events: none; }
+.walk-hud.walk-feed > button { pointer-events: auto; }
+.walk-by {
+  margin: 0;
   font-family: var(--font-body);
   font-size: 20px;
   color: #f6e7bd;
@@ -93,9 +94,6 @@
 .walk-by:empty { display: none; }
 /* The way in: a button over the scene, just above where the place is named. */
 .walk-door {
-  left: 50%;
-  bottom: 64px;
-  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -106,7 +104,6 @@
   background: rgba(14, 17, 19, 0.9);
   border: 1px solid var(--gold);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
-  pointer-events: auto;
 }
 @media (hover: hover) and (pointer: fine) { .walk-door:hover { border-color: var(--jade); } }
 .walk-help {
@@ -168,9 +165,10 @@
 /* A narrow screen: the controls panel takes the bottom-left corner, so the prompt and the place's
    name sit above it rather than under it (the prompt could not be pressed on a phone). */
 @media (max-width: 760px) {
-  .walk-door { bottom: 150px; max-width: calc(100vw - 32px); }
-  .walk-by { bottom: 124px; font-size: 16px; }
+  .walk-door { max-width: calc(100vw - 32px); }
+  .walk-by { font-size: 16px; }
   .walk-help { left: 12px; right: 12px; bottom: 12px; }
+  .walk-mode:not(.walk-mode-touch) .walk-feed { bottom: 150px; }
 }
 
 /* Exploring (M19.5, ExploreSheets.tsx) */
@@ -189,9 +187,6 @@
   margin: 0;
 }
 .walk-gathering {
-  left: 50%;
-  bottom: 64px;
-  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -221,9 +216,6 @@
   .walk-gathering-bar { animation: none; }
 }
 .walk-toast {
-  left: 50%;
-  bottom: 120px;
-  transform: translateX(-50%);
   margin: 0;
   max-width: min(560px, calc(100vw - 32px));
   padding: 8px 14px;
@@ -234,8 +226,7 @@
   text-align: center;
 }
 .walk-toast:empty { display: none; }
-/* Battle advice (roadmap stage 61): one line just above the toast, wherever the toast sits. */
-.walk-toast.walk-advice { transform: translate(-50%, -52px); pointer-events: none; }
+/* Battle advice (roadmap stage 61): one line just above the toast, in the same column. */
 
 /* Heaven's storm overhead (Roadmap stage 2): the bolt count and what the last one did, under the header. */
 .walk-storm {
@@ -333,8 +324,6 @@
 .walk-map-lists ul { margin: 0 0 var(--space-3); padding-left: 1.1em; line-height: 1.5; }
 @media (max-width: 760px) {
   .walk-map { grid-template-columns: 1fr; }
-  .walk-gathering { bottom: 150px; }
-  .walk-toast { bottom: 200px; }
   .walk-found { top: calc(76px + var(--clear-top)); }
 }
 
@@ -366,104 +355,6 @@
   text-shadow: 0 1px 2px #000;
 }
 
-/* Phones (M19.8, TouchControls.tsx): a thumbstick bottom left, buttons bottom right, each well over
-   the 44 px a thumb needs. */
-.walk-touch {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 0;
-}
-.walk-stick {
-  position: absolute;
-  left: calc(22px + env(safe-area-inset-left));
-  bottom: calc(26px + env(safe-area-inset-bottom));
-  width: 136px;
-  height: 136px;
-  border-radius: 50%;
-  background: rgba(14, 17, 19, 0.55);
-  border: 2px solid rgba(246, 231, 189, 0.45);
-  touch-action: none;
-  pointer-events: auto;
-}
-.walk-stick-knob {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 60px;
-  height: 60px;
-  margin: -30px 0 0 -30px;
-  border-radius: 50%;
-  background: rgba(246, 231, 189, 0.85);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
-  pointer-events: none;
-}
-.walk-touch-buttons {
-  position: absolute;
-  right: calc(18px + env(safe-area-inset-right));
-  bottom: calc(26px + env(safe-area-inset-bottom));
-  display: grid;
-  grid-template-columns: repeat(2, 64px);
-  gap: 12px;
-  pointer-events: auto;
-}
-.walk-touch-button {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  padding: 0;
-  font-family: var(--font-title);
-  font-size: 14px;
-  color: #f6e7bd;
-  background: rgba(14, 17, 19, 0.82);
-  border: 2px solid var(--gold);
-  touch-action: manipulation;
-}
-/* The arts on your belt (moves.ts): a column of small buttons beside the others, between them and
-   the stick, low enough to stay clear of the line of news above the buttons. Each casts by a tap. */
-.walk-touch-arts {
-  position: absolute;
-  right: calc(18px + 2 * 64px + 12px + 10px + env(safe-area-inset-right));
-  bottom: calc(26px + env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column-reverse;
-  gap: 8px;
-  pointer-events: auto;
-}
-.walk-touch-art {
-  width: 84px;
-  height: 40px;
-  padding: 0 6px;
-  border-radius: 20px;
-  font-size: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #f6e7bd;
-  background: rgba(14, 17, 19, 0.82);
-}
-.walk-touch-strike {
-  grid-row: span 2;
-  align-self: center;
-  width: 76px;
-  height: 76px;
-  border-color: var(--hp);
-}
-/* On a phone the controls list folds away under the place's name, in the header's own flow. */
-.walk-hud.walk-help-touch {
-  position: static;
-  margin-top: 6px;
-  padding: 6px 10px;
-  max-width: calc(100vw - 24px);
-}
-.walk-help-touch details > span { display: block; }
-.walk-help-touch summary { cursor: pointer; color: var(--text); }
-.walk-light { margin-top: 6px; align-self: flex-start; }
-/* With the stick and buttons at the bottom, the prompt, the place's name and the notes sit above them. */
-.walk-mode:has(.walk-touch) .walk-door { bottom: 206px; }
-.walk-mode:has(.walk-touch) .walk-by { bottom: 180px; }
-.walk-mode:has(.walk-touch) .walk-gathering { bottom: 206px; }
-.walk-mode:has(.walk-touch) .walk-toast { bottom: 256px; }
 /* A narrow header: the name and the buttons on one line, health and qi full width under them
    (squeezed beside them, the bars shrank to a pill with nothing readable in it). */
 @media (max-width: 760px) {
@@ -476,11 +367,6 @@
   .walk-vitals { order: 5; width: 100%; margin-left: 0; }
   .walk-where { flex: 1 1 0; min-width: 0; }
 }
-/* Keys mean nothing to a thumb: the buttons say only what they do. */
-.walk-mode:has(.walk-touch) .walk-top kbd,
-.walk-mode:has(.walk-touch) .walk-door kbd,
-.walk-mode:has(.walk-touch) .walk-target-keys { display: none; }
-.walk-mode:has(.walk-touch) .walk-target { top: calc(166px + var(--clear-top)); bottom: auto; right: calc(12px + env(safe-area-inset-right)); width: min(240px, 60vw); }
 
 /* The corner map (ExploreSheets.tsx, MiniMap): a round glance at the region, under the buttons. */
 .walk-minimap {
@@ -673,38 +559,6 @@
   color: var(--jade);
 }
 
-/* A phone held upright: the arts in a row of their own above the stick and the buttons. In a column
-   between them they lay on the stick, and the name of the place ran across them. */
-@media (max-width: 760px) {
-  .walk-touch-arts {
-    left: calc(12px + env(safe-area-inset-left));
-    right: calc(12px + env(safe-area-inset-right));
-    /* The buttons stand three rows high (Ride and Jump, Roll and Strike, Burst): the arts go above
-       the top row, not across it, where Ride and Jump lay over them. */
-    bottom: calc(254px + env(safe-area-inset-bottom));
-    flex-direction: row;
-    justify-content: center;
-    gap: 6px;
-  }
-  .walk-touch-art { flex: 1 1 0; min-width: 0; max-width: 96px; width: auto; }
-  .walk-mode:has(.walk-touch-arts) .walk-by { bottom: calc(304px + env(safe-area-inset-bottom)); }
-  .walk-mode:has(.walk-touch-arts) .walk-door,
-  .walk-mode:has(.walk-touch-arts) .walk-gathering { bottom: calc(332px + env(safe-area-inset-bottom)); }
-  .walk-mode:has(.walk-touch-arts) .walk-toast { bottom: calc(382px + env(safe-area-inset-bottom)); }
-  /* A storm or a raid on a phone: under the whole header (its controls, the bars and the corner map),
-     not across them, full width and in the smaller type; what is in reach goes under it. */
-  .walk-mode:has(.walk-touch) .walk-storm {
-    top: calc(166px + var(--clear-top));
-    left: calc(12px + env(safe-area-inset-left));
-    right: calc(12px + env(safe-area-inset-right));
-    transform: none;
-    max-width: none;
-    padding: 6px 10px;
-    font-size: var(--text-sm);
-  }
-  .walk-mode:has(.walk-touch):has(.walk-storm) .walk-target { top: calc(296px + var(--clear-top)); }
-}
-
 /* A room on a phone (RoomMode.tsx, InteriorMode.tsx): the stick bottom left, so the note on walking
    and the card of whoever you talk to sit above it, and the keys, meaningless to a thumb, go. */
 .walk-mode:has(.room-touch) .walk-help > span:first-child { display: none; }
@@ -759,4 +613,604 @@
     max-height: 38vh;
   }
   .room-blocked { top: calc(130px + var(--clear-top)); }
+}
+/* ---------------------------------------------------------------------------------------------
+   Phones (M19.8; PhoneHud.tsx, TouchControls.tsx). Portrait, as the walk is mostly held: a small
+   card top left, the corner map and a menu button top right, the stick bottom left, and bottom
+   right one cluster under the thumb with the belt of arts on top of it. Translucent lacquer, a
+   fine aged-gold edge, bone-white words, cinnabar only for Strike. The middle is the world's.
+   --------------------------------------------------------------------------------------------- */
+.walk-mode-touch {
+  /* The cluster's columns (Guard, Burst or the thing to do, Strike) and its one gap. */
+  --hud-gap: var(--space-3);
+  --hud-small: 56px;
+  --hud-big: 80px;
+  --hud-edge: var(--space-3);
+  --hud-surface: color-mix(in srgb, var(--bg) 80%, transparent);
+  --hud-line: color-mix(in srgb, var(--gold-line) 62%, transparent);
+  /* The cluster's height: the belt (a quarter of its width, less the gaps), and its two rows. */
+  --hud-width: calc(2 * var(--hud-small) + var(--hud-big) + 2 * var(--hud-gap));
+  --hud-belt: calc((var(--hud-width) - 3 * var(--hud-gap)) / 4);
+  --hud-height: calc(var(--hud-belt) + var(--hud-small) + var(--hud-big) + 2 * var(--hud-gap));
+}
+
+/* The top: the card and the corner, then a storm, a raid or what is in reach under them. */
+.walk-phone-top {
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: calc(var(--space-2) + var(--clear-top)) calc(var(--hud-edge) + env(safe-area-inset-right)) 0 calc(var(--hud-edge) + env(safe-area-inset-left));
+}
+.walk-hud.walk-phone-top > * { pointer-events: none; }
+.walk-phone-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.walk-card {
+  flex: 0 1 252px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  border-radius: 8px;
+  background: var(--hud-surface);
+  border: 1px solid var(--hud-line);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+.walk-card-title { margin: 0; font-size: inherit; }
+.walk-card-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-title);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-align: left;
+  text-shadow: 0 1px 2px #000;
+}
+/* A long name ("Valley of Wailing Souls") goes onto a second line rather than losing its end. */
+.walk-card-name { min-width: 0; line-height: 1.15; overflow-wrap: break-word; }
+.walk-chevron { flex: none; color: var(--gold); transition: transform 0.16s var(--ease-out); }
+.walk-card-toggle[aria-expanded='true'] .walk-chevron { transform: rotate(180deg); }
+.walk-card-vitals {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  padding: 0 var(--space-1);
+}
+.walk-card-key { font-family: var(--font-title); font-size: var(--text-sm); color: var(--text); }
+.walk-card-alert {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--warning);
+}
+.walk-card-alert svg { flex: none; }
+.walk-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-1) var(--space-1) 0;
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+.walk-card-details[hidden] { display: none; }
+.walk-card .walk-region { font-size: var(--text-xs); }
+
+.walk-phone-corner { display: flex; align-items: flex-start; gap: var(--space-2); flex: none; }
+.walk-phone-corner .walk-minimap { position: static; width: 96px; height: 96px; pointer-events: auto; border: 1px solid var(--hud-line); }
+.walk-menu-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--text);
+  background: var(--hud-surface);
+  border: 1px solid var(--hud-line);
+  pointer-events: auto;
+}
+.walk-menu-button[aria-expanded='true'] { border-color: var(--gold); }
+
+/* A storm, a raid, what is in reach: in the column, full width under the card, never over it. */
+.walk-phone-top .walk-storm,
+.walk-phone-top .walk-target {
+  position: static;
+  transform: none;
+  max-width: none;
+  width: auto;
+  padding: 6px 10px;
+  font-size: var(--text-sm);
+  background: var(--hud-surface);
+  pointer-events: auto;
+}
+.walk-phone-top .walk-target { align-self: flex-end; width: min(240px, 64vw); }
+.walk-mode-touch .walk-target-keys,
+.walk-mode-touch .walk-storm kbd { display: none; }
+
+/* The menu: over a clear sheet that takes a tap outside it, under the corner. */
+.walk-menu-backdrop { position: absolute; inset: 0; z-index: 3; }
+.walk-menu {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--space-2) + var(--clear-top) + 52px);
+  right: calc(var(--hud-edge) + env(safe-area-inset-right));
+  width: min(300px, calc(100vw - 2 * var(--hud-edge)));
+  max-height: calc(100% - 80px - var(--clear-top));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  border: 1px solid var(--hud-line);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+}
+.walk-menu .walk-help { position: static; padding: 0; border: 0; background: transparent; color: var(--text-dim); }
+.walk-menu .walk-help details > span { display: block; padding: 2px 0; }
+.walk-menu .walk-help summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--text); font-family: var(--font-title); }
+.walk-menu .walk-light { margin-top: var(--space-2); min-height: 44px; }
+.walk-menu-leave { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-3); border-top: 1px solid var(--border); }
+.walk-menu-leave .walk-leave { justify-content: center; min-height: 44px; }
+.walk-menu-hint { font-size: var(--text-sm); color: var(--text-dim); }
+
+/* The news column: above the cluster when upright, low between the stick and the cluster when the
+   phone lies on its side. */
+.walk-mode-touch .walk-feed {
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom) + var(--hud-height) + var(--space-3));
+  max-width: calc(100vw - 2 * var(--hud-edge));
+}
+.walk-mode-touch .walk-by { font-size: var(--text-md); }
+
+/* The stick, bottom left: a fine ring in a larger place for the thumb. */
+.walk-touch {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+}
+.walk-stick {
+  position: absolute;
+  left: calc(var(--space-2) + env(safe-area-inset-left));
+  bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+  width: 136px;
+  height: 136px;
+  border-radius: 50%;
+  touch-action: none;
+  pointer-events: auto;
+}
+.walk-stick-ring {
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+  border: 1px solid color-mix(in srgb, var(--parchment) 55%, transparent);
+  pointer-events: none;
+}
+.walk-stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--parchment) 88%, transparent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* The cluster, bottom right: one grid with one gap, the belt its top row. Its empty places are the
+   scene's (camera gestures go through them); only the buttons take a tap. */
+.walk-actions {
+  position: absolute;
+  right: calc(var(--hud-edge) + env(safe-area-inset-right));
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: var(--hud-small) var(--hud-small) var(--hud-big);
+  grid-template-rows: auto var(--hud-small) var(--hud-big);
+  grid-template-areas:
+    'belt belt belt'
+    'far above jump'
+    '. beside strike';
+  gap: var(--hud-gap);
+  align-items: center;
+  justify-items: center;
+  pointer-events: none;
+}
+.walk-actions > * { pointer-events: auto; }
+.walk-at-strike { grid-area: strike; }
+.walk-at-jump { grid-area: jump; }
+.walk-at-beside { grid-area: beside; }
+.walk-at-above { grid-area: above; }
+.walk-at-far { grid-area: far; }
+.walk-touch-button {
+  width: var(--hud-small);
+  height: var(--hud-small);
+  border-radius: 50%;
+  padding: 0;
+  font-family: var(--font-title);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+  background: var(--hud-surface);
+  border: 1.5px solid var(--gold-line);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.walk-touch-button:active { background: color-mix(in srgb, var(--gold-line) 28%, var(--bg)); }
+.walk-touch-strike {
+  width: var(--hud-big);
+  height: var(--hud-big);
+  font-size: var(--text-md);
+  border: 2.5px solid var(--cinnabar);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold-line) 50%, transparent), 0 3px 12px rgba(0, 0, 0, 0.5);
+}
+.walk-touch-strike:active { background: color-mix(in srgb, var(--cinnabar) 40%, var(--bg)); }
+
+/* The thing to do where you stand: its verb on the button, its target under it, and with more than
+   one thing in reach a small corner button that lists them all. */
+.walk-context { position: relative; display: flex; flex-direction: column; align-items: center; }
+/* A little wider than Jump, so the longest verb (Dismount) is whole, never cut to "Dism...". */
+.walk-context-main { width: 66px; height: 66px; font-size: var(--text-xs); line-height: 1.1; padding: 0 3px; }
+.walk-context-verb { display: block; }
+.walk-context-target {
+  position: absolute;
+  top: calc(100% + 2px);
+  max-width: 88px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  color: var(--text);
+  text-shadow: 0 1px 2px #000, 0 0 6px #000;
+  pointer-events: none;
+}
+.walk-context-more {
+  position: absolute;
+  top: -14px;
+  left: -14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 30px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 13px;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--gold-line);
+}
+/* A thumb's worth of target round the small corner button. */
+.walk-context-more::after { content: ''; position: absolute; inset: -9px; }
+/* Above the whole cluster, belt and all, never over the stick. */
+.walk-context-list {
+  position: fixed;
+  right: calc(var(--hud-edge) + env(safe-area-inset-right));
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom) + var(--hud-height) + var(--space-3));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 200px;
+  max-width: calc(100vw - 2 * var(--hud-edge));
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  border: 1px solid var(--hud-line);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+}
+.walk-context-choice { width: 100%; min-height: 44px; text-align: left; }
+
+/* The belt: four places in a row, always in their order. A cooling art is shaded from the top by
+   what is left of its wait, its seconds over it. */
+.walk-belt {
+  grid-area: belt;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--hud-gap);
+  width: 100%;
+  pointer-events: none;
+}
+.walk-belt-slot {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  min-width: 44px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--hud-surface);
+  border: 1.5px solid var(--hud-line);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  color: var(--text);
+  pointer-events: auto;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.walk-belt-empty { border-style: dashed; border-color: var(--border); background: color-mix(in srgb, var(--bg) 35%, transparent); box-shadow: none; pointer-events: none; }
+.walk-belt-icon { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; }
+.walk-belt-glyph { font-family: var(--font-title); font-size: var(--text-xl); }
+.walk-belt-initials,
+.walk-belt-key {
+  position: absolute;
+  bottom: 1px;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 14px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+}
+.walk-belt-initials { left: 1px; }
+.walk-belt-key { right: 1px; color: var(--text-dim); }
+.walk-belt-slot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  transform-origin: bottom;
+  transform: scaleY(var(--cool, 0));
+}
+.walk-belt-cool {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--text);
+  text-shadow: 0 1px 3px #000;
+}
+.walk-belt-slot.cooling { border-color: var(--border); }
+.walk-belt-name {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-2));
+  margin: 0;
+  padding: 4px 10px;
+  max-width: calc(100vw - 2 * var(--hud-edge));
+  border-radius: 6px;
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  border: 1px solid var(--hud-line);
+  pointer-events: none;
+}
+.walk-belt-name:empty { display: none; }
+
+/* A narrower phone: the cluster a little smaller, so the stick and it keep apart. */
+@media (max-width: 370px) {
+  .walk-mode-touch { --hud-gap: 10px; --hud-small: 52px; --hud-big: 74px; --hud-edge: var(--space-2); }
+  .walk-stick { width: 124px; height: 124px; }
+  .walk-card { flex-basis: 220px; }
+  /* A smaller name on a 320-wide phone, so most fit on one line. */
+  .walk-card-toggle { font-size: var(--text-base); }
+  .walk-phone-corner .walk-minimap { width: 80px; height: 80px; }
+}
+
+/* On its side: the news low between the stick and the cluster, the card no taller than it must be. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .walk-mode-touch .walk-feed {
+    bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 2 * (var(--hud-width) + var(--hud-edge) + var(--space-3)) - env(safe-area-inset-left) - env(safe-area-inset-right));
+  }
+  .walk-phone-corner .walk-minimap { width: 76px; height: 76px; }
+  .walk-phone-top .walk-storm { align-self: center; max-width: 60vw; }
+  .walk-menu { max-height: calc(100% - 64px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walk-chevron { transition: none; }
+}
+/* What kind of art it is, in the slot's top corner (TouchControls.tsx, RoleGlyph). */
+.walk-belt-role {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  padding: 1px;
+  border-radius: 3px;
+  color: var(--gold);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   Computers (WalkMode.tsx, DeskHud.tsx; Cloudrest, 2026-12-04). The phone's card top left, with
+   its region and weather always shown; the corner map top right under Map and Leave; one Controls
+   button bottom left for the keys and the drawing; the belt of arts bottom centre. Nothing else is
+   on the screen until it matters (a prompt, a fight, a storm). Each panel takes the pointer only
+   inside what it draws, so the scene round it still turns the camera and strikes.
+   --------------------------------------------------------------------------------------------- */
+.walk-mode {
+  --hud-surface: color-mix(in srgb, var(--bg) 80%, transparent);
+  --hud-line: color-mix(in srgb, var(--gold-line) 62%, transparent);
+}
+.walk-desk-top {
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: calc(14px + var(--clear-top)) calc(18px + env(safe-area-inset-right)) 0 calc(18px + env(safe-area-inset-left));
+}
+.walk-hud.walk-desk-top > * { pointer-events: none; }
+.walk-desk-top .walk-card { flex: 0 1 272px; }
+.walk-desk-top .walk-card-toggle { min-height: 36px; font-size: 21px; }
+.walk-desk-top .walk-card > .walk-region { padding: 0 var(--space-1); margin-top: -4px; }
+.walk-card-weather {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0 var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--text);
+}
+.walk-card-weather svg { flex: none; color: var(--gold); }
+.walk-desk-corner { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-2); }
+.walk-desk-buttons { display: flex; gap: var(--space-2); pointer-events: auto; }
+.walk-desk-buttons > button { background: var(--hud-surface); border-color: var(--hud-line); }
+.walk-desk-corner .walk-minimap { position: static; width: 150px; height: 150px; pointer-events: auto; border: 1px solid var(--hud-line); }
+
+/* Bottom left: the Controls button, and its list open above it. */
+.walk-desk-help {
+  left: calc(18px + env(safe-area-inset-left));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.walk-controls-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--hud-surface);
+  border: 1px solid var(--hud-line);
+}
+.walk-controls-button[aria-expanded='true'] { border-color: var(--gold); }
+.walk-controls-panel {
+  max-width: min(440px, calc(100vw - 36px));
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--hud-surface);
+  border: 1px solid var(--hud-line);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+.walk-controls-title { margin: 0 0 6px; font-family: var(--font-title); font-size: var(--text-md); color: var(--text); outline: none; }
+.walk-controls-panel .walk-help { position: static; padding: 0; border: 0; background: transparent; }
+
+/* Bottom centre: the belt. The news column sits above it. */
+.walk-dbelt {
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: var(--space-2);
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--hud-surface);
+  border: 1px solid var(--hud-line);
+}
+.walk-dbelt-slot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  overflow: visible;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  border: 1px solid var(--hud-line);
+}
+.walk-dbelt-empty { border-style: dashed; }
+.walk-dbelt-icon { width: 42px; height: 42px; object-fit: cover; border-radius: 6px; pointer-events: none; }
+.walk-dbelt-glyph { font-family: var(--font-title); font-size: 22px; color: var(--text); }
+.walk-dbelt-slot .walk-belt-role { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; color: var(--gold); filter: drop-shadow(0 0 2px #000); }
+.walk-dbelt-key {
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: var(--text-xs);
+  line-height: 16px;
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--border-strong);
+}
+.walk-dbelt-slot.cooling::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  transform-origin: bottom;
+  transform: scaleY(var(--cool));
+}
+.walk-dbelt-cool {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  text-shadow: 0 1px 3px #000;
+}
+/* The whole name, over the slot, on hover or keyboard focus. */
+.walk-dbelt-name {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--hud-line);
+  pointer-events: none;
+  visibility: hidden;
+}
+.walk-dbelt-slot:hover .walk-dbelt-name,
+.walk-dbelt-slot:focus-visible .walk-dbelt-name { visibility: visible; }
+.walk-mode:not(.walk-mode-touch):has(.walk-dbelt) .walk-feed { bottom: calc(96px + env(safe-area-inset-bottom)); }
+@media (max-width: 760px) {
+  .walk-desk-top .walk-card { flex-basis: 220px; }
+  .walk-desk-corner .walk-minimap { width: 96px; height: 96px; }
+  .walk-dbelt-slot { width: 44px; height: 44px; }
+  .walk-dbelt-icon { width: 36px; height: 36px; }
+}
+.walk-dbelt-mark {
+  position: absolute;
+  top: 1px;
+  right: 3px;
+  font-family: var(--font-title);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--text);
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
 }

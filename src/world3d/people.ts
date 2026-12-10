@@ -75,6 +75,65 @@ export function presentAt(npc: Pick<Npc, 'hours'>, hour: number): boolean {
 }
 
 /**
+ * What somebody standing still is doing, as a clip their model carries (scripts/blender/motions:
+ * Quaternius' Universal Animation Library, CC0, put on every townsfolk and cast model). Null: their
+ * own standing clip, as before (guards at their post, disciples between forms, anyone walking).
+ *
+ * Whoever you walk up to talks with you, hands and all. A keeper waits at their post and now and
+ * then reaches for their goods; the auctioneer keeps calling bids; about half the townsfolk standing
+ * at the market are chatting, the rest wait. `key` changes when a one-off motion begins again, so it
+ * plays from its start; each person's day is set apart from the others' by where it starts.
+ */
+export const ONE_OFF: Record<string, number> = { Use: 2, Lift: 0.83 };
+
+/** Who walks the slow, upright walk of age or office: the old, the monk, the scholar, the elder. */
+const STROLLERS = new Set<string>(['oldMan', 'oldWoman', 'monk', 'scholar', 'sectElder']);
+
+/**
+ * What a townsperson standing at their spot works at, by trade (2026-12-09): the washerwoman kneels at
+ * her washing, the farmer and the fisherman crouch to their work, the porter lifts and pushes his
+ * loads, the child plays. Each is a round: the work, then a while just standing.
+ */
+const TRADE: Partial<Record<string, { round: number; work: [clip: string, sec: number][] }>> = {
+  washerwoman: { round: 16, work: [['Kneel', 12]] },
+  farmer: { round: 18, work: [['Crouch', 9], ['Lift', 0.83]] },
+  fisherman: { round: 20, work: [['Crouch', 14]] },
+  porter: { round: 15, work: [['Lift', 0.83], ['Push', 6]] },
+  child: { round: 14, work: [['Dance', 8]] },
+};
+
+export function stanceFor(npc: Pick<Npc, 'id' | 'kind' | 'venue' | 'route'> & { model?: string }, seconds: number, attending: boolean, moving: boolean): { clip: string; key: string } | null {
+  if (moving) return npc.kind === 'townsfolk' && npc.model && STROLLERS.has(npc.model) ? { clip: 'Stroll', key: 'stroll' } : null;
+  if (attending) return { clip: 'Talk', key: 'attending' };
+  // Guards keep their post, and disciples their forms (PeopleScene draws the drill), but talk back.
+  if (npc.kind === 'disciple' || npc.kind === 'guard') return null;
+  let h = 0;
+  for (const c of npc.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const t = seconds + (h % 97);
+  if (npc.kind === 'keeper') {
+    if (npc.venue === 'auction') return { clip: 'Talk', key: 'calling' };
+    // Fourteen seconds a round: waiting, then a reach for the goods.
+    const round = Math.floor(t / 14);
+    return t - round * 14 < 12 ? { clip: 'Wait', key: 'wait' } : { clip: 'Use', key: `use${round}` };
+  }
+  const trade = npc.kind === 'townsfolk' && !npc.route && npc.model ? TRADE[npc.model] : undefined;
+  if (trade) {
+    const round = Math.floor(t / trade.round);
+    let at = t - round * trade.round;
+    for (const [clip, sec] of trade.work) {
+      if (at < sec) return { clip, key: ONE_OFF[clip] ? `${clip}${round}` : clip };
+      at -= sec;
+    }
+    return { clip: 'Wait', key: 'wait' };
+  }
+  if (npc.kind === 'townsfolk' && !npc.route && h % 2 === 0) {
+    // Chatting for a while, then a pause.
+    return t % 20 < 13 ? { clip: 'Talk', key: 'chat' } : { clip: 'Wait', key: 'wait' };
+  }
+  return { clip: 'Wait', key: 'wait' };
+}
+
+/**
  * Who F talks to when you are also at a door: whoever you are by, unless they are only passing (a
  * townsperson walking their lane), when the door comes first. Otherwise someone strolling past the
  * market at noon would stand between you and it.
@@ -93,8 +152,23 @@ export const TOWNSFOLK_MODELS = [
   'townsman', 'townswoman', 'oldMan', 'oldWoman', 'porter',
   'stallholder', 'auctioneer', 'host', 'teaMaster',
   'discipleMale', 'discipleFemale', 'guard',
+  'fisherman', 'merchant', 'scholar', 'monk', 'farmer', 'child', 'washerwoman', 'sectElder',
 ] as const;
 export type TownsfolkModel = (typeof TOWNSFOLK_MODELS)[number];
+
+/** A model drawn shorter than a grown figure (the walk's 2.35): the child is a girl of about eight. */
+export const MODEL_HEIGHT: Partial<Record<TownsfolkModel, number>> = { child: 1.5 };
+
+/** The townsfolk whose names say who they are, drawn as that: the fisherman, the scribe, the monk. */
+const NAMED_MODEL: Record<string, TownsfolkModel> = {
+  'Fisherman Lu': 'fisherman',
+  'Merchant Zhou': 'merchant',
+  'Scribe Fang': 'scholar',
+  'Brother Chen': 'monk',
+  'Carter Ma': 'farmer',
+  'Little Mei': 'child',
+  'Auntie Liu': 'washerwoman',
+};
 
 /** Each venue's keeper, and whether they are a man or a woman (the model decides). */
 const KEEPER_MODEL: Record<VenueKind, { model: TownsfolkModel; gender: 'male' | 'female' }> = {
@@ -155,6 +229,8 @@ function townsfolkHours(i: number, model: TownsfolkModel, walks: boolean, tier: 
   if (walks && i === 0 && tier !== 'village') return undefined;
   if (!walks) return [8, 18];
   if (model === 'oldMan' || model === 'oldWoman') return [7, 19];
+  // A child is out in the day only, home before dusk.
+  if (model === 'child') return [8, 17];
   if (model === 'porter') return [5, 20];
   return [6.5 + (i % 3) * 0.5, 20 + (i % 3)];
 }
@@ -162,6 +238,7 @@ function townsfolkHours(i: number, model: TownsfolkModel, walks: boolean, tier: 
 /** A townsperson's model, from who they are: an elder, a porter under his straw hat, or neither. */
 export function townsfolkModel(name: string, gender: 'male' | 'female', hat: boolean): TownsfolkModel {
   if (ELDERS.has(name)) return gender === 'male' ? 'oldMan' : 'oldWoman';
+  if (NAMED_MODEL[name]) return NAMED_MODEL[name];
   if (hat && gender === 'male') return 'porter';
   return gender === 'male' ? 'townsman' : 'townswoman';
 }
@@ -318,7 +395,8 @@ export function peopleFor(site: Site): People {
         ...at,
         facing: 0,
         look: { robe: style?.roof ?? '#3a4a5a', trim: style?.wall ?? '#e0dcd0', hair: '#9a9a9a', gender: e.gender },
-        model: e.role === 'head' ? (e.gender === 'female' ? 'oldWoman' : 'oldMan') : e.gender === 'female' ? 'discipleFemale' : 'discipleMale',
+        // A sect's head in the white and gold of a master; a woman who heads one as an old woman.
+        model: e.role === 'head' ? (e.gender === 'female' ? 'oldWoman' : 'sectElder') : e.gender === 'female' ? 'discipleFemale' : 'discipleMale',
         hours: [6, 20],
         lines: e.lines,
       });
@@ -370,12 +448,15 @@ export function peopleFor(site: Site): People {
     }
     // Townsfolk: walkers up and down the street (and across a city's), and a few at the market.
     const count = { village: 3, town: 6, city: 10 }[town.tier];
-    const end = R - 7;
+    // Where the street's south end is a wall, not a gate (Cinderforge), they turn short of it.
+    const end = site.streetSouth ?? R - 7;
+    // Where something stands at the head of the main street (Red Dust's Market Tower), they turn short of it.
+    const north = site.streetNorth ?? -end;
     const lanes: { x: number; z: number }[][] = [
-      [{ x: -1.6, z: end }, { x: -1.6, z: -end }],
-      [{ x: 1.6, z: -end }, { x: 1.6, z: end }],
+      [{ x: -1.6, z: end }, { x: -1.6, z: north }],
+      [{ x: 1.6, z: north }, { x: 1.6, z: end }],
       [{ x: -1.2, z: 3 }, { x: -1.2, z: end - 2 }],
-      [{ x: 1.2, z: -3 }, { x: 1.2, z: -(end - 2) }],
+      [{ x: 1.2, z: -3 }, { x: 1.2, z: site.streetNorth ?? -(end - 2) }],
     ];
     const across = 17 * BUILD_SCALE;
     if (town.tier === 'city') lanes.push([{ x: -across, z: 1.5 }, { x: across, z: 1.5 }], [{ x: across, z: -1.5 }, { x: -across, z: -1.5 }]);
@@ -411,8 +492,8 @@ export function peopleFor(site: Site): People {
     // a city's), so the town is fullest at midday and quiet by evening.
     const mid = end - 3;
     const busy: { x: number; z: number }[][] = [
-      [{ x: -0.5, z: mid }, { x: -0.5, z: -mid }],
-      [{ x: 0.5, z: -mid }, { x: 0.5, z: mid }],
+      [{ x: -0.5, z: mid }, { x: -0.5, z: Math.max(-mid, north) }],
+      [{ x: 0.5, z: Math.max(-mid, north) }, { x: 0.5, z: mid }],
     ];
     if (town.tier === 'city') busy.push([{ x: -(across - 3), z: 0.5 }, { x: across - 3, z: 0.5 }], [{ x: across - 3, z: -0.5 }, { x: -(across - 3), z: -0.5 }]);
     const crowd = { village: 1, town: 2, city: 4 }[town.tier];
@@ -440,10 +521,16 @@ export function peopleFor(site: Site): People {
     }
     // A city's gates are guarded.
     if (town.tier === 'city') {
-      // Just outside the south gatehouse, either side of its arch.
+      // Just outside the south gatehouse, either side of its arch, facing out the way it does
+      // (Cinderforge's turns a little east, onto its bridge).
       const gh = site.pieces.find((p) => p.kind === 'gatehouse' && p.z > 0);
-      const gz = gh ? gh.z + gh.d / 2 + 1.2 : R + 1.2;
-      for (const x of [-2.6, 2.6]) npcs.push({ id: `guard:${x}`, kind: 'guard', name: 'Gate guard', x, z: gz, facing: 0, look: { robe: '#5a4a3e', trim: '#8a2e1e', hair: '#17181b', gender: 'male', height: 1.06 }, model: 'guard', lines: GUARD_LINES });
+      const rot = gh?.rot ?? 0;
+      const out = gh ? gh.d / 2 + 1.2 : 0;
+      for (const side of [-2.6, 2.6]) {
+        const x = gh ? gh.x + side * Math.cos(rot) + out * Math.sin(rot) : side;
+        const z = gh ? gh.z - side * Math.sin(rot) + out * Math.cos(rot) : R + 1.2;
+        npcs.push({ id: `guard:${side}`, kind: 'guard', name: 'Gate guard', x, z, facing: rot, look: { robe: '#5a4a3e', trim: '#8a2e1e', hair: '#17181b', gender: 'male', height: 1.06 }, model: 'guard', lines: GUARD_LINES });
+      }
     }
   }
 
@@ -471,7 +558,8 @@ export function peopleFor(site: Site): People {
         break;
       case 'muChengfeng': {
         const s = shore(site);
-        props.push(piece('boat', s.water.x, s.water.z, s.water.a + Math.PI / 2, 2.4, 7, style, { solid: false }));
+        // His own ferry: the long sampan with its mat canopy (art/blender/props/ferryBoat.py).
+        props.push(piece('boat', s.water.x, s.water.z, s.water.a + Math.PI / 2, 2.4, 7, style, { solid: false, model: 'ferryBoat' }));
         place(id, s.land, facingFrom(s.land.x, s.land.z, s.water.x, s.water.z));
         break;
       }

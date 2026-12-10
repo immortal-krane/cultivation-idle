@@ -1,0 +1,741 @@
+{
+  "regionId": "leviathanCoast",
+  "note": "From its map sheet (docs/map-sheets, MORTAL-LANDS-SHEETS.md): what the sky view draws outside the town and the sect, placed clear of everything already there.",
+  "pinned": {
+    "spots": [
+      [
+        49.91,
+        101.1
+      ],
+      [
+        -91.72,
+        -73
+      ],
+      [
+        64.74,
+        -90.77
+      ],
+      [
+        -88.57,
+        66.04
+      ],
+      [
+        85.98,
+        7.11
+      ],
+      [
+        -14.77,
+        -104.7
+      ],
+      [
+        -10.84,
+        54.44
+      ],
+      [
+        -62.91,
+        -7.17
+      ],
+      [
+        -39.32,
+        110.17
+      ],
+      [
+        -115.89,
+        8.27
+      ],
+      [
+        23.09,
+        -56.8
+      ],
+      [
+        56.77,
+        58.87
+      ],
+      [
+        -100.52,
+        -31.08
+      ],
+      [
+        27.32,
+        -109.12
+      ],
+      [
+        -53.77,
+        -47.29
+      ],
+      [
+        110.92,
+        38.8
+      ],
+      [
+        -15.23,
+        -65.48
+      ],
+      [
+        101.14,
+        -29.02
+      ],
+      [
+        -81.76,
+        27.87
+      ],
+      [
+        59.86,
+        -20.8
+      ],
+      [
+        53.77,
+        24.22
+      ],
+      [
+        -39.13,
+        73
+      ],
+      [
+        22.59,
+        58.79
+      ],
+      [
+        81.98,
+        80.16
+      ]
+    ],
+    "landmarks": {
+      "tidewatchPier": [
+        47.11,
+        39.53
+      ],
+      "leviathanJaw": [
+        28.26,
+        88.57
+      ],
+      "tideBell": [
+        -83.23,
+        -31.01
+      ]
+    },
+    "grounds": {
+      "tideFlats": [
+        64.24,
+        -5.16
+      ],
+      "drowningReach": [
+        -23.31,
+        -79.15
+      ]
+    },
+    "secrets": {
+      "coastChest": [
+        -35.74,
+        -80.47
+      ],
+      "coastUrn": [
+        31.15,
+        97.62
+      ],
+      "coastBones": [
+        -52.71,
+        -98.7
+      ]
+    }
+  },
+  "buildings": [
+    {
+      "id": "leviathanCoast.venue3",
+      "type": "hut",
+      "model": "apothecary",
+      "x": -52.6,
+      "z": -34.1,
+      "rot": 90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home5",
+      "type": "hut",
+      "model": "house",
+      "x": -82.7,
+      "z": -47.6,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.venue6",
+      "type": "hut",
+      "model": "apothecary",
+      "x": -66.7,
+      "z": -46.4,
+      "rot": 90,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home7",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": -52.1,
+      "z": -60.9,
+      "rot": 0,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home8",
+      "type": "hut",
+      "model": "house",
+      "x": -44.1,
+      "z": -32,
+      "rot": 0,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.venue9",
+      "type": "hut",
+      "model": "apothecary",
+      "x": -29.4,
+      "z": -54.5,
+      "rot": 0,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home10",
+      "type": "hut",
+      "model": "house",
+      "x": -22.1,
+      "z": -46.9,
+      "rot": 0,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.venue11",
+      "type": "hut",
+      "model": "wineShop",
+      "x": -7.1,
+      "z": -52.9,
+      "rot": 0,
+      "size": [
+        7.5,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.venue12",
+      "type": "hut",
+      "model": "apothecary",
+      "x": 2.7,
+      "z": -42.1,
+      "rot": 0,
+      "size": [
+        7.7,
+        5.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home13",
+      "type": "hut",
+      "model": "house",
+      "x": 10.1,
+      "z": -51.2,
+      "rot": 0,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home14",
+      "type": "hut",
+      "x": 22.4,
+      "z": -36.5,
+      "rot": 0,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home15",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": -75.1,
+      "z": 4.1,
+      "rot": 90,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home16",
+      "type": "hut",
+      "model": "house",
+      "x": -67,
+      "z": 14.3,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home17",
+      "type": "hut",
+      "x": -44.2,
+      "z": 8.1,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home18",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": -47.2,
+      "z": 17.9,
+      "rot": 90,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home19",
+      "type": "hut",
+      "model": "house",
+      "x": -50.8,
+      "z": -12.7,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home20",
+      "type": "hut",
+      "x": -40.3,
+      "z": -12.1,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home21",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": -58.5,
+      "z": -22.4,
+      "rot": 90,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home22",
+      "type": "hut",
+      "model": "house",
+      "x": -38.2,
+      "z": -22.2,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home23",
+      "type": "hut",
+      "x": -67.1,
+      "z": -24.7,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home24",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": -59.7,
+      "z": -32,
+      "rot": 90,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.work25",
+      "type": "hut",
+      "model": "granary",
+      "x": -99,
+      "z": -62.2,
+      "rot": 90,
+      "size": [
+        4.49,
+        6.21
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.work26",
+      "type": "hut",
+      "model": "smithy",
+      "x": -112.8,
+      "z": -35.3,
+      "rot": 90,
+      "size": [
+        7.1,
+        5.4
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.venue31",
+      "type": "hut",
+      "model": "inn",
+      "x": 37.5,
+      "z": -21.8,
+      "rot": -90,
+      "size": [
+        11.8,
+        8.2
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.guard38",
+      "type": "hut",
+      "model": "watchtower",
+      "x": -125,
+      "z": -55.6,
+      "rot": 90,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.guard39",
+      "type": "hut",
+      "model": "watchtower",
+      "x": -9.3,
+      "z": -131,
+      "rot": 0,
+      "size": [
+        5.06,
+        5.06
+      ],
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home40",
+      "type": "hut",
+      "model": "house",
+      "x": -136.1,
+      "z": 15.4,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "leviathanCoast.home41",
+      "type": "hut",
+      "x": -128.2,
+      "z": 16.8,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.home42",
+      "type": "hut",
+      "model": "fisherHut",
+      "x": -116.8,
+      "z": 32.6,
+      "rot": 90,
+      "size": [
+        7.4,
+        4.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "leviathanCoast.home43",
+      "type": "hut",
+      "model": "house",
+      "x": -109.5,
+      "z": 21.6,
+      "rot": 90,
+      "size": [
+        8,
+        6.4
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "leviathanCoast.home44",
+      "type": "hut",
+      "x": -133.8,
+      "z": 6,
+      "rot": 90,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.work45",
+      "type": "hut",
+      "model": "farmhouse",
+      "x": -88.7,
+      "z": 48.2,
+      "rot": 90,
+      "size": [
+        9.9,
+        8.3
+      ],
+      "edition": "steam"
+    },
+    {
+      "id": "leviathanCoast.map.harbourGate",
+      "type": "hut",
+      "model": "harbourGate",
+      "x": 22.98,
+      "z": 19.28,
+      "rot": -130.0,
+      "size": [
+        14,
+        4
+      ],
+      "through": 3.0,
+      "name": "The Harbour Gate",
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.masterPagoda",
+      "type": "hut",
+      "model": "harbourPagoda",
+      "x": 4,
+      "z": -63,
+      "rot": 90,
+      "size": [
+        7,
+        7
+      ],
+      "name": "The Harbour Master's Pagoda",
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.seaGodPagoda",
+      "type": "hut",
+      "model": "harbourPagoda",
+      "x": 20,
+      "z": 75,
+      "rot": 90,
+      "size": [
+        7,
+        7
+      ],
+      "name": "The Sea God's Pagoda",
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.overlook",
+      "type": "hut",
+      "model": "overlook",
+      "x": 52,
+      "z": 82,
+      "rot": 0,
+      "size": [
+        6,
+        6
+      ],
+      "name": "The Skeleton Overlook",
+      "edition": "all"
+    }
+  ],
+  "extras": [
+    {
+      "id": "leviathanCoast.field1",
+      "kind": "prop",
+      "model": "fieldPlot",
+      "x": -130,
+      "z": 48.7,
+      "rot": 0,
+      "edition": "steam"
+    },
+    {
+      "id": "leviathanCoast.field2",
+      "kind": "prop",
+      "model": "fieldPlot",
+      "x": -132.3,
+      "z": 32,
+      "rot": 0,
+      "edition": "steam"
+    },
+    {
+      "id": "leviathanCoast.map.skull",
+      "kind": "prop",
+      "model": "leviathanSkull",
+      "x": 32,
+      "z": 123,
+      "rot": 117,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.ribsWide",
+      "kind": "prop",
+      "model": "leviathanRibsWide",
+      "x": 62,
+      "z": 112,
+      "rot": -63,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.ribsMid",
+      "kind": "prop",
+      "model": "leviathanRibsMid",
+      "x": 84,
+      "z": 101,
+      "rot": -63,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.ribsNarrow",
+      "kind": "prop",
+      "model": "leviathanRibsNarrow",
+      "x": 104,
+      "z": 89,
+      "rot": -63,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.tail",
+      "kind": "prop",
+      "model": "leviathanTail",
+      "x": 124,
+      "z": 75,
+      "rot": -63,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.stack1",
+      "kind": "prop",
+      "model": "seaStack",
+      "x": 135,
+      "z": -40,
+      "rot": 20,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.stack2",
+      "kind": "prop",
+      "model": "seaStackTall",
+      "x": 138,
+      "z": 15,
+      "rot": -35,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.pierNorth",
+      "kind": "pier",
+      "x": 89,
+      "z": -2,
+      "rot": 90,
+      "length": 76,
+      "edition": "all"
+    },
+    {
+      "id": "leviathanCoast.map.pierMiddle",
+      "kind": "pier",
+      "x": 90,
+      "z": 16,
+      "rot": 90,
+      "length": 74,
+      "edition": "all"
+    }
+  ],
+  "lakes": [
+    [
+      250,
+      -20,
+      125
+    ],
+    [
+      200,
+      -150,
+      100
+    ],
+    [
+      160,
+      150,
+      90
+    ],
+    [
+      40,
+      235,
+      115
+    ],
+    [
+      100,
+      190,
+      75
+    ]
+  ],
+  "paths": [
+    {
+      "id": "leviathanCoast.map.quay",
+      "points": [
+        [
+          50,
+          -14
+        ],
+        [
+          44,
+          6
+        ],
+        [
+          41,
+          30
+        ]
+      ],
+      "heights": [
+        -11,
+        -11,
+        -11
+      ],
+      "width": 8,
+      "edition": "all"
+    }
+  ]
+}

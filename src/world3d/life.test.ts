@@ -27,6 +27,14 @@ describe('the life of a place', () => {
     expect(kinds(lifeAt(siteFor('venomJungle'), { night: 0, season: 'summer', weather: 'clear' }))).toContain('pollen');
   });
 
+  it('ghost lights drift over the fens, faint by day and thick after dark, and nowhere else', () => {
+    const fens = siteFor('ghostlightFens');
+    const day = lifeAt(fens, { night: 0, season: 'summer', weather: 'rain' }).find((l) => l.kind === 'ghostlights');
+    const night = lifeAt(fens, { night: 1, season: 'summer', weather: 'clear' }).find((l) => l.kind === 'ghostlights');
+    expect(day!.strength).toBeLessThan(night!.strength);
+    expect(kinds(lifeAt(siteFor('blackwindMarsh'), { night: 1, season: 'summer', weather: 'clear' }))).not.toContain('ghostlights');
+  });
+
   it('embers rise in the lava lands, day and night, and nothing there flies', () => {
     for (const night of [0, 1]) {
       const l = kinds(lifeAt(siteFor('emberWastes'), { night, season: 'summer', weather: 'clear' }));

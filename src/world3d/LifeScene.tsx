@@ -7,7 +7,7 @@ import { LIFE_LOOK, type LifeKind } from './life';
 /**
  * The small life of a place, drawn (the rules are life.ts): a box of it round the camera, as the
  * weather is, so it is everywhere you look without being everywhere in the region. Fireflies wander
- * low and blink; embers rise and flicker; pollen drifts; butterflies flutter about in loops; blossom
+ * low and blink; embers rise and flicker; ghost lights wander over open water; pollen drifts; butterflies flutter about in loops; blossom
  * and leaves come spinning down. Kept out of the ink; fireflies, embers and pollen shine.
  *
  * Reduced motion holds it all still (it is still there to see).
@@ -56,7 +56,7 @@ function motes(kind: LifeKind, count: number): Mote[] {
 }
 
 /** Fireflies, pollen and embers: soft dots, each its own brightness. */
-function Dots({ kind, count, still, ground }: { kind: LifeKind; count: number; still: boolean; ground: (x: number, z: number) => number }) {
+function Dots({ kind, count, still, ground, water }: { kind: LifeKind; count: number; still: boolean; ground: (x: number, z: number) => number; water?: number }) {
   const { camera } = useThree();
   const look = LIFE_LOOK[kind];
   const dot = useMemo(() => softDot(), []);
@@ -90,6 +90,13 @@ function Dots({ kind, count, still, ground }: { kind: LifeKind; count: number; s
         y = ground(x, z) + 0.5 + m.h * 2.6 + Math.sin(t * 0.8 + m.phase) * 0.35;
         // A slow pulse, dark between: each its own rhythm.
         bright = Math.max(0, Math.sin(t * 1.3 * m.speed + m.phase)) ** 2;
+      } else if (kind === 'ghostlights') {
+        // Wandering slowly a little over the water, and gone wherever the land rises out of it.
+        x += Math.sin(t * 0.09 * m.speed + m.phase) * 4;
+        z += Math.cos(t * 0.07 * m.speed + m.phase * 1.3) * 4;
+        const level = water ?? ground(x, z);
+        y = level + 0.6 + m.h * 1.6 + Math.sin(t * 0.5 + m.phase) * 0.3;
+        bright = water !== undefined && ground(x, z) < water - 0.1 ? 0.6 + 0.4 * Math.sin(t * 0.7 * m.speed + m.phase) ** 2 : 0;
       } else if (kind === 'embers') {
         // Rising from the ground and fading as they go, then again from the bottom.
         const rise = (m.h + t * 0.12 * m.speed) % 1;
@@ -130,12 +137,12 @@ function wings(size: number): THREE.BufferGeometry {
 }
 
 /** Things with a shape: butterflies flapping in loops, and blossom and leaves spinning down. */
-function Fliers({ kind, count, still, ground }: { kind: LifeKind; count: number; still: boolean; ground: (x: number, z: number) => number }) {
+function Fliers({ kind, count, still, ground }: { kind: LifeKind; count: number; still: boolean; ground: (x: number, z: number) => number; water?: number }) {
   const { camera } = useThree();
   const look = LIFE_LOOK[kind];
   const list = useMemo(() => motes(kind, count), [kind, count]);
   const geometry = useMemo(() => (kind === 'butterflies' ? wings(look.size) : new THREE.PlaneGeometry(look.size, look.size * 0.6)), [kind, look.size]);
-  const material = useMemo(() => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: false, transparent: true, opacity: 0.95, depthWrite: false }), []);
+  const material = useMemo(() => new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, vertexColors: false, transparent: true, opacity: 0.95, depthWrite: false, forceSinglePass: true }), []);
   const mesh = useRef<THREE.InstancedMesh>(null);
   useEffect(() => () => {
     geometry.dispose();
@@ -248,7 +255,7 @@ export function LifeScene({ life, still, light, ground, water, mist }: {
         // In tenths, so dusk thickening the fireflies rebuilds them a few times, not every frame.
         const count = Math.max(1, Math.round(LIFE_LOOK[kind].count * (Math.round(strength * 10) / 10) * (light ? 0.5 : 1)));
         const Draw = kind === 'butterflies' || kind === 'petals' || kind === 'leaves' ? Fliers : Dots;
-        return <Draw key={`${kind}:${count}`} kind={kind} count={count} still={still} ground={ground} />;
+        return <Draw key={`${kind}:${count}`} kind={kind} count={count} still={still} ground={ground} water={water?.level} />;
       })}
     </>
   );
