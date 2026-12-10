@@ -15,11 +15,14 @@ async function makeCharacter(page: Page, g: FrameLocator, name: string) {
   await g.getByRole('button', { name: /^(Continue|Begin your journey)$/ }).click();
   await expect(g.getByRole('heading', { name: 'Who Are You?' })).toBeVisible({ timeout: 30_000 });
 
-  // The story's opening first, then the detail question (src/ui/Guidance.tsx).
+  // The story's opening first.
   await readStory(page, g);
-  await g.getByRole('button', { name: /^Continue with/ }).click();
   await fillCreation(g, name);
   await expect(g.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
+  // How much to show is no longer asked on this screen: the game asks it later, once there is
+  // something to show (the Foundations audit, 8 Dec 2026). Step past it if it is already up.
+  const picker = g.getByRole('button', { name: /^Continue with/ });
+  if (await picker.isVisible().catch(() => false)) await picker.click();
   // The origin's opening comes up over the game the moment it begins.
   await readStory(page, g);
 }
