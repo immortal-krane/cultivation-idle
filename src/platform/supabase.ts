@@ -29,3 +29,17 @@ export const supabase: SupabaseClient | null = cloudConfigured
       global: { fetch: localClockFetch },
     })
   : null;
+
+/**
+ * A fresh sign-in for one the account turned away (a device that slept past its hour, or whose
+ * renewal was missed): whether one came. Only when this fails is the sign-in really lost.
+ */
+export async function renewSignIn(): Promise<boolean> {
+  if (!supabase) return false;
+  try {
+    const { error } = await supabase.auth.refreshSession();
+    return !error;
+  } catch {
+    return false;
+  }
+}

@@ -10,6 +10,8 @@ const SYNC_LABEL: Record<SyncState, { icon: string; text: string; className: str
   saving: { icon: '⏳', text: 'Saving…', className: 'muted' },
   offline: { icon: '📴', text: 'Offline', className: 'warning-text' },
   error: { icon: '⚠️', text: 'Sync failed', className: 'danger-text' },
+  // The account turns this device's sign-in away: play here is not reaching it (platform/cloudSaves.ts).
+  signIn: { icon: '⚠️', text: 'Sign in again', className: 'danger-text' },
 };
 
 export function AccountChip() {

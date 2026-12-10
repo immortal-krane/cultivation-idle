@@ -12,7 +12,18 @@ let writes = 0;
 /** The account's copy was written by a newer build than this page (save.ts refuses to read it). */
 let newerOnAccount = false;
 
-vi.mock('./supabase', () => ({ cloudConfigured: true, supabase: null }));
+// The account's view of this device's sign-in: `gone` turns every call away (401) until a renewal
+// that `renews` lets through.
+const signIn = vi.hoisted(() => ({ gone: false, renews: true, renewals: 0 }));
+vi.mock('./supabase', () => ({
+  cloudConfigured: true,
+  supabase: null,
+  renewSignIn: async () => {
+    signIn.renewals++;
+    if (signIn.renews) signIn.gone = false;
+    return signIn.renews;
+  },
+}));
 // The copy kept before a conflict replaces one (idle audit, Phase 3 row 9): seen here, not in IndexedDB.
 const keptBackups: GameState[] = [];
 vi.mock('./backups', async (actual) => ({
@@ -27,17 +38,25 @@ let downloads = 0;
 vi.mock('./cloudSaves', async (actual) => {
   const real = await actual<typeof import('./cloudSaves')>();
   const copy = (s: GameState) => JSON.parse(JSON.stringify(s)) as GameState;
+  const turnedAway = () => {
+    if (signIn.gone) throw new real.SignInLost();
+  };
   return {
     ...real,
     fetchCloudSave: async (_u: string, slot = 0) => {
+      turnedAway();
       downloads++;
       if (newerOnAccount) throw new Error('This save is from a newer version of the game.');
       const r = account.get(slot);
       return r ? { state: copy(r.state), meta: { ...real.localMeta(r.state), updatedAt: Date.parse(r.stamp) }, stamp: r.stamp } : null;
     },
-    fetchCloudStamp: async (_u: string, slot = 0) => account.get(slot)?.stamp ?? null,
+    fetchCloudStamp: async (_u: string, slot = 0) => {
+      turnedAway();
+      return account.get(slot)?.stamp ?? null;
+    },
     listCloudSaves: async () => [...account.entries()].map(([slot, r]) => ({ ...real.localMeta(r.state), slot })),
     pushCloudSave: async (_u: string, state: GameState, slot: number, base: string | null) => {
+      turnedAway();
       const r = account.get(slot);
       if (base === null ? r : r?.stamp !== base) return { ok: false };
       const stamp = nextStamp();
@@ -69,6 +88,7 @@ beforeEach(() => {
   store.clear();
   writes = 0;
   newerOnAccount = false;
+  Object.assign(signIn, { gone: false, renews: true, renewals: 0 });
   vi.stubGlobal('localStorage', {
     getItem: (k: string) => store.get(k) ?? null,
     setItem: (k: string, v: string) => void store.set(k, v),
@@ -354,5 +374,61 @@ describe('a save written by a newer version of the game', () => {
     expect(phone.getSnapshot().status).toBe('roster');
     expect(phone.getSnapshot().game).toBeNull();
     expect(account.get(0)!.stamp).toBe(deskVersion);
+  }, 20_000);
+});
+
+// slotherer (work and home PCs, 2026-12-10): a device whose sign-in ran out had every write refused
+// while it played on, shown only as "Sync failed"; the other PC found the account unchanged and kept
+// its own copy, and half a day of play looked written over.
+describe('a sign-in that has run out', () => {
+  it('is renewed and the write goes through', async () => {
+    const own = await newCharacter();
+    const s = await open(own);
+    signIn.gone = true;
+    playOn(s, 600);
+    await s.syncNow();
+    expect(signIn.renewals).toBe(1);
+    expect(s.getSnapshot().sync.state).toBe('synced');
+    expect(account.get(0)!.state.playSec).toBe(s.getSnapshot().game!.state.playSec);
+  }, 20_000);
+
+  it('that cannot be renewed says so plainly, and keeps the play on this device', async () => {
+    const own = await newCharacter();
+    const s = await open(own);
+    const stamp = account.get(0)!.stamp;
+    signIn.gone = true;
+    signIn.renews = false;
+    playOn(s, 600);
+    await s.syncNow();
+    const { SIGN_IN_LOST_NOTE } = await import('./cloudSaves');
+    expect(s.getSnapshot().sync).toMatchObject({ state: 'signIn', error: SIGN_IN_LOST_NOTE });
+    expect(s.getSnapshot().game!.state.log.some((l) => l.text.includes(SIGN_IN_LOST_NOTE))).toBe(true);
+    expect(account.get(0)!.stamp).toBe(stamp);
+    // Signed in again: the device's play goes up, since the account has not moved meanwhile.
+    signIn.gone = false;
+    await s.syncNow();
+    expect(s.getSnapshot().sync.state).toBe('synced');
+  }, 20_000);
+});
+
+describe("loading the account's copy on purpose", () => {
+  it("plays the account's copy and keeps this device's under Earlier copies", async () => {
+    const homeStore = await newCharacter();
+    const home = await open(homeStore);
+    keep(homeStore);
+    // The work PC plays an hour and writes it (straight to the account: a second session in this
+    // process would hear the first on the tab channel).
+    const row = account.get(0)!;
+    const workPlay = row.state.playSec + 3600;
+    account.set(0, { state: { ...row.state, playSec: workPlay }, stamp: nextStamp() });
+
+    playOn(home, 60);
+    const homePlay = home.getSnapshot().game!.state.playSec;
+    keptBackups.length = 0;
+    expect(await home.loadAccountCopy()).toBeNull();
+    await settle();
+    expect(home.getSnapshot().status).toBe('ready');
+    expect(home.getSnapshot().game!.state.playSec).toBeGreaterThanOrEqual(workPlay);
+    expect(keptBackups.map((b) => b.playSec)).toContain(homePlay);
   }, 20_000);
 });

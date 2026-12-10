@@ -16,12 +16,14 @@ import {
   localMeta,
   maxSlots,
   pushCloudSave,
+  SIGN_IN_LOST_NOTE,
+  SignInLost,
   type CloudSave,
   type SaveMeta,
   type SlotSummary,
 } from './cloudSaves';
 import type { AuthFailure } from './authErrors';
-import { cloudConfigured, openedBySignInLink, supabase } from './supabase';
+import { cloudConfigured, openedBySignInLink, renewSignIn, supabase } from './supabase';
 import { clearSyncBase, readSyncBase, resolveOpening, sameStamp, writeSyncBase, type SyncBase } from './syncRules';
 import { collectWaiting, followCloud, receiptsRidingWrite } from './receipts';
 import { RankedPlay, startRanked, type RankedStart, type RankedStatus } from './rankedAscent';
@@ -50,7 +52,8 @@ const TAB_CHANNEL = 'ascendant-dao-tabs';
 /** How long each slice of catching up runs before the loading screen gets a frame. */
 const CATCH_UP_SLICE_MS = 30;
 const TAB_ID = Math.random().toString(36).slice(2);
-export type SyncState = 'local' | 'synced' | 'pending' | 'saving' | 'offline' | 'error';
+/** 'signIn': the account turns this device's sign-in away, so nothing reaches it until the player signs in again. */
+export type SyncState = 'local' | 'synced' | 'pending' | 'saving' | 'offline' | 'error' | 'signIn';
 
 export interface SessionSnapshot {
   status: SessionStatus;
@@ -577,7 +580,7 @@ export class SessionController {
     // more (resolveOpening). A timestamp says so for a tiny fraction of a whole save's download.
     const known = readSyncBase(key);
     if (local?.created && known && known.stamp !== 'unknown') {
-      const stamp = await fetchCloudStamp(user.id, slot).catch(() => null);
+      const stamp = await this.withSignIn(() => fetchCloudStamp(user.id, slot)).catch(() => null);
       if (this.user?.id !== user.id) return;
       if (stamp && sameStamp(known.stamp, stamp)) {
         this.setBase(key, { stamp, touched: known.touched ?? true });
@@ -586,9 +589,11 @@ export class SessionController {
     }
     let cloud: CloudSave | null = null;
     let reachable = true;
+    let signInLost = false;
     try {
-      cloud = await fetchCloudSave(user.id, slot);
+      cloud = await this.withSignIn(() => fetchCloudSave(user.id, slot));
     } catch (e) {
+      signInLost = e instanceof SignInLost;
       if (isNewerSave(e)) {
         if (this.user?.id !== user.id) return null;
         this.set({ status: 'roster', slot: null, game: null, message: NEWER_SAVE_NOTE });
@@ -602,7 +607,8 @@ export class SessionController {
       // Whatever this device knew of the account still holds; without it, the next write looks first.
       this.base = (local?.created && readSyncBase(key)) || { stamp: local?.created ? 'unknown' : null, touched: false };
       this.begin(local ?? createInitialState(newSeed(), Date.now()), key, false, slot);
-      this.setSync({ state: 'offline', error: 'Could not reach the cloud. Playing on this device; will sync when back online.' });
+      if (signInLost) this.setSync({ state: 'signIn', error: SIGN_IN_LOST_NOTE });
+      else this.setSync({ state: 'offline', error: 'Could not reach the cloud. Playing on this device; will sync when back online.' });
       this.dirty = true;
       return;
     }
@@ -624,7 +630,7 @@ export class SessionController {
       this.setBase(key, { stamp: cloud.stamp, touched: base?.touched ?? true });
       return this.beginAndPush(local, key, slot);
     }
-    if (choice === 'cloud') return this.beginFromCloud(cloud, key, slot);
+    if (choice === 'cloud') return this.beginFromCloud(cloud, key, slot, local);
 
     this.pending = { key, local, cloud, legacy: null, slot };
     this.set({ status: 'conflict', conflict: { local: localMeta(local), cloud: cloud.meta, localDetail: copyDetail(local), cloudDetail: copyDetail(cloud.state) } });
@@ -658,7 +664,14 @@ export class SessionController {
     } else void this.loadRoster();
   }
 
-  private beginFromCloud(cloud: CloudSave, key: string, slot: number): void {
+  /**
+   * Open the account's copy. `replaced`, the copy this device had, is kept under Earlier copies first
+   * when it holds play the account's does not: a copy swapped in without asking can still be the wrong
+   * one (a device whose writes never landed). Only then, or a device left open beside another, taking
+   * the account's copy every few minutes, would push every hourly copy out.
+   */
+  private beginFromCloud(cloud: CloudSave, key: string, slot: number, replaced?: GameState): void {
+    if (replaced?.created && replaced.playSec > cloud.state.playSec) void keepBackup(key, replaced, true);
     this.setBase(key, { stamp: cloud.stamp, touched: false });
     this.begin(cloud.state, key, true, slot);
   }
@@ -842,7 +855,7 @@ export class SessionController {
     const ride = receiptsRidingWrite();
     let landed = false;
     try {
-      const r = await pushCloudSave(this.user.id, game.state, this.snap.slot ?? 0, this.base.stamp);
+      const r = await this.withSignIn(() => pushCloudSave(user.id, game.state, this.snap.slot ?? 0, this.base.stamp));
       landed = r.ok;
       if (this.snap.game !== game) return this.rememberLateWrite(key, r);
       if (r.ok) {
@@ -863,7 +876,7 @@ export class SessionController {
       // signed out, and this must not mark that one unsynced or show this one's error on it.
       if (this.snap.game !== game || this.user?.id !== user.id) return;
       this.dirty = true;
-      this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
+      this.syncFailed(e, game);
     } finally {
       this.pushing = false;
       ride(landed);
@@ -887,7 +900,7 @@ export class SessionController {
     this.reconciling = true;
     let pushAgain = false;
     try {
-      const cloud = await fetchCloudSave(user.id, slot);
+      const cloud = await this.withSignIn(() => fetchCloudSave(user.id, slot));
       if (this.snap.game !== game || this.user?.id !== user.id) return;
       if (!cloud) {
         // Gone from the account (deleted elsewhere, or never there): this device's copy goes up.
@@ -901,7 +914,7 @@ export class SessionController {
         this.stopGame();
         // Said once the game is open: catching up on the time away may come first.
         this.noteOnReady = '☁️ This cultivator was played on another device. That progress is loaded here.';
-        this.beginFromCloud(cloud, key, slot);
+        this.beginFromCloud(cloud, key, slot, game.state);
       } else {
         game.save();
         this.stopGame();
@@ -921,7 +934,7 @@ export class SessionController {
         return;
       }
       this.dirty = true;
-      this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
+      this.syncFailed(e, game);
     } finally {
       this.reconciling = false;
     }
@@ -946,7 +959,7 @@ export class SessionController {
     const ride = receiptsRidingWrite();
     let landed = false;
     try {
-      const r = await pushCloudSave(user.id, game.state, this.snap.slot ?? 0, this.base.stamp);
+      const r = await this.withSignIn(() => pushCloudSave(user.id, game.state, this.snap.slot ?? 0, this.base.stamp));
       landed = r.ok;
       if (this.snap.game !== game) return this.rememberLateWrite(key, r);
       if (r.ok) {
@@ -959,7 +972,7 @@ export class SessionController {
     } catch (e) {
       if (this.snap.game !== game || this.user?.id !== user.id) return;
       this.dirty = true;
-      this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
+      this.syncFailed(e, game);
     } finally {
       this.pushing = false;
       ride(landed);
@@ -976,11 +989,12 @@ export class SessionController {
     if (this.pushing || this.reconciling) return;
     if (this.base.stamp === 'unknown') return this.reconcile();
     try {
-      const stamp = await fetchCloudStamp(user.id, slot);
+      const stamp = await this.withSignIn(() => fetchCloudStamp(user.id, slot));
       if (this.snap.game !== game) return;
       if (!sameStamp(this.base.stamp, stamp)) await this.reconcile();
-    } catch {
-      // Out of reach: the next write looks again.
+    } catch (e) {
+      // Out of reach: the next write looks again. A sign-in turned away is said at once.
+      if (e instanceof SignInLost && this.snap.game === game) this.syncFailed(e, game);
     }
   }
 
@@ -989,10 +1003,68 @@ export class SessionController {
     const game = this.snap.game;
     if (!this.user || !game || !this.dirty || this.snap.mode !== 'cloud' || !game.state.created || this.base.stamp === 'unknown') return;
     try {
-      const r = await withTimeout(pushCloudSave(this.user.id, game.state, this.snap.slot ?? 0, this.base.stamp), SIGN_OUT_FLUSH_TIMEOUT_MS);
+      const user = this.user;
+      const r = await withTimeout(this.withSignIn(() => pushCloudSave(user.id, game.state, this.snap.slot ?? 0, this.base.stamp)), SIGN_OUT_FLUSH_TIMEOUT_MS);
       if (r.ok && this.key) this.setBase(this.key, { stamp: r.stamp, touched: false });
     } catch {
       // The device copy is safe; it is weighed against the account's next time.
+    }
+  }
+
+  /**
+   * A call to the account, and if it turns the sign-in away, once more after renewing it. A device that
+   * slept past its sign-in's hour usually gets a fresh one here; only when that fails is it lost.
+   */
+  private async withSignIn<T>(call: () => Promise<T>): Promise<T> {
+    try {
+      return await call();
+    } catch (e) {
+      if (!(e instanceof SignInLost) || !(await renewSignIn())) throw e;
+      return call();
+    }
+  }
+
+  /** A write or check that failed, said on the save's sync line; a lost sign-in also in the game's log, once. */
+  private syncFailed(e: unknown, game: Game): void {
+    if (e instanceof SignInLost) {
+      if (this.snap.sync.state !== 'signIn') game.log(`⚠️ ${SIGN_IN_LOST_NOTE}`, 'danger');
+      this.setSync({ state: 'signIn', error: SIGN_IN_LOST_NOTE });
+      return;
+    }
+    this.setSync({ state: navigator.onLine ? 'error' : 'offline', error: (e as Error).message });
+  }
+
+  /**
+   * The player's own call: play the account's copy of this cultivator in place of this device's
+   * (slotherer, 2026-12-10: "is there someway I can force it to load the cloud version"). This
+   * device's copy is kept under Earlier copies first, and nothing changes if it cannot be.
+   */
+  async loadAccountCopy(): Promise<string | null> {
+    const user = this.user;
+    const game = this.snap.game;
+    const slot = this.snap.slot;
+    const key = this.key;
+    if (!user || !game || slot === null || !key || this.snap.mode !== 'cloud') return 'You are not signed in.';
+    if (this.pushing || this.reconciling || this.deleting) return 'A sync is under way. Try again in a moment.';
+    this.reconciling = true;
+    try {
+      const cloud = await this.withSignIn(() => fetchCloudSave(user.id, slot));
+      if (this.snap.game !== game || this.user?.id !== user.id) return null;
+      if (!cloud) return 'Your account holds no copy of this cultivator yet.';
+      game.save();
+      if (!(await keepBackup(key, game.state, true))) return "Couldn't keep a copy of this device's save first, so nothing was changed.";
+      if (this.snap.game !== game) return null;
+      this.stopGame();
+      this.dirty = false;
+      this.noteOnReady = "☁️ Your account's copy is loaded. This device's copy is under Settings, Earlier copies.";
+      this.beginFromCloud(cloud, key, slot);
+      return null;
+    } catch (e) {
+      if (isNewerSave(e)) return NEWER_SAVE_NOTE;
+      if (e instanceof SignInLost) return SIGN_IN_LOST_NOTE;
+      return (e as Error).message;
+    } finally {
+      this.reconciling = false;
     }
   }
 

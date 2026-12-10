@@ -77,7 +77,9 @@ function AccountSection() {
           <span>Signed in as</span>
           <span style={{ wordBreak: 'break-all' }}>{snap.email}</span>
           <span>Cloud save</span>
-          <span className={sync.state === 'synced' ? 'jade' : sync.state === 'error' ? 'danger-text' : ''}>{sync.state}</span>
+          <span className={sync.state === 'synced' ? 'jade' : sync.state === 'error' || sync.state === 'signIn' ? 'danger-text' : ''}>
+            {sync.state === 'signIn' ? 'not reaching your account: sign in again' : sync.state}
+          </span>
           <span>Last synced</span>
           <span>{sync.lastSyncedAt ? new Date(sync.lastSyncedAt).toLocaleString() : '·'}</span>
         </div>
@@ -723,8 +725,16 @@ export function SettingsPage() {
                 {snap.mode === 'cloud' && (
                   <>
                     <span>In your account</span>
-                    <span className={snap.sync.state === 'synced' ? 'jade' : snap.sync.state === 'error' ? 'danger-text' : ''}>
-                      {snap.sync.state === 'synced' ? 'Up to date' : snap.sync.state === 'offline' ? 'Offline: syncs when you are back online' : snap.sync.state === 'error' ? 'Sync failed' : 'Syncs soon'}
+                    <span className={snap.sync.state === 'synced' ? 'jade' : snap.sync.state === 'error' || snap.sync.state === 'signIn' ? 'danger-text' : ''}>
+                      {snap.sync.state === 'synced'
+                        ? 'Up to date'
+                        : snap.sync.state === 'offline'
+                          ? 'Offline: syncs when you are back online'
+                          : snap.sync.state === 'signIn'
+                            ? 'Not reaching it: sign out and sign in again'
+                            : snap.sync.state === 'error'
+                              ? 'Sync failed'
+                              : 'Syncs soon'}
                       {snap.sync.lastSyncedAt ? ` · last ${new Date(snap.sync.lastSyncedAt).toLocaleTimeString()}` : ''}
                     </span>
                   </>
@@ -732,6 +742,16 @@ export function SettingsPage() {
               </div>
               <div className="row wrap">
                 <button onClick={() => setMessage(game.saveNow() ? (snap.mode === 'cloud' ? 'Saved on this device. Sync now sends it to your account at once.' : 'Saved on this device.') : `Not saved: this device refused it. ${NOT_SAVED}`)}>Save now</button>
+                {/* The player's own call when another device has the progress (slotherer, 2026-12-10). */}
+                {snap.mode === 'cloud' && (
+                  <ConfirmButton
+                    question="Play the copy in your account instead of this device's? This device's copy is kept under Earlier copies first, so this can be undone."
+                    confirm="Load the account's copy"
+                    onConfirm={() => void session.loadAccountCopy().then((note) => note && setMessage(note))}
+                  >
+                    Load my account&apos;s copy
+                  </ConfirmButton>
+                )}
               </div>
             </section>
 

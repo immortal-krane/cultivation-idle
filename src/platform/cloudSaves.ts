@@ -43,19 +43,42 @@ export function localMeta(state: GameState): SaveMeta {
   };
 }
 
+/**
+ * The account turned this device's sign-in away (HTTP 401): it ran out, and renewing it failed, so
+ * nothing this device plays reaches the account until the player signs in again. Before this it was
+ * one more quiet "Sync failed", and a device played on for hours while every write was refused; the
+ * other device then found the account unchanged, kept its own copy, and those hours looked written
+ * over (slotherer, work and home PCs, 2026-12-10; 838 refused writes in four hours on another account).
+ */
+export const SIGN_IN_LOST_NOTE =
+  'Your sign-in on this device has run out, so your progress is NOT reaching your account. It is safe on this device. Sign out and sign in again to send it up.';
+
+export class SignInLost extends Error {
+  constructor() {
+    super(SIGN_IN_LOST_NOTE);
+    this.name = 'SignInLost';
+  }
+}
+
+/** A refused sign-in is its own failure; any other is thrown as it came. */
+function check(error: unknown, status: number): void {
+  if (status === 401) throw new SignInLost();
+  if (error) throw error;
+}
+
 function client() {
   if (!supabase) throw new Error('Cloud accounts are not configured.');
   return supabase;
 }
 
 export async function fetchCloudSave(userId: string, slot = 0): Promise<CloudSave | null> {
-  const { data, error } = await client()
+  const { data, error, status } = await client()
     .from(TABLE)
     .select('data, updated_at')
     .eq('user_id', userId)
     .eq('slot', slot)
     .maybeSingle();
-  if (error) throw error;
+  check(error, status);
   if (!data) return null;
   const state = upgradeRaw(data.data, 'cloud');
   return { state, meta: { ...localMeta(state), updatedAt: new Date(data.updated_at).getTime() }, stamp: data.updated_at as string };
@@ -63,8 +86,8 @@ export async function fetchCloudSave(userId: string, slot = 0): Promise<CloudSav
 
 /** Which version of the character the account holds, without fetching it: null when it holds none. */
 export async function fetchCloudStamp(userId: string, slot = 0): Promise<string | null> {
-  const { data, error } = await client().from(TABLE).select('updated_at').eq('user_id', userId).eq('slot', slot).maybeSingle();
-  if (error) throw error;
+  const { data, error, status } = await client().from(TABLE).select('updated_at').eq('user_id', userId).eq('slot', slot).maybeSingle();
+  check(error, status);
   return (data?.updated_at as string | undefined) ?? null;
 }
 
@@ -103,15 +126,13 @@ export async function pushCloudSave(userId: string, state: GameState, slot: numb
     play_sec: state.playSec,
     updated_at: new Date().toISOString(),
   };
-  const { data, error } =
+  const { data, error, status } =
     base === null
       ? await client().from(TABLE).insert(row).select('updated_at')
       : await client().from(TABLE).update(row).eq('user_id', userId).eq('slot', slot).eq('updated_at', base).select('updated_at');
-  if (error) {
-    // Another device made this character on the account first.
-    if (error.code === '23505') return { ok: false };
-    throw error;
-  }
+  // Another device made this character on the account first.
+  if (error?.code === '23505') return { ok: false };
+  check(error, status);
   const stamp = (data?.[0]?.updated_at as string | undefined) ?? null;
   if (!stamp) return { ok: false };
   const at = new Date(stamp).getTime();
