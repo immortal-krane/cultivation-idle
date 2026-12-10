@@ -64,6 +64,7 @@ import {
   rareStatus,
   retraining,
   ROAD_BODY,
+  roadLedger,
   roadRealmDef,
   roadSessionCost,
   roadSessionsCovered,
@@ -196,6 +197,8 @@ function RoadPanel() {
         ))}
       </ul>
 
+      {next?.open && <Ledger />}
+
       {reached.length > 0 && (
         <div className="card">
           <strong>What your body has</strong>
@@ -237,6 +240,58 @@ function RoadPanel() {
         <NextRealm />
       )}
     </section>
+  );
+}
+
+/**
+ * Sessions funded, the reserve kept and the next trial, said together near the top (the Foundations
+ * audit, 8 Dec 2026). The detail and every choice stay below: the reserve, the bath, the rare material.
+ */
+function Ledger() {
+  const s = useGame().state;
+  const l = roadLedger(s);
+  const atTrial = s.bodyRoad.stage >= BODY_STAGES;
+  const parts: ReactNode[] = [];
+  if (!atTrial) {
+    parts.push(
+      Number.isFinite(l.sessions) ? (
+        <span key="s" className={l.sessions > 0 ? '' : 'warning-text'}>
+          stock for {fmtInt(l.sessions)} {l.sessions === 1 ? 'session' : 'sessions'}
+        </span>
+      ) : (
+        <span key="s">no materials needed</span>
+      ),
+    );
+    if (l.baths && l.baths.need > 0) {
+      parts.push(
+        <span key="b" className={l.baths.have >= l.baths.need ? '' : 'warning-text'}>
+          {fmtInt(Math.min(l.baths.have, l.baths.need))} of {fmtInt(l.baths.need)} baths
+        </span>,
+      );
+    }
+  }
+  parts.push(
+    <span key="k">
+      {l.kept.length ? `keeping ${l.kept.map((k) => `${fmtInt(k.qty)} ${ITEMS[k.itemId]?.name ?? k.itemId}`).join(', ')}` : 'no reserve kept'}
+    </span>,
+  );
+  if (l.trial) {
+    parts.push(
+      <span key="t">
+        {atTrial ? 'now' : 'then'} the trial, {l.trial.name}, at {fmt(l.trial.stones)} spirit stones an attempt
+      </span>,
+    );
+  }
+  return (
+    <div className="text-sm" aria-label="Supplies and the next trial">
+      <span className="faint">Your road: </span>
+      {parts.map((p, i) => (
+        <span key={i}>
+          {i > 0 && <span className="faint"> · </span>}
+          {p}
+        </span>
+      ))}
+    </div>
   );
 }
 

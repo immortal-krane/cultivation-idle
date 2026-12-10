@@ -44,6 +44,11 @@ export function HeavensJealousyPanel() {
       {hunt && left !== null && (
         <div className="card col stack-1">
           <strong className="warning-text">Heaven’s hunters have found you</strong>
+          {/* Why they came, on the threat itself (the Foundations audit, 8 Dec 2026). */}
+          <span className="text-sm">
+            Sent by heaven’s jealousy, now {n} of {MAX_JEALOUSY}. It rises with a breakthrough taken under its disfavour, a storm struck back at, and
+            a party of its hunters beaten.
+          </span>
           <span className="text-sm">
             Immortals of the Heavenly Sovereign, chosen to match you as heaven’s storms are: a little weaker at first, stronger as its jealousy grows. Your odds: <strong>{chancePct(huntOdds(game))}</strong>. Beaten,
             they leave spirit stones and insight into the Dao of Heaven, and heaven resents you the more. Lose, and you are wounded ({HUNT_WOUND_PCT}%

@@ -861,6 +861,43 @@ export function lightningLesson(g: GameContext, targetRealm: number, st: StormSe
   return { cause, change };
 }
 
+/** What a storm puts at stake, said before it (the Foundations audit, 8 Dec 2026). */
+export interface StormStakes {
+  /** Warding talismans and healing it may spend: at most one talisman a bolt, at most TRIBULATION_MAX_HEALS heals. */
+  talismans: number;
+  healId: string | null;
+  heals: number;
+  /** Seconds of your own meditation a lost storm takes: to the lightning, and to the heart demon (null with none). */
+  lightningLossSec: number;
+  demonLossSec: number | null;
+  /** What is likely to end it: the lightning, the heart demon, or neither (both carried at 90% or better). */
+  danger: 'lightning' | 'heart' | null;
+  /** The heart demon alone, given the lightning is stood through (1 with no demon). */
+  heartOdds: number;
+}
+
+/** What a storm spends, what losing it costs, and which half of it is the danger, from the estimate shown. */
+export function stormStakes(g: GameContext, targetRealm: number, odds: { lightning: number; overall: number }): StormStakes {
+  const s = g.state;
+  const st = stormSetup(g, targetRealm);
+  const demon = !!REALMS[targetRealm].tribulation?.heartDemon || st.forcedDemon;
+  const perSec = meditationRate(s, g.mods()).perSec;
+  const keep = 1 - soulKeepsPct(s.soul.rank, s.soul.stage) / 100;
+  // The same toll takeSetback takes, read as time at your own pace.
+  const loss = (share: number) => (perSec > 0 ? (stormSetback(s.player.cultivation, share, perSec, targetRealm) * keep) / perSec : 0);
+  const heartOdds = demon && odds.lightning > 0 ? Math.min(1, odds.overall / odds.lightning) : 1;
+  const danger = odds.lightning < 0.9 && odds.lightning <= heartOdds ? 'lightning' : heartOdds < 0.9 ? 'heart' : null;
+  return {
+    talismans: Math.min(st.talismans, st.bolts),
+    healId: st.healId,
+    heals: st.heals,
+    lightningLossSec: loss(STORM_SETBACK),
+    demonLossSec: demon ? loss(DEMON_SETBACK) : null,
+    danger,
+    heartOdds,
+  };
+}
+
 /** Why the heart demon won: the gap, what fed it most, and the change that answers that. */
 export function heartDemonLesson(state: GameState, resistMod: number, check: { resolve: number; demon: number }): StormLesson {
   const parts = heartDemonParts(state, resistMod);

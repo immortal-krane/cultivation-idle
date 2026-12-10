@@ -19,7 +19,7 @@ import { useScrollCue } from '../useScrollCue';
 import { Term } from '../Term';
 import { PACES, RESONANCE_MAX, TURBULENCE_WARNING, type PaceId } from '../../data/cycles';
 import { ITEM_LIST, ITEMS } from '../../data/items';
-import { SKILL_ACTIONS, SKILLS } from '../../data/skills';
+import { professionCap, SKILL_ACTIONS, SKILLS } from '../../data/skills';
 import { sourcesOf } from '../../data/techniqueSources';
 import { DAO_ANCESTOR, REALMS, realmTitle } from '../../data/realms';
 import { toxicityThreshold } from '../../engine/stats';
@@ -57,7 +57,7 @@ import { haveForCost, isCultivationPill } from '../../engine/systems/inventory';
 import { canPerform, recipeUnknown, skillLevel } from '../../engine/systems/skills';
 import { deathAge, effectiveLifespan } from '../../engine/systems/legacy';
 import { simulatedOdds, capLine, pillCapNote, chancePct } from '../oddsText';
-import { DEMON_CHANCE, estimateTribulation, heartDemonParts, LASTING_FULL, LASTING_PER_DOUBLING, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, RESOLVE_LUCK, tribulationNeeds } from '../../engine/systems/tribulation';
+import { DEMON_CHANCE, estimateTribulation, heartDemonLesson, heartDemonParts, LASTING_FULL, LASTING_PER_DOUBLING, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, RESOLVE_LUCK, stormStakes, tribulationNeeds, type StormStakes } from '../../engine/systems/tribulation';
 import { ACUPOINTS, ASSAULT_DIVERT, MAJOR_ACUPOINTS } from '../../data/cycles';
 import { BodyMap } from '../BodyMap';
 import { collectSources } from '../../engine/modifiers';
@@ -146,6 +146,7 @@ export function CultivationPage({ onStorm }: { onStorm?: () => void }) {
         <EnlightenmentCard />
         <GuardCard />
         <RealmNotice />
+        <RealmArrival />
         <HeavensJealousyPanel />
         {s.playSec > 3600 && <StatsAsk />}
         {isLastStage(s) && s.circulation.phase === 'stabilize' ? <BreakthroughPanel onStorm={onStorm} /> : <NextBreakthrough />}
@@ -450,6 +451,30 @@ function RealmNotice() {
   );
 }
 
+/**
+ * On arriving in a realm, the one thing it newly lets you do and where (the Foundations audit, 8 Dec
+ * 2026): every realm raises how far a profession and a martial path can climb. Said through the
+ * realm's first stage, then left to the profession pages.
+ */
+function RealmArrival() {
+  const s = useGame().state;
+  const r = s.player.realm;
+  if (r === 0 || s.player.stage > 0) return null;
+  const was = professionCap(r - 1);
+  const now = professionCap(r);
+  const pathWas = REALMS[r - 1].skillCap;
+  const pathNow = REALMS[r].skillCap;
+  if (now <= was && pathNow <= pathWas) return null;
+  return (
+    <div className="text-sm jade">
+      New in {REALMS[r].name}:{' '}
+      {now > was ? `your professions can climb to level ${now} (they stopped at ${was}), and the recipes up to it wait on each profession's page` : ''}
+      {now > was && pathNow > pathWas ? '; ' : ''}
+      {pathNow > pathWas ? `your martial path can climb to level ${pathNow} on the Combat page` : ''}.
+    </div>
+  );
+}
+
 /** The seen-once key for the first-qi line (tutorial.seen, as a page's own introduction is kept). */
 const FIRST_QI = 'first-qi';
 
@@ -590,6 +615,11 @@ function CirculationControls() {
           ))}
         </div>
       </div>
+      {/* The pace's gain and its strain, in view where it is chosen (the Foundations audit, 8 Dec 2026). */}
+      <span className="faint text-xs">
+        {PACES[c.pace].name}: qi ×{PACES[c.pace].speed}, stability ×{PACES[c.pace].stability}, turbulence ×{PACES[c.pace].turbulence}
+        {PACES[c.pace].purity < 0 ? ', and it muddies purity' : ''}.
+      </span>
       <details className="detail-2">
         <summary className="faint text-xs" style={{ cursor: 'pointer' }}>
           What the route and pace do
@@ -672,7 +702,14 @@ function SeatBase() {
         {/* At a full peak the qi and stability go on past the goal (roadmap stage 59), so nothing is wasted there. */}
         {atFullPeak(s)
           ? 'Your base is full at the peak. The breakthrough is open; what you go on circulating presses past the goal.'
-          : PHASE_INFO[c.phase].text}
+          : PHASE_INFO[c.phase].text}{' '}
+        {/* What moves this phase's bar, at your own lap (the Foundations audit, 8 Dec 2026). */}
+        {!atFullPeak(s) && c.phase === 'accumulate' && <span>Each lap adds about {fmt(qiPerLap(game), 1)} qi.</span>}
+        {!atFullPeak(s) && c.phase === 'stabilize' && (
+          <span>
+            Each lap adds {stabilityPerLap(game).toFixed(1)} stability of 100{c.pace !== 'gentle' ? '; a Gentle pace steadies faster' : ''}.
+          </span>
+        )}
       </div>
 
       {c.phase === 'accumulate' && <StabilityMeter />}
@@ -956,7 +993,22 @@ function BreakthroughGrade({ target }: { target: number }) {
           </li>
         ))}
       </ul>
+      <NextGradeLine checks={checks} gradeId={grade.id} target={target} />
       <div className="faint text-xs">Each of these and the deed is a step up: Fine, Perfect, and all four Heavenly (+5%). A clean breakthrough scene makes up for one.</div>
+    </div>
+  );
+}
+
+/** The next grade up and the one step that would reach it, before any time is spent (the Foundations audit, 8 Dec 2026). */
+function NextGradeLine({ checks, gradeId, target }: { checks: { label: string; met: boolean }[]; gradeId: string; target: number }) {
+  const i = BREAKTHROUGH_GRADES.findIndex((x) => x.id === gradeId);
+  const up = BREAKTHROUGH_GRADES[i + 1];
+  const step = checks.slice(1).find((c) => !c.met);
+  if (!up || !step) return null;
+  return (
+    <div className="text-sm">
+      Next grade, <strong>{up.name}</strong> ({up.statPct > 0 ? `${REALMS[target].name}'s base stats +${up.statPct}%` : 'no gain to base stats'}): one more step, such as{' '}
+      {step.label.charAt(0).toLowerCase() + step.label.slice(1)}.
     </div>
   );
 }
@@ -1061,6 +1113,8 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
         <span className="gold text-xl" style={{ fontWeight: 600 }}>{chancePct(preview.chance)}</span>
       </div>
       {capLine(preview) && <div className="muted text-sm">{capLine(preview)}</div>}
+      {/* What bars the attempt, said apart from what only betters it (the Foundations audit, 8 Dec 2026). */}
+      <div className="muted text-xs">Needed before you can try</div>
       <ul className="req-list">
         {preview.requirements.map((r) => (
           <li key={r.label} className={r.met ? 'met' : ''}>
@@ -1069,6 +1123,9 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
         ))}
       </ul>
       <LordWays />
+      {(currentDeed(s) || gradeOutlook(s, preview.chance, preview.steadied, effectiveLuck(s, game.mods())) || plainGraded(next.index)) && (
+        <div className="muted text-xs">Never needed: these make the breakthrough finer</div>
+      )}
       <PeakDeed />
       <GradeOutlook chance={preview.chance} steadied={preview.steadied} />
       <BreakthroughGrade target={next.index} />
@@ -1235,8 +1292,10 @@ function TribulationOutlook({
   estimate: ReturnType<typeof estimateTribulation>;
   needs: ReturnType<typeof tribulationNeeds> | null;
 }) {
-  const s = useGame().state;
+  const game = useGame();
+  const s = game.state;
   if (!estimate) return null;
+  const stakes = stormStakes(game, s.player.realm + 1, estimate);
   // The heavens' disfavour (systems/disfavour.ts): more bolts, and from the second step a heart demon.
   const steps = disfavourSteps(s);
   const demon = !!trib.heartDemon || steps.length >= DEMON_STEP;
@@ -1258,13 +1317,15 @@ function TribulationOutlook({
         </summary>
         <StormDetails estimate={estimate} needs={needs} demon={demon} />
       </details>
+      {/* What it spends and what losing costs, beside the odds (the Foundations audit, 8 Dec 2026). */}
+      <StormAtStake stakes={stakes} />
       {/* What the storm wants, in one sentence: the later tribulations are passed by stacking
           resistance, and nothing used to say how much (docs/SPEC.md, "Tribulations with odds"). Out
           of the fold, because it is the advice. */}
       {/* A wicked name makes heaven angrier and the heart demon hungrier, and a demonic player at 4%
           could not see why (2026-11-16): said out of the fold, with the two numbers. */}
       <HeavensDisfavour demon={demon} realmDemon={!!trib.heartDemon} />
-      <StormAdvice estimate={estimate} needs={needs} />
+      <StormAdvice estimate={estimate} needs={needs} stakes={stakes} />
       <CourtTheHeavens />
     </div>
   );
@@ -1395,9 +1456,40 @@ function sparedPills(lastingNow: number): string {
   return String(Math.round((wardsSpared(lastingNow) / each) * 2) / 2);
 }
 
+/** What the storm will spend, and what a lost one costs: said before the attempt, not after. */
+function StormAtStake({ stakes }: { stakes: StormStakes }) {
+  const spend = [
+    stakes.talismans > 0 ? `up to ${stakes.talismans} warding talisman${stakes.talismans === 1 ? '' : 's'}` : null,
+    stakes.healId && stakes.heals > 0 ? `up to ${stakes.heals} × ${itemName(stakes.healId)}` : null,
+  ].filter(Boolean);
+  return (
+    <div className="text-sm col" style={{ gap: 2 }}>
+      <span>{spend.length ? `It spends ${spend.join(' and ')}.` : 'You bring no warding talismans or healing to spend.'}</span>
+      <span className="muted">
+        If the lightning breaks you: about {duration(stakes.lightningLossSec)} of meditation lost, two hours grievously injured, Dao Heart −5.
+        {stakes.demonLossSec !== null &&
+          ` If the heart demon wins: ${duration(stakes.demonLossSec) === duration(stakes.lightningLossSec) ? 'as much lost' : `about ${duration(stakes.demonLossSec)} lost`}, and a Heart Demon (−25% cultivation) until a Heart-Calming Pill cleanses it.`}
+      </span>
+    </div>
+  );
+}
+
 /** What the storm wants, in one sentence. */
-function StormAdvice({ estimate, needs }: { estimate: StormEstimate; needs: StormNeeds }) {
+function StormAdvice({ estimate, needs, stakes }: { estimate: StormEstimate; needs: StormNeeds; stakes: StormStakes }) {
+  const game = useGame();
   if (!needs) return null;
+  // A weak heart is not answered with more wards: say which half of the storm is the danger first.
+  if (stakes.danger === 'heart') {
+    const parts = heartDemonParts(game.state, game.mods().heartDemonResist);
+    const sum = (xs: { value: number }[]) => Math.round(xs.reduce((n, x) => n + x.value, 0));
+    const { change } = heartDemonLesson(game.state, game.mods().heartDemonResist, { resolve: sum(parts.resolve), demon: sum(parts.demon) });
+    return (
+      <div className="warning-text text-sm">
+        The lightning should not break you ({simulatedOdds(estimate.lightning)}); the heart demon is the danger ({simulatedOdds(stakes.heartOdds)} to stand
+        it). More wards will not help here. {change}
+      </div>
+    );
+  }
   if (needs.resistForSure === null) {
     return <div className="danger-text text-sm">Resistance alone cannot carry this storm: bring more vitality, a warding talisman for every bolt and stronger healing.</div>;
   }

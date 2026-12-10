@@ -31,8 +31,13 @@ export function RealmTrialPanel() {
           </li>
         ))}
       </ul>
+      {/* Say plainly that no breakthrough waits on a trial (cultivation.ts never reads trials.done), the Foundations audit, 8 Dec 2026. */}
+      <span className="text-xs">
+        <span className="jade">Optional.</span>{' '}
+        <span className="muted">Your next breakthrough does not wait on it, and it stays open for the rest of this life.</span>
+      </span>
       <span className="faint text-xs">
-        +{TRIAL_CULTIVATION_PCT}% cultivation for this life and {TRIAL_IMPRINTS} more Dao Imprints when it ends
+        It gives +{TRIAL_CULTIVATION_PCT}% cultivation for this life and {TRIAL_IMPRINTS} more Dao Imprints when it ends
         {TRIAL_BOND_REALMS.includes(def.realm) ? ', and room for another natal treasure' : ''}.
       </span>
       <button className={ready ? 'primary' : ''} disabled={!ready} onClick={() => game.claimTrial(def.realm)}>

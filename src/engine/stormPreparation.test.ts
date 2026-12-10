@@ -8,7 +8,7 @@ import { breakSetbackCapHours, failBreakthrough, meditationRate } from './system
 import { PERMANENT_SEC } from './systems/circulation';
 import { BREAKTHROUGH_GRADES, COURT_STEPS, courtBlocker, gradeNow, setCourting } from './systems/peak';
 import {
-  beginStorm, estimateTribulation, heartDemonLesson, FLAW_DEMON, lightningLesson, lastingCounts, stormBoltTotal, LASTING_FULL, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, runTribulation, setbackCapHours, STORM_HEAL_FLOOR, stormResist, stormSetback, stormSetup, tribulationNeeds,
+  beginStorm, estimateTribulation, heartDemonLesson, FLAW_DEMON, lightningLesson, lastingCounts, stormBoltTotal, LASTING_FULL, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, runTribulation, setbackCapHours, STORM_HEAL_FLOOR, stormResist, stormSetback, stormSetup, stormStakes, tribulationNeeds, STORM_SETBACK, DEMON_SETBACK,
 } from './systems/tribulation';
 
 // Storms that ask to be prepared for (the December 2026 audit, docs/TRIBULATION_REPORT.md). Before
@@ -310,5 +310,32 @@ describe('what a lost storm teaches', () => {
     lightningLesson(game, realm('Nascent Soul'), st, [{ index: 0, damage: 10, talisman: false, healed: 0, hpAfter: 0 }]);
     heartDemonLesson(s, 0, { resolve: 1, demon: 2 });
     expect(JSON.stringify({ rng: s.rng, bank: s.bank, hp: s.player.hp, cult: s.player.cultivation })).toBe(before);
+  });
+});
+
+// Foundations audit, 8 Dec 2026: before the storm, what it spends and what losing costs, and whether
+// the lightning or the heart demon is the danger, so a weak heart is not answered with more wards.
+describe('what a storm puts at stake', () => {
+  it('names what it spends and the toll of each way to lose, at the toll a loss takes', () => {
+    const target = REALMS.findIndex((r) => r.tribulation?.heartDemon);
+    const game = atPeak(target, 5);
+    const s = game.state;
+    const st = stormSetup(game, target);
+    const stakes = stormStakes(game, target, { lightning: 1, overall: 1 });
+    expect(stakes.talismans).toBe(Math.min(st.talismans, st.bolts));
+    expect(stakes.heals).toBe(st.heals);
+    const perSec = meditationRate(s, game.mods()).perSec;
+    const keep = 1 - soulKeepsPct(s.soul.rank, s.soul.stage) / 100;
+    expect(stakes.lightningLossSec).toBeCloseTo((stormSetback(s.player.cultivation, STORM_SETBACK, perSec, target) * keep) / perSec, 3);
+    expect(stakes.demonLossSec).toBeCloseTo((stormSetback(s.player.cultivation, DEMON_SETBACK, perSec, target) * keep) / perSec, 3);
+    expect(stakes.lightningLossSec).toBeGreaterThan(stakes.demonLossSec!);
+  });
+
+  it('calls the heart demon the danger when the lightning is safe, and the lightning when it is not', () => {
+    const target = REALMS.findIndex((r) => r.tribulation?.heartDemon);
+    const game = atPeak(target, 5);
+    expect(stormStakes(game, target, { lightning: 0.98, overall: 0.4 }).danger).toBe('heart');
+    expect(stormStakes(game, target, { lightning: 0.5, overall: 0.45 }).danger).toBe('lightning');
+    expect(stormStakes(game, target, { lightning: 0.97, overall: 0.95 }).danger).toBeNull();
   });
 });

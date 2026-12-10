@@ -164,6 +164,28 @@ export function roadSessionsCovered(state: GameState): number {
   return Math.min(...cost.map((m) => Math.floor(spendable(state, m.itemId) / m.qty)));
 }
 
+/**
+ * What the stock pays for, what is kept back and what the trial asks, in one place (the Foundations
+ * audit, 8 Dec 2026): sessions funded, baths held against the stages still to bathe, the reserve kept
+ * out of sessions, and the trial ahead with its spirit stones. Reads only; spends nothing.
+ */
+export function roadLedger(state: GameState): {
+  sessions: number;
+  baths: { have: number; need: number } | null;
+  kept: { itemId: string; qty: number }[];
+  trial: { name: string; stones: number } | null;
+} {
+  const r = state.bodyRoad;
+  const next = nextRoadRealm(state);
+  const stagesLeft = Math.max(0, BODY_STAGES - r.stage);
+  const baths = next?.bath ? { have: haveForCost(state, next.bath), need: Math.max(0, stagesLeft - (r.bath ? 1 : 0)) } : null;
+  const kept = roadSessionCost(state)
+    .map((m) => ({ itemId: m.itemId, qty: r.keep[m.itemId] ?? 0 }))
+    .filter((m) => m.qty > 0);
+  const trial = next?.open && next.trial ? { name: next.trial.name, stones: trialStones(next.realm) } : null;
+  return { sessions: roadSessionsCovered(state), baths, kept, trial };
+}
+
 /** Why the road cannot be tempered now, or null when it can (materials aside). */
 export function roadBlocker(state: GameState): string | null {
   const r = state.bodyRoad;

@@ -130,6 +130,10 @@ function RouteTerms({ def }: { def: RouteDef }) {
         <span>Eased by</span>
         <span>{easesName(def)}, never needed</span>
       </div>
+      {/* Three things are called a route; say which this is where it is chosen (the Foundations audit, 8 Dec 2026). */}
+      <span className="muted text-xs">
+        A cultivation route: a way through the {ROAD_NAME[def.road]}&rsquo;s trials. Not the qi circulation route, and not a road on the World map.
+      </span>
       <span className="faint text-xs">While it is under way the road&rsquo;s next breakthrough waits. You can set it aside at any time, keeping every trial passed.</span>
       {blocked ? (
         <span className="muted">{blocked}</span>

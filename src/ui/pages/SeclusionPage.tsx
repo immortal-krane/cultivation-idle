@@ -24,6 +24,8 @@ import type { GameState } from '../../engine/state';
 import { PageGlyph } from '../art/Art';
 import { Bar, ConfirmButton, NotReadyList, PageHeader } from '../components';
 import { beforeSeclusion } from '../../engine/systems/beforeYouGo';
+import { activityLabel } from '../attention';
+import { jobName } from '../../engine/systems/activityQueue';
 import { useSettings } from '../../platform/settings';
 import { duration, fmt } from '../format';
 import { useGame } from '../useGame';
@@ -277,6 +279,7 @@ function Choose() {
                   question={
                     <>
                       {`Seal the door for ${term.days} days, ${focus === 'qi' ? 'cultivating qi alone' : focus === 'heart' ? 'settling your heart' : focus === 'soul' ? 'nurturing your soul' : 'seeking insight'}? You will meditate and do nothing else until it opens, and the world will move without you.${focus === 'insight' && landing.lands <= 0 ? ' No Dao of yours can take insight now, so this term will pay none.' : ''}`}
+                      <PausedWork s={s} realSec={termRealSeconds(s, term)} />
                       <NotReadyList lines={readyList ? beforeSeclusion(game, term.id, Date.now()) : []} />
                     </>
                   }
@@ -292,6 +295,30 @@ function Choose() {
         })}
       </div>
     </div>
+  );
+}
+
+/**
+ * What sealing the door does to your work, named (the Foundations audit, 8 Dec 2026): the job under
+ * way gives way to meditation, the queue waits and starts again when the door opens, and when that is
+ * on your own clock.
+ */
+function PausedWork({ s, realSec }: { s: GameState; realSec: number }) {
+  const doing = s.action && s.action.type !== 'meditate' ? activityLabel(s).replace(/^\S+\s/, '') : null;
+  const queued = s.activityQueue.length;
+  const opens = new Date(Date.now() + realSec * 1000).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+  return (
+    <span className="col text-sm" style={{ gap: 2, marginTop: 6 }}>
+      {doing && <span>{doing} stops, and you meditate instead.</span>}
+      {queued > 0 && (
+        <span>
+          Your queue waits: {queued === 1 ? jobName(s.activityQueue[0]) : `${queued} jobs, ${jobName(s.activityQueue[0])} first`}. It starts again when the door opens.
+        </span>
+      )}
+      <span>
+        The door opens {opens} your time, in {duration(realSec)}.
+      </span>
+    </span>
   );
 }
 

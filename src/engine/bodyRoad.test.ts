@@ -49,6 +49,7 @@ import {
   nextRoadRealm,
   ROAD_BODY,
   roadBlocker,
+  roadLedger,
   roadSpoils,
   roadStageTarget,
   setStance,
@@ -171,6 +172,24 @@ describe('the road and its stages', () => {
     expect(s.bodyRoad.stage).toBe(1);
     expect(s.bodyRoad.bath).toBe(false);
     expect(canTemper(game, ROAD_BODY).reason).toMatch(/bath/);
+  });
+
+  // The Foundations audit, 8 Dec 2026: sessions funded, baths, reserve and the trial, said together.
+  it('the road ledger says sessions funded, baths, the reserve and the trial', () => {
+    const game = newGame(2);
+    const s = game.state;
+    s.bodyRoad.realm = 1;
+    addItem(s, 'bloodvine', 10);
+    addItem(s, 'earth_marrow_root', 10);
+    addItem(s, 'beast_meat', 10);
+    addItem(s, 'flesh_tempering_bath', 2);
+    s.bodyRoad.keep.beast_meat = 4;
+    const l = roadLedger(s);
+    expect(l.sessions).toBe(3);
+    expect(l.baths).toEqual({ have: 2, need: BODY_STAGES });
+    expect(l.kept).toEqual([{ itemId: 'beast_meat', qty: 4 }]);
+    expect(l.trial).toEqual({ name: 'The Millstone', stones: trialStones(2) });
+    expect(itemCount(s, 'beast_meat')).toBe(10);
   });
 
   it('a bath is brewed at alchemy, for every realm that needs one', () => {

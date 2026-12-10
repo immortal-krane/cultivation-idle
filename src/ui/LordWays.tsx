@@ -24,7 +24,11 @@ export function LordWays() {
   const chosen = voucher && who.some((v) => v.id === voucher) ? voucher : (who[0]?.id ?? null);
   return (
     <details className="art-fold">
-      <summary>Other ways to a lord’s acknowledgement</summary>
+      {/* The other ways and their price on the fold itself, under the requirement they answer (the Foundations audit, 8 Dec 2026). */}
+      <summary>
+        Or without the fight: a gift of {LORD_GIFT_PIECES} of your finest crafts{gift ? ' (not enough yet)' : ''}, or a word on your behalf, answered in{' '}
+        {LORD_WORD_DAYS} days{word ? ' (nobody can vouch yet)' : ''}
+      </summary>
       <div className="col" style={{ gap: 8 }}>
         <span className="text-sm">
           <strong>A gift.</strong> {LORD_GIFT_PIECES} pieces of your finest crafted work, from the best recipes you can make. Nothing locked or starred is offered.

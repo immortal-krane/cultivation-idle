@@ -5,7 +5,7 @@ import { ACUPOINT_COST_ESCALATION, ACUPOINTS, ASSAULT_DIVERT, BREACH_MAX_CHANCE,
 import { ITEMS } from '../../data/items';
 import { ROOT_GRADES } from '../../data/roots';
 import { bornGenius, currentBody } from '../../engine/systems/ascent';
-import { acupointCost, availableRoutes, lapSeconds, qiPerLap, routeDef } from '../../engine/systems/circulation';
+import { acupointCost, availableRoutes, firstBlockedIndex, lapSeconds, qiPerLap, routeDef } from '../../engine/systems/circulation';
 import { realmTitle } from '../../data/realms';
 import { assaultSwitchLoss, BREACH_PER_TRY, BREACH_TRY_CAP, breachChance, breachPills, gateCost, gateRequirements, isGateOpen, keptPressure, refineBlocker, refineCost, refinedRank, talentMultiplier } from '../../engine/systems/gates';
 import { BodyMap } from '../BodyMap';
@@ -104,6 +104,7 @@ export function MeridiansPage() {
               <h3>Minor Acupoints</h3>
               <span className="muted">{opened} / {MINOR_POINTS.length} open</span>
             </div>
+            <NextOnRoute />
             <div className="faint text-sm">
               Each opened minor acupoint adds {Math.round(ACUPOINT_COST_ESCALATION * 100)}% of the base qi cost to the next.
             </div>
@@ -281,11 +282,14 @@ function GateCard({ gateId }: { gateId: string }) {
           )}
           {available.map((id) => {
             const useless = !chosen.includes(id) && breachChance(game, gate, []).raw >= BREACH_MAX_CHANCE;
+            // What this pill changes on top of the others ticked, at the cap or not (the Foundations audit, 8 Dec 2026).
+            const others = chosen.filter((x) => x !== id);
+            const adds = breachChance(game, gate, [...others, id]).chance - breachChance(game, gate, others).chance;
             return (
               <label key={id} className="row text-sm" style={{ cursor: 'pointer' }}>
                 <input type="checkbox" checked={chosen.includes(id)} onChange={() => setPills(chosen.includes(id) ? chosen.filter((x) => x !== id) : [...chosen, id])} />
                 {ITEMS[id].icon} {ITEMS[id].name} <span className="faint">×{s.bank[id]}</span>
-                {useless && <span className="faint text-xs"> · would add nothing</span>}
+                {useless || adds <= 0 ? <span className="faint text-xs"> · would add nothing</span> : <span className="faint text-xs"> · +{pct(adds, 1)} to the breach</span>}
               </label>
             );
           })}
@@ -354,6 +358,25 @@ function Refine({ pointId }: { pointId: string }) {
           </>
         )
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * The next sealed acupoint on the route you circulate, and how far it has been opened (the
+ * Foundations audit, 8 Dec 2026): while it is sealed, half of every lap goes into opening it.
+ */
+function NextOnRoute() {
+  const s = useGame().state;
+  const route = routeDef(s.circulation.route);
+  const i = firstBlockedIndex(s);
+  if (i < 0) return <div className="jade text-sm">Every acupoint on {route.name} is open.</div>;
+  const point = route.points[i];
+  const done = s.circulation.openingProgress[point] ?? 0;
+  return (
+    <div className="warning-text text-sm">
+      Next on {route.name}: {ACUPOINTS[point]?.name ?? point}, {fmt(done)} of {fmt(acupointCost(s, point))} qi. Until it opens, half of every lap opens it and less reaches your base.
+
     </div>
   );
 }
