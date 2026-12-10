@@ -104,7 +104,7 @@ function Socket({ holder, index, current, held }: { holder: GlyphHolder; index: 
             ))}
           </select>
           {current ? (
-            <ConfirmButton className="small" question={`Set the ${ITEMS[chosen]?.name} over the ${ITEMS[current].name}? The old glyph is lost.`} confirm="Set it" onConfirm={set}>
+            <ConfirmButton className="small" question={`On your ${HOLDER_LABEL[holder].toLowerCase()}, socket ${index + 1}: set the ${ITEMS[chosen]?.name} over the ${ITEMS[current].name}? The old glyph is lost.`} confirm="Set it" onConfirm={set}>
               Set over
             </ConfirmButton>
           ) : (

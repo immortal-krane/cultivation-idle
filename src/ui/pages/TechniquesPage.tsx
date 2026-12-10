@@ -24,7 +24,7 @@ import { beltedSupreme, guardianOdds, nextStageNeeds, stageName, supremeEffectLi
 import { domainChoices, domainFor, DOMAIN_COOLDOWN_SEC, DOMAIN_REALM } from '../../engine/systems/domain';
 import { DAOS } from '../../data/daos';
 import { daoLevel } from '../../engine/systems/dao';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { BASE_ELEMENTS, ELEMENT_INFO } from '../../data/roots';
 import { manualsShown, type ManualElementFilter } from '../manualOrder';
 import type { PathId, TechniqueDef } from '../../data/types';
@@ -91,11 +91,12 @@ export function TechniquesPage() {
 
       {tab === 'belt' && (
         <>
-      <PathSummary />
-
+      {/* The ordered belt first (the UI review, 2026-12-09): it is what fights for you. The path it draws on follows. */}
       <div className="section-title">Technique Loadout</div>
       {mismatch && <WeaponWarning mismatch={mismatch} />}
       <LoadoutPanel />
+
+      <PathSummary />
 
       <div className="beside mb-4">
         <SupremeSlot />
@@ -365,9 +366,30 @@ function LoadoutPanel() {
     [...TECHNIQUE_LIST, ...ownArts(s)].filter((t) => artFitsPath(t, p.activePath) && p.learnedTechniques.includes(t.id) && techniqueReached(s, t)),
   );
   const over = econ.resourceDemandPerMin > econ.resourceIncomePerMin || econ.qiDemandPerMin > econ.qiIncomePerMin;
+  // A move says what moved and where, once, and the press stays with the technique it moved
+  // (the UI review, 2026-12-09): the belt is the order combat casts in, top first.
+  const [moved, setMoved] = useState<string | null>(null);
+  const moveButtons = useRef(new Map<string, HTMLButtonElement | null>());
+  const slotName = (i: number) => {
+    const id = p.loadout[i];
+    return id ? (TECHNIQUES[id]?.name ?? ownArts(s).find((t) => t.id === id)?.name ?? 'a technique') : 'the empty slot';
+  };
+  const move = (from: number, to: number, dir: 'up' | 'down') => {
+    const name = slotName(from);
+    const other = slotName(to);
+    game.moveLoadoutSlot(from, to);
+    setMoved(`${name} moved to slot ${to + 1}${to === 0 ? ', cast first' : ''}. ${other} is now slot ${from + 1}.`);
+    // Follow the technique to its new slot; at an end of the belt, the press that still works there.
+    const last = p.loadout.length - 1;
+    const keep = (dir === 'up' && to === 0) || (dir === 'down' && to === last) ? (dir === 'up' ? 'down' : 'up') : dir;
+    requestAnimationFrame(() => moveButtons.current.get(`${to}:${keep}`)?.focus());
+  };
 
   return (
     <>
+      <span className="sr-only" role="status" aria-live="polite">
+        {moved}
+      </span>
       <div className="faint text-xs mb-3">
         Techniques cast in slot order, top first, whenever they are off cooldown and you can pay for them. Every cast
         deepens mastery.
@@ -382,17 +404,19 @@ function LoadoutPanel() {
               <div className="row slot-move">
                 <button
                   className="small"
-                  aria-label={`Move slot ${slot.slot + 1} earlier`}
+                  ref={(b) => void moveButtons.current.set(`${slot.slot}:up`, b)}
+                  aria-label={slot.slot === 0 ? `Move ${slotName(slot.slot)} up: it is cast first` : `Move ${slotName(slot.slot)} up to slot ${slot.slot}`}
                   disabled={slot.slot === 0}
-                  onClick={() => game.moveLoadoutSlot(slot.slot, slot.slot - 1)}
+                  onClick={() => move(slot.slot, slot.slot - 1, 'up')}
                 >
                   ↑
                 </button>
                 <button
                   className="small"
-                  aria-label={`Move slot ${slot.slot + 1} later`}
+                  ref={(b) => void moveButtons.current.set(`${slot.slot}:down`, b)}
+                  aria-label={slot.slot === p.loadout.length - 1 ? `Move ${slotName(slot.slot)} down: it is the last slot` : `Move ${slotName(slot.slot)} down to slot ${slot.slot + 2}`}
                   disabled={slot.slot === p.loadout.length - 1}
-                  onClick={() => game.moveLoadoutSlot(slot.slot, slot.slot + 1)}
+                  onClick={() => move(slot.slot, slot.slot + 1, 'down')}
                 >
                   ↓
                 </button>
@@ -586,7 +610,9 @@ function SlotCompare({ t, tier, children }: { t: TechniqueDef; tier: number; chi
       <div className="row wrap" style={{ gap: 6 }}>
         {children}
         <button className="small" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+          {/* Named for the art to a screen reader, which hears the same press on every manual (the UI review, 2026-12-09). */}
           {open ? 'Hide compare' : 'Compare with your belt'}
+          <span className="sr-only">: {t.name}</span>
         </button>
       </div>
       {open && belt.length > 0 && (

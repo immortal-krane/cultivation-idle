@@ -1,5 +1,5 @@
 import { useContext, type ReactNode } from 'react';
-import { InGame } from './inGame';
+import { GuideGo, InGame } from './inGame';
 import { Scroll } from './parts';
 import type { WikiPage } from './wikiPages';
 import { PATHS } from '../data/combat';
@@ -73,6 +73,18 @@ function Layout({ page, all, children }: { page: WikiPage; all: WikiPage[]; chil
 
 /** Cultivation pace at the middle of a grade's purity roll: its number of roots, moved by purity (systems/character.ts, rootMultiplier). */
 const middlePace = (grade: RootGrade) => rootPace(ROOT_COUNT[grade]) * (0.5 + Math.round((PURITY_FLOOR[grade] + 100) / 2) / 100);
+
+/** A press that opens a game page from the Guide, once that page is open to you; nothing on the website. */
+function OpenPage({ page, name, own }: { page: string; name: string; own?: boolean }) {
+  const link = useContext(GuideGo);
+  if (!link || !link.open(page)) return null;
+  const press = (
+    <button type="button" className="small" style={{ marginLeft: own ? 0 : 'var(--space-2)' }} onClick={() => link.go(page)}>
+      Open {name}
+    </button>
+  );
+  return own ? <p>{press}</p> : press;
+}
 
 export function GettingStarted() {
   const inGame = useContext(InGame);
@@ -174,6 +186,7 @@ export function GettingStarted() {
         Everything starts on the Cultivation page. Press <strong>Meditate</strong>. Qi travels around a route through your
         body, and every lap adds to the level you are on.
       </p>
+      <OpenPage page="cultivation" name="Cultivation" own />
       <ul>
         <li>
           <strong>Guide qi.</strong> While you meditate, a pulse runs along the route. Press Guide Qi (or the space bar) as it
@@ -218,7 +231,10 @@ export function GettingStarted() {
               <th scope="row">{u.name}</th>
               <td>{u.requirement || 'Start'}</td>
               <td>{u.blurb}</td>
-              <td>{u.first || '–'}</td>
+              <td>
+                {u.first || '–'}
+                <OpenPage page={u.key} name={u.name} />
+              </td>
             </tr>
           ))}
         </tbody>

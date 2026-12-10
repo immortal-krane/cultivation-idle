@@ -197,7 +197,7 @@ export function GalaxyPage() {
           showWorld(i);
         }}
       />
-      <Collection lit={lit} onPick={showWorld} />
+      <Collection lit={lit} onPick={showWorld} chosen={chosen?.index ?? null} />
     </div>
   );
 }
@@ -289,7 +289,7 @@ function useKeptList<T>(key: string, start: T): [T, (v: T | ((was: T) => T)) => 
 }
 
 /** All three thousand, to search, sort and filter; picking one flies the galaxy to it. */
-function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => void }) {
+function Collection({ lit, onPick, chosen = null }: { lit: Uint8Array; onPick: (i: number) => void; chosen?: number | null }) {
   const game = useGame();
   const s = game.state;
   // What you have done in each world, from the save: the Worked on filter and each row's progress.
@@ -394,7 +394,8 @@ function Collection({ lit, onPick }: { lit: Uint8Array; onPick: (i: number) => v
       <ul className="galaxy-list">
         {rows.slice(0, shown).map((w) => (
           <li key={w.index}>
-            <button type="button" className="galaxy-row" onClick={() => onPick(w.index)}>
+            {/* The world open above, picked on the galaxy or here, is marked in the list too (the UI review, 2026-12-09). */}
+            <button type="button" className={`galaxy-row${chosen === w.index ? ' active' : ''}`} aria-current={chosen === w.index ? 'true' : undefined} onClick={() => onPick(w.index)}>
               <span className={lit[w.index] ? 'jade' : 'muted'} aria-hidden="true">
                 {lit[w.index] ? '●' : '○'}
               </span>

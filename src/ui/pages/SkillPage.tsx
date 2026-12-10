@@ -84,7 +84,9 @@ export function SkillPage({ skill }: { skill: SkillId }) {
     (skill === 'beastTaming' && <BeastPanel />) ||
     (skill === 'puppetry' && <PuppetPanel />) ||
     (skill === 'divination' && <DivinationPanel />) ||
-    (skill === 'enchanting' && <EnchantingPanel />);
+    (skill === 'enchanting' && <EnchantingPanel />) ||
+    // What is set in the abode and what it burns, before the discs to make (the UI review, 2026-12-09).
+    (skill === 'formations' && <FormationSlots />);
 
   // Jump links on the long pages (phone only, JumpLinks.tsx).
   const jumps: JumpLink[] | null =
@@ -113,6 +115,10 @@ export function SkillPage({ skill }: { skill: SkillId }) {
 
         {ownPanel}
 
+        {/* The tool you gather with, one folded line beside the work under way and before the veins,
+            groves and waters it speeds (the UI review, 2026-12-09): it sat under the whole catalogue. */}
+        {GATHER_TOOLS[skill] && <GatherSetup skill={skill} kind={GATHER_TOOLS[skill]!} />}
+
         {/* Every profession in the same level sections, so each page reads the same way (the owner
             asked for Woodcutting to look like Herb Gathering). Short lists were once shown whole; since
             every profession runs to 99 and past it none is short. First after the work under way, so
@@ -126,7 +132,6 @@ export function SkillPage({ skill }: { skill: SkillId }) {
 
       {/* The setup that decides a craft's grade, and where you stand, under the recipes they serve. */}
       {isQualitySkill(skill) && <CraftingSetup skill={skill} />}
-      {GATHER_TOOLS[skill] && <GatherSetup skill={skill} kind={GATHER_TOOLS[skill]!} />}
       {/* Where you stand, in one line and a bar; what the level is worth is folded at the foot. */}
       <section className="panel col mb-3 skill-standing" aria-label="Your level">
         <div className="spread wrap">
@@ -164,7 +169,6 @@ export function SkillPage({ skill }: { skill: SkillId }) {
       {/* Beast Taming and Spirit Farming too: their tools (leash, hoe) are gear like any other (Guildhart). */}
       <WearForThis what={def.name} />
       {def.kind !== 'passive' && <KeepUpSeat when="profession" />}
-      {skill === 'formations' && <FormationSlots />}
       {skill === 'forging' && <GearForge />}
 
       <details className="panel venue mb-3 skill-about">

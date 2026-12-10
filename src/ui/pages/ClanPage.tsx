@@ -1,5 +1,5 @@
 import { bloodlineDef } from '../../engine/systems/bodyRoad';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CARAVAN_PRESTIGE_CAP, CARAVAN_SIZES, CHILD_BOND_LEVEL, CLAN_TIERS, CULTIVATE_AGE, GROWN_AGE, MAX_CHILDREN, PRESTIGE_PER_CARAVAN, PRESTIGE_PER_CHILD_REALM, PRESTIGE_PER_TOWN, type CaravanSize } from '../../data/clan';
 import { realmTitle } from '../../data/realms';
 import { ROOT_GRADES, VARIANT_BASE } from '../../data/roots';
@@ -268,7 +268,7 @@ function Clan() {
               Found the clan ({fmtInt(foundCost(s))} spirit stones)
             </button>
           </div>
-          {blocked && <span className="muted text-sm">{blocked}</span>}
+          <FoundingNeeds />
         </section>
       </>
     );
@@ -339,6 +339,43 @@ function MoveSeat() {
         </button>
       </div>
     </details>
+  );
+}
+
+/**
+ * What founding asks, each need on its own line with whether you have it, and the way to the one
+ * you lack beside it (the UI review, 2026-12-09): one reason at a time under a dim button hid the rest.
+ */
+function FoundingNeeds() {
+  const game = useGame();
+  const s = game.state;
+  const go = useGo();
+  const cost = foundCost(s);
+  const child = s.clan.children.length > 0;
+  const stones = s.spiritStones >= cost;
+  const line = (met: boolean, text: string, extra?: ReactNode) => (
+    <li className="row wrap text-sm" style={{ gap: 'var(--space-2)' }}>
+      <span className={met ? 'jade' : 'warning-text'}>{met ? '✓ Have' : '✗ Need'}</span>
+      <span>{text}</span>
+      {!met && extra}
+    </li>
+  );
+  return (
+    <ul className="col" aria-label="What founding a clan needs" style={{ gap: 'var(--space-1)', margin: 0, padding: 0, listStyle: 'none' }}>
+      {line(
+        child,
+        s.clan.expecting ? 'A child of your blood: one is on the way' : 'A child of your blood',
+        s.clan.expecting ? null : s.companions.partner ? (
+          <span className="faint text-xs">Raised with your Dao companion, under Your family above.</span>
+        ) : (
+          <button type="button" className="small" onClick={() => go('companions')}>
+            Find a Dao companion
+          </button>
+        ),
+      )}
+      {line(true, 'A town for its seat, chosen above')}
+      {line(stones, `${fmtInt(cost)} spirit stones (you hold ${fmtInt(s.spiritStones)})`)}
+    </ul>
   );
 }
 

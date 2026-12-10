@@ -75,6 +75,10 @@ interface EventLine {
   text: string;
   tab: EventTab;
   action: string;
+  /** What the press acts on, for a screen reader: several lines share "Enter" or "Look". */
+  what: string;
+  /** When it closes, if it does: the open ones are listed soonest first (the UI review, 2026-12-09). */
+  ends?: number;
 }
 
 /**
@@ -90,25 +94,26 @@ function EventsOverview({ onOpen }: { onOpen: (t: EventTab) => void }) {
   const open: EventLine[] = [];
   const run = s.secretRealms.run;
   const inside = currentRealm(s);
-  if (run && inside) under.push({ key: 'run', text: `Inside the ${inside.name}: floor ${run.floor} of ${inside.floors}`, tab: 'realms', action: 'Carry on' });
+  if (run && inside) under.push({ key: 'run', text: `Inside the ${inside.name}: floor ${run.floor} of ${inside.floors}`, tab: 'realms', action: 'Carry on', what: inside.name });
   const inv = s.invasion.active;
-  if (inv && s.action?.type === 'invasion') under.push({ key: 'gate', text: `Holding the gate of ${SETTLEMENT_BY_ID[inv.townId]?.name ?? 'the town'}`, tab: 'invasions', action: 'Look' });
+  if (inv && s.action?.type === 'invasion') under.push({ key: 'gate', text: `Holding the gate of ${SETTLEMENT_BY_ID[inv.townId]?.name ?? 'the town'}`, tab: 'invasions', action: 'Look', what: 'the siege' });
   const boss = currentWorldBoss(s);
-  if (boss && s.worldBoss.slainAt !== null && !s.worldBoss.claimed) ready.push({ key: 'spoils', text: `The ${boss.name} has fallen: claim your share`, tab: 'boss', action: 'Claim' });
+  if (boss && s.worldBoss.slainAt !== null && !s.worldBoss.claimed) ready.push({ key: 'spoils', text: `The ${boss.name} has fallen: claim your share`, tab: 'boss', action: 'Claim', what: `the ${boss.name}'s spoils` });
   if (inv && s.action?.type !== 'invasion') {
-    open.push({ key: 'invasion', text: `${INVASION_KINDS[inv.kind].name} at ${SETTLEMENT_BY_ID[inv.townId]?.name ?? 'a town'}, ${duration(Math.max(0, (inv.endsAt - now) / 1000))} before it falls`, tab: 'invasions', action: 'Look' });
+    open.push({ key: 'invasion', text: `${INVASION_KINDS[inv.kind].name} at ${SETTLEMENT_BY_ID[inv.townId]?.name ?? 'a town'}, ${duration(Math.max(0, (inv.endsAt - now) / 1000))} before it falls`, tab: 'invasions', action: 'Look', what: 'the siege', ends: inv.endsAt });
   }
   const realms = visibleRealms(s, now);
   for (const def of realms) {
     if (!entryRequirements(game, def, now).every((r) => r.met)) continue;
     const sched = realmSchedule(def, now);
-    open.push({ key: `realm-${def.id}`, text: `${def.icon} ${def.name} is open${def.own ? '' : `, ${duration((sched.closesAt - now) / 1000)} left`}`, tab: 'realms', action: 'Enter' });
+    open.push({ key: `realm-${def.id}`, text: `${def.icon} ${def.name} is open${def.own ? '' : `, ${duration((sched.closesAt - now) / 1000)} left`}`, tab: 'realms', action: 'Enter', what: def.name, ends: def.own ? undefined : sched.closesAt });
   }
   if (boss && s.worldBoss.slainAt === null && attemptsLeft(s, now) > 0) {
-    open.push({ key: 'boss', text: `${boss.icon} The ${boss.name}: ${attemptsLeft(s, now)} of ${WORLD_BOSS_ATTEMPTS_PER_DAY} assaults left today`, tab: 'boss', action: 'Fight' });
+    open.push({ key: 'boss', text: `${boss.icon} The ${boss.name}: ${attemptsLeft(s, now)} of ${WORLD_BOSS_ATTEMPTS_PER_DAY} assaults left today`, tab: 'boss', action: 'Fight', what: `the ${boss.name}` });
   }
   const fest = festivalNow(now);
-  if (fest) open.push({ key: 'festival', text: `${fest.def.icon} ${fest.def.name} is on`, tab: 'festivals', action: 'Look' });
+  if (fest) open.push({ key: 'festival', text: `${fest.def.icon} ${fest.def.name} is on`, tab: 'festivals', action: 'Look', what: fest.def.name });
+  open.sort((a, b) => (a.ends ?? Infinity) - (b.ends ?? Infinity));
   // Realms that fit your realm and open later, soonest first: the next three.
   const coming = realms
     .filter((def) => !def.own && !def.festival && s.player.realm >= def.minRealm && s.player.realm <= def.maxRealm && !realmSchedule(def, now).open)
@@ -126,6 +131,7 @@ function EventsOverview({ onOpen }: { onOpen: (t: EventTab) => void }) {
               <span className="text-sm">{l.text}</span>
               <button className="small" onClick={() => onOpen(l.tab)}>
                 {l.action}
+                <span className="sr-only">: {l.what}</span>
               </button>
             </li>
           ))}

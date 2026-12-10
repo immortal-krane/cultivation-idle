@@ -223,7 +223,7 @@ function Held() {
               confirm="Release it"
               onConfirm={() => game.releaseGu(inst.uid)}
             >
-              Release
+              Release the {def.name}
             </ConfirmButton>
           </section>
         );

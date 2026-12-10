@@ -1,6 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { GUIDE_PAGE_OF, guideAnchor } from '../../wiki/guideIndex';
-import { InGame } from '../../wiki/inGame';
+import { GuideGo, InGame } from '../../wiki/inGame';
+import { isUnlocked } from '../../engine/systems/tutorial';
+import { useGame } from '../useGame';
+import { useGo } from '../go';
+import { useKeptScroll } from '../useKeptScroll';
 import { WIKI_PAGES } from '../../wiki/wikiPages';
 import '../../wiki/content.css';
 import { PageGlyph } from '../art/Art';
@@ -16,9 +20,20 @@ import { PageHeader } from '../components';
  * page's Guide button).
  */
 const GUIDE_PAGES = WIKI_PAGES.filter((p) => p.path !== 'wiki');
+/** The tab you last read, kept while the game is open, so going to a page from a step and back lands on that step. */
+let lastPath: string | null = null;
 
 export function GuidePage({ open, asked }: { open?: string; asked?: number }) {
-  const [path, setPath] = useState(() => (open && GUIDE_PAGE_OF[open]) || GUIDE_PAGES[0].path);
+  const [path, setPathState] = useState(() => (open && GUIDE_PAGE_OF[open]) || lastPath || GUIDE_PAGES[0].path);
+  const setPath = (p: string) => {
+    lastPath = p;
+    setPathState(p);
+  };
+  const game = useGame();
+  const go = useGo();
+  const link = { go: (key: string) => go(key), open: (key: string) => isUnlocked(game.state, key) };
+  // Where you had read to in this tab, unless a page's Guide button asked for a section.
+  useKeptScroll(open ? `guide:${path}:asked` : `guide:${path}`);
   const page = GUIDE_PAGES.find((p) => p.path === path) ?? GUIDE_PAGES[0];
   const Body = page.body;
   // A request (a page's Guide button) waits here until its tab is showing. The review found a
@@ -64,7 +79,9 @@ export function GuidePage({ open, asked }: { open?: string; asked?: number }) {
       </div>
       <section className="panel wiki-body guide-body" role="tabpanel" aria-label={page.title}>
         <InGame.Provider value={true}>
-          <Body />
+          <GuideGo.Provider value={link}>
+            <Body />
+          </GuideGo.Provider>
         </InGame.Provider>
       </section>
     </div>

@@ -378,6 +378,8 @@ function PendingChallenge({ onMessage, onDuel }: { onMessage: (m: string) => voi
       {/* A standing answer (roadmap stage 52): accept the ones with no life-and-death stake by
           themselves. Refusing costs karma, so it is never answered for you, and a life-and-death
           challenge always waits for you. */}
+      {/* Set apart from this one decision (the UI review, 2026-12-09): it answers the next ones, not this. */}
+      <span className="faint text-xs" style={{ borderTop: '1px solid var(--border)', paddingTop: 6 }}>For challenges to come, not this one:</span>
       <label className="row text-sm" style={{ gap: 6 }}>
         <input type="checkbox" checked={s.standing.stele === 'accept'} onChange={(e) => game.setStanding('stele', e.target.checked ? 'accept' : null)} />
         Always accept challenges that do not stake a setback

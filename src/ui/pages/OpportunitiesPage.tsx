@@ -57,7 +57,8 @@ export function OpportunitiesPage() {
             </section>
           )}
           <HeavensFavour />
-          {inbox.length === 0 && (
+          {/* With the favour to spend, the page is not empty: "none await" under it read as a contradiction (the UI review, 2026-12-09). */}
+          {inbox.length === 0 && !favourOffered(game.state) && (
             <section className="panel muted">No opportunities await. Keep meditating, gathering and fighting, fortune finds those who keep moving.</section>
           )}
 
@@ -90,12 +91,16 @@ export function OpportunitiesPage() {
 }
 
 /** Child of Heaven (Imprint Tree): once a realm, the next encounter chosen from three (systems/fortuneMarks.ts). */
+/** Heaven's Favour is unspent and has encounters to offer: the card below draws. */
+function favourOffered(s: ReturnType<typeof useGame>['state']): boolean {
+  return (s.legacy.perks[HEAVEN_PERK] ?? 0) > 0 && favourReady(s) && favourEncounters(s).length > 0;
+}
+
 function HeavensFavour() {
   const game = useGame();
   const s = game.state;
-  if (!((s.legacy.perks[HEAVEN_PERK] ?? 0) > 0) || !favourReady(s)) return null;
+  if (!favourOffered(s)) return null;
   const offers = favourEncounters(s);
-  if (!offers.length) return null;
   return (
     <details className="panel mb-4">
       <summary style={{ cursor: 'pointer' }}>

@@ -47,6 +47,7 @@ async function goTo(page: Page, section: string) {
 test('Your imprints at work: choose the first hour away, and keep the Overflowing Dantian bank', async ({ page }) => {
   await open(page, save((s) => (s.legacy.perks = { ...s.legacy.perks, borrowedDawn: 1, heartOfFurnace: 1 })));
   await goTo(page, 'Legacy');
+  await page.getByRole('tab', { name: /^Spend imprints/ }).click();
   const panel = page.getByRole('region', { name: 'Your imprints at work' });
   await expect(panel).toBeVisible();
   await panel.getByLabel('First hour away').selectOption('stability');
@@ -67,6 +68,7 @@ test('Ageless offers a final retreat as old age comes, and buys its years once',
     }),
   );
   await goTo(page, 'Legacy');
+  await page.getByRole('tab', { name: /^Spend imprints/ }).click();
   const panel = page.getByRole('region', { name: 'Your imprints at work' });
   await expect(panel.getByText(/Old age is at the door/)).toBeVisible();
   await panel.getByRole('button', { name: 'Go into retreat' }).click();

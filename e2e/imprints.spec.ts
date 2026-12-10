@@ -41,6 +41,7 @@ test('the tree keeps its size, and zooming only spreads it', async ({ page }) =>
   if (await away.isVisible().catch(() => false)) await away.getByRole('button', { name: 'Continue cultivating' }).click();
   if (await menu.isVisible()) await menu.click();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Legacy' }).click();
+  await page.getByRole('tab', { name: /^Spend imprints/ }).click();
   await expect(page.locator('.imprint-node').first()).toBeVisible();
 
   const start = await measure(page);
@@ -79,6 +80,7 @@ test('the whole tree at once, branches gone to, and an engraving that says what 
   if (await away.isVisible().catch(() => false)) await away.getByRole('button', { name: 'Continue cultivating' }).click();
   if (await menu.isVisible()) await menu.click();
   await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Legacy' }).click();
+  await page.getByRole('tab', { name: /^Spend imprints/ }).click();
   await expect(page.locator('.imprint-node').first()).toBeVisible();
 
   // Its next rank affordable: marked on the board.
@@ -145,6 +147,7 @@ test('what you carry forward is chosen and taken up on a phone-sized page too', 
   };
 
   await go('Legacy');
+  await page.getByRole('tab', { name: /^Spend imprints/ }).click();
   const panel = page.getByRole('region', { name: 'What you carry forward' });
   // A disciple finds you again on their own (no choosing since 2026-12-07): the panel says who waits.
   await expect(panel.getByText('Waiting this life')).toBeVisible();
@@ -155,7 +158,9 @@ test('what you carry forward is chosen and taken up on a phone-sized page too', 
   await go('Cave Abode');
   const waiting = page.getByRole('region', { name: 'A disciple remembers' });
   await waiting.getByRole('button', { name: 'Visit Mei Ran' }).click();
-  await expect(waiting.getByText(/A letter from Mei Ran/)).toBeVisible();
+  // The letter's wording follows how long she waited (carryVisits.ts): the test save's world is old
+  // enough now that a successor may hold it for her.
+  await expect(waiting.getByText(/A letter from Mei Ran|Mei Ran is gone from here\. A successor holds a letter/)).toBeVisible();
   expect(await fits()).toBeLessThanOrEqual(0);
   await clean('[aria-label="A disciple remembers"]');
   await waiting.screenshot({ path: `test-results/carry-visit-${test.info().project.name}.png` });

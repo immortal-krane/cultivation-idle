@@ -121,19 +121,21 @@ export function AbodePage() {
 
       <RaidPanel />
 
+      {/* The rooms, what you build, before what you collect and tend (the UI review, 2026-12-09):
+          they were under the pond, the town and the world inside you. */}
+      <div className="section-title">Rooms</div>
+      <NextRoom />
+      <div className="grid mb-4">
+        {ROOMS.map((room) => (
+          <RoomCard key={room.id} room={room} />
+        ))}
+      </div>
+
       {/* A town of your own, and the world inside you (roadmap stage 57, Release 4). */}
       <AgeingPanel />
       <PondPanel />
       <OwnTownPanel />
       <InnerWorldPanel />
-
-      <div className="section-title">Rooms</div>
-      <NextRoom />
-      <div className="grid">
-        {ROOMS.map((room) => (
-          <RoomCard key={room.id} room={room} />
-        ))}
-      </div>
       {inside && (
         <LoadingThree label="Stepping inside…">
           <RoomMode onLeave={() => setInside(false)} />
@@ -165,6 +167,13 @@ function RoomCard({ room }: { room: RoomDef }) {
         <>
           <span className="faint text-xs">{level > 0 ? 'Now:' : 'Per level:'}</span>
           <ModifierList modifiers={room.perLevel.map((m) => ({ key: m.key, value: m.value * Math.max(1, level) }))} />
+          {/* What the next level would make of it, beside its price. */}
+          {level > 0 && level < room.maxLevel && (
+            <>
+              <span className="faint text-xs">At Lv {level + 1}:</span>
+              <ModifierList modifiers={room.perLevel.map((m) => ({ key: m.key, value: m.value * (level + 1) }))} />
+            </>
+          )}
         </>
       )}
       {room.id === 'guardianArray' && (
@@ -190,6 +199,7 @@ function RoomCard({ room }: { room: RoomDef }) {
       {level < room.maxLevel && (
         <button className={check.ok ? 'small primary' : 'small'} disabled={!check.ok} onClick={() => game.upgradeRoom(room.id)}>
           {level === 0 ? 'Build' : `Expand to Lv ${level + 1}`}
+          <span className="sr-only">: {room.name}</span>
         </button>
       )}
       {!check.ok && check.reason && level < room.maxLevel && (

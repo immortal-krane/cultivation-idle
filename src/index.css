@@ -612,6 +612,7 @@ button, input, select, textarea {
 .galaxy-row > :first-child { grid-row: span 3; }
 .galaxy-row > :not(:first-child) { grid-column: 2; }
 .galaxy-row-name { min-width: 0; overflow-wrap: anywhere; }
+.galaxy-row.active { border-color: var(--gold); box-shadow: inset 3px 0 0 var(--gold); }
 /* The Dao finder (DaoFinder.tsx): name, where it stands, and what to do, in a row that wraps on a phone. */
 .dao-finder-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
 .dao-finder-row { display: flex; flex-direction: column; gap: 4px; padding: 8px; }

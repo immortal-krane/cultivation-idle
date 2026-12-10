@@ -353,21 +353,20 @@ export function PlotCard({ index }: { index: number }) {
                 {ITEMS[f.itemId].icon} {ITEMS[f.itemId].name} ({s.bank[f.itemId]})
               </button>
             ))}
-        {ready ? (
-          <ConfirmButton
-            className="small danger"
-            question={`Dig up the ripe ${crop.name}? It is lost.`}
-            confirm="Dig it up"
-            onConfirm={() => game.clearPlot(index)}
-            title="Dig up the crop. The harvest is lost."
-          >
-            Clear
-          </ConfirmButton>
-        ) : (
-          <button className="small danger" onClick={() => game.clearPlot(index)} title="Dig up the crop. The seed is lost.">
-            Clear
-          </button>
-        )}
+        {/* Ripe or still growing, digging up is final, so both ask first and name the plot and crop. */}
+        <ConfirmButton
+          className="small danger"
+          question={
+            ready
+              ? `Dig up the ripe ${crop.name} in Plot ${index + 1}? The harvest is lost.`
+              : `Dig up the ${crop.name} growing in Plot ${index + 1}, ${duration(remaining)} from ripe? The seed is lost.`
+          }
+          confirm="Dig it up"
+          onConfirm={() => game.clearPlot(index)}
+          title={ready ? 'Dig up the crop. The harvest is lost.' : 'Dig up the crop. The seed is lost.'}
+        >
+          Clear
+        </ConfirmButton>
       </div>
     </div>
   );
@@ -457,11 +456,33 @@ export function FarmPanel() {
           weatherFarmingMult(s) > 1 && <div className="jade text-sm">{weatherNow(s).effect.icon} {weatherNow(s).effect.words}</div>
         )}
         <PlantEmpty />
-        <div className="grid">
-          {s.farming.plots.map((_, i) => (
-            <PlotCard key={i} index={i} />
-          ))}
-        </div>
+        {/* The plots by what they want of you (the UI review, 2026-12-09): ripe ones to harvest, empty
+            ones to sow, then those growing, then those not yet open. Each keeps its own number. */}
+        {(() => {
+          const all = s.farming.plots.map((_, i) => i);
+          const open = (i: number) => i < plotCount(s);
+          const sown = (i: number) => !!s.farming.plots[i]?.crop;
+          const groups: [string, number[]][] = [
+            ['Ready to harvest', all.filter((i) => open(i) && sown(i) && isPlotReady(s, i))],
+            ['Empty', all.filter((i) => open(i) && !sown(i))],
+            ['Growing', all.filter((i) => open(i) && sown(i) && !isPlotReady(s, i))],
+            ['Not yet open', all.filter((i) => !open(i))],
+          ];
+          return groups
+            .filter(([, list]) => list.length > 0)
+            .map(([name, list]) => (
+              <div key={name} className="col" style={{ gap: 'var(--space-1)' }}>
+                <span className="muted text-sm">
+                  {name} · {list.length}
+                </span>
+                <div className="grid">
+                  {list.map((i) => (
+                    <PlotCard key={i} index={i} />
+                  ))}
+                </div>
+              </div>
+            ));
+        })()}
         {game.mods().farmingSpeedPct > 0 && <div className="muted text-sm">Growth speed {signed(game.mods().farmingSpeedPct)}%</div>}
       </section>
 
@@ -545,6 +566,7 @@ function FormationSlot({ index }: { index: number }) {
   );
   // Only a disc still in the ring: one sold or set elsewhere since it was chosen is no choice.
   const chosen = choice && (s.bank[choice] ?? 0) > 0 ? formationOf(choice) : undefined;
+  const discs = Object.keys(s.bank).filter((id) => ITEMS[id]?.formation && s.bank[id] > 0).sort(compareItems);
 
   if (!unlocked) {
     return (
@@ -555,7 +577,6 @@ function FormationSlot({ index }: { index: number }) {
     );
   }
   if (!def) {
-    const discs = Object.keys(s.bank).filter((id) => ITEMS[id]?.formation).sort(compareItems);
     return (
       <div className="card">
         <strong>Formation Slot {index + 1}</strong>
@@ -570,7 +591,7 @@ function FormationSlot({ index }: { index: number }) {
         </SteadySelect>
         {chosen && says(chosen)}
         <button className="small primary" disabled={!chosen} onClick={() => { game.installFormation(index, choice); setChoice(''); }}>
-          Install
+          {chosen ? `Set the ${chosen.name} in slot ${index + 1}` : 'Install'}
         </button>
       </div>
     );
@@ -581,8 +602,41 @@ function FormationSlot({ index }: { index: number }) {
         {def.icon} {def.name}
       </strong>
       {says(def)}
+      {/* Replacing it shows the disc chosen against the one set here, before either moves (the UI
+          review, 2026-12-09): it used to mean taking this one up blind, then choosing again. */}
+      {discs.length > 0 && (
+        <SteadySelect aria-label={`Replace the ${def.name} in slot ${index + 1}`} value={choice} onChange={(e) => setChoice(e.target.value)}>
+          <option value="">Replace with…</option>
+          {discs.map((id) => (
+            <option key={id} value={id}>
+              {formationOf(id)?.name} ({s.bank[id]})
+            </option>
+          ))}
+        </SteadySelect>
+      )}
+      {chosen && (
+        <div className="col" style={{ gap: 2, borderTop: '1px solid var(--border)', paddingTop: 6 }} aria-label="In its place">
+          <strong className="text-sm">
+            In its place: {chosen.icon} {chosen.name}
+          </strong>
+          {says(chosen)}
+          <span className={chosen.upkeepPerHour > def.upkeepPerHour ? 'warning-text text-xs' : 'faint text-xs'}>
+            Upkeep {chosen.upkeepPerHour === def.upkeepPerHour ? 'the same' : `${chosen.upkeepPerHour > def.upkeepPerHour ? '+' : '−'}💠 ${fmt(Math.abs(chosen.upkeepPerHour - def.upkeepPerHour))}/hour`}. The {def.name} goes back to your ring.
+          </span>
+          <button
+            className="small primary"
+            onClick={() => {
+              game.removeFormation(index);
+              game.installFormation(index, choice);
+              setChoice('');
+            }}
+          >
+            Set the {chosen.name} here
+          </button>
+        </div>
+      )}
       <button className="small danger" onClick={() => game.removeFormation(index)}>
-        Remove disc
+        Take up the {def.name}
       </button>
     </div>
   );

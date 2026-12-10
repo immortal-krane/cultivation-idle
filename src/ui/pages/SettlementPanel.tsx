@@ -167,6 +167,11 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
           <span className="faint text-xs">Your own amount</span>
           <input type="number" min={1} max={BUY_MAX} inputMode="numeric" value={own} placeholder="e.g. 250" onChange={(e) => setOwn(e.target.value)} />
         </label>
+        {/* The purse beside the prices (the UI review, 2026-12-09); each press says its whole price. */}
+        <span className="col stack-1 text-sm">
+          <span className="faint text-xs">Your purse</span>
+          <span className="gold">💠 <Num n={s.spiritStones} /></span>
+        </span>
       </div>
       <Shelves ids={stock.map((e) => e.itemId)} kind={kind} setKind={setKind} order={order} setOrder={setOrder} />
       {shown.length === 0 && <div className="faint text-sm">{needle ? 'Nothing here by that name.' : 'Nothing of that kind on these shelves.'}</div>}
@@ -197,7 +202,8 @@ function BuyList({ stock }: { stock: StallEntry[] }) {
                     key={n}
                     className="small"
                     disabled={s.spiritStones < e.price * n}
-                    aria-label={`Buy ${n} ${itemName(e.itemId)}`}
+                    aria-label={`Buy ${n} ${itemName(e.itemId)} for ${fmt(e.price * n)} spirit stones`}
+                    title={`💠 ${fmt(e.price * n)} in all`}
                     onClick={() => game.buyGoods(e.itemId, n) && record(e.price * n)}
                   >
                     ×{n}

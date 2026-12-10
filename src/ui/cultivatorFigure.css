@@ -69,3 +69,8 @@ polyline.body-layer.marrow { stroke: var(--jade); stroke-linecap: round; filter:
 }
 
 .cultivator-figure-wrap .cultivator-figure { height: auto; aspect-ratio: 376 / 386; }
+
+/* The practice before its figure on a phone (Soul, the UI review 2026-12-09): the press above the fold. */
+@media (max-width: 640px) {
+  .figure-beside.practice-first > :first-child { order: 2; }
+}

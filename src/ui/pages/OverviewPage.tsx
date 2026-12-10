@@ -12,7 +12,7 @@ import { auctionClosesIn, watchedLots } from '../../engine/systems/auction';
 import { getSettings } from '../../platform/settings';
 import { SKILL_ACTIONS } from '../../data/skills';
 import { realmStageName } from '../../data/realms';
-import type { PageKey } from '../../data/unlocks';
+import { UNLOCK_BY_KEY, type PageKey } from '../../data/unlocks';
 import type { GameState } from '../../engine/state';
 import { ageless } from '../../engine/systems/beyondPath';
 import { jobName, jobProgress, queuePaused, queueWaiting, runningJob } from '../../engine/systems/activityQueue';
@@ -78,6 +78,26 @@ function activityPage(s: GameState): string {
   }
 }
 
+/** The sections of a page a press can land on, named as the page names them. */
+const SECTION_NAMES: Record<string, string> = {
+  'combat:events-realms': 'Secret realms',
+  'combat:events-boss': 'World boss',
+  'combat:events-invasions': 'The siege',
+  'combat:dungeons': 'Dungeons',
+};
+
+/**
+ * Where a press goes, in the words the sidebar uses (the UI review, 2026-12-09): "Martial Stage",
+ * never a bare "Open" or "Go", so the player knows where a click lands before making it.
+ */
+export function placeName(to: string): string {
+  if (SECTION_NAMES[to]) return SECTION_NAMES[to];
+  const [page, at] = to.split(':');
+  if (page === 'skill') return SKILLS[at as keyof typeof SKILLS]?.name ?? 'Professions';
+  if (page === 'ownSect') return UNLOCK_BY_KEY.ownSect?.name ?? 'My Sect';
+  return UNLOCK_BY_KEY[page]?.name ?? 'Go there';
+}
+
 interface Waiting {
   key: string;
   text: string;
@@ -86,6 +106,8 @@ interface Waiting {
   at?: string;
   /** The card to find on that page (ui/focus.ts). */
   focus?: string;
+  /** The press's own name, where the page's name would not say it (a hall, not "The World"). */
+  where?: string;
 }
 
 /** Everything waiting for you, said in words, each on a page you already have. */
@@ -99,19 +121,24 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   const add = (on: boolean, key: string, text: string, page: Waiting['page'], at?: string, focus?: string) => {
     if (on && isUnlocked(s, page)) out.push({ key, text, page, at, focus });
   };
-  add(claimable > 0, 'daily', `${claimable} of today’s tasks ${claimable === 1 ? 'is' : 'are'} done: claim ${claimable === 1 ? 'it' : 'them'}`, 'character', undefined, firstDone);
-  add(wants.sect, 'sect', 'A sect mission is done: claim its reward', 'sect');
-  add(wants.martial, 'martial', 'A challenge or a bout waits on the Martial Stage', 'martial');
-  add(wants.gu, 'gu', 'A Gu is starving: feed it before it dies', 'gu');
-  add(wants.lineage, 'lineage', 'Your master or a disciple has something for you', 'lineage');
-  add(wants.companions, 'companions', `${COMPANION_BY_ID[s.companions.ask?.id ?? '']?.name ?? 'Someone you know'} has asked something of you`, 'companions');
-  add(wants.opportunities, 'opportunities', 'An opportunity waits for your answer', 'opportunities');
-  add(wants.treasures, 'treasures', 'A treasure waits to be subdued', 'treasures');
-  add(wants.eggs, 'eggs', 'An egg waits, and an incubator stands empty', 'skill:beastTaming');
-  add(wants.ownSect, 'ownSect', 'Your own sect has something waiting', 'ownSect');
+  // Ranked by what is lost if it waits (the UI review, 2026-12-09): a town falling, a Gu dying, a
+  // challenge taken by default and an answer that runs out first; a reward that keeps comes last.
   add(s.invasion.active !== null && s.action?.type !== 'invasion', 'invasion', 'A town is besieged, and nobody holds its gate', 'combat', 'events-invasions');
-  add(openRealms > 0, 'realms', `${openRealms} secret ${openRealms === 1 ? 'realm is' : 'realms are'} open to you now`, 'combat', 'events-realms');
+  add(wants.gu, 'gu', 'A Gu is starving: feed it before it dies', 'gu');
+  add(wants.martial, 'martial', 'A challenge or a bout waits on the Martial Stage', 'martial');
+  add(wants.opportunities, 'opportunities', 'An opportunity waits for your answer', 'opportunities');
+  add(wants.companions, 'companions', `${COMPANION_BY_ID[s.companions.ask?.id ?? '']?.name ?? 'Someone you know'} has asked something of you`, 'companions');
   add(s.worldBoss.slainAt !== null && !s.worldBoss.claimed, 'worldBoss', 'The world boss has fallen: claim your share', 'combat', 'events-boss');
+  add(wants.lineage, 'lineage', 'Your master or a disciple has something for you', 'lineage');
+  add(wants.eggs, 'eggs', 'An egg waits, and an incubator stands empty', 'skill:beastTaming');
+  add(wants.treasures, 'treasures', 'A treasure waits to be subdued', 'treasures');
+  add(wants.ownSect, 'ownSect', 'Your own sect has something waiting', 'ownSect');
+  add(openRealms > 0, 'realms', `${openRealms} secret ${openRealms === 1 ? 'realm is' : 'realms are'} open to you now`, 'combat', 'events-realms');
+  add(wants.sect, 'sect', 'A sect mission is done: claim its reward', 'sect');
+  add(claimable > 0, 'daily', `${claimable} of today’s tasks ${claimable === 1 ? 'is' : 'are'} done: claim ${claimable === 1 ? 'it' : 'them'}`, 'character', undefined, firstDone);
+  // The tasks are on the Almanac tab of Character: the press says the tab, where they are.
+  const daily = out.find((w) => w.key === 'daily');
+  if (daily) daily.where = 'Almanac';
   // Something you watch for at auction is on the board (a review, 2026-11-18): where, and how long the
   // hall stays open. The trip and the bid are still yours to judge.
   const watched = watchedLots(s, getSettings().auctionWatch);
@@ -119,6 +146,15 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   if (watched.length && hall) {
     const what = watched.length === 1 ? `The ${ITEMS[watched[0].defId]?.name ?? 'lot'} you are watching is` : `${watched.length} lots you are watching are`;
     add(true, 'auctionWatch', `${what} on the board at ${hall.name}. The hall closes in ${duration(auctionClosesIn(s))}.`, 'world', hall.regionId, 'venue:auction');
+    const at = out.findIndex((w) => w.key === 'auctionWatch');
+    if (at >= 0) {
+      // The hall shuts on a clock, so the lot ranks with the other things lost by waiting: after an
+      // answer that runs out, before the rewards that keep.
+      const [row] = out.splice(at, 1);
+      row.where = `${hall.name} auction`;
+      const after = out.findIndex((w) => ['worldBoss', 'lineage', 'eggs', 'treasures', 'ownSect', 'realms', 'sect', 'daily'].includes(w.key));
+      out.splice(after < 0 ? out.length : after, 0, row);
+    }
   }
   return out;
 }
@@ -188,7 +224,7 @@ export function OverviewPage({ onMeetRaid }: { onMeetRaid: () => void }) {
                   <span className="text-sm">{w.text}</span>
                   <span className="overview-verbs">
                     {w.key === 'daily' && <ClaimAllDaily onClaimed={setClaimed} />}
-                    <GoButton to={w.at ? `${w.page}:${w.at}` : w.page} focus={w.focus} label="Open" />
+                    <GoButton to={w.at ? `${w.page}:${w.at}` : w.page} focus={w.focus} label={w.where ?? placeName(w.at ? `${w.page}:${w.at}` : w.page)} />
                   </span>
                 </li>
               ))}
@@ -217,7 +253,7 @@ export function OverviewPage({ onMeetRaid }: { onMeetRaid: () => void }) {
           )}
         </section>
 
-        <NextPanel />
+        <NextPanel skip={waiting.map((w) => (w.at ? `${w.page}:${w.at}` : w.page))} />
       </div>
     </div>
   );
@@ -262,7 +298,13 @@ function NowPanel({ onMeetRaid }: { onMeetRaid: () => void }) {
         </span>
         <span className="overview-verbs">
           {meditating && <GoButton to="cultivation" focus="speed" label="Where the speed comes from" />}
-          <GoButton to={activityPage(s)} label="Go there" />
+          {/* Idle, the one verb that matters is starting again; the page where it is managed is named. */}
+          {!s.action && (
+            <button className="small primary" onClick={() => game.meditate()}>
+              Enter meditation
+            </button>
+          )}
+          <GoButton to={activityPage(s)} label={placeName(activityPage(s))} />
           {s.action && (
             <button className="small danger" onClick={() => game.stopAction()}>
               Stop
@@ -334,12 +376,12 @@ function NowPanel({ onMeetRaid }: { onMeetRaid: () => void }) {
  * Next: the items you track and the press that gets them, and the story's next lead. The goal the
  * game aims you at is not repeated here: the top bar says it on every page (2026-11-25).
  */
-function NextPanel() {
+function NextPanel({ skip }: { skip: string[] }) {
   const game = useGame();
   const s = game.state;
   // The next lead in the story's journal (roadmap stage 45), its full list in the Codex.
   const lead = storyLeads(s, 1)[0] ?? null;
-  const worth = useWorthDoing();
+  const worth = useWorthDoing(skip);
   if (!lead && s.goals.length === 0 && worth.length === 0) return null;
   return (
     <section className="panel col overview-next" aria-labelledby="ov-next">
@@ -391,7 +433,7 @@ interface Worth {
  * best thing I could be doing?"): a better piece held or one you can make, then what the engine names
  * (worthDoing.ts). Three at most: it paces what to do, it does not list everything there is.
  */
-function useWorthDoing(): Worth[] {
+function useWorthDoing(skip: string[]): Worth[] {
   const game = useGame();
   const s = game.state;
   const out: Worth[] = [];
@@ -410,14 +452,15 @@ function useWorthDoing(): Worth[] {
       const eq = ITEMS[a.outputs[0]?.itemId ?? '']?.equip;
       return !a.lost && eq && eq.realmReq <= s.player.realm && eq.realmReq >= s.player.realm - 1 && canPerform(s, a).ok && upgradeNow(s, a.outputs[0].itemId);
     });
-    if (make) out.push({ key: `make:${make.id}`, text: `Make ${ITEMS[make.outputs[0].itemId].name} (${SKILLS[make.skill].name}): better than what you wear`, to: `skill:${make.skill}`, focus: `recipe:${make.id}` });
+    if (make) out.push({ key: `make:${make.id}`, text: `Make ${ITEMS[make.outputs[0].itemId].name}: better than what you wear`, to: `skill:${make.skill}`, focus: `recipe:${make.id}` });
   }
   for (const w of worthDoing(game, Date.now())) {
     // A mission the queue cannot take is left to the sect's own page.
     if (w.missionUid !== undefined && !game.missionJob(w.missionUid)) continue;
     out.push(w);
   }
-  return out.slice(0, 3);
+  // Each opportunity once (the UI review, 2026-12-09): one already waiting for you above is not offered again here.
+  return out.filter((w) => !skip.includes(w.to)).slice(0, 3);
 }
 
 function WorthDoingList({ list }: { list: Worth[] }) {
@@ -436,7 +479,7 @@ function WorthDoingList({ list }: { list: Worth[] }) {
                   Queue it
                 </button>
               ) : (
-                <GoButton to={w.to} focus={w.focus} label="Go" />
+                <GoButton to={w.to} focus={w.focus} label={placeName(w.to)} />
               )}
             </span>
           </li>

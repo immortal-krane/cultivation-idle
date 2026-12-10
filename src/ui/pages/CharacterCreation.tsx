@@ -117,7 +117,11 @@ export function CharacterCreation() {
   const s = game.state;
   const { fate, rolled, rerolls, testAgain, kept, keep, swap, draft, set } = useBirthDraft();
   const top = useRef<HTMLDivElement>(null);
+  // A change asked for from the last look returns there in one press, every other choice kept
+  // (the UI review, 2026-12-09): it used to mean pressing Next through each step again.
+  const [fromReview, setFromReview] = useState(false);
   const goTo = (step: Step) => {
+    if (step === 'review') setFromReview(false);
     set({ step });
     // The new step starts at its top, its heading read first.
     requestAnimationFrame(() => top.current?.scrollIntoView({ block: 'start' }));
@@ -166,8 +170,8 @@ export function CharacterCreation() {
         )}
         {step === 'gift' && reborn && <BirthImprints fate={fate} draft={draft} secret={secret} set={set} />}
         {step === 'path' && <PathStep fate={fate} manual={manual} path={path} onChange={set} />}
-        {step === 'review' && <ReviewStep fate={born} draft={draft} missing={missing} goTo={goTo} />}
-        <CreationNav step={step} draft={draft} missing={missing} goTo={goTo} begin={begin} />
+        {step === 'review' && <ReviewStep fate={born} draft={draft} missing={missing} onChange={() => setFromReview(true)} goTo={goTo} />}
+        <CreationNav fromReview={fromReview} step={step} draft={draft} missing={missing} goTo={goTo} begin={begin} />
       </div>
       <CreationGuide reborn={reborn} />
     </div>
@@ -277,7 +281,7 @@ function stepMissing(step: Step, d: Draft): { what: string; where: string }[] {
 }
 
 /** Back, and Next or Begin, with what is still missing on the last step. */
-function CreationNav({ step, draft, missing, goTo, begin }: { step: Step; draft: Draft; missing: string[]; goTo: (s: Step) => void; begin: () => void }) {
+function CreationNav({ fromReview, step, draft, missing, goTo, begin }: { fromReview: boolean; step: Step; draft: Draft; missing: string[]; goTo: (s: Step) => void; begin: () => void }) {
   const at = STEPS.findIndex((x) => x.id === step);
   const last = step === 'review';
   // Next on a step with a choice still open stays on the step, says what is missing beside the
@@ -300,6 +304,14 @@ function CreationNav({ step, draft, missing, goTo, begin }: { step: Step; draft:
         <button type="button" disabled={at === 0} onClick={() => goTo(STEPS[at - 1].id)}>
           ← Back
         </button>
+        <span className="faint text-sm">
+          Step {at + 1} of {STEPS.length}
+        </span>
+        {fromReview && !last && (
+          <button type="button" onClick={() => goTo('review')}>
+            Back to the last look
+          </button>
+        )}
         {last ? (
           <button className="primary" disabled={missing.length > 0} title={missing.length ? `Still to choose: ${missing.join(', ')}` : undefined} onClick={begin}>
             Begin cultivating
@@ -735,7 +747,7 @@ function EarnedBodyChoice({ secret, onSecret }: { secret: string | null; onSecre
 }
 
 /** Step 4: everything chosen, with how long each choice lasts, and a way back to anything missing. */
-function ReviewStep({ fate, draft, missing, goTo }: { fate: Fate; draft: Draft; missing: string[]; goTo: (s: Step) => void }) {
+function ReviewStep({ fate, draft, missing, goTo, onChange }: { fate: Fate; draft: Draft; missing: string[]; goTo: (s: Step) => void; onChange: () => void }) {
   const physique = RANKED_BY_ID[fate.physique] ?? null;
   const raceDef = RACES.find((r) => r.id === draft.race)!;
   const row = (label: string, value: ReactNode, lasts: string, step: Step) => (
@@ -743,7 +755,15 @@ function ReviewStep({ fate, draft, missing, goTo }: { fate: Fate; draft: Draft; 
       <span className="faint text-sm">{label}</span>
       <span>{value}</span>
       <span className="faint text-xs">{lasts}</span>
-      <button type="button" className="small" onClick={() => goTo(step)} aria-label={`Change ${label.toLowerCase()}`}>
+      <button
+        type="button"
+        className="small"
+        onClick={() => {
+          onChange();
+          goTo(step);
+        }}
+        aria-label={`Change ${label.toLowerCase()}`}
+      >
         Change
       </button>
     </div>

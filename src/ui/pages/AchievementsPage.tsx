@@ -8,6 +8,7 @@ import { PageGlyph } from '../art/Art';
 import { earnedTitles, titleName, TITLES } from '../../data/titles';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
+import { useState } from 'react';
 
 /** How many of a collection's missing names are listed before "and N more". */
 const MISSING_SHOWN = 6;
@@ -33,6 +34,9 @@ export function AchievementsPage() {
   const game = useGame();
   const s = game.state;
   const go = useGo();
+  // On a mature save the earned deeds fill every category (the UI review, 2026-12-09): this leaves
+  // only what is still to earn in each, the counts in the summaries unchanged.
+  const [toEarn, setToEarn] = useState(false);
   const unlocked = ACHIEVEMENTS.filter((a) => s.legacy.achievements[a.id]);
   const imprintsEarned = unlocked.reduce((sum, a) => sum + a.imprints, 0);
   // The three unfinished deeds you are nearest, by share done: a goal to come back to (a review).
@@ -57,6 +61,10 @@ export function AchievementsPage() {
         <span className="muted text-sm">
           {earnedTitles(s).length} of {TITLES.length} titles earned. The deeds marked with a title earn one, worn from your Character page.
         </span>
+        <label className="row text-sm" style={{ gap: 'var(--space-1)' }}>
+          <input type="checkbox" checked={toEarn} onChange={(e) => setToEarn(e.target.checked)} />
+          Show only the deeds still to earn
+        </label>
       </section>
 
       {closest.length > 0 && (
@@ -84,6 +92,7 @@ export function AchievementsPage() {
       {ACHIEVEMENT_CATEGORIES.map((cat) => {
         const list = ACHIEVEMENTS.filter((a) => a.category === cat.id);
         const done = list.filter((a) => s.legacy.achievements[a.id]).length;
+        const shown = toEarn ? list.filter((a) => !s.legacy.achievements[a.id]) : list;
         return (
           // Folded, all of them. Opening the incomplete ones was the first idea and it made the
           // page LONGER — 4,309px to 4,379px — because early on every category is incomplete.
@@ -98,8 +107,9 @@ export function AchievementsPage() {
                 {done >= list.length ? ' · all earned' : ''}
               </span>
             </summary>
+            {shown.length === 0 && <span className="jade text-sm">Every deed here is earned.</span>}
             <div className="grid">
-              {list.map((a) => {
+              {shown.map((a) => {
                 const at = s.legacy.achievements[a.id];
                 const prog = achievementProgress(s, a);
                 return (

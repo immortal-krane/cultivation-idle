@@ -109,6 +109,16 @@ export function CompanionsPage() {
           <span className="muted text-sm">
             Win someone’s heart with gifts, time together and the choices you make in Opportunities. At {VOW_AFFINITY} affinity you may propose the Dao vow.
             Rivals must first warm to you; wandering cultivators must first be met.
+            {/* The next step, by name (the UI review, 2026-12-09): who is nearest the vow, and how near. */}
+            {known[0] && (
+              <>
+                {' '}
+                <span>
+                  Nearest the vow: <strong>{known[0].name}</strong>, {Math.floor(affinity(s, known[0].id))} of {VOW_AFFINITY} affinity
+                  {affinity(s, known[0].id) >= VOW_AFFINITY ? <span className="jade">, ready to be asked</span> : null}.
+                </span>
+              </>
+            )}
           </span>
         </section>
       )}
@@ -633,7 +643,7 @@ function Friendship({ def }: { def: CompanionDef }) {
             {ITEMS[offer.gives.itemId].icon} {ITEMS[offer.gives.itemId].name} for one {ITEMS[offer.wants].icon} {ITEMS[offer.wants].name}, once every {TRADE_EVERY_DAYS} days.
           </span>
           <button className="small" disabled={!!blocked} onClick={() => game.tradeWithFriend(def.id)}>
-            {blocked ? `🤝 ${blocked}` : '🤝 Trade'}
+            {blocked ? `🤝 ${blocked}` : `🤝 Trade with ${def.name}`}
           </button>
         </>
       )}
@@ -732,7 +742,8 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
             setQty(1);
           }}
         >
-          🎁 Give{qty > 1 ? ` ×${qty}` : ''}
+          {/* Each person's presses say whom they are for (the UI review, 2026-12-09): the cards repeat down the page. */}
+          🎁 Give {def.name}{qty > 1 ? ` ×${qty}` : ''}
         </button>
       </div>
       {open && (
@@ -757,7 +768,7 @@ function GiftAndTime({ def }: { def: CompanionDef }) {
         </span>
       )}
       <button className="small" disabled={!time.ok} title={time.reason} onClick={() => game.spendTimeWith(def.id)}>
-        {time.ok ? '🍃 Spend time together' : `🍃 ${time.reason}`}
+        {time.ok ? `🍃 Spend time with ${def.name}` : `🍃 ${time.reason}`}
       </button>
     </div>
   );

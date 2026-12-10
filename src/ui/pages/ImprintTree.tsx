@@ -151,6 +151,7 @@ export function ImprintTree() {
       <NodeDetail
         perk={picked}
         planned={plan === picked}
+        onGo={setPicked}
         onEngrave={() => engrave(picked)}
         onPlan={(on) => {
           setPlan(on ? picked : null);
@@ -376,7 +377,7 @@ function HoverLabel({ perk, state, at: p, view }: { perk: string; state: NodeSta
 }
 
 /** The picked node, read and engraved: the panel beside the board. */
-function NodeDetail({ perk, planned, onPlan, onEngrave }: { perk: string; planned: boolean; onPlan: (on: boolean) => void; onEngrave: () => void }) {
+function NodeDetail({ perk, planned, onPlan, onGo, onEngrave }: { perk: string; planned: boolean; onPlan: (on: boolean) => void; onGo: (perk: string) => void; onEngrave: () => void }) {
   const s = useGame().state;
   const def = PERK_BY_ID[perk];
   const node = TREE_BY_PERK[perk];
@@ -414,10 +415,33 @@ function NodeDetail({ perk, planned, onPlan, onEngrave }: { perk: string; planne
           )}
         </div>
       )}
+      {/* A path through the tree in words (the UI review, 2026-12-09): each node it grows from,
+          and each that grows from it, picks that node as a press on the board would. */}
       {node.from.length > 0 && (
-        <span className="faint text-xs">
-          Grows from {node.from.map((f) => PERK_BY_ID[f].name).join(node.needs === 'all' ? ' and ' : ' or ')}
+        <span className="faint text-xs row wrap" style={{ gap: 4 }}>
+          Grows from{' '}
+          {node.from.map((f, i) => (
+            <span key={f}>
+              {i > 0 && (node.needs === 'all' ? 'and ' : 'or ')}
+              <button type="button" className="link-button" onClick={() => onGo(f)}>
+                {PERK_BY_ID[f].name}
+              </button>
+            </span>
+          ))}
           {node.needs === 'all' && node.from.length > 1 ? ', both' : ''}.
+        </span>
+      )}
+      {TREE.some((n) => n.from.includes(perk)) && (
+        <span className="faint text-xs row wrap" style={{ gap: 4 }}>
+          Leads to{' '}
+          {TREE.filter((n) => n.from.includes(perk)).map((n, i, all) => (
+            <span key={n.perk}>
+              <button type="button" className="link-button" onClick={() => onGo(n.perk)}>
+                {PERK_BY_ID[n.perk].name}
+              </button>
+              {i < all.length - 1 ? ',' : '.'}
+            </span>
+          ))}
         </span>
       )}
       <button className={check.ok ? 'primary' : ''} disabled={!check.ok} onClick={onEngrave}>

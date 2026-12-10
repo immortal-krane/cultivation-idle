@@ -114,6 +114,7 @@ test('the Imprint Tree plans the way to a far node, and buys nothing', async ({ 
     save.legacy.perks = {};
   });
   await go(page, 'Legacy');
+  await page.getByRole('tab', { name: /^Spend imprints/ }).click();
   const before = await page.locator('.imprint-node.owned, .imprint-node.mastered').count();
   // A keystone on the outer ring needs a way there.
   await page.locator('.imprint-node.keystone').first().dispatchEvent('click');
@@ -173,6 +174,14 @@ test('character creation keeps every choice through a reload, and the last look 
   const look = page.getByRole('region', { name: 'A last look' });
   await expect(look.getByText('Draft Keeper')).toBeVisible();
   await expect(look.getByText('Fixed for this life')).toBeVisible();
+  // A change from the last look comes back to it in one press, the rest kept (the UI review, 2026-12-09).
+  await look.getByRole('button', { name: 'Change name' }).click();
+  await expect(page.getByText('Step 1 of 4')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Your name' }).fill('Draft Changed');
+  await page.getByRole('button', { name: 'Back to the last look' }).click();
+  await expect(look.getByText('Draft Changed')).toBeVisible();
+  await expect(look.getByText('Jian Cultivation')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Back to the last look' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Begin cultivating' }).click();
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
 });

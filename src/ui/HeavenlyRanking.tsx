@@ -202,7 +202,15 @@ export function HeavenlyRanking() {
         {def.says} You duel only among your own realms, the {rankingTierOf(s.player.realm).name}.
         {place !== null && <span className="gold"> You stand {place}.</span>}
       </span>
-      {error && <span className="warning-text text-sm">{error}</span>}
+      {/* The way back from a failed read, beside what failed (the UI review, 2026-12-09). */}
+      {error && (
+        <span className="row wrap text-sm" style={{ gap: 'var(--space-2)' }}>
+          <span className="warning-text">{error}</span>
+          <button type="button" className="small" onClick={() => void load(true)}>
+            Try again
+          </button>
+        </span>
+      )}
       {said && (
         <span aria-live="polite" className="text-sm">
           {said}
@@ -212,7 +220,8 @@ export function HeavenlyRanking() {
       {rows === null ? (
         <span className="muted text-sm">Reading the ranking…</span>
       ) : rows.length === 0 ? (
-        <span className="muted text-sm">Nobody is on this board yet. Be the first.</span>
+        // A board that could not be read is not an empty one: the error above says so, and nothing claims the board is bare.
+        !error && <span className="muted text-sm">Nobody is on this board yet. Be the first.</span>
       ) : (
         <ol className="col" style={{ gap: 6, margin: 0, padding: 0, listStyle: 'none' }}>
           {rows.map((e, i) => {

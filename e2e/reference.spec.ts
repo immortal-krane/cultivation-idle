@@ -80,4 +80,21 @@ test.describe('the reference pages', () => {
     await expect(page.locator('#main details[open]')).toHaveCount(0);
     expect(await page.locator('#main .card').count()).toBeGreaterThan(20);
   });
+
+  // The UI review (2026-12-09): the earned deeds can be left out, leaving what is still to earn, and
+  // each category's count stays as it was.
+  test('Achievements can show only the deeds still to earn', async ({ page }) => {
+    await open(page, 'Achievements');
+    const first = page.locator('#main details').first();
+    const count = await first.locator('summary').innerText();
+    await first.locator('summary').click();
+    const all = await first.locator('.card').count();
+    const earned = await first.locator('.card.active').count();
+    await page.getByLabel('Show only the deeds still to earn').check();
+    await expect(first.locator('.card')).toHaveCount(all - earned);
+    await expect(first.locator('.card.active')).toHaveCount(0);
+    expect(await first.locator('summary').innerText()).toBe(count);
+    await page.getByLabel('Show only the deeds still to earn').uncheck();
+    await expect(first.locator('.card')).toHaveCount(all);
+  });
 });

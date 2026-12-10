@@ -36,6 +36,7 @@ import { LAST_OPEN_REALM, realmTitle } from '../../data/realms';
 import { updateSettings, useSettings } from '../../platform/settings';
 import type { BondDef } from '../../data/travellers';
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { useKeptScroll } from '../useKeptScroll';
 import { useFocusRequest } from '../focus';
 import { GameIcon } from '../art/GameIcon';
 import { pathArt } from '../art/gameArt';
@@ -75,6 +76,9 @@ export function CodexPage() {
   const s = game.state;
   // The tab last open is remembered on this device, so coming back lands where you were.
   const [tab, setTab] = usePageTab('codex', TAB_IDS, 'items');
+  // Back on the Codex, back where you were in this tab (the UI review, 2026-12-09): the search
+  // and the groups you opened are kept too, so the spot is still there to come back to.
+  useKeptScroll(`codex:${tab}`);
   // A focus target (search "In the codex") opens the tab that holds it, not the one last viewed.
   useFocusRequest((key) => {
     const to: Partial<Record<string, Tab>> = { item: 'items', traveller: 'beasts', lead: 'story' };
@@ -153,7 +157,10 @@ function CodexSection({ title, found, total, cards, reveal, onClosed }: { title:
   // An open-ended group (combos) has no total: it counts what was found, and is never complete.
   const complete = total > 0 && found >= total;
   const fold = useRef<HTMLDetailsElement>(null);
-  const [opened, setOpened] = useState(false);
+  // A group you opened is open again when you come back to the Codex (the UI review, 2026-12-09):
+  // you asked for it, so it is not a fold opening itself (ui/folds.test.ts).
+  const memo = typeof title === 'string' ? title : null;
+  const [opened, setOpened] = useState(() => !!memo && openedGroups.has(memo));
   // The stretch of the group in view: its first page, or the page of the card asked for.
   const [[from, to], setShown] = useState<[number, number]>([0, CODEX_PAGE]);
   const [asked, setAsked] = useState(reveal);
@@ -170,6 +177,9 @@ function CodexSection({ title, found, total, cards, reveal, onClosed }: { title:
   useEffect(() => {
     if (reveal !== undefined && fold.current) fold.current.open = true;
   }, [reveal]);
+  useEffect(() => {
+    if (memo && openedGroups.has(memo) && fold.current) fold.current.open = true;
+  }, [memo]);
   return (
     <details
       ref={fold}
@@ -177,6 +187,10 @@ function CodexSection({ title, found, total, cards, reveal, onClosed }: { title:
       onToggle={(e) => {
         const now = e.currentTarget.open;
         setOpened(now);
+        if (memo) {
+          if (now) openedGroups.add(memo);
+          else openedGroups.delete(memo);
+        }
         if (!now) {
           setShown([0, CODEX_PAGE]);
           onClosed?.();
@@ -226,6 +240,10 @@ function Unknown({ hint }: { hint?: string }) {
 export const CODEX_PAGE = 60;
 
 let lastQuery = '';
+let lastBeastQuery = '';
+let lastArtQuery = '';
+/** The groups you opened, by name, for as long as the game is open. */
+const openedGroups = new Set<string>();
 
 function ItemsTab() {
   const game = useGame();
@@ -370,7 +388,11 @@ function MonstersTab() {
   const s = game.state;
   const go = useGo();
   const canHunt = isUnlocked(s, 'combat');
-  const [query, setQuery] = useState('');
+  const [query, setQueryState] = useState(lastBeastQuery);
+  const setQuery = (v: string) => {
+    lastBeastQuery = v;
+    setQueryState(v);
+  };
   const q = query.trim().toLowerCase();
   const recorded = REGIONS.flatMap((r) => r.monsters.map((id) => ({ id, region: r.id }))).filter((x) => (s.stats[`kill_${x.id}`] ?? 0) > 0);
   const matches = q ? recorded.filter((x) => MONSTERS[x.id].name.toLowerCase().includes(q)) : [];
@@ -452,7 +474,11 @@ function TechniquesTab() {
   const known = knownTechniques(game.state);
   const reactions = reactionsFound(game.state).map((x) => x.id);
   const combos = game.state.fights?.combos ?? [];
-  const [query, setQuery] = useState('');
+  const [query, setQueryState] = useState(lastArtQuery);
+  const setQuery = (v: string) => {
+    lastArtQuery = v;
+    setQueryState(v);
+  };
   const q = query.trim().toLowerCase();
   const recorded = TECHNIQUE_LIST.filter((t) => known.has(t.id));
   const matches = q ? recorded.filter((t) => t.name.toLowerCase().includes(q)) : [];

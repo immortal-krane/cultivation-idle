@@ -106,3 +106,28 @@ test('the Bloodlines tab and the inheritances read and pass axe', async ({ page 
   await expect(page.getByRole('button', { name: 'Awaken the Iron-Shell Tortoise' })).toBeVisible();
   await audit(page, 'the Bloodlines tab');
 });
+
+// The UI review (2026-12-09): Your body says where the body is trained, and its press opens the Body Road.
+test('Your body leads with the Body Road and a press that opens it', async ({ page }) => {
+  const save = JSON.parse(readFileSync('e2e/.shot-save.json', 'utf8'));
+  save.lastUpdate = Date.now();
+  await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [KEY, JSON.stringify(save)] as const);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(page.getByRole('navigation', { name: 'Sections' })).toBeAttached({ timeout: 30_000 });
+  for (let i = 0; i < 4; i++) {
+    const d = page.getByRole('dialog');
+    if (!(await d.isVisible().catch(() => false))) break;
+    await d.getByRole('button').last().click();
+  }
+  const menu = page.getByRole('button', { name: 'Open menu' });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: /^Body/ }).first().click();
+  await expect(page.getByRole('tab', { name: 'Your body' })).toHaveAttribute('aria-selected', 'true');
+  const pointer = page.getByRole('region', { name: 'Training your body' });
+  await expect(pointer).toContainText('Body Road:');
+  // It comes before the body's own panel, in the first view.
+  expect((await pointer.boundingBox())!.y).toBeLessThan((await page.getByRole('heading', { name: 'Your Body' }).boundingBox())!.y);
+  await pointer.getByRole('button', { name: 'Open Body Road' }).click();
+  await expect(page.getByRole('tab', { name: 'Body Road' })).toHaveAttribute('aria-selected', 'true');
+});

@@ -114,7 +114,7 @@ const PILL_COUNTS = Array.from({ length: TRIAL_PILLS_MAX + 1 }, (_, n) => n);
 /** Bring a trial under way back on screen, from the page. */
 const ReturnToTrial = createContext<() => void>(() => {});
 
-export function BodyRoadTab() {
+export function BodyRoadTab({ onBody }: { onBody?: () => void } = {}) {
   const game = useGame();
   // A trial stepped away from (Escape) waits under way; the page brings it back.
   const [hidden, setHidden] = useState(false);
@@ -122,7 +122,15 @@ export function BodyRoadTab() {
   return (
     <ReturnToTrial.Provider value={bringBack}>
       <div className="col stack-4">
-        <RoadLine outlook={bodyOutlook(game)} />
+        <div className="spread wrap" style={{ gap: 'var(--space-2)' }}>
+          <RoadLine outlook={bodyOutlook(game)} />
+          {/* The way back to the body it tempers (the UI review, 2026-12-09), as Your body leads here. */}
+          {onBody && (
+            <button type="button" className="small" onClick={onBody}>
+              Back to Your body
+            </button>
+          )}
+        </div>
         {/* The cultivator, as the Cultivation page shows them, above the road they walk. */}
         <div className="figure-above">
           <section className="panel" aria-label="Your body">
@@ -191,13 +199,24 @@ function RoadPanel() {
       {reached.length > 0 && (
         <div className="card">
           <strong>What your body has</strong>
-          <div className="col stack-1">
-            {reached.map((d) => (
-              <div key={d.realm} className="text-sm">
-                <span className="gold">{d.name}:</span> {d.effect}
-              </div>
-            ))}
+          {/* The realm you stand in, said; the ones behind it folded (the UI review, 2026-12-09). */}
+          <div className="text-sm">
+            <span className="gold">{reached[reached.length - 1].name}:</span> {reached[reached.length - 1].effect}
           </div>
+          {reached.length > 1 && (
+            <details className="text-sm">
+              <summary className="muted text-xs">
+                {reached.length - 1} earlier {reached.length === 2 ? 'realm' : 'realms'}
+              </summary>
+              <div className="col stack-1 mt-2">
+                {reached.slice(0, -1).map((d) => (
+                  <div key={d.realm}>
+                    <span className="gold">{d.name}:</span> {d.effect}
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
           {r.realm >= MIGHT_REALM && stats.might ? (
             <div className="text-sm">
               Body Might <strong>{fmt(stats.might)}</strong> <span className="faint text-xs">added to your Attack once{s.player.activePath === 'quan' ? ', doubled on the fist path' : ''}</span>

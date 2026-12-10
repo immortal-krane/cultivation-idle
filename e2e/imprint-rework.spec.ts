@@ -51,7 +51,7 @@ test('The Hunter’s List marks a drop of a beast you have beaten, and clears it
   await open(page, save((s) => (s.legacy.perks = { ...s.legacy.perks, huntersList: 1 })));
   await goTo(page, 'Combat');
   const card = page.locator('.foe-card').filter({ has: page.getByRole('button', { name: 'Fight' }) }).first();
-  await card.getByText('Drops', { exact: true }).click();
+  await card.getByText('Details: figures, comparison, drops').click();
   await card.getByRole('button', { name: '🎯 Mark' }).first().click();
   await expect(card.getByText('🎯 marked, sure within 6 kills')).toBeVisible();
   // One mark at a time across every card.

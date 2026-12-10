@@ -1,3 +1,4 @@
+import { useKeptScroll } from '../useKeptScroll';
 import { RacePanel } from '../RacePanel';
 import { YourNamePanel } from '../Renown';
 import { KarmaTab } from './KarmaTab';
@@ -101,6 +102,7 @@ export function CharacterPage() {
     // A stat from quick search: karma and fortune sit on the You tab, every other one on Bonuses.
     if (key.startsWith('stat:')) setTab(key === 'stat:karma' || key === 'stat:luck' ? 'self' : 'bonuses');
   });
+  useKeptScroll(`character:${tab}`);
   return (
     <div>
       <PageHeader

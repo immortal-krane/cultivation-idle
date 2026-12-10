@@ -10,7 +10,7 @@ import { Modal, PageHeader, PageTabs } from '../components';
 import { duration } from '../format';
 import { INVASION_KINDS } from '../../data/invasions';
 import { SETTLEMENT_BY_ID } from '../../data/settlements';
-import { MAP_LAYER_NAME, mapLayerOf, REGION_MAP_BY_ID, type MapLayer } from '../../data/map';
+import { MAP_LAYER_NAME, mapLayerOf, REGION_MAP, REGION_MAP_BY_ID, type MapLayer } from '../../data/map';
 import { BELOW_MAP } from '../../data/belowMap';
 import { BEYOND_FROM, BEYOND_MAP } from '../../data/beyondMap';
 import { foundTheGate } from '../../engine/systems/worldBelow';
@@ -53,6 +53,12 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
   const s = game.state;
   const [sheet, setSheet] = useState<Sheet | null>(opening && REGION_MAP_BY_ID[opening] ? { kind: 'place', region: opening } : null);
   const [walking, setWalking] = useState(false);
+  // One chosen place for the map and the list under it, kept when its sheet closes.
+  const [chosen, setChosen] = useState<string | null>(opening && REGION_MAP_BY_ID[opening] ? opening : null);
+  const openSheet = (o: Sheet | null) => {
+    if (o && 'region' in o && o.region) setChosen(o.region);
+    setSheet(o);
+  };
   // The Upper Lands open at Spirit Severing, the world below once the Ghost Gate would let you
   // through it (Core Formation, and the marsh above it found); a player already standing on either
   // sees it whatever their realm. The page opens on the map you are standing in (or walking to).
@@ -155,8 +161,8 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
           onChange={setLayer}
         />
       )}
-      <RecentPlaces onOpen={(region) => setSheet({ kind: 'place', region })} />
-      <WorldMap onOpen={setSheet} hidden={walkingNow && walkOn} layer={open[layer] ? layer : 'mortal'} open={open} onLayer={setLayer}>
+      <RecentPlaces onOpen={(region) => openSheet({ kind: 'place', region })} />
+      <WorldMap selected={chosen} onOpen={openSheet} hidden={walkingNow && walkOn} layer={open[layer] ? layer : 'mortal'} open={open} onLayer={setLayer}>
         {/* Named for a screen reader in full; on a narrow map the visible label folds away to the
             icon, so the buttons stop covering the northern towns. */}
         {/* World events live in Combat now (roadmap stage 38): the map's button goes there. */}
@@ -191,6 +197,8 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
         )}
       </WorldMap>
 
+      {!(walkingNow && walkOn) && <PlaceList layer={open[layer] ? layer : 'mortal'} chosen={chosen} onOpen={(region) => openSheet({ kind: 'place', region })} />}
+
       {sheet?.kind === 'exchange' && (
         <Modal title="Tally Exchange" onClose={() => setSheet(null)}>
           <TallyExchange />
@@ -220,6 +228,38 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
 }
 
 /** The places you set out for lately (roadmap stage 52), each one press from its sheet. */
+/**
+ * Every place on the map in view, as a list (the UI review, 2026-12-09): the same places as the
+ * painting with the same press, for a phone where the map is small and a reader who wants words.
+ * Folded like every list; the place chosen on either is marked on both.
+ */
+function PlaceList({ layer, chosen, onOpen }: { layer: MapLayer; chosen: string | null; onOpen: (region: string) => void }) {
+  const s = useGame().state;
+  const regions = layer === 'upper' ? UPPER_MAP : layer === 'below' ? BELOW_MAP : layer === 'beyond' ? BEYOND_MAP : REGION_MAP;
+  const hereId = currentRegionId(s);
+  return (
+    <details className="panel venue mt-3">
+      <summary>
+        <span className="venue-title">Places on this map</span>
+        <span className="faint text-xs">
+          {regions.length} places{chosen && regions.some((r) => r.id === chosen) ? ` · chosen: ${placeName(chosen)}` : ''}
+        </span>
+      </summary>
+      <ul className="plain-list col stack-1" aria-label="Places on this map">
+        {regions.map((r) => (
+          <li key={r.id}>
+            <button type="button" className={`small${chosen === r.id ? ' active' : ''}`} aria-current={chosen === r.id ? 'true' : undefined} onClick={() => onOpen(r.id)}>
+              {placeName(r.id)}
+              {r.id === hereId && <span className="jade"> · you are here</span>}
+              {s.player.realm < r.realmReq && <span className="faint"> · needs {realmTitle(r.realmReq)}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function RecentPlaces({ onOpen }: { onOpen: (region: string) => void }) {
   const list = recentPlaces().filter((id) => REGION_MAP_BY_ID[id]);
   if (list.length === 0) return null;

@@ -376,8 +376,17 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
       {/* Quieter panels (roadmap stage 34): the card leads with what decides the fight (its realm,
           its power against yours, a boss's habit) and its Fight button; the figures and the
           description sit one click away, with the comparison and the drops. Nothing is removed. */}
+      {/* One reward cue beside the one risk cue above (the UI review, 2026-12-09); the figures,
+          the comparison and the drop list share one fold instead of three. */}
+      <div className="spread text-sm">
+        <span className="faint">Its reward</span>
+        <span className="gold">
+          💠 {fmt(m.spiritStones[0])}–{fmt(m.spiritStones[1])}
+          {m.loot.length > 0 && <span className="muted"> · {m.loot.length} {m.loot.length === 1 ? 'drop' : 'drops'}</span>}
+        </span>
+      </div>
       <details className="foe-more">
-        <summary className="muted text-xs">About it</summary>
+        <summary className="muted text-xs">Details: figures, comparison, drops</summary>
         <div className="col stack-1 mt-2">
           <div className="kv">
             <span>Vitality</span>
@@ -398,16 +407,13 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
             <span>{fmtInt(kills)}</span>
           </div>
           <div className="faint text-xs">{m.description}</div>
-        </div>
-      </details>
-      <PowerCompare
-        mine={duelSide(me)}
-        theirs={{ maxHp: m.hp, attack: m.attack, defense: m.defense, attackIntervalSec: m.attackIntervalSec, critChance: 5, accuracy: m.accuracy, evasion: m.evasion }}
-        name={m.name}
-      />
-      <details className="detail-2">
-        <summary className="muted text-xs" style={{ cursor: 'pointer' }}>Drops</summary>
+          <PowerCompare
+            mine={duelSide(me)}
+            theirs={{ maxHp: m.hp, attack: m.attack, defense: m.defense, attackIntervalSec: m.attackIntervalSec, critChance: 5, accuracy: m.accuracy, evasion: m.evasion }}
+            name={m.name}
+          />
         <div className="col text-xs" style={{ gap: 2, marginTop: 4 }}>
+          <strong className="muted">Drops</strong>
           <span className="faint">Each chance is the beast&rsquo;s own, then fortune on rare drops (10% or less), then your loot chance.</span>
           <span className="gold">💠 {fmt(m.spiritStones[0])}–{fmt(m.spiritStones[1])} spirit stones</span>
           {m.loot.map((l) => (
@@ -419,6 +425,7 @@ function MonsterCard({ regionId, monsterId, perJob = 50, keepHeal = 0, place }: 
               <DropMarks m={m} itemId={l.itemId} />
             </span>
           ))}
+        </div>
         </div>
       </details>
       {place && <span className="faint text-xs">In {place}</span>}

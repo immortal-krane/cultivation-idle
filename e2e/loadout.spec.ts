@@ -56,16 +56,23 @@ test.describe('the belt says what it costs', () => {
     const slot1 = page.getByLabel('Technique slot 1');
     await expect(slot1).toHaveValue('trappingArray');
 
-    // Send the cheap array down; the expensive one it was starving moves up.
-    await page.getByRole('button', { name: 'Move slot 1 later' }).click();
+    // Send the cheap array down; the expensive one it was starving moves up. The press names the
+    // technique and where it goes, and the move is said once (the UI review, 2026-12-09).
+    const down = page.getByRole('button', { name: 'Move Trapping Array down to slot 2' });
+    await down.focus();
+    await page.keyboard.press('Enter');
     await expect(slot1).toHaveValue('swordQiArray');
     await expect(page.getByLabel('Technique slot 2')).toHaveValue('trappingArray');
+    await expect(page.getByRole('status').filter({ hasText: 'Trapping Array moved to slot 2' })).toContainText('Sword Qi Array is now slot 1.');
+    // The keyboard stays with the Trapping Array, now in slot 2.
+    await expect(page.getByRole('button', { name: 'Move Trapping Array down to slot 3' })).toBeFocused();
 
     // Slot 1 cannot move up — there is nothing above it — so that button is correctly disabled.
-    await expect(page.getByRole('button', { name: 'Move slot 1 earlier' })).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Move Sword Qi Array up: it is cast first' })).toBeDisabled();
 
-    // Bring it back the way it went.
-    await page.getByRole('button', { name: 'Move slot 2 earlier' }).click();
+    // Bring it back the way it went, and the move says it is cast first.
+    await page.getByRole('button', { name: 'Move Trapping Array up to slot 1' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Trapping Array moved to slot 1, cast first.' })).toBeAttached();
     await expect(slot1).toHaveValue('trappingArray');
   });
 
@@ -91,9 +98,9 @@ test.describe('arts against the belt, and where they are taught', () => {
     const save = JSON.parse(starvedFormation());
     await openTechniques(page, JSON.stringify(save));
     // Pinned by its own id: the button's name changes once it is pressed.
-    const key = await page.locator('[data-focus^="art:"]', { has: page.getByRole('button', { name: 'Compare with your belt' }) }).first().getAttribute('data-focus');
+    const key = await page.locator('[data-focus^="art:"]', { has: page.getByRole('button', { name: /^Compare with your belt\W+\w/ }) }).first().getAttribute('data-focus');
     const card = page.locator(`[data-focus="${key}"]`).first();
-    await card.getByRole('button', { name: 'Compare with your belt' }).click();
+    await card.getByRole('button', { name: /^Compare with your belt\W+\w/ }).click();
     const against = card.getByLabel(/^Compare .* with a belt slot$/);
     await expect(against).toBeVisible();
     await against.selectOption('2');

@@ -103,12 +103,17 @@ export function SoulPage() {
         </section>
       ) : (
         <div className="col stack-4">
-          <div className="figure-above">
+          {/* The practice beside its figure (the UI review, 2026-12-09): the soul's stage, its meter and
+              the press that nurtures it in the first view, not under a full-width painting. On a phone
+              the practice comes first and the figure after it. */}
+          <div className="figure-beside practice-first">
             <section className="panel" aria-label="Your soul">
               <SoulFigure />
             </section>
             <SoulPanel />
           </div>
+          {/* Mending matters once the soul stands at the ceiling its strength allows: then it is the way on. */}
+          {mendDue(s) && <MendPanel />}
           <SeaPanel />
           <AnchorPanel />
           <TrialPanel />
@@ -116,7 +121,7 @@ export function SoulPage() {
           <PowersPanel />
           <div className="beside">
             <MethodPanel />
-            <MendPanel />
+            {!mendDue(s) && <MendPanel />}
           </div>
           <div className="beside">
             <RanksPanel />
@@ -144,14 +149,15 @@ function SoulPanel() {
       {soul.rank > 0 && <span className="muted text-sm">{SOUL_RANK_BY[soul.rank].trait}</span>}
       {soul.rank > 0 && <Bar tall kind="violet" value={soul.force} max={need} label={`${fmtBar(soul.force)} / ${fmtBar(need)} soul force`} />}
       <Bar value={soul.clarity} max={CLARITY_MAX} label={`Clarity ${Math.floor(soul.clarity)} / ${CLARITY_MAX}`} />
-      <SittingChoice />
-      <SoulReserve />
-      {soul.rank > 0 && <SoulIncense />}
+      {/* The press, then what it gives, then how you sit: the practice and its result stay together. */}
+      <NurtureButton />
       <span className="faint text-xs">
         {fmt(sittingRate(s), 2)} soul force a second as you sit now
         <span className="detail-2"> · pace ×{talent.pace} from your soul&rsquo;s strength, which takes it as high as {soulRankName(talent.ceiling)}</span>
       </span>
-      <NurtureButton />
+      <SittingChoice />
+      {soul.rank > 0 && <SoulIncense />}
+      <SoulReserve />
       <span className="faint text-xs detail-2">Each stage widens your spiritual sense, below; each realm from Awakened Soul is carried into your next life as Dao Imprints.</span>
       {strikeBonus > 0 && (
         <span className="text-sm">
@@ -630,6 +636,11 @@ function OwnSoulMethodsFold() {
   );
 }
 
+/** The soul has climbed as high as its strength lets it, and mending it is still to be had. */
+function mendDue(s: ReturnType<typeof useGame>['state']): boolean {
+  return !!mendingCost(s) && s.soul.rank >= soulTalent(s).ceiling;
+}
+
 function MendPanel() {
   const game = useGame();
   const s = game.state;
@@ -664,23 +675,29 @@ function RanksPanel() {
   const s = game.state;
   const ceiling = soulTalent(s).ceiling;
   return (
-    <section className="panel col" style={{ gap: 6 }}>
-      <h3>The {SOUL_RANKS.length} realms</h3>
-      {SOUL_RANKS.map((r) => (
-        <div key={r.rank} className="col">
-          <div className="spread wrap">
-            <span className={s.soul.rank >= r.rank ? 'jade' : r.rank > ceiling ? 'faint' : ''}>
-              {r.rank}. {r.name} <span className="faint text-xs">{r.han}</span>
-            </span>
-            <span className="faint text-xs">
-              {rankNeeds(r.rank)}
-              {r.rank > ceiling ? ' · needs a mended soul' : ''}
-            </span>
+    <details className="panel venue">
+      {/* Folded (the UI review, 2026-12-09): a reference to plan with, the realm you stand in named on it. */}
+      <summary>
+        <span className="venue-title">The {SOUL_RANKS.length} realms</span>
+        <span className="text-xs faint">{s.soul.rank > 0 ? `You stand in ${SOUL_RANK_BY[s.soul.rank].name}, realm ${s.soul.rank}` : 'Not yet sensed'}</span>
+      </summary>
+      <div className="col" style={{ gap: 6 }}>
+        {SOUL_RANKS.map((r) => (
+          <div key={r.rank} className="col">
+            <div className="spread wrap">
+              <span className={s.soul.rank >= r.rank ? 'jade' : r.rank > ceiling ? 'faint' : ''}>
+                {r.rank}. {r.name} <span className="faint text-xs">{r.han}</span>
+              </span>
+              <span className="faint text-xs">
+                {rankNeeds(r.rank)}
+                {r.rank > ceiling ? ' · needs a mended soul' : ''}
+              </span>
+            </div>
+            {r.gives && <span className="faint text-xs detail-2">{r.gives}</span>}
           </div>
-          {r.gives && <span className="faint text-xs detail-2">{r.gives}</span>}
-        </div>
-      ))}
-    </section>
+        ))}
+      </div>
+    </details>
   );
 }
 

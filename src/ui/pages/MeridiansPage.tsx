@@ -23,6 +23,34 @@ export function MeridiansPage() {
   const opened = MINOR_POINTS.filter((p) => s.circulation.opened.includes(p)).length;
   const talent = talentMultiplier(s);
   const body = currentBody(s);
+  // The gate to work on next, first on the page (the UI review, 2026-12-09): the one under assault,
+  // else the first still sealed. Opened gates fold away under their list, as the acupoints do.
+  const gates = s.player.realm >= 4 ? [...HEAVENLY_GATES, ...IMMORTAL_GATES] : HEAVENLY_GATES;
+  const nextGate = s.gates.assault?.target ?? gates.find((g) => !s.gates.opened.includes(g.id))?.id ?? null;
+  const gateList = (list: typeof HEAVENLY_GATES) => {
+    const done = list.filter((g) => s.gates.opened.includes(g.id));
+    return (
+      <>
+        {list
+          .filter((g) => !s.gates.opened.includes(g.id) && g.id !== nextGate)
+          .map((gate) => (
+            <GateCard key={gate.id} gateId={gate.id} />
+          ))}
+        {done.length > 0 && (
+          <details>
+            <summary className="text-sm" style={{ cursor: 'pointer' }}>
+              {done.length} opened
+            </summary>
+            <div className="col" style={{ gap: 8, marginTop: 8 }}>
+              {done.map((gate) => (
+                <GateCard key={gate.id} gateId={gate.id} />
+              ))}
+            </div>
+          </details>
+        )}
+      </>
+    );
+  };
 
   const acupointCard = (id: string) => {
     const point = ACUPOINTS[id];
@@ -49,6 +77,12 @@ export function MeridiansPage() {
     <div>
       <PageHeader icon={<PageGlyph name="meridians" size={32} />} title="Meridians & Heavenly Gates" subtitle="Minor acupoints open to patient circulation, and refine further in the later realms. Only geniuses breach the Heavenly Gates." />
 
+      {nextGate && (
+        <section className="panel col mb-4" aria-labelledby="next-gate">
+          <h3 id="next-gate">{s.gates.assault ? 'The gate under assault' : 'Your next gate'}</h3>
+          <GateCard gateId={nextGate} />
+        </section>
+      )}
 
       <div className="two-col">
         <div className="col stack-4">
@@ -123,9 +157,7 @@ export function MeridiansPage() {
                 {HEAVENLY_GATES.filter((g) => s.gates.opened.includes(g.id)).length} / {HEAVENLY_GATES.length}
               </span>
             </div>
-            {HEAVENLY_GATES.map((gate) => (
-              <GateCard key={gate.id} gateId={gate.id} />
-            ))}
+            {gateList(HEAVENLY_GATES)}
           </section>
 
           {/* Past the eight: shown from Nascent Soul, when the last of them is in reach, and not before. */}
@@ -138,9 +170,7 @@ export function MeridiansPage() {
                 </span>
               </div>
               <div className="faint text-sm">Past the Primordial Dantian Gate, eight more, each behind the one before, to Dao Ancestor.</div>
-              {IMMORTAL_GATES.map((gate) => (
-                <GateCard key={gate.id} gateId={gate.id} />
-              ))}
+              {gateList(IMMORTAL_GATES)}
             </section>
           ) : (
             <div className="faint text-xs">More gates wait past the eight, for those who open them all.</div>

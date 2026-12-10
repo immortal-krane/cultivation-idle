@@ -33,6 +33,10 @@ export function recipeKind(a: SkillActionDef): string {
   if (item.equip?.weaponType) return WEAPON_GROUPS[item.equip.weaponType];
   // Glyphs by where they are set, so Enchanting can be narrowed to one gear slot or tool.
   if (item.glyph) return GLYPH_SLOT_GROUPS[item.glyph.slot] ?? 'Glyphs';
+  // Pills, dishes and talismans by what they are for (the UI review, 2026-12-09): each profession
+  // makes one category only, so the category gave Alchemy, Cuisine and Talismans no way to narrow.
+  const purpose = purposeOf(item.id);
+  if (purpose) return purpose;
   return CATEGORY_NAMES[item.category] ?? 'Other';
 }
 
@@ -40,6 +44,47 @@ export function recipeKind(a: SkillActionDef): string {
 export function recipeKinds(actions: SkillActionDef[]): string[] {
   const kinds = [...new Set(actions.map(recipeKind))];
   return kinds.length > 1 ? kinds : [];
+}
+
+/** A bonus by what it serves. Fighting first: most bonuses that touch attack or vitality are for a fight. */
+function purposeOfKey(key: string): string {
+  if (/tribulation|breakthrough|breach/i.test(key)) return 'For breakthroughs and storms';
+  if (/cultivation|maxQi|qiRegen|insight|stability|turbulence|heartDemon|toxicity|purity/i.test(key)) return 'For cultivation';
+  if (/skill|gather|preserve|loot|luck|craft|yield|farming|taming/i.test(key)) return 'For work and fortune';
+  return 'For fighting';
+}
+
+/**
+ * What a pill, dish or talisman is for, as a group of its profession's recipes; null for anything
+ * else. A pill by what it does at once first, then by the bonus it lends; a talisman by its use in a
+ * fight, or by its bonus.
+ */
+function purposeOf(itemId: string): string | null {
+  const def = ITEMS[itemId];
+  if (!def) return null;
+  const p = def.pill;
+  if (p) {
+    if (p.breakthroughBonus || p.breachBonus) return 'For breakthroughs and storms';
+    if (p.heal || p.cleanse?.length) return 'For healing';
+    if (p.cultivation || p.purity || p.stability || p.turbulence || p.rootPurity) return 'For cultivation';
+    if (p.lifespan) return 'For a longer life';
+    const key = p.buff?.modifiers[0]?.key;
+    return key ? purposeOfKey(key) : 'Other pills';
+  }
+  if (def.food) {
+    const key = def.food.buff?.modifiers[0]?.key;
+    return key ? purposeOfKey(key) : 'For healing';
+  }
+  const t = def.talisman;
+  if (t) {
+    if (t.combat?.kind === 'attack') return 'Strikes';
+    if (t.combat?.kind === 'shield') return 'Shields';
+    if (t.combat?.kind === 'escape') return 'Escapes';
+    if (t.combat?.kind === 'coat') return 'Blade poisons';
+    const key = t.buff?.modifiers[0]?.key;
+    return key ? purposeOfKey(key) : 'Other talismans';
+  }
+  return null;
 }
 
 /** What a made item does, in words: its description and the bonuses it gives, for the search. */

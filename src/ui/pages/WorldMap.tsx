@@ -79,7 +79,10 @@ export function WorldMap({
   layer = 'mortal',
   open,
   onLayer,
+  selected = null,
 }: {
+  /** The place last chosen, on the map or in the list under it: marked on both (the UI review, 2026-12-09). */
+  selected?: string | null;
   onOpen: (o: Opened) => void;
   children?: ReactNode;
   hidden?: boolean;
@@ -226,12 +229,13 @@ export function WorldMap({
             throne && throne.capital === r.id && { icon: '👑', says: `your throne: you rule ${throne.name.replace(/^The /, 'the ')} from here` },
           ].filter((m): m is { icon: string; says: string } => !!m);
           return (
-            <div key={r.id} className={`wm-place ${locked ? 'locked' : ''} ${isHere ? 'here' : ''} ${besieged ? 'besieged' : ''} ${fallen ? 'fallen' : ''}`}>
+            <div key={r.id} className={`wm-place ${locked ? 'locked' : ''} ${selected === r.id ? 'selected' : ''} ${isHere ? 'here' : ''} ${besieged ? 'besieged' : ''} ${fallen ? 'fallen' : ''}`}>
               <button
                 type="button"
                 className={`wm-town ${town ? `tier-${town.tier}` : 'wild'} label-${layout.align}`}
                 style={at(0, 0)}
                 aria-label={`${town ? `${town.name}, ` : ''}${regionName(r.id)}${isHere ? ', you are here' : ''}${besieged ? ', under attack' : ''}${fallen ? ', fallen to invaders' : ''}${marks.map((m) => `, ${m.says}`).join('')}${locked ? `, needs ${realmTitle(r.realmReq)}` : ''}`}
+                aria-current={selected === r.id ? 'true' : undefined}
                 onClick={() => onOpen({ kind: 'place', region: r.id })}
               >
                 <span className="wm-emblem" aria-hidden="true">

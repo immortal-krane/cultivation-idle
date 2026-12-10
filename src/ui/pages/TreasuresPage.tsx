@@ -95,6 +95,7 @@ export function TreasuresPage() {
         </section>
       )}
 
+      {tab === 'vault' && <VaultTally onRankings={() => setTab('ranking')} />}
       {tab === 'vault' && <Vault onMessage={setMessage} />}
       {tab === 'leads' && <Leads />}
       {tab === 'ranking' && <Ranking />}
@@ -164,6 +165,31 @@ function AttunementSlots() {
           );
         })}
       </ol>
+    </section>
+  );
+}
+
+/**
+ * The collection in one line, above the vault (the UI review, 2026-12-09): what you hold, what is
+ * attuned, and how many places of the Ranking you have never held, with the way to them.
+ */
+function VaultTally({ onRankings }: { onRankings: () => void }) {
+  const s = useGame().state;
+  const owned = s.treasures.owned.length;
+  const attuned = attunedTreasures(s).length;
+  const collected = heavenlyCollected(s);
+  const unfound = HEAVENLY_COLLECTION.length - collected;
+  return (
+    <section className="panel spread wrap mb-4" aria-label="Your collection" style={{ gap: 'var(--space-2)' }}>
+      <span className="text-sm">
+        {owned} owned · {attuned} attuned · {collected} of {HEAVENLY_COLLECTION.length} Heavenly places held
+        {unfound > 0 && <span className="muted">, {unfound} never found</span>}
+      </span>
+      {unfound > 0 && (
+        <button type="button" className="small" onClick={onRankings}>
+          See the {unfound} not found
+        </button>
+      )}
     </section>
   );
 }
@@ -655,10 +681,13 @@ function FeedList({ inst, onMessage, onClose }: { inst: TreasureInstance; onMess
                 {blocked ? <span className="faint"> · {blocked}</span> : <span className="faint"> · worth {worth}</span>}
               </span>
             </label>
+            {/* One meal is as final as several: it asks first, naming what is eaten and what grows. */}
             {!blocked && (
-              <button
+              <ConfirmButton
                 className="small"
-                onClick={() => {
+                question={`Feed your ${treasureDef(f).name} to your ${def.name}? The ${treasureDef(f).name} is gone for good; the ${def.name} gains ${worth} of the ${DEVOURS_PER_RANK} it needs toward its next place.`}
+                confirm={`Feed the ${treasureDef(f).name}`}
+                onConfirm={() => {
                   const r = game.devourTreasure(inst.uid, f.uid);
                   onMessage(r?.text ?? null);
                   setTicked((t) => t.filter((u) => u !== f.uid));
@@ -666,7 +695,7 @@ function FeedList({ inst, onMessage, onClose }: { inst: TreasureInstance; onMess
                 }}
               >
                 Feed now
-              </button>
+              </ConfirmButton>
             )}
           </div>
         ))}
@@ -707,7 +736,9 @@ function FeedList({ inst, onMessage, onClose }: { inst: TreasureInstance; onMess
             </div>
           ) : (
             <div className="row wrap" style={{ gap: 6 }}>
-              <span className="warning-text text-sm">Those eaten are gone for good.</span>
+              <span className="warning-text text-sm">
+                Gone for good: {preview.eaten.map((e) => name(e.uid)).join(', ')}. Your {def.name} is kept and grows.
+              </span>
               <button
                 className="small danger"
                 onClick={() => {

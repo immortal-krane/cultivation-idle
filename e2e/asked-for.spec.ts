@@ -93,7 +93,7 @@ test('a beast’s drops give their real chance and how it is reached', async ({ 
     save.player.luck = 90;
   });
   await go(page, 'Combat');
-  const drops = page.locator('summary', { hasText: /^Drops$/ }).first();
+  const drops = page.locator('summary', { hasText: /^Details: figures, comparison, drops$/ }).first();
   await drops.click();
   await expect(page.locator('details[open]').getByText(/fortune/).first()).toBeVisible();
 });

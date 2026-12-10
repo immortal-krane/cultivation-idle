@@ -1,4 +1,5 @@
 import { chancePct } from '../oddsText';
+import { useGo } from '../go';
 import { DAO_IDEAS, IDEA_LEVELS, IDEA_REALMS, WHOLE_DAO } from '../../data/daoIdeas';
 import { activeIdeas, isWhole, nextIdeaBlocker, understoodIdeas } from '../../engine/systems/daoIdeas';
 import { useState } from 'react';
@@ -164,6 +165,8 @@ export function DaoPage() {
         </div>
         </details>
       </section>
+
+      <ReadyIdeas />
 
       <DaoRiddlePanel />
 
@@ -435,6 +438,38 @@ function DaoIdeasFold({ id }: { id: DaoId }) {
         blows land {WHOLE_DAO.perDaoPct}% harder for every whole Dao (at most {WHOLE_DAO.maxPct}%) for {WHOLE_DAO.sec} seconds, for a third of your qi.
       </div>
     </details>
+  );
+}
+
+/**
+ * The Daos with an idea to understand now, in one short list before the library (the UI review,
+ * 2026-12-09): late in the game the "one can be understood now" lay in a fold on one card of many.
+ * Each row names the Dao it advances, and its press opens that Dao's card in its kind.
+ */
+function ReadyIdeas() {
+  const s = useGame().state;
+  const go = useGo();
+  const ready = (Object.keys(DAOS) as DaoId[]).filter((id) => understoodIdeas(s, id).length < DAO_IDEAS[id].length && (understoodIdeas(s, id).length > 0 || (s.daos[id]?.level ?? 0) >= IDEA_LEVELS[0]) && !nextIdeaBlocker(s, id));
+  if (!ready.length) return null;
+  return (
+    <section className="panel col mb-4" aria-labelledby="ideas-ready">
+      <h3 id="ideas-ready">Ready to understand</h3>
+      <ul className="plain-list col stack-1">
+        {ready.map((id) => (
+          <li key={id} className="spread wrap text-sm">
+            <span>
+              An idea of <strong>{DAOS[id].name}</strong>{' '}
+              <span className="muted text-xs">
+                {understoodIdeas(s, id).length} of {DAO_IDEAS[id].length} understood
+              </span>
+            </span>
+            <button type="button" className="small" onClick={() => go('dao', `dao:${id}`)}>
+              Choose it in {DAOS[id].name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

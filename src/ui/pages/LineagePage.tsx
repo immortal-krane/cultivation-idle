@@ -42,6 +42,27 @@ export function LineagePage() {
   const game = useGame();
   const s = game.state;
   const [message, setMessage] = useState<string | null>(null);
+  const pastMasters = !currentMaster(s) && MASTERS.every((m) => s.player.realm > m.maxRealm);
+
+  const masterPart = (
+    <>
+      <div className="section-title">Your master</div>
+      {currentMaster(s) ? (
+        <>
+          <HasMaster onMessage={setMessage} />
+          <MasterBond onMessage={setMessage} />
+        </>
+      ) : (
+        <FindMaster />
+      )}
+    </>
+  );
+  const disciplePart = (
+    <>
+      <div className="section-title">Your disciples</div>
+      <Disciples onMessage={setMessage} />
+    </>
+  );
 
   return (
     <div>
@@ -57,14 +78,19 @@ export function LineagePage() {
         </section>
       )}
 
-      <div className="section-title">Your master</div>
-      {currentMaster(s) ? (
+      {/* Who to see now first, the history after (the UI review, 2026-12-09): a cultivator past
+          every master leads with the disciples at the door; anyone else with a master to find or
+          keep. Parting lessons, what past masters left, come last. */}
+      {pastMasters ? (
         <>
-          <HasMaster onMessage={setMessage} />
-          <MasterBond onMessage={setMessage} />
+          {disciplePart}
+          {masterPart}
         </>
       ) : (
-        <FindMaster />
+        <>
+          {masterPart}
+          {disciplePart}
+        </>
       )}
       {s.lineage.lessons.length > 0 && (
         <section className="panel col mt-4">
@@ -79,8 +105,6 @@ export function LineagePage() {
         </section>
       )}
 
-      <div className="section-title">Your disciples</div>
-      <Disciples onMessage={setMessage} />
     </div>
   );
 }

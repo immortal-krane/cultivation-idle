@@ -13,6 +13,16 @@ describe('finding a recipe (XjoeCZ)', () => {
     expect(actionsForSkill('forging').map(recipeKind)).not.toContain('Other');
   });
 
+  // The UI review (2026-12-09): one category each, so pills, dishes and talismans go by what they are for.
+  it('sorts pills, dishes and talismans by what they are for', () => {
+    for (const skill of ['alchemy', 'cuisine', 'talismans'] as const) {
+      const kinds = recipeKinds(actionsForSkill(skill));
+      expect(kinds.length, skill).toBeGreaterThan(1);
+      expect(kinds, skill).not.toContain('Other');
+    }
+    expect(recipeKinds(actionsForSkill('alchemy'))).toEqual(expect.arrayContaining(['For cultivation', 'For healing', 'For breakthroughs and storms']));
+  });
+
   it('offers no kinds where everything is one kind', () => {
     expect(recipeKinds(actionsForSkill('herbGathering'))).toEqual([]);
   });

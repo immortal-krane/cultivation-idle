@@ -23,6 +23,11 @@ export interface WorthDoing {
   missionUid?: number;
 }
 
+/** A beast's name in a sentence: "the Frost Phoenix Wraith", but "The Unwriting" and "Qiongqi, the Winged Tiger" as they are. */
+function bossName(name: string): string {
+  return /^the /i.test(name) || name.includes(',') ? name : `the ${name}`;
+}
+
 /**
  * The things worth doing now that need no gear reckoning (the page adds a better piece to wear or
  * make, which it works out with its own cache): a world boss with assaults left today, a dungeon whose
@@ -36,7 +41,7 @@ export function worthDoing(g: GameContext, now: number): WorthDoing[] {
   const boss = currentWorldBoss(s);
   const left = attemptsLeft(s, now);
   if (combat && boss && s.worldBoss.slainAt === null && left > 0) {
-    out.push({ key: 'worldBoss', text: `Strike the ${boss.name}: ${left} ${left === 1 ? 'assault' : 'assaults'} left today, each a share of its spoils`, to: 'combat:events-boss' });
+    out.push({ key: 'worldBoss', text: `Strike ${bossName(boss.name)}: ${left} ${left === 1 ? 'assault' : 'assaults'} left today, each a share of its spoils`, to: 'combat:events-boss' });
   }
 
   // The first clear pays its own reward once a life; the easiest one still waiting is named.

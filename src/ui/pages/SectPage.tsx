@@ -141,6 +141,8 @@ function SectCards({ sects }: { sects: SectDef[] }) {
                 onConfirm={() => game.joinSect(sect.id)}
               >
                 Take the entrance exam
+                {/* Named for its sect (the UI review, 2026-12-09): every card's press read the same. */}
+                <span className="sr-only">: {sect.name}</span>
               </ConfirmButton>
             </div>
           );

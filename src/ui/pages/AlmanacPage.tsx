@@ -35,12 +35,14 @@ export function AlmanacPanel() {
   const hour = dayNightCultivation(s);
   const season = seasonCultivation(s);
   const now = Date.now();
+  const claimable = s.daily.tasks.some((t, i) => !t.claimed && dailyTaskProgress(s, i).done);
 
-  return (
-    <div>
-      <div className="two-col">
-        <div className="col stack-4">
+  const worldTime = (
+    <>
           <section className="panel col">
+            {/* Which clock is which (the UI review, 2026-12-09): the world's runs fast and moves the
+                seasons; the dailies run on yours and reset at your midnight. */}
+            <span className="faint text-xs">World time · a day passes every 4 minutes</span>
             <div className="spread">
               <h3>
                 Year {cal.year}, {cal.monthName}, Day {cal.day}
@@ -81,10 +83,13 @@ export function AlmanacPanel() {
           {/* What is heading your way, and the rumours and requests you carry (roadmap stage 57). */}
           <OnTheRoads />
 
+    </>
+  );
+  const dailies = (
           <section className="panel col">
             <div className="spread">
               <h3>Daily Cultivation Tasks</h3>
-              <span className="faint text-xs">Resets in {duration(untilLocalMidnight(now))} <RealClock /></span>
+              <span className="faint text-xs">Real time · resets at your midnight, in {duration(untilLocalMidnight(now))} <RealClock /></span>
             </div>
             <div className="faint text-sm">
               Reward each: 💠 {fmt(reward.spiritStones)} spirit stones + {reward.items.map((i) => `${i.qty}× ${ITEMS[i.itemId].name}`).join(', ')}
@@ -112,6 +117,24 @@ export function AlmanacPanel() {
               );
             })}
           </section>
+  );
+
+  return (
+    <div>
+      <div className="two-col">
+        <div className="col stack-4">
+          {/* A task ready to claim comes before the calendar and the roads; otherwise it waits below them. */}
+          {claimable ? (
+            <>
+              {dailies}
+              {worldTime}
+            </>
+          ) : (
+            <>
+              {worldTime}
+              {dailies}
+            </>
+          )}
         </div>
 
         <div className="col stack-4">

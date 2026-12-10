@@ -78,6 +78,7 @@ test.describe('dialogs cover the screen', () => {
   test('a confirmation opened from an ordinary page', async ({ page }) => {
     await enter(page);
     await go(page, 'Legacy');
+    await page.getByRole('tab', { name: 'End this life' }).click();
     // The reincarnation button asks first; whether it is enabled does not matter to where it opens,
     // so the check falls back to Settings' own confirmation if this save cannot reincarnate.
     const end = page.getByRole('button', { name: /reincarnate/i }).first();

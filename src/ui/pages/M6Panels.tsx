@@ -442,6 +442,9 @@ function CompanionSlot({ index }: { index: number }) {
  * limit is eaten (systems/beasts.ts feeds one at a time).
  */
 /** The blood purity one of this food gives this beast: a core of its own line most, another line's none (systems/beasts.ts feedBeast). */
+/** How many foods lead the chooser, the best for this beast, before the rest. */
+const BEST_FOODS = 5;
+
 function purityPerFeed(food: string, species: string): number {
   const line = lineCoreSpecies(food);
   return line ? (line === species ? LINE_CORE_PURITY : 0) : (CORE_PURITY[food] ?? 0);
@@ -628,12 +631,25 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
       <div className="row wrap">
         <SteadySelect aria-label={`Food for ${species.name}`} value={food} onChange={(e) => setFood(e.target.value)} style={{ flex: 1 }}>
           <option value="">Feed…</option>
-          {foods.map((id) => (
-            <option key={id} value={id}>
-              {id === liked ? '★ ' : ''}
-              {ITEMS[id].name} ({capped ? (purityPerFeed(id, beast.species) > 0 ? `+${purityPerFeed(id, beast.species)} purity` : 'warms only') : `+${fmt(feedEach(s, id, beast.species))} xp`}, have {s.bank[id]}){id === liked ? ', its favourite' : ''}
-            </option>
-          ))}
+          {/* What helps this beast first, in a short group, the rest under its own heading (the UI
+              review, 2026-12-09): late on, dozens of grades of food filled the list and most only warmed it. */}
+          {(() => {
+            const option = (id: string) => (
+              <option key={id} value={id}>
+                {id === liked ? '★ ' : ''}
+                {ITEMS[id].name} ({capped ? (purityPerFeed(id, beast.species) > 0 ? `+${purityPerFeed(id, beast.species)} purity` : 'warms only') : `+${fmt(feedEach(s, id, beast.species))} xp`}, have {s.bank[id]}){id === liked ? ', its favourite' : ''}
+              </option>
+            );
+            const best = capped ? foods.filter((id) => purityPerFeed(id, beast.species) > 0) : foods.slice(0, BEST_FOODS);
+            const rest = foods.filter((id) => !best.includes(id));
+            if (!best.length || !rest.length) return foods.map(option);
+            return (
+              <>
+                <optgroup label={capped ? 'Raises its purity' : 'Best for it'}>{best.map(option)}</optgroup>
+                <optgroup label={capped ? 'Only warms it' : 'Other food'}>{rest.map(option)}</optgroup>
+              </>
+            );
+          })()}
         </SteadySelect>
       </div>
       {food && <FeedAmount key={food} uid={uid} food={food} level={level} cap={cap} />}
@@ -667,7 +683,7 @@ function BeastCard({ uid, justBound, onBound }: { uid: number; justBound: boolea
         confirm="Release it"
         onConfirm={() => game.releaseBeast(uid)}
       >
-        Release
+        Release {name}
       </ConfirmButton>
     </div>
   );
@@ -1124,8 +1140,9 @@ function WorkerSlot({ index }: { index: number }) {
         {chosen && says(chosen)}
         {/* Set in the slot, its professions are a choice of their own; before that they are only named. */}
         {chosen?.skills?.length ? <span className="faint text-xs">Can work at: {chosen.skills.map((k) => SKILLS[k].name).join(', ')}</span> : null}
+        {/* The press says what goes where (the UI review, 2026-12-09): every slot's read "Install". */}
         <button className="small primary" disabled={!chosen} onClick={() => { game.installWorker(index, choice); setChoice(''); }}>
-          Install
+          {chosen ? `Set ${itemName(choice)} in slot ${index + 1}` : 'Install'}
         </button>
       </div>
     );
@@ -1260,7 +1277,7 @@ function CombatPuppetSlot({ index }: { index: number }) {
         </SteadySelect>
         {chosen && says(chosen)}
         <button className="small primary" disabled={!chosen} onClick={() => { game.setCombatPuppet(choice, index); setChoice(''); }}>
-          Install
+          {chosen ? `Set ${itemName(choice)} as ${name}` : 'Install'}
         </button>
       </div>
     );
@@ -1320,13 +1337,17 @@ export function DivinationPanel() {
       <Readings />
 
       {CONSTELLATIONS.map((c, ci) => (
-        <section key={c.id} className="panel col mb-4 jump-target" tabIndex={-1} id={ci === 0 ? 'div-mansions' : undefined}>
-          <div className="spread wrap">
-            <h3>
+        // Each family of mansions folded, its summary saying how far it is bound (the UI review,
+        // 2026-12-09): four open families pushed everything else down the page.
+        <details key={c.id} className="panel venue mb-4 jump-target" tabIndex={-1} id={ci === 0 ? 'div-mansions' : undefined}>
+          <summary>
+            <span className="venue-title">
               {c.icon} {c.name}
-            </h3>
-            <span className="faint">{c.direction}</span>
-          </div>
+            </span>
+            <span className="faint text-xs">
+              {c.direction} · {c.mansions.filter((m) => mansionRank(s, m.id) > 0).length} of {c.mansions.length} attuned
+            </span>
+          </summary>
           <div className="grid">
             {c.mansions.map((m) => {
               const rank = mansionRank(s, m.id);
@@ -1360,6 +1381,7 @@ export function DivinationPanel() {
                       {rank < mansionCap(s) && (
                         <button className="small primary" disabled={!check.ok} onClick={() => game.attuneMansion(m.id)} title={check.reason}>
                           Attune
+                          <span className="sr-only">: {m.name}</span>
                         </button>
                       )}
                     </>
@@ -1368,7 +1390,7 @@ export function DivinationPanel() {
               );
             })}
           </div>
-        </section>
+        </details>
       ))}
     </>
   );
@@ -1378,7 +1400,9 @@ export function DivinationPanel() {
 function Readings() {
   const game = useGame();
   const s = game.state;
-  const [said, setSaid] = useState<string | null>(null);
+  // What the last reading said, under the reading cast (the UI review, 2026-12-09): it was at the
+  // foot of the grid, far from the press on a phone.
+  const [said, setSaid] = useState<{ id: string; text: string } | null>(null);
   return (
     <section className="panel col mb-4 jump-target" tabIndex={-1} id="div-readings">
       <h3>Read the Stars</h3>
@@ -1399,15 +1423,27 @@ function Readings() {
                 {cost.fragments > 0 && ` · 🌟 ${cost.fragments}`}
                 {cost.years > 0 && <span className="warning-text"> · {fmtInt(cost.years)} years of life</span>}
               </span>
-              <button className="small primary" disabled={!!blocked} title={blocked ?? undefined} onClick={() => setSaid(game.castReading(r.id))}>
+              <button
+                className="small primary"
+                disabled={!!blocked}
+                title={blocked ?? undefined}
+                onClick={() => {
+                  const text = game.castReading(r.id);
+                  setSaid(text ? { id: r.id, text } : null);
+                }}
+              >
                 Cast
+                <span className="sr-only">: {r.name}</span>
               </button>
-              {blocked && <span className="faint text-xs">{blocked}</span>}
+              {/* Always in the card, so a screen reader hears the reading once when it fills. */}
+              <span role="status" className="jade text-sm">
+                {said?.id === r.id ? said.text : ''}
+              </span>
+              {said?.id !== r.id && blocked && <span className="faint text-xs">{blocked}</span>}
             </div>
           );
         })}
       </div>
-      {said && <span role="status" className="text-sm">{said}</span>}
     </section>
   );
 }

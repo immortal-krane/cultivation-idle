@@ -169,7 +169,8 @@ function Universe({ which }: { which: UniverseKey }) {
                           question={
                             <div className="col stack-2">
                               <span>
-                                Unmake the {e.name} and make it again as {sh.name.toLowerCase()}?
+                                {/* Which universe, by name (the UI review, 2026-12-09): both have epochs, and the remake is shared. */}
+                                In {def.name}, unmake the {e.name} and make it again as {sh.name.toLowerCase()}?
                               </span>
                               <div className="col stack-1">
                                 <span className="muted text-sm">You give up {done.shape.name.toLowerCase()}</span>

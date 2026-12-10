@@ -24,7 +24,8 @@ import {
 } from '../../engine/systems/legacy';
 import { MAX_OFFLINE_SEC } from '../../engine/game';
 import { legacyTotals, nextMilestones } from '../../engine/systems/legacyPlan';
-import { Bar, ConfirmButton, ModifierList, PageHeader } from '../components';
+import { Bar, ConfirmButton, ModifierList, PageHeader, PageTabs } from '../components';
+import { usePageTab } from '../usePageTab';
 import { describeModifier, fmt, fmtBar } from '../format';
 import { useGame } from '../useGame';
 import { PageGlyph } from '../art/Art';
@@ -46,6 +47,9 @@ export function LegacyPage() {
   const vow = VOW_BY_ID[s.legacy.vow ?? ''];
   const discipline = DISCIPLINE_BY_ID[s.legacy.discipline ?? ''];
   const disciplinesKept = DISCIPLINES.filter((d) => s.legacy.disciplinesKept?.[d.id]);
+  // Three rooms (the UI review, 2026-12-09): what this life is and carries, the Imprint Tree as a
+  // workspace of its own, and ending the life apart from everyday spending.
+  const [tab, setTab] = usePageTab('legacy', LEGACY_TABS, 'life');
 
   return (
     <div>
@@ -55,6 +59,19 @@ export function LegacyPage() {
         subtitle="Every life ends. What the soul carries out of it, its Dao Imprints, shapes every life that follows."
       />
 
+      <PageTabs
+        label="Legacy"
+        tabs={[
+          ['life', 'This life'],
+          ['imprints', `Spend imprints (${fmt(s.legacy.imprints)})`],
+          ['wheel', 'End this life'],
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+
+      {tab === 'life' && (
+      <>
       <div className="grid mb-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(260px, 100%), 1fr))' }}>
         <section className="panel col">
           <h3>The Wheel</h3>
@@ -154,7 +171,10 @@ export function LegacyPage() {
       <ThisLifeRecord />
       <DeedsRecord />
       <LeftInTheWorld />
+      </>
+      )}
 
+      {tab === 'wheel' && (
       <section className="panel col mb-4">
         <div className="spread wrap">
           <h3>Reincarnate Now</h3>
@@ -191,16 +211,18 @@ export function LegacyPage() {
           {voluntary.ok ? 'End this life and reincarnate' : voluntary.reason}
         </ConfirmButton>
       </section>
+      )}
 
-      <PerkShop />
+      {tab === 'imprints' && (
+        <>
+          <PerkShop />
+          {!s.legacy.seasonal && <CarryPanel className="mt-4" />}
+          {!s.legacy.seasonal && <ImprintPanel className="mt-4" />}
+          <RoutesPanel />
+        </>
+      )}
 
-      {!s.legacy.seasonal && <CarryPanel className="mt-4" />}
-
-      {!s.legacy.seasonal && <ImprintPanel className="mt-4" />}
-
-      <RoutesPanel />
-
-      {s.legacy.pastLives.length > 0 && (
+      {tab === 'life' && s.legacy.pastLives.length > 0 && (
         <section className="panel col mt-4">
           <h3>Past Lives</h3>
           {/* Every level of detail: a record of each life is what this list is for (roadmap stage 46). */}
@@ -224,6 +246,8 @@ export function LegacyPage() {
     </div>
   );
 }
+
+const LEGACY_TABS = ['life', 'imprints', 'wheel'] as const;
 
 /** A past life's story as it stood when that life ended (roadmap stage 45): its origin, world and choices. */
 function LifeStoryFold({ story }: { story: LifeStory }) {

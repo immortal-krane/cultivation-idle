@@ -222,6 +222,7 @@ function Choose() {
         {SECLUSION_TERMS.map((term) => {
           const blocked = seclusionBlocker(s, game, term.id, focus);
           const years = term.days / DAYS_PER_YEAR;
+          const span = years >= 1 ? `${Math.round(years)} ${years >= 2 ? 'years' : 'year'}` : `${term.days} days`;
           const outlook = seclusionOutlook(game, term, focus);
           const landing = termInsightLanding(game, term, focus, daoId);
           const whole = landing.lands >= landing.offered - 0.5;
@@ -230,7 +231,7 @@ function Choose() {
               <div className="spread">
                 <strong>{term.name}</strong>
                 <span className="muted text-sm">
-                  {years >= 1 ? `${Math.round(years)} ${years >= 2 ? 'years' : 'year'}` : `${term.days} days`} · {duration(termRealSeconds(s, term))}
+                  {span} · {duration(termRealSeconds(s, term))}
                 </span>
               </div>
               <span className="muted text-sm">{term.description}</span>
@@ -282,7 +283,8 @@ function Choose() {
                   confirm="Seal the door"
                   onConfirm={() => game.beginSeclusion(term.id, focus, focus === 'insight' ? daoId : null)}
                 >
-                  Enter seclusion
+                  {/* Each term's own press says which term it seals (the UI review, 2026-12-09). */}
+                  Enter seclusion for {span}
                 </ConfirmButton>
               )}
             </section>
