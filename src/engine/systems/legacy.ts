@@ -666,7 +666,7 @@ export function perkBuyCheck(state: GameState, id: string): { ok: boolean; reaso
   // The imprint tree: a node grows from one nearer the soul, which must have a rank first. A rank
   // already held stands, so a perk bought before the tree existed can still be raised.
   const node = TREE_BY_PERK[id];
-  if (node && !nodeRevealed(state, node)) return { ok: false, reason: `Something stirs once ${node.hiddenUntil} imprints are engraved`, cost: null };
+  if (node && !nodeRevealed(state, node)) return { ok: false, reason: `Something stirs once ${amount(node.hiddenUntil ?? 0)} imprints are engraved`, cost: null };
   if (node && rank === 0 && node.from.length) {
     const held = (p: string) => perkRank(state, p) > 0;
     // A keystone wants every node it grows from; any other node, one of them.

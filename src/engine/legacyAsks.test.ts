@@ -115,7 +115,7 @@ describe('Master of the 3000 Daos', () => {
     s.legacy.imprints = 50_000;
     expect(visibleTree(s).some((n) => n.perk === 'masterOfDaos')).toBe(false);
     expect(perkBuyCheck(s, 'masterOfDaos').ok).toBe(false);
-    expect(perkBuyCheck(s, 'masterOfDaos').reason).toMatch(/5000/);
+    expect(perkBuyCheck(s, 'masterOfDaos').reason).toMatch(/5,000 imprints/);
     // Engrave keystones and the like until 5000 are invested.
     for (const id of ['heartOfFurnace', 'enlightenedSoul', 'indomitableFrame', 'grandmasterLegacy', 'childOfHeaven', 'ageless', 'nameOnGate', 'keeperOfLegacies', 'oneBreathTwoTruths', 'smithsOwnBones', 'incenseAcrossLifetimes', 'twinReflections', 'emptyChair', 'discipleRemembers', 'masterApprentice', 'offHand', 'heirloomChest', 'twinReflections']) {
       if (imprintsInvested(s) >= MASTER_DAOS_REVEAL) break;

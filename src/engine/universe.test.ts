@@ -239,9 +239,10 @@ describe('an epoch underway, through reincarnation', () => {
 
   it('says so before the wheel: the rebirth preview names the epoch and what still waits', () => {
     const g = underway('first', 5);
-    const keep = rebirthLedger(g.state).keep.join(' | ');
-    expect(keep).toMatch(/underway: its 5 of 60 hours/);
-    expect(keep).toMatch(/goes on taking shape/);
+    // Said apart from what is simply kept, under "Goes on while you are reborn" (Foundations audit).
+    const running = rebirthLedger(g.state).running.join(' | ');
+    expect(running).toMatch(/underway: its 5 of 60 hours/);
+    expect(running).toMatch(/goes on taking shape/);
   });
 
   it('a quickening from the last life is explained while it sleeps', () => {

@@ -77,7 +77,9 @@ test.describe('the Dao Companion page', () => {
     // grows by one card for each real one past six (two archers joined the cast in roadmap stage 41).
     const cards = await page.locator('#main [aria-label="Kindred spirits"] .card').count();
     const extra = Math.max(0, cards - 6);
-    const ceiling = width >= 700 ? 2200 + extra * 190 : 3000 + extra * 380;
+    // Each card also carries one line of what that person waits on or what opens next (the
+    // Foundations audit, 8 Dec 2026): about 24px a card where they stack on a phone.
+    const ceiling = width >= 700 ? 2200 + extra * 190 : 3000 + extra * 380 + cards * 24;
     expect(height, `the companions page is ${height}px tall at ${width}px wide, with ${cards} kindred spirits`).toBeLessThan(ceiling);
   });
 

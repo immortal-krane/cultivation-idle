@@ -24,6 +24,8 @@ const LETTER_SHARE = 0.002;
 const MARGIN_SHARE = 0.08;
 const EDGE_SHARE = 0.1;
 const MIN_LETTERS = 4;
+/** A far piece this close (2% of the width) to a kept piece is the next link of a trail, not a speck. */
+const CHAIN_SHARE = 0.02;
 /** Smaller than this is a fleck of paint, not a letter: about 80 pixels on a 1254px portrait. */
 const FLECK_SHARE = 0.00005;
 
@@ -78,11 +80,26 @@ export function cleanSpecks(data, W, H) {
 
   // 1. Specks far from the creature.
   const m = Math.round(W * MARGIN_SHARE);
-  for (const c of comps) {
-    if (c === main || c.size >= n * SMALL_SHARE) continue;
-    const far = c.maxx < body.minx - m || c.minx > body.maxx + m || c.maxy < body.miny - m || c.miny > body.maxy + m;
-    if (far) doomed.add(c);
+  const small = (c) => c !== main && c.size < n * SMALL_SHARE;
+  const isFar = (c) => c.maxx < body.minx - m || c.minx > body.maxx + m || c.maxy < body.miny - m || c.miny > body.maxy + m;
+  // A trail of pieces is the creature too: upwardStone sheds a line of rock fragments below it, the
+  // last of them past the margin but only a hand's width from the one before. So a small piece that
+  // lies close to a piece already kept is kept, link by link. A lone speck has no such neighbour.
+  const gap = Math.round(W * CHAIN_SHARE);
+  const near = (a, b) =>
+    a.minx <= b.maxx + gap && b.minx <= a.maxx + gap && a.miny <= b.maxy + gap && b.miny <= a.maxy + gap;
+  const kept = comps.filter((c) => !small(c) || !isFar(c));
+  const loose = comps.filter((c) => small(c) && isFar(c) && c.size >= n * FLECK_SHARE);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (let i = loose.length - 1; i >= 0; i--) {
+      if (kept.some((k) => near(k, loose[i]))) {
+        kept.push(...loose.splice(i, 1));
+        grew = true;
+      }
+    }
   }
+  for (const c of comps) if (small(c) && !kept.includes(c)) doomed.add(c);
 
   // 2. A line of writing along an edge.
   const ex = W * EDGE_SHARE;
@@ -108,12 +125,13 @@ export function cleanSpecks(data, W, H) {
     if (row.length >= MIN_LETTERS) for (const o of row) doomed.add(o);
   }
 
-  // Clear each mark and the faint blur around it, but never a pixel of the creature.
+  // Clear each mark and the faint blur around it, but never a pixel of the creature or its trail.
+  const keep = new Set([...pieces, ...kept].filter((c) => !doomed.has(c)).map((c) => c.id));
   for (const c of doomed) {
     for (let y = Math.max(0, c.miny - 6); y <= Math.min(H - 1, c.maxy + 6); y++) {
       for (let x = Math.max(0, c.minx - 6); x <= Math.min(W - 1, c.maxx + 6); x++) {
         const p = y * W + x;
-        if (pieces.some((q) => label[p] === q.id)) continue;
+        if (label[p] >= 0 && keep.has(label[p])) continue;
         data[p * 4 + 3] = 0;
       }
     }

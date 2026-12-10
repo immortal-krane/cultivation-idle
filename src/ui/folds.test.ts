@@ -37,6 +37,10 @@ export function foldsThatOpenThemselves(source: string): string[] {
     const start = m.index ?? 0;
     const attrs = source.slice(start + m[0].length, tagEnd(source, start));
     // `open` as its own attribute — not `onOpen`, not a className containing the word.
+    // The one exception is a fold that remembers how you left it: `open={rememberedOpen()}` reads only
+    // your own last choice on this device (asked for by a player on the Meridians page, 12-09). It
+    // still starts closed until you open it, so it is "closed unless you asked".
+    if (/(^|\s)open=\{rememberedOpen\(\)\}/.test(attrs)) continue;
     if (/(^|\s)open(\s|=|$)/.test(attrs)) found.push(`<details${attrs.replace(/\s+/g, ' ').slice(0, 80)}>`);
   }
   return found;
@@ -65,6 +69,8 @@ describe('every fold starts closed', () => {
     expect(foldsThatOpenThemselves('<details className="panel venue mb-3">x</details>')).toEqual([]);
     // A className with "open" inside it is not the attribute.
     expect(foldsThatOpenThemselves('<details className="reopened">x</details>')).toEqual([]);
+    // A fold that only remembers your own last choice.
+    expect(foldsThatOpenThemselves('<details open={rememberedOpen()} onToggle={(e) => rememberOpen(e.currentTarget.open)}>x</details>')).toEqual([]);
 
     expect(foldsThatOpenThemselves('<details open>x</details>')).toHaveLength(1);
     expect(foldsThatOpenThemselves('<details className="x" open>y</details>')).toHaveLength(1);

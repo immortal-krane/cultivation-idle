@@ -81,7 +81,11 @@ test.describe('the carried jian', () => {
     await expect.poll(async () => {
       const s = (await sword(page))!;
       expect(s.jians).toBe(1);
-      expect(Math.min(s.toHand, s.toHip)).toBeLessThan(0.02);
+      // Once the hand lets go, the blade slides home into the scabbard over SEAT_SEC
+      // (swordDriver.ts, 2026-12-09) rather than hopping. Here the frames come seconds apart, so a
+      // look can land inside that slide: between the sockets is allowed then, and only then.
+      const sliding = s.state === 'sheathing' || s.state === 'sheathed';
+      if (!sliding) expect(Math.min(s.toHand, s.toHip)).toBeLessThan(0.02);
       return s.state === 'sheathed' && s.toHip < 0.02;
     }, { timeout: 60_000, intervals: [100] }).toBe(true);
   });
