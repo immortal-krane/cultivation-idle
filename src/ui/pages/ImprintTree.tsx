@@ -6,6 +6,8 @@ import { imprintRoute, legacyTotals, masteryCost } from '../../engine/systems/le
 import { Modal, ModifierList } from '../components';
 import { describeModifier, fmt } from '../format';
 import { useGame } from '../useGame';
+// The next rank and the way to a node in the player's own numbers (the Foundations audit, 8 Dec 2026).
+import { NextRankChange, PathToNode } from '../ImprintPath';
 import { useMapZoom } from './useMapZoom';
 import './world.css';
 
@@ -401,6 +403,9 @@ function NodeDetail({ perk, planned, onPlan, onGo, onEngrave }: { perk: string; 
       </span>
       <span className="text-sm">{def.description}</span>
       {def.id === 'longLife' && <WisdomNow rank={rank} />}
+      {/* the Foundations audit, 8 Dec 2026: what the next rank changes for you, and the way's full price. */}
+      <NextRankChange perk={perk} />
+      <PathToNode perk={perk} />
       {def.perRank && (
         <div className="col" style={{ gap: 2 }}>
           {rank > 0 && (

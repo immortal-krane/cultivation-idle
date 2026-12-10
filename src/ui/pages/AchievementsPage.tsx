@@ -9,6 +9,8 @@ import { earnedTitles, titleName, TITLES } from '../../data/titles';
 import { isUnlocked } from '../../engine/systems/tutorial';
 import { useGo } from '../go';
 import { useState } from 'react';
+import { AchievementSetRule } from '../SetRule'; // the Foundations audit, 8 Dec 2026
+import { TITLE_SET_RULE } from '../../engine/systems/setRule'; // the Foundations audit, 8 Dec 2026
 
 /** How many of a collection's missing names are listed before "and N more". */
 const MISSING_SHOWN = 6;
@@ -60,6 +62,8 @@ export function AchievementsPage() {
         <Bar kind="gold" value={unlocked.length} max={ACHIEVEMENTS.length} />
         <span className="muted text-sm">
           {earnedTitles(s).length} of {TITLES.length} titles earned. The deeds marked with a title earn one, worn from your Character page.
+          {/* the Foundations audit, 8 Dec 2026 */}
+          {` ${TITLE_SET_RULE}`}
         </span>
         <label className="row text-sm" style={{ gap: 'var(--space-1)' }}>
           <input type="checkbox" checked={toEarn} onChange={(e) => setToEarn(e.target.checked)} />
@@ -83,6 +87,8 @@ export function AchievementsPage() {
               </div>
               <span className="faint text-sm">{a.description}</span>
               <Bar kind="violet" value={prog.value} max={prog.target} />
+              {/* The set and what counts toward it (the Foundations audit, 8 Dec 2026). */}
+              <AchievementSetRule s={s} id={a.id} value={prog.value} target={prog.target} />
               <StillMissing s={s} a={a} />
             </div>
           ))}
@@ -140,6 +146,8 @@ export function AchievementsPage() {
                             {countsNote(a)}
                           </span>
                         )}
+                        {/* The set and what counts toward it (the Foundations audit, 8 Dec 2026). */}
+                        <AchievementSetRule s={s} id={a.id} value={prog.value} target={prog.target} />
                         <StillMissing s={s} a={a} />
                       </>
                     )}

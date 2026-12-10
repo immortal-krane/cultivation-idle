@@ -14,6 +14,8 @@ import { PageGlyph } from '../art/Art';
 import { meetingArt, momentArt } from '../art/gameArt';
 import { deedOfKarma, deedOutlookLine } from '../../engine/systems/natures';
 import { HeirloomStats } from './LifeRecord';
+// The Foundations audit, 8 Dec 2026: which past life left an echo, and its deed.
+import { PastLifeDeed } from '../PastLifeDeed';
 
 export function OpportunitiesPage() {
   const game = useGame();
@@ -111,6 +113,8 @@ function OpportunityCard({ inst }: { inst: OpportunityInstance }) {
         </span>
       </div>
       <div className="muted">{fillText(inst, def.text)}</div>
+      {/* The Foundations audit, 8 Dec 2026: name the past life and its deed before the choice. */}
+      {inst.echo !== undefined && game.state.legacy.echoes.some((e) => e.uid === inst.echo) && <PastLifeDeed echo={game.state.legacy.echoes.find((e) => e.uid === inst.echo)} />}
       {/* A past life's weapon shows what it would be before you take it (Legion, 2026-12-03). */}
       {heirloom && (
         <div className="card col stack-1">

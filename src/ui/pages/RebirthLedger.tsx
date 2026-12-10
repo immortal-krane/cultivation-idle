@@ -7,6 +7,7 @@ import { HANDS_KEPT, handsKeptLevel } from '../../engine/systems/memory';
 import { DISCIPLINES } from '../../data/disciplines';
 import { disciplineOpen } from '../../engine/systems/disciplines';
 import { useGame } from '../useGame';
+import { CommitmentExample } from '../FoundationsCarry'; // the Foundations audit, 8 Dec 2026
 
 /** What going through the wheel means for this cultivator: kept, lost, gained. */
 export function RebirthLedgerPanel() {
@@ -52,6 +53,8 @@ export function WheelChoices() {
             {d.description}
             {extra(d.id)}
           </span>
+          {/* A worked example (the Foundations audit, 8 Dec 2026). */}
+          <CommitmentExample id={d.id} />
         </button>
       ))}
     </div>
@@ -99,6 +102,8 @@ export function DisciplineChoice() {
             <span className="text-xs">
               {d.rule} Goal: {d.goal} {keptIn(d.id) ? 'Its reward is already yours.' : `Reward: ${d.reward}`}
             </span>
+            {/* A worked example (the Foundations audit, 8 Dec 2026). */}
+            <CommitmentExample id={d.id} />
           </button>
         ))}
       </div>

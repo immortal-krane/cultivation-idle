@@ -27,6 +27,8 @@ import {
 import { spiritualSense } from '../engine/systems/sense';
 import { Bar, ConfirmButton } from './components';
 import { fmtInt } from './format';
+// The Foundations audit, 8 Dec 2026: which past life lies in a grave or sealed an inheritance.
+import { PastLifeDeed } from './PastLifeDeed';
 import { useGame } from './useGame';
 
 /** Your odds in the finds' fights, worked out again only when your realm, stage or vitality moves much. */
@@ -148,6 +150,8 @@ export function GravesPanel({ regionId }: { regionId: string }) {
                 {g.name}, life {g.life}, who reached {realmTitle(g.realm)}
               </span>
               <span className="muted text-xs">Keeps {what || 'a letter'}. {blocker ?? 'Its seal knows you.'}</span>
+              {/* The Foundations audit, 8 Dec 2026 */}
+              <PastLifeDeed grave={g} />
             </span>
             <button className="small" disabled={!!blocker} title={blocker ?? undefined} onClick={() => game.openGrave(g.life)}>
               Sweep and open
@@ -269,6 +273,8 @@ export function BloodlineSeal() {
       <div className="section-title">Sealed for your blood</div>
       <section className="panel col mb-4" style={{ gap: 8 }}>
         {waiting && <SealStillHeld life={waiting.life} realm={waiting.realm} held={held.held} next={held.next} hall={s.clan.founded} />}
+        {/* The Foundations audit, 8 Dec 2026 */}
+        {waiting && <PastLifeDeed sealLife={waiting.life} />}
         <span className="muted text-sm">
           Seal up to half of what you hold in the clan’s hall, once a life. The next of your blood takes a part of it at birth and more at each realm they reach, the last at the realm you are in now, {realmTitle(s.player.realm)}.
         </span>

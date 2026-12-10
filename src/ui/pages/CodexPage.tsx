@@ -46,6 +46,7 @@ import { realmStageName } from '../../data/realms';
 import { CATEGORY_NAMES } from '../recipeFind';
 import { CODEX_ITEMS, codexCompletion, itemSources, itemUses, knownTechniques } from '../../engine/systems/codex';
 import { SourceLines, UseLines } from '../ItemConnections';
+import { CodexTabRule } from '../SetRule'; // the Foundations audit, 8 Dec 2026
 import { goalHave } from '../../engine/systems/presets';
 import { ITEMS } from '../../data/items';
 import { isUnlocked } from '../../engine/systems/tutorial';
@@ -105,6 +106,11 @@ export function CodexPage() {
           );
         })}
       </div>
+
+      {/* What the open tab's count is out of, and what counts (the Foundations audit, 8 Dec 2026). */}
+      {(tab === 'items' || tab === 'monsters' || tab === 'techniques' || tab === 'beasts') && (
+        <CodexTabRule tab={tab} found={completion[tab].found} total={completion[tab].total} />
+      )}
 
       {tab === 'items' && <ItemsTab />}
       {tab === 'monsters' && <MonstersTab />}

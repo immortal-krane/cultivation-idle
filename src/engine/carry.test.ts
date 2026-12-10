@@ -102,8 +102,8 @@ describe('engraving the carried perks', () => {
     raw.legacy.carry = { life: { bosses: [], heaven: { realms: [1, 2] } }, picks: {}, active: {} };
     const up = upgradeRaw(raw);
     expect(up.version).toBe(166);
-    expect(up.legacy.carry.life.heaven).toBeUndefined();
-    expect(up.legacy.carry.life.bosses).toEqual([]);
+    expect(up.legacy.carry?.life.heaven).toBeUndefined();
+    expect(up.legacy.carry?.life.bosses).toEqual([]);
   });
 });
 

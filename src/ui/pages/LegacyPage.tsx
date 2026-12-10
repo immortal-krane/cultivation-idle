@@ -1,6 +1,7 @@
 import { DISCIPLINE_BY_ID, DISCIPLINES } from '../../data/disciplines';
 import { disciplineProgress } from '../../engine/systems/disciplines';
 import { CarryPanel } from './CarryPanel';
+import { CommitmentExample, CommitmentStanding } from '../FoundationsCarry'; // the Foundations audit, 8 Dec 2026
 import { ImprintPanel } from './ImprintPanel';
 import { SEASON_REBIRTH_REALM } from '../../data/rankedStart';
 import { Fragment } from 'react';
@@ -103,6 +104,8 @@ export function LegacyPage() {
               <span>{echo.name}</span>
               <span className="jade">
                 {echo.description} <CarryTag thing="echo" />
+                {/* A worked example (the Foundations audit, 8 Dec 2026). */}
+                <CommitmentExample id={echo.id} />
               </span>
             </div>
           )}
@@ -111,6 +114,9 @@ export function LegacyPage() {
               <span>{vow.name}</span>
               <span className="warning-text">
                 {vow.description}. +{vow.imprintPct}% imprints {vowKept(s) ? 'when this life ends' : `only if you reach ${realmTitle(s.legacy.highestRealm)}`} <CarryTag thing="vow" />
+                {/* A worked example, and whether this life keeps it (the Foundations audit, 8 Dec 2026). */}
+                <CommitmentExample id={vow.id} />
+                <CommitmentStanding kind="vow" />
               </span>
             </div>
           )}
@@ -121,6 +127,9 @@ export function LegacyPage() {
                 <span className="warning-text">
                   {discipline.rule} Goal: {discipline.goal} {disciplineProgress(s)} <CarryTag thing="discipline" />
                 </span>
+                {/* A worked example, and whether this life still keeps it (the Foundations audit, 8 Dec 2026). */}
+                <CommitmentExample id={discipline.id} />
+                <CommitmentStanding kind="discipline" />
                 <ConfirmButton
                   className="small"
                   question={`Set the discipline of ${discipline.name} down? This life goes on as any other, and its reward is not earned this life.`}

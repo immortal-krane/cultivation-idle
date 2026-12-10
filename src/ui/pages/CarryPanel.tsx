@@ -21,6 +21,7 @@ import { ITEMS } from '../../data/items';
 import { amount } from '../../engine/numText';
 import { duration } from '../format';
 import { useGame } from '../useGame';
+import { CarryFacts } from '../FoundationsCarry'; // the Foundations audit, 8 Dec 2026
 
 export function CarryPanel({ className = '' }: { className?: string }) {
   const s = useGame().state;
@@ -42,6 +43,8 @@ export function CarryPanel({ className = '' }: { className?: string }) {
           <strong>
             <span aria-hidden="true">{PERK_BY_ID[perk].icon}</span> {PERK_BY_ID[perk].name}
           </strong>
+          {/* When it pays, who receives it, when next ready, whether it needs choosing (the Foundations audit, 8 Dec 2026). */}
+          <CarryFacts perk={perk} />
           {now && (
             <span className="text-sm">
               <span className="tag">{now.used ? 'Used this life' : 'Waiting this life'}</span> {now.text}

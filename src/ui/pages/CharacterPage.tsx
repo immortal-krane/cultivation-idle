@@ -13,6 +13,8 @@ import { CHARACTER_NAME_MAX } from '../../engine/systems/character';
 import { LIGHTNING_REFINEMENT_HP_PCT } from '../../engine/modifiers';
 import { ageless } from '../../engine/systems/beyondPath';
 import { StoneLedger } from '../StoneLedger';
+// The Foundations audit, 8 Dec 2026: what years spent cost this life.
+import { BurnStakesLine } from '../BurnStakes';
 import { GearSets } from '../GearSets';
 import { Fragment, useEffect, useState } from 'react';
 import type { GameState } from '../../engine/state';
@@ -1128,6 +1130,8 @@ function LifespanPanel() {
                     {b.name} <span className="warning-text text-xs">· {fmtBar(years)} years, leaving {fmtBar(Math.max(0, Math.floor(pv.leftAfter)))}</span>
                   </span>
                   {running && <span className="jade text-xs">🔥 Burning: {duration(running.remainingSec)} left</span>}
+                  {/* The Foundations audit, 8 Dec 2026: the years in this life's terms, at every detail level. */}
+                  <BurnStakesLine years={years} />
                   <span className="faint text-xs">{b.description}</span>
                   <ModifierList modifiers={b.buff.modifiers} />
                 </span>
@@ -1135,7 +1139,7 @@ function LifespanPanel() {
                   className="small"
                   disabled={!!blocked}
                   title={blocked ?? undefined}
-                  question={`Burn ${fmtBar(years)} years of your life for ${b.buff.name}: ${gives}, for ${duration(pv.durationSec)}? You have ${fmtBar(Math.floor(pv.leftNow))} years left and will have ${fmtBar(Math.floor(pv.leftAfter))}. ${pct(pv.burnedAfter, 1)} of this life will be burned, and the same burn will next cost ${fmtBar(pv.yearsNext)} years.${again}`}
+                  question={<>{`Burn ${fmtBar(years)} years of your life for ${b.buff.name}: ${gives}, for ${duration(pv.durationSec)}? You have ${fmtBar(Math.floor(pv.leftNow))} years left and will have ${fmtBar(Math.floor(pv.leftAfter))}. ${pct(pv.burnedAfter, 1)} of this life will be burned, and the same burn will next cost ${fmtBar(pv.yearsNext)} years.${again}`}<br /><BurnStakesLine years={years} /></>}
                   confirm="Burn them"
                   onConfirm={() => game.burnLife(b.id)}
                 >
@@ -1170,12 +1174,14 @@ function EssenceRow() {
         <span className="faint text-xs">
           {ESSENCE_PER_DRAW} Life Essence, which keeps. Alchemy brews heaven-defying pills of it from level 40. You hold {fmtInt(held)}.
         </span>
+        {/* The Foundations audit, 8 Dec 2026: the years in this life's terms, at every detail level. */}
+        <BurnStakesLine years={years} />
       </span>
       <ConfirmButton
         className="small"
         disabled={!!blocked}
         title={blocked ?? undefined}
-        question={`Draw ${fmtBar(years)} years of your life into ${ESSENCE_PER_DRAW} Life Essence? You have ${fmtBar(leftNow)} years left and will have ${fmtBar(Math.max(0, leftNow - years))}. Like a burn, it makes every later burn dearer.`}
+        question={<>{`Draw ${fmtBar(years)} years of your life into ${ESSENCE_PER_DRAW} Life Essence? You have ${fmtBar(leftNow)} years left and will have ${fmtBar(Math.max(0, leftNow - years))}. Like a burn, it makes every later burn dearer.`}<br /><BurnStakesLine years={years} /></>}
         confirm="Draw them"
         onConfirm={() => game.drawEssence()}
       >
@@ -1199,6 +1205,8 @@ function HourglassRow({ left }: { left: number }) {
           Hourglass of Borrowed Years <span className="warning-text text-xs">· {pv.years} years</span>
         </span>
         {running && <span className="jade text-xs">⏳ Running: {duration(running.remainingSec)} left</span>}
+        {/* The Foundations audit, 8 Dec 2026: the years in this life's terms, at every detail level. */}
+        <BurnStakesLine years={pv.years} />
         <span className="faint text-xs">
           Turned {s.treasures.hourglassLevel} of {HOURGLASS_MAX_LEVEL} times. This turn: +{pv.pct}% cultivation for {duration(pv.durationSec)}
           {pv.level < HOURGLASS_MAX_LEVEL ? ', and it grows stronger' : ' (as strong as it gets)'}. By hand only, and never your last years.
@@ -1209,7 +1217,7 @@ function HourglassRow({ left }: { left: number }) {
         className="small"
         disabled={!!blocked}
         title={blocked ?? undefined}
-        question={`Give ${pv.years} years of your life for +${pv.pct}% cultivation for ${duration(pv.durationSec)}? You will have about ${Math.floor(left - pv.years)} years before your lifespan runs out.${running ? ' It is running now: turning it again only starts it over, it does not stack.' : ''}`}
+        question={<>{`Give ${pv.years} years of your life for +${pv.pct}% cultivation for ${duration(pv.durationSec)}? You will have about ${Math.floor(left - pv.years)} years before your lifespan runs out.${running ? ' It is running now: turning it again only starts it over, it does not stack.' : ''}`}<br /><BurnStakesLine years={pv.years} /></>}
         confirm="Turn it"
         onConfirm={() => game.turnHourglass()}
       >

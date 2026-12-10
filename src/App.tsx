@@ -21,6 +21,7 @@ import { PathGlyph, SkillGlyph, PageGlyph, RealmEmblem } from './ui/art/Art';
 import { BRAND_HAN, CHRONICLE_HAN, NAV_GROUP_HAN } from './ui/han';
 import { OpenGuideContext, PageKeyContext } from './ui/pageKey';
 import { BugReportButton } from './ui/BugReport';
+import { CarriedHere } from './ui/FoundationsCarry'; // the Foundations audit, 8 Dec 2026
 import { FxLayer } from './ui/fx/FxLayer';
 import { PowerTag } from './ui/Power';
 import { GoContext } from './ui/go';
@@ -828,6 +829,8 @@ function PageNotices({ page, setPage }: { page: Page; setPage: (p: Page) => void
       {!own && <RaidWarning onMeet={() => setPage({ id: 'ownSect', meet: true })} />}
       {/* One paragraph, the first time you stand here, saying what this page is for. */}
       {!own && <PageIntro pageKey={pageKey(page)} onGuide={(key) => setPage({ id: 'guide', open: key, asked: Date.now() })} />}
+      {/* What a past life carried in, on the page where it first pays (the Foundations audit, 8 Dec 2026). */}
+      <CarriedHere pageKey={pageKey(page)} />
     </>
   );
 }
