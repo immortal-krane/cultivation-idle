@@ -31,6 +31,8 @@ import { RealmEmblem } from '../art/Art';
 import { activityLabel, attention } from '../attention';
 import { Bar, PageHeader } from '../components';
 import { duration, fmt } from '../format';
+// The Foundations audit, 8 Dec 2026: the starving Gu named, with the time it has.
+import { guWaitingText } from '../../engine/systems/foundationsClarity';
 import { useGo } from '../go';
 import { useGame } from '../useGame';
 import { AwayNote } from '../AwayHeadline';
@@ -124,7 +126,7 @@ function waitingList(game: ReturnType<typeof useGame>): Waiting[] {
   // Ranked by what is lost if it waits (the UI review, 2026-12-09): a town falling, a Gu dying, a
   // challenge taken by default and an answer that runs out first; a reward that keeps comes last.
   add(s.invasion.active !== null && s.action?.type !== 'invasion', 'invasion', 'A town is besieged, and nobody holds its gate', 'combat', 'events-invasions');
-  add(wants.gu, 'gu', 'A Gu is starving: feed it before it dies', 'gu');
+  add(wants.gu, 'gu', guWaitingText(s, duration), 'gu');
   add(wants.martial, 'martial', 'A challenge or a bout waits on the Martial Stage', 'martial');
   add(wants.opportunities, 'opportunities', 'An opportunity waits for your answer', 'opportunities');
   add(wants.companions, 'companions', `${COMPANION_BY_ID[s.companions.ask?.id ?? '']?.name ?? 'Someone you know'} has asked something of you`, 'companions');

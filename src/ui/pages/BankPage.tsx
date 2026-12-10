@@ -1,7 +1,9 @@
 import { DraftNumber } from '../DraftNumber';
 import { QueueHoldLine } from '../QueueHold';
+import { DoseCost, StockLine, UseBasisLine } from '../FoundationsLines'; // the Foundations audit, 8 Dec 2026
 import { KeepUp } from '../KeepUp';
 import { SPECIES_BY_EGG } from '../../data/beasts';
+import { EggFacilityLink } from '../FoundationsNotes'; // the Foundations audit, 8 Dec 2026
 import { eggCheck, incubatorCount } from '../../engine/systems/beasts';
 import { waitSpeed } from '../../engine/systems/daoAbilities';
 import { RestockRuleEditor } from '../Restock';
@@ -45,6 +47,9 @@ import { itemMark } from '../itemMark';
 import { KindMark } from '../KindMark';
 import { WeaponDeedsControl, WeaponNameLine } from './LifeRecord';
 import { roadBlocker } from '../../engine/systems/roads';
+// What a study commits, before it starts (the Foundations audit, 8 Dec 2026).
+import { commitWords } from '../CraftStakes';
+import { studyStakes } from '../../engine/systems/craftStakes';
 import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
 import { compareItems, gradesForSearch, gradeToOpen, itemBaseName, itemMatches, itemName } from '../../data/itemNames';
 import { JunkSaleButton } from '../JunkSale';
@@ -973,6 +978,9 @@ function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; 
           </div>
           <QueueHoldLine itemId={sel.id} />
           <PillPreviewLine itemId={sel.id} />
+          {/* How long the stack lasts, what else spends it, and one use or per hour (the Foundations audit, 8 Dec 2026). */}
+          <StockLine itemId={sel.id} />
+          <UseBasisLine itemId={sel.id} />
           <SplitLine itemId={sel.id} />
           <StudyLine itemId={sel.id} />
           <EggPlace itemId={sel.id} />
@@ -1099,6 +1107,8 @@ function ItemActions({ sel }: { sel: (typeof ITEMS)[string] }) {
           Eat until full
         </button>
       )}
+      {/* A torn page is used up as it is read (the Foundations audit, 8 Dec 2026): said before, never which recipe. */}
+      {sel.road === 'recipe' && !roadBlocker(s, sel.id) && <span className="faint text-xs">Reading it uses up the page at once and teaches one lost recipe you do not know yet.</span>}
       {/* A rare find that opens a road (roadmap stage 46, systems/roads.ts). */}
       {sel.road &&
         (roadBlocker(s, sel.id) ? (
@@ -1294,7 +1304,6 @@ function PillPreviewLine({ itemId }: { itemId: string }) {
   const game = useGame();
   const p = pillPreview(game, itemId);
   if (!p || p.gives.length === 0) return null;
-  const weaker = p.efficacy > 0 ? 1 - p.nextEfficacy / p.efficacy : 0;
   return (
     <div className="col text-sm" style={{ gap: 2 }}>
       <span>
@@ -1303,11 +1312,8 @@ function PillPreviewLine({ itemId }: { itemId: string }) {
       </span>
       {/* Said before the press, from the same check the press makes (inventory.ts, pillRefusal). */}
       {p.refused && <span className="warning-text text-xs">Not taken now: {p.refused}.</span>}
-      <span className="faint text-xs">
-        Toxicity {Math.round(p.toxicityFrom)} → {Math.round(p.toxicityTo)}
-        {p.efficacy < 0.995 ? `; it works at ${Math.round(p.efficacy * 100)}% now` : ''}
-        {weaker > 0.005 ? `; the next one at ${Math.round(p.nextEfficacy * 100)}%` : ''}.
-      </span>
+      {/* The body's toxicity from every pill, apart from resistance to this one (the Foundations audit, 8 Dec 2026). */}
+      <DoseCost itemId={itemId} />
     </div>
   );
 }
@@ -1322,7 +1328,8 @@ function EggPlace({ itemId }: { itemId: string }) {
   const species = SPECIES_BY_EGG[itemId];
   if (!species) return null;
   const count = incubatorCount(s);
-  if (count === 0) return <span className="faint text-xs">Build a Beast Pen in your Cave Abode to incubate eggs.</span>;
+  // No Beast Pen: a way there and back to this egg (the Foundations audit, 8 Dec 2026).
+  if (count === 0) return <EggFacilityLink itemId={itemId} />;
   const check = eggCheck(s, itemId);
   if (!check.ok) return <span className="warning-text text-xs">{check.reason}</span>;
   const free = s.beasts.incubators.slice(0, count).findIndex((inc) => inc === null);
@@ -1339,7 +1346,8 @@ function EggPlace({ itemId }: { itemId: string }) {
   const soonest = Math.min(
     ...s.beasts.incubators.slice(0, count).map((inc) => (inc ? Math.max(0, SPECIES_BY_EGG[inc.eggItem].hatchSec - inc.progressSec) / waitSpeed(s) : Infinity)),
   );
-  return <span className="faint text-xs">Every incubator is busy; the first frees in {duration(soonest)}.</span>;
+  // Busy incubators: a way to them and back (the Foundations audit, 8 Dec 2026).
+  return <EggFacilityLink itemId={itemId} text={`Every incubator is busy; the first frees in ${duration(soonest)}.`} />;
 }
 
 /**
@@ -1395,6 +1403,12 @@ function StudyLine({ itemId }: { itemId: string }) {
       <span className="faint text-xs">
         {why ?? `Either way you understand ${def!.name} as ${STUDY_BATCHES} batches would teach you. Studying gives it back; taking it apart spends it for one of its materials.`}
       </span>
+      {/* What goes on the desk, whether it comes back, and for how long (the Foundations audit, 8 Dec 2026). */}
+      {!why && (
+        <span className="faint text-xs">
+          Study: {commitWords(studyStakes(itemId, 'study'))} Take apart: {commitWords(studyStakes(itemId, 'apart'))}
+        </span>
+      )}
     </div>
   );
 }

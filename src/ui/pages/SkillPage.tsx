@@ -16,7 +16,11 @@ import { bonusChance, canPerform, overflowChance, preserveChances, rareOutputCha
 import { ActivityQueue } from '../ActivityQueue';
 import { jobEstimate, jobName, jobProgress, queuePaused, queueWaiting } from '../../engine/systems/activityQueue';
 import { CraftQueueControl } from '../CardQueue';
+import { RecipeStakes } from '../FoundationsLines'; // the Foundations audit, 8 Dec 2026
 import { BatchPlan } from '../BatchPlan';
+// What a batch surely spends, apart from what may come out (the Foundations audit, 8 Dec 2026).
+import { CraftStakes, commitWords } from '../CraftStakes';
+import { experimentStakes } from '../../engine/systems/craftStakes';
 import { planBatch, runsToHold } from '../../engine/systems/batchPlan';
 import { takeRestore } from '../returnTrip';
 import { levelProgress, MAX_COMPREHENSION, MAX_LEVEL, xpForLevel } from '../../engine/xp';
@@ -50,6 +54,8 @@ import { GearForge } from '../GearForge';
 import { GATHER_TOOLS } from '../../data/gatheringTools';
 import { FavStar } from '../FavStar';
 import { favouritesFirst, isFavourite } from '../../engine/systems/presets';
+// The Foundations audit, 8 Dec 2026: what a gathered material or a caught fish is for.
+import { GatherUse } from '../MaterialUse';
 
 export function SkillPage({ skill }: { skill: SkillId }) {
   const game = useGame();
@@ -620,6 +626,8 @@ function WorkQueue({ skill }: { skill: SkillId }) {
           <span className="muted">of each ingredient</span>
         </label>
       )}
+      {/* Spent for certain, then what may come out (the Foundations audit, 8 Dec 2026). */}
+      {chosen && <CraftStakes actionId={chosen} mode={mode} qty={qty} />}
       {chosen && <BatchPlan actionId={chosen} qty={mode === 'times' ? qty : null} hold={mode === 'until' ? qty : null} keep={hasInputs ? keep : 0} startOpen={!!restore?.back || trackedShort} />}
     </div>
   );
@@ -831,6 +839,8 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
         ))}
       </div>
       )}
+      {/* A pill's gain and cost, a dish's time, a talisman's or disc's terms (the Foundations audit, 8 Dec 2026). */}
+      {!a.fishing && <RecipeStakes itemId={a.outputs[0]?.itemId} />}
       {isQualitySkill(skill) && (
         <span className="detail-3">
           <QualityPreview def={a} />
@@ -860,6 +870,8 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       {card}
       <FavStar fav={`recipe:${a.id}`} name={a.name} />
       <OtherWays a={a} />
+      {/* What a gathered material or a caught fish is for (the Foundations audit, 8 Dec 2026). */}
+      <GatherUse a={a} />
     </div>
   );
   const queueIt = <CraftQueueControl actionId={a.id} />;
@@ -1075,7 +1087,10 @@ function ExperimentPanel({ skill }: { skill: SkillId }) {
           <button className="small" disabled={!pick || !!experimentBlocker(s, skill, pick)} onClick={() => game.experiment(skill, pick)}>
             Experiment
           </button>
-          <span className="faint text-xs">One is spent, whatever comes of it.</span>
+          <span className="faint text-xs">
+            {/* What goes in and whether it comes back, before you try it (the Foundations audit, 8 Dec 2026). Never says what it opens. */}
+            {pick && ITEMS[pick] ? commitWords(experimentStakes(pick)) : 'One is spent, whatever comes of it.'}
+          </span>
         </div>
       )}
     </section>

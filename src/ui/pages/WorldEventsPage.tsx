@@ -1,6 +1,7 @@
 import { chancePct } from '../oddsText';
 import { useMemo, useState } from 'react';
 import { RemindMe } from '../RemindMe';
+import { PuppetPostNote } from '../FoundationsNotes'; // the Foundations audit, 8 Dec 2026
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
@@ -210,6 +211,8 @@ function GateWarden() {
           ))}
         </select>
       </label>
+      {/* Who stands here, what changing it costs, and where your other combat puppets are (the Foundations audit, 8 Dec 2026). */}
+      <PuppetPostNote post={{ kind: 'gate' }} />
       {who && (
         <span className="faint text-xs">
           The {name(who)} leaves your ring and fights the invaders&rsquo; leader with its own strength when the time runs out. Held this way, the town pays {Math.round(WARDEN_PURSE * 100)}% of

@@ -30,6 +30,8 @@ import { duration, fmt, fmtInt } from '../format';
 import { useGame } from '../useGame';
 import { haveForCost } from '../../engine/systems/inventory';
 import { JumpLinks } from '../JumpLinks';
+// The Foundations audit, 8 Dec 2026.
+import { GuLarderPanel } from '../FoundationsClarity';
 
 /** In-game days as the real time they take: a Gu eats once an in-game day, which is four real minutes. */
 const realTime = (days: number) => duration(days * DAY_REAL_SEC);
@@ -77,6 +79,8 @@ export function GuPage() {
           {tab === 'held' && (
             <>
               <div id="gu-held" tabIndex={-1} className="jump-target">
+                {/* Food left in real time, ordinary and protected Gu apart (the Foundations audit, 8 Dec 2026). */}
+                <GuLarderPanel />
                 <Held />
               </div>
               <div id="gu-moves" tabIndex={-1} className="jump-target">

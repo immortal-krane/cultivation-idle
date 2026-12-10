@@ -16,6 +16,7 @@ import {
 } from '../engine/systems/autoBuffs';
 import { resistanceOf } from '../engine/systems/resistance';
 import { useGame } from './useGame';
+import { StockLine } from './FoundationsLines'; // the Foundations audit, 8 Dec 2026
 
 /** The colour each status reads in, always beside its words (DESIGN.md: colour never alone). */
 const STATUS_CLASS: Record<AutoBuffStatusKind, string> = {
@@ -104,6 +105,12 @@ export function KeepUp({ itemId, showName = false }: { itemId: string; showName?
         {!showName && (on || full) && <KeepUpCount />}
       </span>
       {on && canPauseAutoBuff(itemId) && <PauseSetting itemId={itemId} />}
+      {/* How long the stock lasts kept up, and what else spends it (the Foundations audit, 8 Dec 2026). */}
+      {on && (
+        <span style={{ paddingLeft: 22 }}>
+          <StockLine itemId={itemId} except="keepUp" />
+        </span>
+      )}
     </span>
   );
 }

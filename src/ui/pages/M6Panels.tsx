@@ -1,6 +1,7 @@
 import { RACE_NUMBERS, raceOf } from '../../data/races';
 import { packMoveOf, packMoveText, packmateBlocker, packStep } from '../../engine/systems/races';
 import { IdleHour } from '../IdleHour';
+import { PuppetPostNote } from '../FoundationsNotes'; // the Foundations audit, 8 Dec 2026
 import { beastKey } from '../../engine/systems/natures';
 import { useEffect, useRef, useState } from 'react';
 import { CarryTag } from '../CarryTag';
@@ -1138,6 +1139,8 @@ function WorkerSlot({ index }: { index: number }) {
           ))}
         </SteadySelect>
         {chosen && says(chosen)}
+        {/* None in the ring: where the rest are working (the Foundations audit, 8 Dec 2026). */}
+        {workers.length === 0 && <PuppetPostNote post={{ kind: 'worker', slot: index }} />}
         {/* Set in the slot, its professions are a choice of their own; before that they are only named. */}
         {chosen?.skills?.length ? <span className="faint text-xs">Can work at: {chosen.skills.map((k) => SKILLS[k].name).join(', ')}</span> : null}
         {/* The press says what goes where (the UI review, 2026-12-09): every slot's read "Install". */}
@@ -1276,6 +1279,8 @@ function CombatPuppetSlot({ index }: { index: number }) {
           ))}
         </SteadySelect>
         {chosen && says(chosen)}
+        {/* Where your other combat puppets stand (the Foundations audit, 8 Dec 2026). */}
+        <PuppetPostNote post={{ kind: 'beside', slot: index }} />
         <button className="small primary" disabled={!chosen} onClick={() => { game.setCombatPuppet(choice, index); setChoice(''); }}>
           {chosen ? `Set ${itemName(choice)} as ${name}` : 'Install'}
         </button>
@@ -1288,6 +1293,8 @@ function CombatPuppetSlot({ index }: { index: number }) {
         {active.icon} {active.name}
       </strong>
       {says(active)}
+      {/* What taking it off costs, and where the others stand (the Foundations audit, 8 Dec 2026). */}
+      <PuppetPostNote post={{ kind: 'beside', slot: index }} />
       <button className="small danger" onClick={() => game.setCombatPuppet(null, index)}>
         Remove puppet
       </button>

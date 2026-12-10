@@ -2,6 +2,9 @@ import { PROPERTIES, REFINED_BY_ID } from '../../data/refined';
 import { CANOPY_PCT, DEEP_ROOTED_STAGE, FERTILISERS, GARDEN_TOP_FROM, ROOT_HERB_HELD, SOULSHADE_STAGE, TREE_STAGES, WORLDROOT_SPECS, WORLDROOT_STAGE } from '../../data/garden';
 import { bestFertiliser, fertiliserName, fertiliserYield, gardenFull, gardenTopYield, treeGrowth, treePlanted, treeStage, canopyShade, rootCrop, rootHarvestQty, rootHerbBlocker, worldrootBlocker, worldrootSpec } from '../../engine/systems/garden';
 import { refinedFor } from '../../engine/systems/refined';
+import { workedInNow } from '../../engine/systems/craftStakes'; // the Foundations audit, 8 Dec 2026
+// The Foundations audit, 8 Dec 2026: the next harvest and what a field's fertiliser does.
+import { FertiliserNote, NextHarvestLine } from '../MaterialUse';
 import { fieldsHalted, weatherFarmingMult, weatherNow } from '../../engine/systems/weather';
 import { isGatherTool, toolBonusWords } from '../../data/gatheringTools';
 import { roomFor } from '../../engine/supporter';
@@ -22,6 +25,8 @@ import { roomLevel } from '../../engine/systems/abode';
 import { formationOf, formationSlotCount, upkeepPerHour } from '../../engine/systems/formations';
 import { Bar, ConfirmButton, ModifierList, SteadySelect } from '../components';
 import { duration, fmt, pct, signed } from '../format';
+// The Foundations audit, 8 Dec 2026: today's reading said on the craft it moves.
+import { ReadingOnCraftLine } from '../FoundationsClarity';
 import { useGame } from '../useGame';
 import './cultivation.css';
 import { CloseMark } from '../CloseMark';
@@ -246,6 +251,11 @@ function WorkedIn({ skill }: { skill: SkillId }) {
           ? `One ${r.name} a batch while you hold any${PROPERTIES[r.property].forges && Object.keys(PROPERTIES[r.property].forges).length ? `, and ${PROPERTIES[r.property].what}, forged at a band from your level` : ''}. With none left, batches go on as before.`
           : 'A refined material made at another craft, spent one a batch for a finer one.'}
       </span>
+      {/* The batch it goes into now, named (the Foundations audit, 8 Dec 2026). */}
+      {(() => {
+        const now = workedInNow(s, skill);
+        return now ? <span className="faint text-xs">Your {now.batch} batch under way takes one {now.material} as it comes out.</span> : null;
+      })()}
     </>
   );
 }
@@ -274,6 +284,7 @@ export function QualityPreview({ def }: { def: SkillActionDef }) {
         </>
       )}
       {protectedBatch ? <> · {protectedNote}</> : ruin > 0 && <span className="danger-text"> · {pct(ruin)} ruin</span>}
+      <ReadingOnCraftLine def={def} gradeNames={grades.map((g) => g.name)} />
     </div>
   );
 }
@@ -337,6 +348,8 @@ export function PlotCard({ index }: { index: number }) {
         {plot.fertilized && <span className="tag">{fertiliserName(plot.fertilizer ?? FERTILIZER)}</span>}
       </div>
       {s.farming.auto && !plot.fertilized && !bestFertiliser(s, crop) && <span className="faint text-xs">Growing without fertiliser: none left to put on it.</span>}
+      {/* What its fertiliser does for this crop (the Foundations audit, 8 Dec 2026). */}
+      <FertiliserNote index={index} />
       <Bar kind="gold" value={plot.growthSec} max={target} label={ready ? 'Ready' : duration(remaining)} />
       <div className="row wrap">
         {ready && (
@@ -456,6 +469,8 @@ export function FarmPanel() {
           weatherFarmingMult(s) > 1 && <div className="jade text-sm">{weatherNow(s).effect.icon} {weatherNow(s).effect.words}</div>
         )}
         <PlantEmpty />
+        {/* What comes in next, and when (the Foundations audit, 8 Dec 2026). */}
+        <NextHarvestLine />
         {/* The plots by what they want of you (the UI review, 2026-12-09): ripe ones to harvest, empty
             ones to sow, then those growing, then those not yet open. Each keeps its own number. */}
         {(() => {
@@ -560,6 +575,8 @@ function FormationSlot({ index }: { index: number }) {
   const says = (f: NonNullable<typeof def>) => (
     <>
       <div className="faint text-xs">{f.description}</div>
+      {/* Per hour, not one use (the Foundations audit, 8 Dec 2026). */}
+      <span className="faint text-xs">Held while set, paid by the hour:</span>
       <ModifierList modifiers={f.modifiers} />
       <span className="faint text-xs">Upkeep 💠 {fmt(f.upkeepPerHour)}/hour</span>
     </>

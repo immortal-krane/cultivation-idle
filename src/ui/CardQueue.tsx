@@ -8,6 +8,7 @@ import { dropOdds, lootDoubling } from '../engine/systems/combat';
 import { haveForCost } from '../engine/systems/inventory';
 import { about } from './format';
 import { BatchPlan } from './BatchPlan';
+import { CraftStakes } from './CraftStakes'; // the Foundations audit, 8 Dec 2026
 import { DraftNumber } from './DraftNumber';
 import { takeRestore } from './returnTrip';
 import { useGame } from './useGame';
@@ -185,6 +186,8 @@ export function CraftQueueControl({ actionId }: { actionId: string }) {
         )}
       </div>
       {/* With ingredients: the plan shows what is held, what the queue ahead will leave, and queues it all or nothing. */}
+      {/* Spent for certain, then what may come out (the Foundations audit, 8 Dec 2026). */}
+      {valid && <CraftStakes actionId={actionId} mode="times" qty={qty} />}
       {def.inputs.length > 0 && valid && <BatchPlan actionId={actionId} qty={qty} hold={null} startOpen where="card" />}
     </div>
   );

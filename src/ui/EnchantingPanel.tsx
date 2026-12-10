@@ -9,6 +9,7 @@ import { gatherToolBonus, GLYPH_HOLDERS, inscribeBlocker, slotGlyphs, socketCoun
 import { itemCount } from '../engine/systems/inventory';
 import { ConfirmButton, ModifierList } from './components';
 import { ToolRow } from './pages/ArtisanPanels';
+import { ImprovementHomes } from './FoundationsNotes'; // the Foundations audit, 8 Dec 2026
 import { useGame } from './useGame';
 
 const HOLDER_LABEL: Record<GlyphHolder, string> = { weapon: 'Weapon', robe: 'Robe', treasure: 'Treasure', axe: 'Axe', pickaxe: 'Pickaxe', sickle: 'Sickle', leash: 'Leash', board: 'Divining board', hoe: 'Spirit hoe', stylus: 'Stylus', rod: 'Fishing rod' };
@@ -26,6 +27,8 @@ export function EnchantingPanel() {
         Each gear slot and gathering tool has {sockets} sockets{sockets < 3 ? `, and a third at Enchanting ${THIRD_SOCKET_LEVEL}` : ''}. A glyph
         stays where you set it, whatever you wear or hold there, and one of each kind goes in each. Setting a glyph over another loses the old one.
       </p>
+      {/* The piece's or the slot's, slot by slot (the Foundations audit, 8 Dec 2026). */}
+      <ImprovementHomes />
       {[
         { label: 'Gear', holders: GLYPH_HOLDERS.filter((h) => !isTool(h)) },
         { label: 'Gathering tools', holders: GLYPH_HOLDERS.filter(isTool) },

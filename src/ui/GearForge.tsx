@@ -11,6 +11,7 @@ import { skillLevel } from '../engine/systems/skills';
 import { ConfirmButton, ModifierList } from './components';
 import { describeModifier, fmt } from './format';
 import { useGame } from './useGame';
+import { ImprovementHomes } from './FoundationsNotes'; // the Foundations audit, 8 Dec 2026
 
 // The forge's gear work (players, 2026-11-21; engine/systems/gearForge.ts): choose a stat by the
 // material you bring, see the range your Forging level reaches before you spend anything, forge
@@ -36,6 +37,8 @@ export function GearForge() {
         bands {BAND_NAMES[lo]} to {BAND_NAMES[hi]} ({Math.round(BAND_SHARE[lo] * 100)}% to {Math.round(BAND_SHARE[hi] * 100)}% of the material&rsquo;s best),
         rolled evenly. One stat or trait to a piece: forging again replaces it. Runes (+15) stay with the slot as always.
       </span>
+      {/* What you wear now, slot by slot: the piece's or the slot's (the Foundations audit, 8 Dec 2026). */}
+      <ImprovementHomes />
       {gear.length === 0 ? (
         <span className="muted text-sm">No gear in your Storage Ring. What you wear is not worked here; take it off first.</span>
       ) : (

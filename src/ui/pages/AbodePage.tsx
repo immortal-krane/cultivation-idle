@@ -1,4 +1,5 @@
 import { DiscipleReturn } from './CarryPanel';
+import { PuppetPostNote } from '../FoundationsNotes'; // the Foundations audit, 8 Dec 2026
 import { chancePct } from '../oddsText';
 import { masked } from '../../engine/systems/maskFace';
 import { InnerWorldPanel, OwnTownPanel } from '../Arcs';
@@ -32,6 +33,9 @@ import {
 import { formationSlotCount } from '../../engine/systems/formations';
 import { AGEING_BY_ID, AGEINGS } from '../../data/ageing';
 import { ageingBlocker, ageingSlots, ageingStage, moonBlades } from '../../engine/systems/ageing';
+// What leaving something commits, before it is left (the Foundations audit, 8 Dec 2026).
+import { ageingStakes } from '../../engine/systems/craftStakes';
+import { commitWords } from '../CraftStakes';
 import { FISH } from '../../data/fishing';
 import { pondBlocker, pondBreedSec, pondBrood, pondMax, pondOpen } from '../../engine/systems/fishing';
 import { ITEMS } from '../../data/items';
@@ -153,7 +157,8 @@ function RoomCard({ room }: { room: RoomDef }) {
   const check = roomUpgradeCheck(s, room.id);
 
   return (
-    <div className={`card ${level > 0 ? 'active' : ''}`}>
+    // data-focus: an egg with no Beast Pen goes straight to its card (the Foundations audit, 8 Dec 2026).
+    <div className={`card ${level > 0 ? 'active' : ''}`} data-focus={`room:${room.id}`}>
       <div className="spread">
         <strong>
           {room.icon} {room.name}
@@ -319,6 +324,8 @@ function RaidAnswerer() {
           ))}
         </select>
       </label>
+      {/* Who stands here, what changing it costs, and where your other combat puppets are (the Foundations audit, 8 Dec 2026). */}
+      <PuppetPostNote post={{ kind: 'abode' }} />
       {who && (
         <span className="faint text-xs">
           {who === ANSWER_SELF ? 'You fight their leader as if you had gone home, unless you are on the road.' : `The ${name(who)} stays at home and fights their leader with its own strength. It does not also fight beside you.`}
@@ -440,6 +447,11 @@ function AgeingPanel() {
                 {def.description} {def.stages.map((st) => `${st.hours}${def.nightOnly ? ' night' : ''} h: ${st.words}`).join(' · ')}.{why ? ` ${why}` : ''}
               </span>
             )}
+            {/* What leaves the ring, and what comes back if taken out early (the Foundations audit, 8 Dec 2026). */}
+            {(() => {
+              const c = def ? ageingStakes(id, blade || undefined) : null;
+              return c ? <span className="faint text-xs">{commitWords(c)}</span> : null;
+            })()}
           </div>
         );
       })}

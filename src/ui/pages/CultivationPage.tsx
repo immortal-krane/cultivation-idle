@@ -75,6 +75,8 @@ import { activityLabel } from '../attention';
 import { focusOnPage } from '../focus';
 import { DailyFortune } from '../DailyFortune';
 import { duration, fmt, fmtBar, fmtInt, pct } from '../format';
+// The Foundations audit, 8 Dec 2026: today's reading said in the breakthrough's own chance.
+import { ReadingOnBreakthroughLine } from '../FoundationsClarity';
 import { StatSum, SumRows } from '../StatSum';
 import { ownKey } from '../shortcuts';
 import { useGame } from '../useGame';
@@ -89,6 +91,7 @@ import { StatsAsk } from '../StatsField';
 import { BeyondHeaven } from '../BeyondHeaven';
 import { ImmortalPowers } from '../ImmortalPowers';
 import { pillEffects } from '../pillEffects';
+import { DoseCost } from '../FoundationsLines'; // the Foundations audit, 8 Dec 2026
 import './cultivation.css';
 import './seat.css';
 import { FavStar } from '../FavStar';
@@ -1113,6 +1116,7 @@ function BreakthroughPanel({ onStorm }: { onStorm?: () => void }) {
         <span className="gold text-xl" style={{ fontWeight: 600 }}>{chancePct(preview.chance)}</span>
       </div>
       {capLine(preview) && <div className="muted text-sm">{capLine(preview)}</div>}
+      <ReadingOnBreakthroughLine />
       {/* What bars the attempt, said apart from what only betters it (the Foundations audit, 8 Dec 2026). */}
       <div className="muted text-xs">Needed before you can try</div>
       <ul className="req-list">
@@ -1821,6 +1825,8 @@ function PillsPanel() {
                 <ToxicityTag value={fx.toxicity} />
                 {fx.efficacy < 0.995 && <span className="warning-text"> · works at {Math.round(fx.efficacy * 100)}% now (toxicity or resistance)</span>}
               </span>
+              {/* What another costs: body toxicity apart from resistance to this pill (the Foundations audit, 8 Dec 2026). */}
+              <DoseCost itemId={id} compact />
             </span>
             <span className="row" style={{ gap: 6 }}>
               <button className="small" onClick={() => game.usePill(id)}>

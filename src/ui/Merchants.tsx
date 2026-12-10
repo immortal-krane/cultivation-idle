@@ -7,6 +7,8 @@ import { ConfirmButton, SteadySelect } from './components';
 import { WithCompare } from './Comparison';
 import { allMerchants, merchantBlocker, merchantsHere, merchantStock, type MerchantWhere, introduced } from '../engine/systems/merchants';
 import { duration, fmtInt } from './format';
+// The Foundations audit, 8 Dec 2026: a standing order's terms in plain numbers.
+import { OrderQuoteLine } from './FoundationsClarity';
 import { useGame } from './useGame';
 import { CodexTick, UpgradeTag } from './ItemTip';
 import { useRecordSpend } from './purseTally';
@@ -130,6 +132,7 @@ function StandingOrder() {
           <span>
             {ITEMS[order.itemId].icon} {orderPerDay(order.itemId)} {ITEMS[order.itemId].name} a day · {fmtInt(orderFee(order.itemId))} stones a month
           </span>
+          <OrderQuoteLine itemId={order.itemId} />
           {order.lapsed ? (
             <span className="warning-text">Lapsed: a month’s fee could not be paid. Nothing comes until you take it up again.</span>
           ) : order.ends ? (
@@ -170,6 +173,7 @@ function StandingOrder() {
             Place the order
           </button>
           {why && <span className="faint text-xs">{why}</span>}
+          {pick && <OrderQuoteLine itemId={pick} />}
         </div>
       )}
     </section>
