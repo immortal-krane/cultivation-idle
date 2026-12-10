@@ -17,6 +17,7 @@ import { ActivityQueue } from '../ActivityQueue';
 import { jobEstimate, jobName, jobProgress, queuePaused, queueWaiting } from '../../engine/systems/activityQueue';
 import { CraftQueueControl } from '../CardQueue';
 import { RecipeStakes } from '../FoundationsLines'; // the Foundations audit, 8 Dec 2026
+import { ActionSkyLine } from '../SeasonNow'; // the season or hour on a gathering card (the Foundations audit, 8 Dec 2026)
 import { BatchPlan } from '../BatchPlan';
 // What a batch surely spends, apart from what may come out (the Foundations audit, 8 Dec 2026).
 import { CraftStakes, commitWords } from '../CraftStakes';
@@ -841,6 +842,8 @@ function ActionCard({ skill, action: a }: { skill: SkillId; action: SkillActionD
       )}
       {/* A pill's gain and cost, a dish's time, a talisman's or disc's terms (the Foundations audit, 8 Dec 2026). */}
       {!a.fishing && <RecipeStakes itemId={a.outputs[0]?.itemId} />}
+      {/* The one season, hour or era bonus on this gathering, and when it ends (the Foundations audit, 8 Dec 2026). */}
+      {def.kind === 'gathering' && <ActionSkyLine action={a} />}
       {isQualitySkill(skill) && (
         <span className="detail-3">
           <QualityPreview def={a} />

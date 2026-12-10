@@ -1,4 +1,5 @@
 import { TownAnswers } from '../Renown';
+import { OnFootNote } from '../OnFootNotes'; // the Foundations audit, 8 Dec 2026
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { rememberPlace } from '../recentPlaces';
 import { TOWN_VIEW_SPOTS } from '../../data/townView';
@@ -28,7 +29,9 @@ import { MarketVenue, RestaurantVenue, TeahouseVenue } from './SettlementPanel';
 import { fmtInt } from '../format';
 import { RequestBoard, TerrorPanel } from '../Wilds';
 import { BelowPanel, GravesPanel, MasterPanel } from '../Finds';
+import { TravelStakesLine } from '../TravelStakes'; // the Foundations audit, 8 Dec 2026
 import { KingdomPanel } from '../Arcs';
+import { PlaceDeeds } from '../FoundationsWorld'; // the Foundations audit, 8 Dec 2026
 
 /**
  * A place on the world map, opened in front of it.
@@ -197,11 +200,15 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
               🚶 Walk here
             </button>
           )}
+          {/* What only the walk offers, and where leaving returns you (the Foundations audit, 8 Dec 2026). */}
+          {walkOn && mapLayerOf(regionId) === 'mortal' && <OnFootNote place="walk" />}
         </div>
       ) : travelling ? (
         <OnTheRoad />
       ) : (
         <section className="panel col stack-2">
+          {/* Arrival, danger and what takes you there, before you go (the Foundations audit, 8 Dec 2026). */}
+          <TravelStakesLine regionId={regionId} />
           {route ? (
             <RouteThere regionId={regionId} route={route} onDone={onClose} />
           ) : (
@@ -314,6 +321,8 @@ function RegionSheet({ regionId, onClose, onGo }: { regionId: string; onClose: (
       {known && <MasterPanel regionId={regionId} />}
       {/* Its kingdom and throne (roadmap stage 57, Release 4). */}
       {known && <KingdomPanel regionId={regionId} />}
+      {/* What your deeds changed here (the Foundations audit, 8 Dec 2026). */}
+      {known && <PlaceDeeds regionId={regionId} />}
       <GravesPanel regionId={regionId} />
 
       {/* What the land gives, which is the reason to walk here at all. */}

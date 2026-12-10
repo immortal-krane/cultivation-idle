@@ -2,6 +2,7 @@ import { chancePct } from '../oddsText';
 import { useMemo, useState } from 'react';
 import { RemindMe } from '../RemindMe';
 import { PuppetPostNote } from '../FoundationsNotes'; // the Foundations audit, 8 Dec 2026
+import { RealmExitNote } from '../RealmExit'; // the Foundations audit, 8 Dec 2026
 import { ITEMS } from '../../data/items';
 import { realmTitle } from '../../data/realms';
 import { RIVAL_BY_ID } from '../../data/rivals';
@@ -22,6 +23,7 @@ import { attemptsLeft, currentWorldBoss, playerShare, rewardTier } from '../../e
 import { Bar, PageTabs, ReadyButton, RealClock } from '../components';
 import { beforeLeavingRealm } from '../../engine/systems/beforeYouGo';
 import { InvasionPanel } from '../InvasionPanel';
+import { InvasionLabels, WorldBossLabels } from '../FoundationsWorld'; // the Foundations audit, 8 Dec 2026
 import { townWarden, WARDEN_PURSE } from '../../engine/systems/invasion';
 import { answerPuppets, puppetDuelStats } from '../../engine/systems/abode';
 import { PUPPET_BY_ITEM } from '../../data/puppets';
@@ -171,7 +173,13 @@ function Invasions() {
   return (
     <>
       {s.invasion.active ? (
-        <InvasionPanel />
+        <>
+          <InvasionPanel />
+          {/* Who attacks, your tries, that it is yours alone, and the claim rule (the Foundations audit, 8 Dec 2026). */}
+          <section className="panel col mb-4" aria-label="This siege at a glance">
+            <InvasionLabels />
+          </section>
+        </>
       ) : (
         <div className="panel col mb-4">
           <span className="muted text-sm">
@@ -453,6 +461,8 @@ function RunPanel() {
           <div className="faint text-xs">
             Supplies: {run.supplies} / {SUPPLY_USES} uses of {s.autoHeal.itemId ? ITEMS[s.autoHeal.itemId].name : 'your auto-heal item (none set)'}
           </div>
+          {/* Last safe exit, time left, what leaving gives up (the Foundations audit, 8 Dec 2026). */}
+          <RealmExitNote />
         </section>
 
         <section className="panel col">
@@ -537,6 +547,8 @@ function WorldBoss() {
         </div>
         <div className="muted">{def.description}</div>
         <Bar kind="hp" tall value={wb.hp} max={wb.maxHp} label={slain ? 'Slain' : `${fmt(wb.hp)} / ${fmt(wb.maxHp)}`} />
+        {/* Who is fought, your assaults, everyone's progress and the claim rule (the Foundations audit, 8 Dec 2026). */}
+        <WorldBossLabels />
         <div className="faint text-xs detail-2">
           Other cultivators wear it down by {WORLD_DAMAGE_PCT_PER_HOUR}% of its vitality every hour. Each assault lasts up to {WORLD_BOSS_ASSAULT_SEC} seconds, or
           until it smashes you aside.

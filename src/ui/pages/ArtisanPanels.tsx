@@ -6,6 +6,7 @@ import { workedInNow } from '../../engine/systems/craftStakes'; // the Foundatio
 // The Foundations audit, 8 Dec 2026: the next harvest and what a field's fertiliser does.
 import { FertiliserNote, NextHarvestLine } from '../MaterialUse';
 import { fieldsHalted, weatherFarmingMult, weatherNow } from '../../engine/systems/weather';
+import { FieldsSkyEnds } from '../SeasonNow'; // the Foundations audit, 8 Dec 2026
 import { isGatherTool, toolBonusWords } from '../../data/gatheringTools';
 import { roomFor } from '../../engine/supporter';
 import { compareItems, itemName } from '../../data/itemNames';
@@ -468,6 +469,8 @@ export function FarmPanel() {
         ) : (
           weatherFarmingMult(s) > 1 && <div className="jade text-sm">{weatherNow(s).effect.icon} {weatherNow(s).effect.words}</div>
         )}
+        {/* How long winter or the rain lasts (the Foundations audit, 8 Dec 2026). */}
+        <FieldsSkyEnds />
         <PlantEmpty />
         {/* What comes in next, and when (the Foundations audit, 8 Dec 2026). */}
         <NextHarvestLine />

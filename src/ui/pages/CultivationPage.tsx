@@ -1,4 +1,6 @@
 import { WallGaveBack } from './CarryPanel';
+import { CultivationSkyLine } from '../SeasonNow'; // the Foundations audit, 8 Dec 2026
+import { ON_FOOT } from '../OnFootNotes'; // the Foundations audit, 8 Dec 2026
 import { usableSources } from '../../engine/systems/codex';
 import { keyed } from '../keys';
 import { AtYourSide, CoreSteadyChoice, GuardCard } from '../BreakthroughCircle';
@@ -727,6 +729,8 @@ function SeatBase() {
       <FlawControls />
 
       {/* Folded, so it costs nothing to show at the standard level of detail as well as the full. */}
+      {/* The one hour, season or weather bonus on cultivation, and when it ends (the Foundations audit, 8 Dec 2026). */}
+      <CultivationSkyLine />
       {/* Shown at every level of detail: the seat's qi/s and the Overview both lead here. */}
       <details className="cult-speed">
         <summary className="muted text-sm" style={{ cursor: 'pointer' }}>Cultivation speed breakdown</summary>
@@ -1237,6 +1241,8 @@ function StormChoices({ inPerson, ready, active, onStorm }: { inPerson: boolean;
           <div className="faint text-xs">
             The storm comes down on you out in the world. Each bolt marks the ground first: get out from under the mark and it only
             grazes you, {Math.round(GRAZE * 100)}% weaker. Your Dao companion will take one bolt that would break you. Walk away and the rest strikes in full.
+            {/* the Foundations audit, 8 Dec 2026: where the storm ends you. */}
+            {' '}{ON_FOOT.storm.back}
           </div>
         </div>
       )}

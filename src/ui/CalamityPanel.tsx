@@ -7,6 +7,7 @@ import { collect } from '../platform/receipts';
 import { session } from '../platform/session';
 import { useSession } from './auth/useSession';
 import { Bar } from './components';
+import { CalamityLabels } from './FoundationsWorld'; // the Foundations audit, 8 Dec 2026
 import { duration, fmt } from './format';
 import { useGame } from './useGame';
 
@@ -112,6 +113,8 @@ export function CalamityPanel({ habit }: { habit: (h: 'venomTide' | 'stoneShell'
           Every player fights this one foe together; these are real cultivators. Each strike lasts up to {CALAMITY_STRIKE_SEC} seconds against its form at your own realm, and counts the
           share of that vitality you take, so every realm counts the same.
         </div>
+        {/* Who is fought, your strikes, everyone's progress and the claim rule (the Foundations audit, 8 Dec 2026). */}
+        <CalamityLabels standing={t} formName={form.name} />
         {habit(form.habit)}
 
         {t.to_claim ? (

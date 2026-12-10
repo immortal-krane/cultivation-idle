@@ -1,4 +1,5 @@
 import { chancePct } from '../oddsText';
+import { OnFootNote } from '../OnFootNotes'; // the Foundations audit, 8 Dec 2026
 import { Fragment, lazy, useState } from 'react';
 import { campaignBlocker, campaignMight, campaignOdds, lowerRealmsShut, outerRoom, realmDefence, SCRIPTURE_EVERY, workedRealms } from '../../engine/systems/lowerRealms';
 import { OUTER_BANDS, LOWER_REALMS_TOTAL } from '../../data/lowerRealms';
@@ -259,6 +260,8 @@ function RunSect({ meet, onMet }: { meet: boolean; onMet?: () => void }) {
             {sect.raid && sect.raid.endsAt === null ? '⚔️ Meet the raiders at the gate' : '🏯 Walk your sect'}
           </button>
         )}
+        {/* the Foundations audit, 8 Dec 2026: what only the sect walk offers, and where leaving returns you. */}
+        {walkOn && <OnFootNote place="sect" />}
       </PageHeader>
       {walking && walkOn && (
         <LoadingThree label={`Walking up to ${sect.name}…`} onReturn={() => setWalked(false)}>

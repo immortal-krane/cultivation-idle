@@ -1,5 +1,7 @@
 import { DiscipleReturn } from './CarryPanel';
+import { OnFootNote } from '../OnFootNotes'; // the Foundations audit, 8 Dec 2026
 import { PuppetPostNote } from '../FoundationsNotes'; // the Foundations audit, 8 Dec 2026
+import { RoomNextLine } from '../RoomNextLine'; // what a room's next level opens (the Foundations audit, 8 Dec 2026)
 import { chancePct } from '../oddsText';
 import { masked } from '../../engine/systems/maskFace';
 import { InnerWorldPanel, OwnTownPanel } from '../Arcs';
@@ -94,6 +96,8 @@ export function AbodePage() {
             Enter your abode
           </button>
         )}
+        {/* the Foundations audit, 8 Dec 2026: what only the rooms in 3D offer, and where leaving returns you. */}
+        {walkOn && <OnFootNote place="abode" />}
         <span className="faint text-sm">
           Rooms can reach level {roomCap(s, ROOMS.find((r) => r.id !== 'spiritVein')!)} here (Spirit Vein {roomCap(s, ROOMS.find((r) => r.id === 'spiritVein')!)}). {formationSlotCount(s)} formation slot(s) active.
         </span>
@@ -193,6 +197,8 @@ function RoomCard({ room }: { room: RoomDef }) {
           ))}
         </div>
       )}
+      {/* What the next level opens, tied to what waits on it (the Foundations audit, 8 Dec 2026). */}
+      <RoomNextLine id={room.id} />
       {check.cost && level < room.maxLevel && (
         <div>
           <span className={`item-qty ${s.spiritStones < check.cost.stones ? 'short' : ''}`}>💠 {fmt(check.cost.stones)}</span>

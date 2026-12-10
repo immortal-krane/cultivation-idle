@@ -29,6 +29,8 @@ import { ConfirmButton, ModifierList, PageHeader, ToxicityTag } from '../compone
 import { duration, fmt, pct } from '../format';
 import { APART_SEC, STUDY_BATCHES, STUDY_SEC, studiedRecipe, studyBlocker, studyLeft } from '../../engine/systems/study';
 import { sellValue } from '../../engine/systems/unions';
+// Where an item sells best that you know of (the Foundations audit, 8 Dec 2026).
+import { SaleRouteLine } from '../SaleRoute';
 import { useGame } from '../useGame';
 import { setRingView, useRingView } from '../ringView';
 import './ring.css';
@@ -976,6 +978,8 @@ function ItemDetail({ held, selId, setGrade, open, onClose }: { held: string[]; 
               💠 <Num n={sellValue(s, sel.id)} />
             </span>
           </div>
+          {/* The nearest known market and the road there (the Foundations audit, 8 Dec 2026). */}
+          <SaleRouteLine itemId={sel.id} />
           <QueueHoldLine itemId={sel.id} />
           <PillPreviewLine itemId={sel.id} />
           {/* How long the stack lasts, what else spends it, and one use or per hour (the Foundations audit, 8 Dec 2026). */}

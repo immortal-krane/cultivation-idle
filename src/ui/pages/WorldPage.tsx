@@ -1,4 +1,5 @@
 import { TallyExchange } from '../TallyExchange';
+import { ON_FOOT } from '../OnFootNotes'; // the Foundations audit, 8 Dec 2026
 import { recentPlaces } from '../recentPlaces';
 import { regionName as placeName } from '../../engine/systems/map';
 import { lazy, useEffect, useState } from 'react';
@@ -22,6 +23,7 @@ import { MerchantRounds } from '../Merchants';
 import { useGame } from '../useGame';
 import { CursePanel } from '../CursePanel';
 import { OnTheRoads } from '../Wilds';
+import { FieldClueLine } from '../TravelStakes'; // the Foundations audit, 8 Dec 2026
 import { PlaceSheet, type Opened } from './PlaceSheet';
 import { WorldMap } from './WorldMap';
 import { LoadingThree } from '../LoadingScroll';
@@ -127,6 +129,8 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
       <CursePanel />
       {/* What you have taken on out here, where it is done (Kit, 2026-12-06): it was only on the Almanac. */}
       <OnTheRoads className="mb-4" />
+      {/* The next field clue you hold, where it is and where you come back to (the Foundations audit, 8 Dec 2026). */}
+      <FieldClueLine className="mb-4" />
 
       {s.invasion.active && (
         <section className="panel col mb-4 invasion-panel" style={{ gap: 4 }}>
@@ -188,7 +192,7 @@ export function WorldPage({ onGo, region: opening }: { onGo?: (page: 'sect' | 'c
         <button
           className="small wm-corner-button walk-button"
           aria-label={walkName}
-          title={walkName}
+          title={travelling || upperHere ? walkName : `${walkName}. ${ON_FOOT.walk.only} ${ON_FOOT.walk.back}` /* the Foundations audit, 8 Dec 2026 */}
           disabled={travelling || upperHere}
           onClick={() => setWalking(true)}
         >
