@@ -8,7 +8,7 @@ import { breakSetbackCapHours, failBreakthrough, meditationRate } from './system
 import { PERMANENT_SEC } from './systems/circulation';
 import { BREAKTHROUGH_GRADES, COURT_STEPS, courtBlocker, gradeNow, setCourting } from './systems/peak';
 import {
-  beginStorm, estimateTribulation, lastingCounts, stormBoltTotal, LASTING_FULL, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, runTribulation, setbackCapHours, STORM_HEAL_FLOOR, stormResist, stormSetback, stormSetup, tribulationNeeds,
+  beginStorm, estimateTribulation, heartDemonLesson, FLAW_DEMON, lightningLesson, lastingCounts, stormBoltTotal, LASTING_FULL, MAX_LASTING_RESIST, MAX_RESIST, MAX_WARD_RESIST, runTribulation, setbackCapHours, STORM_HEAL_FLOOR, stormResist, stormSetback, stormSetup, tribulationNeeds,
 } from './systems/tribulation';
 
 // Storms that ask to be prepared for (the December 2026 audit, docs/TRIBULATION_REPORT.md). Before
@@ -269,5 +269,46 @@ describe('courting the heavens', () => {
     expect(courtBlocker(game.state)).not.toBeNull();
     expect(setCourting(game, 1)).toBe(false);
     expect(game.state.player.courting).toBe(0);
+  });
+});
+
+// The Foundations audit (8 Dec 2026): a lost storm should say what ended it and one thing to change,
+// and a bolt and a heart demon ask for different answers.
+describe('what a lost storm teaches', () => {
+  it('a storm lost to the lightning names the bolt and the preparation to change', () => {
+    const game = atPeak(realm('Core Formation'));
+    const s = game.state;
+    s.player.hp = 1;
+    s.bank = {};
+    const report = runTribulation(game, realm('Core Formation'));
+    expect(report.survivedLightning).toBe(false);
+    expect(report.lesson?.cause).toMatch(/^Bolt 1 of \d+ struck for \d+ with 1 vitality left\.$/);
+    expect(report.lesson?.change).toMatch(/^Bring a warding talisman for every bolt/);
+  });
+
+  it('a heart demon fed by flaws asks for a steadier base; otherwise for a calmer heart', () => {
+    const game = atPeak(realm('Core Formation'));
+    const s = game.state;
+    s.circulation.flaws = 3;
+    const flawed = heartDemonLesson(s, 0, { resolve: 40, demon: 70 });
+    expect(flawed.cause).toBe(`Your resolve 40 fell short of its hunger 70; flaws in your base (3) fed it most.`);
+    expect(flawed.change).toContain(`feeds it ${FLAW_DEMON}`);
+    expect(flawed.change).toContain('tear down your base to clear the 3');
+    s.circulation.flaws = 0;
+    s.player.deviations = 0;
+    s.player.karma = 0;
+    const calm = heartDemonLesson(s, 0, { resolve: 40, demon: 50 });
+    expect(calm.change).toMatch(/^Take a Heart-Calming Pill/);
+  });
+
+  it('saying it changes nothing the storm decides', () => {
+    // The lesson is read off the storm, never rolled for: no dice drawn, nothing spent.
+    const game = atPeak(realm('Nascent Soul'), 23);
+    const s = game.state;
+    const before = JSON.stringify({ rng: s.rng, bank: s.bank, hp: s.player.hp, cult: s.player.cultivation });
+    const st = stormSetup(game, realm('Nascent Soul'));
+    lightningLesson(game, realm('Nascent Soul'), st, [{ index: 0, damage: 10, talisman: false, healed: 0, hpAfter: 0 }]);
+    heartDemonLesson(s, 0, { resolve: 1, demon: 2 });
+    expect(JSON.stringify({ rng: s.rng, bank: s.bank, hp: s.player.hp, cult: s.player.cultivation })).toBe(before);
   });
 });

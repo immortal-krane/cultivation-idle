@@ -10,7 +10,7 @@ import { useGame } from '../useGame';
 
 /** What going through the wheel means for this cultivator: kept, lost, gained. */
 export function RebirthLedgerPanel() {
-  const { keep, lose, gain } = rebirthLedger(useGame().state);
+  const { keep, asleep, running, lose, gain } = rebirthLedger(useGame().state);
   const column = (title: string, lines: string[], tone: string) => (
     <div className="col" style={{ gap: 4 }}>
       <strong className={tone}>{title}</strong>
@@ -25,6 +25,9 @@ export function RebirthLedgerPanel() {
     <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(220px, 100%), 1fr))' }}>
       {column('You gain', gain, 'gold')}
       {column('You keep', keep, 'jade')}
+      {/* Kept but asleep, and still running, apart from what is there on the first day (Foundations audit, 8 Dec 2026). */}
+      {asleep.length > 0 && column('Kept, waking later', asleep, 'jade')}
+      {running.length > 0 && column('Goes on while you are reborn', running, 'jade')}
       {column('You lose', lose, 'warning-text')}
     </div>
   );

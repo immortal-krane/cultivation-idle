@@ -46,7 +46,8 @@ export function unlockedKeys(s: GameState): PageKey[] {
  * them as one card with several entries rather than seven modals in a row.
  */
 export function pendingReveals(s: GameState): Unlock[] {
-  return UNLOCKS.filter((u) => !s.tutorial.announced.includes(u.key) && isUnlocked(s, u.key));
+  // A page may hold its card back until it means something (Unlock.announceWhen); it is open meanwhile.
+  return UNLOCKS.filter((u) => !s.tutorial.announced.includes(u.key) && isUnlocked(s, u.key) && (u.announceWhen?.(s) ?? true));
 }
 
 export function markAnnounced(s: GameState, keys: string[]): void {

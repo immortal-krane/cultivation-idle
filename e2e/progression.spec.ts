@@ -32,12 +32,11 @@ async function enter(page: Page, save?: string) {
   if (await local.isVisible().catch(() => false)) await local.click();
 }
 
-/** Make a cultivator, answering the detail question. */
+/** Make a cultivator. Detail starts at Standard; nothing is asked first (the Foundations audit, 8 Dec 2026). */
 async function createCharacter(page: Page) {
   await enter(page);
   await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
   await readStory(page);
-  await page.getByRole('button', { name: /^Continue with/ }).click();
   await fillCreation(page);
   await expect(page.getByRole('navigation', { name: 'Sections' })).toBeVisible({ timeout: 30_000 });
   // The origin's opening, before the game's own tour. Body Tempering waits for the first qi cycle
@@ -67,7 +66,7 @@ async function clearCards(page: Page) {
     if (i > 0) await page.waitForTimeout(1500);
     const card = page.getByRole('dialog');
     if (!(await card.isVisible().catch(() => false))) return;
-    const go = card.getByRole('button', { name: /^(Understood|Go to |Continue$)/ });
+    const go = card.getByRole('button', { name: /^(Understood|Go to |Continue$)/ }).last(); // a small cluster has a Go to each, then Understood
     if (!(await go.isVisible().catch(() => false))) return;
     await go.click();
   }
@@ -93,8 +92,9 @@ test.describe('the game opens as you do', () => {
     await expect(prologue.locator('.story-lines p')).toHaveCount(2);
     await prologue.getByRole('button', { name: 'Read it all' }).click();
     await prologue.getByRole('button', { name: 'Next' }).click();
-    await expect(page.getByText('How much do you want to see?')).toBeVisible();
-    await page.getByRole('button', { name: /^Continue with/ }).click();
+    // No detail question between the painting and the first choice: Standard, with a Change beside it.
+    await expect(page.getByText('How much do you want to see?')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Change detail' })).toBeVisible();
     await fillCreation(page);
     // Then, the moment they begin, their own origin's opening, before the game's tour. The prologue
     // read on the creation screen is not told twice.
@@ -105,14 +105,16 @@ test.describe('the game opens as you do', () => {
     await expect(page.getByRole('button', { name: 'Skip the tour' })).toBeVisible();
   });
 
-  test('a new cultivator is asked how much they want to see, before anything else', async ({ page }) => {
+  test('a new cultivator starts at Standard detail, and can change it from the creation screen', async ({ page }) => {
     await enter(page);
     await expect(page.getByRole('heading', { name: 'Who Are You?' })).toBeVisible();
     await readStory(page);
 
-    // First question, on the creation screen itself. It changes what every page after it looks
-    // like, the creation screen included, so asking later would mean the first impression is of an
-    // interface nobody chose.
+    // Not asked before the first choice (the Foundations audit, 8 Dec 2026): the creation screen
+    // says which level it shows, with a Change beside it, and the chooser is the same one.
+    await expect(page.getByText('How much do you want to see?')).toHaveCount(0);
+    await expect(page.getByText('Showing Standard detail.')).toBeVisible();
+    await page.getByRole('button', { name: 'Change detail' }).click();
     const picker = page.getByRole('dialog');
     await expect(picker.getByText('How much do you want to see?')).toBeVisible();
     for (const name of ['Simple', 'Standard', 'Everything']) {
@@ -127,7 +129,6 @@ test.describe('the game opens as you do', () => {
     // The tour was taken out (an audit, 2026-11-19): a new player met seven windows before their first press.
     await enter(page);
     await readStory(page);
-    await page.getByRole('button', { name: /^Continue with/ }).click();
     await expect(page.locator('.spotlight')).toHaveCount(0);
     const steps = page.getByRole('navigation', { name: 'Steps' });
     for (const name of [/Who you are/, /Heaven/, /Your path/, /A last look/]) await expect(steps.getByRole('button', { name })).toBeVisible();

@@ -321,6 +321,8 @@
 @keyframes trib-line { from { transform: translateY(6px); } }
 .trib-status { margin: 0; text-align: center; line-height: 1.4; font-style: italic; font-size: var(--text-lg); min-height: 2.8em; }
 .trib-status.empty { min-height: 0; }
+.trib-lesson { text-align: center; max-width: 34rem; margin: 0 auto; }
+.trib-lesson p { margin: 0.25em 0; }
 .trib-actions { justify-content: center; }
 .trib-actions button { min-width: 140px; }
 

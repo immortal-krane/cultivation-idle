@@ -1,11 +1,12 @@
-import { useEffect } from 'react';
-import { UNLOCK_BY_KEY, type Unlock } from '../data/unlocks';
+import { useEffect, useState } from 'react';
+import { firstStep, UNLOCK_BY_KEY, type Unlock } from '../data/unlocks';
 import { introSeen, pendingReveals } from '../engine/systems/tutorial';
 import { Modal } from './components';
 import { Spotlight, type SpotlightStep } from './Spotlight';
 import { DETAIL_BY_LEVEL, DETAIL_OPTIONS } from '../data/detail';
 import { updateSettings, useSettings } from '../platform/settings';
 import { useGame } from './useGame';
+import type { GameState } from '../engine/state';
 import { useOpenGuide } from './pageKey';
 import { GUIDE_PAGE_OF } from '../wiki/guideIndex';
 
@@ -54,7 +55,9 @@ export function RevealModal({ onGo }: { onGo: (key: string) => void }) {
 
   // A brand-new cultivator has the always-open pages pending, and those belong to the opening
   // sequence rather than to a "this has opened to you" card.
-  if (!s.tutorial.opened || s.tutorial.off || fresh.length === 0) return null;
+  if (!s.tutorial.opened || s.tutorial.off) return null;
+  // With no door to announce, the Chronicle's one introduction may take this moment.
+  if (fresh.length === 0) return chronicleDue(s) ? <ChronicleIntro /> : null;
 
   const keys = fresh.map((u) => u.key);
   const only = fresh.length === 1 ? fresh[0] : null;
@@ -67,14 +70,31 @@ export function RevealModal({ onGo }: { onGo: (key: string) => void }) {
   return (
     <Modal title={only ? 'A door opens' : `${fresh.length} doors open`} onClose={() => game.acknowledgeReveals(keys)}>
       <p className="muted">
-        {only ? 'Something new is within your reach.' : 'Several things have come within reach at once.'}
+        {only
+          ? 'Something new is within your reach.'
+          : shown.length <= 3
+            ? 'Several things have come within reach at once. Choose one to start with; the others wait in the sidebar.'
+            : 'Several things have come within reach at once.'}
       </p>
       <ul className="reveal-list">
         {shown.map((u) => (
           <li key={u.key}>
             <strong>{u.name}</strong>
             <span className="muted">{u.blurb}</span>
-            {u.first && <span className="jade text-sm">First: {u.first}</span>}
+            {u.first && <span className="jade text-sm">First: {firstStep(u, game.state)}</span>}
+            {/* Two or three at once is a choice between them (Foundations audit, 8 Dec 2026): each can be gone to. */}
+            {!only && shown.length <= 3 && (
+              <button
+                className="small"
+                style={{ alignSelf: 'flex-start' }}
+                onClick={() => {
+                  game.acknowledgeReveals(keys);
+                  onGo(u.key);
+                }}
+              >
+                Go to {u.name}
+              </button>
+            )}
           </li>
         ))}
       </ul>
@@ -117,7 +137,7 @@ export function PageIntro({ pageKey, onGuide }: { pageKey: string; onGuide?: (ke
       {u.first && (
         <p className="intro-first">
           <span className="intro-first-label">Start here</span>
-          {u.first}
+          {firstStep(u, game.state)}
         </p>
       )}
       {/* One line offering the Guide's own entry for this page (roadmap stage 55); nothing opens unless pressed. */}
@@ -218,23 +238,47 @@ const TOUR: SpotlightStep[] = [
     advance: 'button',
   },
   {
-    // The Chronicle's line under the page, the whole scroll when it is kept beside the page, or the
-    // phone's seal: whichever this screen shows (tried in order, App.tsx).
-    target: ['.chronicle-line', '.app.log-column .log-panel', '.log-toggle'],
-    title: 'Everything that happens is written down',
-    body: 'The Chronicle keeps a record. When something changes and you did not see why, the reason is in here.',
-    advance: 'button',
-  },
-  {
     title: 'That is the whole tutorial',
-    body: 'The rest of the game will introduce itself as you reach it. If you would rather it did not, all of this can be switched off under Settings.',
+    body: 'The rest of the game will introduce itself as you reach it. To walk through this again, press Show me around in the Guide; to see more or fewer numbers, Settings has the detail level.',
     advance: 'button',
   },
 ];
 
 export function OpeningSequence() {
   const game = useGame();
-  const { detailChosen } = useSettings();
-  if (!detailChosen) return <DetailChoice onChosen={() => undefined} />;
-  return <Spotlight steps={TOUR} onDone={() => game.finishOpening()} />;
+  // No detail question first (the Foundations audit, 8 Dec 2026): Standard until changed, from the
+  // creation screen or Settings. The tour starts at the meditation button, unless you are already
+  // meditating (walked again from the Guide), when that button would only stop it.
+  // Decided once, at the start: pressing Enter meditation in step one must not change the list under it.
+  const [steps] = useState(() => (game.state.action?.type === 'meditate' ? TOUR.slice(1) : TOUR));
+  return <Spotlight steps={steps} onDone={() => game.finishOpening()} />;
+}
+
+/**
+ * The Chronicle, introduced once there is something in it worth reading: after the first stage is
+ * reached, not in the opening walk before anything has happened (the Foundations audit, 8 Dec 2026).
+ */
+const CHRONICLE_TOUR: SpotlightStep[] = [
+  {
+    // The Chronicle's line under the page, the whole scroll when it is kept beside the page, or the
+    // phone's seal: whichever this screen shows (tried in order, App.tsx).
+    target: ['.chronicle-line', '.app.log-column .log-panel', '.log-toggle'],
+    title: 'Everything that happens is written down',
+    body: 'You just reached a new stage, and the Chronicle wrote it down. When something changes and you did not see why, the reason is in here.',
+    advance: 'button',
+  },
+];
+
+/** Key in `tutorial.seen` for the Chronicle's one introduction. */
+export const CHRONICLE_INTRO = 'chronicle';
+
+/** Whether the Chronicle's introduction is due: the opening walked, a first result, and not yet shown. */
+export function chronicleDue(s: GameState): boolean {
+  // A first life in Body Tempering only: every save from before walked the Chronicle in its opening.
+  return s.tutorial.opened && !introSeen(s, CHRONICLE_INTRO) && s.legacy.lives === 0 && s.player.realm === 0 && s.player.stage > 0;
+}
+
+function ChronicleIntro() {
+  const game = useGame();
+  return <Spotlight steps={CHRONICLE_TOUR} onDone={() => game.dismissIntro(CHRONICLE_INTRO)} />;
 }

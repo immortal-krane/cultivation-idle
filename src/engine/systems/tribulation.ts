@@ -194,6 +194,14 @@ export interface TribulationReport {
   inPerson?: boolean;
   /** How many of the bolts were met in person; any after that struck in full once you had gone. */
   inPersonBolts?: number;
+  /** A lost storm: what ended it, and the one preparation that would most change the next (stormLesson). */
+  lesson?: StormLesson;
+}
+
+/** What a lost storm teaches: what ended it, and one thing to change that the player can act on. */
+export interface StormLesson {
+  cause: string;
+  change: string;
 }
 
 /** Everything a storm is worked out from: what you bring, and what heaven sends. */
@@ -393,6 +401,9 @@ export const DEVIATIONS_COUNTED = 10;
 export const RESOLVE_LUCK = 20;
 export const DEMON_CHANCE = 25;
 
+/** How much each flaw in your base feeds a heart demon. */
+export const FLAW_DEMON = 8;
+
 /** What a heart demon is weighed on, before the dice: your resolve and its hunger, each in parts. */
 export function heartDemonParts(state: GameState, resistMod: number): { resolve: { label: string; value: number }[]; demon: { label: string; value: number }[] } {
   const c = state.circulation;
@@ -408,7 +419,7 @@ export function heartDemonParts(state: GameState, resistMod: number): { resolve:
     ].filter((x) => x.value > 0),
     demon: [
       { label: 'Its own hunger', value: 35 },
-      { label: `Flaws in your base (${c.flaws})`, value: c.flaws * 8 },
+      { label: `Flaws in your base (${c.flaws})`, value: c.flaws * FLAW_DEMON },
       { label: `Qi deviations (${p.deviations}${p.deviations > DEVIATIONS_COUNTED ? `, the last ${DEVIATIONS_COUNTED} count` : ''})`, value: deviations * 4 },
       { label: 'Dark karma', value: karmaHeartDemonBonus(p.karma) },
       { label: 'The heavens’ disfavour', value: disfavourDemon(disfavourSteps(state).length) },
@@ -572,6 +583,7 @@ function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: Bo
   if (st.hermitCut) spendFavour(g, 'swordHermit', 'his sword met the lightning beside yours.');
   spendFavour(g, 'theOneWhoReturned', 'you walked into heaven’s storm knowing what was in it.');
   if (!sim.survived) {
+    report.lesson = lightningLesson(g, targetRealm, st, sim.bolts);
     refine(false);
     ashesOfStorm(g, targetRealm, st, sim.bolts);
     failTribulation(g, `Bolt ${sim.bolts.length} of ${st.bolts} strikes you down.`);
@@ -585,6 +597,7 @@ function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: Bo
     report.heartDemon = heartDemonCheck(s.rng, s, st.luck, g.mods().heartDemonResist, st.heartCompany);
     spendFavour(g, 'wanderingMonk', 'he sat beside you while your heart demon spoke, and it had nothing to say.');
     if (!report.heartDemon.passed) {
+      report.lesson = heartDemonLesson(s, g.mods().heartDemonResist, report.heartDemon);
       refine(false);
       failHeartDemon(g);
       onPartnerTribulation(g, false);
@@ -823,16 +836,42 @@ function ashesOfStorm(g: GameContext, targetRealm: number, st: StormSetup, bolts
   const s = g.state;
   if (!owns(s, 'ashesOfStorm')) return;
   impOf(s).ashesFor = targetRealm;
-  const burned = bolts.filter((b) => b.talisman).length;
   const last = bolts[bolts.length - 1];
+  const advice = lightningLesson(g, targetRealm, st, bolts).change;
+  g.log(`⚱️ Ashes of the Storm: bolt ${last?.index !== undefined ? last.index + 1 : bolts.length} of ${st.bolts} broke you for ${last?.damage ?? 0}. Your next storm into ${REALMS[targetRealm].name} will strike at ${Math.round(ASHES_MULT * 100)}%. ${advice}`, 'info');
+}
+
+/**
+ * Why the lightning won, and the one preparation to change (the Foundations audit, 8 Dec 2026: a
+ * bolt that broke the body and a heart demon that broke the resolve ask for different answers).
+ * Read before the loss is taken, from the storm that was actually struck.
+ */
+export function lightningLesson(g: GameContext, targetRealm: number, st: StormSetup, bolts: BoltResult[]): StormLesson {
+  const last = bolts[bolts.length - 1];
+  const before = bolts.length > 1 ? bolts[bolts.length - 2].hpAfter : st.hp;
+  const burned = bolts.filter((b) => b.talisman).length;
   const needs = tribulationNeeds(g, targetRealm);
-  const advice =
+  const cause = `Bolt ${bolts.length} of ${st.bolts} struck for ${Math.round(last?.damage ?? 0)} with ${Math.round(before)} vitality left.`;
+  const change =
     burned < st.bolts
       ? `Bring a warding talisman for every bolt (${st.bolts}; you burned ${burned}).`
       : needs.resistForSure
         ? `Raise your tribulation resistance toward ${needs.resistForSure}% (you stood at ${needs.resistNow}%).`
         : 'Bring healing pills for the later bolts, which strike hardest.';
-  g.log(`⚱️ Ashes of the Storm: bolt ${last?.index !== undefined ? last.index + 1 : bolts.length} of ${st.bolts} broke you for ${last?.damage ?? 0}. Your next storm into ${REALMS[targetRealm].name} will strike at ${Math.round(ASHES_MULT * 100)}%. ${advice}`, 'info');
+  return { cause, change };
+}
+
+/** Why the heart demon won: the gap, what fed it most, and the change that answers that. */
+export function heartDemonLesson(state: GameState, resistMod: number, check: { resolve: number; demon: number }): StormLesson {
+  const parts = heartDemonParts(state, resistMod);
+  const fed = parts.demon.filter((x) => x.label !== 'Its own hunger').sort((a, b) => b.value - a.value)[0];
+  const cause = `Your resolve ${check.resolve} fell short of its hunger ${check.demon}${fed ? `; ${fed.label.charAt(0).toLowerCase()}${fed.label.slice(1)} fed it most` : ''}.`;
+  const flaws = state.circulation.flaws;
+  const change =
+    fed && fed.label.startsWith('Flaws') && flaws > 0
+      ? `Each forced stage left a flaw that feeds it ${FLAW_DEMON}. Settle each stage fully rather than forcing it, or tear down your base to clear the ${flaws} you hold.`
+      : `Take a Heart-Calming Pill before the attempt (+15 heart demon resistance for half an hour), or raise your Dao Heart (now ${Math.round(state.player.daoHeart)}).`;
+  return { cause, change };
 }
 
 function failTribulation(g: GameContext, reason: string): void {

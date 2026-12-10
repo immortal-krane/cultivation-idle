@@ -198,7 +198,9 @@ describe.each(['voluntary', 'oldAge'] as const)('what survives a rebirth (%s)', 
 
   it('carries an epoch under way on, and a new one waits for its realm', () => {
     const { g, s, ended, ledger } = rebirth(cause);
-    expect(ledger.keep.some((x) => /underway/.test(x))).toBe(true);
+    expect(ledger.running.some((x) => /underway/.test(x))).toBe(true);
+    // Said apart from what is there on the first day (the Foundations audit, 8 Dec 2026).
+    expect(ledger.keep.some((x) => /underway/.test(x))).toBe(false);
     expect(s.legacy.universe).toEqual(ended.legacy.universe);
     expect(shaping(s)).toBe(true);
     const was = s.legacy.universe.hours;

@@ -69,7 +69,7 @@ describe('the ranks', () => {
   it('the rebirth ledger names the sect that will remember you, and what it gives back', () => {
     const g = member('azureCloud', 1, 2);
     g.state.sect.totalContribution = 10000;
-    const said = () => rebirthLedger(g.state).keep.find((l) => l.includes('remembers you'));
+    const said = () => rebirthLedger(g.state).asleep.find((l) => l.includes('remembers you'));
     expect(said()).toBeUndefined(); // an Outer Disciple is not remembered
     g.state.sect.rank = 2;
     expect(said()).toBe('The Azure Cloud Sword Sect remembers you: join it again and it gives back 2,000 contribution');

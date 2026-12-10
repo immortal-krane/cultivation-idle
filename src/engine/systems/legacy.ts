@@ -272,7 +272,12 @@ export function abodeCarried(state: GameState): { where: string; rooms: number; 
 }
 
 export interface RebirthLedger {
+  /** Kept as it is, there from the first day. */
   keep: string[];
+  /** Kept, but asleep: it wakes again once the next life reaches it (a realm, a pen, a sect joined). */
+  asleep: string[];
+  /** Goes on in real time through the rebirth, and is further along when you look again. */
+  running: string[];
   lose: string[];
   gain: string[];
 }
@@ -284,15 +289,20 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const keep = ['Dao Imprints and everything engraved in the tree', 'Achievements and titles', 'The codex and every page you have opened'];
   const lose = [`Your realm: ${realmStageName(p.realm, p.stage)}`, 'All spirit stones, items and gear', 'Sect standing', 'Skill levels', 'Beasts, disciples and companions you have met'];
+  // Kept but asleep, and kept running, said apart from what is simply kept (the Foundations audit,
+  // 8 Dec 2026): a Dao that wakes with your realm is not there on the first day, and an epoch
+  // underway is further along when you look.
+  const asleep: string[] = [];
+  const running: string[] = [];
   const daos = Object.values(state.daos).filter((d) => d.level > 0).length;
-  if (daos) keep.push(`${plural(daos, 'Dao')}, waking again as your realm can hold them`);
+  if (daos) asleep.push(`${plural(daos, 'Dao')}, waking again as your realm can hold them`);
   if (state.clan.founded) keep.push(`${state.clan.name}: your clan's name and seat`);
   // A sect you rose in remembers you (finds.ts, handDown and sectRemembers), as the ledger never said.
   const risen = state.sect.id && state.sect.rank >= SECT_REMEMBERS_RANK ? { id: state.sect.id, total: state.sect.totalContribution } : null;
   const older = inheritance(state).sectLine;
   const line = risen ?? older;
   const gift = line ? Math.floor(line.total * SECT_REMEMBERED_SHARE) : 0;
-  if (line && gift > 0) keep.push(`The ${SECT_BY_ID[line.id]?.name ?? 'sect'} remembers you: join it again and it gives back ${amount(gift)} contribution`);
+  if (line && gift > 0) asleep.push(`The ${SECT_BY_ID[line.id]?.name ?? 'sect'} remembers you: join it again and it gives back ${amount(gift)} contribution`);
   // Your own sect does not follow you, and the list never said so (lan0306, 2026-11-12).
   if (state.ownSect.founded) lose.push(`${state.ownSect.name}, the sect you founded: its halls, disciples and every sect that submitted to it`);
   if (state.legacy.universe.epoch + state.legacy.universe2.epoch > 0) keep.push('Your universe, and the bonus of every epoch formed');
@@ -303,7 +313,7 @@ export function rebirthLedger(state: GameState): RebirthLedger {
     if (!u.begun || !epoch) continue;
     const hours = epochHours(state, epoch);
     const left = Math.max(0, hours - u.hours);
-    keep.push(
+    (left > 0 ? running : keep).push(
       left > 0
         ? `The ${epoch.name}, underway: its ${Math.round(u.hours)} of ${hours} hours, and it goes on taking shape from your first day (the next epoch still waits for ${realmTitle(UNIVERSES[which].realm)})`
         : `The ${epoch.name}, whole: its shape can be chosen in the next life`,
@@ -339,7 +349,7 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   if (memory) gain.push(`Skills learn ${1 + 2 * memory}× faster until they are back where they were`);
   if (has(BEAST_WAITS_PERK)) {
     const beast = keptBeast(state);
-    if (beast) keep.push(`${beastName(beast)}, already hatched: its kind, its name${beast.gift ? ', its gift' : ''}${beast.cross ? ', its cross' : ''}, not its level, form or blood. It comes home once you have a Beast Pen`);
+    if (beast) asleep.push(`${beastName(beast)}, already hatched: its kind, its name${beast.gift ? ', its gift' : ''}${beast.cross ? ', its cross' : ''}, not its level, form or blood. It comes home once you have a Beast Pen`);
     else if (state.beasts.owned.length) lose.push('No beast is chosen to wait for you (The Beast That Waits)');
   }
   for (const id of state.legacy.handsKept ?? []) gain.push(`${SKILLS[id]?.name ?? id} kept in hand: it begins at level ${handsKeptLevel(state, id)}`);
@@ -361,13 +371,13 @@ export function rebirthLedger(state: GameState): RebirthLedger {
   // A season's lives are all born to its one fate: no echoes or vows (data/rankedStart.ts).
   if (state.legacy.seasonal) {
     gain.push("The next life at once, born to the season's fate, with your name and martial path");
-    return { keep, lose, gain };
+    return { keep, asleep, running, lose, gain };
   }
   if (next < ECHO_FROM_LIFE) gain.push(`Echoes open at your ${ordinal(ECHO_FROM_LIFE)} life: a gift chosen at each birth`);
   else if (next === ECHO_FROM_LIFE) gain.push('Echoes open: choose a gift for the next life');
   if (next >= ECHO_FROM_LIFE && next < VOW_FROM_LIFE) gain.push(`Vows open at your ${ordinal(VOW_FROM_LIFE)} life: a hardship sworn for more imprints`);
   else if (next === VOW_FROM_LIFE) gain.push('Vows open: swear a hardship for more imprints');
-  return { keep, lose, gain };
+  return { keep, asleep, running, lose, gain };
 }
 
 const ordinal = (n: number) => `${n}${n === 3 ? 'rd' : 'th'}`;

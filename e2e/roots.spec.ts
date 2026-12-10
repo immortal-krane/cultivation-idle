@@ -14,7 +14,6 @@ test('root inspection at birth shows the odds, the elements and the pace', async
   await page.getByRole('button', { name: /^(Continue|Begin your journey)$/ }).click();
   await expect(page.locator('.story-stage')).toBeVisible();
   await readStory(page);
-  await page.getByRole('button', { name: /^Continue with/ }).click();
   const gift = page.locator('[data-tour="root"]');
   await page.getByRole('navigation', { name: 'Steps' }).getByRole('button', { name: /gift/i }).click();
   await expect(gift.getByText(/cultivation pace · \d+ in 100 rolls/)).toBeVisible();

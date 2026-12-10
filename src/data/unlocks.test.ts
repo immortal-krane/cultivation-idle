@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { REALMS, realmTitle } from './realms';
 import { actionsForSkill } from './skills';
 import { UNLOCKS, UNLOCK_BY_KEY } from './unlocks';
+import { MASTERS, TAKE_DISCIPLE_REALM } from './lineage';
+import { canTakeDisciples, masterBlocker } from '../engine/systems/lineage';
 import type { SkillId } from './types';
 import { createInitialState, type GameState } from '../engine/state';
 import { skillLevel } from '../engine/systems/skills';
@@ -275,5 +277,49 @@ describe('what a page says opens it', () => {
     expect(u.when!(at(realm, stage)), `${u.name}: not open at the level it names`).toBe(true);
     const before = stage > 0 ? at(realm, stage - 1) : at(realm - 1, REALMS[realm - 1].stageNames.length - 1);
     expect(u.when!(before), `${u.name}: already open a stage before the level it names`).toBe(false);
+  });
+});
+
+describe('a page\'s first step is one the player can take', () => {
+  // Foundations audit, 8 Dec 2026: Master & Disciples opened at Foundation saying "Take a
+  // disciple", which waits for Nascent Soul; and Universe called Dao Ancestor "past the last realm".
+  it('Master & Disciples asks for a master first, and names when disciples come', () => {
+    const s = createInitialState(1, 0);
+    s.player.realm = 2;
+    s.player.stage = 4;
+    expect(UNLOCK_BY_KEY.lineage.when?.(s)).toBe(true);
+    expect(canTakeDisciples(s)).toBe(false);
+    expect(MASTERS.some((m) => masterBlocker(s, m.id) === null)).toBe(true);
+    expect(UNLOCK_BY_KEY.lineage.first).toMatch(/^Find a master/);
+    expect(UNLOCK_BY_KEY.lineage.first).toContain(realmTitle(TAKE_DISCIPLE_REALM));
+  });
+
+  it('Universe names Dao Ancestor, not the last realm', () => {
+    expect(UNLOCK_BY_KEY.universe.blurb).not.toMatch(/last realm/i);
+    expect(UNLOCK_BY_KEY.universe.blurb).toContain(REALMS[17].name);
+  });
+});
+
+describe('pages that open together', () => {
+  // Foundations audit, 8 Dec 2026: Dao, the galaxy and Alchemy arrived as one card at Qi Refining
+  // Level 4. The galaxy is open with Dao, and its card waits for a Dao you have begun.
+  it('the Three Thousand is open with Dao, and announced once a Dao is under way', () => {
+    const s = createInitialState(1, 0);
+    s.created = true;
+    s.player.realm = 1;
+    s.player.stage = 3;
+    seedTutorial(s);
+    s.tutorial.announced = [];
+    expect(isUnlocked(s, 'galaxy')).toBe(true);
+    expect(pendingReveals(s).map((u) => u.key)).toContain('dao');
+    expect(pendingReveals(s).map((u) => u.key)).not.toContain('galaxy');
+    const first = Object.keys(s.daos)[0] as keyof typeof s.daos;
+    s.daos[first] = { ...s.daos[first]!, percent: 1 };
+    expect(pendingReveals(s).map((u) => u.key)).toContain('galaxy');
+  });
+
+  it('the Martial Stage and Fellow Daoists say which is the world and which is other players', () => {
+    expect(UNLOCK_BY_KEY.martial.blurb).toContain('not other players');
+    expect(UNLOCK_BY_KEY.daoists.blurb).toMatch(/^Other players/);
   });
 });

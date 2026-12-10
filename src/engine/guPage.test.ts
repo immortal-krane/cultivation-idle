@@ -5,7 +5,9 @@ import { DAY_REAL_SEC } from '../data/time';
 import { Game } from './game';
 import { serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
-import { activeKillerMoves, refineBlocker, tickGu, upwardBlocker, used } from './systems/gu';
+import { activeKillerMoves, dailyUpkeep, guFoodAfter, hungriestGu, refineBlocker, tickGu, upwardBlocker, used } from './systems/gu';
+import { atUnity } from './systems/daoAbilities';
+import { MAX_DAO_LEVEL } from '../data/daos';
 
 // The Gu pass: Immortal Gu, refining upward, killer moves, dormant hunger and the food warning.
 
@@ -80,6 +82,45 @@ describe('hunger', () => {
     g.state.time.worldSec += DAY_REAL_SEC * (STARVE_DAYS + 1);
     tickGu(g);
     expect(g.state.gu.held).toHaveLength(0);
+  });
+
+  it('the page warns of a death only when the day would bring one: not at Unity', () => {
+    // Foundations audit, 8 Dec 2026: the countdown said "dies" while The Queen kept the Gu alive.
+    const starve = (unity: boolean) => {
+      const g = game();
+      if (unity) {
+        g.state.daos.gu.level = MAX_DAO_LEVEL;
+        g.state.legacy.daoBuild.utility = ['gu'];
+        expect(atUnity(g.state, 'gu')).toBe(true);
+      }
+      hold(g, 'moonlightGu');
+      g.state.bank.spirit_grass = 0;
+      g.state.gu.lastFedDay = Math.floor(g.state.time.worldSec / DAY_REAL_SEC);
+      g.state.time.worldSec += DAY_REAL_SEC * (STARVE_DAYS - 1);
+      tickGu(g);
+      const warned = hungriestGu(g.state);
+      g.state.time.worldSec += DAY_REAL_SEC;
+      tickGu(g);
+      return { warned, alive: g.state.gu.held.length === 1 };
+    };
+    const plain = starve(false);
+    expect(plain.warned).toMatchObject({ days: 1, canDie: true });
+    expect(plain.alive).toBe(false);
+    const queen = starve(true);
+    expect(queen.warned?.canDie).toBe(false);
+    expect(queen.alive).toBe(true);
+  });
+
+  it('a batch that spends what your Gu eat says how much food it leaves them', () => {
+    // Foundations audit, 8 Dec 2026: Spirit Grass is a pill's and a Moonlight Gu's at once.
+    const g = game();
+    hold(g, 'moonlightGu');
+    const eats = GU_BY_ID.moonlightGu.upkeep.itemId;
+    const perDay = dailyUpkeep(g.state).find((b) => b.itemId === eats)!.qty;
+    g.state.bank[eats] = perDay * 10;
+    expect(guFoodAfter(g.state, eats, perDay * 4)).toEqual({ perDay, days: 6 });
+    expect(guFoodAfter(g.state, eats, perDay * 99)).toEqual({ perDay, days: 0 });
+    expect(guFoodAfter(g.state, 'copper_ore', 5)).toBeNull();
   });
 
   it('warns once when food runs under an hour, before anything goes dormant', () => {

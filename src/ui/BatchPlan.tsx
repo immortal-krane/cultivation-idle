@@ -5,6 +5,10 @@ import { planBatch, runsToHold, batchJobs } from '../engine/systems/batchPlan';
 import { useState } from 'react';
 import { usableSources } from '../engine/systems/codex';
 import { haveForCost } from '../engine/systems/inventory';
+import { guFoodAfter } from '../engine/systems/gu';
+import { FOOD_WARNING_DAYS } from '../data/gu';
+import { DAY_REAL_SEC } from '../data/time';
+import { duration } from './format';
 import { useGo } from './go';
 import { setReturnTrip } from './returnTrip';
 import { useGame } from './useGame';
@@ -107,6 +111,16 @@ export function BatchPlan({
               </span>
             )}
             {l.short > 0 && !l.recipe && <ShortSource itemId={l.itemId} short={l.short} onGo={(src) => toSource(l.itemId, l.short, src)} />}
+            {(() => {
+              // Your Gu eat from the same stock (systems/gu.ts): say what this batch leaves them.
+              const gu = l.have > 0 ? guFoodAfter(s, l.itemId, l.have) : null;
+              if (!gu) return null;
+              return (
+                <span className={`text-xs ${gu.days < FOOD_WARNING_DAYS ? 'warning-text' : 'faint'}`}>
+                  Your Gu eat {gu.perDay.toLocaleString()} a day: {gu.days > 0 ? `after this, ${duration(gu.days * DAY_REAL_SEC)} of their food is left.` : 'this spends all of their food.'}
+                </span>
+              );
+            })()}
             {l.uncertain && <span className="faint text-xs">A job already queued may give some, but not surely (a chance, or a fire that can ruin the batch); that is not counted.</span>}
           </div>
         ))}
@@ -144,9 +158,14 @@ function ShortSource({ itemId, short, onGo }: { itemId: string; short: number; o
   return (
     <span className="row wrap text-xs" style={{ gap: 6 }}>
       {best.ok && best.page ? (
-        <button className="small" title={best.text} onClick={() => onGo(best)}>
-          Go: {best.hint}
-        </button>
+        <>
+          <button className="small" title={best.text} onClick={() => onGo(best)}>
+            Go: {best.hint}
+          </button>
+          {/* A drop is a chance, and a recipe or shelf you cannot fund yet waits: each said apart. */}
+          {best.chance && <span className="faint">by chance, not surely</span>}
+          {best.now === false && best.wait && <span className="faint">({quiet(best.wait)})</span>}
+        </>
       ) : (
         <span className="faint">
           {best.hint}

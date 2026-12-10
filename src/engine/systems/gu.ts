@@ -218,7 +218,7 @@ export function tickGu(ctx: GameContext): void {
       } else {
         inst.hungryDays++;
         // The Queen: dormant, never dead.
-        if (inst.hungryDays >= STARVE_DAYS && !atUnity(s, 'gu')) {
+        if (inst.hungryDays >= STARVE_DAYS && guCanStarve(s)) {
           s.gu.held = s.gu.held.filter((g) => g.uid !== inst.uid);
           s.gu.starved++;
           report.died.push(def.name);
@@ -244,6 +244,27 @@ export function tickGu(ctx: GameContext): void {
   if (report.died.length || report.starving.length) ctx.invalidate();
 }
 
+/** Whether an unfed Gu can die: not while the Dao of Gu is at Unity (The Queen, data/daoUnity.ts). */
+export function guCanStarve(state: GameState): boolean {
+  return !atUnity(state, 'gu');
+}
+
+/**
+ * The hungriest Gu you hold, for the page's warning: its name, the in-game days left before it
+ * dies, and whether it can die at all. The same rule tickGu applies, so the page never promises a
+ * death the day will not bring. Null when every Gu is fed.
+ */
+export function hungriestGu(state: GameState): { name: string; days: number; canDie: boolean } | null {
+  const canDie = guCanStarve(state);
+  let worst: { name: string; days: number; canDie: boolean } | null = null;
+  for (const g of state.gu.held) {
+    if (g.hungryDays <= 0) continue;
+    const days = Math.max(0, STARVE_DAYS - g.hungryDays);
+    if (!worst || days < worst.days) worst = { name: GU_BY_ID[g.defId]?.name ?? 'A Gu', days, canDie };
+  }
+  return worst;
+}
+
 /** How many days of food you actually have for each Gu, so the bill is visible in advance. */
 export function daysOfFood(state: GameState, inst: GuInstance): number {
   if (!guDef(inst)) return 0;
@@ -255,6 +276,17 @@ export function daysOfFood(state: GameState, inst: GuInstance): number {
 }
 
 /** The whole daily bill, across everything you hold. */
+/**
+ * If your Gu eat this item, what spending `spend` of it leaves them: what they eat a day and the
+ * in-game days of food left after. Null when no Gu eats it. A pill batch that spends Spirit Grass
+ * spends a Moonlight Gu's meals too (the Foundations audit, 8 Dec 2026), so the plan says so.
+ */
+export function guFoodAfter(state: GameState, itemId: string, spend: number): { perDay: number; days: number } | null {
+  const bill = dailyUpkeep(state).find((b) => b.itemId === itemId);
+  if (!bill || bill.qty <= 0) return null;
+  return { perDay: bill.qty, days: Math.floor(Math.max(0, bill.have - spend) / bill.qty) };
+}
+
 export function dailyUpkeep(state: GameState): { itemId: string; qty: number; have: number }[] {
   const totals = new Map<string, number>();
   for (const inst of state.gu.held) {

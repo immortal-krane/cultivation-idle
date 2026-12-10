@@ -5411,6 +5411,13 @@ export class Game implements GameContext {
     this.save();
   }
 
+  /** Walk the opening again, from the Guide's Show me around (the Foundations audit, 8 Dec 2026). */
+  replayOpening(): void {
+    this.state.tutorial.opened = false;
+    this.commit();
+    this.save();
+  }
+
   /** The opening sequence has been played (or skipped). */
   finishOpening(): void {
     this.state.tutorial.opened = true;

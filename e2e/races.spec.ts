@@ -14,7 +14,6 @@ test('a first life sees the four races, and the found ones folded away with thei
   await page.getByRole('button', { name: /^(Continue|Begin your journey)$/ }).click();
   await expect(page.locator('.story-stage')).toBeVisible();
   await readStory(page);
-  await page.getByRole('button', { name: /^Continue with/ }).click();
   const races = page.locator('[data-tour="race"]');
   await expect(races.getByRole('button', { name: /Fox Spirit/ })).toBeVisible();
   await expect(races.getByRole('button', { name: /Ghost Cultivator/ })).toHaveCount(0);

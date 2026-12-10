@@ -79,7 +79,7 @@ async function dismissReveal(page: Page) {
   // Give the first tick a moment to queue the story's opening.
   await page.waitForTimeout(1500);
   for (let i = 0; i < 8 && (await reveal.isVisible().catch(() => false)); i++) {
-    const go = reveal.getByRole('button', { name: /^(Understood|Go to |Continue$)/ });
+    const go = reveal.getByRole('button', { name: /^(Understood|Go to |Continue$)/ }).last(); // a small cluster has a Go to each, then Understood
     if (!(await go.isVisible().catch(() => false))) break;
     if (!auditedStory && (await reveal.locator('.story').isVisible().catch(() => false))) {
       await audit(page, 'story window');

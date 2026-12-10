@@ -44,7 +44,6 @@ test.describe('opening screenshots', () => {
     await page.screenshot({ path: 'test-results/shot-0-prologue.png' });
     await readStory(page);
     await page.screenshot({ path: 'test-results/shot-0-detail.png' });
-    await page.getByRole('button', { name: /^Continue with/ }).click();
     for (let i = 1; i <= 7; i++) {
       await page.waitForTimeout(500);
       await page.screenshot({ path: `test-results/shot-c${i}-creation.png` });

@@ -33,6 +33,7 @@ import { StoryScene } from '../StoryWindow';
 import { STORY_BEAT_BY_ID } from '../../data/story';
 import { sceneArt, storyArt } from '../art/gameArt';
 import { useSettings } from '../../platform/settings';
+import { DETAIL_BY_LEVEL } from '../../data/detail';
 import { introSeen, PROLOGUE_INTRO } from '../../engine/systems/tutorial';
 import './creation.css';
 import { DEED_WORDS, NATURE_BY_ID, TRAITS_EACH, YOUR_NATURES, naturesClash } from '../../data/natures';
@@ -248,6 +249,7 @@ function CreationHeader({ lives, step, goTo }: { lives: number; step: Step; goTo
           ? `Life ${lives + 1}. The old wanderer squints at you. “You again? Your soul has walked this road ${lives === 1 ? 'once' : `${lives} times`} before…”`
           : 'An old wanderer presses a cold hand to your brow. “Let us see what the heavens gave you…”'}
       </p>
+      {lives === 0 && <DetailNote />}
 
       <nav className="creation-steps" aria-label="Steps" data-tour="steps">
         {STEPS.map((x, i) => (
@@ -805,14 +807,28 @@ function ReviewStep({ fate, draft, missing, goTo, onChange }: { fate: Fate; draf
  */
 function CreationGuide({ reborn }: { reborn: boolean }) {
   const game = useGame();
-  const { detailChosen } = useSettings();
-  const [asked, setAsked] = useState(detailChosen);
   if (reborn) return null;
   if (!introSeen(game.state, PROLOGUE_INTRO)) {
     return <StoryScene beat={STORY_BEAT_BY_ID.p0} state={game.state} art={storyArt('p0') ?? sceneArt('cultivation')} onDone={() => game.dismissIntro(PROLOGUE_INTRO)} />;
   }
-  if (!asked) return <DetailChoice onChosen={() => setAsked(true)} />;
+  // How much detail to show is no longer asked before the first choice (the Foundations audit, 8 Dec
+  // 2026): Standard is the default, and the header says so with a Change beside it (DetailNote).
   return null;
+}
+
+/** Which detail level the screens show, and the way to change it, without asking before anything else. */
+function DetailNote() {
+  const { detail } = useSettings();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="faint text-sm creation-detail" style={{ textAlign: 'center' }}>
+      Showing {DETAIL_BY_LEVEL[detail].name} detail.{' '}
+      <button type="button" className="small" onClick={() => setOpen(true)}>
+        Change detail
+      </button>
+      {open && <DetailChoice onChosen={() => setOpen(false)} />}
+    </div>
+  );
 }
 
 /**

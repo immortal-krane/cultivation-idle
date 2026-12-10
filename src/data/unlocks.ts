@@ -2,6 +2,8 @@ import { guUnlocked } from '../engine/systems/gu';
 import type { GameState } from '../engine/state';
 import { GU_UNLOCK_TAMING_LEVEL } from './gu';
 import { FOUND_REALM_REQ } from './ownSect';
+import { TAKE_DISCIPLE_REALM } from './lineage';
+import { pathSupplyFirst } from './pathSupply';
 import { realmStageName, realmTitle } from './realms';
 import { SKILLS } from './skills';
 import type { SkillId } from './types';
@@ -81,6 +83,14 @@ export interface Unlock {
   /** One sentence: the first thing to do once you are there. */
   first: string;
   /**
+   * When its arrival is worth a card. The page opens by `when` and stays reachable in the sidebar;
+   * this only holds back the announcement until it means something (the Three Thousand waits for a
+   * Dao you have begun, so it introduces itself from that Dao). Unset: announced on opening.
+   */
+  announceWhen?: (s: GameState) => boolean;
+  /** The first thing for this cultivator in particular, where it differs; null keeps `first`. Read through `firstStep`. */
+  firstFor?: (s: GameState) => string | null;
+  /**
    * Pages that must already be open before this one can be.
    *
    * Some conditions are not reachable except through another page: the Martial Stage wants you in
@@ -100,7 +110,13 @@ function profession(
   first: string,
   needs?: PageKey[],
 ): Unlock {
-  return { key: `skill:${id}`, name: SKILLS[id].name, when, requirement, blurb, first, needs };
+  // A path that fights with what it makes is told the first step of its own supply (data/pathSupply.ts).
+  return { key: `skill:${id}`, name: SKILLS[id].name, when, requirement, blurb, first, needs, firstFor: (s) => pathSupplyFirst(s, id) };
+}
+
+/** The first step this page suggests to this cultivator: their path's own where it has one. */
+export function firstStep(u: Unlock, s: GameState): string {
+  return u.firstFor?.(s) ?? u.first;
 }
 
 const realm = (n: number) => (s: GameState) => s.player.realm >= n;
@@ -241,6 +257,9 @@ export const UNLOCKS: Unlock[] = [
     requirement: stageText(1, 3),
     blurb: 'Every Dao there is, each a world in one galaxy. Yours light their worlds as you come to understand them, in every life.',
     first: 'Find the world of a Dao you are contemplating, and see what it takes to light it.',
+    // Foundations audit (8 Dec 2026): Dao, the galaxy and Alchemy arrived as one card at Qi Refining
+    // Level 4. The galaxy is told once a Dao is under way, so it has a world of yours to point at.
+    announceWhen: (s) => Object.values(s.daos).some((d) => (d?.level ?? 0) > 0 || (d?.percent ?? 0) > 0),
     needs: ['dao'],
   },
   {
@@ -248,7 +267,7 @@ export const UNLOCKS: Unlock[] = [
     name: 'Sects',
     when: realmStage(1, 5),
     requirement: stageText(1, 5),
-    blurb: 'The great sects, their missions, their libraries, and what they ask in return.',
+    blurb: 'The great sects of this world: join one for its missions and library, and live by what it asks in return.',
     first: 'Read the three alignments before you join. Leaving one costs you.',
   },
   {
@@ -259,7 +278,7 @@ export const UNLOCKS: Unlock[] = [
     // or not you ever take a sect's robes, and the bouts tab says so when it is closed to you.
     when: realmStage(1, 5),
     requirement: stageText(1, 5),
-    blurb: 'Rivals, the ranking stele, and every bout you are owed. Your standing among your peers lives here.',
+    blurb: 'Rivals and the ranking stele: cultivators of this world, not other players. Your standing among them, and every bout you are owed.',
     first: 'Look at where you stand on the stele, then challenge the name directly above you.',
   },
   {
@@ -404,7 +423,8 @@ export const UNLOCKS: Unlock[] = [
     when: realmStage(2, 4),
     requirement: stageText(2, 4),
     blurb: 'Who taught you, and who you teach. Disciples grow under your hand, fight beside you and bring you what they find.',
-    first: 'Take a disciple. They cost nothing but attention.',
+    // Taking a disciple waits for Nascent Soul (canTakeDisciples); a master is what you can find now.
+    first: `Find a master and ask for guidance. Disciples of your own come at ${realmTitle(TAKE_DISCIPLE_REALM)}.`,
   },
   {
     key: 'clan',
@@ -421,7 +441,7 @@ export const UNLOCKS: Unlock[] = [
     // Once any life has stood at Dao Ancestor, the universe it began is there in every life after.
     when: (s) => s.player.realm >= 17 || s.legacy.highestRealm >= 17 || s.legacy.universe.epoch > 0 || s.legacy.universe.begun || s.legacy.universe2.epoch > 0 || s.legacy.universe2.begun,
     requirement: `Reach ${realmTitle(17)}`,
-    blurb: 'Past the last realm, a world of your own: nine epochs of genesis, each shaped by the Daos you have mastered, and kept through every life after.',
+    blurb: 'At Dao Ancestor, a world of your own: nine epochs of genesis, each shaped by the Daos you have mastered, and kept through every life after.',
     first: 'Begin the First Light.',
   },
 

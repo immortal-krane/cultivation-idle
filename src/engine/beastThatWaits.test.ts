@@ -30,7 +30,7 @@ describe('the beast that waits', () => {
     expect(g.state.legacy.keptBeast ?? null).toBeNull();
     g.chooseKeptBeast(1);
     expect(g.state.legacy.keptBeast).toBe(1);
-    expect(rebirthLedger(g.state).keep.some((l) => l.includes('already hatched'))).toBe(true);
+    expect(rebirthLedger(g.state).asleep.some((l) => l.includes('already hatched'))).toBe(true);
   });
 
   it('comes home hatched with its kind, name, gift and cross, and not its level or blood', () => {

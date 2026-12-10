@@ -70,6 +70,20 @@ export function GuidePage({ open, asked }: { open?: string; asked?: number }) {
         title="Guide"
         subtitle="How the game works, page by page, and the world and the people in it. Every list here is read from the game itself."
       />
+      {/* The opening walk, again, on the page it starts from (the Foundations audit, 8 Dec 2026). */}
+      <p className="row wrap text-sm" style={{ gap: 8, alignItems: 'center' }}>
+        <button
+          type="button"
+          className="small"
+          onClick={() => {
+            go('cultivation');
+            game.replayOpening();
+          }}
+        >
+          Show me around
+        </button>
+        <span className="faint">The opening walk through meditation, your next goal and the sidebar.</span>
+      </p>
       <div className="tabs" role="tablist" aria-label="Guide sections">
         {GUIDE_PAGES.map((p) => (
           <button key={p.path} role="tab" aria-selected={p.path === path} className={p.path === path ? 'active' : ''} onClick={() => setPath(p.path)}>

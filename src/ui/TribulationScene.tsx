@@ -489,6 +489,15 @@ export function TribulationScene() {
         <p className={`trib-status ${done ? (r.success ? 'jade' : 'danger-text') : 'empty'}`} role="status">
           {verdictLine}
         </p>
+        {/* A lost storm says what ended it and the one thing to change (engine: stormLesson). */}
+        {done && !r.success && r.lesson && (
+          <div className="trib-lesson">
+            <p className="text-sm">{r.lesson.cause}</p>
+            <p className="text-sm">
+              <strong>Next time:</strong> {r.lesson.change}
+            </p>
+          </div>
+        )}
         <div className="row trib-actions">
           {!done ? (
             <button onClick={skip}>Skip</button>

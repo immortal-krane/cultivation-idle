@@ -11,7 +11,9 @@ import {
   dailyUpkeep,
   daysOfFood,
   guDef,
+  guCanStarve,
   guUnlocked,
+  hungriestGu,
   potencyOf,
   refineBlocker,
   upkeepOf,
@@ -134,13 +136,13 @@ function Aperture() {
             {(() => {
               // The first loss coming, in real time (roadmap stage 52): a dormant Gu's death, or the
               // first food to run out, whichever is sooner, so it can be met before it happens.
-              const dying = s.gu.held
-                .filter((g) => g.hungryDays > 0)
-                .map((g) => ({ name: GU_BY_ID[g.defId]?.name ?? 'A Gu', days: STARVE_DAYS - g.hungryDays }))
-                .sort((a, b) => a.days - b.days)[0];
+              const dying = hungriestGu(s);
               const runsOut = bill
                 .map((b) => ({ name: ITEMS[b.itemId]?.name ?? b.itemId, days: Math.floor(b.have / b.qty) }))
                 .sort((a, b) => a.days - b.days)[0];
+              // At Unity the Dao of Gu keeps a starving Gu alive (The Queen): say so, not a death that will not come.
+              if (dying && !dying.canDie)
+                return <span className="warning-text text-sm">{dying.name} is dormant for want of food. Your Dao of Gu at Unity keeps it alive; feed it and it wakes.</span>;
               if (dying) return <span className="danger-text text-sm">{dying.name} dies in {realTime(dying.days)} unless it is fed.</span>;
               if (runsOut && runsOut.days < FOOD_WARNING_DAYS * 2)
                 return <span className="warning-text text-sm">First to run out: {runsOut.name}, in {realTime(runsOut.days)}.</span>;
@@ -160,7 +162,8 @@ function Aperture() {
             </div>
             {short.length > 0 && (
               <span className="danger-text text-sm">
-                You cannot cover this. An unfed Gu goes dormant until fed, and dies after {realTime(STARVE_DAYS)} unfed.
+                You cannot cover this. An unfed Gu goes dormant until fed
+                {guCanStarve(s) ? `, and dies after ${realTime(STARVE_DAYS)} unfed.` : '. Your Dao of Gu at Unity keeps it from dying.'}
               </span>
             )}
           </>
@@ -211,8 +214,9 @@ function Held() {
               <span className={food < FOOD_WARNING_DAYS ? 'danger-text' : food < FOOD_WARNING_DAYS * 4 ? 'warning-text' : ''}>{realTime(food)}</span>
             </div>
             {inst.hungryDays > 0 && (
-              <span className="danger-text text-sm">
-                Dormant for want of food, giving nothing. Feed it and it wakes; left unfed {realTime(STARVE_DAYS - inst.hungryDays)} more, it dies.
+              <span className={guCanStarve(s) ? 'danger-text text-sm' : 'warning-text text-sm'}>
+                Dormant for want of food, giving nothing. Feed it and it wakes
+                {guCanStarve(s) ? `; left unfed ${realTime(STARVE_DAYS - inst.hungryDays)} more, it dies.` : '. Your Dao of Gu at Unity keeps it alive.'}
               </span>
             )}
             {inst.hungryDays === 0 && food < FOOD_WARNING_DAYS && <span className="warning-text text-sm">Under an hour of food left.</span>}
