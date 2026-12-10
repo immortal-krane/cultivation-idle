@@ -23,7 +23,7 @@ export interface Follower {
   /** A person: how they are drawn without a model, and the cast id of the one with a model. */
   look?: Look;
   castId?: string;
-  /** A townsperson: which of the townsfolk models draws them (people.ts). */
+  /** Which of the townsfolk or child models draws this person. */
   model?: string;
   /** A beast: its species (whose model, art/models/beasts/<species>.glb, it is drawn from), its
    * icon (drawn on a card while it has no model), and the monster it hatched from, for its size. */

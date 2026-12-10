@@ -4,6 +4,7 @@ import { createInitialState } from '../engine/state';
 import { clearWay, firstSpot, freeAt, HALL_CHILDREN, nextSpot, PEN_MAX, residentsOf, residentSolids, wanderStep } from './residents';
 import { newSimGame } from '../engine/balance/sim';
 import { MASTER_BY_ID } from '../data/lineage';
+import { DAY_REAL_SEC, DAYS_PER_YEAR } from '../data/time';
 
 // Who lives in the cave abode's rooms, and how they go about them (residents.ts).
 
@@ -137,5 +138,24 @@ describe('your children in the hall (the roadmap’s clan extras)', () => {
     const [baby, grown] = kids;
     expect(baby.look!.height!).toBeLessThan(grown.look!.height!);
     expect(residentsOf(s, 'meditation').some((r) => r.kind === 'child')).toBe(false);
+  });
+
+  it.each([
+    ['male', 5, undefined],
+    ['male', 6, 'childBoy'],
+    ['female', 11, 'childGirl'],
+    ['male', 12, 'youthMale'],
+    ['female', 15, 'youthFemale'],
+    ['male', 16, 'discipleMale'],
+    ['female', 16, 'discipleFemale'],
+  ] as const)('uses the %s model for age %s', (gender, years, model) => {
+    const s = state();
+    s.time.worldSec = years * DAYS_PER_YEAR * DAY_REAL_SEC;
+    s.clan.children = [{
+      uid: 1, name: 'Child', gender, grade: 'human', elements: [], bornDay: 0,
+      realm: 0, progress: 0, closeness: 50, duty: 'cultivate', guardTown: null,
+      timeDate: null, lessonDate: null, named: true,
+    }];
+    expect(residentsOf(s, 'hall').find((r) => r.kind === 'child')?.model).toBe(model);
   });
 });

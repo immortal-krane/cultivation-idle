@@ -1,6 +1,7 @@
 import { currentMaster, guidanceReady } from '../engine/systems/lineage';
 import { ageOf } from '../engine/systems/clan';
 import { BEAST_BY_ID } from '../data/beasts';
+import { CULTIVATE_AGE, GROWN_AGE } from '../data/clan';
 import { ROOM_D, ROOM_ENTRY, ROOM_W, roomSolids, within, type Footprint, type Furnishing, type RoomKey } from '../data/abodeRooms';
 import type { GameState } from '../engine/state';
 import { angleDelta } from './controller';
@@ -44,6 +45,13 @@ function childLook(gender: 'male' | 'female', years: number): Look {
   return { robe: gender === 'female' ? '#3f6a5e' : '#355e58', trim: '#c9a24a', hair: '#1b1614', gender, height: 0.5 + 0.47 * Math.min(1, years / 16) };
 }
 
+function childModel(gender: 'male' | 'female', years: number): string | undefined {
+  if (years < CULTIVATE_AGE) return undefined;
+  if (years < 12) return gender === 'male' ? 'childBoy' : 'childGirl';
+  if (years < GROWN_AGE) return gender === 'male' ? 'youthMale' : 'youthFemale';
+  return gender === 'male' ? 'discipleMale' : 'discipleFemale';
+}
+
 /** Who is in `room` now. */
 export function residentsOf(state: GameState, room: RoomKey): Follower[] {
   if (room === 'beastPen') {
@@ -62,7 +70,10 @@ export function residentsOf(state: GameState, room: RoomKey): Follower[] {
     const visiting: Follower[] = master && guidanceReady(state) ? [{ key: `master:${master.id}`, kind: 'master', name: master.name, look: masterLook(master.figure) }] : [];
     const children: Follower[] = state.clan.children
       .slice(0, HALL_CHILDREN)
-      .map((c) => ({ key: `child:${c.uid}`, kind: 'child', name: c.name, look: childLook(c.gender, ageOf(state, c)) }));
+      .map((c) => {
+        const years = ageOf(state, c);
+        return { key: `child:${c.uid}`, kind: 'child', name: c.name, look: childLook(c.gender, years), model: childModel(c.gender, years) };
+      });
     return [...followersOf(state).filter((f) => f.kind !== 'beast'), ...visiting, ...children];
   }
   return [];

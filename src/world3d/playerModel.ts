@@ -172,6 +172,12 @@ export function townsfolkModelFor(model: string): string | null {
   return TOWNSFOLK_MODELS[`../assets/models/townsfolk/${model}.glb`] ?? null;
 }
 
+const CHILD_MODELS = import.meta.glob('../assets/models/children/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+
+export function childModelFor(model: string): string | null {
+  return CHILD_MODELS[`../assets/models/children/${model}.glb`] ?? null;
+}
+
 /** The beasts' models `npm run art` has shipped, by monster id (art/models/monsters/<id>.glb). */
 const MONSTER_MODELS = import.meta.glob('../assets/models/monsters/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 

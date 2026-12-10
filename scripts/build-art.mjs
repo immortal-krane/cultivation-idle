@@ -79,7 +79,11 @@ const JOBS = [
   },
   // The cinematic band across the top of each page (and each profession). Seen full width, so it
   // keeps the most pixels of anything here; each page downloads only its own.
-  { from: 'art/headers', to: 'headers', width: 1600, height: 1600, quality: 72, alpha: false },
+  {
+    from: 'art/headers', to: 'headers', width: 1600, height: 1600, quality: 72, alpha: false,
+    // Keep enough source pixels for the page banners on desktops scaled to 150%.
+    sizes: { 'character.png': 2054, 'bank.png': 2076, 'world.png': 2054, 'combat.png': 2054, 'techniques.png': 2054, 'physique.png': 2054 },
+  },
   // Profession and technique icons (art/OTHER-ART-PROMPTS.txt, art/TECHNIQUE-PROMPTS.txt), on a transparent ground like the rest.
   { from: 'art/skills', to: 'skills', width: 160, height: 160, quality: 86, alpha: true, key: true },
   { from: 'art/techniques', to: 'techniques', width: 128, height: 128, quality: 86, alpha: true, key: true },
@@ -252,8 +256,8 @@ if (chartSha && chartSha !== measured.sha256) {
 // node_modules/.cache/compressed-models, and only a new or changed model is encoded again.
 const MODEL_LIMIT = 6 * 1024 * 1024;
 const MODEL_CACHE = repo('node_modules/.cache/compressed-models');
-const FAR_FOLDERS = new Set(['cast', 'townsfolk', 'monsters', 'beasts']);
-for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk', 'trees', 'nature', 'furniture', 'gear']) {
+const FAR_FOLDERS = new Set(['cast', 'townsfolk', 'monsters', 'beasts', 'children']);
+for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk', 'trees', 'nature', 'furniture', 'gear', 'children']) {
   const max = folder === 'trees' || folder === 'nature' ? 512 : folder === '' ? 2048 : 1024;
   const far = FAR_FOLDERS.has(folder);
   // The buildings' paint is recoloured for each land from its pixels (world3d/BuildingScene.tsx), so it

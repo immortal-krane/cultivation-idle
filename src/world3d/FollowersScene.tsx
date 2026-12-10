@@ -8,7 +8,7 @@ import { foeSize } from './hunting';
 import { beastIconTexture } from './portraits';
 import { NO_INK_LAYER } from './InkPass';
 import { bodyMaterial, inkMaterial } from './kit';
-import { beastModelFor, castModelFor, townsfolkModelFor } from './playerModel';
+import { beastModelFor, castModelFor, childModelFor, townsfolkModelFor } from './playerModel';
 import { feedBend, playFor, useRiggedModel } from './riggedModel';
 import { BODY_PLAN, type BodyPlan } from './bodyBend';
 import type { Walker } from './walker';
@@ -84,17 +84,19 @@ export function FollowersScene({ followers, walker, still, ramp }: { followers: 
 export type LiveOf = () => (FollowState & { phase: number; speed: number }) | undefined;
 
 export function PersonFollower({ follower, live, ramp, still }: { follower: Follower; live: LiveOf; ramp: THREE.Texture; still: boolean }) {
-  const url = follower.castId ? castModelFor(follower.castId) : follower.model ? townsfolkModelFor(follower.model) : null;
-  const [failed, setFailed] = useState(false);
-  return url && !failed ? (
-    <ModelPerson url={url} live={live} ramp={ramp} still={still} onFail={() => setFailed(true)} />
+  const { kind, castId, look, model } = follower;
+  const child = kind === 'child';
+  const url = castId ? castModelFor(castId) : model ? ((child ? childModelFor(model) : null) ?? townsfolkModelFor(model)) : null;
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  return url && url !== failedUrl ? (
+    <ModelPerson key={url} url={url} live={live} ramp={ramp} still={still} height={child ? 2.35 * (look?.height ?? 1) : undefined} onFail={() => setFailedUrl(url)} />
   ) : (
     <DrawnPerson follower={follower} live={live} ramp={ramp} />
   );
 }
 
-function ModelPerson({ url, live, ramp, still, onFail }: { url: string; live: LiveOf; ramp: THREE.Texture; still: boolean; onFail: () => void }) {
-  const loaded = useRiggedModel(url, ramp, undefined, onFail);
+function ModelPerson({ url, live, ramp, still, height, onFail }: { url: string; live: LiveOf; ramp: THREE.Texture; still: boolean; height?: number; onFail: () => void }) {
+  const loaded = useRiggedModel(url, ramp, undefined, onFail, height);
   const playing = useRef<string | null>(null);
   useFrame((_, dt) => {
     const l = live();
