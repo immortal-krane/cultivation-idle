@@ -745,6 +745,16 @@
   border-radius: var(--radius);
   text-align: left;
 }
+.title-ranked {
+  justify-content: space-between;
+}
+.title-ranked-go {
+  flex: none;
+}
+@media (max-width: 480px) {
+  .title-ranked { flex-wrap: wrap; }
+  .title-ranked-go { width: 100%; }
+}
 .title-continue-text {
   display: grid;
   gap: 2px;

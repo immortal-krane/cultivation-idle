@@ -18,6 +18,7 @@ import { updateUnread } from '../updatesSeen';
 import { InstallButton } from '../pwa/InstallButton';
 import { useSession } from './useSession';
 import { MovedNotice } from '../MovedNotice';
+import { RankedCountdown } from './RankedCountdown';
 
 /**
  * The main menu (roadmap stage 37).
@@ -137,6 +138,11 @@ export function TitleScreen() {
               </span>
             </div>
           </div>
+        )}
+
+        {/* A season counting down, or open now (web only: itch has no accounts). */}
+        {snap.cloudConfigured && (
+          <RankedCountdown signedIn={signedIn} onGo={() => (signedIn ? session.closeMenu() : snap.status === 'signedOut' ? session.closeMenu() : setPanel('account'))} />
         )}
 
         <nav className="title-menu" aria-label="Main menu">

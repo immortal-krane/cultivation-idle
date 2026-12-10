@@ -114,7 +114,7 @@ export function RankedSeasonCard({ busy, run }: { busy: boolean; run: (fn: () =>
 }
 
 /** Time to the start in words: 3 d 4 h, 2 h 14 min, 4 min 09 s. */
-function untilWords(ms: number): string {
+export function untilWords(ms: number): string {
   const sec = Math.max(0, Math.ceil(ms / 1000));
   const d = Math.floor(sec / 86400);
   const h = Math.floor((sec % 86400) / 3600);
