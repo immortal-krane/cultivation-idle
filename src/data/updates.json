@@ -1,5 +1,34 @@
 [
   {
+    "date": "2026-12-10",
+    "title": "The Mortal World from its maps, and Ranked Ascent",
+    "intro": "Every mortal land rebuilt, clearer pages everywhere, and the first ranked season opening Saturday",
+    "sections": [
+      {
+        "heading": "Ranked Ascent",
+        "items": [
+          "Season 1 opens Saturday 12 December at 6:00 am Eastern and runs eight weeks. The main menu counts down to it and says when it is open.",
+          "Signed in, fill in your season cultivator on Your Cultivators now; Begin opens at the start for everyone at once."
+        ]
+      },
+      {
+        "heading": "The walk",
+        "items": [
+          "All sixteen mortal lands are rebuilt from their paintings on the world map, with hamlets, inns and watchtowers round the towns.",
+          "New walk controls, new player models with real sword moves, and townsfolk who work, talk and turn to you.",
+          "Stone lions guard every sect gate, and your children in the cave abode have models of their own."
+        ]
+      },
+      {
+        "heading": "Every page",
+        "items": [
+          "Buttons say where they go and what they do, and anything that cannot be undone names exactly what it changes.",
+          "Pages lead with the next thing to do, and Character, Codex and Guide remember your tab and place."
+        ]
+      }
+    ]
+  },
+  {
     "date": "2026-12-07",
     "title": "Lives, legacy and the story",
     "intro": "Imprint perks that work on their own, bigger late rewards, named spirit roots and a story that waits for your choices",
