@@ -346,8 +346,30 @@ function settleLot(ctx: GameContext, lot: AuctionLotState, forceWin: boolean, cl
     return;
   }
 
+  // A lead held to the close is paid in full or not at all. The hall used to take whatever stones
+  // were left, so a lead on stones since spent won the lot for less than the bid.
+  if (!forceWin && s.spiritStones < lot.bid) {
+    const opening = lotOpeningBid(s, lot);
+    let best: { id: string; limit: number } | null = null;
+    for (const r of lot.rivals) {
+      const limit = rivalLimitFor(s, lot, r);
+      if (limit >= opening && (!best || limit > best.limit)) best = { id: r.id, limit };
+    }
+    const owed = lot.bid;
+    if (best) {
+      lot.leader = best.id;
+      lot.bid = Math.min(best.limit, owed);
+    } else lot.leader = null;
+    lot.outcome = best
+      ? `You could not pay ${amount(owed)}; ${bidderName(best.id)} takes ${lotName(lot)} for ${amount(lot.bid)}.`
+      : `You could not pay ${amount(owed)}; ${lotName(lot)} goes unsold.`;
+    ctx.log(`🔨 ${lot.outcome}`, 'warning');
+    ctx.invalidate();
+    return;
+  }
+
   // Paying happens at the hammer, not at every raise, so an outbid costs you nothing.
-  const price = Math.min(lot.bid, s.spiritStones);
+  const price = lot.bid;
   spendStones(s, price, 'Auctions');
   s.auction.totalSpent += price;
   s.auction.lotsWon++;
