@@ -170,7 +170,7 @@ export default defineConfig(({ mode }) => {
     preview: mode === 'a11y' ? { headers: { 'Content-Security-Policy': livePolicy() } } : undefined,
     // The dev server leaves the builds and generated folders alone: a browser test's build writing
     // dist-a11y/index.html reloaded every open dev tab in the middle of play.
-    server: { watch: { ignored: ['**/dist*/**', '**/graphify-out/**', '**/meshy_output/**', '**/test-results/**', '**/playwright-report/**'] } },
+    server: { watch: { ignored: ['**/dist*/**', '**/graphify-out/**', '**/meshy_output/**', '**/test-results/**', '**/playwright-report/**', '**/unity/**'] } },
     // The itch build is one classic script, and vite works out an asset's address from that script as
     // the code that needs it first runs. For anything opened later, like the walk, document.currentScript
     // is gone by then, it fell back to the page's folder, and every 3D model was asked for in the wrong
