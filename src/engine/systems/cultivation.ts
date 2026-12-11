@@ -711,6 +711,8 @@ function enterRealm(g: GameContext, successChance: number, steadied = 0): void {
 
   noteGrades(s);
   ironAfterBreakthrough(s);
+  // Through with the deed the peak asked done (achievement A Worthy Deed).
+  if (currentDeed(s)?.done) addStat(s, 'deedBreakthroughs');
   p.realm++;
   noteWeekRealm(s, p.realm, p.realm - 1, wallClock());
   p.stage = 0;

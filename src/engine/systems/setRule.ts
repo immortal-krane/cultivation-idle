@@ -11,6 +11,8 @@ import { REACTIONS } from '../../data/moments';
 import { ROUTES } from '../../data/routes';
 import { DAO_TRIALS } from '../../data/daoTrials';
 import { HEAVENLY_COLLECTION, IMMORTAL_COLLECTION } from '../../data/treasures';
+import { REGION_MAP } from '../../data/map';
+import { NAMED_ROOTS } from '../../data/namedRoots';
 import type { GameState } from '../state';
 import { owns } from './imprints';
 
@@ -68,6 +70,12 @@ const ACHIEVEMENT_SET_RULES: Record<string, (s: GameState) => SetRule> = {
   everyFestival: () => ({ set: 'festival keepsakes', gained: 'won', hold: 'everLife', note: 'selling one does not undo it' }),
   // codex.items: kept through rebirth; a grade counts as its base item.
   codex100: () => ({ set: 'items in the Codex', gained: 'obtained', hold: 'everLives', note: 'a better grade counts as its base item' }),
+  // map.visited this life and legacy.marks.regions from every life before (systems/legacyPassive.ts, keepPlaces).
+  everyShore: () => ({ set: 'regions of the map', gained: 'set foot in', hold: 'everLives' }),
+  // legacy.rootsFound: added when a named root's deed is done, never taken away.
+  atlasOfRoots: () => ({ set: 'named roots', gained: 'found', hold: 'everLives' }),
+  // abode.rooms: a room's level is kept while the abode stands; a new life builds again.
+  craftsmansEstate: () => ({ set: 'crafting rooms of your abode', gained: 'raised to its top level', hold: 'everLife' }),
   codex250: () => ({ set: 'items in the Codex', gained: 'obtained', hold: 'everLives', note: 'a better grade counts as its base item' }),
 };
 
@@ -85,6 +93,9 @@ const SET_SIZE: Record<string, () => number> = {
   everyRoad: () => LANDMARKS.length,
   nothingHidden: () => SECRETS.length,
   everyFestival: () => FESTIVALS.length,
+  everyShore: () => REGION_MAP.length,
+  atlasOfRoots: () => NAMED_ROOTS.length,
+  craftsmansEstate: () => 4,
 };
 
 /** The set rule of an achievement, or null for one that is not a collection. */

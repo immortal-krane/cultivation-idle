@@ -557,6 +557,8 @@ function conclude(g: GameContext, targetRealm: number, st: StormSetup, bolts: Bo
   };
   // Every bolt stood through counts toward the record over every life, refined by or not.
   addStat(s, 'boltsSurvived', survivedBolts);
+  // A storm lived through with the wards brought to their full share (achievement Heaven Came Prepared).
+  if (sim.survived && stormResist(s, g.mods()).wards >= MAX_WARD_RESIST) addStat(s, 'wardedStorms');
 
   const report: TribulationReport = {
     realmName: target.name,

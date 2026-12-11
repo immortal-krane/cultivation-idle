@@ -1,7 +1,13 @@
 import type { GameState } from '../engine/state';
 import { professionCap } from './skills';
 import { levelFromXp } from '../engine/xp';
-import { beastLevelFromXp } from './beasts';
+import { beastKillsKey, beastLevelFromXp } from './beasts';
+import { VOW_FROM_LIFE } from './legacy';
+import { REGION_MAP } from './map';
+import { REGIONS } from './combat';
+import { NAMED_ROOTS } from './namedRoots';
+import { ROOMS } from './abode';
+import { SANCTUARY, WORLD_STAGES } from './worldGrowth';
 import { LANDMARKS, SECRETS } from './explore';
 import { FESTIVALS } from './festivals';
 import { clanPrestige } from './clan';
@@ -82,6 +88,34 @@ export type AchievementCounts = 'life' | 'lives' | 'best' | 'atOnce';
 export const COUNTS_LABEL: Record<AchievementCounts, string> = { life: 'this life', lives: 'across lives', best: 'your best ever', atOnce: 'all at once' };
 
 const stat = (s: GameState, key: string) => s.stats[key] ?? 0;
+/** Craftsman's Estate: the abode's crafting rooms. */
+const ESTATE_ROOMS = ROOMS.filter((r) => ['alchemyRoom', 'forge', 'herbGarden', 'puppetWorkshop'].includes(r.id));
+/** The Inner World stage a world must reach for Ground to Stand On. */
+const HABITABLE = 2;
+/** Whether any world you have grown (kept through every life) has reached this stage. */
+const grownTo = (s: GameState, stage: number) => Object.values(s.legacy.worlds ?? {}).some((w) => w.stage >= stage);
+/** Treasures in Tune: the fewest attunement places that count. */
+export const TUNE_SLOTS = 3;
+/** Named roots found, in any life (legacy.rootsFound). */
+const rootsFound = (s: GameState) => s.legacy.rootsFound ?? [];
+/** Lamps in the Firmament: worlds of the game's own Daos lit. */
+export const LAMPS = 8;
+/** Three Ways to Get There: the most martial paths any one dungeon was cleared on. */
+function mostPathsOneDungeon(s: GameState): number {
+  const per = new Map<string, number>();
+  for (const [key, n] of Object.entries(s.stats)) {
+    if (!n || !key.startsWith('dungeonPath_')) continue;
+    const dungeon = key.slice('dungeonPath_'.length).split('|')[0];
+    per.set(dungeon, (per.get(dungeon) ?? 0) + 1);
+  }
+  return Math.max(0, ...per.values());
+}
+/** A Worthy Companion: foes brought down with one beast at your side. */
+const WORTHY_KILLS = 1000;
+/** Every Shore: the map's regions set foot in, this life and every life before (legacy.marks.regions). */
+const shoresVisited = (s: GameState) => new Set([...(s.legacy.marks?.regions ?? []), ...s.map.visited].filter((id) => REGION_MAP.some((r) => r.id === id)));
+/** The realm the last of the map's regions opens at: no first life sets foot in all of them sooner. */
+const SHORES_REALM = Math.max(...REGION_MAP.map((r) => r.realmReq));
 /** The Routes finished in any life (legacy.routes.done): a first life's is stored as 0, so asked by presence. */
 const routesDone = (s: GameState) => ROUTES.filter((r) => s.legacy.routes?.done?.[r.id] !== undefined).length;
 /** The races found in the world, not chosen at birth (data/races.ts, `find`). */
@@ -236,6 +270,29 @@ const LIST: AchievementDef[] = [
   statA('restraint', 'Skilled Restraint', '🤲', 'combat', 8, 'Win twenty-five fights while holding back.', 'heldBackWins', 25),
   a('fishBook', 'Keeper of the Fish Book', '🐟', 'artisan', 10, 'Catch every kind of fish in the world’s waters.', (s) => [fishKnown(s), FISH.length]),
   statA('twoBloods', 'Two Bloods, One Egg', '🧬', 'artisan', 8, 'Hatch a beast of two bloods.', 'crossesHatched', 1),
+  // The last of the achievement audit's waiting list that the game can count (2026-12-10).
+  statA('madeByHand', 'Made from Mortal Hands', '🔥', 'artisan', 8, 'Refine a Nascent Treasure with your own hands.', 'nascentRefined', 1),
+  needing({ lives: VOW_FROM_LIFE }, statA('harderByChoice', 'Harder by Choice', '👁️', 'legacy', 10, 'Keep the Vow of the Hunted Life to the end of the life it was sworn for.', 'huntedVowsKept', 1)),
+  needing({ lives: 2 }, statA('handsRemember', 'Hands Still Remember', '🛠️', 'legacy', 6, 'Begin a new life with a craft kept in your hands from the last.', 'handsCarried', 1)),
+  statA('wordOfWard', 'Word of the Ward', '🛡️', 'combat', 8, 'Land fifty finishers through a guard your arts held open.', 'openedFinishers', 50),
+  statA('rightCounter', 'With the Right Counter', '🛑', 'combat', 8, 'Break fifty heavy blows in their wind-up.', 'blowsBroken', 50),
+  statA('duetOfBlades', 'Duet of Blades', '⚔️', 'combat', 8, 'Land a hundred combos: two arts in the order that joins them.', 'combosLanded', 100),
+  a('worthyCompanion', 'A Worthy Companion', '🐾', 'abode', 8, `Bring down ${WORTHY_KILLS.toLocaleString('en-US')} foes with one beast at your side.`, (s) => [Math.max(0, ...s.beasts.owned.map((b) => stat(s, beastKillsKey(b.uid)))), WORTHY_KILLS]),
+  // The audit's waiting list, on the owner's go-ahead for the recommended rules (2026-12-10).
+  a('rootReborn', 'Root Reborn', '🌱', 'cultivation', 6, 'Find a named root by the deed that wakes it.', (s) => [Math.min(1, rootsFound(s).length), 1]),
+  a('fiveToOne', 'Five Returned to One', '☯️', 'cultivation', 12, 'Find the Chaos Root: all five elements returned to one.', (s) => [rootsFound(s).includes('chaos') ? 1 : 0, 1]),
+  a('atlasOfRoots', 'An Atlas of Roots', '📜', 'legacy', 15, `Find all ${NAMED_ROOTS.length} named roots, over any of your lives.`, (s) => [NAMED_ROOTS.filter((r) => rootsFound(s).includes(r.id)).length, NAMED_ROOTS.length]),
+  a('formOwn', 'A Form of Your Own', '🌀', 'combat', 8, 'Change a Perfected art into a form of its own.', (s) => [Math.max(stat(s, 'formsLearned'), s.player.learnedTechniques.filter((id) => id.startsWith('form:')).length), 1]),
+  a('lampsFirmament', 'Lamps in the Firmament', '🏮', 'dao', 10, `Light ${LAMPS} worlds of the Three Thousand: ${LAMPS} of the game’s Daos to Dao Seed.`, () => [0, LAMPS]), // counted in engine/systems/achievements.ts (a load cycle otherwise)
+  a('threeRoadsOneLife', 'Three Roads, One Life', '🔱', 'cultivation', 10, `In one life, reach ${realmTitle(4)}, ${BODY_REALMS[3].name} and ${SOUL_RANKS[3].name}.`, (s) => [(s.player.realm >= 4 ? 1 : 0) + ((s.bodyRoad?.realm ?? 0) >= 4 ? 1 : 0) + ((s.soul?.rank ?? 0) >= 4 ? 1 : 0), 3]),
+  a('threeWays', 'Three Ways to Get There', '🚪', 'combat', 8, 'Clear one dungeon on three different martial paths.', (s) => [mostPathsOneDungeon(s), 3]),
+  statA('worthyDeed', 'A Worthy Deed', '🎖️', 'cultivation', 8, 'Break through five times with the deed your realm’s peak asked done.', 'deedBreakthroughs', 5),
+  statA('heavenPrepared', 'Heaven Came Prepared', '🧿', 'cultivation', 8, 'Live through a tribulation storm with your wards brought to their full share.', 'wardedStorms', 1),
+  a('craftsmansEstate', 'Craftsman’s Estate', '🏺', 'abode', 10, `Raise every crafting room of your abode to its top level: ${ESTATE_ROOMS.map((r) => r.name).join(', ')}.`, (s) => [ESTATE_ROOMS.filter((r) => (s.abode.rooms[r.id] ?? 0) >= r.maxLevel).length, ESTATE_ROOMS.length]),
+  a('groundToStand', 'Ground to Stand On', '🏞️', 'dao', 8, `Grow a world of the Three Thousand to ${WORLD_STAGES[HABITABLE]}.`, (s) => [grownTo(s, HABITABLE) ? 1 : 0, 1]),
+  a('universeOwn', 'A Universe of One’s Own', '🌌', 'dao', 15, `Grow a world of the Three Thousand to ${WORLD_STAGES[SANCTUARY]}, its last stage.`, (s) => [grownTo(s, SANCTUARY) ? 1 : 0, 1]),
+  a('treasuresInTune', 'Treasures in Tune', '🎐', 'fortune', 10, `Fill every attunement place, ${TUNE_SLOTS} or more, with treasures of one element.`, () => [0, 1]), // counted in engine/systems/achievements.ts (a load cycle otherwise)
+  needing({ realm: SHORES_REALM }, a('everyShore', 'Every Shore', '🗺️', 'fortune', 10, 'Set foot in every region of the map, over any of your lives.', (s) => [shoresVisited(s).size, REGION_MAP.length])),
   a('lightningBody', 'Lightning-Tempered', '⚡', 'cultivation', 5, 'Reach 10 stacks of Lightning Refinement.', (s) => [s.player.lightningRefinement, 10]),
   statA('boltsInPerson', 'Dancing with Lightning', '🌩️', 'cultivation', 6, 'Live through 100 tribulation bolts, counted over every storm of every life.', 'boltsSurvived', 100),
   // Seclusion settles the heart (HEART_SETTLE_PER_DAY) toward 100 but never quite to it.
@@ -523,6 +580,10 @@ const COUNTS_OF: Record<string, AchievementCounts> = {
   townsThanks: 'lives', teahouseHeard: 'lives', bondSworn: 'life',
   faceBeyondGate: 'lives', manyForms: 'lives', ancientHand: 'lives', fourTrials: 'lives',
   outAndHome: 'lives', clashOfIdeas: 'lives', elementsTalk: 'lives', restraint: 'lives', fishBook: 'lives',
+  madeByHand: 'lives', harderByChoice: 'lives', handsRemember: 'lives', wordOfWard: 'lives', rightCounter: 'lives', duetOfBlades: 'lives',
+  worthyCompanion: 'lives', everyShore: 'lives',
+  rootReborn: 'lives', fiveToOne: 'lives', atlasOfRoots: 'lives', formOwn: 'lives', lampsFirmament: 'best', threeRoadsOneLife: 'life', threeWays: 'lives',
+  groundToStand: 'lives', universeOwn: 'lives', treasuresInTune: 'life', worthyDeed: 'lives', heavenPrepared: 'lives', craftsmansEstate: 'life',
 };
 
 /** The collections: what is still missing, by name (Many Forms of Life's is set in engine/systems/achievements.ts). */
@@ -534,6 +595,9 @@ const MISSING_OF: Record<string, (s: GameState) => string[]> = {
   fourTrials: (s) => DAO_TRIALS.filter((t) => !(s.legacy.daoTrials ?? []).includes(t.id)).map((t) => t.name),
   elementsTalk: (s) => REACTIONS.filter((r) => !(s.fights?.reactions ?? []).includes(r.id)).map((r) => r.name),
   fishBook: (s) => FISH.filter((f) => !fishCaught(s, f.id)).map((f) => f.name),
+  craftsmansEstate: (s) => ESTATE_ROOMS.filter((r) => (s.abode.rooms[r.id] ?? 0) < r.maxLevel).map((r) => r.name),
+  atlasOfRoots: (s) => NAMED_ROOTS.filter((r) => !rootsFound(s).includes(r.id)).map((r) => r.name),
+  everyShore: (s) => { const been = shoresVisited(s); return REGION_MAP.filter((r) => !been.has(r.id)).map((r) => REGIONS.find((x) => x.id === r.id)?.name ?? r.id); },
 };
 
 export const ACHIEVEMENTS: AchievementDef[] = LIST.map((d) => ({

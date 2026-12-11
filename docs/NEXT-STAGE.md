@@ -27,12 +27,12 @@ The ancient seal stays unticked in stage 57 until the story is ready.
 
 | What | Count | Where |
 | --- | --- | --- |
-| Monster and boss portraits | 190 left of 441 | `art/MONSTER-PROMPTS.txt` |
-| Technique icons | 1,643, none made | `art/TECHNIQUE-PROMPTS.txt` |
-| Painted scenes (story moments, battlegrounds, encounters, towns, loading) | 30 | `art/OTHER-ART-PROMPTS.txt`, Part A |
+| Monster and boss portraits | done: all 441 painted and shipped (checked 2026-12-10) | |
+| Technique icons | 1,653, none made | `art/TECHNIQUE-PROMPTS.txt` |
+| Painted scenes (story moments, battlegrounds, encounters, towns, loading) | done, including the 13 story-rework scenes | |
 | Seven paintings at a larger size, for screens scaled to 150% | 7 (the Cultivation backdrop at about 2,430 wide; six page banners at about 2,050) | [PERF_AUDIT.md](PERF_AUDIT.md), "2D pictures on a screen scaled to 150%" |
-| Three Sea paintings for the Soul Road | 3 | [SOUL-ROAD-PLAN.md](SOUL-ROAD-PLAN.md) |
-| The Beyond the Dao chart | 1 | waits for the owner's painting (stage 47) |
+| Three Sea paintings for the Soul Road | done (art/soul-road) | |
+| The Beyond the Dao chart | done (art/world/beyond-map.png) | |
 | Achievement pictures and the other gaps | see the list | [ART-NEEDS-2026-11-25.md](ART-NEEDS-2026-11-25.md) |
 
 Run `npm run prompts` in the main checkout before starting, so the lists are current. `art/README.md`

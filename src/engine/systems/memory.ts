@@ -1,7 +1,7 @@
 import { ALL_DAO_ORDER, daoLevelRealmReq, daoOpen, DAO_PERCENT_MAX, MAX_DAO_LEVEL, type DaoId } from '../../data/daos';
 import { REALMS } from '../../data/realms';
 import type { SkillId } from '../../data/types';
-import type { GameState } from '../state';
+import { addStat, type GameState } from '../state';
 import { carries } from './carryRecords';
 import { levelFromXp, MAX_LEVEL, xpForLevel } from '../xp';
 
@@ -134,6 +134,10 @@ export function keepHands(state: GameState, skill: SkillId, on: boolean): boolea
 export function applyHandsKept(old: GameState, next: GameState): void {
   for (const id of (old.legacy.handsKept ?? []).slice(0, HANDS_KEPT)) {
     const s = next.skills[id];
-    if (s) s.xp = Math.max(s.xp, xpForLevel(handsKeptLevel(old, id)));
+    if (!s) continue;
+    const kept = xpForLevel(handsKeptLevel(old, id));
+    // A craft that starts the life ahead of where it would have: the hands remember (achievement).
+    if (kept > s.xp) addStat(next, 'handsCarried');
+    s.xp = Math.max(s.xp, kept);
   }
 }

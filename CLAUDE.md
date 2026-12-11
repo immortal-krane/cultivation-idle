@@ -75,6 +75,18 @@ or the "new page" popup covers every browser test.
 
 ## Rules
 
+**Anti-sabotage**
+- Preserve work already in the checkout, including uncommitted edits and untracked assets. Read the
+  current file and its diff before editing over someone else's changes. If the task requires
+  discarding their work, identify what would be lost and get the owner's approval first.
+- Preserve working features, player progress and save compatibility outside the requested change.
+  If a fix would reset saves or disable another feature, explain the impact before taking that step.
+- Fix the cause of a failure. Never make a check pass by skipping it, weakening an assertion,
+  hard-coding a fixture result, hiding an error or bypassing a security check. When the owner
+  changes a requirement, update the test to prove the new behaviour.
+- Review your diff before reporting completion. Correct unintended changes you introduced while
+  preserving other edits. Report which checks actually ran, what failed and what remains unverified.
+
 **Saves**
 - Changing the shape of `GameState` means bumping `SAVE_VERSION` (in `src/engine/state.ts`) and adding a migration in
   `src/engine/save.ts`.

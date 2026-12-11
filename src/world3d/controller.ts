@@ -202,10 +202,20 @@ export interface Orbit {
   distance: number;
 }
 
-export const PITCH_MIN = 0.08;
+/** Below zero the camera drops under the shoulders and looks up, towards the sky. */
+export const PITCH_MIN = -0.75;
 export const PITCH_MAX = 1.25;
 export const DIST_MIN = 3;
 export const DIST_MAX = 16;
+/**
+ * How far above the shoulders the camera aims, as a share of its distance: the figure stands in the
+ * lower part of the picture, with the land ahead and the sky above, at every zoom. 0.17 of the
+ * distance puts the shoulders about a third of the way from the middle to the bottom (the walk's
+ * 55 degree view: tan 27.5 degrees / 3).
+ */
+export const AIM_ABOVE = 0.17;
+/** Looking all the way up, the camera comes in to this share of its distance, as a shoulder camera does. */
+const LOOK_UP_CLOSER = 0.6;
 
 export function clampOrbit(o: Orbit): Orbit {
   return {
@@ -216,18 +226,20 @@ export function clampOrbit(o: Orbit): Orbit {
 }
 
 /**
- * Where the camera stands, looking at the figure's shoulders. It never goes into a hill: if the
- * ground between would hide the figure, it rises over it.
+ * Where the camera stands: it turns about the figure's shoulders and aims a little above them, so the
+ * figure stands low in the picture. It never goes into a hill: if the ground between would hide the
+ * figure, it rises over it. Looking up (pitch below zero), it comes in closer and keeps above the
+ * ground, so the sky opens over the figure without the figure leaving the picture.
  */
 export function cameraAt(target: { x: number; y: number; z: number }, o: Orbit, height: (x: number, z: number) => number, solids: Solid[] = []) {
   const lookY = target.y + 1.5;
+  let distance = o.pitch < 0 ? o.distance * (1 - LOOK_UP_CLOSER * Math.min(1, -o.pitch / -PITCH_MIN)) : o.distance;
   // A wall or a building between the figure and the camera: the camera comes in in front of it,
   // rather than showing the inside of a pillar.
-  let distance = o.distance;
   if (solids.length) {
     const fx = -Math.sin(o.yaw) * Math.cos(o.pitch);
     const fz = -Math.cos(o.yaw) * Math.cos(o.pitch);
-    for (let d = 0.8; d <= o.distance; d += 0.4) {
+    for (let d = 0.8; d <= distance; d += 0.4) {
       if (inside(target.x + fx * d, target.z + fz * d, solids, 0.25)) {
         distance = Math.max(DIST_MIN * 0.6, d - 0.6);
         break;
@@ -239,13 +251,24 @@ export function cameraAt(target: { x: number; y: number; z: number }, o: Orbit, 
   const x = target.x - Math.sin(o.yaw) * flat;
   const z = target.z - Math.cos(o.yaw) * flat;
   let y = lookY + Math.sin(o.pitch) * o.distance;
-  // Clear the ground at the camera and along the way to it.
-  for (let t = 0.25; t <= 1.001; t += 0.25) {
-    const px = target.x + (x - target.x) * t;
-    const pz = target.z + (z - target.z) * t;
-    const need = height(px, pz) + 0.8;
-    const along = lookY + (y - lookY) * t;
-    if (along < need) y += (need - along) / t;
-  }
-  return { x, y, z, look: { x: target.x, y: lookY, z: target.z } };
+  // Clear the ground at the camera and along the way to it. Looking up, the camera may stand lower
+  // than the shoulders, so only its own spot is kept clear: it skims the ground and looks up.
+  if (o.pitch < 0) y = Math.max(y, height(x, z) + 0.5);
+  else
+    for (let t = 0.25; t <= 1.001; t += 0.25) {
+      const px = target.x + (x - target.x) * t;
+      const pz = target.z + (z - target.z) * t;
+      const need = height(px, pz) + 0.8;
+      const along = lookY + (y - lookY) * t;
+      if (along < need) y += (need - along) / t;
+    }
+  // The aim: above the shoulders along the camera's own up, so the figure keeps its place low in the
+  // picture whether the camera looks down on it or up past it.
+  const lift = AIM_ABOVE * o.distance;
+  const look = {
+    x: target.x + Math.sin(o.yaw) * Math.sin(o.pitch) * lift,
+    y: lookY + Math.cos(o.pitch) * lift,
+    z: target.z + Math.cos(o.yaw) * Math.sin(o.pitch) * lift,
+  };
+  return { x, y, z, look };
 }

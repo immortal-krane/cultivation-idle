@@ -54,7 +54,11 @@ export function withoutMade(lines: string[], made: (path: string) => boolean): {
 export function writePromptFile(file: string, lines: string[]): number {
   const { lines: kept, left } = withoutMade(lines, (p) => existsSync(p));
   if (left > 0) writeFileSync(file, kept.join('\n') + '\n');
-  else console.log(`prompts: every piece in ${file} has been made; not written.`);
+  else {
+    // An old list left behind would still ask for pieces already made (MONSTER-PROMPTS.txt did, 2026-12-10).
+    rmSync(file, { force: true });
+    console.log(`prompts: every piece in ${file} has been made; the list is removed.`);
+  }
   return left;
 }
 

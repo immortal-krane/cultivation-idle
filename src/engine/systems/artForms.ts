@@ -5,7 +5,7 @@ import { MASTERY_TIERS } from '../../data/combat';
 import { ITEMS } from '../../data/items';
 import { SLIP_COST, SLIP_TIER, slipId } from '../../data/jadeSlips';
 import { addItem, itemCount, removeItem } from './inventory';
-import type { GameContext, GameState } from '../state';
+import { addStat, type GameContext, type GameState } from '../state';
 import { masteryTier } from './combat';
 
 // Changed forms (roadmap stage 61; data/artForms.ts): offered once an art is Perfected and has landed
@@ -30,6 +30,8 @@ export function learnForm(g: GameContext, baseId: string, kind: FormKind): boole
   if (!t || !formsOffered(s, t).includes(kind)) return false;
   const id = formId(kind, baseId);
   s.player.learnedTechniques.push(id);
+  // Kept in the stats, so it outlives the life (achievement A Form of Your Own).
+  addStat(s, 'formsLearned');
   g.log(`🌀 ${t.name} changes in your hands: ${TECHNIQUES[id]?.name}. The original is kept.`, 'realm');
   g.invalidate();
   return true;

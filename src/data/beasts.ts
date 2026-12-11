@@ -160,6 +160,9 @@ export const CHAOS_SPECIES: BeastSpeciesDef[] = [
 // The world below's beasts, whose eggs fall only there (data/worldBelow.ts), and the beasts of chaos.
 BEAST_SPECIES.push(...BELOW_SPECIES, ...CHAOS_SPECIES);
 
+/** The stat key that counts foes brought down with this beast at your side (achievement A Worthy Companion). */
+export const beastKillsKey = (uid: number) => `beastKills_${uid}`;
+
 export const BEAST_BY_ID: Record<string, BeastSpeciesDef> = Object.fromEntries(BEAST_SPECIES.map((b) => [b.id, b]));
 export const SPECIES_BY_EGG: Record<string, BeastSpeciesDef> = Object.fromEntries(BEAST_SPECIES.map((b) => [b.eggItem, b]));
 

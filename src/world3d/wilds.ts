@@ -94,6 +94,23 @@ function seedOf(s: string): number {
 }
 
 /**
+ * Roads the map gained on 2026-12-11 (the owner: more paths between the regions) that the walk does
+ * not lay yet. Each region's walk is built from its map sheet with its roads pinned, so a new road
+ * would cut through towns and landmarks laid without it. Travel along them works from the World page;
+ * a road comes off this list when its region's sheet is redone with it.
+ */
+const NOT_IN_WALK_YET: [string, string][] = [
+  ['emberWastes', 'leviathanCoast'],
+  ['emberWastes', 'thousandIsles'],
+  ['mirageSands', 'thousandIsles'],
+  ['azureFoothills', 'frostpeak'],
+];
+
+export function roadNotInWalk(a: string, b: string): boolean {
+  return NOT_IN_WALK_YET.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+}
+
+/**
  * The bearing of each road out: where the neighbour lies on the world map, turned out of the
  * sect's way and spread so that no two roads run together.
  */
@@ -102,7 +119,7 @@ export function wayBearings(regionId: string): { to: string; bearing: number }[]
   const def = REGION_MAP_BY_ID[regionId];
   if (!here || !def) return [];
   const ways = def.neighbours
-    .filter((id) => REGION_POS[id])
+    .filter((id) => REGION_POS[id] && !roadNotInWalk(regionId, id))
     // On the map, down is south; in the world, south is +z. So the bearing reads straight off.
     .map((to) => ({ to, bearing: Math.atan2(REGION_POS[to].x - here.x, REGION_POS[to].y - here.y) }));
   const clearNorth = !!def.heldBy;

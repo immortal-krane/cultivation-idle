@@ -9,7 +9,8 @@ describe('trees out of the camera’s way', () => {
   // The figure at the origin, the camera behind it to the south, as the walk puts it.
   const view = cameraAt({ x: 0, y: 0, z: 0 }, { yaw: 0, pitch: 0.35, distance: 10 }, flat);
   const cam = { x: view.x, y: view.y, z: view.z };
-  const look = view.look;
+  // The trees fade on the line to the shoulders, as the walk checks it (WalkScene.tsx), not to where the camera aims.
+  const look = { x: 0, y: 1.5, z: 0 };
   const tree = (x: number, z: number, scale = 1) => ({ x, y: 0, z, scale });
 
   it('takes away a crown the camera is inside', () => {

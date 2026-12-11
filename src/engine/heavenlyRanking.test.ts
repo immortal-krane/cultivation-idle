@@ -202,8 +202,9 @@ describe('the ceiling on wealth', () => {
 describe('achievements and kills the game could give (migration 025, Vrekar 2026-11-22)', () => {
   const SQL_COUNTS = readFileSync('supabase/migrations/025_ranking_true_counts.sql', 'utf8');
   // The achievement ceiling as it stands now: 032 raised it for the chaos achievements (stage 61),
-  // 038 for the achievement audit, 043 for Treasures Under Immortal and Heavenly Demon.
-  const SQL_ACH = readFileSync('supabase/migrations/043_immortal_treasures_heavenly_demon_ceiling.sql', 'utf8');
+  // 038 for the achievement audit, 043 for Treasures Under Immortal and Heavenly Demon, 044 to 047 for
+  // the audit's waiting list.
+  const SQL_ACH = readFileSync('supabase/migrations/047_deed_ward_estate_achievements_ceiling.sql', 'utf8');
 
   /** The migration's achievement ceiling, worked out from the numbers it writes. */
   function sqlCeiling(realm: number, lives: number): number {
@@ -225,9 +226,9 @@ describe('achievements and kills the game could give (migration 025, Vrekar 2026
   });
 
   it('refuses every achievement in a third life', () => {
-    expect(ACHIEVEMENTS.length).toBe(226);
-    expect(achievementCeiling(40, 3)).toBe(224);
-    expect(226).toBeGreaterThan(sqlCeiling(40, 3));
+    expect(ACHIEVEMENTS.length).toBe(247);
+    expect(achievementCeiling(40, 3)).toBe(244);
+    expect(247).toBeGreaterThan(sqlCeiling(40, 3));
   });
 
   it('marks the achievements that need lives truly: none of them can be earned sooner', () => {

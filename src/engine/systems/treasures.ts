@@ -26,7 +26,7 @@ import { realmTitle, statGrowth } from '../../data/realms';
 import { DAY_REAL_SEC } from '../../data/time';
 import type { BaseElement, Element, Modifier } from '../../data/types';
 import { chance, nextFloat } from '../rng';
-import { type GameContext, type GameState, type TreasureInstance, spendStones, MAX_TREASURE_SLOTS } from '../state';
+import { addStat, type GameContext, type GameState, type TreasureInstance, spendStones, MAX_TREASURE_SLOTS } from '../state';
 import { playerStats } from '../stats';
 import { haveForCost, itemCount, payCost, removeItem } from './inventory';
 import { hallLevel } from './ownSect';
@@ -661,5 +661,6 @@ export function refineNascent(ctx: GameContext, element: Element): boolean {
   spendStones(s, recipe.stones, 'Treasures');
   for (const i of recipe.inputs) payCost(s, i.itemId, i.qty);
   grantTreasure(ctx, `nascent_${element}`, s.lastUpdate);
+  addStat(s, 'nascentRefined');
   return true;
 }

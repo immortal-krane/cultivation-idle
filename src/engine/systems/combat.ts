@@ -44,7 +44,7 @@ import { TECHNIQUE_LIST,
   TECHNIQUES,
 } from '../../data/combat';
 import type { DaoId } from '../../data/daos';
-import { DUNGEON_BY_ID, DUNGEON_NEXT_ENEMY_SEC, DUNGEONS, TREATISE_CHANCE, TREATISE_ITEM, type DungeonDef } from '../../data/dungeons';
+import { DUNGEON_BY_ID, DUNGEON_NEXT_ENEMY_SEC, DUNGEONS, dungeonPathKey, TREATISE_CHANCE, TREATISE_ITEM, type DungeonDef } from '../../data/dungeons';
 import { ITEMS } from '../../data/items';
 import { MANUALS } from '../../data/manuals';
 import { REALMS, statGrowth } from '../../data/realms';
@@ -1228,6 +1228,9 @@ function castTechnique(g: GameContext, t: TechniqueDef, stats: CombatStats, m: M
       }
     }
   }
+  // A combo or a finisher through a held-open guard that landed (achievements: Duet of Blades, Word of the Ward).
+  if (landed && combo) addStat(s, 'combosLanded');
+  if (landed && opened) addStat(s, 'openedFinishers');
   // Landed on a boss or a foe above you: toward a changed form of the art (data/artForms.ts).
   if (landed && (m.boss || m.realm > p.realm)) addStat(s, formUseKey(t.id));
   if (landed || t.cannotMiss) {
@@ -1681,6 +1684,8 @@ export function completeDungeon(g: GameContext, d: DungeonDef, boss: MonsterDef)
   }
   addStat(s, 'dungeonClears');
   addStat(s, `dungeon_${d.id}`);
+  // Which martial path cleared it (achievement Three Ways to Get There).
+  addStat(s, dungeonPathKey(d.id, s.player.activePath));
   if (chaosRun(s)) chaosCache(g, d, rec, stones);
   g.log(`${d.name} cleared in ${Math.round(c.dungeonElapsed)}s. The chest holds ${amount(stones)} spirit stones.`, 'success');
 

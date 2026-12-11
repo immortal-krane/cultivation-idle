@@ -35,7 +35,7 @@ export interface RegionMapDef {
 export const REGION_MAP: RegionMapDef[] = [
   {
     id: 'azureFoothills',
-    neighbours: ['willowmere', 'soulValley', 'redDust', 'blackwindMarsh'],
+    neighbours: ['willowmere', 'soulValley', 'redDust', 'blackwindMarsh', 'frostpeak'],
     terrain: 'Terraced green slopes and cloud',
     danger: 1,
     realmReq: 0,
@@ -65,7 +65,7 @@ export const REGION_MAP: RegionMapDef[] = [
   },
   {
     id: 'emberWastes',
-    neighbours: ['redDust', 'kunlun', 'mirageSands'],
+    neighbours: ['redDust', 'kunlun', 'mirageSands', 'leviathanCoast', 'thousandIsles'],
     terrain: 'Ash plain over a live earth fire',
     danger: 3,
     realmReq: 2,
@@ -81,7 +81,7 @@ export const REGION_MAP: RegionMapDef[] = [
   },
   {
     id: 'frostpeak',
-    neighbours: ['soulValley', 'redDust', 'kunlun', 'cloudpiercer'],
+    neighbours: ['soulValley', 'redDust', 'kunlun', 'cloudpiercer', 'azureFoothills'],
     terrain: 'Ice above the last line of trees',
     danger: 3,
     realmReq: 2,
@@ -97,7 +97,7 @@ export const REGION_MAP: RegionMapDef[] = [
   },
   {
     id: 'leviathanCoast',
-    neighbours: ['cloudpiercer', 'kunlun', 'thousandIsles'],
+    neighbours: ['cloudpiercer', 'kunlun', 'thousandIsles', 'emberWastes'],
     terrain: 'Black sand under a sea that is too deep too fast',
     danger: 4,
     realmReq: 3,
@@ -209,7 +209,7 @@ export const REGION_MAP: RegionMapDef[] = [
   },
   {
     id: 'mirageSands',
-    neighbours: ['emberWastes', 'fallenBattlefield', 'venomJungle', 'southernWilds'],
+    neighbours: ['emberWastes', 'fallenBattlefield', 'venomJungle', 'southernWilds', 'thousandIsles'],
     terrain: 'Rolling dunes over buried tombs',
     danger: 3,
     realmReq: 2,
@@ -225,7 +225,7 @@ export const REGION_MAP: RegionMapDef[] = [
   },
   {
     id: 'thousandIsles',
-    neighbours: ['leviathanCoast', 'southernWilds'],
+    neighbours: ['leviathanCoast', 'southernWilds', 'emberWastes', 'mirageSands'],
     terrain: 'Green islands in a turquoise sea, reached by boat',
     danger: 4,
     realmReq: 3,

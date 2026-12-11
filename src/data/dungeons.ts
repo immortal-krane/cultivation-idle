@@ -18,6 +18,9 @@ export interface DungeonDef {
   key?: string;
 }
 
+/** The stat key that counts clears of a dungeon on one martial path (achievement Three Ways to Get There). */
+export const dungeonPathKey = (dungeonId: string, pathId: string) => `dungeonPath_${dungeonId}|${pathId}`;
+
 export const DUNGEONS: DungeonDef[] = [
   {
     id: 'wolfDen', name: 'Wolf King’s Den', icon: '🐺', realmBand: 'Qi Refining',

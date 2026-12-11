@@ -43,6 +43,7 @@ import {
   TURNING_PCT,
   VOW_BY_ID,
   VOW_FROM_LIFE,
+  huntedLife,
 } from '../../data/legacy';
 import { CORE_GRADES, FOUNDATION_GRADES, REALMS, realmStageName, realmTitle, SOUL_STRENGTHS } from '../../data/realms';
 import { UNIVERSES, type UniverseKey } from '../../data/universe';
@@ -425,6 +426,8 @@ export function endLife(g: GameContext, cause: PastLife['cause']): PastLife {
   // spend there, and its abode and skills were always lost whatever the player bought afterwards.
   s.legacy.imprints += life.imprints;
   s.legacy.totalImprints += life.imprints;
+  // The Vow of the Hunted Life kept to the end (achievement Harder by Choice).
+  if (huntedLife(s) && vowKept(s)) addStat(s, 'huntedVowsKept');
   // A vow is for the life it was sworn for; the next is chosen on the end-of-life screen.
   s.legacy.vow = null;
   // So is a discipline: one not kept by now is set down with the life (data/disciplines.ts).

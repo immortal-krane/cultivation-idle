@@ -63,26 +63,67 @@ is not paid, except the fish book and the reactions, which read records saves al
 
 None needs a realm or a life, so the ranking ceiling rises by ten at every realm and life.
 
+## Built 2026-12-10: the last eight the game can count
+
+Each is counted from the moment the game sees it happen (a counter in the stats, kept over every
+life), so no save change: what happened before this build is not counted, except broken blows, which
+the game already counted. Ceiling: migration 044 (226 to 234), not applied. #4 Crown of the Immortal
+Treasury shipped earlier as Treasures Under Immortal (043).
+
+| # | Achievement | Rule | Imprints | Counted where |
+|---:|---|---|---:|---|
+| 5 | Made from Mortal Hands | Refine a Nascent Treasure | 8 | `refineNascent`, `nascentRefined` |
+| 18 | Harder by Choice | Keep the Vow of the Hunted Life to the end of its life (from life 5) | 10 | `endLife`, `huntedVowsKept` |
+| 20 | Hands Still Remember | Begin a life with a kept craft ahead of where it would start (from life 2) | 6 | `applyHandsKept`, `handsCarried` |
+| 30 | Word of the Ward | 50 finishers landed through a guard held open | 8 | combat, `openedFinishers` |
+| 34 | With the Right Counter | 50 heavy blows broken in the wind-up | 8 | `breakBlow`, `blowsBroken` (already counted) |
+| 36 | Duet of Blades | 100 combos landed | 8 | combat, `combosLanded` |
+| 47 | A Worthy Companion | 1,000 foes with one beast at your side | 8 | `onCompanionKill`, `beastKills_<uid>` |
+| 60 | Every Shore | Every map region, over any lives (last opens at Nascent Soul) | 10 | `map.visited` + `legacy.marks.regions` |
+
+Tests: `src/engine/achievementsLastAudit.test.ts`.
+
+## Built 2026-12-10, second batch: the recommended rules
+
+The owner said build the ones recommended. Ceiling: migration 045 (234 to 241), not applied; apply
+after 044. None holds back the ceiling by realm or life. Tests in `src/engine/achievementsLastAudit.test.ts`.
+
+| # | Achievement | Rule | Imprints | Read from |
+|---:|---|---|---:|---|
+| 7 | Root Reborn | Find a named root | 6 | `legacy.rootsFound` (old saves paid) |
+| 8 | Five Returned to One | Find the Chaos Root | 12 | `legacy.rootsFound` |
+| 9 | An Atlas of Roots | Find all 21 named roots, any lives | 15 | `legacy.rootsFound` |
+| 32 | A Form of Your Own | Learn a changed form of an art | 8 | `formsLearned` (new) or a form held now |
+| 23 | Lamps in the Firmament | Light 8 worlds of the game's own Daos (Dao Seed) | 10 | `worldsLit().main` |
+| 13 | Three Roads, One Life | In one life: Nascent Soul, Bone Forging, Awakened Soul | 10 | realm, body realm, soul rank |
+| 62 | Three Ways to Get There | Clear one dungeon on three martial paths | 8 | `dungeonPath_<id>\|<path>` (new, from now on) |
+
+Third batch, same day (migration 046, 241 to 244, apply after 045):
+
+| # | Achievement | Rule | Imprints |
+|---:|---|---|---:|
+| 24 | Ground to Stand On | Grow a world of the Three Thousand to Habitable | 8 |
+| 27 | A Universe of One's Own | Grow a world to Sanctuary | 15 |
+| 6 | Treasures in Tune | Every attunement place, 3 or more, filled with treasures of one element | 10 |
+
+Fourth batch, same day (migration 047, 244 to 247, apply after 046):
+
+| # | Achievement | Rule | Imprints |
+|---:|---|---|---:|
+| 14 | A Worthy Deed | Break through five times with the peak's deed done (`deedBreakthroughs`, from now on) | 8 |
+| 15 | Heaven Came Prepared | Live through a storm with wards at their full share, 45% (`wardedStorms`, from now on) | 8 |
+| 49 | Craftsman's Estate | Alchemy Room, Forge, Herb Garden and Puppet Workshop at their top level, this life | 10 |
+
+Every Shore, An Atlas of Roots and Craftsman's Estate also have set rules (systems/setRule.ts).
+
+Not built, and why: 48 (seasons are still hidden), 49 (a set
+rule), 57 to 59 (the story), 63 and 64 (online records the server must confirm).
+
 ## Waiting: needs a new record (a save change)
 
-- 4 Crown of the Immortal Treasury: no ledger of Immortal-ranked treasures held.
-- 5 Made from Mortal Hands: no record of a Nascent Treasure refined by your own hand.
-- 14 A Worthy Deed, 15 Heaven Came Prepared: need the deed, the ward and the breakthrough tied to one event.
-- 18 Harder by Choice: the Vow of the Hunted Life's end-of-life payoff is not kept.
-- 20 Hands Still Remember: needs the payoff event recorded with where it came from.
-- 30 Word of the Ward, 34 With the Right Counter, 36 Duet of Blades: need a per-fight record of the stance or counter used.
-- 32 A Form of Your Own: alternate forms need checking for a durable unlock record.
-- 47 A Worthy Companion: needs the fight tied to that beast.
-- 48 The Ring of Four Seasons, 49 Craftsman's Estate: need crop-season pairs or a set rule.
+- 48 The Ring of Four Seasons: waits for seasons to be switched on.
 - 57 The One Who Returned, 58 One Story, Many Lives, 59 The Villages Remember: need the story outcomes named first.
-- 60 Every Shore: needs a defined region set and a check that map visits outlive a life.
 
 ## Waiting: other work first
 
-- 6 Treasures in Tune: pick the element target after checking attunement slots.
-- 7 Root Reborn, 8 Five Returned to One, 9 An Atlas of Roots: the named roots and Chaos are in worktree `plan-review-7d9f8c`, not merged.
-- 13 Three Roads, One Life: needs milestone tiers chosen for each road.
-- 23 Lamps in the Firmament: worlds lit is counted by an engine system; needs the same hookup as Many Forms of Life and a choice of milestones.
-- 24 Ground to Stand On, 27 A Universe of One's Own: the qualifying upgrade or Inner World milestone is a design call.
-- 62 Three Ways to Get There: needs per-clear path records.
 - 63 What the Bell Called For, 64 A Season Recorded: online-only, need server-confirmed records.

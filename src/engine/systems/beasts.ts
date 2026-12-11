@@ -69,8 +69,7 @@ import {
   STARVE_SEC,
   FEELING_PER_LIKED,
   LIKED_DISH,
-  LIKED_FEED_MULT,
-} from '../../data/beasts';
+  LIKED_FEED_MULT, beastKillsKey } from '../../data/beasts';
 import { gatherToolBonus } from './enchanting';
 import { bloodAwake, bloodHeld, BLOODLINE_NUMBERS } from '../../data/bodyRoad';
 import { REALMS } from '../../data/realms';
@@ -648,6 +647,8 @@ export function onCompanionKill(g: GameContext, m: MonsterDef): void {
   for (const b of companions) {
     b.xp += m.pathXp * KILL_BEAST_XP_MULT;
     b.feeling = Math.min(100, beastFeeling(b) + FEELING_PER_KILL);
+    // Foes brought down with this beast at your side (achievement A Worthy Companion).
+    addStat(g.state, beastKillsKey(b.uid));
   }
   tamingXp(g, m.pathXp * KILL_TAMING_XP_MULT * companions.length);
 }

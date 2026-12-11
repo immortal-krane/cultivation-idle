@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { OWN_SECT_REGION } from './site';
 import { REGION_MAP } from '../data/map';
-import { angleDelta, cameraAt, clampOrbit, DIST_MAX, PITCH_MIN, RUN, startAt, step, WALK, type Ground, type Held, type Mover } from './controller';
+import { angleDelta, cameraAt, clampOrbit, DIST_MAX, DIST_MIN, PITCH_MAX, PITCH_MIN, RUN, startAt, step, WALK, type Ground, type Held, type Mover } from './controller';
+import { Vector3 } from 'three';
 import { LAND, landFor } from './regions';
 import { CLEARING, clearingHeight, HALF, heightAt, scatter, slopeAt, WALK_RADIUS } from './terrain';
 
@@ -161,6 +162,32 @@ describe('walking', () => {
 describe('the camera', () => {
   it('stays in its bounds', () => {
     expect(clampOrbit({ yaw: 0, pitch: -1, distance: 99 })).toEqual({ yaw: 0, pitch: PITCH_MIN, distance: DIST_MAX });
+  });
+
+  it('frames the figure low in the picture, and can look up at the sky over it', () => {
+    const flat = () => 0;
+    const target = { x: 0, y: 0, z: 0 };
+    // How far below the middle of the picture the shoulders sit, as a share of half the picture
+    // (the walk's camera sees 55 degrees from top to bottom).
+    const below = (pitch: number, distance: number) => {
+      const c = cameraAt(target, { yaw: 0, pitch, distance }, flat);
+      const view = new Vector3(c.look.x - c.x, c.look.y - c.y, c.look.z - c.z).normalize();
+      const toShoulders = new Vector3(-c.x, 1.5 - c.y, -c.z).normalize();
+      const up = new Vector3(0, 1, 0).sub(view.clone().multiplyScalar(view.y)).normalize();
+      const along = toShoulders.dot(view);
+      return { share: -toShoulders.dot(up) / along / Math.tan((27.5 * Math.PI) / 180), c, view };
+    };
+    for (const distance of [DIST_MIN, 8.5, DIST_MAX]) {
+      for (const pitch of [PITCH_MIN, 0, 0.16, 0.6, PITCH_MAX]) {
+        const { share, c } = below(pitch, distance);
+        // Below the middle, and still in the picture.
+        expect(share).toBeGreaterThan(0.2);
+        expect(share).toBeLessThan(0.9);
+        expect(c.y).toBeGreaterThan(0.4);
+      }
+    }
+    // All the way up, the camera looks up well above the horizon.
+    expect(below(PITCH_MIN, 8.5).view.y).toBeGreaterThan(0.3);
   });
 
   it('never sinks into a hill between it and the figure', () => {

@@ -1,9 +1,12 @@
-import { ACHIEVEMENT_BY_ID, ACHIEVEMENTS, FOUND_RACES, type AchievementDef } from '../../data/achievements';
+import { ACHIEVEMENT_BY_ID, ACHIEVEMENTS, FOUND_RACES, LAMPS, TUNE_SLOTS, type AchievementDef } from '../../data/achievements';
 import { titleName } from '../../data/titles';
 import type { GameContext, GameState } from '../state';
 import { amount } from '../numText';
 import { wallClock } from '../clock';
 import { raceFound } from './races';
+import { worldsLit } from './worlds';
+import { attunedTreasures, slotCount } from './treasures';
+import { TREASURE_BY_ID } from '../../data/treasures';
 
 // Achievements. See docs/SPEC.md (M7) §3.
 
@@ -12,6 +15,15 @@ import { raceFound } from './races';
 const racesFound = (s: GameState) => FOUND_RACES.filter((r) => raceFound(s, r.id));
 ACHIEVEMENT_BY_ID.manyForms.progress = (s) => [racesFound(s).length, FOUND_RACES.length];
 ACHIEVEMENT_BY_ID.manyForms.missing = (s) => FOUND_RACES.filter((r) => !raceFound(s, r.id)).map((r) => r.name);
+// Lamps in the Firmament counts the worlds of the game's own Daos lit (systems/worlds.ts), for the same reason.
+ACHIEVEMENT_BY_ID.lampsFirmament.progress = (s) => [worldsLit(s).main, LAMPS];
+// Treasures in Tune: every attunement place filled, at least TUNE_SLOTS, all of one element (systems/treasures.ts).
+ACHIEVEMENT_BY_ID.treasuresInTune.progress = (s) => {
+  const places = slotCount(s);
+  const held = attunedTreasures(s);
+  const elements = new Set<string | undefined>(held.map((t) => TREASURE_BY_ID[t.defId]?.element));
+  return [places >= TUNE_SLOTS && held.length === places && elements.size === 1 && !elements.has(undefined) ? 1 : 0, 1];
+};
 ACHIEVEMENT_BY_ID.faceBeyondGate.progress = (s) => [Math.min(1, racesFound(s).length), 1];
 
 export function achievementProgress(state: GameState, def: AchievementDef): { value: number; target: number; done: boolean } {
