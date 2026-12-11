@@ -149,6 +149,11 @@ players in a friendly, direct voice.
 This folder is also an Obsidian vault. Its notes carry the project's state between sessions, so a
 new session does not rebuild it by reading files.
 
+Two PCs share the notes and Claude's memory through the private repo `ascendant-dao-notes`, cloned
+beside this one: the laptop (deploys and releases) and the main PC (builds the Unity game). Run
+`node ../ascendant-dao-notes/sync.mjs` before reading `Home.md` at the start of a session, and again
+after updating the notes at the end. If it stops on a conflict, settle it in that repo before going on.
+
 - Start of a session: read `Home.md` (status, what is not committed, open threads). Open another
   note or document only when the task needs it.
 - Finding a plan, report or past decision: `obsidian search query="<words>" limit=5` (add
