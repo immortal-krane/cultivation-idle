@@ -1,9 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { wallClock } from '../engine/clock';
+import { localDateKey } from '../engine/systems/time';
 import { Game } from '../engine/game';
 import { forPlayer, newRankedCharacter, replaySegment, segmentBlocker, type RankedSegment } from '../engine/rankedAscent';
 import { deserialize } from '../engine/save';
-import { RankedPlay, SEGMENT_EVERY_MS, type RankedSend } from './rankedAscent';
+import { RankedPlay, RETRY_FAILED_MS, SEGMENT_EVERY_MS, SEGMENT_MAX_MS, type RankedSend } from './rankedAscent';
 
 // Ranked Ascent, step 3: the page plays a season character and the server's replay decides. The
 // "server" here is the same core the Edge Function runs (engine/rankedAscent.ts), with its own clock.
@@ -192,6 +193,59 @@ describe('playing a ranked season character', () => {
     play.tick();
     await new Promise((r) => setTimeout(r, 0));
     expect(s.store.revision).toBe(1);
+    expect(deserialize(s.store.full).action?.type).toBe('meditate');
+  });
+
+  it('counts days as the server does while the season is played, and local days after (gifts undone, 2026-12-12)', () => {
+    const late = Date.UTC(2026, 11, 13, 2, 0, 0);
+    const local = localDateKey(late);
+    const s = fakeServer(12, () => START);
+    const game = new Game(deserialize(s.player), 'ranked-test');
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: START }, s.send, () => START);
+    expect(localDateKey(late)).toBe('2026-12-13');
+    play.stop();
+    expect(localDateKey(late)).toBe(local);
+  });
+
+  it('a backlog goes in pieces the server can replay, and a failed one waits (CPU limit, 2026-12-12)', async () => {
+    let server = START;
+    const s = fakeServer(10, () => server);
+    const spans: number[] = [];
+    let last = START;
+    const send: RankedSend = async (body) => {
+      const got = await s.send(body);
+      spans.push((body.segment as RankedSegment).endAt - last);
+      last = s.store.lastAt;
+      return got;
+    };
+    const game = new Game(deserialize(s.player), 'ranked-test');
+    play = new RankedPlay(game, 'season-1', { revision: 0, lastAt: START, now: server }, send, () => server);
+    s.store.down = true;
+    server += 1_000;
+    game.listenInTeahouse();
+    server += 2_000;
+    play.tick();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(s.store.calls).toBe(1);
+    // A waiting roll does not hammer a server that cannot answer.
+    game.listenInTeahouse();
+    for (let i = 0; i < 5; i++) {
+      server += 1_000;
+      play.tick();
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    expect(s.store.calls).toBe(1);
+    // Half an hour more of play while the server is unreachable.
+    for (let i = 0; i < 30; i++) {
+      server += 60_000;
+      game.meditate();
+    }
+    s.store.down = false;
+    server += RETRY_FAILED_MS;
+    await play.flush();
+    await play.flush();
+    expect(Math.max(...spans)).toBeLessThanOrEqual(SEGMENT_MAX_MS);
+    expect(server - s.store.lastAt).toBeLessThan(5_000);
     expect(deserialize(s.store.full).action?.type).toBe('meditate');
   });
 });

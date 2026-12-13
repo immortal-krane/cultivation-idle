@@ -133,12 +133,22 @@ export function enlightenedOptions(state: GameState): DaoId[] {
 /** The ability Enlightened Soul holds from birth, outside the slots: the one pinned, else the highest earned. */
 export function enlightenedDao(state: GameState): DaoId | null {
   if (!owns(state, 'enlightenedSoul')) return null;
-  const opts = enlightenedOptions(state);
-  if (!opts.length) return null;
+  // Counted without building a list: this is asked many times a tick (abilityTier, abilityAwake),
+  // and the lists alone put a season's replay past the server's CPU limit (2026-12-12).
+  const daos = state.legacy.remembered.daos as Partial<Record<DaoId, number>>;
   const pin = prefsNow(state).enlightened;
-  if (pin && opts.includes(pin)) return pin;
-  const lv = (id: DaoId) => state.legacy.remembered.daos[id] ?? 0;
-  return opts.reduce((best, id) => (lv(id) > lv(best) ? id : best), opts[0]);
+  if (pin && DAOS[pin] && (daos[pin] ?? 0) >= ABILITY_LEVEL) return pin;
+  let best: DaoId | null = null;
+  let top = 0;
+  for (const key in daos) {
+    const id = key as DaoId;
+    const lv = daos[id] ?? 0;
+    if (lv >= ABILITY_LEVEL && lv > top && DAOS[id]) {
+      best = id;
+      top = lv;
+    }
+  }
+  return best;
 }
 
 export function chooseEnlightened(g: GameContext, dao: DaoId): boolean {

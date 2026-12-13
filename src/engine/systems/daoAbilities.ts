@@ -18,7 +18,7 @@ import { canPerform, completeAction, effectiveInterval } from './skills';
 import { localDateKey } from './time';
 import { UNIVERSE_REALM } from '../../data/universe';
 import { realmTitle } from '../../data/realms';
-import { wallClock } from '../clock';
+import { hourAt, wallClock } from '../clock';
 import { PATHS } from '../../data/combat';
 import { equippedWeaponType } from './weaponStyle';
 
@@ -168,7 +168,7 @@ export function waitSpeed(state: GameState): number {
 
 /** The band of the player's own day an ability is watching, so the bonuses change when it turns. */
 export function clockBand(now = wallClock()): string {
-  const hour = new Date(now).getHours();
+  const hour = hourAt(now);
   return `${hour >= SUN_HOURS[0] && hour < SUN_HOURS[1]}:${hour >= HIGH_NOON_UNTIL}:${hour >= MOON_HOURS[0] && hour < MOON_HOURS[1]}:${isFullMoon(now)}`;
 }
 
@@ -336,7 +336,7 @@ export function daoAbilitySources(state: GameState): { source: string; modifiers
   if (yin) add('yin', [{ key: 'stabilityPct', value: yin }, { key: 'turbulenceDecayPct', value: yin }]);
   const oblivion = abilityExtra(state, 'oblivion');
   if (oblivion) add('oblivion', [{ key: 'heartDemonResist', value: oblivion }]);
-  const hour = new Date(wallClock()).getHours();
+  const hour = hourAt(wallClock());
   const sun = abilityValue(state, 'sun');
   if (sun && hour >= SUN_HOURS[0] && hour < (atUnity(state, 'sun') ? HIGH_NOON_UNTIL : SUN_HOURS[1])) add('sun', [{ key: 'cultivationPct', value: sun }, { key: 'attackPct', value: sun }, { key: 'skillSpeedPct', value: sun }]);
   const moon = abilityValue(state, 'moon');

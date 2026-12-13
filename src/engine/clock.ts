@@ -22,6 +22,47 @@ export function setClock(clock: Clock | null): void {
   source = clock ?? deviceClock;
 }
 
+/**
+ * A ranked season keeps one calendar for everybody, UTC, on the server and on the page alike. With the
+ * page counting local days and the server UTC ones, an evening west of Greenwich offered a gift the
+ * server had already counted, and the next check took it back (a season player, 2026-12-12).
+ */
+let seasonDays = false;
+export function setSeasonDays(on: boolean): void {
+  seasonDays = on;
+}
+
+/** The hour of the day at `now`, in the player's own time, or UTC in a season. */
+export function hourAt(now: number): number {
+  const d = new Date(now);
+  return seasonDays ? d.getUTCHours() : d.getHours();
+}
+
+/** The calendar day at `now` as year-month-day, in the player's own time, or UTC in a season. */
+export function dayAt(now: number): { year: number; month: number; day: number } {
+  const d = new Date(now);
+  return seasonDays ? { year: d.getUTCFullYear(), month: d.getUTCMonth(), day: d.getUTCDate() } : { year: d.getFullYear(), month: d.getMonth(), day: d.getDate() };
+}
+
+/** The midnight that ends the day at `now`. */
+export function dayEndAt(now: number): number {
+  const d = new Date(now);
+  if (seasonDays) d.setUTCHours(24, 0, 0, 0);
+  else d.setHours(24, 0, 0, 0);
+  return d.getTime();
+}
+
+/** Run `fn` on a season's calendar, then put back whichever was in use. */
+export function onSeasonDays<T>(fn: () => T): T {
+  const before = seasonDays;
+  seasonDays = true;
+  try {
+    return fn();
+  } finally {
+    seasonDays = before;
+  }
+}
+
 /** Run `fn` with the engine reading `clock`, then put back whatever it read before. */
 export function withClock<T>(clock: Clock, fn: () => T): T {
   const before = source;

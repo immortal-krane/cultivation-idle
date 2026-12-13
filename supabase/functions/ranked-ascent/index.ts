@@ -125,6 +125,21 @@ Deno.serve(async (req) => {
       const { data: seen } = await db.from('ranked_segments').select('result').eq('user_id', userId).eq('season', seasonId).eq('segment_id', seg.id).maybeSingle();
       if (seen) return json({ ...stored, ...seen.result, repeat: true });
     }
+    // A long time away is caught up over several requests (rankedAscent.ts, awayStep). Each piece is stored
+    // under the same revision, and the page is told the segment is early, so it sends it again as it is.
+    if (seg!.base === char.revision && (seg!.endAt as number) <= now) {
+      const step = engine.awayStep(secret.state, lastAt, seg);
+      if (step) {
+        const at = { user_id: userId, season: seasonId };
+        const { data: moved } = await db.from('ranked_characters')
+          .update({ state: engine.forPlayer(step.json), state_hash: step.hash, last_at: step.lastAt, updated_at: new Date().toISOString() })
+          .match({ ...at, revision: char.revision, last_at: char.last_at })
+          .select('revision');
+        if (moved?.length) await db.from('ranked_secrets').update({ state: step.json }).match(at);
+        // "after the server" is what the page looks for (platform/rankedAscent.ts).
+        return json({ error: 'Catching up on time away: this ends after the server has reached, so it goes again.' }, 409);
+      }
+    }
     const why = engine.segmentBlocker(seg, char.revision, lastAt, now);
     if (why) return json({ error: why, ...stored }, 409);
 

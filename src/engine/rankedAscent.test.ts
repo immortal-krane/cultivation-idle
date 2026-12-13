@@ -3,7 +3,7 @@ import { deserialize, serialize, upgradeRaw } from './save';
 import { createInitialState, SAVE_VERSION } from './state';
 import { SEASON_CLOSED_CARRY } from '../data/rankedStart';
 import { perkBuyCheck } from './systems/legacy';
-import { commandBlocker, forPlayer, newRankedCharacter, replaySegment, segmentBlocker, segmentShapeBlocker, type RankedSegment } from './rankedAscent';
+import { awayStep, commandBlocker, forPlayer, RANKED_AWAY_CHUNK_MS, newRankedCharacter, replaySegment, segmentBlocker, segmentShapeBlocker, type RankedSegment } from './rankedAscent';
 
 // Ranked Ascent (docs/VERIFIED-RANKING-PLAN.md, step 2): the server makes the character from its own
 // seed and accepts play only by replaying it. These cases are what the Edge Function relies on.
@@ -169,5 +169,44 @@ describe('saves from before the season’s wheel', () => {
     const out = upgradeRaw(raw);
     expect(out.version).toBe(SAVE_VERSION);
     expect(out.legacy.seasonal).toBe(false);
+  });
+});
+
+describe('a long time away', () => {
+  const HOUR = 3600_000;
+  const seg = (endAt: number): RankedSegment => ({ id: 'away-segment', base: 0, endAt, commands: [], hash: '' });
+  const meditating = () => {
+    const born = newRankedCharacter(11, START, choice);
+    return replaySegment(born.json, START, { ...seg(START + 1_000), commands: [{ at: START, op: 'meditate', args: [] }] }).json;
+  };
+  /** Every piece the server would take before the segment itself, and what it reached. */
+  const caughtUp = (full: string, endAt: number) => {
+    let at = START + 1_000;
+    let pieces = 0;
+    for (let step = awayStep(full, at, seg(endAt)); step; step = awayStep(full, at, seg(endAt))) {
+      expect(step.lastAt).toBeGreaterThan(at);
+      ({ json: full, lastAt: at } = step);
+      pieces++;
+    }
+    return { pieces, at, state: deserialize(replaySegment(full, at, seg(endAt)).json) };
+  };
+
+  it('is taken in pieces one request can manage, and counted (CPU limit, 2026-12-12)', () => {
+    const full = meditating();
+    expect(awayStep(full, START + 1_000, seg(START + HOUR))).toBeNull();
+    const whole = caughtUp(full, START + 10 * HOUR);
+    expect(whole.pieces).toBe(3);
+    expect(10 * HOUR + START - whole.at).toBeLessThanOrEqual(RANKED_AWAY_CHUNK_MS);
+    expect(whole.state.lastUpdate).toBe(START + 10 * HOUR);
+    expect(whole.state.stats.qiCultivated).toBeGreaterThan(deserialize(full).stats.qiCultivated ?? 0);
+  });
+
+  it('never counts more of it than the game does, however it is cut', () => {
+    const full = meditating();
+    const day = caughtUp(full, START + 24 * HOUR);
+    const week = caughtUp(full, START + 7 * 24 * HOUR);
+    expect(week.state.lastUpdate).toBe(START + 7 * 24 * HOUR);
+    expect(week.pieces).toBe(day.pieces);
+    expect(week.state.playSec).toBeCloseTo(day.state.playSec, -2);
   });
 });
