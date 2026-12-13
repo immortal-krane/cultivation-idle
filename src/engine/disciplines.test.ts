@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { BARE_HANDS_TEMPERING_PCT, NO_STAR_LUCK_CAP, SELF_TAUGHT_PATH_LEVEL } from '../data/disciplines';
 import { ITEM_LIST } from '../data/items';
 import { TECHNIQUE_LIST } from '../data/combat';
+import { turnNeed } from '../data/karmaRings';
+import { SIX_PATHS_REALM, WHEEL_SUTRAS } from '../data/sixPaths';
 import { Game } from './game';
 import { computeTotals } from './modifiers';
 import { deserialize, serialize } from './save';
@@ -12,6 +14,7 @@ import { birthPerks, chooseVow, endLife, rebirthState } from './systems/legacy';
 import { addItem, equipItem } from './systems/inventory';
 import { checkDisciplines, chooseDiscipline, disciplineKill, masteryStep } from './systems/disciplines';
 import { effectiveLuck, misfortuneSources } from './systems/luck';
+import { karmaRings } from './systems/karmaRings';
 import { xpForLevel } from './xp';
 
 const BORN = { name: 'Bot', gender: 'female' as const, root: { grade: 'human' as const, elements: [{ element: 'wood' as const, purity: 60 }] }, physique: null, manual: 'basicBreathing', path: 'jian' as const };
@@ -136,6 +139,17 @@ describe('Self-Taught', () => {
     expect(g.state.bank[art]).toBe(1);
     g.readManual(manual);
     expect(g.state.bank[manual] ?? 0).toBe(0);
+  });
+
+  it('refuses a wheel sutra, which teaches an art like any scroll', () => {
+    const g = reborn(made(), 'selfTaught');
+    g.state.player.realm = SIX_PATHS_REALM;
+    karmaRings(g.state).sin = turnNeed(1);
+    addItem(g.state, WHEEL_SUTRAS.sin, 1);
+    g.readManual(WHEEL_SUTRAS.sin);
+    expect(g.state.player.learnedTechniques).not.toContain('sixpath_asura');
+    expect(g.state.bank[WHEEL_SUTRAS.sin]).toBe(1);
+    expect(g.state.log.at(-1)?.text).toMatch(/Self-Taught/);
   });
 
   it('is kept at path level 50, and then innate arts master 15% faster and scroll arts as before', () => {

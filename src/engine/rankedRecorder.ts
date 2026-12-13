@@ -9,7 +9,7 @@
 // replaces the page's.
 
 import { Game } from './game';
-import { commandBlocker, RANKED_MAX_COMMANDS, type RankedCommand } from './rankedAscent';
+import { commandBlocker, RANKED_MAX_COMMANDS, SEASON_CLOSED, type RankedCommand } from './rankedAscent';
 
 /** Methods the page calls only to read something: nothing to replay. */
 const READS = new Set(['roleStrength', 'getVersion', 'subscribe']);
@@ -36,7 +36,26 @@ export interface Recorder {
   stop(): void;
 }
 
-/** Plain JSON all the way down: a function or undefined would arrive at the server as null or nothing. */
+/**
+ * The arguments as they travel: a setting left out (undefined) is left out of an object and off the end
+ * of the list, as the method would read it. Skipping such a call instead lost every dungeon entry and
+ * Gauntlet of a season, since the pages pass an empty setting (reports, 2026-12-12). One left out in
+ * the middle arrives as null, so a method takes null there as left out too.
+ */
+function asSent(args: unknown[]): unknown[] {
+  const strip = (v: unknown, depth: number): unknown => {
+    if (depth > 8) return v;
+    if (Array.isArray(v)) return v.map((x) => (x === undefined ? null : strip(x, depth + 1)));
+    if (v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype)
+      return Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, strip(x, depth + 1)]));
+    return v;
+  };
+  let n = args.length;
+  while (n > 0 && args[n - 1] === undefined) n--;
+  return strip(args.slice(0, n), 0) as unknown[];
+}
+
+/** Plain JSON all the way down: a function would arrive at the server as nothing. */
 function plain(args: unknown[]): boolean {
   const ok = (v: unknown, depth: number): boolean => {
     if (depth > 8) return false;
@@ -66,12 +85,24 @@ export function recordCommands(game: Game, clock: () => number, floor: () => num
     const noted = !READS.has(op) && !commandBlocker({ at: 0, op, args: [] });
     const original = proto[op];
     own[op] = function (this: unknown, ...args: unknown[]) {
+      // Not part of a season: said, and not done, so nothing is undone later.
+      if (depth === 0 && SEASON_CLOSED.has(op)) {
+        depth++;
+        try {
+          (this as Game).log('A ranked season does not take this choice.', 'warning');
+          (this as Game).emit();
+        } finally {
+          depth--;
+        }
+        return false;
+      }
       let cmd: RankedCommand | null = null;
-      if (noted && depth === 0 && plain(args)) {
+      const sent = noted && depth === 0 ? asSent(args) : null;
+      if (sent && plain(sent)) {
         const last = queue[queue.length - 1];
         // Never before the last revision or the last note: the server refuses commands out of order.
         const at = Math.max(clock(), floor(), last?.at ?? -Infinity);
-        cmd = { at, op, args: JSON.parse(JSON.stringify(args)) };
+        cmd = { at, op, args: JSON.parse(JSON.stringify(sent)) };
         queue.push(cmd);
       }
       const seed = cmd ? seedOf(this) : undefined;

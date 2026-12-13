@@ -1,5 +1,5 @@
 import { stillWaters } from './imprints';
-import { addSoulForce, nurtureBlocker, sitForce } from './soul';
+import { addSoulForce, atPeak, nurtureBlocker, sitForce } from './soul';
 import { onSeclusionDone } from './namedRoots';
 import { rehearsalServed } from './races';
 import { abilityValue, atUnity, waitSpeed } from './daoAbilities';
@@ -116,6 +116,8 @@ export function seclusionBlocker(state: GameState, ctx: GameContext, termId: str
   if (focus === 'soul') {
     const soulBlock = nurtureBlocker(state);
     if (soulBlock) return soulBlock;
+    // A full soul can still be sat with by hand for Clarity; behind a door it would gain nothing.
+    if (atPeak(state)) return 'Your soul force is full. Nurture it by hand to restore Clarity.';
   }
 
   // The game refuses to let you sleepwalk into dying in the cave.

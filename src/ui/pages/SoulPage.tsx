@@ -38,6 +38,8 @@ import {
   SOUL_KEEPS_CAP,
   SOUL_KEEPS_PCT,
   soulKeepsPct,
+  PERSONAL_CLARITY,
+  PILL_CLARITY,
 } from '../../data/soul';
 import {
   atPeak,
@@ -150,6 +152,8 @@ function SoulPanel() {
       {soul.rank > 0 && <span className="muted text-sm">{SOUL_RANK_BY[soul.rank].trait}</span>}
       {soul.rank > 0 && <Bar tall kind="violet" value={soul.force} max={need} label={`${fmtBar(soul.force)} / ${fmtBar(need)} soul force`} />}
       <Bar value={soul.clarity} max={CLARITY_MAX} label={`Clarity ${Math.floor(soul.clarity)} / ${CLARITY_MAX}`} />
+      {/* Offered below the highest Clarity anything asks for, at any rank: a trial, a route or a lamp. */}
+      {soul.rank > 0 && soul.clarity < PERSONAL_CLARITY && <SteadySoul />}
       {/* The press, then what it gives, then how you sit: the practice and its result stay together. */}
       <NurtureButton />
       <span className="faint text-xs">
@@ -259,6 +263,7 @@ function EssenceSource() {
 }
 
 function sittingLine(s: ReturnType<typeof useGame>['state']): string {
+  if (atPeak(s) && s.soul.clarity < CLARITY_MAX) return 'Your soul force is full: nurturing it now is a free Still sitting that restores Clarity. No Essence is spent.';
   if (sittingDeep(s)) return `Deep: the full pace, paid with Soul Essence, and it clouds Clarity. Your Essence above the reserve pays for about ${duration(deepHoursFunded(s) * 3600)}.`;
   if (s.soul.deep) return `No Soul Essence above your reserve: sitting Still, at ${Math.round(STILL_PACE * 100)}% of the pace, until there is.`;
   // What the choice is worth for the stage under way (players sat Still for whole realms, 2.5 times
@@ -413,7 +418,6 @@ function TrialAnswers({ toRank, onAnswer }: { toRank: number; onAnswer: (r: { ok
     <>
       {/* What stops every answer leads the list, not faint under it: players took the greyed buttons for a bug. */}
       {blocked && <span className="warning-text text-sm">{blocked}</span>}
-      {s.soul.clarity < CLARITY_FOR_TRIAL && <SteadySoul />}
       {/* The clue and the cost of failing, before any answer (the Foundations audit, 8 Dec 2026). */}
       <SoulTrialStakesNote />
       <div className="col stack-2">
@@ -436,7 +440,7 @@ function SteadySoul() {
   const pillName = ITEMS[SOUL_PILL]?.name ?? 'Soul Nourishing Pill';
   return (
     <div className="row wrap">
-      <span className="faint text-xs">Still Contemplation restores Clarity, about 20 every 10 minutes.</span>
+      <span className="faint text-xs">Still Contemplation restores Clarity, about 20 every 10 minutes. A pill restores {PILL_CLARITY} at once.</span>
       <button className="small" disabled={pills < 1} title={pills < 1 ? `No ${pillName}` : undefined} onClick={() => game.steadySoul()}>
         Steady the soul ({pillName}, {fmtInt(pills)} held)
       </button>

@@ -140,6 +140,30 @@ describe('nurturing the soul', () => {
     expect(g.state.action?.type).toBe('meditate');
   });
 
+  it('a full soul that cannot go on, or has no further to go, can still sit for Clarity', () => {
+    // The last realm, and a front realm held by the qi realm: both refused the sitting.
+    for (const [realm, rank] of [[17, SOUL_RANKS.length], [3, AWAKENED_RANK - 1]]) {
+      const g = game(realm, 'divine');
+      g.state.player.stage = 2;
+      g.state.soul.rank = rank;
+      g.state.soul.anchor = 'name';
+      toPeak(g);
+      g.state.soul.clarity = 0;
+      // A sealed door would gain a full soul nothing, so it is still refused.
+      expect(g.beginSeclusion('season', 'soul')).toBe(false);
+      g.nurtureSoul();
+      expect(g.state.action?.type, `rank ${rank}`).toBe('nurtureSoul');
+      g.simulate(600, 5);
+      expect(g.state.soul.clarity, `rank ${rank}`).toBeCloseTo(20, 0);
+      expect(g.state.soul.rank).toBe(rank);
+      expect(g.state.soul.force).toBe(stageForce(rank));
+      g.simulate(3600, 10);
+      expect(g.state.soul.clarity).toBe(100);
+      expect(g.state.action?.type).toBe('meditate');
+      expect(nurtureBlocker(g.state)).toBeTruthy();
+    }
+  });
+
   it('is paced by the soul’s strength', () => {
     expect(soulTalent(game(4, 'divine').state).pace).toBeGreaterThan(soulTalent(game(4, 'frail').state).pace);
   });

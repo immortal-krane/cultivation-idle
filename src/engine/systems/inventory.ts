@@ -103,6 +103,22 @@ export function haveForCost(state: GameState, itemId: string): number {
   return haveOf(state, costIds(itemId));
 }
 
+/**
+ * How many of what a recipe makes you hold, in any grade: a Fine talisman, a Heaven-Made array and a
+ * forged piece are the thing that was asked for. A queued Make counted only the plain grade, so a
+ * good crafter's job never counted and ran until the materials were gone (player reports,
+ * 2026-12-10). No recipe takes a graded ingredient except a pill's, so this never calls an
+ * ingredient held that a cost could not spend.
+ */
+export function haveMade(state: GameState, itemId: string): number {
+  let total = 0;
+  for (const id of Object.keys(state.bank)) {
+    const plain = id.split('@')[0];
+    if (plain === itemId || ITEMS[plain]?.baseId === itemId) total += state.bank[id];
+  }
+  return total;
+}
+
 /** Pay a cost of this item, lowest grade first. Takes nothing unless all of it can be paid. */
 export function payCost(state: GameState, itemId: string, qty: number): boolean {
   return takeFrom(state, costIds(itemId), qty);
@@ -588,6 +604,8 @@ export function readManual(g: GameContext, itemId: string): void {
   const s = g.state;
   const def = ITEMS[itemId];
   if (!def?.teaches || itemCount(s, itemId) <= 0) return;
+  // Self-Taught: no art from a scroll, a jade slip or a wheel sutra; manuals and methods are allowed.
+  if (def.teaches.kind === 'technique' && refusedBy(g, 'selfTaught')) return;
   const ring = sutraRing(itemId);
   if (ring) {
     const art = nextWheelArt(s, ring);
@@ -602,8 +620,6 @@ export function readManual(g: GameContext, itemId: string): void {
     return;
   }
   const { kind, id } = def.teaches;
-  // Self-Taught: no art from a scroll or a jade slip; manuals and methods are allowed.
-  if (kind === 'technique' && refusedBy(g, 'selfTaught')) return;
   // A path's own body or soul method (roadmap stage 64): kept apart from the arts.
   if (kind === 'method') s.player.foundMethods ??= [];
   const list = kind === 'manual' ? s.player.learnedManuals : kind === 'technique' ? s.player.learnedTechniques : kind === 'method' ? s.player.foundMethods! : s.physique.learned;

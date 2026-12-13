@@ -69,7 +69,7 @@ export const NAMED_ROOTS: NamedRootDef[] = [
     says: 'Fire and water held so that each feeds on the other’s turn, as yang gives way to yin.',
     effect: 'Changing between a fire method and a water method scatters none of your qi. Kept in balance, a full stage settles 25% faster; the Water and Fire Dual Canon is always in balance. Six hours on one side leans you to it: its methods cultivate 10% faster and the other side’s 10% slower, until two hours after you change.',
     cost: 'Lean too long and changing sides slows you for two hours.',
-    deed: 'Hold Fire and Water and, at Core Formation or later, settle a stage under a fire method and a stage under a water method.',
+    deed: 'Hold Fire and Water and, at Core Formation or later, stabilize a level or settle a new realm once under a fire method and once under a water method.',
   },
   {
     id: 'worldseed',

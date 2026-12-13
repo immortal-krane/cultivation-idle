@@ -23,7 +23,7 @@ import { MANUALS } from '../../data/manuals';
 import { REALMS, realmStageName, stageRequirement } from '../../data/realms';
 import { addStat, type GameContext, type GameState } from '../state';
 import { cultivationRate } from './cultivation';
-import { onStageSettled, temperRoot, tideTick, twinTick } from './namedRoots';
+import { onBaseSteadied, onStageSettled, temperRoot, tideTick, twinTick } from './namedRoots';
 import { daoForElement, feedDaos, gainInsight } from './dao';
 import { calendar } from './time';
 import { DAY_DAOS, NIGHT_DAOS, REGION_DAOS } from '../../data/daos';
@@ -121,6 +121,7 @@ function advanceStage(g: GameContext): void {
   const c = s.circulation;
   if (isLastStage(s)) {
     c.stability = 100;
+    onBaseSteadied(g);
     return;
   }
   s.player.stage++;
@@ -147,6 +148,7 @@ export function addStability(g: GameContext, amount: number): void {
     c.phase = 'accumulate';
     c.stability = 0;
     g.state.buffs = g.state.buffs.filter((b) => b.id !== UNSETTLED_BUFF_ID);
+    onBaseSteadied(g);
     g.log(`Your new realm settles. Qi may gather once more.`, 'success');
     g.invalidate();
   } else {

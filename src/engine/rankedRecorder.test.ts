@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deserialize } from './save';
+import { deserialize, serialize } from './save';
 import { Game } from './game';
 import { newRankedCharacter, replaySegment } from './rankedAscent';
 import { recordCommands } from './rankedRecorder';
@@ -51,12 +51,41 @@ describe('the ranked recorder', () => {
     game.dispose();
   });
 
-  it('a call carrying a function or nothing is not noted: it would arrive as null', () => {
+  it('a call carrying a function is not noted; a setting left empty travels as left out', () => {
     const game = new Game(deserialize(newRankedCharacter(9, START, choice).json), 'ranked-test');
     const rec = recordCommands(game, () => START);
     (game as unknown as { meditate: (...a: unknown[]) => void }).meditate(() => 1);
-    (game as unknown as { meditate: (...a: unknown[]) => void }).meditate(undefined);
     expect(rec.waiting()).toEqual([]);
+    // What the pages do on every dungeon entry and Gauntlet: an empty setting is no reason to drop it.
+    (game as unknown as { meditate: (...a: unknown[]) => void }).meditate(undefined);
+    game.runArena('gauntlet', undefined);
+    game.startDungeon('nowhere', undefined, { until: undefined, keepHeal: undefined, chaos: true });
+    expect(rec.waiting().map((c) => [c.op, c.args])).toEqual([
+      ['meditate', []],
+      ['runArena', ['gauntlet']],
+      ['startDungeon', ['nowhere', null, { chaos: true }]],
+    ]);
+    rec.stop();
+    game.dispose();
+  });
+
+  it('a story choice reaches the server, so it is asked once (a player asked to wash the scar over and over, 2026-12-12)', () => {
+    const born = deserialize(newRankedCharacter(9, START, choice).json);
+    born.story.origin = 'stolenRoot';
+    born.story.seen = ['p0', 'stolenRoot_1', 'stolenRoot_2', 'stolenRoot_3'];
+    born.story.queue = ['stolenRoot_4'];
+    const json = serialize(born);
+    const purity = born.player.root.elements.map((e) => e.purity);
+    const game = new Game(deserialize(json), 'ranked-test');
+    const rec = recordCommands(game, () => START);
+    // As the story window calls it: no route taken is an empty second setting.
+    game.chooseStory('heal', undefined);
+    game.dismissStoryBeat();
+    const r = replaySegment(json, START, { id: 'seg-story-0001', base: 0, endAt: START, commands: rec.take(START), hash: '' });
+    const server = deserialize(r.json);
+    expect(server.story.choices.stolenRoot_4).toBe('heal');
+    expect(server.story.queue).not.toContain('stolenRoot_4');
+    expect(server.player.root.elements.map((e) => e.purity)).toEqual(purity.map((p) => p - 5));
     rec.stop();
     game.dispose();
   });
@@ -71,6 +100,22 @@ describe('the ranked recorder', () => {
     const r = replaySegment(born.json, START, { id: 'seg-recorded-1', base: 0, endAt: START + 90_000, commands: rec.take(START + 90_000), hash: '' });
     expect(r.refused).toEqual([]);
     expect(deserialize(r.json).action?.type).toBe(game.state.action?.type);
+    rec.stop();
+    game.dispose();
+  });
+});
+
+describe('a season takes the player\u2019s own presets and refuses closed choices when pressed', () => {
+  it('a preset is noted and replayed; a closed choice is not done at all', () => {
+    const born = newRankedCharacter(9, START, choice);
+    const game = new Game(deserialize(born.json), 'ranked-test');
+    const rec = recordCommands(game, () => START);
+    game.saveRoutine('Mine');
+    game.awakenNamedRoot('magma' as never);
+    expect(rec.waiting().map((c) => c.op)).toEqual(['saveRoutine']);
+    expect(game.state.log.some((l) => l.text === 'A ranked season does not take this choice.')).toBe(true);
+    const r = replaySegment(born.json, START, { id: 'seg-own-0001', base: 0, endAt: START, commands: rec.take(START), hash: '' });
+    expect(r.refused).toEqual([]);
     rec.stop();
     game.dispose();
   });

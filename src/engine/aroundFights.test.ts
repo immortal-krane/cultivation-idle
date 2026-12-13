@@ -80,6 +80,16 @@ describe('holding back', () => {
     expect(s.combat!.read!.heldBack).toBeUndefined();
   });
 
+  it('held back, the number shown is what the foe lost', () => {
+    const g = cultivator();
+    g.state.holdBack = true;
+    facing(g, foeAt(1).id);
+    tickCombat(g, 0.01);
+    const share = g.state.combat!.read!.heldBack!;
+    g.blow({ kind: 'strike', by: 'you', amount: 1e9, crit: false, element: null });
+    expect(g.blows.at(-1)).toMatchObject({ amount: Math.round(1e9 * share) });
+  });
+
   it('held back, the lesser foe lasts far longer', () => {
     const lasts = (hold: boolean) => {
       const g = cultivator();

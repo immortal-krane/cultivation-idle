@@ -195,8 +195,8 @@ function deedSteps(state: GameState, def: NamedRootDef): string[] {
   if (state.player.realm < def.realm) steps.push(`reach ${REALMS[def.realm].name}`);
   if (def.id === 'thunderwood') steps.push('stand through a storm with a field planted');
   if (def.id === 'twin') {
-    if (!state.rootLife?.fireStage) steps.push('settle a stage under a fire method');
-    if (!state.rootLife?.waterStage) steps.push('settle a stage under a water method');
+    if (!state.rootLife?.fireStage) steps.push('stabilize a level or settle a new realm under a fire method');
+    if (!state.rootLife?.waterStage) steps.push('stabilize a level or settle a new realm under a water method');
   }
   if (def.id === 'worldseed' && !habitableWorlds(state).length) steps.push('grow a world you lit to Habitable');
   if (def.id === 'void') steps.push('defeat the guardian at the bottom of the Sunken Sutra Library');
@@ -436,7 +436,15 @@ function sutraHeld(state: GameState): boolean {
 export function onStageSettled(g: GameContext): void {
   const s = g.state;
   if (sutraHeld(s)) s.rootLife.sutraStages++;
-  // The Yin–Yang Twin's deed: a stage under each side, at Core Formation or later, holding both.
+  onBaseSteadied(g);
+}
+
+/**
+ * A base brought to full: a level stabilized (the last one too) or a new realm settled. The Yin–Yang
+ * Twin's deed wants one under each side, at Core Formation or later, holding both.
+ */
+export function onBaseSteadied(g: GameContext): void {
+  const s = g.state;
   const side = twinSideOf(s.player.manual);
   if ((side === 'fire' || side === 'water') && s.player.realm >= NAMED_ROOT_BY_ID.twin.realm && holdsFor(s, 'twin')) {
     if (side === 'fire') s.rootLife.fireStage = true;

@@ -94,6 +94,21 @@ const BLOCKED_WORDS = /save|import|export|gift|receipt|friend|ranked|profile|sup
  * ends only from Nascent Soul and deeper than any before it; perks that change the fate are closed).
  */
 const SEASON_WHEEL = new Set(['endLife', 'buyPerk', 'turnSeasonWheel']);
+/**
+ * The player's own things whose names only look like the blocked words ("save", "reset" in "Preset",
+ * "gift"): presets, layouts and gifts to people in the game's own world. Refused, they were undone at
+ * the next check (a season player's report, 2026-12-12).
+ */
+const SEASON_OWN = new Set(['saveRoutine', 'saveFormationPreset', 'deleteFormationPreset', 'applyFormationPreset', 'saveGearSet', 'saveRoomLayout', 'resetRoom', 'saveBeastLayout', 'savePuppetLayout', 'offerLordGift', 'giveCompanionGift']);
+/**
+ * Choices the pages still offer that a season does not take. The page refuses them when pressed
+ * (rankedRecorder.ts): done there and then undone by the server's replay, they looked like lost progress.
+ */
+export const SEASON_CLOSED = new Set([
+  'awakenNamedRoot', 'bindWorldseed', 'chooseStar', 'chooseOrigin',
+  'holdBreath', 'resumeBreath', 'answerDemon', 'setAsideSeed', 'readLetter', 'startTruthTrial', 'retargetAlmanac', 'answerIncense',
+  'setHunt', 'setDaoPriority', 'chooseEnlightened', 'chooseBreath', 'chooseBones', 'pinChair', 'inheritOwnSect', 'setRiddleAuto', 'prepareAnswer', 'setMindAuto', 'chooseNotebook', 'setOrder', 'chooseSignature', 'makeMasterwork', 'bindRobe', 'keepBank', 'chooseFork', 'makeAppointment', 'recallRoad', 'chooseForNext', 'chooseMeridians', 'choosePrivilege', 'answerRetreat', 'useRestStop', 'setReplant', 'setDawn', 'armSpare', 'bindWorkshop', 'chooseShape', 'markSparPartner', 'spar', 'salvage', 'setApprentice', 'strikeBargain', 'chooseCustomer', 'holdListing', 'buyHeld', 'sealHeirloom',
+]);
 
 /**
  * Arguments as a page sends them: short strings, finite numbers, true or false, null, and plain lists
@@ -113,7 +128,7 @@ function plainArgs(v: unknown, depth: number): boolean {
 /** Why a command cannot be replayed, or null when it can. */
 export function commandBlocker(cmd: RankedCommand): string | null {
   if (!cmd || typeof cmd.op !== 'string' || !/^[a-z][A-Za-z0-9]*$/.test(cmd.op)) return 'not a command';
-  if (!SEASON_WHEEL.has(cmd.op) && (BLOCKED.has(cmd.op) || BLOCKED_WORDS.test(cmd.op))) return `${cmd.op} is not allowed in a ranked season`;
+  if (!SEASON_WHEEL.has(cmd.op) && !SEASON_OWN.has(cmd.op) && (BLOCKED.has(cmd.op) || BLOCKED_WORDS.test(cmd.op))) return `${cmd.op} is not allowed in a ranked season`;
   if (typeof (Game.prototype as unknown as Record<string, unknown>)[cmd.op] !== 'function') return `${cmd.op} is not a command`;
   if (!Array.isArray(cmd.args) || cmd.args.length > 8) return 'bad arguments';
   if (JSON.stringify(cmd.args).length > 4_000) return 'arguments too long';

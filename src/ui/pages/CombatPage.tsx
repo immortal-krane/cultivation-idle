@@ -722,8 +722,8 @@ function BattlePanel() {
               </span>
             )}
             {c.read?.heldBack !== undefined && (
-              <span className="tag" title="Fought at its measure: twice the insight, and rare drops twice as often. Never more spirit stones.">
-                🤲 Holding back
+              <span className="tag" title="Fought at its measure: your blows land for less, and you get twice the insight and rare drops twice as often. Never more spirit stones.">
+                🤲 Holding back: blows at {c.read.heldBack < 0.01 ? 'under 1' : Math.round(c.read.heldBack * 100)}%
               </span>
             )}
             {c.read?.shown && (
