@@ -1,0 +1,749 @@
+{
+ "connections": [
+  {
+   "from": "stones",
+   "from_port": 1,
+   "to": "stones_bent",
+   "to_port": 0
+  },
+  {
+   "from": "stone_wobble",
+   "from_port": 0,
+   "to": "stones_bent",
+   "to_port": 1
+  },
+  {
+   "from": "stones_bent",
+   "from_port": 0,
+   "to": "dome",
+   "to_port": 0
+  },
+  {
+   "from": "stones_bent",
+   "from_port": 0,
+   "to": "gap",
+   "to_port": 0
+  },
+  {
+   "from": "stones",
+   "from_port": 2,
+   "to": "stone_rand",
+   "to_port": 0
+  },
+  {
+   "from": "moss_noise",
+   "from_port": 0,
+   "to": "moss",
+   "to_port": 0
+  },
+  {
+   "from": "dome",
+   "from_port": 0,
+   "to": "h_dome",
+   "to_port": 0
+  },
+  {
+   "from": "grit",
+   "from_port": 0,
+   "to": "h_grit",
+   "to_port": 0
+  },
+  {
+   "from": "h_dome",
+   "from_port": 0,
+   "to": "h_sum",
+   "to_port": 0
+  },
+  {
+   "from": "h_grit",
+   "from_port": 0,
+   "to": "h_sum",
+   "to_port": 1
+  },
+  {
+   "from": "stone_rand",
+   "from_port": 1,
+   "to": "h_rand",
+   "to_port": 0
+  },
+  {
+   "from": "h_sum",
+   "from_port": 0,
+   "to": "height",
+   "to_port": 0
+  },
+  {
+   "from": "h_rand",
+   "from_port": 0,
+   "to": "height",
+   "to_port": 1
+  },
+  {
+   "from": "stone_rand",
+   "from_port": 0,
+   "to": "stone",
+   "to_port": 0
+  },
+  {
+   "from": "grit",
+   "from_port": 0,
+   "to": "grit_shade",
+   "to_port": 0
+  },
+  {
+   "from": "grit_shade",
+   "from_port": 0,
+   "to": "a_grit",
+   "to_port": 0
+  },
+  {
+   "from": "stone",
+   "from_port": 0,
+   "to": "a_grit",
+   "to_port": 1
+  },
+  {
+   "from": "grit",
+   "from_port": 0,
+   "to": "earth",
+   "to_port": 0
+  },
+  {
+   "from": "grit",
+   "from_port": 0,
+   "to": "moss_col",
+   "to_port": 0
+  },
+  {
+   "from": "moss_col",
+   "from_port": 0,
+   "to": "a_moss",
+   "to_port": 0
+  },
+  {
+   "from": "earth",
+   "from_port": 0,
+   "to": "a_moss",
+   "to_port": 1
+  },
+  {
+   "from": "moss",
+   "from_port": 0,
+   "to": "a_moss",
+   "to_port": 2
+  },
+  {
+   "from": "a_moss",
+   "from_port": 0,
+   "to": "albedo",
+   "to_port": 0
+  },
+  {
+   "from": "a_grit",
+   "from_port": 0,
+   "to": "albedo",
+   "to_port": 1
+  },
+  {
+   "from": "gap",
+   "from_port": 0,
+   "to": "albedo",
+   "to_port": 2
+  },
+  {
+   "from": "gap",
+   "from_port": 0,
+   "to": "r_gap",
+   "to_port": 0
+  },
+  {
+   "from": "r_gap",
+   "from_port": 0,
+   "to": "roughness",
+   "to_port": 0
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "normal",
+   "to_port": 0
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "occlusion",
+   "to_port": 0
+  },
+  {
+   "from": "albedo",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 0
+  },
+  {
+   "from": "roughness",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 2
+  },
+  {
+   "from": "normal",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 4
+  },
+  {
+   "from": "occlusion",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 5
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 6
+  }
+ ],
+ "label": "Graph",
+ "longdesc": "",
+ "name": "alleyPaving",
+ "node_position": {
+  "x": 0,
+  "y": 0
+ },
+ "nodes": [
+  {
+   "name": "stones",
+   "node_position": {
+    "x": -1400,
+    "y": -500
+   },
+   "parameters": {
+    "intensity": 1,
+    "randomness": 0.85,
+    "scale_x": 9,
+    "scale_y": 9,
+    "stretch_x": 1,
+    "stretch_y": 1
+   },
+   "type": "voronoi"
+  },
+  {
+   "name": "stone_wobble",
+   "node_position": {
+    "x": -1400,
+    "y": -330
+   },
+   "parameters": {
+    "iterations": 4,
+    "persistence": 0.5,
+    "scale_x": 18,
+    "scale_y": 18
+   },
+   "type": "perlin"
+  },
+  {
+   "name": "grit",
+   "node_position": {
+    "x": -1400,
+    "y": -160
+   },
+   "parameters": {
+    "folds": 0,
+    "iterations": 6,
+    "noise": 1,
+    "offset": 0.27,
+    "persistence": 0.6,
+    "scale_x": 24,
+    "scale_y": 24
+   },
+   "type": "fbm2"
+  },
+  {
+   "name": "moss_noise",
+   "node_position": {
+    "x": -1400,
+    "y": 10
+   },
+   "parameters": {
+    "folds": 0,
+    "iterations": 5,
+    "noise": 1,
+    "offset": 0.83,
+    "persistence": 0.55,
+    "scale_x": 3,
+    "scale_y": 3
+   },
+   "type": "fbm2"
+  },
+  {
+   "name": "stones_bent",
+   "node_position": {
+    "x": -1140,
+    "y": -500
+   },
+   "parameters": {
+    "amount": 0.012,
+    "eps": 0.1,
+    "mode": 0
+   },
+   "type": "warp"
+  },
+  {
+   "name": "dome",
+   "node_position": {
+    "x": -1140,
+    "y": -330
+   },
+   "parameters": {
+    "invert": false,
+    "value": 0.07,
+    "width": 0.14
+   },
+   "type": "tones_step"
+  },
+  {
+   "name": "gap",
+   "node_position": {
+    "x": -1140,
+    "y": -160
+   },
+   "parameters": {
+    "invert": true,
+    "value": 0.035,
+    "width": 0.03
+   },
+   "type": "tones_step"
+  },
+  {
+   "name": "stone_rand",
+   "node_position": {
+    "x": -1140,
+    "y": 10
+   },
+   "parameters": {},
+   "type": "decompose"
+  },
+  {
+   "name": "moss",
+   "node_position": {
+    "x": -1140,
+    "y": 180
+   },
+   "parameters": {
+    "invert": false,
+    "value": 0.62,
+    "width": 0.15
+   },
+   "type": "tones_step"
+  },
+  {
+   "name": "h_dome",
+   "node_position": {
+    "x": -880,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.6,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_grit",
+   "node_position": {
+    "x": -880,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.1,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_sum",
+   "node_position": {
+    "x": -620,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.0,
+    "op": 0
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_rand",
+   "node_position": {
+    "x": -620,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.12,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "height",
+   "node_position": {
+    "x": -360,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": true,
+    "default_in1": 0.0,
+    "default_in2": 0.0,
+    "op": 0
+   },
+   "type": "math"
+  },
+  {
+   "name": "stone",
+   "node_position": {
+    "x": -880,
+    "y": -160
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.3686274509803922,
+       "g": 0.403921568627451,
+       "pos": 0,
+       "r": 0.4235294117647059
+      },
+      {
+       "a": 1,
+       "b": 0.42745098039215684,
+       "g": 0.47058823529411764,
+       "pos": 0.4,
+       "r": 0.49411764705882355
+      },
+      {
+       "a": 1,
+       "b": 0.48627450980392156,
+       "g": 0.5333333333333333,
+       "pos": 0.8,
+       "r": 0.5568627450980392
+      },
+      {
+       "a": 1,
+       "b": 0.47843137254901963,
+       "g": 0.5372549019607843,
+       "pos": 1,
+       "r": 0.5803921568627451
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "grit_shade",
+   "node_position": {
+    "x": -880,
+    "y": 10
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.6588235294117647,
+       "g": 0.6588235294117647,
+       "pos": 0,
+       "r": 0.6588235294117647
+      },
+      {
+       "a": 1,
+       "b": 1.0,
+       "g": 1.0,
+       "pos": 1,
+       "r": 1.0
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "a_grit",
+   "node_position": {
+    "x": -620,
+    "y": -160
+   },
+   "parameters": {
+    "amount": 0.45,
+    "blend_type": 2
+   },
+   "type": "blend"
+  },
+  {
+   "name": "earth",
+   "node_position": {
+    "x": -620,
+    "y": 10
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.23137254901960785,
+       "g": 0.28627450980392155,
+       "pos": 0,
+       "r": 0.32941176470588235
+      },
+      {
+       "a": 1,
+       "b": 0.2784313725490196,
+       "g": 0.34901960784313724,
+       "pos": 1,
+       "r": 0.4
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "moss_col",
+   "node_position": {
+    "x": -620,
+    "y": 180
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.23529411764705882,
+       "g": 0.35294117647058826,
+       "pos": 0,
+       "r": 0.30980392156862746
+      },
+      {
+       "a": 1,
+       "b": 0.2784313725490196,
+       "g": 0.4196078431372549,
+       "pos": 1,
+       "r": 0.37254901960784315
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "a_moss",
+   "node_position": {
+    "x": -360,
+    "y": -330
+   },
+   "parameters": {
+    "amount": 0.6,
+    "blend_type": 0
+   },
+   "type": "blend"
+  },
+  {
+   "name": "albedo",
+   "node_position": {
+    "x": -100,
+    "y": -500
+   },
+   "parameters": {
+    "amount": 1.0,
+    "blend_type": 0
+   },
+   "type": "blend"
+  },
+  {
+   "name": "r_gap",
+   "node_position": {
+    "x": -100,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.1,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "roughness",
+   "node_position": {
+    "x": 160,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": true,
+    "default_in1": 0.0,
+    "default_in2": 0.84,
+    "op": 0
+   },
+   "type": "math"
+  },
+  {
+   "name": "normal",
+   "node_position": {
+    "x": 680,
+    "y": -500
+   },
+   "parameters": {
+    "param0": 11,
+    "param1": 1.4,
+    "param2": 0,
+    "param4": 1
+   },
+   "type": "normal_map"
+  },
+  {
+   "name": "occlusion",
+   "node_position": {
+    "x": 680,
+    "y": -330
+   },
+   "parameters": {
+    "param0": 10,
+    "param2": 1.6
+   },
+   "type": "occlusion"
+  },
+  {
+   "export_paths": {},
+   "name": "Material",
+   "node_position": {
+    "x": 940,
+    "y": -500
+   },
+   "parameters": {
+    "albedo_color": {
+     "a": 1,
+     "b": 1,
+     "g": 1,
+     "r": 1,
+     "type": "Color"
+    },
+    "ao": 1,
+    "depth_scale": 0.15,
+    "emission_energy": 1,
+    "metallic": 0,
+    "normal": 1,
+    "roughness": 1,
+    "size": 11,
+    "sss": 0
+   },
+   "type": "material"
+  },
+  {
+   "name": "Controls",
+   "node_position": {
+    "x": -1400,
+    "y": -820
+   },
+   "parameters": {
+    "param0": 0.012,
+    "param1": 0.035,
+    "param2": 0.6,
+    "param3": 0.84,
+    "param4": 1.4,
+    "param5": 1.6
+   },
+   "type": "remote",
+   "widgets": [
+    {
+     "label": "Stone wobble",
+     "linked_widgets": [
+      {
+       "node": "stones_bent",
+       "widget": "amount"
+      }
+     ],
+     "name": "param0",
+     "type": "linked_control"
+    },
+    {
+     "label": "Gap width",
+     "linked_widgets": [
+      {
+       "node": "gap",
+       "widget": "value"
+      }
+     ],
+     "name": "param1",
+     "type": "linked_control"
+    },
+    {
+     "label": "Moss in the gaps",
+     "linked_widgets": [
+      {
+       "node": "a_moss",
+       "widget": "amount"
+      }
+     ],
+     "name": "param2",
+     "type": "linked_control"
+    },
+    {
+     "label": "Roughness",
+     "linked_widgets": [
+      {
+       "node": "roughness",
+       "widget": "default_in2"
+      }
+     ],
+     "name": "param3",
+     "type": "linked_control"
+    },
+    {
+     "label": "Bump strength",
+     "linked_widgets": [
+      {
+       "node": "normal",
+       "widget": "param1"
+      }
+     ],
+     "name": "param4",
+     "type": "linked_control"
+    },
+    {
+     "label": "Occlusion strength",
+     "linked_widgets": [
+      {
+       "node": "occlusion",
+       "widget": "param2"
+      }
+     ],
+     "name": "param5",
+     "type": "linked_control"
+    }
+   ]
+  }
+ ],
+ "parameters": {},
+ "shortdesc": "",
+ "type": "graph"
+}

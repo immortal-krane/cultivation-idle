@@ -1,0 +1,645 @@
+{
+ "connections": [
+  {
+   "from": "stain_noise",
+   "from_port": 0,
+   "to": "stains",
+   "to_port": 0
+  },
+  {
+   "from": "weave",
+   "from_port": 0,
+   "to": "h_weave",
+   "to_port": 0
+  },
+  {
+   "from": "sag",
+   "from_port": 0,
+   "to": "h_sag",
+   "to_port": 0
+  },
+  {
+   "from": "h_weave",
+   "from_port": 0,
+   "to": "h_sum",
+   "to_port": 0
+  },
+  {
+   "from": "h_sag",
+   "from_port": 0,
+   "to": "h_sum",
+   "to_port": 1
+  },
+  {
+   "from": "slub",
+   "from_port": 0,
+   "to": "h_slub",
+   "to_port": 0
+  },
+  {
+   "from": "h_sum",
+   "from_port": 0,
+   "to": "height",
+   "to_port": 0
+  },
+  {
+   "from": "h_slub",
+   "from_port": 0,
+   "to": "height",
+   "to_port": 1
+  },
+  {
+   "from": "sag",
+   "from_port": 0,
+   "to": "linen",
+   "to_port": 0
+  },
+  {
+   "from": "weave",
+   "from_port": 0,
+   "to": "weave_shade",
+   "to_port": 0
+  },
+  {
+   "from": "weave_shade",
+   "from_port": 0,
+   "to": "a_weave",
+   "to_port": 0
+  },
+  {
+   "from": "linen",
+   "from_port": 0,
+   "to": "a_weave",
+   "to_port": 1
+  },
+  {
+   "from": "slub",
+   "from_port": 0,
+   "to": "slub_shade",
+   "to_port": 0
+  },
+  {
+   "from": "slub_shade",
+   "from_port": 0,
+   "to": "a_slub",
+   "to_port": 0
+  },
+  {
+   "from": "a_weave",
+   "from_port": 0,
+   "to": "a_slub",
+   "to_port": 1
+  },
+  {
+   "from": "stain_noise",
+   "from_port": 0,
+   "to": "stain_col",
+   "to_port": 0
+  },
+  {
+   "from": "stain_col",
+   "from_port": 0,
+   "to": "albedo",
+   "to_port": 0
+  },
+  {
+   "from": "a_slub",
+   "from_port": 0,
+   "to": "albedo",
+   "to_port": 1
+  },
+  {
+   "from": "stains",
+   "from_port": 0,
+   "to": "albedo",
+   "to_port": 2
+  },
+  {
+   "from": "weave",
+   "from_port": 0,
+   "to": "r_weave",
+   "to_port": 0
+  },
+  {
+   "from": "r_weave",
+   "from_port": 0,
+   "to": "roughness",
+   "to_port": 0
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "normal",
+   "to_port": 0
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "occlusion",
+   "to_port": 0
+  },
+  {
+   "from": "albedo",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 0
+  },
+  {
+   "from": "roughness",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 2
+  },
+  {
+   "from": "normal",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 4
+  },
+  {
+   "from": "occlusion",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 5
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 6
+  }
+ ],
+ "label": "Graph",
+ "longdesc": "",
+ "name": "canopyFabric",
+ "node_position": {
+  "x": 0,
+  "y": 0
+ },
+ "nodes": [
+  {
+   "name": "weave",
+   "node_position": {
+    "x": -1400,
+    "y": -500
+   },
+   "parameters": {
+    "columns": 96,
+    "rows": 96,
+    "width": 0.85
+   },
+   "type": "weave"
+  },
+  {
+   "name": "slub",
+   "node_position": {
+    "x": -1400,
+    "y": -330
+   },
+   "parameters": {
+    "interpolation": 1,
+    "scale_x": 4,
+    "scale_y": 192,
+    "smoothness": 1
+   },
+   "type": "noise_anisotropic"
+  },
+  {
+   "name": "stain_noise",
+   "node_position": {
+    "x": -1400,
+    "y": -160
+   },
+   "parameters": {
+    "folds": 0,
+    "iterations": 6,
+    "noise": 1,
+    "offset": 0.61,
+    "persistence": 0.6,
+    "scale_x": 3,
+    "scale_y": 3
+   },
+   "type": "fbm2"
+  },
+  {
+   "name": "sag",
+   "node_position": {
+    "x": -1400,
+    "y": 10
+   },
+   "parameters": {
+    "iterations": 3,
+    "persistence": 0.5,
+    "scale_x": 2,
+    "scale_y": 2
+   },
+   "type": "perlin"
+  },
+  {
+   "name": "stains",
+   "node_position": {
+    "x": -1140,
+    "y": -500
+   },
+   "parameters": {
+    "invert": false,
+    "value": 0.66,
+    "width": 0.1
+   },
+   "type": "tones_step"
+  },
+  {
+   "name": "h_weave",
+   "node_position": {
+    "x": -1140,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.25,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_sag",
+   "node_position": {
+    "x": -880,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.4,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_sum",
+   "node_position": {
+    "x": -620,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.0,
+    "op": 0
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_slub",
+   "node_position": {
+    "x": -620,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.06,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "height",
+   "node_position": {
+    "x": -360,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": true,
+    "default_in1": 0.0,
+    "default_in2": 0.0,
+    "op": 0
+   },
+   "type": "math"
+  },
+  {
+   "name": "linen",
+   "node_position": {
+    "x": -880,
+    "y": -330
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.8156862745098039,
+       "g": 0.8666666666666667,
+       "pos": 0,
+       "r": 0.8901960784313725
+      },
+      {
+       "a": 1,
+       "b": 0.8862745098039215,
+       "g": 0.9254901960784314,
+       "pos": 1,
+       "r": 0.9450980392156862
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "weave_shade",
+   "node_position": {
+    "x": -880,
+    "y": -160
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.7411764705882353,
+       "g": 0.7411764705882353,
+       "pos": 0,
+       "r": 0.7411764705882353
+      },
+      {
+       "a": 1,
+       "b": 1.0,
+       "g": 1.0,
+       "pos": 1,
+       "r": 1.0
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "a_weave",
+   "node_position": {
+    "x": -620,
+    "y": -160
+   },
+   "parameters": {
+    "amount": 0.5,
+    "blend_type": 2
+   },
+   "type": "blend"
+  },
+  {
+   "name": "slub_shade",
+   "node_position": {
+    "x": -620,
+    "y": 10
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.8235294117647058,
+       "g": 0.8235294117647058,
+       "pos": 0,
+       "r": 0.8235294117647058
+      },
+      {
+       "a": 1,
+       "b": 1.0,
+       "g": 1.0,
+       "pos": 1,
+       "r": 1.0
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "a_slub",
+   "node_position": {
+    "x": -360,
+    "y": -330
+   },
+   "parameters": {
+    "amount": 0.4,
+    "blend_type": 2
+   },
+   "type": "blend"
+  },
+  {
+   "name": "stain_col",
+   "node_position": {
+    "x": -360,
+    "y": -160
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.6823529411764706,
+       "g": 0.7490196078431373,
+       "pos": 0,
+       "r": 0.788235294117647
+      },
+      {
+       "a": 1,
+       "b": 0.7254901960784313,
+       "g": 0.792156862745098,
+       "pos": 1,
+       "r": 0.8274509803921568
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "albedo",
+   "node_position": {
+    "x": -100,
+    "y": -500
+   },
+   "parameters": {
+    "amount": 0.6,
+    "blend_type": 0
+   },
+   "type": "blend"
+  },
+  {
+   "name": "r_weave",
+   "node_position": {
+    "x": -100,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": -0.05,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "roughness",
+   "node_position": {
+    "x": 160,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": true,
+    "default_in1": 0.0,
+    "default_in2": 0.93,
+    "op": 0
+   },
+   "type": "math"
+  },
+  {
+   "name": "normal",
+   "node_position": {
+    "x": 680,
+    "y": -500
+   },
+   "parameters": {
+    "param0": 11,
+    "param1": 0.9,
+    "param2": 0,
+    "param4": 1
+   },
+   "type": "normal_map"
+  },
+  {
+   "name": "occlusion",
+   "node_position": {
+    "x": 680,
+    "y": -330
+   },
+   "parameters": {
+    "param0": 10,
+    "param2": 1.0
+   },
+   "type": "occlusion"
+  },
+  {
+   "export_paths": {},
+   "name": "Material",
+   "node_position": {
+    "x": 940,
+    "y": -500
+   },
+   "parameters": {
+    "albedo_color": {
+     "a": 1,
+     "b": 1,
+     "g": 1,
+     "r": 1,
+     "type": "Color"
+    },
+    "ao": 1,
+    "depth_scale": 0.05,
+    "emission_energy": 1,
+    "metallic": 0,
+    "normal": 1,
+    "roughness": 1,
+    "size": 11,
+    "sss": 0
+   },
+   "type": "material"
+  },
+  {
+   "name": "Controls",
+   "node_position": {
+    "x": -1400,
+    "y": -820
+   },
+   "parameters": {
+    "param0": 0.6,
+    "param1": 0.5,
+    "param2": 0.4,
+    "param3": 0.93,
+    "param4": 0.9,
+    "param5": 1.0
+   },
+   "type": "remote",
+   "widgets": [
+    {
+     "label": "Water stains",
+     "linked_widgets": [
+      {
+       "node": "albedo",
+       "widget": "amount"
+      }
+     ],
+     "name": "param0",
+     "type": "linked_control"
+    },
+    {
+     "label": "Weave",
+     "linked_widgets": [
+      {
+       "node": "a_weave",
+       "widget": "amount"
+      }
+     ],
+     "name": "param1",
+     "type": "linked_control"
+    },
+    {
+     "label": "Sag",
+     "linked_widgets": [
+      {
+       "node": "h_sag",
+       "widget": "default_in2"
+      }
+     ],
+     "name": "param2",
+     "type": "linked_control"
+    },
+    {
+     "label": "Roughness",
+     "linked_widgets": [
+      {
+       "node": "roughness",
+       "widget": "default_in2"
+      }
+     ],
+     "name": "param3",
+     "type": "linked_control"
+    },
+    {
+     "label": "Bump strength",
+     "linked_widgets": [
+      {
+       "node": "normal",
+       "widget": "param1"
+      }
+     ],
+     "name": "param4",
+     "type": "linked_control"
+    },
+    {
+     "label": "Occlusion strength",
+     "linked_widgets": [
+      {
+       "node": "occlusion",
+       "widget": "param2"
+      }
+     ],
+     "name": "param5",
+     "type": "linked_control"
+    }
+   ]
+  }
+ ],
+ "parameters": {},
+ "shortdesc": "",
+ "type": "graph"
+}

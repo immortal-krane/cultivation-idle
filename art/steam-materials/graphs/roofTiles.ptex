@@ -1,0 +1,707 @@
+{
+ "connections": [
+  {
+   "from": "lines",
+   "from_port": 0,
+   "to": "cover",
+   "to_port": 0
+  },
+  {
+   "from": "lines",
+   "from_port": 0,
+   "to": "pan",
+   "to_port": 0
+  },
+  {
+   "from": "cover",
+   "from_port": 0,
+   "to": "across",
+   "to_port": 0
+  },
+  {
+   "from": "pan",
+   "from_port": 0,
+   "to": "across",
+   "to_port": 1
+  },
+  {
+   "from": "across",
+   "from_port": 0,
+   "to": "h_across",
+   "to_port": 0
+  },
+  {
+   "from": "courses",
+   "from_port": 0,
+   "to": "h_course",
+   "to_port": 0
+  },
+  {
+   "from": "h_across",
+   "from_port": 0,
+   "to": "h_sum",
+   "to_port": 0
+  },
+  {
+   "from": "h_course",
+   "from_port": 0,
+   "to": "h_sum",
+   "to_port": 1
+  },
+  {
+   "from": "wear",
+   "from_port": 0,
+   "to": "h_wear",
+   "to_port": 0
+  },
+  {
+   "from": "h_sum",
+   "from_port": 0,
+   "to": "height",
+   "to_port": 0
+  },
+  {
+   "from": "h_wear",
+   "from_port": 0,
+   "to": "height",
+   "to_port": 1
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "slate",
+   "to_port": 0
+  },
+  {
+   "from": "each_tile",
+   "from_port": 1,
+   "to": "tile_rand",
+   "to_port": 0
+  },
+  {
+   "from": "tile_rand",
+   "from_port": 0,
+   "to": "tile_grey",
+   "to_port": 0
+  },
+  {
+   "from": "tile_grey",
+   "from_port": 0,
+   "to": "a_tile",
+   "to_port": 0
+  },
+  {
+   "from": "slate",
+   "from_port": 0,
+   "to": "a_tile",
+   "to_port": 1
+  },
+  {
+   "from": "lichen_noise",
+   "from_port": 0,
+   "to": "lichen_mask",
+   "to_port": 0
+  },
+  {
+   "from": "wear",
+   "from_port": 0,
+   "to": "lichen",
+   "to_port": 0
+  },
+  {
+   "from": "lichen",
+   "from_port": 0,
+   "to": "albedo",
+   "to_port": 0
+  },
+  {
+   "from": "a_tile",
+   "from_port": 0,
+   "to": "albedo",
+   "to_port": 1
+  },
+  {
+   "from": "lichen_mask",
+   "from_port": 0,
+   "to": "albedo",
+   "to_port": 2
+  },
+  {
+   "from": "across",
+   "from_port": 0,
+   "to": "r_low",
+   "to_port": 0
+  },
+  {
+   "from": "r_low",
+   "from_port": 0,
+   "to": "roughness",
+   "to_port": 0
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "normal",
+   "to_port": 0
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "occlusion",
+   "to_port": 0
+  },
+  {
+   "from": "albedo",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 0
+  },
+  {
+   "from": "roughness",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 2
+  },
+  {
+   "from": "normal",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 4
+  },
+  {
+   "from": "occlusion",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 5
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 6
+  }
+ ],
+ "label": "Graph",
+ "longdesc": "",
+ "name": "roofTiles",
+ "node_position": {
+  "x": 0,
+  "y": 0
+ },
+ "nodes": [
+  {
+   "name": "lines",
+   "node_position": {
+    "x": -1400,
+    "y": -500
+   },
+   "parameters": {
+    "mix": 0,
+    "x_scale": 6,
+    "x_wave": 0,
+    "y_scale": 1,
+    "y_wave": 4
+   },
+   "type": "pattern"
+  },
+  {
+   "name": "courses",
+   "node_position": {
+    "x": -1400,
+    "y": -330
+   },
+   "parameters": {
+    "mix": 0,
+    "x_scale": 1,
+    "x_wave": 4,
+    "y_scale": 8,
+    "y_wave": 3
+   },
+   "type": "pattern"
+  },
+  {
+   "name": "each_tile",
+   "node_position": {
+    "x": -1400,
+    "y": -160
+   },
+   "parameters": {
+    "bevel": 0,
+    "columns": 6,
+    "corner": 0,
+    "mortar": 0,
+    "pattern": 0,
+    "repeat": 1,
+    "round": 0,
+    "row_offset": 0,
+    "rows": 8
+   },
+   "type": "bricks"
+  },
+  {
+   "name": "lichen_noise",
+   "node_position": {
+    "x": -1400,
+    "y": 10
+   },
+   "parameters": {
+    "folds": 0,
+    "iterations": 6,
+    "noise": 1,
+    "offset": 0.53,
+    "persistence": 0.6,
+    "scale_x": 2,
+    "scale_y": 2
+   },
+   "type": "fbm2"
+  },
+  {
+   "name": "wear",
+   "node_position": {
+    "x": -1400,
+    "y": 180
+   },
+   "parameters": {
+    "iterations": 5,
+    "persistence": 0.5,
+    "scale_x": 8,
+    "scale_y": 8
+   },
+   "type": "perlin"
+  },
+  {
+   "name": "cover",
+   "node_position": {
+    "x": -1140,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 3.0,
+    "op": 6
+   },
+   "type": "math"
+  },
+  {
+   "name": "pan",
+   "node_position": {
+    "x": -1140,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.35,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "across",
+   "node_position": {
+    "x": -880,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.0,
+    "op": 14
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_across",
+   "node_position": {
+    "x": -620,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.72,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_course",
+   "node_position": {
+    "x": -620,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.22,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_sum",
+   "node_position": {
+    "x": -360,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.0,
+    "op": 0
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_wear",
+   "node_position": {
+    "x": -360,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.06,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "height",
+   "node_position": {
+    "x": -100,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": true,
+    "default_in1": 0.0,
+    "default_in2": 0.0,
+    "op": 0
+   },
+   "type": "math"
+  },
+  {
+   "name": "slate",
+   "node_position": {
+    "x": -100,
+    "y": -330
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.23921568627450981,
+       "g": 0.2196078431372549,
+       "pos": 0,
+       "r": 0.2
+      },
+      {
+       "a": 1,
+       "b": 0.3254901960784314,
+       "g": 0.30196078431372547,
+       "pos": 0.45,
+       "r": 0.2784313725490196
+      },
+      {
+       "a": 1,
+       "b": 0.403921568627451,
+       "g": 0.3764705882352941,
+       "pos": 1,
+       "r": 0.34901960784313724
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "tile_rand",
+   "node_position": {
+    "x": -1140,
+    "y": -160
+   },
+   "parameters": {},
+   "type": "decompose"
+  },
+  {
+   "name": "tile_grey",
+   "node_position": {
+    "x": -880,
+    "y": -330
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.7058823529411765,
+       "g": 0.7058823529411765,
+       "pos": 0,
+       "r": 0.7058823529411765
+      },
+      {
+       "a": 1,
+       "b": 1.0,
+       "g": 1.0,
+       "pos": 1,
+       "r": 1.0
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "a_tile",
+   "node_position": {
+    "x": 160,
+    "y": -500
+   },
+   "parameters": {
+    "amount": 0.6,
+    "blend_type": 2
+   },
+   "type": "blend"
+  },
+  {
+   "name": "lichen_mask",
+   "node_position": {
+    "x": -1140,
+    "y": 10
+   },
+   "parameters": {
+    "invert": false,
+    "value": 0.7,
+    "width": 0.08
+   },
+   "type": "tones_step"
+  },
+  {
+   "name": "lichen",
+   "node_position": {
+    "x": 160,
+    "y": -330
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.3215686274509804,
+       "g": 0.38823529411764707,
+       "pos": 0,
+       "r": 0.3686274509803922
+      },
+      {
+       "a": 1,
+       "b": 0.3843137254901961,
+       "g": 0.47843137254901963,
+       "pos": 1,
+       "r": 0.45098039215686275
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "albedo",
+   "node_position": {
+    "x": 420,
+    "y": -500
+   },
+   "parameters": {
+    "amount": 0.35,
+    "blend_type": 0
+   },
+   "type": "blend"
+  },
+  {
+   "name": "r_low",
+   "node_position": {
+    "x": 160,
+    "y": -160
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": -0.18,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "roughness",
+   "node_position": {
+    "x": 420,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": true,
+    "default_in1": 0.0,
+    "default_in2": 0.74,
+    "op": 0
+   },
+   "type": "math"
+  },
+  {
+   "name": "normal",
+   "node_position": {
+    "x": 680,
+    "y": -500
+   },
+   "parameters": {
+    "param0": 11,
+    "param1": 1.4,
+    "param2": 0,
+    "param4": 1
+   },
+   "type": "normal_map"
+  },
+  {
+   "name": "occlusion",
+   "node_position": {
+    "x": 680,
+    "y": -330
+   },
+   "parameters": {
+    "param0": 10,
+    "param2": 1.5
+   },
+   "type": "occlusion"
+  },
+  {
+   "export_paths": {},
+   "name": "Material",
+   "node_position": {
+    "x": 940,
+    "y": -500
+   },
+   "parameters": {
+    "albedo_color": {
+     "a": 1,
+     "b": 1,
+     "g": 1,
+     "r": 1,
+     "type": "Color"
+    },
+    "ao": 1,
+    "depth_scale": 0.25,
+    "emission_energy": 1,
+    "metallic": 0,
+    "normal": 1,
+    "roughness": 1,
+    "size": 11,
+    "sss": 0
+   },
+   "type": "material"
+  },
+  {
+   "name": "Controls",
+   "node_position": {
+    "x": -1400,
+    "y": -820
+   },
+   "parameters": {
+    "param0": 0.6,
+    "param1": 0.35,
+    "param2": 0.7,
+    "param3": 3.0,
+    "param4": 0.74,
+    "param5": 1.4,
+    "param6": 1.5
+   },
+   "type": "remote",
+   "widgets": [
+    {
+     "label": "Tile to tile shade",
+     "linked_widgets": [
+      {
+       "node": "a_tile",
+       "widget": "amount"
+      }
+     ],
+     "name": "param0",
+     "type": "linked_control"
+    },
+    {
+     "label": "Lichen amount",
+     "linked_widgets": [
+      {
+       "node": "albedo",
+       "widget": "amount"
+      }
+     ],
+     "name": "param1",
+     "type": "linked_control"
+    },
+    {
+     "label": "Lichen spread (lower = more)",
+     "linked_widgets": [
+      {
+       "node": "lichen_mask",
+       "widget": "value"
+      }
+     ],
+     "name": "param2",
+     "type": "linked_control"
+    },
+    {
+     "label": "Cover tile roundness",
+     "linked_widgets": [
+      {
+       "node": "cover",
+       "widget": "default_in2"
+      }
+     ],
+     "name": "param3",
+     "type": "linked_control"
+    },
+    {
+     "label": "Roughness",
+     "linked_widgets": [
+      {
+       "node": "roughness",
+       "widget": "default_in2"
+      }
+     ],
+     "name": "param4",
+     "type": "linked_control"
+    },
+    {
+     "label": "Bump strength",
+     "linked_widgets": [
+      {
+       "node": "normal",
+       "widget": "param1"
+      }
+     ],
+     "name": "param5",
+     "type": "linked_control"
+    },
+    {
+     "label": "Occlusion strength",
+     "linked_widgets": [
+      {
+       "node": "occlusion",
+       "widget": "param2"
+      }
+     ],
+     "name": "param6",
+     "type": "linked_control"
+    }
+   ]
+  }
+ ],
+ "parameters": {},
+ "shortdesc": "",
+ "type": "graph"
+}

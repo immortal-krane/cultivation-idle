@@ -1,0 +1,689 @@
+{
+ "connections": [
+  {
+   "from": "blocks",
+   "from_port": 1,
+   "to": "block_rand",
+   "to_port": 0
+  },
+  {
+   "from": "blocks",
+   "from_port": 0,
+   "to": "mortar_mask",
+   "to_port": 0
+  },
+  {
+   "from": "damp_noise",
+   "from_port": 0,
+   "to": "damp",
+   "to_port": 0
+  },
+  {
+   "from": "blocks",
+   "from_port": 0,
+   "to": "h_block",
+   "to_port": 0
+  },
+  {
+   "from": "chisel",
+   "from_port": 0,
+   "to": "h_chisel",
+   "to_port": 0
+  },
+  {
+   "from": "h_block",
+   "from_port": 0,
+   "to": "h_sum",
+   "to_port": 0
+  },
+  {
+   "from": "h_chisel",
+   "from_port": 0,
+   "to": "h_sum",
+   "to_port": 1
+  },
+  {
+   "from": "pits",
+   "from_port": 0,
+   "to": "h_pits",
+   "to_port": 0
+  },
+  {
+   "from": "h_sum",
+   "from_port": 0,
+   "to": "height",
+   "to_port": 0
+  },
+  {
+   "from": "h_pits",
+   "from_port": 0,
+   "to": "height",
+   "to_port": 1
+  },
+  {
+   "from": "block_rand",
+   "from_port": 0,
+   "to": "stone",
+   "to_port": 0
+  },
+  {
+   "from": "pits",
+   "from_port": 0,
+   "to": "pit_shade",
+   "to_port": 0
+  },
+  {
+   "from": "pit_shade",
+   "from_port": 0,
+   "to": "a_pits",
+   "to_port": 0
+  },
+  {
+   "from": "stone",
+   "from_port": 0,
+   "to": "a_pits",
+   "to_port": 1
+  },
+  {
+   "from": "chisel",
+   "from_port": 0,
+   "to": "mortar",
+   "to_port": 0
+  },
+  {
+   "from": "mortar",
+   "from_port": 0,
+   "to": "a_mortar",
+   "to_port": 0
+  },
+  {
+   "from": "a_pits",
+   "from_port": 0,
+   "to": "a_mortar",
+   "to_port": 1
+  },
+  {
+   "from": "mortar_mask",
+   "from_port": 0,
+   "to": "a_mortar",
+   "to_port": 2
+  },
+  {
+   "from": "pits",
+   "from_port": 0,
+   "to": "grime",
+   "to_port": 0
+  },
+  {
+   "from": "grime",
+   "from_port": 0,
+   "to": "albedo",
+   "to_port": 0
+  },
+  {
+   "from": "a_mortar",
+   "from_port": 0,
+   "to": "albedo",
+   "to_port": 1
+  },
+  {
+   "from": "damp",
+   "from_port": 0,
+   "to": "albedo",
+   "to_port": 2
+  },
+  {
+   "from": "mortar_mask",
+   "from_port": 0,
+   "to": "r_mortar",
+   "to_port": 0
+  },
+  {
+   "from": "r_mortar",
+   "from_port": 0,
+   "to": "roughness",
+   "to_port": 0
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "normal",
+   "to_port": 0
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "occlusion",
+   "to_port": 0
+  },
+  {
+   "from": "albedo",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 0
+  },
+  {
+   "from": "roughness",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 2
+  },
+  {
+   "from": "normal",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 4
+  },
+  {
+   "from": "occlusion",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 5
+  },
+  {
+   "from": "height",
+   "from_port": 0,
+   "to": "Material",
+   "to_port": 6
+  }
+ ],
+ "label": "Graph",
+ "longdesc": "",
+ "name": "stoneFoundation",
+ "node_position": {
+  "x": 0,
+  "y": 0
+ },
+ "nodes": [
+  {
+   "name": "blocks",
+   "node_position": {
+    "x": -1400,
+    "y": -500
+   },
+   "parameters": {
+    "bevel": 0.12,
+    "columns": 3,
+    "corner": 0,
+    "mortar": 0.035,
+    "pattern": 0,
+    "repeat": 1,
+    "round": 0.03,
+    "row_offset": 0.5,
+    "rows": 4
+   },
+   "type": "bricks"
+  },
+  {
+   "name": "pits",
+   "node_position": {
+    "x": -1400,
+    "y": -330
+   },
+   "parameters": {
+    "folds": 0,
+    "iterations": 6,
+    "noise": 1,
+    "offset": 0.3,
+    "persistence": 0.6,
+    "scale_x": 16,
+    "scale_y": 16
+   },
+   "type": "fbm2"
+  },
+  {
+   "name": "chisel",
+   "node_position": {
+    "x": -1400,
+    "y": -160
+   },
+   "parameters": {
+    "iterations": 6,
+    "persistence": 0.6,
+    "scale_x": 10,
+    "scale_y": 10
+   },
+   "type": "perlin"
+  },
+  {
+   "name": "damp_noise",
+   "node_position": {
+    "x": -1400,
+    "y": 10
+   },
+   "parameters": {
+    "folds": 0,
+    "iterations": 5,
+    "noise": 1,
+    "offset": 0.71,
+    "persistence": 0.55,
+    "scale_x": 2,
+    "scale_y": 2
+   },
+   "type": "fbm2"
+  },
+  {
+   "name": "block_rand",
+   "node_position": {
+    "x": -1140,
+    "y": -500
+   },
+   "parameters": {},
+   "type": "decompose"
+  },
+  {
+   "name": "mortar_mask",
+   "node_position": {
+    "x": -1140,
+    "y": -330
+   },
+   "parameters": {
+    "invert": true,
+    "value": 0.06,
+    "width": 0.04
+   },
+   "type": "tones_step"
+  },
+  {
+   "name": "damp",
+   "node_position": {
+    "x": -1140,
+    "y": -160
+   },
+   "parameters": {
+    "invert": false,
+    "value": 0.6,
+    "width": 0.2
+   },
+   "type": "tones_step"
+  },
+  {
+   "name": "h_block",
+   "node_position": {
+    "x": -880,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.6,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_chisel",
+   "node_position": {
+    "x": -880,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.12,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_sum",
+   "node_position": {
+    "x": -620,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.0,
+    "op": 0
+   },
+   "type": "math"
+  },
+  {
+   "name": "h_pits",
+   "node_position": {
+    "x": -620,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.12,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "height",
+   "node_position": {
+    "x": -360,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": true,
+    "default_in1": 0.0,
+    "default_in2": 0.0,
+    "op": 0
+   },
+   "type": "math"
+  },
+  {
+   "name": "stone",
+   "node_position": {
+    "x": -880,
+    "y": -160
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.4235294117647059,
+       "g": 0.4666666666666667,
+       "pos": 0,
+       "r": 0.48627450980392156
+      },
+      {
+       "a": 1,
+       "b": 0.49019607843137253,
+       "g": 0.5333333333333333,
+       "pos": 0.5,
+       "r": 0.5529411764705883
+      },
+      {
+       "a": 1,
+       "b": 0.5490196078431373,
+       "g": 0.596078431372549,
+       "pos": 1,
+       "r": 0.615686274509804
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "pit_shade",
+   "node_position": {
+    "x": -880,
+    "y": 10
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.6588235294117647,
+       "g": 0.6588235294117647,
+       "pos": 0,
+       "r": 0.6588235294117647
+      },
+      {
+       "a": 1,
+       "b": 1.0,
+       "g": 1.0,
+       "pos": 1,
+       "r": 1.0
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "a_pits",
+   "node_position": {
+    "x": -620,
+    "y": -160
+   },
+   "parameters": {
+    "amount": 0.5,
+    "blend_type": 2
+   },
+   "type": "blend"
+  },
+  {
+   "name": "mortar",
+   "node_position": {
+    "x": -620,
+    "y": 10
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.5568627450980392,
+       "g": 0.6196078431372549,
+       "pos": 0,
+       "r": 0.6470588235294118
+      },
+      {
+       "a": 1,
+       "b": 0.611764705882353,
+       "g": 0.6745098039215687,
+       "pos": 1,
+       "r": 0.7019607843137254
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "a_mortar",
+   "node_position": {
+    "x": -360,
+    "y": -330
+   },
+   "parameters": {
+    "amount": 1.0,
+    "blend_type": 0
+   },
+   "type": "blend"
+  },
+  {
+   "name": "grime",
+   "node_position": {
+    "x": -360,
+    "y": -160
+   },
+   "parameters": {
+    "gradient": {
+     "interpolation": 1,
+     "points": [
+      {
+       "a": 1,
+       "b": 0.3137254901960784,
+       "g": 0.35294117647058826,
+       "pos": 0,
+       "r": 0.3607843137254902
+      },
+      {
+       "a": 1,
+       "b": 0.33725490196078434,
+       "g": 0.4,
+       "pos": 1,
+       "r": 0.41568627450980394
+      }
+     ],
+     "type": "Gradient"
+    }
+   },
+   "type": "colorize"
+  },
+  {
+   "name": "albedo",
+   "node_position": {
+    "x": -100,
+    "y": -500
+   },
+   "parameters": {
+    "amount": 0.2,
+    "blend_type": 2
+   },
+   "type": "blend"
+  },
+  {
+   "name": "r_mortar",
+   "node_position": {
+    "x": -100,
+    "y": -330
+   },
+   "parameters": {
+    "clamp": false,
+    "default_in1": 0.0,
+    "default_in2": 0.08,
+    "op": 2
+   },
+   "type": "math"
+  },
+  {
+   "name": "roughness",
+   "node_position": {
+    "x": 160,
+    "y": -500
+   },
+   "parameters": {
+    "clamp": true,
+    "default_in1": 0.0,
+    "default_in2": 0.86,
+    "op": 0
+   },
+   "type": "math"
+  },
+  {
+   "name": "normal",
+   "node_position": {
+    "x": 680,
+    "y": -500
+   },
+   "parameters": {
+    "param0": 11,
+    "param1": 1.3,
+    "param2": 0,
+    "param4": 1
+   },
+   "type": "normal_map"
+  },
+  {
+   "name": "occlusion",
+   "node_position": {
+    "x": 680,
+    "y": -330
+   },
+   "parameters": {
+    "param0": 10,
+    "param2": 1.4
+   },
+   "type": "occlusion"
+  },
+  {
+   "export_paths": {},
+   "name": "Material",
+   "node_position": {
+    "x": 940,
+    "y": -500
+   },
+   "parameters": {
+    "albedo_color": {
+     "a": 1,
+     "b": 1,
+     "g": 1,
+     "r": 1,
+     "type": "Color"
+    },
+    "ao": 1,
+    "depth_scale": 0.15,
+    "emission_energy": 1,
+    "metallic": 0,
+    "normal": 1,
+    "roughness": 1,
+    "size": 11,
+    "sss": 0
+   },
+   "type": "material"
+  },
+  {
+   "name": "Controls",
+   "node_position": {
+    "x": -1400,
+    "y": -820
+   },
+   "parameters": {
+    "param0": 0.5,
+    "param1": 0.2,
+    "param2": 0.86,
+    "param3": 1.3,
+    "param4": 1.4
+   },
+   "type": "remote",
+   "widgets": [
+    {
+     "label": "Pitting",
+     "linked_widgets": [
+      {
+       "node": "a_pits",
+       "widget": "amount"
+      }
+     ],
+     "name": "param0",
+     "type": "linked_control"
+    },
+    {
+     "label": "Damp and grime",
+     "linked_widgets": [
+      {
+       "node": "albedo",
+       "widget": "amount"
+      }
+     ],
+     "name": "param1",
+     "type": "linked_control"
+    },
+    {
+     "label": "Roughness",
+     "linked_widgets": [
+      {
+       "node": "roughness",
+       "widget": "default_in2"
+      }
+     ],
+     "name": "param2",
+     "type": "linked_control"
+    },
+    {
+     "label": "Bump strength",
+     "linked_widgets": [
+      {
+       "node": "normal",
+       "widget": "param1"
+      }
+     ],
+     "name": "param3",
+     "type": "linked_control"
+    },
+    {
+     "label": "Occlusion strength",
+     "linked_widgets": [
+      {
+       "node": "occlusion",
+       "widget": "param2"
+      }
+     ],
+     "name": "param4",
+     "type": "linked_control"
+    }
+   ]
+  }
+ ],
+ "parameters": {},
+ "shortdesc": "",
+ "type": "graph"
+}
