@@ -43,6 +43,12 @@ test('the practice and its press come first, and the realms are a fold', async (
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
 });
 
+test('low Clarity offers the steadying pill away from a trial too', async ({ page }) => {
+  await soulPage(page, { rank: 4, stage: 1, force: 40, clarity: 20 });
+  await expect(page.getByRole('button', { name: /Steady the soul/ })).toBeVisible();
+  await expect(page.getByText(/A pill restores 25 at once/)).toBeVisible();
+});
+
 test('at its ceiling, mending comes right after the practice', async ({ page }) => {
   // The fixture's soul is radiant: it goes no higher than realm 11 unmended.
   await soulPage(page, { rank: 11, stage: 1, force: 40 });

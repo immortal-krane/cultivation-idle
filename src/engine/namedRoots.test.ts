@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { REALMS } from '../data/realms';
 import { CHAOS_PURITY, CHAOS_STAGES, CHAOS_STORM_MULT, CHAOS_SUTRA, TEMPER_CAP, TEMPER_SEC, MAGMA_BATCHES, MAGMA_COOL_SEC, MAGMA_MAX_HEAT, MAGMA_RELEASE_COOLDOWN_SEC, MAGMA_RELEASE_MULT, MAGMA_RELEASE_PER_HEAT, NAMED_ROOT_ACTIONS, STORM_BARK, THUNDERWOOD_FIELDS } from '../data/namedRoots';
 import { SKILL_ACTIONS } from '../data/skills';
 import { MONSTERS } from '../data/combat';
 import { breakthroughChance, elementCompatibility } from './systems/cultivation';
 import { disfavourSteps } from './systems/disfavour';
+import { addStability } from './systems/circulation';
 import { stormSetup } from './systems/tribulation';
 import type { Element } from '../data/types';
 import { Game } from './game';
@@ -290,6 +292,28 @@ describe('the Yin–Yang Twin and Worldseed Roots', () => {
     g.state.circulation.phase = 'accumulate';
     return g;
   }
+
+  it('a new realm settled and a last level stabilized count toward the Twin Root deed', () => {
+    const g = newGame(root('fire', 'water'));
+    const p = g.state.player;
+    p.realm = 8;
+    p.learnedManuals.push('blazingSunArt', 'moonTideClassic');
+    // The last level's base steadied to full under fire.
+    p.manual = 'blazingSunArt';
+    p.stage = REALMS[8].stageNames.length - 1;
+    Object.assign(g.state.circulation, { phase: 'stabilize', stability: 0 });
+    addStability(g, 100);
+    expect(g.state.rootLife.fireStage).toBe(true);
+    // The new realm settled under water.
+    p.realm = 9;
+    p.stage = 0;
+    p.manual = 'moonTideClassic';
+    Object.assign(g.state.circulation, { phase: 'settle', stability: 0 });
+    addStability(g, 100);
+    expect(g.state.rootLife.waterStage).toBe(true);
+    g.update(g.state.lastUpdate + 1000);
+    expect(namedRootProgress(g.state).find((r) => r.def.id === 'twin')?.found).toBe(true);
+  });
 
   it('the Twin Root changes sides for free, steadies in balance, and leans after six hours on one side', () => {
     const g = twinGame();

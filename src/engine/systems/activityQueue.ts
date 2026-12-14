@@ -8,7 +8,7 @@ import { damageReduction, dungeonBlocker, hitChance, newCombatState, pauseDungeo
 import { DUNGEON_BY_ID, DUNGEON_NEXT_ENEMY_SEC, dungeonDrops } from '../../data/dungeons';
 import { critMultOf } from '../stats';
 import { ITEMS } from '../../data/items';
-import { haveForCost, itemCount } from './inventory';
+import { haveForCost, haveMade, itemCount } from './inventory';
 import { monsterDuelStats } from './quickFight';
 import { playerDuelStats } from './rivals';
 import { refineBlocker, refineStep, startRefining } from './dantianRefining';
@@ -109,7 +109,7 @@ export function queueCraft(state: GameState, actionId: string, qty: number, opts
 export function craftMark(state: GameState, job: QueueJob | null): number | null {
   if (job?.kind !== 'craft' || job.make === undefined) return null;
   const out = SKILL_ACTIONS[job.actionId]?.outputs[0];
-  return out ? haveForCost(state, out.itemId) : null;
+  return out ? haveMade(state, out.itemId) : null;
 }
 
 /**
@@ -121,7 +121,7 @@ export function craftRunDone(state: GameState, job: QueueJob & { kind: 'craft' }
   job.made++;
   if (job.make === undefined) return job.made >= job.qty;
   const out = SKILL_ACTIONS[job.actionId]?.outputs[0];
-  if (out && mark !== null) job.produced = (job.produced ?? 0) + Math.max(0, haveForCost(state, out.itemId) - mark);
+  if (out && mark !== null) job.produced = (job.produced ?? 0) + Math.max(0, haveMade(state, out.itemId) - mark);
   const left = job.make - (job.produced ?? 0);
   // A safety stop: a recipe that never yields does not run for ever.
   if (left <= 0 || job.made >= CRAFT_JOB_MAX * 2) return true;
@@ -144,14 +144,14 @@ export function jobDoneLine(job: QueueJob): string {
 export function fightMark(state: GameState, monsterId: string): number | null {
   const job = runningJob(state);
   if (job?.kind !== 'fight' || !job.make || job.monsterId !== monsterId) return null;
-  return haveForCost(state, job.make.itemId);
+  return haveMade(state, job.make.itemId);
 }
 
 /** After a kill's spoils: what of the drop landed counts toward the Make fight. */
 export function fightGot(state: GameState, mark: number | null): void {
   const job = runningJob(state);
   if (mark === null || job?.kind !== 'fight' || !job.make) return;
-  job.got = (job.got ?? 0) + Math.max(0, haveForCost(state, job.make.itemId) - mark);
+  job.got = (job.got ?? 0) + Math.max(0, haveMade(state, job.make.itemId) - mark);
 }
 
 /** A fight: so many kills, waiting whenever the healing you eat is down to `keepHeal`. */
@@ -551,7 +551,7 @@ function satisfied(state: GameState, job: QueueJob): boolean {
   // did (batchPlan.ts) and as every cost does (inventory.ts, costIds). It counted only the one grade
   // the recipe names, so ten low-grade pills were planned as held and brewed for anyway (bug sprint
   // 2026-11-24).
-  return !!out && haveForCost(state, out.itemId) >= job.until;
+  return !!out && haveMade(state, out.itemId) >= job.until;
 }
 
 /** Why a job's own conditions stop it now (a reserve to keep), or null. */

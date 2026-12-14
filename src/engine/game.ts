@@ -14,7 +14,7 @@ import { tickSeasonWarning, tickWeather } from './systems/weather';
 import { setBloodMode } from './systems/karmaRings';
 import type { BloodMode } from '../data/karmaRings';
 import { WOUNDS } from '../data/aroundFights';
-import { seeDoctor, woundHealRate } from './systems/aroundFights';
+import { heldShare, seeDoctor, woundHealRate } from './systems/aroundFights';
 import { setSecondBelt, setSecondPath } from './systems/secondPath';
 import { learnForm, writeSlip } from './systems/artForms';
 import type { FormKind } from '../data/artForms';
@@ -515,6 +515,9 @@ export class Game implements GameContext {
   }
 
   blow(b: Blow): void {
+    // Held back, a blow of yours lands for its share (combat.ts, dealDirect): the number shown is what
+    // the foe lost, not what the blow would have done (LanOP, 2026-12-10).
+    if (b.kind === 'strike') b = { ...b, amount: Math.round(b.amount * heldShare(this.state)) };
     this.blows.push({ ...b, id: ++this.blowSeq, at: wallClock() });
     if (this.blows.length > 24) this.blows.splice(0, this.blows.length - 24);
   }

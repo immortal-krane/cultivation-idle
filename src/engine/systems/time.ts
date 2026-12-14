@@ -1,3 +1,4 @@
+import { dayAt, dayEndAt } from '../clock';
 import { earnStones } from '../state';
 import { abilityValue, atUnity } from './daoAbilities';
 import { AGELESS_REALM } from './beyond';
@@ -150,10 +151,8 @@ export function gatherTimeBonusPct(state: GameState, def: SkillActionDef): numbe
 // ── Real-world daily reset ───────────────────────────────
 
 export function localDateKey(now: number): string {
-  const d = new Date(now);
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return `${d.getFullYear()}-${mm}-${dd}`;
+  const { year, month, day } = dayAt(now);
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
 /**
@@ -238,11 +237,9 @@ export function claimDailyTask(g: GameContext, index: number): boolean {
   return true;
 }
 
-/** The next local midnight after `now`, when the day turns. */
+/** The next midnight after `now`, when the day turns (clock.ts: local, or UTC in a season). */
 export function nextMidnight(now: number): number {
-  const d = new Date(now);
-  d.setHours(24, 0, 0, 0);
-  return d.getTime();
+  return dayEndAt(now);
 }
 
 /**

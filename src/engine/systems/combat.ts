@@ -1546,7 +1546,8 @@ export function startDungeon(g: GameContext, dungeonId: string, runs?: number, s
   }
   spendStones(s, d.entryStones, 'Dungeons');
   if (d.key) removeItem(s, d.key, 1);
-  const total = runs === undefined ? undefined : Math.max(1, Math.floor(runs));
+  // null is a run count left out, as a season's replay sends it (rankedRecorder.ts).
+  const total = runs == null ? undefined : Math.max(1, Math.floor(runs));
   s.action = total === undefined ? { type: 'dungeon', dungeonId, index: 0 } : { type: 'dungeon', dungeonId, index: 0, runs: total - 1 };
   // When to stop besides the count (roadmap stage 52): a drop held, or the healing down to a reserve.
   if (stops.until && stops.until.qty >= 1) s.action.until = { itemId: stops.until.itemId, qty: Math.floor(stops.until.qty) };

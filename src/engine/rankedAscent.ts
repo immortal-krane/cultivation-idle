@@ -17,7 +17,7 @@ import { MANUALS, STARTER_MANUALS } from '../data/manuals';
 import { seasonStart } from '../data/rankedStart';
 import type { Gender } from '../data/pronouns';
 import { MARTIAL_PATHS, type MartialPathId } from '../data/types';
-import { withClock } from './clock';
+import { onSeasonDays, withClock } from './clock';
 import { Game, MAX_OFFLINE_SEC } from './game';
 import { deserialize, serialize } from './save';
 import { createInitialState, type GameState } from './state';
@@ -94,6 +94,21 @@ const BLOCKED_WORDS = /save|import|export|gift|receipt|friend|ranked|profile|sup
  * ends only from Nascent Soul and deeper than any before it; perks that change the fate are closed).
  */
 const SEASON_WHEEL = new Set(['endLife', 'buyPerk', 'turnSeasonWheel']);
+/**
+ * The player's own things whose names only look like the blocked words ("save", "reset" in "Preset",
+ * "gift"): presets, layouts and gifts to people in the game's own world. Refused, they were undone at
+ * the next check (a season player's report, 2026-12-12).
+ */
+const SEASON_OWN = new Set(['saveRoutine', 'saveFormationPreset', 'deleteFormationPreset', 'applyFormationPreset', 'saveGearSet', 'saveRoomLayout', 'resetRoom', 'saveBeastLayout', 'savePuppetLayout', 'offerLordGift', 'giveCompanionGift']);
+/**
+ * Choices the pages still offer that a season does not take. The page refuses them when pressed
+ * (rankedRecorder.ts): done there and then undone by the server's replay, they looked like lost progress.
+ */
+export const SEASON_CLOSED = new Set([
+  'awakenNamedRoot', 'bindWorldseed', 'chooseStar', 'chooseOrigin',
+  'holdBreath', 'resumeBreath', 'answerDemon', 'setAsideSeed', 'readLetter', 'startTruthTrial', 'retargetAlmanac', 'answerIncense',
+  'setHunt', 'setDaoPriority', 'chooseEnlightened', 'chooseBreath', 'chooseBones', 'pinChair', 'inheritOwnSect', 'setRiddleAuto', 'prepareAnswer', 'setMindAuto', 'chooseNotebook', 'setOrder', 'chooseSignature', 'makeMasterwork', 'bindRobe', 'keepBank', 'chooseFork', 'makeAppointment', 'recallRoad', 'chooseForNext', 'chooseMeridians', 'choosePrivilege', 'answerRetreat', 'useRestStop', 'setReplant', 'setDawn', 'armSpare', 'bindWorkshop', 'chooseShape', 'markSparPartner', 'spar', 'salvage', 'setApprentice', 'strikeBargain', 'chooseCustomer', 'holdListing', 'buyHeld', 'sealHeirloom',
+]);
 
 /**
  * Arguments as a page sends them: short strings, finite numbers, true or false, null, and plain lists
@@ -113,7 +128,7 @@ function plainArgs(v: unknown, depth: number): boolean {
 /** Why a command cannot be replayed, or null when it can. */
 export function commandBlocker(cmd: RankedCommand): string | null {
   if (!cmd || typeof cmd.op !== 'string' || !/^[a-z][A-Za-z0-9]*$/.test(cmd.op)) return 'not a command';
-  if (!SEASON_WHEEL.has(cmd.op) && (BLOCKED.has(cmd.op) || BLOCKED_WORDS.test(cmd.op))) return `${cmd.op} is not allowed in a ranked season`;
+  if (!SEASON_WHEEL.has(cmd.op) && !SEASON_OWN.has(cmd.op) && (BLOCKED.has(cmd.op) || BLOCKED_WORDS.test(cmd.op))) return `${cmd.op} is not allowed in a ranked season`;
   if (typeof (Game.prototype as unknown as Record<string, unknown>)[cmd.op] !== 'function') return `${cmd.op} is not a command`;
   if (!Array.isArray(cmd.args) || cmd.args.length > 8) return 'bad arguments';
   if (JSON.stringify(cmd.args).length > 4_000) return 'arguments too long';
@@ -151,7 +166,7 @@ export function choiceBlocker(c: RankedChoice): string | null {
 export function newRankedCharacter(seed: number, now: number, choice: RankedChoice): { state: GameState; json: string; hash: string } {
   const why = choiceBlocker(choice);
   if (why) throw new Error(`Choose ${why}.`);
-  return withClock(() => now, () => {
+  return onSeasonDays(() => withClock(() => now, () => {
     const state = createInitialState(seed, now);
     const { root, physique, luck } = seasonStart();
     const manual = [...STARTER_MANUALS].sort((a, b) => manualCompatibility(root, b).mult - manualCompatibility(root, a).mult)[0];
@@ -162,7 +177,7 @@ export function newRankedCharacter(seed: number, now: number, choice: RankedChoi
     game.update(now);
     const json = serialize(game.state);
     return { state: game.state, json, hash: hashState(deserialize(json)) };
-  });
+  }));
 }
 
 /** Tick a game from `now` to `target` as the page's loop does: frames while present, one catch-up when away. */
@@ -236,7 +251,7 @@ export function segmentBlocker(seg: RankedSegment, revision: number, lastAt: num
  */
 export function replaySegment(revisionJson: string, lastAt: number, seg: RankedSegment): SegmentResult {
   let now = lastAt;
-  return withClock(() => now, () => {
+  return onSeasonDays(() => withClock(() => now, () => {
     const game = new Game(deserialize(revisionJson), 'ranked');
     const refused: SegmentResult['refused'] = [];
     seg.commands.forEach((cmd, index) => {
@@ -255,7 +270,33 @@ export function replaySegment(revisionJson: string, lastAt: number, seg: RankedS
     // Hashed as it will be read back, so the page and the server compare like with like.
     const hash = hashState(deserialize(json));
     return { json, hash, matched: hash === seg.hash, refused, realm: game.state.player.realm, stage: game.state.player.stage, marks: seasonMarks(game.state) };
-  });
+  }));
+}
+
+/** The most time away one request catches up; a longer absence is caught up over several. */
+export const RANKED_AWAY_CHUNK_MS = 3 * 3600_000;
+
+/**
+ * The first piece of a long time away before a segment's first action, or null when the segment can be
+ * replayed as it is. In one request, ten hours away was past the server's CPU limit, and a character
+ * left overnight could never sync again (2026-12-12). The server stores each piece and asks for the
+ * same segment again. Time past the most the game counts is passed over, not gathered piece by piece.
+ */
+export function awayStep(full: string, lastAt: number, seg: RankedSegment): { json: string; hash: string; lastAt: number } | null {
+  const until = seg.commands[0]?.at ?? seg.endAt;
+  if (!(until - lastAt > RANKED_AWAY_CHUNK_MS)) return null;
+  const from = Math.max(lastAt, until - MAX_OFFLINE_SEC * 1000);
+  const to = Math.min(until, from + RANKED_AWAY_CHUNK_MS);
+  let now = from;
+  return onSeasonDays(() => withClock(() => now, () => {
+    const state = deserialize(full);
+    state.lastUpdate = Math.max(state.lastUpdate, from);
+    const game = new Game(state, 'ranked');
+    now = to;
+    game.update(now);
+    const json = serialize(game.state);
+    return { json, hash: hashState(deserialize(json)), lastAt: to };
+  }));
 }
 
 /**

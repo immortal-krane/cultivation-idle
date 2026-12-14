@@ -282,10 +282,12 @@ function reachRank(g: GameContext, rank: number): void {
 export function nurtureBlocker(state: GameState): string | null {
   if (!soulOpen(state)) return soulClosedReason(state);
   const s = state.soul;
-  if (s.rank >= SOUL_RANKS.length && atPeak(state)) return `${SOUL_RANKS[SOUL_RANKS.length - 1].name} is complete. There is nothing further to nurture.`;
-  // Full at the peak, a clouded Sea can still be cleared by sitting Still: the trial asks for Clarity (Inirlan, 2026-11-25).
-  if (atPeak(state)) return frontBlocker(state) ?? (s.rank < AWAKENED_RANK || s.clarity < CLARITY_MAX ? null : 'Your soul is full at the peak of its rank. Its trial waits.');
-  return null;
+  if (!atPeak(state)) return null;
+  // Full at the peak, a clouded Sea can always be cleared by sitting Still, whatever else holds the
+  // soul there: trials, routes and lamps ask for Clarity (Inirlan, 2026-11-25; the last rank too).
+  if (s.clarity < CLARITY_MAX) return null;
+  if (s.rank >= SOUL_RANKS.length) return `${SOUL_RANKS[SOUL_RANKS.length - 1].name} is complete. There is nothing further to nurture.`;
+  return frontBlocker(state) ?? (s.rank < AWAKENED_RANK ? null : 'Your soul is full at the peak of its rank. Its trial waits.');
 }
 
 /** Nurture the soul for a while: Still or Deep, soul force gathers, the stages fill and Clarity moves. */

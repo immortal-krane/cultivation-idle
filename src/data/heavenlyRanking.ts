@@ -66,17 +66,19 @@ export const RANKING_NAME_MAX = 24;
 export const POWER_CEILING_MULT = 10_000;
 
 /**
- * True Eternity, the last realm, has a hundred times more room than the rest. Every other realm is
- * left behind, but nobody leaves this one, so power keeps growing there life after life: by
- * 2026-12-07 a third-life cultivator (Settra) had passed 35.4 octillion and was shown tied at the
- * ceiling with the owner's own, with another at 97% of it. Migration 041 holds the same number.
+ * The top realms, Boundless Transcendent and up, have a hundred times more room than the rest.
+ * True Eternity got it first: nobody leaves it, and by 2026-12-07 a third-life cultivator (Settra)
+ * had passed 35.4 octillion (migration 041). By 2026-12-10 players passed the ceiling at Boundless
+ * Transcendent too: two stood tied at 922.0Sx, one of them really at 3.0Sp. Migration 048 holds the
+ * same numbers.
  */
-export const LAST_REALM_CEILING_ROOM = 100;
+export const TOP_REALM_CEILING_ROOM = 100;
+export const TOP_CEILING_FROM = REALMS.findIndex((r) => r.id === 'boundlessTranscendent');
 
 export function powerCeiling(realm: number): number {
   const r = Math.max(0, Math.min(REALMS.length - 1, realm));
   const st = REALMS[r].stats;
-  const v = Math.sqrt((st.attack / 2.4) * st.hp) * POWER_CEILING_MULT * (r === REALMS.length - 1 ? LAST_REALM_CEILING_ROOM : 1);
+  const v = Math.sqrt((st.attack / 2.4) * st.hp) * POWER_CEILING_MULT * (r >= TOP_CEILING_FROM ? TOP_REALM_CEILING_ROOM : 1);
   // Three significant figures, so the migration can write the same number the game works out:
   // past Dao Ancestor they run beyond what a whole number holds exactly.
   const mag = Math.pow(10, Math.floor(Math.log10(v)) - 2);

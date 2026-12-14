@@ -4,7 +4,9 @@ import { SKILL_ACTIONS } from '../data/skills';
 import { newSimGame } from './balance/sim';
 import { Game } from './game';
 import { editJob, jobProgress } from './systems/activityQueue';
-import { haveForCost } from './systems/inventory';
+import { gradedItemId, isGraded, ITEMS } from '../data/items';
+import { craftMark, craftRunDone } from './systems/activityQueue';
+import { addItem, haveForCost } from './systems/inventory';
 import { bonusChance } from './systems/skills';
 
 // Times or Make for each queued job (Alexandregd, 2026-12-10): Times does the action so many times;
@@ -124,5 +126,24 @@ describe('Make: a fight until its kills have dropped so many', () => {
     // What the job counted is what landed (nothing else here gives that drop).
     expect(haveForCost(s, drop) - before).toBeGreaterThanOrEqual(got);
     expect(job.kind === 'fight' && job.done).toBeLessThan(500);
+  });
+});
+
+describe('Make counts every grade', () => {
+  it('a finer talisman, array or dish counts toward Make and "until you hold"', () => {
+    const g = newSimGame(3);
+    const s = g.state;
+    const made = Object.values(SKILL_ACTIONS).find((a) => isGraded(a.outputs[0]?.itemId ?? '') && !ITEMS[a.outputs[0].itemId].pill && !ITEMS[a.outputs[0].itemId].equip)!;
+    const out = made.outputs[0].itemId;
+    expect(g.queueCraft(made.id, 1, { make: 3 })).toBe(true);
+    const job = s.activityQueue[0] as Extract<(typeof s.activityQueue)[number], { kind: 'craft' }>;
+    let mark = craftMark(s, job);
+    addItem(s, gradedItemId(out, 4), 1);
+    expect(craftRunDone(s, job, mark)).toBe(false);
+    expect(job.produced).toBe(1);
+    mark = craftMark(s, job);
+    addItem(s, gradedItemId(out, 1), 2);
+    expect(craftRunDone(s, job, mark)).toBe(true);
+    expect(job.produced).toBe(3);
   });
 });

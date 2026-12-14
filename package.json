@@ -35,6 +35,7 @@
     "rebirth": "vitest run scripts/rebirth-report.test.ts --mode rebirth",
     "auction": "vitest run scripts/auction-report.test.ts --mode auction",
     "wiki": "vitest run scripts/wiki.test.ts --mode wiki",
+    "galaxy": "vitest run scripts/galaxy.test.ts --mode galaxy",
     "icons": "node scripts/generate-icons.mjs",
     "art": "node scripts/build-art.mjs",
     "anchors": "node scripts/building-anchors.mjs",

@@ -8,18 +8,22 @@
 // server's state, so nothing the player did since is lost.
 
 import { Game } from '../engine/game';
-import { setClock } from '../engine/clock';
-import { hashState, RANKED_MAX_COMMANDS, type RankedChoice, type RankedSegment } from '../engine/rankedAscent';
+import { setClock, setSeasonDays } from '../engine/clock';
+import { hashState, RANKED_AWAY_MS, RANKED_MAX_COMMANDS, type RankedChoice, type RankedSegment } from '../engine/rankedAscent';
 import { recordCommands, type Recorder } from '../engine/rankedRecorder';
 import { deserialize } from '../engine/save';
 import { supabase } from './supabase';
 
 /** How often a segment goes while playing. Short, so each replay stays well inside the server's time limit. */
 export const SEGMENT_EVERY_MS = 3 * 60_000;
+/** The most play one segment carries: a little over the usual, so an ordinary one is never cut in two. */
+export const SEGMENT_MAX_MS = SEGMENT_EVERY_MS + 60_000;
 /** A segment ends this far before the page's estimate of the server's now, so a small clock error is never refused. */
 const SAFETY_MS = 1_000;
 /** How soon a segment the server found ahead of its clock goes again. */
 const RETRY_MS = 1_500;
+/** How long a segment the server could not take waits before it goes again. */
+export const RETRY_FAILED_MS = 30_000;
 
 export interface RankedSeason {
   id: string;
@@ -203,6 +207,10 @@ export class RankedPlay {
   private outstandingRolled = false;
   /** The server found the outstanding segment a moment ahead of its clock: send it again soon. */
   private retrySoon = false;
+  /** The outstanding segment got no verdict (offline, or the server fell over): wait before the next try. */
+  private failed = false;
+  /** The segment just sent stopped short of a backlog of play, and the rest should follow it. */
+  private cut = false;
   private lastSent: number;
 
   readonly game: Game;
@@ -226,6 +234,7 @@ export class RankedPlay {
     this.lastSent = deviceNow();
     this.recorder = recordCommands(game, this.clock, () => this.lastAt);
     setClock(this.clock);
+    setSeasonDays(true);
   }
 
   /** The server's now, as this page reckons it. */
@@ -239,8 +248,10 @@ export class RankedPlay {
       this.status = { ...this.status, verdict };
       this.onStatus?.();
     }
-    const due =
-      this.deviceNow() - this.lastSent >= SEGMENT_EVERY_MS ||
+    // Without the wait, a waiting roll sent the same failing segment again and again (2026-12-12).
+    const due = this.failed
+      ? this.deviceNow() - this.lastSent >= RETRY_FAILED_MS
+      : this.deviceNow() - this.lastSent >= SEGMENT_EVERY_MS ||
       this.recorder.full() ||
       // A roll goes for its verdict as soon as the server's clock is surely past it.
       (rolled !== null && this.clock() - SAFETY_MS >= rolled) ||
@@ -248,12 +259,30 @@ export class RankedPlay {
     if (due) void this.flush();
   }
 
-  /** Send what was played up to now (or resend the one that did not arrive). Resolves when answered. */
+  /**
+   * Send what was played up to now (or resend the one that did not arrive). Resolves when answered.
+   * A backlog goes in pieces of `SEGMENT_MAX_MS` of play: replaying a longer one in a single request
+   * is more than the server's time limit, so it would never be taken.
+   */
   async flush(): Promise<void> {
     if (this.sending) return;
+    let from: number;
+    do {
+      from = this.lastAt;
+      await this.sendSegment();
+    } while (this.cut && !this.failed && !this.retrySoon && this.lastAt > from);
+  }
+
+  private async sendSegment(): Promise<void> {
+    this.cut = false;
     if (!this.outstanding) {
-      const until = Math.floor(this.clock() - SAFETY_MS);
+      const latest = Math.floor(this.clock() - SAFETY_MS);
+      // Time with nothing done in it is left whole (the server takes it in pieces itself); only play is cut.
+      const first = this.recorder.waiting()[0]?.at;
+      const playFrom = first !== undefined && first - this.lastAt > RANKED_AWAY_MS ? first : this.lastAt;
+      const until = first === undefined ? latest : Math.min(latest, playFrom + SEGMENT_MAX_MS);
       if (until <= this.lastAt) return;
+      this.cut = until < latest;
       // Never more commands than the server takes in one segment: a refused segment loses its play.
       // Past the limit, this segment ends at its last command and the rest go in the next one.
       this.outstandingRolled = this.recorder.rolledAt() !== null && this.recorder.rolledAt()! <= until;
@@ -277,6 +306,7 @@ export class RankedPlay {
       // Ahead of the server's clock by a moment (a slow answer, a clock just set): the same segment goes
       // again shortly. Taking the server's state here would throw away the play in it.
       this.retrySoon = status === 409 && /after the server/.test(answer.error ?? '');
+      this.failed = false;
       if (this.retrySoon) return;
       if (answer.state && typeof answer.revision === 'number') {
         // Taken (200), or refused with the server's own revision (409): either way the server's state is the one.
@@ -292,9 +322,11 @@ export class RankedPlay {
         };
       } else {
         // The season closed, or the server cannot replay it: keep the segment for when it can.
+        this.failed = true;
         this.status = { ...this.status, problem: answer.error ?? `The server answered ${status}.` };
       }
     } catch {
+      this.failed = true;
       // Offline: the same segment, with the same id, goes again later and is never counted twice.
       this.status = { ...this.status, problem: 'Could not reach the server. What you play is kept and sent when it can be.' };
     } finally {
@@ -326,5 +358,6 @@ export class RankedPlay {
   stop(): void {
     this.recorder.stop();
     setClock(null);
+    setSeasonDays(false);
   }
 }

@@ -5,7 +5,7 @@ import { COMBAT_JOB_MAX, jobEstimate, queueRoom } from '../engine/systems/activi
 import { MONSTERS } from '../data/combat';
 import { ITEMS } from '../data/items';
 import { dropOdds, lootDoubling } from '../engine/systems/combat';
-import { haveForCost } from '../engine/systems/inventory';
+import { haveMade } from '../engine/systems/inventory';
 import { about } from './format';
 import { BatchPlan } from './BatchPlan';
 import { CraftStakes } from './CraftStakes'; // the Foundations audit, 8 Dec 2026
@@ -132,7 +132,7 @@ function HuntOdds({ regionId, monsterId, itemId, hold, limit, make = false }: { 
   if (!entry) return null;
   const odds = dropOdds(s, game.mods(), entry.chance).chance;
   // Make counts only what these kills drop; holding counts what you have already.
-  const need = make ? hold : Math.max(0, hold - haveForCost(s, itemId));
+  const need = make ? hold : Math.max(0, hold - haveMade(s, itemId));
   const doubling = lootDoubling(s);
   const each = ((entry.min + entry.max) / 2) * doubling;
   const kills = need === 0 ? 0 : Math.ceil(need / Math.max(1e-9, odds * each));
