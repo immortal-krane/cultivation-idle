@@ -1,0 +1,307 @@
+# Steam building kits: pipeline review and first two kits (2026-12-12)
+
+The owner asked for a review of the Blender pipeline before mass-producing building kits: whether Geometry
+Nodes improves the Python scripts, whether Material Maker can supply shared materials, and one residential
+and one market kit on a test street. Cloudrest's layout and footprints are unchanged.
+
+## What was there
+
+- Unity 6.6 URP with glTFast, ProBuilder, Splines, Animation Rigging, Input System, AI Navigation and MCP
+  for Unity. Nothing more is needed for the kits.
+- `art/blender/`: 110 building recipes in Python on a shared library (`kit.py`, `parts.py`: curved tiled
+  roofs with real round tiles, timber frames, brackets, steps, railings, drawn doors and lattices, props).
+  Each model bakes its own 2048 px texture (`kit.bake`), which suits one-off buildings. A city of 900
+  buildings would need hundreds of textures.
+
+## Geometry Nodes against Python (`art/blender/steamkit/gn_test.py`)
+
+The same 12 x 5 m tiled roof slope, built both ways in Blender 5.3.1:
+
+| | time | triangles |
+| --- | --- | --- |
+| Python (`parts.roof`) | 0.063 s | 2,992 |
+| Geometry Nodes (instanced tiles) | 0.007 s | 9,240 |
+
+Both are instant. The slow part of the pipeline is baking, not geometry. The Python roof is already
+smarter: it laps tiles, curves each row and moulds the ends. A node graph built from Python is a second
+language that nobody edits by hand here, and it has to be realised before the GLB export anyway.
+
+**Recommendation: don't adopt Geometry Nodes across the project.** Keep Python. Revisit it only if the
+owner wants to tune buildings with sliders in Blender's window, where the node tree's instant
+re-evaluation (4 retunes in 0.003 s) is its real strength.
+
+## Material Maker
+
+- Material Maker 1.8 is installed at `C:\Tools\MaterialMaker`.
+- Its command-line export (`--export-material --target Unity`) crashes right after "Exporting...".
+  It crashes the same way with the Vulkan or OpenGL driver and with or without a window, so it can't run
+  inside an automated build here.
+- **Use it from its own window.** Export a material's PNG to `art/steam-materials/<material name>.png`,
+  and the atlas build uses it in place of that material's baked paint.
+- **The shared materials (2026-12-12).** Ten graphs in `art/steam-materials/graphs/`, written by `make_graphs.py`
+  (edit that, not the .ptex): plaster, darkTimber, roofTiles, redLacquer, stoneFoundation, avenuePaving,
+  alleyPaving, dirtRoad, doorsShutters, canopyFabric. Each tiles seamlessly, has a Controls node with its sliders,
+  and outputs albedo, roughness, normal, ambient occlusion and height at 2048. Sizes in the world: 1 m (timbers,
+  grain along U), 2 m (plaster, roof, stone, alley setts, doors, cloth), 4 m (avenue slabs, dirt). The cloth is
+  pale undyed linen: Unity tints a copy to each stall colour.
+  - To export: in Material Maker close any open copy of the graph **without saving** (saving puts the old graph
+    back over the new one), open it from disk, File > Export Material > Unity/URP, save as
+    `art/steam-materials/<name>/<name>` and overwrite.
+  - Then rebuild the kits (`build.py`) and the Foothills. Every kit building's near model (LOD0) wears them
+    (`build.py` `material_target`): plaster and rammed earth walls (3 m), dark timber, red lacquer, roof slopes,
+    stone, doors and shutters, canopy cloth. A colour other than a texture's own is a tinted copy `mm_<name>_<hex>`
+    (Unity multiplies the texture by that colour over the texture's own). Middle and far models stay on the atlas.
+    The near roofs are plain slopes for the tile texture, with the tiled ridges kept (`parts.roof(ornate=True)`).
+  - Ground: city streets are avenue slabs, lanes and alleys small setts (`FoothillsKits.PavingTile`, ribbons 4 cm
+    over the ground); every other road, the market square and the banks wear the packed dirt as the terrain's earth
+    layer, with a flat matt mask (the Material Maker albedo's alpha would make the terrain glassy).
+  - Roof tiles keep a third of their smoothness (full gloss read as metal on the plain slopes).
+  - Every graph loads in Material Maker without an error (checked headless; the command-line export itself
+    writes nothing, so exports are done in its window).
+- `kit.json` lists the material names with their squares (for example `flate6dfcd` for plaster,
+  `tile48525e` for grey tile).
+
+## The kits (`art/blender/steamkit/`)
+
+- `kits.py`: the residential kit (`residence`) and the market kit (`shop`, `stall`), built from the
+  shared parts.
+  - Every building fits the footprint Unity gives it: a width along the front and a depth, front to the
+    street.
+  - Fixed dimensions, so interiors fit later:
+    - bays of 2.8 to 3.9 m (3.3 m nominal);
+    - storeys of 3.2 m;
+    - doors 1.1 x 2.3 m single (the test tile's) or 1.8 x 2.5 m double;
+    - plinths of 0.3, 0.45 or 0.7 m with steps of 16 cm or less.
+  - Interchangeable bays: plain wall, window, door, open shopfront with counter and shutters, upper
+    balcony. One or two storeys. Hip or gable roof, thatch for the poor.
+  - Three wealth levels:
+    - **poor**: rammed earth, dark timber, barred windows, thatch or dark tile;
+    - **common**: plaster, timber, lattice, grey tile;
+    - **rich**: red lacquer, brackets, carved lattice, studded double doors, stepped plinth with cheeks.
+  - Controlled variation from a seed: which bays get windows, balconies, goods on the counters, sign and
+    lanterns.
+- `atlas.py`: one shared 2048 px texture.
+  - Each of the 52 materials gets a square, painted once with the same procedural paint the town models
+    use. Doors, windows and signs are drawn pictures.
+  - Every face points into its square, so all kit buildings share one material.
+- `build.py` writes `art/models/steam/kit/<variant>.glb` for each of the 19 test variants, plus the atlas
+  and `kit.json`.
+  - Each GLB holds three levels of detail and box colliders:
+    - LOD0: full detail;
+    - LOD1: plain roof slopes, no small parts;
+    - LOD2: a box and a roof prism;
+    - COL_* boxes for collision.
+  - `kit.json` records each variant's triangles, doors, storeys and bays.
+  - The whole build takes about 7 s.
+
+Triangles per building: LOD0 about 9,000 (3,000 to 4,000 of them roof tiles, the rest goods and trim),
+LOD1 about 1,000, LOD2 under 20.
+
+## Street props (`kits.py` "street props", `Assets/Editor/FoothillsDress.cs`)
+
+- Thirteen near-only models in the same build (`kit: 'prop'`): post lanterns (red, cream), hanging lanterns (red,
+  cream), a stone lantern, banner poles in four colours, a fire-water vat, and goods piles (crates, barrels, jars).
+- Lantern paper is its own material (`lanternPaper<hex>` becomes `glow_<hex>`): Unity gives it a soft glow
+  (emission 0.55 of its colour), the shops' and gatehouses' own lanterns included. No real lights yet (lighting stage).
+- Placed from the layout, the same every build, never in a road, a doorway, a wall or another building:
+  post lanterns every 12 m along the avenues, side to side; a lantern string every 9 m across lanes (12 m across
+  streets) where a house or shop front faces it, tied to a lantern post where only one side has a front; a banner
+  pole at about half the shop walks; goods by half the shop doors; a stone lantern either side of each red gate and
+  grand house; a water vat by half the common gates.
+- Strings are one object each (rope and lanterns) culled at 1.2% of the screen; other props at 1%.
+
+## Trees and gardens (`kits.py` "garden pieces", `Assets/Editor/FoothillsGarden.cs`, `FoothillsPlants.cs`)
+
+- Ten props in the kit build: tree kerb, two lotus ponds, stone table, stone bench, two glazed pots, a kitchen bed and
+  two grass tufts. Trees, bushes and flowers are the shared models (`sync-models.mjs`), not kit pieces.
+- Planned from the layout across the whole city, the same every build: street trees in kerbs (verges, the main avenues,
+  round the market square), and a garden for each walled lot by its kind. Homes get a tree, pots, a path from the gate and
+  a table or well; nobles a pond, rockery, maples and bamboo; cultivators pines and bamboo round an open yard; terraces
+  kitchen beds and small trees.
+- The CC0 trees' leaf pictures are one flat colour, so only their shape is used; the colour is in `LeafColours`
+  (`FoothillsPlants.cs`). The blossom and wisteria trees are the twisted tree in other colours.
+- Grass is terrain detail on open ground in every tile, drawn to 55 m, without collision or shadows.
+- Trees have one model and no far version: they are culled at 1.4% of the screen, small plants at 1.6%.
+
+## The market (`art/blender/steamkit/market.py`, `Assets/Editor/FoothillsMarket.cs`)
+
+- 18 stalls, one trade each (produce, spices, jade, pottery, cloth, herbs, tea, talismans, fish, swords, lanterns,
+  steamed buns), under four kinds of cover (sheet, tent, parasol, thatch) and in three widths (2.6, 3.2, 4.6 m).
+  `STALLS` holds the list; every form keeps the same counter, which the keepers, buyers, night cloths and solid boxes use.
+- `Market()` in `FoothillsCity.cs` lays 199 of them in rows with a way through every 20 m (`marketGaps`).
+  `MarketDress()` puts carts, cloth racks, mats and stoves in the ways through, poles with lantern ropes over the aisles,
+  and small piles by the stalls. A shop's pile never stands across its own door.
+- Cloth: the canopy weave is laid at 0.9 m with its relief at a quarter (it read as roof tiles before).
+- Light: the nearest 28 lanterns are real lights on High, 8 on Lighter (`DayLight.most`), each 5.6 m in range so they
+  fall as separate pools.
+- Far stalls swap to their simple model at about 20 m.
+- The measuring run ignores the mouse and takes one full turn in the market, so its draw-call peak can be repeated.
+
+## Light and air (`Assets/Editor/FoothillsLight.cs`, `Assets/Scripts/Game/DayLight.cs`, `Shaders/Sky.shader`)
+
+- Two looks, day and evening, in `DayLook` and `DuskLook`: sun, shade, haze, sky and exposure. `DayLight.evening`
+  goes from 0 to 1 between them. Nothing moves it yet: it is for the shared game clock, when day and night are
+  built. Start the game with `-evening` to see the evening (works with `-bench` too).
+- The sky is a shader (no picture). Its horizon is the haze's own colour, so far hills melt into it.
+- Lanterns: the builder finds the glowing paper in every tile's near models (524 lanterns at 310 places,
+  `LanternSet`). At evening the 8 nearest within 45 m are real lights that fade in and out; the rest only glow.
+  They cast no shadows, so their light can pass through a wall.
+- Lit windows: `steamKitGlow.png` is made from the atlas (only the paper in the two lattice pictures and the
+  lantern squares). Every lattice window is lit at evening; barred windows stay dark.
+- A material that glows needs `globalIlluminationFlags = RealtimeEmissive`. With `None`, URP turns `_EMISSION`
+  off again on import (this had kept the lanterns from glowing at all until now).
+- `Pipeline()` sets both drawing presets: post-processing data (it was missing, so no grade or bloom was ever
+  drawn), Forward+ (any number of lights on a tile's merged meshes). High also gets shadows to 120 m and contact
+  shade (SSAO after the solid things, half size, 0.45; at 1.6 corners indoors looked like soot).
+
+## People (`Assets/Editor/FoothillsPeople.cs`, `Assets/Scripts/Game/Crowd.cs`)
+
+- Every world build plans the same 1,011 people from the layout: keepers and customers at the stalls and shop
+  doors, guards at the gates and in pairs on the main streets, pairs talking by turns, old people on the benches,
+  washing at wells, children who run and rest together, walkers, shoppers, and 18 travellers on the road
+  between the city and the sect.
+- Everybody has hours and 681 have a door of their own (`FoothillsWays.cs` plans the way there over a 1 m grid).
+  At the end of their hours they walk home and go in. The 34 with no way home leave out of sight.
+- `DayClock` runs the hour: one day is 24 real minutes. It turns the light to evening between 17:30 and 19:30.
+  Hold T to hurry it 60 times. `-evening` stops it at 19:30, `-hour 7.5` at any hour. Deep night has no look of its own.
+- Stalls and shops keep one of four sets of hours (6:00-18:30 to 7:30-22:00). Shut ones wear cloths and boards (`Closing.cs`).
+- `Crowd` draws only the nearest: up to 90 on High, 40 on Lighter, within 70 m. Nobody appears or leaves in
+  view when nearer than 45 m, except through a door.
+- Keepers turn and talk when the cultivator is within 2.6 m. Walkers step aside. Those who stand are solid.
+- The walking clips lift some figures up to 8 cm; `Look.lift` measures it per figure and takes it off.
+- No names or lines yet: those wait for the shared engine.
+- Models: the 23 townsfolk and children already made. `unity/tools/person-far.mjs` makes the Steam copies
+  (`Assets/Models/people/`, not in git): unused motions dropped, a far mesh of about 2,000 triangles added, and the
+  head levelled (the townsman's was thrown back 41 degrees, the townswoman's 31). The masters are unchanged,
+  so the web game still shows the tilt.
+- `-bench foothills` walks a market aisle, checks a keeper turns round, checks one leaves for home at closing, and
+  hurries a whole day through (about 750 people out at noon, 90 at midnight).
+- Final build on a quiet PC (2026-12-13, High, 1600x900): day worst 29.5 ms, evening twice 20.9 and 35.0 ms, test tile 17.3 ms (37 PASS); none over 50 ms. At most 4,577 draw calls, 6.0 M triangles, 963 MB.
+  Not measured: the laptop and the Lighter preset.
+- Before the market was filled (main PC, 2026-12-12, whole city from the kits): worst frame 24.2 ms by day and 28.1 by evening, both
+  while loading, none over 50. At most 4,292 draw calls, 5.1 M triangles, 950 MB. Build 1,013 MB. Test tile 37 PASS.
+
+## Camera (`FollowCamera.cs`, `Assets/Editor/CameraCheck.cs`)
+
+- Roofs, eaves, awnings, canopies, wares, signs and posts have shapes only the camera minds (layer 6, "Camera only").
+  Any other new ray downwards or ahead must use `FollowCamera.Solid`, or it will stand people on roofs.
+- It comes in at once, eases back out, steps past a post right in front of it, and hides the cultivator under 0.9 m.
+- The lens also keeps 20 cm off the true outline of stalls, shops and houses (layer 8, `OutlineLayer`): the simple shapes
+  leave out hanging cloths, signs and eave ends. Posts in an outline do not bring the camera in.
+- Unity menu: Ascendant Dao > World > Check the camera in Cloudrest. It looks eight ways from every place people walk
+  (about 2,300, the same each time) and names what is in the way. 2026-12-13: 0.1% blocked (2.3% before the outlines on
+  the same check; the older 1.7% and 3.1% came from a smaller sample). Sudden pull-ins in the aisles unchanged.
+
+## Walks (`FoothillsWays.cs`, `Assets/Editor/WayCheck.cs`)
+
+- Walks home bend round piles, carts, poles, banners and vats (`StepRound`), and keep off walls (`ByWall`). Buyers and
+  shopkeepers stand clear of piles (`OffProps`). Browsers keep 0.6 m either side of an aisle's middle.
+- Unity menu: Ascendant Dao > World > Check the walks in Cloudrest. 2026-12-13: 1,330 walks, none touches a prop (102
+  people's did). Six walks home still brush a stall or shop corner, and travellers to the sect pass through the plain gates.
+- Ascendant Dao > Connect Claude to this editor: press it after restarting Unity.
+
+## Landmarks (`art/blender/steamkit/landmarks.py`, `Assets/Editor/FoothillsLandmarks.cs`)
+Kit kind `land`, 19 models: the city wall, water gates, wall and corner towers, the gate (36 x 11 m, one arch 10 m wide
+and 7.4 m high, bastions and gate hall in one model), the governor's gate, outer hall, great hall and pavilions, the 15 m
+bell towers, the raised shrines, the terraces under the pagoda and the cultivators' hall, wells, kiln chimneys, dye racks
+and vats, the Teleportation Array. No plain box is left inside the city wall.
+- A footprint names its model with `Named(foot, model, front)`. `model = Drawn` ("kit:") marks a part another model
+  already draws (a tower on its podium). Scale follows the footprint; the foot goes 11 m below ground for steep banks.
+- The wall is cut into pieces of about 18 m between the gates, each at the highest ground under it, a water gate where a
+  stream passes. The east gate stands at the height of the bridge that runs through it (`DeckAt`).
+- The avenues are paved to the gates and to the governor's steps; `GovernorsRamp` grades the last 11 m (it was a bank of 1.5 m).
+- Paving meshes are named by tile. Before, a road crossing two tiles overwrote one half with the other.
+- Pictures taken in the editor must switch off `TileStreamer.tiles[].far` first, or the far ground covers the paving.
+- Outside the wall still plain: the villages and farms, the sect. The river bridges are plain too, the city's included.
+
+## Bridges (`art/blender/steamkit/bridges.py`, `Assets/Editor/FoothillsBridges.cs`)
+
+- Five models for the city's four crossings, each built to the line the layout measured:
+  - `bridge_avenueEW`: three stone arches to the East Gate, paved like the avenues, its deck running on through the gate's arch.
+  - `bridge_cityEW1`: three stone arches, carved balustrades.
+  - `bridge_cityEW0`: timber on pointed stone piers, stepped corbel timbers, red lacquer rails.
+  - `bridge_cityNS4a` and `b`: the long timber walk under the east wall, on braced posts. It meets the avenue's
+    bridge on one level; before, it ran under that deck with no headroom.
+- The world build writes `bridges.json` (length, width, end heights, rise). The kit build reads it. If a road changes,
+  the report says "its model no longer fits" and that bridge falls back to the plain deck: run `build.py`, then build the world.
+- You stand on the layout's own deck boxes, unseen (`Beam.drawn` false). Rails, piers and abutments stop you with the model's boxes.
+- A tile holding only unseen decks must still get its colliders (`Solids` in `FoothillsCity.cs`).
+- Houses beside a bridge are drawn in to leave 1.4 m to the rail (`BackFromBridges`). No street tree stands within 2.5 m of one.
+- Country bridges outside the wall (nine) still use the plain deck. A new one needs a `STYLE` row and `CityBridge` widened.
+
+## The sect (`art/blender/steamkit/sect.py`, `sectspans.py`, `Assets/Editor/FoothillsSect.cs`)
+
+- 126 of 127 buildings stand, all kit models. The Supreme Peak has no room for its last pavilion.
+- Roof glaze tells the rank: grey below, green from the inner sect up, gold on white stone at the summit.
+- Each peak has its centrepiece: sword stone, alchemy furnace, trial ring, forges, beast yards, and the ruins on the abandoned spur.
+- Grand stair: five climbs, 489 steps, paved ways between, stone lanterns all the way. It ends in the inner sect's upper court.
+- The summit is reached over the sky bridges, not by a stair up its cliff: trial, beast and sword peaks, or forge and alchemy peaks.
+  Five hang on chains, two are stair bridges. The abandoned spur has no path on purpose.
+- Two passes, like the city bridges: the world build measures every length into `sectspans.json`, `build.py` fits the models,
+  then build the world again. A length that no longer fits is drawn as plain beams and reported.
+- A bridge first looks for level ground at both ends with the line shifted, then with it turned (`SkyBridges`). Its landing is cut level.
+  Before this, one gate opened onto a 13 m drop.
+- `SectPlan` holds where each building wants to stand. `WayRound` finds the paths; a "no level way" line in the report means a peak is cut off.
+- The measuring run climbs it on foot (`SectClimb` in `Bench.World.cs`): 1,418 m, gate to summit, 224 s. If the layout moves, update `SectWay`.
+
+### Its people (`Assets/Editor/FoothillsSectPeople.cs`)
+
+- 271 people, with a random stream of their own, so Cloudrest's 1,018 stay as they were: 12 on guard, 62 in six sword
+  classes with a teacher each, a bout on the trial ring with an elder and onlookers, 34 at meditation, 13 at the furnace,
+  forges and beast yards, 86 talking, 57 walking the ways, the grand stair and the sky bridges. Nobody goes near the ruins.
+- Most go home to the dormitories and side halls at night; 58 more than the city's 31 have no way home and leave out of sight.
+- `Crowd.Act` has three more: Drill (a class keeps one count), Spar (cut and parry by turns), Meditate.
+- The disciples' Steam copies keep the sword clips their masters already had. Meditate is made from each figure's own Sit
+  by `unity/tools/person-poses.mjs`. The jian and scabbard are part of the look's prefab (`Armed`).
+- Checked: everybody stands clear and on their floor; one of 271 brushes a hall corner on the way home as of the last probe.
+  `-bench foothills` stands by a class and the bout and checks every sword hand moves (6 of 6, 2 of 2).
+- Bench (High, 1600x900): day19 worst 32.1 ms, eve19 23.7, tile18 18.6 (37 PASS), none over 50. day20 (only the autotest
+  changed) had 3 frames over 50, worst 113, in the city's hurried day and in flight, cause not found. Build 1,179 MB.
+- Slow frames: the bench writes what each frame over 18 ms was doing (`slow.txt`, Bench.Slow.cs). The rare long ones
+  (130 ms caught) are Windows holding the picture back when another program takes or gives back the front; the game is
+  idle. Nine full runs with the recorder: one such frame, otherwise worst 25 ms windowed. `-asplayed` runs full screen at
+  the screen's own rate; `-bench soak -seconds N` only stands in the market.
+
+## The villages and farms (`art/blender/steamkit/country.py`, `Assets/Editor/FoothillsVillages.cs`)
+
+- 35 country models: houses named farmHouse, cabin and miner are placed by name only, never by size, so they stay out of the city.
+- `Villages()` runs at the end of the layout, `VillageGround()` after the pads, `VillageDress()` before the grass mask, `VillagePeople()` before the ways home. Each has its own random stream, so nothing in the city or the sect moves.
+- Ways home (`WaysHome`, FoothillsWays.cs) are looked for three times: on a metre grid; on half metres, closer past things and with the compounds' inner doors; then up to 480 m, over bridges and the sect's stairs. Anybody still sealed in is taken out of the town or village.
+- Last, `SetFeet` (FoothillsFeet.cs) opens the finished tiles and tries every walk on the real ground and colliders: feet to the true height, and a short route search round whatever is in the way. The report counts them under "walks set right".
+- `FoothillsFields.cs` merges crops, rice and fences into one mesh a field or yard. Keep their vertex formats plain floats: bytes and half floats glow white in the built game, though not in the editor.
+- Check with the menu item "Check the villages" (`unity/out/village-check.txt`) and the bench's village stretch (`Bench.Villages.cs`).
+
+## The whole city (`FoothillsKits.cs`)
+
+- `kitDistrict.buildings` in foothills.json draws every building on the map from the kits or whole models: 1,265 of
+  1,273. Street dressing and people stay in the market district.
+- Barracks, long workshops and government wings became rows of houses. Halls may stretch a kit house 0.62 to 1.6 times.
+- Still plain: the government hall, three 15 m towers, four raised shrines, the city wall and its towers (all since built, see Landmarks), and the sect (built, see above).
+
+## Test street (`Assets/Editor/KitStreet.cs`)
+
+- Unity menu: Ascendant Dao > World > Build the kit test street. It builds its own scene, separate from
+  the Foothills.
+- 70 buildings on a 220 m street: shops wall to wall on one side, houses with gaps on the other, and a
+  market square of 33 stalls.
+- One material across all of them. LODGroups at 16%, 4.5% and 0.8% of screen height. Box colliders.
+- Bench: `AscendantDao.exe -bench kitstreet` walks, rides, flies at 40 m and circles at 120 m.
+  - RX 9060 XT, High preset, 1600x900: median 0.7 ms, worst frame 13 ms, none over 50 ms.
+  - At most 159 draw calls and 1.06 million triangles.
+- The Radeon 780M is not measured yet. The `-lighter` flag still reported the High preset, so that run
+  didn't stand in for the laptop.
+
+## Next, before the remaining buildings
+
+1. Measure the kit street on the 780M laptop.
+2. Wire the kits into the Foothills builder.
+   - Each footprint (width, depth, storeys, wealth) picks or builds its variant.
+   - The tile merge combines all kit buildings in a tile into one mesh per LOD on the one material.
+   - Today's temporary boxes become LOD2.
+3. Trim LOD0 where it's cheap: no goods behind closed fronts, fewer tile rows on roofs under 6 m.
+4. Real door openings (cut, not drawn) where an interior will go, at the doors listed in `kit.json`.
+5. More kits on the same dimensions and atlas: courtyard wings and gates, the inn, the workshop, the
+   temple hall, and the noble hall with glazed tile.
+
+Dependencies: nothing new is recommended. Unity 6's built-in mesh LOD generation could replace the
+hand-made LOD1 later; it needs no package.

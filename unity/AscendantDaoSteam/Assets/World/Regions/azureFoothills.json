@@ -1,0 +1,683 @@
+{
+  "id": "azureFoothills",
+  "name": "Azure Cloud Foothills",
+  "note": "The Foothills, read from the world map (art/world/world-map.png) round the region. Points are web metres (x east, z south) from Cloudrest's square. Layer 1, the ground: the walk's own terraced hills carried on outward (walkLand), times hills, raised by lift metres. Layer 2: roads, rivers, mountains, cliffs.",
+  "tiles": {
+    "from": [
+      -2,
+      -2
+    ],
+    "to": [
+      2,
+      2
+    ]
+  },
+  "core": {
+    "layout": "shared/layout/cloudrest.json",
+    "note": "Inside this radius the ground is the web walk's own, so every place a player knows stands where it does on the website. It eases into the new land between keep and join.",
+    "keep": 122,
+    "join": 146
+  },
+  "walkLand": {
+    "from": "src/world3d/regions.ts LAND.azureFoothills and terrain.ts WARP: keep these the same as the web's",
+    "seed": 11,
+    "amp": 18,
+    "scale": 0.018,
+    "terrace": 1.6,
+    "warp": 46
+  },
+  "colours": {
+    "low": "#66843f",
+    "mid": "#97a95c",
+    "high": "#8e9a8c",
+    "peak": "#dfe7ea",
+    "earth": "#a38a5c",
+    "road": "#b39b6e",
+    "water": "#5fa7b8"
+  },
+  "points": [
+    {
+      "x": 0,
+      "z": -260,
+      "lift": 22,
+      "hills": 1.2,
+      "why": "behind the sect's shelf, the land climbs north"
+    },
+    {
+      "x": 0,
+      "z": -450,
+      "lift": 45,
+      "hills": 1.4,
+      "why": "foothills under Frostpeak"
+    },
+    {
+      "x": 0,
+      "z": -640,
+      "lift": 65,
+      "hills": 1.5,
+      "why": "the border with Frostpeak's slopes"
+    },
+    {
+      "x": -330,
+      "z": -300,
+      "lift": 26,
+      "hills": 1.2,
+      "why": "hills on the way to Soul Valley"
+    },
+    {
+      "x": -640,
+      "z": -560,
+      "lift": 35,
+      "hills": 1.4,
+      "why": "the border with Soul Valley"
+    },
+    {
+      "x": -340,
+      "z": -40,
+      "lift": 6,
+      "hills": 1,
+      "why": "rolling ground west of the village"
+    },
+    {
+      "x": -640,
+      "z": -80,
+      "lift": 6,
+      "hills": 1,
+      "why": "the west border"
+    },
+    {
+      "x": -170,
+      "z": 260,
+      "lift": 1,
+      "hills": 0.6,
+      "why": "the slope down to the river"
+    },
+    {
+      "x": -330,
+      "z": 330,
+      "lift": 0.5,
+      "hills": 0.15,
+      "why": "the river lowland towards Willowmere"
+    },
+    {
+      "x": -640,
+      "z": 640,
+      "lift": 0.5,
+      "hills": 0.1,
+      "why": "the border with Willowmere's fields"
+    },
+    {
+      "x": 0,
+      "z": 360,
+      "lift": 1,
+      "hills": 0.5,
+      "why": "low farmland south of the village"
+    },
+    {
+      "x": 0,
+      "z": 640,
+      "lift": 1,
+      "hills": 0.3,
+      "why": "the south border"
+    },
+    {
+      "x": 300,
+      "z": 240,
+      "lift": 1,
+      "hills": 0.4,
+      "why": "the plain towards Red Dust"
+    },
+    {
+      "x": 640,
+      "z": 640,
+      "lift": 1,
+      "hills": 0.15,
+      "why": "the border with Red Dust's plain"
+    },
+    {
+      "x": 640,
+      "z": 160,
+      "lift": 1.5,
+      "hills": 0.2,
+      "why": "the Red Dust road's way out"
+    },
+    {
+      "x": 350,
+      "z": -60,
+      "lift": 4,
+      "hills": 1,
+      "why": "low hills east of the village"
+    },
+    {
+      "x": 640,
+      "z": -120,
+      "lift": 6,
+      "hills": 1,
+      "why": "the east border"
+    },
+    {
+      "x": 300,
+      "z": -300,
+      "lift": 28,
+      "hills": 1.2,
+      "why": "rising towards the Kunlun plateau"
+    },
+    {
+      "x": 640,
+      "z": -600,
+      "lift": 55,
+      "hills": 1.4,
+      "why": "the border with Kunlun"
+    }
+  ],
+  "layer2": {
+    "note": "Roads start where the web walk's own road ends (its waystone, about 114 m out) and run to the neighbour's border; the map's links (src/data/map.ts) say which. A river finds its own fall downhill; where a road crosses it a bridge is needed (layer 3, listed in unity/out/world-report.txt). Mountains and cliffs are only added past the web's ground.",
+    "roads": [
+      {
+        "id": "soulValley",
+        "to": "Valley of Wailing Souls",
+        "width": 3.2,
+        "start": [
+          -92,
+          -67.3,
+          15
+        ],
+        "points": [
+          [
+            -92,
+            -67.3
+          ],
+          [
+            -140,
+            -80
+          ],
+          [
+            -200,
+            -110
+          ],
+          [
+            -280,
+            -160
+          ],
+          [
+            -360,
+            -230
+          ],
+          [
+            -450,
+            -300
+          ],
+          [
+            -540,
+            -360
+          ],
+          [
+            -640,
+            -410
+          ]
+        ],
+        "why": "west along the sect's shelf, then north-west through the hills to Soul Valley"
+      },
+      {
+        "id": "willowmere",
+        "to": "Willowmere Plains",
+        "width": 3.2,
+        "start": [
+          -109.1,
+          33.1,
+          6.6
+        ],
+        "points": [
+          [
+            -109.1,
+            33.1
+          ],
+          [
+            -150,
+            50
+          ],
+          [
+            -210,
+            85
+          ],
+          [
+            -290,
+            130
+          ],
+          [
+            -370,
+            190
+          ],
+          [
+            -450,
+            260
+          ],
+          [
+            -540,
+            330
+          ],
+          [
+            -640,
+            390
+          ]
+        ],
+        "why": "west and down across the river to the willow plains"
+      },
+      {
+        "id": "blackwindMarsh",
+        "to": "Blackwind Marsh",
+        "width": 3.2,
+        "start": [
+          -37.4,
+          107.7,
+          8
+        ],
+        "points": [
+          [
+            -37.4,
+            107.7
+          ],
+          [
+            -50,
+            160
+          ],
+          [
+            -80,
+            230
+          ],
+          [
+            -130,
+            320
+          ],
+          [
+            -190,
+            420
+          ],
+          [
+            -240,
+            530
+          ],
+          [
+            -270,
+            640
+          ]
+        ],
+        "why": "south through the low farmland towards the marsh"
+      },
+      {
+        "id": "redDust",
+        "to": "Red Dust Crossroads",
+        "width": 3.2,
+        "start": [
+          102.3,
+          50.4,
+          2
+        ],
+        "points": [
+          [
+            102.3,
+            50.4
+          ],
+          [
+            170,
+            58
+          ],
+          [
+            250,
+            72
+          ],
+          [
+            310,
+            82
+          ],
+          [
+            378,
+            92
+          ],
+          [
+            440,
+            100
+          ],
+          [
+            540,
+            115
+          ],
+          [
+            640,
+            130
+          ]
+        ],
+        "why": "east over the plain, the prototype's road and tea road, to the city"
+      },
+      {
+        "id": "frostpeak",
+        "to": "Frostpeak",
+        "width": 3.2,
+        "start": [
+          0,
+          -90,
+          15.4
+        ],
+        "points": [
+          [
+            0,
+            -90
+          ],
+          [
+            8,
+            -130
+          ],
+          [
+            20,
+            -190
+          ],
+          [
+            10,
+            -260
+          ],
+          [
+            30,
+            -330
+          ],
+          [
+            60,
+            -400
+          ],
+          [
+            50,
+            -470
+          ],
+          [
+            80,
+            -540
+          ],
+          [
+            90,
+            -640
+          ]
+        ],
+        "why": "north from the sect's court, climbing through the gap in the mountains to Frostpeak"
+      }
+    ],
+    "rivers": [
+      {
+        "id": "azureRiver",
+        "name": "the Azure River",
+        "halfWidth": [
+          3,
+          9
+        ],
+        "depth": [
+          1.2,
+          2.2
+        ],
+        "lowest": 0.6,
+        "points": [
+          [
+            -380,
+            -640
+          ],
+          [
+            -330,
+            -480
+          ],
+          [
+            -300,
+            -330
+          ],
+          [
+            -300,
+            -200
+          ],
+          [
+            -280,
+            -60
+          ],
+          [
+            -260,
+            60
+          ],
+          [
+            -300,
+            170
+          ],
+          [
+            -380,
+            260
+          ],
+          [
+            -470,
+            360
+          ],
+          [
+            -560,
+            470
+          ],
+          [
+            -640,
+            560
+          ]
+        ],
+        "why": "from the snow north-west, down past the village's west side, out to Willowmere's water"
+      }
+    ],
+    "ranges": [
+      {
+        "id": "frostpeakFeetWest",
+        "height": 210,
+        "width": 150,
+        "points": [
+          [
+            -640,
+            -520
+          ],
+          [
+            -420,
+            -570
+          ],
+          [
+            -220,
+            -610
+          ],
+          [
+            -60,
+            -640
+          ]
+        ],
+        "why": "Frostpeak's white mountains, west of the pass"
+      },
+      {
+        "id": "frostpeakFeetEast",
+        "height": 190,
+        "width": 150,
+        "points": [
+          [
+            230,
+            -640
+          ],
+          [
+            330,
+            -600
+          ],
+          [
+            430,
+            -640
+          ]
+        ],
+        "why": "and east of it"
+      }
+    ],
+    "peaks": [
+      {
+        "x": -520,
+        "z": -470,
+        "height": 150,
+        "radius": 65,
+        "why": "Soul Valley's stone pillars"
+      },
+      {
+        "x": -610,
+        "z": -250,
+        "height": 110,
+        "radius": 50,
+        "why": "another pillar on the Soul Valley side"
+      },
+      {
+        "x": -450,
+        "z": -600,
+        "height": 120,
+        "radius": 60,
+        "why": "a pillar under the snow"
+      }
+    ],
+    "cliffs": [
+      {
+        "id": "kunlunEdge",
+        "rise": 45,
+        "face": 10,
+        "high": [
+          600,
+          -600
+        ],
+        "points": [
+          [
+            300,
+            -640
+          ],
+          [
+            340,
+            -500
+          ],
+          [
+            420,
+            -400
+          ],
+          [
+            520,
+            -330
+          ],
+          [
+            640,
+            -290
+          ]
+        ],
+        "why": "the Kunlun plateau's cliff, north-east"
+      }
+    ]
+  },
+  "layer3": {
+    "note": "Buildings and structures. The town is the web walk's own layout (shared/layout/cloudrest.json), each piece stood on its footprint by the web's rule (SceneBuilder.Building). Past the town: a bridge wherever a road crosses a river (found by the builder), a waystone near the far end of each road, and the structures below, each on a levelled pad, facing its road. The owner kept all four groups under structures on 2026-12-11.",
+    "town": true,
+    "bridge": {
+      "model": "steam/riverBridge",
+      "bank": 2.5,
+      "length": 26
+    },
+    "waystone": {
+      "model": "waystone",
+      "w": 1.4,
+      "d": 0.8,
+      "fromEnd": 30
+    },
+    "structures": [
+      {
+        "id": "waystation.inn",
+        "model": "inn",
+        "x": 250,
+        "z": 88,
+        "w": 13,
+        "d": 10,
+        "why": "Kept (owner, 2026-12-11): the Red Dust road's waystation (SceneBuilder's Steam proposal, moved onto this road)"
+      },
+      {
+        "id": "waystation.stall",
+        "model": "stall",
+        "x": 236,
+        "z": 82,
+        "w": 3.5,
+        "d": 2.3,
+        "why": "Kept (owner, 2026-12-11): the waystation's tea stall"
+      },
+      {
+        "id": "waystation.well",
+        "model": "villageWell",
+        "x": 264,
+        "z": 84,
+        "w": 3,
+        "d": 3,
+        "why": "Kept (owner, 2026-12-11): the waystation's well"
+      },
+      {
+        "id": "waystation.hut",
+        "model": "hut",
+        "x": 268,
+        "z": 97,
+        "w": 7,
+        "d": 6,
+        "why": "Kept (owner, 2026-12-11): the waystation keeper's hut"
+      },
+      {
+        "id": "pass.shrine",
+        "model": "shrine",
+        "x": 48,
+        "z": -336,
+        "w": 4.6,
+        "d": 4.6,
+        "why": "Kept (owner, 2026-12-11): a wayside shrine where the Frostpeak road starts to climb"
+      },
+      {
+        "id": "pass.burner",
+        "model": "incenseBurner",
+        "x": 43,
+        "z": -331,
+        "w": 1.6,
+        "d": 1.6,
+        "pad": false,
+        "face": [
+          30,
+          -330
+        ],
+        "why": "Kept (owner, 2026-12-11): its incense burner, before the shrine"
+      },
+      {
+        "id": "plain.farmhouse",
+        "model": "farmhouse",
+        "x": -58,
+        "z": 300,
+        "w": 8.6,
+        "d": 7.4,
+        "why": "Kept (owner, 2026-12-11): a farm on the south plain, by the Blackwind road (its fields are layer 4)"
+      },
+      {
+        "id": "plain.scarecrow",
+        "model": "scarecrow",
+        "x": -48,
+        "z": 318,
+        "w": 1.7,
+        "d": 0.9,
+        "pad": false,
+        "why": "Kept (owner, 2026-12-11): the farm's scarecrow"
+      },
+      {
+        "id": "plain.beehives",
+        "model": "beehives",
+        "x": -70,
+        "z": 290,
+        "w": 2,
+        "d": 0.7,
+        "pad": false,
+        "why": "Kept (owner, 2026-12-11): the farm's beehives"
+      },
+      {
+        "id": "river.fisher",
+        "model": "stiltHut",
+        "x": -300,
+        "z": 205,
+        "w": 6,
+        "d": 6,
+        "why": "Kept (owner, 2026-12-11): a fisher's stilt hut at the Azure River's edge, by the Willowmere road's bridge",
+        "byRiver": true
+      }
+    ]
+  }
+}

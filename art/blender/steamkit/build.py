@@ -1,0 +1,315 @@
+"""Build the Steam world's first two building kits and their test street variants.
+
+    blender --background --factory-startup --python art/blender/steamkit/build.py
+
+Writes, for every variant in VARIANTS, art/models/steam/kit/<name>.glb holding <name>_LOD0, _LOD1 and
+(for buildings) _LOD2, plus COL_* boxes for collision; the shared texture art/models/steam/kit/steamKitAtlas.png;
+and art/models/steam/kit/kit.json (sizes, triangles per LOD, doors and storeys for interiors).
+The GLBs carry the material by name only (steamKit): Unity gives every kit building the one material
+that wears the shared texture.
+"""
+import json
+import math
+import os
+import sys
+import time
+
+import bpy
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import kit  # noqa: E402
+import atlas  # noqa: E402
+import kits  # noqa: E402
+import market  # noqa: E402
+import landmarks  # noqa: E402
+import country  # noqa: E402
+
+kits.PROPS.update(market.PROPS)
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+OUT = os.path.join(ROOT, 'art', 'models', 'steam', 'kit')
+PREVIEW = os.path.join(HERE, 'out')
+os.makedirs(OUT, exist_ok=True)
+os.makedirs(PREVIEW, exist_ok=True)
+
+# The test street's variants, sized from the footprints Cloudrest already places (FoothillsCity.cs:
+# courtyard homes' main houses and wings, merchant strip shops 4.5-8 m by 10-14 m, market stalls).
+VARIANTS = [
+    # residential: name, w, d, storeys, wealth, roof
+    # small rooms and courtyard wings (4.4 x 4), deep courtyard houses (8.4 x 9)
+    ('res', 'resPoorD', 4.4, 4.0, 1, 0, None), ('res', 'resCommonE', 4.4, 4.3, 1, 1, 'gable'),
+    ('res', 'resCommonF', 8.4, 9.0, 1, 1, 'hip'), ('res', 'resCommonG', 8.2, 9.0, 2, 1, 'gable'),
+    ('res', 'resCommonH', 11.2, 4.6, 1, 1, 'gable'), ('res', 'resCommonI', 6.5, 8.2, 1, 1, 'hip'),
+    ('res', 'resPoorA', 7.0, 5.0, 1, 0, None), ('res', 'resPoorB', 8.5, 5.5, 1, 0, 'gable'), ('res', 'resPoorC', 6.0, 4.6, 1, 0, None),
+    ('res', 'resCommonA', 10.0, 6.0, 1, 1, 'hip'), ('res', 'resCommonB', 9.0, 6.0, 2, 1, 'gable'), ('res', 'resCommonC', 12.0, 6.5, 1, 1, 'gable'),
+    ('res', 'resCommonD', 7.0, 5.0, 1, 1, 'hip'),
+    ('res', 'resRichA', 13.0, 7.5, 1, 2, 'hip'), ('res', 'resRichB', 12.0, 7.0, 2, 2, 'hip'), ('res', 'resRichC', 16.0, 8.0, 1, 2, 'hip'),
+    # market: shopfronts and stalls
+    ('shop', 'shopPoorA', 5.0, 10.0, 1, 0, None), ('shop', 'shopPoorB', 5.5, 10.5, 2, 0, None),
+    ('shop', 'shopCommonA', 6.0, 11.0, 1, 1, None), ('shop', 'shopCommonB', 6.5, 12.0, 2, 1, None),
+    ('shop', 'shopPoorC', 5.0, 13.8, 1, 0, None), ('shop', 'shopCommonC', 4.9, 14.0, 2, 1, None),
+    ('shop', 'shopRichA', 7.5, 13.0, 2, 2, None), ('shop', 'shopRichB', 8.0, 14.0, 2, 2, None),
+    *[('stall', n, w, d, 1, wl, x) for n, w, d, wl, x in market.STALLS],  # one trade each (market.py)
+    # the gatehouses of courtyard homes, in the gap of the compound wall
+    ('gate', 'compoundGate', 4.4, 4.0, 1, 1, None), ('gate', 'compoundGateRich', 4.4, 4.0, 1, 2, None),
+    # the drum tower's stone gateway (Unity stands the market tower on its deck)
+    ('base', 'drumTowerBase', 20.0, 20.0, 1, 1, None),
+    # street props (kits.PROPS), one near model each: Unity places them along the streets (FoothillsDress.cs)
+    ('prop', 'postLanternRed', 0.3, 0.9, 1, 1, {'prop': 'postLantern'}),
+    ('prop', 'postLanternCream', 0.3, 0.9, 1, 1, {'prop': 'postLantern', 'paper': kits.LANTERN_CREAM}),
+    ('prop', 'hangLanternRed', 0.4, 0.4, 1, 1, {'prop': 'hangLantern'}),
+    ('prop', 'hangLanternCream', 0.4, 0.4, 1, 1, {'prop': 'hangLantern', 'paper': kits.LANTERN_CREAM}),
+    ('prop', 'stoneLantern', 0.6, 0.6, 1, 2, {'prop': 'stoneLantern'}),
+    ('prop', 'bannerRed', 0.2, 0.9, 1, 1, {'prop': 'bannerPole', 'cloth': kits.BANNERS[0]}),
+    ('prop', 'bannerBlue', 0.2, 0.9, 1, 1, {'prop': 'bannerPole', 'cloth': kits.BANNERS[1]}),
+    ('prop', 'bannerOchre', 0.2, 0.9, 1, 1, {'prop': 'bannerPole', 'cloth': kits.BANNERS[2]}),
+    ('prop', 'bannerGreen', 0.2, 0.9, 1, 1, {'prop': 'bannerPole', 'cloth': kits.BANNERS[3]}),
+    ('prop', 'waterVat', 1.2, 1.2, 1, 1, {'prop': 'waterVat'}),
+    ('prop', 'goodsCrates', 1.2, 1.0, 1, 1, {'prop': 'goods', 'goods': 'crates'}),
+    ('prop', 'goodsBarrels', 1.2, 1.0, 1, 1, {'prop': 'goods', 'goods': 'barrels'}),
+    ('prop', 'goodsJars', 1.2, 1.0, 1, 1, {'prop': 'goods', 'goods': 'jars'}),
+    *[('prop', n, w, d, 1, 1, x) for n, w, d, x in market.MARKET_PROPS],
+    # garden pieces (FoothillsGarden.cs), and the ground's grass
+    ('prop', 'treePit', 1.9, 1.9, 1, 1, {'prop': 'treePit'}),
+    ('prop', 'pondSmall', 3.6, 2.8, 1, 2, {'prop': 'pond', 'stones': 16}),
+    ('prop', 'pondLarge', 7.0, 5.0, 1, 2, {'prop': 'pond', 'stones': 28}),
+    ('prop', 'stoneTable', 2.3, 2.3, 1, 1, {'prop': 'stoneTable'}),
+    ('prop', 'stoneBench', 1.7, 0.45, 1, 1, {'prop': 'stoneBench'}),
+    ('prop', 'potBlue', 0.75, 0.75, 1, 1, {'prop': 'plantPot', 'glaze': '#3f5a6e'}),
+    ('prop', 'potClay', 0.75, 0.75, 1, 1, {'prop': 'plantPot', 'glaze': '#8f5a3c'}),
+    ('prop', 'vegBed', 2.6, 1.5, 1, 0, {'prop': 'vegBed'}),
+    ('prop', 'grassA', 0.6, 0.6, 1, 1, {'prop': 'grass', 'blades': 16}),
+    ('prop', 'grassB', 0.6, 0.6, 1, 1, {'prop': 'grass', 'blades': 11}),
+    # the city's landmarks (landmarks.py): its wall, gates and towers, the governor's halls, shrines, wells, dye yards
+    *[('land', n, w, d, 1, 2, x) for n, w, d, x in landmarks.LANDMARKS],
+    # the country outside the wall (country.py): farmhouses, cabins, cottages, barns, a village's wall, what stands in a yard
+    *[('res', n, w, d, st, wl, dict(x, roof=r)) for n, w, d, st, wl, r, x in country.HOUSES],
+    *[('land', n, w, d, 1, 0, x) for n, w, d, x in country.BUILDINGS],
+    *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in country.YARD],
+]
+RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark}
+
+for o in list(bpy.data.objects):
+    bpy.data.objects.remove(o, do_unlink=True)
+
+t0 = time.perf_counter()
+built = []  # (spec, {lod: obj}, sockets, tris per lod)
+for kind, name, w, d, storeys, wealth, roof in VARIANTS:
+    extra = roof if isinstance(roof, dict) else {}
+    roof = None if extra else roof
+    spec = dict({'name': name, 'w': w, 'd': d, 'storeys': storeys, 'wealth': wealth, 'roof': roof, 'seed': hash(name) & 0xffff}, **extra)
+    spec['seed'] = sum(ord(c) * (i + 1) for i, c in enumerate(name))
+    objs, tris, sockets = {}, {}, None
+    for lod in ((0,) if kind == 'prop' else (0, 1) if kind == 'stall' else (0, 1, 2)):
+        res = RECIPES[kind](spec, lod)
+        if isinstance(res, tuple):
+            m, sk = res
+            sockets = sockets or sk
+        else:
+            m = res
+        obj, n = m.finish(collection_name='kit')
+        obj.name = f'{name}_LOD{lod}'
+        objs[lod], tris[lod] = obj, n
+    built.append((kind, spec, objs, sockets, tris))
+t_build = time.perf_counter() - t0
+
+# The Material Maker materials (docs/STEAM-BUILDING-KITS.md, "Material Maker") on every building's near model
+# (LOD0): plaster walls, timbers, lacquer, roof slopes, stone, doors and shutters, and canopy cloth wear their
+# texture at its real size; a colour other than the texture's own becomes a tinted copy, mm_<material>_<hex>,
+# which Unity tints by that colour over the texture's. Everything else, and the middle and far models, stay on
+# the shared atlas.
+REF = {'plaster': 'e6dfcd', 'darkTimber': '6f4827', 'redLacquer': '9c3027', 'roofTiles': '48525e'}
+AXES = {'X': (1, 0, 0), 'Y': (0, 1, 0), 'Z': (0, 0, 1)}
+
+
+# The landmarks' stones (landmarks.py): the foundation texture in their own shade and size.
+LAND_STONE = {landmarks.FACING.lstrip('#'): 2.4, landmarks.BASE.lstrip('#'): 3.1, landmarks.DRESSED.lstrip('#'): 2.8, landmarks.WHITE.lstrip('#'): 2.8, landmarks.WHITE_FACE.lstrip('#'): 2.4, '8a6a58': 1.5}
+
+
+def _tinted(base, hexcol, size, axis=None):
+    return ('mm_' + base if hexcol == REF.get(base) else 'mm_' + base + '_' + hexcol, size, axis)
+
+
+def material_target(name):
+    """The Material Maker material a kit material becomes on a near model, with its size in metres and the grain
+    axis for timber; None to stay on the atlas."""
+    if name == 'flate6dfcd':
+        return ('mm_plaster', 3.0, None)
+    if name == 'flatb39268b':  # rammed earth walls: the plaster texture tinted to earth
+        return _tinted('plaster', 'b39268', 3.0)
+    if name.startswith('timber') and name[-1] in AXES:
+        hexcol = name[6:12]
+        return _tinted('redLacquer' if hexcol == '9c3027' else 'darkTimber', hexcol, 1.0, AXES[name[-1]])
+    for pre in ('roofFascia', 'roofUnder'):
+        if name.startswith(pre):
+            hexcol = name[len(pre):len(pre) + 6]
+            return _tinted('redLacquer' if hexcol in ('9c3027', '80271f') else 'darkTimber', hexcol, 1.0)
+    for pre in ('tilePan', 'tile'):
+        if name.startswith(pre) and not name.startswith('tileCap'):
+            return _tinted('roofTiles', name[len(pre):len(pre) + 6], 2.0)
+    if name == 'pondWater' or name == 'grassBlade':  # Unity's own: still water, and grass in the ground's colour
+        return ('own_' + name, 1.0, None)
+    if name.startswith('lanternPaper'):  # paper lit from inside: Unity makes it glow
+        return ('glow_' + name[12:18], 1.0, None)
+    if name.startswith('stone' + landmarks.bridges.PAVING.lstrip('#')):  # a bridge's deck wears the avenues' paving
+        return ('mm_avenuePaving', 4.0, None)
+    if name[5:11] in LAND_STONE and name.startswith('stone'):  # the landmarks' own stones, in larger blocks
+        return ('mm_stoneFoundation_' + name[5:11], LAND_STONE[name[5:11]], None)
+    if name.startswith('stone'):
+        return ('mm_stoneFoundation', 2.0, None)
+    if name in ('kitDoor', 'kitDoorPoor', 'kitShutter'):
+        return ('mm_doorsShutters', 2.0, None)
+    for pre in ('kitClothEdge', 'kitCloth'):
+        if name.startswith(pre):
+            return ('mm_canopyFabric_' + name[len(pre):len(pre) + 6], 0.9, None)
+    return None
+
+
+# One sheet for all of them.
+all_objs = [o for _, _, objs, _, _ in built for o in objs.values()]
+near_objs = [objs[0] for _, _, objs, _, _ in built]
+slots = atlas.allocate(atlas.areas(all_objs))
+t1 = time.perf_counter()
+atlas_png = os.path.join(OUT, 'steamKitAtlas.png')
+replaced = atlas.bake(slots, atlas_png)
+t_bake = time.perf_counter() - t1
+
+shared, nt, bsdf = kit._tree('steamKit', '#888888')
+tex = kit._node(nt, 'ShaderNodeTexImage', image=bpy.data.images.load(atlas_png))
+nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+
+
+def metric_uvs(obj):
+    """Each textured face's UVs in metres over its texture's size: plaster and tile projected on the face (U along
+    the eave on a roof, V down the slope), timber with U along the beam's own grain."""
+    from mathutils import Vector
+    up_z = Vector((0, 0, 1))
+    me, out = obj.data, {}
+    for p in me.polygons:
+        mat = me.materials[p.material_index]
+        hit = material_target(mat.name) if mat is not None else None
+        if hit is None:
+            continue
+        target, size, axis = hit
+        nrm = p.normal.normalized()
+        if axis is not None and nrm.cross(Vector(axis)).length > 0.3:
+            u_dir = Vector(axis)
+            v_dir = nrm.cross(u_dir).normalized()
+        else:
+            u_dir = nrm.cross(up_z)
+            u_dir = u_dir.normalized() if u_dir.length > 1e-4 else Vector((1, 0, 0))
+            v_dir = nrm.cross(u_dir).normalized()
+        # A bridge's boards are cut from different trees: each takes its own stretch of the grain.
+        at = abs(math.sin(p.center.x * 91.7)) * 43.0 if mat.name.startswith('timber' + landmarks.bridges.BOARDS.lstrip('#')) else 0.0
+        uvs = []
+        for li in p.loop_indices:
+            co = me.vertices[me.loops[li].vertex_index].co
+            uvs.append((co.dot(u_dir) / size + at, co.dot(v_dir) / size + at * 0.37))
+        out[p.index] = (target, uvs)
+    return out
+
+
+mm_faces = {o.name: metric_uvs(o) for o in near_objs}
+for o in all_objs:
+    atlas.remap(o, slots, shared)
+# The textured faces leave the atlas for their own materials, at their own size.
+mm_mats = {}
+for o in near_objs:
+    me = o.data
+    uv = me.uv_layers['UVMap']  # atlas.remap renames the atlas layer
+    for idx, (target, uvs) in mm_faces[o.name].items():
+        if target not in mm_mats:
+            mm_mats[target] = bpy.data.materials.get(target) or bpy.data.materials.new(target)
+        if me.materials.find(target) < 0:
+            me.materials.append(mm_mats[target])
+        p = me.polygons[idx]
+        p.material_index = me.materials.find(target)
+        for li, (u, v) in zip(p.loop_indices, uvs):
+            uv.data[li].uv = (u, v)
+
+
+def col_box(name, lo, hi):
+    me = bpy.data.meshes.new(name)
+    x0, y0, z0 = lo
+    x1, y1, z1 = hi
+    v = [(x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0), (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)]
+    me.from_pydata(v, [], [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    o = bpy.data.objects.new(name, me)
+    bpy.data.collections['kit'].objects.link(o)
+    return o
+
+
+# The atlas stays out of the files: Unity puts its own atlas material on every atlas face, so the export carries
+# the material's name only (an embedded copy of the 4096 sheet in each file would be dead weight).
+atlas_link = tex.outputs['Color'].links[0]
+nt.links.remove(atlas_link)
+
+manifest = {'atlas': 'steamKitAtlas.png', 'atlasSlots': len(slots), 'materialMakerOverrides': replaced,
+            'materials': {m.name: list(v) for m, v in slots.items()},
+            'dimensions': {'bay': kits.BAY, 'storey': kits.STOREY, 'plinth': kits.PLINTH, 'doorSingle': [1.1, 2.3], 'doorDouble': [1.8, 2.5]},
+            'variants': []}
+t2 = time.perf_counter()
+for kind, spec, objs, sockets, tris in built:
+    w, d = spec['w'], spec['d']
+    if kind == 'prop':  # posts and vats stop you; lanterns that hang and goods you brush past do not
+        p = spec['prop']
+        cols = ([col_box(f'COL_{i}', lo, hi) for i, (lo, hi) in enumerate(country.YARD_COLS[spec['name']])] if spec['name'] in country.YARD_COLS else
+                [col_box('COL_0', (-0.12, -0.12, 0), (0.12, 0.12, 2.9))] if p in ('postLantern', 'bannerPole', 'marketPole') else
+                [col_box('COL_0', (-0.3, -0.3, 0), (0.3, 0.3, 1.6))] if p == 'stoneLantern' else
+                [col_box('COL_0', (-0.6, -0.6, 0), (0.6, 0.6, 0.9))] if p == 'waterVat' else
+                [col_box('COL_0', (-w * 0.46, -d * 0.36, 0), (w * 0.46, d * 0.36, 0.6))] if p == 'pond' else
+                [col_box('COL_0', (-0.5, -0.5, 0), (0.5, 0.5, 0.8))] if p == 'stoneTable' else
+                [col_box('COL_0', (-0.85, -0.22, 0), (0.85, 0.22, 0.5))] if p == 'stoneBench' else [])
+    elif kind == 'land':  # each recipe lists its own boxes
+        cols = [col_box(f'COL_{i}', lo, hi) for i, (lo, hi) in enumerate(sockets.pop('cols'))]
+    elif kind == 'stall':
+        cols = [col_box('COL_0', (-w / 2, -d / 2, 0), (w / 2, -d / 2 + 1.0, 0.86))]
+    elif kind == 'gate':  # the passage stays open: only the side walls stop you
+        top = kits.PLINTH[spec['wealth']] + kits.STOREY
+        cols = [col_box(f'COL_{i}', (min(sx * w / 2, sx * (w / 2 - 0.3)), -d / 2, 0), (max(sx * w / 2, sx * (w / 2 - 0.3)), d / 2, top))
+                for i, sx in enumerate((-1, 1))]
+        cols += [col_box(f'COL_{2 + i}', (min(sx * 0.9, sx * w / 2), -0.25, 0), (max(sx * 0.9, sx * w / 2), 0.05, top)) for i, sx in enumerate((-1, 1))]
+    elif kind == 'base':  # the passages stay open: four piers, the mass over them and the parapet
+        h, top = w / 2, sockets['deck']
+        cols = [col_box(f'COL_{i}', (min(sx * 3, sx * h), min(sy * 3, sy * h), 0), (max(sx * 3, sx * h), max(sy * 3, sy * h), 5.6))
+                for i, (sx, sy) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1)))]
+        cols.append(col_box('COL_4', (-h, -h, 5.6), (h, h, top)))
+        cols += [col_box(f'COL_{5 + i}', lo, hi) for i, (lo, hi) in enumerate((((-h - 0.3, -h - 0.3, top), (h + 0.3, -h + 0.2, top + 1.25)),
+                                                                            ((-h - 0.3, h - 0.2, top), (h + 0.3, h + 0.3, top + 1.25)),
+                                                                            ((-h - 0.3, -h, top), (-h + 0.2, h, top + 1.25)),
+                                                                            ((h - 0.2, -h, top), (h + 0.3, h, top + 1.25))))]
+    else:
+        ph = kits.PLINTH[spec['wealth']] * (0.7 if kind == 'shop' else 1)
+        top = ph + spec['storeys'] * kits.STOREY
+        cols = [col_box('COL_0', (-w / 2 - 0.35, -d / 2 - (1.3 if kind == 'shop' else 0.35), 0), (w / 2 + 0.35, d / 2 + 0.35, ph)),
+                col_box('COL_1', (-w / 2, -d / 2 + (0.8 if kind == 'shop' else 0), ph), (w / 2, d / 2, top))]
+    for o in bpy.context.scene.objects:
+        o.select_set(False)
+    for o in list(objs.values()) + cols:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    path = os.path.join(OUT, spec['name'] + '.glb')
+    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_apply=True,
+                              export_materials='EXPORT', export_cameras=False, export_lights=False, export_animations=False)
+    for o in cols:
+        bpy.data.objects.remove(o, do_unlink=True)
+    manifest['variants'].append({'name': spec['name'], 'kit': kind, 'w': w, 'd': d, 'storeys': spec['storeys'], 'wealth': spec['wealth'],
+                                 'triangles': {f'LOD{k}': v for k, v in tris.items()}, 'sockets': sockets,
+                                 'materials': {t: sum(1 for v in mm_faces[objs[0].name].values() if v[0] == t) for t in sorted({v[0] for v in mm_faces[objs[0].name].values()})},
+                                 'bytes': os.path.getsize(path)})
+t_export = time.perf_counter() - t2
+manifest['mmMaterials'] = sorted(mm_mats)
+manifest['seconds'] = {'build': round(t_build, 1), 'atlasBake': round(t_bake, 1), 'export': round(t_export, 1)}
+with open(os.path.join(OUT, 'kit.json'), 'w') as f:
+    json.dump(manifest, f, indent=1)
+
+nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+# Two previews with the shared texture, to check the squares line up before Unity sees them.
+for nm in ('pondSmall_LOD0', 'stoneTable_LOD0', 'potBlue_LOD0', 'vegBed_LOD0', 'grassA_LOD0', 'treePit_LOD0', 'postLanternRed_LOD0', 'stoneLantern_LOD0', 'bannerBlue_LOD0', 'waterVat_LOD0', 'goodsCrates_LOD0', 'goodsBarrels_LOD0', 'resRichB_LOD0', 'shopRichA_LOD0', 'resPoorA_LOD0', 'drumTowerBase_LOD0', 'compoundGate_LOD0', 'compoundGateRich_LOD0', *[v[0] + '_LOD0' for v in market.STALLS], *[v[0] + '_LOD0' for v in market.MARKET_PROPS], 'shopCommonB_LOD0'):
+    if '--no-preview' in sys.argv:
+        break
+    o = bpy.data.objects[nm]
+    kit.preview(os.path.join(PREVIEW, nm + '.png'), o, az=-35, el=14, res=720)
+print('KITBUILD', json.dumps(manifest['seconds']), len(slots), 'slots')

@@ -22,7 +22,7 @@ namespace AscendantDao.EditorTools
             t.mipmapEnabled = true;
             // Full size for what fills the screen (the cultivator, beasts, buildings); half for what is
             // only ever seen small (furniture, townsfolk, trees and plants).
-            bool small = assetPath.Contains("/furniture/") || assetPath.Contains("/townsfolk/") || assetPath.Contains("/trees/") || assetPath.Contains("/nature/");
+            bool small = assetPath.Contains("/furniture/") || assetPath.Contains("/townsfolk/") || assetPath.Contains("/people/") || assetPath.Contains("/trees/") || assetPath.Contains("/nature/");
             t.maxTextureSize = small ? 1024 : 2048;
             t.textureCompression = TextureImporterCompression.CompressedHQ; // BC7 on PC
             t.crunchedCompression = false;

@@ -1,0 +1,458 @@
+// The people of a streamed town (docs/STEAM-BUILDING-KITS.md, "People"). The world builder writes down
+// everybody: who they are, where they stand or walk and what they do there, the hours they keep, and the way
+// home to their own door. When their hours end they walk home and go in; in the morning they come out again.
+// Only the nearest are drawn, from a pool; the rest just keep their place along their way. Nobody comes or
+// goes in front of you, except through a door.
+//
+// They are ordinary townsfolk with no names and nothing to say yet: those are for the shared engine later.
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    public sealed class Crowd : MonoBehaviour
+    {
+        public enum Act { Walk, Stroll, Play, Chat, Keep, Wait, Sit, SitTalk, Guard, Crouch, Lift, Drill, Spar, Meditate }
+        enum Stage : byte { Home, Out, Work, Back }
+
+        [Serializable]
+        public struct Person
+        {
+            public int look, coat;
+            public float scale, yaw, phase;
+            public Act act;
+            public bool browses, slow;
+            /// <summary>The hours they are at it; the same hour twice means all day and night.</summary>
+            public float from, until;
+            /// <summary>Who they are talking to, serving or fighting (their number in `people`), or the first of their class; or -1.</summary>
+            public int with;
+            /// <summary>Where they stand, or the closed round they walk (a point about every 2 m).</summary>
+            public Vector3[] path;
+            /// <summary>From path[0] to inside their door. Empty: nowhere to go, they leave when nobody sees.</summary>
+            public Vector3[] home;
+        }
+
+        [Serializable]
+        public struct Look { public string name; public GameObject prefab; public Material[] coats; public float[] lift, strollLift; }
+
+        public Look[] looks;
+        public Person[] people;
+        public DayClock clock;
+        public Transform focus;
+        public float show = 70f, hide = 80f, inSight = 45f;
+        public int most = 90, mostLighter = 40;
+
+        public int LiveCount { get { return live.Count; } }
+        public int MostLive { get; private set; }
+        /// <summary>The figure drawn for a person, or null while they are too far off to be drawn (the autotest asks).</summary>
+        public Transform Shown(int i) { return liveOf == null || liveOf[i] == null ? null : liveOf[i].body.go.transform; }
+        /// <summary>Home, Out, Work or Back (the autotest asks).</summary>
+        public string Doing(int i) { return way[i].stage.ToString(); }
+        public Vector3 Where(int i) { return Place(i); }
+        public int Count(string stage) { int n = 0; for (int i = 0; i < way.Length; i++) if (Doing(i) == stage) n++; return n; }
+
+        sealed class Body { public GameObject go; public Figure figure; public Renderer[] skins, all; public CapsuleCollider solid; }
+        sealed class Live { public int id, turn = -1; public Body body; public float yaw, side, until; public bool paused, talking, unseen; public string clip; }
+        struct Way { public int leg; public float along; public Stage stage; }
+
+        readonly List<Live> live = new List<Live>();
+        Live[] liveOf;
+        Way[] way;
+        Stack<Body>[] pool;
+        float[] far;  // squared distance of each person from the player, as of the last look round
+        float[] lead; // hours of the day their walk to work takes
+        readonly List<int> wanted = new List<int>(128);
+        Comparison<int> byDistance;
+        float nextLook, began, lastLook;
+        Camera eye;
+        Vector3 me;
+
+        float Hour { get { return clock != null ? clock.hour : 10f; } }
+
+        void Start()
+        {
+            int n = people.Length;
+            way = new Way[n]; liveOf = new Live[n]; far = new float[n]; lead = new float[n];
+            byDistance = (a, b) => far[a].CompareTo(far[b]);
+            pool = new Stack<Body>[looks.Length];
+            for (int i = 0; i < pool.Length; i++) pool[i] = new Stack<Body>();
+            for (int i = 0; i < n; i++)
+            {
+                var p = people[i];
+                float m = 0; for (int k = 1; k < p.home.Length; k++) m += Vector3.Distance(p.home[k - 1], p.home[k]);
+                lead[i] = m / Pace(p, Stage.Out) / (clock != null ? clock.HourSeconds : 60f);
+                Settle(i);
+            }
+            began = lastLook = Time.time;
+        }
+
+        /// <summary>Everybody where the hour has them, with nobody on the road (the start, or a jump of the clock).</summary>
+        public void SettleAll() { for (int k = live.Count - 1; k >= 0; k--) Away(live[k]); for (int i = 0; i < people.Length; i++) Settle(i); nextLook = 0; began = Time.time; }
+
+        void Settle(int i)
+        {
+            var p = people[i];
+            way[i] = new Way { stage = DayClock.Within(Hour, p.from, p.until) ? Stage.Work : Stage.Home };
+            if (way[i].stage != Stage.Work || !Rounds(p)) return;
+            float at = p.phase;
+            if (p.from != p.until && p.path.Length > 150)
+            {
+                // A journey that fills their day: as far along it as the hour says, so they are home again by the end.
+                float m = 0; for (int k = 0; k < p.path.Length; k++) m += Vector3.Distance(p.path[k], p.path[(k + 1) % p.path.Length]);
+                float hours = m / (Pace(p, Stage.Work) * 0.85f) / (clock != null ? clock.HourSeconds : 60f);
+                if (hours > 8f) at = Mathf.Min(0.999f, Mathf.Repeat(Hour - p.from, 24f) / hours);
+            }
+            way[i].leg = Mathf.FloorToInt(at * p.path.Length) % p.path.Length;
+        }
+
+        static bool Rounds(Person p) { return p.act <= Act.Play && p.path.Length > 1; }
+        bool Moving(int i) { var s = way[i].stage; return s == Stage.Out || s == Stage.Back || s == Stage.Work && Rounds(people[i]); }
+        static float Pace(Person p, Stage s) { return s == Stage.Work && p.act == Act.Play ? 2.7f : p.slow ? 0.75f : 1.25f; }
+        /// <summary>Time to be at it, counting the walk there.</summary>
+        bool Due(int i) { var p = people[i]; return DayClock.Within(Hour, p.from, p.until) || DayClock.Within(Mathf.Repeat(Hour + lead[i], 24f), p.from, p.until); }
+
+        void Update()
+        {
+            if (focus == null) return;
+            if (eye == null) eye = Camera.main;
+            me = focus.position;
+            if (Time.time >= nextLook) { nextLook = Time.time + 0.25f; LookRound(); }
+            Bring(Time.time - began < 4f ? 6 : 1);
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            for (int i = live.Count - 1; i >= 0; i--) Move(live[i], dt);
+        }
+
+        // ------------------------------------------------------------------ the day
+
+        /// <summary>Leave home, or leave off work, when it is time. `loose`: nobody can see them, so it may be at once.</summary>
+        void Turn(int i, bool loose)
+        {
+            var p = people[i];
+            switch (way[i].stage)
+            {
+                case Stage.Home:
+                    if (Due(i) && (p.home.Length > 1 || loose)) way[i] = new Way { stage = p.home.Length > 1 ? Stage.Out : Stage.Work };
+                    break;
+                case Stage.Work:
+                    if (Due(i)) break;
+                    if (p.home.Length < 2) { if (loose) way[i] = new Way { stage = Stage.Home }; }
+                    else if (loose || !Rounds(p) || way[i].leg == 0) way[i] = new Way { stage = Stage.Back }; // a walker turns off where the way home begins
+                    break;
+            }
+        }
+
+        void Arrive(int i) { way[i] = new Way { stage = way[i].stage == Stage.Out ? Stage.Work : Stage.Home }; }
+
+        // ------------------------------------------------------------------ who is drawn
+
+        void LookRound()
+        {
+            float since = (Time.time - lastLook) * (clock != null ? clock.Rate : 1f); lastLook = Time.time;
+            int cap = Settings.Preset == 0 ? most : mostLighter;
+            wanted.Clear();
+            for (int i = 0; i < people.Length; i++)
+            {
+                var l = liveOf[i];
+                if (l == null)
+                {
+                    Turn(i, true);
+                    if (Moving(i)) { bool ended; Advance(i, Pace(people[i], way[i].stage) * since * (way[i].stage == Stage.Work ? 0.85f : 1f), out ended); if (ended) Arrive(i); } // a round has its rests too
+                }
+                far[i] = (Place(i) - me).sqrMagnitude;
+                if (l != null)
+                {
+                    if (people[i].home.Length < 2) Turn(i, OutOfSight(i));
+                    if (far[i] > hide * hide || way[i].stage == Stage.Home) Away(l);
+                }
+                else if (way[i].stage != Stage.Home && far[i] < show * show) wanted.Add(i);
+            }
+            // The nearest first, as many as there is room for.
+            wanted.Sort(byDistance);
+            int room = Mathf.Max(0, cap - live.Count);
+            // Somebody much nearer takes the place of whoever is furthest off.
+            for (int more = 0; more < 4 && room < wanted.Count; more++)
+            {
+                Live last = null;
+                foreach (var l in live) if (last == null || far[l.id] > far[last.id]) last = l;
+                if (last == null || far[last.id] < far[wanted[room]] * 1.7f || !OutOfSight(last.id)) break;
+                Away(last); room++;
+            }
+            if (wanted.Count > room) wanted.RemoveRange(room, wanted.Count - room);
+        }
+
+        bool OutOfSight(int i)
+        {
+            if (far[i] > inSight * inSight || eye == null) return true;
+            var v = eye.WorldToViewportPoint(Place(i) + Vector3.up);
+            return v.z < -1f || v.x < -0.15f || v.x > 1.15f || v.y < -0.2f || v.y > 1.2f;
+        }
+
+        void Bring(int atOnce)
+        {
+            for (int k = 0; k < wanted.Count && atOnce > 0; k++)
+            {
+                int i = wanted[k];
+                bool atDoor = way[i].stage == Stage.Out && way[i].leg == 0 && way[i].along < 1f;
+                if (liveOf[i] != null || Time.time - began > 4f && !atDoor && !OutOfSight(i)) continue;
+                wanted.RemoveAt(k--); atOnce--;
+                var p = people[i];
+                var b = pool[p.look].Count > 0 ? pool[p.look].Pop() : Make(p.look);
+                var l = new Live { id = i, body = b, yaw = p.yaw };
+                var coats = looks[p.look].coats;
+                if (coats.Length > 0) foreach (var r in b.skins) r.sharedMaterial = coats[p.coat % coats.Length];
+                b.go.transform.localScale = Vector3.one * p.scale;
+                if (Moving(i)) l.yaw = YawTo(Point(i, way[i].leg), Point(i, way[i].leg + 1), p.yaw);
+                b.go.transform.SetPositionAndRotation(Place(i), Quaternion.Euler(0, l.yaw, 0));
+                b.go.SetActive(true);
+                live.Add(l); liveOf[i] = l;
+                MostLive = Mathf.Max(MostLive, live.Count);
+                l.clip = Available(b.figure, Resting(i));
+                b.figure.BeginLoop(l.clip, p.phase);
+            }
+        }
+
+        Body Make(int look)
+        {
+            var go = Instantiate(looks[look].prefab, transform);
+            var coats = looks[look].coats; // what is not cloth (the boy's hair) keeps its own colour
+            var all = go.GetComponentsInChildren<Renderer>(true);
+            return new Body { go = go, figure = go.GetComponentInChildren<Figure>(), all = all, skins = Array.FindAll(all, r => coats.Length > 0 && r.sharedMaterial == coats[0]), solid = go.GetComponent<CapsuleCollider>() };
+        }
+
+        void Away(Live l)
+        {
+            See(l, true);
+            l.body.go.SetActive(false);
+            pool[people[l.id].look].Push(l.body);
+            liveOf[l.id] = null;
+            live.Remove(l);
+        }
+
+        static void See(Live l, bool on)
+        {
+            if (l.unseen == !on) return;
+            l.unseen = !on;
+            foreach (var r in l.body.all) r.forceRenderingOff = !on;
+        }
+
+        // ------------------------------------------------------------------ where they are
+
+        /// <summary>A point of the way they are on: their round at work (closed), or the way home, there or back.</summary>
+        Vector3 Point(int i, int k)
+        {
+            var p = people[i];
+            if (way[i].stage == Stage.Work) return p.path[k % p.path.Length];
+            int n = p.home.Length;
+            return p.home[way[i].stage == Stage.Out ? Mathf.Max(0, n - 1 - k) : Mathf.Min(n - 1, k)];
+        }
+
+        Vector3 Place(int i)
+        {
+            if (!Moving(i)) return people[i].path[0];
+            return Vector3.MoveTowards(Point(i, way[i].leg), Point(i, way[i].leg + 1), way[i].along);
+        }
+
+        /// <summary>On along the way; true when a point of it was passed. `ended` when that was the last of a way home or to work.</summary>
+        bool Advance(int i, float by, out bool ended)
+        {
+            bool closed = way[i].stage == Stage.Work, passed = false; ended = false;
+            int n = closed ? people[i].path.Length : people[i].home.Length;
+            way[i].along += by;
+            for (int guard = 0; guard < n; guard++)
+            {
+                if (!closed && way[i].leg >= n - 1) { ended = true; break; }
+                float len = Vector3.Distance(Point(i, way[i].leg), Point(i, way[i].leg + 1));
+                if (way[i].along < len) break;
+                way[i].along -= len; passed = true;
+                way[i].leg = closed ? (way[i].leg + 1) % n : way[i].leg + 1;
+            }
+            return passed;
+        }
+
+        static float YawTo(Vector3 a, Vector3 b, float still)
+        {
+            var d = b - a; d.y = 0;
+            return d.sqrMagnitude < 1e-4f ? still : Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+        }
+
+        static float Chance(int id, int salt) { return Mathf.Repeat(Mathf.Sin(id * 12.9898f + (salt & 1023) * 78.233f) * 43758.547f, 1f); }
+
+        // ------------------------------------------------------------------ what they do
+
+        string Resting(int i)
+        {
+            var p = people[i];
+            if (way[i].stage != Stage.Work) return p.slow ? "Stroll" : "Walk";
+            switch (p.act)
+            {
+                case Act.Walk: return "Walk";
+                case Act.Stroll: return "Stroll";
+                case Act.Play: return "Run";
+                case Act.Sit: return "Sit";
+                case Act.SitTalk: return "SitTalk";
+                case Act.Crouch: return "Crouch";
+                case Act.Guard: return "Stand";
+                case Act.Drill: case Act.Spar: return "SwordReady";
+                case Act.Meditate: return "Meditate";
+                default: return "Wait";
+            }
+        }
+
+        static string Available(Figure f, string clip)
+        {
+            if (f.Has(clip)) return clip;
+            return (clip == "Stroll" || clip == "Run") && f.Has("Walk") ? "Walk" : "Stand";
+        }
+
+        static void Do(Live l, string clip, float blend = 0.35f)
+        {
+            clip = Available(l.body.figure, clip);
+            if (l.clip == clip) return;
+            l.clip = clip;
+            l.body.figure.Loop(clip, blend);
+        }
+
+        void Move(Live l, float dt)
+        {
+            int i = l.id;
+            Turn(i, false);
+            if (way[i].stage == Stage.Home) return; // the next look round takes them away
+            var p = people[i]; var t = l.body.go.transform;
+            bool moving = Moving(i);
+            if (l.body.solid.enabled == moving) l.body.solid.enabled = !moving; // you walk round those who stand; those who walk step round you
+            if (eye != null) See(l, (eye.transform.position - t.position - Vector3.up * 1.2f).sqrMagnitude > 0.9f); // never the inside of a head
+            var at = t.position; var toMe = me - at; toMe.y = 0; float near = toMe.magnitude;
+            if (moving) { Walk(l, p, t, toMe, near, dt); return; }
+
+            l.side = 0f;
+            t.position = Vector3.MoveTowards(at, p.path[0], dt);
+            float want = p.yaw;
+            // Whoever minds a stall or a door turns to you when you come up.
+            if ((p.act == Act.Keep || p.act == Act.Wait) && near < 2.6f && Mathf.Abs(me.y - at.y) < 1.5f) { l.talking = true; want = Mathf.Atan2(toMe.x, toMe.z) * Mathf.Rad2Deg; Do(l, "Talk"); }
+            else
+            {
+                if (l.talking) { l.talking = false; l.until = Time.time + 3f; }
+                if (p.act == Act.Drill || p.act == Act.Spar) Practise(l, p);
+                else if (p.with >= 0 && way[p.with].stage == Stage.Work && !Rounds(people[p.with])) Together(l, p);
+                else
+                {
+                    Do(l, p.act == Act.SitTalk ? "Sit" : Resting(i));
+                    if ((p.act == Act.Keep || p.act == Act.Lift) && Time.time > l.until)
+                    {
+                        if (l.until > 0f) l.body.figure.Once(p.act == Act.Lift ? "Lift" : "Use", 0.25f);
+                        l.until = Time.time + 8f + 9f * Chance(i, Mathf.FloorToInt(Time.time));
+                    }
+                }
+            }
+            l.yaw = Mathf.LerpAngle(l.yaw, want, 1f - Mathf.Exp(-4f * dt));
+            t.rotation = Quaternion.Euler(0, l.yaw, 0);
+        }
+
+        /// <summary>Two people talk by turns: one speaks while the other listens, and a keeper now and then sees to the goods.</summary>
+        void Together(Live l, Person p)
+        {
+            int low = Mathf.Min(l.id, p.with);
+            int turn = Mathf.FloorToInt(Time.time / (4.5f + 3f * Chance(low, 3)) + low * 0.37f);
+            bool speaks = turn % 2 == 0 == (l.id == low), sits = p.act == Act.SitTalk || p.act == Act.Sit;
+            Do(l, sits ? (speaks ? "SitTalk" : "Sit") : speaks ? "Talk" : "Wait", 0.5f);
+            if (turn == l.turn) return;
+            if (l.turn >= 0 && p.act == Act.Keep && !speaks && Chance(low, turn) < 0.45f) l.body.figure.Once("Use", 0.25f);
+            l.turn = turn;
+        }
+
+        static readonly string[] Form = { "SwordCut1", "SwordCut2", "SwordCut3", "SwordCut4", "SwordThrust", "SwordCut1", "SwordCut3", null };
+        static readonly string[] Recover = { "SwordRecover1", "SwordRecover2", "SwordRecover3", "SwordRecover4", null, "SwordRecover1", "SwordRecover3", null };
+
+        /// <summary>A class goes through its form on one count, a cut a beat and a breath at the end; two in a bout cut and parry by turns.</summary>
+        void Practise(Live l, Person p)
+        {
+            Do(l, "SwordReady", 0.2f);
+            bool bout = p.act == Act.Spar; int first = p.with < 0 ? l.id : bout ? Mathf.Min(l.id, p.with) : p.with;
+            float beat = bout ? 1.7f : 2.1f, time = (Time.time + 9f * Chance(first, 5)) / beat - (bout ? 0f : p.phase * 0.05f); int n = Mathf.FloorToInt(time); float into = (time - n) * beat;
+            bool strikes = !bout || n / 2 % 2 == 0 == (l.id == first), alone = bout && way[p.with].stage != Stage.Work; int k = bout ? (n % 7 == 6 ? 7 : (n * 3 + n / 4) % 4) : n % Form.Length;
+            if (Form[k] == null || alone) return;
+            int part = into < (strikes ? 0.02f : 0.12f) ? 0 : strikes && Recover[k] != null && into > 0.52f ? 2 : 1, turn = n * 3 + part;
+            if (part == 0 || turn == l.turn) return;
+            bool late = l.turn < 0 || l.turn / 3 != n && part == 2; l.turn = turn; // just come into sight, half way through a beat: wait for the next
+            if (late) return;
+            if (!strikes) l.body.figure.Once("SwordParry", 0.1f, 0.75f);
+            else if (part == 1) l.body.figure.Once(Form[k], 0.1f, Form[k] == "SwordThrust" ? 0.9f : 0.75f);
+            else l.body.figure.Once(Recover[k], 0.08f, 0.6f);
+        }
+
+        /// <summary>The walking clips were made for nobody in particular and leave some of them treading air: this is how much.</summary>
+        float Lift(Live l)
+        {
+            var person = people[l.id];
+            var look = looks[person.look];
+            var lift = l.clip == "Stroll" && look.strollLift?.Length > 0 ? look.strollLift : look.lift;
+            if (lift == null || lift.Length == 0 || l.clip != "Walk" && l.clip != "Stroll") return 0f;
+            float k = l.body.figure.Through(l.clip) * lift.Length; int a = (int)k % lift.Length;
+            return person.scale * Mathf.Lerp(lift[a], lift[(a + 1) % lift.Length], k - (int)k);
+        }
+
+        void Walk(Live l, Person p, Transform t, Vector3 toMe, float near, float dt)
+        {
+            int i = l.id; bool working = way[i].stage == Stage.Work;
+            if (p.act == Act.Play && working)
+            {
+                // The children of one round run together and stop together, out of breath, round its middle.
+                float beat = Mathf.Repeat(Time.time + Mathf.Abs(p.path[0].x * 7.3f + p.path[0].z * 3.1f), 26f);
+                if (beat > 18f)
+                {
+                    var mid = (p.path[0] + p.path[p.path.Length / 2]) * 0.5f;
+                    l.yaw = Mathf.LerpAngle(l.yaw, YawTo(t.position, mid, l.yaw), 1f - Mathf.Exp(-5f * dt));
+                    t.rotation = Quaternion.Euler(0, l.yaw, 0); Do(l, "Stand", 0.3f);
+                    return;
+                }
+            }
+            var a = Point(i, way[i].leg); var b = Point(i, way[i].leg + 1);
+            var fwd = b - a; fwd.y = 0; fwd.Normalize();
+            var right = new Vector3(fwd.z, 0, -fwd.x);
+            if (l.paused && Time.time < l.until)
+            {
+                if (!p.browses || !working) return;
+                // Looking at a stall: up to it and facing it. Their round goes up one side of the aisle and down the other,
+                // so the stalls are on the side away from where they will come back.
+                var back = p.path[(p.path.Length - 1 - way[i].leg + p.path.Length) % p.path.Length];
+                float out_ = Vector3.Dot(a - back, right) > 0 ? 1f : -1f;
+                bool there = Mathf.Approximately(l.side, out_ * 0.75f);
+                l.side = Mathf.MoveTowards(l.side, out_ * 0.75f, dt * 0.8f);
+                Do(l, there ? "Wait" : "Stroll", 0.3f);
+                l.yaw = Mathf.LerpAngle(l.yaw, Mathf.Atan2(right.x * out_, right.z * out_) * Mathf.Rad2Deg, 1f - Mathf.Exp(-4f * dt));
+                t.SetPositionAndRotation(Place(i) + right * l.side + Vector3.down * Lift(l), Quaternion.Euler(0, l.yaw, 0));
+                return;
+            }
+            l.paused = false;
+            // Step aside for you; wait for somebody slower right in front.
+            float aside = 0f; bool held = false;
+            if (near < 3f && Vector3.Dot(toMe, fwd) > -0.4f)
+            {
+                float lane = Vector3.Dot(toMe, right) + l.side;
+                if (Mathf.Abs(lane) < 0.95f) aside = lane > 0 ? lane - 0.95f : lane + 0.95f;
+            }
+            for (int k = 0; k < live.Count && !held; k++)
+            {
+                var o = live[k]; if (o == l) continue;
+                var ot = o.body.go.transform; var d = ot.position - t.position;
+                if (d.sqrMagnitude > 1f) continue;
+                float ahead = Vector3.Dot(d, fwd);
+                if (ahead > 0.25f && Mathf.Abs(Vector3.Dot(d, right)) < 0.4f && Moving(o.id) && !o.paused && Vector3.Dot(ot.forward, fwd) > 0.4f) held = true;
+            }
+            l.side = Mathf.MoveTowards(l.side, aside, dt * 1.1f);
+            bool ended = false;
+            bool passed = !held && Advance(i, Pace(p, way[i].stage) * dt, out ended);
+            if (ended) { Arrive(i); return; }
+            Do(l, held ? "Wait" : Resting(i), 0.25f);
+            if (passed && working && p.act != Act.Play && (Point(i, way[i].leg + 1) - Point(i, way[i].leg)).sqrMagnitude > 0.5f) // not on a stair or halfway round a post
+            {
+                // A rest now and then; those who look at the stalls stop often.
+                float c = Chance(i, way[i].leg + Mathf.FloorToInt(Time.time));
+                if (c < (p.browses ? 0.22f : 0.012f)) { l.paused = true; l.until = Time.time + 2.5f + 14f * c; Do(l, "Wait"); }
+            }
+            l.yaw = Mathf.LerpAngle(l.yaw, YawTo(a, b, l.yaw), 1f - Mathf.Exp(-5f * dt));
+            t.SetPositionAndRotation(Place(i) + right * l.side + Vector3.down * Lift(l), Quaternion.Euler(0, l.yaw, 0));
+        }
+    }
+}

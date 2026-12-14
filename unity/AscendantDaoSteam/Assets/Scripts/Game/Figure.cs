@@ -1,6 +1,6 @@
 // A model's own animation clips, played without an Animator Controller asset (Playables).
 //
-// glTFast imports each clip of the .glb by its name in the file (Idle, Walking, Running, SwordDraw,
+// glTFast imports each clip of the .glb by its name in the file (Idle, Walk, Run, SwordDraw,
 // SwordSheathe, ...). The same names the web walk plays (src/world3d/playerModel.ts), so the two
 // editions name the same motions. Clips are in place (no root motion): the controller moves the body.
 using System.Collections.Generic;
@@ -23,7 +23,6 @@ namespace AscendantDao.Game
         /// <summary>A one-shot (draw, sheathe, a strike) plays to its end, then the loop it interrupted returns.</summary>
         int once = -1;
         int resume = -1;
-        double onceEnds;
 
         public bool Has(string name) { return index.ContainsKey(name); }
 
@@ -66,39 +65,79 @@ namespace AscendantDao.Game
         {
             int i;
             if (!index.TryGetValue(name, out i)) return;
-            if (once >= 0) { resume = i; return; }
+            if (once >= 0)
+            {
+                resume = i;
+                if (i != once) mixer.GetInput(i).SetSpeed(speed);
+                return;
+            }
             if (i == target) { mixer.GetInput(i).SetSpeed(speed); return; }
+            if (weight[i] == 0) mixer.GetInput(i).SetTime(0);
             target = i;
             fade = blend;
             mixer.GetInput(i).SetSpeed(speed);
         }
 
         /// <summary>Play a clip once, then return to the loop. False when the model has no such clip.</summary>
-        public bool Once(string name, float blend = 0.12f)
+        public bool Once(string name, float blend = 0.12f, float speed = 1f)
         {
             int i;
             if (!index.TryGetValue(name, out i)) return false;
-            if (once < 0) resume = target;
+            if (once < 0) resume = target >= 0 ? target :
+                index.TryGetValue("Idle", out int idle) ? idle :
+                index.TryGetValue("Stand", out int stand) ? stand : i;
             once = i;
             target = i;
-            fade = blend;
+            fade = Mathf.Min(blend, clips[i].length * .45f);
             var p = mixer.GetInput(i);
             p.SetTime(0);
-            p.SetSpeed(1);
-            onceEnds = Time.timeAsDouble + clips[i].length;
+            p.SetSpeed(speed);
             return true;
         }
 
-        public bool Busy { get { return once >= 0; } }
-
-        void Update()
+        // A pooled body can still be midway through its last owner's gesture or blend.
+        public void BeginLoop(string name, float phase)
         {
-            if (once >= 0 && Time.timeAsDouble >= onceEnds - fade)
+            if (!index.TryGetValue(name, out int i)) return;
+            once = resume = -1;
+            target = i;
+            fade = 0;
+            for (int k = 0; k < weight.Length; k++)
+                mixer.SetInputWeight(k, weight[k] = k == i ? 1f : 0f);
+            var input = mixer.GetInput(i);
+            input.SetSpeed(1);
+            input.SetTime(phase * clips[i].length);
+            graph.Evaluate(0);
+        }
+
+        /// <summary>How far through a clip it is, 0 to 1 (0 when the model has no such clip).</summary>
+        public float Through(string name)
+        {
+            int i; if (!index.TryGetValue(name, out i)) return 0f;
+            return Mathf.Repeat((float)mixer.GetInput(i).GetTime() / Mathf.Max(0.01f, clips[i].length), 1f);
+        }
+
+        public bool Busy { get { return once >= 0; } }
+        internal string TargetClip => target < 0 ? null : clips[target].name;
+
+        void Update() => Blend(Time.deltaTime);
+
+        internal void SampleBlend(float seconds)
+        {
+            Blend(seconds);
+            graph.Evaluate(seconds);
+        }
+
+        internal float Contribution(string clip) => mixer.GetInputWeight(index[clip]);
+
+        void Blend(float seconds)
+        {
+            if (once >= 0 && mixer.GetInput(once).GetTime() >= clips[once].length - fade)
             {
                 once = -1;
                 target = resume;
             }
-            float step = fade <= 0 ? 1 : Time.deltaTime / fade;
+            float step = fade <= 0 ? 1 : seconds / fade;
             float total = 0;
             for (int i = 0; i < weight.Length; i++)
             {

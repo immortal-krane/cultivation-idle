@@ -1,0 +1,23 @@
+{"spans": [
+ {"name": "sectStair_0", "kind": "grand", "span": 35.36, "width": 8, "ya": 50, "yb": 64, "rise": 0, "steps": 88, "land": 1.8},
+ {"name": "sectStair_1", "kind": "grand", "span": 29.4, "width": 8, "ya": 64, "yb": 76, "rise": 0, "steps": 75, "land": 1.8},
+ {"name": "sectStair_2", "kind": "grand", "span": 29.4, "width": 8, "ya": 76, "yb": 88, "rise": 0, "steps": 75, "land": 1.8},
+ {"name": "sectStair_3", "kind": "grand", "span": 54.96, "width": 8, "ya": 88, "yb": 110, "rise": 0, "steps": 138, "land": 1.8},
+ {"name": "sectStair_4", "kind": "grand", "span": 45.16, "width": 8, "ya": 110, "yb": 128, "rise": 0, "steps": 113, "land": 1.8},
+ {"name": "sectSpan_trial_beast_0", "kind": "chain", "span": 68.263, "width": 3, "ya": 152, "yb": 166, "rise": -1.7066, "steps": 0, "land": 0},
+ {"name": "sectSpan_artifact_alchemy_0", "kind": "chain", "span": 76.043, "width": 3, "ya": 158, "yb": 161.198, "rise": -0.9505, "steps": 0, "land": 0},
+ {"name": "sectSpan_artifact_alchemy_1", "kind": "chain", "span": 76.043, "width": 3, "ya": 161.198, "yb": 172, "rise": -0.9505, "steps": 0, "land": 0},
+ {"name": "sectSpan_innerHigh_artifact_0", "kind": "chain", "span": 112.054, "width": 3, "ya": 128, "yb": 158, "rise": -2.8013, "steps": 0, "land": 0},
+ {"name": "sectSpan_innerHigh_trial_0", "kind": "chain", "span": 84.132, "width": 3, "ya": 128, "yb": 152, "rise": -2.1033, "steps": 0, "land": 0},
+ {"name": "sectSpan_sword_supreme_0", "kind": "stair", "span": 35.536, "width": 3, "ya": 182, "yb": 197.978, "rise": 0, "steps": 100, "land": 1.6},
+ {"name": "sectSpan_sword_supreme_1", "kind": "stair", "span": 35.536, "width": 3, "ya": 197.978, "yb": 213.956, "rise": 0, "steps": 100, "land": 1.6},
+ {"name": "sectSpan_sword_supreme_2", "kind": "stair", "span": 35.536, "width": 3, "ya": 213.956, "yb": 229.934, "rise": 0, "steps": 100, "land": 1.6},
+ {"name": "sectSpan_sword_supreme_3", "kind": "stair", "span": 22.148, "width": 3, "ya": 229.934, "yb": 240, "rise": 0, "steps": 63, "land": 1.6},
+ {"name": "sectSpan_alchemy_supreme_0", "kind": "stair", "span": 40.721, "width": 3, "ya": 172, "yb": 188, "rise": 0, "steps": 100, "land": 1.6},
+ {"name": "sectSpan_alchemy_supreme_1", "kind": "stair", "span": 40.721, "width": 3, "ya": 188, "yb": 204, "rise": 0, "steps": 100, "land": 1.6},
+ {"name": "sectSpan_alchemy_supreme_2", "kind": "stair", "span": 40.721, "width": 3, "ya": 204, "yb": 220, "rise": 0, "steps": 100, "land": 1.6},
+ {"name": "sectSpan_alchemy_supreme_3", "kind": "stair", "span": 50.501, "width": 3, "ya": 220, "yb": 240, "rise": 0, "steps": 125, "land": 1.6},
+ {"name": "sectSpan_beast_sword_0", "kind": "chain", "span": 69.143, "width": 3, "ya": 166, "yb": 166.724, "rise": -0.5762, "steps": 0, "land": 0},
+ {"name": "sectSpan_beast_sword_1", "kind": "chain", "span": 69.143, "width": 3, "ya": 166.724, "yb": 172.057, "rise": -0.5762, "steps": 0, "land": 0},
+ {"name": "sectSpan_beast_sword_2", "kind": "chain", "span": 69.143, "width": 3, "ya": 172.057, "yb": 182, "rise": -0.5762, "steps": 0, "land": 0}
+]}

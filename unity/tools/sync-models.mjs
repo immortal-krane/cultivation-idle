@@ -13,6 +13,8 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
+import { prepareCharacter } from '../../scripts/character-rig.mjs';
+import { preparePerson } from './person-far.mjs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,6 +33,9 @@ for (const m of [
   'buildings/boat', 'buildings/waystone', 'buildings/bambooHouse', 'buildings/wineShop', 'buildings/villageWell',
   // Trees of the Azure Foothills grove, and the marsh's.
   'trees/greenPine', 'trees/greenPineTall', 'trees/tallPine', 'trees/huangshanPine', 'trees/plumBlossom', 'trees/deadTree', 'trees/willow', 'trees/bamboo',
+  // Cloudrest's streets and gardens (Steam): shade trees, maples, and what grows in courtyards and ponds.
+  'trees/roundLeaf', 'trees/roundLeafTall', 'trees/twisted', 'trees/twistedTall', 'trees/redTwisted', 'trees/banyan',
+  'nature/bushFlowers', 'nature/flowersTall', 'nature/lotusPatch', 'nature/mossyBoulder', 'nature/reedClump', 'nature/rock3',
   // Ground cover.
   'nature/bush', 'nature/fern', 'nature/plant', 'nature/flowers', 'nature/rock1', 'nature/rock2', 'nature/pebbles',
   // Companions: the winged tiger (the visual benchmark's stripes) and the cloud fox.
@@ -39,16 +44,31 @@ for (const m of [
   'townsfolk/host', 'townsfolk/teaMaster', 'townsfolk/oldMan', 'townsfolk/townsman', 'townsfolk/townswoman', 'townsfolk/stallholder',
   // Inside the restaurant and the teahouse.
   'furniture/lowTable', 'furniture/cushion', 'furniture/screen', 'furniture/lantern', 'furniture/stove', 'furniture/shelf', 'furniture/plant',
+  // The Cloudrest market district (Steam): the drum tower, and goods and carts for the streets.
+  'buildings/marketTower', 'buildings/barrels', 'buildings/handCart', 'buildings/firewood', 'buildings/grainSacks', 'buildings/crates',
+  'buildings/wineJars', 'buildings/lantern', 'buildings/noticeBoard', 'buildings/incenseBurner', 'buildings/herbRackOutdoor',
   // The marsh benchmark's foe.
   'monsters/marshToad',
 ]) want.add(m);
+// Steam only: art/models/steam/ holds models the web never uses (scripts/build-art.mjs does not walk that
+// folder), such as the world's bridges. The Steam world names what it places in its region files.
+if (existsSync(join(SRC, 'steam'))) for (const f of readdirSync(join(SRC, 'steam'))) if (f.endsWith('.glb')) want.add(`steam/${f.slice(0, -4)}`);
+
+// The Steam crowd (people/<name>): the same townsfolk with a lighter second mesh (person-far.mjs).
+const PEOPLE = {};
+for (const n of ['townsman', 'townswoman', 'oldMan', 'oldWoman', 'porter', 'merchant', 'scholar', 'monk', 'farmer', 'washerwoman', 'stallholder', 'teaMaster',
+  'host', 'auctioneer', 'guard', 'discipleMale', 'discipleFemale', 'sectElder', 'fisherman']) PEOPLE[`people/${n}`] = `townsfolk/${n}`;
+for (const n of ['childBoy', 'childGirl', 'youthMale', 'youthFemale']) PEOPLE[`people/${n}`] = `children/${n}`;
+for (const n of Object.keys(PEOPLE)) want.add(n);
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 let copied = 0;
 let kept = 0;
 const missing = [];
 for (const name of [...want].sort()) {
-  const from = join(SRC, `${name}.glb`);
+  const player = name === 'player-male' || name === 'player-female';
+  if (process.argv.includes('--players-only') && !player) continue;
+  const from = join(SRC, `${PEOPLE[name] ?? name}.glb`);
   if (!existsSync(from)) {
     missing.push(name);
     continue;
@@ -58,11 +78,16 @@ for (const name of [...want].sort()) {
   // An older copy as one .glb goes: two imports of one model would both load.
   rmSync(join(DEST, `${name}.glb`), { force: true });
   rmSync(join(DEST, `${name}.glb.meta`), { force: true });
-  if (existsSync(to) && statSync(to).mtimeMs >= statSync(from).mtimeMs) {
+  const tool = player ? 'player-surface.mjs' : PEOPLE[name] ? 'person-far.mjs' : null;
+  const character = player || PEOPLE[name] || /^(townsfolk|monsters|beasts)\//.test(name);
+  const changed = Math.max(statSync(from).mtimeMs, character ? statSync(join(here, '../../scripts/character-rig.mjs')).mtimeMs : 0, tool ? statSync(join(here, tool)).mtimeMs : 0);
+  if (existsSync(to) && statSync(to).mtimeMs >= changed) {
     kept++;
     continue;
   }
   const doc = await io.read(from);
+  if (character) prepareCharacter(doc, PEOPLE[name] ?? name);
+  if (PEOPLE[name]) preparePerson(doc, name);
   const base = name.split('/').pop();
   doc.getRoot().listTextures().forEach((t, i) => {
     const ext = t.getMimeType() === 'image/jpeg' ? 'jpg' : t.getMimeType() === 'image/webp' ? 'webp' : 'png';
@@ -73,7 +98,7 @@ for (const name of [...want].sort()) {
   copied++;
 }
 // The licence of the third-party models travels with them.
-if (existsSync(join(SRC, 'nature/LICENSE.txt'))) copyFileSync(join(SRC, 'nature/LICENSE.txt'), join(DEST, 'nature/LICENSE.txt'));
+if (!process.argv.includes('--players-only') && existsSync(join(SRC, 'nature/LICENSE.txt'))) copyFileSync(join(SRC, 'nature/LICENSE.txt'), join(DEST, 'nature/LICENSE.txt'));
 console.log(`sync-models: ${copied} copied, ${kept} already there, from ${SRC}`);
 if (missing.length) console.log(`sync-models: not found: ${missing.join(', ')}`);
 const extra = existsSync(DEST) ? readdirSync(DEST) : [];

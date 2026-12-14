@@ -122,6 +122,8 @@ namespace AscendantDao.EditorTools
             l.FindPropertyRelative("lodBias").floatValue = lodBias;
             l.FindPropertyRelative("vSyncCount").intValue = vsync;
             l.FindPropertyRelative("anisotropicTextures").intValue = aniso;
+            // Lower limits split the player's shoulders and stretch the embroidered hem.
+            l.FindPropertyRelative("skinWeights").intValue = (int)SkinWeights.FourBones;
             var tex = l.FindPropertyRelative("globalTextureMipmapLimit") ?? l.FindPropertyRelative("textureQuality");
             if (tex != null) tex.intValue = name == "High" ? 0 : 1;
         }

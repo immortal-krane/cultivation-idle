@@ -22,7 +22,7 @@ namespace AscendantDao.Game
             var step = Vector3.ClampMagnitude(to, speed * Time.deltaTime);
             pos += step;
             RaycastHit hit;
-            if (Physics.Raycast(pos + Vector3.up * groundProbe * 0.5f, Vector3.down, out hit, groundProbe, ~0, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(owner))
+            if (Physics.Raycast(pos + Vector3.up * groundProbe * 0.5f, Vector3.down, out hit, groundProbe, FollowCamera.Solid, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(owner))
                 pos.y = hit.point.y;
             if (dist > 25) pos = want;
             transform.position = pos;

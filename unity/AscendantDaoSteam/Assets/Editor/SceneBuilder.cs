@@ -218,14 +218,14 @@ namespace AscendantDao.EditorTools
             return m;
         }
 
-        static GameObject Model(string path)
+        internal static GameObject Model(string path)
         {
             var go = AssetDatabase.LoadAssetAtPath<GameObject>(Models + path + ".gltf");
             if (go == null) report.Add("missing model " + path);
             return go;
         }
 
-        static Bounds BoundsOf(GameObject instance)
+        internal static Bounds BoundsOf(GameObject instance)
         {
             var rs = instance.GetComponentsInChildren<Renderer>();
             if (rs.Length == 0) return new Bounds(instance.transform.position, Vector3.one);
@@ -235,7 +235,7 @@ namespace AscendantDao.EditorTools
         }
 
         /// <summary>A model stood on a piece's footprint by the web's rule (buildingModels.ts fitBuilding).</summary>
-        static GameObject Building(string model, double x, double y, double z, double rot, double w, double d, double eaves, Transform parent, out Vector3 fitted)
+        internal static GameObject Building(string model, double x, double y, double z, double rot, double w, double d, double eaves, Transform parent, out Vector3 fitted)
         {
             fitted = Vector3.zero;
             var prefab = Model("buildings/" + model);
@@ -275,7 +275,7 @@ namespace AscendantDao.EditorTools
             return root;
         }
 
-        static GameObject Block(string name, Vector3 centre, Vector3 size, float yaw, Material m, Transform parent, bool solid = true)
+        internal static GameObject Block(string name, Vector3 centre, Vector3 size, float yaw, Material m, Transform parent, bool solid = true)
         {
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
@@ -288,7 +288,7 @@ namespace AscendantDao.EditorTools
             return go;
         }
 
-        static Figure Animated(string path, Transform parent, float height, string name)
+        internal static Figure Animated(string path, Transform parent, float height, string name)
         {
             var prefab = Model(path);
             var root = new GameObject(name);
@@ -376,7 +376,7 @@ namespace AscendantDao.EditorTools
             v.sharedProfile = profile;
         }
 
-        static Camera MainCamera(Transform parent)
+        internal static Camera MainCamera(Transform parent)
         {
             var go = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
             go.tag = "MainCamera";

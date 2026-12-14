@@ -1,0 +1,768 @@
+// Build step 3: the Foothills' ground at full detail (docs/STEAM-WORLD-MASTERPLAN.md, section 3), from
+// Assets/World/Regions/foothills.json and the rough world (Built/Rough/heights.bytes and water.json):
+//
+//   1. the rough shape at 4 m, smooth, with ridges worked into the hills (no cones);
+//   2. an erosion pass: rain runs down, cuts gullies and lays the silt in the hollows;
+//   3. the city and towns levelled to the masterplan's heights (the city graded from 8 m at its south
+//      gate to 20 m in the north), eased into the land round them;
+//   4. at 1 m, a fine grain, then the rivers carved to a water level that only falls downstream and sits
+//      below its banks, and the lakes in their basins, with a low lip so water never spills;
+//   5. each tile's water as a mesh in the tile's own scene.
+// Nothing changes within edgeKeep metres of the square's edge, so it still meets the coarse ground beyond.
+using System.Collections.Generic;
+using System.IO;
+using AscendantDao.Crossplay;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace AscendantDao.EditorTools
+{
+    public static partial class FoothillsBuilder
+    {
+        const string Sites = "Assets/World/Regions/foothills.json";
+        const string WaterData = "Assets/World/Built/Rough/water.json";
+        const int G = 4; // metres a sample in the shaping grid
+
+        static JsonValue sectData;
+        static float[] waterAt; // the water's surface over each 1 m sample, or NaN
+        static float[] bankAt;  // 0 to 1: how close to water (riverbanks and lake shores), for the paint
+        static float[] gravelAt; // 0 to 1: beaches and islands, for the paint
+        static Material waterMat;
+
+        static float Ridged(float x, float z, int oct)
+        {
+            float v = 0, a = 0.5f, f = 1, norm = 0;
+            for (int o = 0; o < oct; o++) { v += (1f - Mathf.Abs(Mathf.PerlinNoise(x * f + 13.1f * o, z * f - 7.7f * o) * 2f - 1f)) * a; norm += a; a *= 0.5f; f *= 2.03f; }
+            return v / norm;
+        }
+
+        static float EdgeFade(float x, float z, float keep)
+        {
+            float e = Mathf.Min(Mathf.Min(x - X0, (A1 + 1) * Size - x), Mathf.Min(z - Z0, (B1 + 1) * Size - z));
+            return Mathf.SmoothStep(0, 1, Mathf.Clamp01(e / keep));
+        }
+
+        static float Num(JsonValue o, string key, float def) { var v = o?[key]; return v != null && v.Kind == JsonKind.Number ? (float)v.Number : def; }
+
+        static void Field()
+        {
+            var fh = JsonValue.Parse(File.ReadAllText(Sites));
+            float keep = Num(fh, "edgeKeep", 96);
+            int gw = (FW - 1) / G + 1, gh = (FH - 1) / G + 1;
+            var g = new float[gw * gh];
+            var fade = new float[gw * gh];
+
+            // 1. The rough shape, with ridges worked into the hills.
+            var hl = fh["hills"];
+            float ridge = Num(hl, "ridge", 16), from = Num(hl, "from", 22), full = Num(hl, "full", 90), scale = Num(hl, "scale", 230);
+            for (int j = 0; j < gh; j++)
+                for (int i = 0; i < gw; i++)
+                {
+                    float x = X0 + i * G, z = Z0 + j * G;
+                    float y = RoughAt(x, z);
+                    float f = EdgeFade(x, z, keep);
+                    float hill = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(from, full, y)) * (1 - Wet(x, z)) * f;
+                    y += ridge * hill * (Ridged(x / scale + 3.3f, z / scale - 1.9f, 4) - 0.5f) * 2f;
+                    g[j * gw + i] = y;
+                    fade[j * gw + i] = f * (1 - Wet(x, z));
+                }
+
+            // 2. Erosion: droplets run downhill, take up soil where they speed up, drop it where they slow.
+            var er = fh["erosion"];
+            var before = (float[])g.Clone();
+            float maxCut = Num(er, "maxCut", 6), maxFill = Num(er, "maxFill", 3);
+            Erode(g, fade, gw, gh, (int)Num(er, "drops", 160000), (int)Num(er, "steps", 72), Num(er, "erode", 0.3f), Num(er, "deposit", 0.3f),
+                Num(er, "capacity", 5), Num(er, "inertia", 0.06f), Num(er, "evaporate", 0.015f), Num(er, "gravity", 4));
+            // The change smoothed over its neighbours and held to a few metres, so gullies read as gullies, not holes.
+            var delta = new float[g.Length];
+            for (int j = 1; j < gh - 1; j++)
+                for (int i = 1; i < gw - 1; i++)
+                {
+                    float sum = 0;
+                    for (int b = -1; b <= 1; b++) for (int a = -1; a <= 1; a++) sum += (g[(j + b) * gw + i + a] - before[(j + b) * gw + i + a]) * (a == 0 && b == 0 ? 4 : a == 0 || b == 0 ? 2 : 1);
+                    delta[j * gw + i] = Mathf.Clamp(sum / 16f, -maxCut, maxFill);
+                }
+            for (int k = 0; k < g.Length; k++) g[k] = before[k] + delta[k];
+            float moved = 0, deepest = 0;
+            for (int k = 0; k < g.Length; k++) { float d = g[k] - before[k]; moved += Mathf.Abs(d) * G * G; deepest = Mathf.Min(deepest, d); }
+            report.Add("Erosion: " + (moved / 1000f).ToString("0") + " thousand m3 of soil moved, the deepest gully cut " + (-deepest).ToString("0.0") + " m");
+
+            // 3. The city and towns, levelled to their heights and eased into the land.
+            foreach (var st in fh["sites"].Items)
+            {
+                bool isBox = st["box"] != null && st["box"].Kind == JsonKind.Array;
+                float ease = Num(st, "ease", 120);
+                float e0 = 0, n0 = 0, e1 = 0, n1 = 0, corner = Num(st, "corner", 0), south = Num(st, "south", 0), north = Num(st, "north", 0);
+                float ce = 0, cn = 0, radius = Num(st, "radius", 60), height = Num(st, "height", 10);
+                if (isBox) { var bx = st["box"].Items; e0 = (float)bx[0].Number; n0 = (float)bx[1].Number; e1 = (float)bx[2].Number; n1 = (float)bx[3].Number; }
+                else { ce = (float)st["at"].Items[0].Number; cn = (float)st["at"].Items[1].Number; }
+                float was = isBox ? RoughAt(-(e0 + e1) / 2, -(n0 + n1) / 2) : RoughAt(-ce, -cn);
+                for (int j = 0; j < gh; j++)
+                    for (int i = 0; i < gw; i++)
+                    {
+                        float x = X0 + i * G, z = Z0 + j * G, e = -x, n = -z;
+                        float d, target;
+                        if (isBox)
+                        {
+                            // Distance outside a box with rounded corners; the grade runs south to north.
+                            float hx = (e1 - e0) / 2 - corner, hz = (n1 - n0) / 2 - corner;
+                            float qx = Mathf.Abs(e - (e0 + e1) / 2) - hx, qz = Mathf.Abs(n - (n0 + n1) / 2) - hz;
+                            d = new Vector2(Mathf.Max(qx, 0), Mathf.Max(qz, 0)).magnitude + Mathf.Min(Mathf.Max(qx, qz), 0) - corner;
+                            target = Mathf.Lerp(south, north, Mathf.InverseLerp(n0, n1, n));
+                        }
+                        else { d = Vector2.Distance(new Vector2(e, n), new Vector2(ce, cn)) - radius; target = height; }
+                        if (d >= ease) continue;
+                        float t = d <= 0 ? 0 : Mathf.SmoothStep(0, 1, d / ease);
+                        int k = j * gw + i;
+                        // A little life left on the level ground: a few tens of centimetres, smoothed.
+                        float swell = 0.35f * (Mathf.PerlinNoise(x / 41f + 2.2f, z / 41f + 8.1f) - 0.5f);
+                        g[k] = Mathf.Lerp(target + swell, g[k], t);
+                    }
+                report.Add("  " + st["name"].AsString() + ": levelled to " + (isBox ? south + " m (south) to " + north + " m (north)" : height + " m") + ", from " + was.ToString("0") + " m in the rough world, eased over " + ease + " m");
+            }
+
+            // 4. At 1 m: the shaped ground, smooth, with a grain the 4 m grid cannot hold.
+            var gr = fh["grain"];
+            float broad = Num(gr, "broad", 1.2f), fine = Num(gr, "fine", 0.22f), rockGrain = Num(gr, "rock", 2.5f);
+            field = new float[FW * FH];
+            System.Func<int, int, float> Gs = (i, j) => g[Mathf.Clamp(j, 0, gh - 1) * gw + Mathf.Clamp(i, 0, gw - 1)];
+            for (int gz = 0; gz < FH; gz++)
+                for (int gx = 0; gx < FW; gx++)
+                {
+                    float fi = gx / (float)G, fj = gz / (float)G;
+                    int i = Mathf.FloorToInt(fi), j = Mathf.FloorToInt(fj);
+                    float tx = fi - i, tz = fj - j;
+                    float r0 = CatmullRom(Gs(i - 1, j - 1), Gs(i, j - 1), Gs(i + 1, j - 1), Gs(i + 2, j - 1), tx);
+                    float r1 = CatmullRom(Gs(i - 1, j), Gs(i, j), Gs(i + 1, j), Gs(i + 2, j), tx);
+                    float r2 = CatmullRom(Gs(i - 1, j + 1), Gs(i, j + 1), Gs(i + 1, j + 1), Gs(i + 2, j + 1), tx);
+                    float r3 = CatmullRom(Gs(i - 1, j + 2), Gs(i, j + 2), Gs(i + 1, j + 2), Gs(i + 2, j + 2), tx);
+                    float y = CatmullRom(r0, r1, r2, r3, tz);
+                    float x = X0 + gx, z = Z0 + gz;
+                    float sx = Gs(i + 1, j) - Gs(i - 1, j), sz = Gs(i, j + 1) - Gs(i, j - 1);
+                    float slope = Mathf.Sqrt(sx * sx + sz * sz) / (2 * G);
+                    float steep = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.35f, 0.9f, slope));
+                    y += broad * (Mathf.PerlinNoise(x / 23f + 31.7f, z / 23f + 7.3f) - 0.5f)
+                       + fine * (Mathf.PerlinNoise(x / 4.7f + 1.7f, z / 4.7f - 4.4f) - 0.5f)
+                       + rockGrain * steep * (Ridged(x / 9f, z / 9f, 2) - 0.5f);
+                    field[gz * FW + gx] = y;
+                }
+
+            // 5. The sect's mountain: towers of stone, deep ravines, level tiers.
+            sectData = fh["sect"];
+            Sect(fh["sect"], keep);
+
+            // 6. Water.
+            waterAt = new float[FW * FH];
+            bankAt = new float[FW * FH];
+            gravelAt = new float[FW * FH];
+            for (int k = 0; k < waterAt.Length; k++) waterAt[k] = float.NaN;
+            Water(fh["water"], keep, fh);
+
+            // 7. Roads, bridges, the city's streets and walls, and the temporary buildings on their pads.
+            Layout(fh);
+            AssignKits(fh["layout"]["city"]);
+
+            lo = float.MaxValue; hi = float.MinValue;
+            foreach (var y in field) { lo = Mathf.Min(lo, y); hi = Mathf.Max(hi, y); }
+            foreach (var st in fh["sites"].Items)
+            {
+                bool isBox = st["box"] != null && st["box"].Kind == JsonKind.Array;
+                float e = isBox ? 0 : (float)st["at"].Items[0].Number, n = isBox ? 0 : (float)st["at"].Items[1].Number;
+                report.Add("  " + st["name"].AsString() + (isBox ? " at the plaza" : "") + ": ground now " + F(Mathf.RoundToInt(-e - X0), Mathf.RoundToInt(-n - Z0)).ToString("0.0") + " m");
+            }
+            int steepCount = 0;
+            for (int gz = 1; gz < FH - 1; gz += 2) for (int gx = 1; gx < FW - 1; gx += 2)
+            {
+                float dx = (F(gx + 1, gz) - F(gx - 1, gz)) / 2, dz = (F(gx, gz + 1) - F(gx, gz - 1)) / 2;
+                if (dx * dx + dz * dz > 0.84f * 0.84f) steepCount++;
+            }
+            report.Add("Ground over 40 degrees (a walker cannot climb it): " + (100f * steepCount / ((FW / 2) * (FH / 2))).ToString("0.0") + "% of the square");
+        }
+
+        // ------------------------------------------------------------------ the sect
+
+        static Vector2 EN(JsonValue a) { return new Vector2((float)a.Items[0].Number, (float)a.Items[1].Number); }
+
+        /// <summary>
+        /// The sect's mountain at 1 m. The massif sinks, so each peak stands alone; each peak rises as a tower
+        /// (a level terrace, a sheer band of cliff under it, steep ribbed faces below); the ravines are cut
+        /// deep between them; then the tiers are levelled with short, steep edges for retaining walls.
+        /// </summary>
+        static void Sect(JsonValue sc, float keep)
+        {
+            if (sc == null) return;
+            var mass = new List<Vector2>(); foreach (var p in sc["massif"]["poly"].Items) mass.Add(EN(p));
+            float sink = Num(sc["massif"], "sink", 22), mease = Num(sc["massif"], "ease", 120);
+            float e0 = float.MaxValue, e1 = float.MinValue, n0 = float.MaxValue, n1 = float.MinValue;
+            foreach (var p in mass) { e0 = Mathf.Min(e0, p.x); e1 = Mathf.Max(e1, p.x); n0 = Mathf.Min(n0, p.y); n1 = Mathf.Max(n1, p.y); }
+            int gx0 = Mathf.Max(0, Mathf.FloorToInt(-(e1 + mease) - X0)), gx1 = Mathf.Min(FW - 1, Mathf.CeilToInt(-(e0 - mease) - X0));
+            int gz0 = Mathf.Max(0, Mathf.FloorToInt(-(n1 + mease) - Z0)), gz1 = Mathf.Min(FH - 1, Mathf.CeilToInt(-(n0 - mease) - Z0));
+            var peaks = sc["peaks"].Items; var ravines = sc["ravines"].Items;
+            float highest = 0;
+            for (int gz = gz0; gz <= gz1; gz++)
+                for (int gx = gx0; gx <= gx1; gx++)
+                {
+                    float x = X0 + gx, z = Z0 + gz;
+                    float f = EdgeFade(x, z, keep);
+                    if (f <= 0) continue;
+                    var en = new Vector2(-x, -z);
+                    int k = gz * FW + gx;
+                    float y0 = field[k];
+                    float mask = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-mease * 0.5f, mease * 0.5f, PolyDistance(mass, en)));
+                    // Only high ground sinks (the saddles between peaks), never the valleys at the mountain's foot.
+                    mask *= Mathf.SmoothStep(0, 1, Mathf.InverseLerp(60f, 140f, y0));
+                    float y = y0 - sink * mask;
+                    float ribs = Ridged(en.x / 38f + 4.4f, en.y / 38f - 9.1f, 3) - 0.5f;
+                    for (int pi = 0; pi < peaks.Count; pi++)
+                    {
+                        var pk = peaks[pi];
+                        float terrace = Num(pk, "terrace", 150), r = Num(pk, "radius", 45), cliff = Num(pk, "cliff", 30), face = Num(pk, "face", 1f);
+                        // The tower's outline wanders, so no peak is a cylinder.
+                        float d = Vector2.Distance(en, EN(pk["at"])) + 14f * (Mathf.PerlinNoise(en.x / 43f + pi * 3.1f, en.y / 43f - pi * 1.7f) * 2f - 1f) + 4f * (Mathf.PerlinNoise(en.x / 9f, en.y / 9f) * 2f - 1f);
+                        float band = cliff * (0.5f + 1.0f * Mathf.PerlinNoise(en.x / 21f + pi, en.y / 21f));
+                        float h;
+                        if (d <= r) h = terrace;
+                        else if (d < r + band * 0.22f) h = terrace - (d - r) / 0.22f;
+                        else
+                        {
+                            h = terrace - band - (d - r - band * 0.22f) / face + 14f * ribs;
+                            // Layered stone: the lower faces break into ledges 8 to 12 m apart, as weathered strata do.
+                            float sh = 8f + 4f * Mathf.PerlinNoise(en.x / 57f + pi, en.y / 57f);
+                            float t = h / sh, fl = Mathf.Floor(t);
+                            h = Mathf.Lerp(h, (fl + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.55f, 1f, t - fl))) * sh, 0.7f);
+                        }
+                        y = Mathf.Max(y, h);
+                        var sp = pk["spire"];
+                        var cr = sc["crowns"];
+                        if (sp == null && cr != null)
+                        {
+                            // A crag at the back of the terrace, away from the sect entrance.
+                            var at = EN(pk["at"]); var back = (at - EN(sc["axis"]["from"])).normalized;
+                            var cat = at + back * r * Num(cr, "back", 0.65f);
+                            float lo = (float)cr["rise"].Items[0].Number, hi = (float)cr["rise"].Items[1].Number;
+                            float ctop = terrace + Mathf.Lerp(lo, hi, (pi * 0.618f) % 1f), cr0 = Num(cr, "radius", 15);
+                            float dc = Vector2.Distance(en, cat) + 4f * (Mathf.PerlinNoise(en.x / 13f + pi, en.y / 13f) * 2f - 1f);
+                            if (dc < cr0 * 2.5f) y = Mathf.Max(y, ctop - Mathf.Pow(Mathf.Max(0f, dc) / cr0, 1.5f) * (ctop - terrace + 12f) + 3f * ribs);
+                        }
+                        if (sp != null)
+                        {
+                            float top = Num(sp, "top", terrace + 50), rs = Num(sp, "radius", 30);
+                            float ds = Vector2.Distance(en, EN(sp["at"])) + 6f * (Mathf.PerlinNoise(en.x / 19f, en.y / 19f) * 2f - 1f);
+                            if (ds < rs * 2.2f) y = Mathf.Max(y, top - Mathf.Pow(Mathf.Max(0f, ds) / rs, 1.35f) * (top - terrace + 30f) + 5f * ribs);
+                        }
+                    }
+                    foreach (var rv in ravines)
+                    {
+                        var pts = rv["points"].Items;
+                        float floorW = Num(rv, "floor", 16) * 0.5f, wall = Num(rv, "wall", 0.45f);
+                        float best = float.MaxValue, floorAt = 0;
+                        for (int s = 0; s < pts.Count - 1; s++)
+                        {
+                            Vector2 a = EN(pts[s]), b = EN(pts[s + 1]);
+                            var ab = b - a; float t = Mathf.Clamp01(Vector2.Dot(en - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude));
+                            float dd = Vector2.Distance(en, a + ab * t);
+                            if (dd < best) { best = dd; floorAt = Mathf.Lerp((float)pts[s].Items[2].Number, (float)pts[s + 1].Items[2].Number, t); }
+                        }
+                        best += 3f * (Mathf.PerlinNoise(en.x / 11f, en.y / 11f) * 2f - 1f);
+                        float ry = best < floorW ? floorAt : floorAt + (best - floorW) / wall + 4f * ribs;
+                        y = Mathf.Min(y, ry);
+                    }
+                    // Grain on the new faces: the cliffs are rock, not clay.
+                    float steep = Mathf.SmoothStep(0, 1, Mathf.Abs(y - (y0 - sink * mask)) / 4f);
+                    y += steep * 1.6f * (Ridged(en.x / 7f, en.y / 7f, 2) - 0.5f);
+                    field[k] = Mathf.Lerp(y0, y, f);
+                    highest = Mathf.Max(highest, field[k]);
+                }
+            // The tiers: shelves stepping up the slope, long across it and short along it. Where a shelf is cut
+            // into the hill its edge is a short cliff; where it is built out, an embankment of about 1 in 0.6.
+            var ax = (EN(sc["axis"]["to"]) - EN(sc["axis"]["from"])).normalized; var across = new Vector2(-ax.y, ax.x);
+            foreach (var tr in sc["tiers"].Items)
+            {
+                var at = EN(tr["at"]); float hgt = Num(tr, "height", 80), ra = Num(tr, "across", 60), rl = Num(tr, "along", 40), edge = Num(tr, "edge", 6);
+                float reach = Mathf.Max(ra, rl) + 60f;
+                int ax0 = Mathf.Max(0, Mathf.FloorToInt(-(at.x + reach) - X0)), ax1 = Mathf.Min(FW - 1, Mathf.CeilToInt(-(at.x - reach) - X0));
+                int az0 = Mathf.Max(0, Mathf.FloorToInt(-(at.y + reach) - Z0)), az1 = Mathf.Min(FH - 1, Mathf.CeilToInt(-(at.y - reach) - Z0));
+                float was = 0; int c = 0;
+                for (int gz = az0; gz <= az1; gz++)
+                    for (int gx = ax0; gx <= ax1; gx++)
+                    {
+                        var en = new Vector2(-(X0 + gx), -(Z0 + gz));
+                        var o = en - at;
+                        float u = Vector2.Dot(o, across) / ra, v = Vector2.Dot(o, ax) / rl;
+                        float rr = Mathf.Sqrt(u * u + v * v);
+                        // Distance outside the shelf in metres (roughly), its outline wandering by up to 8 m.
+                        float d = (rr - 1f) * Mathf.Lerp(rl, ra, Mathf.Abs(u) / Mathf.Max(1e-3f, Mathf.Abs(u) + Mathf.Abs(v))) + 8f * (Mathf.PerlinNoise(en.x / 29f, en.y / 29f) * 2f - 1f);
+                        int k = gz * FW + gx;
+                        float ground = field[k];
+                        float band = ground >= hgt ? edge : edge + (0.6f + 0.5f * Mathf.PerlinNoise(en.x / 15f, en.y / 15f)) * (hgt - ground);
+                        if (d > band) continue;
+                        if (d < 0) { was += ground; c++; }
+                        float t = d <= 0 ? 0 : Mathf.SmoothStep(0, 1, d / band);
+                        float level = hgt + 0.25f * (Mathf.PerlinNoise(en.x / 17f, en.y / 17f) - 0.5f);
+                        // Built out: the embankment only ever raises; cut in: the cliff only ever lowers.
+                        float y = Mathf.Lerp(level, ground, t) + (d > 0 ? 2.5f * (Ridged(en.x / 12f, en.y / 12f, 2) - 0.5f) * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t)) : 0f);
+                        field[k] = d <= 0 ? level : (ground < hgt ? Mathf.Max(ground, y) : Mathf.Min(ground, y));
+                    }
+                report.Add("  sect tier, " + tr["name"].AsString() + ": levelled at " + hgt + " m, " + (2 * ra) + " by " + (2 * rl) + " m (the ground there was " + (c > 0 ? was / c : 0).ToString("0") + " m)");
+            }
+            foreach (var pk in peaks)
+                report.Add("  sect peak, " + pk["name"].AsString() + ": terrace at " + Num(pk, "terrace", 0) + " m, " + (2 * Num(pk, "radius", 0)) + " m across, over a cliff of about " + Num(pk, "cliff", 0) + " m");
+            report.Add("  the sect's highest point: " + highest.ToString("0") + " m");
+        }
+
+        // ------------------------------------------------------------------ erosion
+
+        static void Erode(float[] g, float[] mask, int w, int h, int drops, int steps, float erode, float deposit, float capacity, float inertia, float evaporate, float gravity)
+        {
+            var rnd = new System.Random(7);
+            System.Func<float, float, float> Hb = (px, py) =>
+            {
+                int i = (int)px, j = (int)py; float u = px - i, v = py - j;
+                return (g[j * w + i] * (1 - u) + g[j * w + i + 1] * u) * (1 - v) + (g[(j + 1) * w + i] * (1 - u) + g[(j + 1) * w + i + 1] * u) * v;
+            };
+            for (int d = 0; d < drops; d++)
+            {
+                float px = 1 + (float)rnd.NextDouble() * (w - 3), py = 1 + (float)rnd.NextDouble() * (h - 3);
+                float dx = 0, dy = 0, speed = 1, water = 1, sediment = 0;
+                for (int s = 0; s < steps; s++)
+                {
+                    int i = (int)px, j = (int)py; float u = px - i, v = py - j;
+                    int k = j * w + i;
+                    float h00 = g[k], h10 = g[k + 1], h01 = g[k + w], h11 = g[k + w + 1];
+                    float gx = (h10 - h00) * (1 - v) + (h11 - h01) * v, gy = (h01 - h00) * (1 - u) + (h11 - h10) * u;
+                    float hNow = (h00 * (1 - u) + h10 * u) * (1 - v) + (h01 * (1 - u) + h11 * u) * v;
+                    dx = dx * inertia - gx * (1 - inertia); dy = dy * inertia - gy * (1 - inertia);
+                    float len = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (len < 1e-5f) break;
+                    dx /= len; dy /= len;
+                    float nx = px + dx, ny = py + dy;
+                    if (nx < 1 || ny < 1 || nx >= w - 2 || ny >= h - 2) break;
+                    float dh = Hb(nx, ny) - hNow;
+                    float m = mask[k];
+                    float cap = Mathf.Max(-dh * speed * water * capacity, 0.01f);
+                    if (sediment > cap || dh > 0)
+                    {
+                        float amt = dh > 0 ? Mathf.Min(dh, sediment) : (sediment - cap) * deposit;
+                        sediment -= amt;
+                        amt *= m;
+                        g[k] += amt * (1 - u) * (1 - v); g[k + 1] += amt * u * (1 - v); g[k + w] += amt * (1 - u) * v; g[k + w + 1] += amt * u * v;
+                    }
+                    else
+                    {
+                        // Never more than half the drop it is running down, so no cell is dug into a pit.
+                        float amt = Mathf.Min((cap - sediment) * erode, -dh * 0.5f) * m;
+                        g[k] -= amt * (1 - u) * (1 - v); g[k + 1] -= amt * u * (1 - v); g[k + w] -= amt * (1 - u) * v; g[k + w + 1] -= amt * u * v;
+                        sediment += amt;
+                    }
+                    speed = Mathf.Clamp(Mathf.Sqrt(Mathf.Max(0.01f, speed * speed - dh * gravity)), 0.1f, 6f);
+                    water *= 1 - evaporate;
+                    px = nx; py = ny;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ water
+
+        static Vector3 MapToU(float mi, float mj) { return new Vector3(-(mi - ox) * step, 0, (mj - oy) * step); }
+
+        /// <summary>Rivers and lakes carved into the 1 m ground, each with its water's surface.</summary>
+        static void Water(JsonValue cfg, float keep, JsonValue sitesCfg)
+        {
+            if (!File.Exists(WaterData)) { report.Add("No water data (build the rough world again)"); return; }
+            var wd = JsonValue.Parse(File.ReadAllText(WaterData));
+            float bank = Num(cfg, "bank", 10), lip = Num(cfg, "lip", 2.5f), minDepth = Num(cfg, "minDepth", 1.2f), maxDepth = Num(cfg, "maxDepth", 3.5f), fromBank = Num(cfg, "fromBank", 0.8f);
+            float xMin = X0, xMax = (A1 + 1) * Size, zMin = Z0, zMax = (B1 + 1) * Size;
+            int falls = 0;
+
+            foreach (var rv in wd["rivers"].Items)
+            {
+                string id = rv["id"].AsString();
+                var raw = rv["points"].Items;
+                var pts = new List<Vector2>(); var half = new List<float>(); var lvl = new List<float>();
+                foreach (var p in raw)
+                {
+                    var u = MapToU((float)p.Items[0].Number, (float)p.Items[1].Number);
+                    pts.Add(new Vector2(u.x, u.z)); half.Add((float)p.Items[2].Number * step); lvl.Add((float)p.Items[4].Number);
+                }
+                // Only rivers that come into the square.
+                bool inside = false;
+                foreach (var p in pts) if (p.x > xMin - 60 && p.x < xMax + 60 && p.y > zMin - 60 && p.y < zMax + 60) { inside = true; break; }
+                if (!inside) continue;
+                int n = pts.Count;
+                int seed = Mathf.Abs(id.GetHashCode() % 997);
+                // Smooth the half widths a little (the rough world varies them sample to sample).
+                var hw = new float[n];
+                for (int s = 0; s < n; s++) { float sum = 0; int c = 0; for (int q = Mathf.Max(0, s - 4); q <= Mathf.Min(n - 1, s + 4); q++) { sum += half[q]; c++; } hw[s] = Mathf.Max(2.5f, sum / c); }
+                var arc = Arc(pts);
+                // How steep the rough river runs, metres a metre: steep reaches stay straight and narrow.
+                var rough = new float[n];
+                for (int s = 0; s < n; s++) { int a0 = Mathf.Max(0, s - 3), a1 = Mathf.Min(n - 1, s + 3); rough[s] = Mathf.Abs(lvl[a0] - lvl[a1]) / Mathf.Max(1f, arc[a1] - arc[a0]); }
+                // Irregular widths: a river swells and narrows along its course.
+                for (int s = 0; s < n; s++) hw[s] *= 1f + 0.24f * (Mathf.PerlinNoise(arc[s] / 95f + seed, 3.3f) * 2f - 1f);
+                // Bends: a meander worked into the course where it runs gently, none at the square's edge.
+                {
+                    var moved = new List<Vector2>(pts);
+                    float phase = seed * 0.37f;
+                    for (int s = 0; s < n; s++)
+                    {
+                        if (s > 0) phase += 2f * Mathf.PI * (arc[s] - arc[s - 1]) / Mathf.Clamp(hw[s] * 16f, 140f, 460f);
+                        var dir = (pts[Mathf.Min(n - 1, s + 1)] - pts[Mathf.Max(0, s - 1)]).normalized;
+                        float amp = Mathf.Clamp(hw[s] * 0.9f, 3f, 20f) * (1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.015f, 0.05f, rough[s]))) * EdgeFade(pts[s].x, pts[s].y, keep);
+                        moved[s] = pts[s] + new Vector2(-dir.y, dir.x) * amp * Mathf.Sin(phase);
+                    }
+                    pts = moved;
+                    // Bent round each town's middle: where the course passes nearer than its share of the radius,
+                    // it is moved sideways (to the side it already favours) over a reach either way, eased.
+                    float keepOut = Num(sitesCfg["rivers"], "keepOut", 0.5f);
+                    var arcNow = Arc(pts);
+                    foreach (var st in sitesCfg["sites"].Items)
+                    {
+                        if (st["at"] == null) continue;
+                        var c = EN(st["at"]); var cu = new Vector2(-c.x, -c.y);
+                        float rmin = Num(st, "radius", 60) * keepOut;
+                        int m = 0; float best = float.MaxValue;
+                        for (int s = 0; s < n; s++) { float dd = Vector2.Distance(pts[s], cu); if (dd < best) { best = dd; m = s; } }
+                        if (best >= rmin) continue;
+                        var dirm = (pts[Mathf.Min(n - 1, m + 1)] - pts[Mathf.Max(0, m - 1)]).normalized;
+                        var nrm = new Vector2(-dirm.y, dirm.x);
+                        float lateral = Vector2.Dot(pts[m] - cu, nrm);
+                        float push = (rmin - Mathf.Abs(lateral)) * (lateral >= 0 ? 1f : -1f);
+                        float reach = rmin * 3f;
+                        for (int s = 0; s < n; s++)
+                        {
+                            float along = Mathf.Abs(arcNow[s] - arcNow[m]);
+                            if (along >= reach) continue;
+                            pts[s] += nrm * push * (0.5f + 0.5f * Mathf.Cos(Mathf.PI * along / reach));
+                        }
+                        report.Add("    " + id + " bent " + Mathf.Abs(push).ToString("0") + " m aside round the middle of " + st["name"].AsString());
+                    }
+                    // Smooth the course where it was bent, so it curves rather than kinks.
+                    for (int pass = 0; pass < 4; pass++) for (int s = 1; s < n - 1; s++) pts[s] = Vector2.Lerp(pts[s], (pts[s - 1] + pts[s + 1]) * 0.5f, 0.5f);
+                    arc = Arc(pts);
+                }
+                // The level: under the banks on the new ground, never rising downstream.
+                var level = new float[n];
+                var bankLow = new float[n];
+                for (int s = 0; s < n; s++)
+                {
+                    var p = pts[s];
+                    var dir = (pts[Mathf.Min(n - 1, s + 1)] - pts[Mathf.Max(0, s - 1)]).normalized;
+                    var side = new Vector2(-dir.y, dir.x) * (hw[s] + 3f);
+                    bankLow[s] = Mathf.Min(Sample1(p + side), Sample1(p - side));
+                }
+                // A dip in one bank over a short reach (under about 100 m) doesn't lower the river: a raised bank
+                // holds it there. Only ground that stays low does.
+                float last = float.MaxValue;
+                for (int s = 0; s < n; s++)
+                {
+                    float held = float.MinValue;
+                    for (int q = Mathf.Max(0, s - 3); q <= Mathf.Min(n - 1, s + 3); q++) held = Mathf.Max(held, bankLow[q]);
+                    float l = Mathf.Min(lvl[s], held - fromBank);
+                    last = Mathf.Min(last, l);
+                    level[s] = last;
+                }
+                // Gentle where the river is gentle: spread each drop of less than 1 m over the reach before it.
+                // (A drop of 2 m or more across a sample is a fall, and is kept.)
+                for (int pass = 0; pass < 30; pass++)
+                    for (int s = 1; s < n - 1; s++)
+                        if (level[s - 1] - level[s + 1] < 2f) level[s] = Mathf.Max(level[s + 1], Mathf.Min(level[s - 1], (level[s - 1] + level[s] + level[s + 1]) / 3f));
+                for (int s = 1; s < n; s++)
+                {
+                    if (!InSquare(pts[s])) continue;
+                    // A fall: the water dropping 3 m or more within 24 m.
+                    int e = s; while (e < n - 1 && Vector2.Distance(pts[s], pts[e]) < 24f) e++;
+                    float drop = level[s - 1] - level[e];
+                    if (drop >= 3f) { falls++; report.Add("    fall on " + id + ": " + drop.ToString("0.0") + " m at " + (-pts[s].x).ToString("0") + " east, " + (-pts[s].y).ToString("0") + " north"); s = e; }
+                }
+
+                // How fast the water falls at each sample (metres a metre), for a higher bank on steep reaches.
+                var fallRate = new float[n];
+                for (int s = 0; s < n; s++)
+                {
+                    int a0 = Mathf.Max(0, s - 1), a1 = Mathf.Min(n - 1, s + 1);
+                    fallRate[s] = Mathf.Abs(level[a0] - level[a1]) / Mathf.Max(1f, Vector2.Distance(pts[a0], pts[a1]));
+                }
+                // How the course turns (radians a metre, + to the left), smoothed: beaches lie inside the bends.
+                var curv = new float[n];
+                for (int s = 2; s < n - 2; s++)
+                {
+                    var t0 = pts[s] - pts[s - 2]; var t1 = pts[s + 2] - pts[s];
+                    curv[s] = Mathf.DeltaAngle(Mathf.Atan2(t0.y, t0.x) * Mathf.Rad2Deg, Mathf.Atan2(t1.y, t1.x) * Mathf.Rad2Deg) * Mathf.Deg2Rad / Mathf.Max(1f, arc[s + 2] - arc[s - 2]);
+                }
+                for (int pass = 0; pass < 3; pass++) for (int s = 1; s < n - 1; s++) curv[s] = (curv[s - 1] + 2 * curv[s] + curv[s + 1]) / 4f;
+                // Islands: in wide, gentle reaches, now and then a low gravel island.
+                var islands = new List<Vector4>(); // arc at its middle, half length, half width, offset across
+                var rnd = new System.Random(seed);
+                for (int s = 0; s < n; s++)
+                {
+                    if (hw[s] < 13f || rough[s] > 0.008f || fallRate[s] > 0.01f || !InSquare(pts[s]) || EdgeFade(pts[s].x, pts[s].y, keep) < 0.95f) continue;
+                    if (islands.Count > 0 && arc[s] - islands[islands.Count - 1].x < 420f) continue;
+                    if (rnd.NextDouble() > 0.12) continue;
+                    islands.Add(new Vector4(arc[s], Mathf.Clamp(hw[s] * 2.2f, 22f, 60f), hw[s] * 0.32f, (float)(rnd.NextDouble() - 0.5) * hw[s] * 0.3f));
+                }
+
+                // Carve: the bed under the water, the bank back up to the land.
+                var near = new Dictionary<int, RiverHit>();
+                for (int s = 0; s < n - 1; s++)
+                {
+                    Vector2 a = pts[s], b = pts[s + 1];
+                    float reach = Mathf.Max(hw[s], hw[s + 1]) * 1.15f + bank + 40f;
+                    int x0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.x, b.x) - reach - X0)), x1 = Mathf.Min(FW - 1, Mathf.CeilToInt(Mathf.Max(a.x, b.x) + reach - X0));
+                    int z0 = Mathf.Max(0, Mathf.FloorToInt(Mathf.Min(a.y, b.y) - reach - Z0)), z1 = Mathf.Min(FH - 1, Mathf.CeilToInt(Mathf.Max(a.y, b.y) + reach - Z0));
+                    if (x0 > x1 || z0 > z1) continue;
+                    var ab = b - a; float abl = Mathf.Max(1e-6f, ab.sqrMagnitude);
+                    for (int gz = z0; gz <= z1; gz++)
+                        for (int gx = x0; gx <= x1; gx++)
+                        {
+                            var q = new Vector2(X0 + gx, Z0 + gz);
+                            float t = Mathf.Clamp01(Vector2.Dot(q - a, ab) / abl);
+                            float d = Vector2.Distance(q, a + ab * t);
+                            float hwt = Mathf.Lerp(hw[s], hw[s + 1], t);
+                            if (d > hwt * 1.15f + bank + 40f) continue;
+                            int k = gz * FW + gx;
+                            RiverHit cur;
+                            if (near.TryGetValue(k, out cur) && cur.d <= d) continue;
+                            float cross = ab.x * (q - a).y - ab.y * (q - a).x;
+                            near[k] = new RiverHit
+                            {
+                                d = d, lat = cross >= 0 ? d : -d, hw = hwt, wl = Mathf.Lerp(level[s], level[s + 1], t),
+                                arc = Mathf.Lerp(arc[s], arc[s + 1], t), curv = Mathf.Lerp(curv[s], curv[s + 1], t),
+                                steep = Mathf.Max(fallRate[s], fallRate[s + 1])
+                            };
+                        }
+                }
+                int beachCells = 0, islandCells = 0;
+                foreach (var kv in near)
+                {
+                    int k = kv.Key; var h = kv.Value;
+                    int gx = k % FW, gz = k / FW;
+                    float wx = X0 + gx, wz = Z0 + gz;
+                    float ground = field[k], wl = h.wl, hwt = h.hw;
+                    // The edge wanders by a metre or two, so the banks are never ruled lines.
+                    float de = h.d + 1.8f * (Mathf.PerlinNoise(wx / 7.3f + seed, wz / 7.3f) * 2f - 1f) * Mathf.Clamp01(h.d / Mathf.Max(1f, hwt * 0.6f));
+                    float depth = Mathf.Clamp(hwt * 0.12f, minDepth, maxDepth);
+                    bool inner = h.lat * h.curv > 0;
+                    float beachW = inner && hwt > 4f && h.steep < 0.01f ? 3f + 16f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.0015f, 0.008f, Mathf.Abs(h.curv))) : 0f;
+                    // The bank widens with the height it climbs: about 1 in 3 out of a deep cut.
+                    float bw = Mathf.Min(bank + 0.15f * hwt + 2.2f * Mathf.Max(0, ground - wl), bank + 40f);
+                    float x = de - hwt;
+                    if (x > beachW + bw) continue;
+                    float y;
+                    if (x < 0)
+                    {
+                        // The bed: deepest at the outside of a bend, shelving up toward the inside.
+                        float across = de / hwt;
+                        float shelve = inner ? Mathf.Lerp(1f, 0.45f, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.0015f, 0.008f, Mathf.Abs(h.curv)))) : 1f;
+                        y = wl - depth * shelve * (1f - across * across) - 0.25f;
+                    }
+                    else
+                    {
+                        float land = Mathf.Min(ground, Mathf.Lerp(wl - 0.3f, ground, Mathf.SmoothStep(0, 1, (x - beachW) / Mathf.Max(1f, bw))));
+                        float levee;
+                        if (x < beachW) { levee = wl + 0.25f + 0.04f * x; land = Mathf.Min(ground, levee); beachCells++; }
+                        else
+                        {
+                            // Out of the water the shore climbs about 1 in 6 to under a metre above it, then falls away
+                            // as gently: a steady rise distant ground can't lose, a low bank where the land beyond is
+                            // low, and no crest sharp enough to draw a line.
+                            float rise = beachW > 0 ? wl + 0.25f + 0.04f * beachW + 0.16f * (x - beachW) : wl - 0.3f + 0.16f * x;
+                            float top = wl + 0.6f + 1.6f * h.steep - 0.16f * Mathf.Max(0, x - beachW - 8f);
+                            levee = Mathf.Min(rise, top);
+                        }
+                        y = Mathf.Max(land, levee);
+                    }
+                    // An island.
+                    bool dry = false;
+                    foreach (var isl in islands)
+                    {
+                        float u = (h.arc - isl.x) / isl.y, v = (h.lat - isl.w) / isl.z;
+                        float r2 = u * u + v * v;
+                        if (r2 >= 1.4f) continue;
+                        float top = wl + 0.35f + 1.4f * Mathf.Pow(Mathf.Clamp01(1f - r2), 0.6f);
+                        if (r2 < 1f) { y = Mathf.Max(y, top); islandCells++; }
+                        if (r2 < 0.8f) dry = true;
+                        gravelAt[k] = Mathf.Max(gravelAt[k], 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.35f, 0.75f, r2)) * 0.6f);
+                    }
+                    field[k] = y;
+                    if (x < 3f && !dry) waterAt[k] = float.IsNaN(waterAt[k]) ? wl : Mathf.Max(waterAt[k], wl);
+                    if (x >= 0 && x < beachW) gravelAt[k] = Mathf.Max(gravelAt[k], 1f - Mathf.SmoothStep(0, 1, x / Mathf.Max(1f, beachW)) * 0.4f);
+                    bankAt[k] = Mathf.Max(bankAt[k], 1f - Mathf.SmoothStep(0, 1, Mathf.Max(0, x - beachW) / (bw * 0.7f)));
+                }
+                report.Add("  river " + id + ": " + islands.Count + " islands, " + (beachCells / 10000f).ToString("0.00") + " ha of beach on the bends");
+                report.Add("  river " + id + ": water from " + level[FirstIn(pts)].ToString("0.0") + " m to " + level[LastIn(pts)].ToString("0.0") + " m across the square, " + (hw[FirstIn(pts)] * 2).ToString("0") + " to " + (hw[LastIn(pts)] * 2).ToString("0") + " m wide");
+            }
+
+            foreach (var lk in wd["lakes"].Items)
+            {
+                var poly = new List<Vector2>();
+                foreach (var p in lk["poly"].Items) { var u = MapToU((float)p.Items[0].Number, (float)p.Items[1].Number); poly.Add(new Vector2(u.x, u.z)); }
+                poly = CutCorners(poly, 4);
+                // An island, if foothills.json gives the lake one: metres east and north of the lake's middle, and a radius.
+                var lakeIsland = Vector3.zero;
+                var lcfg = cfg?["lakes"]?[lk["id"].AsString()];
+                if (lcfg != null && lcfg["island"] != null)
+                {
+                    Vector2 mid = Vector2.zero; foreach (var p in poly) mid += p; mid /= poly.Count;
+                    var il = lcfg["island"].Items;
+                    lakeIsland = new Vector3(mid.x - (float)il[0].Number, mid.y - (float)il[1].Number, (float)il[2].Number);
+                }
+                float bx0 = float.MaxValue, bx1 = float.MinValue, bz0 = float.MaxValue, bz1 = float.MinValue;
+                foreach (var p in poly) { bx0 = Mathf.Min(bx0, p.x); bx1 = Mathf.Max(bx1, p.x); bz0 = Mathf.Min(bz0, p.y); bz1 = Mathf.Max(bz1, p.y); }
+                if (bx1 < xMin || bx0 > xMax || bz1 < zMin || bz0 > zMax) continue;
+                float level = (float)lk["level"].Number, depth = (float)lk["depth"].Number;
+                // The level sits under the lowest of the shore.
+                // The level sits under most of the shore; the lip closes the few low places (an outlet).
+                var shore = new List<float>();
+                for (int s = 0; s < poly.Count; s++)
+                {
+                    var a = poly[s]; var b = poly[(s + 1) % poly.Count];
+                    for (float t = 0; t < 1; t += 0.1f) shore.Add(Sample1(Vector2.Lerp(a, b, t)));
+                }
+                shore.Sort();
+                float was = level;
+                // A lake on a slope sits on a shelf at the middle of its shore: cut into the ground above, built up below.
+                level = Mathf.Min(level, shore[shore.Count / 2] - 0.5f);
+                const float wide = 70f; // the farthest a shore may reach back, out of a deep basin
+                int x0 = Mathf.Max(0, (int)(bx0 - wide - X0)), x1 = Mathf.Min(FW - 1, (int)(bx1 + wide - X0) + 1);
+                int z0 = Mathf.Max(0, (int)(bz0 - wide - Z0)), z1 = Mathf.Min(FH - 1, (int)(bz1 + wide - Z0) + 1);
+                int cells = 0;
+                for (int gz = z0; gz <= z1; gz++)
+                    for (int gx = x0; gx <= x1; gx++)
+                    {
+                        var q = new Vector2(X0 + gx, Z0 + gz);
+                        // + inside; the rough world's few-cornered outline rounded and given a wandering shore.
+                        float sd = RoundedShore(poly, q);
+                        int k = gz * FW + gx;
+                        float islandTop = float.NaN;
+                        if (lakeIsland.z > 0)
+                        {
+                            float r = Vector2.Distance(q, new Vector2(lakeIsland.x, lakeIsland.y)) + 3f * (Mathf.PerlinNoise(q.x / 9f, q.y / 9f) * 2f - 1f);
+                            if (r < lakeIsland.z) islandTop = level + 0.4f + 1.6f * Mathf.SmoothStep(0, 1, Mathf.Clamp01((lakeIsland.z - r) / 6f));
+                        }
+                        if (!float.IsNaN(islandTop) && sd > 0)
+                        {
+                            field[k] = islandTop;
+                            if (islandTop < level + 0.6f) waterAt[k] = level;
+                            gravelAt[k] = Mathf.Max(gravelAt[k], 1f - Mathf.Clamp01((islandTop - level - 0.4f) / 1.2f));
+                        }
+                        else if (sd > 0)
+                        {
+                            field[k] = Mathf.Min(field[k], level - 0.4f - depth * Mathf.SmoothStep(0, 1, sd / 25f));
+                            waterAt[k] = level; cells++;
+                        }
+                        else if (-sd < lip) { field[k] = float.IsNaN(waterAt[k]) ? level + 0.25f : Mathf.Min(field[k], level + 0.25f); waterAt[k] = level; }
+                        else
+                        {
+                            // The shore widens with the height it climbs or falls, about 1 in 2.5, so a basin or a shelf has slopes, not walls.
+                            float bw = Mathf.Min(bank + 2.5f * Mathf.Abs(field[k] - level), wide);
+                            if (-sd < bw)
+                            {
+                                float shelf = Mathf.Lerp(level + 0.25f, field[k], Mathf.SmoothStep(0, 1, (-sd - lip) / (bw - lip)));
+                                // Never build up across a river already carved here: that would dam it.
+                                field[k] = float.IsNaN(waterAt[k]) && bankAt[k] < 0.5f ? shelf : Mathf.Min(field[k], shelf);
+                            }
+                        }
+                        if (-sd < bank) bankAt[k] = Mathf.Max(bankAt[k], 1f - Mathf.SmoothStep(0, 1, Mathf.Max(0, -sd) / bank));
+                    }
+                if (cells > 0) report.Add("  lake " + lk["id"].AsString() + ": water at " + level.ToString("0.0") + " m (rough world " + was.ToString("0.0") + " m), " + (cells / 10000f).ToString("0.00") + " ha in the square");
+            }
+            report.Add("Falls of more than 3 m in the square: " + falls);
+        }
+
+        sealed class RiverHit { public float d, lat, hw, wl, arc, curv, steep; }
+
+        static float[] Arc(List<Vector2> p)
+        {
+            var a = new float[p.Count];
+            for (int s = 1; s < p.Count; s++) a[s] = a[s - 1] + Vector2.Distance(p[s - 1], p[s]);
+            return a;
+        }
+
+        static bool InSquare(Vector2 p) { return p.x >= X0 && p.x <= (A1 + 1) * Size && p.y >= Z0 && p.y <= (B1 + 1) * Size; }
+        static int FirstIn(List<Vector2> p) { for (int s = 0; s < p.Count; s++) if (InSquare(p[s])) return s; return 0; }
+        static int LastIn(List<Vector2> p) { for (int s = p.Count - 1; s >= 0; s--) if (InSquare(p[s])) return s; return p.Count - 1; }
+
+        static float Sample1(Vector2 p)
+        {
+            if (!InSquare(p)) return RoughAt(p.x, p.y);
+            return F(Mathf.RoundToInt(p.x - X0), Mathf.RoundToInt(p.y - Z0));
+        }
+
+        /// <summary>A shore from a few-cornered outline: the corners cut four times over (round), then bays, headlands and a ragged edge.</summary>
+        static float RoundedShore(List<Vector2> smooth, Vector2 q)
+        {
+            // Two scales: bays and headlands of up to 16 m, and a ragged edge of 4 m.
+            return PolyDistance(smooth, q) + 16f * (Mathf.PerlinNoise(q.x / 61f + 5.1f, q.y / 61f - 2.6f) * 2f - 1f)
+                 + 4f * (Mathf.PerlinNoise(q.x / 13f - 7.7f, q.y / 13f + 1.9f) * 2f - 1f);
+        }
+
+        static List<Vector2> CutCorners(List<Vector2> poly, int times)
+        {
+            for (int t = 0; t < times; t++)
+            {
+                var next = new List<Vector2>();
+                for (int s = 0; s < poly.Count; s++)
+                {
+                    Vector2 a = poly[s], b = poly[(s + 1) % poly.Count];
+                    next.Add(Vector2.Lerp(a, b, 0.25f)); next.Add(Vector2.Lerp(a, b, 0.75f));
+                }
+                poly = next;
+            }
+            return poly;
+        }
+
+        /// <summary>Distance to a polygon's outline, positive inside.</summary>
+        static float PolyDistance(List<Vector2> poly, Vector2 q)
+        {
+            float best = float.MaxValue; bool inside = false;
+            for (int s = 0, r = poly.Count - 1; s < poly.Count; r = s++)
+            {
+                Vector2 a = poly[r], b = poly[s];
+                if ((b.y > q.y) != (a.y > q.y) && q.x < (a.x - b.x) * (q.y - b.y) / (a.y - b.y) + b.x) inside = !inside;
+                var ab = b - a; float t = Mathf.Clamp01(Vector2.Dot(q - a, ab) / Mathf.Max(1e-6f, ab.sqrMagnitude));
+                best = Mathf.Min(best, Vector2.Distance(q, a + ab * t));
+            }
+            return inside ? best : -best;
+        }
+
+        /// <summary>A tile's water: a 1 m grid at the water's surface wherever all four corners are water. In the tile's own scene.</summary>
+        static void WaterTile(int a, int b)
+        {
+            const int C = 1, N = Size / C + 1;
+            int gx0 = a * Size - (int)X0, gz0 = b * Size - (int)Z0;
+            var verts = new List<Vector3>(); var tris = new List<int>();
+            var index = new int[N * N];
+            for (int k = 0; k < index.Length; k++) index[k] = -1;
+            System.Func<int, int, float> L = (p, q) => waterAt[(gz0 + q * C) * FW + gx0 + p * C];
+            for (int q = 0; q < N - 1; q++)
+                for (int p = 0; p < N - 1; p++)
+                {
+                    if (float.IsNaN(L(p, q)) || float.IsNaN(L(p + 1, q)) || float.IsNaN(L(p, q + 1)) || float.IsNaN(L(p + 1, q + 1))) continue;
+                    int[] c = new int[4];
+                    int[,] at = { { p, q }, { p + 1, q }, { p, q + 1 }, { p + 1, q + 1 } };
+                    for (int v = 0; v < 4; v++)
+                    {
+                        int pi = at[v, 0], qi = at[v, 1], id = qi * N + pi;
+                        if (index[id] < 0) { index[id] = verts.Count; verts.Add(new Vector3(a * Size + pi * C, L(pi, qi), b * Size + qi * C)); }
+                        c[v] = index[id];
+                    }
+                    tris.Add(c[0]); tris.Add(c[2]); tris.Add(c[1]); tris.Add(c[1]); tris.Add(c[2]); tris.Add(c[3]);
+                }
+            if (tris.Count == 0) return;
+            var mesh = new Mesh { name = "Water T" + a + "_" + b, indexFormat = IndexFormat.UInt32 };
+            mesh.SetVertices(verts); mesh.SetTriangles(tris, 0);
+            mesh.RecalculateNormals();
+            float up = 0; foreach (var nrm in mesh.normals) up += nrm.y;
+            if (up < 0) { tris.Reverse(); mesh.SetTriangles(tris, 0); mesh.RecalculateNormals(); }
+            mesh.RecalculateBounds();
+            AssetDatabase.CreateAsset(mesh, Out + "Tiles/Water " + a + "_" + b + ".asset");
+            var go = new GameObject("Water", typeof(MeshFilter), typeof(MeshRenderer));
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.GetComponent<MeshRenderer>();
+            r.sharedMaterial = waterMat;
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            go.isStatic = true;
+        }
+    }
+}

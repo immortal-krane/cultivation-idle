@@ -1,0 +1,208 @@
+"""One shared texture for every kit building: each material the kits use gets a square on the sheet,
+painted once (the same procedural paint the town models use, kit.py), and every building's faces point
+into those squares. A street of a hundred buildings then needs one material and one texture, and the
+Unity world builder can merge a whole tile into one draw.
+
+Squares are 256 px (small parts and the door, window and sign pictures, a 1.5 m patch) or 512 px (the
+largest surfaces: walls, roofs, stone, a 3 m patch, about 170 px a metre), as many as fit. A face larger than its patch
+is squeezed into it, which stretches the brushwork a little on long walls and beams.
+
+Material Maker: a PNG at art/steam-materials/<material name>.png replaces that material's baked paint
+(exported from Material Maker's own window; its command-line export crashes on this machine, 1.8).
+"""
+import math
+import os
+
+import bpy
+import numpy as np
+
+import kit
+
+SIZE = 4096  # 16 x 16 squares of 256 px (2048 filled up at 64 materials, 2026-12-12)
+CELL = 256
+GRID = SIZE // CELL
+MARGIN = 6  # pixels kept clear inside each square, so mipmaps don't bleed between squares
+BIG_M, SMALL_M = 3.0, 1.5
+
+
+def is_decal(mat):
+    return any(n.type == 'UVMAP' and n.uv_map == 'detail' for n in mat.node_tree.nodes)
+
+
+def grain(mat):
+    for n in mat.node_tree.nodes:
+        if n.type == 'MAPPING':
+            s = n.inputs['Scale'].default_value
+            if abs(s[1] - 0.4) < 1e-3 and s[0] > 5:
+                return 'Y'
+    return None
+
+
+def areas(objs):
+    """Each material's total face area over all the given objects."""
+    out = {}
+    for o in objs:
+        me = o.data
+        for p in me.polygons:
+            mat = me.materials[p.material_index]
+            out[mat] = out.get(mat, 0.0) + p.area
+    return out
+
+
+def allocate(area):
+    """Give each material a square: pictures and the 14 largest surfaces 512 px, the rest 256 px."""
+    mats = sorted(area, key=lambda m: -area[m])
+    print('ATLAS', len(mats), 'materials,', sum(1 for m in mats if is_decal(m)), 'pictures')
+    surfaces = [m for m in mats if not is_decal(m)]
+    free = GRID * GRID - len(mats)
+    big = surfaces[:max(0, min(len(surfaces), free // 3))]
+    used = np.zeros((GRID, GRID), bool)
+    slots = {}
+
+    def place(mat, n):
+        for j in range(GRID - n + 1):
+            for i in range(GRID - n + 1):
+                if not used[j:j + n, i:i + n].any():
+                    used[j:j + n, i:i + n] = True
+                    slots[mat] = (i * CELL, j * CELL, n * CELL)
+                    return
+        raise RuntimeError(f'the atlas is full: no room for {mat.name}')
+
+    for mat in big:
+        place(mat, 2)
+    for mat in mats:
+        if mat not in slots:
+            place(mat, 1)
+    return slots
+
+
+def bake(slots, path):
+    """Paint every material onto its square of one picture, as the town models' paint is baked."""
+    me = bpy.data.meshes.new('kitAtlasSheet')
+    verts, faces, mats = [], [], []
+    for k, (mat, (px, py, n)) in enumerate(slots.items()):
+        size = BIG_M if n > CELL else SMALL_M
+        ox = (k % 12) * 4.0
+        oz = (k // 12) * 4.0
+        if grain(mat) == 'Y':
+            q = [(0, ox, oz), (0, ox + size, oz), (0, ox + size, oz + size), (0, ox, oz + size)]
+        else:
+            q = [(ox, 0, oz), (ox + size, 0, oz), (ox + size, 0, oz + size), (ox, 0, oz + size)]
+        b = len(verts)
+        verts += q
+        faces.append((b, b + 1, b + 2, b + 3))
+        mats.append(mat)
+    me.from_pydata(verts, [], faces)
+    atlas = me.uv_layers.new(name='atlas')
+    detail = me.uv_layers.new(name='detail')
+    for k, (mat, (px, py, n)) in enumerate(slots.items()):
+        u0, v0, u1, v1 = px / SIZE, py / SIZE, (px + n) / SIZE, (py + n) / SIZE
+        for loop_i, (u, v) in zip(me.polygons[k].loop_indices, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
+            atlas.data[loop_i].uv = (u, v)
+        for loop_i, uv in zip(me.polygons[k].loop_indices, ((0, 0), (1, 0), (1, 1), (0, 1))):
+            detail.data[loop_i].uv = uv
+    for mat in slots:
+        me.materials.append(mat)
+    for k, p in enumerate(me.polygons):
+        p.material_index = k
+    # Each quad faces the camera side the paint expects: -Y for most, +X for timber grained along Y.
+    me.update()
+    for k, p in enumerate(me.polygons):
+        want = (1, 0, 0) if grain(mats[k]) == 'Y' else (0, -1, 0)
+        if sum(a * b for a, b in zip(p.normal, want)) < 0:
+            p.flip()
+    me.update()
+    obj = bpy.data.objects.new('kitAtlasSheet', me)
+    bpy.context.scene.collection.objects.link(obj)
+    me.uv_layers.active = atlas
+    atlas.active_render = True
+
+    scn = bpy.context.scene
+    scn.render.engine = 'CYCLES'
+    scn.cycles.device = 'CPU'
+    img = bpy.data.images.new('kitAtlas', SIZE, SIZE, alpha=False, float_buffer=True)
+    for mat in slots:
+        nt = mat.node_tree
+        node = nt.nodes.get('BAKE') or nt.nodes.new('ShaderNodeTexImage')
+        node.name = 'BAKE'
+        node.image = img
+        nt.nodes.active = node
+    scn.cycles.samples = 4
+    for o in scn.objects:
+        o.select_set(o == obj)
+        if o.type == 'MESH':
+            o.hide_render = o != obj
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'}, margin=MARGIN, use_clear=True)
+    px = np.empty(SIZE * SIZE * 4, np.float32)
+    img.pixels.foreach_get(px)
+    lin = px.reshape(SIZE, SIZE, 4)[..., :3]
+    out = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.clip(lin, 0.0031308, None) ** (1 / 2.4) - 0.055)
+
+    # Material Maker overrides: a PNG named after the material replaces its square.
+    own = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'steam-materials')
+    replaced = []
+    if os.path.isdir(own):
+        for mat, (sx, sy, n) in slots.items():
+            f = os.path.join(own, mat.name + '.png')
+            if os.path.exists(f):
+                src = bpy.data.images.load(f)
+                src.scale(n, n)
+                a = np.empty(n * n * 4, np.float32)
+                src.pixels.foreach_get(a)
+                out[sy:sy + n, sx:sx + n] = a.reshape(n, n, 4)[..., :3]
+                replaced.append(mat.name)
+    pic = kit.picture('kitAtlas_paint', out)
+    pic.filepath_raw = path
+    pic.file_format = 'PNG'
+    pic.save()
+    bpy.data.objects.remove(obj, do_unlink=True)
+    for mat in slots:
+        n = mat.node_tree.nodes.get('BAKE')
+        if n:
+            mat.node_tree.nodes.remove(n)
+    return replaced
+
+
+def remap(obj, slots, shared):
+    """Point every face of `obj` into its material's square, then give it the one shared material."""
+    me = obj.data
+    atlas = me.uv_layers['atlas']
+    detail = me.uv_layers.get('detail')
+    for p in me.polygons:
+        mat = me.materials[p.material_index]
+        sx, sy, n = slots[mat]
+        inner = n - 2 * MARGIN
+        loops = list(p.loop_indices)
+        if is_decal(mat) and detail:
+            uvs = [tuple(detail.data[i].uv) for i in loops]
+        else:
+            patch = BIG_M if n > CELL else SMALL_M
+            raw = [tuple(atlas.data[i].uv) for i in loops]
+            uvs = []
+            us, vs = [r[0] for r in raw], [r[1] for r in raw]
+            spans = []
+            for vals in (us, vs):
+                lo, hi = min(vals), max(vals)
+                span = hi - lo
+                if span <= patch:
+                    base = math.floor(lo / patch) * patch
+                    if hi - base > patch:
+                        base = lo
+                    spans.append((base, patch))
+                else:
+                    spans.append((lo, span))
+            for u, v in raw:
+                uvs.append(((u - spans[0][0]) / spans[0][1], (v - spans[1][0]) / spans[1][1]))
+        for i, (u, v) in zip(loops, uvs):
+            u = min(max(u, 0.0), 1.0)
+            v = min(max(v, 0.0), 1.0)
+            atlas.data[i].uv = ((sx + MARGIN + u * inner) / SIZE, (sy + MARGIN + v * inner) / SIZE)
+    atlas.name = 'UVMap'
+    if me.uv_layers.get('detail'):
+        me.uv_layers.remove(me.uv_layers['detail'])
+    me.materials.clear()
+    me.materials.append(shared)
+    for p in me.polygons:
+        p.material_index = 0
+    me.update()

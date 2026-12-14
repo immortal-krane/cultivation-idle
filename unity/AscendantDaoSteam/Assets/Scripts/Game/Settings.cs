@@ -14,13 +14,20 @@ namespace AscendantDao.Game
         public static float Effects { get { return PlayerPrefs.GetFloat("effects", 0.8f); } set { PlayerPrefs.SetFloat("effects", Mathf.Clamp01(value)); } }
         public static bool Fullscreen { get { return PlayerPrefs.GetInt("fullscreen", 0) == 1; } set { PlayerPrefs.SetInt("fullscreen", value ? 1 : 0); } }
         /// <summary>0: fuller drawing, 1: lighter (QualitySettings levels "High" and "Lighter").</summary>
-        public static int Preset { get { return PlayerPrefs.GetInt("preset", 0); } set { PlayerPrefs.SetInt("preset", Mathf.Clamp(value, 0, 1)); } }
+        public static int Preset { get { return forTest ?? PlayerPrefs.GetInt("preset", 0); } set { if (forTest.HasValue) forTest = Mathf.Clamp(value, 0, 1); else PlayerPrefs.SetInt("preset", Mathf.Clamp(value, 0, 1)); } }
+        static int? forTest;
+        /// <summary>A test's own preset, which leaves the player's choice as it was.</summary>
+        public static void PresetForTest(int preset) { forTest = preset; ApplyPreset(); }
 
         public static void ApplyWindow()
         {
             if (Fullscreen) Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
             else Screen.fullScreenMode = FullScreenMode.Windowed;
         }
+
+        /// <summary>The player's preset from the first frame, whichever scene the game opens in.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
+        static void AtStart() { ApplyPreset(); }
 
         public static void ApplyPreset()
         {

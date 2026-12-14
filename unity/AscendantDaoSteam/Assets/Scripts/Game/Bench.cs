@@ -23,9 +23,11 @@ using UnityEngine.SceneManagement;
 
 namespace AscendantDao.Game
 {
-    public sealed class Bench : MonoBehaviour
+    public sealed partial class Bench : MonoBehaviour
     {
         public static bool Active;
+        /// <summary>-asplayed: the whole screen and the screen's own frame rate, as a player has it.</summary>
+        public static bool AsPlayed;
         static float effectAt = -1;
         readonly List<float> frames = new List<float>();
         string section = "start";
@@ -42,9 +44,11 @@ namespace AscendantDao.Game
         {
             if (!Route.Flag("-autotest") && Route.Arg("-bench") == null) return;
             Active = true;
-            QualitySettings.vSyncCount = 0;
+            AsPlayed = Route.Flag("-asplayed");
+            Settings.PresetForTest(Route.Flag("-lighter") ? 1 : 0); // first: a quality level brings its own vsync
+            QualitySettings.vSyncCount = AsPlayed ? 1 : 0;
+            if (AsPlayed) Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
             Application.targetFrameRate = -1;
-            if (Route.Flag("-lighter")) Settings.Preset = 1; else Settings.Preset = 0;
             var go = new GameObject("Bench");
             DontDestroyOnLoad(go);
             go.AddComponent<Bench>();
@@ -54,6 +58,7 @@ namespace AscendantDao.Game
         {
             outDir = Route.Arg("-out") ?? Path.Combine(Application.persistentDataPath, "bench");
             Directory.CreateDirectory(outDir);
+            WatchSlow();
             Application.logMessageReceived += (msg, trace, type) => { if (type == LogType.Exception || type == LogType.Error) log.AppendLine(type + ": " + msg); };
         }
 
@@ -61,15 +66,20 @@ namespace AscendantDao.Game
         {
             float bootMs = Time.realtimeSinceStartup * 1000f;
             var bench = Route.Arg("-bench");
-            if (bench == "marsh" && SceneManager.GetActiveScene().name != "BlackwindBench")
+            string want = bench == "marsh" ? "BlackwindBench" : bench == "testtile" ? "TestTile" : bench == "foothills" || bench == "soak" ? "Foothills" : bench == "kitstreet" ? "KitStreet" : null;
+            if (want != null && SceneManager.GetActiveScene().name != want)
             {
-                var load = SceneManager.LoadSceneAsync("BlackwindBench");
+                var load = SceneManager.LoadSceneAsync(want);
                 while (!load.isDone) yield return null;
             }
             yield return null;
             firstFrameMs = Time.realtimeSinceStartup * 1000f;
             Note("cold entry: first frame " + firstFrameMs.ToString("0") + " ms after start (" + bootMs.ToString("0") + " ms before scripts)");
             if (bench == "marsh") yield return Marsh();
+            else if (bench == "testtile") yield return TestTileRun();
+            else if (bench == "foothills") yield return FoothillsRun();
+            else if (bench == "soak") yield return Soak();
+            else if (bench == "kitstreet") yield return KitStreetRun();
             else yield return Walk();
             Write();
             Application.Quit();
@@ -77,6 +87,7 @@ namespace AscendantDao.Game
 
         void Update()
         {
+            SlowFrame();
             float ms = Time.unscaledDeltaTime * 1000f;
             if (Time.frameCount < 3) return;
             frames.Add(ms);
@@ -321,18 +332,21 @@ namespace AscendantDao.Game
             sb.AppendLine("- When: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture));
             sb.AppendLine("- Card: " + SystemInfo.graphicsDeviceName + " (" + SystemInfo.graphicsDeviceType + ", " + SystemInfo.graphicsMemorySize + " MB)");
             sb.AppendLine("- CPU: " + SystemInfo.processorType + ", " + SystemInfo.systemMemorySize + " MB");
-            sb.AppendLine("- Window: " + Screen.width + "x" + Screen.height + ", preset " + QualitySettings.names[QualitySettings.GetQualityLevel()] + ", vsync off, no frame cap");
+            sb.AppendLine("- Window: " + Screen.width + "x" + Screen.height + ", preset " + QualitySettings.names[QualitySettings.GetQualityLevel()] + ", " + Screen.fullScreenMode + (AsPlayed ? ", at the screen's own rate (" + Screen.currentResolution.refreshRateRatio.value.ToString("0", CultureInfo.InvariantCulture) + " Hz)" : ", vsync off, no frame cap"));
             sb.AppendLine("- First use of the combat effect: " + (firstEffectMs < 0 ? "not seen" : firstEffectMs.ToString("0.0") + " ms frame"));
             sb.AppendLine();
             sb.AppendLine("| Part | Frames |");
             sb.AppendLine("| --- | --- |");
             sb.AppendLine("| All | " + Stats(frames) + " |");
+            sb.AppendLine("| All, the game's own work (not waiting for Windows to show the last picture) | " + Stats(ownWork) + " |");
             foreach (var kv in bySection) sb.AppendLine("| " + kv.Key + " | " + Stats(kv.Value) + " |");
             sb.AppendLine();
             sb.AppendLine("## Log");
             sb.AppendLine();
             sb.AppendLine("```");
             sb.Append(log);
+            sb.AppendLine();
+            if (slowCount == 0) sb.AppendLine("No frame over " + SlowMs + " ms."); else sb.Append(slow);
             sb.AppendLine("```");
             File.WriteAllText(Path.Combine(outDir, "frametimes.md"), sb.ToString());
             var raw = new StringBuilder();

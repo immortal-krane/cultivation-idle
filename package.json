@@ -57,7 +57,7 @@
     "updates": "node scripts/updates.mjs",
     "doctor": "npx react-doctor@latest",
     "progression": "vitest run scripts/progression-report.test.ts --mode progression",
-    "shared": "vitest run scripts/export-shared.test.ts --mode shared",
+    "shared": "vitest run scripts/export-shared.test.ts scripts/export-walkland.test.ts --mode shared",
     "crossplay": "vitest run scripts/crossplay-check.test.ts --mode crossplay"
   },
   "dependencies": {

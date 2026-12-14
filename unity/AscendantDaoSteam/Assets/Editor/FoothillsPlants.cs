@@ -1,0 +1,231 @@
+// The planting plan (FoothillsGarden.cs) into the tiles: the plant models with quieter greens, garden paths in
+// setts, and grass as terrain details on the bare ground of every tile.
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace AscendantDao.EditorTools
+{
+    public static partial class FoothillsBuilder
+    {
+        sealed class PlantModel { public Bounds box; public List<Mesh> meshes = new List<Mesh>(); public List<Transform> places = new List<Transform>(); public List<Material[]> mats = new List<Material[]>(); }
+
+        const string PlantMats = "Assets/World/Materials/Plants/";
+        static readonly Dictionary<string, PlantModel> plantModels = new Dictionary<string, PlantModel>();
+        static bool[] grassOff; // 1 m cells where no grass grows: under buildings, walls, garden paths and ponds
+        static DetailPrototype[] grassKinds;
+
+        static PlantModel PlantOf(string name)
+        {
+            PlantModel m;
+            if (plantModels.TryGetValue(name, out m)) return m;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (name == "trees/blossom" || name == "trees/wisteriaBloom" ? "trees/twisted" : name) + ".gltf");
+            if (asset == null) { report.Add("    missing plant model " + name + " (run unity/tools/sync-models.mjs)"); plantModels[name] = null; return null; }
+            m = new PlantModel(); bool first = true;
+            System.IO.Directory.CreateDirectory(PlantMats);
+            foreach (var mf in asset.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var r = mf.GetComponent<MeshRenderer>(); if (r == null || mf.sharedMesh == null) continue;
+                if (first) { m.box = r.bounds; first = false; } else m.box.Encapsulate(r.bounds);
+                m.meshes.Add(mf.sharedMesh); m.places.Add(mf.transform);
+                var own = r.sharedMaterials; var mats = new Material[own.Length];
+                for (int i = 0; i < own.Length; i++) mats[i] = PlantMaterial(name, own[i]);
+                m.mats.Add(mats);
+            }
+            plantModels[name] = m;
+            return m;
+        }
+
+        /// <summary>A plant's own material, its leaves' bright green brought down to the city's quieter colours.</summary>
+        static Material PlantMaterial(string model, Material src)
+        {
+            if (src == null || !src.HasProperty("baseColorFactor") || model.StartsWith("buildings/")) return src;
+            string path = PlantMats + model.Substring(model.LastIndexOf('/') + 1) + " " + src.name + ".mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(src); AssetDatabase.CreateAsset(m, path); } else { m.shader = src.shader; m.CopyPropertiesFromMaterial(src); }
+            string hex;
+            if (src.name.StartsWith("Leaves") && LeafColours.TryGetValue(model, out hex))
+            {
+                // Their own leaf pictures are one flat colour: kept as a shape only, and the colour given here.
+                Color c; ColorUtility.TryParseHtmlString(hex, out c);
+                m.SetColor("baseColorFactor", c);
+                m.SetTexture("baseColorTexture", LeafShape(src.GetTexture("baseColorTexture")));
+            }
+            if (model == "trees/huangshanPine") m.SetColor("baseColorFactor", new Color(0.93f, 0.97f, 0.68f)); // its painted needles are blue-green
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        static readonly Dictionary<string, string> LeafColours = new Dictionary<string, string>
+        {
+            { "trees/roundLeaf", "#6f8a4c" }, { "trees/roundLeafTall", "#65824a" }, { "trees/twisted", "#7a8f52" }, { "trees/twistedTall", "#7a8f52" },
+            { "trees/greenPine", "#587a55" }, { "trees/greenPineTall", "#51714f" },
+            { "trees/redTwisted", "#9c4632" }, { "trees/blossom", "#e6b6bf" }, { "trees/wisteriaBloom", "#a795c2" },
+        };
+
+        /// <summary>A leaf picture's outline with its colour taken out, its small copies keeping as much leaf as the full one.</summary>
+        static Texture2D LeafShape(Texture src)
+        {
+            string from = AssetDatabase.GetAssetPath(src), to = PlantMats + System.IO.Path.GetFileNameWithoutExtension(from) + " shape.png";
+            if (!System.IO.File.Exists(to))
+            {
+                var t = new Texture2D(2, 2, TextureFormat.RGBA32, false); t.LoadImage(System.IO.File.ReadAllBytes(from));
+                var px = t.GetPixels32(); for (int i = 0; i < px.Length; i++) px[i] = new Color32(255, 255, 255, px[i].a);
+                t.SetPixels32(px); System.IO.File.WriteAllBytes(to, t.EncodeToPNG()); Object.DestroyImmediate(t);
+                AssetDatabase.ImportAsset(to);
+                var ti = (TextureImporter)AssetImporter.GetAtPath(to);
+                ti.maxTextureSize = 1024; ti.mipmapEnabled = true; ti.mipMapsPreserveCoverage = true; ti.alphaTestReferenceValue = 0.2f; ti.textureCompression = TextureImporterCompression.CompressedHQ;
+                ti.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(to);
+        }
+
+        /// <summary>The plants and garden paths of one tile (its pots, ponds and kerbs go in with the street props).</summary>
+        static void GardenTile(int a, int b)
+        {
+            GameObject root = null;
+            foreach (var p in plants)
+            {
+                if (!InTile(new Vector2(p.at.x, p.at.z), a, b)) continue;
+                var m = PlantOf(p.model); if (m == null || m.meshes.Count == 0) continue;
+                if (root == null) root = new GameObject("Plants");
+                var go = new GameObject(p.model.Substring(p.model.LastIndexOf('/') + 1)); go.transform.SetParent(root.transform, false);
+                float s = p.height / Mathf.Max(0.01f, m.box.size.y);
+                go.transform.SetPositionAndRotation(p.at, Quaternion.Euler(0, p.yaw, 0)); go.transform.localScale = Vector3.one * s;
+                bool tall = p.height > 2f; var rs = new List<Renderer>();
+                for (int i = 0; i < m.meshes.Count; i++)
+                {
+                    var c = new GameObject("mesh", typeof(MeshFilter), typeof(MeshRenderer)); c.transform.SetParent(go.transform, false);
+                    var src = m.places[i];
+                    // The model's own middle stays on the spot (a tree's trunk); its lowest point goes to the ground.
+                    c.transform.localPosition = src.position - Vector3.up * m.box.min.y; c.transform.localRotation = src.rotation; c.transform.localScale = src.lossyScale;
+                    c.GetComponent<MeshFilter>().sharedMesh = m.meshes[i];
+                    var r = c.GetComponent<MeshRenderer>(); r.sharedMaterials = m.mats[i]; r.shadowCastingMode = p.height > 0.9f ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                    rs.Add(r);
+                }
+                var g = go.AddComponent<LODGroup>(); g.SetLODs(new[] { new LOD(tall ? 0.014f : 0.016f, rs.ToArray()) }); g.RecalculateBounds();
+                if (tall || p.model == "nature/rock3")
+                {
+                    var col = go.AddComponent<CapsuleCollider>();
+                    col.radius = (p.model == "trees/bamboo" ? 0.15f : tall && p.model.StartsWith("trees/") ? 0.28f : 0.8f) / s;
+                    col.height = Mathf.Min(p.height, 3f) / s; col.center = new Vector3(0, col.height * 0.5f, 0);
+                }
+            }
+            Material setts;
+            if (!mmMats.TryGetValue("mm_alleyPaving", out setts)) return;
+            GameObject paths = null; int n = 0;
+            foreach (var g in gardenPaths)
+            {
+                n++;
+                if (!InTile(g.pts[0], a, b)) continue;
+                if (paths == null) { paths = new GameObject("Garden paths"); paths.isStatic = true; }
+                Ribbon(paths.transform, "garden " + n, g.pts, g.half, 0.03f, 2f, setts);
+            }
+        }
+
+        // ------------------------------------------------------------------ grass
+
+        static void GrassMask()
+        {
+            grassOff = new bool[FW * FH];
+            foreach (var f in feet) MaskFoot(f, 0.35f);
+            foreach (var f in fences) MaskFoot(f, 0.1f);
+            foreach (var f in walls) MaskFoot(f, 0.2f);
+            foreach (var k in kitPicks)
+            {
+                float hw, hd, walk; PickSize(k, out hw, out hd, out walk);
+                MaskBox(k.f.c, FwdOf(k.yaw), hw, 0, hd + walk);
+            }
+            foreach (var g in gardenPaths) foreach (var p in g.pts) MaskBox(p, new Vector2(0, 1), g.half, -g.half, g.half);
+            foreach (var d in dress) MaskBox(new Vector2(d.at.x, d.at.z), FwdOf(d.yaw), d.v.w * 0.42f, -d.v.d * 0.42f, d.v.d * 0.42f);
+        }
+
+        static void MaskFoot(Foot f, float grow) { MaskBox(f.c, Az(f.yaw), f.d * 0.5f + grow, -f.w * 0.5f - grow, f.w * 0.5f + grow); }
+
+        static void MaskBox(Vector2 c, Vector2 fwd, float halfAcross, float from, float to)
+        {
+            var side = new Vector2(fwd.y, -fwd.x);
+            for (float x = -halfAcross; x <= halfAcross + 0.01f; x += 0.5f) for (float z = from; z <= to + 0.01f; z += 0.5f) { var p = c + side * x + fwd * z; grassOff[Cell(p.x, p.y)] = true; }
+        }
+
+        /// <summary>The grass tufts as terrain details: their blades lit as the ground is (normals up), darker at the root.</summary>
+        static void GrassKinds()
+        {
+            grassKinds = null;
+            plantModels.Clear();
+            if (PropVariant("grassA") == null) return;
+            var ramp = new Texture2D(4, 32, TextureFormat.RGBA32, true) { name = "Grass blade shade", wrapMode = TextureWrapMode.Clamp };
+            for (int j = 0; j < 32; j++) for (int i = 0; i < 4; i++) { float v = Mathf.Min(1f, Mathf.Lerp(0.74f, 1.12f, j / 31f)); ramp.SetPixel(i, j, new Color(v, v, v * 0.94f, 1)); }
+            ramp.Apply(true); AssetDatabase.CreateAsset(ramp, Out + "Grass shade.asset");
+            var list = new List<DetailPrototype>(); string[] names = { "grassA", "grassB" }; // the lush grass and the drier meadow
+            for (int k = 0; k < 2; k++)
+            {
+                Mesh src = null; foreach (var mf in PropVariant(names[k]).asset.GetComponentsInChildren<MeshFilter>(true)) src = mf.sharedMesh;
+                var v = src.vertices; var nrm = new Vector3[v.Length]; var uv = new Vector2[v.Length];
+                for (int i = 0; i < v.Length; i++) { nrm[i] = Vector3.up; uv[i] = new Vector2(0.5f, Mathf.Clamp01(v[i].y / src.bounds.max.y)); }
+                var mesh = new Mesh { name = names[k], vertices = v, normals = nrm, uv = uv, triangles = src.triangles }; mesh.RecalculateBounds();
+                AssetDatabase.CreateAsset(mesh, Out + names[k] + " mesh.asset");
+                Color c; ColorUtility.TryParseHtmlString(LayerColours[k], out c);
+                var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = names[k], enableInstancing = true };
+                mat.SetTexture("_BaseMap", ramp); mat.SetColor("_BaseColor", c); mat.SetFloat("_Smoothness", 0f); mat.SetFloat("_Cull", 0f);
+                mat.SetFloat("_SpecularHighlights", 0f); mat.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); mat.SetFloat("_EnvironmentReflections", 0f); mat.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+                // Drawn after the solid world and left out of its depth, so the ink pass draws no line round every blade.
+                mat.SetFloat("_ZWrite", 0f); mat.renderQueue = 2510;
+                AssetDatabase.CreateAsset(mat, Out + names[k] + ".mat");
+                var go = new GameObject(names[k], typeof(MeshFilter), typeof(MeshRenderer)); go.GetComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.GetComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off;
+                var prefab = PrefabUtility.SaveAsPrefabAsset(go, Out + names[k] + ".prefab"); Object.DestroyImmediate(go);
+                list.Add(new DetailPrototype { prototype = prefab, usePrototypeMesh = true, renderMode = DetailRenderMode.VertexLit, useInstancing = true, minWidth = 0.8f, maxWidth = 1.5f, minHeight = 0.7f, maxHeight = 1.3f, noiseSpread = 0.2f, healthyColor = Color.white, dryColor = Color.white, density = 1f, alignToGround = 0.6f });
+            }
+            grassKinds = list.ToArray();
+        }
+
+        static void GrassTile(Terrain t, int a, int b)
+        {
+            if (grassKinds == null || grassOff == null) return;
+            var data = t.terrainData;
+            int n = (int)Size, gx0 = (int)(a * Size) - (int)X0, gz0 = (int)(b * Size) - (int)Z0;
+            data.SetDetailResolution(n, 32);
+            data.SetDetailScatterMode(DetailScatterMode.InstanceCountMode);
+            data.detailPrototypes = grassKinds;
+            var lush = new int[n, n]; var dry = new int[n, n];
+            for (int z = 0; z < n; z++)
+                for (int x = 0; x < n; x++)
+                {
+                    // A cell reaches to the next samples: none of its corners may be road, building or water.
+                    int gx = Mathf.Clamp(gx0 + x, 1, FW - 3), gz = Mathf.Clamp(gz0 + z, 1, FH - 3); bool open = true;
+                    for (int q = 0; q < 4 && open; q++) { int k = (gz + q / 2) * FW + gx + q % 2; open = !grassOff[k] && soilAt[k] <= 0.3f && roadAt[k] <= 0.2f && float.IsNaN(waterAt[k]); }
+                    if (!open) continue;
+                    var w = Paint(gx, gz); float green = w[0] + w[1];
+                    if (green < 0.55f) continue;
+                    var p = new Vector2(X0 + gx, Z0 + gz);
+                    int count = Mathf.Clamp(Mathf.RoundToInt(Mathf.PerlinNoise(p.x / 7f + 103f, p.y / 7f + 108f) * 3.4f * green + Hash01(p, 21) * 0.9f - 0.55f), 0, 3);
+                    if (Hash01(p, 22) < w[1] * 0.9f) dry[z, x] = count; else lush[z, x] = count;
+                }
+            data.SetDetailLayer(0, 0, 0, lush); data.SetDetailLayer(0, 0, 1, dry);
+            t.detailObjectDistance = 55f; t.detailObjectDensity = 1f;
+            EditorUtility.SetDirty(data);
+        }
+
+        /// <summary>The kit materials Unity makes itself: a pond's still water (and the grass, if a tuft is ever placed as a prop).</summary>
+        static Material OwnMaterial(string name)
+        {
+            System.IO.Directory.CreateDirectory(MMDir + "own");
+            string path = MMDir + "own/" + name + ".mat"; bool crop = name.StartsWith("own_crop_"), paddy = name == "own_paddyWater", water = paddy || name == "own_pondWater";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m == null) { m = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(m, path); }
+            Color c; ColorUtility.TryParseHtmlString(crop ? "#" + name.Substring(9) : paddy ? "#4c5f55" : water ? "#2f4843" : "#66843f", out c);
+            m.SetColor("_BaseColor", c); m.SetFloat("_Smoothness", water ? 0.9f : 0f);
+            if (crop)
+            {
+                // As the grass: darker at the root, both sides seen, no shine, and out of the depth the ink lines are drawn from.
+                m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(Out + "Grass shade.asset")); m.SetFloat("_Cull", 0f); m.doubleSidedGI = true;
+                m.SetFloat("_SpecularHighlights", 0f); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); m.SetFloat("_EnvironmentReflections", 0f); m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            }
+            EditorUtility.SetDirty(m);
+            mmMats[name] = m;
+            return m;
+        }
+    }
+}

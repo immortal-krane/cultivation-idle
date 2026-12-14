@@ -1,0 +1,1077 @@
+{
+  "about": "The Azure Foothills at full detail (docs/STEAM-WORLD-MASTERPLAN.md, section 3, build step 3). Read by Editor/FoothillsBuilder.cs. Positions are metres east and north of Cloudrest's plaza; heights in metres. Each site is levelled to its height (the city graded from its south to its north) and eased into the land over 'ease' metres. The sect's tiers come from the rough world (mortal.json shelves).",
+  "edgeKeep": 96,
+  "hills": {
+    "ridge": 16,
+    "from": 22,
+    "full": 90,
+    "scale": 230
+  },
+  "erosion": {
+    "drops": 160000,
+    "steps": 72,
+    "erode": 0.3,
+    "deposit": 0.3,
+    "capacity": 5,
+    "inertia": 0.06,
+    "evaporate": 0.015,
+    "gravity": 4
+  },
+  "grain": {
+    "broad": 1.2,
+    "fine": 0.22,
+    "rock": 2.5
+  },
+  "sites": [
+    {
+      "id": "city",
+      "name": "Cloudrest City",
+      "box": [
+        -270,
+        -230,
+        270,
+        230
+      ],
+      "corner": 40,
+      "south": 36,
+      "north": 48,
+      "ease": 170,
+      "why": "masterplan 8 to 20 m; raised with the rough world (43 m here), keeping the 12 m rise from the south gate to the north"
+    },
+    {
+      "id": "riverside",
+      "name": "Riverside town",
+      "at": [
+        -540,
+        -220
+      ],
+      "radius": 95,
+      "height": 16,
+      "ease": 120,
+      "why": "masterplan 5 m; the Azure River runs at 14 m beside it, so the town stands 2 m above it"
+    },
+    {
+      "id": "merchant",
+      "name": "Merchant town",
+      "at": [
+        640,
+        -40
+      ],
+      "radius": 95,
+      "height": 42,
+      "ease": 170,
+      "why": "masterplan 6 m; the rough ground is 45 m round it; kept below the city middle, low on the east side"
+    },
+    {
+      "id": "farming",
+      "name": "Farming village",
+      "at": [
+        -20,
+        -640
+      ],
+      "radius": 85,
+      "height": 27,
+      "ease": 130,
+      "why": "masterplan 4 m; Cloud Stream runs at 24 m beside it, so the fields sit just above it"
+    },
+    {
+      "id": "hunter",
+      "name": "Hunter village",
+      "at": [
+        -760,
+        640
+      ],
+      "radius": 70,
+      "height": 55,
+      "ease": 120,
+      "why": "masterplan 70 m; set above the 42 m countryside round it, by the spire forest"
+    },
+    {
+      "id": "mountainVillage",
+      "name": "Mountain village",
+      "at": [
+        470,
+        520
+      ],
+      "radius": 70,
+      "height": 46,
+      "ease": 110,
+      "why": "masterplan 30 m; kept under the sect entrance (50 m) at the foot of the sect road"
+    },
+    {
+      "id": "mining",
+      "name": "Mining hamlet",
+      "at": [
+        1060,
+        320
+      ],
+      "radius": 55,
+      "height": 50,
+      "ease": 100,
+      "why": "masterplan 35 m; the rough ground is 47 m under the crags"
+    }
+  ],
+  "water": {
+    "bank": 10,
+    "lip": 2.5,
+    "minDepth": 1.2,
+    "maxDepth": 3.5,
+    "fromBank": 0.8,
+    "lakes": {
+      "jadeMirrorLake": {
+        "island": [
+          25,
+          20,
+          16
+        ],
+        "why": "for the island pavilion"
+      }
+    }
+  },
+  "sect": {
+    "about": "The Azure Cloud Sword Sect's mountain (masterplan 3), sculpted after erosion. Peaks rise as stone towers: a level terrace on top for its halls with a crag rising at its back, a sheer band of cliff under it, then steep ribbed faces to the ground. Between them the massif sinks and the ravines are cut deep. The tiers climb the slope as stepped shelves, long across the slope and short along it, with short cliffs or retaining walls between them. Positions as for the sites; heights in metres.",
+    "massif": {
+      "poly": [
+        [
+          400,
+          1408
+        ],
+        [
+          1440,
+          1488
+        ],
+        [
+          1520,
+          848
+        ],
+        [
+          1120,
+          480
+        ],
+        [
+          688,
+          528
+        ],
+        [
+          480,
+          848
+        ]
+      ],
+      "why": "the rough world's sectMassif outline",
+      "sink": 30,
+      "ease": 120
+    },
+    "peaks": [
+      {
+        "id": "supreme",
+        "name": "Supreme Peak",
+        "at": [
+          928,
+          1216
+        ],
+        "terrace": 240,
+        "radius": 53,
+        "cliff": 72,
+        "face": 0.7,
+        "spire": {
+          "at": [
+            968,
+            1282
+          ],
+          "top": 305,
+          "radius": 34
+        }
+      },
+      {
+        "id": "sword",
+        "name": "Sword Peak",
+        "at": [
+          1110,
+          1330
+        ],
+        "terrace": 182,
+        "radius": 41,
+        "cliff": 60,
+        "face": 0.7
+      },
+      {
+        "id": "alchemy",
+        "name": "Alchemy Peak",
+        "at": [
+          736,
+          1312
+        ],
+        "terrace": 172,
+        "radius": 41,
+        "cliff": 54,
+        "face": 0.7
+      },
+      {
+        "id": "beast",
+        "name": "Beast Peak",
+        "at": [
+          1150,
+          1040
+        ],
+        "terrace": 166,
+        "radius": 42,
+        "cliff": 51,
+        "face": 0.7,
+        "why": "50 m west of the rough world's peak, so the whole tower clears the square's edge strip"
+      },
+      {
+        "id": "trial",
+        "name": "Trial Peak",
+        "at": [
+          1040,
+          976
+        ],
+        "terrace": 152,
+        "radius": 39,
+        "cliff": 48,
+        "face": 0.7
+      },
+      {
+        "id": "artifact",
+        "name": "Artifact Peak",
+        "at": [
+          688,
+          1088
+        ],
+        "terrace": 158,
+        "radius": 41,
+        "cliff": 51,
+        "face": 0.7
+      },
+      {
+        "id": "abandoned",
+        "name": "the abandoned sect's spur",
+        "at": [
+          464,
+          1344
+        ],
+        "terrace": 136,
+        "radius": 34,
+        "cliff": 39,
+        "face": 0.85
+      }
+    ],
+    "ravines": [
+      {
+        "id": "north",
+        "points": [
+          [
+            928,
+            1328,
+            150
+          ],
+          [
+            928,
+            1456,
+            98
+          ],
+          [
+            944,
+            1536,
+            60
+          ]
+        ],
+        "floor": 16,
+        "wall": 0.45
+      },
+      {
+        "id": "east",
+        "points": [
+          [
+            1056,
+            1184,
+            150
+          ],
+          [
+            1232,
+            1200,
+            104
+          ],
+          [
+            1280,
+            1150,
+            70
+          ]
+        ],
+        "floor": 16,
+        "wall": 0.45
+      },
+      {
+        "id": "cloud",
+        "why": "Cloud Stream's head, between the Trial and Beast peaks",
+        "points": [
+          [
+            1056,
+            1088,
+            140
+          ],
+          [
+            1120,
+            928,
+            96
+          ],
+          [
+            1120,
+            768,
+            62
+          ]
+        ],
+        "floor": 20,
+        "wall": 0.5
+      },
+      {
+        "id": "west",
+        "points": [
+          [
+            816,
+            1200,
+            152
+          ],
+          [
+            608,
+            1216,
+            104
+          ],
+          [
+            432,
+            1152,
+            64
+          ]
+        ],
+        "floor": 16,
+        "wall": 0.45
+      },
+      {
+        "id": "halls",
+        "why": "between the Artifact Peak and the inner sect",
+        "points": [
+          [
+            760,
+            1010,
+            128
+          ],
+          [
+            640,
+            1000,
+            92
+          ],
+          [
+            540,
+            960,
+            62
+          ]
+        ],
+        "floor": 12,
+        "wall": 0.5
+      }
+    ],
+    "tiers": [
+      {
+        "id": "entrance",
+        "name": "the sect entrance",
+        "at": [
+          624,
+          640
+        ],
+        "height": 50,
+        "across": 70,
+        "along": 45,
+        "edge": 6
+      },
+      {
+        "id": "outerLow",
+        "name": "the outer sect, lower shelf",
+        "at": [
+          630,
+          715
+        ],
+        "height": 64,
+        "across": 95,
+        "along": 42,
+        "edge": 6
+      },
+      {
+        "id": "outerMid",
+        "name": "the outer sect, middle shelf",
+        "at": [
+          712,
+          782
+        ],
+        "height": 76,
+        "across": 92,
+        "along": 44,
+        "edge": 6
+      },
+      {
+        "id": "outerHigh",
+        "name": "the outer sect, upper shelf",
+        "at": [
+          700,
+          872
+        ],
+        "height": 88,
+        "across": 80,
+        "along": 42,
+        "edge": 6
+      },
+      {
+        "id": "inner",
+        "name": "the inner sect",
+        "at": [
+          800,
+          952
+        ],
+        "height": 110,
+        "across": 88,
+        "along": 56,
+        "edge": 6
+      },
+      {
+        "id": "innerHigh",
+        "name": "the inner sect, upper court",
+        "at": [
+          860,
+          1046
+        ],
+        "height": 128,
+        "across": 62,
+        "along": 40,
+        "edge": 6
+      }
+    ],
+    "crowns": {
+      "rise": [
+        26,
+        44
+      ],
+      "radius": 15,
+      "back": 0.65,
+      "why": "a crag at the back of each peak's terrace, away from the sect entrance, so no peak reads as a flat stump; the Supreme Peak has its spire instead"
+    },
+    "axis": {
+      "from": [
+        624,
+        640
+      ],
+      "to": [
+        928,
+        1216
+      ],
+      "why": "the sect climbs this way: tiers are long across it"
+    },
+    "tiersWhy": "Heights within the masterplan's ranges (outer 70-100, inner 110-150) but kept near the ground, so shelves are cut into the slope more than built out; set left and right of the axis so the climb winds.",
+    "skyBridges": [
+      [
+        "trial",
+        "beast"
+      ],
+      [
+        "artifact",
+        "alchemy"
+      ],
+      [
+        "innerHigh",
+        "artifact"
+      ],
+      [
+        "innerHigh",
+        "trial"
+      ],
+      [
+        "supreme",
+        "sword"
+      ],
+      [
+        "supreme",
+        "alchemy"
+      ],
+      [
+        "sword",
+        "beast"
+      ]
+    ]
+  },
+  "rivers": {
+    "keepOut": 0.5,
+    "why": "a river is bent round each town's middle: never nearer its centre than this share of its radius"
+  },
+  "roads": {
+    "about": "Roads (masterplan 3): each finds its way between its points over the finished ground, keeping under its kind's steepest grade where it can and avoiding water, cliffs and the inside of the city; then its bed is cut and filled to an even grade, level across. Where it crosses water it is a bridge. Points are metres east and north of the plaza.",
+    "kinds": {
+      "imperial": {
+        "width": 8,
+        "grade": 0.083
+      },
+      "avenue": {
+        "width": 10,
+        "grade": 0.083
+      },
+      "street": {
+        "width": 6,
+        "grade": 0.125
+      },
+      "country": {
+        "width": 4,
+        "grade": 0.125
+      },
+      "mountain": {
+        "width": 5,
+        "grade": 0.167
+      },
+      "lane": {
+        "width": 2.5,
+        "grade": 0.2
+      }
+    },
+    "list": [
+      {
+        "id": "willowmere",
+        "name": "the Willowmere road",
+        "kind": "imperial",
+        "points": [
+          [
+            -270,
+            0
+          ],
+          [
+            -540,
+            -220
+          ],
+          [
+            -1280,
+            -470
+          ]
+        ]
+      },
+      {
+        "id": "redDust",
+        "name": "the Red Dust road",
+        "kind": "imperial",
+        "points": [
+          [
+            270,
+            0
+          ],
+          [
+            640,
+            -40
+          ],
+          [
+            1280,
+            -230
+          ]
+        ]
+      },
+      {
+        "id": "blackwind",
+        "name": "the Blackwind road",
+        "kind": "country",
+        "points": [
+          [
+            0,
+            -230
+          ],
+          [
+            -20,
+            -640
+          ],
+          [
+            -240,
+            -1024
+          ]
+        ]
+      },
+      {
+        "id": "soulValley",
+        "name": "the Soul Valley road",
+        "kind": "country",
+        "points": [
+          [
+            0,
+            230
+          ],
+          [
+            -760,
+            640
+          ],
+          [
+            -1280,
+            1150
+          ]
+        ]
+      },
+      {
+        "id": "frostpeak",
+        "name": "the Frostpeak road",
+        "kind": "mountain",
+        "points": [
+          [
+            0,
+            230
+          ],
+          [
+            250,
+            600
+          ],
+          [
+            250,
+            1100
+          ],
+          [
+            200,
+            1536
+          ]
+        ]
+      },
+      {
+        "id": "sectRoad",
+        "name": "the sect road",
+        "kind": "mountain",
+        "points": [
+          [
+            250,
+            560
+          ],
+          [
+            470,
+            520
+          ],
+          [
+            624,
+            640
+          ]
+        ]
+      },
+      {
+        "id": "riversideFarm",
+        "name": "riverside to the farming village",
+        "kind": "country",
+        "points": [
+          [
+            -540,
+            -220
+          ],
+          [
+            -20,
+            -640
+          ]
+        ]
+      },
+      {
+        "id": "farmMerchant",
+        "name": "the farming village to the merchant town",
+        "kind": "country",
+        "points": [
+          [
+            -20,
+            -640
+          ],
+          [
+            640,
+            -40
+          ]
+        ]
+      },
+      {
+        "id": "merchantMountain",
+        "name": "the merchant town to the mountain village",
+        "kind": "country",
+        "points": [
+          [
+            640,
+            -40
+          ],
+          [
+            470,
+            520
+          ]
+        ]
+      },
+      {
+        "id": "miningRoad",
+        "name": "the mining road",
+        "kind": "country",
+        "points": [
+          [
+            640,
+            -40
+          ],
+          [
+            1060,
+            320
+          ]
+        ]
+      },
+      {
+        "id": "hunterRiverside",
+        "name": "the hunter village to the riverside town",
+        "kind": "country",
+        "points": [
+          [
+            -760,
+            640
+          ],
+          [
+            -540,
+            -220
+          ]
+        ]
+      },
+      {
+        "id": "jadeMirrorPath",
+        "name": "the path to Jade Mirror Lake",
+        "kind": "lane",
+        "points": [
+          [
+            -760,
+            640
+          ],
+          [
+            -900,
+            1150
+          ]
+        ]
+      },
+      {
+        "id": "avenueNS",
+        "name": "the north-south avenue",
+        "kind": "avenue",
+        "straight": true,
+        "points": [
+          [
+            0,
+            -236
+          ],
+          [
+            0,
+            127
+          ]
+        ],
+        "why": "ends at the governor's gate on the north main street"
+      },
+      {
+        "id": "avenueEW",
+        "name": "the east-west avenue",
+        "kind": "avenue",
+        "straight": true,
+        "points": [
+          [
+            -276,
+            0
+          ],
+          [
+            276,
+            0
+          ]
+        ]
+      },
+      {
+        "id": "avenueNorth",
+        "name": "the north gate's street",
+        "kind": "avenue",
+        "straight": true,
+        "points": [
+          [
+            0,
+            236
+          ],
+          [
+            0,
+            213
+          ]
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "about": "Temporary building footprints (masterplan 3 counts), to check scale and layout before the Blender kits: boxes to the building standard (3.6 m bays, 3.2 m house storeys, 4 m hall storeys) with a pitched roof, along the streets, on the sect's shelves and terraces, and a few farmhouses in the country. Each stands on a small levelled pad.",
+    "city": {
+      "count": 227,
+      "arena": {
+        "at": [
+          -198,
+          168
+        ],
+        "radius": 30
+      },
+      "wall": {
+        "height": 9,
+        "thick": 5,
+        "gate": 14,
+        "tower": 11
+      },
+      "about": "Cloudrest as an old walled city (owner's review 2026-12-12): the road inside the wall (lines 0 and 4), two main streets each way (1 and 3) and the avenues (2) cut it into sixteen wards; each ward is one quarter (FoothillsCity.cs WardDistrict). Lanes wind through the wards to walled courtyard compounds; shops front the avenues and main streets, inns the east-west avenue. The avenues cross in the market square under a drum tower. count is the masterplan's figure, for the report.",
+      "lines": {
+        "e": [
+          -256,
+          -140,
+          0,
+          140,
+          256
+        ],
+        "n": [
+          -216,
+          -120,
+          0,
+          120,
+          216
+        ]
+      },
+      "square": [
+        -60,
+        -48,
+        60,
+        48
+      ],
+      "government": [
+        -62,
+        126,
+        62,
+        210
+      ],
+      "pagoda": [
+        -205,
+        60
+      ],
+      "array": [
+        -100,
+        75
+      ],
+      "yards": [
+        {
+          "kind": "barracks",
+          "rect": [
+            11,
+            -212,
+            59,
+            -174
+          ]
+        },
+        {
+          "kind": "post",
+          "rect": [
+            179,
+            -46,
+            231,
+            -6
+          ]
+        },
+        {
+          "kind": "caravan",
+          "rect": [
+            -231,
+            -46,
+            -179,
+            -6
+          ]
+        }
+      ],
+      "wards": [
+        {
+          "name": "Dyers' Quarter",
+          "landmark": "dyeYard"
+        },
+        {
+          "name": "Willow Well Ward",
+          "landmark": "well"
+        },
+        {
+          "name": "South Gate Ward",
+          "landmark": "tower"
+        },
+        {
+          "name": "Lotus Pond Ward",
+          "landmark": "pavilion"
+        },
+        {
+          "name": "Smiths' Quarter",
+          "landmark": "chimney"
+        },
+        {
+          "name": "Earth God Ward",
+          "landmark": "shrine"
+        },
+        {
+          "name": "Lantern Row",
+          "landmark": "tower"
+        },
+        {
+          "name": "Silk Ward",
+          "landmark": "hall"
+        },
+        {
+          "name": "Sword Ward",
+          "landmark": "pavilion"
+        },
+        {
+          "name": "Scholars' Ward",
+          "landmark": "hall"
+        },
+        {
+          "name": "Jade Ward",
+          "landmark": "shrine"
+        },
+        {
+          "name": "Plum Garden Ward",
+          "landmark": "pavilion"
+        },
+        {
+          "name": "Cauldron Ward",
+          "landmark": "chimney"
+        },
+        {
+          "name": "Pagoda Ward",
+          "landmark": "well"
+        },
+        {
+          "name": "Crane Ward",
+          "landmark": "pavilion"
+        },
+        {
+          "name": "Cloud Stream Ward",
+          "landmark": "tower"
+        }
+      ],
+      "wardsWhy": "indexed south to north, west to east (row j, column i: j*4+i); each ward gets one landmark seen from its lanes",
+      "materialReview": true,
+      "materialReviewWhy": "Two kit buildings near the bench avenue wear the Material Maker plaster, dark timber and roof tiles beside an unchanged twin (FoothillsKits.cs MaterialReview).",
+      "kitDistrict": { "from": [-140, -120], "to": [140, 120], "buildings": "everywhere", "buildingsWhy": "owner's review 2026-12-12: no plain boxes beside finished houses. People and street dressing keep to the district", "why": "the market district: the four wards round the plaza, built from the Blender kits as the city's quality benchmark" },
+      "suburbs": {
+        "from": 22,
+        "to": 230,
+        "why": "Watabou references: every walled town lives along the roads beyond its gates"
+      },
+      "bastionEvery": 90
+    },
+    "towns": [
+      {
+        "site": "riverside",
+        "count": 42,
+        "streets": 4,
+        "form": "bank"
+      },
+      {
+        "site": "merchant",
+        "count": 38,
+        "streets": 4
+      },
+      {
+        "site": "farming",
+        "count": 22,
+        "streets": 3,
+        "form": "cluster"
+      },
+      {
+        "site": "hunter",
+        "count": 19,
+        "streets": 3
+      },
+      {
+        "site": "mountainVillage",
+        "count": 20,
+        "streets": 3,
+        "form": "gate"
+      },
+      {
+        "site": "mining",
+        "count": 12,
+        "streets": 2,
+        "form": "line"
+      }
+    ],
+    "sect": [
+      {
+        "tier": "entrance",
+        "count": 10
+      },
+      {
+        "tier": "outerLow",
+        "count": 13
+      },
+      {
+        "tier": "outerMid",
+        "count": 14
+      },
+      {
+        "tier": "outerHigh",
+        "count": 13
+      },
+      {
+        "tier": "inner",
+        "count": 16
+      },
+      {
+        "tier": "innerHigh",
+        "count": 10
+      },
+      {
+        "peak": "supreme",
+        "count": 14
+      },
+      {
+        "peak": "sword",
+        "count": 7
+      },
+      {
+        "peak": "alchemy",
+        "count": 7
+      },
+      {
+        "peak": "beast",
+        "count": 6
+      },
+      {
+        "peak": "trial",
+        "count": 6
+      },
+      {
+        "peak": "artifact",
+        "count": 6
+      },
+      {
+        "peak": "abandoned",
+        "count": 5
+      }
+    ],
+    "stair": {
+      "width": 8,
+      "points": [
+        [
+          624,
+          640
+        ],
+        [
+          630,
+          715
+        ],
+        [
+          712,
+          782
+        ],
+        [
+          700,
+          872
+        ],
+        [
+          800,
+          952
+        ],
+        [
+          860,
+          1046
+        ],
+        [
+          905,
+          1172
+        ]
+      ],
+      "why": "the grand stair from the gate to the Supreme Peak: marked on the ground now; stairs are models later"
+    },
+    "countryside": 32
+  }
+}

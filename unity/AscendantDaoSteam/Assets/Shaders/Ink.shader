@@ -50,7 +50,11 @@ Shader "AscendantDao/Ink"
                 float gy = -bl - 2 * b - br + tl + 2 * t + tr;
                 float edge = length(float2(gx, gy));
                 float far = _ProjectionParams.z;
-                float line_ = smoothstep(0.12, 0.35, edge) * (1 - smoothstep(70.0, 190.0, c)) * step(c, far * 0.98);
+                // A step in log distance of J reads as an edge of about 4J. Within a few metres, a 3 to 9% jump is a line
+                // (a figure against a wall). From 5 m out only a jump of about a fifth to a third is: buildings
+                // and real ridges keep their line, the low swells of rolling ground don't draw cracks over it.
+                float soft = smoothstep(5.0, 25.0, c);
+                float line_ = smoothstep(lerp(0.18, 0.8, soft), lerp(0.45, 1.3, soft), edge) * (1 - smoothstep(70.0, 190.0, c)) * step(c, far * 0.98);
                 float2 px = floor(uv * _ScreenParams.xy);
                 float n = frac(sin(dot(px, float2(12.9898, 78.233))) * 43758.5453);
                 float vignette = smoothstep(0.35, 0.95, distance(uv, float2(0.5, 0.5)));

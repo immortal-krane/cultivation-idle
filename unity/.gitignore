@@ -34,3 +34,7 @@ AscendantDaoSteam/Assets/Scenes.meta
 
 # The Unity MCP bridge is an editor tool; manifest.json fetches it from its git URL.
 AscendantDaoSteam/Packages/com.coplaydev.unity-mcp/
+
+# Built by WorldBuilder from Assets/World/ (world.json and Regions/), never edited by hand
+AscendantDaoSteam/Assets/World/Built/
+AscendantDaoSteam/Assets/World/Built.meta

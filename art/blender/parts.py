@@ -273,7 +273,8 @@ SIDES = {'F': 0, 'R': 1, 'B': 2, 'L': 3}
 
 
 def roof(m, half, top, z_eave, z_top, mats, sides='FBLR', at=(0, 0), turn=0, lift=0.25, curve=1.4, cover='tile',
-         row_gap=0.36, tile_r=0.09, tile_len=0.5, ridge_r=0.1, thick=0.06, courses=5, step=0.07, horns=True, lapped=True, horn=1.0):
+         row_gap=0.36, tile_r=0.09, tile_len=0.5, ridge_r=0.1, thick=0.06, courses=5, step=0.07, horns=True, lapped=True, horn=1.0,
+         ornate=False):
     """A roof of up to four slopes, sweeping up at the corners.
 
     `half` is half its width and half its depth at the eaves, `top` the same where the slopes end at
@@ -283,6 +284,8 @@ def roof(m, half, top, z_eave, z_top, mats, sides='FBLR', at=(0, 0), turn=0, lif
     laid in `courses` lapping layers). `mats` comes from tile_mats or plain_mats. `lapped` steps each
     round tile over the next; a big roof seen from far off can do without, at half the triangles.
     `horn` scales the upturned ends of the ridges, for a roof much smaller than a building's.
+    `ornate` gives a plain-sloped roof (cover 'courses', for a tile texture) a tiled roof's ridges: the tiled
+    corner ridges curling up past the eave and the upturned horns at the ridge ends.
     Returns the height of the roof's underside at a distance out from the middle, for the walls."""
     Rx, Ry = half
     tx, ty = top
@@ -376,7 +379,7 @@ def roof(m, half, top, z_eave, z_top, mats, sides='FBLR', at=(0, 0), turn=0, lif
 
             segs = max(3, round((hip(0) - hip(1)).length / 0.45))
             stations = []
-            if tiled:
+            if tiled or ornate:
                 for q in range(segs):
                     ta, tb = 0.02 + 0.98 * q / segs, 0.02 + 0.98 * (q + 1) / segs
                     stations.append((hip(ta), ridge_r * 0.84))
@@ -393,11 +396,11 @@ def roof(m, half, top, z_eave, z_top, mats, sides='FBLR', at=(0, 0), turn=0, lif
     # The ridge along the top: between two slopes, or capping a lean-to where it meets its wall.
     two = ('F' in sides and 'B' in sides, 'L' in sides and 'R' in sides)
     if tiled or cover == 'courses':
-        rad = ridge_r * (1.35 if tiled else 1.6)
+        rad = ridge_r * (1.35 if (tiled or ornate) else 1.6)
         if two[0] and tx > 0.3 and ty < 0.3:
-            _ridge(m, base, tx, z_top + 0.05, rad, mats['ridge'], horns and tiled, horn)
+            _ridge(m, base, tx, z_top + 0.05, rad, mats['ridge'], horns and (tiled or ornate), horn)
         elif two[1] and ty > 0.3 and tx < 0.3:
-            _ridge(m, base @ rot_z(90), ty, z_top + 0.05, rad, mats['ridge'], horns and tiled, horn)
+            _ridge(m, base @ rot_z(90), ty, z_top + 0.05, rad, mats['ridge'], horns and (tiled or ornate), horn)
         elif sides in ('F', 'B', 'L', 'R') and tiled:
             k = SIDES[sides]
             a = tx if k % 2 == 0 else ty

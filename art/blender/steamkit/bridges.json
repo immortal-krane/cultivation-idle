@@ -1,0 +1,7 @@
+{"bridges": [
+ {"name": "bridge_avenueEW", "span": 40, "width": 11, "ya": 31.84, "yb": 29.728, "rise": 1.6, "bed": 22.6, "water": 24.3},
+ {"name": "bridge_cityEW0", "span": 48, "width": 6, "ya": 27.987, "yb": 28.718, "rise": 1.6, "bed": 22.6, "water": 24.3},
+ {"name": "bridge_cityEW1", "span": 38, "width": 7, "ya": 29.784, "yb": 27.031, "rise": 1.6, "bed": 22.8, "water": 24.3},
+ {"name": "bridge_cityNS4a", "span": 72.6, "width": 6, "ya": 26.668, "yb": 32.262, "rise": 0, "bed": 22.6, "water": 24.3},
+ {"name": "bridge_cityNS4b", "span": 80.6, "width": 6, "ya": 32.262, "yb": 30.181, "rise": 0, "bed": 22.7, "water": 24.3}
+]}

@@ -98,6 +98,19 @@ static class Program
             if (v["name"].AsString() == "large currency")
                 Check("large currency text", JsNumber.Format(JsNumber.Parse(v["expect"]["json"].AsString())), v["expect"]["json"].AsString());
 
+        // The Steam world's ground: the web walk's land, carried on past its edge, as the website draws it.
+        foreach (var r in Read(vectors, "walkLand.json").Items)
+        {
+            var land = new WalkLand { seed = (int)r["seed"].Number, amp = r["amp"].Number, scale = r["scale"].Number, terrace = r["terrace"].Number };
+            foreach (var p in r["points"].Items)
+            {
+                double x = p["x"].Number, z = p["z"].Number;
+                double hill = land.Hill(x, z), terraced = land.Terraced(x, z);
+                bool same = Math.Abs(hill - p["hill"].Number) < 1e-9 && Math.Abs(terraced - p["terraced"].Number) < 1e-9;
+                Check("walkLand " + r["id"].AsString() + " " + x + "," + z, same ? "same" : hill + " " + terraced, same ? "same" : p["hill"].Number + " " + p["terraced"].Number);
+            }
+        }
+
         Console.WriteLine(passed + " passed, " + failed + " failed");
         return failed == 0 ? 0 : 1;
     }

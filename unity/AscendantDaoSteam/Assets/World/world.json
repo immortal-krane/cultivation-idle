@@ -1,0 +1,9 @@
+{
+  "note": "The Steam Mortal World: one connected land, cut into square ground tiles that load as you walk. Built by WorldBuilder (Assets/Editor/WorldBuilder.cs) into Assets/World/Built/, which git ignores. Coordinates are the web walk's metres (x east, z south) from Cloudrest's market square; Unity mirrors x (Unity x = -web x), as SceneBuilder does.",
+  "tile": 256,
+  "heightmap": 257,
+  "splatmap": 256,
+  "groundBase": -20,
+  "groundRange": 420,
+  "regions": ["azureFoothills"]
+}
