@@ -56,6 +56,7 @@ namespace AscendantDao.EditorTools
         /// <summary>In a bush, or against a trunk.</summary>
         static bool ByPlant(Vector2 p, float r, object but = null)
         {
+            if (ByWild(p, r)) return true;
             foreach (var g in plants)
             {
                 float x = g.at.x - p.x, z = g.at.z - p.y; if (x * x + z * z > (r + 0.9f) * (r + 0.9f) || ReferenceEquals(g, but)) continue; // the wide part first: most are nowhere near

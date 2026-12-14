@@ -271,6 +271,37 @@ and vats, the Teleportation Array. No plain box is left inside the city wall.
 - `FoothillsFields.cs` merges crops, rice and fences into one mesh a field or yard. Keep their vertex formats plain floats: bytes and half floats glow white in the built game, though not in the editor.
 - Check with the menu item "Check the villages" (`unity/out/village-check.txt`) and the bench's village stretch (`Bench.Villages.cs`).
 
+## The wild land (`Assets/Editor/FoothillsWilds.cs`, `FoothillsWildsDraw.cs`, `Assets/Scripts/Game/Wilds.cs`)
+
+- **Planned** at the end of `Gardens()`, the same every build: pine woods north and on the hills,
+  broadleaf in the lowlands, bamboo groves, blossom near water, ferns and bushes on the wood's floor,
+  flowers in the meadows, reeds and stones on the banks, lotus on still water, and the stone needles of
+  the spire forest by the hunter village. It keeps clear of roads, buildings, yards, fields, bridges and
+  the sect's terraces. Woods go on 896 m past the square so its edge is not a line.
+- **A list, not objects.** `Wilds.bytes` holds every plant; the always-loaded scene holds it, so far woods
+  show over tiles that are not loaded.
+- **Near** (20 to 70 m by kind; 0.6 of that on Lighter) the real model, many in one call. **Beyond**, and for
+  every shadow, a flat picture of it, two triangles each: `WildFar.shader`, baked at each world build from the
+  models themselves, 8 sides by 3 heights (`unity/out/wild-pictures.png`). Lighter thins them past 220 m.
+- Trunks and stones near the cultivator are solid (a pool of 48). People's walks ask `ByWild`.
+- A new plant: one line in `wildKinds` (at most 32) and a place in `PlanWilds`.
+- **Never borrow passes** (`UsePass`) from URP's Lit in a shader with its own material values. The first rock
+  shader did, and the AMD driver crashed at the same spot on the sect climb twice; with its own passes it does not.
+- Look and measure: `AscendantDao.exe -bench wilds -out <dir>` (a minute and a half); `-bench foothills` includes it.
+
+## The horizon (`Assets/Editor/FoothillsFar.cs`, `Assets/Shaders/FarLand.shader`)
+
+- The rest of the Mortal World past the square, and the square's own coarse ground until a tile comes in, share one
+  material. No picture: each point carries its ground colour, how wooded it is, the height its snow starts at and how
+  dark its rock is; the shader adds rock by slope, cracks, painted woods and snow that lies only where it can.
+- `FarAt(x, z)` is the height of the land anywhere. Outside the square it is the rough world with ridges and gullies
+  worked into the mountains; they fade to nothing at the square's edge, so the two meet.
+- Points are 8 m apart within a kilometre of the square, 16 m to 4 km, then 32 m. Pieces hang a skirt over the joins.
+- Frostpeak's range has snow from about 225 m; Soul Valley's needles are dark; sand, the Highlands, lava and ash keep
+  the rough world's colour. It stands in until each region is built in detail.
+- Real tree pictures reach 896 m past the square (`WildRing`); painted woods take over from there.
+- Look: `AscendantDao.exe -bench horizon -out <dir>` (under a minute). `-bench foothills` includes it.
+
 ## The whole city (`FoothillsKits.cs`)
 
 - `kitDistrict.buildings` in foothills.json draws every building on the map from the kits or whole models: 1,265 of

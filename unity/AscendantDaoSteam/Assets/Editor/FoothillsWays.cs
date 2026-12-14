@@ -155,6 +155,7 @@ namespace AscendantDao.EditorTools
         /// <summary>Whether `p` is within `r` of what is solid of a plant or a thing standing among them (GardenTile's colliders).</summary>
         static bool ByTrunk(Vector2 p, float r)
         {
+            if (ByWild(p, r)) return true;
             MakeSquares();
             foreach (var g in plantsBy.At(p))
             {

@@ -110,7 +110,7 @@ namespace AscendantDao.EditorTools
 
         static void Gardens()
         {
-            plants.Clear(); gardenPaths.Clear();
+            plants.Clear(); gardenPaths.Clear(); ForgetWilds();
             if (PropVariant("treePit") == null) { report.Add("    gardens: no garden pieces in the kit (run art/blender/steamkit/build.py)"); return; }
             int streetTrees = StreetTrees();
             var yards = new Dictionary<Foot, Yard>(); Yard yd;
@@ -145,6 +145,7 @@ namespace AscendantDao.EditorTools
             SectTrees(sectData);
             VillageDress(); // the yards, streets and groves outside the wall (FoothillsVillages.cs)
             GrassMask();
+            PlanWilds(); // the woods and banks between the settlements (FoothillsWilds.cs)
             report.Add("    gardens: " + homes + " courtyard homes, " + nobles + " noble estates (" + ponds + " ponds), " + halls + " cultivators' and government halls, " + rows +
                        " terraces and workshops; " + streetTrees + " street trees, " + verge + " clumps along the walls; " + plants.Count + " plants in all");
         }

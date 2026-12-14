@@ -184,6 +184,7 @@ namespace AscendantDao.EditorTools
             light.focus = cam.transform;
             People(root, light, rig.walker.transform);
             rig.streamer = streamer;
+            PlaceWilds(root, rig.walker.transform);
             var crowd = root.GetComponentInChildren<Crowd>(); if (crowd != null) SetFeet(crowd);
             AssetDatabase.SaveAssets();
             EditorSceneManager.SaveScene(main, Out + "Foothills.unity");
@@ -241,7 +242,7 @@ namespace AscendantDao.EditorTools
         // Four layers: Unity's terrain draws a fifth and more in a second pass, which showed as square patches.
         // The Foothills top out about 240 m, below any snow.
         static readonly string[] LayerNames = { "grass", "meadow", "rock", "earth" };
-        static readonly string[] LayerColours = { "#66843f", "#97a95c", "#8e9a8c", "#a38a5c" }; // azureFoothills.json: low, mid, high, earth
+        static readonly string[] LayerColours = { "#66843f", "#97a95c", "#7c867b", "#a38a5c" }; // azureFoothills.json: low, mid, high (a little darker, as the painting and the far range), earth
 
         /// <summary>The ground's cover at a field sample: grass, a drier meadow in broad patches and up high, rock where steep, earth by water.</summary>
         static float[] Paint(int gx, int gz)
@@ -261,6 +262,8 @@ namespace AscendantDao.EditorTools
             if (green) earth = Mathf.Max(0.97f * road, soil); // their steep faces are grown over
             float patch = Mathf.PerlinNoise(x / 90f + 5.1f, z / 90f - 2.2f) * 0.7f + Mathf.PerlinNoise(x / 23f, z / 23f + 9f) * 0.3f;
             float meadow = Mathf.Clamp01(Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.4f, 0.8f, patch)) * 0.45f + Mathf.SmoothStep(0, 1, Mathf.InverseLerp(60f, 140f, y)) * 0.6f) * Mathf.Max(0, 1 - rock - snow - earth);
+            // Under the trees the grass is thin: needles, leaves and bare soil.
+            if (woodAt != null && !green) { float shade = 0.34f * woodAt[gz * FW + gx] * Mathf.Max(0, 1 - rock - earth); earth += shade; meadow = Mathf.Max(0, meadow - shade); }
             float grass = Mathf.Max(0, 1 - rock - snow - earth - meadow);
             return new[] { grass, meadow, rock, earth };
         }
@@ -301,157 +304,6 @@ namespace AscendantDao.EditorTools
                 result[k] = layer;
             }
             return result;
-        }
-
-        // ------------------------------------------------------------------ the coarse ground
-
-        /// <summary>
-        /// The whole world's coarse ground: inside the square one mesh a tile (16 m apart, from the same field,
-        /// a little below it) for the streamer to hide when its tile comes in; outside it the rough world's own
-        /// samples in large pieces, with the square left open. The streamer also keeps the square's coarse heights.
-        /// </summary>
-        static void Far(Transform root, TileStreamer streamer)
-        {
-            var farRoot = new GameObject("Coarse ground").transform;
-            farRoot.SetParent(root, false);
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Coarse ground" };
-            var tint = AssetDatabase.LoadAssetAtPath<Texture2D>(Tint);
-            if (tint != null) mat.SetTexture("_BaseMap", tint);
-            mat.SetFloat("_Smoothness", 0.05f);
-            // The rough world's tint is lighter than the tiles' paint: bring the coarse ground to the tiles'
-            // colour, measured over the square, so the edge of the loaded ring does not show.
-            if (tint != null)
-            {
-                var readable = new Texture2D(2, 2);
-                readable.LoadImage(File.ReadAllBytes(Tint));
-                var px = readable.GetPixels();
-                Vector3 tintSum = Vector3.zero, paintSum = Vector3.zero;
-                var cols = new Color[LayerColours.Length];
-                for (int l = 0; l < cols.Length; l++) ColorUtility.TryParseHtmlString(LayerColours[l], out cols[l]);
-                int n = 0;
-                for (int gz = 8; gz < FH; gz += 16)
-                    for (int gx = 8; gx < FW; gx += 16)
-                    {
-                        float x = X0 + gx, z = Z0 + gz;
-                        int ti = Mathf.Clamp(Mathf.FloorToInt(ox - x / step), 0, W - 1), tj = Mathf.Clamp(Mathf.FloorToInt(oy + z / step), 0, H - 1);
-                        var c = px[(H - 1 - tj) * W + ti]; // the tint is stored north up
-                        tintSum += new Vector3(c.r, c.g, c.b);
-                        var w = Paint(gx, gz);
-                        for (int l = 0; l < w.Length; l++) paintSum += w[l] * new Vector3(cols[l].r, cols[l].g, cols[l].b);
-                        n++;
-                    }
-                var k = new Color(paintSum.x / tintSum.x, paintSum.y / tintSum.y, paintSum.z / tintSum.z, 1);
-                mat.SetColor("_BaseColor", k);
-                report.Add("Coarse ground coloured x" + k.r.ToString("0.00") + ", " + k.g.ToString("0.00") + ", " + k.b.ToString("0.00") + " to meet the tiles' paint");
-            }
-            AssetDatabase.CreateAsset(mat, Out + "Far/Coarse ground.mat");
-            System.Func<float, float, Vector2> uvAt = (x, z) => new Vector2((ox - x / step + 0.5f) / W, 1f - (oy + z / step + 0.5f) / H);
-
-            var tiles = new List<TileStreamer.Tile>();
-            const int C = 16; // samples a tile side, 16 m apart
-            for (int b = B0; b <= B1; b++)
-                for (int a = A0; a <= A1; a++)
-                {
-                    var verts = new Vector3[(C + 1) * (C + 1)]; var uv = new Vector2[verts.Length];
-                    for (int q = 0; q <= C; q++)
-                        for (int p = 0; p <= C; p++)
-                        {
-                            int gx = a * Size - (int)X0 + p * 16, gz = b * Size - (int)Z0 + q * 16;
-                            float x = X0 + gx, z = Z0 + gz;
-                            verts[q * (C + 1) + p] = new Vector3(x, F(gx, gz), z);
-                            uv[q * (C + 1) + p] = uvAt(x, z);
-                        }
-                    var r = FarPiece("Coarse T" + a + "_" + b, verts, uv, C + 1, C + 1, null, farRoot, mat, 4f);
-                    tiles.Add(new TileStreamer.Tile { a = a, b = b, scene = TileScene(a, b), far = r });
-                }
-            streamer.tiles = tiles.ToArray();
-
-            // Outside the square: the rough samples, 100 steps a piece, the square's own cells left out.
-            int si0 = Mathf.RoundToInt(ox - (A1 + 1) * Size / step), si1 = Mathf.RoundToInt(ox - A0 * Size / step);
-            int sj0 = Mathf.RoundToInt(oy + B0 * Size / step), sj1 = Mathf.RoundToInt(oy + (B1 + 1) * Size / step);
-            const int P = 100;
-            int pieces = 0;
-            for (int cj = 0; cj < H - 1; cj += P)
-                for (int ci = 0; ci < W - 1; ci += P)
-                {
-                    int nx = Mathf.Min(P, W - 1 - ci) + 1, nz = Mathf.Min(P, H - 1 - cj) + 1;
-                    var verts = new Vector3[nx * nz]; var uv = new Vector2[nx * nz];
-                    for (int q = 0; q < nz; q++)
-                        for (int p = 0; p < nx; p++)
-                        {
-                            int i = ci + p, j = cj + q;
-                            float x = -(i - ox) * step, z = (j - oy) * step;
-                            verts[q * nx + p] = new Vector3(x, Mathf.Max(rough[j * W + i], -40f), z);
-                            uv[q * nx + p] = new Vector2((i + 0.5f) / W, 1f - (j + 0.5f) / H);
-                        }
-                    System.Func<int, int, bool> open = (p, q) => { int i = ci + p, j = cj + q; return i >= si0 && i < si1 && j >= sj0 && j < sj1; };
-                    if (FarPiece("Coarse world " + ci + "_" + cj, verts, uv, nx, nz, open, farRoot, mat) != null) pieces++;
-                }
-            report.Add("Coarse ground: " + tiles.Count + " tile pieces in the square, " + pieces + " pieces for the rest of the world");
-
-            // The square's coarse heights, every 16 m, for flight and arrivals.
-            int cw = (A1 - A0 + 1) * 16 + 1, ch = (B1 - B0 + 1) * 16 + 1;
-            streamer.coarse = new float[cw * ch];
-            for (int q = 0; q < ch; q++) for (int p = 0; p < cw; p++) streamer.coarse[q * cw + p] = F(p * 16, q * 16);
-            streamer.coarseW = cw; streamer.coarseH = ch; streamer.coarseX0 = X0; streamer.coarseZ0 = Z0; streamer.coarseStep = 16;
-
-            var sea = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            sea.name = "Sea"; sea.transform.SetParent(root, false);
-            sea.transform.position = new Vector3(-((W - 1) / 2f - ox) * step, -0.2f, ((H - 1) / 2f - oy) * step);
-            sea.transform.localScale = new Vector3((W - 1) * step / 10f * 1.2f, 1, (H - 1) * step / 10f * 1.2f);
-            var seaMat = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Sea" };
-            ColorUtility.TryParseHtmlString("#2f6f96", out var seaC);
-            seaMat.SetColor("_BaseColor", seaC); seaMat.SetFloat("_Smoothness", 0.7f);
-            AssetDatabase.CreateAsset(seaMat, Out + "Far/Sea.mat");
-            sea.GetComponent<MeshRenderer>().sharedMaterial = seaMat;
-            Object.DestroyImmediate(sea.GetComponent<Collider>());
-        }
-
-        static Renderer FarPiece(string name, Vector3[] verts, Vector2[] uv, int nx, int nz, System.Func<int, int, bool> open, Transform parent, Material mat, float skirt = 0)
-        {
-            var tris = new List<int>();
-            for (int q = 0; q < nz - 1; q++)
-                for (int p = 0; p < nx - 1; p++)
-                {
-                    if (open != null && open(p, q)) continue;
-                    int v0 = q * nx + p, v1 = v0 + 1, v2 = v0 + nx, v3 = v2 + 1;
-                    tris.Add(v0); tris.Add(v2); tris.Add(v1); tris.Add(v1); tris.Add(v2); tris.Add(v3);
-                }
-            if (tris.Count == 0) return null;
-            var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
-            mesh.vertices = verts; mesh.uv = uv; mesh.triangles = tris.ToArray();
-            mesh.RecalculateNormals();
-            float up = 0; foreach (var nrm in mesh.normals) up += nrm.y;
-            if (up < 0) { tris.Reverse(); mesh.triangles = tris.ToArray(); mesh.RecalculateNormals(); }
-            if (skirt > 0)
-            {
-                // A skirt hanging from the piece's edge, both faces, so no gap shows where it meets a finer tile.
-                var vs = new List<Vector3>(mesh.vertices); var us = new List<Vector2>(mesh.uv); var ns = new List<Vector3>(mesh.normals);
-                var ring = new List<int>();
-                for (int p = 0; p < nx - 1; p++) ring.Add(p);
-                for (int q = 0; q < nz - 1; q++) ring.Add(q * nx + nx - 1);
-                for (int p = nx - 1; p > 0; p--) ring.Add((nz - 1) * nx + p);
-                for (int q = nz - 1; q > 0; q--) ring.Add(q * nx);
-                for (int k = 0; k < ring.Count; k++)
-                {
-                    int i0 = ring[k], i1 = ring[(k + 1) % ring.Count], b = vs.Count;
-                    vs.Add(verts[i0]); vs.Add(verts[i1]); vs.Add(verts[i0] - Vector3.up * skirt); vs.Add(verts[i1] - Vector3.up * skirt);
-                    us.Add(uv[i0]); us.Add(uv[i1]); us.Add(uv[i0]); us.Add(uv[i1]);
-                    for (int c = 0; c < 4; c++) ns.Add(Vector3.up);
-                    tris.AddRange(new[] { b, b + 2, b + 1, b + 1, b + 2, b + 3, b, b + 1, b + 2, b + 1, b + 3, b + 2 });
-                }
-                mesh.SetVertices(vs); mesh.SetUVs(0, us); mesh.SetNormals(ns); mesh.SetTriangles(tris, 0);
-            }
-            mesh.RecalculateBounds();
-            AssetDatabase.CreateAsset(mesh, Out + "Far/" + name + ".asset");
-            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
-            go.transform.SetParent(parent, false);
-            go.GetComponent<MeshFilter>().sharedMesh = mesh;
-            var r = go.GetComponent<MeshRenderer>();
-            r.sharedMaterial = mat;
-            r.shadowCastingMode = ShadowCastingMode.Off;
-            go.isStatic = true;
-            return r;
         }
 
         // ------------------------------------------------------------------ the cultivator, the sky

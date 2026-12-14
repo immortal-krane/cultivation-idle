@@ -397,6 +397,7 @@ namespace AscendantDao.Game
             body.enabled = true;
             yield return SectClimb(sample);
             yield return VillagesRun();
+            yield return WildsRun(); yield return HorizonRun();
 
             section = "foothills: standing";
             yield return new WaitForSeconds(3f);

@@ -20,7 +20,7 @@ namespace AscendantDao.EditorTools
         {
             PlantModel m;
             if (plantModels.TryGetValue(name, out m)) return m;
-            var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (name == "trees/blossom" || name == "trees/wisteriaBloom" ? "trees/twisted" : name) + ".gltf");
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Models/" + (name == "trees/blossom" || name == "trees/wisteriaBloom" ? "trees/twisted" : name == "nature/bushGreen" ? "nature/bush" : name == "nature/bushWild" ? "nature/bushFlowers" : name == "trees/greenPineDark" ? "trees/greenPineTall" : name) + ".gltf");
             if (asset == null) { report.Add("    missing plant model " + name + " (run unity/tools/sync-models.mjs)"); plantModels[name] = null; return null; }
             m = new PlantModel(); bool first = true;
             System.IO.Directory.CreateDirectory(PlantMats);
@@ -62,6 +62,7 @@ namespace AscendantDao.EditorTools
             { "trees/roundLeaf", "#6f8a4c" }, { "trees/roundLeafTall", "#65824a" }, { "trees/twisted", "#7a8f52" }, { "trees/twistedTall", "#7a8f52" },
             { "trees/greenPine", "#587a55" }, { "trees/greenPineTall", "#51714f" },
             { "trees/redTwisted", "#9c4632" }, { "trees/blossom", "#e6b6bf" }, { "trees/wisteriaBloom", "#a795c2" },
+            { "trees/greenPineDark", "#3d5f49" }, { "nature/bushGreen", "#62793f" }, { "nature/bushWild", "#70864a" }, // the gardens' bush is a red one
         };
 
         /// <summary>A leaf picture's outline with its colour taken out, its small copies keeping as much leaf as the full one.</summary>
