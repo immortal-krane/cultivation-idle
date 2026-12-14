@@ -302,6 +302,22 @@ and vats, the Teleportation Array. No plain box is left inside the city wall.
 - Real tree pictures reach 896 m past the square (`WildRing`); painted woods take over from there.
 - Look: `AscendantDao.exe -bench horizon -out <dir>` (under a minute). `-bench foothills` includes it.
 
+## The rock (`Assets/Shaders/Rock.hlsl`, `GroundTerrain.shader`)
+
+- Rock is worked out from each point's place in the world, not a picture laid on from above, so it never smears down
+  a cliff. Tall blocks split by angular joints, smaller blocks inside them, chips within arm's reach, moss where it can
+  hold. Most joints are only a change of plane; a few open into cracks (even outlines everywhere looked like paving).
+- `Rock.hlsl` is shared: the tiles' ground and the far land use the same function, so a cliff does not change when its
+  tile comes in. Change the look there and both follow.
+- `GroundTerrain.shader` is URP's terrain shader with only its third layer, rock, replaced. It includes URP's own files;
+  compare it with `TerrainLit.shader` when URP is upgraded. The ground's shape and the layer painting are unchanged.
+- Tiles with real cliffs keep the full ground out to 1,200 m (others 300 m), because the small picture Unity uses
+  beyond that has no worked-out rock.
+- The first player build after changing the ground shader takes 4 to 7 minutes: it has many versions to compile.
+- The first time a computer ever draws this ground after an update, the graphics driver pauses once, about 0.2 s, a second
+  after arriving. A loading screen, when there is one, should draw a patch of cliff behind itself to hide it.
+- Look: `-bench horizon` ends with four views of the sect's peaks (`fh-far-peak-0` to `3`).
+
 ## The whole city (`FoothillsKits.cs`)
 
 - `kitDistrict.buildings` in foothills.json draws every building on the map from the kits or whole models: 1,265 of

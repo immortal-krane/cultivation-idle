@@ -32,6 +32,14 @@ namespace AscendantDao.Game
                 rig.follow.yaw = k * 90f; rig.walker.transform.SetPositionAndRotation(p, Quaternion.Euler(0, k * 90f, 0)); yield return new WaitForSeconds(k % 4 == 0 ? 3f : 1f);
                 yield return Shot("fh-far-air-" + k); note("air " + k);
             }
+            // The sect's peaks, from the air and close to their cliffs.
+            section = "horizon: the sect's peaks"; rig.follow.pitch = 5;
+            var by = new[] { new Vector3(-926, 190, -850), new Vector3(-600, 200, -1180), new Vector3(-860, 170, -1060), new Vector3(-1130, 190, -1330) }; var look = new[] { 180f, 270f, 200f, 60f };
+            for (int k = 0; k < by.Length; k++)
+            {
+                rig.follow.yaw = look[k]; rig.walker.transform.SetPositionAndRotation(by[k], Quaternion.Euler(0, look[k], 0)); yield return new WaitForSeconds(k == 0 ? 4f : 2f);
+                yield return Shot("fh-far-peak-" + k); note("peak " + k);
+            }
             body.enabled = true; rig.walker.enabled = true; draws.Dispose(); tris.Dispose();
         }
     }

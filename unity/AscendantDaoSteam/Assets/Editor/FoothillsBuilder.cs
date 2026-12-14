@@ -137,7 +137,7 @@ namespace AscendantDao.EditorTools
             AssetDatabase.CreateAsset(waterMat, Out + "Water.mat");
             LayoutAssets();
             GrassKinds();
-            var mat = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "Foothills ground" };
+            var mat = new Material(Shader.Find("AscendantDao/GroundTerrain")) { name = "Foothills ground" }; mat.EnableKeyword("_TERRAIN_INSTANCED_PERPIXEL_NORMAL");
             AssetDatabase.CreateAsset(mat, Out + "Ground.mat");
 
             // The always-loaded scene opens first, so each tile can be made beside it and moved into its own scene.
@@ -215,12 +215,13 @@ namespace AscendantDao.EditorTools
                 }
             rise = thi - tlo;
             data.SetHeights(0, 0, hts);
-            var paint = new float[Splat, Splat, layers.Length];
+            var paint = new float[Splat, Splat, layers.Length]; int rocky = 0;
             for (int z = 0; z < Splat; z++)
                 for (int x = 0; x < Splat; x++)
                 {
                     var w = Paint(gx0 + x, gz0 + z);
                     for (int l = 0; l < layers.Length; l++) paint[z, x, l] = w[l];
+                    if (w[2] > 0.5f) rocky++;
                 }
             data.SetAlphamaps(0, 0, paint);
             EditorUtility.SetDirty(data);
@@ -231,7 +232,7 @@ namespace AscendantDao.EditorTools
             var t = go.GetComponent<Terrain>();
             t.materialTemplate = mat;
             t.heightmapPixelError = 3;
-            t.basemapDistance = 300;
+            t.basemapDistance = rocky > Splat * Splat / 50 ? 1200 : 300; // the small picture used far off has no worked-out rock
             t.drawInstanced = true;
             t.groupingID = 7;
             t.allowAutoConnect = true;
