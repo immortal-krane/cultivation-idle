@@ -58,6 +58,9 @@ graphify-out/
 # themselves are not ignored.
 .obsidian/
 
+# The game as linked Obsidian notes: written by `npm run galaxy`, never by hand
+/Galaxy/
+
 # Python caches from the Blender scripts (scripts/blender)
 __pycache__/
 
