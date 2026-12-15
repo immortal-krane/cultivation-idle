@@ -63,6 +63,45 @@ namespace AscendantDao.Game
             return stamp;
         }
 
+        /// <summary>The same write, of a row the engine has just signed and written out: stored as it is, not read again.</summary>
+        public string Update(int slot, string baseStamp, string data)
+        {
+            if (StampNow(slot) != baseStamp) return null;
+            return Put(slot, data);
+        }
+
+        /// <summary>A new cultivator's first save. Null when the slot already holds one: never written over.</summary>
+        public string Create(int slot, string data) { return Has(slot) ? null : Put(slot, data); }
+
+        string Put(int slot, string data)
+        {
+            var stamp = Now();
+            SaveFile.Write(SlotFile(slot), "{\"stamp\":" + JsonValue.Of(stamp).Stringify() + ",\"slot\":" + slot + ",\"data\":" + data + "}");
+            return stamp;
+        }
+
+        /// <summary>The stamp on the row, from its first few letters when they hold it: a late save need not be read whole.</summary>
+        string StampNow(int slot)
+        {
+            const string open = "{\"stamp\":\"";
+            if (File.Exists(SlotFile(slot)))
+                using (var r = new StreamReader(SlotFile(slot)))
+                {
+                    var head = new char[96];
+                    int n = r.ReadBlock(head, 0, head.Length);
+                    var s = new string(head, 0, n);
+                    int end = s.StartsWith(open, StringComparison.Ordinal) ? s.IndexOf('"', open.Length) : -1;
+                    if (end > 0) return s.Substring(open.Length, end - open.Length);
+                }
+            var row = Fetch(slot);
+            return row == null ? null : row["stamp"].AsString();
+        }
+
+        string BirthFile(int slot) { return Path.Combine(Dir, "birth-slot" + slot + ".json"); }
+        /// <summary>The creation roll so far (EngineHost.Birth): kept here, as the website keeps it on the device.</summary>
+        public string KeptBirth(int slot) { return File.Exists(BirthFile(slot)) ? File.ReadAllText(BirthFile(slot)) : null; }
+        public void KeepBirth(int slot, string roll) { if (roll == null) File.Delete(BirthFile(slot)); else File.WriteAllText(BirthFile(slot), roll); }
+
         /// <summary>migration 034 claim_commission: one receipt per cultivator, commission and week; a retry gets the same one.</summary>
         public JsonValue ClaimCommission(string which, int slot, string week)
         {
@@ -158,13 +197,22 @@ namespace AscendantDao.Game
         // A newer place asked for while one is being written replaces any that waits; the last one asked
         // for is always the one that ends up written.
         readonly object gate = new object();
+        /// <summary>
+        /// The engine's own writer, when it is running: given the client's record as text, the whole save as it
+        /// stands now, signed. Without it only the record is written, into the save as it was opened.
+        /// </summary>
+        public Func<string, string> Engine;
+        bool fresh, waiting;
         SteamPlace waitingPlace;
         List<string> waitingFound;
         System.Threading.Tasks.Task writer;
         string said;
 
+        /// <summary>A cultivator just made, with no save yet: the next write is their first.</summary>
+        public void BeginNew() { lock (gate) { fresh = true; State = SyncState.Synced; Note = null; } }
+
         /// <summary>
-        /// Leave the cultivator here: write only the Steam record (where they stand, the places found),
+        /// Leave the cultivator here (null: wherever the save has them): write only the Steam record (where they stand, the places found),
         /// over the version read. Returns at once; <see cref="State"/> says how it went, and
         /// <see cref="TakeNote"/> hands the main thread anything to tell the player.
         /// </summary>
@@ -172,7 +220,8 @@ namespace AscendantDao.Game
         {
             lock (gate)
             {
-                if (Data == null || State == SyncState.UpdateRequired || State == SyncState.Conflict || State == SyncState.Unreadable) return false;
+                if (Data == null && !fresh || State == SyncState.UpdateRequired || State == SyncState.Conflict || State == SyncState.Unreadable) return false;
+                waiting = true;
                 waitingPlace = place;
                 waitingFound = found == null ? null : new List<string>(found);
                 State = SyncState.Saving;
@@ -191,7 +240,8 @@ namespace AscendantDao.Game
                 string stamp;
                 lock (gate)
                 {
-                    if (waitingPlace == null) return;
+                    if (!waiting) return;
+                    waiting = false;
                     place = waitingPlace; found = waitingFound; waitingPlace = null; waitingFound = null;
                     data = Data; stamp = Stamp;
                 }
@@ -199,8 +249,12 @@ namespace AscendantDao.Game
                 JsonValue patched = null;
                 try
                 {
-                    patched = SteamWrite.Patch(data, place, KnownVersion, out refused, found);
-                    if (patched != null) newStamp = Account.Update(Slot, stamp, patched);
+                    if (Engine != null) patched = ByEngine(data, stamp, place, found, out newStamp);
+                    else
+                    {
+                        patched = SteamWrite.Patch(data, place, KnownVersion, out refused, found);
+                        if (patched != null) newStamp = Account.Update(Slot, stamp, patched);
+                    }
                 }
                 catch (Exception e)
                 {
@@ -209,20 +263,35 @@ namespace AscendantDao.Game
                 }
                 lock (gate)
                 {
-                    if (patched == null) { State = SyncState.UpdateRequired; said = Note = "Update required before this cultivator can be saved here."; waitingPlace = null; return; }
+                    if (patched == null) { State = SyncState.UpdateRequired; said = Note = "Update required before this cultivator can be saved here."; waiting = false; return; }
                     if (newStamp == null)
                     {
                         State = SyncState.Conflict;
                         said = Note = "This cultivator was played somewhere else since it was opened here. Nothing was overwritten. Reopen it to continue from the newer progress.";
-                        waitingPlace = null;
+                        waiting = false;
                         return;
                     }
                     Data = patched;
+                    if (fresh) { fresh = false; Hero = Handoff.Of(Data); }
                     Stamp = newStamp;
                     LastSynced = DateTime.Now;
-                    if (waitingPlace == null) State = SyncState.Synced;
+                    if (!waiting) State = SyncState.Synced;
                 }
             }
+        }
+
+        JsonValue ByEngine(JsonValue data, string stamp, SteamPlace place, List<string> found, out string newStamp)
+        {
+            var row = Engine(SteamWrite.Record(null, place, found).Stringify());
+            newStamp = data == null ? Account.Create(Slot, row) : Account.Update(Slot, stamp, row);
+            if (data == null) return JsonValue.Parse(row);
+            // The engine holds the cultivator from here on. What is kept beside it is only what was opened, with
+            // the record as it was just written; it is never itself saved again (SaveKeeper opens the file anew
+            // if the engine stops).
+            var now = JsonValue.NewObject();
+            foreach (var k in data.Keys) now[k] = data[k];
+            now["steam"] = SteamWrite.Record(data["steam"], place, found);
+            return now;
         }
 
         /// <summary>Something the last write wants the player told, once (read on the main thread).</summary>

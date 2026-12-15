@@ -24,6 +24,8 @@ vi.mock('../src/platform/supabase', () => ({ cloudConfigured: true, get supabase
 //   UNITY_FOOTHILLS=unity/out/savecheck/main npm run crossplay
 const foothills = process.env.UNITY_FOOTHILLS ?? 'unity/out/savecheck/main';
 const walked = existsSync(join(foothills, 'slot0.json'));
+// A cultivator made in the packaged game, with its own engine (the same run).
+const made = process.env.UNITY_NEW ?? 'unity/out/savecheck/new';
 
 type Raw = Record<string, unknown>;
 let m: {
@@ -114,14 +116,24 @@ describe.skipIf(import.meta.env.MODE !== 'crossplay' || !ready)('the Unity build
 });
 
 describe.skipIf(import.meta.env.MODE !== 'crossplay' || !walked)('the streamed Foothills hand the cultivator back to the website', () => {
-  it('the current save opens on the website with the places found and every earlier value', async () => {
+  it('the current save opens on the website played on, with the places found and nothing lost', async () => {
     const cloud = await import('../src/platform/cloudSaves');
     const place = await import('../src/crossplay/steamPlace');
     const { SAVE_VERSION } = await import('../src/engine/state');
     const row = JSON.parse(readFileSync(join(foothills, 'slot0.json'), 'utf8')) as { stamp: string; data: Raw };
     const fixture = JSON.parse(readFileSync('shared/fixtures/late-game-two-lives.json', 'utf8')) as { data: Raw };
     expect(row.data.version).toBe(SAVE_VERSION);
-    for (const k of new Set([...Object.keys(fixture.data), ...Object.keys(row.data)])) if (k !== 'csum' && k !== 'steam') expect(row.data[k], k).toEqual(fixture.data[k]);
+    // The packaged game plays the cultivator on with the engine, so values move: but nothing goes missing, it
+    // is the same person, and time only goes forward. (Writing the place alone changes nothing else: case 1b
+    // in src/crossplay/crossplay.test.ts, and unity/Core.Tests.)
+    for (const k of Object.keys(fixture.data)) expect(row.data, k).toHaveProperty(k);
+    type Played = { lastUpdate: number; player: Record<string, number | string>; bank: Record<string, number> };
+    const [was, is] = [fixture.data as unknown as Played, row.data as unknown as Played];
+    expect(is.lastUpdate).toBeGreaterThan(was.lastUpdate);
+    expect(Object.keys(is.player)).toEqual(expect.arrayContaining(Object.keys(was.player)));
+    for (const k of ['name', 'gender', 'race', 'realm', 'stage']) expect(is.player[k], k).toEqual(was.player[k]);
+    expect(Object.keys(was.bank).length).toBeGreaterThan(0);
+    for (const [id, n] of Object.entries(was.bank)) expect(is.bank[id] ?? 0, id).toBeGreaterThanOrEqual(n);
     server.rows.set(`${server.user}:3`, { user_id: server.user, slot: 3, data: row.data, save_version: SAVE_VERSION, character_name: null, realm: 0, stage: 0, play_sec: 0, updated_at: row.stamp });
     const back = await cloud.fetchCloudSave(server.user, 3);
     expect(back!.state.edited ?? false).toBe(false);
@@ -129,4 +141,18 @@ describe.skipIf(import.meta.env.MODE !== 'crossplay' || !walked)('the streamed F
     expect(place.steamFoundOf(back!.state)).toEqual(expect.arrayContaining(['arrival', 'springCave', 'teahouse:door']));
     expect(place.steamPlaceOf(back!.state)).toMatchObject({ regionId: 'azureFoothills', y: expect.any(Number), hour: expect.any(Number) });
   }, 120_000);
+});
+
+describe.skipIf(import.meta.env.MODE !== 'crossplay' || !existsSync(join(made, 'slot0.json')))('a cultivator made on Steam', () => {
+  it('opens on the website, unedited, still at the work chosen there', async () => {
+    const { upgradeRaw } = await import('../src/engine/save');
+    const { Game } = await import('../src/engine/game');
+    const row = JSON.parse(readFileSync(join(made, 'slot0.json'), 'utf8')) as { data: Raw };
+    const state = upgradeRaw(row.data, 'cloud');
+    expect(state.edited).toBeUndefined();
+    const game = Game.fromState(state, 'web', state.lastUpdate + 1000);
+    expect(game.state).toMatchObject({ created: true, player: { name: 'Wei Lan', gender: 'female' }, action: { type: 'skill', actionId: 'gather_spirit_grass' } });
+    expect(game.state.bank.spirit_grass).toBeGreaterThan(0);
+    expect((game.state as unknown as { steam: { place: { regionId: string } } }).steam.place.regionId).toBe('azureFoothills');
+  });
 });

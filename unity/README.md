@@ -57,6 +57,8 @@ unity/
     Assets/Editor/              ProjectSetup, SceneBuilder, BuildPlayer, PackageSetup (batch mode)
     Assets/Models/              copied masters, ignored (tools/sync-models.mjs)
     Assets/StreamingAssets/shared/  copied shared data, ignored (tools/sync-shared.mjs)
+    Assets/StreamingAssets/engine/  the website's engine in one script, ignored (src/steam/, packed by the same tool)
+    Assets/Plugins/ClearScript/     V8, which runs it
   Core.Tests/                   the C# core against the shared test vectors
   tools/                        sync-models.mjs, sync-shared.mjs
   Builds/, out/                 the Windows player and test output, ignored
@@ -74,7 +76,7 @@ WALK_SRC=<path to the web walk's src/world3d> npm run shared
 Then, from `unity/`:
 
 ```powershell
-node tools/sync-shared.mjs
+node tools/sync-shared.mjs          # --fresh writes shared/ again first; both pack the website's engine
 ```
 
 ```powershell
@@ -137,3 +139,19 @@ $env:UNITY_ACCOUNT="unity/out/full/account"; npm run crossplay
   the owner's yes. The Red Dust gate is a blockout, not the city.
 - **Look.** Unity's lit shading, not the web walk's ink outlines and toon light; plain colours on the
   ground; no music or sound.
+
+## Saves and the engine in the streamed Foothills
+
+A save is a folder on this PC until signing in is built (phase 3):
+`%USERPROFILE%\AppData\LocalLow\Ascendant Dao\Ascendant Dao (Steam prototype)\cultivators`. `slot0.json` is the
+save, `.bak` the one before, `.damaged` one that could not be read. Delete or move the folder to begin again;
+`-account <folder>` uses another, `-testcultivator` begins from the test cultivator.
+
+```
+node unity/tools/engine-check.mjs     the engine with no page and no Unity: seconds
+python unity/tools/save-check.py      the packaged game: creation, the loop, time away, saves (about ten minutes)
+powershell -ExecutionPolicy Bypass -File unity/tools/keys-check.ps1   creation by real key presses: hands off for a minute
+npm run crossplay                     the website opens what that wrote
+```
+
+`Core.Tests` targets .NET 9. With only a newer SDK, run it from a copy of the project file set to that version.

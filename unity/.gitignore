@@ -18,6 +18,9 @@ AscendantDaoSteam/Assets/Models.meta
 # Shared data copied in by tools/sync-shared.mjs from shared/
 AscendantDaoSteam/Assets/StreamingAssets/shared/
 AscendantDaoSteam/Assets/StreamingAssets/shared.meta
+# The website's engine, packed by scripts/build-steam-engine.mjs from src/
+AscendantDaoSteam/Assets/StreamingAssets/engine/
+AscendantDaoSteam/Assets/StreamingAssets/engine.meta
 # The .NET test runner's output
 Core.Tests/bin/
 Core.Tests/obj/

@@ -5,6 +5,11 @@
 //   AscendantDao.exe -savecheck look -account <dir> -out <dir>
 //     opens it again and only looks
 //
+//   AscendantDao.exe -savecheck new -account <an empty dir> -out <dir>
+//     makes a cultivator through the creation screens, turns three cycles, chooses to gather, and quits
+//   AscendantDao.exe -savecheck frames -account <dir> -out <dir>
+//     the longest frames with no saving, then with a save every second and a half
+//
 // Each writes savecheck-<name>.txt (what it opened with, where they ended, what the screen says) and a picture.
 using System.Collections;
 using System.Globalization;
@@ -18,6 +23,88 @@ namespace AscendantDao.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { if (Route.Arg("-savecheck") != null) new GameObject("Save check").AddComponent<SaveCheck>(); }
 
+        new string name;
+
+        IEnumerator Shot(string what) { ScreenCapture.CaptureScreenshot(name + "-" + what + ".png"); yield return new WaitForSeconds(0.6f); }
+
+        static string Life(SaveKeeper k)
+        {
+            var v = k.Engine != null ? k.Engine.View : null;
+            if (v == null) return "";
+            return "life " + v["name"].AsString() + ", " + v["stage"].AsString() + ", " + v["doing"].AsString() + ", " + v["cycles"].Number + " cycles, " + v["ring"].Items[0]["have"].Number + " Spirit Grass, herbs level " + v["herbs"]["level"].Number
+                + "\naway " + (v["away"].IsObject ? v["away"]["time"].AsString() + ": " + string.Join(" ", v["away"]["story"].Items.ConvertAll(x => Cultivation.Plain(x.AsString()))) : "no") + "\n";
+        }
+
+        IEnumerator New(SaveKeeper k, string file)
+        {
+            float until = Time.realtimeSinceStartup + 60f;
+            while ((k.Engine == null || k.Engine.State != EngineState.Birth || k.Cultivation == null || k.Cultivation.Showing == "nothing" || k.rig.Holding) && Time.realtimeSinceStartup < until) yield return null;
+            if (k.Engine == null || k.Engine.State != EngineState.Birth) { File.WriteAllText(file, "FAIL no creation: " + (k.Engine == null ? "no engine" : k.Engine.State + " " + k.Engine.Failure) + "\n"); Application.Quit(1); yield break; }
+            yield return new WaitForSeconds(2f);
+            yield return Shot("1");
+            k.Cultivation.ChooseForTest("Wei Lan", "female");
+            for (int i = 0; i < 5; i++) { k.Cultivation.Show(i); yield return new WaitForSeconds(0.3f); yield return Shot((i + 1) + "b"); }
+            k.Cultivation.BeginForTest();
+            while (!k.Living && Time.realtimeSinceStartup < until) yield return null;
+            float began = Time.realtimeSinceStartup;
+            yield return new WaitForSeconds(1.5f);
+            var text = "figure " + k.rig.walker.figure.transform.parent.name + "\n" + Life(k);
+            yield return Shot("walk");
+            until = Time.realtimeSinceStartup + 60f;
+            while (k.Cultivation.Showing != "cultivation" && Time.realtimeSinceStartup < until) yield return null;
+            text += "choice after " + (Time.realtimeSinceStartup - began).ToString("0", CultureInfo.InvariantCulture) + " s\n";
+            yield return new WaitForSeconds(0.5f);
+            yield return Shot("choice");
+            k.Engine.Gather();
+            yield return new WaitForSeconds(15f);
+            yield return Shot("gathering");
+            k.Hud.CloseAll();
+            yield return new WaitForSeconds(0.6f);
+            yield return Shot("card");
+            text += "then " + Life(k) + "says " + k.Line() + "\n";
+            File.WriteAllText(file, text);
+            Application.Quit();
+        }
+
+        /// <summary>Creation by a real keyboard: unity/tools/keys-check.ps1 presses, this only says what came of it.</summary>
+        IEnumerator Keys(SaveKeeper k, string dir, string file)
+        {
+            float until = Time.realtimeSinceStartup + 60f;
+            while ((k.Cultivation == null || k.Cultivation.Showing == "nothing" || k.rig.Holding) && Time.realtimeSinceStartup < until) yield return null;
+            yield return new WaitForSeconds(1f);
+            File.WriteAllText(Path.Combine(dir, "ready"), "");
+            until = Time.realtimeSinceStartup + 22f;
+            while (!k.Living && Time.realtimeSinceStartup < until) yield return null;
+            yield return new WaitForSeconds(1.5f);
+            yield return Shot("end");
+            var v = k.Engine.View;
+            File.WriteAllText(file, (k.Living && v != null ? "made " + v["name"].AsString() + ", " + k.Cultivation.Gender + ", " + v["doing"].AsString() : "stuck at " + k.Cultivation.Showing) + "\n");
+            Application.Quit();
+        }
+
+        IEnumerator Frames(SaveKeeper k, string file)
+        {
+            k.Hud.CloseAll();
+            yield return new WaitForSeconds(8f);
+            var text = "";
+            foreach (var saving in new[] { false, true, false, true })
+            {
+                var ms = new System.Collections.Generic.List<float>();
+                float end = Time.realtimeSinceStartup + 12f, next = 0;
+                int saves = 0;
+                while (Time.realtimeSinceStartup < end)
+                {
+                    if (saving && Time.realtimeSinceStartup > next && k.Session.State != SyncState.Saving) { next = Time.realtimeSinceStartup + 1.5f; if (k.Save()) saves++; }
+                    yield return null;
+                    ms.Add(Time.unscaledDeltaTime * 1000f);
+                }
+                ms.Sort();
+                text += (saving ? "saving" : "quiet") + string.Format(CultureInfo.InvariantCulture, " {0} saves, {1} frames, middle {2:0.0} ms, 99th {3:0.0} ms, longest {4:0.0} {5:0.0} {6:0.0} ms\n", saves, ms.Count, ms[ms.Count / 2], ms[ms.Count * 99 / 100], ms[ms.Count - 1], ms[ms.Count - 2], ms[ms.Count - 3]);
+            }
+            File.WriteAllText(file, text);
+            Application.Quit();
+        }
+
         static string At(Vector3 p) { return string.Format(CultureInfo.InvariantCulture, "{0:0.00} E, {1:0.00} N, {2:0.00} m", -p.x, -p.z, p.y); }
 
         IEnumerator Start()
@@ -29,9 +116,18 @@ namespace AscendantDao.Game
             if (k == null || k.Session == null) { File.WriteAllText(file, "no save keeper in this scene\n"); Application.Quit(1); yield break; }
             var w = k.rig.walker;
             float until = Time.realtimeSinceStartup + 60f;
+            name = Path.Combine(dir, "savecheck-" + (Route.Arg("-name") ?? mode));
+            if (mode == "new") { yield return New(k, file); yield break; }
+            if (mode == "keys") { yield return Keys(k, dir, file); yield break; }
             while (k.rig.Holding && Time.realtimeSinceStartup < until) yield return null;
             yield return new WaitForSeconds(1.5f);
-            var text = "state " + k.Session.State + "\nopened " + At(w.transform.position) + ", facing " + w.transform.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture)
+            until = Time.realtimeSinceStartup + 120f;
+            while (k.Engine != null && k.Engine.State != EngineState.Ready && k.Engine.State != EngineState.Failed && Time.realtimeSinceStartup < until) yield return null;
+            yield return new WaitForSeconds(0.5f);
+            if (mode == "frames") { yield return Frames(k, file); yield break; }
+            var text = "engine " + (k.Engine == null ? "none" : k.Engine.State.ToString()) + "\nshowing " + (k.Cultivation == null ? "nothing" : k.Cultivation.Showing) + "\n" + Life(k);
+            if (k.Hud.MenuOpen) { yield return Shot("away"); k.Engine.DismissAway(); k.Hud.CloseAll(); }
+            text += "state " + k.Session.State + "\nopened " + At(w.transform.position) + ", facing " + w.transform.eulerAngles.y.ToString("0", CultureInfo.InvariantCulture)
                 + ", hour " + k.clock.hour.ToString("0.00", CultureInfo.InvariantCulture) + "\nfooting " + k.rig.Landed + "\ntold " + (k.Told ?? "nothing") + "\nfigure " + w.figure.transform.parent.name + "\n";
             var to = Route.Arg("-to");
             if (to != null)

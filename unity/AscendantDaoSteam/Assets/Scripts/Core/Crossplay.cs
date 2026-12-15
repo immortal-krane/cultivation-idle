@@ -235,19 +235,24 @@ namespace AscendantDao.Crossplay
             data.Remove("csum");
             // A row changed by hand keeps the website's mark for it: signing it again must not make it look clean.
             if (claimed != null && claimed != CloudSum.Of(data)) data["edited"] = JsonValue.Of(true);
-            var old = data["steam"];
+            data["steam"] = Record(data["steam"], place, found);
+            data["csum"] = JsonValue.Of(CloudSum.Of(data));
+            return data;
+        }
+
+        /// <summary>The client's own record over the one before it; what is null stays as it was.</summary>
+        public static JsonValue Record(JsonValue old, SteamPlace place, IList<string> found)
+        {
             var steam = JsonValue.NewObject();
             if (old != null && old.IsObject) foreach (var k in old.Keys) steam[k] = old[k];
-            steam["place"] = place.ToJson();
+            if (place != null) steam["place"] = place.ToJson();
             if (found != null)
             {
                 var list = JsonValue.NewArray();
                 foreach (var f in found) list.Items.Add(JsonValue.Of(f));
                 steam["found"] = list;
             }
-            data["steam"] = steam;
-            data["csum"] = JsonValue.Of(CloudSum.Of(data));
-            return data;
+            return steam;
         }
 
         /// <summary>The result as steamPatch returns it, as JSON text: {ok, data} or {ok, reason}.</summary>

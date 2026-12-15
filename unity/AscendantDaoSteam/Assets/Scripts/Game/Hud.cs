@@ -24,8 +24,11 @@ namespace AscendantDao.Game
         public Controls controls;
         public Action<bool> onMenu;
         public bool MenuOpen { get { return open.Count > 0; } }
+        /// <summary>The open menu asks for something that cannot be left unanswered: Back does not close it.</summary>
+        public bool mustAnswer;
 
         static readonly Color Card = new Color(0.07f, 0.06f, 0.06f, 0.86f);
+        static readonly Color MenuCard = new Color(0.07f, 0.06f, 0.06f, 0.97f); // read at length, over anything
         static readonly Color Ink = new Color(0.95f, 0.92f, 0.85f, 1f);
         static readonly Color Muted = new Color(0.80f, 0.76f, 0.68f, 1f);
         static readonly Color Gold = new Color(0.86f, 0.70f, 0.38f, 1f);
@@ -80,12 +83,12 @@ namespace AscendantDao.Game
             help.text = c.Label(c.IdleMenu) + " card   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings   " + c.Label(c.Interact) + " use   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run";
         }
 
-        /// <summary>The same line where only the walk itself is in: no menus yet.</summary>
-        public void HelpWorld()
+        /// <summary>The same line for the streamed world: its one menu, once there is a cultivator to open it for.</summary>
+        public void HelpWorld(bool menu)
         {
             if (help == null || controls == null) return;
             var c = controls;
-            help.text = c.Label(c.Interact) + " ride   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run";
+            help.text = (menu ? c.Label(c.IdleMenu) + " cultivation   " : "") + c.Label(c.Interact) + " ride   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run";
         }
 
         public void SetCard(string title, string lines, string sync) { cardTitle.text = title; cardLines.text = lines; syncLine.text = sync; }
@@ -108,7 +111,8 @@ namespace AscendantDao.Game
         {
             if (toast != null && toast.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.gameObject.SetActive(false);
             if (controls == null) return;
-            if (controls.Back.WasPressedThisFrame() && MenuOpen) Close();
+            if (controls.Back.WasPressedThisFrame() && MenuOpen && !mustAnswer) Close();
+            if (MenuOpen) ByLines(open.Peek().transform);
             // Keep keyboard and controller focus inside the open menu.
             if (MenuOpen && EventSystem.current != null && (EventSystem.current.currentSelectedGameObject == null || !EventSystem.current.currentSelectedGameObject.activeInHierarchy))
             {
@@ -120,10 +124,11 @@ namespace AscendantDao.Game
         // ------------------------------------------------------------ menus
 
         /// <summary>Open a menu: a titled panel with rows of controls. The first control takes focus.</summary>
-        public Transform OpenMenu(string title, string note = null)
+        public Transform OpenMenu(string title, string note = null, float wide = 820)
         {
-            var panel = Panel(canvas.transform, title, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(820, 0));
+            var panel = Panel(canvas.transform, title, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(wide, 0));
             panel.GetComponent<RectTransform>().pivot = new Vector2(0.5f, 0.5f);
+            panel.GetComponent<Image>().color = MenuCard;
             Label(panel, title, 32, Gold, FontStyle.Bold);
             if (note != null) Label(panel, note, 21, Muted);
             open.Push(panel.gameObject);
@@ -147,6 +152,52 @@ namespace AscendantDao.Game
             Cursor.visible = false;
         }
 
+        static readonly List<Selectable> found = new List<Selectable>();
+        static readonly List<List<Selectable>> lines = new List<List<Selectable>>();
+
+        /// <summary>
+        /// Up and down go a line at a time, left and right along it. Left to itself Unity goes to whichever button it
+        /// reckons nearest, and passes whole rows by: from the name to a race, over man or woman.
+        /// </summary>
+        static void ByLines(Transform panel)
+        {
+            int n = 0;
+            for (int i = 0; i < panel.childCount; i++)
+            {
+                panel.GetChild(i).GetComponentsInChildren(found);
+                found.RemoveAll(cannot);
+                if (found.Count == 0) continue;
+                if (lines.Count == n) lines.Add(new List<Selectable>());
+                lines[n].Clear(); lines[n++].AddRange(found);
+            }
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < lines[i].Count; j++)
+                {
+                    var s = lines[i][j];
+                    s.navigation = new Navigation
+                    {
+                        mode = Navigation.Mode.Explicit,
+                        selectOnUp = i > 0 ? Under(lines[i - 1], s) : null,
+                        selectOnDown = i + 1 < n ? Under(lines[i + 1], s) : null,
+                        selectOnLeft = j > 0 ? lines[i][j - 1] : null,
+                        selectOnRight = j + 1 < lines[i].Count ? lines[i][j + 1] : null,
+                    };
+                }
+        }
+
+        static readonly Predicate<Selectable> cannot = s => !s.IsInteractable();
+
+        /// <summary>The one in that line most nearly above or below; the first, when two are as near.</summary>
+        static Selectable Under(List<Selectable> line, Selectable from)
+        {
+            Selectable best = null;
+            float near = float.MaxValue, x = Middle(from);
+            foreach (var s in line) { float d = Mathf.Abs(Middle(s) - x); if (d < near - 1f) { near = d; best = s; } }
+            return best;
+        }
+
+        static float Middle(Selectable s) { var r = (RectTransform)s.transform; return r.TransformPoint(r.rect.center).x; }
+
         public void CloseAll() { while (MenuOpen) Close(); }
 
         public Text Line(Transform panel, string text, Color? colour = null) { return Label(panel, text, 22, colour ?? Ink); }
@@ -156,14 +207,15 @@ namespace AscendantDao.Game
             var go = new GameObject(text, typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
             go.transform.SetParent(panel, false);
             go.GetComponent<LayoutElement>().preferredHeight = 54;
-            var img = go.GetComponent<Image>();
-            img.color = ButtonBg;
+            // White, so the colours below are the colours seen: they are multiplied by the picture's own.
+            go.GetComponent<Image>().color = Color.white;
             var b = go.GetComponent<Button>();
             var colours = b.colors;
             colours.normalColor = ButtonBg;
             colours.highlightedColor = ButtonHi;
             colours.selectedColor = ButtonHi;
-            colours.pressedColor = Gold;
+            colours.pressedColor = new Color(0.40f, 0.14f, 0.10f, 1f);
+            colours.disabledColor = new Color(0.13f, 0.11f, 0.10f, 0.95f);
             b.colors = colours;
             b.onClick.AddListener(() => onClick());
             var t = Label(go.transform, text, 24, Ink, FontStyle.Normal, TextAnchor.MiddleCenter);
@@ -171,6 +223,83 @@ namespace AscendantDao.Game
             if (open.Count > 0 && open.Peek().transform == panel && EventSystem.current != null && panel.GetComponentsInChildren<Selectable>().Length == 1)
                 EventSystem.current.SetSelectedGameObject(go);
             return b;
+        }
+
+        /// <summary>A line to type in.</summary>
+        public InputField Field(Transform panel, string empty, string value, int max, Action<string> onChange)
+        {
+            var go = new GameObject("Field", typeof(RectTransform), typeof(Image), typeof(InputField), typeof(LayoutElement));
+            go.transform.SetParent(panel, false);
+            go.GetComponent<LayoutElement>().preferredHeight = 54;
+            var text = Label(go.transform, "", 24, Ink, FontStyle.Normal, TextAnchor.MiddleLeft);
+            var hint = Label(go.transform, empty, 24, Muted, FontStyle.Italic, TextAnchor.MiddleLeft);
+            foreach (var t in new[] { text, hint })
+            {
+                Stretch(t.rectTransform);
+                t.rectTransform.offsetMin = new Vector2(18, 0); t.rectTransform.offsetMax = new Vector2(-18, 0);
+                t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            }
+            text.supportRichText = false;
+            var f = go.GetComponent<InputField>();
+            f.textComponent = text; f.placeholder = hint; f.characterLimit = max; f.text = value;
+            f.customCaretColor = true; f.caretColor = Gold; f.caretWidth = 2;
+            var colours = f.colors;
+            colours.normalColor = colours.highlightedColor = colours.pressedColor = ButtonBg;
+            colours.selectedColor = new Color(0.30f, 0.24f, 0.19f, 1f);
+            f.colors = colours;
+            f.onValueChanged.AddListener(v => onChange(v));
+            if (EventSystem.current != null && panel.GetComponentsInChildren<Selectable>().Length == 1) EventSystem.current.SetSelectedGameObject(go);
+            return f;
+        }
+
+        /// <summary>Show a button as the one chosen (a gold strip at its side), or not.</summary>
+        public static void Chosen(Button b, bool chosen)
+        {
+            // A strip of its own: an edge on the button itself is tinted by the button's colour, and goes dark with it.
+            var mark = b.transform.Find("Chosen");
+            if (mark == null)
+            {
+                if (!chosen) return;
+                mark = new GameObject("Chosen", typeof(RectTransform), typeof(Image)).transform;
+                mark.SetParent(b.transform, false);
+                mark.GetComponent<Image>().color = Gold;
+                var r = (RectTransform)mark;
+                r.anchorMin = Vector2.zero; r.anchorMax = new Vector2(0, 1); r.pivot = new Vector2(0, 0.5f);
+                r.offsetMin = Vector2.zero; r.offsetMax = new Vector2(10, 0);
+            }
+            if (mark.gameObject.activeSelf != chosen) mark.gameObject.SetActive(chosen);
+        }
+
+        /// <summary>A row of controls side by side, sharing the width.</summary>
+        public Transform Row(Transform panel)
+        {
+            var go = new GameObject("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+            go.transform.SetParent(panel, false);
+            var l = go.GetComponent<HorizontalLayoutGroup>();
+            l.spacing = 10; l.childControlWidth = l.childControlHeight = true; l.childForceExpandWidth = true; l.childForceExpandHeight = false;
+            return go.transform;
+        }
+
+        /// <summary>A bar, 0 to 1, filled with <see cref="Fill"/>.</summary>
+        public RectTransform Bar(Transform panel, float part)
+        {
+            var back = new GameObject("Bar", typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            back.transform.SetParent(panel, false);
+            back.GetComponent<LayoutElement>().preferredHeight = 14;
+            back.GetComponent<Image>().color = ButtonBg;
+            var fill = new GameObject("Fill", typeof(RectTransform), typeof(Image));
+            fill.transform.SetParent(back.transform, false);
+            fill.GetComponent<Image>().color = Gold;
+            var r = fill.GetComponent<RectTransform>();
+            Stretch(r);
+            Fill(r, part);
+            return r;
+        }
+
+        public static void Fill(RectTransform bar, float part)
+        {
+            var to = new Vector2(Mathf.Clamp01(part), 1);
+            if (bar.anchorMax != to) { bar.anchorMax = to; bar.offsetMax = Vector2.zero; }
         }
 
         public Slider Slider(Transform panel, string text, float min, float max, float value, Action<float> onChange)

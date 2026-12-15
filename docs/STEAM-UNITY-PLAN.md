@@ -104,7 +104,7 @@ to one changes the others.
 | 0. Foundations | shared content export, test vectors in TS and C#, the cross-edition rules, the pretend server, migration 034 written | vectors pass both ways; the seven cases pass | **done** |
 | 1. First route | Cloudrest with its restaurant and teahouse, the Red Dust road, the waystation and its errand, the gate; controls, menus, settings; packaged Windows build; frame times | a cultivator walks it and the website opens the result correctly | **done as a prototype** against a test account folder, on a save of the shared export's version |
 | **2A. Current saves, local (first milestone)** | packaging regenerates the shared export from the web engine revision of that build and records its save version; a stale export fails the build | the current-save round trip and the read-only case in "Phase 2A" pass in the packaged Windows build, against a local test account folder | **done 2026-12-15** in the streamed Foothills (see the end of "Phase 2A") |
-| **2B. Cultivate in Cloudrest** | embed the TypeScript engine (first spike: ClearScript V8; fallback Jint); the first choice in Unity UI, from the idle menu and in the town; offline progress on reopening; older saves through the real migrations; a physical Steam Deck test of the packaged Windows build | the shared engine vectors pass inside Unity, the older-save upgrade matches the website's, **and** the first-choice loop in "Phase 2B" works start to finish in the packaged build | not started |
+| **2B. Cultivate in Cloudrest** | embed the TypeScript engine (first spike: ClearScript V8; fallback Jint); the first choice in Unity UI, from the idle menu and in the town; offline progress on reopening; older saves through the real migrations; a physical Steam Deck test of the packaged Windows build | the shared engine vectors pass inside Unity, the older-save upgrade matches the website's, **and** the first-choice loop in "Phase 2B" works start to finish in the packaged build | **built 2026-12-15**; the Deck test and a first player are still open (see the end of "Phase 2B") |
 | 3. Real accounts | sign in through the system browser (the website's own page, with the human check); the real `saves` rows; migration 034's history reconciled; the errand receipt end to end; the shared errand allowance | the handoff and errand cases in "Phase 3" pass on a test backend with two real devices | not started |
 | 4. Steamworks | the Steam app and its branches ⚑, overlay, DLC ownership checks, achievements (mirrors of the website's), Steam Cloud for PC-only cultivators, rich presence, controller glyphs | a build on a private Steam branch; ownership checks gate entry only (see "DLC fairness") | not started |
 | 5. The idle interface and the abode | every idle page the website has, in Unity UI, page by page; the abode's arranging (see "The cave abode in Unity") | each page passes its own checks; parity is reached only when the last page does; parity before Early Access (see "What a player can do in each release") | not started |
@@ -196,6 +196,27 @@ on a physical Deck (through Proton) and check controller-only navigation, readab
 (the on-screen keyboard), suspend and resume (offline progress after a suspend). Account sign-in on the
 Deck is tested once phase 3 has it. ClearScript's V8 is a Windows library inside the Windows build, so
 the question is whether it runs under Proton, not on Linux.
+
+**Built, 2026-12-15** (in `unity/Builds/World`; what is still open is at the end):
+
+- **One engine.** `src/steam/engine.ts` is the client's way in: open a save, catch up, tick, the two actions,
+  the words for the screen, the row to save. `scripts/build-steam-engine.mjs` packs it with the whole engine
+  into one 4 MB script, made again for every Unity build (`unity/tools/sync-shared.mjs`). `EngineHost.cs` runs
+  it in V8 on its own thread, so a night away never stops the picture.
+- **The same answers.** `unity/tools/engine-check.mjs` (no page, no Unity) and `-enginecheck` (the packaged
+  game) print the same lines: the shared vectors, and a hash of every value of a current save and of a
+  version 158 one after the migrations and three hours away.
+- **The loop.** With no save on the PC the game opens on creation (name, man or woman, the four races, the root
+  with its three tests, manual, weapon), then three cycles while they walk, then the choice. Tab opens the same
+  menu from anywhere. Away time is told on return. `Cultivation.cs` only lays out what the engine says.
+- **Saving.** The whole save is written, by the engine, each minute and whenever the engine asks. If the engine
+  stops, the save is opened again and only the place is written from then on.
+- **ClearScript** 7.5.1.1 (V8 for .NET) is in `Assets/Plugins/ClearScript`, from nuget.org. It began at Microsoft
+  and is now kept by ClearFoundry, whose signature the files carry.
+
+**Still open in 2B:** the physical Steam Deck test (Proton, controller, typing a name with no keyboard, suspend);
+a person playing it from the first screen; the laptop. A breakthrough to the next realm is not on the Steam
+screen yet, and it says so.
 
 ### Phase 3: real accounts, two journeys
 
@@ -527,6 +548,7 @@ How an asset was made is tracked apart from its source, its licence and the evid
 | Bushes, ferns, flowers, rocks and the trees its LICENSE.txt names (`art/models/nature`) | made by people | Quaternius, Stylized Nature MegaKit, downloaded 2026-10-24 with the owner's approval | CC0 | licence copied into `Assets/Models` | yes |
 | Font | made by people | Unity's built-in LegacyRuntime | Unity's own | shipped with every Unity player | yes |
 | Unity packages (URP, Input System, glTFast, uGUI) | made by people | Unity | Unity Companion Licence | Unity's licence | yes |
+| ClearScript 7.5.1.1 with V8 (`Assets/Plugins/ClearScript`) | made by people | ClearFoundry (begun at Microsoft), nuget.org, downloaded 2026-12-15 with the owner's approval | MIT, and V8's BSD licence | licence beside it and in the build (`StreamingAssets/engine`) | yes |
 | Shared data, layout, fixture | generated from the game's data | the game | the game's | the repository | yes |
 
 Any asset added later gets a row here before it ships.

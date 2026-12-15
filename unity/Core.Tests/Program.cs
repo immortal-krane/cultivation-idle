@@ -186,6 +186,33 @@ static class Program
             File.WriteAllBytes(file("round"), new byte[4096]);
             Check("zeros: the one before opens", (open("round", null).Data != null).ToString(), "True");
             File.Delete(file("round"));
+            // With the engine running it hands over the whole save: stored as given, over the stamp read.
+            {
+                var made = new FileAccount(Path.Combine(root, "made"));
+                var s = new SaveSession(made, 0, 167);
+                int asked = 0;
+                s.Engine = steam => { asked++; return "{\"version\":167,\"player\":{\"name\":\"New\"},\"n\":" + asked + ",\"steam\":" + steam + "}"; };
+                Check("engine: nothing is written before the cultivator is made", s.LeaveAt(null) + " " + made.Has(0), "False False");
+                s.BeginNew();
+                s.LeaveAt(null); s.Flush();
+                Check("engine: the first save of a new cultivator", made.Fetch(0)["data"].Stringify() + " " + s.State + " " + s.Hero.Name, "{\"version\":167,\"player\":{\"name\":\"New\"},\"n\":1,\"steam\":{}} Synced New");
+                s.LeaveAt(new SteamPlace { RegionId = "r", Spot = "well" }, new List<string> { "well" }); s.Flush();
+                Check("engine: the next one is the engine's, with the place", made.Fetch(0)["data"]["n"].Number + " " + made.Fetch(0)["data"]["steam"]["place"]["spot"].AsString() + " " + string.Join(",", s.FoundInSave()), "2 well well");
+                var other = new SaveSession(made, 0, 167);
+                other.Open();
+                other.LeaveAt(new SteamPlace { RegionId = "r", Spot = "gate" }); other.Flush();
+                s.LeaveAt(null); s.Flush();
+                Check("engine: not over a save written elsewhere since", s.State + " " + made.Fetch(0)["data"]["steam"]["place"]["spot"].AsString(), "Conflict gate");
+                var again = new SaveSession(made, 0, 167) { Engine = s.Engine };
+                again.BeginNew(); again.LeaveAt(null); again.Flush();
+                Check("engine: a new cultivator never takes a slot that is full", again.State + " " + made.Fetch(0)["data"]["steam"]["place"]["spot"].AsString(), "Conflict gate");
+                var broken = new SaveSession(made, 0, 167);
+                broken.Open();
+                var asItWas = made.Fetch(0).Stringify();
+                broken.Engine = steam => { throw new InvalidOperationException("stopped"); };
+                broken.LeaveAt(null); broken.Flush();
+                Check("engine: when it stops, the save is as it was", broken.State + " " + (made.Fetch(0).Stringify() == asItWas), "Offline True");
+            }
             Check("missing: the copy counts as a cultivator", new FileAccount(Path.Combine(root, "round")).Has(0).ToString(), "True");
             Check("missing: the copy opens", (open("round", null).Data != null).ToString(), "True");
 

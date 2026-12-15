@@ -17,6 +17,12 @@ saves from newer versions refused) without a second implementation of the game's
 Steam client grows its own idle pages, it runs the same engine (embedded, see the plan), so the rule
 does not change: one engine, two shells.
 
+**Since 2026-12-15 it does** (`src/steam/engine.ts`, the plan's phase 2B): the Steam client opens a save with the
+website's own engine, plays it, and writes the whole row the engine signs, over the stamp it read. The table below
+still holds: the engine writes the progress, the client only `steam`. The place may carry `y`, `facing` and `hour`
+(optional). Without the engine the client falls back to patching `steam` alone, and a row changed by hand keeps the
+website's `edited` mark either way.
+
 ## Who owns what in a save
 
 | Part of the save | Written by | Read by Steam for |

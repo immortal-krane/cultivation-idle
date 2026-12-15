@@ -2,7 +2,11 @@
 // first frame, stands them where they left off at the hour they left, remembers the places they find, and
 // writes as they go. What is written, and when a save may not be written, is Core/Account.cs; this is when.
 //
-// Written: on finding a place, every minute if they have moved, when the window loses focus, and on
+// With the website's engine running (EngineHost), the cultivator also lives: the time away is caught up, they
+// cultivate or gather as they walk, and the whole save is written, not only where they stand. Without it (a
+// build that has no engine, or one that stopped) the walk still works and only the place is written.
+//
+// Written: on finding a place, when the engine asks, every minute (walking only: if they have moved), when the window loses focus, and on
 // quitting. Only ever the last spot they stood firmly on, never mid-fall. The measuring runs (Bench) and
 // the character checks neither open nor write a save.
 using System;
@@ -38,6 +42,9 @@ namespace AscendantDao.Game
         public SaveSession Session { get; private set; }
         public Hud Hud { get; private set; }
         public string Told { get; private set; }
+        public EngineHost Engine { get; private set; }
+        public Cultivation Cultivation { get; private set; }
+        bool making, engineStopped;
         Content content;
         readonly HashSet<string> found = new HashSet<string>();
         CharacterController body;
@@ -60,10 +67,19 @@ namespace AscendantDao.Game
             int slot;
             int.TryParse(Route.Arg("-slot") ?? "0", out slot);
             // A folder on this PC stands in for the account until signing in is built (phase 3).
-            var account = new FileAccount(Route.Arg("-account") ?? Path.Combine(Application.persistentDataPath, "test-account"));
+            var account = new FileAccount(Route.Arg("-account") ?? Path.Combine(Application.persistentDataPath, "cultivators"));
             if (!account.Has(slot))
             {
-                // Making a new cultivator needs the engine (phase 2B): until then a test one starts the folder.
+                if (Route.Arg("-testcultivator") == null && File.Exists(EngineHost.ScriptPath))
+                {
+                    making = true;
+                    found.Add(Arrival);
+                    Session = new SaveSession(account, slot, content.SaveVersion);
+                    Engine = new EngineHost(null, account.KeptBirth(slot));
+                    Engine.KeepBirth(roll => account.KeepBirth(slot, roll));
+                    return;
+                }
+                // Asked for by a check, or there is no engine here to make one with: the test cultivator.
                 var fixture = JsonValue.Parse(File.ReadAllText(Path.Combine(shared, "fixtures", "late-game-two-lives.json")));
                 var row = JsonValue.NewObject();
                 row["stamp"] = fixture["stamp"]; row["slot"] = JsonValue.Of(slot); row["data"] = fixture["data"];
@@ -76,11 +92,11 @@ namespace AscendantDao.Game
             foreach (var id in Session.FoundInSave()) found.Add(id);
 
             bool woman = Session.Hero.Gender == "female" && female != null;
-            if (woman)
+            if (woman) Woman();
+            if (Session.State == SyncState.Synced)
             {
-                if (male != null) male.SetActive(false);
-                female.SetActive(true);
-                rig.walker.SetFigure(female.GetComponentInChildren<Figure>());
+                if (File.Exists(EngineHost.ScriptPath)) Engine = new EngineHost(Session.Data.Stringify(), null);
+                else Debug.LogWarning("[Engine] no engine in this build: walking only. Run node unity/tools/sync-shared.mjs --fresh");
             }
 
             var back = Session.ReturnSpot(content.RealmReq);
@@ -97,6 +113,40 @@ namespace AscendantDao.Game
             if (left.Hour != null && Sane(left.Hour.Value) && clock != null) clock.hour = Mathf.Repeat((float)left.Hour.Value, 24f);
         }
 
+        void Woman()
+        {
+            if (female == null) return;
+            if (male != null) male.SetActive(false);
+            female.SetActive(true);
+            rig.walker.SetFigure(female.GetComponentInChildren<Figure>());
+        }
+
+        /// <summary>The cultivator just made steps into the world: their first save is written at once.</summary>
+        void Born()
+        {
+            making = false;
+            Session.BeginNew();
+            Session.Engine = steam => Engine.Row(steam);
+            if (Cultivation.Gender == "female") Woman();
+            Hud.Toast("Your first three cycles of qi begin. Walk where you like: they turn as you go.", 10f);
+            Save();
+            Session.Account.KeepBirth(Session.Slot, null);
+        }
+
+        /// <summary>
+        /// The engine stopped (a fault, never by itself): the visit goes on as a walk. The save on the PC may
+        /// already hold more than the one opened, so it is opened again before anything more is written.
+        /// </summary>
+        void EngineStopped()
+        {
+            engineStopped = true;
+            Hud.mustAnswer = false; Hud.CloseAll();
+            Session.Flush();
+            Session.Engine = null;
+            if (!making) Session.Open();
+            Hud.Toast("Cultivation stopped working, so nothing grows for the rest of this visit. Your last save is safe. Please tell the developer.", 14f);
+        }
+
         static bool Sane(double v) { return !double.IsNaN(v) && Math.Abs(v) < 20000; }
 
         bool Inside(double east, double south)
@@ -109,6 +159,7 @@ namespace AscendantDao.Game
         {
             Hud = gameObject.AddComponent<Hud>();
             Hud.Build();
+            if (Engine != null) Cultivation = new Cultivation(Hud, Engine, roll => Session.Account.KeepBirth(Session.Slot, roll), Born);
             if (Told != null) Hud.Toast(Told, 12f);
             Card();
         }
@@ -116,6 +167,12 @@ namespace AscendantDao.Game
         void Update()
         {
             if (Hud.controls == null) Hud.controls = rig.controls;
+            if (Engine != null && !engineStopped)
+            {
+                Cultivation.Tick();
+                if (Living && Session.Engine == null) Session.Engine = steam => Engine.Row(steam);
+                if (Engine.State == EngineState.Failed) EngineStopped();
+            }
             if (Time.unscaledTime < nextLook) return;
             nextLook = Time.unscaledTime + 0.5f;
             if (!rig.Holding && body.enabled && body.isGrounded)
@@ -124,13 +181,14 @@ namespace AscendantDao.Game
                 if (!standing) { standing = true; saved = firm; nextSave = Time.unscaledTime + every; }
                 bool anew = false;
                 foreach (var p in places)
-                    if (Reaches(p, firm) && found.Add(p.id)) { anew = true; if (Session.Data != null) Hud.Toast(p.title + " found."); }
-                if (anew || Time.unscaledTime >= nextSave && ((firm - saved).sqrMagnitude > 4f || Session.State == SyncState.Offline)) Save();
+                    if (Reaches(p, firm) && found.Add(p.id)) { anew = true; if (Session.Data != null || Living) Hud.Toast(p.title + " found."); }
+                if (anew || Time.unscaledTime >= nextSave && (Living || (firm - saved).sqrMagnitude > 4f || Session.State == SyncState.Offline)) Save();
             }
+            if (Living && Engine.TakeWantsSave()) Save();
             var note = Session.TakeNote();
             if (note != null) Hud.Toast(note, 10f);
             Card();
-            Hud.HelpWorld();
+            Hud.HelpWorld(Living);
         }
 
         static bool Reaches(NamedPlace p, Vector3 at)
@@ -154,12 +212,20 @@ namespace AscendantDao.Game
             return best;
         }
 
+        /// <summary>The engine is running their life.</summary>
+        public bool Living { get { return Engine != null && Engine.State == EngineState.Ready && !making; } }
+
         static double Round(double v) { return Math.Round(v * 100) / 100; }
 
         /// <summary>Write where they last stood firmly. False when nothing may be written.</summary>
         public bool Save()
         {
-            if (!standing || Session == null || Session.Data == null) return false;
+            if (Session == null) return false;
+            // The time away is still being caught up, or a cultivator still being made: the save is as it was
+            // until then, and the engine counts the same time again from it.
+            if (Engine != null && !engineStopped && !Living) return false;
+            if (!standing) return Living && Session.LeaveAt(null);
+            if (Session.Data == null && !Living) return false;
             var near = Nearest(firm);
             var list = new List<string>(found);
             list.Sort(StringComparer.Ordinal);
@@ -171,17 +237,21 @@ namespace AscendantDao.Game
                 X = Round(-firm.x), Y = Round(firm.y), Z = Round(firm.z),
                 Facing = Round(firmFacing),
                 Hour = clock != null ? Round(clock.hour) : (double?)null,
-                Life = Session.Hero.Lives,
+                Life = Session.Hero != null ? Session.Hero.Lives : 0,
                 At = Math.Floor((DateTime.UtcNow - new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)).TotalMilliseconds),
             }, list);
         }
 
         void Card()
         {
+            if (making) { Hud.SetCard("A new cultivator", regionName, ""); return; }
             var h = Session.Hero;
+            var v = Living ? Engine.View : null;
             var place = standing ? In(firm) : null;
             var where = place != null ? place.title : regionName;
-            if (h == null) Hud.SetCard(where, "", Line()); else Hud.SetCard(h.Name, content.Realm(h) + "\n" + where, Line());
+            if (v != null) Hud.SetCard(v["name"].AsString(), v["stage"].AsString() + "\n" + where + "\n" + Cultivation.CardLine(), Line());
+            else if (Engine != null && Engine.State == EngineState.CatchingUp) Hud.SetCard(h.Name, where + "\n" + Cultivation.CardLine(), Line());
+            else if (h == null) Hud.SetCard(where, "", Line()); else Hud.SetCard(h.Name, content.Realm(h) + "\n" + where, Line());
         }
 
         public string Line()
@@ -198,7 +268,7 @@ namespace AscendantDao.Game
             return "";
         }
 
-        void OnApplicationFocus(bool focused) { if (!focused && !quitting && enabled && standing) Save(); }
+        void OnApplicationFocus(bool focused) { if (!focused && !quitting && enabled && (standing || Living)) Save(); }
 
         void OnApplicationQuit()
         {
@@ -207,5 +277,7 @@ namespace AscendantDao.Game
             Save();
             Session.Flush(); // closing waits for the last write, at most five seconds
         }
+
+        void OnDestroy() { if (Engine != null) Engine.Dispose(); }
     }
 }

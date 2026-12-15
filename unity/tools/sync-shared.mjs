@@ -1,4 +1,4 @@
-// Copy the shared content, fixtures and layout (shared/, written by `npm run shared`) into the Unity
+// Pack the website's engine, and copy the shared content, fixtures and layout (shared/, written by `npm run shared`), into the Unity
 // project's StreamingAssets, where the built game reads them. Ignored by git there: shared/ is the source.
 //
 //   node tools/sync-shared.mjs           copy shared/ as it is (refused when it is stale)
@@ -22,8 +22,12 @@ if (!engine || engine !== shared) {
   process.exit(1);
 }
 
+// The engine itself, packed from the same source (src/steam/engine.ts).
+execFileSync(process.execPath, ['scripts/build-steam-engine.mjs'], { cwd: root, stdio: 'inherit' });
+cpSync(join(root, 'unity/AscendantDaoSteam/Assets/Plugins/ClearScript/LICENSE.txt'), join(dest, '../engine/ClearScript-LICENSE.txt'));
+
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-const revision = git('rev-parse', '--short=10', 'HEAD') + (git('status', '--porcelain', '--', 'src/engine', 'src/data', 'src/crossplay', 'shared') ? ' with uncommitted changes' : '');
+const revision = git('rev-parse', '--short=10', 'HEAD') + (git('status', '--porcelain', '--', 'src/engine', 'src/data', 'src/crossplay', 'src/steam', 'shared') ? ' with uncommitted changes' : '');
 rmSync(dest, { recursive: true, force: true });
 for (const part of ['content', 'fixtures', 'layout']) cpSync(join(root, 'shared', part), join(dest, part), { recursive: true });
 writeFileSync(join(dest, 'build.json'), `${JSON.stringify({ saveVersion: shared, engineRevision: revision }, null, 1)}\n`);

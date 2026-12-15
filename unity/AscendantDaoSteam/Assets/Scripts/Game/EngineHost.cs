@@ -1,0 +1,188 @@
+// The website's own engine, running inside the Steam client (docs/STEAM-UNITY-PLAN.md, "Phase 2B").
+//
+// StreamingAssets/engine/engine.js is src/steam/engine.ts and everything behind it, packed by
+// scripts/build-steam-engine.mjs. It runs in V8 (ClearScript) on a thread of its own: a night away takes
+// seconds to catch up, and the picture must not stop for it. The main thread only ever reads the last
+// view and leaves requests; nothing here knows a rule of the game.
+using System;
+using System.Collections.Concurrent;
+using System.IO;
+using System.Threading;
+using AscendantDao.Crossplay;
+using Microsoft.ClearScript;
+using Microsoft.ClearScript.V8;
+using UnityEngine;
+
+namespace AscendantDao.Game
+{
+    public enum EngineState { Starting, CatchingUp, Birth, Ready, Failed }
+
+    public sealed class EngineHost : IDisposable
+    {
+        const int TickMs = 100, ViewMs = 250, SliceMs = 40; // as the website's session: ten ticks a second
+
+        public static string ScriptPath { get { return Path.Combine(Application.streamingAssetsPath, "engine", "engine.js"); } }
+
+        volatile EngineState state;
+        volatile JsonValue view, birth;
+        volatile string failure;
+        volatile bool stop, wantsSave;
+        float caughtUp;
+        readonly ConcurrentQueue<Action> asked = new ConcurrentQueue<Action>();
+        readonly AutoResetEvent wake = new AutoResetEvent(false);
+        readonly Thread thread;
+        V8ScriptEngine v8;
+        ScriptObject api;
+
+        public EngineState State { get { return state; } }
+        /// <summary>How far the time away has been caught up, 0 to 1.</summary>
+        public float CaughtUp { get { return Volatile.Read(ref caughtUp); } }
+        /// <summary>What the player reads (src/steam/engine.ts, view). Null until there is a cultivator.</summary>
+        public JsonValue View { get { return view; } }
+        /// <summary>The creation screen's facts (birthView), while one is being made.</summary>
+        public JsonValue Birth { get { return birth; } }
+        public string Failure { get { return failure; } }
+
+        /// <summary>Where V8's own library lies: beside the plugins in the editor, in the data folder once built. Main thread.</summary>
+        public static void FindV8()
+        {
+            HostSettings.AuxiliarySearchPath = Application.isEditor
+                ? Path.Combine(Application.dataPath, "Plugins", "ClearScript", "x86_64")
+                : Path.Combine(Application.dataPath, "Plugins", "x86_64");
+        }
+
+        /// <param name="data">The save's data as text, or null to make a new cultivator.</param>
+        /// <param name="birthKept">The creation roll kept from last time, if any.</param>
+        public EngineHost(string data, string birthKept)
+        {
+            FindV8();
+            var script = ScriptPath;
+            thread = new Thread(() => Run(script, data, birthKept)) { IsBackground = true, Name = "Cultivation engine", Priority = System.Threading.ThreadPriority.BelowNormal };
+            thread.Start();
+        }
+
+        /// <summary>A V8 with the engine in it, for the checks and for the thread below.</summary>
+        public static V8ScriptEngine Load(string path, out ScriptObject api)
+        {
+            var e = new V8ScriptEngine(V8ScriptEngineFlags.DisableGlobalMembers);
+            try
+            {
+                e.Execute("engine.js", File.ReadAllText(path));
+                api = (ScriptObject)e.Evaluate("AscendantEngine");
+                return e;
+            }
+            catch { e.Dispose(); throw; }
+        }
+
+        string Text(string call, params object[] args) { return api.InvokeMethod(call, args) as string ?? ""; }
+        static double Num(object o) { return Convert.ToDouble(o); }
+
+        void Run(string script, string data, string birthKept)
+        {
+            try
+            {
+                v8 = Load(script, out api);
+                if (data != null)
+                {
+                    if (Num(api.InvokeMethod("open", data)) > 0) state = EngineState.CatchingUp;
+                    data = null;
+                    double part;
+                    while ((part = Num(api.InvokeMethod("catchUp", SliceMs))) < 1 && !stop) Volatile.Write(ref caughtUp, (float)part);
+                    if (stop) return;
+                    Volatile.Write(ref caughtUp, 1f);
+                    view = JsonValue.Parse(Text("view"));
+                    state = EngineState.Ready;
+                }
+                else
+                {
+                    api.InvokeMethod("beginBirth", birthKept ?? "");
+                    birth = JsonValue.Parse(Text("birthView"));
+                    state = EngineState.Birth;
+                }
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                long lastView = 0;
+                while (!stop)
+                {
+                    Action a;
+                    bool acted = false;
+                    while (asked.TryDequeue(out a)) { a(); acted = true; }
+                    if (state == EngineState.Ready)
+                    {
+                        api.InvokeMethod("tick");
+                        if ((bool)api.InvokeMethod("takeWantsSave")) wantsSave = true;
+                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); lastView = clock.ElapsedMilliseconds; }
+                    }
+                    Complain();
+                    wake.WaitOne(TickMs);
+                }
+            }
+            catch (Exception e)
+            {
+                var s = e as ScriptEngineException;
+                failure = e.Message;
+                state = EngineState.Failed;
+                Debug.LogError("[Engine] " + (s != null ? s.ErrorDetails : e.ToString()));
+                Action a;
+                while (asked.TryDequeue(out a)) { } // a row asked for and never coming: Row gives up by itself
+            }
+            finally { if (v8 != null) v8.Dispose(); }
+        }
+
+        void Complain()
+        {
+            var said = Text("takeSaid");
+            if (said.Length > 0) Debug.LogWarning("[Engine] " + said);
+        }
+
+        void Ask(Action a) { if (state == EngineState.Failed) return; asked.Enqueue(a); wake.Set(); }
+
+        // ---- What the player presses.
+
+        public void Cultivate() { Ask(() => api.InvokeMethod("cultivate")); }
+        public void Gather() { Ask(() => api.InvokeMethod("gather")); }
+        public void DismissAway() { Ask(() => api.InvokeMethod("dismissAway")); }
+
+        /// <summary>Test the root again; <paramref name="keep"/> is given the roll to keep on this PC.</summary>
+        public void TestAgain(Action<string> keep)
+        {
+            Ask(() => { api.InvokeMethod("testAgain"); birth = JsonValue.Parse(Text("birthView")); keep(Text("birthKept")); });
+        }
+
+        public void KeepBirth(Action<string> keep) { Ask(() => keep(Text("birthKept"))); }
+
+        /// <summary>Begin the life chosen. <paramref name="done"/> gets what is still missing, or "" (on the engine's thread).</summary>
+        public void Create(string choices, Action<string> done)
+        {
+            Ask(() =>
+            {
+                var missing = Text("createCultivator", choices);
+                if (missing.Length == 0) { view = JsonValue.Parse(Text("view")); state = EngineState.Ready; }
+                done(missing);
+            });
+        }
+
+        // ---- Saving.
+
+        /// <summary>True once after the engine has asked for a save (a breakthrough, a change of work).</summary>
+        public bool TakeWantsSave() { bool w = wantsSave; if (w) wantsSave = false; return w; }
+
+        /// <summary>
+        /// The whole save as the account keeps it, signed, with the client's own record put in. Waits for the
+        /// engine's thread: call it from the writer's, never the main one.
+        /// </summary>
+        public string Row(string steam, int timeoutMs = 20000)
+        {
+            if (state != EngineState.Ready) throw new InvalidOperationException("the engine is not ready");
+            string row = null; Exception wrong = null;
+            var done = new ManualResetEvent(false);
+            Ask(() => { try { row = Text("row", steam ?? ""); } catch (Exception e) { wrong = e; } done.Set(); });
+            for (int waited = 0; !done.WaitOne(100); waited += 100)
+                if (state == EngineState.Failed || waited >= timeoutMs) throw new InvalidOperationException(failure ?? "the engine did not answer");
+            if (wrong != null) throw new InvalidOperationException(wrong.Message);
+            if (row.Length == 0) throw new InvalidOperationException("the engine gave no save");
+            return row;
+        }
+
+        public void Dispose() { stop = true; wake.Set(); thread.Join(2000); }
+    }
+}

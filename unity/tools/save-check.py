@@ -1,12 +1,12 @@
 # The packaged game's save, checked in unity/Builds/World: python unity/tools/save-check.py
-# Opens and closes the game 18 times (about four minutes) on throwaway saves in unity/out/savecheck; then
+# Opens and closes the game about 25 times (about ten minutes) on throwaway saves in unity/out/savecheck; then
 # `npm run crossplay` opens what it wrote with the website's code. The game's side: Scripts/Game/SaveCheck.cs.
 import json,os,re,shutil,subprocess
 here=os.path.dirname(os.path.abspath(__file__)); out=here+'/../out/savecheck'; exe=here+'/../Builds/World/AscendantDao.exe'
 shutil.rmtree(out,ignore_errors=True)
 os.makedirs(out,exist_ok=True)
-def run(name,mode,acc,to=None):
-    a=[exe,'-savecheck',mode,'-name',name,'-account',out+'/'+acc,'-out',out,'-logFile',out+'/'+name+'.log','-screen-width','1600','-screen-height','900','-screen-fullscreen','0']
+def run(name,mode,acc,to=None,more=()):
+    a=[exe,*more,'-savecheck',mode,'-name',name,'-account',out+'/'+acc,'-out',out,'-logFile',out+'/'+name+'.log','-screen-width','1600','-screen-height','900','-screen-fullscreen','0']
     if to: a+=['-to',to]
     subprocess.run(a,timeout=240)
     t=open(out+'/savecheck-'+name+'.txt',encoding='utf8').read(); r=dict(l.split(' ',1) for l in t.strip().split('\n') if ' ' in l)
@@ -19,8 +19,23 @@ def gap(a,b):
     n=lambda s:[float(x) for x in re.findall(r'-?\d+\.\d+',s)[:3]]; return max(abs(x-y) for x,y in zip(n(a),n(b)))
 def same(what,a,b): g=gap(a['left'],b['opened']); print(('PASS ' if g<0.3 and b['footing']=='where they left off' else 'FAIL ')+what+': %.2f m from where they left'%g)
 places=dict(cave='-884.4,1149.5,25.2',teahouse='-58,-22,41.3',peak='924,1208,240.2',bridge='723.1,1204.5,161.3',stair='1012.4,1239.3,222')
-first=run('first','look','main'); 
-for k,v in places.items(): l=run(k,'walk','main',v); same(k,l,run(k+'-again','look','main')); print('' if l['set down'].endswith('where they left off') else 'FAIL '+k+': was never set down there')
+# The engine in the packaged game against the website's, then a cultivator from nothing.
+for who,cmd in (('packaged',[exe,'-enginecheck',here+'/../..','-out',out+'/engine.txt','-logFile',out+'/engine.log','-batchmode']),): subprocess.run(cmd,timeout=240)
+web=subprocess.run(['node',here+'/engine-check.mjs'],capture_output=True,text=True,encoding='utf8').stdout.split(); packed=open(out+'/engine.txt',encoding='utf8').read().split()
+print('PASS' if web and web==packed and 'FAIL' not in web else 'FAIL','the packaged engine answers as the website does:',' '.join(packed))
+n=run('new','new','new'); print('PASS' if n['figure']=='Female' and 'then' in n and ' 0 Spirit Grass' not in n['then'] and 'Saved' in n['says'] and not os.path.exists(out+'/new/birth-slot0.json') else 'FAIL','a new cultivator chooses, cultivates, gathers and is saved')
+n=run('new-again','look','new'); print('PASS' if n['engine']=='Ready' and 'Wei Lan' in n['life'] and 'Spirit Grass,' in n['life'] else 'FAIL','and opens again')
+def hours(h):
+    def f(r): r['data']['lastUpdate']-=h*3600000; r['data'].pop('csum')
+    return f
+put('away','new',hours(8)); n=run('away','look','away'); print('PASS' if n['showing']=='away' and n['away'].startswith('8 h') else 'FAIL','eight hours away are counted and told')
+put('long','new',hours(60)); n=run('long','look','long'); print('PASS' if n['away'].startswith('2 days 12 h') else 'FAIL','sixty hours away (a day of it counts)')
+def older(r): o=json.load(open(here+'/../../shared/fixtures/older-save-158.json',encoding='utf8')); r['data']=o['data']
+put('older','new',older); n=run('older','look','older'); d=row('older')['data']; print('PASS' if n['engine']=='Ready' and d['version']==json.load(open(here+'/../../shared/content/ids.json'))['saveVersion'] and not d.get('edited') else 'FAIL','an older save is brought up to date, and is not marked as edited')
+first=run('first','look','main',more=['-testcultivator']); print('PASS' if not row('main')['data'].get('edited') else 'FAIL','the engine did not take its own save for an edited one')
+run('frames','frames','main')
+
+for k,v in places.items(): l=run(k,'walk','main',v); same(k,l,run(k+'-again','look','main')); print('' if l['set'].endswith('where they left off') else 'FAIL '+k+': was never set down there')
 p=lambda r:r['data']['steam']['place']
 def under(r): p(r).update(x=-884,z=-1150,y=-60,spot='springCave')
 put('gone','main',under); g=run('gone','look','gone'); print('PASS' if g['footing']=='at the nearest named place' else 'FAIL','a spot that is gone')
