@@ -22,7 +22,7 @@ import {
 import { MANUALS } from '../../data/manuals';
 import { REALMS, realmStageName, stageRequirement } from '../../data/realms';
 import { addStat, type GameContext, type GameState } from '../state';
-import { cultivationRate } from './cultivation';
+import { cultivationTotal } from './cultivation';
 import { onBaseSteadied, onStageSettled, temperRoot, tideTick, twinTick } from './namedRoots';
 import { daoForElement, feedDaos, gainInsight } from './dao';
 import { calendar } from './time';
@@ -70,7 +70,7 @@ export function qiPerLap(g: GameContext): number {
   const s = g.state;
   const route = routeDef(s.circulation.route);
   const steadyLap = CYCLE_BASE_SEC * Math.sqrt(route.points.length / 8);
-  return cultivationRate(s, g.mods()).total * steadyLap * route.yield * (1 + s.circulation.resonance);
+  return cultivationTotal(s, g.mods()) * steadyLap * route.yield * (1 + s.circulation.resonance);
 }
 
 export function stabilityPerLap(g: GameContext): number {

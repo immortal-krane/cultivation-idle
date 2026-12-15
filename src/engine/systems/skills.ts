@@ -27,7 +27,7 @@ import { addStat, type GameContext, type GameState } from '../state';
 import { comprehensionFromXp, levelFromXp, xpForLevel, MAX_LEVEL } from '../xp';
 import type { DaoId } from '../../data/daos';
 import { regionGatherBonus } from './map';
-import { feedDaos, giveInsight } from './dao';
+import { feedDaos, giveInsightQuietly } from './dao';
 import { addItem, haveForCost, payCost } from './inventory';
 import { effectiveLuck, luckChanceMult } from './luck';
 import { gatherTimeBonusPct } from './time';
@@ -184,7 +184,7 @@ export const MASTERED_XP_INSIGHT = 1 / 2500;
 /** XP for a profession at level 120 turned to insight; returns whether it was (so the caller banks nothing). */
 export function masteredXpToInsight(g: GameContext, skill: SkillId, amount: number): boolean {
   if (amount <= 0 || levelFromXp(g.state.skills[skill].xp) < MAX_LEVEL) return false;
-  giveInsight(g, amount * MASTERED_XP_INSIGHT);
+  giveInsightQuietly(g, amount * MASTERED_XP_INSIGHT);
   return true;
 }
 

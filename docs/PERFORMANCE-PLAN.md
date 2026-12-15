@@ -78,6 +78,59 @@ report.
 - A week away caught up quickly enough that the progress screen is a moment, not a wait.
 - Saves that stay small as a cultivator grows, and never stall the page.
 
+**Measured 2026-12-14** (laptop, the game's own code run outside the browser, machine at about 12%
+load; a phone will be slower). Time away is capped at a day (`MAX_OFFLINE_SEC`), so a week away
+costs the same as a day. Steps are half a second calm, a quarter second fighting.
+
+| Cultivator | Doing | 1 h away | 8 h away | A day away |
+| --- | --- | ---: | ---: | ---: |
+| Mid game (e2e fixture, realm 5) | meditating | 0.4 s | 1.5 s | 4.3 s |
+| Mid game | fighting | 0.3 s | 1.7 s | 4.4 s |
+| Late game (dev-save-maxed, realm 41) | meditating | 0.7 s | 4.0 s | **16 s** |
+| Late game | fighting (Demon Ancestor Abyss) | 4.3 s | 22 s | **59 s** |
+
+| Cultivator | Save size | Writing it | Reading it |
+| --- | ---: | ---: | ---: |
+| Mid game | 54 KB | 0.3 ms | 2 ms |
+| Late game | 318 KB | 2.5 ms | 10 ms |
+
+- Saving is well inside its target (under 50 ms). Catch-up is not: a late cultivator who was
+  fighting waits about a minute for a day away, six times the 10-second target.
+- Profile of two hours late game: `enlightenedDao` (systems/imprintDao.ts) and `abilityAwake` /
+  `abilityTier` (systems/daoAbilities.ts) take about a quarter of the time between them, fighting
+  or meditating. They are asked many times every step and answer the same thing until a Dao level,
+  a slot or a pin changes. Next: the Dao totals (`tickDaos`, `canLearn`, `daoCategory`), then
+  `cultivationRate` and the modifier totals.
+- The season server replays with the same engine, so the same work is what put long absences past
+  its CPU limit (2026-12-12).
+- **Built 2026-12-14 (not released):** answers asked many times a step are remembered for that
+  step only (`engine/stepMemo.ts`; outside a step, and after `invalidate`, they are worked out
+  afresh), Enlightened Soul is asked only when a past life went further, and the step takes the
+  cultivation total without building the page's breakdown (`cultivationTotal`). The same absences,
+  with randomness and the clock pinned, leave byte-for-byte the same save as before (mid and late,
+  meditating and fighting). Tests: `src/engine/stepMemo.test.ts`.
+
+| After the change | 1 h away | 8 h away | A day away |
+| --- | ---: | ---: | ---: |
+| Mid game, meditating | 0.3 s | 1.1 s | 2.6 s |
+| Mid game, fighting | 0.2 s | 1.1 s | 3.7 s |
+| Late game, meditating | 0.5 s | 2.1 s | **5.5 s** (was 16) |
+| Late game, fighting | 1.3 s | 9.8 s | 26 s (was 59) |
+
+- **Second pass, same day:** the best Dao to learn is found in one pass instead of a sort, the
+  surplus check is one pass, and a mastered profession's insight (every kill) no longer writes out
+  where it went (`giveInsightQuietly`). Saves still identical. Late game, a day away: **5.6 s
+  meditating, 19 s fighting** (was 16 and 59).
+
+- Late fighting is still over the 10-second target. What is left is spread thin, no part over a few
+  percent. The largest is the modifier totals (about 13%): rebuilt only after a change (174 times in
+  half an hour of fighting) but 0.6 ms each, as they also build the names the character page shows;
+  splitting that touches every source. Past that, the cost is a quarter-second step itself. Reaching
+  10 s would mean fewer, longer steps while fighting away, or counting a run of kills at once: both
+  change the dice a little, so the results would differ from a player's online play. Owner's call.
+- No timing test yet: the late save (`dev-save-maxed.txt`) is not in the repo, and timings on this
+  machine swing with its load. A guard needs a late save kept for tests first.
+
 ## Targets (to agree with the owner)
 
 | Part | Target |

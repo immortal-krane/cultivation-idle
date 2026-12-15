@@ -1,5 +1,63 @@
 [
   {
+    "date": "2026-12-14",
+    "title": "Season fixes, faster loading and mended lands",
+    "intro": "Ranked Ascent (Main menu → Your Cultivators)",
+    "sections": [
+      {
+        "heading": "What changed",
+        "items": [
+          "Companion trades, Let it rest, sect gifts, companion picks and your profile no longer roll back in a season.",
+          "A gamble in a season (breakthroughs, gates, Dao levels, body trials, refining, forging, Gu, rerolls) now waits a few seconds for the server's roll, so it can't succeed and then fail.",
+          "A season keeps your dungeon entries, the Gauntlet and story answers.",
+          "Seasons sync again after a long time away, and the day turns at midnight UTC everywhere.",
+          "Leave the season board, and return to it, from the season card. Your cultivator is kept.",
+          "Ranked Ascent can be hidden on the title screen and roster, and brought back.",
+          "The top realms have far more room for Combat Power on the board."
+        ]
+      },
+      {
+        "heading": "Faster loading",
+        "items": [
+          "Each page now loads on its own, so the game opens sooner, about a second sooner on a phone.",
+          "A new look (the idle pages)",
+          "The idle screens are restyled, with a living cultivation field around your cultivator.",
+          "The Mortal World (World page → Walk)",
+          "Buildings that stood in water are raised out of it.",
+          "Invisible walls are gone, and blocked paths are open.",
+          "Buildings, gate pillars, lanterns, great trees, big stones and ruins are solid now: you no longer walk through them.",
+          "Herds go round walls, and the camera no longer ends up inside one."
+        ]
+      },
+      {
+        "heading": "Your asks",
+        "items": [
+          "Buy what's missing for a queued craft, at the market you stand in (Queue → the waiting craft).",
+          "Comprehend all scrolls, and recall every worker puppet at once.",
+          "Then temper: the next body in order.",
+          "A grown child can run the trading house, and a caravan marked \"again\" goes back out each time it comes home.",
+          "The Wooden Gatherer puppet can make bait from what you hold.",
+          "The Ancient Immortal's Cave opens for 90 minutes every 12 hours, one entry a day.",
+          "The Three Thousand: stage and offering filters, and the planet can be hidden.",
+          "Mastery per second on art cards. Recipes listed by the level they unlock.",
+          "Meridians shows a dot, and the Overview a line, when a Gate is ready.",
+          "Twenty-one new achievements, and more roads between regions."
+        ]
+      },
+      {
+        "heading": "Fixes",
+        "items": [
+          "Rivals and Artifact Forging no longer freeze.",
+          "Queued Makes count Fine and better talismans, arrays and dishes.",
+          "The free try from A Gate Worn Thin can be pressed.",
+          "Settling a new realm counts for the Yin-Yang Twin Root, and a full soul still recovers Clarity.",
+          "On a phone, moving a queued job earlier no longer shakes the whole queue."
+        ]
+      }
+    ],
+    "next": "walking the mended lands together."
+  },
+  {
     "date": "2026-12-10",
     "title": "The Mortal World from its maps, and Ranked Ascent",
     "intro": "Ranked Ascent (Main menu → Your Cultivators)",
@@ -1071,59 +1129,5 @@
       }
     ],
     "next": "more body cultivation, and more for rebirth and legacy."
-  },
-  {
-    "date": "2026-11-23",
-    "title": "Bodies and Daos with depth",
-    "intro": "What you voted for most: a birth that is interesting, not only good or bad, and Daos you come to understand piece by piece.",
-    "sections": [
-      {
-        "heading": "Bodies with a price",
-        "items": [
-          "Half of the bodies heaven gives at birth are now a trade. Each gives more than a plain gift and asks something back, said in one line at Heaven's Gift and on the Physique page.",
-          "Candlewick Body: cultivation 50% faster, a quarter less lifespan. Hairline-Jade Meridians: 45% faster, but a failed breakthrough's injury lasts three times as long. Dry Riverbed Meridians: insight 80% faster, cultivation 20% slower.",
-          "Open-Pore Body: 30% faster, but pill toxicity overwhelms you at half the usual amount. Ill-Starred: wiser and readier to break through, with worse luck. Tyrant's Frame: body tempering 80% faster and far tougher, with the Soul Road closed.",
-          "The price goes with the body once it climbs past the Heaven rank.",
-          "About one life in sixteen carries a body asleep in its blood. It may wake at death's door, in a tribulation you survive, or at Foundation, Core or Nascent Soul."
-        ]
-      },
-      {
-        "heading": "Secret bodies",
-        "items": [
-          "Eight bodies nobody is born with, each earned once by a deed counted across all your lives: 20,000 foes slain, 300 tribulation bolts, 100 crafts of the finest grade, three rebirths, ten tournaments, heaven's hunters beaten five times, twenty invasions repelled with clean karma, twelve hidden places found.",
-          "Once earned, any new life can be born with one instead of heaven's roll.",
-          "The Upright Jade Body must be kept: while your karma is dark it falls, and comes back when you clean it.",
-          "The Physique page lists all eight with how far along each deed is, from your second life.",
-          "A deed you have already done earns its body as soon as you load in."
-        ]
-      },
-      {
-        "heading": "Bloodlines",
-        "items": [
-          "Blood now has a purity from 0 to 100. It grows when you awaken it, with every stage of the Body Road tempered in its bath, and with every body trial won.",
-          "Each bloodline wakes a gift of its own at 30, 60 and 90. A bloodline you already awakened starts at 30.",
-          "Your next life starts at half the purest you reach, and a child carries half of yours.",
-          "From Golden Body, with an awakened bloodline at purity 90, found a bloodline of your own, named for your family and carrying a share of your body. Your children and later lives can choose it."
-        ]
-      },
-      {
-        "heading": "The Dao",
-        "items": [
-          "Every Dao holds five named ideas, from Fire's Kindling to Ash, each with a small bonus of its own. Understand them in the order you choose; they are kept in every life.",
-          "One more opens at each of Dao levels 2, 4, 6, 8 and 9, and your realm holds one at Foundation, up to all five from Earth Immortal.",
-          "A whole Dao answers once a fight: when a blow leaves you below a third of your vitality, your blows land harder for a while, for a third of your qi.",
-          "A Riddle of the Dao each day: set a Dao's five ideas in their hidden order in six guesses. The fewer you need, the more insight.",
-          "Debate a companion or rival who shares the Dao with the same riddle, once a day each. Beat them for insight and their regard.",
-          "Your levels, abilities, Unity and Dao Mastery are exactly as they were."
-        ]
-      },
-      {
-        "heading": "Cultivation",
-        "items": [
-          "Once a life, a base with foundation flaws can be torn down to the first stage of its realm and rebuilt clean. It asks before it does."
-        ]
-      }
-    ],
-    "next": "a calmer, clearer first ten minutes for new cultivators."
   }
 ]

@@ -340,7 +340,7 @@ export function gainInsightSpilling(g: GameContext, id: DaoId | null, amount: nu
   let left = amount;
   let target: DaoId | null = id && canLearn(s, id) ? id : null;
   for (let guard = 0; left > 0 && guard < ALL_DAO_ORDER.length; guard++) {
-    target ??= [...ALL_DAO_ORDER].filter((x) => canLearn(s, x)).sort((a, b) => daoLevel(s, b) - daoLevel(s, a) || s.daos[b].percent - s.daos[a].percent)[0] ?? null;
+    target ??= bestToLearn(s);
     if (!target) break;
     const d = s.daos[target];
     // What this Dao can still hold, in insight before your bonuses.
@@ -356,6 +356,19 @@ export function gainInsightSpilling(g: GameContext, id: DaoId | null, amount: nu
 }
 
 /**
+ * Your best Dao that can still learn: the highest level, then the fullest, the first in the Dao order
+ * on a tie. One pass, as a sort would pick it: this is asked on every kill and every step away.
+ */
+function bestToLearn(s: GameState): DaoId | null {
+  let best: DaoId | null = null;
+  for (const x of ALL_DAO_ORDER) {
+    if (!canLearn(s, x)) continue;
+    if (best === null || daoLevel(s, x) - daoLevel(s, best) > 0 || (daoLevel(s, x) === daoLevel(s, best) && s.daos[x].percent > s.daos[best].percent)) best = x;
+  }
+  return best;
+}
+
+/**
  * Whether insight that no Dao can take now is a genuine surplus: every Dao open to your realm stands
  * at Unity, and your own Dao (if you have one) can hold no more. A Dao still below Unity, full at its
  * bottleneck or waiting on a realm, will want it later, so that is not surplus (the progression
@@ -363,8 +376,14 @@ export function gainInsightSpilling(g: GameContext, id: DaoId | null, amount: nu
  */
 export function insightIsSurplus(state: GameState): boolean {
   if (ownDaoCanLearn(state)) return false;
-  const open = ALL_DAO_ORDER.filter((id) => state.daos[id] && daoOpen(state.player.realm, id));
-  return open.length > 0 && open.every((id) => state.daos[id].level >= MAX_DAO_LEVEL);
+  // One pass (asked whenever insight finds no Dao): some Dao open, and every open one at Unity.
+  let any = false;
+  for (const id of ALL_DAO_ORDER) {
+    if (!state.daos[id] || !daoOpen(state.player.realm, id)) continue;
+    if (state.daos[id].level < MAX_DAO_LEVEL) return false;
+    any = true;
+  }
+  return any;
 }
 
 /** Surplus insight, raised by your insight bonuses as any insight is, kept for the Dao Laws. */
@@ -433,6 +452,21 @@ export function focusDao(state: GameState): DaoId | null {
 }
 
 /**
+ * A lesson's insight given as giveInsight gives it, without saying where it went: for a caller that
+ * does not say (a mastered profession's experience, on every kill). Returns what was taken in.
+ */
+export function giveInsightQuietly(g: GameContext, amount: number): number {
+  const s = g.state;
+  const given = gainInsightSpilling(g, focusDao(s), amount);
+  const u = s.uniqueDao;
+  if (given < amount && uniqueDaoDef(s) && u.level < MAX_DAO_LEVEL && u.percent < DAO_PERCENT_MAX) {
+    gainUniqueInsight(g, amount - given);
+    return amount;
+  }
+  return given;
+}
+
+/**
  * A lesson's insight, from a master, a spar or a companion: to the Dao you are working on, else your
  * best Dao that can still learn, spilling on to the next, then your own Dao. Returns what was taken
  * in, and where it went in words ("the Dao of Light, +1.0%"), so the chronicle can say; nothing when
@@ -444,12 +478,8 @@ export function giveInsight(g: GameContext, amount: number): { taken: number; wh
   const s = g.state;
   const before = Object.fromEntries(ALL_DAO_ORDER.map((id) => [id, s.daos[id] ? s.daos[id].level * DAO_PERCENT_MAX + s.daos[id].percent : 0]));
   const uniqueBefore = s.uniqueDao.level * DAO_PERCENT_MAX + s.uniqueDao.percent;
-  let given = gainInsightSpilling(g, focusDao(s), amount);
+  const given = giveInsightQuietly(g, amount);
   const u = s.uniqueDao;
-  if (given < amount && uniqueDaoDef(s) && u.level < MAX_DAO_LEVEL && u.percent < DAO_PERCENT_MAX) {
-    gainUniqueInsight(g, amount - given);
-    given = amount;
-  }
   const moved = (from: number, to: number) => `+${Math.max(0.1, to - from).toFixed(1)}%`;
   const parts = ALL_DAO_ORDER.filter((id) => s.daos[id] && s.daos[id].level * DAO_PERCENT_MAX + s.daos[id].percent > before[id]).map(
     (id) => `the ${DAOS[id].name}, ${moved(before[id], s.daos[id].level * DAO_PERCENT_MAX + s.daos[id].percent)}`,

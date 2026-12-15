@@ -10,6 +10,7 @@ import { DEMONS, type DemonSource } from '../../data/heartDemon';
 import { GATE_FAILS_FOR_FREE, KNOW_DEMON_SHARE, QUESTION_CHARGES, TRUTH_CHARGES } from '../../data/imprints';
 import type { GameContext, GameState } from '../state';
 import { impNow, impOf, owns, prefsNow, prefsOf } from './imprints';
+import { stepStamp } from '../stepMemo';
 
 /** The Daos awake in this life (open and not yet at Unity), that a choice can name. */
 export function awakeDaos(state: GameState): DaoId[] {
@@ -138,6 +139,10 @@ export function enlightenedDao(state: GameState): DaoId | null {
   const daos = state.legacy.remembered.daos as Partial<Record<DaoId, number>>;
   const pin = prefsNow(state).enlightened;
   if (pin && DAOS[pin] && (daos[pin] ?? 0) >= ABILITY_LEVEL) return pin;
+  // The highest earned, remembered for the step (engine/stepMemo.ts): the walk below was most of a
+  // late cultivator's catch-up. The record is only replaced (at rebirth, on loading), never edited.
+  const stamp = stepStamp();
+  if (stamp >= 0 && highest.stamp === stamp && highest.daos === daos) return highest.best;
   let best: DaoId | null = null;
   let top = 0;
   for (const key in daos) {
@@ -148,8 +153,11 @@ export function enlightenedDao(state: GameState): DaoId | null {
       top = lv;
     }
   }
+  if (stamp >= 0) Object.assign(highest, { stamp, daos, best });
   return best;
 }
+
+const highest: { stamp: number; daos: object | null; best: DaoId | null } = { stamp: -1, daos: null, best: null };
 
 export function chooseEnlightened(g: GameContext, dao: DaoId): boolean {
   if (!owns(g.state, 'enlightenedSoul') || !enlightenedOptions(g.state).includes(dao)) return false;

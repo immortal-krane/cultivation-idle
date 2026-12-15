@@ -43,7 +43,7 @@ import type { Modifier, SkillId } from '../../data/types';
 import { chance, randInt, weightedPick } from '../rng';
 import { addStat, type GameContext, type GameState, type MissionState, type MissionType, earnStones } from '../state';
 import { addItem, itemCount, removeItem } from './inventory';
-import { cultivationRate } from './cultivation';
+import { cultivationTotal } from './cultivation';
 import { addKarma } from './karma';
 import { changeRelation, duelRival, rivalsNearPlayer } from './rivals';
 import { anElderOf, duelElder } from './elders';
@@ -375,7 +375,7 @@ function tryGenerate(g: GameContext, type: MissionType): Omit<MissionState, 'uid
     case 'cultivate': {
       // About an hour of meditation at your own pace, and never more than the two stages' qi it asked
       // before: late on that was 130 to 300 hours, a slot held for a week (Kit, 2026-12-06).
-      const hour = cultivationRate(s, g.mods()).total * CULTIVATE_MISSION_SEC;
+      const hour = cultivationTotal(s, g.mods()) * CULTIVATE_MISSION_SEC;
       const qty = Math.max(1, Math.round(Math.min(stageRequirement(realm, 4) * 2, hour > 0 ? hour : Infinity)));
       return { type, target: '', qty, stat: 'qiCultivated', base: s.stats.qiCultivated ?? 0, contribution: 30 * (1 + realm), stones: stones(15) };
     }

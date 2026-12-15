@@ -28,7 +28,10 @@ import { equippedWeaponType } from './weaponStyle';
 /** 0 at Dao Seed, 1 at Dao Intent, 2 at Dao Domain and past it. Null below Dao Seed. */
 export function abilityTier(state: GameState, id: DaoId): 0 | 1 | 2 | null {
   // Enlightened Soul's ability stands at the tier a past life reached until this one climbs past it.
-  const level = Math.max(state.daos[id]?.level ?? 0, enlightenedDao(state) === id ? (state.legacy.remembered.daos[id] ?? 0) : 0);
+  // Enlightened Soul is asked only when a past life went further than this one: it cannot change the answer otherwise.
+  const own = state.daos[id]?.level ?? 0;
+  const past = state.legacy.remembered?.daos[id] ?? 0;
+  const level = past > own && enlightenedDao(state) === id ? past : own;
   if (level < ABILITY_LEVEL) return null;
   return level === ABILITY_LEVEL ? 0 : level === ABILITY_LEVEL + 1 ? 1 : 2;
 }
@@ -46,8 +49,8 @@ export function abilityAwake(state: GameState, id: DaoId): boolean {
   const def = DAO_ABILITY_BY_DAO[id];
   if (!def || abilityTier(state, id) === null) return false;
   if (state.beyond?.throne?.includes(id)) return true;
-  // Enlightened Soul holds one earned ability from birth, outside the slots.
-  if (enlightenedDao(state) === id) return true;
+  // Enlightened Soul holds one earned ability from birth, outside the slots: only one a past life brought to Dao Seed.
+  if ((state.legacy.remembered?.daos[id] ?? 0) >= ABILITY_LEVEL && enlightenedDao(state) === id) return true;
   // Your own Dao holds both its parents' abilities, with no slot of its own.
   if (state.uniqueDao?.id && UNIQUE_DAO_BY_ID[state.uniqueDao.id]?.parents.includes(id)) return true;
   const at = state.legacy.daoBuild[def.slot].indexOf(id);

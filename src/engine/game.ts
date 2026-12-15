@@ -303,6 +303,7 @@ import type { DaoTrialId } from '../data/daoTrials';
 import { DUNGEON_BY_ID } from '../data/dungeons';
 import { toggleFavourite } from './systems/presets';
 import { wallClock } from './clock';
+import { stepMemoClose, stepMemoForget, stepMemoOpen } from './stepMemo';
 
 export const TICK_SEC = 0.05;
 /** The step time away is caught up in while a fight is going on. */
@@ -512,6 +513,7 @@ export class Game implements GameContext {
 
   invalidate(): void {
     this.cache = null;
+    stepMemoForget();
   }
 
   blow(b: Blow): void {
@@ -554,6 +556,16 @@ export class Game implements GameContext {
 
   // ── Simulation ─────────────────────────────────────────
   step(dt: number, offline = false): void {
+    // Lookups asked many times a step remember their answer for the step alone (engine/stepMemo.ts).
+    stepMemoOpen();
+    try {
+      this.stepOnce(dt, offline);
+    } finally {
+      stepMemoClose();
+    }
+  }
+
+  private stepOnce(dt: number, offline: boolean): void {
     const s = this.state;
     // These five ran unguarded, so one of them throwing ended every tick (an audit, 2026-11-25).
     this.guard('buffs', () => {

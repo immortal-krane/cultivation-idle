@@ -95,7 +95,7 @@ import { foeKind } from '../../data/blowNatures';
 import { mansionRank } from './divination';
 import { MONSTERS } from '../../data/combat';
 import { addCultivatedQi } from './circulation';
-import { cultivationRate } from './cultivation';
+import { cultivationTotal } from './cultivation';
 import { currentRegionId, regionName } from './place';
 import { inSeclusion } from './seclusion';
 
@@ -810,7 +810,7 @@ function vineHarvest(g: GameContext, plot: PlotState): void {
     r.vineUsed = 0;
   }
   r.vineUsed += sec;
-  addCultivatedQi(g, cultivationRate(s, g.mods()).total * sec);
+  addCultivatedQi(g, cultivationTotal(s, g.mods()) * sec);
   if (vineLeft(s) <= 0) g.log(`🌿 Your fields have fed you all they can today (${CROP_BY_ID[plot.crop]?.name ?? 'the harvest'} was the last).`, 'info');
 }
 
@@ -914,7 +914,7 @@ export function onFightWon(g: GameContext, f: FightForRoots, maxHp: number, lear
     r.springUsed = 0;
   }
   r.springUsed += sec;
-  addCultivatedQi(g, cultivationRate(s, g.mods()).total * sec);
+  addCultivatedQi(g, cultivationTotal(s, g.mods()) * sec);
 }
 
 // ── Primordial Five-Phase ────────────────────────────────────────────────────────────────────────

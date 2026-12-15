@@ -186,7 +186,7 @@ export function meditationRate(state: GameState, mods: ModifierTotals): Meditati
   const route = routeDef(state.circulation.route);
   const resonance = state.circulation.resonance;
   const steadyLap = CYCLE_BASE_SEC * Math.sqrt(route.points.length / 8);
-  const perLap = cultivationRate(state, mods).total * steadyLap * route.yield * (1 + resonance);
+  const perLap = cultivationTotal(state, mods) * steadyLap * route.yield * (1 + resonance);
   const lapSec = lapSeconds(state);
   return { routeYield: route.yield, resonance, perLap, lapSec, perSec: perLap / lapSec };
 }
@@ -214,7 +214,8 @@ export function refinedQiMult(state: GameState): number {
 /** Seconds of First Mountain's half hour left in this life. */
 export const firstMountainLeft = (state: GameState) => Math.max(0, MOUNTAIN_SEC - (state.legacy.carry?.life.mountainSec ?? 0));
 
-export function cultivationRate(state: GameState, mods: ModifierTotals): RateBreakdown {
+/** Every factor of the cultivation rate and their product: shared by the total and the page's breakdown, so they cannot differ. */
+function rateFactors(state: GameState, mods: ModifierTotals) {
   const p = state.player;
   const realm = REALMS[p.realm];
   const root = rootPaceFor(state);
@@ -241,6 +242,19 @@ export function cultivationRate(state: GameState, mods: ModifierTotals): RateBre
   const refined = refinedQiMult(state);
   const total =
     realm.baseRate * root * manual.cultivationMult * compat.mult * density * (1 + pct / 100) * withering * seclusion * more * mountain * incense * refined;
+  return { p, realm, manual, compat, hour, season, era, age, tide, weather, pct, withering, density, seclusion, more, mountain, incense, refined, total };
+}
+
+/**
+ * The cultivation rate alone, without the breakdown a page shows: what each game step asks for. Building
+ * the breakdown's words every step was a large part of a long catch-up (2026-12-14).
+ */
+export function cultivationTotal(state: GameState, mods: ModifierTotals): number {
+  return rateFactors(state, mods).total;
+}
+
+export function cultivationRate(state: GameState, mods: ModifierTotals): RateBreakdown {
+  const { p, realm, manual, compat, hour, season, era, age, tide, weather, pct, withering, density, seclusion, more, mountain, incense, refined, total } = rateFactors(state, mods);
 
   const parts = [
     { label: `${realm.name} base`, value: `${realm.baseRate}/s` },
@@ -354,7 +368,7 @@ export function tickCultivation(g: GameContext, dt: number): void {
   condensePrimordial(s, dt);
   fillWell(s, dt);
   if (s.action?.type !== 'meditate') {
-    addCultivatedQi(g, cultivationRate(s, mods).total * PASSIVE_CULTIVATION * dt);
+    addCultivatedQi(g, cultivationTotal(s, mods) * PASSIVE_CULTIVATION * dt);
   }
 }
 
@@ -376,7 +390,7 @@ function bankOverflow(s: GameState, mods: ModifierTotals, dt: number): void {
   imp.bankCap = cap;
   const had = imp.bank ?? 0;
   if (had >= cap) return;
-  const rate = s.action?.type === 'meditate' ? meditationRate(s, mods).perSec : cultivationRate(s, mods).total * PASSIVE_CULTIVATION;
+  const rate = s.action?.type === 'meditate' ? meditationRate(s, mods).perSec : cultivationTotal(s, mods) * PASSIVE_CULTIVATION;
   imp.bank = Math.min(cap, had + rate * dt);
 }
 
@@ -769,7 +783,7 @@ export interface HeadlineFigures {
 
 function headlineFigures(s: GameState, mods: ModifierTotals): HeadlineFigures {
   const stats = playerStats(s, mods);
-  return { attack: stats.attack, maxHp: stats.maxHp, qiPerSec: cultivationRate(s, mods).total };
+  return { attack: stats.attack, maxHp: stats.maxHp, qiPerSec: cultivationTotal(s, mods) };
 }
 
 /** The last realm breakthrough, saved with the cultivator (player.lastRealmChange): both sides are worked out at the moment it happens, so later gear or buffs do not move them. */
