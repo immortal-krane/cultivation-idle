@@ -32,6 +32,16 @@ static class Program
         var realmReq = new Dictionary<string, double>();
         foreach (var r in ids["regions"].Items) realmReq[r["id"].AsString()] = r["realmReq"].Number;
 
+        // The drawing level a PC starts on: card name and memory (MB) as Unity reports them.
+        foreach (var (card, mb, lighter) in new[]
+        {
+            ("AMD Radeon 780M Graphics", 16006, true), ("AMD Radeon(TM) Graphics", 8000, true), ("AMD Radeon RX Vega 10 Graphics", 8000, true),
+            ("AMD Custom GPU 0405", 8000, true), ("Intel(R) Iris(R) Xe Graphics", 16000, true), ("Intel(R) Arc(TM) 140V GPU (16GB)", 16000, true),
+            ("Intel(R) Arc(TM) Graphics", 16000, true), ("NVIDIA GeForce GTX 1650", 3962, true), ("Something new", 16000, true), (null, 0, true),
+            ("AMD Radeon RX 9060 XT", 16304, false), ("Radeon RX Vega 56", 8176, false), ("AMD Radeon RX 7600M XT", 8176, false),
+            ("NVIDIA GeForce GTX 1060 6GB", 6052, false), ("NVIDIA GeForce RTX 4060 Laptop GPU", 7957, false), ("Intel(R) Arc(TM) B580 Graphics", 12216, false),
+        }) Check("first drawing on " + card, FirstDrawing.Lighter(card, mb) ? "Lighter" : "High", lighter ? "Lighter" : "High");
+
         foreach (var v in Read(vectors, "numbers.json").Items)
         {
             var hex = v["bits"].AsString();

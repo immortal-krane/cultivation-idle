@@ -1,6 +1,7 @@
 // The PC settings: text size, look sensitivity, music and effects volume, window mode, drawing preset.
 // Kept on this PC (PlayerPrefs), never in the cultivator's save: they belong to the machine, not the
 // character, and two PCs may want them different.
+using AscendantDao.Crossplay;
 using UnityEngine;
 
 namespace AscendantDao.Game
@@ -14,8 +15,10 @@ namespace AscendantDao.Game
         public static float Effects { get { return PlayerPrefs.GetFloat("effects", 0.8f); } set { PlayerPrefs.SetFloat("effects", Mathf.Clamp01(value)); } }
         public static bool Fullscreen { get { return PlayerPrefs.GetInt("fullscreen", 0) == 1; } set { PlayerPrefs.SetInt("fullscreen", value ? 1 : 0); } }
         /// <summary>0: fuller drawing, 1: lighter (QualitySettings levels "High" and "Lighter").</summary>
-        public static int Preset { get { return forTest ?? PlayerPrefs.GetInt("preset", 0); } set { if (forTest.HasValue) forTest = Mathf.Clamp(value, 0, 1); else PlayerPrefs.SetInt("preset", Mathf.Clamp(value, 0, 1)); } }
-        static int? forTest;
+        public static int Preset { get { return forTest ?? PlayerPrefs.GetInt("preset", FirstPreset); } set { if (forTest.HasValue) forTest = Mathf.Clamp(value, 0, 1); else PlayerPrefs.SetInt("preset", Mathf.Clamp(value, 0, 1)); } }
+        static int? forTest, first;
+        /// <summary>Until the player picks one: High on a strong enough card, Lighter on the rest.</summary>
+        static int FirstPreset { get { if (!first.HasValue) first = FirstDrawing.Lighter(SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize) ? 1 : 0; return first.Value; } }
         /// <summary>A test's own preset, which leaves the player's choice as it was.</summary>
         public static void PresetForTest(int preset) { forTest = preset; ApplyPreset(); }
 
@@ -27,7 +30,11 @@ namespace AscendantDao.Game
 
         /// <summary>The player's preset from the first frame, whichever scene the game opens in.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSplashScreen)]
-        static void AtStart() { ApplyPreset(); }
+        static void AtStart()
+        {
+            ApplyPreset();
+            Debug.Log("[Settings] drawing " + QualitySettings.names[QualitySettings.GetQualityLevel()] + (PlayerPrefs.HasKey("preset") ? ", the player's choice" : ", first start") + ", on " + SystemInfo.graphicsDeviceName);
+        }
 
         public static void ApplyPreset()
         {
