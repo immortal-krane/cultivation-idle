@@ -212,7 +212,6 @@ and vats, the Teleportation Array. No plain box is left inside the city wall.
 - The avenues are paved to the gates and to the governor's steps; `GovernorsRamp` grades the last 11 m (it was a bank of 1.5 m).
 - Paving meshes are named by tile. Before, a road crossing two tiles overwrote one half with the other.
 - Pictures taken in the editor must switch off `TileStreamer.tiles[].far` first, or the far ground covers the paving.
-- Outside the wall still plain: the villages and farms, the sect. The river bridges are plain too, the city's included.
 
 ## Bridges (`art/blender/steamkit/bridges.py`, `Assets/Editor/FoothillsBridges.cs`)
 
@@ -227,7 +226,24 @@ and vats, the Teleportation Array. No plain box is left inside the city wall.
 - You stand on the layout's own deck boxes, unseen (`Beam.drawn` false). Rails, piers and abutments stop you with the model's boxes.
 - A tile holding only unseen decks must still get its colliders (`Solids` in `FoothillsCity.cs`).
 - Houses beside a bridge are drawn in to leave 1.4 m to the rail (`BackFromBridges`). No street tree stands within 2.5 m of one.
-- Country bridges outside the wall (nine) still use the plain deck. A new one needs a `STYLE` row and `CityBridge` widened.
+- Every country bridge has its own model too: stone arches on the great roads, timber elsewhere, a roofed pavilion in the
+  middle of the long one by the riverside town. A bridge without a `STYLE` row gets a look from its road (`style_of`).
+- `ClearDecks` (FoothillsPlaces.cs) cuts back a high bank that would stand through a country bridge's planks.
+
+## The lone places (`art/blender/steamkit/places.py`, `Assets/Editor/FoothillsPlaces.cs`)
+
+- The Heaven-Worship Altar by the sect road, First Patriarch's Pine, the Pine on the Knoll, the Spring Cave by the lake's
+  fall, the Hermit's Empty Cave, the Wolf's Den by Twin Falls, the Sealed Door, three hermits' huts, two robbers' camps
+  (Soul Valley and Blackwind roads), two caravans resting by the road, a ferry on the Azure River, the pavilion on Jade
+  Mirror Lake's island with its stone walk, the Cliff Stair, and the Cloud-Washing Steps up to the abandoned spur.
+  They are places only: no contents, nobody living in them, the ferry does not move.
+- `Places()` runs last in the layout with its own random stream. `PathTo` lays each footpath from the nearest road, round
+  yards, fields, buildings and village walls. `PlaceDress()` puts out what stands about them.
+- Jade Mirror Lake leaves over a sill of rock into a pool (`Water()` in FoothillsGround.cs). Steep banks along quiet water
+  are laid back (`Banks`), because a sheer bank breaks into ribs on the one-metre grid.
+- A landing's bank is graded up to its first plank (`Approach`, FoothillsSettle.cs); the planks are the kit's `landingStage`.
+- Check: menu "Ascendant Dao > World > Check the lone places" walks the player's body along every one of these ways and
+  back (`unity/out/place-check.txt`). 2026-12-15: 38 ways, none cut short. Run it after any change to the ground.
 
 ## The sect (`art/blender/steamkit/sect.py`, `sectspans.py`, `Assets/Editor/FoothillsSect.cs`)
 
@@ -236,7 +252,7 @@ and vats, the Teleportation Array. No plain box is left inside the city wall.
 - Each peak has its centrepiece: sword stone, alchemy furnace, trial ring, forges, beast yards, and the ruins on the abandoned spur.
 - Grand stair: five climbs, 489 steps, paved ways between, stone lanterns all the way. It ends in the inner sect's upper court.
 - The summit is reached over the sky bridges, not by a stair up its cliff: trial, beast and sword peaks, or forge and alchemy peaks.
-  Five hang on chains, two are stair bridges. The abandoned spur has no path on purpose.
+  Five hang on chains, two are stair bridges. The abandoned spur is reached by the Cloud-Washing Steps (see The lone places).
 - Two passes, like the city bridges: the world build measures every length into `sectspans.json`, `build.py` fits the models,
   then build the world again. A length that no longer fits is drawn as plain beams and reported.
 - A bridge first looks for level ground at both ends with the line shifted, then with it turned (`SkyBridges`). Its landing is cut level.

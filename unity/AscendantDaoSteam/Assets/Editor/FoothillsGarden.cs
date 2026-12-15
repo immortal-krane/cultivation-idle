@@ -144,6 +144,7 @@ namespace AscendantDao.EditorTools
             int verge = Verges();
             SectTrees(sectData);
             VillageDress(); // the yards, streets and groves outside the wall (FoothillsVillages.cs)
+            PlaceDress(); // what stands about the lone places (FoothillsPlaces.cs)
             GrassMask();
             PlanWilds(); // the woods and banks between the settlements (FoothillsWilds.cs)
             report.Add("    gardens: " + homes + " courtyard homes, " + nobles + " noble estates (" + ponds + " ponds), " + halls + " cultivators' and government halls, " + rows +

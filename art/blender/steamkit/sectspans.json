@@ -19,5 +19,10 @@
  {"name": "sectSpan_alchemy_supreme_3", "kind": "stair", "span": 50.501, "width": 3, "ya": 220, "yb": 240, "rise": 0, "steps": 125, "land": 1.6},
  {"name": "sectSpan_beast_sword_0", "kind": "chain", "span": 69.143, "width": 3, "ya": 166, "yb": 166.724, "rise": -0.5762, "steps": 0, "land": 0},
  {"name": "sectSpan_beast_sword_1", "kind": "chain", "span": 69.143, "width": 3, "ya": 166.724, "yb": 172.057, "rise": -0.5762, "steps": 0, "land": 0},
- {"name": "sectSpan_beast_sword_2", "kind": "chain", "span": 69.143, "width": 3, "ya": 172.057, "yb": 182, "rise": -0.5762, "steps": 0, "land": 0}
+ {"name": "sectSpan_beast_sword_2", "kind": "chain", "span": 69.143, "width": 3, "ya": 172.057, "yb": 182, "rise": -0.5762, "steps": 0, "land": 0},
+ {"name": "placeStair_cloud_0", "kind": "stair", "span": 34.95, "width": 3, "ya": 86.052, "yb": 102.028, "rise": 0, "steps": 100, "land": 1.6},
+ {"name": "placeStair_cloud_1", "kind": "stair", "span": 34.95, "width": 3, "ya": 102.028, "yb": 118.005, "rise": 0, "steps": 100, "land": 1.6},
+ {"name": "placeStair_cloud_2", "kind": "stair", "span": 38.723, "width": 3, "ya": 118.005, "yb": 136.218, "rise": 0, "steps": 114, "land": 1.6},
+ {"name": "placeStair_cliff_0", "kind": "cliff", "span": 37.947, "width": 3, "ya": 40.768, "yb": 56.736, "rise": 0, "steps": 100, "land": 1.8},
+ {"name": "placeStair_cliff_1", "kind": "cliff", "span": 45.826, "width": 3, "ya": 56.736, "yb": 76.056, "rise": 0, "steps": 121, "land": 1.8}
 ]}

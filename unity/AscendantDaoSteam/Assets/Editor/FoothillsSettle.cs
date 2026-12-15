@@ -379,6 +379,22 @@ namespace AscendantDao.EditorTools
         /// <summary>Water standing over the ground here, not only the river's channel (which takes in its dry banks).</summary>
         static bool Standing(float x, float z) { float w = waterAt[Cell(x, z)]; return !float.IsNaN(w) && w > Hat(x, z) + 0.3f; }
 
+        /// <summary>The bank graded up (or down) to a landing's first plank, so that you walk onto it rather than climb.</summary>
+        static void Approach(Vector2 shore, Vector2 into, float y)
+        {
+            var side = new Vector2(-into.y, into.x); var done = new HashSet<int>();
+            for (float t = -1f; t <= 16f; t += 0.5f) for (float l = -5f; l <= 5f; l += 0.5f)
+                {
+                    var q = shore - into * t + side * l; int k = Cell(q.x, q.y);
+                    if (field[k] < waterAt[k] - 0.7f || InCity(q) || !done.Add(k) || feet.Exists(f => InFoot(f, q, 0.5f))) continue;
+                    float may = Mathf.Max(0f, t - 1f) * 0.28f, want = Mathf.Clamp(field[k], y - 0.06f - may, y - 0.06f + may);
+                    field[k] = Mathf.Lerp(want, field[k], Mathf.SmoothStep(0, 1, (Mathf.Abs(l) - 1.7f) / 3.3f));
+                    if (Mathf.Abs(l) < 1.2f && t < 8f) roadAt[k] = Mathf.Max(roadAt[k], 0.6f);
+                }
+        }
+
+        static readonly List<Vector4> stages = new List<Vector4>(); // each landing's middle and the way it runs, drawn in PlaceDress
+
         static bool Jetty(Vector2 p, Vector2 into)
         {
             Vector2 shore = Vector2.zero; bool found = false;
@@ -394,6 +410,7 @@ namespace AscendantDao.EditorTools
             float w = waterAt[Cell(shore.x + into.x * 3f, shore.y + into.y * 3f)];
             if (float.IsNaN(w)) w = Hat(shore.x, shore.y) - 1f;
             float y = Mathf.Max(w + 0.9f, Hat(shore.x, shore.y) + 0.2f);
+            int first = beams.Count;
             Deck(new Vector3(shore.x, y, shore.y), new Vector3(tip.x, y, tip.y), 3f, 0.35f, "bridge");
             for (float t = 3f; t <= 11f; t += 4f)
                 foreach (int s in new[] { -1, 1 })
@@ -401,7 +418,9 @@ namespace AscendantDao.EditorTools
                     var q = shore + into * t + new Vector2(-into.y, into.x) * s * 1.3f; float bed = Hat(q.x, q.y) - 0.5f;
                     beams.Add(new Beam { c = new Vector3(q.x, (y + bed) * 0.5f, q.y), rot = Quaternion.identity, size = new Vector3(0.35f, Mathf.Max(0.5f, y - bed), 0.35f), mat = "bridge" });
                 }
-            Tally("landings");
+            for (int i = first; i < beams.Count; i++) beams[i].bridge = "placeStage"; // what you stand on; the kit's stage is drawn over it
+            var mid = shore + into * 5.5f; stages.Add(new Vector4(mid.x, y, mid.y, YawAlong(into)));
+            Approach(shore, into, y); Tally("landings");
             return true;
         }
 

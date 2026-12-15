@@ -1,0 +1,452 @@
+// The lone places between the towns: the Heaven-Worship Altar, the two famous pines, the hermits and their empty cave,
+// the wolf's den by Twin Falls, the spring's cave, the sealed door, the bandits' camps, resting caravans, the ferry, the
+// pavilion on Jade Mirror Lake, and two stairs in the rock: the Cliff Stair and the Cloud-Washing Steps. Their models are
+// art/blender/steamkit/places.py. Layout() calls Places() last, with a random stream of its own, so nothing already in
+// the world moves; what stands about them goes out in PlaceDress(), after the villages' things.
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace AscendantDao.EditorTools
+{
+    public static partial class FoothillsBuilder
+    {
+        sealed class Slab { public string what; public Vector2 p; public float y, yaw; }
+        static readonly List<Slab> slabs = new List<Slab>(); // the lake walk's stones
+        sealed class Place { public string id, name; public Vector2 c, front; public Foot foot; public float r; }
+        static readonly List<Place> places = new List<Place>();
+
+        static readonly List<string> placeWays = new List<string>(); // what PlaceCheck walks
+
+        static void Walked(string name, params Vector2[] pts)
+        {
+            placeWays.Add(name + "|" + string.Join(";", System.Array.ConvertAll(pts, p => p.x.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + "," + p.y.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture))));
+        }
+
+        static Place Put(string id, string name, Foot f, Vector2 front)
+        {
+            if (f == null) { report.Add("    no room for " + name); return null; }
+            var p = new Place { id = id, name = name, c = f.c, front = front, foot = f, r = Mathf.Max(f.w, f.d) * 0.5f }; places.Add(p); Told(p); return p;
+        }
+
+        static void Told(Place p) { report.Add("  " + p.name + ": " + (-p.c.x).ToString("0") + " E, " + (-p.c.y).ToString("0") + " N, " + Hat(p.c.x, p.c.y).ToString("0") + " m, facing " + Mathf.Repeat(Mathf.Atan2(-p.front.x, -p.front.y) * Mathf.Rad2Deg, 360f).ToString("0")); }
+
+        static Vector2 Down(Vector2 p)
+        {
+            var g = new Vector2(Hat(p.x + 5, p.y) - Hat(p.x - 5, p.y), Hat(p.x, p.y + 5) - Hat(p.x, p.y - 5)); return g.sqrMagnitude < 1e-4f ? Vector2.right : -g.normalized;
+        }
+
+        static Vector2 FrontOf(Foot f) { return Ax(f.yaw) * f.face; }
+
+        /// <summary>A crag with a way into it, its back to a slope and level ground before it.</summary>
+        static Foot Against(string model, Vector2 near, float to, System.Random rnd, System.Func<Vector2, float> also = null)
+        {
+            var f = Raise(model, "ruin", 13f, 7f, 6f, near, 0f, to, 99f, rnd, (p, o) =>
+                Mathf.Min(7f, Hat(p.x - o.x * 7f, p.y - o.y * 7f) - Hat(p.x + o.x * 4f, p.y + o.y * 4f)) * 2f - Rise(p + o * 7f, 3.5f) * 3f - (sectSpans.Exists(x => SegDist(p, x.a, x.b) < 22f) ? 99f : 0f) + (also != null ? also(p) : 0f), Down, false);
+            if (f == null) return null;
+            // It stands on the ground at its mouth, and a little floor is cut level before it.
+            var o2 = FrontOf(f); var m = f.c + o2 * 4.5f; f.y = Hat(m.x, m.y); f.fixedY = true;
+            var side = new Vector2(-o2.y, o2.x);
+            for (float a = -9f; a <= 9f; a += 0.5f) for (float b = -11f; b <= 12f; b += 0.5f)
+                {
+                    var q = f.c + side * a + o2 * b; int k = Cell(q.x, q.y); if (!float.IsNaN(waterAt[k]) || roadAt[k] > 0.3f) continue;
+                    float out_ = Mathf.Max(Mathf.Abs(a) - 2.4f, b - 8f, -6.5f - b); if (out_ > 4f) continue;
+                    float want = f.y - (b < 3f ? 0.12f : 0f);
+                    field[k] = Mathf.Lerp(want, field[k], Mathf.SmoothStep(0, 1, out_ / 4f));
+                }
+            return f;
+        }
+
+        static float stillLevel; // Jade Mirror Lake's water: a path keeps back from its shore
+
+        static void Shun()
+        {
+            shun = new bool[FW * FH];
+            for (int k = 0; k < shun.Length; k++) if (used[k] != 0 || railAt[k]) shun[k] = true;
+            for (int k = 0; k < shun.Length; k++)
+                if (Mathf.Abs(waterAt[k] - stillLevel) < 0.02f) { int x = k % FW, z = k / FW; for (int a = -7; a <= 7; a += 2) for (int b = -7; b <= 7; b += 2) shun[Mathf.Clamp(z + b, 0, FH - 1) * FW + Mathf.Clamp(x + a, 0, FW - 1)] = true; }
+            var solid = new List<Foot>(feet); solid.AddRange(walls);
+            foreach (var f in solid)
+                for (float a = -f.w * 0.5f - 2f; a <= f.w * 0.5f + 2f; a += 1f) for (float b = -f.d * 0.5f - 2f; b <= f.d * 0.5f + 2f; b += 1f) { var q = f.c + Az(f.yaw) * a + Ax(f.yaw) * b; if (!Through(f, q, 0.6f)) shun[Cell(q.x, q.y)] = true; }
+            foreach (var s in sectSpans) Under(shun, s.a, s.b, s.width * 0.5f + 2f);
+        }
+
+        /// <summary>A footpath from the nearest road (of those named, or any) to here, worn round yards and fields.</summary>
+        static void PathTo(string id, string name, Vector2 to, float within, float width, params string[] from)
+        {
+            Vector2 at = Vector2.zero; float best = within;
+            foreach (var r in roads)
+            {
+                if (r.id.StartsWith("place") || from.Length > 0 && System.Array.IndexOf(from, r.id) < 0) continue;
+                foreach (var p in r.pts) { if (InCity(p)) continue; float d = Vector2.Distance(p, to); if (d >= best) continue; d += WetLine(p, to) * 8f + (Walled(p, to) ? 2000f : 0f); if (d < best && !feet.Exists(f => InFoot(f, p, 5f))) { best = d; at = p; } }
+            }
+            if (at == Vector2.zero) { report.Add("    no road within " + within + " m of " + name); return; }
+            Shun();
+            foreach (var p in new[] { at, to }) for (int dx = -4; dx <= 4; dx++) for (int dz = -4; dz <= 4; dz++) shun[Cell(p.x + dx, p.y + dz)] = false;
+            var t = new Road { id = "place" + id, name = "the path to " + name, kind = "trail", width = width, grade = 0.28f, pts = Route(at, to, 0.28f, false) };
+            shun = null;
+            t.pts = Resample(Chaikin(t.pts, 3), 2f);
+            while (t.pts.Count > 2 && WaterHere(t.pts[t.pts.Count - 1].x, t.pts[t.pts.Count - 1].y)) t.pts.RemoveAt(t.pts.Count - 1);
+            if (t.pts.Count < 3) return;
+            t.prof = Profile(t); int over = Bridges(t);
+            foreach (var b in bridgeLog)
+                if (b.road == t.id) // over a bridge the path runs straight down its middle
+                    for (int i = 0; i < t.pts.Count; i++) { var d = b.b - b.a; float u = Vector2.Dot(t.pts[i] - b.a, d) / d.sqrMagnitude; if (u > 0f && u < 1f && SegDist(t.pts[i], b.a, b.b) < 6f) t.pts[i] = b.a + d * u; } Cut(t); roads.Add(t); Walked(t.name, t.pts.ToArray());
+            int hit = 0; foreach (var p in t.pts) foreach (var f in feet) if (InFoot(f, p, 0.4f)) { hit++; break; }
+            report.Add("    " + t.name + ", from " + (-at.x).ToString("0") + " E, " + (-at.y).ToString("0") + " N: " + ((t.pts.Count - 1) * 2) + " m, steepest " + (Steepest(t) * 100f).ToString("0") + "%, " + over + " bridges" + (hit > 0 ? ", " + hit + " of its points under a building" : ""));
+        }
+
+        /// <summary>How much of the straight line between two points is over water, in metres.</summary>
+        static float WetLine(Vector2 a, Vector2 b) { float len = Vector2.Distance(a, b), wet = 0; for (float t = 0; t < len; t += 2f) { var q = Vector2.Lerp(a, b, t / len); if (WaterHere(q.x, q.y)) wet += 2f; } return wet; }
+
+        /// <summary>A village's wall between two points: the way would have to go round by a gate.</summary>
+        static bool Walled(Vector2 a, Vector2 b)
+        {
+            float len = Vector2.Distance(a, b); foreach (var w in walls) if (SegDist(w.c, a, b) < Mathf.Max(w.w, w.d) && !InCity(w.c)) for (float t = 0; t <= len; t += 1f) if (InFoot(w, Vector2.Lerp(a, b, t / len), 2.5f)) return true;
+            return false;
+        }
+
+        static Road RoadBy(string id) { return roads.Find(r => r.id == id); }
+        static Vector2 OnRoad(string id, float t) { var r = RoadBy(id); if (r == null) { report.Add("    no road " + id); return Vector2.zero; } return r.pts[Mathf.Clamp(Mathf.RoundToInt((r.pts.Count - 1) * t), 0, r.pts.Count - 1)]; }
+
+        static void Places()
+        {
+            places.Clear(); slabs.Clear(); placeWays.Clear(); stillLevel = float.NaN; var rnd = new System.Random(9341); report.Add("The lone places:");
+
+            CloudSteps();
+            CliffStair();
+            LakePavilion();
+
+            // Heaven is worshipped from high open ground, in sight of the road to the sect.
+            var way = OnRoad("sectRoad", 0.72f);
+            var f = Raise("heavenAltar", "shrine", 26f, 26f, 5f, way, 30f, 180f, 5f, rnd, (p, o) => Hat(p.x, p.y) * 0.4f - Rise(p, 13f) * 1.5f - (villages.Exists(v => Vector2.Distance(v.c, p) < v.rad * 1.4f + 50f) ? 99f : 0f) - (Open(p, 26f) ? 0f : 40f), null, false);
+            if (f != null) Level(f.c, 18f, 14f);
+            var pl = Put("altar", "the Heaven-Worship Altar", f, f == null ? Vector2.up : FrontOf(f));
+            if (pl != null) { Walked("up the altar", pl.c + pl.front * 15f, pl.c + pl.front * 1.6f); Open(pl.c, 19f, 0.25f); PathTo("altar", pl.name, pl.c + pl.front * 15f, 600f, 2.6f); }
+
+            // The pine the First Patriarch sat under, at the edge of the sect's high terrace; and its cousin on a knoll over the fields.
+            f = Raise("pineSeat", "shrine", 9f, 9f, 2f, U(new Vector2(700, 872)), 8f, 75f, 0.8f, rnd, (p, o) => EdgeNear(p, 14f) * 6f, p => (p - U(new Vector2(700, 872))).normalized, false);
+            Put("patriarchPine", "First Patriarch's Pine", f, f == null ? Vector2.up : FrontOf(f));
+            f = Raise("pineSeat", "shrine", 9f, 9f, 2f, U(new Vector2(470, -330)), 0f, 190f, 2.6f, rnd, (p, o) => (Hat(p.x, p.y) - Around(p, 45f)) * 2f, p => Down(p), false);
+            pl = Put("knollPine", "the Pine on the Knoll", f, f == null ? Vector2.up : FrontOf(f));
+            if (pl != null) Open(pl.c, 17f, 0.15f);
+            if (pl != null) PathTo("knollPine", pl.name, pl.c + pl.front * 7f, 400f, 1.6f);
+
+            // Caves.
+            pl = Crag("caveSpring", "the Spring Cave", "springCave", U(new Vector2(-880, 1120)), 95f, rnd, p => Mathf.Max(-4f, -Vector2.Distance(p, U(new Vector2(-895, 1140))) * 0.05f));
+            if (pl != null) PathTo("springCave", pl.name, pl.c + pl.front * 8f, 900f, 1.6f);
+            Crag("caveHermit", "the Hermit's Empty Cave", "hermitCave", U(new Vector2(260, 790)), 150f, rnd, null);
+            Crag("caveDen", "the Wolf's Den", "den", U(new Vector2(760, 640)), 95f, rnd, p => Hat(p.x, p.y) > 53f ? -99f : 0f);
+            f = Against("sealedDoor", U(new Vector2(-630, 1330)), 130f, rnd, p => Hat(p.x, p.y) * 0.05f);
+            if (f != null) Open(f.c + FrontOf(f) * 9f, 10f, 0.25f);
+            Put("sealedDoor", "the Sealed Door", f, f == null ? Vector2.up : FrontOf(f));
+
+            // Hermits: a hut each, far from any road.
+            var huts = new[] { new Vector2(-760, 1010), new Vector2(-250, 1120), new Vector2(1010, -430) };
+            for (int i = 0; i < huts.Length; i++)
+            {
+                f = Raise("farmHouseD", "home", 6.4f, 5f, 3.6f, U(huts[i]), 0f, 110f, 1.6f, rnd, (p, o) => -Rise(p, 8f) * 0.8f, Down, false);
+                pl = Put("hermit", "a hermit's hut", f, f == null ? Vector2.up : FrontOf(f)); if (pl != null) Open(pl.c, 9f, 0.35f);
+            }
+
+            foreach (var id in new[] { "soulValley", "blackwind" }) Bandits(id, rnd);
+            Ferry(rnd);
+            Banks(); ClearDecks();
+            System.IO.File.WriteAllLines("../out/place-ways.txt", placeWays);
+        }
+
+        static Place Crag(string model, string name, string id, Vector2 near, float to, System.Random rnd, System.Func<Vector2, float> also)
+        {
+            var f = Against(model, near, to, rnd, also); if (f != null) { Open(f.c + FrontOf(f) * 8f, 8f, 0.3f); Walked("into " + name, f.c + FrontOf(f) * 9f, f.c + FrontOf(f) * 1.8f); } return Put(id, name, f, f == null ? Vector2.up : FrontOf(f));
+        }
+
+        /// <summary>A bank that drops sheer to quiet water breaks into ribs on a one-metre grid: lay it back to a steep slope
+        /// instead, wherever no road, yard or house stands on it. Falls, gorges and the town's stone canals stay as cut.</summary>
+        static void Banks()
+        {
+            const float most = 7f; int laid = 0; var keep = new bool[FW * FH];
+            foreach (var f in feet)
+                for (float a = -f.w * 0.5f - 1.5f; a <= f.w * 0.5f + 1.5f; a++) for (float b = -f.d * 0.5f - 1.5f; b <= f.d * 0.5f + 1.5f; b++) { var q = f.c + Az(f.yaw) * a + Ax(f.yaw) * b; keep[Cell(q.x, q.y)] = true; }
+            for (int z = 8; z < FH - 8; z++) for (int x = 8; x < FW - 8; x++)
+                {
+                    int k = z * FW + x; float wl = waterAt[k]; if (float.IsNaN(wl) || InCity(new Vector2(X0 + x, Z0 + z))) continue;
+                    bool edge = false, quiet = true;
+                    for (int d = 0; d < 4; d++) { int o = k + (d == 0 ? 1 : d == 1 ? -1 : d == 2 ? FW : -FW); if (float.IsNaN(waterAt[o])) edge = true; else if (Mathf.Abs(waterAt[o] - wl) > 0.15f) quiet = false; }
+                    if (!edge || !quiet) continue;
+                    for (int dz = -5; dz <= 5; dz++) for (int dx = -5; dx <= 5; dx++)
+                        {
+                            float d = Mathf.Sqrt(dx * dx + dz * dz); if (d > 5f) continue; int o = k + dz * FW + dx;
+                            if (!float.IsNaN(waterAt[o]) || keep[o] || roadAt[o] > 0.25f || roadAt[o + 2] > 0.25f || roadAt[o - 2] > 0.25f || roadAt[o + 2 * FW] > 0.25f || roadAt[o - 2 * FW] > 0.25f || railAt[o] || used[o] != 0 || field[o] - wl > most) continue;
+                            float slope = wl + 0.35f + 1.35f * Mathf.Max(0f, d - 0.5f); if (field[o] > slope) { field[o] = slope; laid++; }
+                        }
+                }
+            report.Add("  steep banks laid back along the rivers and the lake: " + laid + " m2 or so");
+        }
+
+        /// <summary>A high bank under a bridge's end never stands through its planks.</summary>
+        static void ClearDecks()
+        {
+            int cut = 0;
+            foreach (var b in bridgeLog)
+            {
+                if (CityBridge(b.road)) continue;
+                float len = Vector2.Distance(b.a, b.b), half = b.width * 0.5f; var d = (b.b - b.a) / len; var side = new Vector2(-d.y, d.x); var done = new HashSet<int>();
+                for (float s = 0; s <= len; s += 0.5f) for (float l = -half - 2.5f; l <= half + 2.5f; l += 0.5f)
+                    {
+                        var q = b.a + d * s + side * l; int k = Cell(q.x, q.y); if (!done.Add(k)) continue;
+                        float most = b.Deck(s / len) - Mathf.Min(0.35f, 0.06f + 0.1f * Mathf.Min(s, len - s)) + Mathf.Max(0f, Mathf.Abs(l) - half) * 1.1f;
+                        if (field[k] > most) { field[k] = most; cut++; }
+                    }
+            }
+            report.Add("  ground cut back from under the country bridges' decks: " + cut + " m2");
+        }
+
+        /// <summary>The mean height round a point, for finding a knoll.</summary>
+        static float Around(Vector2 p, float r) { float s = 0; for (int i = 0; i < 12; i++) { var q = p + FwdOf(i * 30f) * r; s += Hat(q.x, q.y); } return s / 12f; }
+
+        /// <summary>1 where the terrace breaks away within r, 0 on the open level.</summary>
+        static float EdgeNear(Vector2 p, float r) { for (int i = 0; i < 12; i++) { var q = p + FwdOf(i * 30f) * r; if (Hat(q.x, q.y) < Hat(p.x, p.y) - 5f) return 1f; } return 0f; }
+
+        /// <summary>A round of level ground, easing out into the slope about it.</summary>
+        static void Level(Vector2 c, float r, float ease)
+        {
+            float y = Around(c, r * 0.5f);
+            for (float x = -r - ease; x <= r + ease; x++) for (float z = -r - ease; z <= r + ease; z++)
+                {
+                    float m = new Vector2(x, z).magnitude; int k = Cell(c.x + x, c.y + z); if (m > r + ease || !float.IsNaN(waterAt[k]) || roadAt[k] > 0.2f || used[k] != 0) continue;
+                    field[k] = Mathf.Lerp(y, field[k], Mathf.SmoothStep(0, 1, (m - r) / ease));
+                }
+        }
+
+        /// <summary>Nobody's yard, field or house within r.</summary>
+        static bool Open(Vector2 c, float r) { for (float x = -r; x <= r; x += 3f) for (float z = -r; z <= r; z += 3f) if (x * x + z * z < r * r && used[Cell(c.x + x, c.y + z)] != 0) return false; return true; }
+
+        /// <summary>Trodden ground kept free of the wild round a place.</summary>
+        static void Open(Vector2 c, float r, float soil)
+        {
+            for (float x = -r; x <= r; x++) for (float z = -r; z <= r; z++)
+                {
+                    float m = new Vector2(x, z).magnitude; if (m > r) continue; int k = Cell(c.x + x, c.y + z); if (!float.IsNaN(waterAt[k])) continue;
+                    used[k] = 1; soilAt[k] = Mathf.Max(soilAt[k], soil * (1f - Mathf.SmoothStep(0, 1, (m - r * 0.45f) / (r * 0.55f))));
+                }
+        }
+
+        // ------------------------------------------------------------------ stairs in the rock
+
+        static void StairSpan(string name, string kind, Vector2 a, Vector2 b, float ya, float yb, float width, float land, int per)
+        {
+            float span = Vector2.Distance(a, b); int steps = Mathf.CeilToInt((yb - ya) / StepUp); var dir = (b - a) / span;
+            float tread = (span - steps / Flight * land) / steps, x = 0, y = ya, each = (yb - ya) / steps;
+            for (int k = 0, part = 0; k < steps; part++)
+            {
+                int n = Mathf.Min(Flight * per, steps - k); if (steps - k - n < Flight * 2) n = steps - k;
+                float len = n * tread + n / Flight * land;
+                var s = new SectSpan { name = name + part, kind = kind, a = U(a + dir * x), b = U(a + dir * (x + len)), width = width, ya = y, yb = y + each * n, steps = n, land = land };
+                sectSpans.Add(s); StairBeams(s); RailBeams(s);
+                x += len; y += each * n; k += n;
+            }
+            report.Add("    " + steps + " steps, " + span.ToString("0") + " m, " + ((yb - ya) / span * 100f).ToString("0") + "%");
+        }
+
+        /// <summary>The way up to the abandoned hall: a path from the Frostpeak road, then a hanging stair to the spur.</summary>
+        static void CloudSteps()
+        {
+            Vector2 a = new Vector2(603, 1309), b = new Vector2(496, 1327.7f); var d = (b - a).normalized; var foot = U(a - d * 4f); var head = U(b + d * 4f);
+            float ya = Hat(foot.x, foot.y), yb = Hat(head.x, head.y);
+            report.Add("  the Cloud-Washing Steps: from " + ya.ToString("0") + " m to " + yb.ToString("0") + " m");
+            if (yb - ya < 30f || yb - ya > 65f) { report.Add("    left out: the ground has changed"); return; }
+            StairSpan("placeStair_cloud_", "stair", a, b, ya, yb, 3f, 1.6f, 5); // laid first, so that the path keeps out from under it
+            Smooth(a - d * 11f, a, ya, 2.6f, 9f); PathTo("cloudSteps", "the Cloud-Washing Steps", U(a - d * 9f), 1200f, 2f, "frostpeak", "sectRoad");
+            Smooth(a - d * 8f, a, ya, 2.2f, 9f); Smooth(b, b + d * 8f, yb, 2.6f, 9f); Sink(a, b, ya, yb, 1.5f);
+            Walked("the Cloud-Washing Steps", U(a - d * 5f), U(b + d * 5f));
+            places.Add(new Place { id = "cloudSteps", name = "the Cloud-Washing Steps", c = U(a), front = U(-d), r = 4f });
+        }
+
+        /// <summary>The narrow stair cut up the cliff east of Twin Falls.</summary>
+        static void CliffStair()
+        {
+            Vector2 a = new Vector2(816, 662), b = new Vector2(783, 739); float len = Vector2.Distance(a, b); var d = (b - a) / len; var foot = U(a - d * 3f); var head = U(b + d * 4f);
+            float ya = Hat(foot.x, foot.y), yb = Hat(head.x, head.y);
+            report.Add("  the Cliff Stair: from " + ya.ToString("0") + " m to " + yb.ToString("0") + " m");
+            if (yb - ya < 22f || yb - ya > 48f) { report.Add("    left out: the ground has changed"); return; }
+            PathTo("cliffStair", "the Cliff Stair", U(a - d * 5f), 500f, 2f); ya = Hat(foot.x, foot.y);
+            StairBed(a - d * 5f, d, len + 10f, 5f, len + 5f, ya, yb, 2.6f);
+            StairSpan("placeStair_cliff_", "cliff", a, b, ya, yb, 3f, 1.8f, 5); Pave(a, b, 4f);
+            Walked("the Cliff Stair", U(a - d * 5f), U(b + d * 6f));
+            places.Add(new Place { id = "cliffStair", name = "the Cliff Stair", c = U(a), front = U(-d), r = 4f });
+        }
+
+        /// <summary>No ground through a hanging stair: cut under its line where the land stands higher.</summary>
+        static void Sink(Vector2 a, Vector2 b, float ya, float yb, float half)
+        {
+            float len = Vector2.Distance(a, b); var d = (b - a) / len; var side = new Vector2(-d.y, d.x);
+            for (float s = 0; s <= len; s += 0.5f) for (float l = -half - 3f; l <= half + 3f; l += 0.5f)
+                {
+                    var u = U(a + d * s + side * l); int k = Cell(u.x, u.y); if (!float.IsNaN(waterAt[k])) continue;
+                    float deck = Mathf.Lerp(ya, yb, s / len) - Mathf.Min(1.2f, 0.12f + Mathf.Min(s, len - s) * 0.35f) + Mathf.Max(0f, Mathf.Abs(l) - half) * 1.6f;
+                    field[k] = Mathf.Min(field[k], deck);
+                }
+        }
+
+        // ------------------------------------------------------------------ by the water
+
+        /// <summary>A pavilion on the lake's island, and a low stone walk of nine bends to it from the shore.</summary>
+        static void LakePavilion()
+        {
+            // The island: dry ground inside the lake.
+            var near = U(new Vector2(-905, 1273)); var c = Vector2.zero; int n = 0;
+            for (float x = -32; x <= 32; x++) for (float z = -32; z <= 32; z++) { var q = near + new Vector2(x, z); if (!WaterHere(q.x, q.y) && Surrounded(q)) { c += q; n++; } }
+            if (n < 150) { report.Add("    no island on Jade Mirror Lake"); return; }
+            stillLevel = float.NaN; c /= n; float wl = float.NaN, best = float.MaxValue; Vector2 to = Vector2.up, shore = c, edge = c;
+            for (int a = 0; a < 72; a++)
+            {
+                var d = FwdOf(a * 5f); float out_ = 0, over = 0; while (out_ < 34f && !Standing(c.x + d.x * out_, c.y + d.y * out_)) out_ += 0.5f;
+                over = out_; while (over < 120f && Standing(c.x + d.x * over, c.y + d.y * over)) over += 0.5f;
+                var s = c + d * (over + 2f); if (over - out_ < 8f || over >= 120f || Rise(s, 3f) > 2f) continue;
+                float wide = over - out_ + Mathf.Abs(Hat(s.x, s.y) - Hat(c.x, c.y)) * 3f; if (wide < best) { best = wide; to = d; shore = c + d * (over + 0.8f); edge = c + d * (out_ - 0.8f); var w = c + d * (out_ + 4f); wl = waterAt[Cell(w.x, w.y)]; }
+            }
+            if (float.IsNaN(wl)) { report.Add("    no shore to reach the island from"); return; }
+            var foot = new Foot { c = c, yaw = Mathf.Atan2(-to.y, to.x) * Mathf.Rad2Deg, w = 6f, d = 6f, height = 3.2f, roof = 2.2f, cat = "shrine", face = 1, model = Drawn + "sectPavilionGreen" };
+            feet.Add(foot); Put("lakePavilion", "the Jade Mirror Pavilion", foot, to);
+            float len = Vector2.Distance(edge, shore), y = wl + 0.55f; int bends = Mathf.Max(3, Mathf.CeilToInt(len / 8.6f)); var across = new Vector2(-to.y, to.x); var pts = new List<Vector2> { edge }; float turn = Mathf.Sqrt(Mathf.Max(0f, 100f - (len / bends) * (len / bends))) * 0.5f; // legs of ten metres, four slabs each
+            for (int i = 0; i < bends; i++) { float side = i % 2 == 0 ? turn : -turn; pts.Add(edge + to * (len * (i + 0.5f) / bends) + across * side); }
+            pts.Add(shore);
+            float ye = Mathf.Max(y, Hat(edge.x, edge.y) + 0.06f), ys = Mathf.Max(y, Hat(shore.x, shore.y) + 0.06f);
+            int first = beams.Count;
+            for (int i = 0; i + 1 < pts.Count; i++)
+            {
+                float ya = i == 0 ? ye : y, yb = i + 2 == pts.Count ? ys : y; var p = pts[i]; var q = pts[i + 1]; var v = new Vector3(q.x - p.x, yb - ya, q.y - p.y); var rot = Quaternion.LookRotation(v, Vector3.up);
+                beams.Add(new Beam { c = new Vector3((p.x + q.x) * 0.5f, (ya + yb) * 0.5f - 0.14f, (p.y + q.y) * 0.5f), rot = rot, size = new Vector3(2.1f, 0.28f, v.magnitude), mat = "stone", deck = true });
+                foreach (int s in new[] { -1, 1 }) beams.Add(new Beam { c = new Vector3((p.x + q.x) * 0.5f, (ya + yb) * 0.5f + 0.1f, (p.y + q.y) * 0.5f) + rot * Vector3.right * s * 0.97f, rot = rot, size = new Vector3(0.16f, 0.24f, v.magnitude - 2.2f), mat = "stone" });
+                int stones = Mathf.Max(1, Mathf.RoundToInt(v.magnitude / 2.5f));
+                for (int k = 0; k < stones; k++)
+                {
+                    bool corner = k == 0 && i > 0 || k == stones - 1 && i + 2 < pts.Count; float u = (k + 0.5f) / stones;
+                    slabs.Add(new Slab { what = corner ? "slabWalk" : "slabWalkKerb", p = Vector2.Lerp(p, q, u), y = Mathf.Lerp(ya, yb, u), yaw = YawAlong((q - p).normalized) });
+                }
+                if (i == 0) continue;
+                slabs.Add(new Slab { what = "slabRest", p = p, y = y, yaw = YawAlong(to) });
+                beams.Add(new Beam { c = new Vector3(p.x, y - 0.12f, p.y), rot = Quaternion.LookRotation(new Vector3(to.x, 0, to.y), Vector3.up), size = new Vector3(2.7f, 0.3f, 2.7f), mat = "stone", deck = true });
+                float bed = Hat(p.x, p.y) - 0.4f; beams.Add(new Beam { c = new Vector3(p.x, (bed + y - 0.2f) * 0.5f, p.y), rot = Quaternion.identity, size = new Vector3(0.9f, Mathf.Max(0.3f, y - 0.2f - bed), 0.9f), mat = "stone" });
+            }
+            for (int i = first; i < beams.Count; i++) beams[i].bridge = "placeWalk";
+            Pave(U(foot.c + to * 3f), U(edge), 2f, 0.7f); Open(foot.c, 6f, 0.2f); Tally("stone walks over the water");
+            var walk = new List<Vector2>(pts); walk.Insert(0, foot.c + to * 5f); walk.Add(shore + to * 3f); Walked("the lake walk", walk.ToArray());
+            report.Add("    a stone walk of " + bends + " bends, " + len.ToString("0") + " m, from " + (-shore.x).ToString("0") + " E, " + (-shore.y).ToString("0") + " N");
+            stillLevel = wl; PathTo("lake", "the lake walk", shore + to * 3f, 1200f, 2f);
+        }
+
+        /// <summary>Inside a ring of water: an island, not the shore.</summary>
+        static bool Surrounded(Vector2 p) { for (int i = 0; i < 12; i++) { bool wet = false; for (float r = 6f; r <= 40f && !wet; r += 3f) { var q = p + FwdOf(i * 30f) * r; wet = Standing(q.x, q.y); } if (!wet) return false; } return true; }
+
+        static void Ferry(System.Random rnd)
+        {
+            // The Azure River north of the riverside town, where it is wide and no road crosses.
+            float best = float.MinValue; Vector2 mid = Vector2.zero, over = Vector2.up; float reach = 0;
+            for (int t = 0; t < 4000; t++)
+            {
+                var p = U(new Vector2(Rand(rnd, -720f, -380f), Rand(rnd, 90f, 420f))); if (!Standing(p.x, p.y)) continue;
+                bool near = false; foreach (var b in bridgeLog) if (Vector2.Distance((b.a + b.b) * 0.5f, p) < 90f) near = true; if (near) continue;
+                for (int a = 0; a < 12; a++)
+                {
+                    var d = FwdOf(a * 15f); float e = 0, w = 0; while (e < 60f && Standing(p.x + d.x * e, p.y + d.y * e)) e++; while (w < 60f && Standing(p.x - d.x * w, p.y - d.y * w)) w++;
+                    if (e >= 60 || w >= 60 || e + w < 34f || Mathf.Abs(e - w) > 4f) continue; // the river's middle, and water enough for both stages and a boat
+                    Vector2 l = p + d * (e + 5f), r = p - d * (w + 5f); if (!Clear(l, 2f) || !Clear(r, 2f)) continue;
+                    bool land = true; for (float i = 4f; i <= 24f && land; i += 4f) if (WaterHere(p.x + d.x * (e + i), p.y + d.y * (e + i)) || WaterHere(p.x - d.x * (w + i), p.y - d.y * (w + i))) land = false; if (!land) continue; // a bank to walk up, both sides
+                    float s = -(e + w) * 0.25f - Rise(l, 5f) * 3f - Rise(r, 5f) * 3f - (Rise(l + d * 8f, 7f) + Rise(r - d * 8f, 7f)) * 2f; if (s > best) { best = s; mid = p; over = d; reach = (e + w) * 0.5f; }
+                }
+            }
+            if (best == float.MinValue) { report.Add("    no room for a ferry"); return; }
+            bool a1 = Jetty(mid, over), a2 = Jetty(mid, -over); if (!a1 || !a2) report.Add("    the ferry: a stage has no shore");
+            foreach (int s in new[] { -1, 1 }) { var way = over * s; float bank = 0; while (bank < 60f && Standing(mid.x + way.x * bank, mid.y + way.y * bank)) bank++; Walked("out on the ferry's stage", mid + way * (bank + 12f), mid + way * (bank - 8f)); }
+            var pl = new Place { id = "ferry", name = "the ferry", c = mid, front = over, r = reach }; places.Add(pl); Told(pl);
+            PathTo("ferryA", "the ferry's one bank", mid + over * (reach + 12f), 700f, 2f); PathTo("ferryB", "the ferry's other bank", mid - over * (reach + 12f), 700f, 2f);
+        }
+
+        // ------------------------------------------------------------------ camps
+
+        const float CampR = 12.5f;
+
+        /// <summary>A palisade off a road where the robbers it is known for lie up: far enough in not to be seen from it, near enough to reach it.</summary>
+        static void Bandits(string id, System.Random rnd)
+        {
+            var r = RoadBy(id); if (r == null) { report.Add("    no road " + id); return; }
+            float best = float.MinValue; Vector2 at = Vector2.zero, front = Vector2.up;
+            for (int t = 0; t < 900; t++)
+            {
+                int i = rnd.Next(Mathf.RoundToInt(r.pts.Count * 0.25f), Mathf.RoundToInt(r.pts.Count * 0.9f)); var p = r.pts[i] + FwdOf(Rand(rnd, 0, 360)) * Rand(rnd, 45f, 120f);
+                if (EdgeFade(p.x, p.y, 96f) < 0.99f) continue;
+                bool ok = !InCity(p); foreach (var v in villages) if (Vector2.Distance(v.c, p) < v.rad * 1.6f + 60f) ok = false; foreach (var s in steads) if (Vector2.Distance(s.c, p) < 70f) ok = false;
+                float rise = ok ? Rise(p, CampR) : 99f; if (rise > 4.5f) continue;
+                for (int k = 0; k < 24 && ok; k++) ok = Clear(p + FwdOf(k * 15f) * CampR, 1.5f) && Clear(p + FwdOf(k * 15f) * CampR * 0.5f, 1.5f);
+                float score = -rise * 2f + (float)rnd.NextDouble(); if (!ok || score <= best) continue;
+                best = score; at = p; front = (r.pts[i] - p).normalized;
+            }
+            if (best == float.MinValue) { report.Add("    no room for a camp by the " + r.name); return; }
+            Open(at, CampR + 1.5f, 0.75f);
+            var tower = at - front * 7f + new Vector2(-front.y, front.x) * 5.4f;
+            feet.Add(new Foot { c = tower, yaw = Mathf.Atan2(-front.y, front.x) * Mathf.Rad2Deg, w = 4.4f, d = 4.4f, height = 7f, cat = "farm", face = 1, model = Drawn + "watchTower" });
+            Walked("into the robbers' camp", at + front * (CampR + 5f), at + front * 3f);
+            var pl = new Place { id = "bandits", name = "the robbers' camp off " + r.name, c = at, front = front, r = CampR }; places.Add(pl); Told(pl);
+        }
+
+        // ------------------------------------------------------------------ what stands about them
+
+        static void PlaceDress()
+        {
+            if (places.Count == 0) return;
+            if (PropVariant("slabRest") == null) { report.Add("    the lone places: their pieces are not in the kit (run art/blender/steamkit/build.py)"); return; }
+            var rnd = new System.Random(9342);
+            foreach (var b in beams) if (b.bridge == "placeStage" || b.bridge == "placeWalk") b.drawn = false; // the kit's own are drawn instead
+            foreach (var s in slabs) Stand(s.what, s.p, s.yaw, s.y);
+            foreach (var s in stages) Stand("landingStage", new Vector2(s.x, s.z), s.w, s.y);
+            foreach (var p in places)
+            {
+                var side = new Vector2(-p.front.y, p.front.x); System.Func<float, float, Vector2> at = (a, b) => p.c + side * a + p.front * b; // to the side, and out in front
+                System.Action<string, float, float, float> set = (what, a, b, yaw) => { var q = at(a, b); if (float.IsNaN(waterAt[Cell(q.x, q.y)]) && !Blocked(q, 0.3f, p.foot)) Stand(what, q, yaw); };
+                float face = YawOfDir(p.front);
+                switch (p.id)
+                {
+                    case "patriarchPine": Grow("trees/huangshanPine", p.c, 15.5f, rnd, 0.35f); break;
+                    case "knollPine": Grow("trees/huangshanPine", p.c, 12f, rnd, 0.35f); set("stoneTable", 6.2f, 1f, face); break;
+                    case "altar":
+                        foreach (int s in new[] { -1, 1 }) foreach (int e in new[] { -1, 1 }) { Grow("trees/huangshanPine", at(s * 14.5f, e * 14.5f), Rand(rnd, 8f, 10f), rnd); set("stoneLantern", s * 2.6f, e * 15.5f, face); }
+                        break;
+                    case "hermit":
+                        set("stoneTable", -3.2f, 5.4f, face); set("herbRackOutdoor", 4.6f, 3.6f, face + Rand(rnd, -12, 12)); set("woodPile", 5.2f, -0.5f, YawAlong(p.front)); set("vegBed", -5.4f, 0.5f, YawAlong(p.front)); set("vegBed", -7.2f, 0.5f, YawAlong(p.front));
+                        set("waterVat", 2.4f, 3.4f, face); set("beehives", 6.8f, 5.2f, face);
+                        Grow("trees/plumBlossom", at(-6.4f, 5.2f), 5.2f, rnd); for (int i = 0; i < 9; i++) { var q = at(Rand(rnd, -7f, 7f), Rand(rnd, -8.5f, -5f)); if (!Blocked(q, 0.8f)) Grow("trees/bamboo", q, Rand(rnd, 5.5f, 8.5f), rnd); }
+                        break;
+                    case "hermitCave": set("stoneTable", 4.6f, 7.4f, face); Grow("trees/plumBlossom", at(-6.4f, 6.8f), 5f, rnd); Grow("trees/huangshanPine", at(7.8f, 5f), 7f, rnd); break;
+                    case "springCave": set("stoneLantern", -2.9f, 6.6f, face); set("stoneBench", 3.4f, 7.2f, YawAlong(side)); break;
+                    case "den": Grow("trees/deadTree", at(-6.8f, 6f), 6f, rnd); Grow("trees/deadTree", at(7.6f, 3.6f), 4.6f, rnd); break;
+                    case "sealedDoor": Grow("trees/huangshanPine", at(-7.8f, 5.4f), 8.5f, rnd); Grow("trees/deadTree", at(7.4f, 6.6f), 6f, rnd); break;
+                    case "lakePavilion": Grow("trees/huangshanPine", at(6.4f, -5f), 8f, rnd); Grow("trees/plumBlossom", at(-6.6f, -2.5f), 4.8f, rnd); set("stoneLantern", 2.2f, 5.2f, face); set("stoneLantern", -2.2f, 5.2f, face); break;
+                    case "cloudSteps": set("stoneLantern", 2.6f, 3f, face); set("stoneLantern", -2.6f, 3f, face); break;
+                    case "cliffStair": set("stoneLantern", 2.9f, 2.6f, face); set("stoneLantern", -2.9f, 2.6f, face); break;
+                    case "ferry":
+                        float wl = waterAt[Cell(p.c.x, p.c.y)]; Stand("ferryBoat", p.c + p.front * Mathf.Max(0f, p.r - 16f), YawAlong(p.front), wl - 0.12f);
+                        foreach (int s in new[] { -1, 1 }) { var q = p.c + p.front * s * (p.r + 4.5f) + side * 3f; if (Clear(q, 0.6f, null, false)) Stand("waystone", q, YawOfDir(-side)); q = p.c + p.front * s * (p.r + 3.5f) - side * 2.4f; if (Clear(q, 0.4f, null, false)) Stand("postLanternRed", q, ArmYaw(side)); }
+                        break;
+                    case "bandits": Robbers(p, side, rnd); break;
+                }
+            }
+            // Caravans that have stopped for the night short of the bridge, and by the desert road.
+            foreach (var id in new[] { "willowmere", "redDust" }) { var r = RoadBy(id); if (r != null) Camp(new Village { id = "merchant", c = r.pts[Mathf.RoundToInt(r.pts.Count * 0.55f)], rad = 45f }, rnd); }
+        }
+
+        static void Robbers(Place p, Vector2 side, System.Random rnd)
+        {
+            int n = Mathf.RoundToInt(2f * Mathf.PI * CampR / 3.85f);
+            for (int k = 0; k < n; k++)
+            {
+                float a = 360f * k / n; var d = side * Mathf.Sin(a * Mathf.Deg2Rad) + p.front * Mathf.Cos(a * Mathf.Deg2Rad); if (k == 0) continue; // the way in
+                Stand("palisade", p.c + d * CampR, YawAlong(new Vector2(-d.y, d.x)));
+            }
+            Stand("campFire", p.c, Rand(rnd, 0, 360));
+            System.Func<float, float, Vector2> at = (a, b) => p.c + side * a + p.front * b;
+            Stand("campTentB", at(-6.2f, -4.6f), YawAlong((p.c - at(-6.2f, -4.6f)).normalized)); Stand("campTentA", at(-7.6f, 1.2f), YawAlong(side)); Stand("campTentB", at(7.4f, 0.6f), YawAlong(-side)); Stand("campTentA", at(0.2f, -8.2f), YawAlong(p.front));
+            Stand("outdoorWeaponRack", at(4.6f, 7.2f), YawOfDir(-p.front)); Stand("goodsCrates", at(-4.4f, 7.6f), Rand(rnd, 0, 360)); Stand("goodsBarrels", at(-5.8f, 6.4f), Rand(rnd, 0, 360)); Stand("goodsCartSacks", at(-8.8f, 5.4f), YawOfDir(side));
+            foreach (int s in new[] { -1, 1 }) Stand("bannerRed", at(s * 2.5f, CampR + 0.4f), ArmYaw(side * s));
+        }
+    }
+}

@@ -311,8 +311,9 @@ falls and great bell, Cloudpiercer's pillars in a sea of cloud with rope bridges
 - The 780M laptop measurement of `-bench foothills` and `-bench testtile` (copy `unity/Builds/World`).
 - A riding pose for the rider (the rider stands on the beast's back), and a real mount model.
 
-- Jade Mirror Lake spills into its outlet river over a sheer step of about 9 m: the rough world gives
-  the river a lower level than the lake. A waterfall there could stay, but its sides need shaping.
+- Done 2026-12-15: Jade Mirror Lake's outlet is a shaped waterfall, the country bridges have models, and the
+  lone places of section 3 stand (see "The lone places" in `STEAM-BUILDING-KITS.md`). Still to come in the
+  square: insides of buildings and caves, monsters, gathering, people to talk to, weather.
 - The site heights in section 3 don't match the approved rough ground (see step 3): keep the new
   heights, or lower the rough world round Cloudrest?
 - The Frostpeak range isn't inside the square in the approved rough layout, though section 3 puts

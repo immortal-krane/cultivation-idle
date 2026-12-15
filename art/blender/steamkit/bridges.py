@@ -1,6 +1,6 @@
-"""Cloudrest's bridges: stone arches and timber beams, each built to the crossing the Unity layout measured.
+"""The world's bridges, Cloudrest's and the country roads': stone arches and timber beams, each built to the crossing the Unity layout measured.
 
-The world build (FoothillsBridges.cs) writes bridges.json: every city bridge's length, width, the heights of its two
+The world build (FoothillsBridges.cs) writes bridges.json: every bridge's length, width, the heights of its two
 ends and its rise. A bridge here follows that same line, so the deck you see is the deck you walk on. Change a road and
 the world report says which bridge no longer fits; run build.py and build the world again.
 
@@ -32,14 +32,41 @@ STYLE = {
 }
 
 
+# The country's bridges take their shape from the crossing itself: how long it is and how high over the water.
+COUNTRY = {'bridge_willowmere': 'stone', 'bridge_soulValley': 'stone', 'bridge_sectRoad': 'stone', 'bridge_hunterRiverside': 'stone', 'bridge_merchantMountain': 'stone',
+           'bridge_riversideFarm': 'trestle'}  # the rest are timber on stone piers
+PAVILION = ('bridge_hunterRiverside2',)  # a roofed rest in the middle of the long bridge by the riverside town
+
+
+def style_of(b):
+    """A bridge's row from STYLE, or one worked out for a country crossing."""
+    if b['name'] in STYLE:
+        return STYLE[b['name']]
+    half, kind = b['span'] / 2, COUNTRY.get(b['name'], 'timber')
+    lamps = () if b['width'] < 3.5 else (-half + 0.8, half - 0.8)
+    if kind == 'stone':
+        crown = b['rise'] - 0.9 - (b['water'] - (b['ya'] + b['yb']) / 2)  # over the water, at the middle
+        r = min(4.4, max(1.7, crown + 0.5), b['span'] * 0.2)
+        n = max(1, int((b['span'] * 0.8 + 1.7) / (2 * r + 1.7)))
+        return {'kind': 'stone', 'r': r, 'arches': [(k - (n - 1) / 2) * (2 * r + 1.7) for k in range(n)], 'lamps': lamps}
+    if kind == 'trestle':
+        return {'kind': 'trestle', 'step': 5.6, 'abut': (4.5, 4.5), 'lamps': lamps}
+    abut = min(5.0, b['span'] * 0.16)
+    n = max(0, round((b['span'] - 2 * abut) / 10.5) - 1) if b['span'] > 15 else 0
+    if b['name'] in PAVILION:
+        n = 2
+        return {'kind': 'timber', 'piers': [-5.0, 5.0] + ([-15.0, 15.0] if half - abut > 19 else []), 'abut': (abut, abut), 'lamps': lamps}
+    return {'kind': 'timber', 'piers': [-half + abut + (b['span'] - 2 * abut) * (k + 1) / (n + 1) for k in range(n)], 'abut': (abut, abut), 'lamps': lamps}
+
+
 def load():
-    """The LANDMARKS rows for every measured bridge with a style."""
+    """The LANDMARKS rows for every measured bridge."""
     path = os.path.join(HERE, 'bridges.json')
     if not os.path.exists(path):
         return []
     with open(path) as f:
         rows = json.load(f)['bridges']
-    return [(b['name'], b['span'], b['width'], {'land': 'bridge', 'line': b}) for b in rows if b['name'] in STYLE]
+    return [(b['name'], b['span'], b['width'], {'land': 'bridge', 'line': b}) for b in rows]
 
 
 def _run(m, mat, xs, line, y0, y1, lo, hi, floor=None, smooth=False):
@@ -315,10 +342,30 @@ def _timber(m, S, spec, b, st, lod, line, deep, cols):
                         m.strut((x + s * 0.1, y, cap - 1.25), (x + s * 1.35, y, line(x + s * 1.35) + under + 0.02), 0.16, 0.16, dark['Z'])
 
 
+def _rest(m, L, S, b, line, lod, cols):
+    """A roofed rest over the middle of a long bridge: lacquered posts, a tiled hip roof, a bench along either rail."""
+    look, a, h, z = L._look(), 5.4, b['width'] / 2 - 0.17, line(0) - 0.12
+    top = z + 3.5
+    xs, ys = L._posts(m, look, S, (0, 0), (a, h), 3, 1, z, top, 0.14, lod, feet=False)
+    L._eaves(m, look, xs, ys, top - 0.1, lod, n=2, reach=0.5)
+    L._hip(m, look, (0, 0), (a, h), top, 0.95, 1.9, lod, lift=0.4, horn=1.1, pearl=True)
+    for x in xs:
+        for y in ys:
+            cols.append(((x - 0.15, y - 0.15, z), (x + 0.15, y + 0.15, top)))
+    if lod == 0:
+        wood = P.timber(P.WOOD)
+        for s in (-1, 1):
+            m.box((-a + 0.2, *sorted((s * (h - 0.5), s * (h - 0.12)))[:1], z + 0.5), (a - 0.2, sorted((s * (h - 0.5), s * (h - 0.12)))[1], z + 0.58), wood['X'])
+            for x in xs:
+                m.box((x - 0.05, min(s * (h - 0.46), s * (h - 0.16)), z), (x + 0.05, max(s * (h - 0.46), s * (h - 0.16)), z + 0.5), wood['Z'])
+        for x in (-a, a):
+            P.lantern(m, (x, 0, top - 0.35), r=0.25, paper='#c2442f')
+
+
 def bridge(spec, lod=0):
     import landmarks as L
     S, m = L.Stones(), kit.Model(L._name(spec, lod))
-    b, st = dict(spec['line']), STYLE[spec['name']]
+    b, st = dict(spec['line']), style_of(spec['line'])
     b['zero'] = (b['ya'] + b['yb']) / 2
     half, cols = b['span'] / 2, []
 
@@ -333,4 +380,6 @@ def bridge(spec, lod=0):
             continue
         for s in (-1, 1):
             _lamp(m, x, s * (b['width'] / 2 - (0.2 if st['kind'] == 'stone' else 0.17)), line(x) + (0.9 if st['kind'] == 'stone' else 0.95), -s, lod)
+    if spec['name'] in PAVILION:
+        _rest(m, L, S, b, line, lod, cols)
     return L._out(m, cols, b['rise'] + 1.2, form='bridge', eave=round(b['yb'] - b['ya'], 3))

@@ -109,7 +109,7 @@ def _grand(m, S, b, lod, cols):
         for (xa, za), (xb, zb) in zip(pts, pts[1:]):
             climbs = zb - za > 0.05
             B._stone_rail(m, S, xa + 0.2, xb - 0.2, s * (h + 0.42), lambda x: line(x) + 0.28, lod, cols) if xb - xa > 1.4 and (climbs or lod < 2) else None
-    w = 0.95
+    w = min(0.95, h * 0.3)
     for (xa, za), (xb, zb) in zip(pts, pts[1:]):
         if zb - za > 0.05:  # carved cloud slabs up the middle
             B._run(m, P.flat('#a39c8e', name='kitTreadSlab'), [xa + 0.15, xb - 0.1], line, -w, w, -0.2, 0.07 if lod < 2 else 0.12)
@@ -218,7 +218,7 @@ def _stair_bridge(m, b, lod, cols):
 def span(spec, lod=0):
     import landmarks as L
     S, m, b, cols = L.Stones(), kit.Model(L._name(spec, lod)), spec['line'], []
-    if b['kind'] == 'grand':
+    if b['kind'] in ('grand', 'cliff'):  # a cliff stair is a grand one made narrow
         _grand(m, S, b, lod, cols)
     elif b['kind'] == 'stair':
         _stair_bridge(m, b, lod, cols)

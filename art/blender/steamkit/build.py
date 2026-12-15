@@ -12,6 +12,7 @@ import json
 import math
 import os
 import sys
+import tempfile
 import time
 
 import bpy
@@ -25,6 +26,7 @@ import kits  # noqa: E402
 import market  # noqa: E402
 import landmarks  # noqa: E402
 import country  # noqa: E402
+import places  # noqa: E402
 
 kits.PROPS.update(market.PROPS)
 
@@ -88,6 +90,9 @@ VARIANTS = [
     *[('res', n, w, d, st, wl, dict(x, roof=r)) for n, w, d, st, wl, r, x in country.HOUSES],
     *[('land', n, w, d, 1, 0, x) for n, w, d, x in country.BUILDINGS],
     *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in country.YARD],
+    # the lone places (places.py): the altar, caves, the sealed door, the pines' seats, stakes and the ferry
+    *[('land', n, w, d, 1, 0, x) for n, w, d, x in places.BUILDINGS],
+    *[('prop', n, w, d, 1, 0, x) for n, w, d, x, _ in places.YARD],
 ]
 RECIPES = {'prop': kits.prop, 'res': kits.residence, 'shop': kits.shop, 'stall': market.stall, 'base': kits.gate_base, 'gate': kits.gatehouse, 'land': landmarks.landmark}
 
@@ -291,8 +296,20 @@ for kind, spec, objs, sockets, tris in built:
         o.select_set(True)
     bpy.context.view_layer.objects.active = objs[0]
     path = os.path.join(OUT, spec['name'] + '.glb')
-    bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_apply=True,
+    made = os.path.join(tempfile.gettempdir(), 'steamkit-export.glb')
+    bpy.ops.export_scene.gltf(filepath=made, export_format='GLB', use_selection=True, export_yup=True, export_apply=True,
                               export_materials='EXPORT', export_cameras=False, export_lights=False, export_animations=False)
+    with open(made, 'rb') as f:
+        data = f.read()
+    for tries in range(60):  # Unity holds a model for a moment while it reads it
+        try:
+            with open(path, 'wb') as f:
+                f.write(data)
+            break
+        except OSError:
+            if tries == 59:
+                raise
+            time.sleep(0.5)
     for o in cols:
         bpy.data.objects.remove(o, do_unlink=True)
     manifest['variants'].append({'name': spec['name'], 'kit': kind, 'w': w, 'd': d, 'storeys': spec['storeys'], 'wealth': spec['wealth'],

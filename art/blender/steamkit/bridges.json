@@ -1,7 +1,18 @@
 {"bridges": [
+ {"name": "bridge_willowmere", "span": 59.477, "width": 9, "ya": 11.785, "yb": 11.785, "rise": 1.6, "bed": 7.3, "water": 9.4},
+ {"name": "bridge_blackwind", "span": 37.959, "width": 5, "ya": 24.458, "yb": 24.453, "rise": 1.6, "bed": 20.5, "water": 22.1},
+ {"name": "bridge_soulValley", "span": 38.299, "width": 5, "ya": 11.285, "yb": 11.785, "rise": 1.6, "bed": 7.8, "water": 9.4},
+ {"name": "bridge_frostpeak", "span": 33.499, "width": 6, "ya": 15.591, "yb": 16.887, "rise": 1.6, "bed": 12.6, "water": 14.2},
+ {"name": "bridge_sectRoad", "span": 20.257, "width": 6, "ya": 51.716, "yb": 51.074, "rise": 1.013, "bed": 47.9, "water": 49.4},
+ {"name": "bridge_riversideFarm", "span": 34.606, "width": 5, "ya": 24.2, "yb": 23.95, "rise": 1.6, "bed": 20.5, "water": 22.1},
+ {"name": "bridge_merchantMountain", "span": 30.769, "width": 5, "ya": 31.352, "yb": 31.045, "rise": 1.538, "bed": 27.7, "water": 29.1},
+ {"name": "bridge_hunterRiverside", "span": 15.873, "width": 5, "ya": 11.785, "yb": 11.785, "rise": 0.794, "bed": 9.5, "water": 9.4},
+ {"name": "bridge_hunterRiverside2", "span": 44.291, "width": 5, "ya": 11.535, "yb": 11.785, "rise": 1.6, "bed": 7.4, "water": 9.4},
  {"name": "bridge_avenueEW", "span": 40, "width": 11, "ya": 31.84, "yb": 29.728, "rise": 1.6, "bed": 22.6, "water": 24.3},
  {"name": "bridge_cityEW0", "span": 48, "width": 6, "ya": 27.987, "yb": 28.718, "rise": 1.6, "bed": 22.6, "water": 24.3},
  {"name": "bridge_cityEW1", "span": 38, "width": 7, "ya": 29.784, "yb": 27.031, "rise": 1.6, "bed": 22.8, "water": 24.3},
  {"name": "bridge_cityNS4a", "span": 72.6, "width": 6, "ya": 26.668, "yb": 32.262, "rise": 0, "bed": 22.6, "water": 24.3},
- {"name": "bridge_cityNS4b", "span": 80.6, "width": 6, "ya": 32.262, "yb": 30.181, "rise": 0, "bed": 22.7, "water": 24.3}
+ {"name": "bridge_cityNS4b", "span": 80.6, "width": 6, "ya": 32.262, "yb": 30.181, "rise": 0, "bed": 22.7, "water": 24.3},
+ {"name": "bridge_placecliffStair", "span": 25.014, "width": 3, "ya": 54.093, "yb": 54.627, "rise": 1.251, "bed": 50.9, "water": 52.9},
+ {"name": "bridge_placespringCave", "span": 19.987, "width": 2.6, "ya": 26.847, "yb": 26.287, "rise": 0.999, "bed": 23, "water": 24.4}
 ]}

@@ -1,6 +1,6 @@
-// Cloudrest's bridges from the kit (art/blender/steamkit/bridges.py). The layout finds where a road crosses water and
-// lays a plain deck there (RiverBridge); a city bridge whose model fits that line is drawn by the model instead, and the
-// deck stays as what you stand on. The world build measures every city bridge into bridges.json, which the kit build reads.
+// The bridges from the kit (art/blender/steamkit/bridges.py). The layout finds where a road crosses water and lays a
+// plain deck there (RiverBridge); a bridge whose model fits that line is drawn by the model instead, and the deck stays
+// as what you stand on. The world build measures every bridge into bridges.json, which the kit build reads.
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -52,6 +52,7 @@ namespace AscendantDao.EditorTools
 
         static void Lay(BridgeRec b)
         {
+            if (bridgeLog.Exists(o => o.name == b.name)) { int n = 2; while (bridgeLog.Exists(o => o.name == b.name + n)) n++; b.name += n; } // a road that crosses twice
             int from = beams.Count;
             RiverBridge(new Vector3(b.a.x, b.ya, b.a.y), new Vector3(b.b.x, b.yb, b.b.y), b.width, b.rise);
             for (int i = from; i < beams.Count; i++) beams[i].bridge = b.name;
@@ -81,20 +82,20 @@ namespace AscendantDao.EditorTools
             if (n > 0) report.Add("  " + n + " houses and shops drawn back from a bridge's rail");
         }
 
-        /// <summary>Measures the city's bridges for the kit build, and gives each its model where one fits.</summary>
+        /// <summary>Measures the bridges for the kit build, and gives each its model where one fits.</summary>
         static void BridgePicks()
         {
             bridgePicks.Clear();
             var ci = CultureInfo.InvariantCulture; var rows = new List<string>(); int plain = 0;
             foreach (var b in bridgeLog)
             {
-                if (!CityBridge(b.road)) continue;
                 float span = Vector2.Distance(b.a, b.b), bed = float.MaxValue, water = float.MinValue;
                 for (float s = 0; s <= span; s += 1f)
                 {
                     var p = Vector2.Lerp(b.a, b.b, s / span); float wy = waterAt[Cell(p.x, p.y)];
                     bed = Mathf.Min(bed, Hat(p.x, p.y)); if (!float.IsNaN(wy)) water = Mathf.Max(water, wy);
                 }
+                if (water == float.MinValue) water = bed;
                 rows.Add(string.Format(ci, " {{\"name\": \"{0}\", \"span\": {1:0.###}, \"width\": {2:0.###}, \"ya\": {3:0.###}, \"yb\": {4:0.###}, \"rise\": {5:0.###}, \"bed\": {6:0.#}, \"water\": {7:0.#}}}", b.name, span, b.width, b.ya, b.yb, b.rise, bed, water));
                 var v = kitVars.Find(x => x.name == b.name);
                 bool fits = v != null && Mathf.Abs(v.w - span) < 0.1f && Mathf.Abs(v.d - b.width) < 0.05f && Mathf.Abs(v.eave - (b.yb - b.ya)) < 0.06f; // a bridge's eave: how much higher its second end is
@@ -106,7 +107,7 @@ namespace AscendantDao.EditorTools
             string path = Path.GetFullPath(Path.Combine(Application.dataPath, "../../../art/blender/steamkit/bridges.json"));
             string json = "{\"bridges\": [\n" + string.Join(",\n", rows.ToArray()) + "\n]}\n";
             if (Directory.Exists(Path.GetDirectoryName(path)) && (!File.Exists(path) || File.ReadAllText(path) != json)) File.WriteAllText(path, json);
-            report.Add("  city bridges from the kit: " + bridgePicks.Count + (plain > 0 ? ", " + plain + " still plain" : ""));
+            report.Add("  bridges from the kit: " + bridgePicks.Count + (plain > 0 ? ", " + plain + " still plain" : ""));
         }
 
         static void BridgeTile(int a, int b)

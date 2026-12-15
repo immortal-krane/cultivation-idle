@@ -626,7 +626,7 @@ namespace AscendantDao.EditorTools
                 const float wide = 70f; // the farthest a shore may reach back, out of a deep basin
                 int x0 = Mathf.Max(0, (int)(bx0 - wide - X0)), x1 = Mathf.Min(FW - 1, (int)(bx1 + wide - X0) + 1);
                 int z0 = Mathf.Max(0, (int)(bz0 - wide - Z0)), z1 = Mathf.Min(FH - 1, (int)(bz1 + wide - Z0) + 1);
-                int cells = 0;
+                int cells = 0, sill = 0;
                 for (int gz = z0; gz <= z1; gz++)
                     for (int gx = x0; gx <= x1; gx++)
                     {
@@ -634,6 +634,8 @@ namespace AscendantDao.EditorTools
                         // + inside; the rough world's few-cornered outline rounded and given a wandering shore.
                         float sd = RoundedShore(poly, q);
                         int k = gz * FW + gx;
+                        float low = waterAt[k], out_ = -sd - lip; // a river already here, well under the lake, is its outlet: it goes over a sill of rock
+                        bool outlet = low < level - 2f;
                         float islandTop = float.NaN;
                         if (lakeIsland.z > 0)
                         {
@@ -649,7 +651,16 @@ namespace AscendantDao.EditorTools
                         else if (sd > 0)
                         {
                             field[k] = Mathf.Min(field[k], level - 0.4f - depth * Mathf.SmoothStep(0, 1, sd / 25f));
+                            if (outlet && sd < 6f) field[k] = Mathf.Max(field[k], Mathf.Lerp(level - 0.4f, level - 2.5f, sd / 6f));
                             waterAt[k] = level; cells++;
+                        }
+                        else if (outlet && out_ < 18f)
+                        {
+                            // Thin over the sill, down a broken face, and into a pool it has dug for itself.
+                            float ragged = out_ - 1.5f * Mathf.PerlinNoise(q.x / 3f + 9f, q.y / 3f), t = Mathf.Clamp01(ragged / 3.2f);
+                            waterAt[k] = Mathf.Lerp(level, low, t * t * (3f - 2f * t));
+                            field[k] = t < 1f ? waterAt[k] - 0.35f : Mathf.Min(field[k], low - 0.35f - 2.2f * Mathf.Sin(Mathf.PI * Mathf.Clamp01((ragged - 3.2f) / 13f)));
+                            if (out_ < 0.5f) sill++;
                         }
                         else if (-sd < lip) { field[k] = float.IsNaN(waterAt[k]) ? level + 0.25f : Mathf.Min(field[k], level + 0.25f); waterAt[k] = level; }
                         else
@@ -661,11 +672,13 @@ namespace AscendantDao.EditorTools
                                 float shelf = Mathf.Lerp(level + 0.25f, field[k], Mathf.SmoothStep(0, 1, (-sd - lip) / (bw - lip)));
                                 // Never build up across a river already carved here: that would dam it.
                                 field[k] = float.IsNaN(waterAt[k]) && bankAt[k] < 0.5f ? shelf : Mathf.Min(field[k], shelf);
+                                // The gorge's own sides stand up to the lip, instead of a wall of water between them.
+                                if (float.IsNaN(waterAt[k]) && out_ < 7f) field[k] = Mathf.Max(field[k], Mathf.Lerp(level + 0.25f, field[k], Mathf.SmoothStep(0, 1, out_ / 7f)));
                             }
                         }
                         if (-sd < bank) bankAt[k] = Mathf.Max(bankAt[k], 1f - Mathf.SmoothStep(0, 1, Mathf.Max(0, -sd) / bank));
                     }
-                if (cells > 0) report.Add("  lake " + lk["id"].AsString() + ": water at " + level.ToString("0.0") + " m (rough world " + was.ToString("0.0") + " m), " + (cells / 10000f).ToString("0.00") + " ha in the square");
+                if (cells > 0) report.Add("  lake " + lk["id"].AsString() + ": water at " + level.ToString("0.0") + " m (rough world " + was.ToString("0.0") + " m), " + (cells / 10000f).ToString("0.00") + " ha in the square" + (sill > 0 ? ", its outlet over a sill of rock" : ""));
             }
             report.Add("Falls of more than 3 m in the square: " + falls);
         }

@@ -47,7 +47,7 @@ namespace AscendantDao.EditorTools
 
         static void Layout(JsonValue fh)
         {
-            roads.Clear(); feet.Clear(); walls.Clear(); beams.Clear(); lots.Clear(); fences.Clear(); tally.Clear(); bridgeLog.Clear(); ForgetVillages();
+            roads.Clear(); feet.Clear(); walls.Clear(); beams.Clear(); lots.Clear(); fences.Clear(); tally.Clear(); bridgeLog.Clear(); stages.Clear(); ForgetVillages();
             roadAt = new float[FW * FH];
             var rnd = new System.Random(11);
             var kinds = fh["roads"]["kinds"];
@@ -124,6 +124,7 @@ namespace AscendantDao.EditorTools
             report.Add("  countryside: " + country + " of " + (int)Num(lay, "countryside", 32));
             report.Add("  in all: " + feet.Count + " footprints, " + walls.Count + " pieces of city wall and towers");
             Villages(countryFrom); // what each village and farm lives by (FoothillsVillages.cs)
+            Places(); // the altar, the caves, the camps, the ferry: the lone places between them (FoothillsPlaces.cs)
             Pads();
             HousePaths();
             VillageGround();
@@ -133,6 +134,8 @@ namespace AscendantDao.EditorTools
         // ------------------------------------------------------------------ routing
 
         static readonly int[,] Moves = { { 1, 0 }, { 0, 1 }, { -1, 0 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 }, { 2, 1 }, { 1, 2 }, { -1, 2 }, { -2, 1 }, { -2, -1 }, { -1, -2 }, { 1, -2 }, { 2, -1 } };
+
+        static bool[] shun; // ground a late path keeps off: yards, fields, buildings (FoothillsPlaces.cs)
 
         /// <summary>The cheapest way from a to b on a 4 m grid: length, plus climbing beyond the grade, water, cliffs, the city.</summary>
         static List<Vector2> Route(Vector2 a, Vector2 b, float grade, bool mayEnterCity)
@@ -169,6 +172,7 @@ namespace AscendantDao.EditorTools
                     float c = len * (1f + 2f * slope / grade);
                     if (slope > grade) c += len * 30f * (slope / grade - 1f);
                     if (slope > 1f) c += len * 200f;
+                    if (shun != null) { var q = pos(nb); var h = (q + pos(cur)) * 0.5f; if (shun[Cell(q.x, q.y)] || shun[Cell(h.x, h.y)]) c += len * 150f; }
                     if (wet[nb]) c += 120f;
                     if (city[nb] && !mayEnterCity) c += len * 8f;
                     float ng = g[cur] + c;

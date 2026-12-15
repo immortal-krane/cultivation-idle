@@ -370,7 +370,7 @@ namespace AscendantDao.EditorTools
             var seen = new HashSet<string>();
             foreach (var s0 in sectSpans)
             {
-                if (s0.kind == "grand") continue; string name = s0.name.Substring(0, s0.name.LastIndexOf('_') + 1); if (!seen.Add(name)) continue;
+                if (s0.kind == "grand" || s0.name.StartsWith("place")) continue; string name = s0.name.Substring(0, s0.name.LastIndexOf('_') + 1); if (!seen.Add(name)) continue;
                 var all = sectSpans.FindAll(s => s.name.StartsWith(name)); var d = (all[all.Count - 1].b - all[0].a).normalized; var a = all[0].a; var b = all[all.Count - 1].b;
                 SectRound((to, side) => { AlongWay(to, new List<Vector2> { a - d * 8.5f, a - d * 0.2f }, side); foreach (var s in all) AlongSpan(to, s, side); AlongWay(to, new List<Vector2> { b + d * 0.2f, b + d * 8.5f }, side); }, 0.6f, all.Count > 1 ? 2 : 1, rnd, 0.08f);
             }
