@@ -34,7 +34,11 @@ namespace AscendantDao.Game
         // The breakthrough's button on the menu, and its own page.
         Button through;
         Transform page;
-        string pageKind = "", pageKey;
+        string pageKind = "", pageKey, wanted = "", daoReady;
+        readonly System.Collections.Generic.Dictionary<string, Text> live = new System.Collections.Generic.Dictionary<string, Text>();
+        RectTransform daoBar;
+        Button dao;
+        Text daoWhat;
         bool partsShown, wasReady, trying;
 
         public Cultivation(Hud hud, EngineHost engine, Action<string> keepBirth, Action born)
@@ -74,8 +78,16 @@ namespace AscendantDao.Game
             bool ready = B(b, "ready");
             if (ready && !wasReady && lastLog >= 0 && page == null) hud.Toast("The breakthrough to " + S(b, "to") + " is open: " + hud.controls.Label(hud.controls.IdleMenu) + " when you are ready.", 10f);
             wasReady = ready;
-            engine.PanelOpen = page != null && pageKind == "breakthrough";
-            if (engine.PanelOpen && engine.Panel != null && Key(engine.Panel) != pageKey) Breakthrough();
+            DaoReady(v["dao"]);
+            // A page asked for is drawn when the engine has told it, and what was open stays until then.
+            if (!hud.MenuOpen) wanted = "";
+            engine.Wanted = wanted;
+            var told = engine.Panel;
+            if (wanted.Length > 0 && told != null && S(told, "which") == wanted)
+            {
+                if (pageKind != wanted || page == null || Key(told) != pageKey) Draw(told);
+                Live(told);
+            }
             if (hud.controls.IdleMenu.WasPressedThisFrame()) { if (!hud.MenuOpen) Open(null); else if (menu != null || page != null) hud.CloseAll(); }
             if (menu != null) Refresh(v);
         }
@@ -108,15 +120,17 @@ namespace AscendantDao.Game
         public void Open(string note)
         {
             hud.CloseAll();
-            page = null; trying = false;
+            page = null; trying = false; wanted = "";
             menu = hud.OpenMenu("Cultivation", note, 900);
             now = hud.Line(menu, "");
             qi = hud.Line(menu, "");
             qiBar = hud.Bar(menu, 0);
             next = hud.Line(menu, "");
-            through = hud.Button(menu, "Break through", Breakthrough);
+            through = hud.Button(menu, "Break through", () => Want("breakthrough"));
             cultivate = hud.Button(menu, "Cultivate", () => engine.Cultivate());
             cultivateWhat = hud.Line(menu, "");
+            dao = hud.Button(menu, "Contemplate a Dao", () => Want("dao"));
+            daoWhat = hud.Line(menu, "");
             gather = hud.Button(menu, "Gather Spirit Grass", () => engine.Gather());
             gatherWhat = hud.Line(menu, "");
             herb = hud.Line(menu, "");
@@ -148,6 +162,12 @@ namespace AscendantDao.Game
             if (at) Say(through.GetComponentInChildren<Text>(), (B(b, "ready") ? "Break through to " : "The road to ") + S(b, "to") + "   " + S(b, "chance"));
             Hud.Chosen(cultivate, B(v, "cultivating"));
             Say(cultivateWhat, S(v["cultivate"], "gives"));
+            var w = v["dao"];
+            dao.interactable = B(w, "open");
+            Hud.Chosen(dao, S(w, "id").Length > 0);
+            var ready = w["ready"].Items;
+            Say(daoWhat, !B(w, "open") ? "Not yet: " + S(w, "needs") + "."
+                : (S(w, "id").Length > 0 ? S(w, "name") + ". " + S(w, "next") + ". " : "A slow, lasting strength, learned in place of cultivating. ") + (ready.Count > 0 ? "Ready to break through: " + string.Join(", ", ready.Take(3).Select(x => x.AsString())) + (ready.Count > 3 ? " and " + (ready.Count - 3) + " more" : "") + "." : ""));
             var blocked = S(h, "blocked");
             gather.interactable = open && blocked.Length == 0;
             Hud.Chosen(gather, B(v, "gathering"));
@@ -163,6 +183,7 @@ namespace AscendantDao.Game
 
         static string Doing(JsonValue v)
         {
+            if (S(v["dao"], "id").Length > 0) return "contemplating the " + S(v["dao"], "name");
             return B(v, "cultivating") ? "cultivating" : B(v, "gathering") ? "gathering Spirit Grass" : S(v, "doing") == "Idle" ? "resting" : Lower(S(v, "doing"));
         }
 
@@ -173,7 +194,7 @@ namespace AscendantDao.Game
             var v = engine.View;
             if (engine.State != EngineState.Ready || v == null) return "";
             var d = Doing(v);
-            var what = B(v, "gathering") ? S(v["herbs"], "next") : S(v["qi"], "next");
+            var what = S(v["dao"], "id").Length > 0 ? S(v["dao"], "next") : B(v, "gathering") ? S(v["herbs"], "next") : S(v["qi"], "next");
             if (B(v, "gathering") && B(v["breakthrough"], "ready")) what = S(v["qi"], "next");
             if (!B(v["herbs"], "open") && B(v, "cultivating")) what = "Cycle " + Mathf.Min(3, (int)N(v, "cycles") + 1) + " of 3";
             return char.ToUpperInvariant(d[0]) + d.Substring(1) + (what.Length > 0 ? "\n" + what : "");
@@ -181,39 +202,29 @@ namespace AscendantDao.Game
 
         // ------------------------------------------------------------ the breakthrough
 
-        /// <summary>What the page is drawn from: drawn again when any of it changes. The warnings count down by the second, and are read only on being asked.</summary>
+        /// <summary>What the page is drawn from: drawn again when any of it changes. What moves by the second is not in it: the live lines are written in place, the warnings read on being asked.</summary>
         string Key(JsonValue p)
         {
             var k = new System.Text.StringBuilder(partsShown ? "+" : "-");
-            foreach (var key in p.Keys) if (key != "warnings") k.Append(p[key].Stringify());
+            foreach (var key in p.Keys) if (key != "warnings" && key != "live" && key != "part") k.Append(p[key].Stringify());
             return k.ToString();
         }
 
         Transform Page(string kind, string title, string note, float wide)
         {
             hud.CloseAll();
-            menu = null; pageKind = kind; pageKey = null;
+            menu = null; pageKind = kind; pageKey = null; daoBar = null; live.Clear();
+            if (kind != wanted) wanted = "";
             return page = hud.OpenMenu(title, note, wide);
         }
 
         /// <summary>The panel, as the website lays it out: what it asks, what you would get, the storm, the pills, the press, and what failing costs.</summary>
-        void Breakthrough()
+        void Breakthrough(JsonValue d, string focus)
         {
-            bool again = page != null && pageKind == "breakthrough";
-            var on = UnityEngine.EventSystems.EventSystem.current != null ? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null;
-            string focus = again && pageKey != null && on != null ? on.name : null;
-            var d = again ? engine.Panel : null;
-            if (d == null)
-            {
-                // Asked for now: the next view brings it, and the page is drawn then.
-                Page("breakthrough", "Breakthrough", "Looking inward...", 1100);
-                hud.Button(page, "Back", () => Open(null));
-                return;
-            }
             var p = Page("breakthrough", "Breakthrough to " + S(d, "to") + "   " + S(d, "chance"), S(d, "about"), 1100);
-            pageKey = Key(d);
             foreach (var n in d["needs"].Items) hud.Line(p, (B(n, "met") ? "Met: " : "Still needed: ") + S(n, "text"));
             Some(p, S(d, "later"));
+            if (B(d, "wantsDao")) hud.Button(p, "Contemplate a Dao", () => Want("dao")).name = "dao";
             Some(p, S(d, "grade"));
             var storm = d["storm"];
             if (storm != null && storm.IsObject)
@@ -237,14 +248,129 @@ namespace AscendantDao.Game
             parts.name = "parts";
             if (partsShown) hud.Line(p, string.Join("\n", d["parts"].Items.Select(x => S(x, "value") + "   " + S(x, "text"))) + (S(d, "held").Length > 0 ? "\n" + S(d, "held") : ""));
             hud.Button(p, "Back", () => Open(null)).name = "back";
-            Focus(p, focus ?? "parts"); // not the try itself: two quick presses must not stake their qi
+            Focus(p, focus, "dao", "parts"); // not the try itself: two quick presses must not stake their qi
+        }
+
+        /// <summary>Open a page the engine tells (engine.ts, panel).</summary>
+        void Want(string which) { partsShown = false; wanted = which; }
+
+        void Draw(JsonValue d)
+        {
+            var on = UnityEngine.EventSystems.EventSystem.current != null ? UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject : null;
+            string focus = page != null && pageKind == wanted && on != null ? on.name : null;
+            if (wanted == "breakthrough") Breakthrough(d, focus);
+            else if (wanted.StartsWith("dao:")) OneDao(d, focus);
+            else Daos(d, focus);
+            pageKey = Key(d);
+        }
+
+        /// <summary>The lines that move by the second, written where they stand: a page built again under the hand would lose its press.</summary>
+        void Live(JsonValue d)
+        {
+            var l = d["live"];
+            if (l == null) return;
+            foreach (var x in live) Say(x.Value, S(l, x.Key));
+            if (daoBar != null) Hud.Fill(daoBar, N(d, "part"));
+        }
+
+        // ------------------------------------------------------------ the Dao
+
+        /// <summary>A Dao filled while they were at something else: said once, for each.</summary>
+        void DaoReady(JsonValue w)
+        {
+            var now = string.Join("\n", w["ready"].Items.Select(x => x.AsString()));
+            if (daoReady != null && now != daoReady && page == null)
+            {
+                var had = daoReady.Split('\n');
+                var fresh = now.Split('\n').FirstOrDefault(x => x.Length > 0 && !had.Contains(x));
+                if (fresh != null) hud.Toast("The " + fresh + " is ready to break through: " + hud.controls.Label(hud.controls.IdleMenu) + ", then Contemplate a Dao.", 8f);
+            }
+            daoReady = now;
+        }
+
+        /// <summary>The Daos of one kind, four to a line, each with its level.</summary>
+        void Daos(JsonValue d, string focus)
+        {
+            var p = Page(wanted, "Dao Comprehension", S(d, "asks"), 1300);
+            live["rate"] = hud.Line(p, "");
+            var kinds = hud.Row(p);
+            foreach (var k in d["kinds"].Items)
+            {
+                var id = S(k, "id");
+                var b = hud.Button(kinds, S(k, "name") + (B(k, "open") ? "" : " (sealed)"), () => Want("dao/" + id));
+                b.name = id; Hud.Chosen(b, B(k, "on"));
+            }
+            hud.Line(p, S(d, "about"));
+            Some(p, S(d, "sealed"));
+            var all = d["daos"].Items;
+            Transform row = null;
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (i % 4 == 0) row = hud.Row(p);
+                var id = S(all[i], "id");
+                var b = hud.Button(row, S(d["live"], id), () => Want("dao:" + id));
+                b.name = id; Hud.Chosen(b, B(all[i], "on"));
+                var t = b.GetComponentInChildren<Text>();
+                t.alignment = TextAnchor.UpperCenter;
+                live[id] = t;
+                var gift = UnityEngine.Object.Instantiate(t, t.transform.parent);
+                gift.fontSize = 17; gift.alignment = TextAnchor.LowerCenter; gift.text = S(all[i], "gift");
+                t.rectTransform.offsetMax = new Vector2(0, -4); gift.rectTransform.offsetMin = new Vector2(0, 5);
+            }
+            // A short last line keeps the columns of the ones above.
+            for (int i = all.Count; i % 4 != 0; i++) new GameObject("Empty", typeof(RectTransform), typeof(LayoutElement)).transform.SetParent(row, false);
+            hud.Button(p, "Back", () => Open(null)).name = "back";
+            var at = d["kinds"].Items.FirstOrDefault(k => B(k, "on"));
+            Focus(p, focus, S(at, "id"));
+        }
+
+        void OneDao(JsonValue d, string focus)
+        {
+            var id = S(d, "id");
+            var p = Page(wanted, S(d, "name"), S(d, "about"), 1000);
+            hud.Line(p, S(d, "level"));
+            live["now"] = hud.Line(p, "");
+            daoBar = hud.Bar(p, N(d, "part"));
+            live["has"] = hud.Line(p, "");
+            hud.Line(p, S(d, "gives"));
+            hud.Line(p, S(d, "fed"));
+            Some(p, S(d, "locked"));
+            Some(p, S(d, "barrier"));
+            live["why"] = hud.Line(p, "");
+            var t = d["through"];
+            if (t != null && t.IsObject)
+            {
+                foreach (var x in t["pills"].Items)
+                {
+                    var item = S(x, "id");
+                    var b = hud.Button(p, (B(x, "in") ? "Using " : "Use ") + S(x, "name") + "   " + S(x, "bonus") + "   (you hold " + S(x, "have") + ")", () => engine.PickFor(id, item));
+                    b.name = item;
+                    Hud.Chosen(b, B(x, "in"));
+                }
+                var go = hud.Button(p, S(t, "to") + "   " + S(t, "chance"), () => { if (trying) return; trying = true; engine.BreakDao(id); });
+                go.name = "go"; go.interactable = B(t, "ready");
+                Some(p, string.Join("     ", t["parts"].Items.Select(x => S(x, "text") + " " + S(x, "value"))));
+                Some(p, S(t, "fails"));
+            }
+            else
+            {
+                var sit = hud.Button(p, B(d, "contemplating") ? "Contemplating" : "Contemplate it", () => engine.Contemplate(id));
+                sit.name = "sit"; sit.interactable = B(d, "can") || B(d, "contemplating");
+                Hud.Chosen(sit, B(d, "contemplating"));
+            }
+            hud.Button(p, "Every Dao", () => Want("dao/" + S(d, "kind"))).name = "back";
+            hud.Button(p, "Back to the world", () => hud.CloseAll());
+            // Not the try itself: two quick presses must not stake a quarter of the level.
+            Focus(p, focus, "sit", "back");
         }
 
         void Some(Transform p, string s) { if (s.Length > 0) hud.Line(p, s); }
 
-        static void Focus(Transform p, string name)
+        /// <summary>The first of these that can be pressed: where the hand was, or where the page begins if that is gone.</summary>
+        static void Focus(Transform p, params string[] names)
         {
-            foreach (var b in p.GetComponentsInChildren<Button>()) if (b.name == name && b.interactable) { b.Select(); return; }
+            var all = p.GetComponentsInChildren<Button>();
+            foreach (var name in names) foreach (var b in all) if (b.name == name && b.interactable) { b.Select(); return; }
         }
 
         /// <summary>Straight to it when all is ready; otherwise what is not, and what going anyway costs.</summary>
@@ -256,7 +382,7 @@ namespace AscendantDao.Game
             if (not.Count == 0) { Go(); return; }
             var p = Page("before", "Before you go", "Not everything is ready. You can wait, or go as you are.", 1000);
             foreach (var w in not) hud.Line(p, S(w, "text") + "\nGoing anyway: " + S(w, "cost") + ".");
-            hud.Button(p, "Wait", Breakthrough);
+            hud.Button(p, "Wait", () => Want("breakthrough"));
             hud.Button(p, "Attempt it anyway   " + S(d, "chance"), Go);
         }
 
@@ -275,6 +401,8 @@ namespace AscendantDao.Game
             foreach (var l in o["story"].Items) hud.Line(p, Plain(l.AsString()));
             Some(p, S(o, "lesson"));
             foreach (var c in o["changes"].Items) hud.Line(p, S(c, "text") + ": " + S(c, "from") + " to " + S(c, "to"));
+            var id = S(o, "dao");
+            if (id.Length > 0) hud.Button(p, "Back to the " + S(o, "name"), () => Want("dao:" + id));
             hud.Button(p, "Go on", () => hud.CloseAll());
         }
 

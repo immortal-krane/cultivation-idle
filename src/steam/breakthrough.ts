@@ -16,6 +16,7 @@ import {
   lastBreakthroughChange,
   nextRealmAvailable,
 } from '../engine/systems/cultivation';
+import { highestDaoLevel } from '../engine/systems/dao';
 import { trialDifficulty, trialResolve } from '../engine/systems/heartDemon';
 import { effectiveLuck } from '../engine/systems/luck';
 import { estimateTribulation, setbackCapHours, stormStakes, tribulationNeeds } from '../engine/systems/tribulation';
@@ -47,6 +48,8 @@ export function breakthroughPanel(g: Game): object | null {
   const keeps = soulKeepsPct(s.soul.rank, s.soul.stage);
   const resolve = trialResolve(s, g.mods().heartDemonResist);
   const asked = trialDifficulty(s);
+
+  const wantsDao = highestDaoLevel(s) < (target.daoRequirement ?? 0);
 
   let storm: object | null = null;
   if (target.tribulation) {
@@ -89,8 +92,9 @@ export function breakthroughPanel(g: Game): object | null {
         : `If it fails: your meridians tear for a while, 20 to 50% of your qi scatters (never more than ${breakSetbackCapHours(target.index)} hours of your own meditation) and your base must be steadied again. Ticked pills are used either way. The next try is steadier for it.${keeps > 0 ? ` Your soul holds ${keeps}% of the loss back.` : ''}`,
     storm,
     warnings: beforeBreakthrough(g, active),
-    // Said outright, so nobody looks for what is not here: the base is the one thing Steam can fill today.
-    later: now.requirements.slice(1).some((r) => !r.met) ? 'The Steam game has no way to meet this yet. You can keep cultivating and gathering here until it does.' : '',
+    // Said outright, so nobody looks for what is not here: the base and a Dao's level are what Steam can fill today.
+    later: now.requirements.slice(1).some((r) => !r.met && !(wantsDao && r.label.startsWith('Any Dao'))) ? 'The Steam game has no way to meet all of this yet. You can keep cultivating here until it does.' : '',
+    wantsDao,
   };
 }
 

@@ -152,6 +152,38 @@ namespace AscendantDao.Game
             Application.Quit();
         }
 
+        /// <summary>From the breakthrough that asks for a Dao to the first Dao of the list, contemplated until full and broken through, by keys.</summary>
+        IEnumerator Dao(SaveKeeper k, string file)
+        {
+            k.Hud.CloseAll();
+            QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            if (Keyboard.current == null) InputSystem.AddDevice<Keyboard>();
+            yield return new WaitForSeconds(1f);
+            var c = k.Cultivation;
+            yield return Tap(Key.Tab); var text = "menu " + c.Showing + " " + k.Hud.MenuSize + "\n"; yield return Shot("menu");
+            yield return Tap(Key.Enter); text += "asks " + c.Showing + "\n"; yield return Shot("asks");
+            yield return Tap(Key.Enter); text += "list " + c.Showing + " " + k.Hud.MenuSize + "\n"; yield return Shot("list");
+            yield return Tap(Key.RightArrow); yield return Tap(Key.RightArrow); yield return Tap(Key.RightArrow); yield return Tap(Key.Enter);
+            text += "other " + c.Showing + " " + k.Hud.MenuSize + "\n"; yield return Shot("other");
+            yield return Tap(Key.LeftArrow); yield return Tap(Key.LeftArrow); yield return Tap(Key.LeftArrow); yield return Tap(Key.Enter);
+            yield return Tap(Key.DownArrow); yield return Tap(Key.Enter); text += "one " + c.Showing + "\n"; yield return Shot("one");
+            yield return Tap(Key.Enter); text += "doing " + c.CardLine().Replace("\n", ", ") + "\n"; yield return Shot("sitting");
+            float until = Time.time + 120;
+            while (k.Engine.View["dao"]["ready"].Items.Count == 0 && Time.time < until) yield return null;
+            yield return new WaitForSeconds(1f);
+            text += "full " + k.Engine.View["dao"]["ready"].Items.Count + " " + k.Hud.MenuSize + "\nthen " + c.CardLine().Replace("\n", ", ") + "\n"; yield return Shot("full");
+            yield return Tap(Key.UpArrow); yield return Tap(Key.Enter); text += "came " + c.Showing + "\n"; yield return Shot("came");
+            yield return Tap(Key.Enter); text += "back " + c.Showing + "\n"; yield return Shot("back");
+            yield return Tap(Key.Tab); text += "closed " + c.Showing + "\n";
+            yield return new WaitForSeconds(1f);
+            k.Session.Flush();
+            var d = JsonValue.Parse(File.ReadAllText(Path.Combine(Route.Arg("-account"), "slot0.json")))["data"]["daos"]["fire"];
+            text += "saved level " + d["level"].Number + "\n";
+            File.WriteAllText(file, text);
+            Application.Quit();
+        }
+
         static IEnumerator Tap(Key key) { Press(key); yield return new WaitForSeconds(0.1f); Press(); yield return new WaitForSeconds(0.7f); }
 
         static float Flat(Vector3 v) { v.y = 0; return v.magnitude; }
@@ -199,6 +231,7 @@ namespace AscendantDao.Game
             while (k.Engine != null && k.Engine.State != EngineState.Ready && k.Engine.State != EngineState.Failed && Time.realtimeSinceStartup < until) yield return null;
             yield return new WaitForSeconds(0.5f);
             if (mode == "fly") { yield return Aloft(k, dir, file); yield break; }
+            if (mode == "dao") { yield return Dao(k, file); yield break; }
             if (mode == "through") { yield return Through(k, file); yield break; }
             if (mode == "frames") { yield return Frames(k, file); yield break; }
             var text = "engine " + (k.Engine == null ? "none" : k.Engine.State.ToString()) + "\nshowing " + (k.Cultivation == null ? "nothing" : k.Cultivation.Showing) + "\n" + Life(k);

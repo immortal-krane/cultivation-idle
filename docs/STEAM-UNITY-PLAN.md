@@ -220,9 +220,16 @@ a person playing it from the first screen; the laptop.
 **Breakthroughs, 2026-12-15:** `src/steam/breakthrough.ts` says the website's own panel in text (chance, what it
 asks, pills, grade, storm, what failing costs) and the client draws it: a button on the Cultivation menu at the peak, a
 question first if anything is not ready, then what came of it. A new cultivator reaches Qi Refining in about a quarter
-of an hour and Foundation in about seventy minutes (one simulated life that only cultivated). **The road stops at Core
-Formation:** it asks for a Dao at insight level 1, and Steam has no way to contemplate one; the page says so. Storms are
-sat through, not met by hand, and the breakthrough scene and deeds are the website's alone for now.
+of an hour and Foundation in about seventy minutes (one simulated life that only cultivated). Storms are sat
+through, not met by hand, and the breakthrough scene and deeds are the website's alone for now.
+
+**Dao contemplation, 2026-12-15:** `src/steam/dao.ts` does the same for the website's Dao page: every Dao of a kind with
+what it gives, one Dao's own page, contemplating it in place of cultivating, and its breakthrough. A breakthrough that
+asks for a Dao leads there. Left to the website for now: the queue, breaking early levels by themselves, abilities, the
+five ideas, the riddle, Dao Laws, your own Dao, mastery. **How far it goes** (three simulated lives of six days that only
+cultivated, contemplated and broke through): two reached Core Formation, at 4.0 and 4.7 hours, and neither reached
+Nascent Soul; the third, a Heavenly Root, never outlived Core Formation's storm (none of 400 simulations). What is
+missing is what a storm is met with: healing, wards, a calmed heart, breakthrough pills. Alchemy is the next gap.
 
 ### Phase 3: real accounts, two journeys
 

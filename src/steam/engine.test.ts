@@ -151,11 +151,63 @@ describe('the Steam client and the engine', () => {
     }
   });
 
-  it('breakthrough: what Steam cannot meet yet is said, and cannot be tried', () => {
+  it('breakthrough: what is not met cannot be tried, and what Steam cannot meet yet is said', () => {
+    atPeak(8);
+    expect(panel().later).toContain('no way to meet all of this yet');
     atPeak(2);
     expect(panel()).toMatchObject({ to: 'Core Formation', ready: false });
-    expect(panel().later).toContain('no way to meet this yet');
+    expect(panel().later, 'a Dao can be learned here').toBe('');
     expect(steam.breakThrough()).toBe('');
+  });
+
+  it('Dao: chosen, contemplated in place of cultivating until full, then broken through, and Core Formation stops asking', () => {
+    interface One {
+      can: boolean;
+      contemplating: boolean;
+      through: { ready: boolean } | null;
+    }
+    const one = () => JSON.parse(steam.panel('dao:fire')) as One;
+    newCultivator();
+    expect(steam.panel('dao'), 'not open to a mortal').toBe('');
+    steam.contemplate('fire');
+    expect(view().doing).not.toContain('Contemplating');
+    atPeak(2);
+    const asks = () => JSON.parse(steam.panel('breakthrough')) as Panel & { wantsDao: boolean };
+    expect(asks()).toMatchObject({ which: 'breakthrough', ready: false, wantsDao: true, later: '' });
+    expect((JSON.parse(steam.panel('dao/conceptual')) as { sealed: string }).sealed).toContain('Sealed until');
+    for (let tries = 0; asks().wantsDao && tries < 8; tries++) {
+      expect(one().can).toBe(true);
+      steam.contemplate('fire');
+      expect(one()).toMatchObject({ contemplating: true, through: null });
+      for (let i = 0; i < 300 && !one().through; i++) pass(1);
+      expect(one().through?.ready).toBe(true);
+      pass(1);
+      expect(view().cultivating, 'a full Dao gives way to cultivating').toBe(true);
+      const came = JSON.parse(steam.breakDao('fire')) as Came;
+      if (came.success) break;
+      expect(one(), 'clouded after a failure').toMatchObject({ can: false });
+      pass(601);
+    }
+    expect(steam.breakDao('fire'), 'nothing more to try').toBe('');
+    expect(asks()).toMatchObject({ wantsDao: false });
+    expect(asks().needs.every((n) => n.met)).toBe(true);
+    expect((JSON.parse(steam.row('')) as { daos: { fire: { level: number } } }).daos.fire.level).toBe(1);
+  });
+
+  it('Dao: a Dao Barrier is said, and cannot be tried without a catalyst or an epiphany', () => {
+    atPeak(2);
+    const s = JSON.parse(steam.stateJson()) as { daos: Record<string, { level: number; percent: number; epiphany: boolean }>; bank: Record<string, number> };
+    Object.assign(s.daos.fire, { level: 2, percent: 100 });
+    steam.open(JSON.stringify(s));
+    settle();
+    const one = () => JSON.parse(steam.panel('dao:fire')) as { barrier: string; through: { ready: boolean } };
+    expect(one().barrier).toContain('Dao Barrier');
+    expect(one().through.ready).toBe(false);
+    expect(steam.breakDao('fire')).toBe('');
+    s.daos.fire.epiphany = true;
+    steam.open(JSON.stringify(s));
+    settle();
+    expect(one()).toMatchObject({ barrier: '', through: { ready: true, chance: '100%' } });
   });
 
   it('what it saves is a save the website opens, unedited, with the place kept', () => {

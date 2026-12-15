@@ -26,7 +26,8 @@ namespace AscendantDao.Game
         volatile EngineState state;
         volatile JsonValue view, birth;
         volatile string failure;
-        volatile bool stop, wantsSave, panelOpen;
+        volatile bool stop, wantsSave;
+        volatile string wanted = "";
         volatile JsonValue panel, outcome;
         float caughtUp;
         readonly ConcurrentQueue<Action> asked = new ConcurrentQueue<Action>();
@@ -42,9 +43,9 @@ namespace AscendantDao.Game
         public JsonValue View { get { return view; } }
         /// <summary>The creation screen's facts (birthView), while one is being made.</summary>
         public JsonValue Birth { get { return birth; } }
-        /// <summary>The breakthrough's panel (breakthroughView), kept fresh while <see cref="PanelOpen"/>; null when there is none.</summary>
+        /// <summary>The page asked for (engine.ts, panel), kept fresh while it is <see cref="Wanted"/>. Its "which" says which page it is: it may still be the last one.</summary>
         public JsonValue Panel { get { return panel; } }
-        public bool PanelOpen { get { return panelOpen; } set { if (panelOpen == value) return; panelOpen = value; if (value) { panel = null; Ask(() => { }); } } }
+        public string Wanted { get { return wanted; } set { if (wanted == value) return; wanted = value; if (value.Length > 0) Ask(() => { }); } }
         /// <summary>What came of a breakthrough just tried, once.</summary>
         public JsonValue TakeOutcome() { var o = outcome; if (o != null) outcome = null; return o; }
         public string Failure { get { return failure; } }
@@ -116,7 +117,7 @@ namespace AscendantDao.Game
                     {
                         api.InvokeMethod("tick");
                         if ((bool)api.InvokeMethod("takeWantsSave")) wantsSave = true;
-                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); if (panelOpen) panel = Panelled(); lastView = clock.ElapsedMilliseconds; }
+                        if (acted || clock.ElapsedMilliseconds - lastView >= ViewMs) { view = JsonValue.Parse(Text("view")); if (wanted.Length > 0) panel = Panelled(); lastView = clock.ElapsedMilliseconds; }
                     }
                     Complain();
                     wake.WaitOne(TickMs);
@@ -134,7 +135,7 @@ namespace AscendantDao.Game
             finally { if (v8 != null) v8.Dispose(); }
         }
 
-        JsonValue Panelled() { var s = Text("breakthroughView"); return s.Length > 0 ? JsonValue.Parse(s) : null; }
+        JsonValue Panelled() { var s = Text("panel", wanted); return s.Length > 0 ? JsonValue.Parse(s) : null; }
 
         void Complain()
         {
@@ -150,11 +151,15 @@ namespace AscendantDao.Game
         public void Gather() { Ask(() => api.InvokeMethod("gather")); }
         public void Pick(string pill) { Ask(() => api.InvokeMethod("pick", pill)); }
         /// <summary>Try the breakthrough. What came of it is left for <see cref="TakeOutcome"/>.</summary>
-        public void BreakThrough()
+        public void BreakThrough() { Try(() => Text("breakThrough")); }
+        public void Contemplate(string dao) { Ask(() => api.InvokeMethod("contemplate", dao)); }
+        public void PickFor(string dao, string catalyst) { Ask(() => api.InvokeMethod("pickFor", dao, catalyst)); }
+        public void BreakDao(string dao) { Try(() => Text("breakDao", dao)); }
+        void Try(Func<string> attempt)
         {
             Ask(() =>
             {
-                var told = Text("breakThrough");
+                var told = attempt();
                 view = JsonValue.Parse(Text("view")); // first, so what is shown with the outcome is after it
                 if (told.Length > 0) outcome = JsonValue.Parse(told);
             });

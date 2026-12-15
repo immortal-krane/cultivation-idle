@@ -9,6 +9,8 @@
 // Built into one script by scripts/build-steam-engine.mjs; global name `AscendantEngine`.
 import { said, STORAGE_KEY } from './shims';
 import { attempt, breakthroughPanel, breakthroughShort, pickPill } from './breakthrough';
+import { attemptDao, contemplate as sitWith, daoList, daoOne, daoShort, pickCatalyst } from './dao';
+import type { DaoId } from '../data/daos';
 import { PATHS } from '../data/combat';
 import { ITEMS } from '../data/items';
 import { MANUALS, STARTER_MANUALS } from '../data/manuals';
@@ -143,6 +145,31 @@ export function breakthroughView(): string {
   return told ? JSON.stringify(told) : '';
 }
 
+/** Contemplate a Dao, in place of cultivating. */
+export function contemplate(id: string): void {
+  if (sitWith(need(), id)) wantsSave = true;
+}
+
+/** Tick a catalyst for a Dao's breakthrough, or set it down. */
+export const pickFor = (dao: string, item: string): void => pickCatalyst(need(), dao, item);
+
+/** Try a Dao's breakthrough: what came of it, or empty when it could not be tried. */
+export function breakDao(id: string): string {
+  const told = attemptDao(need(), id);
+  if (told) wantsSave = true;
+  return told ? JSON.stringify(told) : '';
+}
+
+/**
+ * The page that is open, by name: "breakthrough", "dao" or "dao/<kind>" (the list), "dao:<id>" (one Dao).
+ * It says which it is, so the host never lays one out as another. Empty when there is none.
+ */
+export function panel(which: string): string {
+  const g = need();
+  const told = which === 'breakthrough' ? breakthroughPanel(g) : which.startsWith('dao:') ? daoOne(g, which.slice(4) as DaoId) : /^dao(\/|$)/.test(which) ? daoList(g, which.slice(4)) : null;
+  return told ? JSON.stringify({ which, ...told }) : '';
+}
+
 export function dismissAway(): void {
   need().dismissOfflineSummary();
 }
@@ -219,6 +246,7 @@ export function view(): string {
           : '',
     },
     breakthrough: through,
+    dao: daoShort(g),
     cultivate: {
       gives: `About ${amount(qiPerLap(g))} qi a cycle, one every ${lapSeconds(s).toFixed(1)} s, towards the next level and the breakthrough past it.`,
     },
@@ -236,7 +264,8 @@ export function view(): string {
     away: away
       ? { time: span(away.seconds), counted: away.simulatedSeconds < away.seconds ? span(away.simulatedSeconds) : '', story: away.story, got: Object.entries(away.items).filter(([, n]) => n > 0).map(([id, n]) => `${ITEMS[id]?.name ?? id} +${amount(n)}`) }
       : null,
-    log: s.log.slice(-6).map((e) => ({ id: e.id, text: e.text, kind: e.kind })),
+    // Each tenth of a Dao is good news on the website's Chronicle; told across the screen it would be one every few seconds.
+    log: s.log.slice(-6).map((e) => ({ id: e.id, text: e.text, kind: e.text.endsWith('% comprehended.') ? 'info' : e.kind })),
   });
 }
 
