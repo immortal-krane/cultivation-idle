@@ -17,6 +17,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression, EXTTextureWebP } from '@gltf-tra
 import { dedup, meshopt, prune, simplifyPrimitive, weld } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import sharp from 'sharp';
+import { prepareCharacter } from './character-rig.mjs';
 
 /** Changed whenever the settings below change, so `npm run art` encodes every model again. */
 export const COMPRESS_VERSION = 3;
@@ -102,9 +103,10 @@ function addFarCopies(doc) {
  * The game's copy of a model. `max` is the texture size (1024, or 2048 for the players); `far` adds
  * the distance copy; `webp` stores the textures as WebP (off for the buildings, whose paint is read).
  */
-export async function compressGlb(buf, { max = 1024, far = true, webp = true } = {}) {
+export async function compressGlb(buf, { max = 1024, far = true, webp = true, character } = {}) {
   const io = await getIO();
   const doc = await io.readBinary(new Uint8Array(buf));
+  if (character) prepareCharacter(doc, character);
   await doc.transform(dedup(), weld());
   if (far) {
     // Only the far copies are simplified: the near mesh stays exactly as it was made.

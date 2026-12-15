@@ -255,6 +255,10 @@ if (chartSha && chartSha !== measured.sha256) {
 // is slow (seconds a model), so each result is kept by the master's fingerprint and its settings in
 // node_modules/.cache/compressed-models, and only a new or changed model is encoded again.
 const MODEL_LIMIT = 6 * 1024 * 1024;
+const rigVersion = createHash('sha256')
+  .update(readFileSync(repo('scripts/character-rig.mjs')))
+  .update(readFileSync(repo('unity/tools/player-surface.mjs')))
+  .digest('hex');
 const MODEL_CACHE = repo('node_modules/.cache/compressed-models');
 const FAR_FOLDERS = new Set(['cast', 'townsfolk', 'monsters', 'beasts', 'children']);
 for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk', 'trees', 'nature', 'furniture', 'gear', 'children']) {
@@ -280,12 +284,13 @@ for (const folder of ['', 'buildings', 'cast', 'monsters', 'beasts', 'townsfolk'
     }
     mkdirSync(repo(`src/assets/models/${folder}`), { recursive: true });
     const dest = repo(`src/assets/models/${file}`);
-    const key = createHash('sha256').update(buf).update(`${COMPRESS_VERSION}:${max}:${far}:${webp}`).digest('hex').slice(0, 32);
+    const character = ['cast', 'townsfolk', 'children', 'monsters', 'beasts'].includes(folder) || /^player-(male|female)\.glb$/.test(file) ? file.slice(0, -4) : undefined;
+    const key = createHash('sha256').update(buf).update(character ? rigVersion + character : '').update(`${COMPRESS_VERSION}:${max}:${far}:${webp}`).digest('hex').slice(0, 32);
     const cached = join(MODEL_CACHE, `${key}.glb`);
     let glb;
     if (existsSync(cached)) glb = readFileSync(cached);
     else {
-      glb = await compressGlb(buf, { max, far, webp });
+      glb = await compressGlb(buf, { max, far, webp, character });
       mkdirSync(MODEL_CACHE, { recursive: true });
       writeFileSync(cached, glb);
     }

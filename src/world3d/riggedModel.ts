@@ -46,13 +46,20 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
       (gltf) => {
         if (!alive) return;
         const root = cloneSkinned(gltf.scene);
-        // A skinned mesh is measured through its bones, so they must be in place first: a rig with
-        // a scaled armature (Meshy's and Mixamo's are 0.01) measured 100 times too small, and the
-        // figure was drawn 100 times too tall.
-        root.updateMatrixWorld(true);
-        // Every copy of a model measures the same (all start in the file's pose): measured once.
+        const mixer = new THREE.AnimationMixer(root);
+        const actions = Object.fromEntries(gltf.animations.map((c) => [c.name, mixer.clipAction(c)]));
+        // Boots, bent knees and the top of the head move between the exported
+        // rest pose and standing. Measure the posed bones once per model.
         let box = measured.get(gltf.scene);
-        if (!box) measured.set(gltf.scene, (box = new THREE.Box3().setFromObject(root)));
+        if (!box) {
+          const stand = actions.Idle ?? actions.Stand;
+          stand?.play();
+          if (stand) mixer.update(0);
+          root.updateMatrixWorld(true);
+          box = new THREE.Box3().setFromObject(root, !!stand);
+          measured.set(gltf.scene, box);
+          stand?.stop();
+        }
         const fit = fitToHeight({ minY: box.min.y, maxY: box.max.y }, height);
         root.scale.setScalar(fit.scale);
         root.position.y = fit.lift;
@@ -78,7 +85,7 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
           const mesh = o as THREE.Mesh;
           if (!mesh.isMesh) return;
           const old = mesh.material as THREE.MeshStandardMaterial;
-          mesh.material = new THREE.MeshToonMaterial({ map: old.map ?? null, color: old.color ?? new THREE.Color('#ffffff'), gradientMap: ramp, transparent: old.transparent, alphaTest: old.alphaTest });
+          mesh.material = new THREE.MeshToonMaterial({ map: old.map ?? null, color: old.color ?? new THREE.Color('#ffffff'), gradientMap: ramp, side: old.side, vertexColors: old.vertexColors, opacity: old.opacity, transparent: old.transparent, alphaTest: old.alphaTest });
           if (bend && plan) bendMaterial(mesh.material, plan, bend);
           // A skinned mesh's outline is skinned to the same skeleton, so it bends with it.
           const skinned = mesh as THREE.SkinnedMesh;
@@ -100,8 +107,6 @@ export function useRiggedModel(url: string, ramp: THREE.Texture, onReady: (() =>
         });
         // The lighter copy for distance, with its outline, switched in by three.js (gltf.ts).
         farSwitch(root);
-        const mixer = new THREE.AnimationMixer(root);
-        const actions = Object.fromEntries(gltf.animations.map((c) => [c.name, mixer.clipAction(c)]));
         setLoaded({ root, mixer, actions, clips: pickClips(gltf.animations.map((c) => c.name)), bend });
         ready.current?.();
       },
@@ -135,6 +140,44 @@ export function riggedGltf(url: string): Promise<GLTF> {
   return hit;
 }
 
+// Three fills any missing action weight with the arms-out rest pose. Keep the
+// current mix intact on interruption, then transfer its weight to the new clip.
+type Blend = { action: THREE.AnimationAction; from: number };
+const blends = new WeakMap<Loaded, { sources: Blend[]; duration: number; elapsed: number }>();
+
+function begin(loaded: Loaded, next: THREE.AnimationAction, duration: number) {
+  const sources: Blend[] = [];
+  let total = 0;
+  for (const action of Object.values(loaded.actions)) {
+    if (action === next || !action.isScheduled()) continue;
+    const from = action.getEffectiveWeight();
+    if (from > 0) {
+      sources.push({ action, from });
+      total += from;
+    } else action.stop();
+  }
+  if (sources.length) blends.set(loaded, { sources, duration, elapsed: 0 });
+  else blends.delete(loaded);
+  next.setEffectiveWeight(Math.max(0, 1 - total)).play();
+}
+
+function advance(loaded: Loaded, clip: string | null, dt: number) {
+  const blend = blends.get(loaded);
+  if (blend && clip) {
+    blend.elapsed += dt;
+    const remaining = Math.max(0, 1 - blend.elapsed / blend.duration);
+    let total = 0;
+    for (const { action, from } of blend.sources) {
+      if (remaining === 0) action.stop();
+      else action.setEffectiveWeight(from * remaining);
+      total += from * remaining;
+    }
+    loaded.actions[clip].setEffectiveWeight(Math.max(0, 1 - total));
+    if (!remaining) blends.delete(loaded);
+  }
+  loaded.mixer.update(dt);
+}
+
 /**
  * Plays a fighting move (moves.ts) once, fitted into the time the move takes, from its start each
  * time a new move begins; between moves, the clip for how fast the figure is moving. True while a
@@ -146,18 +189,16 @@ export function playMove(loaded: Loaded, playing: { current: string | null }, se
   const action = loaded.actions[clip];
   if (seen.current !== move.seq) {
     seen.current = move.seq;
-    const prev = playing.current && playing.current !== clip ? loaded.actions[playing.current] : null;
     // Five points are the cut five times over in the move's time (swordForms.ts).
     const times = move.form ? FORM_LOOK[move.form].repeat : 1;
     action.reset();
     action.setLoop(times > 1 ? THREE.LoopRepeat : THREE.LoopOnce, times);
     action.clampWhenFinished = true;
-    action.fadeIn(0.06).play();
-    prev?.fadeOut(0.06);
+    begin(loaded, action, 0.06);
     playing.current = clip;
     action.setEffectiveTimeScale((action.getClip().duration * times) / move.total);
   }
-  loaded.mixer.update(dt);
+  advance(loaded, clip, dt);
   return true;
 }
 
@@ -169,27 +210,23 @@ export function playOnce(loaded: Loaded, playing: { current: string | null }, st
   const action = loaded.actions[clip];
   if (started.current !== key) {
     started.current = key;
-    const prev = playing.current && playing.current !== clip ? loaded.actions[playing.current] : null;
     action.reset();
     action.setLoop(THREE.LoopOnce, 1);
     action.clampWhenFinished = true;
-    action.fadeIn(0.1).play();
-    prev?.fadeOut(0.1);
+    begin(loaded, action, 0.1);
     playing.current = clip;
     action.setEffectiveTimeScale(action.getClip().duration / seconds);
   }
-  loaded.mixer.update(dt);
+  advance(loaded, clip, dt);
 }
 
 /** Plays a named clip round and round (somebody talking, waiting), easing from the last one. */
 export function playLoop(loaded: Loaded, playing: { current: string | null }, clip: string, dt: number) {
   if (clip !== playing.current) {
-    const prev = playing.current ? loaded.actions[playing.current] : null;
-    loaded.actions[clip].reset().setLoop(THREE.LoopRepeat, Infinity).setEffectiveTimeScale(1).fadeIn(0.3).play();
-    prev?.fadeOut(0.3);
+    begin(loaded, loaded.actions[clip].reset().setLoop(THREE.LoopRepeat, Infinity).setEffectiveTimeScale(1), 0.3);
     playing.current = clip;
   }
-  loaded.mixer.update(dt);
+  advance(loaded, clip, dt);
 }
 
 /** Plays the clip for how fast the figure is moving, easing from the last one. */
@@ -197,13 +234,15 @@ export function playFor(loaded: Loaded, playing: { current: string | null }, spe
   const { clip, rate } = clipFor(loaded.clips, speed, striking);
   if (clip !== playing.current) {
     const next = clip ? loaded.actions[clip] : null;
-    const prev = playing.current ? loaded.actions[playing.current] : null;
-    next?.reset().setLoop(THREE.LoopRepeat, Infinity).fadeIn(0.18).play();
-    prev?.fadeOut(0.18);
+    if (next) begin(loaded, next.reset().setLoop(THREE.LoopRepeat, Infinity), 0.18);
+    else {
+      blends.delete(loaded);
+      loaded.mixer.stopAllAction();
+    }
     playing.current = clip;
   }
   if (clip) loaded.actions[clip].setEffectiveTimeScale(rate);
-  loaded.mixer.update(dt);
+  advance(loaded, clip, dt);
 }
 
 /** Moves a bending beast's body on (bodyBend.ts): its clock, and its gait eased toward how fast it goes. */
