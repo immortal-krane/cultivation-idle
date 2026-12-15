@@ -1,0 +1,62 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "graphify hook-guard search",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "graphify hook-guard read",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "graphify hook-guard compact",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+  "allow": [
+    "Bash(npx tsc -b --noEmit)",
+    "Bash(npm run typecheck)",
+    "Bash(npm run lint)",
+    "Bash(npm run contrast)",
+    "Bash(npm test)",
+    "Bash(graphify query *)",
+    "Bash(graphify explain *)",
+    "Bash(graphify path *)",
+    "mcp__Claude_Browser__find",
+    "mcp__Claude_Browser__read_console_messages",
+    "mcp__Claude_Browser__read_page",
+    "mcp__Claude_Browser__get_page_text",
+    "mcp__Claude_Browser__preview_logs",
+    "mcp__Claude_Browser__tabs_context",
+    "mcp__Claude_Browser__read_network_requests",
+    "mcp__ccd_session_mgmt__list_sessions",
+    "mcp__ccd_session_mgmt__list_events",
+    "mcp__ccd_pr__get_status",
+    "mcp__blender__get_blendfile_summary_path_info",
+    "mcp__db1988d4-03bd-433f-9de9-7809f7c6126b__list_projects"
+  ]
+}
+}
