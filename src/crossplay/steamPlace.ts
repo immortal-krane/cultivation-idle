@@ -28,6 +28,13 @@ export interface SteamPlace {
   realmReq: number;
   /** Wall-clock ms it was written. */
   at: number;
+  /**
+   * The exact footing, for a world with floors over floors (a cave, a bridge, an upper hall): metres up,
+   * which way they faced in degrees, and the hour of the day in the Steam world. Absent in older records.
+   */
+  y?: number;
+  facing?: number;
+  hour?: number;
 }
 
 export type ReturnReason = 'kept' | 'reborn' | 'moved' | 'sealed' | 'travelling' | 'none';

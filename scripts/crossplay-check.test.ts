@@ -20,6 +20,11 @@ const ready = existsSync(join(dir, 'slot0.json'));
 const server = new FakeServer();
 vi.mock('../src/platform/supabase', () => ({ cloudConfigured: true, get supabase() { return server.client(); } }));
 
+// The streamed Foothills' own run (unity/tools/save-check.py, the packaged game's -savecheck):
+//   UNITY_FOOTHILLS=unity/out/savecheck/main npm run crossplay
+const foothills = process.env.UNITY_FOOTHILLS ?? 'unity/out/savecheck/main';
+const walked = existsSync(join(foothills, 'slot0.json'));
+
 type Raw = Record<string, unknown>;
 let m: {
   cloud: typeof import('../src/platform/cloudSaves');
@@ -106,4 +111,22 @@ describe.skipIf(import.meta.env.MODE !== 'crossplay' || !ready)('the Unity build
     expect(items('dew_lotus')).toBe(lotusAfter);
     expect(g.state.spiritStones).toBe(before + paid);
   });
+});
+
+describe.skipIf(import.meta.env.MODE !== 'crossplay' || !walked)('the streamed Foothills hand the cultivator back to the website', () => {
+  it('the current save opens on the website with the places found and every earlier value', async () => {
+    const cloud = await import('../src/platform/cloudSaves');
+    const place = await import('../src/crossplay/steamPlace');
+    const { SAVE_VERSION } = await import('../src/engine/state');
+    const row = JSON.parse(readFileSync(join(foothills, 'slot0.json'), 'utf8')) as { stamp: string; data: Raw };
+    const fixture = JSON.parse(readFileSync('shared/fixtures/late-game-two-lives.json', 'utf8')) as { data: Raw };
+    expect(row.data.version).toBe(SAVE_VERSION);
+    for (const k of new Set([...Object.keys(fixture.data), ...Object.keys(row.data)])) if (k !== 'csum' && k !== 'steam') expect(row.data[k], k).toEqual(fixture.data[k]);
+    server.rows.set(`${server.user}:3`, { user_id: server.user, slot: 3, data: row.data, save_version: SAVE_VERSION, character_name: null, realm: 0, stage: 0, play_sec: 0, updated_at: row.stamp });
+    const back = await cloud.fetchCloudSave(server.user, 3);
+    expect(back!.state.edited ?? false).toBe(false);
+    expect(back!.state.player).toEqual(expect.objectContaining({ realm: 9, name: 'Lan Wuxie (test)' }));
+    expect(place.steamFoundOf(back!.state)).toEqual(expect.arrayContaining(['arrival', 'springCave', 'teahouse:door']));
+    expect(place.steamPlaceOf(back!.state)).toMatchObject({ regionId: 'azureFoothills', y: expect.any(Number), hour: expect.any(Number) });
+  }, 120_000);
 });

@@ -84,10 +84,10 @@ walk is fuller than the browser can carry, and whose saves are the account's, no
 
 | Item | State |
 | --- | --- |
-| Web save version | `SAVE_VERSION = 166` (`src/engine/state.ts`) |
-| Shared export | `shared/content/ids.json` says `"saveVersion": 158`, last written 2026-12-05 (`npm run shared`). **Stale by eight versions.** |
-| What the Unity client reads | `Content.Load` reads `saveVersion` from `StreamingAssets/shared/content/ids.json`, a copy made at build time by `unity/tools/sync-shared.mjs` (ignored by git). The copy is absent in this checkout, so the version inside the last packaged build is not verified here; built from today's `shared/`, it would be 158. |
-| What that means | A save newer than the client's known version is opened read-only ("Update required: read only", `SaveSession.Open`, `SteamWrite.Patch` refuses `update-required`). **With 158, every current web cultivator (166) opens read-only on Steam.** Nothing detects the stale copy at packaging. |
+| Web save version | `SAVE_VERSION = 167` (2026-12-15, `src/engine/state.ts`) |
+| Shared export | Current at 167 since 2026-12-15; a stale one now fails a test and stops the Unity build. |
+| What the Unity client reads | `Content.Load` reads `saveVersion` from `StreamingAssets/shared/content/ids.json`, written into every build by `unity/tools/sync-shared.mjs --fresh`. |
+| What that means | Current web saves open and are written on Steam. One newer than the client opens read only, the file untouched. |
 | Cave abode | On main (merged in `37fca04`): the Unity main hall (`unity/.../Game/Abode.cs`), drawn from `shared/layout/abode.json`, **read only**, kinds without a model shown as plain blocks; and `steam/abode/AbodeEdit.cs`, the C# port of the web's arranging rules (agreed with the web on 1,356 test vectors when written), **not yet referenced by the Unity project**. |
 | Migration 034 (errand receipts) | Its header in `supabase/migrations/034_commission_receipts.sql` records that its objects were **found live on 2026-12-07**, applied by hand, so it is **not in the migration history**; that note says the kind, column, index, `receipt_json` and `claim_commission` all matched. This is the repository's note, not checked against the database for this plan. Its rule: one claim per cultivator, errand and week (a unique index on account, slot, commission, week). |
 | Herb Gathering and Alchemy | `src/data/unlocks.ts`: Herb Gathering opens after three qi cycles (`stat('cycles', 3)`); Alchemy needs Herb Gathering and **Qi Refining Level 4** (`realmStage(1, 3)`). `src/data/skills.ts`: Spirit Grass (`gather_spirit_grass`, level 1, every 3 s) and the first pill, the Qi Gathering Pill (3 Spirit Grass; 25% faster cultivation for 5 minutes) |
@@ -103,7 +103,7 @@ to one changes the others.
 | --- | --- | --- | --- |
 | 0. Foundations | shared content export, test vectors in TS and C#, the cross-edition rules, the pretend server, migration 034 written | vectors pass both ways; the seven cases pass | **done** |
 | 1. First route | Cloudrest with its restaurant and teahouse, the Red Dust road, the waystation and its errand, the gate; controls, menus, settings; packaged Windows build; frame times | a cultivator walks it and the website opens the result correctly | **done as a prototype** against a test account folder, on a save of the shared export's version |
-| **2A. Current saves, local (first milestone)** | packaging regenerates the shared export from the web engine revision of that build and records its save version; a stale export fails the build | the current-save round trip and the read-only case in "Phase 2A" pass in the packaged Windows build, against a local test account folder | **next** |
+| **2A. Current saves, local (first milestone)** | packaging regenerates the shared export from the web engine revision of that build and records its save version; a stale export fails the build | the current-save round trip and the read-only case in "Phase 2A" pass in the packaged Windows build, against a local test account folder | **done 2026-12-15** in the streamed Foothills (see the end of "Phase 2A") |
 | **2B. Cultivate in Cloudrest** | embed the TypeScript engine (first spike: ClearScript V8; fallback Jint); the first choice in Unity UI, from the idle menu and in the town; offline progress on reopening; older saves through the real migrations; a physical Steam Deck test of the packaged Windows build | the shared engine vectors pass inside Unity, the older-save upgrade matches the website's, **and** the first-choice loop in "Phase 2B" works start to finish in the packaged build | not started |
 | 3. Real accounts | sign in through the system browser (the website's own page, with the human check); the real `saves` rows; migration 034's history reconciled; the errand receipt end to end; the shared errand allowance | the handoff and errand cases in "Phase 3" pass on a test backend with two real devices | not started |
 | 4. Steamworks | the Steam app and its branches ⚑, overlay, DLC ownership checks, achievements (mirrors of the website's), Steam Cloud for PC-only cultivators, rich presence, controller glyphs | a build on a private Steam branch; ownership checks gate entry only (see "DLC fairness") | not started |
@@ -124,7 +124,7 @@ migrations or offline progress; those need the engine (2B).
 2. **Stale data is detected.** Packaging fails when the export's `saveVersion` is not the engine's
    `SAVE_VERSION` at that revision. A focused test in the normal suite checks
    `shared/content/ids.json` against `SAVE_VERSION`, so the website's own release catches a stale
-   export too. Today: **web 166, shared export 158** (rechecked 2026-12-10).
+   export too. Today: **web 167, shared export 167** (2026-12-15).
 3. **Acceptance, in the packaged Windows build against a local test account folder:**
    - **A current web save round-trips.** Take a save the website wrote at the current version (the
      fixture is made from the web engine of the same revision). Open it in the packaged client,
@@ -135,6 +135,23 @@ migrations or offline progress; those need the engine (2B).
    - **An older client opens a newer save read-only.** A client packaged at save version N meets a
      save at N+1: it shows "Update required: read only", says how to update, and **writes nothing**
      (the file is byte-for-byte the same afterwards).
+
+**Done, 2026-12-15** (in `unity/Builds/World`, the streamed Foothills):
+
+- `BuildPlayer` runs `unity/tools/sync-shared.mjs --fresh`: it writes `shared/` again, refuses one whose
+  save version is not the engine's, and puts the version and engine revision in the package
+  (`StreamingAssets/shared/build.json`) and the log. `src/crossplay/vectors.test.ts` fails on a stale export.
+- `SaveKeeper.cs` opens the save before the first frame and writes it on finding a place, each minute walked,
+  on leaving the window and on quitting. The cultivator comes back to the same spot, height (caves, bridges,
+  upper courts), facing and hour; if the world has changed there, to the nearest of 37 named places
+  (`FoothillsKeeper.cs`: their ids are in saves and never change).
+- The file (`Core/SaveFile.cs`) is swapped in one step and the one before it kept; a damaged save opens the
+  one before and is put aside. A save changed by hand keeps the website's `edited` mark.
+- Checks: `unity/Core.Tests` (the file, damage, two windows, a newer save), `unity/tools/save-check.py`
+  (the packaged game), then `npm run crossplay` (the website opens it with every earlier value).
+
+Still a test account folder on this PC, begun from a test cultivator: making a new one needs the engine (2B),
+signing in is phase 3. Only the Foothills are built, so a cultivator whose map is elsewhere starts in Cloudrest.
 
 ### Phase 2B: cultivate in Cloudrest (the first playable milestone)
 

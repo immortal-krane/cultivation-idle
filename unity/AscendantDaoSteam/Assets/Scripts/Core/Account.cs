@@ -10,11 +10,10 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using AscendantDao.Crossplay;
-using UnityEngine;
 
 namespace AscendantDao.Game
 {
-    public enum SyncState { Synced, Saving, Offline, UpdateRequired, Conflict }
+    public enum SyncState { Synced, Saving, Offline, UpdateRequired, Conflict, Unreadable }
 
     /// <summary>The account as the prototype sees it. Same rules as the real one; a folder for a server.</summary>
     public sealed class FileAccount
@@ -39,15 +38,16 @@ namespace AscendantDao.Game
             return t.ToString("yyyy-MM-ddTHH:mm:ss.ffffff", CultureInfo.InvariantCulture) + "+00:00";
         }
 
-        public bool Has(int slot) { return File.Exists(SlotFile(slot)); }
+        public bool Has(int slot) { return SaveFile.Exists(SlotFile(slot)); }
 
-        public void Seed(int slot, string rowJson) { File.WriteAllText(SlotFile(slot), rowJson); }
+        static bool IsRow(JsonValue v) { return v.IsObject && v["stamp"]?.AsString() != null && v["data"] != null && v["data"].IsObject && v["data"]["version"]?.AsNumber() != null; }
+
+        public void Seed(int slot, string rowJson) { SaveFile.Write(SlotFile(slot), rowJson); }
 
         /// <summary>The row: its data and its stamp.</summary>
-        public JsonValue Fetch(int slot)
-        {
-            return Has(slot) ? JsonValue.Parse(File.ReadAllText(SlotFile(slot))) : null;
-        }
+        public JsonValue Fetch(int slot) { SaveRead how; return Fetch(slot, out how); }
+
+        public JsonValue Fetch(int slot, out SaveRead how) { return SaveFile.Read(SlotFile(slot), IsRow, out how); }
 
         /// <summary>Write over exactly the version read. The new stamp, or null when another device wrote first.</summary>
         public string Update(int slot, string baseStamp, JsonValue data)
@@ -59,10 +59,7 @@ namespace AscendantDao.Game
             o["stamp"] = JsonValue.Of(stamp);
             o["slot"] = JsonValue.Of(slot);
             o["data"] = data;
-            var tmp = SlotFile(slot) + ".tmp";
-            File.WriteAllText(tmp, o.Stringify());
-            File.Copy(tmp, SlotFile(slot), true);
-            File.Delete(tmp);
+            SaveFile.Write(SlotFile(slot), o.Stringify());
             return stamp;
         }
 
@@ -71,7 +68,7 @@ namespace AscendantDao.Game
         {
             // As migration 034: no receipt for a cultivator this account has no save for. (The errand's id
             // comes from the shared data the scene was built from, so it is always one the game has.)
-            if (!File.Exists(SlotFile(slot))) throw new InvalidOperationException("no such cultivator");
+            if (!Has(slot)) throw new InvalidOperationException("no such cultivator");
             var all = File.Exists(ReceiptsFile) ? JsonValue.Parse(File.ReadAllText(ReceiptsFile)) : JsonValue.NewArray();
             JsonValue found = null;
             double next = 1;
@@ -125,7 +122,21 @@ namespace AscendantDao.Game
 
         public bool Open()
         {
-            var row = Account.Fetch(Slot);
+            JsonValue row;
+            SaveRead how;
+            try { row = Account.Fetch(Slot, out how); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                State = SyncState.Unreadable;
+                Note = "Another program is holding this cultivator's save, so it could not be opened. Nothing has been changed, and this visit will not be saved. Close the game and open it again.";
+                return false;
+            }
+            if (how == SaveRead.Damaged)
+            {
+                State = SyncState.Unreadable;
+                Note = "This cultivator's save is damaged and so is the copy before it. Both files are still on this PC, untouched, and this visit will not be saved.";
+                return false;
+            }
             if (row == null) { State = SyncState.Offline; Note = "No cultivator in this slot."; return false; }
             Data = row["data"];
             Stamp = row["stamp"].AsString();
@@ -136,7 +147,7 @@ namespace AscendantDao.Game
                 State = SyncState.UpdateRequired;
                 Note = "This cultivator was last saved by a newer version of the game. Update the Steam client to play it here; nothing has been changed.";
             }
-            else { State = SyncState.Synced; LastSynced = DateTime.Now; Note = null; }
+            else { State = SyncState.Synced; LastSynced = null; Note = how == SaveRead.Recovered ? "The last save was damaged, so the one just before it was opened." : null; }
             return true;
         }
 
@@ -161,7 +172,7 @@ namespace AscendantDao.Game
         {
             lock (gate)
             {
-                if (State == SyncState.UpdateRequired || State == SyncState.Conflict) return false;
+                if (Data == null || State == SyncState.UpdateRequired || State == SyncState.Conflict || State == SyncState.Unreadable) return false;
                 waitingPlace = place;
                 waitingFound = found == null ? null : new List<string>(found);
                 State = SyncState.Saving;

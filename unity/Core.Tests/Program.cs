@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using AscendantDao.Crossplay;
+using AscendantDao.Game;
 
 static class Program
 {
@@ -72,6 +73,7 @@ static class Program
             {
                 RegionId = p["regionId"].AsString(), Spot = p["spot"].AsString(), X = p["x"].Number, Z = p["z"].Number,
                 Life = p["life"].Number, RealmReq = p["realmReq"].Number, At = p["at"].Number,
+                Y = p["y"]?.AsNumber(), Facing = p["facing"]?.AsNumber(), Hour = p["hour"]?.AsNumber(),
             };
             List<string> found = null;
             if (v["found"] != null) { found = new List<string>(); foreach (var f in v["found"].Items) found.Add(f.AsString()); }
@@ -121,7 +123,93 @@ static class Program
             }
         }
 
+        Saves(shared, knownVersion);
+
         Console.WriteLine(passed + " passed, " + failed + " failed");
         return failed == 0 ? 0 : 1;
+    }
+
+    // ---- The save on the disk, in a folder of its own that is thrown away afterwards.
+
+    static string Row(string shared, int version)
+    {
+        var f = Read(Path.Combine(shared, "fixtures"), "late-game-two-lives.json");
+        var data = f["data"].DeepCopy();
+        data.Remove("csum");
+        data["version"] = JsonValue.Of(version);
+        data["csum"] = JsonValue.Of(CloudSum.Of(data));
+        var row = JsonValue.NewObject();
+        row["stamp"] = f["stamp"]; row["slot"] = JsonValue.Of(0); row["data"] = data;
+        return row.Stringify();
+    }
+
+    static SteamPlace At(string spot, double x) { return new SteamPlace { RegionId = "azureFoothills", Spot = spot, X = x, Z = -3, Y = 12.5, Facing = 90, Hour = 18.5, Life = 1, At = 5 }; }
+
+    static void Saves(string shared, int version)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "ascendant-save-tests-" + Guid.NewGuid().ToString("N"));
+        Func<string, string, SaveSession> open = (name, row) =>
+        {
+            var account = new FileAccount(Path.Combine(root, name));
+            if (row != null) account.Seed(0, row);
+            var s = new SaveSession(account, 0, version);
+            s.Open();
+            return s;
+        };
+        Func<string, string> file = name => Path.Combine(root, name, "slot0.json");
+        try
+        {
+            // Saved twice, opened again: the second place, the found list, and every earlier value.
+            var a = open("round", Row(shared, version));
+            var before = a.Data.DeepCopy();
+            a.LeaveAt(At("one", 1), new List<string> { "one" }); a.Flush();
+            a.LeaveAt(At("two", 2), new List<string> { "one", "two" }); a.Flush();
+            Check("save: state after writing", a.State.ToString(), "Synced");
+            var b = open("round", null);
+            var place = SteamPlace.From(b.Data);
+            Check("save: the last place is kept", place.Spot + " " + place.X + " " + place.Y + " " + place.Facing + " " + place.Hour, "two 2 12.5 90 18.5");
+            Check("save: the found places are kept", string.Join(",", b.FoundInSave()), "one,two");
+            var after = b.Data.DeepCopy();
+            foreach (var v in new[] { before, after }) { v.Remove("steam"); v.Remove("csum"); }
+            Check("save: nothing else changed", after.StringifySorted(), before.StringifySorted());
+
+            // Cut short in the middle: the copy before it opens, the damaged one is put aside, and saving goes on.
+            var whole = File.ReadAllText(file("round"));
+            File.WriteAllText(file("round"), whole.Substring(0, whole.Length / 2));
+            var c = open("round", null);
+            Check("damaged: the one before opens", SteamPlace.From(c.Data).Spot + " " + (c.Note != null), "one True");
+            Check("damaged: kept aside", File.Exists(file("round") + ".damaged").ToString(), "True");
+            c.LeaveAt(At("three", 3)); c.Flush();
+            Check("damaged: saving goes on", SteamPlace.From(open("round", null).Data).Spot, "three");
+
+            // A power cut can leave a file of zeros, or none at all between the two steps of a write.
+            File.WriteAllBytes(file("round"), new byte[4096]);
+            Check("zeros: the one before opens", (open("round", null).Data != null).ToString(), "True");
+            File.Delete(file("round"));
+            Check("missing: the copy counts as a cultivator", new FileAccount(Path.Combine(root, "round")).Has(0).ToString(), "True");
+            Check("missing: the copy opens", (open("round", null).Data != null).ToString(), "True");
+
+            // Both damaged: nothing is opened, written or thrown away.
+            File.WriteAllText(file("round"), "{"); File.WriteAllText(file("round") + ".bak", "");
+            var d = open("round", null);
+            Check("both damaged: says so", d.State + " " + d.LeaveAt(At("four", 4)) + " " + File.ReadAllText(file("round")), "Unreadable False {");
+
+            // A save from a newer game: read only, the file the same to the byte.
+            var e = open("newer", Row(shared, version + 1));
+            var bytes = File.ReadAllBytes(file("newer"));
+            Check("newer save: refused", e.State + " " + e.LeaveAt(At("x", 1)), "UpdateRequired False");
+            Check("newer save: untouched", Convert.ToBase64String(File.ReadAllBytes(file("newer"))), Convert.ToBase64String(bytes));
+
+            // Two windows on one cultivator: the second to save is told, and writes nothing over the first.
+            var one = open("two", Row(shared, version)); var two = open("two", null);
+            one.LeaveAt(At("first", 1)); one.Flush(); two.LeaveAt(At("second", 2)); two.Flush();
+            Check("played elsewhere: nothing overwritten", two.State + " " + SteamPlace.From(open("two", null).Data).Spot, "Conflict first");
+
+            // Held by another program: not damage, nothing moved. Let go: it opens.
+            using (new FileStream(file("two"), FileMode.Open, FileAccess.Read, FileShare.None))
+                Check("held: says so", open("two", null).State + " " + File.Exists(file("two") + ".damaged"), "Unreadable False");
+            Check("let go: opens", open("two", null).State.ToString(), "Synced");
+        }
+        finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
     }
 }

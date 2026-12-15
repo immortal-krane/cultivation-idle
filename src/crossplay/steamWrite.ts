@@ -25,7 +25,11 @@ export function steamPatch(row: Raw, place: SteamPlace, knownVersion: number, fo
   if (!row || typeof row.version !== 'number') return { ok: false, reason: 'not-a-save' };
   if (row.version > knownVersion) return { ok: false, reason: 'update-required' };
   const data = JSON.parse(JSON.stringify(row)) as Raw;
+  const claimed = data.csum;
   delete data.csum;
+  // A row changed by hand keeps the website's mark for it (engine/save.ts, `edited`): signing it again
+  // must not make it look clean.
+  if (typeof claimed === 'string' && claimed !== cloudSum(data)) data.edited = true;
   const steam = data.steam && typeof data.steam === 'object' ? (data.steam as Raw) : {};
   data.steam = found ? { ...steam, place, found: [...found] } : { ...steam, place };
   data.csum = cloudSum(data);

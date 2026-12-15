@@ -1,17 +1,35 @@
 // Builds the Windows player (Mono, x64) into unity/Builds/Windows.
 //   Unity.exe -batchmode -projectPath AscendantDaoSteam -executeMethod AscendantDao.EditorTools.BuildPlayer.Windows -quit
+using System;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+using Debug = UnityEngine.Debug;
 
 namespace AscendantDao.EditorTools
 {
     public static class BuildPlayer
     {
+        /// <summary>
+        /// The shared export, written again from the website's engine as it is now, then copied in. The build stops
+        /// when that fails or the export is for another save version: such a client opens every cultivator read only.
+        /// </summary>
+        public static void Shared()
+        {
+            var unity = Path.GetFullPath("..");
+            var start = new ProcessStartInfo("cmd.exe", "/c node tools\\sync-shared.mjs --fresh 2>&1") { WorkingDirectory = unity, UseShellExecute = false, RedirectStandardOutput = true, CreateNoWindow = true };
+            string said;
+            using (var p = Process.Start(start)) { said = p.StandardOutput.ReadToEnd(); p.WaitForExit(); if (p.ExitCode != 0) throw new InvalidOperationException("[Build] stopped: the shared export is not current.\n" + said); }
+            AssetDatabase.Refresh();
+            Debug.Log("[Build] made from " + File.ReadAllText("Assets/StreamingAssets/shared/build.json").Replace("\n", " "));
+        }
+
         public static void Windows()
         {
+            Shared();
             SceneBuilder.BuildAll();
             var dir = Path.GetFullPath("../Builds/Windows");
             Directory.CreateDirectory(dir);
@@ -34,6 +52,7 @@ namespace AscendantDao.EditorTools
         /// </summary>
         public static void World()
         {
+            Shared();
             if (!File.Exists("Assets/World/Built/Foothills/Foothills.unity")) FoothillsBuilder.BuildAll();
             var dir = Path.GetFullPath("../Builds/World");
             Directory.CreateDirectory(dir);

@@ -141,6 +141,8 @@ namespace AscendantDao.Crossplay
     {
         public string RegionId, Spot;
         public double X, Z, Life, RealmReq, At;
+        /// <summary>The exact footing: metres up, the way they faced, the world's hour. Null in older records.</summary>
+        public double? Y, Facing, Hour;
 
         public JsonValue ToJson()
         {
@@ -152,6 +154,9 @@ namespace AscendantDao.Crossplay
             o["life"] = JsonValue.Of(Life);
             o["realmReq"] = JsonValue.Of(RealmReq);
             o["at"] = JsonValue.Of(At);
+            if (Y != null) o["y"] = JsonValue.Of(Y.Value);
+            if (Facing != null) o["facing"] = JsonValue.Of(Facing.Value);
+            if (Hour != null) o["hour"] = JsonValue.Of(Hour.Value);
             return o;
         }
 
@@ -169,6 +174,9 @@ namespace AscendantDao.Crossplay
                 Life = p["life"]?.AsNumber() ?? 0,
                 RealmReq = p["realmReq"]?.AsNumber() ?? 0,
                 At = p["at"]?.AsNumber() ?? 0,
+                Y = p["y"]?.AsNumber(),
+                Facing = p["facing"]?.AsNumber(),
+                Hour = p["hour"]?.AsNumber(),
             };
         }
     }
@@ -223,7 +231,10 @@ namespace AscendantDao.Crossplay
             if (version == null) { refused = "not-a-save"; return null; }
             if (version.Value > knownVersion) { refused = "update-required"; return null; }
             var data = row.DeepCopy();
+            var claimed = data["csum"]?.AsString();
             data.Remove("csum");
+            // A row changed by hand keeps the website's mark for it: signing it again must not make it look clean.
+            if (claimed != null && claimed != CloudSum.Of(data)) data["edited"] = JsonValue.Of(true);
             var old = data["steam"];
             var steam = JsonValue.NewObject();
             if (old != null && old.IsObject) foreach (var k in old.Keys) steam[k] = old[k];

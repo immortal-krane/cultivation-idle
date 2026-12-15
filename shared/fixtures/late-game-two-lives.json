@@ -3,7 +3,7 @@
  "stamp": "2026-12-04T09:00:00.000123+00:00",
  "slot": 0,
  "data": {
-  "version": 158,
+  "version": 167,
   "created": true,
   "rng": {
    "seed": 567894504
@@ -202,6 +202,7 @@
    "livedSec": 0,
    "lifespanBonus": 0,
    "lifeBurned": 0,
+   "burnPrice": 0,
    "longevityPills": {},
    "lifespanWarning": 0
   },
@@ -1453,7 +1454,8 @@
     null,
     null
    ],
-   "pair": null
+   "pair": null,
+   "layouts": []
   },
   "puppets": {
    "workers": [
@@ -1552,6 +1554,76 @@
   "sense": {
    "tempered": 0,
    "temperCount": 0
+  },
+  "raceLife": {
+   "sense": 0,
+   "senseDay": "",
+   "senseToday": 0,
+   "embersBurntAt": null,
+   "packmate": null,
+   "bond": 0,
+   "rootedPlot": null,
+   "rootedWhole": false,
+   "stoneOre": null,
+   "pearls": 0,
+   "pearlAt": 0,
+   "pearlsForStorms": false,
+   "swarm": {
+    "tend": null,
+    "scout": null,
+    "fight": false
+   },
+   "dragonForBosses": false,
+   "rehearsed": null,
+   "rehearsedReady": false,
+   "inscribed": null,
+   "vessel": null,
+   "vesselStep": 0
+  },
+  "rootLife": {
+   "named": null,
+   "heat": 0,
+   "heatAt": 0,
+   "releaseAt": 0,
+   "sutraStages": 0,
+   "phases": 0,
+   "temperSec": 0,
+   "fireStage": false,
+   "waterStage": false,
+   "twinSide": null,
+   "twinSec": 0,
+   "lean": null,
+   "leanUntil": 0,
+   "seedWorld": null,
+   "seedAt": 0,
+   "voidQi": 0,
+   "emberHeat": 0,
+   "emberAt": -1,
+   "emberBand": false,
+   "salamander": false,
+   "marrowRegion": null,
+   "marrowLevel": 0,
+   "marrowAt": 0,
+   "vine": {},
+   "vineDay": -1,
+   "vineUsed": 0,
+   "ironBlows": 0,
+   "ironStore": 0,
+   "tideSec": 0,
+   "tideAt": 0,
+   "tidePhase": -1,
+   "steamWins": 0,
+   "mirrorWins": 0,
+   "springDay": -1,
+   "springUsed": 0,
+   "originEl": null,
+   "star": null,
+   "starAt": 0,
+   "starLit": false,
+   "threadUntil": 0,
+   "threadBroken": false,
+   "threadLit": false,
+   "yellowStacks": 0
   },
   "resistance": {
    "byPill": {},
@@ -1751,10 +1823,12 @@
    "bought": []
   },
   "legacy": {
+   "seasonal": false,
    "karmaRings": {
     "merit": 0,
     "sin": 0
    },
+   "heavenlyTreasures": [],
    "lives": 1,
    "imprints": 340,
    "totalImprints": 1200,
@@ -1772,6 +1846,8 @@
    },
    "echo": null,
    "vow": null,
+   "discipline": null,
+   "disciplinesKept": {},
    "seal": null,
    "universe": {
     "epoch": 0,
@@ -2024,7 +2100,8 @@
    "parted": [],
    "talks": 0,
    "talkDay": 0,
-   "played": {}
+   "played": {},
+   "at": {}
   },
   "equipment": {
    "weapon": "wooden_sword",
@@ -2193,6 +2270,6 @@
    "seeded": true,
    "off": false
   },
-  "csum": "238rl5n4gl2"
+  "csum": "v67vosz10g"
  }
 }

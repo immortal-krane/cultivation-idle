@@ -183,6 +183,7 @@ namespace AscendantDao.EditorTools
             var rig = Cultivator(root, cam, spawn, 270f, true);
             light.focus = cam.transform;
             People(root, light, rig.walker.transform);
+            Keeper(rig, spawn);
             rig.streamer = streamer;
             PlaceWilds(root, rig.walker.transform);
             var crowd = root.GetComponentInChildren<Crowd>(); if (crowd != null) SetFeet(crowd);
@@ -321,6 +322,8 @@ namespace AscendantDao.EditorTools
             var cc = player.GetComponent<CharacterController>();
             cc.height = 1.8f; cc.radius = 0.35f; cc.center = new Vector3(0, 0.9f, 0); cc.stepOffset = 0.3f; cc.slopeLimit = 40f; cc.skinWidth = 0.04f;
             var male = SceneBuilder.Animated("player-male", player.transform, 1.8f, "Male");
+            var female = withMount ? SceneBuilder.Animated("player-female", player.transform, 1.8f, "Female") : null;
+            if (female != null) female.transform.parent.gameObject.SetActive(false); // SaveKeeper puts on the one the save names
             var walker = player.AddComponent<Walker>();
             walker.figure = male;
             var jian = SceneBuilder.Model("gear/jian");

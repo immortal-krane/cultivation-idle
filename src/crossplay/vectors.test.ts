@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cloudSum } from '../engine/save';
+import { SAVE_VERSION } from '../engine/state';
 import { resolveOpening } from '../platform/syncRules';
 import { linkStep } from './accountChoice';
 import { handoffKey, handoffOf } from './handoff';
@@ -15,6 +16,11 @@ import { steamPatch } from './steamWrite';
 const read = <T>(name: string): T => JSON.parse(readFileSync(resolve(__dirname, '../../shared/vectors', name), 'utf8')) as T;
 
 describe('shared vectors (website side)', () => {
+  it('the shared export is of this save version', () => {
+    // A stale export makes the Steam build open every current cultivator read only. After a new
+    // SAVE_VERSION: npm run shared, and commit shared/ with it.
+    expect(read<{ saveVersion: number }>('../content/ids.json').saveVersion, 'shared/ is stale: npm run shared').toBe(SAVE_VERSION);
+  });
   it('numbers cross as the same JSON text', () => {
     for (const v of read<{ bits: string; json: string }[]>('numbers.json')) {
       const n = new Float64Array(new Uint8Array(Buffer.from(v.bits, 'hex')).buffer)[0];

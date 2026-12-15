@@ -56,12 +56,15 @@ namespace AscendantDao.Game
             Place(prompt.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 120), new Vector2(900, 50));
             Backdrop(prompt.gameObject);
             toast = Label(go.transform, "", 24, Ink, FontStyle.Normal, TextAnchor.MiddleCenter);
-            Place(toast.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(1100, 90));
+            Place(toast.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(760, 96));
             Backdrop(toast.gameObject);
             prompt.gameObject.SetActive(false);
             toast.gameObject.SetActive(false);
             help = Label(go.transform, "", 18, Muted, FontStyle.Normal, TextAnchor.MiddleLeft);
             Place(help.rectTransform, new Vector2(0, 0), new Vector2(24, 24), new Vector2(900, 30));
+            var edge = help.gameObject.AddComponent<Outline>(); // no panel behind it: readable on pale stone too
+            edge.effectColor = new Color(0, 0, 0, 0.9f); edge.effectDistance = new Vector2(1.5f, -1.5f);
+            help.color = Ink;
             ApplyTextScale();
         }
 
@@ -75,6 +78,14 @@ namespace AscendantDao.Game
             if (help == null || controls == null) return;
             var c = controls;
             help.text = c.Label(c.IdleMenu) + " card   " + c.Label(c.Map) + " map   " + c.Label(c.Settings) + " settings   " + c.Label(c.Interact) + " use   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run";
+        }
+
+        /// <summary>The same line where only the walk itself is in: no menus yet.</summary>
+        public void HelpWorld()
+        {
+            if (help == null || controls == null) return;
+            var c = controls;
+            help.text = c.Label(c.Interact) + " ride   " + c.Label(c.Draw) + " sword   " + c.Label(c.Run) + " run";
         }
 
         public void SetCard(string title, string lines, string sync) { cardTitle.text = title; cardLines.text = lines; syncLine.text = sync; }

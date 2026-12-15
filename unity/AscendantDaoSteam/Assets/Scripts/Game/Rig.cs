@@ -2,6 +2,7 @@
 // streamed Foothills): gives them controls, holds the cultivator until the ground under them is in,
 // mounts and dismounts with the use key, sets the rider down before doors and stairs, and brings the
 // camera in under a roof.
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace AscendantDao.Game
@@ -18,6 +19,76 @@ namespace AscendantDao.Game
         public string note = "";
         public bool Holding { get; private set; }
         readonly Collider[] near = new Collider[16];
+
+        /// <summary>A place to stand: its own height counts, so a cave, a bridge or an upper floor is come back to.</summary>
+        public struct Footing { public Vector3 at; public float facing; }
+        readonly Queue<Footing> returning = new Queue<Footing>();
+        Vector3 spawn;
+        float spawnFacing;
+        bool spawnKept;
+        int tries;
+        /// <summary>How the cultivator was last set down, in words (SaveCheck).</summary>
+        public string Landed { get; private set; }
+        // People are on layer 2: somebody standing there is no reason to send the cultivator elsewhere.
+        const int Ground = FollowCamera.Solid & ~(1 << 2);
+
+        /// <summary>
+        /// Stand at the first of these that can be stood on; if the world has changed and none can, where
+        /// the scene starts. Held until the ground there and all round it is in.
+        /// </summary>
+        public void Return(List<Footing> to)
+        {
+            if (!spawnKept) { spawnKept = true; spawn = walker.transform.position; spawnFacing = walker.transform.eulerAngles.y; }
+            if (walker.riding != null) walker.riding.Leave();
+            returning.Clear(); tries = 0;
+            foreach (var f in to) returning.Enqueue(f);
+            if (returning.Count == 0) return;
+            Holding = true;
+            walker.enabled = false;
+            Face(returning.Peek().at, returning.Peek().facing);
+        }
+
+        void Face(Vector3 at, float facing)
+        {
+            walker.Teleport(at, facing);
+            if (follow != null) follow.yaw = facing;
+        }
+
+        /// <summary>The floor at this height, with room for a body over it.</summary>
+        bool Stand(Vector3 at, out Vector3 floor)
+        {
+            floor = at;
+            RaycastHit hit;
+            if (!Physics.Raycast(at + Vector3.up * 1f, Vector3.down, out hit, 2.2f, Ground, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.7f) return false;
+            floor = hit.point + Vector3.up * 0.05f;
+            return !Physics.CheckCapsule(floor + Vector3.up * 0.6f, floor + Vector3.up * 1.4f, 0.28f, Ground, QueryTriggerInteraction.Ignore);
+        }
+
+        /// <summary>One try a frame. True once the cultivator stands.</summary>
+        bool SetDown()
+        {
+            var f = returning.Peek();
+            // A bridge or a hall can belong to the next tile along: wait for those too.
+            if (!streamer.ReadyRound(f.at, 120f)) return false;
+            var capsule = walker.GetComponent<CharacterController>();
+            capsule.enabled = false;
+            var beast = mount != null ? mount.gameObject : null;
+            if (beast != null) beast.SetActive(false);
+            Vector3 floor;
+            bool good = Stand(f.at, out floor);
+            if (good && beast != null)
+            {
+                Vector3 side;
+                foreach (var s in new[] { 2.4f, -2.4f }) if (Stand(floor + Quaternion.Euler(0, f.facing, 0) * new Vector3(s, 0, 0.5f), out side)) { mount.transform.SetPositionAndRotation(side, Quaternion.Euler(0, f.facing, 0)); break; }
+            }
+            if (beast != null) beast.SetActive(true);
+            capsule.enabled = true;
+            returning.Dequeue(); tries++;
+            if (good) { returning.Clear(); Face(floor, f.facing); Landed = tries == 1 ? "where they left off" : "at the nearest named place"; return true; }
+            if (returning.Count > 0) Face(returning.Peek().at, returning.Peek().facing);
+            else Face(spawn, spawnFacing); // the plain landing below takes it from here
+            return false;
+        }
 
         void Start()
         {
@@ -39,9 +110,14 @@ namespace AscendantDao.Game
 
         void Update()
         {
-            if (Holding && streamer.Ready)
+            if (Holding && returning.Count > 0)
+            {
+                if (SetDown()) { walker.enabled = true; Holding = false; }
+            }
+            else if (Holding && streamer.Ready)
             {
                 // The ground is in: stand the cultivator on it.
+                Landed = "at the start";
                 var p = walker.transform.position;
                 RaycastHit hit;
                 // The vertical ray used to land on the top of our own capsule.

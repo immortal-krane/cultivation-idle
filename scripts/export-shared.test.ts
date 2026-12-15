@@ -108,13 +108,20 @@ describe.skipIf(!RUN)('shared content and vectors', () => {
 
     // ---- Vectors: what the Steam client may write (steamWrite.ts), byte for byte.
     const place: SteamPlace = { regionId: 'azureFoothills', spot: 'teahouse:door', x: 12.5, z: -4.25, life: 0, realmReq: 0, at: 1764842400000 };
-    const rowIn = reordered({ ...JSON.parse(serialize(g.state)), csum: cloudSum(g.state), aFieldFromTheFuture: { kept: [1, 2.5, 'x', 1.2345678901234567e21] } }) as Record<string, unknown>;
-    delete rowIn.sum;
-    const withSteam = { ...rowIn, steam: { settings: { keep: true }, place: { ...place, spot: 'old' } } };
+    const signed = (v: Record<string, unknown>) => {
+      const { csum: _old, sum: _sum, ...rest } = v;
+      return reordered({ ...rest, csum: cloudSum(rest) }) as Record<string, unknown>;
+    };
+    const rowIn = signed({ ...JSON.parse(serialize(g.state)), aFieldFromTheFuture: { kept: [1, 2.5, 'x', 1.2345678901234567e21] } });
+    const withSteam = signed({ ...rowIn, steam: { settings: { keep: true }, place: { ...place, spot: 'old' } } });
+    const byHand = { ...rowIn, spiritStones: 9e30 };
+    const footing: SteamPlace = { ...place, y: 41.25, facing: 270.5, hour: 18.75 };
     write('vectors/steamPatch.json', [
       { name: 'first write', knownVersion: SAVE_VERSION, place, row: JSON.stringify(rowIn), out: JSON.stringify(steamPatch(rowIn, place, SAVE_VERSION)) },
       { name: 'over an earlier place', knownVersion: SAVE_VERSION, place, row: JSON.stringify(withSteam), out: JSON.stringify(steamPatch(withSteam, place, SAVE_VERSION)) },
       { name: 'with found places', knownVersion: SAVE_VERSION, place, found: ['arrival', 'road:redDustWaystone', 'waystation:yard'], row: JSON.stringify(withSteam), out: JSON.stringify(steamPatch(withSteam, place, SAVE_VERSION, ['arrival', 'road:redDustWaystone', 'waystation:yard'])) },
+      { name: 'with the exact footing', knownVersion: SAVE_VERSION, place: footing, row: JSON.stringify(withSteam), out: JSON.stringify(steamPatch(withSteam, footing, SAVE_VERSION)) },
+      { name: 'changed by hand', knownVersion: SAVE_VERSION, place, row: JSON.stringify(byHand), out: JSON.stringify(steamPatch(byHand, place, SAVE_VERSION)) },
       { name: 'newer save', knownVersion: SAVE_VERSION, place, row: JSON.stringify({ ...rowIn, version: SAVE_VERSION + 1 }), out: JSON.stringify(steamPatch({ ...rowIn, version: SAVE_VERSION + 1 }, place, SAVE_VERSION)) },
     ]);
 

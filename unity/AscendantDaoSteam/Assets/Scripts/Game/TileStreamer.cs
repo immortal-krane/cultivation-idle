@@ -90,6 +90,16 @@ namespace AscendantDao.Game
             Ready = under == null || under.state == 2;
         }
 
+        /// <summary>Whether a point is on the streamed square at all.</summary>
+        public bool Has(Vector3 p) { return At(p) != null; }
+
+        /// <summary>Every tile within r of a point is in (the focus has to be there for them to come).</summary>
+        public bool ReadyRound(Vector3 p, float r)
+        {
+            foreach (var t in tiles) if (t.state != 2 && Distance(t, p) < r) return false;
+            return true;
+        }
+
         Tile At(Vector3 p)
         {
             int a = Mathf.FloorToInt(p.x / size), b = Mathf.FloorToInt(p.z / size);
